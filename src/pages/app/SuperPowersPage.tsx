@@ -27,7 +27,6 @@ import { Clock } from "lucide-react";
 import Lock from "@/components/ui/cut-icons/privacy";
 
 import ChevronRight from "@/components/ui/cut-icons/next";
-import X from "@/components/ui/cut-icons/close";
 
 import { SuperPowerIcon } from '@/components/app/SuperPowerIcon';
 import { toast } from 'sonner';
@@ -400,26 +399,16 @@ export default function SuperPowersPage() {
 
       <Drawer open={!!historyPower} onOpenChange={open => !open && setHistoryPower(null)}>
         <DrawerContent scrollable column glass className="px-4 pb-6">
-          <DrawerHeader className="pb-3 flex flex-row items-start justify-between gap-3">
-            <div className="min-w-0">
+          <DrawerHeader className="pl-0 pb-3 text-left">
               <DrawerTitle className="text-white text-lg flex items-center gap-2">
                 {historyPower && (
                   <SuperPowerIcon power={historyPower.key} alt="" className="w-8 h-8 shrink-0 object-contain" />
                 )}
                 {historyPower?.label}{_copy("copy.54ead07b0a79", { defaultValue: " usage" })}</DrawerTitle>
-              <p className="text-[12px] text-zinc-500 mt-1">{_copy("copy.90c3fd22b403", { defaultValue: "This cycle and anything still active." })}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setHistoryPower(null)}
-              aria-label={t('common.close', { defaultValue: 'Close' })}
-              className="text-zinc-400 hover:text-white transition-colors shrink-0"
-            >
-              <X className="w-4 h-4" />
-            </button>
+              <p className="text-[12px] text-zinc-500">{_copy("copy.90c3fd22b403", { defaultValue: "This cycle and anything still active." })}</p>
           </DrawerHeader>
 
-          <div className="max-h-[62vh] overflow-y-auto flex flex-col">
+          <div className="flex flex-col">
             {historyBookings.length === 0 ? (
               <AppState icon="superpowers" size="drawer" title={_copy("copy.a7a3e94141c9", { defaultValue: "No past usage for this power yet." })} />
             ) : (

@@ -1126,7 +1126,7 @@ export function PostContentArea({
           <Tooltip>
             <TooltipTrigger asChild>
               <button type="button" onClick={() => setShowSchedule(true)} aria-label={scheduleLabel}
-                className={cn(iconButton, scheduledDate && "text-amber-400 hover:text-amber-300")}>
+                className={iconButton}>
                 <Calendar className="h-[18px] w-[18px]" />
               </button>
             </TooltipTrigger>

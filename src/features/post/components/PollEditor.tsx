@@ -11,7 +11,8 @@ import type { PollData, PollOption } from '../types';
 interface PollEditorProps {
   poll: PollData;
   onChange: (poll: PollData) => void;
-  onRemove: () => void;
+  /** Left out where the editor is a drawer's whole content: no frame, no heading, the drawer has both. */
+  onRemove?: () => void;
 }
 
 const DURATION_OPTIONS = [
@@ -76,9 +77,9 @@ export function PollEditor({ poll, onChange, onRemove }: PollEditorProps) {
   };
 
   return (
-    <div className="mt-3 mb-1 rounded-2xl border border-white/10 bg-white/[0.04] overflow-hidden">
+    <div className={onRemove ? 'mt-3 mb-1 rounded-2xl border border-white/10 bg-white/[0.04] overflow-hidden' : '-mx-3'}>
       {/* Header */}
-      <div className="flex items-center justify-between px-3 py-2 border-b border-white/10">
+      {onRemove && <div className="flex items-center justify-between px-3 py-2 border-b border-white/10">
         <span className="text-xs font-semibold text-white/70">{_copy("copy.d54f7d124c7d", { defaultValue: "Poll" })}</span>
         <button
           type="button"
@@ -87,7 +88,7 @@ export function PollEditor({ poll, onChange, onRemove }: PollEditorProps) {
         >
           <X className="w-3.5 h-3.5 text-white/50" />
         </button>
-      </div>
+      </div>}
 
       {/* Question */}
       <div className="px-3 pt-3">

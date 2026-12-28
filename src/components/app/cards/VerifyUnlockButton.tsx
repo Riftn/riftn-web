@@ -15,11 +15,11 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * build otherwise). Contract modules are pulled in inside the click handler.
  */
 import { useCallback, useState } from 'react';
-import { Loader2 } from "lucide-react";
 import ShieldCheck from "@/components/ui/cut-icons/security";
 
 import { toast } from 'sonner';
-import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
+import { ButtonLoader } from '@/components/app/DeHubLoader';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
 import { BASE_CHAIN_ID, getChainConfig, fromWei } from '@/lib/contracts/dhb-token';
 import type { ChainId } from '@/components/app/ChainSelector';
@@ -172,23 +172,19 @@ export function VerifyUnlockButton({
 
   return (
     <div className="flex flex-col gap-3">
-      <LiquidGlassBubble
-        onClick={isChecking ? undefined : verify}
-        className={`w-full py-3 ${isChecking ? 'opacity-60' : 'cursor-pointer'}`}
-      >
-        <span className="flex items-center justify-center gap-2 text-white text-sm font-medium">
-          {isChecking ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
-          {isChecking ? _copy("copy.48201f5584e2", { defaultValue: "Checking your balance…" }) : _copy("copy.ff701a069af2", { defaultValue: "Verify & unlock" })}
-        </span>
-      </LiquidGlassBubble>
+      <KitButton onClick={verify} disabled={isChecking} className="w-full">
+        {isChecking ? <ButtonLoader /> : <ShieldCheck className="h-4 w-4" />}
+        {isChecking ? _copy("copy.48201f5584e2", { defaultValue: "Checking your balance…" }) : _copy("copy.ff701a069af2", { defaultValue: "Verify & unlock" })}
+      </KitButton>
       {message && (
-        <p className="text-center text-red-400 text-xs">{message}</p>
+        <p role="alert" className="text-sm text-zinc-300">{message}</p>
       )}
       {nftId && (
         <Link
           to={`/app/post/${nftId}`}
           data-nft-gate-view
-          className="w-full py-3 rounded-[10px] border border-white/20 text-center text-white text-sm font-medium hover:bg-white/10 transition-colors"
+          data-kit-button="quiet"
+          className="w-full"
         >
           {_copy("copy.1cc4d68c38ef", { defaultValue: "View the NFT" })}
         </Link>

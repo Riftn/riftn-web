@@ -51,6 +51,8 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } f
 import { earnedByRarity, useMilestones, type Milestone, type Trophy as MilestoneTrophy } from '@/hooks/use-milestones';
 import { formatCount } from '@/lib/format-count';
 import { faceStops, glyphOn, milestoneColour, rgbVars, rosettePath } from '@/lib/badge-colours';
+import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { cn } from '@/lib/utils';
 import { FanBadgeArt } from '@/components/app/fan-badge/FanBadgeArt';
 import { FanBadgeEntry } from '@/components/app/fan-badge/FanBadgeEntry';
@@ -355,7 +357,7 @@ interface BadgeMuseumSheetProps {
 
 export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumSheetProps) {
   const { t, i18n } = useTranslation();
-  const { data } = useMilestones(open ? address : null);
+  const { data, isError, refetch } = useMilestones(open ? address : null);
   const { address: me } = useMyFanBadge();
   const isOwner = !!me && !!address && me === address.toLowerCase();
   const fanBadge = useShownFanBadge(address, data?.fanBadge);
@@ -383,13 +385,11 @@ export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumShe
             {t('badgeMuseum.title', 'Badge Museum')}
           </DrawerTitle>
           <DrawerDescription className="text-xs text-white/50">
-            {data
-              ? data.total > 0 && t('badgeMuseum.summary', {
-                  defaultValue: '{{earned}} of {{total}} badges earned',
-                  earned: formatCount(data.earned),
-                  total: formatCount(data.total),
-                })
-              : t('badgeMuseum.loading', 'Loading badges…')}
+            {!!data?.total && t('badgeMuseum.summary', {
+              defaultValue: '{{earned}} of {{total}} badges earned',
+              earned: formatCount(data.earned),
+              total: formatCount(data.total),
+            })}
             {data?.hidden && (
               <span data-badge-museum-hidden className="ml-2 inline-flex items-center gap-1 align-middle">
                 <EyeOff aria-hidden className="h-3 w-3" />
@@ -410,6 +410,9 @@ export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumShe
               </span>
             </div>
           ) : null}
+          {!data && (isError ? <LoadFailed onRetry={refetch} size="drawer" /> : (
+            <PageTilesLoading tiles={8} className="mx-auto grid max-w-2xl grid-cols-4 gap-x-1.5 gap-y-6 pt-4 sm:grid-cols-5" tile="mx-auto size-14 rounded-full" />
+          ))}
           {data?.trophies?.length ? (
             <section data-museum-trophies className="pt-4">
               <h3 className="mb-2 text-center text-xs font-semibold text-white/60">{t('badgeMuseum.trophiesTitle', 'Collectibles')}</h3>
@@ -447,7 +450,7 @@ export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumShe
               ))}
             </ul>
           )}
-          <p className="mt-5 text-center text-[11px] text-white/40">{t('badgeMuseum.footer', 'Badges unlock on their own as milestones are reached.')}</p>
+          {data && <p className="mt-5 text-center text-[11px] text-white/40">{t('badgeMuseum.footer', 'Badges unlock on their own as milestones are reached.')}</p>}
         </div>
       </DrawerContent>
     </Drawer>

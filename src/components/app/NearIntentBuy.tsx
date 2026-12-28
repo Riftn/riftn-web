@@ -243,7 +243,7 @@ export function NearIntentBuy({ tokensToReceive, active, onStarted, onDelivered,
 
   const direct = purchase ? purchase.route === 'direct' : selected?.route === 'direct';
   const estimate = <p className="text-xs text-zinc-400">{direct ? t('nearBuy.directTiming') : <>{minutes ? t('nearBuy.swapEstimate', { minutes }) : t('nearBuy.estimateUnknown')} {t('nearBuy.confirmationTime')}</>}</p>;
-  const field = 'bg-zinc-800 border-zinc-700 text-white';
+  const field = 'bg-white/5 border-white/10 text-white';
 
   const packTotal = packCheckout && <div className="flex items-center justify-between gap-2 pt-3 font-semibold" aria-live="polite">
     <span>{t('tokenPacks.total', { defaultValue: 'Total' })}</span>

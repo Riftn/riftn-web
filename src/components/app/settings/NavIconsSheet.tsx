@@ -5,7 +5,7 @@
  * Create keeps its place, and on Scroller and Immersive so do the first five.
  * Same in the app (components/Settings/NavIconsSheet.tsx).
  */
-import { useCallback, useMemo, type CSSProperties } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Lock, RotateCcw } from 'lucide-react';
 import Plus from '@/components/ui/cut-icons/add';
@@ -25,9 +25,6 @@ const nameSize = (name: string) => {
   const longest = Math.max(...name.split(/\s+/).map((word) => word.length));
   return longest > 13 ? 9 : longest > 9 ? 10 : 11;
 };
-
-/** The names sit close together, so the page never shows through them. */
-const SOLID = { '--float-glass': 'var(--float-solid)' } as CSSProperties;
 
 export function NavIconsSheet({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { t } = useTranslation();
@@ -91,7 +88,7 @@ export function NavIconsSheet({ open, onOpenChange }: { open: boolean; onOpenCha
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent glass column style={SOLID} className="flex max-h-[88dvh] flex-col px-3 text-white pb-[calc(12px_+_env(safe-area-inset-bottom))]">
+        <DrawerContent glass column className="flex max-h-[88dvh] flex-col px-3 text-white pb-[calc(12px_+_env(safe-area-inset-bottom))]">
           <div className="mt-1.5 flex min-h-11 items-center justify-between pl-1 pr-9">
             <DrawerTitle className="text-lg font-semibold text-white">{title}</DrawerTitle>
             {resetKey}
@@ -103,7 +100,7 @@ export function NavIconsSheet({ open, onOpenChange }: { open: boolean; onOpenCha
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-glass-menu style={SOLID} className="flex max-h-[80vh] max-w-lg flex-col p-4 text-white">
+      <DialogContent data-glass-menu className="flex max-h-[80vh] max-w-lg flex-col p-4 text-white">
         <div className="flex min-h-11 items-center justify-between pl-1 pr-9">
           <DialogTitle className="text-lg font-semibold text-white">{title}</DialogTitle>
           {resetKey}

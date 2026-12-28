@@ -67,7 +67,7 @@ export function CreateTopicRoomModal({ open, onOpenChange, onCreated }: CreateTo
               value={topic}
               onChange={(e) => setTopic(e.target.value)}
               placeholder={_copy("copy.c5899ae1f1b5", { defaultValue: "e.g. Gaming, Crypto, Art" })}
-              className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500"
+              className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500"
               maxLength={100}
             />
           </div>
@@ -78,7 +78,7 @@ export function CreateTopicRoomModal({ open, onOpenChange, onCreated }: CreateTo
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder={_copy("copy.3a66c60c652c", { defaultValue: "What's this room about?" })}
-              className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500 resize-none"
+              className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500 resize-none"
               rows={3}
               maxLength={300}
             />

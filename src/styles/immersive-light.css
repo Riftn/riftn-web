@@ -45,7 +45,7 @@ html[data-theme="immersive"][data-system-tone="light"]:not([data-im-standalone])
    No geometry changes, including when Home and Explore share the header. */
 @layer immersive-frame {
   html[data-theme="immersive"][data-system-tone="light"]:not([data-im-standalone]) {
-    [data-follow-cards] [data-fc-follow] {
+    [data-follow-cards] [data-follow-row] [data-fc-follow] {
       background: var(--fc-btn) !important;
       color: var(--fc-btn-ink) !important;
       border-color: transparent !important;
@@ -53,7 +53,7 @@ html[data-theme="immersive"][data-system-tone="light"]:not([data-im-standalone])
       box-shadow: none !important;
       backdrop-filter: none !important;
     }
-    [data-follow-cards] [data-fc-follow]:disabled {
+    [data-follow-cards] [data-follow-row] [data-fc-follow]:disabled {
       background: var(--fc-btn-done) !important;
       color: var(--fc-btn-done-ink) !important;
     }

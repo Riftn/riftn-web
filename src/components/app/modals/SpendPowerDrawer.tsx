@@ -40,7 +40,6 @@ import Check from "@/components/ui/cut-icons/check";
 import SquarePen from "@/components/ui/cut-icons/edit";
 
 import Search from "@/components/ui/cut-icons/search";
-import X from "@/components/ui/cut-icons/close";
 import Play from "@/components/ui/cut-icons/play";
 
 import { toast } from 'sonner';
@@ -292,25 +291,15 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent scrollable column glass className="px-4 pb-6">
-        <DrawerHeader className="pb-2 flex flex-row items-center justify-between gap-3">
+        <DrawerHeader className="px-0 pb-2 text-left">
           <DrawerTitle className="text-white text-lg flex items-center gap-2">
             {power && <SuperPowerIcon power={power.key} alt="" className="w-8 h-8 shrink-0 object-contain" />}
             {power?.label}
           </DrawerTitle>
-          {/* shadcn's DialogContent renders its own X; DrawerContent does not,
-              and this body scrolls — the scrim should not be the only exit. */}
-          <button
-            type="button"
-            onClick={() => onOpenChange(false)}
-            aria-label={t('common.close', { defaultValue: 'Close' })}
-            className="text-zinc-400 hover:text-white transition-colors shrink-0"
-          >
-            <X className="w-4 h-4" />
-          </button>
         </DrawerHeader>
 
-        <div className="flex flex-col gap-3 max-h-[70vh] overflow-y-auto">
-          <p className="text-[13px] text-zinc-400 leading-snug px-1">{power?.summary}</p>
+        <div className="flex flex-col gap-3">
+          <p className="text-[13px] text-zinc-400 leading-snug">{power?.summary}</p>
 
           {power?.key === 'trend_jacker' && (
             <select
@@ -399,7 +388,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
                       onClick={() => setPickedPost(picked ? null : id)}
                       aria-pressed={picked}
                       className={cn(
-                        'flex items-center gap-3 rounded-xl border p-2 text-left transition-colors',
+                        'flex items-center gap-3 rounded-[10px] px-1 py-2 text-left transition-colors',
                         picked ? 'bg-white/10' : 'hover:bg-white/5',
                       )}
                     >
@@ -430,7 +419,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
                           {post.createdAt ? new Date(post.createdAt).toLocaleDateString() : `#${id}`}
                         </p>
                       </div>
-                      {picked && <Check className="w-4 h-4 text-green-400 shrink-0" />}
+                      {picked && <Check className="w-4 h-4 text-white shrink-0" />}
                     </button>
                   );
                 })}
@@ -475,7 +464,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
                         #{comment.tokenId} · {new Date(comment.createdAt).toLocaleDateString()}
                       </p>
                     </div>
-                    {picked && <Check className="w-4 h-4 text-green-400 shrink-0 mt-0.5" />}
+                    {picked && <Check className="w-4 h-4 text-white shrink-0 mt-0.5" />}
                   </button>
                 );
               })}
@@ -519,7 +508,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
                             : stage.status}
                       </p>
                     </div>
-                    {picked && <Check className="w-4 h-4 text-green-400 shrink-0" />}
+                    {picked && <Check className="w-4 h-4 text-white shrink-0" />}
                   </button>
                 );
               })}

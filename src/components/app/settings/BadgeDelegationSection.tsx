@@ -209,7 +209,7 @@ export function BadgeDelegationSection() {
             placeholder={t('settings.badgeDelegationPlaceholder')}
             aria-label={t('settings.badgeDelegationLendAria')}
             disabled={!canGrant || grant.isPending}
-            className="h-10 min-w-0 flex-1 rounded-xl border border-zinc-700 bg-zinc-800 px-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-600 disabled:opacity-50"
+            className="h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-600 disabled:opacity-50"
           />
           <SettingsButton field type="submit" disabled={!canSubmit}>
             {grant.isPending ? <Loader2 className="size-4 animate-spin" /> : t('settings.badgeDelegationLend')}

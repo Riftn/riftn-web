@@ -82,10 +82,9 @@ export function TokenLaunchNotify({ className, compact }: { className?: string; 
 
   return (
     <div
-      data-page-bento
-      data-kit-section
+      {...(compact ? {} : { 'data-page-bento': '', 'data-kit-section': '' })}
       data-token-launch
-      className={cn('rounded-xl bg-zinc-900 text-center', compact ? 'p-4' : 'px-5 py-7', className)}
+      className={cn('text-center', compact ? '' : 'rounded-xl bg-zinc-900 px-5 py-7', className)}
     >
       <span className={cn('mx-auto flex items-center justify-center', compact ? 'mb-3 h-12 w-12' : 'mb-4 h-16 w-16')}>
         <ThemedIcon icon="buy" alt="" className="h-full w-full object-contain" />
@@ -134,7 +133,7 @@ export function TokenLaunchNotify({ className, compact }: { className?: string; 
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t('tokenLaunch.emailPlaceholder')}
                 aria-invalid={!!error}
-                className="h-11 rounded-[10px] bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500"
+                className="h-11 rounded-[10px] border-white/10 bg-white/5 text-white placeholder:text-zinc-500"
               />
               <KitButton type="submit" disabled={busy || !email.trim()} className="w-full">
                 {busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : t('tokenLaunch.notifyMe')}

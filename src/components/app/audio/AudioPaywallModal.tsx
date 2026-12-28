@@ -41,8 +41,8 @@ import {
 } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Loader2, AlertCircle } from "lucide-react";
-import Lightbulb from "@/components/ui/cut-icons/feature-requests";
+import { Loader2 } from "lucide-react";
+import { StatusNote } from '@/components/app/StatusNote';
 
 import {
   getAudioCostDhb,
@@ -186,38 +186,13 @@ export function AudioPaywallModal({
             {t(spec.labelKey)}
           </DrawerTitle>
           <DrawerDescription className="text-zinc-400">
-            {t('creator.confirmPaymentToStart')}
+            {t(spec.descriptionKey)}
           </DrawerDescription>
         </DrawerHeader>
 
         <ScrollArea className="flex-1 overflow-y-auto px-4">
           <div className="space-y-3 pb-4">
-            <div className="rounded-xl bg-zinc-800/50 p-3">
-              <div className="flex items-center gap-3">
-                <div className="min-w-0">
-                  <p className="font-medium text-white text-sm">{t(spec.labelKey)}</p>
-                  <p className="text-xs text-zinc-500">{t(spec.descriptionKey)}</p>
-                </div>
-              </div>
-            </div>
-
-            {!!spec.tips?.length && (
-              <div className="rounded-xl bg-zinc-800/30 p-3">
-                <p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-zinc-300">
-                  <Lightbulb className="h-3.5 w-3.5 text-amber-400" />
-                  {t('creator.tips')}
-                </p>
-                <ul className="space-y-1">
-                  {spec.tips.map((tip) => (
-                    <li key={tip} className="text-xs leading-relaxed text-zinc-400">
-                      {tip}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            <div className="rounded-xl bg-zinc-800/50 p-3">
+            <div>
               <div className="flex items-center justify-between text-sm">
                 <span className="text-zinc-400">{t('creator.length')}</span>
                 <span className="font-medium text-white">{quantityLabel}</span>
@@ -245,10 +220,7 @@ export function AudioPaywallModal({
             </div>
 
             {shownError && (
-              <p className="flex items-center gap-1.5 text-xs text-amber-400">
-                <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                {shownError}
-              </p>
+              <StatusNote>{shownError}</StatusNote>
             )}
           </div>
         </ScrollArea>

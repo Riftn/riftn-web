@@ -33,7 +33,6 @@ import Check from "@/components/ui/cut-icons/check";
 
 import Search from "@/components/ui/cut-icons/search";
 import Send from "@/components/ui/cut-icons/send";
-import X from "@/components/ui/cut-icons/close";
 import Gem from "@/components/ui/cut-icons/diamond";
 
 import { toast } from 'sonner';
@@ -302,15 +301,8 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
         onClick={(e: React.MouseEvent) => e.stopPropagation()}
         onPointerDown={(e: React.PointerEvent) => e.stopPropagation()}
       >
-        <DrawerHeader className="relative">
+        <DrawerHeader>
           <DrawerTitle className="text-white/90 font-semibold">{incoming ? _copy('shareIn.title', { defaultValue: 'Share to' }) : _copy("copy.20e392c29da3", { defaultValue: "Send in a message" })}</DrawerTitle>
-          <button
-            type="button"
-            onClick={() => onOpenChange(false)}
-            className="absolute right-4 top-3 w-8 h-8 flex items-center justify-center rounded-xl bg-white/5 hover:bg-white/10 text-zinc-400 hover:text-white transition-colors"
-          >
-            <X className="w-4 h-4" />
-          </button>
         </DrawerHeader>
 
         <div className="px-4 pb-6 space-y-3 overflow-y-auto overscroll-contain flex-1">

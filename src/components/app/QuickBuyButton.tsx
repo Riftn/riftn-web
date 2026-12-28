@@ -15,6 +15,7 @@ import {
   DrawerTitle,
 } from '@/components/ui/drawer';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
+import { tokenLabel } from '@/lib/token-label';
 
 // These carry the wallet code (190 KB). Search and Explore only need it once
 // someone presses Buy, so it loads with that press.
@@ -83,9 +84,9 @@ export function QuickBuyButton({ symbol, tokenAddress, tokenDecimals, tokenLogo,
       {/* Buy Method Drawer */}
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerContent column glass>
-          <DrawerTitle className="sr-only">{_copy("copy.9b5f8d89fc43", { defaultValue: "Buy {{value1}}", value1: symbol })}</DrawerTitle>
-          <div className="p-5 pb-8 space-y-2">
-            <h3 className="text-white font-semibold text-base mb-4">{_copy("copy.19cc62df5710", { defaultValue: "Buy ${{value1}}", value1: symbol })}</h3>
+          <DrawerTitle className="sr-only">{_copy("copy.9b5f8d89fc43", { defaultValue: "Buy {{value1}}", value1: tokenLabel(symbol) })}</DrawerTitle>
+          <div className="divide-y divide-white/10 px-4 pb-6 pt-3">
+            <h3 className="text-white font-semibold text-base pb-3">{_copy("copy.9b5f8d89fc43", { defaultValue: "Buy {{value1}}", value1: tokenLabel(symbol) })}</h3>
 
             {!isDHB && (
               <>
@@ -96,10 +97,10 @@ export function QuickBuyButton({ symbol, tokenAddress, tokenDecimals, tokenLogo,
                       setOpen(false);
                       setTimeout(() => setSwapTokenOpen(true), 200);
                     }}
-                    className="w-full flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] backdrop-blur-sm border border-white/10 transition-colors"
+                    className="flex w-full items-center gap-3 py-3 transition-opacity active:opacity-70"
                   >
                     <ArrowRightLeft className="w-5 h-5 text-white/70" />
-                    <div className="text-left">
+                    <div className="min-w-0 text-left">
                       <span className="text-sm font-medium text-white">{_copy("copy.023f2e9719bd", { defaultValue: "Instant swap" })}</span>
                       <p className="text-xs text-white/40">{_copy("copy.5ec47858822e", { defaultValue: "Swap ETH or any Base token via Uniswap" })}</p>
                     </div>
@@ -113,10 +114,10 @@ export function QuickBuyButton({ symbol, tokenAddress, tokenDecimals, tokenLogo,
                       setOpen(false);
                       setTimeout(() => setCrossChainOpen(true), 200);
                     }}
-                    className="w-full flex items-center gap-3 p-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.10] backdrop-blur-sm border border-white/10 transition-colors"
+                    className="flex w-full items-center gap-3 py-3 transition-opacity active:opacity-70"
                   >
                     <Wallet className="w-5 h-5 text-white/70" />
-                    <div className="text-left">
+                    <div className="min-w-0 text-left">
                       <span className="text-sm font-medium text-white">{_copy("copy.69cda82c3af5", { defaultValue: "Buy with crypto" })}</span>
                       <p className="text-xs text-white/40">{_copy("copy.4be8f5f56303", { defaultValue: "BTC, SOL, ETH, USDC & more from any chain" })}</p>
                     </div>

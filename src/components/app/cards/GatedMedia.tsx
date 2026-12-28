@@ -1,4 +1,3 @@
-import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Gated media
@@ -29,15 +28,14 @@ import { Suspense, lazy, useState } from 'react';
 import { Ticket, Star } from "lucide-react";
 import Lock from "@/components/ui/cut-icons/privacy";
 
-import X from "@/components/ui/cut-icons/close";
 
 import { useTranslation } from 'react-i18next';
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
+import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { cn } from '@/lib/utils';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { MatureContentGate, useMatureGate } from './MatureContentGate';
+import { GateSheetLoading } from './GateSheetLoading';
 import { PPVDrawerContent } from './LazyPPVDrawerContent';
-import { VerifyUnlockButton } from './VerifyUnlockButton';
 import { isTokenUnlocked, markTokenUnlocked } from '@/lib/unlocked-tokens-store';
 import {
   isHoldGated,
@@ -52,6 +50,7 @@ import { nextUnlockRevealKind, type UnlockRevealKind } from '@/components/app/un
 import { useIsMobile } from '@/hooks/use-mobile';
 import type { ContentRating } from '@/lib/api/dehub/types';
 
+const GateSheet = lazy(() => import('./GateSheet'));
 const SubscriberGateDrawer = lazy(() =>
   import('./SubscriberGateDrawer').then((m) => ({ default: m.SubscriberGateDrawer }))
 );
@@ -249,57 +248,24 @@ export function GatedMedia({ gate, preview, className, children }: GatedMediaPro
 
       <Drawer open={showLockedDrawer} onOpenChange={setShowLockedDrawer}>
         <DrawerContent scrollable glass className="px-4 pb-6">
-          <DrawerHeader className="pb-3 relative">
-            <DrawerTitle className="text-white text-lg flex items-center gap-2">
-              <Lock className="w-5 h-5 text-white" />
-              {t('drawers.gatedTitle')}
-            </DrawerTitle>
-            <button
-              onClick={() => setShowLockedDrawer(false)}
-              className="absolute top-3 right-0 p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] transition-colors"
-            >
-              <X className="w-4 h-4 text-zinc-400" />
-            </button>
-          </DrawerHeader>
-          <div className="flex flex-col gap-4">
-            {!!gate.lockedPrice && gate.lockedPrice > 0 && (
-              <div className="flex items-center justify-between px-4 py-4 bg-white/5 rounded-xl border border-white/10">
-                <span className="text-white text-sm">{t('drawers.mustHoldToView')}</span>
-                <div className="flex items-center gap-2">
-                  <span className="text-white text-lg font-bold">
-                    <DhbAmount
-                      amount={formatCompact(gate.lockedPrice)}
-                      currency={gate.lockedCurrency}
-                      iconClassName="h-5 w-5"
-                    />
-                  </span>
-                </div>
-              </div>
-            )}
-            <p className="text-center text-white/60 text-sm">{t('drawers.gatedDescription')}</p>
-            {!!gate.lockedPrice && gate.lockedPrice > 0 && (
-              <VerifyUnlockButton
-                requiredAmount={gate.lockedPrice}
-                currency={gate.lockedCurrency || 'DHB'}
-                tokenAddress={gate.lockedTokenAddress}
-                chainId={gate.lockedChainId}
-                onUnlocked={() => {
-                  setShowLockedDrawer(false);
-                  onUnlocked();
-                }}
-              />
-            )}
-          </div>
+          <Suspense fallback={<GateSheetLoading />}>
+            <GateSheet
+              price={gate.lockedPrice}
+              currency={gate.lockedCurrency}
+              tokenAddress={gate.lockedTokenAddress}
+              chainId={gate.lockedChainId}
+              onUnlocked={() => {
+                setShowLockedDrawer(false);
+                onUnlocked();
+              }}
+            />
+          </Suspense>
         </DrawerContent>
       </Drawer>
 
       <Drawer open={showSubDrawer} onOpenChange={setShowSubDrawer}>
         <DrawerContent scrollable glass className="px-4 pb-6">
-          <Suspense
-            fallback={
-              <PageTilesLoading tiles={2} className="space-y-3 pt-4" tile="h-28 rounded-xl" />
-            }
-          >
+          <Suspense fallback={<GateSheetLoading />}>
             <SubscriberGateDrawer
               creatorAddress={gate.creatorAddress || ''}
               creatorName={gate.creatorName || _copy("copy.c48cabf53e9c", { defaultValue: "this creator" })}

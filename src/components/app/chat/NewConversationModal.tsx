@@ -570,7 +570,7 @@ export function NewConversationModal({
                 placeholder={_copy("copy.c45e9566dc3b", { defaultValue: "Search by username..." })}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500 rounded-xl"
+                className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-zinc-500 rounded-xl"
                 autoFocus
               />
               {searchQuery && (

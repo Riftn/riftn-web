@@ -14,7 +14,7 @@
   cursor: pointer;
 }
 
-:where(input[type='radio']) {
+:where(input[type='radio'], [data-tick='radio']) {
   border-radius: 50%;
 }
 
@@ -28,11 +28,11 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cmask id='m'%3E%3Cpath fill='%23fff' d='M0 0h20v20H0z'/%3E%3Cpath d='m5.4 10.4 3.1 3.1 6.1-6.7' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/mask%3E%3Crect width='20' height='20' rx='5.6' mask='url(%23m)'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
 }
 
-:where(input[type='radio'])::before {
+:where(input[type='radio'], [data-tick='radio'])::before {
   mask: radial-gradient(circle closest-side, #000 52%, transparent 58%);
 }
 
-:where(input[type='checkbox']:checked, [data-tick][data-state='checked']) {
+:where(input[type='checkbox']:checked, [data-tick]:not([data-tick='radio'])[data-state='checked']) {
   border-color: transparent;
 }
 

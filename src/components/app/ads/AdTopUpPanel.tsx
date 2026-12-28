@@ -262,7 +262,7 @@ function ChainTopUpPanel({
           placeholder={_copy("copy.2e7bbe25543b", { defaultValue: "Custom amount (USD, min ${{value1}})", value1: minTopup })}
           value={customAmount}
           onChange={(e) => setCustomAmount(e.target.value)}
-          className="bg-zinc-900/60 border-zinc-700 text-white"
+          className="bg-white/5 border-white/10 text-white"
         />
 
         {/* Quote */}

@@ -16,29 +16,21 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Folder, FolderPlus, CircleAlert, CircleCheck, Globe, Loader2 } from "lucide-react";
-import Check from "@/components/ui/cut-icons/check";
-
-import X from "@/components/ui/cut-icons/close";
-
+import { Folder, FolderPlus, Globe } from "lucide-react";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { cn } from '@/lib/utils';
 import { useBookmarkFolders, useFolderContainment } from '@/hooks/use-bookmark-folders';
 import { AppState } from '@/components/app/AppState';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { StatusNote } from '@/components/app/StatusNote';
+import { KitButton } from '@/components/app/page-kit/PageKit';
+import { ButtonLoader } from '@/components/app/DeHubLoader';
 
 interface SaveToFolderDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   tokenId: number | null;
-}
-
-interface DrawerNotice {
-  message: string;
-  tone: 'success' | 'error';
 }
 
 export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolderDrawerProps) {
@@ -65,7 +57,7 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
   // Folder IDs whose checkbox has been flipped locally but whose request hasn't
   // settled yet — the row reads from this first so the tick is instant.
   const [pending, setPending] = useState<Record<string, boolean>>({});
-  const [notice, setNotice] = useState<DrawerNotice | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
     if (!notice) return;
@@ -88,7 +80,7 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
 
   const isChecked = (folderId: string) => pending[folderId] ?? containment?.[folderId] ?? false;
 
-  const handleToggleFolder = async (folderId: string, folderName: string) => {
+  const handleToggleFolder = async (folderId: string) => {
     if (tokenId == null) return;
     const adding = !isChecked(folderId);
     setPending((prev) => ({ ...prev, [folderId]: adding }));
@@ -99,11 +91,11 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
         onOpenChange(false);
       } else {
         await removeFromFolderAsync({ folderId, tokenId, suppressToast: true });
-        setNotice({ message: _copy("copy.c95d6fb0cd5c", { defaultValue: "Removed from {{value1}}", value1: folderName }), tone: 'success' });
+        setNotice(null);
       }
     } catch {
       setPending((prev) => ({ ...prev, [folderId]: !adding }));
-      setNotice({ message: _copy("copy.819e1b7af3c5", { defaultValue: "Couldn't update folder" }), tone: 'error' });
+      setNotice(_copy("copy.819e1b7af3c5", { defaultValue: "Couldn't update folder" }));
     }
   };
 
@@ -134,10 +126,10 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
         onOpenChange(false);
       } catch {
         setPending((prev) => ({ ...prev, [created._id]: false }));
-        setNotice({ message: _copy("copy.c5abcffd4c32", { defaultValue: "Folder created, but the post wasn't added" }), tone: 'error' });
+        setNotice(_copy("copy.c5abcffd4c32", { defaultValue: "Folder created, but the post wasn't added" }));
       }
     } catch {
-      setNotice({ message: _copy("copy.6e99e5419d22", { defaultValue: "Couldn't create folder" }), tone: 'error' });
+      setNotice(_copy("copy.6e99e5419d22", { defaultValue: "Couldn't create folder" }));
     }
   };
 
@@ -145,36 +137,13 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column className="h-[calc(100dvh_-_env(safe-area-inset-top)_-_0.75rem)] max-h-none overflow-hidden rounded-t-[24px] border-white/10 bg-black/80 backdrop-blur-[24px] md:h-[min(85dvh,640px)]">
-        <DrawerHeader className="relative shrink-0 border-b border-white/10 px-5 pb-4 pt-5 text-left">
+      <DrawerContent glass column className="max-h-[calc(100dvh_-_env(safe-area-inset-top)_-_0.75rem)] md:max-h-[min(85dvh,640px)]">
+        <DrawerHeader className="shrink-0 border-b border-white/10 text-left">
           <DrawerTitle className="text-white text-lg font-bold">{_copy("copy.fb96ba383ceb", { defaultValue: "Save to folder" })}</DrawerTitle>
-          <p className="mt-1 pr-12 text-xs leading-5 text-zinc-400">{_copy("copy.ce5481a058d1", { defaultValue: "Choose where you want to keep this post." })}</p>
-          <button
-            type="button"
-            onClick={() => onOpenChange(false)}
-            className="absolute right-4 top-4 flex size-10 items-center justify-center rounded-xl bg-white/[0.06] text-zinc-400 transition-colors hover:bg-white/10 hover:text-white active:scale-[0.98]"
-            aria-label={_copy("copy.2db6d3ccf0e7", { defaultValue: "Close folder picker" })}
-          >
-            <X className="w-4 h-4" />
-          </button>
         </DrawerHeader>
 
         {notice && (
-          <div
-            role="status"
-            aria-live="polite"
-            className={cn(
-              'mx-4 mt-3 flex shrink-0 items-center gap-2 rounded-xl border bg-zinc-900 px-3 py-2.5 text-sm font-semibold text-zinc-100',
-              notice.tone === 'error' ? 'border-red-400/30' : 'border-white/15',
-            )}
-          >
-            {notice.tone === 'error' ? (
-              <CircleAlert className="size-4 shrink-0 text-red-300" />
-            ) : (
-              <CircleCheck className="size-4 shrink-0 text-zinc-200" />
-            )}
-            <span>{notice.message}</span>
-          </div>
+          <StatusNote role="alert" tone="error" className="mx-4 mt-3 shrink-0">{notice}</StatusNote>
         )}
 
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 overscroll-contain">
@@ -190,7 +159,9 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
                   <button
                     key={folder._id}
                     type="button"
-                    onClick={() => handleToggleFolder(folder._id, folder.name)}
+                    role="checkbox"
+                    aria-checked={checked}
+                    onClick={() => handleToggleFolder(folder._id)}
                     className="flex min-h-14 w-full items-center gap-3 rounded-[10px] px-2 py-2 text-left transition-colors [@media(hover:hover)]:hover:bg-white/[0.06]"
                   >
                     <Folder className="w-5 h-5 text-zinc-300 shrink-0" />
@@ -207,14 +178,7 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
                         <p className="text-zinc-500 text-xs truncate">{folder.description}</p>
                       )}
                     </div>
-                    <span
-                      className={cn(
-                        'w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-colors',
-                        checked ? 'border-zinc-100 bg-zinc-100' : 'border-zinc-600'
-                      )}
-                    >
-                      {checked && <Check className="w-3 h-3 text-black" strokeWidth={3} />}
-                    </span>
+                    <span aria-hidden data-tick data-state={checked ? 'checked' : 'unchecked'} className="shrink-0" />
                   </button>
                 );
               })}
@@ -265,26 +229,18 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
                 />
               </label>
               <div className="flex gap-2">
-                <Button
-                  variant="ghost"
-                  onClick={() => setShowCreateForm(false)}
-                  className="h-12 flex-1 rounded-xl bg-white/[0.05] text-zinc-300 hover:bg-white/10 hover:text-white"
-                >{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</Button>
-                <Button
-                  onClick={handleCreateFolder}
-                  disabled={!newFolderName.trim() || isCreating}
-                  className="h-12 flex-1 rounded-xl bg-zinc-100 font-semibold text-zinc-950 hover:bg-white active:scale-[0.98]"
-                >
-                  {isCreating ? <Loader2 className="w-4 h-4 animate-spin" /> : _copy("copy.d6510650eea7", { defaultValue: "Create & save" })}
-                </Button>
+                <KitButton className="flex-1" onClick={() => setShowCreateForm(false)}>
+                  {_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}
+                </KitButton>
+                <KitButton variant="primary" className="flex-1" onClick={handleCreateFolder} disabled={!newFolderName.trim() || isCreating}>
+                  {isCreating ? <ButtonLoader /> : _copy("copy.d6510650eea7", { defaultValue: "Create & save" })}
+                </KitButton>
               </div>
             </div>
           ) : (
-            <Button
-              onClick={() => setShowCreateForm(true)}
-              className="h-12 w-full rounded-xl bg-zinc-100 font-semibold text-zinc-950 hover:bg-white active:scale-[0.98]"
-            >
-              <FolderPlus className="w-4 h-4" />{_copy("copy.f747344cdf17", { defaultValue: "Create new folder" })}</Button>
+            <KitButton className="w-full" onClick={() => setShowCreateForm(true)}>
+              <FolderPlus className="w-4 h-4" />{_copy("copy.f747344cdf17", { defaultValue: "Create new folder" })}
+            </KitButton>
           )}
         </div>
       </DrawerContent>

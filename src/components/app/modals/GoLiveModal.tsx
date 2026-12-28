@@ -1481,7 +1481,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
           {!liveFullScreen && (
             <button
               onClick={handleDismiss}
-              className="absolute top-1/2 -translate-y-1/2 right-0 w-8 h-8 flex items-center justify-center rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors"
+              aria-label={t('common.close')}
+              className="absolute top-1/2 -translate-y-1/2 right-0 w-8 h-8 flex items-center justify-center text-white"
             >
               <X className="w-4 h-4" />
             </button>
@@ -1509,7 +1510,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                   before they press Start rather than after the bar did not
                   move. */}
               {streamerProgress && (
-                <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
+                <div>
                   <p className="text-xs text-white/90">
                     {t('live.progress.level', { level: streamerProgress.level })}
                     <span className="text-white/40"> · </span>
@@ -1587,7 +1588,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                   </p>
                 )}
                 {screenInApp && (
-                  <div className="rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
+                  <div>
                     <p className="text-[11px] text-zinc-400">{t('goLive.screenInAppNote')}</p>
                     <button
                       type="button"
@@ -1650,7 +1651,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder={t('goLive.titlePlaceholder')}
-                  className="bg-zinc-800 border-zinc-700 text-white"
+                  className="bg-white/5 border-white/10 text-white"
                   maxLength={100}
                 />
               </div>
@@ -1661,7 +1662,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder={t('goLive.descriptionPlaceholder')}
-                  className="bg-zinc-800 border-zinc-700 text-white resize-none"
+                  className="bg-white/5 border-white/10 text-white resize-none"
                   rows={3}
                   maxLength={500}
                 />
@@ -2058,7 +2059,7 @@ function EncoderFields({
       <div className="space-y-2">
         <label className="text-sm text-white font-medium">{keyLabel}</label>
         <div className="flex gap-2">
-          <Input value={streamKey} readOnly type="password" className="bg-zinc-800 border-zinc-700 font-mono" />
+          <Input value={streamKey} readOnly type="password" className="bg-white/5 border-white/10 font-mono" />
           <Button variant="outline" size="icon" disabled={!streamKey || !server} onClick={() => onCopy(streamKey, 'key')}>
             {copiedField === 'key' ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4" />}
           </Button>
@@ -2068,7 +2069,7 @@ function EncoderFields({
       <div className="space-y-2">
         <label className="text-sm text-white font-medium">{serverLabel}</label>
         <div className="flex gap-2">
-          <Input value={server} readOnly className="bg-zinc-800 border-zinc-700 font-mono text-xs" />
+          <Input value={server} readOnly className="bg-white/5 border-white/10 font-mono text-xs" />
           <Button variant="outline" size="icon" disabled={!streamKey || !server} onClick={() => onCopy(server, 'url')}>
             {copiedField === 'url' ? <Check className="w-4 h-4 text-green-400" /> : <Copy className="w-4 h-4" />}
           </Button>

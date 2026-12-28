@@ -265,7 +265,7 @@ export function SellFractionsDrawer({
               )}
 
               {/* Summary */}
-              <div className="bg-white/5 rounded-xl p-4 border border-white/10 space-y-2">
+              <div className="space-y-2">
                 <div className="flex flex-wrap justify-between gap-1 text-sm">
                   <span className="text-white/60">{t('fractions.shareOfPost')}</span>
                   <span className="text-white">{sharePct.toFixed(1)}%</span>

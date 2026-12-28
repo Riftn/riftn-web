@@ -230,7 +230,7 @@ export function SwapToTokenDrawer({
     <Drawer open={open} onOpenChange={handleClose}>
       <DrawerContent column glass hideHandle={false}>
         <DrawerHeader>
-          <DrawerTitle className="text-white">{_copy("copy.19cc62df5710", { defaultValue: "Buy ${{value1}}", value1: targetSymbol })}</DrawerTitle>
+          <DrawerTitle className="text-white">{_copy("copy.9b5f8d89fc43", { defaultValue: "Buy {{value1}}", value1: tokenLabel(targetSymbol) })}</DrawerTitle>
         </DrawerHeader>
         <div className="px-4 pb-8 space-y-4">
           {success ? (

@@ -19,7 +19,8 @@ import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 
 import { useState, memo, useCallback, useEffect, useRef, useMemo, lazy, Suspense, useId, type ReactNode } from 'react';
 import { walledRow } from '@/components/ErrorBoundary';
-const BountyClaimActions = lazy(() => import('./BountyClaimActions'));
+const BountySheet = lazy(() => import('./BountySheet'));
+const GateSheet = lazy(() => import('./GateSheet'));
 const PhotoTagger = lazy(() => import('@/components/app/photo-tags/PhotoTagger').then((module) => ({ default: module.PhotoTagger })));
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { useImageSoundtrack } from '@/hooks/use-image-soundtrack';
@@ -37,7 +38,6 @@ import { useNavigate } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, ChevronUp, ChevronLeft, Globe, Ticket, BarChart2, Star, UserRound, UserX } from "lucide-react";
 import { setPhotoTags as savePhotoTags, removeMyPhotoTag } from "@/lib/api/dehub";
-import Eye from "@/components/ui/cut-icons/visibility";
 import Flag from "@/components/ui/cut-icons/report";
 import Help from "@/components/ui/cut-icons/help";
 import Ban from "@/components/ui/cut-icons/blocked";
@@ -55,7 +55,6 @@ import Download from "@/components/ui/cut-icons/download";
 import ChevronRight from "@/components/ui/cut-icons/next";
 import { MediaControlIcon } from "@/components/app/video/MediaControlIcon";
 import MessageSquare from "@/components/ui/cut-icons/messages";
-import MessageCircle from "@/components/ui/cut-icons/messages";
 import Gem from "@/components/ui/cut-icons/diamond";
 import X from "@/components/ui/cut-icons/close";
 import Plus from "@/components/ui/cut-icons/add";
@@ -116,7 +115,6 @@ import { useFeedViewTracking } from '@/hooks/use-view-tracking';
 import { useImageTranslation } from '@/hooks/use-image-translation';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePostLinkCopyCount, useTrackPostLinkCopy } from '@/hooks/use-link-copy-count';
-import { VerifyUnlockButton } from './VerifyUnlockButton';
 import { updateTokenVisibility, repostPost, editPost, type TokenVisibility } from '@/lib/api/dehub';
 import { PostUtilityMenuItems } from './PostUtilityMenuItems';
 import { useBlockAuthor } from '@/hooks/use-block-author';
@@ -1344,7 +1342,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
             onClick={() => { if (!walletAddress) { openLoginModal(); return; } setShowOptionsDrawer(true); }}
           />
           {showOptionsDrawer && <DrawerContent scrollable column glass className="px-4 pb-6">
-            <DrawerHeader className="pb-2">
+            <DrawerHeader className="pl-0 pb-2 text-left">
               <DrawerTitle className="text-white text-lg">{t('postOptions.options')}</DrawerTitle>
             </DrawerHeader>
             <div className="flex flex-col gap-1">
@@ -2097,52 +2095,16 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
       {isW2E && (
         <Drawer open={showBountyDrawer} onOpenChange={setShowBountyDrawer}>
           <DrawerContent scrollable column glass className="px-4 pb-6">
-            <DrawerHeader className="pb-3 relative">
-              <DrawerTitle className="text-white text-lg flex items-center gap-2">
-                <Gift className="w-5 h-5 text-white" />
-                {t('drawers.bountyTitle')}
-              </DrawerTitle>
-              <button onClick={() => setShowBountyDrawer(false)} className="absolute top-3 right-0 p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] transition-colors">
-                <X className="w-4 h-4 text-zinc-400" />
-              </button>
-            </DrawerHeader>
-            <div className="flex flex-col gap-4">
-              <div className="space-y-3">
-                {!!(post.bountyViews && post.bountyViews > 0) && (
-                  <div className="flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl border border-white/10">
-                    <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">
-                      <Eye className="w-4 h-4 text-white" />
-                    </div>
-                    <div>
-                      <p className="text-white text-sm font-medium">{t('drawers.firstViews', { count: post.bountyViews })}</p>
-                      <p className="text-zinc-400 text-xs">{t('drawers.rewardedWatching')}</p>
-                    </div>
-                  </div>
-                )}
-                {!!(post.bountyComments && post.bountyComments > 0) && (
-                  <div className="flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl border border-white/10">
-                    <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">
-                      <MessageCircle className="w-4 h-4 text-white" />
-                    </div>
-                    <div>
-                      <p className="text-white text-sm font-medium">{t('drawers.firstComments', { count: post.bountyComments })}</p>
-                      <p className="text-zinc-400 text-xs">{t('drawers.rewardedEngaging')}</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-              {post.bountyAmount && post.bountyAmount > 0 && (
-                <div className="flex items-center justify-between px-4 py-4 bg-white/5 rounded-xl border border-white/10">
-                  <span className="text-white text-sm">{t('drawers.rewardPerUser')}</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-white text-lg font-bold"><DhbAmount amount={post.bountyAmount} currency={post.bountyCurrency} /></span>
-                  </div>
-                </div>
-              )}
-              <Suspense fallback={null}>
-                <BountyClaimActions tokenId={post.id} open={showBountyDrawer} />
-              </Suspense>
-            </div>
+            <Suspense fallback={<GateSheetLoading />}>
+              <BountySheet
+                tokenId={post.id}
+                open={showBountyDrawer}
+                views={post.bountyViews}
+                comments={post.bountyComments}
+                amount={post.bountyAmount}
+                currency={post.bountyCurrency}
+              />
+            </Suspense>
           </DrawerContent>
         </Drawer>
       )}
@@ -2172,44 +2134,22 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
       {isLocked && (
         <Drawer open={showLockedDrawer} onOpenChange={setShowLockedDrawer}>
           <DrawerContent scrollable column glass className="px-4 pb-6">
-            <DrawerHeader className="pb-3 relative">
-              <DrawerTitle className="text-white text-lg flex items-center gap-2">
-                <Lock className="w-5 h-5 text-white" />
-                {t('drawers.gatedTitle')}
-              </DrawerTitle>
-              <button onClick={() => setShowLockedDrawer(false)} className="absolute top-3 right-0 p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] transition-colors">
-                <X className="w-4 h-4 text-zinc-400" />
-              </button>
-            </DrawerHeader>
-            <div className="flex flex-col gap-4">
-              {post.lockedPrice && post.lockedPrice > 0 && (
-                <div className="flex items-center justify-between px-4 py-4 bg-white/5 rounded-xl border border-white/10">
-                  <span className="text-white text-sm">{t('drawers.mustHoldToView')}</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-white text-lg font-bold"><DhbAmount amount={formatCompact(post.lockedPrice)} currency={post.lockedCurrency} /></span>
-                  </div>
-                </div>
-              )}
-              <p className="text-center text-white/60 text-sm">
-                {t('drawers.gatedDescription')}
-              </p>
-              {post.lockedPrice && post.lockedPrice > 0 && (
-                <VerifyUnlockButton
-                  requiredAmount={post.lockedPrice}
-                  currency={post.lockedCurrency || 'DHB'}
-                  tokenAddress={post.lockedTokenAddress}
-                  chainId={post.lockedChainId}
-                  onUnlocked={() => {
-                    setShowLockedDrawer(false);
-                    setLocallyUnlocked(true);
-                    markTokenUnlocked(post.id);
-                    queryClient.invalidateQueries({ queryKey: ['unified-feed'] });
-                    queryClient.invalidateQueries({ queryKey: ['dehub-feed'] });
-                    queryClient.invalidateQueries({ queryKey: ['nft-info', post.id] });
-                  }}
-                />
-              )}
-            </div>
+            <Suspense fallback={<GateSheetLoading />}>
+              <GateSheet
+                price={post.lockedPrice}
+                currency={post.lockedCurrency}
+                tokenAddress={post.lockedTokenAddress}
+                chainId={post.lockedChainId}
+                onUnlocked={() => {
+                setShowLockedDrawer(false);
+                setLocallyUnlocked(true);
+                markTokenUnlocked(post.id);
+                queryClient.invalidateQueries({ queryKey: ['unified-feed'] });
+                queryClient.invalidateQueries({ queryKey: ['dehub-feed'] });
+                queryClient.invalidateQueries({ queryKey: ['nft-info', post.id] });
+                }}
+              />
+            </Suspense>
           </DrawerContent>
         </Drawer>
       )}
@@ -2239,7 +2179,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
       {/* Poll Creator Drawer */}
       <Drawer open={showPollCreator} onOpenChange={setShowPollCreator}>
         <DrawerContent scrollable column glass className="px-4 pb-6">
-          <DrawerHeader className="pb-2">
+          <DrawerHeader className="pl-0 pb-2 text-left">
             <DrawerTitle className="text-white text-lg">{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}</DrawerTitle>
           </DrawerHeader>
           <div className="flex flex-col gap-3">

@@ -399,6 +399,10 @@ html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-
   box-shadow: none !important;
   color: var(--kit-chip-active-ink) !important;
 }
+/* Its icon takes the same ink as its words (it stayed white on the white key). */
+html:not([data-theme='light'], [data-system-tone='light']) :is(button, a[role='button']).bg-white.text-black:is([aria-pressed='true'], [aria-checked='true']):not([data-keep-dark], [data-keep-white], [data-on-media], [data-audio-player] *):not(#_):not(#_):not(#_):not(#_):not(#_) > svg {
+  color: inherit !important;
+}
 
 /* Poll duration chips, gifted subscription picks and the composer's song / video sound quick picks: the
    picked one must read as picked in every theme, so it stays a solid chip

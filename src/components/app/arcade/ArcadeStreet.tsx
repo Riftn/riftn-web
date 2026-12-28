@@ -19,6 +19,7 @@ import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
 import { FindOnStreet } from './ArcadeFinder';
 import { StreetStill } from './ArcadeNight';
+import { StreetPad } from './StreetPad';
 import { SQUARE, type ArcadePlace } from './arcade-places';
 import { chooseMotion, remember, remembered, streetStill, wantsMotion } from './arcade-view';
 import { carry } from './street/portal';
@@ -174,6 +175,8 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
   useEffect(() => { if (at !== null) setShown(at); }, [at]);
   nearby.current = at ?? -1;
   const place: ArcadePlace | undefined = places[shown];
+  const started = useRef(false);
+  started.current ||= shown >= 0;
   const more = useMemo(() => place ? ([
     [place.manualHref, t('games.chestard.howTitle', { defaultValue: 'How to play' })],
     // The app has an online chess screen of its own.
@@ -204,7 +207,8 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
           </button>
         )}
       </div>
-      <footer data-shown={at !== null && ready ? '' : undefined}>
+      <footer data-ready={ready || undefined} data-shown={at !== null && ready ? '' : undefined}>
+        <StreetPad hold={(way, down) => street.current?.hold(way, down)} />
         {place ? (
           <p aria-live="polite">
             <span className="sr-only">{`${place.title}. ${place.by} ${place.maker.name}. ${place.price ? `${place.price}. ` : ''}`}</span>
@@ -212,18 +216,18 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onReady
           </p>
         ) : (
           <p>
-            <span data-for="touch">{t('arcade.walkTouch', 'Swipe up to walk. Tap a building to go to it.')}</span>
-            <span data-for="mouse">{t('arcade.walkMouse', 'Walk with WASD or the arrow keys, drag to look around. Go in through a door to play.')}</span>
+            <span data-for="touch">{t('arcade.walkTouch', 'Walk with the pad, or tap the ground to go there. Tap a game to face it.')}</span>
+            <span data-for="mouse">{t('arcade.walkMouse', 'Walk with WASD or the arrow keys, or click the ground to go there. Drag to look around.')}</span>
           </p>
         )}
         <div>
-          <button type="button" data-street-icon disabled={shown < 0} onClick={() => street.current?.step(-1)} aria-label={t('arcade.previousGame', 'Previous game')}><Next className="-scale-x-100" /></button>
+          <button type="button" data-street-icon disabled={!started.current} onClick={() => street.current?.step(-1)} aria-label={t('arcade.previousGame', 'Previous game')}><Next className="-scale-x-100" /></button>
           {place ? (
             <button type="button" data-street-play onClick={() => street.current ? street.current.enter(shown) : go(place)}>
               <Play aria-hidden /><span>{place.action}</span>
             </button>
           ) : (
-            <button type="button" data-street-play onClick={() => street.current?.step(1)}><span>{t('arcade.startWalking', 'Start walking')}</span></button>
+            <button type="button" data-street-play onClick={() => street.current?.step(1)}><span>{started.current ? t('arcade.nextGame', 'Next game') : t('arcade.startWalking', 'Start walking')}</span></button>
           )}
           {more.length > 0 && (
             <DropdownMenu>

@@ -19,7 +19,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
-import { Wand2 } from "lucide-react";
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import Search from "@/components/ui/cut-icons/search";
 import Plus from "@/components/ui/cut-icons/add";
 import ArrowLeft from "@/components/ui/cut-icons/back";
@@ -123,7 +123,7 @@ export function SkillsHubModal({ open, onOpenChange, onUseSkill }: SkillsHubModa
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col p-0 gap-0 bg-black/80 backdrop-blur-2xl border-white/10">
+      <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col p-0 gap-0 border-white/10">
         <DialogHeader className="p-5 pb-3 border-b border-white/5">
           <DialogTitle className="text-white flex items-center gap-2">
             {tab === 'create' && (
@@ -131,15 +131,14 @@ export function SkillsHubModal({ open, onOpenChange, onUseSkill }: SkillsHubModa
                 <ArrowLeft className="w-4 h-4" />
               </button>
             )}
-            <Wand2 className="w-4 h-4 text-white/80" />
             {t(tab === 'create' ? 'skills.createASkill' : 'skills.skillsLibrary')}
           </DialogTitle>
         </DialogHeader>
 
         {tab !== 'create' && (
           <>
-            <div className="p-4 pb-2 flex flex-col sm:flex-row gap-2">
-              <div className="relative flex-1">
+            <div className="flex flex-wrap items-center gap-2 p-4 pb-2">
+              <div className="relative w-full sm:w-auto sm:flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/40" />
                 <Input
                   value={query}
@@ -163,12 +162,9 @@ export function SkillsHubModal({ open, onOpenChange, onUseSkill }: SkillsHubModa
                   </button>
                 ))}
               </div>
-              <button
-                onClick={() => setTab('create')}
-                className="text-xs text-white bg-white/10 hover:bg-white/20 rounded-xl px-3 py-2 flex items-center gap-1.5 transition-colors"
-              >
+              <KitButton variant="quiet" className="ml-auto" onClick={() => setTab('create')}>
                 <Plus className="w-3.5 h-3.5" /> {t('skills.new')}
-              </button>
+              </KitButton>
             </div>
 
             <div className="flex-1 overflow-y-auto p-4 pt-2 space-y-3">
@@ -184,7 +180,7 @@ export function SkillsHubModal({ open, onOpenChange, onUseSkill }: SkillsHubModa
                   primaryAction={{ label: t('skills.createTheFirst'), onClick: () => setTab('create') }}
                 />
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div className="divide-y divide-white/10">
                   {filtered.map(s => (
                     <SkillCard
                       key={s.id}

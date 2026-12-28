@@ -313,7 +313,6 @@ export function LockedMediaBubble({ message, onOpenImage }: LockedMediaBubblePro
             priceLabel={priceLabel}
             dhbLabel={`≈ ${formatLockDhb(dhbNow)}`}
             phase={phase}
-            doneLabel={t('settings.download', 'Download')}
             onPay={handleSheetPay}
           />
         )}
@@ -415,7 +414,6 @@ export function LockedMediaBubble({ message, onOpenImage }: LockedMediaBubblePro
           priceLabel={priceLabel}
           dhbLabel={`≈ ${formatLockDhb(dhbNow)}`}
           phase={phase}
-          doneLabel={lock.kind === 'video' ? t('dmPaidLock.sheetOpeningVideo', 'Opening your video…') : t('dmPaidLock.sheetOpeningPhoto', 'Opening your photo…')}
           onPay={handleSheetPay}
         />
       )}

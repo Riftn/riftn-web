@@ -12,25 +12,23 @@ const foldersHook = readFileSync(
 );
 
 describe('bookmark folder drawer regression contract', () => {
-  it('fills the visible mobile viewport and protects the bottom safe area', () => {
-    expect(drawer).toContain('h-[calc(100dvh_-_env(safe-area-inset-top)_-_0.75rem)]');
-    expect(drawer).toContain('max-h-none');
+  it('is as tall as its folders, never past the visible viewport or the bottom safe area', () => {
+    expect(drawer).toContain('max-h-[calc(100dvh_-_env(safe-area-inset-top)_-_0.75rem)]');
     expect(drawer).toContain('env(safe-area-inset-bottom)');
-    expect(drawer).toContain('md:h-[min(85dvh,640px)]');
+    expect(drawer).toContain('md:max-h-[min(85dvh,640px)]');
   });
 
-  it('keeps drawer controls monochrome', () => {
+  it('uses the shared tick and buttons', () => {
     expect(drawer).not.toMatch(/yellow-[0-9]+/);
-    expect(drawer).toContain('border-zinc-100 bg-zinc-100');
-    expect(drawer).toContain('bg-zinc-100 font-semibold text-zinc-950');
+    expect(drawer).toContain('data-tick');
+    expect(drawer).toContain('<KitButton variant="primary"');
   });
 
   it('owns feedback above its content without duplicate global toasts', () => {
-    expect(drawer).toContain('role="status"');
+    expect(drawer).toContain('<StatusNote role="alert" tone="error"');
     expect(drawer).toContain("suppressToast: true");
     expect(drawer).not.toContain("import { toast } from 'sonner'");
     expect(drawer).toMatch(/await addToFolderAsync\(\{ folderId: created\._id,[^;]+;\s*onOpenChange\(false\)/);
-    expect(drawer).toContain("tone: 'success'");
     expect(foldersHook).toContain('if (!suppressToast)');
   });
 

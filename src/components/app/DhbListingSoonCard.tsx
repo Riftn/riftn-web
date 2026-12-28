@@ -50,7 +50,7 @@ export function DhbListingSoonCard() {
           {t('tokenLaunch.contractPending', 'To be confirmed')}
         </p>
       )}
-      {detail === 'buy' && <TokenLaunchNotify compact />}
+      {detail === 'buy' && <TokenLaunchNotify compact className="border-t border-zinc-700/50 p-4" />}
     </section>
   );
 }

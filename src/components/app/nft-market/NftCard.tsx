@@ -55,7 +55,7 @@ export function NftArt({ src, fallback, postTokenId, alt, className, width = 400
   const current = snapshot ?? withOriginal(postArtwork).find(canLoad);
   if (!current) {
     return (
-      <div className={`flex items-center justify-center bg-muted ${className ?? ''}`}>
+      <div className={`flex items-center justify-center bg-white/5 ${className ?? ''}`}>
         <ThemedIcon icon="nfts" alt="" className="h-1/3 w-1/3 object-contain opacity-60" />
       </div>
     );

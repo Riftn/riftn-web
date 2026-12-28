@@ -9,6 +9,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getBroadcasterViewers, getStreamAudience, type BroadcasterViewers, type ViewerPeriod } from '@/lib/api/dehub/livestream';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface Props {
   streamId: string;
@@ -72,10 +73,7 @@ function ViewerList({ streamId, address, live }: { streamId: string; address: st
         {query.isPending || waitingForRoom ? (
           <PageRowsLoading rows={5} label={t('common.loading', 'Loading…')} className="py-3" />
         ) : query.isError && !roomViewers.length ? (
-          <div className="space-y-2 py-4">
-            <p role="status" className="text-sm text-muted-foreground">{t('liveAudience.viewersFailed', 'Could not load viewers.')}</p>
-            <Button type="button" size="sm" variant="outline" onClick={() => void query.refetch()}>{t('common.retry', 'Retry')}</Button>
-          </div>
+          <LoadFailed onRetry={() => void query.refetch()} />
         ) : viewers.length === 0 ? (
           <p role="status" className="py-4 text-sm text-muted-foreground">{t('liveAudience.noViewersSharing', 'No viewers to show.')}</p>
         ) : (

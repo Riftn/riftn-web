@@ -189,7 +189,7 @@ export function WholeSaleDrawer({ sale: initial, open, onOpenChange }: WholeSale
           </div>
 
           {/* Price */}
-          <div className="bg-white/5 rounded-xl p-4 border border-white/10 space-y-2">
+          <div className="space-y-2">
             {auction && (
               <div className="flex justify-between text-sm">
                 <span className="text-white/60">

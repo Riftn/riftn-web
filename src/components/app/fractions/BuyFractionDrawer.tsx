@@ -30,9 +30,8 @@ import { DhbCoin } from '@/components/app/DhbAmount';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { Loader2, ShoppingCart } from "lucide-react";
+import { ChevronRight, Loader2, ShoppingCart } from "lucide-react";
 import Gift from "@/components/ui/cut-icons/gifts";
-import Info from "@/components/ui/cut-icons/information";
 
 import { toast } from 'sonner';
 import { useFractionPurchaseGuard } from '@/hooks/use-fraction-purchase-guard';
@@ -140,7 +139,7 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
               onOpenChange(false);
               navigate(`/app/post/${listing.token_id}`);
             }}
-            className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-2 text-left transition-colors hover:bg-white/10"
+            className="flex w-full items-center gap-3 text-left transition-opacity active:opacity-70"
           >
             {listing.post_image_url ? (
               <img
@@ -160,9 +159,7 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
                 </>
               )}
             </span>
-            <span className="flex-shrink-0 rounded-xl bg-white/10 px-3 py-1.5 text-xs font-semibold text-white">
-              {t('converter.viewPost')}
-            </span>
+            <ChevronRight aria-hidden className="h-4 w-4 flex-shrink-0 text-zinc-500" />
           </button>
 
           {/* Quantity */}
@@ -196,7 +193,7 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
           </div>
 
           {/* Summary */}
-          <div className="bg-white/5 rounded-xl p-4 border border-white/10 space-y-3">
+          <div className="space-y-3">
             <div className="flex justify-between text-sm">
               <span className="text-white/60">{t('fractions.seller')}</span>
               <span className="text-white font-mono text-xs flex items-center gap-2">
@@ -238,16 +235,13 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
 
           {/* Settlement — say plainly what happens next, because the fractions
               do not arrive in the same transaction as the payment. */}
-          <div className="flex items-start gap-2 bg-white/5 border border-white/10 rounded-xl p-3">
-            <Info className="w-4 h-4 text-white/40 shrink-0 mt-0.5" />
-            <p className="text-xs text-white/50">
-              {free
-                ? t('fractions.claimNote')
-                : quote?.payWithTokens
-                  ? t('fractions.tokensSettlementNote')
-                  : t('fractions.settlementNote', { hours: quote?.settleWindowHours ?? 24 })}
-            </p>
-          </div>
+          <p className="text-xs text-white/50">
+            {free
+              ? t('fractions.claimNote')
+              : quote?.payWithTokens
+                ? t('fractions.tokensSettlementNote')
+                : t('fractions.settlementNote', { hours: quote?.settleWindowHours ?? 24 })}
+          </p>
 
           {quote?.paymentsFrozen && (
             <StatusNote>

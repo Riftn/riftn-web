@@ -150,10 +150,10 @@
   font-size: 0.75rem; color: var(--fc-muted); font-variant-numeric: tabular-nums;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0;
 }
-/* Follow: Riftn's chrome glass, squared off. A banded white sheen over the
+/* Follow on the one-line rows: Riftn's chrome glass, squared off. A banded white sheen over the
    theme's accent, a bright top edge and a soft drop, the same family as the
    glass Button variant. --fc-btn picks the tint; light themes swap the ink. */
-:is([data-follow-card], [data-follow-row]) [data-fc-follow] {
+[data-follow-row] [data-fc-follow] {
   flex: 0 0 auto;
   display: inline-flex; align-items: center; gap: 4px;
   height: 32px; padding: 0 14px; border-radius: 10px;
@@ -172,9 +172,9 @@
   text-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
   transition: transform 120ms ease, filter 150ms ease;
 }
-:is([data-follow-card], [data-follow-row]) [data-fc-follow]:hover:not(:disabled) { filter: brightness(1.08); }
-:is([data-follow-card], [data-follow-row]) [data-fc-follow]:active:not(:disabled) { transform: scale(0.96); }
-:is([data-follow-card], [data-follow-row])[data-followed] [data-fc-follow] {
+[data-follow-row] [data-fc-follow]:hover:not(:disabled) { filter: brightness(1.08); }
+[data-follow-row] [data-fc-follow]:active:not(:disabled) { transform: scale(0.96); }
+[data-follow-row][data-followed] [data-fc-follow] {
   background: var(--fc-btn-done); color: var(--fc-btn-done-ink); box-shadow: none; cursor: default;
   border-color: transparent; text-shadow: none;
   animation: fc-followed-pop 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -184,6 +184,31 @@
   60% { transform: scale(1.06); }
   100% { transform: scale(1); }
 }
+
+/* Follow on a card is the card's own bottom corner: one hairline leaves the
+   side edge, turns once and runs into the bottom edge. No fill until pressed. */
+[data-follow-card] [data-fc-foot]:has([data-fc-follow]) {
+  margin-bottom: calc(-1 * var(--fc-pad)); margin-inline-end: calc(-1 * var(--fc-pad));
+}
+html [data-follow-card] [data-fc-foot] [data-fc-follow] {
+  flex: 0 0 auto;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  width: auto; height: 42px; padding: 0 16px 0 18px;
+  font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.01em;
+  color: var(--fc-ink);
+  background: transparent;
+  border: 0 solid color-mix(in srgb, var(--fc-ink) 18%, transparent);
+  border-top-width: 1px; border-inline-start-width: 1px;
+  border-radius: 0; border-start-start-radius: var(--fc-corner, 22px);
+  box-shadow: none; backdrop-filter: none; text-shadow: none; filter: none;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+@media (hover: hover) {
+  html [data-follow-card] [data-fc-foot] [data-fc-follow]:hover:enabled { background: color-mix(in srgb, var(--fc-ink) 5%, transparent); }
+}
+html [data-follow-card] [data-fc-foot] [data-fc-follow]:active:enabled { background: color-mix(in srgb, var(--fc-ink) 9%, transparent); }
+html [data-follow-card] [data-fc-foot] [data-fc-follow]:focus-visible { outline-offset: -4px; }
+html [data-follow-card][data-followed] [data-fc-foot] [data-fc-follow] { color: var(--fc-muted); cursor: default; }
 
 /* ---------- System, System Light, Minimal: a quiet bento per card ----------
    These themes draw no bentos elsewhere, but each suggestion is its own card
@@ -200,8 +225,8 @@ html:is([data-theme='system'], [data-theme='immersive'], [data-theme='minimal'])
   --fc-ring: #111112;
   --fc-divider: transparent;
 }
-html[data-theme='minimal'] [data-follow-cards] { --fc-radius: 0px; --fc-cover-radius: 0px; }
-html[data-theme='minimal'] :is([data-follow-card], [data-follow-row]) [data-fc-follow] { border-radius: 0; }
+html[data-theme='minimal'] [data-follow-cards] { --fc-corner: 0px; --fc-radius: 0px; --fc-cover-radius: 0px; }
+html[data-theme='minimal'] [data-follow-row] [data-fc-follow] { border-radius: 0; }
 
 /* Light: ink on white. System Light is System with data-system-tone. */
 html:is([data-theme='system'], [data-theme='scroller'], [data-theme='immersive'])[data-system-tone='light'] [data-follow-cards],
@@ -272,7 +297,7 @@ html[data-theme='glass'] [data-follow-cards] {
 }
 /* The shared discovery-row rules in glass.css size [data-discovery-follow];
    this button keeps its own shape. */
-html[data-theme='glass'] :is([data-follow-card], [data-follow-row]) [data-fc-follow] { width: auto; height: 32px; border-radius: 10px; }
+html[data-theme='glass'] [data-follow-row] [data-fc-follow] { width: auto; height: 32px; border-radius: 10px; }
 
 /* ---------- Osaka: one neon accent, cyan stroke, nothing square ---------- */
 html[data-theme='osaka'] [data-follow-cards] {
@@ -302,6 +327,7 @@ html[data-theme='war'] [data-follow-cards] {
   --fc-edge-hover: inset 0 0 0 1px rgb(79 227 224 / 0.75);
   --fc-blur: var(--glass-blur);
   --fc-radius: 0px;
+  --fc-corner: 0px;
   --fc-ink: rgb(214 208 190);
   --fc-title: rgb(214 208 190);
   --fc-muted: rgb(214 208 190 / 0.66);
@@ -321,7 +347,8 @@ html[data-theme='war'] [data-follow-card] :is([data-fc-handle], [data-fc-count],
 }
 /* Monospace runs wide: the count and button give up a little so neither clips. */
 html:is([data-theme='war'], [data-theme='hacker']) [data-follow-card] [data-fc-count] { font-size: 0.6875rem; }
-html:is([data-theme='war'], [data-theme='hacker']) :is([data-follow-card], [data-follow-row]) [data-fc-follow] { padding: 0 12px; font-size: 0.75rem; }
+html:is([data-theme='war'], [data-theme='hacker']) [data-follow-row] [data-fc-follow] { padding: 0 12px; font-size: 0.75rem; }
+html:is([data-theme='war'], [data-theme='hacker']) [data-follow-card] [data-fc-foot] [data-fc-follow] { padding: 0 12px; font-size: 0.75rem; }
 
 /* ---------- Hacker: terminal green ---------- */
 html[data-theme='hacker'] [data-follow-cards] {
@@ -330,6 +357,7 @@ html[data-theme='hacker'] [data-follow-cards] {
   --fc-edge-hover: inset 0 0 0 1px rgb(57 255 136 / 0.7);
   --fc-blur: var(--glass-blur);
   --fc-radius: 0px;
+  --fc-corner: 0px;
   --fc-ink: rgb(57 255 136);
   --fc-title: rgb(57 255 136);
   --fc-muted: rgb(57 255 136 / 0.66);

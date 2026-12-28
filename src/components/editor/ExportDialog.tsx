@@ -448,7 +448,7 @@ export function ExportDialog({ open, onOpenChange }: Props) {
               </Row>
             )}
 
-            {!nle && <div className="rounded-md border border-white/10 bg-white/5 p-2.5 text-xs text-white/70">
+            {!nle && <div className="text-xs text-white/70">
               {format === "notes" ? <div>{t("editor.export.notesText", { defaultValue: "Presenter notes (.txt)" })}</div> : still ? (
                 <div>{t("editor.export.frameAt", { time: Math.min(currentTime, duration).toFixed(2) })}</div>
               ) : (
@@ -459,10 +459,8 @@ export function ExportDialog({ open, onOpenChange }: Props) {
                   </> : <div>{t("editor.export.rangeHint")}</div>}
                 </>
               )}
-              {format !== "notes" && <div>
-                {still
-                  ? t("editor.export.outputStill", { width: outW, height: outH })
-                  : t("editor.export.outputVideo", { width: outW, height: outH, fps: gif ? gifOutput.fps : settings.fps })}
+              {format !== "notes" && !still && <div>
+                {t("editor.export.outputVideo", { width: outW, height: outH, fps: gif ? gifOutput.fps : settings.fps })}
               </div>}
               {gifTooLong && <div>{t("editor.export.gifTooLong")}</div>}
             </div>}

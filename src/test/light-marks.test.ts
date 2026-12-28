@@ -13,7 +13,7 @@ describe('marks on the light themes', () => {
 
   it('leaves marks on pictures and in dark rooms white', () => {
     const selectors = rule.split('{').filter(part => /(bg|border|ring)-white\\\//.test(part));
-    expect(selectors.length).toBe(4);
+    expect(selectors.length).toBe(5);
     for (const part of selectors) {
       expect(part).toContain('[data-on-media] *');
       expect(part).toContain('[data-keep-dark] *');

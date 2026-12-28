@@ -36,34 +36,24 @@ function ActionRow({
   title,
   hint,
   onClick,
-  primary,
   ...rest
 }: {
   icon: React.ReactNode;
   title: string;
-  hint: string;
+  hint?: string;
   onClick: () => void;
-  primary?: boolean;
 } & Record<`data-${string}`, string | boolean>) {
   return (
     <button
       type="button"
       onClick={onClick}
       {...rest}
-      className="flex w-full items-center gap-3 text-left transition-[background-color,transform] active:scale-[0.98] [@media(hover:hover)]:hover:bg-white/10 rounded-[10px] px-2 py-2"
+      className="flex w-full items-center gap-3 text-left transition-[background-color,transform] active:scale-[0.98] [@media(hover:hover)]:hover:bg-white/10 rounded-[10px] px-1 py-2.5"
     >
-      <span
-        className={
-          primary
-            ? 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-white/15 text-white'
-            : 'flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/10 text-white'
-        }
-      >
-        {icon}
-      </span>
+      <span className="grid w-6 shrink-0 place-items-center text-white">{icon}</span>
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-semibold text-white">{title}</span>
-        <span className="block truncate text-xs text-zinc-400">{hint}</span>
+        {hint && <span className="block truncate text-xs text-zinc-400">{hint}</span>}
       </span>
       <ChevronRight className="h-4 w-4 shrink-0 text-zinc-500" />
     </button>
@@ -100,7 +90,6 @@ export function CardActionsDrawer({ card, onClose, onList, onTransfer, onOpenPos
 
             <div className="flex flex-col gap-2">
               <ActionRow
-                primary
                 data-card-action="list"
                 icon={<Tag className="h-5 w-5" />}
                 title={t('nftMarket.list', { defaultValue: 'List' })}
@@ -111,7 +100,6 @@ export function CardActionsDrawer({ card, onClose, onList, onTransfer, onOpenPos
                 data-card-action="transfer"
                 icon={<Send className="h-5 w-5" />}
                 title={t('copy.dde8bef78cbb', { defaultValue: 'Transfer' })}
-                hint={t('fractions.giftHint', { defaultValue: 'They go straight from your wallet to theirs.' })}
                 onClick={() => onTransfer(card)}
               />
               {onToggleHidden && (
@@ -121,9 +109,7 @@ export function CardActionsDrawer({ card, onClose, onList, onTransfer, onOpenPos
                   title={hidden
                     ? t('cards.showOnList', { defaultValue: 'Show on my list' })
                     : t('cards.removeFromList', { defaultValue: 'Remove from list' })}
-                  hint={hidden
-                    ? t('cards.showOnListHint', { defaultValue: 'Visitors see this card on your profile again.' })
-                    : t('cards.removeFromListHint', { defaultValue: 'Hides it from your profile. You still own it.' })}
+                  hint={hidden ? undefined : t('cards.removeFromListHint', { defaultValue: 'Hides it from your profile. You still own it.' })}
                   onClick={() => onToggleHidden(card, !hidden)}
                 />
               )}

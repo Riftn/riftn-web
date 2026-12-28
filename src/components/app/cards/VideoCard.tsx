@@ -39,7 +39,8 @@ import { tagVideoTime } from '@/lib/video-time-tag';
 import { createPortal } from 'react-dom';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 const warmShortsViewer = () => { import('@/components/app/BrainrotFeedHost').catch(() => {}); };
-const BountyClaimActions = lazy(() => import('./BountyClaimActions'));
+const BountySheet = lazy(() => import('./BountySheet'));
+const GateSheet = lazy(() => import('./GateSheet'));
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { cn } from '@/lib/utils';
 import { useAutoOpenComments } from '@/hooks/use-auto-open-comments';
@@ -84,7 +85,6 @@ import { copyPostEmbedCode } from '@/lib/post-embed-code';
 import { soundFromPost } from '@/lib/soundtrack';
 import { useOptionalGlobalDropZone } from '@/hooks/use-global-drop-zone';
 import { AltTextBadge } from './AltTextBadge';
-import Eye from "@/components/ui/cut-icons/visibility";
 import Flag from "@/components/ui/cut-icons/report";
 import Help from "@/components/ui/cut-icons/help";
 import Ban from "@/components/ui/cut-icons/blocked";
@@ -103,10 +103,8 @@ import Download from "@/components/ui/cut-icons/download";
 import { CastMenuItem } from './CastMenuItem';
 import Play from "@/components/ui/cut-icons/play";
 import Pause from "@/components/ui/cut-icons/pause";
-import MessageCircle from "@/components/ui/cut-icons/messages";
 import Gem from "@/components/ui/cut-icons/diamond";
 import Repeat from "@/components/ui/cut-icons/repost";
-import X from "@/components/ui/cut-icons/close";
 
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useFeedSuperpowers } from '@/contexts/FeedSuperpowersContext';
@@ -127,8 +125,6 @@ import { PollCard } from './PollCard';
 import { LazyQuizCard } from '@/components/app/quiz/LazyQuizCard';
 import { PostMetadata } from './PostMetadata';
 import { PPVDrawerContent } from './LazyPPVDrawerContent';
-import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
-import { VerifyUnlockButton } from './VerifyUnlockButton';
 import { TranslatableText, SharedTranslationProvider, useTranslation, splitTranslatedTitleAndBody } from '../TranslatableText';
 import { DehubLinkEmbeds, useDehubLinks } from '@/components/app/cards/DehubLinkEmbedsLazy';
 import { useGlideOpen } from '@/lib/glide-height';
@@ -417,11 +413,6 @@ function MobileCreatorInfo({
     return String(Math.floor(n));
   };
 
-  // Calculate total bounty pool
-  const totalBountyPool = bountyAmount && (bountyViews || bountyComments)
-    ? bountyAmount * ((bountyViews || 0) + (bountyComments || 0))
-    : 0;
-
   const handleProfileClick = () => {
     if (creatorUsername) {
       const cleanUsername = creatorUsername.replace('@', '');
@@ -587,65 +578,18 @@ function MobileCreatorInfo({
       {/* Bounty Drawer */}
       <Drawer open={showBountyDrawer} onOpenChange={setShowBountyDrawer}>
         <DrawerContent scrollable glass className="px-4 pb-6">
-          <DrawerHeader className="pb-3 relative">
-              <DrawerTitle className="text-white text-lg flex items-center gap-2">
-                <Gift className="w-5 h-5 text-white" />
-                {t('drawers.bountyTitle')}
-              </DrawerTitle>
-              <button onClick={() => setShowBountyDrawer(false)} className="absolute top-3 right-0 p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] transition-colors">
-                <X className="w-4 h-4 text-zinc-400" />
-              </button>
-            </DrawerHeader>
-            <div className="flex flex-col gap-4">
-              <div className="space-y-3">
-              {!!(bountyViews && bountyViews > 0) && (
-                  <div className="flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl border border-white/10">
-                    <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">
-                      <Eye className="w-4 h-4 text-white" />
-                    </div>
-                    <div>
-                      <p className="text-white text-sm font-medium">{t('drawers.firstViews', { count: bountyViews })}</p>
-                      <p className="text-zinc-400 text-xs">{t('drawers.rewardedWatching')}</p>
-                    </div>
-                  </div>
-                )}
-                {!!(bountyComments && bountyComments > 0) && (
-                  <div className="flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl border border-white/10">
-                    <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">
-                      <MessageCircle className="w-4 h-4 text-white" />
-                    </div>
-                    <div>
-                      <p className="text-white text-sm font-medium">{t('drawers.firstComments', { count: bountyComments })}</p>
-                      <p className="text-zinc-400 text-xs">{t('drawers.rewardedEngaging')}</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-              
-              {bountyAmount && bountyAmount > 0 && (
-                <div className="flex items-center justify-between px-4 py-4 bg-white/5 rounded-xl border border-white/10">
-                  <span className="text-white text-sm">{t('drawers.rewardPerUser')}</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-white text-lg font-bold"><DhbAmount amount={formatCompact(bountyAmount)} currency={bountyCurrency} /></span>
-                  </div>
-                </div>
-              )}
-              
-              {totalBountyPool > 0 && (
-                <div className="flex items-center justify-between px-4 py-3 bg-white/5 rounded-xl border border-white/10">
-                  <span className="text-white text-sm">{t('drawers.totalBountyPool')}</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-white text-sm font-medium"><DhbAmount amount={formatCompact(totalBountyPool)} currency={bountyCurrency} /></span>
-                  </div>
-                </div>
-              )}
-              
-              <Suspense fallback={null}>
-                <BountyClaimActions tokenId={tokenId || ''} open={showBountyDrawer} />
-              </Suspense>
-            </div>
-          </DrawerContent>
-        </Drawer>
+          <Suspense fallback={<GateSheetLoading />}>
+            <BountySheet
+              tokenId={tokenId || ''}
+              open={showBountyDrawer}
+              views={bountyViews}
+              comments={bountyComments}
+              amount={bountyAmount}
+              currency={bountyCurrency}
+            />
+          </Suspense>
+        </DrawerContent>
+      </Drawer>
 
       {/* PPV Drawer */}
       <Drawer open={showPPVDrawer} onOpenChange={setShowPPVDrawer}>
@@ -664,39 +608,17 @@ function MobileCreatorInfo({
       {/* Gated Content Drawer */}
       <Drawer open={showLockedDrawer} onOpenChange={setShowLockedDrawer}>
         <DrawerContent scrollable glass className="px-4 pb-6">
-          <DrawerHeader className="pb-3 relative">
-              <DrawerTitle className="text-white text-lg flex items-center gap-2">
-                <Lock className="w-5 h-5 text-white" />
-                {t('drawers.gatedTitle')}
-              </DrawerTitle>
-              <button onClick={() => setShowLockedDrawer(false)} className="absolute top-3 right-0 p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] transition-colors">
-                <X className="w-4 h-4 text-zinc-400" />
-              </button>
-            </DrawerHeader>
-            <div className="flex flex-col gap-4">
-              {lockedPrice && lockedPrice > 0 && (
-                <div className="flex items-center justify-between px-4 py-4 bg-white/5 rounded-xl border border-white/10">
-                  <span className="text-white text-sm">{t('drawers.mustHoldToView')}</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-white text-lg font-bold"><DhbAmount amount={formatCompact(lockedPrice)} currency={lockedCurrency} /></span>
-                  </div>
-                </div>
-              )}
-              <p className="text-center text-white/60 text-sm">
-                {t('drawers.gatedDescription')}
-              </p>
-              {lockedPrice && lockedPrice > 0 && (
-                <VerifyUnlockButton
-                  requiredAmount={lockedPrice}
-                  currency={lockedCurrency || 'DHB'}
-                  tokenAddress={lockedTokenAddress}
-                  chainId={lockedChainId}
-                  onUnlocked={() => { setShowLockedDrawer(false); onUnlocked?.(); }}
-                />
-              )}
-            </div>
-          </DrawerContent>
-        </Drawer>
+          <Suspense fallback={<GateSheetLoading />}>
+            <GateSheet
+              price={lockedPrice}
+              currency={lockedCurrency}
+              tokenAddress={lockedTokenAddress}
+              chainId={lockedChainId}
+              onUnlocked={() => { setShowLockedDrawer(false); onUnlocked?.(); }}
+            />
+          </Suspense>
+        </DrawerContent>
+      </Drawer>
     </>
   );
 }
@@ -4150,7 +4072,7 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
           on every non-immersive card. Items stay conditional, not the sheet. */}
       <Drawer open={showOptionsDrawer} onOpenChange={setShowOptionsDrawer}>
         {showOptionsDrawer && <DrawerContent scrollable column glass className="px-4 pb-6">
-          <DrawerHeader className="pb-2">
+          <DrawerHeader className="pl-0 pb-2 text-left">
             <DrawerTitle className="text-white text-lg">{t('postOptions.options')}</DrawerTitle>
           </DrawerHeader>
           <div className="flex flex-col gap-1">
@@ -4409,77 +4331,21 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       {video.isW2E && (
         <Drawer open={showBountyDrawer} onOpenChange={setShowBountyDrawer}>
           <DrawerContent scrollable column glass className="px-4 pb-6">
-            <DrawerHeader className="pb-3 relative">
-              <DrawerTitle className="text-white text-lg flex items-center gap-2">
-                <Gift className="w-5 h-5 text-white" />
-                {t('drawers.bountyTitle')}
-              </DrawerTitle>
-              <button onClick={() => setShowBountyDrawer(false)} className="absolute top-3 right-0 p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] transition-colors">
-                <X className="w-4 h-4 text-zinc-400" />
-              </button>
-            </DrawerHeader>
-            <div className="flex flex-col gap-4">
-              <div className="space-y-3">
-                {!!(video.bountyViews && video.bountyViews > 0) && (
-                  <div className="flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl border border-white/10">
-                    <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">
-                      <Eye className="w-4 h-4 text-white" />
-                    </div>
-                    <div>
-                      <p className="text-white text-sm font-medium">{t('drawers.firstViews', { count: video.bountyViews })}</p>
-                      <p className="text-zinc-400 text-xs">{t('drawers.rewardedWatching')}</p>
-                    </div>
-                  </div>
-                )}
-                {!!(video.bountyComments && video.bountyComments > 0) && (
-                  <div className="flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl border border-white/10">
-                    <div className="w-8 h-8 rounded-xl bg-white/10 flex items-center justify-center">
-                      <MessageCircle className="w-4 h-4 text-white" />
-                    </div>
-                    <div>
-                      <p className="text-white text-sm font-medium">{t('drawers.firstComments', { count: video.bountyComments })}</p>
-                      <p className="text-zinc-400 text-xs">{t('drawers.rewardedEngaging')}</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-              {video.bountyAmount && video.bountyAmount > 0 && (
-                <div className="flex items-center justify-between px-4 py-4 bg-white/5 rounded-xl border border-white/10">
-                  <span className="text-white text-sm">{t('drawers.rewardPerUser')}</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-white text-lg font-bold"><DhbAmount amount={video.bountyAmount} currency={video.bountyCurrency} /></span>
-                  </div>
-                </div>
-              )}
-              {/* Close / View action buttons */}
-              <Suspense fallback={null}>
-                <BountyClaimActions tokenId={video.id} open={showBountyDrawer} />
-              </Suspense>
-              <div className="flex items-center gap-3">
-                <LiquidGlassBubble
-                  shimmer={false}
-                  className="flex-1 cursor-pointer"
-                  onClick={() => setShowBountyDrawer(false)}
-                >
-                  <span className="block text-center text-white text-sm font-medium">
-                    {t('drawers.bountyClose')}
-                  </span>
-                </LiquidGlassBubble>
-                <LiquidGlassBubble
-                  shimmer={false}
-                  className="flex-1 cursor-pointer"
-                  onClick={() => {
-                    setShowBountyDrawer(false);
-                    cacheVideoForNavigation(queryClient, video);
-                    navigate(`/app/post/${video.articleSlug || video.id}`, { state: { fromFeed: true, ...(video.isLivePost && { liveRoom: true }) } });
-                  }}
-                >
-                  <span className="block text-center text-white text-sm font-medium">
-                    {t('drawers.bountyView')}
-                  </span>
-                </LiquidGlassBubble>
-              </div>
-            </div>
+            <Suspense fallback={<GateSheetLoading />}>
+              <BountySheet
+                tokenId={video.id}
+                open={showBountyDrawer}
+                views={video.bountyViews}
+                comments={video.bountyComments}
+                amount={video.bountyAmount}
+                currency={video.bountyCurrency}
+                onView={() => {
+                  setShowBountyDrawer(false);
+                  cacheVideoForNavigation(queryClient, video);
+                  navigate(`/app/post/${video.articleSlug || video.id}`, { state: { fromFeed: true, ...(video.isLivePost && { liveRoom: true }) } });
+                }}
+              />
+            </Suspense>
           </DrawerContent>
         </Drawer>
       )}
@@ -4509,44 +4375,22 @@ const VideoCardBody = memo(function VideoCard({ video, postPage = false, inlineP
       {isHoldingsLocked && (
         <Drawer open={showLockedDrawer} onOpenChange={setShowLockedDrawer}>
           <DrawerContent scrollable column glass className="px-4 pb-6">
-            <DrawerHeader className="pb-3 relative">
-              <DrawerTitle className="text-white text-lg flex items-center gap-2">
-                <Lock className="w-5 h-5 text-white" />
-                {t('drawers.gatedTitle')}
-              </DrawerTitle>
-              <button onClick={() => setShowLockedDrawer(false)} className="absolute top-3 right-0 p-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] transition-colors">
-                <X className="w-4 h-4 text-zinc-400" />
-              </button>
-            </DrawerHeader>
-            <div className="flex flex-col gap-4">
-              {video.lockedPrice && video.lockedPrice > 0 && (
-                <div className="flex items-center justify-between px-4 py-4 bg-white/5 rounded-xl border border-white/10">
-                  <span className="text-white text-sm">{t('drawers.mustHoldToView')}</span>
-                  <div className="flex items-center gap-2">
-                    <span className="text-white text-lg font-bold"><DhbAmount amount={formatCompact(video.lockedPrice)} currency={video.lockedCurrency} /></span>
-                  </div>
-                </div>
-              )}
-              <p className="text-center text-white/60 text-sm">
-                {t('drawers.gatedDescription')}
-              </p>
-              {video.lockedPrice && video.lockedPrice > 0 && (
-                <VerifyUnlockButton
-                  requiredAmount={video.lockedPrice}
-                  currency={video.lockedCurrency || 'DHB'}
-                  tokenAddress={video.lockedTokenAddress}
-                  chainId={video.lockedChainId}
-                  onUnlocked={() => {
-                    setShowLockedDrawer(false);
-                    setLocallyUnlocked(true);
-                    markTokenUnlocked(video.id);
-                    queryClient.invalidateQueries({ queryKey: ['unified-feed'] });
-                    queryClient.invalidateQueries({ queryKey: ['dehub-feed'] });
-                    queryClient.invalidateQueries({ queryKey: ['nft-info', video.id] });
-                  }}
-                />
-              )}
-            </div>
+            <Suspense fallback={<GateSheetLoading />}>
+              <GateSheet
+                price={video.lockedPrice}
+                currency={video.lockedCurrency}
+                tokenAddress={video.lockedTokenAddress}
+                chainId={video.lockedChainId}
+                onUnlocked={() => {
+                setShowLockedDrawer(false);
+                setLocallyUnlocked(true);
+                markTokenUnlocked(video.id);
+                queryClient.invalidateQueries({ queryKey: ['unified-feed'] });
+                queryClient.invalidateQueries({ queryKey: ['dehub-feed'] });
+                queryClient.invalidateQueries({ queryKey: ['nft-info', video.id] });
+                }}
+              />
+            </Suspense>
           </DrawerContent>
         </Drawer>
       )}

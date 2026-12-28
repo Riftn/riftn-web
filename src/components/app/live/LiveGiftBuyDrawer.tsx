@@ -21,7 +21,7 @@ export function LiveGiftBuyDrawer({ open, onOpenChange, onFunded, returnTo }: Pr
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="px-4 pb-8 max-h-[90dvh]">
-        <DrawerHeader className="border-b border-white/10 mb-4">
+        <DrawerHeader className="pl-0 border-b border-white/10 mb-4 text-left">
           <DrawerTitle className="text-white">{_copy("copy.1dffe3aad33c", { defaultValue: "Buy tokens" })}</DrawerTitle>
         </DrawerHeader>
         <LiveGiftBuyPanel open={open} onClose={() => onOpenChange(false)} onFunded={onFunded} returnTo={returnTo} />

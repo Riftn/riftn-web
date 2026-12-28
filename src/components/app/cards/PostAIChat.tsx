@@ -490,22 +490,12 @@ export function PostAIChat({ isOpen, onClose, postContext }: PostAIChatProps) {
                 <DrawerTitle className="text-white text-base">{t('aiChat.title')}</DrawerTitle>
               </div>
               <div className="flex items-center gap-1">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={handleMinimize}
-                  className="text-white/60 hover:text-white hover:bg-white/10"
-                >
+                <button type="button" onClick={handleMinimize} aria-label={t('liveMini.minimise')} className="grid size-9 place-items-center text-white/70 hover:text-white">
                   <Minus className="w-5 h-5" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={handleClose}
-                  className="text-white/60 hover:text-white hover:bg-white/10"
-                >
+                </button>
+                <button type="button" onClick={handleClose} aria-label={t('common.close')} className="grid size-9 place-items-center text-white/70 hover:text-white">
                   <X className="w-5 h-5" />
-                </Button>
+                </button>
               </div>
             </div>
           </DrawerHeader>
@@ -561,22 +551,12 @@ export function PostAIChat({ isOpen, onClose, postContext }: PostAIChatProps) {
                 <span className="text-white text-sm font-medium truncate max-w-[200px]">{t('aiChat.title')}</span>
               </div>
               <div className="flex items-center gap-0.5">
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={handleMinimize}
-                  className="text-white/60 hover:text-white hover:bg-white/10 h-7 w-7"
-                >
+                <button type="button" onClick={handleMinimize} aria-label={t('liveMini.minimise')} className="grid size-7 place-items-center text-white/70 hover:text-white">
                   <Minus className="w-3.5 h-3.5" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={handleClose}
-                  className="text-white/60 hover:text-white hover:bg-white/10 h-7 w-7"
-                >
+                </button>
+                <button type="button" onClick={handleClose} aria-label={t('common.close')} className="grid size-7 place-items-center text-white/70 hover:text-white">
                   <X className="w-3.5 h-3.5" />
-                </Button>
+                </button>
               </div>
             </div>
           </div>

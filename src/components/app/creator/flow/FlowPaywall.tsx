@@ -100,7 +100,7 @@ export default function FlowPaywall({ plan, open, onOpenChange, onConfirm }: Pro
         </ul>
 
         {total > 0 && (
-          <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-3">
+          <div className="flex items-center justify-between">
             <span className="text-[13px] text-zinc-300">{t('creatorFlow.total')}</span>
             <span className="flex items-center gap-1.5 text-[15px] font-semibold">
               {formatDhb(total)} <DhbCoin label={t('buyCoins.tokensUnit')} />
