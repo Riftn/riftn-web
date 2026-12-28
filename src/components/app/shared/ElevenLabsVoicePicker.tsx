@@ -33,6 +33,9 @@ interface ElevenLabsVoicePickerProps {
   className?: string;
 }
 
+const ROW = 'flex items-center gap-1 rounded-lg pl-2';
+const CHOSEN = 'bg-white/10';
+
 export function ElevenLabsVoicePicker({
   selectedVoiceId,
   onSelect,
@@ -40,7 +43,7 @@ export function ElevenLabsVoicePicker({
   localPreview = true,
   className,
 }: ElevenLabsVoicePickerProps) {
-  const { t: _copy } = _useCopy();
+  const { t: _copy, t } = _useCopy();
   const [search, setSearch] = useSurfaceDraft("components/app/shared/ElevenLabsVoicePicker.tsx:search", '');
   const [voices, setVoices] = useState<VoiceOption[]>([]);
   const [isLoadingVoices, setIsLoadingVoices] = useState(true);
@@ -126,47 +129,42 @@ export function ElevenLabsVoicePicker({
     <div className={cn('space-y-2', className)}>
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-white/40" />
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={_copy("copy.7a5608f9e9c9", { defaultValue: "Search voices..." })}
-          className="pl-8 h-8 bg-white/10 border-white/10 text-white placeholder:text-white/40 rounded-lg text-xs"
+          className="h-9 pl-9"
         />
       </div>
 
       {/* Voice list */}
-      <div className="h-[180px] overflow-y-auto scrollbar-none space-y-1">
+      <div className="h-[180px] overflow-y-auto scrollbar-none">
         {/* Custom Voices Section */}
         {customVoices.length > 0 && (
           <>
-            <div className="text-xs text-white/55 px-2 py-1">{_copy("copy.be8f8a642bb2", { defaultValue: "Your voices" })}</div>
+            <div className="px-2 py-1 text-xs text-zinc-400">{_copy("copy.be8f8a642bb2", { defaultValue: "Your voices" })}</div>
             {customVoices.map((cv) => (
-              <button
-                aria-pressed={selectedVoiceId === cv.elevenlabs_voice_id}
-                key={cv.id}
-                onClick={() => onSelect(cv.elevenlabs_voice_id)}
-                className={cn(
-                  'w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left transition-all text-xs',
-                  selectedVoiceId === cv.elevenlabs_voice_id
-                    ? 'bg-white/20 text-white border border-white/30'
-                    : 'bg-white/5 text-white/70 hover:bg-white/10 border border-transparent'
-                )}
-              >
-                <Mic className="w-3 h-3 shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <div className="font-medium truncate">{cv.name}</div>
-                  <div className="text-[11px] text-white/55">{_copy("copy.e2f7dba12083", { defaultValue: "Custom cloned voice" })}</div>
-                </div>
+              <div key={cv.id} className={cn(ROW, selectedVoiceId === cv.elevenlabs_voice_id && CHOSEN)}>
                 <button
-                  onClick={(e) => { e.stopPropagation(); deleteVoice(cv.id); }}
-                  className="shrink-0 p-1 rounded hover:bg-white/10"
+                  type="button"
+                  aria-pressed={selectedVoiceId === cv.elevenlabs_voice_id}
+                  onClick={() => onSelect(cv.elevenlabs_voice_id)}
+                  className="min-w-0 flex-1 truncate py-2 text-left text-sm font-medium text-white"
                 >
-                  <Trash2 className="w-3 h-3 text-white/40 hover:text-red-400" />
+                  {cv.name}
                 </button>
-              </button>
+                <button
+                  type="button"
+                  aria-label={t('common.delete')}
+                  onClick={() => deleteVoice(cv.id)}
+                  className="grid h-9 w-9 shrink-0 place-items-center text-zinc-400 hover:text-red-400"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
             ))}
-            <div className="text-xs text-white/55 px-2 py-1 pt-2">{_copy("copy.63d8281c7753", { defaultValue: "ElevenLabs library" })}</div>
+            <div className="px-2 pb-1 pt-3 text-xs text-zinc-400">{_copy("copy.63d8281c7753", { defaultValue: "ElevenLabs library" })}</div>
           </>
         )}
 
@@ -179,34 +177,27 @@ export function ElevenLabsVoicePicker({
           <AppState icon="search" title={_copy("copy.78da576e6550", { defaultValue: "No voices found" })} kind="search-empty" size="compact" />
         ) : (
           voices.map((voice) => (
-            <button
-              aria-pressed={selectedVoiceId === voice.voice_id}
-              key={voice.voice_id}
-              onClick={() => onSelect(voice.voice_id)}
-              className={cn(
-                'w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-left transition-all text-xs',
-                selectedVoiceId === voice.voice_id
-                  ? 'bg-white/20 text-white border border-white/30'
-                  : 'bg-white/5 text-white/70 hover:bg-white/10 border border-transparent'
-              )}
-            >
-              <div className="flex-1 min-w-0">
-                <div className="font-medium truncate">{voice.name.split(' - ')[0]}</div>
-                <div className="text-[11px] text-white/55 truncate">{getLabel(voice)}</div>
-              </div>
+            <div key={voice.voice_id} className={cn(ROW, selectedVoiceId === voice.voice_id && CHOSEN)}>
+              <button
+                type="button"
+                aria-pressed={selectedVoiceId === voice.voice_id}
+                onClick={() => onSelect(voice.voice_id)}
+                className="min-w-0 flex-1 py-1.5 text-left"
+              >
+                <span className="block truncate text-sm font-medium text-white">{voice.name.split(' - ')[0]}</span>
+                <span className="block truncate text-xs text-zinc-400">{getLabel(voice)}</span>
+              </button>
               {voice.preview_url && (
                 <button
-                  onClick={(e) => { e.stopPropagation(); handlePreview(voice.preview_url!, voice.voice_id); }}
-                  className="shrink-0 p-1 rounded hover:bg-white/10"
+                  type="button"
+                  aria-label={previewingId === voice.voice_id ? t('music.pause') : t('common.play')}
+                  onClick={() => handlePreview(voice.preview_url!, voice.voice_id)}
+                  className="grid h-9 w-9 shrink-0 place-items-center text-zinc-400 hover:text-white"
                 >
-                  {previewingId === voice.voice_id ? (
-                    <Square className="w-3 h-3 text-white/60" />
-                  ) : (
-                    <Play className="w-3 h-3 text-white/60" />
-                  )}
+                  {previewingId === voice.voice_id ? <Square className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                 </button>
               )}
-            </button>
+            </div>
           ))
         )}
       </div>

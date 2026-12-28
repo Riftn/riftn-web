@@ -7,8 +7,8 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * session is fully established, feed and profile work, and the first tip,
  * stake or send finds nothing to sign with. aa-utils raises
  * dehub:wallet-connect-required at that moment (the counterpart of the
- * built-in wallet's unlock event), and this modal answers it: explain the
- * state, offer the same wallet buttons as the login sheet, and only keep a
+ * built-in wallet's unlock event), and this modal answers it: say
+ * which wallet, offer the same wallet buttons as the login sheet, and only keep a
  * connection whose address matches the account's.
  *
  * Mounted app-wide in AppContent, next to the other session modals. The shell
@@ -19,7 +19,7 @@ import React, { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { DeHubPageLoader } from '@/components/app/DeHubLoader';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { Loader2 } from "lucide-react";
 import LogOut from "@/components/ui/cut-icons/sign-out";
 
@@ -30,7 +30,7 @@ const ConnectLinkedWalletBody = React.lazy(() =>
 );
 
 export function ConnectLinkedWalletModal() {
-  const { t: _copy } = _useCopy();
+  const { t: _copy, t } = _useCopy();
   const { isAuthenticated, walletAddress, disconnect } = useAuth();
   const [open, setOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -69,17 +69,6 @@ export function ConnectLinkedWalletModal() {
 
   if (!isAuthenticated || !walletAddress) return null;
 
-  // The email-link login is the ordinary way into this state and deserves the
-  // fuller explanation; a wallet session that simply lost its connection
-  // (extension removed, site access revoked) gets the shorter one.
-  const viaEmail = (() => {
-    try {
-      return !!localStorage.getItem('dehub_supabase_uid');
-    } catch {
-      return false;
-    }
-  })();
-
   return (
     <Dialog open={open} onOpenChange={next => {
       if (!next) finishSessionWalletConnect(false);
@@ -93,15 +82,13 @@ export function ConnectLinkedWalletModal() {
         <DialogHeader>
           <DialogTitle className="text-white">{_copy("copy.5a05d2f89a04", { defaultValue: "Connect your wallet" })}</DialogTitle>
           <DialogDescription className="text-zinc-400">
-            {viaEmail
-              ? _copy("copy.04841c235810", { defaultValue: "You’re signed in to a wallet-based account via email. To use wallet features, connect the account’s wallet below. We’ll check it’s the right one. Or log out and sign back in with your wallet." })
-              : _copy("copy.d165ffd6af77", { defaultValue: "This account signs with your own wallet, and no wallet is connected right now. Reconnect it below to continue." })}
+            {t('wallet.linkedConnect', { address: `${walletAddress.slice(0, 6)}…${walletAddress.slice(-4)}`, defaultValue: 'This account signs with {{address}}. Connect that wallet to continue.' })}
           </DialogDescription>
         </DialogHeader>
 
         {open && (
           <React.Suspense
-            fallback={<DeHubPageLoader size={56} minHeight="180px" className="[&_span]:text-white/50" />}
+            fallback={<PageRowsLoading rows={6} bare noTail />}
           >
             <ConnectLinkedWalletBody expectedAddress={walletAddress} onConnected={() => {
               finishSessionWalletConnect(true);
@@ -114,14 +101,14 @@ export function ConnectLinkedWalletModal() {
           type="button"
           onClick={handleLogout}
           disabled={loggingOut}
-          className="w-full text-center text-xs text-white/50 hover:text-white/80 transition-colors border-t border-white/10 pt-3 disabled:opacity-50"
+          className="w-full py-2 text-center text-sm text-zinc-400 transition-colors hover:text-white disabled:opacity-50"
         >
           {loggingOut ? (
             <span className="inline-flex items-center justify-center gap-2">
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />{_copy("copy.af3548ef59b2", { defaultValue: " Logging out…" })}</span>
+              <Loader2 className="h-4 w-4 animate-spin" />{_copy("copy.af3548ef59b2", { defaultValue: " Logging out…" })}</span>
           ) : (
             <span className="inline-flex items-center justify-center gap-2">
-              <LogOut className="w-3.5 h-3.5" />{_copy("copy.f59dade32a4e", { defaultValue: " Log out and use my wallet to sign in" })}</span>
+              <LogOut className="h-4 w-4" />{_copy("copy.f59dade32a4e", { defaultValue: " Log out and use my wallet to sign in" })}</span>
           )}
         </button>
       </DialogContent>

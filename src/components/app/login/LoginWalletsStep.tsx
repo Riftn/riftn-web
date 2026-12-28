@@ -35,7 +35,7 @@ export function warmWalletKit(): void {
 }
 
 const WalletConnectIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <svg className="!size-5" width="20" height="20" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect width="28" height="28" rx="14" fill="#3B99FC"/>
     <path d="M8.18 11.3C11.4 8.1 16.6 8.1 19.82 11.3l.4.39c.16.16.16.42 0 .58l-1.26 1.24a.21.21 0 01-.29 0l-.55-.54a5.58 5.58 0 00-7.8 0l-.59.58a.21.21 0 01-.29 0L8.2 11.88a.41.41 0 010-.58zm11.8 2.54 1.12 1.1c.16.16.16.42 0 .58l-5.08 4.98a.42.42 0 01-.58 0L12 17.06a.1.1 0 00-.15 0l-3.46 3.44a.42.42 0 01-.58 0L2.74 15.52a.41.41 0 010-.58l1.12-1.1c.16-.16.42-.16.58 0l3.46 3.44c.04.04.11.04.15 0l3.46-3.44c.16-.16.42-.16.58 0l3.46 3.44c.04.04.11.04.15 0l3.46-3.44c.16-.16.42-.16.58 0z" fill="white"/>
   </svg>
@@ -85,7 +85,9 @@ export function LoginWalletsStep({
 
   const row = (id: string, icon: ReactNode, name: string, onClick: () => void) => (
     <Button key={id} variant="secondary" disabled={isConnecting} onClick={onClick} className={walletButtonClass}>
-      {active === id ? <Loader2 className="w-5 h-5 animate-spin flex-shrink-0" /> : icon}
+      <span className="flex size-5 flex-shrink-0 items-center justify-center">
+        {active === id ? <Loader2 className="animate-spin" /> : icon}
+      </span>
       <span className="flex-1 text-left truncate">{name}</span>
       <ChevronRight className="w-4 h-4 text-white/40" />
     </Button>
@@ -134,11 +136,9 @@ export function LoginWalletsStep({
         ))}
         {row('walletconnect', <div className="flex-shrink-0"><WalletConnectIcon /></div>, 'WalletConnect', () => setQueued('walletconnect'))}
         {onImportWallet && row('import', <KeyRound className="w-5 h-5 flex-shrink-0" />, t('copy.a865110e919b', { defaultValue: 'Import wallet' }), onImportWallet)}
-        <p className="text-white/70 text-[11px] text-center mt-2 px-2">
-          {isMobileDevice()
-            ? t('loginModal.walletInfoMobile')
-            : t('loginModal.walletInfoDesktop')}
-        </p>
+        {isMobileDevice() && (
+          <p className="mt-2 px-2 text-center text-xs text-zinc-400">{t('loginModal.walletInfoMobile')}</p>
+        )}
       </div>
     </div>
   );

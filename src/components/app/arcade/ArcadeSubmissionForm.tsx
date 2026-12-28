@@ -50,7 +50,7 @@ export function ArcadeSubmissionForm({ onClose }: Props) {
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent aria-describedby={undefined} className="gap-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:max-h-[90vh] sm:max-w-lg sm:pb-4">
-        <DialogTitle className="mt-4 pr-8 text-white sm:mt-0">{_copy("copy.3bb8f2fe14a5", { defaultValue: "Submit a game" })}</DialogTitle>
+        <DialogTitle className="pr-8 text-white">{_copy("copy.3bb8f2fe14a5", { defaultValue: "Submit a game" })}</DialogTitle>
         <p className="mb-4 mt-1 text-sm text-zinc-400">{_copy("copy.3e5561300c75", { defaultValue: "Send us a playable link. We review every game before adding it to the arcade." })}</p>
         {submitted ? (
           <div className="space-y-4 text-sm text-zinc-300">
