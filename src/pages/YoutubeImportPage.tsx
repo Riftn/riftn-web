@@ -699,6 +699,11 @@ const ImportQueue = memo(function ImportQueue({
                         {t('converter.viewPost')}
                       </Link>
                     )}
+                    {job.state === 'completed' && tokenId && (
+                      <Link to={`/app/post/${tokenId}/info`} className="text-xs text-white underline">
+                        {t('postInfo.mintPost')}
+                      </Link>
+                    )}
                     {job.state === 'failed' && job.url && (previous.has(id) ? (
                       <span role="status" className="text-xs text-zinc-300">
                         {t('converter.previousAttempt', 'Previous attempt')}

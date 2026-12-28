@@ -79,7 +79,8 @@ export default function BuilderPage() {
   const [prompt, setPrompt] = useSurfaceDraft("pages/app/BuilderPage.tsx:prompt", '');
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const queryClient = useQueryClient();
-  const [tier, setTier] = useSurfaceDraft("pages/app/BuilderPage.tsx:tier", 'anthropic/claude-sonnet-');
+  // Null until a stop is tapped: the saved model stands until then.
+  const [stop, setStop] = useState<string | null>(null);
   const { data: pricing } = useQuery({
     queryKey: ['builder-pricing'],
     queryFn: builderPricingApi.pricing,
@@ -88,13 +89,20 @@ export default function BuilderPage() {
   });
   const { data: showcase } = useQuery({ queryKey: ['builder-showcase'], queryFn: fetchBuilderShowcase, staleTime: 300_000 });
 
-  // A saved model that is one of the dial's stops lights that stop.
+  // A model picked in the list below is the newer choice: it takes over from
+  // a tapped stop. The first answer from the server does not, or signing in
+  // would undo a stop tapped before it.
+  const savedModel = useRef<string>();
   useEffect(() => {
-    if (pricing && TIERS.some((x) => pricing.model.startsWith(x.family))) setTier(pricing.model);
-  }, [pricing?.model]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (savedModel.current && pricing?.model !== savedModel.current) setStop(null);
+    savedModel.current = pricing?.model;
+  }, [pricing?.model]);
 
-  // The stop names a family; the server's list says which version it is today.
-  const active = pricing?.models?.find((m) => m.id.startsWith(TIERS.find((x) => tier.startsWith(x.family))?.family ?? tier));
+  const tier = stop ?? pricing?.model ?? 'anthropic/claude-sonnet-';
+  // A stop names a family; the server's list says which version it is today.
+  const active = stop
+    ? pricing?.models?.find((m) => m.id.startsWith(stop))
+    : pricing?.models?.find((m) => m.id === pricing.model);
 
   /** Open the @assistant thread, sending `body` into it when there is one. */
   const openChat = async (body?: string) => {
@@ -114,6 +122,7 @@ export default function BuilderPage() {
         ...(body ? { autoSendBody: body } : {}),
       },
     });
+    if (body) setPrompt.complete(prompt, '');
   };
 
   const send = () => {
@@ -201,7 +210,7 @@ export default function BuilderPage() {
                     type="button"
                     role="radio"
                     aria-checked={tier.startsWith(family)}
-                    onClick={() => setTier(family)}
+                    onClick={() => setStop(family)}
                     data-kit-chip
                     data-size="sm"
                     data-active={tier.startsWith(family) || undefined}
