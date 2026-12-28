@@ -40,10 +40,26 @@ export function making(move: AgeMove, now: FaceShape, rest: FaceShape): boolean 
   }
 }
 
-/** One face, near the middle and close enough to read. */
-export function framed(faces: FaceLandmarks[]): boolean {
-  if (faces.length !== 1) return false;
+export type Placing = 'none' | 'many' | 'far' | 'close' | 'side' | 'ok';
+
+/** Where the face is in the picture, so the check can say what to change. */
+export function placing(faces: FaceLandmarks[]): Placing {
+  if (faces.length !== 1) return faces.length ? 'many' : 'none';
   const p = faces[0];
   const height = Math.abs(p[152].y - p[10].y);
-  return height > 0.28 && height < 0.85 && Math.abs(p[1].x - 0.5) < 0.16 && Math.abs(p[1].y - 0.5) < 0.2;
+  if (height <= 0.28) return 'far';
+  if (height >= 0.85) return 'close';
+  return Math.abs(p[1].x - 0.5) < 0.16 && Math.abs(p[1].y - 0.5) < 0.2 ? 'ok' : 'side';
+}
+
+/**
+ * True when the whole picture is too dark to read. It looks at the room, never
+ * at the face alone: a darker face in a lit room is not a dark picture.
+ */
+export function tooDark(pixels: Uint8ClampedArray): boolean {
+  let bright = 0;
+  for (let i = 0; i < pixels.length; i += 4) {
+    if (0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2] > 50) bright++;
+  }
+  return bright < pixels.length / 4 * 0.12;
 }
