@@ -269,7 +269,7 @@ const GovernanceCard = walledRow(function GovernanceCard({
               <Drawer open={showComments} onOpenChange={setShowComments}>
                 <DrawerContent glass className="px-4 pb-6 max-h-[70dvh]">
                   <DrawerHeader className="px-0 pt-2 pb-0">
-                    <DrawerTitle className="text-white text-sm">{t('governance.discussion.title')}</DrawerTitle>
+                    <DrawerTitle className="text-white">{t('governance.discussion.title')}</DrawerTitle>
                   </DrawerHeader>
                   {commentsContent}
                 </DrawerContent>
@@ -389,7 +389,7 @@ function SubmitProposalDrawer({
           submit button sat below the fold with no way to reach it. */}
       <DrawerContent column glass scrollable className="max-h-[85dvh]">
         <DrawerHeader>
-          <DrawerTitle className="text-white text-lg font-bold">{t('governance.submitProposal')}</DrawerTitle>
+          <DrawerTitle className="text-white">{t('governance.submitProposal')}</DrawerTitle>
         </DrawerHeader>
 
         <div className="px-4 pb-6 space-y-4">

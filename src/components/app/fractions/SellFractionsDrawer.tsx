@@ -137,7 +137,7 @@ export function SellFractionsDrawer({
     <>
       <div data-drawer-scroll className="min-h-0 flex-auto overflow-y-auto overscroll-contain pb-3 [touch-action:pan-y] [overflow-wrap:anywhere]">
         <DrawerHeader className="pl-0 pr-8">
-          <DrawerTitle className="text-white text-lg">{t('fractions.sellFractions')}</DrawerTitle>
+          <DrawerTitle className="text-white">{t('fractions.sellFractions')}</DrawerTitle>
           <p className="break-words text-sm text-white/60">{post?.title?.trim() || t('fractions.postNumber', { id: tokenId })}</p>
           <FractionPostNumber title={post?.title} tokenId={tokenId} />
         </DrawerHeader>

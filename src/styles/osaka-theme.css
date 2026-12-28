@@ -513,14 +513,6 @@ html[data-theme='osaka'] [data-sonner-toast] {
   color: rgb(var(--osaka-mist)) !important;
 }
 
-/* Radix overlays: the scrim behind a modal. Tinted to the void rather than
-   neutral black so the alley colour survives behind an open dialog. */
-html[data-theme='osaka'] [data-radix-dialog-overlay],
-html[data-theme='osaka'] [data-vaul-overlay] {
-  background: rgb(var(--osaka-void) / 0.66) !important;
-  backdrop-filter: blur(6px) !important;
-}
-
 /* --------------------------------------------------------------------------
    5b. The palette does not stop at the portal boundary.
 

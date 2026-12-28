@@ -315,7 +315,7 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
               </button>
             )}
             <div>
-              <h3 className="text-white font-semibold text-base">
+              <h3 className="text-white font-semibold text-lg">
                 {step === 'chains' && t('commandCentre.depositFromAnyChain')}
                 {step === 'amount' && t('commandCentre.send') + ' ' + selectedToken?.symbol}
                 {step === 'deposit' && t('commandCentre.sendToDepositAddress')}

@@ -52,6 +52,12 @@ describe('scene glass', () => {
     expect(readFileSync(resolve(process.cwd(), 'src/components/app/profile/ProfileHeader.tsx'), 'utf8')).toMatch(/data-profile-header[^>]*bg-white\/\[0\.03\] backdrop-blur-\[24px\]/);
   });
 
+  it('turns the page behind an open drawer down without blurring it', () => {
+    const veil = css.match(/\[data-vaul-overlay\][^{]*\{([^}]*)\}/)?.[1] ?? '';
+    expect(veil).toContain('backdrop-filter: none !important');
+    expect(veil).toContain('background: rgb(0 0 0 / 0.55) !important');
+  });
+
   it('draws phone cards with the same light blur in the ready-made Winter picture', () => {
     const { uri } = JSON.parse(readFileSync(resolve(process.cwd(), 'src/assets/winter/portrait-frost.json'), 'utf8')) as { uri: string };
     // A picture blurred until the mountains are gone packs into 3 KB.

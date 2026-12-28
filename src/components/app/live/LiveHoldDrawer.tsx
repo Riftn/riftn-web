@@ -47,7 +47,7 @@ export function LiveHoldDrawer({ open, onOpenChange, title, children }: {
           wherever the list is scrolled to. */}
       <DrawerContent data-hold-glass column glass hideHandle={false} className="px-4 pb-6">
         <DrawerHeader className="pl-0 shrink-0 pb-2 pt-2">
-          <DrawerTitle className="text-white text-lg">{title}</DrawerTitle>
+          <DrawerTitle className="text-white">{title}</DrawerTitle>
         </DrawerHeader>
         <CloseContext.Provider value={() => onOpenChange(false)}>
           <div data-drawer-scroll className="min-h-0 flex-auto overflow-y-auto [touch-action:pan-y]">

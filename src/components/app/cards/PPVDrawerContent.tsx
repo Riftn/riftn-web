@@ -83,7 +83,7 @@ export function PPVDrawerContent({
     >
       {!done && (
       <DrawerHeader className="px-0 pb-3 pr-10">
-        <DrawerTitle className="text-white text-lg">
+        <DrawerTitle className="text-white">
           {shortfall
             ? t('drawers.ppvTopUpTitle', 'Top up to unlock')
             : t('drawers.ppvTitle')}

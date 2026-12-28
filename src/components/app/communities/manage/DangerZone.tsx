@@ -265,7 +265,7 @@ export function DangerZone({ community, membership, onClosePanel }: DangerZonePr
       >
         <AlertDialogContent className="bg-zinc-900/90 backdrop-blur-xl border-white/10">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-white text-base">
+            <AlertDialogTitle className="text-white">
               {t('communities.manage.transferConfirmTitle', {
                 defaultValue: 'Make {{name}} the owner?',
                 name: candidate?.displayName ?? '',
@@ -330,7 +330,7 @@ export function DangerZone({ community, membership, onClosePanel }: DangerZonePr
       >
         <AlertDialogContent className="bg-zinc-900/90 backdrop-blur-xl border-white/10">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-white text-base">
+            <AlertDialogTitle className="text-white">
               {t('communities.manage.deleteConfirmTitle', {
                 defaultValue: 'Delete {{name}}?',
                 name: community.name,

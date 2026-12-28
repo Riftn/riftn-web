@@ -93,7 +93,7 @@ export function NotificationCatchUp({ wallet, open, onOpenChange, isVisible, onO
           <X aria-hidden />
         </button>
         <div className="mx-auto w-full max-w-2xl shrink-0 px-4 pb-4 pt-5 sm:px-6">
-          <DrawerTitle className="pr-14 text-xl font-semibold leading-7">
+          <DrawerTitle className="pr-14 leading-7">
             {t('notifications.catchUp.title', { defaultValue: 'Catch me up' })}
           </DrawerTitle>
           <DrawerDescription className="mt-2 max-w-[55ch] pr-9 text-sm leading-6 notification-drawer-secondary sm:pr-12">

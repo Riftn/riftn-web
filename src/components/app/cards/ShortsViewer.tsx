@@ -3640,7 +3640,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
             </DrawerHeader>
           ) : (
           <DrawerHeader className="relative shrink-0 pb-2">
-            <DrawerTitle className="text-white text-lg">{_copy("copy.d0db8b5e364b", { defaultValue: "Options" })}</DrawerTitle>
+            <DrawerTitle className="text-white">{_copy("copy.d0db8b5e364b", { defaultValue: "Options" })}</DrawerTitle>
           </DrawerHeader>
           )}
           {/* The list scrolls under its header, so the header always pulls the drawer. */}
@@ -3880,7 +3880,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
       <Drawer open={sharePanelOpen} onOpenChange={setSharePanelOpen}>
         <DrawerContent scrollable glass className="px-4 pb-6 md:left-[calc(50%_-_15rem)] md:right-auto md:w-[30rem]">
           <DrawerHeader className="relative pb-2">
-            <DrawerTitle className="text-white text-lg">{t('postOptions.share')}</DrawerTitle>
+            <DrawerTitle className="text-white">{t('postOptions.share')}</DrawerTitle>
           </DrawerHeader>
           <div data-shorts-share-panel className="flex flex-col gap-1">
             {isReposted || shortIsPublic ? (

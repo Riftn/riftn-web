@@ -57,7 +57,7 @@ export function ShippedFeatureNotificationModal() {
   return (
     <Dialog open={show && isAuthenticated} onOpenChange={(open) => { if (!open) handleDismiss(); }}>
       <DialogContent aria-describedby={undefined} className="gap-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:max-w-md sm:pb-4">
-        <DialogTitle className="mt-4 pr-8 text-lg font-bold leading-snug text-white sm:mt-0">{_copy("copy.8f3dc69e83c4", { defaultValue: "Your requests are live" })}</DialogTitle>
+        <DialogTitle className="mt-4 pr-8 text-white sm:mt-0">{_copy("copy.8f3dc69e83c4", { defaultValue: "Your requests are live" })}</DialogTitle>
 
         <div className="mt-2 max-h-64 divide-y divide-white/10 overflow-y-auto">
           {shown.map((item) => (

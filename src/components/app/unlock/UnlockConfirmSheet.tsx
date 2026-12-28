@@ -42,7 +42,7 @@ export function UnlockConfirmSheet({
         ) : (
           <>
             <DrawerHeader className="px-0 pb-3 pr-10">
-              <DrawerTitle className="text-white text-lg">{title}</DrawerTitle>
+              <DrawerTitle className="text-white">{title}</DrawerTitle>
             </DrawerHeader>
             <div className="flex flex-col gap-4">
               <div className="flex items-center gap-3">

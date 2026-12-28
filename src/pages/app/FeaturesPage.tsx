@@ -982,7 +982,7 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
       onDragOver={e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragging(true); } }}
       onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); }}
       onDrop={e => { e.preventDefault(); setDragging(false); addFiles(Array.from(e.dataTransfer.files)); }}>
-      <h2 className="text-base sm:text-lg font-semibold text-white mb-1">{t('features.promptHeading', 'What should we build next?')}</h2>
+      <h2 className="text-lg font-semibold text-white mb-1">{t('features.promptHeading', 'What should we build next?')}</h2>
       <div className={cn('rounded-xl border border-white/15 bg-black/10 p-3 transition-colors', dragging && 'ring-2 ring-current')}>
         <textarea ref={promptRef} value={description} onChange={e => {
           const box = e.currentTarget;
@@ -1817,7 +1817,7 @@ function BuildBoard() {
       <>
       {privateRequests.length > 0 && (
         <section data-private-requests aria-label={t('features.private.sectionTitle', 'Private')} className="mb-3 space-y-3">
-          <h2 className="flex items-center gap-2 px-1 text-sm font-semibold text-white">
+          <h2 className="flex items-center gap-2 px-1 text-lg font-semibold text-white">
             <PrivateIcon className="h-4 w-4" />
             {t('features.private.sectionTitle', 'Private')}
           </h2>

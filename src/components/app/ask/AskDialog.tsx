@@ -50,7 +50,7 @@ export default function AskDialog() {
       >
         <form className="contents" onSubmit={event => { event.preventDefault(); if (ready) yes(); }}>
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-base">{question.title}</AlertDialogTitle>
+            <AlertDialogTitle>{question.title}</AlertDialogTitle>
             {/* Radix asks for a description; the title often says it all. */}
             <AlertDialogDescription className={question.body ? undefined : 'sr-only'}>{question.body ?? question.title}</AlertDialogDescription>
           </AlertDialogHeader>

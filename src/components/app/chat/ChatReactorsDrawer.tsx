@@ -41,7 +41,7 @@ export function ChatReactorsDrawer({ messageId, onClose, reactions, local = fals
         className="p-0 gap-0 overflow-hidden z-[200] flex flex-col max-h-[80dvh]"
       >
         <DrawerHeader className="px-4 pt-4 pb-3 shrink-0">
-          <DrawerTitle className="text-base font-semibold">
+          <DrawerTitle>
             {t('reactionInfo.title')}
             {peopleCount > 0 && <span className="opacity-50 font-normal"> · {formatCount(peopleCount)}</span>}
           </DrawerTitle>

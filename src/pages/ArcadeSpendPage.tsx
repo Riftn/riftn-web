@@ -166,7 +166,7 @@ function Lobby({ wallet }: { wallet: string }) {
       {list.isLoadingError && <div {...arcadePane} className={panel}><LoadFailed onRetry={() => void list.refetch()} /></div>}
       {list.data && (['games', 'open'] as const).map(key => (
         <section key={key} {...arcadePane} className={panel}>
-          <h2 className="mb-2 font-semibold">{t('games.spend.list_' + key)}</h2>
+          <h2 className="mb-2 text-lg font-semibold">{t('games.spend.list_' + key)}</h2>
           {list.data[key].length === 0 && <p className="text-sm text-muted-foreground">{t('games.spend.empty_' + key)}</p>}
           {list.data[key].map(game => {
             const gameMode = game.seats.some(seat => seat.player.computer) && game.mode === 'pals' ? 'computer' : game.mode;
@@ -354,7 +354,7 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
       {detail.isError && <button type="button" data-kit-button="quiet" onClick={() => void detail.refetch()}>{t('games.spend.retry')}</button>}
       {!!game.buys?.length && (
         <section {...arcadePane} className={panel}>
-          <h2 className="mb-2 font-semibold">{t('games.spend.history')}</h2>
+          <h2 className="mb-2 text-lg font-semibold">{t('games.spend.history')}</h2>
           <ol className="max-h-72 overflow-auto text-sm">
             {[...game.buys].reverse().map(buy => (
               <li key={buy.n} className="flex flex-wrap gap-x-2 border-t border-border py-2">

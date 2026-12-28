@@ -71,7 +71,7 @@ function StitchesSheet({ tokenId, open, onOpenChange, onNavigate }: {
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent glass className="max-h-[85vh]">
         <DrawerHeader>
-          <DrawerTitle className="text-white text-lg">{t('remixLinks.stitch.listTitle', 'Stitches')}</DrawerTitle>
+          <DrawerTitle className="text-white">{t('remixLinks.stitch.listTitle', 'Stitches')}</DrawerTitle>
         </DrawerHeader>
         <div className="overflow-y-auto px-4 pb-6">
           {isLoading && <PageTilesLoading tiles={6} tile="aspect-[9/16] rounded-xl" label={t('common.loading', 'Loading…')} className="grid grid-cols-3 gap-2 sm:grid-cols-4" />}

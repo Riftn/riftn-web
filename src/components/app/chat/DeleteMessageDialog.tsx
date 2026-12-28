@@ -117,7 +117,7 @@ export function DeleteMessageDialog({
         className="max-w-[340px] gap-0 rounded-2xl p-1.5 shadow-none"
       >
         <AlertDialogHeader className="space-y-1 px-3 pb-3 pt-3 text-left">
-          <AlertDialogTitle className="text-[16px] font-semibold leading-snug" style={{ color: 'var(--stage-ink, #f4f4f5)' }}>{title}</AlertDialogTitle>
+          <AlertDialogTitle style={{ color: 'var(--stage-ink, #f4f4f5)' }}>{title}</AlertDialogTitle>
           <AlertDialogDescription className={body ? 'text-[13px] leading-snug' : 'sr-only'} style={{ color: 'var(--stage-muted, #9a9aa2)' }}>{body || title}</AlertDialogDescription>
         </AlertDialogHeader>
         <div className="flex flex-col">

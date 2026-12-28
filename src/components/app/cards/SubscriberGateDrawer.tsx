@@ -101,7 +101,7 @@ export function SubscriberGateDrawer({
   return (
     <div ref={rootRef} className="contents">
       <DrawerHeader className="pb-3">
-        <DrawerTitle className="text-white text-lg flex items-center gap-2">
+        <DrawerTitle className="text-white flex items-center gap-2">
           <Star className="w-5 h-5 text-white" />
           {t('subscriptions.subscribersOnly')}
         </DrawerTitle>

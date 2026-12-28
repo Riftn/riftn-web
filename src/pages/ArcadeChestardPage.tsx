@@ -485,7 +485,7 @@ function ChestardGame({ wallet, data, retry, onSignIn, snapshotRef }: { wallet: 
 
       {boards.map(({ key, title, description, rows }) => (
         <section key={key} className="rounded-2xl bg-zinc-900 p-4 ring-1 ring-white/[0.06]">
-          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-white">
+          <h2 className="mb-3 flex items-center gap-2 text-lg font-semibold text-white">
             <ThemedIcon icon="trophy" alt="" className="h-5 w-5 object-contain" />
             {title}
           </h2>
@@ -518,7 +518,7 @@ function ChestardGame({ wallet, data, retry, onSignIn, snapshotRef }: { wallet: 
       ))}
 
       <section className="rounded-2xl bg-zinc-900 p-4 text-sm leading-relaxed text-zinc-300 ring-1 ring-white/[0.06]">
-        <h2 className="mb-2 text-sm font-semibold text-white">{t('games.chestard.howTitle', { defaultValue: 'How to play' })}</h2>
+        <h2 className="mb-2 text-lg font-semibold text-white">{t('games.chestard.howTitle', { defaultValue: 'How to play' })}</h2>
         <p>{t('games.chestard.how', { defaultValue: 'Roll the die and a checker drops into that column. Fill the bottom row to clear it: everything above falls one row and you get a line bonus. Every line also raises your points per drop. If any column fills to the top, the game is over.' })}</p>
       </section>
     </div>

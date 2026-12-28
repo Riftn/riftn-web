@@ -99,7 +99,7 @@ export function RestrictionDialog({ community, membership, target, mode, open, o
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-white font-medium text-base">
+          <DialogTitle className="text-white">
             {isBan
               ? t('communities.manage.banTitle', { defaultValue: 'Ban {{name}}', name: displayName })
               : t('communities.manage.muteTitle', { defaultValue: 'Mute {{name}}', name: displayName })}

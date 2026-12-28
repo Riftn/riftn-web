@@ -100,7 +100,7 @@ export function CreateCommunityModal({ open, onOpenChange }: CreateCommunityModa
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass hideHandle>
         <DrawerHeader className="pb-3 pr-12">
-          <DrawerTitle className="text-white text-lg">{t('communities.createCommunity')}</DrawerTitle>
+          <DrawerTitle className="text-white">{t('communities.createCommunity')}</DrawerTitle>
         </DrawerHeader>
         <div className="px-4 pb-6 space-y-4">
           <div className="flex items-center gap-3">

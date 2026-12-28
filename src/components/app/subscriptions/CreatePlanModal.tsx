@@ -130,7 +130,7 @@ export function CreatePlanModal({ open, onOpenChange, onCreated }: CreatePlanMod
       >
         <DrawerHeader className="relative pb-4 shrink-0 px-0">
           <div className="flex items-center justify-between gap-2">
-            <DrawerTitle className="flex items-center gap-2 text-xl text-white">
+            <DrawerTitle className="flex items-center gap-2 text-white">
               <Star className="w-5 h-5 text-white" />
               {t('subscriptions.createPlanTitle')}
             </DrawerTitle>

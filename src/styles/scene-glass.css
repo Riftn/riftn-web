@@ -119,6 +119,12 @@ html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-
   -webkit-text-fill-color: rgb(255 255 255 / .78) !important;
   opacity: 1;
 }
+/* The page behind an open drawer, pop-up or question is only turned down, never
+   blurred: a blurred scene reads as milk, and phones pay for it on every open. */
+html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not(#_):not(#_):not(#_):not(#_) :is([data-vaul-overlay], [data-radix-dialog-overlay]):is([class~='backdrop-blur-md'], [class~='backdrop-blur-sm'], [class~='bg-black/80']) {
+  background: rgb(0 0 0 / 0.55) !important;
+  backdrop-filter: none !important;
+}
 @media (prefers-reduced-transparency: reduce) {
   html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
     --tint-bento: 1;

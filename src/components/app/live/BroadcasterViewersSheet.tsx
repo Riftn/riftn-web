@@ -118,7 +118,7 @@ export function BroadcasterViewersSheet({ streamId, open, onOpenChange, live = f
   return (
     <Drawer open={open && !!address} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="max-h-[82dvh] px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-        <DrawerTitle className="pt-2 text-base font-semibold text-white">
+        <DrawerTitle className="pt-2 text-white">
           {live ? t('liveAudience.viewers', 'Viewers') : t('liveAudience.wasHere', 'Was here')}
         </DrawerTitle>
         <DrawerDescription className="pb-3 pt-1 text-sm text-muted-foreground">

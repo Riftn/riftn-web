@@ -166,7 +166,7 @@ function ContributeDrawer({ open, onOpenChange }: { open: boolean; onOpenChange:
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="max-h-[85dvh]">
         <DrawerHeader>
-          <DrawerTitle className="text-white text-lg font-bold">{t('dao.contribute')}</DrawerTitle>
+          <DrawerTitle className="text-white">{t('dao.contribute')}</DrawerTitle>
         </DrawerHeader>
         <div className="px-4 pb-6 space-y-4">
           <p className="text-sm text-zinc-400">{t('dao.contributeIntro')}</p>
@@ -348,14 +348,14 @@ export default function DaoPage() {
 
         {/* How power works */}
         <section data-kit-section className="bg-zinc-900 p-4 sm:p-6">
-          <h2 className="text-sm font-semibold text-white mb-1">{t('dao.howItWorksTitle')}</h2>
+          <h2 className="text-lg font-semibold text-white mb-1">{t('dao.howItWorksTitle')}</h2>
           <p className="text-sm text-zinc-400">{t('dao.howItWorksBody')}</p>
         </section>
 
         {/* Contributors */}
         <section data-kit-section className="bg-zinc-900 p-4 sm:p-6">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-sm font-semibold text-white">{t('dao.contributors')}</h2>
+            <h2 className="text-lg font-semibold text-white">{t('dao.contributors')}</h2>
             {data && !data.partial && (
               <span className="text-xs text-zinc-500">
                 {t('dao.pooledTotal', { amount: formatDhb(data.totalContributed) })}
@@ -382,7 +382,7 @@ export default function DaoPage() {
         {/* Recent */}
         {data && data.recent.length > 0 && (
           <section data-kit-section className="bg-zinc-900 p-4 sm:p-6">
-            <h2 className="text-sm font-semibold text-white mb-3">{t('dao.recent')}</h2>
+            <h2 className="text-lg font-semibold text-white mb-3">{t('dao.recent')}</h2>
             <div className="space-y-1.5">
               {data.recent.map((item) => <RecentRow key={`${item.chainId}-${item.txHash}`} item={item} />)}
             </div>

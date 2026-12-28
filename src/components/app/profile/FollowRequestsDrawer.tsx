@@ -140,7 +140,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="px-4 pb-8 max-h-[85dvh]">
         <DrawerHeader className="px-0">
-          <DrawerTitle className="text-white text-lg font-bold flex items-center gap-2">
+          <DrawerTitle className="text-white flex items-center gap-2">
             <UserPlus className="w-5 h-5" />{_copy("copy.da8adbe77105", { defaultValue: "Follow requests" })}{requests.length > 0 && (
               <span className="text-xs font-normal text-zinc-400">
                 {formatCount(requests.length)}

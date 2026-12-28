@@ -1343,7 +1343,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
           />
           {showOptionsDrawer && <DrawerContent scrollable column glass className="px-4 pb-6">
             <DrawerHeader className="pl-0 pb-2">
-              <DrawerTitle className="text-white text-lg">{t('postOptions.options')}</DrawerTitle>
+              <DrawerTitle className="text-white">{t('postOptions.options')}</DrawerTitle>
             </DrawerHeader>
             <div className="flex flex-col gap-1">
               {/* Bookmark / pin / post info. Also on the action bar as icons
@@ -2180,7 +2180,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
       <Drawer open={showPollCreator} onOpenChange={setShowPollCreator}>
         <DrawerContent scrollable column glass className="px-4 pb-6">
           <DrawerHeader className="pl-0 pb-2">
-            <DrawerTitle className="text-white text-lg">{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}</DrawerTitle>
+            <DrawerTitle className="text-white">{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}</DrawerTitle>
           </DrawerHeader>
           <div className="flex flex-col gap-3">
             <MessageField

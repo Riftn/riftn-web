@@ -106,7 +106,7 @@ export function NonFollowerOfferSheet({ open, onOpenChange, stage, count, done =
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent data-non-follower-sheet glass>
-          <DrawerTitle className="px-5 pt-5 text-center text-lg font-semibold text-white">{title}</DrawerTitle>
+          <DrawerTitle className="px-5 pt-5 text-center text-white">{title}</DrawerTitle>
           <DrawerDescription className="sr-only">{body}</DrawerDescription>
           {content}
         </DrawerContent>
@@ -117,7 +117,7 @@ export function NonFollowerOfferSheet({ open, onOpenChange, stage, count, done =
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent data-non-follower-sheet className="max-w-sm border border-white/10 bg-black/40 shadow-2xl backdrop-blur-2xl">
-        <DialogTitle className="pt-2 text-center text-lg font-semibold text-white">{title}</DialogTitle>
+        <DialogTitle className="pt-2 text-center text-white">{title}</DialogTitle>
         <DialogDescription className="sr-only">{body}</DialogDescription>
         {content}
       </DialogContent>

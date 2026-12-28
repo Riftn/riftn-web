@@ -79,7 +79,7 @@ export function MakeOfferDrawer({ tokenId, postTitle, chainId, targetSeller, ope
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent scrollable column glass className="px-4 pb-8">
         <DrawerHeader className="px-0">
-          <DrawerTitle className="text-white text-lg">{t('fractions.makeAnOffer')}</DrawerTitle>
+          <DrawerTitle className="text-white">{t('fractions.makeAnOffer')}</DrawerTitle>
           <p className="truncate text-sm text-white/60">{postTitle?.trim() || t('fractions.postNumber', { id: tokenId })}</p>
           <FractionPostNumber title={postTitle} tokenId={tokenId} />
         </DrawerHeader>

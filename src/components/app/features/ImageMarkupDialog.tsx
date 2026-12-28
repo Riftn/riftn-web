@@ -224,7 +224,7 @@ export function ImageMarkupDialog({ file, onClose, onSave }: ImageMarkupDialogPr
   return (
     <Dialog open={!!file} onOpenChange={(open) => { if (!open) onClose(); }}>
       <DialogContent className="max-w-3xl w-[calc(100vw-1rem)] p-3 sm:p-4 gap-3 grid-cols-[minmax(0,1fr)]">
-        <DialogTitle className="text-base text-white pr-8">{t('features.cropDraw', 'Crop & draw')}</DialogTitle>
+        <DialogTitle className="text-white pr-8">{t('features.cropDraw', 'Crop & draw')}</DialogTitle>
         <div className="flex flex-wrap items-center gap-1.5 min-w-0" role="tablist">
           {(['crop', 'draw'] as const).map((id) => (
             <button

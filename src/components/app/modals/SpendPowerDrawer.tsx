@@ -293,7 +293,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent scrollable column glass className="px-4 pb-6">
         <DrawerHeader className="px-0 pb-2">
-          <DrawerTitle className="text-white text-lg flex items-center gap-2">
+          <DrawerTitle className="text-white flex items-center gap-2">
             {power && <SuperPowerIcon power={power.key} alt="" className="w-8 h-8 shrink-0 object-contain" />}
             {power?.label}
           </DrawerTitle>

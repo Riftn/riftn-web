@@ -55,7 +55,7 @@ export function ExploreListSection({
       ) : (
         <header className="mb-1.5 flex items-center gap-2.5">
           <ThemedIcon icon={icon} className="h-6 w-6 shrink-0 object-contain" />
-          <h2 className="min-w-0 flex-1 truncate text-[17px] font-bold leading-tight text-white">{title}</h2>
+          <h2 className="min-w-0 flex-1 truncate text-lg font-semibold leading-tight text-white">{title}</h2>
           {extra}
           {action && onAction ? (
             <button

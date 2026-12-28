@@ -153,7 +153,7 @@ function AdminRightsForm({ community, membership, target, onOpenChange }: AdminR
           )}
         </div>
         <div className="min-w-0">
-          <DialogTitle className="text-white font-medium text-sm truncate">{displayName}</DialogTitle>
+          <DialogTitle className="text-white truncate">{displayName}</DialogTitle>
           <DialogDescription className="text-zinc-500 text-xs truncate">{subtitle}</DialogDescription>
         </div>
       </DialogHeader>

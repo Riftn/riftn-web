@@ -121,7 +121,7 @@ export function AvatarPromptSheet({ open, onOpenChange, name, onSave }: AvatarPr
     return (
       <Drawer open={open} onOpenChange={(next) => { if (!saving) onOpenChange(next); }}>
         <DrawerContent data-avatar-prompt-sheet glass>
-          <DrawerTitle className="px-5 pt-5 text-center text-lg font-semibold text-white">{title}</DrawerTitle>
+          <DrawerTitle className="px-5 pt-5 text-center text-white">{title}</DrawerTitle>
           <DrawerDescription className="sr-only">{body}</DrawerDescription>
           {content}
         </DrawerContent>
@@ -132,7 +132,7 @@ export function AvatarPromptSheet({ open, onOpenChange, name, onSave }: AvatarPr
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!saving) onOpenChange(next); }}>
       <DialogContent data-avatar-prompt-sheet className="max-w-sm border border-white/10 bg-black/40 shadow-2xl backdrop-blur-2xl">
-        <DialogTitle className="pt-2 text-center text-lg font-semibold text-white">{title}</DialogTitle>
+        <DialogTitle className="pt-2 text-center text-white">{title}</DialogTitle>
         <DialogDescription className="sr-only">{body}</DialogDescription>
         {content}
       </DialogContent>

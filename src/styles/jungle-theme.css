@@ -365,17 +365,6 @@ html[data-theme='jungle'] [data-sonner-toast] {
   color: rgb(var(--jungle-bone)) !important;
 }
 
-/* Scrims. Tinted to loam rather than neutral black so the canopy colour
-   survives behind an open dialog. The blur covers the viewport ONCE while a
-   modal is open — not ~30 times per scroll — so it costs a single composited
-   layer, and without it a full-screen animated scene behind a dialog pulls the
-   eye straight off the dialog. */
-html[data-theme='jungle'] [data-radix-dialog-overlay],
-html[data-theme='jungle'] [data-vaul-overlay] {
-  background: rgb(var(--jungle-loam) / 0.76) !important;
-  backdrop-filter: blur(5px) !important;
-}
-
 /* ==========================================================================
    6. LIST ROWS, POLLS, COMMENTS
    ==========================================================================

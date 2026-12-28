@@ -234,7 +234,7 @@ function TabSheet({ title, onClose, children, footer, narrow, focusRef }: { titl
           (focusRef?.current ?? (e.currentTarget as HTMLElement | null))?.focus();
         }}
       >
-        <DialogTitle className="px-5 pb-2 pr-12 pt-2 text-lg font-bold text-white">{title}</DialogTitle>
+        <DialogTitle className="px-5 pb-2 pr-12 pt-2 text-white">{title}</DialogTitle>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-2">{children}</div>
         {footer && <div className="flex gap-2.5 px-5 pt-3">{footer}</div>}
       </DialogContent>

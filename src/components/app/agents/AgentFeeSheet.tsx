@@ -113,7 +113,7 @@ export default function AgentFeeSheet({
           data-agent-fee-sheet
           className="max-w-md gap-0 border border-white/10 bg-zinc-950/80 p-4 backdrop-blur-[28px] sm:p-5"
         >
-          <DialogTitle className="text-[19px] font-extrabold text-white">
+          <DialogTitle className="text-white">
             {agent.active
               ? t('agents.fee.renewTitle', { defaultValue: 'Keep @{{name}} running', name: agentName })
               : t('agents.fee.title', { defaultValue: 'Run @{{name}}', name: agentName })}

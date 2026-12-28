@@ -139,7 +139,7 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent glass column className="max-h-[calc(100dvh_-_env(safe-area-inset-top)_-_0.75rem)] md:max-h-[min(85dvh,640px)]">
         <DrawerHeader className="shrink-0">
-          <DrawerTitle className="text-white text-lg font-bold">{_copy("copy.fb96ba383ceb", { defaultValue: "Save to folder" })}</DrawerTitle>
+          <DrawerTitle className="text-white">{_copy("copy.fb96ba383ceb", { defaultValue: "Save to folder" })}</DrawerTitle>
         </DrawerHeader>
 
         {notice && (

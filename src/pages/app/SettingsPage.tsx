@@ -2397,7 +2397,7 @@ function PrivacySettings() {
 
       <Dialog open={goPublicModalOpen} onOpenChange={(open) => { if (!open && !goPublicBusy) setGoPublicModalOpen(false); }}>
         <DialogContent aria-describedby={undefined} className="gap-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:max-w-sm sm:pb-4">
-          <DialogTitle className="mt-4 pr-8 text-lg font-bold text-white sm:mt-0">{_copy("copy.e186aeeede46", { defaultValue: "Switch to public?" })}</DialogTitle>
+          <DialogTitle className="mt-4 pr-8 text-white sm:mt-0">{_copy("copy.e186aeeede46", { defaultValue: "Switch to public?" })}</DialogTitle>
           <p className="mt-2 text-sm leading-relaxed text-zinc-300">{_copy("copy.1bd68dc16f30", { defaultValue: "You have " })}<span className="text-white font-semibold">{formatCount(pendingRequestCount)}</span>{_copy("copy.8342c8fd8b8e", { defaultValue: " pending follow " })}{pendingRequestCount === 1 ? _copy("copy.1f58b9145b24", { defaultValue: "request" }) : _copy("copy.ec72420df5df", { defaultValue: "requests" })}{_copy("copy.942059c59c39", { defaultValue: ". What would you like to do before going public?" })}</p>
           <div className="mt-4 space-y-2">
             <Button
@@ -4120,7 +4120,7 @@ function AssetsSettings() {
       <Drawer open={usernamesDrawerOpen} onOpenChange={setUsernamesDrawerOpen}>
         <DrawerContent column glass hideHandle={false} className="px-4 pt-1 pb-8">
           <DrawerHeader className="px-0">
-            <DrawerTitle className="text-base">{t('settings.usernames')}</DrawerTitle>
+            <DrawerTitle>{t('settings.usernames')}</DrawerTitle>
           </DrawerHeader>
           <UsernameVault />
         </DrawerContent>

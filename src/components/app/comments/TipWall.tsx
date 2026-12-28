@@ -187,7 +187,7 @@ export const TipWall = memo(function TipWall({ postTotal, rows, openId, onToggle
       <Drawer open={pinned} onOpenChange={(next) => { if (!next) close(); }}>
         <DrawerContent column glass className="border-t border-white/10 max-h-[80dvh]" data-tip-drawer>
           <DrawerHeader className="px-4 pb-2 pt-3">
-            <DrawerTitle className="dh-tip-sheet-title flex items-center gap-3 text-base font-semibold">{tippers}{total}</DrawerTitle>
+            <DrawerTitle className="dh-tip-sheet-title flex items-center gap-3">{tippers}{total}</DrawerTitle>
           </DrawerHeader>
           <div className="min-h-0 flex-1 overflow-y-auto pb-[max(16px,env(safe-area-inset-bottom))]">{list}</div>
         </DrawerContent>
