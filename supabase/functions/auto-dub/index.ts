@@ -405,11 +405,11 @@ async function request(db: any, body: any, worker: WorkerConfig, signedIn: boole
   if (normalizeLang(t.source_lang) === normalizeLang(lang)) return json({ ok: true, status: 'same-as-source' });
   if (Number(t.duration_seconds ?? 0) > (t.source_kind === 'stage' ? 7200 : MAX_REQUEST_SECONDS)) return json({ ok: true, status: 'too-long' });
 
-  if (!worker.configured) return json({ ok: true, status: 'unavailable' });
-  // Starting a render spends GPU time. Anyone can hear a dub that is already
-  // made; only a signed-in viewer can ask for a new one. Players speak the
-  // words on-device in the meantime.
-  if (!signedIn) {
+  // Older Stage clients also call this endpoint when someone reads a
+  // translation. Keep those requests read-only, even for signed-in viewers.
+  // The audio picker marks an explicit choice. Authentication is independent.
+  const mayRender = signedIn && (t.source_kind !== 'stage' || body.stageDubRequested === true);
+  if (!mayRender || !worker.configured) {
     const { data: made } = await db.from('video_dubs').select('status, audio_url, provider, last_attempt_at')
       .eq('transcript_id', t.id).eq('language', lang).maybeSingle();
     if (made?.status === 'ready' && made.provider === PROVIDER) return json({ ok: true, status: 'ready', audioUrl: made.audio_url });
