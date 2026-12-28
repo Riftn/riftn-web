@@ -153,15 +153,17 @@ function ConnectLinkedWalletBodyInner({ expectedAddress, onConnected }: ConnectL
             return;
           }
           setBusy(true);
-          const { prepareImportedWallet, ensureImportedWalletConnector, finishImportedWallet } = await import('@/lib/imported-wallet');
           try {
-            await disconnectAsync();
-            await prepareImportedWallet(privateKey);
-            await connectAsync({ connector: ensureImportedWalletConnector() });
-            await finishImportedWallet(true);
-          } catch (error) {
-            await finishImportedWallet(false);
-            throw error;
+            const { prepareImportedWallet, ensureImportedWalletConnector, finishImportedWallet } = await import('@/lib/imported-wallet');
+            try {
+              await disconnectAsync();
+              await prepareImportedWallet(privateKey);
+              await connectAsync({ connector: ensureImportedWalletConnector() });
+              await finishImportedWallet(true);
+            } catch (error) {
+              await finishImportedWallet(false);
+              throw error;
+            }
           } finally { setBusy(false); }
         }} />
       ) : <>

@@ -1,3 +1,4 @@
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -28,7 +29,8 @@ export function VoiceCloneDialog({ open, onOpenChange, onCloned }: { open: boole
   const library = useEditorStore(s => s.media);
   const media = library.filter(m => m.kind === "audio" || m.kind === "video");
   const [status, setStatus] = useState<VoiceCloneStatus | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [asked, setAsked] = useState(0);
   const [name, setName] = useState("");
   const [sample, setSample] = useState<File | null>(null);
   const [sampleLabel, setSampleLabel] = useState("");
@@ -39,10 +41,11 @@ export function VoiceCloneDialog({ open, onOpenChange, onCloned }: { open: boole
   useEffect(() => {
     if (!open || !walletAddress) return;
     let active = true;
-    setLoading(true);
-    void fetchVoiceCloneStatus(walletAddress).then(next => { if (active) setStatus(next); }).finally(() => { if (active) setLoading(false); });
+    setStatus(null);
+    setFailed(false);
+    void fetchVoiceCloneStatus(walletAddress).catch(() => null).then(next => { if (active) { setStatus(next); setFailed(!next); } });
     return () => { active = false; };
-  }, [open, walletAddress]);
+  }, [open, walletAddress, asked]);
 
   useEffect(() => () => recorder.current?.stream.getTracks().forEach(track => track.stop()), []);
 
@@ -112,7 +115,9 @@ export function VoiceCloneDialog({ open, onOpenChange, onCloned }: { open: boole
           <DialogTitle>{t("editor.voiceClone.title")}</DialogTitle>
           <DialogDescription className="text-white/60">{t("editor.voiceClone.description")}</DialogDescription>
         </DialogHeader>
-        {!walletAddress ? <p className="text-sm text-white/70">{t("editor.signInToGenerate")}</p> : loading || !status ? (
+        {!walletAddress ? <p className="text-sm text-white/70">{t("editor.signInToGenerate")}</p> : failed ? (
+          <LoadFailed onRetry={() => setAsked(times => times + 1)} />
+        ) : !status ? (
           <PageRowsLoading rows={2} label={t("common.loading")} />
         ) : (
           <div className="space-y-3">
