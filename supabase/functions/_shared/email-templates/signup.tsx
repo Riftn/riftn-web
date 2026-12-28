@@ -2,7 +2,7 @@
 
 import * as React from 'npm:react@18.3.1'
 
-import { Action, BroadcastShell, Code, Fine, Lede, Title } from './broadcast.tsx'
+import { Action, Code, Fine, Lede, QuietShell, Title } from './quiet.tsx'
 
 interface SignupEmailProps {
   siteName?: string
@@ -13,19 +13,19 @@ interface SignupEmailProps {
 }
 
 export const SignupEmail = ({ recipient, confirmationUrl, token }: SignupEmailProps) => (
-  <BroadcastShell
-    preview={`Your Riftn sign-up code${token ? ` — ${token}` : ''}`}
+  <QuietShell
+    preview={`Your Riftn sign-up code${token ? `: ${token}` : ''}`}
     footnote="Didn't ask for this? Ignore this email and no account is made."
   >
     <Title>Welcome to Riftn</Title>
     <Lede>
-      Enter this code in the app to finish creating your account
+      Type this code into Riftn to finish creating your account
       {recipient ? ` for ${recipient}` : ''}.
     </Lede>
-    {token ? <Code value={token} expiry="Expires shortly." /> : null}
-    <Action href={confirmationUrl}>Sign up with one tap</Action>
-    <Fine>The link works once, in this device's browser.</Fine>
-  </BroadcastShell>
+    {token ? <Code value={token} /> : null}
+    <Action href={confirmationUrl} quiet={Boolean(token)}>Sign up with one tap</Action>
+    <Fine>The code expires shortly. The one tap sign up works once, in the browser that opens it.</Fine>
+  </QuietShell>
 )
 
 export default SignupEmail

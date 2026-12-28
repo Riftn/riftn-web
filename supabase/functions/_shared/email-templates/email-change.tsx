@@ -2,7 +2,7 @@
 
 import * as React from 'npm:react@18.3.1'
 
-import { Action, BroadcastShell, Lede, Title } from './broadcast.tsx'
+import { Action, Lede, QuietShell, Title } from './quiet.tsx'
 
 interface EmailChangeEmailProps {
   siteName: string
@@ -16,25 +16,23 @@ interface EmailChangeEmailProps {
   confirmationUrl: string
 }
 
-const strong = { color: '#f2f2f0' }
-
 export const EmailChangeEmail = ({
   siteName,
   oldEmail,
   newEmail,
   confirmationUrl,
 }: EmailChangeEmailProps) => (
-  <BroadcastShell
+  <QuietShell
     preview={`Confirm your email change for ${siteName}`}
     footnote="Didn't ask for this change? Secure your account right away."
   >
     <Title>Confirm your new email</Title>
     <Lede>
-      You asked to change your {siteName} email from <span style={strong}>{oldEmail}</span> to{' '}
-      <span style={strong}>{newEmail}</span>.
+      You asked to change your {siteName} email from <strong>{oldEmail}</strong> to{' '}
+      <strong>{newEmail}</strong>.
     </Lede>
     <Action href={confirmationUrl}>Confirm email change</Action>
-  </BroadcastShell>
+  </QuietShell>
 )
 
 export default EmailChangeEmail
