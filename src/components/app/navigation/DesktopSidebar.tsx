@@ -27,9 +27,14 @@ import type { NavItem } from '@/types/app.types';
 import { SidebarNavItem, NAV_LABEL_KEYS } from './SidebarNavItem';
 import { filterNavItems, exploreSearchHref } from './nav-search';
 import { navItemId } from './nav-item-id';
-import { defaultMenuGroupOf, MENU_OFF_BY_DEFAULT } from './menu-groups';
-import { applyNavOrder } from '@/lib/nav-order';
-import { useNavOrderEditor, useRailHidden } from '@/hooks/use-nav-order';
+import { defaultMenuGroupOf, MENU_GROUPS, MENU_OFF_BY_DEFAULT } from './menu-groups';
+import { draggedSection, railSectionOf, sortBySection, withTop, type RailSection } from './rail-groups';
+import { RailDivider, RailGroupHeader } from './RailGroupHeader';
+import { MENU_GROUP_MOVES_PREF_KEY, moveMenuTile, useMenuGroupMoves, writeMenuGroupMoves, type MenuGroupMoveTarget } from '@/lib/menu-group-moves';
+import { applyMenuGroupOrder, useMenuGroupOrder } from '@/lib/menu-group-order';
+import { useUserPreferences } from '@/contexts/UserPreferencesContext';
+import { applyNavOrder, mergeNavOrder } from '@/lib/nav-order';
+import { useNavOrderEditor, useRailHidden, useSavedIds } from '@/hooks/use-nav-order';
 import { useDragReorder } from '@/hooks/use-drag-reorder';
 import { canManageAgents } from '@/lib/agent-access';
 import { useSearchHistory } from '@/hooks/use-search-history';
@@ -147,6 +152,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   const scrollRef = useRef<HTMLDivElement>(null);
   const [activeItemEl, setActiveItemEl] = useState<HTMLElement | null>(null);
   const indicatorRef = useRef<HTMLDivElement>(null);
+  const railListRef = useRef<HTMLDivElement>(null);
 
   // Menu search. Always shown on the open rail; on the collapsed rail it stays
   // out of the way until the list is scrolled.
@@ -201,6 +207,8 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
       x = active.offsetLeft;
       y = active.offsetTop;
     }
+    // The open page's group is folded shut: its name carries the mark instead.
+    if (active.closest('[data-rail-folded]')) { indicator.style.visibility = 'hidden'; return; }
     // Keep the geometry out of React. A width transition can deliver a
     // new size every frame without changing a single navigation item.
     const width = active.offsetWidth;
@@ -402,21 +410,64 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     ]);
   }, [homeRailId, hiddenRailSet, setRailHidden, offByDefaultRailIds]);
 
-  const railIds = useMemo(() => mainRailItems.map(navItemId), [mainRailItems]);
-  const onRailCommit = useCallback((next: string[]) => saveRailOrder(next), [saveRailOrder]);
-  const { order: liveRailOrder, animateNextChange: animateRail, itemProps: railDragProps } = useDragReorder({
+  // Sections: the everyday pages, then the phone menu's groups under their
+  // names. Folding is for the open rail only; the icon rail has no names to
+  // unfold by, and search and Edit menu always show every row.
+  const prefs = useUserPreferences();
+  const groupMoves = useMenuGroupMoves();
+  const groupOrder = useMenuGroupOrder();
+  const [savedTop, saveTop] = useSavedIds('railTop');
+  const [foldedGroups, saveFolded] = useSavedIds('railFolded');
+  const railSections = useMemo(() => applyMenuGroupOrder(MENU_GROUPS, groupOrder), [groupOrder]);
+  const railItemById = useMemo(() => new Map(railItems.map((item) => [navItemId(item), item])), [railItems]);
+  const sectionOfId = useCallback((id: string): RailSection => {
+    const item = railItemById.get(id);
+    return item ? railSectionOf(item, id, groupMoves, savedTop) : 'riftn';
+  }, [railItemById, groupMoves, savedTop]);
+  const railGrouped = !isCollapsed && !railSearching;
+  const isFolded = useCallback(
+    (section: RailSection) => railGrouped && !railEditing && foldedGroups.includes(section),
+    [railGrouped, railEditing, foldedGroups],
+  );
+  const allRailIds = useMemo(() => {
+    const ids = mainRailItems.map(navItemId);
+    return railSearching ? ids : sortBySection(ids, sectionOfId, ['top', ...railSections.map((group) => group.id)]);
+  }, [mainRailItems, railSearching, sectionOfId, railSections]);
+  // Folded rows stay mounted, so a group opens and shuts in motion, but a drag can't land on them.
+  const railIds = useMemo(() => allRailIds.filter((id) => !isFolded(sectionOfId(id))), [allRailIds, isFolded, sectionOfId]);
+  const liftedRailId = useRef<string | null>(null);
+  const onRailCommit = useCallback((next: string[]) => {
+    saveRailOrder(next);
+    const id = liftedRailId.current;
+    const item = id ? railItemById.get(id) : undefined;
+    if (!id || !item || id === homeRailId) return;
+    const target = draggedSection(id, railIds, next, sectionOfId);
+    if (target === sectionOfId(id)) return;
+    saveTop(withTop(savedTop, item, id, target === 'top'));
+    if (target === 'top') return;
+    const moves = moveMenuTile(id, target, defaultMenuGroupOf(item) as MenuGroupMoveTarget | null);
+    if (moves) prefs?.setPref(MENU_GROUP_MOVES_PREF_KEY, moves);
+  }, [saveRailOrder, railItemById, homeRailId, railIds, sectionOfId, saveTop, savedTop, prefs]);
+  const { order: liveRailOrder, draggingId: draggingRailId, animateNextChange: animateRail, itemProps: railDragProps } = useDragReorder({
     ids: railIds,
     onCommit: onRailCommit,
     disabled: railSearching || railEditing,
     // A wide row reads as lifted at a much smaller scale than an icon.
     liftScale: 1.02,
   });
+  if (draggingRailId) liftedRailId.current = draggingRailId;
   const onRailReset = useCallback(() => {
     animateRail();
     resetRailOrder();
     resetRailHidden();
+    saveTop([]);
+    saveFolded([]);
+    if (Object.keys(groupMoves).length) {
+      writeMenuGroupMoves({});
+      prefs?.setPref(MENU_GROUP_MOVES_PREF_KEY, {});
+    }
     setRailEditing(false);
-  }, [animateRail, resetRailOrder, resetRailHidden]);
+  }, [animateRail, resetRailOrder, resetRailHidden, saveTop, saveFolded, groupMoves, prefs]);
   // Re-observe on changes that can move an item without resizing it.
   // The first delivery runs after layout and before paint, including on
   // route changes. Reading offsets inside a commit forces the new page
@@ -431,6 +482,8 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     observer.observe(activeItemEl);
     if (sidePanelRef.current) observer.observe(sidePanelRef.current);
     if (scrollRef.current) observer.observe(scrollRef.current);
+    // A group folding above the open page moves its row without resizing it.
+    if (railListRef.current) observer.observe(railListRef.current);
     return () => observer.disconnect();
   }, [activeItemEl, updateIndicator, liveRailOrder, railEditing, hiddenRailSet, navQuery, isAuthenticated, isCollapsed]);
   // The lifted row needs its own fill, or the rows it passes show through it.
@@ -442,8 +495,10 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   );
   const railById = useMemo(() => new Map(visibleRailItems.map((item) => [navItemId(item), item])), [visibleRailItems]);
   const railRows = useMemo(
-    () => liveRailOrder.map((id) => railById.get(id)).filter((item): item is NavItem => !!item),
-    [liveRailOrder, railById],
+    // Folded rows go back where they belong, between the ones being dragged.
+    () => (liveRailOrder.length === allRailIds.length ? liveRailOrder : mergeNavOrder(allRailIds, liveRailOrder))
+      .map((id) => railById.get(id)).filter((item): item is NavItem => !!item),
+    [liveRailOrder, allRailIds, railById],
   );
   // When widening or loading a page, paint a viewport plus a buffer before
   // constructing the remaining icons. Search and editing always use all rows.
@@ -509,11 +564,16 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   // Edit menu: a tick box laid over the whole row, so a click ticks instead of
   // opening the page. Home has none, it always stays.
   const rowProps = (item: NavItem, inMore: boolean) =>
-    inMore || railEditing ? { 'data-rail-row': navItemId(item) } : railDragProps(navItemId(item));
+    isFolded(sectionOfId(navItemId(item))) ? { 'data-rail-row': navItemId(item), 'data-rail-folded': '' }
+      : inMore || railEditing ? { 'data-rail-row': navItemId(item) } : railDragProps(navItemId(item));
   const rowClass = (item: NavItem) => cn(
     railLiftClass,
     railEditing && 'relative lg:pr-9 [&_.truncate]:min-w-0',
     railEditing && hiddenRailSet.has(navItemId(item)) && '[&>*:first-child]:opacity-50',
+    railGrouped && !railEditing && sectionOfId(navItemId(item)) !== 'top' && cn(
+      'overflow-hidden transition-[max-height,opacity,visibility,margin] duration-200 ease-out motion-reduce:transition-none data-[reorder-dragging=true]:overflow-visible',
+      isFolded(sectionOfId(navItemId(item))) ? 'max-h-0 !my-0 opacity-0 invisible' : 'max-h-16',
+    ),
   );
   const railTick = (item: NavItem) => {
     if (!railEditing) return null;
@@ -613,6 +673,37 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
       {railTick(item)}
       </div>
     );
+  };
+
+  // Names and lines are siblings of the rows, never parents: a row dragged into
+  // another group keeps its element, and so the press that is moving it.
+  const renderRailRows = () => {
+    if (!railGrouped) return renderedRows.map((item) => renderRailRow(item));
+    let shown: RailSection = 'top';
+    return renderedRows.flatMap((item) => {
+      const id = navItemId(item);
+      const section = id === draggingRailId ? draggedSection(id, railIds, liveRailOrder, sectionOfId) : sectionOfId(id);
+      const row = renderRailRow(item);
+      if (section === shown || section === 'top') return [row];
+      shown = section;
+      const group = railSections.find((entry) => entry.id === section);
+      if (!group) return [row];
+      const folded = isFolded(section);
+      return [
+        <RailDivider key={`line-${section}`} />,
+        <RailGroupHeader
+          key={`name-${section}`}
+          name={t(group.labelKey, group.fallback)}
+          folded={folded}
+          active={folded && renderedRows.some((other) => !other.action && !!other.path && other.path !== '/app'
+            && sectionOfId(navItemId(other)) === section && activePath.startsWith(other.path))}
+          disabled={railEditing}
+          light={isLightTheme}
+          onToggle={() => saveFolded(folded ? foldedGroups.filter((entry) => entry !== section) : [...foldedGroups, section])}
+        />,
+        row,
+      ];
+    });
   };
 
   // Get user display info for avatar
@@ -895,12 +986,12 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
               </Suspense>
             </div>
           )}
-          <div onClickCapture={onRailClickCapture} className={cn(
+          <div ref={railListRef} onClickCapture={onRailClickCapture} className={cn(
             "flex flex-col space-y-2 items-center",
             !isCollapsed && "lg:space-y-[2px] lg:items-stretch",
             colourfulRail && "lg:hidden"
           )}>
-          {renderedRows.map((item) => renderRailRow(item))}
+          {renderRailRows()}
           {navQuery && visibleRailItems.length === 0 && !isCollapsed && (
             navQuery.trim().length >= 2
               ? <Suspense fallback={null}><SearchRequestPrompt query={navQuery} source="menu" compact className="mx-1 my-2" /></Suspense>
@@ -924,6 +1015,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
               here that ends a session. */}
           {isAuthenticated && !navQuery && (
             <>
+              {railGrouped && <RailDivider />}
               {/* Switch account sits right above Log out (Requests 6d8d58cd):
                   opens the same saved-accounts list as the phone menu pill. */}
               <Suspense fallback={null}>

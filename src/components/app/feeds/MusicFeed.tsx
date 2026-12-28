@@ -154,7 +154,7 @@ function videoRows(items: VideoItem[], withViews: boolean): ChartDeskRow[] {
   }));
 }
 
-function AudioChart({ items, isLoading, onRetry, sort, onSort }: { items: VideoItem[]; isLoading: boolean; onRetry?: () => unknown; sort: AudioChartSort; onSort: (sort: AudioChartSort) => void }) {
+function AudioChart({ items, isLoading, onRetry, sort, onSort, full }: { full?: boolean; items: VideoItem[]; isLoading: boolean; onRetry?: () => unknown; sort: AudioChartSort; onSort: (sort: AudioChartSort) => void }) {
   const { t: _copy } = _useCopy();
   const scroller = useAppTheme().theme === 'scroller';
   const [search, setSearch] = useState('');
@@ -164,6 +164,7 @@ function AudioChart({ items, isLoading, onRetry, sort, onSort }: { items: VideoI
     <ChartDesk
       compact
       minimise
+      full={full}
       searchLabel={_copy("copy.302b4ce5c73d", { defaultValue: "Audio uploads" })}
       header={<SectionHeader icon={Disc3} title={_copy("copy.302b4ce5c73d", { defaultValue: "Audio uploads" })} />}
       sorts={[
@@ -216,7 +217,7 @@ function MusicVideoChart({ items, isLoading, onRetry, sort, onSort }: { items: V
   );
 }
 
-function RadioChart({ picks }: { picks: RadioStation[] }) {
+function RadioChart({ picks, full }: { picks: RadioStation[]; full?: boolean }) {
   const { t: _copy } = _useCopy();
   const { currentStation, isPlaying, play } = useRadioPlayer();
   const [sort, setSort] = useState<RadioChartSort>('picks');
@@ -247,6 +248,7 @@ function RadioChart({ picks }: { picks: RadioStation[] }) {
   });
   return (
     <ChartDesk
+      full={full}
       searchLabel={_copy("copy.42ee912bff23", { defaultValue: "Radio stations" })}
       header={<SectionHeader icon={Radio} title={_copy("copy.42ee912bff23", { defaultValue: "Radio stations" })} />}
       sorts={[
@@ -596,10 +598,10 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
         videos={{ items: videoChart, isLoading: isLoadingVideoChart, onRetry: videoChartFailed ? refetchVideoChart : undefined, sort: videoChartSort, onSort: setVideoChartSort }}
         stations={radioStations}
         radio={isPhone
-          ? <section><RadioFavoritesRow className="pb-3" /><RadioChart picks={radioStations} /></section>
+          ? <section><RadioFavoritesRow className="pb-3" /><RadioChart full picks={radioStations} /></section>
           : <section><RadioSection showFilters={showFilters} /></section>}
-        stages={<section><StagesChart onOpenStages={() => openStageModal('browse')} /></section>}
-        talks={<section><TalksChart /></section>}
+        stages={<section><StagesChart full={activeSubTab === 'stages'} onOpenStages={() => openStageModal('browse')} /></section>}
+        talks={<section><TalksChart full /></section>}
         stagesOn={stagesOn}
         moreVideos={<MusicVideosSection walletAddress={walletAddress} viewMode="list" />}
       />
@@ -620,7 +622,7 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
           />
         );
       case 'talks':
-        return <div className="pb-32"><TalksChart /></div>;
+        return <div className="pb-32"><TalksChart full /></div>;
       case 'videos':
         return <MusicVideosSection walletAddress={walletAddress} viewMode={viewMode} />;
       case 'radio':
@@ -628,14 +630,14 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
       case 'stages':
         return (
           <div className="pb-32">
-            <StagesChart onOpenStages={() => openStageModal('browse')} />
+            <StagesChart full onOpenStages={() => openStageModal('browse')} />
           </div>
         );
       case 'tracks':
       default:
         return (
           <div className="pb-32">
-            <AudioChart items={audioUploads} isLoading={isLoadingAudio} onRetry={audioFailed ? refetchAudio : undefined} sort={chartSort} onSort={setChartSort} />
+            <AudioChart full items={audioUploads} isLoading={isLoadingAudio} onRetry={audioFailed ? refetchAudio : undefined} sort={chartSort} onSort={setChartSort} />
           </div>
         );
     }

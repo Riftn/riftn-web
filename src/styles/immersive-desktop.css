@@ -184,12 +184,6 @@
   [data-immersive-desktop] [data-desktop-nav-list] :is(a, button) > .w-9 {
     background: transparent;
   }
-  [data-immersive-desktop] [data-rail-group='main'] + [data-rail-group]:not([data-rail-group='main']),
-  [data-immersive-desktop] [data-rail-group='create'] + [data-rail-group='discover'] {
-    border-top: 1px solid #303030;
-    padding-top: 10px;
-    margin-top: 10px;
-  }
 
   /* The filters and the selected category share the feed's own state. */
   html[data-theme='immersive'] [data-immersive-desktop] [data-home-tabs][data-feed-nav-outer] {

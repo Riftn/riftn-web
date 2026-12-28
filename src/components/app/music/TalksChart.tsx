@@ -27,7 +27,7 @@ type Talk = { row: ChartDeskRow; plays: number; stage?: AudioSpace; post?: Video
 /** Audio posts are few enough to read in one go; the talks are picked out here. */
 const POSTS = 100;
 
-export function TalksChart() {
+export function TalksChart({ full }: { full?: boolean }) {
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
   const publicPost = useHomePostFilter();
@@ -83,6 +83,7 @@ export function TalksChart() {
   return (
     <ChartDesk<TalkKind>
       compact
+      full={full}
       searchLabel={t('music.talks', { defaultValue: 'Talks' })}
       header={
         <h3 className="mb-3 flex items-center gap-2 text-lg font-bold text-white">

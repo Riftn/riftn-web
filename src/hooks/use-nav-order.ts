@@ -59,12 +59,18 @@ export function useHomeShortcuts() {
  * saves the whole list; `reset` brings every row back.
  */
 export function useRailHidden() {
-  const hidden = useNavOrder('railHidden');
-  const prefs = useUserPreferences();
-  const setHidden = useCallback((ids: string[]) => {
-    writeNavOrder('railHidden', ids);
-    prefs?.setPref(NAV_ORDER_PREF_KEYS.railHidden, ids);
-  }, [prefs]);
+  const [hidden, setHidden] = useSavedIds('railHidden');
   const reset = useCallback(() => setHidden([]), [setHidden]);
   return { hidden, setHidden, reset };
+}
+
+/** One of the rail's saved lists, with the account push. */
+export function useSavedIds(surface: 'railHidden' | 'railTop' | 'railFolded') {
+  const ids = useNavOrder(surface);
+  const prefs = useUserPreferences();
+  const save = useCallback((next: string[]) => {
+    writeNavOrder(surface, next);
+    prefs?.setPref(NAV_ORDER_PREF_KEYS[surface], next);
+  }, [surface, prefs]);
+  return [ids, save] as const;
 }

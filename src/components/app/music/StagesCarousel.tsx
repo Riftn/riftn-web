@@ -268,7 +268,7 @@ function UpcomingStagePanel({ space }: { space: AudioSpace }) {
  * Stages as a chart, like the audio chart above it: Live now, Upcoming, Most
  * listened and Recent, the picked stage up front and the list beside it.
  */
-export function StagesChart(_props: StagesCarouselProps) {
+export function StagesChart({ full }: StagesCarouselProps & { full?: boolean }) {
   const { t: _copy } = _useCopy();
   const { openModal, joinSpace } = useStage();
   const liveSpaces = useLiveSpaces();
@@ -312,6 +312,7 @@ export function StagesChart(_props: StagesCarouselProps) {
 
   return (
     <ChartDesk
+      full={full}
       header={
         <div className="flex items-center justify-between mb-3">
           <h2 className="font-bold text-white flex items-center gap-2">
