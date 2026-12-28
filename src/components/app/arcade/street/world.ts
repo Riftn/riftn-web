@@ -50,7 +50,7 @@ export interface Street {
   walkTo: (index: number) => void;
   step: (by: number) => void;
   enter: (index: number) => void;
-  /** Back in front of the building somebody just went into. */
+  /** Back from a game or from Home: at the entrance again. */
   outside: () => void;
   /** New names, faces or badges for the same buildings. */
   repaint: (places: readonly StreetPlace[]) => void;
@@ -415,7 +415,9 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
 
   const last = buildings.length - 1;
   let here = start, goal = start, speed = 0, long = 0, told: number | null | undefined;
-  let into: { index: number; since: number; gone?: boolean } | null = null, left = start;
+  let into: { index: number; since: number; gone?: boolean } | null = null;
+  /** Somebody went in, and the street waits for them behind the game. */
+  let away = false;
   // With a mouse and keys you walk by yourself. A finger, or a click on a building, moves you along the street instead.
   let own = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const me = { at: new THREE.Vector3(), turn: 0, tilt: 0, ahead: 0, aside: 0, push: 0 };
@@ -682,7 +684,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     drawn = now;
     renderer.render(scene, camera);
     // Once through the door you stay there until the street hears you are outside again.
-    if (into && (still || now - into.since > REACH * 0.72 + CROSS)) { into.gone = true; left = into.index; tell.enter(left, still ? undefined : gate(left).poster); return; }
+    if (into && (still || now - into.since > REACH * 0.72 + CROSS)) { into.gone = away = true; tell.enter(into.index, still ? undefined : gate(into.index).poster); return; }
     // A device that cannot keep up gets fewer dots first, then loses the reflections.
     if (moving && gone < 250 && ++frames > 4) {
       slow += gone;
@@ -705,7 +707,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     if (!still && (own ? index !== told : Math.abs(here - index) > 0.6)) { walkTo(index); return; }
     // Open a new tab during the user gesture and keep the street active on return.
     if (places[index]?.external) { tell.enter(index); return; }
-    if (still) { left = index; tell.enter(index); return; }
+    if (still) { away = true; tell.enter(index); return; }
     if (!own) goal = index;
     into = { index, since: performance.now() };
     host.dataset.going = '';
@@ -844,10 +846,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     },
     free: () => { held.clear(); loose(); halt(); },
     outside: () => {
-      // Back from Home you come in at the start of the street again.
-      if (left === HOME) { left = -1; here = goal = -1; speed = 0; if (own) standAt(-1); }
-      else if (own && (into || left !== start)) standAt(left);
-      into = null; delete host.dataset.going; held.clear(); halt(); dirty = true;
+      if (into || away) { here = goal = -1; long = speed = 0; glide = null; if (own) standAt(-1); }
+      into = null; away = false; delete host.dataset.going; held.clear(); halt(); dirty = true;
     },
     repaint: (next) => {
       next.forEach((one, index) => {

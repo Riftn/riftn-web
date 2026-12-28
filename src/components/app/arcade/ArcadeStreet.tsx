@@ -21,7 +21,7 @@ import { FindOnStreet } from './ArcadeFinder';
 import { StreetStill } from './ArcadeNight';
 import { StreetPad } from './StreetPad';
 import { SQUARE, type ArcadePlace } from './arcade-places';
-import { chooseMotion, HOME, remember, remembered, soon, streetStill, wantsMotion } from './arcade-view';
+import { chooseMotion, HOME, soon, streetStill, wantsMotion } from './arcade-view';
 import { carry } from './street/portal';
 import { openStreet, type Street, type Way } from './street/world';
 import './arcade-street.css';
@@ -65,17 +65,17 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
   const lostAt = useRef(-Infinity);
   const ids = places.map((place) => place.id).join();
   const nearby = useRef(-1);
+  // Every visit starts at the entrance. Only a street built again under your feet, on a turned phone, puts you back where you stood.
+  const stood = useRef('');
   const latest = useRef({ places, onReady, onFailed, home: t('nav.home') });
   latest.current = { places, onReady, onFailed, home: t('nav.home') };
 
   const go = (place: ArcadePlace, href = place.href) => {
-    remember(place.id);
     if (place.external) window.open(href, '_blank', 'noopener,noreferrer');
     else if (open) open('game', place, href);
     else navigate(href, { state: { from: 'arcade' } });
   };
   const visit = (place: ArcadePlace) => {
-    remember(place.id);
     const { username, profileUrl } = place.maker;
     if (open) open('person', place, username ? profilePath(username) : profileUrl ?? '');
     else if (username) navigate(profilePath(username));
@@ -103,8 +103,8 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
       const lettered = performance.now();
       let built = 0;
       try {
-        street.current = openStreet(host.current, now(), now().findIndex((place) => place.id === remembered()), still, {
-          at: (index) => { setAt(index); if (index !== null && index >= 0) remember(now()[index]?.id ?? ''); },
+        street.current = openStreet(host.current, now(), now().findIndex((place) => place.id === stood.current), still, {
+          at: (index) => { setAt(index); if (index !== null) stood.current = now()[index]?.id ?? ''; },
           enter: (index, picture) => { if (picture) act.current.arrive(picture); if (index === HOME) act.current.onHome(); else act.current.go(now()[index]); },
           maker: (index) => act.current.visit(now()[index]),
           ready: (took) => { setReady(true); latest.current.onReady?.({ fonts_ms: Math.round(lettered - began), build_ms: Math.round(built - lettered), ...took }); },

@@ -27,11 +27,6 @@ export const wantsMotion = () => {
 };
 export const chooseMotion = (on: boolean) => { try { localStorage.setItem(MOVING, on ? '1' : '0'); } catch { /* a private window forgets it */ } };
 
-const SPOT = 'riftn.arcade.spot';
-/** The building this visitor stood at last. */
-export const remembered = () => { try { return sessionStorage.getItem(SPOT); } catch { return null; } };
-export const remember = (id: string) => { try { sessionStorage.setItem(SPOT, id); } catch { /* a private window starts at the top of the street */ } };
-
 /** can3D without asking the graphics card, which takes too long before the first paint (src/boot/page-start.ts). */
 export const likelyStreet = () => {
   const view = new URLSearchParams(window.location.search).get('view');
@@ -39,7 +34,7 @@ export const likelyStreet = () => {
 };
 export const NIGHT = '#070912';
 /** The street before its lights go on: a picture of its first view, on an upright screen. The phone app has its own screen over it until then. */
-export const streetStill = () => !('ReactNativeWebView' in window) && remembered() === null && window.matchMedia('(max-aspect-ratio: 17/20)').matches ? '/arcade/street-still.webp' : undefined;
+export const streetStill = () => !('ReactNativeWebView' in window) && window.matchMedia('(max-aspect-ratio: 17/20)').matches ? '/arcade/street-still.webp' : undefined;
 export const STILL_STYLE = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45';
 
 /** The copy 640 px wide that lies beside a game's picture. */
