@@ -210,7 +210,7 @@ describe('wiring', () => {
     expect(WORKER).toContain("const [tracks, upcoming] = await Promise.all([");
     expect(WORKER).toContain("sectionLiveHtml('music', heldFeedRows)");
     expect(WORKER).toContain("injectBeforeCta(html, tracks + entityLinks('Upcoming events', events, upcoming))");
-    expect(WORKER).toContain('postListHtml(\'Recent posts\', rows || []');
+    expect(WORKER).toContain("postListHtml('Recent posts', listed, { author: false })");
     expect(WORKER).toContain('commentsHtml(threadRecord, nodes)');
   });
 });
