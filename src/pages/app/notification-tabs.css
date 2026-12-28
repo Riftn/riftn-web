@@ -126,7 +126,7 @@ html[data-theme='system']:not([data-system-tone='light']) [data-notification-hea
 }
 
 [data-notification-header] [data-kit-pill-tabs] .notification-tab-label {
-  max-width: min(12ch, 18vw);
+  max-width: min(17ch, 32vw);
 }
 
 [data-notification-header] [data-kit-pill-tabs] [data-kit-pill-count] {

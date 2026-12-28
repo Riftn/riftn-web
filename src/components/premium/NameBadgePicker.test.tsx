@@ -23,12 +23,23 @@ const draw = (client = new QueryClient()) => {
 describe('NameBadgePicker', () => {
   beforeEach(() => api.wear.mockClear());
 
-  it('shows only when there are two badges to choose from', () => {
-    for (const tick of [undefined, null, { worn: true, canPick: false }]) {
+  it('stays away from people who pay for no plan', () => {
+    for (const tick of [undefined, null]) {
       api.me = { tick };
       draw();
-      expect(screen.queryByRole('radiogroup')).toBeNull();
+      expect(document.querySelector('[data-name-badge-picker]')).toBeNull();
     }
+  });
+
+  it('lets a member with no animal badge switch the tick off', () => {
+    api.me = { tick: { worn: true, canPick: false } };
+    const client = draw();
+    expect(screen.queryByRole('radiogroup')).toBeNull();
+    const tick = screen.getByRole('switch', { name: 'Blue tick' });
+    expect(tick.getAttribute('aria-checked')).toBe('true');
+    fireEvent.click(tick);
+    expect(api.wear).toHaveBeenCalledWith(false);
+    expect(client.getQueryData(['premium-status', '0xab'])).toBe(false);
   });
 
   it('puts the tick on by the name at once', () => {

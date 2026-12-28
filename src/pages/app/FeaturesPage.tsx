@@ -1627,7 +1627,7 @@ function BuildBoard() {
             <Button type="button" variant="glass" aria-pressed={mineOnly}
               onClick={() => { setPerson(null); setSavedOnly(false); setMineOnly(previous => !previous); }}
               className={cn("relative min-w-0 max-w-[40%] shrink gap-1.5 rounded-xl px-2.5 sm:px-4", mineOnly && "bg-white/20 border-white/30")}>
-              <User aria-hidden="true" className={cn("h-4 w-4 shrink-0", mineOnly && "fill-current")} />
+              <User aria-hidden="true" className={cn("h-4 w-4 shrink-0 max-[399px]:hidden", mineOnly && "fill-current")} />
               <span className="truncate">{t('features.myRequests', 'My prompts')}</span>
               {mineOnly && <FilterOnLine />}
             </Button>
@@ -1635,14 +1635,16 @@ function BuildBoard() {
           <Button type="button" variant="glass" aria-pressed={savedOnly} data-build-saved-chip=""
             onClick={() => { setPerson(null); setMineOnly(false); setSavedOnly(previous => !previous); }}
             className={cn("relative min-w-0 max-w-[32%] shrink gap-1.5 rounded-xl px-2.5 sm:px-4", savedOnly && "bg-white/20 border-white/30")}>
-            <Bookmark aria-hidden="true" className={cn("h-4 w-4 shrink-0", savedOnly && "fill-current")} />
+            <Bookmark aria-hidden="true" className={cn("h-4 w-4 shrink-0 max-[399px]:hidden", savedOnly && "fill-current")} />
             <span className="truncate">{t('features.savedFilter')}</span>
             {savedOnly && <FilterOnLine />}
           </Button>
         </div>
 
         {/* Page Tabs: Requests / Shipping / Shipped */}
-        {immersive ? buildTabs : !scroller && <div ref={pageTabLayerRef} role="tablist" aria-label={t('features.promptPageTitle', 'Build')} className="relative flex gap-1 bg-zinc-800/40 rounded-xl p-1 mb-3">
+        {immersive ? buildTabs : !scroller && <div data-build-tabs className="mb-3 overflow-x-auto scrollbar-hide rounded-xl bg-zinc-800/40">
+          {/* Long words in some languages slide sideways instead of being cut. */}
+          <div ref={pageTabLayerRef} role="tablist" aria-label={t('features.promptPageTitle', 'Build')} className="relative flex w-max min-w-full gap-1 p-1">
           {/* Measured from the active tab, so the glass hugs it however wide
               the labels and counts render (iPhone Safari draws them wider). */}
           <GlassIndicator rect={pageTabRect} borderRadius="0.5rem" className="left-0 top-0" enableTransition />
@@ -1657,16 +1659,16 @@ function BuildBoard() {
                 key={key}
                 type="button"
                 ref={setPageTabRef(key)}
-                onClick={() => openTab(key)}
+                onClick={(event) => { openTab(key); event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }}
                 role="tab"
                 aria-selected={activeTab === key}
                 aria-label={count > 0 ? `${label}, ${formatCount(count)}` : label}
-                className={`relative z-10 flex min-w-0 flex-auto items-center justify-center min-h-9 gap-1 whitespace-nowrap rounded-lg px-1 py-2 text-xs font-medium max-[359px]:px-0.5 max-[359px]:gap-0.5 transition-colors duration-300 active:opacity-70 min-[400px]:text-sm sm:flex-1 sm:gap-1.5 sm:px-1.5 ${
+                className={`relative z-10 flex flex-auto items-center justify-center min-h-9 gap-1 whitespace-nowrap rounded-lg px-1 py-2 text-xs font-medium max-[359px]:px-0.5 max-[359px]:gap-0.5 transition-colors duration-300 active:opacity-70 min-[400px]:text-sm sm:flex-1 sm:gap-1.5 sm:px-1.5 ${
                   activeTab === key ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
                 }`}
               >
                 {TabIcon && <TabIcon aria-hidden="true" className="w-3.5 h-3.5 shrink-0 max-[399px]:hidden" />}
-                <span className="truncate">{label}</span>
+                <span>{label}</span>
                 {count > 0 && (
                   <span className="shrink-0 rounded-md bg-white/10 px-1 py-0.5 text-[11px] font-semibold leading-4 text-white/70 sm:px-1.5">
                     {formatCount(count)}
@@ -1675,8 +1677,8 @@ function BuildBoard() {
               </button>
             );
           })}
+          </div>
         </div>}
-
 
         {/* Category chips filter every tab. Shipped holds most of the board, so
             hiding them there left ~136 rows with no way to narrow them at all.

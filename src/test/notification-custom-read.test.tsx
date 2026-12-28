@@ -46,3 +46,13 @@ it('keeps replies in the list however many likes came after them', async () => {
   expect(rows).toHaveLength(51);
   expect(rows.at(-1)?._id).toBe('custom_reply');
 });
+
+it('carries the post a fraction row is about, and nothing for rows about something else', async () => {
+  const row = (id: string, type: string, reference_id: string | null) => ({ id, type, reference_id, created_at: '2026-01-01', read: true, recipient_address: 'a' });
+  response
+    .mockResolvedValueOnce({ data: [row('offer', 'fraction_offer', '9679'), row('listing', 'fraction_sold', 'listing-uuid'), row('reply', 'feature_request_comment', '42')] })
+    .mockResolvedValueOnce({ data: [] });
+  const rows = await new QueryClient().fetchQuery(customNotificationListOptions('A', true));
+  const post = (id: string) => rows.find(item => item._id === `custom_${id}`)?.tokenId;
+  expect([post('offer'), post('listing'), post('reply')]).toEqual([9679, undefined, undefined]);
+});

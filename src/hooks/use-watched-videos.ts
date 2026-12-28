@@ -113,9 +113,3 @@ export function useWatchedVideoIds(enabled = true) {
 
   return { watchedIds: data ?? EMPTY_SET, isLoading };
 }
-
-/** Whether one video is in the watched set — for the card marker. */
-export function useIsWatchedVideo(tokenId?: string): boolean {
-  const { watchedIds } = useWatchedVideoIds();
-  return !!tokenId && watchedIds.has(String(tokenId));
-}

@@ -1,4 +1,6 @@
 {
+  "coldWallet": { "title": "Cüzdana Sar" },
+  "linkedWallets": { "title": "Cüzdanên Girêdayî" },
   "guestPass": {
     "style": {
       "black-tie": "Papyona Reş",
@@ -59,6 +61,7 @@
       "live": "Zindî biweşîne"
     },
     "type": {
+      "story": "Çîrok",
       "live": "Zindî"
     }
   },
@@ -558,6 +561,7 @@
     "brightness": "Ronahî"
   },
   "chatBubble": {
+    "publicTitle": "Rengên di Sohbeta Giştî de",
     "light": "Vekirî",
     "allTitle": "Rengê bilqê ji bo hemû sohbetan",
     "resetTheme": "Vegerîne rengê bingehîn ê temayê",
@@ -1819,6 +1823,10 @@
     "heading": "Kurte vîdyoyên Riftn"
   },
   "settings": {
+    "shortsWhole": "Di Shorts de tevahiya vîdyoyê nîşan bide",
+    "showTipName": "Dema ku ez bahşîşê didim, navê min nîşan bide",
+    "navIcons": "Îkonên barên jêrîn",
+    "navFives": "Dema ku tu dikşînî, pênc bişkokên barê jêrîn diguherin",
     "groupOnProfile": "Li ser profîla te xuya dike",
     "groupApps": "Sepan û amûr",
     "autoChaptersDesc": "Vîdeoyên bi axaftin li bin lîstikvanê beşan distînin. Demên ku tu di sernavê de dinivîsî her tim xuya dikin.",
@@ -8996,6 +9004,7 @@
   },
   "stories": {
     "play": {
+      "story": "Çîrok",
       "joinLive": "Tevlî weşana zindî bibe",
       "liveNow": "Niha zindî",
       "live": "ZINDÎ"
@@ -9057,6 +9066,7 @@
     "deleteBody": "Ew ji roja te û arşîva te tê derxistin.",
     "noViewersYet": "Hê tu kes wê nedîtiye.",
     "activity": {
+      "replay": "Dîsa bileyze",
       "hideBar": "Darikê çalakiyê veşêre",
       "hideStory": "Çîrokê veşêre",
       "hideLive": "Zindî veşêre",
@@ -9067,6 +9077,7 @@
       "options": "Vebijarkên çalakiyê"
     },
     "ask": {
+      "moment": "Çîrok",
       "prompt": "Îro çi heye?",
       "appearance": "Paşxaneya barê",
       "hide": "“Îro çi heye?” veşêre",
@@ -19108,7 +19119,7 @@
     "567c78188a0c": "Bidawîkirina weşanê bi ser neket",
     "da42fb903b0e": "Tenê destpêka vê weşanê hat parastin — dubarekirin gihîşt sînorê rojane yê afirîner",
     "7874ebc95c83": "Dubarelêdana beşî",
-    "92d23f5381ea": "Dîsa lêxe",
+    "92d23f5381ea": "Dîsa bileyze",
     "a180411d503d": "weşan eciband",
     "6b963cc1c2d7": "tevlî bû",
     "360f84035942": "maye",

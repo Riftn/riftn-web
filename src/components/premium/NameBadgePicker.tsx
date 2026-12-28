@@ -7,11 +7,13 @@ import { usePremium } from '@/hooks/use-premium';
 import { preferLiveBalance, useSelfBadge } from '@/hooks/use-self-badge-balance';
 import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
 import { wearBlueTick } from '@/lib/api/dehub/premium';
+import { cn } from '@/lib/utils';
+import { Switch } from '@/components/ui/switch';
 import { PremiumTick } from './PremiumMark';
 
 const ink = (percent: number) => `color-mix(in srgb, currentColor ${percent}%, transparent)`;
 
-/** The animal badge or the blue tick by your name. Only for people who have both. */
+/** The animal badge or the blue tick by your name. Without an animal badge, a switch for the tick alone. */
 export function NameBadgePicker({ className }: { className?: string }) {
   const { t } = useTranslation();
   const { user, walletAddress } = useAuth();
@@ -24,15 +26,24 @@ export function NameBadgePicker({ className }: { className?: string }) {
     username: user?.username,
     badgeLock: self.lock,
   });
-  if (!me?.tick?.canPick) return null;
+  if (!me?.tick) return null;
 
-  const { worn } = me.tick;
+  const { worn, canPick } = me.tick;
   const pick = (on: boolean) => {
     if (on === worn || change.isPending) return;
     change.mutate(() => wearBlueTick(on), {
       onSuccess: () => client.setQueryData(['premium-status', walletAddress?.toLowerCase()], on),
     });
   };
+  if (!canPick) {
+    return (
+      <label data-name-badge-picker className={cn('flex min-h-11 cursor-pointer items-center gap-2.5 text-white', className)}>
+        <PremiumTick className="h-6 w-6 flex-none" />
+        <span className="min-w-0 flex-1 text-sm font-semibold">{t('premium.markLabel', 'Blue tick')}</span>
+        <Switch checked={worn} disabled={change.isPending} onCheckedChange={pick} aria-label={t('premium.markLabel', 'Blue tick')} />
+      </label>
+    );
+  }
   const option = (on: boolean, art: ReactNode, label: string) => (
     <button
       type="button"

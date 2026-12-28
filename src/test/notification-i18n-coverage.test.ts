@@ -11,8 +11,7 @@ import {
 describe('notification translations', () => {
   it('defines every notification filter in the English fallback locale', () => {
     for (const { key } of Object.values(NOTIFICATION_FILTER_LABELS)) {
-      const leaf = key.replace('notifications.', '');
-      expect(en.notifications).toHaveProperty(leaf);
+      expect(en).toHaveProperty(key);
     }
   });
 

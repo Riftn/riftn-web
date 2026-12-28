@@ -3,14 +3,14 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const page = readFileSync(resolve(__dirname, '../pages/app/FeaturesPage.tsx'), 'utf8');
-const tabs = page.slice(page.indexOf('<div ref={pageTabLayerRef}'), page.indexOf('{/* Category chips filter'));
+const tabs = page.slice(page.indexOf('<div data-build-tabs'), page.indexOf('{/* Category chips filter'));
 
 describe('Build status tabs', () => {
-  it('lets labels share compact widths while keeping each badge on the same line', () => {
-    expect(tabs).toContain('min-w-0 flex-auto');
+  it('shows every label whole, sliding sideways when the words are long, with each badge on the same line', () => {
+    expect(tabs).toContain('overflow-x-auto');
     expect(tabs).toContain('whitespace-nowrap');
     expect(tabs).toContain('max-[399px]:hidden');
-    expect(tabs).toContain('<span className="truncate">{label}</span>');
+    expect(tabs).toContain('<span>{label}</span>');
     expect(tabs).toMatch(/<span className="shrink-0 [^"]+">\s*\{formatCount\(count\)\}/);
   });
 
