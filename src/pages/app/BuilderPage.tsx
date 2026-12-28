@@ -56,9 +56,9 @@ const EXAMPLE_KEYS = ['builder.example1', 'builder.example2', 'builder.example3'
  * menu; the price beside it is the live per-prompt quote once signed in.
  */
 const TIERS = [
-  { key: 'builder.tierFast', model: 'anthropic/claude-haiku-5.5' },
-  { key: 'builder.tierBalanced', model: 'anthropic/claude-sonnet-5.5' },
-  { key: 'builder.tierBest', model: 'anthropic/claude-opus-5.5' },
+  { key: 'builder.tierFast', family: 'anthropic/claude-haiku-' },
+  { key: 'builder.tierBalanced', family: 'anthropic/claude-sonnet-' },
+  { key: 'builder.tierBest', family: 'anthropic/claude-opus-' },
 ] as const;
 
 export default function BuilderPage() {
@@ -79,7 +79,7 @@ export default function BuilderPage() {
   const [prompt, setPrompt] = useSurfaceDraft("pages/app/BuilderPage.tsx:prompt", '');
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const queryClient = useQueryClient();
-  const [tier, setTier] = useSurfaceDraft("pages/app/BuilderPage.tsx:tier", 'anthropic/claude-sonnet-5.5');
+  const [tier, setTier] = useSurfaceDraft("pages/app/BuilderPage.tsx:tier", 'anthropic/claude-sonnet-');
   const { data: pricing } = useQuery({
     queryKey: ['builder-pricing'],
     queryFn: builderPricingApi.pricing,
@@ -90,11 +90,11 @@ export default function BuilderPage() {
 
   // A saved model that is one of the dial's stops lights that stop.
   useEffect(() => {
-    if (pricing && TIERS.some((x) => x.model === pricing.model)) setTier(pricing.model);
+    if (pricing && TIERS.some((x) => pricing.model.startsWith(x.family))) setTier(pricing.model);
   }, [pricing?.model]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const quote = (model: string) => pricing?.models?.find((m) => m.id === model);
-  const active = quote(tier);
+  // The stop names a family; the server's list says which version it is today.
+  const active = pricing?.models?.find((m) => m.id.startsWith(TIERS.find((x) => tier.startsWith(x.family))?.family ?? tier));
 
   /** Open the @assistant thread, sending `body` into it when there is one. */
   const openChat = async (body?: string) => {
@@ -103,8 +103,8 @@ export default function BuilderPage() {
       return;
     }
     // The prompt is built with whatever the dial says, so save it first.
-    if (body && pricing && pricing.model !== tier) {
-      await builderPricingApi.setModel(tier).catch(() => undefined);
+    if (body && pricing && active && pricing.model !== active.id) {
+      await builderPricingApi.setModel(active.id).catch(() => undefined);
       queryClient.invalidateQueries({ queryKey: ['builder-pricing'] });
     }
     navigate('/app/messages', {
@@ -195,16 +195,16 @@ export default function BuilderPage() {
                 aria-label={t('builder.modelLabel')}
                 className="inline-flex gap-1"
               >
-                {TIERS.map(({ key, model }) => (
+                {TIERS.map(({ key, family }) => (
                   <button
-                    key={model}
+                    key={family}
                     type="button"
                     role="radio"
-                    aria-checked={tier === model}
-                    onClick={() => setTier(model)}
+                    aria-checked={tier.startsWith(family)}
+                    onClick={() => setTier(family)}
                     data-kit-chip
                     data-size="sm"
-                    data-active={tier === model || undefined}
+                    data-active={tier.startsWith(family) || undefined}
                   >
                     {t(key)}
                   </button>

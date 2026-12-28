@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
   session: vi.fn(async () => ({ token: 'signed' })), apiCall: vi.fn(async () => undefined),
   camera: vi.fn(), sync: () => {},
   token: vi.fn(), join: vi.fn(), leave: vi.fn(), publish: vi.fn(), subscribe: vi.fn(),
-  insert: vi.fn(), update: vi.fn(), track: vi.fn(), presence: {} as Record<string, unknown[]>,
+  insert: vi.fn(), update: vi.fn(), track: vi.fn(), untrack: vi.fn(), presence: {} as Record<string, unknown[]>,
   handlers: {} as Record<string, (...args: any[]) => any>,
 }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ walletAddress: ME }) }));
@@ -38,7 +38,7 @@ vi.mock('@/integrations/supabase/client', () => ({ supabase: {
       subscribe: (cb?: (status: string) => void) => { cb?.('SUBSCRIBED'); return channel; },
       presenceState: () => mocks.presence,
       track: mocks.track,
-      untrack: vi.fn(),
+      untrack: mocks.untrack,
     };
     return channel;
   },
@@ -155,15 +155,15 @@ describe('group calls', () => {
     expect(result.current.currentCall).not.toBeNull();
   });
 
-  it('stops every ringing phone when nobody answers', async () => {
+  it('stops the phones when nobody answers and leaves the room open', async () => {
     const { result } = renderHook(useCall);
     await act(async () => {
       void result.current.startGroupCall({ id: GROUP, name: 'Friends' }, [ME, '0xb', '0xc'], 'video');
       await flush();
     });
     await act(async () => { vi.advanceTimersByTime(45_000); await flush(); });
-    expect(result.current.currentCall).toBeNull();
-    expect(result.current.callSummary).toMatchObject({ outcome: 'no_answer' });
+    expect(result.current.currentCall?.status).toBe('connected');
+    expect(result.current.isCallActive).toBe(true);
     expect(mocks.update).toHaveBeenCalledWith({ status: 'ended' }, ['ring-1', 'ring-2']);
   });
 
@@ -184,6 +184,31 @@ describe('group calls', () => {
     expect(result.current.isCallActive).toBe(true);
     expect(result.current.isRinging).toBe(false);
     expect(result.current.currentCall?.status).toBe('connected');
+  });
+
+  it('keeps an opened video room up when its guest leaves, and takes you off the list when you hang up', async () => {
+    const { result } = renderHook(useCall);
+    await act(async () => {
+      void result.current.joinGroupCall({ id: GROUP, name: 'Town Hall' }, 'video');
+      await flush();
+    });
+    act(() => { mocks.handlers['user-joined']({ uid: 7 }); });
+    await act(async () => { mocks.handlers['user-left']({ uid: 7 }, 'Quit'); await flush(); });
+    expect(result.current.currentCall).not.toBeNull();
+    expect(mocks.untrack).not.toHaveBeenCalled();
+    await act(async () => { void result.current.endCall(); await flush(); });
+    expect(mocks.untrack).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits for a guest who only lost their connection', async () => {
+    const { result } = renderHook(useCall);
+    await act(async () => {
+      void result.current.startGroupCall({ id: GROUP, name: 'Friends' }, [ME, '0xb'], 'audio');
+      await flush();
+    });
+    act(() => { mocks.handlers['user-joined']({ uid: 7 }); });
+    await act(async () => { mocks.handlers['user-left']({ uid: 7 }, 'ServerTimeOut'); await flush(); });
+    expect(result.current.currentCall).not.toBeNull();
   });
 
   it('opens the Public Chat room without ringing anyone and keeps it up while you wait', async () => {

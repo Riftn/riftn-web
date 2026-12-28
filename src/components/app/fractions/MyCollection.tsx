@@ -32,7 +32,7 @@ import { useMyNftAsks } from '@/hooks/use-my-nft-asks';
 import { useHiddenCards } from '@/hooks/use-hidden-cards';
 import { nftKey } from '@/lib/market/my-asks';
 import { cardKey } from '@/lib/hidden-cards';
-import { useMyListings, TOTAL_FRACTIONS } from '@/hooks/use-fraction-marketplace';
+import { TOTAL_FRACTIONS } from '@/hooks/use-fraction-marketplace';
 import { PortfolioTab } from './PortfolioTab';
 import { SettlementRail } from './SettlementRail';
 import type { NftTarget } from './FractionsOverview';
@@ -119,7 +119,6 @@ export function MyCollection({
   };
 
   const { data: allPositions = [], isLoading: positionsLoading } = useFractionPortfolio(walletAddress, { enabled: signedIn, includeWallet: signedIn });
-  const { data: allListings = [] } = useMyListings(signedIn ? walletAddress : null);
   const collected = useCollectedNfts(walletAddress, signedIn);
   const { hidden, setHidden, saving } = useHiddenCards(signedIn ? walletAddress : null);
   const [createdHidden, setCreatedHidden] = useState(false);
@@ -138,7 +137,6 @@ export function MyCollection({
   const asFractions = useMemo(() => new Set(allPositions.map((p) => cardKey(p))), [allPositions]);
   const nftTotal = collected.items.filter((n) => !n.riftnPost || !asFractions.has(cardKey(n)) || asks.has(nftKey(n))).length;
   const fractionTotal = positions.filter((p) => !hidden.has(cardKey(p))).length;
-  const listings = allListings.filter((l) => l.status === 'active');
   const nftOrders = nftListings.orders;
   const liveAuctions = auctions.data?.items ?? [];
 
@@ -329,7 +327,7 @@ export function MyCollection({
         )
       ) : null}
 
-      {part === 'selling' && kind === 'fractions' ? (listings.length ? <PortfolioTab part="listed" /> : nothingForSale) : null}
+      {part === 'selling' && kind === 'fractions' ? <PortfolioTab part="listed" empty={nothingForSale} /> : null}
 
       {part === 'selling' && kind === 'nfts' ? (
         nftListings.isLoading || auctions.isLoading ? <CardsLoading />
