@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Kopīgojiet ierakstus, video, saites un citātus no jebkuras vietas Riftn un skatiet paziņojumus."
+  },
+  "riftIt": {
+    "message": "Uz Riftn"
+  },
+  "shareToRiftn": {
+    "message": "Kopīgot Riftn"
+  },
+  "riftThisPage": {
+    "message": "Kopīgot šo lapu"
+  },
+  "openRiftn": {
+    "message": "Atvērt Riftn"
+  },
+  "unread": {
+    "message": "Nelasīti paziņojumi: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Piesakieties riftn.com, lai redzētu paziņojumus."
+  }
+}
