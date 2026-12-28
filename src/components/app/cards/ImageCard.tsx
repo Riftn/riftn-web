@@ -174,6 +174,9 @@ const IMMERSIVE_IMAGE_MAX_HEIGHT = 'var(--post-media-max-h, 80dvh)';
  */
 const FEED_IMAGE_CAP = `var(--feed-image-max-h, ${FEED_IMAGE_MAX_HEIGHT}px)`;
 
+/** The most of a photo that filling the frame may cut off. */
+const MAX_FILL_CROP = 0.27;
+
 interface ImageCardProps {
   post: ImagePost;
   /** Dedicated pages own one shared comments window below the post card. */
@@ -242,7 +245,10 @@ function ImageSlide({
   centered = false,
   cropTall = false,
   backdrop = false,
+  cover = false,
 }: {
+  /** On computers, a framed gallery's photo close to the frame's shape is zoomed to fill it. */
+  cover?: boolean;
   /** A framed gallery's shorter photo: shown whole across the whole frame. */
   fill?: boolean;
   /** The photo's own blurred copy fills the frame around it, so a photo of
@@ -345,7 +351,7 @@ function ImageSlide({
   return (
     <div
       ref={slideRef}
-      className={cn('relative flex cursor-pointer select-none', immersive || centered ? 'justify-center' : 'justify-start', fill && 'h-full w-full', backdrop && 'overflow-hidden rounded-2xl')}
+      className={cn('relative flex cursor-pointer select-none', immersive || centered ? 'justify-center' : 'justify-start', fill && 'h-full w-full', cover && !fill && 'w-full', backdrop && 'overflow-hidden rounded-2xl')}
       data-feed-image-frame={!immersive || undefined}
       data-tall-crop={tallCrop ? true : undefined}
       data-media-frame-key={!immersive ? `image:${postId ?? img}:${idx}` : undefined}
@@ -378,7 +384,7 @@ function ImageSlide({
         height={ratio ? 1000 : undefined}
         // Over its own glow the photo runs straight to the edge; only the
         // frame around both is curved.
-        className={cn('block w-auto h-auto max-w-full object-contain', immersive || centered ? 'rounded-none' : 'rounded-2xl')}
+        className={cn('block w-auto h-auto max-w-full', cover ? 'object-cover object-[50%_40%]' : 'object-contain', immersive || centered ? 'rounded-none' : 'rounded-2xl')}
         // Keep the slide's geometry when its offscreen bitmap is released.
         // An img without src otherwise collapses and changes the feed height.
         // On the post page (immersive) the photo follows the post page video
@@ -386,6 +392,9 @@ function ImageSlide({
         // whichever comes first, keeping its real shape.
         style={fill
           ? { width: '100%', height: '100%', aspectRatio: 'auto' }
+          : cover
+          // It was at the height cap with room beside it, so it keeps that height.
+          ? { width: '100%', height: FEED_IMAGE_CAP, aspectRatio: 'auto' }
           : immersive
           ? { maxHeight: IMMERSIVE_IMAGE_MAX_HEIGHT, width: ratio ? `calc(${IMMERSIVE_IMAGE_MAX_HEIGHT} * ${ratio.toFixed(4)})` : undefined, aspectRatio: ratio }
           : { maxHeight: FEED_IMAGE_CAP, width: ratio ? `calc(${FEED_IMAGE_CAP} * ${ratio.toFixed(4)})` : undefined, aspectRatio: ratio }}
@@ -515,6 +524,8 @@ function ImageCarousel({
   const [currentIndex, setCurrentIndex] = useState(() => galleryIndex(galleryKey));
   const selectedRef = useRef(currentIndex);
   const [activeHeight, setActiveHeight] = useState<number>();
+  /** Width over height of the whole strip, for photos that may fill it. */
+  const [frameAspect, setFrameAspect] = useState<number>();
   const [currentSlideFillsViewport, setCurrentSlideFillsViewport] = useState(false);
 
   useEffect(() => {
@@ -530,6 +541,7 @@ function ImageCarousel({
     if (!viewport) return;
     const slides = Array.from(viewport.children) as HTMLElement[];
     if (!slides.length) return;
+    if (viewport.clientHeight > 0) setFrameAspect(Math.round((viewport.clientWidth / viewport.clientHeight) * 100) / 100);
     const viewportCenter = viewport.scrollLeft + viewport.clientWidth / 2;
     const idx = slides.reduce((nearest, slide, index) => {
       const center = slide.offsetLeft + slide.offsetWidth / 2;
@@ -640,6 +652,15 @@ function ImageCarousel({
     const ratio = measuredAspects[idx];
     return framed && !!ratio && !!tallestAspect && ratio > tallestAspect * 1.01;
   };
+  // On computers the blurred sides read as gaps, so a photo that loses no more
+  // than about a quarter fills the frame. Tapping it still shows all of it.
+  const desktop = useIsDesktopViewport();
+  const coversFrame = (idx: number) => {
+    const ratio = measuredAspects[idx];
+    if (!framed || !desktop || !frameAspect || !ratio) return false;
+    const kept = Math.min(ratio / frameAspect, frameAspect / ratio);
+    return kept < 0.98 && kept >= 1 - MAX_FILL_CROP;
+  };
   // A framed gallery centres its photos, so the frame's middle is theirs.
   const arrowTop = activeHeight && !framed ? { top: activeHeight / 2 } : undefined;
   const singleRatio = !hasMultiple ? measuredAspects[0] : undefined;
@@ -686,6 +707,7 @@ function ImageCarousel({
               pinned={images.length <= 1 || (idx >= currentIndex - 1 && idx <= currentIndex + 2)}
               knownRatio={measuredAspects[idx] ?? tallestAspect}
               fill={fillsFrame(idx)}
+              cover={coversFrame(idx)}
               centered={wideAmbient || wideRails || hasMultiple}
               cropTall={!hasMultiple}
               backdrop={framed}

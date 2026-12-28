@@ -5,10 +5,11 @@ import { KitButton, PageTabs } from '@/components/app/page-kit/PageKit';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useGpuAction, useGpuOffers, useGpuText } from '@/hooks/use-gpu';
 import { rentGpu, type GpuLink, type GpuOffer, type MachineKind } from '@/lib/api/dehub/gpu';
 import { askConfirm } from '@/lib/ask';
-import { FIELD, PLACES } from './GpuAccounts';
+import { PLACES } from './GpuAccounts';
 
 const SHOWN = 8;
 /** A price can move a little between looking and renting. More than this and Riftn asks again. */
@@ -46,7 +47,7 @@ export function GpuRent({ links }: { links: GpuLink[] }) {
         <div className="flex items-center gap-2">
           <Label htmlFor="gpu-hours" className="text-[13px]">{tx('hours')}</Label>
           <Select value={String(hours)} onValueChange={(v) => setHours(Number(v))}>
-            <SelectTrigger id="gpu-hours" className={`h-10 w-20 ${FIELD}`}><SelectValue /></SelectTrigger>
+            <SelectTrigger id="gpu-hours" className="h-10 w-20 text-white"><SelectValue /></SelectTrigger>
             <SelectContent>{[1, 2, 4, 8, 12].map((h) => <SelectItem key={h} value={String(h)}>{h}</SelectItem>)}</SelectContent>
           </Select>
         </div>
@@ -65,12 +66,14 @@ export function GpuRent({ links }: { links: GpuLink[] }) {
               const bid = o.id === 'best-bid';
               return (
                 <li key={`${o.network}-${o.id}`} className="flex min-h-14 items-center gap-3 py-2">
+                  <ThemedIcon icon="gpu" alt="" className="h-8 w-8 shrink-0 object-contain" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[14px] font-semibold text-white">{bid ? tx('bestBid') : `${o.gpu.replace(/_/g, ' ')} · ${o.vramGb} GB`}</span>
+                    <span className="block truncate text-[14px] font-semibold text-white">{bid ? tx('bestBid') : o.gpu.replace(/_/g, ' ')}</span>
                     <span className="block truncate text-[13px] opacity-80">
-                      {tx(bid ? 'upTo' : 'perHour', { price: o.pricePerHour.toFixed(2) })}{!bid && ` · ${[PLACES[o.network].name, o.place].filter(Boolean).join(', ')}`}
+                      {bid ? tx('upTo', { price: o.pricePerHour.toFixed(2) }) : [`${o.vramGb} GB`, PLACES[o.network].name, o.place].filter(Boolean).join(' · ')}
                     </span>
                   </span>
+                  {!bid && <span className="shrink-0 text-[14px] font-bold tabular-nums text-white">{tx('perHourShort', { price: o.pricePerHour.toFixed(2) })}</span>}
                   <Button variant="secondary" className="shrink-0" disabled={!!blocked || rent.isPending} loading={rent.isPending && rent.variables?.offer === o.id && rent.variables.network === o.network} onClick={() => void take(o)}>{tx('rent')}</Button>
                 </li>
               );

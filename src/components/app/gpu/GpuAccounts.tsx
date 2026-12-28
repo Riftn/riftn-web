@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
-import { ChevronRight } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { toast } from 'sonner';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
@@ -29,7 +30,7 @@ export const PLACES: Record<GpuPlace, { name: string; steps: { text: GpuCopyKey;
   },
 };
 
-/** The networks and the Unreal access, each opening its own drawer. */
+/** The networks and the Unreal access, each opening its own drawer. A dot is connected, a plus is not yet. */
 export function GpuAccounts({ links }: { links: GpuLink[] }) {
   const tx = useGpuText();
   const [picked, setPicked] = useState<GpuPlace | null>(null);
@@ -37,16 +38,16 @@ export function GpuAccounts({ links }: { links: GpuLink[] }) {
   const link = links.find((l) => l.id === picked);
   return (
     <>
-      <ul className="divide-y divide-white/10">
+      <ul className="flex flex-wrap gap-2">
         {links.map((l) => (
           <li key={l.id}>
-            <button type="button" data-gpu-place={l.id} onClick={() => { setPicked(l.id); setOpen(true); }} className="flex min-h-14 w-full items-center gap-3 text-start">
-              <span className="min-w-0 flex-1 truncate text-[15px] font-semibold text-white">{PLACES[l.id].name}</span>
-              <span className="shrink-0 text-[13px] opacity-80">
-                {!l.connected ? tx('connect') : l.dailyLimitUsd && l.plannedTodayUsd ? tx('spent', { used: l.plannedTodayUsd.toFixed(2), limit: l.dailyLimitUsd }) : tx('connected')}
-              </span>
-              <ChevronRight className="h-4 w-4 shrink-0 opacity-60 rtl:rotate-180" aria-hidden />
-            </button>
+            <KitButton
+              variant="quiet" data-gpu-place={l.id} aria-label={l.connected ? `${PLACES[l.id].name}, ${tx('connected')}` : tx('connectTo', { name: PLACES[l.id].name })}
+              onClick={() => { setPicked(l.id); setOpen(true); }} className="inline-flex items-center gap-2"
+            >
+              {l.connected ? <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" /> : <Plus className="h-4 w-4 shrink-0" aria-hidden />}
+              {PLACES[l.id].name}
+            </KitButton>
           </li>
         ))}
       </ul>
@@ -121,6 +122,7 @@ function Connected({ link, onGone }: { link: GpuLink; onGone: () => void }) {
       <div>
         <p className="text-sm font-semibold text-white [overflow-wrap:anywhere]">{link.name}</p>
         <p className="text-xs text-zinc-300">{tx('keyEnding', { hint: link.keyHint })}</p>
+        {!!link.dailyLimitUsd && !!link.plannedTodayUsd && <p className="mt-2 text-sm text-white">{tx('spent', { used: link.plannedTodayUsd.toFixed(2), limit: link.dailyLimitUsd })}</p>}
       </div>
       {link.dailyLimitUsd !== undefined && (
         <div>
