@@ -1,0 +1,228 @@
+/* Private lives: the door a viewer stands at, and the streamer's list.
+   A live is a dark room in every theme, so both are drawn on dark; the one
+   colour that changes is the action, which follows the theme's own button.
+   The :not(#_) pairs lift these over the theme sheets' #app-root nets. */
+
+.private-live:not(#_):not(#_) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  isolation: isolate;
+  background: #26262a;
+  color: #fff;
+  text-align: center;
+  container-type: size;
+}
+/* The blur sits on the box, not the picture: Osaka clears filters from pictures inside dark rooms. */
+.private-live__cover { position: absolute; inset: -72px; z-index: -1; filter: blur(36px) saturate(0.8); }
+.private-live__cover img { width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.private-live__cover::after { content: ''; position: absolute; inset: 0; background: rgb(18 18 20 / 0.66); }
+
+.private-live__top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: max(12px, env(safe-area-inset-top)) 6px 0 16px;
+  text-align: left;
+}
+.private-live__top b, .private-live__top i { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; line-height: 1.35; }
+.private-live__top b { font-size: 14px; font-weight: 600; }
+.private-live__top i { font-size: 12px; color: rgb(255 255 255 / 0.78); }
+.private-live__top > button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; color: #fff; }
+
+.private-live__middle {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 24px;
+}
+.private-live[data-full] .private-live__middle { padding-bottom: 12vh; }
+.private-live__host { position: relative; flex: none; }
+.private-live__host > span:first-child { width: 84px; height: 84px; border-radius: 16px; }
+.private-live__badge:not(#_):not(#_) {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: #fff;
+  color: #111114;
+}
+.private-live__faces { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; max-width: 288px; margin-inline: auto; }
+.private-live__faces > span { width: 48px; height: 48px; border-radius: 12px; }
+.private-live__faces > span[data-me] { box-shadow: 0 0 0 2px rgb(18 18 20), 0 0 0 4px #fff; }
+.private-live h2 { margin: 20px 0 0; font-size: 19px; font-weight: 700; line-height: 1.3; text-wrap: balance; overflow-wrap: anywhere; }
+.private-live p { margin: 6px 0 0; max-width: 300px; font-size: 14px; line-height: 1.45; color: rgb(255 255 255 / 0.84); text-wrap: balance; overflow-wrap: anywhere; }
+
+.private-live__foot { display: flex; flex-direction: column; gap: 10px; padding: 0 16px max(16px, env(safe-area-inset-bottom)); }
+.private-live__foot input:not(#_):not(#_) {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 10px;
+  background: rgb(12 12 14 / 0.72);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  color: #fff;
+  font-size: 16px;
+  outline: none;
+}
+.private-live__foot input:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)::placeholder { color: rgb(255 255 255 / 0.72) !important; -webkit-text-fill-color: rgb(255 255 255 / 0.72) !important; opacity: 1; }
+.private-live__foot input:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { color: #fff !important; -webkit-text-fill-color: #fff !important; caret-color: #fff; }
+.private-live__foot input:focus:not(#_):not(#_) { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4); }
+.private-live [data-private-live-action] { width: 100%; height: 44px; border-radius: 10px; font-size: 14px; font-weight: 600; }
+
+/* In a player box the note and the button sit on one line under the words. */
+@container (min-width: 0px) and (max-height: 460px) {
+  .private-live__middle { padding: 8px 20px 12px; flex: 0 1 auto; margin-top: auto; }
+  .private-live__foot { flex-direction: row; justify-content: center; margin-bottom: auto; padding: 0 20px 12px; }
+  .private-live__foot input:not(#_):not(#_) { width: min(300px, 60%); font-size: 14px; }
+  .private-live [data-private-live-action] { width: auto; min-width: 120px; padding: 0 18px; }
+  .private-live__host > span:first-child { width: 64px; height: 64px; border-radius: 14px; }
+  .private-live__faces { max-width: none; gap: 8px; }
+  .private-live__faces > span { width: 40px; height: 40px; border-radius: 10px; }
+  .private-live h2 { margin-top: 14px; font-size: 17px; }
+  .private-live p { margin-top: 4px; font-size: 13px; max-width: 360px; }
+}
+/* A phone's 16:9 box in the page is under 220px tall: the face goes, the words and the button stay. */
+@container (max-height: 260px) {
+  .private-live__host > span:first-child { width: 44px; height: 44px; border-radius: 12px; }
+  .private-live__badge:not(#_):not(#_) { width: 22px; height: 22px; right: -7px; bottom: -7px; border-radius: 8px; }
+  .private-live__faces { max-width: none; gap: 6px; }
+  .private-live__faces > span { width: 30px; height: 30px; border-radius: 8px; }
+  .private-live h2 { margin-top: 10px; font-size: 15px; }
+  .private-live p { font-size: 12px; margin-top: 2px; }
+  .private-live__foot input:not(#_):not(#_) { height: 38px; font-size: 16px; }
+  .private-live [data-private-live-action] { height: 38px; }
+}
+
+/* The streamer's pill. */
+.private-pill:not(#_):not(#_) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: rgb(0 0 0 / 0.55);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  backdrop-filter: blur(20px) saturate(1.5);
+  transition: transform 120ms;
+}
+.private-pill:active { transform: scale(0.97); }
+.private-pill b:not(#_):not(#_) {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  margin-right: -4px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #fff;
+  color: #111114;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Desktop: the list opens under the pill. */
+.private-panel:not(#_):not(#_) {
+  display: flex;
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(520px, var(--radix-popover-content-available-height));
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 16px;
+  background: rgb(16 16 18 / 0.86);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 18px 48px rgb(0 0 0 / 0.4);
+  color: #fff;
+}
+
+/* A shut private live in a feed: the cover, and what it takes to get in. */
+.private-cover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #1c1c20; color: #fff; }
+.private-cover > span { position: absolute; inset: -48px; filter: blur(24px) saturate(0.85); }
+.private-cover img { width: 100%; height: 100%; max-width: none; object-fit: cover; }
+.private-cover::after { content: ''; position: absolute; inset: 0; background: rgb(18 18 20 / 0.5); }
+.private-cover > div { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px; text-align: center; }
+.private-cover b { margin-top: 6px; font-size: 14px; font-weight: 600; line-height: 1.35; }
+.private-cover i { font-size: 13px; font-style: normal; line-height: 1.4; color: rgb(255 255 255 / 0.84); }
+
+.private-list { display: flex; min-height: 0; flex: 1; flex-direction: column; color: #fff; }
+.private-list__head { display: flex; flex: none; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 16px 0; border-bottom: 1px solid rgb(255 255 255 / 0.1); }
+.private-list__head [role='tablist'] { display: flex; gap: 20px; }
+.private-list [role='tab']:not(#_):not(#_) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  background: none;
+  color: rgb(255 255 255 / 0.72);
+  font-size: 14px;
+  font-weight: 600;
+}
+.private-list [role='tab'] span { font-variant-numeric: tabular-nums; }
+.private-list [role='tab'][aria-selected='true']:not(#_):not(#_) { color: #fff; }
+.private-list [role='tab'][aria-selected='true']::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; border-radius: 2px; background: #fff; }
+.private-list__all:not(#_):not(#_) { height: 44px; background: none; color: #fff; font-size: 13px; font-weight: 600; }
+.private-list__body { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 4px 16px 12px; }
+.private-list__body > p { padding: 20px 0; font-size: 13px; line-height: 1.45; color: rgb(255 255 255 / 0.76); }
+.private-list h4 { margin: 14px 0 2px; font-size: 12px; font-weight: 600; color: rgb(255 255 255 / 0.72); }
+.private-list li { display: flex; min-height: 56px; align-items: center; gap: 8px; padding: 6px 0; transition: opacity 160ms; }
+.private-list li:nth-child(n+2) { border-top: 1px solid rgb(255 255 255 / 0.08); }
+.private-list li[data-busy] { opacity: 0.45; }
+.private-list__who { min-width: 0; flex: 1; padding-left: 4px; }
+.private-list__who b, .private-list__who i { display: block; overflow: hidden; text-overflow: ellipsis; font-style: normal; line-height: 1.35; }
+.private-list__who b { white-space: nowrap; font-size: 14px; font-weight: 600; }
+.private-list__who i { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; font-size: 13px; color: rgb(255 255 255 / 0.78); }
+.private-list li > button:not(#_):not(#_) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  transition: transform 120ms;
+}
+/* 44px to the finger, 36 to the eye. */
+.private-list li > button::after { content: ''; position: absolute; inset: -4px; }
+.private-list li > button:active { transform: scale(0.97); }
+.private-list li > button[data-word]:not(#_):not(#_) { width: auto; padding: 0 12px; }
+.private-list li > button[data-yes]:not(#_):not(#_) { background: #fff; color: #111114; }
+
+/* The phone sheet stays dark with the live behind it, on the light themes too. */
+[data-vaul-drawer].private-sheet:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) { background-color: rgb(16 16 18 / 0.94) !important; color: #fff !important; }
+
+/* Dark ink on the white keys. The light themes paint everything in a dark room white. */
+.private-live__badge:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(svg, svg *),
+.private-pill b:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_),
+.private-list li > button[data-yes]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(svg, svg *) { color: #111114 !important; }
+
+/* The plain themes: a white key to ask, a quiet one for the rest. The painted themes keep their own. */
+html:is([data-theme='system'], [data-theme='immersive'], [data-theme='scroller'], [data-theme='minimal'], [data-theme='light']) .private-live [data-private-live-action]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  border: 0 !important;
+  background: rgb(255 255 255 / 0.14) !important;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18) !important;
+  color: #fff !important;
+}
+html:is([data-theme='system'], [data-theme='immersive'], [data-theme='scroller'], [data-theme='minimal'], [data-theme='light']) .private-live [data-private-live-action='ask']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_),
+html:is([data-theme='system'], [data-theme='immersive'], [data-theme='scroller'], [data-theme='minimal'], [data-theme='light']) .private-live [data-private-live-action='ask']:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) * {
+  background: #fff !important;
+  box-shadow: none !important;
+  color: #111114 !important;
+}
