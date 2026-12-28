@@ -126,7 +126,7 @@ async function readBalance(chainId: number): Promise<DaoChainBalance> {
  * chunked walk over the most recent stretch instead, so the page still shows
  * something rather than nothing.
  */
-async function readIncoming(chainId: number): Promise<DaoContribution[]> {
+async function readIncoming(chainId: number, incomplete: () => void): Promise<DaoContribution[]> {
   const cfg = CHAIN_CONFIGS[chainId as keyof typeof CHAIN_CONFIGS];
   if (!cfg.dhbToken) return [];
   const filter = {
@@ -134,9 +134,11 @@ async function readIncoming(chainId: number): Promise<DaoContribution[]> {
     topics: [TRANSFER_TOPIC, null, '0x000000000000000000000000' + DAO_TREASURY_ADDRESS.slice(2)],
   };
 
+  const readAll = () => rpc<RpcLog[]>(cfg.rpcUrl, 'eth_getLogs', [{ ...filter, fromBlock: '0x0', toBlock: 'latest' }]);
   let logs: RpcLog[] = [];
   try {
-    logs = await rpc<RpcLog[]>(cfg.rpcUrl, 'eth_getLogs', [{ ...filter, fromBlock: '0x0', toBlock: 'latest' }]);
+    // One busy answer is asked again: the walk below misses everything older.
+    logs = await readAll().catch(readAll);
   } catch {
     const latest = BigInt(await rpc<string>(cfg.rpcUrl, 'eth_blockNumber', []));
     const span = BigInt(9_000);
@@ -153,6 +155,7 @@ async function readIncoming(chainId: number): Promise<DaoContribution[]> {
     }
     logs = (await Promise.all(chunks)).flat();
     if (unread === chunks.length) throw new Error('transfers unavailable');
+    if (floor > BigInt(0) || unread > 0) incomplete();
   }
 
   // Alchemy stamps each log with its block time; anything else needs the block.
@@ -276,7 +279,7 @@ export async function fetchDaoTreasury(): Promise<DaoTreasurySnapshot> {
   const [onChain, incoming, inApp] = await Promise.all([
     Promise.all(DAO_BALANCE_CHAINS.map(readBalance)),
     Promise.all([
-      ...DAO_CONTRIBUTION_CHAINS.map(id => readIncoming(id).catch(missed)),
+      ...DAO_CONTRIBUTION_CHAINS.map(id => readIncoming(id, missed).catch(missed)),
       ...MISROUTED_CONTRIBUTIONS.map(e => readMisrouted(e).catch(missed)),
     ]),
     readInApp().catch(() => { partial = true; return null; }),
