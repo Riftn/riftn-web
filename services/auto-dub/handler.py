@@ -399,13 +399,19 @@ def line_path(text: str, ref: str | None, lang: str) -> str:
 class StageBudget:
     """Pace uncached speech against one core. Never impose a cutoff on a job."""
 
-    def __init__(self, accepted: float, lines: list[dict]):
+    def __init__(self, accepted: float, lines: list[dict], resumed: bool = False):
         # Include queue time and previous attempts. Leave 30 minutes for
         # encoding, URL renewal, transfer, callback retries and timing error.
         self.until = accepted + 6 * 3600 - 30 * 60
         self.started = time.monotonic()
         self.room = self.until - time.time()
         self.remaining = sum(len(line["text"]) for line in lines)
+        # A restart must not renew the sleep allowance. Spread at most five
+        # minutes across the text, even when the initial lines are very fast.
+        self.total = max(1, self.remaining)
+        self.allowance = 0.0 if resumed else 300.0
+        self.slept = 0.0
+        self.recent = 0.0
         self.chars = 0
         self.work = 0.0
         self.checked = float("-inf")
@@ -419,22 +425,28 @@ class StageBudget:
     def synthesize(self, text: str, ref: str | None, lang: str) -> np.ndarray:
         # Wait only before another cache miss. The previous part is already
         # saved and time spent fitting it or reading cached parts counts.
-        reserve = 1.5 * self.work * max(0, self.remaining) / max(1, self.chars)
+        rate = max(self.recent, self.work / max(1, self.chars))
+        reserve = 1.5 * rate * max(0, self.remaining)
+        earned = self.allowance * self.chars / self.total
         for _ in range(30):
             now = time.monotonic()
             slack = min(self.until - time.time(), self.room - (now - self.started)) - reserve
-            pause = min(1.0, self.resume_at - now, slack)
+            pause = min(1.0, self.resume_at - now, slack, earned - self.slept)
             if pause <= 0:
                 break
             time.sleep(pause)
+            self.slept += max(pause, time.monotonic() - now)
 
         start = time.monotonic()
         cpu = time.process_time()
         wav = synth(text, ref, lang)
+        if not len(wav):
+            raise RuntimeError("empty Stage speech part")
         used = time.process_time() - cpu
         now = time.monotonic()
         elapsed = now - start
         self.work += elapsed
+        self.recent = 0.75 * self.recent + 0.25 * elapsed / max(1, len(text))
         self.chars += len(text)
         # Cached parts count as outstanding work, conservatively.
         self.remaining -= len(text)
@@ -455,7 +467,9 @@ def read_line(text: str, ref: str | None, lang: str, budget: StageBudget | None 
         return generate(text, ref, lang)
     path = line_path(text, ref, lang)
     try:
-        return np.load(path, allow_pickle=False)
+        kept = np.load(path, allow_pickle=False)
+        if budget is None or kept.size:
+            return kept
     except FileNotFoundError:
         pass
     except (OSError, ValueError, EOFError):
@@ -699,20 +713,45 @@ def level(wav: np.ndarray) -> np.ndarray:
     return out * (0.95 / peak) if peak > 0.95 else out
 
 
+def place_stage_lines(speech: np.ndarray, spans: list[tuple[int, int, int]], used: int) -> None:
+    """Restore cue times, borrowing earlier silence only where the tail needs it."""
+    # Speech starts packed at the front of the output. Moving backwards keeps
+    # every destination at or after its source without another full track.
+    gap = min(int(0.05 * SR), (len(speech) - used) // max(1, len(spans) - 1))
+    end = len(speech)
+    for i in reversed(range(len(spans))):
+        offset, size, cue = spans[i]
+        # Reserve space for every earlier clip, even with rounded cue times.
+        start = max(offset + i * gap, min(cue, end - size))
+        if start != offset:
+            speech[start:start + size] = speech[offset:offset + size]
+        # Outside the packed region the buffer is already silent.
+        speech[start + size:min(end, used)] = 0
+        end = start - gap
+        speech[max(0, end):min(start, used)] = 0
+    speech[:max(0, min(end, used))] = 0
+
+
 def render(frames: int, lines: list[dict], refs: dict[str, str | None], lang: str, tmp: str,
            budget: StageBudget | None = None) -> tuple[np.ndarray, int]:
     speech = np.zeros(frames, dtype=np.float32)
     cursor = 0.0  # where the previous line actually ended, in seconds
     spoken = 0
+    packed = 0
+    spans: list[tuple[int, int, int]] = []
 
     for i, line in enumerate(lines):
         try:
             wav = speak(line["text"], refs.get(str(line.get("speaker") or "0")), lang, budget)
         except Exception as e:  # noqa: BLE001
+            if budget is not None:
+                raise
             # One unreadable line is a gap in the dub, not a lost dub.
             print(f"line {i} skipped: {type(e).__name__}: {e}")
             continue
         if not len(wav):
+            if budget is not None:
+                raise RuntimeError("empty Stage speech line")
             continue
         wav = level(wav)
         start = max(line["start"], cursor + 0.05)
@@ -726,12 +765,24 @@ def render(frames: int, lines: list[dict], refs: dict[str, str | None], lang: st
             if factor > 1.03:
                 wav = stretch(wav, factor, tmp)
         a = int(start * SR)
-        b = min(len(speech), a + len(wav))
-        if b <= a:
-            break
-        speech[a:b] += wav[: b - a]
-        cursor = b / SR
+        if budget is not None:
+            if not len(wav) or packed + len(wav) > frames:
+                # The job retains its line cache. Never publish partial audio.
+                raise RuntimeError("Stage speech cannot fit within the recording at the allowed tempo")
+            speech[packed:packed + len(wav)] = wav
+            spans.append((packed, len(wav), a))
+            packed += len(wav)
+            cursor = (a + len(wav)) / SR
+        else:
+            b = min(len(speech), a + len(wav))
+            if b <= a:
+                break
+            speech[a:b] += wav[: b - a]
+            cursor = b / SR
         spoken += 1
+
+    if spans:
+        place_stage_lines(speech, spans, packed)
 
     # Avoid a recording-sized absolute value temporary and output copy.
     peak = max(float(speech.max()), -float(speech.min())) if frames else 0.0
@@ -837,7 +888,7 @@ def process(job: dict) -> dict:
                 cloned = cloned or kind == "cloned"
         voice = "cloned" if cloned else "stock"
         lines = merge_lines(segments)
-        budget = StageBudget(float(job.get("acceptedAt") or t0), lines) if stage else None
+        budget = StageBudget(float(job.get("acceptedAt") or t0), lines, bool(job.get("resumes"))) if stage else None
         mix, spoken = render(frames, lines, refs, lang, tmp, budget)
         if spoken == 0:
             raise RuntimeError("nothing synthesised")

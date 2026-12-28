@@ -277,6 +277,26 @@ class StageBudgetTests(unittest.TestCase):
         self.assertEqual(self.pair(age=5.5 * 3600 - 8), 0.5)
         self.assertEqual(self.generate.call_count, 8)
 
+    def test_slow_second_half_cannot_spend_the_delivery_margin(self):
+        for first, later, count in [(6, 14, 960), (6, 15, 900), (5, 14, 1000), (6, 15, 1000)]:
+            started = self.wall
+            lines = [{'text': 'x' * 40}] * (2 * count)
+            budget = handler.StageBudget(started, lines)
+            for i, line in enumerate(lines):
+                self.cost = self.elapsed = first if i < count else later
+                budget.synthesize(line['text'], None, 'es')
+            work = (first + later) * count
+            self.assertLessEqual(self.wall - started, work + 300.001)
+            self.assertLess(self.wall - started, 6 * 3600)
+            if work < 5.5 * 3600:
+                self.assertLess(self.wall - started, 5.5 * 3600)
+
+    def test_restart_does_not_grant_another_sleep_allowance(self):
+        budget = handler.StageBudget(self.wall - 100, [{'text': 'ab'}], resumed=True)
+        for text in 'ab':
+            budget.synthesize(text, None, 'en')
+        self.assertEqual(self.sleeps, [])
+
     def test_cached_parts_and_final_part_never_wait(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(handler, '_lines_dir', folder):
             budget = handler.StageBudget(self.wall, [{'text': 'abc'}])
@@ -284,6 +304,39 @@ class StageBudgetTests(unittest.TestCase):
                 np.testing.assert_array_equal(handler.read_line(text, None, 'en', budget), self.audio)
         self.assertEqual(self.generate.call_count, 2)
         self.assertEqual(self.sleeps, [1])
+
+
+class StageTimingTests(unittest.TestCase):
+    def render(self, clips):
+        lines = [{'start': start, 'end': min(4, start + 1), 'text': str(i)}
+                 for i, start in enumerate((0, 1.8, 3.7))]
+        budget = handler.StageBudget(handler.time.time(), lines)
+        with patch.object(handler, 'speak', side_effect=clips), \
+                patch.object(handler, 'level', side_effect=lambda wav: wav), \
+                patch.object(handler, 'stretch', side_effect=lambda wav, factor, tmp: wav[:int(len(wav) / factor)]):
+            return handler.render(4 * handler.SR, lines, {}, 'es', '', budget)
+
+    def test_borrows_silence_for_the_entire_last_line(self):
+        clips = [np.full(handler.SR, value, dtype=np.float32) for value in (0.1, 0.2, 0.3)]
+        mix, count = self.render(clips)
+        self.assertEqual(count, 3)
+        self.assertEqual(len(mix), 4 * handler.SR)
+        np.testing.assert_array_equal(mix[mix != 0], np.concatenate([*clips[:2], clips[2][:16000]]))
+        self.assertEqual(mix[-1], clips[-1][-1])
+
+    def test_packed_lines_move_back_together_without_losing_samples(self):
+        audio = np.arange(1, 11, dtype=np.float32)
+        handler.place_stage_lines(audio, [(0, 3, 2), (3, 4, 8), (7, 3, 15)], 10)
+        np.testing.assert_array_equal(audio, np.arange(1, 11))
+
+    def test_impossible_fit_cannot_be_reported_as_success(self):
+        with self.assertRaisesRegex(RuntimeError, 'cannot fit'):
+            self.render([np.ones(3 * handler.SR, dtype=np.float32)] * 3)
+
+    def test_failed_or_empty_stage_lines_never_leave_a_silent_gap(self):
+        for failed in (RuntimeError('synthesis failed'), np.zeros(0, dtype=np.float32)):
+            with self.assertRaises(RuntimeError):
+                self.render([np.ones(100), failed, np.ones(100)])
 
 
 class FinishedLinesTests(unittest.TestCase):
@@ -348,6 +401,20 @@ class FinishedLinesTests(unittest.TestCase):
         resumed = self.run_job(jobId='two')
         self.assertEqual(self.read, ['line 4', 'line 5'])
         np.testing.assert_array_equal(resumed, whole)
+
+    def test_empty_stage_part_is_retried_without_repeating_good_lines(self):
+        normal = self.synth
+        def drop_part(text, ref, lang):
+            if text == 'line 2':
+                return np.zeros(0, dtype=np.float32)
+            return normal(text, ref, lang)
+
+        with patch.object(self, 'synth', side_effect=drop_part), self.assertRaisesRegex(RuntimeError, 'empty Stage'):
+            self.run_job()
+        self.assertEqual(self.read, ['line 0', 'line 1'])
+        self.read.clear()
+        self.run_job(resumes=1)
+        self.assertEqual(self.read, ['line 2', 'line 3', 'line 4', 'line 5'])
 
     def test_a_failed_upload_keeps_the_lines(self):
         with self.assertRaises(RuntimeError):
