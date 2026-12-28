@@ -205,7 +205,7 @@ export function SweepReview({ cart, busy, close, buy }: { cart: MarketOrder[]; b
   return (
     <Dialog open onOpenChange={(open) => { if (!open && !busy) close(); }}>
       <DialogContent aria-describedby={undefined} className="gap-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:max-w-md sm:pb-4">
-      <DialogTitle className="mt-4 pr-8 text-white sm:mt-0">{t('market.review', { defaultValue: 'Review sweep' })}</DialogTitle>
+      <DialogTitle className="pr-8 text-white">{t('market.review', { defaultValue: 'Review sweep' })}</DialogTitle>
       <div className="my-4 max-h-[45vh] overflow-auto">
         {cart.map(o => <div className="flex justify-between gap-2 py-2 text-sm" key={o.orderHash}><span className="min-w-0 break-words">{nameOf(o)} ×{o.amount}{o.items && o.items.length > 1 && <small className="block">{o.items.map(i => '#' + i.tokenId + ' ×' + i.amount).join(', ')}</small>}</span><span>{amount(BigInt(o.price))}</span></div>)}
       </div>

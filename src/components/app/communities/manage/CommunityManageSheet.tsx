@@ -185,7 +185,7 @@ export function CommunityManageSheet({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="p-0 pt-2 sm:pt-0 gap-0 flex flex-col overflow-y-hidden max-h-[85vh] sm:max-h-[85vh] sm:max-w-2xl">
+      <DialogContent className="p-0 gap-0 flex flex-col overflow-y-hidden max-h-[85vh] sm:max-h-[85vh] sm:max-w-2xl">
         <DialogHeader className="px-4 pt-4 pb-3 pr-12 border-b border-white/10 shrink-0">
           <DialogTitle className="text-white font-medium text-sm flex items-center gap-2 min-w-0">
             <Settings className="w-4 h-4 text-zinc-400 shrink-0" />

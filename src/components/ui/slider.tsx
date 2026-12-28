@@ -22,11 +22,18 @@ const Slider = React.forwardRef<
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   "aria-valuetext": ariaValueText,
+  min = 0,
+  max = 100,
+  disabled,
   ...props
 }, ref) => (
   <SliderPrimitive.Root
     ref={ref}
     className={cn("relative flex w-full touch-none select-none items-center py-2 cursor-pointer", className)}
+    min={min}
+    // With nothing to slide between, Radix can't place the thumb and half of it hangs off the track.
+    max={max > min ? max : min + 1}
+    disabled={disabled || max <= min}
     {...props}
   >
     <SliderPrimitive.Track data-slider-track className={cn(

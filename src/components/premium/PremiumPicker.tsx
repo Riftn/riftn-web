@@ -121,7 +121,7 @@ export default function PremiumSheet({ open, onClose, initial }: { open: boolean
     <Dialog open={open} onOpenChange={next => { if (!next) onClose(); }}>
       <DialogContent data-wallet-page overlayClassName="z-[120]"
         className="z-[120] block max-h-[92vh] overflow-y-auto border-zinc-800 bg-zinc-950 p-5 sm:max-w-xl">
-        <DialogTitle className="mb-3 mt-2 pe-10 text-xl font-bold leading-7 text-white sm:mt-0">{t('premiumPlan.pick', { defaultValue: 'Pick your Premium' })}</DialogTitle>
+        <DialogTitle className="mb-3 pe-10 text-xl font-bold leading-7 text-white">{t('premiumPlan.pick', { defaultValue: 'Pick your Premium' })}</DialogTitle>
         <DialogDescription className="sr-only">{t('premium.readyText')}</DialogDescription>
         <PremiumPicker initial={initial} onDone={onClose} />
       </DialogContent>

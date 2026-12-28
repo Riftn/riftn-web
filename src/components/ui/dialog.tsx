@@ -72,7 +72,9 @@ const DialogContent = React.forwardRef<
       ref={surfaceRef}
       className={cn(
         // Mobile: bottom sheet style
-        "fixed z-50 grid w-full gap-4 p-6 shadow-2xl duration-200",
+        // Same sides as a drawer there; 24 px from tablets on.
+        "[--dialog-side:1rem] sm:[--dialog-side:1.5rem]",
+        "fixed z-50 grid w-full gap-4 px-[var(--dialog-side)] pt-[var(--dialog-side)] pb-6 shadow-2xl duration-200",
         "inset-x-0 bottom-0 rounded-t-[20px] max-h-[85vh] overflow-y-auto",
         "bg-zinc-900/80 backdrop-blur-xl border border-zinc-700/50",
         "data-[state=open]:animate-in data-[state=closed]:animate-out",
@@ -97,11 +99,9 @@ const DialogContent = React.forwardRef<
          dialog. They are not (lib/overlay-dismiss). */
       onPointerDownOutside={guardOutsideDismiss(onPointerDownOutside)}
     >
-      {/* Mobile drag handle */}
-      {!hideCloseButton && <div className="mx-auto h-1.5 w-12 rounded-full bg-white/30 sm:hidden" />}
       {children}
       {!hideCloseButton && (
-        <DialogPrimitive.Close className="absolute right-4 top-4 rounded-full p-1 opacity-70 ring-offset-background transition-opacity hover:opacity-100 hover:bg-zinc-700/50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none text-white/80">
+        <DialogPrimitive.Close className="absolute right-3 top-4 rounded-full p-1 sm:right-4 opacity-70 ring-offset-background transition-opacity hover:opacity-100 hover:bg-zinc-700/50 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none text-white/80">
           <X className="h-4 w-4" />
           <span className="sr-only">{_copy("copy.7d9eb7acb13e", { defaultValue: "Close" })}</span>
         </DialogPrimitive.Close>

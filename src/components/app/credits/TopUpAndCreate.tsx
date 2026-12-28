@@ -103,7 +103,7 @@ export default function TopUpAndCreate({ open, onClose, cost, held, job, onFunde
     <Dialog open={open} onOpenChange={next => { if (!next && !busy) onClose(); }}>
       <DialogContent data-wallet-page data-top-up overlayClassName="z-[120]"
         className="z-[120] block max-h-[90vh] max-w-md overflow-y-auto border-zinc-800 bg-zinc-950 p-5">
-        <DialogTitle className="mt-2 pe-10 text-xl font-bold leading-7 text-white sm:mt-0">
+        <DialogTitle className="pe-10 text-xl font-bold leading-7 text-white">
           {view === 'models'
             ? t('topUp.smallerTitle', { defaultValue: 'Make it with {{amount}} Tokens', amount: amount(held) })
             : t('topUp.short', { defaultValue: '{{amount}} Tokens short', amount: missing.toLocaleString() })}

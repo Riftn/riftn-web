@@ -27,6 +27,7 @@ import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useStableNavigate } from '@/hooks/use-stable-navigate';
 import { DhbCoin } from '@/components/app/DhbAmount';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
@@ -61,7 +62,7 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
   const { data: prices } = useTokenPrices();
   const dhbUsd = prices?.DHB ?? 0;
 
-  const { available, checking, quote, setQuote, canSubmit, submit } =
+  const { available, book, unsure, checking, quote, setQuote, canSubmit, submit } =
     useFractionPurchaseGuard(open ? listing : null, walletAddress, quantity);
   const busy = checking || buy.isPending || claim.isPending;
 
@@ -125,7 +126,7 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
       <DrawerContent scrollable column glass className="px-4 pb-8">
         <DrawerHeader className="px-0">
           <DrawerTitle className="text-white">
-            {listing.post_title?.trim() || t('fractions.postNumber', { id: listing.token_id })}
+            {t(free ? 'fractions.claim' : 'fractions.buy')}
           </DrawerTitle>
         </DrawerHeader>
 
@@ -152,63 +153,63 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
               <div className="h-14 w-14 flex-shrink-0 rounded-xl bg-white/10" />
             )}
             <span className="min-w-0 flex-1">
-              {postNumber && (
-                <>
-                  <span className="block truncate text-sm font-medium text-white">{listing.post_title?.trim()}</span>
-                  <span className="block text-xs text-zinc-400">{postNumber}</span>
-                </>
-              )}
+              <span className="block truncate text-sm font-medium text-white">
+                {listing.post_title?.trim() || t('fractions.postNumber', { id: listing.token_id })}
+              </span>
+              {postNumber && <span className="block text-xs text-zinc-400">{postNumber}</span>}
             </span>
             <ChevronRight aria-hidden className="h-4 w-4 flex-shrink-0 text-zinc-500" />
           </button>
 
           {/* Quantity */}
-          <div className="space-y-3" data-fraction-quantity>
-            <div className="flex items-baseline justify-between">
-              <label className="text-sm text-white/60">{t('fractions.howMany')}</label>
-              <span className="text-xs text-white/40">{t('fractions.availableCount', { count: available })}</span>
+          {unsure ? <LoadFailed onRetry={book.refetch} busy={book.isFetching} /> : available !== 1 && (
+            <div className="space-y-3" data-fraction-quantity>
+              <div className="flex items-baseline justify-between">
+                <label className="text-sm text-zinc-400">{t('fractions.howMany')}</label>
+                {book.data && <span className="text-xs text-zinc-400">{t('fractions.availableCount', { count: available })}</span>}
+              </div>
+              <div className="flex items-center gap-3">
+                <Slider
+                  value={[quantity]}
+                  min={1}
+                  max={Math.max(1, available)}
+                  step={1}
+                  onValueChange={([v]) => setQuantity(v)}
+                  disabled={isMine || busy || !available}
+                  className="flex-1"
+                />
+                <input
+                  type="number"
+                  disabled={isMine || busy || !available}
+                  min={1}
+                  max={available}
+                  value={quantity || ''}
+                  onChange={(e) =>
+                    setQuantity(Math.min(available, Math.max(1, parseInt(e.target.value) || 1)))
+                  }
+                  className="w-20 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-center outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+                />
+              </div>
             </div>
-            <div className="flex items-center gap-3">
-              <Slider
-                value={[quantity]}
-                min={1}
-                max={Math.max(1, available)}
-                step={1}
-                onValueChange={([v]) => setQuantity(v)}
-                disabled={isMine || busy || !available}
-                className="flex-1"
-              />
-              <input
-                type="number"
-                disabled={isMine || busy || !available}
-                min={1}
-                max={available}
-                value={quantity || ''}
-                onChange={(e) =>
-                  setQuantity(Math.min(available, Math.max(1, parseInt(e.target.value) || 1)))
-                }
-                className="w-20 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-white text-center outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
-              />
-            </div>
-          </div>
+          )}
 
           {/* Summary */}
           <div className="space-y-3">
             <div className="flex justify-between text-sm">
-              <span className="text-white/60">{t('fractions.seller')}</span>
+              <span className="text-zinc-400">{t('fractions.seller')}</span>
               <span className="text-white flex items-center gap-2">
                 <PersonName address={listing.seller_address} />
                 <SellerTrustBadge stats={sellerStats} compact />
               </span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-white/60">{t('fractions.pricePerFraction')}</span>
+              <span className="text-zinc-400">{t('fractions.pricePerFraction')}</span>
               <span className="text-white">
                 {free ? t('fractions.freeBadge') : <>{listing.price_per_fraction.toLocaleString(undefined, { maximumFractionDigits: 4 })} <DhbCoin /></>}
               </span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-white/60">{t('fractions.shareOfPost')}</span>
+              <span className="text-zinc-400">{t('fractions.shareOfPost')}</span>
               <span className="text-white">{sharePct.toFixed(1)}%</span>
             </div>
             <div className="border-t border-white/10 pt-3 flex justify-between items-center">
@@ -227,7 +228,7 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
               </span>
             </div>
             {dhbUsd > 0 && !free && (
-              <p className="text-[11px] text-white/40 text-right -mt-1">
+              <p className="text-xs text-zinc-400 text-right -mt-1">
                 ≈ ${(displayTotal * dhbUsd).toLocaleString(undefined, { maximumFractionDigits: 2 })}
               </p>
             )}
@@ -235,7 +236,7 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
 
           {/* Settlement — say plainly what happens next, because the fractions
               do not arrive in the same transaction as the payment. */}
-          <p className="text-xs text-white/50">
+          <p className="text-xs text-zinc-400">
             {free
               ? t('fractions.claimNote')
               : quote?.payWithTokens
