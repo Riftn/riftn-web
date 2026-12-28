@@ -296,7 +296,7 @@ html:is([data-theme='minimal'], [data-theme='light'], [data-theme='war']) [data-
   inset: 0;
   background: linear-gradient(100deg, transparent 15%, rgb(255 255 255 / 0.34) 50%, transparent 85%);
   transform: translateX(-100%);
-  animation: st-sheen 1.5s cubic-bezier(0.3, 0.1, 0.7, 0.9) calc(var(--st-i, 0) * 120ms - 3s) infinite;
+  animation: st-sheen 1.5s cubic-bezier(0.3, 0.1, 0.7, 0.9) calc(var(--st-i, 0) * 120ms - 3s - var(--st-phase, 0ms)) infinite;
 }
 html:is([data-theme='light'], [data-system-tone='light']) [data-st-seat]::after { background: linear-gradient(100deg, transparent 15%, rgb(255 255 255 / 0.6) 50%, transparent 85%); }
 @keyframes st-sheen { to { transform: translateX(100%); } }

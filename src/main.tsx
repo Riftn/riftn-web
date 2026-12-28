@@ -1,7 +1,11 @@
-import '@/styles/skeleton.css';
 import "./lib/storage-quota-guard"; // Must run first: keeps localStorage writable when it fills up.
 import "./lib/oauth-return";
 import "./lib/canvas-polyfills"; // Must run before any canvas usage (Safari 15 compat)
+// The skeleton sheet belongs to the error boundary chunk. Keep the independent
+// boot modules ahead of it so the Home loader can evaluate them in separate
+// tasks before it reaches the boundary's shared UI dependencies.
+import "./i18n";
+import '@/styles/skeleton.css';
 import "./lib/media-session"; // Install page-close cleanup before any player mounts.
 import { seedDefaultFeedTab } from "./lib/feed-defaults";
 import { applyChatTextSize } from "./lib/chat-text-size";
@@ -39,7 +43,6 @@ import { MobileBottomNav } from "./lib/bottom-nav-code";
 import { isPhoneWelcome } from "./hooks/use-welcome-focus";
 import { loadThemeCss } from "./lib/theme-css";
 import { installThemeGatedStyles, prepareThemeGatedStyles } from "./lib/theme-gated-styles";
-import "./i18n";
 import "./index.css";
 import "./styles/app-route-motion.css";
 import "./styles/native-controls.css";
