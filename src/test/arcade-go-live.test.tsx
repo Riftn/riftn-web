@@ -42,3 +42,11 @@ it('opens and closes the screen sharing sheet for a signed-in player', async () 
   expect(screen.getByRole('button', { name: 'arcade.goLive.button' })).toBeEnabled();
   expect(auth.openLoginModal).not.toHaveBeenCalled();
 });
+
+it('stays off the health and pause corners in Riftoff', () => {
+  render(<ArcadeGameGoLive game={getArcadeGame('claude-of-duty')!} />);
+  const button = screen.getByRole('button');
+  expect(button).toHaveClass('top-1/3', 'left-3');
+  expect(button).not.toHaveClass('top-3');
+  expect(button).not.toHaveClass('right-3');
+});
