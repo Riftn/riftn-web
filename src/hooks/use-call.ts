@@ -336,6 +336,9 @@ export const useCall = (): UseCallReturn => {
       media.remotes.clear();
       if (media.modTimer) clearInterval(media.modTimer);
       media.modTimer = null;
+      // The chat's "Join call" pill holds the same channel, so letting go of it does not take you
+      // off the list: without this the room showed you in it after you hung up.
+      try { void media.presence?.channel.untrack(); } catch {}
       try { media.presence?.release(); } catch {}
       media.presence = null;
       try { media.client?.removeAllListeners(); } catch {}
@@ -784,7 +787,7 @@ export const useCall = (): UseCallReturn => {
           syncGroup(ownedMedia);
           markLive();
         });
-        client.on('user-left', (remoteUser: any) => {
+        client.on('user-left', (remoteUser: any, reason?: string) => {
           if (!current() || ownedMedia.closed) return;
           if (groupScreenUid(remoteUser.uid)) { dropGroupScreen(remoteUser.uid); return; }
           const remote = ownedMedia.remotes.get(remoteUser.uid);
@@ -792,8 +795,10 @@ export const useCall = (): UseCallReturn => {
           ownedMedia.remotes.delete(remoteUser.uid);
           speakingRef.current.delete(remoteUser.uid);
           syncGroup(ownedMedia);
-          // Last one out: nobody left to talk to.
-          if (!ownedMedia.remotes.size && startedAtRef.current != null) void endCall();
+          // Last one out: nobody left to talk to. A video room you opened stays up, and so does
+          // any room whose last guest only lost their connection: they come straight back.
+          const stays = (dropIn && call.call_type === 'video') || reason === 'ServerTimeOut';
+          if (!ownedMedia.remotes.size && startedAtRef.current != null && !stays) void endCall();
         });
         client.enableAudioVolumeIndicator();
         client.on('volume-indicator', (levels: Array<{ uid: number | string; level: number }>) => {
@@ -923,12 +928,32 @@ export const useCall = (): UseCallReturn => {
     }
   }, [userAddress, disposeMedia, publishCall, endCall, _copy, syncGroup, applyEffects, refreshModeration, setIsMuted, requestCallToken]);
 
-  /** Nobody answered the ring: a group room you are alone in closes after the ring window. */
-  const armGroupTimeout = useCallback((generation: number, outcome: 'no_answer' | 'missed') => {
+  /** Nobody answered the ring yet: the phones stop, the room stays open and people can still join from the chat. */
+  const armGroupRingEnd = useCallback((generation: number) => {
+    if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
+    callTimeoutRef.current = setTimeout(() => {
+      const call = currentCallRef.current;
+      if (generationRef.current !== generation || startedAtRef.current != null || !call) return;
+      const ringIds = groupRingIdsRef.current;
+      groupRingIdsRef.current = [];
+      clearTimers();
+      startedAtRef.current = Date.now();
+      setCallStartedAt(startedAtRef.current);
+      publishCall({ ...call, status: 'connected' });
+      setIsCallActive(true); setIsConnecting(false);
+      if (ringIds.length) {
+        void callClient.from('call_sessions').update({ status: 'ended' }).in('id', ringIds).eq('status', 'ringing')
+          .then(({ error }: { error: unknown }) => { if (error) console.warn('Group ring stop failed', error); });
+      }
+    }, 45_000);
+  }, [callClient, clearTimers, publishCall]);
+
+  /** You answered and nobody is there: do not sit in an empty room. */
+  const armGroupTimeout = useCallback((generation: number) => {
     if (callTimeoutRef.current) clearTimeout(callTimeoutRef.current);
     callTimeoutRef.current = setTimeout(() => {
       if (generationRef.current !== generation || startedAtRef.current != null) return;
-      void finishCall(outcome);
+      void finishCall('missed');
     }, 45_000);
   }, [finishCall]);
 
@@ -993,15 +1018,13 @@ export const useCall = (): UseCallReturn => {
       const joined = await joinAgoraChannel(call, generation, !rang);
       if (generationRef.current !== generation) return;
       if (!joined) { await endCall(); return; }
-      // A rung group stops ringing after the ring window. An open room (Public
-      // Chat, or joining a call already going) stays up while you wait.
-      if (rang && startedAtRef.current == null) armGroupTimeout(generation, 'no_answer');
+      if (rang && startedAtRef.current == null) armGroupRingEnd(generation);
     } catch (error) {
       if (generationRef.current === generation) {
         console.warn('Group call start failed', error); setCallFailureReason('technical_error'); await endCall();
       }
     }
-  }, [userAddress, callClient, publishCall, joinAgoraChannel, endCall, dismissCallSummary, armGroupTimeout, _copy]);
+  }, [userAddress, callClient, publishCall, joinAgoraChannel, endCall, dismissCallSummary, armGroupRingEnd, _copy]);
   const startGroupCall = useCallback((group: GroupCallTarget, members: string[], callType: 'audio' | 'video' = 'audio') =>
     openGroupRoom(group, callType, members), [openGroupRoom]);
   const joinGroupCall = useCallback((group: GroupCallTarget, callType: 'audio' | 'video' = 'audio') =>
@@ -1113,7 +1136,7 @@ export const useCall = (): UseCallReturn => {
       const joined = await joinAgoraChannel(call, generation);
       if (generationRef.current === generation && !joined) await endCall();
       // Answered after everyone else had already gone: do not sit in an empty room.
-      else if (joined && call.group_id && startedAtRef.current == null) armGroupTimeout(generation, 'missed');
+      else if (joined && call.group_id && startedAtRef.current == null) armGroupTimeout(generation);
     } catch (error) {
       if (generationRef.current === generation) { setCallFailureReason('technical_error'); await endCall(); }
     } finally { if (generationRef.current === generation) joiningRef.current = false; }

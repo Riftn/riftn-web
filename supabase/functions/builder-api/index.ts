@@ -38,18 +38,30 @@ import { appOrigin, contentTypeFor, signPreviewToken, slugify, slugProblem } fro
 type BuilderModel = { id: string; label: string; inUsdPerM: number; outUsdPerM: number };
 
 const BUILDER_MODELS: BuilderModel[] = [
-  { id: "anthropic/claude-opus-5.5", label: "Claude Opus 5.5", inUsdPerM: 4, outUsdPerM: 20 },
-  { id: "openai/gpt-5.5", label: "GPT-5.5", inUsdPerM: 5, outUsdPerM: 30 },
-  { id: "anthropic/claude-sonnet-5.5", label: "Claude Sonnet 5.5", inUsdPerM: 2, outUsdPerM: 10 },
-  { id: "google/gemini-4-argon", label: "Gemini 4 Argon", inUsdPerM: 2, outUsdPerM: 10 },
-  { id: "openai/gpt-5.4", label: "GPT-5.4", inUsdPerM: 2.5, outUsdPerM: 15 },
-  { id: "openai/gpt-5.4-mini", label: "GPT-5.4 mini", inUsdPerM: 0.75, outUsdPerM: 4.5 },
+  { id: "anthropic/claude-opus-5.6", label: "Claude Opus 5.6", inUsdPerM: 4, outUsdPerM: 20 },
+  { id: "openai/gpt-6.3-astra", label: "GPT-6.3 Astra", inUsdPerM: 8, outUsdPerM: 40 },
+  { id: "openai/gpt-6.2-sol", label: "GPT-6.2 Sol", inUsdPerM: 2, outUsdPerM: 10 },
+  { id: "anthropic/claude-sonnet-5.6", label: "Claude Sonnet 5.6", inUsdPerM: 2, outUsdPerM: 10 },
+  { id: "google/gemini-4-carbon", label: "Gemini 4 Carbon", inUsdPerM: 4, outUsdPerM: 20 },
+  { id: "google/gemini-4-neon", label: "Gemini 4 Neon", inUsdPerM: 3, outUsdPerM: 15 },
+  { id: "google/gemini-helium", label: "Gemini Helium", inUsdPerM: 1.5, outUsdPerM: 7.5 },
   { id: "google/gemini-3.8-flash", label: "Gemini 3.8 Flash", inUsdPerM: 0.83, outUsdPerM: 4.12 },
+  { id: "openai/gpt-6-luna", label: "GPT-6 Luna", inUsdPerM: 0.1, outUsdPerM: 0.5 },
   { id: "anthropic/claude-haiku-5.5", label: "Claude Haiku 5.5", inUsdPerM: 0.1, outUsdPerM: 0.5 },
 ];
 const DEFAULT_MODEL = BUILDER_MODELS[0].id;
-// Legacy picker keys the @assistant bridge may still send.
-const MODEL_ALIASES: Record<string, string> = { best: DEFAULT_MODEL, fast: "anthropic/claude-haiku-5.5" };
+// Legacy picker keys the @assistant bridge may still send, and what people had
+// picked from the older list: each moves to a newer model that costs no more.
+const MODEL_ALIASES: Record<string, string> = {
+  best: DEFAULT_MODEL,
+  fast: "anthropic/claude-haiku-5.5",
+  "anthropic/claude-opus-5.5": DEFAULT_MODEL,
+  "anthropic/claude-sonnet-5.5": "anthropic/claude-sonnet-5.6",
+  "openai/gpt-5.5": "openai/gpt-6.2-sol",
+  "openai/gpt-5.4": "openai/gpt-6.2-sol",
+  "openai/gpt-5.4-mini": "openai/gpt-6-luna",
+  "google/gemini-4-argon": "google/gemini-helium",
+};
 
 /** Price over provider cost: a 25% margin, like every other generation. */
 const MARKUP = 1 / 0.75;

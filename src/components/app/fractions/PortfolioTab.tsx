@@ -12,7 +12,7 @@ import { tokenLabel } from '@/lib/token-label';
  * did not mean to take.
  */
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { HandCoins } from "lucide-react";
@@ -27,6 +27,7 @@ import { useMyNftAsks } from '@/hooks/use-my-nft-asks';
 import { DEHUB_CONTRACTS } from '@/lib/api/token-holders';
 import { postAsks } from '@/lib/market/my-asks';
 import { useAuth } from '@/contexts/AuthContext';
+import { offersToAnswer } from '@/lib/fraction-offers-to-answer';
 import { hasDeletedPosition } from '@/lib/fraction-post-status';
 import { useFractionPortfolio, livePositions, wholeDeletedPositions, type PortfolioPosition } from '@/hooks/use-fraction-portfolio';
 import {
@@ -74,11 +75,15 @@ function useCloseDeadOffers(wallet: string | null | undefined, received: Fractio
 
 /**
  * The Market shows this in pieces. 'owned' is what you hold (and offers on
- * it), 'sell' only what you hold, 'listed' only your open asks, 'orders' your
+ * it), 'sell' only what you hold, 'listed' your open asks and offers to answer, 'orders' your
  * asks and every open offer with the trades still waiting on someone. 'owned'
  * and 'listed' leave those trades to My collection, which keeps them on top.
  */
-export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'orders' }) {
+export function PortfolioTab({ part, empty }: {
+  part: 'owned' | 'sell' | 'listed' | 'orders';
+  /** What 'listed' says with nothing in it. */
+  empty?: ReactNode;
+}) {
   const { t } = useTranslation();
   const { walletAddress, isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -92,7 +97,7 @@ export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'or
     isError: positionsFailed,
     isFetching: positionsFetching,
     refetch: refetchPositions,
-  } = useFractionPortfolio(walletAddress, { refreshOnMount: held, includeWallet: isAuthenticated && held });
+  } = useFractionPortfolio(walletAddress, { refreshOnMount: held, includeWallet: isAuthenticated });
   const { data: listings = [] } = useMyListings(walletAddress);
   const { asks } = useMyNftAsks(String(walletAddress ?? '').toLowerCase(), isAuthenticated && !!walletAddress && held);
   const nftPrices = useMemo(() => postAsks(asks, DEHUB_CONTRACTS), [asks]);
@@ -100,7 +105,7 @@ export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'or
   const cancelListing = useCancelListing();
   const cancelOffer = useCancelOffer();
   const deadOffers = useCloseDeadOffers(walletAddress, offers?.received);
-  const receivedOffers = (offers?.received ?? []).filter(
+  const receivedOffers = offersToAnswer(offers, allPositions, walletAddress).filter(
     (o) => !deadOffers.has(o.id) && !hasDeletedPosition(allPositions, o),
   );
 
@@ -110,6 +115,8 @@ export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'or
   const positions = livePositions(allPositions);
   const deletedPosts = wholeDeletedPositions(allPositions);
   const activeListings = listings.filter(l => l.status === 'active');
+  const postTitle = (tokenId: string) =>
+    positions.find((p) => String(p.tokenId) === String(tokenId))?.title?.trim() || t('fractions.postNumber', { id: tokenId });
   const totalHeld = positions.reduce((sum, p) => sum + p.balance, 0);
   const showListed = part === 'listed' || part === 'orders';
   const showOffers = part === 'owned' || part === 'orders';
@@ -122,6 +129,34 @@ export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'or
 
   return (
     <div className="space-y-6">
+      {/* Bids aimed at you wait for an answer, so they come first */}
+      {part !== 'sell' && !!receivedOffers.length && (
+        <PageSection flush title={t('fractions.offersForYourFractions')}>
+          <div className="divide-y divide-white/10">
+            {receivedOffers.map((offer) => (
+              <button
+                key={offer.id}
+                onClick={() => navigate(`/app/post/${offer.token_id}/info`)}
+                className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left transition-colors [@media(hover:hover)]:hover:bg-white/[0.04]"
+              >
+                <div className="min-w-0">
+                  <p className="text-sm text-white truncate">{postTitle(offer.token_id)}</p>
+                  <p className="text-xs text-white/50 flex items-center gap-1">
+                    {t('fractions.fractionCountDot', { count: offer.quantity })}
+                    <img src={dehubCoin} alt={tokenLabel()} className="w-3 h-3" />
+                    {t('fractions.priceEach', { price: offer.price_per_fraction })}
+                  </p>
+                </div>
+                <span className="text-xs text-white/40 flex items-center gap-1 shrink-0">
+                  <HandCoins className="w-3.5 h-3.5" />
+                  {t('fractions.review')}
+                </span>
+              </button>
+            ))}
+          </div>
+        </PageSection>
+      )}
+
       {selling && (
         <SellFractionsDrawer
           tokenId={selling.tokenId}
@@ -285,34 +320,7 @@ export function PortfolioTab({ part }: { part: 'owned' | 'sell' | 'listed' | 'or
         </PageSection>
       )}
 
-      {/* Bids aimed at you */}
-      {showOffers && !!receivedOffers.length && (
-        <PageSection flush title={t('fractions.offersForYourFractions')}>
-          <div className="divide-y divide-white/10">
-            {receivedOffers.map((offer) => (
-              <button
-                key={offer.id}
-                onClick={() => navigate(`/app/post/${offer.token_id}/info`)}
-                className="w-full flex items-center justify-between gap-3 px-4 py-3 text-left transition-colors [@media(hover:hover)]:hover:bg-white/[0.04]"
-              >
-                <div className="min-w-0">
-                  <p className="text-sm text-white truncate">{t('fractions.postNumber', { id: offer.token_id })}</p>
-                  <p className="text-xs text-white/50 flex items-center gap-1">
-                    {t('fractions.fractionCountDot', { count: offer.quantity })}
-                    <img src={dehubCoin} alt={tokenLabel()} className="w-3 h-3" />
-                    {t('fractions.priceEach', { price: offer.price_per_fraction })}
-                  </p>
-                </div>
-                <span className="text-xs text-white/40 flex items-center gap-1 shrink-0">
-                  <HandCoins className="w-3.5 h-3.5" />
-                  {t('fractions.review')}
-                </span>
-              </button>
-            ))}
-          </div>
-        </PageSection>
-      )}
-
+      {part === 'listed' && !activeListings.length && !receivedOffers.length ? empty : null}
       {part === 'orders' && !activeListings.length && !offers?.made.length && !receivedOffers.length ? (
         <PageEmpty icon="stores" title={t('nftMarket.noOrders', { defaultValue: 'No open listings or offers' })} />
       ) : null}
