@@ -1,0 +1,60 @@
+import { useTranslation as _useCopy } from 'react-i18next';
+
+import React from 'react';
+
+import X from "@/components/ui/cut-icons/close";
+
+import { BlogPost } from '@/types/blog';
+import BlogCard from '@/components/blog/BlogCard';
+
+interface BlogAllPostsSectionProps {
+  filteredPosts: BlogPost[];
+  /** How many there are, when not all of them are drawn yet. */
+  count?: number;
+  searchQuery: string;
+  selectedTag: string;
+  onClearFilter?: () => void;
+}
+
+export const BlogAllPostsSection: React.FC<BlogAllPostsSectionProps> = ({
+  filteredPosts,
+  count = filteredPosts.length,
+  searchQuery,
+  selectedTag,
+  onClearFilter
+}) => {
+  const { t: _copy } = _useCopy();
+  return (
+    <section>
+      <div className="flex items-center gap-3 mb-6 flex-wrap">
+        <h2 className="text-2xl font-bold text-foreground font-exo">
+          {searchQuery || selectedTag ? (selectedTag ? _copy("copy.bb59e23fe44a", { defaultValue: "Tagged: {{value1}}", value1: selectedTag }) : _copy("copy.39414102545e", { defaultValue: "Search results" })) : _copy("copy.9fc1b0e4ec78", { defaultValue: "Latest posts" })}
+        </h2>
+        {(searchQuery || selectedTag) && (
+          <span className="text-muted-foreground font-exo">
+            ({_copy("copy.05dbf9aabdc7", { count, defaultValue_one: "{{count}} post", defaultValue_other: "{{count}} posts", defaultValue: "{{count}} posts" })})
+          </span>
+        )}
+        {(searchQuery || selectedTag) && onClearFilter && (
+          <button
+            onClick={onClearFilter}
+            className="inline-flex items-center gap-1 bg-muted text-foreground px-3 py-1 rounded-lg text-sm font-medium hover:bg-muted/80 transition-colors duration-200 font-exo"
+          >{_copy("copy.50ad5f03e532", { defaultValue: "Clear " })}<X className="w-3.5 h-3.5" />
+          </button>
+        )}
+      </div>
+
+      {filteredPosts.length > 0 ? (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {filteredPosts.map(post => (
+            <BlogCard key={post.id} post={post} />
+          ))}
+        </div>
+      ) : (
+        <div className="py-12 text-center">
+          <h3 className="text-xl font-semibold text-foreground font-exo">{_copy("copy.7f30a5bc6479", { defaultValue: "No posts found" })}</h3>
+        </div>
+      )}
+    </section>
+  );
+};
