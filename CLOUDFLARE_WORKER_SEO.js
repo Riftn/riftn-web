@@ -2524,7 +2524,7 @@ function buildMarketingHtml(key, meta) {
   // skipped rather than linked to a URL that has nothing at it.
   const shortName = (m) => m.heading.split(/ — |: /)[0];
   const parentKey = key.includes('/') ? key.slice(0, key.lastIndexOf('/')) : '';
-  const parent = parentKey && Object.hasOwn(MARKETING_PAGES, parentKey) ? MARKETING_PAGES[parentKey] : null;
+  const parent = parentKey && [MARKETING_PAGES, SECTION_PAGES].find((pages) => Object.hasOwn(pages, parentKey))?.[parentKey];
   const trail = [
     HOME_CRUMB,
     ...(parent ? [{ name: shortName(parent), url: `${APP_URL}${parent.path || `/${parentKey}`}` }] : []),
@@ -7940,13 +7940,21 @@ export function directoryListHtml(key, rows, { heading, limit, order } = DIRECTO
 const BUILD_ARCHIVE_ROWS = 250;
 const buildArchiveUrl = (page) => `${APP_URL}/build?page=${page}`;
 
-function buildArchiveNav(total, current = 0) {
-  const pages = Math.ceil(total / BUILD_ARCHIVE_ROWS);
+const buildArchiveNav = (total, current) => archiveNav('All requests', Math.ceil(total / BUILD_ARCHIVE_ROWS), buildArchiveUrl, current);
+
+/** Links to every page of an archive, by number. */
+function archiveNav(label, pages, urlOf, current = 0) {
   if (!(pages > 0)) return '';
   const links = Array.from({ length: pages }, (_, i) => i + 1).map((page) => (page === current
     ? `<li><strong aria-current="page">${page}</strong></li>`
-    : `<li><a data-creator-copy href="${buildArchiveUrl(page)}">${page}</a></li>`));
-  return `<nav aria-label="All requests"><h2>All requests</h2><ul>${links.join('')}</ul></nav>`;
+    : `<li><a data-creator-copy href="${urlOf(page)}">${page}</a></li>`));
+  return `<nav aria-label="${label}"><h2>${label}</h2><ul>${links.join('')}</ul></nav>`;
+}
+
+/** The days a page of rows covers, given its newest and its oldest date. */
+function archiveDates(newest, oldest) {
+  const [to, from] = [newest, oldest].map((date) => new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }));
+  return from === to ? `on ${to}` : `from ${from} to ${to}`;
 }
 
 /** One archive page from its rows, or null when there is no such page. Exported for its tests. */
@@ -7954,9 +7962,7 @@ export function buildArchiveHtml(page, { rows, total }) {
   const pages = Math.ceil(total / BUILD_ARCHIVE_ROWS);
   if (page > pages || !rows.length) return null;
   const listed = rows.filter((row) => String(row.title || '').trim() && featureIsIndexable(row));
-  const day = (row) => new Date(row.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
-  const [from, to] = [day(rows[rows.length - 1]), day(rows[0])];
-  const dates = from === to ? `on ${to}` : `from ${from} to ${to}`;
+  const dates = archiveDates(rows[0].created_at, rows[rows.length - 1].created_at);
   const description = `Ideas and bug reports members posted on Riftn Build ${dates}, with votes, replies and progress. Page ${page} of ${pages}.`;
   const items = listed.map((row) => {
     const votes = Number(row.vote_count) || 0;
@@ -7975,6 +7981,63 @@ export function buildArchiveHtml(page, { rows, total }) {
     bodyHtml: `<p>${escHtml(description)} See <a href="${APP_URL}/build">Build</a> for the newest requests and the most wanted ones.</p>
 <section class="dh-list"><ul>${items.join('')}</ul></section>
 ${buildArchiveNav(total, page)}`,
+  });
+}
+
+/**
+ * Every post in the post sitemap, in pages: /explore?page=1 onwards, newest
+ * first. A profile lists its latest hundred, and most members' older posts
+ * had no link from any page at all.
+ */
+const POST_ARCHIVE_ROWS = 250;
+const postArchiveUrl = (page) => `${APP_URL}/explore?page=${page}`;
+
+/**
+ * The posts of the post sitemap, newest first, or null when they took longer
+ * than `waitMs` or could not be read. A build cut short here still finishes
+ * behind the response. Post ids are a long way short of a second file.
+ */
+async function postArchiveRows(ctx, waitMs) {
+  const read = cachedSitemap(new Request(`${APP_URL}/sitemap-posts-1.xml`), ctx, async () => {
+    const posts = await dehubPostSitemap(1);
+    return posts ? sitemapResponse(postSitemapXml(posts)) : null;
+  }).catch(() => null);
+  ctx.waitUntil(read);
+  const res = await Promise.race([read, new Promise((resolve) => setTimeout(resolve, waitMs, null))]);
+  if (!res) return null;
+  const text = (value) => decodeFnText(value || '').replace(/&amp;/g, '&').trim();
+  return [...(await res.clone().text()).matchAll(/<url>([\s\S]*?)<\/url>/g)].map(([, row]) => {
+    const url = text(row.match(/<loc>([^<]+)<\/loc>/)?.[1]);
+    const segment = url.slice(url.lastIndexOf('/') + 1);
+    // Many addresses end in the post's number. A year stays: it is the title's.
+    const words = segment.replace(/-(?!(?:19|20)\d\d$)\d{4,}$/, '').replace(/-/g, ' ');
+    const video = text(row.match(/<video:title>([^<]+)<\/video:title>/)?.[1]).replace(/\.(?:mp4|m4v|mov|webm|mp3)$/i, '');
+    const title = [video, words].find((name) => !titleSaysNothing(name) && !/^(?:\d+|[\da-f_ -]{16,}n?)$/i.test(name));
+    return {
+      url,
+      day: row.match(/<lastmod>(\d{4}-\d{2}-\d{2})/)?.[1] || '',
+      title: title ? title.charAt(0).toUpperCase() + title.slice(1) : `Post ${/^\d+$/.test(segment) ? segment : row.match(/<lastmod>([^<T]+)/)?.[1] || ''}`.trim(),
+    };
+  }).filter((row) => row.url && row.day).reverse();
+}
+
+/** One page of the post archive, or null when there is no such page. Exported for its tests. */
+export function postArchiveHtml(page, all) {
+  const pages = Math.ceil(all.length / POST_ARCHIVE_ROWS);
+  const rows = all.slice((page - 1) * POST_ARCHIVE_ROWS, page * POST_ARCHIVE_ROWS);
+  if (!rows.length) return null;
+  const description = `Public posts members shared on Riftn ${archiveDates(rows[0].day, rows[rows.length - 1].day)}: videos, pictures, music and writing, newest first. Page ${page} of ${pages}.`;
+  return buildMarketingHtml('explore/all', {
+    path: `/explore?page=${page}`,
+    og: 'explore',
+    title: `All public posts, page ${page} of ${pages} | Riftn`,
+    description,
+    heading: `All public posts, page ${page} of ${pages}`,
+    jsonLdType: 'CollectionPage',
+    cta: 'Open Explore on Riftn',
+    bodyHtml: `<p>${escHtml(description)} See <a href="${APP_URL}/explore">Explore</a> for the latest.</p>
+<section class="dh-list"><ul>${rows.map((row) => `<li><a href="${escHtml(row.url)}">${escHtml(truncate(row.title, 90))}</a> · ${row.day}</li>`).join('')}</ul></section>
+${archiveNav('All posts', pages, postArchiveUrl, page)}`,
   });
 }
 
@@ -10384,13 +10447,24 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
   if (sectionKey === 'feedback') {
     return guard(new Response(buildMarketingHtml(sectionKey, feedbackPage), { headers: blogHeaders }));
   }
+  const pageParam = browserPublicDocument ? null : url.searchParams.get('page');
+  if (sectionKey === 'explore' && pageParam !== null) {
+    if (!/^[1-9]\d{0,3}$/.test(pageParam)) return redirect301(`${APP_URL}/explore`);
+    if (url.searchParams.has('hl')) return redirect301(postArchiveUrl(pageParam));
+    const posts = await postArchiveRows(ctx, 10000);
+    const html = posts && postArchiveHtml(Number(pageParam), posts);
+    if (!html) return entityMiss(posts ? null : undefined);
+    return guard(new Response(html, { status: 200, headers: blogHeaders }));
+  }
   if (Object.hasOwn(SECTION_PAGES, sectionKey)) {
     // The feed page lists what is actually in the feed. Same rows the app
     // shows, one bounded API read, held by the edge for an hour; a miss
     // costs the list, never the page (see sectionLiveHtml).
+    const posts = sectionKey === 'explore' && !browserPublicDocument ? await postArchiveRows(ctx, 4000) : null;
     const html = injectBeforeCta(
       buildSectionHtml(sectionKey, SECTION_PAGES[sectionKey]),
-      await sectionLiveHtml(sectionKey, heldFeedRows),
+      await sectionLiveHtml(sectionKey, heldFeedRows) +
+        archiveNav('All posts', Math.ceil((posts || []).length / POST_ARCHIVE_ROWS), postArchiveUrl),
     );
     return guard(new Response(html, {
       status: 200,
@@ -10469,15 +10543,14 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
       }
       return entityMiss(feature);
     }
-    if (url.searchParams.has('page') && !browserPublicDocument) {
-      const page = url.searchParams.get('page');
-      if (!/^[1-9]\d{0,3}$/.test(page)) return redirect301(`${APP_URL}/build`);
-      if (url.searchParams.has('hl')) return redirect301(buildArchiveUrl(page));
+    if (pageParam !== null) {
+      if (!/^[1-9]\d{0,3}$/.test(pageParam)) return redirect301(`${APP_URL}/build`);
+      if (url.searchParams.has('hl')) return redirect301(buildArchiveUrl(pageParam));
       const archive = await supabasePage(
         'feature_requests?status=neq.declined&is_private=not.is.true&select=id,title,description,status,vote_count,comment_count,created_at' +
-          `&order=created_at.desc,id.desc&limit=${BUILD_ARCHIVE_ROWS}&offset=${(page - 1) * BUILD_ARCHIVE_ROWS}`,
+          `&order=created_at.desc,id.desc&limit=${BUILD_ARCHIVE_ROWS}&offset=${(pageParam - 1) * BUILD_ARCHIVE_ROWS}`,
       );
-      const html = archive && buildArchiveHtml(Number(page), archive);
+      const html = archive && buildArchiveHtml(Number(pageParam), archive);
       if (!html) return entityMiss(archive ? null : undefined);
       return guard(new Response(html, { status: 200, headers: blogHeaders }));
     }
@@ -11227,8 +11300,11 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
       const relMe = [...profileFieldLinks(account), verifiedGithubUrl(account)].filter(Boolean).map((href) => `<link rel="me" href="${escHtml(href)}">`).join('');
       if (relMe) html = html.replace('</head>', () => `${relMe}</head>`);
       const address = String((account && account.address) || '').toLowerCase() || profileAddressOf(html);
-      const rows = address ? await fetchFeedRowsOrNull(`minter=${address}`) : null;
-      html = injectBeforeCta(html, postListHtml('Recent posts', rows || [], { author: false }));
+      // A hundred is as far back as a signed-out reader gets. Past the first
+      // few, only posts search may list: the older ones are here to be found.
+      const rows = address ? await fetchFeedRowsOrNull(`minter=${address}`, 100) : null;
+      const listed = (rows || []).filter((row, i) => i < 12 || postQualifiesForSitemap(row));
+      html = injectBeforeCta(html, postListHtml('Recent posts', listed, { author: false }));
       if (profileHasNoPosts(account, rows)) html = noindexPage(html);
     }
 
