@@ -1,4 +1,5 @@
 /** The work areas for a poll and a quiz. */
+import { GrowingTextarea } from '@/components/ui/growing-field';
 import { useState } from 'react';
 import { CharCount } from '@/components/ui/CharCount';
 import { useTranslation } from 'react-i18next';
@@ -39,12 +40,13 @@ export function PollWork({ poll, onChange }: { poll: PollData; onChange: (poll: 
   const total = EXAMPLE.slice(0, shares).reduce((a, b) => a + b, 0);
   return (
     <>
-      <textarea
+      <GrowingTextarea
         className="cp-h1"
         rows={1}
         value={poll.question}
         maxLength={200}
-        onChange={(e) => onChange({ ...poll, question: e.target.value.replace(/\n/g, ' ') })}
+        max={456}
+        onValue={(words) => onChange({ ...poll, question: words.replace(/\n/g, ' ') })}
         placeholder={t('copy.cbc976c32215', { defaultValue: 'Ask a question...' })}
         aria-label={t('copy.cbc976c32215', { defaultValue: 'Ask a question...' })}
       />
@@ -171,12 +173,13 @@ export function QuizWork({ quiz, onChange }: { quiz: QuizDraft; onChange: (quiz:
               <span>{t('createPage.quiz.place', { defaultValue: 'Question {{n}} of {{total}}', n: index + 1, total: quiz.questions.length })}</span>
               <button type="button" className="cp-link" onClick={() => onChange({ ...quiz, questions: quiz.questions.filter((_, i) => i !== index) })}>{t('quiz.removeQuestion', 'Remove question')}</button>
             </div>
-            <textarea
+            <GrowingTextarea
               className="cp-h1"
               rows={2}
               maxLength={300}
               value={question.q}
-              onChange={(e) => patch({ q: e.target.value })}
+              max={456}
+              onValue={(q) => patch({ q })}
               placeholder={t('createPage.quiz.ask', { defaultValue: 'What do you want to ask?' })}
               aria-label={t('quiz.questionPlaceholder', 'Question')}
             />
@@ -188,11 +191,12 @@ export function QuizWork({ quiz, onChange }: { quiz: QuizDraft; onChange: (quiz:
                     <button type="button" role="radio" aria-checked={right} aria-label={t('quiz.markRight', 'Right answer')} onClick={() => patch({ answer: i })}>
                       <span>{'ABCD'[i]}</span>{right && <span><Check />{t('quiz.markRight', 'Right answer')}</span>}
                     </button>
-                    <textarea
+                    <GrowingTextarea
                       rows={2}
                       maxLength={120}
                       value={option}
-                      onChange={(e) => patch({ options: question.options.map((o, n) => (n === i ? e.target.value.replace(/\n/g, ' ') : o)) })}
+                      max={240}
+                      onValue={(words) => patch({ options: question.options.map((o, n) => (n === i ? words.replace(/\n/g, ' ') : o)) })}
                       placeholder={t('quiz.optionPlaceholder', { defaultValue: 'Answer {{n}}', n: i + 1 })}
                       aria-label={t('quiz.optionPlaceholder', { defaultValue: 'Answer {{n}}', n: i + 1 })}
                     />
