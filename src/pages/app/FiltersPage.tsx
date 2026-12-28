@@ -36,6 +36,8 @@ export default function FiltersPage() {
     getNextPageParam: last => last.nextPage ?? undefined,
   });
   const items = query.data?.pages.flatMap(p => p.items) ?? [];
+  // Nothing made yet: nothing to sort or to search either.
+  const bare = !!query.data && !items.length && !q.trim();
   const make = () => (isAuthenticated ? openCreator() : openLoginModal({ then: () => openCreator() }));
 
   return (
@@ -59,7 +61,7 @@ export default function FiltersPage() {
             {t('madeFilters.listHow', { defaultValue: 'In your Story, tap Effects, then Make a filter.' })}
           </p>
         </PageSection>
-        <PageSection>
+        {!bare && <PageSection>
           <div className="flex flex-col gap-3">
             <PageTabs<Sort>
               value={sort}
@@ -77,7 +79,7 @@ export default function FiltersPage() {
               type="search" className="h-11 rounded-xl border border-white/10 bg-white/5 px-3 text-[16px] outline-none"
             />
           </div>
-        </PageSection>
+        </PageSection>}
         {query.isPending ? (
           <PageTilesLoading tiles={6} className="grid grid-cols-2 gap-3 sm:grid-cols-3" tile="aspect-[3/4] rounded-xl" />
         ) : query.isLoadingError && !items.length ? (

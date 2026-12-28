@@ -65,7 +65,7 @@ export const PastStageCard = walledRow(function PastStageCard({ space, className
         <div data-recording-stats className="flex items-center justify-between gap-2">
           {endedAt ? (
             <time dateTime={endedAt} className="truncate text-zinc-400 text-[11px]">
-              {formatRelativeTime(endedAt, i18n.language, 'short')}
+              {formatRelativeTime(endedAt, i18n.language)}
             </time>
           ) : null}
           {!!space.total_listens && (

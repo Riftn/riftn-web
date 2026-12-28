@@ -578,7 +578,7 @@ export function NftSheet({
                       value={priceText}
                       onChange={(e) => setPriceText(e.target.value.replace(/[^0-9.]/g, ''))}
                       placeholder={t('nftMarket.anyPrice', { defaultValue: 'Any price' })}
-                      className="h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-[16px] tabular-nums text-white outline-none"
+                      className="h-11 rounded-xl border border-white/10 bg-white/5 px-3 text-[16px] tabular-nums text-white outline-none"
                     />
                   </label>
                   <div className="flex gap-2">
@@ -615,7 +615,7 @@ export function NftSheet({
                   value={priceText}
                   onChange={(e) => setPriceText(e.target.value.replace(/[^0-9.]/g, ''))}
                   placeholder="0.0"
-                  className="h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-[16px] tabular-nums text-white outline-none"
+                  className="h-11 rounded-xl border border-white/10 bg-white/5 px-3 text-[16px] tabular-nums text-white outline-none"
                 />
               </label>
               {mode === 'list' ? (
@@ -637,7 +637,7 @@ export function NftSheet({
                         value={endText}
                         onChange={(e) => setEndText(e.target.value.replace(/[^0-9.]/g, ''))}
                         placeholder="0.0"
-                        className="h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-[16px] tabular-nums text-white outline-none"
+                        className="h-11 rounded-xl border border-white/10 bg-white/5 px-3 text-[16px] tabular-nums text-white outline-none"
                       />
                       {endText && !endValid ? (
                         <span className="text-[12px] text-red-400">{t('nftMarket.endBelowStart', { defaultValue: 'Must be below the starting price' })}</span>
@@ -654,7 +654,7 @@ export function NftSheet({
                     inputMode="numeric"
                     value={qty}
                     onChange={(e) => setQty(e.target.value.replace(/[^0-9]/g, ''))}
-                    className="h-11 rounded-xl border border-white/10 bg-black/40 px-3 text-[16px] tabular-nums text-white outline-none"
+                    className="h-11 rounded-xl border border-white/10 bg-white/5 px-3 text-[16px] tabular-nums text-white outline-none"
                   />
                 </label>
               ) : null}

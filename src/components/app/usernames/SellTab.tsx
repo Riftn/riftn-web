@@ -174,7 +174,7 @@ export function SellTab({ username: selectedUsername, onUsernameChange }: Props 
               onChange={e => setPriceUsd(e.target.value.replace(/,/g, '.').replace(/[^0-9.]/g, ''))}
               inputMode="decimal"
               placeholder={String(config?.minPriceUsd ?? 1)}
-              className="pl-9 bg-black/60 border-white/10 rounded-xl text-white"
+              className="pl-9"
             />
           </div>
           <p className="text-[11px] text-zinc-500 flex items-center gap-1">
@@ -199,7 +199,7 @@ export function SellTab({ username: selectedUsername, onUsernameChange }: Props 
                 autoCapitalize="none"
                 maxLength={config?.usernameMaxLength ?? 30}
                 placeholder={`${mine.currentUsername}_2`.slice(0, 30)}
-                className="pl-7 bg-black/60 border-white/10 rounded-xl text-white"
+                className="pl-7"
               />
             </div>
             <p className="text-[11px] text-zinc-500 flex items-start gap-1.5">
@@ -217,7 +217,7 @@ export function SellTab({ username: selectedUsername, onUsernameChange }: Props 
             maxLength={config?.maxDescriptionLength ?? 280}
             rows={2}
             placeholder={t('usernames.pitchPlaceholder')}
-            className="bg-black/60 border-white/10 rounded-xl text-white resize-none"
+            className="resize-none"
           />
         </div>
 

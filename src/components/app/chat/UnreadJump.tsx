@@ -22,7 +22,7 @@ export function UnreadMarker({ count }: { count: number }) {
       className="flex items-center gap-3 py-3 select-none pointer-events-none"
     >
       <span aria-hidden data-unread-hairline className="h-px flex-1 bg-gradient-to-r from-transparent to-white/30" />
-      <span className="flex items-center gap-1.5 rounded-full bg-black/55 px-3 py-1 text-[11px] font-semibold tracking-wide text-white/90 backdrop-blur-md">
+      <span className="flex items-center gap-1.5 rounded-lg bg-black/55 px-3 py-1 text-[11px] font-semibold tracking-wide text-white/90 backdrop-blur-md">
         <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-current opacity-80" />
         {label}
       </span>

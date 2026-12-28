@@ -172,6 +172,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'privacy', anchor: 'reset-wallet', label: 'Reset wallet', labelKey: 'resetWallet.title', keywords: 'reset replace change new wallet lost stolen hacked compromised safepal metamask move account' },
   { tab: 'privacy', anchor: 'active-sessions', label: 'Active sessions', labelKey: 'settings.activeSessions', keywords: 'devices logged in sign out revoke' },
   { tab: 'privacy', anchor: 'your-data', label: 'Your Data', labelKey: 'settings.yourData', keywords: 'export download import gdpr' },
+  { tab: 'privacy', anchor: 'close-friends', label: 'Close friends', labelKey: 'stories.closeFriends', keywords: 'close friends story stories audience list who can see' },
   { tab: 'privacy', anchor: 'hidden-accounts', label: 'Muted, blocked and not interested', labelKey: 'hiddenAccounts.title', keywords: 'block unblock blocked mute unmute muted silence hide not interested fewer accounts' },
   { tab: 'privacy', anchor: 'allow-reactions', label: 'Allow reaction videos', labelKey: 'reactions.allow', keywords: 'react reaction remix live video creator duet stitch' },
   { tab: 'privacy', anchor: 'muted-words', label: 'Muted words', labelKey: 'keywordFilters.title', keywords: 'filter keyword word phrase hide spoiler mute' },

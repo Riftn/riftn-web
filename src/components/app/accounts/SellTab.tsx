@@ -138,7 +138,7 @@ export function SellTab() {
               onChange={e => setPriceDhb(e.target.value.replace(/[^0-9]/g, ''))}
               inputMode="numeric"
               placeholder={String(config?.minPriceDhb ?? 1000)}
-              className="pl-9 bg-black/60 border-white/10 rounded-xl text-white"
+              className="pl-9"
             />
           </div>
           <p className="text-[11px] text-zinc-500">
@@ -161,7 +161,7 @@ export function SellTab() {
             maxLength={config?.maxDescriptionLength ?? 280}
             rows={2}
             placeholder={t('accounts.pitchPlaceholder')}
-            className="bg-black/60 border-white/10 rounded-xl text-white resize-none"
+            className="resize-none"
           />
         </div>
 

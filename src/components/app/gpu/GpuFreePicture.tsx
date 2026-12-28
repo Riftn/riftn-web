@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useFreePicture, useGpuText } from '@/hooks/use-gpu';
 import { drawFreePicture } from '@/lib/api/dehub/gpu';
-import { FIELD } from './GpuAccounts';
 
 /** A picture from the volunteers of AI Horde. */
 export function GpuFreePicture() {
@@ -19,7 +18,7 @@ export function GpuFreePicture() {
     <>
       <p className="text-[13px] leading-snug opacity-80">{tx('freeBody')}</p>
       <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (prompt.trim().length > 2 && !waiting && !draw.isPending) draw.mutate(); }}>
-        <Input aria-label={tx('freeTitle')} placeholder={tx('freePrompt')} maxLength={1000} value={prompt} onChange={(e) => setPrompt(e.target.value)} className={FIELD} />
+        <Input aria-label={tx('freeTitle')} placeholder={tx('freePrompt')} maxLength={1000} value={prompt} onChange={(e) => setPrompt(e.target.value)} />
         <Button type="submit" variant="secondary" disabled={prompt.trim().length < 3 || waiting} loading={draw.isPending}>{tx('draw')}</Button>
       </form>
       <div aria-live="polite">

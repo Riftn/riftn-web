@@ -5783,7 +5783,6 @@
   "governance": {
     "addMedia": "Add image or video",
     "badgeHoldersOnly": "Badge holders only",
-    "decidedInTabs": "Decided proposals are in the Passed and Rejected tabs.",
     "draftSavedRetry": "Your draft is saved. Press Submit to retry.",
     "freeForBadgeHolders": "Free for badge holders. Your draft saves as you type.",
     "mediaTooLarge": "Files must be 50 MB or smaller.",
@@ -19162,7 +19161,6 @@
     "6b0a0a83ec5c": "No one live right now.",
     "213834e9da05": "Create stage",
     "7975f2a611d0": "Live stream",
-    "240a00448fcd": "Sign in to buy an account.",
     "f5ed952637f1": "Finding the quickest way to fund this…",
     "d4af24be4049": "Stop waiting",
     "c381a5010d7e": "About ",
@@ -19830,7 +19828,6 @@
     "7ca71250e224": "Watch 30 seconds. The sponsor funds the creator's revenue share; you pay nothing.",
     "1b7660d74f2c": " / 30 seconds verified · Creator share $",
     "95193e92b3fb": "Cancel ad",
-    "1c0489b85632": "Sign in to buy a handle.",
     "2fd59b9cdec1": "Generate video",
     "4fc52a3c4c55": "Duration",
     "d4055fafa379": "Resolution",

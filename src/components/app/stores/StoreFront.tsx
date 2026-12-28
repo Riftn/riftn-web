@@ -38,5 +38,5 @@ export function StoreFront({ listings, onOpen, onOpenStore }: { listings: Listin
       />
     );
   }
-  return <ShowHero label={t('stores.title')} onBroken={(id) => setBroken((ids) => [...ids, id])} slides={slides} />;
+  return <ShowHero framed label={t('stores.title')} onBroken={(id) => setBroken((ids) => [...ids, id])} slides={slides} />;
 }

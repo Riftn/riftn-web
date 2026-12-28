@@ -234,7 +234,7 @@ function IncomingRow({ offer }: { offer: UsernameOffer }) {
               autoCapitalize="none"
               maxLength={config?.usernameMaxLength ?? 30}
               placeholder={`${mine?.currentUsername || offer.username}_2`.slice(0, 30)}
-              className="pl-7 bg-black/60 border-white/10 rounded-xl text-white"
+              className="pl-7"
             />
           </div>
           <p className="text-[11px] text-zinc-500">{t('usernames.acceptMovesNothingYet')}</p>

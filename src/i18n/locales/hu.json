@@ -3258,7 +3258,6 @@
   "governance": {
     "addMedia": "Hozzon hozzá képet vagy videót",
     "badgeHoldersOnly": "Érdemjelesek csak",
-    "decidedInTabs": "A döntött javaslatok a Passed és Rejected fülön találhatók.",
     "draftSavedRetry": "A vázlata mentődik — nyomja meg a Submit gombot újrapróbáláshoz.",
     "freeForBadgeHolders": "Ingyenes az érdemjeleseknek. A vázlata mentődik, ahogy ír.",
     "mediaTooLarge": "A fájlok legfeljebb 50 MB-nak kell legyenek.",
@@ -14716,7 +14715,6 @@
     "6b0a0a83ec5c": "Jelenleg senki sem él — legyen Ön az első!",
     "213834e9da05": "Szakasz létrehozása",
     "7975f2a611d0": "Élő adás",
-    "240a00448fcd": "Fiók vásárlásához jelentkezzen be.",
     "f5ed952637f1": "Találd meg a leggyorsabb módot ennek finanszírozására...",
     "d4af24be4049": "Várakozás leállítása",
     "c381a5010d7e": "Rólunk",
@@ -15383,7 +15381,6 @@
     "7ca71250e224": "30 másodpercig nézze meg. A támogató finanszírozza a teremtmény jövedelemrészét; Ön semmit nem fizet.",
     "1b7660d74f2c": "/ 30 másodpercig hitelesített · Teremtmény részesedése $",
     "95193e92b3fb": "Mégsem",
-    "1c0489b85632": "Jelentkezzen be, hogy megvásároljon egy kezelőfelületet.",
     "2fd59b9cdec1": "Generáljon videót",
     "4fc52a3c4c55": "Időtartam",
     "d4055fafa379": "Felbontás",

@@ -60,7 +60,7 @@ import { LoadFailed } from '@/components/app/LoadFailed';
 
 function timeAgo(ended?: string | null): string {
   if (!ended) return '';
-  return formatRelativeTime(ended, i18n.language, 'short');
+  return formatRelativeTime(ended, i18n.language);
 }
 
 /**

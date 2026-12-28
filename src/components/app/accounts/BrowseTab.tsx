@@ -1,6 +1,5 @@
 import { useSharedListing } from '@/hooks/useSharedListing';
 import { askSignIn } from '@/lib/ask-sign-in';
-import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Browse Tab
@@ -54,7 +53,6 @@ const PRICE_PRESETS = [
 ];
 
 export function BrowseTab() {
-  const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { isAuthenticated, walletAddress } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -111,7 +109,7 @@ export function BrowseTab() {
           placeholder={t('accounts.searchPlaceholder')}
           spellCheck={false}
           autoCapitalize="none"
-          className="pl-9 bg-black/60 backdrop-blur-2xl border-white/10 rounded-xl text-white placeholder:text-zinc-500"
+          className="pl-9"
         />
       </div>
 
@@ -212,9 +210,8 @@ export function BrowseTab() {
       />
 
       {!isAuthenticated && listings.length > 0 && (
-        <div className="flex flex-col items-center gap-2 text-center">
-          <p data-on-scene data-scene-pane="note" className="text-xs text-zinc-500">{_copy("copy.240a00448fcd", { defaultValue: "Sign in to buy an account." })}</p>
-          <Button variant="secondary" size="sm" onClick={() => askSignIn()}>{_copy('games.signIn', { defaultValue: 'Sign in' })}</Button>
+        <div className="flex justify-center">
+          <Button variant="secondary" size="sm" onClick={() => askSignIn()}>{t('accounts.signInToBuy')}</Button>
         </div>
       )}
     </div>

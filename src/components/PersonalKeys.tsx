@@ -106,7 +106,7 @@ function PersonalKeysPanel({ preview }: { preview?: PersonalKeysPreview }) {
         <div className="mt-5">
           <label htmlFor="mcp-key-name" className="mb-1.5 block text-sm font-medium">{t('mcpKeys.name')}</label>
           <input id="mcp-key-name" value={name} maxLength={60} onChange={e => setName(e.target.value)} placeholder={t('mcpKeys.namePlaceholder')}
-            className="h-10 w-full rounded-xl border border-white/15 bg-black/40 px-3 text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-white/30" />
+            className="h-10 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white placeholder:text-white/40 focus:outline-none focus:ring-2 focus:ring-white/30" />
           <p className="mb-2 mt-4 text-sm font-medium">{t('mcpKeys.permissions')}</p>
           <PermissionSwitches offered={SCOPES} on={scopes} onChange={setScopes} disabled={busy} />
           {paysWithTokens(scopes) && (

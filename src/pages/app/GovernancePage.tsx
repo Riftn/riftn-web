@@ -823,7 +823,6 @@ export default function GovernancePage() {
             <PageEmpty
               icon="governance"
               title={passedCount + rejectedCount > 0 ? t('governance.noOpenProposals', 'No open proposals right now') : t('governance.noProposalsYet')}
-              body={passedCount + rejectedCount > 0 ? t('governance.decidedInTabs', 'Decided proposals are in the Passed and Rejected tabs.') : undefined}
               action={
                 <KitButton onClick={handleSubmitClick}>
                   <Plus className="w-4 h-4" />

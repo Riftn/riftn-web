@@ -227,7 +227,7 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
                         placeholder="0x…"
                         aria-label={t('accounts.receivingWalletAddress')}
                         disabled={busy}
-                        className="pr-9 bg-black/60 border-white/10 rounded-xl text-white font-mono text-sm"
+                        className="pr-9 font-mono text-sm"
                       />
                       <span className="absolute right-3 top-1/2 -translate-y-1/2">
                         {checking ? (

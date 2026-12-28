@@ -15,7 +15,6 @@ import { groupOf, listingKey, SHOP_GROUPS, SHOP_INFO, shopText } from '@/lib/sho
 import type { PrintShop, PrintShopRow, ShopProvider } from '@/lib/api/dehub/print-shop';
 
 // White on white can't be seen on Minimal Light.
-const field = 'bg-white/5 border-white/10 text-white [[data-theme=light]_&]:bg-black/[0.04] [[data-theme=light]_&]:border-black/25';
 const link = 'text-sm font-semibold text-white underline underline-offset-4';
 
 /** The seller's listings, to tell what is already in the store and at what price. */
@@ -134,7 +133,7 @@ function Connect({ provider }: { provider: ShopProvider }) {
           <Label htmlFor={`print-shop-${f.name}`} className="text-zinc-300 text-xs mb-1.5 block">{t(`printShop.${f.label}`, { shop })}</Label>
           <Input
             id={`print-shop-${f.name}`} type={f.secret ? 'password' : 'text'} autoComplete="off" autoCapitalize="none" data-1p-ignore data-lpignore="true"
-            spellCheck={false} value={typed[f.name] ?? ''} onChange={(e) => setTyped((was) => ({ ...was, [f.name]: e.target.value }))} className={field}
+            spellCheck={false} value={typed[f.name] ?? ''} onChange={(e) => setTyped((was) => ({ ...was, [f.name]: e.target.value }))}
           />
         </div>
       ))}
@@ -205,11 +204,11 @@ function Settings({ shop }: { shop: PrintShop }) {
       <div className="grid grid-cols-2 gap-3 items-end">
         <div>
           <Label htmlFor="print-shop-daily" className="text-zinc-300 text-xs mb-1.5 block">{ownStock ? t('printShop.dailyOwn') : t('printShop.dailyLimit', { shop: name })}</Label>
-          <Input id="print-shop-daily" inputMode="numeric" value={daily} onChange={(e) => setDaily(e.target.value.replace(/\D/g, ''))} className={field} />
+          <Input id="print-shop-daily" inputMode="numeric" value={daily} onChange={(e) => setDaily(e.target.value.replace(/\D/g, ''))} />
         </div>
         <div>
           <Label htmlFor="print-shop-weekly" className="text-zinc-300 text-xs mb-1.5 block">{t('printShop.weeklyLimit')}</Label>
-          <Input id="print-shop-weekly" inputMode="numeric" value={weekly} onChange={(e) => setWeekly(e.target.value.replace(/\D/g, ''))} className={field} />
+          <Input id="print-shop-weekly" inputMode="numeric" value={weekly} onChange={(e) => setWeekly(e.target.value.replace(/\D/g, ''))} />
         </div>
       </div>
       <div className="flex items-center justify-between gap-3 min-h-10">
@@ -292,7 +291,7 @@ function ProductRow({ row, storeId, provider, listings }: { row: PrintShopRow; s
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium text-white truncate">{row.title}</p>
-          <p className="text-xs text-zinc-300">{t('printShop.options', { n: row.options })}</p>
+          {row.options > 1 && <p className="text-xs text-zinc-300">{t('printShop.options', { n: row.options })}</p>}
         </div>
         <Button
           variant={listed ? 'secondary' : 'default'} disabled={!listingId || (price !== null && !(Number(price) > 0))} loading={add.isPending}
@@ -305,7 +304,7 @@ function ProductRow({ row, storeId, provider, listings }: { row: PrintShopRow; s
         <div>
           <Label htmlFor={`print-shop-price-${row.id}`} className="text-zinc-300 text-xs mb-1.5 block">{t('printShop.price')}</Label>
           <Input
-            id={`print-shop-price-${row.id}`} inputMode="decimal" autoFocus value={price} className={field}
+            id={`print-shop-price-${row.id}`} inputMode="decimal" autoFocus value={price}
             onChange={(e) => setPrice(e.target.value.replace(',', '.').replace(/[^\d.]/g, ''))}
           />
         </div>

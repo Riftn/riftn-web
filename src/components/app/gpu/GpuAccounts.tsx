@@ -13,7 +13,6 @@ import { askConfirm } from '@/lib/ask';
 import type { GpuCopyKey } from '@/lib/gpu-copy';
 
 // White on white can't be seen on Minimal Light.
-export const FIELD = 'bg-white/5 border-white/10 text-white [[data-theme=light]_&]:bg-black/[0.04] [[data-theme=light]_&]:border-black/25';
 const LINK = 'text-sm font-semibold text-white underline underline-offset-4';
 
 export const PLACES: Record<GpuPlace, { name: string; steps: { text: GpuCopyKey; href?: string; site?: string }[] }> = {
@@ -96,12 +95,12 @@ function Connect({ id }: { id: GpuPlace }) {
       {id === 'epic' && (
         <div>
           <Label htmlFor="gpu-username" className="mb-1.5 block text-xs text-zinc-300">{tx('username')}</Label>
-          <Input id="gpu-username" autoComplete="off" autoCapitalize="none" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} className={FIELD} />
+          <Input id="gpu-username" autoComplete="off" autoCapitalize="none" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} />
         </div>
       )}
       <div>
         <Label htmlFor="gpu-key" className="mb-1.5 block text-xs text-zinc-300">{tx(id === 'epic' ? 'token' : 'key')}</Label>
-        <Input id="gpu-key" type="password" autoComplete="off" data-1p-ignore data-lpignore="true" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} className={FIELD} />
+        <Input id="gpu-key" type="password" autoComplete="off" data-1p-ignore data-lpignore="true" spellCheck={false} value={key} onChange={(e) => setKey(e.target.value)} />
       </div>
       <p className="text-sm text-zinc-300">{tx(id === 'epic' ? 'tokenSafe' : 'keySafe')}</p>
       <Button type="submit" className="w-full" disabled={!ready} loading={connect.isPending}>{tx('connect')}</Button>
@@ -128,7 +127,7 @@ function Connected({ link, onGone }: { link: GpuLink; onGone: () => void }) {
         <div>
           <Label htmlFor="gpu-limit" className="mb-1.5 block text-xs text-zinc-300">{tx('limit')}</Label>
           <div className="flex gap-2">
-            <Input id="gpu-limit" inputMode="numeric" value={limit} onChange={(e) => setLimit(e.target.value.replace(/\D/g, ''))} className={FIELD} />
+            <Input id="gpu-limit" inputMode="numeric" value={limit} onChange={(e) => setLimit(e.target.value.replace(/\D/g, ''))} />
             <Button variant="secondary" disabled={!limit || limit === String(link.dailyLimitUsd)} loading={save.isPending} onClick={() => save.mutate()}>{tx('save')}</Button>
           </div>
         </div>

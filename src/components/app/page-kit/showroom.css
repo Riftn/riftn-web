@@ -67,6 +67,13 @@
   .show-shelf { grid-auto-columns: calc((100% - 36px) / 4); margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
   .show-shelf[data-wide] { grid-auto-columns: calc((100% - 24px) / 3); }
 }
+/* Product photos are mostly on white: filling the picture put a white slab beside the product, so it stands whole on a card. */
+@media (min-width: 768px) {
+  .show-hero[data-framed] .show-picture { z-index: 1; inset: 36px 36px auto auto; width: auto; height: calc(100% - 72px); aspect-ratio: 1; border-radius: 12px; object-position: 50% 50%; -webkit-mask-image: none; mask-image: none; }
+  .show-hero[data-framed] .show-slide::after { background: linear-gradient(90deg, rgb(0 0 0 / 0.62), rgb(0 0 0 / 0.3)); }
+  .show-hero[data-framed] .show-words { inset: auto auto 36px 36px; width: min(46%, 480px); }
+  .show-hero[data-framed] .show-dots { right: 33px; bottom: 2px; }
+}
 /* Scroller and Immersive give the page its own side margins. */
 :is([data-kit-body], [data-im-body]) .show-hero { margin-inline: 0; border-radius: 12px; }
 :is([data-kit-body], [data-im-body]) .show-shelf { margin-inline: 0; padding-inline: 0; scroll-padding-inline: 0; }
