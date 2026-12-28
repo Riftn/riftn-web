@@ -13,7 +13,7 @@ import { Switch } from '@/components/ui/switch';
 import { DebateFace } from '@/components/app/debates/DebateFace';
 import { TIME_LIMITS, createDebate, type DebateSide, type Me, type VolunteerSide } from '@/lib/debates';
 
-const INPUT = 'h-11 w-full rounded-[10px] border border-white/10 bg-white/5 px-3 text-[16px] outline-none placeholder:!opacity-50';
+const INPUT = 'h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-[16px] outline-none placeholder:!opacity-50';
 /** Drawn as a shadow: a flat theme drops the borders of boxes inside a section. */
 const LINE = { boxShadow: 'inset 0 0 0 1px var(--kit-hairline, rgb(255 255 255 / 0.12))' };
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));

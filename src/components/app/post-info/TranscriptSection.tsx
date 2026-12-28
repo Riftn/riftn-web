@@ -370,7 +370,7 @@ export function TranscriptSection({ tokenId, durationSeconds, onSeek }: Props) {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={_copy("copy.2baeddfdc699", { defaultValue: "Search transcript…" })}
-                  className="pl-9 pr-9 h-9 rounded-lg bg-white/5 border-white/10 text-white placeholder:text-white/40"
+                  className="pl-9 pr-9 h-9 rounded-xl bg-white/5 border-white/10 text-white placeholder:text-white/40"
                 />
                 {query && (
                   <button

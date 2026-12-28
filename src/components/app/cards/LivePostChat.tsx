@@ -1418,7 +1418,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
           <MessageSquare className="w-4 h-4 shrink-0 text-zinc-400" aria-hidden="true" />
           <h3 data-stream-chat-title className="min-w-0 truncate text-[17px] font-bold leading-6 text-white">{t('live.streamChat', { defaultValue: 'Stream chat' })}</h3>
           {isOffline && !watchPanel && (
-            <span className="text-xs text-zinc-500 px-2 py-0.5 rounded-full bg-zinc-800">{_copy("copy.a1794783aab7", { defaultValue: "Offline" })}</span>
+            <span className="text-xs text-zinc-400">{_copy("copy.a1794783aab7", { defaultValue: "Offline" })}</span>
           )}
         </div>
         {/* The audience, not the platform. A bare people-icon-plus-number is

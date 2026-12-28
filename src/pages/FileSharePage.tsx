@@ -123,7 +123,7 @@ export default function FileSharePage() {
               title={problemText[problem]}
               action={
                 <form className="flex w-64 flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void load(password); }}>
-                  <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={tx('passwordPlaceholder')} className="h-11 rounded-[10px] px-3 text-[16px] text-white outline-none placeholder:text-zinc-500" style={CHIP} autoFocus />
+                  <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={tx('passwordPlaceholder')} className="h-11 rounded-xl px-3 text-[16px] text-white outline-none placeholder:text-zinc-500" style={CHIP} autoFocus />
                   <button type="submit" data-kit-button="primary" disabled={!password}>{tx('linkOpen')}</button>
                 </form>
               }

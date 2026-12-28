@@ -1854,7 +1854,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
                 onChange={(e) => setSearchQuery(e.target.value)}
                 // Room for the buttons sitting inside the field (28px each).
                 style={{ paddingRight: 8 + 32 * (2 + (phonePill ? 0 : 1) + (fullscreen ? 0 : 1)) }}
-                className="pl-10 bg-white/[0.06] border-0 text-white placeholder:text-zinc-500 rounded-lg"
+                className="pl-10 bg-white/[0.06] border-0 text-white placeholder:text-zinc-500 rounded-xl"
               />
               {/* Refresh and new message sit quietly inside the search field
                   instead of as island squares next to the title. */}

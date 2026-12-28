@@ -52,7 +52,7 @@ export function BuildActivity({ preview = false }: { preview?: boolean }) {
           {a.rows.map(row => <button key={row.id} type="button" title={row.name + ' · ' + units(row.total)}
             aria-label={row.name + ' · ' + units(row.total)} onClick={() => a.open(row)}><Portrait person={row} /></button>)}
         </div> : <>
-          <input placeholder={t('buildActivity.findPerson')} aria-label={t('buildActivity.findPerson')} className="w-full rounded-md border border-white/15 bg-transparent p-2"
+          <input placeholder={t('buildActivity.findPerson')} aria-label={t('buildActivity.findPerson')} className="w-full rounded-xl border border-white/15 bg-transparent p-2"
             value={a.filter} onChange={e => a.setFilter(e.target.value)} />
           <div className="max-h-80 overflow-auto">
             {a.rows.map(row => <button type="button" key={row.id} onClick={() => a.open(row)}

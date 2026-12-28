@@ -26,7 +26,7 @@ export function RichLinkCard({ preview, onRemove }: { preview: RichPreview; onRe
       <a href={preview.url} target="_blank" rel="noopener noreferrer" className="block p-3 text-white hover:bg-white/5" onClick={e => { e.stopPropagation(); reportPostEvent(e.currentTarget.closest('[data-stats-token]')?.getAttribute('data-stats-token'), 'link'); }}>
         <div className="flex items-center gap-2 text-xs text-white/65">
           <span className="font-semibold">{preview.siteName}</span>
-          {data.status && <span className="rounded-full bg-white/10 px-2 py-0.5">{t(statusKeys[data.status])}</span>}
+          {data.status && <span>{t(statusKeys[data.status])}</span>}
           <ExternalLink className="ml-auto mr-5 h-3 w-3 shrink-0" />
         </div>
         <div className="mt-3 flex gap-3">

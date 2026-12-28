@@ -194,7 +194,7 @@ export function MemberActionsDialog({
                     {handle && <span className="text-zinc-500 text-xs">{handle}</span>}
                     <span className="text-zinc-500 text-xs">{roleLabel}</span>
                     {target.custom_title && (
-                      <span className="text-xs text-zinc-400 px-1.5 py-0.5 rounded-full bg-white/[0.08]">
+                      <span className="text-xs text-zinc-400">
                         {target.custom_title}
                       </span>
                     )}

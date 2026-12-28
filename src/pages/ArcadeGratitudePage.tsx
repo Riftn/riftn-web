@@ -14,6 +14,8 @@
  */
 import { GrowingTextarea } from '@/components/ui/growing-field';
 import { ArcadeHead } from '@/components/app/arcade/ArcadeHead';
+import { GameList, arcadePane, gameRow } from '@/components/app/arcade/GameList';
+import { StatusWord } from '@/components/app/StatusWord';
 import { AppState } from '@/components/app/AppState';
 import { GameLoading } from '@/components/app/games/GameLoading';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -127,7 +129,7 @@ function Rules() {
     t('games.gratitude.rule4', { defaultValue: 'Run out of ideas before your turn time is up and they win.' }),
   ];
   return (
-    <div className="rounded-2xl bg-zinc-900 p-4 ring-1 ring-white/[0.06]">
+    <div {...arcadePane} className="rounded-xl bg-zinc-900 p-4">
       <p className="text-sm font-semibold text-white">{t('games.gratitude.howItWorks', { defaultValue: 'How it works' })}</p>
       <ol className="mt-2 flex flex-col gap-2">
         {rules.map((rule, i) => (
@@ -426,21 +428,20 @@ function GameRow({ game, wallet }: { game: GratitudeGame; wallet: string }) {
   const { t } = useTranslation();
   const labels = useComputerLabels();
   const opponent = game.players.find((p) => p.address !== wallet) ?? (game.createdBy?.address === wallet ? game.invitee : game.createdBy);
+  // Each list is named after whose turn it is; a row only says what its list doesn't.
+  const mine = game.createdBy?.address === wallet;
+  const hot = game.status === 'pending' && !!game.invitee && !mine;
   let note = '';
-  let hot = false;
-  if (game.status === 'active') {
-    hot = game.yourTurn;
-    note = game.yourTurn ? t('games.gratitude.rowYourTurn', { defaultValue: 'Your turn' }) : t('games.gratitude.rowTheirTurn', { defaultValue: 'Their turn' });
-  } else if (game.status === 'pending') {
-    hot = game.createdBy?.address !== wallet;
-    note = hot ? t('games.gratitude.rowInvite', { defaultValue: 'Wants to play' }) : t('games.gratitude.rowSent', { defaultValue: 'Invite sent' });
+  if (game.status === 'pending') {
+    if (hot) note = t('games.gratitude.rowInvite', { defaultValue: 'Wants to play' });
+    else if (mine) note = t('games.gratitude.rowSent', { defaultValue: 'Invite sent' });
   } else if (game.status === 'finished') {
     note = game.winner?.address === wallet ? t('games.gratitude.rowWon', { defaultValue: 'You won' }) : t('games.gratitude.rowLost', { defaultValue: 'You lost' });
-  } else {
+  } else if (game.status !== 'active') {
     note = t('games.gratitude.rowClosed', { defaultValue: 'Not played' });
   }
   return (
-    <Link to={`/arcade/gratitude?game=${game.id}`} className="flex items-center gap-3 rounded-2xl bg-zinc-900 px-4 py-3 ring-1 ring-white/[0.06] transition-colors hover:ring-white/20">
+    <Link to={`/arcade/gratitude?game=${game.id}`} className={gameRow}>
       <Face player={opponent} size="h-9 w-9" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-white">{opponent ? labels.who(game, opponent, wallet) : t('games.gratitude.anyone', { defaultValue: 'Open to anyone' })}</p>
@@ -448,12 +449,7 @@ function GameRow({ game, wallet }: { game: GratitudeGame; wallet: string }) {
           {game.lastLine ? `#${formatCount(game.lineCount)} ${game.lastLine.text}` : labels.subtitle(game)}
         </p>
       </div>
-      <span
-        className={hot ? 'shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-white' : 'shrink-0 text-xs text-zinc-400'}
-        style={hot ? { background: 'color-mix(in srgb, var(--tint-accent, rgb(161 161 170)) 34%, transparent)', boxShadow: `inset 0 0 0 1px ${ACCENT}` } : undefined}
-      >
-        {note}
-      </span>
+      {note && <StatusWord tone={hot ? 'wait' : 'plain'}>{note}</StatusWord>}
     </Link>
   );
 }
@@ -506,8 +502,8 @@ function Lobby({ wallet }: { wallet: string }) {
 
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-start">
-      <div className="flex min-w-0 flex-1 flex-col gap-6">
-        <section className="rounded-2xl bg-zinc-900 p-4 ring-1 ring-white/[0.06]">
+      <div data-edge-sections className="flex min-w-0 flex-1 flex-col gap-6">
+        <section {...arcadePane} className="rounded-xl bg-zinc-900 p-4">
           <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-white"><Mail className="h-4 w-4" />{t('games.gratitude.newGame', { defaultValue: 'New game' })}</h2>
           <div role="tablist" className="mb-3 grid grid-cols-2 gap-1 rounded-[10px] bg-zinc-800 p-1" data-gratitude-mode>
             {(['friend', 'computer'] as const).map((m) => (
@@ -569,16 +565,13 @@ function Lobby({ wallet }: { wallet: string }) {
 
         {isLoading ? <PageRowsLoading rows={3} round className="py-2" /> : null}
         {sections.map(([title, list]) => (list.length ? (
-          <section key={title} className="flex flex-col gap-2">
-            <h2 className="text-sm font-medium text-zinc-400">{title}</h2>
-            {list.map((g) => <GameRow key={g.id} game={g} wallet={wallet} />)}
-          </section>
+          <GameList key={title} title={title}>{list.map((g) => <GameRow key={g.id} game={g} wallet={wallet} />)}</GameList>
         ) : null))}
         {isError && !data ? <div data-scene-pane><LoadFailed onRetry={refetch} /></div> : !isLoading && !games.length && !(data?.open ?? []).length ? (
           <p data-scene-pane className="py-4 text-center text-sm text-zinc-500">{t('games.gratitude.empty2', { defaultValue: 'No games yet' })}</p>
         ) : null}
       </div>
-      <div className="w-full md:w-72"><Rules /></div>
+      <div data-edge-sections className="w-full md:w-72"><Rules /></div>
     </div>
   );
 }
@@ -618,14 +611,14 @@ export default function ArcadeGratitudePage() {
         ) : wallet ? (
           <Lobby wallet={wallet} />
         ) : (
-          <div className="flex flex-col gap-4 md:flex-row md:items-start">
-            <div className="flex flex-1 flex-col items-center gap-3 rounded-2xl bg-zinc-900 px-4 py-14 text-center ring-1 ring-white/[0.06]">
+          <div data-edge-sections className="flex flex-col gap-4 md:flex-row md:items-start">
+            <div {...arcadePane} className="flex flex-1 flex-col items-center gap-3 rounded-xl bg-zinc-900 px-4 py-14 text-center">
               <p className="text-sm text-zinc-400">{t('games.signInToPlay', { defaultValue: 'Sign in to play with friends.' })}</p>
               <button type="button" onClick={() => void connect()} className="inline-flex min-h-11 items-center justify-center rounded-[10px] bg-white px-5 text-sm font-semibold text-black">
                 {t('games.signIn', { defaultValue: 'Sign in' })}
               </button>
             </div>
-            <div className="w-full md:w-72"><Rules /></div>
+            <div data-edge-sections className="w-full md:w-72"><Rules /></div>
           </div>
         )}
       </div>

@@ -45,7 +45,7 @@ export function ArcadeSubmissionForm({ onClose }: Props) {
     }
   }
 
-  const field = 'w-full rounded-lg border border-input bg-background px-3 py-2.5 text-base text-white placeholder:text-muted-foreground focus:outline-none md:text-sm';
+  const field = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-base text-white placeholder:text-muted-foreground focus:outline-none md:text-sm';
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>

@@ -1098,7 +1098,7 @@ export function FollowersListDrawer({
               placeholder={groups.length >= MAX_GROUPS ? t('follow.groupLimitReached') : t('network.newListName', 'New list name')}
               disabled={groups.length >= MAX_GROUPS}
               aria-label={t('network.newListName', 'New list name')}
-              className="h-10 min-w-0 flex-1 rounded-[10px] border border-white/10 bg-white/[0.05] px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 disabled:opacity-45 md:text-sm"
+              className="h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 disabled:opacity-45 md:text-sm"
             />
             <Button
               size="sm"
@@ -1174,7 +1174,7 @@ export function FollowersListDrawer({
                 onKeyDown={(e) => { if (e.key === 'Enter' && renameDraft.trim()) { renameGroup(group.id, renameDraft); close(); } }}
                 maxLength={MAX_GROUP_NAME}
                 aria-label={t('network.rename', 'Rename')}
-                className="h-10 min-w-0 flex-1 rounded-[10px] border border-white/10 bg-white/[0.05] px-3 text-[16px] text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 md:text-sm"
+                className="h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-[16px] text-white focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 md:text-sm"
               />
               <Button size="sm" disabled={!renameDraft.trim()} onClick={() => { renameGroup(group.id, renameDraft); close(); }} className="h-10 shrink-0 rounded-[10px] px-4">
                 {t('network.rename', 'Rename')}
@@ -1218,7 +1218,7 @@ export function FollowersListDrawer({
           placeholder={groups.length >= MAX_GROUPS ? t('follow.groupLimitReached') : t('network.newListName', 'New list name')}
           disabled={groups.length >= MAX_GROUPS}
           aria-label={t('network.newListName', 'New list name')}
-          className="h-10 min-w-0 flex-1 rounded-[10px] border border-white/10 bg-white/[0.05] px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 disabled:opacity-45 md:text-sm"
+          className="h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/[0.05] px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 disabled:opacity-45 md:text-sm"
         />
         <Button size="sm" disabled={!newListName.trim() || groups.length >= MAX_GROUPS} onClick={createList} className="h-10 shrink-0 rounded-[10px] px-4">
           {t('network.createList', 'Create')}
@@ -1415,7 +1415,7 @@ export function FollowersListDrawer({
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={immersiveNetwork && !inListView ? t('common.search', 'Search') : inListView ? t('network.searchList', 'Search this list') : t('network.searchPlaceholder', 'Search people')}
                 aria-label={inListView ? t('network.searchList', 'Search this list') : t('network.searchPlaceholder', 'Search people')}
-                className="h-10 w-full rounded-[10px] border border-white/10 bg-white/[0.05] pl-9 pr-8 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 md:text-sm [&::-webkit-search-cancel-button]:hidden"
+                className="h-10 w-full rounded-xl border border-white/10 bg-white/[0.05] pl-9 pr-8 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 md:text-sm [&::-webkit-search-cancel-button]:hidden"
               />
               {searchQuery && (
                 <button

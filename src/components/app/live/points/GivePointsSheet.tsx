@@ -135,7 +135,7 @@ export function GivePointsSheet({ open, onOpenChange, streamId, balance, dailyCa
                 value={amount || ''}
                 aria-label={t('livePoints.give.howMany')}
                 onChange={(e) => setAmount(Math.max(0, Math.round(Number(e.target.value) || 0)))}
-                className="h-[34px] w-24 rounded-lg border-white/10 bg-white/5 text-sm tabular-nums text-white"
+                className="h-[34px] w-24 rounded-xl border-white/10 bg-white/5 text-sm tabular-nums text-white"
               />
             </div>
             <p className="mt-1.5 text-xs text-zinc-500">{t('livePoints.give.limitNote', { cap: formatCount(dailyCap) })}</p>

@@ -212,7 +212,7 @@ export function CoStreamHostPanel({ co, className }: { co: UseCoStreamHost; clas
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('costream.searchPlaceholder', { defaultValue: 'Invite by username' })}
-          className="h-9 w-full rounded-lg border border-white/15 bg-white/5 px-3 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/30"
+          className="h-9 w-full rounded-xl border border-white/15 bg-white/5 px-3 text-xs text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/30"
         />
         {loading && <Loader2 className="mx-auto h-4 w-4 animate-spin text-white/60" />}
         {results.map((user) => (

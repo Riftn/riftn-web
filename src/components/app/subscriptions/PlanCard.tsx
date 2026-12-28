@@ -166,12 +166,12 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
           {/* A creator's own drafts read as unfinished at a glance, so scanning
               the tab shows which plans still need a step to become real. */}
           {isOwner && !published && (
-            <span className="px-2 py-1 rounded-lg bg-white/10 border border-white/15 text-white/60 text-xs font-medium">
+            <span className="text-zinc-400 text-xs">
               {t('subscriptions.draft')}
             </span>
           )}
           {isSubscribed && (
-            <span className="px-2 py-1 rounded-lg bg-white/10 border border-white/15 text-white text-xs font-medium">
+            <span className="text-white text-xs">
               {t('subscriptions.subscribed')}
             </span>
           )}

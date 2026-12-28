@@ -1488,7 +1488,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
                     maxLength={5000}
                     rows={1}
                     disabled={isSavingEdit}
-                    className="w-[28rem] max-w-full text-sm text-white bg-white/[0.08] border border-white/20 rounded-lg px-3 py-1.5 outline-none resize-none disabled:opacity-60"
+                    className="w-[28rem] max-w-full text-sm text-white bg-white/[0.08] border border-white/20 rounded-xl px-3 py-1.5 outline-none resize-none disabled:opacity-60"
                   />
                   <div className="flex items-center gap-2 justify-end">
                     <button

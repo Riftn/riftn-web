@@ -195,7 +195,7 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setNaming(null); } }}
         placeholder={t('savedFolders.folderName', { defaultValue: 'Folder name' })}
-        className="h-11 w-full min-w-0 rounded-[10px] border border-white/15 bg-white/[0.06] px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none sm:text-sm"
+        className="h-11 w-full min-w-0 rounded-xl border border-white/15 bg-white/[0.06] px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none sm:text-sm"
       />
       <div className="grid grid-cols-2 gap-2">
         {/* Same markup as the page kit's KitButton. */}

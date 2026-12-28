@@ -71,6 +71,7 @@ import { StageScreenShare } from '@/components/app/spaces/StageScreenShare';
 import { StageRadioNowPlaying } from '@/components/app/spaces/StageRadioNowPlaying';
 import { StageChat } from '@/components/app/spaces/StageChat';
 import { KitButton, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
+import { StatusWord } from '@/components/app/StatusWord';
 import { isMissing } from '@/lib/missing';
 import { StageTranscriptDrawer } from '@/components/app/spaces/StageTranscriptDrawer';
 import { StageRecordingLanguage } from '@/components/app/stages/StageRecordingLanguage';
@@ -342,23 +343,18 @@ export default function StageDeepLinkPage() {
         <div data-stage-surface data-page-bento className="relative w-full overflow-hidden rounded-xl bg-zinc-900">
           <StageCoverArt src={stage.cover_image_url} title={stage.title} stage={stage} />
           <div data-stage-body className="relative p-4 sm:p-6">
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/10">
-                <CalendarDays className="w-3 h-3 text-zinc-300" />
-                <span className="text-zinc-300 text-[11px] font-medium">
-                  {isOverdue ? _copy("copy.c1c8f6c1d828", { defaultValue: "Starting soon" }) : _copy("copy.2f7e24392d9c", { defaultValue: "Upcoming stage" })}
-                </span>
-              </div>
+            <div className="flex items-start justify-between gap-3">
+              <h1 className="min-w-0 text-white text-xl font-semibold">{stage.title}</h1>
               <AllStagesLink />
             </div>
-
-            <h1 className="text-white text-xl font-semibold">{stage.title}</h1>
 
             {startsAt && (
               <p className="text-zinc-300 text-sm mt-2 flex items-center gap-1.5">
                 <CalendarDays className="w-4 h-4 shrink-0" />
                 {format(startsAt, 'EEEE, d MMMM · h:mm a')}
-                {!isOverdue && (
+                {isOverdue ? (
+                  <StatusWord tone="wait">{_copy("copy.c1c8f6c1d828", { defaultValue: "Starting soon" })}</StatusWord>
+                ) : (
                   <span className="text-zinc-500">{_copy("copy.1345f685c721", { defaultValue: "· in " })}{formatDistanceToNowStrict(startsAt)}</span>
                 )}
               </p>
@@ -503,19 +499,13 @@ export default function StageDeepLinkPage() {
         <div data-stage-surface data-page-bento className="relative w-full overflow-hidden rounded-xl bg-zinc-900">
           <StageCoverArt src={stage.cover_image_url} title={stage.title} stage={stage} />
           <div data-stage-body className="relative p-4 sm:p-6">
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/10">
-                <Clock className="w-3 h-3 text-zinc-400" />
-                <span className="text-zinc-400 text-[11px] font-medium">{t('stages.ended')}</span>
-              </div>
+            <div className="flex items-start justify-between gap-3">
+              <h1 className="min-w-0 text-white text-xl font-semibold">{stage.title}</h1>
               <AllStagesLink />
             </div>
 
-            <h1 className="text-white text-xl font-semibold">{stage.title}</h1>
-
             {endedAt && (
               <p className="text-zinc-400 text-sm mt-2">{_copy("copy.28348a7f1d16", { defaultValue: "Aired " })}{format(endedAt, 'EEEE, d MMMM · h:mm a')}
-                <span className="text-zinc-500"> · {formatDistanceToNowStrict(endedAt)}{_copy("copy.eb04b4470ed5", { defaultValue: " ago" })}</span>
               </p>
             )}
 
@@ -635,50 +625,38 @@ export default function StageDeepLinkPage() {
                     Transcript and Share it had room for "Origi…" and no more. */}
                 <div className="flex flex-wrap gap-2 mt-4">
                   <StageRecordingLanguage space={stage} className="max-sm:basis-full" />
-                  <button
-                    onClick={() => setTranscriptOpen(true)}
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors"
-                  >
-                    <FileText className="w-4 h-4" />{_copy("copy.721164f0dc70", { defaultValue: "Transcript" })}</button>
-                  <button
-                    onClick={() => setShareOpen(true)}
-                    title={t('stages.shareStage')}
-                    aria-label={t('stages.shareStage')}
-                    className="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-colors"
-                  >
-                    <Share2 className="w-4 h-4" />
-                  </button>
+                  <KitButton variant="quiet" onClick={() => setTranscriptOpen(true)}>
+                    <FileText className="w-4 h-4" />{_copy("copy.721164f0dc70", { defaultValue: "Transcript" })}
+                  </KitButton>
+                  <KitButton variant="quiet" onClick={() => setShareOpen(true)}>
+                    <Share2 className="w-4 h-4" />{_copy("copy.29887a5ff984", { defaultValue: "Share" })}
+                  </KitButton>
+                  {isHost && (
+                    <KitButton variant="quiet" data-stage-delete className="text-red-400" disabled={deleting} onClick={handleDeleteStage}>
+                      {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                      {t('stages.deleteStage')}
+                    </KitButton>
+                  )}
                 </div>
               </>
             ) : (
-              <div className="flex gap-2 mt-5">
+              <div className="flex flex-wrap gap-2 mt-5">
                 {/* A stage can end without a recording — the host blocked the
                     mic prompt, or the upload failed. Say so rather than
                     offering a play button that cannot play. */}
-                <p className="flex-1 self-center text-zinc-500 text-sm">{_copy("copy.95d7e57df30a", { defaultValue: "This stage wasn't recorded." })}</p>
-                <button
-                  onClick={() => setShareOpen(true)}
-                  title={t('stages.shareStage')}
-                  aria-label={t('stages.shareStage')}
-                  className="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-colors"
-                >
-                  <Share2 className="w-4 h-4" />
-                </button>
+                <p className="basis-full text-zinc-500 text-sm">{_copy("copy.95d7e57df30a", { defaultValue: "This stage wasn't recorded." })}</p>
+                <KitButton variant="quiet" onClick={() => setShareOpen(true)}>
+                  <Share2 className="w-4 h-4" />{_copy("copy.29887a5ff984", { defaultValue: "Share" })}
+                </KitButton>
+                {isHost && (
+                  <KitButton variant="quiet" data-stage-delete className="text-red-400" disabled={deleting} onClick={handleDeleteStage}>
+                    {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                    {t('stages.deleteStage')}
+                  </KitButton>
+                )}
               </div>
             )}
 
-            {isHost && (
-              <button
-                type="button"
-                data-stage-delete
-                onClick={handleDeleteStage}
-                disabled={deleting}
-                className="mt-3 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-sm font-medium transition-colors disabled:opacity-50"
-              >
-                {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
-                {t('stages.deleteStage')}
-              </button>
-            )}
             {confirmDialog}
           </div>
         </div>

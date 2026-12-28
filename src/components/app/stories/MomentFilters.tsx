@@ -177,7 +177,7 @@ export function FilterMaker({ draft, onChange, onSaved, onCancel }: {
         maxLength={40}
         placeholder={t('madeFilters.namePlaceholder', { defaultValue: 'Name it (for example: Summer gala)' })}
         aria-label={t('madeFilters.name', { defaultValue: 'Filter name' })}
-        className="h-11 rounded-[10px] bg-white/10 px-3 text-[16px] text-white placeholder:text-white/60 outline-none"
+        className="h-11 rounded-xl bg-white/10 px-3 text-[16px] text-white placeholder:text-white/60 outline-none"
       />
       {SLIDERS.map(({ key, label, tKey }) => {
         const [min, max] = LOOK_RANGES[key];

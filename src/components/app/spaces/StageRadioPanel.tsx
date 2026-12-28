@@ -467,7 +467,7 @@ export function StageRadioPanel() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={t('stages.searchStations')}
-                  className="h-9 rounded-lg pl-9 text-sm"
+                  className="h-9 rounded-xl pl-9 text-sm"
                 />
               </div>
 

@@ -622,7 +622,7 @@ const FeatureCard = walledRow(function FeatureCard({
             maxLength={280}
             autoFocus
             placeholder={_copy("copy.3d024b567634", { defaultValue: "Short reason people will see" })}
-            className="bg-zinc-800/50 border-white/10 text-white rounded-lg text-sm"
+            className="bg-zinc-800/50 border-white/10 text-white rounded-xl text-sm"
           />
           <div className="flex gap-2">
             <Button size="sm" variant="glass" onClick={saveNotFeasible} disabled={statusMutation.isPending}>
@@ -643,7 +643,7 @@ const FeatureCard = walledRow(function FeatureCard({
                 value={editTitle}
                 onChange={(e) => setEditTitle(e.target.value)}
                 maxLength={100}
-                className="bg-zinc-800/50 border-white/10 text-white rounded-lg text-sm"
+                className="bg-zinc-800/50 border-white/10 text-white rounded-xl text-sm"
               />
             </div>
             <div>
@@ -653,7 +653,7 @@ const FeatureCard = walledRow(function FeatureCard({
                 onChange={(e) => setEditDescription(e.target.value)}
                 maxLength={editDescriptionLimit}
                 rows={3}
-                className="w-full bg-zinc-800/50 border border-white/10 text-white rounded-lg text-sm p-2.5 resize-none focus:outline-none focus:ring-1 focus:ring-white/20"
+                className="w-full bg-zinc-800/50 border border-white/10 text-white rounded-xl text-sm p-2.5 resize-none focus:outline-none focus:ring-1 focus:ring-white/20"
               />
             </div>
             <div>
@@ -746,7 +746,7 @@ const FeatureCard = walledRow(function FeatureCard({
           awaitingPick={awaitingPick}
           onPick={() => setShowComments(true)}
           categoryChip={
-          <span className="text-zinc-300 text-[11px] font-medium px-2 py-0.5 rounded-lg bg-gradient-to-br from-white/15 via-white/8 to-white/3 backdrop-blur-xl border border-white/20 shadow-[0_2px_8px_rgba(0,0,0,0.15),inset_0_1px_0_rgba(255,255,255,0.3)]">
+          <span className="text-zinc-400 text-xs">
             {CATEGORY_LABELS[feature.category]}
           </span>
           }
@@ -1085,11 +1085,11 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
       <details className="mt-2 text-xs text-zinc-400" open={initialCategory === 'bug_fix' ? true : undefined}>
         <summary className="cursor-pointer py-1">{t('features.promptDetails', 'Optional details')}</summary>
         <fieldset disabled={submitMutation.isPending} className="grid gap-3 mt-2">
-          <label>{t('features.titleLabel')}<Input className="mt-1 bg-zinc-800 border-white/15 text-white placeholder:text-zinc-500 rounded-lg" value={title} maxLength={100} onChange={e => setTitle(e.target.value)} /></label>
+          <label>{t('features.titleLabel')}<Input className="mt-1 bg-zinc-800 border-white/15 text-white placeholder:text-zinc-500 rounded-xl" value={title} maxLength={100} onChange={e => setTitle(e.target.value)} /></label>
           <label>{t('features.categoryLabel')}<select value={category} onChange={e => setCategory(e.target.value as FeatureCategory)} className="block w-full mt-1">
             {CATEGORIES.filter(c => c.id !== 'all').map(cat => <option key={cat.id} value={cat.id}>{t(cat.labelKey)}</option>)}
           </select></label>
-          <label>{t('features.promptDevice', 'Device & OS (for bugs)')}<Input className="mt-1 bg-zinc-800 border-white/15 text-white placeholder:text-zinc-500 rounded-lg" value={deviceDetails} maxLength={300} onChange={e => setDeviceDetails(e.target.value)} /></label>
+          <label>{t('features.promptDevice', 'Device & OS (for bugs)')}<Input className="mt-1 bg-zinc-800 border-white/15 text-white placeholder:text-zinc-500 rounded-xl" value={deviceDetails} maxLength={300} onChange={e => setDeviceDetails(e.target.value)} /></label>
         </fieldset>
       </details>
     </section>
@@ -1670,7 +1670,7 @@ function BuildBoard() {
                 {TabIcon && <TabIcon aria-hidden="true" className="w-3.5 h-3.5 shrink-0 max-[399px]:hidden" />}
                 <span>{label}</span>
                 {count > 0 && (
-                  <span className="shrink-0 rounded-md bg-white/10 px-1 py-0.5 text-[11px] font-semibold leading-4 text-white/70 sm:px-1.5">
+                  <span className="shrink-0 text-xs leading-4 opacity-60">
                     {formatCount(count)}
                   </span>
                 )}
@@ -1758,7 +1758,7 @@ function BuildBoard() {
                     >
                       <span className="relative z-10">{_copy("copy.2ab63e6ced90", { defaultValue: "Not feasible" })}</span>
                       {notFeasibleCount > 0 && (
-                        <span className="relative z-10 text-[11px] leading-4 bg-white/10 text-white/70 px-1.5 py-0.5 rounded-md font-semibold">
+                        <span className="relative z-10 text-xs leading-4 opacity-60">
                           {formatCount(notFeasibleCount)}
                         </span>
                       )}

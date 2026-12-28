@@ -167,7 +167,7 @@ export function StreamerLevelCard({ address, className }: StreamerLevelCardProps
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {data.currentStreakWeeks > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11px] text-white/90">
+            <span className="inline-flex items-center gap-1 text-xs text-zinc-400">
               <Flame className="w-3 h-3" />
               {t('live.progress.streak', { count: data.currentStreakWeeks })}
             </span>

@@ -83,13 +83,13 @@ export default function WorkPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('work.searchPlaceholder')}
-              className="w-full pl-10 pr-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none"
+              className="w-full pl-10 pr-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none"
             />
           </div>
           <select
             value={currency}
             onChange={(e) => setCurrency(e.target.value as WorkCurrency | 'all')}
-            className="px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white focus:outline-none"
+            className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none"
           >
             <option value="all">{t('work.allCurrencies')}</option>
             <option value="DHB">{tokensWord()}</option>
@@ -98,7 +98,7 @@ export default function WorkPage() {
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as typeof sort)}
-            className="px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white focus:outline-none"
+            className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none"
           >
             <option value="newest">{t('work.sortNewest')}</option>
             <option value="highest_pay">{t('work.sortHighestPay')}</option>

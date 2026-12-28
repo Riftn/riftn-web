@@ -82,7 +82,7 @@ export function PetCard({ pet, own = false, className, onHide }: { pet: StreamPe
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <span className="truncate text-base font-semibold text-white">{pet.name}</span>
-            <span className="rounded-lg border border-white/15 bg-white/[0.06] px-2 py-0.5 text-[11px] text-white/80">
+            <span className="text-xs text-zinc-400">
               {t(`streamPet.stage.${pet.stage}`)}
             </span>
             {onHide && (

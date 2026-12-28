@@ -305,7 +305,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
             <select
               value={category}
               onChange={e => setCategory(e.target.value)}
-              className="bg-white/5 border border-white/10 rounded-lg text-white text-sm px-3 py-2"
+              className="bg-white/5 border border-white/10 rounded-xl text-white text-sm px-3 py-2"
             >
               <option value="">{t('superpowers.pickCategory')}</option>
               {categories.map(c => (

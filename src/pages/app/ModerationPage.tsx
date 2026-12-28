@@ -70,7 +70,7 @@ function YourBan({ overview }: { overview: ModerationOverview }) {
             onChange={(e) => setText(e.target.value)}
             placeholder={tx('appealPlaceholder')}
             rows={4}
-            className="mt-2 w-full resize-y rounded-[10px] bg-transparent px-3 py-2.5 text-[16px] leading-snug text-white outline-none sm:text-[14px]"
+            className="mt-2 w-full resize-y rounded-xl bg-transparent px-3 py-2.5 text-[16px] leading-snug text-white outline-none sm:text-[14px]"
             style={CHIP_STYLE}
           />
           <div className="mt-2 flex items-center justify-between gap-3">

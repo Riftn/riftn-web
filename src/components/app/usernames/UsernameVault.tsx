@@ -156,7 +156,7 @@ function VaultRow({
         </div>
 
         {listed && (
-          <span className="shrink-0 rounded-lg border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] text-white flex items-center gap-1">
+          <span className="shrink-0 text-xs text-white flex items-center gap-1">
             <Tag className="w-3 h-3" />$
             {holding.listing!.priceUsd.toLocaleString(undefined, {
               minimumFractionDigits: 2,

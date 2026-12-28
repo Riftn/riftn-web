@@ -534,7 +534,7 @@ export default function MyFilesPage() {
 
       <FilesSheet open={folderOpen} onOpenChange={setFolderOpen} title={tx('newFolder')}>
         <form onSubmit={(e) => { e.preventDefault(); void createFolder(); }}>
-          <input autoFocus value={folderName} onChange={(e) => setFolderName(e.target.value)} placeholder={tx('folderName')} maxLength={120} className="h-11 w-full rounded-[10px] px-3 text-[16px] text-white outline-none placeholder:text-zinc-500" style={CHIP} />
+          <input autoFocus value={folderName} onChange={(e) => setFolderName(e.target.value)} placeholder={tx('folderName')} maxLength={120} className="h-11 w-full rounded-xl px-3 text-[16px] text-white outline-none placeholder:text-zinc-500" style={CHIP} />
           <button type="submit" data-kit-button="primary" className="mt-4 w-full" disabled={!folderName.trim()}>{tx('create')}</button>
         </form>
       </FilesSheet>
@@ -630,7 +630,7 @@ export default function MyFilesPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={tx('search')}
-          className="h-10 w-full rounded-[10px] px-3 text-[16px] text-white outline-none placeholder:text-zinc-500"
+          className="h-10 w-full rounded-xl px-3 text-[16px] text-white outline-none placeholder:text-zinc-500"
           style={CHIP}
         />
       ) : null}
@@ -1015,7 +1015,7 @@ function RenameSheet({ target, onClose, onDone }: { target: { kind: 'file' | 'fo
           onDone();
         } catch (err) { toast.error(errorText(tx, err)); }
       }}>
-        <input autoFocus value={name} onChange={(e) => setName(e.target.value)} className="h-11 w-full rounded-[10px] px-3 text-[16px] text-white outline-none" style={CHIP} />
+        <input autoFocus value={name} onChange={(e) => setName(e.target.value)} className="h-11 w-full rounded-xl px-3 text-[16px] text-white outline-none" style={CHIP} />
         <button type="submit" data-kit-button="primary" className="mt-4 w-full" disabled={!name.trim()}>{tx('save')}</button>
       </form>
     </FilesSheet>

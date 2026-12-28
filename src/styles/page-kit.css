@@ -166,6 +166,8 @@ html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-
   background: var(--kit-primary-bg);
   color: var(--kit-primary-ink);
 }
+/* The one that deletes stays red. */
+html:not([data-theme='light'], [data-system-tone='light']) [data-kit-button='quiet'].text-red-400:not(#_):not(#_) { color: #f87171; }
 /* The one thing most people came to the picture preview for: on the glass themes
    the plain primary is the same glass as the button beside it. */
 html[data-theme] [data-post-shot-actions] > [data-kit-button='primary']:not(#_):not(#_):not(#_) {

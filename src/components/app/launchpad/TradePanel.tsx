@@ -43,7 +43,7 @@ export function TradePanel({ token }: { token: LaunchpadToken }) {
         {t('launchpad.amountIn', { symbol: side === 'buy' ? tokenLabel() : token.symbol })}
         <input value={amount} onChange={e => setAmount(e.target.value.replace(/,/g, '.').replace(/[^0-9.]/g, ''))}
           inputMode="decimal" placeholder="0.00"
-          className="mt-1 w-full rounded-lg bg-white/5 border border-white/10 px-3 py-2.5 text-white text-lg font-semibold focus:outline-none" />
+          className="mt-1 w-full rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 text-white text-lg font-semibold focus:outline-none" />
       </label>
       <div className="grid grid-cols-4 gap-2">
         {['1', '10', '100', '1000'].map(v => (

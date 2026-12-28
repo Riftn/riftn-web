@@ -2186,7 +2186,7 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
           </div>
         )}
         {isFollowRequest && followRequestRejected && (
-          <span className="text-xs font-medium mt-2 inline-block px-2 py-1 rounded-lg text-zinc-500 bg-zinc-800/50">
+          <span className="text-xs mt-2 inline-block text-zinc-400">
             {_copy("copy.5bf903ccf3b7", { defaultValue: "Rejected" })}
           </span>
         )}
@@ -2205,7 +2205,7 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
           </div>
         )}
         {isModerationDecision && appealRef && (
-          <span className="text-xs font-medium mt-2 inline-block px-2 py-1 rounded-lg text-zinc-400 bg-zinc-800/50">{_copy("copy.0c243417b8de", { defaultValue: "Appeal sent · " })}{appealRef}
+          <span className="text-xs mt-2 inline-block text-zinc-400">{_copy("copy.0c243417b8de", { defaultValue: "Appeal sent · " })}{appealRef}
           </span>
         )}
         {isModerationDecision && (
@@ -3249,7 +3249,7 @@ function CommunityRequestButtons({ slug, target, wallet, onAccepted }: {
   };
   if (state === 'rejected') {
     return (
-      <span className="text-xs font-medium mt-2 inline-block px-2 py-1 rounded-lg text-zinc-500 bg-zinc-800/50">
+      <span className="text-xs mt-2 inline-block text-zinc-400">
         {_translateCopy("copy.5bf903ccf3b7", { defaultValue: "Rejected" })}
       </span>
     );

@@ -103,7 +103,7 @@ export function ProfileFilterPanel({ filters, onChange, onReset, showPostType, d
             onChange={(e) => setCategorySearch(e.target.value)}
             placeholder={t('filters.searchCategories')}
             aria-label={t('filters.searchCategories')}
-            className="w-full px-3 py-1.5 rounded-lg text-xs bg-zinc-800 text-zinc-200 placeholder-zinc-500 border border-zinc-700 focus:outline-none transition-colors mb-1"
+            className="w-full px-3 py-1.5 rounded-xl text-xs bg-zinc-800 text-zinc-200 placeholder-zinc-500 border border-zinc-700 focus:outline-none transition-colors mb-1"
           />
           <div className="relative">
             <GlassFilterRow
