@@ -1,22 +1,13 @@
-import { lazy, Suspense, useState, type CSSProperties, type ReactNode, type SVGProps, type SyntheticEvent } from 'react';
+import { lazy, Suspense, useState, type CSSProperties, type ReactNode, type SyntheticEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useInlineBadgeFont } from '@/hooks/use-inline-badge-font';
-import { useIsPremium } from '@/hooks/use-premium-status';
-import { BADGE_TAP_AREA, BADGE_TAP_LINE, PREMIUM_TICK_PATHS, nameBadgeHeight } from '@/lib/name-badge-layout';
+import { usePremiumLook } from '@/hooks/use-premium-status';
+import { BADGE_TAP_AREA, BADGE_TAP_LINE, nameBadgeHeight, type PremiumLook } from '@/lib/name-badge-layout';
 import { cn } from '@/lib/utils';
+import { PremiumArt } from './PremiumArt';
 
 const PremiumNote = lazy(() => import('./PremiumNote'));
 const PremiumSheet = lazy(() => import('./PremiumPicker'));
-
-/** The blue tick itself. Its colours are fixed, so it reads the same in every theme. */
-export function PremiumTick(props: SVGProps<SVGSVGElement>) {
-  return (
-    <svg viewBox="0.5 0.5 23 23" fill="none" aria-hidden {...props}>
-      <path d={PREMIUM_TICK_PATHS.seal} fill="#1d6ff0" />
-      <path d={PREMIUM_TICK_PATHS.check} stroke="#fffffe" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 interface PremiumMarkProps {
   address?: string | null;
@@ -28,16 +19,17 @@ interface PremiumMarkProps {
 }
 
 /**
- * The blue tick beside a paying member's name; a tap says what it is. Wraps the
+ * The blue tick or the crown beside a paying member's name; a tap says what it is. Wraps the
  * animal badge, which shows for everyone else: a name carries one or the other.
  * Pages use NameBadge, which holds both.
  */
 export function PremiumMark({ address, children, ...look }: PremiumMarkProps) {
-  return useIsPremium(address) ? <Mark {...look} /> : <>{children}</>;
+  const worn = usePremiumLook(address);
+  return worn ? <Mark worn={worn} {...look} /> : <>{children}</>;
 }
 
 /** Stands exactly where BadgeIcon would: same height, same line. */
-function Mark({ artworkSize, cardTarget }: Pick<PremiumMarkProps, 'artworkSize' | 'cardTarget'>) {
+function Mark({ worn, artworkSize, cardTarget }: { worn: PremiumLook } & Pick<PremiumMarkProps, 'artworkSize' | 'cardTarget'>) {
   const { t } = useTranslation();
   const anchor = useInlineBadgeFont();
   // The note only mounts once the tick has been tapped: a chat draws hundreds of these.
@@ -45,7 +37,7 @@ function Mark({ artworkSize, cardTarget }: Pick<PremiumMarkProps, 'artworkSize' 
   const [plans, setPlans] = useState<boolean | null>(null);
   const side = artworkSize ?? nameBadgeHeight();
   const box: CSSProperties = { display: 'inline-block', position: 'relative', width: side, height: side, lineHeight: 0, verticalAlign: 'baseline' };
-  const art = <PremiumTick className="absolute inset-0 h-full w-full" />;
+  const art = <PremiumArt look={worn} className="absolute inset-0 h-full w-full" />;
   const label = t('premiumPlan.member', 'Premium member');
   // Most names sit inside a row or link of their own, which must not open too.
   const toggle = (event: SyntheticEvent) => {
@@ -72,7 +64,7 @@ function Mark({ artworkSize, cardTarget }: Pick<PremiumMarkProps, 'artworkSize' 
       </span>
       {open !== null && (
         <Suspense fallback={null}>
-          <PremiumNote open={open} onOpenChange={setOpen} anchor={anchor} onMore={() => setPlans(true)} />
+          <PremiumNote look={worn} open={open} onOpenChange={setOpen} anchor={anchor} onMore={() => setPlans(true)} />
         </Suspense>
       )}
       {plans !== null && (

@@ -11,7 +11,7 @@ import { getPremiumAmong } from '@/lib/api/dehub/premium';
 import { getAccountSummariesByUsernames } from '@/lib/api/dehub/users';
 import { formatCount } from '@/lib/format-count';
 import { buildAvatarUrl } from '@/lib/media-url';
-import { PREMIUM_TICK_SVG } from '@/lib/name-badge-layout';
+import { premiumMarkUrl, type PremiumLook } from '@/lib/name-badge-layout';
 import { getBadgeUrl, parseBadgeLock, type BadgeLock } from '@/lib/staking-badges';
 import { scene } from '@/pages/square/season';
 
@@ -154,8 +154,8 @@ export function useArcadePlaces(wallet: string | null) {
     queryKey: ['arcade-creator-profiles', USERNAMES],
     queryFn: async () => {
       const found = await getAccountSummariesByUsernames(USERNAMES);
-      const premium = new Set((await getPremiumAmong(found.map((one) => one.address.toLowerCase())).catch(() => [])).map((one) => one.toLowerCase()));
-      return found.map((one) => ({ ...one, premium: premium.has(one.address.toLowerCase()) }));
+      const looks = await getPremiumAmong(found.map((one) => one.address.toLowerCase())).catch(() => new Map<string, PremiumLook>());
+      return found.map((one) => ({ ...one, premium: looks.get(one.address.toLowerCase()) }));
     },
     staleTime: 5 * 60_000,
   });
@@ -185,7 +185,7 @@ export function useArcadePlaces(wallet: string | null) {
         profileUrl: group.profileUrl,
         address: person?.address,
         avatar: person?.avatarImageUrl ? buildAvatarUrl(person.address, person.avatarImageUrl, 160) : outside ? `/arcade/makers/${outside.toLowerCase()}.webp` : group.avatarUrl,
-        badge: person?.premium ? `data:image/svg+xml,${encodeURIComponent(PREMIUM_TICK_SVG)}` : (person && getBadgeUrl(person.badgeBalance, username, { username, lock })) || undefined,
+        badge: person?.premium ? premiumMarkUrl(person.premium) : (person && getBadgeUrl(person.badgeBalance, username, { username, lock })) || undefined,
         badgeBalance: person?.badgeBalance,
         badgeLock: lock,
       };

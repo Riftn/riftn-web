@@ -34,6 +34,8 @@
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'])) [data-page-bento]:not([data-bento-flat]),
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'])) [data-kit-section] { border-radius: var(--dk-panel) !important; }
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'])) [data-nav-glass-backdrop] { border-radius: inherit !important; }
+  /* Legacy has no boxes: a section there ends in one line, and round corners curled its ends up. */
+  html[data-theme='system']:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-kit-section] { border-radius: 0 !important; }
 
   /* controls: nav bar, search, buttons, fields, menu rows, loose media */
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'])) [data-feed-nav],

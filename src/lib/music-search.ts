@@ -12,6 +12,7 @@ import { searchNFTs, type DeHubNFT } from '@/lib/api/dehub';
 import { getStationsByTag, searchStations, type RadioStation } from '@/lib/api/radio-browser';
 import { isBlockedCreator, mapNFTToVideoItem } from '@/lib/music-feed-items';
 import { resolveViewCount } from '@/lib/engagement';
+import { isTalk } from '@/lib/music-talks';
 import type { VideoItem } from '@/types/feed.types';
 
 /** How many matches one search pulls from its zone. */
@@ -36,7 +37,7 @@ function toItems(lists: DeHubNFT[][], audio = false): VideoItem[] {
 export async function searchAudioUploads(query: string): Promise<VideoItem[]> {
   const lists = await Promise.all(['audio', 'feed-audio'].map(postType =>
     searchNFTs({ postType, search: query, unit: MUSIC_SEARCH_SIZE, sortMode: 'trending' }).catch(() => none)));
-  return toItems(lists.map(res => res.data || []), true);
+  return toItems(lists.map(res => (res.data || []).filter(nft => !isTalk(nft))), true);
 }
 
 /** Every music video whose title, description or creator matches. */

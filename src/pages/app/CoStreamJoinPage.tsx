@@ -8,14 +8,14 @@
  * this page writes the same title for browsers.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Hand, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { LiveDot } from '@/components/app/live/LiveDot';
 import { SEOHead } from '@/components/SEOHead';
-import { PageSection } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageEmpty, PageSection } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
 import { getLiveStream } from '@/lib/api/dehub/livestream';
 import {
@@ -29,12 +29,10 @@ import {
 import { participantLabel } from '@/hooks/use-costream-host';
 import CoStreamGuestRoom from '@/components/app/live/costream/CoStreamGuestRoom';
 
-const BTN =
-  'inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/10 px-4 text-sm font-medium text-white hover:bg-white/20 disabled:opacity-60';
-
 export default function CoStreamJoinPage() {
   const { id = '' } = useParams<{ id: string }>();
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const { walletAddress, user, isAuthenticated, openLoginModal } = useAuth();
   const me = walletAddress?.toLowerCase() ?? null;
   const [state, setState] = useState<CoStreamState | null | undefined>(undefined);
@@ -88,7 +86,7 @@ export default function CoStreamJoinPage() {
   };
 
   return (
-    <div className="mx-auto flex min-h-[70vh] w-full max-w-md flex-col justify-center px-4 py-10 text-white">
+    <div data-empty-panes className="mx-auto flex min-h-[70vh] w-full max-w-md flex-col justify-center px-4 py-10 text-white">
       <SEOHead
         title={title}
         description={t('costream.joinDescription', {
@@ -105,13 +103,11 @@ export default function CoStreamJoinPage() {
           <div className="theme-skeleton mt-2 h-11 w-full rounded-xl" />
         </div>
       ) : !room || !live ? (
-        <div className="space-y-4 text-center">
-          <h1 className="text-xl font-semibold">{t('costream.linkEnded', { defaultValue: 'This live has ended' })}</h1>
-          <p className="text-sm text-zinc-400">
-            {t('costream.linkEndedBody', { defaultValue: 'The host has closed their guest seats. Catch them next time they go live.' })}
-          </p>
-          <Link to="/" className={BTN}>{t('costream.home', { defaultValue: 'Go to Riftn' })}</Link>
-        </div>
+        <PageEmpty
+          icon="live"
+          title={t('costream.linkEnded', { defaultValue: 'This live has ended' })}
+          action={<KitButton onClick={() => navigate('/')}>{t('costream.home', { defaultValue: 'Go to Riftn' })}</KitButton>}
+        />
       ) : (
         <PageSection as="div" className="space-y-5">
           <div className="space-y-1.5">
@@ -124,18 +120,17 @@ export default function CoStreamJoinPage() {
           </div>
 
           {!isAuthenticated || !me ? (
-            <button type="button" className={BTN} onClick={() => openLoginModal?.()}>
+            <KitButton className="w-full" onClick={() => openLoginModal?.()}>
               {t('costream.signInToJoin', { defaultValue: 'Sign in to join' })}
-            </button>
+            </KitButton>
           ) : me === room.host_wallet ? (
             <p className="text-sm text-zinc-400">
               {t('costream.yourOwnLink', { defaultValue: 'This is your own invite link. Send it to the person you want on screen.' })}
             </p>
           ) : seat?.status === 'invited' ? (
             <div className="space-y-2">
-              <button
-                type="button"
-                className={BTN}
+              <KitButton
+                className="w-full"
                 disabled={busy}
                 onClick={() => void act(async () => {
                   await acceptInvite(me, seat.id, null, user?.username);
@@ -143,35 +138,35 @@ export default function CoStreamJoinPage() {
                 })}
               >
                 {t('costream.joinLive', { defaultValue: 'Join live' })}
-              </button>
-              <button type="button" className="w-full text-xs text-zinc-400" disabled={busy}
+              </KitButton>
+              <KitButton variant="quiet" className="w-full" disabled={busy}
                 onClick={() => void act(() => declineInvite(me, seat.id))}>
                 {t('costream.notNow', { defaultValue: 'Not now' })}
-              </button>
+              </KitButton>
             </div>
           ) : seat?.status === 'accepted' ? (
-            <button type="button" className={BTN} onClick={() => setRoomOpen(true)}>
+            <KitButton className="w-full" onClick={() => setRoomOpen(true)}>
               {t('costream.goOnScreen', { defaultValue: "You're in. Go on screen" })}
-            </button>
+            </KitButton>
           ) : seat?.status === 'requested' ? (
             <div className="space-y-2">
               <p className="flex items-center gap-2 text-sm text-zinc-300">
                 <Loader2 className="h-4 w-4 animate-spin" />
                 {t('costream.waitingForHost', { defaultValue: 'Asked to join. Waiting for the host…' })}
               </p>
-              <button type="button" className={BTN} disabled={busy}
+              <KitButton variant="quiet" className="w-full" disabled={busy}
                 onClick={() => void act(() => cancelRequest(me, seat.id))}>
                 {t('costream.cancelRequest', { defaultValue: 'Cancel request' })}
-              </button>
+              </KitButton>
             </div>
           ) : seat?.status === 'removed' ? (
             <p className="text-sm text-zinc-400">{t('costream.removedBody', { defaultValue: 'The host took you off screen.' })}</p>
           ) : room.accepting_requests ? (
-            <button type="button" className={BTN} disabled={busy}
+            <KitButton className="w-full" disabled={busy}
               onClick={() => void act(() => requestToJoin(me, room.id, user?.username))}>
               <Hand className="h-4 w-4" />
               {t('costream.askToJoin', { defaultValue: 'Ask to join' })}
-            </button>
+            </KitButton>
           ) : (
             <p className="text-sm text-zinc-400">
               {t('costream.notTaking', { defaultValue: 'The host is not taking requests right now.' })}

@@ -90,7 +90,7 @@ export function BookCover({ book, width, className, style, rounded = 8 }: {
           <span className="absolute inset-y-0 left-0" style={{ width: Math.max(3, width * 0.06), background: 'linear-gradient(90deg, rgba(0,0,0,.35), rgba(0,0,0,0))' }} />
           <span className="absolute left-[12%] right-[10%] top-[10%] block">
             <span
-              className="line-clamp-5 block font-bold"
+              className="line-clamp-5 block pb-[0.2em] font-bold"
               style={{ fontFamily: SERIF, color: p.ink, fontSize: titleSize, lineHeight: 1.05, letterSpacing: '-0.01em' }}
             >
               {main}

@@ -119,7 +119,6 @@ export default function FilterPage() {
         backFallback="/filters"
         icon={<ThemedIcon icon="wand" alt="" className="h-[18px] w-[18px] object-contain" />}
         title={filter.name}
-        subtitle={t('madeFilters.byAndUses', { by, count: formatCount(filter.uses), defaultValue: 'By {{by}} · Used by {{count}}' })}
       />
       <PageBody measure className="mx-auto">
         <PageSection>
@@ -129,6 +128,7 @@ export default function FilterPage() {
               {filter.hidden && (
                 <p className="text-[13px] text-red-300">{t('madeFilters.hiddenNote', { defaultValue: 'Hidden after reports while it is looked at. Only you can see it.' })}</p>
               )}
+              <p className="text-[14px]">{t('madeFilters.byAndUses', { by, count: formatCount(filter.uses), defaultValue: 'By {{by}} · Used by {{count}}' })}</p>
               <p className="text-[14px] leading-snug opacity-80">
                 {t('madeFilters.pageBody', { defaultValue: 'Use it on a photo or video Story. Photos get the whole look; videos get the wash, edges and frame.' })}
               </p>
@@ -140,7 +140,7 @@ export default function FilterPage() {
               <KitButton onClick={useInMoment}>{t('madeFilters.useInMoment', { defaultValue: 'Use in a Story' })}</KitButton>
               <KitButton variant="quiet" onClick={() => void copyFilterLink(filter, t)}>{t('madeFilters.share', { defaultValue: 'Share' })}</KitButton>
               {filter.mine ? (
-                <button type="button" data-kit-button="quiet" className="text-red-300" disabled={busy} onClick={() => void remove()}>
+                <button type="button" data-kit-button="quiet" className="text-red-400" disabled={busy} onClick={() => void remove()}>
                   {t('madeFilters.delete', { defaultValue: 'Delete filter' })}
                 </button>
               ) : (
@@ -154,9 +154,6 @@ export default function FilterPage() {
                   ))}
                 </div>
               )}
-              <Link to="/filters" className="text-[14px] underline-offset-2 hover:underline opacity-80">
-                {t('madeFilters.browse', { defaultValue: 'See filters people made' })}
-              </Link>
             </div>
           </div>
         </PageSection>

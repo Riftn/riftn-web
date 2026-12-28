@@ -1,7 +1,7 @@
 import { getAccountInfo } from "@/lib/api/dehub/users";
 import { getPremiumAmong } from "@/lib/api/dehub/premium";
 import { badgeHoverArt } from "@/lib/badge-hover-art";
-import { PREMIUM_TICK_URL } from "@/lib/name-badge-layout";
+import { premiumMarkUrl } from "@/lib/name-badge-layout";
 import { getBadgeName, getBadgeUrl, parseBadgeLock, riftnGoldBadge } from "@/lib/staking-badges";
 import { outroUsername } from "./brandOutro";
 
@@ -21,8 +21,9 @@ export async function outroBadgeUrl(value?: string | null, signal?: AbortSignal)
       }),
     ]);
     if (!account) return null;
-    // The blue tick takes the animal badge's place, and is not hidden with it.
-    if (account.address && (await getPremiumAmong([account.address]).catch(() => [])).length) return PREMIUM_TICK_URL;
+    // The Premium mark takes the animal badge's place, and is not hidden with it.
+    const look = account.address && (await getPremiumAmong([account.address]).catch(() => null))?.get(account.address.toLowerCase());
+    if (look) return premiumMarkUrl(look);
     if (account.hideBadgeAndBalance) return null;
     const context = { lock: parseBadgeLock(account.badgeLock) };
     const url = getBadgeUrl(account.badgeBalance, username, context);

@@ -342,7 +342,7 @@ export default function StageDeepLinkPage() {
 
         <div data-stage-surface data-page-bento className="relative w-full overflow-hidden rounded-xl bg-zinc-900">
           <StageCoverArt src={stage.cover_image_url} title={stage.title} stage={stage} />
-          <div data-stage-body className="relative p-4 sm:p-6">
+          <div data-stage-body className="relative p-4 sm:py-6">
             <div className="flex items-start justify-between gap-3">
               <h1 className="min-w-0 text-white text-xl font-semibold">{stage.title}</h1>
               <AllStagesLink />
@@ -498,7 +498,7 @@ export default function StageDeepLinkPage() {
 
         <div data-stage-surface data-page-bento className="relative w-full overflow-hidden rounded-xl bg-zinc-900">
           <StageCoverArt src={stage.cover_image_url} title={stage.title} stage={stage} />
-          <div data-stage-body className="relative p-4 sm:p-6">
+          <div data-stage-body className="relative p-4 sm:py-6">
             <div className="flex items-start justify-between gap-3">
               <h1 className="min-w-0 text-white text-xl font-semibold">{stage.title}</h1>
               <AllStagesLink />
@@ -702,7 +702,7 @@ export default function StageDeepLinkPage() {
 
         <div data-stage-surface data-page-bento className="relative w-full overflow-hidden rounded-xl bg-zinc-900">
           <StageCoverArt src={stage.cover_image_url} title={stage.title} stage={stage} />
-          <div data-stage-body className="relative p-4 sm:p-6">
+          <div data-stage-body className="relative p-4 sm:py-6">
             <div className="flex items-center justify-between mb-3">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white">
                 <LiveDot />
@@ -854,7 +854,7 @@ export default function StageDeepLinkPage() {
         <PageIsland back backFallback="/stages" icon="stages" title={t('stages.title')} />
         <PageBody measure>
           {isMissing(stageError) || !id
-            ? <PageEmpty icon="stages" title={_copy("copy.166e42a8aa5b", { defaultValue: "Stage not found" })} action={<KitButton variant="quiet" onClick={() => navigate('/stages')}>{t('stages.allStages')}</KitButton>} />
+            ? <PageEmpty icon="stages" title={_copy("copy.166e42a8aa5b", { defaultValue: "Stage not found" })} action={<KitButton onClick={() => navigate('/stages')}>{t('stages.allStages')}</KitButton>} />
             : <LoadFailed onRetry={refetchStage} size="section" />}
         </PageBody>
       </div>

@@ -170,7 +170,26 @@ function moon(t,o){const {off,flash,touch,flag,sign}=MOON;
   wash('255,255,255',(1-io(u(t,flash,flash+.45)))*o);wash('255,190,110',ring(t,touch,.25)*.2*o)}}
 
 /** The dark behind a gift that stands on a floor, deepest at the foot, and a pool of its own light. */
-function floorDark(tint,o){if(BOXED)return;const g=x.createLinearGradient(0,WIDE?T:-430,0,B);g.addColorStop(0,`rgba(4,3,10,${WIDE?.34*o:0})`);g.addColorStop(.42,`rgba(4,3,10,${(WIDE?.5:.36)*o})`);g.addColorStop(1,`rgba(4,3,10,${.76*o})`);x.fillStyle=g;x.fillRect(L-30,WIDE?T-30:-430,W+60,B+(WIDE?H:460)+60);haze(0,-150,W*.62,330,tint,.26*o)}
+function floorDark(tint,o){if(BOXED)return;const g=x.createLinearGradient(0,WIDE?T:-430,0,B);g.addColorStop(0,`rgba(4,3,10,${WIDE?.34*o:0})`);g.addColorStop(.42,`rgba(4,3,10,${(WIDE?.5:.36)*o})`);g.addColorStop(1,`rgba(4,3,10,${.76*o})`);x.fillStyle=g;x.fillRect(L-30,WIDE?T-30:-430,W+60,B+(WIDE?H:460)+60);haze(0,-150,W*.62,330,tint,.26*o);goldenRays(o)}
+/** The golden light around a gift: how strong it is for the one playing, and how far in that gift is. */
+let GOLDEN=0,GT=0,GY=-190,RAYS=null;
+/** Soft rays, drawn once at a small size: scaled up they come out soft without a blur. */
+function rays(){if(RAYS)return RAYS;const c=canvasOf(320,320),g=c.getContext('2d');g.translate(160,160);for(let i=0;i<15;i++){const a=i/15*TAU+.12*mid(i,81),wide=.05+.1*rnd(i,82),far=112+48*rnd(i,83);
+  // Narrower and brighter towards the middle of each ray, so its sides are soft.
+  for(let q=0;q<7;q++){const w=wide*(1-q/7),v=g.createRadialGradient(0,0,6,0,0,far);v.addColorStop(0,'rgba(255,222,150,.17)');v.addColorStop(.45,'rgba(255,205,110,.075)');v.addColorStop(1,'rgba(255,190,90,0)');g.fillStyle=v;g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(a-w)*170,Math.sin(a-w)*170);g.lineTo(Math.cos(a+w)*170,Math.sin(a+w)*170);g.fill()}}
+ // The middle, where every ray meets, is toned down so the gift stays the brightest thing.
+ g.globalCompositeOperation='destination-out';const v=g.createRadialGradient(0,0,0,0,0,62);v.addColorStop(0,'rgba(0,0,0,.72)');v.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=v;g.fillRect(-160,-160,320,320);
+ RAYS=canvasOf(112,112);RAYS.getContext('2d').drawImage(c,0,0,112,112);return RAYS}
+/** Rays that open behind a gift standing on the floor, two layers turning past each other, and stars that twinkle between them. */
+function goldenRays(o){const a=GOLDEN*o;if(a<=.01||BOXED)return;const cy=GY,t=GT,open=out(u(t,.1,1.1)),r=lerp(180,WIDE?Math.min(W*.5,560):500,open),breathe=.86+.14*Math.sin(t*2.6);
+ glow(0,cy,r*.62,'255,190,95',.30*a*open);x.save();x.globalCompositeOperation='lighter';x.translate(0,cy);
+ for(const[turning,size,k]of[[.10,1,.95],[-.07,.82,.6]]){x.save();x.rotate(t*turning);x.globalAlpha=cl(k*a*open*breathe);x.drawImage(rays(),-r*size,-r*size,r*size*2,r*size*2);x.restore()}x.restore();
+ for(let i=0;i<20;i++){const an=rnd(i,84)*TAU,d=(120+rnd(i,85)*(WIDE?300:210))*open,w=Math.max(0,Math.sin(t*(1.5+rnd(i,86))+i*2.3))**5;glint(Math.cos(an)*d*(WIDE?1.25:.8),cy+Math.sin(an)*d,16+20*rnd(i,87),w*a,'255,226,160')}}
+/** A thin gold edge around the whole live, with light that falls a little way in. In CSS px. */
+function goldenEdge(w,h,o){const a=GOLDEN*o*(.82+.18*Math.sin(GT*2.6));if(a<=.01||BOXED)return;const d=Math.min(w,h)*.13;x.save();
+ for(const[x0,y0,x1,y1,rx,ry,rw,rh]of[[0,0,0,d,0,0,w,d],[0,h,0,h-d,0,h-d,w,d],[0,0,d,0,0,0,d,h],[w,0,w-d,0,w-d,0,d,h]]){const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,`rgba(255,196,92,${.40*a})`);g.addColorStop(.4,`rgba(255,190,85,${.12*a})`);g.addColorStop(1,'rgba(255,190,85,0)');x.fillStyle=g;x.fillRect(rx,ry,rw,rh)}
+ x.strokeStyle=`rgba(255,222,140,${.95*a})`;x.lineWidth=2;x.strokeRect(1,1,w-2,h-2);x.restore()}
+
 /** Light on the floor under something, and its shadow. */
 function stand(tint,w,o,y=0){glow(0,y+4,w*1.5,tint,.55*o,w*.3);haze(0,y+3,w*.62,w*.075,'0,0,0',.85*o)}
 /** Beams that turn slowly behind something precious. */
@@ -471,7 +490,7 @@ export const SCENES={
 heart:{D:3.9,amt:1000,name:'Love Heart',still:1.2,needs:['heart'],draw:heart},
 chocolate:{D:4.2,amt:10000,name:'Box of Chocolate',still:2.2,needs:['chocbox','tr1','tr2','tr3','smoke'],draw:chocolate},
 bouquet:{D:4.6,amt:25000,name:'Bouquet of Flowers',still:2.1,needs:['bouquet','petal','butterfly'],draw:bouquet},
-crown:{D:4.8,amt:50000,name:'Crown',still:1.8,needs:['crown','cushion','horn'],draw:crown},
+crown:{D:4.8,amt:50000,mid:-130,name:'Crown',still:1.8,needs:['crown','cushion','horn'],draw:crown},
 champagne:{D:5.6,amt:75000,name:'Champagne',still:1.9,needs:['bottle','cork','flute','smoke'],draw:champagne},
 magicRing:{D:5,amt:100000,name:'Magic Ring',still:2.4,needs:['ring'],draw:magicRing},
 spartans:{D:6,amt:200000,name:'Spartans Army',still:3.7,needs:['spartan','smoke','t-awoo'],draw:spartans},
@@ -495,6 +514,8 @@ export function drawScene(ctx,key,t,w,h,opts={}){const s=SCENES[key];x=ctx;BOXED
  else if(WIDE||BOXED){k=Math.min(h/470,w/390);ox=w/2;oy=h*.84}
  else{k=Math.min(w/390,h/640);ox=w/2;oy=h-Math.max(62,(opts.lift||0)+8)-34*k}
  W=w/k;H=h/k;L=-ox/k;R=L+W;T=-oy/k;B=T+H;TARGET=opts.target?{x:(opts.target.x-ox)/k,y:(opts.target.y-oy)/k}:null;
- x.save();x.clearRect(0,0,w,h);x.translate(ox,oy);x.scale(k,k);const o=Math.min(io(u(t,0,.3)),1-io(u(t,s.D-.45,s.D-.02)));s.draw(t,o);x.restore();
+ x.save();x.clearRect(0,0,w,h);x.translate(ox,oy);x.scale(k,k);const o=Math.min(io(u(t,0,.3)),1-io(u(t,s.D-.45,s.D-.02)));
+ // The more was given, the stronger the light: from half at the first of these gifts to all of it at the Crown.
+ GT=t;GY=s.mid||-190;GOLDEN=s.amt>=5e4?1:s.amt>=1e4?.75:.5;s.draw(t,o);x.restore();goldenEdge(w,h,o);
  // Everything goes out together, so nothing is still bright when the gift is taken away.
  const left=(s.D-.03-t)/.4;if(left<1){x.save();x.globalAlpha=1;x.globalCompositeOperation='destination-in';x.fillStyle=`rgba(0,0,0,${cl(left)})`;x.fillRect(0,0,w,h);x.restore()}}

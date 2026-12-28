@@ -19,7 +19,7 @@ import { cn } from '@/lib/utils';
 import { FadeRow } from '@/components/ui/fade-row';
 import { booksApi, BOOK_COVER_URL, type Book, type BooksHome, type FeedChapter, type ShelfItem } from '@/lib/api/dehub/books';
 import {
-  BOOK_COLUMNS, BookChip, BookCover, PeopleStack, ProgressBar, RowButton, SERIF, bookByline, genreLabel, leftText, useAgo, useBookFonts, useBooksCopy,
+  BOOK_COLUMNS, BookChip, BookCover, PeopleStack, ProgressBar, RowButton, SERIF, bookByline, genreLabel, leftText, useBookFonts, useBooksCopy,
 } from '@/components/app/books/BookParts';
 import { ChapterCard } from '@/components/app/books/ChapterCard';
 import { LoadFailed } from '@/components/app/LoadFailed';
@@ -38,7 +38,6 @@ function priceText(tx: ReturnType<typeof useBooksCopy>, b: Book): string {
 
 export default function BooksPage() {
   const tx = useBooksCopy();
-  const ago = useAgo();
   useBookFonts();
   const navigate = useNavigate();
   const phone = useIsTabletOrMobile();
@@ -144,7 +143,6 @@ export default function BooksPage() {
               <ProgressBar value={current.progress?.overall || 0} className="mt-3 max-w-[220px]" />
               <p className="mt-2 text-[12px] text-zinc-400">
                 {tx('progressLine', { pct: Math.round((current.progress?.overall || 0) * 100), left: leftText(tx, current.progress?.leftMinutes || 0) })}
-                {current.progress?.updatedAt ? ` · ${tx('syncedWhen', { when: ago(current.progress.updatedAt) })}` : ''}
               </p>
             </>
           ) : heroBook.description ? (
@@ -157,7 +155,7 @@ export default function BooksPage() {
               onClick={() => navigate(`/app/book/${heroBook.slug}/${heroChapter}`)}
               className="!h-9 !px-3.5 !text-[13px]"
             >
-              <BookOpen className="mr-1.5 h-4 w-4" />{current ? (phone ? tx('read') : tx('keepReading')) : tx('read')}
+              <BookOpen className="h-4 w-4" />{current ? (phone ? tx('read') : tx('keepReading')) : tx('read')}
             </button>
             {!current ? (
               <button type="button" data-kit-button="quiet" onClick={() => openBook(heroBook)} className="!h-9 !px-3.5 !text-[13px]">
@@ -214,7 +212,7 @@ export default function BooksPage() {
         ? home.friends.map((f) => bookRow(
             f.book,
             f.readerCount > 1
-              ? tx('friendsMore', { name: (f.readers[0]?.displayName || f.readers[0]?.username || '').split(' ')[0], n: f.readerCount - 1 })
+              ? tx('friendsMore', { name: (f.readers[0]?.displayName || f.readers[0]?.username || '').split(' ')[0], count: f.readerCount - 1, n: formatCount(f.readerCount - 1) })
               : tx('friendsOne', { name: f.readers[0]?.displayName || f.readers[0]?.username || '', n: f.chapterNo }),
             <PeopleStack people={f.readers} size={16} />,
           ))
@@ -306,7 +304,7 @@ export default function BooksPage() {
                   // search (as in the concept), never in the chip row where it
                   // covered the last chips.
                   <button type="button" data-kit-button="quiet" data-books-publish onClick={publish} className="ml-1 !h-9 shrink-0 !px-3 !text-[13px]">
-                    <Upload className="mr-1.5 h-4 w-4" />{tx('publish')}
+                    <Upload className="h-4 w-4" />{tx('publish')}
                   </button>
                 )}
               </>
@@ -405,13 +403,13 @@ function BookSidePanel({ book, onOpen, onSample }: { book: Book; onOpen: (b: Boo
         <BookCover book={book} width={72} />
         <div className="min-w-0">
           <p className="line-clamp-2 text-[15px] font-semibold leading-snug text-white">{book.title}</p>
-          <p className="mt-1 truncate text-[12px] text-zinc-400">{bookByline(book)} · {tx('chaptersCount', { count: book.chapterCount, n: book.chapterCount })}</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {book.readers > 0 ? <span className="rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-white" style={{ boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}>{tx('readersCount', { count: book.readers, n: formatCount(book.readers) })}</span> : null}
-            {book.genres.slice(0, 2).map((g) => (
-              <span key={g} className="rounded-md px-1.5 py-0.5 text-[11px] font-semibold text-white" style={{ boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' }}>{genreLabel(tx, g)}</span>
-            ))}
-          </div>
+          <p className="mt-1 truncate text-[12px] text-zinc-400">{bookByline(book)}</p>
+          <p className="mt-1 text-[12px] text-zinc-400">
+            {[
+              book.readers > 0 ? tx('readersCount', { count: book.readers, n: formatCount(book.readers) }) : null,
+              ...book.genres.slice(0, 2).map((g) => genreLabel(tx, g)),
+            ].filter(Boolean).join(' · ')}
+          </p>
         </div>
       </div>
       <button type="button" data-kit-button="primary" onClick={() => onOpen(book)} className="mt-4 !h-10 w-full !text-[13px]">

@@ -663,6 +663,10 @@ const pcPath = (symbol: string, tail = '') => `${PC_API}/${encodeURIComponent(sy
  *  The API marks these same-origin, so an <img> only loads them through the site's own relay. */
 export const playCoinArtUrl = (seedOrPath: number | string) =>
   `${apiRelayBase()}${typeof seedOrPath === 'number' ? `${PC_API}/art/${seedOrPath}.png` : seedOrPath}`;
+/** "Moon cat (MOON)", or just the name when the short one is the same word. */
+export const playCoinTitle = ({ name, symbol }: { name: string; symbol: string }) =>
+  sameCoinName(name, symbol) ? name : `${name} (${symbol})`;
+export const sameCoinName = (name: string, symbol: string) => name.replace(/\s+/g, '').toLowerCase() === symbol.toLowerCase();
 /** A fresh picture to try: same range the server accepts. */
 export const randomPlayCoinSeed = () => 1 + Math.floor(Math.random() * 2_147_483_646);
 

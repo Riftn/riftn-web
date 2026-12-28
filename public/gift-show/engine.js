@@ -7,7 +7,7 @@
  * the ones under that are the icons in small.js.
  */
 import {SMALL_KEYS,SMALL_SECONDS,drawSmall,flySmall,loadSmallArt} from './small.js?v=5';
-import {SCENES,drawScene,readyScene,warmScene,dropScenes} from './scenes.js?v=16';
+import {SCENES,drawScene,readyScene,warmScene,dropScenes} from './scenes.js?v=17';
 export {flySmall,flyInto,giftPicture} from './small.js?v=5';
 
 /** Seconds each gift plays for. */

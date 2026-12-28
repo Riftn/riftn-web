@@ -8,11 +8,10 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/integrations/supabase/client';
 import { toast } from 'sonner';
-import { Loader2, ChevronLeft } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import Upload from "@/components/ui/cut-icons/upload";
 
 import X from "@/components/ui/cut-icons/close";
-import ChevronRight from "@/components/ui/cut-icons/next";
 
 import { getLaunchpadBase } from '@/lib/launchpad/base-path';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
@@ -250,7 +249,6 @@ export default function LaunchpadCreatePage() {
                 <LiquidGlassBubble2
                   label={t('launchpad.back')}
                   quiet
-                  icon={<ChevronLeft className="h-4 w-4" />}
                   onClick={() => setStep(s => Math.max(1, s - 1))}
                   width="90px"
                 />
@@ -258,7 +256,6 @@ export default function LaunchpadCreatePage() {
               {step < 3
                 ? <LiquidGlassBubble2
                     label={t('launchpad.next')}
-                    icon={<ChevronRight className="h-4 w-4" />}
                     onClick={() => setStep(s => s + 1)}
                     disabled={step === 1 && !canNext1}
                     width="90px"
