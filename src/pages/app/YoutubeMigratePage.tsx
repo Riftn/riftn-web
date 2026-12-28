@@ -580,7 +580,7 @@ export default function YoutubeMigratePage() {
           <section data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 max-lg:[html:is([data-theme=system],[data-theme=immersive])_&]:px-0 flex flex-col gap-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex flex-col gap-0.5">
-                <h2 className="text-sm font-semibold text-white">{t('migrate.pickTitle')}</h2>
+                <h2 className="text-lg font-semibold text-white">{t('migrate.pickTitle')}</h2>
                 <p className="text-sm text-zinc-400">
                   {t('migrate.pickCount', {
                     selected: selected.size,
@@ -795,7 +795,7 @@ export default function YoutubeMigratePage() {
           <section data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 max-lg:[html:is([data-theme=system],[data-theme=immersive])_&]:px-0 flex flex-col gap-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex flex-col gap-0.5">
-                <h2 className="text-sm font-semibold text-white">{t('migrate.progressTitle')}</h2>
+                <h2 className="text-lg font-semibold text-white">{t('migrate.progressTitle')}</h2>
                 <p className="text-sm text-zinc-400">
                   {stage === 'processing'
                     ? t('migrate.progressRunning')
@@ -883,7 +883,7 @@ export default function YoutubeMigratePage() {
             question people ask before paying and never again after. */}
         <section className="grid gap-2 sm:gap-3 sm:grid-cols-2">
           <div data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 max-lg:[html:is([data-theme=system],[data-theme=immersive])_&]:px-0 flex flex-col gap-3">
-            <h2 className="text-sm font-semibold text-white">{t('migrate.howTitle')}</h2>
+            <h2 className="text-lg font-semibold text-white">{t('migrate.howTitle')}</h2>
             <ol className="flex flex-col gap-2.5 text-sm text-zinc-400">
               <li className="flex gap-2.5">
                 <span className="text-zinc-600 tabular-nums">1.</span>
@@ -904,7 +904,7 @@ export default function YoutubeMigratePage() {
           </div>
 
           <div data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 max-lg:[html:is([data-theme=system],[data-theme=immersive])_&]:px-0 flex flex-col gap-3">
-            <h2 className="text-sm font-semibold text-white">{t('migrate.costsTitle')}</h2>
+            <h2 className="text-lg font-semibold text-white">{t('migrate.costsTitle')}</h2>
             {pricing ? (
               <>
                 <p className="text-sm text-zinc-400">

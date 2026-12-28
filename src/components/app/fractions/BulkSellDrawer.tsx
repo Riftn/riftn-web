@@ -80,7 +80,7 @@ export function BulkSellDrawer({ positions, listings, open, onOpenChange, onDone
     <Drawer open={open} onOpenChange={(v) => { if (!busy) onOpenChange(v); }}>
       <DrawerContent scrollable column glass className="px-4 pb-8" data-bulk-sell>
         <DrawerHeader className="px-0">
-          <DrawerTitle className="text-lg text-white">{t('fractions.bulkTitle', { defaultValue: 'Sell together' })}</DrawerTitle>
+          <DrawerTitle className="text-white">{t('fractions.bulkTitle', { defaultValue: 'Sell together' })}</DrawerTitle>
           <DrawerDescription className="text-sm text-zinc-400">
             {t('fractions.bulkHint', { defaultValue: 'Each post gets its own listing, all at the same price.' })}
           </DrawerDescription>

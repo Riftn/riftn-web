@@ -487,7 +487,7 @@ export function PostAIChat({ isOpen, onClose, postContext }: PostAIChatProps) {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <img src={assistantAvatar} alt="" className="w-8 h-8 rounded-avatar" />
-                <DrawerTitle className="text-white text-base">{t('aiChat.title')}</DrawerTitle>
+                <DrawerTitle className="text-white">{t('aiChat.title')}</DrawerTitle>
               </div>
               <div className="flex items-center gap-1">
                 <button type="button" onClick={handleMinimize} aria-label={t('liveMini.minimise')} className="grid size-9 place-items-center text-white/70 hover:text-white">

@@ -51,7 +51,7 @@ export function OpenSeaSheet({ item, onClose }: { item: OpenSeaListing | null; o
           <div className="mx-auto flex w-full max-w-md flex-col gap-3 overflow-y-auto px-4 pb-6">
             <DrawerHeader className="px-0 pb-0">
               <p className="truncate text-[12px] text-zinc-500">{item.collectionName}</p>
-              <DrawerTitle className="truncate text-[18px] font-bold text-white">{name}</DrawerTitle>
+              <DrawerTitle className="truncate text-white">{name}</DrawerTitle>
             </DrawerHeader>
             <div className="aspect-square w-full overflow-hidden rounded-xl">
               <NftArt width={deviceWidth(416)} src={item.nftImage} alt={name} className="h-full w-full" />

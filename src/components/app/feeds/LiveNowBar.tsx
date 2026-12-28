@@ -212,7 +212,7 @@ export function LiveNowBar() {
         <Drawer open={sheetOpen} onOpenChange={setSheetOpen}>
           <DrawerContent scrollable column glass className="px-4 pb-6">
             <DrawerHeader className="px-0 pb-3">
-              <DrawerTitle className="text-white text-lg flex items-center gap-2">
+              <DrawerTitle className="text-white flex items-center gap-2">
                 <LiveDot className="size-2" />
                 {t('stages.liveNow', { defaultValue: 'Live now' })}
               </DrawerTitle>

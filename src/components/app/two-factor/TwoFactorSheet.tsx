@@ -165,7 +165,7 @@ export function TwoFactorSheet({
               ))}
             </div>
           )}
-          <DrawerTitle className="text-center text-lg font-semibold text-white">{title}</DrawerTitle>
+          <DrawerTitle className="text-center text-white">{title}</DrawerTitle>
         </DrawerHeader>
 
         <div className="mx-auto w-full max-w-[420px] overflow-y-auto px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">

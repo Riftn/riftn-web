@@ -157,7 +157,7 @@ export function TranslateLanguageSheet({ open, onOpenChange, onPick, ...rest }: 
         className="z-[200] flex h-[78dvh] flex-col gap-0 overflow-hidden p-0"
       >
         <DrawerHeader className="shrink-0 px-4 pb-3 pt-3">
-          <DrawerTitle className="text-[17px] font-semibold">{t('dmTranslateTo.title', { defaultValue: 'Translate to' })}</DrawerTitle>
+          <DrawerTitle>{t('dmTranslateTo.title', { defaultValue: 'Translate to' })}</DrawerTitle>
         </DrawerHeader>
         {open && (
           <div className="flex min-h-0 flex-1 flex-col px-3 pb-[max(12px,env(safe-area-inset-bottom))]">

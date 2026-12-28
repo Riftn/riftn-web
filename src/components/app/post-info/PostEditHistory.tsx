@@ -117,7 +117,7 @@ export function PostEditHistoryDrawer({
         className="p-0 gap-0 overflow-hidden z-[200] flex flex-col max-h-[80dvh]"
       >
         <DrawerHeader className="px-4 pt-4 pb-3 shrink-0">
-          <DrawerTitle className="text-base font-medium text-white">
+          <DrawerTitle className="text-white">
             {t('postEditHistory.title', { defaultValue: 'Edit history' })}
           </DrawerTitle>
         </DrawerHeader>

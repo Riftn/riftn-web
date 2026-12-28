@@ -164,7 +164,7 @@ export function WholeSaleDrawer({ sale: initial, open, onOpenChange }: WholeSale
     <Drawer open={open && !sendOpen} onOpenChange={onOpenChange}>
       <DrawerContent scrollable column glass className="px-4 pb-8">
         <DrawerHeader className="px-0">
-          <DrawerTitle className="text-white text-lg">{t('wholeSale.title', 'Whole post')}</DrawerTitle>
+          <DrawerTitle className="text-white">{t('wholeSale.title', 'Whole post')}</DrawerTitle>
         </DrawerHeader>
 
         <div className="space-y-4">

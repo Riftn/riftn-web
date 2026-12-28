@@ -231,7 +231,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
     <>
       <section data-page-bento data-top-builders className="mb-3 rounded-2xl bg-zinc-900 p-3 sm:p-4">
         <div className="flex items-center justify-between gap-2">
-          <h2 className="flex items-center gap-2 text-[15px] font-semibold text-white">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-white">
             <ThemedIcon icon="trophy" alt="" className="h-5 w-5 object-contain" />
             {t('features.topBuilders.title', 'Top builders')}
           </h2>

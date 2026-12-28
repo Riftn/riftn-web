@@ -102,7 +102,7 @@ function GlossaryCard({ icon, title, description }: GlossaryEntry) {
 function SectionBlock({ title, entries, id }: GlossarySection & { id?: string }) {
   return (
     <section data-kit-section className="bg-zinc-900 p-4" id={id}>
-      <h2 className="text-base font-bold text-white mb-3 flex items-center gap-2">
+      <h2 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
         {title}
       </h2>
       <div className="grid gap-3.5">

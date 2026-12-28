@@ -1019,7 +1019,7 @@ export default function ExplorePage() {
                     {activeTab === 'all' && (
                       <header className="mb-3 flex items-center gap-2.5">
                         <ThemedIcon icon="accounts" className="h-6 w-6 shrink-0 object-contain" />
-                        <h3 className="min-w-0 flex-1 truncate text-[17px] font-bold leading-tight text-white">{t('explorePage.people')}</h3>
+                        <h3 className="min-w-0 flex-1 truncate text-lg font-semibold leading-tight text-white">{t('explorePage.people')}</h3>
                         {searchResults.users.length > 10 && (
                           <button
                             type="button"

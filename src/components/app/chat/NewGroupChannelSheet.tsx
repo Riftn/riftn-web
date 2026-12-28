@@ -105,7 +105,7 @@ export function NewGroupChannelSheet({ kind, open, onOpenChange }: { kind: NewCh
       <DrawerContent column glass hideHandle data-new-chat-sheet={kind}>
         <div className="flex items-center justify-between px-4 pt-4 pb-2">
           <DrawerHeader className="p-0">
-            <DrawerTitle className="text-white font-medium flex items-center gap-2">
+            <DrawerTitle className="text-white flex items-center gap-2">
               {isChannel ? <Megaphone className="w-5 h-5" /> : <Users className="w-5 h-5" />}
               {isChannel
                 ? t('communities.newChat.newChannel', { defaultValue: 'New channel' })

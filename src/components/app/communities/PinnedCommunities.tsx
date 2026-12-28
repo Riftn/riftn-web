@@ -72,7 +72,7 @@ export function PinnedCommunities({ walletAddress, isOwnProfile, featuredId, pic
         <DrawerContent column glass hideHandle>
           <div className="px-4 pt-4 pb-2">
             <DrawerHeader className="p-0">
-              <DrawerTitle className="text-white font-medium text-sm">{t('comments.pinnedBadge')}</DrawerTitle>
+              <DrawerTitle className="text-white">{t('comments.pinnedBadge')}</DrawerTitle>
             </DrawerHeader>
           </div>
           <div className="px-4 pb-6 space-y-2 max-h-[50vh] overflow-y-auto">
@@ -202,7 +202,7 @@ function PinPickerDrawer({ open, onOpenChange, walletAddress, pinnedIds, nextOrd
       <DrawerContent column glass hideHandle>
         <div className="px-4 pt-4 pb-2">
           <DrawerHeader className="p-0">
-            <DrawerTitle className="text-white font-medium text-sm">{t('communities.pinToProfile')}</DrawerTitle>
+            <DrawerTitle className="text-white">{t('communities.pinToProfile')}</DrawerTitle>
           </DrawerHeader>
         </div>
         <div className="px-4 pb-6 space-y-1 max-h-[50vh] overflow-y-auto">

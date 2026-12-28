@@ -91,7 +91,7 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
           underneath while marking where the sponsor read ends. */}
       <DrawerContent scrollable column glass className="px-4 pb-6">
         <DrawerHeader className="pl-0 pb-2">
-          <DrawerTitle className="text-white text-lg">{_copy("copy.30f4d96b8d72", { defaultValue: "Skippable sections" })}</DrawerTitle>
+          <DrawerTitle className="text-white">{_copy("copy.30f4d96b8d72", { defaultValue: "Skippable sections" })}</DrawerTitle>
         </DrawerHeader>
 
         <p className="text-xs text-zinc-500 mb-3">{_copy("copy.b5f85f952b0b", { defaultValue: "Tap Start when the sponsor bit begins and End when it stops." })}</p>

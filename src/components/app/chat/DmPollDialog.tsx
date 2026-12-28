@@ -66,7 +66,7 @@ export function DmPollDialog({ open, onOpenChange, conversationId, onSent }: DmP
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent scrollable column glass className="px-4 pb-6">
         <DrawerHeader className="px-0 pb-1">
-          <DrawerTitle className="text-white text-lg">{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}</DrawerTitle>
+          <DrawerTitle className="text-white">{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}</DrawerTitle>
         </DrawerHeader>
         <PollEditor poll={poll} onChange={setPoll} />
         <KitButton variant="primary" className="w-full" disabled={!canCreate} onClick={submit}>

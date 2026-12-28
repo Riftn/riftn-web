@@ -462,7 +462,7 @@ function Lobby({ wallet }: { wallet: string }) {
   return (
     <div data-edge-sections className="flex flex-col gap-6">
       <section {...arcadePane} className="rounded-xl bg-zinc-900 p-4">
-        <h2 className="mb-3 text-sm font-semibold text-white">{t('games.chess.newGame', { defaultValue: 'New game' })}</h2>
+        <h2 className="mb-3 text-lg font-semibold text-white">{t('games.chess.newGame', { defaultValue: 'New game' })}</h2>
         <div className="mb-3 grid grid-cols-2 gap-1 rounded-[10px] bg-zinc-800 p-1" role="tablist">
           {(['friend', 'computer'] as const).map((a) => (
             <button

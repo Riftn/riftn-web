@@ -78,7 +78,7 @@ export function AffiliateGuideCard({ autoOpen = false }: { autoOpen?: boolean })
           data-keep-dark
           className={tall ? 'max-w-sm border-white/15 bg-zinc-950 p-3 pt-4 text-white' : 'max-w-4xl border-white/15 bg-zinc-950 text-white sm:max-w-4xl'}
         >
-          <DialogTitle className="pr-8 text-base">{label}</DialogTitle>
+          <DialogTitle className="pr-8">{label}</DialogTitle>
           {open && (
             <video
               key={tall ? 'tall' : 'wide'}

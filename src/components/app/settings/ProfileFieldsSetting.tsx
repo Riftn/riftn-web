@@ -349,7 +349,7 @@ function PresetChooser({
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerContent column glass className="border-t border-white/10 pb-[env(safe-area-inset-bottom)]">
           <DrawerHeader>
-            <DrawerTitle className="text-base">{t('profileFields.type', 'Field type')}</DrawerTitle>
+            <DrawerTitle>{t('profileFields.type', 'Field type')}</DrawerTitle>
           </DrawerHeader>
           <div className="p-2">
             {PICKER_PRESETS.map((id) => {

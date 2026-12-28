@@ -60,7 +60,7 @@ export function PostStatsSheet({ open, onOpenChange, tokenId }: PostStatsSheetPr
         className="p-0 gap-0 overflow-hidden z-[200] flex flex-col max-h-[88dvh]"
       >
         <DrawerHeader className="px-4 pt-4 pb-2 shrink-0">
-          <DrawerTitle className="text-base font-semibold text-white flex items-baseline justify-between">
+          <DrawerTitle className="text-white flex items-baseline justify-between">
             {t('postStats.howItsDoing', "How it's doing")}
             {data?.usual ? <span className="text-xs font-normal text-white/50">{t('postStats.vsUsual', 'vs your usual post')}</span> : null}
           </DrawerTitle>

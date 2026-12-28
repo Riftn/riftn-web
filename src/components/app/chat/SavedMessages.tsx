@@ -333,7 +333,7 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
       </div>
       <Dialog open={!!moving} onOpenChange={(open) => { if (!open) setMoving(null); }}>
         <DialogContent data-saved-move className="sm:max-w-sm">
-          <DialogTitle className="text-[16px] font-semibold text-white">{t('savedFolders.moveTo', { defaultValue: 'Move to folder' })}</DialogTitle>
+          <DialogTitle className="text-white">{t('savedFolders.moveTo', { defaultValue: 'Move to folder' })}</DialogTitle>
           <div className="-mx-1 max-h-[60vh] overflow-y-auto px-1">
             {moving && <SavedFolderPickList address={address} folders={folders} current={placements[moving] ?? null} busy={busy} onPick={(id) => void moveTo(id)} />}
           </div>

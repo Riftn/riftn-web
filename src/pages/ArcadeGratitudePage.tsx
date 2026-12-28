@@ -502,7 +502,7 @@ function Lobby({ wallet }: { wallet: string }) {
     <div className="flex flex-col gap-4 md:flex-row md:items-start">
       <div data-edge-sections className="flex min-w-0 flex-1 flex-col gap-6">
         <section {...arcadePane} className="rounded-xl bg-zinc-900 p-4">
-          <h2 className="mb-3 text-sm font-semibold text-white">{t('games.gratitude.newGame', { defaultValue: 'New game' })}</h2>
+          <h2 className="mb-3 text-lg font-semibold text-white">{t('games.gratitude.newGame', { defaultValue: 'New game' })}</h2>
           <div role="tablist" className="mb-3 grid grid-cols-2 gap-1 rounded-[10px] bg-zinc-800 p-1" data-gratitude-mode>
             {(['friend', 'computer'] as const).map((m) => (
               <button

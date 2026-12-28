@@ -130,7 +130,7 @@ export function FractionHistoryDrawer({ tokenId, open, onOpenChange }: { tokenId
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="px-4 pb-8">
         <DrawerHeader className="px-0">
-          <DrawerTitle className="text-white text-lg">{t('fractionHistory.title', 'Ownership history')}</DrawerTitle>
+          <DrawerTitle className="text-white">{t('fractionHistory.title', 'Ownership history')}</DrawerTitle>
           <DrawerDescription className="sr-only">
             {t('fractionHistory.hint', 'Every hand these fractions passed through. Greyed people sold out.')}
           </DrawerDescription>

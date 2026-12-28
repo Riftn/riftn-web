@@ -2256,7 +2256,7 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
       }}>
         <DrawerContent column glass hideHandle={false} handleClassName="lg:hidden" data-notifications-page data-notification-surface className="max-h-[70dvh]">
           <DrawerHeader className="pb-2">
-            <DrawerTitle className="text-white text-base">
+            <DrawerTitle className="text-white">
               {(notification.type as string) === 'like' ? _copy("copy.0cd09d44006a", { defaultValue: "Reacted by" }) : (notification.type as string) === 'repost' ? _copy("copy.5b79c5daab9d", { defaultValue: "Reposted by" }) : (notification.type as string) === 'comment' ? _copy("copy.03a8c852177a", { defaultValue: "Commented by" }) : _copy("copy.6b0cc904d081", { defaultValue: "Users" })}
             </DrawerTitle>
           </DrawerHeader>
@@ -2295,7 +2295,7 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
       }}>
         <DrawerContent column glass hideHandle={false} handleClassName="lg:hidden" data-notifications-page data-notification-surface className="max-h-[80dvh]">
           <DrawerHeader className="pb-2">
-            <DrawerTitle className="text-white text-base">
+            <DrawerTitle className="text-white">
               {notification.type === 'like' ? _copy("copy.376bde01356c", { defaultValue: "Reacted posts" }) : notification.type === 'comment' ? _copy("copy.25eee375e3f4", { defaultValue: "Commented posts" }) : (notification.type as string) === 'repost' ? _copy("copy.1318b0271dac", { defaultValue: "Reposted posts" }) : _copy("copy.a80811cf6889", { defaultValue: "Posts" })}
             </DrawerTitle>
           </DrawerHeader>
@@ -2909,7 +2909,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
       </DrawerTrigger>
       <DrawerContent ref={settingsSheetRef} glass hideHandle={false} scrollable data-notifications-page data-notification-surface className="max-h-[85dvh]" aria-describedby={undefined}>
         <div className="px-4 pt-1 pb-[calc(1.5rem_+_env(safe-area-inset-bottom,0px))]">
-          <DrawerTitle className="text-white text-lg font-bold flex items-center gap-2 pb-4">
+          <DrawerTitle className="text-white flex items-center gap-2 pb-4">
             {settingsTitle}
           </DrawerTitle>
           {settingsBody}

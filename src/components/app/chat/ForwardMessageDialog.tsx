@@ -82,7 +82,7 @@ export function ForwardMessageDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-zinc-900 border-zinc-700 text-white max-w-sm p-0 overflow-hidden">
         <DialogHeader className="px-4 pt-4 pb-2">
-          <DialogTitle className="text-white text-base">{_copy("copy.1850b44d877b", { defaultValue: "Forward to" })}</DialogTitle>
+          <DialogTitle className="text-white">{_copy("copy.1850b44d877b", { defaultValue: "Forward to" })}</DialogTitle>
         </DialogHeader>
 
         {onSave && <button type="button" className="flex w-full items-center gap-3 px-4 py-1 text-left text-sm font-medium text-white transition-colors hover:bg-white/5 disabled:opacity-50" disabled={saving} onClick={async () => {

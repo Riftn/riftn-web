@@ -76,7 +76,7 @@ export function PanelSheet({ title, onClose, locked = false, bare = false, label
         {bare ? children : (
           <>
             <div className="flex items-center justify-between gap-3 px-4 pb-1 pt-3">
-              <h3 id={headingId} className="min-w-0 truncate text-[15px] font-semibold text-white">{title}</h3>
+              <h3 id={headingId} className="min-w-0 truncate text-lg leading-tight font-semibold text-white">{title}</h3>
               <button
                 type="button"
                 onClick={onClose}

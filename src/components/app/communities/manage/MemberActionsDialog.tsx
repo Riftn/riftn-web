@@ -326,7 +326,7 @@ export function MemberActionsDialog({
       <AlertDialog open={purgeConfirmOpen} onOpenChange={setPurgeConfirmOpen}>
         <AlertDialogContent className="bg-zinc-900/90 backdrop-blur-xl border-white/10">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-white text-base">
+            <AlertDialogTitle className="text-white">
               {t('communities.manage.deleteAllMessagesTitle', {
                 defaultValue: 'Delete every message from {{name}}?',
                 name: displayName,
@@ -362,7 +362,7 @@ export function MemberActionsDialog({
       <AlertDialog open={kickConfirmOpen} onOpenChange={setKickConfirmOpen}>
         <AlertDialogContent className="bg-zinc-900/90 backdrop-blur-xl border-white/10">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-white text-base">
+            <AlertDialogTitle className="text-white">
               {t('communities.manage.removeMemberTitle', {
                 defaultValue: 'Remove {{name}}?',
                 name: displayName,

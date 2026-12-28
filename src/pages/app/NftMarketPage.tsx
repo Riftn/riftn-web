@@ -604,7 +604,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
                   {!book.savedOnly && !book.pro && book.section === 'items' && !cartMode && gridMints.length && (!coll || !listings.length) ? (
                     <section className="flex flex-col gap-2">
                       <div data-page-bento className="flex items-center justify-between gap-2 rounded-xl bg-zinc-900 px-3 py-2">
-                        <h2 className="text-[15px] font-bold text-white">
+                        <h2 className="text-lg font-semibold text-white">
                           {coll ? t('nftMarket.openToOffers', { defaultValue: 'Open to offers' }) : t('nftMarket.latestMints', { defaultValue: 'Latest mints' })}
                         </h2>
                         <span className="text-[11.5px] text-zinc-500">{t('nftMarket.tapToOffer', { defaultValue: 'Tap one to make an offer' })}</span>
@@ -627,7 +627,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
                   {showExtras && !coll && !dehubOnly && openSea.data?.length ? (
                     <section data-nft-opensea className="flex flex-col gap-2">
                       <div data-page-bento className="flex items-center justify-between gap-2 rounded-xl bg-zinc-900 px-3 py-2">
-                        <h2 className="text-[15px] font-bold text-white">{t('nftMarket.fromOpenSea', { defaultValue: 'Top collections on OpenSea' })}</h2>
+                        <h2 className="text-lg font-semibold text-white">{t('nftMarket.fromOpenSea', { defaultValue: 'Top collections on OpenSea' })}</h2>
                         <button type="button" data-kit-chip onClick={() => setTab('rankings')}>{t('market.discovery.allCollections', { defaultValue: 'All collections' })}</button>
                       </div>
                       <div data-nft-grid className={gridClass}>

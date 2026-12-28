@@ -165,7 +165,7 @@ function DmCameraCard({ onClose, onFile }: { onClose: () => void; onFile: (file:
         overlayClassName="z-[80]"
         className="z-[81] gap-0 p-3 pb-[max(12px,env(safe-area-inset-bottom))] text-white sm:max-w-[360px] sm:pb-3"
       >
-        <DialogTitle className="mb-3 mt-3 px-1 pr-10 text-sm font-bold sm:mt-1">{t('dm.opened.cameraTitle', 'Reply to this photo')}</DialogTitle>
+        <DialogTitle className="mb-3 mt-3 px-1 pr-10 sm:mt-1">{t('dm.opened.cameraTitle', 'Reply to this photo')}</DialogTitle>
         <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-black">
           {failed ? (
             <div className="flex h-full items-center justify-center px-6 text-center text-[13px] text-white/70">

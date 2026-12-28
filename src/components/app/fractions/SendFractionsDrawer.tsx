@@ -164,7 +164,7 @@ export function SendFractionsDrawer({ tokenId, chainId = 8453, post, open, onOpe
     <Drawer open={open} onOpenChange={v => { if (!sending) onOpenChange(v); }}>
       <DrawerContent scrollable column glass className="px-4 pb-6" data-send-fractions>
         <DrawerHeader className="pl-0 pb-2">
-          <DrawerTitle className="text-white text-lg">{t('fractions.giftTitle', 'Send fractions')}</DrawerTitle>
+          <DrawerTitle className="text-white">{t('fractions.giftTitle', 'Send fractions')}</DrawerTitle>
           <DrawerDescription className="sr-only">
             {t('fractions.giftHint', 'They go straight from your wallet to theirs.')}
           </DrawerDescription>

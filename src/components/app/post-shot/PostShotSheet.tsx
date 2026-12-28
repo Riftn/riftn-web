@@ -53,7 +53,7 @@ export default function PostShotSheet() {
     <Drawer open={!!request} onOpenChange={onOpenChange}>
       <DrawerContent scrollable column glass data-post-shot data-no-navigate className="px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         <DrawerHeader className="px-0 pb-4 pt-3">
-          <DrawerTitle className="text-[17px] font-bold">{title}</DrawerTitle>
+          <DrawerTitle>{title}</DrawerTitle>
         </DrawerHeader>
         {body}
       </DrawerContent>
@@ -62,7 +62,7 @@ export default function PostShotSheet() {
     <Dialog open={!!request} onOpenChange={onOpenChange}>
       <DialogContent data-post-shot data-no-navigate className="gap-4 p-5 sm:max-w-[560px]">
         <DialogHeader className="text-left">
-          <DialogTitle className="text-[17px] font-bold">{title}</DialogTitle>
+          <DialogTitle>{title}</DialogTitle>
           <DialogDescription className="sr-only">{t('postShot.preview', 'Preview of the picture')}</DialogDescription>
         </DialogHeader>
         {body}

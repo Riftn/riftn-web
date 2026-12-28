@@ -215,7 +215,7 @@ function WalletSurvey({ walletAddress }: { walletAddress: string }) {
   return (
     <Dialog open={show} onOpenChange={(open) => { if (!open) handleDismiss(); }}>
       <DialogContent aria-describedby={undefined} className="gap-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:max-w-md sm:pb-4">
-        <DialogTitle className="mt-4 pr-8 text-lg font-bold leading-snug text-white sm:mt-0">{_copy("copy.b1bfab35b286", { defaultValue: "Quick feedback" })}</DialogTitle>
+        <DialogTitle className="mt-4 pr-8 text-white sm:mt-0">{_copy("copy.b1bfab35b286", { defaultValue: "Quick feedback" })}</DialogTitle>
         <div
           role="progressbar"
           aria-valuemin={1}

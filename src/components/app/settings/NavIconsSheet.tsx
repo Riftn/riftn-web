@@ -90,7 +90,7 @@ export function NavIconsSheet({ open, onOpenChange }: { open: boolean; onOpenCha
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent glass column className="flex max-h-[88dvh] flex-col px-3 text-white pb-[calc(12px_+_env(safe-area-inset-bottom))]">
           <div className="mt-1.5 flex min-h-11 items-center justify-between pl-1 pr-9">
-            <DrawerTitle className="text-lg font-semibold text-white">{title}</DrawerTitle>
+            <DrawerTitle className="text-white">{title}</DrawerTitle>
             {resetKey}
           </div>
           {grid}
@@ -102,7 +102,7 @@ export function NavIconsSheet({ open, onOpenChange }: { open: boolean; onOpenCha
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent data-glass-menu className="flex max-h-[80vh] max-w-lg flex-col p-4 text-white">
         <div className="flex min-h-11 items-center justify-between pl-1 pr-9">
-          <DialogTitle className="text-lg font-semibold text-white">{title}</DialogTitle>
+          <DialogTitle className="text-white">{title}</DialogTitle>
           {resetKey}
         </div>
         {grid}

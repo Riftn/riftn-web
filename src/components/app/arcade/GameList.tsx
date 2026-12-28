@@ -9,7 +9,7 @@ export const gameRow = 'flex w-full items-center gap-3 py-3 text-left';
 export function GameList({ title, children }: { title: ReactNode; children: ReactNode }) {
   return (
     <section {...arcadePane} className="rounded-xl bg-zinc-900 px-4 pb-1 pt-4">
-      <h2 className="text-sm font-semibold text-white">{title}</h2>
+      <h2 className="text-lg font-semibold text-white">{title}</h2>
       <div className="divide-y divide-white/[0.06]">{children}</div>
     </section>
   );

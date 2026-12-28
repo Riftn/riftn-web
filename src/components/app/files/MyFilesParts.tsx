@@ -65,7 +65,7 @@ export function FilesSheet({ open, onOpenChange, title, subtitle, drawer = false
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent column glass data-files-sheet overlayClassName={front ? FRONT : undefined} className={front ? FRONT : undefined}>
           <DrawerHeader className="px-4 pb-2">
-            <DrawerTitle className="truncate text-[17px] font-semibold text-white">{title}</DrawerTitle>
+            <DrawerTitle className="truncate text-white">{title}</DrawerTitle>
             {subtitle ? <p className="mt-1 text-[13px] leading-snug text-zinc-400">{subtitle}</p> : null}
           </DrawerHeader>
           <div className="max-h-[72dvh] overflow-y-auto px-4 pb-6">{children}</div>
@@ -77,7 +77,7 @@ export function FilesSheet({ open, onOpenChange, title, subtitle, drawer = false
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent data-files-sheet overlayClassName={front ? FRONT : undefined} className={cn('max-w-[440px]', front && FRONT)}>
         <DialogHeader>
-          <DialogTitle className="truncate text-[17px] font-semibold text-white">{title}</DialogTitle>
+          <DialogTitle className="truncate text-white">{title}</DialogTitle>
           {subtitle ? <p className="mt-1 text-[13px] leading-snug text-zinc-400">{subtitle}</p> : null}
         </DialogHeader>
         <div className="max-h-[70vh] overflow-y-auto">{children}</div>

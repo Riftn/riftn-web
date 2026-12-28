@@ -90,7 +90,7 @@ export function ChatBubbleColorDrawer({ chatId, open, onOpenChange }: Props) {
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass data-chat-bubble-color className="px-4 pb-6">
         <DrawerHeader className="px-0 pb-2">
-          <DrawerTitle className="text-lg text-white">{title}</DrawerTitle>
+          <DrawerTitle className="text-white">{title}</DrawerTitle>
           {!pub && <p className="text-left text-sm text-white/70">{t('chatBubble.private', { defaultValue: 'Only you see it' })}</p>}
         </DrawerHeader>
         {pub && (

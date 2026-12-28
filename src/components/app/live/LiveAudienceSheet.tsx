@@ -132,7 +132,7 @@ export function LiveAudienceSheet({ open, onOpenChange, audience }: Props) {
         <div ref={pullRef} data-vaul-no-drag className="flex min-h-0 flex-auto flex-col [touch-action:pan-y]">
           <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-white/25" />
           <div className="flex shrink-0 items-center gap-2 pl-[calc(1rem_+_env(safe-area-inset-left,0px))] pr-[calc(0.375rem_+_env(safe-area-inset-right,0px))] [overflow-wrap:anywhere]">
-            <DrawerTitle className="min-w-0 flex-1 text-base font-extrabold" data-live-audience-ink>{t('liveAudience.whosHere', "Who's here")}</DrawerTitle>
+            <DrawerTitle className="min-w-0 flex-1" data-live-audience-ink>{t('liveAudience.whosHere', "Who's here")}</DrawerTitle>
             <span
               role="img"
               aria-label={t('liveAudience.watchingCount', { formatted: compact(audience?.watching ?? 0), defaultValue: '{{formatted}} watching' })}

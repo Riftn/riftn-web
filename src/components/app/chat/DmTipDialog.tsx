@@ -229,7 +229,7 @@ export function DmTipDialog({
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent scrollable column glass className="px-4 pb-6">
         <DrawerHeader className="px-0 pb-3">
-          <DrawerTitle className="text-lg text-white">
+          <DrawerTitle className="text-white">
             {recipientName ? t('tip.toCreator', 'Tip {{name}}', { name: recipientName }) : t('tip.title', 'Send tip')}
           </DrawerTitle>
         </DrawerHeader>

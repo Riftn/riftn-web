@@ -253,7 +253,7 @@ export function TVFilterBar({ filter, onFilterChange, currentId, onPick, onActiv
 
       <Dialog open={chooserOpen} onOpenChange={setChooserOpen}>
         <DialogContent className="flex max-h-[80dvh] w-full max-w-sm flex-col gap-2 p-3">
-          <DialogTitle className="px-3 pt-1 text-[15px] font-semibold text-white">{t('tv.filterCountry')}</DialogTitle>
+          <DialogTitle className="px-3 pt-1 text-white">{t('tv.filterCountry')}</DialogTitle>
           <div role="group" className="px-1" aria-label={t('filters.sort')}>
             <PageTabs<TVFilterSort>
               size="sm"

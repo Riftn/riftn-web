@@ -2720,7 +2720,7 @@ function AssistantPageForAccount() {
 
       <Dialog open={showApiKeyPrompt} onOpenChange={setShowApiKeyPrompt}>
         <DialogContent aria-describedby={undefined} className="gap-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:max-w-md sm:pb-4">
-          <DialogTitle className="mb-2 mt-4 pr-8 text-lg font-bold text-white sm:mt-0">{_copy("copy.ac70778414c8", { defaultValue: "Voice cloning access" })}</DialogTitle>
+          <DialogTitle className="mb-2 mt-4 pr-8 text-white sm:mt-0">{_copy("copy.ac70778414c8", { defaultValue: "Voice cloning access" })}</DialogTitle>
           <VoiceKeyForm
             onSaved={(key) => {
               setCustomElevenLabsKey(key);
@@ -3357,7 +3357,7 @@ function AssistantPageForAccount() {
 
       <Dialog open={showPinModal} onOpenChange={(open) => { setShowPinModal(open); if (!open) setPinInput(''); }}>
         <DialogContent aria-describedby={undefined} className="gap-0 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 sm:max-w-sm sm:pb-4">
-          <DialogTitle className="mt-4 pr-8 text-lg font-bold text-white sm:mt-0">{t('assistant.setTransferPin')}</DialogTitle>
+          <DialogTitle className="mt-4 pr-8 text-white sm:mt-0">{t('assistant.setTransferPin')}</DialogTitle>
           <p className="mt-1 text-sm text-white/70">{t('assistant.requiredBeforeApproving')}</p>
           <form
             className="mt-4 space-y-2"

@@ -38,7 +38,7 @@ export function ReplyThreadSettings({ tokenId, commentId, onClose }: {
     <Dialog open={!!walletAddress} onOpenChange={(open) => { if (!open && !update.isPending) onClose(); }}>
       <DialogContent className="sm:max-w-xs" onClick={(event) => event.stopPropagation()} hideCloseButton={update.isPending}>
         <DialogHeader>
-          <DialogTitle className="text-base">{t('notifications.title')}</DialogTitle>
+          <DialogTitle>{t('notifications.title')}</DialogTitle>
           <DialogDescription className="sr-only">
             {t('notifications.threadSettingsDescription', 'Mute new reply notifications from this comment thread.')}
           </DialogDescription>
