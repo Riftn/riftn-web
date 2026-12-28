@@ -298,7 +298,7 @@ ${t('e2ee.flowAppearsOnScreen').replace('{message}', '"Hello, world!"')}`}
                   </li>
                 ))}
               </ul>
-              <p className="text-foreground text-sm mt-3 italic">
+              <p className="text-foreground text-sm mt-3">
                 <strong>{t('e2ee.metaWhy')}</strong> {t('e2ee.metaWhyDesc')}
               </p>
             </div>

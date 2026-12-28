@@ -15,7 +15,7 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 );
 
 const ItemList = ({ items }: { items: string[] }) => (
-  <ul className="list-disc list-inside space-y-1 ml-4">
+  <ul className="list-disc ps-5 space-y-1">
     {items.map((item, i) => <li key={i}>{item}</li>)}
   </ul>
 );

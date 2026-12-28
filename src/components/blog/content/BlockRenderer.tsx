@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { guideTable } from '@/lib/guide-table';
+import { ScrollTable } from '@/components/docs/ScrollTable';
 import React from 'react';
 import { figureSizes } from './figureSizes.generated';
 import { createSanitizedHtml, processLineForHtml } from './contentUtils';
@@ -31,7 +32,7 @@ export const BlockRenderer: React.FC<BlockRendererProps> = ({ block, index }) =>
   const table = guideTable(lines);
   if (table) {
     return (
-      <div className="my-6 overflow-x-auto rounded-xl border border-border" tabIndex={0}>
+      <ScrollTable className="my-6 rounded-xl border border-border">
         <table className="m-0 w-full text-left text-sm">
           <thead className="bg-muted"><tr>{table.head.map((cell, i) => (
             <th key={i} scope="col" className="p-3 font-semibold">{cell}</th>
@@ -43,7 +44,7 @@ export const BlockRenderer: React.FC<BlockRendererProps> = ({ block, index }) =>
             </tr>
           ))}</tbody>
         </table>
-      </div>
+      </ScrollTable>
     );
   }
 

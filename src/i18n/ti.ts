@@ -2466,7 +2466,6 @@ export const ti = {
     subtitle: 'ብዛዕባ Riftn ፡ ናይ ምልክት ስነ ምህዳርና ፡ ከምኡውን ናይ መድረኽ ባህርያት ንዝተለመደ ሕቶታት መልሲ ምርካብ ።',
     commonQuestions: 'ሓፈሻዊ ሕቶታት',
     stillHaveQuestions: 'ሕቶታት ኣለዉ ዶ?',
-    stillHaveQuestionsDesc: 'ነቲ እትደልዮ ኽትረኽቦ ኣይትኽእልን ዲኻ ፧ ጉጅለና ንምሕጋዝ ኣብዚ ኣሎ!',
     techSupport: 'ቴክኒካዊ ደገፍ',
     followUs: 'ስዓበኒ ።',
     q1: 'ደሆብ እንታይ እዩ ፧',
@@ -2552,10 +2551,7 @@ export const ti = {
     featuredPost: 'ዝተለኣኸ ፖስት',
     minRead: 'ንባብ',
     postNotFound: 'ናይ ጦማር ጽሑፍ ኣይተረኽበን ።',
-    postNotFoundDesc: 'እቲ እትደልዮ ብሎግ ኣይህሉን እዩ ።',
     backToBlog: 'ናብ ብሎግ ተመለስ',
-    retry: 'ንድሕሪት ተመሊስካ',
-    loadFailed: 'ነዚ ጽሑፍ እዚ ክጥቀመሉ ኣይከኣልኩን ።',
   },
   installation: {
     title: 'ምውካል',

@@ -2422,7 +2422,6 @@ export const ha = {
     subtitle: 'Nemo amsoshin tambayoyin da ake yawan yi game da Riftn, tsarin token, da fasalolin dandamali.',
     commonQuestions: 'Tambayoyi na Yau da Kullum',
     stillHaveQuestions: 'Har yanzu Kuna da Tambayoyi?',
-    stillHaveQuestionsDesc: 'Ba za ku iya samun abin da kuke nema ba? Tawagar mu tana nan don taimaka!',
     techSupport: 'Tallafin Fasaha',
     followUs: 'Bi Mu',
     q1: 'Menene Riftn?',
@@ -2506,10 +2505,7 @@ export const ha = {
     featuredPost: 'Sakon da aka Zaɓa',
     minRead: 'minti karatu',
     postNotFound: 'Ba a Samu Sakon Blog ba',
-    postNotFoundDesc: 'Sakon blog da kuke nema ba ya wanzu.',
     backToBlog: 'Koma Blog',
-    loadFailed: 'Ba zan iya ɗora wannan labarin ba.',
-    retry: 'Komawa',
   },
   installation: {
     title: 'Shigarwa',

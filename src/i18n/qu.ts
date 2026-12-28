@@ -2635,7 +2635,6 @@ export const qu = {
     a10: 'Riftn nisqaqa achka EVM-tupaq cadena nisqakunapi purin. Red nisqamanta willakuykunapaq token chaka sección ninchikta qhaway.',
     commonQuestions: 'Común tapuykuna',
     stillHaveQuestions: '¿Tapukuyniyuqraqchu?',
-    stillHaveQuestionsDesc: '¿Manachu maskhasqaykita tarinki? ¡Equipoykuqa kaypim kachkan yanapananpaq!',
     techSupport: 'Apoyo Técnico nisqa',
     followUs: 'Qatiwayku',
     q11: '¿Riftn segurochu kachkan?',
@@ -2728,9 +2727,6 @@ export const qu = {
     featuredPost: 'Post destacado',
     minRead: 'min ñawinchay',
     postNotFound: 'Blog Post Mana Tarisqachu',
-    postNotFoundDesc: 'Maskasqayki blog qillqasqaqa manam kanchu.',
-    loadFailed: 'Kay qillqasqata manam kargayta atirqanichu.',
-    retry: 'Wakmanta kallpachakuy',
   },
   tokenOverview: {
     title: 'Tukuy qhawariy',

@@ -2468,7 +2468,6 @@ export const kk = {
     subtitle: 'Riftn, біздің таңбаланған экожүйеміз және платформаның мүмкіндіктері туралы ең көп таралған сұрақтарға жауап табыңыз.',
     commonQuestions: 'Жалпы сұрақтар',
     stillHaveQuestions: 'Әлі де сұрақтарыңыз бар ма?',
-    stillHaveQuestionsDesc: 'Іздегеніңізді таба алмайсыз ба? Біздің команда көмектесу үшін осында!',
     techSupport: 'Техникалық қолдау',
     followUs: 'Бізге еріңіз',
     q1: 'Riftn дегеніміз не?',
@@ -2554,10 +2553,7 @@ export const kk = {
     featuredPost: 'Ерекшеленген пост',
     minRead: 'ең аз оқу',
     postNotFound: 'Блог жазбасы табылмады',
-    postNotFoundDesc: 'Сіз іздеген блог посты жоқ.',
     backToBlog: 'Блогқа оралу',
-    loadFailed: 'Бұл мақаланы жүктеу мүмкін болмады.',
-    retry: 'Қайталау',
   },
   installation: {
     title: 'Орнату',

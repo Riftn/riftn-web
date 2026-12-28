@@ -209,6 +209,7 @@ export const DocsChatBot = () => {
       {/* Chat Toggle Button */}
       <button
         type="button"
+        data-docs-chat
         aria-label={t('nav.docsChatOpen')}
         onClick={() => setIsOpen(true)}
         className={cn(

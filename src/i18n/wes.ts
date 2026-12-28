@@ -2333,7 +2333,6 @@ export const wes = {
     subtitle: 'Find answer dem fo di question dem weh pipul di ask pass fo Riftn, wi token ecosystem, an platform feature dem.',
     title: 'Frequently Asked Questions',
     commonQuestions: 'Common Questions',
-    stillHaveQuestionsDesc: 'Na go find no wan yu wan? Ours team dey help yu!',
     techSupport: 'Technical Support',
     followUs: 'Follow Us',
     q1: 'What is Riftn?',
@@ -2388,10 +2387,7 @@ export const wes = {
     clearFilters: 'Clear Filters',
     featuredPost: 'Featured Post',
     minRead: 'min read',
-    postNotFoundDesc: 'Blog post you wan look for no dey exist.',
     backToBlog: 'Back to Blog',
-    loadFailed: 'Wetin go wrong wey? No go load a article dis time.',
-    retry: 'Retry',
   },
   installation: {
     authenticationDesc: 'Arrange API authentication',

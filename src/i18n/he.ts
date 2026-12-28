@@ -2445,7 +2445,6 @@ export const he = {
     subtitle: 'מצאו תשובות לשאלות הנפוצות ביותר על Riftn, מערכת הטוקנים ותכונות הפלטפורמה.',
     commonQuestions: 'שאלות נפוצות',
     stillHaveQuestions: 'עדיין יש שאלות?',
-    stillHaveQuestionsDesc: 'לא מוצאים את מה שאתם מחפשים? הצוות שלנו כאן לעזור!',
     techSupport: 'תמיכה טכנית',
     followUs: 'עקבו אחרינו',
     q1: 'מה זה Riftn?',
@@ -2531,10 +2530,7 @@ export const he = {
     featuredPost: 'פוסט מומלץ',
     minRead: 'דקות קריאה',
     postNotFound: 'פוסט הבלוג לא נמצא',
-    postNotFoundDesc: 'פוסט הבלוג שאתם מחפשים לא קיים.',
     backToBlog: 'חזרה לבלוג',
-    loadFailed: 'לא ניתן לטעון את המאמר הזה.',
-    retry: 'ניסיון חוזר',
   },
   installation: {
     title: 'התקנה',

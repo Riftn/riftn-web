@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Copy } from 'lucide-react';
+import { ScrollTable } from '@/components/docs/ScrollTable';
 import developerDocs from '@/data/developer-docs.json';
 
 /**
@@ -47,7 +48,7 @@ function Inline({ text }: { text: string }) {
   while ((m = re.exec(text))) {
     if (m.index > last) parts.push(text.slice(last, m.index));
     if (m[1] !== undefined) {
-      parts.push(<code key={i++} className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-foreground">{m[1]}</code>);
+      parts.push(<code key={i++} className="rounded bg-muted px-1.5 py-0.5 font-mono text-[0.85em] text-foreground break-words">{m[1]}</code>);
     } else if (m[2] !== undefined) {
       parts.push(<strong key={i++} className="font-semibold text-foreground">{m[2]}</strong>);
     } else {
@@ -101,20 +102,21 @@ function BlockView({ block }: { block: Block }) {
   }
   if ('table' in block) {
     return (
-      <div className="overflow-x-auto rounded-lg border border-border">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-muted/40">
+      <ScrollTable className="rounded-lg border border-border">
+        {/* On phones each row stacks: the name, then what it does. */}
+        <table className="w-full text-left text-sm max-sm:block">
+          <thead className="bg-muted/40 max-sm:sr-only">
             <tr>{block.table.head.map((h) => <th key={h} className="px-3 py-2 font-semibold text-foreground">{h}</th>)}</tr>
           </thead>
-          <tbody>
+          <tbody className="max-sm:block">
             {block.table.rows.map((row, r) => (
-              <tr key={r} className="border-t border-border align-top">
-                {row.map((cell, c) => <td key={c} className="px-3 py-2 text-muted-foreground"><Inline text={cell} /></td>)}
+              <tr key={r} className="border-t border-border align-top max-sm:block max-sm:space-y-1 max-sm:p-3 max-sm:first:border-t-0">
+                {row.map((cell, c) => <td key={c} className="px-3 py-2 text-muted-foreground max-sm:block max-sm:p-0 max-sm:first:text-foreground"><Inline text={cell} /></td>)}
               </tr>
             ))}
           </tbody>
         </table>
-      </div>
+      </ScrollTable>
     );
   }
   return (

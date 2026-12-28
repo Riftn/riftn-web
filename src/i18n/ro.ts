@@ -2622,7 +2622,6 @@ export const ro = {
     a10: 'Riftn operează pe mai multe lanțuri compatibile EVM. Consultă secțiunea pod token pentru detalii despre rețele.',
     commonQuestions: 'Întrebări frecvente',
     stillHaveQuestions: 'Mai ai întrebări?',
-    stillHaveQuestionsDesc: 'Nu găsești ceea ce cauți? Echipa noastră este aici pentru a vă ajuta!',
     techSupport: 'Asistență tehnică',
     followUs: 'Urmărește-ne',
     q11: 'Riftn este sigur?',
@@ -2713,9 +2712,6 @@ export const ro = {
     featuredPost: 'Postare recomandată',
     minRead: 'min. citit',
     postNotFound: 'Postarea de pe blog nu a fost găsită',
-    postNotFoundDesc: 'Postarea de pe blog pe care o cauți nu există.',
-    loadFailed: 'Nu s-a putut încărca acest articol.',
-    retry: 'Încearcă din nou',
   },
   tokenOverview: {
     title: 'Prezentare generală',

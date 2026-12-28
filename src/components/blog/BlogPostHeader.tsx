@@ -10,10 +10,9 @@ interface BlogPostHeaderProps {
   displayDate: string;
   revisedDate?: string;
   shareUrl: string;
-  imageUrl?: string;
 }
 
-export const BlogPostHeader: React.FC<BlogPostHeaderProps> = ({ post, displayDate, revisedDate, shareUrl, imageUrl }) => {
+export const BlogPostHeader: React.FC<BlogPostHeaderProps> = ({ post, displayDate, revisedDate, shareUrl }) => {
   const { t } = useLanguage();
 
   return (
@@ -41,7 +40,7 @@ export const BlogPostHeader: React.FC<BlogPostHeaderProps> = ({ post, displayDat
       </div>
 
       <div className="mb-8">
-        <ShareButtons shareUrl={shareUrl} postTitle={post.title} imageUrl={imageUrl} />
+        <ShareButtons shareUrl={shareUrl} postTitle={post.title} />
       </div>
     </header>
   );

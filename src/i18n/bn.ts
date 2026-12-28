@@ -2303,7 +2303,6 @@ export const bn = {
     subtitle: 'Riftn, আমাদের টোকেন ইকোসিস্টেম এবং প্ল্যাটফর্ম বৈশিষ্ট্য সম্পর্কে সবচেয়ে সাধারণ প্রশ্নের উত্তর খুঁজুন।',
     commonQuestions: 'সাধারণ প্রশ্ন',
     stillHaveQuestions: 'এখনও প্রশ্ন আছে?',
-    stillHaveQuestionsDesc: 'আপনি যা খুঁজছেন তা খুঁজে পাচ্ছেন না? আমাদের দল সাহায্য করতে এখানে আছে!',
     techSupport: 'প্রযুক্তিগত সহায়তা',
     followUs: 'আমাদের অনুসরণ করুন',
     q1: 'Riftn কী?',
@@ -2385,10 +2384,7 @@ export const bn = {
     featuredPost: 'ফিচার্ড পোস্ট',
     minRead: 'মিনিট পড়ুন',
     postNotFound: 'ব্লগ পোস্ট পাওয়া যায়নি',
-    postNotFoundDesc: 'আপনি যে ব্লগ পোস্ট খুঁজছেন সেটি বিদ্যমান নেই।',
     backToBlog: 'ব্লগে ফিরে যান',
-    loadFailed: 'এই নিবন্ধটি লোড করা যায়নি ।',
-    retry: 'আবার চেষ্টা করুন',
   },
   installation: {
     title: 'ইনস্টলেশন',

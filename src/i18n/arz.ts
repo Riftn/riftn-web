@@ -2832,7 +2832,6 @@ export const arz = {
     a20: 'الكود المصدري متوفر على GitHub. زور الروابط بتاعتنا للمزيد.',
     q21: 'إزاي أتواصل مع فريق الدعم؟',
     stillHaveQuestions: 'لسه عندك أسئلة؟',
-    stillHaveQuestionsDesc: 'اتصل بينا وهنكون سعداء بمساعدتك.',
     techSupport: 'الدعم التقني',
     followUs: 'تابعنا',
     q22: 'كيف يمكنني التسجيل ؟ هل أحتاج إلى محفظة عملات مشفرة ؟',
@@ -2917,9 +2916,6 @@ export const arz = {
     featuredPost: 'المنشور المميز',
     minRead: 'دقيقة للقراءة',
     postNotFound: 'لم يتم العثور على منشور المدونة',
-    postNotFoundDesc: 'منشور المدونة الذي تبحث عنه غير موجود.',
-    loadFailed: 'تعذر تحميل هذه المقالة.',
-    retry: 'إعادة المحاولة',
   },
   installation: {
     title: 'التثبيت',

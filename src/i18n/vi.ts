@@ -2438,7 +2438,6 @@ export const vi = {
     subtitle: 'Tìm câu trả lời cho các câu hỏi phổ biến nhất về Riftn, hệ sinh thái token và các tính năng nền tảng của chúng tôi.',
     commonQuestions: 'Câu hỏi thường gặp',
     stillHaveQuestions: 'Bạn vẫn còn thắc mắc?',
-    stillHaveQuestionsDesc: 'Không thể tìm thấy những gì bạn đang tìm kiếm? Đội ngũ của chúng tôi luôn sẵn sàng trợ giúp!',
     techSupport: 'Hỗ trợ kỹ thuật',
     followUs: 'Theo dõi chúng tôi',
     q1: 'Riftn là gì?',
@@ -2524,10 +2523,7 @@ export const vi = {
     featuredPost: 'Bài viết nổi bật',
     minRead: 'Đọc trong vài phút',
     postNotFound: 'Không tìm thấy bài viết blog',
-    postNotFoundDesc: 'Bài viết blog mà bạn đang tìm không tồn tại.',
     backToBlog: 'Quay lại Blog',
-    loadFailed: 'Không thể tải bài viết này.',
-    retry: 'Thử lại',
   },
   installation: {
     title: 'Cài đặt',

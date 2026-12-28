@@ -2786,7 +2786,6 @@ export const ku = {
     subtitle: 'Bersivên pirsên herî gelemperî yên derbarê Riftn, ekosîstema tokenê û taybetmendiyên platformê bibînin.',
     commonQuestions: 'Pirsên Gelemperî',
     stillHaveQuestions: 'Hîn Pirsên We Hene?',
-    stillHaveQuestionsDesc: 'Tiştê ku hûn lê digerin peyda nakin? Tîma me li vir e ku alîkariyê bike!',
     techSupport: 'Piştgiriya Teknîkî',
     followUs: 'Me Bişopînin',
     q1: 'Riftn çi ye?',
@@ -2847,8 +2846,6 @@ export const ku = {
     subtitle: 'Rêwerzên berfireh ji bo bikaranîna hevgirtî ya nasnameya brandê ya Riftn li ser hemû platform û materyalan.',
   },
   blog: {
-    loadFailed: 'Ev gotar nehat barkirin.',
-    retry: 'Dîsa biceribîne',
     communityBlog: 'Bloga Civakê',
     blogSubtitle: 'Bi nûçe, têgihîştin û çîrokên herî dawî yên ji ekosîstema Riftn re nûvekirî bimînin.',
     searchPlaceholder: 'Di postên blogê de bigerin...',
@@ -2857,7 +2854,6 @@ export const ku = {
     featuredPost: 'Posta Taybet',
     minRead: 'deqe xwendin',
     postNotFound: 'Posta Blogê Nehat Dîtin',
-    postNotFoundDesc: 'Posta blogê ya ku hûn lê digerin tune.',
     backToBlog: 'Vegere Blogê',
   },
   installation: {

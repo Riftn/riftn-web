@@ -2616,7 +2616,6 @@ export const sr = {
     a10: 'Riftn ради на више EVM-компатибилних ланаца. За детаље о мрежама погледајте одељак Токен мост.',
     commonQuestions: 'Цоммон Qуестионс',
     stillHaveQuestions: 'Стилл Хаве Qуестионс?',
-    stillHaveQuestionsDesc: 'Цан\'т финд wхат yоу\'ре лоокинг фор? Оур теам ис хере то хелп!',
     techSupport: 'Тецхницал Суппорт',
     followUs: 'Фоллоw Ус',
     q11: 'Да ли је Riftn сигуран?',
@@ -2709,9 +2708,6 @@ export const sr = {
     featuredPost: 'Истакнута објава',
     minRead: 'мин. читања',
     postNotFound: 'Објава на блогу није пронађена',
-    postNotFoundDesc: 'Објава на блогу коју тражите не постоји.',
-    loadFailed: 'Не може се учитати овај чланак.',
-    retry: 'Пробај поново',
   },
   tokenSecurity: {
     title: 'Безбедност токена',

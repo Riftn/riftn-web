@@ -2490,7 +2490,6 @@ export const ko = {
     subtitle: 'Riftn, 토큰 생태계 및 플랫폼 기능에 대한 가장 일반적인 질문에 대한 답변을 찾으세요.',
     commonQuestions: '일반적인 질문',
     stillHaveQuestions: '아직 궁금한 점이 있으신가요?',
-    stillHaveQuestionsDesc: '찾고 있는 것을 찾을 수 없나요? 팀이 도움을 드립니다!',
     techSupport: '기술 지원',
     followUs: '팔로우',
     q1: 'Riftn이란 무엇인가요?',
@@ -2576,10 +2575,7 @@ export const ko = {
     featuredPost: '추천 게시물',
     minRead: '분 읽기',
     postNotFound: '블로그 게시물을 찾을 수 없습니다',
-    postNotFoundDesc: '찾고 있는 블로그 게시물이 존재하지 않습니다.',
     backToBlog: '블로그로 돌아가기',
-    loadFailed: '이 글을 불러올 수 없습니다.',
-    retry: '다시 시도',
   },
   installation: {
     title: '설치',

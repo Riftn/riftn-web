@@ -2474,7 +2474,6 @@ export const mi = {
     subtitle: 'Kimihia ngā whakautu ki ngā pātai tino noa e pā ana ki Riftn, to tatou taiao tohu, me ngā āhuatanga papaaho.',
     commonQuestions: 'Ngā pātai noa',
     stillHaveQuestions: 'He pātai anō?',
-    stillHaveQuestionsDesc: 'Kaore e kitea e koe te mea e rapu ana koe? Kei konei to tatou rōpū ki te āwhina!',
     techSupport: 'Tautoko Hangarau',
     followUs: 'Haere mai ki a matou',
     q1: 'He aha te Riftn?',
@@ -2560,10 +2559,7 @@ export const mi = {
     featuredPost: 'Tuhinga o mua',
     minRead: 'min pānui',
     postNotFound: 'Blog Post Kāore i kitea',
-    postNotFoundDesc: 'Ko te tuhinga e rapu ana koe kaore i te waatea.',
     backToBlog: 'Hoki ki te blog',
-    retry: 'Te hokinga mai',
-    loadFailed: 'Kāore i taea te uta tēnei tuhinga.',
   },
   installation: {
     title: 'Te tāuta',

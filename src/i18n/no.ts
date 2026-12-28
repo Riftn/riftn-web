@@ -2303,7 +2303,6 @@ export const no = {
     subtitle: 'Finn svar på de vanligste spørsmålene.',
     commonQuestions: 'Vanlige spørsmål',
     stillHaveQuestions: 'Har du fortsatt spørsmål?',
-    stillHaveQuestionsDesc: 'Fant du ikke det du lette etter? Teamet hjelper gjerne!',
     techSupport: 'Teknisk support',
     followUs: 'Følg oss',
     q1: 'Hva er Riftn?',
@@ -2389,10 +2388,7 @@ export const no = {
     featuredPost: 'Fremhevet',
     minRead: 'min lesning',
     postNotFound: 'Innlegg ikke funnet',
-    postNotFoundDesc: 'Blogginnlegget du leter etter finnes ikke.',
     backToBlog: 'Tilbake til bloggen',
-    loadFailed: 'Kunne ikke laste inn denne artikkelen.',
-    retry: 'Prøv på nytt',
   },
   installation: {
     title: 'Installasjon',

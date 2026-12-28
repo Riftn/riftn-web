@@ -2481,7 +2481,6 @@ export const tr = {
     subtitle: "Riftn, token ekosistemimiz ve platform özellikleri hakkında en sık sorulan soruların yanıtlarını bulun.",
     commonQuestions: "Sık Sorulan Sorular",
     stillHaveQuestions: "Hâlâ Sorunuz mu Var?",
-    stillHaveQuestionsDesc: "Aradığınızı bulamadınız mı? Ekibimiz yardıma hazır!",
     techSupport: "Teknik Destek",
     followUs: "Bizi Takip Edin",
     q1: "Riftn nedir?",
@@ -2579,9 +2578,7 @@ export const tr = {
     minRead: "dakikalık okuma",
     updated: "Güncelleme: {{date}}",
     postNotFound: "Blog Yazısı Bulunamadı",
-    postNotFoundDesc: "Aradığınız blog yazısı mevcut değil.",
     backToBlog: "Bloga Dön",
-    loadFailed: "Yükleme yapılamadı bu makale.",
 
     "retry": "Tekrar dene"
   },

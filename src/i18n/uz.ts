@@ -2474,7 +2474,6 @@ export const uz = {
     subtitle: 'Riftn, bizning token ekotizimimiz va platforma xususiyatlari haqidagi eng keng tarqalgan savollarga javoblarni toping.',
     commonQuestions: 'Umumiy savollar',
     stillHaveQuestions: 'Hali ham savollaringiz bormi?',
-    stillHaveQuestionsDesc: 'Qidirayotgan narsangizni topa olmayapsizmi? Bizning jamoamiz yordam berishga tayyor!',
     techSupport: 'Texnik yordam',
     followUs: 'Ortimizdan yuring',
     q1: 'Riftn nima?',
@@ -2560,10 +2559,7 @@ export const uz = {
     featuredPost: 'Tavsiya etilgan post',
     minRead: 'minimal o&#39;qish',
     postNotFound: 'Blog posti topilmadi',
-    postNotFoundDesc: 'Siz izlayotgan blog posti mavjud emas.',
     backToBlog: 'Blogga qaytish',
-    loadFailed: 'Bu maqola yuklab olinmadi.',
-    retry: 'Qayta urinish',
   },
   installation: {
     title: 'O&#39;rnatish',

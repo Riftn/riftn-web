@@ -2347,7 +2347,6 @@ export const es = {
     subtitle: 'Encuentra respuestas a las preguntas más comunes sobre Riftn, nuestro ecosistema de tokens y las características de la plataforma.',
     commonQuestions: 'Preguntas comunes',
     stillHaveQuestions: '¿Aún tienes preguntas?',
-    stillHaveQuestionsDesc: '¿No encuentras lo que buscas? ¡Nuestro equipo está aquí para ayudar!',
     techSupport: 'Soporte técnico',
     followUs: 'Síguenos',
     q1: '¿Qué es Riftn?',
@@ -2444,10 +2443,7 @@ export const es = {
     minRead: 'min de lectura',
     updated: 'Actualizado el {{date}}',
     postNotFound: 'Publicación del blog no encontrada',
-    postNotFoundDesc: 'La publicación del blog que buscas no existe.',
     backToBlog: 'Volver al blog',
-    loadFailed: 'No se ha podido cargar este artículo.',
-    retry: 'Reintentar',
   },
   installation: {
     title: 'Instalación',

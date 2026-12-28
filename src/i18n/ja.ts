@@ -2503,7 +2503,6 @@ export const ja = {
     subtitle: 'Riftn、トークンエコシステム、プラットフォーム機能に関するよくある質問の回答を見つけてください。',
     commonQuestions: 'よくある質問',
     stillHaveQuestions: 'まだ質問がありますか？',
-    stillHaveQuestionsDesc: 'お探しのものが見つかりませんか？チームがお手伝いします！',
     techSupport: 'テクニカルサポート',
     followUs: 'フォローする',
     q1: 'Riftnとは何ですか？',
@@ -2589,10 +2588,7 @@ export const ja = {
     featuredPost: '注目の記事',
     minRead: '分で読める',
     postNotFound: 'ブログ記事が見つかりません',
-    postNotFoundDesc: 'お探しのブログ記事は存在しません。',
     backToBlog: 'ブログに戻る',
-    loadFailed: 'この記事を読み込めませんでした。',
-    retry: '再試行',
   },
   installation: {
     title: 'インストール',

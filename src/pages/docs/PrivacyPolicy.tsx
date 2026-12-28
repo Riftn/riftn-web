@@ -15,7 +15,7 @@ const Section = ({ title, children }: { title: string; children: React.ReactNode
 );
 
 const ItemList = ({ items }: { items: string[] }) => (
-  <ul className="list-disc list-inside space-y-1 ml-4">
+  <ul className="list-disc ps-5 space-y-1">
     {items.map((item, i) => <li key={i}>{item}</li>)}
   </ul>
 );
@@ -80,7 +80,7 @@ const PrivacyPolicy = () => {
 
       <Section title={t('privacyPolicy.thirdPartyServices')}>
         <p>{t('privacyPolicy.thirdPartyText')}</p>
-        <ul className="list-disc list-inside space-y-1 ml-4">
+        <ul className="list-disc ps-5 space-y-1">
           <li><strong>{t('privacyPolicy.thirdPartyItem1Prefix')}</strong> {t('privacyPolicy.thirdPartyItem1')}</li>
           <li><strong>{t('privacyPolicy.thirdPartyItem2Prefix')}</strong> {t('privacyPolicy.thirdPartyItem2')}</li>
           <li><strong>{t('privacyPolicy.thirdPartyItem3Prefix')}</strong> {t('privacyPolicy.thirdPartyItem3')}</li>

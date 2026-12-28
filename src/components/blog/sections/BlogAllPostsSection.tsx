@@ -38,7 +38,7 @@ export const BlogAllPostsSection: React.FC<BlogAllPostsSectionProps> = ({
         {(searchQuery || selectedTag) && onClearFilter && (
           <button
             onClick={onClearFilter}
-            className="inline-flex items-center gap-1 bg-muted text-foreground px-3 py-1 rounded-full text-sm font-medium hover:bg-muted/80 transition-colors duration-200 font-exo"
+            className="inline-flex items-center gap-1 bg-muted text-foreground px-3 py-1 rounded-lg text-sm font-medium hover:bg-muted/80 transition-colors duration-200 font-exo"
           >{_copy("copy.50ad5f03e532", { defaultValue: "Clear " })}<X className="w-3.5 h-3.5" />
           </button>
         )}

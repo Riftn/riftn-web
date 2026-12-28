@@ -75,7 +75,8 @@ html:not(.dark) .docs-root .bg-card {
   box-shadow: 0 1px 2px rgba(40, 34, 20, 0.05), 0 8px 24px -12px rgba(40, 34, 20, 0.14);
 }
 html:not(.dark) .docs-root [data-docs-header],
-html:not(.dark) .docs-root [data-docs-sidebar] {
+html:not(.dark) .docs-root [data-docs-sidebar],
+html:not(.dark) .docs-root [data-theme-button] {
   box-shadow: none;
 }
 

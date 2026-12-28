@@ -2474,7 +2474,6 @@ export const gsw = {
     subtitle: 'Finded Si Antwerte uf di hüfigschte Frage über Riftn, üses Token-Ökosystem und Plattformfunktione.',
     commonQuestions: 'Hüfigi Frage',
     stillHaveQuestions: 'Händ Si no Frage?',
-    stillHaveQuestionsDesc: 'Finded Si nöd, was Si sueched? Üses Team isch da zum Hälfe!',
     techSupport: 'Technische Support',
     followUs: 'Folged Si üs',
     q1: 'Was isch Riftn?',
@@ -2548,7 +2547,6 @@ export const gsw = {
     subtitle: "Umfassendi Richtlinie für d konsistänti Nutzung vo dr Riftn-Markeidentität über alli Plattforme und Materialine.",
   },
   blog: {
-    retry: 'Erneut versuchen',
     communityBlog: 'Community-Blog',
     blogSubtitle: "Bliibend Si uf em Laufende mit de nöischte Nachrichte, Iisichte und Gschichte us em Riftn-Ökosystem.",
     searchPlaceholder: 'Blog-Beiträg sueche...',
@@ -2557,9 +2555,7 @@ export const gsw = {
     featuredPost: 'Featured Beitrag',
     minRead: 'Min. Leseziit',
     postNotFound: 'Blog-Beitrag nöd gfunde',
-    postNotFoundDesc: "De Blog-Beitrag, wo Si sueched, existiert nöd.",
     backToBlog: 'Zrugg zum Blog',
-    loadFailed: 'Kann den Artikel net lade.',
   },
   installation: {
     title: 'Installation',

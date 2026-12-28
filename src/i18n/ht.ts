@@ -2412,7 +2412,6 @@ export const ht = {
     subtitle: 'Jwenn repons pou kesyon ki pi komen sou Riftn, ekosistèm tokèn nou ak karakteristik platfòm.',
     commonQuestions: 'Kesyon Komen',
     stillHaveQuestions: 'Ou gen kesyon toujou?',
-    stillHaveQuestionsDesc: 'Ou pa ka jwenn sa ou ap chèche? Ekip nou la pou ede!',
     techSupport: 'Sipò Teknik',
     followUs: 'Swiv Nou',
     q1: 'Kisa Riftn ye?',
@@ -2496,10 +2495,7 @@ export const ht = {
     featuredPost: 'Atik an Vedèt',
     minRead: 'min lekti',
     postNotFound: 'Atik blog pa jwenn',
-    postNotFoundDesc: 'Atik blog ou ap chèche a pa egziste.',
     backToBlog: 'Retounen nan blog',
-    loadFailed: 'Pa t \'kapab chaje atik sa a./Pa t\' kapab chaje atik',
-    retry: 'Repete',
   },
   installation: {
     title: 'Enstalasyon',

@@ -2304,7 +2304,6 @@ export const ms = {
     subtitle: 'Cari jawapan kepada soalan yang paling kerap ditanya.',
     commonQuestions: 'Soalan Biasa',
     stillHaveQuestions: 'Masih ada soalan?',
-    stillHaveQuestionsDesc: 'Tidak jumpa apa yang dicari? Pasukan kami sedia membantu!',
     techSupport: 'Sokongan Teknikal',
     followUs: 'Ikuti Kami',
     q1: 'Apa itu Riftn?',
@@ -2389,10 +2388,7 @@ export const ms = {
     featuredPost: 'Pilihan',
     minRead: 'min bacaan',
     postNotFound: 'Pos tidak ditemui',
-    postNotFoundDesc: 'Pos blog yang dicari tidak wujud.',
     backToBlog: 'Kembali ke Blog',
-    loadFailed: 'Tidak dapat memuatkan artikel ini.',
-    retry: 'Cuba lagi',
   },
   installation: {
     title: 'Pemasangan',

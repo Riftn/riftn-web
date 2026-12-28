@@ -83,7 +83,7 @@ html.dark .docs-root h6,
 html.dark .docs-root p,
 html.dark .docs-root span,
 html.dark .docs-root li,
-html.dark .docs-root a,
+html.dark .docs-root a:not([data-theme-button]),
 html.dark .docs-root strong,
 html.dark .docs-root b,
 html.dark .docs-root label,
@@ -119,7 +119,7 @@ html.dark .docs-root [class*="text-red-"] {
 }
 
 html.dark .docs-root [class*="bg-plain-white"],
-html.dark .docs-root [class*="bg-white"],
+html.dark .docs-root [class*="bg-white"]:not([data-theme-button]),
 html.dark .docs-root [class*="bg-gray-50"],
 html.dark .docs-root [class*="bg-gray-100"],
 html.dark .docs-root [class*="bg-gray-200"],
@@ -149,7 +149,7 @@ html.dark .docs-root [class*="bg-royal-blue"] {
   background-color: hsl(0 0% 8%) !important;
 }
 
-html.dark .docs-root [class*="bg-gradient-to-"]:not([class*="text-transparent"]):not(.bg-clip-text) {
+html.dark .docs-root [class*="bg-gradient-to-"]:not([class*="text-transparent"]):not(.bg-clip-text):not([data-theme-button]) {
   background: hsl(0 0% 10%) !important;
 }
 
@@ -209,11 +209,11 @@ html.dark .docs-root img[class*="brightness-0"]:not([class~="invert"]) {
   filter: invert(1) !important;
 }
 
-html.dark .docs-root a {
+html.dark .docs-root a:not([data-theme-button]) {
   color: hsl(0 0% 100%);
 }
 
-html.dark .docs-root a:hover {
+html.dark .docs-root a:not([data-theme-button]):hover {
   color: hsl(0 0% 80%);
 }
 
@@ -247,6 +247,12 @@ html.dark .docs-root code,
 html.dark .docs-root pre {
   background-color: hsl(0 0% 12%) !important;
   color: hsl(0 0% 90%) !important;
+}
+
+/* A code box is one surface: no second box in it, no band behind each line. */
+html.dark .docs-root :is(pre code, .docs-glass > pre):not(#_) {
+  background: none !important;
+  border: 0 !important;
 }
 
 html.dark .docs-root [class*="badge"],

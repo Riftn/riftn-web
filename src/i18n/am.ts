@@ -2470,7 +2470,6 @@ export const am = {
     subtitle: 'ስለ Riftn፣ ቶከን ስነ-ምህዳራችን እና የመድረክ ባህሪያት ለተለመዱ ጥያቄዎች መልሶችን ያግኙ።',
     commonQuestions: 'የተለመዱ ጥያቄዎች',
     stillHaveQuestions: 'አሁንም ጥያቄዎች አሉዎት?',
-    stillHaveQuestionsDesc: 'የሚፈልጉትን ማግኘት አልቻሉም? ቡድናችን ለመርዳት ዝግጁ ነው!',
     techSupport: 'ቴክኒካል ድጋፍ',
     followUs: 'ይከተሉን',
     q1: 'Riftn ምንድን ነው?',
@@ -2556,10 +2555,7 @@ export const am = {
     featuredPost: 'ተመራጭ ልጥፍ',
     minRead: 'ደቂቃ ንባብ',
     postNotFound: 'ብሎግ ልጥፍ አልተገኘም',
-    postNotFoundDesc: 'የሚፈልጉት ብሎግ ልጥፍ የለም።',
     backToBlog: 'ወደ ብሎግ ተመለስ',
-    loadFailed: 'ይህንን ጽሑፍ መጫን አልተቻለም ።',
-    retry: 'ወደኋላ ተመለስ',
   },
   installation: {
     title: 'ጭነት',

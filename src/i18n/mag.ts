@@ -2429,7 +2429,6 @@ export const mag = {
   faq: {
     commonQuestions: 'सामान्य तौर पर, पाठ कई प्रश्न',
     stillHaveQuestions: 'कइसन सवाल हइ?',
-    stillHaveQuestionsDesc: 'खोजा जा रहा है, वो क्या खोजा जा सकता है? हमर दोस्त, जोन में से कुछ ओकरा खुला तौर पर नापसंद कलकई!',
     techSupport: 'पेशेवर, पेशेवर, तकनीकी',
     followUs: 'अउर हम ओकर अनुसरण करब ।',
     q1: 'डीन के होवे?',
@@ -2517,10 +2516,7 @@ export const mag = {
     featuredPost: 'हल्का - फुल्का पोस्ट',
     minRead: 'पढ़ई लिखई छोड़ के',
     postNotFound: 'DNA: WhatsApp पर कुछ भी प्राइवेट नहीं!',
-    postNotFoundDesc: 'पहला आप के ब्लॉग पर हाल के पोस्ट न दिखा हई',
     backToBlog: 'Twitter पर प्रोमोट करे',
-    loadFailed: 'येई मामला में, समाधान सूचीबद्ध ना कैल जा सकई छलो ।',
-    retry: 'फेर से कोशिश करे लगले',
   },
   installation: {
     title: 'इंस्टॉलेशन, लगाई गई',

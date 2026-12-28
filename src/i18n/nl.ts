@@ -2515,7 +2515,6 @@ export const nl = {
     subtitle: 'Vind antwoorden op de meest voorkomende vragen over Riftn, ons token-ecosysteem en platformfuncties.',
     commonQuestions: 'Veelgestelde vragen',
     stillHaveQuestions: 'Heb je nog vragen?',
-    stillHaveQuestionsDesc: 'Kun je niet vinden wat je zoekt? Ons team staat voor je klaar!',
     techSupport: 'Technische ondersteuning',
     followUs: 'Volg ons',
     q1: 'Wat is Riftn?',
@@ -2611,10 +2610,7 @@ export const nl = {
     minRead: 'lezen',
     updated: 'Bijgewerkt op {{date}}',
     postNotFound: 'Blogbericht niet gevonden',
-    postNotFoundDesc: 'Het blogbericht dat je zoekt bestaat niet.',
     backToBlog: 'Terug naar Blog',
-    loadFailed: 'Kan dit artikel niet laden.',
-    retry: 'Opnieuw proberen',
     featuredPost: 'Uitgelicht bericht',
   },
   installation: {

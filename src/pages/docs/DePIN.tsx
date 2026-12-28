@@ -1,8 +1,15 @@
 import React from 'react';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { ScrollTable } from '@/components/docs/ScrollTable';
 
 const DePIN = () => {
   const { t } = useLanguage();
+  const architecture = [
+    [`${t('depin.dehubApp')}, ${t('depin.clients')}`, t('depin.diagramDataFlowStart')],
+    [t('depin.coordinator'), t('depin.diagramCoordinatorRole')],
+    [`${t('depin.mobilePhones')}, ${t('depin.pcLaptops')}, ${t('depin.dedicatedServers')}`, `${t('depin.diagramMinersRole1')} ${t('depin.diagramMinersRole2')}`],
+    [t('depin.pcTasks'), t('depin.diagramCdn')],
+  ];
 
   return (
     <div className="space-y-8">
@@ -20,26 +27,17 @@ const DePIN = () => {
 
           <section className="mb-12">
             <h2 className="text-2xl font-bold text-foreground mb-4">{t('depin.systemArchitecture')}</h2>
-            <div className="bg-muted p-6 rounded-lg font-mono text-sm mb-6 overflow-x-auto">
-              <pre className="whitespace-pre text-muted-foreground">
-              {`----------------------        -----------------
-|  Riftn Application |        |   End Users   |   - ${t('depin.diagramDataFlowStart')}
-----------------------        -----------------
-         ⬇ ⬆                       ⬇ ⬆                                     
-----------------------------------------------
-|              DePIN Coordinator             |    - ${t('depin.diagramCoordinatorRole')}
-----------------------------------------------
-     ⬇                ⬇                ⬇                              
-----------        -----------       -----------
-| Mobile |        | PC/GC   |       | Server  |   - ${t('depin.diagramMinersRole1')}
-| Miners |        | Miners  |       | Miners  |   - ${t('depin.diagramMinersRole2')}
-----------        -----------       -----------
-    ⬇        ↙        ⬇       ↙↙ ↘     ⬇
------------       -------------     ------------
-| Hosting |       | Transcode |     | Deliver  |  - ${t('depin.diagramCdn')}
------------       -------------     ------------`}
-              </pre>
-            </div>
+            <ol className="divide-y divide-border">
+              {architecture.map(([who, role], i) => (
+                <li key={who} className="flex gap-3 py-3">
+                  <span className="text-muted-foreground">{i + 1}</span>
+                  <div className="min-w-0">
+                    <div className="font-semibold text-foreground">{who}</div>
+                    <div className="text-sm text-muted-foreground">{role}</div>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </section>
 
           <section className="mb-12">
@@ -111,8 +109,8 @@ const DePIN = () => {
           <section className="mb-12">
             <h2 className="text-2xl font-bold text-foreground mb-6">{t('depin.participationRequirements')}</h2>
             <h3 className="text-lg font-semibold text-foreground/90 mb-4">{t('depin.minimumHardware')}</h3>
-            <div className="overflow-x-auto">
-              <table className="w-full border-collapse border border-border mb-6">
+            <ScrollTable className="mb-6">
+              <table className="w-full border-collapse border border-border">
                 <thead>
                   <tr className="bg-muted">
                     <th className="border border-border px-4 py-2 text-left">{t('depin.deviceType')}</th>
@@ -142,7 +140,7 @@ const DePIN = () => {
                   </tr>
                 </tbody>
               </table>
-            </div>
+            </ScrollTable>
 
             <div className="mb-6">
               <h3 className="text-lg font-semibold text-foreground mb-3">{t('depin.softwareSetup')}</h3>
@@ -182,7 +180,7 @@ const DePIN = () => {
             <h2 className="text-2xl font-bold text-foreground mb-4">{t('depin.conclusion')}</h2>
             <p className="text-lg leading-relaxed text-muted-foreground mb-4">{t('depin.conclusionText1')}</p>
             <p className="text-lg leading-relaxed text-muted-foreground mb-4">{t('depin.conclusionText2')}</p>
-            <p className="text-sm text-muted-foreground italic">{t('depin.openSourceNote')}</p>
+            <p className="text-sm text-muted-foreground">{t('depin.openSourceNote')}</p>
           </section>
         </div>
       </div>

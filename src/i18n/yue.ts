@@ -2474,7 +2474,6 @@ export const yue = {
     subtitle: '搵吓有關 Riftn 、我哋嘅代幣生態系統同平台功能嘅最常見問題嘅答案。',
     commonQuestions: '常見問題',
     stillHaveQuestions: '仲有問題？',
-    stillHaveQuestionsDesc: '搵唔到你想搵嘅嘢？我哋嘅團隊喺度幫手！',
     techSupport: '技術支援',
     followUs: '跟住我哋',
     q1: '咩係 Riftn ？',
@@ -2560,10 +2559,7 @@ export const yue = {
     featuredPost: '精選帖子',
     minRead: '分鐘讀完',
     postNotFound: '搵唔到網誌文章',
-    postNotFoundDesc: '你搵緊嘅網誌文章唔存在。',
     backToBlog: '返去網誌',
-    loadFailed: '咁樣嘅文章載唔到。',
-    retry: '重試',
   },
   installation: {
     title: '安裝',

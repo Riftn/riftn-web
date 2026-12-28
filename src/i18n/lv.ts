@@ -2303,7 +2303,6 @@ export const lv = {
     subtitle: 'Atrodiet atbildes uz biežākajiem jautājumiem.',
     commonQuestions: 'Bieži jautājumi',
     stillHaveQuestions: 'Vēl ir jautājumi?',
-    stillHaveQuestionsDesc: 'Neatrodat meklēto? Mūsu komanda ir šeit, lai palīdzētu!',
     techSupport: 'Tehniskais atbalsts',
     followUs: 'Sekojiet mums',
     q1: 'Kas ir Riftn?',
@@ -2389,10 +2388,7 @@ export const lv = {
     featuredPost: 'Ieteiktais',
     minRead: 'min. lasīšanas',
     postNotFound: 'Ieraksts nav atrasts',
-    postNotFoundDesc: 'Meklētais bloga ieraksts neeksistē.',
     backToBlog: 'Atpakaļ uz blogu',
-    loadFailed: 'Nevarēja ielādēt šo rakstu.',
-    retry: 'Atpildīt',
   },
   installation: {
     title: 'Instalēšana',

@@ -2471,7 +2471,6 @@ export const fi = {
     subtitle: 'Löydä vastaukset yleisimpiin kysymyksiin Riftnista, tokeni-ekosysteemistä ja alustan ominaisuuksista.',
     commonQuestions: 'Yleiset kysymykset',
     stillHaveQuestions: 'Onko vielä kysyttävää?',
-    stillHaveQuestionsDesc: 'Etkö löydä etsimääsi? Tiimimme auttaa mielellään!',
     techSupport: 'Tekninen tuki',
     followUs: 'Seuraa meitä',
     q1: 'Mikä on Riftn?',
@@ -2557,10 +2556,7 @@ export const fi = {
     featuredPost: 'Esitelty kirjoitus',
     minRead: 'min lukuaika',
     postNotFound: 'Blogikirjoitusta ei löydy',
-    postNotFoundDesc: 'Etsimääsi blogikirjoitusta ei ole olemassa.',
     backToBlog: 'Takaisin blogiin',
-    loadFailed: 'Tätä artikkelia ei voitu ladata.',
-    retry: 'Yritä uudelleen',
   },
   installation: {
     title: 'Asennus',

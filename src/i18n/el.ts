@@ -2302,7 +2302,6 @@ export const el = {
     subtitle: 'Βρείτε απαντήσεις στις πιο κοινές ερωτήσεις για το Riftn.',
     commonQuestions: 'Κοινές Ερωτήσεις',
     stillHaveQuestions: 'Έχετε Ακόμα Ερωτήσεις;',
-    stillHaveQuestionsDesc: 'Η ομάδα μας είναι εδώ να βοηθήσει!',
     techSupport: 'Τεχνική Υποστήριξη',
     followUs: 'Ακολουθήστε μας',
     q1: 'Τι είναι το Riftn;',
@@ -2388,10 +2387,7 @@ export const el = {
     featuredPost: 'Προτεινόμενη Ανάρτηση',
     minRead: 'λεπτά ανάγνωσης',
     postNotFound: 'Η Ανάρτηση δεν Βρέθηκε',
-    postNotFoundDesc: 'Η ανάρτηση δεν υπάρχει.',
     backToBlog: 'Πίσω στο Ιστολόγιο',
-    loadFailed: 'Δεν ήταν δυνατή η φόρτωση αυτού του άρθρου.',
-    retry: 'Δοκιμάστε ξανά',
   },
   installation: {
     title: 'Εγκατάσταση',
