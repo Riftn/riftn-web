@@ -242,7 +242,7 @@ function SubmissionRow({ submission: s }: { submission: WorkSubmission & { job: 
       {s.payout_tx_hash ? (
         <div className="mt-2"><TxLink label={t('work.payoutTx')} txHash={s.payout_tx_hash} chain={s.payout_chain_id ?? 8453} /></div>
       ) : awaitingPayment ? (
-        <div className="mt-2 text-[11px] text-amber-200/70">
+        <div className="mt-2 text-[11px] text-white/60">
           {t('work.acceptedNotSent')}
         </div>
       ) : null}

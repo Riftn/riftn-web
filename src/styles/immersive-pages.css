@@ -260,12 +260,7 @@
       border-bottom: 1px solid var(--im-line) !important;
       padding: 14px 20px !important;
     }
-    html[data-theme="immersive"] [data-fsc-empty] > span {
-      background: var(--im-chip) !important;
-      width: 76px;
-      height: 76px;
-    }
-    html[data-theme="immersive"] [data-fsc-empty] > p:first-of-type {
+    html[data-theme="immersive"] [data-fsc-empty] > p {
       font-size: 24px !important;
       letter-spacing: -.03em;
     }

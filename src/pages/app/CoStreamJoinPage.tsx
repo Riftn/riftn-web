@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Hand, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { LiveDot } from '@/components/app/live/LiveDot';
 import { SEOHead } from '@/components/SEOHead';
 import { PageSection } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
@@ -114,8 +115,8 @@ export default function CoStreamJoinPage() {
       ) : (
         <PageSection as="div" className="space-y-5">
           <div className="space-y-1.5">
-            <span className="inline-flex h-6 items-center gap-1.5 rounded-lg bg-red-500 px-2 text-[10px] font-semibold uppercase tracking-wide">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
+            <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold">
+              <LiveDot />
               {t('costream.liveNow', { defaultValue: 'Live now' })}
             </span>
             <h1 className="text-xl font-semibold">{title}</h1>

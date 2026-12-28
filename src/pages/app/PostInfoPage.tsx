@@ -24,7 +24,7 @@ import Eye from "@/components/ui/cut-icons/visibility";
 import Lock from "@/components/ui/cut-icons/privacy";
 import Pencil from "@/components/ui/cut-icons/edit";
 import Trash from "@/components/ui/cut-icons/delete";
-import Radio from "@/components/ui/cut-icons/live";
+import { LiveDot } from '@/components/app/live/LiveDot';
 
 import { KitButton, PageBody, PageIsland, PageRowsLoading, PageSection, PageEmpty } from '@/components/app/page-kit/PageKit';
 import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
@@ -580,12 +580,10 @@ export default function PostInfoPage() {
           {/* Live Stream Info - shown for live content */}
           {onTab('overview') && ((nftInfo as any).postType === 'live' || (nftInfo as any).isLive !== undefined) && (
             <PageSection title={t('postInfo.streamInfo')}>
-              <div className="flex items-center gap-3 mb-3">
-                <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${(nftInfo as any).isLive ? 'bg-red-500/20' : 'bg-white/5'}`}>
-                  <Radio className={`w-5 h-5 ${(nftInfo as any).isLive ? 'text-red-400' : 'text-zinc-500'}`} />
-                </div>
+              <div className="mb-3">
                 <div>
-                  <p className="text-white font-medium">
+                  <p className="flex items-center gap-1.5 text-white font-medium">
+                    {(nftInfo as any).isLive && <LiveDot />}
                     {(nftInfo as any).isLive ? t('postInfo.currentlyLive') : t('postInfo.streamOffline')}
                   </p>
                   <p className="text-xs text-white/60">

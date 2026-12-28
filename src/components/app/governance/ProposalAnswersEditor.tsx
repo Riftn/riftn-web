@@ -7,6 +7,7 @@
  */
 
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import X from '@/components/ui/cut-icons/close';
 import Plus from '@/components/ui/cut-icons/add';
 import { cn } from '@/lib/utils';
@@ -83,14 +84,10 @@ export function ProposalAnswersEditor({
             </div>
           ))}
           {list.length < MAX_PROPOSAL_OPTIONS && (
-            <button
-              type="button"
-              onClick={() => onOptionsChange([...list, ''])}
-              className="flex items-center gap-2 rounded-xl border border-dashed border-zinc-700 px-3 py-2 text-xs text-zinc-400 transition-colors hover:border-zinc-500 hover:text-white"
-            >
-              <Plus className="h-3.5 w-3.5" />
+            <Button type="button" variant="outline" onClick={() => onOptionsChange([...list, ''])}>
+              <Plus className="h-4 w-4" />
               {t('governance.addOption', 'Add answer')}
-            </button>
+            </Button>
           )}
           <p className="text-[11px] text-zinc-500">
             {t('governance.optionsHint', 'Voters pick one answer. Up to 6 answers.')}

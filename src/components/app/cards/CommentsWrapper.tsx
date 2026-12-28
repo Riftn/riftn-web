@@ -15,6 +15,7 @@
 import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
+import { Button } from '@/components/ui/button';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
@@ -253,20 +254,8 @@ function DiscardGuard({ onKeepWriting, onDiscard }: { onKeepWriting: () => void;
         <p className="text-sm font-semibold text-white">{t('comments.discardTitle')}</p>
         <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">{t('comments.discardBody')}</p>
         <div className="mt-4 flex gap-2">
-          <button
-            type="button"
-            onClick={onKeepWriting}
-            className="flex-1 rounded-xl bg-white px-3 py-2.5 text-sm font-semibold text-black"
-          >
-            {t('comments.keepWriting')}
-          </button>
-          <button
-            type="button"
-            onClick={onDiscard}
-            className="flex-1 rounded-xl border border-white/15 px-3 py-2.5 text-sm font-medium text-zinc-300"
-          >
-            {t('comments.closeAnyway')}
-          </button>
+          <Button type="button" className="flex-1" onClick={onKeepWriting}>{t('comments.keepWriting')}</Button>
+          <Button type="button" variant="secondary" className="flex-1" onClick={onDiscard}>{t('comments.closeAnyway')}</Button>
         </div>
       </div>
     </div>

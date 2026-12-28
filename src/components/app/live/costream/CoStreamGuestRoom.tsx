@@ -15,6 +15,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Loader2, Mic, MicOff, PhoneOff, Video, VideoOff } from 'lucide-react';
 import { toast } from 'sonner';
+import { LiveDot } from '@/components/app/live/LiveDot';
 import { cn } from '@/lib/utils';
 import { costreamUid, leaveSeat, readCoStream, type CoStreamState } from '@/lib/live/costream-api';
 import { joinCoStreamRtc, type CoStreamRtc, type RemoteMedia } from '@/lib/live/costream-rtc';
@@ -203,8 +204,8 @@ export function CoStreamGuestRoom({ roomId, wallet, onClose }: { roomId: string;
   return createPortal(
     <div className="fixed inset-0 z-[200] flex flex-col bg-black text-white">
       <div className="flex items-center justify-between px-4 pb-2 pt-[max(0.75rem,env(safe-area-inset-top))]">
-        <span className="flex h-8 items-center gap-1.5 rounded-xl bg-red-500 px-3 text-[11px] font-semibold">
-          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-current" />
+        <span className="flex h-8 items-center gap-1.5 text-[13px] font-semibold">
+          <LiveDot />
           {t('costream.youAreLive', { defaultValue: "You're on screen" })}
         </span>
         {host && (

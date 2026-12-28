@@ -106,9 +106,7 @@ function TvStatic({ label, busy }: { label: string; busy?: boolean }) {
       <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-black/10 to-black/50" />
       {/* Centered "Live ended" chip */}
       <div className="absolute inset-0 flex flex-col items-center justify-center gap-2">
-        <div className="w-11 h-11 rounded-xl bg-black/50 backdrop-blur-md border border-white/15 flex items-center justify-center">
-          <Radio className="w-5 h-5 text-white/70" />
-        </div>
+        <Radio className="w-8 h-8 text-white/80 drop-shadow" />
         <span role={busy ? 'status' : undefined} className="text-white/80 text-xs font-medium tracking-wide drop-shadow">
           {label}
         </span>

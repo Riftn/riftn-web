@@ -251,15 +251,14 @@ export function NearIntentBuy({ tokensToReceive, active, onStarted, onDelivered,
   </div>;
   return <section data-page-bento={packCheckout ? undefined : ""} className={packCheckout ? "space-y-4 text-white" : "bg-zinc-900 rounded-2xl p-4 space-y-4"} aria-label={t('nearBuy.title')}>
     {!packCheckout && <div><h2 className="text-white font-semibold">{t('nearBuy.title')}</h2><p className="text-xs text-zinc-400 mt-1">{t(appTokens ? 'cryptoTopup.subtitle' : 'nearBuy.description')}</p></div>}
-    {flow.historyFailed && <p role="alert" className="text-amber-300 text-sm">{t('nearBuy.historyError')} <button onClick={flow.refresh} className="underline">{t('nearBuy.retry')}</button></p>}
+    {flow.historyFailed && <StatusNote role="alert">{t('nearBuy.historyError')} <button onClick={flow.refresh} className="underline">{t('nearBuy.retry')}</button></StatusNote>}
     {purchase ? <div className="space-y-3">
       <div aria-live="polite" className="space-y-1"><h3 className="text-white font-semibold">{t(`nearBuy.phase_${phase}`)}</h3><p className="text-zinc-400 text-sm">{t(direct && phase === 'awaiting' ? 'nearBuy.reviewPay' : appTokens && phase === 'delivered' ? 'cryptoTopup.delivered' : `nearBuy.detail_${phase}`)}</p></div>
       <PaymentPair payAmount={purchase.amountInFormatted} paySymbol={purchase.originSymbol} payChain={purchase.originBlockchain} receiveAmount={Number(purchase.creditedTokens || purchase.tokenReceived || purchase.estimatedTokensToReceive || 0)} receiveChain={appTokens ? 'Riftn' : 'Base'} />
-      {flow.statusFailed && <p role="alert" className="text-amber-300 text-sm">{t('nearBuy.statusError')}</p>}
-      {phase === 'awaiting' && !canSendPayment(purchase, flow.now) && <p role="alert" className="text-amber-300 text-sm">{t('nearBuy.statusError')}</p>}
+      {(flow.statusFailed || (phase === 'awaiting' && !canSendPayment(purchase, flow.now))) && <StatusNote role="alert">{t('nearBuy.statusError')}</StatusNote>}
       <Button variant="glass" onClick={flow.refresh}>{t('nearBuy.checkStatus')}</Button>
       {flow.lastChecked && <p className="text-xs text-zinc-500">{t('nearBuy.lastChecked', { time: new Date(flow.lastChecked).toLocaleTimeString() })}</p>}
-      {!direct && canSendPayment(purchase, flow.now) && <p className="text-xs text-amber-200">{t('nearBuy.sendExact', { amount: purchase.amountInFormatted || '', symbol: purchase.originSymbol || '', chain: paymentChainName(purchase.originBlockchain || '') })}</p>}
+      {!direct && canSendPayment(purchase, flow.now) && <StatusNote>{t('nearBuy.sendExact', { amount: purchase.amountInFormatted || '', symbol: purchase.originSymbol || '', chain: paymentChainName(purchase.originBlockchain || '') })}</StatusNote>}
       <div className="space-y-1 text-xs text-zinc-500">{estimate}{!appTokens && <p>{t('nearBuy.gasReserve', { amount: (purchase.gasReserveUsd || 0).toFixed(4) })}</p>}<p>{t('nearBuy.saved')}</p></div>
       <p className="text-xs text-zinc-400">{t('nearBuy.deadline', { date: new Date(purchase.expiresAt * 1000).toLocaleString() })}</p>
       {direct && canSendPayment(purchase, flow.now) && <Button variant="glass" className="w-full" disabled={!!busy} onClick={() => flow.pay(purchase, sendPayment)}>{busy ? t('nearBuy.loading') : t('nearBuy.pay')}</Button>}
@@ -324,7 +323,7 @@ export function NearIntentBuy({ tokensToReceive, active, onStarted, onDelivered,
           </span>
         </button>)}
         {flow.loading && <p className="text-zinc-400 text-sm">{t('nearBuy.loading')}</p>}
-        {flow.assetsFailed && <p className="text-amber-300 text-sm">{t('nearBuy.tokensError')} <button className="underline" onClick={flow.refresh}>{t('nearBuy.retry')}</button></p>}
+        {flow.assetsFailed && <StatusNote>{t('nearBuy.tokensError')} <button className="underline" onClick={flow.refresh}>{t('nearBuy.retry')}</button></StatusNote>}
         {!flow.loading && !flow.assetsFailed && rows.length === 0 && <p className="text-zinc-400 text-sm">{t('nearBuy.noMatches')}</p>}
       </div>
       </>}

@@ -86,7 +86,7 @@ export const EventCard = walledRow(function EventCard({ event, onClick }: EventC
               {t('events.interestedCount', { count: event.interested_count })}
             </span>}
             {(event.gate_fee ?? 0) > 0 && (
-              <span className="flex items-center gap-1 ml-auto text-amber-400/80">
+              <span className="flex items-center gap-1 ml-auto text-white">
                 <img src={dehubCoin} alt="" className="w-3.5 h-3.5" />
                 {event.gate_fee}
               </span>

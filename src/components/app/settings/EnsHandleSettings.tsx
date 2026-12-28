@@ -11,6 +11,7 @@ import { useAccount, useSignMessage } from 'wagmi';
 import { WagmiScope } from '@/components/app/WagmiScope';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { StatusNote } from '@/components/app/StatusNote';
 import {
   SettingsButton,
   SettingsRow,
@@ -253,12 +254,12 @@ function EnsHandleSettingsInner() {
                 })}
               </p>
               {preview.held ? (
-                <p className="text-sm text-amber-400">
+                <StatusNote>
                   {t(
                     'settings.ensHeld',
                     'Another Riftn account already wears this name. If it has changed hands on-chain since, proving it now takes it back.',
                   )}
-                </p>
+                </StatusNote>
               ) : null}
               <Button
                 size="sm"

@@ -64,7 +64,7 @@ function StockNote({ product }: { product: StreamProduct }) {
   if (stock === null || stock === undefined) return null;
   if (stock > LOW_STOCK_THRESHOLD) return null;
   return (
-    <span className="text-xs font-semibold text-amber-400">
+    <span className="text-xs font-semibold text-white/80">
       {stock === 1 ? t('live.lastOne') : t('live.stockLeft', { count: stock })}
     </span>
   );

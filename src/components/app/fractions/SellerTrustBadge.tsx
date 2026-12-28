@@ -14,7 +14,6 @@ import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ShieldAlert, Clock } from "lucide-react";
 import ShieldCheck from "@/components/ui/cut-icons/security";
-import Sparkles from "@/components/ui/cut-icons/assistant";
 
 import { cn } from '@/lib/utils';
 import type { FractionSellerStats } from '@/hooks/use-fraction-marketplace';
@@ -66,7 +65,6 @@ export const SellerTrustBadge = memo(function SellerTrustBadge({
         className={cn('inline-flex items-center gap-1 text-[11px] text-white/70', className)}
         title={t('fractions.newSellerTitle')}
       >
-        <Sparkles className="w-3 h-3" />
         {t('fractions.newSeller')}
       </span>
     );

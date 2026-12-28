@@ -10,6 +10,7 @@
  * stream next door costs a picture, not a player and a chat socket.
  */
 import { lazy, memo, Suspense, useEffect, useRef } from 'react';
+import { LiveDot } from '@/components/app/live/LiveDot';
 import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { useTranslation } from 'react-i18next';
 import Eye from '@/components/ui/cut-icons/visibility';
@@ -84,7 +85,8 @@ export const LiveSwipeSlide = memo(function LiveSwipeSlide({ stream, isActive, o
         )
       )}
       <div className="absolute left-4 top-[max(1rem,env(safe-area-inset-top))] flex items-center gap-2">
-        <span className="rounded-md bg-red-600 px-1.5 py-1 text-xs font-extrabold leading-none tracking-wide text-white">
+        <span className="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-black/45 px-2 py-1 text-xs text-white backdrop-blur">
+          <LiveDot />
           {t('liveStudio.vertical.live')}
         </span>
         {stream.watching ? (

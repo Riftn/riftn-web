@@ -80,7 +80,7 @@ export function StockPriceCard({ data }: StockPriceCardProps) {
       ? 'text-emerald-400'
       : ['sell', 'strongsell'].includes(data.recommendationKey.toLowerCase())
         ? 'text-red-400'
-        : 'text-amber-400'
+        : 'text-white'
     : undefined;
 
   return (

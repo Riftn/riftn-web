@@ -531,9 +531,7 @@ function EncryptedMediaBody({
         disabled={uploading}
         className="group flex w-full items-center gap-3 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 text-left transition-colors hover:bg-white/[0.08] max-w-[280px] disabled:cursor-default"
       >
-        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white/10">
-          {fileFailed ? <AlertCircle className="h-4 w-4 text-white" /> : <FileText className="h-4 w-4 text-white" />}
-        </span>
+        {fileFailed ? <AlertCircle className="h-5 w-5 shrink-0 text-white" /> : <FileText className="h-5 w-5 shrink-0 text-white" />}
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm text-white" title={media.name}>
             {media.name || _copy("copy.040d2b3689dd", { defaultValue: "Attachment" })}

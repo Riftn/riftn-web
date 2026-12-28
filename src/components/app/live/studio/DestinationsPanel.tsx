@@ -41,7 +41,7 @@ const QUERY_KEY = ['live-destinations'];
 const DOT: Record<DestinationState, string> = {
   off: 'bg-zinc-600',
   idle: 'bg-zinc-500',
-  connecting: 'bg-amber-400 animate-pulse',
+  connecting: 'bg-amber-400',
   live: 'bg-emerald-400',
   error: 'bg-red-500',
 };

@@ -14,6 +14,7 @@ import type { TFunction } from 'i18next';
 import Lock from "@/components/ui/cut-icons/privacy";
 
 import { cn } from '@/lib/utils';
+import { StatusNote } from '@/components/app/StatusNote';
 import {
   MAX_PACK_UPLOAD_BYTES,
   PackError,
@@ -144,7 +145,7 @@ export function PackTargetField({ target, kind }: { target: PackTarget; kind: Pa
         />
       )}
       {!target.creating && target.selected && target.room === 0 && (
-        <p className="text-[11px] text-amber-400 leading-snug">{t('creatorPacks.errors.itemLimit')}</p>
+        <StatusNote>{t('creatorPacks.errors.itemLimit')}</StatusNote>
       )}
     </div>
   );

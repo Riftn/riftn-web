@@ -3,6 +3,7 @@
  * own price and stock. Empty price = the product's price, empty stock = unlimited.
  */
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import X from '@/components/ui/cut-icons/close';
@@ -67,14 +68,15 @@ export function ListingOptionsEditor({ value, onChange }: Props) {
         </div>
       )}
       {value.length < MAX_LISTING_VARIANTS && (
-        <button
+        <Button
           type="button"
+          variant="outline"
           onClick={() => onChange([...value, { id: newVariantId(), label: '', price: '', stock: '' }])}
-          className="mt-2 inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-dashed border-white/20 px-3 text-sm text-white [@media(hover:hover)]:hover:border-white/40"
+          className="mt-2"
         >
           <Plus className="size-4" />
           {t('stores.addOption', { defaultValue: 'Add option' })}
-        </button>
+        </Button>
       )}
     </div>
   );

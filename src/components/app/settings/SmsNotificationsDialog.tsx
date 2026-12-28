@@ -37,6 +37,7 @@ import { SETTINGS_FIELD_CLASS, SETTINGS_LABEL_CLASS } from '@/components/app/set
 import { useAuth } from '@/contexts/AuthContext';
 import { APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
 import { payRiftn, toastTokensShort } from '@/lib/riftn-pay';
+import { StatusNote } from '@/components/app/StatusNote';
 import {
   claimSmsDeposit,
   getSmsNotificationStatus,
@@ -240,9 +241,7 @@ export function SmsNotificationsDialog({
                     </Button>
                   </div>
                   {quote?.blocked ? (
-                    <p className="mt-2 text-xs text-amber-400">
-                      {t('settings.smsCountryBlocked')}
-                    </p>
+                    <StatusNote className="mt-2">{t('settings.smsCountryBlocked')}</StatusNote>
                   ) : quote ? (
                     <p className="mt-2 text-xs text-zinc-400">
                       {t('settings.smsPricePerMessage', {

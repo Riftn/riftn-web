@@ -406,9 +406,9 @@ export function SendCoinDialog({ open, onOpenChange, coin, builtInWallet, evmAdd
 
       {step === 'sent' && sent && (
         <div className="space-y-4 py-2 text-center">
-          <div className="mx-auto grid h-16 w-16 place-items-center rounded-full border border-white/10 bg-white/5 text-white">
-            {sent.outcome === 'waiting' ? <Loader2 className="h-7 w-7 animate-spin" aria-hidden="true" />
-              : sent.outcome === 'done' ? <Check className="h-8 w-8 text-emerald-400" aria-hidden="true" />
+          <div className="mx-auto grid h-10 w-10 place-items-center text-white">
+            {sent.outcome === 'waiting' ? <Loader2 className="h-8 w-8 animate-spin" aria-hidden="true" />
+              : sent.outcome === 'done' ? <Check className="h-8 w-8" aria-hidden="true" />
               : <CoinLogo coin={coin} />}
           </div>
           <div role="status" className="space-y-1">

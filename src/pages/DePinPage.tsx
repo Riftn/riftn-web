@@ -158,7 +158,7 @@ function BecomeANodePanel() {
             <span className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-300">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  node.status === 'online' ? 'bg-emerald-400' : 'bg-amber-400'
+                  node.status === 'online' ? 'bg-emerald-400' : 'bg-zinc-500'
                 }`}
               />
               {node.status === 'online' ? t('depin.online') : t('depin.connecting')}

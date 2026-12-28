@@ -40,6 +40,7 @@ import {
   type RuleTriggerType,
 } from '@/lib/live-overlay/rules';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { StatusNote } from '@/components/app/StatusNote';
 
 export const myRulesKey = ['my-overlay-rules'] as const;
 
@@ -191,7 +192,7 @@ export function RulesPanel({ hasAlertWidget }: Props) {
         </ul>
       )}
 
-      {needsAlertWidget && <p className="mt-3 text-xs text-amber-400/90">{t('liveStudio.rules.needsAlertWidget')}</p>}
+      {needsAlertWidget && <StatusNote className="mt-3">{t('liveStudio.rules.needsAlertWidget')}</StatusNote>}
 
       <div className="mt-4 flex items-center justify-end gap-3">
         {dirty && <span className="text-xs text-zinc-400">{t('liveStudio.unsaved')}</span>}

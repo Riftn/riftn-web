@@ -500,7 +500,7 @@ function SubmissionCard({
       )}
 
       {awaiting && (
-        <p className="mt-2 text-xs text-amber-200/80">
+        <p className="mt-2 text-xs text-white/70">
           {isMine
             ? t('work.acceptedMine', { amount: amount(due, job.currency) })
             : t('work.acceptedOther', { amount: amount(due, job.currency) })}
@@ -547,7 +547,7 @@ function SubmissionCard({
       )}
 
       {/* Poster: settle something already accepted. */}
-      {isPoster && s.payout_state === 'signing' && <p className="mt-3 text-xs text-amber-200/80">{t('work.integrity.releaseConfirm')}</p>}
+      {isPoster && s.payout_state === 'signing' && <StatusNote className="mt-3">{t('work.integrity.releaseConfirm')}</StatusNote>}
       {isPoster && s.payout_state === 'signing' && (
         <label className="block mt-3 text-xs text-white/60">{t('work.integrity.recoverTx')}
           <input value={recoveryHash} onChange={e => setRecoveryHash(e.target.value.trim())} placeholder={t('work.integrity.hashPlaceholder')} className={inputCls} />

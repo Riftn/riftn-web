@@ -65,9 +65,7 @@ export function BountyLinkEmbed({ jobKey, path, fallback = null }: BountyLinkEmb
         </div>
       )}
       <div className="flex items-start gap-3 p-4">
-      <div className="w-12 h-12 rounded-lg bg-white/[0.06] flex items-center justify-center flex-shrink-0 overflow-visible">
-        <ThemedIcon icon="bounties" alt="" className="w-10 h-10 object-contain opacity-80" />
-      </div>
+      <ThemedIcon icon="bounties" alt="" className="w-10 h-10 shrink-0 object-contain" />
       <div className="flex-1 min-w-0 flex flex-col justify-center gap-0.5">
         <p className="text-sm font-semibold text-white line-clamp-2">{job.title}</p>
         <p className="text-xs text-zinc-500 truncate capitalize">

@@ -43,6 +43,7 @@ import { zipDownloadFiles } from "@/lib/editor/zipDownloadFiles";
 import { writePdfDocument } from "@/lib/editor/pdfDocument";
 import { exportPresentation } from "@/lib/editor/exportPresentation";
 import { startExportJournal } from "@/lib/editor/exportJournal";
+import { StatusNote } from "@/components/app/StatusNote";
 import { uploadEditorAsset } from "@/lib/editor/cloudMedia";
 import { EditorError } from "@/lib/editor/editorError";
 import { editorErrorText } from "@/lib/editor/editorErrorText";
@@ -359,9 +360,7 @@ export function ExportDialog({ open, onOpenChange }: Props) {
         </DialogHeader>
 
         {!still && !nle && !motionSupported && (
-          <p className="rounded-md border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-200">
-            {t("editor.export.unsupported")}
-          </p>
+          <StatusNote>{t("editor.export.unsupported")}</StatusNote>
         )}
 
         {!busy && (

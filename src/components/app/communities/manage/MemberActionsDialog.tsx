@@ -200,7 +200,7 @@ export function MemberActionsDialog({
                     )}
                   </div>
                   {isMuted && (
-                    <p className="text-amber-400 text-xs mt-1">
+                    <p className="text-zinc-300 text-xs mt-1">
                       {t('communities.manage.mutedUntil', {
                         defaultValue: 'Muted until {{date}}',
                         date: formatDate(target.muted_until),

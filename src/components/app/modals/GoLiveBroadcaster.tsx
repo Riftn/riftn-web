@@ -134,6 +134,7 @@ import { formatCount } from '@/lib/format-count';
 import { useStreamGifts } from '@/hooks/use-stream-gifts';
 import { keepAudioRunning } from '@/lib/studio/keep-audio-running';
 import { createShareSoundWatch } from '@/lib/studio/share-sound-watch';
+import { StatusNote } from '@/components/app/StatusNote';
 // The chat is a heavy component (mentions, voice notes, realtime) and most
 // broadcasts never open it, so it stays out of the broadcaster chunk.
 const LivePostChat = lazy(() =>
@@ -3202,19 +3203,18 @@ export function GoLiveBroadcaster({
           host glancing at the corner sees it without hunting. */}
       {starved && (phase === 'live' || phase === 'reconnecting') && (
         <div
+          data-keep-dark={fullBleed || undefined}
           className={cn(
-            'flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-200',
             fullBleed &&
-              'absolute left-3 right-3 top-[calc(max(0.75rem,env(safe-area-inset-top))+5.5rem)] z-20'
+              'absolute left-3 right-3 top-[calc(max(0.75rem,env(safe-area-inset-top))+5.5rem)] z-20 rounded-lg bg-black/70 px-3 py-2'
           )}
         >
-          <SignalLow className="mt-px h-3.5 w-3.5 shrink-0" />
-          <span>
+          <StatusNote icon={SignalLow} role="status">
             {health?.limitation === 'cpu'
               ? _copy("copy.4315d2b20d81", { defaultValue: "This device can't keep up, so viewers see a frozen picture. Close other apps." })
               : _copy("copy.e39f372d587a", { defaultValue: "Your connection dropped, so viewers see a frozen picture. Move closer to the router or switch network." })}
             {health ? ` (${health.fps} fps · ${health.videoKbps} kbps)` : ''}
-          </span>
+          </StatusNote>
         </div>
       )}
 

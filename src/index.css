@@ -3529,18 +3529,18 @@ html[data-theme="light"] [role="button"][class*="bg-black\/"]:not([class~="bg-bl
 html[data-theme="light"] [role="button"][class*="bg-black\/"]:not([class~="bg-black/5"]):not([class~="bg-black/10"]):not([class~="bg-black/20"]) * {
   color: #ffffff !important;
 }
-html[data-system-tone="light"] button[class*="bg-black\/"]:not([class~="bg-black/5"]):not([class~="bg-black/10"]):not([class~="bg-black/20"]),
-html[data-system-tone="light"] button[class*="bg-black\/"]:not([class~="bg-black/5"]):not([class~="bg-black/10"]):not([class~="bg-black/20"]) *,
-html[data-system-tone="light"] [role="button"][class*="bg-black\/"]:not([class~="bg-black/5"]):not([class~="bg-black/10"]):not([class~="bg-black/20"]),
-html[data-system-tone="light"] [role="button"][class*="bg-black\/"]:not([class~="bg-black/5"]):not([class~="bg-black/10"]):not([class~="bg-black/20"]) * {
+html[data-system-tone="light"] button[class*="bg-black\/"]:is([data-keep-dark], [data-keep-dark] *, [data-media-full], [data-media-full] *, [data-feed-video-frame]):not([class~="bg-black/5"]):not([class~="bg-black/10"]):not([class~="bg-black/20"]),
+html[data-system-tone="light"] button[class*="bg-black\/"]:is([data-keep-dark], [data-keep-dark] *, [data-media-full], [data-media-full] *, [data-feed-video-frame]):not([class~="bg-black/5"]):not([class~="bg-black/10"]):not([class~="bg-black/20"]) *,
+html[data-system-tone="light"] [role="button"][class*="bg-black\/"]:is([data-keep-dark], [data-keep-dark] *, [data-media-full], [data-media-full] *, [data-feed-video-frame]):not([class~="bg-black/5"]):not([class~="bg-black/10"]):not([class~="bg-black/20"]),
+html[data-system-tone="light"] [role="button"][class*="bg-black\/"]:is([data-keep-dark], [data-keep-dark] *, [data-media-full], [data-media-full] *, [data-feed-video-frame]):not([class~="bg-black/5"]):not([class~="bg-black/10"]):not([class~="bg-black/20"]) * {
   color: #ffffff !important;
 }
 html[data-theme="light"] button[class*="bg-black\/"]:not([class~="bg-black/5"]):not([class~="bg-black/10"]):not([class~="bg-black/20"]) svg,
 html[data-theme="light"] [role="button"][class*="bg-black\/"]:not([class~="bg-black/5"]):not([class~="bg-black/10"]):not([class~="bg-black/20"]) svg {
   color: #ffffff !important;
 }
-html[data-system-tone="light"] button[class*="bg-black\/"]:not([class~="bg-black/5"]):not([class~="bg-black/10"]):not([class~="bg-black/20"]) svg,
-html[data-system-tone="light"] [role="button"][class*="bg-black\/"]:not([class~="bg-black/5"]):not([class~="bg-black/10"]):not([class~="bg-black/20"]) svg {
+html[data-system-tone="light"] button[class*="bg-black\/"]:is([data-keep-dark], [data-keep-dark] *, [data-media-full], [data-media-full] *, [data-feed-video-frame]):not([class~="bg-black/5"]):not([class~="bg-black/10"]):not([class~="bg-black/20"]) svg,
+html[data-system-tone="light"] [role="button"][class*="bg-black\/"]:is([data-keep-dark], [data-keep-dark] *, [data-media-full], [data-media-full] *, [data-feed-video-frame]):not([class~="bg-black/5"]):not([class~="bg-black/10"]):not([class~="bg-black/20"]) svg {
   color: #ffffff !important;
 }
 
@@ -3830,6 +3830,11 @@ html[data-system-tone="light"] [data-avatar-fallback] {
 html[data-theme="light"] [data-avatar-fallback] *,
 html[data-system-tone="light"] [data-avatar-fallback] * {
   color: inherit !important;
+}
+/* On a photo or a dark bar the words stay white, so the tile stays dark too. */
+html:is([data-theme="light"], [data-system-tone="light"]):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-keep-dark], [data-on-media]) [data-avatar-fallback] {
+  background-color: #3f3f46 !important;
+  color: #fff !important;
 }
 
 /* Red on paper is 3.5:1 — fine as a chip fill, thin as body copy. Docs uses it

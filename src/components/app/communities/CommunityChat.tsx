@@ -38,7 +38,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { markCommunityChatSeen, COMMUNITY_CHAT_SEEN_INTERVAL_MS } from '@/lib/community-chat-notify';
 import { useRoomChatReading } from '@/hooks/use-room-chat-summaries';
 import { InlineEmoji } from '@/components/app/emoji/EmojiText';
-import { Loader2, SmilePlus, CornerDownRight, LogIn, Pin, PinOff, ImagePlus, Wrench } from "lucide-react";
+import { Loader2, SmilePlus, CornerDownRight, Pin, PinOff, ImagePlus, Wrench } from "lucide-react";
 import Reply from "@/components/ui/cut-icons/reply";
 import Pencil from "@/components/ui/cut-icons/edit";
 import Check from "@/components/ui/cut-icons/check";
@@ -1516,8 +1516,6 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                       <div className="min-w-0 flex-1">
                         <span className="inline-flex max-w-full flex-wrap items-baseline gap-1.5">
                           <span className="text-xs font-semibold text-white">{_copy("copy.d544dcff425e", { defaultValue: "AI admin" })}</span>
-                          <span className="inline-flex items-center gap-0.5 text-[11px] text-white/70 px-1.5 py-[1px] rounded-md bg-white/10 border border-white/15">
-                            <Sparkles className="w-2.5 h-2.5" />{_copy("copy.4603c6da1d5a", { defaultValue: " bot" })}</span>
                           <span className="text-zinc-400 text-[11px]">{formatTimeAgo(msg.created_at)}</span>
                         </span>
                         <div className="mt-1 rounded-2xl border border-white/[0.12] bg-white/[0.03] backdrop-blur-[24px] px-3 py-2 text-white">
@@ -1887,21 +1885,22 @@ export function CommunityChat({ communityId, community, membership, isMember, me
         </div>
       ) : !isMember ? (
         <div className="px-1 py-3">
-          <button
+          <Button
+            variant="glass"
             onClick={() => {
               if (!isAuthenticated) { openLoginModal(); return; }
               if (membership?.status !== 'pending') onJoin?.();
             }}
+            loading={joining}
             disabled={joining}
-            className="disabled:opacity-50 w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-white/[0.08] bg-white/[0.03] text-zinc-500 text-sm hover:text-white transition-colors"
+            className="h-[46px] w-full"
           >
-            <LogIn className="w-4 h-4" />
             {t('communities.joinToChat')}
-          </button>
+          </Button>
         </div>
       ) : composerNotice ? (
         <div className="px-1 py-3">
-          <div className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border border-white/[0.08] bg-white/[0.03] text-zinc-500 text-sm text-center px-3">
+          <div className="w-full flex items-center justify-center gap-2 text-zinc-400 text-sm text-center">
             {composerNotice.icon}
             <span>{composerNotice.text}</span>
           </div>

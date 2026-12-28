@@ -116,7 +116,6 @@ export function ScenesPanel({
                 type="button"
                 disabled={disabled}
                 aria-pressed={active === id}
-                data-keep-white={active === id ? '' : undefined}
                 onClick={() => onSelect(id)}
                 className={cn(
                   'rounded-xl border px-3 py-3 text-left text-sm font-semibold transition-colors disabled:opacity-40',

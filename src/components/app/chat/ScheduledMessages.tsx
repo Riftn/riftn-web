@@ -136,7 +136,7 @@ export function ScheduledStrip({ items, onOpen }: { items: ScheduledDmView[]; on
             </span>
           )}
           {failed > 0 && (
-            <span className="font-semibold text-amber-400">
+            <span className="font-semibold text-red-300">
               {waiting.length > 0 ? ' · ' : ''}{t('dmSchedule.failedCount', { defaultValue: '{{n}} not sent', n: failed })}
             </span>
           )}
@@ -237,14 +237,14 @@ export function ScheduledMessagesDrawer({ open, onOpenChange, dmId, peerAddress,
               return (
                 <div key={row._id} data-scheduled-row className="border-t border-white/10 py-3 first:border-t-0">
                   <div className="flex items-center gap-1.5 text-xs font-semibold">
-                    <Clock className={cn('h-3.5 w-3.5', failed ? 'text-amber-400' : 'text-white/70')} />
-                    <span className={failed ? 'text-amber-400' : 'text-white'}>
+                    <Clock className={cn('h-3.5 w-3.5', failed ? 'text-red-300' : 'text-white/70')} />
+                    <span className={failed ? 'text-red-300' : 'text-white'}>
                       {failed ? t('dmSchedule.notSent', { defaultValue: 'Not sent' }) : whenLabel(row.sendAt)}
                     </span>
                     {busy && <Loader2 className="ml-auto h-3.5 w-3.5 animate-spin text-white/60" />}
                   </div>
                   {failed && row.failureReason && (
-                    <p className="mt-1 text-xs leading-relaxed text-amber-400/90">{row.failureReason}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-white/70">{row.failureReason}</p>
                   )}
 
                   {editing ? (

@@ -11,6 +11,7 @@
 import { memo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { LiveTileBadge } from '@/components/app/cards/LiveReel';
 import Eye from '@/components/ui/cut-icons/visibility';
 import { EntityCover } from '@/components/app/covers/EntityCover';
 import { AutoplayVideo } from '@/components/app/AutoplayVideo';
@@ -64,9 +65,7 @@ export const LiveShortTile = memo(function LiveShortTile({ stream, disabled, onO
       ) : <EntityCover kind="live" source={{ id: stream.streamId, title: stream.title }} variant="art" />}
 
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
-      <span data-tile-label="live" className="absolute left-2 top-2 rounded-[5px] bg-red-600 px-1.5 py-0.5 text-[10px] font-bold leading-none tracking-wide text-white">
-        {t('liveStudio.vertical.live')}
-      </span>
+      <LiveTileBadge isLive className="absolute left-2 top-2" />
       <div className="absolute bottom-[6px] left-2 right-2 flex min-w-0 items-end gap-1">
         <div className="h-6 w-6 flex-shrink-0 overflow-hidden rounded-avatar bg-zinc-700">
           {stream.avatar && <img src={stream.avatar} alt="" className="h-full w-full object-cover" />}

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Circle, Eraser, Loader2, PaintBucket, Paintbrush, Pencil, Redo2, Slash, Square, Trash2, Undo2, X } from 'lucide-react';
 import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import {
   ART_TOOLS,
@@ -466,12 +467,12 @@ export default function PaintingStudio({ onClose, onDone }: Props) {
           <div role="alertdialog" aria-modal="true" className="w-full max-w-sm rounded-2xl border border-white/10 bg-zinc-900 p-4" onClick={(e) => e.stopPropagation()}>
             <p className="mb-4 text-sm font-semibold text-white">{t('painting.discardTitle', { defaultValue: 'Discard this painting?' })}</p>
             <div className="flex gap-2">
-              <button type="button" onClick={() => setConfirmDiscard(false)} className="flex-1 rounded-xl border border-white/15 px-3 py-2 text-sm text-white hover:bg-white/10">
+              <Button variant="outline" onClick={() => setConfirmDiscard(false)} className="flex-1">
                 {t('painting.keep', { defaultValue: 'Keep painting' })}
-              </button>
-              <button type="button" onClick={onClose} className="flex-1 rounded-xl bg-red-500 px-3 py-2 text-sm font-semibold text-white hover:bg-red-500/90">
+              </Button>
+              <Button variant="destructive" onClick={onClose} className="flex-1">
                 {t('painting.discard', { defaultValue: 'Discard' })}
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -1281,9 +1281,9 @@ export function PostAccessToggles({
                   <button
                     type="button"
                     onClick={() => { toggleCategory(categorySearch.trim()); setCategorySearch.complete(categorySearch, ''); }}
-                    className="w-full flex items-center gap-2 px-4 py-3 rounded-xl text-sm transition-colors text-white bg-white/10 hover:bg-white/15 border border-dashed border-white/20 mb-1"
+                    className="w-full flex items-center gap-2 px-4 py-3 rounded-xl text-sm transition-colors text-white hover:bg-white/10 mb-1"
                   >
-                    <Plus className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <Plus className="w-4 h-4 text-white shrink-0" />
                     <span>{_copy("copy.dc242335e75c", { defaultValue: "Create \"" })}<span className="font-medium">{normalizeCategoryName(categorySearch)}</span>"</span>
                   </button>
                 )}

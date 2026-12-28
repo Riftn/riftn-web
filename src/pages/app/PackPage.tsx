@@ -55,6 +55,7 @@ import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 import { usePersonName } from '@/hooks/use-person-name';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { StatusNote } from '@/components/app/StatusNote';
 
 const KIND_LABEL: Record<PackKind, string> = {
   emoji: 'creatorPacks.kind.emoji',
@@ -314,7 +315,7 @@ export default function PackPage() {
             {cap !== undefined && <span className="text-zinc-500 font-normal"> · {list.length}/{cap}</span>}
           </p>
           {room === 0 ? (
-            <p className="text-xs text-amber-400">{t('creatorPacks.errors.itemLimit')}</p>
+            <StatusNote>{t('creatorPacks.errors.itemLimit')}</StatusNote>
           ) : (
             <>
               {pack.kind !== 'gif' && (

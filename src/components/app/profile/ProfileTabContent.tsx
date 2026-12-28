@@ -871,7 +871,7 @@ function SubscribersTabPanel({
             and sell nothing, so the tab says so once at the top — the card that
             needs the action can be several screens down. */}
         {draftPlanCount > 0 && (
-          <div className="flex items-start gap-2 rounded-xl bg-white/[0.06] border border-white/10 p-3">
+          <div className="flex items-start gap-2">
             <Info className="w-4 h-4 text-white/50 shrink-0 mt-0.5" />
             <p className="text-xs text-white/70">
               {draftPlanCount === 1

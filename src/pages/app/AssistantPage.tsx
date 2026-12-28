@@ -2975,33 +2975,15 @@ function AssistantPageForAccount() {
                             {/* Approve/Reject buttons - only show if pending */}
                             {message.simulationStatus === 'pending' && (
                               <div className="flex items-center gap-3 mt-4 pt-4 border-t border-white/10">
-                                <button
-                                  onClick={() => handleSimulationApprove(message.id)}
-                                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl
-                                    bg-white/10 hover:bg-white/20
-                                    border border-white/20 hover:border-white/40
-                                    text-white font-medium text-sm transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
-                                >
-                                  <Check className="w-4 h-4" />
-                                  {t('assistant.approve')}
-                                </button>
-                                <button
-                                  onClick={() => handleSimulationReject(message.id)}
-                                  className="flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl
-                                    bg-white/5 hover:bg-white/10
-                                    border border-white/10 hover:border-white/20
-                                    text-white/70 hover:text-white font-medium text-sm transition-all duration-200 hover:scale-[1.02] active:scale-[0.98]"
-                                >
-                                  <XCircle className="w-4 h-4" />
-                                  {t('assistant.reject')}
-                                </button>
+                                <Button className="flex-1" onClick={() => handleSimulationApprove(message.id)}>{t('assistant.approve')}</Button>
+                                <Button variant="secondary" className="flex-1" onClick={() => handleSimulationReject(message.id)}>{t('assistant.reject')}</Button>
                               </div>
                             )}
                           
                             {/* Status badge for approved/rejected */}
                             {message.simulationStatus === 'approved' && message.simulationData && (
                               <div className="flex flex-col gap-3 mt-4 pt-4 border-t border-white/10">
-                                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 border border-white/20 w-fit">
+                                <div className="flex items-center gap-2">
                                   <Check className="w-4 h-4 text-white" />
                                   <span className="text-sm text-white">{t('assistant.transferComplete')}</span>
                                 </div>
@@ -3014,10 +2996,8 @@ function AssistantPageForAccount() {
                           
                             {message.simulationStatus === 'rejected' && (
                               <div className="flex items-center gap-2 mt-4 pt-4 border-t border-white/10">
-                                <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 border border-white/20">
-                                  <XCircle className="w-4 h-4 text-white/70" />
-                                  <span className="text-sm text-white/70">{t('assistant.transferCancelled')}</span>
-                                </div>
+                                <XCircle className="w-4 h-4 text-white/70" />
+                                <span className="text-sm text-white/70">{t('assistant.transferCancelled')}</span>
                               </div>
                             )}
                           </div>

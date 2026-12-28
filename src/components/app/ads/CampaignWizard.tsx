@@ -58,6 +58,7 @@ import { viewsFor } from '@/lib/ads/plan';
 import { stillOwed } from '@/lib/ads/manager';
 import { AdSizes } from '@/components/app/ads/AdSizes';
 import { rememberPendingAd } from '@/lib/ads/pending-ad';
+import { StatusNote } from '@/components/app/StatusNote';
 
 interface CampaignWizardProps {
   open: boolean;
@@ -537,7 +538,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
               </div>
             </div>
             {projections.audienceLimited && (
-              <p className="text-xs text-yellow-500">{_copy("copy.73153533a07d", { defaultValue: "Your budget is more than this audience can use. Widen the audience or lower the daily budget." })}</p>
+              <StatusNote>{_copy("copy.73153533a07d", { defaultValue: "Your budget is more than this audience can use. Widen the audience or lower the daily budget." })}</StatusNote>
             )}
           </div>
         )}
@@ -554,8 +555,8 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
                 <p className="text-zinc-400">{t('ads.reviewAudience')}<span className="text-white">{formatCompact(estimate?.audience ?? 0)}{_copy("copy.1e08aa05d39d", { defaultValue: " tracked wallets" })}</span></p>
                 <p className="text-zinc-400">{t('ads.reviewTiers')}<span className="text-white">{(targeting.tiers ?? []).length ? (targeting.tiers ?? []).join(', ') : _copy("copy.a52ace420f21", { defaultValue: "All" })}</span></p>
                 <p className="text-zinc-400">{_copy("copy.9a7d4f0d2827", { defaultValue: "Ads balance:" })}{' '}
-                  <span className={unfunded ? 'text-yellow-500' : 'text-white'}>{formatUsd(balanceUsd)}</span>
-                  {unfunded && <span className="text-yellow-500">{_copy("copy.e051887907fb", { defaultValue: ", you'll top up next" })}</span>}
+                  <span className="text-white">{formatUsd(balanceUsd)}</span>
+                  {unfunded && <span className="text-white">{_copy("copy.e051887907fb", { defaultValue: ", you'll top up next" })}</span>}
                 </p>
                 <p className="text-[11px] text-zinc-500 pt-2">{t('ads.reviewNote', { defaultValue: 'Your ad starts once we have checked it, and runs while your ads balance has money in it. You pay {{amount}} for every 1,000 views.', amount: `$${AD_CPM_USD}` })}</p>
               </div>

@@ -2058,7 +2058,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
                           <p className="text-xs text-red-400 mt-0.5">{_copy("copy.c20ed70dd868", { defaultValue: "DMs disabled" })}</p>
                         )}
                         {!dmDisabled && perMessageFee && perMessageFee > 0 && (
-                          <p className="text-xs text-amber-400 mt-0.5">
+                          <p className="text-xs text-zinc-300 mt-0.5">
                             {perMessageFee.toLocaleString()} <DhbCoin />{_copy("copy.cf92bc9b461f", { defaultValue: " to message" })}</p>
                         )}
                       </div>
@@ -2175,9 +2175,8 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
           {inThread ? <div data-im-thread>{thread}</div> : (
             <div data-chat-wallpaper data-im-chat-empty>
               <div data-fsc-empty>
-                <span><MessagesIcon className="h-7 w-7" /></span>
+                <MessagesIcon className="mb-2 h-8 w-8 text-zinc-300" />
                 <p>{_copy('fullscreenChat.pickTitle', { defaultValue: 'Pick a chat' })}</p>
-                <p>{_copy('fullscreenChat.pickBody', { defaultValue: 'Choose a conversation on the left, or start a new one.' })}</p>
               </div>
             </div>
           )}

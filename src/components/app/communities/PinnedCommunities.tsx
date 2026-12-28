@@ -4,6 +4,7 @@
 
 import { useNavigate } from 'react-router-dom';
 import { Pin } from "lucide-react";
+import { Button } from '@/components/ui/button';
 import { EntityRowCover } from '@/components/app/covers/EntityCover';
 import Users from "@/components/ui/cut-icons/communities";
 
@@ -86,13 +87,10 @@ export function PinnedCommunities({ walletAddress, isOwnProfile, featuredId, pic
         </DrawerContent>
       </Drawer>
       {isOwnProfile && pinned.length === 0 && (
-        <button
-          onClick={() => setPickerOpen(true)}
-          className="mt-2 inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/[0.04] border border-dashed border-white/[0.1] hover:bg-white/[0.08] transition-colors text-xs text-zinc-500"
-        >
-          <Plus className="w-3 h-3" />
+        <Button size="sm" variant="outline" onClick={() => setPickerOpen(true)} className="mt-2">
+          <Plus className="w-4 h-4" />
           {t('communities.pinCommunity')}
-        </button>
+        </Button>
       )}
       {isOwnProfile && (
         <PinPickerDrawer

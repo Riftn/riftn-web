@@ -39,6 +39,7 @@ import { KitButton, PageBody, PageIsland, PageRowsLoading, PageSection } from '@
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { formatCount } from '@/lib/format-count';
+import { StatusNote } from '@/components/app/StatusNote';
 
 const QUICKSTART = `<script src="https://riftn.com/sdk/miniapp.js"></script>
 <script>
@@ -605,7 +606,7 @@ function SignInApps({ signedIn }: { signedIn: boolean }) {
           ) : null}
           {secret ? (
             <div className="space-y-2">
-              <p className="text-xs text-amber-300">{t('miniApps.dev.signin.secretOnce', { name: secret.name })}</p>
+              <StatusNote>{t('miniApps.dev.signin.secretOnce', { name: secret.name })}</StatusNote>
               <CodeBlock code={`client_id=${secret.clientId}\nclient_secret=${secret.clientSecret}`} />
             </div>
           ) : null}
@@ -760,15 +761,15 @@ export default function AppsDevPage() {
               </KitButton>
             </div>
           </form>
-          {url && !parsed ? <p className="text-xs text-amber-400">{t('miniApps.dev.badUrl')}</p> : null}
+          {url && !parsed ? <StatusNote>{t('miniApps.dev.badUrl')}</StatusNote> : null}
           {isLocal ? <p className={SMALL}>{t('miniApps.dev.localNote')}</p> : null}
 
           {result ? (
             <div className="space-y-3">
-              {result.error ? <p className="text-sm text-amber-400">{result.error}</p> : null}
+              {result.error ? <StatusNote tone="error" role="alert">{result.error}</StatusNote> : null}
               {!result.error ? (
-                <p className={`flex items-center gap-1.5 text-sm font-medium ${result.ok ? 'text-emerald-400' : 'text-amber-400'}`}>
-                  {result.ok ? <CheckCircle2 className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
+                <p className="flex items-center gap-1.5 text-sm font-medium text-white">
+                  {result.ok ? <CheckCircle2 className="h-4 w-4 text-emerald-400" /> : <AlertTriangle className="h-4 w-4 text-amber-400" />}
                   {result.ok ? t('miniApps.dev.passed') : t('miniApps.dev.failed', { count: result.errors.length })}
                   {result.source === 'farcaster' ? (
                     <span className={`ml-1 font-normal ${SMALL}`}>{t('miniApps.dev.farcasterImport')}</span>
@@ -778,7 +779,7 @@ export default function AppsDevPage() {
               {[...result.errors.map((p) => ({ ...p, level: 'error' })), ...result.warnings.map((p) => ({ ...p, level: 'warning' }))].map(
                 (p, i) => (
                   <div key={i} className="flex gap-2 text-xs">
-                    <span className={`shrink-0 font-mono ${p.level === 'error' ? 'text-amber-400' : 'text-zinc-400'}`}>{p.field}</span>
+                    <span className={`shrink-0 font-mono ${p.level === 'error' ? 'text-white' : 'text-zinc-400'}`}>{p.field}</span>
                     <span className="text-zinc-300">{p.message}</span>
                   </div>
                 ),
@@ -855,7 +856,7 @@ export default function AppsDevPage() {
                   </div>
                   {notifyKey?.slug === app.slug ? (
                     <div className="space-y-2">
-                      <p className="text-xs text-amber-300">{t('miniApps.dev.notifyKeyOnce', { name: notifyKey.slug })}</p>
+                      <StatusNote>{t('miniApps.dev.notifyKeyOnce', { name: notifyKey.slug })}</StatusNote>
                       <CodeBlock code={notifyKey.key} />
                     </div>
                   ) : null}

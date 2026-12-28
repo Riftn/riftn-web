@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 
@@ -130,12 +131,8 @@ export function PollEditor({ poll, onChange, onRemove }: PollEditorProps) {
         ))}
 
         {poll.options.length < 4 && (
-          <button
-            type="button"
-            onClick={addOption}
-            className="flex items-center gap-2 px-3 py-2 rounded-xl border border-dashed border-white/15 text-xs text-white/40 hover:text-white/60 hover:border-white/25 transition-colors"
-          >
-            <Plus className="w-3.5 h-3.5" />{_copy("copy.ffbcabd155ad", { defaultValue: "Add option" })}</button>
+          <Button type="button" variant="outline" onClick={addOption}>
+            <Plus className="w-4 h-4" />{_copy("copy.ffbcabd155ad", { defaultValue: "Add option" })}</Button>
         )}
       </div>
 

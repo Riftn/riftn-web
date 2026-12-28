@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Clock, Hourglass, Sparkles } from "lucide-react";
+import { Clock, Hourglass } from "lucide-react";
 import X from '@/components/ui/cut-icons/close';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Link } from 'react-router-dom';
@@ -269,7 +269,7 @@ function WhenSheet({ isOpen, onClose, scheduledDate, onSchedule, title: titlePro
                   onClick={() => choose(pick.at)}
                   className="!h-auto !flex-col !items-start !justify-center !gap-0.5 !rounded-[10px] !px-3 !py-2.5 text-left disabled:opacity-40"
                 >
-                  <span className="flex items-center gap-1 text-sm font-semibold">{'prime' in pick && pick.prime && <Sparkles className="h-3.5 w-3.5" />}{pick.label}</span>
+                  <span className="flex items-center gap-1 text-sm font-semibold">{pick.label}</span>
                   <span className="text-xs font-medium opacity-70">{pick.id === 'weekend' || pick.id === 'monday' ? `${pick.at.toLocaleDateString(locale, { day: 'numeric', month: 'short' })} · ${timeLabel(pick.at)}` : pick.id === 'prime' ? `${dayLabel(pick.at)} · ${timeLabel(pick.at)}` : timeLabel(pick.at)}</span>
                 </button>
               );
@@ -284,7 +284,7 @@ function WhenSheet({ isOpen, onClose, scheduledDate, onSchedule, title: titlePro
                 aria-expanded={showFans}
                 className="flex w-full items-center justify-between py-1 text-left text-xs font-semibold text-white/75 hover:text-white"
               >
-                <span className="flex items-center gap-1.5"><Sparkles className="h-3.5 w-3.5" />{t('whenSheet.fansOnline', { defaultValue: 'When are my fans online?' })}</span>
+                <span>{t('whenSheet.fansOnline', { defaultValue: 'When are my fans online?' })}</span>
                 <span className="text-white/45">{showFans ? t('whenSheet.hide', { defaultValue: 'Hide' }) : t('whenSheet.show', { defaultValue: 'Show' })}</span>
               </button>
               {showFans && (() => {

@@ -60,7 +60,7 @@ export function useUsernamesMarket() {
     { id: 'browse', label: t('usernames.tabBrowse'), icon: 'search' },
     // What you own. Next to Browse rather than inside Sell because
     // an account can hold more than one handle.
-    { id: 'mine', label: t('usernames.tabMine'), icon: 'usernames' },
+    { id: 'mine', label: t('usernames.tabMine'), icon: 'profile' },
     { id: 'sell', label: t('usernames.tabSell'), icon: 'stores' },
     { id: 'offers', label: t('usernames.tabOffers'), icon: 'buy' },
   ];

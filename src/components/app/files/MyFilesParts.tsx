@@ -14,6 +14,7 @@ import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
 import { cn } from '@/lib/utils';
 import { formatCount } from '@/lib/format-count';
 import { MY_FILES_COPY, type MyFilesCopyKey } from '@/lib/my-files-copy';
+import { StatusNote } from '@/components/app/StatusNote';
 import {
   driveApi,
   driveErrorCode,
@@ -277,7 +278,7 @@ export function ShareSheet({ open, onOpenChange, target, onChanged }: {
         ))}
       </div>
       {program ? <p className="mt-2 text-[12.5px] leading-snug text-zinc-400">{tx('programNoShare')}</p> : null}
-      {current?.paused && current.pausedReason === 'report' ? <p className="mt-2 text-[12.5px] leading-snug text-amber-300">{tx('linkPausedReport')}</p> : null}
+      {current?.paused && current.pausedReason === 'report' ? <StatusNote className="mt-2">{tx('linkPausedReport')}</StatusNote> : null}
 
       {mode === 'people' ? (
         <input

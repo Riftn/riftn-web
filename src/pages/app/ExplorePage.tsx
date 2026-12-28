@@ -967,7 +967,7 @@ export default function ExplorePage() {
 
                 {/* Contract address resolving indicator */}
                 {!isDebouncingSearch && isResolvingContract && (
-                  <div className="flex items-center gap-2 px-4 py-3 rounded-2xl bg-zinc-900/80 border border-zinc-800/50 text-sm text-muted-foreground">
+                  <div className="flex items-center gap-2 py-2 text-sm text-muted-foreground">
                     <Loader2 className="w-4 h-4 animate-spin" />
                     <span>{_copy("copy.614d15e703a1", { defaultValue: "Resolving contract address…" })}</span>
                   </div>
@@ -975,7 +975,7 @@ export default function ExplorePage() {
 
                 {/* Resolved ticker badge */}
                 {!isDebouncingSearch && resolvedTicker && !isResolvingContract && /^0x[a-f0-9]{40}$/i.test(baseEffectiveQuery.trim()) && (
-                  <div className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-800/60 border border-zinc-700/40 text-xs text-muted-foreground mb-1">
+                  <div className="mb-1 flex items-center gap-2 py-1 text-xs text-muted-foreground">
                     <span className="truncate max-w-[120px] font-mono">{baseEffectiveQuery.trim().slice(0, 6)}…{baseEffectiveQuery.trim().slice(-4)}</span>
                     <span>→</span>
                     <span className="font-semibold text-foreground">{resolvedTicker}</span>

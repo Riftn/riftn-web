@@ -355,7 +355,7 @@ function TradeSheetMarket({ open, onOpenChange, tokens }: TradeSheetProps) {
             <dd className="text-white text-right font-semibold">{formatSize(route === 'list' ? Number(amount) * myPrice : quote ? Number(formatUnits(quote.amountOut, 6)) : 0)} USDC</dd>
           </dl>
           <p className="text-xs text-zinc-400 leading-relaxed">{route === 'list' ? t('easyTrade.listNote') : t('dex.pool.instantNote')}</p>
-          {notice && <p className="text-xs text-amber-200">{notice}</p>}
+          {notice && <StatusNote>{notice}</StatusNote>}
           <button type="button" className={primary} disabled={busy} onClick={() => void confirm()}>
             {busy ? <><Loader2 className="w-4 h-4 animate-spin" />{stage || t('easyTrade.working')}</> : t('easyTrade.confirm')}
           </button>

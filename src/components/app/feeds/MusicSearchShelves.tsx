@@ -13,6 +13,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useLiveSpaces, useScheduledSpaces, useStage } from '@/contexts/StageContext';
 import { useRadioPlayer } from '@/hooks/use-radio-player';
+import { LiveTileBadge } from '@/components/app/cards/LiveReel';
 import { StageCoverArt } from '@/components/app/stages/StageCoverArt';
 import { searchStageRecordings } from '@/lib/stage-recordings';
 import { searchRadio } from '@/lib/music-search';
@@ -102,7 +103,7 @@ export function MusicSearchShelves({ stages, stations, showMusicTitle }: { stage
                 <span className="relative block">
                   <StageCoverArt src={space.cover_image_url} title={space.title} stage={space} />
                   {space.status === 'live' ? (
-                    <span className="absolute left-1.5 top-1.5 rounded bg-red-600 px-1.5 py-0.5 text-[11px] font-bold text-white">{_copy('music.searchLive', { defaultValue: 'Live' })}</span>
+                    <LiveTileBadge isLive className="absolute left-1.5 top-1.5" />
                   ) : space.status === 'scheduled' ? (
                     <span data-keep-dark className="absolute left-1.5 top-1.5 rounded bg-black/70 px-1.5 py-0.5 text-[11px] font-bold text-white">{_copy('music.searchUpcoming', { defaultValue: 'Upcoming' })}</span>
                   ) : null}

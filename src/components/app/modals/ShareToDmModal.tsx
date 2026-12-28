@@ -33,7 +33,6 @@ import Check from "@/components/ui/cut-icons/check";
 
 import Search from "@/components/ui/cut-icons/search";
 import Send from "@/components/ui/cut-icons/send";
-import Gem from "@/components/ui/cut-icons/diamond";
 
 import { toast } from 'sonner';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -543,8 +542,7 @@ function RecipientRow({
         {username && <p className="text-xs text-zinc-500 truncate">@{username}</p>}
         {!username && subtitle && <p className="text-xs text-zinc-500 truncate">{subtitle}</p>}
         {fee > 0 && (
-          <p className="text-[11px] text-amber-400 mt-0.5 flex items-center gap-1">
-            <Gem className="w-3 h-3" />
+          <p className="text-[11px] text-zinc-300 mt-0.5 flex items-center gap-1">
             {fee.toLocaleString()} <DhbCoin />{_copy("copy.cf92bc9b461f", { defaultValue: " to message" })}</p>
         )}
       </div>

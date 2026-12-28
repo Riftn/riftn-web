@@ -1,3 +1,4 @@
+import { LiveDot } from '@/components/app/live/LiveDot';
 import { externalPlaylist, checkPlaylist } from '@/lib/external-playlist';
 import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import React, { useState, useEffect, useMemo, useRef, Suspense } from 'react';
@@ -1459,9 +1460,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                 and a second ✕ in the top-left corner of the full-screen
                 broadcast, over a picture that already has its own close in the
                 top-right. Withhold them outright instead of hiding the box. */}
-            {!liveFullScreen && (
-              <div data-live-pulse className="w-3 h-3 bg-red-500 rounded-full animate-pulse" />
-            )}
+            {!liveFullScreen && step === 'broadcasting' && <LiveDot className="size-2" />}
             {t(step === 'setup' || step === 'devices' ? 'goLive.goLive' : step === 'broadcasting' ? 'goLive.youAreLive' : 'goLive.streamReady')}
           </DrawerTitle>
           <DrawerDescription className="sr-only">
@@ -1976,8 +1975,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
         onClick={() => setDocked(false)}
         className="fixed bottom-4 left-4 z-[120] flex h-10 items-center gap-2 rounded-[10px] bg-black/75 px-3 text-[13px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-xl transition-transform active:scale-[0.97]"
       >
-        <span aria-hidden className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-red-500" />
-        <span className="text-red-400">{t('arcade.goLive.live', { defaultValue: 'LIVE' })}</span>
+        <LiveDot className="size-2" />
+        <span>{t('arcade.goLive.live', { defaultValue: 'LIVE' })}</span>
         <span className="text-white/90">{t('arcade.goLive.showStream', { defaultValue: 'Show stream' })}</span>
       </button>,
       document.body,

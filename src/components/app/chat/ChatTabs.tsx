@@ -463,7 +463,7 @@ export function ChatTabEmpty({ tab, onAdd }: { tab: ChatTabView; onAdd: () => vo
   const { t } = useTranslation();
   return (
     <div data-chat-tab-empty className="px-7 py-10 text-center">
-      <div className="mx-auto mb-3.5 flex h-14 w-14 items-center justify-center rounded-2xl bg-white/[0.05] text-[24px] ring-1 ring-inset ring-white/10">{tab.emoji || '🗂️'}</div>
+      {tab.emoji && <div className="mb-2 text-[32px] leading-none">{tab.emoji}</div>}
       <h3 className="text-[17px] font-bold text-white">{t('chatTabs.emptyTitle', '{{name}} is empty', { name: tab.name })}</h3>
       <p className="mx-auto mb-4 mt-1.5 max-w-[260px] text-[14px] leading-relaxed text-zinc-500">{t('chatTabs.emptyBody', 'Add chats here and they stay in All too.')}</p>
       <KitButton onClick={onAdd}><Plus className="h-4 w-4" />{t('chatTabs.addChats', 'Add chats')}</KitButton>

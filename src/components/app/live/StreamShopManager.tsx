@@ -241,7 +241,7 @@ export function StreamShopManager({ tokenId }: Props) {
                   <div className="flex items-center gap-1.5 text-[11px] text-zinc-400">
                     <span>${effectivePrice(product).toLocaleString()}</span>
                     {product.live_price != null && <span className="text-white">{t('live.livePriceLower')}</span>}
-                    {soldOut && <span className="text-amber-400">{t('live.soldOut')}</span>}
+                    {soldOut && <span className="text-white">{t('live.soldOut')}</span>}
                   </div>
                 </div>
 

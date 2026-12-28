@@ -1,3 +1,4 @@
+import { LiveDot } from '@/components/app/live/LiveDot';
 import { AppState } from '@/components/app/AppState';
 import { roomPlace, useGameLobbies } from '@/hooks/use-game-lobbies';
 import { lobbyFace, useLobbyDetails } from '@/components/app/arcade/LobbyDetails';
@@ -167,7 +168,7 @@ export const WhatsHappening = memo(function WhatsHappening({ surface = 'sidebar'
               <div className="relative z-10">
                 <Icon className="w-4 h-4" />
                 {isStagesLive && (
-                  <span data-live-pulse className="absolute -top-1 -right-1.5 w-2 h-2 rounded-full bg-red-500 animate-pulse" />
+                  <LiveDot className="absolute -top-1 -right-1.5 size-2" />
                 )}
               </div>
             </button>
@@ -245,7 +246,7 @@ export const WhatsHappening = memo(function WhatsHappening({ surface = 'sidebar'
                         @{stream.creatorUsername || stream.creatorId?.slice(0, 6) || stream.streamer}
                       </BadgedName>
                       <span className="flex items-center gap-0.5">
-                        <span data-live-pulse className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />{_copy("copy.b64ac05f17e6", { defaultValue: "Live" })}</span>
+                        <LiveDot />{_copy("copy.b64ac05f17e6", { defaultValue: "Live" })}</span>
                     </div>
                   </div>
                 </button>
@@ -272,7 +273,7 @@ export const WhatsHappening = memo(function WhatsHappening({ surface = 'sidebar'
                         {(stage.speaker_count || 1) + (stage.listener_count || 0)}
                       </span>
                       <span className="flex items-center gap-0.5">
-                        <span data-live-pulse className="w-1.5 h-1.5 rounded-full bg-red-500 animate-pulse" />{_copy("copy.b64ac05f17e6", { defaultValue: "Live" })}</span>
+                        <LiveDot />{_copy("copy.b64ac05f17e6", { defaultValue: "Live" })}</span>
                     </div>
                   </div>
                 </button>

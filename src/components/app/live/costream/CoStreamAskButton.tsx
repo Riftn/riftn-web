@@ -108,7 +108,7 @@ export function CoStreamAskButton({
       onClick={(e) => { e.stopPropagation(); void press(); }}
       className={cn('inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[10px] px-3 text-[13px] font-semibold', className)}
     >
-      {asked && !busy ? <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500" aria-hidden /> : icon}
+      {icon}
       {label}
     </button>
   );

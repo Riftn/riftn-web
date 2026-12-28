@@ -142,7 +142,7 @@ export function PostMetadata({ className, timestamp, viewCount, tokenId, isAd, i
   return (
     <div data-post-metadata className={cn("flex items-center gap-x-3 gap-y-1 text-zinc-500 text-xs flex-wrap", className)}>
       {isAd && (
-        <span className="px-1.5 py-0.5 bg-yellow-500 text-black text-xs font-bold rounded">{_copy("copy.c7bf4bbdbcd8", { defaultValue: "AD" })}</span>
+        <span className="rounded-md border border-current px-1.5 py-0.5 text-[11px] font-bold leading-none text-foreground">{_copy("copy.c7bf4bbdbcd8", { defaultValue: "AD" })}</span>
       )}
       {formattedTimestamp && (
         <span className="flex items-center gap-1">

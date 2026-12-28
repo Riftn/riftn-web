@@ -38,6 +38,7 @@ import bnbLogo from '@/assets/bnb-logo.png';
 import baseLogo from '@/assets/icons/base-logo.png';
 import solLogo from '@/assets/icons/solana-logo.png';
 import avaxLogo from '@/assets/avax-logo.png';
+import { StatusNote } from '@/components/app/StatusNote';
 
 // Icon map: iconKey → image src
 const ICON_MAP: Record<string, string> = {
@@ -413,9 +414,7 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
                   )}
                 </div>
                 {quoteError && (
-                  <p className="text-xs text-amber-400 flex items-center gap-1">
-                    <AlertTriangle className="w-3 h-3" /> {quoteError}
-                  </p>
+                  <StatusNote role="alert">{quoteError}</StatusNote>
                 )}
               </div>
 

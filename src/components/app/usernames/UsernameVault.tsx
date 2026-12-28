@@ -53,6 +53,7 @@ import {
 } from '@/hooks/use-username-market';
 import type { UsernameHolding } from '@/lib/api/dehub/username-market';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { StatusNote } from '@/components/app/StatusNote';
 
 interface Props {
   /**
@@ -169,7 +170,7 @@ function VaultRow({
       </div>
 
       {isFree && !listed && (
-        <p data-warning-text className="text-[11px] text-amber-200/80">{t('usernames.vaultFreeWarning')}</p>
+        <StatusNote>{t('usernames.vaultFreeWarning')}</StatusNote>
       )}
 
       <div className="flex flex-wrap gap-2">

@@ -80,13 +80,13 @@ export function LendBadgeRows({ address, handle, onBack, onDone }: LendBadgeRows
           <button
             onClick={() => revoke.mutate(lentToThem.address, { onSuccess: onDone })}
             disabled={revoke.isPending}
-            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl bg-red-500/10 backdrop-blur-md border border-red-500/20 hover:bg-red-500/20 active:scale-[0.98] transition-[background-color,transform] text-left disabled:opacity-50"
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-white/5 active:scale-[0.98] transition-[background-color,transform] text-left disabled:opacity-50"
           >
-            <div className="w-8 h-8 rounded-xl bg-red-500/20 backdrop-blur-sm flex items-center justify-center">
+            <div className="w-8 h-8 flex items-center justify-center">
               {revoke.isPending ? (
                 <Loader2 className="w-4 h-4 text-red-400 animate-spin" />
               ) : (
-                <img src={badgeImage(lentToThem.tier) ?? undefined} alt="" className="w-4 h-4 art-rim" />
+                <img src={badgeImage(lentToThem.tier) ?? undefined} alt="" className="w-5 h-5 art-rim" />
               )}
             </div>
             <span className="text-red-400 font-medium">{t('settings.badgeDelegationHandBack')}</span>

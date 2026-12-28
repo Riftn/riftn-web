@@ -50,6 +50,7 @@ import type { Auction } from '@/lib/api/dehub/collect';
 import { PersonName } from '@/components/app/person/PersonName';
 import { formatCount } from '@/lib/format-count';
 import { deviceWidth, fitImage } from '@/lib/media-url';
+import { StatusNote } from '@/components/app/StatusNote';
 
 export interface NftSheetTarget {
   chainId: number;
@@ -511,9 +512,9 @@ export function NftSheet({
                           {isBuyable(o) ? <TokenAmount amount={formatPrice(o.price, o.currencyDecimals)} currency={o.currencySymbol} /> : `${formatPrice(o.price, o.currencyDecimals)} DHB`}
                         </span>
                         {!isBuyable(o) ? (
-                          <p data-nft-dhb-note className="mt-1 text-[12px] leading-snug text-amber-300/90">
+                          <StatusNote className="mt-1">
                             {t('nftMarket.dhbPausedNote', { defaultValue: "Priced in old DHB, which can't be sent right now, so nobody can buy it. Cancel and relist in {{coin}}.", coin: listCurs[0]?.symbol ?? 'ETH' })}
-                          </p>
+                          </StatusNote>
                         ) : null}
                       </div>
                       <KitButton variant="quiet" disabled={!!busy} onClick={() => cancel(o)}>

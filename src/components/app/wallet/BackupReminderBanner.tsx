@@ -62,15 +62,13 @@ export function BackupReminderCard({ onBackUp, onLater }: { onBackUp: () => void
           <Button
             size="sm"
             onClick={onBackUp}
-            className="h-9 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
           >
             {t('walletBackup.reminderAction', 'Back up')}
           </Button>
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             onClick={onLater}
-            className="h-9 bg-zinc-800 border-zinc-700 text-white hover:bg-zinc-700 rounded-xl"
           >
             {t('walletBackup.reminderLater', 'Not now')}
           </Button>
