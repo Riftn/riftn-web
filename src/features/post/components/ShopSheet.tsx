@@ -270,6 +270,7 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
         <DrawerFooter className="flex-row gap-2 shrink-0 border-t border-white/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))]">
           <Button
             variant="glass"
+            quiet
             onClick={() => onOpenChange(false)}
             className="flex-1 rounded-xl min-h-[48px] touch-manipulation"
           >{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</Button>

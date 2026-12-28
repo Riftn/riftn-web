@@ -196,7 +196,7 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
           <div className="space-y-3">
             <div className="flex justify-between text-sm">
               <span className="text-white/60">{t('fractions.seller')}</span>
-              <span className="text-white font-mono text-xs flex items-center gap-2">
+              <span className="text-white flex items-center gap-2">
                 <PersonName address={listing.seller_address} />
                 <SellerTrustBadge stats={sellerStats} compact />
               </span>

@@ -19,6 +19,7 @@ import { IslandAction, PageBody, PageEmpty, PageIsland } from '@/components/app/
 import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import { FadeRow } from '@/components/ui/fade-row';
+import { Switch } from '@/components/ui/switch';
 import { booksApi, bookErrorText, type Book, type BookInput, type BookMode, type BookPerson, type ImportResult, type SplitChapter } from '@/lib/api/dehub/books';
 import { getAccountByUsername } from '@/lib/api/dehub/users';
 import { FICTION_GENRES, MAX_BOOK_GENRES, NONFICTION_GENRES } from '@/lib/book-genres';
@@ -316,9 +317,7 @@ export default function BookPublishPage() {
       className={cn('h-9 rounded-lg bg-transparent px-2 text-right text-[16px] font-semibold text-white outline-none', width)} style={CHIP} />
   );
   const toggle = (on: boolean, onChange: (v: boolean) => void, label: string) => (
-    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className={cn('relative h-7 w-12 rounded-full transition-colors', on ? 'bg-white' : 'bg-white/15')}>
-      <span className={cn('absolute top-1 h-5 w-5 rounded-full transition-all', on ? 'left-6 bg-black' : 'left-1 bg-white')} />
-    </button>
+    <Switch checked={on} onCheckedChange={onChange} aria-label={label} />
   );
 
   const addReader = async () => {

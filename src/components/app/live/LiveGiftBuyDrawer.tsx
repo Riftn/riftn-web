@@ -63,7 +63,7 @@ export function LiveGiftBuyPanel({ open, onClose, onFunded, returnTo = 'gift', i
   }, [onFunded, queryClient]);
 
   const backButton = inFlow ? null : (
-    <Button variant="glass" className="w-full" onClick={onClose}>{_copy("copy.7ff60540f666", { defaultValue: "Back to {{value1}}", value1: returnLabel })}</Button>
+    <Button variant="glass" quiet className="w-full" onClick={onClose}>{_copy("copy.7ff60540f666", { defaultValue: "Back to {{value1}}", value1: returnLabel })}</Button>
   );
 
   // In-app Tokens are what is on sale; the launch list shows only when the server has them off.

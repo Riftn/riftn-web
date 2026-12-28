@@ -252,7 +252,7 @@ function AdminRightsForm({ community, membership, target, onOpenChange }: AdminR
               <AlertDialogFooter>
                 <AlertDialogCancel
                   disabled={setRole.isPending}
-                  className="rounded-xl bg-zinc-800 border-zinc-700 text-white hover:bg-zinc-700"
+                  className="rounded-xl"
                 >
                   {t('communities.manage.cancel', { defaultValue: 'Cancel' })}
                 </AlertDialogCancel>

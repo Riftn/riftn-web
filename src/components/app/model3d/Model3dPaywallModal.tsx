@@ -441,7 +441,7 @@ export function Model3dPaywallModal({
         <div className="flex gap-3 p-4 pt-2 border-t border-white/5">
           <Button
             variant="outline"
-            className="flex-1 bg-zinc-800 border-zinc-700 text-white hover:bg-zinc-700 h-10"
+            className="flex-1 h-10"
             onClick={() => onOpenChange(false)}
             disabled={isGenerating || isPaying}
           >{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</Button>

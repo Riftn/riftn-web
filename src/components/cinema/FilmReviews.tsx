@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { Button } from '@/components/ui/button';
 import { CharCount } from '@/components/ui/CharCount';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -203,11 +204,10 @@ export function FilmReviews({
           )}
         </div>
       ) : (
-        <button
-          type="button"
-          onClick={() => askSignIn()}
-          className="mt-4 rounded-lg bg-white px-4 py-2 text-sm font-medium text-black"
-        >{_copy("copy.7031458a555f", { defaultValue: "Sign in to rate and review." })}</button>
+        <div className="mt-4 flex flex-col items-start gap-3">
+          <p className="text-sm text-zinc-400">{_copy("copy.7031458a555f", { defaultValue: "Sign in to rate and review." })}</p>
+          <Button onClick={() => askSignIn()}>{_copy("copy.bfd402b2f6f3", { defaultValue: "Sign in" })}</Button>
+        </div>
       )}
 
       {/* Everyone else */}
@@ -216,7 +216,7 @@ export function FilmReviews({
           {others.map((review) => (
             <li key={review.id} className="border-t border-white/5 pt-4 first:border-0 first:pt-0">
               <div className="flex items-center gap-2">
-                <span className="font-mono text-xs text-zinc-500">
+                <span className="text-[13px] text-zinc-400">
                   <PersonName address={review.address} />
                 </span>
                 <Stars value={review.rating} />

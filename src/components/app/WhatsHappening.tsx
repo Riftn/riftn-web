@@ -383,6 +383,7 @@ export const WhatsHappening = memo(function WhatsHappening({ surface = 'sidebar'
         <div data-view-all className="relative z-20">
           <LiquidGlassBubble2
             label={t('commandCentre.viewAll', 'View all')}
+            quiet
             onClick={() => {
               if (activeTab === 'stages') { openStagesModal('browse'); }
               else { navigate('/app/explore'); }

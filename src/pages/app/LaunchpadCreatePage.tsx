@@ -249,6 +249,7 @@ export default function LaunchpadCreatePage() {
               {step > 1 ? (
                 <LiquidGlassBubble2
                   label={t('launchpad.back')}
+                  quiet
                   icon={<ChevronLeft className="h-4 w-4" />}
                   onClick={() => setStep(s => Math.max(1, s - 1))}
                   width="90px"

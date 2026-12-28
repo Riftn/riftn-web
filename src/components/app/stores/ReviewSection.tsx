@@ -116,6 +116,7 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
           {canReview && !showForm && (
             <LiquidGlassBubble2
               label={t('stores.writeReview')}
+              quiet
               icon={<MessageSquarePlus className="w-4 h-4" />}
               onClick={() => setShowForm(true)}
               width="100%"
@@ -143,6 +144,7 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
                   <div className="flex gap-2">
                     <LiquidGlassBubble2
                       label={t('stores.cancel')}
+                      quiet
                       onClick={() => { setShowForm(false); setRating(0); setComment.complete(comment, ''); }}
                       width="80px"
                       height="36px"

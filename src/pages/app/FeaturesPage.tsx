@@ -600,6 +600,7 @@ const FeatureCard = walledRow(function FeatureCard({
             <Button
               size="sm"
               variant="glass"
+              quiet
               disabled={privacyMutation.isPending}
               onClick={() => privacyMutation.mutate({ id: feature.id, isPrivate: false })}
             >
@@ -1532,13 +1533,14 @@ function BuildBoard() {
     { id: 'shipped', label: t('features.shipped'), count: shippedCount, icon: <ShippedIcon className="size-4" /> },
   ]} />;
   const buildActions = <>
-    <Button type="button" variant="glass" size="sm" data-hq-enter className="ml-auto mr-2 shrink-0 text-sm" onPointerEnter={() => void loadOffice().catch(() => {})} onFocus={() => void loadOffice().catch(() => {})} onClick={() => setOffice(true)}>
+    <Button type="button" variant="glass" quiet size="sm" data-hq-enter className="ml-auto mr-2 shrink-0 text-sm" onPointerEnter={() => void loadOffice().catch(() => {})} onFocus={() => void loadOffice().catch(() => {})} onClick={() => setOffice(true)}>
       {t('hq.enter', 'Enter HQ')}
     </Button>
     <Button
       onClick={handleSubmitClick}
       aria-label={t('features.promptNew', 'New prompt')}
       variant="glass"
+      quiet
       className="shrink-0"
       size="iconCompact"
     >

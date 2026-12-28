@@ -35,6 +35,8 @@ export default function ArcadeStreetPage() {
       onList={() => say('arcade:list')}
       onFailed={() => say('arcade:list')}
       onBack={() => say('arcade:back')}
+      // Apps from before the portal only know the way back.
+      onHome={() => say(params.get('home') ? 'arcade:home' : 'arcade:back')}
       onReady={() => say('arcade:ready')}
       open={(what: 'game' | 'person', place: ArcadePlace, href: string) => say(what === 'game' ? `arcade:game:${place.id}:${href}` : `arcade:person:${place.maker.username ?? place.maker.profileUrl ?? ''}`)}
     />

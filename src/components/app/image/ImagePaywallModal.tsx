@@ -193,7 +193,7 @@ export function ImagePaywallModal({
         <div className="flex gap-3">
           <Button
             variant="outline"
-            className="flex-1 bg-zinc-800 border-zinc-700 text-white hover:bg-zinc-700"
+            className="flex-1"
             onClick={() => onOpenChange(false)}
             disabled={isGenerating || isPaying}
           >{_copy("copy.19766ed6ccb2", { defaultValue: "Cancel" })}</Button>

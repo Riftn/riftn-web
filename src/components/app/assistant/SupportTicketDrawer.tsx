@@ -317,7 +317,7 @@ export function SupportTicketDrawer({ open, onOpenChange, enabled = true }: Supp
                 <button
                   type="button"
                   onClick={() => setComposing(true)}
-                  className="w-full flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/[0.04] py-2.5 text-sm text-white hover:bg-white/10 transition-colors"
+                  className="w-full flex items-center justify-center gap-2 rounded-xl bg-white text-black py-2.5 text-sm font-medium"
                 >
                   <Plus className="w-4 h-4" />
                   {t('support.newTicket')}

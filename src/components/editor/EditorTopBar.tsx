@@ -169,6 +169,7 @@ export function EditorTopBar() {
           label={_copy("copy.1509f561f241", { defaultValue: "Save" })}
           icon={<Save className="h-4 w-4" />}
           onClick={() => setCloudOpen(true)}
+          quiet
           width="92px"
           height="36px"
         />
@@ -176,6 +177,7 @@ export function EditorTopBar() {
           label={_copy("copy.88447b83090c", { defaultValue: "Creator" })}
           icon={<Sparkles className="h-4 w-4" />}
           onClick={() => navigate('/creator')}
+          quiet
           width="104px"
           height="36px"
         />
@@ -183,6 +185,7 @@ export function EditorTopBar() {
           label={_copy("copy.3664895579f0", { defaultValue: "Export" })}
           icon={<Download className="h-4 w-4" />}
           onClick={() => setExportOpen(true)}
+          quiet
           width="100px"
           height="36px"
         />

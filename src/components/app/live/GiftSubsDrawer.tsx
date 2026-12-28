@@ -330,7 +330,7 @@ export function GiftSubsPanel({ open, onClose, onBusy, creatorAddress, creatorNa
             </>
           )}
           {inFlow ? null : (
-            <Button variant="glass" className="w-full py-5 rounded-xl" disabled={busy} onClick={onClose}>
+            <Button variant="glass" quiet className="w-full py-5 rounded-xl" disabled={busy} onClick={onClose}>
               {t('liveHype.gift.cancel')}
             </Button>
           )}

@@ -24,6 +24,8 @@ export interface LiquidGlassBubble2Props {
   className?: string;
   /** Active / selected state uses the theme's raised material. */
   active?: boolean;
+  /** Stands beside the main button, see ui/button.tsx. */
+  quiet?: boolean;
   /** Enable hover shimmer (default: true) */
   shimmer?: boolean;
   /** Show only the icon, no visible label */
@@ -49,7 +51,7 @@ export interface LiquidGlassBubble2Props {
  * ```
  */
 const LiquidGlassBubble2 = React.forwardRef<HTMLDivElement, LiquidGlassBubble2Props>(
-  ({ label, icon, loading, loadingLabel, disabled, onClick, width = "110px", height = "42px", className, active = false, shimmer = true, iconOnly = false }, ref) => {
+  ({ label, icon, loading, loadingLabel, disabled, onClick, width = "110px", height = "42px", className, active = false, quiet = false, shimmer = true, iconOnly = false }, ref) => {
     const isDisabled = disabled || loading;
 
     return (
@@ -68,6 +70,7 @@ const LiquidGlassBubble2 = React.forwardRef<HTMLDivElement, LiquidGlassBubble2Pr
         aria-label={label}
         aria-disabled={isDisabled || undefined}
         data-theme-control-active={active || undefined}
+        data-main-button={quiet || iconOnly ? undefined : ''}
       >
         <span data-theme-control-label className={cn(
           // whitespace-nowrap: the button has a fixed width, so a label that

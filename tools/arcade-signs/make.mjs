@@ -187,6 +187,18 @@ const SIGNS = {
     s.lit(name, { z: 15, top: '#ffe6ae', foot: '#ffa629', deep: 9 }).lit(sum, { z: 15, top: '#fff6d8', foot: '#ffc04a', deep: 12, stir: 3 });
     return s;
   },
+  /** Two snowy peaks, and the line somebody just rode down them. */
+  frostline() {
+    const s = new Sign(), name = mid(slant(word('audiowide', 'FROSTLINE', 92, { track: 5 }), 0.12)), b = box(name);
+    const peaks = [[[[-190, -104], [-62, -262], [66, -104]]], [[[-10, -104], [92, -214], [196, -104]]]], caps = [[[[-104, -210], [-62, -262], [-20, -210], [-42, -222], [-60, -200], [-80, -220]]], [[[60, -180], [92, -214], [124, -180], [106, -188], [92, -172], [76, -188]]]];
+    const track = line(curve([-62, -196], [[-10, -170], [-120, -160], [-58, -134]], [[-20, -116], [40, -112], [b.r - 40, -108]]), 6);
+    s.metal(join(...peaks.map((peak) => grow(peak, 9)), grow(name, 12), rect(b.l + 40, -112, b.w - 80, 40)), { top: '#1b3352', foot: '#0a1424' });
+    peaks.forEach((peak) => s.lit(tube(peak, 6), { top: '#dff4ff', foot: '#5fb4ff', deep: 10 }));
+    caps.forEach((cap) => s.lit(cap, { z: 12, deep: 8, top: '#ffffff', foot: '#cfeaff' }));
+    s.lit(track, { z: 16, deep: 8, top: '#ff6a5a', foot: '#ff3540', stir: 3 });
+    s.lit(name, { top: '#ffffff', foot: '#6cc2ff', deep: 14 });
+    return s;
+  },
   /** Two letters crossing, sealed with a heart. */
   gratitude() {
     const s = new Sign(), name = mid(word('pacifico', 'Gratitude', 112), 60), b = box(name), x = b.l - 84, y = -78;

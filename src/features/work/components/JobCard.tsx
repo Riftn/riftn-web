@@ -27,7 +27,7 @@ const ROW = 'relative border-b border-white/10 px-4 py-4 sm:odd:border-r';
 
 /** The list itself. The pane hides the last row's line. */
 export function JobRows({ children }: { children: ReactNode }) {
-  return <div className="overflow-hidden rounded-[inherit]"><div className="-mb-px grid sm:grid-cols-2">{children}</div></div>;
+  return <div className="overflow-hidden rounded-[inherit]"><div data-two-columns className="-mb-px grid sm:grid-cols-2">{children}</div></div>;
 }
 
 export const JobCard = walledRow(function JobCard({ job }: { job: WorkJob }) {

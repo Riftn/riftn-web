@@ -500,6 +500,7 @@ function HolderActions({ api }: { api: ShowcaseApi }) {
       />
       <LiquidGlassBubble2
         label={t('badgeShowcase.details')}
+        quiet
         onClick={() => api.close(() => navigate('/docs/dapps#badges'))}
         width="100%"
         height="40px"

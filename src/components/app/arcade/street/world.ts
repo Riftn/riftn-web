@@ -1,9 +1,10 @@
 import * as THREE from 'three';
-import { smallArt } from '../arcade-view';
-import { glow, ground, sign, spill, title, type Tint } from './paint';
+import { HOME, smallArt } from '../arcade-view';
+import { glow, ground, homeward, sign, spill, title, type Tint } from './paint';
 import { plinth, townHall } from './hall';
 import { ARCH, portals, type Portal } from './portal';
 import { signs } from './signs';
+import { wetLight } from './wet';
 import { cabinets } from './cabinet';
 
 /** One building on the street. */
@@ -20,10 +21,12 @@ export interface StreetPlace {
   /** "Created by", and what a game costs, in the reader's language. */
   by: string;
   price?: string;
+  /** "Single player · Online", in the reader's language. */
+  ways: string;
 }
 
 export interface StreetEvents {
-  /** The building being stood at: -1 at none of them, null between two. */
+  /** The building being stood at: -1 at none of them, HOME at the way out, null between two. */
   at: (index: number | null) => void;
   /** Gone in, with the game's picture as it fills the screen. */
   enter: (index: number, picture?: HTMLCanvasElement) => void;
@@ -54,6 +57,9 @@ export interface Street {
 const WALL = 11, SCREEN = 9.4, GAP = 15.6, DOOR = { width: ARCH.width, height: ARCH.height };
 /** Up to the portal, then through it. Milliseconds. */
 const REACH = 560, CROSS = 780;
+/** How high you look from while walking: near enough to where you stand before a machine that the ground does not swing up. */
+const EYE = 3.6;
+const BIG = 4;
 const TURN = Math.PI / 2 - 0.42;
 const smooth = (from: number, to: number, x: number) => {
   const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
@@ -86,7 +92,7 @@ interface Building {
   hole: number;
 }
 
-export function openStreet(host: HTMLElement, first: readonly StreetPlace[], start: number, still: boolean, tell: StreetEvents): Street {
+export function openStreet(host: HTMLElement, first: readonly StreetPlace[], start: number, still: boolean, tell: StreetEvents, homeName: string): Street {
   let places = first;
   const narrow = host.clientWidth / host.clientHeight < 0.85;
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -103,6 +109,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
 
   const kept: { dispose: () => void }[] = [];
   const keep = <T extends { dispose: () => void }>(thing: T) => { kept.push(thing); return thing; };
+  const sharp = renderer.capabilities.getMaxAnisotropy();
   const texture = (from: HTMLCanvasElement) => {
     const made = keep(new THREE.CanvasTexture(from));
     made.colorSpace = THREE.SRGBColorSpace;
@@ -152,7 +159,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     sign(person, place, null, null);
     const plate = flat(person);
     let makerRevision = 0;
-    const maker = board(SCREEN - 2.6, 2.6, plate, -1.48, 1.76, 0.04);
+    const maker = board(SCREEN - 2.6, 2.86, plate, -1.48, 1.63, 0.04);
 
     const light = flat(glow(), { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
     const carpet = flat(spill(), { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
@@ -257,6 +264,31 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   };
 
   const buildings = places.map(raise);
+  const mouth = { stand: new THREE.Vector3(0, 5.25, narrow ? 25 : 22.65), look: new THREE.Vector3(0, narrow ? 6.5 : 7.6, -20) };
+  const HOME_Z = mouth.stand.z + (narrow ? 21 : 18);
+  const home = (() => {
+    const poster = homeward(narrow ? 640 : 1024), map = texture(poster);
+    void picture('/brand/riftn-wordmark-white.svg').then((mark) => {
+      if (!mark || closed) return;
+      const wide = poster.width * (narrow ? 0.21 : 0.28), tall = wide * mark.height / mark.width;
+      poster.getContext('2d')!.drawImage(mark, (poster.width - wide) / 2, (poster.height - tall) / 2, wide, tall);
+      map.needsUpdate = dirty = true;
+    });
+    const portal = gates.raise(map), group = new THREE.Group();
+    const name = document.createElement('canvas'), tint: Tint = [120, 158, 255];
+    title(name, homeName, tint);
+    portal.tint(...tint);
+    group.add(portal.group, board(6.4 / BIG, 0.8 / BIG, flat(name, { transparent: true, depthWrite: false }), 0, 3.24, 0.1));
+    group.traverse((part) => { if (part instanceof THREE.Mesh) Object.assign(part.userData, { index: HOME, part: 'door' }); });
+    group.scale.setScalar(BIG);
+    group.rotation.y = Math.PI;
+    group.position.z = HOME_Z;
+    street.add(group);
+    group.updateMatrixWorld();
+    return { group, portal, poster, map, colour: portal.colour, stand: new THREE.Vector3(0, 5.25, mouth.stand.z - 1), look: new THREE.Vector3(0, 6, HOME_Z), door: new THREE.Vector3(0, 5.4, HOME_Z) };
+  })();
+  /** What there is to walk into: a game, or the way home. */
+  const gate = (index: number) => index === HOME ? home : buildings[index];
   const square = places.findIndex((place) => place.end);
 
   // The wet street: the same buildings upside down under a ground that lets some of them through.
@@ -267,77 +299,21 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   mirror.scale.y = -1;
   scene.add(mirror);
   const stones = texture(ground());
+  stones.anisotropy = sharp;
   stones.wrapS = stones.wrapT = THREE.RepeatWrapping;
   stones.repeat.set(3, 14);
-  const length = Math.max(220, rows * GAP + 100);
+  const length = Math.max(220, rows * GAP + 100) + HOME_Z + 20 - 40;
   stones.repeat.y = length / 16;
   const floor = new THREE.Mesh(keep(new THREE.PlaneGeometry(60, length)), keep(new THREE.MeshBasicMaterial({ map: stones, transparent: true })));
   floor.rotation.x = -Math.PI / 2;
-  floor.position.set(0, 0.01, 40 - length / 2);
+  floor.position.set(0, 0.01, HOME_Z + 20 - length / 2);
   floor.renderOrder = 1;
   scene.add(floor);
-  // Stretch the warm lantern and portal highlights towards the eye on wet tiles.
-  // Only shade the small strips of floor that can receive a reflection.
-  const sources: THREE.Vector3[] = [], tints: THREE.Color[] = [];
-  buildings.forEach((building,i) => {
-    if (i === square) {
-      for (const x of [-4.02,-3.22,-2.08,0,2.08,3.22,4.02]) {
-        sources.push(building.group.localToWorld(new THREE.Vector3(x,-1,4.3)));
-        tints.push(new THREE.Color(0xff9742).multiplyScalar(Math.abs(x)>3 ? .71 : .37));
-      }
-    } else {
-      sources.push(building.door);
-      tints.push(building.light.color);
-    }
-  });
-  const shimmer = keep(new THREE.ShaderMaterial({
-    transparent:true, depthWrite:false, blending:THREE.AdditiveBlending,
-    vertexShader:`
-      varying vec2 paving, strip;
-      varying vec3 hue;
-      void main(){
-        vec2 source = instanceMatrix[3].xz;
-        vec2 ray = cameraPosition.xz-source;
-        float distanceToEye = max(length(ray),.01);
-        vec2 forward = ray/distanceToEye;
-        vec2 across = vec2(-forward.y,forward.x);
-        strip = vec2(position.x*2.,uv.y);
-        paving = source + forward*strip.y*min(90.,distanceToEye*.97) + across*strip.x*1.35;
-        hue = instanceColor;
-        gl_Position = projectionMatrix*viewMatrix*vec4(paving.x,.026,paving.y,1.);
-      }`,
-    fragmentShader:`
-      varying vec2 paving, strip;
-      varying vec3 hue;
-      float hash(vec2 p){
-        vec3 q = fract(vec3(p.xyx)*vec3(.1031,.103,.0973));
-        q += dot(q,q.yzx+33.33);
-        return fract((q.x+q.y)*q.z);
-      }
-      void main(){
-        vec2 tile = vec2(paving.x*.8,paving.y*1.25);
-        tile.x += .5*mod(floor(tile.y),2.);
-        float patchLight = hash(floor(tile));
-        float ripple = hash(floor(paving*vec2(4.,22.)));
-        float grain = hash(floor(paving*vec2(24.,62.)));
-        float x = abs(strip.x+.24*(ripple-.5)+.22*(patchLight-.5));
-        float beam = exp(-x*6.)+.28*exp(-x*2.9);
-        float grout = smoothstep(.01,.05,fract(tile.y))*smoothstep(.01,.04,fract(tile.x));
-        float light = beam*grout*(.08+patchLight)*(ripple*.9+grain*.55);
-        light *= smoothstep(0.,.08,strip.y)*(1.-smoothstep(.79,1.,strip.y));
-        gl_FragColor = vec4(hue*1.25,light);
-        #include <colorspace_fragment>
-      }`,
-    side:THREE.DoubleSide, forceSinglePass:true
-  }));
-  const streaks = keep(new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1,1)),shimmer,sources.length));
-  sources.forEach((p,i) => {
-    streaks.setMatrixAt(i,new THREE.Matrix4().makeTranslation(p.x,0,p.z));
-    streaks.setColorAt(i,tints[i]);
-  });
-  streaks.frustumCulled = false;
-  streaks.renderOrder = 2;
-  if (sources.length) scene.add(streaks);
+  const shines: { at: THREE.Vector3; colour: THREE.Color }[] = buildings.flatMap((building, i) => i === square
+    ? [-4.02, -3.22, -2.08, 0, 2.08, 3.22, 4.02].map((x) => ({ at: building.group.localToWorld(new THREE.Vector3(x, -1, 4.3)), colour: new THREE.Color(0xff9742).multiplyScalar(Math.abs(x) > 3 ? 0.71 : 0.37) }))
+    : [{ at: building.door, colour: building.light.color }]);
+  for (const x of [-3, 0, 3]) shines.push({ at: new THREE.Vector3(x, 0, HOME_Z), colour: home.colour.clone().multiplyScalar(0.6) });
+  scene.add(wetLight(keep, shines, sharp));
 
   const stars = keep(new THREE.BufferGeometry());
   const skyPoints: number[] = [];
@@ -405,8 +381,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     scene.add(new THREE.Mesh(wire,bronze),mount,sockets,bulbs,halos);
   }
 
-  const mouth = { stand: new THREE.Vector3(0, 5.25, narrow ? 25 : 22.65), look: new THREE.Vector3(0, narrow ? 6.5 : 7.6, -20) };
-  const spot = (index: number) => index < 0 ? mouth : buildings[Math.min(index, buildings.length - 1)];
+  const spot = (index: number) => index <= HOME ? home : index < 0 ? mouth : buildings[Math.min(index, buildings.length - 1)];
 
   const last = buildings.length - 1;
   let here = start, goal = start, speed = 0, long = 0, told: number | null | undefined;
@@ -460,7 +435,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const walls = (x: number, z: number) => {
     came.set(x, me.at.y, z);
     me.at.x = Math.max(-side - 3, Math.min(side + 3, me.at.x));
-    me.at.z = Math.min(mouth.stand.z + 3, me.at.z);
+    if (!heading && Math.abs(me.at.x) < 4.4 && me.at.z > HOME_Z - 3.4 && me.at.z > z) { into = { index: HOME, since: performance.now() }; host.dataset.going = ''; return; }
+    me.at.z = Math.min(HOME_Z - 3, me.at.z);
     if (square >= 0) me.at.z = Math.max(buildings[square].group.position.z + 0.5, me.at.z);
     for (let index = 0; index < buildings.length; index++) {
       const { group, hole } = buildings[index], edge = WALL / 2 + 0.6;
@@ -510,12 +486,13 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     if (Math.abs(forth) < 0.02 && Math.abs(me.aside) < 0.02) { me.ahead = me.aside = me.push = 0; return turning !== 0; }
     me.at.x += (-Math.sin(me.turn) * forth + Math.cos(me.turn) * me.aside) * dt;
     me.at.z += (-Math.cos(me.turn) * forth - Math.sin(me.turn) * me.aside) * dt;
-    me.at.y += (2.2 - me.at.y) * Math.min(1, dt * 3);
+    me.at.y += (EYE - me.at.y) * Math.min(1, dt * 1.3);
     walls(x, z);
     return true;
   };
   /** The building somebody walking by is in front of and looking at. */
   const facing = () => {
+    if (me.at.z > mouth.stand.z - 6 && Math.cos(me.turn) < -0.8) return HOME;
     let best = -1, most = 0;
     buildings.forEach(({ group, look }, index) => {
       group.worldToLocal(probe.copy(me.at));
@@ -557,10 +534,10 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     if (own && Math.abs(1 - zoom) < 0.002) zoom = 1;
     zoom = THREE.MathUtils.lerp(zoom, 1, long);
     if (into) {
-      const t = smooth(0, 1, (now - into.since) / REACH), door = buildings[into.index].door;
+      const t = smooth(0, 1, (now - into.since) / REACH), door = gate(into.index).door;
       zoom = THREE.MathUtils.lerp(zoom, 1, t);
       eye.lerp(door, t * 0.985);
-      const { group } = buildings[into.index];
+      const { group } = gate(into.index);
       aim.lerp(down.set(0, 0, -3).applyQuaternion(group.quaternion).add(door), t);
     }
     camera.position.copy(eye);
@@ -590,7 +567,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       stand.z = group.position.z + distance * group.scale.z;
     }
     // Leave room for the words along the bottom.
-    camera.setViewOffset(width, height, 0, height * (narrow ? 0.1 : 0.03), width, height);
+    camera.setViewOffset(width, height, 0, height * (narrow ? 0.135 : 0.03), width, height);
     camera.updateProjectionMatrix();
     gates.tall.value = height * ratio;
     gates.going.ratio.value = width / height;
@@ -601,24 +578,25 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   fit();
 
   const sphere = new THREE.Sphere(), sight = new THREE.Frustum(), seen = new THREE.Matrix4();
-  let lit = -1, before = 0, loop = 0, slow = 0, frames = 0, drawn = 0, tired = still, alive = true;
+  let lit = -1, before = 0, loop = 0, slow = 0, frames = 0, drawn = 0, tired = still, alive = true, drying = 0;
   /** Portals stir as somebody comes near. Says whether one is in sight, so an empty view can rest. */
   const stir = (now: number, dt: number) => {
     gates.time.value = now / 1000 % 3600;
     sight.setFromProjectionMatrix(seen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     let any = false;
-    buildings.forEach(({ door, portal }, index) => {
+    [...buildings, home].forEach(({ door, portal }, i) => {
+      const index = i === buildings.length ? HOME : i;
       const near = smooth(narrow ? 24 : 17, 5, camera.position.distanceTo(door)), to = Math.max(near * 0.7, index === lit ? 1 : 0);
       portal.wake.value += (to - portal.wake.value) * Math.min(1, dt * 4);
       portal.dive.value = into?.index === index ? smooth(0, 1, (now - into.since) / REACH) : 0;
       sphere.center.copy(door);
-      sphere.radius = 2.5;
+      sphere.radius = index === HOME ? 8 : 2.5;
       any ||= sight.intersectsSphere(sphere);
     });
     const { rush, going } = gates;
     rush.visible = into !== null && !still && now - into.since > REACH * 0.72;
     if (into && rush.visible) {
-      const { portal, map } = buildings[into.index];
+      const { portal, map } = gate(into.index);
       going.art.value = map;
       going.t.value = Math.min(1, (now - into.since - REACH * 0.72) / CROSS);
       going.tint.value.copy(portal.colour);
@@ -653,6 +631,13 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     // Standing still, only the portals move: half the pictures will do, and none when no portal is in sight.
     if (!awake) { frames = slow = 0; if (tired || !alive || now - drawn < 30) return; }
     dirty = false;
+    if (drying && mirror.visible) {
+      // The ground dries over the reflections before they go.
+      const dry = Math.min(1, (now - drying) / 900);
+      (floor.material as THREE.MeshBasicMaterial).opacity = 1 + dry * 2;
+      if (dry === 1) mirror.visible = false;
+      dirty = true;
+    }
     place_(now);
     sky.position.copy(camera.position);
     camera.updateMatrixWorld();
@@ -660,14 +645,15 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     drawn = now;
     renderer.render(scene, camera);
     // Once through the door you stay there until the street hears you are outside again.
-    if (into && (still || now - into.since > REACH * 0.72 + CROSS)) { into.gone = true; left = into.index; tell.enter(left, still ? undefined : buildings[left].poster); return; }
+    if (into && (still || now - into.since > REACH * 0.72 + CROSS)) { into.gone = true; left = into.index; tell.enter(left, still ? undefined : gate(left).poster); return; }
     // A device that cannot keep up gets fewer dots first, then loses the reflections.
     if (moving && gone < 250 && ++frames > 4) {
       slow += gone;
       if (frames === 34) {
         if (slow / 30 > 27) {
-          if (ratio > 1) { ratio = Math.max(1, ratio * 0.7); fit(); }
-          else if (mirror.visible) { mirror.visible = false; }
+          // A new size wipes the canvas, so it is drawn again before anybody sees that.
+          if (ratio > 1) { ratio = Math.max(1, ratio * 0.7); fit(); renderer.render(scene, camera); }
+          else if (mirror.visible) drying ||= now;
           else tired = true;
         }
         frames = slow = 0;
@@ -675,13 +661,13 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     }
   };
 
-  const clamp = (value: number) => Math.min(last, Math.max(-1, value));
+  const clamp = (value: number) => Math.min(last, Math.max(HOME, value));
   const walkTo = (index: number) => { if (into) return; if (own) guided(clamp(index)); else goal = clamp(index); };
   const enter = (index: number) => {
-    if (into || glide || !buildings[index]) return;
+    if (into || glide || !gate(index)) return;
     if (!still && (own ? index !== told : Math.abs(here - index) > 0.6)) { walkTo(index); return; }
     // Open a new tab during the user gesture and keep the street active on return.
-    if (places[index].external) { tell.enter(index); return; }
+    if (places[index]?.external) { tell.enter(index); return; }
     if (still) { left = index; tell.enter(index); return; }
     if (!own) goal = index;
     into = { index, since: performance.now() };
@@ -691,7 +677,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     if (own) {
       // From between the buildings: on to the first pair ahead, or back to the last one passed.
       const row = Math.max(0, Math.min(rows, Math.ceil(-me.at.z / GAP - 0.2)));
-      here = goal = (told ?? -1) >= 0 ? told! : by > 0 ? row * 2 - 1 : row * 2;
+      here = goal = (told ?? -1) !== -1 ? told! : me.at.z > mouth.stand.z - 4 ? -1 : by > 0 ? row * 2 - 1 : row * 2;
     }
     walkTo(Math.round(goal) + by);
   };
@@ -810,10 +796,15 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       if (way !== 'turnLeft' && way !== 'turnRight') halt();
     },
     free: () => { held.clear(); loose(); halt(); },
-    outside: () => { if (own && (into || left !== start)) standAt(left); into = null; delete host.dataset.going; held.clear(); halt(); dirty = true; },
+    outside: () => {
+      // Back from Home you come in at the start of the street again.
+      if (left === HOME) { left = -1; here = goal = -1; speed = 0; if (own) standAt(-1); }
+      else if (own && (into || left !== start)) standAt(left);
+      into = null; delete host.dataset.going; held.clear(); halt(); dirty = true;
+    },
     repaint: (next) => {
       next.forEach((one, index) => {
-        if (JSON.stringify([one.title, one.maker, one.by, one.price]) !== JSON.stringify([places[index]?.title, places[index]?.maker, places[index]?.by, places[index]?.price])) buildings[index]?.paint(one);
+        if (JSON.stringify([one.title, one.maker, one.by, one.price, one.ways]) !== JSON.stringify([places[index]?.title, places[index]?.maker, places[index]?.by, places[index]?.price, places[index]?.ways])) buildings[index]?.paint(one);
       });
       places = next;
     },

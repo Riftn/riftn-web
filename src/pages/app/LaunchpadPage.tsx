@@ -101,7 +101,7 @@ export default function LaunchpadPage() {
             ? <PageSection className="min-w-0 flex-1"><LoadFailed onRetry={refetch} size="section" icon="market" /></PageSection>
             : filtered.length === 0
               ? <PageEmpty className="min-w-0 flex-1" icon="market" title={t('launchpad.noCoins')} />
-              : <PageSection as="div" flush className="grid min-w-0 flex-1 grid-cols-1 divide-y divide-white/[0.08] md:grid-cols-2 md:divide-y-0">
+              : <PageSection as="div" flush data-two-columns className="grid min-w-0 flex-1 grid-cols-1 divide-y divide-white/[0.08] md:grid-cols-2 md:divide-y-0">
                   {filtered.map(t => <CoinCard key={t.id} token={t} />)}
                 </PageSection>}
         <LiveActivityTicker />

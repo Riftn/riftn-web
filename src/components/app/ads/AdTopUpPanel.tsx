@@ -301,7 +301,7 @@ function ChainTopUpPanel({
         {onCancel && (
           <Button
             variant="outline"
-            className="flex-1 bg-zinc-800 border-zinc-700 text-white hover:bg-zinc-700"
+            className="flex-1"
             onClick={onCancel}
             disabled={isPaying}
           >
