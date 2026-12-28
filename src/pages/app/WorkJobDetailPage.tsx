@@ -23,6 +23,8 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
+import { TranslatableText } from '@/components/app/TranslatableText';
+import { jobUsd } from '@/features/work/job-usd';
 import { bountyPath, bountyTitle, bountyDescription, bountyUrl, isBountyIndexable } from '@/features/work/seo';
 import { TxLink, statusLabelKey } from '@/features/work/components/TxLink';
 import { WorkUser } from '@/features/work/components/WorkUser';
@@ -174,15 +176,15 @@ export default function WorkJobDetailPage() {
             <BountyShareButton job={job} iconOnly />
           </div>
         </div>
-        <h1 className="mb-2 text-xl font-semibold text-white">{job.title}</h1>
-        <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/80">{job.description}</p>
+        <TranslatableText as="h1" text={job.title} publicContent className="mb-2 block text-xl font-semibold text-white" />
+        <TranslatableText as="p" text={job.description ?? ''} publicContent className="text-sm leading-relaxed text-white/80" />
         {job.target_url && (
           <a href={job.target_url} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-1 break-all text-[13px] text-white/60 hover:text-white">
             <ExternalLink className="h-3.5 w-3.5 shrink-0" /> {job.target_url}
           </a>
         )}
         <div className="mt-4 grid grid-cols-3 gap-3 border-t border-white/10 pt-4">
-          <Stat label={t('work.statTotal')} value={amount(job.total_budget, job.currency)} />
+          <Stat label={t('work.statTotal')} value={amount(job.total_budget, job.currency)} sub={jobUsd(job.total_budget, job.currency)} />
           {job.job_type !== 'contract' && <Stat label={t('work.statPerUnit')} value={amount(job.price_per_unit, job.currency)} />}
           <Stat label={t('work.statSlots')} value={`${job.units_approved}/${job.max_units}`} />
         </div>
@@ -597,11 +599,12 @@ function SubmissionCard({
 
 const inputCls = 'w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none';
 
-function Stat({ label, value }: { label: string; value: string }) {
+function Stat({ label, value, sub }: { label: string; value: string; sub?: string | null }) {
   return (
     <div>
       <div className="text-xs text-white/55">{label}</div>
       <div className="text-sm font-semibold text-white">{value}</div>
+      {sub && <div className="text-xs text-white/60">{sub}</div>}
     </div>
   );
 }

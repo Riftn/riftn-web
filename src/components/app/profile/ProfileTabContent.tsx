@@ -1496,11 +1496,11 @@ function stopIfButton(e: React.MouseEvent) {
 
 function ThreadSkeletonRow() {
   return (
-    <div className="flex items-center gap-3 pb-4 animate-pulse" aria-hidden>
-      <div className="w-9 h-9 rounded-md bg-white/[0.08] shrink-0" />
+    <div className="flex items-center gap-3 pb-4" aria-hidden>
+      <div className="w-9 h-9 rounded-md theme-skeleton shrink-0" />
       <div className="flex-1 space-y-2">
-        <div className="h-3 w-28 rounded bg-white/[0.08]" />
-        <div className="h-3 w-44 rounded bg-white/[0.06]" />
+        <div className="h-3 w-28 rounded theme-skeleton" />
+        <div className="h-3 w-44 rounded theme-skeleton" />
       </div>
     </div>
   );

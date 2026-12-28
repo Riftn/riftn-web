@@ -74,7 +74,7 @@ export function LinkedWalletsSettings({ preview }: { preview?: LinkedWalletsPrev
   };
   const added = (next: LinkedWallets) => {
     keep(next);
-    toast.success(t('linkedWallets.added', 'Wallet linked. It counts in {{days}} days', { days: next.waitDays }));
+    toast.success(t('linkedWallets.added', 'Wallet linked. It counts in {{hours}} hours', { hours: next.waitDays * 24 }));
     go('home');
   };
 
@@ -123,7 +123,7 @@ export function LinkedWalletsSettings({ preview }: { preview?: LinkedWalletsPrev
             {data.wallets.length ? t('linkedWallets.another', 'Link another wallet') : t('linkedWallets.first', 'Link a wallet')}
           </Button>
         )}
-        <p className="text-[13px] leading-[18px] text-white/70">{t('linkedWallets.rules', 'A new wallet counts after {{days}} days, and only on one profile. Up to {{limit}} wallets.', { days: data.waitDays, limit: data.limit })}</p>
+        <p className="text-[13px] leading-[18px] text-white/70">{t('linkedWallets.rules', 'A new wallet counts after {{hours}} hours, and only on one profile. Up to {{limit}} wallets.', { hours: data.waitDays * 24, limit: data.limit })}</p>
       </>
     );
   } else if (data && step === 'link') {

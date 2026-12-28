@@ -385,9 +385,9 @@ export function NftSheet({
           </div>
 
           {detail.isLoading ? (
-            <div aria-busy="true" className="mt-4 flex animate-pulse flex-col gap-4 motion-reduce:animate-none">
-              <div className="h-[66px] rounded-xl bg-white/[0.06]" />
-              <div className="flex gap-2"><div className="h-[42px] w-32 rounded-[10px] bg-white/[0.06]" /><div className="h-[42px] w-24 rounded-[10px] bg-white/[0.06]" /></div>
+            <div aria-busy="true" className="mt-4 flex flex-col gap-4">
+              <div className="h-[66px] rounded-xl theme-skeleton" />
+              <div className="flex gap-2"><div className="h-[42px] w-32 rounded-[10px] theme-skeleton" /><div className="h-[42px] w-24 rounded-[10px] theme-skeleton" /></div>
             </div>
           ) : mode === 'view' ? (
             <div className="mt-4 flex flex-col gap-4">

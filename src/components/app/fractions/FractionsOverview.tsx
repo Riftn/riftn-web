@@ -144,7 +144,7 @@ function RowFrame({ loading, empty }: { loading?: boolean; empty?: ReactNode }) 
     <div className="relative" data-overview-row={loading ? 'loading' : 'empty'}>
       <div className={ROW_CLASS} aria-hidden="true">
         {Array.from({ length: ROW_DESKTOP }, (_, i) => (
-          <span key={i} className={cn(TILE_CLASS, 'bg-white/5', loading ? 'animate-pulse' : 'invisible')} />
+          <span key={i} className={cn(TILE_CLASS, loading ? 'theme-skeleton' : 'invisible')} />
         ))}
       </div>
       {!loading && empty ? (

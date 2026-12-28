@@ -157,7 +157,7 @@ export function LinkPreviews({ text: liveText, onRemoveCommunityLink, hideAssetC
   if (!hasContent) return null;
 
   return (
-    <div className="mt-3 space-y-2">
+    <div className="mt-3 space-y-2" data-link-cards="">
       {assetRefs.length > 0 && (
         <div className="relative">
           <AssetRefCards refs={assetRefs} className="mt-0" />

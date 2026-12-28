@@ -1079,12 +1079,14 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
                   type="button"
                   data-rail-edit
                   onClick={() => setRailEditing(true)}
+                  title={t('nav.railEdit', { defaultValue: 'Edit menu' })}
+                  aria-label={t('nav.railEdit', { defaultValue: 'Edit menu' })}
                   className={cn(
-                    'whitespace-nowrap rounded-xl px-2.5 py-1.5 text-left text-[12px]',
+                    'ml-2.5 grid size-8 place-items-center rounded-lg',
                     isLightTheme ? 'text-zinc-500 hover:text-black' : 'text-zinc-500 hover:text-white',
                   )}
                 >
-                  {t('nav.railEdit', { defaultValue: 'Edit menu' })}
+                  <PenSquare className="size-4" />
                 </button>
                 {(railCustomised || railHidden.length > 0) && (
                   <button

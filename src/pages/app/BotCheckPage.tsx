@@ -52,11 +52,11 @@ function Loading() {
   }, []);
   return (
     <PageSection className="mt-3" aria-busy="true">
-      <div aria-hidden="true" className="animate-pulse motion-reduce:animate-none">
-        <div className="mx-auto h-[150px] max-w-[290px] rounded-t-[145px]" style={{ background: 'var(--kit-chip-bg)' }} />
+      <div aria-hidden="true">
+        <div className="theme-skeleton mx-auto h-[150px] max-w-[290px] rounded-t-[145px]" />
         <div className="mt-5 flex items-center gap-3">
-          <div className="h-11 w-11 rounded-[20%]" style={{ background: 'var(--kit-chip-bg)' }} />
-          <div className="h-4 w-40 rounded-[8px]" style={{ background: 'var(--kit-chip-bg)' }} />
+          <div className="theme-skeleton h-11 w-11 rounded-[20%]" />
+          <div className="theme-skeleton h-4 w-40 rounded-[8px]" />
         </div>
       </div>
       <p role="status" className="mt-4 text-[13px] leading-snug opacity-80">{tx(slow ? 'loadingSlow' : 'loading')}</p>

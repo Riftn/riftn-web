@@ -11,8 +11,10 @@
 [data-follow-cards] {
   --fc-w: 232px;
   --fc-bg: #18181b;
-  --fc-edge: inset 0 0 0 1px rgb(255 255 255 / 0.07);
-  --fc-edge-hover: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  --fc-line: rgb(255 255 255 / 0.07);
+  --fc-edge: inset 0 0 0 1px var(--fc-line);
+  --fc-line-hover: rgb(255 255 255 / 0.16);
+  --fc-edge-hover: inset 0 0 0 1px var(--fc-line-hover);
   --fc-blur: none;
   --fc-radius: 20px;
   --fc-cover-radius: 0px;
@@ -65,7 +67,7 @@
   isolation: isolate;
 }
 @media (hover: hover) {
-  [data-follow-card]:hover { box-shadow: var(--fc-edge-hover); }
+  [data-follow-card]:hover { --fc-line: var(--fc-line-hover); box-shadow: var(--fc-edge-hover); }
 }
 [data-follow-card][data-followed] { opacity: 0.85; }
 
@@ -185,22 +187,24 @@
 }
 
 /* Follow on a card is the card's own bottom corner: one hairline leaves the
-   side edge, turns once and runs into the bottom edge. No fill until pressed. */
+   side edge, turns once and runs into the bottom edge. It has the edge's own
+   colour and stops where the edge starts: see-through lines laid over each
+   other show as a brighter dot. No fill until pressed. */
 [data-follow-card] [data-fc-foot]:has([data-fc-follow]) {
-  margin-bottom: calc(-1 * var(--fc-pad)); margin-inline-end: calc(-1 * var(--fc-pad));
+  margin-bottom: calc(1px - var(--fc-pad)); margin-inline-end: calc(1px - var(--fc-pad));
 }
 html [data-follow-card] [data-fc-foot] [data-fc-follow] {
   flex: 0 0 auto;
   display: inline-flex; align-items: center; justify-content: center; gap: 4px;
-  width: auto; height: 42px; padding: 0 16px 0 18px;
+  width: auto; height: 41px; padding: 0 15px 0 18px;
   font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.01em;
   color: var(--fc-ink);
   background: transparent;
-  border: 0 solid color-mix(in srgb, var(--fc-ink) 18%, transparent);
+  border: 0 solid var(--fc-line);
   border-top-width: 1px; border-inline-start-width: 1px;
   border-radius: 0; border-start-start-radius: var(--fc-corner, 22px);
   box-shadow: none; backdrop-filter: none; text-shadow: none; filter: none;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition: background-color 150ms ease, color 150ms ease, border-color 160ms ease;
 }
 @media (hover: hover) {
   html [data-follow-card] [data-fc-foot] [data-fc-follow]:hover:enabled { background: color-mix(in srgb, var(--fc-ink) 5%, transparent); }
@@ -215,8 +219,10 @@ html [data-follow-card][data-followed] [data-fc-foot] [data-fc-follow] { color: 
    of profiles rather than one strip cut by divider lines. */
 html:is([data-theme='system'], [data-theme='immersive'], [data-theme='minimal']) [data-follow-cards] {
   --fc-bg: rgb(255 255 255 / 0.045);
-  --fc-edge: inset 0 0 0 1px rgb(255 255 255 / 0.09);
-  --fc-edge-hover: inset 0 0 0 1px rgb(255 255 255 / 0.16);
+  --fc-line: rgb(255 255 255 / 0.09);
+  --fc-edge: inset 0 0 0 1px var(--fc-line);
+  --fc-line-hover: rgb(255 255 255 / 0.16);
+  --fc-edge-hover: inset 0 0 0 1px var(--fc-line-hover);
   --fc-radius: 18px;
   --fc-cover-radius: 0px;
   --fc-pad: 12px;
@@ -244,21 +250,27 @@ html[data-theme='light'] [data-follow-cards] {
   --fc-avatar-fill: #d4d4d8;
   --fc-divider: transparent;
   --fc-bg: #f4f4f6;
-  --fc-edge: inset 0 0 0 1px rgb(11 11 13 / 0.07);
-  --fc-edge-hover: inset 0 0 0 1px rgb(11 11 13 / 0.14);
+  --fc-line: rgb(11 11 13 / 0.07);
+  --fc-edge: inset 0 0 0 1px var(--fc-line);
+  --fc-line-hover: rgb(11 11 13 / 0.14);
+  --fc-edge-hover: inset 0 0 0 1px var(--fc-line-hover);
 }
 /* Minimal Light keeps its white bentos. */
 html[data-theme='light'] [data-follow-cards] {
   --fc-bg: #ffffff;
-  --fc-edge: inset 0 0 0 1px #e4e4e7;
-  --fc-edge-hover: inset 0 0 0 1px #a1a1aa;
+  --fc-line: #e4e4e7;
+  --fc-edge: inset 0 0 0 1px var(--fc-line);
+  --fc-line-hover: #a1a1aa;
+  --fc-edge-hover: inset 0 0 0 1px var(--fc-line-hover);
 }
 
 /* ---------- Canvas glass: Cosmic, Hazy, Swarms, Lava Lamp, Winter, Island, Horror ---------- */
 html:is([data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='island'], [data-theme='horror']) [data-follow-cards] {
   --fc-bg: var(--glass-highlight), rgb(var(--glass-tint) / var(--glass-thin));
+  --fc-line: color-mix(in srgb, var(--bento-rim, white) 20%, transparent);
   --fc-edge: var(--glass-edge-flat);
-  --fc-edge-hover: inset 0 0 0 1px rgb(255 255 255 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.12);
+  --fc-line-hover: rgb(255 255 255 / 0.22);
+  --fc-edge-hover: inset 0 0 0 1px var(--fc-line-hover), inset 0 1.5px 0 rgb(255 255 255 / 0.12);
   --fc-blur: var(--glass-blur);
   --fc-ring: rgb(255 255 255 / 0.9);
   --fc-ring-w: 2px;
@@ -267,7 +279,8 @@ html:is([data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data
 }
 html[data-theme='island'] [data-follow-cards] {
   --fc-bg: linear-gradient(160deg, rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.03)), rgb(14 28 54 / 0.72);
-  --fc-edge: inset 0 0 0 1px rgb(255 255 255 / 0.34), inset 0 1.5px 0 rgb(255 255 255 / 0.2);
+  --fc-line: rgb(255 255 255 / 0.34);
+  --fc-edge: inset 0 0 0 1px var(--fc-line), inset 0 1.5px 0 rgb(255 255 255 / 0.2);
   --fc-btn: #ff7a8a;
   --fc-btn-ink: #2a0a10;
 }
@@ -280,8 +293,10 @@ html[data-theme='horror'] [data-follow-cards] {
 /* Glass (aqua) theme: its own tint tokens. */
 html[data-theme='glass'] [data-follow-cards] {
   --fc-bg: linear-gradient(155deg, rgb(225 255 255 / 0.12), transparent 45%), color-mix(in srgb, var(--tint-mix) 64%, transparent);
-  --fc-edge: inset 0 0 0 1px rgb(225 255 255 / 0.32), inset 0 1px 1px rgb(255 255 255 / 0.7);
-  --fc-edge-hover: inset 0 0 0 1px rgb(225 255 255 / 0.65), inset 0 1px 1px #fff;
+  --fc-line: rgb(225 255 255 / 0.32);
+  --fc-edge: inset 0 0 0 1px var(--fc-line), inset 0 1px 1px rgb(255 255 255 / 0.7);
+  --fc-line-hover: rgb(225 255 255 / 0.65);
+  --fc-edge-hover: inset 0 0 0 1px var(--fc-line-hover), inset 0 1px 1px #fff;
   --fc-blur: var(--glass-blur);
   --fc-ink: #f2ffff;
   --fc-title: #f2ffff;
@@ -301,8 +316,10 @@ html[data-theme='glass'] [data-follow-row] [data-fc-follow] { width: auto; heigh
 /* ---------- Osaka: one neon accent, cyan stroke, nothing square ---------- */
 html[data-theme='osaka'] [data-follow-cards] {
   --fc-bg: linear-gradient(180deg, rgb(var(--osaka-neon, 255 111 181) / 0.08), transparent 40%), rgb(17 14 28 / 0.78);
-  --fc-edge: inset 0 0 0 1px rgb(var(--osaka-cyan, 111 227 255) / 0.24), inset 0 -1px 0 rgb(var(--osaka-neon, 255 111 181) / 0.2);
-  --fc-edge-hover: inset 0 0 0 1px rgb(var(--osaka-cyan, 111 227 255) / 0.45), inset 0 -1px 0 rgb(var(--osaka-neon, 255 111 181) / 0.4);
+  --fc-line: rgb(var(--osaka-cyan, 111 227 255) / 0.24);
+  --fc-edge: inset 0 0 0 1px var(--fc-line), inset 0 -1px 0 rgb(var(--osaka-neon, 255 111 181) / 0.2);
+  --fc-line-hover: rgb(var(--osaka-cyan, 111 227 255) / 0.45);
+  --fc-edge-hover: inset 0 0 0 1px var(--fc-line-hover), inset 0 -1px 0 rgb(var(--osaka-neon, 255 111 181) / 0.4);
   --fc-blur: var(--glass-blur);
   --fc-radius: 22px;
   --fc-cover-radius: 0px;
@@ -322,8 +339,10 @@ html[data-theme='osaka'] [data-follow-cards] {
 /* ---------- War: square HUD, cyan ring, mono labels ---------- */
 html[data-theme='war'] [data-follow-cards] {
   --fc-bg: rgb(14 20 18 / 0.84);
-  --fc-edge: inset 0 0 0 1px rgb(79 227 224 / 0.4);
-  --fc-edge-hover: inset 0 0 0 1px rgb(79 227 224 / 0.75);
+  --fc-line: rgb(79 227 224 / 0.4);
+  --fc-edge: inset 0 0 0 1px var(--fc-line);
+  --fc-line-hover: rgb(79 227 224 / 0.75);
+  --fc-edge-hover: inset 0 0 0 1px var(--fc-line-hover);
   --fc-blur: var(--glass-blur);
   --fc-radius: 0px;
   --fc-corner: 0px;
@@ -352,8 +371,10 @@ html:is([data-theme='war'], [data-theme='hacker']) [data-follow-card] [data-fc-f
 /* ---------- Hacker: terminal green ---------- */
 html[data-theme='hacker'] [data-follow-cards] {
   --fc-bg: rgb(0 8 3 / 0.86);
-  --fc-edge: inset 0 0 0 1px rgb(57 255 136 / 0.35);
-  --fc-edge-hover: inset 0 0 0 1px rgb(57 255 136 / 0.7);
+  --fc-line: rgb(57 255 136 / 0.35);
+  --fc-edge: inset 0 0 0 1px var(--fc-line);
+  --fc-line-hover: rgb(57 255 136 / 0.7);
+  --fc-edge-hover: inset 0 0 0 1px var(--fc-line-hover);
   --fc-blur: var(--glass-blur);
   --fc-radius: 0px;
   --fc-corner: 0px;
@@ -375,8 +396,10 @@ html[data-theme='hacker'] [data-follow-card] :is([data-fc-name], [data-fc-handle
 /* ---------- Jungle: carved wood, brass button ---------- */
 html[data-theme='jungle'] [data-follow-cards] {
   --fc-bg: rgb(38 28 19 / 0.88);
-  --fc-edge: inset 0 0 0 1px rgb(226 176 96 / 0.28);
-  --fc-edge-hover: inset 0 0 0 1px rgb(226 176 96 / 0.55);
+  --fc-line: rgb(226 176 96 / 0.28);
+  --fc-edge: inset 0 0 0 1px var(--fc-line);
+  --fc-line-hover: rgb(226 176 96 / 0.55);
+  --fc-edge-hover: inset 0 0 0 1px var(--fc-line-hover);
   --fc-radius: 18px;
   --fc-ink: rgb(246 240 227);
   --fc-title: rgb(246 240 227);

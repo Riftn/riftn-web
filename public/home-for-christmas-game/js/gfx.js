@@ -81,6 +81,7 @@ function veil(veils, cam) { const h = U.uHer.value, on = h.w > .01; vA.copy(cam)
 export const GL_V = 'uniform vec3 uCam;uniform float uTime;\n';
 const FS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 
+export const LEAN = .75;
 export class Gfx {
   constructor(canvas, q) {
     this.q = q; const r = this.r = new THREE.WebGLRenderer({ canvas, preserveDrawingBuffer: !!q.keep, antialias: false, powerPreference: 'high-performance', alpha: false, stencil: false });
@@ -129,10 +130,17 @@ export class Gfx {
   resize() {
     const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, this.q.dpr), W = Math.max(2, Math.round(w * dpr)), H = Math.max(2, Math.round(h * dpr)); if (this.W === W && this.H === H) return; this.W = W; this.H = H;
     this.r.setPixelRatio(1); this.r.setSize(W, H, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix();
-    for (const k of ['rt', ...(this.bl ? [] : [])]) this[k]?.dispose(); this.bl?.forEach(x => x.dispose()); this.up?.forEach(x => x.dispose()); this.ray?.dispose(); this.rt?.depthTexture?.dispose(); this.ao?.forEach(x => x.dispose());
-    const o = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false }; this.rt = new THREE.WebGLRenderTarget(W, H, { ...o, depthBuffer: true, samples: this.q.msaa }); this.rt.depthTexture = new THREE.DepthTexture(W, H, THREE.UnsignedIntType); { const a = Math.max(2, W >> 1), b = Math.max(2, H >> 1); this.ao = [0, 1].map(() => new THREE.WebGLRenderTarget(a, b, o)); } this.bl = []; this.up = [];
+    this.bl?.forEach(x => x.dispose()); this.up?.forEach(x => x.dispose()); this.ray?.dispose(); this.stage();
+    const o = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false }; this.bl = []; this.up = [];
     let a = W, b = H; for (let i = 0; i < this.q.bloom; i++) { a = Math.max(2, a >> 1); b = Math.max(2, b >> 1); this.bl.push(new THREE.WebGLRenderTarget(a, b, o)); this.up.push(new THREE.WebGLRenderTarget(a, b, o)); } this.ray = new THREE.WebGLRenderTarget(this.bl[1].width, this.bl[1].height, o);
   }
+  // what the world is drawn into. Wiping and smoothing it costs by its full size, so a slow machine gets a smaller one (once) rather than a corner of the big one
+  stage() {
+    const k = this.lean ? LEAN : 1, W = this.RW = Math.max(2, Math.round(this.W * k)), H = this.RH = Math.max(2, Math.round(this.H * k)), o = { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, generateMipmaps: false };
+    this.rt?.depthTexture?.dispose(); this.rt?.dispose(); this.ao?.forEach(x => x.dispose());
+    this.rt = new THREE.WebGLRenderTarget(W, H, { ...o, depthBuffer: true, samples: this.lean ? 2 : this.q.msaa }); this.rt.depthTexture = new THREE.DepthTexture(W, H, THREE.UnsignedIntType); this.ao = [0, 1].map(() => new THREE.WebGLRenderTarget(Math.max(2, W >> 1), Math.max(2, H >> 1), o));
+  }
+  slim() { if (this.lean) return; this.lean = 1; this.scale = Math.min(this.scale, LEAN); this.stage(); }
   cast(m, sm) { m.layers.enable(1); m.userData.sm = sm; this.casters.push(m); return m; }
   uncast(m) { const i = this.casters.indexOf(m); if (i >= 0) this.casters.splice(i, 1); }
   pass(m, t) { this.quad.material = m; this.r.setRenderTarget(t); this.r.render(this.qs, this.qc); }
@@ -148,15 +156,15 @@ export class Gfx {
     const f = new V3(0, 0, -1).transformDirection(c.matrixWorld), rt = new V3(1, 0, 0).transformDirection(c.matrixWorld), fl = f.clone().setZ(f.z * .35).normalize();
     U.uRimD.value.copy(fl).multiplyScalar(.95).add(new V3(0, 0, .62)).addScaledVector(rt, .55).normalize(); U.uRim2D.value.copy(fl).multiplyScalar(.9).add(new V3(0, 0, .18)).addScaledVector(rt, -.85).normalize(); U.uKeyD.value.copy(fl).multiplyScalar(-.75).add(new V3(0, 0, .75)).addScaledVector(rt, -.45).normalize();
     if (this.veils) veil(this.veils, U.uCam.value); if (U.uShOn.value) this.shadow(focus, shSize);
-    // a slower computer draws into a smaller corner of the same picture, so nothing is ever rebuilt mid-run
-    const sw = Math.max(2, Math.round(this.W * this.scale)), sh = Math.max(2, Math.round(this.H * this.scale)), us = this.us ||= new THREE.Vector2(); us.set(sw / this.W, sh / this.H); this.rt.viewport.set(0, 0, sw, sh); this.rt.scissor.set(0, 0, sw, sh); this.rt.scissorTest = true;
+    // a slower computer draws into a smaller corner of the same picture, so nothing is rebuilt again and again
+    const sw = Math.max(2, Math.min(this.RW, Math.round(this.W * this.scale))), sh = Math.max(2, Math.min(this.RH, Math.round(this.H * this.scale))), us = this.us ||= new THREE.Vector2(); us.set(sw / this.RW, sh / this.RH); this.rt.viewport.set(0, 0, sw, sh); this.rt.scissor.set(0, 0, sw, sh); this.rt.scissorTest = true;
     r.setRenderTarget(this.rt); r.clear(true, true, false); r.render(this.scene, c);
     const aw = this.ao[0].width, ah = this.ao[0].height; { const a = this.mAO.uniforms, th = Math.tan(c.fov * Math.PI / 360); a.z.value = this.rt.depthTexture; a.us.value.copy(us); a.nf.value.set(c.near, c.far); a.pr.value.set(th * c.aspect, th, 0, 0); a.px.value.set(1 / aw, 1 / ah); // a machine that is struggling goes without, and it fades rather than blinks
       const k = this.aoK = clamp((this.aoK ?? 1) + (this.scale > .70 ? .03 : this.scale < .60 ? -.03 : 0)); this.mEnd.uniforms.aoK.value = k; if (k > 0) { this.pass(this.mAO, this.ao[0]); this.mAOb.uniforms.t.value = this.ao[0].texture; this.mAOb.uniforms.px.value.set(1 / aw, 1 / ah); this.pass(this.mAOb, this.ao[1]); } }
     let s = this.rt; for (let i = 0; i < this.bl.length; i++) { const u = this.mDown.uniforms; u.t.value = s.texture; u.px.value.set(1 / s.width, 1 / s.height); u.th.value = i ? 0 : 1.0; if (i) u.us.value.set(1, 1); else u.us.value.copy(us); this.pass(this.mDown, this.bl[i]); s = this.bl[i]; }
     const n = this.bl.length; let t = this.bl[n - 1]; for (let i = n - 2; i >= 0; i--) { const u = this.mUp.uniforms; u.t.value = t.texture; u.b.value = this.bl[i].texture; u.px.value.set(1 / t.width, 1 / t.height); u.k.value = 1.15; this.pass(this.mUp, this.up[i]); t = this.up[i]; }
     const m = U.uMoonD.value.clone().multiplyScalar(1000).add(U.uCam.value).project(c), on = U.uMoonD.value.dot(f) > .1; const ru = this.mRay.uniforms; ru.t.value = this.bl[1].texture; ru.c.value.set(m.x * .5 + .5, m.y * .5 + .5); ru.k.value = on ? .30 * smooth(1.9, .9, Math.max(Math.abs(m.x), Math.abs(m.y))) : 0; this.pass(this.mRay, this.ray);
-    const e = this.mEnd.uniforms; e.t.value = this.rt.texture; e.bl.value = t.texture; e.ry.value = this.ray.texture; e.ao.value = this.ao[1].texture; e.z.value = this.rt.depthTexture; e.nf.value.set(c.near, c.far); e.asp.value = this.W / this.H; e.us.value.copy(us); e.px.value.set(1 / this.W, 1 / this.H); for (const k in this.fx) e[k].value = this.fx[k]; this.pass(this.mEnd, null);
+    const e = this.mEnd.uniforms; e.t.value = this.rt.texture; e.bl.value = t.texture; e.ry.value = this.ray.texture; e.ao.value = this.ao[1].texture; e.z.value = this.rt.depthTexture; e.nf.value.set(c.near, c.far); e.asp.value = this.W / this.H; e.us.value.copy(us); e.px.value.set(1 / this.RW, 1 / this.RH); for (const k in this.fx) e[k].value = this.fx[k]; this.pass(this.mEnd, null);
   }
 }
 export const noise = {};

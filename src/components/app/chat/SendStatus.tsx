@@ -1,4 +1,4 @@
-import { RotateCw, X } from 'lucide-react';
+import { Check, CheckCheck, RotateCw, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import '@/styles/send-status.css';
 
@@ -58,4 +58,10 @@ export function SendStatus({
       aria-label={state === 'sending' ? t('messages.sending', { defaultValue: 'Sending' }) : undefined}
     />
   );
+}
+
+/** One tick when it is delivered, two when it is read. The same box for both, so the line never shifts. */
+export function SentMark({ read }: { read?: boolean }) {
+  const Mark = read ? CheckCheck : Check;
+  return <Mark aria-hidden className="h-3.5 w-3.5 shrink-0" strokeWidth={2.25} />;
 }

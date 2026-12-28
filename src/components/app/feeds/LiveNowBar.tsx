@@ -12,6 +12,7 @@ import { useHomeMatureAllowed } from '@/hooks/use-home-post-filter';
 import { LiveDot } from '@/components/app/live/LiveDot';
 import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import Video from "@/components/ui/cut-icons/video";
+import ChevronRight from "@/components/ui/cut-icons/next";
 
 import { useCallback, useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -300,7 +301,7 @@ export function LiveNowRow({ items, onOpen, onSeeAll }: { items: LiveNowItem[]; 
               t('stages.liveBadge', { defaultValue: 'LIVE' })
             )
           ) : (
-            <>{t('stages.seeAll', { defaultValue: 'See all' })} ›</>
+            <span className="inline-flex items-center gap-0.5">{t('stages.seeAll', { defaultValue: 'See all' })}<ChevronRight aria-hidden className="h-3 w-3" /></span>
           )}
         </span>
       </button>

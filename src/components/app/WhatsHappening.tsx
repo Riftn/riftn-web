@@ -216,7 +216,7 @@ export const WhatsHappening = memo(function WhatsHappening({ surface = 'sidebar'
                     <span className="block text-sm font-medium truncate">{roomPlace(room).name}</span>
                     <span className="flex items-center gap-2 text-[11px] text-zinc-500">
                       <span className="truncate">{room.host}</span>
-                      <span className="shrink-0"><span className="text-emerald-400">●</span> {_copy('arcade.lobbyLabel', { defaultValue: 'Lobby' })} · {room.players}/{room.max}</span>
+                      <span className="shrink-0">{_copy('arcade.lobbyLabel', { defaultValue: 'Lobby' })} · {room.players}/{room.max}</span>
                     </span>
                   </span>
                 </button>

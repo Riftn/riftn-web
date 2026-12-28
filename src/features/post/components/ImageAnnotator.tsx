@@ -459,7 +459,7 @@ export function ImageAnnotator({ isOpen, onClose, imageUrl, fileName, fileType, 
             </div>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide">
+          <div className="-m-1 flex items-center gap-2 overflow-x-auto p-1 scrollbar-hide">
             {COLORS.map((c) => (
               <button
                 key={c}
@@ -468,11 +468,14 @@ export function ImageAnnotator({ isOpen, onClose, imageUrl, fileName, fileType, 
                 aria-label={_copy("copy.17b433022c57", { defaultValue: "Colour {{value1}}", value1: c })}
                 aria-pressed={color === c}
                 className={cn(
-                  'w-7 h-7 shrink-0 rounded-full border-2 transition-transform',
+                  'relative w-7 h-7 shrink-0 rounded-full border-2 transition-transform',
                   color === c ? 'border-white scale-110' : 'border-white/20 hover:scale-105',
                 )}
                 style={{ backgroundColor: c }}
-              />
+              >
+                {/* Its own ring: white still shows on a white sheet, black on a black one. */}
+                {color !== c && <span aria-hidden="true" className="pointer-events-none absolute -inset-0.5 rounded-full" style={{ border: '1px solid rgba(128,128,128,0.55)' }} />}
+              </button>
             ))}
           </div>
         </div>

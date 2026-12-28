@@ -7,6 +7,7 @@ import type { WorkJob } from '@/features/work/types';
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string, options?: { defaultValue?: string }) => options?.defaultValue ?? key }) }));
 vi.mock('@/components/app/war/WarHudIcon', () => ({ ThemedIcon: () => null }));
 vi.mock('@/hooks/use-global-drop-zone', () => ({ useGlobalDropZone: () => ({ openPostModal: vi.fn() }) }));
+vi.mock('@/components/app/TranslatableText', () => ({ useTranslation: () => ({ isTranslated: false }) }));
 vi.mock('sonner', () => ({ toast: { success: vi.fn() } }));
 vi.mock('@/components/ui/drawer', () => ({
   Drawer: ({ open, children }: any) => open ? <div>{children}</div> : null,

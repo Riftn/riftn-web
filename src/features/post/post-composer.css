@@ -28,6 +28,13 @@
     max-height: none;
   }
 
+  /* A pasted link shows its whole card, not the top two thirds of it. */
+  @media (min-height: 481px) {
+    .post-compose-sheet[data-post-modal]:not([data-has-media]):has([data-link-cards]) {
+      max-height: min(90dvh, max(62dvh, 31rem));
+    }
+  }
+
   /* A comic lists its pages one under another, so it takes the whole
      window height instead of showing about one page at a time. */
   .post-compose-sheet[data-post-modal][data-has-media][data-comic] {
