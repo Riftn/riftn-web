@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { cleanFilePrice, MAX_FILE_PRICE, postFileKey, postFilesReady } from './post-files';
+import { cleanFilePrice, MAX_FILE_PRICE, postFileKey, postFilesReady, shownAs } from './post-files';
 import { apiCall } from './core';
 
 vi.mock('./core', () => ({ apiCall: vi.fn() }));
@@ -41,5 +41,18 @@ describe('postFilesReady', () => {
     expect(await postFilesReady()).toBe(false);
     refuse('Failed to fetch');
     expect(await postFilesReady()).toBe(false);
+  });
+});
+
+describe('shownAs', () => {
+  it('knows pictures and videos by type, or by name when the type is missing', () => {
+    expect(shownAs('a.png', 'image/png')).toBe('image/png');
+    expect(shownAs('clip.MOV', '')).toBe('video/quicktime');
+    expect(shownAs('photo.jpg', 'application/octet-stream')).toBe('image/jpeg');
+  });
+  it('leaves everything else a file', () => {
+    expect(shownAs('book.pdf', 'application/pdf')).toBeNull();
+    expect(shownAs('art.psd', 'image/vnd.adobe.photoshop')).toBeNull();
+    expect(shownAs('noending')).toBeNull();
   });
 });

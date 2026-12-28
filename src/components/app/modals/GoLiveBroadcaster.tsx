@@ -736,6 +736,9 @@ export function GoLiveBroadcaster({
         audioKbps: sample.audioKbps,
         limitation: sample.limitation,
         rttMs: sample.rttMs,
+        lineKbps: sample.lineKbps,
+        lost: sample.lost,
+        codec: sample.codec,
         sourceFps: sample.sourceFps,
         visibility: document.visibilityState,
         ...(screenTrack && { pump: displayPacerStats() }),
@@ -2638,7 +2641,7 @@ export function GoLiveBroadcaster({
     sharedAudioMonitor.setLevel(deskState.volume.game, deskState.muted.game);
   }, [sharedAudioMonitor, deskState.volume.game, deskState.muted.game]);
 
-  const studioSources = useStudioSources(program, desk, onAir);
+  const studioSources = useStudioSources(program, desk, onAir, () => toast.error(t('studioDeck.sources.failed')));
 
   /** A scene that muted the mic gives it back when the creator moves on. */
   const restoreSceneMic = () => {

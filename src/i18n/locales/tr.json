@@ -370,6 +370,9 @@
   },
   "ensCard": {"loading": "{{name}} aranıyor", "notFound": "Bu ad henüz ayarlanmamış.", "copied": "Adres kopyalandı", "copyAddress": "Adresi kopyala", "onRiftn": "Riftn'de", "viewProfile": "Profili gör", "openEns": "ENS'de aç", "chipLabel": "{{name}}, ayrıntıları göster"},
   "postFile": {
+    "asPhoto": "Fotoğraf olarak eklendi",
+    "asVideo": "Video olarak eklendi",
+    "sellInstead": "Dosya olarak sat",
     "tile": "Dosya",
     "option": "Dosya, ücretsiz ya da satılık",
     "change": "Dosyayı değiştir",

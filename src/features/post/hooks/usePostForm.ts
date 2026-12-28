@@ -74,7 +74,7 @@ import type { TextPost, ImagePost, VideoItem } from '@/types/feed.types';
 import type { DeHubNFT, PostVisibility, QuotePolicy, ReplyPolicy } from '@/lib/api/dehub/types';
 import { getDefaultLicense, type PostLicense } from '@/lib/post-license';
 import { getDefaultVisibility } from '@/lib/post-visibility';
-import type { PostFileDraft } from '@/lib/api/dehub/post-files';
+import { addedAsIs, type PostFileDraft } from '@/lib/api/dehub/post-files';
 import type { PostChainId } from '@/components/app/ChainSelector';
 import { normalizeCategoryList } from '@/lib/category-names';
 import { trackFirstPost } from '@/lib/analytics';
@@ -214,6 +214,7 @@ interface UsePostFormReturn {
     closeCameraCapture: () => void;
     handleCameraVideoRecorded: (videoBlob: Blob) => void;
     handleCameraPhotoCaptured: (imageBlob: Blob) => void;
+    addFileAsMedia: (file: File) => boolean;
   };
   computed: PostFormComputed;
   refs: {
@@ -981,6 +982,22 @@ export function usePostForm(
       processAudioFile(audioFiles[0]);
     }
   }, [processVideoFiles, processImageFiles, processAudioFile, hasImage, hasVideo]);
+
+  /** A picture or video picked as a file. False when the post can't show it, so it can stay a file. */
+  const addFileAsMedia = useCallback((file: File) => {
+    if (postFile || liveMode || articleMode || hasVideo || media.some(m => m.type === 'audio')) return false;
+    if (file.type.startsWith('video/')) {
+      if (media.length || file.size > mediaUploadLimit) return false;
+      addedAsIs.add(file);
+      void processVideoFile(file);
+      return true;
+    }
+    const limit = getPostImageLimitForBadge(user?.badgeBalance, user?.username, user?.badgeLock);
+    if (media.length >= limit || file.size > Math.min(MAX_IMAGE_UPLOAD_BYTES, mediaUploadLimit)) return false;
+    addedAsIs.add(file);
+    processImageFiles([file]);
+    return true;
+  }, [postFile, liveMode, articleMode, hasVideo, media, mediaUploadLimit, processVideoFile, processImageFiles, user?.badgeBalance, user?.badgeLock, user?.username]);
 
   const addAudioToMedia = useCallback((index: number, audio: AudioFile) => {
     setMedia(prev => prev.map((m, i) => 
@@ -3279,6 +3296,7 @@ export function usePostForm(
       handleVideoSelect,
       handleFileDrop,
       removeMedia,
+      addFileAsMedia,
       moveMedia,
       handleAudioSelect,
       addAudioToMedia,

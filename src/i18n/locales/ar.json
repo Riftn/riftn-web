@@ -374,6 +374,9 @@
   },
   "ensCard": {"loading": "جارٍ البحث عن {{name}}", "notFound": "هذا الاسم غير مُعدّ بعد.", "copied": "تم نسخ العنوان", "copyAddress": "نسخ العنوان", "onRiftn": "على Riftn", "viewProfile": "عرض الملف", "openEns": "فتح على ENS", "chipLabel": "{{name}}، عرض التفاصيل"},
   "postFile": {
+    "asPhoto": "أُضيف كصورة",
+    "asVideo": "أُضيف كفيديو",
+    "sellInstead": "بيعه كملف",
     "tile": "ملف",
     "option": "ملف، مجاني أو للبيع",
     "change": "تغيير الملف",

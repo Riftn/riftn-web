@@ -25,6 +25,7 @@ import { CropRotateEditor } from './CropRotateEditor';
 import { AudioTrimmer } from './AudioTrimmer';
 import { generateFilterCSS, applyEditsToImageFile } from '@/lib/filters';
 import { ImageAnnotator } from './ImageAnnotator';
+import { addedAsIs } from '@/lib/api/dehub/post-files';
 import { PhotoStudio, type StudioTab, type StudioResult } from './PhotoStudio';
 import type { StudioEdits } from '../lib/studioPaint';
 import { DraftVideoProgress } from './DraftVideoProgress';
@@ -252,7 +253,7 @@ export function PostMediaPreview({
   useEffect(() => {
     const videos = media.filter((m) => m.type === 'video').map((m) => m.preview);
     if (!seenVideos.current) { seenVideos.current = new Set(videos); return; }
-    const fresh = media.findIndex((m) => m.type === 'video' && !seenVideos.current!.has(m.preview));
+    const fresh = media.findIndex((m) => m.type === 'video' && !addedAsIs.has(m.file) && !seenVideos.current!.has(m.preview));
     videos.forEach((v) => seenVideos.current!.add(v));
     // The page has room to edit in place, so it opens the editor only when asked.
     if (fresh >= 0 && !videoEdit && !onPage) openVideoEdit(fresh);
@@ -263,7 +264,7 @@ export function PostMediaPreview({
     const photos = media.filter((m) => m.type === 'image').map((m) => m.preview);
     if (!seenPhotos.current) { seenPhotos.current = new Set(photos); return; }
     // A painting comes straight from the Painting canvas, so it skips the editor.
-    const fresh = media.findIndex((m) => m.type === 'image' && m.file.type !== 'image/gif' && !isPaintingFile(m.file.name) && !seenPhotos.current!.has(m.preview));
+    const fresh = media.findIndex((m) => m.type === 'image' && m.file.type !== 'image/gif' && !isPaintingFile(m.file.name) && !addedAsIs.has(m.file) && !seenPhotos.current!.has(m.preview));
     photos.forEach((v) => seenPhotos.current!.add(v));
     if (fresh >= 0 && !onPage && onReplaceImage && !studio && !videoEdit) setStudio({ index: fresh, tab: 'crop' });
   }, [media, studio, videoEdit, onReplaceImage, onPage]);

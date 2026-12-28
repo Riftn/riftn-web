@@ -31,6 +31,8 @@ export interface StudioSources {
   configs: SourceConfig[];
   add: (config: SourceConfig, file?: File) => Promise<boolean>;
   update: (id: string, change: Partial<SourceConfig>) => void;
+  /** Another camera in the same place, size and shape. */
+  switchCamera: (id: string, deviceId: string, name: string) => Promise<void>;
   remove: (id: string) => void;
   /** Clip controls. */
   playing: (id: string) => boolean;
@@ -38,8 +40,11 @@ export interface StudioSources {
   restart: (id: string) => void;
 }
 
-export function useStudioSources(program: ProgramOutput, desk: AudioDesk | null, enabled: boolean): StudioSources {
-  const [configs, setConfigs] = useState<SourceConfig[]>(() => (enabled ? loadSourceConfigs() : []));
+export function useStudioSources(program: ProgramOutput, desk: AudioDesk | null, enabled: boolean, onFail: () => void): StudioSources {
+  // Remembered logos show up again by themselves. A remembered camera waits,
+  // switched off, until the creator turns it on.
+  const [configs, setConfigs] = useState<SourceConfig[]>(() =>
+    loadSourceConfigs().map((c) => (c.kind === 'camera' ? { ...c, visible: false } : c)));
   const live = useRef(new Map<string, Live>());
   const latest = useRef(configs);
   latest.current = configs;
@@ -83,16 +88,20 @@ export function useStudioSources(program: ProgramOutput, desk: AudioDesk | null,
         // The sound reaches viewers through the audio desk; locally it stays
         // silent so the creator's speakers do not feed it back into the mic.
         video.muted = !(config.withSound ?? true) || !desk;
-        await video.play().catch(() => undefined);
-        return {
-          element: video,
-          release: () => {
-            video.pause();
-            video.removeAttribute('src');
-            video.load();
-            if (file) URL.revokeObjectURL(url);
-          },
+        const release = () => {
+          video.pause();
+          video.removeAttribute('src');
+          video.load();
+          if (file) URL.revokeObjectURL(url);
         };
+        await video.play().catch(() => undefined);
+        // A format this browser can't play, or a video that isn't there: say so
+        // instead of listing a clip nobody can see.
+        if (video.error) {
+          release();
+          throw new Error(video.error.message || 'Clip could not be played');
+        }
+        return { element: video, release };
       }
     } catch (error) {
       logger.warn('Source could not be opened', { kind: config.kind, error });
@@ -100,13 +109,18 @@ export function useStudioSources(program: ProgramOutput, desk: AudioDesk | null,
     return null;
   }, [desk]);
 
-  // Remembered sources (logos, cameras) come back on their own.
+  // The play button follows the clip, which can also end or stall by itself.
+  const follow = useCallback((l: Live) => {
+    if (l.element instanceof HTMLVideoElement) for (const e of ['play', 'pause', 'ended']) l.element.addEventListener(e, rerender);
+    return l;
+  }, [rerender]);
+
   useEffect(() => {
     if (!enabled) return;
     let cancelled = false;
     void (async () => {
       for (const config of configs) {
-        if (live.current.has(config.id)) continue;
+        if (live.current.has(config.id) || !config.visible) continue;
         const opened = await open(config);
         if (cancelled) {
           opened?.release();
@@ -169,7 +183,7 @@ export function useStudioSources(program: ProgramOutput, desk: AudioDesk | null,
     add: async (config, file) => {
       const opened = await open(config, file);
       if (!opened) return false;
-      live.current.set(config.id, opened);
+      live.current.set(config.id, follow(opened));
       // Later sources draw on top. A reaction video fills the frame, so it
       // goes underneath everything: the creator's cameras, logos and images
       // stay over it instead of vanishing behind it.
@@ -178,8 +192,27 @@ export function useStudioSources(program: ProgramOutput, desk: AudioDesk | null,
     },
     update: (id, change) => {
       const l = live.current.get(id);
+      const config = latest.current.find((c) => c.id === id);
+      if (!l && change.visible && config) {
+        void open(config).then((opened) => {
+          if (!opened) { onFail(); persist((prev) => prev.map((c) => (c.id === id ? { ...c, visible: false } : c))); return; }
+          if (!latest.current.some((c) => c.id === id) || live.current.has(id)) { opened.release(); return; }
+          live.current.set(id, follow(opened));
+          rerender();
+        });
+      }
       if (l?.element instanceof HTMLVideoElement && change.loop !== undefined) l.element.loop = change.loop;
       persist((prev) => prev.map((c) => (c.id === id ? { ...c, ...change } : c)));
+    },
+    switchCamera: async (id, deviceId, name) => {
+      const config = latest.current.find((c) => c.id === id);
+      if (!config) return;
+      const next = { ...config, deviceId, name, visible: true };
+      const opened = await open(next);
+      if (!opened) { onFail(); return; }
+      live.current.get(id)?.release();
+      live.current.set(id, opened);
+      persist((prev) => prev.map((c) => (c.id === id ? { ...c, deviceId, name, visible: true } : c)));
     },
     remove: (id) => {
       live.current.get(id)?.release();
