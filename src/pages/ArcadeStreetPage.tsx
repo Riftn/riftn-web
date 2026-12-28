@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { useArcadePlaces, type ArcadePlace } from '@/components/app/arcade/arcade-places';
 import ArcadeStreet from '@/components/app/arcade/ArcadeStreet';
+import { ArcadeNight } from '@/components/app/arcade/ArcadeNight';
 import { can3D } from '@/components/app/arcade/arcade-view';
 import { trackEvent } from '@/lib/analytics';
 
@@ -56,7 +57,7 @@ export default function ArcadeStreetPage() {
   }, [report]);
 
   if (!bridge) return <Navigate to="/arcade" replace />;
-  if (!open || !able) return <div className="fixed inset-0 bg-[#070912]" />;
+  if (!open || !able) return <ArcadeNight />;
   return (
     <ArcadeStreet
       // The native bridge only accepts game slugs installed in the app.

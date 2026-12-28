@@ -36,7 +36,11 @@ it('lists Frostline with its creator and keeps the existing games internal', asy
 
 it('says on every machine how it is played, in one order', async () => {
   const games = (await street()).filter(({ end }) => !end);
-  for (const { id, ways } of games) expect(ways, id).toMatch(/^(Single player)?( · )?(Multiplayer)?( · )?(Online)?$/);
-  expect(games.filter(({ ways }) => !ways)).toEqual([]);
-  expect(games.find(({ id }) => id === 'frostline')?.ways).toBe('Single player · Multiplayer');
+  const order = ['Single player', 'Multiplayer', 'Online'];
+  for (const { id, ways } of games) {
+    const said = ways.map(([, words]) => words);
+    expect(said, id).toEqual(order.filter((one) => said.includes(one)));
+    expect(said.length, id).toBeGreaterThan(0);
+  }
+  expect(games.find(({ id }) => id === 'frostline')?.ways).toEqual([['single', 'Single player'], ['multi', 'Multiplayer']]);
 });

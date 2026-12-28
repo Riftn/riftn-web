@@ -269,7 +269,7 @@ export function portals(keep: <T extends { dispose: () => void }>(thing: T) => T
 }
 
 /** Holds the last picture of the street over the page that opens, and lets it go. */
-export function carry(picture: HTMLCanvasElement) {
+export function carry(picture: HTMLCanvasElement, home = false) {
   const copy = document.createElement('canvas');
   copy.width = picture.width;
   copy.height = picture.height;
@@ -280,9 +280,14 @@ export function carry(picture: HTMLCanvasElement) {
   // Until the game's page has taken the street's place, however long its code takes to arrive.
   const since = performance.now();
   const look = () => {
-    if (document.querySelector('[data-arcade-street]') && performance.now() - since < 3000) { setTimeout(look, 60); return; }
-    copy.animate?.([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(1.06)' }], { duration: 650, delay: 120, easing: 'ease-out', fill: 'both' });
-    setTimeout(() => copy.remove(), 800);
+    const street = document.querySelector<HTMLElement>('[data-arcade-street]');
+    // Home was ready behind the street, so it is there before the street has cleared itself away.
+    const shown = home && document.querySelector('[data-cached-page="home"][data-page-visible]');
+    if (street && !shown && performance.now() - since < 3000) { requestAnimationFrame(look); return; }
+    if (street && shown) street.style.display = 'none';
+    const duration = shown ? 380 : 650, delay = shown ? 0 : 120;
+    copy.animate?.([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(1.06)' }], { duration, delay, easing: 'ease-out', fill: 'both' });
+    setTimeout(() => copy.remove(), duration + delay + 30);
   };
   look();
 }

@@ -5,7 +5,8 @@
  * so no other page carries it.
  */
 import { isCanvasTheme } from '@/lib/canvas-themes';
-import { NIGHT, STILL_STYLE, likelyStreet, streetStill } from '@/components/app/arcade/arcade-view';
+import { NIGHT, likelyStreet } from '@/components/app/arcade/arcade-view';
+import { lightStreet } from '@/components/app/arcade/street-lights';
 import { getPeriodCutoff } from '@/lib/topic-period';
 import { buildAvatarUrl, buildFeedImageUrls, buildImageUrl, cdnImage, cdnImageSrcSet, deviceWidth } from '@/lib/media-url';
 import { holdPagePosts, holdPageRow, ownAnswer, IMAGE_TILE_WIDTHS, VIDEO_POSTER_SIZES, VIDEO_POSTER_WIDTHS } from '@/lib/page-posts';
@@ -56,19 +57,15 @@ function readsWords(theme: string | undefined): boolean {
   return readsEnglish() && (theme === 'system' || (theme !== 'war' && isCanvasTheme(theme)));
 }
 
-/** What ArcadeNight draws once the app is there. The phone app has its own screen over it. */
+/** What ArcadeNight draws once the app is there. The phone app has its own words over it. */
 function drawNight(root: HTMLElement): void {
-  if ('ReactNativeWebView' in window) return;
   const dark = document.createElement('div');
   dark.dataset.early = '';
   dark.setAttribute('aria-hidden', 'true');
-  dark.style.cssText = `position:fixed;inset:0;z-index:100;background:${NIGHT}`;
-  const src = streetStill();
-  if (src) {
-    const still = dark.appendChild(Object.assign(new Image(), { src, alt: '', fetchPriority: 'high' }));
-    still.style.cssText = STILL_STYLE;
-  }
-  if (readsEnglish() && matchMedia('(max-width: 767px)').matches) {
+  dark.style.cssText = `position:fixed;inset:0;z-index:100;overflow:hidden;background:${NIGHT}`;
+  const app = 'ReactNativeWebView' in window;
+  lightStreet(dark, app);
+  if (!app && readsEnglish() && matchMedia('(max-width: 767px)').matches) {
     const title = dark.appendChild(document.createElement('b'));
     title.textContent = 'Arcade';
     title.style.cssText = "position:absolute;left:62px;top:calc(6px + env(safe-area-inset-top));font:600 18px/44px Manrope,'Manrope Fallback',sans-serif;color:#fff";
