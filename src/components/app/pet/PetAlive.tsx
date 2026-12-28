@@ -3,12 +3,17 @@
  * lies over the still picture and takes its place once it is painted, so where
  * this can't run the still picture simply stays.
  */
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import type { PetColor, PetLook } from '@/lib/api/dehub/stream-pet';
 import { onPainterChange, paintPet } from './pet-painter';
 import { PET_FRAME, PET_PAD } from './pet-rigs';
 
 const MAX_PIXELS = 640;
+
+export interface PetLegs {
+  stride: number;
+  going: number;
+}
 
 interface Props {
   look: PetLook;
@@ -17,10 +22,12 @@ interface Props {
   asleep: boolean;
   /** The pet's box in pixels; the canvas reaches past it on every side. */
   size: number;
+  /** How its legs are going, kept by its walk. */
+  legs?: RefObject<PetLegs>;
   onPainted: (painted: boolean) => void;
 }
 
-export default function PetAlive({ look, color, stage, asleep, size, onPainted }: Props) {
+export default function PetAlive({ look, color, stage, asleep, size, legs, onPainted }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const tell = useRef(onPainted);
   useEffect(() => {
@@ -43,7 +50,7 @@ export default function PetAlive({ look, color, stage, asleep, size, onPainted }
       canvas.width = canvas.height = pixels;
     };
     const paint = (now: number) => {
-      const ok = paintPet(target, pixels, { look, color, stage, asleep }, now / 1000);
+      const ok = paintPet(target, pixels, { look, color, stage, asleep }, now / 1000, legs?.current?.stride, legs?.current?.going);
       if (ok !== painted) {
         painted = ok;
         tell.current(ok);
@@ -72,7 +79,7 @@ export default function PetAlive({ look, color, stage, asleep, size, onPainted }
       leave();
       watcher?.disconnect();
     };
-  }, [look, color, stage, asleep, size]);
+  }, [look, color, stage, asleep, size, legs]);
 
   return (
     <canvas

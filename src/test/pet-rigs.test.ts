@@ -30,11 +30,26 @@ describe('pet looks', () => {
 
   it('sends the shader the same number of values for every pet', () => {
     const count = (look: (typeof PET_LOOKS)[number], stage: number) => Object.values(petUniforms(look, stage, 420, 380, 1.9, false)).map((v) => v.length);
-    for (const look of PET_LOOKS) for (const stage of stages) expect(count(look, stage)).toEqual([2, 28, 28, 28, 4, 3, 28, 3, 2]);
+    for (const look of PET_LOOKS) for (const stage of stages) expect(count(look, stage)).toEqual([2, 20, 20, 20, 28, 28, 28, 4, 3, 28, 3, 2]);
   });
 });
 
 describe('pet walks', () => {
+  it('walks on its legs: they swing on the way and stand still at home, and it never leaves the ground', () => {
+    for (const look of PET_LOOKS)
+      for (const stage of stages.slice(1).filter((s) => !petFloats(look, s))) {
+        const steps = minute.map((s) => petStep(look, stage, s, 400));
+        expect(Math.max(...steps.map((p) => p.stride))).toBeGreaterThan(1);
+        for (const p of steps) if (p.x === 0) expect(p.going).toBe(0);
+        expect(-Math.min(...steps.map((p) => p.y))).toBeLessThan(10);
+        const legs = (going: number) => {
+          const u = petUniforms(look, stage, 420, 380, 1, false, 0.3, going);
+          return [...u.uLeg.filter((_, i) => i % 4 === 0), ...u.uB.filter((_, i) => i % 4 === 0)].filter(Boolean).length;
+        };
+        expect(legs(1)).toBeGreaterThan(legs(0));
+      }
+  });
+
   it('goes further the more it has grown', () => {
     for (const look of PET_LOOKS) {
       const reach = stages.map((stage) => -Math.min(...minute.map((s) => petStep(look, stage, s, 400).x)));
