@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { PageBusy } from '@/components/app/page-kit/PageKit';
+import { ArcadeListLoading } from './ArcadeListLoading';
 import { BadgedName } from '@/components/app/BadgedName';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -153,7 +153,7 @@ export default function ArcadeList({ places, pending, failed, wallet }: { places
   const [filtering, setFiltering] = useState(false);
   const [board, setBoard] = useState(RANKED_GAMES[0]?.slug ?? '');
   // Which games are listed decides the rows: without the answer one came in late and pushed the rest down.
-  if (pending) return <PageBusy />;
+  if (pending) return <ArcadeListLoading />;
   return (
     <div className="space-y-8">
       {failed && <p role="status" className="text-sm text-muted-foreground">{t('arcade.listingsLoadError')}</p>}

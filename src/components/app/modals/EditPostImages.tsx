@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from "lucide-react";
 import Upload from "@/components/ui/cut-icons/upload";
 
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { getNFTInfo, replacePostImage, addPostImages, getPostImageAllowance, editPost } from '@/lib/api/dehub';
 import { AltTextButton, AltTextDialog } from '@/features/post/components/AltTextEditor';
 import { buildFeedImageUrls } from '@/lib/media-url';
@@ -136,7 +137,7 @@ export function EditPostImages({ tokenId, disabled, onBusyChange }: {
   // Nothing while the post loads: most posts have no images, and a loading
   // line that showed and then vanished shoved every field under it up a row.
   if (loading) return null;
-  if (failed) return <button type="button" className="text-sm text-zinc-300" onClick={() => setAttempt(value => value + 1)}>{_copy("copy.868ffd193290", { defaultValue: "Could not load post images. Try again." })}</button>;
+  if (failed) return <LoadFailed onRetry={() => setAttempt(value => value + 1)} />;
   if (!images.length) return null;
   const previews = buildFeedImageUrls(images) ?? [];
   return <section className="space-y-2">

@@ -361,11 +361,9 @@ export function AdministratorsTab({ community, membership }: AdministratorsTabPr
               />
             </div>
             {candidates.length === 0 ? (
-              searching ? (
-                <p className="text-center text-zinc-500 text-sm py-4 px-3">
-                  {t('communities.manage.searching', { defaultValue: 'Searching…' })}
-                </p>
-              ) : (
+              isLoading || searching ? (
+                <PageRowsLoading rows={3} label={t('communities.manage.searching', { defaultValue: 'Searching…' })} className="px-3 py-3" />
+              ) : isLoadingError && !members.length ? null : (
                 <AppState
                   icon={query ? 'search' : 'accounts'}
                   title={query

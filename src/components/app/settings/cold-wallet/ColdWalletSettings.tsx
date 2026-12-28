@@ -6,6 +6,7 @@
  * wallet never signs anyone in.
  */
 import { StatusNote } from '@/components/app/StatusNote';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -70,7 +71,7 @@ function CoinList({ address, preview, onPick }: { address: string | null | undef
     queryKey: [QUERY_KEY, 'coins', address], queryFn: () => readBaseCoins(address as string), enabled: !!address && !preview, staleTime: 30_000,
   });
   const coins = preview ?? data;
-  if (isLoadingError) return <button type="button" onClick={() => void refetch()} className="min-h-11 text-sm text-white/70">{t('coldWallet.coinsFailed', 'Couldn’t load the coins. Try again')}</button>;
+  if (isLoadingError) return <LoadFailed onRetry={() => void refetch()} />;
   if (!coins) return <PageRowsLoading rows={2} round className="h-[104px] justify-center" />;
   return <div>{coins.map(coin => <CoinRow key={coin.address} coin={coin} onClick={onPick && (() => onPick(coin))} />)}</div>;
 }

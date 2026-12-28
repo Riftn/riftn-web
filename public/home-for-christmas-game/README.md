@@ -5,6 +5,7 @@ Plain files, no build step. `index.html` loads `js/main.js`; `a/` holds the mode
 - `js/arcade.js` is the only part that knows about the Arcade: Leave game, and the best distance, which the page around the frame keeps.
 - Change `V` in `js/sound.js` when a sound file changes.
 - `#fps` on the address shows the frame rate. `?test=1` stops the clock so frames can be stepped with `run(n)`.
-- Picture sharpness lowers itself on slow machines.
+- Picture sharpness lowers itself on slow machines; the contact shadows (half size, see `gfx.js`) switch off first.
+- `a/bark.webp`, `a/rock.webp` and `a/wood.webp` are made from Poly Haven scans (bark_brown_02, cliff_side, weathered_planks), CC0.
 
 The web Arcade and the app load this same page. See LICENSE-HomeForChristmas for who owns it.

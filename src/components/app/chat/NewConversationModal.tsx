@@ -214,7 +214,7 @@ function FeePaymentStep({
     } catch (err) {
       console.error('[NewConversationModal] Balance check failed:', err);
       // Allow proceeding anyway — the transfer will fail if insufficient
-      setBalanceInfo({ checked: true, balance: 0, sufficient: true });
+      setBalanceInfo({ checked: false, balance: 0, sufficient: true });
     } finally {
       setIsCheckingBalance(false);
     }

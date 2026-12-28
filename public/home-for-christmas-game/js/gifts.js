@@ -77,6 +77,6 @@ export class Gifts {
 export function mood(G, S, only) {
   const n = G.night, k = G.rest ? 0 : n < 2 ? 0 : 1 + (n - 2) % 3, storm = k === 1 ? 1 : 0, aur = k === 2 ? 1 : 0, red = k === 3 ? 1 : 0; G.mood = k; G.storm = storm; if (only) { U.uMoonR.value = red; G.snow.u.uSz.value = storm ? 1.9 : 1; G.snow.u.uBox.value = storm ? 27 : 34; G.wk2 = storm ? 2.4 : 1; return; }
   U.uAur.value = aur; U.uMoonR.value = red; if (storm) { U.uFogD.value *= 1.42; U.uFogC.value.multiplyScalar(1.25); U.uMoonC.value.multiplyScalar(.80); }
-  U.uAmbU.value.setRGB(.075, .125, .27); U.uAmbH.value.setRGB(.085, .125, .24); if (aur) { U.uAmbU.value.setRGB(.062, .165, .235); U.uAmbH.value.setRGB(.072, .145, .215); U.uFogM.value.setRGB(.045, .165, .185); } if (red) { U.uMoonC.value.multiply(new THREE.Color(1.55, .92, .62)); U.uAmbU.value.setRGB(.105, .105, .235); U.uFogM.value.setRGB(.150, .092, .120); }
+  U.uAmbU.value.setRGB(.052, .090, .178); U.uAmbH.value.setRGB(.060, .088, .160); if (aur) { U.uAmbU.value.setRGB(.040, .125, .160); U.uAmbH.value.setRGB(.048, .110, .145); U.uFogM.value.setRGB(.045, .165, .185); } if (red) { U.uMoonC.value.multiply(new THREE.Color(1.55, .92, .62)); U.uAmbU.value.setRGB(.078, .078, .160); U.uFogM.value.setRGB(.150, .092, .120); }
   G.snow.u.uSz.value = storm ? 1.9 : 1; G.snow.u.uBox.value = storm ? 27 : 34; G.wk2 = storm ? 2.4 : 1;
 }

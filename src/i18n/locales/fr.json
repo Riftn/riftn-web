@@ -1283,7 +1283,6 @@
   "coldWallet": {
     "paused": "Impossible à déplacer pour le moment",
     "onBase": "Sur Base",
-    "coinsFailed": "Impossible de charger les pièces. Réessayer",
     "stopped": "Récupération arrêtée",
     "twoFactor": "Code d’authentification ou de secours",
     "sendTitle": "Envoyer vers le portefeuille froid",
@@ -19642,7 +19641,6 @@
     "e139251e4f5b": "Supprimer le post",
     "b3661ad568df": "Cette action ne peut pas être annulée. Votre publication sera supprimée définitivement.",
     "685ecb984ac2": "Suppression...",
-    "868ffd193290": "Impossible de charger les images de la publication. Réessayez",
     "be7e2f201293": "Images",
     "0f0d5afa82cf": "Enregistré tout de suite. Lien, vues et commentaires restent.",
     "f6a4983ea9c5": "Allocation d'images indisponible. Réessayez",

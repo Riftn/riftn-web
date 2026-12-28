@@ -6,7 +6,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Lock from "@/components/ui/cut-icons/privacy";
 
-import { KitButton, PageBody, PageBusy, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 import { useWorkJob, useUpdateJob, isJobEditable, isBudgetEditable } from '@/features/work/hooks/use-work';
 import type { WorkJob, WorkCurrency, WorkJobType, WorkPlatform } from '@/features/work/types';
@@ -77,7 +78,7 @@ export default function WorkEditPage() {
     </div>
   );
   if (isLoading || authLoading) {
-    return <PageBusy />;
+    return frame(<PageRowsLoading rows={5} bare noTail />);
   }
   if (isError && !job) return frame(<LoadFailed icon="bounties" onRetry={refetch} size="section" />);
   if (!job) return frame(<PageEmpty icon="bounties" title={t('work.bountyNotFound')} />);

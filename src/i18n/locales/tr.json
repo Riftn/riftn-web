@@ -1283,7 +1283,6 @@
   "coldWallet": {
     "paused": "Şu anda taşınamaz",
     "onBase": "Base ağında",
-    "coinsFailed": "Coinler yüklenemedi. Tekrar dene",
     "stopped": "Kurtarma durduruldu",
     "twoFactor": "Doğrulama veya yedek kod",
     "sendTitle": "Soğuk cüzdana gönder",
@@ -19645,7 +19644,6 @@
     "e139251e4f5b": "Gönderiyi Sil",
     "b3661ad568df": "Bu eylem geri alınamaz. Paylaşımınız kalıcı olarak silinecek.",
     "685ecb984ac2": "Siliniyor...",
-    "868ffd193290": "Gönderi görüntüleri yüklenemedi. Tekrar dene",
     "be7e2f201293": "Görseller",
     "0f0d5afa82cf": "Hemen kaydedilir. Bağlantın, görüntülenmeler ve yorumlar kalır.",
     "f6a4983ea9c5": "Görüntü izni kullanılamıyor. Tekrar dene",

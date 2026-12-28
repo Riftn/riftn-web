@@ -186,7 +186,7 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
           </DrawerHeader>
           <div className="px-4 pb-6 space-y-4 max-h-[70vh] overflow-y-auto">
             {unknown ? <LoadFailed onRetry={refetch} /> : <div>
-              <p className="text-2xl font-bold text-white"><TokenAmount amount={fmt(data?.balance ?? 0)} coinClassName="h-6 w-6" /></p>
+              <p className="text-2xl font-bold text-white"><TokenAmount amount={data ? fmt(data.balance) : '—'} coinClassName="h-6 w-6" /></p>
               {Number(data?.staked) > 0 && (
                 <p className="mt-2 text-sm text-zinc-400">{t('appTokens.stakedBalance', { amount: fmt(data?.staked ?? 0), defaultValue: '{{amount}} staked' })}</p>
               )}
@@ -284,8 +284,8 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
 
   const balance = Number(data?.balance ?? 0);
   const value = Number(amount);
-  const tooMuch = value > balance;
-  const canSend = !data?.held && !!recipient && !looking && /^\d+(\.\d{1,6})?$/.test(amount) && value >= 1 && !tooMuch;
+  const tooMuch = !!data && value > balance;
+  const canSend = !!data && !data.held && !!recipient && !looking && /^\d+(\.\d{1,6})?$/.test(amount) && value >= 1 && !tooMuch;
   const remaining = (Math.round(balance * 1_000_000) - Math.round(value * 1_000_000)) / 1_000_000;
   const stepTitle = step === 'review' ? t('appTokens.reviewTransfer', 'Review transfer')
     : step === 'sent' ? t('appTokens.transferComplete', 'Transfer complete')
@@ -393,7 +393,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
             <div className="flex items-center justify-between">
               <label className="text-sm text-zinc-400" htmlFor="app-token-amount">{t('appTokens.amount')}</label>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-zinc-400">{t('appTokens.available', { amount: fmt(balance) })}</span>
+                <span className="text-xs text-zinc-400">{t('appTokens.available', { amount: data ? fmt(balance) : '—' })}</span>
                 <Button type="button" variant="ghost" size="sm" onClick={() => setAmount(data?.balance ?? '0')}>{t('staking.max', 'Max')}</Button>
               </div>
             </div>

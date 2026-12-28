@@ -22,7 +22,7 @@ import X from "@/components/ui/cut-icons/close";
 import ChevronRight from "@/components/ui/cut-icons/next";
 
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
-import { IslandAction, PageBody, PageBusy, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
+import { IslandAction, PageBody, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import { Link } from 'react-router-dom';
 import { BadgeProgress } from '@/components/app/BadgeProgress';
 import { useStakingStats, useUnstakeQueue, useStakingTVL, useUserStakingData, useIsStakeRouteActive, getUserDHBBalance } from '@/hooks/use-staking-data';
@@ -94,7 +94,16 @@ const ESTIMATED_APY = 0;
 export default function StakingPage() {
   const { t } = useTranslation();
   const config = useAppTokensConfig();
-  if (config.isPending) return <PageBusy />;
+  if (config.isPending) {
+    return (
+      <div className="min-h-screen max-w-5xl mx-auto">
+        <PageIsland icon="staking" title={t('staking.title')} subtitle={t('staking.subtitle')} />
+        <PageBody>
+          <PageSection><PageRowsLoading rows={5} /></PageSection>
+        </PageBody>
+      </div>
+    );
+  }
   if (config.isError && !config.data) {
     return (
       <div className="min-h-screen max-w-5xl mx-auto">
