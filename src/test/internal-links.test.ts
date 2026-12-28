@@ -7,7 +7,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import worker, { buildArchiveHtml, directoryListHtml, stylePrerendered } from '../../CLOUDFLARE_WORKER_SEO.js';
+import worker, { buildArchiveHtml, directoryListHtml, postArchiveHtml, stylePrerendered } from '../../CLOUDFLARE_WORKER_SEO.js';
 import { SECTION_GUIDES } from '../../server/section-guides.js';
 import { guideCompanions, guidesInTopic } from '@/components/blog/guide-companions.js';
 
@@ -124,6 +124,46 @@ describe('the Build archive', () => {
   it('has no page past the last, and none with nothing to list in search', () => {
     expect(buildArchiveHtml(4, { rows: [], total: 501 })).toBeNull();
     expect(buildArchiveHtml(1, { rows: [request('b2', { description: 'thin' })], total: 1 })).toContain('content="noindex, follow"');
+  });
+});
+
+describe('the post archive', () => {
+  const text = 'A caption long enough to be a page of its own in search results, with something to say.';
+  /** Newest first, as the API answers. */
+  const posts = Array.from({ length: 260 }, (_, i) => ({ tokenId: 900 - i, slug: `night-walk-${900 - i}`, createdAt: '2026-12-20T10:00:00Z', textLength: text.length }));
+  async function explore(path: string, rows: unknown[] = posts) {
+    vi.stubGlobal('caches', { default: { match: async () => undefined, put: async () => {} } });
+    vi.stubGlobal('fetch', async (input: string) => new Response(JSON.stringify(
+      String(input).includes('/sitemap/posts') ? { result: rows, pagination: { hasMore: false } } : { result: [] },
+    ), { headers: { 'Content-Type': 'application/json' } }));
+    return worker.fetch(new Request('https://riftn.com' + path, { headers: { 'User-Agent': 'Googlebot', Accept: 'text/html' } }), env, { waitUntil() {} });
+  }
+  const listed = (html: string) => [...html.matchAll(/href="https:\/\/riftn\.com\/app\/post\/([^"]+)"/g)].map(match => match[1]);
+
+  it('holds every post in the post sitemap, newest first', async () => {
+    const [first, second] = await Promise.all(['/explore?page=1', '/explore?page=2'].map(async path => (await explore(path)).text()));
+    expect(listed(first)[0]).toBe('night-walk-900');
+    expect([...listed(first), ...listed(second)]).toEqual(posts.map(post => post.slug));
+    expect(first).toContain('<link rel="canonical" href="https://riftn.com/explore?page=1">');
+    expect(first).not.toContain('hreflang=');
+    expect(navOf(await (await explore('/explore?hl=es')).text(), 'All posts')).toContain('href="https://riftn.com/explore?page=2"');
+  });
+
+  it('leaves out what the sitemap leaves out, and has no page past the last', async () => {
+    const html = await (await explore('/explore?page=1', [posts[0], { ...posts[1], textLength: 3 }, { ...posts[2], gated: true }])).text();
+    expect(listed(html)).toEqual(['night-walk-900']);
+    expect((await explore('/explore?page=3')).status).toBe(404);
+    expect((await explore('/explore?page=0')).headers.get('Location')).toBe('https://riftn.com/explore');
+  });
+
+  it('names a post by its words, not by its number', async () => {
+    const html = await (await explore('/explore?page=1', [
+      { ...posts[0], slug: 'the-first-moon-landing-1969' },
+      { ...posts[1], tokenId: 11804, slug: 'back-with-more-11804' },
+      { ...posts[2], tokenId: 11732, slug: undefined },
+    ])).text();
+    for (const name of ['The first moon landing 1969', 'Back with more', 'Post 11732']) expect(html).toContain(`>${name}</a>`);
+    expect(postArchiveHtml(1, [])).toBeNull();
   });
 });
 

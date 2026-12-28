@@ -72,6 +72,7 @@ const LINK_LABELS = {
   'Related guides': { ar: 'أدلة ذات صلة', es: 'Guías relacionadas', fr: 'Guides associés', nl: 'Gerelateerde gidsen', pt: 'Guias relacionados', tr: 'İlgili rehberler' },
   'Recent requests': { ar: 'أحدث الطلبات', es: 'Peticiones recientes', fr: 'Demandes récentes', nl: 'Recente verzoeken', tr: 'Son istekler' },
   'All requests': { ar: 'جميع الطلبات', es: 'Todas las peticiones', fr: 'Toutes les demandes', nl: 'Alle verzoeken', tr: 'Tüm istekler' },
+  'All posts': { ar: 'جميع المنشورات', es: 'Todas las publicaciones', fr: 'Toutes les publications', nl: 'Alle berichten', tr: 'Tüm gönderiler' },
   'Public communities': { ar: 'المجتمعات العامة', es: 'Comunidades públicas', fr: 'Communautés publiques', nl: "Openbare community's", tr: 'Herkese açık topluluklar' },
   'Packs to add': { ar: 'حزم يمكنك إضافتها', es: 'Packs para añadir', fr: 'Packs à ajouter', nl: 'Packs om toe te voegen', tr: 'Ekleyebileceğin paketler' },
   'Stores on Riftn': { ar: 'المتاجر على Riftn', es: 'Tiendas en Riftn', fr: 'Boutiques sur Riftn', nl: 'Winkels op Riftn', tr: "Riftn'daki mağazalar" },
