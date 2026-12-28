@@ -18,7 +18,8 @@ class StageServerTests(unittest.TestCase):
         self.assertEqual(self.client.post('/recordings', json={}).status_code, 403)
 
     def test_conversion_returns_the_completed_result(self):
-        with patch.object(stage_server.recordings, 'convert', return_value={'ok': True, 'durationSeconds': 1207.7}):
+        # A speech job can be sleeping or generating while capture finishes.
+        with stage_server.slots, patch.object(stage_server.recordings, 'convert', return_value={'ok': True, 'durationSeconds': 1207.7}):
             response = self.client.post('/recordings', json={'input': {'sourceUrl': 'https://media.test/source', 'uploadUrl': 'https://media.test/upload'}}, headers={'Authorization': 'Bearer test-only'})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()['durationSeconds'], 1207.7)
