@@ -106,6 +106,7 @@ describe('the dehub.net branch it sits beside still behaves', () => {
     expect((await redirect('https://dehub.net/stream')).to).toBe('https://riftn.com/videos');
     expect((await redirect('https://dehub.net/prediction/')).to).toBe('https://riftn.com/arcade');
     expect((await redirect('https://dehub.net/ad-free')).to).toBe('https://riftn.com/premium');
+    expect((await redirect('https://dehub.net/prize-draw')).to).toBe('https://riftn.com/arcade');
     // Only the exact paths: a stream id keeps its path.
     expect((await redirect('https://dehub.net/stream/727')).to).toBe('https://riftn.com/stream/727');
   });

@@ -955,8 +955,6 @@ export const id = {
     moreB5Desc: 'Direktori kreator untuk ditemukan dan diikuti, di samping daftar Anggota Baru dari semua orang yang baru saja tiba.',
     moreB6: 'Agen & Prompt AI:',
     moreB7: 'Karier:',
-    moreB8: 'Undian Hadiah:',
-    moreB8Desc: 'Riftn telah menjalankan undian berhadiah sejak undian kandang senilai $ 1.000.000 pada tahun 2022; undian saat ini ditayangkan di riftn.com/raffle.',
     labelScheduleLive: 'Jadwalkan tahap atau aliran:',
     uploadScheduleLive: 'Tahapan dan streaming langsung dapat dijadwalkan dari komposer yang sama dengan yang Anda posting, sehingga pengumuman, kartu berbagi, dan pengingat diatur dalam satu langkah.',
     profileB7: 'Tab landing Anda:',

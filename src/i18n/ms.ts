@@ -955,8 +955,6 @@ export const ms = {
     moreB6Desc: 'Kerahkan ejen yang bertindak bagi pihak anda, dan permukaan yang cepat untuk terus ke pembantu dengan soalan.',
     moreB7: 'Kerjaya:',
     moreB7Desc: 'Buka peranan dalam pasukan Riftn, yang disenaraikan dalam aplikasi dan bukannya di laman kerjaya yang berasingan.',
-    moreB8: 'Cabutan Hadiah:',
-    moreB8Desc: 'Riftn telah menjalankan cabutan hadiah sejak cabutan rumah $ 1,000,000 pada tahun 2022; cabutan hadiah semasa disiarkan di riftn.com/raffle.',
     labelScheduleLive: 'Jadualkan peringkat atau strim:',
     uploadScheduleLive: 'Peringkat dan strim langsung boleh dijadualkan daripada penggubah yang sama dengan yang anda siarkan, jadi pengumuman, kad perkongsian dan peringatan disediakan dalam satu langkah.',
     profileB7: 'Tab pendaratan anda:',

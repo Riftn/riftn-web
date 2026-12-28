@@ -11,9 +11,9 @@ const EXACT: Record<string, string> = {
   '/work/history': 'work-history', '/launchpad/create': 'launchpad', '/link': 'link-tv',
   '/christmasjackpot': 'jackpot', '/music/binary-metal': 'binary-metal',
 };
-for (const page of ['feedbuilder', 'premium', 'pricing', 'depin', 'raffle', 'connect', 'advertise', 'download', 'stream',
+for (const page of ['feedbuilder', 'premium', 'pricing', 'depin', 'connect', 'advertise', 'download', 'stream',
   'dehub-app', 'admin-manual', 'guide', 'compare', 'converter', 'cinema', 'apps', 'dex', 'migrate-youtube', 'tv-app',
-  'podcasters', 'files', 'books', 'moderation', 'packs', 'superpowers', 'playcoins', 'week', 'friends', 'earnings',
+  'gpu', 'podcasters', 'files', 'books', 'moderation', 'packs', 'superpowers', 'playcoins', 'week', 'friends', 'earnings',
   'fraction-earnings', 'filters', 'debates', 'nftmarket', 'launchpad']) EXACT[`/${page}`] = page;
 for (const game of ['okey', 'sillycoin', 'streamwich', 'gratitude', 'spend', 'chestard', 'splurge']) EXACT[`/arcade/${game}`] = game;
 

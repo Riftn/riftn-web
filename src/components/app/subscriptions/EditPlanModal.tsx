@@ -18,7 +18,7 @@ import {
   DrawerTitle,
 } from '@/components/ui/drawer';
 import { useUpdatePlan } from '@/hooks/use-subscriptions';
-import { type SubscriptionPlan, planPrice, primaryPlanChain, isPlanPublished } from '@/lib/api/dehub';
+import { type SubscriptionPlan, planPrice, primaryPlanChain } from '@/lib/api/dehub';
 import {
   DHB_PRELISTING_USD,
   dhbForUsd,
@@ -26,7 +26,6 @@ import {
   subscriptionPaymentToken,
 } from '@/lib/subscription-pricing';
 import dehubCoin from '@/assets/dehub-coin.png';
-import { StatusNote } from '@/components/app/StatusNote';
 
 interface EditPlanModalProps {
   open: boolean;
@@ -40,7 +39,7 @@ interface EditPlanModalProps {
  * This file used to measure duration in *days* (7/30/90/365) while creation
  * measured it in months (1/3/6/12) and the API stored 999 for lifetime. Three
  * units for one field: opening this dialog on a 1-month plan showed no preset
- * selected, and saving wrote `duration: 30` — a plan the contract rejects.
+ * selected, and saving wrote `duration: 30` — a plan the server rejects.
  */
 const DURATION_PRESETS = [
   { labelKey: 'subscriptions.preset1Month', months: 1 },
@@ -77,7 +76,6 @@ export function EditPlanModal({ open, onOpenChange, plan }: EditPlanModalProps) 
 
   const updatePlanMutation = useUpdatePlan();
   const planId = plan.id || plan._id || '';
-  const published = isPlanPublished(plan);
   const chainEntry = primaryPlanChain(plan);
   const priceCurrency = (chainEntry?.currency || plan.currency || 'DHB').toUpperCase();
   const isUsdPriced = ['USD', 'USDT', 'USDC'].includes(priceCurrency);
@@ -94,7 +92,6 @@ export function EditPlanModal({ open, onOpenChange, plan }: EditPlanModalProps) 
   }, [plan, setBenefits, setDescription, setName, setPrice]);
 
   const priceChanged = parseFloat(price) !== dollarPrice(plan);
-  const durationChanged = duration !== toPresetMonths(plan.duration);
 
   const handleAddBenefit = () => {
     setBenefits([...benefits, '']);
@@ -280,24 +277,6 @@ export function EditPlanModal({ open, onOpenChange, plan }: EditPlanModalProps) 
               </Button>
             </div>
           </div>
-
-          {/* The "Plan Active" toggle that used to sit here wrote an `isActive`
-              field the API has never had and the Plans schema does not define,
-              so it silently did nothing. Whether a plan can be bought is
-              decided on chain — which is what this says instead. */}
-          {published && (priceChanged || durationChanged) && (
-            <StatusNote>
-              {t('subscriptions.republishWarning', {
-                field: t(
-                  priceChanged && durationChanged
-                    ? 'subscriptions.fieldPriceAndDuration'
-                    : priceChanged
-                      ? 'subscriptions.fieldPrice'
-                      : 'subscriptions.fieldDuration',
-                ),
-              })}
-            </StatusNote>
-          )}
 
           {/* Submit */}
           <Button

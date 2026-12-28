@@ -221,8 +221,8 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
         </div>
       )}
 
-      {/* Not yet on chain — nobody can buy this, so say so rather than showing
-          a Subscribe button that reverts in the buyer's wallet. */}
+      {/* A draft can't be bought, so say so rather than showing a Subscribe
+          button that fails. */}
       {!published && isBuyable && (
         <PlanNotice>
           {isOwner
@@ -265,7 +265,7 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
       )}
       {isOwner ? (
         <div className="flex gap-2">
-          {/* A plan the chain will never accept has one useful action, and it is
+          {/* A plan with an old duration has one useful action, and it is
               not "Edit" — the duration is the thing that has to change, so the
               button says what the creator actually has to do. */}
           <Button
@@ -281,15 +281,12 @@ export function PlanCard({ plan, isOwner, isSubscribed, onEdit, onConfirmOpenCha
           </Button>
           {!published && isBuyable && (
             <Button
-              onClick={() => publishMutation.mutate({ plan, chainId })}
+              onClick={() => publishMutation.mutate(plan)}
               disabled={publishMutation.isPending}
               className="flex-1 rounded-xl bg-white/10 border border-white/20 hover:bg-white/20 text-white gap-1.5"
             >
               {publishMutation.isPending ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  {publishMutation.stageLabel}
-                </>
+                <Loader2 className="w-4 h-4 animate-spin" />
               ) : (
                 <>
                   <Upload className="w-4 h-4" />

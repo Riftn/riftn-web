@@ -681,8 +681,6 @@ export const mi = {
     moreB5Desc: 'He aratohu a nga kaihanga ki te rapu me te whai, me te hui o nga mema hou o te hunga katoa kua tae mai.',
     moreB6Desc: 'Whakauru i nga kaihoko e mahi ana i runga i to ingoa, me te mata tere ki te tiki tika ki te kaitiaki me te patai.',
     moreB7Desc: 'Ngā tūranga tuwhera i runga i te rōpū Riftn, i whakarārangitia i roto i te taupānga, kaua i runga i te pae mahi motuhake.',
-    moreB8: 'Ko te utu e whai ake nei:',
-    moreB8Desc: 'Kua whakahaerehia e Riftn nga tohu utu mai i te $ 1,000,000 o te raffle kaainga i te tau 2022; ko nga mea o naianei e noho ana i te riftn.com/raffle.',
     badgeNone: 'Kaore he Badge',
     badgeLobster: 'Tohu Pōhāne Haurua',
     badgeTortoise: 'Great Tortoise Badge',

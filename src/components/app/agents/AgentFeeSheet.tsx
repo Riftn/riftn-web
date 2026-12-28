@@ -42,13 +42,12 @@ export default function AgentFeeSheet({
   overview: AgentFeeOverview;
   wallet?: string | null;
   /** State gallery: show the sheet, never pay. */
-  preview?: { coinOpen?: boolean; ladderOpen?: boolean; coins?: Parameters<typeof PayWithCoinSheet>[0]['preview'] };
+  preview?: { coinOpen?: boolean; coins?: Parameters<typeof PayWithCoinSheet>[0]['preview'] };
 }) {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState<AgentFeeMethod | null>(null);
   const [coinOpen, setCoinOpen] = useState(!!preview?.coinOpen);
-  const [ladderOpen, setLadderOpen] = useState(!!preview?.ladderOpen);
   const [autoRenew, setAutoRenew] = useState(agent.autoRenew);
 
   useEffect(() => { if (open) setAutoRenew(agent.autoRenew); }, [open, agent.autoRenew]);
@@ -57,7 +56,6 @@ export default function AgentFeeSheet({
   const held = overview.tokenBalance ?? 0;
   const tokensOk = overview.tokensEnabled && overview.tokenBalance !== null && held >= price.tokens;
   const studioOk = overview.studioUsd * 100 >= price.usdCents;
-  const tierLabel = price.tier ?? t('agents.fee.noBadge', { defaultValue: 'No badge' });
 
   const pay = async (method: AgentFeeMethod) => {
     if (preview || busy) return;
@@ -133,30 +131,6 @@ export default function AgentFeeSheet({
               {t('agents.fee.perMonth', { defaultValue: 'tokens · ≈ ${{usd}} a month', usd: feeUsd(price.usdCents) })}
             </span>
           </div>
-
-          <button
-            type="button"
-            onClick={() => setLadderOpen((value) => !value)}
-            aria-expanded={ladderOpen}
-            className="mt-2 flex items-center gap-1 self-start text-[12px] font-semibold text-zinc-300 [@media(hover:hover)]:hover:text-white"
-          >
-            {t('agents.fee.tierPrice', { defaultValue: '{{tier}} price · bigger badges pay less', tier: tierLabel })}
-            <ChevronDown className={cn('h-3.5 w-3.5 transition-transform duration-200', ladderOpen && 'rotate-180')} />
-          </button>
-
-          {ladderOpen && (
-            <div className="-mx-1.5 mt-2 grid grid-cols-2 gap-x-3 gap-y-0.5">
-              {overview.ladder.map((row) => {
-                const mine = row.tier === price.tier;
-                return (
-                  <div key={row.tier ?? 'none'} className={cn('flex items-center justify-between rounded-[8px] px-1.5 py-1 text-[12px]', mine ? 'bg-white/[0.12] font-bold text-white' : 'text-zinc-300')}>
-                    <span className="truncate">{row.tier ?? t('agents.fee.noBadge', { defaultValue: 'No badge' })}</span>
-                    <span className="tabular-nums">{feeTokens(row.tokens)}</span>
-                  </div>
-                );
-              })}
-            </div>
-          )}
 
           <ul className="mt-4 flex flex-col gap-1.5">
             {included.map((line) => (

@@ -25,13 +25,15 @@ const PUBLIC_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSI
 /** What a person can allow, in the order the connect screen shows it. */
 export const SCOPE = {
   read: 'dehub:read', profile: 'dehub:profile', social: 'dehub:social', messages: 'dehub:messages', community: 'dehub:community',
-  generate: 'dehub:generate', agents: 'dehub:agents', moderation: 'dehub:moderation', money: 'dehub:money', spend: 'dehub:spend', ads: 'dehub:ads',
+  generate: 'dehub:generate', agents: 'dehub:agents', moderation: 'dehub:moderation', money: 'dehub:money', spend: 'dehub:spend', ads: 'dehub:ads', gpu: 'dehub:gpu',
 };
 export const SCOPES = Object.values(SCOPE);
-/** Permissions that pay with Tokens. ChatGPT connections never get these. */
+/** Permissions that pay with Tokens. */
 export const SPENDING_SCOPES = [SCOPE.spend, SCOPE.ads];
+/** ChatGPT connections never get these: its rules don't allow selling digital services. */
+export const NOT_FOR_CHATGPT = [...SPENDING_SCOPES, SCOPE.gpu];
 /** Off on the connect screen until the person turns them on, unless the app asked for just these. */
-export const SENSITIVE_SCOPES = [SCOPE.messages, ...SPENDING_SCOPES];
+export const SENSITIVE_SCOPES = [SCOPE.messages, ...NOT_FOR_CHATGPT];
 // Writes per day for one person, counted across their own account and all their agents.
 export const DAILY_LIMITS = { post: 50, comment: 300, reaction: 1000, follow: 200, repost: 200, profile: 30, message: 200, change: 500 };
 /** How many Tokens a day a connection may spend without opening Riftn. 0 asks on Riftn every time. */
@@ -51,7 +53,7 @@ export const beyondChatGpt = (t, args) => PRICE_INPUTS.some(key => args?.[key])
 /** The same text without the sentences about paying. The first sentence always stays. */
 export const withoutPaying = text => text.split(/(?<=[.!?]) (?=[A-Z0-9])/).filter((sentence, i) => !i || !/_payment\b|\b(in|1,000) Tokens\b|\b(entry|ticket) price\b/.test(sentence)).join(' ');
 /** Whether an app is told about a tool. One that was folded into another still answers, but is no longer listed. */
-export const offered = (t, chatgpt) => !(chatgpt && (t.chatgpt === false || SPENDING_SCOPES.includes(t.scope)))
+export const offered = (t, chatgpt) => !(chatgpt && (t.chatgpt === false || NOT_FOR_CHATGPT.includes(t.scope)))
   && (!t.old || (chatgpt && !!t.descriptor._meta['openai/profile']));
 
 export const text = (max = 2000) => z.string().trim().min(1).max(max);
@@ -279,6 +281,7 @@ export const AREAS = {
   money: { title: 'Tokens, earnings and payments', url: '/app/wallet' },
   shop: { title: 'Shop and orders', url: '/app/stores' },
   ads: { title: 'Ads', url: '/ads' },
+  gpu: { title: 'GPU machines and Unreal Engine games', url: '/gpu' },
   agents: { title: 'Your agents', url: '/app/agents' },
   help: { title: 'Help and connected apps', url: '/connect' },
 };

@@ -756,8 +756,6 @@ export const pt = {
     moreB6Desc: 'Implemente agentes que atuem em seu nome e uma superfície de aviso para chegar diretamente ao assistente com uma pergunta.',
     moreB7: 'Carreiras:',
     moreB7Desc: 'Funções abertas na equipa Riftn, listadas na aplicação e não num site de carreiras separado.',
-    moreB8: 'Sorteios:',
-    moreB8Desc: 'A Riftn realiza sorteios desde a rifa em casa de $ 1.000.000 em 2022; os atuais estão disponíveis em riftn.com/raffle.',
     badgeNone: 'Sem emblema',
     badgeCrab: 'Distintivo de Caranguejo',
     badgeLobster: 'Emblema da Lagosta Fantasma',

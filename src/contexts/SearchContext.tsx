@@ -82,20 +82,20 @@ const createSearchIndex = (): SearchIndex[] => {
     {
       id: 'dapps',
       title: "d'App",
-      content: 'Decentralized applications on Riftn platform, development tools, APIs, SDKs, smart contracts, badges, tipping, moderation, wallet, rewards, games, raffle',
+      content: 'Decentralized applications on Riftn platform, development tools, APIs, SDKs, smart contracts, badges, tipping, moderation, wallet, rewards, games',
       path: '/docs/dapps',
       category: 'Main',
       type: 'page',
-      keywords: ['dapp', 'decentralized', 'applications', 'development', 'badge', 'badges', 'tipping', 'moderation', 'wallet', 'rewards', 'games', 'raffle']
+      keywords: ['dapp', 'decentralized', 'applications', 'development', 'badge', 'badges', 'tipping', 'moderation', 'wallet', 'rewards', 'games']
     },
     {
       id: 'games',
       title: 'Games',
-      content: 'Gaming ecosystem on Riftn, play-to-earn, NFT integration, gaming infrastructure, tournaments, raffle, lottery',
+      content: 'Gaming ecosystem on Riftn, play-to-earn, NFT integration, gaming infrastructure, tournaments, lottery',
       path: '/docs/games',
       category: 'Main',
       type: 'page',
-      keywords: ['games', 'gaming', 'play-to-earn', 'nft', 'tournaments', 'raffle', 'lottery']
+      keywords: ['games', 'gaming', 'play-to-earn', 'nft', 'tournaments', 'lottery']
     },
     {
       id: 'token-overview',

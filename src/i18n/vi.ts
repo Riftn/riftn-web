@@ -704,8 +704,6 @@ export const vi = {
     moreB6Desc: 'Triển khai các tác nhân hành động thay mặt bạn và một bề mặt nhanh chóng để đi thẳng đến trợ lý với một câu hỏi.',
     moreB7: 'Cơ hội nghề nghiệp:',
     moreB7Desc: 'Vị trí mở trên đội ngũ Riftn, được liệt kê trong ứng dụng chứ không phải trên trang tuyển dụng riêng biệt.',
-    moreB8: 'Rút thăm trúng thưởng:',
-    moreB8Desc: 'Riftn đã tổ chức rút thăm trúng thưởng kể từ chương trình xổ số nhà trị giá 1.000.000 $ vào năm 2022; những chương trình hiện tại có tại riftn.com/raffle.',
     badgeNone: 'Không có huy hiệu',
     badgeCrab: 'Huy hiệu Cua',
     badgeLobster: 'Huy Hiệu Tôm Hùm Ma',

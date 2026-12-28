@@ -11,6 +11,7 @@ import './account-mcp-community.js';
 import './account-mcp-live.js';
 import './account-mcp-books.js';
 import './account-mcp-shop.js';
+import './account-mcp-gpu.js';
 import { bestTimes } from './account-mcp-more.js';
 import './account-mcp-extra.js';
 import { song, songTag } from './account-mcp-songs.js';

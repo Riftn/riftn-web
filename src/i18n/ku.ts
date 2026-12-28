@@ -724,8 +724,6 @@ export const ku = {
     moreB6Desc: 'Ajanan bi kar bixe ku li şûna te tevdigerin, û rûxsareke fermanê (prompt) ji bo ku rasterast bi pirsekê biçî ba alîkar.',
     moreB7: 'Kar:',
     moreB7Desc: 'Postên kar ên vekirî di tîma Riftn de, di sepanê de têne rêzkirin ne li ser malpereke kar a cuda.',
-    moreB8: 'Pişkên xelatan:',
-    moreB8Desc: 'Riftn ji tombolaya xaniyê ya $1,000,000 a di 2022an de ve pişkên xelatan li dar dixe; yên niha li riftn.com/raffle ne.',
     moreDesc: 'Çend rûxsarên piçûktir sepanê temam dikin. Ti yek ji wan hewceyê ravekirineke dirêj nîne, lê heke kes nîşanî wan nede hêsan e ku ji çavan winda bibin.',
     moreTitle: 'Zêdetir di sepanê de',
     msg10: 'Bangên ekrana temam, û bangeke ku ji webê tê kirin telefona kesê din lê dixe',

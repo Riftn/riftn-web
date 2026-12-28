@@ -20,11 +20,11 @@ const MOVES: Record<string, Move> = {
 
 /** The ones with a sheet of real views (rows of eight), and how much bigger to draw a view so it fills the tile like the still does. */
 const TURNS: Record<string, { rows: number; grow: number }> = {
-  earth: { rows: 3, grow: 1.26 },
-  star: { rows: 3, grow: 1.14 },
-  posy: { rows: 2, grow: 1.1 },
+  earth: { rows: 3, grow: 1 },
+  star: { rows: 3, grow: 1 },
+  posy: { rows: 2, grow: 1 },
 };
-const SHEET_V = 2;
+const SHEET_V = 3;
 
 const LEAN_ACROSS = 16;
 const LEAN_UP = 12;

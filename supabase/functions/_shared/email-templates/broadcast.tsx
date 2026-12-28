@@ -15,7 +15,8 @@ import {
   Text,
 } from 'npm:@react-email/components@0.0.22'
 
-// The "Broadcast" look shared by every Riftn email: black card, wordmark top
+// The "Broadcast" look for notifications and invites (sign-in and account
+// emails use quiet.tsx): black card, wordmark top
 // left, the ASCII Riftn mark on a TV screen with rolling scanlines (a small
 // looping GIF, so it plays in Gmail, Apple Mail and Outlook apps; old desktop
 // Outlook shows the first frame, which is a finished still), a tagline ticker,
@@ -97,14 +98,6 @@ export const Lede = ({ children }: { children: React.ReactNode }) => (
   <Text style={lede}>{children}</Text>
 )
 
-/** The one-time code, big and spaced, between two thin rules. */
-export const Code = ({ value, expiry }: { value: string; expiry: string }) => (
-  <Section style={codeWrap}>
-    <Text dir="ltr" style={code}>{value}</Text>
-    <Text style={codeHint}>Select the code, then choose Copy. {expiry}</Text>
-  </Section>
-)
-
 export const Action = ({ href, children }: { href: string; children: React.ReactNode }) => (
   <Section style={actionWrap}>
     <Button href={href} style={button}>
@@ -165,33 +158,6 @@ const lede = {
   lineHeight: '1.6',
   color: '#9b9a95',
   margin: '0 0 20px',
-}
-const codeWrap = {
-  borderTop: '1px solid #2a2a2c',
-  borderBottom: '1px solid #2a2a2c',
-  margin: '0 0 20px',
-  padding: '16px 0 12px',
-}
-const code = {
-  fontFamily: MONO,
-  fontSize: '34px',
-  lineHeight: '1',
-  fontWeight: 800,
-  letterSpacing: '0.3em',
-  textIndent: '0.3em',
-  color: '#ffffff',
-  margin: '0 0 10px',
-  // Keep the digits together even in clients that ignore selection styles.
-  whiteSpace: 'nowrap' as const,
-  userSelect: 'all' as const,
-  WebkitUserSelect: 'all' as const,
-}
-const codeHint = {
-  fontFamily: BODY,
-  fontSize: '13px',
-  lineHeight: '1.5',
-  color: '#bcbcb8',
-  margin: 0,
 }
 const actionWrap = { margin: '0 0 18px' }
 const button = {

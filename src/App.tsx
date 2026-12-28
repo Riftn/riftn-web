@@ -305,6 +305,7 @@ const DuetsPage = React.lazy(() => import("./pages/app/DuetsPage"));
 const CoStreamJoinPage = React.lazy(() => import("./pages/app/CoStreamJoinPage"));
 const LinkTvPage = React.lazy(() => import("./pages/app/LinkTvPage"));
 const TvAppPage = React.lazy(() => import("./pages/app/TvAppPage"));
+const GpuPage = React.lazy(() => import("./pages/app/GpuPage"));
 const PodcastersPage = React.lazy(() => import("./pages/app/PodcastersPage"));
 const BotCheckPage = React.lazy(() => import("./pages/app/BotCheckPage"));
 const SharePage = React.lazy(() => import("./pages/app/SharePage"));
@@ -357,7 +358,6 @@ const PricingPage = lazyWithRetry(() => import("./pages/PricingPage"));
 const YoutubeImportPage = lazyWithRetry(() => import("./pages/YoutubeImportPage"));
 const DePinPage = lazyWithRetry(() => import("./pages/DePinPage"));
 const CinemaPage = React.lazy(() => import("./pages/CinemaPage"));
-const RafflePage = lazyWithRetry(() => import("./pages/RafflePage"));
 const ConnectPage = lazyWithRetry(() => import("./pages/ConnectPage"));
 const ConnectChatGPTPage = React.lazy(() => import("./pages/ConnectChatGPTPage"));
 const ConnectClaudePage = React.lazy(() => import("./pages/ConnectClaudePage"));
@@ -371,7 +371,6 @@ const ALONE: Record<typeof PAGES_ALONE[number], { preload: () => Promise<unknown
   download: DownloadPage,
   apk: DownloadPage,
   guide: GuidePage,
-  raffle: RafflePage,
   depin: DePinPage,
   connect: ConnectPage,
   feedbuilder: PromptLanding,
@@ -1037,10 +1036,7 @@ function OpenApp() {
           <Route path="/premium/checkout" element={<HeldPage><PremiumPage /></HeldPage>} />
           <Route path="/pricing/checkout" element={<HeldPage><PricingPage /></HeldPage>} />
           <Route path="/depin" element={<HeldPage><DePinPage /></HeldPage>} />
-          {/* Prize draws. dehub.net/prize-draw and raffle.dehub.net both 301
-              here (CLOUDFLARE_WORKER_SEO.js), so this route is the landing for
-              every legacy raffle URL the old domain still holds in the index. */}
-          <Route path="/raffle" element={<HeldPage><RafflePage /></HeldPage>} />
+          <Route path="/raffle" element={<Navigate to="/arcade" replace />} />
           <Route path="/connect" element={<HeldPage><ConnectPage /></HeldPage>} />
           <Route path="/connect/chatgpt" element={<HeldPage><ConnectChatGPTPage /></HeldPage>} />
           <Route path="/connect/claude" element={<HeldPage><ConnectClaudePage /></HeldPage>} />
@@ -1203,6 +1199,7 @@ function OpenApp() {
               <Route path="agents" element={null} />
               <Route path="tv" element={null} />
               <Route path="tv-app" element={<HeldPage><TvAppPage /></HeldPage>} />
+              <Route path="gpu" element={<HeldPage><GpuPage /></HeldPage>} />
               <Route path="podcasters" element={<HeldPage><PodcastersPage /></HeldPage>} />
               <Route path="botcheck" element={<HeldPage><BotCheckPage /></HeldPage>} />
               <Route path="share" element={<HeldPage><SharePage /></HeldPage>} />
@@ -1416,6 +1413,8 @@ function OpenApp() {
             <Route path="/tv-app" element={<HeldPage><TvAppPage /></HeldPage>} />
             {/* The podcast partner kit: what Riftn gives a show and how to start. */}
             <Route path="/podcasters" element={<HeldPage><PodcastersPage /></HeldPage>} />
+            {/* Rent a GPU and make Unreal Engine games on it. */}
+            <Route path="/gpu" element={<HeldPage><GpuPage /></HeldPage>} />
             <Route path="/botcheck" element={<HeldPage><BotCheckPage /></HeldPage>} />
             {/* "Share to Riftn" links from other websites, and the page that hands out the button. */}
             <Route path="/share" element={<HeldPage><SharePage /></HeldPage>} />

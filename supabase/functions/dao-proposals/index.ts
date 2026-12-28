@@ -1,8 +1,8 @@
 // DAO proposals, contribution-weighted voting, and manual buy-offer payment.
 //
 // No client is trusted for identity or voting power. `create` snapshots every
-// historic DHB contribution into dao_proposal_voters; later votes can only use
-// the weight in that snapshot. Accepted buyers send funds directly to the DAO
+// contribution into dao_proposal_voters, the ones made on chain and the ones
+// made in Tokens since; later votes can only use the weight in that snapshot. Accepted buyers send funds directly to the DAO
 // and this function records the transaction as evidence for manual review.
 
 import {
@@ -16,6 +16,7 @@ import { proveVote } from "../_shared/vote-signature.ts";
 const DAO_TREASURY = "0xb6fcacda06676b775188dfc9c4d7c4aeb564d3c4";
 const DHB_BASE = "0xd20ab1015f6a2de4a6fddebab270113f689c2f7c";
 const DHB_BNB = "0x680d3113caf77b61b510f332d5ef4cf5b41a761d";
+const TOKEN_CONTRIBUTIONS_URL = "https://api.dehub.io/api/app-tokens/dao";
 const VOTING_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
 type ProposalAction = "create" | "vote" | "submit_payment";
@@ -90,6 +91,20 @@ async function readDaoContributors(): Promise<ContributionMap> {
     } while (pageKey);
   }
 
+  // Made in Tokens, from the in-app balance. No answer means no snapshot:
+  // opening a vote without them would leave people out of it.
+  const response = await fetch(TOKEN_CONTRIBUTIONS_URL, { signal: AbortSignal.timeout(10_000) });
+  if (!response.ok) throw new Error(`Token contributions returned ${response.status}.`);
+  const body = await response.json();
+  const contributors = (body?.result ?? body)?.contributors;
+  if (!Array.isArray(contributors)) throw new Error("Token contributions were unreadable.");
+  for (const row of contributors) {
+    const from = String(row?.address ?? "").toLowerCase();
+    const amount = Number(row?.amount);
+    if (!/^0x[a-f0-9]{40}$/.test(from) || !Number.isFinite(amount) || amount <= 0) continue;
+    totals.set(from, (totals.get(from) ?? 0) + amount);
+  }
+
   return totals;
 }
 
@@ -128,6 +143,8 @@ function actionLimit(action: ProposalAction) {
 Deno.serve(async (req) => {
   const preflight = handleCorsPreflight(req);
   if (preflight) return preflight;
+  // The server takes contributions in Tokens only once this says votes count them.
+  if (req.method === "GET") return jsonResponse({ tokenContributions: true }, 200);
   if (req.method !== "POST") return jsonResponse({ error: "Method not allowed." }, 405);
 
   let body: Record<string, unknown>;

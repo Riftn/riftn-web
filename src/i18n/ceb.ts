@@ -949,8 +949,6 @@ export const ceb = {
     moreB6Desc: 'I-deploy ang mga ahente nga naglihok alang kanimo, ug usa ka dali nga nawong alang sa diretso nga pag-adto sa katabang nga adunay pangutana.',
     moreB7: 'Mga Karera:',
     moreB7Desc: 'Ablihi ang mga tahas sa koponan sa Riftn, nga gilista sa app kaysa sa usa ka bulag nga site sa karera.',
-    moreB8: 'Mga Drowing sa Premyo:',
-    moreB8Desc: 'Ang Riftn nagpadagan sa mga draw sa premyo sukad sa $ 1,000,000 nga raffle sa balay kaniadtong 2022; ang mga karon nagpuyo sa riftn.com/raffle.',
     spNameFrontRow: 'Atubangan nga Laray',
     spNameTrendJacker: 'Trend Jacker',
     spTierPiranha: 'Piranha',

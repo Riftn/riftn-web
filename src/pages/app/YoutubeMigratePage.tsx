@@ -909,12 +909,10 @@ export default function YoutubeMigratePage() {
             {pricing ? (
               <>
                 <p className="text-sm text-zinc-400">
-                  {t('migrate.costsIntro')}
+                  {t('migrate.flatIntro')}
                 </p>
                 <ul className="flex flex-col divide-y divide-white/5 text-sm">
-                  {/* The allowance comes off the top of the count once, ever,
-                      and the curve prices whatever is left — so it is its own
-                      row rather than a point on the curve. */}
+                  {/* The allowance comes off the top of the count once, ever. */}
                   {pricing.freeAllowance > 0 && (
                     <li className="flex items-center justify-between gap-3 py-2">
                       <span className="text-zinc-400 tabular-nums">
@@ -923,41 +921,21 @@ export default function YoutubeMigratePage() {
                       <span className="text-white">{t('migrate.freeOnce')}</span>
                     </li>
                   )}
-                  {/* Rows are worked examples off a continuous curve, not
-                      brackets — 300 videos costs what 300 costs, and 301
-                      costs one more video, not a jump to the next row. The
-                      saving is spelled out because a falling per-video rate
-                      is the whole shape and a column of totals hides it. */}
-                  {pricing.tiers.map(tier => {
-                    const videos = tier.videos ?? tier.maxVideos;
-                    const baseRate = pricing.tiers[0].priceUsd / (pricing.tiers[0].videos ?? pricing.tiers[0].maxVideos);
-                    const rate = tier.priceUsd / videos;
-                    const saving = Math.round((1 - rate / baseRate) * 100);
-                    return (
-                      <li key={videos} className="flex items-center justify-between gap-3 py-2">
-                        <span className="flex items-baseline gap-2">
-                          <span className="text-zinc-400 tabular-nums">
-                            {t('migrate.videosCount', { videos: formatCount(videos) })}
-                          </span>
-                          {saving > 0 && (
-                            <span className="text-[11px] text-zinc-500 tabular-nums">−{saving}%</span>
-                          )}
-                        </span>
-                        <span className="text-white tabular-nums">
-                          {tier.priceUsd === 0 ? t('migrate.free') : <DhbAmount value={tier.priceDhb} />}
-                        </span>
-                      </li>
-                    );
-                  })}
+                  <li className="flex items-center justify-between gap-3 py-2">
+                    <span className="text-zinc-400">{t('migrate.eachVideo')}</span>
+                    <span className="text-white tabular-nums">
+                      <DhbAmount value={pricing.tiers[0].priceDhb / (pricing.tiers[0].videos ?? pricing.tiers[0].maxVideos)} />
+                    </span>
+                  </li>
                 </ul>
               </>
             ) : (
               <p className="text-sm text-zinc-400">
-                {t('migrate.costsIntroShort')}
+                {t('migrate.flatIntroShort')}
               </p>
             )}
             <p className="text-xs text-zinc-500">
-              {t('migrate.costsNote')}
+              {t('migrate.flatNote')}
             </p>
           </div>
         </section>

@@ -732,8 +732,6 @@ export const qu = {
     moreB6Desc: 'Sutiykipi ruwaq agentekunata mast&#39;ariy, chaymanta huk tapuywan yanapaqman chiqan chayanapaq usqhaylla hawa.',
     moreB7: 'Karrerakuna: 1.1.',
     moreB7Desc: 'Riftn equipopi kichasqa ruwanakuna, app kaqpi listasqa aswan sapaq carrerakuna sitiopi.',
-    moreB8: 'Premio Sorteokuna:',
-    moreB8Desc: 'Riftnqa 2022 watapi 1.000.000 dolar wasi rifamanta pacham premio sorteokunata purichirqan; kunan kaqkunaqa riftn.com/rifa nisqapi tiyanku.',
     badgeNone: 'Mana Insigniayuq',
     badgeCrab: 'Insignia de Cangrejo',
     badgeLobster: 'Insignia de Langosta Fantasma',

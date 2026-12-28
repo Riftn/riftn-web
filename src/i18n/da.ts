@@ -955,8 +955,6 @@ export const da = {
     moreB6Desc: 'Implementer agenter, der handler på dine vegne, og en hurtig overflade for at komme direkte til assistenten med et spørgsmål.',
     moreB7: 'Job:',
     moreB7Desc: 'Åbn roller på Riftn-teamet, der er angivet i appen i stedet for på et separat karrierewebsted.',
-    moreB8: 'Præmietrækninger:',
-    moreB8Desc: 'Riftn har kørt præmietrækninger siden $ 1.000.000 hjem tombola i 2022; de nuværende findes på riftn.com/raffle.',
     labelScheduleLive: 'Planlæg en fase eller stream:',
     uploadScheduleLive: 'Faser og livestreams kan planlægges fra den samme komponist, du sender fra, så annonceringen, delingskortet og påmindelserne er sat op i ét trin.',
     profileB7: 'Din landingsfane:',

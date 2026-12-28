@@ -1,24 +1,19 @@
 /**
  * DAO treasury
  * ============
- * One wallet, funded by anyone who sends it DHB. It is the same address the
- * docs publish for donations, so a transfer from any wallet — in-app or a
- * plain send from an exchange — counts the same way.
+ * Contributions are made in Tokens from the in-app balance. The ones made on
+ * chain before that still count, one for one, so the treasury is two readings
+ * added together:
  *
- * Everything here is read straight off the chain: the balance is `balanceOf`
- * on each chain's DHB contract, and the contributor table is every ERC-20
- * `Transfer` whose recipient is the treasury, summed per sender. There is no
- * database row to fall out of sync with, and nothing to trust but the token
- * contract.
+ * - on chain: `balanceOf` per chain, and every ERC-20 `Transfer` into the
+ *   treasury on Base and BNB, summed per sender;
+ * - in-app: `/api/app-tokens/dao`, the same totals from the Tokens ledger.
  *
- * Contributions are counted on Base and BNB — the two chains `payDhb` settles
- * on and the two the app has an archive RPC for. Ethereum still shows its
- * balance, but no public Ethereum RPC will answer a full-history log query
- * without a paid key, so a transfer there holds the tokens without earning a
- * share. A holder who wants a share bridges first.
+ * The vote snapshot (supabase/functions/dao-proposals) adds the same two.
  */
 
 import { Interface } from 'ethers';
+import { getDaoTokenContributions } from '@/lib/api/dehub/app-tokens';
 import {
   CHAIN_CONFIGS,
   BASE_CHAIN_ID,
@@ -32,6 +27,9 @@ export const DAO_TREASURY_ADDRESS = '0xb6FCACda06676B775188Dfc9c4D7C4AEb564d3c4'
 
 export const DAO_CONTRIBUTION_CHAINS = [BASE_CHAIN_ID, BNB_CHAIN_ID] as const;
 export const DAO_BALANCE_CHAINS = [BASE_CHAIN_ID, BNB_CHAIN_ID, ETH_CHAIN_ID] as const;
+
+/** Stands where a chain id goes on a contribution made in Tokens. */
+export const IN_APP_CHAIN_ID = 0;
 
 const DHB_DECIMALS = 18;
 const TRANSFER_TOPIC = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
@@ -52,12 +50,14 @@ export interface DaoContribution {
   from: string;
   amount: number;
   timestamp: number;
+  /** Set when one row stands for several contributions. */
+  txCount?: number;
 }
 
 export interface DaoContributor {
   address: string;
   amount: number;
-  /** Fraction of every DHB ever sent to the treasury, 0..1. */
+  /** Fraction of everything ever contributed, 0..1. */
   share: number;
   txCount: number;
   lastAt: number;
@@ -243,7 +243,7 @@ export function rankContributors(transfers: DaoContribution[]): DaoContributor[]
       chainIds: [],
     };
     row.amount += t.amount;
-    row.txCount += 1;
+    row.txCount += t.txCount ?? 1;
     row.lastAt = Math.max(row.lastAt, t.timestamp);
     if (!row.chainIds.includes(t.chainId)) row.chainIds.push(t.chainId);
     byAddress.set(t.from, row);
@@ -254,26 +254,43 @@ export function rankContributors(transfers: DaoContribution[]): DaoContributor[]
     .sort((a, b) => b.amount - a.amount);
 }
 
+const seconds = (iso: string) => Math.floor(Date.parse(iso) / 1000) || 0;
+
+async function readInApp(): Promise<{ balance: DaoChainBalance; people: DaoContribution[]; recent: DaoContribution[] }> {
+  const dao = await getDaoTokenContributions();
+  return {
+    balance: { chainId: IN_APP_CHAIN_ID, name: 'Riftn', explorerUrl: '', amount: Number(dao.balance) },
+    people: dao.contributors.map(c => ({
+      txHash: '', chainId: IN_APP_CHAIN_ID, from: c.address, amount: Number(c.amount), timestamp: seconds(c.lastAt), txCount: c.count,
+    })),
+    recent: dao.recent.map(r => ({
+      txHash: r.id, chainId: IN_APP_CHAIN_ID, from: r.from, amount: Number(r.amount), timestamp: seconds(r.at),
+    })),
+  };
+}
+
 export async function fetchDaoTreasury(): Promise<DaoTreasurySnapshot> {
   await initChainRpcUrls();
   let partial = false;
   const missed = (): DaoContribution[] => { partial = true; return []; };
-  const [balances, incoming] = await Promise.all([
+  const [onChain, incoming, inApp] = await Promise.all([
     Promise.all(DAO_BALANCE_CHAINS.map(readBalance)),
     Promise.all([
       ...DAO_CONTRIBUTION_CHAINS.map(id => readIncoming(id).catch(missed)),
       ...MISROUTED_CONTRIBUTIONS.map(e => readMisrouted(e).catch(missed)),
     ]),
+    readInApp().catch(() => { partial = true; return null; }),
   ]);
-  if (balances.every((b) => b.failed)) throw new Error('balance unavailable');
-  const transfers = incoming.flat().sort((a, b) => b.timestamp - a.timestamp);
-  const contributors = rankContributors(transfers);
+  const balances = inApp ? [...onChain, inApp.balance] : onChain;
+  if (onChain.every((b) => b.failed)) throw new Error('balance unavailable');
+  const transfers = incoming.flat();
+  const contributors = rankContributors([...transfers, ...(inApp?.people ?? [])]);
   return {
     balances,
     totalBalance: balances.reduce((sum, b) => sum + b.amount, 0),
     totalContributed: contributors.reduce((sum, c) => sum + c.amount, 0),
     contributors,
-    recent: transfers.slice(0, 20),
+    recent: [...transfers, ...(inApp?.recent ?? [])].sort((a, b) => b.timestamp - a.timestamp).slice(0, 20),
     partial,
     fetchedAt: Date.now(),
   };

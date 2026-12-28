@@ -719,8 +719,6 @@ export const sk = {
     moreB6Desc: 'Nasadenie zástupcov, ktorí konajú vo vašom mene, a rýchly povrch, aby ste sa dostali priamo k asistentovi s otázkou.',
     moreB7: 'Kariéra:',
     moreB7Desc: 'Otvorte roly v tíme Riftn, ktorý je uvedený v aplikácii, a nie na samostatnej kariérnej stránke.',
-    moreB8: 'Žrebovanie cien:',
-    moreB8Desc: 'Riftn organizuje žrebovanie cien od domácej tomboly v hodnote 1 000 000 $ v roku 2022; aktuálne žrebovanie prebieha na adrese riftn.com/raffle.',
     badgeNone: 'Žiadny odznak',
     badgeCrab: 'Krabí odznak',
     badgeLobster: 'Odznak Ghost Lobster',

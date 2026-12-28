@@ -679,8 +679,6 @@ export const zh_tw = {
     moreB6Desc: '部署代理以代你行事，并提供一个直接向助手提问的提示界面。',
     moreB7: '职业生涯：',
     moreB7Desc: '目前 Riftn 团队在应用程序中列出的开放职位，而不是在单独的招聘网站上。',
-    moreB8: '奖品抽奖：',
-    moreB8Desc: 'Riftn 自2022年举办的价值100万美元家庭抽奖以来，一直在进行奖品抽奖活动；目前的抽奖活动在 [riftn.com/raffle](http://riftn.com/raffle) 上进行。',
     badgeNone: '没有徽章',
     badgeCrab: '螃蟹徽章',
     badgeLobster: '幽灵龙虾勋章',

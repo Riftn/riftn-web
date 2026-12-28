@@ -2409,20 +2409,16 @@ const GALLERY_ANY_INTENT = {
   usd: 1.89, expiresAt: 4102444800, settlement: 'PENDING_DEPOSIT', credited: false,
 };
 
-const GALLERY_FEE_LADDER = [
-  [null, 2000], ['Crab', 1900], ['Ghost Lobster', 1800], ['Piranha', 1700], ['Giant Tortoise', 1600], ['King Cobra', 1550],
-  ['Octopus', 1500], ['Crocodile', 1400], ['Dolphin', 1350], ['Tiger Shark', 1300], ['Great White Shark', 1200],
-  ['Killer Whale', 1150], ['Blue Whale', 1100], ['Megalodon', 1000],
-].map(([tier, usdCents]) => ({ tier: tier as string | null, usdCents: usdCents as number, tokens: (usdCents as number) * 10 }));
+const GALLERY_FEE = { tier: null, usdCents: 2000, tokens: 20_000 };
 const galleryFees = (tokenBalance: number, studioUsd = 0): AgentFeeOverview => ({
-  enabled: true, exempt: false, price: GALLERY_FEE_LADDER[6], ladder: GALLERY_FEE_LADDER, days: 30, writesPerDay: 10,
+  enabled: true, exempt: false, price: GALLERY_FEE, ladder: [GALLERY_FEE], days: 30, writesPerDay: 10,
   tokensEnabled: true, tokenBalance, studioUsd, agents: [],
 });
 const GALLERY_PAID_UNTIL = new Date(Date.UTC(2026, 11, 30)).toISOString();
 
 /** Agent running fee: the row under each agent and the pay sheet. */
 function AgentFeeGallery() {
-  const [view, setView] = useState<null | 'tokens' | 'short' | 'ladder' | 'coin' | 'renew'>(null);
+  const [view, setView] = useState<null | 'tokens' | 'short' | 'coin' | 'renew'>(null);
   const paused = { id: 'gallery-paused', paidUntil: null, active: false, autoRenew: true, renewError: null };
   const running = { id: 'gallery-running', paidUntil: GALLERY_PAID_UNTIL, active: true, autoRenew: true, renewError: null };
   const fees = galleryFees(view === 'short' || view === 'coin' ? 2400 : 1_250_000, view === 'short' ? 4 : 0);
@@ -2432,7 +2428,7 @@ function AgentFeeGallery() {
       <AgentFeeRow agent={paused} overview={fees} onOpen={() => setView('tokens')} />
       <AgentFeeRow agent={running} overview={fees} onOpen={() => setView('renew')} />
       <div className="mt-3 flex flex-wrap gap-2">
-        {(['tokens', 'short', 'ladder', 'coin', 'renew'] as const).map((key) => (
+        {(['tokens', 'short', 'coin', 'renew'] as const).map((key) => (
           <Button key={key} variant="glass" size="sm" data-open-agent-fee={key} onClick={() => setView(key)}>{key}</Button>
         ))}
       </div>
@@ -2445,7 +2441,6 @@ function AgentFeeGallery() {
           agent={view === 'renew' ? running : paused}
           overview={fees}
           preview={{
-            ladderOpen: view === 'ladder',
             coinOpen: view === 'coin',
             coins: { coins: GALLERY_COINS.map((c) => ({ ...c })), balances: { 'USDT:56': 42.1, 'USDC:56': 0, 'BNB:56': 0.41, 'USDC:8453': 12, 'ETH:8453': 0.02, 'USDFC:314': 0 }, anyCoins: GALLERY_ANY_COINS },
           }}
@@ -3203,7 +3198,7 @@ const ICONS: ThemeIconKey[] = [
   'accounts', 'ads', 'arcade', 'assistant', 'audio', 'bookmarks', 'boost', 'botcheck', 'bounties',
   'bridge', 'buy', 'careers', 'command', 'comment-anchor', 'communities', 'dao', 'debates', 'deep-current',
   'email', 'events', 'features', 'flak-jacket', 'fractions', 'front-row', 'glossary', 'governance',
-  'harpoon', 'home', 'images', 'live', 'lock', 'market', 'messages', 'moderation', 'nftmarket', 'notifications', 'pinned', 'podcasters',
+  'gpu', 'harpoon', 'home', 'images', 'live', 'lock', 'market', 'messages', 'moderation', 'nftmarket', 'notifications', 'pinned', 'podcasters',
   'posts', 'precision-strike', 'profile', 'search', 'second-wind', 'settings', 'share', 'signal-flare', 'stages',
   'staking', 'stats', 'stores', 'subscriptions', 'superpowers', 'team-up', 'timeline-bomber', 'trend-jacker',
   'trophy', 'tv', 'usernames', 'videos', 'wallet', 'wand', 'paint',

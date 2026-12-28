@@ -68,9 +68,7 @@ export {
   normaliseDuration,
   formatDuration,
   readOnChainPlan,
-  publishPlanOnChain,
   type OnChainPlan,
-  type PublishPlanParams,
 } from './subscription';
 
 // Uniswap V3 Auto-Swap (Base)

@@ -953,8 +953,6 @@ export const lt = {
     moreB6Desc: 'Įdiekite agentus, kurie veikia jūsų vardu, ir greitą paviršių, kad galėtumėte tiesiogiai susisiekti su asistentu su klausimu.',
     moreB7: 'Karjera:',
     moreB7Desc: 'Atidarykite vaidmenis „Riftn“ komandoje, kuri nurodyta programėlėje, o ne atskiroje karjeros svetainėje.',
-    moreB8: 'Prizų traukimai:',
-    moreB8Desc: '„Riftn“ organizuoja prizų traukimus nuo 1 000 000 $ namų loterijos 2022 m.; dabartinės loterijos vyksta adresu riftn.com/raffle.',
     labelScheduleLive: 'Suplanuokite transliaciją ar tiesioginę laidą:',
     uploadScheduleLive: 'Transliacijas ir tiesiogines laidas galima suplanuoti iš to paties kūrimo įrankio, iš kurio skelbiate įrašus, todėl pranešimas, bendrinimo kortelė ir priminimai nustatomi vienu žingsniu.',
     profileB7: 'Jūsų pagrindinis skirtukas:',

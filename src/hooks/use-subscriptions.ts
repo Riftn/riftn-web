@@ -33,14 +33,9 @@ import { translateCopy as _translateCopy } from '@/i18n/copy';
 const FUNDING_ABORTED = 'FUNDING_ABORTED';
 
 /**
- * A subscription is two things happening in order: a row in our database and a
- * transaction on chain. Neither half is a subscription on its own, and the old
- * hooks only ever did the first — `useBuyPlan` posted an intent, toasted
- * "Subscribed successfully!" and stopped, so nobody was ever charged and
- * nothing was ever activated.
- *
- * Both mutations below run the whole sequence and report which leg they are
- * on, because the middle one opens a wallet and can sit there for a while.
+ * A purchase is a reserved row, then its payment. Neither half is a
+ * subscription on its own, so `useBuyPlan` runs the whole sequence and reports
+ * which leg it is on: the middle one can sit there for a while.
  */
 export type ChainStage = 'idle' | 'preparing' | 'funding' | 'wallet' | 'confirming' | 'recording' | 'done';
 
@@ -154,78 +149,33 @@ function useSubscriptionInvalidation() {
   }, [queryClient, walletAddress]);
 }
 
-/**
- * Publish an existing plan on chain.
- *
- * Split out from creation on purpose: the database row and the on-chain
- * listing are separate transactions, and the second one can fail on its own
- * (rejected in the wallet, out of gas, wrong network). When it does, the plan
- * survives as unpublished and this is how the creator finishes the job —
- * rather than being told to delete it and start again.
- */
+/** Put a draft on sale. Subscribers pay in Tokens, so there is nothing to sign. */
 export function usePublishPlan() {
   const { t: _copy } = _useCopy();
   const invalidate = useSubscriptionInvalidation();
-  const [stage, setStage] = useState<ChainStage>('idle');
 
-  const mutation = useMutation({
-    mutationFn: async ({ plan, chainId }: { plan: SubscriptionPlan; chainId?: ChainId }) => {
+  return useMutation({
+    mutationFn: async (plan: SubscriptionPlan) => {
       const planId = plan.id || plan._id;
       if (!planId) throw new Error(_translateCopy("copy.6eb84baaeabc", { defaultValue: "Plan is missing an id" }));
-
-      const chainEntry = primaryPlanChain(plan);
-      const targetChain = (chainId || chainEntry?.chainId || BASE_CHAIN_ID) as ChainId;
-      const price = planPrice(plan);
-      if (!price) throw new Error(_translateCopy("copy.b6ad75a5beb9", { defaultValue: "Plan is missing a price" }));
-      const token = chainEntry?.token || plan.token;
-      if (!token) throw new Error(_translateCopy("copy.4190c289a568", { defaultValue: "Plan is missing a payment token" }));
-
-      setStage('wallet');
-      // Loaded on publish: it brings the wallet stack, which a profile
-      // visitor looking at plans never needs.
-      const { publishPlanOnChain } = await import('@/lib/contracts/subscription');
-      const { confirmed } = await publishPlanOnChain({
-        planId,
-        duration: plan.duration,
-        title: plan.name,
-        description: plan.description,
-        price,
-        chainId: targetChain,
-        token,
-        decimals: chainEntry?.decimals ?? plan.decimals ?? 18,
-      });
-
-      setStage('confirming');
-      await confirmed;
-
-      setStage('recording');
-      await confirmPlanPublished(String(planId), targetChain);
-      setStage('done');
-      return plan;
+      await confirmPlanPublished(String(planId), primaryPlanChain(plan)?.chainId ?? BASE_CHAIN_ID);
     },
     onSuccess: () => {
       invalidate();
       toast.success(_copy("copy.5d6661a4d994", { defaultValue: "Plan is live. People can subscribe now" }));
     },
     onError: (error: Error) => {
-      setStage('idle');
       toastTxError(error, _copy("copy.65d1dd3386b4", { defaultValue: "Could not publish plan" }), { context: 'publish plan' });
     },
-    onSettled: () => setStage('idle'),
   });
-
-  return { ...mutation, stage, stageLabel: STAGE_LABELS[stage] };
 }
 
-/**
- * Create a plan, then list it on chain so it can actually be bought.
- */
+/** Create a plan and put it on sale. */
 export function useCreatePlan() {
   const { t: _copy } = _useCopy();
   const invalidate = useSubscriptionInvalidation();
-  const [stage, setStage] = useState<ChainStage>('idle');
 
-  const mutation = useMutation({
+  return useMutation({
     mutationFn: async (planData: {
       name: string;
       description?: string;
@@ -237,54 +187,25 @@ export function useCreatePlan() {
       if (normaliseDuration(planData.duration) === null) {
         throw new Error(_translateCopy("copy.906f81627a6a", { defaultValue: "Plan duration must be between 0 and 12 months (0 = lifetime)" }));
       }
-
-      setStage('preparing');
       const plan = await createPlan(planData);
-      if (!plan?.id && !plan?._id) {
+      const planId = plan?.id || plan?._id;
+      if (!planId) {
         throw new Error(_translateCopy("copy.801658c8e591", { defaultValue: "The plan was not created. Try again" }));
       }
-      const planId = plan.id || plan._id;
-      const target = planData.chains[0];
-
-      setStage('wallet');
-      // Loaded on publish: it brings the wallet stack, which a profile
-      // visitor looking at plans never needs.
-      const { publishPlanOnChain } = await import('@/lib/contracts/subscription');
-      const { confirmed } = await publishPlanOnChain({
-        planId: planId!,
-        duration: planData.duration,
-        title: planData.name,
-        description: planData.description,
-        price: target.price,
-        chainId: target.chainId as ChainId,
-        token: target.token,
-        decimals: target.decimals ?? 18,
-      });
-
-      setStage('confirming');
-      await confirmed;
-
-      setStage('recording');
-      await confirmPlanPublished(String(planId), target.chainId);
-      setStage('done');
-      return plan;
+      // The plan is saved by now. If this half fails it waits as a draft with
+      // its own Publish button, and creating it again would be refused.
+      const published = await confirmPlanPublished(String(planId), planData.chains[0].chainId).then(() => true, () => false);
+      return { published };
     },
-    onSuccess: () => {
+    onSuccess: ({ published }) => {
       invalidate();
-      toast.success(_copy("copy.12ccad25eaea", { defaultValue: "Plan created and published" }));
+      if (published) toast.success(_copy("copy.12ccad25eaea", { defaultValue: "Plan created and published" }));
+      else toast.message(i18n.t('subscriptions.draftNoticeOwner'));
     },
     onError: (error: Error) => {
-      setStage('idle');
-      console.error('[useCreatePlan]', error);
-      // The row may well exist even when the chain step failed, so the copy
-      // has to point at Publish rather than implying nothing happened.
-      invalidate();
       toastTxError(error, _copy("copy.7c7f65c3e17f", { defaultValue: "Could not create plan" }), { context: 'create plan' });
     },
-    onSettled: () => setStage('idle'),
   });
-
-  return { ...mutation, stage, stageLabel: STAGE_LABELS[stage] };
 }
 
 /**
@@ -314,19 +235,9 @@ export function useUpdatePlan() {
       }
       return plan;
     }),
-    onSuccess: (_result, variables) => {
+    onSuccess: () => {
       invalidate();
-      // Changing the price or duration revokes the on-chain listing, because
-      // the contract charges what it holds rather than what we display.
-      const republishes =
-        variables.data.price !== undefined ||
-        variables.data.chains !== undefined ||
-        variables.data.duration !== undefined;
-      toast.success(
-        republishes
-          ? _translateCopy("copy.73502b515223", { defaultValue: "Plan updated. Publish it again to make the new price live" })
-          : _translateCopy("copy.670b64743d66", { defaultValue: "Plan updated" }),
-      );
+      toast.success(_translateCopy("copy.670b64743d66", { defaultValue: "Plan updated" }));
     },
     onError: (error: Error) => {
       toast.error(error.message || _translateCopy("copy.eabb5c136be4", { defaultValue: "Couldn't update plan" }));

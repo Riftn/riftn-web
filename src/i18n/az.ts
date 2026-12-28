@@ -773,8 +773,6 @@ export const az = {
     moreB6Desc: 'Sizin adınızdan hərəkət edən agentləri yerləşdirin və sualınızla birbaşa köməkçiyə müraciət edin.',
     moreB7: 'Karyera:',
     moreB7Desc: 'Riftn komandasında açıq vəzifələr, ayrıca karyera saytında deyil, tətbiqdə göstərilib.',
-    moreB8: 'Mükafat cizgiləri:',
-    moreB8Desc: 'Riftn 2022-ci ildə $ 1,000,000 ev sürüşməsindən bəri mükafat tirajları keçirib; mövcud olanlar riftn.com/raffle saytında yaşayır.',
     badgeNone: 'No Badge',
     badgeCrab: 'Krab Nişanı',
     badgeLobster: 'Kabus Bobster Nişanı',

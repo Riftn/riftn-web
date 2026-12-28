@@ -690,8 +690,6 @@ export const uz = {
     moreB6Desc: 'Sizning nomingizdan ishlaydigan agentlarni joylashtiring va yordamchiga savol bilan to&#39;g&#39;ridan-to&#39;g&#39;ri murojaat qilish uchun tezkor maydon yarating.',
     moreB7: 'Karyera:',
     moreB7Desc: 'Riftn jamoasida ochiq rollar, alohida karyera saytida emas, balki ilovada ko&#39;rsatilgan.',
-    moreB8: 'Sovrinli o&#39;yinlar:',
-    moreB8Desc: 'Riftn 2022-yilda bo&#39;lib o&#39;tgan 1 000 000 dollarlik uy lotereyasidan beri sovrinli o&#39;yinlarni o&#39;tkazib kelmoqda; hozirgi o&#39;yinlar riftn.com/raffle saytida mavjud.',
     badgeNone: 'Nishon yo&#39;q',
     badgeCrab: 'Qisqichbaqa nishoni',
     badgeLobster: 'Arvoh Omar nishoni',

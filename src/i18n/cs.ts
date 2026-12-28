@@ -955,8 +955,6 @@ export const cs = {
     moreB6Desc: 'Nasazení agentů, kteří jednají vaším jménem, a rychlý povrch, jak se dostat přímo k asistentovi s otázkou.',
     moreB7: 'Kariéra:',
     moreB7Desc: 'Otevřete role v týmu Riftn, který je uveden v aplikaci, spíše než na samostatném kariérním webu.',
-    moreB8: 'Slosování o ceny:',
-    moreB8Desc: 'Společnost Riftn pořádá slosování o ceny od domácí tomboly ve výši 1 000 000 $ v roce 2022; ty současné jsou k dispozici na adrese riftn.com/raffle.',
     labelScheduleLive: 'Naplánujte fázi nebo stream:',
     uploadScheduleLive: 'Fáze a živé přenosy mohou být naplánovány od stejného skladatele, od kterého publikujete, takže oznámení, karta sdílení a připomenutí jsou nastaveny v jednom kroku.',
     profileB7: 'Karta Přistání:',

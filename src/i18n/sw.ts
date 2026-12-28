@@ -727,8 +727,6 @@ export const sw = {
     moreB6Desc: 'Tuma mawakala wanaotenda kwa niaba yako, na sehemu ya haraka ya kufika moja kwa moja kwa msaidizi ukiwa na swali.',
     moreB7: 'Kazi:',
     moreB7Desc: 'Fungua majukumu kwenye timu ya Riftn, iliyoorodheshwa kwenye programu badala ya kwenye tovuti tofauti ya kazi.',
-    moreB8: 'Michoro ya Tuzo:',
-    moreB8Desc: 'Riftn imefanya droo za tuzo tangu raffle ya nyumbani ya $ 1,000,000 mnamo 2022; zile za sasa zinaishi riftn.com/raffle.',
     badgeNone: 'Hakuna Beji',
     badgeCrab: 'Beji ya Kaa',
     badgeLobster: 'Beji ya Ghost Lobster',

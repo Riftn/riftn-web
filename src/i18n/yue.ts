@@ -719,8 +719,6 @@ export const yue = {
     moreB6Desc: '部署代表你行事嘅代理，同埋一個即時嘅表面，等你可以直接向助理提出問題。',
     moreB7: '職業：',
     moreB7Desc: '喺 Riftn 團隊入面開放角色，喺應用程式入面列出，而唔係喺另一個職業網站上面列出。',
-    moreB8: '抽獎：',
-    moreB8Desc: '自從2022年嘅100萬美元主場抽獎以嚟， Riftn 就開始舉行抽獎；而家嗰啲住喺 riftn.com / 抽獎',
     badgeNone: '冇徽章',
     badgeCrab: '蟹徽章',
     badgeLobster: '鬼龍蝦徽章',

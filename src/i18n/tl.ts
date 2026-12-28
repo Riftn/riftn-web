@@ -734,8 +734,6 @@ export const tl = {
     moreB6Desc: 'I - deploy ang mga ahente na kumikilos para sa iyo, at isang mabilis na ibabaw para sa direktang pakikipag - ugnayan sa katulong na may tanong.',
     moreB7: 'Email:',
     moreB7Desc: 'Buksan ang mga tungkulin sa koponan ng Riftn, na nakalista sa app sa halip na sa isang hiwalay na site ng karera.',
-    moreB8: 'Mga Draw ng Gantimpala:',
-    moreB8Desc: 'Ang Riftn ay nagpapatakbo ng premyo na nakuha mula noong $ 1,000,000 home raffle sa 2022; ang mga kasalukuyang nakatira sa riftn.com/raffle.',
     badgeNone: 'Walang Badge',
     badgeLobster: 'Ghost Lobster Badge',
     badgeTortoise: 'Badge ng Giant Tortoise',

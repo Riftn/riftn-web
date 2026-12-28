@@ -210,10 +210,10 @@ export const PAGE_CODE: Record<string, Page> = {
   packs: { code: 'pages/app/PacksPage.tsx' },
   planned: { code: 'pages/app/PlannedPage.tsx' },
   playcoins: { code: 'pages/app/PlayCoinsPage.tsx' },
+  gpu: { code: 'pages/app/GpuPage.tsx' },
   podcasters: { code: 'pages/app/PodcastersPage.tsx' },
   premium: { code: 'pages/Premium.tsx' },
   pricing: { code: 'pages/PricingPage.tsx' },
-  raffle: { code: 'pages/RafflePage.tsx' },
   settings: { code: 'pages/app/SettingsPage.tsx' },
   shorts: {
     code: 'components/app/feeds/ShortsFeed.tsx',

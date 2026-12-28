@@ -745,8 +745,6 @@ export const sv = {
     moreB6Desc: 'Distribuera agenter som agerar för din räkning och en snabb yta för att komma direkt till assistenten med en fråga.',
     moreB7: 'Karriär:',
     moreB7Desc: 'Öppna roller i Riftn-teamet, listade i appen snarare än på en separat karriärwebbplats.',
-    moreB8: 'Prisdragningar:',
-    moreB8Desc: 'Riftn har kört prisdragningar sedan utlottningen av $ 1 000 000 hemma 2022; de nuvarande finns på riftn.com/raffle.',
     badgeNone: 'Inget märke',
     badgeCrab: 'Krabbemblem',
     badgeLobster: 'Spökhummermärke',

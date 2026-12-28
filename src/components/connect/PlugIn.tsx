@@ -98,6 +98,7 @@ export default function PlugIn({ preview }: { preview?: Connection[] }) {
     create: t('accountConnect.canGenerate', { defaultValue: 'Use your Creator Studio balance' }),
     messages: t('accountConnect.canMessages', { defaultValue: 'Read and send messages' }),
     agents: t('accountConnect.canAgents', { defaultValue: 'Act as your agents' }),
+    gpu: t('accountConnect.canGpu', { defaultValue: 'Rent GPUs on your network account' }),
     pay: t('accountConnect.canSpend', { defaultValue: 'Pay with your Tokens' }),
   };
   const day = (ms: number) => new Date(ms).toLocaleDateString(i18n.language.replace('_', '-'), { month: 'short', day: 'numeric' });
@@ -153,13 +154,13 @@ export default function PlugIn({ preview }: { preview?: Connection[] }) {
           </h2>
           <ul className="divide-y divide-white/10">
             {CONNECT_SWITCHES.map(item => {
-              const never = chatgpt && item.id === 'pay';
+              const never = chatgpt && (item.id === 'pay' || item.id === 'gpu');
               return (
                 <li key={item.id}>
                   <label className="flex min-h-[50px] items-center gap-3 py-1.5">
                     <span className="min-w-0 flex-1 text-[15px] font-medium leading-snug">
                       {label[item.id]}
-                      {item.id === 'pay' && (never || pays) && (
+                      {(never || (item.id === 'pay' && pays)) && (
                         <span className="block text-[13px] font-normal opacity-75">
                           {never ? t('plugIn.notInChatgpt', { defaultValue: 'Not in ChatGPT' }) : limit > 0 && t('plugIn.spentOf', { defaultValue: '{{spent}} of {{limit}} today', spent: formatCount(connection?.spent_today ?? 0), limit: formatCount(limit) })}
                         </span>

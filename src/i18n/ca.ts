@@ -953,8 +953,6 @@ export const ca = {
     moreB6Desc: 'Desplega agents que actuïn en nom teu i una superfície ràpida per arribar directament a l\'assistent amb una pregunta.',
     moreB7: 'Carreras:',
     moreB7Desc: 'Obre les funcions de l\'equip de Riftn, que apareixen a l\'aplicació en lloc d\'un lloc de feina independent.',
-    moreB8: 'Sorteigs:',
-    moreB8Desc: 'Riftn ha realitzat sorteigs de premis des del sorteig de l\'habitatge de $ 1.000.000 el 2022; els actuals viuen a riftn.com/raffle.',
     labelScheduleLive: 'Programma una sessió o un directe:',
     uploadScheduleLive: 'Les sessions i els directes es poden programar des del mateix compositor que utilitzes per publicar, de manera que l\'anunci, la targeta de compartició i els recordatoris es configuren en un sol pas.',
     profileB7: 'La teva pestanya de destinació:',

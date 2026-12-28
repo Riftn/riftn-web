@@ -1,14 +1,11 @@
-import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { tokenLabel } from '@/lib/token-label';
 import { useTranslation } from 'react-i18next';
 import { Loader2, Star } from "lucide-react";
-import Check from "@/components/ui/cut-icons/check";
 
 import Plus from "@/components/ui/cut-icons/add";
 import X from "@/components/ui/cut-icons/close";
-import Settings2 from "@/components/ui/cut-icons/settings";
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -19,17 +16,8 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from '@/components/ui/drawer';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { useCreatePlan } from '@/hooks/use-subscriptions';
-import { BASE_CHAIN_ID, BNB_CHAIN_ID } from '@/lib/contracts/dhb-token';
-import { isSubscriptionChain } from '@/lib/contracts/subscription-plan';
+import { BASE_CHAIN_ID } from '@/lib/contracts/dhb-token';
 import {
   DHB_PRELISTING_USD,
   dhbForUsd,
@@ -37,12 +25,6 @@ import {
   subscriptionPaymentToken,
 } from '@/lib/subscription-pricing';
 import dehubCoin from '@/assets/dehub-coin.png';
-import baseLogo from '@/assets/icons/base-logo.png';
-import bnbLogo from '@/assets/icons/bnb-logo.png';
-import solanaLogo from '@/assets/icons/solana-logo.png';
-import robinhoodLogo from '@/assets/icons/robinhood-chain-logo.svg';
-import { SOLANA_MAINNET_CHAIN_ID } from '@/lib/chains/constants';
-import { ROBINHOOD_CHAIN_ID } from '@/lib/chains/robinhood';
 
 interface CreatePlanModalProps {
   open: boolean;
@@ -53,9 +35,7 @@ interface CreatePlanModalProps {
 /**
  * Durations are whole months, and **lifetime is 0**.
  *
- * Not a stylistic choice — the contract reverts with "Duration should be
- * between 0 to 12 (0 for lifetime)" on anything else, so the old 6-month=6,
- * lifetime=0 list was half right and the API's lifetime=999 was unbuyable.
+ * The server refuses anything outside 0 to 12.
  * The `tier` alongside is only a label; the API keys plans by duration.
  */
 const DURATION_PRESETS = [
@@ -66,12 +46,8 @@ const DURATION_PRESETS = [
   { labelKey: 'subscriptions.presetLifetime', months: 0, tier: 5 },
 ];
 
-const CHAIN_OPTIONS: { chainId: number; label: string; icon: string }[] = [
-  { chainId: BASE_CHAIN_ID, label: 'Base', icon: baseLogo },
-  { chainId: BNB_CHAIN_ID, label: 'BNB', icon: bnbLogo },
-  { chainId: ROBINHOOD_CHAIN_ID, get label() { return _translateCopy("copy.99ad9b72b564", { defaultValue: "Robinhood" }); }, icon: robinhoodLogo },
-  { chainId: SOLANA_MAINNET_CHAIN_ID, label: 'Solana', icon: solanaLogo },
-];
+/** Every plan is stored in dollars under this entry and paid in Tokens. */
+const PLAN_TOKEN = subscriptionPaymentToken(BASE_CHAIN_ID);
 
 export function CreatePlanModal({ open, onOpenChange, onCreated }: CreatePlanModalProps) {
   const { t: _copy } = _useCopy();
@@ -81,16 +57,11 @@ export function CreatePlanModal({ open, onOpenChange, onCreated }: CreatePlanMod
   const [price, setPrice] = useDraftState(`form:src/components/app/subscriptions/CreatePlanModal.tsx:price:${'new'}`, '');
   const [duration, setDuration] = useDraftState(`form:src/components/app/subscriptions/CreatePlanModal.tsx:duration:${'new'}`, 1);
   const [tier, setTier] = useDraftState(`form:src/components/app/subscriptions/CreatePlanModal.tsx:tier:${'new'}`, 1);
-  const [chainId, setChainId] = useDraftState<number>(`form:src/components/app/subscriptions/CreatePlanModal.tsx:chainId:${'new'}`, 
-    BASE_CHAIN_ID,
-  );
   const [benefits, setBenefits] = useDraftState<string[]>(`form:src/components/app/subscriptions/CreatePlanModal.tsx:benefits:${'new'}`, ['']);
 
   const createPlanMutation = useCreatePlan();
   const numericPrice = Number(price);
   const dhbEstimate = dhbForUsd(numericPrice, DHB_PRELISTING_USD);
-  const selectedChain = CHAIN_OPTIONS.find((option) => option.chainId === chainId) || CHAIN_OPTIONS[0];
-
 
   const handleAddBenefit = () => {
     setBenefits([...benefits, '']);
@@ -109,9 +80,7 @@ export function CreatePlanModal({ open, onOpenChange, onCreated }: CreatePlanMod
   const handleSubmit = async () => {
     if (!name.trim()) return;
     if (!price || parseFloat(price) <= 0) return;
-    if (!isSubscriptionChain(chainId)) return;
-    const paymentToken = subscriptionPaymentToken(chainId);
-    if (!paymentToken) return;
+    if (!PLAN_TOKEN) return;
 
     const filteredBenefits = benefits.filter(b => b.trim());
 
@@ -124,17 +93,17 @@ export function CreatePlanModal({ open, onOpenChange, onCreated }: CreatePlanMod
         benefits: filteredBenefits.length > 0 ? filteredBenefits : undefined,
         chains: [
           {
-            chainId,
-            token: paymentToken.address,
+            chainId: BASE_CHAIN_ID,
+            token: PLAN_TOKEN.address,
             price: parseFloat(price),
-            currency: paymentToken.symbol,
-            decimals: paymentToken.decimals,
+            currency: PLAN_TOKEN.symbol,
+            decimals: PLAN_TOKEN.decimals,
           },
         ],
       });
 
       // Reset form and clear draft
-      setName.clear(); setDescription.clear(); setPrice.clear(); setBenefits.clear(); setDuration.clear(); setTier.clear(); setChainId.clear();
+      setName.clear(); setDescription.clear(); setPrice.clear(); setBenefits.clear(); setDuration.clear(); setTier.clear();
       setName.complete(name, '');
       setDescription.complete(description, '');
       setPrice.complete(price, '');
@@ -168,45 +137,6 @@ export function CreatePlanModal({ open, onOpenChange, onCreated }: CreatePlanMod
             {/* Drawer has no built-in close affordance the way Dialog did, and the
                 scrim alone is not discoverable enough for a form this long. */}
             <div className="flex items-center gap-1">
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    aria-label={_copy("copy.c7eaf9df3524", { defaultValue: "Subscription network: {{value1}}", value1: selectedChain.label })}
-                    className="relative p-2 rounded-xl text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
-                  >
-                    <Settings2 className="w-5 h-5" />
-                    <img
-                      src={selectedChain.icon}
-                      alt=""
-                      className="absolute -right-0.5 -bottom-0.5 w-3 h-3 rounded-full border border-zinc-900 object-cover"
-                    />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-60 bg-zinc-950/95 border-white/10 text-white backdrop-blur-xl">
-                  <DropdownMenuLabel>{_copy("copy.8835fb41f314", { defaultValue: "Subscription network" })}</DropdownMenuLabel>
-                  <DropdownMenuSeparator className="bg-white/10" />
-                  {CHAIN_OPTIONS.map((option) => {
-                    const available = isSubscriptionChain(option.chainId);
-                    return (
-                      <DropdownMenuItem
-                        key={option.chainId}
-                        disabled={!available}
-                        onSelect={() => available && setChainId(option.chainId)}
-                        className="flex items-center gap-3 py-2.5"
-                      >
-                        <img src={option.icon} alt="" className="w-6 h-6 rounded-md object-cover" />
-                        <span className="flex-1">{option.label}</span>
-                        {available ? (
-                          option.chainId === chainId && <Check className="w-4 h-4" />
-                        ) : (
-                          <span className="text-xs text-zinc-500">{_copy("copy.cf0ee3547a4e", { defaultValue: "Soon" })}</span>
-                        )}
-                      </DropdownMenuItem>
-                    );
-                  })}
-                </DropdownMenuContent>
-              </DropdownMenu>
               <button
                 onClick={() => onOpenChange(false)}
                 aria-label={t('subscriptions.close')}
@@ -331,15 +261,12 @@ export function CreatePlanModal({ open, onOpenChange, onCreated }: CreatePlanMod
             {busy ? (
               <>
                 <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                {createPlanMutation.stageLabel || t('subscriptions.creating')}
+                {t('subscriptions.creating')}
               </>
             ) : (
               t('subscriptions.createAndPublish')
             )}
           </Button>
-          <p className="text-xs text-zinc-500 text-center">
-            {t('subscriptions.publishingIsOnChain')}
-          </p>
         </div>
       </DrawerContent>
     </Drawer>

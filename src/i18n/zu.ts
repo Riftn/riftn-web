@@ -672,8 +672,6 @@ export const zu = {
     moreB6Desc: 'Faka ama-ejenti asebenza egameni lakho, nendawo esheshayo yokuya ngokuqondile kumsizi onombuzo.',
     moreB7: 'Imisebenzi:',
     moreB7Desc: 'Vula izindima eqenjini le-Riftn, elifakwe ku-app kunasesayithini yemisebenzi ehlukile.',
-    moreB8: 'Kudonswa Umklomelo:',
-    moreB8Desc: 'I-Riftn idonsa umklomelo kusukela ngo- $ 1,000,000 wekhaya ngo-2022; okwamanje bahlala ku-riftn.com/raffle.',
     badgeNone: 'Alikho Ibheji',
     badgeLobster: 'Ibheji le-Ghost Lobster',
     badgePiranha: 'Ibheji le-Piranha',

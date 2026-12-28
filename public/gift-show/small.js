@@ -1,7 +1,8 @@
 /**
- * The small tip gifts, 100 to 900 Tokens: one glossy icon that climbs out of
- * the heart button the way the live hearts do, with a little effect of its own
- * behind it (petals, water, sparks, smoke).
+ * The small tip gifts, 100 to 900 Tokens: one lifelike piece that climbs out of
+ * the heart button the way the live hearts do and does something on the way
+ * (the rose opens, the wave rolls, the rocket waits in its smoke and lifts off),
+ * with petals, water, sparks or smoke behind it.
  *
  * They never take the screen and never wait for each other: every gift that
  * lands flies at once, on one canvas over the live. The site and the app both
@@ -13,7 +14,7 @@
  */
 
 /** Bump when a picture in ./small changes. */
-const ART_V = 3;
+const ART_V = 4;
 const COLOUR = {
   rose: '#ff2f55', wave: '#39b2ff', star: '#ffc93a', maple: '#ff6a22', earth: '#45b0ff',
   planet: '#b07bff', clover: '#35e07a', posy: '#ff6ba4', rocket: '#ff9a3c',
@@ -31,13 +32,18 @@ export const giftPicture = (key) => (COLOUR[key] ? `small/${key}.webp?v=${ART_V}
 /** How far each one swings on the way up, how often, and the rocket's quick climb. */
 const PATH = { rocket: { sway: 5, swings: 0.8, fast: true }, maple: { sway: 24, swings: 1.3 }, wave: { sway: 15, swings: 1.5 }, posy: { sway: 20, swings: 1.7 } };
 /**
- * Icons that turn as they climb, from a sheet of views 8 across: how many there
+ * What each one does as it climbs, from a sheet of views 8 across: how many there
  * are and how many go by in a second. The star swings that many views either way
  * instead, because edge on it is only a block; its sheet covers half a turn, and
  * from behind it looks the same. The butterfly's sheet is its wings opening and
- * closing, and it swings through them faster, as a wing beat.
+ * closing, and it swings through them faster, as a wing beat. The rose and the
+ * clover open once, in that many seconds, and stay open.
  */
-const TURNS = { earth: { views: 24, rate: 10 }, star: { views: 24, swing: 6.5 }, rocket: { views: 40, rate: 12 }, posy: { views: 16, swing: 6, beat: 9 } };
+const TURNS = {
+  rose: { views: 16, once: 1.5 }, wave: { views: 24, rate: 20 }, star: { views: 24, swing: 6.5 }, maple: { views: 24, rate: 16 },
+  earth: { views: 24, rate: 10 }, planet: { views: 24, rate: 12 }, clover: { views: 16, once: 1.1 },
+  posy: { views: 16, swing: 6, beat: 9 }, rocket: { views: 40, rate: 12 },
+};
 const ACROSS = 8;
 
 const climbOf = (key) => (key === 'rocket' ? 2 : 2.7);
@@ -58,10 +64,10 @@ const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${
 const ART = {};
 let loading = null;
 
-/** Fetches the nine pictures once. A picture that did not arrive is asked for again by the next gift. */
+/** Fetches the nine still pictures once; the sheet of a gift comes with the first one sent. A picture that did not arrive is asked for again by the next gift. */
 export function loadSmallArt() {
   if (loading) return loading;
-  const names = [...SMALL_KEYS, ...Object.keys(TURNS).map((key) => `${key}-turn`)].filter((name) => !ART[name]);
+  const names = [...SMALL_KEYS, 'petal'].filter((name) => !ART[name]);
   loading = Promise.all(names.map((name) => fetchArt(name, `small/${name}.webp?v=${ART_V}`)))
     .then((got) => { if (got.includes(false)) loading = null; });
   return loading;
@@ -77,6 +83,7 @@ const fetchArt = (name, path) => new Promise((resolve) => {
 /** Only what gift `key` needs: a post sends one now and then, a live sends them all night. */
 function loadOne(key) {
   const need = [[key, giftPicture(key)]];
+  if (key === 'rose') need.push(['petal', `small/petal.webp?v=${ART_V}`]);
   if (TURNS[key]) need.push([`${key}-turn`, `small/${key}-turn.webp?v=${ART_V}`]);
   return Promise.all(need.filter(([name]) => !ART[name]).map(([name, path]) => fetchArt(name, path)));
 }
@@ -124,7 +131,28 @@ const glint = (c) => sprite(`glint${c}${onPaper}`, 96, (g) => {
     g.beginPath(); g.moveTo(-46, 0); g.quadraticCurveTo(0, -4.5, 46, 0); g.quadraticCurveTo(0, 4.5, -46, 0); g.fill();
   }
 });
-const petal = (c) => sprite(`petal${c}`, 48, (g) => {
+/** Beams of light behind an icon: uneven, soft at the sides and fading out along their length. */
+const rays = (c) => sprite(`rays${c}`, 256, (g) => {
+  g.translate(128, 128);
+  for (let i = 0; i < 15; i++) {
+    const long = 66 + 60 * random(i, 21);
+    const wide = 0.05 + 0.07 * random(i, 22);
+    g.rotate((Math.PI * 2) / 15 + (random(i, 23) - 0.5) * 0.12);
+    // Three widths on top of each other, so the sides melt away.
+    for (const part of [1, 0.66, 0.33]) {
+      const beam = g.createRadialGradient(0, 0, 8, 0, 0, long);
+      beam.addColorStop(0, rgba(c, 0.15)); beam.addColorStop(0.45, rgba(c, 0.07)); beam.addColorStop(1, rgba(c, 0));
+      g.fillStyle = beam;
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(long, -long * wide * part); g.lineTo(long, long * wide * part); g.fill();
+    }
+  }
+});
+/** The soft ring of light that runs out from the burst. */
+const ripple = (c) => sprite(`ripple${c}`, 192, (g, n) => {
+  round(g, 96, 96, 96, [[0, rgba(c, 0)], [0.62, rgba(c, 0)], [0.84, rgba(c, 0.55)], [0.9, rgba(c, 0.3)], [1, rgba(c, 0)]]);
+  g.fillRect(0, 0, n, n);
+});
+const petal = (c) => ART.petal ?? sprite(`petal${c}`, 48, (g) => {
   const fill = g.createLinearGradient(8, 6, 38, 44);
   fill.addColorStop(0, '#ffd0d8'); fill.addColorStop(0.35, c); fill.addColorStop(1, rgba(c, 0.85));
   g.fillStyle = fill;
@@ -157,7 +185,9 @@ export function drawSmall(ctx, key, t, { from, rise, size, seed = 1, into = null
 
   const at = (v) => {
     v = clamp(v);
-    const up = way.fast ? Math.pow(v, 1.25) * 0.45 + 0.55 * (1 - Math.pow(1 - v, 1.6)) : 1 - Math.pow(1 - v, 2.1);
+    // The rocket stands in its own smoke for a moment, then goes.
+    const go = clamp((v - 0.12) / 0.88);
+    const up = way.fast ? 0.07 * soft(v / 0.12) + 0.93 * (Math.pow(go, 1.9) * 0.6 + 0.4 * soft(go)) : 1 - Math.pow(1 - v, 2.1);
     const side = lean * soft(v * 2) + Math.sin(v * Math.PI * 2 * way.swings + random(seed, 8) * 6.28) * way.sway * soft(v / 0.2);
     return [from.x + side * k, from.y - rise * up];
   };
@@ -189,7 +219,7 @@ export function drawSmall(ctx, key, t, { from, rise, size, seed = 1, into = null
       draw(i, age, x, y, (salt) => random(own, salt), age / life);
     }
   };
-  const burst = (start, x, y, count, images, { reach, width, life, turn = 0, fall = 0, grow = false, lit = true, salt = 0 }) => {
+  const burst = (start, x, y, count, images, { reach, width, life, turn = 0, fall = 0, grow = false, lit = true, salt = 0, alpha = 1 }) => {
     const age = t - start;
     if (age < 0 || age > life) return;
     const p = age / life;
@@ -198,7 +228,7 @@ export function drawSmall(ctx, key, t, { from, rise, size, seed = 1, into = null
       const angle = (i / count) * 6.283 + random(own, 3) * 0.7;
       const d = reach * k * (0.5 + 0.5 * random(own, 4)) * (1 - Math.pow(1 - p, 2.6));
       put(images[i % images.length], x + Math.cos(angle) * d, y + Math.sin(angle) * d + fall * k * age * age,
-        width * (0.6 + 0.6 * random(own, 5)) * (grow ? 1 + p * 1.2 : 1 - p * 0.5), 1 - soft((p - 0.35) / 0.65), { lit, turn });
+        width * (0.6 + 0.6 * random(own, 5)) * (grow ? 1 + p * 1.2 : 1 - p * 0.5), alpha * (1 - soft((p - 0.35) / 0.65)), { lit, turn });
     }
   };
 
@@ -227,13 +257,28 @@ export function drawSmall(ctx, key, t, { from, rise, size, seed = 1, into = null
 
   // It leaves the button.
   const foot = from.y - 6 * k;
-  if (key === 'rocket') burst(0, from.x, foot, 9, [puff('#e8ebf2')], { reach: 46, width: 46, life: 0.6, grow: true, lit: false, salt: 5 });
-  else burst(0, from.x, foot, 9, [spark(colour)], { reach: 34, width: 13, life: 0.6, salt: 5 });
-  if (flying) put(halo(colour), x, y, width * 3.4, glow);
+  if (key === 'rocket') {
+    burst(0, from.x, foot, 12, [puff('#eef0f5'), puff('#c9ceda')], { alpha: 0.6, reach: 84, width: 46, life: 1.5, grow: true, lit: false, salt: 5 });
+    burst(0.2, from.x, foot, 9, [puff('#ffffff'), puff('#d5d9e3')], { alpha: 0.55, reach: 50, width: 34, life: 1.2, grow: true, lit: false, salt: 31 });
+  } else burst(0, from.x, foot, 14, [spark(colour), glint(colour)], { reach: 44, width: 16, life: 0.7, salt: 5 });
+  if (flying) {
+    put(halo(colour), x, y, width * 3.6, glow);
+    const shimmer = 0.75 + 0.25 * Math.sin(t * 5);
+    put(rays(colour), x, y, width * (2.3 + 0.2 * Math.sin(t * 3.3)), glow * shimmer * soft(u / 0.18), { turn: t * 0.7, lit: true });
+  }
 
   (EFFECT[key] ?? shine(colour))({ ctx, k, t, x, y, fade: glow, put, trail, from, foot });
 
-  if (flying) drawIcon(key, { k, t, u, x, y, width, fade, seed, put });
+  if (flying) {
+    drawIcon(key, { k, t, u, x, y, width, fade, seed, put });
+    // Light catches it, now here, now there.
+    for (let i = 0; i < 2; i++) {
+      const beat = t / 0.62 + i * 0.5;
+      const which = seed + Math.floor(beat) * 5.1 + i;
+      put(glint('#fff3c4'), x + (random(which, 11) - 0.5) * width * 0.62 * k, y + (random(which, 12) - 0.55) * width * 0.62 * k,
+        30 * Math.sin((beat % 1) * Math.PI), glow, { lit: true, turn: beat * 0.6 });
+    }
+  }
 
   if (into) {
     burst(TURN * climb + DROP_S, into.x, into.y, 10, [spark(colour), glint(colour)], { reach: 30, width: 12, life: 0.5, salt: 90 });
@@ -244,8 +289,11 @@ export function drawSmall(ctx, key, t, { from, rise, size, seed = 1, into = null
   const top = climb * 0.9;
   const age = t - top;
   if (age < 0) return;
-  put(halo(colour), ex, ey, 150 + age * 160, 1.3 * (1 - soft(age / 0.5)));
-  burst(top, ex, ey, 16, [spark(colour), glint(colour)], { reach: 58, width: 17, life: 0.7, salt: 90 });
+  put(halo(colour), ex, ey, 170 + age * 200, 1.5 * (1 - soft(age / 0.55)));
+  put(rays(colour), ex, ey, 120 + 220 * soft(age / 0.4), 1.4 * (1 - soft(age / 0.55)), { turn: age * 1.2, lit: true });
+  const wide = clamp(age / 0.55);
+  put(ripple(colour), ex, ey, 40 + 190 * (1 - (1 - wide) ** 3), 1 - wide, { lit: true });
+  burst(top, ex, ey, 24, [spark(colour), glint(colour), spark('#ffffff')], { reach: 84, width: 20, life: 0.8, salt: 90 });
   const bits = FINALE[key];
   if (bits) scatter(bits, { k, age, seed, put, x: ex, y: ey, life: Math.min(1.25, (SETTLE - 0.9) * climb) });
 }
@@ -366,7 +414,7 @@ const EFFECT = {
 /** The icon itself: it leans into its swing, and the round ones turn. */
 function drawIcon(key, { k, t, u, x, y, width, fade, seed, put }) {
   const lean = key === 'maple' ? Math.sin(u * 9) * 0.42
-    : key === 'wave' ? Math.sin(u * 13) * 0.2
+    : key === 'wave' ? Math.sin(u * 9) * 0.1
       : key === 'rocket' ? Math.sin(u * 5) * 0.05
         : Math.sin(u * 6.28 + seed) * 0.13;
   /** A small moon round the Earth: behind it on the way back, in front on the way over. */
@@ -392,8 +440,8 @@ function turned(key, t) {
   easel ??= document.createElement('canvas');
   if (easel.width !== cell) easel.width = easel.height = cell;
   const g = easel.getContext('2d');
-  const { views, rate, swing, beat = 3.4 } = TURNS[key];
-  const at = swing ? views + swing * Math.sin(t * beat) : t * rate;
+  const { views, rate, swing, once, beat = 3.4 } = TURNS[key];
+  const at = once ? (views - 1.001) * soft(t / once) : swing ? views + swing * Math.sin(t * beat) : t * rate;
   const paint = (n, alpha) => {
     n %= views;
     g.globalAlpha = alpha;
@@ -464,7 +512,8 @@ export function flySmall(canvas, key, opts = {}) {
     air.frame = requestAnimationFrame(frame);
   };
 
-  loadSmallArt().then(() => {
+  // The still picture stands in when the sheet is slow.
+  Promise.all([loadSmallArt(), Promise.race([loadOne(key), new Promise((r) => setTimeout(r, 900))])]).then(() => {
     if (!gift.finish) return;
     air.gifts.push(gift);
     if (air.gifts.length > MOST) land(air.gifts[0]);
@@ -531,7 +580,7 @@ export function flyInto(canvas, key, { target, light = false, onLand }) {
 /** Where a gift flies on a picture `w` by `h`: how big, from where and how far up. */
 export function smallPlace(w, h, from) {
   // A live's small card in the feed gets a smaller icon than the whole screen.
-  const size = clamp(Math.min(w, h) * 0.17, 40, 66);
+  const size = clamp(Math.min(w, h) * 0.22, 46, 86);
   const edge = size * 0.9;
   const x = clamp(from ? from.x : w - 42, edge, Math.max(edge, w - edge * 0.6));
   const y = clamp(from ? from.y : h, h * 0.5, h + size * 0.4);

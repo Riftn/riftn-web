@@ -945,8 +945,6 @@ export const ht = {
     moreB6Desc: 'Deplwaye ajan ki aji sou non ou, ak yon sifas rapid pou jwenn dirèkteman nan asistan an ak yon kesyon.',
     moreB7: 'Karyè:',
     moreB7Desc: 'Ouvè wòl sou ekip Riftn la, ki nan lis nan app a olye ke sou yon sit karyè separe.',
-    moreB8: 'Trase Prim:',
-    moreB8Desc: 'Riftn te kouri trase pri depi raffle kay la nan $ 1,000,000 an 2022; moun aktyèl yo ap viv nan riftn.com/raffle.',
     labelScheduleLive: 'Pwograme yon etap oswa kouran:',
     uploadScheduleLive: 'Etap ak livestreams ka pwograme nan menm konpozitè a ou poste soti nan, se konsa anons la, kat la pataje ak rapèl yo mete kanpe nan yon sèl etap.',
     profileB7: 'Tab aterisaj ou:',

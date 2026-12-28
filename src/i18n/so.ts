@@ -689,8 +689,6 @@ export const so = {
     moreB6Desc: 'U dir wakiilo ku dhaqma magacaaga, iyo dusha degdega ah si aad si toos ah ugu hesho kaaliyaha su \'aal.',
     moreB7: 'Xirfadaha:',
     moreB7Desc: 'Doorka furan ee kooxda Riftn, oo ku qoran barnaamijka halkii laga heli lahaa goob shaqo oo gooni ah.',
-    moreB8: 'Abaalmarinta Draws:',
-    moreB8Desc: 'Riftn waxay ku guuleysatay abaalmarinta tan iyo $ 1,000,000 raafle guriga sanadka 2022; kuwa hadda jira waxay ku nool yihiin riftn.com/raffle.',
     badgeNone: 'Calaamad la \'aan',
     badgeCrab: 'Calaamadda Crab',
     badgeLobster: 'Calaamadda Ghost Lobster',
