@@ -73,7 +73,7 @@ export function ChessBoard2D({
   return (
     <div className="relative w-full select-none" style={{ maxWidth: 'min(100%, 560px)' }}>
       <div
-        className="grid aspect-square w-full grid-cols-8 overflow-hidden rounded-xl shadow-lg ring-1 ring-black/40"
+        className="grid aspect-square w-full grid-cols-8 grid-rows-[repeat(8,minmax(0,1fr))] overflow-hidden rounded-xl shadow-lg ring-1 ring-black/40"
         role="grid"
         aria-label={t('games.chess.boardLabel', { defaultValue: 'Chess board' })}
       >

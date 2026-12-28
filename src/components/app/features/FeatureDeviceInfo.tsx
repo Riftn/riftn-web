@@ -57,7 +57,7 @@ function show(value: unknown): string {
 export function FeatureDeviceInfo({ featureId }: { featureId: string }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
-  const { data, isLoading, error, refetch } = useFeatureDeviceInfo(featureId, open);
+  const { data, isLoading, isLoadingError, refetch } = useFeatureDeviceInfo(featureId, open);
 
   const rows = data
     ? [
@@ -85,7 +85,7 @@ export function FeatureDeviceInfo({ featureId }: { featureId: string }) {
         <div className="border-t border-white/10 px-2.5 py-2">
           {isLoading ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin text-zinc-400" />
-          ) : error ? (
+          ) : isLoadingError ? (
             <LoadFailed onRetry={refetch} />
           ) : !data ? (
             <p className="text-zinc-500">{t('features.deviceInfoNone', 'No device info for this request')}</p>

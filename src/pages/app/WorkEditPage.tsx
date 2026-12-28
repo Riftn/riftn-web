@@ -79,7 +79,7 @@ export default function WorkEditPage() {
   if (isLoading || authLoading) {
     return <PageBusy />;
   }
-  if (isError && !job) return frame(<LoadFailed onRetry={refetch} size="section" />);
+  if (isError && !job) return frame(<LoadFailed icon="bounties" onRetry={refetch} size="section" />);
   if (!job) return frame(<PageEmpty icon="bounties" title={t('work.bountyNotFound')} />);
 
   const isPoster = !!walletAddress && walletAddress.toLowerCase() === job.poster_address.toLowerCase();
@@ -94,7 +94,7 @@ export default function WorkEditPage() {
             : t('work.statusNotEditable', { status: t(statusLabelKey(job.status)) })}
         action={!walletAddress
           ? <KitButton onClick={() => openLoginModal()}>{t('work.signIn')}</KitButton>
-          : <KitButton variant="quiet" onClick={() => navigate(bountyPath(job))}>{t('work.backToBounty')}</KitButton>}
+          : <KitButton onClick={() => navigate(bountyPath(job))}>{t('work.backToBounty')}</KitButton>}
       />,
     );
   }
@@ -223,7 +223,7 @@ export default function WorkEditPage() {
   );
 }
 
-const inputCls = 'w-full px-3 py-2.5 rounded-lg bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none';
+const inputCls = 'w-full px-3 py-2.5 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none';
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (

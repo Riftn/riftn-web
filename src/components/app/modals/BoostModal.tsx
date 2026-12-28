@@ -67,7 +67,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
   const { t, i18n } = useTranslation();
   const { walletAddress } = useAuth();
   // A teammate can change the allowance while this dialog is closed.
-  const { data: status, isLoading, isError, refetch } = useSuperpowers(open, 0);
+  const { data: status, isLoading, isLoadingError, refetch } = useSuperpowers(open, 0);
   const { data: ladder } = useSuperpowerLadder();
   const bookBoost = useBookBoost();
 
@@ -204,7 +204,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
     <>
     <Drawer open={open && !buyOpen} onOpenChange={onOpenChange}>
       <DrawerContent scrollable column glass className="px-4 pb-6">
-        <DrawerHeader className="pl-0 pb-2 text-left">
+        <DrawerHeader className="pl-0 pb-2">
           <DrawerTitle className="text-white text-lg flex items-center gap-2">
             <ThemedIcon icon="superpowers" alt="" className="w-8 h-8 object-contain" />
             {t('superpowers.title')}
@@ -213,10 +213,10 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
 
         {isLoading ? (
           <PageRowsLoading rows={4} className="py-3" />
-        ) : isError ? (
+        ) : isLoadingError ? (
           // A failed request is not the same as no badge. Telling a Megalodon to
           // go and stake because the API blipped is worse than saying nothing.
-          <LoadFailed onRetry={refetch} size="drawer" />
+          <LoadFailed icon="superpowers" onRetry={refetch} size="drawer" />
         ) : !status?.tier ? (
           <div className="flex flex-col gap-4 py-4 text-center">
             <ThemedIcon icon="lock" alt="" className="w-12 h-12 mx-auto object-contain opacity-70" />

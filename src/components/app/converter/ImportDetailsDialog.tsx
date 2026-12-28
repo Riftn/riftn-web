@@ -43,7 +43,13 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { previewImport, type ImportPreview } from '@/lib/api/dehub/youtube-import';
 import type { MediaKind } from '@/lib/converter-sources';
+import { cn } from '@/lib/utils';
 import { StatusNote } from '@/components/app/StatusNote';
+
+const choiceChip = (chosen: boolean) => cn(
+  'inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors',
+  chosen ? 'border-white bg-white text-black' : 'border-white/10 bg-white/5 text-zinc-300',
+);
 
 export interface ImportDetails {
   name: string;
@@ -167,23 +173,23 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
             <div className="flex items-center gap-2">
               <RotateCw className="h-4 w-4 text-zinc-400" aria-hidden="true" />
               {([0, 90, 180, 270] as const).map(degrees => (
-                <Button key={degrees} type="button" variant={rotation === degrees ? 'glass' : 'ghost'} aria-pressed={rotation === degrees} onClick={() => setRotation(degrees)}>
+                <button key={degrees} type="button" aria-pressed={rotation === degrees} onClick={() => setRotation(degrees)} className={choiceChip(rotation === degrees)}>
                   {degrees}°
-                </Button>
+                </button>
               ))}
             </div>
           )}
 
           {mediaKind === 'video' && (
             <div className="flex flex-wrap items-center gap-2">
-              <Button type="button" variant={removeAudio ? 'ghost' : 'glass'} aria-pressed={!removeAudio} onClick={() => setRemoveAudio(false)}>
+              <button type="button" aria-pressed={!removeAudio} onClick={() => setRemoveAudio(false)} className={choiceChip(!removeAudio)}>
                 <Volume2 className="h-4 w-4" aria-hidden="true" />
                 {t('converter.keepSound')}
-              </Button>
-              <Button type="button" variant={removeAudio ? 'glass' : 'ghost'} aria-pressed={removeAudio} onClick={() => setRemoveAudio(true)}>
+              </button>
+              <button type="button" aria-pressed={removeAudio} onClick={() => setRemoveAudio(true)} className={choiceChip(removeAudio)}>
                 <VolumeX className="h-4 w-4" aria-hidden="true" />
                 {t('converter.removeSound')}
-              </Button>
+              </button>
             </div>
           )}
 

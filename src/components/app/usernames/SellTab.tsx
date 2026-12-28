@@ -95,7 +95,7 @@ export function SellTab({ username: selectedUsername, onUsernameChange }: Props 
     return <PageRowsLoading rows={4} />;
   }
 
-  if (isError && !mine) return <LoadFailed onRetry={refetch} size="section" />;
+  if (isError && !mine) return <LoadFailed icon="usernames" onRetry={refetch} size="section" />;
 
   if (!mine?.currentUsername) {
     return (

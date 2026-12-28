@@ -190,7 +190,7 @@ function MemberRow({
           </BadgedName>
           {roleIcon}
           {member.custom_title && (
-            <span className="text-xs text-zinc-400 px-1.5 py-0.5 rounded-full bg-white/[0.08] flex-shrink-0">
+            <span className="text-xs text-zinc-400 flex-shrink-0">
               {member.custom_title}
             </span>
           )}
@@ -282,7 +282,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
   const abilities = useCommunityAbilities(community, membership);
   const canRestrict = abilities.can('restrict_members');
 
-  const { data: members = [], isLoading, isError, refetch } = useCommunityMembers(community.id);
+  const { data: members = [], isLoading, isLoadingError, refetch } = useCommunityMembers(community.id);
   const { data: pending = [] } = usePendingCommunityMembers(canRestrict ? community.id : undefined);
   const { data: banned = [] } = useBannedCommunityMembers(canRestrict ? community.id : undefined);
 
@@ -385,8 +385,8 @@ export function MembersTab({ community, membership }: MembersTabProps) {
                   </div>
                 ))}
               </div>
-            ) : isError && !members.length ? (
-              <LoadFailed onRetry={refetch} size="section" />
+            ) : isLoadingError && !members.length ? (
+              <LoadFailed icon="communities" onRetry={refetch} size="section" />
             ) : shown.length === 0 ? (
               <AppState
                 icon={narrowed ? 'search' : 'accounts'}

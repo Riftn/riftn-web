@@ -6,12 +6,13 @@
  * It looks the same in every theme, so the pet is recognisably its streamer's
  * wherever it shows.
  */
-import { lazy, Suspense, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useState, type CSSProperties, type RefObject } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import '@/styles/stream-pet.css';
 import { PET_STAGES, type PetColor, type PetLook, type PetMood, type PetStage } from '@/lib/api/dehub/stream-pet';
 import { cn } from '@/lib/utils';
 import { petArt } from './pet-art';
+import type { PetLegs } from './PetAlive';
 import { petFaces } from './pet-rigs';
 
 // Without its code the still picture is the pet, so a failed load is no error.
@@ -40,11 +41,13 @@ interface Props {
   alive?: boolean;
   /** Turn it to look left, whichever way it was painted. */
   lookLeft?: boolean;
+  /** How its legs are going while it walks. */
+  legs?: RefObject<PetLegs>;
   className?: string;
   title?: string;
 }
 
-export function PetSprite({ look, color, stage, mood, size = 96, chomp = 0, fit = false, alive = false, lookLeft = false, className, title }: Props) {
+export function PetSprite({ look, color, stage, mood, size = 96, chomp = 0, fit = false, alive = false, lookLeft = false, legs, className, title }: Props) {
   const reduceMotion = useReducedMotion();
   const [painted, setPainted] = useState(false);
   const egg = stage === 'egg' || mood === 'egg';
@@ -74,7 +77,7 @@ export function PetSprite({ look, color, stage, mood, size = 96, chomp = 0, fit 
         <img src={petArt(look, color, index, badge ? 'small' : asleep ? 'asleep' : 'full')} alt="" draggable={false} decoding="async" className="stream-pet-art" />
         {moves && (
           <Suspense fallback={null}>
-            <PetAlive look={look} color={color} stage={index} asleep={asleep} size={(size as number) * scale} onPainted={setPainted} />
+            <PetAlive look={look} color={color} stage={index} asleep={asleep} size={(size as number) * scale} legs={legs} onPainted={setPainted} />
           </Suspense>
         )}
       </span>

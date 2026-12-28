@@ -1029,7 +1029,7 @@ function PlaylistsTabPanel({ profileAddress, isOwnProfile }: { profileAddress: s
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { data: playlists = [], isLoading, isError, refetch } = usePublicPlaylists(profileAddress);
+  const { data: playlists = [], isLoading, isLoadingError, refetch } = usePublicPlaylists(profileAddress);
   const linkedId = searchParams.get('playlist');
   const [localId, setLocalId] = useState<string | null>(null);
   const openId = linkedId || localId;
@@ -1064,7 +1064,7 @@ function PlaylistsTabPanel({ profileAddress, isOwnProfile }: { profileAddress: s
     );
   }
 
-  if (isError && !playlists.length) return <LoadFailed onRetry={refetch} size="section" />;
+  if (isLoadingError && !playlists.length) return <LoadFailed icon="bookmarks" onRetry={refetch} size="section" />;
 
   if (playlists.length === 0 && !isOwnProfile) {
     return (
@@ -1218,7 +1218,7 @@ function PlaylistPostsPanel({
         </AlertDialog>
       )}
 
-      {isOwnProfile && query.isSuccess && <PlaylistAudioUpload key={playlistId} playlistId={playlistId} />}
+      {isOwnProfile && query.data && <PlaylistAudioUpload key={playlistId} playlistId={playlistId} />}
       {/* Music to the corner player, videos one after another (lib/playlist-play). */}
       <PlaylistPlayButtons posts={items} loadAll={() => loadAllPublicPlaylistItems(profileAddress.toLowerCase(), playlistId)} />
 
@@ -1300,7 +1300,7 @@ function ReactionsTabPanel({ kind, profileAddress, isOwnProfile }: { kind: 'like
 
   if (query.isLoadingError) {
     // Only an answer from the server means private: no internet says nothing about it.
-    if (!isMissing(query.error)) return <LoadFailed onRetry={query.refetch} size="section" />;
+    if (!isMissing(query.error)) return <LoadFailed icon="posts" onRetry={query.refetch} size="section" />;
     return <AppState icon="lock" title={(kind === 'likes' ? t('profile.likedPosts.privateTitle') : t('profile.dislikes.privateTitle'))} size="section" />;
   }
 
@@ -1365,7 +1365,7 @@ function PinnedTabPanel({ profileAddress }: { profileAddress: string }) {
     );
   }
 
-  if (isError && !data) return <LoadFailed onRetry={refetch} size="section" />;
+  if (isError && !data) return <LoadFailed icon="pinned" onRetry={refetch} size="section" />;
 
   if (pins.length === 0) {
     return (
@@ -1512,7 +1512,7 @@ function ThreadUnavailableRow({ text }: { text: string }) {
       <div className="w-9 h-9 rounded-md bg-white/[0.05] shrink-0 flex items-center justify-center">
         <MessageSquare className="w-4 h-4 text-zinc-600" />
       </div>
-      <p className="text-sm text-zinc-500 italic">{text}</p>
+      <p className="text-sm text-zinc-500">{text}</p>
     </div>
   );
 }
@@ -1733,7 +1733,7 @@ const CommentCard = React.memo(walledRow(function CommentCard({ comment, parentP
               <input
                 value={editText}
                 onChange={(e) => setEditText(e.target.value)}
-                className="flex-1 bg-zinc-800 text-white text-sm rounded-lg px-3 py-1.5 border border-zinc-700 focus:outline-none"
+                className="flex-1 bg-zinc-800 text-white text-sm rounded-xl px-3 py-1.5 border border-zinc-700 focus:outline-none"
                 autoFocus
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleEdit();

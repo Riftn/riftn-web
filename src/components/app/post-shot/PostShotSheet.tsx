@@ -52,8 +52,8 @@ export default function PostShotSheet() {
   return phone ? (
     <Drawer open={!!request} onOpenChange={onOpenChange}>
       <DrawerContent scrollable column glass data-post-shot data-no-navigate className="px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-        <DrawerHeader className="px-0 pb-4 pt-3 text-left">
-          <DrawerTitle className="text-left text-[17px] font-bold">{title}</DrawerTitle>
+        <DrawerHeader className="px-0 pb-4 pt-3">
+          <DrawerTitle className="text-[17px] font-bold">{title}</DrawerTitle>
         </DrawerHeader>
         {body}
       </DrawerContent>

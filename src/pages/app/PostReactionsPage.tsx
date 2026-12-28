@@ -2,6 +2,7 @@
  * /app/post/:postId/reactions — every reaction to a Riftn video: recorded
  * reaction posts and live streams that put it on screen. Newest first.
  */
+import { shortDay } from '@/lib/short-date';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
@@ -41,7 +42,7 @@ function ReactionRow({ link }: { link: RemixLink }) {
         <div className="min-w-0 flex-1">
           <p className="line-clamp-2 text-sm font-medium text-white">{post?.name || t('reactions.untitled', 'Reaction')}</p>
           <p className="mt-1 truncate text-[13px] text-zinc-400">
-            {[name, new Date(link.createdAt).toLocaleDateString(), live && !link.active && t('reactions.wasLive', 'Was live')].filter(Boolean).join(' · ')}
+            {[name, shortDay(link.createdAt), live && !link.active && t('reactions.wasLive', 'Was live')].filter(Boolean).join(' · ')}
           </p>
         </div>
       </Link>
@@ -108,7 +109,7 @@ export default function PostReactionsPage() {
           {reactions.isLoading ? (
             <PageRowsLoading rows={4} className="p-3" />
           ) : reactions.isLoadingError ? (
-            <LoadFailed onRetry={reactions.refetch} size="section" />
+            <LoadFailed icon="posts" onRetry={reactions.refetch} size="section" />
           ) : rows.length === 0 ? (
             <PageEmpty icon="videos" title={t('reactions.empty', 'No reactions yet.')} />
           ) : (

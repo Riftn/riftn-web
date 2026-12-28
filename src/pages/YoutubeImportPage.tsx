@@ -443,14 +443,12 @@ function ConverterSession() {
           {/* The list of sources, spelled out rather than described.
               "Paste a link from a supported platform" makes a creator guess
               and then test; twenty-one names answer it at a glance, and this
-              is the one place the answer belongs. Chips rather than a comma
-              run because the eye finds a name in a grid faster than in a
-              sentence, and the row wraps to three or four lines at most. */}
-          <div className="flex flex-wrap gap-1.5">
+              is the one place the answer belongs. */}
+          <div className="flex flex-wrap gap-x-3 gap-y-1">
             {CONVERTER_SOURCES.map(source => (
               <span
                 key={source.id}
-                className="rounded-md bg-white/5 px-2 py-0.5 text-[11px] leading-5 text-zinc-400"
+                className="text-xs leading-5 text-zinc-400"
               >
                 {source.label}
               </span>
@@ -697,6 +695,11 @@ const ImportQueue = memo(function ImportQueue({
                     {job.state === 'completed' && tokenId && (
                       <Link to={`/app/post/${tokenId}`} className="text-xs text-white underline">
                         {t('converter.viewPost')}
+                      </Link>
+                    )}
+                    {job.state === 'completed' && tokenId && (
+                      <Link to={`/app/post/${tokenId}/info`} className="text-xs text-white underline">
+                        {t('postInfo.mintPost')}
                       </Link>
                     )}
                     {job.state === 'failed' && job.url && (previous.has(id) ? (

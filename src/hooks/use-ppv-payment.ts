@@ -107,7 +107,7 @@ export function usePPVPayment({
     }
 
     if (price <= 0) {
-      toast.error(_copy("copy.746c520a928e", { defaultValue: "Invalid PPV price" }));
+      toast.error(_copy("copy.746c520a928e", { defaultValue: "Enter a valid pay-per-view price" }));
       return;
     }
 

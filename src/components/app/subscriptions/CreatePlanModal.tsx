@@ -128,7 +128,7 @@ export function CreatePlanModal({ open, onOpenChange, onCreated }: CreatePlanMod
         column
         className="text-white h-[85dvh] max-h-[85dvh] overflow-hidden flex flex-col px-4 pb-6"
       >
-        <DrawerHeader className="relative pb-4 border-b border-white/10 shrink-0 px-0 text-left">
+        <DrawerHeader className="relative pb-4 shrink-0 px-0">
           <div className="flex items-center justify-between gap-2">
             <DrawerTitle className="flex items-center gap-2 text-xl text-white">
               <Star className="w-5 h-5 text-white" />

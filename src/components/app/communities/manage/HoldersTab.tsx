@@ -120,7 +120,7 @@ export function HoldersTab({ community }: HoldersTabProps) {
             <label className="block">
               <span className="text-zinc-400 text-xs">{t('communities.holderGate.chain', { defaultValue: 'Chain' })}</span>
               <Select value={String(chainId)} onValueChange={v => setChainId(Number(v))}>
-                <SelectTrigger className="mt-1 h-9 rounded-xl border-white/10 bg-white/[0.04] text-sm text-white">
+                <SelectTrigger className="mt-1 h-9 rounded-xl border-white/10 bg-white/5 text-sm text-white">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -138,7 +138,7 @@ export function HoldersTab({ community }: HoldersTabProps) {
                   aria-pressed={useDehub}
                   type="button"
                   onClick={() => setUseDehub(true)}
-                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs ${useDehub ? 'border-white bg-white text-black' : 'border-white/10 bg-white/[0.04] text-zinc-300'}`}
+                  className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs ${useDehub ? 'border-white bg-white text-black' : 'border-white/10 bg-white/5 text-zinc-300'}`}
                 >
                   <img src={dehubCoin} alt="" className="w-4 h-4" />
                   {t('communities.holderGate.dehubTokens', { defaultValue: 'Riftn tokens' })}
@@ -147,7 +147,7 @@ export function HoldersTab({ community }: HoldersTabProps) {
                   aria-pressed={!useDehub}
                   type="button"
                   onClick={() => setUseDehub(false)}
-                  className={`rounded-xl border px-3 py-1.5 text-xs ${!useDehub ? 'border-white bg-white text-black' : 'border-white/10 bg-white/[0.04] text-zinc-300'}`}
+                  className={`rounded-xl border px-3 py-1.5 text-xs ${!useDehub ? 'border-white bg-white text-black' : 'border-white/10 bg-white/5 text-zinc-300'}`}
                 >
                   {t('communities.holderGate.otherToken', { defaultValue: 'Another token' })}
                 </button>
@@ -180,7 +180,7 @@ export function HoldersTab({ community }: HoldersTabProps) {
                 value={min}
                 onChange={e => setMin(e.target.value.replace(/[^0-9.]/g, ''))}
                 inputMode="decimal"
-                className="mt-1 h-9 rounded-xl border-white/10 bg-white/[0.04] text-sm text-white"
+                className="mt-1 h-9 rounded-xl border-white/10 bg-white/5 text-sm text-white"
               />
             </label>
 

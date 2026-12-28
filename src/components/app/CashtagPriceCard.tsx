@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/short-date';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useState, lazy, Suspense } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -387,7 +388,7 @@ export function CashtagPriceCard({ pair, symbol, cmcData }: CashtagPriceCardProp
                   <StatRow label={_copy("copy.c78ffe195710", { defaultValue: "Platform" })} value={`${cmcData.platform.name} (${cmcData.platform.symbol})`} />
                 )}
                 {cmcData?.dateAdded && (
-                  <StatRow label={_copy("copy.d582e0b1b245", { defaultValue: "CMC listed" })} value={new Date(cmcData.dateAdded).toLocaleDateString()} />
+                  <StatRow label={_copy("copy.d582e0b1b245", { defaultValue: "CMC listed" })} value={shortDay(cmcData.dateAdded)} />
                 )}
               </div>
 
@@ -403,17 +404,10 @@ export function CashtagPriceCard({ pair, symbol, cmcData }: CashtagPriceCardProp
               {cmcData?.tags && cmcData.tags.length > 0 && (
                 <div className="px-4 py-3 border-b border-zinc-700/30">
                   <p className="text-zinc-500 text-xs mb-2">{_copy("copy.1331275bc537", { defaultValue: "Tags" })}</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {cmcData.tags.slice(0, 10).map((tag) => (
-                      <span key={tag} className="text-[11px] px-2 py-0.5 rounded-lg bg-zinc-700/50 text-zinc-300">
-                        {tag}
-                      </span>
-                    ))}
-                    {cmcData.tags.length > 10 && (
-                      <span className="text-[11px] px-2 py-0.5 rounded-lg bg-zinc-700/50 text-zinc-400">
-                        {_copy("copy.a40947644c97", { defaultValue: "+{{value1}} more", value1: cmcData.tags.length - 10 })}</span>
-                    )}
-                  </div>
+                  <p className="text-xs leading-relaxed text-zinc-400">
+                    {cmcData.tags.slice(0, 10).join(' · ')}
+                    {cmcData.tags.length > 10 && ` · ${_copy("copy.a40947644c97", { defaultValue: "+{{value1}} more", value1: cmcData.tags.length - 10 })}`}
+                  </p>
                 </div>
               )}
 

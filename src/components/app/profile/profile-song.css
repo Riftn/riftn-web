@@ -29,17 +29,6 @@
 @media (min-width: 768px) {
   [data-profile-song] .ps-main { padding-right: 10px; }
 }
-[data-profile-song] .ps-art {
-  width: 38px;
-  height: 38px;
-  flex: none;
-  border-radius: 9px;
-  object-fit: cover;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--kit-square-bg);
-}
 [data-profile-song] .ps-btn {
   width: 26px;
   height: 26px;

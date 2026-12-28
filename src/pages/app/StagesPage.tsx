@@ -133,7 +133,7 @@ const ScheduledStageCard = walledRow(function ScheduledStageCard({
 
       <div className="relative p-4 flex flex-col flex-1">
         <div className="flex items-center justify-between mb-3">
-          <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/10">
+          <div className="flex items-center gap-1.5">
             <CalendarDays className="w-3 h-3 text-zinc-300" />
             <span className="text-zinc-300 text-xs font-medium">
               {isOverdue || !countdown ? t('stages.startingSoon') : t('whenSheet.startsIn', { defaultValue: 'Starts in {{time}}', time: countdown })}
@@ -348,7 +348,7 @@ const LiveStageCard = walledRow(function LiveStageCard({
     )}>
       {!colourful && liveBadge}
       {space.entry_locked && <StatusWord>{stageRoomLabel(t, 'entryLocked')}</StatusWord>}
-      {space.topic && <span className="rounded-md bg-foreground/10 px-1.5 py-0.5">{stageTopicLabel(t, space.topic)}</span>}
+      {space.topic && <span>{stageTopicLabel(t, space.topic)}</span>}
       {!separateAudience && audienceLabel}
       {!separateAudience && faces}
     </div>
@@ -633,7 +633,7 @@ export default function StagesPage() {
 
     if (!hasAny && listsLoading) return <PageRowsLoading rows={4} />;
     if (!hasAny && liveFailed) {
-      return <><div data-page-bento data-kit-section className="bg-zinc-900"><LoadFailed onRetry={refreshSpaces} size="section" /></div>{recentRecordings}</>;
+      return <><div data-page-bento data-kit-section className="bg-zinc-900"><LoadFailed icon="stages" onRetry={refreshSpaces} size="section" /></div>{recentRecordings}</>;
     }
 
     if (!hasAny) {

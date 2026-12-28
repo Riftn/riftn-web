@@ -14,13 +14,15 @@
  */
 import { GrowingTextarea } from '@/components/ui/growing-field';
 import { ArcadeHead } from '@/components/app/arcade/ArcadeHead';
+import { GameList, arcadePane, gameRow } from '@/components/app/arcade/GameList';
+import { StatusWord } from '@/components/app/StatusWord';
 import { AppState } from '@/components/app/AppState';
 import { GameLoading } from '@/components/app/games/GameLoading';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowUp, Flag, Heart, Loader2, Mail, RotateCcw, Share2 } from 'lucide-react';
+import { ArrowUp, Flag, Heart, Loader2, RotateCcw, Share2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { askConfirm } from '@/lib/ask';
 import { SEOHead } from '@/components/SEOHead';
@@ -33,8 +35,10 @@ import {
 } from '@/lib/api/dehub/games';
 import { personName } from '@/lib/person-name';
 import { buildAvatarUrl } from '@/lib/media-url';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { isMissing } from '@/lib/missing';
 import { pollLoaded } from '@/lib/poll-loaded';
 
 const PAGE_URL = 'https://riftn.com/arcade/gratitude';
@@ -127,7 +131,7 @@ function Rules() {
     t('games.gratitude.rule4', { defaultValue: 'Run out of ideas before your turn time is up and they win.' }),
   ];
   return (
-    <div className="rounded-2xl bg-zinc-900 p-4 ring-1 ring-white/[0.06]">
+    <div {...arcadePane} className="rounded-xl bg-zinc-900 p-4">
       <p className="text-sm font-semibold text-white">{t('games.gratitude.howItWorks', { defaultValue: 'How it works' })}</p>
       <ol className="mt-2 flex flex-col gap-2">
         {rules.map((rule, i) => (
@@ -215,8 +219,15 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
     }
   }, [id, queryClient, refetch, wallet]);
 
-  if (error) {
-    return <div data-empty-panes><AppState icon="arcade" title={t('games.gratitude.notFound', { defaultValue: 'This game could not be found. Only its two players can open it.' })} /></div>;
+  // One missed refresh must not take the board away.
+  if (error && !game) {
+    return (
+      <div data-empty-panes>
+        {isMissing(error)
+          ? <AppState icon="arcade" title={t('games.gratitude.notFound', { defaultValue: 'This game could not be found. Only its two players can open it.' })} />
+          : <LoadFailed icon="arcade" size="page" onRetry={refetch} />}
+      </div>
+    );
   }
   if (!game) return <GameLoading board="h-[560px]" side />;
 
@@ -250,11 +261,8 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
       ? t('games.gratitude.statusInvited', { defaultValue: '{{name}} wants to swap what you are grateful for, {{days}} days a turn.', name: nameOf(game.createdBy), days: game.daysPerTurn })
       : t('games.gratitude.statusWaiting', { defaultValue: 'Waiting for your invite to be accepted.' });
   } else if (game.status === 'active') {
-    status = game.yourTurn
-      ? t('games.gratitude.statusYourTurn', { defaultValue: 'Your turn. {{time}} left.', time: clock })
-      : game.vsComputer
-        ? t('games.gratitude.statusComputerTurn', { defaultValue: 'The computer is writing…' })
-        : t('games.gratitude.statusTheirTurn', { defaultValue: '{{name}} is writing. {{time}} left.', name: nameOf(game.turn), time: clock });
+    // Whose turn it is stands beside the name, above the lines.
+    status = t('games.gratitude.lineCount', { defaultValue: '{{n}} so far', n: formatCount(game.lineCount) });
   } else if (game.status === 'finished') {
     const youWon = game.winner?.address === wallet;
     const reason = game.endReason === 'gave_up'
@@ -270,11 +278,10 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
   const canAccept = game.status === 'pending' && !!wallet && wallet !== game.createdBy?.address && (!game.invitee || game.invitee.address === wallet);
   const canCancel = game.status === 'pending' && wallet === game.createdBy?.address;
   const playing = game.status === 'active' && !!game.you;
-  const button = 'flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold disabled:opacity-50';
 
   return (
-    <div className="flex flex-col gap-4 md:flex-row md:items-start">
-      <div className="flex min-w-0 flex-1 flex-col rounded-2xl bg-zinc-900 ring-1 ring-white/[0.06] md:min-h-[560px]">
+    <div data-edge-sections className="flex flex-col gap-4 md:flex-row md:items-start">
+      <div {...arcadePane} data-flush="" className="flex min-w-0 flex-1 flex-col rounded-xl bg-zinc-900 md:min-h-[560px]">
         <div className="flex items-center gap-3 border-b border-white/[0.06] px-4 py-3">
           <Face player={opponent} size="h-9 w-9" />
           <div className="min-w-0 flex-1">
@@ -282,16 +289,13 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
             <p className="text-xs text-zinc-500">{labels.subtitle(game)}</p>
           </div>
           {game.status === 'active' ? (
-            <span
-              className={game.yourTurn ? 'shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-white' : 'shrink-0 text-xs text-zinc-400'}
-              style={game.yourTurn ? { background: 'color-mix(in srgb, var(--tint-accent, rgb(161 161 170)) 34%, transparent)', boxShadow: `inset 0 0 0 1px ${ACCENT}` } : undefined}
-            >
+            <StatusWord tone={game.yourTurn ? 'wait' : 'plain'}>
               {game.yourTurn
                 ? t('games.gratitude.chipYourTurn', { defaultValue: 'Your turn · {{time}}', time: clock })
                 : game.vsComputer
                   ? t('games.gratitude.chipComputerTurn', { defaultValue: 'Its turn' })
                   : t('games.gratitude.chipTheirTurn', { defaultValue: 'Their turn · {{time}}', time: clock })}
-            </span>
+            </StatusWord>
           ) : null}
         </div>
 
@@ -332,7 +336,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
               </div>
             ) : null}
             <form
-              className="flex items-end gap-2 rounded-3xl bg-white/[0.06] p-1.5 pl-4 ring-1 ring-white/10"
+              className="flex items-end gap-2 rounded-xl bg-white/[0.06] p-1.5 pl-4 ring-1 ring-white/10"
               onSubmit={(e) => { e.preventDefault(); void send(); }}
             >
               <GrowingTextarea
@@ -355,59 +359,55 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
               </button>
             </form>
           </div>
-        ) : (
-          <p className="border-t border-white/[0.06] px-4 py-3 text-center text-xs text-zinc-500">{status}</p>
-        )}
+        ) : null}
       </div>
 
-      <div className="flex w-full flex-col gap-3 md:w-72">
-        <div className="rounded-2xl bg-zinc-900 p-4 ring-1 ring-white/[0.06]">
+      <div data-edge-sections className="flex w-full flex-col gap-3 md:w-72">
+        <div {...arcadePane} className="rounded-xl bg-zinc-900 p-4">
           <p className="text-sm font-medium text-white">{status}</p>
-          <p className="mt-1 text-xs text-zinc-500">{t('games.gratitude.lineCount', { defaultValue: '{{n}} so far', n: formatCount(game.lineCount) })}</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {canAccept ? (
               <>
-                <button type="button" disabled={busy} onClick={() => void run(() => gratitudeAction(id, 'accept'))} className={`${button} bg-white text-black`}>
+                <KitButton disabled={busy} onClick={() => void run(() => gratitudeAction(id, 'accept'))}>
                   {t('games.gratitude.accept', { defaultValue: 'Accept' })}
-                </button>
+                </KitButton>
                 {game.invitee?.address === wallet ? (
-                  <button type="button" disabled={busy} onClick={() => void run(() => gratitudeAction(id, 'decline'))} className={`${button} bg-zinc-800 text-zinc-200`}>
+                  <KitButton variant="quiet" disabled={busy} onClick={() => void run(() => gratitudeAction(id, 'decline'))}>
                     {t('games.gratitude.decline', { defaultValue: 'Decline' })}
-                  </button>
+                  </KitButton>
                 ) : null}
               </>
             ) : null}
             {canCancel ? (
-              <button type="button" disabled={busy} onClick={() => void run(() => gratitudeAction(id, 'decline'))} className={`${button} bg-zinc-800 text-zinc-200`}>
+              <KitButton variant="quiet" disabled={busy} onClick={() => void run(() => gratitudeAction(id, 'decline'))}>
                 {t('games.gratitude.cancel', { defaultValue: 'Cancel invite' })}
-              </button>
+              </KitButton>
             ) : null}
             {canCancel && !game.invitee ? (
-              <button
-                type="button"
+              <KitButton
+                variant="quiet"
                 onClick={() => share(`${PAGE_URL}?game=${id}`, t('games.gratitude.title', { defaultValue: 'Gratitude pen pals' }), t('games.linkCopied', { defaultValue: 'Link copied' }))}
-                className={`${button} bg-zinc-800 text-zinc-200`}
               >
                 <Share2 className="h-3.5 w-3.5" />{t('games.gratitude.shareInvite', { defaultValue: 'Share invite' })}
-              </button>
+              </KitButton>
             ) : null}
             {playing ? (
-              <button
-                type="button"
+              <KitButton
+                variant="quiet"
                 disabled={busy}
                 onClick={async () => {
                   if (await askConfirm(t('games.gratitude.giveUpConfirm', { defaultValue: 'Out of ideas? {{name}} wins this game.', name: opponentName }), { action: t('games.spend.giveUp'), danger: true })) void run(() => gratitudeAction(id, 'give-up'));
                 }}
-                className={`${button} bg-zinc-800 text-red-300`}
+                className="text-red-400"
               >
                 <Flag className="h-3.5 w-3.5" />{t('games.gratitude.giveUp', { defaultValue: "I'm out of ideas" })}
-              </button>
+              </KitButton>
             ) : null}
             {game.vsComputer && game.status === 'finished' && game.you ? (
-              <button type="button" disabled={replaying} onClick={() => void playAgain()} className={`${button} bg-white text-black`}>
+              <KitButton disabled={replaying} onClick={() => void playAgain()}>
                 {replaying ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
                 {t('games.gratitude.playAgain', { defaultValue: 'Play again' })}
-              </button>
+              </KitButton>
             ) : null}
           </div>
           {game.status === 'active' && !isQuick(game) ? (
@@ -426,21 +426,20 @@ function GameRow({ game, wallet }: { game: GratitudeGame; wallet: string }) {
   const { t } = useTranslation();
   const labels = useComputerLabels();
   const opponent = game.players.find((p) => p.address !== wallet) ?? (game.createdBy?.address === wallet ? game.invitee : game.createdBy);
+  // Each list is named after whose turn it is; a row only says what its list doesn't.
+  const mine = game.createdBy?.address === wallet;
+  const hot = game.status === 'pending' && !!game.invitee && !mine;
   let note = '';
-  let hot = false;
-  if (game.status === 'active') {
-    hot = game.yourTurn;
-    note = game.yourTurn ? t('games.gratitude.rowYourTurn', { defaultValue: 'Your turn' }) : t('games.gratitude.rowTheirTurn', { defaultValue: 'Their turn' });
-  } else if (game.status === 'pending') {
-    hot = game.createdBy?.address !== wallet;
-    note = hot ? t('games.gratitude.rowInvite', { defaultValue: 'Wants to play' }) : t('games.gratitude.rowSent', { defaultValue: 'Invite sent' });
+  if (game.status === 'pending') {
+    if (hot) note = t('games.gratitude.rowInvite', { defaultValue: 'Wants to play' });
+    else if (mine) note = t('games.gratitude.rowSent', { defaultValue: 'Invite sent' });
   } else if (game.status === 'finished') {
     note = game.winner?.address === wallet ? t('games.gratitude.rowWon', { defaultValue: 'You won' }) : t('games.gratitude.rowLost', { defaultValue: 'You lost' });
-  } else {
+  } else if (game.status !== 'active') {
     note = t('games.gratitude.rowClosed', { defaultValue: 'Not played' });
   }
   return (
-    <Link to={`/arcade/gratitude?game=${game.id}`} className="flex items-center gap-3 rounded-2xl bg-zinc-900 px-4 py-3 ring-1 ring-white/[0.06] transition-colors hover:ring-white/20">
+    <Link to={`/arcade/gratitude?game=${game.id}`} className={gameRow}>
       <Face player={opponent} size="h-9 w-9" />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-medium text-white">{opponent ? labels.who(game, opponent, wallet) : t('games.gratitude.anyone', { defaultValue: 'Open to anyone' })}</p>
@@ -448,12 +447,7 @@ function GameRow({ game, wallet }: { game: GratitudeGame; wallet: string }) {
           {game.lastLine ? `#${formatCount(game.lineCount)} ${game.lastLine.text}` : labels.subtitle(game)}
         </p>
       </div>
-      <span
-        className={hot ? 'shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-semibold text-white' : 'shrink-0 text-xs text-zinc-400'}
-        style={hot ? { background: 'color-mix(in srgb, var(--tint-accent, rgb(161 161 170)) 34%, transparent)', boxShadow: `inset 0 0 0 1px ${ACCENT}` } : undefined}
-      >
-        {note}
-      </span>
+      {note && <StatusWord tone={hot ? 'wait' : 'plain'}>{note}</StatusWord>}
     </Link>
   );
 }
@@ -469,7 +463,7 @@ function Lobby({ wallet }: { wallet: string }) {
   const [level, setLevel] = useState<GratitudeLevel>('normal');
   const [turnSeconds, setTurnSeconds] = useState(300);
   const [busy, setBusy] = useState(false);
-  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['gratitude-list', wallet], queryFn: gratitudeList, refetchInterval: pollLoaded(30_000) });
+  const { data, isLoading, isLoadingError, refetch } = useQuery({ queryKey: ['gratitude-list', wallet], queryFn: gratitudeList, refetchInterval: pollLoaded(30_000) });
 
   const create = async () => {
     setBusy(true);
@@ -506,9 +500,9 @@ function Lobby({ wallet }: { wallet: string }) {
 
   return (
     <div className="flex flex-col gap-4 md:flex-row md:items-start">
-      <div className="flex min-w-0 flex-1 flex-col gap-6">
-        <section className="rounded-2xl bg-zinc-900 p-4 ring-1 ring-white/[0.06]">
-          <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-white"><Mail className="h-4 w-4" />{t('games.gratitude.newGame', { defaultValue: 'New game' })}</h2>
+      <div data-edge-sections className="flex min-w-0 flex-1 flex-col gap-6">
+        <section {...arcadePane} className="rounded-xl bg-zinc-900 p-4">
+          <h2 className="mb-3 text-sm font-semibold text-white">{t('games.gratitude.newGame', { defaultValue: 'New game' })}</h2>
           <div role="tablist" className="mb-3 grid grid-cols-2 gap-1 rounded-[10px] bg-zinc-800 p-1" data-gratitude-mode>
             {(['friend', 'computer'] as const).map((m) => (
               <button
@@ -569,16 +563,13 @@ function Lobby({ wallet }: { wallet: string }) {
 
         {isLoading ? <PageRowsLoading rows={3} round className="py-2" /> : null}
         {sections.map(([title, list]) => (list.length ? (
-          <section key={title} className="flex flex-col gap-2">
-            <h2 className="text-sm font-medium text-zinc-400">{title}</h2>
-            {list.map((g) => <GameRow key={g.id} game={g} wallet={wallet} />)}
-          </section>
+          <GameList key={title} title={title}>{list.map((g) => <GameRow key={g.id} game={g} wallet={wallet} />)}</GameList>
         ) : null))}
-        {isError && !data ? <div data-scene-pane><LoadFailed onRetry={refetch} /></div> : !isLoading && !games.length && !(data?.open ?? []).length ? (
+        {isLoadingError && !data ? <div data-scene-pane><LoadFailed onRetry={refetch} /></div> : !isLoading && !games.length && !(data?.open ?? []).length ? (
           <p data-scene-pane className="py-4 text-center text-sm text-zinc-500">{t('games.gratitude.empty2', { defaultValue: 'No games yet' })}</p>
         ) : null}
       </div>
-      <div className="w-full md:w-72"><Rules /></div>
+      <div data-edge-sections className="w-full md:w-72"><Rules /></div>
     </div>
   );
 }
@@ -618,14 +609,14 @@ export default function ArcadeGratitudePage() {
         ) : wallet ? (
           <Lobby wallet={wallet} />
         ) : (
-          <div className="flex flex-col gap-4 md:flex-row md:items-start">
-            <div className="flex flex-1 flex-col items-center gap-3 rounded-2xl bg-zinc-900 px-4 py-14 text-center ring-1 ring-white/[0.06]">
+          <div data-edge-sections className="flex flex-col gap-4 md:flex-row md:items-start">
+            <div {...arcadePane} className="flex flex-1 flex-col items-center gap-3 rounded-xl bg-zinc-900 px-4 py-14 text-center">
               <p className="text-sm text-zinc-400">{t('games.signInToPlay', { defaultValue: 'Sign in to play with friends.' })}</p>
-              <button type="button" onClick={() => void connect()} className="inline-flex min-h-11 items-center justify-center rounded-[10px] bg-white px-5 text-sm font-semibold text-black">
+              <KitButton onClick={() => void connect()}>
                 {t('games.signIn', { defaultValue: 'Sign in' })}
-              </button>
+              </KitButton>
             </div>
-            <div className="w-full md:w-72"><Rules /></div>
+            <div data-edge-sections className="w-full md:w-72"><Rules /></div>
           </div>
         )}
       </div>

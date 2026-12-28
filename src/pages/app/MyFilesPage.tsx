@@ -306,7 +306,7 @@ export default function MyFilesPage() {
         {!summary || summary.files === 0 ? tx('emptyFoot') : summary.copies.making ? tx('copiesNone') : tx('copiesLine', { n: summary.copies.copies, when: relativeChecked(summary.copies.lastChecked, tx) })}
       </p>
     </div>
-  ) : (
+  ) : failed ? null : (
     <div className="h-[58px]" aria-hidden />
   );
 
@@ -534,7 +534,7 @@ export default function MyFilesPage() {
 
       <FilesSheet open={folderOpen} onOpenChange={setFolderOpen} title={tx('newFolder')}>
         <form onSubmit={(e) => { e.preventDefault(); void createFolder(); }}>
-          <input autoFocus value={folderName} onChange={(e) => setFolderName(e.target.value)} placeholder={tx('folderName')} maxLength={120} className="h-11 w-full rounded-[10px] px-3 text-[16px] text-white outline-none placeholder:text-zinc-500" style={CHIP} />
+          <input autoFocus value={folderName} onChange={(e) => setFolderName(e.target.value)} placeholder={tx('folderName')} maxLength={120} className="h-11 w-full rounded-xl px-3 text-[16px] text-white outline-none placeholder:text-zinc-500" style={CHIP} />
           <button type="submit" data-kit-button="primary" className="mt-4 w-full" disabled={!folderName.trim()}>{tx('create')}</button>
         </form>
       </FilesSheet>
@@ -561,7 +561,7 @@ export default function MyFilesPage() {
       >
         <div data-files-delete-confirm className="mt-2 flex flex-col gap-2">
           <button type="button" data-kit-button="primary" className="w-full" onClick={() => void confirmErase('erase')}>
-            <Trash2 className="mr-2 h-4 w-4" />{tx('deleteForGood')}
+            <Trash2 className="h-4 w-4" />{tx('deleteForGood')}
           </button>
           {confirmDel && !confirmDel.fromTrash ? (
             <button type="button" data-kit-button="quiet" className="w-full" onClick={() => void confirmErase('trash')}>{tx('trashInstead')}</button>
@@ -630,7 +630,7 @@ export default function MyFilesPage() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={tx('search')}
-          className="h-10 w-full rounded-[10px] px-3 text-[16px] text-white outline-none placeholder:text-zinc-500"
+          className="h-10 w-full rounded-xl px-3 text-[16px] text-white outline-none placeholder:text-zinc-500"
           style={CHIP}
         />
       ) : null}
@@ -672,7 +672,7 @@ export default function MyFilesPage() {
               {chips}
               {breadcrumb ? <div className="mt-3">{breadcrumb}</div> : null}
               {trashHead}
-              {failed ? <LoadFailed size="section" onRetry={load} /> : null}
+              {failed ? <LoadFailed icon="files" size="section" onRetry={load} /> : null}
               {withMeRows}
               {folderCards}
               {fileRows}
@@ -723,7 +723,7 @@ export default function MyFilesPage() {
               </div>
               {uploadsStrip}
               {trashHead}
-              {failed ? <LoadFailed size="section" onRetry={load} /> : null}
+              {failed ? <LoadFailed icon="files" size="section" onRetry={load} /> : null}
               {withMeRows}
               {folderCards}
               {files.length && layout === 'list' && !narrowMain ? (
@@ -1015,7 +1015,7 @@ function RenameSheet({ target, onClose, onDone }: { target: { kind: 'file' | 'fo
           onDone();
         } catch (err) { toast.error(errorText(tx, err)); }
       }}>
-        <input autoFocus value={name} onChange={(e) => setName(e.target.value)} className="h-11 w-full rounded-[10px] px-3 text-[16px] text-white outline-none" style={CHIP} />
+        <input autoFocus value={name} onChange={(e) => setName(e.target.value)} className="h-11 w-full rounded-xl px-3 text-[16px] text-white outline-none" style={CHIP} />
         <button type="submit" data-kit-button="primary" className="mt-4 w-full" disabled={!name.trim()}>{tx('save')}</button>
       </form>
     </FilesSheet>

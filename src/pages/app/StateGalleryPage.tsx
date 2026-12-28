@@ -1209,7 +1209,7 @@ function PredictionGallery() {
   return (
     <section data-prediction-gallery className="mb-5 space-y-4 rounded-2xl border border-white/10 bg-background/80 p-4">
       <h2 className="text-lg font-semibold">{_copy("copy.7ac5be993252", { defaultValue: "Prediction sharing" })}</h2>
-      <label className="block text-sm">{_copy("copy.ae3e6542a1b6", { defaultValue: "Market link" })}<textarea value={text} onChange={event => setText(event.target.value)} className="mt-2 min-h-20 w-full rounded-lg border border-white/20 bg-transparent p-3" />
+      <label className="block text-sm">{_copy("copy.ae3e6542a1b6", { defaultValue: "Market link" })}<textarea value={text} onChange={event => setText(event.target.value)} className="mt-2 min-h-20 w-full rounded-xl border border-white/20 bg-transparent p-3" />
       </label>
       <div className="grid items-start gap-5 lg:grid-cols-3">
         <div><h3>{_copy("copy.ebf12ef47cf5", { defaultValue: "Draft" })}</h3><LinkPreviews text={text} /></div>

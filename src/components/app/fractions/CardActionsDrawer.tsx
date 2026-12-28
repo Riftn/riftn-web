@@ -69,7 +69,7 @@ export function CardActionsDrawer({ card, onClose, onList, onTransfer, onOpenPos
       <DrawerContent column glass className="px-4 pb-6" data-card-actions>
         {card && (
           <>
-            <DrawerHeader className="px-0 pb-3 text-left">
+            <DrawerHeader className="px-0 pb-3">
               <DrawerTitle className="sr-only">{title}</DrawerTitle>
               <DrawerDescription className="sr-only">
                 {`${t('nftMarket.list', { defaultValue: 'List' })} · ${t('copy.dde8bef78cbb', { defaultValue: 'Transfer' })}`}

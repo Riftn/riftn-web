@@ -239,7 +239,7 @@ function SpeakerHeader({
         <span className="text-xs font-semibold text-white/90 truncate max-w-[200px]">
           {entry.label || t('stages.aiVoice')}
         </span>
-        <span className="text-[11px] px-1.5 py-0.5 rounded-md bg-white/10 text-white/70 border border-white/10">
+        <span className="text-xs text-zinc-400">
           {t("copy.11fb682be0a0", { defaultValue: "AI" })}
         </span>
         {tsButton}
@@ -604,8 +604,8 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column className="bg-black/60 backdrop-blur-[24px] backdrop-saturate-[180%] border-white/10 max-h-[92dvh] flex flex-col">
-        <DrawerHeader className="border-b-0 p-3 pb-1">
+      <DrawerContent column glass className="max-h-[92dvh] flex flex-col">
+        <DrawerHeader className="p-3 pb-1">
           <div className="flex items-center justify-between gap-2">
             <DrawerTitle className="text-white flex items-center gap-2 min-w-0">
               <span className="truncate">{t('stages.transcript')}</span>

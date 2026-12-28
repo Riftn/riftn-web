@@ -89,6 +89,28 @@ async function call<T>(body: Record<string, unknown>): Promise<T> {
   return data as T;
 }
 
+/** One line of the conversation about an app: what its owner asked, what came back. */
+export interface BuilderMessage {
+  id: string;
+  role: 'user' | 'agent' | 'log';
+  content: string;
+}
+
+/** Statuses while a build or a change is running. */
+export const BUILDER_BUSY = new Set(['queued', 'generating', 'publishing', 'updating']);
+
+/** An answer without its status emoji, link and price tag: `cost` is what stood in brackets at the end. */
+export function readBuilderAnswer(content: string): { text: string; cost: string | null; failed: boolean } {
+  const failed = content.startsWith('❌');
+  const cost = failed ? null : content.match(/\s\(([^()]*(?:\([^()]*\)[^()]*)*)\)\s*$/)?.[1] ?? null;
+  const text = (cost ? content.slice(0, content.lastIndexOf(`(${cost})`)) : content)
+    .replace(/^[✅❌]\s*/u, '')
+    .replace(/^Updated!\s*/, '')
+    .replace(/^.{0,80}? is live at https?:\/\/\S+\s*/, '')
+    .trim();
+  return { text, cost, failed };
+}
+
 export interface BuilderProjectSummary extends BuilderProject {
   prompt?: string;
   status_detail: string | null;
@@ -98,12 +120,16 @@ export interface BuilderProjectSummary extends BuilderProject {
 export const builderApi = {
   createGame: (prompt: string, model: string) => call<{ projectId: string }>({ action: "create", prompt, model }),
   editGame: (projectId: string, content: string, model: string) => call<{ ok: boolean }>({ action: "send", projectId, content, model }),
+  /** Start a new app. Private until its owner makes it public. */
+  create: (prompt: string, model?: string) => call<{ projectId: string }>({ action: 'create', prompt, ...(model ? { model } : {}) }),
+  /** Ask for a change to an app. */
+  send: (projectId: string, content: string, model?: string) => call<{ ok: boolean }>({ action: 'send', projectId, content, ...(model ? { model } : {}) }),
   remove: (projectId: string) => call<{ ok: boolean }>({ action: "remove", projectId }),
   /** Every app the signed-in wallet built, newest change first. */
   list: () => call<{ projects: BuilderProjectSummary[] }>({ action: 'list' }),
   /** The project, if the signed-in wallet owns it. Throws (404) otherwise. */
   get: (projectId: string) =>
-    call<{ project: BuilderProject; url: string | null; listing: BuilderListing | null }>({ action: 'get', projectId }),
+    call<{ project: BuilderProject; url: string | null; listing: BuilderListing | null; messages: BuilderMessage[] }>({ action: 'get', projectId }),
   versions: (projectId: string) =>
     call<{ current: number; versions: BuilderVersion[] }>({ action: 'versions', projectId }),
   restore: (projectId: string, version: number) => call<{ version: number }>({ action: 'restore', projectId, version }),

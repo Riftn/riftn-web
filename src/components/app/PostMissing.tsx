@@ -14,7 +14,7 @@ export function PostMissing({ onRetry, onHome }: {
   onHome?: () => void;
 }) {
   const { t } = useTranslation();
-  if (onRetry) return <LoadFailed onRetry={onRetry} size="page" />;
+  if (onRetry) return <LoadFailed icon="posts" onRetry={onRetry} size="page" />;
   return (
     <AppState
       icon="posts"

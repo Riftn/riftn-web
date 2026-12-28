@@ -21,6 +21,7 @@ import { TabBeam } from '@/components/app/page-kit/TabBeam';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 import { useFeedSwallowClip } from '@/hooks/use-feed-swallow-clip';
 import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -782,22 +783,13 @@ return () => rail.removeEventListener('wheel', onWheel);
           onTaken={() => data.refetchProfile?.()}
           plain={(
           <div data-scene-pane="roomy" className="flex w-full max-w-[400px] flex-col items-center gap-6">
-            <ThemedIcon icon="profile" alt="" className="w-20 h-20 object-contain opacity-80" />
-            <h2 className="text-xl font-bold text-white">
-              {data.isProfileError && !data.isProfileNotFound ? t('profile.unableToLoad') : t('profile.notFound')}
-            </h2>
-            {/* A load error (e.g. a transient API hiccup while flicking tabs)
-                used to stick until a full page refresh — offer an in-place
-                retry that refetches the profile instead. */}
-            {data.isProfileError && !data.isProfileNotFound && (
-              <Button
-                onClick={() => data.refetchProfile?.()}
-                disabled={data.isFetchingProfile}
-                data-primary-cta
-                    className="h-11 px-6 bg-white hover:bg-white/90 text-black font-semibold rounded-xl"
-              >
-                {data.isFetchingProfile ? t('common.loading') : t('common.tryAgain')}
-              </Button>
+            {data.isProfileError && !data.isProfileNotFound ? (
+              <LoadFailed icon="profile" size="page" onRetry={() => data.refetchProfile?.()} busy={data.isFetchingProfile} />
+            ) : (
+              <>
+                <ThemedIcon icon="profile" alt="" className="w-20 h-20 object-contain opacity-80" />
+                <h2 className="text-xl font-bold text-white">{t('profile.notFound')}</h2>
+              </>
             )}
           </div>
           )}
@@ -1164,7 +1156,7 @@ return () => rail.removeEventListener('wheel', onWheel);
       {/* Make Offer Drawer */}
       <Drawer open={offerDrawerOpen} onOpenChange={setOfferDrawerOpen}>
         <DrawerContent column glass hideHandle={false} className="px-4 pb-8">
-          <DrawerHeader className="pl-0 text-left">
+          <DrawerHeader className="pl-0">
             <DrawerTitle className="text-white">{t('profile.makeOffer', { handle: data.profile.handle })}</DrawerTitle>
           </DrawerHeader>
           <div className="space-y-4">

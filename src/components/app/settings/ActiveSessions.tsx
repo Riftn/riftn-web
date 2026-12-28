@@ -28,7 +28,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { fetchSessions, revokeSession, revokeOtherSessions, type Session } from '@/lib/api/dehub';
-import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 function formatRelativeTime(iso: string): string {
   return localizedRelativeTime(iso, i18n.language, 'short');
@@ -70,7 +70,7 @@ export function ActiveSessions() {
       setLoadError(false);
     } catch {
       setLoadError(true);
-      toast.error(t('settings.sessionsLoadFailed', "Couldn't load sessions"));
+      if (!showSpinner) toast.error(t('common.failedToLoad'));
     } finally {
       setLoading(false);
     }
@@ -132,14 +132,7 @@ export function ActiveSessions() {
       {loading ? (
         <PageRowsLoading rows={3} className="py-3" />
       ) : sessions.length === 0 && loadError ? (
-        <div className="bg-zinc-800/50 rounded-xl border border-zinc-700/50">
-          <AppState
-            kind="error"
-            size="compact"
-            title={t('common.failedToLoad')}
-            primaryAction={{ label: t('common.retry'), onClick: () => void load(true) }}
-          />
-        </div>
+        <LoadFailed icon="settings" size="section" onRetry={() => void load(true)} />
       ) : sessions.length === 0 ? (
         <p className="py-3 text-sm text-zinc-500">
           {t('settings.noSessions', 'No active sessions found.')}
@@ -222,7 +215,7 @@ export function ActiveSessions() {
             <AlertDialogDescription className="text-zinc-400">
               {t('settings.signOutDeviceDesc', {
                 defaultValue:
-                  'This will sign out "{{device}}". They\'ll need to log in again.',
+                  '"{{device}}" will be logged out and has to sign in again.',
                 device: confirmTarget ? getDeviceLabel(confirmTarget) : '',
               })}
             </AlertDialogDescription>

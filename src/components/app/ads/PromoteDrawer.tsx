@@ -220,7 +220,7 @@ export function PromoteDrawer({ onClose, onLaunched, draft, budget }: {
     <>
       <Drawer open={open} dismissible={!cropping} onOpenChange={close} onAnimationEnd={(isOpen) => { if (!isOpen) onClose(); }}>
         <DrawerContent column glass className="max-h-[88dvh]">
-          <DrawerHeader className="text-left">
+          <DrawerHeader>
             <DrawerTitle className="text-white">{owed ? t('ads.payTitle', 'Pay for your ad') : t('ads.newAd', 'New ad')}</DrawerTitle>
             <DrawerDescription className="text-white/80">
               {owed ? t('ads.payHint', 'Pay in Tokens or $. Only views use it up, the rest stays in your ads balance.')
@@ -243,7 +243,7 @@ export function PromoteDrawer({ onClose, onLaunched, draft, budget }: {
                     {[0, 1, 2, 3].map((n) => <div key={n} className="theme-skeleton aspect-video rounded-xl" />)}
                   </div>
                 )
-                  : !mine.length ? posts.isError ? <LoadFailed onRetry={posts.refetch} busy={posts.isFetching} />
+                  : !mine.length ? posts.isLoadingError ? <LoadFailed onRetry={posts.refetch} busy={posts.isFetching} />
                     : <PageEmpty icon="ads" title={t('ads.noPosts', 'You have no posts yet')} />
                     : (
                       <div className="ads-posts">

@@ -26,7 +26,7 @@ import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatCount } from '@/lib/format-count';
 import {
-  playCoinArtUrl, playCoinCreate, playCoinDraw, playCoinSetLook, playCoinsOverview, randomPlayCoinSeed,
+  playCoinArtUrl, playCoinCreate, playCoinDraw, playCoinSetLook, playCoinsOverview, randomPlayCoinSeed, sameCoinName,
   type GamePlayer, type PlayCoin, type PlayCoinsOverview,
 } from '@/lib/api/dehub/games';
 import { personName, personHandle } from '@/lib/person-name';
@@ -166,7 +166,7 @@ function MakeCoin({ onMade }: { onMade: (coin: PlayCoin) => void }) {
     setBusy(true);
     try {
       const { coin } = await playCoinCreate({ name: name.trim(), symbol: symbol.trim(), seed, ...(picture ? { picture } : {}) });
-      toast.success(t('games.playcoins.made', { defaultValue: '{{name}} is ready. Start mining!', name: coin.name }));
+      toast.success(t('games.playcoins.made', { defaultValue: '{{name}} is ready. Start mining', name: coin.name }));
       onMade(coin);
     } catch (e) {
       toast.error(errorText(e));
@@ -316,7 +316,7 @@ export default function PlayCoinsPage() {
             {isLoading ? (
               <PageSection><PageRowsLoading /></PageSection>
             ) : isError && !data ? (
-              <PageSection><LoadFailed onRetry={refetch} /></PageSection>
+              <PageSection><LoadFailed icon="wallet" onRetry={refetch} size="section" /></PageSection>
             ) : null}
 
             {!wallet && !isLoading ? (
@@ -350,7 +350,7 @@ export default function PlayCoinsPage() {
                       key={c.symbol}
                       href={`/arcade/playcoins/${c.symbol}`}
                       art={playCoinArtUrl(c.art)}
-                      title={<>{c.name} <span className="font-normal text-zinc-400">{c.symbol}</span></>}
+                      title={<>{c.name}{sameCoinName(c.name, c.symbol) ? null : <span className="ml-1 font-normal text-zinc-400">{c.symbol}</span>}</>}
                       sub={c.mine ? t('games.playcoins.yourCoin', { defaultValue: 'Your coin' }) : undefined}
                       value={num(liveBalance(c.balance, c.perSecond))}
                       valueSub={perSecondLine(c.perSecond)}
@@ -375,7 +375,7 @@ export default function PlayCoinsPage() {
                         key={c.symbol}
                         href={`/arcade/playcoins/${c.symbol}`}
                         art={playCoinArtUrl(c.art)}
-                        title={<><span className="mr-2 tabular-nums text-zinc-500">{c.rank}</span>{c.name} <span className="font-normal text-zinc-400">{c.symbol}</span></>}
+                        title={<><span className="mr-2 tabular-nums text-zinc-500">{c.rank}</span>{c.name}{sameCoinName(c.name, c.symbol) ? null : <span className="ml-1 font-normal text-zinc-400">{c.symbol}</span>}</>}
                         sub={t('games.playcoins.madeBy', { defaultValue: 'Made by {{name}}', name: nameOf(c.creator) })}
                         value={num(c.holders)}
                         valueSub={t('games.playcoins.holdersShort', { defaultValue: 'holders' })}

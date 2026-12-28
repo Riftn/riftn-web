@@ -22,7 +22,7 @@ import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { KitButton, PageEmpty, PageRowsLoading, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { NftCard } from '@/components/app/nft-market/NftCard';
-import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { useAuth } from '@/contexts/AuthContext';
 import { fetchCreations } from '@/lib/api/dehub/collect';
 import { listingPostTokenId } from '@/lib/market/market-data';
@@ -200,14 +200,7 @@ export function MyCollection({
   // A list that could not be read says so, with a way to try again, instead
   // of passing for an empty one.
   const failed = (query: { refetch: () => unknown; isFetching: boolean }) => (
-    <div className="rounded-xl border border-white/10 bg-white/5">
-      <AppState
-        kind="error"
-        size="compact"
-        title={t('common.failedToLoad')}
-        primaryAction={{ label: t('common.retry'), onClick: () => void query.refetch(), loading: query.isFetching }}
-      />
-    </div>
+    <LoadFailed onRetry={query.refetch} busy={query.isFetching} />
   );
 
   const controls = (
@@ -266,7 +259,7 @@ export function MyCollection({
       ) : null}
 
       {part === 'created' ? (
-        (creations.isLoading || (kind === 'fractions' && positionsLoading)) && !created.length ? <CardsLoading /> : creations.isError && !created.length ? failed(creations) : created.length ? (
+        (creations.isLoading || (kind === 'fractions' && positionsLoading)) && !created.length ? <CardsLoading /> : creations.isLoadingError && !created.length ? failed(creations) : created.length ? (
           <div className="space-y-2.5">
             <ChipRow>
               <MarketChip on={!createdHidden} onClick={() => setCreatedHidden(false)}>{t('collected.all', { defaultValue: 'All' })}</MarketChip>
@@ -331,8 +324,8 @@ export function MyCollection({
 
       {part === 'selling' && kind === 'nfts' ? (
         nftListings.isLoading || auctions.isLoading ? <CardsLoading />
-          : nftListings.isError && !nftOrders.length ? failed(nftListings)
-          : auctions.isError && !liveAuctions.length ? failed(auctions)
+          : nftListings.isLoadingError && !nftOrders.length ? failed(nftListings)
+          : auctions.isLoadingError && !liveAuctions.length ? failed(auctions)
           : nftOrders.length + liveAuctions.length === 0 ? nothingForSale : (
           <div className="space-y-6">
             {liveAuctions.length ? (

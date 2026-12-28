@@ -39,7 +39,6 @@ import { PageSection, PageTabs, type PageTab, PageEmpty, KitButton } from '@/com
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
-import { AppState } from '@/components/app/AppState';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { fitImage, isMdUp } from '@/lib/media-url';
@@ -57,10 +56,10 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
-  const { data: stores = [], isLoading: loadingStores, isError: storesFailed, isFetching: storesFetching, refetch: refetchStores } = useMyStores();
+  const { data: stores = [], isLoading: loadingStores, isLoadingError: storesFailed, isFetching: storesFetching, refetch: refetchStores } = useMyStores();
   const { data: listings = [] } = useMyListings();
-  const { data: sellerOrders = [], isLoading: salesLoading, isError: salesFailed, refetch: refetchSales } = useMyOrders('seller');
-  const { data: buyerOrders = [], isLoading: purchasesLoading, isError: purchasesFailed, refetch: refetchPurchases } = useMyOrders('buyer');
+  const { data: sellerOrders = [], isLoading: salesLoading, isLoadingError: salesFailed, refetch: refetchSales } = useMyOrders('seller');
+  const { data: buyerOrders = [], isLoading: purchasesLoading, isLoadingError: purchasesFailed, refetch: refetchPurchases } = useMyOrders('buyer');
   const updateListing = useUpdateListing();
   const updateOrderStatus = useUpdateOrderStatus();
   const { data: prices } = useTokenPrices();
@@ -97,11 +96,7 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
   // list so a failed background refresh keeps a working dashboard.
   if (storesFailed && stores.length === 0 && !createStoreOpen) {
     return (
-      <AppState
-        kind="error"
-        title={t('common.failedToLoad')}
-        primaryAction={{ label: t('common.retry'), onClick: () => void refetchStores(), loading: storesFetching }}
-      />
+      <LoadFailed icon="stores" size="page" onRetry={refetchStores} busy={storesFetching} />
     );
   }
 

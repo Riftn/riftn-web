@@ -399,7 +399,7 @@ export default function SuperPowersPage() {
 
       <Drawer open={!!historyPower} onOpenChange={open => !open && setHistoryPower(null)}>
         <DrawerContent scrollable column glass className="px-4 pb-6">
-          <DrawerHeader className="pl-0 pb-3 text-left">
+          <DrawerHeader className="pl-0 pb-3">
               <DrawerTitle className="text-white text-lg flex items-center gap-2">
                 {historyPower && (
                   <SuperPowerIcon power={historyPower.key} alt="" className="w-8 h-8 shrink-0 object-contain" />

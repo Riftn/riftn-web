@@ -31,8 +31,6 @@ import Pencil from "@/components/ui/cut-icons/edit";
 import Share2 from "@/components/ui/cut-icons/feedshare";
 
 import { RsvpButtons } from './RsvpButtons';
-import { cn } from '@/lib/utils';
-import { GLASS_STYLES } from '@/constants/app.constants';
 import { useAuth } from '@/contexts/AuthContext';
 import { useEventRsvp, useToggleRsvp, useDeleteEvent, useEventRsvps, useManageRsvp } from '@/hooks/use-events';
 import { useIsCommunityMember } from '@/hooks/use-communities';
@@ -238,7 +236,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
     <>
       {/* One sheet at a time: this one steps aside and comes back when the other closes. */}
       <Drawer open={open && !showEditDrawer && !attendeesType && !showShareDrawer} onOpenChange={onOpenChange}>
-        <DrawerContent column className={cn(GLASS_STYLES.drawer, 'max-h-[92dvh]')}>
+        <DrawerContent column glass className="max-h-[92dvh]">
           <DrawerHeader className="sr-only">
             <DrawerTitle>{event.title}</DrawerTitle>
           </DrawerHeader>
@@ -307,7 +305,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                   <button
                     aria-label={t('postOptions.share')}
                     onClick={() => setShowShareDrawer(true)}
-                    className="p-2 rounded-xl bg-white/[0.06] text-zinc-400 hover:text-white hover:bg-white/[0.1] transition-colors"
+                    className="-me-2 p-2 text-zinc-400 transition-colors hover:text-white"
                   >
                     <Share2 className="w-4 h-4" />
                   </button>

@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/short-date';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -34,7 +35,7 @@ export function BillingTab() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const { data: account } = useAdAccount();
-  const { data: payments = [], isLoading, isError, refetch } = useAdPayments();
+  const { data: payments = [], isLoading, isLoadingError, refetch } = useAdPayments();
   const topUp = useTopUpCredit();
   const [topUpOpen, setTopUpOpen] = useState(false);
   const [manualHash, setManualHash] = useSurfaceDraft("components/app/ads/BillingTab.tsx:manualHash", '');
@@ -52,7 +53,7 @@ export function BillingTab() {
             </p>
           </div>
           <KitButton onClick={() => setTopUpOpen(true)}>
-            <Plus className="w-4 h-4 mr-1.5" /> {t('ads.addToBalance', 'Add to your ads')}
+            <Plus className="w-4 h-4" /> {t('ads.addToBalance', 'Add to your ads')}
           </KitButton>
         </div>
       </div>
@@ -86,7 +87,7 @@ export function BillingTab() {
         <p className="text-sm font-semibold text-white mb-1">{t('ads.paymentHistory')}</p>
         {isLoading ? (
           <PageRowsLoading rows={3} bare label={t('ads.loading')} className="py-3" />
-        ) : isError && !payments.length ? (
+        ) : isLoadingError && !payments.length ? (
           <LoadFailed onRetry={refetch} />
         ) : payments.length === 0 ? (
           <p className="text-sm text-zinc-400 py-4 text-center">{t('ads.noTopUpsYet')}</p>
@@ -97,7 +98,7 @@ export function BillingTab() {
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-white">+{formatUsd(p.usd_value)}</p>
                   <p className="text-xs text-zinc-400">
-                    {formatCompact(Number(p.dhb_amount))} <DhbCoin /> · {p.chain === 'App' ? t('ads.fromApp', 'Riftn balance') : p.chain} · {new Date(p.created_at).toLocaleDateString()}
+                    {formatCompact(Number(p.dhb_amount))} <DhbCoin /> · {p.chain === 'App' ? t('ads.fromApp', 'Riftn balance') : p.chain} · {shortDay(p.created_at)}
                   </p>
                 </div>
                 {p.chain !== 'App' && <a

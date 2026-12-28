@@ -81,3 +81,20 @@ export function cleanFilePrice(raw: string): string {
   const digits = raw.replace(/\D/g, '').replace(/^0+/, '').slice(0, 7);
   return digits && Number(digits) > MAX_FILE_PRICE ? String(MAX_FILE_PRICE) : digits;
 }
+
+const SHOWN: Record<string, string> = {
+  jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', gif: 'image/gif', heic: 'image/heic', heif: 'image/heif', avif: 'image/avif',
+  mp4: 'video/mp4', m4v: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm',
+};
+
+/** The type of a picture or video a post can show by itself, or null when it can only be handed out as a file. */
+export function shownAs(name: string, mime?: string): string | null {
+  const known = Object.values(SHOWN);
+  if (mime && known.includes(mime)) return mime;
+  // Some phones and folders hand over a file without saying what it is.
+  if (mime && mime !== 'application/octet-stream') return null;
+  return SHOWN[name.split('.').pop()?.toLowerCase() ?? ''] ?? null;
+}
+
+/** Pictures and videos picked as a file. They go on the post as they are, without the editor opening over them. */
+export const addedAsIs = new WeakSet<File>();

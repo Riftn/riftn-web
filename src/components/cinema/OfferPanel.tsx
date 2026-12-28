@@ -163,7 +163,7 @@ export function OfferPanel({
                     </span>
 
                     {quality && (
-                      <span className="shrink-0 rounded border border-white/15 px-1.5 py-0.5 text-[11px] text-zinc-400">
+                      <span className="shrink-0 text-xs text-zinc-400">
                         {quality}
                       </span>
                     )}

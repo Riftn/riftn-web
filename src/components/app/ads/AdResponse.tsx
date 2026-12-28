@@ -45,7 +45,7 @@ export function AdResponse({ serve, advertiser, pause }: {
         <label className="space-y-2 text-sm">
           {f.report ? t('ads.responseReview', { defaultValue: 'What should we review?' }) : t('ads.responseComment', { defaultValue: 'Add a comment' })}
           <textarea maxLength={240} rows={3} disabled={f.sending} value={f.note}
-            className="block w-full resize-none rounded-xl border border-white/15 bg-white/[0.04] p-3 text-base"
+            className="block w-full resize-none rounded-xl border border-white/10 bg-white/5 p-3 text-base"
             onChange={event => f.setNote(event.target.value)} />
           <span className="flex justify-between gap-2 text-xs text-muted-foreground">
             {t('ads.responsePrivacy', { defaultValue: 'Leave out personal details' })} <CharCount length={f.note.length} max={240} />

@@ -37,7 +37,7 @@ import { useAppTokensConfig } from '@/hooks/use-app-tokens';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
-import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { pageRowAhead } from '@/lib/page-posts';
@@ -179,12 +179,7 @@ export default function CommunityPage() {
     return (
       <div className="max-w-2xl mx-auto px-3 py-4">
         <SEOHead title={_copy("copy.62918f8e0390", { defaultValue: "{{value1}} - Riftn Community", value1: t('common.failedToLoad') })} description={t('common.somethingWentWrong')} noindex />
-        <AppState
-          kind="error"
-          title={t('common.failedToLoad')}
-          primaryAction={{ label: t('common.retry'), onClick: () => void refetch(), loading: isFetching }}
-          secondaryAction={{ label: t('communities.backButton'), onClick: () => navigate('/app/communities') }}
-        />
+        <LoadFailed icon="communities" size="page" onRetry={refetch} busy={isFetching} />
       </div>
     );
   }

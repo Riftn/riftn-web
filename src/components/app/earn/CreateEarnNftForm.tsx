@@ -225,7 +225,7 @@ export function CreateEarnNftForm({ onBack, onDone, preview }: {
                   disabled={busy}
                   aria-label={t('earnNft.postLink', { defaultValue: 'Post link' })}
                   placeholder={t('earnNft.postLinkPlaceholder', { defaultValue: 'Paste a link to one of your posts' })}
-                  className="mt-2 w-full box-border rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-[16px] text-white placeholder:text-white/40 focus:outline-none lg:text-[15px]"
+                  className="mt-2 w-full box-border rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-[16px] text-white placeholder:text-white/40 focus:outline-none lg:text-[15px]"
                 />
               ) : (
                 <div className="mt-2 flex max-h-[232px] flex-col overflow-y-auto" role="radiogroup">
@@ -271,7 +271,7 @@ export function CreateEarnNftForm({ onBack, onDone, preview }: {
                 disabled={busy}
                 aria-label={t('nftCreate.copiesAmount', { defaultValue: 'How many copies' })}
                 aria-invalid={!copiesOk}
-                className="w-full box-border rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-[16px] tabular-nums text-white placeholder:text-white/40 focus:outline-none lg:text-[15px]"
+                className="w-full box-border rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-[16px] tabular-nums text-white placeholder:text-white/40 focus:outline-none lg:text-[15px]"
               />
             </div>
             <div data-earn-create-row="earn" className="px-4 py-3">

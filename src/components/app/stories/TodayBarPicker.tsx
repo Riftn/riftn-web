@@ -75,7 +75,7 @@ function TodayBarSheet(props: Props) {
   return (
     <Drawer open onOpenChange={value => { if (!value) onClose(); }}>
       <DrawerContent column glass className="max-h-[80dvh] px-4 pb-5">
-        <DrawerHeader className="px-0 py-3 pr-10 text-left">
+        <DrawerHeader className="px-0 py-3 pr-10">
           <DrawerTitle>{title}</DrawerTitle>
         </DrawerHeader>
         {themed && <Backgrounds {...props} />}

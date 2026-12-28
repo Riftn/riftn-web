@@ -357,7 +357,7 @@ interface BadgeMuseumSheetProps {
 
 export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumSheetProps) {
   const { t, i18n } = useTranslation();
-  const { data, isError, refetch } = useMilestones(open ? address : null);
+  const { data, isLoadingError, refetch } = useMilestones(open ? address : null);
   const { address: me } = useMyFanBadge();
   const isOwner = !!me && !!address && me === address.toLowerCase();
   const fanBadge = useShownFanBadge(address, data?.fanBadge);
@@ -379,7 +379,7 @@ export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumShe
     <>
     <Drawer open={open && !picking} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="max-h-[88dvh]" data-badge-museum>
-        <DrawerHeader className="px-4 pb-1 text-left">
+        <DrawerHeader className="px-4 pb-1">
           <DrawerTitle className="flex items-center gap-2 text-white">
             <Landmark aria-hidden className="h-5 w-5" />
             {t('badgeMuseum.title', 'Badge Museum')}
@@ -410,7 +410,7 @@ export function BadgeMuseumSheet({ address, open, onOpenChange }: BadgeMuseumShe
               </span>
             </div>
           ) : null}
-          {!data && (isError ? <LoadFailed onRetry={refetch} size="drawer" /> : (
+          {!data && (isLoadingError ? <LoadFailed onRetry={refetch} size="drawer" /> : (
             <PageTilesLoading tiles={8} className="mx-auto grid max-w-2xl grid-cols-4 gap-x-1.5 gap-y-6 pt-4 sm:grid-cols-5" tile="mx-auto size-14 rounded-full" />
           ))}
           {data?.trophies?.length ? (

@@ -41,6 +41,7 @@ export const SOURCE_SIZES: readonly SourceSize[] = ['small', 'medium', 'large'];
 
 const SIZE_FRACTION: Record<SourceSize, number> = { small: 0.16, medium: 0.28, large: 0.5 };
 const MARGIN = 0.025;
+const MAX_HEIGHT = 0.9;
 
 /**
  * A rect for a corner and size. Widths are a fraction of the frame width;
@@ -53,9 +54,10 @@ export function placeSource(
   sourceAspect: number,
   frameAspect = 16 / 9,
 ): FrameRect {
-  const w = SIZE_FRACTION[size];
   const aspect = sourceAspect > 0 ? sourceAspect : 16 / 9;
-  const h = Math.min(0.9, (w * frameAspect) / aspect);
+  // Too tall for the frame: as tall as fits, and narrower to match.
+  const h = Math.min(MAX_HEIGHT, (SIZE_FRACTION[size] * frameAspect) / aspect);
+  const w = (h * aspect) / frameAspect;
   const mx = MARGIN;
   const my = MARGIN * frameAspect;
   switch (position) {
@@ -80,7 +82,7 @@ export function describeRect(rect: FrameRect): { position: SourcePosition; size:
   const position: SourcePosition = centred
     ? 'center'
     : `${cy < 0.5 ? 'top' : 'bottom'}-${cx < 0.5 ? 'left' : 'right'}` as SourcePosition;
-  const size = SOURCE_SIZES.reduce((best, s) =>
+  const size = rect.h >= MAX_HEIGHT - 0.001 ? 'large' : SOURCE_SIZES.reduce((best, s) =>
     Math.abs(SIZE_FRACTION[s] - rect.w) < Math.abs(SIZE_FRACTION[best] - rect.w) ? s : best,
   );
   return { position, size };

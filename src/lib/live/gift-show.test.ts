@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { GIFT_TIERS } from './gift-tiers';
 // The drawing file the site and the app both play.
 import { GIFT_KEYS, GIFT_SECONDS, GIFT_STILL_SECONDS, playGift } from '../../../public/gift-show/engine.js';
-import { SMALL_KEYS, SMALL_SECONDS, drawSmall, flySmall, smallPlace } from '../../../public/gift-show/small.js';
+import { SMALL_KEYS, SMALL_SECONDS, drawSmall, flySmall, smallKey, smallPlace } from '../../../public/gift-show/small.js';
 import { GIFT_SHOW_ENGINE } from './gift-engine';
 import engineSource from '../../../public/gift-show/engine.js?raw';
 import giftPage from '../../../public/gift-show/index.html?raw';
@@ -29,6 +29,11 @@ describe('gift show', () => {
     expect(card.from.y).toBeLessThan(250);
     expect(card.from.y - card.rise).toBeGreaterThan(card.size / 2);
     expect(card.from.x).toBeGreaterThanOrEqual(card.size / 2);
+  });
+
+  it('still plays for an app that asks for the gift applause replaced', () => {
+    expect(smallKey('clover')).toBe('applause');
+    expect(smallKey('rose')).toBe('rose');
   });
 
   it('gives up quietly on a gift it cannot draw', () => {

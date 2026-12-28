@@ -56,7 +56,7 @@ export function NewMessageSelector({ open, onOpenChange, onSelectDM, onSelectNot
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-black/60 backdrop-blur-[24px] border border-white/10 shadow-2xl max-w-sm" data-new-message-selector>
         <DialogHeader>
-          <DialogTitle className="text-white text-center">{t('communities.newChat.title', { defaultValue: 'Start something' })}</DialogTitle>
+          <DialogTitle className="text-white">{t('communities.newChat.title', { defaultValue: 'Start something' })}</DialogTitle>
         </DialogHeader>
 
         <div className="divide-y divide-white/10">

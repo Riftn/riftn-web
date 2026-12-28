@@ -132,15 +132,15 @@ export function buildStreamInfo(input: BuildStreamInfoInput): BuildStreamInfoRes
       let symbol = tokenSymbol.trim() || 'TOKEN';
       if (!contract) {
         const known = findLockToken(symbol, chainId);
-        if (!known) return { error: _translateCopy("copy.b3cce73c7c54", { defaultValue: "Select a valid token for token gating" }), streamInfo, bounty: null };
+        if (!known) return { error: _translateCopy("copy.b3cce73c7c54", { defaultValue: "Pick the token people must hold" }), streamInfo, bounty: null };
         contract = known.address;
         symbol = known.symbol;
       } else if (onSolana) {
         if (!isValidSolanaAddress(contract)) {
-          return { error: _translateCopy("copy.a922da43000a", { defaultValue: "Invalid Solana token mint address for token gating" }), streamInfo, bounty: null };
+          return { error: _translateCopy("copy.a922da43000a", { defaultValue: "The Solana token address for holders only doesn't look right" }), streamInfo, bounty: null };
         }
       } else if (!isValidEvmAddress(contract)) {
-        return { error: _translateCopy("copy.17a570ff2a79", { defaultValue: "Invalid token contract address for token gating" }), streamInfo, bounty: null };
+        return { error: _translateCopy("copy.17a570ff2a79", { defaultValue: "The token address for holders only doesn't look right" }), streamInfo, bounty: null };
       }
       streamInfo.isLockContent = true;
       streamInfo.lockContentAmount = amount;

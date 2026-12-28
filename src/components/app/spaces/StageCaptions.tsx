@@ -106,7 +106,7 @@ export function StageCaptionsOverlay({ spaceId, className, speakers, scope = 'st
             <span
               className={cn(
                 'mr-1.5 text-[11px] sm:text-xs font-medium',
-                line.kind === 'ai' ? 'text-white/50 italic' : 'text-white/60',
+                line.kind === 'ai' ? 'text-white/50' : 'text-white/60',
               )}
             >
               {line.name}

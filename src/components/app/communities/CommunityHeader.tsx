@@ -245,7 +245,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
             {holderGate && <HolderGateChip gate={holderGate} />}
             <CommunityKindChip community={community} />
             {community.ticker_symbol && !canEdit && (
-              <p className="mt-1.5 inline-flex items-center gap-1 rounded-lg border border-white/[0.1] bg-white/[0.05] px-2.5 py-1 text-xs text-zinc-300">
+              <p className="mt-1.5 inline-flex items-center gap-1 text-xs text-zinc-400">
                 <TrendingUp className="w-3 h-3" />${community.ticker_symbol}
               </p>
             )}
@@ -258,7 +258,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
               value={descInput}
               onChange={e => setDescInput(e.target.value)}
               rows={2}
-              className="flex-1 bg-white/[0.06] border border-white/[0.1] rounded-lg px-2.5 py-1.5 text-sm text-white placeholder:text-zinc-600 outline-none resize-none"
+              className="flex-1 bg-white/[0.06] border border-white/[0.1] rounded-xl px-2.5 py-1.5 text-sm text-white placeholder:text-zinc-600 outline-none resize-none"
               placeholder={t('communities.communityDescription')}
               autoFocus
             />

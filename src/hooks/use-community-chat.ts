@@ -97,7 +97,7 @@ export function useCommunityChat(
         (supabase as any).rpc('community_hidden_message_ids', { _community_id: communityId }),
         walletAddress!,
       );
-      if (error) return [] as string[];
+      if (error) throw error;
       return (data ?? []) as string[];
     },
     enabled: !!communityId && !!walletAddress,

@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/short-date';
 import { StatusWord } from '@/components/app/StatusWord';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -45,7 +46,7 @@ export default function WorkHistoryPage() {
   const workedQuery = useMyWorkSubmissions(tab === 'worked');
   const { data: posted = [] } = postedQuery;
   const { data: submissions = [] } = workedQuery;
-  const { isLoading, isError, refetch } = tab === 'posted' ? postedQuery : workedQuery;
+  const { isLoading, isLoadingError, refetch } = tab === 'posted' ? postedQuery : workedQuery;
 
   const q = search.trim().toLowerCase();
   const filteredPosted = useMemo(() => posted.filter((j) =>
@@ -105,14 +106,14 @@ export default function WorkHistoryPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 aria-label={t('work.searchYourBounties')}
                 placeholder={t('work.searchByTitle')}
-                className="w-full pl-10 pr-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none"
+                className="w-full pl-10 pr-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none"
               />
             </div>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as WorkJobStatus | 'all')}
               aria-label={t('work.filterByStatus')}
-              className="px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white focus:outline-none"
+              className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none"
             >
               {STATUS_OPTIONS[tab].map((s) => (
                 <option key={s} value={s}>{s === 'all' ? t('work.allStatuses') : t(statusLabelKey(s))}</option>
@@ -137,7 +138,7 @@ export default function WorkHistoryPage() {
                 <div key={i} className="h-20 rounded-2xl theme-skeleton animate-pulse" />
               ))}
             </div>
-          ) : isError ? (
+          ) : isLoadingError ? (
             /* Without this branch a failed query falls through to the empty
                state and tells a poster with 40 bounties they have none. */
             <LoadFailed icon="bounties" size="section" onRetry={refetch} />
@@ -200,7 +201,7 @@ function PostedRow({ job }: { job: WorkJob }) {
         <StatusWord tone={statusTone(job.status)}>{t(statusLabelKey(job.status))}</StatusWord>
       </div>
       <div className="text-xs text-white/50">
-        {job.total_budget.toLocaleString('en-US', { maximumFractionDigits: 4 })} {tokenLabel(job.currency)} · {new Date(job.created_at).toLocaleDateString()}
+        {job.total_budget.toLocaleString('en-US', { maximumFractionDigits: 4 })} {tokenLabel(job.currency)} · {shortDay(job.created_at)}
       </div>
       {/* Until the escrow contract is deployed nothing ever writes a hash, so
           the "no tx" note would be the most-repeated line on the page. */}
@@ -236,7 +237,7 @@ function SubmissionRow({ submission: s }: { submission: WorkSubmission & { job: 
         </StatusWord>
       </div>
       <div className="text-xs text-white/50">
-        {new Date(s.created_at).toLocaleDateString()}
+        {shortDay(s.created_at)}
         {(paid || awaitingPayment) && due > 0 && job && ` · ${due.toLocaleString('en-US', { maximumFractionDigits: 4 })} ${tokenLabel(job.currency)}`}
       </div>
       {s.payout_tx_hash ? (

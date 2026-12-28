@@ -121,7 +121,7 @@ export function StageEntryControls({ spaceId, wallet, refreshSpaces }: { spaceId
                 <label className="block">
                   {stageRoomLabel(t, 'editRoomTitle')}
                   <input value={title ?? lock.data.title} maxLength={100} onChange={(event) => setTitle(event.target.value)}
-                    className="mt-1 block w-full rounded-lg border border-white/20 bg-transparent px-2 py-1.5" />
+                    className="mt-1 block w-full rounded-xl border border-white/20 bg-transparent px-2 py-1.5" />
                 </label>
                 <KitButton type="submit" variant="quiet" disabled={toggle.isPending || !title?.trim() || title.trim() === lock.data.title}>
                   {t('common.save')}
@@ -148,8 +148,8 @@ export function StageEntryControls({ spaceId, wallet, refreshSpaces }: { spaceId
           )}
           {lock.data?.entry_locked === true && (
             <div className="max-h-56 space-y-2 overflow-y-auto">
-              {pending.isError && <p role="alert">{stageRoomLabel(t, 'entryUnavailable')}</p>}
-              {pending.isSuccess && addresses.length === 0 && <p>{stageRoomLabel(t, 'noEntryRequests')}</p>}
+              {pending.isLoadingError && <p role="alert">{stageRoomLabel(t, 'entryUnavailable')}</p>}
+              {pending.data && addresses.length === 0 && <p>{stageRoomLabel(t, 'noEntryRequests')}</p>}
               {addresses.map((address) => {
                 const profile = profiles?.find((item) => item.address.toLowerCase() === address);
                 const name = personName(profile);

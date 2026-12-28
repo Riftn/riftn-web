@@ -102,7 +102,7 @@ function SearchField({ finder: { look, change }, short, focus, onEnter }: { find
       <Search className="pointer-events-none absolute start-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-zinc-400" aria-hidden />
       <Input type="search" enterKeyHint="search" autoFocus={focus} value={look.query} maxLength={60} placeholder={short ? t('common.search') : hint} aria-label={hint}
         onChange={(event) => change({ query: event.target.value })} onKeyDown={(event) => { if (event.key === 'Enter') onEnter?.(); }}
-        className="h-11 rounded-[10px] border-white/10 bg-white/5 ps-10 text-base text-white placeholder:text-zinc-400 sm:text-sm" />
+        className="h-11 rounded-xl border-white/10 bg-white/5 ps-10 text-base text-white placeholder:text-zinc-400 sm:text-sm" />
     </div>
   );
 }

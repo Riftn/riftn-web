@@ -705,7 +705,7 @@ export const ChatMessage = memo(walledRow(function ChatMessage({
             )}
           </span>
           {assistant && (
-            <span className="text-[11px] px-1.5 py-px rounded bg-white/10 text-zinc-300 border border-white/15">
+            <span className="text-xs text-zinc-400">
               {_copy('copy.11fb682be0a0', { defaultValue: 'AI' })}
             </span>
           )}

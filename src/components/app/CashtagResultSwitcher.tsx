@@ -175,7 +175,7 @@ export function CashtagResultSwitcher({ stockData, dexPairs, cmcData, symbol }: 
                       opt.id === selectedId && "bg-zinc-700/30"
                     )}
                   >
-                    <span className="text-xs font-medium px-2 py-0.5 rounded bg-white/10 text-white">
+                    <span className="text-xs font-normal text-zinc-400">
                       {opt.type === 'commodity' ? _copy("copy.54fb8a1d0578", { defaultValue: "Commodity" }) : opt.type === 'stock' ? _copy("copy.d5cade7ef319", { defaultValue: "Stock" }) : _copy("copy.d2089be67295", { defaultValue: "Token" })}
                     </span>
                     <div className="flex-1 min-w-0 flex items-center gap-2">

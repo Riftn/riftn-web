@@ -736,6 +736,9 @@ export function GoLiveBroadcaster({
         audioKbps: sample.audioKbps,
         limitation: sample.limitation,
         rttMs: sample.rttMs,
+        lineKbps: sample.lineKbps,
+        lost: sample.lost,
+        codec: sample.codec,
         sourceFps: sample.sourceFps,
         visibility: document.visibilityState,
         ...(screenTrack && { pump: displayPacerStats() }),
@@ -2561,6 +2564,10 @@ export function GoLiveBroadcaster({
    */
   const phone = useIsMobile();
   const fullBleed = phone || fillViewport;
+  // A shared screen is full of words of its own, so on a computer the chat and
+  // the numbers get a column beside it instead of lying over it.
+  const beside = fullBleed && !phone && isWide;
+  const picture = beside ? 'absolute left-80 top-0 h-[calc(100%-5.5rem)] w-[calc(100%-20rem)]' : 'absolute inset-0 h-full w-full';
 
   const { walletAddress, user } = useAuth();
   const onAir = phase === 'live' || phase === 'reconnecting';
@@ -2634,7 +2641,7 @@ export function GoLiveBroadcaster({
     sharedAudioMonitor.setLevel(deskState.volume.game, deskState.muted.game);
   }, [sharedAudioMonitor, deskState.volume.game, deskState.muted.game]);
 
-  const studioSources = useStudioSources(program, desk, onAir);
+  const studioSources = useStudioSources(program, desk, onAir, () => toast.error(t('studioDeck.sources.failed')));
 
   /** A scene that muted the mic gives it back when the creator moves on. */
   const restoreSceneMic = () => {
@@ -2830,14 +2837,15 @@ export function GoLiveBroadcaster({
       data-on-media={fullBleed ? '' : undefined}
       data-keep-dark={fullBleed ? '' : undefined}
       data-golive-onair={fullBleed ? '' : undefined}
-      className={cn(fullBleed ? 'absolute inset-0 bg-black' : 'grid grid-cols-[minmax(0,1fr)_340px] gap-x-4 gap-y-3 pb-4')}
+      className={cn(fullBleed ? 'absolute inset-0 bg-[#000]' : 'grid grid-cols-[minmax(0,1fr)_340px] gap-x-4 gap-y-3 pb-4')}
     >
       <div className={cn(!fullBleed && 'col-start-1 row-start-1 flex min-w-0 flex-col gap-3')}>
       <div
         data-media-full
         data-on-media
         className={cn(
-          'overflow-hidden bg-black',
+          // Written out, or the light themes turn it white behind the chat.
+          'overflow-hidden bg-[#000]',
           fullBleed ? 'absolute inset-0' : 'relative aspect-video max-h-[calc(88dvh-15rem)] w-full min-w-0 rounded-2xl'
         )}
       >
@@ -2851,7 +2859,7 @@ export function GoLiveBroadcaster({
           muted
           playsInline
           className={cn(
-            'h-full w-full',
+            beside ? picture : 'h-full w-full',
             isWide || (fullBleed && !phone) ? 'object-contain' : 'object-cover',
             mirror && 'scale-x-[-1]',
             !videoOn && 'opacity-0'
@@ -2864,7 +2872,7 @@ export function GoLiveBroadcaster({
             autoPlay
             muted
             playsInline
-            className="absolute inset-0 h-full w-full bg-black object-contain"
+            className={cn(picture, 'bg-black object-contain')}
           />
         )}
 
@@ -2876,7 +2884,7 @@ export function GoLiveBroadcaster({
             autoPlay
             muted
             playsInline
-            className="absolute inset-0 h-full w-full bg-black object-contain"
+            className={cn(picture, 'bg-black object-contain')}
           />
         )}
 
@@ -2952,12 +2960,12 @@ export function GoLiveBroadcaster({
         )}
 
         {isScreen && phase !== 'error' && (
-          <span className="absolute right-3 top-[calc(max(0.75rem,env(safe-area-inset-top))+3rem)] flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] text-white backdrop-blur-xl">
+          <span className="absolute right-3 top-[calc(max(0.75rem,env(safe-area-inset-top))+3rem)] flex items-center gap-1.5 rounded-xl bg-black/80 px-2.5 py-1 text-[11px] text-white">
             <ScreenShare className="h-3 w-3" />{_copy("copy.8a1f9acdfd25", { defaultValue: "Sharing screen" })}</span>
         )}
 
         {isCard && phase !== 'error' && (
-          <span className="absolute right-3 top-[calc(max(0.75rem,env(safe-area-inset-top))+3rem)] flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-2.5 py-1 text-[11px] text-white backdrop-blur-xl">
+          <span className="absolute right-3 top-[calc(max(0.75rem,env(safe-area-inset-top))+3rem)] flex items-center gap-1.5 rounded-xl bg-black/80 px-2.5 py-1 text-[11px] text-white">
             <Cable className="h-3 w-3" />{_copy("copy.4a1bd4a3aaf3", { defaultValue: "Capture card" })}</span>
         )}
       </div>
@@ -2976,7 +2984,8 @@ export function GoLiveBroadcaster({
             // does not. justify-center on an overflowing row pushes the start
             // off the left edge where no scroll reaches it, which hid the mic
             // and camera buttons on a phone.
-            'absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/80 via-black/50 to-transparent justify-start overflow-x-auto px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>:first-child]:ml-auto [&>:last-child]:mr-auto'
+            'absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/80 via-black/50 to-transparent justify-start overflow-x-auto px-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pt-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&>:first-child]:ml-auto [&>:last-child]:mr-auto',
+          beside && 'left-80'
         )}
       >
         <ControlButton
@@ -3228,7 +3237,8 @@ export function GoLiveBroadcaster({
           data-keep-dark={fullBleed || undefined}
           className={cn(
             fullBleed &&
-              'absolute left-3 right-3 top-[calc(max(0.75rem,env(safe-area-inset-top))+5.5rem)] z-20 rounded-lg bg-black/70 px-3 py-2'
+              'absolute left-3 right-3 top-[calc(max(0.75rem,env(safe-area-inset-top))+5.5rem)] z-20 rounded-lg bg-black/70 px-3 py-2',
+            beside && 'right-auto w-[18.5rem]'
           )}
         >
           <StatusNote icon={SignalLow} role="status">
@@ -3277,7 +3287,7 @@ export function GoLiveBroadcaster({
           picture gone. Instead the foot of the frame darkens into a gradient
           and the messages read straight off it. Pointer-transparent, so the
           control row underneath still takes taps. */}
-      {openPanel === 'chat' && tokenId && fullBleed && (
+      {openPanel === 'chat' && tokenId && fullBleed && !beside && (
         <div
           aria-hidden
           className="pointer-events-none absolute inset-x-0 bottom-0 z-[9] h-3/5 bg-gradient-to-t from-black/60 via-black/25 to-transparent"
@@ -3290,7 +3300,10 @@ export function GoLiveBroadcaster({
           // "below the video" once the video is the whole screen. Bottom-
           // aligned so a quiet room keeps the composer where a busy one has
           // it even when the first viewer has yet to join.
-          className="absolute inset-x-3 bottom-24 z-20 flex max-h-[70dvh] max-w-lg flex-col justify-end"
+          className={cn(
+            'absolute left-3 z-20 flex max-h-[70dvh] flex-col justify-end',
+            beside ? 'bottom-4 w-[18.5rem]' : 'right-3 bottom-24 max-w-lg',
+          )}
         >
           <Suspense
             fallback={

@@ -69,7 +69,7 @@ interface WalletUnlockStepProps {
 
 type Phase = 'unlock' | 'recover' | 'recover-new-code' | 'enroll-offer' | 'set-password' | 'lost-device';
 
-const inputClass = 'h-12 bg-white/10 border-white/10 text-white placeholder:text-white/40 rounded-xl';
+const inputClass = 'h-12 text-white placeholder:text-white/40';
 
 export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockStepProps) {
   const { t: _copy } = _useCopy();
@@ -460,7 +460,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
     setError(null);
     try {
       if (!isValidRecoveryCode(recoveryInput)) {
-        throw new Error(_copy("copy.545a440e69f0", { defaultValue: "Invalid recovery code" }));
+        throw new Error(_copy("copy.545a440e69f0", { defaultValue: "That recovery code doesn't work" }));
       }
       if (newPassword !== newConfirm) {
         throw new Error(_copy("copy.ec5d490e7422", { defaultValue: "Passwords don't match" }));

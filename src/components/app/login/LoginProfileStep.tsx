@@ -774,7 +774,7 @@ export function WelcomeCard({
           {avatar
             ? <img key={avatar} data-welcome-pop src={avatar} alt="" className="h-20 w-20 rounded-avatar object-cover ring-4 ring-black/60" />
             : <div className="grid h-20 w-20 place-items-center rounded-full bg-zinc-800 text-[28px] font-bold text-white/70 ring-4 ring-black/60">{initial}</div>}
-          {preview && <span className="mb-1 rounded-lg border border-white/15 px-3 py-1 text-[11px] text-white/60">{_copy('welcome.preview', { defaultValue: 'Preview' })}</span>}
+          {preview && <span className="mb-1 text-xs text-white/60">{_copy('welcome.preview', { defaultValue: 'Preview' })}</span>}
         </div>
         <p className="min-h-[30px] truncate text-[22px] font-bold text-white">
           {name || <span className="text-white/30">{_copy('welcome.card.name', { defaultValue: 'Your name' })}</span>}
@@ -859,7 +859,7 @@ function LanguageField({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('settings.language')}
-            className="h-10 bg-white/10 border-white/10 text-white placeholder:text-white/40 rounded-lg"
+            className="h-10 bg-white/10 border-white/10 text-white placeholder:text-white/40 rounded-xl"
             autoComplete="off"
           />
           <div className="mt-2 max-h-48 space-y-1 overflow-y-auto overscroll-contain">

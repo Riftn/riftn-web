@@ -126,9 +126,9 @@ function useActivity(range: { from: string; to: string }, tz: string, enabled = 
 
 function ActivityDay({ day, metric, tz }: { day: string; metric: Metric; tz: string }) {
   const { t } = useTranslation();
-  const { data, isLoading, isError, refetch } = useActivity({ from: day, to: day }, tz);
+  const { data, isLoading, refetch } = useActivity({ from: day, to: day }, tz);
   if (isLoading) return <PageRowsLoading />;
-  if (isError || !data) return <KitButton variant="quiet" onClick={() => void refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</KitButton>;
+  if (!data) return <KitButton variant="quiet" onClick={() => void refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</KitButton>;
   return (
     <ul>
       {data.posts.filter((p) => p[metric] > 0).sort((a, b) => b[metric] - a[metric]).slice(0, 5).map((p) => (
@@ -148,7 +148,7 @@ function ActivityDay({ day, metric, tz }: { day: string; metric: Metric; tz: str
 function Calendar({ metric, tz }: { metric: Metric; tz: string }) {
   const today = localDay(new Date());
   const [month, setMonth] = useState(today.slice(0, 7));
-  const { data, isLoading, isError, refetch } = useActivity(monthRange(month, today), tz);
+  const { data, isLoading, isLoadingError, refetch } = useActivity(monthRange(month, today), tz);
   return (
     <EarningsCalendar
       month={month}
@@ -156,7 +156,7 @@ function Calendar({ metric, tz }: { metric: Metric; tz: string }) {
       today={today}
       days={data ? highlightDays(data, metric) : undefined}
       loading={isLoading}
-      failed={isError}
+      failed={isLoadingError}
       onRetry={() => void refetch()}
       format={formatCount}
       formatCell={formatCount}
@@ -175,7 +175,7 @@ export default function MyWeekPage() {
   const locale = i18n.language || 'en';
   const [span, setSpan] = useState<Span>('30');
   const range = useMemo(() => lastDays(Number(span)), [span]);
-  const { data, isLoading, isError, refetch } = useActivity(range, tz, signedIn);
+  const { data, isLoading, refetch } = useActivity(range, tz, signedIn);
 
   const title = t('myWeek.title', { defaultValue: 'Earnings' });
   const totals = data?.totals;
@@ -212,7 +212,7 @@ export default function MyWeekPage() {
               </PageSection>
             ) : isLoading ? (
               <PageSection><PageRowsLoading /></PageSection>
-            ) : isError || !data ? (
+            ) : !data ? (
               <PageSection>
                 <LoadFailed onRetry={refetch} size="section" icon="stats" />
               </PageSection>

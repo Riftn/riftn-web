@@ -241,12 +241,12 @@ export default function CinemaPage() {
                   {/* An errored search is not an empty one. Saying "nothing
                       found" when the request failed reads as "that film does
                       not exist", which sends people away rather than back. */}
-                  {!search.isFetching && search.isError && (
+                  {!search.isFetching && search.isLoadingError && (
                     <LoadFailed onRetry={search.refetch} />
                   )}
 
                   {!search.isFetching &&
-                    !search.isError &&
+                    !search.isLoadingError &&
                     debouncedQuery.trim().length >= 2 &&
                     results.length === 0 && (
                       <p className="text-sm text-zinc-500">{_copy("copy.ae122d7771cb", { defaultValue: "Nothing found for “" })}{debouncedQuery}{_copy("copy.d08201697417", { defaultValue: "”. Check the spelling, or try the original-language title." })}</p>

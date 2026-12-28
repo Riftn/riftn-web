@@ -25,10 +25,7 @@
 [data-listening-card] .lc-label { opacity: 0.76; }
 [data-listening-card] .lc-live {
   margin-left: auto;
-  padding: 1px 6px;
-  border-radius: 6px;
-  font-size: 11px;
-  background: var(--kit-square-bg);
+  opacity: 0.76;
 }
 [data-listening-card] .lc-eq {
   display: inline-flex;

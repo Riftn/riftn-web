@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { GLASS_STYLES } from '@/constants/app.constants';
 import { useGpuText, useSetLinks } from '@/hooks/use-gpu';
 import { connectGpu, disconnectGpu, setGpuLimit, type GpuLink, type GpuPlace } from '@/lib/api/dehub/gpu';
 import { askConfirm } from '@/lib/ask';
@@ -52,10 +51,10 @@ export function GpuAccounts({ links }: { links: GpuLink[] }) {
         ))}
       </ul>
       <Drawer open={open} onOpenChange={setOpen}>
-        <DrawerContent column className={GLASS_STYLES.drawer}>
+        <DrawerContent column glass>
           {link && (
             <>
-              <DrawerHeader className="text-start">
+              <DrawerHeader>
                 <DrawerTitle className="text-white">{link.connected ? PLACES[link.id].name : tx('connectTo', { name: PLACES[link.id].name })}</DrawerTitle>
               </DrawerHeader>
               <div key={`${link.id}-${link.connected}`} className="max-h-[75vh] space-y-5 overflow-y-auto px-4 pb-6">

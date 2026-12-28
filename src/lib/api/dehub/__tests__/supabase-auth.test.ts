@@ -165,7 +165,7 @@ describe('authenticateWithSupabaseSession', () => {
       new Response('<html>502 Bad Gateway</html>', { status: 502 }),
     );
     await expect(authenticateWithSupabaseSession('supabase-jwt')).rejects.toThrow(
-      /Authentication failed/,
+      /Couldn't sign you in/,
     );
   });
 });

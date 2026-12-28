@@ -1,3 +1,4 @@
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 import { askConfirm } from '@/lib/ask';
 import { CardFrost } from '@/components/app/feeds/CardFrost';
@@ -6,7 +7,7 @@ import { useImmersiveDesktop, useListColumns } from '@/lib/feed-view-mode';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
-import { BrandIcon, ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import { useState, useEffect, useRef, useCallback, type TouchEvent } from 'react';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { ChevronDown } from "lucide-react";
@@ -31,7 +32,7 @@ import bookmark3dIcon from '@/assets/icons/bookmark-3d-icon.webp';
 import { useTranslation } from 'react-i18next';
 import { SEOHead } from '@/components/SEOHead';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { IslandAction, KitButton, PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
+import { IslandAction, PageBody, PageIsland, PageTabs } from '@/components/app/page-kit/PageKit';
 import { SWIPE_BACK_EDGE } from '@/lib/swipe-back';
 
 type LibraryTab = 'all' | 'folders' | 'liked' | 'history';
@@ -176,7 +177,8 @@ export default function BookmarksPage() {
     bookmarks, 
     totalCount, 
     isLoading, 
-    isError, 
+    isError,
+    isLoadingError,
     refetch,
     fetchNextPage,
     hasNextPage,
@@ -345,13 +347,9 @@ export default function BookmarksPage() {
         </div>
       ) : isLoading || searchingMore ? (
         <BookmarksSkeleton />
-      ) : isError ? (
+      ) : isLoadingError ? (
         <div data-page-bento data-kit-section className="bg-zinc-900 p-8 sm:p-12 flex flex-col items-center justify-center min-h-[400px]">
-          <div className="text-center">
-            <ThemedIcon icon="bookmarks" alt="" className="w-16 h-16 object-contain mx-auto mb-6 opacity-80" />
-            <h2 className="text-xl font-bold text-white mb-3">{t('common.failedToLoad')}</h2>
-            <KitButton variant="quiet" onClick={() => refetch()}>{t('common.retry')}</KitButton>
-          </div>
+          <LoadFailed icon="bookmarks" size="page" onRetry={refetch} />
         </div>
       ) : bookmarks.length === 0 ? (
         <div data-page-bento data-kit-section className="bg-zinc-900 p-8 sm:p-12 flex flex-col items-center justify-center min-h-[400px]">

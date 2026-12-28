@@ -89,13 +89,13 @@ describe('discussion read failures', () => {
     const retry = vi.fn();
     const props = { ...base, onRetry: retry };
     const view = render(<ThreadedComments {...props} />);
-    expect(screen.getByRole('alert')).toHaveTextContent('comments.loadFailed');
+    expect(screen.getByRole('alert')).toHaveTextContent('common.failedToLoad');
     expect(screen.queryByText('No comments yet')).toBeNull();
     fireEvent.change(screen.getByRole('textbox'), { target: { value: 'My unsent reply' } });
     fireEvent.click(screen.getByRole('button', { name: 'common.retry' }));
     expect(retry).toHaveBeenCalledOnce();
     view.rerender(<ThreadedComments {...props} isFetching />);
-    expect(screen.getByRole('button', { name: 'common.loading' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'common.retry' })).toBeDisabled();
     expect(screen.getByRole('textbox')).toHaveValue('My unsent reply');
     view.rerender(<ThreadedComments {...props} threads={[]} isError={false} />);
     expect(screen.queryByRole('alert')).toBeNull();
@@ -109,7 +109,7 @@ describe('discussion read failures', () => {
       reactionCounts: {}, likes: 0, dislikes: 0, myReaction: null };
     render(<ThreadedComments {...base} threads={[{ comment, replies: [] }]} />);
     expect(screen.getByText('Previously loaded comment')).toBeVisible();
-    expect(screen.getByRole('alert')).toHaveTextContent('comments.loadFailed');
+    expect(screen.queryByRole('alert')).toBeNull();
     expect(screen.queryByText('No comments yet')).toBeNull();
   });
 });

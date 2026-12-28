@@ -28,7 +28,7 @@ export function CommunityEvents({ communityId, canCreate, allowExport }: Communi
   const { isAuthenticated, openLoginModal } = useAuth();
   const [createOpen, setCreateOpen] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState<CommunityEvent | null>(null);
-  const { data: events = [], isLoading, isError, refetch } = useEvents(communityId);
+  const { data: events = [], isLoading, isLoadingError, refetch } = useEvents(communityId);
 
   const upcoming = events.filter(e => new Date(e.starts_at) >= new Date());
   const past = events.filter(e => new Date(e.starts_at) < new Date());
@@ -64,8 +64,8 @@ export function CommunityEvents({ communityId, canCreate, allowExport }: Communi
         <div className="space-y-3">
           {[1, 2].map(i => <div key={i} className="h-48 rounded-xl theme-skeleton animate-pulse" />)}
         </div>
-      ) : isError && !events.length ? (
-        <LoadFailed onRetry={refetch} size="section" />
+      ) : isLoadingError && !events.length ? (
+        <LoadFailed icon="events" onRetry={refetch} size="section" />
       ) : events.length === 0 ? (
         <AppState icon="events" title={_copy("copy.de54ef8dc9c2", { defaultValue: "No events yet" })} size="section" />
       ) : (

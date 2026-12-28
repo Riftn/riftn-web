@@ -400,7 +400,7 @@ export function AudioSpacesModalBody() {
           branch below renders on, so the width can never disagree with the view. */}
       <DrawerContent column={!currentSpace} data-keep-dark={currentSpace ? '' : undefined} data-on-media={currentSpace ? '' : undefined} className="bg-black/60 backdrop-blur-[24px] backdrop-saturate-[180%] border-white/10 max-h-[90dvh] flex flex-col">
         {!currentSpace ? (
-          <DrawerHeader className="border-b-0 p-3 pb-1">
+          <DrawerHeader className="p-3 pb-1">
             <div className="flex items-center justify-between">
               <DrawerTitle className="text-white flex items-center gap-2">
                 <>
@@ -491,7 +491,7 @@ export function AudioSpacesModalBody() {
                 {liveSpaces.length === 0 && listsLoading ? (
                   <PageRowsLoading rows={3} />
                 ) : liveSpaces.length === 0 && liveFailed ? (
-                  <LoadFailed onRetry={refreshSpaces} size="drawer" />
+                  <LoadFailed icon="stages" onRetry={refreshSpaces} size="drawer" />
                 ) : liveSpaces.length === 0 ? (
                   <AppState icon="stages" size="drawer" title={t('stages.noStages')} />
                 ) : (

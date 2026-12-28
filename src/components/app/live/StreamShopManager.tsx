@@ -30,7 +30,6 @@ import { useMyListings } from '@/hooks/use-stores';
 import {
   useStreamProducts, useStreamProductActions, useStreamOrders, effectivePrice,
 } from '@/hooks/use-stream-shopping';
-import { GLASS_STYLES } from '@/constants/app.constants';
 import { formatDistanceToNow } from 'date-fns';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { cn } from '@/lib/utils';
@@ -57,7 +56,7 @@ function Thumb({ src, className }: { src?: string; className?: string }) {
 /** Picker for the host's own listings, with an optional live-only price. */
 function AddProductSheet({ tokenId, attachedIds }: { tokenId: string | null; attachedIds: Set<string> }) {
   const { t } = useTranslation();
-  const { data: listings = [], isLoading, isError, refetch } = useMyListings();
+  const { data: listings = [], isLoading, isLoadingError, refetch } = useMyListings();
   const { attach } = useStreamProductActions(tokenId);
   const [open, setOpen] = useState(false);
   const [livePrices, setLivePrices] = useSurfaceDraft<Record<string, string>>("src/components/app/live/StreamShopManager.tsx:livePrices", {}, tokenId);
@@ -75,14 +74,14 @@ function AddProductSheet({ tokenId, attachedIds }: { tokenId: string | null; att
           <Plus className="w-3.5 h-3.5" /> {t('live.add')}
         </Button>
       </DrawerTrigger>
-      <DrawerContent column className={GLASS_STYLES.drawer}>
+      <DrawerContent column glass>
         <DrawerHeader>
           <DrawerTitle>{t('live.addToStream')}</DrawerTitle>
         </DrawerHeader>
         <div className="px-4 pb-6 space-y-2 max-h-[70vh] overflow-y-auto">
           {isLoading ? (
             <PageRowsLoading rows={3} className="py-3" />
-          ) : isError && !listings.length ? (
+          ) : isLoadingError && !listings.length ? (
             <LoadFailed onRetry={refetch} />
           ) : !listings.length ? (
             <div className="text-center py-8 space-y-3">
@@ -137,10 +136,10 @@ function AddProductSheet({ tokenId, attachedIds }: { tokenId: string | null; att
 /** Orders from this stream, newest first, arriving over realtime. */
 function LiveOrders({ tokenId }: { tokenId: string | null }) {
   const { t } = useTranslation();
-  const { data: orders = [], isLoading, isError, refetch } = useStreamOrders(tokenId, true);
+  const { data: orders = [], isLoading, isLoadingError, refetch } = useStreamOrders(tokenId, true);
 
   if (isLoading) return null;
-  if (isError && !orders.length) return <LoadFailed onRetry={refetch} />;
+  if (isLoadingError && !orders.length) return <LoadFailed onRetry={refetch} />;
   if (!orders.length) {
     return (
       <div className="text-center py-6 space-y-1.5">

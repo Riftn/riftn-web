@@ -66,11 +66,11 @@ function CoinRow({ coin, onClick }: { coin: ColdCoin; onClick?: () => void }) {
 
 function CoinList({ address, preview, onPick }: { address: string | null | undefined; preview?: ColdCoin[]; onPick?: (coin: ColdCoin) => void }) {
   const { t } = useTranslation();
-  const { data, isError, refetch } = useQuery({
+  const { data, isLoadingError, refetch } = useQuery({
     queryKey: [QUERY_KEY, 'coins', address], queryFn: () => readBaseCoins(address as string), enabled: !!address && !preview, staleTime: 30_000,
   });
   const coins = preview ?? data;
-  if (isError) return <button type="button" onClick={() => void refetch()} className="min-h-11 text-sm text-white/70">{t('coldWallet.coinsFailed', 'Couldn’t load the coins. Try again')}</button>;
+  if (isLoadingError) return <button type="button" onClick={() => void refetch()} className="min-h-11 text-sm text-white/70">{t('coldWallet.coinsFailed', 'Couldn’t load the coins. Try again')}</button>;
   if (!coins) return <PageRowsLoading rows={2} round className="h-[104px] justify-center" />;
   return <div>{coins.map(coin => <CoinRow key={coin.address} coin={coin} onClick={onPick && (() => onPick(coin))} />)}</div>;
 }
@@ -81,7 +81,7 @@ export function ColdWalletSettings({ preview }: { preview?: ColdWalletPreview } 
   const queryClient = useQueryClient();
   // useContext, not useAuth: the state gallery renders this with no AuthProvider.
   const account = useContext(AuthContext)?.walletAddress ?? null;
-  const { data, isError, refetch } = useQuery({
+  const { data, isLoadingError, refetch } = useQuery({
     queryKey: [QUERY_KEY, account], queryFn: getColdWallet, enabled: !!account && !preview, staleTime: 30_000,
   });
   const status = preview?.status ?? data;
@@ -331,18 +331,18 @@ export function ColdWalletSettings({ preview }: { preview?: ColdWalletPreview } 
       <SettingsRow
         icon={<Vault />}
         title={t('coldWallet.title', 'Cold wallet')}
-        description={isError ? t('coldWallet.loadFailed', 'Couldn’t load this. Try again.')
+        description={isLoadingError ? t('coldWallet.loadFailed', 'Couldn’t load this. Try again.')
           : now.outgoing ? t('coldWallet.rowWaiting', 'Getting @{{username}} back', { username: now.outgoing.username ?? '' })
           : now.wallet ? <span dir="ltr">{shortAddress(now.wallet)}</span>
           : t('coldWallet.rowDesc', 'Link an outside wallet to move coins to and from it, and to get your account back if you lose your login.')}
-        action={<SettingsButton disabled={!status && !isError} onClick={() => (isError ? void refetch() : show())}>
-          {isError ? t('coldWallet.retry', 'Retry') : now.wallet || now.outgoing ? t('coldWallet.manage', 'Manage') : t('coldWallet.link', 'Link')}
+        action={<SettingsButton disabled={!status && !isLoadingError} onClick={() => (isLoadingError ? void refetch() : show())}>
+          {isLoadingError ? t('coldWallet.retry', 'Retry') : now.wallet || now.outgoing ? t('coldWallet.manage', 'Manage') : t('coldWallet.link', 'Link')}
         </SettingsButton>}
       />
       <Drawer open={open} onOpenChange={close}>
-        <DrawerContent column className="border-white/10 bg-black/95">
-          <DrawerHeader><DrawerTitle className="text-center text-white">{titles[step] ?? t('coldWallet.title', 'Cold wallet')}</DrawerTitle></DrawerHeader>
-          <div className="space-y-4 overflow-y-auto px-6 pb-8">{body}</div>
+        <DrawerContent column glass>
+          <DrawerHeader><DrawerTitle className="text-white">{titles[step] ?? t('coldWallet.title', 'Cold wallet')}</DrawerTitle></DrawerHeader>
+          <div className="space-y-4 overflow-y-auto px-4 pb-8">{body}</div>
         </DrawerContent>
       </Drawer>
       <SendCoinDialog

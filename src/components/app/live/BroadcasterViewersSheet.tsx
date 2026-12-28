@@ -72,7 +72,7 @@ function ViewerList({ streamId, address, live }: { streamId: string; address: st
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" key={`${period}:${offset}`} data-vaul-no-drag data-drawer-pull>
         {query.isPending || waitingForRoom ? (
           <PageRowsLoading rows={5} label={t('common.loading', 'Loading…')} className="py-3" />
-        ) : query.isError && !roomViewers.length ? (
+        ) : query.isLoadingError && !roomViewers.length ? (
           <LoadFailed onRetry={() => void query.refetch()} />
         ) : viewers.length === 0 ? (
           <p role="status" className="py-4 text-sm text-muted-foreground">{t('liveAudience.noViewersSharing', 'No viewers to show.')}</p>

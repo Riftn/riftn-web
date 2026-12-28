@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/short-date';
 import { cn } from '@/lib/utils';
 import { TokenAmount } from '@/components/app/DhbAmount';
 /**
@@ -360,7 +361,7 @@ export function NftSheet({
     <>
     {/* The burn question takes this sheet's place instead of stacking on it. */}
     <Drawer open={open && !burnOpen} onOpenChange={(o) => !o && onClose()}>
-      <DrawerContent data-nft-sheet className="max-h-[92vh] bg-zinc-950 border-white/10">
+      <DrawerContent glass data-nft-sheet className="max-h-[92vh]">
         <DrawerHeader className="sr-only">
           <DrawerTitle>{name}</DrawerTitle>
         </DrawerHeader>
@@ -402,7 +403,7 @@ export function NftSheet({
                         {t('nftMarket.dropsTo', {
                           defaultValue: 'Price drops to {{price}} by {{date}}',
                           price: `${formatPrice(cheapest.endPrice, cheapest.currencyDecimals)} ${cheapest.currencySymbol}`,
-                          date: new Date(cheapest.endTime).toLocaleDateString(),
+                          date: shortDay(cheapest.endTime),
                         })}
                       </p>
                     ) : null}
@@ -537,7 +538,7 @@ export function NftSheet({
                       className="flex items-center justify-between gap-3 border-t border-white/10 pt-2 text-[13px]"
                     >
                       <span className="tabular-nums text-white"><TokenAmount amount={formatPrice(s.price, s.currencyDecimals)} currency={s.currencySymbol} /></span>
-                      <span className="text-zinc-500">{s.filledAt ? new Date(s.filledAt).toLocaleDateString() : ''}</span>
+                      <span className="text-zinc-500">{s.filledAt ? shortDay(s.filledAt) : ''}</span>
                     </a>
                   ))}
                 </section>

@@ -33,6 +33,7 @@ import { outsideImage } from '@/lib/outside-image';
 import { PartRange, PART_MIN, fitPart } from './PartRange';
 import { bindSoundWindow, clock, soundWindow, suggestedSoundStart, withSoundWindow, SOUND_SOURCE_NAMES } from '@/lib/sound-window';
 import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
@@ -234,7 +235,7 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
 
   useEffect(() => { bindSoundWindow(audioRef.current); });
 
-  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isError } = useInfiniteQuery({
+  const { data, fetchNextPage, hasNextPage, isFetchingNextPage, isLoading, isLoadingError, refetch } = useInfiniteQuery({
     queryKey: ['sound-picker', 'all', debouncedSearch],
     queryFn: ({ pageParam }) => fetchAll(debouncedSearch, pageParam),
     getNextPageParam: (lastPage) => lastPage.next,
@@ -401,17 +402,19 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
 
   return (
     <Drawer open={isOpen} onOpenChange={(open) => { if (!open && !uploading) onClose(); }}>
-      <DrawerContent column glass
+      <DrawerContent
+        column
+        glass
         overlayClassName={aboveMomentEditor ? 'z-[2147482101]' : undefined}
         className={cn('border-t border-white/10 max-h-[90dvh]', aboveMomentEditor && 'z-[2147482102]')}>
-        <DrawerHeader className="border-b border-white/10 pb-3">
+        <DrawerHeader className="pb-3">
           <DrawerTitle className="text-white flex items-center gap-2">
             {picked ? (
               <button
                 type="button"
                 disabled={uploading}
                 onClick={() => { stopPreview(); setPicked(null); }}
-                className="-ml-1 grid h-8 w-8 place-items-center rounded-full hover:bg-white/10"
+                className="-ml-1.5 grid h-8 w-8 place-items-center rounded-lg [@media(hover:hover)]:hover:bg-white/10"
                 aria-label={t('common.back')}
               >
                 <Back className="h-5 w-5" />
@@ -584,12 +587,12 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
             <div className="flex-1 overflow-y-auto max-h-[50vh] pb-4">
               {isLoading ? (
                 <PageRowsLoading rows={7} noTail picture="h-11 w-11" className="gap-5 px-4 py-2.5" />
+              ) : isLoadingError ? (
+                <LoadFailed icon="audio" size="drawer" onRetry={refetch} />
               ) : tracks.length === 0 ? (
                 <AppState
                   icon={debouncedSearch ? 'search' : 'audio'}
-                  title={isError
-                    ? _copy("copy.d0c1a3684775", { defaultValue: "Songs didn't load. Try again in a moment." })
-                    : debouncedSearch ? _copy("copy.950e8e5b8f0e", { defaultValue: "No sounds found" }) : _copy("copy.4a8e3a5bada7", { defaultValue: "No audio tracks available" })}
+                  title={debouncedSearch ? _copy("copy.950e8e5b8f0e", { defaultValue: "No sounds found" }) : _copy("copy.4a8e3a5bada7", { defaultValue: "No audio tracks available" })}
                   kind={debouncedSearch ? 'search-empty' : 'empty'}
                   size="compact"
                 />

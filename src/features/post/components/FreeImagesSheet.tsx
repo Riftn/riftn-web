@@ -92,8 +92,8 @@ export function FreeImagesSheet({ open, onOpenChange, initialQuery, forArticleCo
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="max-h-[85dvh] text-white">
-        <DrawerHeader className="shrink-0 border-b border-white/10">
-          <DrawerTitle className="text-start">{t('freeImages.title', { defaultValue: 'Free images' })}</DrawerTitle>
+        <DrawerHeader className="shrink-0">
+          <DrawerTitle>{t('freeImages.title', { defaultValue: 'Free images' })}</DrawerTitle>
         </DrawerHeader>
         <form
           className="shrink-0 space-y-2 px-4 pt-3"
@@ -111,7 +111,7 @@ export function FreeImagesSheet({ open, onOpenChange, initialQuery, forArticleCo
               className="h-11 rounded-xl border-0 bg-transparent pl-9 text-white placeholder:text-white/60 rtl:pl-3 rtl:pr-9"
             />
           </div>
-          <DrawerDescription className="ps-9 text-[13px] leading-[18px]">
+          <DrawerDescription className="text-[13px] leading-[18px]">
             {forArticleCover
               ? t('freeImages.coverNote')
               : t('freeImages.note', { defaultValue: 'Free to use photos. A credit is added when the owner asks for one.' })}

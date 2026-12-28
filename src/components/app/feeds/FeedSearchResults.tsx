@@ -263,9 +263,9 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
     );
   }
 
-  if (feed.isError && items.length === 0 && extraCount === 0) {
+  if (feed.isLoadingError && items.length === 0 && extraCount === 0) {
     return (
-      <LoadFailed size="section" onRetry={feed.refetch} busy={feed.isFetching} />
+      <LoadFailed icon="search" size="section" onRetry={feed.refetch} busy={feed.isFetching} />
     );
   }
 

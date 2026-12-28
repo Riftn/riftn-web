@@ -116,7 +116,7 @@ export function PetOnAir({ pet, queue, scale = 1, hold = false, onWalk }: Props)
   const stage = PET_STAGES.indexOf(shown.stage);
   const size = petLiveSize(stage, scale);
   const asleep = shown.mood === 'asleep';
-  const { place, body, shadow, settle } = usePetWalk({ look: pet.look, stage, asleep, hold: hold || !!moment });
+  const { place, body, shadow, legs, settle } = usePetWalk({ look: pet.look, stage, asleep, hold: hold || !!moment });
 
   useEffect(() => onWalk?.(settle), [onWalk, settle]);
   // Growing up can come at any second; have the next stage's painting ready.
@@ -166,7 +166,7 @@ export function PetOnAir({ pet, queue, scale = 1, hold = false, onWalk }: Props)
             <Growing key={grew.id} pet={pet} from={grew.from} to={grew.to} scale={scale} />
           ) : (
             <span className={moment?.kind === 'meal' ? 'block stream-pet-feast' : 'block'}>
-              <PetSprite look={pet.look} color={pet.color} stage={shown.stage} mood={shown.mood} size={size} chomp={moment && !grew ? moment.id : 0} fit alive lookLeft />
+              <PetSprite look={pet.look} color={pet.color} stage={shown.stage} mood={shown.mood} size={size} chomp={moment && !grew ? moment.id : 0} fit alive lookLeft legs={legs} />
             </span>
           )}
         </div>

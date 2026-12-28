@@ -45,7 +45,7 @@ describe('wallet relay readiness', () => {
   it('bounds a hung connection and clears its timer', async () => {
     vi.useFakeTimers();
     const pending = prepareWalletRelay({ client: { core: { relayer: { restartTransport: () => new Promise(() => {}) } } } });
-    const check = expect(pending).rejects.toThrow('Wallet connection timed out');
+    const check = expect(pending).rejects.toThrow("The wallet took too long to connect");
     await vi.advanceTimersByTimeAsync(15_000);
     await check;
     expect(vi.getTimerCount()).toBe(0);
@@ -58,7 +58,7 @@ describe('wallet relay readiness', () => {
     vi.useFakeTimers();
     const request = vi.fn(() => new Promise<string>(() => {}));
     const pending = waitForWalletSignature(request);
-    const check = expect(pending).rejects.toThrow('Wallet signature timed out');
+    const check = expect(pending).rejects.toThrow("The wallet took too long to answer");
     await vi.advanceTimersByTimeAsync(120_000);
     await check;
     expect(request).toHaveBeenCalledTimes(1);

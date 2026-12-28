@@ -161,11 +161,11 @@ export function LinkedWalletsSettings({ preview }: { preview?: LinkedWalletsPrev
         </SettingsButton>}
       />
       <Drawer open={open} onOpenChange={next => { if (next || !busy) setOpen(next); }}>
-        <DrawerContent column className="border-white/10 bg-black/95">
-          <DrawerHeader><DrawerTitle className="text-center text-white">{
+        <DrawerContent column glass>
+          <DrawerHeader><DrawerTitle className="text-white">{
             step === 'link' ? t('linkedWallets.first', 'Link a wallet') : step === 'unlink' ? t('coldWallet.unlinkTitle', 'Unlink this wallet?') : t('linkedWallets.title', 'Linked wallets')
           }</DrawerTitle></DrawerHeader>
-          <div className="space-y-4 overflow-y-auto px-6 pb-8">{body}</div>
+          <div className="space-y-4 overflow-y-auto px-4 pb-8">{body}</div>
         </DrawerContent>
       </Drawer>
     </>

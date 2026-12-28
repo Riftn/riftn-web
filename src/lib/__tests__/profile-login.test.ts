@@ -24,13 +24,13 @@ describe('profile identity login', () => {
   });
 
   it('refuses a session belonging to another identity', async () => {
-    await expect(authenticateProfileSession('different-user')).rejects.toThrow('session expired');
+    await expect(authenticateProfileSession('different-user')).rejects.toThrow('signed out');
     expect(mocks.exchange).not.toHaveBeenCalled();
   });
 
   it('refuses a missing identity session', async () => {
     mocks.session.mockResolvedValue({ data: { session: null } });
-    await expect(authenticateProfileSession('google-user')).rejects.toThrow('session expired');
+    await expect(authenticateProfileSession('google-user')).rejects.toThrow('signed out');
     expect(mocks.exchange).not.toHaveBeenCalled();
   });
 

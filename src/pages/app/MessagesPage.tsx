@@ -5,6 +5,7 @@ import { UnreadCountChip } from '@/components/app/chat/UnreadCountChip';
 import { ReactionAlertBadge, reactionAlertLine } from '@/components/app/chat/ReactionAlertBadge';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { IslandAction, PageIsland, usePhonePill } from '@/components/app/page-kit/PageKit';
 import { usePullToRefresh } from '@/hooks/use-pull-to-refresh';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -1302,7 +1303,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
     if (!authLoading && (new URLSearchParams(location.search).get('chat') === 'public' || peekPendingChatLink('public'))) {
       return <Navigate to="/chat?chat=public" replace />;
     }
-    return <AuthGate description={_copy("copy.b38dabfa0639", { defaultValue: "Log in to access your messages and chat with others." })} />;
+    return <AuthGate description={_copy("copy.b38dabfa0639", { defaultValue: "Sign in to see your messages." })} />;
   }
 
   // If Public Chat is open, show full-screen chat
@@ -1854,7 +1855,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
                 onChange={(e) => setSearchQuery(e.target.value)}
                 // Room for the buttons sitting inside the field (28px each).
                 style={{ paddingRight: 8 + 32 * (2 + (phonePill ? 0 : 1) + (fullscreen ? 0 : 1)) }}
-                className="pl-10 bg-white/[0.06] border-0 text-white placeholder:text-zinc-500 rounded-lg"
+                className="pl-10 bg-white/[0.06] border-0 text-white placeholder:text-zinc-500 rounded-xl"
               />
               {/* Refresh and new message sit quietly inside the search field
                   instead of as island squares next to the title. */}
@@ -1943,16 +1944,10 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
 
             {/* Error State */}
             {inboxError && (
-              <AppState
-                icon="messages"
-                title={t('common.failedToLoad')}
-                kind="error"
-                size="drawer"
-                primaryAction={{ label: t('common.retry'), onClick: () => {
+              <LoadFailed icon="messages" size="drawer" onRetry={() => {
                   if (isError) void refetch();
                   if (membershipsFailed) void refetchMemberships();
-                } }}
-              />
+                }} />
             )}
 
 

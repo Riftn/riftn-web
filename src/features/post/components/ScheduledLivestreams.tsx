@@ -1,3 +1,4 @@
+import { shortDayTime } from '@/lib/short-date';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -28,7 +29,7 @@ export default function ScheduledLivestreams({ onStart }: { onStart: (stream: Li
     setStarting(stream.streamId);
     try {
       const [key, ingest] = await Promise.all([getStreamKey(stream.streamId), getStreamIngestUrl(stream.streamId)]);
-      if (!key.result.streamKey || stream.tokenId == null) throw new Error(_copy("copy.7d3a28639f46", { defaultValue: "Stream credentials are unavailable" }));
+      if (!key.result.streamKey || stream.tokenId == null) throw new Error(_copy("copy.7d3a28639f46", { defaultValue: "Couldn't load your stream key" }));
       onStart({ tokenId: String(stream.tokenId), streamId: stream.streamId, streamKey: key.result.streamKey, ingestUrl: ingest.result.ingestUrl, playbackUrl: `https://riftn.com/app/post/${stream.tokenId}`, playbackId: stream.playbackId, provider: stream.provider });
     } catch (err) {
       toast.error(err instanceof Error ? err.message : _copy("copy.4341bda268a8", { defaultValue: "Could not open the scheduled stream" }));
@@ -46,7 +47,7 @@ export default function ScheduledLivestreams({ onStart }: { onStart: (stream: Li
               const countdown = countdownParts(new Date(stream.scheduledAt), now);
               return (
                 <p className="mt-1 text-white/60">
-                  {new Date(stream.scheduledAt).toLocaleString()}
+                  {shortDayTime(stream.scheduledAt)}
                   {countdown && ` · ${_copy('whenSheet.startsIn', { defaultValue: 'Starts in {{time}}', time: countdown })}`}
                 </p>
               );

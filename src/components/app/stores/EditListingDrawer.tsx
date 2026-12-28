@@ -122,7 +122,7 @@ export function EditListingDrawer({ open, onClose, listing }: Props) {
   return (
     <Drawer open={open} onOpenChange={v => !v && onClose()}>
       <DrawerContent column glass className="border-t border-white/10">
-        <DrawerHeader className="pr-12 text-left">
+        <DrawerHeader className="pr-12">
           <DrawerTitle className="text-white">{t('stores.editListing')}</DrawerTitle>
         </DrawerHeader>
         <div className="px-4 pb-6 space-y-4 max-h-[70vh] overflow-y-auto">

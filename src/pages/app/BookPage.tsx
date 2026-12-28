@@ -6,9 +6,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Bell, BellRing, Check, Lock, Pencil, Plus, Share2, Trash2 } from 'lucide-react';
+import { Bell, BellRing, Check, Download, Lock, Pencil, Plus, Share2, Trash2 } from 'lucide-react';
 import { SEOHead } from '@/components/SEOHead';
-import { IslandAction, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
+import { IslandAction, KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
 import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
 import { formatCount } from '@/lib/format-count';
@@ -17,9 +17,9 @@ import { booksApi, bookErrorText, BOOK_COVER_URL, type BookDetail, type BookStat
 import {
   BOOK_COLUMNS, BookCover, BooksSheet, FIT_BUTTON, PeopleStack, PersonDot, ProgressBar, RowButton, SERIF, authorName, bookByline, genreLabel, useAhead, useBookFonts, useBooksCopy,
 } from '@/components/app/books/BookParts';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { UnlockSheet, type UnlockTarget } from '@/components/app/books/UnlockSheet';
 
-const HAIRLINE = { borderColor: 'var(--kit-hairline)' } as const;
 const BAR = { background: 'var(--kit-chip-bg)' } as const;
 const CHIP = { background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' } as const;
 
@@ -38,8 +38,10 @@ export default function BookPage() {
   const { isAuthenticated, openLoginModal } = useAuth();
   const [data, setData] = useState<BookDetail | null>(null);
   const [missing, setMissing] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [unlock, setUnlock] = useState<UnlockTarget | null>(null);
   const [adding, setAdding] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [stats, setStats] = useState<BookStats | null>(null);
 
@@ -48,10 +50,11 @@ export default function BookPage() {
       const d = await booksApi.detail(slug);
       setData(d);
       setMissing(false);
+      setFailed(false);
       if (d.viewer.isAuthor) booksApi.stats(d.book.id).then(setStats).catch(() => undefined);
     } catch (err) {
       if ((err as { httpStatus?: number })?.httpStatus === 404) setMissing(true);
-      else toast.error(tx('errGeneric'));
+      else setFailed(true);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
@@ -118,6 +121,17 @@ export default function BookPage() {
     );
   }
 
+  if (failed && !data) {
+    return (
+      <div className={BOOK_COLUMNS}>
+        <div className="min-w-0">
+          <PageIsland back backFallback="/app/books" icon="books" title={tx('title')} />
+          <PageBody><PageSection><LoadFailed onRetry={load} /></PageSection></PageBody>
+        </div>
+      </div>
+    );
+  }
+
   const v = data?.viewer;
   const owned = !!(v?.wholeBook || v?.isAuthor);
   const scheduled = data?.chapters.filter((c) => c.access === 'scheduled') || [];
@@ -134,11 +148,13 @@ export default function BookPage() {
       );
     }
     if (c.access === 'locked') return <Lock className="h-4 w-4 text-zinc-500" aria-label={tx('locked')} />;
-    if (c.access === 'scheduled') return <span className="line-clamp-2 break-words text-[12px] text-zinc-500">{ahead(c.releasedAt)}</span>;
     if (p && c.no < (p.furthest || 0)) return <Check className="h-4 w-4 text-zinc-400" aria-label={tx('finished')} />;
     if (p && c.no === p.chapterNo && p.pct > 0) return <ProgressBar value={p.pct} className="w-14" />;
-    return <span className="text-[12px] text-zinc-500">{tx('minLeft', { n: c.readMinutes })}</span>;
+    return null;
   };
+
+  // "Free" only says something in a book where other chapters cost.
+  const sellsChapters = !!book && !book.classic && book.mode !== 'free' && !owned;
 
   const chapterSub = (c: ChapterRow) => {
     if (c.access === 'early') {
@@ -146,17 +162,16 @@ export default function BookPage() {
       const d = daysUntil(c.freeAt);
       return `${tx('earlyAccess')}${c.freeAt ? ` · ${d <= 0 ? tx('freeSoon') : d === 1 ? tx('freeTomorrow') : tx('freeInDays', { n: d })}` : ''}`;
     }
-    if (c.access === 'locked') return tx('locked');
     if (c.access === 'scheduled') return tx('comingWhen', { when: ahead(c.releasedAt) });
     if (c.status === 'draft') return tx('draft');
-    if (c.access === 'free') return tx('free');
-    return tx('readTime', { n: c.readMinutes });
+    const time = tx('readTime', { n: c.readMinutes });
+    return c.access === 'free' && sellsChapters ? `${tx('free')} · ${time}` : time;
   };
 
   const header = book ? (
     <div className={cn('flex gap-4', phone ? 'flex-col items-center text-center' : 'items-start')}>
       <BookCover book={book} width={phone ? 132 : 150} rounded={8} className="shadow-[0_12px_32px_rgba(0,0,0,.35)]" />
-      <div className="min-w-0 flex-1">
+      <div className="w-full min-w-0 flex-1">
         <h1 className="text-[24px] font-bold leading-tight text-white" style={{ fontFamily: SERIF }}>{book.title}</h1>
         <button type="button" onClick={() => book.author.username && navigate(`/${book.author.username}`)} className="mt-1 inline-flex max-w-full items-center gap-1.5 text-start text-[14px] text-zinc-300">
           {!book.classic ? <PersonDot person={book.author} size={18} /> : null}
@@ -164,21 +179,18 @@ export default function BookPage() {
         </button>
         <p className="mt-1 text-[13px] text-zinc-400">
           {[
-            book.genres[0] ? genreLabel(tx, book.genres[0]) : null,
+            book.status === 'draft' ? tx('draft') : null,
+            book.classic ? tx('freeClassic') : null,
+            ...book.genres.slice(0, 4).map((g) => genreLabel(tx, g)),
             book.mode === 'serial' ? tx('serialTag') : null,
             tx('chaptersCount', { count: book.chapterCount, n: book.chapterCount }),
             book.readers ? tx('readersCount', { count: book.readers, n: formatCount(book.readers) }) : null,
             book.mode === 'serial' && book.schedule ? tx('newEvery', { schedule: book.schedule }) : null,
+            book.aiWritten ? tx('aiWritten') : null,
+            book.ageRating !== 'all' ? tx(`age_${book.ageRating}` as 'age_teen') : null,
           ].filter(Boolean).join(' · ')}
         </p>
-        <div className={cn('mt-2 flex flex-wrap gap-1.5', phone && 'justify-center')}>
-          {book.classic ? <span className="rounded-md px-2 py-0.5 text-[12px] font-semibold text-white" style={CHIP}>{tx('freeClassic')}</span> : null}
-          {book.genres.slice(1, 4).map((g) => <span key={g} className="rounded-md px-2 py-0.5 text-[12px] text-zinc-300" style={CHIP}>{genreLabel(tx, g)}</span>)}
-          {book.aiWritten ? <span className="rounded-md px-2 py-0.5 text-[12px] text-zinc-300" style={CHIP}>{tx('aiWritten')}</span> : null}
-          {book.ageRating !== 'all' ? <span className="rounded-md px-2 py-0.5 text-[12px] text-zinc-300" style={CHIP}>{tx(`age_${book.ageRating}` as 'age_teen')}</span> : null}
-          {book.status === 'draft' ? <span className="rounded-md px-2 py-0.5 text-[12px] font-semibold text-white" style={CHIP}>{tx('draft')}</span> : null}
-        </div>
-        <div className={cn('mt-4 flex flex-col gap-2', !phone && 'max-w-[360px]')}>
+        <div className={cn('mt-4 flex w-full flex-col gap-2', !phone && 'max-w-[360px]')}>
           <button type="button" data-kit-button="primary" className="!h-[42px] w-full" onClick={() => readChapter(nextUp)} disabled={!data?.chapters.length}>
             {data?.progress?.chapterNo ? tx('continueChapter', { n: data.progress.chapterNo }) : book.freeChapters > 0 || book.mode === 'free' ? tx('startFree') : tx('startReading')}
           </button>
@@ -216,35 +228,46 @@ export default function BookPage() {
     </div>
   );
 
+  const download = async () => {
+    if (!book || downloading) return;
+    setDownloading(true);
+    try {
+      const file = await booksApi.epub(book.id);
+      const url = URL.createObjectURL(new Blob([Uint8Array.from(atob(file.data), (c) => c.charCodeAt(0))], { type: 'application/epub+zip' }));
+      const a = document.createElement('a');
+      a.href = url; a.download = file.name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    } catch (err) { toast.error(bookErrorText(err) || tx('errGeneric')); } finally { setDownloading(false); }
+  };
+
   const authorTools = v?.isAuthor && book ? (
-    <section className="mt-5 rounded-xl p-3" style={CHIP} data-book-author-tools>
-      <p className="text-[12px] font-semibold text-zinc-400">{tx('yourBook')}</p>
-      <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <PageSection title={tx('yourBook')} data-book-author-tools>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         <button type="button" data-kit-button="primary" className={FIT_BUTTON} onClick={() => setAdding(true)}><Plus className="h-4 w-4 shrink-0" />{tx('addChapter')}</button>
         <button type="button" data-kit-button="quiet" className={FIT_BUTTON} onClick={() => navigate(`/app/books/new?edit=${book.slug}`)}><Pencil className="h-4 w-4 shrink-0" />{tx('editBook')}</button>
         {book.status !== 'published' ? <button type="button" data-kit-button="quiet" className={FIT_BUTTON} onClick={publishNow}>{tx('publishNow')}</button> : null}
-        <button type="button" data-kit-button="quiet" className={FIT_BUTTON} onClick={() => setConfirmDelete(true)}><Trash2 className="h-4 w-4 shrink-0" />{tx('delete')}</button>
+        <button type="button" data-kit-button="quiet" className={FIT_BUTTON} disabled={downloading || !book.chapterCount} onClick={download}><Download className="h-4 w-4 shrink-0" />{tx('downloadFile')}</button>
+        <button type="button" data-kit-button="quiet" className={cn(FIT_BUTTON, 'text-red-400')} onClick={() => setConfirmDelete(true)}><Trash2 className="h-4 w-4 shrink-0" />{tx('delete')}</button>
       </div>
-    </section>
+    </PageSection>
   ) : null;
 
   const chapters = data ? (
-    <section className="mt-6">
-      <div className="flex items-baseline justify-between gap-3 border-b pb-2" style={HAIRLINE}>
-        <h2 className="text-[17px] font-semibold text-white">{tx('chapters')}</h2>
-        {book?.mode === 'serial' && nextRelease ? <span className="truncate text-[13px] text-zinc-400">{tx('nextRelease', { n: nextNo, when: ahead(nextRelease) })}</span> : null}
-      </div>
-      <ul>
+    <PageSection
+      title={tx('chapters')}
+      action={book?.mode === 'serial' && nextRelease ? <span className="text-[13px] text-zinc-400">{tx('nextRelease', { n: nextNo, when: ahead(nextRelease) })}</span> : null}
+    >
+      <ul className="-my-3 divide-y divide-white/[0.06]">
         {data.chapters.map((c) => {
           const current = data.progress?.chapterNo === c.no;
           const canOpen = c.access === 'free' || c.access === 'open' || v?.isAuthor;
           return (
-            <li key={c.no}>
+            <li key={c.no} className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => (canOpen || c.access === 'early' || c.access === 'locked' ? readChapter(c.no) : undefined)}
-                className="flex w-full items-center gap-3 border-b py-3 text-start [@media(hover:hover)]:hover:bg-white/[0.03]"
-                style={HAIRLINE}
+                className="flex min-w-0 flex-1 items-center gap-3 py-3 text-start [@media(hover:hover)]:hover:bg-white/[0.03]"
                 data-book-chapter-row
               >
                 <span className={cn('w-6 shrink-0 text-start text-[13px] font-semibold tabular-nums', current ? 'text-white' : 'text-zinc-500')}>{c.no}</span>
@@ -252,41 +275,39 @@ export default function BookPage() {
                   <span className={cn('block truncate text-[15px]', c.access === 'scheduled' ? 'text-zinc-500' : 'text-white')}>{c.title}</span>
                   <span className="block truncate text-[12px] text-zinc-400">{chapterSub(c)}</span>
                 </span>
-                <span className={cn('flex shrink-0 items-center', c.access === 'scheduled' && 'max-w-[33%]')}>{chapterRight(c)}</span>
+                {c.access !== 'early' ? <span className="flex shrink-0 items-center">{chapterRight(c)}</span> : null}
               </button>
+              {c.access === 'early' ? chapterRight(c) : null}
             </li>
           );
         })}
       </ul>
-    </section>
+    </PageSection>
   ) : null;
 
   const side = data && book ? (
-    <div className="flex flex-col gap-3">
+    <>
       {data.fractions ? (
-        <section className="rounded-2xl p-3" style={CHIP} data-book-fractions>
-          <h3 className="text-[15px] font-semibold text-white">{tx('ownPiece')}</h3>
-          <p className="mt-1 text-[13px] leading-snug text-zinc-400">{tx('ownPieceBody', { supply: formatCount(data.fractions.supply) })}</p>
+        <PageSection title={tx('ownPiece')} data-book-fractions>
+          <p className="text-[13px] leading-snug text-zinc-400">{tx('ownPieceBody', { supply: formatCount(data.fractions.supply) })}</p>
           <p className="mt-2 text-[13px] text-zinc-300">{formatCount(data.fractions.holders)} {tx('holders')}{book.holdersFree ? ` · ${tx('holdersRead')}` : ''}</p>
-          <button type="button" data-kit-button="primary" className="mt-3 !h-9 w-full !text-[13px]" onClick={() => navigate(`/app/post/${data.fractions?.postId}`)}>{tx('buyFraction')}</button>
-        </section>
+          <KitButton variant="quiet" className="mt-3 !h-9 w-full !text-[13px]" onClick={() => navigate(`/app/post/${data.fractions?.postId}`)}>{tx('buyFraction')}</KitButton>
+        </PageSection>
       ) : null}
-      {!book.classic && book.mode !== 'free' ? (
-        <section className="rounded-2xl p-3" style={CHIP} data-book-perks>
-          <h3 className="text-[15px] font-semibold text-white">{tx('badgePerks')}</h3>
-          <div className="mt-2 space-y-1.5 text-[13px]">
-            <div className="flex justify-between gap-2"><span className="text-zinc-400">{tx('anyBadge')}</span><span className="text-white">{book.badgeFree ? tx('earlyFree') : '-'}</span></div>
-            <div className="flex justify-between gap-2"><span className="text-zinc-400">{tx('holdersPerk')}</span><span className="text-white">{book.holdersFree ? tx('wholeBookFree') : '-'}</span></div>
+      {!book.classic && book.mode !== 'free' && (book.badgeFree || book.holdersFree) ? (
+        <PageSection title={tx('badgePerks')} data-book-perks>
+          <div className="space-y-1.5 text-[13px]">
+            {book.badgeFree ? <div className="flex justify-between gap-2"><span className="text-zinc-400">{tx('anyBadge')}</span><span className="text-white">{tx('earlyFree')}</span></div> : null}
+            {book.holdersFree ? <div className="flex justify-between gap-2"><span className="text-zinc-400">{tx('holdersPerk')}</span><span className="text-white">{tx('wholeBookFree')}</span></div> : null}
           </div>
-        </section>
+        </PageSection>
       ) : null}
       {data.topReaders.length ? (
-        <section className="rounded-2xl p-3" style={CHIP}>
-          <h3 className="text-[15px] font-semibold text-white">{tx('topReaders')}</h3>
-          <div className="mt-2 flex items-center gap-2"><PeopleStack people={data.topReaders.slice(0, 6)} size={24} /><span className="truncate text-[13px] text-zinc-400">{authorName(data.topReaders[0])}</span></div>
-        </section>
+        <PageSection title={tx('topReaders')}>
+          <div className="flex items-center gap-2"><PeopleStack people={data.topReaders.slice(0, 6)} size={24} /><span className="truncate text-[13px] text-zinc-400">{authorName(data.topReaders[0])}</span></div>
+        </PageSection>
       ) : null}
-    </div>
+    </>
   ) : null;
 
   return (
@@ -316,23 +337,21 @@ export default function BookPage() {
             back
             backFallback="/app/books"
             icon="books"
-            title={book?.title || tx('title')}
+            title={tx('title')}
             actions={<IslandAction label={tx('share')} onClick={share}><Share2 className="h-4 w-4" /></IslandAction>}
           />
-          <PageBody className="px-3 pb-16">
-            {/* One wrapper so System themes' reset of the body's child gaps
-                doesn't glue the description, perks and chapters together. */}
-            <div data-books-body className="[overflow-wrap:anywhere]">
-            <div className="pt-2">{header}</div>
-            {book?.description ? <p className="mt-5 whitespace-pre-line text-[15px] leading-relaxed text-zinc-300">{book.description}</p> : null}
+          <PageBody className="pb-16 [overflow-wrap:anywhere]">
+            <PageSection>
+              {header}
+              {book?.description ? <p className="mt-5 whitespace-pre-line text-[15px] leading-relaxed text-zinc-300">{book.description}</p> : null}
+            </PageSection>
             {authorTools}
             {v?.isAuthor && stats ? <BookEarnings stats={stats} /> : null}
-            {phone ? <div className="mt-5">{side}</div> : null}
+            {phone ? side : null}
             {chapters}
-            </div>
           </PageBody>
         </div>
-        {!phone && side ? <aside className="sticky top-4 hidden h-fit min-w-0 px-4 pt-3 lg:block">{side}</aside> : null}
+        {!phone && side ? <aside className="sticky top-4 hidden h-fit min-w-0 px-4 pt-3 lg:flex lg:flex-col lg:gap-3">{side}</aside> : null}
       </div>
       <UnlockSheet target={unlock} onClose={() => setUnlock(null)} onDone={(t) => { setUnlock(null); load(); if (t.chapterNo) readChapter(t.chapterNo); }} />
       {book ? <AddChapterSheet open={adding} bookId={book.id} onClose={() => setAdding(false)} onAdded={() => { setAdding(false); load(); }} /> : null}
@@ -365,13 +384,13 @@ function AddChapterSheet({ open, bookId, onClose, onAdded }: { open: boolean; bo
   return (
     <BooksSheet open={open} onOpenChange={(o) => { if (!o) onClose(); }} title={tx('addChapter')} subtitle={tx('addChapterBody')} wide>
       <label className="block text-[13px] text-zinc-400">{tx('chapterTitle')}
-        <input value={title} onChange={(e) => setTitle(e.target.value)} className="mt-1 h-11 w-full rounded-[10px] bg-transparent px-3 text-[16px] text-white outline-none" style={CHIP} />
+        <input value={title} onChange={(e) => setTitle(e.target.value)} className="mt-1 h-11 w-full rounded-xl bg-transparent px-3 text-[16px] text-white outline-none" style={CHIP} />
       </label>
       <label className="mt-3 block text-[13px] text-zinc-400">{tx('chapterText')}
-        <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={10} className="mt-1 w-full rounded-[10px] bg-transparent p-3 text-[16px] leading-relaxed text-white outline-none" style={{ ...CHIP, fontFamily: SERIF }} />
+        <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={10} className="mt-1 w-full rounded-xl bg-transparent p-3 text-[16px] leading-relaxed text-white outline-none" style={{ ...CHIP, fontFamily: SERIF }} />
       </label>
       <label className="mt-3 block text-[13px] text-zinc-400">{tx('releaseAt')}
-        <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="mt-1 h-11 w-full rounded-[10px] bg-transparent px-3 text-[16px] text-white outline-none" style={CHIP} />
+        <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="mt-1 h-11 w-full rounded-xl bg-transparent px-3 text-[16px] text-white outline-none" style={CHIP} />
       </label>
       <button type="button" data-kit-button="primary" disabled={busy || !body.trim()} onClick={save} className="mt-4 !h-[42px] w-full">{when ? tx('save') : tx('publishNow')}</button>
     </BooksSheet>
@@ -384,13 +403,8 @@ export function BookEarnings({ stats }: { stats: BookStats }) {
   const first = stats.perChapter[0]?.readers || 0;
   const dropPct = stats.dropAt && first ? Math.round((stats.dropAt.lost / first) * 100) : 0;
   return (
-    <section className="mt-5 rounded-xl p-3" style={CHIP} data-book-earnings>
-      <div className="flex items-baseline justify-between gap-2">
-        <h2 className="min-w-0 text-[15px] font-semibold text-white">{tx('earningsTitle')}</h2>
-        <span className="min-w-0 truncate text-[12px] text-zinc-400">{tx('last30')}</span>
-      </div>
-      <p className="mt-1 text-[26px] font-bold tabular-nums text-white">{tx('tokens', { n: stats.month.toLocaleString() })}</p>
-      <p className="text-[12px] text-zinc-400">{tx('earnedLine')}</p>
+    <PageSection title={tx('earningsTitle')} action={<span className="text-[13px] text-zinc-400">{tx('last30')}</span>} data-book-earnings>
+      <p className="text-[26px] font-bold tabular-nums text-white">{tx('tokens', { n: stats.month.toLocaleString() })}</p>
       <div className="mt-3 flex h-14 items-end gap-1" aria-hidden>
         {stats.days.map((d, i) => <span key={i} className="flex-1 rounded-sm bg-white/70" style={{ height: `${Math.max(4, (d / max) * 100)}%`, opacity: d ? 1 : 0.25 }} />)}
       </div>
@@ -398,8 +412,8 @@ export function BookEarnings({ stats }: { stats: BookStats }) {
         <div className="flex justify-between gap-2"><span className="text-zinc-400">{tx('chapterUnlocks')} · {formatCount(stats.chapterUnlocks.count)}</span><span className="tabular-nums text-white">{stats.chapterUnlocks.tokens.toLocaleString()}</span></div>
         <div className="flex justify-between gap-2"><span className="text-zinc-400">{tx('bookSales')} · {formatCount(stats.bookSales.count)}</span><span className="tabular-nums text-white">{stats.bookSales.tokens.toLocaleString()}</span></div>
       </div>
-      <h3 className="mt-4 text-[13px] font-semibold text-white">{tx('whereStop')}</h3>
-      {stats.dropAt && dropPct > 0 ? <p className="text-[13px] text-zinc-400">{tx('dropLine', { n: stats.dropAt.no, pct: dropPct })}</p> : <p className="text-[13px] text-zinc-400">{tx('noDropYet')}</p>}
+      {first ? <h3 className="mt-4 text-[13px] font-semibold text-white">{tx('whereStop')}</h3> : null}
+      {first && stats.dropAt && dropPct > 0 ? <p className="text-[13px] text-zinc-400">{tx('dropLine', { n: stats.dropAt.no, pct: dropPct })}</p> : null}
       {first ? (
         <div className="mt-2 space-y-1">
           {stats.perChapter.slice(0, 12).map((c) => (
@@ -411,6 +425,6 @@ export function BookEarnings({ stats }: { stats: BookStats }) {
           ))}
         </div>
       ) : null}
-    </section>
+    </PageSection>
   );
 }

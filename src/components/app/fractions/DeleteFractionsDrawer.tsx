@@ -53,7 +53,7 @@ export function DeleteFractionsDrawer({ wallet, position, onClose }: {
   return (
     <Drawer open={!!position} dismissible={!busy} onOpenChange={(open) => { if (!open && !busy) onClose(); }}>
       <DrawerContent column glass data-delete-fractions>
-        <DrawerHeader className="text-left">
+        <DrawerHeader>
           <DrawerTitle className="text-white">{t('fractions.delFractions', { defaultValue: 'Delete fractions' })}</DrawerTitle>
           <DrawerDescription className="text-zinc-400">
             {t('fractions.delBody', { name, defaultValue: 'All 1,000 fractions of “{{name}}” are destroyed. Nobody can bring them back, hold them or sell them.' })}

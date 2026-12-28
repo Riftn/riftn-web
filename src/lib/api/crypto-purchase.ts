@@ -20,7 +20,7 @@ async function request<T>(path: string, body?: unknown, authenticated = false): 
     if (!response.ok) throw new Error(data?.message || _translateCopy("copy.f39991f4a6d7", { defaultValue: "Could not load this purchase. Try again." }));
     return data;
   } catch (error) {
-    if (error instanceof Error && error.name === 'AbortError') throw new Error(_translateCopy("copy.99c528517279", { defaultValue: "The connection timed out. Check your saved purchases before trying again." }));
+    if (error instanceof Error && error.name === 'AbortError') throw new Error(_translateCopy("copy.99c528517279", { defaultValue: "This took too long. Check your saved purchases before trying again." }));
     throw error;
   } finally { clearTimeout(timer); }
 }

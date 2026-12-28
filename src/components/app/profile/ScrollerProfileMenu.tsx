@@ -123,7 +123,7 @@ export function DrawerRows({ close, menu = false, children }: {
               if (e.key === 'Escape' && query) { e.preventDefault(); e.stopPropagation(); setQuery(''); }
             }}
             placeholder={t('sidebar.searchMenu')} aria-label={t('sidebar.searchMenu')} data-menu-search data-search-surface
-            className="h-[42px] w-full rounded-lg border border-border bg-foreground/[0.06] pe-11 ps-10 text-base text-foreground caret-current outline-none placeholder:text-muted-foreground" />
+            className="h-[42px] w-full rounded-xl border border-border bg-foreground/[0.06] pe-11 ps-10 text-base text-foreground caret-current outline-none placeholder:text-muted-foreground" />
           {query && (
             <button type="button" aria-label={t('sidebar.clearSearch')} onClick={() => { setQuery(''); field.current?.focus(); }}
               className="absolute inset-y-0 end-0 grid w-11 place-items-center text-muted-foreground active:opacity-60">

@@ -71,6 +71,7 @@ import { StageScreenShare } from '@/components/app/spaces/StageScreenShare';
 import { StageRadioNowPlaying } from '@/components/app/spaces/StageRadioNowPlaying';
 import { StageChat } from '@/components/app/spaces/StageChat';
 import { KitButton, PageBody, PageEmpty, PageIsland } from '@/components/app/page-kit/PageKit';
+import { StatusWord } from '@/components/app/StatusWord';
 import { isMissing } from '@/lib/missing';
 import { StageTranscriptDrawer } from '@/components/app/spaces/StageTranscriptDrawer';
 import { StageRecordingLanguage } from '@/components/app/stages/StageRecordingLanguage';
@@ -165,7 +166,7 @@ export default function StageDeepLinkPage() {
   // left_at rather than deleting), so counting them is the only honest answer
   // to "how many were there". Signed-out guests never get a row by design, so
   // this counts people who held a seat.
-  const { data: attended = 0, isLoading: counting } = useQuery({
+  const { data: attended = 0 } = useQuery({
     queryKey: ['stage-attendance', stage?.id],
     enabled: !!stage && stage.status === 'ended',
     staleTime: 5 * 60_000,
@@ -329,7 +330,7 @@ export default function StageDeepLinkPage() {
 
   if (isScheduled && stage) {
     return (
-      <div data-glass-page className="min-h-screen bg-black p-4 max-lg:pb-[calc(96px+env(safe-area-inset-bottom))]">
+      <div data-glass-page data-edge-sections className="min-h-screen bg-black p-4 max-lg:pb-[calc(96px+env(safe-area-inset-bottom))]">
         <SEOHead
           title={_copy("copy.11dfcc380023", { defaultValue: "{{value1}}: Upcoming Stage on Riftn", value1: stage.title })}
           description={
@@ -339,26 +340,21 @@ export default function StageDeepLinkPage() {
           noindex
         />
 
-        <div data-stage-surface className="relative w-full rounded-2xl overflow-hidden border border-white/10">
+        <div data-stage-surface data-page-bento className="relative w-full overflow-hidden rounded-xl bg-zinc-900">
           <StageCoverArt src={stage.cover_image_url} title={stage.title} stage={stage} />
-          <div data-stage-body className="relative p-6 bg-zinc-900">
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/10">
-                <CalendarDays className="w-3 h-3 text-zinc-300" />
-                <span className="text-zinc-300 text-[11px] font-medium">
-                  {isOverdue ? _copy("copy.c1c8f6c1d828", { defaultValue: "Starting soon" }) : _copy("copy.2f7e24392d9c", { defaultValue: "Upcoming stage" })}
-                </span>
-              </div>
+          <div data-stage-body className="relative p-4 sm:py-6">
+            <div className="flex items-start justify-between gap-3">
+              <h1 className="min-w-0 text-white text-xl font-semibold">{stage.title}</h1>
               <AllStagesLink />
             </div>
-
-            <h1 className="text-white text-xl font-semibold">{stage.title}</h1>
 
             {startsAt && (
               <p className="text-zinc-300 text-sm mt-2 flex items-center gap-1.5">
                 <CalendarDays className="w-4 h-4 shrink-0" />
                 {format(startsAt, 'EEEE, d MMMM · h:mm a')}
-                {!isOverdue && (
+                {isOverdue ? (
+                  <StatusWord tone="wait">{_copy("copy.c1c8f6c1d828", { defaultValue: "Starting soon" })}</StatusWord>
+                ) : (
                   <span className="text-zinc-500">{_copy("copy.1345f685c721", { defaultValue: "· in " })}{formatDistanceToNowStrict(startsAt)}</span>
                 )}
               </p>
@@ -385,7 +381,7 @@ export default function StageDeepLinkPage() {
                   address={stage.host_wallet_address}
                   lookupId={stage.host_username || stage.host_wallet_address}
                   className="text-sm text-zinc-400 group-hover/host:text-white transition-colors"
-                >{_copy("copy.ea6c575a126d", { defaultValue: "Hosted by @" })}<PersonName address={stage.host_wallet_address} person={{ username: stage.host_username }} />
+                >@<PersonName address={stage.host_wallet_address} person={{ username: stage.host_username }} />
                 </BadgedName>
               </StageHostLink>
             </div>
@@ -455,7 +451,7 @@ export default function StageDeepLinkPage() {
             what the room is saying — signing in is what buys a turn in it.
             Same rows the live room writes, so nothing said here is stranded
             on this page. */}
-        <StageChat space={stage} className="mt-4" listClassName="h-56" />
+        <StageChat space={stage} onPage className="mt-4" listClassName="h-56" />
 
         <RelatedPostsFeed currentPostId={stage.id} />
 
@@ -490,7 +486,7 @@ export default function StageDeepLinkPage() {
         : null;
 
     return (
-      <div data-glass-page className="min-h-screen bg-black p-4 max-lg:pb-[calc(96px+env(safe-area-inset-bottom))]">
+      <div data-glass-page data-edge-sections className="min-h-screen bg-black p-4 max-lg:pb-[calc(96px+env(safe-area-inset-bottom))]">
         <SEOHead
           title={_copy("copy.52b73dabadb9", { defaultValue: "{{value1}}: Stage on Riftn", value1: stage.title })}
           description={
@@ -500,22 +496,16 @@ export default function StageDeepLinkPage() {
           noindex
         />
 
-        <div data-stage-surface className="relative w-full rounded-2xl overflow-hidden border border-white/10">
+        <div data-stage-surface data-page-bento className="relative w-full overflow-hidden rounded-xl bg-zinc-900">
           <StageCoverArt src={stage.cover_image_url} title={stage.title} stage={stage} />
-          <div data-stage-body className="relative p-6 bg-zinc-900">
-            <div className="flex items-center justify-between gap-2 mb-3">
-              <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/10">
-                <Clock className="w-3 h-3 text-zinc-400" />
-                <span className="text-zinc-400 text-[11px] font-medium">{t('stages.ended')}</span>
-              </div>
+          <div data-stage-body className="relative p-4 sm:py-6">
+            <div className="flex items-start justify-between gap-3">
+              <h1 className="min-w-0 text-white text-xl font-semibold">{stage.title}</h1>
               <AllStagesLink />
             </div>
 
-            <h1 className="text-white text-xl font-semibold">{stage.title}</h1>
-
             {endedAt && (
               <p className="text-zinc-400 text-sm mt-2">{_copy("copy.28348a7f1d16", { defaultValue: "Aired " })}{format(endedAt, 'EEEE, d MMMM · h:mm a')}
-                <span className="text-zinc-500"> · {formatDistanceToNowStrict(endedAt)}{_copy("copy.eb04b4470ed5", { defaultValue: " ago" })}</span>
               </p>
             )}
 
@@ -527,16 +517,21 @@ export default function StageDeepLinkPage() {
                 things and both are worth saying: one is the room, the other is
                 everyone who came to the recording afterwards. */}
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 mt-4 text-sm text-zinc-400">
-              <span className="flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-zinc-500" />
-                {counting ? <span aria-hidden className="h-3 w-5 rounded theme-skeleton" /> : <span className="text-white font-medium">{formatCount(attended)}</span>}{_copy("copy.d7188df04bc9", { defaultValue: " attended" })}</span>
-              <span className="flex items-center gap-1.5">
-                <Headphones className="w-4 h-4 text-zinc-500" />
-                <span className="text-white font-medium">{formatCount(stage.total_listens ?? 0)}</span>{_copy("copy.4ffa377bb7e7", { defaultValue: " listened" })}</span>
+              {!!stage.total_listens && (
+                <span className="flex items-center gap-1.5">
+                  <Headphones className="w-4 h-4 text-zinc-500" />
+                  <span className="text-white font-medium">{formatCount(stage.total_listens)}</span>{_copy("copy.4ffa377bb7e7", { defaultValue: " listened" })}</span>
+              )}
               {ranFor !== null && (
                 <span className="flex items-center gap-1.5">
                   <Clock className="w-4 h-4 text-zinc-500" />
                   <span className="text-white font-medium">{ranFor}</span>{_copy("copy.2e75737a6b58", { defaultValue: " min" })}</span>
+              )}
+              {/* Last, so a late count moves nothing. */}
+              {attended > 0 && (
+                <span className="flex items-center gap-1.5">
+                  <Users className="w-4 h-4 text-zinc-500" />
+                  <span className="text-white font-medium">{formatCount(attended)}</span>{_copy("copy.d7188df04bc9", { defaultValue: " attended" })}</span>
               )}
             </div>
 
@@ -557,7 +552,7 @@ export default function StageDeepLinkPage() {
                   address={stage.host_wallet_address}
                   lookupId={stage.host_username || stage.host_wallet_address}
                   className="text-sm text-zinc-400 group-hover/host:text-white transition-colors"
-                >{_copy("copy.ea6c575a126d", { defaultValue: "Hosted by @" })}<PersonName address={stage.host_wallet_address} person={{ username: stage.host_username }} />
+                >@<PersonName address={stage.host_wallet_address} person={{ username: stage.host_username }} />
                 </BadgedName>
               </StageHostLink>
             </div>
@@ -630,56 +625,44 @@ export default function StageDeepLinkPage() {
                     Transcript and Share it had room for "Origi…" and no more. */}
                 <div className="flex flex-wrap gap-2 mt-4">
                   <StageRecordingLanguage space={stage} className="max-sm:basis-full" />
-                  <button
-                    onClick={() => setTranscriptOpen(true)}
-                    className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition-colors"
-                  >
-                    <FileText className="w-4 h-4" />{_copy("copy.721164f0dc70", { defaultValue: "Transcript" })}</button>
-                  <button
-                    onClick={() => setShareOpen(true)}
-                    title={t('stages.shareStage')}
-                    aria-label={t('stages.shareStage')}
-                    className="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-colors"
-                  >
-                    <Share2 className="w-4 h-4" />
-                  </button>
+                  <KitButton variant="quiet" onClick={() => setTranscriptOpen(true)}>
+                    <FileText className="w-4 h-4" />{_copy("copy.721164f0dc70", { defaultValue: "Transcript" })}
+                  </KitButton>
+                  <KitButton variant="quiet" onClick={() => setShareOpen(true)}>
+                    <Share2 className="w-4 h-4" />{_copy("copy.29887a5ff984", { defaultValue: "Share" })}
+                  </KitButton>
+                  {isHost && (
+                    <KitButton variant="quiet" data-stage-delete className="text-red-400" disabled={deleting} onClick={handleDeleteStage}>
+                      {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                      {t('stages.deleteStage')}
+                    </KitButton>
+                  )}
                 </div>
               </>
             ) : (
-              <div className="flex gap-2 mt-5">
+              <div className="flex flex-wrap gap-2 mt-5">
                 {/* A stage can end without a recording — the host blocked the
                     mic prompt, or the upload failed. Say so rather than
                     offering a play button that cannot play. */}
-                <p className="flex-1 self-center text-zinc-500 text-sm">{_copy("copy.95d7e57df30a", { defaultValue: "This stage wasn't recorded." })}</p>
-                <button
-                  onClick={() => setShareOpen(true)}
-                  title={t('stages.shareStage')}
-                  aria-label={t('stages.shareStage')}
-                  className="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white/70 hover:text-white transition-colors"
-                >
-                  <Share2 className="w-4 h-4" />
-                </button>
+                <p className="basis-full text-zinc-500 text-sm">{_copy("copy.95d7e57df30a", { defaultValue: "This stage wasn't recorded." })}</p>
+                <KitButton variant="quiet" onClick={() => setShareOpen(true)}>
+                  <Share2 className="w-4 h-4" />{_copy("copy.29887a5ff984", { defaultValue: "Share" })}
+                </KitButton>
+                {isHost && (
+                  <KitButton variant="quiet" data-stage-delete className="text-red-400" disabled={deleting} onClick={handleDeleteStage}>
+                    {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
+                    {t('stages.deleteStage')}
+                  </KitButton>
+                )}
               </div>
             )}
 
-            {isHost && (
-              <button
-                type="button"
-                data-stage-delete
-                onClick={handleDeleteStage}
-                disabled={deleting}
-                className="mt-3 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 text-sm font-medium transition-colors disabled:opacity-50"
-              >
-                {deleting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
-                {t('stages.deleteStage')}
-              </button>
-            )}
             {confirmDialog}
           </div>
         </div>
 
         {/* The room's conversation, carried on past the room. */}
-        <StageChat space={stage} className="mt-4" listClassName="h-56" />
+        <StageChat space={stage} onPage className="mt-4" listClassName="h-56" />
 
         <RelatedPostsFeed currentPostId={stage.id} />
 
@@ -707,7 +690,7 @@ export default function StageDeepLinkPage() {
     const inRoom = Math.max(1, (stage.speaker_count || 1) + (stage.listener_count || 0));
 
     return (
-      <div data-glass-page className="min-h-screen bg-black p-4 max-lg:pb-[calc(96px+env(safe-area-inset-bottom))]">
+      <div data-glass-page data-edge-sections className="min-h-screen bg-black p-4 max-lg:pb-[calc(96px+env(safe-area-inset-bottom))]">
         <SEOHead
           title={_copy("copy.82d0da87f78c", { defaultValue: "{{value1}}: Live on Riftn", value1: stage.title })}
           description={
@@ -717,9 +700,9 @@ export default function StageDeepLinkPage() {
           noindex
         />
 
-        <div data-stage-surface className="relative w-full rounded-2xl overflow-hidden border border-white/10">
+        <div data-stage-surface data-page-bento className="relative w-full overflow-hidden rounded-xl bg-zinc-900">
           <StageCoverArt src={stage.cover_image_url} title={stage.title} stage={stage} />
-          <div data-stage-body className="relative p-6 bg-zinc-900">
+          <div data-stage-body className="relative p-4 sm:py-6">
             <div className="flex items-center justify-between mb-3">
               <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white">
                 <LiveDot />
@@ -781,7 +764,7 @@ export default function StageDeepLinkPage() {
                   address={stage.host_wallet_address}
                   lookupId={stage.host_username || stage.host_wallet_address}
                   className="text-sm text-zinc-400 group-hover/host:text-white transition-colors"
-                >{_copy("copy.ea6c575a126d", { defaultValue: "Hosted by @" })}<PersonName address={stage.host_wallet_address} person={{ username: stage.host_username }} />
+                >@<PersonName address={stage.host_wallet_address} person={{ username: stage.host_username }} />
                 </BadgedName>
               </StageHostLink>
             </div>
@@ -833,7 +816,7 @@ export default function StageDeepLinkPage() {
             <button
               onClick={() => openLoginModal()}
               className="w-full mt-3 px-4 py-2 rounded-xl text-zinc-400 hover:text-white text-xs transition-colors"
-            >{_copy("copy.206245cb4b8e", { defaultValue: "Log in to take the mic" })}</button>
+            >{_copy("copy.206245cb4b8e", { defaultValue: "Sign in to take the mic" })}</button>
           </div>
         </div>
 
@@ -843,7 +826,7 @@ export default function StageDeepLinkPage() {
             what the room is saying — signing in is what buys a turn in it.
             Same rows the live room writes, so nothing said here is stranded
             on this page. */}
-        <StageChat space={stage} className="mt-4" listClassName="h-56" />
+        <StageChat space={stage} onPage className="mt-4" listClassName="h-56" />
 
         <RelatedPostsFeed currentPostId={stage.id} />
 
@@ -871,8 +854,8 @@ export default function StageDeepLinkPage() {
         <PageIsland back backFallback="/stages" icon="stages" title={t('stages.title')} />
         <PageBody measure>
           {isMissing(stageError) || !id
-            ? <PageEmpty icon="stages" title={_copy("copy.166e42a8aa5b", { defaultValue: "Stage not found" })} action={<KitButton variant="quiet" onClick={() => navigate('/stages')}>{t('stages.allStages')}</KitButton>} />
-            : <LoadFailed onRetry={refetchStage} size="section" />}
+            ? <PageEmpty icon="stages" title={_copy("copy.166e42a8aa5b", { defaultValue: "Stage not found" })} action={<KitButton onClick={() => navigate('/stages')}>{t('stages.allStages')}</KitButton>} />
+            : <LoadFailed icon="stages" onRetry={refetchStage} size="section" />}
         </PageBody>
       </div>
     );

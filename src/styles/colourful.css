@@ -532,8 +532,7 @@ html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not
 }
 html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-feed-nav-outer], [data-kit-island-outer])::before,
 html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-feed-nav-outer], [data-kit-island-outer])::after { background: none !important; }
-html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-cf-rail] [data-menu-edit-actions],
-html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-cf-rail] [data-menu-move] { display: none !important; }
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-cf-rail] [data-menu-edit-actions] { display: none !important; }
 /* Search fields: keep the magnifier and clear icons above the lit field. */
 html[data-colourful]:not(#_):not(#_):not(#_) :is(svg, button, span):has(~ input[data-search-surface]),
 html[data-colourful]:not(#_):not(#_):not(#_) input[data-search-surface] ~ :is(svg, button, span) { z-index: 2 !important; }

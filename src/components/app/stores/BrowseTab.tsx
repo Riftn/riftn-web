@@ -60,7 +60,7 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
   const [maxPrice, setMaxPrice] = useSurfaceDraft("components/app/stores/BrowseTab.tsx:maxPrice", '');
   const [filterOpen, setFilterOpen] = useState(false);
 
-  const { data: listings = [], isLoading, hasNextPage, fetchNextPage, isFetching, isError, refetch } = useBrowseListings(category, sort, search);
+  const { data: listings = [], isLoading, hasNextPage, fetchNextPage, isFetching, isError, isLoadingError, refetch } = useBrowseListings(category, sort, search);
 
   const hasPriceFilter = minPrice !== '' || maxPrice !== '';
   const hasActiveFilters = hasPriceFilter || sort !== 'newest';
@@ -245,7 +245,7 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
             </div>
           ))}
         </div>
-      ) : isError && !listings.length ? (
+      ) : isLoadingError && !listings.length ? (
         <LoadFailed icon="stores" onRetry={refetch} size="section" />
       ) : filteredListings.length === 0 ? (
         // The large picture already says it when there is nothing at all.

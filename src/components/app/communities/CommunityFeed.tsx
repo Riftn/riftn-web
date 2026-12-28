@@ -28,6 +28,7 @@ import { VideoCard } from '@/components/app/cards/VideoCard';
 import { ImageCard } from '@/components/app/cards/ImageCard';
 import { useTranslation } from 'react-i18next';
 import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 
 interface CommunityFeedProps {
   communityId: string;
@@ -116,7 +117,7 @@ export function CommunityFeed({ communityId, wallet, canModerate, communitySlug,
   // Whose posts belong here is not known before the members are.
   if (loading || membersLoading) return <DrawnHome><FeedCardSkeletonList count={3} columns={1} /></DrawnHome>;
 
-  if (isLoadingError) return <AppState kind="error" title={t('common.failedToLoad')} primaryAction={{label:t('common.retry'),onClick:()=>void refetch()}} />;
+  if (isLoadingError) return <LoadFailed icon="communities" size="section" onRetry={refetch} />;
   if (memberPosts.length === 0) {
     return (
       <div className="space-y-3">

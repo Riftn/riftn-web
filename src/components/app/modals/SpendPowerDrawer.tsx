@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/short-date';
 import { parsePostTarget } from '@/lib/post-target';
 import { resolvePostTarget } from '@/lib/resolve-post-target';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -291,7 +292,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent scrollable column glass className="px-4 pb-6">
-        <DrawerHeader className="px-0 pb-2 text-left">
+        <DrawerHeader className="px-0 pb-2">
           <DrawerTitle className="text-white text-lg flex items-center gap-2">
             {power && <SuperPowerIcon power={power.key} alt="" className="w-8 h-8 shrink-0 object-contain" />}
             {power?.label}
@@ -305,7 +306,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
             <select
               value={category}
               onChange={e => setCategory(e.target.value)}
-              className="bg-white/5 border border-white/10 rounded-lg text-white text-sm px-3 py-2"
+              className="bg-white/5 border border-white/10 rounded-xl text-white text-sm px-3 py-2"
             >
               <option value="">{t('superpowers.pickCategory')}</option>
               {categories.map(c => (
@@ -416,7 +417,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
                           <p className="text-[11px] text-zinc-400 truncate mt-0.5">{postTitle}</p>
                         )}
                         <p className="text-[11px] text-zinc-500 mt-0.5">
-                          {post.createdAt ? new Date(post.createdAt).toLocaleDateString() : `#${id}`}
+                          {shortDay(post.createdAt)}
                         </p>
                       </div>
                       {picked && <Check className="w-4 h-4 text-white shrink-0" />}
@@ -461,7 +462,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
                     <div className="min-w-0 flex-1">
                       <p className="text-sm text-white line-clamp-2">{comment.content}</p>
                       <p className="text-xs text-zinc-500">
-                        #{comment.tokenId} · {new Date(comment.createdAt).toLocaleDateString()}
+                        {shortDay(comment.createdAt)}
                       </p>
                     </div>
                     {picked && <Check className="w-4 h-4 text-white shrink-0 mt-0.5" />}

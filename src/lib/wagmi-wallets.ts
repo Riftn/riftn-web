@@ -1,5 +1,5 @@
 /**
- * The curated wallet connectors — MetaMask, Phantom, Trust, WalletConnect —
+ * The curated wallet connectors — MetaMask, Phantom, Trust, SafePal, WalletConnect —
  * built through RainbowKit and added to the boot config on demand.
  *
  * This module is the heavy half of what used to be lib/wagmi.ts: RainbowKit's
@@ -28,6 +28,7 @@ import type { Wallet } from '@rainbow-me/rainbowkit'
 import {
   metaMaskWallet,
   phantomWallet,
+  safepalWallet,
   trustWallet,
   walletConnectWallet
 } from '@rainbow-me/rainbowkit/wallets'
@@ -93,7 +94,7 @@ export function ensureWalletConnectors(): void {
   ensureImportedWalletConnector()
   if (walletConnectorsReady()) return
 
-  // RainbowKit connectors: MetaMask, Phantom, Trust, WalletConnect.
+  // RainbowKit connectors: MetaMask, Phantom, Trust, SafePal, WalletConnect.
   // These handle desktop extension AND mobile (SDK relay / deep link → sign → return to browser).
   const connectorFns = connectorsForWallets(
     [
@@ -103,6 +104,7 @@ export function ensureWalletConnectors(): void {
           metaMaskWallet,
           lazyPhantomWallet,
           lazyTrustWallet,
+          safepalWallet,
           walletConnectWallet,
         ],
       },

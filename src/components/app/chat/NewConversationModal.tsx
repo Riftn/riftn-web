@@ -465,7 +465,7 @@ export function NewConversationModal({
     }
   }, [open, initialFeeUser]);
   
-  const { data: searchResults, isLoading: isSearching, isError: searchFailed, refetch: searchAgain } = useUserSearchForDM(searchQuery);
+  const { data: searchResults, isLoading: isSearching, isLoadingError: searchFailed, refetch: searchAgain } = useUserSearchForDM(searchQuery);
   const savedLabel = _copy('dm.savedMessages', { defaultValue: 'Saved messages' });
   const term = searchQuery.trim().replace(/^@/, '').toLowerCase();
   const showSaved = !!myAddress && !!onSaved && (!term || [myAddress, myUsername, myDisplayName, savedLabel].some(s => s?.toLowerCase().includes(term)));

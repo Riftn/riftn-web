@@ -1,3 +1,4 @@
+import type { PremiumLook } from '@/lib/name-badge-layout';
 import { apiCall } from './core';
 
 /** Riftn Premium: plans paid from the Token balance, and what they unlock. */
@@ -29,8 +30,8 @@ export interface PremiumMe {
     nextPlan: PremiumPlanId | null;
   };
   seats: { limit: number; people: PremiumPerson[] };
-  /** The blue tick of a paid base plan. `canPick`: an animal badge can show instead. Without one it is only on or off. */
-  tick?: null | { worn: boolean; canPick: boolean };
+  /** The blue tick of a paid base plan. `canPick`: an animal badge can show instead. Without one it is only on or off. `crown`: worn as the crown. */
+  tick?: null | { worn: boolean; canPick: boolean; crown?: boolean };
 }
 
 export interface PremiumEngager extends PremiumPerson {
@@ -60,11 +61,15 @@ const post = <T>(path: string, body: Record<string, unknown> = {}) => apiCall<T>
 export const getPremiumOnSale = () => apiCall<{ onSale: boolean }>('/api/premium/plans').then((r) => r.onSale === true);
 export const getMyPremium = () => apiCall<PremiumMe>('/api/premium/me', { requiresAuth: true });
 export const getPremiumInsights = () => apiCall<PremiumInsights>('/api/premium/insights', { requiresAuth: true });
+/** The mark each of these people wears by their name, by lowercase wallet. Nobody without one is in it. */
 export const getPremiumAmong = (wallets: string[]) =>
-  apiCall<{ tick?: string[] }>(`/api/premium/status?wallets=${wallets.join(',')}`).then((r) => r.tick ?? []);
+  apiCall<{ tick?: string[]; crown?: string[] }>(`/api/premium/status?wallets=${wallets.join(',')}`).then((r) => new Map<string, PremiumLook>([
+    ...(r.tick ?? []).map((wallet) => [wallet.toLowerCase(), 'tick'] as const),
+    ...(r.crown ?? []).map((wallet) => [wallet.toLowerCase(), 'crown'] as const),
+  ]));
 
 export const subscribePremium = (plan: PremiumPlanId) => post<PremiumMe>('subscribe', { plan });
-export const wearBlueTick = (on: boolean) => post<PremiumMe>('tick', { on });
+export const wearPremiumMark = (look: PremiumLook | null) => post<PremiumMe>('tick', { on: !!look, crown: look === 'crown' });
 export const cancelPremium = () => post<PremiumMe>('cancel');
 export const addPremiumSeat = (who: string) => post<PremiumMe>('seats', { who });
 export const removePremiumSeat = (address: string) => post<PremiumMe>('seats/remove', { address });

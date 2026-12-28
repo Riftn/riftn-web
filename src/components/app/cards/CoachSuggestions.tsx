@@ -78,7 +78,7 @@ export function CoachSuggestions({ status, flags, onDismiss, onClear, onPostAnyw
               {t(`conversation.coach.kind.${flag.kind}`)}
             </p>
             {flag.quote && (
-              <p className="mt-0.5 text-xs italic text-zinc-400 line-clamp-2">“{flag.quote}”</p>
+              <p className="mt-0.5 text-xs text-zinc-400 line-clamp-2">“{flag.quote}”</p>
             )}
             <p className="mt-1 text-xs text-zinc-200">{flag.suggestion}</p>
           </div>

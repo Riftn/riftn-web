@@ -102,14 +102,14 @@ function CreatorsPageInner() {
   const field = (name: keyof typeof formData, label: string, placeholder?: string, required?: boolean) => (
     <div className="space-y-1.5">
       <Label htmlFor={name} className="text-zinc-300">{label}{required && <span aria-hidden className="text-red-400"> *</span>}</Label>
-      <Input id={name} name={name} placeholder={placeholder} value={formData[name]} onChange={handleChange} required={required} className="border-white/10 bg-white/[0.05]" />
+      <Input id={name} name={name} placeholder={placeholder} value={formData[name]} onChange={handleChange} required={required} />
     </div>
   );
   const handle = _copy("copy.93100fc44c0a", { defaultValue: "@username" });
 
   return (
     <div data-glass-page className="min-h-screen bg-black text-white">
-      <div className="mx-auto max-w-2xl px-4 py-8">
+      <div data-edge-sections className="mx-auto max-w-2xl px-4 py-8">
         <div data-scene-pane className="mb-4 flex items-center gap-2">
           <Button variant="ghost" size="icon" onClick={() => navigate('/')} aria-label={t('common.back', { defaultValue: 'Back' })} className="-ml-2 rounded-xl text-white">
             <ArrowLeft className="h-5 w-5" />

@@ -103,7 +103,7 @@ export async function payDhb(
 ): Promise<DhbPaymentResult> {
   const amount = Math.ceil(amountDhb);
   if (!Number.isFinite(amount) || amount <= 0) throw new Error(_translateCopy("copy.99c7a77baaf9", { defaultValue: "Nothing to pay." }));
-  if (!treasury) throw new Error(_translateCopy("copy.7d5825cf909d", { defaultValue: "No payment address configured." }));
+  if (!treasury) throw new Error(_translateCopy("copy.7d5825cf909d", { defaultValue: "There's no wallet to pay to." }));
 
   const amountWei = toWei(amount, 18);
   const signerAddress = await getWalletAddress();

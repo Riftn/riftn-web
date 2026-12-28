@@ -769,7 +769,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
                     disabled={busy}
                     aria-label={t('nftCreate.copiesAmount', { defaultValue: 'How many copies' })}
                     placeholder={t('nftCreate.otherPlaceholder', { defaultValue: 'Any number, like 250 or 50000' })}
-                    className="mt-2 w-full box-border rounded-lg border border-white/15 bg-white/5 px-3 py-2.5 text-[16px] tabular-nums text-white placeholder:text-white/40 focus:outline-none lg:text-[15px]"
+                    className="mt-2 w-full box-border rounded-xl border border-white/15 bg-white/5 px-3 py-2.5 text-[16px] tabular-nums text-white placeholder:text-white/40 focus:outline-none lg:text-[15px]"
                     aria-invalid={!copies}
                   />
                 ) : null}

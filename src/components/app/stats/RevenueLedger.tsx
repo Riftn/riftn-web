@@ -133,7 +133,7 @@ export function RevenueLedger({
   const { t } = useTranslation();
   const tax = kind === 'tax';
   const endpoint = financeLedgerEndpoint(tax ? 'tax' : 'ledger');
-  const { data: ledger, isLoading, isError, refetch } = useFinanceLedger(open, tax ? 'tax' : 'ledger');
+  const { data: ledger, isLoading, refetch } = useFinanceLedger(open, tax ? 'tax' : 'ledger');
   const [shown, setShown] = useState(PAGE);
 
   const start = tax ? null : rangeStart(windowDays);
@@ -201,7 +201,7 @@ export function RevenueLedger({
             <PageRowsLoading rows={3} className="py-3" />
           )}
 
-          {!isLoading && (isError || !ledger) && (
+          {!isLoading && !ledger && (
             <LoadFailed onRetry={refetch} />
           )}
 

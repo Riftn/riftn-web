@@ -7,6 +7,9 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * app keeps real localStorage without being able to touch dehub.io's. Private
  * apps open only for their owner, through a signed preview address.
  *
+ * Its owner gets the app with the conversation about it beside it
+ * (BuilderWorkshop), and asks for changes there.
+ *
  * Until the app host answers (DNS still moving), public apps fall back to the
  * old renderer: fetch the HTML from the Storage mirror into an opaque-origin
  * srcdoc iframe.
@@ -25,6 +28,7 @@ import {
 } from '@/lib/builder/api';
 import { DeHubPageLoader } from '@/components/app/DeHubLoader';
 import { useAuth } from '@/contexts/AuthContext';
+import { BuilderWorkshop } from '@/components/builder/BuilderWorkshop';
 import { BuilderManageSheet } from '@/components/builder/BuilderManageSheet';
 
 type View = { kind: 'src'; url: string } | { kind: 'doc'; html: string } | { kind: 'unavailable' } | { kind: 'loading' };
@@ -62,49 +66,45 @@ export default function BuilderPreviewPage() {
 
   useEffect(() => {
     setView({ kind: 'loading' });
+    setOwned(null);
     load();
   }, [load]);
 
   const live = view.kind === 'src' || view.kind === 'doc';
+  const frame = "w-full h-full border-0 bg-[#fff]";
+  const app = view.kind === 'src' ? (
+    <iframe
+      title={_copy("copy.0d04bfeb7d64", { defaultValue: "App" })}
+      src={view.url}
+      sandbox={OWN_ORIGIN_SANDBOX}
+      allow="clipboard-write; fullscreen; gamepad; autoplay"
+      className={frame}
+    />
+  ) : view.kind === 'doc' ? (
+    <iframe
+      title={_copy("copy.0d04bfeb7d64", { defaultValue: "App" })}
+      srcDoc={view.html}
+      sandbox={BUILDER_IFRAME_SANDBOX}
+      className={frame}
+    />
+  ) : (
+    <div className="w-full h-full grid place-items-center">
+      {view.kind === 'unavailable' ? (
+        <p data-scene-pane="" className="text-sm px-6 text-center text-muted-foreground">{_copy("copy.5dafc5f5d31b", { defaultValue: "This app isn't ready yet" })}</p>
+      ) : (
+        <DeHubPageLoader minHeight="0" />
+      )}
+    </div>
+  );
 
   return (
-    <div data-theme-page-surface={live ? undefined : true} className="fixed inset-0 z-[1] bg-background text-foreground">
+    <div data-theme-page-surface={live && !owned ? undefined : true} className="fixed inset-0 z-[1] bg-background text-foreground">
       <SEOHead title={_copy("copy.a06602146802", { defaultValue: "Built with Riftn Builder" })} description={_copy("copy.6be19fadc3c7", { defaultValue: "An app built on Riftn Builder." })} noindex />
-      {view.kind === 'src' && (
-        <iframe
-          title={_copy("copy.0d04bfeb7d64", { defaultValue: "App" })}
-          src={view.url}
-          sandbox={OWN_ORIGIN_SANDBOX}
-          allow="clipboard-write; fullscreen; gamepad; autoplay"
-          className="w-full h-full border-0 bg-[#fff]"
-        />
-      )}
-      {view.kind === 'doc' && (
-        <iframe
-          title={_copy("copy.0d04bfeb7d64", { defaultValue: "App" })}
-          srcDoc={view.html}
-          sandbox={BUILDER_IFRAME_SANDBOX}
-          className="w-full h-full border-0 bg-[#fff]"
-        />
-      )}
-      {!live && (
-        <div className="w-full h-full grid place-items-center">
-          {view.kind === 'unavailable' ? (
-            <p className="text-[#949499] text-sm px-6 text-center">{_copy("copy.5dafc5f5d31b", { defaultValue: "This app is not available yet. It may still be building." })}</p>
-          ) : (
-            <DeHubPageLoader minHeight="0" />
-          )}
-        </div>
-      )}
-      {owned && (
+      {owned ? (
         <>
-          <button
-            type="button"
-            onClick={() => setManageOpen(true)}
-            className="fixed top-3 right-3 z-[2] rounded-full bg-black/70 text-white text-sm px-4 py-2 backdrop-blur"
-          >
-            {t('builder.manage.open')}
-          </button>
+          <BuilderWorkshop key={owned.project.id} project={owned.project} onChanged={load} onManage={() => setManageOpen(true)}>
+            {app}
+          </BuilderWorkshop>
           <BuilderManageSheet
             open={manageOpen}
             onOpenChange={setManageOpen}
@@ -113,7 +113,7 @@ export default function BuilderPreviewPage() {
             onChanged={load}
           />
         </>
-      )}
+      ) : app}
     </div>
   );
 }

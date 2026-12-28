@@ -90,11 +90,11 @@ export default function CompanyCareersPage() {
             <PageSection><PageRowsLoading rows={3} /></PageSection>
           </>
         )}
-        {!ours && error && (missing ? (
+        {!ours && error && !company && (missing ? (
           <PageEmpty
             icon="careers"
             title={t('careers.noCompany', 'No company here')}
-            action={<KitButton variant="quiet" onClick={() => navigate('/jobs')}>{t('careers.allCompanies', 'See all companies')}</KitButton>}
+            action={<KitButton onClick={() => navigate('/jobs')}>{t('careers.allCompanies', 'See all companies')}</KitButton>}
           />
         ) : (
           <LoadFailed icon="careers" size="section" onRetry={refetch} busy={isFetching} />

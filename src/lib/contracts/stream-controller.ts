@@ -235,7 +235,7 @@ export async function sendTip(params: SendTipParams & { skipBalanceCheck?: boole
     const maxApproval = BigInt('0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff');
     const approval = await approveERC20(tokenAddress, chainConfig.streamController, maxApproval, chainId);
     const receipt = await approval.wait(1);
-    if (receipt.status !== 1) throw new Error(_translateCopy("copy.90afcc8b945e", { defaultValue: "Token approval reverted. No tip was sent." }));
+    if (receipt.status !== 1) throw new Error(_translateCopy("copy.90afcc8b945e", { defaultValue: "The token approval didn't go through. No tip was sent." }));
   }
   approvedChains.add(chainKey);
   persistApprovalCache();
@@ -280,7 +280,7 @@ export async function sendTip(params: SendTipParams & { skipBalanceCheck?: boole
 
 function confirmedTipHash(receipt: { status: number; hash: string }): string {
   if (receipt.status !== 1) {
-    throw Object.assign(new Error(_translateCopy("copy.960f33ba4751", { defaultValue: "Tip transaction reverted. No tip was sent." })), { code: 'TRANSACTION_REVERTED' });
+    throw Object.assign(new Error(_translateCopy("copy.960f33ba4751", { defaultValue: "The tip didn't go through." })), { code: 'TRANSACTION_REVERTED' });
   }
   return receipt.hash;
 }
@@ -338,7 +338,7 @@ export async function sendFundsForPPV(
     const maxApproval = BigInt('0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff');
     const approval = await approveERC20(tokenAddress, chainConfig.streamController, maxApproval, chainId);
     const receipt = await approval.wait(1);
-    if (receipt.status !== 1) throw new Error(_translateCopy("copy.8cd226d24372", { defaultValue: "Token approval reverted. Nothing was paid." }));
+    if (receipt.status !== 1) throw new Error(_translateCopy("copy.8cd226d24372", { defaultValue: "The token approval didn't go through. Nothing was paid." }));
   }
   approvedChains.add(chainKey);
   persistApprovalCache();
@@ -385,7 +385,7 @@ export async function checkBountyBalance(
   const chain = getChainConfig(chainId).name;
   if (!Number.isFinite(amount) || amount < 1e-18 || viewers + commenters <= 0 ||
       ![viewers, commenters].every(n => Number.isInteger(n) && n >= 0 && n <= 0xffffffff)) {
-    throw new Error(_translateCopy('copy.038a8e5ff421', { defaultValue: 'Invalid bounty terms. Funding cannot be skipped.' }));
+    throw new Error(_translateCopy('copy.038a8e5ff421', { defaultValue: "This bounty can't be posted without paying it in first." }));
   }
   const decimal = amount.toLocaleString('en-US', { useGrouping: false, maximumFractionDigits: DHB_TOKEN.decimals });
   const bountyAmountWei = toWei(decimal, DHB_TOKEN.decimals);

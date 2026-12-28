@@ -1,13 +1,14 @@
 import { badgeStill } from './badge-still';
-import { BADGE_GAP, PREMIUM_TICK_PATHS, PREMIUM_TICK_URL, placeNameBadge, type BadgeShape } from './name-badge-layout';
+import { BADGE_GAP, PREMIUM_CROWN_PATHS, PREMIUM_CROWN_URL, PREMIUM_TICK_PATHS, PREMIUM_TICK_URL, placeNameBadge, type BadgeShape, type PremiumLook } from './name-badge-layout';
 
-/** A badge ready to be drawn on a canvas; `art` is null for the blue tick, which is drawn as shapes. */
-export interface CanvasBadge { art: ImageBitmap | null; shape: BadgeShape }
+/** A badge ready to be drawn on a canvas; the Premium marks have no picture (`art` is null) and are drawn as shapes. */
+export interface CanvasBadge { art: ImageBitmap | null; shape: BadgeShape; look?: PremiumLook }
 
 export async function loadCanvasBadge(url: string | null | undefined, load: (src: string) => Promise<ImageBitmap | null>): Promise<CanvasBadge | null> {
   const still = badgeStill(url);
   if (!still) return null;
-  if (still.src === PREMIUM_TICK_URL) return { art: null, shape: still.shape };
+  if (still.src === PREMIUM_TICK_URL) return { art: null, shape: still.shape, look: 'tick' };
+  if (still.src === PREMIUM_CROWN_URL) return { art: null, shape: still.shape, look: 'crown' };
   const art = await load(still.src);
   return art && { art, shape: still.shape };
 }
@@ -37,12 +38,20 @@ export function drawCanvasBadge(ctx: Ctx, badge: CanvasBadge | null | undefined,
   } else {
     ctx.translate(spot.x, spot.y);
     ctx.scale(spot.size / badge.shape.canvas, spot.size / badge.shape.canvas);
-    ctx.fillStyle = '#1d6ff0';
-    ctx.fill(new Path2D(PREMIUM_TICK_PATHS.seal));
-    ctx.strokeStyle = '#fffffe';
-    ctx.lineWidth = 2.3;
     ctx.lineCap = ctx.lineJoin = 'round';
-    ctx.stroke(new Path2D(PREMIUM_TICK_PATHS.check));
+    if (badge.look === 'crown') {
+      // The colour the name was just written in.
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.lineWidth = PREMIUM_CROWN_PATHS.width;
+      ctx.stroke(new Path2D(PREMIUM_CROWN_PATHS.line));
+      ctx.fill(new Path2D(PREMIUM_CROWN_PATHS.base));
+    } else {
+      ctx.fillStyle = '#1d6ff0';
+      ctx.fill(new Path2D(PREMIUM_TICK_PATHS.seal));
+      ctx.strokeStyle = '#fffffe';
+      ctx.lineWidth = 2.3;
+      ctx.stroke(new Path2D(PREMIUM_TICK_PATHS.check));
+    }
   }
   ctx.restore();
 }

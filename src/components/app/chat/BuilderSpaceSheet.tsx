@@ -13,11 +13,12 @@ import { toast } from 'sonner';
 import { askConfirm } from '@/lib/ask';
 import ArcadeIcon from '@/components/ui/cut-icons/arcade';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { useAuth } from '@/contexts/AuthContext';
 import { builderApi, type BuilderProjectSummary } from '@/lib/builder/api';
 import { fetchBuildListings, publishToArcade, setBuildOnArcade } from '@/lib/builder/arcade';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { AppState } from '@/components/app/AppState';
 import { LoadFailed } from '@/components/app/LoadFailed';
 
 const BUSY = new Set(['queued', 'generating', 'publishing', 'updating']);
@@ -99,28 +100,24 @@ export function BuilderSpaceSheet({ open, onOpenChange }: { open: boolean; onOpe
   const projects = builds.data?.projects ?? [];
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" data-builder-space className="w-full sm:max-w-md overflow-y-auto">
-        <SheetHeader>
-          <SheetTitle>{t('builderSpace.title', 'Builder')}</SheetTitle>
-          <SheetDescription>
-            {t('builderSpace.intro', 'Tell @assistant what to build in this chat. New builds stay private until you publish them.')}
-          </SheetDescription>
-        </SheetHeader>
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <DrawerContent scrollable column glass data-builder-space className="px-4 pb-6">
+        <DrawerHeader className="pl-0 pb-3">
+          <DrawerTitle>{t('builderSpace.title', 'Builder')}</DrawerTitle>
+        </DrawerHeader>
 
         {!wallet ? (
           <p className="mt-6 text-sm text-muted-foreground">{t('builderSpace.signIn', 'Sign in to see your builds.')}</p>
         ) : builds.isLoading ? (
           <PageRowsLoading rows={4} label={t('builderSpace.loading', 'Loading your builds…')} className="mt-6" />
-        ) : builds.isError ? (
+        ) : builds.isLoadingError ? (
           <LoadFailed onRetry={builds.refetch} busy={builds.isFetching} className="mt-6" />
         ) : projects.length === 0 ? (
-          <div data-builder-space-empty className="mt-6 space-y-1">
-            <p className="text-sm font-medium">{t('builderSpace.emptyTitle', 'No builds yet')}</p>
-            <p className="text-sm text-muted-foreground">{t('builderSpace.emptyHint', 'Try "build me a snake game" in this chat.')}</p>
+          <div data-builder-space-empty>
+            <AppState icon="wand" size="drawer" title={t('builderSpace.emptyTitle', 'No builds yet')} description={t('builderSpace.emptyHint', 'Try "build me a snake game" in this chat.')} />
           </div>
         ) : (
-          <ul className="mt-4 divide-y divide-white/10">
+          <ul className="divide-y divide-white/10">
             {projects.map((project) => {
               const listing = project.miniapp_app_id ? builds.data?.listings[project.miniapp_app_id] : undefined;
               const state = stateOf(project, listing);
@@ -137,7 +134,7 @@ export function BuilderSpaceSheet({ open, onOpenChange }: { open: boolean; onOpe
                       onClick={() => onOpenChange(false)}
                       className="block truncate text-sm font-semibold hover:underline"
                     >
-                      {project.name}
+                      {project.name || t('builder.newApp')}
                     </Link>
                     <p className="truncate text-xs text-muted-foreground">{labels[state]}</p>
                   </div>
@@ -155,6 +152,7 @@ export function BuilderSpaceSheet({ open, onOpenChange }: { open: boolean; onOpe
                   ) : (
                     <Button
                       size="sm"
+                      variant="secondary"
                       loading={pending}
                       disabled={!ready || busyId !== null}
                       data-publish-arcade
@@ -163,10 +161,10 @@ export function BuilderSpaceSheet({ open, onOpenChange }: { open: boolean; onOpe
                       {t('builderSpace.publish', 'Publish to Arcade')}
                     </Button>
                   )}
-                  <Button size="sm" variant="ghost" className="text-red-500"
+                  <Button size="sm" variant="ghost" className="pe-0 text-red-400"
                     disabled={busyId !== null || state === 'building'}
                     onClick={async () => {
-                      if (!(await askConfirm(t('builderSpace.deleteWarning', 'Permanently delete “{{name}}”, all versions, play counts and scores? This cannot be undone.', { name: project.name || project.id }), { action: t('common.delete', 'Delete'), danger: true }))) return;
+                      if (!(await askConfirm(t('builderSpace.deleteWarning', 'Permanently delete “{{name}}”, all versions, play counts and scores? This cannot be undone.', { name: project.name || t('builder.newApp') }), { action: t('common.delete', 'Delete'), danger: true }))) return;
                       void run(project.id, async () => {
                         const result = await builderApi.remove(project.id);
                         if (!result.ok || (await builderApi.list()).projects.some(row => row.id === project.id)) {
@@ -188,7 +186,7 @@ export function BuilderSpaceSheet({ open, onOpenChange }: { open: boolean; onOpe
             <Link to="/arcade" onClick={() => onOpenChange(false)}>{t('builderSpace.viewArcade', 'View the Arcade')}</Link>
           </Button>
         </div>
-      </SheetContent>
-    </Sheet>
+      </DrawerContent>
+    </Drawer>
   );
 }

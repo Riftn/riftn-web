@@ -127,8 +127,7 @@
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-list-row] [data-chat-row-avatar] { border-radius: 20% !important; }
   /* Text: name 16px, time 13px (theme colour when unread), preview up to two
      lines, softer once read. */
-  [data-msg-phone-b] [data-chat-list-row] .font-semibold,
-  [data-msg-phone-b] [data-chat-list-row] [data-conversation-name] { font-size: 16px; }
+  [data-msg-phone-b] [data-chat-list-row] .font-semibold { font-size: 16px; }
   html:not(#_):not(#_):not(#_) [data-msg-phone-b] [data-chat-list-row] :is(.tabular-nums, [data-room-last-at]):not(.unread-count-chip__number, [data-reaction-alert-total]) {
     font-size: 13px;
     color: var(--pb-muted) !important;

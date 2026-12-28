@@ -502,7 +502,7 @@ export async function generateVideo(
 
   // Some providers return synchronously.
   if (queued.videoUrl) return queued.videoUrl;
-  if (!queued.predictionId) throw new Error(_translateCopy("copy.e8a23973cbc9", { defaultValue: "The render was not queued" }));
+  if (!queued.predictionId) throw new Error(_translateCopy("copy.e8a23973cbc9", { defaultValue: "This didn't start" }));
 
   const ticket: RenderTicket = {
     predictionId: queued.predictionId,
@@ -571,7 +571,7 @@ async function pollRender(
     if (poll.error) {
       // The render is already paid for and still running upstream, so a single
       // bad poll is not a reason to throw it away. Back off and try again.
-      const message = await describeInvokeError(poll.error, _translateCopy("copy.27e456ef598c", { defaultValue: "Lost contact with the render" }));
+      const message = await describeInvokeError(poll.error, _translateCopy("copy.27e456ef598c", { defaultValue: "We lost track of this one" }));
       // Unless the model has turned the job down: asking again gets the same answer.
       const refused = refusalIn(message);
       if (refused) throw new RenderRefused(refusalText(refused)!);
@@ -599,7 +599,7 @@ async function pollRender(
       if (!status.paymentRestored) throw new RenderRefused(why || _translateCopy("copy.3839b655fcee", { defaultValue: "The render failed" }));
       throw new RenderRefused(why
         ? i18n.t('creator.failedTokensBack', { why: why.replace(/[.\s]+$/, ''), defaultValue: '{{why}}. Your tokens are back.', interpolation: { escapeValue: false } })
-        : i18n.t('creator.renderFailedTokensBack', { defaultValue: 'The render failed. Your tokens are back.' }));
+        : i18n.t('creator.renderFailedTokensBack', { defaultValue: "That didn't work. Your tokens are back." }));
     }
     if (status?.status === 'succeeded') {
       if (status.previewImageUrl) handlers.onPreview?.(status.previewImageUrl);
@@ -617,7 +617,7 @@ async function pollRender(
     handlers.onStage?.(config.elapsedStageLabel(elapsed));
   }
 
-  throw new Error(_translateCopy("copy.9d0b9e2a4ed0", { defaultValue: "The render timed out. It may still finish at the provider." }));
+  throw new Error(_translateCopy("copy.9d0b9e2a4ed0", { defaultValue: "This is taking too long. It may still finish later." }));
 }
 
 /**
@@ -632,7 +632,7 @@ export function pollVideo(
   return pollRender(ticket, handlers, {
     functionName: 'generate-video',
     resultKey: 'videoUrl',
-    emptyMessage: _translateCopy("copy.10ee4759f502", { defaultValue: "The render finished but returned no playable video." }),
+    emptyMessage: _translateCopy("copy.10ee4759f502", { defaultValue: "The video finished but can't be played." }),
     stageLabel: _translateCopy("copy.e2fe353986e6", { defaultValue: "Rendering" }),
     elapsedStageLabel: (seconds) => _translateCopy("copy.3f349179806a", { defaultValue: "Rendering ({{value1}}s)", value1: seconds }),
   });
@@ -696,7 +696,7 @@ export async function generate3d(
   }>(start, _translateCopy("copy.cd89d987ec84", { defaultValue: "3D generation failed" }));
 
   if (queued.modelUrl) return queued.modelUrl;
-  if (!queued.predictionId) throw new Error(_translateCopy("copy.447d677ee341", { defaultValue: "The mesh was not queued" }));
+  if (!queued.predictionId) throw new Error(_translateCopy("copy.447d677ee341", { defaultValue: "The 3D model didn't start" }));
 
   const ticket: RenderTicket = {
     predictionId: queued.predictionId,
@@ -804,7 +804,7 @@ async function callAudioFunction(
   if (declaredBytes > MAX_AUDIO_RESULT_BYTES) throw new Error(_translateCopy('creator.audioResultTooLarge', { defaultValue: 'The audio result is empty or exceeds 128 MB.' }));
   const blob = await response.blob();
   const audioIssue = audioResultIssue(response.headers.get('Content-Type'), blob.size);
-  if (audioIssue) throw new Error(_translateCopy(audioIssue, { defaultValue: 'The audio service returned an invalid result.' }));
+  if (audioIssue) throw new Error(_translateCopy(audioIssue, { defaultValue: "The audio didn't come back right. Try again." }));
   if (!blob.size) throw new Error(_translateCopy("copy.e645a7fb7891", { defaultValue: "The audio service returned an empty clip" }));
   return blob;
 }
@@ -905,7 +905,7 @@ export async function pollDub(ticket: RenderTicket, handlers: GenerationHandlers
     }
 
     if (status.status === 'failed') {
-      throw new Error(status.error || _translateCopy("copy.93772dd837ca", { defaultValue: "The dub failed at the provider." }));
+      throw new Error(status.error || _translateCopy("copy.93772dd837ca", { defaultValue: "The dub didn't work." }));
     }
     if (status.status !== 'dubbed') {
       handlers.onStage?.(_translateCopy("copy.40e249af73aa", { defaultValue: "Dubbing" }));
@@ -917,7 +917,7 @@ export async function pollDub(ticket: RenderTicket, handlers: GenerationHandlers
       'elevenlabs-dub',
       { action: 'result', dubbingId: ticket.predictionId, targetLang },
       handlers,
-      _translateCopy("copy.12f82dd60ecd", { defaultValue: "Could not fetch the dubbed audio" }),
+      _translateCopy("copy.12f82dd60ecd", { defaultValue: "Couldn't load the dubbed audio" }),
     );
     return URL.createObjectURL(blob);
   }

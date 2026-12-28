@@ -60,7 +60,7 @@ export function GiftSubsDrawer({ open, onOpenChange, creatorAddress, creatorName
   return (
     <Drawer open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
       <DrawerContent column glass className="px-4 pb-8 max-h-[85dvh]">
-        <DrawerHeader className="pl-0 border-b border-white/10 mb-4 text-left">
+        <DrawerHeader className="pl-0 mb-4">
           <DrawerTitle className="text-white flex items-center gap-2">
             <Gift className="w-5 h-5" />
             {t('liveHype.gift.title')}
@@ -97,7 +97,7 @@ interface PanelProps extends Omit<Props, 'onOpenChange'> {
 export function GiftSubsPanel({ open, onClose, onBusy, creatorAddress, creatorName, streamId, inFlow = false, onBuyTokens }: PanelProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { plans, isLoading, isError, refetch } = useCreatorPlans(creatorAddress, open);
+  const { plans, isLoading, failed, refetch } = useCreatorPlans(creatorAddress, open);
   const buyable = useMemo(() => plans.filter((p) => isPlanPublished(p) && p.isActive !== false), [plans]);
   const [planId, setPlanId] = useState<string | null>(null);
   const plan: SubscriptionPlan | undefined = buyable.find((p) => String(p.id || p._id) === planId) ?? buyable[0];
@@ -206,7 +206,7 @@ export function GiftSubsPanel({ open, onClose, onBusy, creatorAddress, creatorNa
         <div data-vaul-no-drag data-drawer-pull className="space-y-4 min-h-0 overflow-y-auto overscroll-contain">
           {isLoading ? (
             <PageTilesLoading tiles={3} className="grid gap-2" tile="h-11 rounded-xl" />
-          ) : isError && !plans.length ? (
+          ) : failed && !plans.length ? (
             <LoadFailed onRetry={refetch} />
           ) : !buyable.length ? (
             <p className="text-sm text-zinc-400">{t('liveHype.gift.noPlans', { name: creatorName || t('liveOverlay.someone') })}</p>
@@ -290,7 +290,7 @@ export function GiftSubsPanel({ open, onClose, onBusy, creatorAddress, creatorNa
                     onChange={(e) => setRecipient(e.target.value.slice(0, 64))}
                     placeholder={t('liveHype.gift.whoPlaceholder')}
                     autoComplete="off"
-                    className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500"
+                    className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500"
                   />
                 </div>
               )}

@@ -236,6 +236,23 @@ describe('group calls', () => {
     expect(result.current.currentCall).toBeNull();
   });
 
+  it('joins a video room with the camera off when the camera is blocked, and turns it on later', async () => {
+    mocks.camera.mockRejectedValueOnce(new Error('NotAllowedError'));
+    const { result } = renderHook(useCall);
+    await act(async () => { void result.current.joinGroupCall({ id: GROUP, name: 'Friends' }, 'video'); await flush(); await flush(); });
+    expect(result.current.currentCall).not.toBeNull();
+    expect(result.current.isCameraOff).toBe(true);
+    expect(mocks.publish).toHaveBeenCalledTimes(1);
+    expect(mocks.publish.mock.calls[0][0]).toHaveLength(1);
+    expect(mocks.track).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'video', cam: false }));
+    expect(toast).toHaveBeenCalledWith("Couldn't use your camera");
+    const video = { play: vi.fn(), stop: vi.fn(), close: vi.fn(), setMuted: vi.fn() };
+    mocks.camera.mockResolvedValue(video);
+    await act(async () => { await result.current.toggleCamera(); await flush(); });
+    expect(result.current.isCameraOff).toBe(false);
+    expect(mocks.publish).toHaveBeenLastCalledWith([video]);
+  });
+
   it('keeps a reconnecting room and leaves on terminal failure', async () => {
     const { result } = renderHook(useCall);
     await act(async () => { await result.current.joinGroupCall({ id: GROUP, name: 'Town Hall' }, 'video'); });

@@ -63,7 +63,7 @@ import { isSmartWalletSession } from '@/lib/connection-source';
 import { StorageBillRow } from '@/components/app/wallet/StorageBillRow';
 import { AppTokensRow, AppTokenSendDialog } from '@/components/app/wallet/AppTokens';
 import { BankTopupReturn } from '@/components/app/wallet/BankTopup';
-import { useAppTokens, useAppTokensEnabled } from '@/hooks/use-app-tokens';
+import { useAppTokens, useAppTokensConfig } from '@/hooks/use-app-tokens';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 // NFTs on every chain (Polygon too). Lazy: the grid and its sheet are not needed for the first paint.
@@ -141,9 +141,13 @@ export default function FullWalletPage() {
   // App tokens: when the server switches them on, DHB is the in-app balance
   // (opened from what was held and staked at launch) and Send moves app
   // tokens only. Onchain DHB stays in the wallet but is not shown or sent here.
-  const appTokensOn = useAppTokensEnabled();
+  const tokensConfig = useAppTokensConfig().data;
+  const appTokensOn = tokensConfig?.enabled === true;
   const { data: appTokens } = useAppTokens(appTokensOn);
   const appDhb = Number(appTokens?.balance ?? 0) + Number(appTokens?.staked ?? 0);
+  // Not read yet, or the read failed: a dash, never a zero that isn't true.
+  const chainDhb = Number.isFinite(holdings.total) && (holdings.total > 0 || (!isLoading && !failedChains.length)) ? holdings.total : null;
+  const held = !tokensConfig ? null : appTokensOn ? (appTokens ? appDhb : null) : chainDhb;
   const assetSearch = searchQuery.trim().toLowerCase();
   const showAppTokens = appTokensOn && `dhb dehub $rift riftn tokens ${tokenLabel()}`.toLowerCase().includes(assetSearch);
   const [appSendOpen, setAppSendOpen] = useState(false);
@@ -331,9 +335,7 @@ export default function FullWalletPage() {
             <div className="flex items-center gap-2">
               <img src={dehubCoin} alt={tokenLabel()} className="w-7 h-7" />
               <p className="text-white text-2xl font-bold">
-                {appTokensOn
-                  ? Math.floor(appDhb).toLocaleString('en-US')
-                  : isNaN(holdings.total) ? '0' : Math.floor(holdings.total).toLocaleString('en-US')}
+                {held === null ? '—' : Math.floor(held).toLocaleString('en-US')}
               </p>
               {!appTokensOn && (
                 <button
@@ -345,7 +347,7 @@ export default function FullWalletPage() {
               )}
             </div>
             <p className="text-zinc-500 text-xs mt-1">
-              {t('wallet.totalWalletValue')}: {isLoading || !Object.keys(prices).length || (failedChains.length > 0 && totalUsd === 0)
+              {t('wallet.totalWalletValue')}: {isLoading || held === null || !Object.keys(prices).length || (failedChains.length > 0 && totalUsd === 0)
                 ? '—'
                 : `${failedChains.length ? '≈ ' : ''}$${totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
             </p>
@@ -407,25 +409,25 @@ export default function FullWalletPage() {
       <div className="!mt-0 space-y-4 pt-4">
       {/* Wallet controls share one inset, with space between each section. */}
       <div data-wallet-actions className={cn('grid gap-1.5 sm:gap-2', isBanned ? 'grid-cols-4' : 'grid-cols-5')}>
-        <Button variant="glass" className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => setReceiveDialogOpen(true)}>
+        <Button variant="glass" quiet className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => setReceiveDialogOpen(true)}>
           <ArrowDownToLine className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{t('wallet.receive')}</span>
         </Button>
-        <Button variant="glass" className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => chooseWhatToSend(sendable, appTokensOn)}>
+        <Button variant="glass" quiet className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => chooseWhatToSend(sendable, appTokensOn)}>
           <Send className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{t('wallet.send')}</span>
         </Button>
         {!isBanned && (
-          <Button variant="glass" className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/buy')}>
+          <Button variant="glass" quiet className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/buy')}>
             <ShoppingCart className="w-5 h-5" />
             <span className="max-w-full truncate text-xs">{t('wallet.buy')}</span>
           </Button>
         )}
-        <Button variant="glass" className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/stake')}>
+        <Button variant="glass" quiet className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/stake')}>
           <Lock className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{isBanned ? t('staking.appUnstake', 'Unstake') : t('wallet.stake')}</span>
         </Button>
-        <Button variant="glass" className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => setTradeOpen(true)}>
+        <Button variant="glass" quiet className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => setTradeOpen(true)}>
           <ChartNoAxesColumn className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{t('wallet.trade')}</span>
         </Button>
@@ -433,7 +435,7 @@ export default function FullWalletPage() {
 
 
       {peerAddress && !isBanned && (
-        <Button variant="glass" className="w-full rounded-xl gap-2" onClick={() => setPeerOwner(peerAddress)}>
+        <Button variant="glass" quiet className="w-full rounded-xl gap-2" onClick={() => setPeerOwner(peerAddress)}>
           <Globe className="h-4 w-4" />{t('wallet.peer.title', { defaultValue: 'Buy USDC with Peer' })} · Base
         </Button>
       )}
@@ -685,7 +687,7 @@ function GroupedTokenRow({ grouped, onClick, price }: { grouped: GroupedToken; o
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <span className="text-sm font-medium text-white">{tokenLabel(grouped.symbol)}</span>
-            {grouped.isCustom && <span className="text-[11px] bg-white/10 text-zinc-300 px-1.5 py-0.5 rounded">{t('wallet.custom')}</span>}
+            {grouped.isCustom && <span className="text-xs text-zinc-400">{t('wallet.custom')}</span>}
           </div>
           <span className="text-xs text-zinc-500 truncate block">{fmtPrice(price) || grouped.name}</span>
         </div>
@@ -805,7 +807,7 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
       {/* Buy Method Sub-Drawer */}
       <Drawer open={buyMethodOpen} onOpenChange={setBuyMethodOpen}>
         <DrawerContent column glass hideHandle={false} data-wallet-page>
-          <div className="p-5 pb-8 space-y-2">
+          <div className="p-4 pb-8 space-y-2">
             <h3 className="text-white font-semibold text-base mb-4">{_copy("copy.e8c84f1c82bf", { defaultValue: "Buy " })}{tokenLabel(grouped?.symbol)}</h3>
             {grouped?.symbol !== 'DHB' && (
               <>
@@ -941,13 +943,13 @@ function ImportTokenDialog({ open, onOpenChange, chainId: initialChainId, onImpo
   return (
     <Drawer open={open} onOpenChange={v => { onOpenChange(v); if (!v) { setTokenInfo(null); } }}>
       <DrawerContent column glass hideHandle={false} data-wallet-page>
-        <div className="p-5 pb-8 max-h-[85vh] overflow-y-auto">
+        <div className="p-4 pb-8 max-h-[85vh] overflow-y-auto">
           <DrawerHeader className="p-0 mb-4">
             <DrawerTitle className="text-white">{t('wallet.importCustomToken')}</DrawerTitle>
           </DrawerHeader>
           <div className="space-y-4">
             {/* Chain selector for import */}
-            <FadeRow className="-mx-5 flex gap-1.5 overflow-x-auto px-5 scrollbar-hide">
+            <FadeRow className="-mx-4 flex gap-1.5 overflow-x-auto px-4 scrollbar-hide">
               {CHAIN_OPTIONS.map(chain => (
                 <button
                   key={chain.id}

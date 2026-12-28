@@ -114,7 +114,7 @@ function ActivityRow({ notification }: { notification: DeHubNotification }) {
           )}
         </div>
         {preview && (
-          <span className="block text-zinc-500 text-xs truncate italic">“{preview}”</span>
+          <span className="block text-zinc-500 text-xs truncate">“{preview}”</span>
         )}
         <span className="text-zinc-500 text-xs">{timeAgo}</span>
       </div>
@@ -157,7 +157,7 @@ export function CommunityActivity({ community, notifications }: CommunityActivit
             value={query}
             onChange={(e) => { setQuery(e.target.value); setVisible(PAGE_SIZE); }}
             placeholder={t('communities.activitySearch', 'Search activity...')}
-            className="pl-9 h-9 bg-white/[0.04] border-white/10 text-sm rounded-lg"
+            className="pl-9 h-9 bg-white/[0.04] border-white/10 text-sm rounded-xl"
           />
         </div>
       )}

@@ -67,7 +67,7 @@ export class WhipHttpError extends Error {
   readonly bodySnippet: string;
 
   constructor(status: number, requestedUrl: string, finalUrl: string, contentType: string, bodySnippet: string) {
-    super(_translateCopy('copy.ab8f2c351837', { defaultValue: 'Streaming server rejected the broadcast (HTTP {{value1}}).', value1: status }));
+    super(_translateCopy('copy.ab8f2c351837', { defaultValue: 'The stream was refused ({{value1}}). Try again.', value1: status }));
     this.name = 'WhipHttpError';
     this.status = status;
     this.requestedUrl = requestedUrl;
@@ -135,6 +135,12 @@ export interface WhipHealth {
   limitation: string;
   /** Round trip to the ingest in ms, where the candidate pair reports one. */
   rttMs: number | null;
+  /** What the browser thinks the line carries, kilobits per second. */
+  lineKbps?: number | null;
+  /** Picture packets lost on the way to the ingest, in percent. */
+  lost?: number | null;
+  /** What the picture goes out as, such as 'video/H264'. */
+  codec?: string;
   /** Frames a second handed to the encoder; 0 where the browser doesn't say. */
   sourceFps: number;
 }
@@ -214,6 +220,8 @@ const AUDIO_FULL_BPS = 256_000;
 const AUDIO_LEAN_BPS = 64_000;
 /** Below this a line-limited picture is losing frames, not just detail. */
 const STARVED_VIDEO_KBPS = 1000;
+/** This many frames taken in with none sent is a dead encoder, not a slow line. */
+const H264_DEAD_FRAMES = 120;
 const LEAN_AFTER_SAMPLES = 2;
 const FULL_AFTER_SAMPLES = 10;
 
@@ -284,33 +292,67 @@ export function withOpusFec(sdp: string): string {
     .join('');
 }
 
+/** The least a live's line is assumed to carry, in kbit/s. */
+const LINE_FLOOR_KBPS = 400;
+
 /**
- * Put H.264 at the front of the video codec list.
+ * Keeps a live's picture up on a line that loses packets.
  *
- * Livepeer transcodes H.264 natively; a VP8/VP9 ingest costs it an extra
- * decode step and, on some catalyst builds, is refused outright. Chrome offers
- * VP8 first by default, so left alone a Chrome broadcast negotiates the slow
- * path. This only reorders — every codec stays on offer, so a browser without
- * H.264 still connects.
+ * The browser reads lost packets as a full line and backs off. On patchy Wi-Fi
+ * that loses about one packet in five it fell under 90 kbit/s within half a
+ * minute and never climbed back, so viewers got a frozen or loading picture for
+ * the whole live. The floor goes in the answer, where the sender reads it.
  */
-function preferH264(transceiver: RTCRtpTransceiver): void {
-  if (typeof RTCRtpSender.getCapabilities !== 'function') return;
-  if (typeof transceiver.setCodecPreferences !== 'function') return;
+export function withLineFloor(sdp: string): string {
+  const video = new Set<string>();
+  for (const line of sdp.split(/\r?\n/)) {
+    const m = /^a=rtpmap:(\d+) (?:H264|VP8|VP9|AV1|H265)\/90000/i.exec(line);
+    if (m) video.add(m[1]);
+  }
+  const floor = `x-google-min-bitrate=${LINE_FLOOR_KBPS}`;
+  const done = new Set<string>();
+  const out = sdp.split('\r\n').map((line) => {
+    const m = /^a=fmtp:(\d+) /.exec(line);
+    if (!m || !video.has(m[1])) return line;
+    done.add(m[1]);
+    return `${line};${floor}`;
+  });
+  return out
+    .flatMap((line) => {
+      const m = /^a=rtpmap:(\d+) /.exec(line);
+      return m && video.has(m[1]) && !done.has(m[1]) ? [line, `a=fmtp:${m[1]} ${floor}`] : [line];
+    })
+    .join('\r\n');
+}
 
-  const codecs = RTCRtpSender.getCapabilities('video')?.codecs;
-  if (!codecs?.length) return;
+/** Cleared for this tab once a browser that lists H.264 turns out to send no picture with it. */
+let h264Works = true;
 
-  const h264 = codecs.filter((c) => c.mimeType.toLowerCase() === 'video/h264');
-  if (!h264.length) return;
+/**
+ * Send H.264, and nothing else where the browser has it.
+ *
+ * It is the only picture every viewer can play: HLS, which phones fall back to,
+ * does not carry VP8 at all. Putting H.264 first was not enough, because the
+ * browser moves on to the next codec in the list when its encoder stumbles,
+ * and the live then went out with sound but no picture for those phones. A
+ * browser without H.264 still offers what it has.
+ */
+export function preferH264(transceiver: Pick<RTCRtpTransceiver, 'setCodecPreferences'>): boolean {
+  if (typeof RTCRtpSender.getCapabilities !== 'function') return false;
+  if (typeof transceiver.setCodecPreferences !== 'function') return false;
+
+  const codecs = RTCRtpSender.getCapabilities('video')?.codecs ?? [];
+  const is = (names: RegExp) => codecs.filter((c) => names.test(c.mimeType));
+  const h264 = is(/\/h264$/i);
+  if (!h264.length || !h264Works) return false;
 
   try {
-    transceiver.setCodecPreferences([
-      ...h264,
-      ...codecs.filter((c) => c.mimeType.toLowerCase() !== 'video/h264'),
-    ]);
+    transceiver.setCodecPreferences([...h264, ...is(/\/(rtx|red|ulpfec|flexfec.*)$/i)]);
+    return true;
   } catch (e) {
     // Non-fatal: negotiation still succeeds on the browser's own ordering.
     logger.warn('setCodecPreferences failed, using default codec order', e);
+    return false;
   }
 }
 
@@ -382,6 +424,7 @@ export async function publishToWhip({
   let resourceUrl: string | null = null;
   let stopped = false;
   const transceivers: Partial<Record<'video' | 'audio', RTCRtpTransceiver>> = {};
+  let onlyH264 = false;
   let displayPacer: DisplayFramePacer | undefined;
   let videoUpdate = Promise.resolve();
 
@@ -482,8 +525,11 @@ export async function publishToWhip({
     let audioBytes = 0;
     let frames = 0;
     let sourceFrames = 0;
+    let codec: string | undefined;
     let limitation = '';
     let rttMs: number | null = null;
+    let lineKbps: number | null = null;
+    let lost: number | null = null;
 
     // Record<string, any> rather than a typed stats union: the shape differs
     // per browser and per stat type, and every field read here is coerced.
@@ -493,6 +539,7 @@ export async function publishToWhip({
         if (entry.kind === 'video') {
           videoBytes += bytes;
           frames += Number(entry.framesSent) || 0;
+          codec = (report.get(entry.codecId) as { mimeType?: string } | undefined)?.mimeType ?? codec;
           if (typeof entry.qualityLimitationReason === 'string') {
             limitation = entry.qualityLimitationReason;
           }
@@ -504,8 +551,22 @@ export async function publishToWhip({
       } else if (entry.type === 'candidate-pair' && entry.state === 'succeeded') {
         const rtt = entry.currentRoundTripTime;
         if (typeof rtt === 'number') rttMs = Math.round(rtt * 1000);
+        const line = entry.availableOutgoingBitrate;
+        if (typeof line === 'number') lineKbps = Math.round(line / 1000);
+      } else if (entry.type === 'remote-inbound-rtp' && entry.kind === 'video') {
+        if (typeof entry.fractionLost === 'number') lost = Math.round(entry.fractionLost * 100);
       }
     });
+
+    // Frames went in and not one came out: this H.264 encoder does not work.
+    // The broadcaster publishes again, and this time every codec is on offer.
+    if (onlyH264 && frames === 0 && sourceFrames >= H264_DEAD_FRAMES) {
+      onlyH264 = false;
+      h264Works = false;
+      logger.warn('H.264 sent no picture, offering every codec');
+      emit('failed');
+      return;
+    }
 
     const now = Date.now();
     const last = previous;
@@ -521,6 +582,9 @@ export async function publishToWhip({
       fps: Math.round(((frames - last.frames) / seconds) * 10) / 10,
       limitation,
       rttMs,
+      lineKbps,
+      lost,
+      codec,
       sourceFps: Math.round(((sourceFrames - last.sourceFrames) / seconds) * 10) / 10,
     };
     const audioCeiling = audioYield(health);
@@ -592,7 +656,7 @@ export async function publishToWhip({
             }
           : {}),
       });
-      preferH264(transceivers.video);
+      onlyH264 = preferH264(transceivers.video);
     }
     if (audioTrack) {
       transceivers.audio = pc.addTransceiver(audioTrack, {
@@ -623,7 +687,7 @@ export async function publishToWhip({
           emit('reconnecting');
           break;
         case 'failed':
-          emit('failed', _translateCopy('copy.3bda4a262f4c', { defaultValue: 'The connection to the streaming server was lost.' }));
+          emit('failed', _translateCopy('copy.3bda4a262f4c', { defaultValue: 'The connection to the stream was lost.' }));
           break;
         default:
           break;
@@ -668,7 +732,7 @@ export async function publishToWhip({
     }
 
     const answer = await response.text();
-    if (!answer.trim()) throw new Error(_translateCopy('copy.885f1ac84a0c', { defaultValue: 'Streaming server returned an empty answer.' }));
+    if (!answer.trim()) throw new Error(_translateCopy('copy.885f1ac84a0c', { defaultValue: "The stream didn't start. Try again." }));
 
     // Resolve against response.url so a relative Location lands on the
     // regional catalyst we were redirected to, not on livepeer.studio.
@@ -681,7 +745,7 @@ export async function publishToWhip({
 
     // Chrome only turns FEC and stereo on when the REMOTE fmtp asks for them,
     // so the answer gets the same parameters.
-    await pc.setRemoteDescription({ type: 'answer', sdp: withOpusFec(answer) });
+    await pc.setRemoteDescription({ type: 'answer', sdp: withLineFloor(withOpusFec(answer)) });
     logger.info('WHIP negotiation complete', { hasResource: !!resourceUrl });
     await tuneVideoSender(transceivers.video?.sender, videoTrack, videoEncoding);
 

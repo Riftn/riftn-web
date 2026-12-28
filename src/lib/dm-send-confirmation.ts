@@ -44,7 +44,7 @@ export function confirmDmSend<T extends DmSendEcho>(
       else resolve(message!);
     };
     const timer = setTimeout(() => finish(undefined, new Error(
-      _translateCopy("copy.af45f05ed571", { defaultValue: "The server did not confirm this message. Refresh the conversation before trying again." }),
+      _translateCopy("copy.af45f05ed571", { defaultValue: "We can't tell if this message was sent. Refresh the chat before trying again." }),
     )), timeoutMs);
 
     try {

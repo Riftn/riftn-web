@@ -1,4 +1,6 @@
 import { ArcadeHead } from '@/components/app/arcade/ArcadeHead';
+import { arcadePane } from '@/components/app/arcade/GameList';
+import { StatusWord } from '@/components/app/StatusWord';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -20,8 +22,8 @@ import { pollLoaded } from '@/lib/poll-loaded';
 
 const button = 'min-h-11 rounded-[10px] px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40';
 const quiet = button + ' border border-white/10 bg-white/[0.08] text-white [@media(hover:hover)]:hover:bg-white/[0.14]';
-const field = 'min-h-11 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm text-foreground';
-const panel = 'rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-5';
+const field = 'min-h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-base text-foreground md:text-sm';
+const panel = 'rounded-xl bg-zinc-900 p-4 text-foreground sm:p-5';
 const baseUrl = 'https://riftn.com' + SPEND_PATH;
 const linkTo = (id: string) => SPEND_PATH + '?game=' + encodeURIComponent(id);
 
@@ -73,7 +75,7 @@ function Board({ game }: { game?: SpendGame }) {
 function Rules() {
   const { t } = useTranslation();
   return (
-    <details className={panel}>
+    <details {...arcadePane} className={panel}>
       <summary className="cursor-pointer font-semibold">{t('games.spend.rules')}</summary>
       <p className="mt-3 text-sm text-muted-foreground">{t('games.spend.ruleText')}</p>
     </details>
@@ -115,7 +117,7 @@ function Lobby({ wallet }: { wallet: string }) {
 
   return (
     <>
-      <form onSubmit={submit} className={panel + ' space-y-4'}>
+      <form onSubmit={submit} {...arcadePane} className={panel + ' space-y-4'}>
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('games.spend.mode')}>
           {(['pals', 'live', 'computer'] as const).map(option => (
             <button key={option} type="button" disabled={create.isPending} aria-pressed={mode === option} data-kit-chip data-active={mode === option}
@@ -160,19 +162,19 @@ function Lobby({ wallet }: { wallet: string }) {
         {create.isError && <p role="alert" className="text-sm text-destructive">{create.error.message}</p>}
         <button data-kit-button="primary" disabled={create.isPending} type="submit">{t('games.spend.create_' + mode)}</button>
       </form>
-      {list.isPending && <div className={panel}><PageRowsLoading rows={4} bare label={t('games.spend.loading')} /></div>}
-      {list.isLoadingError && <div className={panel}><LoadFailed onRetry={() => void list.refetch()} /></div>}
+      {list.isPending && <div {...arcadePane} className={panel}><PageRowsLoading rows={4} bare label={t('games.spend.loading')} /></div>}
+      {list.isLoadingError && <div {...arcadePane} className={panel}><LoadFailed onRetry={() => void list.refetch()} /></div>}
       {list.data && (['games', 'open'] as const).map(key => (
-        <section key={key} className={panel}>
+        <section key={key} {...arcadePane} className={panel}>
           <h2 className="mb-2 font-semibold">{t('games.spend.list_' + key)}</h2>
           {list.data[key].length === 0 && <p className="text-sm text-muted-foreground">{t('games.spend.empty_' + key)}</p>}
           {list.data[key].map(game => {
             const gameMode = game.seats.some(seat => seat.player.computer) && game.mode === 'pals' ? 'computer' : game.mode;
             return (
-              <Link key={game.id} to={linkTo(game.id)} className="flex min-h-11 flex-wrap items-center gap-x-3 border-t border-border py-2 text-sm hover:underline">
+              <Link key={game.id} to={linkTo(game.id)} className="flex min-h-11 flex-wrap items-center gap-x-3 border-t border-border py-2 text-sm">
                 <span className="font-semibold">{t('games.spend.mode_' + gameMode)}</span>
                 <span className="text-muted-foreground">{game.seats.map(seat => spendName(seat.player)).join(', ')}</span>
-                <span className="ml-auto">{game.yourTurn ? t('games.spend.yourTurn') : t('games.spend.status_' + game.status)}</span>
+                <StatusWord tone={game.yourTurn ? 'wait' : 'plain'} className="ms-auto">{game.yourTurn ? t('games.spend.yourTurn') : t('games.spend.status_' + game.status)}</StatusWord>
               </Link>
             );
           })}
@@ -218,7 +220,7 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
 
   if (!game) {
     return (
-      <div className={panel} role="status">
+      <div {...arcadePane} className={panel} role="status">
         {detail.isError ? <p>{t('games.spend.unavailable')}</p> : <PageRowsLoading rows={4} bare label={t('games.spend.loading')} />}
         {detail.isError && (
           <div className="mt-3 flex flex-wrap gap-2">
@@ -324,7 +326,7 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
             {t('games.spend.roll')}
           </button>
         ) : (
-          <form className={panel + ' space-y-3'} onSubmit={event => {
+          <form {...arcadePane} className={panel + ' space-y-3'} onSubmit={event => {
             event.preventDefault();
             if (text.trim() && remaining !== 0) act({ name: 'buy', body: { text: text.trim() } });
           }}>
@@ -351,7 +353,7 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
       {action.isError && <p role="alert" className="text-sm text-destructive">{action.error.message}</p>}
       {detail.isError && <button type="button" data-kit-button="quiet" onClick={() => void detail.refetch()}>{t('games.spend.retry')}</button>}
       {!!game.buys?.length && (
-        <section className={panel}>
+        <section {...arcadePane} className={panel}>
           <h2 className="mb-2 font-semibold">{t('games.spend.history')}</h2>
           <ol className="max-h-72 overflow-auto text-sm">
             {[...game.buys].reverse().map(buy => (
@@ -380,7 +382,7 @@ export default function ArcadeSpendPage() {
     <div data-glass-page data-theme-page-surface className="relative z-[1] min-h-screen bg-background text-foreground">
       <SEOHead title={t('games.spend.title') + ' | Riftn Arcade'} description={t('games.spend.cardBlurb')}
         url={baseUrl} image="https://riftn.com/og/arcade-spend.jpg" noindex={!!id} />
-      <main className="mx-auto max-w-3xl space-y-4 px-4 pb-24 pt-6">
+      <main data-edge-sections className="mx-auto max-w-3xl space-y-4 px-4 pb-24 pt-6">
         <ArcadeHead back={id ? SPEND_PATH : '/arcade'} title={t('games.spend.title')} line={t('games.spend.disclaimer')} />
         {id && (
           <a className={quiet + ' hidden items-center [@media(pointer:coarse)]:inline-flex'} href={'dehub://' + linkTo(id).slice(1)}>
@@ -391,7 +393,7 @@ export default function ArcadeSpendPage() {
           <>
             <Board />
             {wallet ? <Lobby key={wallet} wallet={wallet} /> : (
-              <div className={panel + ' flex flex-wrap items-center justify-between gap-3'}>
+              <div {...arcadePane} className={panel + ' flex flex-wrap items-center justify-between gap-3'}>
                 <p className="text-sm">{t('games.signInToPlay')}</p>
                 <button type="button" data-kit-button="primary" onClick={signIn}>{t('games.signIn')}</button>
               </div>

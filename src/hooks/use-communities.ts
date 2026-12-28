@@ -409,7 +409,7 @@ export function useCreateCommunity() {
     },
     onError: (e: any) => {
       if (e?.message?.includes('duplicate')) {
-        toast.error(_copy("copy.b9553afecdaa", { defaultValue: "That slug is already taken" }));
+        toast.error(_copy("copy.b9553afecdaa", { defaultValue: "That link is already taken" }));
       } else {
         toast.error(_copy("copy.fc11ae3b7945", { defaultValue: "Couldn't create community" }));
       }

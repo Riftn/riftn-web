@@ -125,7 +125,7 @@ function DeletePostModalBody({
   return (
     <Drawer open={open} dismissible={!isDeleting} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="max-h-[80dvh]">
-        <DrawerHeader className="text-left">
+        <DrawerHeader>
           <DrawerTitle className="flex items-center gap-2 text-white">
             <Trash2 className="w-5 h-5 text-red-500" />{_copy("copy.e139251e4f5b", { defaultValue: "Delete post" })}</DrawerTitle>
           <DrawerDescription className="text-zinc-400">{moderator

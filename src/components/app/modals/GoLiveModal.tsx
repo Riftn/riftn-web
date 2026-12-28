@@ -1409,7 +1409,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     </fieldset>
   );
 
-  const inputClass = "w-full h-12 px-4 text-base bg-zinc-800/50 border border-white/20 rounded-xl text-white placeholder:text-zinc-500 outline-none";
+  const inputClass = "w-full h-12 px-4 text-base bg-white/5 border border-white/10 rounded-xl text-white placeholder:text-zinc-500 outline-none";
 
   return (
     // Scrim-tap / drag dismissal is locked while the mint sequence runs: an
@@ -1450,7 +1450,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
           className={cn(
             // Read out, never drawn. Not `sr-only`: the header's own padding,
             // margin and position outlive it and left a black strip above the picture.
-            liveFullScreen ? 'absolute h-px w-px overflow-hidden border-0 p-0' : 'border-b border-white/10 mb-4 relative'
+            liveFullScreen ? 'absolute h-px w-px overflow-hidden border-0 p-0' : 'relative mb-2 px-0'
           )}
         >
           <DrawerTitle className={cn('text-white flex items-center gap-2', liveFullScreen && 'sr-only')}>
@@ -1576,7 +1576,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     <input type="url" autoComplete="off" value={externalInput}
                       onChange={event => setExternalInput(event.target.value)}
                       placeholder="https://live.example.com"
-                      className="mt-2 w-full rounded-lg border border-white/15 bg-white/5 p-3 text-white" />
+                      className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 p-3 text-white" />
                     <span className="block text-xs text-zinc-400">Start your broadcast first. Use a public HTTPS address with cross-origin playback enabled. Never paste a stream key. End the room here when finished. Rooms expire after 24 hours and have no Riftn replay.</span>
                   </label>
                 )}

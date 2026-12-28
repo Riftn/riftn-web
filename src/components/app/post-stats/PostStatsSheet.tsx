@@ -43,7 +43,7 @@ export function usePostStats(tokenId: string | number | null | undefined, enable
 export function PostStatsSheet({ open, onOpenChange, tokenId }: PostStatsSheetProps) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const { data, isLoading, isError } = usePostStats(tokenId, open);
+  const { data, isLoading } = usePostStats(tokenId, open);
 
   const hourly = data?.hourly;
   const total = hourly ? hourly.signedIn.map((v, i) => v + (hourly.signedOut[i] ?? 0)) : [];
@@ -54,11 +54,12 @@ export function PostStatsSheet({ open, onOpenChange, tokenId }: PostStatsSheetPr
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent
+        glass
         data-post-stats-sheet
         column
-        className="bg-black/60 backdrop-blur-2xl backdrop-saturate-[180%] border border-white/10 border-b-0 p-0 gap-0 rounded-t-2xl overflow-hidden z-[200] flex flex-col max-h-[88dvh]"
+        className="p-0 gap-0 overflow-hidden z-[200] flex flex-col max-h-[88dvh]"
       >
-        <DrawerHeader className="px-5 pt-4 pb-2 shrink-0">
+        <DrawerHeader className="px-4 pt-4 pb-2 shrink-0">
           <DrawerTitle className="text-base font-semibold text-white flex items-baseline justify-between">
             {t('postStats.howItsDoing', "How it's doing")}
             {data?.usual ? <span className="text-xs font-normal text-white/50">{t('postStats.vsUsual', 'vs your usual post')}</span> : null}
@@ -68,7 +69,7 @@ export function PostStatsSheet({ open, onOpenChange, tokenId }: PostStatsSheetPr
         <div className="flex-1 min-h-0 overflow-y-auto px-4 pb-6 flex flex-col gap-3">
           {isLoading ? (
             <PageTilesLoading className="grid grid-cols-2 gap-2" tile="h-20 rounded-xl" />
-          ) : isError || !data ? (
+          ) : !data ? (
             <AppState icon="lock" title={t('postStats.unavailableTitle', 'Stats unavailable')} description={t('postStats.unavailableBody', 'Only the creator can see stats for this post.')} size="drawer" />
           ) : (
             <>

@@ -15,6 +15,7 @@ import { useOnchainDHBTransfers } from '@/hooks/use-onchain-dhb-transfers';
 import { cn } from '@/lib/utils';
 import { isDhb } from '@/components/app/DhbAmount';
 import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { KitButton, PageSection } from '@/components/app/page-kit/PageKit';
 import { personName, personHandle } from '@/lib/person-name';
 
@@ -84,7 +85,7 @@ export function RecentTransactions() {
   // On-chain Token transfers (Base chain)
   const { data: onchainTransfers = [], isLoading: onchainLoading } = useOnchainDHBTransfers(walletAddress);
 
-  const { data: ppvData, isLoading: ppvLoading, isError: ppvFailed, isFetching: ppvFetching, refetch: refetchPpv } = useQuery({
+  const { data: ppvData, isLoading: ppvLoading, isLoadingError: ppvFailed, isFetching: ppvFetching, refetch: refetchPpv } = useQuery({
     queryKey: ['ppv-purchases', walletAddress],
     queryFn: async () => {
       if (!walletAddress) return [];
@@ -104,7 +105,7 @@ export function RecentTransactions() {
   });
 
   // Fetch tip records (sent and received)
-  const { data: tipData, isLoading: tipsLoading, isError: tipsFailed, isFetching: tipsFetching, refetch: refetchTips } = useQuery({
+  const { data: tipData, isLoading: tipsLoading, isLoadingError: tipsFailed, isFetching: tipsFetching, refetch: refetchTips } = useQuery({
     queryKey: ['tip-records', walletAddress],
     queryFn: async () => {
       if (!walletAddress) return [];
@@ -126,10 +127,8 @@ export function RecentTransactions() {
   const { data: tipNotifications = [], isLoading: tipNotisLoading } = useQuery({
     queryKey: ['tip-notifications-for-cc'],
     queryFn: async () => {
-      try {
-        const result = await getNotifications(1, 50, 'monetization');
-        return result.items.filter(n => n.type === 'tip');
-      } catch { return []; }
+      const result = await getNotifications(1, 50, 'monetization');
+      return result.items.filter(n => n.type === 'tip');
     },
     enabled: isAuthenticated,
     staleTime: 30_000,
@@ -335,12 +334,7 @@ export function RecentTransactions() {
       {isLoading || (recent.length === 0 && isPartiallyLoading) ? (
         <PageRowsLoading rows={3} className="py-3" />
       ) : recent.length === 0 && loadFailed ? (
-        <AppState
-          kind="error"
-          size="compact"
-          title={t('commandCentre.failedLoadTransactions')}
-          primaryAction={{ label: t('commandCentre.tryAgain'), onClick: retryFailed, loading: ppvFetching || tipsFetching }}
-        />
+        <LoadFailed onRetry={retryFailed} busy={ppvFetching || tipsFetching} />
       ) : recent.length === 0 ? (
         <AppState size="compact" title={t('commandCentre.noTransactionsYet')} />
       ) : (
@@ -367,15 +361,10 @@ export function RecentTransactions() {
             );
           })}
           {isPartiallyLoading && (
-            <PageRowsLoading rows={1} bare oneLine label={t('commandCentre.loadingMore', 'Loading on-chain activity…')} className="py-3" />
+            <PageRowsLoading rows={1} bare oneLine label={t('commandCentre.loadingMore', 'Loading activity…')} className="py-3" />
           )}
           {loadFailed && (
-            <AppState
-              kind="error"
-              size="compact"
-              title={t('commandCentre.failedLoadTransactions')}
-              primaryAction={{ label: t('commandCentre.tryAgain'), onClick: retryFailed, loading: ppvFetching || tipsFetching }}
-            />
+            <LoadFailed onRetry={retryFailed} busy={ppvFetching || tipsFetching} />
           )}
         </div>
         {!showAll && recent.length > FIRST_ROWS && (

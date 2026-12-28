@@ -45,7 +45,7 @@ export function deriveFromSecret(rawSecret: string): DerivedWallet {
 
   const mnemonic = trimmed.replace(/\s+/g, ' ').toLowerCase();
   if (!Mnemonic.isValidMnemonic(mnemonic)) {
-    throw new Error(_translateCopy("copy.7be954e729be", { defaultValue: "Invalid recovery phrase" }));
+    throw new Error(_translateCopy("copy.7be954e729be", { defaultValue: "That recovery phrase doesn't look right" }));
   }
   const hd = HDNodeWallet.fromMnemonic(Mnemonic.fromPhrase(mnemonic), ETH_PATH);
   return { secret: mnemonic, ethAddress: hd.address, ethPrivateKey: hd.privateKey };

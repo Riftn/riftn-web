@@ -1,3 +1,4 @@
+import { FilePick } from '@/components/app/FilePick';
 import { tokenLabel } from '@/lib/token-label';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -100,10 +101,12 @@ export function AvatarVideoPaywall({ open, onOpenChange, onConfirm, avatarPrompt
   const topUp = useTopUpAndCreate({ open, short: !pending && !balanceLoading && cost > 0 && walletDhb < cost, cost, held: inAppDhb });
   return <><Drawer open={open && !topUp} onOpenChange={next => { if (!busy) onOpenChange(next); }}>
     <DrawerContent column glass className="max-h-[85dvh] overflow-y-auto p-4">
-      <DrawerHeader><DrawerTitle>{t('creator.avatarTitle')}</DrawerTitle></DrawerHeader>
+      <DrawerHeader className="px-0 pt-0"><DrawerTitle>{t('creator.avatarTitle')}</DrawerTitle></DrawerHeader>
       <p className="mb-4 text-sm text-zinc-400">{t('creator.avatarRequirements')}</p>
-      <label className="mb-3 block text-sm">{t('creator.avatarPortrait')}<input className="mt-2 block w-full" type="file" accept="image/png" disabled={busy || pending} onChange={event => void pick(event.target.files?.[0], 'image')} /></label>
-      <label className="mb-3 block text-sm">{t('creator.avatarAudio')}<input className="mt-2 block w-full" type="file" accept="audio/wav,audio/x-wav,.wav" disabled={busy || pending} onChange={event => void pick(event.target.files?.[0], 'audio')} /></label>
+      <div className="mb-4 space-y-2">
+        <FilePick label={t('creator.avatarPortrait')} accept="image/png" picked={!!input.imageDataUrl} disabled={busy || pending} onPick={file => void pick(file, 'image')} />
+        <FilePick label={t('creator.avatarAudio')} accept="audio/wav,audio/x-wav,.wav" picked={!!input.audioDataUrl} disabled={busy || pending} onPick={file => void pick(file, 'audio')} />
+      </div>
       <label className="mb-4 flex gap-2 text-sm"><input type="checkbox" checked={input.rightsConfirmed} disabled={busy || pending} onChange={event => setInput(previous => ({ ...previous, rightsConfirmed: event.target.checked }))} />{t('creator.avatarPermission')}</label>
       {quote && <p className="mb-3 text-sm">{t('creator.avatarQuote', { seconds: quote.durationSeconds, amount: quote.priceDhb })}</p>}
       <Button disabled={busy || isGenerating || !input.imageDataUrl || !input.audioDataUrl || !input.rightsConfirmed || !walletAddress} onClick={() => void (pending ? resume() : quote ? pay() : prepare())}>{busy ? t('work.paying') : pending ? t('creatorFlow.resumeRun') : quote ? t('work.payAmount', { amount: `${quote.priceDhb} ${tokenLabel()}` }) : t('creator.avatarPrepare')}</Button>

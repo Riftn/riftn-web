@@ -25,7 +25,7 @@ export function GenerationDiscussion({ id, owner, focusCommentId }: { id: string
     empty: t('governance.discussion.empty'), showMoreReplies: count => t('governance.discussion.showMoreReplies', { count }),
     signInToComment: t('governance.discussion.signInToComment'),
   };
-  return <ThreadedComments draftScope={`generation:${id}`} threads={threads} isLoading={query.isLoading} isError={query.isError} isFetching={query.isFetching}
+  return <ThreadedComments draftScope={`generation:${id}`} threads={threads} isLoading={query.isLoading} isError={query.isLoadingError} isFetching={query.isFetching}
     onRetry={() => void query.refetch()} entityAuthorAddress={owner ?? ''} focusCommentId={focusCommentId} labels={labels}
     busy={mutation.isPending} submitting={mutation.isPending} listMaxHeightClass="max-h-none"
     onSubmit={({ content, parent }) => mutation.mutateAsync({ action: 'comment', data: { content, parent_id: parent?.id ?? null } })}

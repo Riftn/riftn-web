@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/short-date';
 import { StatusNote } from "@/components/app/StatusNote";
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
@@ -22,7 +23,7 @@ import { PrivateKeyBackup } from '@/components/app/wallet-setup/PrivateKeyBackup
 import { getBackupStatus, markBackedUp } from '@/lib/wallet-core/backup-status';
 import type { WalletBackup } from '@/lib/wallet-core/export';
 
-const inputClass = 'h-12 bg-white/10 border-white/10 text-white placeholder:text-white/40 rounded-xl';
+const inputClass = 'h-12 text-white placeholder:text-white/40';
 
 // ── Back up wallet (12 words, private key under Advanced) ─────────────────
 
@@ -80,11 +81,11 @@ function BackUpWalletDialog({ open, onOpenChange, onBackedUp }: { open: boolean;
 
   return (
     <Drawer open={open} onOpenChange={close}>
-      <DrawerContent column className="bg-black/95 border-white/10">
+      <DrawerContent column glass>
         <DrawerHeader>
-          <DrawerTitle className="text-white text-center">{_copy("copy.ef9ec257e675", { defaultValue: "Back up wallet" })}</DrawerTitle>
+          <DrawerTitle className="text-white">{_copy("copy.ef9ec257e675", { defaultValue: "Back up wallet" })}</DrawerTitle>
         </DrawerHeader>
-        <div className="px-6 pb-8 space-y-4">
+        <div className="px-4 pb-8 space-y-4">
           {backup?.phrase && !showKey ? (
             <>
               <SeedPhraseBackup
@@ -196,7 +197,7 @@ export function WalletRecoveryTools() {
         title={<span className="inline-flex items-center gap-2">{_copy("copy.ef9ec257e675", { defaultValue: "Back up wallet" })}{backedUpAt === null && <span className="w-2 h-2 rounded-full bg-amber-400" aria-label={_copy("copy.67e716b9f541", { defaultValue: "Not backed up yet" })} />}
         </span>}
         description={backedUpAt
-          ? `${t('walletBackup.backedUpOn', { date: new Date(backedUpAt).toLocaleDateString() })}. ${t('walletBackup.backupDescription')}`
+          ? `${t('walletBackup.backedUpOn', { date: shortDay(backedUpAt) })}. ${t('walletBackup.backupDescription')}`
           : t('walletBackup.backupDescription')}
         action={<Button variant="outline" size="sm" className="rounded-xl" onClick={() => setExportOpen(true)}>{_copy("copy.0054e707d5a9", { defaultValue: "Back up" })}</Button>}
       />

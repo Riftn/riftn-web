@@ -540,46 +540,6 @@ All colors MUST be HSL.
     display: none;
   }
 
-  /* Glitch Animations */
-  @keyframes glitch-rgb {
-    0% {
-      text-shadow: 0 0 8px rgba(255, 255, 255, 0.7), 
-                   0 0 15px rgba(255, 255, 255, 0.5), 
-                   0 0 25px rgba(255, 255, 255, 0.5);
-      transform: translate(0);
-    }
-    20% {
-      text-shadow: -2px 0 rgba(255, 0, 0, 0.8),
-                   2px 0 rgba(0, 0, 255, 0.8),
-                   0 0 8px rgba(255, 255, 255, 0.7);
-      transform: translate(1px, 0);
-    }
-    40% {
-      text-shadow: 2px 0 rgba(255, 0, 0, 0.8),
-                   -2px 0 rgba(0, 255, 0, 0.8),
-                   0 0 8px rgba(255, 255, 255, 0.7);
-      transform: translate(-1px, 0);
-    }
-    60% {
-      text-shadow: -1px 0 rgba(0, 255, 0, 0.8),
-                   1px 0 rgba(0, 0, 255, 0.8),
-                   0 0 8px rgba(255, 255, 255, 0.7);
-      transform: translate(0, 1px);
-    }
-    80% {
-      text-shadow: 1px 0 rgba(255, 0, 0, 0.8),
-                   -1px 0 rgba(0, 0, 255, 0.8),
-                   0 0 8px rgba(255, 255, 255, 0.7);
-      transform: translate(0, -1px);
-    }
-    100% {
-      text-shadow: 0 0 8px rgba(255, 255, 255, 0.7), 
-                   0 0 15px rgba(255, 255, 255, 0.5), 
-                   0 0 25px rgba(255, 255, 255, 0.5);
-      transform: translate(0);
-    }
-  }
-
   @keyframes scanlines {
     0% {
       transform: translateY(-100%);
@@ -588,39 +548,6 @@ All colors MUST be HSL.
       transform: translateY(100%);
     }
   }
-
-  /* Scanline overlay */
-  .scanline-overlay::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: repeating-linear-gradient(
-      0deg,
-      rgba(255, 255, 255, 0.03) 0px,
-      rgba(0, 0, 0, 0.05) 1px,
-      rgba(255, 255, 255, 0.03) 2px
-    );
-    pointer-events: none;
-    z-index: 50;
-    animation: scanlines 8s linear infinite;
-  }
-
-  /* Glitch classes */
-  .glitch-active {
-    animation: glitch-rgb 0.2s ease-in-out;
-  }
-
-@keyframes corruption-flicker {
-  0%, 100% { opacity: 0.3; }
-  50% { opacity: 0.7; }
-}
-
-.pixel-corruption {
-  animation: corruption-flicker 0.05s infinite;
-}
 }
 
 /* Prevent horizontal overflow on mobile. Body only: the same line on <html>
@@ -1341,58 +1268,6 @@ html.reduce-motion .hover-scale {
   transform: none !important;
 }
 
-/* Glass morph-in transition for hero buttons */
-.glass-morph-in > div {
-  backdrop-filter: blur(0px) !important;
-  background: transparent !important;
-  border-color: rgba(255, 255, 255, 0) !important;
-  box-shadow: none !important;
-  transition: backdrop-filter 1.8s cubic-bezier(0.23, 0.86, 0.39, 0.96),
-              -webkit-backdrop-filter 1.8s cubic-bezier(0.23, 0.86, 0.39, 0.96),
-              background 1.8s cubic-bezier(0.23, 0.86, 0.39, 0.96),
-              border-color 1.8s cubic-bezier(0.23, 0.86, 0.39, 0.96),
-              box-shadow 1.8s cubic-bezier(0.23, 0.86, 0.39, 0.96);
-}
-
-.glass-morph-in.morphed > div {
-  backdrop-filter: blur(24px) !important;
-  background: linear-gradient(to bottom right, rgba(255,255,255,0.04), rgba(255,255,255,0.02), transparent) !important;
-  border-color: rgba(255, 255, 255, 0.08) !important;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.2) !important;
-}
-
-/* Bottom nav carousel spin-in animation */
-@keyframes navCarouselSpin {
-  0% {
-    opacity: 0;
-    transform: translateY(40px) rotateX(-90deg) scale(0.6);
-    filter: blur(4px);
-  }
-  30% {
-    opacity: 0.4;
-    transform: translateY(18px) rotateX(-40deg) scale(0.85);
-    filter: blur(2px);
-  }
-  60% {
-    opacity: 0.85;
-    transform: translateY(4px) rotateX(-8deg) scale(0.97);
-    filter: blur(0.5px);
-  }
-  80% {
-    opacity: 1;
-    transform: translateY(-2px) rotateX(2deg) scale(1.01);
-    filter: blur(0px);
-  }
-  90% {
-    transform: translateY(1px) rotateX(-1deg) scale(1);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0) rotateX(0deg) scale(1);
-    filter: blur(0px);
-  }
-}
-
 /* Stage floating reactions */
 @keyframes float-up-reaction {
   0% {
@@ -1411,17 +1286,6 @@ html.reduce-motion .hover-scale {
 
 .animate-float-up {
   animation: float-up-reaction 2s ease-out forwards;
-}
-
-/* Custom square cursor for hero/landing */
-.cursor-square {
-  cursor: url("data:image/svg+xml,%3Csvg width='12' height='12' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='12' height='12' fill='white' fill-opacity='0.9' /%3E%3C/svg%3E") 6 6, auto;
-}
-.cursor-square a:hover,
-.cursor-square button:hover,
-a.cursor-square-item:hover,
-button.cursor-square-item:hover {
-  cursor: url("data:image/svg+xml,%3Csvg width='14' height='14' xmlns='http://www.w3.org/2000/svg'%3E%3Crect width='14' height='14' fill='white' fill-opacity='0.9' /%3E%3C/svg%3E") 7 7, auto;
 }
 
 /* ==========================================================================
@@ -1987,19 +1851,6 @@ html[data-theme="hacker"] ::selection {
   color: #fff;
 }
 
-[data-theme-glyph] {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-[data-theme-glyph] > svg { width: 100%; height: 100%; }
-[data-theme-glyph="hacker"] {
-  color: rgb(57 255 136);
-  filter: drop-shadow(0 0 5px rgb(57 255 136 / 0.28));
-}
-[data-theme-glyph="island"] { color: rgb(255 122 138); }
-[data-theme-glyph="horror"] { color: rgb(255 43 43); }
-
 /* Ice-blue rims on the existing glass. Keep uploads and dark media controls intact. */
 html[data-theme="winter"] {
   --glass-tint: 9 26 44;
@@ -2285,13 +2136,6 @@ html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-
   background-color: transparent !important;
 }
 
-/* /creator's composer carries a strip of the page's own #090a0b behind it
-   (a scroll-lag guard). With the canvas showing through, that strip is a
-   black bar under the header, so drop it on these themes. */
-html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) [data-creator-lag-guard] {
-  display: none !important;
-}
-
 /* Dedicated post page (home → post overlay). The wrapper ships opaque black
    because it must hide the still-mounted home feed beneath it; on canvas
    themes that paints a solid black column through the glass layout. Let the
@@ -2337,13 +2181,6 @@ html:is([data-colourful], [data-theme="glass"], [data-theme="cosmic"], [data-the
 html:is([data-colourful], [data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) main:has([data-post-overlay]) [data-cached-page="home"] [data-feed-nav-outer] {
   visibility: visible;
 }
-}
-
-/* Mobile single-post drawer: same flat black surface over the canvas.
-   Immersive video and live posts keep their own inner bg-black so media
-   viewing stays dark. */
-html:is([data-colourful], [data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) [data-post-drawer] {
-  background-color: transparent !important;
 }
 
 /* Feed chrome strips (music sub-tab filters, radio search/genre bar) shipped
@@ -3442,30 +3279,6 @@ html[data-system-tone="light"] [data-filter-chip] .hover\:text-white:hover {
   color: var(--ink) !important;
 }
 
-/* "New" member chip: white/12 wash + white/75 text is dark-glass styling and
-   vanishes on paper. Ink wash with a stronger hairline so it still reads as a
-   chip. Inside [data-keep-dark] the surface stays dark, so keep the original. */
-html[data-theme="light"] [data-new-member-chip] {
-  background-color: rgba(0, 0, 0, 0.06) !important;
-  color: #3a3a3a !important;
-  border-color: rgba(0, 0, 0, 0.14) !important;
-}
-html[data-system-tone="light"] [data-new-member-chip] {
-  background-color: rgba(0, 0, 0, 0.06) !important;
-  color: #3a3a3a !important;
-  border-color: rgba(0, 0, 0, 0.14) !important;
-}
-html[data-theme="light"] [data-keep-dark] [data-new-member-chip] {
-  background-color: rgba(255, 255, 255, 0.12) !important;
-  color: rgba(255, 255, 255, 0.75) !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
-}
-html[data-system-tone="light"] [data-keep-dark] [data-new-member-chip] {
-  background-color: rgba(255, 255, 255, 0.12) !important;
-  color: rgba(255, 255, 255, 0.75) !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
-}
-
 /* Restore white text only on ACTUAL dark button chips (button / [role=button]
    with a dark zinc bg) or explicit opt-in via [data-keep-dark]. Inputs and
    textareas that share the same bg-zinc-800 utility get remapped to paper
@@ -3542,53 +3355,6 @@ html[data-theme="light"] [role="button"][class*="bg-black\/"]:not([class~="bg-bl
 html[data-system-tone="light"] button[class*="bg-black\/"]:is([data-keep-dark], [data-keep-dark] *, [data-media-full], [data-media-full] *, [data-feed-video-frame]):not([class~="bg-black/5"]):not([class~="bg-black/10"]):not([class~="bg-black/20"]) svg,
 html[data-system-tone="light"] [role="button"][class*="bg-black\/"]:is([data-keep-dark], [data-keep-dark] *, [data-media-full], [data-media-full] *, [data-feed-video-frame]):not([class~="bg-black/5"]):not([class~="bg-black/10"]):not([class~="bg-black/20"]) svg {
   color: #ffffff !important;
-}
-
-/* Country-block drawer (settings > privacy): render on paper with soft
-   shadow instead of the default dark glass. */
-html[data-theme="light"] [data-country-block-drawer] {
-  background-color: var(--paper) !important;
-  background-image: url('./assets/textures/paper-texture.png') !important;
-  background-size: 256px 256px !important;
-  color: var(--ink) !important;
-  border-top: 1px solid var(--hairline-strong) !important;
-  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.12) !important;
-  backdrop-filter: none !important;
-}
-html[data-system-tone="light"] [data-country-block-drawer] {
-  background-color: var(--paper) !important;
-  background-image: url('./assets/textures/paper-texture.png') !important;
-  color: var(--ink) !important;
-  box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.12) !important;
-  backdrop-filter: none !important;
-}
-html[data-theme="light"] [data-country-block-drawer] .text-white {
-  color: var(--ink) !important;
-}
-html[data-system-tone="light"] [data-country-block-drawer] .text-white {
-  color: var(--ink) !important;
-}
-html[data-theme="light"] [data-country-block-drawer] input {
-  background-color: rgba(0, 0, 0, 0.04) !important;
-  border-color: var(--hairline-strong) !important;
-  color: var(--ink) !important;
-}
-html[data-system-tone="light"] [data-country-block-drawer] input {
-  background-color: rgba(0, 0, 0, 0.04) !important;
-  border-color: var(--hairline-strong) !important;
-  color: var(--ink) !important;
-}
-html[data-theme="light"] [data-country-block-drawer] button:hover {
-  background-color: var(--hover-wash) !important;
-}
-html[data-system-tone="light"] [data-country-block-drawer] button:hover {
-  background-color: var(--hover-wash) !important;
-}
-html[data-theme="light"] [data-country-block-drawer] .border-white\/10 {
-  border-color: var(--hairline) !important;
-}
-html[data-system-tone="light"] [data-country-block-drawer] .border-white\/10 {
-  border-color: var(--hairline) !important;
 }
 
 /* Root backgrounds: remap black/zinc-9xx surfaces to paper.
@@ -4508,21 +4274,6 @@ html[data-theme="light"] [data-menu-badge] {
 }
 html[data-system-tone="light"] [data-menu-badge] {
   color: #ffffff !important;
-}
-
-/* Single-post pages open as a full-height vaul drawer on mobile, so the
-   generic textured-paper drawer surface above made the post/feed background
-   a visibly different shade than the flat-paper pages and header around it.
-   (Video posts hid it behind a flat inner div; text posts didn't — hence the
-   intermittent mismatch.) Force the same flat paper as every other page.
-   Must come after the [data-vaul-drawer] rule to win the specificity tie. */
-html[data-theme="light"] [data-post-drawer] {
-  background-color: var(--paper) !important;
-  background-image: none !important;
-}
-html[data-system-tone="light"] [data-post-drawer] {
-  background-color: var(--paper) !important;
-  background-image: none !important;
 }
 
 /* Mobile bottom nav: the wrapper stays transparent (excluded from the
@@ -6257,55 +6008,6 @@ specificity animation declarations above.
 @media (prefers-reduced-motion: reduce) {
   .chat-link-highlight { animation-duration: 4000ms; animation-timing-function: steps(1, end); }
 }
-
-/* Artwork backing — light themes only
-   ===================================
-   The badge and medal artwork is drawn for a dark canvas: the silver and chrome
-   tiers carry their outer edge as a near-white stroke on transparency. On a
-   light theme that stroke lands on a near-white background and the silhouette
-   dissolves — a shark reads as though its back has been cut off, and the silver
-   medals lose their rim entirely. On the dark themes the art is right as drawn,
-   so every rule here is scoped to light and the dark themes get nothing behind
-   the artwork at all.
-
-   Badges get an opaque plate in their own solid silhouette (a per-tier mask
-   from scripts/build-badge-plates.mjs, gaps filled, edge grown four percent)
-   with a faint blurred copy of the badge over it to soften the edge. It is the
-   badge's own shape, so it never reads as a box or a disc.
-
-   Medals keep a masked plate: they already publish their silhouette as
-   `--medal-mask` for the shine sweep, so the plate rides the same value, set on
-   the container and inherited by the overlay that was already reading it. The
-   medal image is given `relative` at each call site — without it the image
-   paints in the inline step, below this positioned pseudo-element, and the
-   plate would cover the artwork instead of backing it. */
-.art-plate,
-.art-halo {
-  display: none;
-  position: absolute;
-  pointer-events: none;
-}
-/* Opaque, in the badge's solid silhouette — the plate mask fills every gap
-   inside the outline, so nothing behind the check mark is ever see-through. */
-.art-plate {
-  background: var(--artwork-plate, rgb(11, 13, 18));
-  -webkit-mask-image: var(--art-mask);
-  mask-image: var(--art-mask);
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-}
-/* A faint blurred copy of the badge over the plate softens the plate's edge
-   into the page. Blur is in em so it tracks the rendered size. */
-.art-halo {
-  object-fit: contain;
-  transform: scale(1.12);
-  filter: brightness(0) blur(0.035em);
-  opacity: 0.45;
-}
 .medal-shine-container::before {
   content: none;
   position: absolute;
@@ -6716,14 +6418,9 @@ html[data-system-tone="light"] [data-creator-page] .text-white {
     color: #fff;
     text-shadow: 0 1px 2px rgb(0 0 0 / 0.75), 0 0 8px rgb(0 0 0 / 0.45);
   }
-  /* The New pill beside the name reads on a bright frame too. */
+  /* The word New beside the name reads on a bright frame too. */
   html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) [data-new-member-chip] {
-    background: rgb(0 0 0 / 0.38);
-    color: #fff;
-    border-color: rgb(255 255 255 / 0.22);
-    backdrop-filter: blur(8px);
-    box-shadow: 0 1px 6px rgb(0 0 0 / 0.35);
-    text-shadow: none;
+    color: rgb(255 255 255 / 0.85);
   }
   html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) > :first-child .text-base {
     color: #fff !important;
@@ -6735,8 +6432,7 @@ html[data-system-tone="light"] [data-creator-page] .text-white {
   /* The buttons on the media and the tools menu are the same lit glass as the
      nav pills (glass-surfaces.css): the theme colour over a thin base with a
      top sheen and a bright rim, so they read light rather than as dark slabs. */
-  html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) > :last-child > button,
-  html[data-theme]:not([data-theme="light"]):not([data-theme="minimal"]) [data-video-tools] {
+  html[data-theme="immersive"] [data-cinematic] [data-card-head]:not([data-card-head="plain"]) > :last-child > button {
     background: linear-gradient(rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.02)), linear-gradient(var(--nav-glass), var(--nav-glass)), rgb(var(--glass-tint, 9 9 11) / 0.12) !important;
     backdrop-filter: var(--nav-glass-blur) !important;
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.32) !important;
@@ -6747,10 +6443,6 @@ html[data-system-tone="light"] [data-creator-page] .text-white {
     background: linear-gradient(rgb(255 255 255 / 0.14), rgb(255 255 255 / 0.02)), linear-gradient(var(--nav-glass), var(--nav-glass)), rgb(var(--glass-tint, 9 9 11) / 0.12);
     backdrop-filter: var(--nav-glass-blur);
     box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.22), inset 0 1.5px 0 rgb(255 255 255 / 0.32);
-  }
-  /* The menu carries text, so its base is thicker than the buttons'. */
-  html[data-theme]:not([data-theme="light"]):not([data-theme="minimal"]) [data-video-tools] {
-    background: linear-gradient(rgb(255 255 255 / 0.12), rgb(255 255 255 / 0.02)), linear-gradient(var(--nav-glass), var(--nav-glass)), rgb(var(--glass-tint, 9 9 11) / 0.55) !important;
   }
   /* Badges and player buttons that sat in the media's top corners move below the chip. */
   html[data-theme="immersive"] [data-cinematic] [data-video-card] [data-media-full] > .absolute.top-2 {
@@ -6764,10 +6456,6 @@ html[data-system-tone="light"] [data-creator-page] .text-white {
   /* On the first post, video overlays clear the floating capsule. */
   html[data-theme="immersive"] [data-cinematic-first] [data-video-card] [data-media-full] > .absolute.top-2 {
     top: calc(env(safe-area-inset-top, 0px) + 4.25rem);
-  }
-  html[data-theme="immersive"] [data-cinematic-first] [data-video-card] [data-media-full] > .absolute.top-2[data-video-tools] {
-    top: calc(env(safe-area-inset-top, 0px) + 4.25rem);
-    bottom: auto;
   }
   /* The author row already clears the capsule for square and wide videos. */
   html[data-theme="immersive"] [data-cinematic-first] [data-video-card][data-video-header-above] [data-media-full] > .absolute.top-2 {

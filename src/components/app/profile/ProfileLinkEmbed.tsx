@@ -40,7 +40,7 @@ export function ProfileLinkEmbed({ username, playlistId, fallback = null }: Prof
   // Optional: link cards also render outside the signed-in shell.
   const walletAddress = useContext(AuthContext)?.walletAddress;
 
-  const { data: user, isLoading, isError } = useQuery({
+  const { data: user, isLoading } = useQuery({
     queryKey: ['profile-link-embed', username.toLowerCase()],
     queryFn: () => getAccountByUsername(username),
     staleTime: 5 * 60_000,
@@ -67,7 +67,7 @@ export function ProfileLinkEmbed({ username, playlistId, fallback = null }: Prof
   // therefore arrives here looking like a person who does not exist, and the
   // reader is better served by the link than by a card claiming a stranger.
   const address = user?.address || user?.wallet_address || '';
-  if (isError || !user || (!user.username && !address)) return <>{fallback}</>;
+  if (!user || (!user.username && !address)) return <>{fallback}</>;
 
   const handle = (user.username || username).replace('@', '');
   const displayName = user.displayName || user.display_name || handle;

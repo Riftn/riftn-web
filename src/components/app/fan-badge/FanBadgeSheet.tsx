@@ -98,7 +98,7 @@ export function FanBadgeSheet({ open, onOpenChange, demo }: FanBadgeSheetProps) 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="max-h-[92dvh]" data-fan-badge-sheet>
-        <DrawerHeader className="mx-auto w-full max-w-lg px-4 pb-0 text-left">
+        <DrawerHeader className="mx-auto w-full max-w-lg px-4 pb-0">
           <DrawerTitle className="text-white">{t('fanBadge.title', 'Fan badge')}</DrawerTitle>
           <DrawerDescription className="text-xs text-white/60">
             {t('fanBadge.about', 'Your club colours and country, only for token stakers. No club names or crests.')}

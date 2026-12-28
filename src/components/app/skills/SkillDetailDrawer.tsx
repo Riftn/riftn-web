@@ -50,11 +50,11 @@ export function SkillDetailDrawer({ skill, open, onOpenChange, onEdit }: Props) 
   return (
     <>
     <Drawer open={open && !sharing} onOpenChange={onOpenChange}>
-      <DrawerContent column className="bg-zinc-900 border-white/10">
+      <DrawerContent column glass>
         <DrawerHeader>
           <DrawerTitle className="flex items-center gap-2">
             <Sparkles className="w-4 h-4" /> {skill.name}
-            {skill.is_featured && <span className="text-[11px] px-2 py-0.5 rounded bg-white/10 text-white">{t('skills.featured')}</span>}
+            {skill.is_featured && <span className="text-xs font-normal text-zinc-400">{t('skills.featured')}</span>}
           </DrawerTitle>
         </DrawerHeader>
         <div className="px-4 pb-6 space-y-4 max-h-[70vh] overflow-y-auto">

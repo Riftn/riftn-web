@@ -47,7 +47,7 @@ export function AffiliateGuideCard({ autoOpen = false }: { autoOpen?: boolean })
 
   return (
     <>
-      <Card data-kit-section className="border-white/10 bg-white/[0.03] backdrop-blur">
+      <Card data-kit-section className="rounded-xl border-0 bg-zinc-900">
         <CardContent data-card-body className="p-4">
           <button
             type="button"

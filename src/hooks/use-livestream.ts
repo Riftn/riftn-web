@@ -69,7 +69,7 @@ export function useStreamActions() {
   const [isEnding, setIsEnding] = useState(false);
 
   const like = useCallback(async (streamId: string) => {
-    if (!isAuthenticated) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+    if (!isAuthenticated) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
     setIsLiking(true);
     try {
       // Returns { likes, isLiked } — the endpoint is a toggle, and callers
@@ -81,7 +81,7 @@ export function useStreamActions() {
   }, [isAuthenticated]);
 
   const gift = useCallback(async (streamId: string, data: SendGiftData) => {
-    if (!isAuthenticated) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+    if (!isAuthenticated) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
     setIsSendingGift(true);
     try {
       await sendLiveStreamGift(streamId, data);
@@ -91,7 +91,7 @@ export function useStreamActions() {
   }, [isAuthenticated]);
 
   const end = useCallback(async (streamId: string) => {
-    if (!isAuthenticated) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+    if (!isAuthenticated) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
     setIsEnding(true);
     try {
       await endLiveStream(streamId);

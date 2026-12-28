@@ -51,7 +51,7 @@ export function CallAccessSetting() {
         </button>
       </DrawerTrigger>
       <DrawerContent column glass className="max-h-[90dvh] border-t border-white/10">
-        <DrawerHeader className="pb-2 text-start"><DrawerTitle className="text-white">{title}</DrawerTitle></DrawerHeader>
+        <DrawerHeader className="pb-2"><DrawerTitle className="text-white">{title}</DrawerTitle></DrawerHeader>
         <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-6 scrollbar-hide">
           <div role="radiogroup" aria-label={title} className="divide-y divide-white/10">
             {options.map(option => (
@@ -66,7 +66,7 @@ export function CallAccessSetting() {
               </button>
             ))}
           </div>
-          {whoCanCall === 'chosen' && <CallList people={list.data ?? []} loading={list.isLoading} failed={list.isError} retry={() => void list.refetch()} />}
+          {whoCanCall === 'chosen' && <CallList people={list.data ?? []} loading={list.isLoading} failed={list.isLoadingError} retry={() => void list.refetch()} />}
         </div>
       </DrawerContent>
     </Drawer>
@@ -109,7 +109,7 @@ function CallList({ people, loading, failed, retry }: { people: CallListPerson[]
   const rows = searching ? matches.data ?? [] : people;
   const label = t('callList.search', 'Search people to add');
   const waiting = searching ? !matches.data && !matches.isError : loading;
-  const broken = searching ? matches.isError : failed;
+  const broken = searching ? matches.isLoadingError : failed;
 
   return (
     <section className="mt-5">

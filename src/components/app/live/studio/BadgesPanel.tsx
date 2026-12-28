@@ -4,6 +4,7 @@
  * on offer earns it, and it shows beside their name in this creator's chat
  * from then on. The hype train badge is earned the same way, by riding one.
  */
+import { shortDay } from '@/lib/short-date';
 import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -35,7 +36,7 @@ function Field({ label, children }: { label: string; children: (id: string) => R
 export function BadgesPanel() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
-  const { data, isLoading, isError } = useQuery({ queryKey: KEY, queryFn: getMyEventBadges, staleTime: 60_000, retry: false });
+  const { data, isLoading, isLoadingError } = useQuery({ queryKey: KEY, queryFn: getMyEventBadges, staleTime: 60_000, retry: false });
   const [name, setName] = useState('');
   const [emoji, setEmoji] = useState(EMOJI[0]);
   const [audience, setAudience] = useState<BadgeAudience>('both');
@@ -58,7 +59,7 @@ export function BadgesPanel() {
   });
 
   // The stream API has not got badges yet: say nothing rather than a broken form.
-  if (isError) return null;
+  if (isLoadingError) return null;
   const badges = data ?? [];
   const running = badges.filter((b) => b.active);
 
@@ -80,7 +81,7 @@ export function BadgesPanel() {
                     <span className="block truncate text-white">{b.name}</span>
                     <span className="block text-xs text-zinc-500">
                       {b.active
-                        ? t('liveHype.badges.until', { date: new Date(b.endsAt).toLocaleDateString() })
+                        ? t('liveHype.badges.until', { date: shortDay(b.endsAt) })
                         : t('liveHype.badges.ended')}
                       {' · '}
                       {t('liveHype.badges.holders', { count: b.holders ?? 0 })}

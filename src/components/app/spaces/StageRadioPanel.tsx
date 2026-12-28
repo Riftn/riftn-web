@@ -200,14 +200,14 @@ export function StageRadioPanel() {
   const musicFolder = walletAddress ? `${walletAddress.toLowerCase()}/music` : null;
 
   // Keys match RadioSection's exactly so the two surfaces share one cache.
-  const { data: genreStations, isLoading: loadingGenre, isError: genreFailed, refetch: refetchGenre } = useQuery({
+  const { data: genreStations, isLoading: loadingGenre, isLoadingError: genreFailed, refetch: refetchGenre } = useQuery({
     queryKey: ['radio-stations', genre],
     queryFn: () => getStationsByGenre(genre, 50),
     staleTime: 5 * 60 * 1000,
     enabled: browseOpen && tab === 'stations' && !isSearching,
   });
 
-  const { data: searchResults, isLoading: loadingSearch, isError: searchFailed, refetch: refetchSearch } = useQuery({
+  const { data: searchResults, isLoading: loadingSearch, isLoadingError: searchFailed, refetch: refetchSearch } = useQuery({
     queryKey: ['radio-search', debouncedQuery],
     queryFn: () =>
       searchStationsAdvanced({
@@ -467,7 +467,7 @@ export function StageRadioPanel() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={t('stages.searchStations')}
-                  className="h-9 rounded-lg pl-9 text-sm"
+                  className="h-9 rounded-xl pl-9 text-sm"
                 />
               </div>
 

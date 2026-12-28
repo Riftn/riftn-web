@@ -35,7 +35,7 @@ import {
 import { PasswordStrengthMeter } from '@/components/app/wallet-setup/PasswordStrengthMeter';
 import { SettingsRow } from '@/components/app/settings/SettingsRow';
 
-const inputClass = 'h-12 bg-white/10 border-white/10 text-white placeholder:text-white/40 rounded-xl';
+const inputClass = 'h-12 text-white placeholder:text-white/40';
 
 function formatWhen(iso: string | null): string | null {
   if (!iso) return null;
@@ -81,11 +81,11 @@ function EnrollDialog({
 
   return (
     <Drawer open={open} onOpenChange={close}>
-      <DrawerContent column className="bg-black/95 border-white/10">
+      <DrawerContent column glass>
         <DrawerHeader>
-          <DrawerTitle className="text-white text-center">{_copy("copy.798a968ee657", { defaultValue: "Add biometric unlock" })}</DrawerTitle>
+          <DrawerTitle className="text-white">{_copy("copy.798a968ee657", { defaultValue: "Add biometric unlock" })}</DrawerTitle>
         </DrawerHeader>
-        <div className="px-6 pb-8 space-y-4">
+        <div className="px-4 pb-8 space-y-4">
           <p className="text-white/60 text-sm">
             {protection.hasPassword
               ? _copy("copy.2509598db80e", { defaultValue: "Confirm your wallet password once, then {{value1}} can unlock your wallet with your fingerprint or face.", value1: describeThisDevice() })
@@ -191,11 +191,11 @@ function AddPasswordBackupDialog({
 
   return (
     <Drawer open={open} onOpenChange={close}>
-      <DrawerContent column className="bg-black/95 border-white/10">
+      <DrawerContent column glass>
         <DrawerHeader>
-          <DrawerTitle className="text-white text-center">{_copy("copy.ed9a9b07af95", { defaultValue: "Add a password backup" })}</DrawerTitle>
+          <DrawerTitle className="text-white">{_copy("copy.ed9a9b07af95", { defaultValue: "Add a password backup" })}</DrawerTitle>
         </DrawerHeader>
-        <div className="px-6 pb-8 space-y-4">
+        <div className="px-4 pb-8 space-y-4">
           <p className="text-white/60 text-sm">{_copy("copy.9df91f8755a1", { defaultValue: "Your wallet currently unlocks with biometrics only. A password lets you get in from a device that can’t do biometrics, and if you ever lose this one. You’ll confirm with your fingerprint or face first." })}</p>
           <div className="space-y-2">
             <Input
@@ -353,7 +353,7 @@ export function BiometricUnlockSettings() {
                           passkey answers from the user's other devices via the
                           browser's QR handoff; a device-bound one cannot. */}
                       {wrap.backedUp === true
-                        ? _copy("copy.bc72f5e48888", { defaultValue: " · synced passkey, works from your other devices" })
+                        ? _copy("copy.bc72f5e48888", { defaultValue: " · works on your other devices too" })
                         : wrap.backedUp === false
                           ? _copy("copy.1bf27f52fd1a", { defaultValue: " · this device only" })
                           : ''}

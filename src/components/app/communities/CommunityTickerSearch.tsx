@@ -103,7 +103,7 @@ export function CommunityTickerSearch({ onSelect, onCancel }: CommunityTickerSea
             ref={inputRef}
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder={_copy("copy.38259cf62a37", { defaultValue: "Search token symbol or contract address..." })}
+            placeholder={_copy("copy.38259cf62a37", { defaultValue: "Search a token or paste its address" })}
             className="flex-1 bg-transparent text-xs text-white placeholder:text-zinc-600 outline-none"
           />
           {query && (
@@ -145,7 +145,7 @@ export function CommunityTickerSearch({ onSelect, onCancel }: CommunityTickerSea
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">
                       <span className="text-white text-sm font-medium">${pair.baseToken.symbol}</span>
-                      <span className="text-zinc-400 text-[11px] bg-zinc-800 px-1.5 py-0.5 rounded">{pair.chainId.toUpperCase()}</span>
+                      <span className="text-zinc-400 text-xs">{pair.chainId.toUpperCase()}</span>
                     </div>
                     <p className="text-zinc-500 text-[11px] truncate">{pair.baseToken.name}</p>
                     <p className="text-zinc-400 text-[11px] font-mono truncate mt-0.5">{pair.baseToken.address}</p>

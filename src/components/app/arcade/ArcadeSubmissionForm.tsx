@@ -45,7 +45,7 @@ export function ArcadeSubmissionForm({ onClose }: Props) {
     }
   }
 
-  const field = 'w-full rounded-lg border border-input bg-background px-3 py-2.5 text-base text-white placeholder:text-muted-foreground focus:outline-none md:text-sm';
+  const field = 'w-full rounded-xl border border-input bg-background px-3 py-2.5 text-base text-white placeholder:text-muted-foreground focus:outline-none md:text-sm';
 
   return (
     <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
@@ -63,9 +63,9 @@ export function ArcadeSubmissionForm({ onClose }: Props) {
             </label>
             <label className="block space-y-1 text-sm text-zinc-300">{_copy("copy.6d7fce11ae00", { defaultValue: "Contact email" })}<input name="email" value={draft.email} onChange={event => setDraft(previous => ({ ...previous, email: event.target.value }))} type="email" required maxLength={254} className={field} />
             </label>
-            <label className="block space-y-1 text-sm text-zinc-300">{_copy("copy.2f8a6f6edbe4", { defaultValue: "Playable game URL" })}<input name="playable_url" value={draft.playable_url} onChange={event => setDraft(previous => ({ ...previous, playable_url: event.target.value }))} type="url" required pattern="https://.*" placeholder="https://" className={field} />
+            <label className="block space-y-1 text-sm text-zinc-300">{_copy("copy.2f8a6f6edbe4", { defaultValue: "Link to play the game" })}<input name="playable_url" value={draft.playable_url} onChange={event => setDraft(previous => ({ ...previous, playable_url: event.target.value }))} type="url" required pattern="https://.*" placeholder="https://" className={field} />
             </label>
-            <label className="block space-y-1 text-sm text-zinc-300">{_copy("copy.ba53cd7eca74", { defaultValue: "Source or project URL " })}<span className="text-zinc-500">{_copy("copy.0059798b7f70", { defaultValue: "(optional)" })}</span>
+            <label className="block space-y-1 text-sm text-zinc-300">{_copy("copy.ba53cd7eca74", { defaultValue: "Link to the source or project " })}<span className="text-zinc-500">{_copy("copy.0059798b7f70", { defaultValue: "(optional)" })}</span>
               <input name="source_url" value={draft.source_url} onChange={event => setDraft(previous => ({ ...previous, source_url: event.target.value }))} type="url" pattern="https://.*" placeholder="https://" className={field} />
             </label>
             <label className="block space-y-1 text-sm text-zinc-300">{_copy("copy.e2a14934eba1", { defaultValue: "About the game" })}<textarea name="description" value={draft.description} onChange={event => setDraft(previous => ({ ...previous, description: event.target.value }))} required minLength={20} maxLength={2000} rows={4} placeholder={_copy("copy.9305968ce5ae", { defaultValue: "What do players do? What makes your game a fit for Riftn?" })} className={field} />

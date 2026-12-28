@@ -46,6 +46,15 @@ export const PREMIUM_TICK_PATHS = {
 export const PREMIUM_TICK_SHAPE: BadgeShape = { canvas: 24, bounds: [0.5, 0.5, 23.5, 23.5] };
 export const PREMIUM_TICK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 24 24" fill="none"><path d="${PREMIUM_TICK_PATHS.seal}" fill="#1d6ff0"/><path d="${PREMIUM_TICK_PATHS.check}" stroke="#fffffe" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
+/** The crown, the other mark a paying member can wear. Drawn in the colour of the name it stands by. */
+export const PREMIUM_CROWN_PATHS = {
+  line: 'M4 8L10 14L16 4L22 14L28 8V23H10Q4 23 4 17Z',
+  base: 'M5 27H23Q28 27 28 29H10Q5 29 5 27Z',
+  width: 2.6,
+} as const;
+export const PREMIUM_CROWN_SHAPE: BadgeShape = { canvas: 32, bounds: [2.6, 2.4, 29.4, 29.2] };
+const PREMIUM_CROWN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 32 32" fill="none"><path d="${PREMIUM_CROWN_PATHS.line}" stroke="#fffffe" stroke-width="${PREMIUM_CROWN_PATHS.width}" stroke-linejoin="round"/><path d="${PREMIUM_CROWN_PATHS.base}" fill="#fffffe"/></svg>`;
+
 /** The same height for the page: `cap` is the capitals of the name's own font, `em` stands in on old browsers. */
 export const nameBadgeHeight = (scale = 1) =>
   typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('height', '1cap')
@@ -60,3 +69,8 @@ export const BADGE_TAP_AREA = {
 export const BADGE_TAP_LINE = { lineHeight: '20px', whiteSpace: 'nowrap' } as const;
 /** The tick as a picture, wherever a badge is passed around as an address. */
 export const PREMIUM_TICK_URL = `data:image/svg+xml,${encodeURIComponent(PREMIUM_TICK_SVG)}`;
+/** White, for dark pictures and videos. Pages and canvases draw it in the name's colour instead. */
+export const PREMIUM_CROWN_URL = `data:image/svg+xml,${encodeURIComponent(PREMIUM_CROWN_SVG)}`;
+/** Which mark a paying member wears. */
+export type PremiumLook = 'tick' | 'crown';
+export const premiumMarkUrl = (look: PremiumLook) => (look === 'crown' ? PREMIUM_CROWN_URL : PREMIUM_TICK_URL);

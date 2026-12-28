@@ -1,5 +1,4 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { tokenLabel } from '@/lib/token-label';
 import { useParams, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
@@ -40,12 +39,12 @@ export default function LaunchpadCoinPage() {
   const { mintId } = useParams<{ mintId: string }>();
   const location = useLocation();
   const base = getLaunchpadBase(location.pathname);
-  const { data: token, isLoading, isError, refetch } = useLaunchpadToken(mintId);
-  const { data: trades = [], isLoading: tradesLoading, isError: tradesFailed, refetch: refetchTrades } = useLaunchpadTrades(mintId);
+  const { data: token, isLoading, isLoadingError, refetch } = useLaunchpadToken(mintId);
+  const { data: trades = [], isLoading: tradesLoading, isLoadingError: tradesFailed, refetch: refetchTrades } = useLaunchpadTrades(mintId);
   const creatorName = usePersonName(token?.creator_address);
 
   const island = (
-    <PageIsland back backFallback={base} className="max-w-6xl mx-auto" icon={<Rocket className="h-6 w-6 text-white" />} title={token?.name ?? t('launchpad.srHeading')} />
+    <PageIsland back backFallback={base} className="max-w-6xl mx-auto" icon={<Rocket className="h-6 w-6 text-white" />} title={t('launchpad.srHeading')} />
   );
   if (!token) return (
     <div className="min-h-screen">
@@ -68,7 +67,7 @@ export default function LaunchpadCoinPage() {
             </div>
             <PageSection as="div" className="h-64"><div className="theme-skeleton h-full animate-pulse rounded-lg" /></PageSection>
           </div>
-        ) : isError ? (
+        ) : isLoadingError ? (
           <PageSection><LoadFailed onRetry={refetch} size="section" icon="market" /></PageSection>
         ) : (
           <PageEmpty icon="search" title={t('launchpad.coinNotFound')} />
@@ -146,11 +145,9 @@ export default function LaunchpadCoinPage() {
           <div className="space-y-3">
             <TradePanel token={token} />
             <PageSection as="div" className="space-y-2 text-sm">
-              <Row k={t('launchpad.marketCap')} v={fmtUsd(token.market_cap_usd)} />
               <Row k={t('launchpad.volume24h')} v={fmtUsd(token.volume_24h)} />
               <Row k={t('launchpad.supplySold')} v={formatCount(Math.floor(Number(token.supply_sold)))} />
               <Row k={t('launchpad.curve')} v={t(CURVE_KEYS[(token as unknown as { curve_type?: string }).curve_type ?? 'standard'] ?? 'launchpad.curveStandard')} />
-              <Row k={t('launchpad.pair')} v={tokenLabel()} />
             </PageSection>
             <FeeBreakdown />
           </div>

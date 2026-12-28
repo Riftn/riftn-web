@@ -18,7 +18,8 @@ import { getCompanies } from '@/lib/api/dehub/careers';
 export default function CareersPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const { data: companies = [], isSuccess } = useQuery({ queryKey: ['careers', 'companies'], queryFn: getCompanies, staleTime: 60_000, retry: 1 });
+  const { data } = useQuery({ queryKey: ['careers', 'companies'], queryFn: getCompanies, staleTime: 60_000, retry: 1 });
+  const companies = data ?? [];
   const title = t('careers.pageTitle', 'Careers');
   const description = [
     `${t('careers.pageSubtitle', 'Jobs at Riftn and verified companies')}.`,
@@ -46,7 +47,7 @@ export default function CareersPage() {
       <ShowPage
         icon="careers"
         title={title}
-        actions={isSuccess && <ShowAction label={t('careers.postJob', 'Post a job')} onClick={() => navigate('/jobs/post')}><Plus /></ShowAction>}
+        actions={!!data && <ShowAction label={t('careers.postJob', 'Post a job')} onClick={() => navigate('/jobs/post')}><Plus /></ShowAction>}
       >
         <ShowHero
           label={t('careers.workAtRiftn', 'Work at Riftn')}
@@ -80,7 +81,7 @@ export default function CareersPage() {
           </ShowShelf>
         )}
         {/* Only once the server can take a job. */}
-        {isSuccess && (
+        {!!data && (
           <ShowLine action={<KitButton variant="quiet" onClick={() => navigate('/jobs/post')}>{t('careers.postJob', 'Post a job')}</KitButton>}>
             {t('careers.hiringLine', 'Hiring? Get your own Careers page, free.')}
           </ShowLine>

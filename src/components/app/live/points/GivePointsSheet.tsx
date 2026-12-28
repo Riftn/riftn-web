@@ -75,7 +75,7 @@ export function GivePointsSheet({ open, onOpenChange, streamId, balance, dailyCa
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="max-h-[85dvh] px-4 pb-8" data-give-points-sheet>
-        <DrawerHeader className="mb-3 border-b border-white/10 px-0">
+        <DrawerHeader className="mb-3 px-0">
           <DrawerTitle className="flex items-center gap-2 text-white">
             <PointsIcon className="h-5 w-5" />
             {target ? t('livePoints.give.titleTo', { name: target.name }) : t('livePoints.give.title')}
@@ -135,7 +135,7 @@ export function GivePointsSheet({ open, onOpenChange, streamId, balance, dailyCa
                 value={amount || ''}
                 aria-label={t('livePoints.give.howMany')}
                 onChange={(e) => setAmount(Math.max(0, Math.round(Number(e.target.value) || 0)))}
-                className="h-[34px] w-24 rounded-lg border-white/10 bg-white/5 text-sm tabular-nums text-white"
+                className="h-[34px] w-24 rounded-xl border-white/10 bg-white/5 text-sm tabular-nums text-white"
               />
             </div>
             <p className="mt-1.5 text-xs text-zinc-500">{t('livePoints.give.limitNote', { cap: formatCount(dailyCap) })}</p>

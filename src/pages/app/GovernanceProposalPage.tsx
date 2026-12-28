@@ -150,7 +150,7 @@ export default function GovernanceProposalPage() {
           icon="governance"
           title={t('governance.title', 'Governance')}
         />
-        {isError && !isMissing(error) ? <LoadFailed onRetry={refetch} size="section" /> : <PageEmpty
+        {isError && !isMissing(error) ? <LoadFailed icon="governance" onRetry={refetch} size="section" /> : <PageEmpty
           icon="governance"
           title={_copy("copy.01d2c83f38c6", { defaultValue: "Proposal not found" })}
           action={

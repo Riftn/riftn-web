@@ -39,7 +39,7 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
   const {
     folders,
     isLoading,
-    isError,
+    isLoadingError,
     refetch,
     createFolderAsync,
     isCreating,
@@ -138,7 +138,7 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent glass column className="max-h-[calc(100dvh_-_env(safe-area-inset-top)_-_0.75rem)] md:max-h-[min(85dvh,640px)]">
-        <DrawerHeader className="shrink-0 border-b border-white/10 text-left">
+        <DrawerHeader className="shrink-0">
           <DrawerTitle className="text-white text-lg font-bold">{_copy("copy.fb96ba383ceb", { defaultValue: "Save to folder" })}</DrawerTitle>
         </DrawerHeader>
 
@@ -149,8 +149,8 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
         <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3 overscroll-contain">
           {showSpinner ? (
             <PageRowsLoading rows={4} bare oneLine noTail className="gap-0" rowClassName="min-h-14" />
-          ) : isError && !folders.length ? (
-            <LoadFailed onRetry={refetch} size="drawer" />
+          ) : isLoadingError && !folders.length ? (
+            <LoadFailed icon="bookmarks" onRetry={refetch} size="drawer" />
           ) : folders.length > 0 ? (
             <div className="-mx-2">
               {folders.map((folder) => {

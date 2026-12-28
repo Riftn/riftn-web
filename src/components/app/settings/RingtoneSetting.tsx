@@ -102,7 +102,7 @@ export function RingtoneSetting() {
         </button>
       </DrawerTrigger>
       <DrawerContent column glass className="max-h-[90dvh] border-t border-white/10">
-        <DrawerHeader className="pb-2 text-start">
+        <DrawerHeader className="pb-2">
           <DrawerTitle className="flex items-center gap-2 text-white">
             {making && (
               <button type="button" onClick={() => { stop(); setMaking(false); }} aria-label={t('common.back', 'Back')} className="-my-2 -ms-2 grid size-9 place-items-center">
@@ -367,7 +367,7 @@ function SongList({ preview, busy, onPick }: { preview: Preview; busy: boolean; 
         {songs.isLoading ? (
           <PageRowsLoading rows={7} round noTail className="py-2" />
         ) : songs.isLoadingError ? (
-          <LoadFailed onRetry={songs.refetch} size="section" />
+          <LoadFailed icon="audio" onRetry={songs.refetch} size="section" />
         ) : rows.length === 0 ? (
           <AppState icon="audio" size="drawer" title={t('ringtone.noMusic', 'No songs found')} />
         ) : (

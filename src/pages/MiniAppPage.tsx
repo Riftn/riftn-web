@@ -415,7 +415,7 @@ export default function MiniAppPage() {
 
   if (failed) return (
     <div data-theme-page-surface data-empty-panes className="relative z-[1] flex min-h-screen items-center justify-center bg-background px-3 text-foreground">
-      <LoadFailed size="page" onRetry={() => setAttempt((n) => n + 1)} />
+      <LoadFailed icon="arcade" size="page" onRetry={() => setAttempt((n) => n + 1)} />
     </div>
   );
 

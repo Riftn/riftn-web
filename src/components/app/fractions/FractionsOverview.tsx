@@ -9,6 +9,7 @@
  * examples wrap below the row when fewer than five handles are listed.
  * "See all" opens the full view of that part.
  */
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { fractionPostNumber } from '@/lib/fraction-post-number';
 import { Suspense, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -18,7 +19,7 @@ import type { TFunction } from 'i18next';
 import { Activity, AtSign, Gem, Store, Tag, Users } from 'lucide-react';
 import Wallet from '@/components/ui/cut-icons/wallet';
 import { AuthContext } from '@/contexts/AuthContext';
-import { KitButton, PageSection } from '@/components/app/page-kit/PageKit';
+import { PageSection } from '@/components/app/page-kit/PageKit';
 import { FractionThumb } from './FractionThumb';
 import { BuyFractionDrawer } from './BuyFractionDrawer';
 import { WholeSaleDrawer, wholeSalePrice, fmtTokens } from './WholeSaleDrawer';
@@ -163,16 +164,6 @@ function Empty({ icon, text, action }: { icon: ReactNode; text: string; action?:
   );
 }
 
-function Failed({ onRetry }: { onRetry: () => unknown }) {
-  const { t } = useTranslation();
-  return (
-    <>
-      <p className="text-[13px] text-zinc-400">{t('common.failedToLoad')}</p>
-      <KitButton variant="quiet" onClick={() => void onRetry()}>{t('common.retry')}</KitButton>
-    </>
-  );
-}
-
 function Section({
   id,
   title,
@@ -205,7 +196,7 @@ function FractionsRow() {
   const { t } = useTranslation();
   const mine = String(useContext(AuthContext)?.walletAddress ?? '').toLowerCase();
   // Same query as the full Fractions view's default sort, so both share it.
-  const { data: listings = [], isLoading, isError, refetch } = useMarketListings('newest', '');
+  const { data: listings = [], isLoading, isLoadingError, refetch } = useMarketListings('newest', '');
   const [selected, setSelected] = useState<FractionListing | null>(null);
   // Whole posts (all 1,000 fractions, fixed price or auction) lead the row.
   const { data: wholes = [] } = useWholeSales('live');
@@ -218,7 +209,7 @@ function FractionsRow() {
       {isLoading && !wholes.length ? (
         <RowFrame loading />
       ) : !rows.length && !wholes.length ? (
-        <RowFrame empty={isError ? <Failed onRetry={refetch} /> : <Empty icon={<Tag />} text={t('fractions.noneForSale')} />} />
+        <RowFrame empty={isLoadingError ? <LoadFailed onRetry={refetch} /> : <Empty icon={<Tag />} text={t('fractions.noneForSale')} />} />
       ) : (
         <div className={ROW_CLASS}>
           {wholes.slice(0, ROW_MAX).map((w) => (
@@ -373,7 +364,7 @@ function handleTilePx(length: number): number {
 function AccountsRow() {
   const { t } = useTranslation();
   // Same query (and cache) as the full Browse view's first load.
-  const { data, isLoading, isError, refetch } = useBrowseAccounts({ search: '', sort: 'newest', minPriceDhb: undefined, maxPriceDhb: undefined });
+  const { data, isLoading, isLoadingError, refetch } = useBrowseAccounts({ search: '', sort: 'newest', minPriceDhb: undefined, maxPriceDhb: undefined });
   const [selected, setSelected] = useState<AccountListing | null>(null);
   const [drawerWanted, setDrawerWanted] = useState(false);
   const rows = (data?.listings ?? []).slice(0, ROW_MAX);
@@ -387,7 +378,7 @@ function AccountsRow() {
       {isLoading ? (
         <RowFrame loading />
       ) : !rows.length ? (
-        <RowFrame empty={isError ? <Failed onRetry={refetch} /> : <Empty icon={<Users />} text={t('accounts.noneForSale')} />} />
+        <RowFrame empty={isLoadingError ? <LoadFailed onRetry={refetch} /> : <Empty icon={<Users />} text={t('accounts.noneForSale')} />} />
       ) : (
         <div className={ROW_CLASS}>
           {rows.map((l) => {
@@ -428,7 +419,7 @@ function UsernamesRow() {
   const { t } = useTranslation();
   // Same query (and cache) as the full Browse view's first load.
   const query = useBrowseUsernames({ search: '', sort: 'newest', minPriceUsd: undefined, maxPriceUsd: undefined });
-  const { data, isLoading, isError, refetch } = query;
+  const { data, isLoading, isLoadingError, refetch } = query;
   const [selected, setSelected] = useState<UsernameListing | null>(null);
   const [drawerWanted, setDrawerWanted] = useState(false);
   const rows = (data?.listings ?? []).slice(0, ROW_MAX);
@@ -442,7 +433,7 @@ function UsernamesRow() {
       {isLoading ? (
         <RowFrame loading />
       ) : !rows.length ? (
-        <RowFrame empty={isError ? <Failed onRetry={refetch} /> : <Empty icon={<AtSign />} text={t('usernames.noneForSale')} />} />
+        <RowFrame empty={isLoadingError ? <LoadFailed onRetry={refetch} /> : <Empty icon={<AtSign />} text={t('usernames.noneForSale')} />} />
       ) : (
         <div className={ROW_CLASS}>
           {rows.map((l) => (
@@ -485,7 +476,7 @@ interface StoreRowListing {
 function StoresRow() {
   const { t } = useTranslation();
   // Same query (and cache) as the Stores browse grid's first load.
-  const { data, isLoading, isError, refetch } = useBrowseListings('all', 'newest', '');
+  const { data, isLoading, isLoadingError, refetch } = useBrowseListings('all', 'newest', '');
   const [selected, setSelected] = useState<StoreRowListing | null>(null);
   const [drawerWanted, setDrawerWanted] = useState(false);
   const rows = ((data ?? []) as StoreRowListing[]).slice(0, ROW_MAX);
@@ -500,7 +491,7 @@ function StoresRow() {
       {isLoading ? (
         <RowFrame loading />
       ) : !rows.length ? (
-        <RowFrame empty={isError ? <Failed onRetry={refetch} /> : <Empty icon={<Store />} text={t('fractions.storesNoneForSale', { defaultValue: 'Nothing in the stores yet' })} />} />
+        <RowFrame empty={isLoadingError ? <LoadFailed onRetry={refetch} /> : <Empty icon={<Store />} text={t('fractions.storesNoneForSale', { defaultValue: 'Nothing in the stores yet' })} />} />
       ) : (
         <div className={ROW_CLASS}>
           {rows.map((l) => {
@@ -529,7 +520,7 @@ function PortfolioRow() {
   const { t } = useTranslation();
   const auth = useContext(AuthContext);
   const signedIn = !!auth?.isAuthenticated;
-  const { data: all = [], isLoading, isError, refetch } = useFractionPortfolio(auth?.walletAddress, { enabled: signedIn });
+  const { data: all = [], isLoading, isLoadingError, refetch } = useFractionPortfolio(auth?.walletAddress, { enabled: signedIn });
   const positions = livePositions(all);
   if (!signedIn) {
     return (
@@ -549,7 +540,7 @@ function PortfolioRow() {
     );
   }
   if (isLoading) return <RowFrame loading />;
-  if (!positions.length) return <RowFrame empty={isError ? <Failed onRetry={refetch} /> : <Empty icon={<Wallet />} text={t('fractions.noneHeldYet')} />} />;
+  if (!positions.length) return <RowFrame empty={isLoadingError ? <LoadFailed onRetry={refetch} /> : <Empty icon={<Wallet />} text={t('fractions.noneHeldYet')} />} />;
   return (
     <div className={ROW_CLASS}>
       {positions.slice(0, ROW_MAX).map((p) => (
@@ -573,7 +564,7 @@ const FEED_ROWS = 6;
 function ActivityPart({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }) {
   const { t } = useTranslation();
   // Same query (and cache) as the full Activity view.
-  const { data, isLoading, isError, refetch } = useMarketActivity();
+  const { data, isLoading, isLoadingError, refetch } = useMarketActivity();
   const events = data?.pages[0]?.items ?? [];
   // Fixed footprint: three rows on phones, three rows of two on desktop.
   const frame = 'grid grid-cols-1 gap-x-6 sm:grid-cols-2 [&>*:nth-child(n+4)]:hidden sm:[&>*:nth-child(n+4)]:flex';
@@ -587,7 +578,7 @@ function ActivityPart({ onOpenNft }: { onOpenNft: (n: NftTarget) => void }) {
         </ul>
         {!isLoading ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 px-4 text-center">
-            {isError ? <Failed onRetry={refetch} /> : <Empty icon={<Activity />} text={t('fractions.feed.empty', { defaultValue: 'Nothing has happened yet' })} />}
+            {isLoadingError ? <LoadFailed onRetry={refetch} /> : <Empty icon={<Activity />} text={t('fractions.feed.empty', { defaultValue: 'Nothing has happened yet' })} />}
           </div>
         ) : null}
       </div>

@@ -53,7 +53,7 @@ export function useCreateReview() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (params: { listing_id: string; rating: number; comment?: string }) => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const { data, error } = await withWalletHeader(
         supabase.from('store_reviews').insert({
           listing_id: params.listing_id,

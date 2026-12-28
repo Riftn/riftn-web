@@ -24,7 +24,6 @@ import { Loader2, ShoppingCart, ImageIcon, Truck, PauseCircle } from 'lucide-rea
 import { useAuth } from '@/contexts/AuthContext';
 import { type StreamProduct } from '@/hooks/use-stream-shopping';
 import { useProductCheckout, type ProductQuote } from '@/hooks/use-product-checkout';
-import { GLASS_STYLES } from '@/constants/app.constants';
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { TokenBalanceLine, TokensSoonNote, useTokenShortfall } from '@/components/app/stores/TokenCheckout';
 
@@ -98,7 +97,7 @@ export function StreamCheckoutDrawer({ tokenId, product, open, onClose }: Props)
 
   return (
     <Drawer open={open} onOpenChange={v => !v && onClose()}>
-      <DrawerContent column className={GLASS_STYLES.drawer}>
+      <DrawerContent column glass>
         <DrawerHeader>
           <DrawerTitle className="truncate">{listing.title}</DrawerTitle>
         </DrawerHeader>
@@ -132,7 +131,7 @@ export function StreamCheckoutDrawer({ tokenId, product, open, onClose }: Props)
               )}
 
               {product.live_price != null && product.live_price < Number(listing.price) && (
-                <span className="inline-block mt-1 text-[11px] font-semibold bg-white text-black px-1.5 py-0.5 rounded">
+                <span className="mt-1 block text-xs font-medium text-zinc-400">
                   {t('live.livePrice')}
                 </span>
               )}

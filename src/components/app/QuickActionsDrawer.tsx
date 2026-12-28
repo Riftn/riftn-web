@@ -60,8 +60,8 @@ export default function QuickActionsDrawer({ context, initialReport, onClose }: 
   const row = '-mx-3 flex w-[calc(100%+1.5rem)] items-center gap-3 rounded-xl px-3 py-3 text-left text-sm hover:bg-white/10 disabled:opacity-50';
   return <>
     <Drawer open onOpenChange={open => { if (!open) close(); }} dismissible={!busy && !submit.isPending}>
-    <DrawerContent data-quick-actions-ui column className="px-4 pb-6 text-white">
-      <DrawerHeader className="px-0 pr-10 text-left">
+    <DrawerContent glass data-quick-actions-ui column className="px-4 pb-6">
+      <DrawerHeader className="px-0 pr-10">
         <DrawerTitle>{view === 'report' ? t('quickActions.question') : view === 'profiles' ? t('sidebar.switchAccount') : t('quickActions.title')}</DrawerTitle>
         <DrawerDescription className={view === 'report' ? undefined : 'sr-only'}>{view === 'report' ? t('quickActions.publicNotice') : t('quickActions.hint')}</DrawerDescription>
       </DrawerHeader>

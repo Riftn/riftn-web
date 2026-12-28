@@ -89,12 +89,13 @@ export function CommentLikersDrawer({ open, onOpenChange, commentId, loadPage = 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent
+        glass
         data-comment-likers-drawer
         column
-        className="bg-black/60 backdrop-blur-2xl backdrop-saturate-[180%] border border-white/10 border-b-0 p-0 gap-0 rounded-t-2xl overflow-hidden z-[200] flex flex-col max-h-[80dvh]"
+        className="p-0 gap-0 overflow-hidden z-[200] flex flex-col max-h-[80dvh]"
       >
-        <DrawerHeader className="px-5 pt-4 pb-3 shrink-0">
-          <DrawerTitle className="text-base font-medium text-white text-center flex items-center justify-center gap-2">
+        <DrawerHeader className="px-4 pt-4 pb-3 shrink-0">
+          <DrawerTitle className="text-base font-medium text-white flex items-center gap-2">
             <PostLikeIcon aria-hidden="true" className="w-4 h-4" />
             {t('postInfo.likes')}
             {totalCount > 0 && <span className="text-white/40 font-normal">· {formatCount(totalCount)}</span>}

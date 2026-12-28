@@ -8,8 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
-import { AppState } from '@/components/app/AppState';
-import { GLASS_STYLES } from '@/constants/app.constants';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { useListPrintShopProduct, usePrintShops, usePrintShopActions, usePrintShopProducts, useSiteKey } from '@/hooks/use-print-shop';
 import { stableListingId } from '@/lib/store-listing-id';
 import { groupOf, listingKey, SHOP_GROUPS, SHOP_INFO, shopText } from '@/lib/shop-providers';
@@ -38,8 +37,8 @@ export function PrintShopEntry({ storeId, listings }: { storeId: string; listing
         {any ? t('printShop.myShops') : t('printShop.connectShop')}
       </Button>
       <Drawer open={open} onOpenChange={setOpen}>
-        <DrawerContent column className={GLASS_STYLES.drawer}>
-          <DrawerHeader className="flex flex-row items-center gap-2 text-left">
+        <DrawerContent column glass>
+          <DrawerHeader className="flex flex-row items-center gap-2">
             {shop && shops.length > 1 && (
               <button type="button" onClick={() => setPicked(null)} aria-label={t('common.back')} className="-ml-2.5 h-11 w-11 shrink-0 flex items-center justify-center text-white">
                 <ArrowLeft className="h-5 w-5 rtl:rotate-180" />
@@ -141,8 +140,8 @@ function Connect({ provider }: { provider: ShopProvider }) {
       ))}
       <p className="text-sm text-zinc-300">{t(moneyKey(provider), { shop })}</p>
       {built && <p className="text-sm text-zinc-300">{t('printShop.siteLogins')}</p>}
-      {site.isError && (
-        <AppState kind="error" size="section" title={site.error.message} primaryAction={{ label: t('common.retry'), onClick: () => void site.refetch(), loading: site.isFetching }} />
+      {site.isLoadingError && (
+        <LoadFailed size="drawer" onRetry={site.refetch} busy={site.isFetching} />
       )}
       <Button type="submit" className="w-full" disabled={!ready} loading={connect.isPending}>{t(shopText(provider, 'submit'), { shop })}</Button>
     </form>
@@ -236,7 +235,7 @@ function Settings({ shop }: { shop: PrintShop }) {
 function Products({ storeId, provider, listings }: { storeId: string; provider: ShopProvider; listings: Listed }) {
   const { t } = useTranslation();
   const { name: shop, products: href } = SHOP_INFO[provider];
-  const { data, isPending, isError, error, refetch, isFetching, hasNextPage, fetchNextPage, isFetchingNextPage } = usePrintShopProducts(provider);
+  const { data, isPending, isLoadingError, error, refetch, isFetching, hasNextPage, fetchNextPage, isFetchingNextPage } = usePrintShopProducts(provider);
   const rows = useMemo(() => data?.pages.flatMap((page) => page.products) ?? [], [data]);
   return (
     <section className="space-y-3">
@@ -245,8 +244,8 @@ function Products({ storeId, provider, listings }: { storeId: string; provider: 
         <ul className="space-y-3" aria-hidden>
           {[0, 1, 2].map((i) => <li key={i} className="h-14 rounded-lg bg-white/5 animate-pulse" />)}
         </ul>
-      ) : isError ? (
-        <AppState kind="error" size="section" title={error.message} primaryAction={{ label: t('common.retry'), onClick: () => void refetch(), loading: isFetching }} />
+      ) : isLoadingError ? (
+        <LoadFailed size="drawer" onRetry={refetch} busy={isFetching} />
       ) : rows.length === 0 ? (
         <div className="space-y-2">
           <p className="text-sm text-zinc-300">{t(shopText(provider, 'empty'), { shop })}</p>

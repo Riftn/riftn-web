@@ -45,7 +45,7 @@ export function InviteFollowers({open,onOpenChange,communityId,slug,wallet}:{ope
     </div>
     {rows.length>0&&<div className="flex gap-2"><Button variant="outline" disabled={busy||followers.isFetching} onClick={()=>setSelected(rows.map(row=>row.address!.toLowerCase()))}>{t('communities.followerInvites.selectAll')}</Button>{selected.length>0&&<Button variant="ghost" disabled={busy} onClick={()=>setSelected([])}>{t('communities.followerInvites.clear')}</Button>}</div>}
     <div className="max-h-72 overflow-y-auto space-y-1">
-      {followers.isLoading?<PageRowsLoading rows={4} round oneLine noTail picture="h-8 w-8" label={t('common.loading')} className="p-2" />:followers.isError?<Button onClick={()=>followers.refetch()}>{t('common.retry')}</Button>:rows.length===0?<p className="text-sm text-muted-foreground">{t(page===1?'follow.noFollowersYet':'communities.followerInvites.empty')}</p>:rows.map(row=>{
+      {followers.isLoading?<PageRowsLoading rows={4} round oneLine noTail picture="h-8 w-8" label={t('common.loading')} className="p-2" />:followers.isLoadingError?<Button onClick={()=>followers.refetch()}>{t('common.retry')}</Button>:rows.length===0?<p className="text-sm text-muted-foreground">{t(page===1?'follow.noFollowersYet':'communities.followerInvites.empty')}</p>:rows.map(row=>{
         const address=row.address!.toLowerCase();
         return <label key={address} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/30"><input type="checkbox" checked={selected.includes(address)} disabled={busy} onChange={event=>setSelected(value=>event.target.checked?[...value,address]:value.filter(item=>item!==address))}/><span className="truncate">{row.displayName||row.username||address}</span></label>;
       })}

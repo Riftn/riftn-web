@@ -41,7 +41,7 @@ const ICONS: Record<WhyReasonKey, ReactNode> = {
   discover: <World className="h-5 w-5 shrink-0" />,
 };
 
-const ROW = 'flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left text-white transition-colors [@media(hover:hover)]:hover:bg-white/10 disabled:opacity-45';
+const ROW = '-mx-2 flex w-[calc(100%+1rem)] items-center gap-3 rounded-xl px-2 py-3 text-left text-white transition-colors [@media(hover:hover)]:hover:bg-white/10 disabled:opacity-45';
 
 export interface WhySeeingSheetProps {
   open: boolean;
@@ -203,22 +203,22 @@ export function WhySeeingSheet({ open, onOpenChange, tokenId, authorId, authorLa
     <Drawer open={open} onOpenChange={onOpenChange}>
       {open && (
         <DrawerContent scrollable column glass className="px-4 pb-6" data-why-seeing-sheet>
-          <DrawerHeader className="pl-0 pb-2 text-left">
+          <DrawerHeader className="pl-0 pb-2">
             <DrawerTitle className="text-lg text-white">{t('whySeeing.title')}</DrawerTitle>
             <DrawerDescription className="sr-only">{t('whySeeing.subtitle')}</DrawerDescription>
           </DrawerHeader>
 
           <ul className="flex flex-col gap-1">
             {reasons.map((r) => (
-              <li key={r.key} className="flex items-center gap-3 px-4 py-2.5 text-[14px] leading-snug text-white">
+              <li key={r.key} className="flex items-center gap-3 py-2.5 text-[14px] leading-snug text-white">
                 {ICONS[r.key]}
                 <span className="min-w-0">{reasonText(r)}</span>
               </li>
             ))}
           </ul>
 
-          <div className="mx-4 my-2 h-px bg-white/10" />
-          <p className="px-4 pb-1 text-[12px] font-semibold text-white/70">{t('whySeeing.tuneTitle')}</p>
+          <div className="my-2 h-px bg-white/10" />
+          <p className="pb-1 text-[12px] font-semibold text-white/70">{t('whySeeing.tuneTitle')}</p>
 
           <div className="flex flex-col gap-1">
             {canMore && (

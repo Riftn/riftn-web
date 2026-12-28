@@ -180,7 +180,7 @@ export function RepostShareSheet({
         onClick={(e: React.MouseEvent) => e.stopPropagation()}
         onPointerDown={(e: React.PointerEvent) => e.stopPropagation()}
       >
-        <DrawerHeader className="px-0 pb-2 pt-1 text-left">
+        <DrawerHeader className="px-0 pb-2 pt-1">
           <DrawerTitle data-stage-ink className="text-left text-[17px] font-bold">
             {t('postStage.repostAndShare', 'Repost & share')}
           </DrawerTitle>

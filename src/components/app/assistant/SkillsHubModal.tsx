@@ -124,7 +124,7 @@ export function SkillsHubModal({ open, onOpenChange, onUseSkill }: SkillsHubModa
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col p-0 gap-0 border-white/10">
-        <DialogHeader className="p-5 pb-3 border-b border-white/5">
+        <DialogHeader className="p-4 pb-3">
           <DialogTitle className="text-white flex items-center gap-2">
             {tab === 'create' && (
               <button onClick={() => setTab('browse')} className="text-white/60 hover:text-white">
@@ -171,7 +171,7 @@ export function SkillsHubModal({ open, onOpenChange, onUseSkill }: SkillsHubModa
               {isLoading ? (
                 <PageRowsLoading rows={5} className="py-3" />
               ) : isLoadingError ? (
-                <LoadFailed onRetry={refetch} size="section" />
+                <LoadFailed icon="assistant" onRetry={refetch} size="section" />
               ) : filtered.length === 0 ? (
                 <AppState
                   icon="assistant"

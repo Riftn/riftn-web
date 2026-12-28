@@ -368,7 +368,7 @@ export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange, s
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="mx-auto max-w-lg">
+      <DrawerContent glass className="mx-auto max-w-lg">
         <DrawerHeader>
           <DrawerTitle>
             {clip?.kind === 'highlight' ? t('liveClips.highlightTitle', 'Highlight') : t('liveClips.title', 'Clip')}

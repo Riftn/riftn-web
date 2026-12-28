@@ -10,6 +10,7 @@ import { Eye, EyeOff, Flame, Loader2, X } from 'lucide-react';
 import MoreVertical from '@/components/ui/cut-icons/morevertical';
 import { ChipRow, MarketChip } from '@/components/app/market/MarketChips';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { PageEmpty, KitButton, PageTabs } from '@/components/app/page-kit/PageKit';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { NftCard } from '@/components/app/nft-market/NftCard';
@@ -342,12 +343,8 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
             <div key={i} data-page-bento className="aspect-[3/4] animate-pulse rounded-xl bg-white/[0.04]" />
           ))}
         </div>
-      ) : q.isError ? (
-        <PageEmpty
-          icon="nfts"
-          title={t('collected.error', { defaultValue: 'Could not read NFTs right now' })}
-          action={<KitButton variant="quiet" onClick={() => void q.refetch()}>{t('common.retry', { defaultValue: 'Retry' })}</KitButton>}
-        />
+      ) : q.isLoadingError ? (
+        <LoadFailed icon="nfts" size="section" onRetry={q.refetch} />
       ) : onHidden && !shown.length && !hasNextPage ? (
         <PageEmpty
           icon="nfts"

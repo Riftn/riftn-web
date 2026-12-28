@@ -1,3 +1,4 @@
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useDraftState } from '@/hooks/use-draft-state';
 /**
@@ -95,8 +96,6 @@ export interface ThreadedCommentsLabels {
   /** The thread has no comments. */
   empty: string;
   showMoreReplies: (count: number) => string;
-  /** Chip on rows written by the thing's author; none when omitted. */
-  authorChip?: string;
   /** When set, a signed-out viewer sees this instead of the composer. */
   signInToComment?: string;
   /** When both are set, deleting asks first. */
@@ -173,7 +172,7 @@ export interface ThreadedCommentsProps<C extends ThreadedComment> {
   isError: boolean;
   isFetching: boolean;
   onRetry: () => void;
-  /** Whose thing this thread hangs off — their rows get the creator chip. */
+  /** Whose thing this thread hangs off — their rows are marked Creator. */
   entityAuthorAddress: string;
   /** A comment a notification pointed at — ringed and forced into view. */
   focusCommentId?: string | null;
@@ -655,16 +654,9 @@ export function ThreadedComments<C extends ThreadedComment>({
         if (firstAttachableFile(e.dataTransfer.files)) void attachFiles(e.dataTransfer.files);
       } : undefined}
     >
-      {isError && (
-        <div role="alert" className="flex items-center justify-center gap-3 py-2 text-xs text-zinc-400">
-          <span>{t('comments.loadFailed')}</span>
-          <button type="button" onClick={onRetry} disabled={isFetching} aria-busy={isFetching}
-            className="min-h-10 px-2 text-white underline disabled:opacity-50">
-            {t(isFetching ? 'common.loading' : 'common.retry')}
-          </button>
-        </div>
-      )}
-      {isLoading ? (
+      {isError && !threads ? (
+        <LoadFailed onRetry={onRetry} busy={isFetching} />
+      ) : isLoading ? (
         <PageRowsLoading rows={2} round noTail picture="h-7 w-7" className="py-2" />
       ) : totalComments > 0 ? (
         <div ref={listRef} className={cn('mb-2 overflow-y-auto scrollbar-invisible', listMaxHeightClass)}>
@@ -701,7 +693,7 @@ export function ThreadedComments<C extends ThreadedComment>({
             );
           })}
         </div>
-      ) : !isError && (
+      ) : (
         <p className="text-zinc-500 text-xs text-center py-2 mb-2">{labels.empty}</p>
       )}
 

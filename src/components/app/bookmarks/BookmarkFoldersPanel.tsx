@@ -161,7 +161,7 @@ export function BookmarkFoldersPanel() {
   const {
     folders,
     isLoading,
-    isError,
+    isLoadingError,
     refetch,
     createFolder,
     isCreating,
@@ -177,7 +177,7 @@ export function BookmarkFoldersPanel() {
 
   const openFolder = folders.find(f => f._id === openFolderId) ?? null;
 
-  const { data: items = [], isLoading: isLoadingItems, isError: itemsFailed, refetch: refetchItems } = useQuery({
+  const { data: items = [], isLoading: isLoadingItems, isLoadingError: itemsFailed, refetch: refetchItems } = useQuery({
     // Distinct from useFolderItems' key: same folder, different page size, and
     // one cache entry cannot hold both. Still under the ['folder-items'] prefix
     // so the existing invalidations reach it.
@@ -325,8 +325,8 @@ export function BookmarkFoldersPanel() {
 
         {isLoading ? (
           <PageRowsLoading rows={3} picture="h-5 w-5" className="gap-2" rowClassName="min-h-12 px-2" />
-        ) : isError && !folders.length ? (
-          <LoadFailed onRetry={refetch} size="section" />
+        ) : isLoadingError && !folders.length ? (
+          <LoadFailed icon="bookmarks" onRetry={refetch} size="section" />
         ) : folders.length === 0 ? (
           <AppState
             icon="bookmarks"
@@ -413,7 +413,7 @@ export function BookmarkFoldersPanel() {
       {isLoadingItems ? (
         <PageRowsLoading rows={Math.min(count || 4, 6)} picture="h-10 w-16" noTail className="gap-2" rowClassName="h-14 pl-9 pr-2" />
       ) : itemsFailed && !items.length ? (
-        <LoadFailed onRetry={refetchItems} size="section" />
+        <LoadFailed icon="bookmarks" onRetry={refetchItems} size="section" />
       ) : sortedItems.length === 0 ? (
         <AppState
           icon="bookmarks"

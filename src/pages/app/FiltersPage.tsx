@@ -74,13 +74,13 @@ export default function FiltersPage() {
               onChange={e => setQ(e.target.value.slice(0, 40))}
               placeholder={t('madeFilters.search', { defaultValue: 'Search filters' })}
               aria-label={t('madeFilters.search', { defaultValue: 'Search filters' })}
-              type="search" className="h-11 rounded-[10px] border border-white/10 bg-white/5 px-3 text-[16px] outline-none"
+              type="search" className="h-11 rounded-xl border border-white/10 bg-white/5 px-3 text-[16px] outline-none"
             />
           </div>
         </PageSection>
         {query.isPending ? (
           <PageTilesLoading tiles={6} className="grid grid-cols-2 gap-3 sm:grid-cols-3" tile="aspect-[3/4] rounded-xl" />
-        ) : query.isError && !items.length ? (
+        ) : query.isLoadingError && !items.length ? (
           <LoadFailed icon="wand" size="section" onRetry={query.refetch} />
         ) : !items.length ? (
           <PageEmpty icon="wand" title={t('madeFilters.none', { defaultValue: 'No filters yet' })} />

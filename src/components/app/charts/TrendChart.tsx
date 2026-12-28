@@ -95,7 +95,7 @@ export function DateRangeInputs({ value, onChange, min, max }: {
   max?: string;
 }) {
   const { t } = useTranslation();
-  const input = 'h-10 w-full min-w-0 rounded-[10px] border border-white/10 bg-white/5 px-3 text-[16px] text-white sm:text-[14px]';
+  const input = 'h-10 w-full min-w-0 rounded-xl border border-white/10 bg-white/5 px-3 text-[16px] text-white sm:text-[14px]';
   return (
     <div className="flex items-end gap-2 text-[12px] text-white/60" data-date-range>
       <label className="flex min-w-0 flex-1 flex-col gap-1">

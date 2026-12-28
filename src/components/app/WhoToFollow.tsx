@@ -172,7 +172,7 @@ export function WhoToFollow() {
   }
 
   if (filteredSuggestions.length === 0 && error) {
-    return <LoadFailed onRetry={refetch} busy={isFetching} size="section" />;
+    return <LoadFailed icon="subscriptions" onRetry={refetch} busy={isFetching} size="section" />;
   }
 
   if (filteredSuggestions.length === 0) {

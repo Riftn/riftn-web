@@ -1,4 +1,4 @@
-import { createContext, useContext, useId, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { createContext, forwardRef, useContext, useId, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -18,7 +18,7 @@ export const SETTINGS_CONTROL_CLASS =
 
 /** Full-width form fields (profile, social links). Same material, one size. */
 export const SETTINGS_FIELD_CLASS =
-  'h-10 rounded-xl border-zinc-700 bg-zinc-800 text-white placeholder:text-zinc-500';
+  'h-10 rounded-xl border-white/10 bg-white/5 text-white placeholder:text-zinc-500';
 
 /**
  * Action button that sits beside an input inside a settings form row. Same
@@ -34,13 +34,17 @@ export const SETTINGS_LABEL_CLASS = 'mb-1.5 block text-sm font-medium text-white
 /** Section heading above a group of rows. */
 export const SETTINGS_HEADING_CLASS = 'mb-4 flex items-center gap-2 text-sm font-medium text-zinc-400';
 
-/** A row's small action (Add, Remove, Connect): the house quiet button at row size. */
-export function SettingsButton({ className, style, field = false, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & {
+/**
+ * A row's small action (Add, Remove, Connect): the house quiet button at row
+ * size. Passes its ref on, so a menu opened from it knows where to appear.
+ */
+export const SettingsButton = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & {
   /** Beside an input: as tall as the field. */
   field?: boolean;
-}) {
+}>(function SettingsButton({ className, style, field = false, ...props }, ref) {
   return (
     <button
+      ref={ref}
       type="button"
       data-kit-button="quiet"
       data-settings-button=""
@@ -49,7 +53,7 @@ export function SettingsButton({ className, style, field = false, ...props }: Bu
       style={{ height: field ? 40 : 36, paddingInline: 12, ...style }}
     />
   );
-}
+});
 
 const InGroup = createContext(false);
 

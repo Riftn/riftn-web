@@ -8,7 +8,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 
 import { useMemo, useState } from 'react';
-import { CornerUpRight } from "lucide-react";
+import { Bookmark, CornerUpRight } from "lucide-react";
 import Search from "@/components/ui/cut-icons/search";
 import X from "@/components/ui/cut-icons/close";
 
@@ -85,10 +85,14 @@ export function ForwardMessageDialog({
           <DialogTitle className="text-white text-base">{_copy("copy.1850b44d877b", { defaultValue: "Forward to" })}</DialogTitle>
         </DialogHeader>
 
-        {onSave && <button type="button" className="mx-4 text-left py-2 font-medium" disabled={saving} onClick={async () => {
+        {onSave && <button type="button" className="flex w-full items-center gap-3 px-4 py-1 text-left text-sm font-medium text-white transition-colors hover:bg-white/5 disabled:opacity-50" disabled={saving} onClick={async () => {
           setSaving(true);
           try { await onSave(); } finally { setSaving(false); }
-        }}>{_copy('dm.savedMessages', { defaultValue: 'Saved messages' })}</button>}
+        }}>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center"><Bookmark className="h-5 w-5" aria-hidden="true" /></span>
+          <span className="min-w-0 flex-1 truncate">{_copy('dm.savedMessages', { defaultValue: 'Saved messages' })}</span>
+          <CornerUpRight className="h-4 w-4 shrink-0 text-zinc-500" aria-hidden="true" />
+        </button>}
 
         {/* Search */}
         <div data-search-surface className="mx-4 mb-2 flex items-center gap-2 rounded-xl bg-zinc-800 px-3 py-2">

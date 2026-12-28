@@ -232,7 +232,7 @@ export default function PacksPage() {
                     onChange={(e) => setName(e.target.value.slice(0, 64))}
                     onKeyDown={(e) => e.key === 'Enter' && create()}
                     placeholder={t('creatorPacks.packNamePlaceholder')}
-                    className="flex-1 min-w-0 h-9 px-2 rounded-md bg-white/5 border border-white/10 text-sm text-white placeholder:text-zinc-500 outline-none"
+                    className="flex-1 min-w-0 h-9 px-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-zinc-500 outline-none"
                   />
                   <button
                     type="button"
@@ -288,7 +288,7 @@ export default function PacksPage() {
               />
             ))}
           </div>
-        ) : popular.isError ? (
+        ) : popular.isLoadingError ? (
           <LoadFailed onRetry={popular.refetch} busy={popular.isFetching} />
         ) : (
           <p className="text-xs text-zinc-500">{t('creatorPacks.noneYet')}</p>

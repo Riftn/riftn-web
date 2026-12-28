@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/short-date';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -99,7 +100,7 @@ export default function StakingPage() {
       <div className="min-h-screen max-w-5xl mx-auto">
         <PageIsland icon="staking" title={t('staking.title')} />
         <PageBody>
-          <PageSection><LoadFailed onRetry={config.refetch} size="section" /></PageSection>
+          <PageSection><LoadFailed icon="staking" onRetry={config.refetch} size="section" /></PageSection>
         </PageBody>
       </div>
     );
@@ -425,7 +426,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
           async () => { await Promise.all([refetchUser(), queryClient.invalidateQueries({ queryKey: ['dhb-staked', attempt.wallet.toLowerCase()] }), queryClient.invalidateQueries({ queryKey: ['wallet-tokens'] })]); },
         ).catch(() => {});
       } else {
-        toast.error(t('toasts.transaction_reverted'), { description: _copy("copy.6e39c3cc12e5", { defaultValue: "The blockchain confirmed this transaction reverted." }) });
+        toast.error(t('toasts.transaction_reverted'), { description: _copy("copy.6e39c3cc12e5", { defaultValue: "It didn't go through. Your tokens didn't move." }) });
       }
     } finally { checkingStake.current = false; }
   };
@@ -604,7 +605,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
       setEarlyFeeAccepted(true);
       toast.warning(t('toasts.early_withdrawal_fee'), {
         description: t('toasts.early_withdrawal_fee_detail', {
-          date: new Date(unlockAt * 1000).toLocaleDateString(),
+          date: shortDay(unlockAt * 1000),
           percent: (feeBps / 100).toFixed(feeBps % 100 === 0 ? 0 : 2),
           amount: formatNumber((amount * feeBps) / 10000, 2),
         }),
@@ -758,13 +759,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
       <Body>
       {/* Stats error */}
       {statsError && !stats && (
-        <div className="flex items-center justify-center gap-2 text-xs text-white/50">
-          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-          <span>{t('staking.statsLoadFailed', "Couldn't load staking stats")}</span>
-          <button onClick={() => refetchStats()} className="text-white underline hover:text-white/80 transition-colors">
-            {t('common.retry', 'Retry')}
-          </button>
-        </div>
+        <LoadFailed onRetry={refetchStats} />
       )}
 
       {/* Stats Grid */}
@@ -1001,7 +996,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
                     });
                     if (error) throw error;
                     if (data?.newRecords > 0) {
-                      toast.success(`Found ${data.newRecords} new deposit${data.newRecords > 1 ? 's' : ''} on-chain`);
+                      toast.success(_copy('staking.foundNewDeposits', { total: formatCount(data.newRecords), defaultValue: 'New deposits found: {{total}}' }));
                       await fetchDeposits();
                     } else {
                       toast.success(_copy("copy.7082f2b3815d", { defaultValue: "Deposits are up to date" }));
@@ -1014,7 +1009,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
                 }}
                 disabled={syncingDeposits}
                 className="p-1.5 rounded-lg text-white/30 hover:text-white/60 hover:bg-white/5 transition-colors disabled:opacity-50"
-                title={_copy("copy.5b5a9671e539", { defaultValue: "Scan on-chain for missing deposits" })}
+                title={_copy("copy.5b5a9671e539", { defaultValue: "Look for missing deposits" })}
               >
                 <RefreshCw className={cn("w-3.5 h-3.5", syncingDeposits && "animate-spin")} />
               </button>
@@ -1043,7 +1038,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
                   <div key={idx} className="grid grid-cols-2 sm:grid-cols-4 gap-2 px-5 py-3 text-xs text-white/70 items-center">
                     <span className="font-medium">{formatNumber(rec.amount)} <DhbCoin /></span>
                     <span className="text-white/50">{rec.chain}</span>
-                    <span className="text-white/40 hidden sm:block">{new Date(rec.created_at).toLocaleDateString()}</span>
+                    <span className="text-white/40 hidden sm:block">{shortDay(rec.created_at)}</span>
                     <a
                       href={explorer}
                       target="_blank"
@@ -1096,7 +1091,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
                   <div key={idx} className="grid grid-cols-2 sm:grid-cols-4 gap-2 px-5 py-3 text-xs text-white/70 items-center">
                     <span className="font-medium">{formatNumber(rec.amount)} <DhbCoin /></span>
                     <span className="text-white/50">{rec.chain}</span>
-                    <span className="text-white/40 hidden sm:block">{new Date(rec.created_at).toLocaleDateString()}</span>
+                    <span className="text-white/40 hidden sm:block">{shortDay(rec.created_at)}</span>
                     <a
                       href={explorer}
                       target="_blank"

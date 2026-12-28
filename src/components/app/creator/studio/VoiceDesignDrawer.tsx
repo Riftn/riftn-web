@@ -201,7 +201,7 @@ export function VoiceDesignDrawer({
       }}
     >
       <DrawerContent column glass hideHandle={false} className="max-h-[85dvh]">
-        <DrawerHeader className="text-left pb-2">
+        <DrawerHeader className="pb-2">
           <DrawerTitle className="flex items-center gap-2 text-white">
             {t('creator.designAVoice')}
           </DrawerTitle>

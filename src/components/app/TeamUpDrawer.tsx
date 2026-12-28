@@ -67,8 +67,8 @@ function errorMessage(error: unknown, fallback: string) {
 
 function PrivateBadge({ label }: { label: string }) {
   return (
-    <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 px-1.5 py-0.5 text-[11px] text-zinc-300">
-      <Lock className="w-2.5 h-2.5" aria-hidden="true" />
+    <span className="inline-flex shrink-0 items-center gap-1 text-xs text-zinc-400">
+      <Lock className="h-3 w-3" aria-hidden="true" />
       {label}
     </span>
   );
@@ -177,7 +177,7 @@ export function TeamUpDrawer({ open, onOpenChange, initialSearch }: {
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent scrollable column glass className="px-4 pb-6">
-        <DrawerHeader className="pl-0 pb-3 text-left">
+        <DrawerHeader className="pl-0 pb-3">
           <DrawerTitle className="text-white text-lg flex items-center gap-2">
             <SuperPowerIcon power="team_up" alt="" className="w-8 h-8 shrink-0 object-contain" />
             {t('superpowers.teamUp.title')}

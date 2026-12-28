@@ -280,13 +280,13 @@ function EarningsDay({ day, tz, locale }: { day: string; tz: string; locale: str
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
   const range = { from: day, to: day };
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, refetch } = useQuery({
     queryKey: ['earnings', walletAddress?.toLowerCase() ?? null, range, tz],
     queryFn: () => getEarnings(range, tz),
     staleTime: 60_000,
   });
   if (isLoading) return <PageRowsLoading />;
-  if (isError || !data) return <KitButton variant="quiet" onClick={() => void refetch()}>{t('common.retry', 'Retry')}</KitButton>;
+  if (!data) return <KitButton variant="quiet" onClick={() => void refetch()}>{t('common.retry', 'Retry')}</KitButton>;
   return (
     <ul>
       {data.sources.filter((s) => s.gross > 0).sort((a, b) => b.net - a.net).map((s) => {
@@ -314,7 +314,7 @@ function Calendar({ tz, since, locale }: { tz: string; since: string | null; loc
   const today = localDay(new Date());
   const [month, setMonth] = useState(today.slice(0, 7));
   const range = monthRange(month, today);
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ['earnings', walletAddress?.toLowerCase() ?? null, range, tz],
     queryFn: () => getEarnings(range, tz),
     staleTime: 60_000,
@@ -327,7 +327,7 @@ function Calendar({ tz, since, locale }: { tz: string; since: string | null; loc
       firstMonth={since?.slice(0, 7)}
       days={data?.buckets.map((b) => ({ date: b.key, value: b.net, post: bucketPost(b) }))}
       loading={isLoading}
-      failed={isError}
+      failed={isLoadingError}
       onRetry={() => void refetch()}
       format={(n) => money(n, locale)}
       formatCell={(n) => cellMoney(n, locale)}
@@ -519,7 +519,7 @@ function TxRow({ tx }: { tx: EarningsTx }) {
           <span className="flex items-center gap-2">
             <span className="truncate text-[14px] font-semibold text-white">{sourceLabel(t, tx.source)}</span>
             {tx.status === 'pending' ? (
-              <span className="shrink-0 rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] font-semibold text-white">{t('earnings.statusPending', 'Pending')}</span>
+              <span className="shrink-0 text-xs font-normal text-zinc-400">{t('earnings.statusPending', 'Pending')}</span>
             ) : null}
           </span>
           <span className="block truncate text-[12px] text-zinc-400">{what ? `${what} · ${when}` : when}</span>
@@ -748,7 +748,7 @@ function Transactions({ range, tz, source, setSource, summary }: { range: Earnin
             onChange={(e) => setQ(e.target.value)}
             onBlur={() => setQuery(q)}
             placeholder={t('earnings.search', 'Search posts, names or references')}
-            className="h-10 min-w-0 flex-1 rounded-[10px] border border-white/10 bg-white/5 px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none sm:text-[14px]"
+            className="h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none sm:text-[14px]"
           />
         </form>
         {/* Every type stays in view: the row wraps instead of scrolling sideways. */}
@@ -801,7 +801,7 @@ function Audience({ tz }: { tz: string }) {
       {q.isLoading ? (
         <PageRowsLoading rows={3} />
       ) : (
-        <AudienceWeeks data={q.data} failed={q.isError} onRetry={() => void q.refetch()} />
+        <AudienceWeeks data={q.data} failed={q.isLoadingError} onRetry={() => void q.refetch()} />
       )}
     </PageSection>
   );
@@ -823,7 +823,7 @@ export default function EarningsPage() {
   const [compare, setCompare] = useState(false);
   const range = useMemo(() => presetRange(preset, custom), [preset, custom]);
 
-  const { data, isLoading, isError, refetch } = useQuery({
+  const { data, isLoading, refetch } = useQuery({
     queryKey: ['earnings', walletAddress?.toLowerCase() ?? null, range, tz],
     queryFn: () => getEarnings(range, tz),
     enabled: signedIn,
@@ -918,7 +918,7 @@ export default function EarningsPage() {
                 </div>
                 {isLoading ? (
                   <PageSection><PageRowsLoading /></PageSection>
-                ) : isError || !data ? (
+                ) : !data ? (
                   <PageSection>
                     <LoadFailed onRetry={refetch} size="section" icon="stats" />
                   </PageSection>

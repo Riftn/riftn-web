@@ -5,10 +5,11 @@
 import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { GpuAccounts } from '@/components/app/gpu/GpuAccounts';
 import { GpuFreePicture } from '@/components/app/gpu/GpuFreePicture';
 import { GpuMachines } from '@/components/app/gpu/GpuMachines';
-import { GpuRent, Retry } from '@/components/app/gpu/GpuRent';
+import { GpuRent } from '@/components/app/gpu/GpuRent';
 import { IslandAction, PageBody, PageIsland, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import Share from '@/components/ui/cut-icons/share';
@@ -79,7 +80,7 @@ export default function GpuPage() {
 
         {signedIn && (
           <PageSection title={tx('connectTitle')}>
-            {links.data ? <GpuAccounts links={links.data} /> : links.isError ? <Retry text={links.error.message} loading={links.isFetching} onClick={() => void links.refetch()} /> : <PageRowsLoading rows={4} />}
+            {links.data ? <GpuAccounts links={links.data} /> : links.isLoadingError ? <LoadFailed onRetry={links.refetch} busy={links.isFetching} /> : <PageRowsLoading rows={4} />}
           </PageSection>
         )}
         {signedIn && links.data && <PageSection title={tx('rentTitle')}><GpuRent links={links.data} /></PageSection>}

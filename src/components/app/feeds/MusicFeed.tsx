@@ -20,7 +20,7 @@ import { useAppTheme } from '@/contexts/ThemeContext';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { useCallback, useContext, useState, useMemo, useRef, useEffect, lazy, Suspense } from 'react';
 import { useDragTabIndicator } from '@/hooks/use-drag-tab-indicator';
-import { Disc3 } from "lucide-react";
+import { Disc3, Mic2 } from "lucide-react";
 import Music from "@/components/ui/cut-icons/music";
 import Radio from "@/components/ui/cut-icons/live";
 
@@ -42,11 +42,13 @@ import { FeedSearchResults } from '@/components/app/feeds/FeedSearchResults';
 // canvas visualizer module onto the boot path.
 import { RadioSection } from '@/components/app/radio/RadioSection';
 import { StagesChart } from '@/components/app/music/StagesCarousel';
+import { TalksChart } from '@/components/app/music/TalksChart';
+import { isTalk } from '@/lib/music-talks';
 import { ChartDesk, type ChartDeskRow } from '@/components/app/music/ChartDesk';
 import { useChartSearch } from '@/hooks/use-chart-search';
 import { ImmersiveMusic } from '@/components/app/music/ImmersiveMusic';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { openStageModal } from '@/contexts/StageContext';
+import { openStageModal, useLiveSpaces, useScheduledSpaces } from '@/contexts/StageContext';
 
 import { RadioStage } from '@/components/app/music/RadioStage';
 import { RadioFavoritesRow } from '@/components/app/radio/RadioFavorites';
@@ -77,10 +79,11 @@ const ProfileMixedGrid = lazy(() => import('@/components/app/profile/ProfileMixe
 // TYPES
 // ============================================================================
 
-type MusicSubTab = 'all' | 'tracks' | 'videos' | 'radio' | 'stages';
+type MusicSubTab = 'all' | 'talks' | 'tracks' | 'videos' | 'radio' | 'stages';
 
 const MUSIC_SUB_TABS: { icon?: typeof Music; customIcon?: string; label: string; value: MusicSubTab }[] = [
   { icon: Music, get label() { return _translateCopy("copy.a52ace420f21", { defaultValue: "All" }); }, value: 'all' },
+  { icon: Mic2, get label() { return _translateCopy("music.talks", { defaultValue: "Talks" }); }, value: 'talks' },
   { icon: Disc3, get label() { return _translateCopy("copy.88980154513d", { defaultValue: "Tracks" }); }, value: 'tracks' },
   { icon: Play, get label() { return _translateCopy("copy.c9a9639463c2", { defaultValue: "Videos" }); }, value: 'videos' },
   { icon: Radio, get label() { return _translateCopy("copy.2a7dfeb2f2b0", { defaultValue: "Radio" }); }, value: 'radio' },
@@ -285,12 +288,15 @@ function AllSection({
   audioChart,
   videoChart,
   onOpenStages,
+  stagesOn,
   wide = false,
 }: {
   radioStations: RadioStation[];
   audioChart: React.ReactNode;
   videoChart: React.ReactNode;
   onOpenStages: () => void;
+  /** A stage is live or coming up. */
+  stagesOn: boolean;
   /** Wide feed: the four charts sit two by two across the width. */
   wide?: boolean;
 }) {
@@ -304,7 +310,7 @@ function AllSection({
         <RadioFavoritesRow className="pb-3" />
         <RadioChart picks={radioStations} />
       </div>
-      <StagesChart onOpenStages={onOpenStages} />
+      {stagesOn && <StagesChart onOpenStages={onOpenStages} />}
     </div>
   );
 }
@@ -318,7 +324,7 @@ function MusicVideosSection({ walletAddress, viewMode = 'posts' }: { walletAddre
     hasNextPage,
     isFetchingNextPage,
     isLoading,
-    isError,
+    isLoadingError,
     refetch,
   } = useInfiniteQuery({
     queryKey: ['music-videos-infinite', walletAddress],
@@ -366,7 +372,7 @@ function MusicVideosSection({ walletAddress, viewMode = 'posts' }: { walletAddre
     );
   }
 
-  if (isError && videos.length === 0) return <LoadFailed icon="audio" size="section" onRetry={refetch} />;
+  if (isLoadingError && videos.length === 0) return <LoadFailed icon="audio" size="section" onRetry={refetch} />;
 
   if (videos.length === 0) {
     return <EmptyState type="music videos" />;
@@ -509,7 +515,7 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
 
 
   // Fetch audio uploads for carousel (try both postType values)
-  const { data: audioUploadsData, isLoading: isLoadingAudio, isError: audioFailed, refetch: refetchAudio } = useQuery({
+  const { data: audioUploadsData, isLoading: isLoadingAudio, isLoadingError: audioFailed, refetch: refetchAudio } = useQuery({
     queryKey: ['music-audio-uploads', walletAddress, chartSort, songPage],
     queryFn: async () => {
       const none: { data: DeHubNFT[] } = { data: [] };
@@ -538,11 +544,15 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
     staleTime: 5 * 60 * 1000,
   });
 
+  // Finished stages are listed under Talks; All shows the ones on now or coming up.
+  const liveStages = useLiveSpaces().length;
+  const stagesOn = useScheduledSpaces().length + liveStages > 0;
+
   const publicPost = useHomePostFilter();
   const audioUploads = useMemo(() => {
     if (!audioUploadsData) return [];
     return audioUploadsData.items
-      .filter(nft => publicPost(nft) && !isBlockedCreator(nft, blockedAddresses))
+      .filter(nft => publicPost(nft) && !isTalk(nft) && !isBlockedCreator(nft, blockedAddresses))
       .map((nft, index) => {
         const item = mapNFTToVideoItem(nft, index);
         return { ...item, isAudio: true, isLiked: nft.isLiked, isDisliked: nft.isDisliked, likeCount: resolveLikeCount(nft) };
@@ -550,7 +560,7 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
   }, [audioUploadsData, blockedAddresses, publicPost]);
 
   // Music video charts, ranked on the server.
-  const { data: videoChartData, isLoading: isLoadingVideoChart, isError: videoChartFailed, refetch: refetchVideoChart } = useQuery({
+  const { data: videoChartData, isLoading: isLoadingVideoChart, isLoadingError: videoChartFailed, refetch: refetchVideoChart } = useQuery({
     queryKey: ['music-video-chart', walletAddress, videoChartSort],
     queryFn: () => fetchMusicVideoChart(videoChartSort),
     staleTime: 5 * 60 * 1000,
@@ -589,6 +599,8 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
           ? <section><RadioFavoritesRow className="pb-3" /><RadioChart picks={radioStations} /></section>
           : <section><RadioSection showFilters={showFilters} /></section>}
         stages={<section><StagesChart onOpenStages={() => openStageModal('browse')} /></section>}
+        talks={<section><TalksChart /></section>}
+        stagesOn={stagesOn}
         moreVideos={<MusicVideosSection walletAddress={walletAddress} viewMode="list" />}
       />
     );
@@ -603,9 +615,12 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
             audioChart={<AudioChart items={audioUploads} isLoading={isLoadingAudio} onRetry={audioFailed ? refetchAudio : undefined} sort={chartSort} onSort={setChartSort} />}
             videoChart={<MusicVideoChart items={videoChart} isLoading={isLoadingVideoChart} onRetry={videoChartFailed ? refetchVideoChart : undefined} sort={videoChartSort} onSort={setVideoChartSort} />}
             onOpenStages={() => openStageModal('browse')}
+            stagesOn={stagesOn}
             wide={viewMode !== 'posts'}
           />
         );
+      case 'talks':
+        return <div className="pb-32"><TalksChart /></div>;
       case 'videos':
         return <MusicVideosSection walletAddress={walletAddress} viewMode={viewMode} />;
       case 'radio':

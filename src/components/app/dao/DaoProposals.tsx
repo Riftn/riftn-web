@@ -249,7 +249,7 @@ function ProposeDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (o
   return (
     <Drawer open={open} onOpenChange={(next) => { if (!create.isPending) onOpenChange(next); }}>
       <DrawerContent column glass hideHandle={false}>
-        <div className="mx-auto w-full max-w-lg overflow-y-auto p-5 pb-8 max-h-[88vh]">
+        <div className="mx-auto w-full max-w-lg overflow-y-auto p-4 pb-8 max-h-[88vh]">
           <DrawerHeader className="p-0 mb-4">
             <DrawerTitle className="text-white">{_copy("copy.3d08de9152fe", { defaultValue: "Propose to the DAO" })}</DrawerTitle>
           </DrawerHeader>
@@ -313,7 +313,7 @@ function ProposeDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (o
                   <label className="mb-1.5 block text-xs text-zinc-400">{_copy("copy.454d03911271", { defaultValue: "Recipient address" })}</label>
                   <Input value={recipient} onChange={(event) => setRecipient(event.target.value)} placeholder={_copy("copy.9e6d88cbe11c", { defaultValue: "0x… or Solana address" })} className="bg-white/5 border-white/10 text-white font-mono" />
                 </div>
-                <p className="text-xs text-zinc-500">{_copy("copy.b8cfe281c012", { defaultValue: "An accepted spend is queued for manual DAO or multisig execution. This proposal never moves funds itself." })}</p>
+                <p className="text-xs text-zinc-500">{_copy("copy.b8cfe281c012", { defaultValue: "If people vote yes, the team pays it out from the DAO wallet by hand. The vote never moves money itself." })}</p>
               </>
             )}
 
@@ -418,10 +418,10 @@ function PaymentDrawer({ proposal, onOpenChange }: { proposal: DaoProposal | nul
   return (
     <Drawer open={!!proposal && !hiddenForUnlock} onOpenChange={(open) => { if (!sending && !submitting) onOpenChange(open); }}>
       <DrawerContent column glass hideHandle={false}>
-        <div className="mx-auto w-full max-w-lg overflow-y-auto p-5 pb-8 max-h-[88vh]">
+        <div className="mx-auto w-full max-w-lg overflow-y-auto p-4 pb-8 max-h-[88vh]">
           <DrawerHeader className="p-0 mb-4"><DrawerTitle className="text-white">{_copy("copy.2e9242e6ef08", { defaultValue: "Pay accepted buy offer" })}</DrawerTitle></DrawerHeader>
           <div className="space-y-4">
-            <div className="rounded-xl bg-white/[0.05] p-4">
+            <div>
               <div className="text-xs text-zinc-500">{_copy("copy.455d86c3047b", { defaultValue: "Agreed value" })}</div>
               <div className="text-2xl font-semibold text-white">{money.format(totalUsd)}</div>
               <div className="text-xs text-zinc-400">{_copy("copy.21f4c696f93f", { defaultValue: "for " })}<DhbAmount amount={number.format(proposal?.dhb_amount ?? 0)} /></div>
@@ -444,7 +444,7 @@ function PaymentDrawer({ proposal, onOpenChange }: { proposal: DaoProposal | nul
               <p className="mt-1 text-xs text-zinc-500">{_copy("copy.54f8a0ff8d67", { defaultValue: "Live-price estimate. The DAO manually checks the USD value at payment time." })}</p>
             </div>
 
-            <div className="rounded-xl border border-white/10 p-3 text-xs text-zinc-400">{_copy("copy.1a29582cbc85", { defaultValue: "Direct to DAO · no escrow" })}<br />
+            <div className="text-xs text-zinc-400">{_copy("copy.1a29582cbc85", { defaultValue: "Direct to DAO · no escrow" })}<br />
               <span className="font-mono break-all text-zinc-300">{recipient ?? option.unavailableReason}</span>
             </div>
 
@@ -473,8 +473,8 @@ export function DaoProposalExperience({ proposeOpen, onProposeOpenChange }: {
   onProposeOpenChange: (open: boolean) => void;
 }) {
   const { t: _copy } = _useCopy();
-  const { proposals, myVotes, myEligibility, isLoading, isError, refetch } = useDaoProposals();
-  const placeholderCards = useRememberedCount('dao-proposals', isLoading || isError ? null : proposals.length, 2, 3);
+  const { proposals, myVotes, myEligibility, isLoading, isLoadingError, refetch } = useDaoProposals();
+  const placeholderCards = useRememberedCount('dao-proposals', isLoading || isLoadingError ? null : proposals.length, 2, 3);
   const [searchParams] = useSearchParams();
   const focusedId = searchParams.get('proposal');
   const [paymentProposal, setPaymentProposal] = useState<DaoProposal | null>(null);
@@ -490,7 +490,7 @@ export function DaoProposalExperience({ proposeOpen, onProposeOpenChange }: {
             <h2 className="text-lg font-semibold text-white">{_copy("copy.554f86eedd6d", { defaultValue: "DAO proposals" })}</h2>
             <p className="text-xs text-zinc-500">{_copy("copy.37bd766fa812", { defaultValue: "Anyone can propose. Contributors accept or reject with their recorded contribution weight." })}</p>
           </div>
-          <span className="shrink-0 whitespace-nowrap text-xs text-zinc-500">{isLoading || isError ? '\u00a0' : <>{proposals.length}{_copy("copy.88c4fa961179", { defaultValue: " total" })}</>}</span>
+          <span className="shrink-0 whitespace-nowrap text-xs text-zinc-500">{isLoading || isLoadingError ? '\u00a0' : <>{proposals.length}{_copy("copy.88c4fa961179", { defaultValue: " total" })}</>}</span>
         </div>
         {isLoading ? (
           placeholderCards === 0 ? (
@@ -500,7 +500,7 @@ export function DaoProposalExperience({ proposeOpen, onProposeOpenChange }: {
               {Array.from({ length: placeholderCards }, (_, i) => <Skeleton key={i} className="h-[238px] rounded-xl" />)}
             </div>
           )
-        ) : isError ? (
+        ) : isLoadingError ? (
           <LoadFailed onRetry={refetch} />
         ) : ordered.length === 0 ? (
           <PageEmpty icon="dao" title={_copy("copy.1f5440e72187", { defaultValue: "No proposals yet" })} />

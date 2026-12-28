@@ -21,6 +21,9 @@ export function BuilderModelPicker({ isLight, scenic }: { isLight: boolean; scen
   const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
   const [topUpOpen, setTopUpOpen] = useState(params.get('topup') === '1');
+  // Building without enough balance lands here with ?topup=1 while the page is already open.
+  const asked = params.get('topup') === '1';
+  useEffect(() => { if (asked) setTopUpOpen(true); }, [asked]);
   const { data: credits } = useSubscriptionCredits();
   const { data: pricing } = useQuery({ queryKey: ['builder-pricing'], queryFn: builderPricingApi.pricing, staleTime: 60_000 });
   const [selected, setSelected] = useState<string | null>(null);

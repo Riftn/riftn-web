@@ -64,7 +64,7 @@ export function FilesSheet({ open, onOpenChange, title, subtitle, drawer = false
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent column glass data-files-sheet overlayClassName={front ? FRONT : undefined} className={front ? FRONT : undefined}>
-          <DrawerHeader className="px-4 pb-2 text-left">
+          <DrawerHeader className="px-4 pb-2">
             <DrawerTitle className="truncate text-[17px] font-semibold text-white">{title}</DrawerTitle>
             {subtitle ? <p className="mt-1 text-[13px] leading-snug text-zinc-400">{subtitle}</p> : null}
           </DrawerHeader>
@@ -285,7 +285,7 @@ export function ShareSheet({ open, onOpenChange, target, onChanged }: {
           value={people}
           onChange={(e) => setPeople(e.target.value)}
           placeholder={current ? current.people.length + ' ·' : tx('peoplePlaceholder')}
-          className="mt-3 h-11 w-full rounded-[10px] bg-transparent px-3 text-[16px] text-white outline-none placeholder:text-zinc-500"
+          className="mt-3 h-11 w-full rounded-xl bg-transparent px-3 text-[16px] text-white outline-none placeholder:text-zinc-500"
           style={{ boxShadow: 'inset 0 0 0 1px var(--kit-hairline)', background: 'var(--kit-chip-bg)' }}
           autoCapitalize="off"
           autoCorrect="off"
@@ -314,7 +314,7 @@ export function ShareSheet({ open, onOpenChange, target, onChanged }: {
             <select
               value={expires}
               onChange={(e) => setExpires(e.target.value)}
-              className="h-9 rounded-lg bg-transparent px-2 text-[14px] text-white outline-none"
+              className="h-9 rounded-xl bg-transparent px-2 text-[14px] text-white outline-none"
               style={{ boxShadow: 'inset 0 0 0 1px var(--kit-hairline)', background: 'var(--kit-chip-bg)' }}
             >
               <option value="never">{tx('expNever')}</option>
@@ -338,7 +338,7 @@ export function ShareSheet({ open, onOpenChange, target, onChanged }: {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={tx('passwordPlaceholder')}
-                  className="mt-2 h-11 w-full rounded-[10px] px-3 text-[16px] text-white outline-none placeholder:text-zinc-500"
+                  className="mt-2 h-11 w-full rounded-xl px-3 text-[16px] text-white outline-none placeholder:text-zinc-500"
                   style={{ boxShadow: 'inset 0 0 0 1px var(--kit-hairline)', background: 'var(--kit-chip-bg)' }}
                 />
               ) : null}

@@ -69,6 +69,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { readPublicTimeZone } from '@/hooks/use-profile-local-time';
 import { BadgeMuseumSetting } from '@/components/app/settings/BadgeMuseumSetting';
+import { useEditMention } from '@/components/app/modals/useEditMention';
 import { ProfileSongSetting } from '@/components/app/settings/ProfileSongSetting';
 import { Slider } from '@/components/ui/slider';
 import { Button } from '@/components/ui/button';
@@ -700,6 +701,8 @@ function ProfileSettings() {
   const [displayName, setDisplayName] = useSurfaceDraft("pages/app/SettingsPage.tsx:displayName", '');
   const [username, setUsername] = useSurfaceDraft("pages/app/SettingsPage.tsx:username", '');
   const [bio, setBio] = useSurfaceDraft("pages/app/SettingsPage.tsx:bio", '');
+  const bioRef = useRef<HTMLTextAreaElement>(null);
+  const bioMention = useEditMention(bioRef, setBio, true);
   const [publicTimeZone, setPublicTimeZone] = useState('');
   const deviceTimeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   const [twitterLink, setTwitterLink] = useSurfaceDraft("pages/app/SettingsPage.tsx:twitterLink", '');
@@ -758,19 +761,12 @@ function ProfileSettings() {
   const avatarInputRef = useRef<HTMLInputElement>(null);
   
   // Load profile data via react-query so cached tab returns render instantly
-  const { data: profileData, error: profileError } = useQuery({
+  const { data: profileData, error: profileError, isFetching: isFetchingProfile, refetch: refetchProfile } = useQuery({
     queryKey: ['settings-profile', authUser?.address],
     queryFn: () => getAccountInfo(authUser!.address),
     staleTime: 5 * 60_000,
     enabled: !!authUser?.address,
   });
-
-  useEffect(() => {
-    if (profileError) {
-      console.error('Failed to load profile:', profileError);
-      toast.error(t('settings.failedLoadProfile'));
-    }
-  }, [profileError, t]);
 
   // Seed the form ONCE per account from profile data. A background refetch
   // (focus, staleTime expiry) must not re-seed — that would wipe whatever the
@@ -1173,13 +1169,13 @@ function ProfileSettings() {
     return true;
   };
 
-  // Only block the form on the first-ever load — cached tab returns render
-  // instantly. On a load ERROR, fall through and render the (empty) form
-  // instead of spinning forever; the error toast above already fired.
-  if (!profileData && !profileError) {
-    return (
-      <DeHubPageLoader minHeight="40vh" />
-    );
+  // Only block the form on the first-ever load: cached tab returns render
+  // instantly. A failed load never shows the empty form, because saving one
+  // field from there would send every link as an empty one.
+  if (!profileData) {
+    return profileError
+      ? <LoadFailed icon="profile" size="section" onRetry={refetchProfile} busy={isFetchingProfile} />
+      : <DeHubPageLoader minHeight="40vh" />;
   }
 
   return (
@@ -1316,10 +1312,13 @@ function ProfileSettings() {
         <Textarea
           id="settings-bio"
           placeholder={t('settings.bioPlaceholder')}
+          ref={bioRef}
           value={bio}
-          onChange={(e) => setBio(e.target.value)}
-          className="min-h-[100px] rounded-xl border-zinc-700 bg-zinc-800 text-white placeholder:text-zinc-500"
+          onChange={bioMention.onChange}
+          onKeyDown={bioMention.onKeyDown}
+          className="min-h-[100px] rounded-xl border-white/10 bg-white/5 text-white placeholder:text-zinc-500"
         />
+        {bioMention.picker}
       </div>
 
       {/* What the profile shows: each row is one short line, the reasons sit behind its "i". */}
@@ -3336,7 +3335,7 @@ function FreeAccessListSection() {
   const searching = Boolean(term);
   const users = searching ? (currentSearch ? matches.data ?? [] : []) : freeAccessUsers;
   const loading = list.isLoading || (term.length >= 2 && (!currentSearch || matches.isLoading));
-  const failedQuery = list.isError ? list : currentSearch && matches.isError ? matches : null;
+  const failedQuery = list.isLoadingError ? list : currentSearch && matches.isLoadingError ? matches : null;
 
   return (
     <div data-setting-anchor="free-dm-access">
@@ -3360,12 +3359,7 @@ function FreeAccessListSection() {
       {loading ? (
         <PageRowsLoading rows={3} round picture="size-9" className="py-2" />
       ) : failedQuery ? (
-        <div className="flex flex-col items-center gap-2 py-6 text-sm text-zinc-500">
-          {t('common.failedToLoad', "Couldn't load")}
-          <Button type="button" variant="outline" size="sm" className={SETTINGS_CONTROL_CLASS} onClick={() => void failedQuery.refetch()}>
-            {t('common.retry', 'Retry')}
-          </Button>
-        </div>
+        <LoadFailed onRetry={failedQuery.refetch} className="py-6" />
       ) : users.length === 0 ? (
         <div role="status" className="text-center py-6 text-zinc-500 text-sm">
           {!searching ? t('settings.freeDmEmpty', 'No users have free access yet. Search for a username to add someone.')
@@ -3957,7 +3951,7 @@ function SocialLinkInput({
 }
 
 function OwnershipList({ query, rows, empty, unavailable = false }: {
-  query: { isError: boolean; refetch: () => void };
+  query: { isLoadingError: boolean; refetch: () => void };
   rows: { key: string; label: string }[] | undefined;
   empty: React.ReactNode;
   unavailable?: boolean;
@@ -3965,7 +3959,7 @@ function OwnershipList({ query, rows, empty, unavailable = false }: {
   const { t } = useTranslation();
   const [limit, setLimit] = useState(5);
   if (unavailable) return <p>{t('postInfo.unavailable')}</p>;
-  if (query.isError) return (
+  if (query.isLoadingError) return (
     <LoadFailed onRetry={query.refetch} />
   );
   if (!rows) return <PageRowsLoading rows={2} bare oneLine label={t('common.loading')} className="mt-2 gap-3 py-1" />;
@@ -4126,7 +4120,7 @@ function AssetsSettings() {
       <Drawer open={usernamesDrawerOpen} onOpenChange={setUsernamesDrawerOpen}>
         <DrawerContent column glass hideHandle={false} className="px-4 pt-1 pb-8">
           <DrawerHeader className="px-0">
-            <DrawerTitle className="text-left text-base">{t('settings.usernames')}</DrawerTitle>
+            <DrawerTitle className="text-base">{t('settings.usernames')}</DrawerTitle>
           </DrawerHeader>
           <UsernameVault />
         </DrawerContent>

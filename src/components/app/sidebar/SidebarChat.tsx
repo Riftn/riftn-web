@@ -700,7 +700,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                             <button data-chat-name type="button" onClick={() => navigate(ASSISTANT_PROFILE_PATH)} className="font-semibold text-white hover:underline">{_copy("copy.a39a7ffad4a3", { defaultValue: "assistant" })}</button>
                             <NameBadge username={ASSISTANT_USERNAME} />
                           </span>
-                          <span className="text-[11px] px-1 py-px rounded bg-white/10 text-zinc-300 border border-white/15">
+                          <span className="text-xs text-zinc-400">
                             AI
                           </span>
                           <span className="text-zinc-400 text-[11px]">{formatTimeAgo(assistantView.at)}</span>

@@ -234,7 +234,7 @@ export function CollectionDesk({
               })}
             </div>
           ) : desk.error ? (
-            <LoadFailed onRetry={desk.refetch} size="section" />
+            <LoadFailed icon="nftmarket" onRetry={desk.refetch} size="section" />
           ) : (
             <p className="nft-pro-muted py-12 text-center text-[13px]">
               {t('nftPro.noneListed', { defaultValue: 'Nothing for sale right now.' })}

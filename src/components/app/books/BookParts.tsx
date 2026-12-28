@@ -90,7 +90,7 @@ export function BookCover({ book, width, className, style, rounded = 8 }: {
           <span className="absolute inset-y-0 left-0" style={{ width: Math.max(3, width * 0.06), background: 'linear-gradient(90deg, rgba(0,0,0,.35), rgba(0,0,0,0))' }} />
           <span className="absolute left-[12%] right-[10%] top-[10%] block">
             <span
-              className="line-clamp-5 block font-bold"
+              className="line-clamp-5 block pb-[0.2em] font-bold"
               style={{ fontFamily: SERIF, color: p.ink, fontSize: titleSize, lineHeight: 1.05, letterSpacing: '-0.01em' }}
             >
               {main}
@@ -238,7 +238,7 @@ export function BooksSheet({ open, onOpenChange, title, subtitle, children, wide
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent column glass data-books-sheet>
-          <DrawerHeader className="px-4 pb-2 text-left">
+          <DrawerHeader className="px-4 pb-2">
             <DrawerTitle className="truncate text-[17px] font-semibold text-white">{title}</DrawerTitle>
             {subtitle ? <p className="mt-1 text-[13px] leading-snug text-zinc-400">{subtitle}</p> : null}
           </DrawerHeader>

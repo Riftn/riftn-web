@@ -4,6 +4,9 @@
  * (the rose opens, the wave rolls, the rocket waits in its smoke and lifts off),
  * with petals, water, sparks or smoke behind it.
  *
+ * Applause is the odd one out: on a live a whole crowd puts its hands up along
+ * the bottom and claps, with paper in the air (drawCrowd).
+ *
  * They never take the screen and never wait for each other: every gift that
  * lands flies at once, on one canvas over the live. The site and the app both
  * draw them with this file, so a gift looks the same everywhere.
@@ -17,7 +20,7 @@
 const ART_V = 4;
 const COLOUR = {
   rose: '#ff2f55', wave: '#39b2ff', star: '#ffc93a', maple: '#ff6a22', earth: '#45b0ff',
-  planet: '#b07bff', clover: '#35e07a', posy: '#ff6ba4', rocket: '#ff9a3c',
+  planet: '#b07bff', applause: '#ffd06a', posy: '#ff6ba4', rocket: '#ff9a3c',
 };
 /** The gifts from 1,000 up, as one picture each: only a post flies them. The pieces are the ones the shows are made of. */
 const BIG = {
@@ -26,6 +29,9 @@ const BIG = {
   party: ['popper', '#b07bff'], smokeOut: ['donut', '#6be58a'], moon: ['moon', '#bcd4ff'], iceOut: ['diamond', '#7fd0ff'],
   nice: ['lips', '#ff5a9c'], gold10: ['bars', '#ffc93a'], ultimate: ['trophy', '#ffd36b'],
 };
+/** A gift that was replaced: an app that has not updated yet still asks for it by its old name. */
+const OLD_KEYS = { clover: 'applause' };
+export const smallKey = (key) => OLD_KEYS[key] ?? key;
 const colourOf = (key) => COLOUR[key] ?? BIG[key]?.[1];
 /** The picture of a gift on its own, on a clear background, from this folder. */
 export const giftPicture = (key) => (COLOUR[key] ? `small/${key}.webp?v=${ART_V}` : BIG[key] ? `art/${BIG[key][0]}.webp?v=3` : null);
@@ -36,12 +42,12 @@ const PATH = { rocket: { sway: 5, swings: 0.8, fast: true }, maple: { sway: 24, 
  * are and how many go by in a second. The star swings that many views either way
  * instead, because edge on it is only a block; its sheet covers half a turn, and
  * from behind it looks the same. The butterfly's sheet is its wings opening and
- * closing, and it swings through them faster, as a wing beat. The rose and the
- * clover open once, in that many seconds, and stay open.
+ * closing, and it swings through them faster, as a wing beat. The rose opens
+ * once, in that many seconds, and stays open. The applause sheet is one clap.
  */
 const TURNS = {
   rose: { views: 16, once: 1.5 }, wave: { views: 24, rate: 20 }, star: { views: 24, swing: 6.5 }, maple: { views: 24, rate: 16 },
-  earth: { views: 24, rate: 10 }, planet: { views: 24, rate: 12 }, clover: { views: 16, once: 1.1 },
+  earth: { views: 24, rate: 10 }, planet: { views: 24, rate: 12 }, applause: { views: 16, rate: 44 },
   posy: { views: 16, swing: 6, beat: 9 }, rocket: { views: 40, rate: 12 },
 };
 const ACROSS = 8;
@@ -81,12 +87,16 @@ const fetchArt = (name, path) => new Promise((resolve) => {
 });
 
 /** Only what gift `key` needs: a post sends one now and then, a live sends them all night. */
-function loadOne(key) {
+function loadOne(key, live = false) {
+  if (key === 'applause' && live) return ART.crowd ? Promise.resolve() : fetchArt('crowd', `small/applause-crowd.webp?v=5`);
   const need = [[key, giftPicture(key)]];
   if (key === 'rose') need.push(['petal', `small/petal.webp?v=${ART_V}`]);
   if (TURNS[key]) need.push([`${key}-turn`, `small/${key}-turn.webp?v=${ART_V}`]);
   return Promise.all(need.filter(([name]) => !ART[name]).map(([name, path]) => fetchArt(name, path)));
 }
+
+/** Has the crowd ready for the applause gift. */
+export const loadCrowd = () => loadOne('applause', true);
 
 /** The soft shapes behind an icon, each painted once and then only moved. */
 const SPRITES = {};
@@ -171,11 +181,13 @@ const drop = () => sprite('drop', 48, (g) => {
  * the icon's width and `seed` what makes two of the same gift fly apart.
  * With `into` (the middle of the diamond, and the width it ends at) it does not
  * fade at the top: it turns round and drops into that place.
+ * `stage` is the size of the picture it plays on, which the crowd fills from side to side.
  */
-export function drawSmall(ctx, key, t, { from, rise, size, seed = 1, into = null, lean = -16, light = false }) {
+export function drawSmall(ctx, key, t, { from, rise, size, seed = 1, into = null, stage = null, lean = -16, light = false }) {
   onPaper = light;
   const colour = colourOf(key);
   if (!colour || t < 0) return;
+  if (key === 'applause' && stage && !into && ART.crowd) { drawCrowd(ctx, t, stage, seed); return; }
   const climb = climbOf(key);
   const u = t / climb;
   if (u > (into ? intoSeconds(key) / climb : SETTLE)) return;
@@ -306,7 +318,7 @@ const FINALE = {
   maple: { count: 12, width: 25, speed: 135, fall: 70, spin: 2.2, flip: 4, image: () => ART.maple },
   earth: { count: 26, width: 13, speed: 175, fall: 10, lit: true, image: (i) => spark(['#7fd0ff', '#8dffb0', '#ffffff'][i % 3]) },
   planet: { count: 22, width: 12, speed: 180, fall: 0, flat: 0.32, lit: true, image: (i) => spark(['#ffcf6b', '#c79bff'][i % 2]) },
-  clover: { count: 12, width: 24, speed: 145, fall: 100, spin: 2.6, image: () => ART.clover },
+  applause: { count: 30, width: 11, speed: 185, fall: 120, spin: 3, flip: 8, image: (i) => paper(PAPER[i % PAPER.length]) },
   posy: { count: 6, width: 30, speed: 115, fall: -45, flip: 24, image: () => ART.posy },
   rocket: { count: 44, width: 15, speed: 215, fall: 75, lit: true, image: (i) => [spark('#ffd36b'), spark('#ff6a5a'), glint('#ffffff'), spark('#6bc7ff')][i % 4] },
 };
@@ -379,12 +391,6 @@ const EFFECT = {
     put(spark(i % 2 ? '#ffcf6b' : '#c79bff'), x + Math.cos(angle) * d, y + Math.sin(angle) * d * 0.35 + (8 + a * 18) * k, 9 + r(3) * 8, 1 - a, { lit: true });
   }),
 
-  clover: ({ k, trail, put }) => {
-    trail(20, 0.95, (i, a, x, y, r, p) => put(i % 3 ? spark('#ffe27a') : glint('#ffe89a'), x + (r(2) - 0.5) * 58 * k, y + (8 + a * 24) * k,
-      (i % 3 ? 12 : 27) * (0.6 + r(3) * 0.6), (1 - p) * (0.6 + 0.4 * Math.sin(a * 20 + i)), { lit: true }));
-    trail(5, 1.2, (i, a, x, y, r, p) => put(ART.clover, x + (i % 2 ? 1 : -1) * (12 + a * 20) * k, y + (10 + a * 36) * k, 21, GONE(p), { turn: a * 3 + i }));
-  },
-
   posy: ({ k, trail, put }) => trail(20, 1.1, (i, a, x, y, r, p) =>
     put(i % 3 ? spark(['#ff7ac8', '#b58cff'][i % 2]) : glint('#ffe3f4'), x + (r(2) - 0.5) * (40 + a * 36) * k, y + (8 + a * 26) * k,
       (i % 3 ? 11 : 24) * (0.6 + r(3) * 0.6), (1 - p) * (0.6 + 0.4 * Math.sin(a * 20 + i)), { lit: true })),
@@ -453,10 +459,156 @@ function turned(key, t) {
   return easel;
 }
 
+// ---- the crowd
+
+const PAPER = ['#ff4d67', '#ffd05a', '#4db8ff', '#57dd93', '#b98aff', '#ffffff'];
+/** One piece of paper with the light on its upper half. */
+const paper = (c) => sprite(`paper${c}`, 24, (g) => {
+  const fill = g.createLinearGradient(0, 0, 24, 24);
+  fill.addColorStop(0, '#fff'); fill.addColorStop(0.3, c); fill.addColorStop(1, rgba(c, 0.82));
+  g.fillStyle = fill;
+  g.beginPath(); g.moveTo(6, 1); g.lineTo(18, 1); g.lineTo(18, 23); g.lineTo(6, 23); g.fill();
+});
+
+const CROWD_S = climbOf('applause') * SETTLE;
+/** The crowd's sheet: eight views of a clap across, palms together first, and one pair of sleeves a row. */
+const ARM_ROWS = 4;
+/** The sheet ready to draw: the arms melt away downwards, and the row at the back stands in less light. */
+let crowd = null;
+function crowdSheets() {
+  if (crowd?.from === ART.crowd) return crowd;
+  const { width, height } = ART.crowd;
+  const cell = height / ARM_ROWS;
+  const paint = (shade) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = width; canvas.height = height;
+    const g = canvas.getContext('2d');
+    g.drawImage(ART.crowd, 0, 0);
+    if (shade) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = shade; g.fillRect(0, 0, width, height); }
+    return canvas;
+  };
+  return (crowd = { from: ART.crowd, front: paint(null), back: paint('rgba(38,16,66,.27)'), cw: width / ACROSS, ch: cell });
+}
+
+/**
+ * Two rows of hands come up along the bottom, fall into one clap, and sink
+ * again, while paper is thrown in from both sides and drifts down over them.
+ */
+function drawCrowd(ctx, t, { w, h }, seed) {
+  if (t > CROWD_S) return;
+  const sheets = crowdSheets();
+  const tall = h > w;
+  const out = 1 - soft((t - (CROWD_S - 0.55)) / 0.5);
+  // A pair of gloves (they end at the cuff, the rest of the cell is empty), and
+  // how high the front row reaches.
+  const arm = clamp(Math.min(w * 0.5, h * 0.42), 84, 250);
+  const top = h * (tall ? 0.74 : 0.99) - arm * (tall ? 0.6 : 0.64);
+  const k = arm / 200;
+
+  // Warm light coming up from under them.
+  const warm = halo('#ffc25a');
+  ctx.save();
+  ctx.globalAlpha *= out * soft(t / 0.5);
+  for (let i = 0; i < 2; i++) ctx.drawImage(warm, -w * 0.25, top - arm * 0.35, w * 1.5, arm * 1.9);
+  ctx.restore();
+
+  const row = (sheet, count, size, y, salt, near) => {
+    for (let n = 0; n < count; n++) {
+      // From the middle outwards, so the ones in front overlap evenly.
+      const i = n % 2 ? count - 1 - (n >> 1) : n >> 1;
+      const own = seed + salt + i * 3.31;
+      const late = 0.1 + 0.32 * random(own, 1) + (near ? 0 : 0.12);
+      const up = clamp((t - late) / 0.55);
+      if (up <= 0) continue;
+      const rise = 1 - Math.pow(1 - up, 3) + 0.09 * Math.sin(up * Math.PI);
+      const down = soft((t - (CROWD_S - 0.62) - 0.14 * random(own, 2)) / 0.42);
+      // Each starts in its own time; within a second they clap as one.
+      const apart = (random(own, 3) - 0.5) * (1 - 0.82 * soft((t - 0.5) / 0.9));
+      const beat = Math.max(0, t - 0.2) * 3.1 + apart;
+      const phase = beat % 1;
+      // Quick together, slower apart. 0 is palms together.
+      const open = phase < 0.36 ? Math.pow(1 - phase / 0.36, 1.5) : soft((phase - 0.42) / 0.5);
+      const since = (phase + 1 - 0.36) % 1;
+      const knock = Math.exp(-since * 9);
+      const x = ((i + 0.5 + (random(own, 4) - 0.5) * 0.36) / count) * (w + size * 0.24) - size * 0.12;
+      const y0 = y + (random(own, 5) - 0.5) * size * 0.16 + (1 - rise + down) * size * 0.85 - knock * size * 0.025;
+      const tilt = (x / w - 0.5) * 0.26 + Math.sin(t * 1.9 + own) * 0.045;
+      const wide = (size * sheets.cw) / sheets.ch;
+      // One gold pair in five, the rest in turn.
+      const place = i + Math.floor(random(seed + salt, 6) * 5);
+      const kind = place % 5 === 2 ? 3 : place % 3;
+      ctx.save();
+      ctx.globalAlpha *= clamp(up * 3) * (1 - down);
+      ctx.translate(x, y0 + size);
+      ctx.rotate(tilt);
+      if (random(own, 8) > 0.5) ctx.scale(-1, 1);
+      const view = open * (ACROSS - 1);
+      const first = Math.min(ACROSS - 1, Math.round(view));
+      ctx.drawImage(sheet, first * sheets.cw, kind * sheets.ch, sheets.cw, sheets.ch, -wide / 2, -size, wide, size);
+      // The clap itself: a few short strokes of light off the fingertips.
+      if (near && since < 0.34 && up >= 1 && down <= 0) {
+        const p = since / 0.34;
+        ctx.globalAlpha *= (1 - p) * 0.95;
+        ctx.strokeStyle = kind === 3 ? '#ffdf8a' : '#ffffff';
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 2.4 * k * (1 - p * 0.5);
+        ctx.beginPath();
+        for (let j = -2; j <= 2; j++) {
+          const a = -Math.PI / 2 + j * 0.42;
+          const r0 = (62 + 16 * Math.sqrt(p)) * k;
+          const r1 = r0 + (15 - Math.abs(j) * 2) * k * (1 - p * 0.6);
+          ctx.moveTo(Math.cos(a) * r0, -size * 0.72 + Math.sin(a) * r0);
+          ctx.lineTo(Math.cos(a) * r1, -size * 0.72 + Math.sin(a) * r1);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  };
+  const front = clamp(Math.round(w / (arm * 0.44)), 4, 14);
+  row(sheets.back, front + 1, arm * 0.8, top - arm * 0.17, 50, false);
+  throwPaper(ctx, t, w, h, top, k, seed, 0);
+  row(sheets.front, front, arm, top, 0, true);
+  throwPaper(ctx, t, w, h, top, k, seed, 1);
+}
+
+/** Paper and gold thrown in from both sides. `layer` 0 falls behind the front row and 1 in front of it. */
+function throwPaper(ctx, t, w, h, top, k, seed, layer) {
+  const count = Math.round(clamp(w / 6, 60, 130));
+  for (let i = layer; i < count; i += 2) {
+    const own = seed + i * 1.77;
+    const age = t - 0.25 - 0.9 * random(own, 1) ** 2;
+    const life = CROWD_S - 0.35 - 0.5 * random(own, 2);
+    if (age < 0 || t > life) continue;
+    const side = i % 4 < 2 ? -1 : 1;
+    // Thrown hard, stopped by the air, then it only sinks and swings.
+    const reach = w * (0.08 + 0.62 * random(own, 3));
+    const high = (top * 0.5 + h * 0.36 * random(own, 4)) * 0.95;
+    const slow = 1 - Math.exp(-3.1 * age);
+    const x = (side < 0 ? -10 : w + 10) - side * reach * slow + Math.sin(age * 2.6 + own) * 13 * k * slow;
+    const y = top + 60 * k - high * slow + (26 + 44 * random(own, 5)) * k * age * age * 0.62;
+    const flip = Math.cos(age * (5 + 6 * random(own, 6)) + own);
+    const gold = i % 7 === 0;
+    const size = (gold ? 20 : 10 + 9 * random(own, 7)) * Math.max(0.8, k);
+    ctx.save();
+    ctx.globalAlpha *= clamp(age / 0.1) * (1 - soft((t - life + 0.45) / 0.45));
+    ctx.translate(x, y);
+    ctx.rotate(own + age * (random(own, 8) - 0.5) * 5);
+    if (gold) {
+      ctx.globalAlpha *= 0.55 + 0.45 * flip;
+      ctx.globalCompositeOperation = 'lighter';
+    } else ctx.scale(1, 0.14 + 0.86 * Math.abs(flip));
+    ctx.drawImage(gold ? glint('#ffd36b') : paper(PAPER[i % PAPER.length]), -size / 2, -size / 2, size, size);
+    ctx.restore();
+  }
+}
+
 // ---- many at once
 
 /** The most in the air together. In a flood the oldest, already near the top, gives way. */
 const MOST = 10;
+/** Two crowds are a full house: with more, the hands would only pile up. */
+const MOST_CROWDS = 2;
 const STEP_MS = 100;
 const AWAY_MS = 4000;
 const MAX_PIXELS = 2.2e6;
@@ -471,6 +623,7 @@ let nth = 0;
  * Returns `{ done, stop, seconds }`, like playGift.
  */
 export function flySmall(canvas, key, opts = {}) {
+  key = smallKey(key);
   let finish;
   const done = new Promise((resolve) => { finish = resolve; });
   const g = COLOUR[key] && canvas.getContext ? canvas.getContext('2d') : null;
@@ -507,15 +660,19 @@ export function flySmall(canvas, key, opts = {}) {
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, pw, ph);
       g.setTransform(pw / w, 0, 0, ph / h, 0, 0);
-      for (const one of air.gifts) drawSmall(g, one.key, one.t, { ...smallPlace(w, h, one.from), seed: one.seed });
+      for (const one of air.gifts) drawSmall(g, one.key, one.t, { ...smallPlace(w, h, one.from), seed: one.seed, stage: { w, h } });
     }
     air.frame = requestAnimationFrame(frame);
   };
 
   // The still picture stands in when the sheet is slow.
-  Promise.all([loadSmallArt(), Promise.race([loadOne(key), new Promise((r) => setTimeout(r, 900))])]).then(() => {
+  Promise.all([loadSmallArt(), Promise.race([loadOne(key, true), new Promise((r) => setTimeout(r, 900))])]).then(() => {
     if (!gift.finish) return;
     air.gifts.push(gift);
+    if (key === 'applause') {
+      const crowds = air.gifts.filter((one) => one.key === key);
+      if (crowds.length > MOST_CROWDS) land(crowds[0]);
+    }
     if (air.gifts.length > MOST) land(air.gifts[0]);
     if (!air.frame) air.frame = requestAnimationFrame(frame);
   });
@@ -529,6 +686,7 @@ export function flySmall(canvas, key, opts = {}) {
  * page that scrolls. `canvas` covers the window. `onLand` runs when it arrives.
  */
 export function flyInto(canvas, key, { target, light = false, onLand }) {
+  key = smallKey(key);
   let raf = 0;
   let over = false;
   let landed = false;

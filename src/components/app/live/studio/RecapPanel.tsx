@@ -105,7 +105,7 @@ export function RecapPanel({ address, streamId }: Props) {
       >
         {target.isLoading || recap.isLoading ? (
           <PageTilesLoading tiles={6} tile="h-14 rounded-xl" className="grid grid-cols-2 gap-3 sm:grid-cols-3" />
-        ) : recap.isError || !r ? (
+        ) : !r ? (
           <LoadFailed onRetry={recap.refetch} busy={recap.isFetching} />
         ) : (
           <div className="space-y-4">

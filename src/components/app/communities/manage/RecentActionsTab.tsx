@@ -270,23 +270,16 @@ const ActionRow = memo(function ActionRow({ entry, onPerson }: { entry: Communit
         )}
 
         {settingKeys.length > 0 && (
-          <div className="flex flex-wrap gap-1 mt-1.5">
-            {settingKeys.map(key => (
-              <span
-                key={key}
-                className="px-2 py-0.5 rounded-lg bg-white/[0.06] border border-white/[0.08] text-zinc-400 text-[11px]"
-              >
-                {t(`communities.manage.recentActions.setting.${key}`, {
-                  defaultValue: SETTING_LABELS[key] ?? key.replace(/_/g, ' '),
-                })}
-              </span>
-            ))}
-          </div>
+          <p className="mt-1 text-xs text-zinc-400">
+            {settingKeys.map(key => t(`communities.manage.recentActions.setting.${key}`, {
+              defaultValue: SETTING_LABELS[key] ?? key.replace(/_/g, ' '),
+            })).join(' · ')}
+          </p>
         )}
 
         {quoted && (
-          <blockquote className="mt-1.5 pl-2.5 border-l-2 border-white/10 text-zinc-500 text-xs italic break-words">
-            {quoted}
+          <blockquote className="mt-1 text-zinc-500 text-xs break-words">
+            “{quoted}”
           </blockquote>
         )}
 
@@ -341,7 +334,7 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
   const abilities = useCommunityAbilities(community, membership);
   const canRead = abilities.can('restrict_members');
 
-  const { data: entries = [], isLoading, isError, refetch, hasOlder, loadingOlder, loadOlder } = useCommunityAdminLog(community.id, canRead);
+  const { data: entries = [], isLoading, isLoadingError, refetch, hasOlder, loadingOlder, loadOlder } = useCommunityAdminLog(community.id, canRead);
   const [filter, setFilter] = useState<LogFilter>('all');
   const [visible, setVisible] = useState(INITIAL_VISIBLE);
 
@@ -429,8 +422,8 @@ function ActionHistory({ community, membership }: RecentActionsTabProps) {
               </div>
             ))}
           </div>
-        ) : isError ? (
-          <LoadFailed onRetry={refetch} size="section" />
+        ) : isLoadingError ? (
+          <LoadFailed icon="communities" onRetry={refetch} size="section" />
         ) : searching && !shown.length ? null : shown.length === 0 ? (
           <AppState
             icon={filter === 'all' ? 'command' : 'search'}

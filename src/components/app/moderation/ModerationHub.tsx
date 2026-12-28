@@ -147,7 +147,7 @@ function ListState({ loading, error, onRetry }: { loading: boolean; error: boole
     );
   }
   if (error) {
-    return <LoadFailed size="section" onRetry={onRetry} />;
+    return <LoadFailed icon="moderation" size="section" onRetry={onRetry} />;
   }
   return null;
 }
@@ -276,8 +276,8 @@ function AppealsList({ overview }: { overview?: ModerationOverview }) {
           { id: 'closed', label: tx('closed') },
         ]}
       />
-      {q.isLoading || q.isError ? (
-        <ListState loading={q.isLoading} error={q.isError} onRetry={() => q.refetch()} />
+      {q.isLoading || q.isLoadingError ? (
+        <ListState loading={q.isLoading} error={q.isLoadingError} onRetry={() => q.refetch()} />
       ) : items.length === 0 ? (
         <PageEmpty
           icon="moderation"
@@ -300,7 +300,7 @@ export function DownvotedPostsList() {
   const { tx } = useModerationCopy();
   const q = useDownvotedPosts();
   const items = (q.data?.pages ?? []).flatMap((p) => p.items).map(mapNFTToFeedItem);
-  if (q.isLoading || q.isError) return <ListState loading={q.isLoading} error={q.isError} onRetry={() => q.refetch()} />;
+  if (q.isLoading || q.isLoadingError) return <ListState loading={q.isLoading} error={q.isLoadingError} onRetry={() => q.refetch()} />;
   if (!items.length) return <PageEmpty icon="moderation" title={tx('noPostsTitle')} />;
   return (
     <div className="space-y-3" data-moderation-list="posts">
@@ -331,7 +331,7 @@ function ChatLinesList() {
   const { tx } = useModerationCopy();
   const q = useHiddenChatLines();
   const items = (q.data?.pages ?? []).flatMap((p) => p.items);
-  if (q.isLoading || q.isError) return <ListState loading={q.isLoading} error={q.isError} onRetry={() => q.refetch()} />;
+  if (q.isLoading || q.isLoadingError) return <ListState loading={q.isLoading} error={q.isLoadingError} onRetry={() => q.refetch()} />;
   if (!items.length) return <PageEmpty icon="messages" title={tx('noChatTitle')} />;
   return (
     <div className="space-y-3" data-moderation-list="chat">
@@ -357,7 +357,7 @@ function BannedList() {
   const { tx, lang } = useModerationCopy();
   const q = useBannedAccounts();
   const items = (q.data?.pages ?? []).flatMap((p) => p.items);
-  if (q.isLoading || q.isError) return <ListState loading={q.isLoading} error={q.isError} onRetry={() => q.refetch()} />;
+  if (q.isLoading || q.isLoadingError) return <ListState loading={q.isLoading} error={q.isLoadingError} onRetry={() => q.refetch()} />;
   if (!items.length) return <PageEmpty icon="moderation" title={tx('noBannedTitle')} />;
   const statusKey = { open: 'appealStatusOpen', passed: 'appealStatusPassed', failed: 'appealStatusFailed', void: 'appealStatusVoid' } as const;
   return (

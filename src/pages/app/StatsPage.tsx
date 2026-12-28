@@ -279,7 +279,7 @@ function ProvenancePanel({ stats }: { stats: SiteStats }) {
   };
 
   return (
-    <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800">
+    <div data-page-bento data-kit-section className="bg-zinc-900">
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
@@ -587,7 +587,7 @@ function CommunitySection({ range, custom, section }: { range: Range; custom: Da
 
       {/* Members leads on its own row: it is the headline figure, and every
           tile under it counts some slice of it. */}
-      <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 px-4 py-4">
+      <div data-page-bento data-kit-section className="bg-zinc-900 px-4 py-4">
         <div className="flex items-end justify-between gap-3 flex-wrap">
           <div>
             <div className="text-xs text-zinc-500">{membersLabel}</div>
@@ -682,7 +682,7 @@ function CommunitySection({ range, custom, section }: { range: Range; custom: Da
       {show('community') && <>
       {/* The growth curve. Same currentColor treatment as the traffic chart, so
           every theme restyles it without a per-theme branch. */}
-      <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
+      <div data-page-bento data-kit-section className="bg-zinc-900 p-4">
         <div className="flex items-baseline justify-between mb-3">
           <span className="text-sm font-semibold text-white">
             {t('stats.community.chartMembers', 'Members over time')}
@@ -748,7 +748,7 @@ function CommunitySection({ range, custom, section }: { range: Range; custom: Da
       {/* Active people: daily, weekly and monthly as three layers, the same
           chart admin shows. Days before live recording are recounted from the
           activity log by the API, never estimated. */}
-      <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
+      <div data-page-bento data-kit-section className="bg-zinc-900 p-4">
         <div className="flex items-baseline justify-between mb-3 gap-2">
           <span className="text-sm font-semibold text-white">
             {t('stats.community.chartActive', 'Active registered users')}
@@ -821,7 +821,7 @@ function CommunitySection({ range, custom, section }: { range: Range; custom: Da
       </>}
       {/* What each of these is a count of, in the endpoint's own words — the
           same reason the traffic half publishes its query. */}
-      <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
+      <div data-page-bento data-kit-section className="bg-zinc-900 p-4">
         <ul className="space-y-2 text-xs text-zinc-400 leading-relaxed">
           <li>
             <span className="text-zinc-300">{membersLabel}</span>: {t('stats.definitions.members', 'Every account on Riftn, counted once.')}
@@ -888,7 +888,7 @@ export default function StatsPage() {
     return () => window.removeEventListener('popstate', sync);
   }, []);
   const community = useUserStats();
-  const { data, isLoading, isError } = useSiteStats();
+  const { data, isLoading, isLoadingError } = useSiteStats();
   const stats: SiteStats | null = data && data.ok ? data : null;
   const unavailable = isUnavailable(data) ? data : null;
   // Overview is the missions board and nothing else: everything below it
@@ -1076,7 +1076,7 @@ export default function StatsPage() {
         ) : null}
         {(people || overview) && !community.data && (
           community.isLoading ? <Skeleton className="h-64" /> :
-            <LoadFailed onRetry={community.refetch} size="section" />
+            <LoadFailed icon="stats" onRetry={community.refetch} size="section" />
         )}
         {overview && community.data && <GrowthOverview stats={community.data} />}
         {edge && <>
@@ -1092,14 +1092,14 @@ export default function StatsPage() {
                 t('stats.tile.served', 'Served'),
               ].map((label) => <StatTile key={label} label={label} value={'\u00a0'} hint={'\u00a0'} />)}
             </div>
-            <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
+            <div data-page-bento data-kit-section className="bg-zinc-900 p-4">
               <div className="mb-3 h-5" />
               <Skeleton className="h-[180px] w-full rounded-xl" />
             </div>
           </div>
         )}
 
-        {!isLoading && (isError || unavailable) && (
+        {!isLoading && (isLoadingError || unavailable) && (
           <PageEmpty icon="stats" title={t('stats.unavailable.title', 'Stats are not available right now')} />
         )}
 
@@ -1158,7 +1158,7 @@ export default function StatsPage() {
             {/* Traffic over time. Fill and stroke are currentColor, inherited
                 from the wrapper's text-white — which light and minimal remap to
                 ink, so the chart follows the theme with no per-theme branch. */}
-            <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
+            <div data-page-bento data-kit-section className="bg-zinc-900 p-4">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                 <div className="min-w-0">
                   <span className="block text-sm font-semibold text-white">
@@ -1210,7 +1210,7 @@ export default function StatsPage() {
             {show('traffic') && <>
             {/* Where people are, and what they browse with */}
             <div data-kit-flat-skip className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-              <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
+              <div data-page-bento data-kit-section className="bg-zinc-900 p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Globe className="w-4 h-4 text-zinc-400" />
                   <span className="text-sm font-semibold text-white">
@@ -1236,7 +1236,7 @@ export default function StatsPage() {
                 </div>
               </div>
 
-              <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
+              <div data-page-bento data-kit-section className="bg-zinc-900 p-4">
                 <div className="flex items-center gap-2 mb-2">
                   <Activity className="w-4 h-4 text-zinc-400" />
                   <span className="text-sm font-semibold text-white">
@@ -1263,7 +1263,7 @@ export default function StatsPage() {
             </>}
             {show('infrastructure') && <>
             {/* Edge health */}
-            <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
+            <div data-page-bento data-kit-section className="bg-zinc-900 p-4">
               <div className="flex items-center gap-2 mb-3">
                 <ShieldCheck className="w-4 h-4 text-zinc-400" />
                 <span className="text-sm font-semibold text-white">
@@ -1305,7 +1305,7 @@ export default function StatsPage() {
             {/* Reading the numbers honestly matters as much as publishing them:
                 "unique visitors" is an IP count, and the series only starts the
                 day dehub.io moved onto Cloudflare. Say both, in the open. */}
-            <div data-page-bento data-kit-section className="bg-zinc-900 border border-zinc-800 p-4">
+            <div data-page-bento data-kit-section className="bg-zinc-900 p-4">
               <div className="text-sm font-semibold text-white mb-2">
                 {t('stats.definitions.title', 'What the numbers mean')}
               </div>

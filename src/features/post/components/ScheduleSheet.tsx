@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Clock, Hourglass } from "lucide-react";
-import X from '@/components/ui/cut-icons/close';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
@@ -199,14 +198,8 @@ function WhenSheet({ isOpen, onClose, scheduledDate, onSchedule, title: titlePro
         className="max-h-[92dvh] px-4 pb-2 app-column-bounds md:left-[calc(var(--app-main-left,0px)+(var(--app-main-width,100vw)-488px)/2)] md:w-[488px] md:px-6 md:pb-0"
         data-when-sheet
       >
-        <DrawerHeader className="relative mx-auto w-full max-w-[440px] px-0 pb-3 pt-4 md:pt-6">
-          <div className="flex items-center justify-between">
-            <button type="button" onClick={onClose} aria-label={t('common.close', { defaultValue: 'Close' })} className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-transparent transition-colors hover:text-foreground focus-visible:outline focus-visible:outline-2">
-              <X className="h-5 w-5 text-white/70" />
-            </button>
-            <DrawerTitle className="absolute left-1/2 -translate-x-1/2 font-semibold text-white">{title}</DrawerTitle>
-            <span className="w-9" />
-          </div>
+        <DrawerHeader className="mx-auto w-full max-w-[440px] px-0 pb-3 pt-4 md:pt-6">
+          <DrawerTitle className="text-white">{title}</DrawerTitle>
         </DrawerHeader>
 
         <div className={kind === 'live' ? 'mx-auto w-full max-w-[440px] space-y-2.5' : 'mx-auto w-full max-w-[440px] space-y-4'}>

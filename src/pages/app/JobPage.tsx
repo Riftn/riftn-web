@@ -83,11 +83,11 @@ export default function JobPage() {
         {error && !company && !missing && (
           <LoadFailed icon="careers" size="section" onRetry={refetch} busy={isFetching} />
         )}
-        {missing && (
+        {missing && !company && (
           <PageEmpty
             icon="careers"
             title={t('careers.noCompany', 'No company here')}
-            action={<KitButton variant="quiet" onClick={() => navigate('/jobs')}>{t('careers.allCompanies', 'See all companies')}</KitButton>}
+            action={<KitButton onClick={() => navigate('/jobs')}>{t('careers.allCompanies', 'See all companies')}</KitButton>}
           />
         )}
         {company && !job && (
@@ -95,7 +95,7 @@ export default function JobPage() {
             icon="careers"
             title={t('careers.jobGone', 'This job is closed')}
             body={t('careers.jobGoneBody', { defaultValue: 'See what else is open at {{company}}.', company: company.name })}
-            action={<KitButton variant="quiet" onClick={() => navigate(`/careers/${slug}`)}>{t('careers.allJobs', 'See all jobs')}</KitButton>}
+            action={<KitButton onClick={() => navigate(`/careers/${slug}`)}>{t('careers.allJobs', 'See all jobs')}</KitButton>}
           />
         )}
         {company && job && (

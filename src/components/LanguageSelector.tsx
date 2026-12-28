@@ -77,13 +77,8 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
         )}
       </DrawerTrigger>
       <DrawerContent
-        className="border-t border-white/10 max-h-[85dvh]"
-        style={{
-          background: 'rgba(30, 30, 30, 0.65)',
-          backdropFilter: 'blur(40px) saturate(1.8)',
-          WebkitBackdropFilter: 'blur(40px) saturate(1.8)',
-          boxShadow: '0 -8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1)',
-        }}
+        glass
+        className="max-h-[85dvh]"
       >
         <DrawerHeader className="pb-2">
           <DrawerTitle className="text-white text-lg">{_copy("copy.2d8f9954cb33", { defaultValue: "Select language" })}</DrawerTitle>
@@ -94,10 +89,7 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
               placeholder={_copy("copy.7858b9baa709", { defaultValue: "Search languages..." })}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm text-white placeholder:text-white/40 border border-white/15 focus:outline-none transition-colors"
-              style={{
-                background: 'rgba(255, 255, 255, 0.08)',
-              }}
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm text-white placeholder:text-white/40 border border-white/10 bg-white/5 focus:outline-none"
             />
           </div>
         </DrawerHeader>

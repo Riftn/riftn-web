@@ -1,3 +1,4 @@
+import { shortDayTime } from '@/lib/short-date';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useState } from 'react';
 import Reply from "@/components/ui/cut-icons/reply";
@@ -26,7 +27,7 @@ export function ApplicationComments({ application, comments, canReply }: {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <WorkUser address={comment.author_address} />
                 <time dateTime={comment.created_at} className="text-[11px] text-white/70">
-                  {new Date(comment.created_at).toLocaleString()}
+                  {shortDayTime(comment.created_at)}
                 </time>
               </div>
               <p className="mt-1 text-sm text-white/70 whitespace-pre-wrap break-words">{comment.body}</p>

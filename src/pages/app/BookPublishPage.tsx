@@ -314,7 +314,7 @@ export default function BookPublishPage() {
   );
   const num = (v: number, onChange: (n: number) => void, min = 0, max = 100000, width = 'w-20') => (
     <input type="number" inputMode="numeric" min={min} max={max} value={v} onChange={(e) => onChange(Math.min(max, Math.max(min, Number(e.target.value) || 0)))}
-      className={cn('h-9 rounded-lg bg-transparent px-2 text-right text-[16px] font-semibold text-white outline-none', width)} style={CHIP} />
+      className={cn('h-9 rounded-xl bg-transparent px-2 text-right text-[16px] font-semibold text-white outline-none', width)} style={CHIP} />
   );
   const toggle = (on: boolean, onChange: (v: boolean) => void, label: string) => (
     <Switch checked={on} onCheckedChange={onChange} aria-label={label} />
@@ -382,7 +382,7 @@ export default function BookPublishPage() {
               <button type="button" aria-expanded={pasteOpen} onClick={() => setPasteOpen((o) => !o)} className="flex min-h-[40px] w-full items-center text-left text-[14px] font-semibold text-zinc-300">{tx('orPaste')}</button>
               {pasteOpen ? (
                 <>
-                  <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={8} placeholder={tx(singleChapter ? 'pasteWhole' : 'pastePlaceholder')} className="mt-2 w-full rounded-[10px] bg-transparent p-3 text-[16px] text-white outline-none" style={CHIP} />
+                  <textarea value={paste} onChange={(e) => setPaste(e.target.value)} rows={8} placeholder={tx(singleChapter ? 'pasteWhole' : 'pastePlaceholder')} className="mt-2 w-full rounded-xl bg-transparent p-3 text-[16px] text-white outline-none" style={CHIP} />
                   <button type="button" data-kit-button="quiet" disabled={reading || !paste.trim()} onClick={() => { void splitPaste(); }} className="mt-2 !h-10 w-full">{reading ? tx('readingFile') : tx(singleChapter ? 'importText' : 'findChapters')}</button>
                 </>
               ) : null}
@@ -398,7 +398,7 @@ export default function BookPublishPage() {
                     {renaming === i ? (
                       <input autoFocus defaultValue={c.title} onBlur={(e) => { const v = e.target.value.trim(); setChapters((l) => l.map((x, k) => (k === i ? { ...x, title: v || x.title } : x))); setRenaming(null); }}
                         onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
-                        className="h-9 min-w-0 flex-1 rounded-lg bg-transparent px-2 text-[16px] text-white outline-none" style={CHIP} />
+                        className="h-9 min-w-0 flex-1 rounded-xl bg-transparent px-2 text-[16px] text-white outline-none" style={CHIP} />
                     ) : (
                       <button type="button" onClick={() => setRenaming(i)} className="min-w-0 flex-1 text-left" aria-label={tx('rename')}>
                         <span className="block truncate text-[14px] text-white">{c.title}</span>
@@ -418,10 +418,10 @@ export default function BookPublishPage() {
 
       <section className="mt-5">
         <label className="block text-[13px] text-zinc-400">{tx('bookTitle')}
-          <input value={draft.title} onChange={(e) => set('title', e.target.value.slice(0, 140))} placeholder={tx('bookTitlePlaceholder')} className="mt-1 h-11 w-full rounded-[10px] bg-transparent px-3 text-[16px] text-white outline-none" style={CHIP} />
+          <input value={draft.title} onChange={(e) => set('title', e.target.value.slice(0, 140))} placeholder={tx('bookTitlePlaceholder')} className="mt-1 h-11 w-full rounded-xl bg-transparent px-3 text-[16px] text-white outline-none" style={CHIP} />
         </label>
         <label className="mt-3 block text-[13px] text-zinc-400">{tx('description')}
-          <textarea value={draft.description} onChange={(e) => set('description', e.target.value.slice(0, 2000))} rows={3} placeholder={tx('descriptionPlaceholder')} className="mt-1 w-full rounded-[10px] bg-transparent p-3 text-[16px] text-white outline-none" style={CHIP} />
+          <textarea value={draft.description} onChange={(e) => set('description', e.target.value.slice(0, 2000))} rows={3} placeholder={tx('descriptionPlaceholder')} className="mt-1 w-full rounded-xl bg-transparent p-3 text-[16px] text-white outline-none" style={CHIP} />
         </label>
         <p className="mt-3 text-[13px] text-zinc-400">{tx('genres')} <span className="text-zinc-500">· {tx('genresPick', { n: MAX_BOOK_GENRES })}</span></p>
         <p className="mt-2 text-[12px] font-semibold text-zinc-500">{tx('genresFiction')}</p>
@@ -478,14 +478,14 @@ export default function BookPublishPage() {
         <>
           <p className="mt-4 text-[13px] font-semibold text-zinc-400">{tx('release')}</p>
           {draft.mode === 'serial' ? row(tx('newChapterWhen'), (
-            <input value={draft.schedule} onChange={(e) => set('schedule', e.target.value.slice(0, 60))} placeholder={tx('schedulePlaceholder')} className="h-9 w-44 rounded-lg bg-transparent px-2 text-right text-[16px] text-white outline-none" style={CHIP} />
+            <input value={draft.schedule} onChange={(e) => set('schedule', e.target.value.slice(0, 60))} placeholder={tx('schedulePlaceholder')} className="h-9 w-44 rounded-xl bg-transparent px-2 text-right text-[16px] text-white outline-none" style={CHIP} />
           )) : null}
           {row(tx('freeToStart'), num(draft.freeChapters, (n) => set('freeChapters', n), 0, 100, 'w-16'), tx('freeToStartHint'))}
           {draft.mode === 'serial' ? row(tx('chapterPrice'), <>{num(draft.earlyPrice, (n) => set('earlyPrice', n), 1, 10000)}<span className="text-[13px] text-zinc-400">{tx('tokens', { n: '' }).trim()}</span></>, tx('chapterPriceHint')) : null}
           {draft.mode === 'book' ? row(tx('chapterSale'), toggle(draft.chapterSale, (v) => set('chapterSale', v), tx('chapterSale')), tx('chapterSaleHint')) : null}
           {draft.mode === 'book' && draft.chapterSale ? row(tx('oneChapterPrice'), <>{num(draft.earlyPrice, (n) => set('earlyPrice', n), 1, 10000)}<span className="text-[13px] text-zinc-400">{tx('tokens', { n: '' }).trim()}</span></>) : null}
           {draft.mode === 'serial' ? row(tx('freeAfter'), (
-            <select value={draft.freeAfterDays} onChange={(e) => set('freeAfterDays', Number(e.target.value))} className="h-9 rounded-lg bg-transparent px-2 text-[16px] font-semibold text-white outline-none" style={CHIP}>
+            <select value={draft.freeAfterDays} onChange={(e) => set('freeAfterDays', Number(e.target.value))} className="h-9 rounded-xl bg-transparent px-2 text-[16px] font-semibold text-white outline-none" style={CHIP}>
               {[0, 1, 2, 3, 5, 7, 14, 30].map((d) => <option key={d} value={d} className="bg-zinc-900">{d === 0 ? tx('never') : tx('daysN', { n: d })}</option>)}
             </select>
           ), tx('freeAfterHint')) : null}
@@ -504,7 +504,7 @@ export default function BookPublishPage() {
             <span className="mt-0.5 block text-[12px] leading-snug text-zinc-500">{tx('readersByNameHint')}</span>
             <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); void addReader(); }}>
               <input value={readerName} onChange={(e) => setReaderName(e.target.value.slice(0, 40))} placeholder={tx('readersAddPlaceholder')} autoCapitalize="none" autoCorrect="off" spellCheck={false}
-                className="h-10 min-w-0 flex-1 rounded-[10px] bg-transparent px-3 text-[16px] text-white outline-none" style={CHIP} />
+                className="h-10 min-w-0 flex-1 rounded-xl bg-transparent px-3 text-[16px] text-white outline-none" style={CHIP} />
               <button type="submit" data-kit-button="secondary" disabled={!readerName.trim() || addingReader} className="h-10 shrink-0 px-4 disabled:opacity-40">{tx('readersAdd')}</button>
             </form>
             {draft.freeReaders.length ? (
@@ -534,7 +534,7 @@ export default function BookPublishPage() {
       <h2 className="text-[20px] font-bold text-white">{tx('fractionsTitle')}</h2>
       <p className="mt-1 text-[14px] leading-snug text-zinc-400">{tx('fractionsBody')}</p>
       <label className="mt-4 block text-[13px] text-zinc-400">{tx('fractionsPost')}
-        <input value={draft.coverPostId} onChange={(e) => set('coverPostId', e.target.value)} placeholder={tx('fractionsPostPlaceholder')} className="mt-1 h-11 w-full rounded-[10px] bg-transparent px-3 text-[16px] text-white outline-none" style={CHIP} />
+        <input value={draft.coverPostId} onChange={(e) => set('coverPostId', e.target.value)} placeholder={tx('fractionsPostPlaceholder')} className="mt-1 h-11 w-full rounded-xl bg-transparent px-3 text-[16px] text-white outline-none" style={CHIP} />
       </label>
       <p className="mt-1 text-[12px] text-zinc-500">{tx('fractionsLater')}</p>
       <p className="mt-5 text-[13px] font-semibold text-zinc-300">{tx('everyHundred')}</p>

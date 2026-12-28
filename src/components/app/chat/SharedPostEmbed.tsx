@@ -29,7 +29,7 @@ interface SharedPostEmbedProps {
 
 export function SharedPostEmbed({ tokenId, className, fullWidth = false, fallback = null }: SharedPostEmbedProps) {
   // Reuse the same cache key SinglePostPage uses so an already-viewed post is instant.
-  const { data: post, isLoading, isError } = useQuery({
+  const { data: post, isLoading } = useQuery({
     queryKey: ['single-post', tokenId],
     queryFn: () => getNFTInfo(tokenId),
     staleTime: 60_000,
@@ -47,7 +47,7 @@ export function SharedPostEmbed({ tokenId, className, fullWidth = false, fallbac
 
   // The surfaces strip the URL out of the text on the assumption that this card
   // replaces it, so rendering nothing here would drop the link entirely.
-  if (isError || !post) return <>{fallback}</>;
+  if (!post) return <>{fallback}</>;
 
   return (
     <div className={widthClass}>

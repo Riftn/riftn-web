@@ -46,10 +46,10 @@ export function OpenSeaSheet({ item, onClose }: { item: OpenSeaListing | null; o
 
   return (
     <Drawer open={!!item} onOpenChange={(o) => !o && onClose()}>
-      <DrawerContent data-nft-sheet data-opensea-sheet className="max-h-[92vh] bg-zinc-950 border-white/10">
+      <DrawerContent glass data-nft-sheet data-opensea-sheet className="max-h-[92vh]">
         {item ? (
           <div className="mx-auto flex w-full max-w-md flex-col gap-3 overflow-y-auto px-4 pb-6">
-            <DrawerHeader className="px-0 pb-0 text-left">
+            <DrawerHeader className="px-0 pb-0">
               <p className="truncate text-[12px] text-zinc-500">{item.collectionName}</p>
               <DrawerTitle className="truncate text-[18px] font-bold text-white">{name}</DrawerTitle>
             </DrawerHeader>

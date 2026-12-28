@@ -76,7 +76,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
   const listings = (fromOffer ? verifiedRows(asks) : asks.data) ?? [];
   const verified = verifiedRows(bids);
   const offers = (fromOffer ? verified : bids.data) ?? [];
-  const { data: trades = [], isLoading: loadingTrades, isError: tradesFailed, refetch: refetchTrades } = useFractionTrades(tokenId);
+  const { data: trades = [], isLoading: loadingTrades, isLoadingError: tradesFailed, refetch: refetchTrades } = useFractionTrades(tokenId);
   // Who bought into this post: every paid or settled trade, newest first.
   const buys = trades;
   const { data: balance } = useFractionBalance(tokenId, chainId);
@@ -196,7 +196,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
           <TabsContent value="listings" className="p-4 mt-0">
             {loadingListings ? (
               <PageRowsLoading rows={3} bare className="pb-4" />
-            ) : fromOffer && asks.isError ? (
+            ) : fromOffer && asks.isLoadingError ? (
               <p className="text-sm text-white/60">{t('postInfo.unavailable')}</p>
             ) : listings.length === 0 ? (
               <AppState icon="fractions" size="drawer" title={t('fractions.nothingForSaleYet')} />
@@ -335,7 +335,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                           {isBuyer && <span className="text-primary ml-1">{t('fractions.you')}</span>}
                         </span>
                         {offer.target_seller && (
-                          <span className="px-2 py-0.5 text-[11px] rounded-lg bg-white/10 text-white/70">{_copy("copy.855ffa7d1809", { defaultValue: "Directed" })}</span>
+                          <span className="text-xs text-zinc-400">{_copy("copy.855ffa7d1809", { defaultValue: "Directed" })}</span>
                         )}
                       </div>
                       <div className="flex items-center justify-between gap-3">

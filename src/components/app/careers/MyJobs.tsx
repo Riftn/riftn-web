@@ -22,17 +22,17 @@ import { LoadFailed } from '@/components/app/LoadFailed';
 function Applicants({ job, onClose }: { job: MyJob; onClose: () => void }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(true);
-  const { data: people = [], isLoading, isError, refetch } = useQuery({ queryKey: ['careers', 'applicants', job.id], queryFn: () => getApplicants(job.id) });
+  const { data: people = [], isLoading, isLoadingError, refetch } = useQuery({ queryKey: ['careers', 'applicants', job.id], queryFn: () => getApplicants(job.id) });
   return (
     <Drawer open={open} onOpenChange={setOpen} onAnimationEnd={(isOpen) => { if (!isOpen) onClose(); }}>
       <DrawerContent column glass className="max-h-[88dvh]">
-        <DrawerHeader className="text-left">
+        <DrawerHeader>
           <DrawerTitle className="text-white">{job.title}</DrawerTitle>
           <DrawerDescription className="sr-only">{t('careers.applicantsHint', 'Message someone to set up the interview, then call them on Riftn video from that chat.')}</DrawerDescription>
         </DrawerHeader>
         <div className="overflow-y-auto pb-6">
           {isLoading && <PageRowsLoading rows={4} label={t('common.loading', 'Loading...')} className="px-4 py-4" />}
-          {isError && <LoadFailed onRetry={refetch} size="drawer" />}
+          {isLoadingError && <LoadFailed icon="careers" onRetry={refetch} size="drawer" />}
           <ul className="careers-list text-white">
             {people.map((person) => (
               <li key={person.id} className="careers-job">

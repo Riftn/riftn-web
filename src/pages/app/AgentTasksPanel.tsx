@@ -1,3 +1,4 @@
+import { shortDayTime } from '@/lib/short-date';
 import { useState, useContext } from 'react';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -28,9 +29,9 @@ function TaskHistory({ task, wallet }: { task: AgentTask; wallet: string }) {
   return <details onToggle={event => setOpen(event.currentTarget.open)} className="text-sm">
     <summary className="cursor-pointer py-3 font-medium text-white">{t('agents.tasks.activity')}</summary>
     {history.isLoading && <PageRowsLoading rows={3} bare noTail label={t('agents.tasks.loadingActivity')} className="py-2" />}
-    {history.error && <LoadFailed onRetry={history.refetch} />}
+    {history.isLoadingError && <LoadFailed onRetry={history.refetch} />}
     <ul className="mt-2">{history.data?.actions.map(action => <li key={action.id} className="border-t border-white/10 py-3 break-words">
-      <p>{t(actionNames[action.tool] || 'agents.tasks.action')} · {t(`agents.tasks.status.${action.status}`, { defaultValue: action.status })} · {new Date(action.created_at).toLocaleString()}</p>
+      <p>{t(actionNames[action.tool] || 'agents.tasks.action')} · {t(`agents.tasks.status.${action.status}`, { defaultValue: action.status })} · {shortDayTime(action.created_at)}</p>
       {action.target !== 'single' && <p className="text-white/60 break-all">{action.target}</p>}
       {action.result?.content && <p className="whitespace-pre-wrap">{action.result.content}</p>}
       {action.result?.error && <p>{action.result.error}</p>}
@@ -85,13 +86,13 @@ export function AgentTasksPanel({ wallet, agents, agentsKnown = true, team = fal
     {task.swarm_id && <p className="text-xs font-medium text-white/65">{t('agents.tasks.swarmMember', { index: (task.swarm_index ?? 0) + 1, total: task.swarm_size })}</p>}
     <p className="text-sm text-white/75">{t('agents.tasks.meta', { agent: agents.find(agent => agent.id === task.agent_id)?.name || 'agent', status: t(`agents.tasks.status.${task.status}`, { defaultValue: task.status }), total: task.completed_actions })}</p>
     {task.message && <p className="text-sm text-white/80">{task.message}</p>}
-    {task.status === 'queued' && <p className="text-sm text-white/70">{t('agents.tasks.next', { time: new Date(task.next_run_at).toLocaleString() })}</p>}
+    {task.status === 'queued' && <p className="text-sm text-white/70">{t('agents.tasks.next', { time: shortDayTime(task.next_run_at) })}</p>}
     <div className="flex flex-wrap gap-2">{['queued', 'running'].includes(task.status) && <Button size="sm" variant="outline" disabled={control.isPending} onClick={() => control.mutate({ id: task.id, operation: 'pause' })}>{t('agents.tasks.pause')}</Button>}
       {['paused', 'failed'].includes(task.status) && <Button size="sm" variant="outline" disabled={control.isPending} onClick={() => control.mutate({ id: task.id, operation: task.needs_review ? 'skip' : 'resume' })}>{task.needs_review ? t('agents.tasks.skip') : t('agents.tasks.resume')}</Button>}
       {!['completed', 'cancelled'].includes(task.status) && <Button size="sm" variant="ghost" disabled={control.isPending} onClick={() => control.mutate({ id: task.id, operation: 'cancel' })}>{t('agents.tasks.cancelTask')}</Button>}</div>
     <TaskHistory task={task} wallet={wallet} />
   </article>;
-  return <section id="agent-task-controls" data-kit-section className="space-y-5 rounded-2xl border border-white/20 bg-black/35 p-5 text-white backdrop-blur-xl">
+  return <section id="agent-task-controls" data-kit-section className="space-y-5 rounded-xl bg-zinc-900 p-4 text-white">
     <h2 className="text-lg font-semibold text-white">{t('agents.tasks.title')}</h2>
     {active.length ? <>
       {team && active.length > 1 && <div className="flex flex-wrap gap-2" role="group" aria-label={t('agents.tasks.mode')}>
@@ -106,7 +107,7 @@ export function AgentTasksPanel({ wallet, agents, agentsKnown = true, team = fal
         </div>
         <div className="flex flex-wrap gap-2">{active.map(agent => <button key={agent.id} type="button" aria-pressed={selected.includes(agent.id)} disabled={create.isPending}
           onClick={() => { setSelected(ids => ids.includes(agent.id) ? ids.filter(id => id !== agent.id) : [...ids, agent.id]); setRequestId(crypto.randomUUID()); create.reset(); }}
-          className={`rounded-lg border px-3 py-2 text-sm transition-colors ${selected.includes(agent.id) ? 'border-white bg-white text-black' : 'border-white/20 bg-black/20 text-white/70'}`}>@{agent.name}</button>)}</div>
+          className={`rounded-lg border px-3 py-2 text-sm transition-colors ${selected.includes(agent.id) ? 'border-white bg-white text-black' : 'border-white/10 bg-white/5 text-white/70'}`}>@{agent.name}</button>)}</div>
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('agents.tasks.distribution')}>
           {(['each', 'shared'] as const).map(mode => <Button key={mode} type="button" size="sm" disabled={create.isPending} aria-pressed={distribution === mode} variant={distribution === mode ? 'default' : 'outline'} onClick={() => { setDistribution(mode); changed(); }}>{t(`agents.tasks.${mode}Mode`)}</Button>)}
         </div>
@@ -132,10 +133,10 @@ export function AgentTasksPanel({ wallet, agents, agentsKnown = true, team = fal
       {windowMode ? <div className="space-y-4">
         <div className="space-y-2"><p className="text-sm font-medium text-white/85">{t('agents.tasks.window.period')}</p>
           <div className="flex flex-wrap gap-2">{WINDOW_PRESETS.map(value => <button key={value} type="button" aria-pressed={preset === value} disabled={create.isPending}
-            onClick={() => { setPreset(value); changed(); }} className={`rounded-lg border px-3 py-2 text-sm transition-colors ${preset === value ? 'border-white bg-white text-black' : 'border-white/20 bg-black/20 text-white/70'}`}>{t(`agents.tasks.window.${value}`)}</button>)}</div>
+            onClick={() => { setPreset(value); changed(); }} className={`rounded-lg border px-3 py-2 text-sm transition-colors ${preset === value ? 'border-white bg-white text-black' : 'border-white/10 bg-white/5 text-white/70'}`}>{t(`agents.tasks.window.${value}`)}</button>)}</div>
           {preset === 'custom' && <div className="grid gap-3 sm:grid-cols-2">
-            <label className="space-y-1 text-sm text-white/80">{t('agents.tasks.window.from')}<Input type="datetime-local" value={custom.from} disabled={create.isPending} onChange={event => { setCustom(value => ({ ...value, from: event.target.value })); changed(); }} data-theme-control-surface className="border-white/20 bg-black/25 text-white" /></label>
-            <label className="space-y-1 text-sm text-white/80">{t('agents.tasks.window.to')}<Input type="datetime-local" value={custom.to} disabled={create.isPending} onChange={event => { setCustom(value => ({ ...value, to: event.target.value })); changed(); }} data-theme-control-surface className="border-white/20 bg-black/25 text-white" /></label>
+            <label className="space-y-1 text-sm text-white/80">{t('agents.tasks.window.from')}<Input type="datetime-local" value={custom.from} disabled={create.isPending} onChange={event => { setCustom(value => ({ ...value, from: event.target.value })); changed(); }} className="text-white" /></label>
+            <label className="space-y-1 text-sm text-white/80">{t('agents.tasks.window.to')}<Input type="datetime-local" value={custom.to} disabled={create.isPending} onChange={event => { setCustom(value => ({ ...value, to: event.target.value })); changed(); }} className="text-white" /></label>
           </div>}
           {preset === 'custom' && custom.from && custom.to && !range && <p role="alert" className="text-sm">{t('agents.tasks.window.invalid')}</p>}
         </div>
@@ -147,23 +148,23 @@ export function AgentTasksPanel({ wallet, agents, agentsKnown = true, team = fal
                 onClick={() => { setFilterModes(current => ({ ...current, [field]: specific })); changed(); }}>{t(`agents.tasks.window.${field}${specific ? 'Choose' : 'All'}`)}</Button>)}
             </div>
             {filterModes[field] && <Input aria-label={t(`agents.tasks.window.${field}`)} value={filters[field]} maxLength={field === 'author' ? 50 : 1000} disabled={create.isPending} placeholder={t(`agents.tasks.window.${field}Placeholder`)}
-              onChange={event => { setFilters(current => ({ ...current, [field]: event.target.value })); changed(); }} data-theme-control-surface className="border-white/20 bg-black/25 text-white" />}
+              onChange={event => { setFilters(current => ({ ...current, [field]: event.target.value })); changed(); }} className="text-white" />}
           </div>)}
         </div>
         <div className="space-y-2"><p className="text-sm font-medium text-white/85">{t('agents.tasks.window.actions')}</p>
           <div className="flex flex-wrap gap-2">{WINDOW_ACTIONS.map(value => <button key={value} type="button" aria-pressed={windowActions.includes(value)} disabled={create.isPending || (swarm && distribution === 'each' && spreadMinutes > 0 && (value === 'view' || value === 'reply'))}
             onClick={() => { setWindowActions(list => toggleWindowAction(list, value)); changed(); }}
-            className={`rounded-lg border px-3 py-2 text-sm transition-colors ${windowActions.includes(value) ? 'border-white bg-white text-black' : 'border-white/20 bg-black/20 text-white/70'}`}>{t(`agents.tasks.window.${value}`)}</button>)}</div>
+            className={`rounded-lg border px-3 py-2 text-sm transition-colors ${windowActions.includes(value) ? 'border-white bg-white text-black' : 'border-white/10 bg-white/5 text-white/70'}`}>{t(`agents.tasks.window.${value}`)}</button>)}</div>
         </div>
-        {windowActions.includes('reply') && <Textarea value={replyStyle} disabled={create.isPending} maxLength={500} onChange={event => { setReplyStyle(event.target.value); changed(); }} aria-label={t('agents.tasks.window.replyStyle')} placeholder={t('agents.tasks.window.replyPlaceholder')} data-theme-control-surface className="min-h-20 rounded-xl border-white/25 bg-black/35 p-3 text-base text-white placeholder:text-white/65" />}
+        {windowActions.includes('reply') && <Textarea value={replyStyle} disabled={create.isPending} maxLength={500} onChange={event => { setReplyStyle(event.target.value); changed(); }} aria-label={t('agents.tasks.window.replyStyle')} placeholder={t('agents.tasks.window.replyPlaceholder')} className="min-h-20 p-3 text-base text-white placeholder:text-white/65" />}
         <p className="text-sm leading-relaxed text-white/70">{t('agents.tasks.window.help')}</p>
-      </div> : <Textarea value={prompt} disabled={create.isPending} maxLength={4000} onChange={event => { setPrompt(event.target.value); setRequestId(crypto.randomUUID()); create.reset(); }} aria-label={t('agents.tasks.instructions')} placeholder={t('agents.tasks.examples')} data-theme-control-surface className="min-h-36 rounded-xl border-white/25 bg-black/35 p-4 text-base leading-relaxed text-white placeholder:text-white/65 focus-visible:ring-2 focus-visible:ring-white/50" />}
+      </div> : <Textarea value={prompt} disabled={create.isPending} maxLength={4000} onChange={event => { setPrompt(event.target.value); setRequestId(crypto.randomUUID()); create.reset(); }} aria-label={t('agents.tasks.instructions')} placeholder={t('agents.tasks.examples')} className="min-h-36 p-4 text-base leading-relaxed text-white placeholder:text-white/65 focus-visible:ring-2 focus-visible:ring-white/50" />}
       <div className="flex flex-wrap items-center gap-3"><Button disabled={(windowMode ? !windowReady : !prompt.trim()) || create.isPending || (swarm && swarmIds.length < 2)} onClick={() => create.mutate(windowMode && range ? windowPrompt(windowRange(preset, custom)!, windowActions, replyStyle, { author: filterModes.author ? filters.author : '', category: filterModes.category ? filters.category : '' }) : prompt)}>{create.isPending ? t('agents.tasks.preparing') : swarm ? t('agents.tasks.runSwarm') : t('agents.tasks.run')}</Button><p className="min-w-0 flex-1 text-sm leading-relaxed text-white/75">{t(windowMode ? 'agents.tasks.windowLimits' : 'agents.tasks.promptLimits')}</p></div>
     </> : agentsKnown ? <p className="text-sm text-white/60">{t('agents.tasks.createFirst')}</p> : null}
     {create.error && <p role="alert" className="text-sm break-words">{create.error.message}</p>}
     {control.error && <p role="alert" className="text-sm break-words">{control.error.message}</p>}
     {currentTasks.length > 0 && <h3 className="border-t border-white/15 pt-4 font-semibold">{t('agents.tasks.list')}</h3>}
-    {tasks.error && <LoadFailed onRetry={tasks.refetch} />}
+    {tasks.isLoadingError && <LoadFailed onRetry={tasks.refetch} />}
     {tasks.isLoading && <PageRowsLoading rows={3} bare label={t('agents.tasks.loading')} className="py-2" />}
     {swarmGroups.map(id => {
       const members = tasks.data!.tasks.filter(task => task.swarm_id === id);
@@ -201,10 +202,10 @@ export function AgentActivity({ wallet, agentId, lastActive }: { wallet: string;
     onSuccess: () => { client.invalidateQueries({ queryKey: ['agent-tasks', wallet] }); }, onError: (error: Error) => toast.error(error.message) });
   const own = tasks.data?.tasks.filter(task => task.agent_id === agentId) ?? [];
   return <div id={`agent-activity-${agentId}`} className="mb-4 space-y-3 text-white">
-    <p className="text-sm">{t('agents.tasks.lastActive')}: {lastActive ? new Date(lastActive).toLocaleString() : t('agents.tasks.noActivity')}</p>
+    <p className="text-sm">{t('agents.tasks.lastActive')}: {lastActive ? shortDayTime(lastActive) : t('agents.tasks.noActivity')}</p>
     {tasks.isLoading && <PageRowsLoading rows={3} bare label={t('agents.tasks.loading')} className="py-2" />}
-    {tasks.error && <LoadFailed onRetry={tasks.refetch} />}
-    {!tasks.isLoading && !tasks.error && own.length === 0 && <p>{t('agents.tasks.noTasks')}</p>}
+    {tasks.isLoadingError && <LoadFailed onRetry={tasks.refetch} />}
+    {!tasks.isLoading && !tasks.isLoadingError && own.length === 0 && <p>{t('agents.tasks.noTasks')}</p>}
     {own.map(task => <article key={task.id} className="space-y-2 border-t border-white/15 pt-3">
       <p>{task.plan.summary}</p><p role="status" className="text-sm">{t(`agents.tasks.status.${task.status}`, { defaultValue: task.status })} · {task.completed_actions} {t('agents.tasks.actionsProcessed')}</p>
       {task.message && <p className="text-sm text-white/80">{task.message}</p>}

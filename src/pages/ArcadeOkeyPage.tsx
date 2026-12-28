@@ -10,6 +10,7 @@
  * you lay them down. Nothing here moves money.
  */
 import { ArcadeHead } from '@/components/app/arcade/ArcadeHead';
+import { GameList, arcadePane, gameRow } from '@/components/app/arcade/GameList';
 import { AppState } from '@/components/app/AppState';
 import { GameLoading } from '@/components/app/games/GameLoading';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -29,8 +30,10 @@ import {
 } from '@/lib/api/dehub/games';
 import { personHandle } from '@/lib/person-name';
 import { buildAvatarUrl } from '@/lib/media-url';
+import { KitButton } from '@/components/app/page-kit/PageKit';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { isMissing } from '@/lib/missing';
 import { pollLoaded } from '@/lib/poll-loaded';
 
 const PAGE_URL = 'https://riftn.com/arcade/okey';
@@ -73,7 +76,7 @@ function SeatBadge({ seat, active, endsAt, offset, compact }: { seat: OkeySeatVi
         <p className="truncate text-xs font-semibold text-white">
           {name}{seat.bot ? <span className="ml-1 text-[10px] font-normal text-zinc-400">{t('games.okey.bot', { defaultValue: 'bot' })}</span> : null}
         </p>
-        {!compact ? (
+        {!compact && (seat.tiles > 0 || seat.opened || left !== null) ? (
           <p className="text-[10px] text-zinc-300">
             {t('games.okey.tilesLeft', { defaultValue: '{{n}} tiles', n: seat.tiles })}
             {seat.opened ? ` · ${seat.opened === 'pairs' ? t('games.okey.openedPairs', { defaultValue: 'opened, pairs' }) : t('games.okey.openedPoints', { defaultValue: 'opened {{p}}', p: formatCount(seat.openedPoints) })}` : ''}
@@ -99,7 +102,7 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
   const [password, setPassword] = useState('');
   const key = useMemo(() => ['okey-table', id, wallet], [id, wallet]);
 
-  const { data, error } = useQuery({
+  const { data, error, refetch } = useQuery({
     queryKey: key,
     queryFn: () => okeyGet(id, !!wallet),
     refetchInterval: (q) => (q.state.data?.table.status === 'playing' ? 1500 : 4000),
@@ -149,7 +152,15 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
 
   const act = (action: OkeyAction, after?: () => void) => run(() => okeyAct(id, action), after);
 
-  if (error && !table) return <div data-empty-panes><AppState icon="arcade" title={t('games.okey.notFound', { defaultValue: 'This table could not be found.' })} /></div>;
+  if (error && !table) {
+    return (
+      <div data-empty-panes>
+        {isMissing(error)
+          ? <AppState icon="arcade" title={t('games.okey.notFound', { defaultValue: 'This table could not be found.' })} />
+          : <LoadFailed icon="arcade" size="page" onRetry={refetch} />}
+      </div>
+    );
+  }
   if (!table) return <GameLoading board="h-[420px]" />;
 
   const base = me ?? 0;
@@ -179,31 +190,31 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
   const turnSeat = round ? table.seats[round.turn] : null;
 
   return (
-    <div className="flex flex-col gap-3">
+    <div data-edge-sections className="flex flex-col gap-3">
       {/* top strip */}
-      <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-300">
-        <span className="rounded-lg bg-zinc-900 px-3 py-1.5 font-semibold text-white ring-1 ring-white/10">
-          {table.locked ? <Lock className="mr-1 inline h-3 w-3" /> : null}{table.name}
-        </span>
-        {round ? (
-          <span className="rounded-lg bg-zinc-900 px-3 py-1.5 ring-1 ring-white/10">
+      <div {...arcadePane} className="flex items-center gap-3 rounded-xl bg-zinc-900 px-4 py-2">
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-sm font-semibold text-white">
+            {table.locked ? <Lock className="mr-1 inline h-3 w-3" /> : null}{table.name}
+          </p>
+          {round ? <p className="truncate text-xs text-zinc-400">
             {t('games.okey.roundN', { defaultValue: 'Round {{n}}', n: round.number })} · {t('games.okey.pileN', { defaultValue: '{{n}} in the pile', n: round.deckCount })}
-          </span>
-        ) : null}
-        <div className="ml-auto flex gap-2">
-          <button type="button" onClick={() => share(`${PAGE_URL}?table=${id}`, table.name, t('games.linkCopied', { defaultValue: 'Link copied' }))} className="flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-1.5 ring-1 ring-white/10 hover:text-white">
+          </p> : null}
+        </div>
+        <div className="flex shrink-0 gap-2">
+          <KitButton variant="quiet" onClick={() => share(`${PAGE_URL}?table=${id}`, table.name, t('games.linkCopied', { defaultValue: 'Link copied' }))}>
             <Share2 className="h-3.5 w-3.5" />{t('games.okey.invite', { defaultValue: 'Invite' })}
-          </button>
+          </KitButton>
           {seated ? (
-            <button type="button" disabled={busy} onClick={() => void okeyLeave(id).then(() => { window.location.assign('/arcade/okey'); })} className="flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-1.5 ring-1 ring-white/10 hover:text-white">
+            <KitButton variant="quiet" disabled={busy} onClick={() => void okeyLeave(id).then(() => { window.location.assign('/arcade/okey'); })}>
               <LogOut className="h-3.5 w-3.5" />{t('games.okey.leave', { defaultValue: 'Leave' })}
-            </button>
+            </KitButton>
           ) : null}
         </div>
       </div>
 
       {/* felt */}
-      <div className="relative rounded-3xl p-3 shadow-inner ring-1 ring-black/40 sm:p-5" style={{ background: 'radial-gradient(ellipse at center, #1f6b4a 0%, #134a33 70%, #0d3524 100%)' }}>
+      <div data-keep-dark className="relative rounded-2xl p-3 shadow-inner ring-1 ring-black/40 sm:p-5" style={{ background: 'radial-gradient(ellipse at center, #1f6b4a 0%, #134a33 70%, #0d3524 100%)' }}>
         <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2">
           <div />
           {seatAt(2) ? <SeatBadge seat={seatAt(2)} active={round?.turn === seatAt(2).seat && !round.over} endsAt={round?.turnEndsAt ?? null} offset={offset} /> : <div />}
@@ -308,12 +319,12 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
 
       {/* waiting room controls */}
       {table.status === 'waiting' ? (
-        <div className="flex flex-col gap-2 rounded-2xl bg-zinc-900 p-4 ring-1 ring-white/[0.06]">
+        <div {...arcadePane} className="flex flex-col gap-2 rounded-xl bg-zinc-900 p-4">
           <p className="text-xs text-zinc-400">{t('games.okey.seatsTaken', { defaultValue: '{{n}} of 4 seats taken', n: table.seats.filter((s) => s.address).length })}</p>
           {table.youHost ? (
-            <button type="button" disabled={busy} onClick={() => void run(() => okeyStart(id))} className="flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-black disabled:opacity-50">
+            <KitButton disabled={busy} onClick={() => void run(() => okeyStart(id))}>
               <Play className="h-4 w-4" />{t('games.okey.start', { defaultValue: 'Start (bots take empty seats)' })}
-            </button>
+            </KitButton>
           ) : seated ? (
             <p className="text-xs text-zinc-500">{t('games.okey.hostStarts', { defaultValue: 'The host starts the game.' })}</p>
           ) : null}
@@ -322,31 +333,26 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
 
       {/* sit down */}
       {!seated && table.status !== 'closed' && table.seats.some((s) => !s.address) ? (
-        <div className="flex flex-col gap-2 rounded-2xl bg-zinc-900 p-4 ring-1 ring-white/[0.06]">
+        <div {...arcadePane} className="flex flex-col gap-2 rounded-xl bg-zinc-900 p-4">
           {table.locked ? (
             <input
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder={t('games.okey.password', { defaultValue: 'Table password' })}
               type="password"
-              className="rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
+              className="rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
             />
           ) : null}
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => (wallet ? void run(() => okeyJoin(id, { password })) : void connect())}
-            className="flex items-center justify-center gap-2 rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-black disabled:opacity-50"
-          >
+          <KitButton disabled={busy} onClick={() => (wallet ? void run(() => okeyJoin(id, { password })) : void connect())}>
             <Users className="h-4 w-4" />
             {table.status === 'playing' ? t('games.okey.takeBotSeat', { defaultValue: "Sit down (take a bot's seat)" }) : t('games.okey.sitDown', { defaultValue: 'Sit down' })}
-          </button>
+          </KitButton>
         </div>
       ) : null}
 
       {/* staged groups */}
       {seated && round && !round.over && groups.length ? (
-        <div className="flex flex-col gap-2 rounded-2xl bg-zinc-900 p-3 ring-1 ring-white/[0.06]">
+        <div {...arcadePane} className="flex flex-col gap-2 rounded-xl bg-zinc-900 p-3">
           <div className="flex flex-wrap gap-2">
             {groups.map((g, i) => (
               <button
@@ -371,21 +377,16 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
                   ? t('games.okey.stagedPoints', { defaultValue: '{{p}} points', p: formatCount(stagedPoints) })
                   : t('games.okey.stagedToOpen', { defaultValue: '{{p}} of 101 points to open', p: formatCount(stagedPoints) })}
             </p>
-            <button
-              type="button"
-              disabled={!canLay || busy}
-              onClick={() => void act({ type: 'lay', groups }, () => setGroups([]))}
-              className="flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-xs font-semibold text-black disabled:opacity-40"
-            >
+            <KitButton disabled={!canLay || busy} onClick={() => void act({ type: 'lay', groups }, () => setGroups([]))}>
               <Layers className="h-3.5 w-3.5" />{mySeat?.opened ? t('games.okey.lay', { defaultValue: 'Lay down' }) : t('games.okey.open', { defaultValue: 'Open' })}
-            </button>
+            </KitButton>
           </div>
         </div>
       ) : null}
 
       {/* rack */}
       {seated && round && !round.over ? (
-        <div className="rounded-2xl p-2 shadow-lg ring-1 ring-black/40 sm:p-3" style={{ background: 'linear-gradient(#8a5a2b, #6b431d)' }}>
+        <div data-keep-dark className="rounded-2xl p-2 shadow-lg ring-1 ring-black/40 sm:p-3" style={{ background: 'linear-gradient(#8a5a2b, #6b431d)' }}>
           <div className="flex flex-wrap justify-center gap-1 pt-2 sm:gap-1.5">
             {rack.map((tile) => (
               <OkeyTile key={tile} tile={tile} indicator={indicator} selected={selected.includes(tile)} onClick={() => toggle(tile)} />
@@ -396,6 +397,7 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
             <button type="button" onClick={() => sortBy('sets')} className="rounded-lg bg-black/30 px-3 py-1.5 text-[11px] font-semibold text-amber-50">{t('games.okey.sortSets', { defaultValue: 'Sort by number' })}</button>
             <button
               type="button"
+              data-own-ink
               disabled={selected.length < 2}
               onClick={() => { setGroups((prev) => [...prev, selected]); setSelected([]); }}
               className="flex items-center gap-1 rounded-lg bg-amber-300 px-3 py-1.5 text-[11px] font-semibold text-black disabled:opacity-40"
@@ -414,7 +416,7 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
 
       {/* round over */}
       {round?.over ? (
-        <div className="rounded-2xl bg-zinc-900 p-4 ring-1 ring-white/[0.06]">
+        <div {...arcadePane} className="rounded-xl bg-zinc-900 p-4">
           <p className="mb-3 text-sm font-semibold text-white">
             {round.winner !== null
               ? t('games.okey.roundWon', { defaultValue: '{{name}} finished the round!', name: seatName(table.seats[round.winner], '') })
@@ -432,9 +434,9 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
           </div>
           <p className="mt-2 text-[11px] text-zinc-500">{t('games.okey.scoreHelp', { defaultValue: 'Lowest total wins. Finishing gives -101, not opening costs 202.' })}</p>
           {seated ? (
-            <button type="button" disabled={busy} onClick={() => void run(() => okeyNext(id))} className="mt-3 w-full rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-black disabled:opacity-50">
+            <KitButton disabled={busy} onClick={() => void run(() => okeyNext(id))} className="mt-3 w-full">
               {t('games.okey.nextRound', { defaultValue: 'Next round' })}
-            </button>
+            </KitButton>
           ) : null}
         </div>
       ) : null}
@@ -450,7 +452,7 @@ const walletInPath = (path: string) => /0x[0-9a-f]{40}/i.exec(path)?.[0] ?? '';
 function LobbyRow({ row, onOpen }: { row: OkeyLobbyRow; onOpen: (row: OkeyLobbyRow) => void }) {
   const { t } = useTranslation();
   return (
-    <button type="button" onClick={() => onOpen(row)} className="flex w-full items-center gap-3 rounded-xl bg-zinc-900 px-4 py-3 text-left ring-1 ring-white/[0.06] transition-colors hover:ring-white/20">
+    <button type="button" onClick={() => onOpen(row)} className={gameRow}>
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5 truncate text-sm font-medium text-white">
           {row.locked ? <Lock className="h-3.5 w-3.5 shrink-0 text-amber-300" /> : null}{row.name}
@@ -467,7 +469,7 @@ function LobbyRow({ row, onOpen }: { row: OkeyLobbyRow; onOpen: (row: OkeyLobbyR
           </span>
         ))}
       </div>
-      <span className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-semibold ${row.mine ? 'bg-zinc-700 text-white' : row.openSeats ? 'bg-emerald-600 text-white' : 'bg-zinc-800 text-zinc-400'}`}>
+      <span className={`shrink-0 text-xs font-semibold ${row.mine || row.openSeats ? 'text-white' : 'text-zinc-400'}`}>
         {row.mine ? t('games.okey.rejoin', { defaultValue: 'Back to table' }) : row.openSeats ? t('games.okey.join', { defaultValue: 'Join' }) : t('games.okey.watch', { defaultValue: 'Watch' })}
       </span>
     </button>
@@ -482,7 +484,7 @@ function Lobby({ wallet }: { wallet: string | null }) {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const requestInFlight = useRef(false);
-  const { data, isLoading, isError, refetch } = useQuery({ queryKey: ['okey-lobby', wallet], queryFn: () => okeyLobby(!!wallet), refetchInterval: pollLoaded(5000) });
+  const { data, isLoading, isLoadingError, refetch } = useQuery({ queryKey: ['okey-lobby', wallet], queryFn: () => okeyLobby(!!wallet), refetchInterval: pollLoaded(5000) });
 
   const create = async (withBots: boolean) => {
     if (!wallet) { void connect(); return; }
@@ -502,30 +504,29 @@ function Lobby({ wallet }: { wallet: string | null }) {
 
   const tables = data?.tables ?? [];
   return (
-    <div className="flex flex-col gap-5">
-      <section className="grid gap-3 sm:grid-cols-2">
+    <div data-edge-sections className="flex flex-col gap-5">
+      <section data-edge-sections className="grid gap-3 sm:grid-cols-2">
         <button type="button" data-keep-dark disabled={busy} onClick={() => void create(true)} className="flex flex-col items-start gap-1 rounded-2xl p-4 text-left ring-1 ring-white/10 disabled:opacity-60" style={{ background: 'linear-gradient(135deg, #1f6b4a, #0d3524)' }}>
           <span className="flex items-center gap-2 text-sm font-semibold text-white"><Bot className="h-4 w-4" />{t('games.okey.quickPlay', { defaultValue: 'Play now with bots' })}</span>
           <span className="text-xs text-emerald-100/80">{t('games.okey.quickPlayHint', { defaultValue: 'Starts straight away. Friends can take a bot seat later.' })}</span>
         </button>
-        <div className="flex flex-col gap-2 rounded-2xl bg-zinc-900 p-4 ring-1 ring-white/[0.06]">
-          <span className="flex items-center gap-2 text-sm font-semibold text-white"><Users className="h-4 w-4" />{t('games.okey.newTable', { defaultValue: 'Open a table for friends' })}</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder={t('games.okey.tableName', { defaultValue: 'Table name (optional)' })} className="rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none" />
-          <input value={password} onChange={(e) => setPassword(e.target.value)} maxLength={40} type="password" placeholder={t('games.okey.lockPassword', { defaultValue: 'Password to lock it (optional)' })} className="rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none" />
+        <div {...arcadePane} className="flex flex-col gap-2 rounded-xl bg-zinc-900 p-4">
+          <span className="text-sm font-semibold text-white">{t('games.okey.newTable', { defaultValue: 'Open a table for friends' })}</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder={t('games.okey.tableName', { defaultValue: 'Table name (optional)' })} className="rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none" />
+          <input value={password} onChange={(e) => setPassword(e.target.value)} maxLength={40} type="password" placeholder={t('games.okey.lockPassword', { defaultValue: 'Password to lock it (optional)' })} className="rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none" />
           <button type="button" disabled={busy} onClick={() => void create(false)} className="min-h-11 rounded-[10px] bg-white px-3 text-sm font-semibold text-black disabled:opacity-50">
             {password.trim() ? t('games.okey.openLocked', { defaultValue: 'Open locked table' }) : t('games.okey.openTable', { defaultValue: 'Open table' })}
           </button>
         </div>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 data-on-scene data-scene-pane="note" className="text-sm font-medium text-zinc-400">{t('games.okey.rooms', { defaultValue: 'Tables' })}</h2>
-        {isLoading ? <div data-scene-pane><PageRowsLoading rows={3} round className="py-2" /></div> : null}
+      <GameList title={t('games.okey.rooms', { defaultValue: 'Tables' })}>
+        {isLoading ? <PageRowsLoading rows={3} round className="py-2" /> : null}
         {tables.map((row) => <LobbyRow key={row.id} row={row} onOpen={(r) => setSearchParams({ table: r.id })} />)}
-        {isError && !data ? <div data-scene-pane><LoadFailed onRetry={refetch} /></div> : !isLoading && !tables.length ? <p data-scene-pane className="py-4 text-center text-sm text-zinc-400">{t('games.okey.noRooms', { defaultValue: 'No open tables' })}</p> : null}
-      </section>
+        {isLoadingError && !data ? <LoadFailed onRetry={refetch} /> : !isLoading && !tables.length ? <p className="py-4 text-center text-sm text-zinc-400">{t('games.okey.noRooms', { defaultValue: 'No open tables' })}</p> : null}
+      </GameList>
 
-      <details className="rounded-2xl bg-zinc-900 p-4 text-xs leading-relaxed text-zinc-400 ring-1 ring-white/[0.06]">
+      <details {...arcadePane} className="rounded-xl bg-zinc-900 p-4 text-xs leading-relaxed text-zinc-400">
         <summary className="cursor-pointer text-sm font-semibold text-white">{t('games.okey.rulesTitle', { defaultValue: 'How to play Okey 101' })}</summary>
         <p className="mt-2">{t('games.okey.rules1', { defaultValue: '106 tiles: red, yellow, blue and black 1 to 13 twice, plus two false jokers. The tile shown in the middle picks the okey: the next number in the same colour. The okey is wild; a false joker plays as the okey tile.' })}</p>
         <p className="mt-2">{t('games.okey.rules2', { defaultValue: 'On your turn draw from the pile or take the tile the player on your left just threw, then throw one. A taken tile must go on the table the same turn, or be put back.' })}</p>
@@ -562,7 +563,7 @@ export default function ArcadeOkeyPage() {
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         }}
       />
-      <div className="mx-auto max-w-3xl px-3 pb-24 pt-6 sm:px-4">
+      <div className="mx-auto max-w-3xl px-4 pb-24 pt-6">
         <ArcadeHead back={tableId ? '/arcade/okey' : '/arcade'} title={t('games.okey.title', { defaultValue: 'Okey 101' })}
           line={t('games.okey.intro', { defaultValue: 'Four seats, friends or bots. Just for fun, no money.' })} />
         {tableId ? <TableView key={tableId} id={tableId} wallet={wallet} /> : <Lobby wallet={wallet} />}

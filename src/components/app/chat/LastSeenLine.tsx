@@ -1,3 +1,4 @@
+import { shortDayTime } from '@/lib/short-date';
 import { useContext, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
@@ -30,5 +31,5 @@ export function LastSeenLine({ address, customs, className = 'truncate text-xs t
   const text = when
     ? t('profile.lastSeen', { defaultValue: 'Last seen {{when}}', when })
     : t('profile.lastSeenJustNow', { defaultValue: 'Last seen just now' });
-  return <p data-last-seen className={className} title={new Date(seenAt).toLocaleString()}>{text}</p>;
+  return <p data-last-seen className={className} title={shortDayTime(seenAt)}>{text}</p>;
 }

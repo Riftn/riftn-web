@@ -71,7 +71,6 @@ html[data-theme='glass'][data-theme] #app-root :is([data-glass-loading-surface],
 }
 html[data-theme='glass'] [data-notification-row] { background-color: transparent !important; }
 html[data-theme='glass'] [data-arcade-card] { padding:10px; border-radius:var(--glass-r-bento); background:var(--glass-highlight),rgb(8 38 47 / .32) !important; box-shadow:inset 0 1px 1px #e1ffff80,inset 0 0 0 1px #d9ffff26,0 16px 36px -24px #0008; }
-html[data-theme='glass'] [data-arcade-art] { border-radius:var(--glass-r-bar); background:rgb(0 16 23 / .3); box-shadow:inset 0 0 0 1px #d9ffff1f; }
 html[data-theme='glass'] [data-arcade-card] > div { padding:16px 8px 8px; }
 html[data-theme='glass'] [data-arcade-card] a.flex { color:#efffff; border-radius:var(--glass-r-button); border:1px solid #d9ffff26; background:linear-gradient(180deg,#e1ffff15,#b1f1ff05) !important; box-shadow:inset 0 1px 1px #e1ffff40; }
 html[data-theme='glass'] [data-stage-surface] { border-radius:var(--glass-r-bento); background:var(--glass-highlight),rgb(5 31 40 / .38) !important; box-shadow:inset 0 1px 1px #e1ffff80,inset 0 0 0 1px #d9ffff26; backdrop-filter:blur(2px); }
@@ -85,17 +84,6 @@ html[data-theme='glass'] [data-discovery-section] {
 html[data-theme='glass'] [data-page-bento] [data-discovery-section] {
   margin-block: 0; padding-block: 0; background: transparent; box-shadow: none; backdrop-filter: none;
 }
-html[data-theme='glass'] [data-discovery-card] {
-  width: 136px; padding: 12px; border-radius: var(--glass-r-bar);
-  background: linear-gradient(180deg, rgb(225 255 255 / .12), transparent 45%), color-mix(in srgb, var(--tint-mix) 64%, transparent) !important;
-  box-shadow: inset 0 0 0 1px rgb(225 255 255 / .32), inset 0 1px 1px rgb(255 255 255 / .7), inset 0 -6px 12px -10px var(--tint-accent);
-  transition: box-shadow 160ms ease;
-}
-html[data-theme='glass'] [data-discovery-avatar] {
-  width: 88px; height: 88px; margin-bottom: 10px; border-radius: 24px;
-  box-shadow: 0 0 0 1px rgb(225 255 255 / .45), 0 6px 16px rgb(0 20 24 / .2);
-}
-html[data-theme='glass'] [data-discovery-avatar] > span { background: var(--theme-control-raised); color: #efffff; }
 html[data-theme='glass'] [data-discovery-follow] { width: 100%; height: 30px; border-radius: var(--glass-r-button); }
 html[data-theme='glass'] :is([data-glass-embed], [data-embed]) {
   border-radius: var(--glass-r-bar); border-color: transparent;
@@ -114,11 +102,6 @@ html[data-theme='glass'] :is([data-poll-card], [data-kit-empty], [data-app-state
   background: var(--glass-highlight), var(--theme-control-fill); box-shadow: var(--glass-edge);
 }
 html[data-theme='glass'] :is([data-page-bento], [data-feed-item], [data-side-panel]) :is([data-kit-empty], [data-app-state]) { background: transparent; box-shadow: none; }
-@media (hover: hover) {
-  html[data-theme='glass'] [data-discovery-card]:hover {
-    box-shadow: inset 0 0 0 1px rgb(225 255 255 / .65), inset 0 1px 1px #fff, inset 0 -8px 16px -10px var(--tint-accent);
-  }
-}
 html[data-theme='glass'] #app-root :is(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']), textarea, select):not(.bg-transparent):not(.border-0):not([data-on-media] *):not([data-keep-dark] *) {
   background-color: var(--theme-control-fill) !important;
   border-color: rgb(225 255 255 / .24);
@@ -208,46 +191,14 @@ html[data-theme='glass'] [data-glass-editor] [class*='bg-black/'] { background-c
 html[data-theme='glass'] #app-root :is(button,a).bg-white:not([data-on-media]):not([data-keep-dark] *) {
   background: var(--glass-highlight), var(--theme-control-fill); color: #efffff; box-shadow: var(--glass-edge-flat);
 }
-
-/* A tinted transport deck, shared by uploaded tracks in feeds and post pages. */
-html[data-theme='glass'] [data-glass-audio-tile] { padding: 0; border: 0; background: transparent; box-shadow: none; }
 html[data-theme='glass'] [data-audio-preview-item] { flex: 0 0 100%; width: 100%; min-width: 0; }
 html[data-theme='glass'] [data-glass-audio-preview] { width: 100%; background: transparent; overflow: visible; }
 html[data-theme='glass'] [data-glass-audio-preview] [data-audio-preview-label] { display: none; }
-html[data-theme='glass'] [data-glass-audio-preview] [data-glass-audio] { width: 100%; aspect-ratio: auto; }
-html[data-theme='glass'] [data-glass-audio-preview] [data-glass-audio-options] { right: 6%; }
-html[data-theme='glass'] [data-glass-audio] {
-  position: relative;
-  display: flex; flex-direction: column; justify-content: flex-end;
-  container-type: inline-size; min-height: 0; height: auto !important; padding: 0; overflow: visible;
-  border-radius: 32px 32px 48px 48px; color: #efffff;
-  background: transparent;
-  box-shadow: none;
-}
-html[data-theme='glass'] [data-glass-audio-crown] {
-  position: relative; padding-top: 8px; flex: none; min-height: 0;
-}
-html[data-theme='glass'] [data-glass-audio-shoulder] { position: absolute; inset: 0; width: 100%; height: calc(100% + 12px); color: #d7ffff; filter: blur(6px); pointer-events: none; }
-html[data-theme='glass'] [data-glass-audio-crown] > canvas { position: relative; width: 84%; margin-inline: 8%; height: clamp(18px, 6cqw, 30px) !important; min-height: 0; background: transparent !important; }
 html[data-theme='glass'] :is([data-audio-frame], [data-audio-backdrop]):not(#_):not(#_) { background: transparent !important; border: 0; border-radius: 32px 32px 48px 48px; }
 html[data-theme='glass'] [data-audio-backdrop] { backdrop-filter: none !important; }
-html[data-theme='glass'] [data-glass-audio-deck] { backdrop-filter: var(--glass-blur); }
 html[data-theme='glass'] [data-audio-frame]:not([data-video-fullscreen]) { height: 160px !important; min-height: 0; aspect-ratio: auto !important; width: 100% !important; }
 html[data-theme='glass'] [data-audio-frame][data-video-fullscreen]:not(#_):not(#_) { background: rgb(4 24 28 / .92) !important; border-radius: 0; }
 html[data-theme='glass'] [data-audio-frame][data-video-fullscreen] [data-audio-backdrop] > .absolute { display: flex; align-items: center; justify-content: center; padding: 24px; }
-html[data-theme='glass'] [data-audio-frame][data-video-fullscreen] [data-glass-audio] { max-width: 640px; }
-[data-glass-audio-title] { position: relative; display: grid; text-align: center; gap: 3px; margin: 0 20% 6px; }
-[data-glass-audio-title] strong { font-size: clamp(10px, 3.5cqw, 14px); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-[data-glass-audio-title] span { font-size: clamp(8px, 2.5cqw, 10px); letter-spacing: .08em; opacity: .65; }
-html[data-theme='glass'] [data-glass-audio] > canvas { width: 100%; height: 48px !important; flex: 1; min-height: 32px; padding: 0 24px; background: transparent !important; }
-[data-glass-audio-deck] { position: relative; padding: 10px 20px; border-radius: 48px; background: linear-gradient(180deg, rgb(210 255 255 / .06), rgb(0 20 24 / .16)); box-shadow: inset 0 0 0 1px rgb(225 255 255 / .35), inset 0 1px 1px rgb(255 255 255 / .55), inset 0 -1px 1px rgb(225 255 255 / .18), 0 12px 24px -20px rgb(0 0 0 / .5); }
-[data-glass-audio-time] { position:absolute; top:-11px; left:20px; right:20px; display:flex; justify-content:space-between; font-size:8px; opacity:.65; font-variant-numeric:tabular-nums; }
-[data-glass-audio-deck] > input { width:100%; height:10px; accent-color: #d7ffff; cursor:pointer; }
-html[data-theme='glass'] [data-glass-audio-deck] > input { appearance: none; background: transparent; position:absolute; top:0; left:20px; width:calc(100% - 40px); height:8px; }
-[data-glass-audio-deck] > input::-webkit-slider-runnable-track { height: 2px; border-radius: 2px; background: rgb(215 255 255 / .45); }
-[data-glass-audio-deck] > input::-webkit-slider-thumb { appearance: none; width: 10px; height: 10px; margin-top: -4px; border-radius: 50%; background: #efffff; box-shadow: 0 0 12px rgb(210 255 255 / .7); }
-[data-glass-audio-deck] > input::-moz-range-track { height: 2px; border-radius: 2px; background: rgb(215 255 255 / .45); }
-[data-glass-audio-deck] > input::-moz-range-thumb { width: 10px; height: 10px; border: 0; border-radius: 50%; background: #efffff; box-shadow: 0 0 12px rgb(210 255 255 / .7); }
 html[data-theme='glass'] :is([data-comment-tabs], [data-comment-composer], [data-glass-mini-audio]) { background: var(--glass-highlight), var(--theme-control-raised) !important; box-shadow: var(--glass-edge-flat); border-radius: var(--glass-r-bar); backdrop-filter: var(--glass-blur); }
 html[data-theme='glass'] [data-comments-inline] { background:rgb(220 255 255 / .025); border-color:rgb(220 255 255 / .12); box-shadow:inset 0 1px 0 rgb(255 255 255 / .08); }
 /* Comments run under the pinned row: Glass's light blur left their words readable through it. */
@@ -260,20 +211,8 @@ html[data-theme='glass'] [data-comment-field] { background:var(--glass-highlight
 html[data-theme='glass'] #app-root [data-comment-field] textarea { background: transparent !important; }
 html[data-theme='glass'] [data-glass-mini-audio] svg rect { fill: #d7ffff; opacity: .65; }
 html[data-theme='glass'] [data-glass-mini-audio] svg rect[data-waveform-played] { fill: #fff; opacity: 1; }
-[data-glass-audio-transport] { display:flex; align-items:center; justify-content:center; gap:clamp(12px, 4cqw, 22px); }
-html[data-theme='glass'] [data-glass-audio-transport] button { position:relative; display:grid; place-items:center; width:clamp(28px, 9cqw, 38px); height:clamp(28px, 9cqw, 38px); border-radius:50%; background:linear-gradient(180deg,rgb(225 255 255 / .1),color-mix(in srgb,var(--tint-accent) 8%,transparent)); box-shadow:inset 0 0 0 1px rgb(225 255 255 / .35), inset 0 1px 1px rgb(255 255 255 / .55); }
-[data-glass-audio-transport] button svg { width:20px; height:20px; }
-[data-glass-audio-transport] small { position:absolute; font-size:8px; }
-html[data-theme='glass'] [data-glass-audio-transport] [data-glass-audio-play] { width:clamp(36px, 12cqw, 50px); height:clamp(36px, 12cqw, 50px); background:linear-gradient(180deg,rgb(225 255 255 / .15),color-mix(in srgb,var(--tint-accent) 12%,transparent)); }
-[data-glass-audio-transport] [data-glass-audio-play] svg { width:22px; height:22px; }
-html[data-theme='glass'] [data-glass-audio-transport] [data-glass-audio-popout] { position:absolute; right:14px; width:30px; height:30px; }
-[data-glass-audio-options] { position:absolute; top:10px; right:6%; z-index:30; }
-[data-glass-audio-options] summary { cursor:pointer; list-style:none; padding:6px; letter-spacing:2px; }
-[data-glass-audio-options] > div { position:absolute; right:0; top:100%; display:flex; gap:12px; align-items:center; padding:12px; width:240px; border-radius:var(--glass-r-bar); background:var(--stage-solid); box-shadow:var(--glass-edge); }
-[data-glass-audio-options] select { max-width:100px; }
 @media (hover:hover) {
   html[data-theme='glass'] [data-glass-bare-action]:hover { filter: brightness(1.08); }
-  html[data-theme='glass'] [data-glass-audio-transport] button:hover { filter:brightness(1.12); }
 }
 
 html[data-theme='glass'] [data-glass-playback-surface] {

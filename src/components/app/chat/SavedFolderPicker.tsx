@@ -68,7 +68,7 @@ export function SavedFolderPickList({ address, folders, current, busy, onPick }:
             onChange={(e) => setName(e.target.value)}
             onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setNaming(false); } }}
             placeholder={t('savedFolders.folderName', { defaultValue: 'Folder name' })}
-            className="h-10 min-w-0 flex-1 rounded-[10px] border border-white/15 bg-white/[0.06] px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none sm:text-sm"
+            className="h-10 min-w-0 flex-1 rounded-xl border border-white/15 bg-white/[0.06] px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none sm:text-sm"
           />
           {/* Same markup as the page kit's KitButton. */}
           <button type="button" data-kit-button="quiet" onClick={() => setNaming(false)}>{t('common.cancel', { defaultValue: 'Cancel' })}</button>

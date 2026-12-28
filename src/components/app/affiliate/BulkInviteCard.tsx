@@ -5,6 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AppState } from "@/components/app/AppState";
+import { LoadFailed } from '@/components/app/LoadFailed';
 import {
   AFFILIATE_INVITE_MAX,
   loadAffiliateInvites,
@@ -96,7 +97,7 @@ export function BulkInviteCard({ wallet, senderName, active }: { wallet: string;
   const skippedCount = result?.skipped.length ?? 0;
 
   return (
-    <Card data-kit-section className="border-white/10 bg-white/[0.03] backdrop-blur">
+    <Card data-kit-section className="rounded-xl border-0 bg-zinc-900">
       <CardContent data-card-body className="space-y-4 p-4">
         <div>
           <h2 className="text-lg font-semibold text-white">{t("affiliateInvite.title")}</h2>
@@ -106,12 +107,7 @@ export function BulkInviteCard({ wallet, senderName, active }: { wallet: string;
         {!state && !loadFailed ? (
           <Skeleton className="h-[148px] w-full rounded-[10px]" />
         ) : loadFailed && !state ? (
-          <AppState
-            kind="error"
-            size="compact"
-            title={t("common.failedToLoad")}
-            primaryAction={{ label: t("common.retry"), onClick: () => { setLoadFailed(false); void load(); } }}
-          />
+          <LoadFailed onRetry={() => { setLoadFailed(false); void load(); }} />
         ) : state && !state.available ? (
           <AppState
             icon="email"
@@ -129,7 +125,7 @@ export function BulkInviteCard({ wallet, senderName, active }: { wallet: string;
                 </span>
               </span>
               <textarea
-                className="flex min-h-28 w-full rounded-[10px] border border-white/15 !bg-black/50 px-3 py-2 text-base md:text-sm !text-white placeholder:text-white/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                className="flex min-h-28 w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-base text-white md:text-sm placeholder:text-white/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
                 value={text}
                 onChange={(e) => { setText(e.target.value); setResult(null); }}
                 placeholder={t("affiliateInvite.placeholder")}

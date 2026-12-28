@@ -36,7 +36,7 @@ import { notificationHasRequestCard, requestCardQueries } from '@/lib/notificati
 import { useBoostHold } from '@/hooks/use-boost-hold';
 import { useFollow } from '@/hooks/use-follow';
 import { useFollowStatus } from '@/hooks/use-follow-status';
-import { Music, FileText, AtSign, Heart, Loader2, AlertTriangle, Zap, BellRing, Star, ShoppingBag, PieChart, Scale, Siren, Award, ChevronDown, Sparkles, Handshake, Filter as FilterIcon } from "lucide-react";
+import { Music, FileText, AtSign, Heart, Loader2, AlertTriangle, Zap, BellRing, Star, ShoppingBag, PieChart, Scale, Siren, Award, ChevronDown, Sparkles, Filter as FilterIcon } from "lucide-react";
 import MessageSquareText from "@/components/ui/cut-icons/messages";
 import Users from "@/components/ui/cut-icons/communities";
 import Check from "@/components/ui/cut-icons/check";
@@ -466,7 +466,7 @@ const tabs: { value: NotificationTypeFilter; icon: React.ElementType }[] = [
   { value: 'reposts', icon: Repeat2 },
   { value: 'features', icon: Lightbulb },
   { value: 'communities', icon: UsersRound },
-  { value: 'subscriptions', icon: Users },
+  { value: 'subscriptions', icon: Star },
   { value: 'tips', icon: Gem },
   { value: 'livestreams', icon: Zap },
   { value: 'nfts', icon: Fractions },
@@ -607,7 +607,7 @@ function getNotificationIcon(type: string, reaction?: PostReaction) {
       return <Repeat2 className="w-4 h-4 text-white/70" />;
     case 'subscription':
     case 'ppv_purchase':
-      return <Users className="w-4 h-4 text-white/70" />;
+      return <Star className="w-4 h-4 text-white/70" />;
     case 'following':
     case 'follow_request':
     case 'follow_request_accepted':
@@ -2186,7 +2186,7 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
           </div>
         )}
         {isFollowRequest && followRequestRejected && (
-          <span className="text-xs font-medium mt-2 inline-block px-2 py-1 rounded-lg text-zinc-500 bg-zinc-800/50">
+          <span className="text-xs mt-2 inline-block text-zinc-400">
             {_copy("copy.5bf903ccf3b7", { defaultValue: "Rejected" })}
           </span>
         )}
@@ -2205,7 +2205,7 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
           </div>
         )}
         {isModerationDecision && appealRef && (
-          <span className="text-xs font-medium mt-2 inline-block px-2 py-1 rounded-lg text-zinc-400 bg-zinc-800/50">{_copy("copy.0c243417b8de", { defaultValue: "Appeal sent · " })}{appealRef}
+          <span className="text-xs mt-2 inline-block text-zinc-400">{_copy("copy.0c243417b8de", { defaultValue: "Appeal sent · " })}{appealRef}
           </span>
         )}
         {isModerationDecision && (
@@ -2254,8 +2254,8 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
         if (!open) { drawerJustClosed.current = true; setTimeout(() => { drawerJustClosed.current = false; }, 300); }
         setShowActorsDrawer(open);
       }}>
-        <DrawerContent column hideHandle={false} handleClassName="lg:hidden" data-notifications-page data-notification-surface className="border-white/10 max-h-[70dvh]">
-          <DrawerHeader className="text-center pb-2">
+        <DrawerContent column glass hideHandle={false} handleClassName="lg:hidden" data-notifications-page data-notification-surface className="max-h-[70dvh]">
+          <DrawerHeader className="pb-2">
             <DrawerTitle className="text-white text-base">
               {(notification.type as string) === 'like' ? _copy("copy.0cd09d44006a", { defaultValue: "Reacted by" }) : (notification.type as string) === 'repost' ? _copy("copy.5b79c5daab9d", { defaultValue: "Reposted by" }) : (notification.type as string) === 'comment' ? _copy("copy.03a8c852177a", { defaultValue: "Commented by" }) : _copy("copy.6b0cc904d081", { defaultValue: "Users" })}
             </DrawerTitle>
@@ -2293,8 +2293,8 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
         if (!open) { drawerJustClosed.current = true; setTimeout(() => { drawerJustClosed.current = false; }, 300); }
         setShowPostsDrawer(open);
       }}>
-        <DrawerContent column hideHandle={false} handleClassName="lg:hidden" data-notifications-page data-notification-surface className="border-white/10 max-h-[80dvh]">
-          <DrawerHeader className="text-center pb-2">
+        <DrawerContent column glass hideHandle={false} handleClassName="lg:hidden" data-notifications-page data-notification-surface className="max-h-[80dvh]">
+          <DrawerHeader className="pb-2">
             <DrawerTitle className="text-white text-base">
               {notification.type === 'like' ? _copy("copy.376bde01356c", { defaultValue: "Reacted posts" }) : notification.type === 'comment' ? _copy("copy.25eee375e3f4", { defaultValue: "Commented posts" }) : (notification.type as string) === 'repost' ? _copy("copy.1318b0271dac", { defaultValue: "Reposted posts" }) : _copy("copy.a80811cf6889", { defaultValue: "Posts" })}
             </DrawerTitle>
@@ -2328,7 +2328,7 @@ export function FilteredNotificationsSection() {
     setMarkingNotificationId(notificationId);
     markAsRead.mutate(notificationId, { onSettled: () => setMarkingNotificationId(null) });
   }, [markAsRead.mutate]);
-  const { notifications, isLoading, isError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useNotifications(undefined, undefined, {
+  const { notifications, isLoading, isLoadingError, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useNotifications(undefined, undefined, {
     filtered: true,
     enabled: open,
     notifyOnNew: false,
@@ -2353,7 +2353,7 @@ export function FilteredNotificationsSection() {
       {open && (
         isLoading ? (
           <PageRowsLoading rows={3} className="pb-4" />
-        ) : isError && !notifications.length ? (
+        ) : isLoadingError && !notifications.length ? (
           <LoadFailed onRetry={refetch} />
         ) : rows.length === 0 ? (
           <p className="pb-3 text-sm text-zinc-500">{t('notificationFilters.filteredEmpty')}</p>
@@ -2522,7 +2522,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
   // and it keeps the list correct against an API that predates `types`.
   const activeApiTypes = useMemo(() => apiTypesForTab(activeTab), [activeTab]);
   const isRequestsTab = activeTab === 'features';
-  const { notifications: dehubNotifications, isLoading, isError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage, isPlaceholderData } =
+  const { notifications: dehubNotifications, isLoading, isLoadingError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage, isPlaceholderData } =
     useNotifications(undefined, activeApiTypes, { enabled: isNotificationListActive && !isRequestsTab, notifyOnNew: false });
   const { data: unreadCount } = useUnreadNotificationCount();
   const markAllAsRead = useMarkAllNotificationsAsRead();
@@ -2859,7 +2859,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
           { icon: <MessageSquareText />, title: t('notifications.comments'), toggle: prefToggle('comments') },
           { icon: <Users />, title: t('notifications.follows'), toggle: prefToggle('newFollowers') },
           { icon: <Coins />, title: t('notifications.tips'), toggle: prefToggle('tips') },
-          { icon: <Handshake />, title: t('notifications.subscriptions'), toggle: prefToggle('subscriptions') },
+          { icon: <Star />, title: t('notifications.subscriptions'), toggle: prefToggle('subscriptions') },
           { icon: <Radio />, title: t('notifications.livestreams'), toggle: prefToggle('livestreamStart') },
           {
             icon: <Lightbulb />,
@@ -3132,8 +3132,8 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
             </div>
           ) : notifications.length === 0 && searchQuery ? (
             <AppState testId="notification-search-empty" icon="search" title={t('notifications.searchEmpty', { defaultValue: 'No notifications match' })} />
-          ) : notifications.length === 0 && isError && !isRequestsTab ? (
-            <LoadFailed onRetry={refetch} size="section" />
+          ) : notifications.length === 0 && isLoadingError && !isRequestsTab ? (
+            <LoadFailed icon="notifications" onRetry={refetch} size="section" />
           ) : notifications.length === 0 ? (
             <AppState icon="notifications" title={t('notifications.noNotificationsYet')} />
           ) : (
@@ -3249,7 +3249,7 @@ function CommunityRequestButtons({ slug, target, wallet, onAccepted }: {
   };
   if (state === 'rejected') {
     return (
-      <span className="text-xs font-medium mt-2 inline-block px-2 py-1 rounded-lg text-zinc-500 bg-zinc-800/50">
+      <span className="text-xs mt-2 inline-block text-zinc-400">
         {_translateCopy("copy.5bf903ccf3b7", { defaultValue: "Rejected" })}
       </span>
     );

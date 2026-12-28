@@ -249,7 +249,7 @@ export function RadioPlayerProvider({ children }: RadioPlayerProviderProps) {
     const streamUrl = station.url_resolved || station.url;
     
     if (!streamUrl) {
-      toast.error(_copy("copy.7ca25367f903", { defaultValue: "No stream URL" }), {
+      toast.error(_copy("copy.7ca25367f903", { defaultValue: "This stream can't be opened" }), {
         description: _copy("copy.f9f8908630ad", { defaultValue: "This station does not have a valid stream." }),
       });
       return;

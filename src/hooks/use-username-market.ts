@@ -291,7 +291,7 @@ export function useBuyUsername(withTokens = false) {
           // to somebody else. Only a missing receipt is worth waiting on.
           logger.warn('claim attempt failed', err?.message);
           const lastError = stillConfirming
-            ? _translateCopy("copy.b59f0a649761", { defaultValue: "The payment is still confirming on-chain" })
+            ? _translateCopy("copy.b59f0a649761", { defaultValue: "The payment is still being confirmed" })
             : _translateCopy("copy.50c1bea5bfee", { defaultValue: "Could not confirm the payment" });
           throw new Error(_translateCopy("copy.7df7a5aaeb96", { defaultValue: "{{value1}} (transaction {{value2}})", value1: err?.message || lastError, value2: sent.hash }));
         }
@@ -300,7 +300,7 @@ export function useBuyUsername(withTokens = false) {
 
       throw new Error(
         stillConfirming
-          ? _translateCopy("copy.f57eccb1b137", { defaultValue: "The payment is still confirming on-chain. Your payment went through. Reopen this listing in a minute to finish claiming it (transaction {{value1}}).", value1: sent.hash })
+          ? _translateCopy("copy.f57eccb1b137", { defaultValue: "Your payment is still being confirmed. Reopen this listing in a minute to finish claiming it (transaction {{value1}}).", value1: sent.hash })
           : _translateCopy("copy.ec07d1c5ae3b", { defaultValue: "Could not confirm the payment. Your payment went through. Reopen this listing in a minute to finish claiming it (transaction {{value1}}).", value1: sent.hash }),
       );
     },

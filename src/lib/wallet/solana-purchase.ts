@@ -14,7 +14,7 @@ export async function sendSolanaPurchase(receipt: Purchase): Promise<string> {
   const build = await buildDirectSolanaPayment(receipt.id);
   const { Connection, Transaction } = await import('@solana/web3.js');
   const tx = Transaction.from(Uint8Array.from(atob(build.transaction), c => c.charCodeAt(0)));
-  if (tx.feePayer?.toBase58() !== payer) throw new Error(_translateCopy('copy.3c171ed76bc5', { defaultValue: 'Invalid payment wallet.' }));
+  if (tx.feePayer?.toBase58() !== payer) throw new Error(_translateCopy('copy.3c171ed76bc5', { defaultValue: "This wallet can't be used for the payment." }));
   const signed = embedded ? await signDerivedSolanaTransaction(tx) : await getSolanaProvider()!.signTransaction(tx);
   return new Connection(solanaRpcUrl(), 'confirmed').sendRawTransaction(signed.serialize(), { skipPreflight: false, preflightCommitment: 'confirmed' });
 }

@@ -834,14 +834,30 @@ export const useCall = (): UseCallReturn => {
           void endCall();
         });
       }
+      /** A blocked, busy or missing camera never ends the call: you join with it off and can turn it on later. */
+      const openCamera = async () => {
+        try {
+          return await AgoraRTC.createCameraVideoTrack();
+        } catch (error) {
+          console.warn('Call camera unavailable', error);
+          if (!current() || ownedMedia.closed) return null;
+          ownedMedia.camOn = false;
+          startCameraOffRef.current = true;
+          setIsCameraOff(true);
+          toast(_copy('dm.videoNoteNoCamera', { defaultValue: "Couldn't use your camera" }));
+          return null;
+        }
+      };
       // Start direct-call self-view before joining Agora or waiting for microphone access.
       if (!groupId && call.call_type === 'video') {
-        const video = await AgoraRTC.createCameraVideoTrack();
-        if (!current() || media.closed) { video.close(); await disposeMedia(media); return false; }
-        media.video = video;
-        localVideoTrack.current = video;
-        media.camOn = true;
-        setMediaRevision(revision => revision + 1);
+        const video = await openCamera();
+        if (!current() || media.closed) { video?.close(); await disposeMedia(media); return false; }
+        if (video) {
+          media.video = video;
+          localVideoTrack.current = video;
+          media.camOn = true;
+          setMediaRevision(revision => revision + 1);
+        }
       }
       const prepareMicrophone = async () => {
         const track = await AgoraRTC.createMicrophoneAudioTrack();
@@ -894,13 +910,15 @@ export const useCall = (): UseCallReturn => {
         setIsMuted(true);
       }
       if (groupId && call.call_type === 'video' && !startCameraOffRef.current) {
-        const video = await AgoraRTC.createCameraVideoTrack();
-        if (!current() || media.closed) { video.close(); await disposeMedia(media); return false; }
-        media.video = video;
-        localVideoTrack.current = video;
-        media.camOn = true;
+        const video = await openCamera();
+        if (!current() || media.closed) { video?.close(); await disposeMedia(media); return false; }
+        if (video) {
+          media.video = video;
+          localVideoTrack.current = video;
+          media.camOn = true;
+          setMediaRevision(revision => revision + 1);
+        }
         media.announce?.();
-        setMediaRevision(revision => revision + 1);
       }
       // Apply the latest selection before publishing, including changes during camera setup.
       let appliedMute = false;
@@ -1515,7 +1533,10 @@ export const useCall = (): UseCallReturn => {
         const now = currentCallRef.current;
         if (now && now.call_type === 'audio' && !now.group_id) publishCall({ ...now, call_type: 'video' });
         setMediaRevision(revision => revision + 1);
-      } catch (error) { console.warn('Camera start failed', error); }
+      } catch (error) {
+        console.warn('Camera start failed', error);
+        if (!media.closed && !camerasFullRef.current) toast(_copy('dm.videoNoteNoCamera', { defaultValue: "Couldn't use your camera" }));
+      }
       return;
     }
     const video = media.video;

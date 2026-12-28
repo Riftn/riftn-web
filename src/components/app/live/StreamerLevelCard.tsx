@@ -167,13 +167,13 @@ export function StreamerLevelCard({ address, className }: StreamerLevelCardProps
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {data.currentStreakWeeks > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 text-[11px] text-white/90">
+            <span className="inline-flex items-center gap-1 text-xs text-zinc-400">
               <Flame className="w-3 h-3" />
               {t('live.progress.streak', { count: data.currentStreakWeeks })}
             </span>
           )}
           {data.bestStreakWeeks > 0 && (
-            <span className="inline-flex items-center rounded-full border border-white/10 px-2.5 py-1 text-[11px] text-white/50">
+            <span className="text-xs text-zinc-400">
               {t('live.progress.bestStreak', { count: data.bestStreakWeeks })}
             </span>
           )}
@@ -260,7 +260,7 @@ function StreamerRecentList({ progress, locale }: { progress: StreamerProgress; 
               {s.qualified ? (
                 <span className="tabular-nums text-white/80">{t('live.progress.xp', { xp: `+${s.minutes}` })}</span>
               ) : (
-                <span className="rounded-full border border-white/10 px-2 py-0.5 text-[11px] text-white/70">
+                <span className="shrink-0 text-xs text-zinc-400">
                   {t('live.progress.notCounted')}
                 </span>
               )}

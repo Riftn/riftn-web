@@ -54,7 +54,7 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
   const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
   // Always fetched while the drawer is open, whatever the skip preference —
   // this is the screen where the marks are the point.
-  const { segments, isLoading, isError, refetch } = useVideoSegments(tokenId, open);
+  const { segments, isLoading, isLoadingError, refetch } = useVideoSegments(tokenId, open);
   const { submit, vote, remove } = useSegmentActions(tokenId);
 
   const [start, setStart] = useState<number | null>(null);
@@ -90,7 +90,7 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
       {/* No overlay dim and no modal lock: the point is to watch the video
           underneath while marking where the sponsor read ends. */}
       <DrawerContent scrollable column glass className="px-4 pb-6">
-        <DrawerHeader className="pl-0 pb-2 text-left">
+        <DrawerHeader className="pl-0 pb-2">
           <DrawerTitle className="text-white text-lg">{_copy("copy.30f4d96b8d72", { defaultValue: "Skippable sections" })}</DrawerTitle>
         </DrawerHeader>
 
@@ -152,7 +152,7 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
         <div className="mt-4">
           {isLoading ? (
             <PageRowsLoading rows={3} className="py-2" />
-          ) : isError && !segments.length ? (
+          ) : isLoadingError && !segments.length ? (
             <LoadFailed onRetry={refetch} />
           ) : segments.length === 0 ? (
             <AppState icon="videos" title={_copy("copy.e5f6facf9cbe", { defaultValue: "Nothing marked on this video yet" })} size="compact" />

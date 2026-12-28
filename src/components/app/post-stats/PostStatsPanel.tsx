@@ -277,13 +277,13 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
 }) {
   const show = (...parts: StatsPart[]) => part === 'all' || parts.includes(part);
   const { t, i18n } = useTranslation();
-  const { data, isLoading, isError } = usePostStats(tokenId);
+  const { data, isLoading } = usePostStats(tokenId);
   // One custom range for Overview and Reach, so switching tabs keeps it.
   const [pickedDays, setPickedDays] = useState<DayWindow | null>(null);
   const best = useQuery({ queryKey: ['post-stats-best-times'], queryFn: getBestTimes, staleTime: 10 * 60_000, retry: false, enabled: part === 'all' || part === 'audience' });
 
   if (isLoading) return <PostStatsLoading />;
-  if (isError || !data) return null;
+  if (!data) return null;
 
   const { reach, engagement, watching, followers, money, usual, hourly } = data;
   const custom = pickedDays ?? defaultCustomDays(data.daily?.days ?? []);
@@ -459,7 +459,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
               const r = asReaction(k);
               const meta = r ? reactionMeta(r) : null;
               return (
-                <span key={k} title={meta?.label ?? k} className="text-xs px-2.5 py-1 rounded-lg bg-white/10 text-white tabular-nums inline-flex items-center gap-1.5">
+                <span key={k} title={meta?.label ?? k} className="text-xs text-white tabular-nums inline-flex items-center gap-1.5">
                   {meta ? <span aria-label={meta.label} className="text-sm leading-none">{meta.emoji}</span> : k}
                   {fmt(n)}
                 </span>

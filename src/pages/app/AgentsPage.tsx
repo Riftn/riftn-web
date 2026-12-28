@@ -1,3 +1,4 @@
+import { shortDay } from '@/lib/short-date';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { askConfirm } from '@/lib/ask';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -78,7 +79,7 @@ export default function AgentsPage() {
   const [activityAgent, setActivityAgent] = useState<string | null>(null);
   const [revealing, setRevealing] = useState(false);
 
-  const { data: agents, isLoading, isError, refetch } = useQuery({
+  const { data: agents, isLoading, isLoadingError, refetch } = useQuery({
     queryKey: ['ai-agents', walletAddress],
     queryFn: async () => {
       if (!walletAddress) return [];
@@ -328,7 +329,7 @@ export default function AgentsPage() {
 
         {/* Create new agent */}
         {isCreating ? (
-          <Card data-kit-section className="bg-white/5 border-white/10">
+          <Card data-kit-section className="rounded-xl border-0 bg-zinc-900">
             <CardHeader>
               <CardTitle className="text-white">{t('agents.newAgent')}</CardTitle>
             </CardHeader>
@@ -340,14 +341,14 @@ export default function AgentsPage() {
                   value={newAgentName}
                   onChange={(e) => setNewAgentName(e.target.value)}
                   placeholder={t('agents.agentNamePlaceholder')}
-                  data-theme-control-surface className="bg-transparent border-white/10 text-white"
+                  className="text-white"
                 />
               </div>
               <div>
                 <label className="text-sm text-white/75 mb-1 block" htmlFor="new-agent-display-name">{t('agents.agentDisplayName')}</label>
                 <Input id="new-agent-display-name" value={newAgentDisplayName} onChange={(e) => setNewAgentDisplayName(e.target.value)}
                   maxLength={100} placeholder={t('agents.agentDisplayNamePlaceholder')}
-                  data-theme-control-surface className="bg-transparent border-white/10 text-white" />
+                  className="text-white" />
               </div>
               <div>
                 <label className="text-sm text-white/60 mb-1 block">{t('agents.agentDescription')}</label>
@@ -355,7 +356,7 @@ export default function AgentsPage() {
                   value={newAgentDescription}
                   onChange={(e) => setNewAgentDescription(e.target.value)}
                   placeholder={t('agents.agentDescriptionPlaceholder')}
-                  data-theme-control-surface className="bg-transparent border-white/10 text-white min-h-[80px]"
+                  className="text-white min-h-[80px]"
                 />
               </div>
               <div className="flex gap-2">
@@ -400,14 +401,14 @@ export default function AgentsPage() {
               <div key={i} data-kit-section className="h-32 theme-skeleton animate-pulse" />
             ))}
           </>
-        ) : isError ? (
+        ) : isLoadingError ? (
           <PageSection><LoadFailed onRetry={refetch} size="section" icon="assistant" /></PageSection>
         ) : agents?.length === 0 ? (
           <PageEmpty icon="assistant" title={t('agents.noAgents')} />
         ) : (
           <>
             {listedAgents?.map((agent) => (
-              <Card key={agent.id} data-kit-section className="border-white/20 bg-black/35 backdrop-blur-xl">
+              <Card key={agent.id} data-kit-section className="rounded-xl border-0 bg-zinc-900">
                 <CardContent className="p-4">
                   <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
                     <Link to={profilePath(encodeURIComponent(agent.name))} aria-label={t('feed.viewProfile', { name: agent.name })} className="flex items-center gap-3 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
@@ -567,7 +568,7 @@ export default function AgentsPage() {
                   {/* Meta info */}
                   <div className="flex items-center justify-between text-xs text-white/40">
                     <span>
-                      {t('agents.created')} {new Date(agent.created_at).toLocaleDateString()}
+                      {t('agents.created')} {shortDay(agent.created_at)}
                     </span>
                     <Button
                       size="sm"

@@ -147,6 +147,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   }
   const [paintingOpen, setPaintingOpen] = useState(false);
   const [filePickerOpen, setFilePickerOpen] = useState(false);
+  const [sellFile, setSellFile] = useState<File | null>(null);
   const [freeImagesTarget, setFreeImagesTarget] = useState<'post' | 'article-cover' | null>(null);
   const articleFreeImagesButton = useRef<HTMLButtonElement | null>(null);
   const [allowLyricSongs, setAllowLyricSongs] = useState(false);
@@ -855,9 +856,29 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
       {isOpen && filePickerOpen && (
         <Suspense fallback={null}>
           <PostFilePicker
-            onClose={() => setFilePickerOpen(false)}
+            first={sellFile}
+            onClose={() => { setFilePickerOpen(false); setSellFile(null); }}
+            onMedia={(file, asFile) => {
+              if (!actions.addFileAsMedia(file)) return false;
+              setFilePickerOpen(false);
+              const video = file.type.startsWith('video/');
+              toast.success(video ? _copy('postFile.asVideo', { defaultValue: 'Added as a video' }) : _copy('postFile.asPhoto', { defaultValue: 'Added as a photo' }), {
+                action: {
+                  label: _copy('postFile.sellInstead', { defaultValue: 'Sell as a file' }),
+                  onClick: () => {
+                    // A photo stays on as the cover of its own file.
+                    if (video) actions.removeMedia(0);
+                    if (asFile) { actions.setPostFile(asFile); return; }
+                    setSellFile(file);
+                    setFilePickerOpen(true);
+                  },
+                },
+              });
+              return true;
+            }}
             onPick={(file) => {
               setFilePickerOpen(false);
+              setSellFile(null);
               // Another file keeps the price already typed.
               actions.setPostFile((was) => ({ ...file, price: was?.price ?? '' }));
             }}
