@@ -355,7 +355,7 @@ export function useStageDubbing(
       toast.success(
         data.paidDhb > 0
           ? i18n.t('dub.paidForMinutes', { amount: data.paidDhb, minutes: data.minutes })
-          : _translateCopy("copy.30ecb796cc14", { defaultValue: "Dubbing session closed." }),
+          : _translateCopy("copy.30ecb796cc14", { defaultValue: "Dubbing was closed." }),
       );
       setBill(null);
     } catch (err) {

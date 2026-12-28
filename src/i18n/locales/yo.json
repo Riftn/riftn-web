@@ -72,7 +72,7 @@
     "copyLink": "Da ìjápọ̀ Riftn Git kọ",
     "linkCopied": "A ti da ìjápọ̀ kọ",
     "share": "Pín",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Ṣàtúnṣe fídíò"
@@ -4306,23 +4306,23 @@
       "title": "Ohun tí àwọn nọ́mbà náà túmọ̀ sí",
       "members": "Gbogbo àkọọ́lẹ̀ lórí Riftn, a kà á lẹ́ẹ̀kan.",
       "visitorsTerm": "Àwọn àlejò",
-      "visitors": "— àwọn àdírẹ́sì IP aláìlẹ́gbẹ́ tí Cloudflare rí ní ọjọ́ náà. Ó sún mọ́ ènìyàn, ṣùgbọ́n kì í ṣe ohun kan náà: ọ́fíìsì kan lórí ìsopọ̀ kan ni a ń kà lẹ́ẹ̀kan, tẹlifóònù tí ó ń yí láàrin wifi àti data alágbèéká ni a ń kà lẹ́ẹ̀mejì.",
+      "visitors": "Àwọn àdírẹ́sì IP aláìlẹ́gbẹ́ tí Cloudflare rí ní ọjọ́ náà. Ó sún mọ́ ènìyàn, ṣùgbọ́n kì í ṣe ohun kan náà: ọ́fíìsì kan lórí ìsopọ̀ kan ni a ń kà lẹ́ẹ̀kan, tẹlifóònù tí ó ń yí láàrin wifi àti data alágbèéká ni a ń kà lẹ́ẹ̀mejì.",
       "pageViewsTerm": "Ìwòye ojú-ìwé",
-      "pageViews": "— àwọn ìbéèrè tí Cloudflare pín gẹ́gẹ́ bí ìkójọ ojú-ìwé, kì í ṣe àwòrán, script tàbí ìpè API.",
+      "pageViews": "Àwọn ìbéèrè tí Cloudflare pín gẹ́gẹ́ bí ìkójọ ojú-ìwé, kì í ṣe àwòrán, script tàbí ìpè API.",
       "botsTerm": "A ti ka àwọn bot mọ́ ọn",
-      "bots": "— ìwọ̀nyí jẹ́ ìṣirò àìtọ́jú ní etí ìsopọ̀, nítorí náà àwọn crawler, olùṣàkíyèsí iṣẹ́ àti àwọn oníbàárà tí a kọ pẹ̀lú script wà nínú wọn. O lè rí wọn fúnra rẹ nínú ìpínyà aṣàwákiri lókè, níbi tí àwọn àkọsílẹ̀ bíi \"Curl\" àti \"Àìmọ̀\" jẹ́ ìrìnàjò aládàáṣiṣẹ́ kì í ṣe ènìyàn. Ó túbọ̀ ń ṣòro láti dá àwọn bot yà sọ́tọ̀ kúrò lára àwọn àlejò ènìyàn. Láìpẹ́, a kò ní lè dá wọn mọ̀ nínú àwọn ìṣirò wọ̀nyí, nítorí náà kò wúlò láti gbìyànjú láti yọ àwọn bot kúrò.",
+      "bots": "Ìwọ̀nyí jẹ́ ìṣirò àìtọ́jú ní etí ìsopọ̀, nítorí náà àwọn crawler, olùṣàkíyèsí iṣẹ́ àti àwọn oníbàárà tí a kọ pẹ̀lú script wà nínú wọn. O lè rí wọn fúnra rẹ nínú ìpínyà aṣàwákiri lókè, níbi tí àwọn àkọsílẹ̀ bíi \"Curl\" àti \"Àìmọ̀\" jẹ́ ìrìnàjò aládàáṣiṣẹ́ kì í ṣe ènìyàn. Ó túbọ̀ ń ṣòro láti dá àwọn bot yà sọ́tọ̀ kúrò lára àwọn àlejò ènìyàn. Láìpẹ́, a kò ní lè dá wọn mọ̀ nínú àwọn ìṣirò wọ̀nyí, nítorí náà kò wúlò láti gbìyànjú láti yọ àwọn bot kúrò.",
       "totalTerm": "Àpapọ̀ àkókò",
-      "total": "— ìwòye ojú-ìwé àti ìbéèrè ń kóra jọ ní gbogbo àkókò náà. A kò ka àwọn àlejò papọ̀ sí \"àpapọ̀ àlejò\" ní mọ̀ọ́mọ̀, nítorí ẹni tí ó wá ní Ajé àti Ìṣẹ́gun yóò jẹ́ kíkà lẹ́ẹ̀mejì.",
+      "total": "Ìwòye ojú-ìwé àti ìbéèrè ń kóra jọ ní gbogbo àkókò náà. A kò ka àwọn àlejò papọ̀ sí \"àpapọ̀ àlejò\" ní mọ̀ọ́mọ̀, nítorí ẹni tí ó wá ní Ajé àti Ìṣẹ́gun yóò jẹ́ kíkà lẹ́ẹ̀mejì.",
       "peakTerm": "Wákàtí / ọjọ́ tí ó kún jùlọ",
-      "peak": "— iye aláìlẹ́gbẹ́ tí ó ga jùlọ nínú àárín kan ṣoṣo ti àkókò náà, fún ìdí kan náà: nọ́mbà ni tí Cloudflare ń wọ̀n ní ti gidi, kì í ṣe èyí tí a kọ́ láti inú àpapọ̀ ìṣirò tí ó ń bò ara wọn.",
+      "peak": "Iye aláìlẹ́gbẹ́ tí ó ga jùlọ nínú àárín kan ṣoṣo ti àkókò náà, fún ìdí kan náà: nọ́mbà ni tí Cloudflare ń wọ̀n ní ti gidi, kì í ṣe èyí tí a kọ́ láti inú àpapọ̀ ìṣirò tí ó ń bò ara wọn.",
       "resolutionTerm": "Data wákàtí dúró ní ọjọ́ 3",
-      "resolution": "— ìdíwọ̀n Cloudflare ni èyí lórí ètò yìí, kì í ṣe àṣàyàn wa: ó ń kọ gbogbo ìbéèrè wákàtí tí ó ju ọjọ́ mẹ́ta lọ. Ìwòye wákàtí 24 àti ọjọ́ 3 jẹ́ ti wákàtí; ọjọ́ 7 sókè jẹ́ ti ojoojúmọ́, kò sì sí ọ̀nà láti ya chart wákàtí fún gbogbo àkókò.",
+      "resolution": "Ìdíwọ̀n Cloudflare ni èyí lórí ètò yìí, kì í ṣe àṣàyàn wa: ó ń kọ gbogbo ìbéèrè wákàtí tí ó ju ọjọ́ mẹ́ta lọ. Ìwòye wákàtí 24 àti ọjọ́ 3 jẹ́ ti wákàtí; ọjọ́ 7 sókè jẹ́ ti ojoojúmọ́, kò sì sí ọ̀nà láti ya chart wákàtí fún gbogbo àkókò.",
       "breakdownTerm": "Àwọn orílẹ̀-èdè àti aṣàwákiri",
-      "breakdown": "— wọ́n ń tẹ̀lé àkókò tí o yàn, ṣùgbọ́n ọjọ́ {{max}} sẹ́yìn nìkan, níwọ̀n bí a ti ń pa ìpínyà ojoojúmọ́ mọ́. Ní àkókò gígùn, chart náà ń bo àkókò tí ó pọ̀ ju àkójọ orílẹ̀-èdè lọ.",
+      "breakdown": "Wọ́n ń tẹ̀lé àkókò tí o yàn, ṣùgbọ́n ọjọ́ {{max}} sẹ́yìn nìkan, níwọ̀n bí a ti ń pa ìpínyà ojoojúmọ́ mọ́. Ní àkókò gígùn, chart náà ń bo àkókò tí ó pọ̀ ju àkójọ orílẹ̀-èdè lọ.",
       "startTerm": "Ìtàn",
-      "start": "— \"gbogbo àkókò\" túmọ̀ sí gbogbo ọjọ́ tí Cloudflare ṣì ń pa mọ́, lónìí ọjọ́ {{days}} láti {{date}}, ọjọ́ tí riftn.com kó lọ sí Cloudflare. Kò sí data etí ìsopọ̀ tí ó ti kọjá láti fihàn, àwọn ọjọ́ àtijọ́ sì ń ṣubú bí Cloudflare ṣe ń mú wọn dàgbà.",
+      "start": "\"gbogbo àkókò\" túmọ̀ sí gbogbo ọjọ́ tí Cloudflare ṣì ń pa mọ́, lónìí ọjọ́ {{days}} láti {{date}}, ọjọ́ tí riftn.com kó lọ sí Cloudflare. Kò sí data etí ìsopọ̀ tí ó ti kọjá láti fihàn, àwọn ọjọ́ àtijọ́ sì ń ṣubú bí Cloudflare ṣe ń mú wọn dàgbà.",
       "estimatedTerm": "Àwọn ọjọ́ tí a fojú bù",
-      "estimated": "— láti {{date}}, a ti fi riftn.com ranṣẹ nípasẹ̀ sérvérà àtúntò kí àwọn nẹ́tìwọ̀n tí kò lè dé Cloudflare ní tààrà. Cloudflare wá rí èyí tó pọ̀ jù lára àwọn àlejò gẹ́gẹ́ bí àdírẹ̀sì kan ti àtẹ̀jíṣẹ́ náà, àkáǹtì rẹ̀ tí ó ṣàrà ọ̀tọ̀ sì ṣubú. Fún àwọn ọjọ́ wọ̀nyẹn àwòrán náà ṣe àfihàn wíwo ojú-ìwé tí ó ní ìlọ́po àwọn àlejò tí ó wọ́pọ̀ lójú-ìwé ti {{days}} àwọn ọjọ́ tó ṣáájú ({{ratio}}%). Àwọn àkíyèsí ojú-ìwé àti àwọn ìbéèrè ṣì ń dáná wò ní tààrà, àkójọ tí Cloudflare kò fọwọ́ kàn sì wà nínú èsì tí ó wà lókè yìí."
+      "estimated": "Láti {{date}}, a ti fi riftn.com ranṣẹ nípasẹ̀ sérvérà àtúntò kí àwọn nẹ́tìwọ̀n tí kò lè dé Cloudflare ní tààrà. Cloudflare wá rí èyí tó pọ̀ jù lára àwọn àlejò gẹ́gẹ́ bí àdírẹ̀sì kan ti àtẹ̀jíṣẹ́ náà, àkáǹtì rẹ̀ tí ó ṣàrà ọ̀tọ̀ sì ṣubú. Fún àwọn ọjọ́ wọ̀nyẹn àwòrán náà ṣe àfihàn wíwo ojú-ìwé tí ó ní ìlọ́po àwọn àlejò tí ó wọ́pọ̀ lójú-ìwé ti {{days}} àwọn ọjọ́ tó ṣáájú ({{ratio}}%). Àwọn àkíyèsí ojú-ìwé àti àwọn ìbéèrè ṣì ń dáná wò ní tààrà, àkójọ tí Cloudflare kò fọwọ́ kàn sì wà nínú èsì tí ó wà lókè yìí."
     },
     "feedback": {
       "title": "Ibalopẹ",
@@ -16376,7 +16376,6 @@
     "2b81be13f577": "Ẹ̀dá tí a ṣẹ̀dá",
     "c2e08169f2db": "Ṣàtúnṣe Ẹ̀dá",
     "fd8c3b1965fd": "Ṣẹ̀dá Ẹ̀dá",
-    "cd03861f0ff8": "slug",
     "f9e5b8d2da95": "Ìwọ nìkan ni ó lè tọ́ka sí ẹ̀dá yìí.",
     "dd0ae7a5cbcf": "Ìpamọ́ àwọn àtúnṣe",
     "a367a9cea7fc": "Ṣẹ̀dá ẹ̀dá",

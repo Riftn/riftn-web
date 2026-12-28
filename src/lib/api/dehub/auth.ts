@@ -157,7 +157,7 @@ export async function authenticateWallet(
     if (errorData.code === ACCOUNT_DELETED_CODE) {
       throw Object.assign(new Error(deletedAccountMessage(errorData.signupAfter)), { code: errorData.code, status: response.status });
     }
-    throw Object.assign(new Error(errorData.message || errorData.error || _translateCopy("copy.93821eb7ce8c", { defaultValue: "Authentication failed" })), { code: errorData.code, status: response.status });
+    throw Object.assign(new Error(errorData.message || errorData.error || _translateCopy("copy.93821eb7ce8c", { defaultValue: "Couldn't sign you in" })), { code: errorData.code, status: response.status });
   }
 
   const data: AuthResponse = await response.json();
@@ -342,7 +342,7 @@ export async function authenticateWithSupabaseSession(
       throw Object.assign(new Error(deletedAccountMessage(errorData.signupAfter as string | undefined)), { code, status: response.status });
     }
     throw new Error(
-      (errorData.message as string) || (errorData.error as string) || _translateCopy("copy.93821eb7ce8c", { defaultValue: "Authentication failed" }),
+      (errorData.message as string) || (errorData.error as string) || _translateCopy("copy.93821eb7ce8c", { defaultValue: "Couldn't sign you in" }),
     );
   }
 

@@ -1303,7 +1303,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
     if (!authLoading && (new URLSearchParams(location.search).get('chat') === 'public' || peekPendingChatLink('public'))) {
       return <Navigate to="/chat?chat=public" replace />;
     }
-    return <AuthGate description={_copy("copy.b38dabfa0639", { defaultValue: "Log in to access your messages and chat with others." })} />;
+    return <AuthGate description={_copy("copy.b38dabfa0639", { defaultValue: "Sign in to see your messages." })} />;
   }
 
   // If Public Chat is open, show full-screen chat

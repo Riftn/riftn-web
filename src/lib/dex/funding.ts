@@ -226,7 +226,7 @@ async function fundAndMintSequential(order: FundedOrder, progress: (stage: Fundi
     swapped(tx.hash);
     progress('swapConfirm');
     const receipt = await readWithTimeout(tx.wait(), 'Swap confirmation; use Resume to continue once it lands', 180000);
-    if (receipt.status !== 1) throw Object.assign(new Error(_translateCopy("copy.46b32278bdc1", { defaultValue: "The swap reverted. Nothing was spent." })), { code: 'DEX_REVERTED' });
+    if (receipt.status !== 1) throw Object.assign(new Error(_translateCopy("copy.46b32278bdc1", { defaultValue: "The swap didn't go through. Nothing was spent." })), { code: 'DEX_REVERTED' });
   }
   if (quote.asset.symbol !== 'USDC') {
     // A confirmed swap is not yet a visible balance on a load-balanced RPC.

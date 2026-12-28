@@ -733,15 +733,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setWagmiAuthIntentState(prev => (prev === value ? !prev : value));
   }, []);
 
-  // Safari can suspend the WalletConnect transport during the Trust handoff.
-  // Resume only this explicit attempt, and only if Trust already authorized it.
+  // Safari can suspend the WalletConnect transport during the Trust or SafePal handoff.
+  // Resume only this explicit attempt, and only if the wallet already authorized it.
   useEffect(() => {
-    if (isWagmiConnected || wagmiAuthIntentWalletRef.current !== 'trust') return;
+    const wallet = wagmiAuthIntentWalletRef.current;
+    if (isWagmiConnected || (wallet !== 'trust' && wallet !== 'safepal')) return;
     let disposed = false;
     let busy = false;
     let timers: number[] = [];
     const active = () => !disposed && !document.hidden && !connectionAbortedRef.current &&
-      wagmiAuthIntentRef.current && wagmiAuthIntentWalletRef.current === 'trust';
+      wagmiAuthIntentRef.current && wagmiAuthIntentWalletRef.current === wallet;
     const resume = async () => {
       if (!active() || busy) return;
       busy = true;
@@ -750,9 +751,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           import('@/lib/wagmi'), import('@wagmi/core'),
         ]);
         if (!active() || getAccount(wagmiConfig).isConnected) return;
-        const trust = wagmiConfig.connectors.find(c => connectorMatchesWallet(c, 'trust') && (c.id === 'trust' || c.id === 'trustWallet' || c.id === 'walletConnect'));
-        if (!trust || !(await trust.isAuthorized()) || !active() || getAccount(wagmiConfig).isConnected) return;
-        await reconnect(wagmiConfig, { connectors: [trust] });
+        const tapped = wagmiConfig.connectors.find(c => connectorMatchesWallet(c, wallet) && (c.id === wallet || c.id === 'trustWallet' || c.id === 'walletConnect'));
+        if (!tapped || !(await tapped.isAuthorized()) || !active() || getAccount(wagmiConfig).isConnected) return;
+        await reconnect(wagmiConfig, { connectors: [tapped] });
       } catch {
         // The original WalletConnect request can still settle normally.
       } finally {
@@ -1145,7 +1146,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
       const { data: sessionData } = await supabase.auth.getSession();
       if (sessionData?.session?.user?.id !== userId) {
-        throw new AuthCopyError(_translateCopy("copy.de1ad7135e96", { defaultValue: "Your sign-in session expired. Sign in again." }));
+        throw new AuthCopyError(_translateCopy("copy.de1ad7135e96", { defaultValue: "You were signed out. Sign in again." }));
       }
       const silentKey = await makeSilentSignupWallet(userId);
       if (silentKey) {
@@ -2224,7 +2225,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // it) landing on a different address really is the silent switch this
       // guard was written for — refuse it.
       if (trigger !== 'user') {
-        throw new AuthCopyError(_translateCopy("copy.f3a63bfd3d49", { defaultValue: "Wallet address changed during session refresh. Sign in again." }));
+        throw new AuthCopyError(_translateCopy("copy.f3a63bfd3d49", { defaultValue: "Your wallet changed. Sign in again." }));
       }
       // A deliberate sign-in as a different wallet, just not through Settings →
       // Add profile. Nothing about it is silent, and refusing it was what sent
@@ -2687,7 +2688,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     // Address guard: prevent silent account switch during session refresh
     if (!requiredWalletRotationRef.current && walletAddress && walletAddress.toLowerCase() !== address.toLowerCase()) {
-      throw new AuthCopyError(_translateCopy("copy.f3a63bfd3d49", { defaultValue: "Wallet address changed during session refresh. Sign in again." }));
+      throw new AuthCopyError(_translateCopy("copy.f3a63bfd3d49", { defaultValue: "Your wallet changed. Sign in again." }));
     }
 
     const meta = await getSupabaseAuthMeta();
@@ -2973,7 +2974,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Same wording as every other path — the generic title here read as a
       // transient failure over a message explaining a permanent one.
       if (!reportWalletSignupBlocked(err)) {
-        toast.error(authErrorText(err, _translateCopy("copy.93821eb7ce8c", { defaultValue: "Authentication failed" })), { id: toastId });
+        toast.error(authErrorText(err, _translateCopy("copy.93821eb7ce8c", { defaultValue: "Couldn't sign you in" })), { id: toastId });
       }
       throw err;
     } finally {
@@ -2990,7 +2991,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     authLogger.trace?.('identity-start');
     const supaProvider = mapSocialProvider(provider);
     if (!supaProvider) {
-      toast.error(_translateCopy("copy.10fb79ab37be", { defaultValue: "{{value1}} login is not available. Use email or another provider.", value1: provider }));
+      toast.error(_translateCopy("copy.10fb79ab37be", { defaultValue: "{{value1}} sign-in isn't available. Use your email or another way.", value1: provider }));
       return;
     }
 
@@ -3108,7 +3109,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error: any) {
       console.error('OTP verification error:', error);
       authLogger.trace?.('otp-verify-error', { reason: error?.message, code: error?.code });
-      throw new AuthCopyError(authErrorText(error, _translateCopy("copy.d0a5eff9cf29", { defaultValue: "Invalid code. Try again." })));
+      throw new AuthCopyError(authErrorText(error, _translateCopy("copy.d0a5eff9cf29", { defaultValue: "That code doesn't work. Try again." })));
     } finally {
       supaLoginHandledRef.current = false;
       setIsConnecting(false);
@@ -3199,7 +3200,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (error: any) {
       console.error('Phone OTP verification error:', error);
       authLogger.trace?.('otp-verify-error', { reason: error?.message, code: error?.code });
-      throw new AuthCopyError(authErrorText(error, _translateCopy("copy.d0a5eff9cf29", { defaultValue: "Invalid code. Try again." })));
+      throw new AuthCopyError(authErrorText(error, _translateCopy("copy.d0a5eff9cf29", { defaultValue: "That code doesn't work. Try again." })));
     } finally {
       supaLoginHandledRef.current = false;
       setIsConnecting(false);
@@ -3306,7 +3307,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     try {
       const config = await fetchTelegramLoginConfig();
       if (!config.enabled || !config.botId) {
-        toast.error(i18n.t('toasts.telegram_unavailable', 'Telegram login is not available right now. Use another option.'));
+        toast.error(i18n.t('toasts.telegram_unavailable', "Telegram sign-in isn't available right now. Use another way."));
         setIsConnecting(false);
         return false;
       }
@@ -3405,6 +3406,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // falls back to an exact id match for those.
       let connector = liveConnectors.find(c => connectorMatchesWallet(c, wallet));
 
+      // Found after the curated list was made: its own announcement is the one to open.
+      if (wallet === 'safepal') {
+        connector = liveConnectors.find(c => connectorMatchesWallet(c, wallet) && c.type === 'injected') ?? connector;
+      }
+
       if (wallet === 'metamask' && isWalletInAppBrowser() && getWalletBrowserName() === 'MetaMask') {
         connector = liveConnectors.find(c => c.id === 'injected') ?? connector;
       }
@@ -3484,7 +3490,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (rejected) {
         toast.error(_copy("copy.4c0120c3c78f", { defaultValue: "Connection rejected" }));
       } else {
-        const names: Record<string, string> = { metamask: 'MetaMask', phantom: 'Phantom', trust: 'Trust Wallet' };
+        const names: Record<string, string> = { metamask: 'MetaMask', phantom: 'Phantom', trust: 'Trust Wallet', safepal: 'SafePal' };
         const discovered = connectors.find(c => c.id === wallet)?.name;
         toast.error(_translateCopy("copy.374b35677d82", { defaultValue: "Couldn't connect to {{value1}}. Try again.", value1: names[wallet] || discovered || wallet }));
       }
@@ -3797,14 +3803,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (authRecoveryInFlight.current) return;
       authRecoveryInFlight.current = true;
 
-      const toastId = toast.loading(_copy("copy.8430e6a7cb5c", { defaultValue: "Session expired. Restoring…" }));
+      const toastId = toast.loading(_copy("copy.8430e6a7cb5c", { defaultValue: "Signing you back in…" }));
       try {
         // force: we are here because the server rejected a request, so the
         // local expiry arithmetic cannot be trusted to decide whether to try.
         const recovered = await stableCallbacks.refreshSession(true);
         toast.dismiss(toastId);
         if (recovered) {
-          toast.success(_copy("copy.c914f0483c5a", { defaultValue: "Session restored. Try again." }));
+          toast.success(_copy("copy.c914f0483c5a", { defaultValue: "You're signed in again. Try again." }));
         } else {
           // Bring React in line with storage — but ONLY when the credentials
           // are genuinely gone. clearAuthSession runs down in the transport
@@ -3821,7 +3827,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           localStorage.removeItem('dehub_user');
           setUser(null);
           setWalletAddress(null);
-          toast.error(_copy("copy.e5ee1e7e84aa", { defaultValue: "Session expired" }), {
+          toast.error(_copy("copy.e5ee1e7e84aa", { defaultValue: "You were signed out" }), {
             description: _copy("copy.6660f63e06ce", { defaultValue: "Sign in again to continue" }),
             action: { label: _copy("copy.bfd402b2f6f3", { defaultValue: "Sign in" }), onClick: () => stableCallbacks.openLoginModal() },
             duration: 8000,

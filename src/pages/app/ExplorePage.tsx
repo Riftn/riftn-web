@@ -969,7 +969,7 @@ export default function ExplorePage() {
                 {!isDebouncingSearch && isResolvingContract && (
                   <div className="flex items-center gap-2 py-2 text-sm text-muted-foreground">
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>{_copy("copy.614d15e703a1", { defaultValue: "Resolving contract address…" })}</span>
+                    <span>{_copy("copy.614d15e703a1", { defaultValue: "Looking up the token…" })}</span>
                   </div>
                 )}
 

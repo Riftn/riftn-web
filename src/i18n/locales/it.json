@@ -72,7 +72,7 @@
     "copyLink": "Copia il link Git di Riftn",
     "linkCopied": "Link copiato",
     "share": "Condividi",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Modifica video"
@@ -4349,23 +4349,23 @@
       "title": "Cosa significano i numeri",
       "members": "Ogni account su Riftn, contato una volta.",
       "visitorsTerm": "Visitatori",
-      "visitors": "— indirizzi IP unici visti da Cloudflare quel giorno. Vicino alle persone, ma non identico: un ufficio su una sola connessione conta una volta, e un telefono che passa dal wifi ai dati conta due volte.",
+      "visitors": "Indirizzi IP unici visti da Cloudflare quel giorno. Vicino alle persone, ma non identico: un ufficio su una sola connessione conta una volta, e un telefono che passa dal wifi ai dati conta due volte.",
       "pageViewsTerm": "Pagine viste",
-      "pageViews": "— richieste che Cloudflare classifica come caricamenti di pagina, anziché immagini, script o chiamate API.",
+      "pageViews": "Richieste che Cloudflare classifica come caricamenti di pagina, anziché immagini, script o chiamate API.",
       "botsTerm": "I bot sono inclusi",
-      "bots": "— sono conteggi grezzi dell'edge, quindi comprendono crawler, monitor di uptime e client automatizzati. Puoi vederli tu stesso nella ripartizione per browser qui sopra, dove voci come «Curl» e «Sconosciuto» sono traffico automatizzato e non persone. È sempre più difficile distinguere i bot dai visitatori umani e presto saranno indistinguibili in queste statistiche, quindi non ha senso cercare di filtrarli.",
+      "bots": "Sono conteggi grezzi dell'edge, quindi comprendono crawler, monitor di uptime e client automatizzati. Puoi vederli tu stesso nella ripartizione per browser qui sopra, dove voci come «Curl» e «Sconosciuto» sono traffico automatizzato e non persone. È sempre più difficile distinguere i bot dai visitatori umani e presto saranno indistinguibili in queste statistiche, quindi non ha senso cercare di filtrarli.",
       "totalTerm": "Totali dell'intervallo",
-      "total": "— pagine viste e richieste si sommano lungo l'intervallo. I visitatori deliberatamente non vengono sommati in un «totale visitatori», perché chi è passato lunedì e martedì verrebbe contato due volte.",
+      "total": "Pagine viste e richieste si sommano lungo l'intervallo. I visitatori deliberatamente non vengono sommati in un «totale visitatori», perché chi è passato lunedì e martedì verrebbe contato due volte.",
       "peakTerm": "Ora / giorno di punta",
-      "peak": "— il conteggio unico più alto in un singolo intervallo del periodo, per lo stesso motivo: è una cifra che Cloudflare misura davvero, non una costruita sommando conteggi che si sovrappongono.",
+      "peak": "Il conteggio unico più alto in un singolo intervallo del periodo, per lo stesso motivo: è una cifra che Cloudflare misura davvero, non una costruita sommando conteggi che si sovrappongono.",
       "resolutionTerm": "L'orario si ferma a 3 giorni",
-      "resolution": "— è il limite di Cloudflare su questo piano, non una scelta: rifiuta qualsiasi query oraria più ampia di tre giorni. Le viste 24 ore e 3 giorni sono orarie; da 7 giorni in su sono giornaliere, e non c'è modo di tracciare un grafico orario su tutto il periodo.",
+      "resolution": "È il limite di Cloudflare su questo piano, non una scelta: rifiuta qualsiasi query oraria più ampia di tre giorni. Le viste 24 ore e 3 giorni sono orarie; da 7 giorni in su sono giornaliere, e non c'è modo di tracciare un grafico orario su tutto il periodo.",
       "breakdownTerm": "Paesi e browser",
-      "breakdown": "— seguono l'intervallo che scegli, ma solo fino a {{max}} giorni indietro, il limite di conservazione della ripartizione giornaliera. Su intervalli più lunghi il grafico copre più tempo dell'elenco dei paesi.",
+      "breakdown": "Seguono l'intervallo che scegli, ma solo fino a {{max}} giorni indietro, il limite di conservazione della ripartizione giornaliera. Su intervalli più lunghi il grafico copre più tempo dell'elenco dei paesi.",
       "startTerm": "Cronologia",
-      "start": "— «tutto il periodo» significa ogni giorno che Cloudflare conserva ancora, oggi {{days}} giorni a partire dal {{date}}, il giorno in cui riftn.com è passato su Cloudflare. Non ci sono dati edge precedenti da mostrare, e i giorni più vecchi spariscono man mano che Cloudflare li fa scadere.",
+      "start": "«tutto il periodo» significa ogni giorno che Cloudflare conserva ancora, oggi {{days}} giorni a partire dal {{date}}, il giorno in cui riftn.com è passato su Cloudflare. Non ci sono dati edge precedenti da mostrare, e i giorni più vecchi spariscono man mano che Cloudflare li fa scadere.",
       "estimatedTerm": "Giorni stimati",
-      "estimated": "— dal {{date}}, riftn.com è stato servito attraverso un server di inoltro in modo che le reti che non possono raggiungere direttamente Cloudflare carichino ancora il sito. Cloudflare vede quindi la maggior parte dei visitatori come l'unico indirizzo del relè e il suo conteggio univoco crolla. Per quei giorni il grafico mostra le visualizzazioni di pagina misurate moltiplicate per il tipico rapporto visitatori-per-pagina-vista dei {{days}} giorni prima ({{ratio}}%). Le visualizzazioni di pagina e le richieste vengono ancora misurate direttamente e il conteggio intatto di Cloudflare è nella risposta grezza collegata sopra."
+      "estimated": "Dal {{date}}, riftn.com è stato servito attraverso un server di inoltro in modo che le reti che non possono raggiungere direttamente Cloudflare carichino ancora il sito. Cloudflare vede quindi la maggior parte dei visitatori come l'unico indirizzo del relè e il suo conteggio univoco crolla. Per quei giorni il grafico mostra le visualizzazioni di pagina misurate moltiplicate per il tipico rapporto visitatori-per-pagina-vista dei {{days}} giorni prima ({{ratio}}%). Le visualizzazioni di pagina e le richieste vengono ancora misurate direttamente e il conteggio intatto di Cloudflare è nella risposta grezza collegata sopra."
     },
     "feedback": {
       "title": "Feedback",
@@ -16425,7 +16425,6 @@
     "2b81be13f577": "Personaggio creato",
     "c2e08169f2db": "Modifica carattere",
     "fd8c3b1965fd": "Crea personaggio",
-    "cd03861f0ff8": "slug",
     "f9e5b8d2da95": "Solo tu puoi fare riferimento a questo personaggio.",
     "dd0ae7a5cbcf": "Salva modifiche",
     "a367a9cea7fc": "Crea personaggio",

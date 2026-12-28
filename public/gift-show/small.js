@@ -88,7 +88,7 @@ const fetchArt = (name, path) => new Promise((resolve) => {
 
 /** Only what gift `key` needs: a post sends one now and then, a live sends them all night. */
 function loadOne(key, live = false) {
-  if (key === 'applause' && live) return ART.crowd ? Promise.resolve() : fetchArt('crowd', `small/applause-crowd.webp?v=${ART_V}`);
+  if (key === 'applause' && live) return ART.crowd ? Promise.resolve() : fetchArt('crowd', `small/applause-crowd.webp?v=5`);
   const need = [[key, giftPicture(key)]];
   if (key === 'rose') need.push(['petal', `small/petal.webp?v=${ART_V}`]);
   if (TURNS[key]) need.push([`${key}-turn`, `small/${key}-turn.webp?v=${ART_V}`]);
@@ -485,17 +485,6 @@ function crowdSheets() {
     const g = canvas.getContext('2d');
     g.drawImage(ART.crowd, 0, 0);
     if (shade) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = shade; g.fillRect(0, 0, width, height); }
-    g.globalCompositeOperation = 'destination-in';
-    // Four rows, four fades: one long gradient, so nothing is wiped twice.
-    const fade = g.createLinearGradient(0, 0, 0, height);
-    for (let i = 0; i < ARM_ROWS; i++) {
-      fade.addColorStop(i / ARM_ROWS, '#000');
-      fade.addColorStop((i + 0.7) / ARM_ROWS, '#000');
-      fade.addColorStop((i + 0.99) / ARM_ROWS, 'rgba(0,0,0,0)');
-      fade.addColorStop((i + 1) / ARM_ROWS, 'rgba(0,0,0,0)');
-    }
-    g.fillStyle = fade;
-    g.fillRect(0, 0, width, height);
     return canvas;
   };
   return (crowd = { from: ART.crowd, front: paint(null), back: paint('rgba(38,16,66,.27)'), cw: width / ACROSS, ch: cell });
@@ -510,9 +499,10 @@ function drawCrowd(ctx, t, { w, h }, seed) {
   const sheets = crowdSheets();
   const tall = h > w;
   const out = 1 - soft((t - (CROWD_S - 0.55)) / 0.5);
-  // A pair of arms, sleeves included, and how high the front row reaches.
+  // A pair of gloves (they end at the cuff, the rest of the cell is empty), and
+  // how high the front row reaches.
   const arm = clamp(Math.min(w * 0.5, h * 0.42), 84, 250);
-  const top = h * (tall ? 0.74 : 0.99) - arm * (tall ? 0.72 : 0.8);
+  const top = h * (tall ? 0.74 : 0.99) - arm * (tall ? 0.6 : 0.64);
   const k = arm / 200;
 
   // Warm light coming up from under them.

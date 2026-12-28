@@ -73,7 +73,7 @@ export default function BuilderPage() {
   const pictureEdge = isLight ? 'border-[rgba(0,0,0,0.12)]' : 'border-[rgba(255,255,255,0.12)]';
 
   return (
-    <div className="relative z-[1] flex min-h-[100dvh] flex-col bg-[#000]" data-builder-surface data-builder-backdrop data-glass-page data-theme-page-surface>
+    <div className="relative z-[1] flex h-[100dvh] flex-col bg-[#000]" data-builder-surface data-builder-backdrop data-glass-page data-theme-page-surface>
       <SEOHead
         title={t('copy.6da423db4ed2', { defaultValue: 'Builder: Build Apps with AI on Riftn' })}
         description={t('copy.001cab7d69a2', { defaultValue: 'Tell @assistant what you want in your Riftn messages. It builds the app, hosts it and sends you a link anyone can open.' })}
@@ -81,9 +81,9 @@ export default function BuilderPage() {
         image="https://riftn.com/og/builder.jpg"
       />
 
-      <header className="flex items-center justify-between p-4 sm:p-5">
+      <header className="flex shrink-0 items-center justify-between p-4 sm:p-5">
         <div className="flex items-center gap-2.5">
-          <img src={dehubIcon} alt="" className="h-7 w-7 object-contain" />
+          <img src={dehubIcon} alt="" className={cn('h-7 w-7 object-contain', isLight && 'invert')} />
           <span className={cn('text-[20px] font-bold tracking-tight', ink)}>{t('copy.090940e73258', { defaultValue: 'Builder' })}</span>
         </div>
         <Button type="button" variant="secondary" size="icon" onClick={() => navigate('/app')} aria-label={t('common.close')} className="h-11 w-11 rounded-xl">
@@ -91,7 +91,9 @@ export default function BuilderPage() {
         </Button>
       </header>
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-8 pt-2 sm:px-5 sm:pt-6">
+      {/* The page scrolls above the box, so no line of it shows under or behind it. */}
+      <div className="min-h-0 flex-1 overflow-y-auto">
+      <main className="mx-auto w-full max-w-5xl px-4 pb-4 pt-2 sm:px-5 sm:pt-6">
         <div data-scene-pane={scenic || undefined}>
           <h1 className={cn('text-[26px] font-bold leading-tight tracking-tight sm:text-[32px]', ink)}>{t('builder.studioTitle')}</h1>
           <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0 [&::-webkit-scrollbar]:hidden">
@@ -156,10 +158,10 @@ export default function BuilderPage() {
           </div>
         )}
       </main>
+      </div>
 
       <div
-        className="sticky bottom-0 z-[2] mx-auto w-full max-w-5xl px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-4 sm:px-5"
-        style={scenic ? undefined : { background: `linear-gradient(transparent, ${isLight ? 'var(--sl-page, #fff)' : '#000'} 24px)` }}
+        className="mx-auto w-full max-w-5xl shrink-0 px-3 pb-[max(12px,env(safe-area-inset-bottom))] pt-2 sm:px-5"
       >
         <BuilderComposer
           inputRef={inputRef}

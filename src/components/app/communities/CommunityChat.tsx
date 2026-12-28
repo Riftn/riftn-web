@@ -997,7 +997,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
         if (error) throw error;
       } catch (err: any) {
         console.error('[CommunityChat] AI Admin error:', err);
-        toast.error(err?.message || _copy("copy.b49ffce28586", { defaultValue: "AI Admin failed to respond" }));
+        toast.error(err?.message || _copy("copy.b49ffce28586", { defaultValue: "AI Admin didn't answer" }));
       } finally {
         setAdminThinking(false);
       }

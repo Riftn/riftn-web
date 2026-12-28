@@ -67,7 +67,7 @@ export class WhipHttpError extends Error {
   readonly bodySnippet: string;
 
   constructor(status: number, requestedUrl: string, finalUrl: string, contentType: string, bodySnippet: string) {
-    super(_translateCopy('copy.ab8f2c351837', { defaultValue: 'Streaming server rejected the broadcast (HTTP {{value1}}).', value1: status }));
+    super(_translateCopy('copy.ab8f2c351837', { defaultValue: 'The stream was refused ({{value1}}). Try again.', value1: status }));
     this.name = 'WhipHttpError';
     this.status = status;
     this.requestedUrl = requestedUrl;
@@ -687,7 +687,7 @@ export async function publishToWhip({
           emit('reconnecting');
           break;
         case 'failed':
-          emit('failed', _translateCopy('copy.3bda4a262f4c', { defaultValue: 'The connection to the streaming server was lost.' }));
+          emit('failed', _translateCopy('copy.3bda4a262f4c', { defaultValue: 'The connection to the stream was lost.' }));
           break;
         default:
           break;
@@ -732,7 +732,7 @@ export async function publishToWhip({
     }
 
     const answer = await response.text();
-    if (!answer.trim()) throw new Error(_translateCopy('copy.885f1ac84a0c', { defaultValue: 'Streaming server returned an empty answer.' }));
+    if (!answer.trim()) throw new Error(_translateCopy('copy.885f1ac84a0c', { defaultValue: "The stream didn't start. Try again." }));
 
     // Resolve against response.url so a relative Location lands on the
     // regional catalyst we were redirected to, not on livepeer.studio.

@@ -245,7 +245,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
               <Button onClick={compact ? this.handleReset : () => window.location.reload()} variant="glass" size="sm">
                 <TranslationText name="copy.d8b8392e2c54" fallback={"Try again"} />
               </Button>
-              <Button onClick={this.handleGoHome} variant="glass" size="sm">
+              <Button onClick={this.handleGoHome} quiet variant="glass" size="sm">
                 <TranslationText name="copy.3a78695388b3" fallback={"Home"} />
               </Button>
             </div>

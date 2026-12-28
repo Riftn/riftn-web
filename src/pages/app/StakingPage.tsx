@@ -425,7 +425,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
           async () => { await Promise.all([refetchUser(), queryClient.invalidateQueries({ queryKey: ['dhb-staked', attempt.wallet.toLowerCase()] }), queryClient.invalidateQueries({ queryKey: ['wallet-tokens'] })]); },
         ).catch(() => {});
       } else {
-        toast.error(t('toasts.transaction_reverted'), { description: _copy("copy.6e39c3cc12e5", { defaultValue: "The blockchain confirmed this transaction reverted." }) });
+        toast.error(t('toasts.transaction_reverted'), { description: _copy("copy.6e39c3cc12e5", { defaultValue: "It didn't go through. Your tokens didn't move." }) });
       }
     } finally { checkingStake.current = false; }
   };
@@ -995,7 +995,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
                     });
                     if (error) throw error;
                     if (data?.newRecords > 0) {
-                      toast.success(`Found ${data.newRecords} new deposit${data.newRecords > 1 ? 's' : ''} on-chain`);
+                      toast.success(_copy('staking.foundNewDeposits', { total: formatCount(data.newRecords), defaultValue: 'New deposits found: {{total}}' }));
                       await fetchDeposits();
                     } else {
                       toast.success(_copy("copy.7082f2b3815d", { defaultValue: "Deposits are up to date" }));
@@ -1008,7 +1008,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
                 }}
                 disabled={syncingDeposits}
                 className="p-1.5 rounded-lg text-white/30 hover:text-white/60 hover:bg-white/5 transition-colors disabled:opacity-50"
-                title={_copy("copy.5b5a9671e539", { defaultValue: "Scan on-chain for missing deposits" })}
+                title={_copy("copy.5b5a9671e539", { defaultValue: "Look for missing deposits" })}
               >
                 <RefreshCw className={cn("w-3.5 h-3.5", syncingDeposits && "animate-spin")} />
               </button>

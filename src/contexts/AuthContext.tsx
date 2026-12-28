@@ -17,7 +17,7 @@ import type { DeHubUser } from '@/lib/api/dehub';
 import type { WalletBackup } from '@/lib/wallet-core/export';
 
 export type SocialProvider = 'google' | 'twitter' | 'telegram' | 'apple' | 'discord' | 'github';
-export type WalletProvider = 'metamask' | 'phantom' | 'trust';
+export type WalletProvider = 'metamask' | 'phantom' | 'trust' | 'safepal';
 
 /**
  * Smart-wallet setup phase (social/email logins only):

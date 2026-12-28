@@ -239,7 +239,7 @@ export function GrowthOverview({ stats }: { stats: UserStats }) {
         )}
       </div>
 
-      
+      <div data-on-scene data-scene-pane="bar" className="space-y-2">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-1 text-sm text-zinc-300">
         <a className="underline" href="/app/explore#new-members">{t('statsGrowth.meetNew')}</a>
         <a className="underline" href="/app/explore">{t('statsGrowth.discover')}</a>
@@ -248,6 +248,7 @@ export function GrowthOverview({ stats }: { stats: UserStats }) {
         <button type="button" className="underline" onClick={() => download(stats, false)}>{t('statsGrowth.json')}</button>
       </div>
       <p className="px-1 text-[11px] text-zinc-500">{t('statsGrowth.snapshotFooter', { time: snapshotTime })}</p>
+      </div>
     </>
   );
 }

@@ -87,7 +87,7 @@ export function useDmSettings() {
   // Update DM status (who can message)
   const updateMutation = useMutation({
     mutationFn: async (payload: { status: string; action: string }) => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       await apiCall<any>(`/api/dm/user-status/${walletAddress.toLowerCase()}`, {
         method: 'POST',
         body: payload,
@@ -106,7 +106,7 @@ export function useDmSettings() {
   // Update fee — API requires status+action in every POST. Include current DM access state.
   const updateFeeMutation = useMutation({
     mutationFn: async (fee: number) => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const payload = toStatusPayload(whoCanMessage);
       await apiCall<any>(`/api/dm/user-status/${walletAddress.toLowerCase()}`, {
         method: 'POST',
@@ -127,7 +127,7 @@ export function useDmSettings() {
   // Only "who can call me": the DM switches are left as they are.
   const updateCallsMutation = useMutation({
     mutationFn: async (callsFrom: WhoCanCall) => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       await apiCall<any>(`/api/dm/user-status/${walletAddress.toLowerCase()}`, {
         method: 'POST',
         body: { callsFrom },

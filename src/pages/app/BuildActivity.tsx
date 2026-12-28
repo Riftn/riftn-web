@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { fitImage } from '@/lib/media-url';
 import { useActivity, contributionGrid, breakdown, type Activity } from './useActivity';
@@ -29,7 +30,7 @@ export function BuildActivity({ preview = false }: { preview?: boolean }) {
         ))}
       </div>
       {p && grid ? <>
-        <button type="button" className="mb-3 text-zinc-400" onClick={() => a.open(null)}>{a.code ? t('buildActivity.allContributors') : t('buildActivity.allBuilders')}</button>
+        <button type="button" className="mb-3 flex items-center gap-1.5 text-zinc-400" onClick={() => a.open(null)}><ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />{a.code ? t('buildActivity.allContributors') : t('buildActivity.allBuilders')}</button>
         <h2 className="flex items-center gap-2 font-semibold"><Portrait person={p} />{p.name} · {units(p.total)}</h2>
         <p className="my-2 text-xs text-zinc-400">{breakdown(p, t)}</p>
         <div className="flex items-center justify-between">

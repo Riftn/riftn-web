@@ -72,7 +72,7 @@
     "copyLink": "Riftn Git tupanata kopiy",
     "linkCopied": "Tupanakuyqa kopiasqañam",
     "share": "Rakiy",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Videota tikray"
@@ -4336,23 +4336,23 @@
       "title": "Imatam yupaykuna niyta munan",
       "members": "Riftnpi sapa cuenta, huk kutillata yupasqa.",
       "visitorsTerm": "Watukuqkuna",
-      "visitors": "— chay punchaw Cloudflare rikusqan huk kaq IP dirección-kuna. Runakunaman qayllam, ichaqa mana kikinchu: huk oficina huk t'inkiywan huk kutillata yupakun, huk celularñataq wifi, datos entre puriqtinqa iskay kutita yupakun.",
+      "visitors": "Chay punchaw Cloudflare rikusqan huk kaq IP dirección-kuna. Runakunaman qayllam, ichaqa mana kikinchu: huk oficina huk t'inkiywan huk kutillata yupakun, huk celularñataq wifi, datos entre puriqtinqa iskay kutita yupakun.",
       "pageViewsTerm": "P'anqa qhawariykuna",
-      "pageViews": "— Cloudflare p'anqa qhawariy hina churasqan mañakuykuna, mana rikchakuna, script-kuna icha API waqyaykuna hinachu.",
+      "pageViews": "Cloudflare p'anqa qhawariy hina churasqan mañakuykuna, mana rikchakuna, script-kuna icha API waqyaykuna hinachu.",
       "botsTerm": "Botskuna yaykusqan kachkan",
-      "bots": "— kaykunaqa ch'usaq 'edge' yupaykunam, chayrayku crawlers, uptime monitors, script kliente-kunapas kaypi kanku. Kikiykipa rikuyta atinki hawapi kaq browser t'aqasqapi, maypichus \"Curl\" hina \"Unknown\" hina qillqasqakunaqa mana runakunachu, ashka kachkan kikinmanta puriq tráficom. Bots-kunata runa watukuqkunamanta rakiyqa aswan sasaña kachkan. Pisi tiempomanta kay yupaykunapi mana rakiyta atisunñachu, chayrayku paykunata anchhuchiyta munayqa mana imapaqpas allinchu.",
+      "bots": "Kaykunaqa ch'usaq 'edge' yupaykunam, chayrayku crawlers, uptime monitors, script kliente-kunapas kaypi kanku. Kikiykipa rikuyta atinki hawapi kaq browser t'aqasqapi, maypichus \"Curl\" hina \"Unknown\" hina qillqasqakunaqa mana runakunachu, ashka kachkan kikinmanta puriq tráficom. Bots-kunata runa watukuqkunamanta rakiyqa aswan sasaña kachkan. Pisi tiempomanta kay yupaykunapi mana rakiyta atisunñachu, chayrayku paykunata anchhuchiyta munayqa mana imapaqpas allinchu.",
       "totalTerm": "Pachapa llapan yupaynin",
-      "total": "— p'anqa qhawariykuna, mañakuykunapas pacha ukhupi huñusqa yupakunku. Watukuqkuna yupaykunataq mana huñunchu 'llapan watukuqkuna' hina, imaraykuchus lunes, martes p'unchawpi kaq runaqa iskay kutita yupasqa kanman.",
+      "total": "P'anqa qhawariykuna, mañakuykunapas pacha ukhupi huñusqa yupakunku. Watukuqkuna yupaykunataq mana huñunchu 'llapan watukuqkuna' hina, imaraykuchus lunes, martes p'unchawpi kaq runaqa iskay kutita yupasqa kanman.",
       "peakTerm": "Aswan llamk'aysapa ura / punchaw",
-      "peak": "— pachapi huk huntachiy ukhullapi aswan hatun huk kaq yupay, kaqllaraykum: Cloudflare kikin tupusqan yupaymi, mana tupasqa yupaykunata yapaspa ruwasqachu.",
+      "peak": "Pachapi huk huntachiy ukhullapi aswan hatun huk kaq yupay, kaqllaraykum: Cloudflare kikin tupusqan yupaymi, mana tupasqa yupaykunata yapaspa ruwasqachu.",
       "resolutionTerm": "Ura-ura kimsa punchawpi tukun",
-      "resolution": "— chayqa Cloudflare-pa kay planninpi saynin kaqmi, mana akllasqachu: kimsa punchawmanta aswan hatun ura-ura tapuykunata mana chaskinchu. 24 ura, 3 punchaw qhawariykunaqa ura-uram; 7 punchawmanta hukkaqkunataq punchaw-punchawm, mana atikunchu ura-ura gráficota llapan pachapaq ruwayta.",
+      "resolution": "Chayqa Cloudflare-pa kay planninpi saynin kaqmi, mana akllasqachu: kimsa punchawmanta aswan hatun ura-ura tapuykunata mana chaskinchu. 24 ura, 3 punchaw qhawariykunaqa ura-uram; 7 punchawmanta hukkaqkunataq punchaw-punchawm, mana atikunchu ura-ura gráficota llapan pachapaq ruwayta.",
       "breakdownTerm": "Llaqtakuna, browserkunapas",
-      "breakdown": "— kaykunaqa akllasqayki pachata qatinku, ichaqa {{max}} punchawllatam qhipaman rin, chaykamallam sapa punchawmanta t'aqasqa waqaychakun. Aswan unay pachakunapiqa, gráficoqa llaqtakuna listamanta aswan aswan pachata rikuchin.",
+      "breakdown": "Kaykunaqa akllasqayki pachata qatinku, ichaqa {{max}} punchawllatam qhipaman rin, chaykamallam sapa punchawmanta t'aqasqa waqaychakun. Aswan unay pachakunapiqa, gráficoqa llaqtakuna listamanta aswan aswan pachata rikuchin.",
       "startTerm": "Ñawpa pacha",
-      "start": "— \"llapan pacha\" nisqaqa Cloudflare-pa waqaychasqan sapa punchawtam nin, kunanqa {{days}} punchawmi, {{date}} punchawmanta qallariq, riftn.com Cloudflare-man rispan punchaw. Manam ñawpaq 'edge' willay rikuchinapaq kanchu, unay punchawkunataq Cloudflare wischusqanwan chinkanku.",
+      "start": "\"llapan pacha\" nisqaqa Cloudflare-pa waqaychasqan sapa punchawtam nin, kunanqa {{days}} punchawmi, {{date}} punchawmanta qallariq, riftn.com Cloudflare-man rispan punchaw. Manam ñawpaq 'edge' willay rikuchinapaq kanchu, unay punchawkunataq Cloudflare wischusqanwan chinkanku.",
       "estimatedTerm": "Yupasqa punchawkuna",
-      "estimated": "— {{date}} kaqmanta, riftn.com huk relé servidor kaqnintakama servisqa chaymanta llikakuna mayqinkunachus mana Cloudflare chiqamanta chayayta atinkuchu chaymanta sitiota cargankuraq. Chaymanta Cloudflare aswan watukuqkunata relé kaqpa huk direccionnin hina qhawan, chaymanta sapalla yupaynin thuñikun. Chay p'unchawkunapaq tabla tupusqa p'anqa qhawaykunata rikuchin mirachisqa típico watukuqkuna-sapa-p'anqa qhaway ratio kaqwan kay {{days}} p'unchawkuna ñawpaq ({{ratio}}%). P'anqa qhawaykuna chaymanta mañakuykuna chiqalla tupusqaraq kanku, chaymanta Cloudflare mana llamisqa yupayqa patamanta t'inkisqa raw kutichiypi kachkan."
+      "estimated": "{{date}} kaqmanta, riftn.com huk relé servidor kaqnintakama servisqa chaymanta llikakuna mayqinkunachus mana Cloudflare chiqamanta chayayta atinkuchu chaymanta sitiota cargankuraq. Chaymanta Cloudflare aswan watukuqkunata relé kaqpa huk direccionnin hina qhawan, chaymanta sapalla yupaynin thuñikun. Chay p'unchawkunapaq tabla tupusqa p'anqa qhawaykunata rikuchin mirachisqa típico watukuqkuna-sapa-p'anqa qhaway ratio kaqwan kay {{days}} p'unchawkuna ñawpaq ({{ratio}}%). P'anqa qhawaykuna chaymanta mañakuykuna chiqalla tupusqaraq kanku, chaymanta Cloudflare mana llamisqa yupayqa patamanta t'inkisqa raw kutichiypi kachkan."
     },
     "feedback": {
       "title": "Rimaykuna",
@@ -16406,7 +16406,6 @@
     "2b81be13f577": "Personaje rurasqa",
     "c2e08169f2db": "Editar Personaje",
     "fd8c3b1965fd": "Ruray Personaje",
-    "cd03861f0ff8": "slug",
     "f9e5b8d2da95": "Solamente qam kay personajeta rikuchiwaq.",
     "dd0ae7a5cbcf": "Tikraykunata waqaychay",
     "a367a9cea7fc": "Ruray personaje",

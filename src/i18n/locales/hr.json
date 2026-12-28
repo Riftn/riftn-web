@@ -72,7 +72,7 @@
     "copyLink": "Kopiraj Riftn Git poveznicu",
     "linkCopied": "Poveznica je kopirana",
     "share": "Podijeli",
-    "backToBuild": "← Izrada"
+    "backToBuild": "Izrada"
   },
   "upload": {
     "editVideo": "Uredi video"
@@ -4314,23 +4314,23 @@
       "title": "Što brojke znače",
       "members": "Svaki račun na Riftnu, brojen jednom.",
       "visitorsTerm": "Posjetitelji",
-      "visitors": "— jedinstvene IP adrese koje je Cloudflare vidio tog dana. Blizu broju ljudi, ali nije isto: ured na jednoj vezi broji se jednom, a telefon koji prelazi s wifija na mobilne podatke dvaput.",
+      "visitors": "Jedinstvene IP adrese koje je Cloudflare vidio tog dana. Blizu broju ljudi, ali nije isto: ured na jednoj vezi broji se jednom, a telefon koji prelazi s wifija na mobilne podatke dvaput.",
       "pageViewsTerm": "Pregledi stranica",
-      "pageViews": "— zahtjevi koje Cloudflare svrstava u učitavanja stranica, a ne slike, skripte ili API pozive.",
+      "pageViews": "Zahtjevi koje Cloudflare svrstava u učitavanja stranica, a ne slike, skripte ili API pozive.",
       "botsTerm": "Botovi su uključeni",
-      "bots": "— ovo su sirovi brojevi na rubu mreže, pa su u njima i pretraživači, nadzornici dostupnosti i skriptirani klijenti. Možete ih sami vidjeti u raščlambi po preglednicima iznad, gdje su stavke poput „Curl” i „Nepoznato” automatizirani promet, a ne ljudi. Sve je teže razlikovati botove od stvarnih posjetitelja i uskoro ih u ovim statistikama više neće biti moguće razlikovati, pa ih nema smisla pokušavati filtrirati.",
+      "bots": "Ovo su sirovi brojevi na rubu mreže, pa su u njima i pretraživači, nadzornici dostupnosti i skriptirani klijenti. Možete ih sami vidjeti u raščlambi po preglednicima iznad, gdje su stavke poput „Curl” i „Nepoznato” automatizirani promet, a ne ljudi. Sve je teže razlikovati botove od stvarnih posjetitelja i uskoro ih u ovim statistikama više neće biti moguće razlikovati, pa ih nema smisla pokušavati filtrirati.",
       "totalTerm": "Zbrojevi raspona",
-      "total": "— pregledi stranica i zahtjevi zbrajaju se kroz raspon. Broj posjetitelja namjerno se ne zbraja u „ukupan broj posjetitelja”, jer bi netko tko je bio ovdje u ponedjeljak i utorak bio brojan dvaput.",
+      "total": "Pregledi stranica i zahtjevi zbrajaju se kroz raspon. Broj posjetitelja namjerno se ne zbraja u „ukupan broj posjetitelja”, jer bi netko tko je bio ovdje u ponedjeljak i utorak bio brojan dvaput.",
       "peakTerm": "Najprometniji sat / dan",
-      "peak": "— najviši jedinstveni broj u bilo kojem pojedinačnom intervalu raspona, iz istog razloga: to je brojka koju Cloudflare doista mjeri, a ne sastavljena zbrajanjem preklapajućih brojeva.",
+      "peak": "Najviši jedinstveni broj u bilo kojem pojedinačnom intervalu raspona, iz istog razloga: to je brojka koju Cloudflare doista mjeri, a ne sastavljena zbrajanjem preklapajućih brojeva.",
       "resolutionTerm": "Satni podaci staju na 3 dana",
-      "resolution": "— to je Cloudflareovo ograničenje na ovom planu, a ne naš izbor: odbija svaki satni upit širi od tri dana. Prikazi od 24 sata i 3 dana su satni; 7 dana i više su dnevni i ne postoji način da se nacrta satni grafikon za cijelo razdoblje.",
+      "resolution": "To je Cloudflareovo ograničenje na ovom planu, a ne naš izbor: odbija svaki satni upit širi od tri dana. Prikazi od 24 sata i 3 dana su satni; 7 dana i više su dnevni i ne postoji način da se nacrta satni grafikon za cijelo razdoblje.",
       "breakdownTerm": "Zemlje i preglednici",
-      "breakdown": "— prate raspon koji odaberete, ali samo {{max}} dana unatrag, koliko se čuva dnevna raščlamba. Na duljim rasponima grafikon pokriva više vremena nego popis zemalja.",
+      "breakdown": "Prate raspon koji odaberete, ali samo {{max}} dana unatrag, koliko se čuva dnevna raščlamba. Na duljim rasponima grafikon pokriva više vremena nego popis zemalja.",
       "startTerm": "Povijest",
-      "start": "— „cijelo razdoblje” znači svaki dan koji Cloudflare još čuva, danas {{days}} dana od {{date}}, dana kada je riftn.com prešao na Cloudflare. Starijih rubnih podataka nema, a stari dani otpadaju kako im Cloudflare istječe rok.",
+      "start": "„cijelo razdoblje” znači svaki dan koji Cloudflare još čuva, danas {{days}} dana od {{date}}, dana kada je riftn.com prešao na Cloudflare. Starijih rubnih podataka nema, a stari dani otpadaju kako im Cloudflare istječe rok.",
       "estimatedTerm": "Procijenjeni dani",
-      "estimated": "— od {{date}}, riftn.com se poslužuje putem relejnog poslužitelja tako da mreže koje ne mogu izravno pristupiti Cloudflareu i dalje učitavaju web-lokaciju. Cloudflare tada vidi većinu posjetitelja kao jednu adresu releja, a njegov jedinstveni broj se urušava. Za te dane grafikon prikazuje izmjerene prikaze stranice pomnožene s tipičnim omjerom posjetitelja po prikazu stranice od {{days}} dana prije ({{ratio}}%). Prikazi stranica i zahtjevi i dalje se izravno mjere, a nedirnuti broj Cloudflarea nalazi se u gore navedenom RAW odgovoru."
+      "estimated": "Od {{date}}, riftn.com se poslužuje putem relejnog poslužitelja tako da mreže koje ne mogu izravno pristupiti Cloudflareu i dalje učitavaju web-lokaciju. Cloudflare tada vidi većinu posjetitelja kao jednu adresu releja, a njegov jedinstveni broj se urušava. Za te dane grafikon prikazuje izmjerene prikaze stranice pomnožene s tipičnim omjerom posjetitelja po prikazu stranice od {{days}} dana prije ({{ratio}}%). Prikazi stranica i zahtjevi i dalje se izravno mjere, a nedirnuti broj Cloudflarea nalazi se u gore navedenom RAW odgovoru."
     },
     "feedback": {
       "title": "Povratne informacije",
@@ -16388,7 +16388,6 @@
     "2b81be13f577": "Lik stvoren",
     "c2e08169f2db": "Uredi lik",
     "fd8c3b1965fd": "Stvori lik",
-    "cd03861f0ff8": "slug",
     "f9e5b8d2da95": "Samo ti možeš referencirati ovaj lik.",
     "dd0ae7a5cbcf": "Spremi promjene",
     "a367a9cea7fc": "Stvori lik",

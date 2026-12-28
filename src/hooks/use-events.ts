@@ -178,7 +178,7 @@ export function useToggleRsvp() {
       /** The caller knows the event is public and free, so the answer can show before the event itself is loaded. */
       open?: boolean;
     }) => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const addr = walletAddress.toLowerCase();
 
       if (status === 'remove') {
@@ -226,7 +226,7 @@ export function useManageRsvp() {
 
   return useMutation({
     mutationFn: async ({ rsvpId, eventId, newStatus }: { rsvpId: string; eventId: string; newStatus: 'approved' | 'denied' }) => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       // Update the RSVP status — RLS allows event creator to update via wallet header
       const { error } = await withWalletHeader(
         supabase
@@ -265,7 +265,7 @@ export function useCreateEvent() {
       gate_fee?: number;
       is_private?: boolean;
     }) => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const { data, error } = await withWalletHeader(
         supabase
           .from('community_events')
@@ -308,7 +308,7 @@ export function useUpdateEvent() {
         cover_image_url?: string | null;
       };
     }) => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const { data, error } = await withWalletHeader(
         supabase
           .from('community_events')
@@ -341,7 +341,7 @@ export function useDeleteEvent() {
 
   return useMutation({
     mutationFn: async (eventId: string) => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const { error } = await withWalletHeader(
         supabase.from('community_events').delete().eq('id', eventId),
         walletAddress

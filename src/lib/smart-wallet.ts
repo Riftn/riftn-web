@@ -188,7 +188,7 @@ async function getPimlicoConfig(): Promise<{ bundlerUrl: string; paymasterUrl: s
       sessionStorage.setItem("dehub_pimlico_config", JSON.stringify(data));
       return cachedPimlicoConfig!;
     }
-    throw new Error(error?.message || _translateCopy("copy.074f077eaae8", { defaultValue: "Pimlico config not configured" }));
+    throw new Error(error?.message || _translateCopy("copy.074f077eaae8", { defaultValue: "Something went wrong. Try again." }));
   }, "get-pimlico-config").finally(() => { pendingPimlicoFetch = null; });
 
   return pendingPimlicoFetch;
@@ -203,7 +203,7 @@ function derivePimlicoUrlForChain(baseUrl: string, targetChainId: number): strin
 
 function normalizePrivKey(privKey: string): string {
   const hex = privKey.startsWith("0x") ? privKey.slice(2) : privKey;
-  if (!/^[0-9a-fA-F]{64}$/.test(hex)) throw new Error(_translateCopy("copy.ff64e49c2807", { defaultValue: "Invalid private key" }));
+  if (!/^[0-9a-fA-F]{64}$/.test(hex)) throw new Error(_translateCopy("copy.ff64e49c2807", { defaultValue: "That private key doesn't look right" }));
   return hex.toLowerCase();
 }
 

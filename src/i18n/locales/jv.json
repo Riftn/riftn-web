@@ -72,7 +72,7 @@
     "copyLink": "Salin tautan Git Riftn",
     "linkCopied": "Tautan wis disalin",
     "share": "Bagikaké",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Sunting video"
@@ -4315,23 +4315,23 @@
       "title": "Apa tegese angka-angka iki",
       "members": "Saben akun ing Riftn, diétung sapisan.",
       "visitorsTerm": "Tamu",
-      "visitors": "— alamat IP unik sing dideleng Cloudflare ing dina iku. Cedhak karo cacah wong, nanging ora padha: kantor ing siji sambungan diétung sepisan, lan telpon sing ganti antarane wifi lan data seluler diétung kaping pindho.",
+      "visitors": "Alamat IP unik sing dideleng Cloudflare ing dina iku. Cedhak karo cacah wong, nanging ora padha: kantor ing siji sambungan diétung sepisan, lan telpon sing ganti antarane wifi lan data seluler diétung kaping pindho.",
       "pageViewsTerm": "Tampilan kaca",
-      "pageViews": "— panjaluk sing diklasifikasekake Cloudflare minangka pamuatan kaca, dudu gambar, skrip, utawa panggilan API.",
+      "pageViews": "Panjaluk sing diklasifikasekake Cloudflare minangka pamuatan kaca, dudu gambar, skrip, utawa panggilan API.",
       "botsTerm": "Bot melu diétung",
-      "bots": "— iki cacahan mentah ing pinggir jaringan, dadi crawler, monitor uptime, lan klien skrip melu kalebu. Sampeyan bisa ndeleng dhewe ing rincian panjelajah ing ndhuwur, ing ngendi entri kaya \"Curl\" lan \"Ora dingerteni\" iku lalu lintas otomatis dudu manungsa. Bot saya angel dibédakaké karo pengunjung manungsa lan ora suwé manèh ora bakal bisa dibédakaké ing statistik iki, mula ora ana gunané nyoba nyaring bot.",
+      "bots": "Iki cacahan mentah ing pinggir jaringan, dadi crawler, monitor uptime, lan klien skrip melu kalebu. Sampeyan bisa ndeleng dhewe ing rincian panjelajah ing ndhuwur, ing ngendi entri kaya \"Curl\" lan \"Ora dingerteni\" iku lalu lintas otomatis dudu manungsa. Bot saya angel dibédakaké karo pengunjung manungsa lan ora suwé manèh ora bakal bisa dibédakaké ing statistik iki, mula ora ana gunané nyoba nyaring bot.",
       "totalTerm": "Total rentang",
-      "total": "— tampilan kaca lan panjaluk ditambahake ing sakabehe rentang. Cacah tamu sengaja ora ditambahake dadi \"total tamu\", amarga wong sing teka dina Senin lan Selasa bakal diétung kaping pindho.",
+      "total": "Tampilan kaca lan panjaluk ditambahake ing sakabehe rentang. Cacah tamu sengaja ora ditambahake dadi \"total tamu\", amarga wong sing teka dina Senin lan Selasa bakal diétung kaping pindho.",
       "peakTerm": "Jam / dina paling rame",
-      "peak": "— cacahan unik paling dhuwur ing salah siji interval rentang, kanthi alesan sing padha: iku angka sing pancen diukur Cloudflare, dudu sing digawe kanthi nambahake cacahan sing tumpang tindih.",
+      "peak": "Cacahan unik paling dhuwur ing salah siji interval rentang, kanthi alesan sing padha: iku angka sing pancen diukur Cloudflare, dudu sing digawe kanthi nambahake cacahan sing tumpang tindih.",
       "resolutionTerm": "Data saben jam mandheg ing 3 dina",
-      "resolution": "— iku watesan Cloudflare ing paket iki, dudu pilihan: dheweke nolak saben pitakon jam sing luwih amba tinimbang telung dina. Tampilan 24 jam lan 3 dina iku saben jam; 7 dina lan luwih iku saben dina, lan ora ana cara nggambar grafik saben jam kanggo kabeh wektu.",
+      "resolution": "Iku watesan Cloudflare ing paket iki, dudu pilihan: dheweke nolak saben pitakon jam sing luwih amba tinimbang telung dina. Tampilan 24 jam lan 3 dina iku saben jam; 7 dina lan luwih iku saben dina, lan ora ana cara nggambar grafik saben jam kanggo kabeh wektu.",
       "breakdownTerm": "Negara lan panjelajah",
-      "breakdown": "— iki ngetutake rentang sing sampeyan pilih, nanging mung nganti {{max}} dina mburi, semono suwene rincian saben dina disimpen. Ing rentang sing luwih dawa, grafike nyakup wektu luwih akeh tinimbang dhaptar negara.",
+      "breakdown": "Iki ngetutake rentang sing sampeyan pilih, nanging mung nganti {{max}} dina mburi, semono suwene rincian saben dina disimpen. Ing rentang sing luwih dawa, grafike nyakup wektu luwih akeh tinimbang dhaptar negara.",
       "startTerm": "Riwayat",
-      "start": "— \"kabeh wektu\" tegese saben dina sing isih disimpen Cloudflare, saiki {{days}} dina wiwit {{date}}, dina nalika riftn.com pindhah menyang Cloudflare. Ora ana data pinggir sing luwih lawas kanggo ditampilake, lan dina lawas ilang nalika Cloudflare nggawe kadaluwarsa.",
+      "start": "\"kabeh wektu\" tegese saben dina sing isih disimpen Cloudflare, saiki {{days}} dina wiwit {{date}}, dina nalika riftn.com pindhah menyang Cloudflare. Ora ana data pinggir sing luwih lawas kanggo ditampilake, lan dina lawas ilang nalika Cloudflare nggawe kadaluwarsa.",
       "estimatedTerm": "Hari perkiraan",
-      "estimated": "— sejak {{date}}, riftn.com telah disajikan melalui server relay sehingga jaringan yang tidak dapat menjangkau Cloudflare secara langsung masih memuat situs. Cloudflare kemudian melihat sebagian besar pengunjung sebagai satu alamat relay, dan jumlah uniknya runtuh. Untuk hari-hari tersebut, bagan menunjukkan tayangan halaman yang diukur dikalikan dengan rasio pengunjung-per-tayangan-halaman yang khas dari {{days}} hari sebelumnya ({{ratio}}%). Tayangan halaman dan permintaan masih diukur secara langsung, dan jumlah Cloudflare yang tidak tersentuh ada di respons mentah yang ditautkan di atas."
+      "estimated": "Sejak {{date}}, riftn.com telah disajikan melalui server relay sehingga jaringan yang tidak dapat menjangkau Cloudflare secara langsung masih memuat situs. Cloudflare kemudian melihat sebagian besar pengunjung sebagai satu alamat relay, dan jumlah uniknya runtuh. Untuk hari-hari tersebut, bagan menunjukkan tayangan halaman yang diukur dikalikan dengan rasio pengunjung-per-tayangan-halaman yang khas dari {{days}} hari sebelumnya ({{ratio}}%). Tayangan halaman dan permintaan masih diukur secara langsung, dan jumlah Cloudflare yang tidak tersentuh ada di respons mentah yang ditautkan di atas."
     },
     "feedback": {
       "title": "Umpan Balik",
@@ -16385,7 +16385,6 @@
     "2b81be13f577": "Karakéran dhuwur",
     "c2e08169f2db": "Ganti Karakter",
     "fd8c3b1965fd": "Buat Karakter",
-    "cd03861f0ff8": "slug",
     "f9e5b8d2da95": "Cuma ngerti ngeneh karakter ini.",
     "dd0ae7a5cbcf": "Simpan Perubahan",
     "a367a9cea7fc": "Buat karakter",

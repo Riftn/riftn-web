@@ -71,6 +71,6 @@ export async function submitBountyClaim(tokenId: string, type: 'viewer' | 'comme
     chainId, context: 'claim bounty',
   });
   const receipt = await tx.wait(1);
-  if (receipt.status !== 1) throw new Error(_translateCopy("copy.c477b4ca4e30", { defaultValue: "Bounty claim transaction reverted" }));
+  if (receipt.status !== 1) throw new Error(_translateCopy("copy.c477b4ca4e30", { defaultValue: "The claim didn't go through" }));
   return tx.hash;
 }

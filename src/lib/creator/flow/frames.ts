@@ -69,7 +69,7 @@ export async function captureVideoFrame(
     try {
       dataUrl = canvas.toDataURL('image/jpeg', 0.92);
     } catch {
-      throw new Error(_translateCopy("copy.b362c76d5af4", { defaultValue: "That video does not allow frame capture (no CORS). Upload it as a file instead." }));
+      throw new Error(_translateCopy("copy.b362c76d5af4", { defaultValue: "Pictures can't be taken from that video. Upload it as a file instead." }));
     }
     return await hostDataUrl(dataUrl);
   } finally {

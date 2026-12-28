@@ -215,7 +215,7 @@ export function ActiveSessions() {
             <AlertDialogDescription className="text-zinc-400">
               {t('settings.signOutDeviceDesc', {
                 defaultValue:
-                  'This will sign out "{{device}}". They\'ll need to log in again.',
+                  '"{{device}}" will be logged out and has to sign in again.',
                 device: confirmTarget ? getDeviceLabel(confirmTarget) : '',
               })}
             </AlertDialogDescription>

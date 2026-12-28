@@ -67,7 +67,7 @@ export default function AuthConfirm() {
           navigate(sameOriginPath(next), { replace: true });
           return;
         }
-        setError(_translateCopy("copy.5998ac369aec", { defaultValue: "This link is invalid or has expired." }));
+        setError(_translateCopy("copy.5998ac369aec", { defaultValue: "This link doesn't work any more." }));
       } catch {
         setError(_translateCopy("loginModal.confirmNetworkError", { defaultValue: "Couldn’t verify the link. Check your connection and try again." }));
       }

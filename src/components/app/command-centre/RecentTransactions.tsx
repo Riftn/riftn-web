@@ -361,7 +361,7 @@ export function RecentTransactions() {
             );
           })}
           {isPartiallyLoading && (
-            <PageRowsLoading rows={1} bare oneLine label={t('commandCentre.loadingMore', 'Loading on-chain activity…')} className="py-3" />
+            <PageRowsLoading rows={1} bare oneLine label={t('commandCentre.loadingMore', 'Loading activity…')} className="py-3" />
           )}
           {loadFailed && (
             <LoadFailed onRetry={retryFailed} busy={ppvFetching || tipsFetching} />

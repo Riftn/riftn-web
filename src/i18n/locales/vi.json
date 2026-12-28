@@ -72,7 +72,7 @@
     "copyLink": "Sao chép liên kết Riftn Git",
     "linkCopied": "Đã sao chép liên kết",
     "share": "Chia sẻ",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Sửa video"
@@ -4351,23 +4351,23 @@
       "title": "Ý nghĩa của các con số",
       "members": "Mỗi tài khoản trên Riftn, chỉ đếm một lần.",
       "visitorsTerm": "Khách truy cập",
-      "visitors": "— các địa chỉ IP duy nhất Cloudflare thấy trong ngày đó. Gần với số người nhưng không giống hệt: một văn phòng dùng chung một đường truyền tính là một, còn điện thoại chuyển giữa wifi và dữ liệu di động tính là hai.",
+      "visitors": "Các địa chỉ IP duy nhất Cloudflare thấy trong ngày đó. Gần với số người nhưng không giống hệt: một văn phòng dùng chung một đường truyền tính là một, còn điện thoại chuyển giữa wifi và dữ liệu di động tính là hai.",
       "pageViewsTerm": "Lượt xem trang",
-      "pageViews": "— các yêu cầu mà Cloudflare xếp là tải trang, không phải hình ảnh, tập lệnh hay lệnh gọi API.",
+      "pageViews": "Các yêu cầu mà Cloudflare xếp là tải trang, không phải hình ảnh, tập lệnh hay lệnh gọi API.",
       "botsTerm": "Bao gồm cả bot",
-      "bots": "— đây là số đếm thô ở biên, nên có cả trình thu thập dữ liệu, bộ giám sát tình trạng hoạt động và ứng dụng chạy tự động. Bạn có thể tự thấy trong phần phân tích trình duyệt phía trên, nơi các mục như \"Curl\" và \"Không rõ\" là lưu lượng tự động chứ không phải con người. Bot ngày càng khó phân biệt với khách truy cập là người thật và chẳng bao lâu nữa sẽ không thể phân biệt họ trong các số liệu này, nên cố lọc bot cũng vô ích.",
+      "bots": "Đây là số đếm thô ở biên, nên có cả trình thu thập dữ liệu, bộ giám sát tình trạng hoạt động và ứng dụng chạy tự động. Bạn có thể tự thấy trong phần phân tích trình duyệt phía trên, nơi các mục như \"Curl\" và \"Không rõ\" là lưu lượng tự động chứ không phải con người. Bot ngày càng khó phân biệt với khách truy cập là người thật và chẳng bao lâu nữa sẽ không thể phân biệt họ trong các số liệu này, nên cố lọc bot cũng vô ích.",
       "totalTerm": "Tổng theo khoảng",
-      "total": "— lượt xem trang và yêu cầu được cộng dồn theo khoảng thời gian. Số khách truy cập cố tình không được cộng thành \"tổng khách truy cập\", vì người ghé cả thứ Hai và thứ Ba sẽ bị đếm hai lần.",
+      "total": "Lượt xem trang và yêu cầu được cộng dồn theo khoảng thời gian. Số khách truy cập cố tình không được cộng thành \"tổng khách truy cập\", vì người ghé cả thứ Hai và thứ Ba sẽ bị đếm hai lần.",
       "peakTerm": "Giờ / ngày bận nhất",
-      "peak": "— số duy nhất cao nhất trong một khung bất kỳ của khoảng thời gian, cũng vì lý do đó: đây là con số Cloudflare thực sự đo, không phải con số ghép từ các phép đếm chồng lấn.",
+      "peak": "Số duy nhất cao nhất trong một khung bất kỳ của khoảng thời gian, cũng vì lý do đó: đây là con số Cloudflare thực sự đo, không phải con số ghép từ các phép đếm chồng lấn.",
       "resolutionTerm": "Dữ liệu theo giờ dừng ở 3 ngày",
-      "resolution": "— đó là giới hạn của Cloudflare ở gói này, không phải lựa chọn của chúng tôi: nó từ chối mọi truy vấn theo giờ rộng hơn ba ngày. Chế độ xem 24 giờ và 3 ngày là theo giờ; từ 7 ngày trở lên là theo ngày, và không có cách nào vẽ biểu đồ theo giờ cho toàn bộ thời gian.",
+      "resolution": "Đó là giới hạn của Cloudflare ở gói này, không phải lựa chọn của chúng tôi: nó từ chối mọi truy vấn theo giờ rộng hơn ba ngày. Chế độ xem 24 giờ và 3 ngày là theo giờ; từ 7 ngày trở lên là theo ngày, và không có cách nào vẽ biểu đồ theo giờ cho toàn bộ thời gian.",
       "breakdownTerm": "Quốc gia và trình duyệt",
-      "breakdown": "— chúng theo khoảng thời gian bạn chọn, nhưng chỉ lùi tối đa {{max}} ngày, vì phân tích theo ngày chỉ được lưu đến đó. Với khoảng dài hơn, biểu đồ bao phủ nhiều thời gian hơn danh sách quốc gia.",
+      "breakdown": "Chúng theo khoảng thời gian bạn chọn, nhưng chỉ lùi tối đa {{max}} ngày, vì phân tích theo ngày chỉ được lưu đến đó. Với khoảng dài hơn, biểu đồ bao phủ nhiều thời gian hơn danh sách quốc gia.",
       "startTerm": "Lịch sử",
-      "start": "— \"toàn bộ thời gian\" nghĩa là mọi ngày Cloudflare còn lưu, hiện là {{days}} ngày tính từ {{date}}, ngày riftn.com chuyển sang Cloudflare. Không có dữ liệu biên nào sớm hơn để hiển thị, và những ngày cũ rơi dần khi Cloudflare hết hạn lưu.",
+      "start": "\"toàn bộ thời gian\" nghĩa là mọi ngày Cloudflare còn lưu, hiện là {{days}} ngày tính từ {{date}}, ngày riftn.com chuyển sang Cloudflare. Không có dữ liệu biên nào sớm hơn để hiển thị, và những ngày cũ rơi dần khi Cloudflare hết hạn lưu.",
       "estimatedTerm": "Số ngày ước tính",
-      "estimated": "— kể từ {{date}}, riftn.com đã được phục vụ thông qua một máy chủ chuyển tiếp để các mạng không thể tiếp cận Cloudflare trực tiếp vẫn tải trang web. Cloudflare sau đó coi hầu hết khách truy cập là một địa chỉ của rơle và số lượng duy nhất của nó sụp đổ. Trong những ngày đó, biểu đồ hiển thị số lần xem trang đã đo được nhân với tỷ lệ khách truy cập trên mỗi lần xem trang điển hình của {{days}} ngày trước ({{ratio}}%). Số lượt xem trang và yêu cầu vẫn được đo trực tiếp và số lượng chưa được chạm vào của Cloudflare nằm trong phản hồi thô được liên kết ở trên."
+      "estimated": "Kể từ {{date}}, riftn.com đã được phục vụ thông qua một máy chủ chuyển tiếp để các mạng không thể tiếp cận Cloudflare trực tiếp vẫn tải trang web. Cloudflare sau đó coi hầu hết khách truy cập là một địa chỉ của rơle và số lượng duy nhất của nó sụp đổ. Trong những ngày đó, biểu đồ hiển thị số lần xem trang đã đo được nhân với tỷ lệ khách truy cập trên mỗi lần xem trang điển hình của {{days}} ngày trước ({{ratio}}%). Số lượt xem trang và yêu cầu vẫn được đo trực tiếp và số lượng chưa được chạm vào của Cloudflare nằm trong phản hồi thô được liên kết ở trên."
     },
     "feedback": {
       "title": "Phản hồi",
@@ -16493,7 +16493,6 @@
     "2b81be13f577": "Đã tạo ký tự",
     "c2e08169f2db": "Chỉnh sửa ký tự",
     "fd8c3b1965fd": "Tạo ký tự",
-    "cd03861f0ff8": "đường dẫn tĩnh",
     "f9e5b8d2da95": "Chỉ bạn mới có thể tham khảo ký tự này.",
     "dd0ae7a5cbcf": "Lưu thay đổi",
     "a367a9cea7fc": "Tạo nhân vật",

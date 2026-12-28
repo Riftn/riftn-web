@@ -103,7 +103,7 @@ export function CommunityTickerSearch({ onSelect, onCancel }: CommunityTickerSea
             ref={inputRef}
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder={_copy("copy.38259cf62a37", { defaultValue: "Search token symbol or contract address..." })}
+            placeholder={_copy("copy.38259cf62a37", { defaultValue: "Search a token or paste its address" })}
             className="flex-1 bg-transparent text-xs text-white placeholder:text-zinc-600 outline-none"
           />
           {query && (

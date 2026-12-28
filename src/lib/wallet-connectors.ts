@@ -12,12 +12,13 @@
  * connection and asked it to sign again — so the wallet the user was trying to
  * leave kept popping up and there was no way to switch.
  */
-export type WalletConnectorKey = 'metamask' | 'phantom' | 'trust' | 'walletconnect';
+export type WalletConnectorKey = 'metamask' | 'phantom' | 'trust' | 'safepal' | 'walletconnect';
 
 export const WALLET_CONNECTOR_IDS: Record<WalletConnectorKey, string[]> = {
   metamask: ['metaMaskSDK', 'io.metamask', 'metaMask'],
   phantom: ['app.phantom', 'phantom'],
   trust: ['trust', 'trustWallet'],
+  safepal: ['safepal'],
   // The sheet's own id for that row is lowercase; wagmi's connector id is not.
   // Without this entry the WalletConnect row has no mapping at all, and the
   // intent check in AuthProvider would never accept the connection it opens.
@@ -30,15 +31,21 @@ interface ConnectorLike {
   rkDetails?: { id?: string; isRainbowKitConnector?: boolean };
 }
 
+/** Whether SafePal is in this browser, as an extension or as its own in-app browser. */
+export function hasSafePal(): boolean {
+  const win = window as any;
+  return !!win.safepalProvider || !!win.ethereum?.isSafePal || !!win.ethereum?.providers?.some((p: any) => p?.isSafePal);
+}
+
 export function connectorMatchesWallet(
   connector: ConnectorLike | null | undefined,
   wallet: string,
 ): boolean {
   if (!connector) return false;
-  // On Safari, RainbowKit's Trust button uses the shared WalletConnect
-  // transport. A generic session must never satisfy a Trust-specific tap.
-  if (wallet === 'trust' && connector.id === 'walletConnect') {
-    return connector.rkDetails?.isRainbowKitConnector === true && connector.rkDetails.id === 'trust';
+  // Without an extension, RainbowKit's Trust and SafePal buttons use the shared
+  // WalletConnect transport. A generic session must never satisfy such a tap.
+  if ((wallet === 'trust' || wallet === 'safepal') && connector.id === 'walletConnect') {
+    return connector.rkDetails?.isRainbowKitConnector === true && connector.rkDetails.id === wallet;
   }
   const ids = WALLET_CONNECTOR_IDS[wallet as WalletConnectorKey];
   // Not one of the curated three: the sheet also lists whatever else the

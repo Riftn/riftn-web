@@ -43,7 +43,7 @@ export async function prepareWorkFunding(address:string,currency:string,price:st
  if(await getERC20Allowance(token.address,owner,address)<amount) {
   const sent=await approveERC20(token.address,address,amount,BASE_CHAIN_ID);
   const receipt=await sent.wait(2);
-  if(receipt.status!==1) throw new Error(_translateCopy("copy.1d29aa28129c", { defaultValue: "Token approval reverted" }));
+  if(receipt.status!==1) throw new Error(_translateCopy("copy.1d29aa28129c", { defaultValue: "The token approval didn't go through" }));
  }
 }
 export async function payWorkerDirect(params:{currency:string;to:string;amount:number|string}) {

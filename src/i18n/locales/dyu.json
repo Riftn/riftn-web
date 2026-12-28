@@ -72,7 +72,7 @@
     "copyLink": "Copy Riftn Git link",
     "linkCopied": "Link copied",
     "share": "Share",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Videyo labɛn"
@@ -4207,23 +4207,23 @@
       "title": "Jatedenw kɔrɔ ye min ye",
       "members": "Riftn kan jatebɔsɛbɛ bɛɛ, a jatera siɲɛ kelen.",
       "visitorsTerm": "Taalabagaw",
-      "visitors": "— IP ladɛrɛsi kelenw Cloudflare ye minnu ye o don. A bɛ surunya mɔgɔw ma, nka a tɛ ɲɔgɔn ye pewu: biro min bɛ jɛnsɛn kelen kan, o bɛ jate senkelen; telefɔni min bɛ yɛlɛma wifi ni mobile data cɛ, o bɛ jate senfila.",
+      "visitors": "IP ladɛrɛsi kelenw Cloudflare ye minnu ye o don. A bɛ surunya mɔgɔw ma, nka a tɛ ɲɔgɔn ye pewu: biro min bɛ jɛnsɛn kelen kan, o bɛ jate senkelen; telefɔni min bɛ yɛlɛma wifi ni mobile data cɛ, o bɛ jate senfila.",
       "pageViewsTerm": "Pasi filɛliw",
-      "pageViews": "— ɲininiw Cloudflare bɛ minnu tɔgɔ da pasi jiginni ye, ja, script walima API weleli tɛ.",
+      "pageViews": "Ɲininiw Cloudflare bɛ minnu tɔgɔ da pasi jiginni ye, ja, script walima API weleli tɛ.",
       "botsTerm": "Botw bɛ don a kɔnɔ",
-      "bots": "— ninnu ye jateden yɛrɛyɛrɛw ye edge fɛ, o la crawlerw, uptime kɔlɔsibagaw ni script client bɛ olu kɔnɔ. I yɛrɛ bɛ se k'u ye bɔrizɛri jatebɔlen na sanfɛ, yɔrɔ min na \"Curl\" ni \"Unknown\" i n'a fɔw tɛ mɔgɔw ye, u ye automatique taama ye. Botw ni mɔgɔw danfara lɔn bɛ gɛlɛya ka taa. Sɔɔni, an tɛ se ka u danfara lɔn nin jateminɛw kɔnɔ, o la u bɔli cɛsiri tɛ nafa sɔrɔ.",
+      "bots": "Ninnu ye jateden yɛrɛyɛrɛw ye edge fɛ, o la crawlerw, uptime kɔlɔsibagaw ni script client bɛ olu kɔnɔ. I yɛrɛ bɛ se k'u ye bɔrizɛri jatebɔlen na sanfɛ, yɔrɔ min na \"Curl\" ni \"Unknown\" i n'a fɔw tɛ mɔgɔw ye, u ye automatique taama ye. Botw ni mɔgɔw danfara lɔn bɛ gɛlɛya ka taa. Sɔɔni, an tɛ se ka u danfara lɔn nin jateminɛw kɔnɔ, o la u bɔli cɛsiri tɛ nafa sɔrɔ.",
       "totalTerm": "Waati bɛɛ lajɛlen",
-      "total": "— pasi filɛliw ni ɲininiw bɛ ɲɔgɔn fara waati bɛɛ la. Taalabagaw jateden tɛ ɲɔgɔn fara \"taalabaga bɛɛ lajɛlen\" kɔnɔ ka bɔ a cɛsiri la, sabu mɔgɔ min nana ntɛnɛn ni talata don fila, o bɛna jate senkelen fila.",
+      "total": "Pasi filɛliw ni ɲininiw bɛ ɲɔgɔn fara waati bɛɛ la. Taalabagaw jateden tɛ ɲɔgɔn fara \"taalabaga bɛɛ lajɛlen\" kɔnɔ ka bɔ a cɛsiri la, sabu mɔgɔ min nana ntɛnɛn ni talata don fila, o bɛna jate senkelen fila.",
       "peakTerm": "Lɛrɛ / Tile baarabaga",
-      "peak": "— jateden kɔrɔtalen la kunkolo kelen kɔnɔ waati la, kuma kelen kosɔn: o ye jate ye Cloudflare bɛ min suma tiɲɛ na, jate min dilanna ka jatedenw fara ɲɔgɔn kan minnu bɛ ɲɔgɔn datugu, o tɛ.",
+      "peak": "Jateden kɔrɔtalen la kunkolo kelen kɔnɔ waati la, kuma kelen kosɔn: o ye jate ye Cloudflare bɛ min suma tiɲɛ na, jate min dilanna ka jatedenw fara ɲɔgɔn kan minnu bɛ ɲɔgɔn datugu, o tɛ.",
       "resolutionTerm": "Lɛrɛ ta bɛ jɔ tile 3 la",
-      "resolution": "— o ye Cloudflare ka dan ye nin plan kan, sugandili tɛ: a tɛ sɔn ɲinini si ma min ka bon ni tile saba ye lɛrɛ fɛ. Lɛrɛ 24 ni tile 3 filɛliw ye lɛrɛ ta ye; tile 7 ni ka tɛmɛ o kan ye tile ta ye, fɛɛrɛ si tɛ yen ka jateben lɛrɛ ta dilan waati bɛɛ kama.",
+      "resolution": "O ye Cloudflare ka dan ye nin plan kan, sugandili tɛ: a tɛ sɔn ɲinini si ma min ka bon ni tile saba ye lɛrɛ fɛ. Lɛrɛ 24 ni tile 3 filɛliw ye lɛrɛ ta ye; tile 7 ni ka tɛmɛ o kan ye tile ta ye, fɛɛrɛ si tɛ yen ka jateben lɛrɛ ta dilan waati bɛɛ kama.",
       "breakdownTerm": "Jamanaw ni bɔrizɛriw",
-      "breakdown": "— ninnu bɛ tugu waati sugandilen kɔ, nka kɔsegin {{max}} tile dɔrɔn, min ye jatebɔ tile kelen-kelen ka dan ye. Waati janw na, jateben bɛ waati caman lamini ka tɛmɛ jamana lisi kan.",
+      "breakdown": "Ninnu bɛ tugu waati sugandilen kɔ, nka kɔsegin {{max}} tile dɔrɔn, min ye jatebɔ tile kelen-kelen ka dan ye. Waati janw na, jateben bɛ waati caman lamini ka tɛmɛ jamana lisi kan.",
       "startTerm": "Tariku",
-      "start": "— \"waati bɛɛ\" kɔrɔ ye tile bɛɛ Cloudflare mara hali bi, o ye bi {{days}} tile ye ka daminɛ {{date}} la, tile min na riftn.com taara Cloudflare kan. Kunnafoni kɔrɔ si tɛ yen ka jira nin ɲɛ, tile kɔrɔw fana bɛ bɔ tuma min na Cloudflare b'u kɔrɔya.",
+      "start": "\"waati bɛɛ\" kɔrɔ ye tile bɛɛ Cloudflare mara hali bi, o ye bi {{days}} tile ye ka daminɛ {{date}} la, tile min na riftn.com taara Cloudflare kan. Kunnafoni kɔrɔ si tɛ yen ka jira nin ɲɛ, tile kɔrɔw fana bɛ bɔ tuma min na Cloudflare b'u kɔrɔya.",
       "estimatedTerm": "Tile jateminɛlenw",
-      "estimated": "— kabini {{date}}, riftn.com bɛ tɛmɛ tɛmɛnan sɛrɛwɛri dɔ fɛ, walisa rezo minnu tɛ se ka se Cloudflare yɛrɛ ma, olu fana ka site in yɛlɛ. O kosɔn Cloudflare bɛ taalabaga caman ye i n'a fɔ tɛmɛnan in ka adɛrɛsi kelen, ani a ka taalabaga kelenw jate bɛ jigin kosɛbɛ. O tilew kama, jateja bɛ pasi filɛli sumanenw jaabi ni taalabaga-ni-pasi-filɛli hakɛ ye min tun bɛ yen tile {{days}} tɛmɛnenw na ({{ratio}}%). Pasi filɛliw ni ɲininiliw bɛ suman yɛrɛ ka taa a fɛ, ani Cloudflare ka jate ma yɛlɛma, o bɛ jaabi fɔlɔ la min siri bɛ san fɛ."
+      "estimated": "Kabini {{date}}, riftn.com bɛ tɛmɛ tɛmɛnan sɛrɛwɛri dɔ fɛ, walisa rezo minnu tɛ se ka se Cloudflare yɛrɛ ma, olu fana ka site in yɛlɛ. O kosɔn Cloudflare bɛ taalabaga caman ye i n'a fɔ tɛmɛnan in ka adɛrɛsi kelen, ani a ka taalabaga kelenw jate bɛ jigin kosɛbɛ. O tilew kama, jateja bɛ pasi filɛli sumanenw jaabi ni taalabaga-ni-pasi-filɛli hakɛ ye min tun bɛ yen tile {{days}} tɛmɛnenw na ({{ratio}}%). Pasi filɛliw ni ɲininiliw bɛ suman yɛrɛ ka taa a fɛ, ani Cloudflare ka jate ma yɛlɛma, o bɛ jaabi fɔlɔ la min siri bɛ san fɛ."
     },
     "feedback": {
       "title": "Hakilina",
@@ -8264,7 +8264,7 @@
     "makePublic": "Ka mɔgɔw lasɔmi",
     "makePrivate": "Ka to ka to i yɛrɛ la",
     "signInToShare": "Wọlé láti pín àtòkọ́ kan. Wọ́n gbà á ní ilé-ìgbà yí títí di ìgbà náà.",
-    "copyLink": "Jula translation:",
+    "copyLink": "Copy link",
     "copyFailed": "Kò lè ṣà cópì ìjápọ̀ náà.",
     "shareFailed": "Lɔnkɔ kɔpi",
     "assistant": "Jɔyini ma sɔrɔ tɛ.",
@@ -18237,7 +18237,6 @@
     "05f74cfe05cd": "Stream banna, a lajɛ live la walasa ka don a la",
     "5178a4089a25": "Segin segin datugu",
     "833dcdfad12f": "Segin segin dayɛlɛ",
-    "cd03861f0ff8": "slug",
     "674e70bcd915": "Baro tariku bɛɛ dayɛlɛlen bɛ mɔgɔ bɛɛ ye minnu ka konti bɛ yen.",
     "feaf753f6557": "Baro daminɛ",
     "9759193089b8": "{\n  \"subject\": \"…\"\n}",

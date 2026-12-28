@@ -240,7 +240,7 @@ export async function mintSellPosition(input: SellInput, progress: (stage: Order
   progress('confirm');
   submitted?.(tx.hash);
   const result = await readWithTimeout(tx.wait(), 'Position confirmation; use Resume listing to check this transaction', 120000);
-  if (result.status !== 1) throw Object.assign(new Error(_translateCopy("copy.bc9ab4939838", { defaultValue: "The position transaction reverted. No position was created." })), { code: 'DEX_REVERTED' });
+  if (result.status !== 1) throw Object.assign(new Error(_translateCopy("copy.bc9ab4939838", { defaultValue: "The position didn't open." })), { code: 'DEX_REVERTED' });
   return recoverMint(input, result.hash);
 }
 
@@ -248,7 +248,7 @@ export async function recoverMint(input: SellInput, hash: string): Promise<{ tok
   const cfg = DEX_CHAINS[input.chainId];
   const receipt = await readWithTimeout(dexReceipt(input.chainId, hash), 'Transaction receipt');
   if (!receipt) throw new Error(_translateCopy("copy.d5f9fa3fd6f8", { defaultValue: "Position submitted but its receipt is not available yet" }));
-  if (receipt.status !== 1) throw Object.assign(new Error(_translateCopy("copy.bc9ab4939838", { defaultValue: "The position transaction reverted. No position was created." })), { code: 'DEX_REVERTED' });
+  if (receipt.status !== 1) throw Object.assign(new Error(_translateCopy("copy.bc9ab4939838", { defaultValue: "The position didn't open." })), { code: 'DEX_REVERTED' });
   const transferTopic = id('Transfer(address,address,uint256)');
   const mintLog = receipt.logs.find((log) =>
     log.address.toLowerCase() === cfg.positionManager.toLowerCase() &&

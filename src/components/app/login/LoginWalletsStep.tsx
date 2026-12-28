@@ -13,7 +13,8 @@ import { KeyRound, Loader2 } from 'lucide-react';
 import ChevronRight from '@/components/ui/cut-icons/next';
 import { Button } from '@/components/ui/button';
 import { isMobileDevice, isWalletInAppBrowser } from '@/lib/web3auth';
-import { METAMASK_LOGO, TRUST_LOGO } from './wallet-logos';
+import { hasSafePal } from '@/lib/wallet-connectors';
+import { METAMASK_LOGO, SAFEPAL_LOGO, TRUST_LOGO } from './wallet-logos';
 import phantomLogo from '@/assets/phantom-logo.png';
 import type { KitWallet } from './LoginWalletKit';
 
@@ -42,9 +43,9 @@ const WalletConnectIcon = () => (
 
 const walletButtonClass = "w-full h-12 bg-white/10 hover:bg-white/15 text-white rounded-xl flex items-center justify-start gap-3 border border-white/10 px-4";
 
-export type WalletId = 'metamask' | 'phantom' | 'trust';
+export type WalletId = 'metamask' | 'phantom' | 'trust' | 'safepal';
 
-/** A wallet found on this machine that isn't one of the three named buttons. */
+/** A wallet found on this machine that isn't one of the named buttons. */
 export interface DiscoveredWallet {
   /** wagmi connector id — also what gets passed back to connect with. */
   id: string;
@@ -98,8 +99,8 @@ export function LoginWalletsStep({
           queued={queued}
           onTaken={() => setQueued(null)}
           onConnect={(wallet, connect) => {
-            if (wallet === 'trust') onWalletConnect('trust', connect);
-            else onWalletConnectConnect(connect);
+            if (wallet === 'walletconnect') onWalletConnectConnect(connect);
+            else onWalletConnect(wallet, connect);
           }}
         />
       </Suspense>
@@ -112,6 +113,11 @@ export function LoginWalletsStep({
         {row('trust', logo(TRUST_LOGO), t('copy.2ef54eee0edd', { defaultValue: 'Trust Wallet' }), () => {
           if (isMobileDevice() && !isWalletInAppBrowser()) setQueued('trust');
           else onWalletConnect('trust', direct);
+        })}
+        {row('safepal', logo(SAFEPAL_LOGO), 'SafePal', () => {
+          // Not in this browser: its app opens on a phone, a code to scan shows on a computer.
+          if (hasSafePal()) onWalletConnect('safepal', direct);
+          else setQueued('safepal');
         })}
         {/*
           Everything else this browser announced over EIP-6963. wagmi has been

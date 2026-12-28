@@ -72,7 +72,7 @@
     "copyLink": "Kopijuoti „Riftn“ nuorodą į „Git“",
     "linkCopied": "Nuoroda nukopijuota",
     "share": "Bendrinti",
-    "backToBuild": "← „Build“"
+    "backToBuild": "„Build“"
   },
   "upload": {
     "editVideo": "Redaguoti vaizdo įrašą"
@@ -4299,23 +4299,23 @@
       "title": "Ką reiškia šie skaičiai",
       "members": "Kiekviena Riftn paskyra, suskaičiuota vieną kartą.",
       "visitorsTerm": "Lankytojai",
-      "visitors": "— unikalūs IP adresai, kuriuos Cloudflare matė tą dieną. Artima žmonių skaičiui, bet ne tas pat: biuras su vienu ryšiu skaičiuojamas kartą, o telefonas, kaitaliojantis tarp wifi ir mobiliųjų duomenų, — du kartus.",
+      "visitors": "Unikalūs IP adresai, kuriuos Cloudflare matė tą dieną. Artima žmonių skaičiui, bet ne tas pat: biuras su vienu ryšiu skaičiuojamas kartą, o telefonas, kaitaliojantis tarp wifi ir mobiliųjų duomenų, — du kartus.",
       "pageViewsTerm": "Puslapių peržiūros",
-      "pageViews": "— užklausos, kurias Cloudflare priskiria puslapių įkėlimams, o ne paveikslėliams, scenarijams ar API iškvietimams.",
+      "pageViews": "Užklausos, kurias Cloudflare priskiria puslapių įkėlimams, o ne paveikslėliams, scenarijams ar API iškvietimams.",
       "botsTerm": "Botai įskaičiuoti",
-      "bots": "— tai neapdoroti skaičiavimai tinklo pakraštyje, tad į juos patenka ir naršyklės robotai, veikimo stebėtojai bei scenarijais valdomi klientai. Juos galite pamatyti patys naršyklių suvestinėje aukščiau, kur įrašai kaip „Curl“ ir „Nežinoma“ yra automatinis srautas, o ne žmonės. Botus vis sunkiau atskirti nuo tikrų lankytojų ir netrukus šioje statistikoje jų atskirti nebebus įmanoma, todėl bandyti juos filtruoti nėra prasmės.",
+      "bots": "Tai neapdoroti skaičiavimai tinklo pakraštyje, tad į juos patenka ir naršyklės robotai, veikimo stebėtojai bei scenarijais valdomi klientai. Juos galite pamatyti patys naršyklių suvestinėje aukščiau, kur įrašai kaip „Curl“ ir „Nežinoma“ yra automatinis srautas, o ne žmonės. Botus vis sunkiau atskirti nuo tikrų lankytojų ir netrukus šioje statistikoje jų atskirti nebebus įmanoma, todėl bandyti juos filtruoti nėra prasmės.",
       "totalTerm": "Intervalo sumos",
-      "total": "— puslapių peržiūros ir užklausos sumuojamos per visą intervalą. Lankytojų skaičiai sąmoningai nesumuojami į „bendrą lankytojų skaičių“, nes tas, kuris čia buvo pirmadienį ir antradienį, būtų suskaičiuotas du kartus.",
+      "total": "Puslapių peržiūros ir užklausos sumuojamos per visą intervalą. Lankytojų skaičiai sąmoningai nesumuojami į „bendrą lankytojų skaičių“, nes tas, kuris čia buvo pirmadienį ir antradienį, būtų suskaičiuotas du kartus.",
       "peakTerm": "Judriausia valanda / diena",
-      "peak": "— didžiausias unikalus skaičius bet kuriame viename intervalo segmente, dėl tos pačios priežasties: tai skaičius, kurį Cloudflare iš tikrųjų matuoja, o ne sudėtas iš persidengiančių skaičiavimų.",
+      "peak": "Didžiausias unikalus skaičius bet kuriame viename intervalo segmente, dėl tos pačios priežasties: tai skaičius, kurį Cloudflare iš tikrųjų matuoja, o ne sudėtas iš persidengiančių skaičiavimų.",
       "resolutionTerm": "Valandiniai duomenys baigiasi ties 3 dienomis",
-      "resolution": "— tai Cloudflare riba šiame plane, ne mūsų pasirinkimas: jis atmeta bet kokią valandinę užklausą, platesnę nei trys dienos. 24 valandų ir 3 dienų rodiniai yra valandiniai; 7 dienos ir daugiau — dieniniai, o valandinės viso laikotarpio diagramos nubrėžti neįmanoma.",
+      "resolution": "Tai Cloudflare riba šiame plane, ne mūsų pasirinkimas: jis atmeta bet kokią valandinę užklausą, platesnę nei trys dienos. 24 valandų ir 3 dienų rodiniai yra valandiniai; 7 dienos ir daugiau — dieniniai, o valandinės viso laikotarpio diagramos nubrėžti neįmanoma.",
       "breakdownTerm": "Šalys ir naršyklės",
-      "breakdown": "— jie seka pasirinktą intervalą, bet tik iki {{max}} dienų atgal, tiek saugoma dienos suvestinė. Ilgesniuose intervaluose diagrama apima daugiau laiko nei šalių sąrašas.",
+      "breakdown": "Jie seka pasirinktą intervalą, bet tik iki {{max}} dienų atgal, tiek saugoma dienos suvestinė. Ilgesniuose intervaluose diagrama apima daugiau laiko nei šalių sąrašas.",
       "startTerm": "Istorija",
-      "start": "— „visas laikas“ reiškia kiekvieną dieną, kurią Cloudflare vis dar saugo, šiandien {{days}} dienų nuo {{date}}, kai riftn.com persikėlė į Cloudflare. Ankstesnių pakraščio duomenų nėra, o senesnės dienos dingsta, kai Cloudflare jas pašalina.",
+      "start": "„visas laikas“ reiškia kiekvieną dieną, kurią Cloudflare vis dar saugo, šiandien {{days}} dienų nuo {{date}}, kai riftn.com persikėlė į Cloudflare. Ankstesnių pakraščio duomenų nėra, o senesnės dienos dingsta, kai Cloudflare jas pašalina.",
       "estimatedTerm": "Numatomos dienos",
-      "estimated": "— nuo {{date}}, riftn.com buvo aptarnaujamas per perdavimo serverį, kad tinklai, kurie negali tiesiogiai pasiekti Cloudflare, vis dar įkeltų svetainę. Tada „Cloudflare“ mato daugumą lankytojų kaip vienintelį relės adresą, o jo unikalus skaičius mažėja. Tomis dienomis diagramoje rodomi išmatuoti puslapio rodiniai, padauginti iš įprasto {{days}} dienų prieš ({{ratio}}%) lankytojų ir puslapio rodinio santykio. Puslapio peržiūros ir užklausos vis dar matuojamos tiesiogiai, o „Cloudflare“ nepaliestų puslapių skaičius yra aukščiau pateiktame neapdorotame atsakyme."
+      "estimated": "Nuo {{date}}, riftn.com buvo aptarnaujamas per perdavimo serverį, kad tinklai, kurie negali tiesiogiai pasiekti Cloudflare, vis dar įkeltų svetainę. Tada „Cloudflare“ mato daugumą lankytojų kaip vienintelį relės adresą, o jo unikalus skaičius mažėja. Tomis dienomis diagramoje rodomi išmatuoti puslapio rodiniai, padauginti iš įprasto {{days}} dienų prieš ({{ratio}}%) lankytojų ir puslapio rodinio santykio. Puslapio peržiūros ir užklausos vis dar matuojamos tiesiogiai, o „Cloudflare“ nepaliestų puslapių skaičius yra aukščiau pateiktame neapdorotame atsakyme."
     },
     "feedback": {
       "title": "Atsiliepimai",
@@ -16368,7 +16368,6 @@
     "2b81be13f577": "Simbolis sukurtas",
     "c2e08169f2db": "Redaguoti Simbolį",
     "fd8c3b1965fd": "Sukurti personažą",
-    "cd03861f0ff8": "šliužas",
     "f9e5b8d2da95": "Tik jūs galite nurodyti šį simbolį.",
     "dd0ae7a5cbcf": "Išsaugoti pakeitimus",
     "a367a9cea7fc": "Sukurti personažą",

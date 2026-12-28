@@ -54,7 +54,7 @@ export async function prepareWalletRelay(provider: any): Promise<void> {
         if (relay.connected === false) throw new Error(_translateCopy('copy.2a1cde646f07', { defaultValue: 'Wallet relay is disconnected' }));
       })(),
       new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error(_translateCopy('copy.e4ce286c7c11', { defaultValue: 'Wallet connection timed out' }))), 15_000);
+        timer = setTimeout(() => reject(new Error(_translateCopy('copy.e4ce286c7c11', { defaultValue: 'The wallet took too long to connect' }))), 15_000);
       }),
     ]);
   } finally {
@@ -96,7 +96,7 @@ export async function waitForWalletSignature<T>(request: () => Promise<T>, provi
       new Promise<never>((_, reject) => {
         const arm = () => {
           clearTimeout(timer);
-          timer = setTimeout(() => reject(new Error(_translateCopy('copy.075067fe8b21', { defaultValue: 'Wallet signature timed out' }))), limitMs);
+          timer = setTimeout(() => reject(new Error(_translateCopy('copy.075067fe8b21', { defaultValue: 'The wallet took too long to answer' }))), limitMs);
         };
         arm();
         // Time spent in the wallet app does not count: the answer is only

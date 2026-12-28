@@ -40,11 +40,13 @@ describe("editor errors", () => {
     expect(unknown.message).toBe("permission denied for function");
   });
 
-  it("keeps every editor message key in en.json with the English it was made from", () => {
+  // The message in code is what logs and tests read. en.json is what a person
+  // reads, and may say the same thing in plainer words.
+  it("keeps every editor message key in en.json", () => {
     const problems: string[] = [];
     const check = (key: string, english: string, where: string) => {
       if (keyFor(english) !== key) problems.push(`${where}: ${key} is not the key for ${JSON.stringify(english)}`);
-      if (copy[key.slice(5)] !== english) problems.push(`${where}: en.json ${key} is ${JSON.stringify(copy[key.slice(5)])}, not ${JSON.stringify(english)}`);
+      if (!copy[key.slice(5)]) problems.push(`${where}: en.json has no ${key} for ${JSON.stringify(english)}`);
     };
     let count = 0;
     for (const file of files) {

@@ -30,7 +30,7 @@ import { isChunkLoadError, recoverFromChunkError } from '@/lib/lazy-with-retry';
 import { clearWagmiStorage } from '@/lib/wagmi-session';
 import { useWalletRuntime } from '@/lib/wallet-runtime';
 import { usePasskeySupport } from '@/lib/passkey-support';
-import { connectorMatchesWallet } from '@/lib/wallet-connectors';
+import { connectorMatchesWallet, hasSafePal } from '@/lib/wallet-connectors';
 import { PasskeyCancelledError, PasskeyLoginError, PasskeyUnsupportedError } from '@/lib/passkey-login';
 import { LoginSavedProfiles } from './LoginSavedProfiles';
 import { GoogleIcon, TelegramIcon } from './login-icons';
@@ -84,7 +84,7 @@ const LoginImportWalletStep = React.lazy(() =>
 );
 
 /** The wallets that already have a button of their own. */
-const NAMED_WALLETS: WalletId[] = ['metamask', 'phantom', 'trust'];
+const NAMED_WALLETS: WalletId[] = ['metamask', 'phantom', 'trust', 'safepal'];
 
 interface LoginModalBodyProps {
   signingUp?: boolean;
@@ -431,7 +431,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
       // a code a newer email replaced; the second is the common one.
       setEmailError(/expired or is invalid/i.test(String(error?.message ?? ''))
         ? t('loginModal.codeExpiredOrReplaced', 'That code has expired or a newer one replaced it. Use the code in the newest email.')
-        : error?.message || t("copy.d0a5eff9cf29", { defaultValue: "Invalid code. Try again." }));
+        : error?.message || t("copy.d0a5eff9cf29", { defaultValue: "That code doesn't work. Try again." }));
     } finally {
       verifyingEmailCode.current = false;
       setActiveProvider(null);
@@ -522,7 +522,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
       await verifyPhoneOtp(phone.trim(), code, addPhonePasskey);
     } catch (error: any) {
       console.error('Phone OTP verification failed:', error);
-      setPhoneError(error?.message || t("copy.d0a5eff9cf29", { defaultValue: "Invalid code. Try again." }));
+      setPhoneError(error?.message || t("copy.d0a5eff9cf29", { defaultValue: "That code doesn't work. Try again." }));
     } finally {
       setActiveProvider(null);
     }
@@ -615,9 +615,10 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
     // Trust Wallet answers its own open_url deep link with "Deep Link is not
     // supported" on iPhone, so a Safari user could never get in. Its
     // WalletConnect hand-off opens the Trust app to approve and comes back
-    // to this page, signed in here.
-    if (wallet === 'trust' && isMobileDevice() && !isWalletInAppBrowser()) {
-      setWagmiAuthIntent(true, 'trust');
+    // to this page, signed in here. SafePal goes the same way wherever it
+    // is not installed.
+    if ((wallet === 'trust' && isMobileDevice() && !isWalletInAppBrowser()) || (wallet === 'safepal' && !hasSafePal())) {
+      setWagmiAuthIntent(true, wallet);
       _connect();
       return;
     }
@@ -638,7 +639,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
     // state here — without this, activeProvider stays stuck on this wallet
     // until the next click, since nothing else in this component learns the
     // attempt failed.
-    connectWithWallet(wallet as any).then((success) => {
+    connectWithWallet(wallet).then((success) => {
       if (success !== true) setActiveProvider(null);
       if (success === 'same-account') setWalletAccountUnchanged(true);
     });

@@ -460,7 +460,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
     setError(null);
     try {
       if (!isValidRecoveryCode(recoveryInput)) {
-        throw new Error(_copy("copy.545a440e69f0", { defaultValue: "Invalid recovery code" }));
+        throw new Error(_copy("copy.545a440e69f0", { defaultValue: "That recovery code doesn't work" }));
       }
       if (newPassword !== newConfirm) {
         throw new Error(_copy("copy.ec5d490e7422", { defaultValue: "Passwords don't match" }));

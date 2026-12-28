@@ -1126,7 +1126,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
           : undefined;
         const deliver = async () => {
           if (!(await waitForLiveChatSend(socket, roomId)) || !socket.connected) {
-            throw new Error(_translateCopy("copy.7fbd7933cfe0", { defaultValue: "Socket connection timeout" }));
+            throw new Error(_translateCopy("copy.7fbd7933cfe0", { defaultValue: "Connecting took too long" }));
           }
           return confirmChatDelivery({
             listen: (event, handler) => {
@@ -1180,9 +1180,9 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
         if (!confirmed && signedOut) {
           signedOut = false;
           const fresh = await refreshTokenShared().catch(() => null);
-          if (!fresh) throw new Error(_translateCopy("copy.de1ad7135e96", { defaultValue: "Your sign-in session expired. Sign in again." }));
+          if (!fresh) throw new Error(_translateCopy("copy.de1ad7135e96", { defaultValue: "You were signed out. Sign in again." }));
           confirmed = await deliver();
-          if (!confirmed && signedOut) throw new Error(_translateCopy("copy.de1ad7135e96", { defaultValue: "Your sign-in session expired. Sign in again." }));
+          if (!confirmed && signedOut) throw new Error(_translateCopy("copy.de1ad7135e96", { defaultValue: "You were signed out. Sign in again." }));
         }
         if (!confirmed && refused) throw new ShownChatError('refused');
         if (!confirmed) throw new Error(_translateCopy("copy.b13c7f1738c8", { defaultValue: "Message was not confirmed. Your draft has been kept." }));

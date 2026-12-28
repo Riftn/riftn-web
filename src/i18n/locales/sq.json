@@ -72,7 +72,7 @@
     "copyLink": "Kopjo lidhjen e Riftn Build",
     "linkCopied": "Lidhja u kopjua",
     "share": "Shpërndaje",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Modifiko videon"
@@ -4304,23 +4304,23 @@
       "title": "Çfarë kuptimi kanë shifrat",
       "members": "Çdo llogari në Riftn, e numëruar një herë.",
       "visitorsTerm": "Vizitorë",
-      "visitors": "— adresa IP unike që Cloudflare pa atë ditë. Afër numrit të njerëzve, por jo e njëjta gjë: një zyrë me një lidhje numërohet një herë, kurse një telefon që kalon mes wifi-t dhe të dhënave celulare numërohet dy herë.",
+      "visitors": "Adresa IP unike që Cloudflare pa atë ditë. Afër numrit të njerëzve, por jo e njëjta gjë: një zyrë me një lidhje numërohet një herë, kurse një telefon që kalon mes wifi-t dhe të dhënave celulare numërohet dy herë.",
       "pageViewsTerm": "Shikime faqesh",
-      "pageViews": "— kërkesa që Cloudflare i klasifikon si ngarkime faqesh, jo imazhe, skripta apo thirrje API.",
+      "pageViews": "Kërkesa që Cloudflare i klasifikon si ngarkime faqesh, jo imazhe, skripta apo thirrje API.",
       "botsTerm": "Botët janë përfshirë",
-      "bots": "— këto janë numërime të papërpunuara në skaj, prandaj brenda janë edhe zvarritësit, monitoruesit e disponueshmërisë dhe klientët e skriptuar. I sheh vetë te ndarja sipas shfletuesve më lart, ku zërat si „Curl” dhe „E panjohur” janë trafik i automatizuar e jo njerëz. Po bëhet gjithnjë e më e vështirë të dallosh botët nga vizitorët njerëzorë dhe së shpejti nuk do të dallohen në këto statistika, ndaj nuk ka kuptim të përpiqemi t’i filtrojmë.",
+      "bots": "Këto janë numërime të papërpunuara në skaj, prandaj brenda janë edhe zvarritësit, monitoruesit e disponueshmërisë dhe klientët e skriptuar. I sheh vetë te ndarja sipas shfletuesve më lart, ku zërat si „Curl” dhe „E panjohur” janë trafik i automatizuar e jo njerëz. Po bëhet gjithnjë e më e vështirë të dallosh botët nga vizitorët njerëzorë dhe së shpejti nuk do të dallohen në këto statistika, ndaj nuk ka kuptim të përpiqemi t’i filtrojmë.",
       "totalTerm": "Totalet e intervalit",
-      "total": "— shikimet e faqeve dhe kërkesat mblidhen përgjatë intervalit. Numri i vizitorëve qëllimisht nuk mblidhet në një „total vizitorësh”, sepse dikush që ishte këtu të hënën dhe të martën do të numërohej dy herë.",
+      "total": "Shikimet e faqeve dhe kërkesat mblidhen përgjatë intervalit. Numri i vizitorëve qëllimisht nuk mblidhet në një „total vizitorësh”, sepse dikush që ishte këtu të hënën dhe të martën do të numërohej dy herë.",
       "peakTerm": "Ora / dita më e ngarkuar",
-      "peak": "— numri më i lartë unik në ndonjë interval të vetëm të periudhës, për të njëjtën arsye: është një shifër që Cloudflare e mat vërtet, jo e ndërtuar duke mbledhur numërime që mbivendosen.",
+      "peak": "Numri më i lartë unik në ndonjë interval të vetëm të periudhës, për të njëjtën arsye: është një shifër që Cloudflare e mat vërtet, jo e ndërtuar duke mbledhur numërime që mbivendosen.",
       "resolutionTerm": "Të dhënat orare ndalen te 3 ditë",
-      "resolution": "— ky është kufiri i Cloudflare në këtë plan, jo zgjedhje e jona: refuzon çdo pyetje orare më të gjerë se tri ditë. Pamjet 24-orëshe dhe 3-ditore janë orare; 7 ditë e lart janë ditore dhe nuk ka mënyrë të vizatohet një grafik orar për gjithë kohën.",
+      "resolution": "Ky është kufiri i Cloudflare në këtë plan, jo zgjedhje e jona: refuzon çdo pyetje orare më të gjerë se tri ditë. Pamjet 24-orëshe dhe 3-ditore janë orare; 7 ditë e lart janë ditore dhe nuk ka mënyrë të vizatohet një grafik orar për gjithë kohën.",
       "breakdownTerm": "Vendet dhe shfletuesit",
-      "breakdown": "— ndjekin intervalin që zgjedh, por vetëm deri {{max}} ditë prapa, aq mbahet ndarja ditore. Në intervale më të gjata grafiku mbulon më shumë kohë se lista e vendeve.",
+      "breakdown": "Ndjekin intervalin që zgjedh, por vetëm deri {{max}} ditë prapa, aq mbahet ndarja ditore. Në intervale më të gjata grafiku mbulon më shumë kohë se lista e vendeve.",
       "startTerm": "Historiku",
-      "start": "— „gjithë koha” do të thotë çdo ditë që Cloudflare ende ruan, sot {{days}} ditë duke nisur nga {{date}}, dita kur riftn.com kaloi te Cloudflare. Nuk ka të dhëna më të hershme skaji për t'u shfaqur, dhe ditët e vjetra bien ndërsa Cloudflare i skadon.",
+      "start": "„gjithë koha” do të thotë çdo ditë që Cloudflare ende ruan, sot {{days}} ditë duke nisur nga {{date}}, dita kur riftn.com kaloi te Cloudflare. Nuk ka të dhëna më të hershme skaji për t'u shfaqur, dhe ditët e vjetra bien ndërsa Cloudflare i skadon.",
       "estimatedTerm": "Ditët e llogaritura",
-      "estimated": "— që nga {{date}}, riftn.com shërbehet përmes një serveri ndërmjetës, që rrjetet që nuk arrijnë dot Cloudflare drejtpërdrejt ta hapin sërish faqen. Kështu Cloudflare e sheh shumicën e vizitorëve si adresën e vetme të ndërmjetësit dhe numri i tij i vizitorëve unikë bie ndjeshëm. Për ato ditë grafiku tregon shikimet e matura të faqeve, të shumëzuara me raportin e zakonshëm vizitorë për shikim faqeje të {{days}} ditëve të mëparshme ({{ratio}}%). Shikimet e faqeve dhe kërkesat maten ende drejtpërdrejt, dhe numri i paprekur i Cloudflare gjendet në përgjigjen e papërpunuar të lidhur më lart."
+      "estimated": "Që nga {{date}}, riftn.com shërbehet përmes një serveri ndërmjetës, që rrjetet që nuk arrijnë dot Cloudflare drejtpërdrejt ta hapin sërish faqen. Kështu Cloudflare e sheh shumicën e vizitorëve si adresën e vetme të ndërmjetësit dhe numri i tij i vizitorëve unikë bie ndjeshëm. Për ato ditë grafiku tregon shikimet e matura të faqeve, të shumëzuara me raportin e zakonshëm vizitorë për shikim faqeje të {{days}} ditëve të mëparshme ({{ratio}}%). Shikimet e faqeve dhe kërkesat maten ende drejtpërdrejt, dhe numri i paprekur i Cloudflare gjendet në përgjigjen e papërpunuar të lidhur më lart."
     },
     "feedback": {
       "title": "Përshtypje",
@@ -16374,7 +16374,6 @@
     "2b81be13f577": "Karakteri u krijua",
     "c2e08169f2db": "Modifiko karakterin",
     "fd8c3b1965fd": "Krijo karakter",
-    "cd03861f0ff8": "slug",
     "f9e5b8d2da95": "Vetëm ti mund të referohen për këtë karakter.",
     "dd0ae7a5cbcf": "Ruaj ndryshimet",
     "a367a9cea7fc": "Krijo karakter",

@@ -72,7 +72,7 @@
     "copyLink": "Copiază linkul Riftn",
     "linkCopied": "Link copiat",
     "share": "Distribuie",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Editează videoclipul"
@@ -4322,23 +4322,23 @@
       "title": "Ce înseamnă cifrele",
       "members": "Fiecare cont de pe Riftn, numărat o singură dată.",
       "visitorsTerm": "Vizitatori",
-      "visitors": "— adrese IP unice pe care Cloudflare le-a văzut în ziua respectivă. Aproape de numărul de oameni, dar nu identic: un birou pe o singură conexiune se numără o dată, iar un telefon care trece de la wifi la date mobile se numără de două ori.",
+      "visitors": "Adrese IP unice pe care Cloudflare le-a văzut în ziua respectivă. Aproape de numărul de oameni, dar nu identic: un birou pe o singură conexiune se numără o dată, iar un telefon care trece de la wifi la date mobile se numără de două ori.",
       "pageViewsTerm": "Afișări de pagină",
-      "pageViews": "— cereri pe care Cloudflare le clasifică drept încărcări de pagină, nu imagini, scripturi sau apeluri API.",
+      "pageViews": "Cereri pe care Cloudflare le clasifică drept încărcări de pagină, nu imagini, scripturi sau apeluri API.",
       "botsTerm": "Boții sunt incluși",
-      "bots": "— acestea sunt numărători brute la margine, deci includ crawlere, monitoare de disponibilitate și clienți automatizați. Le vezi singur în defalcarea pe browsere de mai sus, unde intrări precum „Curl” și „Necunoscut” sunt trafic automat, nu oameni. Boții sunt tot mai greu de deosebit de vizitatorii umani și în curând vor fi imposibil de diferențiat în aceste statistici, așa că nu are rost să încercăm să îi filtrăm.",
+      "bots": "Acestea sunt numărători brute la margine, deci includ crawlere, monitoare de disponibilitate și clienți automatizați. Le vezi singur în defalcarea pe browsere de mai sus, unde intrări precum „Curl” și „Necunoscut” sunt trafic automat, nu oameni. Boții sunt tot mai greu de deosebit de vizitatorii umani și în curând vor fi imposibil de diferențiat în aceste statistici, așa că nu are rost să încercăm să îi filtrăm.",
       "totalTerm": "Totaluri pe interval",
-      "total": "— afișările de pagină și cererile se adună pe tot intervalul. Vizitatorii nu se adună intenționat într-un „total vizitatori”, pentru că cineva care a fost aici luni și marți ar fi numărat de două ori.",
+      "total": "Afișările de pagină și cererile se adună pe tot intervalul. Vizitatorii nu se adună intenționat într-un „total vizitatori”, pentru că cineva care a fost aici luni și marți ar fi numărat de două ori.",
       "peakTerm": "Cea mai aglomerată oră / zi",
-      "peak": "— cel mai mare număr unic dintr-un singur interval, din același motiv: e o cifră pe care Cloudflare chiar o măsoară, nu una construită prin adunarea unor numărători care se suprapun.",
+      "peak": "Cel mai mare număr unic dintr-un singur interval, din același motiv: e o cifră pe care Cloudflare chiar o măsoară, nu una construită prin adunarea unor numărători care se suprapun.",
       "resolutionTerm": "Datele orare se opresc la 3 zile",
-      "resolution": "— asta e limita Cloudflare pe acest plan, nu o alegere: refuză orice interogare orară mai lată de trei zile. Vizualizările de 24 de ore și 3 zile sunt orare; de la 7 zile în sus sunt zilnice și nu se poate desena un grafic orar pentru toată perioada.",
+      "resolution": "Asta e limita Cloudflare pe acest plan, nu o alegere: refuză orice interogare orară mai lată de trei zile. Vizualizările de 24 de ore și 3 zile sunt orare; de la 7 zile în sus sunt zilnice și nu se poate desena un grafic orar pentru toată perioada.",
       "breakdownTerm": "Țări și browsere",
-      "breakdown": "— urmează intervalul ales, dar doar până la {{max}} zile în urmă, atât se păstrează defalcarea zilnică. La intervale mai lungi, graficul acoperă mai mult timp decât lista de țări.",
+      "breakdown": "Urmează intervalul ales, dar doar până la {{max}} zile în urmă, atât se păstrează defalcarea zilnică. La intervale mai lungi, graficul acoperă mai mult timp decât lista de țări.",
       "startTerm": "Istoric",
-      "start": "— „toată perioada” înseamnă fiecare zi pe care Cloudflare o mai păstrează, azi {{days}} zile începând cu {{date}}, ziua în care riftn.com a trecut pe Cloudflare. Nu există date de margine mai vechi, iar zilele vechi dispar pe măsură ce Cloudflare le expiră.",
+      "start": "„toată perioada” înseamnă fiecare zi pe care Cloudflare o mai păstrează, azi {{days}} zile începând cu {{date}}, ziua în care riftn.com a trecut pe Cloudflare. Nu există date de margine mai vechi, iar zilele vechi dispar pe măsură ce Cloudflare le expiră.",
       "estimatedTerm": "Zile estimate",
-      "estimated": "— de la {{date}}, riftn.com a fost servit printr-un server de releu, astfel încât rețelele care nu pot ajunge direct la Cloudflare să încarce în continuare site-ul. Cloudflare vede apoi majoritatea vizitatorilor ca singura adresă a releului, iar numărul său unic se prăbușește. Pentru acele zile, graficul arată vizualizările de pagină măsurate înmulțite cu raportul tipic vizitatori-pe-pagină-vizualizare al {{days}} zile înainte ({{ratio}}%). Vizualizările de pagină și solicitările sunt în continuare măsurate direct, iar numărul de vizualizări și solicitări neatinse ale Cloudflare se află în răspunsul brut conectat mai sus."
+      "estimated": "De la {{date}}, riftn.com a fost servit printr-un server de releu, astfel încât rețelele care nu pot ajunge direct la Cloudflare să încarce în continuare site-ul. Cloudflare vede apoi majoritatea vizitatorilor ca singura adresă a releului, iar numărul său unic se prăbușește. Pentru acele zile, graficul arată vizualizările de pagină măsurate înmulțite cu raportul tipic vizitatori-pe-pagină-vizualizare al {{days}} zile înainte ({{ratio}}%). Vizualizările de pagină și solicitările sunt în continuare măsurate direct, iar numărul de vizualizări și solicitări neatinse ale Cloudflare se află în răspunsul brut conectat mai sus."
     },
     "feedback": {
       "title": "Feedback",
@@ -16397,7 +16397,6 @@
     "2b81be13f577": "Personajul a fost creat",
     "c2e08169f2db": "Editează personaj",
     "fd8c3b1965fd": "Creează personaj",
-    "cd03861f0ff8": "slug",
     "f9e5b8d2da95": "Doar tu poți să faci referință la acest personaj.",
     "dd0ae7a5cbcf": "Salvează modificările",
     "a367a9cea7fc": "Creează personaj",
