@@ -31,7 +31,7 @@ export function desktopDownloadUrl(file: DesktopFile): string {
   return `${LATEST}/${DESKTOP_FILES[file]}`;
 }
 
-export const ANDROID_APK_URL = `${RELEASES_HOST}/RiftnApps/mobile/releases/download/v1.21.0/dehub.apk`;
+export const ANDROID_APK_URL = `${RELEASES_HOST}/RiftnApps/mobile/releases/download/latest/dehub.apk`;
 export const ANDROID_RELEASE_API = `${RELEASES_HOST}/api/v1/repos/RiftnApps/mobile/releases/latest`;
 export const GOOGLE_PLAY_URL = 'https://play.google.com/store/apps/details?id=io.dehub.mobile';
 export const APP_STORE_URL = 'https://apps.apple.com/app/id6770382811';

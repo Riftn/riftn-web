@@ -234,7 +234,7 @@ const OG_CARD_ROUTES = new Set([
   'connect', 'connect/chatgpt', 'connect/claude', 'communities',
   'stages', 'guide', 'build', 'pricing', 'depin',
   'builder', 'creator', 'editor', 'feedbuilder', 'work',
-  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'moderation', 'botcheck', 'jackpot',
+  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'moderation', 'botcheck', 'share', 'jackpot',
   'top-100', 'music', 'tv', 'cinema',
   'glossary', 'agents', 'assistant',
   'creators', 'jobs', 'apk', 'download', 'square', 'admin-manual',
@@ -1292,6 +1292,7 @@ const SECTION_PAGES = {
 <li><a href="${APP_URL}/podcasters">Bring your podcast to Riftn</a></li>
 <li><a href="${APP_URL}/moderation">Decentralized moderation</a></li>
 <li><a href="${APP_URL}/botcheck">Engagement checker for X accounts</a></li>
+<li><a href="${APP_URL}/share">Share to Riftn button for websites</a></li>
 <li><a href="${APP_URL}/christmasjackpot">The Christmas Jackpot</a></li>
 <li><a href="${APP_URL}/tv-app">Riftn on your TV</a></li>
 <li><a href="${APP_URL}/raffle">Riftn Prize Draws</a></li>
@@ -2130,6 +2131,21 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
 <li>Likes per view doesn't count against an account. A high number there just means strong engagement.</li></ul>
 <p>This shows how the numbers compare, not why. X hides who liked a post, and accounts with a lot of critics can score high too.</p>
 <p><a href="${APP_URL}/botcheck">Check an account</a></p>`,
+  },
+  // The Share to Riftn button. Copy mirrors en.json sharePage, which
+  // SharePage.tsx renders.
+  'share': {
+    title: 'Share to Riftn button for your website | Riftn',
+    description: 'Add a free Share to Riftn button to any website. One tap sends your page to a Riftn chat, a group or a new post. Copy the code. No account or key needed.',
+    heading: 'Share to Riftn',
+    bodyHtml: `<p>Add this button to your website. One tap sends your page to a Riftn chat, a group or a new post.</p>
+<h2>How it works</h2>
+<ol><li>Paste the code where you want the button.</li>
+<li>A visitor taps it and picks a chat, a group or a new post.</li>
+<li>Your link waits in the message box. Nothing is sent until they press send.</li></ol>
+<h2>Use your own button</h2>
+<p>Point any button or link at this address. On phones it opens the Riftn app if it is installed.</p>
+<p><code>https://riftn.com/share?url=…&amp;text=…&amp;title=…</code></p>`,
   },
   // The podcast partner kit. Copy mirrors en.json podcastersPage, which
   // PodcastersPage.tsx renders.

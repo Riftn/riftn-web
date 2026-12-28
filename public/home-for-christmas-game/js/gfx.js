@@ -42,7 +42,14 @@ vec3 lamps(vec3 w,vec3 n,float wrap){vec3 s=vec3(0.);for(int i=0;i<${NL};i++){ve
 // whatever comes between the eye and her melts away evenly, all of it at once, the further it has fallen behind her. never a hole in it, never an edge
 void veil(vec3 w){
   if(uHer.w<.01)return; vec3 d=w-uCam,a=uHer.xyz-uCam; float L2=dot(a,a),L=sqrt(L2),l=length(d),t=dot(d,a)/L2;
-  float k=max(smoothstep(.24,1.,t),smoothstep(3.2,7.,length(d-a*t)));k=min(k,smoothstep(min(1.2,.16*L),min(3.8,.55*L),l));
+  
+#ifdef VCAR
+  // a truck going over: the belly stays where it is over her, only a wheel or a flap right in the way lets her through
+  vec3 e=d-a*t;if(e.z>0.)e.z*=2.2;float k=max(smoothstep(.60,1.05,t),smoothstep(1.35,2.8,length(e)));
+#else
+  float k=max(smoothstep(.24,1.,t),smoothstep(3.2,7.,length(d-a*t)));
+#endif
+  k=min(k,smoothstep(min(1.2,.16*L),min(3.8,.55*L),l));
   k=mix(1.,k,smoothstep(VU-.7,VU+1.,w.z-uHer.z)*uHer.w);if(k<.02)discard;gV=k;
 }
 #else

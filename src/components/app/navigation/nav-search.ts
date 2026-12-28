@@ -1,6 +1,7 @@
 import GlossaryIcon from "@/components/ui/cut-icons/glossary";
 import Mic from "@/components/ui/cut-icons/mic";
 import Search from "@/components/ui/cut-icons/search";
+import Share from "@/components/ui/cut-icons/share";
 import Bot from "@/components/ui/cut-icons/agents";
 import Crown from "@/components/ui/cut-icons/premium";
 import Film from "@/components/ui/cut-icons/editor";
@@ -398,6 +399,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Creators: ['creator program', 'creator programme', 'creator fund', 'ambassadors', 'partners', 'apply as creator', 'monetise', 'monetize', 'influencer'],
   'Get the App': ['apk', 'android', 'download', 'desktop app', 'windows', 'mac', 'linux', 'exe', 'mobile app', 'phone app', 'install', 'play store', 'ios', 'iphone', 'app store', 'testflight'],
   'Engagement checker': ['bot', 'bots', 'botted', 'fake likes', 'fake followers', 'bought likes', 'engagement', 'engagement checker', 'audit', 'twitter', 'x account'],
+  'Share to Riftn': ['share', 'share button', 'share link', 'add to website', 'website button', 'embed'],
   Podcasters: ['podcast', 'podcasts', 'podcaster', 'podcasters', 'episodes', 'show', 'podcast partner', 'partner kit'],
   'TV App': ['tv app', 'android tv', 'google tv', 'fire tv', 'firestick', 'television', 'smart tv', 'downloader', 'tv apk'],
   'Connect AI': ['mcp', 'chatgpt', 'claude', 'api', 'integration', 'connect ai', 'model context protocol'],
@@ -441,7 +443,7 @@ export const NAV_FIND_WORDS: Record<string, string> = {
   Docs: 'docs', Blog: 'blog', Videos: 'videos', Shorts: 'shorts', Music: 'music', 'Live TV': 'liveTv',
   'Buy Tokens': 'buyTokens', 'Top 100': 'top100', 'AI Agents': 'agents',
   'Advertise on Riftn': 'advertising', Advertising: 'advertising', Premium: 'premium', Pricing: 'pricing', Creators: 'creators',
-  'Get the App': 'getTheApp', 'TV App': 'tvApp', Podcasters: 'podcasters', 'Engagement checker': 'botCheck', 'Connect AI': 'connectAi', Packs: 'packs', 'Public Chat': 'publicChat',
+  'Get the App': 'getTheApp', 'TV App': 'tvApp', Podcasters: 'podcasters', 'Engagement checker': 'botCheck', 'Share to Riftn': 'shareButton', 'Connect AI': 'connectAi', Packs: 'packs', 'Public Chat': 'publicChat',
   Planned: 'planned', 'Live Studio': 'liveStudio', Launchpad: 'launchpad',
   'NFT Market': 'fractions', 'My Files': 'myFiles', Books: 'books',
 };
@@ -501,6 +503,7 @@ export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
   { icon: Tv, label: "TV App", path: '/tv-app' },
   { icon: Mic, label: "Podcasters", path: '/podcasters' },
   { icon: Search, label: 'Engagement checker', path: '/botcheck' },
+  { icon: Share, label: 'Share to Riftn', path: '/share' },
   { icon: Plug, label: "Connect AI", path: '/connect' },
   { icon: Chat, label: "Public Chat", path: '/chat' },
   { icon: Clock, label: "Planned", path: '/planned' },

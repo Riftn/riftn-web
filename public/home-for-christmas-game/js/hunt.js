@@ -17,7 +17,7 @@ export class Hunt {
     if (!j.rush && t > a * .30) { j.rush = 1; G.shake(.16); G.sfx('wing', .9, .7); }
     // which way out: settled at the moment it fixes on her
     if (!j.lock && t >= tb) {
-      j.lock = 1; let c = j.c; j.lx = p.x; j.lh = p.h; if (sky) { const r = { l: 8 - p.x, r: p.x + 8, u: 12.5 - p.h, d: p.h - .6 }; if (!(r[c] > 4.2)) c = Object.keys(r).sort((m, n) => r[n] - r[m])[0]; } else if (c === '?') c = p.x > 0 ? 'r' : 'l'; if (!sky && H > 3.4 && c !== 'd') { if (c === 'l' && p.x + 3.0 > H) c = 'r'; else if (c === 'r' && p.x - 3.0 < -H) c = 'l'; } j.c = c;
+      j.lock = 1; let c = j.c; j.lx = p.x; j.lh = p.h; if (sky) { const w_ = H - .4, r = { l: w_ - p.x, r: p.x + w_, u: 13 - p.h, d: p.h - .8 }; if (!(r[c] > 4.2)) c = Object.keys(r).sort((m, n) => r[n] - r[m])[0]; } else if (c === '?') c = p.x > 0 ? 'r' : 'l'; if (!sky && H > 3.4 && c !== 'd') { if (c === 'l' && p.x + 3.0 > H) c = 'r'; else if (c === 'r' && p.x - 3.0 < -H) c = 'l'; } j.c = c;
       if (sky || c === 'd') { j.x0 = -99; j.x1 = 99; j.ox = c === 'd' && !sky ? p.x * .4 : p.x; } else { const e = c === 'l' ? 1 : -1, m = H > 3.4 ? p.x : 0; j.ox = m - e * .95; j.x0 = m - (e > 0 ? H > 3.4 ? 2.9 : 9 : 1.0); j.x1 = m + (e > 0 ? 1.0 : H > 3.4 ? 2.9 : 9); }
       G.sfx('owl', 1, 1.12); G.punch = 0;
     }
@@ -35,9 +35,10 @@ export class Hunt {
     const sh = U.uB2.value, gs = clamp(s, 0, S.track.len - 1); if (!sky && S.solid(gs, 0)) { const q = S.at(gs, clamp(x, -H, H), 0); sh.set(q.x, q.y, q.z, .82 * smooth(15, 3.5, h)); U.uB2d.value.copy(lv); } else sh.w = 0;
     this.u.uK.value = damp(this.u.uK.value, !sky && t > tb && t < td + .05 ? 1 : 0, t < td ? 14 : 20, dt); this.m.visible = !sky && this.u.uK.value > .02;
     if (this.m.visible) { this.u.uDir.value = e; const x0 = Math.max(j.x0, -H), x1 = Math.min(j.x1, H), v = new V3(); let n = 0; for (let i = 0; i <= N; i++) { const q = p.s - 1 + 27 * i / N; for (let c = 0; c <= C; c++) { const y = lerp(x0, x1, c / C); S.track.w(q, y, S.solid(q, y) ? S.top(q, y) + .07 : -30, v); this.p[n++] = v.x; this.p[n++] = v.y; this.p[n++] = v.z; } } this.pa.needsUpdate = true; }
-    if (sky && on > 0) { const q = S.track.w(p.s + Math.max(2, gap * .45), j.lx, j.lh + .9); G.glow.add(q, 2.2 + .5 * Math.sin(G.t * 22), [1.5 * on, .16, .05], 1); G.glow.add(q, 1.2, [.9 * on, .10, .03], 1); }
+    // in the air there is no floor to light, so the line she is coming down on glows instead: a soft red breath from the bird to where she will strike
+    if (sky && on > 0) { const q = S.track.w(p.s + Math.max(2, gap * .45), j.lx, j.lh + .9), a = O.pos, L = a.distanceTo(q), n = Math.max(4, Math.min(16, Math.round(L / 1.5))); for (let i = 1; i <= n; i++) { const u = i / n, w = on * Math.sin(Math.PI * Math.min(1, .12 + u * .88)) * .34; G.glow.add(new V3().lerpVectors(a, q, u), 1.0 + .9 * u, [w, .09 * w, .05 * w], 1); } }
     if (!j.hit && T0 < td && t >= td - .015) {
-      j.hit = 1; const safe = sky ? Math.max(Math.abs(p.x - j.lx) / 1.9, Math.abs(p.h - j.lh) / 1.8) > 1 : j.c === 'd' ? p.duck > 0 && p.on : p.x < j.x0 - .15 || p.x > j.x1 - .05; G.shake(.3); G.sfx('wing', 1);
+      j.hit = 1; const safe = sky ? Math.max(Math.abs(p.x - j.lx) / 2.3, Math.abs(p.h - j.lh) / 2.1) > 1 : j.c === 'd' ? p.duck > 0 && p.on : p.x < j.x0 - .15 || p.x > j.x1 - .05; G.shake(.3); G.sfx('wing', 1);
       G.puffs.burst(O.belly(), 9, 6, .15, 1.3, 1, [0, 0, 1]); if (!sky) { const w = S.at(p.s + 1.5, clamp(x, -H, H), .15); G.puffs.burst(w, j.c === 'd' ? 8 : 20, 7, .75, .9, 0, [0, 0, 2]); G.puffs.burst(w, 14, 9, .06, .8, 1, [0, 0, 3]); }
       if (!safe && p.inv <= 0) { const q = p.h; G.sfx('claw', 1); G.hit({ kind: 'owl', s: p.s, x: j.ox, r: 1.4 }); if (sky) { p.h = q; p.on = false; p.inv = 1.6; p.v = 30; } } else { G.close({}); G.dodged = (G.dodged || 0) + 1; }
     }

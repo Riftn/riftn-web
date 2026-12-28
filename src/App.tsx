@@ -307,6 +307,7 @@ const LinkTvPage = React.lazy(() => import("./pages/app/LinkTvPage"));
 const TvAppPage = React.lazy(() => import("./pages/app/TvAppPage"));
 const PodcastersPage = React.lazy(() => import("./pages/app/PodcastersPage"));
 const BotCheckPage = React.lazy(() => import("./pages/app/BotCheckPage"));
+const SharePage = React.lazy(() => import("./pages/app/SharePage"));
 const MyFilesPage = React.lazy(() => import("./pages/app/MyFilesPage"));
 const BooksPage = React.lazy(() => import("./pages/app/BooksPage"));
 const BookPage = React.lazy(() => import("./pages/app/BookPage"));
@@ -1204,6 +1205,7 @@ function OpenApp() {
               <Route path="tv-app" element={<HeldPage><TvAppPage /></HeldPage>} />
               <Route path="podcasters" element={<HeldPage><PodcastersPage /></HeldPage>} />
               <Route path="botcheck" element={<HeldPage><BotCheckPage /></HeldPage>} />
+              <Route path="share" element={<HeldPage><SharePage /></HeldPage>} />
               <Route path="files" element={<HeldPage><MyFilesPage /></HeldPage>} />
               <Route path="books" element={<HeldPage><BooksPage /></HeldPage>} />
               <Route path="books/new" element={<HeldPage><BookPublishPage /></HeldPage>} />
@@ -1415,6 +1417,8 @@ function OpenApp() {
             {/* The podcast partner kit: what Riftn gives a show and how to start. */}
             <Route path="/podcasters" element={<HeldPage><PodcastersPage /></HeldPage>} />
             <Route path="/botcheck" element={<HeldPage><BotCheckPage /></HeldPage>} />
+            {/* "Share to Riftn" links from other websites, and the page that hands out the button. */}
+            <Route path="/share" element={<HeldPage><SharePage /></HeldPage>} />
             <Route path="/f/:slug" element={<Suspense fallback={<PageLoader />}><FileSharePage /></Suspense>} />
             <Route path="/moderation" element={<HeldPage><ModerationPage /></HeldPage>} />
             {/* The Christmas Jackpot: one entry, one winner, provably fair draw. */}

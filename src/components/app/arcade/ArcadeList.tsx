@@ -16,9 +16,11 @@ import { ARCADE_GAMES } from '@/config/arcade-games';
 import { useWalletProfiles } from '@/hooks/use-wallet-profiles';
 import { fetchArcadeBuilds } from '@/lib/builder/arcade';
 import { profilePath } from '@/lib/profile-path';
+import { useMediaQuery } from '@/hooks/use-media-query';
+import { cn } from '@/lib/utils';
 import { ArcadePricing } from '@/pages/app/ArcadePricing';
 import { ArcadeLeaderboard } from './ArcadeLeaderboard';
-import { ArcadeFinderBar, NoGames, useArcadeFinder } from './ArcadeFinder';
+import { ArcadeFilters, ArcadeFilterSheet, ArcadeFinderBar, NoGames, useArcadeFinder, Ways } from './ArcadeFinder';
 import { useArcadeListing, type ArcadeMaker, type ArcadePlace } from './arcade-places';
 import './arcade-list.css';
 
@@ -68,6 +70,7 @@ function Game({ place, first }: { place: ArcadePlace; first: boolean }) {
         <span data-on-scene className="flex flex-col gap-0.5">
           <span className="text-base font-semibold leading-tight text-white">{place.title}</span>
           <span className="text-[13px] leading-snug text-zinc-300">{place.line}</span>
+          <Ways id={place.id} className="mt-1" />
         </span>
       </Link>
       <div data-on-scene className="flex flex-col gap-1">
@@ -146,18 +149,26 @@ function BuilderShelf() {
 export default function ArcadeList({ places, pending, failed, wallet }: { places: ArcadePlace[]; pending: boolean; failed: boolean; wallet: string | null }) {
   const { t } = useTranslation();
   const finder = useArcadeFinder(places);
+  const wide = useMediaQuery('(min-width: 1280px)');
+  const [filtering, setFiltering] = useState(false);
   const [board, setBoard] = useState(RANKED_GAMES[0]?.slug ?? '');
   // Which games are listed decides the rows: without the answer one came in late and pushed the rest down.
   if (pending) return <PageBusy />;
   return (
     <div className="space-y-8">
       {failed && <p role="status" className="text-sm text-muted-foreground">{t('arcade.listingsLoadError')}</p>}
-      <ArcadeFinderBar finder={finder} places={places} />
-      {finder.found.length ? (
-        <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2 xl:grid-cols-3">
-          {finder.found.map((place, index) => <Game key={place.id} place={place} first={index < 3} />)}
-        </ul>
-      ) : <NoGames finder={finder} />}
+      <div className="flex min-w-0 items-start gap-6">
+        {wide && <div data-game-card data-page-bento data-on-scene className="w-[270px] shrink-0 rounded-2xl"><ArcadeFilters finder={finder} /></div>}
+        <div className="min-w-0 flex-1 space-y-6">
+          <ArcadeFinderBar finder={finder} onFilters={wide ? undefined : () => setFiltering(true)} />
+          {finder.found.length ? (
+            <ul className={cn('grid gap-x-5 gap-y-8 sm:grid-cols-2', !wide && 'xl:grid-cols-3')}>
+              {finder.found.map((place, index) => <Game key={place.id} place={place} first={index < 3} />)}
+            </ul>
+          ) : <NoGames finder={finder} />}
+        </div>
+      </div>
+      {!wide && <ArcadeFilterSheet finder={finder} open={filtering} onOpen={setFiltering} />}
       <BuilderShelf />
 
       {RANKED_GAMES.length > 0 ? (
