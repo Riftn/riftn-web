@@ -1,3 +1,4 @@
+import { GrowingTextarea } from '@/components/ui/growing-field';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { lazy, Suspense, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -590,7 +591,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
             </div>
           </div>
           <input className="cp-h1" value={name} disabled={busy || !!pending} onChange={(e) => setName(e.target.value.slice(0, 120))} placeholder={t('nftCreate.namePlaceholder', { defaultValue: 'Name your NFT' })} aria-label={t('nftCreate.name', { defaultValue: 'Title' })} />
-          {!pending && <textarea className="cp-nft-text" data-nft-create-text rows={3} value={description} disabled={busy} onChange={(e) => setDescription(e.target.value.slice(0, 2000))} placeholder={t('createPage.nft.about', { defaultValue: 'What is it? Write a line about it.' })} aria-label={t('nftCreate.text', { defaultValue: 'Text' })} />}
+          {!pending && <GrowingTextarea className="cp-nft-text" data-nft-create-text rows={3} value={description} disabled={busy} max={360} onValue={(words) => setDescription(words.slice(0, 2000))} placeholder={t('createPage.nft.about', { defaultValue: 'What is it? Write a line about it.' })} aria-label={t('nftCreate.text', { defaultValue: 'Text' })} />}
           {kind === 'fraction' && art && (
             <section>
               <div className="cp-section-head"><h3>{t('createPage.nft.splits', { defaultValue: 'How it splits' })}</h3><span>{copiesLabel}</span></div>
