@@ -140,7 +140,8 @@ export async function followUsersBatch(walletAddresses: string[]): Promise<Follo
 export async function unfollowUser(walletAddress: string): Promise<{ result: boolean; followsYou?: boolean }> {
   const response = await apiCall<{ result: boolean; wasPending?: boolean; followsYou?: boolean }>("/api/request_follow", {
     method: "POST",
-    body: { following: walletAddress.toLowerCase(), unFollowing: true },
+    // The word, not a boolean: the server reads anything else as a follow.
+    body: { following: walletAddress.toLowerCase(), unFollowing: 'true' },
     requiresAuth: true,
   });
   // Cancelling a pending request is not unfollowing someone.

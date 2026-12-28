@@ -25,6 +25,14 @@ it("counts down and looks back in one short unit", () => {
   clock.mockRestore();
 });
 
+it("follows the page's language, not the browser's", () => {
+  const at = new Date(Date.now() - 4 * 3_600_000).toISOString();
+  document.documentElement.lang = "nl";
+  expect(elapsed(at)).toContain("geleden");
+  document.documentElement.lang = "en";
+  expect(elapsed(at)).toBe("4h ago");
+});
+
 it("lets a replay go a day after its live ended, and keeps older mints", () => {
   const now = Date.parse("2026-01-03T12:00:00Z");
   const row = (kind: Extra["kind"], id: string, hoursAgo: number): Extra => ({

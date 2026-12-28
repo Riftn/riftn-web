@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultCustomDays, reachWindow } from './ReachSources';
+import { defaultCustomDays, reachWindow, sourceRows } from './ReachSources';
 import { SAMPLE_POST_STATS, SAMPLE_TEXT_POST_STATS } from './sample-stats';
 import { rangeForDays } from './range';
 
@@ -35,5 +35,21 @@ describe('reachWindow', () => {
     expect(rangeForDays('24h')).toBe('7');
     expect(rangeForDays('custom')).toBe('30');
     expect(rangeForDays('90')).toBe('90');
+  });
+});
+
+describe('sourceRows', () => {
+  const all = { feed: 71, notification: 5, chat: 4, link: 1, other: 3 };
+  const list = (rows: ReturnType<typeof sourceRows>) => rows.map(r => `${r.key} ${r.n}`);
+
+  it('keeps every place the post was ever seen, with 0 when unused in the range', () => {
+    const rows = sourceRows({ feed: 2, chat: 2, other: 2 }, all);
+    expect(list(rows)).toEqual(['feed 2', 'chat 2', 'notification 0', 'link 0', 'other 2']);
+    expect(rows.reduce((sum, r) => sum + r.pct, 0)).toBe(100);
+    expect(list(sourceRows({}, all))).toEqual(['feed 0', 'notification 0', 'chat 0', 'link 0', 'other 0']);
+  });
+
+  it('stays empty for a post nobody has viewed', () => {
+    expect(sourceRows({}, {})).toEqual([]);
   });
 });
