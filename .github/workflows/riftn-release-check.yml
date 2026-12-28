@@ -1,0 +1,142 @@
+name: Verify Riftn 7bbf260f5f98d5a1df13dbc17f1eff6a83ac3694
+on:
+  push:
+    branches: [checks/riftn-7bbf260f5f98d5a1]
+permissions:
+  contents: read
+concurrency:
+  group: riftn-web-pr-z484
+  cancel-in-progress: true
+jobs:
+  types:
+    name: TypeScript
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=10240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8e279b646d85bb47c68f8564a73d83edfdc254e3
+          persist-credentials: false
+      - name: Verify source tree
+        run: test "$(git rev-parse HEAD^{tree})" = dd5a5bcfc696a03ce85f0bd103b19443fac34d40
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+      - name: Run types
+        shell: bash
+        run: |
+          pnpm exec tsc --noEmit -p tsconfig.app.json
+          pnpm exec tsc --noEmit -p tsconfig.node.json
+  guards:
+    name: Guardrails
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8e279b646d85bb47c68f8564a73d83edfdc254e3
+          persist-credentials: false
+      - name: Verify source tree
+        run: test "$(git rev-parse HEAD^{tree})" = dd5a5bcfc696a03ce85f0bd103b19443fac34d40
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+      - name: Run guards
+        shell: bash
+        run: |
+          node scripts/check-priority-locales.mjs
+          node scripts/i18n-coverage.mjs --floor
+          node scripts/i18n-key-check.mjs
+          node scripts/i18n-fanout.mjs --check
+          node scripts/i18n-script-check.mjs
+          node --test scripts/i18n-guards.test.mjs scripts/security-dependencies.test.cjs scripts/class-attr-selectors.test.mjs scripts/theme-gated-rules.test.mjs scripts/wide-utilities.test.mjs
+  build:
+    name: Web build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8e279b646d85bb47c68f8564a73d83edfdc254e3
+          persist-credentials: false
+      - name: Verify source tree
+        run: test "$(git rev-parse HEAD^{tree})" = dd5a5bcfc696a03ce85f0bd103b19443fac34d40
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+      - name: Run build
+        shell: bash
+        run: |
+          export WORKERS_CI_COMMIT_SHA=7bbf260f5f98d5a1df13dbc17f1eff6a83ac3694
+          node scripts/production-routing.mjs
+          pnpm build
+          node -e "if(require('./dist/version.json').id !== '7bbf260f')process.exit(1)"
+          CI=true node scripts/carry-retired-assets.mjs https://riftn.com dist
+          unset CI
+          pnpm exec wrangler deploy --dry-run --outdir worker --config wrangler.jsonc
+          tar czf "$RUNNER_TEMP/web-7bbf260f.tgz" dist worker
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-7bbf260f
+          path: ${{ runner.temp }}/web-7bbf260f.tgz
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+  tests:
+    name: Tests ${{ matrix.part }}/4
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_OPTIONS: --max-old-space-size=6144
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8e279b646d85bb47c68f8564a73d83edfdc254e3
+          persist-credentials: false
+      - name: Verify source tree
+        run: test "$(git rev-parse HEAD^{tree})" = dd5a5bcfc696a03ce85f0bd103b19443fac34d40
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+      - name: Install dependencies
+        run: |
+          pnpm install --frozen-lockfile
+      - name: Run tests
+        shell: bash
+        run: |
+          pnpm exec vitest run --maxWorkers=3 --shard=${{ matrix.part }}/4
