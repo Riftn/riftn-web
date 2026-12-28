@@ -86,7 +86,8 @@ class DubLineTests(unittest.TestCase):
         with patch.object(server.dubs, 'step_aside') as step_aside:
             step_aside.return_value = None
             # Anything a pre-hook returns replaces the model's input.
-            self.assertIsNone(hook('module', 'args'))
+            self.assertTrue(engine.t3.tfmr.register_forward_pre_hook.call_args.kwargs['with_kwargs'])
+            self.assertIsNone(hook('module', (), {}))
         step_aside.assert_called_once()
 
     def test_the_model_goes_only_when_no_dub_is_waiting(self):

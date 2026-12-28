@@ -8,7 +8,10 @@ from unittest.mock import MagicMock, patch
 
 import numpy as np
 
-sys.modules.setdefault('torch', MagicMock())
+try:
+    import torch
+except ImportError:
+    torch = sys.modules.setdefault('torch', MagicMock())
 import handler
 
 
@@ -218,6 +221,68 @@ class SharingTests(unittest.TestCase):
                     thread.join(5)
             report.assert_called_once()
         self.assertEqual(handler.saved_jobs('video', 'hidden'), [])
+
+
+class StageCacheTests(unittest.TestCase):
+    def test_only_new_cpu_stage_attempts_replace_the_cache(self):
+        model = SimpleNamespace(config=SimpleNamespace(model_type='llama', num_hidden_layers=1))
+        cpu = SimpleNamespace(device=SimpleNamespace(type='cpu'))
+        gpu = SimpleNamespace(device=SimpleNamespace(type='cuda'))
+        with patch.object(handler, 'make_room') as schedule:
+            for stage, inputs, enabled, existing in [
+                (None, cpu, True, None), (object(), gpu, True, None),
+                (object(), cpu, False, None), (object(), cpu, True, object()),
+            ]:
+                kwargs = dict(inputs_embeds=inputs, use_cache=enabled, past_key_values=existing)
+                with patch.object(handler._stage, 'budget', stage, create=True):
+                    handler.stage_forward(model, (), kwargs)
+                self.assertIs(kwargs['past_key_values'], existing)
+            with patch.dict(sys.modules, transformers=SimpleNamespace(__version__='unknown')), \
+                    patch.object(handler._stage, 'budget', object(), create=True):
+                kwargs = dict(inputs_embeds=cpu, use_cache=True)
+                handler.stage_forward(model, (), kwargs)
+                self.assertNotIn('past_key_values', kwargs)
+            self.assertEqual(schedule.call_count, 5)
+
+    @unittest.skipIf(isinstance(torch, MagicMock), 'requires CPU torch')
+    def test_decoder_is_bit_exact_across_growth_and_retry(self):
+        try:
+            import transformers
+        except ImportError:
+            self.skipTest('requires speech dependencies')
+        if transformers.__version__ != '5.2.0':
+            self.skipTest('requires pinned speech dependencies')
+        from transformers import LlamaConfig, LlamaModel
+
+        previous = torch.get_num_threads()
+        self.addCleanup(torch.set_num_threads, previous)
+        torch.set_num_threads(1)
+        with torch.random.fork_rng(devices=[]), torch.inference_mode(), patch.object(handler, 'make_room'):
+            torch.manual_seed(42)
+            model = LlamaModel(LlamaConfig(vocab_size=8, hidden_size=64, intermediate_size=128,
+                                           num_hidden_layers=2, num_attention_heads=2,
+                                           num_key_value_heads=2, attn_implementation='sdpa')).eval()
+            model.register_forward_pre_hook(handler.stage_forward, with_kwargs=True)
+            steps = [torch.randn(2, n, 64) for n in (126, 1, 1, 1, 1)]
+            expected = []
+            past = None
+            for x in steps:
+                out = model(inputs_embeds=x, use_cache=True, past_key_values=past)
+                past = out.past_key_values
+                expected.append(out.last_hidden_state)
+            with patch.object(handler._stage, 'budget', object(), create=True):
+                for _ in range(2):
+                    past = None
+                    pointers = []
+                    for i, x in enumerate(steps):
+                        out = model(inputs_embeds=x, use_cache=True, past_key_values=past)
+                        past = out.past_key_values
+                        self.assertEqual(past.get_seq_length(), 126 + i)
+                        self.assertTrue(torch.equal(out.last_hidden_state, expected[i]))
+                        pointers.append(past.layers[0].keys.data_ptr())
+                    self.assertEqual(len(set(pointers[:3])), 1)
+                    self.assertNotEqual(pointers[2], pointers[3])
+                    self.assertEqual(pointers[3], pointers[4])
 
 
 class StageBudgetTests(unittest.TestCase):

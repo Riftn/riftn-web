@@ -100,10 +100,54 @@ def tts():
             raise RuntimeError(f"unexpected sample rate {engine.sr}")
         # One line can take minutes on a CPU, so waiting between lines is not
         # enough. The model runs once for every sliver of speech: wait there.
-        engine.t3.tfmr.register_forward_pre_hook(lambda *_: make_room())
+        engine.t3.tfmr.register_forward_pre_hook(stage_forward, with_kwargs=True)
         engine.t3.inference = bounded(engine.t3.inference, engine.t3.hp.stop_speech_token)
         _tts = engine
     return _tts
+
+
+def stage_forward(model, args, kwargs):
+    """Keep normal scheduling on every step. Start a fresh cache per CPU Stage attempt."""
+    make_room()
+    if (getattr(_stage, "budget", None) is None or kwargs.get("past_key_values") is not None
+            or not kwargs.get("use_cache") or args):
+        return
+    inputs = kwargs.get("inputs_embeds")
+    if inputs is None or inputs.device.type != "cpu" or model.config.model_type != "llama":
+        return
+
+    # The worker can be updated independently of its speech dependencies.
+    # Leave cache construction to the model on unverified library versions.
+    import transformers
+    if transformers.__version__ != "5.2.0":
+        return
+    from transformers.cache_utils import Cache, DynamicLayer
+
+    class SpeechLayer(DynamicLayer):
+        # The decoder only appends. Keep the same dtype, shape and token order
+        # as DynamicLayer, without copying the entire history at every step.
+        def update(self, key_states, value_states, cache_kwargs=None):
+            start = self.get_seq_length()
+            end = start + key_states.shape[-2]
+            if not self.is_initialized:
+                self.lazy_initialization(key_states, value_states)
+            if not start or end > self.key_buffer.shape[-2]:
+                # Bound unused space to 127 tokens per layer, even on a short
+                # line with a high token limit. Never cap or evict history.
+                capacity = (end + 127) // 128 * 128
+                shape = (*key_states.shape[:-2], capacity, key_states.shape[-1])
+                self.key_buffer = key_states.new_empty(shape)
+                self.value_buffer = value_states.new_empty(shape)
+                if start:
+                    self.key_buffer[..., :start, :].copy_(self.keys)
+                    self.value_buffer[..., :start, :].copy_(self.values)
+            self.key_buffer[..., start:end, :].copy_(key_states)
+            self.value_buffer[..., start:end, :].copy_(value_states)
+            self.keys = self.key_buffer[..., :end, :]
+            self.values = self.value_buffer[..., :end, :]
+            return self.keys, self.values
+
+    kwargs["past_key_values"] = Cache(layers=[SpeechLayer() for _ in range(model.config.num_hidden_layers)])
 
 
 def load_engine(device: str):
