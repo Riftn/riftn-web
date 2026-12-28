@@ -9,3 +9,4 @@ Plain files, no build step. `index.html` loads `js/main.js`; `a/` holds the mode
 - `a/bark.webp`, `a/rock.webp` and `a/wood.webp` are made from Poly Haven scans (bark_brown_02, cliff_side, weathered_planks), CC0.
 
 The web Arcade and the app load this same page. See LICENSE-HomeForChristmas for who owns it.
+- `a/lilita.woff2` is Lilita One, SIL Open Font License 1.1.

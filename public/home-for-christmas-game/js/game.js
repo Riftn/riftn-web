@@ -145,7 +145,7 @@ export class Game {
   hit(o) {
     const G = this, p = G.pl, S = G.S; if (G.gift.t.fly > 0) return; if (G.gift.globe) { p.inv = 1.5; G.hits++; G.gift.pop(); o.bump?.(G); if (o.kind === 'log' || o.kind === 'low') { p.on = false; p.vh = 9.5; p.v0 = 9.5; p.h = Math.max(p.h, .4); p.air = 0; } else if (o.kind === 'over') p.duck = .7; return; }
     // a wheel, the water and the owl are always the end of her. anything else is when it comes twice in a row, or when nobody is left on her back to lose
-    const how = o.die || HOW[o.kind] || 'splat'; if (o.sure || SURE[o.kind] || !G.kids.some(k => k.st === 'on' || k.st === 'back') || (G.rt - (G.hitT ?? -99) < 6 + 2 * G.night && !G.easy)) { G.die(how === 'plant' && S.slip ? 'spin' : how, o); return; } G.hitT = G.rt;
+    const how = o.die || HOW[o.kind] || 'splat'; if (o.sure || SURE[o.kind] || !G.kids.some(k => k.st === 'on' || k.st === 'back') || (G.rt - (G.hitT ?? -99) < 3.6 + .6 * G.night && !G.easy)) { G.die(how === 'plant' && S.slip ? 'spin' : how, o); return; } G.hitT = G.rt;
     G.chain = 0; G.hud.count(); p.inv = 2.4; p.slow = .8; G.shake(.38); G.gfx.fx.hurt = .8; G.hits++; G.sfx('hit', .9); G.puffs.burst(S.at(p.s + .8, p.x, .9), 22, 6, .7, .9); G.puffs.burst(S.at(p.s + .8, p.x, 1), 16, 8, .06, .8, 1); o.bump?.(G); p.v *= .5;
     if (o.kind === 'stub' || o.kind === 'spear' || o.kind === 'car' || o.kind === 'hole') { const d = Math.sign(p.x - o.x) || (Math.random() < .5 ? 1 : -1); p.vx = d * 13; p.x = o.x + d * Math.max(Math.abs(p.x - o.x), o.r * .8); if (Math.abs(p.x) > S.half(p.s)) p.x = o.x - d * o.r; } else if (o.kind === 'log' || o.kind === 'low') { p.on = false; p.vh = 9.5; p.v0 = 9.5; p.h = Math.max(p.h, .4); p.air = 0; } else if (o.kind === 'over') p.duck = .7;
     G.toss();
@@ -154,10 +154,10 @@ export class Game {
     const G = this, p = G.pl, on = G.kids.filter(k => k.st === 'on'); if (!on.length) { G.lose(); return; } const k = pref !== undefined && G.kids[pref].st === 'on' ? G.kids[pref] : on[Math.floor(Math.random() * on.length)], H = G.S.half(p.s) - .25; k.st = 'loose'; k.t = 0; k.T = 1.22; k.x0 = p.x; const d = p.x > 0 ? -1 : 1; k.x = clamp(p.x + d * (1.9 + Math.random() * 1.6), -H, H); if (Math.abs(k.x - p.x) < 1.6) k.x = clamp(p.x - d * 2.2, -H, H); k.h = p.h + 1.2; k.a.play('fall', .05); k.a.pp = null; G.tsT = .52; G.sfx('gasp', .7); G.snd.slow(1); G.hud.kids(); return k;
   }
   caught(k) { const G = this, p = G.pl; k.st = 'back'; k.t = 0; G.saves++; G.link(2); G.tsT = 1; G.snd.slow(0); G.sfx('catch', .8); G.puffs.burst(k.w, 18, 4, .13, .7, 2, [0, 0, 1], 1, .2); G.hud.word('Got him!', .9); G.hud.kids(); G.shake(.08); }
-  // not caught is gone, for the whole run. nobody left is the end of it
+  // not caught is gone, for the whole run, but it costs no heart. nobody left is the end of it
   gone(k) { k.gone = 1; k.st = 'lost'; k.t = 0; k.pose = null; this.hud.kids(); }
   get alone() { return this.kids.every(k => k.gone); }
-  missed(k) { const G = this, S = G.S, L = G.scr?.leap; if (L && G.easy > 0) { G.caught(k); return; } G.gone(k); G.tsT = 1; G.snd.slow(0); G.hearts = Math.max(0, G.hearts - 1); G.hud.hearts(1); G.sfx('sad', .6); if (L) { G.die('fall', {}, 1); return; } if (G.hearts > 0 && !G.alone) return; if (S.sky && G.pl.s > S.sky) G.die('fall', {}, 1); else G.grief = 1; }
+  missed(k) { const G = this, S = G.S, L = G.scr?.leap; if (L && G.easy > 0) { G.caught(k); return; } G.gone(k); G.tsT = 1; G.snd.slow(0); G.sfx('sad', .6); if (L) { G.die('fall'); return; } if (!G.alone) return; if (S.sky && G.pl.s > S.sky) G.die('fall', {}, 1); else G.grief = 1; }
   lose(o = {}) { const p = this.pl; this.die(o.how || (p.h > 2.5 || !this.S.solid(p.s, p.x) ? 'fall' : 'splat'), o); }
   // one heart, and an ending that belongs to what did it (fates.js). paid: the heart is gone already
   die(how, o = {}, paid) {
@@ -167,6 +167,7 @@ export class Game {
   // the run is over: she stays where it left her, and it is counted up beside her
   end(line) { const G = this; if (G.mode === 'over') return; try { if (G.dist > G.best) localStorage.setItem('hfc.best', Math.round(G.dist)); } catch {} if (G.dist > G.best) keepBest(G.dist); const rec = G.dist > G.best && G.best > 0; G.best = Math.max(G.best, G.dist); G.mode = 'over'; G.tsT = 1; G.snd.slow(0); G.snd.music('title'); G.hud.over(rec, line); }
   again(all) { const G = this, i = all ? 0 : G.level; G.hearts = 3; G.kids.forEach(k => { k.gone = 0; }); G.easy = 0; G.oN = 0; G.gH = 0; G.gift.clear(1); G.chain = 0; G.hitT = -99; if (all) { G.dist = 0; G.acorns = G.saves = G.time = G.hits = 0; G.setNight(1); } G.start(i); G.hud.hearts(); }
+  home() { const G = this; G.fates.clean(); G.hunt.stop(); G.ex.clear(); G.gift.clear(1); G.scr = null; G.away = null; G.hearts = 3; G.easy = G.oN = 0; G.chain = 0; G.hitT = -99; G.dist = G.acorns = G.saves = G.time = G.hits = 0; G.setNight(1); G.tsT = G.ts = 1; G.title(); G.gfx.fx.fade = 1; }
   setNight(n) { const G = this; G.night = n; G.gH = 0; G.spd = 1 + .6 * (1 - Math.exp(-(n - 1) * .15)); }
   // the same spot twice: she gets a little help there
   oops() { const G = this, k = G.level + Math.round(G.pl.s / 110) * 10; const near = G.oL === G.level && Math.abs(G.pl.s - (G.oS ?? -999)) < 130; G.oN = near ? G.oN + 1 : 1; G.oS = G.pl.s; G.oL = G.level; G.easy = G.oN; }

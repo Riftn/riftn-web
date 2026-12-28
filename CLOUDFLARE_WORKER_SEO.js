@@ -263,7 +263,7 @@ const OG_CARD_ROUTES = new Set([
 /** Bump when the cards in public/og are re-rendered: X, Facebook, LinkedIn and
  *  Telegram cache a share image by its URL, so new art under the old URL keeps
  *  showing the old picture until their cache expires. */
-const OG_CARD_REV = '7';
+const OG_CARD_REV = '9';
 
 /** A route's own share card, or the shared one when it has none. */
 function shareImage(key) {
