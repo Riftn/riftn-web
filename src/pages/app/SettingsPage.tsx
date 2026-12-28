@@ -111,6 +111,7 @@ import { useMatureWarning } from '@/lib/mature-warning-pref';
 import { useKidsMode } from '@/hooks/use-kids-mode';
 import { CallAccessSetting } from '@/components/app/settings/CallAccessSetting';
 import { RingtoneSetting } from '@/components/app/settings/RingtoneSetting';
+import { useAgeCheckStatus } from '@/hooks/use-age-check-status';
 import { MatureAgeSheet } from '@/components/app/MatureAgeSheet';
 import { KidsModeDrawer } from '@/components/app/settings/KidsModeDrawer';
 import { ShieldAlert, Baby, BookOpen, Heart, ListTree, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons, Maximize, Phone, BellRing } from 'lucide-react';
@@ -3510,6 +3511,7 @@ function MatureContentToggle() {
   const { isAuthenticated } = useAuthContext();
   const { showMatureContent, turnOffMatureContent, isSaving } = useMatureContent();
   const [ageOpen, setAgeOpen] = useState(false);
+  const { data: ageCheck } = useAgeCheckStatus(!showMatureContent);
   const [warnFirst, setWarnFirst] = useMatureWarning();
 
   return (
@@ -3518,7 +3520,7 @@ function MatureContentToggle() {
       icon={EyeOff}
       anchor="mature-content"
       title={t('settings.matureContent', 'Show mature content')}
-      description={t(
+      description={!showMatureContent && ageCheck?.status === 'review' ? t('ageCheck.waiting', 'We are checking your ID. You will get a notification when it is done.') : t(
         'settings.matureContentDesc',
         'Include adult and graphic posts in your feeds, and drop the warning on ones you already see. Off by default.',
       )}

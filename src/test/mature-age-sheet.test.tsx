@@ -5,11 +5,13 @@ import { ageOn, birthFromDraft, birthFromIso, birthToIso } from '@/lib/birth-dat
 
 const mocks = vi.hoisted(() => ({
   saved: undefined as unknown,
+  standing: undefined as { status: string } | undefined,
   push: vi.fn().mockResolvedValue(undefined),
   turnOn: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => false }));
 vi.mock('@/components/app/age-check/AgeCheckSteps', () => ({ default: ({ onPassed }: { onPassed: () => void }) => <button onClick={onPassed}>face ok</button> }));
+vi.mock('@/hooks/use-age-check-status', () => ({ useAgeCheckStatus: () => ({ data: mocks.standing, refetch: async () => ({}) }) }));
 vi.mock('@/hooks/use-mature-content', async (original) => ({
   needsAgeCheck: (await original<typeof import('@/hooks/use-mature-content')>()).needsAgeCheck,
   useMatureContent: () => ({ turnOnMatureContent: mocks.turnOn, isSaving: false }),
@@ -35,6 +37,7 @@ const confirm = () => screen.getByRole('button', { name: 'Show mature content' }
 
 beforeEach(() => {
   mocks.saved = undefined;
+  mocks.standing = undefined;
   vi.clearAllMocks();
 });
 
@@ -83,6 +86,14 @@ it('asks for the age check when the server wants one, then turns it on', async (
   fireEvent.click(passed);
   await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
   expect(mocks.turnOn).toHaveBeenCalledTimes(2);
+});
+
+it('goes straight to the ID that is waiting', async () => {
+  mocks.saved = '1988-02-03';
+  mocks.standing = { status: 'review' };
+  render(<MatureAgeSheet open onOpenChange={vi.fn()} />);
+  expect(await screen.findByText('face ok')).toBeInTheDocument();
+  expect(mocks.turnOn).not.toHaveBeenCalled();
 });
 
 it('reads dates strictly', () => {

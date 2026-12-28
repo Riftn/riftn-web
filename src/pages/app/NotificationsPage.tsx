@@ -1384,6 +1384,9 @@ function announcementTarget(notification: DeHubNotification): AnnouncementTarget
   if (notification.type === 'system' && notification.metadata?.kind === 'team_invite') {
     return { kind: 'internal', path: '/app/settings?tab=team' };
   }
+  if (notification.metadata?.moderationType === 'age_check') {
+    return { kind: 'internal', path: '/app/settings?highlight=mature-content' };
+  }
 
   const raw = notification.metadata?.articleUrl;
   if (typeof raw !== 'string' || !raw.trim()) return null;
@@ -1489,9 +1492,10 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
 
   // A decision someone can disagree with, as opposed to something that merely
   // happened. Matches the two types notifyModerationAction sends.
-  const isModerationDecision =
+  // An age check answer isn't one: the row opens the setting, where it can be done again.
+  const isModerationDecision = notification.metadata?.moderationType !== 'age_check' && (
     (notification.type as string) === 'video_removal' ||
-    (notification.type as string) === 'account_warning';
+    (notification.type as string) === 'account_warning');
   const [showAppealDrawer, setShowAppealDrawer] = useState(false);
   const [appealRef, setAppealRef] = useState<string | null>(null);
 

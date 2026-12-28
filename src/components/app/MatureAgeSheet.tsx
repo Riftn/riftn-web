@@ -1,15 +1,18 @@
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { BirthDateFields } from '@/components/app/BirthDateFields';
+import { useAgeCheckStatus } from '@/hooks/use-age-check-status';
 import { useSyncedPreference } from '@/contexts/UserPreferencesContext';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { needsAgeCheck, useMatureContent } from '@/hooks/use-mature-content';
 import { ADULT_AGE, ageOn, BIRTH_DATE_PREF, birthFromDraft, birthFromIso, birthToIso, EMPTY_BIRTH, type BirthDate } from '@/lib/birth-date';
 
-const AgeCheckSteps = lazy(() => import('./age-check/AgeCheckSteps'));
+const loadSteps = () => import('./age-check/AgeCheckSteps');
+const AgeCheckSteps = lazy(loadSteps);
 
 interface MatureAgeSheetProps {
   open: boolean;
@@ -25,9 +28,11 @@ interface MatureAgeSheetProps {
  * reason a first answer is saved even when it is under 18.
  *
  * The first time, the server also wants to see an adult: the sheet turns into
- * the age check, and mature content comes on when that passes.
+ * the age check, and mature content comes on when that passes. Someone whose ID
+ * is waiting, or was sent back, lands on that at once.
  */
 export function MatureAgeSheet({ open, onOpenChange }: MatureAgeSheetProps) {
+  const { t } = useTranslation();
   const { turnOnMatureContent, isSaving } = useMatureContent();
   const [savedDate, setSavedDate] = useState<unknown>(undefined);
   const { pushImmediate } = useSyncedPreference<unknown>(BIRTH_DATE_PREF, savedDate, setSavedDate, undefined);
@@ -36,15 +41,22 @@ export function MatureAgeSheet({ open, onOpenChange }: MatureAgeSheetProps) {
   const [unproven, setUnproven] = useState<string | null>(null);
   useEffect(() => { if (open) setUnproven(null); }, [open]);
   const saved = birthFromIso(savedDate);
+  const { data: standing, refetch: readStanding } = useAgeCheckStatus(open);
+  const known = saved && ageOn(saved) >= ADULT_AGE ? birthToIso(saved) : null;
+  const halfway = standing?.status === 'review' || standing?.status === 'rejected';
+  useEffect(() => { if (open && known && halfway) setUnproven(known); }, [open, known, halfway]);
 
   const turnOn = async (iso: string) => {
     try {
       await turnOnMatureContent(iso);
     } catch (error) {
       if (!needsAgeCheck(error)) throw error;
+      // Both ready before the sheet changes, so it changes once.
+      await Promise.all([loadSteps().catch(() => null), readStanding()]);
       setUnproven(iso);
       return;
     }
+    if (unproven) toast.success(t('ageCheck.done', 'Age check passed. Mature content is on.'));
     onOpenChange(false);
   };
 
@@ -75,7 +87,7 @@ export function MatureAgeSheet({ open, onOpenChange }: MatureAgeSheetProps) {
       onKeepOff={() => onOpenChange(false)}
       ageCheck={unproven && (
         <Suspense fallback={null}>
-          <AgeCheckSteps onPassed={() => void turnOn(unproven).catch(() => setUnproven(null))} onClose={() => onOpenChange(false)} />
+          <AgeCheckSteps initial={standing} onPassed={() => void turnOn(unproven).catch(() => setUnproven(null))} onClose={() => { void readStanding(); onOpenChange(false); }} />
         </Suspense>
       )}
     />
