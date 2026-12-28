@@ -127,7 +127,7 @@ describe('dehub.io sitemaps list the old addresses', () => {
   });
 
   it('lists old posts by number, the address Google holds for them', () => {
-    const post = { tokenId: 2608, slug: 'second-drop', name: 'A long enough caption to clear the sitemap quality bar easily.', createdAt: '2026-09-01T00:00:00Z' };
+    const post = { tokenId: 2608, slug: 'second-drop', name: 'A long enough caption to clear the sitemap quality bar easily. '.repeat(4), createdAt: '2026-09-01T00:00:00Z' };
     expect(postSitemapXml([post])).toContain('<loc>https://riftn.com/app/post/second-drop</loc>');
     expect(oldAddressSitemapXml(postSitemapXml([post], { byNumber: true })))
       .toContain('<loc>https://dehub.io/app/post/2608</loc><lastmod>2026-11-03</lastmod>');

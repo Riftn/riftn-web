@@ -19,7 +19,6 @@ import {
   SITEMAP_ALTERNATE_LIMIT,
   hrefLanguage,
   markReaderOnly,
-  NEWS_READER_ONLY_BEFORE,
   searchLanguages,
   SEO_I18N_ROUTES,
   withSitemapAlternates,
@@ -149,31 +148,25 @@ describe('sitemap-static.xml alternates', () => {
     }
   });
 
-  it('leaves out translations of old company news, and only those', () => {
-    const posts = JSON.parse(readFileSync(resolve(ROOT, 'public/blog-manifest.json'), 'utf8')) as { slug: string; publishedAt: string }[];
-    const published = new Map(posts.map((post) => [`/guides/${post.slug}`, post.publishedAt]));
+  it('keeps translated guides out of search, and only those', () => {
     let readerOnly = 0;
     for (const [route, langs] of Object.entries(committed)) {
       for (const [lang, page] of Object.entries(langs)) {
+        expect(!!page.readerOnly, `${route} ${lang}`).toBe(route.startsWith('/guides/') && lang !== 'en');
         if (!page.readerOnly) continue;
         readerOnly += 1;
-        expect(lang, route).not.toBe('en');
-        expect(published.get(route)! < NEWS_READER_ONLY_BEFORE, route).toBe(true);
         expect(sitemap).not.toContain(`<loc>https://riftn.com${route}?hl=${lang}</loc>`);
       }
-      if (published.has(route)) expect(sitemap).toContain(`<loc>https://riftn.com${route}</loc>`);
+      if (route.startsWith('/guides/')) expect(sitemap).toContain(`<loc>https://riftn.com${route}</loc>`);
     }
-    expect(readerOnly).toBeGreaterThan(0);
+    expect(readerOnly).toBeGreaterThan(1000);
   });
 
-  it('keeps a new guide and a translation people found in search', () => {
+  it('offers a translated product page, never a translated guide', () => {
     const page = () => ({ en: {}, es: {}, fr: {} });
-    const table = markReaderOnly({ '/guides/old': page(), '/guides/new': page() }, [
-      { slug: 'old', publishedAt: '2023-05-01T00:00:00.000Z' },
-      { slug: 'new', publishedAt: '2026-12-01T00:00:00.000Z' },
-    ], { old: ['es'] });
-    expect(searchLanguages(table['/guides/old'])).toEqual(['es']);
-    expect(searchLanguages(table['/guides/new'])).toEqual(['es', 'fr']);
+    const table = markReaderOnly({ '/guides/new': page(), '/tv': page() });
+    expect(searchLanguages(table['/guides/new'])).toEqual([]);
+    expect(searchLanguages(table['/tv'])).toEqual(['es', 'fr']);
   });
 
   it('lists all URLs when the crawler HTML carries a large cluster', () => {

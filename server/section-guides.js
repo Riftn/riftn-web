@@ -60,13 +60,13 @@ export const SECTION_GUIDES = {
 const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
 /** The guide links for a section page, in the page's language where the guide
- *  is offered to search engines in it, and in English otherwise. */
+ *  is translated, and in English otherwise. */
 export function sectionGuidesHtml(route, lang, table) {
   const items = (Object.hasOwn(SECTION_GUIDES, route) ? SECTION_GUIDES[route] : []).flatMap(slug => {
     const path = '/guides/' + slug;
     const guide = table[path];
     if (!guide?.en) return [];
-    const local = lang && lang !== 'en' && guide[lang] && !guide[lang].readerOnly;
+    const local = lang && lang !== 'en' && guide[lang];
     const label = (local && guide[lang].h1) || guide.en.h1 || guide.en.title;
     return ['<li><a href="https://riftn.com' + path + (local ? '?hl=' + lang : '') + '">' + escapeHtml(label) + '</a></li>'];
   });
