@@ -1,4 +1,6 @@
 import { askConfirm } from '@/lib/ask';
+import { clockTime } from '@/lib/day-time';
+import { shortDayTime } from '@/lib/short-date';
 import { OutArrow } from '@/components/ui/out-arrow';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { DHB_SALES_PAUSED } from '@/lib/dhb-sales';
@@ -66,8 +68,8 @@ const listingSize = (item: VerifiedPosition) => item.side === 'buy'
   : `${formatSize(Number(item.dhb_amount ?? item.amountDhb))} ${tokenLabel()}`;
 function formatWhen(iso: string) {
   const date = new Date(iso);
-  if (date.toDateString() === new Date().toDateString()) return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  return date.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  if (date.toDateString() === new Date().toDateString()) return clockTime(date);
+  return shortDayTime(date);
 }
 
 function BookRows({ levels, bid, increment, onPrice, disabled }: { levels: BookLevel[]; bid: boolean; increment: number; onPrice: (price: number) => void; disabled: boolean }) {

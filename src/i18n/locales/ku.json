@@ -370,7 +370,7 @@
     "replacedToast": "Pirtûka te nivîsa nû heye",
     "leftOut": "Hatin derxistin: {{names}}"
   },
-  "myFiles": {
+  "myFiles": { "filterAll": "Hemû",
     "uploadFiles": "Pelan Bar Bike",
     "newFolder": "Peldanka Nû",
     "folders": "Peldank",
@@ -380,7 +380,7 @@
     "title": "Pelên Min",
     "navTile": "Pelên Min"
   },
-  "hq": {
+  "hq": { "all": "Hemû",
     "live": "Niha zindî",
     "isLive": "Zindî"
   },
@@ -1699,7 +1699,7 @@
     "newFollowers": "Şopînerên nû",
     "chatMessages": "Peyamên sohbetê",
     "chatters": "Kesên ku sohbet kirin",
-    "reactions": "Bertek",
+    "reactions": "Reaksiyon",
     "shares": "Kesên ku parve kirin",
     "topSupporters": "Piştgirên herî jor",
     "polls": "Rapirsî",
@@ -7198,7 +7198,7 @@
     "deleteRecordingFailed": "Tomarkirin nehat jêbirin",
     "deleteStageFailed": "Sehne nehat jêbirin"
   },
-  "ads": {
+  "ads": { "rangeAll": "Hemû",
     "seoTitle": "Rêvebirê reklaman | Riftn",
     "adsManager": "Rêvebirê reklaman",
     "newCampaign": "Kampanyaya nû",
@@ -11193,7 +11193,7 @@
     }
   },
   "reactionInfo": {
-    "title": "Bertek",
+    "title": "Reaksiyon",
     "seeWhoReacted": "Binêre kê bertek nîşan da",
     "privateTitle": "Bertek taybet in",
     "empty": "Hîn bertek tune ne",
@@ -14417,7 +14417,7 @@
     "subtitle": "Tokenên Riftn di navbera zincîran de veguhezîne",
     "step3": "Tîm tokenan li ser zincîra armancê dişîne, bi gelemperî di nav 1-5 rojên kar de."
   },
-  "builder": {
+  "builder": { "category": {"all": "Hemû"},
     "manage": {
       "open": "Rêvebirin",
       "address": "Navnîşana sepanê",
@@ -18316,7 +18316,7 @@
     "bc1b88907d3b": "Deng",
     "ad17a742ccdb": "/xulek",
     "2a7dfeb2f2b0": "Radyo",
-    "8a7ede6b5f07": "Bertek",
+    "8a7ede6b5f07": "Reaksiyon",
     "1cfb0bd9a2d1": "Şîretên kurt",
     "93534e3e8a8d": "Menû",
     "7b97685eb19d": "Avatarên zindî",
@@ -21727,7 +21727,7 @@
     },
     "pageTitle": "Bertekên li ser {{title}} | Riftn",
     "pageDescription": "Li Riftn temaşe bike ka afirîner çawa bertekê didin “{{title}}” ya {{creator}}, tomarkirî û zindî.",
-    "heading": "Bertek",
+    "heading": "Reaksiyon",
     "empty": "Hêj bertek tune.",
     "more": "Zêdetir nîşan bide",
     "wasLive": "Zindî bû",
@@ -24961,5 +24961,6 @@
     "notInterestedHint": "Tu kêmtir şandiyên van kesan dibînî. Qet ji wan re nayê gotin.",
     "notInterestedEmpty": "Hêj kes li vir nîne.",
     "showAgain": "Dîsa nîşan bide"
-  }
+  },
+  "livingFaq": {"all": "Hemû"}
 }

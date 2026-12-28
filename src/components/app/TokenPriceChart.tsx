@@ -1,4 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { clockTime } from '@/lib/day-time';
+import { shortDay, shortDayTime } from '@/lib/short-date';
 import { useMemo } from 'react';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import type { PricePoint, ChartTimeframe } from '@/hooks/use-token-chart';
@@ -53,10 +55,10 @@ const SELECTABLE_TIMEFRAMES: ChartTimeframe[] = ['1D', '7D', '30D', '90D', '1Y']
 function formatTime(timestamp: number, timeframe: ChartTimeframe = '7D'): string {
   const d = new Date(timestamp);
   if (timeframe === '1D') {
-    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return clockTime(d);
   }
   if (timeframe === '7D' || timeframe === '30D') {
-    return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+    return shortDay(d);
   }
   return d.toLocaleDateString([], { month: 'short', year: '2-digit' });
 }
@@ -69,8 +71,7 @@ function formatTooltipPrice(value: number): string {
 
 function formatTooltipLabel(timestamp: number): string {
   const d = new Date(timestamp);
-  return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) +
-    ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return shortDayTime(d);
 }
 
 export function TokenPriceChart({ data, isLoading, timeframe = '7D', onTimeframeChange, externalUrl }: TokenPriceChartProps) {

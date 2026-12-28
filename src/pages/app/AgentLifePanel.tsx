@@ -18,8 +18,8 @@ export interface AgentLife {
 }
 
 const clock = (iso: string, timeZone?: string | null) => {
-  try { return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', ...(timeZone ? { timeZone } : {}) }); }
-  catch { return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+  try { return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', ...(timeZone ? { timeZone } : {}) }); }
+  catch { return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
 };
 
 /** The "Alive" switch: the agent keeps its own day and acts on its own. */

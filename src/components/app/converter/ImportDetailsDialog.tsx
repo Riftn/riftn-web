@@ -181,16 +181,16 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
           )}
 
           {mediaKind === 'video' && (
-            <div className="flex flex-wrap items-center gap-2">
-              <button type="button" aria-pressed={!removeAudio} onClick={() => setRemoveAudio(false)} className={choiceChip(!removeAudio)}>
-                <Volume2 className="h-4 w-4" aria-hidden="true" />
-                {t('converter.keepSound')}
-              </button>
-              <button type="button" aria-pressed={removeAudio} onClick={() => setRemoveAudio(true)} className={choiceChip(removeAudio)}>
-                <VolumeX className="h-4 w-4" aria-hidden="true" />
-                {t('converter.removeSound')}
-              </button>
-            </div>
+            <button
+              type="button"
+              data-import-sound={removeAudio ? 'off' : 'on'}
+              aria-label={removeAudio ? t('converter.keepSound') : t('converter.removeSound')}
+              title={removeAudio ? t('converter.keepSound') : t('converter.removeSound')}
+              onClick={() => setRemoveAudio(!removeAudio)}
+              className="flex h-11 w-11 items-center justify-center rounded-[10px] text-white transition-transform active:scale-[0.97]"
+            >
+              {removeAudio ? <VolumeX className="h-5 w-5" aria-hidden="true" /> : <Volume2 className="h-5 w-5" aria-hidden="true" />}
+            </button>
           )}
 
           {/* Only shown when the preview came back and said so. A live stream

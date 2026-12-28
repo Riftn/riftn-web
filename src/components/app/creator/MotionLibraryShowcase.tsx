@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { formatCount } from '@/lib/format-count';
 import { useTranslation } from 'react-i18next';
+import { clipName } from '@/i18n/motionClipNames';
 import '@/i18n/registerMotionLibrary';
 import { ArrowLeft, ArrowRight, Play } from 'lucide-react';
 import { LoadFailed } from '@/components/app/LoadFailed';
@@ -95,17 +96,17 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
     {onMaboroshi && <button type="button" onClick={() => { setLibrary(false); setPreview(null); onMaboroshi(clip); }} className="col-span-2 min-h-11 rounded-xl border border-white/20 px-3 py-2 text-sm font-semibold">{t('creator.toolMaboroshi')}</button>}
   </div>;
   const card = (clip: MotionClip) => <article key={clip.id} className="min-w-0">
-    <button type="button" onClick={() => { listTop.current = panel.current?.scrollTop ?? 0; setPreview(clip); }} aria-label={t('motionLibrary.preview', { name: clip.name })} className="group relative block aspect-[3/4] w-full overflow-hidden rounded-2xl bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+    <button type="button" onClick={() => { listTop.current = panel.current?.scrollTop ?? 0; setPreview(clip); }} aria-label={t('motionLibrary.preview', { name: clipName(clip.name) })} className="group relative block aspect-[3/4] w-full overflow-hidden rounded-2xl bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
       <img src={clip.poster} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform group-hover:scale-105 motion-reduce:transition-none" />
       <span className="absolute bottom-3 left-3 flex h-11 w-11 items-center justify-center rounded-full bg-black/70"><Play className="h-4 w-4" /></span>
     </button>
-    <h3 className="mt-3 truncate text-base font-semibold">{clip.name}</h3>
+    <h3 className="mt-3 truncate text-base font-semibold">{clipName(clip.name)}</h3>
     <p className="mt-1 text-xs text-white/60">{t(`motionLibrary.category${clip.category}`)} · {Math.ceil(clip.seconds)}s</p>
   </article>;
   const dialog = <>
     <Dialog open={library || !!preview} onOpenChange={open => { if (!open) { setLibrary(false); setPreview(null); } }}>
       <DialogContent ref={panel} data-creator-library-panel className="max-h-[90dvh] sm:max-w-6xl overflow-y-auto border-white/15 bg-[#111214] p-4 text-white sm:p-6">
-        <DialogTitle className="pr-10">{preview?.name ?? t('motionLibrary.title')}</DialogTitle>
+        <DialogTitle className="pr-10">{preview ? clipName(preview.name) : t('motionLibrary.title')}</DialogTitle>
         {preview ? <><ClipPlayer key={preview.id} clip={preview} />{actions(preview)}{library ? <button type="button" onClick={() => setPreview(null)} className="min-h-11 text-sm underline">{t('motionLibrary.back')}</button> : null}</> : null}
         {library ? <div hidden={!!preview} className={preview ? undefined : 'contents'}>
           <input type="search" data-search-surface value={query} onChange={event => { setQuery(event.target.value); setLimit(24); }} placeholder={t('motionLibrary.search')} aria-label={t('motionLibrary.search')} className="min-h-12 rounded-xl px-4 text-white placeholder:text-white/55" />
@@ -130,13 +131,13 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
     {categories.slice(0, 10).map(item => <button key={item} type="button" aria-pressed={item === category} onClick={() => setCategory(item)}
       className={`h-8 shrink-0 rounded-lg px-3 text-[13px] font-semibold ${item === category ? 'bg-white text-black' : 'border border-white/10 bg-white/[0.06] text-white'}`}>{t(`motionLibrary.category${item}`)}</button>)}
   </FadeRow>;
-  const tile = (clip: MotionClip, index: number) => <button key={clip.id} type="button" onClick={() => setPreview(clip)} aria-label={t('motionLibrary.preview', { name: clip.name })}
+  const tile = (clip: MotionClip, index: number) => <button key={clip.id} type="button" onClick={() => setPreview(clip)} aria-label={t('motionLibrary.preview', { name: clipName(clip.name) })}
     data-on-media data-keep-dark className={`group relative mb-2 block w-full break-inside-avoid overflow-hidden rounded-[10px] bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${index > 7 ? 'max-sm:hidden' : ''} ${index % 3 === 0 ? 'aspect-[2/3]' : 'aspect-[4/5]'}`}>
     <img src={clip.poster} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-300 motion-reduce:transition-none [@media(hover:hover)]:group-hover:scale-[1.03]" />
     <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/75 to-transparent" />
     <span data-keep-dark className="absolute start-1.5 top-1.5 rounded-md bg-black/60 px-[7px] py-[3px] text-[11px] font-bold text-white">{Math.ceil(clip.seconds)}s</span>
     <span className="absolute inset-x-2 bottom-2 text-start">
-      <span className="block truncate text-[12px] font-bold text-white">{clip.name}</span>
+      <span className="block truncate text-[12px] font-bold text-white">{clipName(clip.name)}</span>
     </span>
   </button>;
   if (variant === 'grid') return <section data-motion-library="grid" className="mx-auto w-full max-w-[1072px] px-3 pb-2 pt-8 text-white sm:px-4">
@@ -158,21 +159,21 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
         <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/30 sm:bg-gradient-to-r sm:from-black/80 sm:via-black/20 sm:to-transparent" />
         {pick && <div className="absolute inset-x-4 bottom-4 sm:inset-x-8 sm:bottom-8 sm:max-w-md">
           <div className="flex gap-1.5">{[t('creator.madeOnDehub', { defaultValue: 'Made on Riftn' }), `${t(`motionLibrary.category${pick.category}`)} · ${Math.ceil(pick.seconds)}s`].map(label => <span key={label} className="rounded-md bg-black/60 px-[7px] py-[3px] text-[11px] font-bold">{label}</span>)}</div>
-          <h2 className="-mb-1 mt-2.5 line-clamp-2 pb-1 text-[30px] font-extrabold leading-[1.08] tracking-tight sm:text-[44px]">{pick.name}</h2>
+          <h2 className="-mb-1 mt-2.5 line-clamp-2 pb-1 text-[30px] font-extrabold leading-[1.08] tracking-tight sm:text-[44px]">{clipName(pick.name)}</h2>
           <div className="mt-3.5 flex gap-2">
             <button type="button" onClick={() => choose(pick, 'swap')} className="h-11 flex-1 rounded-[10px] bg-white px-5 text-sm font-bold text-black active:scale-[0.97] sm:flex-none">{t('creator.useThisLook', { defaultValue: 'Use this look' })}</button>
-            <button type="button" onClick={() => setPreview(pick)} aria-label={t('motionLibrary.preview', { name: pick.name })} className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-white/20 bg-white/15 active:scale-[0.97]"><Play className="h-4 w-4" /></button>
+            <button type="button" onClick={() => setPreview(pick)} aria-label={t('motionLibrary.preview', { name: clipName(pick.name) })} className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-white/20 bg-white/15 active:scale-[0.97]"><Play className="h-4 w-4" /></button>
           </div>
-          <div className="mt-3.5 flex gap-1.5" role="group" aria-label={t('creator.trendingLooks', { defaultValue: 'Trending' })}>{looks.slice(0, 5).map((clip, index) => <button key={clip.id} type="button" aria-label={clip.name} aria-pressed={index === hero} onClick={() => setHero(index)}
+          <div className="mt-3.5 flex gap-1.5" role="group" aria-label={t('creator.trendingLooks', { defaultValue: 'Trending' })}>{looks.slice(0, 5).map((clip, index) => <button key={clip.id} type="button" aria-label={clipName(clip.name)} aria-pressed={index === hero} onClick={() => setHero(index)}
             className={`h-1.5 rounded-full transition-all ${index === hero ? 'w-[18px] bg-white' : 'w-1.5 bg-white/40'}`} />)}</div>
         </div>}
       </div>
       <div className="flex items-center justify-between pb-2 pt-4"><h2 data-cr-heading>{t('creator.trendingLooks', { defaultValue: 'Trending' })}</h2>{countLink}</div>
       <div className="flex gap-2 overflow-x-auto pb-3 [scrollbar-width:none]">
-        {looks.slice(5, 20).map(clip => <button key={clip.id} data-on-media type="button" onClick={() => setPreview(clip)} aria-label={t('motionLibrary.preview', { name: clip.name })} className="relative h-[140px] w-[104px] shrink-0 overflow-hidden rounded-[10px] bg-white/5 sm:h-[200px] sm:w-[150px]">
+        {looks.slice(5, 20).map(clip => <button key={clip.id} data-on-media type="button" onClick={() => setPreview(clip)} aria-label={t('motionLibrary.preview', { name: clipName(clip.name) })} className="relative h-[140px] w-[104px] shrink-0 overflow-hidden rounded-[10px] bg-white/5 sm:h-[200px] sm:w-[150px]">
           <img src={clip.poster} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
           <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/75 to-transparent" />
-          <span className="absolute inset-x-2 bottom-2 truncate text-start text-[12px] font-bold">{clip.name}</span>
+          <span className="absolute inset-x-2 bottom-2 truncate text-start text-[12px] font-bold">{clipName(clip.name)}</span>
         </button>)}
       </div>
       {dialog}

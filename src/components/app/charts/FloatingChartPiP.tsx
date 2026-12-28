@@ -6,6 +6,7 @@
 
 import { useRef, useState, useCallback, useEffect, useMemo } from 'react';
 import { useTranslation as _useCopy } from 'react-i18next';
+import { shortDay, shortDayTime } from '@/lib/short-date';
 import { GripHorizontal, TrendingUp, TrendingDown } from "lucide-react";
 import X from "@/components/ui/cut-icons/close";
 
@@ -216,11 +217,7 @@ export function FloatingChartPiP({ item, index, onClose, onUpdate }: FloatingCha
                   padding: '6px 10px',
                   fontSize: '11px',
                 }}
-                labelFormatter={(t: number) => {
-                  const d = new Date(t);
-                  if (timeframe === '7D') return d.toLocaleDateString([], { month: 'short', day: 'numeric' });
-                  return d.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-                }}
+                labelFormatter={(t: number) => (timeframe === '7D' ? shortDay(t) : shortDayTime(t))}
                 formatter={(value: number) => {
                   const formatted = value >= 1
                     ? `$${value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`

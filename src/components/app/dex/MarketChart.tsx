@@ -49,7 +49,7 @@ export function MarketChart({ candles, bids, asks, depth, symbol = 'DHB' }: { ca
         return <g key={candle.time}><line x1={x(candle.time)} x2={x(candle.time)} y1={y(candle.high)} y2={y(candle.low)} stroke={color} /><rect x={x(candle.time) - width / 2} y={Math.min(y(candle.open), y(candle.close))} width={width} height={Math.max(1, Math.abs(y(candle.open) - y(candle.close)))} fill={color} /></g>;
       })}
       {cursor && <><line x1={x(cursor.x)} x2={x(cursor.x)} y1="20" y2="270" stroke="#89939f" strokeDasharray="3 4" /><line x1="14" x2="640" y1={y(cursor.y)} y2={y(cursor.y)} stroke="#89939f" strokeDasharray="3 4" /><circle cx={x(cursor.x)} cy={y(cursor.y)} r="4" fill="#fff" /></>}
-      {[0, 0.5, 1].map((fraction) => { const value = minX + (maxX - minX) * fraction; return <text key={fraction} x={14 + 626 * fraction} y="298" textAnchor={fraction === 0 ? 'start' : fraction === 1 ? 'end' : 'middle'} fill="#89939f" fontSize="10">{depth ? formatPrice(value) : new Date(value * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</text>; })}
+      {[0, 0.5, 1].map((fraction) => { const value = minX + (maxX - minX) * fraction; return <text key={fraction} x={14 + 626 * fraction} y="298" textAnchor={fraction === 0 ? 'start' : fraction === 1 ? 'end' : 'middle'} fill="#89939f" fontSize="10">{depth ? formatPrice(value) : new Date(value * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</text>; })}
     </svg>
   </div>;
 }

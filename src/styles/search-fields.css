@@ -29,6 +29,9 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-search-surface] input
   outline: none !important;
   box-shadow: none !important;
 }
+/* A field's frosted glass blurs whatever was painted before it, and its icon
+   stands before it in the page: on the picture themes the magnifier was a smudge. */
+:where(svg.absolute.top-1\/2) { z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
   :is([data-search-surface], input[type='search']) { transition: none !important; }
 }

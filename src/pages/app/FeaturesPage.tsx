@@ -279,7 +279,7 @@ function FeatureAttachments({ feature }: { feature: FeatureRequest }) {
 }
 
 function formatTimeAgo(dateStr: string): string {
-  return formatRelativeTime(dateStr, i18n.language, 'short');
+  return formatRelativeTime(dateStr, i18n.language);
 }
 
 // ──────────────────────────────────────────────────
@@ -763,7 +763,6 @@ const FeatureCard = walledRow(function FeatureCard({
 
         {/* Translate control */}
         <PostMetadata
-          timestamp={feature.created_at}
           translateControl={{
             isTranslated,
             isLoading: isTranslateLoading,

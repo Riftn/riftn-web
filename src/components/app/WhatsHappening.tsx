@@ -181,7 +181,11 @@ export const WhatsHappening = memo(function WhatsHappening({ surface = 'sidebar'
 
       {/* Tab content. A tab out of view is clipped to this box, or its longer
           list would let a short one scroll on into empty space. */}
-      <div style={{ height: 320 }} className="relative overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-zinc-700 scrollbar-track-transparent">
+      {/* On Explore the page itself scrolls, so all ten rows stand open: a list
+          that scrolls by itself there swallowed the wheel and hid the first. */}
+      <div className={cn('relative', surface === 'explore'
+        ? 'min-h-[440px] overflow-x-clip'
+        : 'h-80 overflow-y-auto overflow-x-hidden scrollbar-thin scrollbar-thumb-zinc-700 scrollbar-track-transparent')}>
         {/* Posts tab — shared component */}
         <div
           className={cn(
@@ -199,7 +203,7 @@ export const WhatsHappening = memo(function WhatsHappening({ surface = 'sidebar'
           className={cn(
             'transition-opacity duration-150',
             activeTab === 'stages'
-              ? 'opacity-100 relative z-10 flex flex-col h-full'
+              ? cn('opacity-100 relative z-10 flex flex-col', surface === 'explore' ? 'min-h-[440px]' : 'h-full')
               : 'opacity-0 pointer-events-none absolute inset-0 overflow-hidden flex flex-col'
           )}
         >

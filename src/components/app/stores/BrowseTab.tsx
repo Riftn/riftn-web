@@ -223,7 +223,8 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
       )}
     </div>
   );
-  const card = (listing: ShopListing) => <StoreListingCard key={listing.id} listing={listing} onClick={() => setSelectedListing(listing)} />;
+  // Under a shop's own name the products don't say that name again.
+  const card = (listing: ShopListing, inStore = false) => <StoreListingCard key={listing.id} inStore={inStore} listing={listing} onClick={() => setSelectedListing(listing)} />;
 
   return (
     <>
@@ -252,19 +253,19 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
         !front && <PageEmpty icon="stores" title={hasPriceFilter ? t('stores.emptyPriceRange') : t('stores.emptyNoListings')} />
       ) : front && rows.shops.length > 0 ? (
         <>
-          <ShowShelf title={t('stores.justDropped', { defaultValue: 'Just dropped' })}>{rows.fresh.map(card)}</ShowShelf>
+          <ShowShelf title={t('stores.justDropped', { defaultValue: 'Just dropped' })}>{rows.fresh.map(listing => card(listing))}</ShowShelf>
           {rows.shops.map((shop) => (
-            <ShowShelf key={shop.id} title={shop.name} to={`/stores/${shop.id}`}>{shop.listings.map(card)}</ShowShelf>
+            <ShowShelf key={shop.id} title={shop.name} to={`/stores/${shop.id}`}>{shop.listings.map(listing => card(listing, true))}</ShowShelf>
           ))}
           {rows.rest.length > 0 && (
             <section>
               <h2 className="show-head mb-2.5">{t('stores.moreToSee', { defaultValue: 'More to see' })}</h2>
-              <div className="store-grid">{rows.rest.map(card)}</div>
+              <div className="store-grid">{rows.rest.map(listing => card(listing))}</div>
             </section>
           )}
         </>
       ) : (
-        <div className="store-grid">{filteredListings.map(card)}</div>
+        <div className="store-grid">{filteredListings.map(listing => card(listing))}</div>
       )}
 
       {isError && listings.length > 0 && <KitButton variant="quiet" onClick={() => refetch()}>{t('common.retry')}</KitButton>}

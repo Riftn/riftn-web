@@ -29,7 +29,7 @@ export function HostToolFold({ icon, title, aside, open, onOpenChange, children 
           {title}
         </button>
         {aside && <div className="relative z-[1] flex shrink-0 items-center">{aside}</div>}
-        <ChevronDown aria-hidden className={cn('h-4 w-4 shrink-0 text-white/60 transition-transform', open && 'rotate-180')} />
+        <ChevronDown aria-hidden className={cn('pointer-events-none h-4 w-4 shrink-0 text-white/60 transition-transform', open && 'rotate-180')} />
       </div>
       {children}
     </section>
