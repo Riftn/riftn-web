@@ -72,7 +72,7 @@
     "copyLink": "复制 Riftn Git 链接",
     "linkCopied": "链接已复制",
     "share": "分享",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "编辑视频"
@@ -4217,7 +4217,7 @@
       "startTerm": "历史",
       "start": "——「全部时间」是指 Cloudflare 还留牢个每一日，今朝就是从 riftn.com 搬到 Cloudflare 搿日 {{date}} 起算 {{days}} 天。前头呒没边缘数据好显示，老个日脚也会跟牢 Cloudflare 过期而消失。",
       "estimatedTerm": "估算天数",
-      "estimated": "— 自 {{date}} 起，riftn.com 一直通过中继服务器提供服务，以便无法直接访问 Cloudflare 的网络也能加载网站。Cloudflare 随后将大部分访客视为中继的单一地址，其唯一计数会折叠。对于这些天，图表显示的是测量的页面浏览量乘以 {{days}} 天之前的典型访客-页面浏览量比例（{{ratio}}%）。页面浏览量和请求仍直接测量，而 Cloudflare 未受影响的计数在上方链接的原始响应中。"
+      "estimated": "自 {{date}} 起，riftn.com 一直通过中继服务器提供服务，以便无法直接访问 Cloudflare 的网络也能加载网站。Cloudflare 随后将大部分访客视为中继的单一地址，其唯一计数会折叠。对于这些天，图表显示的是测量的页面浏览量乘以 {{days}} 天之前的典型访客-页面浏览量比例（{{ratio}}%）。页面浏览量和请求仍直接测量，而 Cloudflare 未受影响的计数在上方链接的原始响应中。"
     },
     "feedback": {
       "title": "反馈",
@@ -18130,7 +18130,6 @@
     "c44e2f745b9a": "lastchadstanding.com",
     "d31dc978d07c": "Certik",
     "f80cac6f6a85": "ETF",
-    "cd03861f0ff8": "slug",
     "27c26a5a38b3": "登录后看更早个消息",
     "674e70bcd915": "完整个聊天记录对所有有账号个人开放。",
     "feaf753f6557": "聊天开头",

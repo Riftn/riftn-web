@@ -72,7 +72,7 @@
     "copyLink": "Riftn Git linkini kopyala",
     "linkCopied": "Link kopyalandı",
     "share": "Paylaş",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Videonu redaktə et"
@@ -4315,23 +4315,23 @@
       "title": "Bu rəqəmlər nə deməkdir",
       "members": "Riftn-dəki hər hesab, bir dəfə sayılır.",
       "visitorsTerm": "Ziyarətçilər",
-      "visitors": "— Cloudflare-in həmin gün gördüyü unikal IP ünvanları. İnsan sayına yaxındır, amma eyni deyil: bir bağlantıdakı ofis bir dəfə, wifi ilə mobil data arasında keçən telefon iki dəfə sayılır.",
+      "visitors": "Cloudflare-in həmin gün gördüyü unikal IP ünvanları. İnsan sayına yaxındır, amma eyni deyil: bir bağlantıdakı ofis bir dəfə, wifi ilə mobil data arasında keçən telefon iki dəfə sayılır.",
       "pageViewsTerm": "Səhifə baxışları",
-      "pageViews": "— Cloudflare-in şəkil, skript və ya API çağırışı deyil, səhifə yüklənməsi kimi təsnif etdiyi sorğular.",
+      "pageViews": "Cloudflare-in şəkil, skript və ya API çağırışı deyil, səhifə yüklənməsi kimi təsnif etdiyi sorğular.",
       "botsTerm": "Botlar daxildir",
-      "bots": "— bunlar kənar şəbəkədəki xam saylardır, ona görə içərisində crawler-lər, işləmə monitorları və skript müştəriləri də var. Onları yuxarıdakı brauzer bölgüsündə özünüz görə bilərsiniz; «Curl» və «Naməlum» kimi yazılar insan deyil, avtomatik trafikdir. Botları insan ziyarətçilərdən ayırmaq getdikcə çətinləşir və tezliklə bu statistikada onları fərqləndirmək mümkün olmayacaq, ona görə də onları süzməyə çalışmağın mənası yoxdur.",
+      "bots": "Bunlar kənar şəbəkədəki xam saylardır, ona görə içərisində crawler-lər, işləmə monitorları və skript müştəriləri də var. Onları yuxarıdakı brauzer bölgüsündə özünüz görə bilərsiniz; «Curl» və «Naməlum» kimi yazılar insan deyil, avtomatik trafikdir. Botları insan ziyarətçilərdən ayırmaq getdikcə çətinləşir və tezliklə bu statistikada onları fərqləndirmək mümkün olmayacaq, ona görə də onları süzməyə çalışmağın mənası yoxdur.",
       "totalTerm": "Aralıq cəmləri",
-      "total": "— səhifə baxışları və sorğular aralıq boyunca toplanır. Ziyarətçi sayları bilərəkdən «ümumi ziyarətçi»yə toplanmır, çünki bazar ertəsi və çərşənbə axşamı gələn iki dəfə sayılardı.",
+      "total": "Səhifə baxışları və sorğular aralıq boyunca toplanır. Ziyarətçi sayları bilərəkdən «ümumi ziyarətçi»yə toplanmır, çünki bazar ertəsi və çərşənbə axşamı gələn iki dəfə sayılardı.",
       "peakTerm": "Ən sıx saat / gün",
-      "peak": "— eyni səbəbdən, aralığın hər hansı bir intervalındakı ən yüksək unikal say: bu, Cloudflare-in həqiqətən ölçdüyü rəqəmdir, üst-üstə düşən sayların toplanmasından qurulmuş rəqəm deyil.",
+      "peak": "Eyni səbəbdən, aralığın hər hansı bir intervalındakı ən yüksək unikal say: bu, Cloudflare-in həqiqətən ölçdüyü rəqəmdir, üst-üstə düşən sayların toplanmasından qurulmuş rəqəm deyil.",
       "resolutionTerm": "Saatlıq məlumat 3 gündə bitir",
-      "resolution": "— bu, seçim deyil, bu plandakı Cloudflare limitidir: üç gündən geniş hər saatlıq sorğunu rədd edir. 24 saatlıq və 3 günlük görünüşlər saatlıqdır; 7 gün və daha çoxu gündəlikdir və bütün dövr üçün saatlıq diaqram çəkməyin yolu yoxdur.",
+      "resolution": "Bu, seçim deyil, bu plandakı Cloudflare limitidir: üç gündən geniş hər saatlıq sorğunu rədd edir. 24 saatlıq və 3 günlük görünüşlər saatlıqdır; 7 gün və daha çoxu gündəlikdir və bütün dövr üçün saatlıq diaqram çəkməyin yolu yoxdur.",
       "breakdownTerm": "Ölkələr və brauzerlər",
-      "breakdown": "— seçdiyiniz aralığı izləyir, amma yalnız {{max}} gün geriyə, gündəlik bölgü bu qədər saxlanılır. Daha uzun aralıqlarda diaqram ölkə siyahısından daha çox vaxtı əhatə edir.",
+      "breakdown": "Seçdiyiniz aralığı izləyir, amma yalnız {{max}} gün geriyə, gündəlik bölgü bu qədər saxlanılır. Daha uzun aralıqlarda diaqram ölkə siyahısından daha çox vaxtı əhatə edir.",
       "startTerm": "Tarixçə",
-      "start": "— «bütün dövr» Cloudflare-in hələ saxladığı hər günü bildirir, bu gün riftn.com-nun Cloudflare-ə keçdiyi {{date}} tarixindən {{days}} gün. Daha əvvəlki kənar məlumat yoxdur və köhnə günlər Cloudflare onların müddətini bitirdikcə düşür.",
+      "start": "«bütün dövr» Cloudflare-in hələ saxladığı hər günü bildirir, bu gün riftn.com-nun Cloudflare-ə keçdiyi {{date}} tarixindən {{days}} gün. Daha əvvəlki kənar məlumat yoxdur və köhnə günlər Cloudflare onların müddətini bitirdikcə düşür.",
       "estimatedTerm": "Təxmini günlər",
-      "estimated": "— {{date}} olduğundan, riftn.com birbaşa Cloudflare-a çata bilməyən şəbəkələrin hələ də saytı yükləməsi üçün rele serveri vasitəsilə xidmət göstərir. Cloudflare daha sonra əksər ziyarətçiləri relenin bir ünvanı kimi görür və onun unikal sayı dağılır. Diaqramda həmin günlər üçün ölçülmüş səhifə görünüşləri {{days}} gün əvvəl ({{ratio}}%) tipik ziyarətçilərə -per-səhifə baxış nisbətinə vurulur. Səhifəyə baxışlar və sorğular hələ də birbaşa ölçülür və Cloudflare-nin toxunulmaz sayı yuxarıda əlaqələndirilmiş xam cavabdadır."
+      "estimated": "{{date}} olduğundan, riftn.com birbaşa Cloudflare-a çata bilməyən şəbəkələrin hələ də saytı yükləməsi üçün rele serveri vasitəsilə xidmət göstərir. Cloudflare daha sonra əksər ziyarətçiləri relenin bir ünvanı kimi görür və onun unikal sayı dağılır. Diaqramda həmin günlər üçün ölçülmüş səhifə görünüşləri {{days}} gün əvvəl ({{ratio}}%) tipik ziyarətçilərə -per-səhifə baxış nisbətinə vurulur. Səhifəyə baxışlar və sorğular hələ də birbaşa ölçülür və Cloudflare-nin toxunulmaz sayı yuxarıda əlaqələndirilmiş xam cavabdadır."
     },
     "feedback": {
       "title": "Rəy-Təklif",
@@ -16388,7 +16388,6 @@
     "2b81be13f577": "Personaj yaradıldı",
     "c2e08169f2db": "Personajı redaktə et",
     "fd8c3b1965fd": "Personaj yaradın",
-    "cd03861f0ff8": "Slug",
     "f9e5b8d2da95": "Sadece siz bu personajı referanslaşdırmaq üçün icazəlidir.",
     "dd0ae7a5cbcf": "Dəyişiklikləri saxla",
     "a367a9cea7fc": "Personaj yaradın",

@@ -72,7 +72,7 @@
     "copyLink": "Copiar link do Riftn",
     "linkCopied": "Link copiado",
     "share": "Compartilhar",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Editar vídeo"
@@ -4352,23 +4352,23 @@
       "title": "O que os números significam",
       "members": "Cada conta no Riftn, contada uma vez.",
       "visitorsTerm": "Visitantes",
-      "visitors": "— endereços IP únicos que a Cloudflare viu nesse dia. Perto de pessoas, mas não igual: um escritório numa só ligação conta uma vez, e um telemóvel que passa de wi-fi para dados conta duas.",
+      "visitors": "Endereços IP únicos que a Cloudflare viu nesse dia. Perto de pessoas, mas não igual: um escritório numa só ligação conta uma vez, e um telemóvel que passa de wi-fi para dados conta duas.",
       "pageViewsTerm": "Páginas vistas",
-      "pageViews": "— pedidos que a Cloudflare classifica como carregamentos de página, e não imagens, scripts ou chamadas de API.",
+      "pageViews": "Pedidos que a Cloudflare classifica como carregamentos de página, e não imagens, scripts ou chamadas de API.",
       "botsTerm": "Os bots estão incluídos",
-      "bots": "— são contagens brutas da edge, por isso incluem rastreadores, monitores de disponibilidade e clientes automatizados. Pode vê-los na divisão por navegador acima, onde entradas como «Curl» e «Desconhecido» são tráfego automatizado e não pessoas. Os bots são cada vez mais difíceis de distinguir dos visitantes humanos e em breve serão indistinguíveis nestas estatísticas, pelo que não vale a pena tentar filtrá-los.",
+      "bots": "São contagens brutas da edge, por isso incluem rastreadores, monitores de disponibilidade e clientes automatizados. Pode vê-los na divisão por navegador acima, onde entradas como «Curl» e «Desconhecido» são tráfego automatizado e não pessoas. Os bots são cada vez mais difíceis de distinguir dos visitantes humanos e em breve serão indistinguíveis nestas estatísticas, pelo que não vale a pena tentar filtrá-los.",
       "totalTerm": "Totais do intervalo",
-      "total": "— páginas vistas e pedidos somam-se ao longo do intervalo. As contagens de visitantes deliberadamente não são somadas num «total de visitantes», porque alguém que esteve aqui na segunda e na terça seria contado duas vezes.",
+      "total": "Páginas vistas e pedidos somam-se ao longo do intervalo. As contagens de visitantes deliberadamente não são somadas num «total de visitantes», porque alguém que esteve aqui na segunda e na terça seria contado duas vezes.",
       "peakTerm": "Hora / dia mais movimentado",
-      "peak": "— a maior contagem única em qualquer intervalo do período, pela mesma razão: é um valor que a Cloudflare mede de facto, e não um construído somando contagens que se sobrepõem.",
+      "peak": "A maior contagem única em qualquer intervalo do período, pela mesma razão: é um valor que a Cloudflare mede de facto, e não um construído somando contagens que se sobrepõem.",
       "resolutionTerm": "O horário para aos 3 dias",
-      "resolution": "— é o limite da Cloudflare neste plano, não uma escolha: recusa qualquer consulta horária com mais de três dias. As vistas de 24 horas e 3 dias são horárias; 7 dias ou mais são diárias, e não há forma de desenhar um gráfico horário de todo o histórico.",
+      "resolution": "É o limite da Cloudflare neste plano, não uma escolha: recusa qualquer consulta horária com mais de três dias. As vistas de 24 horas e 3 dias são horárias; 7 dias ou mais são diárias, e não há forma de desenhar um gráfico horário de todo o histórico.",
       "breakdownTerm": "Países e navegadores",
-      "breakdown": "— seguem o intervalo que escolher, mas apenas até {{max}} dias atrás, que é até onde a divisão diária é guardada. Em intervalos maiores o gráfico cobre mais tempo do que a lista de países.",
+      "breakdown": "Seguem o intervalo que escolher, mas apenas até {{max}} dias atrás, que é até onde a divisão diária é guardada. Em intervalos maiores o gráfico cobre mais tempo do que a lista de países.",
       "startTerm": "Histórico",
-      "start": "— «todo o histórico» significa cada dia que a Cloudflare ainda guarda, hoje {{days}} dias a começar em {{date}}, o dia em que riftn.com passou para a Cloudflare. Não há dados de edge anteriores para mostrar, e os dias antigos caem à medida que a Cloudflare os expira.",
+      "start": "«todo o histórico» significa cada dia que a Cloudflare ainda guarda, hoje {{days}} dias a começar em {{date}}, o dia em que riftn.com passou para a Cloudflare. Não há dados de edge anteriores para mostrar, e os dias antigos caem à medida que a Cloudflare os expira.",
       "estimatedTerm": "Dias estimados",
-      "estimated": "— desde {{date}}, o riftn.com foi servido através de um servidor de retransmissão para que as redes que não podem alcançar diretamente a Cloudflare ainda carreguem o site. A Cloudflare então vê a maioria dos visitantes como o único endereço do revezamento, e sua contagem única entra em colapso. Para esses dias, o gráfico mostra as visualizações de página medidas multiplicadas pela proporção típica de visitantes por página dos {{days}} dias anteriores ({{ratio}}%). As visualizações de página e as solicitações ainda são medidas diretamente, e a contagem intocada do Cloudflare está na resposta bruta vinculada acima."
+      "estimated": "Desde {{date}}, o riftn.com foi servido através de um servidor de retransmissão para que as redes que não podem alcançar diretamente a Cloudflare ainda carreguem o site. A Cloudflare então vê a maioria dos visitantes como o único endereço do revezamento, e sua contagem única entra em colapso. Para esses dias, o gráfico mostra as visualizações de página medidas multiplicadas pela proporção típica de visitantes por página dos {{days}} dias anteriores ({{ratio}}%). As visualizações de página e as solicitações ainda são medidas diretamente, e a contagem intocada do Cloudflare está na resposta bruta vinculada acima."
     },
     "feedback": {
       "title": "Feedback",
@@ -16436,7 +16436,6 @@
     "2b81be13f577": "Personagem criado",
     "c2e08169f2db": "Editar Personagem",
     "fd8c3b1965fd": "Criar personagem",
-    "cd03861f0ff8": "slug",
     "f9e5b8d2da95": "Só você pode fazer referência a este personagem.",
     "dd0ae7a5cbcf": "Guardar alterações",
     "a367a9cea7fc": "Criar personagem",

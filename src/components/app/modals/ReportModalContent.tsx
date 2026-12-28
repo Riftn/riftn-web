@@ -170,7 +170,7 @@ export function ReportModal({
         });
       } else if (reportType === 'comment') {
         if (commentId === undefined || commentId === null || commentId === '') {
-          toast.error(_copy("copy.042678ea40b5", { defaultValue: "Invalid comment ID" }));
+          toast.error(_copy("copy.042678ea40b5", { defaultValue: "This comment can't be found" }));
           return;
         }
         await reportComment({
@@ -181,7 +181,7 @@ export function ReportModal({
       } else if (tokenId !== undefined) {
         const numericTokenId = typeof tokenId === 'string' ? parseInt(tokenId, 10) : tokenId;
         if (isNaN(numericTokenId)) {
-          toast.error(_copy("copy.09d6f75f62fe", { defaultValue: "Invalid content ID" }));
+          toast.error(_copy("copy.09d6f75f62fe", { defaultValue: "This post can't be found" }));
           return;
         }
         await reportContent({

@@ -313,7 +313,7 @@ function ProposeDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (o
                   <label className="mb-1.5 block text-xs text-zinc-400">{_copy("copy.454d03911271", { defaultValue: "Recipient address" })}</label>
                   <Input value={recipient} onChange={(event) => setRecipient(event.target.value)} placeholder={_copy("copy.9e6d88cbe11c", { defaultValue: "0x… or Solana address" })} className="bg-white/5 border-white/10 text-white font-mono" />
                 </div>
-                <p className="text-xs text-zinc-500">{_copy("copy.b8cfe281c012", { defaultValue: "An accepted spend is queued for manual DAO or multisig execution. This proposal never moves funds itself." })}</p>
+                <p className="text-xs text-zinc-500">{_copy("copy.b8cfe281c012", { defaultValue: "If people vote yes, the team pays it out from the DAO wallet by hand. The vote never moves money itself." })}</p>
               </>
             )}
 

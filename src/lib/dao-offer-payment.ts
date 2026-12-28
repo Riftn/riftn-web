@@ -47,7 +47,7 @@ export const DAO_PAYMENT_OPTIONS: DaoPaymentOption[] = [
     decimals: 9,
     native: true,
     enabled: isValidSolanaAddress(DAO_SOLANA_TREASURY_ADDRESS),
-    get unavailableReason() { return _translateCopy("copy.4d953c26f30e", { defaultValue: "The DAO Solana receiving address has not been configured yet." }); },
+    get unavailableReason() { return _translateCopy("copy.4d953c26f30e", { defaultValue: "The DAO can't receive on Solana yet." }); },
   },
   {
     chainId: 101,
@@ -57,7 +57,7 @@ export const DAO_PAYMENT_OPTIONS: DaoPaymentOption[] = [
     decimals: 6,
     native: false,
     enabled: isValidSolanaAddress(DAO_SOLANA_TREASURY_ADDRESS),
-    get unavailableReason() { return _translateCopy("copy.4d953c26f30e", { defaultValue: "The DAO Solana receiving address has not been configured yet." }); },
+    get unavailableReason() { return _translateCopy("copy.4d953c26f30e", { defaultValue: "The DAO can't receive on Solana yet." }); },
   },
   {
     chainId: 101,
@@ -67,7 +67,7 @@ export const DAO_PAYMENT_OPTIONS: DaoPaymentOption[] = [
     decimals: 6,
     native: false,
     enabled: isValidSolanaAddress(DAO_SOLANA_TREASURY_ADDRESS),
-    get unavailableReason() { return _translateCopy("copy.4d953c26f30e", { defaultValue: "The DAO Solana receiving address has not been configured yet." }); },
+    get unavailableReason() { return _translateCopy("copy.4d953c26f30e", { defaultValue: "The DAO can't receive on Solana yet." }); },
   },
 ];
 
@@ -187,7 +187,7 @@ export async function sendDaoOfferPayment(
   if (!option.enabled) throw new Error(option.unavailableReason || _translateCopy("copy.bd21506af162", { defaultValue: "That payment route is not available yet." }));
   if (!Number.isFinite(amount) || amount <= 0) throw new Error(_translateCopy("copy.507c6db8c126", { defaultValue: "Enter a valid payment amount." }));
   const recipient = daoPaymentRecipient(option.chainId);
-  if (!recipient) throw new Error(option.unavailableReason || _translateCopy("copy.6720688fe740", { defaultValue: "No DAO receiving address is configured for that chain." }));
+  if (!recipient) throw new Error(option.unavailableReason || _translateCopy("copy.6720688fe740", { defaultValue: "The DAO can't receive on that chain yet." }));
 
   if (option.chainId === 101) {
     return { hash: await sendSolana(option, recipient, amount), recipient };

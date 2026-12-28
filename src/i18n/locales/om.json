@@ -72,7 +72,7 @@
     "copyLink": "Geessituu Git Riftn waraabi",
     "linkCopied": "Geessituun waraabame",
     "share": "Qoodi",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Viidiyoo gulaali"
@@ -4315,23 +4315,23 @@
       "title": "Lakkoofsonni kun maal jechuudha",
       "members": "Herregni hundi Riftn irratti, al tokko lakkaawama.",
       "visitorsTerm": "Daawwattoota",
-      "visitors": "— teessoowwan IP adda ta'an Cloudflare guyyaa sana arge. Namootatti dhiyaata, garuu walfakkaataa miti: waajjirri walqunnamtii tokko irra jiru al tokko lakkaa'ama, bilbilli wifi fi deetaa mobaayilii gidduu jijjiiramu immoo yeroo lama.",
+      "visitors": "Teessoowwan IP adda ta'an Cloudflare guyyaa sana arge. Namootatti dhiyaata, garuu walfakkaataa miti: waajjirri walqunnamtii tokko irra jiru al tokko lakkaa'ama, bilbilli wifi fi deetaa mobaayilii gidduu jijjiiramu immoo yeroo lama.",
       "pageViewsTerm": "Ilaalcha fuulaa",
-      "pageViews": "— gaaffiiwwan Cloudflare akka fe'umsa fuulaatti ramadu, suuraa, iskiriiptii ykn waamicha API osoo hin taane.",
+      "pageViews": "Gaaffiiwwan Cloudflare akka fe'umsa fuulaatti ramadu, suuraa, iskiriiptii ykn waamicha API osoo hin taane.",
       "botsTerm": "Bootonni dabalamaniiru",
-      "bots": "— kunneen lakkoofsa qulqulluu qarqara irratti argaman waan ta'aniif crawler, to'attoota hojii fi maamiltoota iskiriiptii isaan keessa jiru. Ofii kee hiruu browserii armaan olii keessatti argita, achitti galmeewwan akka \"Curl\" fi \"Hin beekamne\" tiraafikii ofumaan hojjetu malee namoota miti. Bootota namoota daawwattoota irraa adda baasuun caalaatti rakkisaa ta’aa jira. Yeroo dhiyootti istaatistiksii kana keessatti adda baasuun hin danda’amu, kanaaf isaan calaluuf yaaluun faayidaa hin qabu.",
+      "bots": "Kunneen lakkoofsa qulqulluu qarqara irratti argaman waan ta'aniif crawler, to'attoota hojii fi maamiltoota iskiriiptii isaan keessa jiru. Ofii kee hiruu browserii armaan olii keessatti argita, achitti galmeewwan akka \"Curl\" fi \"Hin beekamne\" tiraafikii ofumaan hojjetu malee namoota miti. Bootota namoota daawwattoota irraa adda baasuun caalaatti rakkisaa ta’aa jira. Yeroo dhiyootti istaatistiksii kana keessatti adda baasuun hin danda’amu, kanaaf isaan calaluuf yaaluun faayidaa hin qabu.",
       "totalTerm": "Waliigala hangii",
-      "total": "— ilaalchi fuulaa fi gaaffiiwwan hangii guutuu keessatti walitti ida'amu. Lakkoofsi daawwattootaa beekumsaan \"waliigala daawwattootaa\" tti hin ida'amu, sababiin isaas namni Wiixata fi Kibxata as ture yeroo lama lakkaa'ama.",
+      "total": "Ilaalchi fuulaa fi gaaffiiwwan hangii guutuu keessatti walitti ida'amu. Lakkoofsi daawwattootaa beekumsaan \"waliigala daawwattootaa\" tti hin ida'amu, sababiin isaas namni Wiixata fi Kibxata as ture yeroo lama lakkaa'ama.",
       "peakTerm": "Sa'aatii / guyyaa baay'ee hojii qabu",
-      "peak": "— sababuma walfakkaataadhaan, hangii keessatti yeroo tokko keessatti lakkoofsa adda ta'e ol'aanaa: kun lakkoofsa Cloudflare dhugaadhaan safaru malee lakkoofsota walirra bu'an walitti dabaluun kan ijaarame miti.",
+      "peak": "Sababuma walfakkaataadhaan, hangii keessatti yeroo tokko keessatti lakkoofsa adda ta'e ol'aanaa: kun lakkoofsa Cloudflare dhugaadhaan safaru malee lakkoofsota walirra bu'an walitti dabaluun kan ijaarame miti.",
       "resolutionTerm": "Deetaan sa'aatii guyyaa 3 irratti dhaabata",
-      "resolution": "— kun daangaa Cloudflare karoora kana irratti malee filannoo keenya miti: gaaffii sa'aatii guyyaa sadii caalu kamiyyuu ni dida. Mul'annoon sa'aatii 24 fi guyyaa 3 sa'aatiidhaan; guyyaa 7 fi isaa ol guyyaadhaan, chartii sa'aatii yeroo guutuu kaasuun karaan hin jiru.",
+      "resolution": "Kun daangaa Cloudflare karoora kana irratti malee filannoo keenya miti: gaaffii sa'aatii guyyaa sadii caalu kamiyyuu ni dida. Mul'annoon sa'aatii 24 fi guyyaa 3 sa'aatiidhaan; guyyaa 7 fi isaa ol guyyaadhaan, chartii sa'aatii yeroo guutuu kaasuun karaan hin jiru.",
       "breakdownTerm": "Biyyoota fi browseroota",
-      "breakdown": "— hangii ati filatte hordofu, garuu guyyoota {{max}} duubatti qofa, hiruun guyyaa hanguma sanatti waan kuufamuuf. Hangii dheeraa keessatti chartiin tarree biyyootaa caalaa yeroo dheeraa haguuga.",
+      "breakdown": "Hangii ati filatte hordofu, garuu guyyoota {{max}} duubatti qofa, hiruun guyyaa hanguma sanatti waan kuufamuuf. Hangii dheeraa keessatti chartiin tarree biyyootaa caalaa yeroo dheeraa haguuga.",
       "startTerm": "Seenaa",
-      "start": "— \"yeroo guutuu\" jechuun guyyaa Cloudflare ammayyuu qabatee jiru hunda, har'a guyyoota {{days}} {{date}} irraa jalqabee, guyyaa riftn.com gara Cloudflare deeme. Deetaan qarqaraa isa duraa agarsiisuuf hin jiru, guyyoonni durii immoo yeroo Cloudflare isaan dulloomsu ni bad'u.",
+      "start": "\"yeroo guutuu\" jechuun guyyaa Cloudflare ammayyuu qabatee jiru hunda, har'a guyyoota {{days}} {{date}} irraa jalqabee, guyyaa riftn.com gara Cloudflare deeme. Deetaan qarqaraa isa duraa agarsiisuuf hin jiru, guyyoonni durii immoo yeroo Cloudflare isaan dulloomsu ni bad'u.",
       "estimatedTerm": "Guyyoota tilmaamaman",
-      "estimated": "— erga {{date}}, riftn.com karaa relay server tajaajilamee jira akka networkiin kallattiin Cloudflare bira gahuu hin dandeenye ammallee marsariiticha fe'u. Cloudflare sana booda daawwattoota baay'ee akka teessoo tokkootti rileeyicha ilaala, lakkoofsi isaa adda ta'es ni kufa. Guyyoota sanaaf chaartiin ilaalcha fuula safarame kan reeshiyoo daawwattoota-fuula tokkoof-ilaalcha idilee guyyoota {{days}} duraan ({{ratio}}%) baay'ifamee agarsiisa. Ilaalchi fuulaafi gaaffiiwwan ammallee kallattiin kan safaraman yoo ta'u, lakkoofsi hin tuqamne Cloudflare deebii raw armaan olitti walqabatee jiru keessa jira."
+      "estimated": "Erga {{date}}, riftn.com karaa relay server tajaajilamee jira akka networkiin kallattiin Cloudflare bira gahuu hin dandeenye ammallee marsariiticha fe'u. Cloudflare sana booda daawwattoota baay'ee akka teessoo tokkootti rileeyicha ilaala, lakkoofsi isaa adda ta'es ni kufa. Guyyoota sanaaf chaartiin ilaalcha fuula safarame kan reeshiyoo daawwattoota-fuula tokkoof-ilaalcha idilee guyyoota {{days}} duraan ({{ratio}}%) baay'ifamee agarsiisa. Ilaalchi fuulaafi gaaffiiwwan ammallee kallattiin kan safaraman yoo ta'u, lakkoofsi hin tuqamne Cloudflare deebii raw armaan olitti walqabatee jiru keessa jira."
     },
     "feedback": {
       "title": "Feeddhaakii",
@@ -16393,7 +16393,6 @@
     "2b81be13f577": "Amalli uumame",
     "c2e08169f2db": "Arfii Gulaali",
     "fd8c3b1965fd": "Arfii Uumuu",
-    "cd03861f0ff8": "slug jedhamuun beekama",
     "f9e5b8d2da95": "Arfii kana wabii gochuu kan dandeessu si qofa.",
     "dd0ae7a5cbcf": "Jijjiirama qusadhu",
     "a367a9cea7fc": "Amala uumuu",

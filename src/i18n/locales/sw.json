@@ -72,7 +72,7 @@
     "copyLink": "Nakili kiungo cha Riftn",
     "linkCopied": "Kiungo kimenakiliwa",
     "share": "Shiriki",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Hariri video"
@@ -4325,23 +4325,23 @@
       "title": "Maana ya takwimu hizi",
       "members": "Kila akaunti kwenye Riftn, imehesabiwa mara moja.",
       "visitorsTerm": "Wageni",
-      "visitors": "— anwani za IP za kipekee ambazo Cloudflare iliona siku hiyo. Karibu na idadi ya watu, lakini si sawa: ofisi moja kwenye muunganisho mmoja huhesabiwa mara moja, na simu inayohama kati ya wifi na data ya simu huhesabiwa mara mbili.",
+      "visitors": "Anwani za IP za kipekee ambazo Cloudflare iliona siku hiyo. Karibu na idadi ya watu, lakini si sawa: ofisi moja kwenye muunganisho mmoja huhesabiwa mara moja, na simu inayohama kati ya wifi na data ya simu huhesabiwa mara mbili.",
       "pageViewsTerm": "Mionekano ya kurasa",
-      "pageViews": "— maombi ambayo Cloudflare huyaainisha kama upakiaji wa kurasa, si picha, hati au miito ya API.",
+      "pageViews": "Maombi ambayo Cloudflare huyaainisha kama upakiaji wa kurasa, si picha, hati au miito ya API.",
       "botsTerm": "Roboti zimejumuishwa",
-      "bots": "— hizi ni hesabu ghafi za ukingoni, kwa hiyo watambaaji, vifuatiliaji vya upatikanaji na wateja wa hati wamo ndani yake. Unaweza kuziona mwenyewe katika mchanganuo wa vivinjari hapo juu, ambapo vipengee kama \"Curl\" na \"Haijulikani\" ni trafiki ya kiotomatiki si watu. Inazidi kuwa vigumu kutofautisha roboti na wageni halisi, na hivi karibuni hazitaweza kutofautishwa katika takwimu hizi, kwa hiyo hakuna faida ya kujaribu kuzichuja.",
+      "bots": "Hizi ni hesabu ghafi za ukingoni, kwa hiyo watambaaji, vifuatiliaji vya upatikanaji na wateja wa hati wamo ndani yake. Unaweza kuziona mwenyewe katika mchanganuo wa vivinjari hapo juu, ambapo vipengee kama \"Curl\" na \"Haijulikani\" ni trafiki ya kiotomatiki si watu. Inazidi kuwa vigumu kutofautisha roboti na wageni halisi, na hivi karibuni hazitaweza kutofautishwa katika takwimu hizi, kwa hiyo hakuna faida ya kujaribu kuzichuja.",
       "totalTerm": "Jumla za kipindi",
-      "total": "— mionekano ya kurasa na maombi hujumlishwa katika kipindi chote. Idadi ya wageni kwa makusudi haijumlishwi kuwa \"jumla ya wageni\", kwa sababu mtu aliyekuwa hapa Jumatatu na Jumanne angehesabiwa mara mbili.",
+      "total": "Mionekano ya kurasa na maombi hujumlishwa katika kipindi chote. Idadi ya wageni kwa makusudi haijumlishwi kuwa \"jumla ya wageni\", kwa sababu mtu aliyekuwa hapa Jumatatu na Jumanne angehesabiwa mara mbili.",
       "peakTerm": "Saa / siku yenye shughuli nyingi",
-      "peak": "— hesabu ya juu zaidi ya kipekee katika kipindi kimoja cha muda uliochaguliwa, kwa sababu ile ile: ni takwimu ambayo Cloudflare hupima kweli, si iliyojengwa kwa kujumlisha hesabu zinazoingiliana.",
+      "peak": "Hesabu ya juu zaidi ya kipekee katika kipindi kimoja cha muda uliochaguliwa, kwa sababu ile ile: ni takwimu ambayo Cloudflare hupima kweli, si iliyojengwa kwa kujumlisha hesabu zinazoingiliana.",
       "resolutionTerm": "Data ya kila saa huishia siku 3",
-      "resolution": "— hiyo ni kikomo cha Cloudflare kwenye mpango huu, si chaguo: hukataa swali lolote la kila saa lenye zaidi ya siku tatu. Mionekano ya saa 24 na siku 3 ni ya kila saa; siku 7 na zaidi ni ya kila siku, na hakuna njia ya kuchora chati ya kila saa kwa muda wote.",
+      "resolution": "Hiyo ni kikomo cha Cloudflare kwenye mpango huu, si chaguo: hukataa swali lolote la kila saa lenye zaidi ya siku tatu. Mionekano ya saa 24 na siku 3 ni ya kila saa; siku 7 na zaidi ni ya kila siku, na hakuna njia ya kuchora chati ya kila saa kwa muda wote.",
       "breakdownTerm": "Nchi na vivinjari",
-      "breakdown": "— hizi hufuata kipindi unachochagua, lakini tu hadi siku {{max}} nyuma, ndipo mchanganuo wa kila siku unapohifadhiwa. Katika vipindi virefu chati hufunika muda mrefu kuliko orodha ya nchi.",
+      "breakdown": "Hizi hufuata kipindi unachochagua, lakini tu hadi siku {{max}} nyuma, ndipo mchanganuo wa kila siku unapohifadhiwa. Katika vipindi virefu chati hufunika muda mrefu kuliko orodha ya nchi.",
       "startTerm": "Historia",
-      "start": "— \"muda wote\" maana yake ni kila siku ambayo Cloudflare bado inahifadhi, leo ni siku {{days}} kuanzia {{date}}, siku ambayo riftn.com ilihamia Cloudflare. Hakuna data ya awali ya ukingoni ya kuonyesha, na siku za zamani hupotea Cloudflare inapozizeesha.",
+      "start": "\"muda wote\" maana yake ni kila siku ambayo Cloudflare bado inahifadhi, leo ni siku {{days}} kuanzia {{date}}, siku ambayo riftn.com ilihamia Cloudflare. Hakuna data ya awali ya ukingoni ya kuonyesha, na siku za zamani hupotea Cloudflare inapozizeesha.",
       "estimatedTerm": "Siku zilizokadiriwa",
-      "estimated": "— tangu {{date}}, riftn.com imekuwa ikihudumiwa kupitia seva ya kati ili mitandao isiyoweza kufikia Cloudflare moja kwa moja bado ipakie tovuti. Kwa hiyo Cloudflare huona wageni wengi kama anwani moja ya seva hiyo, na hesabu yake ya wageni wa kipekee hushuka sana. Kwa siku hizo chati inaonyesha mionekano ya kurasa iliyopimwa ikizidishwa kwa uwiano wa kawaida wa wageni kwa kila mwonekano wa ukurasa wa siku {{days}} zilizotangulia ({{ratio}}%). Mionekano ya kurasa na maombi bado hupimwa moja kwa moja, na hesabu asili ya Cloudflare iko kwenye jibu ghafi lililounganishwa hapo juu."
+      "estimated": "Tangu {{date}}, riftn.com imekuwa ikihudumiwa kupitia seva ya kati ili mitandao isiyoweza kufikia Cloudflare moja kwa moja bado ipakie tovuti. Kwa hiyo Cloudflare huona wageni wengi kama anwani moja ya seva hiyo, na hesabu yake ya wageni wa kipekee hushuka sana. Kwa siku hizo chati inaonyesha mionekano ya kurasa iliyopimwa ikizidishwa kwa uwiano wa kawaida wa wageni kwa kila mwonekano wa ukurasa wa siku {{days}} zilizotangulia ({{ratio}}%). Mionekano ya kurasa na maombi bado hupimwa moja kwa moja, na hesabu asili ya Cloudflare iko kwenye jibu ghafi lililounganishwa hapo juu."
     },
     "feedback": {
       "title": "Maoni",
@@ -16395,7 +16395,6 @@
     "2b81be13f577": "Tabia imeundwa",
     "c2e08169f2db": "Hariri Tabia",
     "fd8c3b1965fd": "Unda Tabia",
-    "cd03861f0ff8": "slug",
     "f9e5b8d2da95": "Ni wewe tu unayeweza kurejelea tabia hii.",
     "dd0ae7a5cbcf": "Hifadhi mabadiliko",
     "a367a9cea7fc": "Unda herufi",

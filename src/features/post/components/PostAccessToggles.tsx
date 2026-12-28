@@ -539,7 +539,7 @@ export function PostAccessToggles({
         return;
       }
       if (solanaChain ? !isValidSolanaAddress(addr) : !isValidEvmAddress(addr)) {
-        toast.error(solanaChain ? _copy("copy.a8797c5bf7e6", { defaultValue: "Invalid Solana mint address" }) : _copy("copy.67a116fac571", { defaultValue: "Invalid token contract address" }));
+        toast.error(solanaChain ? _copy("copy.a8797c5bf7e6", { defaultValue: "That Solana token address doesn't look right" }) : _copy("copy.67a116fac571", { defaultValue: "That token address doesn't look right" }));
         return;
       }
       setTokenContract(addr);

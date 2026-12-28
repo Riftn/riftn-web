@@ -72,7 +72,7 @@
     "copyLink": "Riftn-Link kopiere",
     "linkCopied": "Link kopiert",
     "share": "Teile",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Video bearbeite"
@@ -4344,23 +4344,23 @@
       "title": "Was d'Zahle bedüted",
       "members": "Jedes Konto uf Riftn, eimal zellt.",
       "visitorsTerm": "Bsucher",
-      "visitors": "— eindütigi IP-Adrässe wo Cloudflare a däm Tag gseh het. Nooch bi de Mensche, aber nid identisch: es Büro mit eren Verbindig zellt einisch, und es Händy wo zwüsched WLAN und mobile Date wächslet, zellt zwei Mal.",
+      "visitors": "Eindütigi IP-Adrässe wo Cloudflare a däm Tag gseh het. Nooch bi de Mensche, aber nid identisch: es Büro mit eren Verbindig zellt einisch, und es Händy wo zwüsched WLAN und mobile Date wächslet, zellt zwei Mal.",
       "pageViewsTerm": "Syteufrüef",
-      "pageViews": "— Aafroge wo Cloudflare als Syteufrüef yordnet, und nid als Bilder, Skript oder API-Ufrüef.",
+      "pageViews": "Aafroge wo Cloudflare als Syteufrüef yordnet, und nid als Bilder, Skript oder API-Ufrüef.",
       "botsTerm": "Bots sind inbegriffe",
-      "bots": "— das sind rohi Edge-Zahle, drum sind Crawler, Uptime-Monitore und skriptet Clients drin. Du chasch das sälber i de Browser-Ufschlüsslig obe gseh, wo Yträg wie \"Curl\" und \"Unknown\" automatisierte Traffic sind und nid Mensche. Es wird immer schwieriger, Bots vo menschliche Bsuecher z unterscheide, und bald cha me sie i däne Statistike nümm unterscheide. Drum bringt’s nüt, sie usefiltere z welle.",
+      "bots": "Das sind rohi Edge-Zahle, drum sind Crawler, Uptime-Monitore und skriptet Clients drin. Du chasch das sälber i de Browser-Ufschlüsslig obe gseh, wo Yträg wie \"Curl\" und \"Unknown\" automatisierte Traffic sind und nid Mensche. Es wird immer schwieriger, Bots vo menschliche Bsuecher z unterscheide, und bald cha me sie i däne Statistike nümm unterscheide. Drum bringt’s nüt, sie usefiltere z welle.",
       "totalTerm": "Total für d'Periode",
-      "total": "— Syteufrüef und Aafroge zelled sich über d'Periode zäme. Bsucherzahle wärde absichtlich nid zu eren \"totale Bsucher\"-Ziffer zämegrächnet, wil öpper wo Määntig und Ziischtig da isch, zwei Mal gzellt würd.",
+      "total": "Syteufrüef und Aafroge zelled sich über d'Periode zäme. Bsucherzahle wärde absichtlich nid zu eren \"totale Bsucher\"-Ziffer zämegrächnet, wil öpper wo Määntig und Ziischtig da isch, zwei Mal gzellt würd.",
       "peakTerm": "Stärchschti Stund / Tag",
-      "peak": "— di höchsti eindütigi Zahl i irgend eren einzelne Yteilig vo de Periode, us em gliiche Grund: es isch e Zahl wo Cloudflare wirklich misst, und nid eini wo dur s'Zämezelle vo überlappende Zahle entstoht.",
+      "peak": "Di höchsti eindütigi Zahl i irgend eren einzelne Yteilig vo de Periode, us em gliiche Grund: es isch e Zahl wo Cloudflare wirklich misst, und nid eini wo dur s'Zämezelle vo überlappende Zahle entstoht.",
       "resolutionTerm": "Stündlech hört by 3 Täg uf",
-      "resolution": "— das isch Cloudflare's Limit uf däm Plan, kei Wahl: es lehnt jedi stündlechi Abfrag ab wo breiter als drei Täg isch. D'24-Stund- und 3-Täg-Aasicht sind stündlech; 7 Täg und länger sind täglich, und es git kei Möglechkeit, es stündlechs All-Time-Diagramm z'zeichne.",
+      "resolution": "Das isch Cloudflare's Limit uf däm Plan, kei Wahl: es lehnt jedi stündlechi Abfrag ab wo breiter als drei Täg isch. D'24-Stund- und 3-Täg-Aasicht sind stündlech; 7 Täg und länger sind täglich, und es git kei Möglechkeit, es stündlechs All-Time-Diagramm z'zeichne.",
       "breakdownTerm": "Länder und Browser",
-      "breakdown": "— die folge de Zytperiode wo du wählsch, aber nume {{max}} Täg zrugg, so wyt wie d'Ufschlüsslig pro Tag ufbhalte wird. By länger Perioden deckt s'Diagramm meh Zyt ab als d'Länderlischte.",
+      "breakdown": "Die folge de Zytperiode wo du wählsch, aber nume {{max}} Täg zrugg, so wyt wie d'Ufschlüsslig pro Tag ufbhalte wird. By länger Perioden deckt s'Diagramm meh Zyt ab als d'Länderlischte.",
       "startTerm": "Verlauf",
-      "start": "— \"all time\" heisst jede Tag wo Cloudflare no ufbhalt, das sind hüt {{days}} Täg ab {{date}}, de Tag wo riftn.com zu Cloudflare gwächslet isch. Es git kei früeneri Edge-Date zum Zeige, und ältere Täg falle raus, sobald Cloudflare si veralte loht.",
+      "start": "\"all time\" heisst jede Tag wo Cloudflare no ufbhalt, das sind hüt {{days}} Täg ab {{date}}, de Tag wo riftn.com zu Cloudflare gwächslet isch. Es git kei früeneri Edge-Date zum Zeige, und ältere Täg falle raus, sobald Cloudflare si veralte loht.",
       "estimatedTerm": "Gschätzti Täg",
-      "estimated": "— sit {{date}} wird riftn.com dur en Relais-Server aglauft, damit Netz, wo Cloudflare nöd direkt chönd erreiche, d Siite trozdem lade. Cloudflare gseht denn die meischt Besuecher als die eini Adrässe vom Relais, und ihri einzigartigi Zahl bricht zäme. Für die Täg zeigt d Chart d gmessne Siite-Aazale, multipliziert mit em typische Verhältnis vo Besuecher pro Siite-Aazal vo de {{days}} Täg druvör ({{ratio}}%). Siite-Aazale und Uuforderige werde immer no direkt gmesse, und Cloudflare ihri unberüerti Zahl isch i de rohe Antwort, wo obe verlinkt isch."
+      "estimated": "Sit {{date}} wird riftn.com dur en Relais-Server aglauft, damit Netz, wo Cloudflare nöd direkt chönd erreiche, d Siite trozdem lade. Cloudflare gseht denn die meischt Besuecher als die eini Adrässe vom Relais, und ihri einzigartigi Zahl bricht zäme. Für die Täg zeigt d Chart d gmessne Siite-Aazale, multipliziert mit em typische Verhältnis vo Besuecher pro Siite-Aazal vo de {{days}} Täg druvör ({{ratio}}%). Siite-Aazale und Uuforderige werde immer no direkt gmesse, und Cloudflare ihri unberüerti Zahl isch i de rohe Antwort, wo obe verlinkt isch."
     },
     "feedback": {
       "title": "Feedback",
@@ -16414,7 +16414,6 @@
     "2b81be13f577": "Charakter erstellt",
     "c2e08169f2db": "Edit Charakter",
     "fd8c3b1965fd": "Eiwei Character erstelle",
-    "cd03861f0ff8": "Slug",
     "f9e5b8d2da95": "Nur du kannst auf diesen Charakter verweisen.",
     "dd0ae7a5cbcf": "Änderungen speichern",
     "a367a9cea7fc": "Charakter erstelle",

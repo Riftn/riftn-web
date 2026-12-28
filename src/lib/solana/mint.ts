@@ -103,7 +103,7 @@ export async function broadcastSolanaMint(params: SolanaMintParams): Promise<Sol
       signature,
       mintAddress: params.mintAddress,
       confirmWarning:
-        _translateCopy('copy.218e3819eee0', { defaultValue: 'Posted on-chain but server sync is delayed. Your post may take a few minutes to appear in the feed.' }),
+        _translateCopy('copy.218e3819eee0', { defaultValue: 'Posted. It may take a few minutes to show in the feed.' }),
     };
   }
 

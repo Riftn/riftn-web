@@ -72,7 +72,7 @@
     "copyLink": "Nuqul ka samee xiriirka Riftn Git",
     "linkCopied": "Xiriirka waa la nuqulay",
     "share": "La wadaag",
-    "backToBuild": "← Dhisme"
+    "backToBuild": "Dhisme"
   },
   "upload": {
     "editVideo": "Wax ka beddel muuqaalka"
@@ -4304,23 +4304,23 @@
       "title": "Waxa tirooyinku ka dhigan yihiin",
       "members": "Akoon kasta oo Riftn ku jira, hal mar ayaa la tiriyay.",
       "visitorsTerm": "Booqdayaal",
-      "visitors": "— cinwaannada IP gaarka ah ee Cloudflare arkay maalintaas. Way u dhow tahay dadka, laakiin isku mid ma aha: xafiis hal xiriir ku shaqeeya hal mar ayaa la tiriyaa, telefoon isku beddelaya wifi iyo xogta taleefanka laba jeer.",
+      "visitors": "Cinwaannada IP gaarka ah ee Cloudflare arkay maalintaas. Way u dhow tahay dadka, laakiin isku mid ma aha: xafiis hal xiriir ku shaqeeya hal mar ayaa la tiriyaa, telefoon isku beddelaya wifi iyo xogta taleefanka laba jeer.",
       "pageViewsTerm": "Muuqaalada bogga",
-      "pageViews": "— codsiyada Cloudflare u kala saaro inay yihiin soo dejinta bogga, ee ma aha sawirro, qoraallo ama wicitaanno API.",
+      "pageViews": "Codsiyada Cloudflare u kala saaro inay yihiin soo dejinta bogga, ee ma aha sawirro, qoraallo ama wicitaanno API.",
       "botsTerm": "Bots way ku jiraan",
-      "bots": "— kuwani waa tirooyin ceyriin ah oo cidhifka ah, sidaas darteed crawlers, kormeerayaasha shaqaynta iyo macaamiisha qoraalka ayaa ku jira. Waxaad ku arki kartaa qeybinta browserada ee kore, halkaas oo qoraallada sida \"Curl\" iyo \"Lama garanayo\" ay yihiin taraafik otomaatig ah oo aan dad ahayn. Kala saaridda bots iyo booqdayaasha dhabta ah way sii adkaanaysaa, dhowaan tirakoobkan laguma kala garan doono, markaa isku dayga in bots la sifeeyo waxba ma tarayo.",
+      "bots": "Kuwani waa tirooyin ceyriin ah oo cidhifka ah, sidaas darteed crawlers, kormeerayaasha shaqaynta iyo macaamiisha qoraalka ayaa ku jira. Waxaad ku arki kartaa qeybinta browserada ee kore, halkaas oo qoraallada sida \"Curl\" iyo \"Lama garanayo\" ay yihiin taraafik otomaatig ah oo aan dad ahayn. Kala saaridda bots iyo booqdayaasha dhabta ah way sii adkaanaysaa, dhowaan tirakoobkan laguma kala garan doono, markaa isku dayga in bots la sifeeyo waxba ma tarayo.",
       "totalTerm": "Wadarta xilliga",
-      "total": "— muuqaalada bogga iyo codsiyada waa lagu wada xisaabiyaa xilliga. Tirada booqdayaasha si ula kac ah looma isku darin \"wadarta booqdayaasha\", maxaa yeelay qofka joogay Isniinta iyo Talaadada laba jeer ayaa la tirin lahaa.",
+      "total": "Muuqaalada bogga iyo codsiyada waa lagu wada xisaabiyaa xilliga. Tirada booqdayaasha si ula kac ah looma isku darin \"wadarta booqdayaasha\", maxaa yeelay qofka joogay Isniinta iyo Talaadada laba jeer ayaa la tirin lahaa.",
       "peakTerm": "Saacadda / maalinta ugu mashquulsan",
-      "peak": "— tirada gaarka ah ee ugu badan hal qeybood oo xilliga ah, sabab la mid ah: waa tiro Cloudflare dhab ahaan cabbiro, ee ma aha mid laga dhisay isku darka tirooyin isku dhafan.",
+      "peak": "Tirada gaarka ah ee ugu badan hal qeybood oo xilliga ah, sabab la mid ah: waa tiro Cloudflare dhab ahaan cabbiro, ee ma aha mid laga dhisay isku darka tirooyin isku dhafan.",
       "resolutionTerm": "Xogta saacadeed waxay joogsanaysaa 3 maalmood",
-      "resolution": "— kaasi waa xadka Cloudflare qorshahan, ma aha doorasho: wuxuu diidaa wax kasta oo weydiin saacadeed ah oo ka ballaaran saddex maalmood. Muuqaalada 24 saacadood iyo 3 maalmood waa saacadeed; 7 maalmood iyo ka badan waa maalinle, mana jirto hab lagu sawiro shaxda saacadeed ee waqtiga oo dhan.",
+      "resolution": "Kaasi waa xadka Cloudflare qorshahan, ma aha doorasho: wuxuu diidaa wax kasta oo weydiin saacadeed ah oo ka ballaaran saddex maalmood. Muuqaalada 24 saacadood iyo 3 maalmood waa saacadeed; 7 maalmood iyo ka badan waa maalinle, mana jirto hab lagu sawiro shaxda saacadeed ee waqtiga oo dhan.",
       "breakdownTerm": "Wadamada iyo browserada",
-      "breakdown": "— waxay raacaan xilliga aad dooratay, laakiin kaliya ilaa {{max}} maalmood dib, intaas ayaa la kaydiyaa qeybinta maalinlaha ah. Xilliyada dhaadheer shaxdu waxay daboolaysaa waqti ka badan liiska wadamada.",
+      "breakdown": "Waxay raacaan xilliga aad dooratay, laakiin kaliya ilaa {{max}} maalmood dib, intaas ayaa la kaydiyaa qeybinta maalinlaha ah. Xilliyada dhaadheer shaxdu waxay daboolaysaa waqti ka badan liiska wadamada.",
       "startTerm": "Taariikh",
-      "start": "— \"waqtiga oo dhan\" waxaa loola jeedaa maalin kasta oo Cloudflare weli hayo, maanta waa {{days}} maalmood laga bilaabo {{date}}, maalintii riftn.com u guuray Cloudflare. Ma jiraan xog cidhif ah oo hore oo la tuso, maalmaha duugoobayna way baaba'aan marka Cloudflare uu duugeeyo.",
+      "start": "\"waqtiga oo dhan\" waxaa loola jeedaa maalin kasta oo Cloudflare weli hayo, maanta waa {{days}} maalmood laga bilaabo {{date}}, maalintii riftn.com u guuray Cloudflare. Ma jiraan xog cidhif ah oo hore oo la tuso, maalmaha duugoobayna way baaba'aan marka Cloudflare uu duugeeyo.",
       "estimatedTerm": "Maalmaha la qiyaasay",
-      "estimated": "— tan iyo {{date}}, riftn.com waxaa loo adeegsaday server reay si shabakadaha aan si toos ah u gaari karin Cloudflare ay weli u raraan goobta. Cloudflare markaa waxay u aragtaa booqdayaasha intooda badan inay yihiin cinwaanka kaliya ee Relay, tirinteeda gaarka ahna way burburaysaa. Maalmahaas shaxanku wuxuu muujinayaa aragtida bogga la cabbiray ee lagu tarmay saamiga booqdayaasha caadiga ah ee {{days}} maalmood ka hor ({{ratio}}%). Aragtida bogga iyo codsiyada ayaa weli si toos ah loo cabbiraa, iyo tirinta aan la shaacin ee Cloudflare waxay ku jirtaa jawaabta ceeriin ee kor ku xusan."
+      "estimated": "Tan iyo {{date}}, riftn.com waxaa loo adeegsaday server reay si shabakadaha aan si toos ah u gaari karin Cloudflare ay weli u raraan goobta. Cloudflare markaa waxay u aragtaa booqdayaasha intooda badan inay yihiin cinwaanka kaliya ee Relay, tirinteeda gaarka ahna way burburaysaa. Maalmahaas shaxanku wuxuu muujinayaa aragtida bogga la cabbiray ee lagu tarmay saamiga booqdayaasha caadiga ah ee {{days}} maalmood ka hor ({{ratio}}%). Aragtida bogga iyo codsiyada ayaa weli si toos ah loo cabbiraa, iyo tirinta aan la shaacin ee Cloudflare waxay ku jirtaa jawaabta ceeriin ee kor ku xusan."
     },
     "feedback": {
       "title": "Jawaab celin",
@@ -16374,7 +16374,6 @@
     "2b81be13f577": "Jilaaga waa la abuuray",
     "c2e08169f2db": "Wax ka beddel Jilaaga",
     "fd8c3b1965fd": "Abuur Jilaa",
-    "cd03861f0ff8": "slug",
     "f9e5b8d2da95": "Adiga oo keliya ayaa tixraaci kara jilaagan.",
     "dd0ae7a5cbcf": "Kaydi isbeddellada",
     "a367a9cea7fc": "Abuur jilaa",

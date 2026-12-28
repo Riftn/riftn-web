@@ -72,7 +72,7 @@
     "copyLink": "Kopioi Riftnin Git-linkki",
     "linkCopied": "Linkki kopioitu",
     "share": "Jaa",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Muokkaa videota"
@@ -4314,23 +4314,23 @@
       "title": "Mitä luvut tarkoittavat",
       "members": "Jokainen Riftn-tili, laskettu kerran.",
       "visitorsTerm": "Kävijät",
-      "visitors": "— yksilölliset IP-osoitteet, jotka Cloudflare näki sinä päivänä. Lähellä ihmisten määrää, mutta ei sama: yhdellä yhteydellä oleva toimisto lasketaan kerran, ja wifin ja mobiilidatan välillä vaihtava puhelin kahdesti.",
+      "visitors": "Yksilölliset IP-osoitteet, jotka Cloudflare näki sinä päivänä. Lähellä ihmisten määrää, mutta ei sama: yhdellä yhteydellä oleva toimisto lasketaan kerran, ja wifin ja mobiilidatan välillä vaihtava puhelin kahdesti.",
       "pageViewsTerm": "Sivunäytöt",
-      "pageViews": "— pyynnöt, jotka Cloudflare luokittelee sivulatauksiksi eikä kuviksi, skripteiksi tai API-kutsuiksi.",
+      "pageViews": "Pyynnöt, jotka Cloudflare luokittelee sivulatauksiksi eikä kuviksi, skripteiksi tai API-kutsuiksi.",
       "botsTerm": "Botit ovat mukana",
-      "bots": "— nämä ovat raakoja laskuja reunalla, joten mukana ovat myös indeksointirobotit, käytettävyysvalvojat ja skriptatut asiakkaat. Näet ne itse yllä olevasta selainerittelystä, jossa merkinnät kuten ”Curl” ja ”Tuntematon” ovat automaattista liikennettä eivätkä ihmisiä. Botteja on yhä vaikeampi erottaa ihmiskävijöistä, ja pian niitä ei enää voi erottaa näissä tilastoissa, joten niiden suodattamista ei kannata yrittää.",
+      "bots": "Nämä ovat raakoja laskuja reunalla, joten mukana ovat myös indeksointirobotit, käytettävyysvalvojat ja skriptatut asiakkaat. Näet ne itse yllä olevasta selainerittelystä, jossa merkinnät kuten ”Curl” ja ”Tuntematon” ovat automaattista liikennettä eivätkä ihmisiä. Botteja on yhä vaikeampi erottaa ihmiskävijöistä, ja pian niitä ei enää voi erottaa näissä tilastoissa, joten niiden suodattamista ei kannata yrittää.",
       "totalTerm": "Aikavälin summat",
-      "total": "— sivunäytöt ja pyynnöt lasketaan yhteen koko aikavälillä. Kävijämääriä ei tarkoituksella lasketa yhteen ”kävijöiden kokonaismääräksi”, koska maanantaina ja tiistaina käynyt laskettaisiin kahdesti.",
+      "total": "Sivunäytöt ja pyynnöt lasketaan yhteen koko aikavälillä. Kävijämääriä ei tarkoituksella lasketa yhteen ”kävijöiden kokonaismääräksi”, koska maanantaina ja tiistaina käynyt laskettaisiin kahdesti.",
       "peakTerm": "Vilkkain tunti / päivä",
-      "peak": "— korkein yksilöllinen luku yhdessä aikavälin jaksossa, samasta syystä: se on luku, jonka Cloudflare todella mittaa, ei päällekkäisiä laskuja yhteen laskemalla rakennettu.",
+      "peak": "Korkein yksilöllinen luku yhdessä aikavälin jaksossa, samasta syystä: se on luku, jonka Cloudflare todella mittaa, ei päällekkäisiä laskuja yhteen laskemalla rakennettu.",
       "resolutionTerm": "Tuntitiedot loppuvat 3 päivään",
-      "resolution": "— tämä on Cloudflaren raja tällä tasolla, ei valinta: se hylkää jokaisen tuntikyselyn, joka on yli kolme päivää leveä. 24 tunnin ja 3 päivän näkymät ovat tuntikohtaisia; 7 päivää ja pidemmät ovat päiväkohtaisia, eikä koko ajanjakson tuntikaaviota voi piirtää.",
+      "resolution": "Tämä on Cloudflaren raja tällä tasolla, ei valinta: se hylkää jokaisen tuntikyselyn, joka on yli kolme päivää leveä. 24 tunnin ja 3 päivän näkymät ovat tuntikohtaisia; 7 päivää ja pidemmät ovat päiväkohtaisia, eikä koko ajanjakson tuntikaaviota voi piirtää.",
       "breakdownTerm": "Maat ja selaimet",
-      "breakdown": "— nämä seuraavat valitsemaasi aikaväliä, mutta vain {{max}} päivää taaksepäin, sillä päiväkohtainen erittely säilytetään sen verran. Pidemmillä aikaväleillä kaavio kattaa enemmän aikaa kuin maalista.",
+      "breakdown": "Nämä seuraavat valitsemaasi aikaväliä, mutta vain {{max}} päivää taaksepäin, sillä päiväkohtainen erittely säilytetään sen verran. Pidemmillä aikaväleillä kaavio kattaa enemmän aikaa kuin maalista.",
       "startTerm": "Historia",
-      "start": "— ”koko aika” tarkoittaa jokaista päivää, jonka Cloudflare vielä säilyttää, tänään {{days}} päivää alkaen {{date}}, jolloin riftn.com siirtyi Cloudflareen. Aiempaa reunadataa ei ole näytettäväksi, ja vanhat päivät putoavat pois Cloudflaren vanhentaessa niitä.",
+      "start": "”koko aika” tarkoittaa jokaista päivää, jonka Cloudflare vielä säilyttää, tänään {{days}} päivää alkaen {{date}}, jolloin riftn.com siirtyi Cloudflareen. Aiempaa reunadataa ei ole näytettäväksi, ja vanhat päivät putoavat pois Cloudflaren vanhentaessa niitä.",
       "estimatedTerm": "Arvioidut päivät",
-      "estimated": "— koska {{date}}, riftn.com on palvellut relepalvelimen kautta, jotta verkot, jotka eivät pääse suoraan Cloudflareen, lataavat edelleen sivuston. Cloudflare näkee sitten useimmat kävijät viestin ainoana osoitteena, ja sen yksilöllinen määrä pienenee. Näinä päivinä kaaviossa näkyvät mitatut sivun katselukerrat kerrottuna tyypillisellä kävijöiden ja sivun katselukertojen suhteella {{days}} päivää ennen ({{ratio}}%). Sivun katselukerrat ja pyynnöt mitataan edelleen suoraan, ja Cloudflaren koskematon määrä on yllä linkitetyssä raakavastauksessa."
+      "estimated": "Koska {{date}}, riftn.com on palvellut relepalvelimen kautta, jotta verkot, jotka eivät pääse suoraan Cloudflareen, lataavat edelleen sivuston. Cloudflare näkee sitten useimmat kävijät viestin ainoana osoitteena, ja sen yksilöllinen määrä pienenee. Näinä päivinä kaaviossa näkyvät mitatut sivun katselukerrat kerrottuna tyypillisellä kävijöiden ja sivun katselukertojen suhteella {{days}} päivää ennen ({{ratio}}%). Sivun katselukerrat ja pyynnöt mitataan edelleen suoraan, ja Cloudflaren koskematon määrä on yllä linkitetyssä raakavastauksessa."
     },
     "feedback": {
       "title": "Palaute",
@@ -16386,7 +16386,6 @@
     "2b81be13f577": "Merkki luotu",
     "c2e08169f2db": "Muokkaa merkkiä",
     "fd8c3b1965fd": "Luomisen",
-    "cd03861f0ff8": "polkutunnus",
     "f9e5b8d2da95": "Vain sinä voit viitata tähän merkkiin.",
     "dd0ae7a5cbcf": "Tallenna muutokset",
     "a367a9cea7fc": "Luo hahmo",

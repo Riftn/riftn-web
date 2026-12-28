@@ -560,7 +560,7 @@ export function ConversationHistoryDrawer({
             {!isAuthenticated ? (
               <AppState
                 icon="lock"
-                title={_copy("copy.cd4c18ea7781", { defaultValue: "Log in to view history" })}
+                title={_copy("copy.cd4c18ea7781", { defaultValue: "Sign in to see your history" })}
                 kind="restricted"
                 size="drawer"
                 primaryAction={{ label: _copy('games.signIn', { defaultValue: 'Sign in' }), onClick: () => askSignIn() }}

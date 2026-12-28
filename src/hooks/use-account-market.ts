@@ -176,13 +176,13 @@ async function runClaimLoop(input: {
 type ClaimState = 'unconfirmed' | 'confirming' | 'resuming';
 
 function claimStateText(state: ClaimState): string {
-  if (state === 'confirming') return _translateCopy("copy.b59f0a649761", { defaultValue: "The payment is still confirming on-chain" });
+  if (state === 'confirming') return _translateCopy("copy.b59f0a649761", { defaultValue: "The payment is still being confirmed" });
   if (state === 'resuming') return _translateCopy("copy.a664800e5f5a", { defaultValue: "The transfer was interrupted and is being resumed" });
   return _translateCopy("copy.50c1bea5bfee", { defaultValue: "Could not confirm the payment" });
 }
 
 function claimStrandedText(state: ClaimState, txHash: string): string {
-  if (state === 'confirming') return _translateCopy("copy.f57eccb1b137", { defaultValue: "The payment is still confirming on-chain. Your payment went through. Reopen this listing in a minute to finish claiming it (transaction {{value1}}).", value1: txHash });
+  if (state === 'confirming') return _translateCopy("copy.f57eccb1b137", { defaultValue: "Your payment is still being confirmed. Reopen this listing in a minute to finish claiming it (transaction {{value1}}).", value1: txHash });
   if (state === 'resuming') return _translateCopy("copy.f2b3859fbf7f", { defaultValue: "The transfer was interrupted and is being resumed. Your payment went through. Reopen this listing in a minute to finish claiming it (transaction {{value1}}).", value1: txHash });
   return _translateCopy("copy.ec07d1c5ae3b", { defaultValue: "Could not confirm the payment. Your payment went through. Reopen this listing in a minute to finish claiming it (transaction {{value1}}).", value1: txHash });
 }

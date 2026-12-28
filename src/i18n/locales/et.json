@@ -72,7 +72,7 @@
     "copyLink": "Kopeeri Riftn Giti link",
     "linkCopied": "Link kopeeritud",
     "share": "Jaga",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Muuda videot"
@@ -4314,23 +4314,23 @@
       "title": "Mida numbrid tähendavad",
       "members": "Iga Riftni konto, loetud üks kord.",
       "visitorsTerm": "Külastajad",
-      "visitors": "— unikaalsed IP-aadressid, mida Cloudflare sel päeval nägi. Lähedal inimeste arvule, kuid mitte sama: üht ühendust kasutav kontor loetakse üks kord ja wifi ning mobiilse andmeside vahel liikuv telefon kaks korda.",
+      "visitors": "Unikaalsed IP-aadressid, mida Cloudflare sel päeval nägi. Lähedal inimeste arvule, kuid mitte sama: üht ühendust kasutav kontor loetakse üks kord ja wifi ning mobiilse andmeside vahel liikuv telefon kaks korda.",
       "pageViewsTerm": "Lehevaatamised",
-      "pageViews": "— päringud, mida Cloudflare liigitab lehe laadimisteks, mitte piltideks, skriptideks või API-kutseteks.",
+      "pageViews": "Päringud, mida Cloudflare liigitab lehe laadimisteks, mitte piltideks, skriptideks või API-kutseteks.",
       "botsTerm": "Robotid on sees",
-      "bots": "— need on toored loendused serva peal, seega on sees ka roomajad, saadavuse jälgijad ja skriptitud kliendid. Näed neid ise ülal olevas brauserijaotuses, kus kirjed nagu „Curl“ ja „Teadmata“ on automaatne liiklus, mitte inimesed. Botte on üha raskem inimestest külastajatest eristada ja peagi on see selles statistikas võimatu, seega pole mõtet neid välja filtreerida.",
+      "bots": "Need on toored loendused serva peal, seega on sees ka roomajad, saadavuse jälgijad ja skriptitud kliendid. Näed neid ise ülal olevas brauserijaotuses, kus kirjed nagu „Curl“ ja „Teadmata“ on automaatne liiklus, mitte inimesed. Botte on üha raskem inimestest külastajatest eristada ja peagi on see selles statistikas võimatu, seega pole mõtet neid välja filtreerida.",
       "totalTerm": "Vahemiku kogusummad",
-      "total": "— lehevaatamised ja päringud liidetakse üle vahemiku. Külastajate arve teadlikult ei liideta „külastajate koguarvuks“, sest keegi, kes käis siin esmaspäeval ja teisipäeval, loetaks kaks korda.",
+      "total": "Lehevaatamised ja päringud liidetakse üle vahemiku. Külastajate arve teadlikult ei liideta „külastajate koguarvuks“, sest keegi, kes käis siin esmaspäeval ja teisipäeval, loetaks kaks korda.",
       "peakTerm": "Kõige tihedam tund / päev",
-      "peak": "— vahemiku ükskõik millise üksiku lõigu suurim unikaalne arv, samal põhjusel: see on number, mida Cloudflare tegelikult mõõdab, mitte kattuvate loenduste liitmisest kokku pandud.",
+      "peak": "Vahemiku ükskõik millise üksiku lõigu suurim unikaalne arv, samal põhjusel: see on number, mida Cloudflare tegelikult mõõdab, mitte kattuvate loenduste liitmisest kokku pandud.",
       "resolutionTerm": "Tunniandmed lõppevad 3 päevaga",
-      "resolution": "— see on Cloudflare'i piir selles paketis, mitte meie valik: ta keeldub igast tunnipäringust, mis on laiem kui kolm päeva. 24 tunni ja 3 päeva vaated on tunnipõhised; 7 päeva ja pikemad on päevapõhised ning kogu aja tunnigraafikut ei saa joonistada.",
+      "resolution": "See on Cloudflare'i piir selles paketis, mitte meie valik: ta keeldub igast tunnipäringust, mis on laiem kui kolm päeva. 24 tunni ja 3 päeva vaated on tunnipõhised; 7 päeva ja pikemad on päevapõhised ning kogu aja tunnigraafikut ei saa joonistada.",
       "breakdownTerm": "Riigid ja brauserid",
-      "breakdown": "— need järgivad valitud vahemikku, kuid ainult {{max}} päeva tagasi, nii kaua päevast jaotust hoitakse. Pikemate vahemike puhul katab graafik rohkem aega kui riikide nimekiri.",
+      "breakdown": "Need järgivad valitud vahemikku, kuid ainult {{max}} päeva tagasi, nii kaua päevast jaotust hoitakse. Pikemate vahemike puhul katab graafik rohkem aega kui riikide nimekiri.",
       "startTerm": "Ajalugu",
-      "start": "— „kogu aeg“ tähendab iga päeva, mida Cloudflare veel säilitab, täna {{days}} päeva alates {{date}}, päevast, mil riftn.com kolis Cloudflare'i. Varasemaid servaandmeid pole näidata ja vanad päevad kaovad, kui Cloudflare need aegunuks loeb.",
+      "start": "„kogu aeg“ tähendab iga päeva, mida Cloudflare veel säilitab, täna {{days}} päeva alates {{date}}, päevast, mil riftn.com kolis Cloudflare'i. Varasemaid servaandmeid pole näidata ja vanad päevad kaovad, kui Cloudflare need aegunuks loeb.",
       "estimatedTerm": "Eeldatavad päevad",
-      "estimated": "— alates {{date}} on riftn.com 't teenindatud releeserveri kaudu, nii et võrgud, mis ei jõua Cloudflare' i otse, laadivad saiti endiselt. Seejärel näeb Cloudflare enamikku külastajaid relee ühe aadressina ja selle unikaalne arv väheneb. Nendel päevadel näitab diagramm mõõdetud lehevaatamisi korrutatuna tüüpilise külastajate/lehevaatamiste suhtega {{days}} päeva enne ({{ratio}}%). Lehe vaatamisi ja taotlusi mõõdetakse endiselt otse ja Cloudflare 'i puutumata arv on ülal lingitud töötlemata vastuses."
+      "estimated": "Alates {{date}} on riftn.com 't teenindatud releeserveri kaudu, nii et võrgud, mis ei jõua Cloudflare' i otse, laadivad saiti endiselt. Seejärel näeb Cloudflare enamikku külastajaid relee ühe aadressina ja selle unikaalne arv väheneb. Nendel päevadel näitab diagramm mõõdetud lehevaatamisi korrutatuna tüüpilise külastajate/lehevaatamiste suhtega {{days}} päeva enne ({{ratio}}%). Lehe vaatamisi ja taotlusi mõõdetakse endiselt otse ja Cloudflare 'i puutumata arv on ülal lingitud töötlemata vastuses."
     },
     "feedback": {
       "title": "Tagasiside",
@@ -16388,7 +16388,6 @@
     "2b81be13f577": "Karakter loodud",
     "c2e08169f2db": "Karakteri redigeeri",
     "fd8c3b1965fd": "Loo karakter",
-    "cd03861f0ff8": "slug",
     "f9e5b8d2da95": "Selle karakteri võib ainult sa teiste kätte viidata.",
     "dd0ae7a5cbcf": "Salvesta muudatused",
     "a367a9cea7fc": "Loo karakter",

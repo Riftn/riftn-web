@@ -72,7 +72,7 @@
     "copyLink": "Kwafi hanyar haɗin Riftn",
     "linkCopied": "An kwafi hanyar haɗin",
     "share": "Raba",
-    "backToBuild": "← Gina"
+    "backToBuild": "Gina"
   },
   "upload": {
     "editVideo": "Gyara bidiyo"
@@ -4311,23 +4311,23 @@
       "title": "Ma'anar waɗannan lambobin",
       "members": "Kowane asusu a Riftn, an ƙirga sau ɗaya.",
       "visitorsTerm": "Baƙi",
-      "visitors": "— adireshin IP na musamman da Cloudflare ya gani a wannan ranar. Kusa da adadin mutane, amma ba ɗaya ba: ofis a kan haɗi ɗaya ana ƙidaya shi sau ɗaya, kuma waya da ke sauyawa tsakanin wifi da bayanan salula ana ƙidaya ta sau biyu.",
+      "visitors": "Adireshin IP na musamman da Cloudflare ya gani a wannan ranar. Kusa da adadin mutane, amma ba ɗaya ba: ofis a kan haɗi ɗaya ana ƙidaya shi sau ɗaya, kuma waya da ke sauyawa tsakanin wifi da bayanan salula ana ƙidaya ta sau biyu.",
       "pageViewsTerm": "Kallon shafuka",
-      "pageViews": "— buƙatun da Cloudflare ke rarrabawa a matsayin lodin shafuka, ba hotuna, rubutun shirye-shirye ko kiran API ba.",
+      "pageViews": "Buƙatun da Cloudflare ke rarrabawa a matsayin lodin shafuka, ba hotuna, rubutun shirye-shirye ko kiran API ba.",
       "botsTerm": "An haɗa bots",
-      "bots": "— waɗannan ƙididdiga ne na ɗanye a gefen hanyar sadarwa, don haka masu rarrafe, masu sa ido kan aiki da abokan ciniki na rubutu suna cikinsu. Za ka gan su da kanka a rarrabuwar burauza da ke sama, inda shigarwa kamar \"Curl\" da \"Ba a sani ba\" zirga-zirga ce ta atomatik ba mutane ba. Gane bambancin bots da baƙi na gaske yana ƙara wahala, kuma ba da daɗewa ba ba za a iya bambance su a cikin waɗannan alkaluma ba, don haka babu amfanin ƙoƙarin tace su.",
+      "bots": "Waɗannan ƙididdiga ne na ɗanye a gefen hanyar sadarwa, don haka masu rarrafe, masu sa ido kan aiki da abokan ciniki na rubutu suna cikinsu. Za ka gan su da kanka a rarrabuwar burauza da ke sama, inda shigarwa kamar \"Curl\" da \"Ba a sani ba\" zirga-zirga ce ta atomatik ba mutane ba. Gane bambancin bots da baƙi na gaske yana ƙara wahala, kuma ba da daɗewa ba ba za a iya bambance su a cikin waɗannan alkaluma ba, don haka babu amfanin ƙoƙarin tace su.",
       "totalTerm": "Jimillar kewayo",
-      "total": "— kallon shafuka da buƙatu suna taruwa a duk kewayon. Ba a tara adadin baƙi da gangan zuwa \"jimillar baƙi\" ba, domin wanda ya zo Litinin da Talata za a ƙidaya shi sau biyu.",
+      "total": "Kallon shafuka da buƙatu suna taruwa a duk kewayon. Ba a tara adadin baƙi da gangan zuwa \"jimillar baƙi\" ba, domin wanda ya zo Litinin da Talata za a ƙidaya shi sau biyu.",
       "peakTerm": "Awa / rana mafi cunkoso",
-      "peak": "— mafi girman ƙidaya na musamman a kowane tazara ɗaya na kewayon, saboda dalili ɗaya: lamba ce da Cloudflare ke aunawa da gaske, ba wadda aka gina ta hanyar tara ƙididdiga masu haɗuwa ba.",
+      "peak": "Mafi girman ƙidaya na musamman a kowane tazara ɗaya na kewayon, saboda dalili ɗaya: lamba ce da Cloudflare ke aunawa da gaske, ba wadda aka gina ta hanyar tara ƙididdiga masu haɗuwa ba.",
       "resolutionTerm": "Bayanan awa suna tsayawa a kwanaki 3",
-      "resolution": "— wannan iyakar Cloudflare ce a wannan tsarin, ba zaɓinmu ba: yana ƙin duk tambayar awa da ta wuce kwanaki uku. Kallon awanni 24 da kwanaki 3 na awa ne; kwanaki 7 zuwa sama na yau da kullum ne, kuma babu yadda za a zana jadawalin awa na dukan lokacin.",
+      "resolution": "Wannan iyakar Cloudflare ce a wannan tsarin, ba zaɓinmu ba: yana ƙin duk tambayar awa da ta wuce kwanaki uku. Kallon awanni 24 da kwanaki 3 na awa ne; kwanaki 7 zuwa sama na yau da kullum ne, kuma babu yadda za a zana jadawalin awa na dukan lokacin.",
       "breakdownTerm": "Ƙasashe da burauza",
-      "breakdown": "— suna bin kewayon da ka zaɓa, amma har kwanaki {{max}} baya kawai, domin haka ake ajiye rarrabuwar yau da kullum. A kewayo mafi tsayi, jadawalin yana rufe lokaci fiye da jerin ƙasashe.",
+      "breakdown": "Suna bin kewayon da ka zaɓa, amma har kwanaki {{max}} baya kawai, domin haka ake ajiye rarrabuwar yau da kullum. A kewayo mafi tsayi, jadawalin yana rufe lokaci fiye da jerin ƙasashe.",
       "startTerm": "Tarihi",
-      "start": "— \"dukan lokacin\" na nufin kowace rana da Cloudflare ke ajiyewa har yanzu, yau kwanaki {{days}} tun {{date}}, ranar da riftn.com ya koma Cloudflare. Babu bayanan gefe na baya da za a nuna, kuma tsofaffin kwanaki suna faɗuwa yayin da Cloudflare ke ƙare musu lokaci.",
+      "start": "\"dukan lokacin\" na nufin kowace rana da Cloudflare ke ajiyewa har yanzu, yau kwanaki {{days}} tun {{date}}, ranar da riftn.com ya koma Cloudflare. Babu bayanan gefe na baya da za a nuna, kuma tsofaffin kwanaki suna faɗuwa yayin da Cloudflare ke ƙare musu lokaci.",
       "estimatedTerm": "Kwanaki da aka kiyasta",
-      "estimated": "— tun {{date}}, riftn.com an yi amfani da shi ta hanyar uwar garken sake dawowa don haka hanyoyin sadarwar da ba za su iya isa Cloudflare kai tsaye har yanzu suna ɗora shafin ba. Cloudflare to yana ganin yawancin baƙi a matsayin adireshin relay ɗaya, kuma ƙididdigarsa ta musamman ta rushe. Ga waɗancan kwanakin ginshiƙi yana nuna ra'ayoyin shafi da aka auna da aka ninka ta hanyar yawan baƙi-per-page-view rabo na {{days}} kwanaki kafin ({{ratio}}%). Ra'ayoyin shafi da buƙatun har yanzu ana auna su kai tsaye, kuma ƙididdigar Cloudflare wanda ba a taɓa ba yana cikin amsar da aka haɗa a sama."
+      "estimated": "Tun {{date}}, riftn.com an yi amfani da shi ta hanyar uwar garken sake dawowa don haka hanyoyin sadarwar da ba za su iya isa Cloudflare kai tsaye har yanzu suna ɗora shafin ba. Cloudflare to yana ganin yawancin baƙi a matsayin adireshin relay ɗaya, kuma ƙididdigarsa ta musamman ta rushe. Ga waɗancan kwanakin ginshiƙi yana nuna ra'ayoyin shafi da aka auna da aka ninka ta hanyar yawan baƙi-per-page-view rabo na {{days}} kwanaki kafin ({{ratio}}%). Ra'ayoyin shafi da buƙatun har yanzu ana auna su kai tsaye, kuma ƙididdigar Cloudflare wanda ba a taɓa ba yana cikin amsar da aka haɗa a sama."
     },
     "feedback": {
       "title": "Bayani",
@@ -16385,7 +16385,6 @@
     "2b81be13f577": "An ƙirƙiri halayen",
     "c2e08169f2db": "Gyara Halayen",
     "fd8c3b1965fd": "Ƙirƙiri Halayen",
-    "cd03861f0ff8": "slug",
     "f9e5b8d2da95": "Kai kaɗai ne za ka iya yin nuni ga wannan halayen.",
     "dd0ae7a5cbcf": "Ajiye canje-canje",
     "a367a9cea7fc": "Ƙirƙiri halayen",

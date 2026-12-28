@@ -2,14 +2,12 @@ import { useMemo, useState } from 'react';
 import { AppState } from '@/components/app/AppState';
 import { useTranslation } from 'react-i18next';
 import { Pin } from 'lucide-react';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { useIsMobile } from '@/hooks/use-mobile';
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { cn } from '@/lib/utils';
 import { formatCount } from '@/lib/format-count';
 
 /*
- * Every pinned message of a group chat: a panel docked on the right on
- * computers, a bottom sheet on phones. Search and a type filter narrow it;
+ * Every pinned message of a group chat, in a drawer. Search and a type filter narrow it;
  * a tap jumps to the message in the chat (older history loads first).
  *
  * Shows only what the server returns today (pinned lines plus who pinned them
@@ -27,7 +25,6 @@ export function CommunityPinsPanel({ open, onOpenChange, items, onJump }: {
   onJump: (id: string) => void;
 }) {
   const { t, i18n } = useTranslation();
-  const mobile = useIsMobile();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const shown = useMemo(() => filterPins(items, query, filter), [items, query, filter]);
@@ -40,38 +37,33 @@ export function CommunityPinsPanel({ open, onOpenChange, items, onJump }: {
   const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }) : '');
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent
-        side={mobile ? 'bottom' : 'right'}
-        data-community-pins-panel
-        className={cn('flex flex-col gap-3', mobile ? 'max-h-[80vh] rounded-t-2xl' : 'w-[360px] sm:max-w-[360px]')}
-      >
-        <SheetHeader>
-          <SheetTitle>{t('communities.chat.pinnedMessages', { defaultValue: 'Pinned messages' })} · {items.length}</SheetTitle>
-        </SheetHeader>
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <DrawerContent scrollable column glass data-community-pins-panel className="px-4 pb-6">
+        <DrawerHeader className="pl-0 pb-3 text-left">
+          <DrawerTitle>{t('communities.chat.pinnedMessages', { defaultValue: 'Pinned messages' })} · {items.length}</DrawerTitle>
+        </DrawerHeader>
         <input
           type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('communities.chat.searchPins', { defaultValue: 'Search pins' })}
-          className="h-9 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground"
+          className="h-11 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground"
         />
-        <div className="flex gap-1.5" role="tablist">
+        <div className="mt-3 flex gap-2">
           {filters.map((f) => (
             <button
               key={f.key}
               type="button"
-              role="tab"
-              aria-selected={filter === f.key}
+              aria-pressed={filter === f.key}
               data-pin-filter={f.key}
               onClick={() => setFilter(f.key)}
-              className={cn('rounded-lg border px-3 py-1 text-xs', filter === f.key ? 'border-transparent bg-white text-black' : 'border-white/10 bg-white/5 text-zinc-300')}
+              className={cn('h-8 rounded-lg border px-3 text-[13px] font-medium', filter === f.key ? 'border-white bg-white text-black' : 'border-white/10 bg-white/5 text-zinc-300')}
             >
               {f.label}
             </button>
           ))}
         </div>
-        <div className="min-h-0 flex-1 space-y-1 overflow-y-auto">
+        <div className="mt-3 space-y-1">
           {shown.length === 0 ? (
             <AppState
               icon="pinned"
@@ -89,7 +81,7 @@ export function CommunityPinsPanel({ open, onOpenChange, items, onJump }: {
               {p.image_url ? (
                 <img src={fitImage(p.image_url, 48)} alt="" loading="lazy" className="h-12 w-12 shrink-0 rounded-lg object-cover" />
               ) : (
-                <Pin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <Pin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
               )}
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-medium">{p.sender}</span>
@@ -102,7 +94,7 @@ export function CommunityPinsPanel({ open, onOpenChange, items, onJump }: {
             </button>
           ))}
         </div>
-      </SheetContent>
-    </Sheet>
+      </DrawerContent>
+    </Drawer>
   );
 }

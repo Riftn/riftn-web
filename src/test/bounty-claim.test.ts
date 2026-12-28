@@ -61,6 +61,6 @@ describe('bounty claims', () => {
     vi.mocked(getNFTInfo).mockResolvedValue({ chainId: 8453 } as any);
     vi.mocked(apiCall).mockResolvedValue({ result: { commentor: sig } });
     vi.mocked(writeContractAA).mockResolvedValue({ hash: '0x123', wait: vi.fn().mockResolvedValue({ status: 0 }) } as any);
-    await expect(submitBountyClaim('5588', 'commentor')).rejects.toThrow('reverted');
+    await expect(submitBountyClaim('5588', 'commentor')).rejects.toThrow("didn't go through");
   });
 });

@@ -42,7 +42,7 @@ export function useSaveAddress() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (params: Omit<SavedAddress, 'id' | 'wallet_address'>) => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       // If setting as default, unset others first
       if (params.is_default) {
         await withWalletHeader(
@@ -74,7 +74,7 @@ export function useDeleteAddress() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (id: string) => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const { error } = await withWalletHeader(
         supabase.from('saved_addresses').delete().eq('id', id),
         walletAddress

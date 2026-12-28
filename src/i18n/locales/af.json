@@ -72,7 +72,7 @@
     "copyLink": "Kopieer Riftn-Git-skakel",
     "linkCopied": "Skakel gekopieer",
     "share": "Deel",
-    "backToBuild": "← Bou"
+    "backToBuild": "Bou"
   },
   "upload": {
     "editVideo": "Wysig video"
@@ -4347,23 +4347,23 @@
       "title": "Wat die syfers beteken",
       "members": "Elke rekening op Riftn, een keer getel.",
       "visitorsTerm": "Besoekers",
-      "visitors": "— unieke IP-adresse wat Cloudflare daardie dag gesien het. Naby aan mense, maar nie dieselfde nie: 'n kantoor op een verbinding tel een keer, en 'n foon wat tussen wifi en mobiele data wissel, tel twee keer.",
+      "visitors": "Unieke IP-adresse wat Cloudflare daardie dag gesien het. Naby aan mense, maar nie dieselfde nie: 'n kantoor op een verbinding tel een keer, en 'n foon wat tussen wifi en mobiele data wissel, tel twee keer.",
       "pageViewsTerm": "Bladsyaansigte",
-      "pageViews": "— versoeke wat Cloudflare as bladsylaaiings klassifiseer, nie beelde, skrifte of API-oproepe nie.",
+      "pageViews": "Versoeke wat Cloudflare as bladsylaaiings klassifiseer, nie beelde, skrifte of API-oproepe nie.",
       "botsTerm": "Bots is ingesluit",
-      "bots": "— dit is rou tellings by die rand, so kruipers, beskikbaarheidsmonitors en geskrifkliënte is ook in. Jy kan hulle self in die blaaieruiteensetting hierbo sien, waar inskrywings soos “Curl” en “Onbekend” outomatiese verkeer is en nie mense nie. Dit word al moeiliker om bots van menslike besoekers te onderskei, en binnekort sal hulle in hierdie statistieke ononderskeibaar wees, wat dit sinloos maak om hulle te probeer uitfilter.",
+      "bots": "Dit is rou tellings by die rand, so kruipers, beskikbaarheidsmonitors en geskrifkliënte is ook in. Jy kan hulle self in die blaaieruiteensetting hierbo sien, waar inskrywings soos “Curl” en “Onbekend” outomatiese verkeer is en nie mense nie. Dit word al moeiliker om bots van menslike besoekers te onderskei, en binnekort sal hulle in hierdie statistieke ononderskeibaar wees, wat dit sinloos maak om hulle te probeer uitfilter.",
       "totalTerm": "Reekstotale",
-      "total": "— bladsyaansigte en versoeke tel oor die reeks op. Besoekergetalle word doelbewus nie tot 'n “totale besoekers” opgetel nie, want iemand wat Maandag en Dinsdag hier was, sou twee keer tel.",
+      "total": "Bladsyaansigte en versoeke tel oor die reeks op. Besoekergetalle word doelbewus nie tot 'n “totale besoekers” opgetel nie, want iemand wat Maandag en Dinsdag hier was, sou twee keer tel.",
       "peakTerm": "Besigste uur / dag",
-      "peak": "— die hoogste unieke telling in enige enkele blok van die reeks, om dieselfde rede: dit is 'n syfer wat Cloudflare werklik meet, nie een wat uit oorvleuelende tellings opgetel is nie.",
+      "peak": "Die hoogste unieke telling in enige enkele blok van die reeks, om dieselfde rede: dit is 'n syfer wat Cloudflare werklik meet, nie een wat uit oorvleuelende tellings opgetel is nie.",
       "resolutionTerm": "Uurdata hou op by 3 dae",
-      "resolution": "— dit is Cloudflare se limiet op hierdie plan, nie 'n keuse nie: dit weier enige uurnavraag wyer as drie dae. Die 24-uur- en 3-dae-aansigte is per uur; 7 dae en langer is daagliks, en daar is geen manier om 'n uurgrafiek vir die hele tydperk te teken nie.",
+      "resolution": "Dit is Cloudflare se limiet op hierdie plan, nie 'n keuse nie: dit weier enige uurnavraag wyer as drie dae. Die 24-uur- en 3-dae-aansigte is per uur; 7 dae en langer is daagliks, en daar is geen manier om 'n uurgrafiek vir die hele tydperk te teken nie.",
       "breakdownTerm": "Lande en blaaiers",
-      "breakdown": "— dit volg die reeks wat jy kies, maar net {{max}} dae terug, want so lank word die daaglikse uiteensetting bewaar. By langer reekse dek die grafiek meer tyd as die landelys.",
+      "breakdown": "Dit volg die reeks wat jy kies, maar net {{max}} dae terug, want so lank word die daaglikse uiteensetting bewaar. By langer reekse dek die grafiek meer tyd as die landelys.",
       "startTerm": "Geskiedenis",
-      "start": "— “die hele tyd” beteken elke dag wat Cloudflare nog bewaar, vandag {{days}} dae vanaf {{date}}, die dag toe riftn.com na Cloudflare geskuif het. Daar is geen vroeër randdata om te wys nie, en ouer dae val weg soos Cloudflare hulle laat verval.",
+      "start": "“die hele tyd” beteken elke dag wat Cloudflare nog bewaar, vandag {{days}} dae vanaf {{date}}, die dag toe riftn.com na Cloudflare geskuif het. Daar is geen vroeër randdata om te wys nie, en ouer dae val weg soos Cloudflare hulle laat verval.",
       "estimatedTerm": "Geskatte dae",
-      "estimated": "— sedert {{date}}, riftn.com is deur 'n aflosbediener bedien sodat netwerke wat Cloudflare nie direk kan bereik nie, steeds die webwerf laai. Cloudflare sien dan die meeste besoekers as die aflos se een adres, en sy unieke telling val in duie. Vir daardie dae toon die grafiek gemete bladsy aansigte vermenigvuldig met die tipiese besoekers-per-bladsy-aansig verhouding van die {{days}} dae voor ({{ratio}}%). Bladsybeskouings en versoeke word steeds direk gemeet, en Cloudflare se onaangeraakte telling is in die rou reaksie hierbo gekoppel."
+      "estimated": "Sedert {{date}}, riftn.com is deur 'n aflosbediener bedien sodat netwerke wat Cloudflare nie direk kan bereik nie, steeds die webwerf laai. Cloudflare sien dan die meeste besoekers as die aflos se een adres, en sy unieke telling val in duie. Vir daardie dae toon die grafiek gemete bladsy aansigte vermenigvuldig met die tipiese besoekers-per-bladsy-aansig verhouding van die {{days}} dae voor ({{ratio}}%). Bladsybeskouings en versoeke word steeds direk gemeet, en Cloudflare se onaangeraakte telling is in die rou reaksie hierbo gekoppel."
     },
     "feedback": {
       "title": "Terugvoer",
@@ -16472,7 +16472,6 @@
     "2b81be13f577": "Karakter geskep",
     "c2e08169f2db": "Redigeer Karakter",
     "fd8c3b1965fd": "Karakter skep",
-    "cd03861f0ff8": "slak",
     "f9e5b8d2da95": "Net jy kan hierdie karakter beskryf.",
     "dd0ae7a5cbcf": "Stoor veranderinge",
     "a367a9cea7fc": "Skep karakter",

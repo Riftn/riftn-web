@@ -50,7 +50,7 @@ export function useMintExistingPost() {
       const commenters = Number(info?.addBountyFirstXComments ?? 0);
       if (hasBounty && (!(bountyAmount > 0) || !Number.isFinite(bountyAmount) ||
         !Number.isInteger(viewers) || viewers < 0 || !Number.isInteger(commenters) || commenters < 0 || viewers + commenters === 0 ||
-        info?.addBountyTokenSymbol !== 'DHB')) throw new Error(_copy("copy.038a8e5ff421", { defaultValue: "Invalid bounty terms. Funding cannot be skipped." }));
+        info?.addBountyTokenSymbol !== 'DHB')) throw new Error(_copy("copy.038a8e5ff421", { defaultValue: "This bounty can't be posted without paying it in first." }));
 
       const [{ mintOnChainWithFee }, { mintWithBounty }] = await Promise.all([
         import('@/lib/contracts/stream-collection'),

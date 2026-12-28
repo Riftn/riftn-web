@@ -53,7 +53,7 @@ it('builds with the tapped stop and saves it', async () => {
   api.model = 'openai/gpt-x';
   open();
   await screen.findByText(/per ?prompt/i);
-  fireEvent.click(screen.getAllByRole('radio')[2]);
+  fireEvent.click(screen.getByRole('button', { name: /best/i }));
   sendPrompt();
   await waitFor(() => expect(where.pathname).toBe('/builder/preview/p1'));
   expect(api.create).toHaveBeenCalledWith('A quiz', 'anthropic/claude-opus-1');

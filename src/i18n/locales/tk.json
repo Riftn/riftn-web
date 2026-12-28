@@ -72,7 +72,7 @@
     "copyLink": "Riftn Git baglanyşygyny göçür",
     "linkCopied": "Baglanyşyk göçürildi",
     "share": "Paýlaş",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Wideony üýtget"
@@ -4301,23 +4301,23 @@
       "title": "Sanlar näme aňladýar",
       "members": "Riftn-daky her hasap, bir gezek sanalýar.",
       "visitorsTerm": "Myhmanlar",
-      "visitors": "— Cloudflare-yň şol gün gören täkrarsyz IP salgylary. Adamlara ýakyn, ýöne birmeňzeş däl: bir birikmedäki ofis bir gezek hasaplanýar, wifi bilen mobil maglumat arasynda geçýän telefon bolsa iki gezek hasaplanýar.",
+      "visitors": "Cloudflare-yň şol gün gören täkrarsyz IP salgylary. Adamlara ýakyn, ýöne birmeňzeş däl: bir birikmedäki ofis bir gezek hasaplanýar, wifi bilen mobil maglumat arasynda geçýän telefon bolsa iki gezek hasaplanýar.",
       "pageViewsTerm": "Sahypa görnüşleri",
-      "pageViews": "— Cloudflare-yň surat, skript ýa-da API çagyryşlary däl-de, sahypa ýüklenmesi hökmünde toparlaşdyrýan haýyşlary.",
+      "pageViews": "Cloudflare-yň surat, skript ýa-da API çagyryşlary däl-de, sahypa ýüklenmesi hökmünde toparlaşdyrýan haýyşlary.",
       "botsTerm": "Botlar goşulan",
-      "bots": "— bular çig ýerli hasaplar, şonuň üçin gözlegçiler (crawler), işjeňlik gözegçileri we skript ulanyjylary hem şolaryň içinde. Ýokardaky brauzer bölünişiginde “Curl” we “Näbelli” ýaly ýazgylaryň adamlar däl-de, awtomatiki traffik bolýandygyny özüňiz görüp bilersiňiz. Botlary adam myhmanlardan tapawutlandyrmak barha kynlaşýar we ýakyn wagtda bu statistikada olary tapawutlandyryp bolmaz, şonuň üçin botlary süzmäge synanyşmagyň peýdasy ýok.",
+      "bots": "Bular çig ýerli hasaplar, şonuň üçin gözlegçiler (crawler), işjeňlik gözegçileri we skript ulanyjylary hem şolaryň içinde. Ýokardaky brauzer bölünişiginde “Curl” we “Näbelli” ýaly ýazgylaryň adamlar däl-de, awtomatiki traffik bolýandygyny özüňiz görüp bilersiňiz. Botlary adam myhmanlardan tapawutlandyrmak barha kynlaşýar we ýakyn wagtda bu statistikada olary tapawutlandyryp bolmaz, şonuň üçin botlary süzmäge synanyşmagyň peýdasy ýok.",
       "totalTerm": "Aralyk jemleri",
-      "total": "— sahypa görnüşleri we haýyşlar aralykda jemlenýär. Myhman sanlary bilkastlaýyn “jemi myhmanlar” diýen bir sözbaşa jemlenmeýär, sebäbi duşenbe we sişenbe gelen biri iki gezek hasaplanardy.",
+      "total": "Sahypa görnüşleri we haýyşlar aralykda jemlenýär. Myhman sanlary bilkastlaýyn “jemi myhmanlar” diýen bir sözbaşa jemlenmeýär, sebäbi duşenbe we sişenbe gelen biri iki gezek hasaplanardy.",
       "peakTerm": "Iň işjeň sagat / gün",
-      "peak": "— aralykdaky islendik bir bölekde görlen iň ýokary täkrarsyz san, sebäbi ol hem gabat gelýän sanlary goşup çykarylan san däl-de, Cloudflare-yň hakykatdan ölçän görkezijisi.",
+      "peak": "Aralykdaky islendik bir bölekde görlen iň ýokary täkrarsyz san, sebäbi ol hem gabat gelýän sanlary goşup çykarylan san däl-de, Cloudflare-yň hakykatdan ölçän görkezijisi.",
       "resolutionTerm": "Sagatlyk maglumat 3 günde gutarýar",
-      "resolution": "— bu saýlaw däl, Cloudflare-yň şu meýilnamadaky çägi: ol üç günden giň hiç hili sagatlyk soragy kabul etmeýär. 24 sagatlyk we 3 günlük görnüşler sagat boýunça; 7 gün we ondan uzagy gün boýunça, we ähli döwür üçin sagatlyk diagramma çyzmagyň hiç bir usuly ýok.",
+      "resolution": "Bu saýlaw däl, Cloudflare-yň şu meýilnamadaky çägi: ol üç günden giň hiç hili sagatlyk soragy kabul etmeýär. 24 sagatlyk we 3 günlük görnüşler sagat boýunça; 7 gün we ondan uzagy gün boýunça, we ähli döwür üçin sagatlyk diagramma çyzmagyň hiç bir usuly ýok.",
       "breakdownTerm": "Ýurtlar we brauzerler",
-      "breakdown": "— bular saýlan aralygyňyza görä üýtgeýär, ýöne diňe soňky {{max}} güne çenli, sebäbi gün-günlük bölünişik şonça wagt saklanýar. Uzyn aralyklarda diagramma ýurt sanawyndan has köp wagty öz içine alýar.",
+      "breakdown": "Bular saýlan aralygyňyza görä üýtgeýär, ýöne diňe soňky {{max}} güne çenli, sebäbi gün-günlük bölünişik şonça wagt saklanýar. Uzyn aralyklarda diagramma ýurt sanawyndan has köp wagty öz içine alýar.",
       "startTerm": "Taryh",
-      "start": "— “ähli döwür” Cloudflare-yň heniz saklaýan her bir gününi aňladýar, bu bolsa şu gün {{date}} güninden başlap {{days}} gün, ýagny riftn.com Cloudflare-a geçen gün. Ondan öňki ýerli maglumat ýok, we köne günler Cloudflare olary könelişdiren badyna aýrylýar.",
+      "start": "“ähli döwür” Cloudflare-yň heniz saklaýan her bir gününi aňladýar, bu bolsa şu gün {{date}} güninden başlap {{days}} gün, ýagny riftn.com Cloudflare-a geçen gün. Ondan öňki ýerli maglumat ýok, we köne günler Cloudflare olary könelişdiren badyna aýrylýar.",
       "estimatedTerm": "Öňki günler",
-      "estimated": "— {{date}}, riftn.com bir serwer arkaly hyzmat edilýär, şonuň üçin Cloudflare-a ýetip bilmeýän şertler henizem saýtda bar. Cloudflare köp myhmanlary bir adres hökmünde görýär we onuň aýratyn sany ýykylýar. Şol günler grafik ölçegli sahypa görnüşlerini {{days}} gün öň ({{ratio}}%) seredýänleriň sany bilen köpeldip görkezýär. Sahypa pikirleri we talaplary henizem birkemsiz ölçenilýär we Cloudflare-iň täsirsiz sany ýokarda agzalan çäksiz jogapda bar."
+      "estimated": "{{date}}, riftn.com bir serwer arkaly hyzmat edilýär, şonuň üçin Cloudflare-a ýetip bilmeýän şertler henizem saýtda bar. Cloudflare köp myhmanlary bir adres hökmünde görýär we onuň aýratyn sany ýykylýar. Şol günler grafik ölçegli sahypa görnüşlerini {{days}} gün öň ({{ratio}}%) seredýänleriň sany bilen köpeldip görkezýär. Sahypa pikirleri we talaplary henizem birkemsiz ölçenilýär we Cloudflare-iň täsirsiz sany ýokarda agzalan çäksiz jogapda bar."
     },
     "feedback": {
       "title": "Jikme-jik",
@@ -16371,7 +16371,6 @@
     "2b81be13f577": "Personaž döredildi",
     "c2e08169f2db": "Düzenle Karakter",
     "fd8c3b1965fd": "Yarat Karakter",
-    "cd03861f0ff8": "slug",
     "f9e5b8d2da95": "Sadece siz bu karaktere referans verin.",
     "dd0ae7a5cbcf": "Kaydet değişiklikleri",
     "a367a9cea7fc": "Karakter oluştur",

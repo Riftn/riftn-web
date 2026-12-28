@@ -202,8 +202,8 @@ export function CharacterCreateModal({ open, onOpenChange, editing }: Props) {
             </div>
             <p className="text-[12px] text-zinc-400 mt-1">
               {visibility === 'public'
-                ? 'Anyone can reference this character with @' + (slugPreview || _copy("copy.cd03861f0ff8", { defaultValue: "slug" }))
-                : _copy("copy.f9e5b8d2da95", { defaultValue: "Only you can reference this character." })}
+                ? slugPreview && _copy('copy.publicCharacterHint', { name: slugPreview, defaultValue: 'Anyone can use it as @{{name}}' })
+                : _copy("copy.f9e5b8d2da95", { defaultValue: "Only you can use this character." })}
             </p>
           </div>
           <div className="flex justify-end gap-2 pt-2">

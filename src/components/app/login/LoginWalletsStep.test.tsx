@@ -28,7 +28,7 @@ it('draws every wallet at once and keeps an early WalletConnect tap until its co
   const onWalletConnectConnect = vi.fn();
   render(<LoginWalletsStep isConnecting={false} activeProvider={null} onWalletConnect={vi.fn()} onWalletConnectConnect={onWalletConnectConnect} />);
   // Synchronous on purpose: nothing has had time to load yet.
-  for (const name of ['MetaMask', 'Phantom', 'Trust Wallet', 'WalletConnect']) expect(screen.getByRole('button', { name })).toBeEnabled();
+  for (const name of ['MetaMask', 'Phantom', 'Trust Wallet', 'SafePal', 'WalletConnect']) expect(screen.getByRole('button', { name })).toBeEnabled();
   const row = screen.getByRole('button', { name: 'WalletConnect' });
   fireEvent.click(row);
   expect(row.querySelector('.animate-spin')).toBeTruthy();
@@ -53,6 +53,20 @@ it('hands Trust to its app through RainbowKit on a phone', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Trust Wallet' }));
   await waitFor(() => expect(onWalletConnect).toHaveBeenCalledWith('trust', mocks.connect));
   expect(onWalletConnect).toHaveBeenCalledTimes(1);
+});
+
+it('opens SafePal where it is installed, and hands over through RainbowKit where it is not', async () => {
+  const onWalletConnect = vi.fn();
+  render(<LoginWalletsStep isConnecting={false} activeProvider={null} onWalletConnect={onWalletConnect} onWalletConnectConnect={vi.fn()} />);
+  await act(async () => { await Promise.all([import('./LoginWalletKit'), import('@/lib/wagmi-wallets')]); });
+  fireEvent.click(screen.getByRole('button', { name: 'SafePal' }));
+  await waitFor(() => expect(onWalletConnect).toHaveBeenCalledWith('safepal', mocks.connect));
+
+  vi.stubGlobal('safepalProvider', {});
+  fireEvent.click(screen.getByRole('button', { name: 'SafePal' }));
+  expect(onWalletConnect).toHaveBeenLastCalledWith('safepal', expect.any(Function));
+  expect(onWalletConnect.mock.lastCall?.[1]).not.toBe(mocks.connect);
+  vi.unstubAllGlobals();
 });
 
 it('recovers a failed connector initialization without trapping the user on a spinner', async () => {

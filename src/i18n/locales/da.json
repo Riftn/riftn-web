@@ -72,7 +72,7 @@
     "copyLink": "Kopiér Riftn Git-link",
     "linkCopied": "Link kopieret",
     "share": "Del",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Rediger video"
@@ -4318,23 +4318,23 @@
       "title": "Hvad tallene betyder",
       "members": "Hver konto på Riftn, talt én gang.",
       "visitorsTerm": "Besøgende",
-      "visitors": "— unikke IP-adresser, Cloudflare så den dag. Tæt på antal mennesker, men ikke det samme: et kontor på én forbindelse tæller én gang, og en telefon, der skifter mellem wifi og mobildata, tæller to gange.",
+      "visitors": "Unikke IP-adresser, Cloudflare så den dag. Tæt på antal mennesker, men ikke det samme: et kontor på én forbindelse tæller én gang, og en telefon, der skifter mellem wifi og mobildata, tæller to gange.",
       "pageViewsTerm": "Sidevisninger",
-      "pageViews": "— forespørgsler, som Cloudflare klassificerer som sideindlæsninger, ikke billeder, scripts eller API-kald.",
+      "pageViews": "Forespørgsler, som Cloudflare klassificerer som sideindlæsninger, ikke billeder, scripts eller API-kald.",
       "botsTerm": "Bots tælles med",
-      "bots": "— det er rå optællinger ved kanten, så crawlere, oppetidsovervågning og scriptede klienter er med. Du kan selv se dem i browserfordelingen ovenfor, hvor poster som “Curl” og “Ukendt” er automatiseret trafik og ikke mennesker. Det bliver sværere at skelne bots fra menneskelige besøgende, og snart kan de ikke længere skelnes i disse tal, så det giver ingen mening at forsøge at filtrere dem fra.",
+      "bots": "Det er rå optællinger ved kanten, så crawlere, oppetidsovervågning og scriptede klienter er med. Du kan selv se dem i browserfordelingen ovenfor, hvor poster som “Curl” og “Ukendt” er automatiseret trafik og ikke mennesker. Det bliver sværere at skelne bots fra menneskelige besøgende, og snart kan de ikke længere skelnes i disse tal, så det giver ingen mening at forsøge at filtrere dem fra.",
       "totalTerm": "Totaler for intervallet",
-      "total": "— sidevisninger og forespørgsler lægges sammen over intervallet. Besøgstal lægges bevidst ikke sammen til et “samlet antal besøgende”, fordi en, der var her mandag og tirsdag, ville tælle to gange.",
+      "total": "Sidevisninger og forespørgsler lægges sammen over intervallet. Besøgstal lægges bevidst ikke sammen til et “samlet antal besøgende”, fordi en, der var her mandag og tirsdag, ville tælle to gange.",
       "peakTerm": "Travleste time / dag",
-      "peak": "— det højeste unikke tal i et enkelt interval, af samme grund: det er et tal, Cloudflare rent faktisk måler, ikke et bygget af overlappende optællinger.",
+      "peak": "Det højeste unikke tal i et enkelt interval, af samme grund: det er et tal, Cloudflare rent faktisk måler, ikke et bygget af overlappende optællinger.",
       "resolutionTerm": "Timedata stopper ved 3 dage",
-      "resolution": "— det er Cloudflares grænse på denne plan, ikke et valg: den afviser enhver timeforespørgsel bredere end tre dage. Visningerne 24 timer og 3 dage er pr. time; 7 dage og længere er pr. dag, og der er ingen måde at tegne en timegraf for hele perioden.",
+      "resolution": "Det er Cloudflares grænse på denne plan, ikke et valg: den afviser enhver timeforespørgsel bredere end tre dage. Visningerne 24 timer og 3 dage er pr. time; 7 dage og længere er pr. dag, og der er ingen måde at tegne en timegraf for hele perioden.",
       "breakdownTerm": "Lande og browsere",
-      "breakdown": "— de følger det interval, du vælger, men kun {{max}} dage tilbage, så langt gemmes dagsfordelingen. Ved længere intervaller dækker grafen mere tid end landelisten.",
+      "breakdown": "De følger det interval, du vælger, men kun {{max}} dage tilbage, så langt gemmes dagsfordelingen. Ved længere intervaller dækker grafen mere tid end landelisten.",
       "startTerm": "Historik",
-      "start": "— “hele perioden” betyder hver dag, Cloudflare stadig gemmer, i dag {{days}} dage fra {{date}}, dagen hvor riftn.com flyttede til Cloudflare. Der findes ingen ældre kantdata at vise, og gamle dage falder fra, efterhånden som Cloudflare lader dem udløbe.",
+      "start": "“hele perioden” betyder hver dag, Cloudflare stadig gemmer, i dag {{days}} dage fra {{date}}, dagen hvor riftn.com flyttede til Cloudflare. Der findes ingen ældre kantdata at vise, og gamle dage falder fra, efterhånden som Cloudflare lader dem udløbe.",
       "estimatedTerm": "Estimerede dage",
-      "estimated": "— Siden {{date}} er riftn.com blevet betjent via en relæserver, så netværk, der ikke kan nå Cloudflare direkte, stadig indlæser webstedet. Cloudflare ser derefter de fleste besøgende som relæets ene adresse, og dets unikke optælling kollapser. For disse dage viser diagrammet målte sidevisninger ganget med det typiske besøg pr. side-visningsforhold for {{days}} dage før ({{ratio}} %). Sidevisninger og anmodninger måles stadig direkte, og Cloudflares uberørte antal er i det rå svar, der er linket ovenfor."
+      "estimated": "Siden {{date}} er riftn.com blevet betjent via en relæserver, så netværk, der ikke kan nå Cloudflare direkte, stadig indlæser webstedet. Cloudflare ser derefter de fleste besøgende som relæets ene adresse, og dets unikke optælling kollapser. For disse dage viser diagrammet målte sidevisninger ganget med det typiske besøg pr. side-visningsforhold for {{days}} dage før ({{ratio}} %). Sidevisninger og anmodninger måles stadig direkte, og Cloudflares uberørte antal er i det rå svar, der er linket ovenfor."
     },
     "feedback": {
       "title": "Feedback",
@@ -16392,7 +16392,6 @@
     "2b81be13f577": "Tegn oprettet",
     "c2e08169f2db": "Rediger tegn",
     "fd8c3b1965fd": "Opret karakter",
-    "cd03861f0ff8": "slug",
     "f9e5b8d2da95": "Kun du kan henvise til dette tegn.",
     "dd0ae7a5cbcf": "Gem ændringer",
     "a367a9cea7fc": "Opret karakter",

@@ -72,7 +72,7 @@
     "copyLink": "Kopēt Riftn Git saiti",
     "linkCopied": "Saite nokopēta",
     "share": "Kopīgot",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Rediģēt video"
@@ -4299,23 +4299,23 @@
       "title": "Ko nozīmē šie skaitļi",
       "members": "Katrs Riftn konts, skaitīts vienreiz.",
       "visitorsTerm": "Apmeklētāji",
-      "visitors": "— unikālās IP adreses, ko Cloudflare redzēja tajā dienā. Tuvu cilvēku skaitam, bet ne tas pats: birojs ar vienu savienojumu tiek skaitīts vienreiz, bet telefons, kas pārslēdzas starp wifi un mobilajiem datiem, — divreiz.",
+      "visitors": "Unikālās IP adreses, ko Cloudflare redzēja tajā dienā. Tuvu cilvēku skaitam, bet ne tas pats: birojs ar vienu savienojumu tiek skaitīts vienreiz, bet telefons, kas pārslēdzas starp wifi un mobilajiem datiem, — divreiz.",
       "pageViewsTerm": "Lapu skatījumi",
-      "pageViews": "— pieprasījumi, ko Cloudflare klasificē kā lapu ielādes, nevis attēlus, skriptus vai API izsaukumus.",
+      "pageViews": "Pieprasījumi, ko Cloudflare klasificē kā lapu ielādes, nevis attēlus, skriptus vai API izsaukumus.",
       "botsTerm": "Boti ir ieskaitīti",
-      "bots": "— tie ir neapstrādāti skaitījumi tīkla malā, tāpēc tajos ir arī rāpuļprogrammas, pieejamības uzraugi un skriptēti klienti. Tos varat redzēt paši pārlūku sadalījumā augstāk, kur ieraksti kā “Curl” un “Nezināms” ir automatizēta datplūsma, nevis cilvēki. Botus kļūst arvien grūtāk atšķirt no īstiem apmeklētājiem, un drīz šajā statistikā tos vairs nevarēs atšķirt, tāpēc nav jēgas mēģināt tos izfiltrēt.",
+      "bots": "Tie ir neapstrādāti skaitījumi tīkla malā, tāpēc tajos ir arī rāpuļprogrammas, pieejamības uzraugi un skriptēti klienti. Tos varat redzēt paši pārlūku sadalījumā augstāk, kur ieraksti kā “Curl” un “Nezināms” ir automatizēta datplūsma, nevis cilvēki. Botus kļūst arvien grūtāk atšķirt no īstiem apmeklētājiem, un drīz šajā statistikā tos vairs nevarēs atšķirt, tāpēc nav jēgas mēģināt tos izfiltrēt.",
       "totalTerm": "Diapazona kopsummas",
-      "total": "— lapu skatījumi un pieprasījumi tiek saskaitīti visā diapazonā. Apmeklētāju skaits apzināti netiek saskaitīts “kopējā apmeklētāju skaitā”, jo kāds, kas šeit bija pirmdien un otrdien, tiktu ieskaitīts divreiz.",
+      "total": "Lapu skatījumi un pieprasījumi tiek saskaitīti visā diapazonā. Apmeklētāju skaits apzināti netiek saskaitīts “kopējā apmeklētāju skaitā”, jo kāds, kas šeit bija pirmdien un otrdien, tiktu ieskaitīts divreiz.",
       "peakTerm": "Noslogotākā stunda / diena",
-      "peak": "— augstākais unikālais skaits jebkurā vienā diapazona intervālā, tā paša iemesla dēļ: tas ir skaitlis, ko Cloudflare patiešām mēra, nevis izveidots, saskaitot pārklājošos skaitījumus.",
+      "peak": "Augstākais unikālais skaits jebkurā vienā diapazona intervālā, tā paša iemesla dēļ: tas ir skaitlis, ko Cloudflare patiešām mēra, nevis izveidots, saskaitot pārklājošos skaitījumus.",
       "resolutionTerm": "Stundu dati beidzas pie 3 dienām",
-      "resolution": "— tas ir Cloudflare ierobežojums šajā plānā, nevis mūsu izvēle: tas noraida jebkuru stundas vaicājumu, kas plašāks par trim dienām. 24 stundu un 3 dienu skati ir pa stundām; 7 dienas un ilgāk ir pa dienām, un stundu diagrammu par visu laiku uzzīmēt nav iespējams.",
+      "resolution": "Tas ir Cloudflare ierobežojums šajā plānā, nevis mūsu izvēle: tas noraida jebkuru stundas vaicājumu, kas plašāks par trim dienām. 24 stundu un 3 dienu skati ir pa stundām; 7 dienas un ilgāk ir pa dienām, un stundu diagrammu par visu laiku uzzīmēt nav iespējams.",
       "breakdownTerm": "Valstis un pārlūki",
-      "breakdown": "— tie seko izvēlētajam diapazonam, bet tikai {{max}} dienas atpakaļ, tik ilgi tiek glabāts dienas sadalījums. Garākos diapazonos diagramma aptver vairāk laika nekā valstu saraksts.",
+      "breakdown": "Tie seko izvēlētajam diapazonam, bet tikai {{max}} dienas atpakaļ, tik ilgi tiek glabāts dienas sadalījums. Garākos diapazonos diagramma aptver vairāk laika nekā valstu saraksts.",
       "startTerm": "Vēsture",
-      "start": "— “viss laiks” nozīmē katru dienu, ko Cloudflare vēl saglabā, šodien {{days}} dienas kopš {{date}}, dienas, kad riftn.com pārgāja uz Cloudflare. Agrāku malas datu nav, un vecākas dienas izkrīt, kad Cloudflare tām beidzas glabāšanas termiņš.",
+      "start": "“viss laiks” nozīmē katru dienu, ko Cloudflare vēl saglabā, šodien {{days}} dienas kopš {{date}}, dienas, kad riftn.com pārgāja uz Cloudflare. Agrāku malas datu nav, un vecākas dienas izkrīt, kad Cloudflare tām beidzas glabāšanas termiņš.",
       "estimatedTerm": "Paredzamās dienas",
-      "estimated": "— kopš {{date}} riftn.com ir apkalpots, izmantojot releju serveri, lai tīkli, kas nevar tieši sasniegt Cloudflare, joprojām ielādētu vietni. Pēc tam Cloudflare lielāko daļu apmeklētāju uzskata par releja vienīgo adresi, un tā unikālais skaits samazinās. Šajās dienās diagrammā tiek rādīti izmērītie lapu skatījumi, kas reizināti ar {{days}} dienu pirms ({{ratio}}%) standarta apmeklētāju un lapu skatījumu attiecību. Lapu skatījumi un pieprasījumi joprojām tiek mērīti tieši, un Cloudflare neskartais skaits ir iepriekš norādītajā neapstrādātajā atbildē."
+      "estimated": "Kopš {{date}} riftn.com ir apkalpots, izmantojot releju serveri, lai tīkli, kas nevar tieši sasniegt Cloudflare, joprojām ielādētu vietni. Pēc tam Cloudflare lielāko daļu apmeklētāju uzskata par releja vienīgo adresi, un tā unikālais skaits samazinās. Šajās dienās diagrammā tiek rādīti izmērītie lapu skatījumi, kas reizināti ar {{days}} dienu pirms ({{ratio}}%) standarta apmeklētāju un lapu skatījumu attiecību. Lapu skatījumi un pieprasījumi joprojām tiek mērīti tieši, un Cloudflare neskartais skaits ir iepriekš norādītajā neapstrādātajā atbildē."
     },
     "feedback": {
       "title": "Atsauksmes",
@@ -16369,7 +16369,6 @@
     "2b81be13f577": "Personāžs izveidots",
     "c2e08169f2db": "Rediģēt rakstzīmi",
     "fd8c3b1965fd": "Izveidot personāžu",
-    "cd03861f0ff8": "lode",
     "f9e5b8d2da95": "Tikai jūs varat atsaukties uz šo rakstzīmi.",
     "dd0ae7a5cbcf": "Saglabāt izmaiņas",
     "a367a9cea7fc": "Izveidot rakstzīmi",

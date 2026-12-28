@@ -72,7 +72,7 @@
     "copyLink": "Salin pautan Git Riftn",
     "linkCopied": "Pautan disalin",
     "share": "Kongsi",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Sunting video"
@@ -4475,23 +4475,23 @@
       "title": "Maksud angka-angka ini",
       "members": "Setiap akaun di Riftn, dikira sekali.",
       "visitorsTerm": "Pelawat",
-      "visitors": "— alamat IP unik yang Cloudflare lihat pada hari itu. Hampir dengan bilangan orang, tetapi tidak sama: satu pejabat pada satu sambungan dikira sekali, dan telefon yang bertukar antara wifi dan data mudah alih dikira dua kali.",
+      "visitors": "Alamat IP unik yang Cloudflare lihat pada hari itu. Hampir dengan bilangan orang, tetapi tidak sama: satu pejabat pada satu sambungan dikira sekali, dan telefon yang bertukar antara wifi dan data mudah alih dikira dua kali.",
       "pageViewsTerm": "Paparan halaman",
-      "pageViews": "— permintaan yang Cloudflare kelaskan sebagai muatan halaman, bukan imej, skrip atau panggilan API.",
+      "pageViews": "Permintaan yang Cloudflare kelaskan sebagai muatan halaman, bukan imej, skrip atau panggilan API.",
       "botsTerm": "Bot turut dikira",
-      "bots": "— ini kiraan mentah di pinggir rangkaian, jadi perangkak, pemantau masa aktif dan klien berskrip turut termasuk. Anda boleh melihatnya sendiri dalam pecahan pelayar di atas, di mana entri seperti \"Curl\" dan \"Tidak diketahui\" ialah trafik automatik, bukan orang. Bot semakin sukar dibezakan daripada pelawat manusia dan tidak lama lagi kedua-duanya tidak dapat dibezakan dalam statistik ini, jadi tiada gunanya cuba menapis bot.",
+      "bots": "Ini kiraan mentah di pinggir rangkaian, jadi perangkak, pemantau masa aktif dan klien berskrip turut termasuk. Anda boleh melihatnya sendiri dalam pecahan pelayar di atas, di mana entri seperti \"Curl\" dan \"Tidak diketahui\" ialah trafik automatik, bukan orang. Bot semakin sukar dibezakan daripada pelawat manusia dan tidak lama lagi kedua-duanya tidak dapat dibezakan dalam statistik ini, jadi tiada gunanya cuba menapis bot.",
       "totalTerm": "Jumlah julat",
-      "total": "— paparan halaman dan permintaan dijumlahkan sepanjang julat. Kiraan pelawat sengaja tidak dijumlahkan menjadi \"jumlah pelawat\", kerana orang yang hadir pada Isnin dan Selasa akan dikira dua kali.",
+      "total": "Paparan halaman dan permintaan dijumlahkan sepanjang julat. Kiraan pelawat sengaja tidak dijumlahkan menjadi \"jumlah pelawat\", kerana orang yang hadir pada Isnin dan Selasa akan dikira dua kali.",
       "peakTerm": "Jam / hari paling sibuk",
-      "peak": "— kiraan unik tertinggi dalam mana-mana satu selang julat, atas sebab yang sama: ia angka yang Cloudflare benar-benar ukur, bukan angka yang dibina dengan menjumlahkan kiraan bertindih.",
+      "peak": "Kiraan unik tertinggi dalam mana-mana satu selang julat, atas sebab yang sama: ia angka yang Cloudflare benar-benar ukur, bukan angka yang dibina dengan menjumlahkan kiraan bertindih.",
       "resolutionTerm": "Data sejam berhenti pada 3 hari",
-      "resolution": "— itu had Cloudflare pada pelan ini, bukan pilihan kami: ia menolak sebarang pertanyaan sejam yang melebihi tiga hari. Paparan 24 jam dan 3 hari adalah sejam; 7 hari ke atas adalah harian, dan tiada cara melukis carta sejam untuk sepanjang masa.",
+      "resolution": "Itu had Cloudflare pada pelan ini, bukan pilihan kami: ia menolak sebarang pertanyaan sejam yang melebihi tiga hari. Paparan 24 jam dan 3 hari adalah sejam; 7 hari ke atas adalah harian, dan tiada cara melukis carta sejam untuk sepanjang masa.",
       "breakdownTerm": "Negara dan pelayar",
-      "breakdown": "— ia mengikut julat yang anda pilih, tetapi hanya sehingga {{max}} hari ke belakang, sejauh itulah pecahan harian disimpan. Pada julat lebih panjang, carta meliputi tempoh lebih lama daripada senarai negara.",
+      "breakdown": "Ia mengikut julat yang anda pilih, tetapi hanya sehingga {{max}} hari ke belakang, sejauh itulah pecahan harian disimpan. Pada julat lebih panjang, carta meliputi tempoh lebih lama daripada senarai negara.",
       "startTerm": "Sejarah",
-      "start": "— \"sepanjang masa\" bermaksud setiap hari yang Cloudflare masih simpan, hari ini {{days}} hari bermula {{date}}, hari riftn.com berpindah ke Cloudflare. Tiada data pinggir lebih awal untuk ditunjukkan, dan hari lama gugur apabila Cloudflare meluputkannya.",
+      "start": "\"sepanjang masa\" bermaksud setiap hari yang Cloudflare masih simpan, hari ini {{days}} hari bermula {{date}}, hari riftn.com berpindah ke Cloudflare. Tiada data pinggir lebih awal untuk ditunjukkan, dan hari lama gugur apabila Cloudflare meluputkannya.",
       "estimatedTerm": "Anggaran hari",
-      "estimated": "— sejak {{date}}, riftn.com telah dihidangkan melalui pelayan geganti supaya rangkaian yang tidak dapat mencapai Cloudflare secara langsung masih memuatkan tapak. Cloudflare kemudian melihat kebanyakan pelawat sebagai satu alamat geganti, dan kiraan uniknya runtuh. Untuk hari-hari tersebut, carta menunjukkan paparan halaman yang diukur didarab dengan nisbah pelawat-per-halaman tontonan biasa {{days}} hari sebelum ({{ratio}}%). Paparan halaman dan permintaan masih diukur secara langsung, dan kiraan Cloudflare yang tidak disentuh adalah dalam jawapan mentah yang dipautkan di atas."
+      "estimated": "Sejak {{date}}, riftn.com telah dihidangkan melalui pelayan geganti supaya rangkaian yang tidak dapat mencapai Cloudflare secara langsung masih memuatkan tapak. Cloudflare kemudian melihat kebanyakan pelawat sebagai satu alamat geganti, dan kiraan uniknya runtuh. Untuk hari-hari tersebut, carta menunjukkan paparan halaman yang diukur didarab dengan nisbah pelawat-per-halaman tontonan biasa {{days}} hari sebelum ({{ratio}}%). Paparan halaman dan permintaan masih diukur secara langsung, dan kiraan Cloudflare yang tidak disentuh adalah dalam jawapan mentah yang dipautkan di atas."
     },
     "feedback": {
       "title": "Maklum Balas",
@@ -16505,7 +16505,6 @@
     "2b81be13f577": "Watak dicipta",
     "c2e08169f2db": "Kemaskini Watak",
     "fd8c3b1965fd": "Cipta Watak",
-    "cd03861f0ff8": "slug",
     "f9e5b8d2da95": "Hanya anda sahaja yang boleh merujuk kepada watak ini.",
     "dd0ae7a5cbcf": "Simpan perubahan",
     "a367a9cea7fc": "Cipta watak",

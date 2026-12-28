@@ -32,7 +32,7 @@ export function useReauthHandler() {
   const handleApiError = async (error: unknown, fallbackMessage: string): Promise<boolean> => {
     if (error instanceof AuthenticationError) {
       // Try seamless refresh first
-      const toastId = toast.loading(_copy("copy.8c713dac5e4b", { defaultValue: "Refreshing session..." }));
+      const toastId = toast.loading(_copy("copy.8c713dac5e4b", { defaultValue: "Signing you back in…" }));
       
       // force: the server just rejected this request, so the local expiry
       // check cannot be trusted to decide whether a refresh is needed.
@@ -45,7 +45,7 @@ export function useReauthHandler() {
       }
       
       // Fallback to full sign-in if refresh fails
-      toast.error(_copy("copy.e5ee1e7e84aa", { defaultValue: "Session expired" }), {
+      toast.error(_copy("copy.e5ee1e7e84aa", { defaultValue: "You were signed out" }), {
         description: _copy("copy.6660f63e06ce", { defaultValue: "Sign in again to continue" }),
         action: {
           label: _copy("copy.bfd402b2f6f3", { defaultValue: "Sign in" }),

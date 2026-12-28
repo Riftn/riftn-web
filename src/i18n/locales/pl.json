@@ -72,7 +72,7 @@
     "copyLink": "Kopiuj link Riftn",
     "linkCopied": "Link skopiowany",
     "share": "Udostępnij",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Edytuj wideo"
@@ -4326,23 +4326,23 @@
       "title": "Co oznaczają te liczby",
       "members": "Każde konto na Riftn, liczone raz.",
       "visitorsTerm": "Odwiedzający",
-      "visitors": "— unikalne adresy IP, które Cloudflare zobaczył tego dnia. Blisko liczby osób, ale nie to samo: biuro na jednym łączu liczy się raz, a telefon przełączający się między wi-fi a siecią komórkową dwa razy.",
+      "visitors": "Unikalne adresy IP, które Cloudflare zobaczył tego dnia. Blisko liczby osób, ale nie to samo: biuro na jednym łączu liczy się raz, a telefon przełączający się między wi-fi a siecią komórkową dwa razy.",
       "pageViewsTerm": "Odsłony",
-      "pageViews": "— żądania, które Cloudflare klasyfikuje jako wczytania strony, a nie obrazy, skrypty czy wywołania API.",
+      "pageViews": "Żądania, które Cloudflare klasyfikuje jako wczytania strony, a nie obrazy, skrypty czy wywołania API.",
       "botsTerm": "Boty są wliczone",
-      "bots": "— to surowe liczniki z edge, więc mieszczą się w nich roboty indeksujące, monitory dostępności i klienci skryptowe. Widać je w rozbiciu na przeglądarki powyżej, gdzie pozycje takie jak „Curl\" i „Nieznane\" to ruch automatyczny, a nie ludzie. Boty coraz trudniej odróżnić od osób odwiedzających stronę, a wkrótce w tych statystykach nie będzie można ich rozróżnić, więc próby filtrowania botów nie mają sensu.",
+      "bots": "To surowe liczniki z edge, więc mieszczą się w nich roboty indeksujące, monitory dostępności i klienci skryptowe. Widać je w rozbiciu na przeglądarki powyżej, gdzie pozycje takie jak „Curl\" i „Nieznane\" to ruch automatyczny, a nie ludzie. Boty coraz trudniej odróżnić od osób odwiedzających stronę, a wkrótce w tych statystykach nie będzie można ich rozróżnić, więc próby filtrowania botów nie mają sensu.",
       "totalTerm": "Sumy zakresu",
-      "total": "— odsłony i żądania sumują się w całym zakresie. Liczb odwiedzających celowo nie sumujemy w „łączną liczbę odwiedzających\", bo ktoś obecny w poniedziałek i wtorek zostałby policzony dwa razy.",
+      "total": "Odsłony i żądania sumują się w całym zakresie. Liczb odwiedzających celowo nie sumujemy w „łączną liczbę odwiedzających\", bo ktoś obecny w poniedziałek i wtorek zostałby policzony dwa razy.",
       "peakTerm": "Najbardziej ruchliwa godzina / dzień",
-      "peak": "— najwyższa liczba unikalnych w pojedynczym przedziale zakresu, z tego samego powodu: to wartość, którą Cloudflare faktycznie mierzy, a nie zbudowana z sumowania nakładających się liczników.",
+      "peak": "Najwyższa liczba unikalnych w pojedynczym przedziale zakresu, z tego samego powodu: to wartość, którą Cloudflare faktycznie mierzy, a nie zbudowana z sumowania nakładających się liczników.",
       "resolutionTerm": "Godzinowe kończy się na 3 dniach",
-      "resolution": "— to limit Cloudflare w tym planie, nie nasz wybór: odrzuca każde zapytanie godzinowe szersze niż trzy dni. Widoki 24-godzinny i 3-dniowy są godzinowe; 7 dni i dłużej są dzienne i nie da się narysować godzinowego wykresu za cały okres.",
+      "resolution": "To limit Cloudflare w tym planie, nie nasz wybór: odrzuca każde zapytanie godzinowe szersze niż trzy dni. Widoki 24-godzinny i 3-dniowy są godzinowe; 7 dni i dłużej są dzienne i nie da się narysować godzinowego wykresu za cały okres.",
       "breakdownTerm": "Kraje i przeglądarki",
-      "breakdown": "— podążają za wybranym zakresem, ale tylko do {{max}} dni wstecz, bo tyle przechowywane jest rozbicie dzienne. Przy dłuższych zakresach wykres obejmuje więcej czasu niż lista krajów.",
+      "breakdown": "Podążają za wybranym zakresem, ale tylko do {{max}} dni wstecz, bo tyle przechowywane jest rozbicie dzienne. Przy dłuższych zakresach wykres obejmuje więcej czasu niż lista krajów.",
       "startTerm": "Historia",
-      "start": "— „cały okres\" oznacza każdy dzień, który Cloudflare wciąż przechowuje, dziś {{days}} dni od {{date}}, dnia przeniesienia riftn.com na Cloudflare. Wcześniejszych danych z edge nie ma, a starsze dni znikają, gdy Cloudflare je wygasza.",
+      "start": "„cały okres\" oznacza każdy dzień, który Cloudflare wciąż przechowuje, dziś {{days}} dni od {{date}}, dnia przeniesienia riftn.com na Cloudflare. Wcześniejszych danych z edge nie ma, a starsze dni znikają, gdy Cloudflare je wygasza.",
       "estimatedTerm": "Szacowana liczba dni",
-      "estimated": "— od {{date}}, riftn.com jest obsługiwany przez serwer przekaźnikowy, dzięki czemu sieci, które nie mogą dotrzeć bezpośrednio do Cloudflare, nadal ładują witrynę. Cloudflare widzi wtedy większość odwiedzających jako jeden adres przekaźnika, a jego unikalna liczba zanika. Dla tych dni wykres pokazuje zmierzone wyświetlenia strony pomnożone przez typowy stosunek liczby odwiedzających do liczby wyświetleń {{days}} dni przed ({{ratio}}%). Wyświetlenia stron i żądania są nadal mierzone bezpośrednio, a nienaruszona liczba Cloudflare znajduje się w surowej odpowiedzi, do której link znajduje się powyżej."
+      "estimated": "Od {{date}}, riftn.com jest obsługiwany przez serwer przekaźnikowy, dzięki czemu sieci, które nie mogą dotrzeć bezpośrednio do Cloudflare, nadal ładują witrynę. Cloudflare widzi wtedy większość odwiedzających jako jeden adres przekaźnika, a jego unikalna liczba zanika. Dla tych dni wykres pokazuje zmierzone wyświetlenia strony pomnożone przez typowy stosunek liczby odwiedzających do liczby wyświetleń {{days}} dni przed ({{ratio}}%). Wyświetlenia stron i żądania są nadal mierzone bezpośrednio, a nienaruszona liczba Cloudflare znajduje się w surowej odpowiedzi, do której link znajduje się powyżej."
     },
     "feedback": {
       "title": "Opinia",
@@ -16461,7 +16461,6 @@
     "2b81be13f577": "Utworzono postać",
     "c2e08169f2db": "Edytuj postać",
     "fd8c3b1965fd": "Utwórz postać",
-    "cd03861f0ff8": "slug",
     "f9e5b8d2da95": "Jedyne, co może odwołać się do tej postaci.",
     "dd0ae7a5cbcf": "Zapisz zmiany",
     "a367a9cea7fc": "Utwórz postać",

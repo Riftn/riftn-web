@@ -140,6 +140,28 @@ export function SmsNotificationsDialog({
   const busy =
     deposit.isPending || requestCode.isPending || verify.isPending || forget.isPending;
 
+  const phoneInput = (
+    <Input
+      id="sms-phone"
+      className={SETTINGS_FIELD_CLASS}
+      placeholder="+447700900123"
+      inputMode="tel"
+      value={phone}
+      onChange={event => setPhone(event.target.value)}
+    />
+  );
+  const phoneNote = quote?.blocked ? (
+    <StatusNote className="mt-2">{t('settings.smsCountryBlocked')}</StatusNote>
+  ) : quote ? (
+    <p className="mt-2 text-xs text-zinc-400">
+      {t('settings.smsPricesHeading')}{': '}
+      {t('settings.smsPricePerMessage', {
+        dhb: nf(quote.priceDhb),
+        usd: quote.priceUsd.toFixed(2),
+      })}
+    </p>
+  ) : null;
+
   return (
     <Dialog open={open} onOpenChange={value => !busy && onOpenChange(value)}>
       <DialogContent className="max-w-md">
@@ -166,10 +188,17 @@ export function SmsNotificationsDialog({
               </p>
               <p className="mt-1 text-xs text-zinc-400">{t('settings.smsUnlockExplainer')}</p>
             </div>
-            <PriceList status={status} />
+            <div>
+              {/* Asked before the payment: some countries can't get texts at all. */}
+              <label className={SETTINGS_LABEL_CLASS} htmlFor="sms-phone">
+                {t('settings.smsNumberLabel')}
+              </label>
+              {phoneInput}
+              {phoneNote}
+            </div>
             <Button
               className="w-full"
-              disabled={busy}
+              disabled={busy || !quote || quote.blocked}
               onClick={() => deposit.mutate()}
             >
               {deposit.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -225,14 +254,7 @@ export function SmsNotificationsDialog({
                     {t('settings.smsNumberLabel')}
                   </label>
                   <div className="flex gap-2">
-                    <Input
-                      id="sms-phone"
-                      className={SETTINGS_FIELD_CLASS}
-                      placeholder="+447700900123"
-                      inputMode="tel"
-                      value={phone}
-                      onChange={event => setPhone(event.target.value)}
-                    />
+                    {phoneInput}
                     <Button
                       disabled={busy || !trimmedPhone || quote?.blocked}
                       onClick={() => requestCode.mutate()}
@@ -240,16 +262,7 @@ export function SmsNotificationsDialog({
                       {t('settings.smsSendCode')}
                     </Button>
                   </div>
-                  {quote?.blocked ? (
-                    <StatusNote className="mt-2">{t('settings.smsCountryBlocked')}</StatusNote>
-                  ) : quote ? (
-                    <p className="mt-2 text-xs text-zinc-400">
-                      {t('settings.smsPricePerMessage', {
-                        dhb: nf(quote.priceDhb),
-                        usd: quote.priceUsd.toFixed(2),
-                      })}
-                    </p>
-                  ) : null}
+                  {phoneNote}
                 </div>
 
                 {status.pendingPhone && (
@@ -279,39 +292,6 @@ export function SmsNotificationsDialog({
         )}
       </DialogContent>
     </Dialog>
-  );
-}
-
-/**
- * What a message costs, by where it is going.
- *
- * Shown before the deposit rather than after, because a reader outside the
- * cheap band is buying a third as many messages for their ten dollars and
- * should know that before they pay rather than when the balance runs down.
- */
-function PriceList({ status }: { status: SmsNotificationStatus }) {
-  const { t } = useTranslation();
-  if (!status.prices?.length) return null;
-
-  return (
-    <div>
-      <p className="mb-2 text-xs text-zinc-500">
-        {t('settings.smsPricesHeading')}
-      </p>
-      <ul className="space-y-1 text-sm">
-        {status.prices.map(band => (
-          <li key={band.band} className="flex items-center justify-between text-zinc-300">
-            <span>{t(`settings.smsBand.${band.band}`, band.band)}</span>
-            <span className="text-zinc-400">
-              {t('settings.smsPricePerMessage', {
-                dhb: nf(band.priceDhb),
-                usd: band.priceUsd.toFixed(2),
-              })}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }
 

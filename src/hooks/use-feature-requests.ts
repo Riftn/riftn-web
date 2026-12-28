@@ -670,7 +670,7 @@ export function useSubmitFeatureRequest() {
 
   return useMutation({
     mutationFn: async ({ title, description, category, mediaFiles, isPrivate = false }: { title: string; description: string; category: FeatureCategory; mediaFiles?: File[] | null; isPrivate?: boolean }) => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
 
       // Safe to send twice: the same words from the same person within two
       // minutes are the same request, so a second tap (or a retry after the
@@ -804,7 +804,7 @@ export function useVoteFeatureRequest() {
 
   return useMutation({
     mutationFn: async ({ featureRequestId, voteType, currentVote }: { featureRequestId: string; voteType: 1 | -1; currentVote: number | undefined }) => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
 
       const wallet = walletAddress.toLowerCase();
 
@@ -922,7 +922,7 @@ export function useEditFeatureRequest() {
       /** New photos or videos added while editing. */
       newFiles?: File[];
     }) => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const patch: { title: string; description: string; category: FeatureCategory; image_url?: string | null; image_urls?: string[] | null } = {
         title: title.trim(), description: description.trim(), category,
       };
@@ -1004,7 +1004,7 @@ export function useSetFeaturePrivate() {
 
   return useMutation({
     mutationFn: async ({ id, isPrivate }: { id: string; isPrivate: boolean }) => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       // set_feature_request_private is newer than the generated types.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { error } = await (supabase as any)
@@ -1034,7 +1034,7 @@ export function useSetFeatureStatus() {
 
   return useMutation({
     mutationFn: async ({ id, status, note }: { id: string; status: EditableFeatureStatus; note?: string }) => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       // set_feature_request_status is newer than the generated types.
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const { error } = await (supabase as any)
@@ -1070,7 +1070,7 @@ export function useDeleteFeatureRequest() {
 
   return useMutation({
     mutationFn: async (id: string) => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const { error } = await supabase
         .from('feature_requests')
         .delete()

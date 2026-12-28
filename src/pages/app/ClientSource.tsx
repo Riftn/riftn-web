@@ -1,7 +1,7 @@
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { askText } from '@/lib/ask';
 import { useState } from 'react';
-import { ChevronRight, CornerLeftUp } from 'lucide-react';
+import { ArrowLeft, ChevronRight, CornerLeftUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { BuildActivity } from './BuildActivity';
 import { clients, useClientTree } from './useClientTree';
@@ -27,7 +27,7 @@ export function ClientSource({ close }: { close: () => void }) {
   const { view, path, client } = tree;
   return (
     <section className="mx-auto h-full w-full max-w-3xl overflow-y-auto px-4 pb-32 pt-4 text-white">
-      <button type="button" onClick={close} className="py-3 text-sm text-zinc-400">{t('buildActivity.backToBuild')}</button>
+      <button type="button" onClick={close} className="flex items-center gap-1.5 py-3 text-sm text-zinc-400"><ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />{t('buildActivity.backToBuild')}</button>
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Riftn Git</h1>
         <button type="button" onClick={() => void share()} className="rounded-md border border-white/20 px-3 py-2 text-sm">{copied ? t('buildActivity.linkCopied') : t('buildActivity.share')}</button>

@@ -5,7 +5,8 @@
  * Its own lazily-loaded module because its shared UI is ~270 KB of JavaScript
  * that has to be evaluated before anything it wraps can render. It draws
  * nothing of its own: the rows are LoginWalletsStep's, and this carries out
- * the two that RainbowKit has to connect (WalletConnect, and Trust on a phone).
+ * the ones RainbowKit has to connect (WalletConnect, Trust on a phone, and
+ * SafePal where it is not installed).
  *
  * RainbowKitProvider living inside the sheet rather than around the app
  * changes nothing about how RainbowKit behaves. Its theme is a `[data-rk]`
@@ -19,7 +20,7 @@ import '@rainbow-me/rainbowkit/styles.css';
 import { Button } from '@/components/ui/button';
 import { keepWalletConnectUsable } from '@/lib/walletconnect-modal';
 
-export type KitWallet = 'trust' | 'walletconnect';
+export type KitWallet = 'trust' | 'safepal' | 'walletconnect';
 
 interface LoginWalletKitProps {
   /** The row that was tapped and is still to be connected. */
@@ -94,15 +95,19 @@ export function LoginWalletKit({ queued, onTaken, onConnect }: LoginWalletKitPro
     <RainbowKitProvider theme={darkTheme()} modalSize="compact">
       <WalletButton.Custom wallet="trust">
         {(trust) => (
-          <WalletButton.Custom wallet="walletconnect">
-            {(walletConnect) => (
-              <RunQueued
-                ready={trust.mounted && walletConnect.mounted}
-                queued={queued}
-                onTaken={onTaken}
-                onConnect={onConnect}
-                connect={{ trust: trust.connect, walletconnect: walletConnect.connect }}
-              />
+          <WalletButton.Custom wallet="safepal">
+            {(safepal) => (
+              <WalletButton.Custom wallet="walletconnect">
+                {(walletConnect) => (
+                  <RunQueued
+                    ready={trust.mounted && safepal.mounted && walletConnect.mounted}
+                    queued={queued}
+                    onTaken={onTaken}
+                    onConnect={onConnect}
+                    connect={{ trust: trust.connect, safepal: safepal.connect, walletconnect: walletConnect.connect }}
+                  />
+                )}
+              </WalletButton.Custom>
             )}
           </WalletButton.Custom>
         )}

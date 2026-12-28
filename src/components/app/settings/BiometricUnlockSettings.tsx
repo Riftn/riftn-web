@@ -353,7 +353,7 @@ export function BiometricUnlockSettings() {
                           passkey answers from the user's other devices via the
                           browser's QR handoff; a device-bound one cannot. */}
                       {wrap.backedUp === true
-                        ? _copy("copy.bc72f5e48888", { defaultValue: " · synced passkey, works from your other devices" })
+                        ? _copy("copy.bc72f5e48888", { defaultValue: " · works on your other devices too" })
                         : wrap.backedUp === false
                           ? _copy("copy.1bf27f52fd1a", { defaultValue: " · this device only" })
                           : ''}

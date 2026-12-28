@@ -242,7 +242,7 @@ export function useTipPayment({
 
             if (!saved) {
               console.error('[Tip] All DB save retries failed for tx:', confirmedTxHash);
-              toast.error(_copy("copy.6d8a60ec4ad9", { defaultValue: "Tip confirmed on-chain but failed to save. Contact support with tx: {{value1}}...", value1: confirmedTxHash.slice(0, 10) }), {
+              toast.error(_copy("copy.6d8a60ec4ad9", { defaultValue: "Your tip was paid but isn't showing yet. Send this code to support: {{value1}}...", value1: confirmedTxHash.slice(0, 10) }), {
                 duration: 10000,
               });
               return;

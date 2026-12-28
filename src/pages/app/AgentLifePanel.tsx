@@ -71,7 +71,7 @@ export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: s
     {composing && <form className="space-y-2" onSubmit={e => { e.preventDefault(); publish.mutate(); }}>
       <textarea aria-label={t('agents.life.postText', { defaultValue: 'Post text' })} maxLength={500} value={post} disabled={publish.isPending}
         onChange={e => { setPost(e.target.value); setRequestId(crypto.randomUUID()); publish.reset(); }} className="w-full min-h-24 rounded-xl border border-white/20 bg-white/5 p-3 text-inherit backdrop-blur-xl" />
-      <input type="url" aria-label={t('agents.life.imageUrl', { defaultValue: 'Image URL (optional)' })} placeholder={t('agents.life.imageUrl', { defaultValue: 'Image URL (optional)' })} value={imageUrl} disabled={publish.isPending}
+      <input type="url" aria-label={t('agents.life.imageUrl', { defaultValue: 'Link to a picture (optional)' })} placeholder={t('agents.life.imageUrl', { defaultValue: 'Link to a picture (optional)' })} value={imageUrl} disabled={publish.isPending}
         onChange={e => { setImageUrl(e.target.value); setRequestId(crypto.randomUUID()); publish.reset(); }} className="w-full rounded-xl border border-white/20 bg-white/5 p-3 text-inherit backdrop-blur-xl" />
       <p className="text-xs text-white/60">{t('agents.life.queueHelp', { defaultValue: 'Posts your exact text, at most one every 20 minutes. Not minted.' })}</p>
       <button type="submit" disabled={publish.isPending || !post.trim()}>{t('agents.life.queuePost', { defaultValue: 'Queue post' })}</button>

@@ -72,7 +72,7 @@
     "copyLink": "Kopírovať odkaz na Riftn Git",
     "linkCopied": "Odkaz skopírovaný",
     "share": "Zdieľať",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Upraviť video"
@@ -4411,23 +4411,23 @@
       "title": "Čo tie čísla znamenajú",
       "members": "Každý účet na Riftn, započítaný raz.",
       "visitorsTerm": "Návštevníci",
-      "visitors": "— jedinečné IP adresy, ktoré Cloudflare v ten deň videl. Blízko počtu ľudí, ale nie to isté: kancelária na jednom pripojení sa počíta raz a telefón prepínajúci medzi wifi a mobilnými dátami dvakrát.",
+      "visitors": "Jedinečné IP adresy, ktoré Cloudflare v ten deň videl. Blízko počtu ľudí, ale nie to isté: kancelária na jednom pripojení sa počíta raz a telefón prepínajúci medzi wifi a mobilnými dátami dvakrát.",
       "pageViewsTerm": "Zobrazenia stránok",
-      "pageViews": "— požiadavky, ktoré Cloudflare klasifikuje ako načítania stránky, nie obrázky, skripty či volania API.",
+      "pageViews": "Požiadavky, ktoré Cloudflare klasifikuje ako načítania stránky, nie obrázky, skripty či volania API.",
       "botsTerm": "Boti sú započítaní",
-      "bots": "— sú to surové počty na okraji siete, takže sú v nich aj prehľadávače, monitory dostupnosti a skriptované klienty. Vidíš ich sám v rozdelení podľa prehliadačov vyššie, kde položky ako „Curl“ a „Neznáme“ sú automatická prevádzka, nie ľudia. Boty je čoraz ťažšie odlíšiť od ľudských návštevníkov a čoskoro ich v týchto štatistikách nebude možné rozlíšiť, takže nemá zmysel pokúšať sa ich odfiltrovať.",
+      "bots": "Sú to surové počty na okraji siete, takže sú v nich aj prehľadávače, monitory dostupnosti a skriptované klienty. Vidíš ich sám v rozdelení podľa prehliadačov vyššie, kde položky ako „Curl“ a „Neznáme“ sú automatická prevádzka, nie ľudia. Boty je čoraz ťažšie odlíšiť od ľudských návštevníkov a čoskoro ich v týchto štatistikách nebude možné rozlíšiť, takže nemá zmysel pokúšať sa ich odfiltrovať.",
       "totalTerm": "Súčty rozsahu",
-      "total": "— zobrazenia stránok a požiadavky sa v rozsahu sčítavajú. Počty návštevníkov zámerne nesčítavame do „celkového počtu návštevníkov“, lebo kto tu bol v pondelok aj v utorok, by sa počítal dvakrát.",
+      "total": "Zobrazenia stránok a požiadavky sa v rozsahu sčítavajú. Počty návštevníkov zámerne nesčítavame do „celkového počtu návštevníkov“, lebo kto tu bol v pondelok aj v utorok, by sa počítal dvakrát.",
       "peakTerm": "Najrušnejšia hodina / deň",
-      "peak": "— najvyšší jedinečný počet v ktoromkoľvek jednom intervale rozsahu, z rovnakého dôvodu: je to číslo, ktoré Cloudflare naozaj meria, nie číslo poskladané zo sčítania prekrývajúcich sa počtov.",
+      "peak": "Najvyšší jedinečný počet v ktoromkoľvek jednom intervale rozsahu, z rovnakého dôvodu: je to číslo, ktoré Cloudflare naozaj meria, nie číslo poskladané zo sčítania prekrývajúcich sa počtov.",
       "resolutionTerm": "Hodinové údaje končia na 3 dňoch",
-      "resolution": "— to je limit Cloudflare v tomto pláne, nie naše rozhodnutie: odmietne každý hodinový dopyt širší ako tri dni. Zobrazenia 24 hodín a 3 dni sú hodinové; 7 dní a viac je denné a hodinový graf za celé obdobie sa nakresliť nedá.",
+      "resolution": "To je limit Cloudflare v tomto pláne, nie naše rozhodnutie: odmietne každý hodinový dopyt širší ako tri dni. Zobrazenia 24 hodín a 3 dni sú hodinové; 7 dní a viac je denné a hodinový graf za celé obdobie sa nakresliť nedá.",
       "breakdownTerm": "Krajiny a prehliadače",
-      "breakdown": "— riadia sa zvoleným rozsahom, ale len {{max}} dní dozadu, dovtedy sa uchováva denné rozdelenie. Pri dlhších rozsahoch graf pokrýva viac času než zoznam krajín.",
+      "breakdown": "Riadia sa zvoleným rozsahom, ale len {{max}} dní dozadu, dovtedy sa uchováva denné rozdelenie. Pri dlhších rozsahoch graf pokrýva viac času než zoznam krajín.",
       "startTerm": "História",
-      "start": "— „celé obdobie“ znamená každý deň, ktorý si Cloudflare ešte drží, dnes {{days}} dní od {{date}}, dňa, keď riftn.com prešiel na Cloudflare. Staršie údaje z okraja siete neexistujú a staré dni vypadávajú, ako im Cloudflare vyprší platnosť.",
+      "start": "„celé obdobie“ znamená každý deň, ktorý si Cloudflare ešte drží, dnes {{days}} dní od {{date}}, dňa, keď riftn.com prešiel na Cloudflare. Staršie údaje z okraja siete neexistujú a staré dni vypadávajú, ako im Cloudflare vyprší platnosť.",
       "estimatedTerm": "Odhadované dni",
-      "estimated": "— od {{date}} bola služba riftn.com poskytovaná prostredníctvom prenosového servera, takže siete, ktoré sa nemôžu dostať priamo do Cloudflare, stále načítavajú stránku. Cloudflare potom vidí väčšinu návštevníkov ako jednu adresu štafety a jej jedinečný počet sa zrúti. V týchto dňoch graf zobrazuje namerané zobrazenia stránky vynásobené typickým pomerom návštevníkov na stránku a zobrazenia {{days}} dní pred ({{ratio}}%). Zobrazenia stránky a požiadavky sa stále merajú priamo a nedotknutý počet Cloudflare je v nespracovanej odpovedi prepojenej vyššie."
+      "estimated": "Od {{date}} bola služba riftn.com poskytovaná prostredníctvom prenosového servera, takže siete, ktoré sa nemôžu dostať priamo do Cloudflare, stále načítavajú stránku. Cloudflare potom vidí väčšinu návštevníkov ako jednu adresu štafety a jej jedinečný počet sa zrúti. V týchto dňoch graf zobrazuje namerané zobrazenia stránky vynásobené typickým pomerom návštevníkov na stránku a zobrazenia {{days}} dní pred ({{ratio}}%). Zobrazenia stránky a požiadavky sa stále merajú priamo a nedotknutý počet Cloudflare je v nespracovanej odpovedi prepojenej vyššie."
     },
     "feedback": {
       "title": "Spätná väzba",
@@ -16484,7 +16484,6 @@
     "2b81be13f577": "Postava vytvorená",
     "c2e08169f2db": "Upraviť postavu",
     "fd8c3b1965fd": "Vytvoriť postavu",
-    "cd03861f0ff8": "slug",
     "f9e5b8d2da95": "Túto postavu môžete odkazovať iba vy.",
     "dd0ae7a5cbcf": "Uložiť zmeny",
     "a367a9cea7fc": "Vytvorte postavu",

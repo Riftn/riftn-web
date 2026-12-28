@@ -72,7 +72,7 @@
     "copyLink": "Detuo njikọ Riftn Git",
     "linkCopied": "E detuola njikọ",
     "share": "Kekọrịta",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Dezie vidiyo"
@@ -4313,23 +4313,23 @@
       "title": "Ihe ọnụọgụ ndị a pụtara",
       "members": "Akaụntụ ọ bụla na Riftn, a gụrụ ya otu ugboro.",
       "visitorsTerm": "Ndị Ọbịa",
-      "visitors": "— adreesị IP nke ọ bụla nke Cloudflare hụrụ n'ụbọchị ahụ. Ọ na-eyi mmadụ ma ọ bụghị otu ihe: ụlọ ọrụ nọ na otu njikọ ka a na-agụta otu ugbo, ma ekwentị na-agbanwe n'etiti wifi na data mobaịl ka a na-agụ ugboro abụọ.",
+      "visitors": "Adreesị IP nke ọ bụla nke Cloudflare hụrụ n'ụbọchị ahụ. Ọ na-eyi mmadụ ma ọ bụghị otu ihe: ụlọ ọrụ nọ na otu njikọ ka a na-agụta otu ugbo, ma ekwentị na-agbanwe n'etiti wifi na data mobaịl ka a na-agụ ugboro abụọ.",
       "pageViewsTerm": "Ngosi Peeji",
-      "pageViews": "— arịrịọ Cloudflare na-akpọ ngosi peeji, karịa foto, script ma ọ bụ oku API.",
+      "pageViews": "Arịrịọ Cloudflare na-akpọ ngosi peeji, karịa foto, script ma ọ bụ oku API.",
       "botsTerm": "A Gụnyere Bots",
-      "bots": "— ndị a bụ ọnụọgụ edge na-akọwaghị mmadụ ma ọ bụghị mmadụ, ya mere crawlers, ihe na-elele ọrụ na ndị ahịa e dere ede dị n'ime ha. Ị nwere ike ịhụ ha n'onwe gị na nkewa browser dị n'elu, ebe ihe ndị dị ka \"Curl\" na \"Unknown\" bụ okporo ụzọ akpaghị aka kama ọ bụghị mmadụ. Ịmata ọdịiche dị n’etiti bots na ndị ọbịa bụ mmadụ na-esikwu ike. N’oge na-adịghị anya, a gaghị enwe ike ịmata ọdịiche ha na ọnụ ọgụgụ ndị a, ya mere ọ baghị uru ịgbalị iwepụ bots.",
+      "bots": "Ndị a bụ ọnụọgụ edge na-akọwaghị mmadụ ma ọ bụghị mmadụ, ya mere crawlers, ihe na-elele ọrụ na ndị ahịa e dere ede dị n'ime ha. Ị nwere ike ịhụ ha n'onwe gị na nkewa browser dị n'elu, ebe ihe ndị dị ka \"Curl\" na \"Unknown\" bụ okporo ụzọ akpaghị aka kama ọ bụghị mmadụ. Ịmata ọdịiche dị n’etiti bots na ndị ọbịa bụ mmadụ na-esikwu ike. N’oge na-adịghị anya, a gaghị enwe ike ịmata ọdịiche ha na ọnụ ọgụgụ ndị a, ya mere ọ baghị uru ịgbalị iwepụ bots.",
       "totalTerm": "Ngụkọta Oge",
-      "total": "— ngosi peeji na arịrịọ na-agbakọta n'ofe oge ahụ. A naghị agbakọta ọnụọgụ ndị ọbịa n'ime otu \"mkpokọta ndị ọbịa,\" n'ihi na onye nọ ebe a Mọnde na Tuzdee ka a ga-agụ ugboro abụọ.",
+      "total": "Ngosi peeji na arịrịọ na-agbakọta n'ofe oge ahụ. A naghị agbakọta ọnụọgụ ndị ọbịa n'ime otu \"mkpokọta ndị ọbịa,\" n'ihi na onye nọ ebe a Mọnde na Tuzdee ka a ga-agụ ugboro abụọ.",
       "peakTerm": "Awa/Ụbọchị Kacha Ọkụ",
-      "peak": "— ọnụọgụ kacha elu nke otu onye n'ime otu ngalaba nke oge ị họrọrọ, n'ihi otu ihe kpatara ya: ọ bụ ọnụọgụ Cloudflare ji anya ya hụ n'ezie, karịa nke e wuru site n'ịgbakọta ọnụọgụ ndị metụtara ibe ha.",
+      "peak": "Ọnụọgụ kacha elu nke otu onye n'ime otu ngalaba nke oge ị họrọrọ, n'ihi otu ihe kpatara ya: ọ bụ ọnụọgụ Cloudflare ji anya ya hụ n'ezie, karịa nke e wuru site n'ịgbakọta ọnụọgụ ndị metụtara ibe ha.",
       "resolutionTerm": "Kwa Awa Na-Akwụsị Na Ụbọchị 3",
-      "resolution": "— nke ahụ bụ oke Cloudflare na-enye na plan a, ọ bụghị nhọrọ: ọ na-ajụ ajụjụ kwa awa ọ bụla dị elu karịa ụbọchị atọ. Ngosi awa 24 na ụbọchị 3 bụ nke kwa awa; ụbọchị 7 na ihe ka ya bụ nke kwa ụbọchị, o nwekwaghị ụzọ e si ese chaatị kwa awa maka oge niile.",
+      "resolution": "Nke ahụ bụ oke Cloudflare na-enye na plan a, ọ bụghị nhọrọ: ọ na-ajụ ajụjụ kwa awa ọ bụla dị elu karịa ụbọchị atọ. Ngosi awa 24 na ụbọchị 3 bụ nke kwa awa; ụbọchị 7 na ihe ka ya bụ nke kwa ụbọchị, o nwekwaghị ụzọ e si ese chaatị kwa awa maka oge niile.",
       "breakdownTerm": "Mba na Browsers",
-      "breakdown": "— ndị a na-eso oge ị họrọrọ, mana naanị ruo {{max}} ụbọchị gara aga, bụ ogologo oge nkewa kwa ụbọchị na-echekwa. Na oge ndị dị ogologo, chaatị ahụ na-ekpuchi oge karịa ka ndepụta obodo si eme.",
+      "breakdown": "Ndị a na-eso oge ị họrọrọ, mana naanị ruo {{max}} ụbọchị gara aga, bụ ogologo oge nkewa kwa ụbọchị na-echekwa. Na oge ndị dị ogologo, chaatị ahụ na-ekpuchi oge karịa ka ndepụta obodo si eme.",
       "startTerm": "Akụkọ Ihe Mere Eme",
-      "start": "— \"oge niile\" pụtara ụbọchị ọ bụla Cloudflare ka na-echekwa, nke bụ ugbu a ụbọchị {{days}} malite {{date}}, bụ́ ụbọchị riftn.com bidoro iji Cloudflare. Ọ dịghị data edge gara aga izugbe ị ga-ahụ, ụbọchị ndị ochie na-apụkwa mgbe Cloudflare mere ka ha kaa.",
+      "start": "\"oge niile\" pụtara ụbọchị ọ bụla Cloudflare ka na-echekwa, nke bụ ugbu a ụbọchị {{days}} malite {{date}}, bụ́ ụbọchị riftn.com bidoro iji Cloudflare. Ọ dịghị data edge gara aga izugbe ị ga-ahụ, ụbọchị ndị ochie na-apụkwa mgbe Cloudflare mere ka ha kaa.",
       "estimatedTerm": "Atụmatụ ụbọchị",
-      "estimated": "— ebe ọ bụ na {{date}}, riftn.com e jere ozi site na a relay nkesa nke mere na netwọk nke na-apụghị iru Cloudflare ozugbo ka ibu saịtị. Cloudflare wee hụ ọtụtụ ndị ọbịa dị ka otu adreesị nke relay, ọnụ ọgụgụ ya pụrụ iche wee daa. N 'ihi na ụbọchị ndị ahụ na chaatị na-egosi tụrụ atụ page echiche ba uba site ahụkarị ọbịa-kwa-page-view ruru nke {{days}} ụbọchị tupu ({{ratio}}%). Echiche na arịrịọ ka na-atụle kpọmkwem, na Cloudflare si emetụtaghị ọnụ ọgụgụ bụ na raw nzaghachi jikọtara n 'elu."
+      "estimated": "Ebe ọ bụ na {{date}}, riftn.com e jere ozi site na a relay nkesa nke mere na netwọk nke na-apụghị iru Cloudflare ozugbo ka ibu saịtị. Cloudflare wee hụ ọtụtụ ndị ọbịa dị ka otu adreesị nke relay, ọnụ ọgụgụ ya pụrụ iche wee daa. N 'ihi na ụbọchị ndị ahụ na chaatị na-egosi tụrụ atụ page echiche ba uba site ahụkarị ọbịa-kwa-page-view ruru nke {{days}} ụbọchị tupu ({{ratio}}%). Echiche na arịrịọ ka na-atụle kpọmkwem, na Cloudflare si emetụtaghị ọnụ ọgụgụ bụ na raw nzaghachi jikọtara n 'elu."
     },
     "feedback": {
       "title": "Mmekorita",
@@ -16387,7 +16387,6 @@
     "2b81be13f577": "Onye ọrụ emepụtara",
     "c2e08169f2db": "Dezie Onye ọrụ",
     "fd8c3b1965fd": "Mepụta Onye ọrụ",
-    "cd03861f0ff8": "slug",
     "f9e5b8d2da95": "Naanị gị ka nwere ike ịkọwa onye ọrụ a.",
     "dd0ae7a5cbcf": "Zọpụta mgbagha",
     "a367a9cea7fc": "Mepụta onye ọrụ",

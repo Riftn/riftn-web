@@ -1517,7 +1517,7 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
     try {
       await apiCall('/api/auth/verify', { requiresAuth: true });
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : _copy("copy.9be0cd68c471", { defaultValue: "Could not verify your session." }), error instanceof AuthenticationError ? { action: { label: _copy("copy.bfd402b2f6f3", { defaultValue: "Sign in" }), onClick: () => openLoginModal() } } : undefined);
+      toast.error(error instanceof Error ? error.message : _copy("copy.9be0cd68c471", { defaultValue: "We couldn't check your sign-in." }), error instanceof AuthenticationError ? { action: { label: _copy("copy.bfd402b2f6f3", { defaultValue: "Sign in" }), onClick: () => openLoginModal() } } : undefined);
       return;
     } finally { checkingSession.current = false; }
     if (mode === 'image' || mode === 'video') {

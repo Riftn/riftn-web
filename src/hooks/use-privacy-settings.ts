@@ -295,7 +295,7 @@ export function usePrivacySettings({ refreshOnMount = true } = {}) {
     // One after the other: each sends the whole of `customs`, so two at once could undo each other.
     scope: { id: `profile-settings:${walletAddress?.toLowerCase()}` },
     mutationFn: async (update: ProfileUpdate) => {
-      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Not authenticated" }));
+      if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       await updateProfile(update);
     },
     // The switch moves with the finger, not when the server has answered.

@@ -3532,7 +3532,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         if (inApp.enabled && !isSessionExpired) {
           toast.error((error instanceof Error && error.message) || _copy("copy.17aadc092fe6", { defaultValue: "Payment failed" }), { id: 'dm-fee-send' });
         } else if (isSessionExpired) {
-          toast.error(_copy("copy.e5ee1e7e84aa", { defaultValue: "Session expired" }), {
+          toast.error(_copy("copy.e5ee1e7e84aa", { defaultValue: "You were signed out" }), {
             id: 'dm-fee-send',
             description: _copy("copy.b216dbf4649b", { defaultValue: "Sign in again to send this message" }),
             action: { label: _copy("copy.bfd402b2f6f3", { defaultValue: "Sign in" }), onClick: () => openLoginModal() },
@@ -4265,7 +4265,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         <div className="px-4 py-2.5 bg-white/5 border-t border-white/10 flex flex-col items-stretch gap-2">
           <div className="flex items-center gap-2 text-zinc-300 text-xs">
             <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
-            <span>{_copy("copy.ae9a8e3ea1b6", { defaultValue: "Could not connect. Server didn't respond" })}</span>
+            <span>{_copy("copy.ae9a8e3ea1b6", { defaultValue: "Couldn't connect. Try again." })}</span>
           </div>
           <Button
             variant="ghost"

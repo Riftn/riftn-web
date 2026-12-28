@@ -230,7 +230,7 @@ export async function placeEvmOrder(m: EvmMarket, input: EvmOrderInput, progress
     { chainId: m.chainId, value: quote.value, context: `create ${m.token.symbol} order` });
   progress('confirm');
   const receipt = await readWithTimeout(tx.wait(), 'Order confirmation', 120000);
-  if (receipt.status !== 1) throw new Error(_translateCopy("copy.71488e7dcdcd", { defaultValue: "The order transaction reverted. No order was created." }));
+  if (receipt.status !== 1) throw new Error(_translateCopy("copy.71488e7dcdcd", { defaultValue: "The order didn't go through." }));
   const full = await poolProvider(m.chain).getTransactionReceipt(receipt.hash || tx.hash);
   const mint = full?.logs.find((log) => log.address.toLowerCase() === m.positionManager.toLowerCase() && log.topics[0] === TRANSFER_TOPIC &&
     log.topics[1] === `0x${'0'.repeat(64)}` && log.topics[2]?.toLowerCase() === `0x${input.walletAddress.slice(2).toLowerCase().padStart(64, '0')}`);

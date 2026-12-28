@@ -87,12 +87,11 @@ export function BuilderComposer({ value, onChange, onSend, placeholder, action, 
   return (
     <form
       data-builder-composer
+      data-scene-pane={scenic || undefined}
       onSubmit={(e) => { e.preventDefault(); void send(); }}
       className={cn(
-        'rounded-xl border p-3 backdrop-blur-xl',
-        isLight
-          ? 'border-[rgba(0,0,0,0.12)] bg-[rgba(255,255,255,0.94)]'
-          : cn('border-[rgba(255,255,255,0.12)]', scenic ? 'bg-[rgba(12,12,18,0.72)]' : 'bg-[rgba(20,20,22,0.94)]'),
+        'rounded-xl p-3',
+        !scenic && (isLight ? 'border border-[rgba(0,0,0,0.12)] bg-[#fff]' : 'border border-[rgba(255,255,255,0.12)] bg-[rgb(20,20,22)]'),
       )}
     >
       <div className="flex items-end gap-3">
@@ -120,17 +119,14 @@ export function BuilderComposer({ value, onChange, onSend, placeholder, action, 
         </Button>
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
-        <div role="radiogroup" aria-label={t('builder.modelLabel')} className="inline-flex gap-1">
+        <div role="group" aria-label={t('builder.modelLabel')} className="inline-flex gap-1">
           {TIERS.map(({ key, family }) => (
             <button
               key={family}
               type="button"
-              role="radio"
-              aria-checked={tier.startsWith(family)}
+              aria-pressed={tier.startsWith(family)}
               onClick={() => setStop(family)}
-              data-kit-chip
-              data-size="sm"
-              data-active={tier.startsWith(family) || undefined}
+              className={cn('h-8 rounded-lg border px-3 text-[13px] font-medium', tier.startsWith(family) ? 'border-white bg-white text-black' : 'border-white/10 bg-white/[0.06] text-foreground')}
             >
               {t(key)}
             </button>

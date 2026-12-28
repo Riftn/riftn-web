@@ -23,7 +23,7 @@ export function validateWalletChallenge(value: WalletChallenge, address: string,
   if (!value || typeof value.challengeId !== 'string' || !/^[a-f0-9]{64}$/.test(value.challengeId)
     || value.address !== address.toLowerCase() || value.chainId !== chainId || value.purpose !== purpose
     || !Number.isSafeInteger(value.timestamp) || value.timestamp <= 0 || value.timestamp > 8_640_000_000_000 - 600) {
-    throw new Error(_translateCopy('copy.ed28e276e275', { defaultValue: 'Invalid wallet verification request' }));
+    throw new Error(_translateCopy('copy.ed28e276e275', { defaultValue: "The wallet check didn't work. Try again." }));
   }
   // The API answers in Riftn's name when asked (brand: 'riftn'); a server that
   // predates the rename still answers in DeHub's. Either text is accepted,
@@ -42,7 +42,7 @@ export function validateWalletChallenge(value: WalletChallenge, address: string,
     '',
     'This request is single-use. It does not authorize a blockchain transaction.',
   ].join('\n');
-  if (value.message !== expected('riftn.com') && value.message !== expected('dehub.io')) throw new Error(_translateCopy('copy.efcb7683c740', { defaultValue: 'Invalid wallet verification message' }));
+  if (value.message !== expected('riftn.com') && value.message !== expected('dehub.io')) throw new Error(_translateCopy('copy.efcb7683c740', { defaultValue: "The wallet check didn't work. Try again." }));
   return value;
 }
 

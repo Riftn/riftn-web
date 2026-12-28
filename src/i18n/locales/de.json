@@ -72,7 +72,7 @@
     "copyLink": "Riftn-Git-Link kopieren",
     "linkCopied": "Link kopiert",
     "share": "Teilen",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Video bearbeiten"
@@ -4357,23 +4357,23 @@
       "title": "Was die Zahlen bedeuten",
       "members": "Jedes Konto auf Riftn, einmal gezählt.",
       "visitorsTerm": "Besucher",
-      "visitors": "– eindeutige IP-Adressen, die Cloudflare an dem Tag gesehen hat. Nahe an Personen, aber nicht dasselbe: ein Büro an einem Anschluss zählt einmal, ein Handy, das zwischen WLAN und Mobilfunk wechselt, zählt zweimal.",
+      "visitors": "Eindeutige IP-Adressen, die Cloudflare an dem Tag gesehen hat. Nahe an Personen, aber nicht dasselbe: ein Büro an einem Anschluss zählt einmal, ein Handy, das zwischen WLAN und Mobilfunk wechselt, zählt zweimal.",
       "pageViewsTerm": "Seitenaufrufe",
-      "pageViews": "– Anfragen, die Cloudflare als Seitenaufrufe einstuft, nicht als Bilder, Skripte oder API-Aufrufe.",
+      "pageViews": "Anfragen, die Cloudflare als Seitenaufrufe einstuft, nicht als Bilder, Skripte oder API-Aufrufe.",
       "botsTerm": "Bots sind enthalten",
-      "bots": "– das sind rohe Edge-Zählungen, also stecken Crawler, Uptime-Monitore und automatisierte Clients mit drin. Du siehst sie selbst in der Browser-Aufschlüsselung oben, wo Einträge wie „Curl\" und „Unbekannt\" automatisierter Traffic sind statt Menschen. Bots lassen sich immer schwerer von menschlichen Besuchern unterscheiden und werden in diesen Statistiken bald nicht mehr von ihnen zu unterscheiden sein, sodass Filterversuche zwecklos sind.",
+      "bots": "Das sind rohe Edge-Zählungen, also stecken Crawler, Uptime-Monitore und automatisierte Clients mit drin. Du siehst sie selbst in der Browser-Aufschlüsselung oben, wo Einträge wie „Curl\" und „Unbekannt\" automatisierter Traffic sind statt Menschen. Bots lassen sich immer schwerer von menschlichen Besuchern unterscheiden und werden in diesen Statistiken bald nicht mehr von ihnen zu unterscheiden sein, sodass Filterversuche zwecklos sind.",
       "totalTerm": "Summen im Zeitraum",
-      "total": "– Seitenaufrufe und Anfragen werden über den Zeitraum summiert. Besucherzahlen werden bewusst nicht zu einer „Gesamtbesucher\"-Zahl addiert, denn wer am Montag und am Dienstag hier war, würde doppelt zählen.",
+      "total": "Seitenaufrufe und Anfragen werden über den Zeitraum summiert. Besucherzahlen werden bewusst nicht zu einer „Gesamtbesucher\"-Zahl addiert, denn wer am Montag und am Dienstag hier war, würde doppelt zählen.",
       "peakTerm": "Stärkste Stunde / stärkster Tag",
-      "peak": "– der höchste eindeutige Wert in einem einzelnen Intervall des Zeitraums, aus demselben Grund: eine Zahl, die Cloudflare tatsächlich misst, statt einer aus überlappenden Zählungen addierten.",
+      "peak": "Der höchste eindeutige Wert in einem einzelnen Intervall des Zeitraums, aus demselben Grund: eine Zahl, die Cloudflare tatsächlich misst, statt einer aus überlappenden Zählungen addierten.",
       "resolutionTerm": "Stündlich endet bei 3 Tagen",
-      "resolution": "– das ist Cloudflares Grenze in diesem Tarif, keine Entscheidung: stündliche Abfragen über drei Tage hinaus werden abgelehnt. Die 24-Stunden- und 3-Tage-Ansichten sind stündlich; 7 Tage und länger sind täglich, und ein stündliches Diagramm über die gesamte Zeit lässt sich nicht zeichnen.",
+      "resolution": "Das ist Cloudflares Grenze in diesem Tarif, keine Entscheidung: stündliche Abfragen über drei Tage hinaus werden abgelehnt. Die 24-Stunden- und 3-Tage-Ansichten sind stündlich; 7 Tage und länger sind täglich, und ein stündliches Diagramm über die gesamte Zeit lässt sich nicht zeichnen.",
       "breakdownTerm": "Länder und Browser",
-      "breakdown": "– sie folgen dem gewählten Zeitraum, aber nur {{max}} Tage zurück, so weit wird die Tagesaufschlüsselung aufbewahrt. Bei längeren Zeiträumen deckt das Diagramm mehr Zeit ab als die Länderliste.",
+      "breakdown": "Sie folgen dem gewählten Zeitraum, aber nur {{max}} Tage zurück, so weit wird die Tagesaufschlüsselung aufbewahrt. Bei längeren Zeiträumen deckt das Diagramm mehr Zeit ab als die Länderliste.",
       "startTerm": "Verlauf",
-      "start": "– „gesamte Zeit\" heißt jeder Tag, den Cloudflare noch vorhält, heute {{days}} Tage ab {{date}}, dem Tag, an dem riftn.com auf Cloudflare umgezogen ist. Frühere Edge-Daten gibt es nicht, und ältere Tage fallen weg, sobald Cloudflare sie verfallen lässt.",
+      "start": "„gesamte Zeit\" heißt jeder Tag, den Cloudflare noch vorhält, heute {{days}} Tage ab {{date}}, dem Tag, an dem riftn.com auf Cloudflare umgezogen ist. Frühere Edge-Daten gibt es nicht, und ältere Tage fallen weg, sobald Cloudflare sie verfallen lässt.",
       "estimatedTerm": "Geschätzte Tage",
-      "estimated": "— Seit {{date}} wird riftn.com über einen Relay-Server bedient, so dass Netzwerke, die Cloudflare nicht direkt erreichen können, die Site weiterhin laden. Cloudflare sieht dann die meisten Besucher als die einzige Adresse des Relays, und seine eindeutige Anzahl bricht zusammen. Für diese Tage zeigt das Diagramm gemessene Seitenaufrufe multipliziert mit dem typischen Besucher-pro-Seite-Verhältnis der {{days}} Tage zuvor ({{ratio}}%). Seitenaufrufe und Anfragen werden immer noch direkt gemessen, und die unberührte Anzahl von Cloudflare befindet sich in der oben verlinkten Rohantwort."
+      "estimated": "Seit {{date}} wird riftn.com über einen Relay-Server bedient, so dass Netzwerke, die Cloudflare nicht direkt erreichen können, die Site weiterhin laden. Cloudflare sieht dann die meisten Besucher als die einzige Adresse des Relays, und seine eindeutige Anzahl bricht zusammen. Für diese Tage zeigt das Diagramm gemessene Seitenaufrufe multipliziert mit dem typischen Besucher-pro-Seite-Verhältnis der {{days}} Tage zuvor ({{ratio}}%). Seitenaufrufe und Anfragen werden immer noch direkt gemessen, und die unberührte Anzahl von Cloudflare befindet sich in der oben verlinkten Rohantwort."
     },
     "feedback": {
       "title": "Feedback",
@@ -16445,7 +16445,6 @@
     "2b81be13f577": "Charakter erstellt",
     "c2e08169f2db": "Zeichen bearbeiten",
     "fd8c3b1965fd": "Zeichen erstellen",
-    "cd03861f0ff8": "slug",
     "f9e5b8d2da95": "Nur Sie können auf dieses Zeichen verweisen.",
     "dd0ae7a5cbcf": "Änderungen speichern",
     "a367a9cea7fc": "Zeichen erstellen",

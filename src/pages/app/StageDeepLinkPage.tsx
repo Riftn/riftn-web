@@ -816,7 +816,7 @@ export default function StageDeepLinkPage() {
             <button
               onClick={() => openLoginModal()}
               className="w-full mt-3 px-4 py-2 rounded-xl text-zinc-400 hover:text-white text-xs transition-colors"
-            >{_copy("copy.206245cb4b8e", { defaultValue: "Log in to take the mic" })}</button>
+            >{_copy("copy.206245cb4b8e", { defaultValue: "Sign in to take the mic" })}</button>
           </div>
         </div>
 

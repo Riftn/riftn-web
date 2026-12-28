@@ -200,7 +200,7 @@ export function PPVTopUpStep({ shortfall, formatCompact, onFunded, onCancel, onC
       {phase === 'paused' && (
         <>
           <StatusNote>
-            {t('ppvTopUp.paused', "Token transfers are paused on-chain right now, so this unlock can't go through yet. Try again shortly.")}
+            {t('ppvTopUp.paused', "Token transfers are paused right now, so this unlock can't go through yet. Try again shortly.")}
           </StatusNote>
           <Button variant="glass" className="w-full" onClick={onCancel}>
             {t('common.close')}

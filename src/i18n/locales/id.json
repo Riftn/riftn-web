@@ -72,7 +72,7 @@
     "copyLink": "Salin tautan Riftn Build",
     "linkCopied": "Tautan disalin",
     "share": "Bagikan",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Edit video"
@@ -4352,23 +4352,23 @@
       "title": "Arti angka-angka ini",
       "members": "Setiap akun di Riftn, dihitung sekali.",
       "visitorsTerm": "Pengunjung",
-      "visitors": "— alamat IP unik yang dilihat Cloudflare pada hari itu. Mendekati jumlah orang, tetapi tidak sama: satu kantor dengan satu koneksi terhitung sekali, dan ponsel yang berpindah antara wifi dan data seluler terhitung dua kali.",
+      "visitors": "Alamat IP unik yang dilihat Cloudflare pada hari itu. Mendekati jumlah orang, tetapi tidak sama: satu kantor dengan satu koneksi terhitung sekali, dan ponsel yang berpindah antara wifi dan data seluler terhitung dua kali.",
       "pageViewsTerm": "Tampilan halaman",
-      "pageViews": "— permintaan yang diklasifikasikan Cloudflare sebagai pemuatan halaman, bukan gambar, skrip, atau panggilan API.",
+      "pageViews": "Permintaan yang diklasifikasikan Cloudflare sebagai pemuatan halaman, bukan gambar, skrip, atau panggilan API.",
       "botsTerm": "Bot ikut dihitung",
-      "bots": "— ini hitungan mentah dari edge, jadi crawler, monitor uptime, dan klien skrip ikut terhitung. Anda bisa melihatnya sendiri di rincian browser di atas, di mana entri seperti \"Curl\" dan \"Tidak diketahui\" adalah lalu lintas otomatis, bukan orang. Bot makin sulit dibedakan dari pengunjung manusia dan sebentar lagi tak akan bisa dibedakan dalam statistik ini, jadi tak ada gunanya mencoba menyaringnya.",
+      "bots": "Ini hitungan mentah dari edge, jadi crawler, monitor uptime, dan klien skrip ikut terhitung. Anda bisa melihatnya sendiri di rincian browser di atas, di mana entri seperti \"Curl\" dan \"Tidak diketahui\" adalah lalu lintas otomatis, bukan orang. Bot makin sulit dibedakan dari pengunjung manusia dan sebentar lagi tak akan bisa dibedakan dalam statistik ini, jadi tak ada gunanya mencoba menyaringnya.",
       "totalTerm": "Total rentang",
-      "total": "— tampilan halaman dan permintaan dijumlahkan sepanjang rentang. Jumlah pengunjung sengaja tidak dijumlahkan menjadi \"total pengunjung\", karena orang yang datang Senin dan Selasa akan terhitung dua kali.",
+      "total": "Tampilan halaman dan permintaan dijumlahkan sepanjang rentang. Jumlah pengunjung sengaja tidak dijumlahkan menjadi \"total pengunjung\", karena orang yang datang Senin dan Selasa akan terhitung dua kali.",
       "peakTerm": "Jam / hari tersibuk",
-      "peak": "— hitungan unik tertinggi dalam satu interval mana pun pada rentang tersebut, dengan alasan yang sama: itu angka yang benar-benar diukur Cloudflare, bukan hasil menjumlahkan hitungan yang saling tumpang tindih.",
+      "peak": "Hitungan unik tertinggi dalam satu interval mana pun pada rentang tersebut, dengan alasan yang sama: itu angka yang benar-benar diukur Cloudflare, bukan hasil menjumlahkan hitungan yang saling tumpang tindih.",
       "resolutionTerm": "Data per jam berhenti di 3 hari",
-      "resolution": "— itu batas Cloudflare pada paket ini, bukan pilihan kami: kueri per jam yang lebih lebar dari tiga hari akan ditolak. Tampilan 24 jam dan 3 hari bersifat per jam; 7 hari ke atas bersifat harian, dan tidak ada cara membuat grafik per jam untuk seluruh waktu.",
+      "resolution": "Itu batas Cloudflare pada paket ini, bukan pilihan kami: kueri per jam yang lebih lebar dari tiga hari akan ditolak. Tampilan 24 jam dan 3 hari bersifat per jam; 7 hari ke atas bersifat harian, dan tidak ada cara membuat grafik per jam untuk seluruh waktu.",
       "breakdownTerm": "Negara dan browser",
-      "breakdown": "— ini mengikuti rentang yang Anda pilih, tetapi hanya sampai {{max}} hari ke belakang, sejauh itulah rincian harian disimpan. Pada rentang yang lebih panjang, grafiknya mencakup waktu lebih lama daripada daftar negara.",
+      "breakdown": "Ini mengikuti rentang yang Anda pilih, tetapi hanya sampai {{max}} hari ke belakang, sejauh itulah rincian harian disimpan. Pada rentang yang lebih panjang, grafiknya mencakup waktu lebih lama daripada daftar negara.",
       "startTerm": "Riwayat",
-      "start": "— \"seluruh waktu\" berarti setiap hari yang masih disimpan Cloudflare, hari ini {{days}} hari mulai {{date}}, hari riftn.com pindah ke Cloudflare. Tidak ada data edge yang lebih lama untuk ditampilkan, dan hari-hari lama hilang seiring Cloudflare mengedaluwarsakannya.",
+      "start": "\"seluruh waktu\" berarti setiap hari yang masih disimpan Cloudflare, hari ini {{days}} hari mulai {{date}}, hari riftn.com pindah ke Cloudflare. Tidak ada data edge yang lebih lama untuk ditampilkan, dan hari-hari lama hilang seiring Cloudflare mengedaluwarsakannya.",
       "estimatedTerm": "Estimasi hari",
-      "estimated": "— sejak {{date}},riftn.com telah dilayani melalui server relay sehingga jaringan yang tidak dapat menjangkau Cloudflare secara langsung masih memuat situs. Cloudflare kemudian melihat sebagian besar pengunjung sebagai satu - satunya alamat relai, dan jumlah uniknya runtuh. Untuk hari - hari itu, bagan menunjukkan tampilan halaman yang diukur dikalikan dengan rasio pengunjung - per - halaman - tampilan khas dari {{days}} hari sebelumnya ({{ratio}}%). Tampilan halaman dan permintaan masih diukur secara langsung, dan jumlah Cloudflare yang belum tersentuh ada dalam respons mentah yang ditautkan di atas."
+      "estimated": "Sejak {{date}},riftn.com telah dilayani melalui server relay sehingga jaringan yang tidak dapat menjangkau Cloudflare secara langsung masih memuat situs. Cloudflare kemudian melihat sebagian besar pengunjung sebagai satu - satunya alamat relai, dan jumlah uniknya runtuh. Untuk hari - hari itu, bagan menunjukkan tampilan halaman yang diukur dikalikan dengan rasio pengunjung - per - halaman - tampilan khas dari {{days}} hari sebelumnya ({{ratio}}%). Tampilan halaman dan permintaan masih diukur secara langsung, dan jumlah Cloudflare yang belum tersentuh ada dalam respons mentah yang ditautkan di atas."
     },
     "feedback": {
       "title": "Umpan Balik",
@@ -16426,7 +16426,6 @@
     "2b81be13f577": "Karakter dibuat",
     "c2e08169f2db": "Edit Karakter",
     "fd8c3b1965fd": "Buat Karakter",
-    "cd03861f0ff8": "siput",
     "f9e5b8d2da95": "Hanya Anda yang dapat merujuk karakter ini.",
     "dd0ae7a5cbcf": "Simpan perubahan",
     "a367a9cea7fc": "Buat karakter",

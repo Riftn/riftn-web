@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
@@ -33,7 +33,7 @@ interface Props {
 }
 
 export function BuilderManageSheet({ open, onOpenChange, project, listing, onChanged }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [busy, setBusy] = useState<string | null>(null);
   const [slug, setSlug] = useState(project.slug ?? '');
   const [versions, setVersions] = useState<BuilderVersion[] | null>(null);
@@ -78,15 +78,15 @@ export function BuilderManageSheet({ open, onOpenChange, project, listing, onCha
   const published = !!listing?.published;
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="w-full sm:max-w-md overflow-y-auto">
-        <SheetHeader>
-          <SheetTitle>
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <DrawerContent scrollable glass className="px-4 pb-6">
+        <DrawerHeader className="pl-0 pb-3 text-left">
+          <DrawerTitle>
             {project.emoji} {project.name}
-          </SheetTitle>
-        </SheetHeader>
+          </DrawerTitle>
+        </DrawerHeader>
 
-        <section className="mt-6 space-y-2">
+        <section className="mt-2 space-y-2">
           <h3 className="text-sm font-medium">{t('builder.manage.address')}</h3>
           {url && (
             <div className="flex items-center gap-2">
@@ -112,6 +112,7 @@ export function BuilderManageSheet({ open, onOpenChange, project, listing, onCha
             <span className="text-sm text-muted-foreground whitespace-nowrap">.{BUILDER_APPS_DOMAIN}</span>
             <Button
               size="sm"
+              variant="secondary"
               disabled={!slug || slug === project.slug || busy !== null}
               onClick={() => run('slug', () => builderApi.setSlug(project.id, slug), t('builder.manage.addressSaved'))}
             >
@@ -139,7 +140,7 @@ export function BuilderManageSheet({ open, onOpenChange, project, listing, onCha
           <p className="text-xs text-muted-foreground">
             {onArcade
               ? t('builderSpace.arcadeOn', 'Anyone can find and play it on the Arcade.')
-              : t('builderSpace.arcadeHint', 'Happy with it? Put it on the Arcade so anyone can play. This makes it public.')}
+              : t('builderSpace.arcadeHint', 'Anyone can play it. This makes it public.')}
           </p>
           {onArcade ? (
             <div className="flex gap-2">
@@ -158,6 +159,7 @@ export function BuilderManageSheet({ open, onOpenChange, project, listing, onCha
           ) : (
             <Button
               size="sm"
+              variant="secondary"
               disabled={busy !== null || project.version < 1 || !wallet}
               onClick={() => run('arcade', () => publishToArcade(project.id, wallet).then(() => setOnArcade(true)), t('builderSpace.published', 'On the Arcade now'))}
             >
@@ -188,16 +190,14 @@ export function BuilderManageSheet({ open, onOpenChange, project, listing, onCha
               </div>
             </>
           ) : (
-            <>
-              
               <Button
                 size="sm"
+                variant="secondary"
                 disabled={busy !== null || project.version < 1}
                 onClick={() => run('publish', () => builderApi.publish(project.id), t('builder.manage.publishedToast'))}
               >
                 {t('builder.manage.publish')}
               </Button>
-            </>
           )}
         </section>
 
@@ -213,7 +213,7 @@ export function BuilderManageSheet({ open, onOpenChange, project, listing, onCha
                 <li key={v.version} className="flex items-start justify-between gap-3 text-sm">
                   <div className="min-w-0">
                     <div className="font-medium">
-                      v{v.version} · {new Date(v.created_at).toLocaleString()}
+                      v{v.version} · {new Date(v.created_at).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' })}
                     </div>
                     {v.summary && <div className="text-xs text-muted-foreground line-clamp-2">{v.summary}</div>}
                   </div>
@@ -236,7 +236,7 @@ export function BuilderManageSheet({ open, onOpenChange, project, listing, onCha
             </ul>
           )}
         </section>
-      </SheetContent>
-    </Sheet>
+      </DrawerContent>
+    </Drawer>
   );
 }

@@ -194,7 +194,7 @@ export function parseTxError(error: unknown, context: string = 'transaction'): s
     return _translateCopy("copy.965cc4f09367", { defaultValue: "This content has already been minted." });
   }
   if (lowerError.includes('invalid signature') || lowerError.includes('signer should sign')) {
-    return _translateCopy("copy.1a68fdbd95af", { defaultValue: "Signature verification failed on-chain." });
+    return _translateCopy("copy.1a68fdbd95af", { defaultValue: "The wallet's approval couldn't be checked. Try again." });
   }
   if (lowerError.includes('unable to find matching address') || lowerError.includes('torus keyring') ||
     lowerError.includes('unknown account') ||
@@ -203,8 +203,8 @@ export function parseTxError(error: unknown, context: string = 'transaction'): s
   }
   if (lowerError.includes('execution reverted')) {
     const match = errorStr.match(/reason="([^"]+)"/);
-    if (match) return _translateCopy("copy.0898cae94805", { defaultValue: "Transaction reverted: {{value1}}", value1: match[1] });
-    return _translateCopy("copy.62fec567d392", { defaultValue: "Transaction reverted by the contract." });
+    if (match) return _translateCopy("copy.0898cae94805", { defaultValue: "The payment didn't go through: {{value1}}", value1: match[1] });
+    return _translateCopy("copy.62fec567d392", { defaultValue: "The payment didn't go through." });
   }
 
   if (context === 'approval') {

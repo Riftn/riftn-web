@@ -72,7 +72,7 @@
     "copyLink": "Riftn Git havolasini nusxalash",
     "linkCopied": "Havola nusxalandi",
     "share": "Ulashish",
-    "backToBuild": "← Build"
+    "backToBuild": "Build"
   },
   "upload": {
     "editVideo": "Videoni tahrirlash"
@@ -4323,23 +4323,23 @@
       "title": "Bu raqamlar nimani bildiradi",
       "members": "Riftn’dagi har bir hisob, bir marta sanaladi.",
       "visitorsTerm": "Tashrif buyuruvchilar",
-      "visitors": "— Cloudflare o'sha kuni ko'rgan noyob IP manzillar. Odamlar soniga yaqin, lekin bir xil emas: bitta ulanishdagi ofis bir marta, wifi va mobil internet o'rtasida almashadigan telefon ikki marta sanaladi.",
+      "visitors": "Cloudflare o'sha kuni ko'rgan noyob IP manzillar. Odamlar soniga yaqin, lekin bir xil emas: bitta ulanishdagi ofis bir marta, wifi va mobil internet o'rtasida almashadigan telefon ikki marta sanaladi.",
       "pageViewsTerm": "Sahifa ko'rishlari",
-      "pageViews": "— Cloudflare rasm, skript yoki API chaqiruvi emas, sahifa yuklanishi deb tasniflagan so'rovlar.",
+      "pageViews": "Cloudflare rasm, skript yoki API chaqiruvi emas, sahifa yuklanishi deb tasniflagan so'rovlar.",
       "botsTerm": "Botlar ham hisobga olingan",
-      "bots": "— bular chekkadagi xom hisoblar, shuning uchun ularda krawlerlar, ishlash monitorlari va skriptli mijozlar ham bor. Ularni yuqoridagi brauzerlar taqsimotida o'zingiz ko'rasiz: «Curl» va «Noma'lum» kabi yozuvlar odam emas, avtomatik trafik. Botlarni haqiqiy tashrifchilardan ajratish tobora qiyinlashmoqda va tez orada bu statistikada ularni ajratib bo‘lmaydi, shuning uchun botlarni filtrlashga urinishdan foyda yo‘q.",
+      "bots": "Bular chekkadagi xom hisoblar, shuning uchun ularda krawlerlar, ishlash monitorlari va skriptli mijozlar ham bor. Ularni yuqoridagi brauzerlar taqsimotida o'zingiz ko'rasiz: «Curl» va «Noma'lum» kabi yozuvlar odam emas, avtomatik trafik. Botlarni haqiqiy tashrifchilardan ajratish tobora qiyinlashmoqda va tez orada bu statistikada ularni ajratib bo‘lmaydi, shuning uchun botlarni filtrlashga urinishdan foyda yo‘q.",
       "totalTerm": "Oraliq jamlari",
-      "total": "— sahifa ko'rishlari va so'rovlar oraliq bo'ylab qo'shiladi. Tashrif buyuruvchilar soni ataylab «jami tashrif buyuruvchilar»ga qo'shilmaydi, chunki dushanba va seshanba kelgan odam ikki marta sanalardi.",
+      "total": "Sahifa ko'rishlari va so'rovlar oraliq bo'ylab qo'shiladi. Tashrif buyuruvchilar soni ataylab «jami tashrif buyuruvchilar»ga qo'shilmaydi, chunki dushanba va seshanba kelgan odam ikki marta sanalardi.",
       "peakTerm": "Eng band soat / kun",
-      "peak": "— xuddi shu sababdan, oraliqning istalgan bitta bo'lagidagi eng yuqori noyob son: bu Cloudflare haqiqatan o'lchaydigan raqam, bir-birini qoplaydigan hisoblarni qo'shib yasalgan emas.",
+      "peak": "Xuddi shu sababdan, oraliqning istalgan bitta bo'lagidagi eng yuqori noyob son: bu Cloudflare haqiqatan o'lchaydigan raqam, bir-birini qoplaydigan hisoblarni qo'shib yasalgan emas.",
       "resolutionTerm": "Soatlik ma'lumot 3 kunda tugaydi",
-      "resolution": "— bu bizning tanlovimiz emas, shu tarifdagi Cloudflare cheklovi: uch kundan kengroq har qanday soatlik so'rovni rad etadi. 24 soatlik va 3 kunlik ko'rinishlar soatlik; 7 kun va undan uzuni kunlik va butun davr uchun soatlik diagramma chizishning iloji yo'q.",
+      "resolution": "Bu bizning tanlovimiz emas, shu tarifdagi Cloudflare cheklovi: uch kundan kengroq har qanday soatlik so'rovni rad etadi. 24 soatlik va 3 kunlik ko'rinishlar soatlik; 7 kun va undan uzuni kunlik va butun davr uchun soatlik diagramma chizishning iloji yo'q.",
       "breakdownTerm": "Davlatlar va brauzerlar",
-      "breakdown": "— ular siz tanlagan oraliqqa ergashadi, lekin faqat {{max}} kun orqaga: kunlik taqsimot shuncha saqlanadi. Uzunroq oraliqlarda diagramma davlatlar ro'yxatidan ko'proq vaqtni qamrab oladi.",
+      "breakdown": "Ular siz tanlagan oraliqqa ergashadi, lekin faqat {{max}} kun orqaga: kunlik taqsimot shuncha saqlanadi. Uzunroq oraliqlarda diagramma davlatlar ro'yxatidan ko'proq vaqtni qamrab oladi.",
       "startTerm": "Tarix",
-      "start": "— «butun davr» Cloudflare hali saqlab turgan har bir kunni bildiradi, bugun riftn.com Cloudflare'ga o'tgan {{date}} dan boshlab {{days}} kun. Undan oldingi chekka ma'lumot yo'q va eski kunlar Cloudflare ularni eskirtirgani sari yo'qoladi.",
+      "start": "«butun davr» Cloudflare hali saqlab turgan har bir kunni bildiradi, bugun riftn.com Cloudflare'ga o'tgan {{date}} dan boshlab {{days}} kun. Undan oldingi chekka ma'lumot yo'q va eski kunlar Cloudflare ularni eskirtirgani sari yo'qoladi.",
       "estimatedTerm": "Taxminiy kunlar",
-      "estimated": "— {{date}} dan beri riftn.com oraliq server orqali taqdim etilmoqda, shunda Cloudflare'ga to'g'ridan-to'g'ri ulana olmaydigan tarmoqlarda ham sayt ochiladi. Shu sababli Cloudflare ko'pchilik tashrif buyuruvchilarni oraliq serverning yagona manzili sifatida ko'radi va noyob tashrif buyuruvchilar soni keskin kamayadi. O'sha kunlar uchun grafik o'lchangan sahifa ko'rishlarini oldingi {{days}} kundagi odatiy tashrif buyuruvchi/sahifa ko'rishi nisbatiga ({{ratio}}%) ko'paytirib ko'rsatadi. Sahifa ko'rishlari va so'rovlar hali ham to'g'ridan-to'g'ri o'lchanadi, Cloudflare'ning o'zgartirilmagan soni esa yuqorida havola berilgan xom javobda."
+      "estimated": "{{date}} dan beri riftn.com oraliq server orqali taqdim etilmoqda, shunda Cloudflare'ga to'g'ridan-to'g'ri ulana olmaydigan tarmoqlarda ham sayt ochiladi. Shu sababli Cloudflare ko'pchilik tashrif buyuruvchilarni oraliq serverning yagona manzili sifatida ko'radi va noyob tashrif buyuruvchilar soni keskin kamayadi. O'sha kunlar uchun grafik o'lchangan sahifa ko'rishlarini oldingi {{days}} kundagi odatiy tashrif buyuruvchi/sahifa ko'rishi nisbatiga ({{ratio}}%) ko'paytirib ko'rsatadi. Sahifa ko'rishlari va so'rovlar hali ham to'g'ridan-to'g'ri o'lchanadi, Cloudflare'ning o'zgartirilmagan soni esa yuqorida havola berilgan xom javobda."
     },
     "feedback": {
       "title": "Fikr-mulohaza",
@@ -16401,7 +16401,6 @@
     "2b81be13f577": "Qahramon yaratildi",
     "c2e08169f2db": "Qahramonni tahrirlash",
     "fd8c3b1965fd": "Qahramon yarating",
-    "cd03861f0ff8": "shilliqqurt",
     "f9e5b8d2da95": "Bu qahramonga faqat siz murojaat qilishingiz mumkin.",
     "dd0ae7a5cbcf": "O'zgarishlarni saqlash",
     "a367a9cea7fc": "Qahramon yarating",
@@ -17692,7 +17691,7 @@
     "4b26d0c35bb2": "2026-yil 31-yanvar.",
     "c315fd151ec0": "Birinchi sana oldin so'nggi sana bo'lishi kerak.",
     "bc9f8095e156": "1-50",
-    "5a2ebe54449a": "1,000,000,000,000,000 - 1,000,000,000,000,000",
+    "5a2ebe54449a": "Choose a data series and ordered numeric bounds within ten trillion, or leave bounds blank",
     "a974a311c109": "Kichik belgisi 200 ta belgidan oshmasligi sharti bilan label qo'llaniladi.",
     "486c3fb8b1d0": "Mavjud bo'lgan chart starterni tanlang",
     "d69775a362af": "Bitta trilliondan katta boʻlmagan chegaralar ichida fokus qiling, yoki ularni avtomatik qoldiring.",

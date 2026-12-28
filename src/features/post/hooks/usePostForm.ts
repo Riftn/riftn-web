@@ -720,7 +720,7 @@ export function usePostForm(
     }
 
     if (files.length > availableSlots) {
-      toast.info(`Only ${availableSlots} image${availableSlots > 1 ? 's' : ''} added (max ${imageLimit})`);
+      toast.info(_copy('postComposer.imageLimit', { limit: imageLimit, defaultValue: 'A post can hold {{limit}} images. The rest were left out.' }));
     }
 
     filesToAdd.forEach(file => {
@@ -1722,7 +1722,7 @@ export function usePostForm(
             coverImageUrl = supabase.storage.from('community-media').getPublicUrl(path).data.publicUrl;
           } catch (err) {
             console.error('[Stage] Cover upload failed:', err);
-            toast.error(_copy("copy.712735778ca2", { defaultValue: "Cover image failed to upload. Going live without it" }));
+            toast.error(_copy("copy.712735778ca2", { defaultValue: "The cover didn't upload. Going live without it" }));
           }
         }
 
@@ -2484,7 +2484,7 @@ export function usePostForm(
         throw new PostCopyError(
           mintResponse.isSolana
             ? _copy("copy.84b7e19c6085", { defaultValue: "Couldn't finish the mint. Try again." })
-            : _copy("copy.4a840d259f17", { defaultValue: "Solana minting is not enabled on the server. Contact support or try an EVM chain." }),
+            : _copy("copy.4a840d259f17", { defaultValue: "Posting to Solana isn't available right now. Pick another chain." }),
         );
       }
 
@@ -3102,7 +3102,7 @@ export function usePostForm(
         // is the branch people reported retyping their post after.
         const gasName = chainId === 56 ? 'BNB' : 'ETH';
         const chainName = chainId === 56 ? 'BNB' : chainId === 1 ? 'Ethereum' : 'Base';
-        toast.error(_copy("copy.ee980688bc72", { defaultValue: "Not enough {{value1}} for gas on {{value2}}", value1: gasName, value2: chainName }), {
+        toast.error(_copy("copy.ee980688bc72", { defaultValue: "Not enough {{value1}} for the network fee on {{value2}}", value1: gasName, value2: chainName }), {
           description: _copy("copy.dc326b074aa2", { defaultValue: "Your draft is still here. Top up and press Post again." }),
           action: { label: _copy("copy.e09a7a558dd5", { defaultValue: "Get {{value1}}", value1: gasName }), onClick: () => navigate('/app/buy') },
           duration: 12000,
@@ -3136,12 +3136,12 @@ export function usePostForm(
         // The session died while the user was composing. Recover it in place:
         // showing "Post failed: …" here is what forced people to sign out and
         // back in just to publish, and it discards the draft in the process.
-        const toastId = toast.loading(_copy("copy.8430e6a7cb5c", { defaultValue: "Session expired. Restoring…" }));
+        const toastId = toast.loading(_copy("copy.8430e6a7cb5c", { defaultValue: "Signing you back in…" }));
         const recovered = await refreshSession(true);
         toast.dismiss(toastId);
 
         if (recovered) {
-          toast.error(_copy("copy.256aa3af7b5b", { defaultValue: "Session restored. Tap Post to try again." }), {
+          toast.error(_copy("copy.256aa3af7b5b", { defaultValue: "You're signed in again. Tap Post." }), {
             description: _copy("copy.5f04aef31bf0", { defaultValue: "Your draft is still here." }),
             duration: 8000,
           });
