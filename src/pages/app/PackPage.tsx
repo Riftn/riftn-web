@@ -1,4 +1,5 @@
 import { askConfirm } from '@/lib/ask';
+import { dropZeroCounts } from '@/lib/drop-zero-counts';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * One pack — /packs/:slug
@@ -161,7 +162,7 @@ export default function PackPage() {
     run(async () => {
       const { added, skipped } = await addPackItems(pack.id, entries);
       await refresh();
-      toast.success(t('creatorPacks.itemsAdded', { count: added, skipped }));
+      toast.success(dropZeroCounts(t('creatorPacks.itemsAdded', { count: added, skipped })));
       setLink.complete(link, '');
       setLabel.complete(label, '');
     });
@@ -182,7 +183,7 @@ export default function PackPage() {
       }
       const { added, skipped } = await addPackItems(pack.id, entries);
       await refresh();
-      toast.success(t('creatorPacks.itemsAdded', { count: added, skipped }));
+      toast.success(dropZeroCounts(t('creatorPacks.itemsAdded', { count: added, skipped })));
       setLabel.complete(label, '');
     });
   };

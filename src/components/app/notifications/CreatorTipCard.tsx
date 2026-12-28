@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { dropZeroCounts } from '@/lib/drop-zero-counts';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Lightbulb, X } from 'lucide-react';
@@ -55,7 +56,7 @@ export function CreatorTipView({ tip, onClose, onPace }: { tip: CreatorTip; onCl
     <div className="flex items-center gap-3 text-[13px]">
       <span className={`min-w-0 flex-1 truncate ${best ? 'font-medium text-white' : 'text-zinc-400'}`}>{t(`creatorTip.group.${row.group}`, { defaultValue: TIP_GROUP[row.group] })}</span>
       <span className={`shrink-0 tabular-nums ${best ? 'font-medium text-white' : 'text-zinc-400'}`}>
-        {t('creatorTip.side', { defaultValue: '{{views}} views · {{posts}} posts', views: formatCount(row.views), posts: formatCount(row.posts) })}
+        {dropZeroCounts(t('creatorTip.side', { defaultValue: '{{views}} views · {{posts}} posts', views: formatCount(row.views), posts: formatCount(row.posts) }))}
       </span>
     </div>
   );

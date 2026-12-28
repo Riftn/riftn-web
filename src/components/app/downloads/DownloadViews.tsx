@@ -1,4 +1,5 @@
 import { forwardRef, type CSSProperties, type ReactNode } from 'react';
+import { dropZeroCounts } from '@/lib/drop-zero-counts';
 import { useTranslation } from 'react-i18next';
 import { AlertCircle, Check, ChevronDown, Download, RotateCcw, X } from 'lucide-react';
 import { downloadFraction, isActiveDownload, isRunningDownload, type DownloadItem } from '@/lib/downloads/store';
@@ -76,7 +77,7 @@ export const DownloadTray = forwardRef<HTMLDivElement, DownloadViewProps>(functi
   const failed = items.filter((item) => item.state === 'failed').length;
   const status = running + waiting > 0
     ? waiting > 0
-      ? t('downloads.savingWaiting', { saving: running, waiting, defaultValue: '{{saving}} saving · {{waiting}} waiting' })
+      ? dropZeroCounts(t('downloads.savingWaiting', { saving: running, waiting, defaultValue: '{{saving}} saving · {{waiting}} waiting' }))
       : t('downloads.saving', { count: running, defaultValue: '{{count}} saving' })
     : failed > 0
       ? t('downloads.failedStatus', { count: failed, defaultValue: '{{count}} failed' })

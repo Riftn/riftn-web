@@ -1,4 +1,5 @@
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { dropZeroCounts } from '@/lib/drop-zero-counts';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { askSignIn } from '@/lib/ask-sign-in';
 /**
@@ -146,7 +147,7 @@ export function AddCustomEmojiPanel({ onDone }: { onDone: () => void }) {
         source,
       );
       await target.invalidate();
-      toast.success(t('emojiPicker.packAdded', { count: added, skipped: items.length - added }));
+      toast.success(dropZeroCounts(t('emojiPicker.packAdded', { count: added, skipped: items.length - added })));
       if (added) onDone();
     } catch (err) {
       console.error('[custom-emoji] pack failed', err);

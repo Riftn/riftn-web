@@ -196,9 +196,9 @@ const ProposalCard = walledRow(function ProposalCard({ proposal, focused, onPay,
       )}
 
       {proposal.payment_tx_hash && (
-        <div className="mt-4 rounded-xl bg-white/[0.06] p-3 text-xs text-white/85">
+        <div className="mt-4 text-xs text-zinc-300">
           <div className="flex items-center gap-2 font-medium"><Check className="w-4 h-4" />{_copy("copy.4c6c7de71386", { defaultValue: " Payment proof submitted for manual DAO verification" })}</div>
-          {explorer && <a href={explorer} target="_blank" rel="noopener noreferrer" className="mt-1 inline-block text-white underline">{_copy("copy.5e377bdb4e78", { defaultValue: "View transaction" })}</a>}
+          {explorer && <a href={explorer} target="_blank" rel="noopener noreferrer" className="mt-1 ml-6 inline-block text-white underline">{_copy("copy.5e377bdb4e78", { defaultValue: "View transaction" })}</a>}
         </div>
       )}
     </article>
@@ -490,7 +490,7 @@ export function DaoProposalExperience({ proposeOpen, onProposeOpenChange }: {
             <h2 className="text-lg font-semibold text-white">{_copy("copy.554f86eedd6d", { defaultValue: "DAO proposals" })}</h2>
             <p className="text-xs text-zinc-500">{_copy("copy.37bd766fa812", { defaultValue: "Anyone can propose. Contributors accept or reject with their recorded contribution weight." })}</p>
           </div>
-          <span className="shrink-0 whitespace-nowrap text-xs text-zinc-500">{isLoading || isLoadingError ? '\u00a0' : <>{proposals.length}{_copy("copy.88c4fa961179", { defaultValue: " total" })}</>}</span>
+          <span className="shrink-0 whitespace-nowrap text-xs text-zinc-500">{isLoading || isLoadingError || proposals.length === 0 ? '\u00a0' : <>{proposals.length}{_copy("copy.88c4fa961179", { defaultValue: " total" })}</>}</span>
         </div>
         {isLoading ? (
           placeholderCards === 0 ? (

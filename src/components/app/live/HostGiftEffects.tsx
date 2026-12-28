@@ -10,7 +10,12 @@ import { TipCoinFlight } from './TipCoinFlight';
 const hostVolume = () => 0.5;
 
 /** The host sees the same gift animation without joining as a viewer. */
-export function HostGiftEffects({ streamId, lift }: { streamId: string; lift: string }) {
+export function HostGiftEffects({ streamId, lift, paidTo }: {
+  streamId: string;
+  lift: string;
+  /** Only gifts paid to this account play. A stage's tipper names the stage, so its room checks who was paid. */
+  paidTo?: string;
+}) {
   const { items, enqueue } = useGiftAnimations({ durationMs: amount => coinFlightPlan(amount).totalMs });
   // The gateway can echo a tip after its first broadcast. Keep one animation
   // per transaction, even if its first animation has already finished.
@@ -28,6 +33,7 @@ export function HostGiftEffects({ streamId, lift }: { streamId: string; lift: st
     return () => document.removeEventListener('visibilitychange', back);
   }, [enqueue]);
   useStreamGifts(streamId, true, gift => {
+    if (paidTo && gift.recipient !== paidTo.toLowerCase()) return;
     const hash = gift.transactionHash;
     if (hash) {
       const seen = recent.current;

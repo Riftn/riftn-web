@@ -4,7 +4,8 @@
  * checkout so both read the same.
  */
 import { useTranslation } from 'react-i18next';
-import { Info } from 'lucide-react';
+import { PauseCircle } from 'lucide-react';
+import { StatusNote } from '@/components/app/StatusNote';
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { useAppTokens } from '@/hooks/use-app-tokens';
 import type { ProductQuote } from '@/hooks/use-product-checkout';
@@ -42,15 +43,11 @@ export function TokenBalanceLine({ quote, className }: { quote: ProductQuote; cl
 }
 
 /** App tokens are on, but this checkout can't take them yet. Nothing was charged. */
-export function TokensSoonNote({ className }: { className?: string }) {
+export function TokensSoonNote() {
   const { t } = useTranslation();
   return (
-    <div className={cn('flex gap-2.5 rounded-xl border p-3', className)}>
-      <Info className="mt-0.5 h-4 w-4 shrink-0" />
-      <div className="text-xs">
-        <p className="font-semibold">{t('stores.tokensSoon', { defaultValue: 'Paying with tokens opens shortly' })}</p>
-        <p className="mt-0.5 opacity-80">{t('stores.tokensSoonHint', { defaultValue: 'Nothing has been charged. Try again in a little while.' })}</p>
-      </div>
-    </div>
+    <StatusNote icon={PauseCircle} title={t('stores.tokensSoon', { defaultValue: 'Paying with tokens opens shortly' })}>
+      {t('stores.tokensSoonHint', { defaultValue: 'Nothing has been charged. Try again in a little while.' })}
+    </StatusNote>
   );
 }

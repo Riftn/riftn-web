@@ -1629,12 +1629,10 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                       href="/live-studio"
                       target="_blank"
                       rel="noopener"
-                      className="flex items-center justify-between gap-3 rounded-lg bg-white/5 px-3 py-2 text-xs text-white hover:bg-white/10"
+                      className="flex min-h-10 items-center justify-between gap-3 text-sm font-medium text-white"
                     >
-                      <span className="min-w-0">
-                        <span className="block font-medium">{t('liveStudio.settingsLinkTitle')}</span>
-                      </span>
-                      <span className="shrink-0 font-medium">{t('liveStudio.open')}</span>
+                      {t('liveStudio.settingsLinkTitle')}
+                      <ExternalLink className="h-4 w-4 shrink-0 text-zinc-400" />
                     </a>
                   </div>
                 )}

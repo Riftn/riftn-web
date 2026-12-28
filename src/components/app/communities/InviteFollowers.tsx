@@ -1,4 +1,5 @@
 import { useEffect,useRef,useState } from 'react';
+import { dropZeroCounts } from '@/lib/drop-zero-counts';
 import { CharCount } from '@/components/ui/CharCount';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -50,7 +51,7 @@ export function InviteFollowers({open,onOpenChange,communityId,slug,wallet}:{ope
         return <label key={address} className="flex items-center gap-3 p-2 rounded-lg hover:bg-muted/30"><input type="checkbox" checked={selected.includes(address)} disabled={busy} onChange={event=>setSelected(value=>event.target.checked?[...value,address]:value.filter(item=>item!==address))}/><span className="truncate">{row.displayName||row.username||address}</span></label>;
       })}
     </div>
-    {!!Object.keys(results).length&&<p role="status" className="text-sm">{t('communities.followerInvites.summary',Object.fromEntries(['sent','skipped','review','failed'].map(status=>[status,Object.values(results).filter(value=>value===status).length])))}</p>}
+    {!!Object.keys(results).length&&<p role="status" className="text-sm">{dropZeroCounts(t('communities.followerInvites.summary',Object.fromEntries(['sent','skipped','review','failed'].map(status=>[status,Object.values(results).filter(value=>value===status).length]))))}</p>}
     {failed&&<p role="alert">{t('communities.followerInvites.error')}</p>}
     {(page>1||!!followers.data?.pagination?.hasMore)&&<div className="flex gap-2"><Button variant="ghost" disabled={busy||page===1} onClick={()=>setPage(value=>value-1)}>{t('communities.followerInvites.previous')}</Button><Button variant="ghost" disabled={busy||followers.isFetching||!followers.data?.pagination?.hasMore} onClick={()=>setPage(value=>value+1)}>{t('communities.followerInvites.next')}</Button></div>}
     <Button disabled={busy||!selected.length||followers.isFetching} onClick={send}>{busy?t('communities.followerInvites.sending'):selected.length?t('communities.followerInvites.send',{count:selected.length}):t('communities.followerInvites.title')}</Button>

@@ -72,6 +72,7 @@ import { TipModalLazy } from '@/components/app/modals/TipModalLazy';
 import { StageRateButton } from '@/components/app/stages/StageRateButton';
 import { LiveWaveform } from '@/components/app/audio/LiveWaveform';
 import { StageReactions, type AvatarReactions } from './StageReactions';
+import { HostGiftEffects } from '@/components/app/live/HostGiftEffects';
 import { StageChat } from './StageChat';
 import { StageSynthLoops, stageSynthInks } from './StageSynthLoops';
 import { StageCrowdEnergy } from './StageCrowdEnergy';
@@ -1121,6 +1122,11 @@ export function AudioSpacesModalBody() {
           <StageCaptionsOverlay spaceId={currentSpace.id} className="shrink-0 pb-2" />
         )}
 
+        {/* Tips to the host play here for everyone, the way a live shows its gifts. */}
+        {currentSpace && (
+          <HostGiftEffects key={currentSpace.id} streamId={`stage-${currentSpace.id}`} paidTo={currentSpace.host_wallet_address} lift="6rem" />
+        )}
+
         {/* Anchored Controls Bar — outside ScrollArea */}
         {currentSpace && (
           <div className="relative z-20 shrink-0 p-3 has-[[data-stage-reaction-strip]]:pt-20 bg-black/40 backdrop-blur-[24px]">
@@ -1256,7 +1262,7 @@ export function AudioSpacesModalBody() {
         <TipModalLazy key={currentSpace.id} open={tipSpaceId === currentSpace.id}
           onOpenChange={open => setTipSpaceId(open ? currentSpace.id : null)}
           creatorAddress={currentSpace.host_wallet_address}
-          creatorName={currentSpace.host_username || undefined} tokenId="0" />
+          creatorName={currentSpace.host_username || undefined} tokenId="0" stageId={currentSpace.id} />
       )}
 
       {confirmDialog}
