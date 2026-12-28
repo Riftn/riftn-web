@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { CROSS_GOLD, CROSS_PATH, WORDMARK_PATH } from './christmasScene';
+import { CROSS_GOLD, CROSS_PATH, WORDMARK_PATH } from './christmasArtwork';
 
 interface Props {
   wordmark?: boolean;
@@ -8,7 +8,6 @@ interface Props {
   height: number;
 }
 
-/** Use the intro's original paths without starting a canvas animation. */
 export default function ChristmasLogo({ wordmark, light, width, height }: Props) {
   const gold = useId();
   return (

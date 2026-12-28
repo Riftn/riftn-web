@@ -173,7 +173,6 @@ import { usePublicChatAlerts } from '@/hooks/use-public-chat-alerts';
 import { usePublicChatReadSync } from '@/hooks/use-public-chat-unread';
 import { cn } from '@/lib/utils';
 import { KidsModeGate } from '@/components/app/KidsModeGate';
-import { ChristmasIntroGate } from '@/components/app/christmas/ChristmasIntroGate';
 import { XmasSnowGate } from '@/components/app/christmas/xmas-decor-lazy';
 // "Show when I'm online" presence — mounted for the whole session so the
 // green dot on Messages is right wherever this person is. Lazy: nothing on
@@ -974,8 +973,6 @@ export function AppLayout({ children }: AppLayoutProps) {
                       {!wrapUpInApp() && <SignedInSession>
                         <ShippedFeatureNotificationModal />
                       </SignedInSession>}
-                      {/* December: a short snowy intro, once per person. */}
-                      <ChristmasIntroGate />
                       <XmasSnowGate />
                      </OnboardingChecklistProvider>
                     </GlobalDropZoneProvider>
