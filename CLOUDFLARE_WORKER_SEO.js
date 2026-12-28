@@ -6569,17 +6569,26 @@ const POST_SITEMAP_MAX_FEED_PAGES = 200;
  * that will not be indexed and puts a site-wide thin-content signal on the ones
  * that would be.
  *
- * So: 40 characters of real text (roughly a sentence) in the title or body, or
- * a real conversation on the page. Comments count because the crawler HTML
+ * The first bar was 40 characters, roughly a sentence. It let 3,253 posts
+ * through, they earned 19 clicks in the eight weeks to 2026-12-27, and Google
+ * dropped most of them that Christmas along with some of our best pages. So:
+ * 200 characters of real text (a short paragraph) in the title or body, or a
+ * real conversation on the page. Comments count because the crawler HTML
  * carries them — they are the page's substance when the caption is not.
  *
- * This removes URLs from the sitemap; it does not deindex anything. A post that
- * is already indexed stays indexed, and one linked from a profile or feed page
- * is still reachable. The sitemap is a recommendation, and it is worth more
- * when every URL in it can carry a result.
+ * A post under the bar opens, links and shares as before. It is left out of
+ * the sitemap and its page says noindex, by this one rule.
  */
-const POST_SITEMAP_MIN_TEXT = 40;
-const POST_SITEMAP_MIN_COMMENTS = 3;
+const POST_SEARCH_MIN_TEXT = 200;
+const POST_SEARCH_MIN_COMMENTS = 3;
+
+export function postHasSubstance(post) {
+  // /api/sitemap/posts sends the count, not the text.
+  const text = Number.isFinite(post.textLength)
+    ? post.textLength
+    : `${post.name || ''} ${post.description || ''} ${post.articleBody || ''}`.replace(/[^\p{L}\p{N}]/gu, '').length;
+  return text >= POST_SEARCH_MIN_TEXT || Number(post.commentCount) >= POST_SEARCH_MIN_COMMENTS;
+}
 
 export function postQualifiesForSitemap(post) {
   if (!publicThreadAllowed(post)) return false;
@@ -6593,12 +6602,7 @@ export function postQualifiesForSitemap(post) {
   // sampled `signed` posts answer 200 at /app/post/<tokenId>. Rejecting them
   // would drop a quarter of the corpus for a distinction the page does not
   // make.
-  // /api/sitemap/posts sends the count, not the text.
-  const text = Number.isFinite(post.textLength)
-    ? post.textLength
-    : `${post.name || ''} ${post.description || ''}`.replace(/[^\p{L}\p{N}]/gu, '').length;
-  if (text >= POST_SITEMAP_MIN_TEXT) return true;
-  return Number(post.commentCount) >= POST_SITEMAP_MIN_COMMENTS;
+  return postHasSubstance(post);
 }
 
 /**
@@ -8867,6 +8871,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
     return publicArchive(url, request.method, profileListed);
   }
   let replyPreview = null;
+  let thinPost = false;
   // Detail and remix pages use numeric IDs, even when shared from a readable post URL.
   const child = pathname.match(/^\/(?:app\/)?post\/([a-z0-9-]+)\/(info|duets|reactions)\/?$/i);
   if (child && articleSlugOf('/app/post/' + child[1]) && ['GET', 'HEAD'].includes(request.method)) {
@@ -8989,6 +8994,8 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
           !/<meta\b[^>]*\bcontent=["'][^"']*(?:noai|noimageai)/i.test(html)) {
         pageHeaders.set('Content-Signal', 'search=yes, ai-input=yes, ai-train=yes');
       }
+      // After the share cards above, which a withheld page does without.
+      if (thinPost) html = noindexPage(html);
     }
     // The translated TV pages also carry the original download in their
     // saved HTML. Resolve both the page link and structured data here.
@@ -11317,6 +11324,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
           (thread?.hasMore ? '<a href="' + postUrl + '?replies=' + (page + 1) + '">Next replies</a>' : '') +
           postListHtml(who ? `More from ${who}` : 'More from this creator', others, { author: false }),
       );
+      thinPost = readable && !browserPublicDocument && !postHasSubstance(record);
     } else if (proxiedHandle) {
       // The account record is the authority on the wallet and the post count;
       // the avatar URL is only a fallback for the wallet (a profile with no

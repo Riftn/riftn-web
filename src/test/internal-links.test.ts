@@ -135,9 +135,8 @@ describe('the Build archive', () => {
 });
 
 describe('the post archive', () => {
-  const text = 'A caption long enough to be a page of its own in search results, with something to say.';
   /** Newest first, as the API answers. */
-  const posts = Array.from({ length: 260 }, (_, i) => ({ tokenId: 900 - i, slug: `night-walk-${900 - i}`, createdAt: '2026-12-20T10:00:00Z', textLength: text.length }));
+  const posts = Array.from({ length: 260 }, (_, i) => ({ tokenId: 900 - i, slug: `night-walk-${900 - i}`, createdAt: '2026-12-20T10:00:00Z', textLength: 240 }));
   async function explore(path: string, rows: unknown[] = posts) {
     vi.stubGlobal('caches', { default: { match: async () => undefined, put: async () => {} } });
     vi.stubGlobal('fetch', async (input: string) => new Response(JSON.stringify(

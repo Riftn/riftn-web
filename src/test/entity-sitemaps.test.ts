@@ -206,7 +206,7 @@ describe('the sitemap index', () => {
 });
 
 describe('post and profile rows', () => {
-  const text = 'A long enough caption to clear the sitemap quality bar easily.';
+  const text = 'A long enough caption to clear the sitemap quality bar easily. '.repeat(4).trim();
 
   it.each([
     ['streams/video/773', 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/videos/773.mp4'],

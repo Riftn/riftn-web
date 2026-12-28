@@ -22,7 +22,7 @@ const WORKER = readFileSync(resolve(__dirname, '../../CLOUDFLARE_WORKER_SEO.js')
 const locs = (xml: string) => Array.from(xml.matchAll(/<loc>([^<]+)<\/loc>/g)).map((m) => m[1]);
 
 /** A caption long enough to clear the bar on its own. */
-const REAL_CAPTION = 'Good morning, valued Riftn family, here is what shipped';
+const REAL_CAPTION = 'Good morning, valued Riftn family, here is what shipped this week: a faster feed, a new way to pin posts, and live rooms that keep their chat after the host leaves. Tell us what broke for you and what you want next, because the list is yours. Every reply here is read, and the best ones go straight to the board.';
 
 describe('postQualifiesForSitemap', () => {
   it('keeps a post whose title or body says something', () => {
@@ -31,7 +31,7 @@ describe('postQualifiesForSitemap', () => {
   });
 
   it('drops a caption too short to answer any query', () => {
-    for (const name of ['Hop!!!!!!!;', 'Mofo’s 😂🤣', 'test', '', 'gm']) {
+    for (const name of ['Hop!!!!!!!;', 'Mofo’s 😂🤣', 'test', '', 'gm', 'Good morning, valued Riftn family, here is what shipped']) {
       expect(postQualifiesForSitemap({ tokenId: 3, name }), name).toBe(false);
     }
   });
@@ -167,8 +167,8 @@ describe('the posts sitemap is wired at the edge', () => {
 
 describe('slim rows from /api/sitemap/posts', () => {
   it('judge text by the count the API sends', () => {
-    expect(postQualifiesForSitemap({ tokenId: 1, textLength: 40, commentCount: 0 })).toBe(true);
-    expect(postQualifiesForSitemap({ tokenId: 1, textLength: 39, commentCount: 0 })).toBe(false);
+    expect(postQualifiesForSitemap({ tokenId: 1, textLength: 200, commentCount: 0 })).toBe(true);
+    expect(postQualifiesForSitemap({ tokenId: 1, textLength: 199, commentCount: 0 })).toBe(false);
     expect(postQualifiesForSitemap({ tokenId: 1, textLength: 0, commentCount: 3 })).toBe(true);
   });
   it('leave out plan-gated posts', () => {
