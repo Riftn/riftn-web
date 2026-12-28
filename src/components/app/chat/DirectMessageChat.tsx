@@ -117,6 +117,7 @@ import { AppState } from '@/components/app/AppState';
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { dismissReadMessageNotifications } from '@/lib/web-push';
 import { DmTipDialog } from './DmTipDialog';
+import { DmTipGift } from './DmTipGift';
 import { DmPollDialog } from './DmPollDialog';
 import { ScheduledMessagesDrawer, ScheduledStrip, scheduledDmKey, useScheduledDms, useWhenLabel } from './ScheduledMessages';
 import { ScheduleSheet } from '@/features/post/components/ScheduleSheet';
@@ -295,7 +296,7 @@ function cozyDayLabel(iso: string, copy: (key: string, opts: Record<string, unkn
     : { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-/** A tip that just arrived or was just sent plays its diamond swirl; history stays still. */
+/** A fee or tip paid with a message that just arrived plays its diamond swirl; history stays still. */
 const isFreshTip = (createdAt: string) => Date.now() - new Date(createdAt).getTime() < 15_000;
 
 function VoiceMessagePlayer({
@@ -1427,7 +1428,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
             was the last colour left in a thread whose palette is black and white. */}
         {message.msgType === 'tip' && (
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-white/[0.16] text-zinc-200 text-sm">
-            <TipGemIcon tipped burstKey={isFreshTip(message.createdAt) ? 1 : 0} className="w-4 h-4" />
+            <DmTipGift messageId={message._id} conversationId={String(message.conversation)} amount={message.tipAmount} symbol={message.tipSymbol} createdAt={message.createdAt} mine={isOwnMessage} pending={message.paymentStatus === 'pending'} className="h-6 w-6" />
             <span>{_copy("copy.b74733d38668", { defaultValue: "Tip: " })}<DhbAmount amount={message.tipAmount} currency={message.tipSymbol} />
             </span>
           </div>

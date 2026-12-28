@@ -45,7 +45,6 @@ import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import { updateProfile, checkUsernameAvailability, getRankedSuggestions, followUser, unfollowUser } from '@/lib/api/dehub';
 import { buildAvatarUrl, deviceWidth } from '@/lib/media-url';
 import { formatCount } from '@/lib/feed-utils';
-import { getDefaultBanner } from '@/components/app/profile/ProfileConstants';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { ThemeFamilyPicker } from '@/components/app/settings/ThemeFamilyPicker';
 import { THEME_SWATCHES } from '@/components/app/settings/ThemePreviewCard';
@@ -472,7 +471,6 @@ export function LoginProfileStep() {
     name: trimmedDisplayName || (step === 'name' ? '' : trimmedUsername),
     username: trimmedUsername,
     avatar: avatarPreview,
-    banner: getDefaultBanner(walletAddress ?? undefined),
     interests: STEPS.indexOf(step) >= STEPS.indexOf('interests') ? interests : [],
     following: followed.size,
     typing: step === 'name' ? 'name' as const : step === 'username' ? 'username' as const : null,
@@ -577,7 +575,7 @@ export function LoginProfileStep() {
             data-welcome-ghost
             disabled={saved}
             onClick={() => avatarInputRef.current?.click()}
-            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.07] text-[15px] font-medium text-white backdrop-blur-xl disabled:opacity-50"
+            className="flex h-12 flex-1 items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/[0.07] text-[15px] font-medium text-white disabled:opacity-50"
           >
             <Camera className="h-4 w-4" />
             {avatarFile ? _copy('welcome.photo.change', { defaultValue: 'Choose another' }) : _copy('welcome.photo.choose', { defaultValue: 'Choose a photo' })}
@@ -673,7 +671,7 @@ export function LoginProfileStep() {
   const buttons = (
     <div className="flex gap-3">
       {showBack && (
-        <button type="button" data-welcome-ghost onClick={back} disabled={isSubmitting} className="h-12 flex-1 rounded-2xl border border-white/15 bg-white/[0.07] text-[15px] font-medium text-white backdrop-blur-xl">
+        <button type="button" data-welcome-ghost onClick={back} disabled={isSubmitting} className="h-12 flex-1 rounded-2xl border border-white/15 bg-white/[0.07] text-[15px] font-medium text-white">
           {_copy('welcome.back', { defaultValue: 'Back' })}
         </button>
       )}
@@ -742,12 +740,11 @@ export function LoginProfileStep() {
  * the follow count. It is the card the profile page will show.
  */
 export function WelcomeCard({
-  name, username, avatar, banner, interests, following, typing, preview,
+  name, username, avatar, interests, following, typing, preview,
 }: {
   name: string;
   username: string;
   avatar?: string;
-  banner: string;
   interests: string[];
   following: number;
   typing: 'name' | 'username' | null;
@@ -757,23 +754,21 @@ export function WelcomeCard({
   const covers = interests.map((id) => ({ id, cover: topicCover(id) })).slice(0, 4);
   const initial = (name || username || '?').slice(0, 1).toUpperCase();
   return (
-    <div data-welcome-card data-page-bento className="relative w-full overflow-hidden rounded-2xl border border-white/12 bg-white/[0.06] backdrop-blur-xl">
+    <div data-welcome-card data-page-bento className="relative w-full overflow-hidden rounded-2xl border border-white/12 bg-white/[0.06]">
       <div className="relative h-24 overflow-hidden" data-media-scrim>
-        {covers.length ? (
+        {covers.length > 0 && (
           <div className="absolute inset-0 grid" style={{ gridTemplateColumns: `repeat(${covers.length}, minmax(0, 1fr))` }}>
             {covers.map((c) => c.cover
               ? <img key={c.id} data-welcome-pop src={c.cover} alt="" className="h-full w-full object-cover" />
               : <span key={c.id} data-welcome-pop className="grid h-full w-full place-items-center bg-white/10 text-[12px] font-semibold capitalize text-white/80">{_copy(`welcome.topic.${c.id}`, { defaultValue: c.id })}</span>)}
           </div>
-        ) : (
-          <img src={banner} alt="" className="absolute inset-0 h-full w-full object-cover opacity-80" />
         )}
       </div>
       <div className="relative z-10 px-5 pb-5">
         <div className="-mt-10 mb-2 flex items-end justify-between">
           {avatar
             ? <img key={avatar} data-welcome-pop src={avatar} alt="" className="h-20 w-20 rounded-avatar object-cover ring-4 ring-black/60" />
-            : <div className="grid h-20 w-20 place-items-center rounded-full bg-zinc-800 text-[28px] font-bold text-white/70 ring-4 ring-black/60">{initial}</div>}
+            : <div className={cn('grid h-20 w-20 place-items-center rounded-avatar border border-white/20 text-[28px] font-bold text-white/70', covers.length ? 'bg-black/40 backdrop-blur-xl' : 'bg-white/[0.06]')}>{initial}</div>}
           {preview && <span className="mb-1 text-xs text-white/60">{_copy('welcome.preview', { defaultValue: 'Preview' })}</span>}
         </div>
         <p className="min-h-[30px] truncate text-[22px] font-bold text-white">

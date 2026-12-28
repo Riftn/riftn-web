@@ -7,6 +7,10 @@
   background: rgb(0 0 0 / 0.62);
   backdrop-filter: blur(36px) saturate(150%);
   color: #fff;
+  /* The layer has already softened the scenery. A box that blurs again lays
+     the layer's shade down a second time and turns solid black. */
+  --tint-glass-blur: none;
+  --glass-blur: none;
 }
 
 /* Theme stylesheets recolour white buttons and chips (Osaka, Jungle, System),

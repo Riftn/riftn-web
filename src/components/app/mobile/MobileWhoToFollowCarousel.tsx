@@ -110,10 +110,12 @@ export function MobileWhoToFollowCarousel({ surface = 'feed', rows }: MobileWhoT
     const seen = new Set<string>();
     return allSuggestions.filter(user => {
       if (followedUsers.has(user.address) || seen.has(user.address)) return false;
+      // Followed somewhere else, like their profile. A card followed here folds away by itself.
+      if (followOverrides.get(user.address.toLowerCase()) && !phases.has(user.address)) return false;
       seen.add(user.address);
       return true;
     });
-  }, [allSuggestions, followedUsers]);
+  }, [allSuggestions, followedUsers, followOverrides, phases]);
 
   // The empty notice is for running out while you follow: a feed that opens
   // with nobody to suggest shows no row at all.

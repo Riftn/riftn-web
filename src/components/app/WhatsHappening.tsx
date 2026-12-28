@@ -318,14 +318,13 @@ export const WhatsHappening = memo(function WhatsHappening({ surface = 'sidebar'
                 data-tab-btn
                 key={p.value}
                 onClick={() => handleTickerPeriodChange(p.value)}
-                className={cn(
-                  'flex-1 text-xs font-semibold transition-colors duration-150 text-center py-1',
-                  tickerPeriod === p.value
-                    ? 'text-white'
-                    : 'text-zinc-500 hover:text-zinc-300'
-                )}
+                aria-pressed={tickerPeriod === p.value}
+                className="flex-1 py-1 text-center text-xs font-semibold text-white"
               >
-                {p.label}
+                <span className={cn(
+                  'inline-block border-b-2 pb-0.5 transition-opacity duration-150',
+                  tickerPeriod === p.value ? 'border-current' : 'border-transparent opacity-65 hover:opacity-100',
+                )}>{p.label}</span>
               </button>
             ))}
           </div>

@@ -27,7 +27,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Loader2, RotateCw } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -170,8 +170,8 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
           </div>
 
           {mediaKind === 'video' && (
-            <div className="flex items-center gap-2">
-              <RotateCw className="h-4 w-4 text-zinc-400" aria-hidden="true" />
+            <div role="group" aria-label={t('dmVideo.rotate')} className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-medium text-white">{t('dmVideo.rotate')}</span>
               {([0, 90, 180, 270] as const).map(degrees => (
                 <button key={degrees} type="button" aria-pressed={rotation === degrees} onClick={() => setRotation(degrees)} className={choiceChip(rotation === degrees)}>
                   {degrees}°

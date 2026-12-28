@@ -378,8 +378,8 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     tagline: 'Get three baby squirrels home through the snow.',
     description: 'Run, jump and glide through a snowy night as a squirrel mum. Dodge the owl, outrun the avalanche and catch your babies when they slip.',
     action: 'Play',
-    art: '/arcade/home-for-christmas.webp',
-    artAlt: 'A squirrel in a red and white scarf with her babies on her back in a snowy forest',
+    art: '/arcade/home-for-christmas-2.webp',
+    artAlt: 'A squirrel mum gliding through the snow with her babies on her back, a huge owl right behind her',
     credit: { name: 'Home for Christmas', author: 'Riftn', licence: 'Proprietary', licenceFile: 'LICENSE-HomeForChristmas' },
     // It draws its own loading bar and shows the controls on its title screen.
     bootTauMs: 6000,
