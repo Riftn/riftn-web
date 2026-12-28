@@ -1,7 +1,7 @@
 import { act, render, renderHook } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import ChristmasLogo from './ChristmasLogo';
-import { CROSS_PATH, WORDMARK_PATH } from './christmasScene';
+import { CROSS_PATH, WORDMARK_PATH } from './christmasArtwork';
 import { useChristmasDay } from './useChristmasDay';
 
 afterEach(() => { vi.useRealTimers(); });

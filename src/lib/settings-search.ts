@@ -28,7 +28,6 @@
 import type { TFunction } from 'i18next';
 
 import { isChristmasDecorSeason } from '@/lib/christmas-decor';
-import { isDecember } from '@/lib/christmas-intro';
 import { getDocumentScrollTop, scrollDocumentTo, scrollDocumentToSmooth } from '@/lib/document-scroll';
 
 export interface SettingsSearchEntry {
@@ -108,7 +107,6 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'appearance', anchor: 'autoplay-muted', label: 'Start autoplay muted', labelKey: 'settings.autoPlayMuted', keywords: 'autoplay mute muted sound audio silent quiet volume' },
   { tab: 'appearance', anchor: 'data-saver', label: 'Data Saver', labelKey: 'settings.dataSaver', keywords: 'bandwidth quality mobile data' },
   { tab: 'appearance', anchor: 'show-animations', label: 'Show Animations', labelKey: 'settings.showAnimations', keywords: 'motion reduce effects' },
-  { tab: 'appearance', anchor: 'christmas-intro', label: 'Christmas intro', labelKey: 'settings.christmasIntro', keywords: 'xmas holiday festive december snow countdown', shown: isDecember },
   { tab: 'appearance', anchor: 'christmas-decor', label: 'Christmas decorations', labelKey: 'settings.christmasDecor', keywords: 'xmas holiday festive december snow lights decor', shown: isChristmasDecorSeason },
   { tab: 'appearance', anchor: 'shorts', label: 'Show Shorts', labelKey: 'settings.shortsEnabled', keywords: 'shorts tab hide short videos' },
   { tab: 'appearance', anchor: 'left-handed', label: 'Like button on the left', labelKey: 'settings.leftHanded', keywords: 'left-handed mode left hand lefty reactions like thumb mirror' },
