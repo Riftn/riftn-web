@@ -16,7 +16,7 @@
  * gateway peg, which makes 1,000 DHB = $1 of generation.
  */
 
-import { CREATOR_FAL_IMAGE_MODELS, CREATOR_FAL_VIDEO_MODELS } from './creator-fal-catalog.ts';
+import { CREATOR_FAL_IMAGE_MODELS, ALL_CREATOR_FAL_VIDEO_MODELS } from './creator-fal-catalog.ts';
 
 /** Sale price of one DHB, matching the fiat gateway peg. */
 export const DHB_USD_PEG = 0.001;
@@ -69,7 +69,7 @@ export const IMAGE_COST_USD: Record<string, number> = {
  * is offered, sound on where the model has it.
  */
 export const VIDEO_COST_USD: Record<string, { base: number; perSecond?: number; minSeconds?: number; lengths?: number[] }> = {
-  ...Object.fromEntries(Object.values(CREATOR_FAL_VIDEO_MODELS).map(m => [m.id, { base: m.baseCostUsd, perSecond: m.perSecondCostUsd, minSeconds: m.minDuration }])),
+  ...Object.fromEntries(Object.values(ALL_CREATOR_FAL_VIDEO_MODELS).map(m => [m.id, { base: m.baseCostUsd, perSecond: m.perSecondCostUsd, minSeconds: m.minDuration }])),
   'ltx-video': { base: 0.085 },
   'ltx-13b': { base: 0.1, perSecond: 0.02 },
   'pixverse-v5': { base: 0.4 }, // 5s at 1080p or 8s at 720p, whichever is picked

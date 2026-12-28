@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CREATOR_FAL_IMAGE_MODELS, CREATOR_FAL_VIDEO_MODELS, creatorFalImageAspects } from '../../supabase/functions/_shared/creator-fal-catalog';
+import { CREATOR_FAL_IMAGE_MODELS, ALL_CREATOR_FAL_VIDEO_MODELS, creatorFalImageAspects } from '../../supabase/functions/_shared/creator-fal-catalog';
 import { buildCreatorFalImageRequest, buildCreatorFalVideoRequest, creatorFalImageDimensions, creatorFalImageResult } from '../../supabase/functions/_shared/creator-fal-input';
 import { quotePriceDhb } from '../../supabase/functions/_shared/ai-pricing';
 import fixture from './fixtures/provider-schema-20261026.json';
@@ -38,7 +38,7 @@ function assertContract(request: { appId: string; input: Record<string, unknown>
 }
 
 describe('creator fal video requests', () => {
-  for (const model of Object.values(CREATOR_FAL_VIDEO_MODELS)) {
+  for (const model of Object.values(ALL_CREATOR_FAL_VIDEO_MODELS)) {
     it(`${model.name} accepts the options exposed by the creator`, () => {
       if (model.family === 'avatar') {
         expect(() => buildCreatorFalVideoRequest(model.id, { prompt: 'Speak' })).toThrow('reviewed inline');

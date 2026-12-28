@@ -50,7 +50,6 @@ const MODELS: ModelChip[] = [
   { name: 'Veo 3.1 Fast', vendor: 'Google', kind: 'Video' },
   { name: 'Kling 2.6 Pro', vendor: 'Kling', kind: 'Video' },
   { name: 'Runway Gen-4 Turbo', vendor: 'Runway', kind: 'Video' },
-  { name: 'Luma Ray 3.2', vendor: 'Luma', kind: 'Video' },
   { name: 'MiniMax Hailuo 2.3', vendor: 'MiniMax', kind: 'Video' },
   { name: 'Wan 2.6', vendor: 'Alibaba', kind: 'Video' },
   { name: 'PixVerse V5', vendor: 'PixVerse', kind: 'Video' },

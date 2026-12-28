@@ -2,6 +2,8 @@
  * Prices use the ceiling of the exposed options and exclude temporary discounts.
  * The browser imports this metadata too; keep it free of runtime dependencies.
  */
+import { withoutPaused } from './retired-models.ts';
+
 export interface CreatorFalVideoModel {
   id: string;
   name: string;
@@ -52,7 +54,8 @@ function video(spec: VideoSpec): CreatorFalVideoModel {
   };
 }
 
-export const CREATOR_FAL_VIDEO_MODELS: Record<string, CreatorFalVideoModel> = {
+/** Every video model, the paused ones included: prices and requests read this. */
+export const ALL_CREATOR_FAL_VIDEO_MODELS: Record<string, CreatorFalVideoModel> = {
   'kling-avatar-v2': {
     ...video({ id: 'kling-avatar-v2', name: 'Kling Avatar v2', description: 'A square portrait animated by 5-30 seconds of WAV speech',
       vendor: 'Kling', emoji: 'Video', tier: 'standard', family: 'avatar',
@@ -264,6 +267,9 @@ export const CREATOR_FAL_VIDEO_MODELS: Record<string, CreatorFalVideoModel> = {
     resolutions: ['1080p'], aspectRatios: ['16:9', '9:16'], hasAudio: true, supportsEndFrame: true,
   }),
 };
+
+/** The ones people can pick. */
+export const CREATOR_FAL_VIDEO_MODELS = withoutPaused(ALL_CREATOR_FAL_VIDEO_MODELS);
 
 export interface CreatorFalImageModel {
   id: string;
