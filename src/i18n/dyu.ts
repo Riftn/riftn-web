@@ -924,8 +924,6 @@ export const dyu = {
     moreB6Desc: 'Mɔgɔ minw be baara kɛ i tɔgɔ la, i ka taga olu dɛmɛ ani k\'u dɛmɛ joona joona walisa u ka se ka ɲiningali kɛ.',
     moreB7: 'A ka baara:',
     moreB7Desc: 'O la, a ka ɲi ka kɛ sababu ye ka baara kɛ ni mɔgɔ wɛrɛw ye.',
-    moreB8: 'O sara ye nin ye:',
-    moreB8Desc: 'Riftn ye sara sɔrɔ kabini a ye $ 1,000,000 sɔrɔ a ka soo saan 2022 la. A ka sisanba be sɔrɔ riftn.com/raffle kan.',
     studioB4: 'Credits or a plan:',
     tocDepin: 'DePIN',
     uploadAudio: 'Muziki ani kuma kanu ka kɛɲɛ ni fɔcogo wɛrɛw bɛɛ ye, ni visualiser bɛ kaarta kan ani fɔcogo-fɛn dɔ bɛ kɔrɔn-kɔrɔn min bɛ fɔ ka taa a fɛ ni i bɛ ka feed kɔrɔfɔ.',

@@ -34,6 +34,9 @@ describe('DAO proposal and direct-transfer flow', () => {
     expect(edge).toContain('guardPaidEndpoint');
     expect(edge).toContain('readDaoContributors');
     expect(edge).toContain('dao_proposal_voters');
+    // The backend takes contributions in Tokens only once this function answers that votes count them.
+    expect(edge).toContain('https://api.dehub.io/api/app-tokens/dao');
+    expect(edge).toContain('jsonResponse({ tokenContributions: true }, 200)');
     expect(edge).toContain('vote_weight: eligible.vote_weight');
     expect(migration).toContain('REVOKE INSERT, UPDATE, DELETE ON public.dao_proposal_votes');
     expect(hook).not.toMatch(/voteWeight\s*:/);

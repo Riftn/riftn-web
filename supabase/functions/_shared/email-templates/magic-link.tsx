@@ -2,7 +2,7 @@
 
 import * as React from 'npm:react@18.3.1'
 
-import { Action, BroadcastShell, Code, Fine, Lede, Title } from './broadcast.tsx'
+import { Action, Code, Fine, Lede, QuietShell, Title } from './quiet.tsx'
 
 interface MagicLinkEmailProps {
   siteName?: string
@@ -12,16 +12,16 @@ interface MagicLinkEmailProps {
 }
 
 export const MagicLinkEmail = ({ confirmationUrl, token }: MagicLinkEmailProps) => (
-  <BroadcastShell
-    preview={`Your Riftn login code${token ? ` — ${token}` : ''}`}
+  <QuietShell
+    preview={`Your Riftn login code${token ? `: ${token}` : ''}`}
     footnote="Didn't ask for this? Ignore this email. Your account stays secure."
   >
-    <Title>Log in to Riftn</Title>
-    <Lede>Enter this code in the app to finish logging in.</Lede>
-    {token ? <Code value={token} expiry="Expires shortly." /> : null}
-    <Action href={confirmationUrl}>Log in with one tap</Action>
-    <Fine>The link works once, in this device's browser.</Fine>
-  </BroadcastShell>
+    <Title>Your login code</Title>
+    <Lede>Type this code into Riftn to finish logging in.</Lede>
+    {token ? <Code value={token} /> : null}
+    <Action href={confirmationUrl} quiet={Boolean(token)}>Log in with one tap</Action>
+    <Fine>The code expires shortly. The one tap login works once, in the browser that opens it.</Fine>
+  </QuietShell>
 )
 
 export default MagicLinkEmail

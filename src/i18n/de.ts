@@ -954,8 +954,6 @@ export const de = {
     moreB6Desc: 'Stellen Sie Agenten bereit, die in Ihrem Namen handeln, und erhalten Sie eine sofortige Oberfläche, um mit einer Frage direkt zum Assistenten zu gelangen.',
     moreB7: 'Karriere:',
     moreB7Desc: 'Offene Stellen im Riftn-Team, die in der App und nicht auf einer separaten Karriereseite aufgeführt sind.',
-    moreB8: 'Verlosung:',
-    moreB8Desc: 'Riftn hat seit der Verlosung von 1.000.000 $ im Jahr 2022 Verlosungen durchgeführt; die aktuellen finden Sie unter riftn.com/raffle.',
     labelScheduleLive: 'Planen Sie eine Phase oder einen Stream:',
     uploadScheduleLive: 'Phasen und Livestreams können von demselben Komponisten aus geplant werden, von dem aus Sie posten, sodass die Ankündigung, die Freigabekarte und die Erinnerungen in einem Schritt eingerichtet werden.',
     profileB7: 'Ihr Landing Tab:',

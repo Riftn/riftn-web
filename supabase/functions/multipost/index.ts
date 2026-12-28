@@ -11,7 +11,7 @@ import { hasPaidMultipostAccess } from '../_shared/multipost-access.ts';
 import { claimDhbPayment, DHB_TREASURY } from '../_shared/dhb-transfer.ts';
 import {
   BUNDLE_STOPS, CREDIT_PRICE_USD, DEFAULT_PLATFORM_CREDITS, MAX_TOPUP_CREDITS, PLATFORM_CREDITS,
-  bundleDiscount, bundlePriceUsd, creditsFor,
+  bundlePriceUsd, creditsFor,
 } from '../_shared/social-pricing.ts';
 import { createSigner, farcasterConfigured, getSigner, getUsername, publishCast } from '../_shared/farcaster.ts';
 import { crosspostText } from '../_shared/social-text.ts';
@@ -167,7 +167,8 @@ Deno.serve(async (req) => {
       return jsonResponse({
         credits,
         usd,
-        discount: bundleDiscount(credits),
+        // Older app builds still read this.
+        discount: 0,
         // What it costs from the in-app balance. Its presence tells clients they can pay that way.
         tokens: tokensFor(usd),
         dhb: Math.ceil(usd / price),
@@ -190,7 +191,7 @@ Deno.serve(async (req) => {
 
       const { data: balance, error } = await admin.rpc('social_credit_add', {
         p_wallet: wallet, p_tx_hash: payment.hash, p_chain: payment.chain, p_dhb: payment.dhb,
-        p_price: price, p_usd: Math.round(payment.dhb * price * 1e6) / 1e6, p_posts: credits, p_discount: bundleDiscount(credits),
+        p_price: price, p_usd: Math.round(payment.dhb * price * 1e6) / 1e6, p_posts: credits, p_discount: 0,
       });
       if (error) {
         if (String(error.message).includes('TX_ALREADY_CREDITED')) {

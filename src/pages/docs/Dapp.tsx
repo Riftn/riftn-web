@@ -521,7 +521,7 @@ const Dapp = () => {
           id="multi-posting"
           title="dapp.multipostTitle"
           paras={['dapp.multipostDesc']}
-          bullets={[['dapp.multipostB1', 'dapp.multipostB1Desc'], ['dapp.multipostB2', 'dapp.multipostB2Desc'], ['dapp.multipostB3', 'dapp.multipostB3Desc']]}
+          bullets={[['dapp.multipostB1', 'dapp.multipostB1Desc'], ['dapp.multipostB2', 'dapp.multipostB2DescV2'], ['dapp.multipostB3', 'dapp.multipostB3Desc']]}
         />
 
         <section id="posting-allowance" className="scroll-mt-32">
@@ -2225,7 +2225,6 @@ const Dapp = () => {
             <li><strong>{t('dapp.moreB5')}</strong> {t('dapp.moreB5Desc')}</li>
             <li><strong>{t('dapp.moreB6')}</strong> {t('dapp.moreB6Desc')}</li>
             <li><strong>{t('dapp.moreB7')}</strong> {t('dapp.moreB7Desc')}</li>
-            <li><strong>{t('dapp.moreB8')}</strong> {t('dapp.moreB8Desc')}</li>
           </ul>
         </section>
       </div>

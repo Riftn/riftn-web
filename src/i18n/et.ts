@@ -955,8 +955,6 @@ export const et = {
     moreB6Desc: 'Paigaldage agendid, kes tegutsevad teie nimel, ja kiire pinnas, et saada küsimus otse assistendile.',
     moreB7: 'Karjäär:',
     moreB7Desc: 'Ava rollid Riftni meeskonnas, mis on loetletud rakenduses, mitte eraldi karjäärisaidil.',
-    moreB8: 'Auhinnaloosid:',
-    moreB8Desc: 'Riftn on korraldanud auhindade loosimisi alates $ 1 000 000 loosimisest 2022. aastal; praegused loosimised toimuvad aadressil riftn.com/raffle.',
     labelScheduleLive: 'Korraldage ette ettekanne või streami.',
     uploadScheduleLive: 'Etappe ja otseülekandeid saab ajastada samalt heliloojalt, kellelt sa postitad, nii et teadaanne, jagamiskaart ja meeldetuletused seadistatakse ühes etapis.',
     profileB7: 'Sinu sihtvahekaart:',

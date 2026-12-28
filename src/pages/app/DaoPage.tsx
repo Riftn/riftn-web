@@ -4,18 +4,17 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * DAO Page
  * ========
- * The treasury and who funded it. One wallet anyone can send tokens to; the page
- * reads its balance and every transfer into it straight off the chain, and
- * ranks contributors by how much of the pool they put in. That share is the
- * weight their voice carries when the DAO decides how the treasury is spent.
+ * The treasury and who funded it. Anyone can add Tokens from their balance; the
+ * page ranks contributors by how much of the pool they put in, on chain before
+ * and in Tokens since. That share is the weight their voice carries when the
+ * DAO decides how the treasury is spent.
  */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2, HeartHandshake, FilePenLine } from "lucide-react";
-import Copy from "@/components/ui/cut-icons/copy";
-import Check from "@/components/ui/cut-icons/check";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
 import Info from "@/components/ui/cut-icons/information";
@@ -29,13 +28,13 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/u
 import { UserAvatar } from '@/components/app/UserAvatar';
 import { IslandAction, PageBody, PageIsland } from '@/components/app/page-kit/PageKit';
 import { DaoProposalExperience } from '@/components/app/dao/DaoProposals';
-import { useAuth, useLoginSheet } from '@/contexts/AuthContext';
+import { useAuth } from '@/contexts/AuthContext';
 import { useProfileAvatar } from '@/hooks/use-profile-avatar-cache';
-import { useWalletLocked } from '@/hooks/use-wallet-locked';
-import { useDaoTreasury, useContributeToDao, useOwnDhbBalance } from '@/hooks/use-dao-treasury';
+import { useAppTokens, useAppTokensConfig } from '@/hooks/use-app-tokens';
+import { useDaoTreasury, useContributeToDao } from '@/hooks/use-dao-treasury';
 import { getAccountInfo } from '@/lib/api/dehub';
-import { DAO_TREASURY_ADDRESS, daoTxUrl, type DaoContributor, type DaoContribution } from '@/lib/dao-treasury';
-import { isWalletLockedError } from '@/lib/contracts/aa-utils';
+import { IN_APP_CHAIN_ID, daoTxUrl, type DaoContributor, type DaoContribution } from '@/lib/dao-treasury';
+import { toastTokensShort } from '@/lib/riftn-pay';
 import { toastTxError } from '@/lib/tx-error-toast';
 import { personName, personHandle } from '@/lib/person-name';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
@@ -104,16 +103,24 @@ function ContributorRow({ row, rank, isSelf }: { row: DaoContributor; rank: numb
 function RecentRow({ item }: { item: DaoContribution }) {
   const profile = useContributorProfile(item.from);
   const when = item.timestamp ? new Date(item.timestamp * 1000).toLocaleDateString() : '';
+  const row = 'grid grid-cols-[minmax(0,1fr)_4.75rem_5rem_0.875rem] items-center gap-2 rounded-xl px-3 py-2 bg-white/[0.03]';
+  const cells = (
+    <>
+      <span className="min-w-0 text-sm text-zinc-300 truncate">{profile.name}</span>
+      <span className="text-xs text-zinc-500 tabular-nums text-right whitespace-nowrap">{when}</span>
+      <span className="text-sm font-medium text-white tabular-nums text-right whitespace-nowrap">+{formatDhb(item.amount)}</span>
+    </>
+  );
+  // Only the ones made on chain have a transaction page to open.
+  if (item.chainId === IN_APP_CHAIN_ID) return <div className={row}>{cells}</div>;
   return (
     <a
       href={daoTxUrl(item.chainId, item.txHash)}
       target="_blank"
       rel="noopener noreferrer"
-      className="grid grid-cols-[minmax(0,1fr)_4.75rem_5rem_0.875rem] items-center gap-2 rounded-xl px-3 py-2 bg-white/[0.03] [@media(hover:hover)]:hover:bg-white/[0.06] transition-colors"
+      className={`${row} [@media(hover:hover)]:hover:bg-white/[0.06] transition-colors`}
     >
-      <span className="min-w-0 text-sm text-zinc-300 truncate">{profile.name}</span>
-      <span className="text-xs text-zinc-500 tabular-nums text-right whitespace-nowrap">{when}</span>
-      <span className="text-sm font-medium text-white tabular-nums text-right whitespace-nowrap">+{formatDhb(item.amount)}</span>
+      {cells}
       <ExternalLink className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
     </a>
   );
@@ -121,100 +128,37 @@ function RecentRow({ item }: { item: DaoContribution }) {
 
 function ContributeDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const { t } = useTranslation();
-  const { isAuthenticated, requestWalletUnlock } = useAuth();
-  const { isLoginModalOpen } = useLoginSheet();
+  const navigate = useNavigate();
   const [amount, setAmount] = useSurfaceDraft("pages/app/DaoPage.tsx:amount", '');
-  const [pendingAfterUnlock, setPendingAfterUnlock] = useState<number | null>(null);
-  const [unlockSheetSeen, setUnlockSheetSeen] = useState(false);
   const { mutate: contribute, isPending } = useContributeToDao();
-  const walletLocked = useWalletLocked();
+  const { data: config } = useAppTokensConfig(open);
+  const { data: tokens } = useAppTokens(open);
   const sendingRef = useRef(false);
-  const { data: held } = useOwnDhbBalance(open && isAuthenticated);
 
+  const held = tokens ? Math.floor(Number(tokens.balance)) : null;
   const parsed = Math.floor(Number(amount));
   const valid = Number.isFinite(parsed) && parsed > 0;
-
-  const queueAfterUnlock = useCallback((value: number) => {
-    setPendingAfterUnlock(value);
-    setUnlockSheetSeen(false);
-
-    // Do not stack the password sheet on top of another vaul drawer. Closing
-    // this one first is the difference between an unlock prompt the user can
-    // complete and the dead-end toast captured in the support recording.
-    onOpenChange(false);
-    window.requestAnimationFrame(() => requestWalletUnlock());
-  }, [onOpenChange, requestWalletUnlock]);
-
-  const sendContribution = useCallback((value: number) => {
-    // A synchronous latch, not `isPending`: that is React state, so a double
-    // click can run this from a closure that still reads false and sign a
-    // second transfer.
-    if (sendingRef.current) return;
-    sendingRef.current = true;
-    contribute(value, {
-      onSuccess: (result) => {
-        toast.success(t('dao.sentTitle'), {
-          description: t('dao.sentDesc', { amount: value.toLocaleString(), chain: result.chain }),
-          action: {
-            label: t('dao.viewTx'),
-            onClick: () => window.open(daoTxUrl(result.chainId, result.txHash), '_blank', 'noopener'),
-          },
-        });
-        setAmount.complete(amount, '');
-        onOpenChange(false);
-        // The transfer is out. Only a revert is still worth saying, and it
-        // arrives long after the drawer has closed.
-        result.confirmed.then((ok) => {
-          if (!ok) toastTxError(null, t('dao.sendFailed'));
-        });
-      },
-      onError: (err) => {
-        // A stale lock reading can still arrive here if the auto-lock interval
-        // expires between render and tap. Treat it exactly like the preflight:
-        // unlock, then resume this same amount automatically.
-        if (isWalletLockedError(err)) {
-          queueAfterUnlock(value);
-          return;
-        }
-        toastTxError(err, t('dao.sendFailed'), {
-          description: err instanceof Error ? err.message : undefined,
-        });
-      },
-      onSettled: () => {
-        sendingRef.current = false;
-      },
-    });
-  }, [contribute, onOpenChange, queueAfterUnlock, t, setAmount, amount]);
-
-  // The password/biometric sheet is controlled by AuthProvider. Once it has
-  // visibly opened and then closed, either resume the exact transfer that led
-  // there or restore this drawer unchanged when the user cancelled. Nothing
-  // remains armed for some unrelated unlock later in the session.
-  useEffect(() => {
-    if (pendingAfterUnlock === null) return;
-    if (isLoginModalOpen) {
-      if (!unlockSheetSeen) setUnlockSheetSeen(true);
-      return;
-    }
-    if (!unlockSheetSeen) return;
-
-    const value = pendingAfterUnlock;
-    setPendingAfterUnlock(null);
-    setUnlockSheetSeen(false);
-    if (walletLocked) {
-      onOpenChange(true);
-      return;
-    }
-    sendContribution(value);
-  }, [isLoginModalOpen, onOpenChange, pendingAfterUnlock, sendContribution, unlockSheetSeen, walletLocked]);
+  const short = valid && held !== null && parsed > held;
+  const ready = config?.dao === true;
 
   const handleSend = () => {
-    if (!valid) return;
-    if (walletLocked) {
-      queueAfterUnlock(parsed);
-      return;
-    }
-    sendContribution(parsed);
+    if (short) { navigate('/app/buy'); return; }
+    // A latch, not `isPending`: a double click can run this from a closure
+    // that still reads false.
+    if (!valid || !ready || sendingRef.current) return;
+    sendingRef.current = true;
+    contribute(parsed, {
+      onSuccess: () => {
+        toast.success(t('dao.sentTitle'), { description: t('dao.yourContribution', { amount: parsed.toLocaleString() }) });
+        setAmount.complete(amount, '');
+        onOpenChange(false);
+      },
+      onError: (err) => {
+        if (toastTokensShort(err)) return;
+        toastTxError(err, t('dao.sendFailed'), { description: err instanceof Error ? err.message : undefined });
+      },
+      onSettled: () => { sendingRef.current = false; },
+    });
   };
 
   return (
@@ -251,11 +195,11 @@ function ContributeDrawer({ open, onOpenChange }: { open: boolean; onOpenChange:
                   </button>
                 ))}
               </div>
-              {typeof held === 'number' && (
+              {held !== null && (
                 <button
                   type="button"
-                  onClick={() => setAmount(String(Math.floor(held)))}
-                  className="text-[11px] text-zinc-500 hover:text-zinc-300"
+                  onClick={() => setAmount(String(held))}
+                  className="text-xs text-zinc-400 [@media(hover:hover)]:hover:text-zinc-200"
                 >
                   {t('dao.youHold', { amount: formatDhb(held) })}
                 </button>
@@ -263,19 +207,21 @@ function ContributeDrawer({ open, onOpenChange }: { open: boolean; onOpenChange:
             </div>
           </div>
 
-          <div className="flex items-start gap-2 text-[11px] text-zinc-500">
+          <div className="flex items-start gap-2 text-xs text-zinc-400">
             <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-            <span>{t('dao.irreversible')}</span>
+            <span>{config && !ready ? t('stores.tokensSoon') : t('dao.irreversible')}</span>
           </div>
 
           <Button
             onClick={handleSend}
-            disabled={!valid || isPending}
+            disabled={isPending || !valid || (!short && !ready)}
             variant="glass"
             className="w-full rounded-xl font-semibold"
           >
             {isPending ? (
               <Loader2 className="w-4 h-4 animate-spin" />
+            ) : short ? (
+              t('badgeShowcase.buyTokens')
             ) : (
               <>
                 <HeartHandshake className="w-4 h-4" />
@@ -296,20 +242,12 @@ export default function DaoPage() {
   const { data, isLoading, isFetching, refetch, isError } = useDaoTreasury();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [proposalDrawerOpen, setProposalDrawerOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   const self = walletAddress?.toLowerCase() ?? null;
   const ownRow = useMemo(
     () => (self ? data?.contributors.find((c) => c.address === self) ?? null : null),
     [data, self],
   );
-
-  const copyAddress = () => {
-    navigator.clipboard.writeText(DAO_TREASURY_ADDRESS);
-    setCopied(true);
-    toast.success(t('dao.addressCopied'));
-    setTimeout(() => setCopied(false), 2000);
-  };
 
   const handleContribute = () => {
     if (!isAuthenticated) { openLoginModal(); return; }
@@ -374,19 +312,6 @@ export default function DaoPage() {
             >
               <RefreshCw className={`w-4 h-4 ${isFetching ? 'animate-spin' : ''}`} />
             </button>
-          </div>
-
-          <div className="mt-4">
-            <div className="text-xs text-zinc-500 mb-1">{t('dao.treasuryAddress')}</div>
-            <div className="flex items-center gap-2">
-              <code className="flex-1 min-w-0 font-mono text-xs sm:text-sm text-zinc-300 bg-black/40 rounded-lg px-3 py-2 break-all">
-                {DAO_TREASURY_ADDRESS}
-              </code>
-              <Button variant="outline" size="sm" onClick={copyAddress} className="shrink-0 rounded-lg" aria-label={t('dao.copyAddress')}>
-                {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-              </Button>
-            </div>
-            <p className="text-xs text-zinc-500 mt-2">{t('dao.sendAnyWallet')}</p>
           </div>
 
           {isError && !data && (

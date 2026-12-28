@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const apiCall = vi.fn();
 vi.mock('@/lib/api/dehub/core', () => ({ apiCall: (...args: unknown[]) => apiCall(...args) }));
 
-import { payRiftn, TokensShortError, topUpStudio } from '@/lib/riftn-pay';
+import { contributeToDao, payRiftn, TokensShortError, topUpStudio } from '@/lib/riftn-pay';
 
 const WALLET = '0xAbC0000000000000000000000000000000000001';
 let config: Record<string, unknown>;
@@ -67,6 +67,20 @@ describe('paying Riftn from Tokens', () => {
     await topUpStudio(WALLET, 5000, async () => undefined);
     expect(sent.map(s => s.url)).toEqual(Array(3).fill('/api/subscription-credits/from-app-tokens'));
     expect(sent[0].body.key).toBe(sent[1].body.key);
+    expect(sent[2].body.key).not.toBe(sent[0].body.key);
+  });
+
+  it('gives to the DAO once per try, and takes nothing until votes count it', async () => {
+    const give = () => contributeToDao(WALLET, 2000, async () => undefined);
+    await expect(give()).rejects.toThrow();
+    expect(sent).toHaveLength(0);
+    config = { enabled: true, dao: true };
+    answers = [fail({})];
+    await give();
+    await give();
+    expect(sent.map(s => s.url)).toEqual(Array(3).fill('/api/app-tokens/dao'));
+    expect(sent[0].body).toMatchObject({ amount: '2000' });
+    expect(sent[1].body.key).toBe(sent[0].body.key);
     expect(sent[2].body.key).not.toBe(sent[0].body.key);
   });
 });

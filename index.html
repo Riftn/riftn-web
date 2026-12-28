@@ -1652,7 +1652,7 @@
         else if (bootPath !== '/chat' && !/^(?:|\/app|\/videos|\/images|\/shorts)$/.test(bootPath)) {
           document.documentElement.setAttribute('data-boot-page', '');
           // Same pattern as src/lib/standalone-route.ts.
-          if (/^\/(?:creators?|editor|premium|pricing|depin|raffle|connect|download|apk|stream|dehub-app|admin-manual|advertise|builder|feedbuilder|guide|delete-account|auth|oauth|arcade\/.+|apps\/(?!dev$).+)(?:\/|$)/i.test(bootPath)) document.documentElement.setAttribute('data-boot-bare', '');
+          if (/^\/(?:creators?|editor|premium|pricing|depin|connect|download|apk|stream|dehub-app|admin-manual|advertise|builder|feedbuilder|guide|delete-account|auth|oauth|arcade\/.+|apps\/(?!dev$).+)(?:\/|$)/i.test(bootPath)) document.documentElement.setAttribute('data-boot-bare', '');
           // riftn.com/<name> is a profile when <name> is not one of the app's
           // own pages. The build fills the list in (vite.config.ts
           // bootProfileRoutesPlugin); left unfilled, nothing is marked.

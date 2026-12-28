@@ -11,7 +11,7 @@ import { cn } from '@/lib/utils';
 import { useCrossPostStore } from '@/store/crossPostStore';
 import { MULTIPOST_PLATFORMS, PLATFORM_NAMES, type SocialAccount } from '@/lib/multipost';
 import {
-  BUNDLE_STOPS, CREDIT_PRICE_USD, DEFAULT_PLATFORM_CREDITS, bundleDiscount, bundlePriceUsd, creditsFor,
+  BUNDLE_STOPS, CREDIT_PRICE_USD, DEFAULT_PLATFORM_CREDITS, bundlePriceUsd, creditsFor,
 } from '@/lib/social-pricing';
 import { useMultipostSetup } from '@/components/app/settings/MultiPostSettings';
 import { PlatformIcon } from '@/components/app/settings/platform-icon';
@@ -69,7 +69,6 @@ export function MultiPostSheetView({
   const connectedPlatforms = new Set(accounts.filter((a) => !a.pending).map((a) => a.platform));
   const toConnect = MULTIPOST_PLATFORMS.filter((p) => !connectedPlatforms.has(p));
   const credits = BUNDLE_STOPS[stopIndex];
-  const discount = bundleDiscount(credits);
   const total = bundlePriceUsd(credits);
   const using = accounts
     .filter((a) => !a.pending && selected.includes(a.id))
@@ -156,19 +155,14 @@ export function MultiPostSheetView({
               {balance > 0 && <span className="text-white">{t('multiPost.credits', { count: balance })}</span>}
             </div>
             <div>
-              <div className="mb-1 flex items-baseline justify-between text-sm">
-                <span className="text-white/80">{t('multiPost.topUpTitle')}</span>
-                <span className="text-emerald-300">
-                  {discount > 0 && t('multiPost.discount', { percent: Math.round(discount * 100) })}
-                </span>
-              </div>
+              <div className="mb-1 text-sm"><span className="text-white/80">{t('multiPost.addCredits')}</span></div>
               <Slider
                 min={0}
                 max={BUNDLE_STOPS.length - 1}
                 step={1}
                 value={[stopIndex]}
                 onValueChange={([v]) => setStopIndex(v)}
-                aria-label={t('multiPost.topUpTitle')}
+                aria-label={t('multiPost.addCredits')}
                 aria-valuetext={t('multiPost.topUpCredits', { count: credits })}
               />
               <div className="mt-1 flex justify-between text-[11px] text-white/40">
@@ -178,7 +172,7 @@ export function MultiPostSheetView({
                 <div>
                   <div className="text-base font-semibold">{t('multiPost.topUpCredits', { count: credits })}</div>
                   <div className="text-xs text-white/60">
-                    {t('multiPost.total', { usd: total.toFixed(2) })} · {t('multiPost.perCredit', { price: (total / credits).toFixed(3) })}
+                    {t('multiPost.total', { usd: total.toFixed(2) })} · {t('multiPost.perCredit', { price: CREDIT_PRICE_USD.toFixed(2) })}
                   </div>
                 </div>
                 <button

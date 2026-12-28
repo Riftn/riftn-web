@@ -19,7 +19,7 @@
     background: var(--page-top) !important;
     backdrop-filter: none !important;
   }
-  /* Premium, DePIN and prize draws: their bar takes those pages' own shade. */
+  /* Premium and DePIN: their bar takes those pages' own shade. */
   html[data-theme='system']:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
     header[data-clear-top-bar].sticky {
     background: var(--page-top-standalone) !important;

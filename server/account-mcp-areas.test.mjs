@@ -376,3 +376,40 @@ test('an app is told exactly which permission to ask for, and only gets what was
   assert.equal((await f.service.fetch(req('/op', 'POST', { name: 'payments', args: { wallet: A } }))).status, 404);
   assert.equal((await handleAccountMcp(new Request('https://evil.example/mcp', { method: 'POST' }), {})).status, 404);
 });
+
+test('a GPU machine is rented once, after a yes, and never by ChatGPT', async () => {
+  const id = 'c'.repeat(24), rented = { id, state: 'starting', kind: 'unreal', gpu: 'RTX 3090', networkName: 'Vast.ai', pricePerHour: 0.3, costSoFarUsd: 0, address: A };
+  const w = await world({
+    'GET /gpu/offers': { offers: [{ id: '77', network: 'vast', gpu: 'RTX 3090', vramGb: 24, pricePerHour: 0.3, setupUsd: 0 }], problems: [] },
+    'POST /gpu/machines': rented,
+    [`POST /gpu/machines/${id}/jobs`]: { id: 'd'.repeat(24), machineId: id, title: 'New project Sky', state: 'queued' },
+    'GET /gpu/jobs/': { id: 'd'.repeat(24), machineId: id, title: 'Package Sky', state: 'done', exitCode: 0, log: `${'x'.repeat(20_000)}the end`, files: [{ name: 'Sky.tar.gz', size: 5, url: 'https://files.example/sky' }] },
+    [`DELETE /gpu/machines/${id}`]: { ...rented, state: 'ended' },
+  });
+  const offers = await w.call('riftn_gpu', { show: 'offers', max_usd_per_hour: 0.5 });
+  assert.equal(offers.data.offers[0].offer_id, '77');
+  assert.match(w.seen.at(-1)[0], /kind=unreal&maxPrice=0.5/);
+  assert.match((await w.call('riftn_gpu_run', { request_id: key(9001), action: 'rent', offer_id: '77', network: 'vast' })).text, /max_usd_per_hour/);
+  const rent = { request_id: key(9002), action: 'rent', offer_id: '77', network: 'vast', max_usd_per_hour: 0.4, hours: 2 };
+  assert.equal((await w.call('riftn_gpu_run', rent)).data.machine_id, id);
+  await w.call('riftn_gpu_run', rent);
+  const sent = w.seen.filter(([at]) => at === 'POST /gpu/machines');
+  assert.equal(sent.length, 1);
+  assert.deepEqual([sent[0][1].requestId, sent[0][1].maxPricePerHour, sent[0][1].hours], [key(9002), 0.4, 2]);
+  assert.equal((await w.call('riftn_gpu_run', { request_id: key(9003), action: 'work', machine_id: id, task: 'new', project: 'Sky' })).data.state, 'queued');
+  const done = (await w.call('riftn_gpu', { show: 'job', job_id: 'd'.repeat(24) })).data;
+  assert.ok(done.log.length <= 8000 && done.log.endsWith('the end'));
+  assert.equal(done.files[0].url, 'https://files.example/sky');
+  assert.equal((await w.call('riftn_gpu_run', { request_id: key(9004), action: 'stop', machine_id: id })).data.state, 'ended');
+
+  const before = w.seen.length;
+  const without = await world({}, { scope: 'dehub:read dehub:generate' });
+  await assert.rejects(without.call('riftn_gpu', { show: 'machines' }), /one more permission/);
+  assert.equal(without.seen.length, 0);
+  const chat = fixture(), linked = await connect(chat);
+  assert.ok(!linked.scope.includes('dehub:gpu'));
+  assert.ok(!toolsFor({ chatgpt: true }).some(t => t.area === 'gpu'));
+  assert.ok((await (await rpc(chat, 'riftn_gpu_run', rent, linked.access_token)).json()).result?.isError !== false);
+  assert.ok(!chat.calls.some(({ url }) => url.includes('/gpu')));
+  assert.equal(w.seen.length, before);
+});

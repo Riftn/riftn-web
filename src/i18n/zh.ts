@@ -815,8 +815,6 @@ export const zh = {
     moreB6Desc: '部署代表您行事的代理，以及直接向助理提问的提示界面。',
     moreB7: '招贤纳士：',
     moreB7Desc: '在Riftn团队中打开角色，在应用程序中列出，而不是在单独的招聘网站上列出。',
-    moreB8: '抽奖：',
-    moreB8Desc: '自2022年$ 1,000,000的家庭抽奖以来， Riftn一直在进行抽奖活动；目前的抽奖活动在riftn.com/raffle上进行。',
     badgeNone: '无徽章',
     badgeCrab: '螃蟹徽章',
     badgeLobster: '鬼龙虾徽章',

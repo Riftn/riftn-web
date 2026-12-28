@@ -955,8 +955,6 @@ export const hr = {
     moreB5Desc: 'Rečnik kreatora za pronalazak i praćenje, uz popis novih članova koji su nedavno došli.',
     moreB6: 'AI Agensi & Podrazumijevanja:',
     moreB7: 'Poslovne prilike:',
-    moreB8: 'Žrebovi:',
-    moreB8Desc: 'Riftn je održavao žrebove od $1,000,000 kućnog žreba 2022.; trenutni žrebovi dostupni su na riftn.com/raffle.',
     labelScheduleLive: 'Zakažite fazu ili prijenos:',
     uploadScheduleLive: 'Faze i prijenosi uživo mogu se zakazati od istog skladatelja od kojeg objavljujete, tako da se najava, zajednička kartica i podsjetnici postavljaju u jednom koraku.',
     profileB7: 'Vaša kartica odredišta:',

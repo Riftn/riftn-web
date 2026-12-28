@@ -901,8 +901,6 @@ export const it = {
     moreB6Desc: 'Distribuisci agenti che agiscono per tuo conto e una superficie pronta per arrivare direttamente all\'assistente con una domanda.',
     moreB7: 'Opportunità di lavoro:',
     moreB7Desc: 'Apri ruoli nel team Riftn, elencati nell\'app piuttosto che in un sito di carriera separato.',
-    moreB8: 'Estrazioni a premi:',
-    moreB8Desc: 'Riftn ha eseguito estrazioni a premi dalla lotteria casalinga da $1.000.000 nel 2022; quelle attuali sono disponibili su riftn.com/raffle.',
     badgeNone: 'Nessun badge',
     badgeCrab: 'Distintivo del Granchio',
     badgeLobster: 'Distintivo aragosta fantasma',

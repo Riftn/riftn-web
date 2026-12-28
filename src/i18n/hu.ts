@@ -953,8 +953,6 @@ export const hu = {
     moreB6Desc: 'Telepítsen olyan ügynököket, akik az Ön nevében járnak el, és egy azonnali felületet, hogy közvetlenül az asszisztenshez forduljon egy kérdéssel.',
     moreB7: 'Karrier:',
     moreB7Desc: 'Nyitott szerepkörök a Riftn csapatában, az alkalmazásban felsorolva, nem pedig külön karrieroldalon.',
-    moreB8: 'Nyereménysorsolások:',
-    moreB8Desc: 'A Riftn a 2022-es 1 000 000 $ -os otthoni sorsolás óta nyereménysorsolásokat tart; a jelenlegi sorsolások a riftn.com/raffle címen zajlanak.',
     labelScheduleLive: 'Színpad vagy közvetítés ütemezése:',
     uploadScheduleLive: 'A színpadok és élő közvetítések ugyanabból a szerkesztőből ütemezhetők, amelyből a bejegyzéseidet is közzéteszed, így a bejelentés, a megosztási kártya és az emlékeztetők egyetlen lépésben beállíthatók.',
     profileB7: 'A kezdőlap füle:',

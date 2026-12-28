@@ -646,8 +646,6 @@ export const yo = {
     moreB6: 'Àwọn Aṣojú AI & Kíákíá:',
     moreB7: 'Awọn iṣẹ:',
     moreB7Desc: 'Ṣii ipa lórí ẹgbẹ́ Riftn, tí a ṣe àkọsílẹ̀ rẹ̀ nínú ohun-èlò dípò lórí ìkànnì iṣẹ́ tó yàtọ̀.',
-    moreB8: 'Àwọn Àdàkọ Èrè:',
-    moreB8Desc: 'Riftn ti gba èrè láti $ 1,000,000 raffle ilé ní 2022; àwọn tí ó wà nísinsìnyí ń gbé ní riftn.com/raffle.',
     badgeNone: 'Ko si Badge',
     badgeCrab: 'Badge Crab',
     badgeLobster: 'Ghost Lobster Badge',

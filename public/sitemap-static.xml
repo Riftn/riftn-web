@@ -2239,84 +2239,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/arcade"/>
   </url>
   <url>
-    <loc>https://riftn.com/raffle</loc>
-    <lastmod>2026-08-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/raffle?hl=ar"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/raffle"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/raffle?hl=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/raffle?hl=fr"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/raffle?hl=nl"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/raffle?hl=tr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/raffle"/>
-  </url>
-  <url>
-    <loc>https://riftn.com/raffle?hl=ar</loc>
-    <lastmod>2026-08-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/raffle?hl=ar"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/raffle"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/raffle?hl=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/raffle?hl=fr"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/raffle?hl=nl"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/raffle?hl=tr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/raffle"/>
-  </url>
-  <url>
-    <loc>https://riftn.com/raffle?hl=es</loc>
-    <lastmod>2026-08-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/raffle?hl=ar"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/raffle"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/raffle?hl=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/raffle?hl=fr"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/raffle?hl=nl"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/raffle?hl=tr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/raffle"/>
-  </url>
-  <url>
-    <loc>https://riftn.com/raffle?hl=fr</loc>
-    <lastmod>2026-08-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/raffle?hl=ar"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/raffle"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/raffle?hl=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/raffle?hl=fr"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/raffle?hl=nl"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/raffle?hl=tr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/raffle"/>
-  </url>
-  <url>
-    <loc>https://riftn.com/raffle?hl=nl</loc>
-    <lastmod>2026-08-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/raffle?hl=ar"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/raffle"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/raffle?hl=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/raffle?hl=fr"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/raffle?hl=nl"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/raffle?hl=tr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/raffle"/>
-  </url>
-  <url>
-    <loc>https://riftn.com/raffle?hl=tr</loc>
-    <lastmod>2026-08-21</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/raffle?hl=ar"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/raffle"/>
-    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/raffle?hl=es"/>
-    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/raffle?hl=fr"/>
-    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/raffle?hl=nl"/>
-    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/raffle?hl=tr"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/raffle"/>
-  </url>
-  <url>
     <loc>https://riftn.com/stake</loc>
     <lastmod>2026-08-21</lastmod>
     <changefreq>monthly</changefreq>
@@ -7373,6 +7295,84 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/botcheck?hl=nl"/>
     <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/botcheck?hl=tr"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/botcheck"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/gpu</loc>
+    <lastmod>2026-12-28T00:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/gpu?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/gpu"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/gpu?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/gpu?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/gpu?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/gpu?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/gpu"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/gpu?hl=ar</loc>
+    <lastmod>2026-12-28T00:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/gpu?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/gpu"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/gpu?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/gpu?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/gpu?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/gpu?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/gpu"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/gpu?hl=es</loc>
+    <lastmod>2026-12-28T00:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/gpu?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/gpu"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/gpu?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/gpu?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/gpu?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/gpu?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/gpu"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/gpu?hl=fr</loc>
+    <lastmod>2026-12-28T00:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/gpu?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/gpu"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/gpu?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/gpu?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/gpu?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/gpu?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/gpu"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/gpu?hl=nl</loc>
+    <lastmod>2026-12-28T00:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/gpu?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/gpu"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/gpu?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/gpu?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/gpu?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/gpu?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/gpu"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/gpu?hl=tr</loc>
+    <lastmod>2026-12-28T00:00:00.000Z</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://riftn.com/gpu?hl=ar"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://riftn.com/gpu"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://riftn.com/gpu?hl=es"/>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://riftn.com/gpu?hl=fr"/>
+    <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/gpu?hl=nl"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/gpu?hl=tr"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/gpu"/>
   </url>
   <url>
     <loc>https://riftn.com/podcasters</loc>

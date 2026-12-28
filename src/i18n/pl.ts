@@ -744,8 +744,6 @@ export const pl = {
     moreB6Desc: 'Rozmieść agentów, którzy działają w Twoim imieniu, i podpowiedz, jak dotrzeć bezpośrednio do asystenta z pytaniem.',
     moreB7: 'Kariera:',
     moreB7Desc: 'Otwórz role w zespole Riftn, wymienione w aplikacji, a nie na oddzielnej stronie kariery.',
-    moreB8: 'Losowanie nagród:',
-    moreB8Desc: 'Riftn organizuje losowania nagród od czasu loterii domowej o wartości 1 000 000 $ w 2022 roku; obecne losowania dostępne są na stronie riftn.com/raffle.',
     badgeNone: 'Brak odznaki',
     badgeCrab: 'Odznaka Kraba',
     badgeLobster: 'Odznaka Ducha Homara',

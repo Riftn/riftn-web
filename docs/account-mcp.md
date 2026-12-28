@@ -13,6 +13,7 @@ It ships with the web Worker. There is no separate server, database change or de
 | Money | Balance, earnings, tips, sending Tokens, locked posts, tickets, memberships, gifts, Premium, shop, username and post market, staking, ads | Buying Tokens, crypto, swaps, wallet signatures |
 | Making things | Pictures, video, music and 3D in Creator Studio, files, books and chapters, Moments | Video editor, going live |
 | Together | Communities, events, stages, lives, Build board, jobs, ban votes, chess | Signed governance votes, other games |
+| Unreal Engine games | Rent a GPU, make, build, picture and package a project, free pictures | Connecting a network or Unreal access |
 
 `riftn_features` answers the same question inside a chat, with links for what stays in the app.
 
@@ -33,8 +34,9 @@ Each switch on the connect screen is one scope. An app only gets what it asked f
 | `dehub:messages` | Read and send chats and notes. Off until switched on |
 | `dehub:spend` | Pay with Tokens. Off until switched on |
 | `dehub:ads` | Make and pay for ads. Off until switched on |
+| `dehub:gpu` | Rent GPU machines on the person's own network account and run work on them. Off until switched on |
 
-ChatGPT connections never get `dehub:spend` or `dehub:ads`, and cannot put a price on a post: its app rules do not allow selling digital services.
+ChatGPT connections never get `dehub:spend`, `dehub:ads` or `dehub:gpu`, and cannot put a price on a post: its app rules do not allow selling digital services.
 
 ## Paying
 
@@ -85,6 +87,7 @@ A `request_id` belongs to one action. Send the same one again only to retry: it 
 | `account-mcp-serve.js`, `-call.js` | The protocol, and running one tool |
 | `account-mcp-guide.js` | Instructions, prompts, resources, `riftn_features` |
 | `account-mcp-pay.js`, `-ads.js` | Everything that costs Tokens |
+| `account-mcp-gpu.js` | Rented GPU machines and Unreal Engine work. Keys are only entered on `/gpu` |
 | `account-mcp-messages.js`, `-community.js`, `-live.js`, `-books.js`, `-shop.js`, `-files.js`, `-songs.js`, `-creator.js`, `-more.js`, `-extra.js` | One area each |
 
 Adding a tool:

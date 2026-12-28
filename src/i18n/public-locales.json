@@ -1,5 +1,5 @@
 {
-  "version": "d7c3ed27cbb8d593",
+  "version": "5a22d9258ddb65d7",
   "routes": {
     "/": [
       "ar",
@@ -735,6 +735,13 @@
       "tr"
     ],
     "/governance": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/gpu": [
       "ar",
       "es",
       "fr",
@@ -2460,13 +2467,6 @@
       "tr"
     ],
     "/pricing": [
-      "ar",
-      "es",
-      "fr",
-      "nl",
-      "tr"
-    ],
-    "/raffle": [
       "ar",
       "es",
       "fr",

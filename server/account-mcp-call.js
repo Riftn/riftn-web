@@ -1,4 +1,4 @@
-import { DAILY_LIMITS, ORIGIN, SCOPE, SPENDING_SCOPES, accountTools, beyondChatGpt, failure, hash, offered, random, refused, stop, success, withNames, withoutPaying } from './account-mcp-kit.js';
+import { DAILY_LIMITS, ORIGIN, SCOPE, NOT_FOR_CHATGPT, accountTools, beyondChatGpt, failure, hash, offered, random, refused, stop, success, withNames, withoutPaying } from './account-mcp-kit.js';
 import { forEveryone } from './account-mcp-mature.js';
 import { tidy } from './account-mcp-shape.js';
 
@@ -8,6 +8,7 @@ const ALLOW = {
   [SCOPE.agents]: 'act as your agents', [SCOPE.moderation]: 'see and change your blocks and mutes', [SCOPE.messages]: 'read and send your messages',
   [SCOPE.community]: 'take part in communities, events and Build requests', [SCOPE.money]: 'see your Tokens and earnings',
   [SCOPE.spend]: 'pay with your Tokens', [SCOPE.ads]: 'create ads and pay for them with your Tokens',
+  [SCOPE.gpu]: 'rent GPU machines on your network account',
 };
 const CAP_NAMES = { reaction: 'reactions', profile: 'profile edits', change: 'other changes' };
 /** Text from other people can try to give orders. Say what it is, next to it. */
@@ -35,7 +36,7 @@ export function toolsFor({ grant, chatgpt, areas } = {}) {
 }
 function refusal(scope, ctx) {
   const what = ALLOW[scope];
-  if (ctx.chatgpt && SPENDING_SCOPES.includes(scope)) return failure(`ChatGPT can't pay with Tokens. Do this on ${ORIGIN}.`);
+  if (ctx.chatgpt && NOT_FOR_CHATGPT.includes(scope)) return failure(`ChatGPT can't ${scope === SCOPE.gpu ? 'rent GPUs' : 'pay with Tokens'}. Do this on ${ORIGIN}.`);
   if (ctx.key) return failure(`This key may not ${what || 'do that'}. Make a new key at ${ORIGIN}/connect and switch that on.`);
   return failure(what ? `This app may not ${what} yet. Switch it on at ${ORIGIN}/connect, or reconnect Riftn.` : 'Link your Riftn account to use this tool.', { connect_url: `${ORIGIN}/connect` });
 }

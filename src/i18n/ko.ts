@@ -951,8 +951,6 @@ export const ko = {
     moreB6Desc: '귀하를 대신하여 행동하는 상담원을 배치하고, 질문이 있는 도우미에게 바로 연락할 수 있는 신속한 표면을 배치하십시오.',
     moreB7: '채용 정보:',
     moreB7Desc: '별도의 채용 사이트가 아닌 앱에 나열된 Riftn 팀에서 역할 열기.',
-    moreB8: '경품 추첨:',
-    moreB8Desc: 'Riftn는 2022년 $ 1,000,000 홈 경품 추첨 이후 경품 추첨을 진행했습니다. 현재 경품 추첨은 riftn.com/raffle에서 진행됩니다.',
     articlesTitle: '게시글',
     miniAppsB4Desc: '각 앱은 검증됨, 검토되지 않음 또는 개발자 미리보기로 표시되므로 무엇을 열었는지 알 수 있습니다.',
     tocArticles: '게시글',

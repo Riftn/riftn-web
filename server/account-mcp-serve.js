@@ -1,4 +1,4 @@
-import { INTERNAL, ORIGIN, PRICE_INPUTS, SCOPES, SPENDING_SCOPES, VERSION, accountTools, json, originOf, readText, withoutPaying } from './account-mcp-kit.js';
+import { INTERNAL, ORIGIN, PRICE_INPUTS, SCOPES, NOT_FOR_CHATGPT, VERSION, accountTools, json, originOf, readText, withoutPaying } from './account-mcp-kit.js';
 import { NeedsAnswer, callAccountTool, missingScope, resourceMetadata, toolsFor } from './account-mcp-call.js';
 import { complete, getPrompt, instructions, listPrompts, listResources, listTemplates, readResource } from './account-mcp-guide.js';
 
@@ -74,7 +74,7 @@ export async function serveMcp(request, { state, fetcher, ip, areas, later = wor
 
   // Who is calling, and may they call this often? One question to the store.
   const call = rpc.method === 'tools/call', path = areas ? url.pathname : '';
-  const everything = () => (chatgpt ? SCOPES.filter(s => !SPENDING_SCOPES.includes(s)) : SCOPES).join(' ');
+  const everything = () => (chatgpt ? SCOPES.filter(s => !NOT_FOR_CHATGPT.includes(s)) : SCOPES).join(' ');
   let grant = null, limited = false;
   if (authorization || call || rpc.method === 'resources/read' || rpc.method === 'completion/complete') {
     try { ({ grant, limited } = await state('begin', { authorization, ip, call: true })); }

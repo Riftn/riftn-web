@@ -470,6 +470,12 @@ describe('URL-space redirects', () => {
     }
   });
 
+  it('sends the retired prize draws page to the arcade', async () => {
+    for (const ua of [GOOGLEBOT, CHROME]) for (const path of ['/raffle', '/app/raffle']) {
+      expect(await get(path, ua), path).toMatchObject({ status: 301, location: 'https://riftn.com/arcade' });
+    }
+  });
+
   it('lowercases docs and blog paths', async () => {
     expect(await get('/Docs')).toMatchObject({ status: 301, location: 'https://riftn.com/docs' });
     expect(await get('/DOCS/FAQ')).toMatchObject({ status: 301, location: 'https://riftn.com/docs/faq' });

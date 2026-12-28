@@ -1,9 +1,8 @@
 /**
  * Riftn Subscription Contract
  * ===========================
- * Creator subscription plans, on chain. Creators list a plan with
- * `createPlan`; subscribers no longer buy through this contract — checkout is
- * a DHB transfer into Riftn custody (see useBuyPlan in hooks/use-subscriptions).
+ * Where creators used to list plans, now only read. Plans are published on the
+ * server and paid in Tokens (see hooks/use-subscriptions).
  *
  * **Duration is whole months, 0–12, and 0 means lifetime.** Anything else
  * reverts with "Duration should be between 0 to 12 (0 for lifetime)". n months
@@ -11,12 +10,8 @@
  */
 
 import { Interface } from 'ethers';
-import {
-  writeContractAA,
-  readContractAll,
-  switchChain,
-} from './aa-utils';
-import { toWei, getChainConfig } from './dhb-token';
+import { readContractAll } from './aa-utils';
+import { getChainConfig } from './dhb-token';
 import type { ChainId } from '@/components/app/ChainSelector';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import {
@@ -93,56 +88,4 @@ export async function readOnChainPlan(
     console.warn('[Subscription] durationData read failed:', err);
     return null;
   }
-}
-
-// ── Writes ──
-
-export interface PublishPlanParams {
-  /** The plan id from our API — the same number both sides key on. */
-  planId: string | number;
-  duration: number;
-  title: string;
-  description?: string;
-  /** Human-readable amount in the plan's payment token, e.g. 10 USDT. */
-  price: number;
-  chainId: ChainId;
-  token: string;
-  decimals: number;
-}
-
-/**
- * List a plan on chain so it can be bought.
- *
- * The contract stores plans at `durationData[creator][duration]`, so calling
- * this twice at the same duration overwrites the earlier listing rather than
- * adding one — which is why the API only allows one plan per duration.
- */
-export async function publishPlanOnChain(
-  params: PublishPlanParams,
-): Promise<{ hash: string; confirmed: Promise<string> }> {
-  const months = normaliseDuration(params.duration);
-  if (months === null) {
-    throw new Error(_translateCopy("copy.906f81627a6a", { defaultValue: "Plan duration must be between 0 and 12 months (0 = lifetime)" }));
-  }
-
-  const contract = getSubscriptionContract(params.chainId);
-  await switchChain(params.chainId);
-
-  const result = await writeContractAA(
-    contract,
-    subscriptionInterface,
-    'createPlan',
-    [
-      BigInt(params.planId),
-      BigInt(months),
-      params.title,
-      params.description || '',
-      toWei(params.price, params.decimals),
-      true,
-      params.token,
-    ],
-    { context: 'publish subscription plan', chainId: params.chainId },
-  );
-
-  return { hash: result.hash, confirmed: result.wait(1).then((r) => r.hash) };
 }

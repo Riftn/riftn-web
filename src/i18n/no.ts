@@ -953,8 +953,6 @@ export const no = {
     moreB6Desc: 'Implementer agenter som handler på dine vegne, og gi en rask plattform for å komme direkte til assistenten med et spørsmål.',
     moreB7: 'Karriere:',
     moreB7Desc: 'Ledige stillinger i Riftn-teamet, oppført i appen i stedet for på et separat karrierenettsted.',
-    moreB8: 'Premieutdelinger:',
-    moreB8Desc: 'Riftn har holdt trekninger med premie siden hjemmelotteriet på 1 000 000 dollar i 2022. De nåværende trekningene finner du på riftn.com/raffle.',
     accountsB5Desc: 'Alle som blir med havner i katalogen for nye medlemmer og bærer en ny medlemsbrikke ved siden av navnet sitt de første tretti dagene, slik at fellesskapet kan oppdage og ønske dem velkommen. Nye medlemmer tilbys også en valgfri guidet gjennomgang, som kan åpnes igjen senere fra Innstillinger.',
     altExplore: 'Utforsk-siden, søker etter personer, innlegg og medier på tvers av Riftn',
     labelScheduleLive: 'Planlegg en scene eller strømming:',

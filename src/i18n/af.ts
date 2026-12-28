@@ -711,8 +711,6 @@ export const af = {
     moreB6Desc: 'Beheer bewakers wat vir jou handel en ’n vraag-oppervlak vir om regstreeks na die assistent met ’n vraag te gaan.',
     moreB7: 'Karriere:',
     moreB7Desc: 'Oop posisies by die Riftn-span, gelys in die app eerder as op ’n afsonderlike karrierewebwerf.',
-    moreB8: 'Prijsloterye:',
-    moreB8Desc: 'Riftn het loteryes sedert die $1,000,000 huislotery in 2022 gehou; die huidige een is lewendig op riftn.com/raffle.',
     badgeNone: 'Geen Badge',
     badgeCrab: 'Krab Badge',
     badgeLobster: 'Spookkrab Badge',

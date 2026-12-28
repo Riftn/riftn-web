@@ -955,8 +955,6 @@ export const fi = {
     moreB6Desc: 'Ota käyttöön edustajia, jotka toimivat puolestasi, ja nopea pinta päästä suoraan avustajan kysymykseen.',
     moreB7: 'Työpaikat:',
     moreB7Desc: 'Avaa roolit Riftn-tiimissä, joka on listattu sovelluksessa eikä erillisellä urasivustolla.',
-    moreB8: 'Palkintoarvonnat:',
-    moreB8Desc: 'Riftn on järjestänyt palkintojen arvontoja vuonna 2022 pidetystä 1 000 000 $: n kotiarvonnasta lähtien. Nykyiset arvonnat järjestetään osoitteessa riftn.com/raffle.',
     labelScheduleLive: 'Ajoita lava tai suoratoisto:',
     uploadScheduleLive: 'Lavat ja suoratoistot voi ajoittaa samasta julkaisutyökalusta, jota käytät postaamiseen, joten ilmoitus, jakokortti ja muistutukset hoituvat yhdellä kertaa.',
     profileB7: 'Aloitusvälilehtesi:',

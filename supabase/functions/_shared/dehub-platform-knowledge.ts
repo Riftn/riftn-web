@@ -93,7 +93,7 @@ Every path below is a real page on riftn.com. When you tell someone where to go,
 - /packs — emoji, sticker and GIF packs: add other people's, or make your own if you hold a badge.
 - /affiliate — your referral link, your referrals, and what you have earned.
 - /ads — promote a post.
-- /launchpad, /raffle, /events, /premium (Riftn Extra) — launches, raffles, ticketed events and premium membership.
+- /launchpad, /events, /premium (Riftn Extra) — launches, ticketed events and premium membership.
 - /assistant — this assistant, full screen, with conversation history and voice chat (tap the ball to talk).
 - /creator, /creator/flow, /prompt, /pricing — Creator Studio: AI image, video, voice, music and 3D, and its plans.
 - /builder, /apps — build and host a mini app just by describing it to the assistant, and browse the mini apps people made.

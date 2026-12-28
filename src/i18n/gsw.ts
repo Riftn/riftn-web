@@ -901,8 +901,6 @@ export const gsw = {
     moreB6Desc: 'Deploy Agents, die für dich handeln, und eine Eingabefläche, um direkt mit dem Assistenten zu kommunizieren.',
     moreB7: 'Berufsmöglichkeiten:',
     moreB7Desc: 'Aktuelle Stellen bei der Riftn-Mannschaft, die in der App und nicht auf einer separaten Karriere-Website aufgeführt sind.',
-    moreB8: 'Prize Draws:',
-    moreB8Desc: 'Riftn hat seit dem $1,000,000-Haus-Los in 2022 Gewinnspiele veranstaltet; die aktuellen findest du auf [riftn.com/raffle](riftn.com/raffle).',
     accountsDesc2: 'Einer Person kann mehrere Identitäten aus der gleichen Browser-Sitzung ausführen. Die Profile werden in Einstellungen → Profil verwaltet: Hinzufügen eines Kontos, zwischen ihnen wechseln und Riftn wechselt die ganze Sitzung – Wallet, Feed, Nachrichten und Benachrichtigungen – in einem Schritt. Das Hinzufügen eines Profils meldet Sie nicht aus dem aus, auf dem Sie sich befinden, und ein nicht abgeschlossener Wechsel geht zurück zu dem, wo Sie waren. Die Anzahl der Profile, die Sie in der Liste abstellen können, hängt von Ihrem Stake-Badge ab.',
     accountsB3: 'Bestehende Wallet:',
     accountsB4Desc: 'Halten Sie mehrere Konten nebeneinander in Einstellungen → Profil und wechseln Sie ohne auszuloggen und wieder einzuloggen. Ihre Badge-Stufe bestimmt, wie viele Sie halten können.',

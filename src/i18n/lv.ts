@@ -955,8 +955,6 @@ export const lv = {
     moreB6Desc: 'Izvietojiet aģentus, kas darbojas jūsu vārdā, un ātru virsmu, lai nokļūtu tieši pie asistenta ar jautājumu.',
     moreB7: 'Karjera:',
     moreB7Desc: 'Atveriet Riftn komandas lomas, kas norādītas lietotnē, nevis atsevišķā karjeras vietnē.',
-    moreB8: 'Balvu izlozes:',
-    moreB8Desc: 'Riftn ir rīkojis balvu izlozes kopš 1 000 000 $ izlozes mājās 2022. gadā; pašreizējās izlozes notiek vietnē riftn.com/raffle.',
     labelScheduleLive: 'Ieplānojiet skatuvi vai straumi:',
     uploadScheduleLive: 'Skatuves un tiešraides var ieplānot no tā paša redaktora, kurā veidojat ierakstus, tāpēc paziņojums, kopīgošanas karte un atgādinājumi tiek iestatīti vienā solī.',
     profileB7: 'Jūsu galvenā cilne:',

@@ -30,10 +30,11 @@ const IN_APP = [
   ['Mint a post', '/app/profile', 'Open the post in Riftn to mint it.'],
   ['Token launches', '/launchpad'], ['Work and bounties', '/app/work'], ['Mini-app Builder', '/builder'], ['Arcade', '/arcade'],
   ['Password, 2FA, data export and deleting the account', '/app/settings', 'Security settings are only changed by the person in the app.'],
+  ['Connecting a GPU network or Unreal Engine access', '/gpu', 'Keys are only typed in by the person on that page, never in a chat.'],
   ['Make a new agent', '/app/agents', 'Create agents and set what they do by themselves.'],
 ];
 /** ChatGPT apps may not send people to a shop for digital things. */
-const NOT_IN_CHATGPT = ['/buy', '/app/wallet', '/app/profile', '/launchpad', '/app/work'];
+const NOT_IN_CHATGPT = ['/gpu', '/buy', '/app/wallet', '/app/profile', '/launchpad', '/app/work'];
 
 inArea('help');
 tool('riftn_features', 'Find what you can do in Riftn', 'List the tools by area, or pass `find` with a few words ("schedule a post", "find a community") to get the tools that fit. Also lists what is only possible in the app, with links.', {
@@ -68,8 +69,10 @@ const PROMPTS = [
   ask('run_an_ad', 'Run an ad', 'Turn a post into an ad, with the price first.', [['goal', 'What the ad should do', true], ['budget', 'The most you want to spend']], a => `Help me run a Riftn ad. Goal: ${a.goal}.${a.budget ? ` Most I want to spend: ${a.budget}.` : ''} Suggest which of my posts would work best, how much a day and for how long, and show me the full price in Tokens. Pay only after I say yes.`),
   ask('write_a_book', 'Write a book on Riftn', 'Plan, write and publish a book or a series, chapter by chapter.', [['idea', 'What the book is about', true]], a => `Help me write a book on Riftn about: ${a.idea}. Start with a title, a one-paragraph blurb and a chapter list for me to approve. Then write one chapter at a time and save each as a draft. Publish only when I say so.`),
   ask('find_my_people', 'Find my people', 'People and communities worth following.', [['interest', 'What you are into', true]], a => `Find people, communities and events on Riftn for someone into: ${a.interest}. Read a few of their posts first, then give me the best five with one line on why. Follow or join only the ones I pick.`),
+  ask('make_an_unreal_game', 'Make an Unreal game', 'Build an Unreal Engine game on a rented GPU, with nothing to install.', [['idea', 'What the game is about', true], ['budget', 'The most you want to spend, in dollars']], a => `Help me make an Unreal Engine game on Riftn: ${a.idea}. First check with riftn_gpu that a network and my Unreal access are connected, and send me to ${ORIGIN}/gpu if not. Show me the three cheapest offers and the total for the hours you need.${a.budget ? ` Most I want to spend: $${a.budget}.` : ''} Rent only after I say yes. Then make the project, build it, show me a picture, and improve it with me. Stop the machine when we are done.`),
 ];
-export const listPrompts = ctx => PROMPTS.filter(p => !(ctx.chatgpt && p.name === 'run_an_ad')).map(({ write, ...p }) => p);
+const PAID_PROMPTS = ['run_an_ad', 'make_an_unreal_game'];
+export const listPrompts = ctx => PROMPTS.filter(p => !(ctx.chatgpt && PAID_PROMPTS.includes(p.name))).map(({ write, ...p }) => p);
 export function getPrompt(name, args = {}) {
   const prompt = PROMPTS.find(p => p.name === name);
   if (!prompt) return { error: 'Unknown prompt.' };

@@ -739,8 +739,6 @@ export const ro = {
     moreB6Desc: 'Trimite agenți care acționează în numele tău și o suprafață promptă pentru a ajunge direct la asistent cu o întrebare.',
     moreB7: 'Cariere:',
     moreB7Desc: 'Roluri deschise în echipa Riftn, listate în aplicație, mai degrabă decât pe un site separat de cariere.',
-    moreB8: 'Extrageri de premii:',
-    moreB8Desc: 'Riftn organizează extrageri de premii de la tombola de acasă de 1.000.000 $ din 2022; cele actuale sunt disponibile pe riftn.com/raffle.',
     badgeCrab: 'Insigna de crab',
     badgeLobster: 'Insigna de homar fantomă',
     badgePiranha: 'Insigna Piranha',

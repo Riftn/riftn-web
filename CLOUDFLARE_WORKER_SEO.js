@@ -234,11 +234,11 @@ const OG_CARD_ROUTES = new Set([
   'connect', 'connect/chatgpt', 'connect/claude', 'communities',
   'stages', 'guide', 'build', 'pricing', 'depin',
   'builder', 'creator', 'editor', 'feedbuilder', 'work',
-  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'moderation', 'botcheck', 'share', 'jackpot',
+  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'gpu', 'moderation', 'botcheck', 'share', 'jackpot',
   'top-100', 'music', 'tv', 'cinema',
   'glossary', 'agents', 'assistant',
   'creators', 'jobs', 'apk', 'download', 'square', 'admin-manual',
-  'raffle', 'stake', 'usernames', 'nfts',
+  'stake', 'usernames', 'nfts',
   'arcade', 'arcade/kings-gambit', 'arcade/claude-of-duty', 'arcade/jungle-trail',
   'arcade/street-slayer',
   'arcade/trenchstar', 'arcade/love-lock-bridge',
@@ -1290,12 +1290,12 @@ const SECTION_PAGES = {
 <li><a href="${APP_URL}/feedbuilder">Riftn Feed Builder</a></li>
 <li><a href="${APP_URL}/music/binary-metal">Binary Metal: Text to Metal Riff</a></li>
 <li><a href="${APP_URL}/podcasters">Bring your podcast to Riftn</a></li>
+<li><a href="${APP_URL}/gpu">Make Unreal games without installing anything</a></li>
 <li><a href="${APP_URL}/moderation">Decentralized moderation</a></li>
 <li><a href="${APP_URL}/botcheck">Engagement checker for X accounts</a></li>
 <li><a href="${APP_URL}/share">Share to Riftn button for websites</a></li>
 <li><a href="${APP_URL}/christmasjackpot">The Christmas Jackpot</a></li>
 <li><a href="${APP_URL}/tv-app">Riftn on your TV</a></li>
-<li><a href="${APP_URL}/raffle">Riftn Prize Draws</a></li>
 <li><a href="${APP_URL}/nftmarket">Riftn NFT Market</a></li>
 <li><a href="${APP_URL}/accounts">Riftn Account Marketplace</a></li>
 <li><a href="${APP_URL}/dex">Riftn DEX</a></li>
@@ -2045,7 +2045,7 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
     title: 'DAO Treasury: Fund Riftn and Earn a Say',
     description: 'The Riftn DAO treasury: one wallet anyone can send tokens to. See its live balance, who has contributed, and the share of the pool each contributor holds when the DAO decides how it is spent.',
     heading: 'Riftn DAO Treasury',
-    bodyHtml: `<p>The DAO treasury is a single wallet that anyone can send tokens to, from inside the app or from any exchange or wallet. Its balance and every contribution are read straight from the Base and BNB chains, so nothing on this page depends on a database.</p>
+    bodyHtml: `<p>The DAO treasury is one pool that anyone can add tokens to from their Riftn balance. The page shows what it holds and who contributed. Contributions made on the Base and BNB chains before tokens moved in-app still count.</p>
 <p>Each contributor holds a share of the pool equal to what they put in. That share is the weight their vote carries when the DAO decides how the treasury is spent, see <a href="${APP_URL}/governance">governance</a> for the proposals.</p>`,
   },
   'governance': {
@@ -2146,6 +2146,25 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
 <h2>Use your own button</h2>
 <p>Point any button or link at this address. On phones it opens the Riftn app if it is installed.</p>
 <p><code>https://riftn.com/share?url=…&amp;text=…&amp;title=…</code></p>`,
+  },
+  // Rent a GPU and make Unreal games. Copy mirrors en.json gpuPage, which
+  // GpuPage.tsx renders.
+  'gpu': {
+    title: "Rent a GPU and make Unreal Engine games in your browser | Riftn",
+    description: "Make Unreal Engine games with nothing to install. Rent a GPU by the hour with your own network account and build your game from Riftn or your AI.",
+    heading: "Make Unreal games with nothing to install",
+    bodyHtml: `<p>Rent a GPU by the hour. It loads Unreal Engine, builds your game and sends you the files.</p>
+<h2>How it works</h2>
+<ol><li><strong>Connect a GPU network</strong><br>Vast.ai, RunPod or Akash. You pay the network in dollars from your own account. Riftn adds no fee.</li>
+<li><strong>Connect Unreal Engine</strong><br>Epic gives the engine free to people who link GitHub to their Epic account. Your machine loads it with your access.</li>
+<li><strong>Rent and build</strong><br>Pick a GPU and the hours. Make a project, build it, see a picture and download a Linux version of your game.</li></ol>
+<h2>Let your AI build it</h2>
+<p>Connect Claude, Cursor or another app to Riftn and switch on GPUs. Then say what game you want.</p>
+<h2>Free pictures</h2>
+<p>Concept art and textures, drawn free by volunteers with AI Horde. It can take a while. Pictures are shared publicly with AI Horde.</p>
+<p>Unreal is a trademark of Epic Games. Riftn is not affiliated with Epic Games.</p>
+<p><a href="${APP_URL}/gpu">Rent a GPU</a></p>
+<p><a href="${APP_URL}/connect">Connect your AI</a></p>`,
   },
   // The podcast partner kit. Copy mirrors en.json podcastersPage, which
   // PodcastersPage.tsx renders.
@@ -2282,18 +2301,6 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
 <h2>Rates are variable</h2>
 <p>The rate depends on total staked supply and on platform revenue for the period. There is no fixed APY, no minimum return and no guarantee, and staking carries the ordinary risks of holding a volatile asset.</p>`,
   },
-  'raffle': {
-    title: 'Prize Draws: Win tokens, Hardware and NFTs on Riftn',
-    description: 'Riftn prize draws hand out tokens, hardware and NFT prizes to the community. Entries are earned by taking part, and every winner is drawn on-chain.',
-    heading: 'Riftn Prize Draws',
-    bodyHtml: `<p>Prize draws are Riftn's recurring community raffles. Each draw opens with a stated prize, a stated closing time and a stated entry route, then picks its winner from the entry list on-chain, so the result can be checked by anyone.</p>
-<h2>Earning entries</h2>
-<p>Entries come from taking part rather than from paying to play. Posting, staking tokens, playing arcade titles and joining stages all count towards a draw when it names them. Some draws also accept a token ticket; where they do, the ticket price and the per-wallet cap are published with the draw.</p>
-<h2>How a winner is picked</h2>
-<p>When a draw closes the entry list is snapshotted and the winning index is drawn from an on-chain source of randomness. The transaction, the snapshot and the winning entry are published together, so nobody has to take the result on trust.</p>
-<h2>Claiming a prize</h2>
-<p>Winners are notified in-app and have 14 days to claim. Token prizes settle to the winner's Riftn wallet on Base; physical prizes are arranged with the team directly. Draws are void where local law prohibits them, and Riftn staff are not eligible.</p>`,
-  },
   // Frozen input for the versioned locale catalog. The live directory uses
   // jobsDirectoryCopy in buildMarketingHtml and localizePage.
   'jobs': {
@@ -2341,7 +2348,7 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
     heading: 'Bring a whole profile over',
     bodyHtml: `<p>Paste a channel or profile address and Riftn lists its public uploads. Choose what to bring across, retitle anything you want to read differently, and pay once for the batch, then close the tab while it runs.</p>
 <h2>One payment, not one per video</h2>
-<p>The whole batch is priced before it starts and every video is cheaper than the one before it. Anything already on your profile is skipped and never charged twice, and a video that cannot be imported has its share credited back toward the next migration.</p>
+<p>The whole batch is priced before it starts and every video costs the same. Anything already on your profile is skipped and never charged twice, and a video that cannot be imported has its share credited back toward the next migration.</p>
 <h2>Edit before it publishes</h2>
 <p>Each video in the picker carries its own title and description, so a back catalogue does not have to arrive worded the way another platform worded it. What you review is what publishes, hours later, when the job reaches it.</p>
 <h2>Not just YouTube</h2>
@@ -5831,6 +5838,9 @@ const SPA_REDIRECTS = {
   // The bridge is gone (App.tsx redirects it the same way).
   '/bridge': '/buy',
   '/app/bridge': '/buy',
+  // Prize draws are gone (App.tsx redirects it the same way).
+  '/raffle': '/arcade',
+  '/app/raffle': '/arcade',
   '/mcp': '/connect',
   '/app/mcp': '/connect',
   // Short address for the developer hub (App.tsx redirects it the same way).
@@ -9070,7 +9080,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
     stream: '/videos',
     'beta-stream': '/videos',
     dapps: '/build',
-    raffle: '/raffle',
+    raffle: '/arcade',
   };
   // Apex paths from the pre-Angular dehub.net site with no dehub.io twin. The
   // path-preserving 301 dropped each one on the /:username catch-all: six of
@@ -9086,7 +9096,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
     '/swap': '/docs/token/where-to-buy',
     '/careers': '/jobs',
     '/tournaments': '/arcade',
-    '/prize-draw': '/raffle',
+    '/prize-draw': '/arcade',
     '/ppv': '/videos',
     // Old dApp landers still linked from third-party listings. /stream goes
     // where the stream subdomain and /web/stream already go; /prediction was
@@ -9191,6 +9201,23 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
     if (!keep && fetchMode === null) {
       return new Response(null, { status: 301, headers: { Location: `https://riftn.com${url.pathname}${url.search}`, 'Cache-Control': 'public, max-age=3600' } });
     }
+  }
+
+  // "Copy code" in our sign-in emails. Ahead of the www redirect because the
+  // emails link to www: the Android app claims every riftn.com link and would
+  // open instead. The code sits after the #, so it never reaches us, and the
+  // policy lets the page run its own script and contact nobody.
+  const copyCodePage = /^\/auth\/copy-code(\.html|\.js)?$/.exec(url.pathname);
+  if (copyCodePage) {
+    const file = copyCodePage[1] === '.js' ? '/auth/copy-code.js' : '/auth/copy-code';
+    const resp = await env.ASSETS.fetch(new Request(new URL(file, url), request));
+    const out = new Response(resp.body, resp);
+    out.headers.set('X-Robots-Tag', 'noindex, nofollow');
+    out.headers.set('Referrer-Policy', 'no-referrer');
+    out.headers.set('X-Frame-Options', 'DENY');
+    out.headers.delete('Content-Security-Policy-Report-Only');
+    out.headers.set('Content-Security-Policy', "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+    return out;
   }
 
   if (aliasHost === 'www.dehub.io' || aliasHost === 'www.riftn.com' || aliasHost === 'dehub.net' || aliasHost.endsWith('.dehub.net')) {

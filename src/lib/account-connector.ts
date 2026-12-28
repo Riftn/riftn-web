@@ -61,11 +61,12 @@ export const PERMISSIONS = [
   { scope: 'dehub:agents', key: 'Agents', title: 'Act as your agents' },
   { scope: 'dehub:money', key: 'Money', title: 'See your Tokens and earnings' },
   { scope: 'dehub:messages', key: 'Messages', title: 'Read and send messages' },
+  { scope: 'dehub:gpu', key: 'Gpu', title: 'Rent GPUs on your network account' },
   { scope: 'dehub:spend', key: 'Spend', title: 'Pay with your Tokens' },
   { scope: 'dehub:ads', key: 'Ads', title: 'Run ads with your Tokens' },
 ] as const;
 /** The ones worth naming next to a linked app: acting for others, private chats and paying. */
-const NAMED = ['dehub:agents', 'dehub:messages', ...SPENDING];
+const NAMED = ['dehub:agents', 'dehub:messages', 'dehub:gpu', ...SPENDING];
 export const namedPermissions = (scopes: string[]) => PERMISSIONS.filter(({ scope }) => NAMED.includes(scope) && scopes.includes(scope));
 
 export function useConnector() {

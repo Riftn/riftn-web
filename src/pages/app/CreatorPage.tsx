@@ -217,7 +217,6 @@ function CreatorLogoMenu({ active, onPick, onPricing, onEditor, onHome }: {
           <button type="button" role="menuitem" onClick={pick(onPricing)} className={cn(row, 'text-white/85 hover:bg-white/[0.05]')}>
             <Tag className="h-[18px] w-[18px] shrink-0 opacity-90" aria-hidden="true" />
             <span className="min-w-0 flex-1 truncate">{t('creator.pricing')}</span>
-            <span className="shrink-0 rounded-lg bg-white/10 px-2 py-1 text-[11px] font-semibold leading-none">{t('creator.thirtyOff')}</span>
             <ChevronRight className="h-4 w-4 shrink-0 opacity-40" aria-hidden="true" />
           </button>
           <button type="button" role="menuitem" onClick={pick(onEditor)} className={cn(row, 'text-white/85 hover:bg-white/[0.05]')}>

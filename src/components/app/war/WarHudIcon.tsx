@@ -30,6 +30,7 @@ import MessageSquare from "@/components/ui/cut-icons/messages";
 import Bell from "@/components/ui/cut-icons/alerts";
 import MessageEnvelope from "@/components/ui/cut-icons/message-envelope";
 import Mic from "@/components/ui/cut-icons/mic";
+import Cpu from "@/components/ui/cut-icons/cpu";
 import Settings from "@/components/ui/cut-icons/settings";
 import User from "@/components/ui/cut-icons/profile";
 
@@ -132,7 +133,7 @@ export type ThemeIconKey =
   | 'governance' | 'trophy' | 'notifications' | 'settings' | 'stages'
   | 'assistant' | 'lock' | 'profile' | 'arcade' | 'stores' | 'bounties'
   | 'events' | 'stats' | 'ads' | 'command' | 'email' | 'accounts'
-  | 'usernames' | 'tv' | 'superpowers' | 'boost' | 'dao' | 'debates' | 'moderation' | 'podcasters' | 'staking' | 'bridge' | 'buy' | 'nfts' | 'nftmarket' | 'market' | 'wallet' | 'files' | 'books' | 'jackpot' | 'botcheck' | 'share'
+  | 'usernames' | 'tv' | 'superpowers' | 'boost' | 'dao' | 'debates' | 'moderation' | 'podcasters' | 'staking' | 'bridge' | 'buy' | 'nfts' | 'nftmarket' | 'market' | 'wallet' | 'files' | 'books' | 'jackpot' | 'botcheck' | 'share' | 'gpu'
   | 'second-wind' | 'comment-anchor' | 'trend-jacker' | 'timeline-bomber'
   | 'signal-flare' | 'flak-jacket' | 'precision-strike' | 'harpoon'
   | 'team-up' | 'front-row' | 'deep-current';
@@ -203,7 +204,7 @@ const SYSTEM_REFRESHED_KEYS = new Set<ThemeIconKey>([
   'trophy', 'notifications', 'settings', 'stages', 'assistant', 'lock', 'profile',
   'arcade', 'stores', 'bounties', 'events', 'stats', 'ads', 'command',
   'email', 'accounts', 'usernames', 'tv', 'superpowers', 'boost',
-  'dao', 'debates', 'moderation', 'podcasters', 'staking', 'bridge', 'buy', 'nfts', 'nftmarket', 'market', 'wallet', 'files', 'books', 'jackpot', 'botcheck', 'share',
+  'dao', 'debates', 'moderation', 'podcasters', 'staking', 'bridge', 'buy', 'nfts', 'nftmarket', 'market', 'wallet', 'files', 'books', 'jackpot', 'botcheck', 'share', 'gpu',
   'second-wind', 'comment-anchor', 'trend-jacker', 'timeline-bomber',
   'signal-flare', 'flak-jacket', 'precision-strike', 'harpoon',
   'team-up', 'front-row', 'deep-current',
@@ -285,13 +286,14 @@ const THEME_KEY_GLYPHS: Record<ThemeIconKey, LucideIcon> = {
   jackpot: Gift,
   botcheck: UserSearch,
   share: Forward,
+  gpu: Cpu,
 };
 
 /** Colourful's own glossy pack (one colour per menu group). Keys it lacks use System's. */
 const COLOURFUL_KEYS = new Set<string>([
   'accounts', 'ads', 'arcade', 'assistant', 'audio', 'bookmarks', 'botcheck', 'bounties', 'bridge',
   'buy', 'careers', 'command', 'communities', 'dao', 'debates', 'email', 'events',
-  'features', 'fractions', 'glossary', 'governance', 'home', 'images', 'live', 'lock',
+  'features', 'fractions', 'glossary', 'governance', 'gpu', 'home', 'images', 'live', 'lock',
   'market', 'messages', 'moderation', 'nftmarket', 'nfts', 'notifications', 'paint', 'pinned', 'podcasters', 'posts', 'profile', 'search',
   'settings', 'share', 'stages', 'staking', 'stats', 'stores', 'subscriptions', 'superpowers', 'trophy',
   'tv', 'usernames', 'videos', 'wallet', 'wand',

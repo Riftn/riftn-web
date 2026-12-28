@@ -1,4 +1,4 @@
-import { API, DAILY_LIMITS, DEFAULT_TOKEN_LIMIT, INTERNAL, MCP_ORIGINS, ORIGIN, SCOPE, SCOPES, SENSITIVE_SCOPES, SPENDING_SCOPES, TOKEN_LIMITS, areasOf, clientIp, hash, isChatGpt, json, originOf, pkce, random, readJson, readText, resourceOf, verifySession } from './account-mcp-kit.js';
+import { API, DAILY_LIMITS, DEFAULT_TOKEN_LIMIT, INTERNAL, MCP_ORIGINS, ORIGIN, SCOPE, SCOPES, NOT_FOR_CHATGPT, SENSITIVE_SCOPES, SPENDING_SCOPES, TOKEN_LIMITS, areasOf, clientIp, hash, isChatGpt, json, originOf, pkce, random, readJson, readText, resourceOf, verifySession } from './account-mcp-kit.js';
 import { runPayment } from './account-mcp-pay.js';
 
 const MINUTE = 60000, HOUR = 60 * MINUTE, DAY = 24 * HOUR;
@@ -65,7 +65,7 @@ const resourceOk = (value, origin) => {
 const TRUSTED_HOSTS = ['claude.ai', 'claude.com', 'chatgpt.com', 'openai.com', 'vscode.dev', 'cursor.com', 'cursor.sh', 'mistral.ai', 'perplexity.ai', 'riftn.com', 'dehub.io'];
 const isTrusted = value => { const u = new URL(value); return u.protocol === 'https:' && TRUSTED_HOSTS.some(host => u.hostname === host || u.hostname.endsWith(`.${host}`)); };
 /** Switched on when the connect screen opens. Messages and paying stay off unless an app we know, or one on the person's computer, asked for something specific. */
-const suggested = ({ scopes, trusted, redirect }) => (trusted || !redirect.startsWith('https:')) && scopes.length < SCOPES.length - SPENDING_SCOPES.length ? scopes : scopes.filter(s => !SENSITIVE_SCOPES.includes(s));
+const suggested = ({ scopes, trusted, redirect }) => (trusted || !redirect.startsWith('https:')) && scopes.length < SCOPES.length - NOT_FOR_CHATGPT.length ? scopes : scopes.filter(s => !SENSITIVE_SCOPES.includes(s));
 const tokenLimit = value => TOKEN_LIMITS.includes(Number(value)) ? Number(value) : DEFAULT_TOKEN_LIMIT;
 const scopeList = value => [...new Set(String(value || '').split(' ').filter(Boolean))];
 
@@ -414,7 +414,7 @@ export class AccountMcpAuth {
       if (!resourceOk(asked, origin)) return oauthError(`The resource must be ${resourceOf(url)}.`, 'invalid_target');
       const wanted = scopeList(url.searchParams.get('scope') || SCOPES.join(' ')).filter(s => s !== 'offline_access');
       if (!wanted.length || wanted.some(s => !SCOPES.includes(s))) return oauthError('Unsupported permission requested.', 'invalid_scope');
-      const chatgpt = isChatGpt(redirect), scopes = chatgpt ? wanted.filter(s => !SPENDING_SCOPES.includes(s)) : wanted;
+      const chatgpt = isChatGpt(redirect), scopes = chatgpt ? wanted.filter(s => !NOT_FOR_CHATGPT.includes(s)) : wanted;
       if (!scopes.length) return oauthError('This app cannot ask for that permission.', 'invalid_scope');
       if (this.registered(clientId)) await this.put(`client:${clientId}`, { redirects: client.redirects, name: client.name }, CLIENT_TTL);
       const pending = random();
@@ -515,7 +515,7 @@ export class AccountMcpAuth {
       const grant = await this.get(`grant:${input.id}`);
       if (grant?.wallet !== wallet) return oauthError('That app is no longer connected.', 'invalid_request', 404);
       if (!Array.isArray(input.scopes) || !input.scopes.length || input.scopes.some(s => !SCOPES.includes(s))) return oauthError('Leave at least one permission on, or disconnect the app.', 'invalid_scope');
-      if (grant.chatgpt && input.scopes.some(s => SPENDING_SCOPES.includes(s))) return oauthError('ChatGPT can\'t pay with Tokens.', 'invalid_scope');
+      if (grant.chatgpt && input.scopes.some(s => NOT_FOR_CHATGPT.includes(s))) return oauthError('ChatGPT can\'t pay with Tokens or rent GPUs.', 'invalid_scope');
       const scopes = SCOPES.filter(s => input.scopes.includes(s));
       // An app may still name everything it was first given when it renews. That keeps working and gives nothing back.
       const linked = SCOPES.filter(s => (grant.linked || grant.scopes).includes(s) || scopes.includes(s));
