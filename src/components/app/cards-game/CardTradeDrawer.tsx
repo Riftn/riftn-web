@@ -92,7 +92,7 @@ export function CardTradeDrawer({ want, owner, ownerName, onClose }: CardTradeDr
         {want && (
           <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-3 pt-1">
             <div className="flex flex-col gap-1.5">
-              <span className="px-1 text-xs font-medium text-zinc-400">{t('cards.youGive', { defaultValue: 'You give' })}</span>
+              <span className="text-xs font-medium text-zinc-400">{t('cards.youGive', { defaultValue: 'You give' })}</span>
               {give ? (
                 <TradingCard {...give} count={1} />
               ) : (
@@ -103,7 +103,7 @@ export function CardTradeDrawer({ want, owner, ownerName, onClose }: CardTradeDr
             </div>
             <ArrowLeftRight className="h-5 w-5 shrink-0 text-white/60" aria-hidden />
             <div className="flex flex-col gap-1.5">
-              <span className="truncate px-1 text-xs font-medium text-zinc-400">
+              <span className="truncate text-xs font-medium text-zinc-400">
                 {t('cards.youGet', { defaultValue: 'You get' })}
               </span>
               <TradingCard {...want} count={1} />
@@ -112,13 +112,13 @@ export function CardTradeDrawer({ want, owner, ownerName, onClose }: CardTradeDr
         )}
 
         <div className="flex flex-col gap-2 pt-5">
-          <span className="px-1 text-xs font-medium text-zinc-400">{t('cards.yourCards', { defaultValue: 'Your cards' })}</span>
+          <span className="text-xs font-medium text-zinc-400">{t('cards.yourCards', { defaultValue: 'Your cards' })}</span>
           {isLoading ? (
             <PageRowsLoading rows={3} className="py-3" />
           ) : isError && !mine ? (
             <LoadFailed onRetry={refetch} />
           ) : tradeable.length === 0 ? (
-            <p className="px-1 py-4 text-sm text-zinc-400">
+            <p className="py-4 text-sm text-zinc-400">
               {t('cards.noneToTrade', { defaultValue: 'You have no cards to trade yet. Buy a fraction on the market to get your first card.' })}
             </p>
           ) : (

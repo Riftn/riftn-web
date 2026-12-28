@@ -81,7 +81,6 @@ export default function CompanyCareersPage() {
         backFallback="/jobs"
         icon="careers"
         title={title}
-        subtitle={ours && t('careers.subtitle')}
         actions={name && <ShowAction label={t('careers.share', 'Share')} onClick={() => setShareOpen(true)}><Share2 /></ShowAction>}
       >
         {ours && <RiftnRoles />}

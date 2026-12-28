@@ -322,7 +322,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
             {/* Targeting, only for the power that needs it. */}
             {active?.targeting === 'account' && (
               <div className="flex flex-col gap-1.5">
-                <label className="text-[12px] text-zinc-400 px-1">
+                <label className="text-[12px] text-zinc-400">
                   {t('superpowers.aimAtAccount')}
                 </label>
                 <Input
@@ -336,7 +336,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
 
             {active?.targeting === 'tiers' && (
               <div className="flex flex-col gap-1.5">
-                <label className="text-[12px] text-zinc-400 px-1">
+                <label className="text-[12px] text-zinc-400">
                   {t('superpowers.aimAtTiers')}
                 </label>
                 <div className="flex flex-wrap gap-1.5">
@@ -371,7 +371,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
                 more often, so what is bought is a window plus a share of voice
                 — never sole possession of the top of the feed. */}
             {chosen !== 'signal_flare' && (
-              <p className="text-[12px] text-zinc-500 px-1">{t('superpowers.shareOfVoice')}</p>
+              <p className="text-[12px] text-zinc-500">{t('superpowers.shareOfVoice')}</p>
             )}
 
             <Button

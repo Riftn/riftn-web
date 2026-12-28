@@ -1,10 +1,10 @@
 /* Showroom pages (Stores, Ads, Careers). Ink comes from the page's text colour,
    so light themes carry through; only the large picture keeps white words. */
-.show-page { max-width: 80rem; margin-inline: auto; padding: 0 12px 7rem; }
+.show-page { max-width: 80rem; margin-inline: auto; padding: 0 16px 7rem; }
 .show-muted { font-size: 13px; line-height: 1.4; opacity: 0.78; }
 .show-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 
-.show-hero { position: relative; height: min(430px, 62svh); min-height: 340px; margin-inline: -12px; overflow: hidden; color: #fff; background: #16181d; isolation: isolate; touch-action: pan-y; }
+.show-hero { position: relative; height: min(430px, 62svh); min-height: 340px; margin-inline: -16px; overflow: hidden; color: #fff; background: #16181d; isolation: isolate; touch-action: pan-y; }
 .show-slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity 500ms ease-out, visibility 500ms; }
 .show-slide[data-on] { opacity: 1; visibility: visible; }
 .show-cover, .show-cover > *, .show-glow { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -34,7 +34,7 @@
 .show-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .show-heading h2, .show-head { min-width: 0; font-size: 17px; font-weight: 700; line-height: 1.3; letter-spacing: -0.3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .show-heading a { flex: none; font-size: 13px; font-weight: 600; opacity: 0.8; }
-.show-shelf { display: grid; grid-auto-flow: column; grid-auto-columns: 158px; gap: 12px; margin-inline: -12px; padding-inline: 12px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 12px; scrollbar-width: none; }
+.show-shelf { display: grid; grid-auto-flow: column; grid-auto-columns: 158px; gap: 12px; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 16px; scrollbar-width: none; }
 .show-shelf::-webkit-scrollbar { display: none; }
 .show-shelf > * { scroll-snap-align: start; }
 .show-shelf[data-wide] { grid-auto-columns: 250px; }
@@ -52,7 +52,6 @@
 .show-tile .show-muted { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 @media (min-width: 1024px) {
-  .show-page { padding-inline: 16px; }
   .show-body { gap: 26px; }
   .show-hero { height: 440px; margin-inline: 0; border-radius: 16px; }
   .show-picture { inset: 0 0 0 auto; width: 56%; height: 100%; object-position: 50% 40%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 34%); mask-image: linear-gradient(90deg, transparent, #000 34%); }

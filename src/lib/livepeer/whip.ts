@@ -555,7 +555,8 @@ export async function publishToWhip({
         // keepalive lets the DELETE outlive a page being closed, so shutting
         // the tab ends the stream instead of stranding it until Livepeer's own
         // ingest timeout fires.
-        await fetch(resourceUrl, { method: 'DELETE', keepalive: true });
+        // The camera is let go only after this, so it gets a short wait.
+        await fetch(resourceUrl, { method: 'DELETE', keepalive: true, signal: AbortSignal.timeout?.(4_000) });
         logger.info('WHIP session deleted');
       } catch (e) {
         // The stream still ends server-side once ingest stops; this is tidiness.

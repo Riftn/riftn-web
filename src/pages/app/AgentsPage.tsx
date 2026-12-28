@@ -302,10 +302,8 @@ export default function AgentsPage() {
       <PageIsland back icon="assistant" title={t('agents.title')} />
 
       <PageBody>
-        {/* Header with docs link */}
+        {/* Docs links */}
         <PageSection>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm leading-relaxed text-white">{t('agents.description')}</p>
           <div className="flex flex-wrap items-center gap-4">
             <a
               href="/connect"
@@ -321,7 +319,6 @@ export default function AgentsPage() {
               {t('agents.apiDocs')}
             </a>
           </div>
-        </div>
         </PageSection>
 
         <AgentWorkspacePanel wallet={walletAddress} />
@@ -384,14 +381,16 @@ export default function AgentsPage() {
             </CardContent>
           </Card>
         ) : (
-          <Button
-            onClick={() => setIsCreating(true)}
-            disabled={!!atCapacity}
-            className="w-full bg-white/5 border border-white/10 hover:bg-white/10 text-white"
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            {t('agents.createNew')}
-          </Button>
+          <div className="[html:is([data-theme=system],[data-theme=immersive])_&]:px-4 lg:[html:is([data-theme=system],[data-theme=immersive])_&]:px-3">
+            <Button
+              onClick={() => setIsCreating(true)}
+              disabled={!!atCapacity}
+              className="w-full bg-white/5 border border-white/10 hover:bg-white/10 text-white"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              {t('agents.createNew')}
+            </Button>
+          </div>
         )}
 
         {/* Agents list */}

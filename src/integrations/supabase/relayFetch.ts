@@ -25,10 +25,18 @@ export const RELAY_STICKY_MS = 10 * 60 * 1000;
 /**
  * Time-to-headers ceiling for a direct attempt that could still be replayed.
  * Blocked networks often black-hole the connection rather than refuse it, and
- * the browser's own connect timeout can run to minutes. Only applied where a
- * replay follows, so a slow upload or RPC is never cut off.
+ * the browser's own connect timeout can run to minutes.
  */
 export const DIRECT_ATTEMPT_TIMEOUT_MS = 20_000;
+/**
+ * The same ceiling where no replay follows: a write, or a second route. Past it
+ * the request fails like any other network failure, so the screen that is
+ * waiting on it can say so. Edge functions are stopped by the platform after
+ * 150 s, so theirs only catches a dead connection. File uploads have none: how
+ * long they take depends on the file.
+ */
+export const LAST_ATTEMPT_TIMEOUT_MS = 30_000;
+export const FUNCTION_TIMEOUT_MS = 180_000;
 const STICKY_STORAGE_KEY = 'dehub.sbRelayUntil';
 
 const RELAY_OWN_ORIGIN_HOSTS = new Set(['dehub.io', 'www.dehub.io', 'staging.dehub.io', 'riftn.com', 'www.riftn.com']);
@@ -97,6 +105,13 @@ function isReplaySafe(method: string, url: URL, input: FetchInput, init?: Reques
   if (!bodyOk) return false;
   if (method === 'GET' || method === 'HEAD') return true;
   return method === 'POST' && url.pathname === '/auth/v1/token';
+}
+
+function isFileUpload(method: string, url: URL, init?: RequestInit): boolean {
+  if (method === 'GET' || method === 'HEAD') return false;
+  if (url.pathname.startsWith('/storage/')) return true;
+  const body = init?.body;
+  return body != null && typeof body !== 'string' && !(typeof URLSearchParams !== 'undefined' && body instanceof URLSearchParams);
 }
 
 function sessionStore(): Storage | null {
@@ -175,7 +190,9 @@ export function createSupabaseRelayFetch(options: RelayFetchOptions = {}): Fetch
     const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
     const safe = isReplaySafe(method, url, input, init);
     const signal = init?.signal ?? (input instanceof Request ? input.signal : undefined) ?? undefined;
-    const timeout = safe ? DIRECT_ATTEMPT_TIMEOUT_MS : null;
+    const isFunction = url.pathname.startsWith('/functions/');
+    const lastTimeout = isFileUpload(method, url, init) ? null : isFunction ? FUNCTION_TIMEOUT_MS : LAST_ATTEMPT_TIMEOUT_MS;
+    const timeout = safe ? DIRECT_ATTEMPT_TIMEOUT_MS : lastTimeout;
 
     if (Date.now() < readSticky()) {
       try {
@@ -184,7 +201,7 @@ export function createSupabaseRelayFetch(options: RelayFetchOptions = {}): Fetch
         if (!safe || signal?.aborted) throw error;
         // The relay failed too; a read can still try the direct route, and
         // if that answers, direct is back.
-        const response = await attempt(direct, input, init, signal, null);
+        const response = await attempt(direct, input, init, signal, lastTimeout);
         writeSticky(0);
         return response;
       }
@@ -195,9 +212,11 @@ export function createSupabaseRelayFetch(options: RelayFetchOptions = {}): Fetch
     } catch (error) {
       // The caller cancelled: not a route failure.
       if (signal?.aborted) throw error;
+      // A function that takes too long says nothing about the route.
+      if (!safe && isFunction && (error as Error)?.name === 'TimeoutError') throw error;
       writeSticky(Date.now() + RELAY_STICKY_MS);
       if (!safe) throw error;
-      return attempt(relay, input, init, signal, null);
+      return attempt(relay, input, init, signal, lastTimeout);
     }
   };
 }

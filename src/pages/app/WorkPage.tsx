@@ -57,7 +57,6 @@ export default function WorkPage() {
         className="max-w-6xl mx-auto"
         icon="bounties"
         title={t('work.title')}
-        subtitle={t('work.subtitle')}
         actions={
           <>
             <IslandAction label={t('work.myBounties')} onClick={() => navigate('/work/history')}>

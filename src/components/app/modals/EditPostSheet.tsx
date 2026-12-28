@@ -156,7 +156,7 @@ export function EditPostSheet({
         className="absolute inset-x-0 bottom-0 top-[calc(env(safe-area-inset-top)+40px)] flex flex-col overflow-hidden rounded-t-[20px] border border-b-0 border-white/10 bg-black/60 shadow-2xl backdrop-blur-[24px]"
       >
         <div aria-hidden className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-white/25" />
-        <div className="flex h-11 shrink-0 items-center pl-4 pr-2">
+        <div className="flex h-11 shrink-0 items-center pl-3 pr-2">
           <h2 className="min-w-0 flex-1 truncate text-base font-bold text-white">{title}</h2>
           <button
             type="button"

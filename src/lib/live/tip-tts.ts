@@ -120,11 +120,9 @@ export function isTipTtsEnabled(): boolean {
   return enabled;
 }
 
-/** Cut the current reading and drop anything waiting. */
+/** Cut the viewer's current reading and drop what waits behind it. */
 export function stopTipTts(): void {
-  current = undefined;
-  queue.length = 0;
-  cutCurrent?.();
+  cancelLines(undefined);
 }
 
 function viewerLanguage(): string {

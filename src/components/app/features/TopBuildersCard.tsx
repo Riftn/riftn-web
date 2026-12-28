@@ -210,7 +210,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
     : t('features.topBuilders.join', 'Post a prompt that ships to join the board');
 
   const pinBody = pin && (
-    <div className="flex items-center gap-2.5 px-1.5">
+    <div className={cn('flex items-center gap-2.5 pr-1.5', pin.rank && 'pl-1.5')}>
       {pin.rank && <span className="w-5 shrink-0 text-center text-xs tabular-nums text-zinc-500">{pin.rank}</span>}
       <div className="min-w-0 flex-1">
         <div className="flex justify-between text-[13px] font-semibold text-white">

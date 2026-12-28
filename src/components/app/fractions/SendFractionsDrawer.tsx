@@ -186,13 +186,13 @@ export function SendFractionsDrawer({ tokenId, chainId = 8453, post, open, onOpe
         </div>
 
         {listed > 0 && sendable < held && (
-          <p className="text-xs text-zinc-500 px-1 pt-2">
+          <p className="text-xs text-zinc-500 pt-2">
             {t('fractions.giftListedNote', { count: listed, defaultValue: '{{count}} are listed for sale. Cancel the listing to send those.' })}
           </p>
         )}
 
         <div className="flex flex-col gap-2 pt-4">
-          <span className="text-zinc-500 text-xs font-medium px-1">{t('fractions.giftTo', 'To')}</span>
+          <span className="text-zinc-500 text-xs font-medium">{t('fractions.giftTo', 'To')}</span>
           {to ? (
             <div className="rounded-xl border border-white/10 bg-white/5">
               <PersonRow
@@ -223,7 +223,7 @@ export function SendFractionsDrawer({ tokenId, chainId = 8453, post, open, onOpe
                   ))}
                 </div>
               ) : query.trim().replace(/^@/, '').length >= 2 && !searching ? (
-                <p className="text-zinc-500 text-sm px-1">{t('fractions.giftNoOne', 'No one found')}</p>
+                <p className="text-zinc-500 text-sm">{t('fractions.giftNoOne', 'No one found')}</p>
               ) : null}
             </>
           )}
