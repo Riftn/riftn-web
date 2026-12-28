@@ -102,7 +102,7 @@ export function resolveQuotedPostMedia(post: DeHubNFT) {
   return { hasVideo, hasImage, thumbnailUrl, fallbackUrl, isLive, imageCount: resolvedImageUrls?.length ?? 0, gated, isPPV, rating: post.isOwner ? undefined : post.contentRating };
 }
 
-interface QuotedPostMediaProps { post: DeHubNFT; className?: string; prominent?: boolean; overlay?: React.ReactNode }
+interface QuotedPostMediaProps { post: DeHubNFT; className?: string; prominent?: boolean; /** A small square beside the words. */ tile?: boolean; overlay?: React.ReactNode }
 
 /** The media block of an embedded post — thumbnail, play glyph, image count, gate. */
 export function QuotedPostMedia(props: QuotedPostMediaProps) {
@@ -116,7 +116,7 @@ function MatureQuotedPostMedia(props: QuotedPostMediaProps) {
   return <QuotedMedia {...props} mature={useMatureCover()('mature')} />;
 }
 
-function QuotedMedia({ post, className, prominent = false, overlay, mature }: QuotedPostMediaProps & { mature: boolean }) {
+function QuotedMedia({ post, className, prominent = false, tile = false, overlay, mature }: QuotedPostMediaProps & { mature: boolean }) {
   const { t: _copy } = _useCopy();
   const { hasVideo, hasImage, thumbnailUrl: firstUrl, fallbackUrl, isLive, imageCount, gated, isPPV } = resolveQuotedPostMedia(post);
   const covered = mature && !gated;
@@ -132,13 +132,15 @@ function QuotedMedia({ post, className, prominent = false, overlay, mature }: Qu
   // pictures all failed is dropped the same way.
   if (!thumbnailUrl && !hasVideo) return null;
   const showPlay = !covered && (hasVideo || isLive);
+  const gateLabel = isPPV ? _copy("copy.48e072480fc5", { defaultValue: "Pay-per-view content" }) : _copy("copy.e8315b2fde86", { defaultValue: "Locked content" });
+  const GateIcon = isPPV ? Ticket : Lock;
   const photoRatio = showPhoto && thumbnailUrl
     ? hintedImageRatio(thumbnailUrl) ?? (loadedPhoto?.url === thumbnailUrl ? loadedPhoto.ratio : 1)
     : undefined;
   const srcSet = showPhoto && thumbnailUrl === preferredUrl ? cdnImageSrcSet(thumbnailUrl, [640, 1080, 1440]) : undefined;
   return (
     <div
-      className={`relative w-full overflow-hidden ${showPhoto ? 'max-h-[420px]' : 'aspect-video max-h-[200px] bg-zinc-900 sm:max-h-[240px]'} ${className || ''}`}
+      className={`relative overflow-hidden ${tile ? 'size-[88px] shrink-0 rounded-lg bg-zinc-900' : showPhoto ? 'w-full max-h-[420px]' : 'w-full aspect-video max-h-[200px] bg-zinc-900 sm:max-h-[240px]'} ${className || ''}`}
       style={{ aspectRatio: photoRatio }}
     >
       {showPhoto && thumbnailUrl && (
@@ -166,23 +168,25 @@ function QuotedMedia({ post, className, prominent = false, overlay, mature }: Qu
       )}
       {gated && (
         <div data-keep-dark="" className="absolute inset-0 flex flex-col items-center justify-center bg-black/40">
-          <div className="w-10 h-10 rounded-xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] flex items-center justify-center border border-white/10 mb-1.5">
-            {isPPV ? <Ticket className="w-5 h-5 text-white" /> : <Lock className="w-5 h-5 text-white" />}
-          </div>
-          <p className="text-white font-semibold text-xs">
-            {isPPV ? _copy("copy.48e072480fc5", { defaultValue: "Pay-per-view content" }) : _copy("copy.e8315b2fde86", { defaultValue: "Locked content" })}
-          </p>
+          {tile ? <GateIcon role="img" aria-label={gateLabel} className="h-5 w-5 text-white" /> : (
+            <>
+              <div className="w-10 h-10 rounded-xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] flex items-center justify-center border border-white/10 mb-1.5">
+                <GateIcon className="w-5 h-5 text-white" />
+              </div>
+              <p className="text-white font-semibold text-xs">{gateLabel}</p>
+            </>
+          )}
         </div>
       )}
       {!gated && showPlay && (
         <div className="absolute inset-0 flex items-center justify-center">
           <span data-on-media className="flex items-center justify-center text-white">
-            <MediaControlIcon icon={Play} size={28} />
+            <MediaControlIcon icon={Play} size={tile ? 22 : 28} />
           </span>
         </div>
       )}
       {!gated && !covered && hasImage && imageCount > 1 && (
-        <div data-on-media className="absolute top-2 right-2 px-1 py-0.5 flex items-center gap-1">
+        <div data-on-media className={`absolute flex items-center gap-1 px-1 py-0.5 ${tile ? 'right-0.5 top-0.5' : 'right-2 top-2'}`}>
           <MediaControlIcon icon={Images} size={14} />
           <span data-media-label className="text-xs text-white font-semibold">{formatCount(imageCount)}</span>
         </div>
@@ -236,6 +240,8 @@ function QuotedPollPreview({ tokenId }: { tokenId: number }) {
 interface QuotedPostEmbedProps {
   quotedPost: DeHubNFT;
   compact?: boolean;
+  /** Shared into a chat, the post is the message: it keeps its full picture. */
+  full?: boolean;
   className?: string;
   /**
    * The quote this embed sits in. Given, the quoted post's author sees a
@@ -254,11 +260,13 @@ export function RemovedQuoteNotice({ className }: { className?: string }) {
   );
 }
 
-export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, className, quoteTokenId, compact = false }: QuotedPostEmbedProps) {
+export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, className, quoteTokenId, compact = false, full = false }: QuotedPostEmbedProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const isMobile = useIsMobile();
+  // A quote is short: a small picture beside the words, so the next post is close.
+  const small = !compact && !full;
   const { shortsEnabled } = useShortsEnabled();
   const { walletAddress } = useAuth();
   const [removed, setRemoved] = useState(false);
@@ -335,7 +343,7 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
   const content = stripSoundtrackTag(quotedPost.description || '') || quotedPost.name || '';
   // Like a feed card: on the media the song is a capsule on its bottom-left
   // corner, and while it plays its player docks under the media instead.
-  const soundOnMedia = !!soundUrl && (!!quotedMedia.thumbnailUrl || quotedMedia.hasVideo);
+  const soundOnMedia = !small && !!soundUrl && (!!quotedMedia.thumbnailUrl || quotedMedia.hasVideo);
   const soundOpen = sound.playing || sound.loading;
   const songControl = (layout: 'overlay' | 'bar' | 'inline') => soundUrl ? (
     <SoundtrackControl title={soundtrack.soundtrackTitle} creator={soundtrack.soundtrackCreator} url={soundUrl} {...sound} layout={layout} />
@@ -396,19 +404,25 @@ export const QuotedPostEmbed = memo(function QuotedPostEmbed({ quotedPost, class
           )}
         </div>
 
-        {/* Text content */}
-        {quotedPost.articleBody && <span className="mb-1 block text-xs font-semibold text-white/60">{_copy("copy.29d94922512b", { defaultValue: "Article" })}</span>}
-        {quotedPost.articleBody && quotedPost.name?.trim() && <h3 className="text-lg font-semibold text-white">{quotedPost.name}</h3>}
-        {content && (
-          <p className={`text-base leading-6 text-foreground whitespace-pre-wrap break-words${compact ? ' line-clamp-3' : ''}`}>{content}</p>
-        )}
+        <div className={small ? 'flex gap-3' : 'contents'}>
+          {small && <QuotedPostMedia post={quotedPost} tile />}
+          <div className={small ? 'min-w-0 flex-1' : 'contents'}>
+            {quotedPost.articleBody && <span className="mb-1 block text-xs font-semibold text-white/60">{_copy("copy.29d94922512b", { defaultValue: "Article" })}</span>}
+            {quotedPost.articleBody && quotedPost.name?.trim() && <h3 className={small ? 'line-clamp-2 text-[15px] font-semibold leading-5 text-white' : 'text-lg font-semibold text-white'}>{quotedPost.name}</h3>}
+            {content && (
+              <p className={small
+                ? `text-[14px] leading-[21px] text-foreground break-words ${quotedPost.articleBody ? 'line-clamp-2' : quotedMedia.thumbnailUrl || quotedMedia.hasVideo ? 'line-clamp-4' : 'line-clamp-6'}`
+                : `text-base leading-6 text-foreground whitespace-pre-wrap break-words${compact ? ' line-clamp-3' : ''}`}>{content}</p>
+            )}
+          </div>
+        </div>
 
-        {soundUrl && !soundOnMedia && <div className="mt-2 flex" data-no-navigate>{songControl('inline')}</div>}
+        {soundUrl && !soundOnMedia && <div className={small && soundOpen ? 'mt-2' : 'mt-2 flex'} data-no-navigate>{songControl(small && soundOpen ? 'bar' : 'inline')}</div>}
 
         {/* Poll attached to the quoted post */}
         <QuotedPollPreview tokenId={Number(quotedPost.tokenId) || 0} />
       </div>
-      <QuotedPostMedia post={quotedPost} prominent={!compact} className={compact ? "!max-h-36" : undefined} overlay={soundOnMedia && !soundOpen ? songControl('overlay') : undefined} />
+      {!small && <QuotedPostMedia post={quotedPost} prominent={!compact} className={compact ? "!max-h-36" : undefined} overlay={soundOnMedia && !soundOpen ? songControl('overlay') : undefined} />}
       {soundOnMedia && soundOpen && <div className="p-3" data-no-navigate>{songControl('bar')}</div>}
     </div>
   );

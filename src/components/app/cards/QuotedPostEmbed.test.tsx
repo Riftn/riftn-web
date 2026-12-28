@@ -51,3 +51,17 @@ it('hides a song tag the API cut short and still shows the song', () => {
   expect(document.body.textContent).not.toContain('audius.co');
   expect(screen.getByRole('button', { name: /Str8 MissiLLz Mix/ })).toBeTruthy();
 });
+
+it('puts a small picture beside the words, and keeps the full one in chats', () => {
+  const post = {
+    tokenId: 10361, postType: 'feed-images', description: 'Two hundred', imageUrls: ['feed-images/a.jpg'],
+    minterUser: { username: 'mike', displayName: 'Michael' },
+  } as unknown as DeHubNFT;
+  const tile = () => document.querySelector('.size-\\[88px\\]');
+  const small = render(<QuotedPostEmbed quotedPost={post} />);
+  expect(tile()).toBeTruthy();
+  expect(document.querySelectorAll('img[src*="a.jpg"]')).toHaveLength(1);
+  small.unmount();
+  render(<QuotedPostEmbed quotedPost={post} full />);
+  expect(tile()).toBeNull();
+});

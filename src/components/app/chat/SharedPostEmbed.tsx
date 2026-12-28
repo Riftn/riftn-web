@@ -51,7 +51,7 @@ export function SharedPostEmbed({ tokenId, className, fullWidth = false, fallbac
 
   return (
     <div className={widthClass}>
-      <QuotedPostEmbed quotedPost={post} className={className} />
+      <QuotedPostEmbed quotedPost={post} full className={className} />
     </div>
   );
 }
