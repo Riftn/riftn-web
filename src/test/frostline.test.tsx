@@ -15,7 +15,7 @@ vi.mock('@/components/app/arcade/ArcadeLeaderboard', () => ({ ArcadeLeaderboard:
 vi.mock('@/components/app/arcade/street/world', () => ({
   openStreet: (_host: unknown, _places: unknown, _start: number, _still: boolean, events: StreetEvents) => {
     events.at(0);
-    events.ready();
+    events.ready({});
     return { enter: () => events.enter(0), close: vi.fn(), repaint: vi.fn(), hold: vi.fn() };
   },
 }));

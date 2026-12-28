@@ -286,6 +286,7 @@ export function ProfileHeader({
     enabled: !!isViewingOwnProfile,
     address: apiProfile?.walletAddress ?? profile.walletAddress,
     tier: badgeTier,
+    settled: !!apiProfile,
   });
   useEffect(() => {
     if (!ceremony) return;

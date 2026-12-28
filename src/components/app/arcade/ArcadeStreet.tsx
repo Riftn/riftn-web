@@ -21,7 +21,7 @@ import { FindOnStreet } from './ArcadeFinder';
 import { StreetStill } from './ArcadeNight';
 import { StreetPad } from './StreetPad';
 import { SQUARE, type ArcadePlace } from './arcade-places';
-import { chooseMotion, HOME, remember, remembered, streetStill, wantsMotion } from './arcade-view';
+import { chooseMotion, HOME, remember, remembered, soon, streetStill, wantsMotion } from './arcade-view';
 import { carry } from './street/portal';
 import { openStreet, type Street, type Way } from './street/world';
 import './arcade-street.css';
@@ -42,7 +42,7 @@ interface ArcadeStreetProps {
   onBack?: () => void;
   /** Through the big portal at the start of the street. */
   onHome: () => void;
-  onReady?: () => void;
+  onReady?: (took: Record<string, number>) => void;
   /** Set inside the app, which opens games and people on its own screens. */
   open?: (what: 'game' | 'person', place: ArcadePlace, href: string) => void;
   /** "Make a game" and its menu. */
@@ -96,16 +96,18 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
   useEffect(() => {
     let gone = false;
     setReady(false);
-    const now = () => latest.current.places;
+    const now = () => latest.current.places, began = performance.now();
     // Signs are painted, so their letters have to be here first.
-    void Promise.all(['600 40px Manrope', '700 40px Manrope', '400 40px Manrope'].map((face) => document.fonts?.load(face))).catch(() => undefined).then(() => {
+    void soon(Promise.all(['600 40px Manrope', '700 40px Manrope', '400 40px Manrope'].map((face) => document.fonts?.load(face))), 1500).then(() => {
       if (gone || !host.current) return;
+      const lettered = performance.now();
+      let built = 0;
       try {
         street.current = openStreet(host.current, now(), now().findIndex((place) => place.id === remembered()), still, {
           at: (index) => { setAt(index); if (index !== null && index >= 0) remember(now()[index]?.id ?? ''); },
           enter: (index, picture) => { if (picture) act.current.arrive(picture); if (index === HOME) act.current.onHome(); else act.current.go(now()[index]); },
           maker: (index) => act.current.visit(now()[index]),
-          ready: () => { setReady(true); latest.current.onReady?.(); },
+          ready: (took) => { setReady(true); latest.current.onReady?.({ fonts_ms: Math.round(lettered - began), build_ms: Math.round(built - lettered), ...took }); },
           failed: () => {
             const now = performance.now(), again = now - lostAt.current > 10_000;
             lostAt.current = now;
@@ -115,6 +117,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
             rebuild();
           },
         }, latest.current.home);
+        built = performance.now();
       } catch { latest.current.onFailed(); }
     });
     return () => { gone = true; street.current?.close(); street.current = null; };

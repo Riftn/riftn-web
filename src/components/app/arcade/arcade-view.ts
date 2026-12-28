@@ -47,3 +47,6 @@ export const smallArt = (art: string) => /^\/arcade\/[\w-]+\.(?:webp|jpg)$/.test
 
 /** The portal behind you where you come in, as an index of the street: the games count from 0, -1 is the start. */
 export const HOME = -2;
+
+/** Done, or given up on for now: whatever is late still comes in afterwards. */
+export const soon = (work: Promise<unknown>, ms: number) => Promise.race([work.catch(() => undefined), new Promise((done) => { setTimeout(done, ms); })]);

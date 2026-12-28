@@ -24,6 +24,7 @@
 import { useContext, useMemo } from 'react';
 import { AuthContext } from '@/contexts/AuthContext';
 import { preferLiveBalance, useSelfBadge } from '@/hooks/use-self-badge-balance';
+import { settleWeight } from '@/lib/known-weight';
 import { engagementWeight, NO_BADGE_ENGAGEMENT_WEIGHT } from '@/lib/engagement-weight';
 
 export function useEngagementWeight(): number {
@@ -35,9 +36,10 @@ export function useEngagementWeight(): number {
   const balance = preferLiveBalance(auth?.user?.badgeBalance, self.balance);
   const username = auth?.user?.username ?? null;
   const lock = self.lock;
+  const address = auth?.user?.address ?? null;
 
   return useMemo(() => {
     if (!auth?.isAuthenticated) return NO_BADGE_ENGAGEMENT_WEIGHT;
-    return engagementWeight(balance, username, { lock });
-  }, [auth?.isAuthenticated, balance, username, lock]);
+    return settleWeight(address, engagementWeight(balance, username, { lock }));
+  }, [auth?.isAuthenticated, address, balance, username, lock]);
 }

@@ -4,6 +4,13 @@ import { breakFollowRun, noteFollow } from '@/lib/follow-all-streak';
 import type { DeHubUser, DeHubNFT } from './types';
 import type { BadgeLock } from '@/lib/staking-badges';
 import type { PostReaction, ReactionCounts } from '@/lib/reactions';
+import { rememberAppliedWeight } from '@/lib/known-weight';
+
+/** The weight in a vote answer, on the answer itself or inside `result`. */
+const appliedWeight = (response: unknown) => {
+  const answer = response as { weight?: unknown; result?: { weight?: unknown } } | null;
+  return answer?.weight ?? answer?.result?.weight;
+};
 
 export interface VoteResponse {
   success: boolean;
@@ -426,6 +433,7 @@ export async function voteOnPost(params: {
     },
     requiresAuth: true,
   });
+  rememberAppliedWeight(appliedWeight(response));
   if (response && typeof response === 'object' && 'result' in response && typeof response.result === 'object') {
     return response.result;
   }
@@ -455,6 +463,7 @@ export async function reactToPost(params: {
     },
     requiresAuth: true,
   });
+  rememberAppliedWeight(appliedWeight(response));
   if (response && typeof response === 'object' && 'result' in response && typeof response.result === 'object') {
     return response.result as ReactionResponse;
   }

@@ -4,7 +4,7 @@ type Keep = <T extends { dispose: () => void }>(resource: T) => T;
 
 /** One indexed mesh shared by all the machines. Each turned part has a
  * different finish, but the glass, chrome and rubber share one draw call. */
-export function controls(keep: Keep, height: number) {
+export function controls(keep: Keep, height: number, small: boolean) {
   const positions: number[] = [], normals: number[] = [], tones: number[] = [], indices: number[] = [];
   const rubber = 0, chrome = 1, lacquer = 2, led = 3, graphite = 4;
   const add = (part: THREE.BufferGeometry, tint: number, finish: number) => {
@@ -18,11 +18,11 @@ export function controls(keep: Keep, height: number) {
     if (part.index) for (let i = 0; i < part.index.count; i++) indices.push(offset + part.index.getX(i));
     part.dispose();
   };
-  const slope = .345;
+  const slope = .345, round = small ? 20 : 48;
   const mount = (x: number, z: number) => {
     const y = height - (z - .6) * Math.tan(slope);
     return (profile: [number, number][], colour: number, finish: number) => {
-      const mesh = new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r, h)), 48);
+      const mesh = new THREE.LatheGeometry(profile.map(([r, h]) => new THREE.Vector2(r, h)), round);
       add(mesh.rotateX(slope).translate(x, y, z), colour, finish);
     };
   };
@@ -31,9 +31,9 @@ export function controls(keep: Keep, height: number) {
   stick([[.78,-.03],[.78,.02],[.72,.09],[.56,.105],[.15,.1]], 0x0e0e16, rubber);
   stick([[.765,.023],[.765,.045],[.735,.072],[.725,.07]], 0xffd69a, chrome);
   stick([[.55,.1],[.51,.145],[.41,.15],[.4,.175],[.35,.206],[.23,.215],[.2,.26],[.12,.26]], 0x171424, rubber);
-  add(new THREE.CylinderGeometry(.118, .125, .94, 40).translate(-3.04, height + .6, .76), 0xe7ebff, chrome);
-  add(new THREE.CylinderGeometry(.185, .16, .12, 40).translate(-3.04, height + .9, .76), 0x241322, chrome);
-  add(new THREE.SphereGeometry(.485, 48, 28).translate(-3.04, height + 1.36, .76), 0xef0020, lacquer);
+  add(new THREE.CylinderGeometry(.118, .125, .94, round).translate(-3.04, height + .6, .76), 0xe7ebff, chrome);
+  add(new THREE.CylinderGeometry(.185, .16, .12, round).translate(-3.04, height + .9, .76), 0x241322, chrome);
+  add(new THREE.SphereGeometry(.485, round, small ? 12 : 28).translate(-3.04, height + 1.36, .76), 0xef0020, lacquer);
   [0xffae00, 0x007aff, 0xff1436].forEach((colour, i) => {
     const press = mount(.62 + i * 1.46, .97 - .16 * i);
     press([[.63,-.04],[.63,.02],[.596,.082],[.55,.1],[.3,.09]], 0x090914, rubber);

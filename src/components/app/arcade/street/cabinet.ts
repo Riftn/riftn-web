@@ -5,7 +5,7 @@ type Keep = <T extends { dispose: () => void }>(resource: T) => T;
 
 /** One shared cabinet profile. The face at z=0 below the deck is reserved for
  * the original maker plate and open portal. Units are street metres. */
-export function cabinets(keep: Keep, width: number, sill: number, screenHeight: number) {
+export function cabinets(keep: Keep, width: number, sill: number, screenHeight: number, small: boolean) {
   const half = width / 2, top = sill + screenHeight, crown = top + 2.54;
   const profile = new THREE.Shape();
   // Local profile coordinates are (depth, height).
@@ -54,19 +54,19 @@ export function cabinets(keep: Keep, width: number, sill: number, screenHeight: 
     const path = new THREE.CurvePath<THREE.Vector3>();
     const at = (i: number) => new THREE.Vector3(x, lip[i].y, lip[i].x + .03);
     for (let i = 2; i < lip.length - 1; i++) path.add(new THREE.LineCurve3(at(i - 1), at(i)));
-    add(new THREE.TubeGeometry(path, 144, .105, 10, false), 0xffffff, true, .8);
+    add(new THREE.TubeGeometry(path, small ? 64 : 144, .15, small ? 6 : 10, false), 0xffffff, true, 1);
     const stripe = new THREE.CurvePath<THREE.Vector3>();
     for (let i = 2; i < lip.length - 1; i++) {
       const tip = (k: number) => at(k).add(new THREE.Vector3(-side * .085, 0, .068));
       stripe.add(new THREE.LineCurve3(tip(i - 1), tip(i)));
     }
-    add(new THREE.TubeGeometry(stripe, 144, .016, 4, false), 0xffefd7);
+    add(new THREE.TubeGeometry(stripe, small ? 64 : 144, .016, small ? 3 : 4, false), 0xffefd7);
   }
   box(width - .4, crown - 1.5, .15, 0, (crown - 1.5) / 2, -5.29, black);
   box(width - .5, .25, 4.3, 0, crown - .18, -1.82, dark);
   box(width - .5, 2.17, 1.65, 0, top + 1.32, -.16, dark);
   for (const y of [top + .38, crown - .25]) box(width - .48, .052, .08, 0, y, .69, 0xffffff, 0, true);
-  const controlDeck = controls(keep, sill - .38);
+  const controlDeck = controls(keep, sill - .38, small);
   box(width - .48, .24, .16, 0, 3.777, 1.55, dark);
   box(width - .48, .038, .05, 0, 3.897, 1.63, metal);
   box(width - .52, .035, .04, 0, 3.673, 1.63, 0xffffff, 0, true);
@@ -92,8 +92,11 @@ export function cabinets(keep: Keep, width: number, sill: number, screenHeight: 
   for (let i = 0; i < otherUV.count; i++) otherUV.setX(i, 1 - otherUV.getX(i));
   return (group: THREE.Group, poster: THREE.Texture, id: string) => {
     const accent = keep(new THREE.MeshBasicMaterial({ vertexColors: true }));
-    const print = keep(new THREE.MeshBasicMaterial({ map: poster, color: 0xdcd9f1, side: THREE.DoubleSide }));
-    group.add(new THREE.Mesh(body, solid), new THREE.Mesh(edge, accent), controlDeck());
+    const print = keep(new THREE.MeshBasicMaterial({ map: poster, color: 0xa3a1b4, side: THREE.DoubleSide }));
+    const deck = controlDeck();
+    // Too small to be made out in the puddles of a phone.
+    deck.userData.floor = small;
+    group.add(new THREE.Mesh(body, solid), new THREE.Mesh(edge, accent), deck);
     for (const side of [-1, 1]) {
       const art = new THREE.Mesh(side < 0 ? sideArt : otherSide, print);
       art.position.x = side * (half + .004);
