@@ -1,5 +1,6 @@
 import { isReel, reelPlayerStyle, useImmersiveViewer } from '@/lib/immersive-viewer';
 import { initialOf } from '@/lib/person-name';
+import { PostShopButton } from '@/components/app/cards/PostShopButton';
 import { canQuotePost, openQuoteComposer } from '@/features/post/lib/quote-composer';
 import { canShareToMoment } from '@/lib/moment-share';
 import { canScreenshotPost, openPostShot } from '@/lib/post-shot';
@@ -2610,6 +2611,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                   )}
 
                   {/* More options button (top right instead on phones) */}
+                  {!isMobile && <PostShopButton tokenId={currentShort?.id} className={VIEWER_CONTROL} iconClassName="w-5 h-5 text-white" />}
                   {!isMobile && <button
                     onClick={() => setShareSheetOpen(true)}
                     className={VIEWER_CONTROL}
@@ -3580,6 +3582,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                   <Power className="size-5" />
                 </button>
               )}
+              <PostShopButton tokenId={currentShort?.id} className="flex h-11 w-11 items-center justify-center text-white" iconClassName="w-6 h-6 text-white [filter:var(--viewer-icon-edge)]" />
               {(side || overBar) && !phoneVideo && <button
                 onClick={handleSpeakerClick}
                 className="flex h-11 w-11 items-center justify-center text-white"

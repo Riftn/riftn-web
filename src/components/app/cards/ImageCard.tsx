@@ -73,6 +73,7 @@ import { CardHeader } from './CardHeader';
 import { useGlideOpen } from '@/lib/glide-height';
 import { FeedCaptionExpander, squeezeBlankLines } from './FeedCaptionExpander';
 import { PostHeaderBoostButton, PostHeaderOptionsButton } from './PostHeaderOptionsButton';
+import { PostShopButton } from './PostShopButton';
 import { useBoostedPost } from './boosted-post';
 import { MatureContentGate, useMatureGate } from './MatureContentGate';
 import { ContentWarningGate, useContentWarning } from './ContentWarningGate';
@@ -1326,6 +1327,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
       )}
       {/* The phone menu sits beside Recent; its drawer remains owned by this card. */}
       <div className={stage ? 'hidden' : 'flex items-center gap-1 pb-3'}>
+        <PostShopButton tokenId={postTokenId} head={{ rowGap: 4, beforeDots: !(isOwnPost || boosted) }} />
         {(isOwnPost || boosted) && (
           <PostHeaderBoostButton
             rowGap={4}

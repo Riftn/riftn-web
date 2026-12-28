@@ -6276,7 +6276,7 @@ html[data-system-tone="light"] [data-creator-page] .text-white {
   }
   /* Options (⋮) leave the media for the top right of the caption, inset like
      the left edge; the caption text stops just short of it. */
-  html[data-theme="immersive"] [data-cinematic] [data-card-head] [data-head-options] {
+  html[data-theme="immersive"] [data-cinematic] [data-card-head] :is([data-head-options], [data-head-shop]) {
     display: none !important;
   }
   html[data-theme="immersive"] [data-cinematic] [data-card-info]:has(> [data-caption-options]) {
@@ -6799,7 +6799,7 @@ html[data-theme="immersive"] [data-cinematic] [data-video-card] [data-card-head]
   html[data-theme="immersive"] [data-cinematic-first] [data-video-card] > [data-card-head]:not([data-card-head="plain"]) {
     align-items: center;
   }
-  html[data-theme="immersive"] [data-cinematic-first] [data-video-card] [data-card-head] [data-head-options] {
+  html[data-theme="immersive"] [data-cinematic-first] [data-video-card] [data-card-head] :is([data-head-options], [data-head-shop]) {
     display: flex !important;
   }
   html[data-theme="immersive"] [data-cinematic-first] [data-video-card] [data-card-info] > [data-caption-options] {
@@ -6832,6 +6832,7 @@ html body [data-video-card] [data-video-inline-tools] button {
   html[data-theme="immersive"] [data-cinematic]:not([data-cinematic-first]) [data-video-card] [data-head-boost]:not([data-boost-lit]) { display: none; }
   html[data-theme="immersive"] [data-cinematic] [data-video-card] [data-card-info] > [data-video-caption-actions] { width: auto; }
   html[data-theme="immersive"] [data-cinematic]:not([data-cinematic-first]) [data-video-card] [data-video-caption-actions][data-has-boost] + .relative { padding-right: 4rem; }
+  html[data-theme="immersive"] [data-cinematic]:not([data-cinematic-first]) [data-video-card] [data-video-caption-actions]:has(> [data-post-shop]) + .relative { padding-right: 4rem; }
 }
 
 /* Keep only the narrow seek input interactive when playback chrome fades. */
@@ -6865,6 +6866,7 @@ html body [data-video-card] [data-video-inline-tools] button {
       margin: 0.625rem 0.875rem 0;
     }
     & [data-head-options],
+    & [data-head-shop],
     & [data-head-boost] {
       display: flex !important;
     }
@@ -7067,7 +7069,7 @@ html body [data-tablet-portrait] > [data-media-full]:not(#_):not(#_) {
 [data-tablet-portrait] [data-caption-options]:not(#_):not(#_) {
   display: none !important;
 }
-[data-tablet-portrait] [data-card-head] :is([data-head-options], [data-head-boost]):not(#_):not(#_) {
+[data-tablet-portrait] [data-card-head] :is([data-head-options], [data-head-boost], [data-head-shop]):not(#_):not(#_) {
   display: flex !important;
 }
 [data-tablet-portrait] [data-caption-options] + .relative:not(#_):not(#_) {

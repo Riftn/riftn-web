@@ -88,7 +88,7 @@ export interface FractionListing {
 }
 
 // A fully reserved listing can still be active while the trade settles.
-function hasAvailableFractions(listing: FractionListing): boolean {
+export function hasAvailableFractions(listing: FractionListing): boolean {
   return listing.quantity - listing.filled_quantity > 0;
 }
 
@@ -144,6 +144,7 @@ export type MarketSort = 'newest' | 'price_asc' | 'price_desc' | 'quantity_desc'
 
 export const fractionKeys = {
   listings: (tokenId: string) => ['fraction-listings', tokenId] as const,
+  forSale: (tokenId: string) => ['fraction-for-sale', tokenId] as const,
   offers: (tokenId: string) => ['fraction-offers', tokenId] as const,
   trades: (tokenId: string) => ['fraction-trades', tokenId] as const,
   market: (sort: string, search: string, chains = '') => ['fraction-market', sort, search, chains] as const,
@@ -166,6 +167,7 @@ export function invalidateFractionQueries(
     forgetTokenHolders(tokenId);
     queryClient.invalidateQueries({ queryKey: ['token-holders', tokenId] });
     queryClient.invalidateQueries({ queryKey: fractionKeys.listings(tokenId) });
+    queryClient.invalidateQueries({ queryKey: fractionKeys.forSale(tokenId) });
     queryClient.invalidateQueries({ queryKey: fractionKeys.offers(tokenId) });
     queryClient.invalidateQueries({ queryKey: fractionKeys.trades(tokenId) });
   }
