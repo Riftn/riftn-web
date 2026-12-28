@@ -129,6 +129,7 @@ const BrandAssets = () => {
                         key={format}
                         onClick={() => handleDownload(asset.url.replace(/\.png$/, `.${format}`), asset.filename.replace(/\.png$/, `.${format}`))}
                         size="sm"
+                        variant="outline"
                         className="flex items-center gap-2"
                       >
                         <Download className="w-4 h-4" />
@@ -241,7 +242,6 @@ const BrandAssets = () => {
             <DialogContent className="sm:max-w-md">
               <DialogHeader>
                 <DialogTitle>{_copy("copy.283551a268cc", { defaultValue: "Edit & copy in Figma" })}</DialogTitle>
-                <DialogDescription>{_copy("copy.121680131671", { defaultValue: "Using Figma's free account tier, you can duplicate this file and edit as you please!" })}</DialogDescription>
               </DialogHeader>
               <div className="space-y-4">
                 <img
@@ -250,8 +250,8 @@ const BrandAssets = () => {
                   className="w-full rounded-xl border border-border"
                   loading="lazy"
                 />
-                <p className="text-sm text-muted-foreground">{_copy("copy.3e046f2c30b1", { defaultValue: "Simply right click on any file thumbnail in your recent or shared tabs then hit duplicate." })}</p>
-                <Button asChild className="w-full rounded-2xl flex items-center gap-2">
+                <DialogDescription>{_copy("copy.3e046f2c30b1", { defaultValue: "Simply right click on any file thumbnail in your recent or shared tabs then hit duplicate." })}</DialogDescription>
+                <Button asChild className="w-full gap-2">
                   <a
                     href="https://www.figma.com/design/BjnSoqSIFYXL73yz4svKLh/Dehub-SM-Template-2.0--Copy-"
                     target="_blank"

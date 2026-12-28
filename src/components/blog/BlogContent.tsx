@@ -1,14 +1,15 @@
 
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { ContentRenderer } from './content/ContentRenderer';
 import { TeamSection } from './content/TeamSection';
-import { PostSpecificSections } from './content/PostSpecificSections';
 
 interface BlogContentProps {
   content: string;
 }
 
 const BlogContent: React.FC<BlogContentProps> = ({ content }) => {
+  const { t } = useTranslation();
   const renderContent = () => {
     if (content.includes('[TEAM_SECTION_START]')) {
       const parts = content.split('[TEAM_SECTION_START]');
@@ -26,7 +27,13 @@ const BlogContent: React.FC<BlogContentProps> = ({ content }) => {
   return (
     <div className="prose prose-lg max-w-none">
       {renderContent()}
-      <PostSpecificSections content={content} />
+      {window.location.pathname.includes('transparency-hub-dhbscancom') && (
+        <p className="mt-8 font-exo">
+          <a href="https://dhbscan.com" target="_blank" rel="noopener noreferrer" className="text-royal-blue underline underline-offset-4">
+            {t('copy.9fb89dda2206', { defaultValue: 'Visit dhbscan.com' })}
+          </a>
+        </p>
+      )}
     </div>
   );
 };

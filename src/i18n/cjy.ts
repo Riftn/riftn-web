@@ -2437,7 +2437,6 @@ export const cjy = {
     subtitle: '找到关于 Riftn、咱嘞代币生态系统和平台功能嘞最常见问题嘞答案。',
     commonQuestions: '常见问题',
     stillHaveQuestions: '还有问题？',
-    stillHaveQuestionsDesc: '找不到你要嘞？咱嘞团队在这里帮忙！',
     techSupport: '技术支持',
     followUs: '关注咱',
     q1: 'Riftn 是啥？',
@@ -2519,10 +2518,7 @@ export const cjy = {
     featuredPost: '精选文章',
     minRead: '分钟阅读',
     postNotFound: '未找到博客文章',
-    postNotFoundDesc: '你找嘞博客文章不存在。',
     backToBlog: '返回博客',
-    loadFailed: '无法加载此文章。',
-    retry: '重试',
   },
   installation: {
     title: '安装',

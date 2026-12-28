@@ -2441,7 +2441,6 @@ export const mnp = {
     commonQuestions: '常见问题',
     followUs: '关注我们',
     stillHaveQuestions: '仍有疑问？',
-    stillHaveQuestionsDesc: '找不到您要查找的内容？我们的团队随时为您提供帮助！',
     subtitle: '查找有关Riftn、我们的代币生态系统和平台功能的最常见问题的答案。',
     techSupport: '技术支持',
     title: '常见问题',
@@ -2523,9 +2522,6 @@ export const mnp = {
     featuredPost: '推荐文章',
     minRead: '阅读时间：min',
     postNotFound: '博客文章未找到',
-    postNotFoundDesc: '您要查找的博客文章不存在。',
-    loadFailed: '无法加载此文章。',
-    retry: '重试',
   },
   installation: {
     packageManagerDesc: '選擇你喜歡的套件管理員來安裝 SDK：',

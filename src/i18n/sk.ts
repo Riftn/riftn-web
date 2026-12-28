@@ -2621,7 +2621,6 @@ export const sk = {
     a10: 'Riftn funguje na viacerých EVM-kompatibilných reťazcoch. Podrobnosti o sieťach nájdete v sekcii Token Most.',
     commonQuestions: 'Občianske otázky',
     stillHaveQuestions: 'Ďalej máte otázky?',
-    stillHaveQuestionsDesc: 'Nenašli ste, čo hľadáte? Naše tím je tu, aby vám pomohol!',
     techSupport: 'Technická podpora',
     followUs: 'Následujte nás',
     q11: 'Je Riftn bezpečný?',
@@ -2714,9 +2713,6 @@ export const sk = {
     featuredPost: 'Odporúčaný príspevok',
     minRead: 'min. čítania',
     postNotFound: 'Blogový príspevok sa nenašiel',
-    postNotFoundDesc: 'Blogový príspevok, ktorý hľadáte, neexistuje.',
-    loadFailed: 'Nepodarilo sa načítať tento článok.',
-    retry: 'Skúsiť znova',
   },
   tokenSecurity: {
     title: 'Bezpečnosť tokenu',

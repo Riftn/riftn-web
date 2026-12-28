@@ -2427,7 +2427,6 @@ export const yo = {
     subtitle: 'Wá ìdáhùn sí àwọn ìbéèrè tí ó wọ́pọ̀ jùlọ nípa Riftn, ètò-ayélujára àfihàn wa, àti àwọn àwòṣe pẹpẹ.',
     commonQuestions: 'Àwọn Ìbéèrè tí ó wọ́pọ̀',
     stillHaveQuestions: 'Ṣé o ṣì ní àwọn ìbéèrè?',
-    stillHaveQuestionsDesc: 'Mi ò rí ohun tí ò ń wá? Ẹgbẹ wa wá láti ràn wá lọ́wọ́!',
     techSupport: 'Atilẹyin Imọ-ẹrọ',
     followUs: 'Tẹle Wa',
     q1: 'Kí ni Riftn?',
@@ -2513,10 +2512,7 @@ export const yo = {
     featuredPost: 'Ifiweranṣẹ Ifihan',
     minRead: 'mín kà',
     postNotFound: 'A kò rí Ìfìwéránṣẹ́ Blog',
-    postNotFoundDesc: 'Ìfìwéránṣẹ́ àtẹ̀jíṣẹ́ tí ò ń wá kò sí.',
     backToBlog: 'Pada si Blog',
-    loadFailed: 'Kò lè gbe àpilẹ̀kọ yìí jáde.',
-    retry: 'Gbìyànjú míràn',
   },
   installation: {
     title: 'Fifi sori ẹrọ',

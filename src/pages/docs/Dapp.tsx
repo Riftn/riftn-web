@@ -1,5 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useIsDesktop } from '@/lib/surface-motion';
 import { badgeImage } from '@/lib/staking-badges';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
 import BadgeFlowchart from '../../components/BadgeFlowchart';
@@ -8,6 +10,7 @@ import PostingAllowanceChart from '../../components/PostingAllowanceChart';
 // Folded in from their former standalone pages (/docs/depin, /docs/e2e-encryption,
 // /docs/ai-toolkits) so the whole dApp lives on one page. Those slugs now redirect
 // to the matching anchor below.
+import { ScrollTable } from '@/components/docs/ScrollTable';
 import DePIN from './DePIN';
 import E2EEncryption from './E2EEncryption';
 import AIToolkits from './AIToolkits';
@@ -52,7 +55,7 @@ const GuideSection = ({ id, title, paras, bullets = [] }: { id: string; title: s
       <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t(title)}</h2>
       {paras.map(p => <p key={p} className="text-foreground/80 leading-relaxed mb-4 font-exo">{t(p)}</p>)}
       {bullets.length > 0 && (
-        <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
+        <ul className="list-disc ps-5 text-foreground/80 space-y-2 mb-4 font-exo">
           {bullets.map(([label, desc]) => <li key={label}><strong>{t(label)}</strong> {t(desc)}</li>)}
         </ul>
       )}
@@ -168,6 +171,10 @@ const Dapp = () => {
   // is whatever section you are actually reading.
   const [activeId, setActiveId] = useState(tocItems[0].id);
   const stripRef = useRef<HTMLDivElement>(null);
+  // On phones the sections are a second row of the docs bar, so the two are one box.
+  const isDesktop = useIsDesktop();
+  const [barSlot, setBarSlot] = useState<Element | null>(null);
+  useLayoutEffect(() => { setBarSlot(isDesktop ? null : document.querySelector('[data-docs-bar-row]')); }, [isDesktop]);
   useEffect(() => {
     const order = tocItems.map(i => i.id);
     const visible = new Set<string>();
@@ -223,10 +230,56 @@ const Dapp = () => {
     syncEdges();
     window.addEventListener('resize', syncEdges);
     return () => window.removeEventListener('resize', syncEdges);
-  }, []);
+  }, [barSlot]);
   const tocFade = `linear-gradient(to right, ${
     edges.start ? 'transparent 0, #000 28px' : '#000 0'
   }, ${edges.end ? '#000 calc(100% - 28px), transparent 100%' : '#000 100%'})`;
+
+  const sectionBar = (
+      <nav
+        aria-label={t('dapp.tocTitle')}
+        data-docs-subnav
+        className={barSlot ? 'flex items-center px-3 pb-2' : 'sticky top-16 z-20 flex items-center px-3 py-2 bg-card/90 backdrop-blur-sm border-b border-border'}
+      >
+        <div
+          ref={stripRef}
+          onScroll={syncEdges}
+          className="relative flex min-w-0 flex-1 gap-1 overflow-x-auto scrollbar-hide"
+          style={{ maskImage: tocFade, WebkitMaskImage: tocFade }}
+        >
+          {tocItems.map(item => {
+            const isActive = activeId === item.id;
+            return (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                data-toc-chip={item.id}
+                aria-current={isActive ? 'location' : undefined}
+                onClick={e => {
+                  e.preventDefault();
+                  // Route through the router so the sidebar's active state stays in
+                  // sync, then scroll (the hash may already match on a re-click).
+                  chipScroll.current = true;
+                  navigate(`#${item.id}`, { replace: true });
+                  document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }}
+                // bg-primary/text-primary-foreground rather than hand-rolled
+                // colours: docs-dark.css force-whitens every <a> in dark mode,
+                // and that pair is the one inverted-control vocabulary it
+                // already re-maps (and canvas themes inherit it for free).
+                className={`shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-md text-xs font-exo transition-colors ${
+                  isActive
+                    ? 'bg-primary text-primary-foreground font-medium'
+                    : 'text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground'
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+        </div>
+      </nav>
+  );
 
   const badgeKeys = [
     'badgeNone', 'badgeCrab', 'badgeLobster', 'badgePiranha', 'badgeTortoise',
@@ -307,59 +360,9 @@ const Dapp = () => {
         <img src="/media/docs-hero-videos-riftn.png" alt={t('dapp.altHero')} width={1440} height={940} className="w-full h-auto rounded-lg border border-border shadow-sm" />
       </div>
       
-      {/* On-this-page quick nav. Frosted with the docs header's own recipe
-          (bg-card/90 + backdrop-blur-sm + hairline) rather than flat paint: the
-          light docs surface is textured, so a solid fill reads as a grey slab
-          laid over it. Sits flush under the header at top-16 so the two read as
-          one chrome stack, and spans exactly the content column (no negative
-          margin) so the bar and the prose below share one left and right edge.
-          The visible "On this page" label is gone — the chips say what they are,
-          and the row reads cleaner without it — but it stays as the nav's
-          aria-label so the landmark still announces itself. px-3 keeps the first
-          and last chip off the frosted edge now that nothing precedes them. */}
-      <nav
-        aria-label={t('dapp.tocTitle')}
-        data-docs-subnav
-        className="sticky top-16 z-20 flex items-center px-3 py-2 bg-card/90 backdrop-blur-sm border-b border-border"
-      >
-        <div
-          ref={stripRef}
-          onScroll={syncEdges}
-          className="relative flex min-w-0 flex-1 gap-1 overflow-x-auto scrollbar-hide"
-          style={{ maskImage: tocFade, WebkitMaskImage: tocFade }}
-        >
-          {tocItems.map(item => {
-            const isActive = activeId === item.id;
-            return (
-              <a
-                key={item.id}
-                href={`#${item.id}`}
-                data-toc-chip={item.id}
-                aria-current={isActive ? 'location' : undefined}
-                onClick={e => {
-                  e.preventDefault();
-                  // Route through the router so the sidebar's active state stays in
-                  // sync, then scroll (the hash may already match on a re-click).
-                  chipScroll.current = true;
-                  navigate(`#${item.id}`, { replace: true });
-                  document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }}
-                // bg-primary/text-primary-foreground rather than hand-rolled
-                // colours: docs-dark.css force-whitens every <a> in dark mode,
-                // and that pair is the one inverted-control vocabulary it
-                // already re-maps (and canvas themes inherit it for free).
-                className={`shrink-0 whitespace-nowrap px-2.5 py-1.5 rounded-md text-xs font-exo transition-colors ${
-                  isActive
-                    ? 'bg-primary text-primary-foreground font-medium'
-                    : 'text-muted-foreground hover:bg-foreground/[0.06] hover:text-foreground'
-                }`}
-              >
-                {item.label}
-              </a>
-            );
-          })}
-        </div>
-      </nav>
+      {/* On-this-page quick nav: a second row of the docs bar on phones, its own
+          strip above the page on computers, where the docs have no top bar. */}
+      {barSlot ? createPortal(sectionBar, barSlot) : sectionBar}
 
       <div className="space-y-8">
         <section id="getting-started" className="scroll-mt-32">
@@ -368,7 +371,7 @@ const Dapp = () => {
           
           <div className="my-6">
             <img src="/media/docs-connect-wallet-riftn.png" alt={t('dapp.altSignIn')} width={1440} height={940} loading="lazy" decoding="async" className="w-full h-auto rounded-lg border border-border shadow-sm" />
-            <p className="text-center text-sm text-muted-foreground mt-3 italic font-exo">{t('dapp.walletCaption')}</p>
+            <p className="text-center text-sm text-muted-foreground mt-3 font-exo">{t('dapp.walletCaption')}</p>
           </div>
           
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.intro4')}</p>
@@ -378,7 +381,7 @@ const Dapp = () => {
           <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.accountsTitle')}</h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.accountsDesc')}</p>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.accountsDesc2')}</p>
-          <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
+          <ul className="list-disc ps-5 text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.accountsB1')}</strong> {t('dapp.accountsB1Desc')}</li>
             <li><strong>{t('dapp.accountsB2')}</strong> {t('dapp.accountsB2Desc')}</li>
             <li><strong>{t('dapp.accountsB3')}</strong> {t('dapp.accountsB3Desc')}</li>
@@ -465,7 +468,7 @@ const Dapp = () => {
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.feedsDesc2')}</p>
           <Shot src="/media/docs-feed-home-riftn.png" alt={t('dapp.altFeed')} />
           <h3 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.keyFeatures')}</h3>
-          <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
+          <ul className="list-disc ps-5 text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.feedsHome')}</strong> {t('dapp.feedsHomeDesc')}</li>
             <li><strong>{t('dapp.feedsSort')}</strong> {t('dapp.feedsSortDesc')}</li>
             <li><strong>{t('dapp.feedsShorts')}</strong> {t('dapp.feedsShortsDesc')}</li>
@@ -681,7 +684,7 @@ const Dapp = () => {
               <p className="text-foreground/80 leading-relaxed font-exo">{t('dapp.comparisonDesc')}</p>
             </div>
             
-            <div className="overflow-x-auto">
+            <ScrollTable>
               <table className="w-full border-collapse border border-border bg-card rounded-lg">
                 <thead>
                   <tr className="bg-muted">
@@ -730,7 +733,7 @@ const Dapp = () => {
                   </tr>
                 </tbody>
               </table>
-            </div>
+            </ScrollTable>
           </div>
 
           <div className="mt-8 grid gap-6 md:grid-cols-2">
@@ -771,7 +774,7 @@ const Dapp = () => {
         <section id="profile" className="scroll-mt-32">
           <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.profileTitle')}</h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.profileDesc')}</p>
-          <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-6 font-exo">
+          <ul className="list-disc ps-5 text-foreground/80 space-y-2 mb-6 font-exo">
             {[1, 2, 3, 4, 5, 6, 7, 8].map(n => <li key={n}><strong>{t(`dapp.profileB${n}`)}</strong> {t(`dapp.profileB${n}Desc`)}</li>)}
           </ul>
           
@@ -869,7 +872,7 @@ const Dapp = () => {
           <p className="text-foreground/80 leading-relaxed mb-6 font-exo">{t('dapp.badgePriceDesc')}</p>
 
           <h3 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.badgeUnlockTitle')}</h3>
-          <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-6 font-exo">
+          <ul className="list-disc ps-5 text-foreground/80 space-y-2 mb-6 font-exo">
             <li>{t('dapp.badgeUnlock1')}</li>
             <li>{t('dapp.badgeUnlock2')}</li>
             <li>{t('dapp.badgeUnlock4')}</li>
@@ -880,7 +883,7 @@ const Dapp = () => {
 
           <h3 className="text-xl font-semibold text-foreground mb-3 mt-8 font-exo">{t('dapp.badgeDelegationTitle')}</h3>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.badgeDelegationDesc')}</p>
-          <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
+          <ul className="list-disc ps-5 text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.badgeDelegationB1')}</strong> {t('dapp.badgeDelegationB1Desc')}</li>
             <li><strong>{t('dapp.badgeDelegationB2')}</strong> {t('dapp.badgeDelegationB2Desc')}</li>
             <li><strong>{t('dapp.badgeDelegationB3')}</strong> {t('dapp.badgeDelegationB3Desc')}</li>
@@ -1741,7 +1744,7 @@ const Dapp = () => {
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.communitiesDesc2')}</p>
           <Shot src="/media/docs-communities-riftn.png" alt={t('dapp.altCommunities')} />
           <h3 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.keyFeatures')}</h3>
-          <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
+          <ul className="list-disc ps-5 text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.communitiesB1')}</strong> {t('dapp.communitiesB1Desc')}</li>
             <li><strong>{t('dapp.communitiesB2')}</strong> {t('dapp.communitiesB2Desc')}</li>
             <li><strong>{t('dapp.communitiesB3')}</strong> {t('dapp.communitiesB3Desc')}</li>
@@ -1765,7 +1768,7 @@ const Dapp = () => {
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.stagesDesc3')}</p>
           <Shot src="/media/docs-stages-riftn.png" alt={t('dapp.altStages')} />
           <h3 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.keyFeatures')}</h3>
-          <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
+          <ul className="list-disc ps-5 text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.stagesB1')}</strong> {t('dapp.stagesB1Desc')}</li>
             <li><strong>{t('dapp.stagesB2')}</strong> {t('dapp.stagesB2Desc')}</li>
             <li><strong>{t('dapp.stagesB3')}</strong> {t('dapp.stagesB3Desc')}</li>
@@ -1782,7 +1785,7 @@ const Dapp = () => {
             {t('dapp.tvRadioTitle')}
           </h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.tvRadioDesc')}</p>
-          <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
+          <ul className="list-disc ps-5 text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.tvRadioB1')}</strong> {t('dapp.tvRadioB1Desc')}</li>
             <li><strong>{t('dapp.tvRadioB2')}</strong> {t('dapp.tvRadioB2Desc')}</li>
             <li><strong>{t('dapp.tvRadioB3')}</strong> {t('dapp.tvRadioB3Desc')}</li>
@@ -1840,7 +1843,7 @@ const Dapp = () => {
           <Shot src="/media/docs-wallet-riftn.png" alt={t('dapp.altWallet')} />
           <Shot src="/media/docs-command-centre-riftn.png" alt={t('dapp.altCommandCentre')} />
           <h3 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.keyFeatures')}</h3>
-          <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
+          <ul className="list-disc ps-5 text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.walletHubB1')}</strong> {t('dapp.walletHubB1Desc')}</li>
             <li><strong>{t('dapp.walletHubB2')}</strong> {t('dapp.walletHubB2Desc')}</li>
             <li><strong>{t('dapp.walletHubB3')}</strong> {t('dapp.walletHubB3Desc')}</li>
@@ -1886,7 +1889,7 @@ const Dapp = () => {
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.workDesc2')}</p>
           <Shot src="/media/docs-bounties-riftn.png" alt={t('dapp.altBounties')} />
           <h3 className="text-xl font-semibold text-foreground mb-3 font-exo">{t('dapp.keyFeatures')}</h3>
-          <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
+          <ul className="list-disc ps-5 text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.workB1')}</strong> {t('dapp.workB1Desc')}</li>
             <li><strong>{t('dapp.workB2')}</strong> {t('dapp.workB2Desc')}</li>
             <li><strong>{t('dapp.workB3')}</strong> {t('dapp.workB3Desc')}</li>
@@ -1912,7 +1915,7 @@ const Dapp = () => {
 <section id="affiliate" className="scroll-mt-32">
           <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.affiliateTitle')}</h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.affiliateDesc')}</p>
-          <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
+          <ul className="list-disc ps-5 text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.affiliateB1')}</strong> {t('dapp.affiliateB1Desc')}</li>
             <li><strong>{t('dapp.affiliateB2')}</strong> {t('dapp.affiliateB2Desc')}</li>
             <li><strong>{t('dapp.affiliateB3')}</strong> {t('dapp.affiliateB3Desc')}</li>
@@ -1924,7 +1927,7 @@ const Dapp = () => {
             {t('dapp.aiSuiteTitle')}
           </h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.aiSuiteDesc')}</p>
-          <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
+          <ul className="list-disc ps-5 text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.aiSuiteB1')}</strong> {t('dapp.aiSuiteB1Desc')}</li>
             <li><strong>{t('dapp.aiSuiteB2')}</strong> {t('dapp.aiSuiteB2Desc')}</li>
             <li><strong>{t('dapp.aiSuiteB3')}</strong> {t('dapp.aiSuiteB3Desc')}</li>
@@ -1947,7 +1950,7 @@ const Dapp = () => {
           </h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.studioDesc')}</p>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.studioDesc2')}</p>
-          <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
+          <ul className="list-disc ps-5 text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.studioB1')}</strong> {t('dapp.studioB1Desc')}</li>
             <li><strong>{t('dapp.studioB2')}</strong> {t('dapp.studioB2Desc')}</li>
             <li><strong>{t('dapp.studioB3')}</strong> {t('dapp.studioB3Desc')}</li>
@@ -1955,7 +1958,7 @@ const Dapp = () => {
             <li><strong>{t('dapp.studioB5')}</strong> {t('dapp.studioB5Desc')}</li>
           </ul>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.studioDesc3')}</p>
-          <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
+          <ul className="list-disc ps-5 text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.studioB6')}</strong> {t('dapp.studioB6Desc')}</li>
             <li><strong>{t('dapp.studioB7')}</strong> {t('dapp.studioB7Desc')}</li>
             <li><strong>{t('dapp.studioB8')}</strong> {t('dapp.studioB8Desc')}</li>
@@ -2127,7 +2130,7 @@ const Dapp = () => {
         <section id="notifications" className="scroll-mt-32">
           <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.notificationsTitle')}</h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.notificationsDesc')}</p>
-          <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
+          <ul className="list-disc ps-5 text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.notificationsB1')}</strong> {t('dapp.notificationsB1Desc')}</li>
             <li><strong>{t('dapp.notificationsB2')}</strong> {t('dapp.notificationsB2Desc')}</li>
             <li><strong>{t('dapp.notificationsB3')}</strong> {t('dapp.notificationsB3Desc')}</li>
@@ -2178,7 +2181,7 @@ const Dapp = () => {
         <section id="settings" className="scroll-mt-32">
           <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.settingsTitle')}</h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.settingsDesc')}</p>
-          <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
+          <ul className="list-disc ps-5 text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.settingsB1')}</strong> {t('dapp.settingsB1Desc')}</li>
             <li><strong>{t('dapp.settingsB2')}</strong> {t('dapp.settingsB2Desc')}</li>
             <li><strong>{t('dapp.settingsB3')}</strong> {t('dapp.settingsB3Desc')}</li>
@@ -2192,7 +2195,7 @@ const Dapp = () => {
         <section id="get-the-app" className="scroll-mt-32">
           <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.appsTitle')}</h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.appsDesc')}</p>
-          <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
+          <ul className="list-disc ps-5 text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.appsB1')}</strong> {t('dapp.appsB1Desc')}</li>
             <li><strong>{t('dapp.appsB2')}</strong> {t('dapp.appsB2Desc')}</li>
             <li><strong>{t('dapp.appsB3')}</strong> {t('dapp.appsB3Desc')}</li>
@@ -2214,7 +2217,7 @@ const Dapp = () => {
         <section id="more" className="scroll-mt-32">
           <h2 className="text-2xl font-semibold text-foreground mb-4 font-exo">{t('dapp.moreTitle')}</h2>
           <p className="text-foreground/80 leading-relaxed mb-4 font-exo">{t('dapp.moreDesc')}</p>
-          <ul className="list-disc list-inside text-foreground/80 space-y-2 mb-4 font-exo">
+          <ul className="list-disc ps-5 text-foreground/80 space-y-2 mb-4 font-exo">
             <li><strong>{t('dapp.moreB1')}</strong> {t('dapp.moreB1Desc')}</li>
             <li><strong>{t('dapp.moreB2')}</strong> {t('dapp.moreB2Desc')}</li>
             <li><strong>{t('dapp.moreB3')}</strong> {t('dapp.moreB3Desc')}</li>

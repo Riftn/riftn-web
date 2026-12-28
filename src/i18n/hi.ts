@@ -2453,7 +2453,6 @@ export const hi = {
     subtitle: 'Riftn, हमारे टोकन पारिस्थितिकी तंत्र और प्लेटफ़ॉर्म सुविधाओं के बारे में सबसे सामान्य प्रश्नों के उत्तर खोजें।',
     commonQuestions: 'सामान्य प्रश्न',
     stillHaveQuestions: 'अभी भी प्रश्न हैं?',
-    stillHaveQuestionsDesc: 'जो ढूंढ रहे हैं वह नहीं मिल रहा? हमारी टीम मदद के लिए यहाँ है!',
     techSupport: 'तकनीकी सहायता',
     followUs: 'हमें फ़ॉलो करें',
     q1: 'Riftn क्या है?',
@@ -2539,10 +2538,7 @@ export const hi = {
     featuredPost: 'फ़ीचर्ड पोस्ट',
     minRead: 'मिनट पढ़ें',
     postNotFound: 'ब्लॉग पोस्ट नहीं मिली',
-    postNotFoundDesc: 'जिस ब्लॉग पोस्ट को आप ढूंढ रहे हैं वह मौजूद नहीं है।',
     backToBlog: 'ब्लॉग पर वापस',
-    loadFailed: 'यह लेख लोड नहीं किया जा सका।',
-    retry: 'फिर से कोशिश करें',
   },
   installation: {
     title: 'इंस्टॉलेशन',

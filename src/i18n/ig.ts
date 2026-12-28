@@ -2401,7 +2401,6 @@ export const ig = {
     subtitle: 'Chọta azịza maka ajụjụ a na-ajụkarị banyere Riftn, ekosistem tokeni anyị, na njirimara ikpo okwu.',
     commonQuestions: 'Ajụjụ Izugbe',
     stillHaveQuestions: 'Ị Ka Nwere Ajụjụ?',
-    stillHaveQuestionsDesc: 'Ịchọtabeghị ihe ị na-achọ? Ndị otu anyị dị njikere inyere gị aka!',
     techSupport: 'Nkwado Teknụzụ',
     followUs: 'Soro Anyị',
     q1: 'Gịnị bụ Riftn?',
@@ -2487,10 +2486,7 @@ export const ig = {
     featuredPost: 'Nziparịta A Họpụtara',
     minRead: 'nkeji ịgụ',
     postNotFound: 'Achọtabeghị nziparịta blọọgụ',
-    postNotFoundDesc: 'Nziparịta blọọgụ ị na-achọ adịghị.',
     backToBlog: 'Laghachi na Blọọgụ',
-    loadFailed: 'Agaghị ebubata isiokwu a.',
-    retry: 'Gbalịa ọzọ',
   },
   installation: {
     title: 'Ntinye',

@@ -2499,7 +2499,6 @@ export const th = {
     subtitle: 'ค้นหาคำตอบสำหรับคำถามทั่วไปเกี่ยวกับ Riftn ระบบนิเวศโทเคน และฟีเจอร์แพลตฟอร์ม',
     commonQuestions: 'คำถามทั่วไป',
     stillHaveQuestions: 'ยังมีคำถาม?',
-    stillHaveQuestionsDesc: 'ไม่พบสิ่งที่คุณกำลังมองหา? ทีมของเราพร้อมช่วยเหลือ!',
     techSupport: 'สนับสนุนทางเทคนิค',
     followUs: 'ติดตามเรา',
     q1: 'Riftn คืออะไร?',
@@ -2593,10 +2592,7 @@ export const th = {
     featuredPost: 'บทความเด่น',
     minRead: 'นาทีอ่าน',
     postNotFound: 'ไม่พบบทความบล็อก',
-    postNotFoundDesc: 'บทความบล็อกที่คุณกำลังมองหาไม่มีอยู่',
     backToBlog: 'กลับไปยังบล็อก',
-    loadFailed: 'ไม่สามารถโหลดบทความนี้ได้',
-    retry: 'ลองใหม่',
   },
   installation: {
     title: 'การติดตั้ง',

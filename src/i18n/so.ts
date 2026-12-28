@@ -2621,7 +2621,6 @@ export const so = {
     a10: 'Riftn wuxuu ku shaqeeyaa silsilado EVM badan. Faahfaahinta shabakadda eeg qaybta Buundada Token-ka.',
     commonQuestions: 'Su\'aalaha Guud',
     stillHaveQuestions: 'Wali Ma Qabtaa Su\'aalo?',
-    stillHaveQuestionsDesc: 'Ma heli kartid waxaad raadinayso? Kooxdayadu halkan ayay u joogtaa inay ku caawiso!',
     techSupport: 'Taageerada Farsamo',
     followUs: 'Nala soco',
     q11: 'Ma Riftn ammaan baa?',
@@ -2713,10 +2712,7 @@ export const so = {
     featuredPost: 'Boostada Featured',
     minRead: 'min aqriska',
     postNotFound: 'Blog Post Lama Helin',
-    postNotFoundDesc: 'Boostada blogka ee aad raadineyso ma jirto.',
-    retry: 'Dib u soo celi',
     allTags: 'Dhammaan Calaamadaha',
-    loadFailed: 'Lama soo shuban karo maqaalkan.',
   },
   tokenSecurity: {
     title: 'Amniga Token-ka',

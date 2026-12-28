@@ -1,6 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/docs/DocsCard';
 
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -23,12 +24,7 @@ const TokenWhereToBuy = () => {
           <p className="mt-2 text-muted-foreground leading-relaxed">
             {t('faq.a4LaunchCurrent')}
           </p>
-          <Link
-            to="/buy"
-            className="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground hover:bg-primary/90 transition-colors"
-          >
-            {_t('tokenPacks.title')}
-          </Link>
+          <Button asChild className="mt-4"><Link to="/buy">{_t('tokenPacks.title')}</Link></Button>
         </CardContent>
       </Card>
 

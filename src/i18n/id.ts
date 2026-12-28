@@ -2426,7 +2426,6 @@ export const id = {
     subtitle: 'Temukan jawaban untuk pertanyaan yang paling sering ditanyakan tentang Riftn, ekosistem token kami, dan fitur platform.',
     commonQuestions: 'Pertanyaan Umum',
     stillHaveQuestions: 'Masih Punya Pertanyaan?',
-    stillHaveQuestionsDesc: 'Tidak menemukan yang Anda cari? Tim kami siap membantu!',
     techSupport: 'Dukungan Teknis',
     followUs: 'Ikuti Kami',
     q1: 'Apa itu Riftn?',
@@ -2512,10 +2511,7 @@ export const id = {
     featuredPost: 'Postingan Unggulan',
     minRead: 'menit baca',
     postNotFound: 'Postingan blog tidak ditemukan',
-    postNotFoundDesc: 'Postingan blog yang Anda cari tidak ada.',
     backToBlog: 'Kembali ke Blog',
-    loadFailed: 'Tidak dapat memuat artikel ini.',
-    retry: 'Coba lagi',
   },
   installation: {
     title: 'Instalasi',

@@ -2303,7 +2303,6 @@ export const ne = {
     subtitle: 'सबैभन्दा बढी सोधिने प्रश्नहरूको जवाफ पाउनुहोस्।',
     commonQuestions: 'सामान्य प्रश्नहरू',
     stillHaveQuestions: 'अझै प्रश्न छ?',
-    stillHaveQuestionsDesc: 'खोजेको पाउनुभएन? हाम्रो टोली मद्दत गर्न तयार छ!',
     techSupport: 'प्राविधिक सहायता',
     followUs: 'हामीलाई फलो गर्नुहोस्',
     q1: 'Riftn भनेको के हो?',
@@ -2389,10 +2388,7 @@ export const ne = {
     featuredPost: 'विशेष',
     minRead: 'मिनेट पढ्ने',
     postNotFound: 'पोस्ट भेटिएन',
-    postNotFoundDesc: 'खोजेको ब्लग पोस्ट अवस्थित छैन।',
     backToBlog: 'ब्लगमा फर्कनुहोस्',
-    loadFailed: 'यो लेख लोड गर्न सकिएन ।',
-    retry: 'पुन: प्रयास गर्नुहोस्',
   },
   installation: {
     title: 'स्थापना',

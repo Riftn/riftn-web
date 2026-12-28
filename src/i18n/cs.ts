@@ -2440,7 +2440,6 @@ export const cs = {
     subtitle: 'Najděte odpovědi na nejčastější otázky o Riftn, našem tokenovém ekosystému a funkcích platformy.',
     commonQuestions: 'Časté Otázky',
     stillHaveQuestions: 'Stále Máte Otázky?',
-    stillHaveQuestionsDesc: 'Nemůžete najít, co hledáte? Náš tým vám rád pomůže!',
     techSupport: 'Technická Podpora',
     followUs: 'Sledujte Nás',
     q1: 'Co je Riftn?',
@@ -2526,10 +2525,7 @@ export const cs = {
     featuredPost: 'Doporučený Příspěvek',
     minRead: 'min čtení',
     postNotFound: 'Blogový Příspěvek Nenalezen',
-    postNotFoundDesc: 'Blogový příspěvek, který hledáte, neexistuje.',
     backToBlog: 'Zpět na Blog',
-    loadFailed: 'Tento článek se nepodařilo načíst.',
-    retry: 'Zkusit znovu',
   },
   installation: {
     title: 'Instalace',

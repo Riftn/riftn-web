@@ -2466,7 +2466,6 @@ export const ur = {
     subtitle: 'Riftn، ہمارے ٹوکن ماحولیاتی نظام، اور پلیٹ فارم کی خصوصیات کے بارے میں سب سے عام سوالات کے جوابات تلاش کریں ۔',
     commonQuestions: 'عام سوالات',
     stillHaveQuestions: 'اب بھی سوالات ہیں ؟',
-    stillHaveQuestionsDesc: 'آپ جو تلاش کر رہے ہیں وہ نہیں مل رہا ؟ ہماری ٹیم مدد کے لیے موجود ہے!',
     techSupport: 'تکنیکی مدد',
     followUs: 'ہمیں فالو کریں',
     q1: 'ڈی ہب کیا ہے ؟',
@@ -2552,10 +2551,7 @@ export const ur = {
     featuredPost: 'نمایاں پوسٹ',
     minRead: 'منٹ پڑھا گیا',
     postNotFound: 'بلاگ پوسٹ نہیں ملی',
-    postNotFoundDesc: 'آپ جس بلاگ پوسٹ کی تلاش کر رہے ہیں وہ موجود نہیں ہے ۔',
     backToBlog: 'بلاگ پر واپس جائیں',
-    loadFailed: 'یہ مضمون لوڈ نہیں ہو سکا ۔',
-    retry: 'کالے',
   },
   installation: {
     title: 'تنصیب',

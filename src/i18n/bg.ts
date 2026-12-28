@@ -2522,7 +2522,6 @@ export const bg = {
     subtitle: 'Намерете отговори на най-честите въпроси за Riftn, нашата токен екосистема и функции на платформата.',
     commonQuestions: 'Общи въпроси',
     stillHaveQuestions: 'Все още имате въпроси?',
-    stillHaveQuestionsDesc: 'Не можете да намерите отговор? Нашият екип е тук, за да помогне!',
     techSupport: 'Техническа поддръжка',
     followUs: 'Последвайте ни',
     q1: 'Какво е Riftn?',
@@ -2608,10 +2607,7 @@ export const bg = {
     featuredPost: 'Препоръчана публикация',
     minRead: 'мин. четене',
     postNotFound: 'Блог публикацията не е намерена',
-    postNotFoundDesc: 'Блог публикацията, която търсите, не съществува.',
     backToBlog: 'Обратно към блога',
-    loadFailed: 'Тази статия не можа да се зареди.',
-    retry: 'Повторен опит',
   },
   installation: {
     title: 'Инсталация',

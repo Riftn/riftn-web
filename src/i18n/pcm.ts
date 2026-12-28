@@ -2464,7 +2464,6 @@ export const pcm = {
     q29: 'How I go take control wetin I dey see?',
     q30: 'Na which language Riftn dey?',
     stillHaveQuestions: 'You Still Get Questions?',
-    stillHaveQuestionsDesc: 'You no see wetin you dey find? Our team dey here to help!',
     title: 'Frequently Asked Questions',
     subtitle: 'Find answers to common questions about Riftn',
     q1: 'Wetin Be Riftn?',
@@ -2523,7 +2522,6 @@ export const pcm = {
   },
   blog: {
     blogSubtitle: 'Dey up-to-date wit di latest news, insights and stories from di Riftn ecosystem. From announcements reach tech guides, everytin dey here.',
-    loadFailed: 'We no fit load dis article.',
     postNotFound: 'We No See Dis Blog Post',
     title: 'Blog',
     subtitle: 'Latest news and updates from Riftn',
@@ -2556,8 +2554,6 @@ export const pcm = {
     clearFilters: 'Clear Filters',
     featuredPost: 'Featured Post',
     minRead: 'min read',
-    postNotFoundDesc: 'Na dem blog post you dey look for no dey exist.',
-    retry: 'Retry',
   },
   tokenOverview: {
     disclaimerText: 'Riftn tokens na strictly for utility purposes di same way wey any in-game or in-app digital tokens or currencies be, and e no be investment at all. We compile di data wey dey above only for transparency, education and information purposes. Riftn and all im affiliates no get any liability for money wey you lose from buying any tokens or NFTs wey we release. Markets dey change anyhow. You fit also lose all your money because of errors wey nobody expect like competency failures, technical error, hacks and so on. So, spend only wetin you fit afford to lose.',

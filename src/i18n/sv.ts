@@ -2621,7 +2621,6 @@ export const sv = {
     a10: 'Riftn fungerar på flera EVM-kompatibla kedjor. Se avsnittet Tokenbrygga för nätverksdetaljer.',
     commonQuestions: 'Vanliga frågor',
     stillHaveQuestions: 'Har du fortfarande frågor?',
-    stillHaveQuestionsDesc: 'Kan inte hitta vad du letar efter? Vårt team är här för att hjälpa!',
     techSupport: 'Teknisk support',
     followUs: 'Följ oss',
     q11: 'Är Riftn säkert?',
@@ -2714,9 +2713,6 @@ export const sv = {
     featuredPost: 'Utvalt inlägg',
     minRead: 'min läsning',
     postNotFound: 'Blogginlägget hittades inte',
-    postNotFoundDesc: 'Blogginlägget du letar efter finns inte.',
-    loadFailed: 'Det gick inte att läsa in den här artikeln.',
-    retry: 'Retry',
   },
   tokenSecurity: {
     title: 'Tokensäkerhet',

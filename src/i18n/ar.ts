@@ -2514,7 +2514,6 @@ export const ar = {
     subtitle: "اعثر على إجابات لأكثر الأسئلة شيوعاً حول Riftn ونظام الرموز لدينا وميزات المنصة.",
     commonQuestions: "أسئلة شائعة",
     stillHaveQuestions: "ما زال لديك أسئلة؟",
-    stillHaveQuestionsDesc: "لم تجد ما تبحث عنه؟ فريقنا هنا للمساعدة!",
     techSupport: "الدعم التقني",
     followUs: "تابعنا",
     q1: "ما هو Riftn؟",
@@ -2611,10 +2610,7 @@ export const ar = {
     minRead: "دقيقة قراءة",
     updated: "حُدّث في {{date}}",
     postNotFound: "المقال غير موجود",
-    postNotFoundDesc: "المقال الذي تبحث عنه غير موجود.",
     backToBlog: "العودة إلى المدونة",
-    loadFailed: "تعذر تحميل هذه المقالة.",
-    retry: "إعادة المحاولة",
   },
   installation: {
     title: "التثبيت",

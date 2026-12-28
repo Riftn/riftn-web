@@ -2467,7 +2467,6 @@ export const af = {
     subtitle: 'Vind antwoorde op die mees algemene vrae oor Riftn, ons verborge ekosisteem en platformfunksies.',
     commonQuestions: 'Algemene vrae',
     stillHaveQuestions: 'Het jy nog vrae?',
-    stillHaveQuestionsDesc: 'Kan nie vind wat jy soek? Ons team is hier om te helpen!',
     techSupport: 'Tegniese Ondersteuning',
     followUs: 'VOLG ONS',
     q1: 'Wat is Riftn?',
@@ -2553,10 +2552,7 @@ export const af = {
     featuredPost: 'Gewilde Plasing',
     minRead: 'min gelees',
     postNotFound: 'Blogpos nie gevind nie',
-    postNotFoundDesc: 'Die blog wat jy soek bestaan nie.',
     backToBlog: 'Terug na blog',
-    loadFailed: 'Kon nie hierdie artikel laai nie.',
-    retry: 'Probeer weer',
   },
   installation: {
     title: 'Installasie',

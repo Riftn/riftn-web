@@ -2303,7 +2303,6 @@ export const lt = {
     subtitle: 'Raskite atsakymus į dažniausius klausimus.',
     commonQuestions: 'Dažni klausimai',
     stillHaveQuestions: 'Dar turite klausimų?',
-    stillHaveQuestionsDesc: 'Nerandate ko ieškote? Mūsų komanda čia padėti!',
     techSupport: 'Techninė pagalba',
     followUs: 'Sekite mus',
     q1: 'Kas yra Riftn?',
@@ -2389,10 +2388,7 @@ export const lt = {
     featuredPost: 'Rekomenduojamas',
     minRead: 'min. skaitymo',
     postNotFound: 'Įrašas nerastas',
-    postNotFoundDesc: 'Ieškomas tinklaraščio įrašas neegzistuoja.',
     backToBlog: 'Grįžti į tinklaraštį',
-    loadFailed: 'Nepavyko įkelti šio straipsnio.',
-    retry: 'Pabandykite',
   },
   installation: {
     title: 'Diegimas',

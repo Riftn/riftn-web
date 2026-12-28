@@ -2360,7 +2360,6 @@ export const ctg = {
     subtitle: 'Riftn, আমাগো টোকেন ইকোসিস্টেম আর প্ল্যাটফর্ম ফিচার সম্পর্কে সবচে সাধারণ প্রশ্নের উত্তর খোঁজো।',
     commonQuestions: 'সাধারণ প্রশ্ন',
     stillHaveQuestions: 'এহনো প্রশ্ন আছে?',
-    stillHaveQuestionsDesc: 'যা খুঁজতাছো পাইতাছো না? আমাগো টিম সাহায্য গরতে এইহানে!',
     techSupport: 'টেকনিক্যাল সাপোর্ট',
     followUs: 'আমাগো ফলো গরো',
     q1: 'Riftn কি?',
@@ -2446,10 +2445,7 @@ export const ctg = {
     featuredPost: 'ফিচার্ড পোস্ট',
     minRead: 'মিনিট পড়া',
     postNotFound: 'ব্লগ পোস্ট পাওয়া যায় নাই',
-    postNotFoundDesc: 'তুমি যে ব্লগ পোস্ট খুঁজতাছো সেডা নাই।',
     backToBlog: 'ব্লগে ফিরা যাও',
-    retry: 'রিটারি',
-    loadFailed: 'এই আর্টিকেলটি লোড করা যায়নি।',
   },
   installation: {
     title: 'ইনস্টলেশন',

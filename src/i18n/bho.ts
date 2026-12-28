@@ -2435,7 +2435,6 @@ export const bho = {
     subtitle: 'Riftn, हमनी के टोकन इकोसिस्टम आ प्लेटफॉर्म फीचर के बारे में सबसे आम सवाल के जवाब पाईं।',
     commonQuestions: 'आम सवाल',
     stillHaveQuestions: 'अभी भी सवाल बा?',
-    stillHaveQuestionsDesc: 'जवाब ना मिलत बा? हमनी के टीम मदद खातिर तइयार बा!',
     techSupport: 'तकनीकी सहायता',
     followUs: 'हमनी के फॉलो करीं',
     q1: 'Riftn का बा?',
@@ -2521,10 +2520,7 @@ export const bho = {
     featuredPost: 'फीचर्ड पोस्ट',
     minRead: 'मिनट पढ़ाई',
     postNotFound: 'ब्लॉग पोस्ट ना मिलल',
-    postNotFoundDesc: 'रउआ जे ब्लॉग पोस्ट खोजत बानी ऊ मौजूद नइखे।',
     backToBlog: 'ब्लॉग पर वापस',
-    loadFailed: 'रउआ लोग से सलाह बा कि कृपया कौनो लेख पर हस्ताक्षर ना करब ।',
-    retry: 'फिर से कोशिश करे',
   },
   installation: {
     title: 'इंस्टॉलेशन',

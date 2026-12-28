@@ -2303,7 +2303,6 @@ export const et = {
     subtitle: 'Leia vastused levinumatele küsimustele Riftni, meie tokeni ökosüsteemi ja platvormi funktsioonide kohta.',
     commonQuestions: 'Levinud küsimused',
     stillHaveQuestions: 'Kas sul on veel küsimusi?',
-    stillHaveQuestionsDesc: 'Ei leia otsitavat? Meie meeskond on siin, et aidata!',
     techSupport: 'Tehniline tugi',
     followUs: 'Jälgi meid',
     q1: 'Mis on Riftn?',
@@ -2389,10 +2388,7 @@ export const et = {
     featuredPost: 'Esiletõstetud postitus',
     minRead: 'min lugemist',
     postNotFound: 'Blogipostitust ei leitud',
-    postNotFoundDesc: 'Otsitavat blogipostitust ei eksisteeri.',
     backToBlog: 'Tagasi blogisse',
-    loadFailed: 'Seda artiklit ei saanud laadida.',
-    retry: 'Proovi uuesti',
   },
   installation: {
     title: 'Installeerimine',

@@ -2568,7 +2568,6 @@ export const zh = {
     subtitle: '查找有关Riftn、我们的代币生态系统和平台功能的最常见问题的答案。',
     commonQuestions: '常见问题',
     stillHaveQuestions: '仍有疑问？',
-    stillHaveQuestionsDesc: '找不到您要查找的内容？我们的团队随时为您提供帮助！',
     techSupport: '技术支持',
     followUs: '关注我们',
     q1: '什么是Riftn ？',
@@ -2654,10 +2653,7 @@ export const zh = {
     featuredPost: '特色帖子',
     minRead: '分钟阅读',
     postNotFound: '未找到博客帖子',
-    postNotFoundDesc: '您要查找的博客文章不存在。',
     backToBlog: '返回博客',
-    loadFailed: '无法加载此文章。',
-    retry: '重试',
   },
   installation: {
     title: '安装',

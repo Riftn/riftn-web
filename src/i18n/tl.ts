@@ -2475,7 +2475,6 @@ export const tl = {
     subtitle: 'Hanapin ang mga sagot sa mga pinakakaraniwang tanong tungkol sa Riftn, ang aming token ecosystem, at mga tampok ng platform.',
     commonQuestions: 'Mga Karaniwang Tanong',
     stillHaveQuestions: 'May mga Tanong pa ba?',
-    stillHaveQuestionsDesc: 'Hindi mahanap ang iyong hinahanap? Narito ang aming team para tumulong!',
     techSupport: 'Teknikal na Suporta',
     followUs: 'Sundan Kami',
     q1: 'Ano ang Riftn?',
@@ -2552,7 +2551,6 @@ export const tl = {
     subtitle: 'Ang mga komprehensibong alituntunin para sa paggamit ng pagkakakilanlan ng tatak ng Riftn ay patuloy sa lahat ng mga platform at materyales.',
   },
   blog: {
-    retry: 'Subukang muli',
     communityBlog: 'Blog ng Komunidad',
     blogSubtitle: 'Manatiling updated sa mga pinakabagong balita, pananaw, at kuwento mula sa Riftn ecosystem. Mula sa mga anunsyo sa mga gabay sa tech, ang lahat ay matatagpuan dito.',
     searchPlaceholder: 'Maghanap ng mga post sa blog...',
@@ -2561,9 +2559,7 @@ export const tl = {
     featuredPost: 'Email *',
     minRead: 'mga minuto sa pagbabasa',
     postNotFound: 'Hindi Natagpuan ang Post sa Blog',
-    postNotFoundDesc: 'Wala ang blog post na hinahanap mo.',
     backToBlog: 'Bumalik sa Blog',
-    loadFailed: 'Hindi ma - load ang artikulong ito.',
   },
   installation: {
     title: 'Pag - install',

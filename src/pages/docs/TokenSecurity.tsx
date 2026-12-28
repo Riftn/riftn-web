@@ -23,7 +23,7 @@ const TokenSecurity = () => {
             <div>
               <h4 className="font-semibold text-foreground mb-1">{t('tokenSecurity.audit')}</h4>
               <p className="text-muted-foreground">
-                <a href="https://skynet.certik.com/projects/dehub?__cf_chl_rt_tk=N_M44mFcDWKtLmLVGNEC1rDps5hWVdQyhr3m1jLOTNM-1748707726-1.0.1.1-dfgolPAmeQ8KnvRDO3y0pFse0jC2Q1ro5bKRvE5WJPo" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80 underline">{_copy("copy.d31dc978d07c", { defaultValue: "Certik" })}</a>
+                <a href="https://skynet.certik.com/projects/dehub" target="_blank" rel="noopener noreferrer" className="text-primary hover:text-primary/80 underline">{_copy("copy.d31dc978d07c", { defaultValue: "Certik" })}</a>
               </p>
             </div>
 

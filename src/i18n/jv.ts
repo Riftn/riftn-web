@@ -2471,7 +2471,6 @@ export const jv = {
   faq: {
     commonQuestions: 'Pitakon Umum',
     stillHaveQuestions: 'Isih Ana Pitakon?',
-    stillHaveQuestionsDesc: 'Ora nemu sing digolèki? Tim kita siap mbantu!',
     title: 'Pitakon sing Asring Ditakokaké',
     subtitle: 'Kanggo ngerti ngisor-ngisor sing ngarani dhuwur sing ngarani Riftn, ekosistem token kanggo, dan fitur-fitur platform kanggo.',
     techSupport: 'Sopir Teknik',
@@ -2552,13 +2551,10 @@ export const jv = {
     searchPlaceholder: 'Cari tulisan blog...',
     clearFilters: 'Kosongin Filter',
     postNotFound: 'Gak ketemu Blog Post ini',
-    postNotFoundDesc: 'Kulon blog post ing ngaweni.',
     backToBlog: 'Kembali ke Blog',
-    loadFailed: 'Gak bisa ngload artikel ini.',
     allTags: 'Semua Tag',
     featuredPost: 'Postingan Unggulan',
     minRead: 'min dibaca',
-    retry: 'Coba maneh',
   },
   installation: {
     subtitle: 'Kanggo nganggo beraneka cara nganggo instalasi dan ngaturin platform kami di proyekmu.',

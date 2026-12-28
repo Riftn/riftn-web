@@ -2454,7 +2454,6 @@ export const da = {
     subtitle: 'Find svar på de mest almindelige spørgsmål om Riftn, vores tokenøkosystem og platformfunktioner.',
     commonQuestions: 'Almindelige spørgsmål',
     stillHaveQuestions: 'Har du stadig spørgsmål?',
-    stillHaveQuestionsDesc: 'Kan du ikke finde det, du leder efter? Vores team er her for at hjælpe!',
     techSupport: 'Teknisk support',
     followUs: 'Følg os',
     q1: 'Hvad er Riftn?',
@@ -2540,10 +2539,7 @@ export const da = {
     featuredPost: 'Fremhævet indlæg',
     minRead: 'min læsning',
     postNotFound: 'Blogindlæg ikke fundet',
-    postNotFoundDesc: 'Det blogindlæg, du leder efter, eksisterer ikke.',
     backToBlog: 'Tilbage til blog',
-    loadFailed: 'Kunne ikke indlæse denne artikel.',
-    retry: 'Prøv igen',
   },
   installation: {
     title: 'Installation',

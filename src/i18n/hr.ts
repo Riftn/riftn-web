@@ -2426,7 +2426,6 @@ export const hr = {
     subtitle: 'Pronađite odgovore na najčešća pitanja o Riftnu, našem ekosustavu tokena i značajkama platforme.',
     commonQuestions: 'Česta pitanja',
     stillHaveQuestions: 'Još imate pitanja?',
-    stillHaveQuestionsDesc: 'Ne možete pronaći ono što tražite? Naš tim je tu da pomogne!',
     techSupport: 'Tehnička podrška',
     followUs: 'Pratite nas',
     q1: 'Što je Riftn?',
@@ -2512,10 +2511,7 @@ export const hr = {
     featuredPost: 'Istaknuta objava',
     minRead: 'min čitanja',
     postNotFound: 'Objava na blogu nije pronađena',
-    postNotFoundDesc: 'Objava na blogu koju tražite ne postoji.',
     backToBlog: 'Natrag na blog',
-    loadFailed: 'Učitavanje ovog članka nije uspjelo.',
-    retry: 'Pokušaj ponovno',
   },
   installation: {
     title: 'Instalacija',

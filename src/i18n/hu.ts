@@ -2426,7 +2426,6 @@ export const hu = {
     subtitle: 'Találjon válaszokat a Riftn-ról, token ökoszisztémánkról és platform jellemzőinkről leggyakrabban feltett kérdésekre.',
     commonQuestions: 'Gyakori kérdések',
     stillHaveQuestions: 'Még mindig vannak kérdései?',
-    stillHaveQuestionsDesc: 'Nem találja, amit keres? Csapatunk készségesen segít!',
     techSupport: 'Technikai támogatás',
     followUs: 'Kövessen minket',
     q1: 'Mi az a Riftn?',
@@ -2512,10 +2511,7 @@ export const hu = {
     featuredPost: 'Kiemelt bejegyzés',
     minRead: 'perc olvasás',
     postNotFound: 'Blog bejegyzés nem található',
-    postNotFoundDesc: 'A keresett blog bejegyzés nem létezik.',
     backToBlog: 'Vissza a bloghoz',
-    loadFailed: 'Nem sikerült betölteni ezt a cikket.',
-    retry: 'Újra',
   },
   installation: {
     title: 'Telepítés',

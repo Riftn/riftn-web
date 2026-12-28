@@ -2,10 +2,8 @@ import { usePublicPageLocale } from '@/hooks/usePublicPageLocale';
 import { localizedPageUrl } from '@/lib/seo/public-locales';
 
 import React, { useLayoutEffect } from 'react';
-import { useParams, Link, useLocation, Navigate } from 'react-router-dom';
+import { useParams, Link, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { MILESTONE_REDIRECTS, cleanBlogSlug, localizedGuideRedirect } from '@/lib/blog-redirects.js';
-import { RotateCw } from "lucide-react";
-import ArrowLeft from "@/components/ui/cut-icons/back";
 
 import { useQuery } from '@tanstack/react-query';
 import { getPostBySlug, getNewPostBySlug, excludedTitles, formatDate } from '@/utils/blogUtils';
@@ -14,8 +12,9 @@ import { SEOHead } from '@/components/SEOHead';
 import { BlogSEOHelper } from '@/components/blog/BlogSEOHelper';
 import { BlogPostHeader } from '@/components/blog/BlogPostHeader';
 import { BlogPostBody } from '@/components/blog/BlogPostBody';
-import { BlogPostFooter } from '@/components/blog/BlogPostFooter';
 import { RelatedPosts } from '@/components/blog/RelatedPosts';
+import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { BreadcrumbNavigation } from '@/components/blog/BreadcrumbNavigation';
 import { useBlogData } from '@/hooks/useBlogData';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -39,6 +38,7 @@ const BodyShimmer = () => (
 const BlogPost = () => {
   const { slug } = useParams<{ slug: string }>();
   const location = useLocation();
+  const navigate = useNavigate();
   const { allPosts } = useBlogData();
   const { t } = useLanguage();
   const translatedPage = usePublicPageLocale(`/guides/${slug || ''}`);
@@ -85,17 +85,12 @@ const BlogPost = () => {
 
   if (!post) {
     return (
-      <div className="text-center py-12">
-        <h1 className="text-3xl font-bold text-royal-blue mb-4 font-exo">{t('blog.postNotFound')}</h1>
-        <p className="text-royal-blue/70 mb-6 font-exo">{t('blog.postNotFoundDesc')}</p>
-        <Link 
-          to="/docs/blog" 
-          className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-royal-blue to-middle-blue text-plain-white font-semibold rounded-lg hover:from-royal-blue/90 hover:to-middle-blue/90 transition-all duration-200 font-exo"
-        >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          {t('blog.backToBlog')}
-        </Link>
-      </div>
+      <AppState
+        size="page"
+        icon="books"
+        title={t('blog.postNotFound')}
+        primaryAction={{ label: t('blog.backToBlog'), onClick: () => navigate('/docs/blog') }}
+      />
     );
   }
 
@@ -163,34 +158,16 @@ const BlogPost = () => {
             displayDate={displayDate} 
             revisedDate={revisedDate}
             shareUrl={shareUrl} 
-            imageUrl={fullImageUrl || undefined}
           />
           <BlogPostBody
             bannerImage={bannerImage}
             bannerImageAlt={post.bannerImageAlt}
             content={content}
-            fallback={bodyFailed ? (
-              <div className="rounded-2xl border border-border bg-muted/30 px-6 py-10 text-center">
-                <p className="mb-4 text-royal-blue/70 font-exo">{t('blog.loadFailed')}</p>
-                <button
-                  type="button"
-                  onClick={() => refetchBody()}
-                  className="inline-flex items-center px-5 py-2.5 bg-gradient-to-r from-royal-blue to-middle-blue text-plain-white font-semibold rounded-lg hover:from-royal-blue/90 hover:to-middle-blue/90 transition-all duration-200 font-exo"
-                >
-                  <RotateCw className="w-4 h-4 mr-2" />
-                  {t('blog.retry')}
-                </button>
-              </div>
-            ) : <BodyShimmer />}
+            fallback={bodyFailed ? <LoadFailed onRetry={refetchBody} size="section" /> : <BodyShimmer />}
           />
           {post.slug === 'is-riftn-the-same-as-dehub' && (
             <Link className="underline" to="/app/governance/1">{t('docsSearchIndex.governanceTitle')}</Link>
           )}
-          <BlogPostFooter 
-            shareUrl={shareUrl} 
-            postTitle={post.title} 
-            imageUrl={fullImageUrl || undefined}
-          />
           <RelatedPosts currentPost={post} allPosts={allPosts} />
         </article>
       </div>

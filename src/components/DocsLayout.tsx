@@ -1,6 +1,6 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -31,6 +31,9 @@ import { DarkModeToggle } from '@/components/DarkModeToggle';
 import { LanguageSelector } from '@/components/LanguageSelector';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { FeedSwallowMotion } from '@/components/app/feeds/FeedSwallowMotion';
+import { useFeedSwallowClip } from '@/hooks/use-feed-swallow-clip';
+import { isCanvasTheme } from '@/lib/canvas-themes';
 import { getDocsForcedTheme } from '@/lib/docs-theme';
 import { mediaImage } from '@/lib/media-url';
 import { scrollDocumentToSmooth } from '@/lib/document-scroll';
@@ -347,6 +350,9 @@ const DocsLayoutContent = () => {
   const { theme: appTheme, themeChoice } = useAppTheme();
   const isDesktop = useIsDesktop();
   const imDocs = isDesktop && appTheme === 'immersive';
+  // Over scenery the phone bar is clear glass, so the page ends at its lower edge.
+  const pageRef = useRef<HTMLDivElement>(null);
+  useFeedSwallowClip(pageRef, '[data-docs-header]', [location.pathname], { off: isDesktop || !isCanvasTheme(appTheme) });
   // Stable across inner docs navigation so the panel doesn't re-slide when only
   // the reading content changes (it re-slides only on app↔docs surface changes).
   const asideVariants = useMemo(() => docsAsideVariants(isDesktop), [isDesktop]);
@@ -429,6 +435,8 @@ const DocsLayoutContent = () => {
             <Search className="w-[18px] h-[18px] text-foreground" />
           </button>
         </div>
+        {/* A long page puts its own section row here. */}
+        <div data-docs-bar-row />
       </header>
 
       <div className="flex">
@@ -527,9 +535,15 @@ const DocsLayoutContent = () => {
         {/* Main content — soft fade-up as the docs surface arrives. */}
         <main className="flex-1 min-w-0">
           <DocsSEO />
-          <motion.div variants={docsContentVariants} data-docs-page className="max-w-4xl mx-auto px-6 py-8">
-            <Outlet />
-          </motion.div>
+          <div data-feed-swallow-bounds>
+            <div ref={pageRef}>
+              <FeedSwallowMotion>
+                <motion.div variants={docsContentVariants} data-docs-page className="max-w-4xl mx-auto px-6 py-8">
+                  <Outlet />
+                </motion.div>
+              </FeedSwallowMotion>
+            </div>
+          </div>
         </main>
       </div>
     </div>;

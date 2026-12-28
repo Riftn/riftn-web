@@ -2621,7 +2621,6 @@ export const si = {
     a10: 'Riftn බහු EVM-අනුකූල දාම හරහා ක්‍රියාත්මක වේ. ජාල විස්තර සඳහා ටෝකන පාලම කොටස බලන්න.',
     commonQuestions: 'පොදු ප්‍රශ්න',
     stillHaveQuestions: 'තවමත් ප්‍රශ්න තිබේද?',
-    stillHaveQuestionsDesc: 'ඔබ සොයන දේ සොයාගත නොහැකිද? අපගේ කණ්ඩායම උදව් කිරීමට මෙහි සිටී!',
     techSupport: 'තාක්ෂණික සහාය',
     followUs: 'අපව අනුගමනය කරන්න',
     q11: 'Riftn ආරක්ෂිතද?',
@@ -2714,9 +2713,6 @@ export const si = {
     featuredPost: 'විශේෂාංග තැපැල්',
     minRead: 'මිනි. ක් කියවා ඇත',
     postNotFound: 'බ්ලොග් සටහන හමු නොවීය',
-    postNotFoundDesc: 'ඔබ සොයන බ්ලොග් අඩවිය නොපවතී.',
-    loadFailed: 'අයිතියා ලිපියින් කරන්නාක් නොහැකි.',
-    retry: 'නැවත උත්සහ කරන්න',
   },
   tokenOverview: {
     title: 'දළ විශ්ලේෂණය',

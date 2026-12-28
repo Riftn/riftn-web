@@ -2455,7 +2455,6 @@ export const apd = {
     subtitle: 'لاقي إجابات لأكتر الأسئلة شيوعًا عن Riftn ونظام التوكنات وميزات المنصة.',
     commonQuestions: 'أسئلة شائعة',
     stillHaveQuestions: 'لسه عندك أسئلة؟',
-    stillHaveQuestionsDesc: 'ما لقيت البتدور عليه؟ فريقنا هنا للمساعدة!',
     techSupport: 'الدعم التقني',
     followUs: 'تابعونا',
     q1: 'شنو هو Riftn؟',
@@ -2524,8 +2523,6 @@ export const apd = {
     subtitle: 'إرشادات شاملة لاستخدام هوية علامة Riftn التجارية بشكل متسق عبر كل المنصات والمواد.',
   },
   blog: {
-    loadFailed: 'تعذر تحميل هذه المقالة.',
-    retry: 'إعادة المحاولة',
     communityBlog: 'مدونة المجتمع',
     blogSubtitle: 'تابع أحدث الأخبار والرؤى والقصص من نظام Riftn البيئي.',
     searchPlaceholder: 'ابحث في المدونة...',
@@ -2534,7 +2531,6 @@ export const apd = {
     featuredPost: 'منشور مميز',
     minRead: 'دقيقة قراءة',
     postNotFound: 'المنشور مش موجود',
-    postNotFoundDesc: 'منشور المدونة البتدوّر عليه مش موجود.',
     backToBlog: 'ارجع للمدونة',
   },
   installation: {

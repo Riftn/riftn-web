@@ -2471,7 +2471,6 @@ export const fa = {
     subtitle: 'پاسخ‌های رایج‌ترین سوالات درباره Riftn، اکوسیستم توکن و ویژگی‌های پلتفرم را بیابید.',
     commonQuestions: 'سوالات رایج',
     stillHaveQuestions: 'هنوز سوال دارید؟',
-    stillHaveQuestionsDesc: 'آنچه دنبالش هستید پیدا نمی‌کنید؟ تیم ما اینجاست تا کمک کند!',
     techSupport: 'پشتیبانی فنی',
     followUs: 'ما را دنبال کنید',
     q1: 'Riftn چیست؟',
@@ -2557,10 +2556,7 @@ export const fa = {
     featuredPost: 'پست ویژه',
     minRead: 'دقیقه مطالعه',
     postNotFound: 'پست وبلاگ پیدا نشد',
-    postNotFoundDesc: 'پست وبلاگی که دنبالش هستید وجود ندارد.',
     backToBlog: 'بازگشت به وبلاگ',
-    loadFailed: 'این مقاله بارگذاری نشد.',
-    retry: 'دوباره امتحان کنید',
   },
   installation: {
     title: 'نصب',

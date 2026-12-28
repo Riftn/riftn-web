@@ -2635,7 +2635,6 @@ export const pa = {
     a10: 'Riftn ਕਈ EVM-ਅਨੁਕੂਲ ਚੇਨਾਂ \'ਤੇ ਕੰਮ ਕਰਦਾ ਹੈ। ਖਾਸ ਨੈੱਟਵਰਕ ਵੇਰਵਿਆਂ ਲਈ ਸਾਡਾ ਟੋਕਨ ਬ੍ਰਿਜ ਸੈਕਸ਼ਨ ਵੇਖੋ।',
     commonQuestions: 'ਆਮ ਸਵਾਲ',
     stillHaveQuestions: 'ਅਜੇ ਵੀ ਕੋਈ ਸਵਾਲ ਹਨ?',
-    stillHaveQuestionsDesc: 'ਉਹ ਨਹੀਂ ਲੱਭ ਸਕਿਆ ਜੋ ਤੁਸੀਂ ਲੱਭ ਰਹੇ ਹੋ? ਸਾਡੀ ਟੀਮ ਮਦਦ ਕਰਨ ਲਈ ਇੱਥੇ ਹੈ!',
     techSupport: 'ਤਕਨੀਕੀ ਸਹਾਇਤਾ',
     followUs: 'ਸਾਡੇ ਪਿੱਛੇ ਆਓ',
     q11: 'ਕੀ Riftn ਸੁਰੱਖਿਅਤ ਹੈ?',
@@ -2727,9 +2726,6 @@ export const pa = {
     featuredPost: 'ਫੀਚਰਡ ਪੋਸਟ',
     minRead: 'ਮਿੰਟ ਪੜ੍ਹਿਆ',
     postNotFound: 'ਬਲਾਗ ਪੋਸਟ ਨਹੀਂ ਮਿਲਿਆ',
-    postNotFoundDesc: 'ਉਹ ਬਲਾੱਗ ਪੋਸਟ ਮੌਜੂਦ ਨਹੀਂ ਹੈ ਜਿਸ ਦੀ ਤੁਸੀਂ ਭਾਲ ਕਰ ਰਹੇ ਹੋ.',
-    loadFailed: 'ਇਸ ਲੇਖ ਨੂੰ ਲੋਡ ਨਹੀਂ ਕੀਤਾ ਜਾ ਸਕਿਆ ।',
-    retry: 'ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ',
     allTags: 'ਸਭ ਟੈਗ',
   },
   tokenOverview: {

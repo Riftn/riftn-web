@@ -160,9 +160,6 @@ const FAQ = () => {
           <CardTitle>{t('faq.stillHaveQuestions')}</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-muted-foreground leading-relaxed mb-4">
-            {t('faq.stillHaveQuestionsDesc')}
-          </p>
           <div className="space-y-2">
             <p className="text-muted-foreground">
               <strong>{t('faq.techSupport')}:</strong> <a href="mailto:dev@riftn.com" className="underline text-primary hover:text-primary/80">{copy("copy.886e533d7364", { defaultValue: "dev@riftn.com" })}</a>

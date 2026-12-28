@@ -2742,7 +2742,6 @@ export const dcc = {
     subtitle: 'Riftn، ہمارے ٹوکن ایکو سسٹم اور پلیٹ فارم فیچرز کے بارے میں سب سے عام سوالوں کے جواب یہاں ملیں گے۔',
     commonQuestions: 'عام سوال',
     stillHaveQuestions: 'اور سوال ہیں؟',
-    stillHaveQuestionsDesc: 'جو ڈھونڈ رہے ہو وہ نئیں ملا؟ ہماری ٹیم مدد کے واسطے یہاں ہےگا!',
     techSupport: 'ٹیکنیکل سپورٹ',
     followUs: 'ہم کو فالو کرو',
     q1: 'Riftn کیا ہےگا؟',
@@ -2803,8 +2802,6 @@ export const dcc = {
     subtitle: 'سارے پلیٹ فارموں اور مٹیریل پر Riftn برانڈ کی پہچان کو ایک جیسا استعمال کرنے کے واسطے پوری گائیڈ لائن۔',
   },
   blog: {
-    loadFailed: 'یہ مضمون لوڈ نئیں ہو سکا۔',
-    retry: 'پھر سے کوشش کرو',
     communityBlog: 'کمیونٹی بلاگ',
     blogSubtitle: 'Riftn ایکو سسٹم کی تازہ ترین خبروں، جانکاری اور کہانیوں سے اپڈیٹ رہو۔ اعلانات سے لے کے ٹیک گائیڈ تک، سب کچھ یہاں ملے گا۔',
     searchPlaceholder: 'بلاگ پوسٹ ڈھونڈو...',
@@ -2813,7 +2810,6 @@ export const dcc = {
     featuredPost: 'خاص پوسٹ',
     minRead: 'منٹ کی پڑھائی',
     postNotFound: 'بلاگ پوسٹ نئیں ملی',
-    postNotFoundDesc: 'جو بلاگ پوسٹ ڈھونڈ رہے ہو وہ موجود نئیں۔',
     backToBlog: 'بلاگ پر واپس',
   },
   installation: {

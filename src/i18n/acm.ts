@@ -2392,7 +2392,6 @@ export const acm = {
     subtitle: 'لاگي أجوبة لأكثر الأسئلة الشائعة عن Riftn والتوكن والمنصة.',
     commonQuestions: 'أسئلة عامة',
     stillHaveQuestions: 'لسه عندك أسئلة؟',
-    stillHaveQuestionsDesc: 'ما لگيت اللي تدور عليه؟ فريقنا موجود يساعدك!',
     techSupport: 'الدعم الفني',
     followUs: 'تابعنا',
     q1: 'شنو هو Riftn؟',
@@ -2478,10 +2477,7 @@ export const acm = {
     featuredPost: 'منشور مميز',
     minRead: 'دقيقة قراءة',
     postNotFound: 'المنشور ما موجود',
-    postNotFoundDesc: 'المنشور اللي تدور عليه ما موجود.',
     backToBlog: 'رجوع للمدونة',
-    loadFailed: 'لم يتم تحميل هذا المقال.',
-    retry: 'إعادة المحاولة',
   },
   installation: {
     title: 'التثبيت',

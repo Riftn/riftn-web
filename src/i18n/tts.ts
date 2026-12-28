@@ -2460,7 +2460,6 @@ export const tts = {
     q8: 'โครงสร้างพื้นฐาน DePIN ทำงานอย่างไร?',
     q9: 'ชุดเครื่องมือ AI ของ Riftn คืออะไร?',
     stillHaveQuestions: 'ยังมีคำถาม?',
-    stillHaveQuestionsDesc: 'ไม่พบสิ่งที่คุณกำลังมองหา? ทีมของเราพร้อมช่วยเหลือ!',
     subtitle: 'ค้นหาคำตอบสำหรับคำถามทั่วไปเกี่ยวกับ Riftn ระบบนิเวศโทเคน และฟีเจอร์แพลตฟอร์ม',
     techSupport: 'สนับสนุนทางเทคนิค',
     title: 'คำถามที่พบบ่อย',
@@ -2488,9 +2487,7 @@ export const tts = {
     daoLink: 'เปิด DAO treasury',
   },
   blog: {
-    loadFailed: 'ไม่สามารถโหลดบทความนี้ได้',
     postNotFound: 'ไม่พบบทความบล็อก',
-    retry: 'ลองใหม่',
     minRead: 'น่านอ่าน 1 นาที',
     communityBlog: 'Community Blog',
     blogSubtitle: 'ติดตามข่าวสารล่าสุด รวมถึงความคิดเห็นและเรื่องราวจากอีโกซิสเต็ม Riftn จากการประกาศถึงคู่มือเทคโนโลยี ทุกอย่างสามารถพบได้ที่นี่',
@@ -2498,7 +2495,6 @@ export const tts = {
     allTags: 'ทุกแท็ก',
     clearFilters: 'Clear Filters',
     featuredPost: 'บทความที่โดดเด่น',
-    postNotFoundDesc: 'บทความบล็อกที่คุณค้นหาไม่มีอยู่',
     backToBlog: 'กลับไปยัง Blog',
   },
   installation: {

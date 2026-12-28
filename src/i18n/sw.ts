@@ -2621,7 +2621,6 @@ export const sw = {
     a10: 'Riftn inafanya kazi kwenye minyororo mingi inayolingana na EVM. Angalia sehemu ya Daraja la Tokeni kwa maelezo ya mtandao.',
     commonQuestions: 'Maswali ya Kawaida',
     stillHaveQuestions: 'Bado una maswali?',
-    stillHaveQuestionsDesc: 'Hata siyo naweza kufikia kitu kinachojua? Timu yetu inakuwa na msaada!',
     techSupport: 'Msaada Teknolojia',
     followUs: 'Fuateni',
     q11: 'Riftn ni safi?',
@@ -2714,9 +2713,6 @@ export const sw = {
     featuredPost: 'Chapisho Lililoangaziwa',
     minRead: 'kusoma kwa dakika',
     postNotFound: 'Chapisho la Blogi Halikupatikana',
-    postNotFoundDesc: 'Chapisho la blogu unalotafuta halipo.',
-    loadFailed: 'Imeshindwa kupakia makala hii.',
-    retry: 'Jaribu tena',
   },
   tokenSecurity: {
     title: 'Usalama wa Tokeni',

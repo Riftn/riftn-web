@@ -2635,7 +2635,6 @@ export const pl = {
     a10: 'Riftn działa na wielu łańcuchach kompatybilnych z EVM. Szczegóły dotyczące konkretnych sieci znajdziesz w sekcji mostu tokenowego.',
     commonQuestions: 'Częste pytania',
     stillHaveQuestions: 'Nadal masz pytania?',
-    stillHaveQuestionsDesc: 'Nie możesz znaleźć tego, czego szukasz? Nasz zespół chętnie Ci pomoże!',
     techSupport: 'Pomoc techniczna',
     followUs: 'Obserwuj nas',
     q11: 'Czy Riftn jest bezpieczny?',
@@ -2728,9 +2727,6 @@ export const pl = {
     featuredPost: 'Wyróżniony post',
     minRead: 'min czytania',
     postNotFound: 'Nie znaleziono wpisu na blogu',
-    postNotFoundDesc: 'Post na blogu, którego szukasz, nie istnieje.',
-    loadFailed: 'Nie udało się załadować tego artykułu.',
-    retry: 'Spróbuj ponownie.',
   },
   tokenOverview: {
     title: 'Omówienie',

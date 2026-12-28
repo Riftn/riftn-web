@@ -2421,7 +2421,6 @@ export const wuu = {
     subtitle: '常見問題',
     commonQuestions: '找到關於Riftn、代幣生態系統及平台功能的最常見問題的答案。',
     stillHaveQuestions: '常見問題',
-    stillHaveQuestionsDesc: '還有問題？',
     techSupport: '找不到你想要的？我們的團隊在這裡幫忙！',
     followUs: '技術支援',
     q1: '追蹤我們',
@@ -2474,9 +2473,6 @@ export const wuu = {
     featuredPost: '精選文章',
     minRead: 'min 閱讀',
     postNotFound: '文章未找到',
-    postNotFoundDesc: '你找的文章不存在。',
-    loadFailed: '無法載入此文章。',
-    retry: '重試',
     communityBlog: '社區博客',
   },
   installation: {

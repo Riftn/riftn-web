@@ -2303,7 +2303,6 @@ export const lo = {
     subtitle: 'ຊອກຫາຄຳຕອບສຳລັບຄຳຖາມທົ່ວໄປ.',
     commonQuestions: 'ຄຳຖາມທົ່ວໄປ',
     stillHaveQuestions: 'ຍັງມີຄຳຖາມບໍ?',
-    stillHaveQuestionsDesc: 'ຊອກບໍ່ພົບສິ່ງທີ່ຕ້ອງການ? ທີມຂອງພວກເຮົາພ້ອມຊ່ວຍ!',
     techSupport: 'ສະໜັບສະໜູນເຕັກນິກ',
     followUs: 'ຕິດຕາມພວກເຮົາ',
     q1: 'Riftn ແມ່ນຫຍັງ?',
@@ -2389,10 +2388,7 @@ export const lo = {
     featuredPost: 'ໂພສແນະນຳ',
     minRead: 'ນາທີອ່ານ',
     postNotFound: 'ບໍ່ພົບບລັອກ',
-    postNotFoundDesc: 'ບລັອກທີ່ທ່ານກຳລັງຊອກຫາບໍ່ມີ.',
     backToBlog: 'ກັບໄປບລັອກ',
-    loadFailed: 'ບໍ່ສາມາດໂຫຼດບົດຄວາມນີ້ໄດ້.',
-    retry: 'ລອງໃໝ່',
   },
   installation: {
     title: 'ການຕິດຕັ້ງ',

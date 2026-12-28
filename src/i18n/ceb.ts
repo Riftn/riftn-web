@@ -2478,7 +2478,6 @@ export const ceb = {
     subtitle: 'Pangitaa ang mga tubag sa pinakakasagaran nga mga pangutana bahin sa Riftn.',
     commonQuestions: 'Kasagaran nga Pangutana',
     stillHaveQuestions: 'Aduna pa bay Pangutana?',
-    stillHaveQuestionsDesc: 'Dili makit-an ang imong gipangita? Ang among team andam motabang!',
     techSupport: 'Technical Support',
     followUs: 'Sunda Kami',
     q1: 'Unsa ang Riftn?',
@@ -2564,10 +2563,7 @@ export const ceb = {
     featuredPost: 'Featured Post',
     minRead: 'min basahon',
     postNotFound: 'Wala Makit-i ang Blog Post',
-    postNotFoundDesc: 'Ang blog post nga imong gipangita wala.',
     backToBlog: 'Balik sa Blog',
-    loadFailed: 'Dili ma-load kini nga artikulo.',
-    retry: 'Sulayi pag-usab',
   },
   installation: {
     title: 'Installation',

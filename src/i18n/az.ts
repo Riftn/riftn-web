@@ -2832,7 +2832,6 @@ export const az = {
     a20: 'Mənbə kodu GitHub-da mövcuddur. Daha çox məlumat üçün keçidlərimizə baxın.',
     q21: 'Dəstək komandası ilə necə əlaqə saxlaya bilərəm?',
     stillHaveQuestions: 'Hələ sualınız var?',
-    stillHaveQuestionsDesc: 'Bizimlə əlaqə saxlayın və sizə kömək etməkdən məmnun olacağıq.',
     techSupport: 'Texniki Dəstək',
     followUs: 'Bizi İzləyin',
     q22: 'Nəsə qeydə almaq üçün nasıl edə bilərəm? Crypto cibimi olmalı mı?',
@@ -2917,9 +2916,6 @@ export const az = {
     featuredPost: 'Seçilmiş yazı',
     minRead: 'min oxumaq',
     postNotFound: 'Bloq Yazısı Tapılmadı',
-    postNotFoundDesc: 'Axtardığınız bloq yazısı mövcud deyil.',
-    loadFailed: 'Bu məqaləni yükləmək mümkün olmadı.',
-    retry: 'Yenidən cəhd et',
   },
   installation: {
     title: 'Quraşdırma',

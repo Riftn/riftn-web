@@ -2528,7 +2528,6 @@ export const zu = {
     a3: 'Iziphakamiso ziyaphakanyiswa futhi zivotelwe kusuka ekhasini leGovernance. Ukuvula isiphakamiso kubiza imali engama-10,000 amathokheni e-Riftn, eqinisekiswe ku-chain, egcina ibhodi ingenazo izikhangiso. Ukuvota ngokwakho kumahhala futhi kunesisindo ngebhodi lakho lokubeka. Ivoti lihlala izinsuku eziyisikhombisa, futhi isiphakamiso siyaphumelela ngobuningi obunesisindo kuphela uma kukhona izikhwama ezahlukene eziyishumi ezibambe iqhaza, ngakho-ke akukho umnikazi omkhulu oyedwa ongadlula okuthile eyedwa.',
     a5: 'Ungakwazi ukuxhuma amathokheni e-Riftn phakathi kwezinhlamvu ze-BASE ne-BNB usebenzisa ibhuloho lethu lamathokheni. Vakashela isigaba se-Token Bridge emibhalweni yethu ukuze uthole imiyalelo eningiliziwe, amakheli ebhuloho, nezikhathi zokucubungula. Vele ukopishe ikheli lebhuloho elifanele bese ulandela inqubo yesinyathelo ngesinyathelo.',
     q4: 'Ngingathenga kuphi amathokheni e-Riftn?',
-    stillHaveQuestionsDesc: 'Awukutholi okufunayo? Ithimba lethu lilapha ukusiza!',
     a4Launch: 'Ithokheni elisha le-Riftn lizofika maduze futhi alikahwebelwa, ngakho alikho ohlwini lokushintshana futhi alinalo ikheli lenkontileka. Joyina uhlu lokuqaliswa ku-riftn.com/buy ukuze uthole i-imeyili lapho ukuhwebelana kuvula.',
   },
   donate: {
@@ -2559,10 +2558,7 @@ export const zu = {
     clearFilters: 'Sula Izihlungi',
     featuredPost: 'Iphosti Efakiwe',
     minRead: 'ukufunda okuncane',
-    postNotFoundDesc: 'Iphosti yebhulogi oyifunayo ayikho.',
     backToBlog: 'Buyela ku-Blog',
-    retry: 'Zama futhi',
-    loadFailed: 'Ayikwazanga ukulayisha lesi sihloko.',
     postNotFound: 'Ibhulogi Ayitholakalanga',
   },
   installation: {

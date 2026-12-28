@@ -2528,7 +2528,6 @@ export const dyu = {
     subtitle: 'Ka jaabi sɔrɔ ɲininkali caman na Riftn, an ka token ekosistɛmu ani platform nafaw la.',
     commonQuestions: 'Ɲininkali camanw',
     stillHaveQuestions: 'Ɲininkali wɛrɛ bɛ wa?',
-    stillHaveQuestionsDesc: 'Aw ma a sɔrɔ wa? An ka jɛkulu bɛ yan ka dɛmɛ!',
     techSupport: 'Tɛkiniki dɛmɛ',
     followUs: 'An tubi',
     q1: 'Riftn ye mun ye?',
@@ -2613,10 +2612,7 @@ export const dyu = {
     featuredPost: 'Sɛbɛn sugandilen',
     minRead: 'min kalan',
     postNotFound: 'Blog sɛbɛn ma sɔrɔ',
-    postNotFoundDesc: 'Blog sɛbɛn min aw bɛ ɲini tɛ.',
     backToBlog: 'Ka segin blog la',
-    loadFailed: 'N\' tun tɛ se k\'o barokun ta.',
-    retry: 'Ka segi ka na',
   },
   installation: {
     title: 'Installation',

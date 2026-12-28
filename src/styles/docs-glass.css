@@ -82,8 +82,20 @@ html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-
 
 /* Keep the fixed controls readable while an article or mobile drawer scrolls. */
 .docs-root [data-docs-header]:not(#_) {
-  background: hsl(var(--background) / 0.96) !important;
   isolation: isolate;
+}
+html:not([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) .docs-root [data-docs-header]:not(#_) {
+  background: hsl(var(--background) / 0.96) !important;
+}
+/* Over scenery the bar is a clear pane like every other page's. The page ends at
+   its lower edge (DocsLayout), so no words ever pass behind it. */
+@media (max-width: 1023px) {
+  html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]).dark .docs-root [data-docs-header]:not(#_) {
+    top: 0.5rem;
+    margin: 0.5rem 0.5rem 0;
+    border: 0 !important;
+    border-radius: 0.75rem;
+  }
 }
 
 /* Header + sidebar are thinner glass so page content reads as the primary
@@ -130,9 +142,9 @@ html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-
 }
 
 /* 5. Dense inner surfaces render flat (no extra blur): code/pre panels and
-   tables get a translucent dark tint for contrast, riding on the glass behind
-   them. This is what keeps card-dense pages (e.g. Dapp) from stacking dozens of
-   simultaneous backdrop-filters. */
+   tables get hairlines only, riding on the glass behind them. This is what
+   keeps card-dense pages (e.g. Dapp) from stacking dozens of simultaneous
+   backdrop-filters. */
 html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]).dark .docs-root :is(pre, code) {
   background: rgb(0 0 0 / 0.34) !important;
   backdrop-filter: none !important;
@@ -143,11 +155,40 @@ html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-
   border-width: 0 !important;
 }
 html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]).dark .docs-root :is(table, thead, tbody, tr, th, td) {
-  background-color: rgb(0 0 0 / 0.22) !important;
+  background-color: transparent !important;
   border-color: rgb(255 255 255 / 0.10) !important;
 }
-html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]).dark .docs-root :is(thead tr, th) {
-  background-color: rgb(0 0 0 / 0.34) !important;
+
+/* The chat button is the same clear pane as the bar. */
+html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]).dark .docs-root [data-docs-chat]:not(#_) {
+  background: var(--glass-highlight), rgb(var(--glass-tint) / var(--glass-regular)) !important;
+  backdrop-filter: var(--glass-blur) !important;
+  border-color: transparent !important;
+  box-shadow: var(--glass-edge) !important;
+}
+
+/* On phones the section row is the bar's second row, so it has no pane of its own. */
+html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]).dark .docs-root [data-docs-bar-row] [data-docs-subnav]:not(#_) {
+  background: none !important;
+  backdrop-filter: none;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* The page you are on and the search box, in the side menu: light glass, not black. */
+html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]).dark .docs-root [data-docs-sidebar] :is(.bg-muted, .hover\:bg-muted:hover, [data-docs-search]):not(#_) {
+  background: rgb(255 255 255 / 0.12) !important;
+}
+
+/* The picked tab wears the theme's colour, like the chips on every other page. */
+html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]).dark .docs-root [data-page-tabs]:not(#_) {
+  background: none !important;
+  padding: 0;
+}
+html:is([data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]).dark .docs-root :is([data-page-tabs] > [data-state="active"], [data-docs-subnav] > * > [aria-current]):not(#_) {
+  background: var(--kit-chip-active-bg) !important;
+  color: var(--kit-chip-active-ink) !important;
+  box-shadow: none !important;
 }
 
 /* Inputs / search on glass — translucent, not the opaque zinc slab. */

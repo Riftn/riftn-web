@@ -2303,7 +2303,6 @@ export const mn = {
     subtitle: 'Хамгийн их асуудаг асуултуудын хариултыг олоорой.',
     commonQuestions: 'Нийтлэг асуултууд',
     stillHaveQuestions: 'Асуулт байсаар байна уу?',
-    stillHaveQuestionsDesc: 'Хайж байгаагаа олсонгүй юу? Манай баг тусалмаар байна!',
     techSupport: 'Техникийн дэмжлэг',
     followUs: 'Биднийг дагаарай',
     q1: 'Riftn гэж юу вэ?',
@@ -2389,10 +2388,7 @@ export const mn = {
     featuredPost: 'Онцлох',
     minRead: 'мин уншилт',
     postNotFound: 'Нийтлэл олдсонгүй',
-    postNotFoundDesc: 'Хайж буй блогийн нийтлэл байхгүй байна.',
     backToBlog: 'Блог руу буцах',
-    loadFailed: 'Энэ нийтлэлийг ачааллаж чадсангүй.',
-    retry: 'Дахин оролдох',
   },
   installation: {
     title: 'Суулгалт',

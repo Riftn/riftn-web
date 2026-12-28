@@ -2621,7 +2621,6 @@ export const sd = {
     a10: 'Riftn ڪيترن ئي EVM-مطابق زنجيرن تي ڪم ڪري ٿو. نيٽ ورڪ تفصيلن لاءِ ٽوڪن پل سيڪشن ڏسو.',
     commonQuestions: 'عام سوالن جا سوال',
     stillHaveQuestions: 'اڃا تائين سوال آهن ؟',
-    stillHaveQuestionsDesc: 'ڇا توهان نه ڳولي سگهو ٿا جيڪو توهان ڳولي رهيا آهيو ؟ اسان جي ٽيم مدد لاء هتي آهي!',
     techSupport: 'ٽيڪنيڪل سپورٽ',
     followUs: 'اسان جي تابعداري ڪريو',
     q11: 'Riftn محفوظ آهي ؟',
@@ -2714,9 +2713,6 @@ export const sd = {
     featuredPost: 'خصوصي پوسٽ',
     minRead: 'منٽ پڙهي',
     postNotFound: 'بلاگ پوسٽ نه ملي',
-    postNotFoundDesc: 'بلاگ پوسٽ جيڪا توهان ڳولي رهيا آهيو اها موجود ناهي.',
-    loadFailed: 'ھي مضمون لوڊ نه ڪري سگھيو.',
-    retry: 'ٻيهر ڪوشش ڪريو',
   },
   tokenOverview: {
     title: 'جائزو',

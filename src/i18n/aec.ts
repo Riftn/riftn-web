@@ -2487,7 +2487,6 @@ export const aec = {
     subtitle: 'إلاقي إجابات لأكتر الأسئلة الشائعة عن ديهاب، نظام التوكن بتاعنا، وميزات المنصة.',
     commonQuestions: 'الأسئلة الشائعة',
     stillHaveQuestions: 'هل لديك أسئلة أخرى؟',
-    stillHaveQuestionsDesc: 'لا تجد ما تبحث عنه؟ فريقنا هنا لمساعدتك!',
     techSupport: 'الدعم الفني',
     q1: 'ما هو Riftn؟',
     a2: 'يوفر تذاكر Riftn الفوائد عبر نظام Riftn بأكمله، بما في ذلك الوصول إلى الألعاب والمحتوى، والعمليات العالمية، والتقديم للخالقين، والشراء في سوق NFT، والتصويت الحكومي، والاستثمار في rewards، والأمن الشبكي.',
@@ -2726,10 +2725,7 @@ export const aec = {
     featuredPost: 'مقال مميز',
     minRead: 'دقيقة قراءة',
     postNotFound: 'المقال غير موجود',
-    postNotFoundDesc: 'المقال الذي تبحث عنه غير موجود.',
-    retry: 'إعادة المحاولة',
     searchPlaceholder: 'ابحث في مقالات المدونة...',
-    loadFailed: 'ما بتقدرش تحمّل المقال ده.',
   },
   advertiserDashboard: {
     title: 'لوحة تحكم المعلن',

@@ -2457,7 +2457,6 @@ export const om = {
     subtitle: 'Gaaffilee baay\'inaan gaafataman Riftn, eekosisteemii tookenii, fi amaloota platformii ilaalchisee deebii argadhu.',
     commonQuestions: 'Gaaffilee Waliigalaa',
     stillHaveQuestions: 'Ammas Gaaffii Qabdaa?',
-    stillHaveQuestionsDesc: "Waan barbaaddu argachuu hin dandeenye? Gareen keenya gargaaruuf qophii'dha!",
     techSupport: 'Deeggarsa Teeknikaa',
     followUs: 'Nu Hordofaa',
     q1: 'Riftn maali?',
@@ -2543,10 +2542,7 @@ export const om = {
     featuredPost: 'Maxxansaa Mul\'ataa',
     minRead: "daqiiqaan dubbisi",
     postNotFound: 'Maxxansaan Biloogii Hin Argamne',
-    postNotFoundDesc: "Maxxansaan biloogii barbaaddu hin jiru.",
     backToBlog: 'Gara Biloogiitti Deebi\'i',
-    loadFailed: 'Barreeffama kana fe&#39;uu hin dandeenye.',
-    retry: 'Irra deebi&#39;ii yaali',
   },
   installation: {
     title: 'Install Gochuu',
