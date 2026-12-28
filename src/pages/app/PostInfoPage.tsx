@@ -1,3 +1,4 @@
+import { StatusWord } from '@/components/app/StatusWord';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { tokenLabel } from '@/lib/token-label';
 /**
@@ -25,7 +26,7 @@ import Pencil from "@/components/ui/cut-icons/edit";
 import Trash from "@/components/ui/cut-icons/delete";
 import Radio from "@/components/ui/cut-icons/live";
 
-import { PageIsland, PageSection, PageEmpty } from '@/components/app/page-kit/PageKit';
+import { KitButton, PageBody, PageIsland, PageRowsLoading, PageSection, PageEmpty } from '@/components/app/page-kit/PageKit';
 import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 import MessageSquare from "@/components/ui/cut-icons/messages";
 
@@ -382,11 +383,7 @@ export default function PostInfoPage() {
     return (
       <div data-glass-page className="min-h-screen bg-black">
         <PageIsland back icon="posts" backFallback="/app" title={t('postInfo.title')} />
-        <div className="p-4 space-y-6" aria-busy="true">
-          {[112, 80, 160, 96].map((h, i) => (
-            <Skeleton key={i} className="w-full rounded-xl bg-white/5" style={{ height: h }} />
-          ))}
-        </div>
+        <PageBody aria-busy="true"><PageRowsLoading rows={5} /></PageBody>
       </div>
     );
   }
@@ -464,8 +461,7 @@ export default function PostInfoPage() {
         )}
       />
       
-      <div>
-        <div className="p-4 space-y-6">
+      <PageBody>
           {showStatsPanel ? (
             <div className="flex flex-col gap-3" data-post-info-tabs>
               <GlowTabs<StatsPart | 'ownership'>
@@ -525,21 +521,12 @@ export default function PostInfoPage() {
                   {t('postInfo.notMinted')}
                 </span>
               </div>
-              <div className="border-t border-white/10 mt-4 pt-4 flex flex-col items-center text-center py-6">
-                <p className="text-white/60 text-sm leading-relaxed max-w-xs">
-                  {t('postInfo.mintToGenerate')}
-                </p>
-                {isOwner && (
-                  <button
-                    onClick={() => setShowMintSheet(true)}
-                    disabled={isMinting}
-                    className="mt-5 px-6 py-2.5 bg-white/10 hover:bg-white/15 text-white rounded-xl text-sm font-medium transition-colors disabled:opacity-50 inline-flex items-center gap-2"
-                  >
-                    {isMinting && <Loader2 className="w-4 h-4 animate-spin" />}
-                    {t('postInfo.mintPost')}
-                  </button>
-                )}
-              </div>
+              {isOwner && (
+                <KitButton variant="quiet" onClick={() => setShowMintSheet(true)} disabled={isMinting} className="mt-4 w-full">
+                  {isMinting && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {t('postInfo.mintPost')}
+                </KitButton>
+              )}
             </PageSection>
           ) : (
           <PageSection className="space-y-4">
@@ -550,9 +537,7 @@ export default function PostInfoPage() {
               </div>
               {/* "Minted on" below already says it, so only another state is marked. */}
               {nftInfo.status && nftInfo.status !== 'minted' && (
-                <span className="px-2.5 py-1 text-xs font-medium rounded-lg bg-yellow-500/20 text-yellow-400">
-                  {nftInfo.status}
-                </span>
+                <StatusWord tone="wait" className="capitalize">{nftInfo.status}</StatusWord>
               )}
             </div>
 
@@ -841,7 +826,7 @@ export default function PostInfoPage() {
               <Fact icon={<PostLikeIcon className="w-5 h-5 text-white" />} label={t('postInfo.likes')}>{formatCount(likes)}</Fact>
               
               {/* Dislikes */}
-              <Fact icon={<ThumbsDown className="w-5 h-5 text-white" />} label={t('postInfo.dislikes')}>{formatCount(dislikes)}</Fact>
+              {dislikes > 0 && <Fact icon={<ThumbsDown className="w-5 h-5 text-white" />} label={t('postInfo.dislikes')}>{formatCount(dislikes)}</Fact>}
               
               {/* Views */}
               <Fact icon={<Eye className="w-5 h-5 text-white" />} label={t('postInfo.views')}>{formatCount(views)}</Fact>
@@ -852,7 +837,7 @@ export default function PostInfoPage() {
               )}
 
               {/* Tips on this Post */}
-              <Fact icon={<img src={dehubCoin} alt={tokenLabel()} className="w-5 h-5" />} label={t('postInfo.tipsOnPost')}>{postTipTotal.toLocaleString()}</Fact>
+              {postTipTotal > 0 && <Fact icon={<img src={dehubCoin} alt={tokenLabel()} className="w-5 h-5" />} label={t('postInfo.tipsOnPost')}>{postTipTotal.toLocaleString()}</Fact>}
               {tipNames.length > 0 && (
                 <p className="break-words text-sm text-white/80">{t('tip.wallLabel')} · {tipNames.join(', ')}</p>
               )}
@@ -962,9 +947,7 @@ export default function PostInfoPage() {
               onSeek={(seconds) => navigate(`/app/post/${postId}?t=${Math.floor(seconds)}`)}
             />
           )}
-
-        </div>
-      </div>
+      </PageBody>
 
       {isOwner && isUnminted && (
         <MintChainSheet

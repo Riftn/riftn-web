@@ -1,94 +1,47 @@
-import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
-import { useTranslation as _useCopy } from 'react-i18next';
-import { TrendingUp, } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMySubscriptions, useCreatorPlans } from '@/hooks/use-subscriptions';
 import { isLiveSubscription, monthlySpend } from '@/lib/api/dehub';
-import { cn } from '@/lib/utils';
 import { useTokenPrices } from '@/hooks/use-token-prices';
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { formatCount } from '@/lib/format-count';
+import { PageSection } from '@/components/app/page-kit/PageKit';
 import { LoadFailed } from '@/components/app/LoadFailed';
 
-const cardClass = "rounded-2xl p-5 max-h-[420px] overflow-y-auto bg-zinc-900 border border-zinc-800";
-const statBoxClass = "rounded-xl bg-zinc-800/50 p-3";
-
+/** What you pay for and what you sell, one line each. Someone with neither sees nothing. */
 export function SubscriptionsSummary() {
-  const { t: _copy } = _useCopy();
-  const { isAuthenticated, walletAddress } = useAuth();
   const { t } = useTranslation();
+  const { isAuthenticated, walletAddress } = useAuth();
   const { subscriptions, isLoading: subsLoading, isError: subsFailed, refetch: refetchSubs } = useMySubscriptions();
   const { plans, isLoading: plansLoading } = useCreatorPlans(walletAddress || undefined);
   const { data: tokenPrices = {} } = useTokenPrices();
 
-  const isLoading = subsLoading || plansLoading;
+  if (!isAuthenticated || subsLoading || plansLoading) return null;
 
-  const activeSubscriptions = subscriptions.filter(isLiveSubscription);
-  const totalMonthlySpend = monthlySpend(activeSubscriptions, Number(tokenPrices.DHB));
+  const active = subscriptions.filter(isLiveSubscription);
+  const spend = monthlySpend(active, Number(tokenPrices.DHB));
+  const failed = subsFailed && !subscriptions.length;
+  const rows = [
+    active.length > 0 && { label: t('commandCentre.active'), value: formatCount(active.length) },
+    spend > 0 && { label: t('commandCentre.estMonthlySpend'), value: `${spend.toLocaleString(undefined, { maximumFractionDigits: 2 })} USD` },
+    plans.length > 0 && { label: t('copy.dfe8b2f0de26', { defaultValue: 'Plans' }), value: formatCount(plans.length) },
+  ].filter(Boolean);
 
-  if (!isAuthenticated) {
-    return (
-      <div data-page-bento className={cn(cardClass, "flex items-center justify-center h-64")}>
-        <p className="text-zinc-500 text-sm">{t('commandCentre.signInSubscriptions')}</p>
-      </div>
-    );
-  }
+  if (!failed && !rows.length) return null;
 
   return (
-    <div data-page-bento className={cardClass}>
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-white font-semibold">{t('commandCentre.subscriptionsSummary')}</h3>
-      </div>
-
-      {isLoading ? (
-        <>
-          <PageTilesLoading tiles={3} className="mb-4 grid grid-cols-3 gap-2" tile="h-[68px] rounded-xl" />
-          <PageTilesLoading tiles={1} tile="h-24 rounded-xl" />
-        </>
+    <PageSection title={t('commandCentre.subscriptionsSummary')}>
+      {failed ? (
+        <LoadFailed size="section" onRetry={refetchSubs} />
       ) : (
-        <>
-          {/* Stats Grid */}
-          <div className="grid grid-cols-3 gap-2 mb-4">
-            <div data-page-bento className={statBoxClass}>
-              <span className="text-zinc-500 text-xs">{t('commandCentre.active')}</span>
-              <p className="text-white text-xl font-bold">{activeSubscriptions.length}</p>
+        <dl className="divide-y divide-white/10">
+          {rows.map(({ label, value }) => (
+            <div key={label} className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0">
+              <dt className="text-sm text-zinc-400">{label}</dt>
+              <dd className="text-sm font-semibold tabular-nums text-white">{value}</dd>
             </div>
-            <div data-page-bento className={statBoxClass}>
-              <span className="text-zinc-500 text-xs">{t('commandCentre.total')}</span>
-              <p className="text-white text-xl font-bold">{subscriptions.length}</p>
-            </div>
-            <div data-page-bento className={statBoxClass}>
-              <span className="text-zinc-500 text-xs">{_copy("copy.dfe8b2f0de26", { defaultValue: "Plans" })}</span>
-              <p className="text-white text-xl font-bold">{plans.length}</p>
-            </div>
-          </div>
-
-          {/* Monthly Spend */}
-          <div data-page-bento className={cn(statBoxClass, "p-4")}>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-zinc-400 text-sm">{t('commandCentre.estMonthlySpend')}</span>
-              {activeSubscriptions.length > 0 && (
-                <span className="bg-emerald-500/20 text-emerald-400 text-xs px-2 py-0.5 rounded-lg flex items-center gap-1">
-                  <TrendingUp className="w-3 h-3" />
-                  {activeSubscriptions.length}{_copy("copy.2a222bd79b1a", { defaultValue: " active" })}</span>
-              )}
-            </div>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-bold text-white">
-                {totalMonthlySpend.toLocaleString(undefined, { maximumFractionDigits: 2 })}
-              </span>
-              <span className="text-zinc-500 text-sm">USD</span>
-            </div>
-          </div>
-
-          {subsFailed && !subscriptions.length ? <LoadFailed onRetry={refetchSubs} /> : activeSubscriptions.length === 0 && subscriptions.length === 0 && (
-            <div className="flex flex-col items-center justify-center py-4 mt-2">
-              <ThemedIcon icon="subscriptions" alt="" className="h-14 w-14 object-contain mb-2" />
-              <p className="text-zinc-500 text-sm">{t('commandCentre.noSubscriptionsYet')}</p>
-            </div>
-          )}
-        </>
+          ))}
+        </dl>
       )}
-    </div>
+    </PageSection>
   );
 }

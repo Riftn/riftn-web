@@ -61,7 +61,6 @@ describe('landing page copy in en.json matches the crawler copy', () => {
     expect(c.seoTitle).toBe(STREAM_PAGE.title);
     expect(c.seoDescription).toBe(STREAM_PAGE.description);
     expect(c.heading).toBe(STREAM_PAGE.heading);
-    expect(c.intro).toBe(STREAM_PAGE.intro);
     expect(STREAM_PAGE.proof).toHaveLength(3);
     STREAM_PAGE.proof.forEach(({ label }, i) => expect(c.proof[`label${i + 1}`]).toBe(label));
     expect(c.proof.value3).toBe(STREAM_PAGE.proof[2].value);

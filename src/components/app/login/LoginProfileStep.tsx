@@ -1,3 +1,4 @@
+import { StatusNote } from "@/components/app/StatusNote";
 import { isSetupTheme } from '@/lib/building-theme';
 import { personName, initialOf } from '@/lib/person-name';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -30,7 +31,7 @@ import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Loader2, AlertCircle, Globe, ChevronDown } from "lucide-react";
+import { Loader2, Globe, ChevronDown } from "lucide-react";
 import LogOut from "@/components/ui/cut-icons/sign-out";
 import Check from "@/components/ui/cut-icons/check";
 import Camera from "@/components/ui/cut-icons/camera";
@@ -651,10 +652,9 @@ export function LoginProfileStep() {
       )}
 
       {error && (
-        <div className="mt-4 flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-sm text-red-400">
-          <AlertCircle className="h-4 w-4 flex-shrink-0" />
-          <span>{error}</span>
-        </div>
+        <StatusNote tone="error" role="alert" className="mt-4">
+          {error}
+        </StatusNote>
       )}
     </>
   );

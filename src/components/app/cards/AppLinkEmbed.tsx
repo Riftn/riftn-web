@@ -58,7 +58,7 @@ export function AppLinkEmbed({ slug, path, fallback = null }: AppLinkEmbedProps)
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1 truncate text-sm font-semibold text-white">
           {app.name}
-          {app.tier === 'verified' ? <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-sky-400" /> : null}
+          {app.tier === 'verified' ? <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-white" /> : null}
         </p>
         <p className="truncate text-xs text-zinc-400">{app.subtitle ?? app.domain}</p>
       </div>

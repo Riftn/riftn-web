@@ -8,7 +8,6 @@
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Columns2 } from 'lucide-react';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { OriginalVideoRow } from '@/components/app/page-kit/OriginalVideoRow';
@@ -50,7 +49,7 @@ export default function DuetsPage() {
         <PageIsland back backFallback="/shorts" title={t('duet.pageHeading', 'Duets')} />
         <PageBody measure>
           {isError ? <LoadFailed onRetry={refetch} size="section" /> : <PageEmpty
-            icon={<Columns2 className="h-10 w-10" aria-hidden="true" />}
+            icon="videos"
             title={t('duet.notFound', 'This video is not available.')}
             action={<KitButton onClick={() => navigate('/shorts')}>{t('duet.browseShorts', 'Browse Shorts')}</KitButton>}
           />}
@@ -94,7 +93,7 @@ export default function DuetsPage() {
           ) : duets.isError && !duets.data ? (
             <LoadFailed onRetry={duets.refetch} />
           ) : items.length === 0 ? (
-            <PageEmpty icon={<Columns2 className="h-10 w-10" aria-hidden="true" />} title={t('duet.empty', 'No duets yet.')} />
+            <PageEmpty icon="videos" title={t('duet.empty', 'No duets yet.')} />
           ) : (
             <ul className={TILES}>
               {items.map(({ link, post }) => (

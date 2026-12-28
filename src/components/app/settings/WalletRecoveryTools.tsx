@@ -1,3 +1,4 @@
+import { StatusNote } from "@/components/app/StatusNote";
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Wallet recovery tools (Settings → Account Security):
@@ -7,7 +8,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Loader2, AlertTriangle, KeyRound, Fingerprint } from "lucide-react";
+import { Loader2, KeyRound, Fingerprint } from "lucide-react";
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -150,10 +151,9 @@ function BackUpWalletDialog({ open, onOpenChange, onBackedUp }: { open: boolean;
                 </Button>
               )}
               {!hasPassword && !canUseBiometrics && (
-                <div className="flex items-start gap-2 rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-white">
-                  <AlertTriangle className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" />
-                  <p>{_copy("copy.7b33d21f5c2c", { defaultValue: "This wallet unlocks with biometrics, which aren’t available in this browser. Back it up from the device you set it up on." })}</p>
-                </div>
+                <StatusNote>
+                  {_copy("copy.7b33d21f5c2c", { defaultValue: "This wallet unlocks with biometrics, which aren’t available in this browser. Back it up from the device you set it up on." })}
+                </StatusNote>
               )}
             </>
           )}

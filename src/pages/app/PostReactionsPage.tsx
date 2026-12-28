@@ -5,7 +5,7 @@
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { MonitorPlay, Radio } from 'lucide-react';
+import { Radio } from 'lucide-react';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { OriginalVideoRow } from '@/components/app/page-kit/OriginalVideoRow';
@@ -106,14 +106,14 @@ export default function PostReactionsPage() {
         title={<>{t('reactions.heading', 'Reactions')}{total > 0 && <span className="ms-2 text-white/50">{formatCount(total)}</span>}</>}
       />
       <PageBody measure className="space-y-3">
-        <OriginalVideoRow postId={postId} post={original} fallbackName={t('reactions.thisVideo', 'this video')} />
+        <OriginalVideoRow postId={postId} post={original} fallbackName={t('duet.video', 'Video')} />
         <PageSection flush>
           {reactions.isLoading ? (
             <PageRowsLoading rows={4} className="p-3" />
           ) : reactions.isLoadingError ? (
             <LoadFailed onRetry={reactions.refetch} size="section" />
           ) : rows.length === 0 ? (
-            <PageEmpty icon={<MonitorPlay className="h-10 w-10" aria-hidden="true" />} title={t('reactions.empty', 'No reactions yet.')} />
+            <PageEmpty icon="videos" title={t('reactions.empty', 'No reactions yet.')} />
           ) : (
             <ul className="divide-y divide-white/10">
               {rows.map((link) => <ReactionRow key={link.id} link={link} />)}

@@ -8,6 +8,8 @@
  * and anywhere the stream is watched, and the app stays out of the way. Both
  * at once means every alert lands twice, which is what the warnings are for.
  */
+import { StatusWord } from '@/components/app/StatusWord';
+import { StatusNote } from '@/components/app/StatusNote';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -79,10 +81,10 @@ export function ObsPanel({ token, renderIn, obsConnected, selectedWidgetId, onRe
       title={t('liveStudio.obs.title')}
       action={
         obsConnected && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2 py-0.5 text-[11px] font-medium text-emerald-300">
+          <StatusWord className="gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
             {t('liveStudio.obs.connected')}
-          </span>
+          </StatusWord>
         )
       }
     >
@@ -109,17 +111,15 @@ export function ObsPanel({ token, renderIn, obsConnected, selectedWidgetId, onRe
         </div>
 
         {renderIn === 'app' && obsConnected && (
-          <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200">
+          <StatusNote>
             <p>{t('liveStudio.obs.warnDoubles')}</p>
             <Button size="sm" variant="outline" className="mt-2" onClick={() => onRenderIn('video')}>
               {t('liveStudio.obs.switchToVideo')}
             </Button>
-          </div>
+          </StatusNote>
         )}
         {renderIn === 'video' && !obsConnected && (
-          <p className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200">
-            {t('liveStudio.obs.warnNoObs')}
-          </p>
+          <StatusNote>{t('liveStudio.obs.warnNoObs')}</StatusNote>
         )}
 
         <div className="space-y-2">

@@ -1,3 +1,4 @@
+import { StatusNote } from "@/components/app/StatusNote";
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * AdFundingStep
@@ -32,7 +33,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
-import { AlertCircle, ArrowRight, CreditCard, Loader2 } from "lucide-react";
+import { ArrowRight, CreditCard, Loader2 } from "lucide-react";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 import Wallet from "@/components/ui/cut-icons/wallet";
 
@@ -342,10 +343,9 @@ export function AdFundingStep({ needDhb, haveDhb, onFunded, onCancel }: AdFundin
 
       {phase === 'paused' && (
         <>
-          <div className="flex items-start gap-2 rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-200">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-px" />
-            <span>{t('ads.transfersPausedTopUp')}</span>
-          </div>
+          <StatusNote>
+            {t('ads.transfersPausedTopUp')}
+          </StatusNote>
           <Button variant="glass" className="w-full" onClick={onCancel}>{t('ads.close')}</Button>
         </>
       )}
@@ -366,10 +366,9 @@ export function AdFundingStep({ needDhb, haveDhb, onFunded, onCancel }: AdFundin
       {(phase === 'ready' || phase === 'swapping' || phase === 'error') && (
         <>
           {phase === 'error' && (
-            <div className="flex items-start gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-3 py-2.5 text-xs text-red-200">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-px" />
-              <span>{error}</span>
-            </div>
+            <StatusNote tone="error" role="alert">
+              {error}
+            </StatusNote>
           )}
 
           <div className="space-y-2">

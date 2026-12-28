@@ -1,3 +1,4 @@
+import { StatusNote } from "@/components/app/StatusNote";
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Biometric unlock management (Settings → Account Security).
@@ -11,7 +12,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  *    keeps a lost or unsupported device from meaning a lost wallet.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { Loader2, Fingerprint, KeyRound, AlertTriangle } from "lucide-react";
+import { Loader2, Fingerprint, KeyRound } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 
 import { Button } from '@/components/ui/button';
@@ -130,10 +131,9 @@ function EnrollDialog({
               </Button>
             </>
           ) : (
-            <div className="flex items-start gap-2 rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-white">
-              <AlertTriangle className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" />
-              <p>{_copy("copy.cd8776f2c798", { defaultValue: "This wallet has no password, and no passkey that works in this browser. Open Riftn on a device where biometric unlock already works to add this one." })}</p>
-            </div>
+            <StatusNote>
+              {_copy("copy.cd8776f2c798", { defaultValue: "This wallet has no password, and no passkey that works in this browser. Open Riftn on a device where biometric unlock already works to add this one." })}
+            </StatusNote>
           )}
         </div>
       </DrawerContent>
@@ -293,12 +293,10 @@ export function BiometricUnlockSettings() {
   // looking for "add a wallet password". Say so instead of rendering nothing.
   if (protection?.stateUnknown) {
     return (
-      <div className="flex items-start gap-2 rounded-xl border border-amber-400/30 bg-amber-400/[0.07] p-3">
-        <AlertTriangle className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" />
-        <div className="min-w-0 flex-1">
-          <p className="text-white text-sm font-medium">{_copy("copy.a0d27016d1ec", { defaultValue: "Couldn’t check wallet security" })}</p>
-          <p className="text-zinc-400 text-xs">{_copy("copy.6f29a3ccecee", { defaultValue: "This device’s secure session has expired, or the connection dropped. Log out and sign back in on this device, then come back here." })}</p>
-        </div>
+      <div className="flex items-start gap-3">
+        <StatusNote className="min-w-0 flex-1" title={_copy("copy.a0d27016d1ec", { defaultValue: "Couldn’t check wallet security" })}>
+          {_copy("copy.6f29a3ccecee", { defaultValue: "This device’s secure session has expired, or the connection dropped. Log out and sign back in on this device, then come back here." })}
+        </StatusNote>
         <Button
           variant="outline"
           size="sm"
@@ -389,18 +387,12 @@ export function BiometricUnlockSettings() {
 
         {/* The safety net: a biometrics-only wallet has exactly one route in. */}
         {!hasPassword && (
-          <div className="flex flex-col items-stretch gap-3 rounded-xl border border-amber-400/30 bg-amber-400/[0.07] p-3">
-            <div className="flex items-start gap-2 min-w-0">
-              <KeyRound className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" />
-              <div className="min-w-0">
-                <p className="text-white text-sm font-medium">{_copy("copy.0c9566ffe94c", { defaultValue: "No password backup" })}</p>
-                <p className="text-zinc-400 text-xs">
-                  {protection.seedIsPasskeyWrapped && !canUseBiometrics
-                    ? _copy("copy.382977a2fc76", { defaultValue: "Biometrics is the only way into this wallet, and it was set up in the Riftn mobile app. Add a password from that app’s settings so a lost phone isn’t a lost wallet." })
-                    : _copy("copy.0a9a5533eec5", { defaultValue: "Biometrics is the only way into this wallet. Add a password so a lost device isn’t a lost wallet." })}
-                </p>
-              </div>
-            </div>
+          <div className="flex flex-col items-stretch gap-3">
+            <StatusNote icon={KeyRound} title={_copy("copy.0c9566ffe94c", { defaultValue: "No password backup" })}>
+              {protection.seedIsPasskeyWrapped && !canUseBiometrics
+                ? _copy("copy.382977a2fc76", { defaultValue: "Biometrics is the only way into this wallet, and it was set up in the Riftn mobile app. Add a password from that app’s settings so a lost phone isn’t a lost wallet." })
+                : _copy("copy.0a9a5533eec5", { defaultValue: "Biometrics is the only way into this wallet. Add a password so a lost device isn’t a lost wallet." })}
+            </StatusNote>
             {canUseBiometrics && (
               <Button
                 variant="outline"

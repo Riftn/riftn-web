@@ -3143,7 +3143,7 @@ function DislikesGallery() {
       </div>
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div className="rounded-2xl border border-white/10 bg-black/30"><AppState icon="posts" title={t('profile.dislikes.emptyTitle')} description={t('profile.dislikes.emptyOwn')} size="compact" /></div>
-        <div className="rounded-2xl border border-white/10 bg-black/30"><AppState icon="lock" title={t('profile.dislikes.privateTitle')} description={t('profile.dislikes.privateDesc')} size="compact" /></div>
+        <div className="rounded-2xl border border-white/10 bg-black/30"><AppState icon="lock" title={t('profile.dislikes.privateTitle')} size="compact" /></div>
       </div>
     </section>
     </AuthContext.Provider>

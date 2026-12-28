@@ -100,7 +100,7 @@ export function TokenLaunchNotify({ className, compact }: { className?: string; 
       </p>
       {joinedEmail ? (
         <div className="mt-4 flex flex-col items-center gap-2" role="status">
-          <span className="flex items-center gap-2 rounded-[10px] bg-emerald-500/15 px-3 py-2 text-[14px] font-semibold text-emerald-400">
+          <span className="flex items-center gap-2 text-[14px] font-semibold text-white">
             <Check className="h-4 w-4" />
             {t('tokenLaunch.joinedTitle')}
           </span>

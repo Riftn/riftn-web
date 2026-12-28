@@ -282,7 +282,6 @@ function AppealsList({ overview }: { overview?: ModerationOverview }) {
         <PageEmpty
           icon="moderation"
           title={which === 'open' ? tx('noAppealsTitle') : tx('noClosedTitle')}
-          body={which === 'open' ? tx('noAppealsBody') : undefined}
         />
       ) : (
         <>

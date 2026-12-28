@@ -1,6 +1,7 @@
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 
 import { workExplorerTxUrl } from '@/lib/contracts/dehub-work';
+import type { StatusTone } from '@/components/app/StatusWord';
 import type { WorkJobStatus } from '../types';
 
 /**
@@ -21,12 +22,9 @@ export function TxLink({ label, txHash, chain=8453 }: { label: string; txHash: s
   );
 }
 
-/** Status pill colours. Hue is reserved for state — see the design system block in index.css. */
-export function statusBadgeClass(status: WorkJobStatus): string {
-  if (status === 'open') return 'bg-emerald-500/20 text-emerald-300';
-  if (status === 'disputed') return 'bg-red-500/20 text-red-300';
-  if (status === 'completed') return 'bg-blue-500/20 text-blue-200';
-  return 'bg-white/10 text-white/60';
+/** Only a job in dispute is marked. */
+export function statusTone(status: WorkJobStatus): StatusTone {
+  return status === 'disputed' ? 'bad' : 'plain';
 }
 
 /**

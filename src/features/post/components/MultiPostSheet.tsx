@@ -162,7 +162,7 @@ export function MultiPostSheetView({
               <div className="mb-1 flex items-baseline justify-between text-sm">
                 <span className="text-white/80">{t('multiPost.topUpTitle')}</span>
                 <span className="text-emerald-300">
-                  {discount > 0 ? t('multiPost.discount', { percent: Math.round(discount * 100) }) : t('multiPost.noDiscount')}
+                  {discount > 0 && t('multiPost.discount', { percent: Math.round(discount * 100) })}
                 </span>
               </div>
               <Slider

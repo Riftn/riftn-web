@@ -11,7 +11,7 @@ import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { Gavel, Loader2, Sparkles } from 'lucide-react';
+import { Gavel, Loader2 } from 'lucide-react';
 import { AuthContext } from '@/contexts/AuthContext';
 import { KitButton, PageEmpty, PageSection } from '@/components/app/page-kit/PageKit';
 import { formatPrice } from '@/components/app/nft-market/NftCard';
@@ -236,7 +236,7 @@ export function DropsTab({ preview }: { preview?: { drop: Drop; stats: MarketSta
           </div>
         ) : (
           <PageEmpty
-            icon={<Sparkles className="h-10 w-10 text-zinc-500" />}
+            icon="nfts"
             title={t('collect.emptyDrop', { defaultValue: 'Nothing in this drop yet' })}
           />
         )}

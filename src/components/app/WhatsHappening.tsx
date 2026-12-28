@@ -1,3 +1,4 @@
+import { AppState } from '@/components/app/AppState';
 import { roomPlace, useGameLobbies } from '@/hooks/use-game-lobbies';
 import { lobbyFace, useLobbyDetails } from '@/components/app/arcade/LobbyDetails';
 import Hash from "@/components/ui/cut-icons/topics";
@@ -22,7 +23,6 @@ import Radio from "@/components/ui/cut-icons/live";
 import Video from "@/components/ui/cut-icons/video";
 import Users from "@/components/ui/cut-icons/communities";
 
-import Search from "@/components/ui/cut-icons/search";
 import Mic from "@/components/ui/cut-icons/mic";
 
 import { motion, AnimatePresence } from 'framer-motion';
@@ -256,8 +256,8 @@ export const WhatsHappening = memo(function WhatsHappening({ surface = 'sidebar'
                   onClick={() => { joinSpace(stage.id); }}
                   className="flex items-center gap-3 w-full px-3 py-2.5 rounded-xl hover:bg-zinc-800/60 transition-colors group text-left"
                 >
-                  <div className="w-8 h-8 rounded-lg bg-red-500/20 flex items-center justify-center shrink-0">
-                    <Radio className="w-4 h-4 text-red-400" />
+                  <div className="w-8 h-8 flex items-center justify-center shrink-0">
+                    <Radio className="w-5 h-5 text-white" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm text-zinc-200 font-medium truncate group-hover:text-white transition-colors">
@@ -370,7 +370,7 @@ export const WhatsHappening = memo(function WhatsHappening({ surface = 'sidebar'
               ) : tickersFailed ? (
                 <LoadFailed onRetry={refetchTickers} />
               ) : (
-                <EmptyState icon={Search} text={t('sidebar.noTickersYet')} />
+                <AppState icon="search" title={t('sidebar.noTickersYet')} size="compact" className="max-md:min-h-[268px]" />
               )}
             </motion.div>
           </AnimatePresence>
@@ -401,16 +401,3 @@ export const WhatsHappening = memo(function WhatsHappening({ surface = 'sidebar'
     </div>
   );
 });
-
-function EmptyState({ icon: Icon, text }: { icon: React.ElementType; text: string }) {
-  return (
-    // Phones: centred in the fixed-height tab box, so an empty tab is one
-    // finished picture instead of an icon at the top over a blank band.
-    <div className="flex flex-col items-center justify-center py-6 text-center max-md:min-h-[268px]">
-      <div className="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center mb-2.5">
-        <Icon className="w-5 h-5 text-zinc-500" />
-      </div>
-      <p className="text-zinc-400 text-xs">{text}</p>
-    </div>
-  );
-}

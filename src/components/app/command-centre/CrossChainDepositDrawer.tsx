@@ -487,9 +487,7 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
           {/* Step: Success */}
           {step === 'success' && (
             <div className="flex flex-col items-center gap-3 py-6">
-              <div className="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center">
-                <Check className="w-6 h-6 text-emerald-400" />
-              </div>
+              <Check className="h-8 w-8 text-white" />
               <p className="text-sm text-white">
                 {t('commandCentre.depositedToWallet', { amount: estimatedOut, symbol: destSymbol })}
               </p>
@@ -510,9 +508,7 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
           {/* Step: Error */}
           {step === 'error' && (
             <div className="flex flex-col items-center gap-3 py-6">
-              <div className="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center">
-                <AlertTriangle className="w-6 h-6 text-red-400" />
-              </div>
+              <AlertTriangle className="h-8 w-8 text-red-300" />
               <p className="text-sm text-white text-center max-w-[260px]">{errorMsg}</p>
               <Button variant="glass" className="w-full rounded-xl mt-2" onClick={() => setStep('chains')}>
                 {t('commandCentre.tryAgain')}

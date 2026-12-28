@@ -47,7 +47,7 @@ export function CoachSuggestions({ status, flags, onDismiss, onClear, onPostAnyw
     return (
       <div
         data-coach-status="clear"
-        className={cn('flex items-center gap-2 rounded-xl border border-emerald-400/20 bg-emerald-500/[0.06] px-3 py-2 text-xs text-emerald-200', className)}
+        className={cn('flex items-center gap-2 py-1 text-xs text-white', className)}
       >
         <Check className="w-3.5 h-3.5 shrink-0" />
         <span className="flex-1 min-w-0">{t('conversation.coach.allClear')}</span>
@@ -56,7 +56,7 @@ export function CoachSuggestions({ status, flags, onDismiss, onClear, onPostAnyw
             type="button"
             onClick={onClear}
             aria-label={t('conversation.coach.dismiss')}
-            className="shrink-0 w-6 h-6 -mr-1 flex items-center justify-center rounded-md text-emerald-200/70 hover:text-white hover:bg-white/10 transition-colors"
+            className="shrink-0 w-6 h-6 -mr-1 flex items-center justify-center rounded-md text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
           >
             <X className="w-3.5 h-3.5" />
           </button>

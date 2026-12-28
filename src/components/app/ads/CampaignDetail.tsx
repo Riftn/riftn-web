@@ -1,3 +1,5 @@
+import { StatusWord } from '@/components/app/StatusWord';
+import { StatusNote } from "@/components/app/StatusNote";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { PageEmpty } from '@/components/app/page-kit/PageKit';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -14,7 +16,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useMemo, useState } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { ChevronLeft, Loader2, Rocket, Archive, PencilLine, AlertTriangle, ImageIcon, Film, Type } from "lucide-react";
+import { ChevronLeft, Loader2, Rocket, Archive, PencilLine, ImageIcon, Film, Type } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Upload from "@/components/ui/cut-icons/upload";
 import Wallet from "@/components/ui/cut-icons/wallet";
@@ -37,7 +39,6 @@ import {
   uploadAdArt,
 } from '@/hooks/use-ads';
 import { AdTopUpModal } from '@/components/app/ads/AdTopUpModal';
-import { StatusPill } from '@/components/app/ads/StatusPill';
 import { AdTrend } from '@/components/app/ads/AdTrend';
 import { perDay, sinceDay, stillOwed, type AdArt } from '@/lib/ads/manager';
 import { AbTestCard } from '@/components/app/ads/AbTestCard';
@@ -51,6 +52,7 @@ import { SponsoredAdCard } from '@/components/app/cards/SponsoredAdCard';
 import {
   formatCompact, formatUsd, tierLabel,
   type AdCreative, type AdTargeting, type CreativeKind, type ServedAd,
+  CAMPAIGN_STATUS_LABELS,
 } from '@/lib/ads/povr';
 import { LoadFailed } from '@/components/app/LoadFailed';
 
@@ -181,7 +183,7 @@ export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void 
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <h2 className="text-lg font-bold text-foreground truncate">{campaign.name}</h2>
-              <StatusPill status={campaign.status} />
+              <StatusWord tone={campaign.status === 'rejected' ? 'bad' : 'plain'}>{CAMPAIGN_STATUS_LABELS[campaign.status] ?? campaign.status}</StatusWord>
             </div>
             <p className="text-xs text-muted-foreground capitalize">{campaign.objective}{_copy("copy.69db30741f9c", { defaultValue: " · cap " })}{campaign.frequency_cap}{_copy("copy.ea30d1c554b8", { defaultValue: "/day" })}</p>
           </div>
@@ -202,23 +204,20 @@ export function CampaignDetail({ id, onBack }: { id: string; onBack: () => void 
       </div>
 
       {campaign.status === 'rejected' && campaign.review_note && (
-        <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-400 flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4 shrink-0" /> {campaign.review_note}
+        <div data-on-scene data-scene-pane="bar">
+          <StatusNote tone="error">{campaign.review_note}</StatusNote>
         </div>
       )}
 
       {/* An approved campaign on an empty balance is simply skipped by the ad
           server. Say so where the advertiser is looking at it. */}
       {unfunded && (campaign.status === 'active' || campaign.status === 'pending_review') && (
-        <div className="rounded-xl border border-yellow-500/30 bg-yellow-500/10 px-4 py-3 flex flex-col items-stretch gap-3">
-          <div className="flex items-center gap-2 text-sm text-yellow-500">
-            <Wallet className="w-4 h-4 shrink-0" />
-            <span>
-              {campaign.status === 'active'
-                ? t('ads.notServingZeroBalance')
-                : t('ads.zeroBalanceWarning')}
-            </span>
-          </div>
+        <div data-on-scene data-scene-pane="bar" className="space-y-3">
+          <StatusNote icon={Wallet}>
+            {campaign.status === 'active'
+              ? t('ads.notServingZeroBalance')
+              : t('ads.zeroBalanceWarning')}
+          </StatusNote>
           <Button size="sm" variant="glass" className="w-full" onClick={() => setTopUpOpen(true)}>{_copy("copy.79f52e0ce619", { defaultValue: "Top up" })}</Button>
         </div>
       )}
@@ -403,12 +402,6 @@ function BudgetEditor({ campaign }: { campaign: { id: string; daily_budget_usd: 
   );
 }
 
-const CREATIVE_STATUS_STYLES: Record<string, string> = {
-  approved: 'bg-emerald-500/15 text-emerald-500',
-  pending: 'bg-yellow-500/15 text-yellow-500',
-  rejected: 'bg-red-500/15 text-red-500',
-};
-
 function CreativeCard({ creative }: { creative: AdCreative }) {
   const { t } = useTranslation();
   const deleteCreative = useDeleteCreative();
@@ -433,9 +426,7 @@ function CreativeCard({ creative }: { creative: AdCreative }) {
   return (
     <div className="rounded-xl border border-foreground/10 p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <span className={cn('px-2 py-0.5 rounded-lg text-[11px] font-medium capitalize', CREATIVE_STATUS_STYLES[creative.status])}>
-          {creative.status}
-        </span>
+        <StatusWord tone={creative.status === 'rejected' ? 'bad' : 'plain'} className="capitalize">{creative.status}</StatusWord>
         <Button
           size="icon"
           variant="ghost"

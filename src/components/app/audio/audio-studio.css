@@ -142,8 +142,8 @@ html[data-theme="minimal"] [data-music-chart-beam] { box-shadow:none; }
 [data-chart-thumb] { width:64px; aspect-ratio:16/9; flex-shrink:0; border-radius:8px; overflow:hidden; background:#ffffff0f; display:flex; align-items:center; justify-content:center; }
 [data-chart-thumb='square'] { width:44px; aspect-ratio:1; }
 [data-chart-thumb] img { width:100%; height:100%; object-fit:cover; display:block; }
-[data-audio-chart-sort] { display:flex; flex-wrap:wrap; gap:2px; margin:-4px 0 14px -10px; }
-[data-audio-chart-sort] button { position:relative; padding:8px 10px 11px; font-size:13px; font-weight:600; color:inherit; opacity:.6; background:transparent; transition:opacity .2s; }
+[data-audio-chart-sort] { display:flex; gap:2px; margin:-4px 0 14px -10px; overflow-x:auto; scrollbar-width:none; }
+[data-audio-chart-sort] button { position:relative; flex:none; white-space:nowrap; padding:8px 10px 11px; font-size:13px; font-weight:600; color:inherit; opacity:.6; background:transparent; transition:opacity .2s; }
 [data-audio-chart-sort] button:hover { opacity:.85; }
 [data-audio-chart-sort] button[aria-pressed='true'] { opacity:1; }
 [data-audio-chart-sort] button[aria-pressed='true']::after { content:''; position:absolute; left:50%; bottom:2px; width:18px; height:2px; transform:translateX(-50%); border-radius:99px; background:currentColor; box-shadow:0 0 8px currentColor,0 0 2px currentColor; pointer-events:none; }

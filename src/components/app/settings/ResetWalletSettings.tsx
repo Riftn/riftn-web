@@ -11,10 +11,11 @@
  * So the drawer first checks that this account has such a sign-in and that
  * this browser is signed in with it, and explains the next step when not.
  */
+import { StatusNote } from '@/components/app/StatusNote';
 import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useCallback, useContext, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle, Loader2, RefreshCw, ShieldCheck } from 'lucide-react';
+import { Loader2, RefreshCw, ShieldCheck } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -105,19 +106,16 @@ export function ResetWalletDrawer({ open, onOpenChange, preview }: {
   }, [password, confirm, needsTwoFactor, twoFactorCode, auth, t]);
 
   const fundsWarning = (
-    <div className="flex items-start gap-2 rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-white">
-      <AlertTriangle className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" />
-      <p>{t('resetWallet.funds', 'Tokens, NFTs and other balances do not move. They stay at the old address. If you can still open the old wallet, send them out first.')}</p>
-    </div>
+    <StatusNote>
+      {t('resetWallet.funds', 'Tokens, NFTs and other balances do not move. They stay at the old address. If you can still open the old wallet, send them out first.')}
+    </StatusNote>
   );
 
   let body: JSX.Element;
   if (done) {
     body = (
       <div className="space-y-4 text-center">
-        <div className="mx-auto w-14 h-14 rounded-full bg-emerald-400/10 border border-emerald-400/30 flex items-center justify-center">
-          <ShieldCheck className="w-6 h-6 text-emerald-400" />
-        </div>
+        <ShieldCheck className="mx-auto h-8 w-8 text-white" />
         <p className="text-white text-sm font-medium">{t('resetWallet.doneTitle', 'Your account is on its new wallet')}</p>
         <p className="text-white/60 text-xs leading-relaxed">{t('resetWallet.doneBody', 'Your username, posts and followers came with it. The old wallet can no longer sign in. Back up the new wallet now from Back up wallet just below.')}</p>
         {walletAddress && <p className="text-white/40 text-xs font-mono break-all">{walletAddress}</p>}

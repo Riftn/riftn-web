@@ -619,7 +619,7 @@ export function PostContentArea({
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-400 text-xs font-medium"
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/15 text-xs font-medium text-white/80"
             >
               <Clock className="w-3 h-3" />
               {format(scheduledDate, 'MMM d, h:mm a')}
@@ -695,7 +695,7 @@ export function PostContentArea({
         </AnimatePresence>
   );
   const warningField = contentWarning !== null && contentWarning !== undefined && onContentWarningChange && (
-              <div className="mb-2 flex items-center gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2">
+              <div className="mb-2 flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2">
                 <AlertTriangle className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
                 <input
                   type="text"

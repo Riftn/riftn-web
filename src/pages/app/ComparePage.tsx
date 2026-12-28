@@ -267,7 +267,7 @@ export default function ComparePage() {
         </PageSection>
 
         {filtered.length === 0 ? (
-          <PageEmpty icon="search" title={copy('empty', 'No matching features')} body={copy('emptyBody', 'Try another word.')} action={<KitButton onClick={resetFilters}>{copy('reset', 'Clear search')}</KitButton>} />
+          <PageEmpty icon="search" title={copy('empty', 'No matching features')} action={<KitButton onClick={resetFilters}>{copy('reset', 'Clear search')}</KitButton>} />
         ) : (
           <PageSection flush className="overflow-hidden">
           <div className="grid gap-2 px-3 py-2 text-sm sm:flex sm:items-center">

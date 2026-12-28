@@ -95,7 +95,6 @@ export default function CompanyCareersPage() {
           <PageEmpty
             icon="careers"
             title={t('careers.noCompany', 'No company here')}
-            body={t('careers.noCompanyBody', 'The link may be wrong, or the company left.')}
             action={<KitButton variant="quiet" onClick={() => navigate('/jobs')}>{t('careers.allCompanies', 'See all companies')}</KitButton>}
           />
         ) : (

@@ -1,3 +1,4 @@
+import { LiveDot } from '@/components/app/live/LiveDot';
 import { fetchStageRecordings, hasStageRecording } from '@/lib/stage-recordings';
 import { AppState } from '@/components/app/AppState';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -1291,10 +1292,7 @@ function StageCard({
       className="w-full text-left p-4 bg-white/5 rounded-xl border border-white/10 hover:border-white/20 transition-colors cursor-pointer disabled:opacity-50"
     >
       <div className="flex items-center gap-2 mb-1">
-        <span className="relative flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
-        </span>
+        <LiveDot />
         <span className="text-xs text-white font-medium">{t('stages.liveBadge')}</span>
         {isLoading && <Loader2 className="w-3 h-3 animate-spin text-white/50" />}
         {onEnd && (

@@ -1,3 +1,4 @@
+import { StatusWord } from '@/components/app/StatusWord';
 import { stageRoomLabel, stageTopicLabel, stageHeadcount } from '@/i18n/stage-room-copy';
 import { walledRow } from '@/components/ErrorBoundary';
 import { ConfirmTick } from '@/components/ui/confirm-tick';
@@ -183,7 +184,6 @@ const ScheduledStageCard = walledRow(function ScheduledStageCard({
               className="w-10 h-10 rounded-lg ring-2 ring-white/20 text-sm"
             />
             <div className="min-w-0 flex-1">
-              <p className="text-zinc-500 text-[11px]">{t('stages.hostedBy')}</p>
               <BadgedName
                 address={space.host_wallet_address}
                 lookupId={space.host_username || space.host_wallet_address}
@@ -336,9 +336,8 @@ const LiveStageCard = walledRow(function LiveStageCard({
   );
 
   const liveBadge = (
-    <span data-stage-live-chip data-radio={isRadio || undefined} className={cn('inline-flex items-center gap-1.5 rounded-md px-1.5 py-0.5 font-semibold',
-      isRadio ? 'bg-sky-500/15 text-sky-400' : 'bg-rose-500/15 text-rose-400')}>
-      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
+    <span data-stage-live-chip data-radio={isRadio || undefined} className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+      <span aria-hidden="true" className={cn('h-1.5 w-1.5 rounded-full', colourful ? 'bg-current' : 'bg-red-500')} />
       {isRadio ? stageRoomLabel(t, 'liveRadio') : t('stages.live')}
     </span>
   );
@@ -348,7 +347,7 @@ const LiveStageCard = walledRow(function LiveStageCard({
       colourful ? 'mt-1' : 'col-span-full sm:col-start-2',
     )}>
       {!colourful && liveBadge}
-      {space.entry_locked && <span className="rounded-md bg-amber-500/15 px-1.5 py-0.5 font-semibold text-amber-400">{stageRoomLabel(t, 'entryLocked')}</span>}
+      {space.entry_locked && <StatusWord>{stageRoomLabel(t, 'entryLocked')}</StatusWord>}
       {space.topic && <span className="rounded-md bg-foreground/10 px-1.5 py-0.5">{stageTopicLabel(t, space.topic)}</span>}
       {!separateAudience && audienceLabel}
       {!separateAudience && faces}

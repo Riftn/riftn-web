@@ -223,7 +223,7 @@ export function MultiPostSettings() {
           <div className="mb-3 flex items-baseline justify-between">
             <span className="text-sm font-medium text-white">{t('multiPost.topUpTitle')}</span>
             <span className="text-sm text-emerald-400">
-              {discount > 0 ? t('multiPost.discount', { percent: Math.round(discount * 100) }) : t('multiPost.noDiscount')}
+              {discount > 0 && t('multiPost.discount', { percent: Math.round(discount * 100) })}
             </span>
           </div>
           <Slider

@@ -54,11 +54,8 @@ export function OverviewTab() {
       {/* Earnings vs other platforms */}
       <EarningsComparison />
 
-      {/* Bottom Cards Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <RecentTransactions />
-        <SubscriptionsSummary />
-      </div>
+      <RecentTransactions />
+      <SubscriptionsSummary />
 
       {/* Stats Bar */}
       <StatsBar />

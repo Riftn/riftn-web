@@ -111,7 +111,7 @@ function MediaThumbnail({ item, onSelect, pageAnchor }: {
         onClick={toggleAudio}
         className="col-span-3 flex items-center gap-3 transition-all rounded-[10px] px-2 py-2"
       >
-        <div className="w-9 h-9 rounded-lg bg-white/5 flex items-center justify-center shrink-0">
+        <div className="flex size-6 shrink-0 items-center justify-center">
           {isPlaying ? (
             <div className="flex items-end gap-[2px] h-4">
               {[1,2,3,4].map(i => (

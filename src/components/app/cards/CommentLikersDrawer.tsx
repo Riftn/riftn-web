@@ -105,7 +105,7 @@ export function CommentLikersDrawer({ open, onOpenChange, commentId, loadPage = 
           {isLoading ? (
             <PageRowsLoading rows={5} round className="py-3" />
           ) : !canView ? (
-            <AppState icon="lock" title={t('comments.likersPrivateTitle')} description={t('comments.likersPrivateBody')} kind="restricted" size="drawer" />
+            <AppState icon="lock" title={t('comments.likersPrivateTitle')} kind="restricted" size="drawer" />
           ) : rows.length === 0 && anonymousCount === 0 ? (
             <AppState icon="pinned" title={t('comments.likersEmptyTitle')} size="drawer" />
           ) : (

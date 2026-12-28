@@ -5,11 +5,12 @@
  * turns it on, to get the account back when its login is lost. The linked
  * wallet never signs anyone in.
  */
+import { StatusNote } from '@/components/app/StatusNote';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, Copy, Loader2, Vault } from 'lucide-react';
+import { Copy, Loader2, Vault } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -72,14 +73,6 @@ function CoinList({ address, preview, onPick }: { address: string | null | undef
   if (isError) return <button type="button" onClick={() => void refetch()} className="min-h-11 text-sm text-white/70">{t('coldWallet.coinsFailed', 'Couldn’t load the coins. Try again')}</button>;
   if (!coins) return <PageRowsLoading rows={2} round className="h-[104px] justify-center" />;
   return <div>{coins.map(coin => <CoinRow key={coin.address} coin={coin} onClick={onPick && (() => onPick(coin))} />)}</div>;
-}
-
-function Warning({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex items-start gap-2 rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-white">
-      <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-400" /><div>{children}</div>
-    </div>
-  );
 }
 
 export function ColdWalletSettings({ preview }: { preview?: ColdWalletPreview } = {}) {
@@ -280,7 +273,7 @@ export function ColdWalletSettings({ preview }: { preview?: ColdWalletPreview } 
     body = !named ? (
       <form className="space-y-4" onSubmit={event => { event.preventDefault(); if (username.trim() && code.trim()) setNamed(true); }}>
         <p className="text-sm leading-relaxed text-white/70">{t('coldWallet.recoverIntro', 'Lost the login to another account? If you turned on recovery there, you can move it to this login.')}</p>
-        <Warning>{t('coldWallet.replaces', 'It replaces the account you’re signed in to now, so use a brand-new one.')}</Warning>
+        <StatusNote>{t('coldWallet.replaces', 'It replaces the account you’re signed in to now, so use a brand-new one.')}</StatusNote>
         <Input dir="ltr" value={username} onChange={event => setUsername(event.target.value)} placeholder={t('coldWallet.oldUsername', 'Old @username')} aria-label={t('coldWallet.oldUsername', 'Old @username')} className={fieldClass} autoComplete="off" autoCapitalize="none" spellCheck={false} />
         <Input dir="ltr" value={code} onChange={event => setCode(event.target.value)} placeholder={t('coldWallet.savedCode', 'Saved recovery code')} aria-label={t('coldWallet.savedCode', 'Saved recovery code')} className={fieldClass} autoComplete="off" spellCheck={false} />
         <Input value={twoFactor} onChange={event => setTwoFactor(event.target.value)} placeholder={t('coldWallet.twoFactorOptional', 'Two-step backup code, if it had one')} aria-label={t('coldWallet.twoFactorOptional', 'Two-step backup code, if it had one')} className={fieldClass} autoComplete="off" spellCheck={false} />
@@ -327,9 +320,10 @@ export function ColdWalletSettings({ preview }: { preview?: ColdWalletPreview } 
   return (
     <>
       {now.incoming && (
-        <div role="alert" data-cold-wallet-alert className="mb-4 rounded-xl border border-red-400/40 bg-red-500/10 p-3">
-          <p className="text-sm font-semibold text-white">{t('coldWallet.incomingTitle', 'Someone is recovering your account')}</p>
-          <p className="mt-1 text-sm text-white/80">{t('coldWallet.incomingBody', 'If this isn’t you, stop it now. Otherwise your account can move to a new login on {{date}}.', { date: day(now.incoming.readyAt) })}</p>
+        <div data-cold-wallet-alert className="mb-4">
+          <StatusNote tone="error" role="alert" title={t('coldWallet.incomingTitle', 'Someone is recovering your account')}>
+            {t('coldWallet.incomingBody', 'If this isn’t you, stop it now. Otherwise your account can move to a new login on {{date}}.', { date: day(now.incoming.readyAt) })}
+          </StatusNote>
           <Button type="button" variant="destructive" disabled={busy} className="mt-3 h-11 w-full rounded-xl font-semibold" onClick={() => void stop()}>{spinner}{t('coldWallet.stop', 'Stop it')}</Button>
           {!open && errorLine}
         </div>

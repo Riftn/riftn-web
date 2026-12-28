@@ -5,9 +5,9 @@
  * focus, and a copy clears the clipboard after 30s. Nothing here is logged or
  * sent anywhere; the caller records only that a backup happened.
  */
+import { StatusNote } from "@/components/app/StatusNote";
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle } from "lucide-react";
 import Copy from "@/components/ui/cut-icons/copy";
 import Eye from "@/components/ui/cut-icons/visibility";
 
@@ -138,14 +138,13 @@ export function SeedPhraseBackup({ phrase, variant, onFinished, busy = false, in
 
   return (
     <div className="space-y-4" data-testid="seed-backup-words">
-      <div className="flex items-start gap-2 rounded-xl border border-red-400/40 bg-red-400/10 p-3 text-sm text-white">
-        <AlertTriangle className="w-4 h-4 mt-0.5 text-red-400 shrink-0" />
+      <StatusNote tone="error">
         <ul className="space-y-1">
           <li>{t('walletBackup.warnOwns', 'Anyone with these words owns your wallet.')}</li>
           <li>{t('walletBackup.warnNeverAsk', 'Riftn will never ask for them.')}</li>
           <li>{t('walletBackup.warnPaper', 'Write them on paper, not in a screenshot or notes app.')}</li>
         </ul>
-      </div>
+      </StatusNote>
       <button
         type="button"
         onClick={() => setRevealed((v) => !v)}

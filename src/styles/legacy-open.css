@@ -54,6 +54,10 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
 
   /* ── Tabs ────────────────────────────────────────────────────────────── */
   & [data-kit-tabs]:not([data-kit-pill-tabs]) { gap: 0 24px; margin-inline: 0; padding-inline: 0; }
+  /* Tabs standing on their own in a page start where its rows do. */
+  @media (max-width: 639px) {
+    & :is([data-kit-body], [data-kit-body] [data-feed-swallow-content]) > [data-kit-tabs]:not([data-kit-pill-tabs]) { padding-inline: 16px; }
+  }
   & [data-kit-chip] {
     position: relative;
     height: 40px;

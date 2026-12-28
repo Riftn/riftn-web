@@ -1,3 +1,4 @@
+import { StatusWord } from '@/components/app/StatusWord';
 import { tokenLabel } from '@/lib/token-label';
 import { lockBodyScroll } from '@/lib/body-scroll-lock';
 /**
@@ -248,13 +249,9 @@ function MiniAppFrame({ app, dev }: { app: HostedApp; dev: boolean }) {
             <p className="truncate font-mono text-[11px] text-zinc-400">{app.url.host}</p>
           </div>
           {app.badge === 'unreviewed' ? (
-            <span className="flex items-center gap-1 rounded-lg bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-300">
-              <ShieldAlert className="h-3 w-3" /> {t('miniApps.badge.unreviewed')}
-            </span>
+            <StatusWord tone="wait"><ShieldAlert className="h-3 w-3" /> {t('miniApps.badge.unreviewed')}</StatusWord>
           ) : app.badge === 'dev' ? (
-            <span className="flex items-center gap-1 rounded-lg bg-white/10 px-2 py-0.5 text-[11px] font-medium text-zinc-300">
-              <Wrench className="h-3 w-3" /> {t('miniApps.badge.dev')}
-            </span>
+            <StatusWord><Wrench className="h-3 w-3" /> {t('miniApps.badge.dev')}</StatusWord>
           ) : null}
         </header>
 
@@ -341,7 +338,7 @@ function AskSheet({ open, onAnswer, ...asked }: AskProps & { open: boolean; onAn
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onAnswer(false); }}>
       <DialogContent hideCloseButton overlayClassName="z-[120]" className="z-[121] gap-0 sm:max-w-sm" aria-describedby={undefined}>
-        {ask.badge && <p className="mb-2 w-fit rounded-lg bg-amber-400/15 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">{ask.badge}</p>}
+        {ask.badge && <StatusWord tone="wait" className="mb-1">{ask.badge}</StatusWord>}
         <DialogTitle className="text-base leading-snug text-white">{ask.title}</DialogTitle>
         <p className="mt-1 break-all font-mono text-xs text-zinc-400">{ask.host}</p>
         {ask.amount && <p className="mt-4 text-3xl font-bold tabular-nums text-white">{ask.amount}</p>}

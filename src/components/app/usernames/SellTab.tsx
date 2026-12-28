@@ -1,3 +1,4 @@
+import { StatusNote } from "@/components/app/StatusNote";
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * Sell Tab
@@ -23,7 +24,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useEffect } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
-import { AlertTriangle, ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 
 import { PageRowsLoading, PageSection, PageEmpty, KitButton } from '@/components/app/page-kit/PageKit';
@@ -220,12 +221,9 @@ export function SellTab({ username: selectedUsername, onUsernameChange }: Props 
           />
         </div>
 
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 flex items-start gap-2">
-          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-          <p className="text-[11px] text-amber-200">
-            {t(fromVault ? 'usernames.saleFinalWarningHeld' : 'usernames.saleFinalWarning')}
-          </p>
-        </div>
+        <StatusNote>
+          {t(fromVault ? 'usernames.saleFinalWarningHeld' : 'usernames.saleFinalWarning')}
+        </StatusNote>
 
         <div className="flex gap-2">
           <Button className="flex-1" disabled={!canSubmit} onClick={submit}>
@@ -247,13 +245,13 @@ export function SellTab({ username: selectedUsername, onUsernameChange }: Props 
       </PageSection>
 
       {active && !active.live && !active.fromVault && (
-        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-xs text-amber-200">
+        <div data-on-scene data-scene-pane="bar"><StatusNote>
           <Trans
             i18nKey="usernames.staleListingWarning"
             values={{ listed: active.username, current: mine.currentUsername }}
             components={{ handle: <span className="font-semibold" /> }}
           />
-        </div>
+        </StatusNote></div>
       )}
 
       {(mine.sold.length > 0 || mine.bought.length > 0 || history.length > 0) && (

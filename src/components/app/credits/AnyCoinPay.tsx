@@ -1,3 +1,4 @@
+import { StatusNote } from '@/components/app/StatusNote';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -229,12 +230,11 @@ export default function AnyCoinPay({
           </button>
         </div>
         {intent.depositMemo != null && intent.depositMemo !== '' && (
-          <div className="rounded-[14px] border border-amber-400/40 p-3">
-            <p className="text-[12px] text-amber-300">{t('anyCoin.memo', { defaultValue: 'Add this memo or the payment is lost:' })}</p>
+          <StatusNote title={t('anyCoin.memo', { defaultValue: 'Add this memo or the payment is lost:' })}>
             <button type="button" onClick={() => copy(intent.depositMemo!)} className="mt-1 flex items-center gap-2 font-mono text-[13px] text-white">
               {intent.depositMemo} <Copy className="h-3.5 w-3.5 text-zinc-400" />
             </button>
-          </div>
+          </StatusNote>
         )}
         <div className={cn('flex items-center gap-2 rounded-[14px] px-3 py-2.5 text-[13px] font-semibold', failed ? 'bg-red-500/10 text-red-300' : 'bg-white/[0.06] text-white')}>
           {intent.credited ? <Check className="h-4 w-4 text-emerald-400" /> : !failed && <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />}

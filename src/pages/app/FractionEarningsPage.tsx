@@ -102,7 +102,7 @@ function EarningRow({ item, role, locale }: { item: FractionEarning; role: Fract
           {exactTokens(item.amount, locale)} <span className="text-[12px] font-medium text-zinc-400">{tokenLabel()}</span>
         </p>
         <p className="text-[12px] leading-[18px] text-zinc-400">
-          <span className={`font-semibold ${item.paid ? 'text-emerald-400' : 'text-amber-400'}`}>
+          <span className={`font-semibold ${item.paid ? '' : 'text-amber-300'}`}>
             {item.paid
               ? t('fractionEarnings.statusPaid', { defaultValue: 'Paid' })
               : t('fractionEarnings.statusOwed', { defaultValue: 'Owed' })}
@@ -161,81 +161,79 @@ export default function FractionEarningsPage() {
           title={t('fractionEarnings.title', { defaultValue: 'Fraction earnings' })}
         />
         <PageBody>
-          <div data-kit-flat-skip className="flex flex-col gap-3">
-            {!signedIn ? (
-              <PageSection>
-                <PageEmpty
-                  icon="fractions"
-                  title={t('fractionEarnings.signIn', { defaultValue: 'Sign in to see your fraction earnings' })}
-                  action={<KitButton onClick={() => void connect()}>{t('fractionEarnings.signInAction', { defaultValue: 'Sign in' })}</KitButton>}
-                />
-              </PageSection>
-            ) : (
-              <>
-                <PageTabs
-                  value={role}
-                  onChange={setRole}
-                  tabs={[
-                    { id: 'holder', label: t('fractionEarnings.tabReceived', { defaultValue: 'Received' }) },
-                    { id: 'creator', label: t('fractionEarnings.tabPaidOut', { defaultValue: 'Paid out' }) },
-                  ]}
-                />
-                {query.isLoading ? (
-                  <PageSection><PageRowsLoading /></PageSection>
-                ) : !first ? (
+          {!signedIn ? (
+            <PageSection>
+              <PageEmpty
+                icon="fractions"
+                title={t('fractionEarnings.signIn', { defaultValue: 'Sign in to see your fraction earnings' })}
+                action={<KitButton onClick={() => void connect()}>{t('fractionEarnings.signInAction', { defaultValue: 'Sign in' })}</KitButton>}
+              />
+            </PageSection>
+          ) : (
+            <>
+              <PageTabs
+                value={role}
+                onChange={setRole}
+                tabs={[
+                  { id: 'holder', label: t('fractionEarnings.tabReceived', { defaultValue: 'Received' }) },
+                  { id: 'creator', label: t('fractionEarnings.tabPaidOut', { defaultValue: 'Paid out' }) },
+                ]}
+              />
+              {query.isLoading ? (
+                <PageSection><PageRowsLoading /></PageSection>
+              ) : !first ? (
+                <PageSection>
+                  <LoadFailed onRetry={query.refetch} size="section" icon="fractions" />
+                </PageSection>
+              ) : (
+                <>
                   <PageSection>
-                    <LoadFailed onRetry={query.refetch} size="section" icon="fractions" />
+                    <div className="flex gap-3">
+                      <Total
+                        label={role === 'holder'
+                          ? t('fractionEarnings.totalReceived', { defaultValue: 'Paid to you' })
+                          : t('fractionEarnings.totalPaidOut', { defaultValue: 'Paid to holders' })}
+                        value={exactTokens(first.totals.paid, locale)}
+                        unit={unit}
+                      />
+                      <Total label={t('fractionEarnings.totalOwed', { defaultValue: 'Owed' })} value={exactTokens(first.totals.owed, locale)} unit={unit} />
+                      <Total label={t('fractionEarnings.totalShares', { defaultValue: 'Shares' })} value={formatCount(first.totals.shares)} />
+                    </div>
+                    {first.totals.owed !== '0' ? (
+                      <p className="mt-2 text-[12px] leading-[18px] text-zinc-400">
+                        {t('fractionEarnings.owedNote', { defaultValue: 'Owed shares are paid as soon as the creator has the tokens. We retry every 5 minutes.' })}
+                      </p>
+                    ) : null}
                   </PageSection>
-                ) : (
-                  <>
-                    <PageSection>
-                      <div className="flex gap-3">
-                        <Total
-                          label={role === 'holder'
-                            ? t('fractionEarnings.totalReceived', { defaultValue: 'Paid to you' })
-                            : t('fractionEarnings.totalPaidOut', { defaultValue: 'Paid to holders' })}
-                          value={exactTokens(first.totals.paid, locale)}
-                          unit={unit}
-                        />
-                        <Total label={t('fractionEarnings.totalOwed', { defaultValue: 'Owed' })} value={exactTokens(first.totals.owed, locale)} unit={unit} />
-                        <Total label={t('fractionEarnings.totalShares', { defaultValue: 'Shares' })} value={formatCount(first.totals.shares)} />
-                      </div>
-                      {first.totals.owed !== '0' ? (
-                        <p className="mt-2 text-[12px] leading-[18px] text-zinc-400">
-                          {t('fractionEarnings.owedNote', { defaultValue: 'Owed shares are paid as soon as the creator has the tokens. We retry every 5 minutes.' })}
-                        </p>
+                  {items.length === 0 ? (
+                    <PageEmpty
+                      icon="fractions"
+                      title={role === 'holder'
+                        ? t('fractionEarnings.emptyHolderTitle', { defaultValue: 'No fraction earnings yet' })
+                        : t('fractionEarnings.emptyCreatorTitle', { defaultValue: 'Nothing paid out yet' })}
+                      action={<KitButton variant="quiet" onClick={() => navigate('/guide#fraction-ownership')}>{t('fractionEarnings.howItWorks', { defaultValue: 'How fractions work' })}</KitButton>}
+                    />
+                  ) : (
+                    <PageSection
+                      title={t('fractionEarnings.listTitle', { defaultValue: 'Every share' })}
+                      action={<Link to="/guide#fraction-ownership" className="text-[13px] font-semibold text-zinc-300">{t('fractionEarnings.howItWorks', { defaultValue: 'How fractions work' })}</Link>}
+                    >
+                      <ul className="divide-y divide-white/10">
+                        {items.map((item) => <EarningRow key={item.id} item={item} role={role} locale={locale} />)}
+                      </ul>
+                      {query.hasNextPage ? (
+                        <LoadsAhead className="mt-3 flex justify-center" onReach={query.fetchNextPage} busy={query.isFetchingNextPage || query.isFetchNextPageError}>
+                          <KitButton variant="quiet" onClick={() => void query.fetchNextPage()} disabled={query.isFetchingNextPage}>
+                            {t('fractionEarnings.loadMore', { defaultValue: 'Load more' })}
+                          </KitButton>
+                        </LoadsAhead>
                       ) : null}
                     </PageSection>
-                    {items.length === 0 ? (
-                      <PageEmpty
-                        icon="fractions"
-                        title={role === 'holder'
-                          ? t('fractionEarnings.emptyHolderTitle', { defaultValue: 'No fraction earnings yet' })
-                          : t('fractionEarnings.emptyCreatorTitle', { defaultValue: 'Nothing paid out yet' })}
-                        action={<KitButton variant="quiet" onClick={() => navigate('/guide#fraction-ownership')}>{t('fractionEarnings.howItWorks', { defaultValue: 'How fractions work' })}</KitButton>}
-                      />
-                    ) : (
-                      <PageSection
-                        title={t('fractionEarnings.listTitle', { defaultValue: 'Every share' })}
-                        action={<Link to="/guide#fraction-ownership" className="text-[13px] font-semibold text-zinc-300">{t('fractionEarnings.howItWorks', { defaultValue: 'How fractions work' })}</Link>}
-                      >
-                        <ul className="divide-y divide-white/10">
-                          {items.map((item) => <EarningRow key={item.id} item={item} role={role} locale={locale} />)}
-                        </ul>
-                        {query.hasNextPage ? (
-                          <LoadsAhead className="mt-3 flex justify-center" onReach={query.fetchNextPage} busy={query.isFetchingNextPage || query.isFetchNextPageError}>
-                            <KitButton variant="quiet" onClick={() => void query.fetchNextPage()} disabled={query.isFetchingNextPage}>
-                              {t('fractionEarnings.loadMore', { defaultValue: 'Load more' })}
-                            </KitButton>
-                          </LoadsAhead>
-                        ) : null}
-                      </PageSection>
-                    )}
-                  </>
-                )}
-              </>
-            )}
-          </div>
+                  )}
+                </>
+              )}
+            </>
+          )}
         </PageBody>
       </div>
     </div>

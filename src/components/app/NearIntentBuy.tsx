@@ -1,3 +1,4 @@
+import { StatusNote } from '@/components/app/StatusNote';
 import './wallet/crypto-token-buy.css';
 import { PeerEstimate, type PackPay } from './wallet/PeerEstimate';
 import { ArrowLeft, Check } from 'lucide-react';
@@ -264,7 +265,7 @@ export function NearIntentBuy({ tokensToReceive, active, onStarted, onDelivered,
       {direct && canSendPayment(purchase, flow.now) && <Button variant="glass" className="w-full" disabled={!!busy} onClick={() => flow.pay(purchase, sendPayment)}>{busy ? t('nearBuy.loading') : t('nearBuy.pay')}</Button>}
       {!direct && <div className="rounded-lg bg-zinc-800 p-3 break-all font-mono text-xs text-white select-all">{purchase.depositAddress}</div>}
       {!direct && canSendPayment(purchase, flow.now) && <Button variant="glass" className="w-full" onClick={() => copy(purchase.depositAddress)}>{t('nearBuy.copyPayment')}</Button>}
-      {purchase.depositMemo != null && <div className="rounded-xl border border-amber-400/40 p-3 space-y-2"><p className="text-amber-300 text-sm">{t('nearBuy.memoNotice')}</p><p className="text-white font-mono break-all select-all">{purchase.depositMemo}</p>{canSendPayment(purchase, flow.now) && <Button variant="glass" onClick={() => copy(purchase.depositMemo!)}>{t('nearBuy.copyMemo')}</Button>}</div>}
+      {purchase.depositMemo != null && <StatusNote title={t('nearBuy.memoNotice')}><p className="text-white font-mono break-all select-all">{purchase.depositMemo}</p>{canSendPayment(purchase, flow.now) && <Button variant="glass" className="mt-2" onClick={() => copy(purchase.depositMemo!)}>{t('nearBuy.copyMemo')}</Button>}</StatusNote>}
       {!direct && <p className="text-xs text-zinc-400 break-all">{t('nearBuy.refundReceipt', { address: purchase.refundTo || '' })}</p>}
       {!appTokens && <p className="text-xs text-zinc-400 break-all">{t('nearBuy.destination', { address: purchase.receiverAddress || walletAddress })}</p>}
       {!appTokens && purchase.tokenSendTxnHash && /^0x[0-9a-fA-F]{64}$/.test(purchase.tokenSendTxnHash) && <a className="text-white underline text-sm" href={`https://basescan.org/tx/${purchase.tokenSendTxnHash}`} target="_blank" rel="noreferrer">{t('nearBuy.viewDelivery')}</a>}

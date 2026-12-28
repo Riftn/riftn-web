@@ -74,7 +74,7 @@ export const SellerTrustBadge = memo(function SellerTrustBadge({
 
   return (
     <span
-      className={cn('inline-flex items-center gap-1 text-[11px] text-emerald-300/80', className)}
+      className={cn('inline-flex items-center gap-1 text-[11px] text-zinc-400', className)}
       title={t('fractions.settledTitle', { count: settled }) + (speed ? t('fractions.settledTitleSpeed', { speed }) : '')}
     >
       <ShieldCheck className="w-3 h-3" />

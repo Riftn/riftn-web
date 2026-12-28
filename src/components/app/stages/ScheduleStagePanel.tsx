@@ -160,9 +160,7 @@ export function ScheduleStagePanel({
     return (
       <div className="space-y-4">
         <div className="flex flex-col items-center text-center gap-2 py-2">
-          <div className="w-12 h-12 rounded-full bg-white/10 flex items-center justify-center">
-            <Check className="w-6 h-6 text-white" />
-          </div>
+          <Check className="h-8 w-8 text-white" />
           <h3 className="text-white font-semibold">{t('stages.stageScheduled')}</h3>
           {at && (
             <p className="text-sm text-white/60">

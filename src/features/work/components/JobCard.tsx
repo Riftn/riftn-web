@@ -1,3 +1,4 @@
+import { StatusWord } from '@/components/app/StatusWord';
 import { tokenLabel } from '@/lib/token-label';
 import { walledRow } from '@/components/ErrorBoundary';
 import type { ReactNode } from 'react';
@@ -46,7 +47,7 @@ export const JobCard = walledRow(function JobCard({ job }: { job: WorkJob }) {
           {job.platform && (
             <span className="text-white/60">{job.platform}</span>
           )}
-          {isBoosted && <span className="px-2 py-0.5 rounded-md bg-amber-400/20 text-amber-200">{t('work.boosted')}</span>}
+          {isBoosted && <StatusWord className="text-white">{t('work.boosted')}</StatusWord>}
         </div>
         <div className="text-right">
           <div className="text-lg font-semibold text-white tabular-nums">

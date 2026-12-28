@@ -17,11 +17,12 @@
  * is imported on use (scripts/check-entry-bundle.mjs fails the build otherwise).
  */
 
+import { StatusNote } from "@/components/app/StatusNote";
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { AlertCircle, ArrowRight, CreditCard, Loader2 } from "lucide-react";
+import { ArrowRight, CreditCard, Loader2 } from "lucide-react";
 import Wallet from "@/components/ui/cut-icons/wallet";
 
 import { Button } from '@/components/ui/button';
@@ -198,10 +199,9 @@ export function PPVTopUpStep({ shortfall, formatCompact, onFunded, onCancel, onC
 
       {phase === 'paused' && (
         <>
-          <div className="flex items-start gap-2 rounded-xl border border-amber-500/20 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-200">
-            <AlertCircle className="w-4 h-4 shrink-0 mt-px" />
-            <span>{t('ppvTopUp.paused', "Token transfers are paused on-chain right now, so this unlock can't go through yet. Try again shortly.")}</span>
-          </div>
+          <StatusNote>
+            {t('ppvTopUp.paused', "Token transfers are paused on-chain right now, so this unlock can't go through yet. Try again shortly.")}
+          </StatusNote>
           <Button variant="glass" className="w-full" onClick={onCancel}>
             {t('common.close')}
           </Button>

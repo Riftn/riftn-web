@@ -80,7 +80,7 @@ function Cover({ app, boxed }: { app: AppTileItem; boxed: boolean }) {
       <div className={boxed ? 'px-1 pb-1 pt-2.5' : 'px-1 pt-2.5'}>
         <p className="flex min-w-0 items-center gap-1 text-sm font-semibold text-white">
           <span className="truncate">{app.name}</span>
-          {app.verified ? <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-sky-400" /> : null}
+          {app.verified ? <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-white" /> : null}
         </p>
         <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-zinc-400 [overflow-wrap:anywhere]">{app.blurb}</p>
       </div>

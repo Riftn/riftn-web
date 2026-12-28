@@ -1,3 +1,4 @@
+import { LiveDot } from '@/components/app/live/LiveDot';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Stage Link Embed
@@ -105,20 +106,17 @@ export function StageLinkEmbed({ stageId, stageShortId, fallback = null }: Stage
         {/* Status line */}
         <div className="flex items-center justify-between gap-2">
           {isLive ? (
-            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-red-500/20">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
-              </span>
-              <span className="text-red-400 text-[11px] font-medium">{t('stages.liveNowBadge')}</span>
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white">
+              <LiveDot />
+              {t('stages.liveNowBadge')}
             </span>
           ) : isEnded ? (
-            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/10">
+            <span className="inline-flex items-center gap-1.5">
               <Clock className="w-3 h-3 text-zinc-400" />
               <span className="text-zinc-400 text-[11px] font-medium">{t('stages.ended')}</span>
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-white/10">
+            <span className="inline-flex items-center gap-1.5">
               <Calendar className="w-3 h-3 text-zinc-300" />
               <span className="text-zinc-300 text-[11px] font-medium">
                 {isOverdue ? _copy("copy.c1c8f6c1d828", { defaultValue: "Starting soon" }) : _copy("copy.2f7e24392d9c", { defaultValue: "Upcoming stage" })}

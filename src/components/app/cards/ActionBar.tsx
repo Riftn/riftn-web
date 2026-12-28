@@ -511,6 +511,12 @@ export function ActionBar({
   const voteFailuresRef = useRef(0);
   const votesPendingRef = useRef(0);
   const [justVoted, setJustVoted] = useState<'like' | 'dislike' | null>(null);
+  // The flash ends by itself, and a card that has left the page has nothing to end.
+  useEffect(() => {
+    if (!justVoted) return;
+    const timer = setTimeout(() => setJustVoted(null), 400);
+    return () => clearTimeout(timer);
+  }, [justVoted]);
   const [myReaction, setMyReaction] = useState<PostReaction | null>(
     cachedVote?.myReaction !== undefined ? cachedVote.myReaction : initialMyReaction,
   );
@@ -651,7 +657,6 @@ export function ActionBar({
       setLocalDislikeCount(newDislikeCount);
       setLocalReactionCounts(newReactionCounts);
       if (!isRemovingVote) setJustVoted(nextPositive ? 'like' : 'dislike');
-      setTimeout(() => setJustVoted(null), 400);
 
       // Sync global vote cache & all feed caches synchronously with computed values
       const voteState = {

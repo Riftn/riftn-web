@@ -47,7 +47,6 @@ export default function WorkDisputesPage() {
           <PageEmpty
             icon="governance"
             title={t('work.adminsOnly')}
-            body={t('work.arbitersOnlyBody', { defaultValue: 'Only bounty arbiters can open this page.' })}
           />
         </PageBody>
       </div>
