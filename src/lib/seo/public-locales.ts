@@ -38,16 +38,19 @@ export function writeLanguageAlternates(pathname: string, lang: string, indexabl
   const ogLocale = (code: string) => territory[code] || code + '_' + new Intl.Locale(code).maximize().region;
   locale.content = /^(?:[a-z]{2}|zh_tw)$/.test(lang) ? ogLocale(lang) : lang;
   if (!languages.length) return;
+  const base = SITE_URL + publicPagePath(pathname);
+  const fragment = document.createDocumentFragment();
   for (const code of ['en', ...languages, 'x-default']) {
     const link = document.createElement('link');
     link.rel = 'alternate'; link.hreflang = code === "zh_tw" ? "zh-TW" : code;
-    link.href = localizedPageUrl(pathname, code === 'x-default' ? 'en' : code);
-    document.head.appendChild(link);
+    link.href = code === 'x-default' || code === 'en' ? base : base + '?hl=' + code;
+    fragment.appendChild(link);
     if (code !== lang && code !== 'x-default') {
       const meta = document.createElement('meta');
       meta.setAttribute('property', 'og:locale:alternate');
       meta.content = ogLocale(code);
-      document.head.appendChild(meta);
+      fragment.appendChild(meta);
     }
   }
+  document.head.appendChild(fragment);
 }

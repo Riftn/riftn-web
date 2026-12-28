@@ -1,3 +1,5 @@
+import { isPhoneWelcome } from '@/hooks/use-welcome-focus';
+import { yieldToBrowser } from '@/lib/preload-home-route';
 import { LanguageRouteSync } from '@/components/LanguageRouteSync';
 import MaintenanceGate from '@/components/MaintenanceGate';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -148,7 +150,8 @@ export const preloadWalletProviders = (): Promise<unknown> => WalletProviders.pr
 // Kick off the wallet chunk download at module-eval time (before React even
 // mounts) so it arrives as early as possible; the lazy boundary above joins
 // the same in-flight request.
-if (typeof window !== "undefined") {
+// On the phone welcome main.tsx already starts this after yielding.
+if (typeof window !== "undefined" && !isPhoneWelcome()) {
   preloadWalletProviders().catch(() => {});
 }
 
@@ -683,15 +686,21 @@ startQueryPersist(queryClient);
 if (typeof window !== "undefined") {
   const bootPath = window.location.pathname;
   if (bootPath === "/" || bootPath === "/app" || bootPath === "/app/") {
-    if (!getFeedViewer()) {
-      prefetchUnifiedFeed(queryClient, {
-        limit: HOME_FEED_PAGE_SIZE,
-        sortBy: "createdAt",
-        sortOrder: "desc",
-        status: "all",
-      }).catch(() => {});
-    }
-    import("@/lib/boost-warmup").then(({ warmBoost }) => warmBoost(queryClient)).catch(() => {});
+    // The HTML request is already in flight. Give input a turn between
+    // evaluating the application and adopting the feed into the cache.
+    const warmHome = async () => {
+      if (isPhoneWelcome()) await yieldToBrowser();
+      if (!getFeedViewer()) {
+        prefetchUnifiedFeed(queryClient, {
+          limit: HOME_FEED_PAGE_SIZE,
+          sortBy: "createdAt",
+          sortOrder: "desc",
+          status: "all",
+        }).catch(() => {});
+      }
+      import("@/lib/boost-warmup").then(({ warmBoost }) => warmBoost(queryClient)).catch(() => {});
+    };
+    void warmHome();
   }
 }
 
@@ -846,6 +855,16 @@ function SignInAttribution() {
   return null;
 }
 
+// Badge prices and chain selection have no controls on the guest welcome.
+// Let React commit the tap handlers first. Signing in always takes priority.
+function BalanceSync({ signedIn }: { signedIn: boolean }) {
+  const [ready, setReady] = useState(() => signedIn || !isPhoneWelcome());
+  useEffect(() => {
+    if (!ready) React.startTransition(() => setReady(true));
+  }, [ready]);
+  return ready || signedIn ? <><SelfBadgeSync /><DefaultChainSync /></> : null;
+}
+
 /** The whole app, for everyone who is not banned. */
 function OpenApp() {
   useSwipeBack();
@@ -867,8 +886,7 @@ function OpenApp() {
     <>
       <WatchDock />
       <SignInAttribution />
-      <SelfBadgeSync />
-      <DefaultChainSync />
+      <BalanceSync signedIn={isAuthenticated} />
       <QuickActionsHost />
       <PostMenuGate />
       <SentGiftGate />
@@ -877,7 +895,7 @@ function OpenApp() {
       <CoAuthorSheetHost />
       <ViewingPreferencesSync />
       <AccountLanguageSync />
-      <FeedDefaultsSync />
+      {isAuthenticated && <FeedDefaultsSync />}
       <ConnectLinkedWalletModal />
       <LoginSheetHost />
       <SignInHandoff />

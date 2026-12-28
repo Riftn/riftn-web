@@ -8,7 +8,7 @@ import { roomPlace, useGameLobbies, useGameLobbiesLoading } from '@/hooks/use-ga
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { isPhoneWelcome } from '@/hooks/use-welcome-focus';
 import { lobbyFace, useLobbyDetails } from '@/components/app/arcade/LobbyDetails';
-import { lazy, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { lazy, startTransition, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { QueryClientContext } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { personHandle, personName } from '@/lib/person-name';
@@ -42,13 +42,23 @@ import '@/styles/live-ripple.css';
 const ActivityShelfMenu = lazy(() => import('./ActivityShelfMenu').then(module => ({ default: module.ActivityShelfMenu })));
 
 export function StoryShelf({ showCreateAboveActivity = false }: { showCreateAboveActivity?: boolean }) {
-  const { hidden, dismissed } = useActivityShelfPreferences();
+  const { hidden, dismissed, view, tagsHidden } = useActivityShelfPreferences();
   const todayHidden = useTodayBarHidden();
+  const { isAuthenticated } = useAuth();
+  const menu = useActivityMenu();
+  // Only a cold guest with empty seats needs a separate data commit. Keep
+  // saved rows, create actions and the shelf menu live from the first render.
+  const [ready, setReady] = useState(() => hidden || isAuthenticated || !isPhoneWelcome()
+    || expectedShelfSeat() !== 'row' || !!savedActivityRow(rowOwner(null, false)));
+  useEffect(() => {
+    if (!ready) startTransition(() => setReady(true));
+  }, [ready]);
   useEffect(() => {
     if (hidden) rememberShelfSeat(todayHidden ? 'none' : 'ask');
   }, [hidden, todayHidden]);
   if (hidden) return todayHidden ? null : <StoryCreatePill />;
-  return <VisibleStoryShelf dismissed={dismissed} todayHidden={todayHidden} showCreateAboveActivity={showCreateAboveActivity} />;
+  if (!ready && !isAuthenticated) return <ColdShelf view={view} menu={menu} />;
+  return <VisibleStoryShelf view={view} tagsHidden={tagsHidden} activityMenu={menu} dismissed={dismissed} todayHidden={todayHidden} showCreateAboveActivity={showCreateAboveActivity} />;
 }
 
 const EMPTY_ROW: ActivityRow = { live: [], rooms: [], extras: [], tv: null, storiesEnabled: false };
@@ -57,24 +67,57 @@ type OpenActivityMenu = Parameters<typeof menuEvents>[0];
 
 const liveKey = (item: LiveNowItem) => `${item.kind}:${item.id}`;
 
-function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: {
+type View = ReturnType<typeof useActivityShelfPreferences>['view'];
+type Menu = ReturnType<typeof useActivityMenu>;
+
+function ColdShelf({ view, menu }: { view: View; menu: Menu }) {
+  const row = useRef<HTMLDivElement>(null);
+  useDrawnIn(row, true);
+  return (
+    <>
+      <LoadingRow rowRef={row} view={view} desktop={false} create={false} open={menu.open} />
+      {menu.request !== undefined && (
+        <Suspense fallback={null}><ActivityShelfMenu request={menu.request} onClose={menu.close} compact={view === 'faces'} /></Suspense>
+      )}
+    </>
+  );
+}
+
+function LoadingRow({ rowRef, view, desktop, create, open }: {
+  rowRef: RefObject<HTMLDivElement>; view: View; desktop: boolean; create: boolean; open: OpenActivityMenu;
+}) {
+  const { t } = useTranslation();
+  const seats = expectedRowLook(desktop);
+  const faces = view === 'faces' || (view === 'auto' && seats.faces);
+  return (
+    <div ref={rowRef} data-stories data-story-shelf data-no-swipe data-no-pull role="group" aria-label={t('nav.activity', { defaultValue: 'Activity' })} aria-busy="true" data-avatars-only={faces || undefined} {...menuEvents(open)}>
+      {create && <StoryCreateTile />}
+      {Array.from({ length: seats.count }, (_, index) => <LoadingPill key={index} index={index} />)}
+    </div>
+  );
+}
+
+function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, view, tagsHidden, activityMenu }: {
   dismissed: string[];
   todayHidden: boolean;
   showCreateAboveActivity: boolean;
+  view: View;
+  tagsHidden: boolean;
+  activityMenu: Menu;
 }) {
-  const { view, tagsHidden } = useActivityShelfPreferences();
   const { t } = useTranslation();
   const { isAuthenticated, walletAddress, user, openLoginModal } = useAuth();
-  const { items: liveNow, open: openLive, loading: liveLoading } = useLiveNowItems();
+  const canSeeMature = useHomeMatureAllowed();
+  const liveSource = useLiveNowItems(canSeeMature);
+  const { items: liveNow, open: openLive, loading: liveLoading } = liveSource;
   const isDesktop = useIsDesktopViewport();
   const immersiveDesktop = useImmersiveDesktop();
-  const canSeeMature = useHomeMatureAllowed();
   const roomsNow = useGameLobbies();
   const roomsLoading = useGameLobbiesLoading();
   const owner = rowOwner(isAuthenticated ? walletAddress : null, canSeeMature);
   const saved = useMemo(() => savedActivityRow(owner), [owner]);
   const steadyFaces = useSteadyLook(`${owner}|${isDesktop}|${immersiveDesktop}`);
-  const { rows: extrasNow, tv: tvNow, openTv: goTv, openRow, loading: extrasLoading } = useExtraActivity(walletAddress || '', true, !saved);
+  const { rows: extrasNow, tv: tvNow, openTv: goTv, openRow, loading: extrasLoading } = useExtraActivity(walletAddress || '', liveSource, !saved);
   const liveHosts = [...new Set(liveNow.map(item => (item.wallet || '').toLowerCase()).filter(Boolean).concat(roomsNow.map(room => room.hostAddress.toLowerCase()), extrasNow.map(row => row.wallet.toLowerCase())))].slice(0, 100).sort().join(',');
   const { storiesEnabled: storiesOn, storiesSettingLoading } = useStoriesEnabled();
   const { data: shelfNow, isLoading, isFetching, isError } = useStoryShelf(liveHosts, canSeeMature, storiesOn || !!liveHosts, liveLoading || extrasLoading);
@@ -99,7 +142,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
   const openViewer = useStoriesStore(s => s.openViewer);
   const openCreator = useStoriesStore(s => s.openCreator);
   const pending = useStoriesStore(s => s.pending);
-  const { request: menu, open: openMenu, close: closeMenu } = useActivityMenu();
+  const { request: menu, open: openMenu, close: closeMenu } = activityMenu;
   const menuElement = (compact = view === 'faces') => menu !== undefined && (
     <Suspense fallback={null}><ActivityShelfMenu request={menu} onClose={closeMenu} compact={compact} /></Suspense>
   );
@@ -198,8 +241,6 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
     if (!holding) rememberShelfSeat(seat);
   }, [holding, seat]);
   if (holding) {
-    const seats = expectedRowLook(isDesktop);
-    const faces = view === 'faces' || (view === 'auto' && seats.faces);
     const lastSeat = heldSeat.current;
     if (lastSeat === 'none') return showCreateBar ? createPill() : null;
     const reserveBar = (lastSeat === 'both' || lastSeat === 'ask') && !todayHidden && !isAuthenticated;
@@ -208,10 +249,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity }: 
     return (
       <>
         {showCreateBar ? createBar : placeholder}
-        <div ref={rowRef} data-stories data-story-shelf data-no-swipe data-no-pull role="group" aria-label={t('nav.activity', { defaultValue: 'Activity' })} aria-busy="true" data-avatars-only={faces || undefined} {...menuEvents(openMenu)}>
-          {isAuthenticated && !showCreateBar && <StoryCreateTile />}
-          {Array.from({ length: seats.count }, (_, index) => <LoadingPill key={index} index={index} />)}
-        </div>
+        <LoadingRow rowRef={rowRef} view={view} desktop={isDesktop} create={isAuthenticated && !showCreateBar} open={openMenu} />
         {menuElement()}
       </>
     );
