@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import type { PetLook } from '@/lib/api/dehub/stream-pet';
+import type { PetLegs } from './PetAlive';
 import { petStep } from './pet-rigs';
 
 /** Longest side of the pet on a live, by stage. */
@@ -49,6 +50,7 @@ interface Walk {
   /** Lifts, leans and turns the pet itself. */
   body: RefObject<HTMLDivElement>;
   shadow: RefObject<HTMLSpanElement>;
+  legs: RefObject<PetLegs>;
   /** Where it is right now, from home; it then counts as home (the hand holding it moves it instead). */
   settle: () => { x: number; y: number };
 }
@@ -57,6 +59,7 @@ export function usePetWalk({ look, stage, asleep, hold }: { look: PetLook; stage
   const place = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const shadow = useRef<HTMLSpanElement>(null);
+  const legs = useRef<PetLegs>({ stride: 0, going: 0 });
   const reduceMotion = useReducedMotion();
   const held = useRef(hold);
   held.current = hold;
@@ -98,7 +101,8 @@ export function usePetWalk({ look, stage, asleep, hold }: { look: PetLook; stage
       s.y = Math.max(p.y, -room.up) * away;
       const turned = (-p.dir * side - 1) * away + 1;
       placeEl.style.transform = `translate3d(${s.x.toFixed(1)}px, 0, 0)`;
-      bodyEl.style.transform = `translate3d(0, ${s.y.toFixed(1)}px, 0) rotate(${(p.tilt * side * away).toFixed(2)}deg) scale(${(turned * (1 + (p.wide - 1) * away)).toFixed(3)}, ${(1 + (p.tall - 1) * away).toFixed(3)})`;
+      bodyEl.style.transform = `translate3d(0, ${s.y.toFixed(1)}px, 0) rotate(${(p.tilt * side * away).toFixed(2)}deg) scale(${turned.toFixed(3)}, 1)`;
+      legs.current = { stride: p.stride, going: p.going * away };
       if (shadow.current) {
         const lift = Math.min(1, -s.y / 70);
         shadow.current.style.transform = `scale(${(1 - lift * 0.45).toFixed(3)})`;
@@ -112,6 +116,7 @@ export function usePetWalk({ look, stage, asleep, hold }: { look: PetLook; stage
       cancelAnimationFrame(frame);
       window.clearInterval(rounds);
       for (const el of [placeEl, bodyEl]) el.style.transform = '';
+      legs.current = { stride: 0, going: 0 };
       Object.assign(s, { clock: 0, x: 0, y: 0 });
     };
   }, [look, stage, asleep, reduceMotion]);
@@ -122,5 +127,5 @@ export function usePetWalk({ look, stage, asleep, hold }: { look: PetLook; stage
     return { x, y };
   }, []);
 
-  return { place, body, shadow, settle };
+  return { place, body, shadow, legs, settle };
 }
