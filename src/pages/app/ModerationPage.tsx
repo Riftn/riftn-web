@@ -21,6 +21,7 @@ import {
   useModerationCopy,
   type ModerationTab,
 } from '@/components/app/moderation/ModerationHub';
+import { shortDay } from '@/lib/short-date';
 
 const PAGE_URL = 'https://riftn.com/moderation';
 const OG_IMAGE = 'https://riftn.com/og/moderation.jpg';
@@ -30,7 +31,7 @@ const CHIP_STYLE = { background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1
 
 /** Shown only to a banned visitor: their reason and the appeal box. */
 function YourBan({ overview }: { overview: ModerationOverview }) {
-  const { tx, lang } = useModerationCopy();
+  const { tx } = useModerationCopy();
   const me = overview.me!;
   const rules = overview.rules ?? DEFAULT_RULES;
   const [text, setText] = useState('');
@@ -82,7 +83,7 @@ function YourBan({ overview }: { overview: ModerationOverview }) {
         </div>
       ) : me.nextAppealAt ? (
         <p className="mt-3 text-[13px] leading-snug opacity-80">
-          {tx('appealRetryAt', { date: new Date(me.nextAppealAt).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }) })}
+          {tx('appealRetryAt', { date: shortDay(me.nextAppealAt) })}
         </p>
       ) : null}
     </PageSection>

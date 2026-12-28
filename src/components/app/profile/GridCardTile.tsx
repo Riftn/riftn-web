@@ -19,7 +19,8 @@
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { formatDistanceToNowStrict, format, isPast } from 'date-fns';
+import { format } from 'date-fns';
+import { dayAt } from '@/lib/day-time';
 import { EntityCover } from '@/components/app/covers/EntityCover';
 import Mic from '@/components/ui/cut-icons/mic';
 import Calendar from '@/components/ui/cut-icons/events';
@@ -148,7 +149,7 @@ function StageFace({ stageId, shortId, chip, fallback }: FaceProps & { stageId?:
     : ended
       ? (stage.total_listens ? t('profile.gridCard.listens', { count: stage.total_listens, value: short(stage.total_listens), defaultValue: '{{value}} listens' }) : t('stages.ended', 'Ended'))
       : startsAt
-        ? `${format(startsAt, 'EEE HH:mm')}${isPast(startsAt) ? '' : ` · ${formatDistanceToNowStrict(startsAt)}`}`
+        ? dayAt(startsAt)
         : undefined;
   return (
     <CoverFace
@@ -181,7 +182,7 @@ function EventFace({ eventNumber, chip, fallback }: FaceProps & { eventNumber: s
       kind="event"
       chip={chip}
       title={event.title}
-      sub={format(start, 'EEE d MMM · HH:mm')}
+      sub={dayAt(start)}
       cover={event.cover_image_url
         ? <img src={thumb(event.cover_image_url)} alt="" loading="lazy" decoding="async" />
         : <GeneratedEventCover event={event} variant="day" />}

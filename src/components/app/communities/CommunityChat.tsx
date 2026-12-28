@@ -190,6 +190,7 @@ import { typingLine, useAnnounceTyping, useRoomTypers } from '@/lib/community-ty
 import { BoldText, stripBold } from '@/lib/bold-markup';
 import { chatBubbleVars, openBubblePicker, useChatBubbleColor } from '@/lib/chat-bubble-color';
 import '@/styles/chat-bubble-look.css';
+import { shortDayTime } from '@/lib/short-date';
 
 const GroupGiftSheet = lazy(() => import('../chat/GroupGiftSheet'));
 
@@ -548,7 +549,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
     }
     return t('communities.chat.mutedUntil', {
       defaultValue: 'You are muted until {{until}}',
-      until: until.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }),
+      until: shortDayTime(until),
     });
   }, [abilities.mutedUntil, t]);
 

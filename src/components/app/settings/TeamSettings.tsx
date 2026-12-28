@@ -53,6 +53,7 @@ import {
 import { SETTINGS_CONTROL_CLASS, SETTINGS_FIELD_CLASS, SETTINGS_HEADING_CLASS, SETTINGS_INLINE_ACTION_CLASS } from './SettingsRow';
 import { personName, personHandle, initialOf } from '@/lib/person-name';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
+import { shortDayTime } from '@/lib/short-date';
 
 export const TEAM_QUERY_KEY = ['team-overview'] as const;
 const ROLES: TeamRole[] = ['admin', 'editor', 'contributor', 'custom'];
@@ -475,7 +476,7 @@ function ActivitySection() {
                   <span className="font-medium text-white">{personHandle(item.actor, personName(item.actor))}</span>
                   {' · '}{teamPermCopy(t, item.perm).title}
                 </span>
-                <time className="flex-shrink-0 text-[12px] text-zinc-500">{new Date(item.at).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })}</time>
+                <time className="flex-shrink-0 text-[12px] text-zinc-500">{shortDayTime(item.at)}</time>
               </li>
             ))}
           </ul>

@@ -11,7 +11,7 @@ import { tokenLabel } from '@/lib/token-label';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Clock } from 'lucide-react';
-import { format } from 'date-fns';
+import { shortDay } from '@/lib/short-date';
 import type { ReactNode } from 'react';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { useWorkJob } from '@/features/work/hooks/use-work';
@@ -86,7 +86,7 @@ export function BountyLinkEmbed({ jobKey, path, fallback = null }: BountyLinkEmb
           {job.deadline && (
             <p className="text-xs text-zinc-500 flex items-center gap-1">
               <Clock className="w-3 h-3" />
-              {format(new Date(job.deadline), 'MMM d')}
+              {shortDay(job.deadline)}
             </p>
           )}
         </div>

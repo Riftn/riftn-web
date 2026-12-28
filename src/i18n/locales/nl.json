@@ -1498,7 +1498,6 @@
     "messageOptions": "Berichtopties",
     "pin": "Vastzetten",
     "unpin": "Losmaken",
-    "pinned": "Vastgezet",
     "pinnedToast": "Bovenaan vastgezet",
     "unpinnedToast": "Losgemaakt",
     "deletedTop": "Map verwijderd. Wat erin zat staat weer in Opgeslagen berichten",
@@ -25949,7 +25948,6 @@
       "done": "{{pet}} heeft een nieuwe look"
     },
     "free": "Gratis",
-    "freeHint": "Je eerste snack in elke live is gratis",
     "invite": {
       "title": "Een huisdier meenemen?",
       "bring": "Meenemen",
@@ -27765,5 +27763,32 @@
     "help": "Werkt er iets niet?",
     "address": "Adres om in de app te plakken",
     "nothingYet": "Nog niets."
+  },
+  "bitcoin": {
+    "request": "Aanvragen",
+    "scan": "Scannen",
+    "receiveTitle": "Bitcoin ontvangen",
+    "requestTitle": "Bitcoin aanvragen",
+    "sendTitle": "Bitcoin versturen",
+    "keepSmall": "Bewaar hier alleen kleingeld, tot {{amount}}.",
+    "got": "Je hebt bitcoin ontvangen",
+    "gotAmount": "Je hebt {{amount}} ontvangen",
+    "full": "Je hebt al {{amount}} of meer. Verstuur eerst wat voordat je meer ontvangt.",
+    "tooMuch": "Je kunt tot {{amount}} vragen.",
+    "copyInvoice": "Factuur kopiëren",
+    "note": "Notitie",
+    "amount": "Bedrag in sats",
+    "sendTo": "Lightning-factuur of -adres",
+    "cantRead": "Dit is geen Lightning-factuur of -adres.",
+    "addressFailed": "Dit Lightning-adres reageert niet. Controleer het of vraag om een factuur.",
+    "addressAmount": "Dit adres accepteert dat bedrag niet.",
+    "notSent": "Er is niets verstuurd. Probeer het opnieuw.",
+    "onItsWay": "Onderweg. Verstuur het nog niet opnieuw.",
+    "sent": "Verstuurd",
+    "cameBack": "Het is niet gelukt. Je bitcoin komt bij je terug.",
+    "upTo": "Tot {{amount}}",
+    "final": "Verstuurde bitcoin kun je niet terughalen.",
+    "feeShort": "Er blijft niet genoeg over voor de kosten.",
+    "noCamera": "Sta de camera toe om te scannen, of plak de code."
   }
 }

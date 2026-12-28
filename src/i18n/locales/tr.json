@@ -1498,7 +1498,6 @@
     "messageOptions": "Mesaj seçenekleri",
     "pin": "Sabitle",
     "unpin": "Sabitlemeyi kaldır",
-    "pinned": "Sabitlenenler",
     "pinnedToast": "En üste sabitlendi",
     "unpinnedToast": "Sabitleme kaldırıldı",
     "deletedTop": "Klasör silindi. İçindekiler Kaydedilen mesajlara geri döndü",
@@ -25708,7 +25707,6 @@
       "done": "{{pet}} yeni görünümünde"
     },
     "free": "Ücretsiz",
-    "freeHint": "Her canlı yayında ilk atıştırmalığın ücretsiz",
     "invite": {
       "title": "Evcil hayvan getir?",
       "bring": "Getir",
@@ -27524,5 +27522,32 @@
     "help": "Bir şey çalışmıyor mu?",
     "address": "Uygulamaya yapıştırılacak adres",
     "nothingYet": "Henüz bir şey yok."
+  },
+  "bitcoin": {
+    "request": "İste",
+    "scan": "Tara",
+    "receiveTitle": "Bitcoin al",
+    "requestTitle": "Bitcoin iste",
+    "sendTitle": "Bitcoin gönder",
+    "keepSmall": "Burada yalnızca harçlık tut, en fazla {{amount}}.",
+    "got": "Bitcoin geldi",
+    "gotAmount": "{{amount}} geldi",
+    "full": "{{amount}} veya daha fazlasına sahipsin. Daha fazla almadan önce biraz gönder.",
+    "tooMuch": "En fazla {{amount}} isteyebilirsin.",
+    "copyInvoice": "Faturayı kopyala",
+    "note": "Not",
+    "amount": "Sats olarak tutar",
+    "sendTo": "Lightning faturası veya adresi",
+    "cantRead": "Bu bir Lightning faturası veya adresi değil.",
+    "addressFailed": "Bu Lightning adresi yanıt vermedi. Kontrol et veya fatura iste.",
+    "addressAmount": "Bu adres o tutarı kabul etmiyor.",
+    "notSent": "Hiçbir şey gönderilmedi. Tekrar dene.",
+    "onItsWay": "Yolda. Henüz tekrar gönderme.",
+    "sent": "Gönderildi",
+    "cameBack": "Gönderilemedi. Bitcoin’in sana geri dönüyor.",
+    "upTo": "En fazla {{amount}}",
+    "final": "Gönderilen bitcoin geri alınamaz.",
+    "feeShort": "Ücret için yeterli bakiye kalmıyor.",
+    "noCamera": "Taramak için kameraya izin ver veya kodu yapıştır."
   }
 }

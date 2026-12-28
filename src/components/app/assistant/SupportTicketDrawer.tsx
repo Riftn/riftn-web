@@ -22,7 +22,6 @@ import { LifeBuoy, Loader2, CheckCircle2, Clock, AlertCircle } from "lucide-reac
 import Plus from "@/components/ui/cut-icons/add";
 import ArrowLeft from "@/components/ui/cut-icons/back";
 
-import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -37,6 +36,7 @@ import {
   type SupportTicket,
 } from '@/lib/api/dehub/support';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { timeAgo } from '@/lib/sent-at';
 
 export const SUPPORT_TICKETS_QUERY_KEY = ['support', 'tickets'] as const;
 
@@ -81,7 +81,7 @@ function safeDistance(value?: string | null): string {
   if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
-  return formatDistanceToNow(date, { addSuffix: true });
+  return timeAgo(date);
 }
 
 function TicketRow({ ticket }: { ticket: SupportTicket }) {

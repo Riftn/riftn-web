@@ -38,7 +38,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { usePostSpacing } from './PostSpacingSection';
 import { gapLabel } from '../lib/post-spacing';
 import { DraftsSheet, type Draft } from './DraftsSheet';
-import { format } from 'date-fns';
+import { clockTime, dayAt } from '@/lib/day-time';
 import { UserMentionDropdown, type MentionUser } from '@/components/app/mentions';
 import { useMention } from '@/hooks/use-mention';
 import { AssetPickerDropdown } from '@/components/app/assets/AssetPickerDropdown';
@@ -622,7 +622,7 @@ export function PostContentArea({
               className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-white/15 text-xs font-medium text-white/80"
             >
               <Clock className="w-3 h-3" />
-              {format(scheduledDate, 'MMM d, h:mm a')}
+              {dayAt(scheduledDate)}
             </motion.div>
           )}
           {/* Space my posts / One post each: where this post will land. */}
@@ -635,7 +635,7 @@ export function PostContentArea({
             <button type="button" onClick={() => setShowSchedule(true)} data-post-spacing-chip className="flex items-center gap-1.5 rounded-lg border border-white/15 px-2.5 py-1 text-xs font-medium text-white/80">
               <AlignLeft className="h-3 w-3" />
               {spacing.data.nextAt
-                ? _copy("postSpacing.chipAt", { defaultValue: "Spaced · {{time}}", time: format(new Date(spacing.data.nextAt), 'h:mm a') })
+                ? _copy("postSpacing.chipAt", { defaultValue: "Spaced · {{time}}", time: clockTime(spacing.data.nextAt) })
                 : _copy("postSpacing.chipNow", { defaultValue: "Spaced · now" })}
             </button>
           ) : null)}
@@ -1028,7 +1028,7 @@ export function PostContentArea({
               <button type="button" role="radio" aria-checked={!!scheduledDate} onClick={() => setShowSchedule(true)}
                 className={cn('flex min-w-0 items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-medium transition-colors', scheduledDate ? 'bg-white/15 text-white' : 'text-white/60 hover:text-white')}>
                 <Calendar className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{scheduledDate ? format(scheduledDate, 'EEE d MMM, h:mm a') : _copy("liveTiming.later", { defaultValue: "Schedule for later" })}</span>
+                <span className="truncate">{scheduledDate ? dayAt(scheduledDate) : _copy("liveTiming.later", { defaultValue: "Schedule for later" })}</span>
               </button>
             </div>
             <p className="mt-2 h-4 truncate text-[11px] leading-4 text-white/50">

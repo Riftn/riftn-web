@@ -9,7 +9,7 @@
  */
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { format } from 'date-fns';
+import { dayAt } from '@/lib/day-time';
 import { LiveDot } from '@/components/app/live/LiveDot';
 import { ExploreListSection } from '@/components/app/explore/ExploreListSection';
 import { LiveRipple } from '@/components/app/LiveRipple';
@@ -63,7 +63,7 @@ export function ExploreRadioShows({ boxed = false }: { boxed?: boolean }) {
     >
       {rows.map((row) => {
         const s = row.space;
-        const when = !row.live && s.scheduled_at ? format(new Date(s.scheduled_at), 'EEE d MMM, p') : null;
+        const when = !row.live && s.scheduled_at ? dayAt(s.scheduled_at) : null;
         return (
           <button key={s.id} type="button" data-item-menu={s.short_id != null ? `/stages/${s.short_id}` : `/stage/${s.id}`} onClick={() => open(row)} className="flex w-full items-center gap-3 py-2 text-left" data-radio-show-row>
             <LiveRipple live={row.live} size="sm" className="rounded-avatar">

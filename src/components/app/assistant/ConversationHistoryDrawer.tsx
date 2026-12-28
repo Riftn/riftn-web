@@ -34,13 +34,13 @@ import { toast } from 'sonner';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
-import { formatDistanceToNow } from 'date-fns';
 import { AppState } from '@/components/app/AppState';
 import { registerOffDocumentMedia } from '@/lib/pause-media-in';
 
 import { formatCount } from '@/lib/format-count';
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { SoundBar } from '@/components/ui/sound-bar';
+import { timeAgo } from '@/lib/sent-at';
 interface Conversation {
   id: string;
   title: string | null;
@@ -124,7 +124,7 @@ function MediaThumbnail({ item, onSelect, pageAnchor }: {
         </div>
         <div className="flex-1 min-w-0 text-left">
           <p className="text-xs text-white/80 font-medium truncate">{displayTitle}</p>
-          <p className="text-[11px] text-white/55">{formatDistanceToNow(new Date(item.created_at), { addSuffix: true })}</p>
+          <p className="text-[11px] text-white/55">{timeAgo(item.created_at)}</p>
         </div>
         <a
           href={item.url}
@@ -158,7 +158,7 @@ function MediaThumbnail({ item, onSelect, pageAnchor }: {
       )}
       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-1.5">
         <p className="text-[11px] text-white/60">
-          {formatDistanceToNow(new Date(item.created_at), { addSuffix: true })}
+          {timeAgo(item.created_at)}
         </p>
       </div>
     </button>
@@ -651,7 +651,7 @@ export function ConversationHistoryDrawer({
                             {conversation.title || _copy("copy.31d248c44579", { defaultValue: "Untitled conversation" })}
                           </p>
                           <p className="text-white/50 text-xs">
-                            {formatDistanceToNow(new Date(conversation.updated_at), { addSuffix: true })}
+                            {timeAgo(conversation.updated_at)}
                           </p>
                         </div>
 

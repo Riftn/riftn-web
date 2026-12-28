@@ -11,6 +11,7 @@ import { bountyPath } from '../seo';
 import { jobUsd } from '../job-usd';
 import { useTranslation as useAutoTranslate } from '@/components/app/TranslatableText';
 import { BountyShareButton } from './BountyShareButton';
+import { shortDay } from '@/lib/short-date';
 
 const TYPE_LABEL_KEY: Record<string, string> = {
   shill: 'work.typeShillShort',
@@ -42,7 +43,7 @@ function JobText({ text, as: Tag, className }: { text: string; as: 'h3' | 'p'; c
 export const JobCard = walledRow(function JobCard({ job }: { job: WorkJob }) {
   const { t } = useTranslation();
   const isBoosted = job.boost_expires_at && new Date(job.boost_expires_at) > new Date();
-  const deadline = job.deadline ? new Date(job.deadline).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+  const deadline = shortDay(job.deadline);
   const ended = !!job.deadline && Date.parse(job.deadline) <= Date.now();
   const usd = jobUsd(job.total_budget, job.currency);
   return (

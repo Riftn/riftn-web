@@ -17,8 +17,8 @@ import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/contexts/AuthContext';
 import { useListingReviews, useCreateReview, useHasPurchased } from '@/hooks/use-store-reviews';
-import { formatDistanceToNow } from 'date-fns';
 import { PersonName } from '@/components/app/person/PersonName';
+import { timeAgo } from '@/lib/sent-at';
 
 interface ReviewSectionProps {
   listingId: string;
@@ -181,7 +181,7 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
                         </span>
                       </div>
                       <span className="text-[11px] text-muted-foreground">
-                        {formatDistanceToNow(new Date(review.created_at), { addSuffix: true })}
+                        {timeAgo(review.created_at)}
                       </span>
                     </div>
                     <StarRating value={review.rating} readonly size="sm" />

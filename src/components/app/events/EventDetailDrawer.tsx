@@ -21,7 +21,8 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { format, isSameDay } from 'date-fns';
+import { format } from 'date-fns';
+import { dayRange } from '@/lib/day-time';
 import { Flame, CheckCircle2, Clock, UserCheck, UserX, Loader2 } from "lucide-react";
 import Users from "@/components/ui/cut-icons/communities";
 import Trash2 from "@/components/ui/cut-icons/delete";
@@ -285,8 +286,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                   <h2 className="text-lg font-bold text-white">{translation.title}</h2>
                   <EventTranslateControl translation={translation} className="mt-0.5" />
                   <p className="mt-0.5 text-sm text-zinc-400">
-                    {format(startDate, 'EEEE, MMMM d · h:mm a')}
-                    {event.ends_at && ` – ${format(new Date(event.ends_at), isSameDay(startDate, new Date(event.ends_at)) ? 'h:mm a' : 'MMM d, yyyy · h:mm a')}`}
+                    {dayRange(startDate, event.ends_at, 'long')}
                   </p>
                   {entry && (
                     <a download={`riftn-event-${event.event_number}.ics`}

@@ -50,6 +50,7 @@ import { incomingBook, offerIdFrom, offerNotice, verifiedRows } from '@/lib/frac
 import { hiddenOfferIds, hideOfferForMe } from '@/lib/fraction-offer-hide';
 import { PageSection } from '@/components/app/page-kit/PageKit';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { shortDay } from '@/lib/short-date';
 
 interface FractionMarketPanelProps {
   tokenId: string;
@@ -497,7 +498,7 @@ function BuyerRow({ trade, me }: { trade: FractionTrade; me?: string | null }) {
         </p>
         <p className="text-[11px] text-white/55 flex items-center gap-1">
           <Clock className="w-3 h-3" />
-          {when.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
+          {shortDay(when)}
         </p>
       </div>
       <div className="text-right shrink-0">

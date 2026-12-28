@@ -17,6 +17,7 @@ import { useTranslation as useI18n } from 'react-i18next';
 import { AppState } from '@/components/app/AppState';
 import Lock from '@/components/ui/cut-icons/privacy';
 import type { DmEncryptionStatus } from '@/hooks/use-dm-encryption';
+import { shortDayTime } from '@/lib/short-date';
 
 interface DmLockedStateProps {
   status: DmEncryptionStatus;
@@ -95,7 +96,7 @@ export function DmUndecryptableMessages({ messages, onDelete, onDecrypt, busy, c
   messages: DmMessage[];
   onDelete: (message: DmMessage) => void;
 }) {
-  const { t, i18n } = useI18n();
+  const { t } = useI18n();
   const [expanded, setExpanded] = useState(false);
   const descriptionId = useId();
   const [confirming, setConfirming] = useState(false);
@@ -135,7 +136,7 @@ export function DmUndecryptableMessages({ messages, onDelete, onDecrypt, busy, c
                 <span id={`${descriptionId}-${message._id}`}>
                   {message.sender?.displayName || message.sender?.username}{' '}
                   <time dateTime={message.createdAt}>
-                    {new Date(message.createdAt).toLocaleString(i18n.resolvedLanguage, { dateStyle: 'short', timeStyle: 'medium' })}
+                    {shortDayTime(message.createdAt)}
                   </time>
                 </span>
               </span>

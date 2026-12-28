@@ -47,16 +47,10 @@ import { AdminRightsDialog } from './AdminRightsDialog';
 import { formatCount } from '@/lib/format-count';
 import { nameOrWait } from '@/lib/person-name';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { shortDayTime } from '@/lib/short-date';
 const PAGE_SIZE = 30;
 
 const ROLE_ORDER: Record<string, number> = { owner: 0, admin: 1, member: 2 };
-
-function formatDate(iso: string | null): string {
-  if (!iso) return '';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
-}
 
 function Avatar({ url }: { url?: string }) {
   return (
@@ -222,7 +216,7 @@ function BannedRow({
   const unbanMutation = useUnbanMember();
 
   const vars = { communityId: community.id, wallet: member.wallet_address, displayName };
-  const until = formatDate(member.banned_until);
+  const until = shortDayTime(member.banned_until);
 
   return (
     <div className="flex items-center gap-3 p-2.5 rounded-xl hover:bg-white/[0.06] transition-colors">

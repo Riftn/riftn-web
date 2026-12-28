@@ -1498,7 +1498,6 @@
     "messageOptions": "Opciones del mensaje",
     "pin": "Fijar",
     "unpin": "Desfijar",
-    "pinned": "Fijados",
     "pinnedToast": "Fijado arriba",
     "unpinnedToast": "Desfijado",
     "deletedTop": "Carpeta eliminada. Lo que había dentro volvió a Mensajes guardados",
@@ -25701,7 +25700,6 @@
       "done": "{{pet}} tiene un nuevo aspecto"
     },
     "free": "Gratis",
-    "freeHint": "Tu primer bocado en cada directo es gratis",
     "invite": {
       "title": "¿Traes una mascota?",
       "bring": "Traerla",
@@ -27517,5 +27515,32 @@
     "help": "¿Algo no funciona?",
     "address": "Dirección para pegar en la app",
     "nothingYet": "Nada todavía."
+  },
+  "bitcoin": {
+    "request": "Pedir",
+    "scan": "Escanear",
+    "receiveTitle": "Recibir bitcoin",
+    "requestTitle": "Pedir bitcoin",
+    "sendTitle": "Enviar bitcoin",
+    "keepSmall": "Guarda aquí solo dinero de bolsillo, hasta {{amount}}.",
+    "got": "Has recibido bitcoin",
+    "gotAmount": "Has recibido {{amount}}",
+    "full": "Tienes {{amount}} o más. Envía un poco antes de recibir más.",
+    "tooMuch": "Puedes pedir hasta {{amount}}.",
+    "copyInvoice": "Copiar factura",
+    "note": "Nota",
+    "amount": "Cantidad en sats",
+    "sendTo": "Factura o dirección Lightning",
+    "cantRead": "Esto no es una factura ni una dirección Lightning.",
+    "addressFailed": "Esta dirección Lightning no respondió. Revísala o pide una factura.",
+    "addressAmount": "Esta dirección no acepta esa cantidad.",
+    "notSent": "No se envió nada. Inténtalo de nuevo.",
+    "onItsWay": "En camino. No lo envíes otra vez todavía.",
+    "sent": "Enviado",
+    "cameBack": "No se completó. Tu bitcoin vuelve a ti.",
+    "upTo": "Hasta {{amount}}",
+    "final": "El bitcoin enviado no se puede recuperar.",
+    "feeShort": "No queda suficiente para la comisión.",
+    "noCamera": "Permite la cámara para escanear o pega el código."
   }
 }

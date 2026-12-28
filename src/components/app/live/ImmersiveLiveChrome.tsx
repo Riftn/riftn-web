@@ -37,7 +37,6 @@ import Quote from "@/components/ui/cut-icons/quote";
 import X from "@/components/ui/cut-icons/close";
 import Plus from "@/components/ui/cut-icons/add";
 
-import { formatDistanceToNow } from 'date-fns';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { NameBadge } from '@/components/app/NameBadge';
 import { useTranslation } from 'react-i18next';
@@ -53,6 +52,7 @@ import { profilePath } from '@/lib/profile-path';
 import { formatReplayTime } from '@/lib/live-replay';
 import { LiveTag, LiveTimelineLine, useTimeshiftSnap } from './LiveTimeline';
 import type { LiveTimeshift } from '@/lib/live/timeshift-control';
+import { timeAgo } from '@/lib/sent-at';
 
 const compact = (n: number) => {
   try {
@@ -261,7 +261,7 @@ export function ImmersiveLiveChrome({
     return () => window.clearInterval(id);
   }, [startedMs]);
   const startedLabel = startedMs != null
-    ? t('liveAudience.startedAgo', { time: formatDistanceToNow(startedMs, { addSuffix: true }), defaultValue: 'Started {{time}}' })
+    ? t('liveAudience.startedAgo', { time: timeAgo(startedMs), defaultValue: 'Started {{time}}' })
     : null;
 
   // Preview the replay position while dragging, then seek on release.

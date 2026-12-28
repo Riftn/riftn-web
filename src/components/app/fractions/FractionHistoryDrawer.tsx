@@ -17,11 +17,12 @@ import { personName } from '@/lib/person-name';
 import { truncateAddress } from '@/lib/api/token-holders';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
+import { shortDay } from '@/lib/short-date';
 
 const nameOf = (n: FractionHistoryNode) => personName(n, truncateAddress(n.address));
 
-function moveLabel(m: FractionMove, t: TFunction, lang: string): string {
-  const date = new Date(m.at).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' });
+function moveLabel(m: FractionMove, t: TFunction): string {
+  const date = shortDay(m.at);
   const amountText = t('fractionHistory.count', { count: m.quantity, formatted: formatCount(m.quantity), defaultValue: '{{formatted}} fractions' });
   const how = m.kind === 'trade'
     ? m.pricePerFraction != null && m.pricePerFraction > 0
@@ -53,14 +54,14 @@ function Branch({ node, kids, supply, isCreator, known }: {
   isCreator?: boolean;
   known: boolean;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const children = kids.get(node.address) ?? [];
   const former = known && node.balance <= 0;
   const extra = node.received.slice(1);
   return (
     <li className="relative">
       {node.via && (
-        <p className="mb-1 text-[11px] text-white/50" data-history-line>{moveLabel(node.via, t, i18n.language)}</p>
+        <p className="mb-1 text-[11px] text-white/50" data-history-line>{moveLabel(node.via, t)}</p>
       )}
       {!node.via && !isCreator && (
         <p className="mb-1 text-[11px] text-white/40">{t('fractionHistory.noRecord', 'arrival not recorded')}</p>
@@ -87,7 +88,7 @@ function Branch({ node, kids, supply, isCreator, known }: {
         <ul className="mt-1 space-y-0.5 pl-3">
           {extra.map((m, i) => (
             <li key={i} className="text-[11px] text-white/40">
-              {t('fractionHistory.alsoFrom', { line: moveLabel(m, t, i18n.language), defaultValue: 'also: {{line}}' })}
+              {t('fractionHistory.alsoFrom', { line: moveLabel(m, t), defaultValue: 'also: {{line}}' })}
             </li>
           ))}
         </ul>

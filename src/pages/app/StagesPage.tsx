@@ -36,7 +36,8 @@ import Share2 from "@/components/ui/cut-icons/feedshare";
 import Bell from "@/components/ui/cut-icons/alerts";
 import Mic from "@/components/ui/cut-icons/mic";
 
-import { format, formatDistanceToNowStrict } from 'date-fns';
+import { formatDistanceToNowStrict } from 'date-fns';
+import { dayAt } from '@/lib/day-time';
 import { dehubLinkFor } from '@/lib/dehub-links';
 import { cn } from '@/lib/utils';
 import { SEOHead } from '@/components/SEOHead';
@@ -199,7 +200,7 @@ const ScheduledStageCard = walledRow(function ScheduledStageCard({
         {startsAt && (
           <p className="text-zinc-300 text-xs mt-1.5 flex items-center gap-1.5">
             <CalendarDays className="w-3 h-3 shrink-0" />
-            {format(startsAt, 'EEE, MMM d · h:mm a')}
+            {dayAt(startsAt)}
             {!isOverdue && (
               <span className="text-zinc-500">{_copy("copy.1345f685c721", { defaultValue: "· in " })}{formatDistanceToNowStrict(startsAt)}</span>
             )}

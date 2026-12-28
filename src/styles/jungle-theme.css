@@ -741,7 +741,7 @@ html[data-theme='jungle'] #app-root
 
 /* Dividers become rope. A plain 1px line between two planks is the one place
    this theme most obviously reverts to a generic dark UI. */
-html[data-theme='jungle'] #app-root :is(hr, [role='separator']):not([data-keep-dark]) {
+html[data-theme='jungle'] #app-root :is(hr, [role='separator']:empty):not([data-keep-dark]) {
   border-color: transparent !important;
   background-color: transparent !important;
   background-image:

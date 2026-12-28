@@ -210,7 +210,6 @@ import type { DirectTipToken } from '@/lib/direct-tip-tokens';
 import { DHB_PRELISTING_USD } from '@/lib/subscription-pricing';
 
 import type { TipFundingSource } from '@/lib/tip-funding';
-import { formatDistanceToNow } from 'date-fns';
 // NOTE: stream-controller reaches wallet/contract code (aa-utils → wagmi) and
 // this card is eager via HomeFeed — getDHBBalance is dynamically imported at
 // call time below so the wallet stack stays out of the entry bundle
@@ -233,6 +232,7 @@ import '@/styles/live-frame-ios.css';
 import { formatCount } from '@/lib/format-count';
 import Pencil from "@/components/ui/cut-icons/edit";
 import { applyOptimisticEdit } from '@/lib/optimistic-edit';
+import { timeAgo } from '@/lib/sent-at';
 
 /** Height of the band above the live action row where a tap counts as a missed heart. */
 const HEART_SAFE_ZONE = 72;
@@ -3815,7 +3815,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                   </div>
                   <span className="text-xs text-zinc-500 flex-shrink-0">
                     {activity.timestamp && !Number.isNaN(new Date(activity.timestamp).getTime())
-                      ? formatDistanceToNow(new Date(activity.timestamp), { addSuffix: true })
+                      ? timeAgo(activity.timestamp)
                       : ''}
                   </span>
                 </div>

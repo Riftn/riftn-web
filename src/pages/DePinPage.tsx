@@ -13,6 +13,7 @@ import { useDepinNode } from '@/lib/depin-node';
 import { getDepinStats, getDepinMe, type DepinStatsResponse, type DepinMeResponse } from '@/lib/api/dehub/depin';
 import riftnWordmark from '@/assets/riftn-wordmark-flat-white.png';
 import edgeNetworkImage from '@/assets/depin-edge-network.webp';
+import { shortDay } from '@/lib/short-date';
 
 /** Token amounts are money: exact, never shortened. Tiny daily rewards keep their decimals. */
 function formatTokens(tokens: number): string {
@@ -21,7 +22,7 @@ function formatTokens(tokens: number): string {
 
 /** A UTC day (YYYY-MM-DD) in the reader's own date format. */
 function formatDay(day: string): string {
-  return new Date(`${day}T00:00:00Z`).toLocaleDateString(undefined, { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' });
+  return shortDay(`${day}T12:00:00Z`);
 }
 
 function formatBytes(bytes: number): string {

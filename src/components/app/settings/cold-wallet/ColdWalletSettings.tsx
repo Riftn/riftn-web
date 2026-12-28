@@ -29,6 +29,7 @@ import {
 import { forgetWalletConnect, readBaseCoins, sendFromOutside, signAsAccount, type ColdCoin } from '@/lib/wallet/cold-wallet';
 import { isSmartWalletSession } from '@/lib/connection-source';
 import { fieldClass, OutsideWalletProof, PrimaryButton, quietClass, shortAddress, useProblemText, WalletPicker } from './OutsideWallet';
+import { shortDay } from '@/lib/short-date';
 
 export type ColdWalletStep = 'link' | 'home' | 'send' | 'move' | 'unlink' | 'recovery' | 'code' | 'recover' | 'waiting';
 export interface ColdWalletPreview { step: ColdWalletStep; status: ColdWalletStatus; coins?: ColdCoin[]; code?: string; closed?: boolean }
@@ -36,7 +37,6 @@ export interface ColdWalletPreview { step: ColdWalletStep; status: ColdWalletSta
 const QUERY_KEY = 'cold-wallet';
 const EMPTY: ColdWalletStatus = { wallet: null, linkedAt: null, recovery: { enabled: false, usableFrom: null }, incoming: null, outgoing: null };
 
-const day = (iso: string) => new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
 /** Six digits come from the authenticator app; anything longer is a backup code. */
 const twoFactorFrom = (typed: string): TwoFactorProof => {
   const code = typed.trim();
@@ -249,7 +249,7 @@ export function ColdWalletSettings({ preview }: { preview?: ColdWalletPreview } 
           <li>{t('coldWallet.rule3', 'Coins at your old Riftn address don’t move. Back up that wallet too.')}</li>
         </ul>
         {now.recovery.enabled && now.recovery.usableFrom && new Date(now.recovery.usableFrom).getTime() > Date.now() && (
-          <p className="text-xs text-white/60">{t('coldWallet.usableFrom', 'Your code can be used from {{date}}.', { date: day(now.recovery.usableFrom) })}</p>
+          <p className="text-xs text-white/60">{t('coldWallet.usableFrom', 'Your code can be used from {{date}}.', { date: shortDay(now.recovery.usableFrom) })}</p>
         )}
         {twoFactorField}{errorLine}
         <PrimaryButton type="button" disabled={busy || (askTwoFactor && !twoFactor.trim())} onClick={() => void turnOnRecovery()}>{spinner}{now.recovery.enabled ? t('coldWallet.newCode', 'Make a new code') : t('coldWallet.turnOn', 'Turn on and get my code')}</PrimaryButton>
@@ -303,8 +303,8 @@ export function ColdWalletSettings({ preview }: { preview?: ColdWalletPreview } 
       <>
         <p className="text-base font-medium text-white">@{mine.username}</p>
         <p className="text-sm leading-relaxed text-white/70">{mine.ready
-          ? t('coldWallet.readyBody', 'The wait is over. Finish by {{date}} to move the account to this login.', { date: day(mine.expiresAt) })
-          : t('coldWallet.waitingBody', 'You can finish on {{date}}. Until then the account is alerted every day and can stop this.', { date: day(mine.readyAt) })}</p>
+          ? t('coldWallet.readyBody', 'The wait is over. Finish by {{date}} to move the account to this login.', { date: shortDay(mine.expiresAt) })
+          : t('coldWallet.waitingBody', 'You can finish on {{date}}. Until then the account is alerted every day and can stop this.', { date: shortDay(mine.readyAt) })}</p>
         {twoFactorField}{errorLine}
         {mine.ready && (
           <PrimaryButton type="button" disabled={busy || (askTwoFactor && !twoFactor.trim())} onClick={() => void act(async () => {
@@ -323,7 +323,7 @@ export function ColdWalletSettings({ preview }: { preview?: ColdWalletPreview } 
       {now.incoming && (
         <div data-cold-wallet-alert className="mb-4">
           <StatusNote tone="error" role="alert" title={t('coldWallet.incomingTitle', 'Someone is recovering your account')}>
-            {t('coldWallet.incomingBody', 'If this isn’t you, stop it now. Otherwise your account can move to a new login on {{date}}.', { date: day(now.incoming.readyAt) })}
+            {t('coldWallet.incomingBody', 'If this isn’t you, stop it now. Otherwise your account can move to a new login on {{date}}.', { date: shortDay(now.incoming.readyAt) })}
           </StatusNote>
           <Button type="button" variant="destructive" disabled={busy} className="mt-3 h-11 w-full" onClick={() => void stop()}>{spinner}{t('coldWallet.stop', 'Stop it')}</Button>
           {!open && errorLine}

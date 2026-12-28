@@ -25,6 +25,7 @@ import { formatMessageTime } from '@/i18n/date-locale';
 import { cn } from '@/lib/utils';
 import { FadeRow } from '@/components/ui/fade-row';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { shortDay } from '@/lib/short-date';
 
 const CHIP = 'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors';
 
@@ -235,7 +236,7 @@ function MediaViewer({ item, chat, onGoTo }: { item: ChatMediaItem; chat: Commun
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-white">{item.sender.name}</p>
           <p className="truncate text-xs text-zinc-400">
-            {[chat?.name, `${at.toLocaleDateString([], { day: 'numeric', month: 'short' })} ${formatMessageTime(at)}`].filter(Boolean).join(' · ')}
+            {[chat?.name, `${shortDay(at)} ${formatMessageTime(at)}`].filter(Boolean).join(' · ')}
           </p>
         </div>
         {chat?.slug && (

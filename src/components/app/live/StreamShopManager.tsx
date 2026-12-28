@@ -30,12 +30,12 @@ import { useMyListings } from '@/hooks/use-stores';
 import {
   useStreamProducts, useStreamProductActions, useStreamOrders, effectivePrice,
 } from '@/hooks/use-stream-shopping';
-import { formatDistanceToNow } from 'date-fns';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { cn } from '@/lib/utils';
 import { PersonName } from '@/components/app/person/PersonName';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { timeAgo } from '@/lib/sent-at';
 
 interface Props {
   tokenId: string | null;
@@ -158,7 +158,7 @@ function LiveOrders({ tokenId }: { tokenId: string | null }) {
             <p className="text-xs text-white truncate">{order.store_listings?.title || t('live.item')}</p>
             <p className="text-[11px] text-zinc-400">
               <PersonName address={order.buyer_address} /> ·{' '}
-              {formatDistanceToNow(new Date(order.created_at), { addSuffix: true })}
+              {timeAgo(order.created_at)}
             </p>
           </div>
           <span className="flex items-center gap-1 text-xs font-semibold text-white shrink-0">

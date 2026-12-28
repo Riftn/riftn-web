@@ -51,6 +51,7 @@ import type { SuperPowerInfo } from '@/lib/api/dehub/superpowers';
 import { TeamUpDrawer } from '@/components/app/TeamUpDrawer';
 import { LiveGiftBuyDrawer } from '@/components/app/live/LiveGiftBuyDrawer';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { shortDay } from '@/lib/short-date';
 
 /** Chrome type, the brand's one accent. */
 const CHROME_TEXT = cn(
@@ -95,7 +96,7 @@ export default function SuperPowersPage() {
   const refillsOn = useMemo(() => {
     const iso = status?.cycleEndsAt ?? ladder?.cycleEndsAt;
     if (!iso) return null;
-    return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
+    return shortDay(iso);
   }, [status?.cycleEndsAt, ladder?.cycleEndsAt]);
 
   // One drawer for every spendable power. It resolves the target a power needs — a

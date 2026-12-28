@@ -14,7 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { X, CalendarIcon, Loader2, Globe } from "lucide-react";
 import Lock from "@/components/ui/cut-icons/privacy";
 
-import { format } from 'date-fns';
+import { shortDay } from '@/lib/short-date';
 import { cn } from '@/lib/utils';
 import { useCreateEvent } from '@/hooks/use-events';
 import { useAuth } from '@/contexts/AuthContext';
@@ -207,7 +207,7 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {startDate ? format(startDate, 'MMM d, yyyy') : t('events.pickDate')}
+                    {startDate ? shortDay(startDate) : t('events.pickDate')}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className={cn('w-auto p-0', GLASS_STYLES.popover)} align="start">
@@ -247,7 +247,7 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
                     )}
                   >
                     <CalendarIcon className="mr-2 h-4 w-4" />
-                    {endDate ? format(endDate, 'MMM d, yyyy') : t('events.optional')}
+                    {endDate ? shortDay(endDate) : t('events.optional')}
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className={cn('w-auto p-0', GLASS_STYLES.popover)} align="start">

@@ -18,7 +18,8 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { format, formatDistanceToNowStrict, isPast } from 'date-fns';
+import { formatDistanceToNowStrict, isPast } from 'date-fns';
+import { dayAt } from '@/lib/day-time';
 import { Clock, Headphones } from "lucide-react";
 import Calendar from "@/components/ui/cut-icons/events";
 import Radio from "@/components/ui/cut-icons/live";
@@ -148,7 +149,7 @@ export function StageLinkEmbed({ stageId, stageShortId, fallback = null }: Stage
         {!isLive && !isEnded && startsAt && (
           <p className="text-xs text-zinc-300 flex items-center gap-1.5">
             <Calendar className="w-3 h-3 shrink-0" />
-            <span>{format(startsAt, 'EEE, MMM d · h:mm a')}</span>
+            <span>{dayAt(startsAt)}</span>
             {!isOverdue && (
               <span className="text-zinc-500">{_copy("copy.61da348bbdf3", { defaultValue: "· in {{value1}}", value1: formatDistanceToNowStrict(startsAt) })}
               </span>

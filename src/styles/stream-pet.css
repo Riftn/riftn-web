@@ -189,7 +189,8 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-stream-pet-corner] [d
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-stream-pet-corner] :is(.text-white, span, p, button) { color: #fff !important; }
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-stream-pet-corner] .text-white\/70 { color: rgb(255 255 255 / 0.72) !important; }
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-stream-pet-corner] .text-white\/55 { color: rgb(255 255 255 / 0.6) !important; }
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-stream-pet-corner] button.bg-white\/15 { background: rgb(255 255 255 / 0.15) !important; border-color: rgb(255 255 255 / 0.2) !important; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-stream-pet-corner] button.bg-white { color: #000 !important; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-stream-pet-corner] button.bg-white :is(span, svg, svg *) { color: rgb(0 0 0 / 0.7) !important; }
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-stream-pet-corner] button.bg-black\/35 { background: rgb(0 0 0 / 0.35) !important; border-color: rgb(255 255 255 / 0.15) !important; }
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-stream-pet-corner] .bg-white\/10 { background: rgb(255 255 255 / 0.12) !important; }
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-stream-pet-corner] .bg-white\/80 { background: rgb(255 255 255 / 0.85) !important; }

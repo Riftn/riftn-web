@@ -17,6 +17,7 @@ import { formatCount } from '@/lib/format-count';
 
 import { filterPins, type PinsFilter as Filter, type PinsPanelItem } from '@/lib/community-pins';
 import { fitImage } from '@/lib/media-url';
+import { shortDayTime } from '@/lib/short-date';
 
 export function CommunityPinsPanel({ open, onOpenChange, items, onJump }: {
   open: boolean;
@@ -24,7 +25,7 @@ export function CommunityPinsPanel({ open, onOpenChange, items, onJump }: {
   items: PinsPanelItem[];
   onJump: (id: string) => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const shown = useMemo(() => filterPins(items, query, filter), [items, query, filter]);
@@ -34,7 +35,6 @@ export function CommunityPinsPanel({ open, onOpenChange, items, onJump }: {
     { key: 'media', label: t('communities.chat.pinsMedia', { defaultValue: 'Media' }) },
     { key: 'links', label: t('communities.chat.pinsLinks', { defaultValue: 'Links' }) },
   ];
-  const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }) : '');
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
@@ -87,7 +87,7 @@ export function CommunityPinsPanel({ open, onOpenChange, items, onJump }: {
                 <span className="block truncate text-sm font-medium">{p.sender}</span>
                 <span className="line-clamp-3 whitespace-pre-wrap break-words text-sm text-muted-foreground">{p.preview}</span>
                 <span className="mt-1 block text-[11px] text-muted-foreground">
-                  {when(p.pinned_at)}
+                  {shortDayTime(p.pinned_at)}
                   {p.reactionCount > 0 ? ` · ${formatCount(p.reactionCount)} ${t('communities.chat.reactions', { defaultValue: 'reactions' })}` : ''}
                 </span>
               </span>

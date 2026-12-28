@@ -127,7 +127,6 @@ import { DmFeeInfoBanner } from './DmFeeInfoBanner';
 import { DmSafetyBanner } from './DmSafetyBanner';
 import { MessageRequestBar } from './MessageRequestBar';
 import { LockedMediaBubble } from './LockedMediaBubble';
-import { formatDistanceToNow } from 'date-fns';
 import {
   getERC20Balance,
   checkDHBPaused,
@@ -208,6 +207,8 @@ import { AssistantActionCard } from '@/components/app/assistant/AssistantActionC
 import { AssistantDmMenu } from './AssistantDmMenu';
 import { BuilderSpaceButton } from './BuilderSpaceSheet';
 import { personName } from '@/lib/person-name';
+import { shortDay } from '@/lib/short-date';
+import { sentAt } from '@/lib/sent-at';
 
 // Picking messages: only the ticked rows are shaded, the rest stay clear and
 // only hint on hover. Mixed from the text colour rather than bg-white/..., which
@@ -291,9 +292,7 @@ function cozyDayLabel(iso: string, copy: (key: string, opts: Record<string, unkn
   const y = new Date(now);
   y.setDate(now.getDate() - 1);
   if (key === cozyDayKey(y.toISOString())) return copy('fullscreenChat.yesterday', { defaultValue: 'Yesterday' });
-  return d.toLocaleDateString(undefined, d.getFullYear() === now.getFullYear()
-    ? { month: 'short', day: 'numeric' }
-    : { month: 'short', day: 'numeric', year: 'numeric' });
+  return shortDay(d);
 }
 
 /** A fee or tip paid with a message that just arrived plays its diamond swirl; history stays still. */
@@ -641,7 +640,7 @@ function EncryptedMediaBody({
 
 // memo: every DirectMessageChat state change (scroll-position toggles, search
 // keystrokes, incoming messages) used to re-render EVERY bubble — each parsing
-// dates via formatDistanceToNow. Handler props are useCallback'd by the
+// dates via sentAt. Handler props are useCallback'd by the
 // parent, so only bubbles whose message/highlight actually changed re-render.
 /**
  * An image that keeps showing what it has until the next source is ready.
@@ -1318,7 +1317,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
       <div id={`dm-msg-${message._id}`} className="flex justify-center py-2">
         <CallNoteCard
           content={message.content}
-          time={formatDistanceToNow(new Date(message.createdAt), { addSuffix: true })}
+          time={sentAt(message.createdAt)}
           isOwn={isOwnMessage}
           peerAddress={callPeerAddress}
         />
@@ -1900,9 +1899,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
 
         {cozyShowMeta && (
         <div data-cozy-meta={cozy ? '' : undefined} className={`text-xs text-zinc-500 mt-1 flex items-center gap-1 ${isOwnMessage ? 'justify-end' : ''}`}>
-          <span>{cozy
-            ? formatMessageTime(new Date(message.createdAt))
-            : formatDistanceToNow(new Date(message.createdAt), { addSuffix: true })}</span>
+          <span>{cozy ? formatMessageTime(new Date(message.createdAt)) : sentAt(message.createdAt)}</span>
           {(message as { isEdited?: boolean }).isEdited && !message.isDeleted && (
             <span data-dm-edited>· {_copy('msgMenu.edited', { defaultValue: 'edited' })}</span>
           )}

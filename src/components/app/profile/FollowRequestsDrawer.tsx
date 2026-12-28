@@ -25,13 +25,13 @@ import {
 import { buildAvatarUrl } from '@/lib/media-url';
 import { toast } from 'sonner';
 import { useNavigate } from 'react-router-dom';
-import { formatDistanceToNow } from 'date-fns';
 import { AppState } from '@/components/app/AppState';
 import { BadgedName } from '@/components/app/BadgedName';
 import { profilePath } from '@/lib/profile-path';
 import { personName } from '@/lib/person-name';
 import { formatCount } from '@/lib/format-count';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { timeAgo } from '@/lib/sent-at';
 
 interface FollowRequestsDrawerProps {
   open: boolean;
@@ -234,7 +234,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
                         {displayName}
                       </BadgedName>
                       <p className="truncate text-xs text-zinc-500">
-                        {[request.username && `@${request.username.replace('@', '')}`, request.createdAt && formatDistanceToNow(new Date(request.createdAt), { addSuffix: true })].filter(Boolean).join(' · ')}
+                        {[request.username && `@${request.username.replace('@', '')}`, request.createdAt && timeAgo(request.createdAt)].filter(Boolean).join(' · ')}
                       </p>
                     </button>
                   </div>

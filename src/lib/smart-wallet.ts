@@ -415,6 +415,13 @@ export async function getDerivedSolanaAddress(): Promise<string> {
   return deriveSolanaAddress(sessionPrivKey!);
 }
 
+/** The 12 words of the Bitcoin wallet that belongs to the unlocked Riftn key. */
+export async function getDerivedBitcoinWords(): Promise<string> {
+  await ensureWalletUnlocked();
+  const { deriveBitcoinWords } = await import('@/lib/bitcoin/derive');
+  return deriveBitcoinWords(sessionPrivKey!);
+}
+
 /**
  * True when an unlock exists that this page either has or can rehydrate from
  * the vault without asking the user for anything.

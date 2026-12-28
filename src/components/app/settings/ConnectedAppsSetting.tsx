@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { listConnectedApps, removeConnectedApp, type ConnectedApp } from '@/lib/api/dehub/mastodon-apps';
 import { SettingsButton, SettingsRow } from './SettingsRow';
+import { shortDay } from '@/lib/short-date';
 
 /**
  * Settings → Profile → Connected apps. The Mastodon apps this account signed
@@ -12,7 +13,7 @@ import { SettingsButton, SettingsRow } from './SettingsRow';
  * tokens at once (dehub-stream-backend src/mastodon).
  */
 export function ConnectedAppsSetting() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { isAuthenticated } = useAuth() as any;
   const [apps, setApps] = useState<ConnectedApp[] | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -44,8 +45,6 @@ export function ConnectedAppsSetting() {
   // Everyone else (nearly everyone) gets nothing, not an empty card.
   if (!isAuthenticated || !apps || apps.length === 0) return null;
 
-  const when = (iso: string | null) =>
-    iso ? new Date(iso).toLocaleDateString(i18n.language, { year: 'numeric', month: 'short', day: 'numeric' }) : '';
 
   return (
     <div data-setting-anchor="connected-apps" className="space-y-3">
@@ -56,7 +55,7 @@ export function ConnectedAppsSetting() {
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm text-white">{app.name}</p>
               {app.lastUsedAt ? (
-                <p className="text-sm text-zinc-500">{t('mastodonApps.lastUsed', { date: when(app.lastUsedAt) })}</p>
+                <p className="text-sm text-zinc-500">{t('mastodonApps.lastUsed', { date: shortDay(app.lastUsedAt) })}</p>
               ) : null}
             </div>
             <SettingsButton disabled={busy === app.clientId} onClick={() => void remove(app.clientId)}>

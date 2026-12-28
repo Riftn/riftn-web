@@ -4,6 +4,7 @@ import { Bookmark, CheckCircle2, Copy, CornerUpLeft, CornerUpRight, Download, Fl
 import { toast } from 'sonner';
 import { translateCopy } from '@/i18n/copy';
 import { copyMedia, type CopyMediaKind } from '@/lib/copy-media';
+import { shortDay } from '@/lib/short-date';
 
 /** One line-icon set for every chat's right-click menu, so DMs, groups and live chat read the same. */
 export const menuIcons = {
@@ -57,7 +58,7 @@ export function messageMenuMeta(when: Date | string | undefined, edited?: boolea
     ? translateCopy('msgMenu.today', { defaultValue: 'Today' })
     : sameDay(date, yesterday)
       ? translateCopy('msgMenu.yesterday', { defaultValue: 'Yesterday' })
-      : date.toLocaleDateString([], { day: 'numeric', month: 'short', ...(date.getFullYear() !== today.getFullYear() ? { year: 'numeric' } : {}) });
+      : shortDay(date);
   const line = translateCopy('msgMenu.sentAt', { defaultValue: '{{day}} at {{time}}', day, time });
   return edited ? `${line} · ${translateCopy('msgMenu.edited', { defaultValue: 'edited' })}` : line;
 }

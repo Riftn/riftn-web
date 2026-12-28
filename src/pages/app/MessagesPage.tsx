@@ -1760,7 +1760,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
       icon="messages"
       title={picking
         ? _copy('chatBulk.selected', { defaultValue: '{{count}} selected', count: bulkCount })
-        : _copy('settings.chat', { defaultValue: 'Chat' })}
+        : _copy('messages.title', { defaultValue: 'Messages' })}
       actions={(
         <>
           <button
@@ -1827,7 +1827,7 @@ export default function MessagesPage({ fullscreen: standalone = false, immersive
             back
             className={fullscreen ? 'shrink-0 top-0 lg:top-0 px-2 pt-2' : 'shrink-0'}
             icon="messages"
-            title={_copy('settings.chat', { defaultValue: 'Chat' })}
+            title={fullscreen ? _copy('settings.chat', { defaultValue: 'Chat' }) : _copy('messages.title', { defaultValue: 'Messages' })}
             actions={fullscreen ? (
               // Only phones reach this header (computers get fullscreenTop).
               // A phone has no full screen to leave, so the spare square is

@@ -54,6 +54,7 @@ import { InviteCodeClaimCard } from "@/components/app/affiliate/InviteCodeClaimC
 import { formatAffiliateViews, formatCount } from '@/lib/format-count';
 import { personName, shortWallet, someone } from '@/lib/person-name';
 import { PageSection } from '@/components/app/page-kit/PageKit';
+import { shortDay } from '@/lib/short-date';
 const SITE = typeof window !== "undefined" ? window.location.origin : "https://riftn.com";
 
 function formatMoney(cents: number, currency = "USD") {
@@ -615,17 +616,6 @@ function StatCard({ icon, label, value, hint, exact, wrapCount }: { icon: React.
   );
 }
 
-function formatReferralDate(iso: string | null): string | null {
-  if (!iso) return null;
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return null;
-  try {
-    return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
-  } catch {
-    return null;
-  }
-}
-
 const AFFILIATES_PAGE_SIZE = 12;
 
 /**
@@ -739,7 +729,7 @@ function AffiliateRow({ entry, viewerWallet }: { entry: AffiliateReferralEntry; 
     : null;
   const name = personName(profile, shortWallet(entry.address));
   const to = username ? `/${username}` : `/profile?id=${entry.address}`;
-  const joined = formatReferralDate(entry.createdAt);
+  const joined = shortDay(entry.createdAt);
   const joinedLine = `${_copy("copy.80739712cd97", { defaultValue: " · joined " })}${joined}`;
 
   return (

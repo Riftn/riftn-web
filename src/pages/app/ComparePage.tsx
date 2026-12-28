@@ -11,6 +11,7 @@ import { comparisonSorts, sortFeatures, supportCount, type ComparisonSort } from
 import { BRAND_MARKS } from '@/data/platform-comparison-marks';
 import { useFilledList } from '@/hooks/use-filled-list';
 import { cn } from '@/lib/utils';
+import { shortDay } from '@/lib/short-date';
 
 type Column = { id: PlatformId | 'dehub'; name: string; short: string };
 const SHORT: Partial<Record<PlatformId, string>> = { x: 'X', instagram: 'Insta', facebook: 'Facebook', farcaster: 'Farcaster', mastodon: 'Mastodon' };
@@ -355,7 +356,7 @@ export default function ComparePage() {
               <p>{copy('rivalMethod', 'How the list was built: we went through each platform’s own help centre, creator, premium, ads and developer pages and listed what they offer, then ticked every platform, Riftn included, against the whole list. Riftn gets a cross wherever it lacks something. Rival rows link to the help page they came from.')}</p>
               <p>{copy('matrixMethod', 'A tick means the platform documents the feature, sometimes with conditions such as eligibility or region. A half circle means it is only available through a separate app or has been announced. A cross means their docs say it is not offered. A dot means we could not find it in their official docs, which is not proof it is missing. Tap any feature for the details and sources.')}</p>
               <p>{copy('parity', 'Riftn web, Android and iOS capabilities differ. The iOS app does not offer crypto purchases or reward actions.')}</p>
-              <p>{copy('peerReviewDate', 'Competitor documentation reviewed:')} {COMPETITOR_REVIEWED_ON} · {copy('updatedOn', 'updated')} {UPDATES_REVIEWED_ON}</p>
+              <p>{copy('peerReviewDate', 'Competitor documentation reviewed:')} {shortDay(`${COMPETITOR_REVIEWED_ON}T12:00:00Z`)} · {copy('updatedOn', 'updated')} {shortDay(`${UPDATES_REVIEWED_ON}T12:00:00Z`)}</p>
               <a href="/feedback" className="inline-block underline underline-offset-4">{copy('correction', 'Suggest a correction')}</a>
             </div>
           </details>

@@ -141,10 +141,11 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
                 type="button"
                 disabled={signedIn && (feed.isPending || short)}
                 onClick={() => (signedIn ? feed.mutate() : onSignIn?.())}
-                className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/15 px-3 py-2 text-xs font-semibold transition-colors hover:bg-white/25 disabled:opacity-50"
+                data-keep-white
+                className="mt-3 flex h-10 w-full items-center justify-center gap-1.5 rounded-[10px] bg-white px-3 text-sm font-semibold text-black transition-opacity hover:opacity-90 disabled:opacity-50"
               >
                 {t('streamPet.feed')}
-                <span className="inline-flex items-center gap-1 tabular-nums text-white/80">
+                <span className="inline-flex items-center gap-1 text-[13px] tabular-nums text-black/70">
                   {free ? (
                     t('streamPet.free', { defaultValue: 'Free' })
                   ) : (
@@ -155,15 +156,13 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
                   )}
                 </span>
               </button>
-              <p className="mt-1.5 text-center text-[11px] text-white/55">
+              {!(signedIn && free) && <p className="mt-1.5 text-center text-[11px] text-white/70">
                 {!signedIn
                   ? t('streamPet.signIn')
-                  : free
-                    ? t('streamPet.freeHint', { defaultValue: 'Your first snack on each live is free' })
-                    : balance == null
+                  : balance == null
                     ? t('streamPet.pointsHint')
                     : t('streamPet.balance', { formatted: formatCount(balance) })}
-              </p>
+              </p>}
             </>
           )}
           {top.length > 0 && (

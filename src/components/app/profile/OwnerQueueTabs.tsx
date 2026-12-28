@@ -11,7 +11,8 @@ import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { format, isToday, isTomorrow } from 'date-fns';
+import { isToday, isTomorrow } from 'date-fns';
+import { clockTime, dayAt, weekDay } from '@/lib/day-time';
 import { toast } from 'sonner';
 import Pencil from '@/components/ui/cut-icons/edit';
 import Clock from '@/components/ui/cut-icons/clock';
@@ -31,6 +32,7 @@ import { countdownParts, useMinuteTick } from '@/lib/schedule/countdown';
 import { ScheduleSheet } from '@/features/post/components/ScheduleSheet';
 import type { Draft } from '@/features/post/components/DraftsSheet';
 import { requestOpenDraft } from '@/features/post/lib/open-draft';
+import { shortDayTime } from '@/lib/short-date';
 
 /** True only when the profile on screen is the signed-in account. */
 function useIsOwner(profileAddress: string, isOwnProfile: boolean): string | null {
@@ -68,7 +70,7 @@ function draftTitle(draft: Draft): string {
 }
 
 export function DraftsTabPanel({ profileAddress, isOwnProfile }: { profileAddress: string; isOwnProfile: boolean }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const owner = useIsOwner(profileAddress, isOwnProfile);
   const { openPostModal, isPostModalOpen } = useGlobalDropZone();
   const drafts = useMyDrafts(!!owner);
@@ -81,8 +83,6 @@ export function DraftsTabPanel({ profileAddress, isOwnProfile }: { profileAddres
     wasOpen.current = isPostModalOpen;
   }, [isPostModalOpen, queryClient]);
 
-  const savedAt = (date: Date) =>
-    Number.isNaN(date?.getTime?.()) ? '' : new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
 
   if (!owner) return null;
   if (drafts.isLoading) return <PanelLoading />;
@@ -109,7 +109,7 @@ export function DraftsTabPanel({ profileAddress, isOwnProfile }: { profileAddres
       <OnlyYouNote />
       {list.map((draft) => {
         const title = draftTitle(draft) || t('drafts.noText', { defaultValue: 'No text' });
-        const when = savedAt(draft.createdAt);
+        const when = shortDayTime(draft.createdAt);
         return (
           <div key={draft.id} className={ROW} data-profile-draft-row>
             <div className={THUMB}>
@@ -218,7 +218,7 @@ export function ScheduledTabPanel({ profileAddress, isOwnProfile }: { profileAdd
           ? t('whenSheet.today', { defaultValue: 'Today' })
           : isTomorrow(at)
             ? t('whenSheet.tomorrow', { defaultValue: 'Tomorrow' })
-            : format(at, 'EEE d MMM');
+            : weekDay(at);
         const isBusy = busy === post.tokenId;
         return (
           <div key={post.tokenId} className={ROW} data-profile-scheduled-row>
@@ -234,7 +234,7 @@ export function ScheduledTabPanel({ profileAddress, isOwnProfile }: { profileAdd
                 {post.name || post.description || t('planned.untitledPost', { defaultValue: 'Post' })}
               </p>
               <p className="mt-0.5 truncate text-[12px] text-white/55">
-                {day} · {format(at, 'h:mm a')}
+                {day} · {clockTime(at)}
                 {countdown && ` · ${t('whenSheet.startsIn', { defaultValue: 'Starts in {{time}}', time: countdown })}`}
               </p>
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -277,7 +277,7 @@ export function ScheduledTabPanel({ profileAddress, isOwnProfile }: { profileAdd
           if (post && date) {
             void run(post, () => moveScheduledPost(post.tokenId, date), t('planned.moved', {
               defaultValue: 'Moved to {{when}}',
-              when: format(date, 'EEE d MMM, h:mm a'),
+              when: dayAt(date),
             }));
           }
         }}

@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 import { DehubLinkEmbed } from '@/components/app/cards/DehubLinkEmbed';
 import { findDehubLinks, stripDehubLinkMatches } from '@/lib/dehub-links';
 import { personName, initialOf } from '@/lib/person-name';
+import { shortDayTime } from '@/lib/short-date';
 
 const ICON_BTN = 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-400 [@media(hover:hover)]:hover:bg-white/10 [@media(hover:hover)]:hover:text-white';
 
@@ -132,10 +133,9 @@ export function SavedMessageLine({ item, pinned = false, onOpen, onPin, onMove, 
   onMove: () => void;
   onRemove: () => void;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const message = useOpenedMessage(item);
-  const sentAt = new Date(message?.createdAt || parseInt(item.messageId.slice(0, 8), 16) * 1000)
-    .toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' });
+  const sentAt = shortDayTime(message?.createdAt || parseInt(item.messageId.slice(0, 8), 16) * 1000);
   const mine = message?.author === 'me';
   const sender = message?.sender;
   const name = mine ? t('savedFolders.you', { defaultValue: 'You' })
@@ -186,7 +186,6 @@ export function SavedMessageLine({ item, pinned = false, onOpen, onPin, onMove, 
           <span className="mb-1 flex max-w-full items-center gap-1.5 px-1 text-[12px] text-zinc-400">
             <span className="truncate text-[14px] font-bold text-white">{name}</span>
             <span className="shrink-0">{sentAt}</span>
-            {pinned && <Pin data-saved-pinned className="h-3 w-3 shrink-0" aria-label={t('savedFolders.pinned', { defaultValue: 'Pinned' })} />}
           </span>
           <div
             data-saved-bubble={mine ? 'me' : 'them'}

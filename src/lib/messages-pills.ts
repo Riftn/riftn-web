@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 
 /**
  * Messages tabs as filled pills (the open one solid, the rest soft grey),
- * round unread counts and no lit bar on the cards. Off by default: Messages
+ * and round unread counts. Off by default: Messages
  * keeps its glowing underline. Saved per device and mirrored onto
  * <html data-msg-pills> so styles/messages-pills.css can follow it. The app
  * keeps the same choice under its own `messagesPills` pref.

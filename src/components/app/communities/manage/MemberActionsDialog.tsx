@@ -46,6 +46,7 @@ import type { Community, CommunityMember } from '@/hooks/use-communities';
 import { RestrictionDialog } from './RestrictionDialog';
 import { profilePath } from '@/lib/profile-path';
 import { nameOrWait } from '@/lib/person-name';
+import { shortDayTime } from '@/lib/short-date';
 
 export interface MemberActionsDialogProps {
   community: Community;
@@ -55,13 +56,6 @@ export interface MemberActionsDialogProps {
   onOpenChange: (v: boolean) => void;
   /** The parent owns AdminRightsDialog — this sheet just hands the member over. */
   onEditRights: (member: CommunityMember) => void;
-}
-
-function formatDate(iso: string | null): string {
-  if (!iso) return '';
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return '';
-  return date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 }
 
 function ActionRow({
@@ -203,7 +197,7 @@ export function MemberActionsDialog({
                     <p className="text-zinc-300 text-xs mt-1">
                       {t('communities.manage.mutedUntil', {
                         defaultValue: 'Muted until {{date}}',
-                        date: formatDate(target.muted_until),
+                        date: shortDayTime(target.muted_until),
                       })}
                     </p>
                   )}
