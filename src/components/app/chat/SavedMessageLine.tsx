@@ -173,7 +173,7 @@ export function SavedMessageLine({ item, pinned = false, onOpen, onPin, onMove, 
               mine ? 'rounded-br-sm bg-white/[0.11]' : 'rounded-bl-sm border border-white/[0.16]',
             )}
           >
-            {message ? <LineBody message={message} /> : <span className="block h-4 w-24 animate-pulse rounded bg-white/10" />}
+            {message ? <LineBody message={message} /> : <span className="block h-4 w-24 rounded theme-skeleton" />}
           </div>
         </div>
         {actions}

@@ -106,7 +106,22 @@ import { formatCount } from '@/lib/format-count';
 import { PersonName } from '@/components/app/person/PersonName';
 import { useStageConfirm } from '@/components/app/spaces/StageConfirm';
 
-const NoShape = () => null;
+/** Computers have no recorded shape of this page: the cover, the title and the player, where they will be. */
+const StageShape = () => (
+  <div aria-hidden className="mx-auto w-full max-w-3xl px-2 pt-6">
+    <div className="theme-skeleton aspect-video w-full" />
+    <div className="space-y-4 px-4 pt-9">
+      <div className="theme-skeleton h-7 w-40 rounded" />
+      <div className="theme-skeleton h-3.5 w-60 rounded" />
+      <div className="theme-skeleton h-3.5 w-48 rounded" />
+      <div className="flex items-center gap-2">
+        <div className="theme-skeleton size-7 rounded-lg" />
+        <div className="theme-skeleton h-3.5 w-28 rounded" />
+      </div>
+      <div className="theme-skeleton h-11 w-full rounded-xl" />
+    </div>
+  </div>
+);
 
 export default function StageDeepLinkPage() {
   const { t: _copy } = _useCopy();
@@ -842,7 +857,7 @@ export default function StageDeepLinkPage() {
   }
 
   if (isLoading) {
-    return <div data-glass-page className="min-h-screen bg-black"><RouteBones pathname={`/stages/${id}`} fallback={NoShape} /></div>;
+    return <div data-glass-page className="min-h-screen bg-black"><RouteBones pathname={`/stages/${id}`} fallback={StageShape} /></div>;
   }
 
   // ── Live ─────────────────────────────────────────────────────────────────

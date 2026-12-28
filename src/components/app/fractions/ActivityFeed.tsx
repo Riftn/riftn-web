@@ -222,12 +222,12 @@ export function ActivityRow({
 export function ActivityRowSkeleton({ invisible }: { invisible?: boolean }) {
   return (
     <li aria-hidden="true" data-activity-row="loading" className={cn('flex items-center gap-3', invisible && 'invisible')} style={{ height: ACTIVITY_ROW_H }}>
-      <span className="h-10 w-10 shrink-0 animate-pulse rounded-lg bg-white/10" />
+      <span className="h-10 w-10 shrink-0 rounded-lg theme-skeleton" />
       <span className="flex min-w-0 flex-1 flex-col gap-2">
-        <span className="h-3 w-4/5 animate-pulse rounded bg-white/10" />
-        <span className="h-3 w-2/5 animate-pulse rounded bg-white/[0.07]" />
+        <span className="h-3 w-4/5 rounded theme-skeleton" />
+        <span className="h-3 w-2/5 rounded theme-skeleton" />
       </span>
-      <span className="h-14 w-14 shrink-0 animate-pulse rounded-lg bg-white/10" />
+      <span className="h-14 w-14 shrink-0 rounded-lg theme-skeleton" />
     </li>
   );
 }

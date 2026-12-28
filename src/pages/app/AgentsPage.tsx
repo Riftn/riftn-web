@@ -28,6 +28,7 @@ import Wallet from "@/components/ui/cut-icons/wallet";
 import Plus from "@/components/ui/cut-icons/add";
 
 import { KitButton, PageBody, PageEmpty, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { SEOHead } from '@/components/SEOHead';
 import { canManageAgents, isAgentTeam } from '@/lib/agent-access';
 import { AgentActivity, AgentTasksPanel } from './AgentTasksPanel';
@@ -396,11 +397,7 @@ export default function AgentsPage() {
 
         {/* Agents list */}
         {isLoading ? (
-          <>
-            {[1, 2].map((i) => (
-              <div key={i} data-kit-section className="h-32 theme-skeleton animate-pulse" />
-            ))}
-          </>
+          <PageSection><PageRowsLoading rows={2} /></PageSection>
         ) : isLoadingError ? (
           <PageSection><LoadFailed onRetry={refetch} size="section" icon="assistant" /></PageSection>
         ) : agents?.length === 0 ? (

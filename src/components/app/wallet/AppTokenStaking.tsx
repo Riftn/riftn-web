@@ -1,3 +1,4 @@
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { refreshFanBadge } from '@/hooks/use-fan-badge';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -144,7 +145,7 @@ function StakingForm({ address, unstakeOnly }: { address: string; unstakeOnly: b
     }
   }
 
-  if (isPending && !pending) return <div data-kit-section className="h-[22rem] animate-pulse bg-zinc-900" />;
+  if (isPending && !pending) return <div data-kit-section className="min-h-[22rem] bg-zinc-900 p-4"><PageRowsLoading rows={4} bare /></div>;
   if (isError && !data && !pending) {
     return <Button variant="glass" className="h-12 w-full" onClick={() => void refetch()}>{t('staking.retryBalance', 'Retry loading balances')}</Button>;
   }

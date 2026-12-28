@@ -166,7 +166,7 @@ export function MintChainSheet({ open, onOpenChange, defaultChainId, isMinting, 
                 <span className="flex-1 min-w-0 text-white font-medium truncate">{chain.name}</span>
                 <span className="flex flex-col items-end text-right shrink-0">
                   {q.isLoading ? (
-                    <span className="h-4 w-16 rounded bg-white/10 animate-pulse" />
+                    <span className="h-4 w-16 rounded theme-skeleton" />
                   ) : cost ? (
                     <>
                       <span className="text-white text-sm font-semibold tabular-nums">{cost.primary}</span>

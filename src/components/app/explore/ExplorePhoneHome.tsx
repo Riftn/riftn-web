@@ -26,6 +26,7 @@ import { FadeRow } from '@/components/ui/fade-row';
 import { topicLabel } from '@/lib/topic-label';
 import { isAutoLiveTitle } from '@/lib/live-title';
 import { PageBusy } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { ExploreListSection } from '@/components/app/explore/ExploreListSection';
 import { ExploreRadioShows } from '@/components/app/explore/ExploreRadioShows';
 import { TickerLogo } from '@/components/app/TickerLogo';
@@ -252,6 +253,11 @@ export function ExplorePhoneHome({
         </ExploreListSection>
       )}
 
+      {!belowTrending && topics.length === 0 && (
+        <ExploreListSection icon="stats" title={_copy('explorePage.trending', { defaultValue: 'Trending' })}>
+          <PageRowsLoading rows={TOPICS_COLLAPSED} noTail picture="h-5 w-5" className="gap-0" rowClassName="h-[57px]" />
+        </ExploreListSection>
+      )}
       {topics.length > 0 && (
         <ExploreListSection
           icon="stats"

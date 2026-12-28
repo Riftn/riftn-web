@@ -12,6 +12,7 @@ import { ChipRow, MarketChip } from '@/components/app/market/MarketChips';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { PageEmpty, KitButton, PageTabs } from '@/components/app/page-kit/PageKit';
+import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { NftCard } from '@/components/app/nft-market/NftCard';
 import type { NftSheetTarget } from '@/components/app/nft-market/NftSheet';
@@ -338,11 +339,7 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
 
       {loading ? (
         // Same seats as the real tiles so nothing jumps when they land.
-        <div aria-busy="true" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4">
-          {Array.from({ length: columns * PREVIEW_ROWS }, (_, i) => (
-            <div key={i} data-page-bento className="aspect-[3/4] animate-pulse rounded-xl bg-white/[0.04]" />
-          ))}
-        </div>
+        <PageTilesLoading onPage tiles={columns * PREVIEW_ROWS} tile="aspect-[3/4]" className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-4" />
       ) : q.isLoadingError ? (
         <LoadFailed icon="nfts" size="section" onRetry={q.refetch} />
       ) : onHidden && !shown.length && !hasNextPage ? (

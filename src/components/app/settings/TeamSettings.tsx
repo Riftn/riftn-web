@@ -9,8 +9,8 @@
  * The server enforces every switch (riftn-backend common/util/team-access.ts);
  * this screen only edits them and explains them.
  */
-import { LoadFailed } from '@/components/app/LoadFailed';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { searchUsers } from '@/lib/api/dehub/users';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { useContext, useMemo, useState, type ReactNode } from 'react';
@@ -594,9 +594,7 @@ export function TeamSettings({ preview }: { preview?: TeamOverview } = {}) {
       </div>
 
       {!overview ? (
-        <div className="space-y-2" aria-busy="true">
-          {[0, 1, 2].map((i) => <div key={i} className="h-16 animate-pulse rounded-xl bg-zinc-800/60" />)}
-        </div>
+        <PageRowsLoading rows={3} />
       ) : overview.acting ? (
         <ActingView overview={overview} />
       ) : (

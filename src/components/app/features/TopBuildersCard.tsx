@@ -256,7 +256,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
         </div>
         <div className="mt-1.5 flex flex-col">
           {isLoading
-            ? Array.from({ length: 4 }, (_, i) => <div key={i} className="my-1 h-9 animate-pulse rounded-xl bg-white/[0.05]" />)
+            ? Array.from({ length: 4 }, (_, i) => <div key={i} className="my-1 h-9 rounded-xl theme-skeleton" />)
             : shown.map((b, i) => (
               <BuilderRow
                 key={b.wallet}
