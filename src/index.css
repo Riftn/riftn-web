@@ -7554,28 +7554,29 @@ html:is([data-theme="light"], [data-system-tone="light"]) :is(
 }
 
 /* Desktop page scroll bar: a slim white handle on a black track at the right
-   edge, so the feed can be dragged up and down with the mouse. Desktop only
-   (wide screen + mouse); phones and touch screens keep no scroll bar. */
+   edge, so the feed can be dragged up and down with the mouse. Off unless
+   the reader turns it on (Settings > Appearance, lib/page-scroll-bar.ts).
+   Wide screen + mouse only; phones and touch screens keep no scroll bar. */
 @media (min-width: 1024px) and (pointer: fine) {
-  html {
+  html[data-page-scroll-bar] {
     scrollbar-width: thin;
     scrollbar-color: #ffffff #000000;
   }
-  html[data-theme="light"],
-  html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] {
+  html[data-page-scroll-bar][data-theme="light"],
+  html[data-page-scroll-bar]:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] {
     scrollbar-color: #0b0b0c #f2f2f3;
   }
   /* Safari only reads the -webkit- rules. */
-  html::-webkit-scrollbar { display: block; width: 8px; background: #000000; }
-  html::-webkit-scrollbar-thumb { background: #ffffff; border-radius: 8px; border: 2px solid #000000; }
-  html[data-theme="light"]::-webkit-scrollbar,
-  html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]::-webkit-scrollbar { background: #f2f2f3; }
-  html[data-theme="light"]::-webkit-scrollbar-thumb,
-  html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]::-webkit-scrollbar-thumb { background: #0b0b0c; border-color: #f2f2f3; }
+  html[data-page-scroll-bar]::-webkit-scrollbar { display: block; width: 8px; background: #000000; }
+  html[data-page-scroll-bar]::-webkit-scrollbar-thumb { background: #ffffff; border-radius: 8px; border: 2px solid #000000; }
+  html[data-page-scroll-bar][data-theme="light"]::-webkit-scrollbar,
+  html[data-page-scroll-bar]:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]::-webkit-scrollbar { background: #f2f2f3; }
+  html[data-page-scroll-bar][data-theme="light"]::-webkit-scrollbar-thumb,
+  html[data-page-scroll-bar]:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]::-webkit-scrollbar-thumb { background: #0b0b0c; border-color: #f2f2f3; }
   /* The page and feed overlay keep their own scroll positions. The overlay
      uses the global hidden scrollbar. Restore the feed bar on Back. */
-  html:has(main[data-post-route], [data-post-page], [data-post-overlay], [data-post-loading]) { scrollbar-width: none; }
-  html:has(main[data-post-route], [data-post-page], [data-post-overlay], [data-post-loading])::-webkit-scrollbar { display: none; width: 0; }
+  html[data-page-scroll-bar]:has(main[data-post-route], [data-post-page], [data-post-overlay], [data-post-loading]) { scrollbar-width: none; }
+  html[data-page-scroll-bar]:has(main[data-post-route], [data-post-page], [data-post-overlay], [data-post-loading])::-webkit-scrollbar { display: none; width: 0; }
 }
 
 /* Phones: a very tall single feed photo sits whole in the middle of the

@@ -246,10 +246,10 @@ function Track({ timeshift, snap, className, big }: { timeshift: LiveTimeshift; 
           data-on-media
           data-keep-white
           className={cn(
-            // White and solid like the LIVE tag, so it reads over the chat box it
-            // floats above. On a card it clears the row of buttons instead.
+            // White and solid like the LIVE tag. It clears the row it floats over:
+            // the chat box and Share on a phone, the buttons on a card.
             'pointer-events-none absolute flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-lg bg-white px-2 py-1 font-bold tabular-nums text-black shadow-[0_1px_6px_rgb(0_0_0/0.35)] transition-[opacity,transform] duration-150 [text-shadow:none]',
-            big ? 'bottom-6 text-[15px]' : 'bottom-[50px] text-[12px]',
+            big ? 'bottom-[66px] text-[15px]' : 'bottom-[50px] text-[12px]',
             labelAt === null ? 'translate-y-1 opacity-0' : 'translate-y-0 opacity-100'
           )}
           style={{ left: `clamp(2rem, ${shown.current.at * 100}%, calc(100% - 2rem))` }}

@@ -226,7 +226,7 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
   );
 
   const tiles = (group: SavedFolder[]) => (
-    <div data-saved-folder-grid className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
+    <div data-saved-folder-grid data-keep-bento className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
       {group.map(f => (
         <FolderTile key={f.id} folder={f} count={counts[f.id] ?? 0} onOpen={() => { setFolderId(f.id); setNaming(null); }} actions={folderActions(f)} />
       ))}
@@ -290,7 +290,7 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
               )}
               <div>
                 <h3 className={SECTION}><Folder className="h-3.5 w-3.5" />{t('savedFolders.folders', { defaultValue: 'Folders' })}</h3>
-                <div data-saved-folder-grid className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
+                <div data-saved-folder-grid data-keep-bento className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-5">
                   {otherFolders.map(f => (
                     <FolderTile key={f.id} folder={f} count={counts[f.id] ?? 0} onOpen={() => { setFolderId(f.id); setNaming(null); }} actions={folderActions(f)} />
                   ))}
@@ -368,7 +368,7 @@ function FolderTile({ folder, count, onOpen, actions }: { folder: SavedFolder; c
     <SavedContextMenu actions={actions}>
       <div data-saved-folder className="relative">
         <button type="button" onClick={onOpen}
-          className="flex aspect-square w-full flex-col justify-between rounded-xl border border-white/[0.12] bg-white/[0.04] p-2.5 text-left [@media(hover:hover)]:hover:bg-white/[0.08]">
+          className="flex aspect-square w-full flex-col justify-between rounded-xl border border-white/[0.16] bg-white/[0.06] p-2.5 text-left [@media(hover:hover)]:hover:bg-white/[0.1]">
           <Folder className="h-5 w-5 text-zinc-300" />
           <span className="min-w-0">
             <span className="line-clamp-2 break-words text-[13px] font-semibold leading-tight text-white">{folder.name}</span>

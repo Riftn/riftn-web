@@ -82,8 +82,9 @@ function ViewerList({ streamId, address, live }: { streamId: string; address: st
               const name = viewer.displayName || viewer.username || t('liveAudience.unnamedViewer', 'Riftn viewer');
               return (
                 <li key={viewer.id} className="flex min-h-12 items-center gap-3 py-1.5">
+                  {/* This list carries no wallet, and a stored picture path is dropped without an owner. */}
                   <Avatar className="size-8 shrink-0">
-                    <AvatarImage src={buildAvatarUrl(viewer.address ?? '', viewer.avatarImageUrl)} alt="" />
+                    <AvatarImage src={buildAvatarUrl(viewer.address ?? viewer.id, viewer.avatarImageUrl)} alt="" />
                     <AvatarFallback>{initialOf(name)}</AvatarFallback>
                   </Avatar>
                   <span className="min-w-0">

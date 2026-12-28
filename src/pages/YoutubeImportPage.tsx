@@ -698,7 +698,7 @@ const ImportQueue = memo(function ImportQueue({
                       </Link>
                     )}
                     {job.state === 'completed' && tokenId && (
-                      <Link to={`/app/post/${tokenId}/info`} className="text-xs text-white underline">
+                      <Link to={`/app/post/${tokenId}/info?tab=ownership&mint=1`} className="text-xs text-white underline">
                         {t('postInfo.mintPost')}
                       </Link>
                     )}

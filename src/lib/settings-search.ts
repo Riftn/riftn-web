@@ -28,6 +28,7 @@
 import type { TFunction } from 'i18next';
 
 import { isChristmasDecorSeason } from '@/lib/christmas-decor';
+import { PAGE_SCROLL_BAR_QUERY } from '@/lib/page-scroll-bar';
 import { getDocumentScrollTop, scrollDocumentTo, scrollDocumentToSmooth } from '@/lib/document-scroll';
 
 export interface SettingsSearchEntry {
@@ -41,7 +42,7 @@ export interface SettingsSearchEntry {
   labelKey?: string;
   /** Extra English terms people search for instead of the label. */
   keywords?: string;
-  /** Rows that only exist part of the year: no hit while this is false. */
+  /** Rows that only exist part of the year or on some screens: no hit while this is false. */
   shown?: () => boolean;
 }
 
@@ -81,6 +82,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'appearance', anchor: 'auto-translate', label: 'Auto-translate', labelKey: 'autoTranslate.title', keywords: 'translate auto-translate automatic off on original language translation' },
   { tab: 'appearance', anchor: 'read-languages', label: 'Don\'t translate these languages', labelKey: 'readLanguages.title', keywords: 'languages i read translate auto-translate skip don\'t translate original languages read speak fluent' },
   { tab: 'appearance', anchor: 'feed-post-backgrounds', label: 'Post backgrounds in feeds', labelKey: 'feedPostBg.title', keywords: 'post background backdrop text posts home feed profile colour wallpaper' },
+  { tab: 'appearance', anchor: 'page-scroll-bar', label: 'Page scroll bar', labelKey: 'settings.pageScrollBar', keywords: 'scrollbar scroll bar feed side slider drag up down mouse desktop computer', shown: () => window.matchMedia(PAGE_SCROLL_BAR_QUERY).matches },
   { tab: 'appearance', anchor: 'feed-layout', label: 'Feed Layout', labelKey: 'settings.feedLayout', keywords: 'compact comfortable sidebar density' },
   { tab: 'appearance', anchor: 'menu-layout', label: 'Menu layout', labelKey: 'settings.menuLayout', keywords: 'menu tabs sections folders groups categories buttons icons grid organise' },
   { tab: 'appearance', anchor: 'tap-vibration', label: 'Vibration on taps', labelKey: 'settings.tapVibration', keywords: 'vibration vibrate haptic haptics buzz feedback bottom bar menu tap touch' },

@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { keepPageScrollBarFor } from '@/lib/page-scroll-bar';
 import { armAfterSignIn, noteSignedOut } from '@/lib/after-sign-in';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 /**
@@ -500,6 +501,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [walletAddress, setWalletAddress] = useState<string | null>(
     () => localStorage.getItem('dehub_wallet')
   );
+  useEffect(() => keepPageScrollBarFor(walletAddress), [walletAddress]);
   // A visitor with no sign-in stored here is signed out from the first render.
   // Finding that out later redrew the whole page once for every one of them.
   const [isLoading, setIsLoading] = useState(() => !nobodySignedInHere());
