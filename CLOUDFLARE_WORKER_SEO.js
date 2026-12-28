@@ -1,4 +1,5 @@
 import { guideCompanions, guidesInTopic } from './src/components/blog/guide-companions.js';
+import { MEDIA_ORIGIN, onMedia, RIFTN_MEDIA_ORIGIN, SPACES_ORIGIN } from './server/media-origin.js';
 import { discoveryLinks, languageLinks, publicArchive } from './server/public-archives.js';
 import { sectionGuidesHtml } from './server/section-guides.js';
 import planCatalog from './supabase/functions/_shared/ai-plan-offers.json';
@@ -3784,8 +3785,8 @@ function isoDuration(seconds) {
 function watchFileUrl(raw) {
   // Same legacy keys as getMediaUrl. Leave signed and third-party URLs intact.
   const url = /^https?:\/\//i.test(raw) ? raw : `${CDN_ORIGIN}/${raw.replace(/^\/+/, '')}`;
-  if (!url.startsWith(CDN_ORIGIN + '/')) return url;
-  const legacy = url.slice(CDN_ORIGIN.length).match(/^\/(?:streams\/video|videos)\/(\d+)$/);
+  if (!onMedia(url)) return url;
+  const legacy = new URL(url).pathname.match(/^\/(?:streams\/video|videos)\/(\d+)$/);
   return legacy ? `${CDN_ORIGIN}/videos/${legacy[1]}.mp4` : url;
 }
 
@@ -3801,9 +3802,8 @@ function postVideoUrl(html, record) {
 export function publicReplayFile(record) {
   if (!publicThreadAllowed(record) || liveShareState(record) !== 'replay') return '';
   const file = record.stream.recording.url;
-  const prefix = CDN_ORIGIN + '/replays/';
-  if (typeof file !== 'string' || !file.startsWith(prefix)) return '';
-  return /^[a-zA-Z0-9_-]+\.mp4$/.test(file.slice(prefix.length)) ? file : '';
+  if (!onMedia(file, '/replays/')) return '';
+  return /\/replays\/[a-zA-Z0-9_-]+\.mp4$/.test(file) ? file : '';
 }
 
 /**
@@ -3822,12 +3822,12 @@ function enrichVideoPost(html, record, pageUrl) {
   if (!media) return html;
   const image = (html.match(/<meta property="og:image" content="([^"]*)">/) || [])[1] || '';
   // Use one stable thumbnail across the player, structured data and sitemap.
-  const poster = transformedImageUrl(decodeFnText(image).replace(CDN_ORIGIN + '/nfts/images/', CDN_ORIGIN + '/images/'));
+  const poster = transformedImageUrl(servedImagePaths(decodeFnText(image)));
   const { w, h, v } = record?.videoInfo || {};
   // v3 includes rotation. Older probes can report a portrait file sideways.
   const isPublic = publicThreadAllowed(record);
   const sized = isPublic && Number.isInteger(v) && v >= 3 && [w, h].every(n => Number.isInteger(n) && n > 0 && n <= 16384);
-  const preload = isPublic && media.startsWith(CDN_ORIGIN + '/') && !/[?#]/.test(media) ? 'metadata' : 'none';
+  const preload = isPublic && onMedia(media) && !/[?#]/.test(media) ? 'metadata' : 'none';
   const dimensions = sized ? ' width="' + w + '" height="' + h + '"' : '';
   if (sized) {
     html = html.replace(/<meta property="og:video:(?:width|height)" content="[^"]*">/gi, '')
@@ -3996,7 +3996,9 @@ async function fetchPostRecord(tokenId) {
  * og:video and the mp4 behind it stay as they are — and only the CDN host is
  * transformed, since the transform refuses the Supabase origin.
  */
-const CDN_ORIGIN = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com';
+const CDN_ORIGIN = MEDIA_ORIGIN;
+/** Old records name `nfts/images/`; the files are served from `images/`. */
+const servedImagePaths = (text) => [SPACES_ORIGIN, RIFTN_MEDIA_ORIGIN].reduce((out, origin) => out.split(`${origin}/nfts/images/`).join(`${origin}/images/`), text);
 // Image transforms are enabled on the dehub.io zone, which stays ours.
 const IMAGE_TRANSFORM_BASE = 'https://dehub.io/cdn-cgi/image/';
 // The dehub.io transform refuses a riftn.com source (403, another zone), so
@@ -4004,8 +4006,8 @@ const IMAGE_TRANSFORM_BASE = 'https://dehub.io/cdn-cgi/image/';
 const TRANSFORM_SOURCE_ORIGIN = 'https://dehub.io';
 
 function transformedImageUrl(url) {
-  if (!url.startsWith(`${CDN_ORIGIN}/`)) return url;
-  const options = url.startsWith(`${CDN_ORIGIN}/avatars/`)
+  if (!onMedia(url)) return url;
+  const options = onMedia(url, '/avatars/')
     ? 'format=jpeg,width=400,height=400,fit=cover'
     : 'format=jpeg,width=1200,fit=scale-down';
   return `${IMAGE_TRANSFORM_BASE}${options}/${url}`;
@@ -4045,7 +4047,7 @@ function shareCardImage(url) {
   // scale-down) so the card is cut from the original.
   const src = url.replace(/^https:\/\/dehub\.io\/cdn-cgi\/image\/[^/]+\//, '');
   let source = null;
-  if (src.startsWith(`${CDN_ORIGIN}/`)) source = src;
+  if (onMedia(src)) source = src;
   else if (src.startsWith(`${SUPABASE_STORAGE_PUBLIC}/`)) {
     source = `${TRANSFORM_SOURCE_ORIGIN}${OG_SOURCE_PREFIX}storage/${src.slice(SUPABASE_STORAGE_PUBLIC.length + 1)}`;
   }
@@ -4299,7 +4301,7 @@ async function ogSourceResponse(request, env, pathname) {
 }
 
 function repairProxiedImages(html) {
-  let out = html.split(`${CDN_ORIGIN}/nfts/images/`).join(`${CDN_ORIGIN}/images/`);
+  let out = servedImagePaths(html);
 
   const deadCard = /\/functions\/v1\/og-image\?/;
   let transformed = false;
@@ -4342,7 +4344,7 @@ function profileBannerCard(html) {
   const m = html.match(/<meta property="og:image" content="([^"]*)">/);
   if (!m) return html;
   const src = m[1].replace(/^https:\/\/dehub\.io\/cdn-cgi\/image\/[^/]+\//, '');
-  if (!src.startsWith(`${CDN_ORIGIN}/avatars/`)) return html;
+  if (!onMedia(src, '/avatars/')) return html;
   const card = `${IMAGE_TRANSFORM_BASE}format=jpeg,width=1200,height=630,fit=pad,background=%23000000/${src}`;
   let out = html
     .replace(/(<meta (?:property="og:image(?::secure_url)?"|name="twitter:image") content=")[^"]*(">)/g, `$1${card}$2`)
@@ -4925,7 +4927,7 @@ ${event.location ? `<p>${escHtml(event.location)}</p>` : ''}
  * Mirrors the client's buildAvatarSourceUrl, minus the cache-bust it can't
  * compute here.
  */
-const DEHUB_CDN_BASE = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/';
+const DEHUB_CDN_BASE = `${MEDIA_ORIGIN}/`;
 function stageHostAvatarUrl(stage) {
   const p = stage.host_avatar || '';
   if (!p) return null;
@@ -6663,7 +6665,7 @@ function postSitemapImage(post) {
     .find((u) => typeof u === 'string' && u.trim());
   if (!raw) return '';
   const url = /^https?:\/\//i.test(raw.trim()) ? raw.trim() : `${CDN_ORIGIN}/${raw.trim().replace(/^\/+/, '')}`;
-  return transformedImageUrl(url.split(`${CDN_ORIGIN}/nfts/images/`).join(`${CDN_ORIGIN}/images/`));
+  return transformedImageUrl(servedImagePaths(url));
 }
 
 const postSitemapSleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -11591,7 +11593,7 @@ function trustedCardTransform(value) {
   if (![CARD_COVER, CARD_PAD, 'format=jpeg,width=1200,height=630,fit=pad,background=%23000000'].includes(rest.slice(0, slash))) return false;
   const source = rest.slice(slash + 1);
   if (/[\s\\#]|\.\.|%2e/i.test(source)) return false;
-  return source.startsWith(CDN_ORIGIN + '/') || source.startsWith(TRANSFORM_SOURCE_ORIGIN + '/_og/storage/');
+  return onMedia(source) || source.startsWith(TRANSFORM_SOURCE_ORIGIN + '/_og/storage/');
 }
 
 /** A picture X can show, or null. `manual`: Workers has no redirect: 'error', and asking for it threw on every call. */

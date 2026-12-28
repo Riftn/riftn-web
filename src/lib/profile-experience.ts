@@ -1,3 +1,4 @@
+import { DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
 /**
  * Work experience on a profile (riftn-backend src/profile-experience): the
  * companies someone works or worked at, with title, dates and a logo. Shown as
@@ -8,7 +9,6 @@ export const MAX_EXPERIENCE = 10;
 export const MAX_COMPANY = 60;
 export const MAX_TITLE = 60;
 
-const CDN_BASE = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/';
 const LOGO_KEY = /^experience-logos\/0x[0-9a-f]{40}-[a-z0-9-]+\.(webp|jpg|gif)$/;
 
 export interface ExperienceEntry {
@@ -50,7 +50,7 @@ export function experienceLogoUrl(key: string | null | undefined): string | null
   if (!key) return null;
   // A preview of a picked file, or a picture of our own (the state gallery).
   if (key.startsWith('blob:') || key.startsWith('data:') || /^\/(?!\/)/.test(key)) return key;
-  return LOGO_KEY.test(key) ? CDN_BASE + key : null;
+  return LOGO_KEY.test(key) ? DEHUB_CDN_BASE + key : null;
 }
 
 /** Where a tagged company's logo goes: its profile. */

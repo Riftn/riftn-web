@@ -2675,7 +2675,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         undefined, proof.challengeId));
 
     applyAuthenticatedSession(authResponse, address, supabaseUserId, flow);
-    if (pending) await completeWalletReplacement(ownerAddress);
+    // Signed in on the new wallet already: a failed note about it must not be
+    // shown as a failed sign-in. The next wallet sign-in writes it again.
+    if (pending) {
+      await completeWalletReplacement(ownerAddress).catch((e) =>
+        authLogger.warn('Wallet replacement not noted as finished', { reason: e instanceof Error ? e.message : String(e) }));
+    }
     requiredWalletRotationRef.current = false;
 
     toast.success(

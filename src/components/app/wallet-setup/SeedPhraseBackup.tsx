@@ -6,6 +6,7 @@
  * sent anywhere; the caller records only that a backup happened.
  */
 import { StatusNote } from "@/components/app/StatusNote";
+import { Loader2 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Copy from "@/components/ui/cut-icons/copy";
@@ -64,6 +65,17 @@ export function SeedPhraseBackup({ phrase, variant, onFinished, busy = false, in
       document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
+
+  // The choice is made: say what is happening instead of holding up two
+  // greyed-out buttons that look stuck. A failure brings the choice back.
+  if (busy && variant === 'signup') {
+    return (
+      <div className="flex flex-col items-center gap-3 py-10 text-center" role="status" data-testid="seed-backup-signing-in">
+        <Loader2 className="w-6 h-6 animate-spin text-white" aria-hidden />
+        <p className="text-base font-semibold text-white">{t('loginModal.signingIn', 'Signing you in…')}</p>
+      </div>
+    );
+  }
 
   if (stage === 'intro') {
     return (

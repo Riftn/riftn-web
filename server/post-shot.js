@@ -6,12 +6,12 @@
  * subscriber-only, followers-only, private, hidden, age-rated) is refused here,
  * so no menu can turn it into a picture by mistake.
  */
+import { isMediaOrigin, MEDIA_ORIGIN as CDN } from './media-origin.js';
 import { publicThreadAllowed, postCardMedia } from './post-share-card.js';
 import { premiumTicks, publicPollResult, publicProfileBadges } from './post-share-details.js';
 import { BADGE_GAP, placeNameBadge } from '../src/lib/name-badge-layout.ts';
 
 const API = 'https://api.dehub.io/api';
-const CDN = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com';
 const VIDEO_TYPES = ['video', 'feed-video', 'live'];
 const AUDIO_TYPES = ['audio', 'feed-audio'];
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
@@ -33,7 +33,7 @@ function storageUrl(raw, folder) {
   try {
     const url = new URL(path.replace(/^\/?statics\//, ''), `${CDN}/`);
     if (url.protocol !== 'https:') return '';
-    return !folder || (url.origin === CDN && url.pathname.startsWith(folder)) ? url.href : '';
+    return !folder || (isMediaOrigin(url.origin) && url.pathname.startsWith(folder)) ? url.href : '';
   } catch { return ''; }
 }
 

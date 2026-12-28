@@ -202,6 +202,31 @@ describe('wallet setup retry', () => {
     expect(onComplete).toHaveBeenCalledTimes(1);
   });
 
+  it('says it is signing in instead of leaving two dead buttons, and brings the choice back if that fails', async () => {
+    let fail: (error: Error) => void = () => {};
+    const onComplete = vi.fn((_privKeyHex: string) => new Promise<void>((_, reject) => { fail = reject; }));
+    await mount(onComplete);
+
+    await act(async () => {
+      createButton().click();
+    });
+    await flush();
+    await act(async () => {
+      backupButton(/skip for now/i).click();
+    });
+    await flush();
+
+    expect(container.querySelector('[data-testid="seed-backup-signing-in"]')).not.toBeNull();
+    expect(container.textContent).not.toMatch(/skip for now/i);
+
+    await act(async () => {
+      fail(new Error('Authentication failed'));
+    });
+    await flush();
+    expect(container.querySelector('[data-testid="seed-backup-signing-in"]')).toBeNull();
+    expect(backupButton(/skip for now/i)).toBeTruthy();
+  });
+
   it('records the backup when the words are saved', async () => {
     const onComplete = vi.fn(async (_privKeyHex: string) => {});
     await mount(onComplete);

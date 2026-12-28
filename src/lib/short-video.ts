@@ -8,6 +8,7 @@
  * @module lib/short-video
  */
 
+import { DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
 import { getMediaUrl } from '@/lib/api/dehub';
 import { postVideoSet } from '@/features/post/lib/video-set';
 import { buildAvatarUrl, buildHlsUrl } from '@/lib/media-url';
@@ -120,7 +121,7 @@ export function mapToShortVideo(nft: any, index: number): ShortVideo & { duratio
     likes: String(nft.totalVotes?.for || nft.like_count || 0),
     dislikes: nft.totalVotes?.against || nft.dislike_count || 0,
     thumbnail: getMediaUrl(nft.imageUrl) || getMediaUrl(nft.thumbnail_url) || '',
-    videoUrl: getMediaUrl(nft.videoUrl) || getMediaUrl(nft.media_url) || (id ? `https://dehubcdn.ams3.cdn.digitaloceanspaces.com/videos/${id}.mp4` : ''),
+    videoUrl: getMediaUrl(nft.videoUrl) || getMediaUrl(nft.media_url) || (id ? `${DEHUB_CDN_BASE}videos/${id}.mp4` : ''),
     hlsUrl: buildHlsUrl(nft.hlsUrl),
     videoSet: postVideoSet(nft),
     transcodingStatus: nft.transcodingStatus,

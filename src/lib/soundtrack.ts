@@ -1,6 +1,6 @@
+import { DEHUB_CDN_BASE, ownMediaPath } from '@/lib/api/cdn-base';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 
-const CDN_BASE = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/';
 const TAG = /\[soundtrack:(\d+):([^:]*):([^:\]]*):?([^\]]*)\]/;
 
 const decodeField = (value: string) => {
@@ -13,7 +13,7 @@ export function parseSoundtrackTag(description?: string | null): { soundtrackUrl
   const path = match[4]?.trim();
   let url: URL;
   try {
-    url = new URL(path || `feed-audio/${match[1]}-audio.mp3`, CDN_BASE);
+    url = new URL(path || `feed-audio/${match[1]}-audio.mp3`, DEHUB_CDN_BASE);
     if (url.protocol !== 'https:' && url.protocol !== 'http:') return {};
   } catch { return {}; }
   return {
@@ -31,7 +31,7 @@ export function stripSoundtrackTag(text: string): string {
 }
 
 export function buildSoundtrackTag(sound: { tokenId: string; title: string; creator: string; url?: string }): string {
-  const path = sound.url?.startsWith(CDN_BASE) ? sound.url.slice(CDN_BASE.length) : sound.url;
+  const path = ownMediaPath(sound.url) ?? sound.url;
   // Encode delimiters in metadata, leaving the optional URL as a single tail field.
   return `[soundtrack:${sound.tokenId}:${encodeURIComponent(sound.title)}:${encodeURIComponent(sound.creator)}${path ? `:${path.replace(/\]/g, '%5D')}` : ''}]`;
 }

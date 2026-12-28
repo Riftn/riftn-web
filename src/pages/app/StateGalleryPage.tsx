@@ -3815,6 +3815,9 @@ export default function StateGalleryPage() {
               <SeedPhraseBackup phrase={SAMPLE_PHRASE} variant="settings" onFinished={press} />
             </div>
             <div className="rounded-2xl border border-white/10 bg-black/40 p-4">
+              <SeedPhraseBackup phrase={SAMPLE_PHRASE} variant="signup" busy onFinished={press} />
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-black/40 p-4">
               <SeedPhraseBackup phrase={SAMPLE_PHRASE} variant="signup" initialStage="check" onFinished={press} />
             </div>
             <div className="rounded-2xl border border-white/10 bg-black/40 p-4">

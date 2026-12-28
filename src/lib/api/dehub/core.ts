@@ -7,7 +7,7 @@ import { noteCoAuthors } from '@/lib/co-author-store';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { API_ORIGIN, backupRelayBase } from '@/lib/api/api-origin';
 import { isServerBusyText } from '@/lib/network-error';
-import { DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
+import { currentMediaUrl, DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
 
 // Riftn CDN base URL for media assets
 export { DEHUB_CDN_BASE };
@@ -49,7 +49,7 @@ export function getMediaUrl(relativePath?: string): string | undefined {
     return relativePath;
   }
   if (relativePath.startsWith("http://") || relativePath.startsWith("https://")) {
-    return relativePath;
+    return currentMediaUrl(relativePath);
   }
   // Old posts carry `videos/{tokenId}` with no extension, and the first 2023
   // videos the old stream route `streams/video/{tokenId}`. Both files live at

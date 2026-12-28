@@ -1,3 +1,4 @@
+import { DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
 import { articleRestrictions } from '@/lib/article-translation';
 import { shortWallet } from '@/lib/person-name';
 import { useHomePostFilter } from '@/hooks/use-home-post-filter';
@@ -1455,7 +1456,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
         thumbnail: getMediaUrl(item.imageUrl) || '',
         videoUrl: item.videoUrl
           ? getMediaUrl(item.videoUrl)!
-          : `https://dehubcdn.ams3.cdn.digitaloceanspaces.com/videos/${id}.mp4`,
+          : `${DEHUB_CDN_BASE}videos/${id}.mp4`,
         hlsUrl: buildHlsUrl(item.hlsUrl),
         videoSet: postVideoSet(item),
         transcodingStatus: item.transcodingStatus,

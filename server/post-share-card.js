@@ -1,10 +1,10 @@
+import { isMediaOrigin, MEDIA_ORIGIN as CDN } from './media-origin.js';
 import { liveShareState, saysOnlyLive } from './live-share-copy.js';
 import { nameBadgesWidth, nameWithBadges, roughRuler } from './name-badges.js';
 
 export const POST_CARD_VERSION = 'v10';
 export const POST_CARD_TTL = 300;
 const ORIGIN = 'https://riftn.com';
-const CDN = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com';
 
 export function postShareImageUrl(tokenId) {
   return `${ORIGIN}/_og/post/${POST_CARD_VERSION}/${encodeURIComponent(tokenId)}.png`;
@@ -40,7 +40,7 @@ function cdnUrl(path) {
   if (!path) return '';
   try {
     const url = new URL(path, `${CDN}/`);
-    return url.origin === CDN && /^\/[\w-]+\/[^?#]+$/.test(url.pathname) ? url.href : '';
+    return isMediaOrigin(url.origin) && /^\/[\w-]+\/[^?#]+$/.test(url.pathname) ? url.href : '';
   } catch { return ''; }
 }
 
@@ -108,7 +108,7 @@ export function postCardData(post) {
   let avatar = '';
   try {
     const url = new URL(rawAvatar.replace(/^statics\//, ''), `${CDN}/`);
-    if (rawAvatar && url.origin === CDN && url.pathname.startsWith('/avatars/')) avatar = url.href;
+    if (rawAvatar && isMediaOrigin(url.origin) && url.pathname.startsWith('/avatars/')) avatar = url.href;
   } catch { /* Initials cover absent or invalid avatars. */ }
   return {
     tokenId: String(post.tokenId), title, body: body === title ? '' : body,
@@ -472,7 +472,7 @@ export function profileCardData(account) {
   let avatar = '';
   try {
     const url = new URL(raw.replace(/^statics\//, ''), `${CDN}/`);
-    if (raw && url.origin === CDN && url.pathname.startsWith('/avatars/')) avatar = url.href;
+    if (raw && isMediaOrigin(url.origin) && url.pathname.startsWith('/avatars/')) avatar = url.href;
   } catch { /* Initials cover absent or invalid avatars. */ }
   return {
     handle, avatar,

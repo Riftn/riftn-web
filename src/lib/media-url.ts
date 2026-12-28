@@ -8,7 +8,7 @@
  */
 
 import { noteImageSizes } from '@/lib/image-size-hints';
-import { DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
+import { currentMediaUrl, DEHUB_CDN_BASE, isOwnMediaUrl } from '@/lib/api/cdn-base';
 import { cdnMediaUrl, directSpacesUrl, isMediaCdnDown, markMediaCdnDown } from '@/lib/media-cdn';
 import { ASSISTANT_AVATAR, isAssistantAddress } from '@/lib/assistant';
 
@@ -124,7 +124,7 @@ const COPY_SOURCE = /\.(?:jpe?g|png|webp)$|\/(?:avatars|covers)\/[^/]+\.octet-st
 
 /** True for a ready-made copy on our CDN (or the bucket's direct address). */
 export function isImageCopyUrl(url: string): boolean {
-  return (url.startsWith(DEHUB_CDN_BASE) || url.startsWith(directSpacesUrl(DEHUB_CDN_BASE))) && COPY_SUFFIX.test(url);
+  return (isOwnMediaUrl(url) || url.startsWith(directSpacesUrl(DEHUB_CDN_BASE))) && COPY_SUFFIX.test(url);
 }
 
 /** The ready-made copy of a CDN picture for `width` device px, or the picture itself where none fits. */
@@ -178,7 +178,7 @@ export function directMediaUrl(url: string | undefined): string | undefined;
 export function directMediaUrl(url: string | undefined): string | undefined {
   if (!url) return url;
   const source = cdnImageSource(url);
-  return source.startsWith(DEHUB_CDN_BASE) ? directSpacesUrl(source) : url;
+  return isOwnMediaUrl(source) ? directSpacesUrl(source) : url;
 }
 
 export interface CdnImageOptions {
@@ -202,8 +202,8 @@ export function cdnImage(
   if (!url) return url;
   // Feed payloads, drafts and saved pages can still hold a transform URL or a
   // copy. Start again from the original so the width asked for here wins.
-  url = cdnImageSource(url);
-  if (!url.startsWith(DEHUB_CDN_BASE)) return url;
+  url = currentMediaUrl(cdnImageSource(url));
+  if (!isOwnMediaUrl(url)) return url;
   if (isMediaCdnDown()) return directMediaUrl(url);
   if (NON_TRANSFORMABLE.test(url)) return url;
   if (transformsDown) return url;
@@ -479,7 +479,7 @@ export function buildAvatarCdnFallbackUrl(address: string, apiAvatarPath?: strin
   if (!address) return undefined;
   const ext = apiAvatarPath ? getExtension(apiAvatarPath) : 'jpg';
   const knownSource = buildAvatarSourceUrl(address, apiAvatarPath);
-  const source = knownSource?.startsWith(DEHUB_CDN_BASE)
+  const source = knownSource && isOwnMediaUrl(knownSource)
     ? knownSource
     : profileImageSource(`${DEHUB_CDN_BASE}avatars/${address.toLowerCase()}.${ext}`, address);
   const sizeParam = size ? `${source.includes('?') ? '&' : '?'}w=${size}&h=${size}` : '';
@@ -518,9 +518,9 @@ function buildAvatarSourceUrl(address: string, apiAvatarPath: string | undefined
 
   const normalizedAddress = address?.toLowerCase?.() || '';
 
-  // If it's already a dehubcdn URL, append cache-bust and return
-  if (apiAvatarPath.startsWith('https://dehubcdn')) {
-    return profileImageSource(apiAvatarPath, normalizedAddress);
+  // If it's already on one of our media addresses, append cache-bust and return
+  if (isOwnMediaUrl(apiAvatarPath) || apiAvatarPath.startsWith('https://dehubcdn')) {
+    return profileImageSource(currentMediaUrl(apiAvatarPath), normalizedAddress);
   }
 
   // api.dehub.io/statics/... — strip statics/ prefix and route to CDN
@@ -572,7 +572,7 @@ export function buildCoverUrl(
   if (!apiCoverPath) return undefined;
   if (apiCoverPath.startsWith('blob:') || apiCoverPath.startsWith('data:')) return apiCoverPath;
   if (apiCoverPath.startsWith('http')) {
-    if (apiCoverPath.startsWith(DEHUB_CDN_BASE)) return cdnImage(profileImageSource(apiCoverPath, address), { width });
+    if (isOwnMediaUrl(apiCoverPath)) return cdnImage(profileImageSource(apiCoverPath, address), { width });
     const apiMatch = apiCoverPath.match(/^https?:\/\/api\.dehub\.io\/(?:statics\/)?(covers\/[^?#]+)(.*)$/);
     if (apiMatch) return cdnImage(profileImageSource(`${DEHUB_CDN_BASE}${apiMatch[1]}${apiMatch[2]}`, address), { width });
     return cdnImage(apiCoverPath, { width });
@@ -625,7 +625,7 @@ export function buildVideoUrl(tokenId: number | string): string {
  */
 export function buildHlsUrl(path: string | null | undefined): string | undefined {
   if (!path || !/\.m3u8$/i.test(path)) return undefined;
-  if (/^https?:\/\//i.test(path)) return path.startsWith(DEHUB_CDN_BASE) ? path : undefined;
+  if (/^https?:\/\//i.test(path)) return isOwnMediaUrl(path) ? currentMediaUrl(path) : undefined;
   return `${DEHUB_CDN_BASE}${path.replace(/^\/+/, '')}`;
 }
 
