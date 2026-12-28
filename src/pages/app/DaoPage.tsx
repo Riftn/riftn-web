@@ -28,6 +28,7 @@ import { Input } from '@/components/ui/input';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { UserAvatar } from '@/components/app/UserAvatar';
 import { IslandAction, PageBody, PageIsland } from '@/components/app/page-kit/PageKit';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { DaoProposalExperience } from '@/components/app/dao/DaoProposals';
 import { useAuth } from '@/contexts/AuthContext';
 import { useProfileAvatar } from '@/hooks/use-profile-avatar-cache';
@@ -76,8 +77,8 @@ function ContributorRow({ row, rank, isSelf }: { row: DaoContributor; rank: numb
   const { t } = useTranslation();
   const profile = useContributorProfile(row.address);
   return (
-    <div className={`flex items-center gap-3 rounded-xl px-3 py-3 ${isSelf ? 'bg-white/10' : 'bg-white/[0.03]'}`}>
-      <span className="w-6 text-center text-xs font-semibold text-zinc-500 tabular-nums">{rank}</span>
+    <div className="flex items-center gap-3 py-3">
+      <span className="w-5 shrink-0 text-xs font-semibold text-zinc-500 tabular-nums">{rank}</span>
       <ProfileFaceLink person={{ address: row.address }} name={profile.name}>
         <UserAvatar name={profile.name} handle={profile.handle} avatarUrl={profile.avatar} size="sm" />
       </ProfileFaceLink>
@@ -104,7 +105,7 @@ function ContributorRow({ row, rank, isSelf }: { row: DaoContributor; rank: numb
 function RecentRow({ item }: { item: DaoContribution }) {
   const profile = useContributorProfile(item.from);
   const when = item.timestamp ? shortDay(item.timestamp * 1000) : '';
-  const row = 'grid grid-cols-[minmax(0,1fr)_4.75rem_5rem_0.875rem] items-center gap-2 rounded-xl px-3 py-2 bg-white/[0.03]';
+  const row = 'grid grid-cols-[minmax(0,1fr)_4.75rem_5rem_0.875rem] items-center gap-2 py-2.5';
   const cells = (
     <>
       <span className="min-w-0 text-sm text-zinc-300 truncate">{profile.name}</span>
@@ -119,10 +120,10 @@ function RecentRow({ item }: { item: DaoContribution }) {
       href={daoTxUrl(item.chainId, item.txHash)}
       target="_blank"
       rel="noopener noreferrer"
-      className={`${row} [@media(hover:hover)]:hover:bg-white/[0.06] transition-colors`}
+      className={`${row} group`}
     >
       {cells}
-      <ExternalLink className="w-3.5 h-3.5 text-zinc-500 shrink-0" />
+      <ExternalLink className="w-3.5 h-3.5 shrink-0 text-zinc-500 transition-colors [@media(hover:hover)]:group-hover:text-white" />
     </a>
   );
 }
@@ -363,11 +364,9 @@ export default function DaoPage() {
             )}
           </div>
           {isLoading ? (
-            <div className="space-y-2">
-              {[0, 1, 2].map((i) => <div key={i} className="h-14 rounded-xl theme-skeleton animate-pulse" />)}
-            </div>
+            <PageRowsLoading rows={5} picture="h-8 w-8" label={t('common.loading')} />
           ) : data && data.contributors.length > 0 ? (
-            <div className="space-y-2">
+            <div className="divide-y divide-white/10">
               {data.contributors.map((row, i) => (
                 <ContributorRow key={row.address} row={row} rank={i + 1} isSelf={row.address === self} />
               ))}
@@ -383,7 +382,7 @@ export default function DaoPage() {
         {data && data.recent.length > 0 && (
           <section data-kit-section className="bg-zinc-900 p-4 sm:p-6">
             <h2 className="text-lg font-semibold text-white mb-3">{t('dao.recent')}</h2>
-            <div className="space-y-1.5">
+            <div className="divide-y divide-white/10">
               {data.recent.map((item) => <RecentRow key={`${item.chainId}-${item.txHash}`} item={item} />)}
             </div>
           </section>

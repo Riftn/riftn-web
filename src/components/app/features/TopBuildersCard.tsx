@@ -8,6 +8,7 @@
  * phones (and as the last row on desktop) with the gap to the next place.
  */
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { dropZeroCounts } from '@/lib/drop-zero-counts';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
@@ -63,10 +64,10 @@ function Breakdown({ b }: { b: TopBuilder }) {
   const { t } = useTranslation();
   return (
     <span className="mt-1.5 block text-[11.5px] text-zinc-400">
-      {t('features.topBuilders.splitBreakdown', {
+      {dropZeroCounts(t('features.topBuilders.splitBreakdown', {
         shipped: b.shipped, sp: b.shippedPoints, votes: b.votes, vp: b.votePoints, comments: b.comments, replies: b.replies,
         cp: b.commentPoints - b.replies * REPLY_POINTS, rp: b.replies * REPLY_POINTS,
-      })}
+      }))}
     </span>
   );
 }

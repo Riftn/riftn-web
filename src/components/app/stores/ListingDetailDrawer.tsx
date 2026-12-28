@@ -350,7 +350,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
           {/* DHB is ERC20Pausable and paused right now. Saying so beats letting
               the wallet open, charge gas, and revert. Recomputed per quote, so
               this disappears on its own once the token is unpaused. */}
-          {quote?.tokensSoon && <TokensSoonNote className="border-white/10 bg-white/[0.04] text-foreground" />}
+          {quote?.tokensSoon && <TokensSoonNote />}
 
           {quote?.paymentsFrozen && !quote.tokensSoon && (
             <StatusNote icon={PauseCircle} title={t('stores.transfersPaused')}>

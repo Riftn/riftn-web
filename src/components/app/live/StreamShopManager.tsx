@@ -152,7 +152,7 @@ function LiveOrders({ tokenId }: { tokenId: string | null }) {
   return (
     <div className="space-y-1.5">
       {orders.map(order => (
-        <div key={order.id} className="flex items-center gap-2.5 p-2 rounded-lg bg-white/5">
+        <div key={order.id} className="flex items-center gap-2.5 py-1.5">
           <Thumb src={order.store_listings?.images?.[0] ?? undefined} className="w-8 h-8 rounded-md" />
           <div className="min-w-0 flex-1">
             <p className="text-xs text-white truncate">{order.store_listings?.title || t('live.item')}</p>

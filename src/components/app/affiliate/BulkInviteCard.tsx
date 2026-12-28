@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { dropZeroCounts } from '@/lib/drop-zero-counts';
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
@@ -184,7 +185,7 @@ export function BulkInviteCard({ wallet, senderName, active }: { wallet: string;
 
             {result && (result.sent.length > 0 || skippedCount > 0) && (
               <p className="text-xs text-white/60" role="status">
-                {t("affiliateInvite.resultLine", { sent: result.sent.length, skipped: skippedCount })}
+                {dropZeroCounts(t("affiliateInvite.resultLine", { sent: result.sent.length, skipped: skippedCount }))}
                 {skippedCount > 0 ? ` ${t("affiliateInvite.skippedWhy")}` : ""}
               </p>
             )}

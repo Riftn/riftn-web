@@ -31,6 +31,7 @@ import { CryptoTokenBuyDialog, useCryptoTopupEnabled } from './CryptoTokenBuy';
 import { personHandle as nameHandle, personName as nameOf, someone } from '@/lib/person-name';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 
 /** How many movements the server sends at a time. */
 const HISTORY_PAGE = 30;
@@ -185,7 +186,7 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
             <DrawerTitle className="text-white">{tokensWord()}</DrawerTitle>
           </DrawerHeader>
           <div className="px-4 pb-6 space-y-4 max-h-[70vh] overflow-y-auto">
-            {unknown ? <LoadFailed onRetry={refetch} /> : <div>
+            {unknown ? <LoadFailed onRetry={() => { void refetch(); if (renewals.isLoadingError) void renewals.refetch(); }} /> : <div>
               <p className="text-2xl font-bold text-white"><TokenAmount amount={data ? fmt(data.balance) : '—'} coinClassName="h-6 w-6" /></p>
               {Number(data?.staked) > 0 && (
                 <p className="mt-2 text-sm text-zinc-400">{t('appTokens.stakedBalance', { amount: fmt(data?.staked ?? 0), defaultValue: '{{amount}} staked' })}</p>
@@ -232,9 +233,9 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
                   <Switch checked={!!sub.autoRenew} disabled={savingRenewal} onCheckedChange={() => void changeRenewal(sub)} />
                 </label>
               ))}
-              {renewals.isLoadingError && <LoadFailed onRetry={() => renewals.refetch()} busy={renewals.isFetching} />}
-              <p className="text-xs text-zinc-500 mb-1">{t('appTokens.history')}</p>
-              {data?.entries?.length ? (
+              {renewals.isLoadingError && !!data && <LoadFailed onRetry={() => renewals.refetch()} busy={renewals.isFetching} />}
+              {!unknown && <p className="mb-1 text-[15px] font-semibold text-white">{t('appTokens.history')}</p>}
+              {unknown ? null : !data ? <PageRowsLoading rows={4} bare className="py-3" label={t('common.loading')} /> : data.entries?.length ? (
                 <div className="divide-y divide-white/5">
                   {history.entries.map((e, i) => <EntryRow key={`${e.at}-${i}`} entry={e} />)}
                   {history.failed ? <LoadFailed onRetry={() => history.loadMore()} busy={history.loading} /> : history.more && (

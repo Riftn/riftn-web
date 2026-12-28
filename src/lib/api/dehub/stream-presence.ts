@@ -502,6 +502,8 @@ export interface StreamGiftBroadcast {
   /** The tip's tx hash, lowercased. The one key that says "this is mine"
    *  regardless of which address form the backend stamped on the row. */
   transactionHash?: string;
+  /** Who was paid, lowercased. */
+  recipient?: string;
 }
 
 /**
@@ -567,6 +569,7 @@ export function watchStreamGifts(
       voice: typeof meta.voice === 'string' ? meta.voice : undefined,
       address: String(meta.address || payload?.gift?.address || payload?.address || '').toLowerCase() || undefined,
       transactionHash: String(meta.transactionHash || payload?.transactionHash || '').toLowerCase() || undefined,
+      recipient: String(meta.recipient || '').toLowerCase() || undefined,
     });
   };
 

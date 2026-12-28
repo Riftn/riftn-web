@@ -16,7 +16,7 @@ import type { DeHubUser } from '@/lib/api/dehub/types';
 import { battlePhase, battleSides, BATTLE_DURATIONS_S, costreamJoinPath, MAX_COSTREAM_GUESTS } from '@/lib/live/costream-api';
 import { participantLabel, type UseCoStreamHost } from '@/hooks/use-costream-host';
 
-const ROW = 'flex items-center gap-2 rounded-lg bg-white/5 px-2.5 py-2 text-xs text-white';
+const ROW = 'flex min-h-9 items-center gap-2 text-xs text-white';
 const ICON_BTN =
   'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/10 text-white hover:bg-white/20 disabled:opacity-50';
 const TEXT_BTN =

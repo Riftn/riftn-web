@@ -95,6 +95,8 @@ interface TipModalProps {
   requestId?: string;
   /** Tipping a Public Chat line: pays whoever wrote it. */
   chatMessageId?: string;
+  /** Tipping a stage's host from inside the stage: the gift plays for everyone there. */
+  stageId?: string;
   /** A diamond that is not a post's, like a story's (`storyGem`): the same gifts, and the one sent flies into it. */
   gemSpot?: string;
   /** Opened from inside a story, which fills the window above every ordinary sheet. */
@@ -124,6 +126,7 @@ function TipModalBody({
   commentId,
   requestId,
   chatMessageId,
+  stageId,
   gemSpot,
   aboveMoment = false,
   onTipped,
@@ -318,6 +321,7 @@ function TipModalBody({
         commentId: commentId || undefined,
         requestId,
         chatMessageId,
+        stageId,
         to: creatorAddress,
         amount: toTokenAmount(dhb),
         key: appTipKey.current,

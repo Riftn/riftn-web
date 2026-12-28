@@ -95,7 +95,7 @@ export function AdPayPanel({ suggestedUsd, onCredited, onCancel, cancelLabel, on
   if (!adsTopup) {
     return (
       <div className="ads-form text-white">
-        <TokensSoonNote className="border-white/15" />
+        <TokensSoonNote />
         {onCancel && <KitButton variant="quiet" onClick={onCancel}>{cancelLabel ?? t('ads.close')}</KitButton>}
       </div>
     );
