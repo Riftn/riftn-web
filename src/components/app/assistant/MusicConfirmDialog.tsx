@@ -167,8 +167,8 @@ export function MusicConfirmDialog({ open, onOpenChange, userPrompt, sourceLyric
                   className={cn(
                     'flex-1 py-2 px-3 rounded-xl text-xs font-medium border transition-colors',
                     voiceGender === opt.value
-                      ? 'border-white/30 bg-white/10 text-white'
-                      : 'border-white/5 bg-white/[0.02] text-white/40 hover:text-white/60 hover:bg-white/5'
+                      ? 'border-white bg-white text-black'
+                      : 'border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10'
                   )}
                 >
                   {opt.label}

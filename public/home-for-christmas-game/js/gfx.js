@@ -21,9 +21,6 @@ export const U = {
   uKeyD: { value: new V3() }, uKeyC: { value: new THREE.Color(0.95, 0.97, 1.05) }, uRimD: { value: new V3() }, uRimC: { value: new THREE.Color(0.50, 0.74, 1.0).multiplyScalar(2.6) }, uRim2D: { value: new V3() }, uRim2C: { value: new THREE.Color(1.0, 0.62, 0.34).multiplyScalar(0.8) },
 };
 export const GL_LIGHT = /* glsl */`
-#ifndef VN
-#define VN .26
-#endif
 #ifndef VU
 #define VU -.75
 #endif
@@ -42,11 +39,11 @@ float sshadow(vec3 w,float bias){
 vec3 ambient(vec3 n){return n.z>0.?mix(uAmbH,uAmbU,n.z):mix(uAmbH,uAmbD,-n.z);}
 vec3 lamps(vec3 w,vec3 n,float wrap){vec3 s=vec3(0.);for(int i=0;i<${NL};i++){vec3 d=uLP[i].xyz-w;float r2=dot(d,d),R=uLP[i].w;float k=R*R/(r2+.04*R*R)*pow(clamp(1.-r2/(R*R*9.),0.,1.),2.);s+=uLC[i]*k*max(0.,(dot(n,d)*inversesqrt(r2)+wrap)/(1.+wrap));}return s;}
 #ifndef KEEP
+// whatever comes between the eye and her melts away evenly, all of it at once, the further it has fallen behind her. never a hole in it, never an edge
 void veil(vec3 w){
-  if(uHer.w<.01)return; vec3 d=w-uCam,a=uHer.xyz-uCam; float L2=dot(a,a),l=length(d),t=dot(d,a)/L2;
-  float k=smoothstep(1.6,3.6,l),up=smoothstep(VU,VU+.45,w.z-uHer.z);
-  if(t<1.05){float R=mix(.85,1.6,clamp(t,0.,1.));k=min(k,max(smoothstep(R*.62,R,length(d-a*t)),smoothstep(.76,.98,t)));}
-  k=mix(1.,k,up*uHer.w); if(k<.995){vec2 q=gl_FragCoord.xy;gV=k+(fract(52.9829189*fract(dot(q+5.588238*floor(mod(uTime*60.,64.)),vec2(.06711056,.00583715))))-.5)*VN;if(gV<.03)discard;gV=clamp(gV,0.,1.);}
+  if(uHer.w<.01)return; vec3 d=w-uCam,a=uHer.xyz-uCam; float L2=dot(a,a),L=sqrt(L2),l=length(d),t=dot(d,a)/L2;
+  float k=max(smoothstep(.24,1.,t),smoothstep(3.2,7.,length(d-a*t)));k=min(k,smoothstep(min(1.2,.16*L),min(3.8,.55*L),l));
+  k=mix(1.,k,smoothstep(VU-.7,VU+1.,w.z-uHer.z)*uHer.w);if(k<.02)discard;gV=k;
 }
 #else
 void veil(vec3 w){}
@@ -54,10 +51,26 @@ void veil(vec3 w){}
 vec3 mistc(vec3 d){vec3 b=uFogC*1.4+uFogM*.45;b*=min(1.,.052/dot(b,vec3(.25,.65,.10)));return b*(1.+1.1*pow(max(dot(d,uMoonD),0.),4.)-.25*max(0.,-d.z))+uFogW*pow(max(dot(d,uFogWD),0.),8.);}
 vec3 fog(vec3 c,vec3 w){if(dot(uCut.xyz,w)+uCut.w<0.)discard;veil(w);vec3 d=w-uCam;float l=length(d);d/=l;float a=1.-exp(-l*uFogD-pow(l*uFogD*.75,2.));float m=pow(max(dot(d,uMoonD),0.),5.);vec3 f=uFogC+uFogM*m+uFogW*pow(max(dot(d,uFogWD),0.),14.);c=mix(c,f,min(a,.985));return uMist.x>.001?mix(c,mistc(d),uMist.x*smoothstep(uMist.y,uMist.y+uMist.z,l)):c;}
 `;
-// things that stand between the eye and her thin out like breath on glass. only what is really that near is drawn see-through; the rest stays solid and cheap
-export function thin(scene, veils) { const seen = new Map(); scene.traverse(o => { const m = o.material; if (!m?.fragmentShader || !o.isMesh) return; let n = seen.get(m); if (n === undefined) { n = null; if (!(m.transparent || m.defines?.KEEP || /^#define KEEP/.test(m.fragmentShader) || !/fog\(/.test(m.fragmentShader.split('void main')[1] || ''))) { n = m.clone(); n.uniforms = m.uniforms; n.keep = 1; n.fragmentShader = m.fragmentShader.replace(/gl_FragColor=vec4\(fog\(([a-z]+),vW\),1\.\);return;/g, 'gl_FragColor=vec4(fog($1,vW),1.);gl_FragColor.a*=gV;return;').replace(/\}\s*$/, 'gl_FragColor.a*=gV;}'); if (m.alphaToCoverage) (n.defines ||= {}).VN = '.3'; else { n.transparent = true; n.depthWrite = true; (n.defines ||= {}).VN = '0.'; } (m.defines ||= {}).KEEP = 1; m.needsUpdate = true; } seen.set(m, n); } if (n) { o.userData.solid = m; o.userData.veil = n; veils.push(o); } }); }
+// what is near the line from the eye to her is drawn see-through: first only its depth, so that just the nearest side of it shows, then its colour over that. the rest stays solid and cheap
+const PRE = 'if(dot(uCut.xyz,vW)+uCut.w<0.)discard;veil(vW);if(gV%<.35)discard;gl_FragColor=vec4(1.);return;';
+export function thin(scene, veils) {
+  const seen = new Map(), all = []; scene.traverse(o => { if (o.isMesh && o.material?.fragmentShader) all.push(o); });
+  for (const o of all) {
+    const m = o.material; let n = seen.get(m); if (n === undefined) {
+      n = null; const f = m.fragmentShader; if (!(m.transparent || m.defines?.KEEP || /^#define KEEP/.test(f) || !/fog\(/.test(f.split('void main')[1] || ''))) {
+        const c = m.clone(), p = m.clone(); for (const q of [c, p]) { q.uniforms = m.uniforms; q.keep = 1; q.transparent = true; q.alphaToCoverage = false; }
+        c.fragmentShader = f.replace(/gl_FragColor=vec4\(fog\(([a-z]+),vW\),1\.\);return;/g, 'gl_FragColor=vec4(fog($1,vW),1.);gl_FragColor.a*=gV;return;').replace(/\}\s*$/, 'gl_FragColor.a*=gV;}'); c.depthWrite = false;
+        p.fragmentShader = /if\(al<\.05\)discard;/.test(f) ? f.replace('if(al<.05)discard;', 'if(al<.05)discard;' + PRE.replace('%', '*al')) : f.replace(/void main\(\)\s*\{/, 'void main(){' + PRE.replace('%', '')); p.colorWrite = false; p.depthWrite = true; p.polygonOffset = true; p.polygonOffsetFactor = .5; p.polygonOffsetUnits = 2;
+        (m.defines ||= {}).KEEP = 1; m.needsUpdate = true; n = [c, p];
+      } seen.set(m, n);
+    }
+    if (!n) continue; const t = o.isInstancedMesh ? new THREE.InstancedMesh(o.geometry, n[0], 0) : new THREE.Mesh(o.geometry, n[0]); if (o.isInstancedMesh) { t.instanceMatrix = o.instanceMatrix; t.instanceColor = o.instanceColor; t.boundingSphere = o.boundingSphere; }
+    t.matrixAutoUpdate = false; t.matrixWorldNeedsUpdate = true; t.renderOrder = o.renderOrder; t.frustumCulled = o.frustumCulled; t.visible = false; t.raycast = () => {}; t.userData.tg = t.userData.twin = 1; t.onBeforeRender = (...a) => o.onBeforeRender(...a); o.add(t); t.updateMatrixWorld(true); o.userData.solid = m; o.userData.pre = n[1]; o.userData.veil = t; veils.push(o);
+  }
+}
 const vA = new V3(), vB = new V3(), vC = new V3();
-function veil(veils, cam) { const h = U.uHer.value, on = h.w > .01; vA.copy(cam); vB.set(h.x, h.y, h.z).sub(vA); const L = vB.lengthSq() || 1; for (const o of veils) { if (!o.visible || !o.parent?.visible) continue; let k = 0; if (on) { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const s = g.boundingSphere, r = s.radius * o.matrixWorld.getMaxScaleOnAxis() + 4.2; vC.copy(s.center).applyMatrix4(o.matrixWorld).sub(vA); const t = clamp(vC.dot(vB) / L); k = vC.addScaledVector(vB, -t).lengthSq() < r * r; } o.material = k ? o.userData.veil : o.userData.solid; } }
+export const melt = (o, k) => { const u = o.userData; o.material = k ? u.pre : u.solid; u.veil.visible = !!k; if (k && o.isInstancedMesh) u.veil.count = o.count; };
+function veil(veils, cam) { const h = U.uHer.value, on = h.w > .01; vA.copy(cam); vB.set(h.x, h.y, h.z).sub(vA); const L = vB.lengthSq() || 1; for (const o of veils) { if (!o.visible || !o.parent?.visible) continue; let k = 0; if (on) { const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); const s = g.boundingSphere, r = s.radius * o.matrixWorld.getMaxScaleOnAxis() + 7; vC.copy(s.center).applyMatrix4(o.matrixWorld).sub(vA); const t = clamp(vC.dot(vB) / L); k = vC.addScaledVector(vB, -t).lengthSq() < r * r; } melt(o, k); } }
 export const GL_V = 'uniform vec3 uCam;uniform float uTime;\n';
 const FS = 'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
 

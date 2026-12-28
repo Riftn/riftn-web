@@ -355,7 +355,7 @@ export function BoostModal({ open, onOpenChange, tokenId, postTitle }: BoostModa
                         className={cn(
                           'rounded-lg border px-3 py-1 text-[12px] transition-colors',
                           picked
-                            ? 'border-white/40 bg-white/15 text-white'
+                            ? 'border-white bg-white text-black'
                             : 'border-white/10 text-zinc-400 hover:bg-white/5',
                         )}
                       >

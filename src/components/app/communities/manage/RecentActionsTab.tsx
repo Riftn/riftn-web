@@ -307,7 +307,7 @@ const ActionRow = memo(function ActionRow({ entry, onPerson }: { entry: Communit
 /** One look for both rows of filters. */
 const chip = (active: boolean) => `h-8 px-3 rounded-lg text-xs border transition-colors ${
   active
-    ? 'bg-white/[0.12] border-white/20 text-white'
+    ? 'border-white bg-white text-black'
     : 'bg-white/[0.04] border-white/10 text-zinc-400 hover:bg-white/[0.06] hover:text-white'
 }`;
 

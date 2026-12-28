@@ -106,7 +106,7 @@ export function AgentTasksPanel({ wallet, agents, agentsKnown = true, team = fal
         </div>
         <div className="flex flex-wrap gap-2">{active.map(agent => <button key={agent.id} type="button" aria-pressed={selected.includes(agent.id)} disabled={create.isPending}
           onClick={() => { setSelected(ids => ids.includes(agent.id) ? ids.filter(id => id !== agent.id) : [...ids, agent.id]); setRequestId(crypto.randomUUID()); create.reset(); }}
-          className={`rounded-lg border px-3 py-2 text-sm transition-colors ${selected.includes(agent.id) ? 'border-white/70 bg-white/20 text-white' : 'border-white/20 bg-black/20 text-white/70'}`}>@{agent.name}</button>)}</div>
+          className={`rounded-lg border px-3 py-2 text-sm transition-colors ${selected.includes(agent.id) ? 'border-white bg-white text-black' : 'border-white/20 bg-black/20 text-white/70'}`}>@{agent.name}</button>)}</div>
         <div className="flex flex-wrap gap-2" role="group" aria-label={t('agents.tasks.distribution')}>
           {(['each', 'shared'] as const).map(mode => <Button key={mode} type="button" size="sm" disabled={create.isPending} aria-pressed={distribution === mode} variant={distribution === mode ? 'default' : 'outline'} onClick={() => { setDistribution(mode); changed(); }}>{t(`agents.tasks.${mode}Mode`)}</Button>)}
         </div>
@@ -132,7 +132,7 @@ export function AgentTasksPanel({ wallet, agents, agentsKnown = true, team = fal
       {windowMode ? <div className="space-y-4">
         <div className="space-y-2"><p className="text-sm font-medium text-white/85">{t('agents.tasks.window.period')}</p>
           <div className="flex flex-wrap gap-2">{WINDOW_PRESETS.map(value => <button key={value} type="button" aria-pressed={preset === value} disabled={create.isPending}
-            onClick={() => { setPreset(value); changed(); }} className={`rounded-lg border px-3 py-2 text-sm transition-colors ${preset === value ? 'border-white/70 bg-white/20 text-white' : 'border-white/20 bg-black/20 text-white/70'}`}>{t(`agents.tasks.window.${value}`)}</button>)}</div>
+            onClick={() => { setPreset(value); changed(); }} className={`rounded-lg border px-3 py-2 text-sm transition-colors ${preset === value ? 'border-white bg-white text-black' : 'border-white/20 bg-black/20 text-white/70'}`}>{t(`agents.tasks.window.${value}`)}</button>)}</div>
           {preset === 'custom' && <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1 text-sm text-white/80">{t('agents.tasks.window.from')}<Input type="datetime-local" value={custom.from} disabled={create.isPending} onChange={event => { setCustom(value => ({ ...value, from: event.target.value })); changed(); }} data-theme-control-surface className="border-white/20 bg-black/25 text-white" /></label>
             <label className="space-y-1 text-sm text-white/80">{t('agents.tasks.window.to')}<Input type="datetime-local" value={custom.to} disabled={create.isPending} onChange={event => { setCustom(value => ({ ...value, to: event.target.value })); changed(); }} data-theme-control-surface className="border-white/20 bg-black/25 text-white" /></label>
@@ -153,7 +153,7 @@ export function AgentTasksPanel({ wallet, agents, agentsKnown = true, team = fal
         <div className="space-y-2"><p className="text-sm font-medium text-white/85">{t('agents.tasks.window.actions')}</p>
           <div className="flex flex-wrap gap-2">{WINDOW_ACTIONS.map(value => <button key={value} type="button" aria-pressed={windowActions.includes(value)} disabled={create.isPending || (swarm && distribution === 'each' && spreadMinutes > 0 && (value === 'view' || value === 'reply'))}
             onClick={() => { setWindowActions(list => toggleWindowAction(list, value)); changed(); }}
-            className={`rounded-lg border px-3 py-2 text-sm transition-colors ${windowActions.includes(value) ? 'border-white/70 bg-white/20 text-white' : 'border-white/20 bg-black/20 text-white/70'}`}>{t(`agents.tasks.window.${value}`)}</button>)}</div>
+            className={`rounded-lg border px-3 py-2 text-sm transition-colors ${windowActions.includes(value) ? 'border-white bg-white text-black' : 'border-white/20 bg-black/20 text-white/70'}`}>{t(`agents.tasks.window.${value}`)}</button>)}</div>
         </div>
         {windowActions.includes('reply') && <Textarea value={replyStyle} disabled={create.isPending} maxLength={500} onChange={event => { setReplyStyle(event.target.value); changed(); }} aria-label={t('agents.tasks.window.replyStyle')} placeholder={t('agents.tasks.window.replyPlaceholder')} data-theme-control-surface className="min-h-20 rounded-xl border-white/25 bg-black/35 p-3 text-base text-white placeholder:text-white/65" />}
         <p className="text-sm leading-relaxed text-white/70">{t('agents.tasks.window.help')}</p>

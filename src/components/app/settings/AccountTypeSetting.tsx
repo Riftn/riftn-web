@@ -116,7 +116,7 @@ export function AccountTypeSetting() {
             className={cn(
               'flex min-h-11 items-center justify-center gap-1.5 rounded-[10px] border px-2 text-sm font-medium transition-colors',
               type === id
-                ? 'border-white/40 bg-white/[0.14] text-white'
+                ? 'border-white bg-white text-black'
                 : 'border-white/10 bg-white/[0.04] text-zinc-300',
             )}
           >
@@ -138,7 +138,7 @@ export function AccountTypeSetting() {
                 className={cn(
                   'min-h-9 rounded-[8px] border px-3 text-sm transition-colors',
                   category === id
-                    ? 'border-white/40 bg-white/[0.14] text-white'
+                    ? 'border-white bg-white text-black'
                     : 'border-white/10 bg-white/[0.04] text-zinc-300',
                 )}
               >

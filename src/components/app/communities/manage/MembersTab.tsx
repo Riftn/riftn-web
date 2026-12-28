@@ -368,7 +368,7 @@ export function MembersTab({ community, membership }: MembersTabProps) {
                 <button key={key} type="button" aria-pressed={filter === key}
                   onClick={() => choose(key)}
                   className={`min-h-9 rounded-lg border px-3 text-xs font-medium focus-visible:outline ${filter === key
-                    ? 'border-white/60 bg-white/15 text-white' : 'border-white/10 text-zinc-300 hover:bg-white/10'}`}>
+                    ? 'border-white bg-white text-black' : 'border-white/10 text-zinc-300 hover:bg-white/10'}`}>
                   {labels[key]}
                 </button>
               ))}

@@ -2649,7 +2649,6 @@ function AssistantPageForAccount() {
                     !elevenLabsVoiceId ? 'bg-white/10' : ''
                   }`}
                 >
-                  <span className="text-lg">🤖</span>
                   <div className="flex flex-col items-start">
                     <span className="font-medium">{_copy("copy.d8081c667c73", { defaultValue: "System default" })}</span>
                     <span className="text-xs text-white/50">{_copy("copy.15dddfe5fd36", { defaultValue: "Browser built-in voice" })}</span>

@@ -1409,7 +1409,7 @@ export function PostAccessToggles({
                     className={cn(
                       "flex-1 py-2.5 rounded-xl text-sm font-medium transition-colors border",
                       tempPpvCurrency === cur
-                        ? "bg-white/15 text-white border-white/20"
+                        ? "border-white bg-white text-black"
                         : "bg-transparent text-zinc-400 border-white/10 hover:bg-white/5"
                     )}
                   >
@@ -1640,7 +1640,7 @@ export function PostAccessToggles({
                   className={cn(
                     'flex-1 px-3 py-2 rounded-xl text-sm font-medium border transition-colors',
                     gateKind === kind
-                      ? 'bg-white/15 text-white border-white/30'
+                      ? 'border-white bg-white text-black'
                       : 'bg-white/5 text-zinc-400 border-white/10 hover:bg-white/10',
                   )}
                 >
@@ -1707,14 +1707,14 @@ export function PostAccessToggles({
                 <div className="flex flex-wrap gap-2">
                   {lockTokens.map((tok) => (
                     <button
-                      aria-pressed={tempTokenSymbol === tok.symbol}
                       key={`${tok.symbol}-${tok.address}`}
                       type="button"
                       onClick={() => setTempTokenSymbol(tok.symbol)}
+                      aria-pressed={tempTokenSymbol === tok.symbol}
                       className={cn(
                         'px-3 py-2 rounded-xl text-sm font-medium border transition-colors',
                         tempTokenSymbol === tok.symbol
-                          ? 'bg-white/15 text-white border-white/30'
+                          ? 'border-white bg-white text-black'
                           : 'bg-white/5 text-zinc-400 border-white/10 hover:bg-white/10',
                       )}
                     >

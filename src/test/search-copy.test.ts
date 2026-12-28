@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { readableSlug, listingPreview, postSummary, profileSummary, requestPreview, searchCopy, searchDocument } from '../../server/search-copy.js';
+import { readableSlug, listingPreview, postSummary, profileSearchTitle, profileSummary, requestPreview, searchCopy, searchDocument } from '../../server/search-copy.js';
 
 describe('public search results', () => {
   it('uses the public caption to distinguish short bylines without changing the thread', () => {
@@ -44,6 +44,20 @@ describe('public search results', () => {
     for (const text of [store.description, request.description, profileSummary('ava', 'Potter'), postSummary('Hello', 'Hi', '42')]) {
       expect(Array.from(text).length).toBeGreaterThanOrEqual(110);
       expect(Array.from(text).length).toBeLessThanOrEqual(160);
+    }
+  });
+  it('gives up the site name before the subject once a title runs past what Google shows', () => {
+    const name = 'Stories volume buttons also change background media';
+    expect(requestPreview(name, '', 'open').title).toBe(name);
+    expect(requestPreview('Captions on live streams', '', 'open').title).toBe('Captions on live streams | Build on Riftn');
+    expect(Array.from(requestPreview(name.repeat(2), '', 'open').title).length).toBeLessThanOrEqual(60);
+    expect(searchCopy('/guides/x', 'en', 'Riftn vs Discord and Telegram for a private community | Riftn Blog', '').title)
+      .toBe('Riftn vs Discord and Telegram for a private community');
+    expect(searchCopy('/guides/x', 'en', 'What is a social media protocol? | Riftn', '').title).toBe('What is a social media protocol? | Riftn');
+    for (const [handle, display] of [['luca24', 'MinhPhong24'], ['polarmaverick_a4d1', 'Polar Maverick'], ['mal', '']]) {
+      const title = profileSearchTitle(handle, display);
+      expect(title).toContain('@' + handle);
+      expect(Array.from(title).length, title).toBeLessThanOrEqual(60);
     }
   });
   it('keeps genuine names and skips internal upload slugs', () => {

@@ -6735,8 +6735,6 @@
     "title": "Estilo",
     "hint": "Aplicado antes de o vídeo sair deste dispositivo — os espectadores veem exatamente o que você vê aqui.",
     "backgroundBlur": "Desfocar meu fundo",
-    "on": "Ativado",
-    "off": "Desativado",
     "none": "Nenhum",
     "soft": "Suave",
     "mono": "Mono",

@@ -27,7 +27,7 @@ export function VoiceEffectSelector({ activeEffect, onSelect }: VoiceEffectSelec
               "px-3 py-1.5 rounded-xl text-xs font-medium transition-all",
               "border backdrop-blur-md",
               activeEffect === effect.id
-                ? "bg-white/20 border-white/30 text-white"
+                ? "border-white bg-white text-black"
                 : "bg-white/5 border-white/10 text-white/60 hover:bg-white/10 hover:text-white"
             )}
             title={effect.description}

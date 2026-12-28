@@ -168,7 +168,7 @@ export function BrowseTab() {
                     onClick={() => { setMinPriceUsd(preset.min); setMaxPriceUsd(preset.max); }}
                     className={`text-xs rounded-lg border px-2 py-1.5 ${
                       minPriceUsd === preset.min && maxPriceUsd === preset.max
-                        ? 'border-white/60 bg-white/10 text-white'
+                        ? 'border-white bg-white text-black'
                         : 'border-white/10 bg-white/5 text-zinc-400'
                     }`}
                   >

@@ -9,8 +9,8 @@
  */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import {
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import worker, {
   entitySitemapXml,
   postSitemapXml,
   profileSitemapXml,
@@ -131,6 +131,38 @@ describe('entity sitemaps', () => {
 
   it('has no stages sitemap: a stage is noindex the moment it ends', () => {
     expect(entitySitemapXml('stages', [[{ short_id: 1 }]])).toBeNull();
+  });
+});
+
+describe('a table with more rows than the database sends at once', () => {
+  const rows = Array.from({ length: 2350 }, (_, i) => ({ id: `r${i}`, title: `Request ${i}`, description: TEXT.repeat(5), status: 'open', updated_at: '2026-12-01' }));
+  /** PostgREST: 1,000 rows at most, and the full count when it is asked for. */
+  function database(failAt = -1) {
+    vi.stubGlobal('caches', { default: { match: async () => undefined, put: async () => {} } });
+    vi.stubGlobal('fetch', async (input: string) => {
+      const query = new URL(input).searchParams;
+      const from = Number(query.get('offset') || 0);
+      if (from === failAt) return new Response('', { status: 500 });
+      const page = rows.slice(from, from + Math.min(Number(query.get('limit') || 1000), 1000));
+      return new Response(JSON.stringify(page), { headers: { 'Content-Range': `${from}-${from + page.length - 1}/${rows.length}` } });
+    });
+  }
+  const read = () => worker.fetch(new Request('https://riftn.com/sitemap-features.xml', { headers: { 'User-Agent': 'Googlebot' } }), { ASSETS: { fetch: async () => new Response('', { status: 404 }) } }, { waitUntil() {} });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('lists every row, once', async () => {
+    database();
+    const listed = locs(await (await read()).text());
+    expect(listed).toHaveLength(rows.length);
+    expect(new Set(listed).size).toBe(rows.length);
+    expect(listed.at(-1)).toBe('https://riftn.com/build?feature=r2349');
+  });
+
+  it('is never sent with a part missing', async () => {
+    database(2000);
+    const response = await read();
+    expect(locs(await response.text())).toEqual([]);
+    expect(response.status).toBe(503);
   });
 });
 

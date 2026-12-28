@@ -155,7 +155,7 @@ export function SellTab({ username: selectedUsername, onUsernameChange }: Props 
                 onClick={() => onUsernameChange?.(holding.username)}
                 className={`rounded-lg border px-3 py-1.5 text-xs transition-colors ${
                   holding.username === sellingUsername
-                    ? 'border-white/30 bg-white/15 text-white'
+                    ? 'border-white bg-white text-black'
                     : 'border-white/10 bg-white/5 text-zinc-400 hover:text-white'
                 }`}
               >

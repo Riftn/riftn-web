@@ -117,12 +117,10 @@ export function GivePointsSheet({ open, onOpenChange, streamId, balance, dailyCa
                   aria-pressed={amount === n}
                   key={n}
                   type="button"
-                  data-filter-chip
-                  data-active={amount === n ? 'true' : undefined}
                   onClick={() => setAmount(n)}
                   className={cn(
                     'inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm tabular-nums text-white transition-colors',
-                    amount === n ? 'border-white/60 bg-white/15' : 'border-white/10 bg-white/5 hover:bg-white/10',
+                    amount === n ? 'border-white bg-white text-black' : 'border-white/10 bg-white/5 hover:bg-white/10',
                   )}
                 >
                   <PointsIcon className="h-3.5 w-3.5" />

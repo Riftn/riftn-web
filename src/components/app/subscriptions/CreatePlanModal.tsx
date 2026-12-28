@@ -277,7 +277,7 @@ export function CreatePlanModal({ open, onOpenChange, onCreated }: CreatePlanMod
                   onClick={() => { setDuration(preset.months); setTier(preset.tier); }}
                   className={`px-3 py-2 rounded-xl text-sm font-medium transition-all ${
                     duration === preset.months
-                      ? 'bg-white/20 border-white/30 text-white'
+                      ? 'border-white bg-white text-black'
                       : 'bg-white/5 border-white/10 text-zinc-400 hover:bg-white/10'
                   } border`}
                 >
