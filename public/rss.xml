@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Riftn Blog</title>
+    <description>News, product updates and Web3 guides from Riftn, the open source, user-owned social platform.</description>
+    <link>https://riftn.com/docs/blog</link>
+    <atom:link href="https://riftn.com/rss.xml" rel="self" type="application/rss+xml"/>
+    <language>en-US</language>
+    <copyright>Copyright 2026 Riftn</copyright>
+    <managingEditor>dev@riftn.com (Riftn Team)</managingEditor>
+    <webMaster>dev@riftn.com (Riftn Team)</webMaster>
+    <lastBuildDate>Fri, 25 Dec 2026 14:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Riftn: The First User-Built Social Network, Owned by the Public</title>
+      <description>Riftn users have shipped 2,699 features and fixes, half within 4.8 hours. See how it compares with Mastodon, Bluesky and other decentralized social networks.</description>
+      <link>https://riftn.com/guides/first-user-built-social-network</link>
+      <guid>https://riftn.com/guides/first-user-built-social-network</guid>
+      <pubDate>Fri, 25 Dec 2026 14:00:00 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>Riftn vs Rift Chat — Give us 100 fans and one Friday night</title>
+      <description>Compare 13 features in Riftn and Rift Chat and see how a $1,000 live show works for creators, gamers and community hosts.</description>
+      <link>https://riftn.com/guides/riftn-vs-rift-chat</link>
+      <guid>https://riftn.com/guides/riftn-vs-rift-chat</guid>
+      <pubDate>Mon, 21 Dec 2026 04:07:00 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>Which livestream payments leave creators 90% or more? A $1,000 comparison</title>
+      <description>Compare $1,000 in KICK subscriptions and Ko-fi tips, see why payment size costs one band $54, and calculate the host’s share of a Riftn tip in RIFT.</description>
+      <link>https://riftn.com/guides/livestream-revenue-share-what-creators-keep-from-1000</link>
+      <guid>https://riftn.com/guides/livestream-revenue-share-what-creators-keep-from-1000</guid>
+      <pubDate>Sun, 20 Dec 2026 22:48:00 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>How long does it take to earn from livestreaming? From first tip to bank payout</title>
+      <description>Follow a weekend of shows through KICK subscription setup, Ko-fi payments and Riftn token rewards. Find out which receipt you can use to plan a bank payment.</description>
+      <link>https://riftn.com/guides/first-livestream-tip-token-reward-and-bank-payout</link>
+      <guid>https://riftn.com/guides/first-livestream-tip-token-reward-and-bank-payout</guid>
+      <pubDate>Sun, 20 Dec 2026 22:47:00 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>Riftn: The First Truly User-Owned Social Network</title>
+      <description>Riftn is a user-owned social network: anyone can build features, shape the app to their needs and share the profits. How it compares with Mastodon and Bluesky.</description>
+      <link>https://riftn.com/guides/first-user-owned-social-network</link>
+      <guid>https://riftn.com/guides/first-user-owned-social-network</guid>
+      <pubDate>Wed, 16 Dec 2026 14:00:00 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>Riftn vs Hive Blog vs 3Speak for creator rewards</title>
+      <description>Compare a 100-unit tip with a Hive post payout and a 3Speak video. See who funds each reward, what gets deducted and when to check the receipt.</description>
+      <link>https://riftn.com/guides/riftn-vs-hive-blog-vs-3speak-creator-rewards</link>
+      <guid>https://riftn.com/guides/riftn-vs-hive-blog-vs-3speak-creator-rewards</guid>
+      <pubDate>Wed, 16 Dec 2026 01:26:00 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>Social networks with chronological feeds in 2026</title>
+      <description>Compare Following on Riftn and Bluesky with Home on Mastodon. Test the order of posts, replies and reshares before announcing a live show.</description>
+      <link>https://riftn.com/guides/social-networks-with-chronological-feeds-2026</link>
+      <guid>https://riftn.com/guides/social-networks-with-chronological-feeds-2026</guid>
+      <pubDate>Wed, 16 Dec 2026 01:25:00 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>Moving from YouTube or Instagram without losing your audience</title>
+      <description>Plan a two-show move to Riftn with Converter, multistreaming and permission-based reminders. See which files, contacts and memberships travel with you.</description>
+      <link>https://riftn.com/guides/moving-from-youtube-or-instagram-without-losing-your-audience</link>
+      <guid>https://riftn.com/guides/moving-from-youtube-or-instagram-without-losing-your-audience</guid>
+      <pubDate>Sun, 13 Dec 2026 05:33:05 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>Riftn vs Discord and Telegram for a private community</title>
+      <description>Compare Discord roles, Telegram channels and Riftn communities for a workshop, from private questions to public replays and member-led changes.</description>
+      <link>https://riftn.com/guides/riftn-vs-discord-and-telegram-for-a-private-community</link>
+      <guid>https://riftn.com/guides/riftn-vs-discord-and-telegram-for-a-private-community</guid>
+      <pubDate>Sun, 13 Dec 2026 05:33:04 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>How to multistream with viewer rewards and keep subscribers</title>
+      <description>Send one broadcast to several channels with Riftn Live Studio. Show subscribers which player qualifies for a reward and how to keep their existing access.</description>
+      <link>https://riftn.com/guides/how-to-multistream-with-viewer-rewards-and-keep-subscribers</link>
+      <guid>https://riftn.com/guides/how-to-multistream-with-viewer-rewards-and-keep-subscribers</guid>
+      <pubDate>Sun, 13 Dec 2026 05:33:03 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>Will a lower platform fee make up for losing paying fans?</title>
+      <description>Calculate how many paying fans need to follow you to Riftn at the standard and Megalodon fee tiers, including the cost of running two channels.</description>
+      <link>https://riftn.com/guides/will-a-lower-platform-fee-make-up-for-losing-paying-fans</link>
+      <guid>https://riftn.com/guides/will-a-lower-platform-fee-make-up-for-losing-paying-fans</guid>
+      <pubDate>Sun, 13 Dec 2026 05:33:02 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>Can you earn on Riftn with a free account and no staking?</title>
+      <description>See what a free Riftn account can do before you buy anything, from a first live tip to a viewer bounty and the daily allowance for saved media.</description>
+      <link>https://riftn.com/guides/can-you-earn-on-riftn-with-a-free-account-and-no-staking</link>
+      <guid>https://riftn.com/guides/can-you-earn-on-riftn-with-a-free-account-and-no-staking</guid>
+      <pubDate>Sun, 13 Dec 2026 05:33:01 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>Open-source social networks for community-led moderation</title>
+      <description>Compare Riftn, Mastodon, Bluesky and Owncast by who sets policy, who handles a report and how a member can change the tools their group uses.</description>
+      <link>https://riftn.com/guides/open-source-social-networks-for-community-led-moderation</link>
+      <guid>https://riftn.com/guides/open-source-social-networks-for-community-led-moderation</guid>
+      <pubDate>Sun, 13 Dec 2026 05:33:00 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>Livestream tools for on-chain payments and viewer rewards</title>
+      <description>Check which livestream tools can document a viewing reward, a Lightning tip or a payment for an approved clip before you agree to sponsor terms.</description>
+      <link>https://riftn.com/guides/livestream-tools-for-on-chain-payments-and-viewer-rewards</link>
+      <guid>https://riftn.com/guides/livestream-tools-for-on-chain-payments-and-viewer-rewards</guid>
+      <pubDate>Sun, 13 Dec 2026 05:32:59 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>How much does a Riftn livestream with rewards cost?</title>
+      <description>Budget a first Riftn livestream with a 40-viewer reward pool. Separate free broadcasting, optional imports, network charges and campaign funding.</description>
+      <link>https://riftn.com/guides/how-much-does-a-riftn-livestream-with-rewards-cost</link>
+      <guid>https://riftn.com/guides/how-much-does-a-riftn-livestream-with-rewards-cost</guid>
+      <pubDate>Sun, 13 Dec 2026 05:32:58 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>Bluesky vs Mastodon for feed control and content ownership</title>
+      <description>Compare Bluesky custom feeds and Mastodon servers for promoting a creative release, moving followers and keeping an independent archive of the work.</description>
+      <link>https://riftn.com/guides/bluesky-vs-mastodon-for-feed-control-and-content-ownership</link>
+      <guid>https://riftn.com/guides/bluesky-vs-mastodon-for-feed-control-and-content-ownership</guid>
+      <pubDate>Sun, 13 Dec 2026 05:32:57 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>Riftn vs Bluesky for live chat, moderation and appeals</title>
+      <description>Decide where to host a show and where to announce it. Follow a live chat incident through Riftn moderation, Bluesky labels and the appeal process.</description>
+      <link>https://riftn.com/guides/riftn-vs-bluesky-for-live-chat-moderation-and-appeals</link>
+      <guid>https://riftn.com/guides/riftn-vs-bluesky-for-live-chat-moderation-and-appeals</guid>
+      <pubDate>Sun, 13 Dec 2026 05:32:56 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>How to keep more creator revenue when a platform takes 30%</title>
+      <description>Compare a 20-unit tip under three fee rates and see how YouTube’s net revenue rules change the calculation for memberships and watch-page ads.</description>
+      <link>https://riftn.com/guides/how-to-keep-more-creator-revenue-when-a-platform-takes-30</link>
+      <guid>https://riftn.com/guides/how-to-keep-more-creator-revenue-when-a-platform-takes-30</guid>
+      <pubDate>Sun, 13 Dec 2026 05:32:55 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>Why creator earnings can vanish after a policy change</title>
+      <description>Trace a missing creator payment using statements, receipts and renewal records, then plan how to deliver paid sessions during an account review.</description>
+      <link>https://riftn.com/guides/why-creator-earnings-can-vanish-after-a-policy-change</link>
+      <guid>https://riftn.com/guides/why-creator-earnings-can-vanish-after-a-policy-change</guid>
+      <pubDate>Sun, 13 Dec 2026 05:32:54 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+    <item>
+      <title>Creator revenue sharing without monthly fees or upfront costs</title>
+      <description>Try a creator business without a monthly plan. Compare tips, replay purchases, subscriptions and advertising in a month with only two buyers.</description>
+      <link>https://riftn.com/guides/creator-revenue-sharing-without-monthly-fees-or-upfront-costs</link>
+      <guid>https://riftn.com/guides/creator-revenue-sharing-without-monthly-fees-or-upfront-costs</guid>
+      <pubDate>Sun, 13 Dec 2026 05:32:53 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
+  </channel>
+</rss>
