@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Sdílejte příspěvky, videa, odkazy a citace odkudkoli na Riftn a sledujte svá oznámení."
+  },
+  "riftIt": {
+    "message": "Na Riftn"
+  },
+  "shareToRiftn": {
+    "message": "Sdílet na Riftn"
+  },
+  "riftThisPage": {
+    "message": "Sdílet tuto stránku"
+  },
+  "openRiftn": {
+    "message": "Otevřít Riftn"
+  },
+  "unread": {
+    "message": "Nepřečtená oznámení: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Přihlaste se na riftn.com a uvidíte svá oznámení."
+  }
+}
