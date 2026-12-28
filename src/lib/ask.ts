@@ -26,12 +26,13 @@ export type AskTextOptions = Omit<AskOptions, 'danger'> & {
   /** Shows a value to copy by hand instead of asking for one. */
   readOnly?: boolean;
   placeholder?: string;
+  maxLength?: number;
 };
 
 export type Question = AskOptions & {
   id: number;
   title: string;
-  text?: { value: string; readOnly: boolean; placeholder?: string };
+  text?: { value: string; readOnly: boolean; placeholder?: string; maxLength?: number };
   answer: (reply: string | null) => void;
 };
 
@@ -77,9 +78,9 @@ export async function askConfirm(question: string, options: AskOptions): Promise
 }
 
 /** The trimmed answer, or null when it was dismissed or left empty. */
-export async function askText(title: string, { value = '', readOnly = false, placeholder, ...options }: AskTextOptions): Promise<string | null> {
+export async function askText(title: string, { value = '', readOnly = false, placeholder, maxLength, ...options }: AskTextOptions): Promise<string | null> {
   const reply = hasHost()
-    ? await ask({ ...options, title, text: { value, readOnly, placeholder } })
+    ? await ask({ ...options, title, text: { value, readOnly, placeholder, maxLength } })
     : typeof window !== 'undefined' && typeof window.prompt === 'function'
       ? window.prompt([title, options.body].filter(Boolean).join('\n\n'), value)
       : null;

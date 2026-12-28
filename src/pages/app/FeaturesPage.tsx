@@ -66,6 +66,7 @@ import featuresLightbulb from '@/assets/features-lightbulb.png';
 import { TranslatableText, SharedTranslationProvider, useSharedTranslationControl } from '@/components/app/TranslatableText';
 import { PostMetadata } from '@/components/app/cards/PostMetadata';
 import { Input } from '@/components/ui/input';
+import { useEditMention } from '@/components/app/modals/useEditMention';
 import { Button } from '@/components/ui/button';
 import { promptSection, featurePromptFields, FEATURE_PROMPT_MAX_LENGTH } from '@/lib/feature-prompt';
 import { CardHeader } from '@/components/app/cards/CardHeader';
@@ -356,6 +357,8 @@ const FeatureCard = walledRow(function FeatureCard({
   // Who sees it, changeable while editing too (Requests 1f66279c).
   const [editPrivate, setEditPrivate] = useState(false);
   const editFileRef = useRef<HTMLInputElement>(null);
+  const editDescriptionRef = useRef<HTMLTextAreaElement>(null);
+  const editMention = useEditMention(editDescriptionRef, setEditDescription, isEditing);
   const menuRef = useRef<HTMLDivElement>(null);
   const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
 
@@ -649,12 +652,15 @@ const FeatureCard = walledRow(function FeatureCard({
             <div>
               <label className="text-zinc-500 text-xs mb-1 block">{_copy("copy.526e0087cc3f", { defaultValue: "Description" })}</label>
               <textarea
+                ref={editDescriptionRef}
                 value={editDescription}
-                onChange={(e) => setEditDescription(e.target.value)}
+                onChange={editMention.onChange}
+                onKeyDown={editMention.onKeyDown}
                 maxLength={editDescriptionLimit}
                 rows={3}
                 className="w-full bg-zinc-800/50 border border-white/10 text-white rounded-xl text-sm p-2.5 resize-none focus:outline-none focus:ring-1 focus:ring-white/20"
               />
+              {editMention.picker}
             </div>
             <div>
               <label className="text-zinc-500 text-xs mb-1 block">{_copy("copy.292c06f0045a", { defaultValue: "Category" })}</label>
@@ -950,6 +956,7 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
     };
     return () => { receiveDraft.current = null; };
   });
+  const mention = useEditMention(promptRef, text => setDescription(text.slice(0, FEATURE_PROMPT_MAX_LENGTH)), !submitMutation.isPending);
   const handleSubmit = () => {
     if (!description.trim() || submitMutation.isPending || expansion.busy) return;
     if (!isAuthenticated) { openLoginModal(); return; }
@@ -985,7 +992,7 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
       <div className={cn('rounded-xl border border-white/15 bg-black/10 p-3 transition-colors', dragging && 'ring-2 ring-current')}>
         <textarea ref={promptRef} value={description} onChange={e => {
           const box = e.currentTarget;
-          setDescription(box.value);
+          mention.onChange(e);
           if (box.selectionStart === box.value.length && box.selectionEnd === box.value.length) {
             box.scrollTop = box.scrollHeight;
           }
@@ -993,9 +1000,10 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
           aria-label={t('features.promptLabel', 'Your prompt')}
           placeholder={t('features.promptPlaceholder', 'Describe an idea, improvement, or bug…')}
           maxLength={FEATURE_PROMPT_MAX_LENGTH} rows={4} disabled={submitMutation.isPending}
-          onKeyDown={e => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); handleSubmit(); } }}
+          onKeyDown={e => { if (!mention.onKeyDown(e) && (e.metaKey || e.ctrlKey) && e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); handleSubmit(); } }}
           onPaste={e => { const files = Array.from(e.clipboardData.files); if (files.length) { e.preventDefault(); addFiles(files); } }}
           className="w-full bg-transparent text-white placeholder:text-zinc-500 text-sm leading-relaxed resize-y min-h-24 max-h-80 overflow-y-auto overscroll-y-contain [@media(hover:none)]:overscroll-y-auto outline-none disabled:opacity-60" />
+        {mention.picker}
         {description.trim() && (
           <Button type="button" variant="ghost" size="sm" className="px-1" disabled={submitMutation.isPending || expansion.busy}
             onClick={() => {

@@ -1,3 +1,4 @@
+import { FOLDER_NAME_MAX } from '@/lib/folder-name';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -198,7 +199,7 @@ export function SaveToFolderDrawer({ open, onOpenChange, tokenId }: SaveToFolder
                   value={newFolderName}
                   onChange={(e) => setNewFolderName(e.target.value)}
                   placeholder={_copy("copy.b4a1b6baab97", { defaultValue: "e.g. Cooking, Travel" })}
-                  maxLength={50}
+                  maxLength={FOLDER_NAME_MAX}
                   className="h-12 rounded-xl border-white/10 bg-white/[0.06] text-white placeholder:text-zinc-500 focus-visible:ring-white/30"
                 />
               </label>
