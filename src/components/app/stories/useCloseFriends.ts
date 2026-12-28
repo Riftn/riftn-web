@@ -6,6 +6,7 @@ import { getCloseFriends, setCloseFriends, type StoryAuthor } from '@/lib/api/de
 
 const asPerson = (friend: StoryAuthor) => ({
   address: friend.address, username: friend.username ?? undefined, displayName: friend.displayName ?? undefined,
+  avatarImageUrl: friend.avatarImageUrl ?? undefined,
 } as DeHubUser);
 
 // A reopened editor must read after the last explicit replacement, even if

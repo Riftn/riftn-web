@@ -111,7 +111,7 @@ export function EditionOptions({ value, onChange, disabled, defaultOpen }: Editi
               disabled={disabled}
               value={copies}
               onChange={(e) => setCopies(e.target.value.replace(/[^\d]/g, ''))}
-              className="w-full box-border rounded-xl bg-black/30 border border-white/15 px-3 py-2 text-white text-sm tabular-nums focus:outline-none"
+              className="w-full box-border rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-white text-sm tabular-nums focus:outline-none"
               aria-invalid={supply == null}
             />
             <span className={cn('block text-xs mt-1', supply == null ? 'text-red-300' : 'text-white/40')}>
@@ -159,7 +159,7 @@ export function EditionOptions({ value, onChange, disabled, defaultOpen }: Editi
                     const pct = Math.max(0, Math.min(10, Number(e.target.value) || 0));
                     setSplits((list) => list.map((x) => (x.address === s.address ? { ...x, bps: Math.round(pct * 100) } : x)));
                   }}
-                  className="w-16 box-border rounded-lg bg-black/30 border border-white/15 px-2 py-1 text-white text-sm tabular-nums text-right"
+                  className="w-16 box-border rounded-xl bg-white/5 border border-white/10 px-2 py-1 text-white text-sm tabular-nums text-right"
                   aria-label={t('collect.shareFor', { defaultValue: 'Share for {{name}}', name: s.label })}
                 />
                 <span className="text-white/50 text-sm">%</span>

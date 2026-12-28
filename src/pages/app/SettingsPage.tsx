@@ -322,6 +322,7 @@ import { KeywordFiltersSection } from '@/components/app/settings/KeywordFiltersS
 import { AccountAllowReactions } from '@/components/app/remix/AllowReactionsSwitch';
 import { NotificationFiltersSetting } from '@/components/app/settings/NotificationFiltersSetting';
 import { MutedNotificationAccounts } from '@/components/app/settings/MutedNotificationAccounts';
+import { CloseFriendsSetting } from '@/components/app/settings/CloseFriendsSetting';
 import { HiddenAccountsSetting } from '@/components/app/settings/HiddenAccountsSetting';
 import { AccountTypeSetting } from '@/components/app/settings/AccountTypeSetting';
 import { ProfileFieldsSetting } from '@/components/app/settings/ProfileFieldsSetting';
@@ -2394,6 +2395,8 @@ function PrivacySettings() {
           <DataPortability />
         </div>
       </div>
+
+      <CloseFriendsSetting />
 
       {/* Muted, blocked and not interested: one entry that opens all three lists */}
       <HiddenAccountsSetting blocked={<BlockedUsersSection />} />

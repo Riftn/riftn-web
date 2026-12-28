@@ -104,7 +104,7 @@ export function UsernameSwapCard() {
             value={other}
             onChange={(e) => setOther(e.target.value)}
             placeholder={t('usernames.swap.placeholder', '@your_other_account')}
-            className="min-w-0 flex-1 bg-black/60 border-white/10 rounded-xl text-white"
+            className="min-w-0 flex-1"
             autoCapitalize="none"
             autoCorrect="off"
           />

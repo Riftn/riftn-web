@@ -25,7 +25,6 @@ type Change = { path: '/key' | '/switch'; method: 'PUT' | 'POST' | 'DELETE'; bod
 const PATH = '/api/hq/brain';
 const QUERY = ['team-brain'];
 // White on white can't be seen on Minimal Light.
-const field = 'bg-white/5 border-white/10 text-white [[data-theme=light]_&]:bg-black/[0.04] [[data-theme=light]_&]:border-black/25';
 const usd = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 
 export default function TeamBrainDrawer({ close }: { close: () => void }) {
@@ -118,7 +117,7 @@ export default function TeamBrainDrawer({ close }: { close: () => void }) {
                     <Label htmlFor="team-brain-key" className="mb-1.5 block text-xs text-zinc-300">{data.page.key}</Label>
                     <Input
                       id="team-brain-key" type="text" autoComplete="off" autoCapitalize="none" data-1p-ignore data-lpignore="true" spellCheck={false}
-                      value={secret} onChange={(event) => setSecret(event.target.value)} className={`${field} [-webkit-text-security:disc]`}
+                      value={secret} onChange={(event) => setSecret(event.target.value)} className="[-webkit-text-security:disc]"
                     />
                   </div>
                   <Button type="submit" className="w-full" disabled={!secret.trim()} loading={change.isPending}>{t('common.save')}</Button>

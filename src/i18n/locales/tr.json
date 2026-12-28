@@ -5783,7 +5783,6 @@
   "governance": {
     "addMedia": "Resim veya video ekle",
     "badgeHoldersOnly": "Sadece rozet tutucular",
-    "decidedInTabs": "Karar verilen teklifler Geçti ve Reddedildi sekmelerindedir.",
     "draftSavedRetry": "Taslakınız kaydedildi — göndermek için Submit'e basın.",
     "freeForBadgeHolders": "Rozet sahipleri için ücretsiz. Taslağınız siz yazdıkça kaydedilir.",
     "mediaTooLarge": "Dosyalar 50 MB veya daha küçük olmalıdır.",
@@ -19171,7 +19170,6 @@
     "6b0a0a83ec5c": "Şu anda kimse canlı değil — ilk ol!",
     "213834e9da05": "Sahne Oluştur",
     "7975f2a611d0": "Canlı Akış",
-    "240a00448fcd": "Hesaba giriş yapmak için satın al.",
     "f5ed952637f1": "Bu fonlamanın en hızlı yolunu buluyorum…",
     "d4af24be4049": "Beklemeyi bırak",
     "c381a5010d7e": "Hakkında ",
@@ -19839,7 +19837,6 @@
     "7ca71250e224": "30 saniye izleyin. Sponsor, yaratıcının gelir payını finanse eder; siz ödemezsiniz.",
     "1b7660d74f2c": " / 30 saniye doğrulanmış · Yaratıcı payı $",
     "95193e92b3fb": "Reklamı iptal et",
-    "1c0489b85632": "Almak için giriş yapın.",
     "2fd59b9cdec1": "Video Oluşturmak",
     "4fc52a3c4c55": "Süre",
     "d4055fafa379": "Çözünürlük",

@@ -163,7 +163,12 @@ export function LiveEndedMedia({
           <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
           {/* "Live ended" badge — top-left, so a past live is never mistaken
               for a still-live or still-loading card */}
-          {hideBadge && !replayLabel ? null : (
+          {hideBadge && replayLabel ? (
+            // The host's name and the buttons stand at the top of this screen.
+            <div data-keep-dark className="absolute inset-0 grid place-items-center">
+              <span role={busy ? 'status' : undefined} className="rounded-lg bg-black/50 px-3 py-1.5 text-sm font-semibold text-white">{label}</span>
+            </div>
+          ) : hideBadge ? null : (
             <div data-keep-dark className="absolute top-2 left-2 flex items-center gap-1.5 bg-black/50 backdrop-blur-md border border-white/15 rounded-lg px-2 py-1">
               <Radio className="w-3 h-3 text-white/70" />
               <span role={busy ? 'status' : undefined} className="text-white/80 text-xs font-semibold">

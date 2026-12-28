@@ -19,6 +19,7 @@ import { useTokenPrices } from '@/hooks/use-token-prices';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { storageImage, deviceWidth } from '@/lib/media-url';
+import { usdText } from '@/lib/store-variants';
 
 interface Props {
   storeId: string;
@@ -84,11 +85,9 @@ function ListingEmbed({ listingId, fallback }: { listingId: string; fallback?: R
               {Math.ceil(priceDhb).toLocaleString()}
             </>
           ) : (
-            `$${priceUsd.toLocaleString()}`
+            usdText(priceUsd)
           )}
-          <span className="text-[11px] text-zinc-500 font-normal ml-1">
-            ${priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-          </span>
+          {dhbPrice > 0 && <span className="text-[11px] text-zinc-500 font-normal ml-1">{usdText(priceUsd)}</span>}
         </p>
       </div>
     </button>

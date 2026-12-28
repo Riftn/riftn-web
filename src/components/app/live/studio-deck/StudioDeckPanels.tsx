@@ -421,7 +421,7 @@ export function SourcesPanel({ sources, frameAspect, streamTokenId }: { sources:
               onChange={(e) => setReactLink(e.target.value)}
               placeholder={t('studioDeck.sources.reactPlaceholder', 'Paste a Riftn video link')}
               aria-label={t('studioDeck.sources.reactPlaceholder', 'Paste a Riftn video link')}
-              className="min-w-0 flex-1 rounded-lg border border-white/15 bg-black/40 px-2.5 py-1.5 text-xs text-white placeholder:text-white/40"
+              className="min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-2.5 py-1.5 text-xs text-white placeholder:text-white/40"
             />
             <button type="submit" className={chip(true)}>{t('studioDeck.sources.reactAdd', 'Show')}</button>
           </form>

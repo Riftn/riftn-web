@@ -42,7 +42,7 @@ import { ReviewSection } from './ReviewSection';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { podProviderLabel, parsePodUrl } from '@/lib/pod-providers';
-import { readVariants, variantPrice } from '@/lib/store-variants';
+import { readVariants, usdText, variantPrice } from '@/lib/store-variants';
 import { useSellerTakesMessages } from '@/hooks/use-seller-messages';
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { TokenBalanceLine, TokensSoonNote, useTokenShortfall } from './TokenCheckout';
@@ -245,9 +245,9 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
                   USD price — which is a display value and not something the
                   wallet can be asked to send. */}
               <span className="text-xl font-bold flex items-center gap-1.5 text-foreground">
-                {quote ? <TokenAmount amount={quote.dhbAmount.toLocaleString()} coinClassName="w-5 h-5" /> : `$${priceUsd.toLocaleString()}`}
+                {quote ? <TokenAmount amount={quote.dhbAmount.toLocaleString()} coinClassName="w-5 h-5" /> : usdText(priceUsd)}
               </span>
-              {quote && <p className="text-xs text-muted-foreground">${priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>}
+              {quote && <p className="text-xs text-muted-foreground">{usdText(priceUsd)}</p>}
             </div>
             <p className="shrink-0 text-xs text-muted-foreground">
               {[

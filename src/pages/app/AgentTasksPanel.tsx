@@ -122,7 +122,7 @@ export function AgentTasksPanel({ wallet, agents, agentsKnown = true, team = fal
         </div>}
       </div> : <div className="space-y-2 text-sm"><label className="font-medium text-white/85" htmlFor="task-agent">{t('agents.agentName')}</label>
         <Select value={agentId} disabled={create.isPending} onValueChange={value => { setChosen(value); setRequestId(crypto.randomUUID()); create.reset(); }}>
-          <SelectTrigger id="task-agent" data-theme-control-surface aria-label={t('agents.agentName')} className="border-white/20 bg-black/25 text-white"><SelectValue /></SelectTrigger>
+          <SelectTrigger id="task-agent" data-theme-control-surface aria-label={t('agents.agentName')}><SelectValue /></SelectTrigger>
           <SelectContent>{active.map(agent => <SelectItem key={agent.id} value={agent.id}>@{agent.name}</SelectItem>)}</SelectContent>
         </Select>
       </div>}

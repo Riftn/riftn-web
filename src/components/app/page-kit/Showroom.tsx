@@ -79,7 +79,8 @@ const SLIDE_MS = 6000;
 const PICTURE_WAIT_MS = 2500;
 
 /** The large picture. With more than one slide it moves on by itself until touched. */
-export function ShowHero({ slides, label, onBroken }: { slides: ShowSlide[]; label: string; onBroken?: (id: string) => void }) {
+/** `framed`: product photos, mostly on white, stand whole on a card on computers instead of filling half the picture. */
+export function ShowHero({ slides, label, framed, onBroken }: { slides: ShowSlide[]; label: string; framed?: boolean; onBroken?: (id: string) => void }) {
   const { t } = useTranslation();
   const [picked, setPicked] = useState(0);
   const [held, setHeld] = useState(false);
@@ -101,7 +102,7 @@ export function ShowHero({ slides, label, onBroken }: { slides: ShowSlide[]; lab
   }, [held, total]);
   const pick = (next: number) => { setHeld(true); setPicked((next + total) % total); };
   return (
-    <section className="show-hero" data-waiting={!shown || undefined} data-on-media data-keep-dark aria-roledescription={total > 1 ? 'carousel' : undefined} aria-label={label}
+    <section className="show-hero" data-framed={framed || undefined} data-waiting={!shown || undefined} data-on-media data-keep-dark aria-roledescription={total > 1 ? 'carousel' : undefined} aria-label={label}
       onPointerEnter={(event) => { if (event.pointerType === 'mouse') setHeld(true); }}
       onPointerLeave={(event) => { if (event.pointerType === 'mouse') setHeld(false); }}
       onFocus={() => setHeld(true)}

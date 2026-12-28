@@ -9,7 +9,6 @@ import { isLive, useGpuAction, useGpuJob, useGpuJobs, useGpuText } from '@/hooks
 import { extendGpu, startGpuJob, stopGpu, stopGpuJob, type GpuJob, type GpuMachine, type GpuTask } from '@/lib/api/dehub/gpu';
 import { askConfirm } from '@/lib/ask';
 import { cn } from '@/lib/utils';
-import { FIELD } from './GpuAccounts';
 
 const JOB_STATE = { queued: 'jobQueued', running: 'jobRunning', done: 'jobDone', failed: 'jobFailed', stopped: 'jobStopped' } as const;
 const refused = (err: Error) => { toast.error(err.message); };
@@ -113,7 +112,7 @@ function Work({ machine }: { machine: GpuMachine }) {
       <Label htmlFor={id} className="mb-1.5 block text-xs text-zinc-300">{tx(unreal ? 'project' : 'command')}</Label>
       <Input
         id={id} value={typed} maxLength={unreal ? 20 : 2000} placeholder={unreal ? 'SkyRunner' : 'nvidia-smi'} autoComplete="off" autoCapitalize="none" spellCheck={false}
-        onChange={(e) => setTyped(unreal ? e.target.value.replace(/[^A-Za-z0-9]/g, '') : e.target.value)} className={cn(FIELD, !unreal && 'font-mono')}
+        onChange={(e) => setTyped(unreal ? e.target.value.replace(/[^A-Za-z0-9]/g, '') : e.target.value)} className={unreal ? undefined : 'font-mono'}
       />
       <div className="mt-3 flex flex-wrap gap-2">
         {tasks.map(([task, label]) => (

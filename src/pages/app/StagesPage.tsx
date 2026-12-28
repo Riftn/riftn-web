@@ -35,6 +35,8 @@ import ChatGlyph from "@/components/ui/cut-icons/chat";
 import Share2 from "@/components/ui/cut-icons/feedshare";
 import Bell from "@/components/ui/cut-icons/alerts";
 import Mic from "@/components/ui/cut-icons/mic";
+import Search from "@/components/ui/cut-icons/search";
+import { Input } from "@/components/ui/input";
 
 import { formatDistanceToNowStrict } from 'date-fns';
 import { dayAt } from '@/lib/day-time';
@@ -270,6 +272,9 @@ function ColourfulLiveArt() {
   );
 }
 
+/** Up to this many live rooms the list has no search and no topics above it. */
+const FEW_ROOMS = 5;
+
 const LiveStageCard = walledRow(function LiveStageCard({
   space,
   isCurrent,
@@ -342,6 +347,20 @@ const LiveStageCard = walledRow(function LiveStageCard({
       {isRadio ? stageRoomLabel(t, 'liveRadio') : t('stages.live')}
     </span>
   );
+  const tools = (
+    <div className={cn('flex items-center gap-1', !colourful && 'ms-auto')}>
+      <button type="button" onClick={onShare} title={t('stages.shareStage')} aria-label={t('stages.shareStage')}
+        className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground hover:bg-foreground/10 hover:text-foreground">
+        <Share2 className="h-4 w-4" />
+      </button>
+      {onEnd && (
+        <button type="button" onClick={onEnd} aria-label={t('stages.endThisStage')}
+          className="h-8 rounded-lg px-2 text-xs font-medium text-destructive hover:bg-destructive/10">
+          {t('stages.end')}
+        </button>
+      )}
+    </div>
+  );
   const roomMeta = (!separateAudience || space.entry_locked || space.topic) && (
     <div data-room-meta className={cn(
       'flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground',
@@ -352,6 +371,7 @@ const LiveStageCard = walledRow(function LiveStageCard({
       {space.topic && <span>{stageTopicLabel(t, space.topic)}</span>}
       {!separateAudience && audienceLabel}
       {!separateAudience && faces}
+      {!colourful && tools}
     </div>
   );
 
@@ -385,18 +405,7 @@ const LiveStageCard = walledRow(function LiveStageCard({
           {isLoading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Mic aria-hidden="true" className="hidden h-4 w-4 [[data-colourful]_&]:block" />}
           <span className={isLoading ? 'sr-only' : undefined}>{action}</span>
         </KitButton>
-        <div className="flex items-center gap-1">
-          <button type="button" onClick={onShare} title={t('stages.shareStage')} aria-label={t('stages.shareStage')}
-            className="grid h-8 w-8 place-items-center rounded-lg text-muted-foreground hover:bg-foreground/10 hover:text-foreground">
-            <Share2 className="h-4 w-4" />
-          </button>
-          {onEnd && (
-            <button type="button" onClick={onEnd} aria-label={t('stages.endThisStage')}
-              className="h-8 rounded-lg px-2 text-xs font-medium text-destructive hover:bg-destructive/10">
-              {t('stages.end')}
-            </button>
-          )}
-        </div>
+        {colourful && tools}
       </div>
       {!colourful && roomMeta}
       {separateAudience && (
@@ -656,26 +665,30 @@ export default function StagesPage() {
       );
     }
 
+    // A handful of rooms is read in one look: no search and no topics above it.
+    const tools = liveSpaces.length > FEW_ROOMS || !!roomSearch || !!roomFilter;
     const visible = liveSpaces.filter((space) =>
       (!roomFilter || space.topic === roomFilter) &&
       matchesStageSearch(space, roomSearch, i18n.language)
     );
     return (
       <div className="space-y-2 sm:space-y-3">
-        <div className="space-y-2 px-1">
-          <input type="search" value={roomSearch} onChange={(event) => setRoomSearch(event.target.value)}
-            aria-label={stageRoomLabel(t, 'searchRooms')} placeholder={stageRoomLabel(t, 'searchRooms')}
-            className="w-full rounded-xl border border-foreground/15 bg-foreground/5 px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground" />
+        {tools && <div className="space-y-2">
+          <div className="relative">
+            <Search aria-hidden="true" className="absolute left-3 top-1/2 z-10 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input type="search" value={roomSearch} onChange={(event) => setRoomSearch(event.target.value)}
+              aria-label={stageRoomLabel(t, 'searchRooms')} placeholder={stageRoomLabel(t, 'searchRooms')} className="pl-9" />
+          </div>
           <div data-room-topics className="flex flex-wrap gap-1.5" role="group" aria-label={stageRoomLabel(t, 'roomTopic')}>
             {([null, ...STAGE_TOPICS] as const).map((topic) => (
               <button type="button" key={topic ?? 'all'} aria-pressed={roomFilter === topic} onClick={() => setRoomFilter(topic)}
                 className={cn('rounded-lg border px-2.5 py-1.5 text-xs font-medium',
-                  roomFilter === topic ? 'border-primary/35 bg-primary/15 text-foreground' : 'border-foreground/10 text-muted-foreground hover:text-foreground')}>
+                  roomFilter === topic ? 'border-white bg-white text-black' : 'border-white/10 bg-white/5 text-white')}>
                 {topic ? stageTopicLabel(t, topic) : stageRoomLabel(t, 'topicAll')}
               </button>
             ))}
           </div>
-        </div>
+        </div>}
         {visible.length === 0 && !resume && (
           <p className="py-4 text-center text-sm text-muted-foreground" role="status">{stageRoomLabel(t, 'noMatchingRooms')}</p>
         )}

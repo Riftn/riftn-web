@@ -27,7 +27,7 @@ export const CommunityCard = walledRow(function CommunityCard({ community, isMem
   const { theme, themeChoice } = useAppTheme();
   const isLight = isLightChoice(themeChoice);
   const isOwner = role === 'owner';
-  const description = community.description || '';
+  const description = community.description?.trim() === community.name?.trim() ? '' : community.description || '';
 
   return (
     <button

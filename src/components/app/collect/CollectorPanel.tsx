@@ -171,7 +171,7 @@ export function CollectorPanel({ tokenId, chainId, contract, preview }: Collecto
                 onChange={(e) => setDraft(e.target.value.slice(0, 5000))}
                 rows={3}
                 placeholder={t('collect.notePlaceholder', { defaultValue: 'A note, link or code only owners see' })}
-                className="w-full box-border rounded-xl bg-black/30 border border-white/15 p-3 text-white text-sm placeholder:text-white/30 focus:outline-none"
+                className="w-full box-border rounded-xl bg-white/5 border border-white/10 p-3 text-white text-sm placeholder:text-white/30 focus:outline-none"
               />
               {draft != null && draft !== (data.text ?? '') && (
                 <button

@@ -527,7 +527,8 @@ function EncryptedMediaBody({
         type="button"
         onClick={() => void download()}
         disabled={uploading}
-        className="group flex w-full items-center gap-3 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 text-left transition-colors hover:bg-white/[0.08] max-w-[280px] disabled:cursor-default"
+        data-chat-box
+        className="group flex w-full items-center gap-3 rounded-[14px] border border-white/10 bg-white/[0.04] px-3 py-2.5 text-left transition-colors hover:bg-white/[0.08] max-w-[280px] disabled:cursor-default"
       >
         {fileFailed ? <AlertCircle className="h-5 w-5 shrink-0 text-white" /> : <FileText className="h-5 w-5 shrink-0 text-white" />}
         <span className="min-w-0 flex-1">
@@ -1426,9 +1427,9 @@ const MessageBubble = memo(walledRow(function MessageBubble({
         {/* Tip message — system-style bubble. Monochrome, as on mobile: the amber
             was the last colour left in a thread whose palette is black and white. */}
         {message.msgType === 'tip' && (
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-white/[0.16] text-zinc-200 text-sm">
+          <div data-chat-box className="inline-flex items-center gap-2 rounded-[14px] border border-white/[0.16] px-4 py-2 text-sm text-zinc-200">
             <DmTipGift messageId={message._id} conversationId={String(message.conversation)} amount={message.tipAmount} symbol={message.tipSymbol} createdAt={message.createdAt} mine={isOwnMessage} pending={message.paymentStatus === 'pending'} className="h-6 w-6" />
-            <span>{_copy("copy.b74733d38668", { defaultValue: "Tip: " })}<DhbAmount amount={message.tipAmount} currency={message.tipSymbol} />
+            <span>{_copy("copy.b74733d38668", { defaultValue: "Tip: " })}<DhbAmount amount={message.tipAmount?.toLocaleString()} currency={message.tipSymbol} />
             </span>
           </div>
         )}
@@ -1680,7 +1681,8 @@ const MessageBubble = memo(walledRow(function MessageBubble({
                         const name = primaryMedia?.name || 'file';
                         saveWithCare({ name, url, reportTarget: url, save: () => void saveChatFile(url, name) });
                       }}
-                      className="group flex items-center gap-3 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-2.5 transition-colors hover:bg-white/[0.08] max-w-[280px]"
+                      data-chat-box
+                      className="group flex items-center gap-3 rounded-[14px] border border-white/10 bg-white/[0.04] px-3 py-2.5 transition-colors hover:bg-white/[0.08] max-w-[280px]"
                     >
                       <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-white/10">
                         <FileText className="h-4 w-4 text-white" />
@@ -1829,7 +1831,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
             {message.tipAmount != null && (message.msgType as string) !== 'tip' && (
               <div className="inline-flex items-center gap-1 mt-1 text-xs text-zinc-300">
                 <TipGemIcon tipped burstKey={isFreshTip(message.createdAt) ? 1 : 0} className="w-3 h-3" />
-                <DhbAmount amount={message.tipAmount} currency={message.tipSymbol} />
+                <DhbAmount amount={message.tipAmount?.toLocaleString()} currency={message.tipSymbol} />
               </div>
             )}
           </div>
