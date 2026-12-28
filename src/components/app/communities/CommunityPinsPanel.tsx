@@ -54,7 +54,7 @@ export function CommunityPinsPanel({ open, onOpenChange, items, onJump }: {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('communities.chat.searchPins', { defaultValue: 'Search pins' })}
-          className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground"
+          className="h-9 w-full rounded-xl border border-border bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground"
         />
         <div className="flex gap-1.5" role="tablist">
           {filters.map((f) => (

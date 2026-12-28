@@ -133,7 +133,7 @@ export function TokenLaunchNotify({ className, compact }: { className?: string; 
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder={t('tokenLaunch.emailPlaceholder')}
                 aria-invalid={!!error}
-                className="h-11 rounded-[10px] border-white/10 bg-white/5 text-white placeholder:text-zinc-500"
+                className="h-11 rounded-xl border-white/10 bg-white/5 text-white placeholder:text-zinc-500"
               />
               <KitButton type="submit" disabled={busy || !email.trim()} className="w-full">
                 {busy ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : t('tokenLaunch.notifyMe')}

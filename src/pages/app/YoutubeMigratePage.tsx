@@ -691,7 +691,7 @@ export default function YoutubeMigratePage() {
                             placeholder={t('migrate.editDescriptionPlaceholder')}
                             aria-label={t('migrate.editDescription')}
                             rows={3}
-                            className="resize-none bg-zinc-800 border-0 rounded-lg text-xs text-white placeholder:text-zinc-500 focus-visible:ring-0 focus-visible:ring-offset-0"
+                            className="resize-none bg-zinc-800 border-0 rounded-xl text-xs text-white placeholder:text-zinc-500 focus-visible:ring-0 focus-visible:ring-offset-0"
                           />
                           <button
                             type="button"

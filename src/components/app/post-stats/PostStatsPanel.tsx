@@ -459,7 +459,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
               const r = asReaction(k);
               const meta = r ? reactionMeta(r) : null;
               return (
-                <span key={k} title={meta?.label ?? k} className="text-xs px-2.5 py-1 rounded-lg bg-white/10 text-white tabular-nums inline-flex items-center gap-1.5">
+                <span key={k} title={meta?.label ?? k} className="text-xs text-white tabular-nums inline-flex items-center gap-1.5">
                   {meta ? <span aria-label={meta.label} className="text-sm leading-none">{meta.emoji}</span> : k}
                   {fmt(n)}
                 </span>

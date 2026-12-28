@@ -72,7 +72,7 @@ export function ComicPagesEditor({ media, limit, onAddPages, onRemove, onMove, o
                 maxLength={CAPTION_MAX}
                 rows={2}
                 placeholder={t('comic.editor.caption', { defaultValue: 'Caption for this page' })}
-                className="w-full resize-none rounded-lg bg-black/20 px-2 py-1.5 text-sm text-white outline-none placeholder:text-white/40 focus:ring-1 focus:ring-white/30"
+                className="w-full resize-none rounded-xl bg-black/20 px-2 py-1.5 text-sm text-white outline-none placeholder:text-white/40 focus:ring-1 focus:ring-white/30"
               />
               <AltField
                 value={m.description ?? ''}
@@ -126,7 +126,7 @@ function AltField({ value, onCommit, placeholder }: { value: string; onCommit: (
       onBlur={() => { if (draft.trim() !== value) onCommit(draft); }}
       maxLength={ALT_TEXT_MAX}
       placeholder={placeholder}
-      className="w-full rounded-lg bg-black/20 px-2 py-1.5 text-xs text-white outline-none placeholder:text-white/40 focus:ring-1 focus:ring-white/30"
+      className="w-full rounded-xl bg-black/20 px-2 py-1.5 text-xs text-white outline-none placeholder:text-white/40 focus:ring-1 focus:ring-white/30"
     />
   );
 }

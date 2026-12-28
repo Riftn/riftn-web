@@ -129,7 +129,7 @@ export function BulkInviteCard({ wallet, senderName, active }: { wallet: string;
                 </span>
               </span>
               <textarea
-                className="flex min-h-28 w-full rounded-[10px] border border-white/15 !bg-black/50 px-3 py-2 text-base md:text-sm !text-white placeholder:text-white/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                className="flex min-h-28 w-full rounded-xl border border-white/15 !bg-black/50 px-3 py-2 text-base md:text-sm !text-white placeholder:text-white/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
                 value={text}
                 onChange={(e) => { setText(e.target.value); setResult(null); }}
                 placeholder={t("affiliateInvite.placeholder")}

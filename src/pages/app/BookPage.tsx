@@ -380,13 +380,13 @@ function AddChapterSheet({ open, bookId, onClose, onAdded }: { open: boolean; bo
   return (
     <BooksSheet open={open} onOpenChange={(o) => { if (!o) onClose(); }} title={tx('addChapter')} subtitle={tx('addChapterBody')} wide>
       <label className="block text-[13px] text-zinc-400">{tx('chapterTitle')}
-        <input value={title} onChange={(e) => setTitle(e.target.value)} className="mt-1 h-11 w-full rounded-[10px] bg-transparent px-3 text-[16px] text-white outline-none" style={CHIP} />
+        <input value={title} onChange={(e) => setTitle(e.target.value)} className="mt-1 h-11 w-full rounded-xl bg-transparent px-3 text-[16px] text-white outline-none" style={CHIP} />
       </label>
       <label className="mt-3 block text-[13px] text-zinc-400">{tx('chapterText')}
-        <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={10} className="mt-1 w-full rounded-[10px] bg-transparent p-3 text-[16px] leading-relaxed text-white outline-none" style={{ ...CHIP, fontFamily: SERIF }} />
+        <textarea value={body} onChange={(e) => setBody(e.target.value)} rows={10} className="mt-1 w-full rounded-xl bg-transparent p-3 text-[16px] leading-relaxed text-white outline-none" style={{ ...CHIP, fontFamily: SERIF }} />
       </label>
       <label className="mt-3 block text-[13px] text-zinc-400">{tx('releaseAt')}
-        <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="mt-1 h-11 w-full rounded-[10px] bg-transparent px-3 text-[16px] text-white outline-none" style={CHIP} />
+        <input type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} className="mt-1 h-11 w-full rounded-xl bg-transparent px-3 text-[16px] text-white outline-none" style={CHIP} />
       </label>
       <button type="button" data-kit-button="primary" disabled={busy || !body.trim()} onClick={save} className="mt-4 !h-[42px] w-full">{when ? tx('save') : tx('publishNow')}</button>
     </BooksSheet>

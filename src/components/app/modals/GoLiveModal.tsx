@@ -1576,7 +1576,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     <input type="url" autoComplete="off" value={externalInput}
                       onChange={event => setExternalInput(event.target.value)}
                       placeholder="https://live.example.com"
-                      className="mt-2 w-full rounded-lg border border-white/15 bg-white/5 p-3 text-white" />
+                      className="mt-2 w-full rounded-xl border border-white/15 bg-white/5 p-3 text-white" />
                     <span className="block text-xs text-zinc-400">Start your broadcast first. Use a public HTTPS address with cross-origin playback enabled. Never paste a stream key. End the room here when finished. Rooms expire after 24 hours and have no Riftn replay.</span>
                   </label>
                 )}

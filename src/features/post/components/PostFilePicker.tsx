@@ -75,7 +75,7 @@ export default function PostFilePicker({ onClose, onPick }: { onClose: () => voi
           onChange={(e) => setQ(e.target.value)}
           placeholder={tx('search')}
           aria-label={tx('search')}
-          className="mt-3 h-11 w-full rounded-[10px] px-3 text-[16px] text-white outline-none placeholder:text-white/60"
+          className="mt-3 h-11 w-full rounded-xl px-3 text-[16px] text-white outline-none placeholder:text-white/60"
           style={{ boxShadow: 'inset 0 0 0 1px var(--kit-hairline)', background: 'var(--kit-chip-bg)' }}
         />
         <div className="mt-2 min-h-[224px]">

@@ -519,7 +519,7 @@ function TxRow({ tx }: { tx: EarningsTx }) {
           <span className="flex items-center gap-2">
             <span className="truncate text-[14px] font-semibold text-white">{sourceLabel(t, tx.source)}</span>
             {tx.status === 'pending' ? (
-              <span className="shrink-0 rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] font-semibold text-white">{t('earnings.statusPending', 'Pending')}</span>
+              <span className="shrink-0 text-xs font-normal text-zinc-400">{t('earnings.statusPending', 'Pending')}</span>
             ) : null}
           </span>
           <span className="block truncate text-[12px] text-zinc-400">{what ? `${what} · ${when}` : when}</span>
@@ -748,7 +748,7 @@ function Transactions({ range, tz, source, setSource, summary }: { range: Earnin
             onChange={(e) => setQ(e.target.value)}
             onBlur={() => setQuery(q)}
             placeholder={t('earnings.search', 'Search posts, names or references')}
-            className="h-10 min-w-0 flex-1 rounded-[10px] border border-white/10 bg-white/5 px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none sm:text-[14px]"
+            className="h-10 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none sm:text-[14px]"
           />
         </form>
         {/* Every type stays in view: the row wraps instead of scrolling sideways. */}

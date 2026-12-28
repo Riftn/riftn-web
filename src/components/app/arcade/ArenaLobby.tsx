@@ -193,7 +193,7 @@ export function ArenaLobby({
                     autoCapitalize="characters"
                     autoComplete="off"
                     spellCheck={false}
-                    className="h-[42px] min-w-0 flex-1 rounded-[10px] bg-white/[0.06] px-3 font-mono text-base tracking-[0.15em] text-white outline-none ring-1 ring-inset ring-white/10 placeholder:font-sans placeholder:tracking-normal placeholder:text-zinc-500 focus-visible:ring-white/40"
+                    className="h-[42px] min-w-0 flex-1 rounded-xl bg-white/[0.06] px-3 font-mono text-base tracking-[0.15em] text-white outline-none ring-1 ring-inset ring-white/10 placeholder:font-sans placeholder:tracking-normal placeholder:text-zinc-500 focus-visible:ring-white/40"
                   />
                   <button
                     type="button"

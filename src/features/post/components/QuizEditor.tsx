@@ -117,7 +117,7 @@ export function QuizEditor({ quiz, onChange, onRemove }: QuizEditorProps) {
                   value={option}
                   onChange={(e) => setQuestion(qi, { options: question.options.map((o, i) => (i === oi ? e.target.value.slice(0, 120) : o)) })}
                   placeholder={t('quiz.optionPlaceholder', { defaultValue: 'Answer {{n}}', n: oi + 1 })}
-                  className="h-9 min-w-0 flex-1 rounded-lg bg-white/5 px-2.5 text-sm text-white placeholder:text-white/40 focus:outline-none"
+                  className="h-9 min-w-0 flex-1 rounded-xl bg-white/5 px-2.5 text-sm text-white placeholder:text-white/40 focus:outline-none"
                 />
               </div>
             ))}
@@ -141,7 +141,7 @@ export function QuizEditor({ quiz, onChange, onRemove }: QuizEditorProps) {
           <select
             value={quiz.pointsPerQuestion}
             onChange={(e) => onChange({ ...quiz, pointsPerQuestion: Number(e.target.value) })}
-            className="h-9 rounded-lg border border-white/10 bg-white/5 px-2 text-sm text-white"
+            className="h-9 rounded-xl border border-white/10 bg-white/5 px-2 text-sm text-white"
           >
             {POINT_STEPS.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>

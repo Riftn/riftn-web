@@ -274,12 +274,12 @@ export default function ComparePage() {
             <label className="flex min-w-0 items-center gap-2 text-zinc-400">
               <span className="shrink-0">{copy('sortBy', 'Sort by')}</span>
               <select value={sort} onChange={event => setSort(event.target.value)}
-                className="min-h-11 min-w-0 flex-1 rounded-lg border border-white/10 bg-white/5 px-3 text-white">
+                className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 text-white">
                 {sortOptions.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
               </select>
             </label>
             {sort === 'category' && <select aria-label={copy('jumpCategory', 'Jump to category')} value="" onChange={event => jumpTo(event.target.value)}
-              className="min-h-11 min-w-0 max-w-full rounded-lg border border-white/10 bg-white/5 px-3 text-white">
+              className="min-h-11 min-w-0 max-w-full rounded-xl border border-white/10 bg-white/5 px-3 text-white">
               <option value="" disabled>{copy('jumpCategory', 'Jump to category')}</option>
               {groups.map(group => <option key={group.category} value={group.category}>{categoryName(group.category)} ({group.rows.length})</option>)}
             </select>}

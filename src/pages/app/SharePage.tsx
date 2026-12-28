@@ -20,7 +20,7 @@ import { keepShareLink, SHARED_IN_PARAM, shareLinkWords, webAddress } from '@/li
 
 const OG_IMAGE = 'https://riftn.com/og/share.jpg';
 const FIELD_STYLE = { background: 'var(--kit-chip-bg)', boxShadow: 'inset 0 0 0 1px var(--kit-hairline)' };
-const FIELD = 'block w-full min-w-0 rounded-[10px] px-3 text-white';
+const FIELD = 'block w-full min-w-0 rounded-xl px-3 text-white';
 const LINK_FORMAT = `${SHARE_PAGE_URL}?url=…&text=…&title=…`;
 
 function useShareCopy() {

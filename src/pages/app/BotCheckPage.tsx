@@ -37,7 +37,7 @@ function Field({ value, onChange, label, placeholder }: { value: string; onChang
       enterKeyHint="search"
       dir="ltr"
       maxLength={200}
-      className="h-[42px] w-full min-w-0 shrink-0 sm:w-auto sm:flex-1 rounded-[10px] px-3 text-[16px] text-white outline-none sm:text-[14px]"
+      className="h-[42px] w-full min-w-0 shrink-0 sm:w-auto sm:flex-1 rounded-xl px-3 text-[16px] text-white outline-none sm:text-[14px]"
       style={FIELD_STYLE}
     />
   );

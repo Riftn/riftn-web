@@ -859,7 +859,7 @@ function LanguageField({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('settings.language')}
-            className="h-10 bg-white/10 border-white/10 text-white placeholder:text-white/40 rounded-lg"
+            className="h-10 bg-white/10 border-white/10 text-white placeholder:text-white/40 rounded-xl"
             autoComplete="off"
           />
           <div className="mt-2 max-h-48 space-y-1 overflow-y-auto overscroll-contain">

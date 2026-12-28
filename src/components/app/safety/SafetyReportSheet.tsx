@@ -60,7 +60,7 @@ export default function SafetyReportSheet({ report, onClose, send }: {
             </button>
           ))}
         </div>
-        <textarea value={info} onChange={(e) => setInfo(e.target.value)} maxLength={500} placeholder={tx('tellUsMore')} aria-label={tx('tellUsMore')} className="mt-3 h-24 w-full resize-none rounded-[10px] p-3 text-[16px] text-white outline-none placeholder:text-zinc-500" style={KIT_BOX} />
+        <textarea value={info} onChange={(e) => setInfo(e.target.value)} maxLength={500} placeholder={tx('tellUsMore')} aria-label={tx('tellUsMore')} className="mt-3 h-24 w-full resize-none rounded-xl p-3 text-[16px] text-white outline-none placeholder:text-zinc-500" style={KIT_BOX} />
         <button type="button" data-kit-button="primary" className="mt-4 w-full" disabled={busy} aria-busy={busy} onClick={() => void submit()}>{tx('reportSend')}</button>
       </div>
     </FilesSheet>

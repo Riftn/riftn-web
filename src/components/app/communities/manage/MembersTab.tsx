@@ -190,7 +190,7 @@ function MemberRow({
           </BadgedName>
           {roleIcon}
           {member.custom_title && (
-            <span className="text-xs text-zinc-400 px-1.5 py-0.5 rounded-full bg-white/[0.08] flex-shrink-0">
+            <span className="text-xs text-zinc-400 flex-shrink-0">
               {member.custom_title}
             </span>
           )}

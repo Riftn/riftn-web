@@ -67,7 +67,7 @@ export function CommunityChatTools(props: ChatToolsProps) {
           </div>
           {action.lines.length > 1 && <input type="search" value={action.query} aria-label={extra.find}
             placeholder={extra.find} onChange={e => action.setQuery(e.target.value)}
-            className="w-full rounded-lg bg-white/5 px-3 py-2 text-sm text-zinc-100" />}
+            className="w-full rounded-xl bg-white/5 px-3 py-2 text-sm text-zinc-100" />}
           {action.matches.map(({ line, i }) => (
             <div key={i} className="flex items-center gap-2 text-xs text-zinc-200">
               {line.kind === 'task' && <input type="checkbox" checked={!!line.done}

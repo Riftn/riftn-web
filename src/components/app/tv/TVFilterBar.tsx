@@ -79,7 +79,7 @@ function readSort(): TVFilterSort {
 }
 
 const FIELD =
-  'h-10 rounded-[10px] border border-white/10 bg-white/[0.05] text-white';
+  'h-10 rounded-xl border border-white/10 bg-white/[0.05] text-white';
 
 function RowLogo({ channel }: { channel: TVChannel }) {
   const [broken, setBroken] = useState(false);

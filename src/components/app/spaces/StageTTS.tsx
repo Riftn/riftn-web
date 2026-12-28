@@ -267,7 +267,7 @@ export function StageTTS() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('stages.searchVoices')}
-            className="h-9 rounded-lg pl-9 text-sm"
+            className="h-9 rounded-xl pl-9 text-sm"
           />
         </div>
 

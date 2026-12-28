@@ -924,13 +924,7 @@ export default function PostInfoPage() {
                   <Hash className="w-4 h-4" />
                   {t('postInfo.categories')}
                 </h2>
-                <div className="flex flex-wrap gap-2">
-                  {categories.map((cat) => (
-                    <span key={cat} className="px-3 py-1.5 bg-white/10 rounded-lg text-sm text-white">
-                      {cat}
-                    </span>
-                  ))}
-                </div>
+                <p className="text-sm text-white">{categories.join(', ')}</p>
               </PageSection>
             );
           })()}

@@ -283,7 +283,7 @@ const ThreadEntry = walledRow(function ThreadEntry({
             </BadgedName>
           </button>
           {isAssistantAddress(entry.address) && (
-            <span className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[11px] font-semibold text-white/75 leading-none flex-shrink-0">
+            <span className="text-xs text-zinc-400 flex-shrink-0">
               {t('editor.rail.agent', 'Agent')}
             </span>
           )}

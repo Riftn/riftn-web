@@ -176,7 +176,7 @@ export function ListBroadcastSheet({ kind, audience, recipients, me, onClose }: 
                       onChange={(e) => setLink(e.target.value)}
                       placeholder={t('network.broadcast.pasteLink')}
                       aria-label={t('network.broadcast.pasteLink')}
-                      className="h-10 w-full rounded-[10px] border border-white/10 bg-white/[0.05] px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 md:text-sm"
+                      className="h-10 w-full rounded-xl border border-white/10 bg-white/[0.05] px-3 text-[16px] text-white placeholder:text-zinc-500 focus:outline-none focus-visible:ring-1 focus-visible:ring-white/30 md:text-sm"
                     />
                     <p className="text-[12px] font-medium text-zinc-400">{t('network.broadcast.yourPosts')}</p>
                     {mine.isLoading ? (

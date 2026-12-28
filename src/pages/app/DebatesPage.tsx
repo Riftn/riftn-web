@@ -40,7 +40,7 @@ const WIDE_PAIR = 'grid grid-cols-1 items-start gap-3 xl:grid-cols-2 xl:grid-row
 
 const PAGE_URL = 'https://riftn.com/debates';
 const OG_IMAGE = 'https://riftn.com/og/debates.jpg';
-const INPUT = 'h-11 w-full rounded-[10px] border border-white/10 bg-white/5 px-3 text-[16px] outline-none';
+const INPUT = 'h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-[16px] outline-none';
 
 const nameOf = (p: Person) => personHandle(p, someone());
 const errorText = (e: unknown) => (e instanceof Error ? e.message : String(e));

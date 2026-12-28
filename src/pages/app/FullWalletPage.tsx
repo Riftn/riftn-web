@@ -407,25 +407,25 @@ export default function FullWalletPage() {
       <div className="!mt-0 space-y-4 pt-4">
       {/* Wallet controls share one inset, with space between each section. */}
       <div data-wallet-actions className={cn('grid gap-1.5 sm:gap-2', isBanned ? 'grid-cols-4' : 'grid-cols-5')}>
-        <Button variant="glass" className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => setReceiveDialogOpen(true)}>
+        <Button variant="glass" quiet className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => setReceiveDialogOpen(true)}>
           <ArrowDownToLine className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{t('wallet.receive')}</span>
         </Button>
-        <Button variant="glass" className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => chooseWhatToSend(sendable, appTokensOn)}>
+        <Button variant="glass" quiet className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => chooseWhatToSend(sendable, appTokensOn)}>
           <Send className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{t('wallet.send')}</span>
         </Button>
         {!isBanned && (
-          <Button variant="glass" className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/buy')}>
+          <Button variant="glass" quiet className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/buy')}>
             <ShoppingCart className="w-5 h-5" />
             <span className="max-w-full truncate text-xs">{t('wallet.buy')}</span>
           </Button>
         )}
-        <Button variant="glass" className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/stake')}>
+        <Button variant="glass" quiet className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => navigate('/app/stake')}>
           <Lock className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{isBanned ? t('staking.appUnstake', 'Unstake') : t('wallet.stake')}</span>
         </Button>
-        <Button variant="glass" className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => setTradeOpen(true)}>
+        <Button variant="glass" quiet className="flex-col h-auto px-1 py-3 gap-1.5 rounded-xl min-w-0" onClick={() => setTradeOpen(true)}>
           <ChartNoAxesColumn className="w-5 h-5" />
           <span className="max-w-full truncate text-xs">{t('wallet.trade')}</span>
         </Button>
@@ -433,7 +433,7 @@ export default function FullWalletPage() {
 
 
       {peerAddress && !isBanned && (
-        <Button variant="glass" className="w-full rounded-xl gap-2" onClick={() => setPeerOwner(peerAddress)}>
+        <Button variant="glass" quiet className="w-full rounded-xl gap-2" onClick={() => setPeerOwner(peerAddress)}>
           <Globe className="h-4 w-4" />{t('wallet.peer.title', { defaultValue: 'Buy USDC with Peer' })} · Base
         </Button>
       )}
@@ -685,7 +685,7 @@ function GroupedTokenRow({ grouped, onClick, price }: { grouped: GroupedToken; o
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
             <span className="text-sm font-medium text-white">{tokenLabel(grouped.symbol)}</span>
-            {grouped.isCustom && <span className="text-[11px] bg-white/10 text-zinc-300 px-1.5 py-0.5 rounded">{t('wallet.custom')}</span>}
+            {grouped.isCustom && <span className="text-xs text-zinc-400">{t('wallet.custom')}</span>}
           </div>
           <span className="text-xs text-zinc-500 truncate block">{fmtPrice(price) || grouped.name}</span>
         </div>

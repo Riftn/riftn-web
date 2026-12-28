@@ -796,7 +796,7 @@ function NoteSheet({ target, onClose, onSaveNew, onUpdate, onRecolor, onDelete }
           ))}
         </div>
       ) : null}
-      <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={4} placeholder={tx('notePlaceholder')} className="mt-3 w-full rounded-[10px] bg-transparent p-3 text-[16px] text-white outline-none" style={CHIP} />
+      <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={4} placeholder={tx('notePlaceholder')} className="mt-3 w-full rounded-xl bg-transparent p-3 text-[16px] text-white outline-none" style={CHIP} />
       <div className="mt-3 flex gap-2">
         {target?.h ? <button type="button" className="h-[42px] flex-1 rounded-[10px] bg-red-500/15 text-[14px] font-semibold text-red-400" onClick={() => target.h && onDelete(target.h)}>{tx('delete')}</button> : null}
         <button type="button" data-kit-button="primary" className="!h-[42px] flex-1" onClick={() => { if (target?.h) onUpdate(target.h, note.trim()); else if (target?.pick) onSaveNew(note.trim(), target.pick); }}>{tx('save')}</button>
@@ -867,7 +867,7 @@ function AskSheet({ open, about, bookId, bookTitle, author, chapterNo, language,
         ))}
       </div>
       <form className="mt-3 flex gap-2" onSubmit={(e) => { e.preventDefault(); send(input); }}>
-        <input value={input} onChange={(e) => setInput(e.target.value)} placeholder={tx('askPlaceholder')} className="h-11 min-w-0 flex-1 rounded-[10px] bg-transparent px-3 text-[16px] text-white outline-none" style={CHIP} />
+        <input value={input} onChange={(e) => setInput(e.target.value)} placeholder={tx('askPlaceholder')} className="h-11 min-w-0 flex-1 rounded-xl bg-transparent px-3 text-[16px] text-white outline-none" style={CHIP} />
         <button type="submit" data-kit-button="primary" disabled={busy || !input.trim()} className="!h-11 !px-4">{tx('ask')}</button>
       </form>
     </BooksSheet>

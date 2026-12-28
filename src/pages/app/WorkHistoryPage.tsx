@@ -105,14 +105,14 @@ export default function WorkHistoryPage() {
                 onChange={(e) => setSearch(e.target.value)}
                 aria-label={t('work.searchYourBounties')}
                 placeholder={t('work.searchByTitle')}
-                className="w-full pl-10 pr-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none"
+                className="w-full pl-10 pr-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none"
               />
             </div>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value as WorkJobStatus | 'all')}
               aria-label={t('work.filterByStatus')}
-              className="px-3 py-2 rounded-lg bg-white/5 border border-white/10 text-sm text-white focus:outline-none"
+              className="px-3 py-2 rounded-xl bg-white/5 border border-white/10 text-sm text-white focus:outline-none"
             >
               {STATUS_OPTIONS[tab].map((s) => (
                 <option key={s} value={s}>{s === 'all' ? t('work.allStatuses') : t(statusLabelKey(s))}</option>

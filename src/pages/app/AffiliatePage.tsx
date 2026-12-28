@@ -427,7 +427,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                     <Input className="border-white/15 !bg-black/50 !text-white placeholder:text-white/45" value={landing.headline} maxLength={80} onChange={(e) => setLanding((v) => ({ ...v, headline: e.target.value }))} placeholder={DEFAULT_AFFILIATE_LANDING.headline} />
                   </LabeledField>
                   <LabeledField label={t('affiliateLanding.message')} count={[landing.message.length, 280]}>
-                    <textarea className="flex min-h-28 w-full rounded-md border border-white/15 !bg-black/50 px-3 py-2 text-sm !text-white placeholder:text-white/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40" value={landing.message} maxLength={280} onChange={(e) => setLanding((v) => ({ ...v, message: e.target.value }))} />
+                    <textarea className="flex min-h-28 w-full rounded-xl border border-white/15 !bg-black/50 px-3 py-2 text-sm !text-white placeholder:text-white/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40" value={landing.message} maxLength={280} onChange={(e) => setLanding((v) => ({ ...v, message: e.target.value }))} />
                   </LabeledField>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <LabeledField label={t('affiliateLanding.buttonText')} count={[landing.ctaLabel.length, 32]}>

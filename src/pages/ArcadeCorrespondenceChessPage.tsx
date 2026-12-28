@@ -9,6 +9,8 @@
  * sends the legal moves for whoever is on move, so this page only draws.
  */
 import { ArcadeHead } from '@/components/app/arcade/ArcadeHead';
+import { GameList, arcadePane, gameRow } from '@/components/app/arcade/GameList';
+import { StatusWord } from '@/components/app/StatusWord';
 import { AppState } from '@/components/app/AppState';
 import { GameLoading } from '@/components/app/games/GameLoading';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -379,13 +381,14 @@ function GameRow({ game, wallet }: { game: ChessGame; wallet: string | null }) {
   const opponent = game.status === 'pending'
     ? (game.createdBy?.address === wallet ? game.invitee : game.createdBy)
     : (game.white?.address === wallet ? game.black : game.white);
+  // Each list is named after whose move it is; a row only says what its list doesn't.
+  const mine = game.createdBy?.address === wallet;
   let note = '';
-  if (game.status === 'active') note = game.yourTurn ? t('games.chess.rowYourMove', { defaultValue: 'Your move' }) : t('games.chess.rowTheirMove', { defaultValue: 'Their move' });
-  else if (game.status === 'pending') note = game.createdBy?.address === wallet ? t('games.chess.rowSent', { defaultValue: 'Challenge sent' }) : t('games.chess.rowChallenge', { defaultValue: 'Wants to play' });
+  if (game.status === 'pending') note = !game.invitee && !mine ? '' : mine ? t('games.chess.rowSent', { defaultValue: 'Challenge sent' }) : t('games.chess.rowChallenge', { defaultValue: 'Wants to play' });
   else if (game.status === 'finished') note = game.result === '1/2-1/2' ? t('games.chess.rowDraw', { defaultValue: 'Draw' }) : (game.result === '1-0') === (game.white?.address === wallet) ? t('games.chess.rowWon', { defaultValue: 'You won' }) : t('games.chess.rowLost', { defaultValue: 'You lost' });
-  else note = t('games.chess.rowClosed', { defaultValue: 'Not played' });
+  else if (game.status !== 'active') note = t('games.chess.rowClosed', { defaultValue: 'Not played' });
   return (
-    <Link to={`/arcade/correspondence-chess?game=${game.id}`} className="flex items-center gap-3 rounded-xl bg-zinc-900 px-4 py-3 ring-1 ring-white/[0.06] transition-colors hover:ring-white/20">
+    <Link to={`/arcade/correspondence-chess?game=${game.id}`} className={gameRow}>
       <Avatar className="h-9 w-9 shrink-0">
         {opponent?.avatarImageUrl ? <AvatarImage src={buildAvatarUrl(opponent.address, opponent.avatarImageUrl)} alt="" /> : null}
         <AvatarFallback className="bg-zinc-800 text-xs text-white">
@@ -402,7 +405,7 @@ function GameRow({ game, wallet }: { game: ChessGame; wallet: string | null }) {
           {game.status === 'active' ? ` · ${t('games.chess.moveNumber', { defaultValue: 'move {{n}}', n: Math.floor(game.moves.length / 2) + 1 })}` : ''}
         </p>
       </div>
-      <span className={game.yourTurn || (game.status === 'pending' && game.createdBy?.address !== wallet) ? 'shrink-0 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white' : 'shrink-0 text-xs text-zinc-400'}>{note}</span>
+      {note && <StatusWord tone={game.status === 'pending' && !mine ? 'wait' : 'plain'}>{note}</StatusWord>}
     </Link>
   );
 }
@@ -450,17 +453,14 @@ function Lobby({ wallet }: { wallet: string }) {
   const done = games.filter((g) => !['active', 'pending'].includes(g.status)).slice(0, 15);
 
   const section = (title: string, list: ChessGame[]) => list.length ? (
-    <section className="flex flex-col gap-2">
-      <h2 className="text-sm font-medium text-zinc-400">{title}</h2>
-      {list.map((g) => <GameRow key={g.id} game={g} wallet={wallet} />)}
-    </section>
+    <GameList title={title}>{list.map((g) => <GameRow key={g.id} game={g} wallet={wallet} />)}</GameList>
   ) : null;
 
   const chip = (active: boolean) => ({ 'data-kit-chip': true, 'data-size': 'sm', 'data-active': active, 'aria-pressed': active });
 
   return (
-    <div className="flex flex-col gap-6">
-      <section className="rounded-2xl bg-zinc-900 p-4 ring-1 ring-white/[0.06]">
+    <div data-edge-sections className="flex flex-col gap-6">
+      <section {...arcadePane} className="rounded-xl bg-zinc-900 p-4">
         <h2 className="mb-3 flex items-center gap-2 text-sm font-semibold text-white"><Swords className="h-4 w-4" />{t('games.chess.newGame', { defaultValue: 'New game' })}</h2>
         <div className="mb-3 grid grid-cols-2 gap-1 rounded-[10px] bg-zinc-800 p-1" role="tablist">
           {(['friend', 'computer'] as const).map((a) => (
@@ -483,7 +483,7 @@ function Lobby({ wallet }: { wallet: string }) {
               value={opponent}
               onChange={(e) => setOpponent(e.target.value)}
               placeholder={t('games.chess.opponentPlaceholder', { defaultValue: '@username, or empty for anyone' })}
-              className="w-full rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/30"
+              className="w-full rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-1 focus:ring-white/30"
               autoCapitalize="none"
               autoCorrect="off"
             />
@@ -576,14 +576,14 @@ export default function ArcadeCorrespondenceChessPage() {
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         }}
       />
-      <div className="mx-auto max-w-4xl px-4 pb-24 pt-6">
+      <div data-edge-sections className="mx-auto max-w-4xl px-4 pb-24 pt-6">
         <ArcadeHead back={gameId ? '/arcade/correspondence-chess' : '/arcade'} icon={<Crown className="h-5 w-5 shrink-0" />} title={title} />
         {gameId ? (
           <GameView id={gameId} wallet={wallet} />
         ) : wallet ? (
           <Lobby wallet={wallet} />
         ) : (
-          <div className="flex flex-col items-center gap-3 rounded-2xl bg-zinc-900 px-5 py-12 text-center ring-1 ring-white/[0.06]">
+          <div {...arcadePane} className="flex flex-col items-center gap-3 rounded-xl bg-zinc-900 px-5 py-12 text-center">
             <p className="text-sm text-zinc-300">{t('games.signInToPlay', { defaultValue: 'Sign in to play with friends.' })}</p>
             <button type="button" onClick={() => void connect()} className="rounded-lg bg-white px-4 py-2 text-sm font-semibold text-black">
               {t('games.signIn', { defaultValue: 'Sign in' })}

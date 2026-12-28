@@ -1733,7 +1733,7 @@ const CommentCard = React.memo(walledRow(function CommentCard({ comment, parentP
               <input
                 value={editText}
                 onChange={(e) => setEditText(e.target.value)}
-                className="flex-1 bg-zinc-800 text-white text-sm rounded-lg px-3 py-1.5 border border-zinc-700 focus:outline-none"
+                className="flex-1 bg-zinc-800 text-white text-sm rounded-xl px-3 py-1.5 border border-zinc-700 focus:outline-none"
                 autoFocus
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleEdit();

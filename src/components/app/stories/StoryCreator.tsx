@@ -848,7 +848,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
           {isCloseFriends && (
             <>
               <input value={tool === 'mention' ? '' : query} onFocus={() => { if (tool === 'mention') { setQuery(''); setTool(null); } }} onChange={e => setQuery(e.target.value)} placeholder={t('common.search', { defaultValue: 'Search' })}
-                aria-label={t('common.search', { defaultValue: 'Search' })} className="my-2 w-full rounded-lg bg-white/10 px-4 py-2" />
+                aria-label={t('common.search', { defaultValue: 'Search' })} className="my-2 w-full rounded-xl bg-white/10 px-4 py-2" />
               {closeFriends === null && <Loader2 className="my-2 size-5 animate-spin opacity-70" />}
               <div className="flex flex-wrap gap-2">
                 {(closeFriends ?? []).map(user => (
@@ -867,7 +867,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
           {restrictPeople && (
             <>
               <input value={tool === 'mention' ? '' : query} onFocus={() => { if (tool === 'mention') { setQuery(''); setTool(null); } }} onChange={e => setQuery(e.target.value)} placeholder={t('common.search', { defaultValue: 'Search' })}
-                aria-label={t('common.search', { defaultValue: 'Search' })} className="my-2 w-full rounded-lg bg-white/10 px-4 py-2" />
+                aria-label={t('common.search', { defaultValue: 'Search' })} className="my-2 w-full rounded-xl bg-white/10 px-4 py-2" />
               {audiencePeople.map(user => (
                 <button key={user.address} type="button" data-sc-chip data-st-dark-glass
                   onClick={() => setAudiencePeople(current => current.filter(item => item.address !== user.address))}>@{user.username} <X className="h-3.5 w-3.5 shrink-0" aria-hidden /></button>
@@ -1040,7 +1040,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
             value={query}
             onChange={e => setQuery(e.target.value)}
             placeholder={t('stories.searchPeople', { defaultValue: 'Search people' })}
-            className="w-full h-11 rounded-lg px-4 bg-white/10 text-white outline-none mb-2 placeholder:text-white/50"
+            className="w-full h-11 rounded-xl px-4 bg-white/10 text-white outline-none mb-2 placeholder:text-white/50"
           />
           {people.map(u => (
             <button key={u.address || u._id} type="button" className="w-full flex items-center gap-3 py-2 text-left" onClick={() => addMention(u)}>

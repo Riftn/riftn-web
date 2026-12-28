@@ -200,7 +200,7 @@ function Select({
       value={value}
       onChange={(e) => onChange(e.target.value)}
       className={cn(
-        'h-9 w-full rounded-lg border border-white/10 bg-white/5 px-2 text-sm text-white backdrop-blur-xl',
+        'h-9 w-full rounded-xl border border-white/10 bg-white/5 px-2 text-sm text-white backdrop-blur-xl',
         'focus:outline-none focus:ring-1 focus:ring-white/30 [&>option]:bg-zinc-900 [&>option]:text-white'
       )}
     >

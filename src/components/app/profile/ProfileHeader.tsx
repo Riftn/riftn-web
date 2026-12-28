@@ -837,7 +837,7 @@ export function ProfileHeader({
               )}
               {colourful && walletButton}
               {!isViewingOwnProfile && apiProfile?.followsYou && (
-                <span className="text-xs px-2 py-0.5 rounded-md bg-zinc-800/60 text-zinc-400">{_copy("copy.3457098e7042", { defaultValue: "Follows you" })}</span>
+                <span className="text-xs text-zinc-400">{_copy("copy.3457098e7042", { defaultValue: "Follows you" })}</span>
               )}
             </div>
           </div>

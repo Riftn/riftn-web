@@ -80,7 +80,7 @@ export function BuildPersonPicker({ person, onPick, onOpen, rows, loading = fals
           onChange={(e) => setQuery(e.target.value)}
           placeholder={t('features.findPerson', 'Find a person…')}
           aria-label={t('features.findPerson', 'Find a person…')}
-          className="mb-2 h-9 rounded-lg text-foreground"
+          className="mb-2 h-9 rounded-xl text-foreground"
         />
         <ul className="max-h-72 overflow-y-auto">
           {loading && ['w-28', 'w-20', 'w-32', 'w-24', 'w-28', 'w-16'].map((width, index) => (

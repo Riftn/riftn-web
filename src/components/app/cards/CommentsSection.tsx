@@ -818,7 +818,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
             </BadgedName>
           </button>
           {isCreator && (
-            <span className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[11px] font-semibold text-white/75 leading-none flex-shrink-0">
+            <span className="text-xs text-zinc-400 flex-shrink-0">
               {i18n.t('postInfo.creator')}
             </span>
           )}
@@ -862,7 +862,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
           {/* The bot comments under a normal account, so without this it is
               indistinguishable from a user who picked the handle. */}
           {isAssistantAddress(comment.address) && (
-            <span className="px-1.5 py-0.5 rounded-md bg-white/[0.12] border border-white/[0.12] text-[11px] font-semibold text-white/75 leading-none flex-shrink-0">
+            <span className="text-xs text-zinc-400 flex-shrink-0">
               {i18n.t('editor.rail.agent', 'Agent')}
             </span>
           )}

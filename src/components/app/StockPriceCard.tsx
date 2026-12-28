@@ -94,17 +94,17 @@ export function StockPriceCard({ data }: StockPriceCardProps) {
           <div>
             <div className="flex items-center gap-2">
               <span className="text-white font-bold text-lg">${data.symbol}</span>
-              <span className="text-zinc-500 text-xs bg-zinc-700/50 px-1.5 py-0.5 rounded">
+              <span className="text-zinc-400 text-xs">
                 {data.exchangeShort || data.exchange}
               </span>
-              <span className="text-emerald-400 text-xs bg-emerald-400/10 px-1.5 py-0.5 rounded font-medium">
+              <span className="text-zinc-400 text-xs">
                 {data.instrumentType === 'ETF' ? _copy("copy.f80cac6f6a85", { defaultValue: "ETF" }) : _copy("copy.d5cade7ef319", { defaultValue: "Stock" })}
               </span>
             </div>
             <div className="flex items-center gap-2">
               <span className="text-zinc-400 text-sm">{data.name}</span>
               {data.sector && (
-                <span className="text-zinc-400 text-[11px] bg-zinc-700/40 px-1.5 py-0.5 rounded">{data.sector}</span>
+                <span className="text-zinc-400 text-xs">{data.sector}</span>
               )}
             </div>
           </div>

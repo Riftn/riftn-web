@@ -10,6 +10,7 @@
  * you lay them down. Nothing here moves money.
  */
 import { ArcadeHead } from '@/components/app/arcade/ArcadeHead';
+import { GameList, arcadePane, gameRow } from '@/components/app/arcade/GameList';
 import { AppState } from '@/components/app/AppState';
 import { GameLoading } from '@/components/app/games/GameLoading';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -329,7 +330,7 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
               onChange={(e) => setPassword(e.target.value)}
               placeholder={t('games.okey.password', { defaultValue: 'Table password' })}
               type="password"
-              className="rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
+              className="rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:outline-none"
             />
           ) : null}
           <button
@@ -450,7 +451,7 @@ const walletInPath = (path: string) => /0x[0-9a-f]{40}/i.exec(path)?.[0] ?? '';
 function LobbyRow({ row, onOpen }: { row: OkeyLobbyRow; onOpen: (row: OkeyLobbyRow) => void }) {
   const { t } = useTranslation();
   return (
-    <button type="button" onClick={() => onOpen(row)} className="flex w-full items-center gap-3 rounded-xl bg-zinc-900 px-4 py-3 text-left ring-1 ring-white/[0.06] transition-colors hover:ring-white/20">
+    <button type="button" onClick={() => onOpen(row)} className={gameRow}>
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-1.5 truncate text-sm font-medium text-white">
           {row.locked ? <Lock className="h-3.5 w-3.5 shrink-0 text-amber-300" /> : null}{row.name}
@@ -467,7 +468,7 @@ function LobbyRow({ row, onOpen }: { row: OkeyLobbyRow; onOpen: (row: OkeyLobbyR
           </span>
         ))}
       </div>
-      <span className={`shrink-0 rounded-lg px-2.5 py-1 text-[11px] font-semibold ${row.mine ? 'bg-zinc-700 text-white' : row.openSeats ? 'bg-emerald-600 text-white' : 'bg-zinc-800 text-zinc-400'}`}>
+      <span className={`shrink-0 text-xs font-semibold ${row.mine || row.openSeats ? 'text-white' : 'text-zinc-400'}`}>
         {row.mine ? t('games.okey.rejoin', { defaultValue: 'Back to table' }) : row.openSeats ? t('games.okey.join', { defaultValue: 'Join' }) : t('games.okey.watch', { defaultValue: 'Watch' })}
       </span>
     </button>
@@ -502,30 +503,29 @@ function Lobby({ wallet }: { wallet: string | null }) {
 
   const tables = data?.tables ?? [];
   return (
-    <div className="flex flex-col gap-5">
-      <section className="grid gap-3 sm:grid-cols-2">
+    <div data-edge-sections className="flex flex-col gap-5">
+      <section data-edge-sections className="grid gap-3 sm:grid-cols-2">
         <button type="button" data-keep-dark disabled={busy} onClick={() => void create(true)} className="flex flex-col items-start gap-1 rounded-2xl p-4 text-left ring-1 ring-white/10 disabled:opacity-60" style={{ background: 'linear-gradient(135deg, #1f6b4a, #0d3524)' }}>
           <span className="flex items-center gap-2 text-sm font-semibold text-white"><Bot className="h-4 w-4" />{t('games.okey.quickPlay', { defaultValue: 'Play now with bots' })}</span>
           <span className="text-xs text-emerald-100/80">{t('games.okey.quickPlayHint', { defaultValue: 'Starts straight away. Friends can take a bot seat later.' })}</span>
         </button>
-        <div className="flex flex-col gap-2 rounded-2xl bg-zinc-900 p-4 ring-1 ring-white/[0.06]">
+        <div {...arcadePane} className="flex flex-col gap-2 rounded-xl bg-zinc-900 p-4">
           <span className="flex items-center gap-2 text-sm font-semibold text-white"><Users className="h-4 w-4" />{t('games.okey.newTable', { defaultValue: 'Open a table for friends' })}</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder={t('games.okey.tableName', { defaultValue: 'Table name (optional)' })} className="rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none" />
-          <input value={password} onChange={(e) => setPassword(e.target.value)} maxLength={40} type="password" placeholder={t('games.okey.lockPassword', { defaultValue: 'Password to lock it (optional)' })} className="rounded-lg border border-white/10 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none" />
+          <input value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder={t('games.okey.tableName', { defaultValue: 'Table name (optional)' })} className="rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none" />
+          <input value={password} onChange={(e) => setPassword(e.target.value)} maxLength={40} type="password" placeholder={t('games.okey.lockPassword', { defaultValue: 'Password to lock it (optional)' })} className="rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-zinc-500 focus:outline-none" />
           <button type="button" disabled={busy} onClick={() => void create(false)} className="min-h-11 rounded-[10px] bg-white px-3 text-sm font-semibold text-black disabled:opacity-50">
             {password.trim() ? t('games.okey.openLocked', { defaultValue: 'Open locked table' }) : t('games.okey.openTable', { defaultValue: 'Open table' })}
           </button>
         </div>
       </section>
 
-      <section className="flex flex-col gap-2">
-        <h2 data-on-scene data-scene-pane="note" className="text-sm font-medium text-zinc-400">{t('games.okey.rooms', { defaultValue: 'Tables' })}</h2>
-        {isLoading ? <div data-scene-pane><PageRowsLoading rows={3} round className="py-2" /></div> : null}
+      <GameList title={t('games.okey.rooms', { defaultValue: 'Tables' })}>
+        {isLoading ? <PageRowsLoading rows={3} round className="py-2" /> : null}
         {tables.map((row) => <LobbyRow key={row.id} row={row} onOpen={(r) => setSearchParams({ table: r.id })} />)}
-        {isError && !data ? <div data-scene-pane><LoadFailed onRetry={refetch} /></div> : !isLoading && !tables.length ? <p data-scene-pane className="py-4 text-center text-sm text-zinc-400">{t('games.okey.noRooms', { defaultValue: 'No open tables' })}</p> : null}
-      </section>
+        {isError && !data ? <LoadFailed onRetry={refetch} /> : !isLoading && !tables.length ? <p className="py-4 text-center text-sm text-zinc-400">{t('games.okey.noRooms', { defaultValue: 'No open tables' })}</p> : null}
+      </GameList>
 
-      <details className="rounded-2xl bg-zinc-900 p-4 text-xs leading-relaxed text-zinc-400 ring-1 ring-white/[0.06]">
+      <details {...arcadePane} className="rounded-xl bg-zinc-900 p-4 text-xs leading-relaxed text-zinc-400">
         <summary className="cursor-pointer text-sm font-semibold text-white">{t('games.okey.rulesTitle', { defaultValue: 'How to play Okey 101' })}</summary>
         <p className="mt-2">{t('games.okey.rules1', { defaultValue: '106 tiles: red, yellow, blue and black 1 to 13 twice, plus two false jokers. The tile shown in the middle picks the okey: the next number in the same colour. The okey is wild; a false joker plays as the okey tile.' })}</p>
         <p className="mt-2">{t('games.okey.rules2', { defaultValue: 'On your turn draw from the pile or take the tile the player on your left just threw, then throw one. A taken tile must go on the table the same turn, or be put back.' })}</p>
@@ -562,7 +562,7 @@ export default function ArcadeOkeyPage() {
           offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
         }}
       />
-      <div className="mx-auto max-w-3xl px-3 pb-24 pt-6 sm:px-4">
+      <div className="mx-auto max-w-3xl px-4 pb-24 pt-6">
         <ArcadeHead back={tableId ? '/arcade/okey' : '/arcade'} title={t('games.okey.title', { defaultValue: 'Okey 101' })}
           line={t('games.okey.intro', { defaultValue: 'Four seats, friends or bots. Just for fun, no money.' })} />
         {tableId ? <TableView key={tableId} id={tableId} wallet={wallet} /> : <Lobby wallet={wallet} />}
