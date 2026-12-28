@@ -825,7 +825,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
       }
       if (data?.sameLanguage || out.trim() === draft) {
         const name = SUPPORTED_LANGUAGES.find(l => l.code === code)?.nativeName ?? code;
-        toast(`${_copy('copy.8fe147696fbf', { defaultValue: 'Translate' })} · ${name} ✓`);
+        toast(_copy('copy.d80d30a1c7fd', { defaultValue: 'Already in {{language}}', language: name }));
         return;
       }
       setMessage(out);

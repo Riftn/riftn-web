@@ -436,17 +436,22 @@ export function ImmersiveLiveChrome({
             ) : (
               <Users className="h-3 w-3 text-white/85" />
             )}
-            <span className="text-[11px] font-semibold text-white/90">
-              {t('liveAudience.hereCount', { formatted: compact(watching), defaultValue: '{{formatted}} here' })}
-            </span>
+            {/* Nobody counted yet (still connecting): no "0 here" for a room you are in. */}
+            {watching > 0 && (
+              <span className="text-[11px] font-semibold text-white/90">
+                {t('liveAudience.hereCount', { formatted: compact(watching), defaultValue: '{{formatted}} here' })}
+              </span>
+            )}
             <ChevronRight className="h-3 w-3 text-white/60" />
           </button>
         ) : null}
 
-        <span className={PILL}>
-          <img src={dehubCoin} alt="" className="h-[11px] w-[11px]" />
-          <span className="text-[11px] font-semibold text-white/90">{compact(giftTotal ?? 0)}</span>
-        </span>
+        {(giftTotal ?? 0) > 0 ? (
+          <span className={PILL}>
+            <img src={dehubCoin} alt="" className="h-[11px] w-[11px]" />
+            <span className="text-[11px] font-semibold text-white/90">{compact(giftTotal ?? 0)}</span>
+          </span>
+        ) : null}
 
         {isLive && tapCount != null ? <LikesChip count={tapCount} /> : null}
 

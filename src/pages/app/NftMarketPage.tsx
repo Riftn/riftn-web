@@ -16,6 +16,7 @@ import { useSearchParams } from 'react-router-dom';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Loader2 } from 'lucide-react';
+import Check from '@/components/ui/cut-icons/check';
 import Search from '@/components/ui/cut-icons/search';
 import { Input } from '@/components/ui/input';
 import { ChainChips, ChipRow, MarketChip } from '@/components/app/market/MarketChips';
@@ -706,7 +707,7 @@ export default function NftMarketPage({ embedded = false, controlSlot = null, se
                           collection={n.collectionName}
                           image={n.image}
                           chainId={sellChain}
-                          badge={picking ? (isPicked ? '✓' : null) : n.standard === 'erc1155' && n.balance !== '1' ? `×${formatCount(Number(n.balance))}` : null}
+                          badge={picking ? (isPicked ? <Check size={12} /> : null) : n.standard === 'erc1155' && n.balance !== '1' ? `×${formatCount(Number(n.balance))}` : null}
                           price={picking ? null : offerOn.get(`${n.contract.toLowerCase()}:${n.tokenId}`) ?? null}
                           priceLabel={t('nftMarket.bestOffer', { defaultValue: 'Best offer' })}
                           onClick={() => (picking ? togglePick(target) : setOpen(target))}

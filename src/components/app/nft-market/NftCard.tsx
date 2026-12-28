@@ -5,7 +5,7 @@ import { ppvTokenLabel } from '@/lib/token-label';
  * One NFT tile in the market grid: the art, its name, and the price when it
  * is listed. Square art so a row of mixed collections lines up.
  */
-import { useContext, useState } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { formatUnits } from 'ethers';
 import { AskTag } from '@/components/app/market/AskTag';
@@ -109,7 +109,7 @@ export function NftCard({
   chainId: number;
   price?: { amount: string; decimals: number; symbol: string } | null;
   priceLabel?: string;
-  badge?: string | null;
+  badge?: ReactNode;
   /** Asking price on the art, when the card marks one of yours as for sale. */
   ask?: { amount: string; decimals: number; symbol: string } | null;
   onClick: () => void;

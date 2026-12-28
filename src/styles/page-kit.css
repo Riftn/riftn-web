@@ -135,7 +135,7 @@ html[data-theme] [data-kit-chip][data-active='true']:not(#_):not(#_) {
 }
 html[data-theme] [data-kit-chip][data-active='true'] img { filter: none; }
 html[data-theme='minimal'] [data-kit-chip]:not([data-active='true']):not(#_):not(#_) { box-shadow: inset 0 0 0 1px var(--kit-hairline); }
-[data-kit-chip-count] { opacity: 0.6; font-variant-numeric: tabular-nums; }
+[data-kit-chip-count] { opacity: 0.8; font-variant-numeric: tabular-nums; }
 
 html[data-theme] [data-kit-button]:not(#_):not(#_) {
   display: inline-flex;

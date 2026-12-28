@@ -490,7 +490,7 @@ function ThreadReorder({
                 {index + 1}
               </span>
               <p className="flex-1 min-w-0 text-zinc-200 text-sm leading-snug line-clamp-2 break-words">
-                {entry.text?.trim() || (entry.imageUrl ? '🖼' : '…')}
+                {entry.text?.trim() || (entry.imageUrl ? t('chatSearch.photo', { defaultValue: 'Photo' }) : '…')}
               </p>
               <div className="flex items-center flex-shrink-0">
                 <button

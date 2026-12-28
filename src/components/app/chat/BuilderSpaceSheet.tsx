@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { askConfirm } from '@/lib/ask';
+import AppsIcon from '@/components/ui/cut-icons/apps';
 import ArcadeIcon from '@/components/ui/cut-icons/arcade';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -126,7 +127,7 @@ export function BuilderSpaceSheet({ open, onOpenChange }: { open: boolean; onOpe
               return (
                 <li key={project.id} data-builder-space-row className="flex items-center gap-3 py-3">
                   <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white/[0.06] text-xl">
-                    {project.emoji || '✨'}
+                    {project.emoji || <AppsIcon size={20} />}
                   </span>
                   <div className="min-w-0 flex-1">
                     <Link

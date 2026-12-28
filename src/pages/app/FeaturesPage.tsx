@@ -1678,7 +1678,7 @@ function BuildBoard() {
                 {TabIcon && <TabIcon aria-hidden="true" className="w-3.5 h-3.5 shrink-0 max-[399px]:hidden" />}
                 <span>{label}</span>
                 {count > 0 && (
-                  <span className="shrink-0 text-xs leading-4 opacity-60">
+                  <span className="shrink-0 text-xs leading-4 opacity-80">
                     {formatCount(count)}
                   </span>
                 )}
@@ -1766,7 +1766,7 @@ function BuildBoard() {
                     >
                       <span className="relative z-10">{_copy("copy.2ab63e6ced90", { defaultValue: "Not feasible" })}</span>
                       {notFeasibleCount > 0 && (
-                        <span className="relative z-10 text-xs leading-4 opacity-60">
+                        <span className="relative z-10 text-xs leading-4 opacity-80">
                           {formatCount(notFeasibleCount)}
                         </span>
                       )}

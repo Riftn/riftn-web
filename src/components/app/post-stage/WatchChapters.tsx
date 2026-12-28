@@ -45,7 +45,7 @@ export default function WatchChapters({ video, player, auto = true }: { video: V
               className={`flex items-end rounded-xl bg-white/5 p-2 group-hover:ring-1 group-aria-[current=true]:ring-2 ring-current ring-offset-2 ring-offset-transparent ${video.storyboard ? 'aspect-video' : ''}`}
               style={video.storyboard ? tile(video.storyboard, start) : undefined}
             >
-              <bdi className="rounded bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white tabular-nums">{formatTimestamp(start)}</bdi>
+              <bdi data-on-media className="rounded bg-black/80 px-1.5 py-0.5 text-xs font-semibold text-white tabular-nums">{formatTimestamp(start)}</bdi>
             </span>
             <span className="mt-1.5 line-clamp-2 break-words text-sm font-medium">{title}</span>
           </button>
