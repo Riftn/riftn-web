@@ -14,10 +14,6 @@ const AgeCheckSteps = lazy(() => import('./age-check/AgeCheckSteps'));
 interface MatureAgeSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** They had mature content on before this was asked for. */
-  returning?: boolean;
-  /** The question was answered, whichever way. */
-  onAnswered?: () => void;
 }
 
 /**
@@ -31,8 +27,8 @@ interface MatureAgeSheetProps {
  * The first time, the server also wants to see an adult: the sheet turns into
  * the age check, and mature content comes on when that passes.
  */
-export function MatureAgeSheet({ open, onOpenChange, returning = false, onAnswered }: MatureAgeSheetProps) {
-  const { turnOnMatureContent, turnOffMatureContent, isSaving } = useMatureContent();
+export function MatureAgeSheet({ open, onOpenChange }: MatureAgeSheetProps) {
+  const { turnOnMatureContent, isSaving } = useMatureContent();
   const [savedDate, setSavedDate] = useState<unknown>(undefined);
   const { pushImmediate } = useSyncedPreference<unknown>(BIRTH_DATE_PREF, savedDate, setSavedDate, undefined);
   const [working, setWorking] = useState(false);
@@ -49,7 +45,6 @@ export function MatureAgeSheet({ open, onOpenChange, returning = false, onAnswer
       setUnproven(iso);
       return;
     }
-    onAnswered?.();
     onOpenChange(false);
   };
 
@@ -70,21 +65,14 @@ export function MatureAgeSheet({ open, onOpenChange, returning = false, onAnswer
     }
   };
 
-  const keepOff = () => {
-    if (returning) turnOffMatureContent();
-    onAnswered?.();
-    onOpenChange(false);
-  };
-
   return (
     <MatureAgeSheetView
       open={open}
       onOpenChange={onOpenChange}
       saved={saved}
-      returning={returning}
       busy={working || isSaving}
       onConfirm={(birth) => void confirm(birth)}
-      onKeepOff={keepOff}
+      onKeepOff={() => onOpenChange(false)}
       ageCheck={unproven && (
         <Suspense fallback={null}>
           <AgeCheckSteps onPassed={() => void turnOn(unproven).catch(() => setUnproven(null))} onClose={() => onOpenChange(false)} />
@@ -99,7 +87,6 @@ interface MatureAgeSheetViewProps {
   onOpenChange: (open: boolean) => void;
   /** The date of birth the account already has. */
   saved: BirthDate | null;
-  returning?: boolean;
   busy?: boolean;
   onConfirm: (birth: BirthDate) => void;
   onKeepOff: () => void;
@@ -108,7 +95,7 @@ interface MatureAgeSheetViewProps {
 }
 
 /** What it looks like. Drawer on phone widths, dialog on desktop. */
-export function MatureAgeSheetView({ open, onOpenChange, saved, returning = false, busy = false, onConfirm, onKeepOff, ageCheck }: MatureAgeSheetViewProps) {
+export function MatureAgeSheetView({ open, onOpenChange, saved, busy = false, onConfirm, onKeepOff, ageCheck }: MatureAgeSheetViewProps) {
   const { t, i18n } = useTranslation();
   const isMobile = useIsMobile();
   const [draft, setDraft] = useState(EMPTY_BIRTH);
@@ -126,8 +113,6 @@ export function MatureAgeSheetView({ open, onOpenChange, saved, returning = fals
     : t('matureAge.title', 'When were you born?');
   const body = underAge
     ? t('matureAge.tooYoung', { defaultValue: 'You need to be {{age}} or older to see mature content.', age: ADULT_AGE })
-    : returning
-    ? t('matureAge.returning', { defaultValue: 'Mature content is only for people {{age}} and over. Confirm your age to keep seeing it.', age: ADULT_AGE })
     : t('matureAge.body', { defaultValue: 'Mature content is only for people {{age}} and over. Your birthday stays private.', age: ADULT_AGE });
 
   const content = ageCheck || (

@@ -107,7 +107,7 @@ export interface DeHubUser {
   bannedAt?: string | null;
   /** This viewer asked to be served mature posts in the public feeds. */
   showMatureContent?: boolean;
-  /** Had mature content on before a date of birth was asked for: ask once. Own account only. */
+  /** Had mature content on before a date of birth was needed, and it is coming back on. Own account only. */
   matureAgeAsk?: boolean;
   defaultProfileView?: 'grid' | 'list';
   profileViewOthers?: 'grid' | 'list' | 'owner';

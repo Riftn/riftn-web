@@ -7,13 +7,12 @@ const mocks = vi.hoisted(() => ({
   saved: undefined as unknown,
   push: vi.fn().mockResolvedValue(undefined),
   turnOn: vi.fn().mockResolvedValue(undefined),
-  turnOff: vi.fn(),
 }));
 vi.mock('@/hooks/use-mobile', () => ({ useIsMobile: () => false }));
 vi.mock('@/components/app/age-check/AgeCheckSteps', () => ({ default: ({ onPassed }: { onPassed: () => void }) => <button onClick={onPassed}>face ok</button> }));
 vi.mock('@/hooks/use-mature-content', async (original) => ({
   needsAgeCheck: (await original<typeof import('@/hooks/use-mature-content')>()).needsAgeCheck,
-  useMatureContent: () => ({ turnOnMatureContent: mocks.turnOn, turnOffMatureContent: mocks.turnOff, isSaving: false }),
+  useMatureContent: () => ({ turnOnMatureContent: mocks.turnOn, isSaving: false }),
 }));
 vi.mock('@/contexts/UserPreferencesContext', async () => {
   const { useEffect } = await import('react');
@@ -84,14 +83,6 @@ it('asks for the age check when the server wants one, then turns it on', async (
   fireEvent.click(passed);
   await waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
   expect(mocks.turnOn).toHaveBeenCalledTimes(2);
-});
-
-it('lets someone who had it on keep it off', () => {
-  const onAnswered = vi.fn();
-  render(<MatureAgeSheet open returning onAnswered={onAnswered} onOpenChange={vi.fn()} />);
-  fireEvent.click(screen.getByRole('button', { name: 'Keep it off' }));
-  expect(mocks.turnOff).toHaveBeenCalled();
-  expect(onAnswered).toHaveBeenCalled();
 });
 
 it('reads dates strictly', () => {
