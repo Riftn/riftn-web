@@ -898,7 +898,7 @@ function QuoteSheet({ text, book, slug, no, onClose }: { text: string | null; bo
             <button type="button" data-kit-button="quiet" className="!h-[42px] flex-1" onClick={async () => { try { await navigator.clipboard.writeText(body); toast.success(tx('quoteCopied')); } catch { toast.error(tx('errGeneric')); } }}>{tx('copy')}</button>
             <button type="button" data-kit-button="primary" className="!h-[42px] flex-1" onClick={async () => {
               try { if (navigator.share) await navigator.share({ text: body, url }); else { await navigator.clipboard.writeText(body); toast.success(tx('quoteCopied')); } } catch { /* closed */ }
-            }}><Share2 className="mr-1.5 h-4 w-4" />{tx('shareQuote')}</button>
+            }}><Share2 className="h-4 w-4" />{tx('shareQuote')}</button>
           </div>
         </>
       ) : null}

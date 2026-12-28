@@ -12,6 +12,8 @@ const files = readdirSync(SRC, { recursive: true, encoding: 'utf8' })
 const BARE = new Set([
   'components/app/BadgeIcon.tsx',
   'components/app/NameBadge.tsx',
+  'components/app/NameBadgeStill.tsx',
+  'components/premium/PremiumArt.tsx',
   'components/premium/PremiumMark.tsx',
   'components/premium/PremiumNote.tsx',
   'components/premium/NameBadgePicker.tsx',
@@ -41,7 +43,7 @@ function rowAround(node: ts.Node): string {
 
 describe('badges beside names', () => {
   it('are drawn by NameBadge or BadgedName, never by a page of its own', () => {
-    const own = files.filter(({ name, text }) => !BARE.has(name) && /<(?:BadgeIcon|PremiumTick|PremiumMark)\b/.test(text)).map(({ name }) => name);
+    const own = files.filter(({ name, text }) => !BARE.has(name) && /<(?:BadgeIcon|PremiumTick|PremiumCrown|PremiumArt|PremiumMark)\b/.test(text)).map(({ name }) => name);
     expect(own, 'Use NameBadge (or BadgedName) from components/app').toEqual([]);
   });
 

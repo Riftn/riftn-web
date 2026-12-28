@@ -307,7 +307,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                   <button
                     aria-label={t('postOptions.share')}
                     onClick={() => setShowShareDrawer(true)}
-                    className="p-2 rounded-xl bg-white/[0.06] text-zinc-400 hover:text-white hover:bg-white/[0.1] transition-colors"
+                    className="-me-2 p-2 text-zinc-400 transition-colors hover:text-white"
                   >
                     <Share2 className="w-4 h-4" />
                   </button>

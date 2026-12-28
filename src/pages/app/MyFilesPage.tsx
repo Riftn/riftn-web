@@ -561,7 +561,7 @@ export default function MyFilesPage() {
       >
         <div data-files-delete-confirm className="mt-2 flex flex-col gap-2">
           <button type="button" data-kit-button="primary" className="w-full" onClick={() => void confirmErase('erase')}>
-            <Trash2 className="mr-2 h-4 w-4" />{tx('deleteForGood')}
+            <Trash2 className="h-4 w-4" />{tx('deleteForGood')}
           </button>
           {confirmDel && !confirmDel.fromTrash ? (
             <button type="button" data-kit-button="quiet" className="w-full" onClick={() => void confirmErase('trash')}>{tx('trashInstead')}</button>

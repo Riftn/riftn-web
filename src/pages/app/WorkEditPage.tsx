@@ -94,7 +94,7 @@ export default function WorkEditPage() {
             : t('work.statusNotEditable', { status: t(statusLabelKey(job.status)) })}
         action={!walletAddress
           ? <KitButton onClick={() => openLoginModal()}>{t('work.signIn')}</KitButton>
-          : <KitButton variant="quiet" onClick={() => navigate(bountyPath(job))}>{t('work.backToBounty')}</KitButton>}
+          : <KitButton onClick={() => navigate(bountyPath(job))}>{t('work.backToBounty')}</KitButton>}
       />,
     );
   }

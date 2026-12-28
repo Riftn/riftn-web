@@ -29,6 +29,7 @@ export function OkeyTile({
   const Tag = onClick ? 'button' : 'span';
   return (
     <Tag
+      data-own-ink
       type={onClick ? 'button' : undefined}
       onClick={onClick}
       aria-label={label ?? (face.falseJoker ? 'False joker' : `${['Red', 'Yellow', 'Blue', 'Black'][face.c]} ${face.n}`)}

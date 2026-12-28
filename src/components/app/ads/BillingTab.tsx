@@ -52,7 +52,7 @@ export function BillingTab() {
             </p>
           </div>
           <KitButton onClick={() => setTopUpOpen(true)}>
-            <Plus className="w-4 h-4 mr-1.5" /> {t('ads.addToBalance', 'Add to your ads')}
+            <Plus className="w-4 h-4" /> {t('ads.addToBalance', 'Add to your ads')}
           </KitButton>
         </div>
       </div>

@@ -25,7 +25,7 @@
  */
 
 import { getPremiumAmong } from '@/lib/api/dehub/premium';
-import { PREMIUM_TICK_URL } from '@/lib/name-badge-layout';
+import { premiumMarkUrl, type PremiumLook } from '@/lib/name-badge-layout';
 import { useQuery } from '@tanstack/react-query';
 import { getAccountInfo, getAccountSummaries, getAccountSummariesMixed, type AccountSummary } from '@/lib/api/dehub/users';
 import {
@@ -147,14 +147,14 @@ export async function badgeUrls(addresses: string[]): Promise<Record<string, str
   if (!addresses.length) return {};
   // Both at once, and without the window above: this is asked while a page is
   // starting, when a timer or a second round stands behind all of its drawing.
-  const [ticks, accounts] = await Promise.all([
-    getPremiumAmong(addresses).catch(() => []),
+  const [looks, accounts] = await Promise.all([
+    getPremiumAmong(addresses).catch(() => new Map<string, PremiumLook>()),
     getAccountSummaries(addresses).catch(() => []),
   ]);
-  const ticked = new Set(ticks.map((address) => address.toLowerCase()));
   const known = new Map(accounts.map((account) => [account.address.toLowerCase(), toResolved(account)] as const));
   const found = addresses.map((address) => {
-    if (ticked.has(address.toLowerCase())) return [address, PREMIUM_TICK_URL] as const;
+    const look = looks.get(address.toLowerCase());
+    if (look) return [address, premiumMarkUrl(look)] as const;
     const badge = known.get(address.toLowerCase());
     return [address, badge && !badge.hideBadgeAndBalance ? getBadgeUrl(badge.badgeBalance, badge.username, { scale: activeBadgeScale(), lock: badge.badgeLock }) : null] as const;
   });

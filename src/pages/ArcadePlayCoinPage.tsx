@@ -28,7 +28,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatCount } from '@/lib/format-count';
 import {
-  SILLY_UPGRADES, playCoinArtUrl, playCoinMine, playCoinSend, playCoinState, playCoinUpgrade,
+  SILLY_UPGRADES, playCoinArtUrl, playCoinMine, playCoinSend, playCoinState, playCoinTitle, playCoinUpgrade,
   type GamePlayer, type PlayCoinState, type SillyMe, type SillyUpgradeKind,
 } from '@/lib/api/dehub/games';
 import { personName, personHandle, initialOf } from '@/lib/person-name';
@@ -418,7 +418,7 @@ export default function ArcadePlayCoinPage() {
     retry: false,
   });
   const coin = data?.coin;
-  const title = coin ? `${coin.name} (${coin.symbol})` : symbol;
+  const title = coin ? playCoinTitle(coin) : symbol;
   const pageUrl = `https://riftn.com/arcade/playcoins/${symbol}`;
 
   return (

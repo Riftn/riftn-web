@@ -24,7 +24,7 @@ import Send from "@/components/ui/cut-icons/send";
 
 function Tag({ icon, label }: { icon: React.ReactNode; label: string }) {
   return (
-    <div className="flex max-w-full items-center gap-1.5 [&>svg]:shrink-0 bg-white/5 border border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-zinc-300">
+    <div className="flex max-w-full items-center gap-1.5 text-[13px] text-zinc-300 [&>svg]:shrink-0">
       {icon}
       {label}
     </div>
@@ -162,7 +162,7 @@ export function RiftnRoles() {
           <h2 id="career-title" className="mb-4 text-xl font-bold text-white">
             {role === 'bdm' ? t('careers.bdmTitle') : t('careers.ambassadorTitle')}
           </h2>
-          <div className="flex flex-wrap gap-2 mb-4">
+          <div className="mb-4 flex flex-wrap gap-x-4 gap-y-2">
             <Tag icon={<DollarSign className="w-3.5 h-3.5" />} label={role === 'bdm' ? t('careers.negotiableSalaryOTE') : t('careers.negotiableMonthly')} />
             <Tag icon={<Clock className="w-3.5 h-3.5" />} label={t('careers.flexibleHoursTag')} />
             <Tag icon={<MapPin className="w-3.5 h-3.5" />} label={t('careers.fullyRemoteTag')} />
@@ -177,12 +177,12 @@ export function RiftnRoles() {
             >
               {bdmFormOpen ? (
                 <>
-                  <ChevronUp className="w-4 h-4 mr-2" />
+                  <ChevronUp className="w-4 h-4" />
                   {t('careers.closeApplication')}
                 </>
               ) : (
                 <>
-                  <Briefcase className="w-4 h-4 mr-2" />
+                  <Briefcase className="w-4 h-4" />
                   {t('careers.applyBDM')}
                 </>
               )}
@@ -193,9 +193,9 @@ export function RiftnRoles() {
               variant="glass"
               className="w-full rounded-xl font-semibold h-auto min-h-11 whitespace-normal mb-2"
             >
-              <Users className="w-4 h-4 mr-2" />
+              <Users className="w-4 h-4" />
               {t('careers.applyAmbassador')}
-              <ExternalLink className="w-3.5 h-3.5 ml-2 opacity-50" />
+              <ExternalLink className="w-3.5 h-3.5 opacity-50" />
             </Button>
           )}
 

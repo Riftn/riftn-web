@@ -412,8 +412,8 @@ export function RealtimeChatPanel({
       onClick={onClick}
     >
       <div className="flex items-center gap-1.5 mb-2">
-        <Icon className="w-3.5 h-3.5 text-zinc-400" />
-        <span className="text-xs font-semibold text-white">{title}</span>
+        {onPage ? null : <Icon className="w-3.5 h-3.5 text-zinc-400" />}
+        <span className={cn('font-semibold text-white', onPage ? 'text-sm' : 'text-xs')}>{title}</span>
         {subtitle && (
           <span className="text-[11px] text-zinc-500 truncate">· {subtitle}</span>
         )}

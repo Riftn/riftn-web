@@ -102,7 +102,7 @@ export default function WorkJobDetailPage() {
         {isError ? <LoadFailed onRetry={refetch} size="section" /> : <PageEmpty
           icon="bounties"
           title={t('work.bountyNotFound')}
-          action={<KitButton variant="quiet" onClick={() => navigate('/work')}>{t('work.backToBounties')}</KitButton>}
+          action={<KitButton onClick={() => navigate('/work')}>{t('work.backToBounties')}</KitButton>}
         />}
       </PageBody>
     </div>

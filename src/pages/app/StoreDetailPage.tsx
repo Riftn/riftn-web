@@ -120,7 +120,7 @@ export default function StoreDetailPage() {
           <PageEmpty
             icon="stores"
             title={t('stores.storeNotFound')}
-            action={<KitButton variant="quiet" data-swipe-back onClick={() => navigate(-1)}>{t('common.goBack')}</KitButton>}
+            action={<KitButton data-swipe-back onClick={() => navigate(-1)}>{t('common.goBack')}</KitButton>}
           />
         </ShowPage>
       </div>
@@ -190,7 +190,7 @@ export default function StoreDetailPage() {
             {categoryGroups.map(group => (
               <ShowShelf key={group.category} title={t(CATEGORY_KEYS[group.category] ?? 'stores.catOther')}>
                 {group.items.map((listing: any) => (
-                  <StoreListingCard key={listing.id} listing={listing} onClick={() => setSelectedListing(listing)} />
+                  <StoreListingCard key={listing.id} inStore listing={listing} onClick={() => setSelectedListing(listing)} />
                 ))}
               </ShowShelf>
             ))}
@@ -200,6 +200,7 @@ export default function StoreDetailPage() {
             {listings.map((listing: any) => (
               <StoreListingCard
                 key={listing.id}
+                inStore
                 listing={listing}
                 onClick={() => setSelectedListing(listing)}
               />

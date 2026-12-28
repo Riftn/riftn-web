@@ -37,7 +37,7 @@ import { SongHeart } from './SongHeart';
 import './immersive-music.css';
 import { LoadFailed } from '@/components/app/LoadFailed';
 
-export type ImmersiveMusicTab = 'all' | 'tracks' | 'videos' | 'radio' | 'stages';
+export type ImmersiveMusicTab = 'all' | 'talks' | 'tracks' | 'videos' | 'radio' | 'stages';
 export type SongChartSort = 'trending' | 'popular' | 'new';
 
 /** Songs under the phone deck before "See all". */
@@ -47,7 +47,7 @@ interface Chart<S> { items: VideoItem[]; isLoading: boolean; /** Given only when
 
 interface RankedSong { id: string; artist?: string; item: VideoItem; rank: number | null }
 
-export function ImmersiveMusic({ tab, onTab, tabs, songs, videos, stations, radio, stages, moreVideos }: {
+export function ImmersiveMusic({ tab, onTab, tabs, songs, videos, stations, radio, stages, talks, stagesOn, moreVideos }: {
   tab: ImmersiveMusicTab;
   onTab: (tab: ImmersiveMusicTab) => void;
   tabs: { value: ImmersiveMusicTab; label: string }[];
@@ -57,6 +57,9 @@ export function ImmersiveMusic({ tab, onTab, tabs, songs, videos, stations, radi
   /** The whole Radio and Stages tabs, and every music video under its chart. */
   radio: ReactNode;
   stages: ReactNode;
+  talks: ReactNode;
+  /** A stage is live or coming up: only then do they show on All. */
+  stagesOn: boolean;
   moreVideos: ReactNode;
 }) {
   const { t } = useTranslation();
@@ -182,11 +185,12 @@ export function ImmersiveMusic({ tab, onTab, tabs, songs, videos, stations, radi
             {stations.slice(0, 14).map(station => <StationTile key={station.stationuuid} station={station} />)}
           </div>
         </section>}
-        {stages}
+        {stagesOn && stages}
       </>}
       {tab === 'videos' && <VideosTab videos={videos} views={views} more={moreVideos} />}
       {tab === 'radio' && radio}
       {tab === 'stages' && stages}
+      {tab === 'talks' && talks}
     </div>
   );
 }

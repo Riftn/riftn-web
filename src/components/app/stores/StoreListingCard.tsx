@@ -21,9 +21,11 @@ import './store-front.css';
 interface StoreListingCardProps {
   listing: any;
   onClick: () => void;
+  /** On the store's own page, where every item is its own. */
+  inStore?: boolean;
 }
 
-export const StoreListingCard = memo(walledRow(function StoreListingCard({ listing, onClick }: StoreListingCardProps) {
+export const StoreListingCard = memo(walledRow(function StoreListingCard({ listing, onClick, inStore }: StoreListingCardProps) {
   const { t } = useTranslation();
   const images = (listing.images as string[]) || [];
   const firstImage = images[0];
@@ -57,7 +59,7 @@ export const StoreListingCard = memo(walledRow(function StoreListingCard({ listi
       </div>
       <div className="show-tile-words">
         <h3 className="show-name">{listing.title}</h3>
-        <p className="show-muted">{storeName}</p>
+        {inStore ? null : <p className="show-muted">{storeName}</p>}
         <p className="store-tile-price">
           <b>{from && `${t('stores.fromPrice', { defaultValue: 'From' })} `}{usdText(usd)}</b>
           {dhbPrice > 0 && <span><img src={dehubCoin} alt={tokenLabel()} />{formatCount(Math.ceil(usd / dhbPrice))}</span>}
