@@ -113,9 +113,7 @@ function InviteRow({ link, communityId }: { link: CommunityInviteLink; community
         isActive ? 'hover:bg-white/[0.06]' : 'opacity-50'
       }`}
     >
-      <div className="w-9 h-9 rounded-full bg-white/[0.08] flex items-center justify-center flex-shrink-0">
-        <Link2 className="w-4 h-4 text-zinc-500" />
-      </div>
+      <Link2 className="h-5 w-5 shrink-0 text-zinc-400" />
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 min-w-0">

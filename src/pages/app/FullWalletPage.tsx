@@ -495,6 +495,7 @@ export default function FullWalletPage() {
             <CollectedNfts
               address={walletAddress}
               own
+              inPane
               showSwitch={!isBanned}
               quickRemove={!isBanned}
             />
@@ -503,10 +504,10 @@ export default function FullWalletPage() {
       ) : null}
         {/* Moved from the old Command page so nothing is lost. */}
         {isBanned ? <WalletRecoveryTools /> : (
-          <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <>
             <RecentTransactions />
             <SubscriptionsSummary />
-          </div>
+          </>
         )}
       </div>
       </PageBody>

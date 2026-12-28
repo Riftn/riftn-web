@@ -1,3 +1,4 @@
+import { StatusWord } from '@/components/app/StatusWord';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { AppState } from '@/components/app/AppState';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -63,19 +64,15 @@ export function useMySupportTickets(enabled: boolean) {
   });
 }
 
-function StatusPill({ status }: { status: string }) {
+function TicketStatus({ status }: { status: string }) {
   const { t } = useTranslation();
   const open = isTicketOpen(status);
   const Icon = status === 'resolved' ? CheckCircle2 : open ? Clock : AlertCircle;
   return (
-    <span
-      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] border shrink-0 ${
-        open ? 'border-white/30 text-white' : 'border-white/10 text-white/50'
-      }`}
-    >
+    <StatusWord className={open ? 'text-white' : ''}>
       <Icon className="w-3 h-3" />
       {t(`support.status.${status}`)}
-    </span>
+    </StatusWord>
   );
 }
 
@@ -101,13 +98,13 @@ function TicketRow({ ticket }: { ticket: SupportTicket }) {
             {ticket.ref} · {t(`support.category.${ticket.category}`)}
           </p>
         </div>
-        <StatusPill status={ticket.status} />
+        <TicketStatus status={ticket.status} />
       </div>
 
       {/* The only thing on a ticket written for the reporter to read. A row
           without one is just a line; a row with one is the answer. */}
       {ticket.resolution && (
-        <p className="text-xs text-white/70 border-l-2 border-white/20 pl-2">{ticket.resolution}</p>
+        <p className="text-xs text-white/70">{ticket.resolution}</p>
       )}
 
       <p className="text-[11px] text-white/35">

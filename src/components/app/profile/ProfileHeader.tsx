@@ -706,7 +706,7 @@ export function ProfileHeader({
                     <Button 
                       size="sm" 
                       variant="outline"
-                      className="rounded-xl border-green-500/50 text-green-400 gap-2 cursor-default"
+                      className="rounded-xl gap-2 cursor-default"
                       disabled
                     >
                       <Star className="w-4 h-4" />{_copy("copy.25c4797cdc7f", { defaultValue: "Subscribed" })}</Button>

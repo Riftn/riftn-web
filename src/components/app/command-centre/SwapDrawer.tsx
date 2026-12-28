@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { ArrowDownUp, Loader2, AlertTriangle } from "lucide-react";
+import Check from "@/components/ui/cut-icons/check";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 
 import Send from "@/components/ui/cut-icons/send";
@@ -211,9 +212,7 @@ export function SwapDrawer({ open, onOpenChange }: SwapDrawerProps) {
 
           {step === 'success' && (
             <div className="flex flex-col items-center gap-3 py-6">
-              <div className="w-12 h-12 rounded-full bg-emerald-500/20 flex items-center justify-center">
-                <ArrowDownUp className="w-6 h-6 text-emerald-400" />
-              </div>
+              <Check className="h-8 w-8 text-white" />
               <p className="text-sm text-white font-medium">{t('buyCoins.swapSuccess.title')}</p>
               <p className="text-xs text-white/40">
                 <Trans
@@ -247,9 +246,7 @@ export function SwapDrawer({ open, onOpenChange }: SwapDrawerProps) {
 
           {step === 'error' && (
             <div className="flex flex-col items-center gap-3 py-6">
-              <div className="w-12 h-12 rounded-full bg-red-500/20 flex items-center justify-center">
-                <AlertTriangle className="w-6 h-6 text-red-400" />
-              </div>
+              <AlertTriangle className="h-8 w-8 text-red-300" />
               <p className="text-sm text-white font-medium">{_copy("copy.260173dad335", { defaultValue: "Swap failed" })}</p>
               <p className="text-xs text-white/40 text-center max-w-[260px]">{errorMsg}</p>
               <Button variant="glass" className="w-full rounded-xl mt-2" onClick={() => setStep('input')}>{_copy("copy.df0fe9e00d35", { defaultValue: "Try again" })}</Button>

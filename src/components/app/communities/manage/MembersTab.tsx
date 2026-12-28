@@ -1,3 +1,4 @@
+import { StatusWord } from '@/components/app/StatusWord';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 /**
  * MembersTab
@@ -194,9 +195,7 @@ function MemberRow({
             </span>
           )}
           {isMuted && (
-            <span className="text-xs text-amber-400 px-1.5 py-0.5 rounded-full bg-amber-500/10 flex-shrink-0">
-              {t('communities.manage.mutedChip', { defaultValue: 'Muted' })}
-            </span>
+            <StatusWord tone="wait">{t('communities.manage.mutedChip', { defaultValue: 'Muted' })}</StatusWord>
           )}
         </div>
         <span className="text-zinc-500 text-xs truncate block">

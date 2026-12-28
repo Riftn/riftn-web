@@ -772,7 +772,7 @@ function BuyCoinsCheckout() {
                 )
               : purchaseHistory.filter(tx => tx.status === 'completed');
             return filtered.length === 0 ? (
-              <AppState icon="search" title={_copy("copy.aef28cd815ed", { defaultValue: "No matching transactions" })} description={_copy("copy.d9be081cbe4e", { defaultValue: "Try a different wallet address." })} kind="search-empty" size="compact" />
+              <AppState icon="search" title={_copy("copy.aef28cd815ed", { defaultValue: "No matching transactions" })} kind="search-empty" size="compact" />
             ) : (
                 <div
                   ref={purchaseListRef}

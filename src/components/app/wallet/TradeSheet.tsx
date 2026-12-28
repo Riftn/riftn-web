@@ -1,3 +1,4 @@
+import { StatusNote } from "@/components/app/StatusNote";
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
 import { useEffect, useState } from 'react';
@@ -361,7 +362,7 @@ function TradeSheetMarket({ open, onOpenChange, tokens }: TradeSheetProps) {
         </div>}
 
         {step === 'done' && result && <div className="space-y-4 text-center py-2">
-          <div className="mx-auto w-12 h-12 rounded-full bg-white/10 flex items-center justify-center"><Check className="w-6 h-6 text-white" /></div>
+          <Check className="mx-auto h-8 w-8 text-white" />
           <p className="text-white font-semibold">{result.route === 'list'
             ? t('easyTrade.doneList', { amount: formatSize(Number(result.amount)), price: formatPrice(result.price) })
             : t('easyTrade.doneInstant', { amount: formatSize(Number(result.amount)) })}</p>
@@ -372,7 +373,7 @@ function TradeSheetMarket({ open, onOpenChange, tokens }: TradeSheetProps) {
           </div>
         </div>}
 
-        {error && <div role="alert" className="rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2.5 text-xs text-red-200">{error}</div>}
+        {error && <StatusNote tone="error" role="alert">{error}</StatusNote>}
       </div>
     </DrawerContent>
   </Drawer>;

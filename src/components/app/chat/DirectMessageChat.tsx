@@ -116,6 +116,7 @@ import { formatAttachmentSize, getAttachmentLabel, isAllowedAttachment } from '@
 import { GroupSettingsDrawer } from './GroupSettingsDrawer';
 import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
 import { AppState } from '@/components/app/AppState';
+import { LoadFailed } from '@/components/app/LoadFailed';
 import { dismissReadMessageNotifications } from '@/lib/web-push';
 import { DmTipDialog } from './DmTipDialog';
 import { DmPollDialog } from './DmPollDialog';
@@ -4207,11 +4208,8 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       {isLoading ? (
         <ThreadLoading />
       ) : messagesError ? (
-        <div className="flex-1 flex flex-col items-center justify-center text-center px-4">
-          <AlertCircle className="w-12 h-12 text-zinc-500 mb-3" />
-          <p className="text-zinc-300 mb-2">{_copy("copy.eeaaa7b4d5d7", { defaultValue: "Couldn't load messages" })}</p>
-          <Button variant="glass" size="sm" onClick={() => refetchMessages()}>
-            <RefreshCw className="w-3 h-3 mr-2" />{_copy("copy.df0fe9e00d35", { defaultValue: "Try again" })}</Button>
+        <div data-empty-panes className="flex flex-1 items-center justify-center px-4">
+          <LoadFailed onRetry={() => refetchMessages()} size="section" />
         </div>
       ) : (
         <div className="relative isolate flex-1 min-h-0 flex flex-col">
@@ -4473,12 +4471,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
       {/* DM Gated Banner */}
       {dmGateChecked && dmGated && (
         <div className="absolute inset-0 bg-zinc-900/95 backdrop-blur-sm flex items-center justify-center z-20 rounded-lg">
-          <div className="text-center px-6">
-            <ShieldBan className="w-12 h-12 text-zinc-500 mx-auto mb-3" />
-            <p className="text-white font-semibold text-base">
-              {tr('dm.planRestricted')}
-            </p>
-          </div>
+          <AppState icon="lock" title={tr('dm.planRestricted')} size="section" />
         </div>
       )}
       <FullscreenImageViewerLazy

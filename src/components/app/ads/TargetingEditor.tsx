@@ -138,7 +138,7 @@ export function TargetingEditor({ value, onChange }: TargetingEditorProps) {
       </label>
       {/* Live estimate */}
       <div className="rounded-2xl border border-foreground/10 bg-foreground/[0.03] p-4 flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-foreground/10 flex items-center justify-center shrink-0">
+        <div className="flex size-6 shrink-0 items-center justify-center">
           {estimating ? (
             <Loader2 className="w-5 h-5 text-foreground/70 animate-spin" />
           ) : (

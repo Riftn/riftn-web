@@ -336,7 +336,7 @@ export function GroupSettingsDrawer({ open, onOpenChange, groupId, onLeft, onUpd
                                   size="sm"
                                   onClick={() => handleAddMember(addr)}
                                   disabled={isAddingMember}
-                                  className="h-6 text-xs text-emerald-400 hover:text-emerald-300 gap-1"
+                                  className="h-6 text-xs text-white gap-1"
                                 >
                                   {isAddingMember ? <Loader2 className="w-3 h-3 animate-spin" /> : <UserPlus className="w-3 h-3" />}{_copy("copy.9fd728c66c9a", { defaultValue: "Add" })}</Button>
                               )}

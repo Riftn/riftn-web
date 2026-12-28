@@ -1,3 +1,4 @@
+import { StatusNote } from "@/components/app/StatusNote";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 /**
@@ -352,15 +353,9 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
           {quote?.tokensSoon && <TokensSoonNote className="border-white/10 bg-white/[0.04] text-foreground" />}
 
           {quote?.paymentsFrozen && !quote.tokensSoon && (
-            <div className="flex gap-2.5 p-3 rounded-xl border border-amber-500/30 bg-amber-500/10">
-              <PauseCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-              <div className="text-xs text-amber-200/90">
-                <p className="font-semibold text-amber-300">{t('stores.transfersPaused')}</p>
-                <p className="mt-0.5">
-                  {t('stores.buyingUnavailable')}
-                </p>
-              </div>
-            </div>
+            <StatusNote icon={PauseCircle} title={t('stores.transfersPaused')}>
+              {t('stores.buyingUnavailable')}
+            </StatusNote>
           )}
 
           {/* Buy form */}

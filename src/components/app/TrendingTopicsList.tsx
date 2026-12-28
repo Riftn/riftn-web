@@ -4,7 +4,7 @@ import { memo, useState, useRef, useCallback, useEffect } from 'react';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import LayoutGrid from "@/components/ui/cut-icons/apps";
+import { AppState } from '@/components/app/AppState';
 
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -190,12 +190,7 @@ export const TrendingTopicsList = memo(function TrendingTopicsList({
           ) : (topicPeriod === 'all' ? allFailed : limitedFailed) ? (
             <LoadFailed onRetry={topicPeriod === 'all' ? refetchAll : refetchLimited} />
           ) : (
-            <div className="flex flex-col items-center justify-center py-6 text-center">
-              <div className="w-10 h-10 rounded-xl bg-zinc-800 flex items-center justify-center mb-2.5">
-                <LayoutGrid className="w-5 h-5 text-zinc-500" />
-              </div>
-              <p className="text-zinc-400 text-xs">{t('sidebar.noCategoriesYet')}</p>
-            </div>
+            <AppState icon="search" title={t('sidebar.noCategoriesYet')} size="compact" />
           )}
         </motion.div>
       </AnimatePresence>

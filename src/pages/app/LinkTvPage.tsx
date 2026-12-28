@@ -11,6 +11,7 @@
  * phishing attack is a person reading "Riftn TV (SHIELD Android TV)" and
  * deciding whether that is the television in front of them.
  */
+import { StatusNote } from '@/components/app/StatusNote';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -174,15 +175,12 @@ function PairTv() {
           <PageSection>
             <p className="text-[13px] text-zinc-400">{t('linkTv.confirmEyebrow', { defaultValue: 'Code {{code}} belongs to', code })}</p>
             <p className="mt-1 text-xl font-semibold text-white">{target.deviceName}</p>
-            <div className="mt-4 flex gap-2.5 rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-[13px] leading-relaxed text-white">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" />
-              <span>
-                {t('linkTv.warning', {
-                  defaultValue:
-                    'Only approve a code that is on a TV in front of you. If someone sent you this code, refuse it: approving gives them your account on their screen.',
-                })}
-              </span>
-            </div>
+            <StatusNote icon={ShieldAlert} className="mt-4">
+              {t('linkTv.warning', {
+                defaultValue:
+                  'Only approve a code that is on a TV in front of you. If someone sent you this code, refuse it: approving gives them your account on their screen.',
+              })}
+            </StatusNote>
             {problem === 'failed' && (
               <p className="mt-3 text-[13px] text-red-400">
                 {t('linkTv.failed', { defaultValue: 'That did not go through. The code may have expired; get a new one on the TV.' })}

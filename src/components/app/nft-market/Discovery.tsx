@@ -24,7 +24,7 @@ const metric = 'break-words text-right text-xs sm:text-sm tabular-nums font-semi
 function Chart({ values }: { values: number[] }) {
   const min = Math.min(...values), spread = Math.max(...values) - min;
   const points = values.map((v, i) => (i * 600 / (values.length - 1)) + ',' + (spread ? 76 - (v - min) * 70 / spread : 40)).join(' ');
-  return <svg className="w-full h-24 text-blue-500" viewBox="0 0 600 82" preserveAspectRatio="none" role="img" aria-label={'Floor price from ' + display(values[0]) + ' to ' + display(values[values.length - 1])}>
+  return <svg className="w-full h-24" viewBox="0 0 600 82" preserveAspectRatio="none" role="img" aria-label={'Floor price from ' + display(values[0]) + ' to ' + display(values[values.length - 1])}>
     <polyline fill="none" stroke="currentColor" strokeWidth="2.5" vectorEffect="non-scaling-stroke" points={points} />
   </svg>;
 }
@@ -110,7 +110,7 @@ export function Discovery({ viewer, onBuy, onNative }: { viewer: string; onBuy: 
           <button type="button" className={line + ' flex-1 py-3 text-left'} onClick={() => go(r)}>
             {mode !== 'activity' && <span className="w-4 sm:w-6 text-xs tabular-nums opacity-75">{i + 1}</span>}
             <NftArt width={deviceWidth(40)} src={r.image} postTokenId={r.mints ? r.tokenId : undefined} alt="" className="h-8 w-8 sm:h-10 sm:w-10 shrink-0 rounded-xl" />
-            <div className="min-w-0 flex-1"><div className="flex min-w-0 items-center gap-1"><span className="min-w-0 truncate text-sm font-bold">{r.name}</span>{r.verified && <BadgeCheck size={15} className="shrink-0 text-blue-500" />}</div>
+            <div className="min-w-0 flex-1"><div className="flex min-w-0 items-center gap-1"><span className="min-w-0 truncate text-sm font-bold">{r.name}</span>{r.verified && <BadgeCheck size={15} className="shrink-0" />}</div>
               <div className="truncate text-xs capitalize opacity-80">{r.type ? r.type + ' · ' + dateText(r.at) : r.mints ? '' : r.chain || r.slug}</div></div>
             {r.mints ? <span className={metric}>{t('market.discovery.minted', { n: r.mints, defaultValue: '{{n}} minted' })}</span> : r.type ? <span className={metric}>{display(r.price, r.unit)}</span> : showMetrics && <>
               <span className={metric + ' w-[19%] sm:w-24'}>{display(r.floor, r.unit)}</span>

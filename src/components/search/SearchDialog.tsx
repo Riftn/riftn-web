@@ -145,7 +145,6 @@ export const SearchDialog = () => {
             <AppState
               icon="search"
               title={t('docsSearch.noResults').replace('{query}', query)}
-              description={t('docsSearch.noResultsHint')}
               kind="search-empty"
               size="compact"
             />

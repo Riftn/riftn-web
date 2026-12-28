@@ -17,6 +17,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { Skeleton } from '@/components/ui/skeleton';
 import { readShape, writeShape } from '@/lib/remembered-shape';
 import { useTranslation } from 'react-i18next';
+import { FadeRow } from '@/components/ui/fade-row';
 import { Input } from '@/components/ui/input';
 import Play from '@/components/ui/cut-icons/play';
 import { ChevronDown, Search } from 'lucide-react';
@@ -194,9 +195,9 @@ export function ChartDesk<S extends string>({
         placeholder={searchHint ?? t('common.search', { defaultValue: 'Search' })}
         className="mb-3"
       />}
-      <div data-audio-chart-sort role="group" aria-label={sortLabel}>
+      <FadeRow data-audio-chart-sort role="group" aria-label={sortLabel}>
         {sorts.map(option => <button key={option.value} type="button" aria-pressed={sort === option.value} onClick={() => onSort(option.value)}>{option.label}</button>)}
-      </div>
+      </FadeRow>
       {isLoading ? (
         <div data-listening-desk-layout data-chart-compact={compact ? '' : undefined} aria-hidden>
           {!compact && <div data-listening-desk-player>

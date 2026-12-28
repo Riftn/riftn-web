@@ -1,3 +1,4 @@
+import { LiveDot } from '@/components/app/live/LiveDot';
 import { fetchStageRecordings, hasStageRecording, searchStageRecordings } from '@/lib/stage-recordings';
 import { walledRow } from '@/components/ErrorBoundary';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -73,10 +74,10 @@ const StageCard = walledRow(function StageCard({ space, onClick, wide = false }:
       <div className="p-3">
       {/* Live badge and listeners */}
       <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-1.5 px-2 py-1 bg-red-500/20 rounded-lg">
-          <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-          <span className="text-red-400 text-xs font-medium">{_copy("copy.35e0d0360a0a", { defaultValue: "LIVE" })}</span>
-        </div>
+        <span className="flex items-center gap-1.5 text-xs font-semibold text-white">
+          <LiveDot />
+          {_copy("copy.35e0d0360a0a", { defaultValue: "LIVE" })}
+        </span>
         <div className="flex items-center gap-1 text-zinc-400 text-xs">
           <Users className="w-3.5 h-3.5" />
           <span>{formatCount(totalListeners)}</span>
@@ -106,7 +107,6 @@ const StageCard = walledRow(function StageCard({ space, onClick, wide = false }:
             </div>
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-zinc-500 text-[11px]">{t('stages.hostedBy')}</p>
             <BadgedName
               address={space.host_wallet_address}
               lookupId={space.host_username || space.host_wallet_address}

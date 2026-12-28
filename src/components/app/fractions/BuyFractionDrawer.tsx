@@ -1,3 +1,4 @@
+import { StatusNote } from "@/components/app/StatusNote";
 import { fractionPostNumber } from '@/lib/fraction-post-number';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
@@ -29,7 +30,7 @@ import { DhbCoin } from '@/components/app/DhbAmount';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
-import { Loader2, ShoppingCart, AlertTriangle } from "lucide-react";
+import { Loader2, ShoppingCart } from "lucide-react";
 import Gift from "@/components/ui/cut-icons/gifts";
 import Info from "@/components/ui/cut-icons/information";
 
@@ -249,21 +250,15 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
           </div>
 
           {quote?.paymentsFrozen && (
-            <div className="flex items-start gap-2 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">
-              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-              <p className="text-xs text-amber-200/80">
-                {t('fractions.paymentsFrozen')}
-              </p>
-            </div>
+            <StatusNote>
+              {t('fractions.paymentsFrozen')}
+            </StatusNote>
           )}
 
           {quote && quote.sellerBalance !== null && quote.sellerBalance < quantity && (
-            <div className="flex items-start gap-2 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">
-              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-              <p className="text-xs text-amber-200/80">
-                {t('fractions.sellerOnlyHolds', { count: quote.sellerBalance })}
-              </p>
-            </div>
+            <StatusNote>
+              {t('fractions.sellerOnlyHolds', { count: quote.sellerBalance })}
+            </StatusNote>
           )}
 
           <Button

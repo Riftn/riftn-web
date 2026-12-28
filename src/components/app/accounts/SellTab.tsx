@@ -1,3 +1,4 @@
+import { StatusNote } from "@/components/app/StatusNote";
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
 /**
@@ -20,7 +21,7 @@ import { tokenLabel } from '@/lib/token-label';
 import { useEffect } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
-import { AlertTriangle, Loader2, RotateCcw } from "lucide-react";
+import { Loader2, RotateCcw } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 
 import { PageRowsLoading, PageSection, PageEmpty, KitButton } from '@/components/app/page-kit/PageKit';
@@ -164,12 +165,9 @@ export function SellTab() {
           />
         </div>
 
-        <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 flex items-start gap-2">
-          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-          <p className="text-[11px] text-amber-200">
-            {t('accounts.saleFinalWarning')}
-          </p>
-        </div>
+        <StatusNote>
+          {t('accounts.saleFinalWarning')}
+        </StatusNote>
 
         <div className="flex gap-2">
           <Button className="flex-1" disabled={!canSubmit} onClick={submit}>

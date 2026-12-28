@@ -141,7 +141,7 @@ export function ReactionInfoDrawer({ open, onOpenChange, tokenId }: ReactionInfo
           ) : isLoadingError ? (
             <LoadFailed onRetry={refetch} size="drawer" />
           ) : !canView ? (
-            <AppState icon="lock" title={t("reactionInfo.privateTitle")} description={t("reactionInfo.privateDescription")} kind="restricted" size="drawer" />
+            <AppState icon="lock" title={t("reactionInfo.privateTitle")} kind="restricted" size="drawer" />
           ) : groups.length === 0 && anonymousCount === 0 ? (
             <AppState icon="pinned" title={t("reactionInfo.empty")} size="drawer" />
           ) : (

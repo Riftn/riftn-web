@@ -132,7 +132,7 @@ export function ProfilesSection({ onSelect }: { onSelect?: () => void } = {}) {
                   <ButtonLoader className="shrink-0" />
                 )}
                 {isActive && (
-                  <span className="flex items-center gap-1 text-xs text-emerald-400 shrink-0 pr-6">
+                  <span className="flex items-center gap-1 text-xs text-white/60 shrink-0 pr-6">
                     <Check className="w-3.5 h-3.5" />
                     {t('settings.profileActive', 'Active')}
                   </span>

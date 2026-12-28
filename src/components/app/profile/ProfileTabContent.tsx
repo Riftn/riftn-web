@@ -100,6 +100,7 @@ import { storedPostAspect } from '@/lib/video-aspect';
 import { formatCount } from '@/lib/format-count';
 import { postVideoSet } from '@/features/post/lib/video-set';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { isMissing } from '@/lib/missing';
 /** Empty-state copy when the channel toolbar's sort/search is what emptied the tab. */
 const NO_MATCHES_COPY = {
   get title() { return _translateCopy("copy.965b516df3ba", { defaultValue: "Nothing matches" }); },
@@ -1298,7 +1299,9 @@ function ReactionsTabPanel({ kind, profileAddress, isOwnProfile }: { kind: 'like
   }
 
   if (query.isLoadingError) {
-    return <AppState icon="lock" title={(kind === 'likes' ? t('profile.likedPosts.privateTitle') : t('profile.dislikes.privateTitle'))} description={(kind === 'likes' ? t('profile.likedPosts.privateDesc') : t('profile.dislikes.privateDesc'))} size="section" />;
+    // Only an answer from the server means private: no internet says nothing about it.
+    if (!isMissing(query.error)) return <LoadFailed onRetry={query.refetch} size="section" />;
+    return <AppState icon="lock" title={(kind === 'likes' ? t('profile.likedPosts.privateTitle') : t('profile.dislikes.privateTitle'))} size="section" />;
   }
 
   if (items.length === 0) {

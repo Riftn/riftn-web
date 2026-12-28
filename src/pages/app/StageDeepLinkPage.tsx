@@ -1,3 +1,4 @@
+import { LiveDot } from '@/components/app/live/LiveDot';
 import { stageRoomLabel } from '@/i18n/stage-room-copy';
 import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -720,13 +721,10 @@ export default function StageDeepLinkPage() {
           <StageCoverArt src={stage.cover_image_url} title={stage.title} stage={stage} />
           <div data-stage-body className="relative p-6 bg-zinc-900">
             <div className="flex items-center justify-between mb-3">
-              <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-red-500/20">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
-                </span>
-                <span className="text-red-400 text-[11px] font-medium">{t('stages.liveNowBadge')}</span>
-              </div>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-white">
+                <LiveDot />
+                {t('stages.liveNowBadge')}
+              </span>
               <div className="flex items-center gap-3">
                 <span className="flex items-center gap-1 text-zinc-400 text-xs">
                   <Users className="w-3.5 h-3.5" />

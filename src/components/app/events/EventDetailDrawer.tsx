@@ -1,3 +1,4 @@
+import { StatusWord } from '@/components/app/StatusWord';
 import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { personMenu } from '@/lib/item-menu';
@@ -83,6 +84,7 @@ function CreatorInfo({ event }: { event: CommunityEvent }) {
 }
 
 function PendingRequestItem({ rsvp, eventId, onManage }: { rsvp: EventRsvp; eventId: string; onManage: (rsvpId: string, status: 'approved' | 'denied') => void }) {
+  const { t } = useTranslation();
   const addr = rsvp.wallet_address;
   return (
     <div className="flex items-center justify-between py-2">
@@ -96,13 +98,15 @@ function PendingRequestItem({ rsvp, eventId, onManage }: { rsvp: EventRsvp; even
       <div className="flex items-center gap-1.5 shrink-0">
         <button
           onClick={() => onManage(rsvp.id, 'approved')}
-          className="p-1.5 rounded-lg bg-green-500/10 text-green-400 hover:bg-green-500/20 transition-colors"
+          aria-label={t('calls.accept')}
+          className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-white transition-colors hover:bg-white/15"
         >
           <UserCheck className="w-3.5 h-3.5" />
         </button>
         <button
           onClick={() => onManage(rsvp.id, 'denied')}
-          className="p-1.5 rounded-lg bg-red-500/10 text-red-400 hover:bg-red-500/20 transition-colors"
+          aria-label={t('calls.decline')}
+          className="flex h-8 w-8 items-center justify-center rounded-lg text-white/60 transition-colors hover:bg-white/10 hover:text-white"
         >
           <UserX className="w-3.5 h-3.5" />
         </button>
@@ -331,8 +335,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                     {isCreator ? (
                       <span className="text-xs text-zinc-500">{t('events.youAreCreator')}</span>
                     ) : hasPaid ? (
-                      <span className="text-xs text-green-400 flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5" />{_copy("copy.93cb6b12aa06", { defaultValue: " Paid" })}</span>
+                      <StatusWord><CheckCircle2 className="w-3.5 h-3.5" />{_copy("copy.93cb6b12aa06", { defaultValue: " Paid" })}</StatusWord>
                     ) : (
                       <Button
                         size="sm"
@@ -371,8 +374,7 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                       <span className="text-sm font-medium text-white">{t('events.privateEvent')}</span>
                     </div>
                     {isApproved ? (
-                      <span className="text-xs text-green-400 flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5" />{_copy("copy.81cc1e80317c", { defaultValue: " Approved" })}</span>
+                      <StatusWord><CheckCircle2 className="w-3.5 h-3.5" />{_copy("copy.81cc1e80317c", { defaultValue: " Approved" })}</StatusWord>
                     ) : isPending ? (
                       <Button
                         size="sm"

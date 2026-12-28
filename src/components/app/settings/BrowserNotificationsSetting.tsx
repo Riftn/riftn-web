@@ -22,6 +22,7 @@
  *    to the reader and catches browsers where the constructor throws.
  */
 
+import { StatusNote } from '@/components/app/StatusNote';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BellOff, BellRing } from "lucide-react";
@@ -294,77 +295,33 @@ export function BrowserNotificationsSetting() {
   const footer = (
     <>
       {blocked && (
-        <div className="mt-2 rounded-xl border border-amber-400/30 bg-amber-400/[0.07] p-3">
-          <p className="text-sm font-medium text-white">
-            {t('settings.browserNotificationsBlockedTitle', 'This browser is blocking notifications')}
-          </p>
-          <p className="mt-1 text-xs text-zinc-400">{unblockHint}</p>
-          <p className="mt-1 text-xs text-zinc-500">
-            {pendingEnable
-              ? t(
-                  'settings.browserNotificationsBlockedPending',
-                  'Your request is saved. This switches itself on the moment your browser allows it.',
-                )
-              : t(
-                  'settings.browserNotificationsBlockedNote',
-                  'Riftn can\'t ask again. Only your browser can undo this.',
-                )}
-          </p>
-        </div>
+        <StatusNote className="mt-2" title={t('settings.browserNotificationsBlockedTitle', 'This browser is blocking notifications')}>
+          <p>{unblockHint}</p>
+          {pendingEnable && (
+            <p>{t('settings.browserNotificationsBlockedPending', 'Your request is saved. This switches itself on the moment your browser allows it.')}</p>
+          )}
+        </StatusNote>
       )}
       {tabOnly && (
-        <div className="mt-2 rounded-xl border border-amber-400/30 bg-amber-400/[0.07] p-3">
-          <p className="text-sm font-medium text-white">
-            {t(
-              'settings.browserNotificationsTabOnlyTitle',
-              'This browser will not accept background notifications',
-            )}
-          </p>
-          <p className="mt-1 text-xs text-zinc-400">
-            {t(
-              'settings.browserNotificationsTabOnlyHint',
-              'Find your browser in your device\'s notification settings and turn it off and on again.',
-            )}
-          </p>
-        </div>
+        <StatusNote className="mt-2" title={t('settings.browserNotificationsTabOnlyTitle', 'This browser will not accept background notifications')}>
+          {t('settings.browserNotificationsTabOnlyHint', 'Find your browser in your device\'s notification settings and turn it off and on again.')}
+        </StatusNote>
       )}
       {osBlocked && (
-        <div className="mt-2 rounded-xl border border-amber-400/30 bg-amber-400/[0.07] p-3">
-          <p className="text-sm font-medium text-white">
-            {t(
-              'settings.browserNotificationsBlockedOsTitle',
-              'Your system is blocking notifications for this browser',
-            )}
-          </p>
-          <p className="mt-1 text-xs text-zinc-400">
-            {t(
-              'settings.browserNotificationsBlockedOsHint',
-              'Turn on notifications for your browser in your device settings, then switch this off and on again.',
-            )}
-          </p>
-        </div>
+        <StatusNote className="mt-2" title={t('settings.browserNotificationsBlockedOsTitle', 'Your system is blocking notifications for this browser')}>
+          {t('settings.browserNotificationsBlockedOsHint', 'Turn on notifications for your browser in your device settings, then switch this off and on again.')}
+        </StatusNote>
       )}
       {displayFailed && (
-        <div className="mt-2 rounded-xl border border-amber-400/30 bg-amber-400/[0.07] p-3">
-          <p className="text-sm font-medium text-white">
-            {t(
-              'settings.browserNotificationsDisplayFailedTitle',
-              'This browser could not display a notification',
-            )}
-          </p>
-          <p className="mt-1 text-xs text-zinc-400">
-            {t(
-              'settings.browserNotificationsDisplayFailedHint',
-              'Restart your browser and try again.',
-            )}
-          </p>
+        <StatusNote className="mt-2" title={t('settings.browserNotificationsDisplayFailedTitle', 'This browser could not display a notification')}>
+          {t('settings.browserNotificationsDisplayFailedHint', 'Restart your browser and try again.')}
           {/* Verbatim, and deliberately not translated: it is the browser's
               string, it is what a search or a support thread will match on,
               and paraphrasing it would lose the only specific detail here. */}
           {failureReason && (
-            <p className="mt-2 break-words font-mono text-[11px] text-zinc-500">{failureReason}</p>
+            <p className="mt-1 break-words font-mono text-[11px] text-zinc-500">{failureReason}</p>
           )}
-        </div>
+        </StatusNote>
       )}
       {(tabOnly || osBlocked) && (
         <button

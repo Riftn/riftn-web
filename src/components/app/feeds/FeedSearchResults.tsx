@@ -29,7 +29,6 @@ import { useUnifiedFeed, mapToImagePost, mapToVideoItem, type UnifiedFeedItem } 
 import { useDeHubSearch, mapAccountToCreator } from '@/hooks/use-dehub-search';
 import { layPages } from '@/lib/search-results';
 import { feedSearchParams, type FeedSearchTab } from '@/lib/feed-search';
-import { FEED_TABS, TEXT_FEED_TAB } from '@/constants/app.constants';
 import { mapToShortVideo } from '@/lib/short-video';
 import { MusicSearchShelves, useMusicSearchShelves } from '@/components/app/feeds/MusicSearchShelves';
 import { profilePath } from '@/lib/profile-path';
@@ -247,7 +246,6 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
   });
 
   const open = (item: UnifiedFeedItem) => navigate(`/app/post/${item.tokenId}`, { state: { fromFeed: true, ...(item.postType === 'live' && { liveRoom: true }) } });
-  const feedLabel = [...FEED_TABS, TEXT_FEED_TAB].find((t) => t.value === tab)?.label ?? '';
   // Loading means "nothing to show yet for these words": while the next words
   // are on their way the previous results stay up, dimmed.
   const extraCount = (extras?.stages.length ?? 0) + (extras?.stations.length ?? 0);
@@ -286,9 +284,6 @@ function FeedSearchResultsGrid({ tab, query, extras }: { tab: FeedSearchTab; que
         icon="search"
         size="section"
         title={_copy("copy.ef557404f465", { defaultValue: "No results for “{{query}}”", query: q })}
-        description={tab === 'home'
-          ? _copy("copy.d7b559f2d8c6", { defaultValue: "Try other words, or change the filters." })
-          : _copy("copy.35034aa59bd3", { defaultValue: "Nothing in {{feed}} matched. Try other words or search everything.", feed: feedLabel })}
         primaryAction={tab === 'home' ? undefined : {
           label: _copy("copy.415155739590", { defaultValue: "Search everything" }),
           onClick: () => window.dispatchEvent(new CustomEvent('home-feed-select', { detail: 'home' })),

@@ -1,5 +1,5 @@
+import { StatusNote } from "@/components/app/StatusNote";
 import { useTranslation } from 'react-i18next';
-import { AlertTriangle } from "lucide-react";
 import Copy from "@/components/ui/cut-icons/copy";
 
 import { toast } from 'sonner';
@@ -16,10 +16,9 @@ export function PrivateKeyBackup({ privateKey, hasPhrase, onFinished }: {
     <div className="space-y-4" data-testid="private-key-backup">
       {!hasPhrase && <p className="text-white/60 text-sm">{t('walletBackup.noPhrase')}</p>}
       <p className="text-white font-medium text-sm">{t('walletBackup.tabPrivateKey')}</p>
-      <div className="flex items-start gap-2 rounded-xl border border-red-400/40 bg-red-400/10 p-3 text-sm text-white">
-        <AlertTriangle className="w-4 h-4 mt-0.5 text-red-400 shrink-0" />
-        <p>{t('walletBackup.keyWarning')}</p>
-      </div>
+      <StatusNote tone="error">
+        {t('walletBackup.keyWarning')}
+      </StatusNote>
       <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white break-all select-all">{privateKey}</div>
       <Button
         variant="outline"

@@ -718,6 +718,11 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   // waits for the last one to save: it shows at once and its request queues.
   const voteQueuesRef = useRef(new Map<string, { chain: Promise<void>; pending: number; failures: number }>());
   const [justVoted, setJustVoted] = useState<'like' | 'dislike' | null>(null);
+  useEffect(() => {
+    if (!justVoted) return;
+    const timer = setTimeout(() => setJustVoted(null), 400);
+    return () => clearTimeout(timer);
+  }, [justVoted]);
   const [myReaction, setMyReaction] = useState<PostReaction | null>(null);
   const [localReactionCounts, setLocalReactionCounts] = useState<ReactionCounts>({});
   // The two reaction trays are declared further down, past the vote handlers
@@ -1290,8 +1295,6 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
       reactionCounts: newReactionCounts,
     });
     setLocalDislikeCount(prev => Math.max(0, prev + dislikeDelta));
-
-    setTimeout(() => setJustVoted(null), 400);
 
     const queues = voteQueuesRef.current;
     const queue = queues.get(tokenId) ?? { chain: Promise.resolve(), pending: 0, failures: 0 };

@@ -153,7 +153,7 @@ export function ElevenLabsVoicePicker({
                     : 'bg-white/5 text-white/70 hover:bg-white/10 border border-transparent'
                 )}
               >
-                <Mic className="w-3 h-3 text-emerald-400 shrink-0" />
+                <Mic className="w-3 h-3 shrink-0" />
                 <div className="flex-1 min-w-0">
                   <div className="font-medium truncate">{cv.name}</div>
                   <div className="text-[11px] text-white/55">{_copy("copy.e2f7dba12083", { defaultValue: "Custom cloned voice" })}</div>

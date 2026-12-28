@@ -1,3 +1,4 @@
+import { StatusWord } from '@/components/app/StatusWord';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
@@ -9,7 +10,7 @@ import Plus from "@/components/ui/cut-icons/add";
 
 import { useMyPostedJobs, useMyWorkSubmissions } from '@/features/work/hooks/use-work';
 import { bountyPath } from '@/features/work/seo';
-import { TxLink, statusBadgeClass, statusLabelKey } from '@/features/work/components/TxLink';
+import { TxLink, statusLabelKey, statusTone } from '@/features/work/components/TxLink';
 import type { WorkJob, WorkJobStatus, WorkSubmission } from '@/features/work/types';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -196,7 +197,7 @@ function PostedRow({ job }: { job: WorkJob }) {
     <div className="bg-black/60 backdrop-blur-[24px] border border-white/10 rounded-2xl p-4">
       <div className="flex items-start justify-between gap-3 mb-1">
         <Link to={bountyPath(job)} className="text-sm font-semibold text-white hover:underline line-clamp-1">{job.title}</Link>
-        <span className={`text-[11px] px-2 py-0.5 rounded-md whitespace-nowrap ${statusBadgeClass(job.status)}`}>{t(statusLabelKey(job.status))}</span>
+        <StatusWord tone={statusTone(job.status)}>{t(statusLabelKey(job.status))}</StatusWord>
       </div>
       <div className="text-xs text-white/50">
         {job.total_budget.toLocaleString('en-US', { maximumFractionDigits: 4 })} {tokenLabel(job.currency)} · {new Date(job.created_at).toLocaleDateString()}
@@ -230,17 +231,9 @@ function SubmissionRow({ submission: s }: { submission: WorkSubmission & { job: 
         ) : (
           <span className="text-sm font-semibold text-white/60">{t('work.untitledBounty')}</span>
         )}
-        <div className="flex items-center gap-1.5 flex-shrink-0">
-          {job && <span className={`text-[11px] px-2 py-0.5 rounded-md whitespace-nowrap ${statusBadgeClass(job.status)}`}>{t(statusLabelKey(job.status))}</span>}
-          <span className={`text-[11px] px-2 py-0.5 rounded-md whitespace-nowrap ${
-            paid ? 'bg-emerald-500/20 text-emerald-300' :
-            awaitingPayment ? 'bg-amber-400/20 text-amber-200' :
-            s.approval_status === 'rejected' ? 'bg-red-500/20 text-red-300' :
-            'bg-white/10 text-white/60'
-          }`}>
-            {paid ? t('work.statusPaid') : awaitingPayment ? t('work.statusAwaitingPayment') : t(statusLabelKey(s.approval_status))}
-          </span>
-        </div>
+        <StatusWord tone={awaitingPayment ? 'wait' : s.approval_status === 'rejected' ? 'bad' : 'plain'}>
+          {paid ? t('work.statusPaid') : awaitingPayment ? t('work.statusAwaitingPayment') : t(statusLabelKey(s.approval_status))}
+        </StatusWord>
       </div>
       <div className="text-xs text-white/50">
         {new Date(s.created_at).toLocaleDateString()}

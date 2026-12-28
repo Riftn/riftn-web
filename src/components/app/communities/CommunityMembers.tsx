@@ -1,3 +1,4 @@
+import { StatusWord } from '@/components/app/StatusWord';
 import { personMenu } from '@/lib/item-menu';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 /**
@@ -94,10 +95,10 @@ function MemberRow({ member, anonymous, showPresence, onIndex }: { member: Commu
           {showPresence && <OnlineDot address={member.wallet_address} />}
           {roleIcon}
           {isMuted && (
-            <span className="flex items-center gap-1 text-amber-400 text-[11px] px-1.5 py-0.5 rounded-md bg-amber-500/10">
+            <StatusWord tone="wait">
               <VolumeX className="w-3 h-3" />
               {t('communities.muted', { defaultValue: 'Muted' })}
-            </span>
+            </StatusWord>
           )}
         </div>
         {isPending ? <span className="block h-3 w-20 my-1.5 rounded theme-skeleton" /> : handle && <span className="text-zinc-500 text-xs">{handle}</span>}

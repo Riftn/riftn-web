@@ -37,16 +37,7 @@ export function TwoFactorSettings() {
       <SettingsRow
         icon={<Shield />}
         anchor="two-factor"
-        title={
-          <span className="inline-flex items-center gap-2">
-            {t('twoFactor.rowTitle', 'Two-step sign-in')}
-            {status.enabled && (
-              <span className="inline-flex items-center gap-1 rounded-lg border border-emerald-400/30 bg-emerald-400/10 px-2 py-0.5 text-[11px] font-semibold leading-none text-emerald-500">
-                {t('twoFactor.statusOn', 'On')}
-              </span>
-            )}
-          </span>
-        }
+        title={t('twoFactor.rowTitle', 'Two-step sign-in')}
         description={status.enabled
           ? t('twoFactor.rowOnDesc', 'New sign-ins need a code from your authenticator app. {{count}} backup codes left.', { count: status.backupCodesLeft })
           : t('twoFactor.rowOffDesc', 'Ask for a code from your authenticator app at sign-in.')}

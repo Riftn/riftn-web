@@ -101,7 +101,7 @@ export function SignInMethods() {
 
   if (!available) return <EmailSignInSettings />;
 
-  const active = <span className="text-sm font-medium text-emerald-400">{t('settings.signInWays.active')}</span>;
+  const active = <span className="text-sm text-white/60">{t('settings.signInWays.active')}</span>;
   const spinner = <Loader2 className="size-4 animate-spin" />;
   const phoneReady = /^\+[1-9]\d{6,14}$/.test(toE164Phone(phone));
 

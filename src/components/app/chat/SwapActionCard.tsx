@@ -1,3 +1,4 @@
+import { StatusNote } from "@/components/app/StatusNote";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { DHB_SALES_PAUSED } from '@/lib/dhb-sales';
 import { isDhbSymbol } from '@/lib/market/dhb-market-cap';
@@ -11,7 +12,7 @@ import { TokenLaunchNotify } from '@/components/app/token-launch/TokenLaunchNoti
  */
 
 import { useState, useCallback, useEffect } from 'react';
-import { ArrowRightLeft, Loader2, AlertTriangle } from "lucide-react";
+import { ArrowRightLeft, Loader2 } from "lucide-react";
 import Check from "@/components/ui/cut-icons/check";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
 
@@ -186,10 +187,9 @@ function SwapActionCardMarket({ action, autoQuote = false }: SwapActionCardProps
 
       {/* Error */}
       {error && (
-        <div className="flex items-center gap-2 text-xs text-red-400 bg-red-500/10 rounded-lg p-2">
-          <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-          <span>{error}</span>
-        </div>
+        <StatusNote tone="error">
+          {error}
+        </StatusNote>
       )}
 
       {/* Success */}

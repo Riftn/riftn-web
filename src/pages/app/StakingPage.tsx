@@ -1,3 +1,4 @@
+import { StatusWord } from '@/components/app/StatusWord';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -83,7 +84,7 @@ function UnstakeCountdown({ timestamp }: { timestamp: number }) {
 
   if (remaining <= 0) {
     return (
-      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-medium bg-emerald-500/20 text-emerald-400">{_copy("copy.5fa7aac5375c", { defaultValue: "Ready" })}</span>
+      <StatusWord className="text-white">{_copy("copy.5fa7aac5375c", { defaultValue: "Ready" })}</StatusWord>
     );
   }
 

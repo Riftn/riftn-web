@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import ArrowLeft from "@/components/ui/cut-icons/back";
+import Plus from "@/components/ui/cut-icons/add";
 import Live from "@/components/ui/cut-icons/live";
 import Migrate from "@/components/ui/cut-icons/migrate";
 import Affiliate from "@/components/ui/cut-icons/affiliate";
@@ -85,10 +86,9 @@ export default function StreamPage() {
         <img src={riftnWordmark} alt="Riftn" className="h-7 w-auto self-start object-contain opacity-90" />
 
         <section data-scene-pane className="mt-8">
-          <h1 className="text-4xl font-black italic leading-[0.95] tracking-tight sm:text-6xl">
+          <h1 className="text-3xl font-semibold leading-tight tracking-[-0.04em] sm:text-5xl">
             {t("streamPage.heading")}
           </h1>
-          <p className="mt-5 max-w-2xl text-base leading-relaxed text-white/70 sm:text-lg">{t("streamPage.intro")}</p>
           {i18n.resolvedLanguage?.startsWith("en") ? (
             <div className="mt-4 max-w-2xl text-left text-sm leading-relaxed text-white/80">
               <ol className="list-decimal pl-5">
@@ -100,7 +100,7 @@ export default function StreamPage() {
             <p className="mt-4 text-sm text-white/80">{t("streamPage.howToStart")}</p>
           )}
 
-          <div className="mt-8 flex flex-wrap gap-2">
+          <div className="mt-6 grid gap-2 sm:flex sm:flex-wrap">
             <button type="button" data-kit-button="primary" onClick={startStreaming} className="gap-2">
               <Live className="h-4 w-4" />
               {t("streamPage.startStreaming")}
@@ -117,18 +117,18 @@ export default function StreamPage() {
 
           {/* Keyed by place: the words are blank until their language file is in,
               and three rows sharing one key drew the first two again. */}
-          <ul className="mt-10 grid gap-5 sm:grid-cols-3">
+          <ul className="mt-8 grid grid-cols-3 gap-3 sm:gap-5">
             {proof.map(({ value, label }, i) => (
               <li key={i}>
-                <p className="text-2xl font-semibold tracking-[-0.02em]">{value}</p>
-                <p className="mt-1 text-sm leading-relaxed text-white/70">{label}</p>
+                <p className="text-lg font-semibold tracking-[-0.02em] sm:text-2xl">{value}</p>
+                <p className="mt-1 text-xs leading-relaxed text-white/70 sm:text-sm">{label}</p>
               </li>
             ))}
           </ul>
         </section>
 
         <section data-scene-pane className="mt-10">
-          <h2 className="text-xl font-bold">{t("streamPage.whyTitle")}</h2>
+          <h2 className="text-xl font-semibold tracking-tight">{t("streamPage.whyTitle")}</h2>
           <div className="mt-5 grid gap-x-8 gap-y-6 sm:grid-cols-2">
             {reasons.map(({ title, body }, i) => (
               <div key={i}>
@@ -140,13 +140,16 @@ export default function StreamPage() {
         </section>
 
         <section data-scene-pane className="mt-10">
-          <h2 className="text-xl font-bold">{t("streamPage.faqTitle")}</h2>
+          <h2 className="text-xl font-semibold tracking-tight">{t("streamPage.faqTitle")}</h2>
           <div className="mt-2 divide-y divide-white/10">
             {faq.map(({ q, a }, i) => (
-              <div key={i} className="py-5 last:pb-0">
-                <h3 className="font-semibold">{q}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-white/70">{a}</p>
-              </div>
+              <details key={i} className="group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-4 marker:content-none [&::-webkit-details-marker]:hidden">
+                  <h3 className="font-semibold">{q}</h3>
+                  <Plus aria-hidden="true" className="h-5 w-5 shrink-0 text-white/50 transition-transform group-open:rotate-45" />
+                </summary>
+                <p className="pb-4 text-sm leading-relaxed text-white/70">{a}</p>
+              </details>
             ))}
           </div>
           <p className="mt-6 text-sm leading-relaxed text-white/70">

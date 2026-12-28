@@ -2486,7 +2486,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     switch (type) {
       case 'like': return <Heart className="w-3 h-3 text-red-400" />;
       case 'gift': return <Gem className="w-3 h-3 text-zinc-200" />;
-      case 'join': return <Activity className="w-3 h-3 text-green-400" />;
+      case 'join': return <Activity className="w-3 h-3 text-zinc-200" />;
       case 'leave': return <Activity className="w-3 h-3 text-zinc-500" />;
       default: return <Activity className="w-3 h-3 text-zinc-400" />;
     }

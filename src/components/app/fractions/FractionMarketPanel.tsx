@@ -236,7 +236,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                             )}
                           </p>
                           {isMine && (
-                            <p className="text-[11px] text-emerald-300/80 mt-0.5">
+                            <p className="text-[11px] text-zinc-400 mt-0.5">
                               {t('fractions.soldOfListing', 'Sold {{sold}} of {{total}}', { sold: listing.filled_quantity, total: listing.quantity })}
                             </p>
                           )}
@@ -366,7 +366,7 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                             <div className="flex gap-1 mt-1 justify-end">
                               <Button
                                 size="sm"
-                                className="bg-green-500/20 hover:bg-green-500/30 text-green-400 text-xs h-7 px-2"
+                                variant="secondary" className="text-xs h-7 px-2"
                                 onClick={() => accept.mutate(offer)}
                                 disabled={isAccepting}
                               >

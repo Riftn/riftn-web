@@ -1,3 +1,5 @@
+import { StatusWord } from '@/components/app/StatusWord';
+import { StatusNote } from "@/components/app/StatusNote";
 import { askConfirm } from '@/lib/ask';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
@@ -197,12 +199,9 @@ export default function WorkJobDetailPage() {
       {/* What the poster still owes. Shown only to them, and only when there is
           accepted work with no payout transaction behind it. */}
       {isPoster && unpaid.length > 0 && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-amber-400/25 bg-amber-400/[0.07] px-4 py-3">
-          <Clock className="h-4 w-4 shrink-0 text-amber-300" />
-          <span className="text-sm text-amber-200">
-            {t('work.awaitingPayment', { count: unpaid.length, amount: amount(owed, job.currency) })}
-          </span>
-        </div>
+        <PageSection>
+          <StatusNote icon={Clock}>{t('work.awaitingPayment', { count: unpaid.length, amount: amount(owed, job.currency) })}</StatusNote>
+        </PageSection>
       )}
 
       {/* Contract: applications */}
@@ -241,7 +240,7 @@ export default function WorkJobDetailPage() {
             <div key={a.id} className="border-t border-white/10 py-3 last:pb-0 [h2+&]:border-t-0 [h2+&]:pt-0">
               <div className="flex items-center justify-between gap-3 mb-2">
                 <WorkUser address={a.applicant_address} />
-                {a.status !== 'pending' && <span className={`shrink-0 text-xs px-2 py-0.5 rounded-md ${a.status === 'awarded' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-white/10 text-white/60'}`}>{t(statusLabelKey(a.status))}</span>}
+                {a.status !== 'pending' && <StatusWord>{t(statusLabelKey(a.status))}</StatusWord>}
               </div>
               <p className="text-sm text-white/70 whitespace-pre-wrap">{a.cover_letter}</p>
               <ApplicationComments
@@ -480,14 +479,9 @@ function SubmissionCard({
         {/* The address rides along under the name here: this is the wallet the
             payout transfer goes to, and the poster should be able to check it. */}
         <WorkUser address={s.worker_address} showAddress={isPoster} />
-        {(!isPoster || s.approval_status !== 'pending') && <span className={`shrink-0 text-xs px-2 py-0.5 rounded-md ${
-          paid ? 'bg-emerald-500/20 text-emerald-300' :
-          awaiting ? 'bg-amber-400/20 text-amber-200' :
-          s.approval_status === 'rejected' ? 'bg-red-500/20 text-red-300' :
-          'bg-white/10 text-white/60'
-        }`}>
+        {(!isPoster || s.approval_status !== 'pending') && <StatusWord tone={awaiting ? 'wait' : s.approval_status === 'rejected' ? 'bad' : 'plain'}>
           {paid ? t('work.statusPaid') : awaiting ? t('work.statusAwaitingPayment') : t(statusLabelKey(s.approval_status))}
-        </span>}
+        </StatusWord>}
       </div>
 
       <a href={s.proof_url} target="_blank" rel="noreferrer" className="text-xs text-white/60 hover:text-white inline-flex items-center gap-1 break-all">

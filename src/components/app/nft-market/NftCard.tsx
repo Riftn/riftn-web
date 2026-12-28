@@ -89,6 +89,7 @@ export function NftCard({
   selected,
   dimmed,
   menuRoom,
+  bare,
   onClick,
 }: {
   /** In the cart (bulk buy). */
@@ -97,6 +98,8 @@ export function NftCard({
   dimmed?: boolean;
   /** Leaves space beside the text for a menu button laid over the card. */
   menuRoom?: boolean;
+  /** Stands on a pane already: the picture and its words, no box of its own. */
+  bare?: boolean;
   /** Art first, name and price on the image: the market grids. */
   compact?: boolean;
   name: string;
@@ -116,14 +119,14 @@ export function NftCard({
   return (
     <button
       type="button"
-      data-page-bento
+      data-page-bento={bare ? undefined : ''}
       data-nft-card
       data-selected={selected ? 'true' : undefined}
       aria-pressed={selected === undefined ? undefined : selected}
       onClick={onClick}
-      className={`${selected ? 'ring-2 ring-white ring-offset-2 ring-offset-black ' : ''}${dimmed ? 'opacity-40 ' : ''}group flex w-full min-w-0 flex-col overflow-hidden rounded-xl bg-zinc-900 text-left transition-[transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)] active:scale-[0.98]`}
+      className={`${selected ? 'ring-2 ring-white ring-offset-2 ring-offset-black ' : ''}${dimmed ? 'opacity-40 ' : ''}group flex w-full min-w-0 flex-col text-left duration-300 active:scale-[0.98] ${bare ? 'transition-transform' : 'overflow-hidden rounded-xl bg-zinc-900 transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.6)]'}`}
     >
-      <div className="relative aspect-square w-full overflow-hidden">
+      <div className={`relative aspect-square w-full overflow-hidden${bare ? ' rounded-xl' : ''}`}>
         <NftArt src={image} postTokenId={postTokenId} alt={label} className="h-full w-full transition-transform duration-500 group-hover:scale-[1.06]" />
         {/* Inline colours: these sit on the art, so they must not follow the light themes' text remaps. */}
         <span
@@ -164,7 +167,7 @@ export function NftCard({
           </div>
         ) : null}
       </div>
-      {compact ? null : <div className={`flex min-w-0 flex-col gap-0.5 p-2.5${menuRoom ? ' pr-9' : ''}`}>
+      {compact ? null : <div className={`flex min-w-0 flex-col gap-0.5 ${bare ? 'py-2' : 'p-2.5'}${menuRoom ? ' pr-9' : ''}`}>
         {collection ? <p className="truncate text-[11px] text-zinc-500">{collection}</p> : null}
         <p className="truncate text-[13.5px] font-semibold text-white">{label || '\u00A0'}</p>
         {price ? (

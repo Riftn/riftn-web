@@ -41,6 +41,7 @@ import { isWalletLockedError } from '@/lib/contracts/aa-utils';
 import { toastTxError } from '@/lib/tx-error-toast';
 import { PersonName } from '@/components/app/person/PersonName';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { StatusWord, type StatusTone } from '@/components/app/StatusWord';
 
 const money = { format: (value: number) => new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'USD' }).format(value) };
 const number = { format: (value: number) => new Intl.NumberFormat(i18n.language, { maximumFractionDigits: 4 }).format(value) };
@@ -62,12 +63,10 @@ function statusLabel(proposal: DaoProposal): string {
   return i18n.t(`dao.status.${status}`, { defaultValue: status.charAt(0).toUpperCase() + status.slice(1) });
 }
 
-function statusClass(proposal: DaoProposal): string {
+function statusTone(proposal: DaoProposal): StatusTone {
   const status = effectiveDaoProposalStatus(proposal);
-  if (status === 'accepted' || status === 'completed') return 'text-emerald-300 bg-emerald-400/10';
-  if (status === 'rejected' || status === 'expired' || status === 'cancelled') return 'text-rose-300 bg-rose-400/10';
-  if (status === 'payment_submitted') return 'text-white bg-white/10';
-  return 'text-amber-200 bg-amber-400/10';
+  if (status === 'rejected') return 'bad';
+  return status === 'accepted' && proposal.kind === 'buy' ? 'wait' : 'plain';
 }
 
 const ProposalCard = walledRow(function ProposalCard({ proposal, focused, onPay, ownVote, ownWeight }: {
@@ -115,9 +114,7 @@ const ProposalCard = walledRow(function ProposalCard({ proposal, focused, onPay,
             <span className="text-xs text-zinc-400">
               {proposal.kind === 'buy' ? _copy("copy.07070fb32c93", { defaultValue: "Buy offer" }) : _copy("copy.52a9fac889f1", { defaultValue: "Spend request" })}
             </span>
-            <span className={`rounded-lg px-2 py-0.5 text-[11px] font-medium ${statusClass(proposal)}`}>
-              {statusLabel(proposal)}
-            </span>
+            <StatusWord tone={statusTone(proposal)}>{statusLabel(proposal)}</StatusWord>
             {isOpen && (
               <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500">
                 <Clock3 className="w-3 h-3" /> {deadlineLabel(proposal.voting_ends_at)}

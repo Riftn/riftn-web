@@ -15,10 +15,12 @@ import { useOnchainDHBTransfers } from '@/hooks/use-onchain-dhb-transfers';
 import { cn } from '@/lib/utils';
 import { isDhb } from '@/components/app/DhbAmount';
 import { AppState } from '@/components/app/AppState';
+import { KitButton, PageSection } from '@/components/app/page-kit/PageKit';
 import { personName, personHandle } from '@/lib/person-name';
 
 const timeFilters = ['1h', '1d', '1w', '1m', 'Max'];
-const cardClass = "rounded-2xl p-5 max-h-[420px] overflow-y-auto bg-zinc-900 border border-zinc-800";
+/** Rows before "Show more": the page scrolls, never a box inside it. */
+const FIRST_ROWS = 5;
 
 function getFilterStartDate(filter: string): Date | null {
   const now = new Date();
@@ -69,6 +71,7 @@ export function RecentTransactions() {
   const { t: _copy } = _useCopy();
   const { isAuthenticated, walletAddress } = useAuth();
   const [activeFilter, setActiveFilter] = useState('1m');
+  const [showAll, setShowAll] = useState(false);
   const { t } = useTranslation();
 
   const { data: dpayTxs = [], isLoading: dpayLoading } = useQuery({
@@ -318,21 +321,14 @@ export function RecentTransactions() {
     return filtered.slice(0, 15);
   }, [dpayTxs, ppvPurchases, tipRecords, onchainTransfers, tipNotifications, walletAddress, activeFilter, usernameMap, t, _copy]);
 
-  const dividerClass = "divide-y divide-zinc-800";
-  const rowHoverClass = "hover:bg-zinc-800/50";
-
   return (
-    <div data-page-bento className={cardClass}>
-      <div className="flex items-center justify-between mb-3">
-        <h3 className="text-white font-semibold">{t('commandCentre.recentTransactions')}</h3>
-      </div>
-
+    <PageSection title={t('commandCentre.recentTransactions')}>
       {/* Time Filters */}
       <div className="mb-4 w-fit">
         <GlassFilterRow
           items={timeFilters.map((f) => ({ key: f, label: f === 'Max' ? _copy("copy.a1a5936d3b0f", { defaultValue: "Max" }) : f }))}
           activeKey={activeFilter}
-          onSelect={(key) => setActiveFilter(key)}
+          onSelect={(key) => { setActiveFilter(key); setShowAll(false); }}
         />
       </div>
 
@@ -348,8 +344,9 @@ export function RecentTransactions() {
       ) : recent.length === 0 ? (
         <AppState size="compact" title={t('commandCentre.noTransactionsYet')} />
       ) : (
-        <div className={cn("space-y-0", dividerClass)}>
-          {recent.map((tx) => {
+        <>
+        <div className="divide-y divide-white/10">
+          {(showAll ? recent : recent.slice(0, FIRST_ROWS)).map((tx) => {
             const dateStr = format(new Date(tx.createdAt), 'dd MMM');
             // In-app DHB moves (app: receipts) never touched a chain, so they have no explorer page.
             const explorerUrl = tx.txHash && !String(tx.txHash).startsWith('app:')
@@ -358,13 +355,7 @@ export function RecentTransactions() {
             return (
               <div
                 key={tx.id}
-                className={cn(
-                  "flex items-center justify-between py-3",
-                  explorerUrl && [
-                    "cursor-pointer -mx-2 px-2 rounded-xl transition-colors",
-                    rowHoverClass
-                  ]
-                )}
+                className={cn('flex items-center justify-between py-3', explorerUrl && 'cursor-pointer')}
                 onClick={() => explorerUrl && window.open(explorerUrl, '_blank')}
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -387,7 +378,13 @@ export function RecentTransactions() {
             />
           )}
         </div>
+        {!showAll && recent.length > FIRST_ROWS && (
+          <div className="flex justify-center pt-1">
+            <KitButton variant="quiet" onClick={() => setShowAll(true)}>{t('common.showMore', { defaultValue: 'Show more' })}</KitButton>
+          </div>
+        )}
+        </>
       )}
-    </div>
+    </PageSection>
   );
 }

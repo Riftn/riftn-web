@@ -20,7 +20,6 @@ export function PostMissing({ onRetry, onHome }: {
       icon="posts"
       size="page"
       title={t('copy.0a78f0f5908f', { defaultValue: 'Post not found' })}
-      description={t('copy.cc0a24992143', { defaultValue: 'This post may have been removed or the link is incorrect.' })}
       primaryAction={onHome && { label: t('copy.4027386e8d11', { defaultValue: 'Go to feed' }), onClick: onHome }}
     />
   );

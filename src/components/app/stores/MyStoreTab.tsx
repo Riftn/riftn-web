@@ -1,3 +1,4 @@
+import { StatusWord } from '@/components/app/StatusWord';
 import { StoreImport } from "./StoreImport";
 import { PrintShopEntry } from "./PrintShopDrawer";
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -313,7 +314,7 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
 function OrderRow({ order, type, onUpdateStatus }: { order: any; type: 'buyer' | 'seller'; onUpdateStatus: (id: string, status: string) => void }) {
   const { t } = useTranslation();
   const listing = order.store_listings;
-  /** Order status is a database slug; the pill wants the reader's language. */
+  /** Order status is a database slug; the row wants the reader's language. */
   const statusKeys: Record<string, string> = {
     paid: 'stores.orderPaid',
     shipped: 'stores.orderShipped',
@@ -321,13 +322,6 @@ function OrderRow({ order, type, onUpdateStatus }: { order: any; type: 'buyer' |
     cancelled: 'stores.orderCancelled',
     disputed: 'stores.orderDisputed',
     pending: 'stores.orderPending',
-  };
-  const statusColors: Record<string, string> = {
-    paid: 'bg-yellow-500/20 text-yellow-400',
-    shipped: 'bg-blue-500/20 text-blue-400',
-    completed: 'bg-green-500/20 text-green-400',
-    cancelled: 'bg-red-500/20 text-red-400',
-    disputed: 'bg-orange-500/20 text-orange-400',
   };
 
   return (
@@ -339,9 +333,9 @@ function OrderRow({ order, type, onUpdateStatus }: { order: any; type: 'buyer' |
         <p className="text-sm font-medium truncate text-white">{listing?.title || t('stores.listing')}</p>
         <p className="text-xs text-zinc-400">{Number(order.amount).toLocaleString()} <DhbCoin /></p>
       </div>
-      <span className={`text-[11px] px-2 py-0.5 rounded-full capitalize ${statusColors[order.status] || 'bg-white/10 text-zinc-400'}`}>
+      <StatusWord tone={order.status === 'disputed' ? 'bad' : type === 'seller' && order.status === 'paid' ? 'wait' : 'plain'} className="capitalize">
         {statusKeys[order.status] ? t(statusKeys[order.status]) : order.status}
-      </span>
+      </StatusWord>
       {type === 'seller' && order.status === 'paid' && (
         <Button size="sm" variant="outline" onClick={() => onUpdateStatus(order.id, 'shipped')} className="text-xs h-7">
           <Package className="w-3 h-3 mr-1" /> {t('stores.ship')}

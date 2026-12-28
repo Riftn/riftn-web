@@ -1,3 +1,4 @@
+import { PersonName } from '@/components/app/person/PersonName';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 import { useState } from 'react';
@@ -123,7 +124,7 @@ export function RoomSettingsModal({ open, onOpenChange, room, onUpdated }: RoomS
           {/* Add moderator */}
           <div className="space-y-3">
             <h4 className="text-sm font-medium text-white flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-400" />{_copy("copy.cdf0c2e4fb71", { defaultValue: "Add moderator" })}</h4>
+              <ShieldCheck className="w-4 h-4" />{_copy("copy.cdf0c2e4fb71", { defaultValue: "Add moderator" })}</h4>
             <div className="flex gap-2">
               <Input
                 value={modAddress}
@@ -135,7 +136,7 @@ export function RoomSettingsModal({ open, onOpenChange, room, onUpdated }: RoomS
                 onClick={handleAddModerator}
                 disabled={isAddingMod || !modAddress.trim()}
                 size="icon"
-                className="rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/30 flex-shrink-0"
+                variant="secondary" className="rounded-xl flex-shrink-0"
               >
                 {isAddingMod ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
               </Button>
@@ -146,9 +147,9 @@ export function RoomSettingsModal({ open, onOpenChange, room, onUpdated }: RoomS
               <div className="space-y-1">
                 <p className="text-xs text-zinc-500">{_copy("copy.c06b14d45650", { defaultValue: "Current moderators" })}</p>
                 {room.moderators.map((addr) => (
-                  <div key={addr} className="flex items-center gap-2 text-xs text-zinc-400 bg-zinc-800/50 rounded-lg px-3 py-1.5">
-                    <ShieldCheck className="w-3 h-3 text-emerald-500" />
-                    <span className="truncate">{addr}</span>
+                  <div key={addr} className="flex items-center gap-2 text-xs text-zinc-300 py-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                    <span className="truncate"><PersonName address={addr} /></span>
                   </div>
                 ))}
               </div>

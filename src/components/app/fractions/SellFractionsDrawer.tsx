@@ -1,3 +1,4 @@
+import { StatusNote } from '@/components/app/StatusNote';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { FractionPostNumber } from './FractionPostNumber';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -19,7 +20,7 @@ import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
-import { Loader2, Tag, AlertTriangle, Gavel, Send } from 'lucide-react';
+import { Loader2, Tag, Gavel, Send } from 'lucide-react';
 import Gift from '@/components/ui/cut-icons/gifts';
 import { cn } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -214,12 +215,9 @@ export function SellFractionsDrawer({
         {loadingBalance ? layout(
             <PageRowsLoading rows={3} className="py-3" />
           ) : balance === null ? layout(
-            <div className="flex items-start gap-2 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3">
-              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-              <p className="text-xs text-amber-200/80">
-                {t('fractions.balanceReadFailed')}
-              </p>
-            </div>
+            <StatusNote>
+              {t('fractions.balanceReadFailed')}
+            </StatusNote>
           ) : sellable === 0 ? layout(
             <p className="text-sm text-white/50 text-center py-6">
               {held === 0

@@ -1,3 +1,4 @@
+import { StatusWord } from '@/components/app/StatusWord';
 import { tokenLabel } from '@/lib/token-label';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -22,11 +23,7 @@ interface CashOutDrawerProps {
   config: CashoutConfig;
 }
 
-const TONE_CLASS = {
-  done: 'text-emerald-400 bg-emerald-400/10',
-  pending: 'text-amber-300 bg-amber-300/10',
-  failed: 'text-red-400 bg-red-400/10',
-} as const;
+const CASHOUT_TONE = { done: 'plain', pending: 'plain', failed: 'bad' } as const;
 
 export function CashOutDrawer({ open, onOpenChange, config }: CashOutDrawerProps) {
   const { t: _copy } = _useCopy();
@@ -179,9 +176,7 @@ export function CashOutDrawer({ open, onOpenChange, config }: CashOutDrawerProps
                     {new Date(order.created_at).toLocaleDateString()}{order.partner_order_id ? ` · ${order.partner_order_id.slice(0, 8)}` : ''}
                   </p>
                 </div>
-                <span className={`text-[11px] font-medium px-2 py-0.5 rounded ${TONE_CLASS[cashoutTone(order.status)]}`}>
-                  {statusLabel(order.status)}
-                </span>
+                <StatusWord tone={CASHOUT_TONE[cashoutTone(order.status)]}>{statusLabel(order.status)}</StatusWord>
               </div>
             ))}
           </div>

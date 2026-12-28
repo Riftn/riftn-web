@@ -1,3 +1,4 @@
+import { StatusNote } from "@/components/app/StatusNote";
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * Wallet unlock flow (embedded in the LoginModal drawer).
@@ -558,9 +559,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
   if (phase === 'enroll-offer') {
     return (
       <div className="space-y-4">
-        <div className="mx-auto w-14 h-14 rounded-full bg-white/10 border border-white/10 flex items-center justify-center">
-          <Fingerprint className="w-6 h-6 text-white" />
-        </div>
+        <Fingerprint className="mx-auto h-8 w-8 text-white" />
         <div className="space-y-2 text-center">
           <p className="text-white text-sm font-medium">{_copy("copy.4271bbbb4014", { defaultValue: "Skip the password next time?" })}</p>
           <p className="text-white/50 text-xs leading-relaxed">{_copy("copy.3777e89c68c7", { defaultValue: "Unlock with your fingerprint or face on this device instead. Your wallet password keeps working. It stays your backup on devices that can’t do this. You can turn this on later from Settings → Account Security." })}</p>
@@ -591,10 +590,9 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
           <p className="text-white text-sm font-medium">{_copy("copy.95f7f7f16b35", { defaultValue: "Start a new wallet on this device" })}</p>
           <p className="text-white/50 text-xs leading-relaxed">{_copy("copy.c982e8fe6e52", { defaultValue: "Keep your username, profile, posts and followers with a new wallet. Your old encrypted wallet records are kept in an archive." })}</p>
         </div>
-        <div className="flex items-start gap-2 rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-white">
-          <AlertTriangle className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" />
-          <p>{_copy("copy.e3d08e785886", { defaultValue: "No funds will be moved. All tokens, NFTs and other balances stay at the old address. Moving them later requires the old wallet's password, recovery phrase, private key or original device. Old encrypted messages may also need that key." })}</p>
-        </div>
+        <StatusNote>
+          {_copy("copy.e3d08e785886", { defaultValue: "No funds will be moved. All tokens, NFTs and other balances stay at the old address. Moving them later requires the old wallet's password, recovery phrase, private key or original device. Old encrypted messages may also need that key." })}
+        </StatusNote>
         <form
           onSubmit={(e) => { e.preventDefault(); if (password && newConfirm && replacementAcknowledged && !busy) handleReplaceLostWallet(); }}
           className="space-y-4"
@@ -650,9 +648,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
   if (phase === 'set-password') {
     return (
       <div className="space-y-4">
-        <div className="mx-auto w-14 h-14 rounded-full bg-amber-400/10 border border-amber-400/30 flex items-center justify-center">
-          <AlertTriangle className="w-6 h-6 text-amber-400" />
-        </div>
+        <AlertTriangle className="mx-auto h-8 w-8 text-amber-300" />
         <div className="space-y-2 text-center">
           <p className="text-white text-sm font-medium">{_copy("copy.942e455132bc", { defaultValue: "Your wallet has no backup" })}</p>
           <p className="text-white/50 text-xs leading-relaxed">{_copy("copy.0daefee695b7", { defaultValue: "It only opens with biometrics on this device. Lose the device and nobody, including Riftn, can get you back in. A password fixes that and lets you sign in anywhere. Your fingerprint keeps working here." })}</p>
@@ -703,10 +699,9 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
   if (phase === 'recover-new-code' && newRecoveryCode) {
     return (
       <div className="space-y-4">
-        <div className="flex items-start gap-2 rounded-xl border border-red-400/40 bg-red-400/10 p-3 text-sm text-white">
-          <AlertTriangle className="w-4 h-4 mt-0.5 text-red-400 shrink-0" />
-          <p>{_copy("copy.b1604c4aad7d", { defaultValue: "Your password was reset. This is your NEW recovery code. The old one no longer works. Save it somewhere safe." })}</p>
-        </div>
+        <StatusNote tone="error">
+          {_copy("copy.b1604c4aad7d", { defaultValue: "Your password was reset. This is your NEW recovery code. The old one no longer works. Save it somewhere safe." })}
+        </StatusNote>
         <div className="rounded-xl border border-white/10 bg-white/5 p-3 text-sm text-white break-words select-all">
           {newRecoveryCode}
         </div>
@@ -801,10 +796,9 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
   if (stateUnknown) {
     return (
       <div className="space-y-4">
-        <div className="flex items-start gap-2 rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-white">
-          <AlertTriangle className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" />
-          <p>{_copy("copy.02d29b369089", { defaultValue: "We couldn’t check how your wallet is protected on this device. The secure session here has expired, or the connection dropped. Your wallet is unaffected. Try again, or log out and sign back in on this device to refresh it." })}</p>
-        </div>
+        <StatusNote>
+          {_copy("copy.02d29b369089", { defaultValue: "We couldn’t check how your wallet is protected on this device. The secure session here has expired, or the connection dropped. Your wallet is unaffected. Try again, or log out and sign back in on this device to refresh it." })}
+        </StatusNote>
         {error && <p className="text-sm text-red-400">{error}</p>}
         <Button
           onClick={() => { setError(null); setProbeNonce((n) => n + 1); }}
@@ -850,16 +844,13 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
   if (!hasPasswordWrap && !canUseBiometrics) {
     return (
       <div className="space-y-4">
-        <div className="flex items-start gap-2 rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-sm text-white">
-          <AlertTriangle className="w-4 h-4 mt-0.5 text-amber-400 shrink-0" />
-          <p>
-            {seedIsPasskeyWrapped && wraps.length === 0
-              ? _copy("copy.2005886825d3", { defaultValue: "This wallet’s biometric unlock was set up in the Riftn mobile app. Open the app on that phone to use the wallet, or add a wallet password there, from its Settings, to unlock it here." })
-              : biometricEnrolledElsewhere
-                ? _copy("copy.dfc115c3ddca", { defaultValue: "This wallet unlocks with biometrics, which this browser doesn’t support. Open Riftn on the device you set it up on, or add a wallet password there, from Settings → Account Security." })
-                : _copy("copy.7a78d69bd927", { defaultValue: "This wallet unlocks with biometrics, but none are set up on this device. Open Riftn on the device you set it up on, or add a wallet password there from Settings → Account Security." })}
-          </p>
-        </div>
+        <StatusNote>
+          {seedIsPasskeyWrapped && wraps.length === 0
+            ? _copy("copy.2005886825d3", { defaultValue: "This wallet’s biometric unlock was set up in the Riftn mobile app. Open the app on that phone to use the wallet, or add a wallet password there, from its Settings, to unlock it here." })
+            : biometricEnrolledElsewhere
+              ? _copy("copy.dfc115c3ddca", { defaultValue: "This wallet unlocks with biometrics, which this browser doesn’t support. Open Riftn on the device you set it up on, or add a wallet password there, from Settings → Account Security." })
+              : _copy("copy.7a78d69bd927", { defaultValue: "This wallet unlocks with biometrics, but none are set up on this device. Open Riftn on the device you set it up on, or add a wallet password there from Settings → Account Security." })}
+        </StatusNote>
         {error && <p className="text-sm text-red-400">{error}</p>}
         {recoveryAndLogoutLinks}
       </div>

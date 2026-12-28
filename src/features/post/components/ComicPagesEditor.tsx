@@ -3,6 +3,7 @@
  * a caption (shown on the card) and alt text (read out to people who cannot
  * see it). The first page is the cover.
  */
+import { StatusNote } from '@/components/app/StatusNote';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
@@ -44,9 +45,9 @@ export function ComicPagesEditor({ media, limit, onAddPages, onRemove, onMove, o
       </div>
 
       {other > 0 ? (
-        <p className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">
+        <StatusNote>
           {t('comic.editor.photosOnly', { defaultValue: 'Comics are photos only. Remove the video or audio to post it as a comic.' })}
-        </p>
+        </StatusNote>
       ) : null}
 
       <ol className="space-y-2">

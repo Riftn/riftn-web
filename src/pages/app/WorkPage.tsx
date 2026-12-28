@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import History from "@/components/ui/cut-icons/history";
+import Plus from "@/components/ui/cut-icons/add";
 
 import { useBrowseJobs, useRecentCompletedJobs } from '@/features/work/hooks/use-work';
 import { JobCard, JobCardSkeleton, JobRows } from '@/features/work/components/JobCard';
@@ -63,7 +64,7 @@ export default function WorkPage() {
               <History className="h-[18px] w-[18px]" />
             </IslandAction>
             <IslandAction label={t('work.postBounty')} onClick={() => navigate('/work/post')}>
-              <ThemedIcon icon="bounties" alt="" className="h-[18px] w-[18px] object-contain" />
+              <Plus className="h-[18px] w-[18px]" />
             </IslandAction>
           </>
         }
@@ -123,7 +124,6 @@ export default function WorkPage() {
               action={
                 <div className="flex items-center justify-center gap-3">
                   <KitButton variant="primary" onClick={() => navigate('/work/post')}>
-                    <ThemedIcon icon="bounties" alt="" className="w-5 h-5 object-contain" />
                     {t('work.postBounty')}
                   </KitButton>
                   {hasFilters && (

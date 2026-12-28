@@ -1,3 +1,4 @@
+import { LiveDot } from '@/components/app/live/LiveDot';
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * StageMiniPlayer - Floating mini player for active Stages
@@ -98,11 +99,7 @@ export function StageMiniPlayer() {
           className="flex items-center gap-2 px-3 pt-2.5 pb-1 cursor-grab active:cursor-grabbing"
           onPointerDown={(e) => dragControls.start(e)}
         >
-          {/* Live pulse */}
-          <span className="relative flex h-2 w-2 shrink-0">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
-          </span>
+          <LiveDot />
 
           <BrandIcon src={stagesMicIcon} alt="" className="w-4 h-4 object-contain shrink-0" />
 

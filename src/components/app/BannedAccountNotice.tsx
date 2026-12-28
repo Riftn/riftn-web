@@ -10,11 +10,11 @@
  * one-line form for an input that is still on screen when a ban lands.
  */
 
+import { StatusNote } from "@/components/app/StatusNote";
 import Ban from "@/components/ui/cut-icons/blocked";
 
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { cn } from '@/lib/utils';
 import { KitButton, PageSection } from '@/components/app/page-kit/PageKit';
 import { useBannedAccount } from '@/hooks/use-banned-account';
 
@@ -34,16 +34,7 @@ export function BannedAccountNotice({ variant = 'panel', held, className }: Bann
 
   if (variant === 'line') {
     return (
-      <div
-        role="status"
-        className={cn(
-          'flex items-center gap-2 rounded-lg border border-amber-500/25 bg-amber-500/10 px-3 py-2 text-xs text-amber-200',
-          className,
-        )}
-      >
-        <Ban className="h-3.5 w-3.5 shrink-0" aria-hidden />
-        <span className="min-w-0">{t('banned.line')}</span>
-      </div>
+      <StatusNote role="status" icon={Ban} className={className}>{t('banned.line')}</StatusNote>
     );
   }
 

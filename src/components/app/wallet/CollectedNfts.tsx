@@ -127,7 +127,7 @@ function useGridColumns(): number {
 /** Full rows shown before "Show more". */
 const PREVIEW_ROWS = 3;
 
-export default function CollectedNfts({ address, own, showSwitch, quickRemove, manage, skip, asks, waiting }: {
+export default function CollectedNfts({ address, own, showSwitch, quickRemove, manage, skip, asks, waiting, inPane }: {
   address: string;
   /** The signed-in person is looking at their own wallet. */
   own: boolean;
@@ -143,6 +143,8 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
   asks?: Map<string, NftAsk>;
   /** The lists that decide what belongs here are still loading: keep the placeholders until they land. */
   waiting?: boolean;
+  /** The list stands on a pane, so its cards bring no box of their own. */
+  inPane?: boolean;
 }) {
   const { t } = useTranslation();
   const q = useCollectedNfts(address);
@@ -279,7 +281,6 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
       <PageEmpty
         icon="nfts"
         title={t('collected.private', { defaultValue: 'Collected is private' })}
-        body={t('collected.privateBody', { defaultValue: 'This person keeps the NFTs they hold to themselves.' })}
       />
     );
   }
@@ -380,6 +381,7 @@ export default function CollectedNfts({ address, own, showSwitch, quickRemove, m
               ask={asks?.get(id)}
               dimmed={off}
               menuRoom={manage && canEdit}
+              bare={inPane}
               onClick={() => editable ? toggle(id) : open(n)}
             />
             {removable ? (
