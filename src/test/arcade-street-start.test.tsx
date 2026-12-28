@@ -1,0 +1,35 @@
+import { existsSync } from 'node:fs';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { renderHook, waitFor } from '@testing-library/react';
+import { expect, it, vi } from 'vitest';
+import { STREET_FRONT } from '@/build/page-list';
+import { useArcadePlaces } from '@/components/app/arcade/arcade-places';
+import { smallArt } from '@/components/app/arcade/arcade-view';
+
+vi.mock('@/lib/api/dehub/games', () => ({ getArcadeListings: async () => ({ hidden: [], editable: [] }), setArcadeListing: vi.fn() }));
+vi.mock('@/lib/api/dehub/users', () => ({ getAccountSummariesByUsernames: async () => [] }));
+
+async function street() {
+  const { result } = renderHook(() => useArcadePlaces(null), { wrapper: ({ children }) => <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider> });
+  await waitFor(() => expect(result.current.pending).toBe(false));
+  return result.current.places;
+}
+
+it('asks early for the pictures the street waits for', async () => {
+  expect((await street()).slice(0, 4).map(({ art }) => smallArt(art))).toEqual(STREET_FRONT);
+});
+
+it('has a phone-sized copy (640 px wide) of every picture that lies with the games', async () => {
+  for (const { art } of await street()) {
+    const small = smallArt(art);
+    if (small) expect(existsSync(`public${small}`), small).toBe(true);
+  }
+});
+
+it('lists Frostline with its creator and keeps the existing games internal', async () => {
+  const games = await street();
+  expect(games.filter(game => game.external)).toEqual([expect.objectContaining({
+    id: 'frostline', href: 'https://frostline-tatry.onrender.com/', art: '/arcade/frostline.jpg',
+    maker: expect.objectContaining({ username: 'mimiking' }),
+  })]);
+});
