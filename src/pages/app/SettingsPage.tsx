@@ -558,7 +558,6 @@ export default function SettingsPage({ initialTab }: { initialTab?: string } = {
             {tabs.map(({ value, label }) => <option key={value} value={value}>{t(label)}</option>)}
           </select>
         )}</>}
-        subtitle={immersiveSettings ? undefined : t('settings.manageAccount')}
         actions={
           <div className="flex items-center gap-1">
             {mode.available && (

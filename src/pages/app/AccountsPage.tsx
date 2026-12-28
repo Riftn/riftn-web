@@ -77,7 +77,6 @@ export default function AccountsPage() {
       <PageIsland
         icon="accounts"
         title={t('accounts.title')}
-        subtitle={t('accounts.subtitle')}
         tabs={<PageTabs value={market.tab} onChange={market.setTab} tabs={market.tabs} />}
       />
 

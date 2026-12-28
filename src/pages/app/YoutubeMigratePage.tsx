@@ -486,12 +486,11 @@ export default function YoutubeMigratePage() {
       <PageIsland
         backFallback="/app"
         title={t('migrate.title')}
-        subtitle={t('migrate.subtitle')}
         actions={<Link to="/converter" className="shrink-0 px-2 text-[13px] font-semibold">{t('migrate.justOne')}</Link>}
       />
 
       <div data-feed-swallow-bounds>
-<div ref={contentRef} className="px-2 sm:px-3 pt-2 pb-3 flex flex-col gap-2 sm:gap-3">
+<div ref={contentRef} data-migrate-page className="px-2 sm:px-3 max-lg:[html:is([data-theme=system],[data-theme=immersive])_&]:px-4 pt-2 pb-3 flex flex-col gap-2 sm:gap-3">
 <FeedSwallowMotion className="flex flex-col gap-2 sm:gap-3">
 
         {stage === 'loading' && (
@@ -502,7 +501,7 @@ export default function YoutubeMigratePage() {
         )}
 
         {(stage === 'idle' || stage === 'fetching') && (
-          <section data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 flex flex-col gap-4">
+          <section data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 max-lg:[html:is([data-theme=system],[data-theme=immersive])_&]:px-0 flex flex-col gap-4">
             {/* Same input treatment as the single-video importer on
                 /converter, because it is the same action at a different
                 scale — a creator moving between the two pages should not
@@ -578,7 +577,7 @@ export default function YoutubeMigratePage() {
         )}
 
         {(stage === 'listing' || stage === 'quoting') && videos.length > 0 && !quote && (
-          <section data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 flex flex-col gap-4">
+          <section data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 max-lg:[html:is([data-theme=system],[data-theme=immersive])_&]:px-0 flex flex-col gap-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex flex-col gap-0.5">
                 <h2 className="text-sm font-semibold text-white">{t('migrate.pickTitle')}</h2>
@@ -760,13 +759,13 @@ export default function YoutubeMigratePage() {
         )}
 
         {stage === 'listing' && videos.length === 0 && (
-          <section data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6">
+          <section data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 max-lg:[html:is([data-theme=system],[data-theme=immersive])_&]:px-0">
             <AppState icon="videos" title={t('migrate.noUploadsTitle')} size="section" />
           </section>
         )}
 
         {quote && (stage === 'quoting' || stage === 'paying') && (
-          <section data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 flex flex-col gap-3 items-start">
+          <section data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 max-lg:[html:is([data-theme=system],[data-theme=immersive])_&]:px-0 flex flex-col gap-3 items-start">
             <p className="text-sm text-zinc-400">
               {t(quote.videoCount === 1 ? 'migrate.videoCountOne' : 'migrate.videoCountMany', { n: quote.videoCount })}
               {quote.creditAppliedDhb > 0 && (
@@ -793,7 +792,7 @@ export default function YoutubeMigratePage() {
 
         {/* Appears once there is a batch to report on. */}
         {stage !== 'loading' && (charge || stage === 'processing') && (
-          <section data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 flex flex-col gap-4">
+          <section data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 max-lg:[html:is([data-theme=system],[data-theme=immersive])_&]:px-0 flex flex-col gap-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex flex-col gap-0.5">
                 <h2 className="text-sm font-semibold text-white">{t('migrate.progressTitle')}</h2>
@@ -883,7 +882,7 @@ export default function YoutubeMigratePage() {
             "what will this cost me and what happens next", which is a
             question people ask before paying and never again after. */}
         <section className="grid gap-2 sm:gap-3 sm:grid-cols-2">
-          <div data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 flex flex-col gap-3">
+          <div data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 max-lg:[html:is([data-theme=system],[data-theme=immersive])_&]:px-0 flex flex-col gap-3">
             <h2 className="text-sm font-semibold text-white">{t('migrate.howTitle')}</h2>
             <ol className="flex flex-col gap-2.5 text-sm text-zinc-400">
               <li className="flex gap-2.5">
@@ -904,7 +903,7 @@ export default function YoutubeMigratePage() {
             </p>
           </div>
 
-          <div data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 flex flex-col gap-3">
+          <div data-page-bento className="bg-zinc-900 rounded-2xl p-4 sm:p-6 max-lg:[html:is([data-theme=system],[data-theme=immersive])_&]:px-0 flex flex-col gap-3">
             <h2 className="text-sm font-semibold text-white">{t('migrate.costsTitle')}</h2>
             {pricing ? (
               <>
@@ -939,7 +938,7 @@ export default function YoutubeMigratePage() {
             </p>
           </div>
         </section>
-        <FeedbackLink source="migration" />
+        <FeedbackLink source="migration" className="ms-0" />
       </FeedSwallowMotion>
 </div>
 </div>

@@ -189,7 +189,7 @@ const CoStreamViewerLayer = lazy(() => import('@/components/app/live/costream/Co
 const CoStreamAskButton = lazy(() => import('@/components/app/live/costream/CoStreamAskButton'));
 const PrivateLiveRequestsButton = lazy(() => import('@/components/app/live/private/PrivateLiveRequests').then((m) => ({ default: m.PrivateLiveRequestsButton })));
 const ReplayOverlayLayer = lazy(() => import('@/components/app/live/overlay/ReplayOverlayLayer'));
-import { speakTipMessage, warmTipTts, setTipTtsEnabled, MAX_TTS_CHARS } from '@/lib/live/tip-tts';
+import { speakTipMessage, warmTipTts, setTipTtsEnabled, stopTipTts, MAX_TTS_CHARS } from '@/lib/live/tip-tts';
 import { TIP_VOICE_SECONDS, uploadTipVoice, type TipVoiceClip } from '@/lib/live/tip-voice';
 import type { SendGiftData } from '@/lib/api/dehub/livestream';
 import { useAuth } from '@/contexts/AuthContext';
@@ -2186,6 +2186,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   useEffect(() => {
     setTipTtsEnabled(!isMuted);
   }, [isMuted]);
+  // Leaving the live also ends the tip being read. A minimised live plays on,
+  // so its reading may finish.
+  useEffect(() => () => { if (!minimisingRef.current) stopTipTts(); }, []);
 
 
   // The on-chain tip path encodes the tokenId with BigInt(), so it must be

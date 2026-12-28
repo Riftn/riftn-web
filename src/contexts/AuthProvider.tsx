@@ -218,6 +218,9 @@ async function makeSilentSignupWallet(userId: string): Promise<string | null> {
  */
 type WagmiAuthTrigger = 'user' | 'background';
 
+/** Longer than any healthy setup, short enough that a dead connection gets an answer. */
+const SMART_WALLET_WAIT_MS = 25_000;
+
 // Set before a Supabase OAuth redirect / email OTP so that, when the session
 // lands (possibly after a full page reload), we know to resume the wallet
 // login flow instead of ignoring a stray Supabase session.
@@ -2641,12 +2644,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (pending) driftedLinkRef.current = pending.oldAddress;
 
     let aaProvider: any = null;
+    let stalled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
-      aaProvider = await setupAAProvider();
+      aaProvider = await Promise.race([
+        setupAAProvider(),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => {
+            stalled = true;
+            reject(new Error('Smart wallet setup got no answer'));
+          }, SMART_WALLET_WAIT_MS);
+        }),
+      ]);
       if (aaProvider) setAAProvider(aaProvider);
     } catch (e) {
       console.warn('[Auth] AA setup failed, falling back to EOA:', e);
+    } finally {
+      clearTimeout(timer);
     }
+    // A dead connection ends in an error they can retry. Signing in as the bare
+    // key's address instead would open a different account.
+    if (stalled) throw new AuthCopyError(_translateCopy("copy.648b8b9af1fd", { defaultValue: "Couldn't sign in" }));
 
     const signingProvider = aaProvider ?? eoaProvider;
     if (requiredWalletRotationRef.current && !aaProvider) {
@@ -2783,6 +2801,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (err: any) {
       console.error('[Auth] Wallet replacement failed:', err);
       driftedLinkRef.current = null;
+      // The account on screen is still theirs. Without its address back, Reset
+      // wallet answers "Not signed in" on the next try.
+      setWalletAddress((current) => current ?? walletAddress);
       if (!reportWalletSignupBlocked(err)) {
         toast.error(authErrorText(err, _translateCopy("copy.9c8c9e004293", { defaultValue: "Could not set up a new wallet" })), { id: toastId });
       }

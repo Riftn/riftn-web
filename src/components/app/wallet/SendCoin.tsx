@@ -295,7 +295,7 @@ export function SendCoinDialog({ open, onOpenChange, coin, builtInWallet, evmAdd
   const line = 'flex items-start justify-between gap-4 py-2.5 text-sm';
 
   const body = (
-    <div className="space-y-4 px-1">
+    <div className="space-y-4">
       {step === 'details' && (
         <form className="space-y-4" onSubmit={event => { event.preventDefault(); if (ready) { setError(''); setStep('review'); } }}>
           <div className="flex items-center gap-3">

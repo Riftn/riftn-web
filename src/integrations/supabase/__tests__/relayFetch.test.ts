@@ -201,4 +201,48 @@ describe('Supabase relay fetch', () => {
     await vi.advanceTimersByTimeAsync(20_000);
     expect(await (await pending).text()).toBe('via relay');
   });
+
+  describe('when nothing ever answers', () => {
+    const silent = () => vi.fn((_input: RequestInfo | URL, init?: RequestInit) =>
+      new Promise<Response>((_, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(init.signal!.reason));
+      }));
+    const start = (url: string, init?: RequestInit) => {
+      const fetchImpl = silent();
+      const relayFetch = createSupabaseRelayFetch({ relayBase: () => 'https://riftn.com', fetchImpl, storage: () => null });
+      const ended = vi.fn();
+      void relayFetch(url, init).catch(ended);
+      return { fetchImpl, ended };
+    };
+
+    it('fails a save after 30 seconds, without sending it twice', async () => {
+      const { fetchImpl, ended } = start(`${SB}/rest/v1/a`, { method: 'POST', body: '{}' });
+      await vi.advanceTimersByTimeAsync(29_000);
+      expect(ended).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1_000);
+      expect(ended).toHaveBeenCalledTimes(1);
+      expect(fetchImpl).toHaveBeenCalledTimes(1);
+    });
+
+    it('fails a read once both routes have had their time', async () => {
+      const { fetchImpl, ended } = start(`${SB}/rest/v1/a`);
+      await vi.advanceTimersByTimeAsync(50_000);
+      expect(ended).toHaveBeenCalledTimes(1);
+      expect(fetchImpl).toHaveBeenCalledTimes(2);
+    });
+
+    it('gives a function longer than the platform does', async () => {
+      const { ended } = start(`${SB}/functions/v1/a`, { method: 'POST', body: '{}' });
+      await vi.advanceTimersByTimeAsync(151_000);
+      expect(ended).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(30_000);
+      expect(ended).toHaveBeenCalledTimes(1);
+    });
+
+    it('never cuts off a file upload', async () => {
+      const { ended } = start(`${SB}/storage/v1/object/b/f`, { method: 'POST', body: new Blob(['x']) });
+      await vi.advanceTimersByTimeAsync(600_000);
+      expect(ended).not.toHaveBeenCalled();
+    });
+  });
 });

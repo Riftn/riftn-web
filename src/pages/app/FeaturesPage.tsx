@@ -978,7 +978,7 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
   };
 
   return (
-    <section data-page-bento data-feature-composer data-drop-attach className="rounded-2xl bg-zinc-900 p-4 sm:p-6 mb-3"
+    <section data-page-bento data-feature-composer data-drop-attach className="rounded-2xl bg-zinc-900 px-3 py-4 sm:p-6 mb-3"
       onDragOver={e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragging(true); } }}
       onDragLeave={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDragging(false); }}
       onDrop={e => { e.preventDefault(); setDragging(false); addFiles(Array.from(e.dataTransfer.files)); }}>

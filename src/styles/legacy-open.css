@@ -27,7 +27,14 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   & [data-kit-island-icon] { display: none; }
   /* The assistant keeps its mark; its title starts where every title does. */
   @media (min-width: 1024px) {
-    & [data-assistant-page] > div:first-of-type:has(h1[data-kit-title]) { padding: 14px 16px 0; }
+    /* Beside the side panels a page's rows stand 12 in, so its title does too. */
+    & [data-kit-island] { padding-inline: 12px !important; }
+    & [data-stats-sections]:not(#_) { padding-inline: 0; }
+    & [data-requests-page] > [data-feed-nav-outer] > [data-page-bento] { padding-inline: 0 !important; }
+    & [data-build-tabs] { margin-inline-start: -6px; }
+    & [data-explore-page] [data-discovery-surface='explore'] [data-side-panel-content],
+    & :is([data-explore-page], [data-requests-page], [data-migrate-page]) [data-feed-swallow-content] section[data-page-bento]:not([data-feed-item], [data-kit-section]) { padding-inline: 0 !important; }
+    & [data-assistant-page] > div:first-of-type:has(h1[data-kit-title]) { padding: 14px 12px 0; }
     & [data-assistant-page] > div:first-of-type button > h1[data-kit-title] { margin-top: 0; }
     & [data-assistant-page] > div:first-of-type [data-assistant-home] > :first-child { width: 32px; height: 32px; }
   }
@@ -248,10 +255,11 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   & [data-main-panel] [data-discovery-surface]::before,
   & [data-main-panel] [data-discovery-surface]::after { display: none !important; }
   & [data-main-panel] .pack-card[aria-pressed='true'] { box-shadow: inset 0 -2px 0 #fff !important; }
+  & [data-build-tabs] { border-radius: 0 !important; background: transparent !important; }
   /* A header that stays put has lost its box above, so the page has to be
      solid behind it or the list scrolls through its words. */
   & [data-main-panel] [data-feed-nav-outer]:has(> [data-page-bento]:not([data-kit-island], [data-feed-nav])) { background: #000 !important; }
-  & [data-stats-sections] { padding-inline: 0; background: #000 !important; }
+  & [data-stats-sections] { padding-inline: 4px; background: #000 !important; }
   /* The strip's own retry, shown when the community read fails. */
   & [data-stats-sections] ~ button[data-kit-button] { margin: 12px; }
   & [data-main-panel] [data-discovery-surface] :is([data-active-tab-indicator], [data-side-panel-tabs]) { background: transparent !important; box-shadow: none !important; }

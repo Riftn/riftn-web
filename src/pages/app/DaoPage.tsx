@@ -280,7 +280,6 @@ export default function DaoPage() {
       <PageIsland
         icon="dao"
         title={t('dao.title')}
-        subtitle={t('dao.subtitle')}
         actions={
           <>
             <IslandAction label={t('dao.contribute')} onClick={handleContribute}>

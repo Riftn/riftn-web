@@ -631,7 +631,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
       const fields = { filterId: madeFilter?.id, audience, allowReplies, audienceAddresses: restrictPeople ? audiencePeople.map(user => user.address!) : undefined, expiresInHours: customLifetime ? lifetime : undefined, mentions, song: songField, muted: media.kind === 'video' ? muted : false, remixSourceId, postTokenId: media.postTokenId, postFill: media.postTokenId != null ? postFill : undefined };
       if (media.kind === 'photo') {
         const img = imgRef.current!;
-        if (!img.complete) await new Promise(r => { img.onload = r; });
+        if (!img.complete) await img.decode();
         const blob = await composePhoto(img, drew ? drawRef.current : null, visible, look, backdrop, outputHeight, madeFilter ? { css: lookCss(madeFilter.look) ?? 'none', paint: filterPaint } : undefined, !!edit);
         const verifyCloseFriends = isCloseFriends ? await confirmCloseFriends() : undefined;
         shareMoment({ verifyCloseFriends, kind: 'photo', file: blob, preview: URL.createObjectURL(blob), fields: { ...fields, photoDurationSeconds: customPhotoDuration ? photoSeconds : undefined } }, onShared);

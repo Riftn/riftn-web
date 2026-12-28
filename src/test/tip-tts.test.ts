@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { sanitiseTtsText, tipVoiceLang, MAX_TTS_CHARS, createHostTipReader, setTipTtsEnabled } from '@/lib/live/tip-tts';
+import { sanitiseTtsText, tipVoiceLang, MAX_TTS_CHARS, createHostTipReader, setTipTtsEnabled, speakTipMessage, stopTipTts } from '@/lib/live/tip-tts';
 
 const speak = vi.hoisted(() => vi.fn((line: SpeechSynthesisUtterance) => line.onend?.call(line, {} as SpeechSynthesisEvent)));
 vi.mock('@/hooks/dub-preference', () => ({
@@ -37,6 +37,17 @@ describe('host tip speech', () => {
     host.stop();
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(speak).not.toHaveBeenCalled();
+  });
+  it('drops the reading behind the current one when a viewer leaves the live', async () => {
+    vi.stubGlobal('SpeechSynthesisUtterance', class { constructor(public text: string) {} });
+    speak.mockImplementationOnce(() => undefined);
+    speakTipMessage('still reading');
+    speakTipMessage('waiting its turn');
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(speak).toHaveBeenCalledTimes(1);
+    stopTipTts();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(speak).toHaveBeenCalledTimes(1);
   });
 });
 

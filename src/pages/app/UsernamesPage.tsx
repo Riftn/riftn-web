@@ -107,7 +107,6 @@ export default function UsernamesPage() {
       <PageIsland
         icon="usernames"
         title={t('usernames.title')}
-        subtitle={t('usernames.subtitle')}
         tabs={<PageTabs value={market.tab} onChange={market.setTab} tabs={market.tabs} />}
       />
 

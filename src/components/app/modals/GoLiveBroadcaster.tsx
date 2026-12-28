@@ -325,6 +325,8 @@ const RAW_AUDIO_CONSTRAINTS: MediaTrackConstraints = {
   channelCount: { ideal: 2 },
 };
 
+/** How long ending a live may wait for its clean-up before the host is let out anyway. */
+const END_WAIT_MS = 8_000;
 const MIC_MUSIC_KEY = 'riftn.live.micMusic';
 
 /**
@@ -917,13 +919,26 @@ export function GoLiveBroadcaster({
     // Before the stream's own tracks are stopped below: with a look on, the
     // camera is NOT in that stream — the canvas is — so it would otherwise
     // survive the teardown with its light on.
-    await releaseLook(false);
+    // One step failing must not skip the rest, or the camera and the mic below
+    // stay on with nothing left on screen to turn them off.
+    const step = async (work: () => unknown) => {
+      try {
+        await work();
+      } catch (error) {
+        logger.warn('A clean-up step failed', error);
+      }
+    };
+    await step(() => releaseLook(false));
     // The guests' mix goes with the session: nothing is left to send it to.
-    guestMixer.release();
-    await guestMixer.stop();
-    program.release();
-    await program.stop();
-    await sessionRef.current?.stop();
+    await step(() => {
+      guestMixer.release();
+      return guestMixer.stop();
+    });
+    await step(() => {
+      program.release();
+      return program.stop();
+    });
+    await step(() => sessionRef.current?.stop());
     sessionRef.current = null;
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
@@ -2499,8 +2514,15 @@ export function GoLiveBroadcaster({
   const handleEnd = async () => {
     setConfirmEnd(false);
     setIsEnding(true);
-    await teardown();
-    onEnd();
+    // Leaving never waits on the clean-up: whatever goes wrong in there, the
+    // host has ended the live and must get out of this screen.
+    try {
+      await Promise.race([teardown(), new Promise((done) => setTimeout(done, END_WAIT_MS))]);
+    } catch (error) {
+      logger.warn('Clean-up after the live failed', error);
+    } finally {
+      onEnd();
+    }
   };
 
   const isScreen = captureMode === 'screen';

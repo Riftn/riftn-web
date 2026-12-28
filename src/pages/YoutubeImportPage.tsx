@@ -367,7 +367,6 @@ function ConverterSession() {
       <div className="mx-auto max-w-3xl">
         <PageIsland title={t('converter.title')}
           actions={<Link to="/app/migrate-youtube" className="whitespace-nowrap px-2.5 text-[13px] font-medium">{t('converter.migrateAll')}</Link>}
-          subtitle={t('converter.subtitle')}
           tabs={<PageTabs value={activeTab} onChange={setActiveTab} tabs={[
             { id: 'link', label: t('converter.kindVideo') }, { id: 'podcast', label: t('converter.podcast.tab') },
           ]} />} />

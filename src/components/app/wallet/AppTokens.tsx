@@ -357,7 +357,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
   };
 
   const body = (
-    <div className="space-y-4 px-1">
+    <div className="space-y-4">
       {step === 'details' && (
         <form className="space-y-4" onSubmit={event => {
           event.preventDefault();

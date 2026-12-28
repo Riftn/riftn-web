@@ -199,7 +199,6 @@ export default function MyWeekPage() {
           backFallback="/app"
           icon="stats"
           title={title}
-          subtitle={t('earningsView.activity', { defaultValue: 'Views, likes and tips' })}
         />
         <PageBody>
           <div className="flex flex-col gap-3">
