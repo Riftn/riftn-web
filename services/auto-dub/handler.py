@@ -272,7 +272,7 @@ def stretch(wav: np.ndarray, factor: float, tmp: str) -> np.ndarray:
 # ───────────────────────────── voice sample ──────────────────────────────
 
 
-def build_reference(orig: np.ndarray, source_segments: list[dict], tmp: str) -> tuple[str | None, str]:
+def build_reference(orig: np.ndarray | sf.SoundFile, source_segments: list[dict], tmp: str) -> tuple[str | None, str]:
     """Return (path, 'cloned'|'stock'). Picks the speaker who talks most and
     stitches their longest lines up to REF_TARGET_S."""
     by_speaker: dict[str, float] = {}
@@ -298,10 +298,19 @@ def build_reference(orig: np.ndarray, source_segments: list[dict], tmp: str) -> 
         b = min(len(orig), int(float(s["end"]) * SR))
         if b - a <= 2 * fade:
             continue
-        piece = orig[a:b].astype(np.float32).copy()
+        # Only the first REF_TARGET_S survive concatenation. Keep the
+        # original end fade aligned even for an unusually long first cue.
+        count = min(b - a, int(REF_TARGET_S * SR))
+        if isinstance(orig, np.ndarray):
+            piece = orig[a:a + count].astype(np.float32)
+        else:
+            orig.seek(a)
+            piece = orig.read(count, dtype="float32")
         # A cut in the middle of a sound clicks, and the click is cloned too.
         piece[:fade] *= np.linspace(0.0, 1.0, fade, dtype=np.float32)
-        piece[-fade:] *= np.linspace(1.0, 0.0, fade, dtype=np.float32)
+        tail = count - (b - a - fade)
+        if tail > 0:
+            piece[-tail:] *= np.linspace(1.0, 0.0, fade, dtype=np.float32)[:tail]
         pieces.append(piece)
         pieces.append(gap)
         total += (b - a) / SR
@@ -387,10 +396,63 @@ def line_path(text: str, ref: str | None, lang: str) -> str:
     return os.path.join(_lines_dir or "", hashlib.sha256(key.encode()).hexdigest() + ".npy")
 
 
-def read_line(text: str, ref: str | None, lang: str) -> np.ndarray:
+class StageBudget:
+    """Pace uncached speech against one core. Never impose a cutoff on a job."""
+
+    def __init__(self, accepted: float, lines: list[dict]):
+        # Include queue time and previous attempts. Leave 30 minutes for
+        # encoding, URL renewal, transfer, callback retries and timing error.
+        self.until = accepted + 6 * 3600 - 30 * 60
+        self.started = time.monotonic()
+        self.room = self.until - time.time()
+        self.remaining = sum(len(line["text"]) for line in lines)
+        self.chars = 0
+        self.work = 0.0
+        self.checked = float("-inf")
+        self.resume_at = self.started
+        try:
+            duty = float(os.getenv("STAGE_DUB_CPU_DUTY", "0.75"))
+        except ValueError:
+            duty = 0.75
+        self.duty = duty if 0.1 <= duty <= 1 else 0.75
+
+    def synthesize(self, text: str, ref: str | None, lang: str) -> np.ndarray:
+        # Wait only before another cache miss. The previous part is already
+        # saved and time spent fitting it or reading cached parts counts.
+        reserve = 1.5 * self.work * max(0, self.remaining) / max(1, self.chars)
+        for _ in range(30):
+            now = time.monotonic()
+            slack = min(self.until - time.time(), self.room - (now - self.started)) - reserve
+            pause = min(1.0, self.resume_at - now, slack)
+            if pause <= 0:
+                break
+            time.sleep(pause)
+
+        start = time.monotonic()
+        cpu = time.process_time()
+        wav = synth(text, ref, lang)
+        used = time.process_time() - cpu
+        now = time.monotonic()
+        elapsed = now - start
+        self.work += elapsed
+        self.chars += len(text)
+        # Cached parts count as outstanding work, conservatively.
+        self.remaining -= len(text)
+        if self.duty < 1:
+            if now - self.checked >= 5:
+                self.busy = host_busy()
+                self.checked = now
+            duty = self.duty * (0.75 if self.busy else 1)
+            # Credit waits inside synth and discard debt beyond 30 seconds.
+            self.resume_at = now + min(30.0, used / duty - elapsed)
+        return wav
+
+
+def read_line(text: str, ref: str | None, lang: str, budget: StageBudget | None = None) -> np.ndarray:
     """The line from an earlier attempt at this dub, or read now and kept."""
+    generate = budget.synthesize if budget else synth
     if not _lines_dir:
-        return synth(text, ref, lang)
+        return generate(text, ref, lang)
     path = line_path(text, ref, lang)
     try:
         return np.load(path, allow_pickle=False)
@@ -398,7 +460,7 @@ def read_line(text: str, ref: str | None, lang: str) -> np.ndarray:
         pass
     except (OSError, ValueError, EOFError):
         print("a kept line was unreadable, reading it again")
-    wav = synth(text, ref, lang)
+    wav = generate(text, ref, lang)
     try:
         # Renamed into place, so a stop halfway never leaves half a line.
         with open(path + ".part", "wb") as f:
@@ -612,11 +674,11 @@ def split_text(text: str, limit: int = MAX_LINE_CHARS) -> list[str]:
     return [part for part in parts if part]
 
 
-def speak(text: str, ref: str | None, lang: str) -> np.ndarray:
+def speak(text: str, ref: str | None, lang: str, budget: StageBudget | None = None) -> np.ndarray:
     pause = np.zeros(int(0.12 * SR), dtype=np.float32)
     out: list[np.ndarray] = []
     for part in split_text(text):
-        wav = read_line(part, ref, lang)
+        wav = read_line(part, ref, lang, budget)
         if len(wav):
             out += [wav, pause]
     return np.concatenate(out[:-1]) if out else np.zeros(0, dtype=np.float32)
@@ -637,14 +699,15 @@ def level(wav: np.ndarray) -> np.ndarray:
     return out * (0.95 / peak) if peak > 0.95 else out
 
 
-def render(orig: np.ndarray, lines: list[dict], refs: dict[str, str | None], lang: str, tmp: str) -> tuple[np.ndarray, int]:
-    speech = np.zeros_like(orig)
+def render(frames: int, lines: list[dict], refs: dict[str, str | None], lang: str, tmp: str,
+           budget: StageBudget | None = None) -> tuple[np.ndarray, int]:
+    speech = np.zeros(frames, dtype=np.float32)
     cursor = 0.0  # where the previous line actually ended, in seconds
     spoken = 0
 
     for i, line in enumerate(lines):
         try:
-            wav = speak(line["text"], refs.get(str(line.get("speaker") or "0")), lang)
+            wav = speak(line["text"], refs.get(str(line.get("speaker") or "0")), lang, budget)
         except Exception as e:  # noqa: BLE001
             # One unreadable line is a gap in the dub, not a lost dub.
             print(f"line {i} skipped: {type(e).__name__}: {e}")
@@ -653,7 +716,7 @@ def render(orig: np.ndarray, lines: list[dict], refs: dict[str, str | None], lan
             continue
         wav = level(wav)
         start = max(line["start"], cursor + 0.05)
-        next_start = lines[i + 1]["start"] if i + 1 < len(lines) else len(orig) / SR
+        next_start = lines[i + 1]["start"] if i + 1 < len(lines) else frames / SR
         # The slot is the line's own span plus whatever silence follows it,
         # up to BORROW_S.
         allowed = max(0.6, (line["end"] - start) + min(BORROW_S, max(0.0, next_start - line["end"])))
@@ -670,11 +733,11 @@ def render(orig: np.ndarray, lines: list[dict], refs: dict[str, str | None], lan
         cursor = b / SR
         spoken += 1
 
-    mix = speech
-    peak = float(np.max(np.abs(mix))) if len(mix) else 0.0
+    # Avoid a recording-sized absolute value temporary and output copy.
+    peak = max(float(speech.max()), -float(speech.min())) if frames else 0.0
     if peak > 0.95:
-        mix = mix * (0.95 / peak)
-    return mix.astype(np.float32), spoken
+        speech *= 0.95 / peak
+    return speech, spoken
 
 
 # ───────────────────────────── job ───────────────────────────────────────
@@ -749,42 +812,50 @@ def process(job: dict) -> dict:
 
         orig_path = os.path.join(tmp, "orig.wav")
         extract_audio(video, orig_path)
-        orig = read_wav(orig_path)
-        if len(orig) < SR:
-            raise RuntimeError("audio too short")
-        maximum = 7200 if job.get('sourceKind') == 'stage' else 900
-        if len(orig) > maximum * SR:
-            raise RuntimeError("recording exceeds duration limit")
+        stage = job.get("sourceKind") == "stage"
+        # ffmpeg extracts mono PCM. Seek only to the reference clips and
+        # close the source before allocating the speech track.
+        with sf.SoundFile(orig_path) as orig:
+            if orig.samplerate != SR or orig.channels != 1:
+                raise RuntimeError(f"expected mono {SR} Hz audio")
+            frames = len(orig)
+            if frames < SR:
+                raise RuntimeError("audio too short")
+            maximum = 7200 if stage else 900
+            if frames > maximum * SR:
+                raise RuntimeError("recording exceeds duration limit")
 
-        refs = {}
-        cloned = False
-        for speaker in {str(s.get("speaker") or "0") for s in segments}:
-            if job.get('sourceKind') == 'stage' and speaker not in job.get('cloneSpeakers', []):
-                refs[speaker] = None
-                continue
-            sample_lines = [s for s in source_segments if str(s.get("speaker") or "0") == speaker]
-            ref, kind = build_reference(orig, sample_lines, tmp)
-            refs[speaker] = ref
-            cloned = cloned or kind == "cloned"
+            refs = {}
+            cloned = False
+            for speaker in {str(s.get("speaker") or "0") for s in segments}:
+                if stage and speaker not in job.get('cloneSpeakers', []):
+                    refs[speaker] = None
+                    continue
+                sample_lines = [s for s in source_segments if str(s.get("speaker") or "0") == speaker]
+                ref, kind = build_reference(orig, sample_lines, tmp)
+                refs[speaker] = ref
+                cloned = cloned or kind == "cloned"
         voice = "cloned" if cloned else "stock"
         lines = merge_lines(segments)
-        mix, spoken = render(orig, lines, refs, lang, tmp)
+        budget = StageBudget(float(job.get("acceptedAt") or t0), lines) if stage else None
+        mix, spoken = render(frames, lines, refs, lang, tmp, budget)
         if spoken == 0:
             raise RuntimeError("nothing synthesised")
 
         mix_path = os.path.join(tmp, "mix.wav")
         out_path = os.path.join(tmp, "out.m4a")
         sf.write(mix_path, mix, SR)
+        del mix
         sh("ffmpeg", "-y", "-v", "error", "-i", mix_path, "-c:a", "aac", "-b:a", "64k", "-movflags", "+faststart", out_path)
 
         with open(out_path, "rb") as f:
-            data = f.read()
-        up = requests.put(
-            upload_url(job, t0),
-            data=data,
-            headers={"Content-Type": "audio/mp4", "x-upsert": "true"},
-            timeout=120,
-        )
+            size = os.fstat(f.fileno()).st_size
+            up = requests.put(
+                upload_url(job, t0),
+                data=f,
+                headers={"Content-Type": "audio/mp4", "x-upsert": "true"},
+                timeout=120,
+            )
         if not up.ok:
             raise RuntimeError(f"upload failed ({up.status_code})")
 
@@ -798,10 +869,10 @@ def process(job: dict) -> dict:
         "ok": True,
         "path": path,
         "voice": voice,
-        "durationSeconds": len(orig) / SR,
+        "durationSeconds": frames / SR,
         "lines": spoken,
         "seconds": round(time.time() - t0, 1),
-        "bytes": len(data),
+        "bytes": size,
     }
     print(json.dumps({k: v for k, v in result.items()}))
     return result

@@ -16,7 +16,7 @@ class DubTests(unittest.TestCase):
         original = np.full(handler.SR * 5, 0.8, dtype=np.float32)
         lines = [{'start': 1, 'end': 2, 'text': 'Hello', 'speaker': 'a'}]
         with patch.object(handler, 'synth', return_value=np.full(handler.SR, 0.25, dtype=np.float32)):
-            speech, spoken = handler.render(original, lines, {'a': 'speaker.wav'}, 'en', '')
+            speech, spoken = handler.render(len(original), lines, {'a': 'speaker.wav'}, 'en', '')
         self.assertEqual(spoken, 1)
         self.assertTrue(np.all(speech[:handler.SR] == 0))
         self.assertTrue(np.all(speech[2 * handler.SR:] == 0))
@@ -31,7 +31,7 @@ class DubTests(unittest.TestCase):
         lines = [{'start': 0, 'end': 1, 'text': 'bad', 'speaker': 'a'}, {'start': 2, 'end': 3, 'text': 'good', 'speaker': 'a'}]
         voices = [IndexError('index out of range in self'), np.full(handler.SR // 2, 0.2, dtype=np.float32)]
         with patch.object(handler, 'synth', side_effect=voices):
-            _, spoken = handler.render(np.zeros(handler.SR * 4, dtype=np.float32), lines, {'a': None}, 'en', '')
+            _, spoken = handler.render(handler.SR * 4, lines, {'a': None}, 'en', '')
         self.assertEqual(spoken, 1)
 
     def test_long_text_is_read_in_sentences(self):
@@ -58,7 +58,7 @@ class DubTests(unittest.TestCase):
     def test_each_speaker_uses_their_own_reference(self):
         lines = [{'start': 0, 'end': 1, 'text': 'Hi', 'speaker': 'a'}, {'start': 2, 'end': 3, 'text': 'Hi', 'speaker': 'b'}]
         with patch.object(handler, 'synth', return_value=np.zeros(100)) as synth:
-            handler.render(np.zeros(handler.SR * 4), lines, {'a': 'a.wav', 'b': 'b.wav'}, 'es', '')
+            handler.render(handler.SR * 4, lines, {'a': 'a.wav', 'b': 'b.wav'}, 'es', '')
         self.assertEqual([call.args[1] for call in synth.call_args_list], ['a.wav', 'b.wav'])
 
     def test_insufficient_attributable_speech_uses_stock(self):
@@ -73,6 +73,32 @@ class DubTests(unittest.TestCase):
             path, voice = handler.build_reference(np.ones(handler.SR * 20, dtype=np.float32), lines, tmp)
             self.assertIsNotNone(path)
         self.assertEqual(voice, 'cloned')
+
+    def test_long_reference_reads_only_the_audible_window(self):
+        frames = int(handler.REF_TARGET_S * handler.SR)
+        source = MagicMock()
+        source.__len__.return_value = 7200 * handler.SR
+        source.read.side_effect = lambda count, dtype: np.full(count, 0.5, dtype=dtype)
+        with tempfile.TemporaryDirectory() as tmp:
+            path, kind = handler.build_reference(source, [{'start': 2, 'end': 7200}], tmp)
+            sample = handler.read_wav(path)
+        source.seek.assert_called_once_with(2 * handler.SR)
+        source.read.assert_called_once_with(frames, dtype='float32')
+        self.assertEqual(kind, 'cloned')
+        self.assertEqual(len(sample), frames)
+        self.assertEqual(sample[0], 0)
+        self.assertAlmostEqual(sample[-1], 0.9, places=4)
+
+    def test_mix_normalizes_in_the_original_buffer(self):
+        track = np.zeros(handler.SR * 3, dtype=np.float32)
+        lines = [{'start': 1, 'end': 2, 'text': 'one'}]
+        with patch.object(handler.np, 'zeros', return_value=track), \
+                patch.object(handler, 'speak', return_value=np.full(handler.SR, -2, dtype=np.float32)), \
+                patch.object(handler, 'level', side_effect=lambda wav: wav):
+            mix, count = handler.render(len(track), lines, {}, 'en', '')
+        self.assertIs(mix, track)
+        self.assertEqual(count, 1)
+        self.assertAlmostEqual(float(mix.min()), -0.95)
 
     def test_long_render_renews_its_upload_url(self):
         job = {'uploadUrl': 'https://example.test/old', 'callbackUrl': 'https://example.test/callback', 'dubId': 'dub', 'jobId': 'attempt', 'secret': 'test', 'acceptedAt': 0}
@@ -193,6 +219,73 @@ class SharingTests(unittest.TestCase):
         self.assertEqual(handler.saved_jobs('video', 'hidden'), [])
 
 
+class StageBudgetTests(unittest.TestCase):
+    def setUp(self):
+        self.wall = 100000.0
+        self.cpu = 0.0
+        self.sleeps = []
+        clock = self.enterContext(patch.object(handler, 'time'))
+        clock.time.side_effect = clock.monotonic.side_effect = lambda: self.wall
+        clock.process_time.side_effect = lambda: self.cpu
+        clock.sleep.side_effect = self.sleep
+        self.busy = self.enterContext(patch.object(handler, 'host_busy', return_value=False))
+        self.enterContext(patch.dict(os.environ, {'STAGE_DUB_CPU_DUTY': '0.75'}))
+        self.enterContext(patch.object(handler, '_lines_dir', None))
+        self.generate = self.enterContext(patch.object(handler, 'synth', side_effect=self.synth))
+        self.audio = np.ones(120, dtype=np.float32)
+        self.cost = self.elapsed = 3
+
+    def sleep(self, seconds):
+        self.assertTrue(0 < seconds <= 1)
+        self.sleeps.append(seconds)
+        self.wall += seconds
+
+    def synth(self, text, ref, lang):
+        self.wall += self.elapsed
+        self.cpu += self.cost
+        return self.audio
+
+    def pair(self, age=0, chars=2):
+        self.sleeps.clear()
+        budget = handler.StageBudget(self.wall - age, [{'text': 'x' * chars}])
+        for text in ('a', 'b'):
+            self.assertIs(handler.read_line(text, None, 'en', budget), self.audio)
+        return sum(self.sleeps)
+
+    def test_cpu_time_pressure_and_existing_waits(self):
+        self.assertEqual(self.pair(), 1)
+        self.busy.return_value = True
+        self.assertAlmostEqual(self.pair(), 3 / (0.75 * 0.75) - 3)
+        self.elapsed = 10
+        self.assertEqual(self.pair(), 0)
+
+    def test_configuration_and_pause_cap(self):
+        for value in ('nan', 'invalid', '0', '-1', '2'):
+            os.environ['STAGE_DUB_CPU_DUTY'] = value
+            self.assertEqual(self.pair(), 1)
+        os.environ['STAGE_DUB_CPU_DUTY'] = '1'
+        self.assertEqual(self.pair(), 0)
+        os.environ['STAGE_DUB_CPU_DUTY'] = '0.5'
+        self.assertEqual(self.pair(), 3)
+        self.cost = self.elapsed = 120
+        self.assertEqual(self.pair(), 30)
+
+    def test_long_and_resumed_jobs_keep_delivery_margin(self):
+        self.assertEqual(self.pair(chars=10000), 0)
+        self.assertEqual(self.pair(age=5.5 * 3600), 0)
+        self.assertEqual(self.pair(age=7 * 3600), 0)
+        self.assertEqual(self.pair(age=5.5 * 3600 - 8), 0.5)
+        self.assertEqual(self.generate.call_count, 8)
+
+    def test_cached_parts_and_final_part_never_wait(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(handler, '_lines_dir', folder):
+            budget = handler.StageBudget(self.wall, [{'text': 'abc'}])
+            for text in ('a', 'a', 'b', 'b'):
+                np.testing.assert_array_equal(handler.read_line(text, None, 'en', budget), self.audio)
+        self.assertEqual(self.generate.call_count, 2)
+        self.assertEqual(self.sleeps, [1])
+
+
 class FinishedLinesTests(unittest.TestCase):
     """Runs whole jobs with ffmpeg and the network replaced, cutting them off part way."""
 
@@ -220,18 +313,25 @@ class FinishedLinesTests(unittest.TestCase):
 
         def ffmpeg(*cmd):
             mixes.append(handler.read_wav(cmd[cmd.index('-i') + 1]))
-            open(cmd[-1], 'wb').close()
+            with open(cmd[-1], 'wb') as output:
+                output.write(b'aac')
+
+        def put(url, data, headers, timeout):
+            self.assertEqual(data.read(), b'aac')
+            return MagicMock(ok=upload, status_code=200 if upload else 400)
 
         original = np.full(handler.SR * 32, self.voice, dtype=np.float32)
         original[::2] *= -1
-        read_wav = handler.read_wav
+        def extract(video, path):
+            handler.sf.write(path, original, handler.SR)
         with patch.dict(os.environ, {'XDG_CACHE_HOME': self.cache.name}), \
                 patch.object(handler.requests, 'get', return_value=download), \
-                patch.object(handler.requests, 'put', return_value=MagicMock(ok=upload, status_code=200 if upload else 400)), \
-                patch.object(handler, 'extract_audio'), patch.object(handler, 'sh', side_effect=ffmpeg), \
-                patch.object(handler, 'read_wav', side_effect=lambda p: original if p.endswith('orig.wav') else read_wav(p)), \
+                patch.object(handler.requests, 'put', side_effect=put), \
+                patch.object(handler, 'extract_audio', side_effect=extract), patch.object(handler, 'sh', side_effect=ffmpeg), \
                 patch.object(handler, 'synth', side_effect=self.synth):
-            handler.process({**self.job, **changes})
+            result = handler.process({**self.job, **changes})
+            self.assertEqual(result['bytes'], 3)
+            self.assertEqual(result['durationSeconds'], 32)
         return mixes[-1]
 
     def cut_off_after(self, lines):
@@ -295,6 +395,16 @@ class FinishedLinesTests(unittest.TestCase):
         with patch.object(handler.np, 'save', side_effect=OSError(28, 'No space left on device')):
             self.run_job(dubId='full')
         self.assertEqual(len(self.read), 6)
+
+    def test_only_stage_synthesis_uses_the_budget(self):
+        with patch.object(handler, 'StageBudget', wraps=handler.StageBudget) as budget:
+            video = self.run_job(sourceKind='video')
+            budget.assert_not_called()
+            stage = self.run_job(acceptedAt=1, resumes=1)
+            budget.assert_called_once()
+            self.assertEqual(budget.call_args.args[0], 1)
+        np.testing.assert_array_equal(stage, video)
+        self.assertEqual(len(self.read), 12)
 
     def test_forgotten_lines_are_cleared(self):
         self.cut_off_after(3)
