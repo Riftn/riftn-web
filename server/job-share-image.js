@@ -1,9 +1,9 @@
+import { MEDIA_ORIGIN as CDN } from './media-origin.js';
 import { companyCover, findJob, isJobPicture } from '../src/lib/careers-links.ts';
 import { renderJobCardSvg } from './job-share-card.js';
 import { brandCard, bytesToUri, loadAssets, loadCdnImage, renderPng } from './post-share-image.js';
 import { resvgReady } from './resvg.js';
 
-const CDN = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com';
 
 async function artworkUri(env, path) {
   const response = await env.ASSETS.fetch(new Request(`https://riftn.com${path}`));

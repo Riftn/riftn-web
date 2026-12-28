@@ -1,5 +1,5 @@
-const CDN = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com';
-const sources = new Set([CDN, 'https://dehubcdn.ams3.digitaloceanspaces.com', 'https://api.dehub.io']);
+import { MEDIA_ORIGIN as CDN, RIFTN_MEDIA_ORIGIN, SPACES_DIRECT_ORIGIN, SPACES_ORIGIN } from './media-origin.js';
+const sources = new Set([SPACES_ORIGIN, RIFTN_MEDIA_ORIGIN, SPACES_DIRECT_ORIGIN, 'https://api.dehub.io']);
 const flag = value => [true, 'true', 1, '1'].includes(value);
 const clean = value => typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().replace(/^@+/, '').slice(0, 120) : '';
 

@@ -6,6 +6,7 @@
  * keeps react-refresh happy about CommentsSection's exports.
  */
 
+import { DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
 import { formatTimeAgo } from '@/lib/feed-utils';
 import { parseBadgeLock, type BadgeLock } from '@/lib/staking-badges';
@@ -128,7 +129,7 @@ export function mapApiComment(apiComment: ApiCommentResponse): Comment {
   const voiceNote = (apiComment as any).audioUrl ? {
     url: (apiComment as any).audioUrl.startsWith('http')
       ? (apiComment as any).audioUrl
-      : `https://dehubcdn.ams3.cdn.digitaloceanspaces.com/${(apiComment as any).audioUrl}`,
+      : `${DEHUB_CDN_BASE}${(apiComment as any).audioUrl}`,
     duration: (apiComment as any).audioDuration || 0,
   } : undefined;
 
@@ -139,7 +140,7 @@ export function mapApiComment(apiComment: ApiCommentResponse): Comment {
   if (rawImageUrl) {
     commentImageUrl = rawImageUrl.startsWith('http')
       ? rawImageUrl
-      : `https://dehubcdn.ams3.cdn.digitaloceanspaces.com/${rawImageUrl}`;
+      : `${DEHUB_CDN_BASE}${rawImageUrl}`;
   }
 
   return {
@@ -153,7 +154,7 @@ export function mapApiComment(apiComment: ApiCommentResponse): Comment {
     videoUrl: (apiComment as any).videoUrl
       ? (String((apiComment as any).videoUrl).startsWith('http')
         ? (apiComment as any).videoUrl
-        : `https://dehubcdn.ams3.cdn.digitaloceanspaces.com/${(apiComment as any).videoUrl}`)
+        : `${DEHUB_CDN_BASE}${(apiComment as any).videoUrl}`)
       : undefined,
     likes: apiComment.likeCount ?? 0,
     dislikes: apiComment.dislikeCount ?? 0,

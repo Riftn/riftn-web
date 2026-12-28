@@ -9,6 +9,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { MEDIA_ORIGIN, onMedia, RIFTN_MEDIA_ORIGIN, SPACES_ORIGIN } from '../../server/media-origin.js';
 
 const ROOT = resolve(__dirname, '../..');
 const WORKER = readFileSync(resolve(ROOT, 'CLOUDFLARE_WORKER_SEO.js'), 'utf8');
@@ -25,16 +26,17 @@ function constant(name: string): string {
   return line![0];
 }
 
-const { profileBannerCard, repairProxiedImages, CDN_ORIGIN } = new Function(`
+const { profileBannerCard, repairProxiedImages, CDN_ORIGIN } = new Function('MEDIA_ORIGIN', 'SPACES_ORIGIN', 'RIFTN_MEDIA_ORIGIN', 'onMedia', `
   ${constant('APP_URL')}
   ${constant('SHARE_IMAGE')}
   ${constant('CDN_ORIGIN')}
+  ${constant('servedImagePaths')}
   ${constant('IMAGE_TRANSFORM_BASE')}
   ${decl('function transformedImageUrl(url) {')}
   ${decl('function repairProxiedImages(html) {')}
   ${decl('function profileBannerCard(html) {')}
   return { profileBannerCard, repairProxiedImages, CDN_ORIGIN };
-`)() as {
+`)(MEDIA_ORIGIN, SPACES_ORIGIN, RIFTN_MEDIA_ORIGIN, onMedia) as {
   profileBannerCard: (html: string) => string;
   repairProxiedImages: (html: string) => string;
   CDN_ORIGIN: string;

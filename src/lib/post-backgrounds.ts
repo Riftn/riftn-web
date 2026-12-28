@@ -1,3 +1,4 @@
+import { DEHUB_CDN_BASE, isOwnMediaUrl, ownMediaPath } from '@/lib/api/cdn-base';
 /**
  * Profile post backgrounds: a backdrop the owner picks for the text-only posts
  * on their own profile (hold your profile header to choose).
@@ -93,7 +94,6 @@ const HEX = /^#[0-9a-f]{6}$/i;
 /** Our own upload keys only: postbgs/<wallet>-<hash>.<jpg|webp|mp4>. */
 const IMAGE_KEY = /^postbgs\/0x[0-9a-f]{40}-[0-9a-f]{8,64}\.(?:jpg|webp|mp4)$/;
 const STORED_PHOTO_KEY = /^postbgs\/[a-z0-9-]+\.(jpg|webp|mp4)$/i;
-const CDN_BASE = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/';
 
 function luminance(hex: string): number {
   const n = parseInt(hex.slice(1), 16);
@@ -158,12 +158,12 @@ export function postBgIsVideo(url: string | null | undefined): boolean {
   return !!url && (/\.mp4(?:[?#]|$)/i.test(url) || (url.startsWith('blob:') && url.endsWith(POST_BG_VIDEO_HINT)));
 }
 
-export function postBgImageUrl(key: unknown, cdnBase = CDN_BASE): string | null {
+export function postBgImageUrl(key: unknown, cdnBase = DEHUB_CDN_BASE): string | null {
   return typeof key === 'string' && IMAGE_KEY.test(key) ? cdnBase + key : null;
 }
 
 /** The backdrop a customs blob asks for, or null for none / unknown. */
-export function parsePostBg(customs: Record<string, unknown> | null | undefined, cdnBase = CDN_BASE): PostBg | null {
+export function parsePostBg(customs: Record<string, unknown> | null | undefined, cdnBase = DEHUB_CDN_BASE): PostBg | null {
   const raw = customs?.[POST_BG_CUSTOMS_KEY];
   const bg = typeof raw === 'string' ? BY_ID.get(raw) ?? null : null;
   if (!bg) return null;
@@ -201,7 +201,7 @@ export function postBgFromToken(token: string | null | undefined): PostBg | null
   const bg = postBgById(id);
   if (!bg) return null;
   if (bg.kind === 'photo') {
-    return image && (image.startsWith(CDN_BASE) || image.startsWith('blob:') || /^https:\/\/[^/]+\/postbgs\//.test(image)) ? { ...bg, image } : null;
+    return image && (isOwnMediaUrl(image) || image.startsWith('blob:') || /^https:\/\/[^/]+\/postbgs\//.test(image)) ? { ...bg, image } : null;
   }
   return withPostBgColors(bg, parsePostBgColors(colors));
 }
@@ -210,7 +210,7 @@ export function postBgFromToken(token: string | null | undefined): PostBg | null
  * One post's own backdrop as the server stores it on the post (Token.postBg):
  * "id|#a,#b,#c|postbgs/key". The picture part is a CDN key, not a URL.
  */
-export function postBgFromStored(raw: unknown, cdnBase = CDN_BASE): PostBg | null {
+export function postBgFromStored(raw: unknown, cdnBase = DEHUB_CDN_BASE): PostBg | null {
   if (typeof raw !== 'string' || !raw) return null;
   const [id, colors, key] = raw.split('|');
   const bg = postBgById(id);
@@ -223,9 +223,8 @@ export function postBgFromStored(raw: unknown, cdnBase = CDN_BASE): PostBg | nul
 
 /** Reuse the exact stored photo shown in the picker without uploading it again. */
 export function postBgPhotoStored(url: string | null | undefined): string | null {
-  if (!url?.startsWith(CDN_BASE)) return null;
-  const key = url.slice(CDN_BASE.length);
-  return STORED_PHOTO_KEY.test(key) ? `photo||${key}` : null;
+  const key = ownMediaPath(url);
+  return key && STORED_PHOTO_KEY.test(key) ? `photo||${key}` : null;
 }
 
 /** The stored string for a backdrop with colours (no picture): what /post_background takes. */

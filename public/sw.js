@@ -40,7 +40,7 @@ const ASSET_MAX_ENTRIES = 1500;
 const MEDIA_MAX_ENTRIES = 250;
 const CONTENT_MAX_ENTRIES = 60;
 
-const CDN_HOST = 'dehubcdn.ams3.cdn.digitaloceanspaces.com';
+const CDN_HOSTS = ['dehubcdn.ams3.cdn.digitaloceanspaces.com', 'media.riftn.com'];
 // Immutable image folders only. `videos/` is deliberately absent.
 const MEDIA_PATH_RE = /\/(images|feed-images|avatars|covers|nfts)\//;
 
@@ -261,7 +261,7 @@ self.addEventListener('fetch', (event) => {
   }
 
   // 3. Immutable CDN images (never videos) → CacheFirst, capped.
-  if (url.hostname === CDN_HOST && MEDIA_PATH_RE.test(url.pathname)) {
+  if (CDN_HOSTS.includes(url.hostname) && MEDIA_PATH_RE.test(url.pathname)) {
     event.respondWith(mediaCacheFirst(req));
     return;
   }

@@ -74,7 +74,7 @@ function picture(url) {
 
 async function readPicture(href) {
   const { origin } = new URL(href);
-  const ours = origin === SITE.origin || origin === CDN || origin.endsWith('.supabase.co') || href.startsWith('blob:') || href.startsWith('data:');
+  const ours = origin === SITE.origin || origin === CDN || origin === 'https://media.riftn.com' || origin.endsWith('.supabase.co') || href.startsWith('blob:') || href.startsWith('data:');
   const tries = ours
     // A copy the page already cached without permission to read it fails once; asking again gets a readable one.
     ? [() => fetch(href, { mode: 'cors', credentials: 'omit' }), () => fetch(href, { mode: 'cors', credentials: 'omit', cache: 'reload' })]

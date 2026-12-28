@@ -323,7 +323,7 @@ function mapVideoItem(item: UnifiedFeedItem, index: number): VideoItem {
   // Older song posts can carry the file in either videoUrl or media_url.
   const rawAudioSource = item.audioUrl || item.videoUrl || item.media_url;
   const audioUrl = isAudioPost && rawAudioSource
-    ? (rawAudioSource.startsWith('http') ? rawAudioSource : `https://dehubcdn.ams3.cdn.digitaloceanspaces.com/${rawAudioSource.replace(/^\/+/, '')}`)
+    ? (rawAudioSource.startsWith('http') ? rawAudioSource : `${DEHUB_CDN_BASE}${rawAudioSource.replace(/^\/+/, '')}`)
     : undefined;
   const rawAvatarPath = extractAvatarPath(item);
   const channelAvatar = rawAvatarPath 

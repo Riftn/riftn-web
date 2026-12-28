@@ -1,3 +1,4 @@
+import { isMediaOrigin, SPACES_DIRECT_ORIGIN, SPACES_ORIGIN } from './media-origin.js';
 import { Resvg } from '@resvg/resvg-wasm';
 import { resvgReady } from './resvg.js';
 import { smallerCopies, textRuler } from './resvg-tools.js';
@@ -39,7 +40,7 @@ export async function loadCdnImage(url, { folder, limit, timeout, resize }) {
   if (!url) return '';
   try {
     const source = new URL(url);
-    if (source.origin !== 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com' || (folder && !source.pathname.startsWith(folder))) return '';
+    if (!isMediaOrigin(source.origin) || (folder && !source.pathname.startsWith(folder))) return '';
     // `resize` asks the zone's image transform for a small JPEG, which also
     // turns WebP and GIF uploads into something the renderer decodes. The
     // transform only accepts the CDN host (its allowed source; the bare
@@ -50,7 +51,8 @@ export async function loadCdnImage(url, { folder, limit, timeout, resize }) {
     }
     // Otherwise read the public object directly: the CDN's browser challenge
     // can reject a server-side request even though the same avatar loads in the app.
-    source.hostname = 'dehubcdn.ams3.digitaloceanspaces.com';
+    // Our own address answers a server directly.
+    if (source.origin === SPACES_ORIGIN) source.hostname = new URL(SPACES_DIRECT_ORIGIN).hostname;
     return await readImage(source.href, { limit, timeout });
   } catch { return ''; }
 }

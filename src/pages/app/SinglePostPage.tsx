@@ -1,3 +1,4 @@
+import { DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
 import { articleRestrictions } from '@/lib/article-translation';
 import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
 import { peekPendingChatLink, setPendingChatLink } from '@/lib/chat-message-link-core';
@@ -340,7 +341,7 @@ function toVideoItem(nft: DeHubNFT): VideoItem {
   // The API sometimes returns the audio file path in videoUrl for audio posts
   const rawAudioSource = rawAudioUrl || (isAudioPost ? (nft.videoUrl || nft.media_url) : undefined);
   const audioUrl = isAudioPost && rawAudioSource
-    ? (rawAudioSource.startsWith('http') ? rawAudioSource : `https://dehubcdn.ams3.cdn.digitaloceanspaces.com/${rawAudioSource.replace(/^\/+/, '')}`)
+    ? (rawAudioSource.startsWith('http') ? rawAudioSource : `${DEHUB_CDN_BASE}${rawAudioSource.replace(/^\/+/, '')}`)
     : undefined;
   
   return {

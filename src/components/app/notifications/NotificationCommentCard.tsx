@@ -11,6 +11,7 @@
  *
  * Every control stops the row's click, so using one never navigates.
  */
+import { DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TranslatableText } from '@/components/app/TranslatableText';
@@ -33,8 +34,7 @@ import { NOTIFICATION_COMMENT_ACTIONABLE as ACTIONABLE } from '@/lib/notificatio
 import { formatCount } from '@/lib/format-count';
 const TipModal = lazy(() => import('@/components/app/modals/TipModal').then((m) => ({ default: m.TipModal })));
 
-const CDN = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/';
-const media = (key?: string | null) => (key ? (key.startsWith('http') ? key : `${CDN}${key}`) : undefined);
+const media = (key?: string | null) => (key ? (key.startsWith('http') ? key : `${DEHUB_CDN_BASE}${key}`) : undefined);
 
 interface Props {
   notification: DeHubNotification;

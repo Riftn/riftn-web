@@ -5,6 +5,7 @@
  * how an NFT row becomes a feed VideoItem.
  */
 
+import { DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
 import type { DeHubNFT } from '@/lib/api/dehub';
 import { buildAvatarUrl, buildImageUrl, buildVideoUrl, buildHlsUrl, extractAvatarPath } from '@/lib/media-url';
 import { formatDuration, formatViews, formatTimeAgo } from '@/lib/feed-utils';
@@ -62,7 +63,7 @@ export function mapNFTToVideoItem(nft: DeHubNFT, index: number): VideoItem {
   // The API sometimes returns the audio file path in videoUrl/media_url instead of audioUrl.
   const rawAudioUrl = audio.audioUrl || (isAudioPost ? (nft.videoUrl || nft.media_url) : undefined);
   const audioUrl = isAudioPost && rawAudioUrl
-    ? (rawAudioUrl.startsWith('http') ? rawAudioUrl : `https://dehubcdn.ams3.cdn.digitaloceanspaces.com/${rawAudioUrl.replace(/^\/+/, '')}`)
+    ? (rawAudioUrl.startsWith('http') ? rawAudioUrl : `${DEHUB_CDN_BASE}${rawAudioUrl.replace(/^\/+/, '')}`)
     : undefined;
   
   return {

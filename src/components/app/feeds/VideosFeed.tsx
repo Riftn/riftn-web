@@ -1,3 +1,4 @@
+import { DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
 import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 import { useReachedRows } from '@/hooks/use-reached-rows';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
@@ -730,7 +731,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
         thumbnail: getMediaUrl(item.imageUrl) || '',
         videoUrl: item.videoUrl
           ? getMediaUrl(item.videoUrl)!
-          : `https://dehubcdn.ams3.cdn.digitaloceanspaces.com/videos/${id}.mp4`,
+          : `${DEHUB_CDN_BASE}videos/${id}.mp4`,
         hlsUrl: buildHlsUrl(item.hlsUrl),
         videoSet: postVideoSet(item),
         transcodingStatus: item.transcodingStatus,

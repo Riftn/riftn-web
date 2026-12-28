@@ -782,6 +782,7 @@
                     photo = "feed-images/" + photo.slice("nfts/images/".length);
                   }
                   if (photo.indexOf(cdn) === 0) photo = photo.slice(cdn.length);
+                  else if (photo.indexOf("https://media.riftn.com/") === 0) photo = photo.slice(24);
                   if (!/^feed-images\/[\w.-]+\.(?:jpe?g|png|webp)$/i.test(photo)) return;
                   var original = cdn + photo.replace(/\.w\d+\.webp$/i, "");
                   var image = document.createElement("link");

@@ -8,7 +8,7 @@ import {
   markImageTransformsDown,
   markMediaCdnDown,
 } from './media-url';
-import { DEHUB_CDN_BASE } from '@/lib/api/dehub';
+import { DEHUB_CDN_BASE, isOwnMediaUrl } from '@/lib/api/cdn-base';
 
 /** One failure can be a single missing file; this many means the transform host itself is out of reach. */
 const FAILURES_BEFORE_SWITCH = 3;
@@ -32,7 +32,7 @@ function loadOriginal(img: HTMLImageElement): void {
 
 /** A Spaces CDN URL, or a transform of one. */
 function onCdn(url: string): boolean {
-  return !!url && cdnImageSource(url).startsWith(DEHUB_CDN_BASE);
+  return !!url && isOwnMediaUrl(cdnImageSource(url));
 }
 
 /** Move one picture, video or audio element from the Spaces CDN to the bucket's direct address. */
@@ -46,7 +46,7 @@ function loadDirect(el: Element): void {
     return;
   }
   if (el instanceof HTMLSourceElement) {
-    if (!el.src.startsWith(DEHUB_CDN_BASE)) return;
+    if (!isOwnMediaUrl(el.src)) return;
     el.src = directMediaUrl(el.src);
     const media = el.parentElement;
     if (media instanceof HTMLMediaElement) media.load();
@@ -55,7 +55,7 @@ function loadDirect(el: Element): void {
   if (el instanceof HTMLMediaElement) {
     if (el instanceof HTMLVideoElement && onCdn(el.poster)) el.poster = directMediaUrl(el.poster);
     // hls.js (blob:) sources are left alone; their MP4 fallback lands here.
-    if (!el.src.startsWith(DEHUB_CDN_BASE)) return;
+    if (!isOwnMediaUrl(el.src)) return;
     const at = el.currentTime;
     const playing = !el.paused;
     el.src = directMediaUrl(el.src);
@@ -128,7 +128,7 @@ export function installImageOriginFallback(): void {
   document.addEventListener('error', (event) => {
     const el = event.target;
     if (el instanceof HTMLMediaElement || el instanceof HTMLSourceElement) {
-      if (!el.src.startsWith(DEHUB_CDN_BASE)) return;
+      if (!isOwnMediaUrl(el.src)) return;
       void checkCdn().then((ok) => { if (!ok) loadDirect(el); });
       return;
     }
@@ -144,7 +144,7 @@ export function installImageOriginFallback(): void {
       loadOriginal(el);
       return;
     }
-    if (current.startsWith(DEHUB_CDN_BASE)) {
+    if (isOwnMediaUrl(current)) {
       // The original failed too: one missing file, or the CDN host out of reach.
       void checkCdn().then((ok) => { if (!ok) loadDirect(el); });
       return;

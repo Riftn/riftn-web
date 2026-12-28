@@ -1,3 +1,4 @@
+import { isMediaOrigin, MEDIA_ORIGIN } from './media-origin.js';
 import { z } from 'zod/v3';
 import { zodToJsonSchema } from 'zod-to-json-schema';
 
@@ -18,7 +19,7 @@ export const SUPABASE = 'https://aigxuutjaqsywioxjefr.supabase.co';
 export const EDGE = `${SUPABASE}/functions/v1`;
 /** Requests from the Worker to the connection store. Nothing outside can use this name. */
 export const INTERNAL = 'https://account-mcp.internal/';
-export const CDN = 'https://dehubcdn.ams3.cdn.digitaloceanspaces.com/';
+export const CDN = `${MEDIA_ORIGIN}/`;
 // The publishable key every page ships with. Row-level security does the guarding.
 const PUBLIC_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFpZ3h1dXRqYXFzeXdpb3hqZWZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc2MzY0MzIsImV4cCI6MjA4MzIxMjQzMn0.hjMx0kShuJlaZ26UoG7RFGu3OC_aLR0C1Sf1qdk3x0I';
 
@@ -72,7 +73,7 @@ export const who = z.string().trim().min(1).max(100).describe('A Riftn @username
 export const media = z.string().url().max(4096).refine(value => {
   const u = new URL(value);
   return u.protocol === 'https:' && !u.username && !u.password && !u.port &&
-    (u.hostname === new URL(CDN).hostname || (u.hostname === new URL(SUPABASE).hostname && u.pathname.startsWith('/storage/v1/')));
+    (isMediaOrigin(u.origin) || (u.hostname === new URL(SUPABASE).hostname && u.pathname.startsWith('/storage/v1/')));
 }, 'Use a media URL from your Riftn library or uploads. To use a file from the web, call riftn_import_media first.');
 
 export const enc = encodeURIComponent;
