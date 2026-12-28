@@ -1,3 +1,4 @@
+import { MessageField } from '@/components/ui/growing-field';
 import { useEffect, useRef } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
 import { ArrowUp, Loader2, X } from 'lucide-react';
@@ -33,8 +34,8 @@ export default function ProfileChat({ ask, close }: { ask: ProfileAsk; close: ()
             {chat.busy && <Loader2 className="animate-spin" size={18} />}
             {chat.retry && <button className="underline" onClick={chat.retry}>{t('assistantCards.failed')} {t('common.retry')}</button>}
           </div>
-          <form className="flex gap-2 items-center p-3 border-t border-white/10" onSubmit={e => { e.preventDefault(); chat.submit(); }}>
-            <input className="flex-1 min-w-0 bg-transparent px-2 text-base sm:text-sm" value={chat.draft} onChange={e => chat.setDraft(e.target.value)}
+          <form className="flex gap-2 items-end p-3 border-t border-white/10" onSubmit={e => { e.preventDefault(); chat.submit(); }}>
+            <MessageField className="flex-1 min-w-0 self-center bg-transparent px-2 text-base sm:text-sm outline-none" value={chat.draft} onValue={chat.setDraft} onSend={chat.submit}
               placeholder={t('profileAskAi.placeholder', { handle: ask.handle })} />
             <button className="rounded-full bg-white text-black p-2 disabled:opacity-40" disabled={chat.busy || !chat.draft.trim()} aria-label={t('profileAskAi.send')}><ArrowUp size={18} /></button>
           </form>

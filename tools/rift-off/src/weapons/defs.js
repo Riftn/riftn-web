@@ -1,8 +1,9 @@
 import { DEG } from './mathx.js';
 
 /**
- * Weapon data. One gun per job: NOVA for any range, WASP for the run, BRUTE for
- * a doorway, LANCE for the far side of the square, COMET for the last second.
+ * Weapon data. One gun per job: Thistle for any range, Rattle for the run, Old
+ * Door for a doorway, Whisper (a crossbow) for what must not hear you, Nail for
+ * the last second. `loud` is how many metres away a machine hears the shot.
  *
  * Recoil is split in two: a fixed climb per weapon that a player can learn, and
  * a random cone that grows while you hold the trigger and closes when you aim.
@@ -29,16 +30,17 @@ const BASE = {
   swayScale: 1,
   bobScale: 1,
   zoom: 0,
+  loud: 70,
 };
 
 export const WEAPON_DEFS = {
   rifle: {
     ...BASE,
     id: 'rifle',
-    label: 'NOVA',
+    label: 'Thistle',
     kind: 'Rifle',
     class: 'carbine',
-    color: 0x3fe3ff,
+    color: 0xffc27a,
     rpm: 640,
     modes: ['auto'],
     magSize: 32,
@@ -69,10 +71,10 @@ export const WEAPON_DEFS = {
   smg: {
     ...BASE,
     id: 'smg',
-    label: 'WASP',
+    label: 'Rattle',
     kind: 'SMG',
     class: 'smg',
-    color: 0xff3fb4,
+    color: 0xffb060,
     rpm: 980,
     modes: ['auto'],
     magSize: 40,
@@ -112,10 +114,10 @@ export const WEAPON_DEFS = {
   shotgun: {
     ...BASE,
     id: 'shotgun',
-    label: 'BRUTE',
+    label: 'Old Door',
     kind: 'Shotgun',
     class: 'shotgun',
-    color: 0xff8a2a,
+    color: 0xffa24a,
     rpm: 82,
     modes: ['auto'],
     pellets: 9,
@@ -152,24 +154,24 @@ export const WEAPON_DEFS = {
   rail: {
     ...BASE,
     id: 'rail',
-    label: 'LANCE',
-    kind: 'Rail sniper',
+    label: 'Whisper',
+    kind: 'Crossbow',
     class: 'sniper',
-    color: 0xa66bff,
+    color: 0xd8cba8,
     rpm: 50,
     modes: ['semi'],
     magSize: 5,
     reserve: 35,
-    muzzleVelocity: 2200,
+    muzzleVelocity: 240,
     damage: 92,
     penetration: 1.4,
     dropoff: 1,
     maxRange: 420,
     dragK: 0,
-    spreadHip: 2.4,
+    spreadHip: 0.7,
     spreadAds: 0.0,
-    spreadPerShot: 1,
-    spreadMax: 6,
+    spreadPerShot: 0.4,
+    spreadMax: 2.4,
     recoil: {
       pitch: 0.03, yaw: 0.003, kickBack: 0.055, kickUp: 0.022, roll: 0.04, punch: 0.8, freq: 5.6, damping: 0.5,
       patternLength: 5, patternSeed: 0x73aa01, climbShape: [1], drift: 0.3,
@@ -188,17 +190,22 @@ export const WEAPON_DEFS = {
     lowReadyPos: [0.112, -0.28, -0.289],
     lowReadyRot: [-0.46, 0.125, -0.09],
     swayScale: 1.1,
-    beam: true,
+    arrow: true,
+    loud: 8,
+    flash: 0,
     magLen: 0.1,
   },
 
   pistol: {
     ...BASE,
     id: 'pistol',
-    label: 'COMET',
+    label: 'Nail',
     kind: 'Sidearm',
+    suppressed: true,
+    loud: 16,
+    flash: 0.3,
     class: 'pistol',
-    color: 0x9dff4d,
+    color: 0xffd9a0,
     rpm: 420,
     modes: ['semi'],
     magSize: 14,

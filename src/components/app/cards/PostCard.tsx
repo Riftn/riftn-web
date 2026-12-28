@@ -1,3 +1,4 @@
+import { MessageField } from '@/components/ui/growing-field';
 import { canShareToMoment } from '@/lib/moment-share';
 import { canScreenshotPost } from '@/lib/post-shot';
 import { useOwnPostForAcronyms } from '@/lib/acronym-edit';
@@ -1002,11 +1003,13 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
             <DrawerTitle className="text-white text-lg">{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}</DrawerTitle>
           </DrawerHeader>
           <div className="flex flex-col gap-3 mt-1">
-            <input
+            <MessageField
               className="w-full bg-white/10 rounded-xl px-4 py-3 text-white placeholder-zinc-500 text-sm outline-none focus:ring-1 focus:ring-white/20"
               placeholder={_copy("copy.d6a2035c7300", { defaultValue: "Ask a question…" })}
               value={pollQuestion}
-              onChange={e => setPollQuestion(e.target.value)}
+              onValue={setPollQuestion}
+              onSend={() => undefined}
+              growClassName="block"
               maxLength={200}
             />
             <div className="space-y-2">

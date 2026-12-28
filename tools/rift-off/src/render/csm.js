@@ -111,6 +111,10 @@ export class CascadedShadowMaps {
     // World-space fit of each cascade, kept so `render()` can reject casters
     // that cannot possibly darken a texel this cascade is ever sampled at.
     this._fitCenter = [];
+    this.lazy = opts.lazy === true;
+    /** Which cascades are drawn this frame. */
+    this.due = new Array(this.cascades).fill(true);
+    this._tick = 0;
     this._fitRadius = new Float32Array(this.cascades);
     this._fitBack = new Float32Array(this.cascades);
     for (let i = 0; i < this.cascades; i++) this._fitCenter.push(new THREE.Vector3());
@@ -124,8 +128,14 @@ export class CascadedShadowMaps {
     this.emptyCascades = 0;
   }
 
-  /** Recompute cascade fits. `sunDir` points FROM the scene TOWARD the sun. */
+  /**
+   * Recompute cascade fits. `sunDir` points FROM the scene TOWARD the sun.
+   *
+   * With `lazy` the far maps take turns: each is fitted a little too large and
+   * then kept for two or three frames, unless the view has moved out of it.
+   */
   update(camera, sunDir, softness = 0.022) {
+    this._tick++;
     const n = camera.near;
     const f = Math.min(camera.far, this.maxDistance);
     const N = this.cascades;
@@ -168,6 +178,15 @@ export class CascadedShadowMaps {
 
       _center.set(0, 0, cz).applyMatrix4(camera.matrixWorld);
 
+      split[comp[i]] = cf;
+      splitNear[comp[i]] = cn;
+      const rest = this.lazy && i > 0 ? Math.min(3, i + 1) : 1;
+      this.due[i] = rest === 1 || (this._tick + i) % rest === 0
+        || _center.distanceTo(this._fitCenter[i]) + r > this._fitRadius[i]
+        || this._sunAxis.dot(sunDir) < 0.99999;
+      if (!this.due[i]) continue;
+      if (rest > 1) r *= 1.12;
+
       const cam = this.cameras[i];
       const up = Math.abs(sunDir.y) > 0.98 ? _altUp : _up;
       _v.copy(_center).addScaledVector(sunDir, r + this.backDistance);
@@ -204,8 +223,6 @@ export class CascadedShadowMaps {
       this._fitRadius[i] = r;
       this._fitBack[i] = this.backDistance;
 
-      split[comp[i]] = cf;
-      splitNear[comp[i]] = cn;
       texel[comp[i]] = (2 * r) / this.mapSize;
       range[comp[i]] = cam.far - cam.near;
     }
@@ -342,6 +359,7 @@ export class CascadedShadowMaps {
     this.emptyCascades = 0;
 
     for (let i = 0; i < this.cascades; i++) {
+      if (!this.due[i]) continue;
       const kept = casters === null ? -1 : this._cullCascade(i, casters, nCasters);
       this.casterCounts[i] = kept;
       renderer.setRenderTarget(this.rt, i);

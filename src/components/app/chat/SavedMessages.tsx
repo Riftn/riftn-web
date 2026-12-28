@@ -1,3 +1,4 @@
+import { GrowingTextarea } from '@/components/ui/growing-field';
 import { useMemo, useState, type ReactNode } from 'react';
 import { AppState } from '@/components/app/AppState';
 import { initialOf } from '@/lib/person-name';
@@ -260,10 +261,11 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
         <div className="mx-auto flex max-w-3xl flex-col gap-1">
           {!folderId && !naming && (
             <form className="mb-2 flex items-end gap-2 rounded-2xl border border-white/10 bg-white/5 p-2" onSubmit={event => { event.preventDefault(); void send(); }}>
-              <textarea rows={2} maxLength={4000} value={draft} readOnly={sending}
+              <GrowingTextarea rows={2} maxLength={4000} value={draft} readOnly={sending}
                 aria-label={title} placeholder={t('messages.typeMessage', { defaultValue: 'Type a message...' })}
                 className="max-h-32 min-h-11 min-w-0 flex-1 resize-none [field-sizing:content] bg-transparent px-2 py-1 text-base text-white placeholder:text-zinc-400"
-                onChange={event => setDraft(event.target.value)}
+                max={128}
+                onValue={setDraft}
                 onKeyDown={event => {
                   if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && !window.matchMedia('(pointer: coarse)').matches) {
                     event.preventDefault();

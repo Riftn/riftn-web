@@ -75,7 +75,7 @@ export class WeaponSystem {
     /** Upgrades from the modes. */
     this.damageScale = 1;
     this.rateScale = 1;
-    /** Overdrive, on top of the two scales above. */
+    /** Adrenaline, on top of the two scales above. */
     this.boost = 1;
     this._shot = {};
 
@@ -147,6 +147,7 @@ export class WeaponSystem {
         modeIndex: 0,
       });
     }
+    this.viewmodel.weldArms();
     this.viewmodel.setActive(this.activeId);
     this.viewmodel.play('draw');
 
@@ -409,7 +410,6 @@ export class WeaponSystem {
     this._spread = Math.min(def.spreadMax, this._spread + def.spreadPerShot);
     this._fireTimer = 60 / (def.rpm * this.rateScale);
     this._sinceShot = 0;
-    this.mats.pulse.value = 1;
     this.stats.fired++;
     this._pendingShots++;
     this._pendingFirst = this._pendingFirst || first;
@@ -440,7 +440,7 @@ export class WeaponSystem {
       if (flat < 1 || flat > 90) continue;
       // The nearest point on the line from hip to head.
       const lift = eye.y + (dir.y / Math.max(0.2, Math.hypot(dir.x, dir.z))) * flat;
-      const y = Math.min(a.position.y + (a.crouch ? 1.15 : 1.62) * k, Math.max(a.position.y + 0.75 * k, lift)) - eye.y;
+      const y = Math.min(a.position.y + (a.machine ? a.eyeHeight : a.crouch ? 1.15 : 1.62) * k, Math.max(a.position.y + 0.75 * k, lift)) - eye.y;
       const d = Math.hypot(flat, y);
       const off = Math.acos(Math.min(1, (x * dir.x + y * dir.y + z * dir.z) / d));
       if (off >= best || off < 0.25 / d) continue;
@@ -451,6 +451,13 @@ export class WeaponSystem {
     if (far) dir.copy(p);
     const hit = this.physics?.raycast(eye, dir, 200, this.physics.MASK?.BULLET);
     const dist = Math.max(3, hit?.hit ? hit.distance : 120);
+    // At arm's length the barrel is already past the skin of what you aim at.
+    this._point = !!hit?.hit && hit.distance < 2;
+    if (this._point) {
+      dir.normalize();
+      this._muzzle.copy(eye);
+      return;
+    }
     dir.multiplyScalar(dist).add(eye).sub(this._muzzle).normalize();
   }
 
@@ -615,8 +622,6 @@ export class WeaponSystem {
 
     this._sinceShot += dt;
     if (this._fireTimer > 0) this._fireTimer -= dt;
-    const glow = this.mats.pulse;
-    if (glow.value > 0.002) glow.value *= Math.exp(-dt * 11);
     if (this._burstCooldown > 0) this._burstCooldown -= dt;
 
     // ---- spread recovery -------------------------------------------------

@@ -4,13 +4,14 @@ import { el, clamp, clamp01, setStyle } from './util.js';
 import { Crosshair } from './crosshair.js';
 import { Hitmarkers } from './hitmarkers.js';
 import { DamageArcs } from './damage.js';
+import { Sight } from './sight.js';
 import { WorldMarkers } from './markers.js';
 import { Radar } from './radar.js';
 import { Hud } from './hud.js';
 import { Screens } from './screens.js';
 
 const MAX_BLIPS = 32;
-const SCOPE = '<svg viewBox="-100 -100 200 200"><circle r="96" fill="none" stroke="#07030f" stroke-width="8"/><g stroke="#ff5a2e" stroke-width=".7"><path d="M-92 0H-7M7 0H92M0 92V7"/><path d="M-3 14h6M-4 26h8M-3 38h6M14-3v6M26-4v8M38-3v6M-14-3v6M-26-4v8M-38-3v6"/></g><circle r="1.300" fill="#ff5a2e"/></svg>';
+const SCOPE = '<svg viewBox="-100 -100 200 200"><circle r="96" fill="none" stroke="#070905" stroke-width="8"/><g stroke="#12150e" stroke-width=".7"><path d="M-92 0H-7M7 0H92M0 92V7"/><path d="M-3 14h6M-4 26h8M-3 38h6M14-3v6M26-4v8M38-3v6M-14-3v6M-26-4v8M-38-3v6"/></g><circle r="1.300" fill="#d2402a"/></svg>';
 
 /**
  * UI: the HUD and the full screens, as plain DOM over the canvas. Reads the
@@ -39,6 +40,7 @@ export class UiSystem {
     this.markers = new WorldMarkers(el('div', 'ow-layer', this.play), this.rng.fork());
     const aim = el('div', 'ow-layer', this.play);
     this.arcs = new DamageArcs(aim);
+    this.sight = new Sight(aim);
     this.crosshair = new Crosshair(aim);
     this.hit = new Hitmarkers(aim);
     const chrome = el('div', 'ow-layer', this.play);
@@ -56,7 +58,7 @@ export class UiSystem {
     };
     this._match = { label: '', value: '', unit: '' };
     this._objectives = [];
-    this._blips = Array.from({ length: MAX_BLIPS }, () => ({ x: 0, z: 0, big: false }));
+    this._blips = Array.from({ length: MAX_BLIPS }, () => ({ x: 0, z: 0, big: false, color: '' }));
     this._tmp = new THREE.Vector3();
     this._lastRaw = ctx.time.raw;
     this._lastKillAt = -10;
@@ -144,7 +146,6 @@ export class UiSystem {
     this.hud.clear();
     this.markers.clear();
     this.menu._last = mode.id;
-    this.root.style.setProperty('--accent', mode.color);
     this.setHudVisible(true);
     this.menu.hide();
     this.hud.banner(mode.name, mode.tag, 2.6);
@@ -176,10 +177,10 @@ export class UiSystem {
     else if (name === 'pause') this.menu.pause();
     else {
       this.setHudVisible(true);
-      this.debugHud = { live: true, grenades: 1, maxGrenades: 2, dashes: 1, maxDashes: 2, dashRefill: 0.4, charge: 0.7, overdrive: false, score: 12450, combo: 4, comboLeft: 0.6, lives: 2, top: { label: 'Wave 5', value: 9, unit: 'left' }, boss: 0.62 };
-      this.hud.chain('Quad', 4);
-      this.hud.pop('Trooper', 175);
-      this.hud.pop('Headshot', 225);
+      this.debugHud = { live: true, grenades: 1, maxGrenades: 2, dashes: 1, maxDashes: 2, dashRefill: 0.4, charge: 0.7, adrenaline: false, score: 12450, combo: 4, comboLeft: 0.6, lives: 2, top: { label: 'Wave 5', value: 9, unit: 'left' }, boss: 0.62 };
+      this.hud.chain('Four down', 4);
+      this.hud.pop('Strider', 175);
+      this.hud.pop('Through the lens', 225);
       this.hitmarker('kill');
     }
   }
@@ -221,7 +222,7 @@ export class UiSystem {
       s.ads = ws.ads;
       s.baseSpread = 4 + ws.spread * 40;
     }
-    // The rail gun looks through a real scope: the gun leaves the screen.
+    // The crossbow looks through a real scope: the gun leaves the screen.
     const scoped = on && w?.state?.def.id === 'rail' && (w.viewmodel?.adsT ?? 0) > 0.93 && !ws?.reloading;
     setStyle(this.scope, 'opacity', scoped ? '1' : '0');
     if (w?.viewmodel?.rig) w.viewmodel.rig.visible = !scoped;
@@ -248,6 +249,8 @@ export class UiSystem {
     this.crosshair.update(dt, s);
     this.hit.update(dt);
     this.arcs.update(dt, e[0] / rl, e[2] / rl, fx, fz);
+    const known = this.sight.update(dt, ctx.peek('ai')?.agents, cam.position, e[0] / rl, e[2] / rl, fx, fz, !ctx.config.multiplayer);
+    this.hud.watch(dt, known, ctx.peek('ai')?.playerHidden ?? 0, ctx.config.multiplayer || (g?.live && game?.state !== 'play'));
     this.hud.update(raw, s, g);
     this.markers.updateObjectives(this._objectives, cam, this.vw, this.vh, this.k);
     this.markers.updateDamage(dt, cam, this.vw, this.vh, this.k);
@@ -265,6 +268,7 @@ export class UiSystem {
       b.x = a.position.x;
       b.z = a.position.z;
       b.big = !!a.unit?.boss;
+      b.color = a.puppet || a.hasTarget ? '#e2603f' : a.awareness > 0.15 ? '#e8b04a' : '#f1ead8';
     }
     return n;
   }

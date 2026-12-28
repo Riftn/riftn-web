@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { COMMON } from './glsl.js';
+import { WIND, WIND_GLSL } from '../world/wind.js';
+import { Pass } from './pass.js';
 
 /**
  * Depth / normal / velocity prepass.
@@ -27,6 +29,23 @@ import { COMMON } from './glsl.js';
  * `uniformsNeedUpdate` forces the re-upload. This is what makes the velocity
  * buffer *per object* rather than camera-only.
  */
+/** The same three images, worked out from a depth buffer that is already there. */
+const FROM_DEPTH = /* glsl */ `
+precision highp float;
+precision highp sampler2D;
+uniform sampler2D tDepth;
+uniform vec2 uProj;
+layout(location = 0) out vec4 gNormal;
+layout(location = 1) out vec4 gVelocity;
+layout(location = 2) out vec4 gDepth;
+void main() {
+  float z = texelFetch( tDepth, ivec2( gl_FragCoord.xy ), 0 ).r;
+  float hit = z < 1.0 ? 1.0 : 0.0;
+  gNormal = vec4( 0.5, 0.5, hit, 0.0 );
+  gVelocity = vec4( 0.0 );
+  gDepth = vec4( hit * uProj.y / ( z * 2.0 - 1.0 + uProj.x ), 0.0, 0.0, 0.0 );
+}`;
+
 /** Coverage written for skinned / morphed geometry. See the class note. */
 export const OW_COVERAGE_DYNAMIC = 0.7;
 
@@ -48,6 +67,8 @@ export class GBuffer {
         owPrevVP: { value: new THREE.Matrix4() },
         owMatId: { value: 0 },
         owCoverage: { value: 1 },
+        owSway: { value: new THREE.Vector2() },
+        ...WIND,
       },
       vertexShader: /* glsl */ `
         #include <common>
@@ -55,6 +76,7 @@ export class GBuffer {
         #include <skinning_pars_vertex>
         #include <morphtarget_pars_vertex>
 
+        ${WIND_GLSL}
         uniform mat4 owPrevModelMatrix;
         uniform mat4 owCurrVP;
         uniform mat4 owPrevVP;
@@ -87,8 +109,24 @@ export class GBuffer {
           #ifdef USE_INSTANCING
             objPos = instanceMatrix * objPos;
           #endif
-          vCurrClip = owCurrVP * ( modelMatrix * objPos );
-          vPrevClip = owPrevVP * ( owPrevModelMatrix * objPos );
+          vec4 nowW = modelMatrix * objPos;
+          vec4 wasW = owPrevModelMatrix * objPos;
+          if ( owSway.x + owSway.y > 0.0 ) {
+            // Plants: the bend is part of where they are, not part of how the
+            // object moves, so both frames get the same one.
+            float foot = modelMatrix[ 3 ].y;
+            #ifdef USE_INSTANCING
+              foot = ( modelMatrix * instanceMatrix )[ 3 ].y;
+            #endif
+            vec3 o = owBend( nowW.xyz, nowW.y - foot );
+            nowW.xyz += o;
+            wasW.xyz += o;
+            vec4 mv = viewMatrix * nowW;
+            vViewDepth = - mv.z;
+            gl_Position = projectionMatrix * mv;
+          }
+          vCurrClip = owCurrVP * nowW;
+          vPrevClip = owPrevVP * wasW;
         }
       `,
       fragmentShader: /* glsl */ `
@@ -96,6 +134,7 @@ export class GBuffer {
         ${COMMON}
         uniform float owMatId;
         uniform float owCoverage;
+        uniform vec2 owSway;
 
         varying vec3 vNrm;
         varying vec4 vCurrClip;
@@ -108,7 +147,7 @@ export class GBuffer {
 
         void main() {
           vec3 n = normalize( vNrm );
-          if ( !gl_FrontFacing ) n = -n;
+          if ( !gl_FrontFacing && owSway.x + owSway.y == 0.0 ) n = -n;
           gNormal = vec4( owEncodeNormal( n ), owCoverage, owMatId );
 
           vec2 a = vCurrClip.xy / max( 1e-6, vCurrClip.w );
@@ -126,6 +165,10 @@ export class GBuffer {
       if (p !== undefined) u.owPrevModelMatrix.value.copy(p);
       else u.owPrevModelMatrix.value.copy(object.matrixWorld);
       u.owMatId.value = object.userData !== undefined ? object.userData.owMatId || 0 : 0;
+      const sway = object.userData.owSway;
+      if (sway) u.owSway.value.set(sway[0], sway[1]);
+      else u.owSway.value.set(0, 0);
+      this.material.side = sway ? THREE.DoubleSide : THREE.FrontSide;
       // Skinned and morphed geometry deforms *inside* its transform, so the
       // matrix difference above describes none of the motion its pixels actually
       // have. Flag it so TAA can reject history there instead of smearing.
@@ -203,6 +246,19 @@ export class GBuffer {
     scene.overrideMaterial = prevOverride;
   }
 
+  /**
+   * For machines too slow to draw the scene twice: no prepass, but the depth the
+   * picture itself left behind. Whoever reads it before the picture is drawn
+   * gets last frame's, which soft smoke does not mind.
+   */
+  fromDepth(renderer, depth, camera) {
+    this._copy ??= new Pass('ow-depth-copy', FROM_DEPTH, { tDepth: { value: null }, uProj: { value: new THREE.Vector2() } }, { glslVersion: THREE.GLSL3 });
+    const e = camera.projectionMatrix.elements;
+    this._copy.uniforms.tDepth.value = depth;
+    this._copy.uniforms.uProj.value.set(e[10], e[14]);
+    this._copy.render(renderer, this.rt);
+  }
+
   beginRecord() {
     this._seen.clear();
   }
@@ -230,6 +286,7 @@ export class GBuffer {
 
   dispose() {
     if (this.rt) this.rt.dispose();
+    this._copy?.dispose();
     this.material.dispose();
     this.prev.clear();
   }

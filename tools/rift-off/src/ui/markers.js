@@ -52,8 +52,8 @@ function diamond(parent) {
       width: 9.6,
       height: 9.6,
       transform: 'rotate(45 8 8)',
-      fill: '#2ee6c8',
-      stroke: 'rgba(6,20,28,.75)',
+      fill: '#e8b04a',
+      stroke: 'rgba(18,21,14,.8)',
       'stroke-width': 1,
     },
     s
@@ -63,7 +63,7 @@ function diamond(parent) {
 
 function chevron(parent) {
   const s = svg('svg', { viewBox: '0 0 16 16' }, parent);
-  svg('path', { d: 'M8 1.5 14.4 13H1.6z', fill: '#2ee6c8', stroke: 'rgba(6,20,28,.7)', 'stroke-width': 1 }, s);
+  svg('path', { d: 'M8 1.5 14.4 13H1.6z', fill: '#e8b04a', stroke: 'rgba(18,21,14,.8)', 'stroke-width': 1 }, s);
   return s;
 }
 

@@ -23,6 +23,7 @@
 import * as THREE from 'three';
 import { RIG } from './rig.js';
 import { Animator } from './animator.js';
+import { Walker, BUILDS, machineSkeleton, machineHitboxes } from './machine.js';
 
 const STATE = {
   IDLE: 'idle',
@@ -87,6 +88,10 @@ const DOLL = [
 
 const DEG = Math.PI / 180;
 
+/** What the lens says: looking about, something is there, found you. */
+const EYE = { calm: [1.0, 0.86, 0.55], wary: [1.3, 0.48, 0.03], hunt: [1.5, 0.045, 0.018] };
+const _eyeColor = new THREE.Color();
+
 let _nextId = 1;
 
 export class Agent {
@@ -96,19 +101,23 @@ export class Agent {
     this.id = _nextId++;
     this.rng = ai.rng.fork();
     this.variantName = opts.variant ?? 'vanguard';
-    const def = ai.variant(this.variantName);
+    const def = ai.variant(this.variantName, !!opts.puppet);
     this.def = def;
-    this.scale = opts.puppet ? 1 : def.variant.scale ?? 1;
-    /** 1 to 0 while the unit assembles itself out of the rift. */
+    this.scale = 1;
+    /** A walking machine, or a person played by somebody online. */
+    this.machine = !!def.build;
+    /** 1 to 0 while a machine that lay in the grass gets to its feet. */
     this.arriving = opts.arrive ? 1 : 0;
 
     /* ---------------- body ---------------- */
     const V = def.variant;
     const tune = ai.tuning;
     this.unit = V;
-    this.material = ai.material(opts.glow ?? V.glow);
+    this.material = ai.material(opts.glow ?? 0xffe2a0);
+    this.glow = this.material.userData.u.uGlow.value;
+    this.material.userData.u.uMoss.value = this.machine ? V.moss : 0;
     this.fx = this.material.userData.u.uFx.value;
-    const { bones, skeleton, root } = RIG.createSkeleton();
+    const { bones, skeleton, root } = this.machine ? machineSkeleton() : RIG.createSkeleton();
     this.bones = bones;
     this.skeleton = skeleton;
     this.mesh = new THREE.SkinnedMesh(def.geometry, this.material);
@@ -120,7 +129,8 @@ export class Agent {
     this.group.name = `enemy${this.id}`;
     this.group.add(root);
     this.group.add(this.mesh);
-    this.mesh.bind(skeleton);
+    this.mesh.bind(skeleton, new THREE.Matrix4());
+    if (this.machine) this.mesh.boundingSphere = def.geometry.boundingSphere;
     this.group.scale.setScalar(this.scale);
     ai.root.add(this.group);
 
@@ -138,22 +148,32 @@ export class Agent {
     // animator pass and a same-frame ragdoll hand-off.
     this.group.updateMatrixWorld(true);
 
-    this.animator = new Animator(RIG, bones, {
-      weapon: def.weapon,
-      rng: this.rng.fork(),
-      scale: this.scale,
-      probe: (x, z, fromY, out) => this.ai.probeGround(x, z, fromY, out),
-    });
+    const probe = (x, z, fromY, out) => this.ai.probeGround(x, z, fromY, out);
+    this.animator = this.machine
+      ? new Walker(bones, {
+        build: def.build,
+        kind: V.build,
+        reach: def.reach,
+        rng: this.rng.fork(),
+        group: this.group,
+        probe,
+        onStep: (at, v) => this.ai.onAgentStep(this, at, v),
+      })
+      : new Animator(RIG, bones, { weapon: def.weapon, rng: this.rng.fork(), scale: this.scale, probe });
+    if (this.arriving && this.machine) this.animator.rise = 0;
 
     /* ---------------- physics ---------------- */
     const phys = this.ctx.peek('physics');
     this.phys = phys;
-    this.height = 1.78 * this.scale;
-    this.radius = 0.34 * this.scale;
+    this.height = this.machine ? V.height : 1.78;
+    this.radius = this.machine ? V.radius : 0.34;
+    // It walks as something no bigger than the routes were made for: a tall one
+    // ducks its neck under a beam, it does not get wedged there.
+    this.walkHeight = Math.min(1.72, this.height);
     this.controller = phys
       ? phys.createCharacter({
-        radius: this.radius,
-        height: this.height,
+        radius: Math.min(0.4, this.radius),
+        height: this.walkHeight,
         position: this.position,
         stepHeight: 0.42,
         slopeLimit: 48,
@@ -164,11 +184,11 @@ export class Agent {
 
     this.colliders = [];
     if (phys) {
-      for (const [part, a, b, r, dmg] of HITBOXES) {
+      for (const [part, a, b, r, dmg] of this.machine ? machineHitboxes(V) : HITBOXES) {
         const c = phys.addCollider({
           shape: 'capsule',
           layer: phys.LAYER.ACTOR,
-          surface: 'flesh',
+          surface: this.machine ? 'metal' : 'flesh',
           owner: this,
           part,
           radius: r * this.scale,
@@ -199,7 +219,7 @@ export class Agent {
     this.name = opts.name ?? undefined;
 
     /* ---------------- perception ---------------- */
-    this.eyeHeight = RIG.eyeHeight * this.scale;
+    this.eyeHeight = this.machine ? V.eye : RIG.eyeHeight;
     this.viewRange = 58;
     this.viewCos = Math.cos((100 * Math.PI) / 180 / 2);
     this.awareness = 0; // 0..1 build-up before the target is acknowledged
@@ -214,7 +234,7 @@ export class Agent {
     this.alertness = 0;
 
     /* ---------------- combat ---------------- */
-    this.weaponRange = V.style === 'far' ? 110 : V.gun === 'shotgun' ? 16 : 60;
+    this.weaponRange = V.gun === 'none' ? 0 : V.style === 'far' ? 110 : V.gun === 'shotgun' ? 16 : 60;
     this.fireRate = V.rate;
     this.burstLeft = 0;
     this.fireCooldown = 0;
@@ -250,6 +270,7 @@ export class Agent {
     this.coverPos = new THREE.Vector3();
     this.patrolPoints = opts.patrol ?? null;
     this.patrolIndex = 0;
+    this._lost = 0;
     this.stuckTimer = 0;
     this.vaultCooldown = 0;
     /** a path request the frame budget pushed to the next frame */
@@ -347,22 +368,39 @@ export class Agent {
         visible = this.phys ? this.phys.lineOfSight(eye, player, this.phys.MASK.SIGHT) : true;
       }
     }
+    // Down in tall grass you are not there, unless it is on top of you or it
+    // watched you go in.
+    const hidden = this.ai.playerHidden;
+    if (visible && hidden > 0.5) {
+      const sees = this.hasTarget && this.lastKnownAge < 0.5 ? 7 : 2.6;
+      if (dist > sees) visible = false;
+    }
     this.targetVisible = visible;
 
     if (visible) {
       // reaction: fast head-on and close, slow at the edge of vision
-      const rate = 1 / Math.max(0.12, 0.16 + dist * 0.0075 + (1 - this.alertness) * 0.28);
-      this.awareness = Math.min(1, this.awareness + dt * rate);
-      this.lastKnown.copy(player);
-      this.lastKnownAge = 0;
-      this.alertness = 1;
+      const slow = this.ai.tuning.notice * (this.alertness > 0.9 ? 0.45 : 1);
+      const time = (0.16 + dist * 0.0075 + (1 - this.alertness) * 0.28) * slow * this.ai.playerQuiet;
+      this.awareness = Math.min(1, this.awareness + dt / Math.max(0.12, time));
+      if (this.awareness > 0.4 || slow <= 1) {
+        this.lastKnown.copy(player);
+        this.lastKnownAge = 0;
+        this.alertness = Math.max(this.alertness, slow <= 1 ? 1 : this.awareness);
+        if (this.state === STATE.IDLE || this.state === STATE.PATROL) this._setState(STATE.ALERT);
+      }
       if (this.awareness >= 1) {
+        if (!this.hasTarget) this.ai.onSpotted(this);
         this.hasTarget = true;
+        this.alertness = 1;
         this.target = player;
       }
     } else {
-      this.awareness = Math.max(0, this.awareness - dt * 0.35);
-      if (this.hasTarget && this.lastKnownAge > 6.5) this.hasTarget = false;
+      this.awareness = Math.max(0, this.awareness - dt * 0.3);
+      if (this.hasTarget && this.lastKnownAge > 6.5) {
+        this.hasTarget = false;
+        this.awareness = Math.min(this.awareness, 0.6);
+      }
+      if (!this.hasTarget && this.lastKnownAge > 9) this.alertness = Math.max(0, this.alertness - dt * 0.12);
     }
   }
 
@@ -649,13 +687,17 @@ export class Agent {
   /** Stalkers, brutes and the boss: close in, circle, shoot on the move, hit. */
   _charge(dt, target, dist) {
     const rush = this.unit.style === 'rush';
-    const near = this.unit.boss ? 7 : rush ? 5.5 : 3.2;
+    // A stalker bites, backs off, stands still for a breath, then comes again:
+    // the breath is your chance.
+    const away = rush && this.meleeCooldown > 0.9;
+    const coil = rush && !away && this.meleeCooldown > 0 && dist < 11;
+    const near = this.unit.boss ? 6 : rush ? (away ? 7 : 0.8) : 2.6;
     this.crouch = false;
     this.cover = null;
     this.aimWeight = 1;
     this.peeking = true;
     this.wantFire = this.targetVisible && this.hasTarget && dist < this.weaponRange;
-    this.desiredSpeed = rush ? 4.6 : dist > 14 ? 4 : 2.3;
+    this.desiredSpeed = rush ? (coil ? 0 : away ? 3.5 : dist < 10 ? 5 : 4.4) : dist > 14 ? 4 : 2.3;
     this.meleeCooldown -= dt;
     if (this.repathTimer <= 0) {
       this.repathTimer = this.rng.range(0.45, 0.9);
@@ -663,7 +705,7 @@ export class Agent {
       const to = this._v.copy(this.position).sub(target).setY(0);
       if (to.lengthSq() < 0.01) to.set(1, 0, 0);
       to.normalize();
-      const turn = this.targetVisible ? this.strafe * (rush ? 0.95 : 0.4) : 0;
+      const turn = this.targetVisible ? this.strafe * (rush ? (away ? 0.5 : 0) : 0.4) : 0;
       const c = Math.cos(turn);
       const k = Math.sin(turn);
       const reach = this.targetVisible ? near : 0.5;
@@ -671,10 +713,11 @@ export class Agent {
       this._v2.y = target.y - 1.2;
       if (!this._goTo(this._v2) && !this.pathPending) this._goTo(target);
     }
-    if (dist < 2.5 * this.scale && this.targetVisible && this.meleeCooldown <= 0) {
-      this.meleeCooldown = 1.3;
-      this.animator.fire(1.4);
-      this.ai.onAgentMelee(this, (rush ? 22 : 34) * this.ai.tuning.damage);
+    if (dist < 1.75 + this.radius * 1.9 && this.targetVisible && this.meleeCooldown <= 0) {
+      this.meleeCooldown = rush ? 2.6 : 1.3;
+      if (rush) this.repathTimer = 0;
+      this.animator.strike?.();
+      this.ai.onAgentMelee(this, (this.unit.melee ?? 24) * this.ai.tuning.damage);
     }
   }
 
@@ -702,8 +745,10 @@ export class Agent {
     this.pathPending = false;
     if (n === 0) {
       this.hasMoveTarget = false;
+      if (++this._lost > 20) this._findWayBack();
       return false;
     }
+    this._lost = 0;
     this.pathLen = n;
     this.pathIndex = 0;
     this.moveTarget.copy(this.path[n - 1]);
@@ -780,9 +825,10 @@ export class Agent {
       this.velocity.y += g * dt;
       const vx = this._steer.x * this.speed;
       const vz = this._steer.z * this.speed;
-      c.setHeight?.(this.crouch ? 1.16 * this.scale : this.height);
+      c.setHeight?.(this.crouch ? this.walkHeight * 0.68 : this.walkHeight);
       c.move(vx * dt, this.velocity.y * dt, vz * dt);
       this.position.copy(c.position);
+      if (this.position.y < this.ai.floorUnder(this.position) - 1.2) this._goHome();
       this.grounded = c.grounded;
       if (c.grounded && this.velocity.y < 0) this.velocity.y = 0;
 
@@ -805,21 +851,52 @@ export class Agent {
     this._unstick(dt, want > 0.5 ? wp : null);
   }
 
-  /** Walking but going nowhere: warp to the next step of the route. */
+  /** No route leads anywhere: it was shoved off the walkable ground. */
+  _findWayBack() {
+    this._lost = 0;
+    const home = this._nearestHome();
+    if (home && this.ai.grid.findPath(this.position, home, this.path) <= 0) this._goHome();
+  }
+
+  _nearestHome() {
+    let home = null;
+    let best = Infinity;
+    for (const s of this.ctx.peek('world')?.spawnPoints ?? []) {
+      const d = Math.hypot(s.position.x - this.position.x, s.position.z - this.position.z);
+      if (d < best) {
+        best = d;
+        home = s.position;
+      }
+    }
+    return home;
+  }
+
+  _goHome() {
+    const home = this._nearestHome();
+    if (!home) return;
+    this.hasMoveTarget = false;
+    this.position.copy(home);
+    this.velocity.set(0, 0, 0);
+    this.controller?.teleport(home.x, home.y, home.z);
+  }
+
+  /** Walking but going nowhere, or back and forth: warp along the route. */
   _unstick(dt, wp) {
     const p = this.position;
-    if (!wp || Math.hypot(p.x - this._stillAt.x, p.z - this._stillAt.z) > 0.5) {
+    if (!wp || Math.hypot(p.x - this._stillAt.x, p.z - this._stillAt.z) > 1.3) {
       this._stillAt.copy(p);
       this._still = 0;
       return;
     }
     this._still += dt;
-    if (this._still < 1.8) return;
+    if (this._still < 3) return;
     this._still = 0;
+    // The next step may be where it is caught, so take the one after.
+    this.pathIndex = Math.min(this.pathLen - 1, this.pathIndex + 1);
+    wp = this.path[this.pathIndex];
     p.set(wp.x, wp.y + 0.05, wp.z);
     this.velocity.set(0, 0, 0);
     this.controller?.teleport(p.x, p.y, p.z);
-    this.arriving = 1;
   }
 
   _tryVault() {
@@ -998,7 +1075,12 @@ export class Agent {
     // Own the hand-off: build the capsule spec from the *live* animated pose,
     // hand it to the solver and let it drive the skeleton from here. Setting
     // __ragdoll stops physics creating a second one off our death event.
-    const rd = this._makeRagdoll(impulse, hitPoint);
+    const rd = this.machine ? null : this._makeRagdoll(impulse, hitPoint);
+    if (this.machine) {
+      // Steel does not go limp: the walker folds its own legs.
+      this.animator.die(dir ? Math.sign(dir.x * Math.cos(this.yaw) - dir.z * Math.sin(this.yaw)) || 1 : 1);
+      this.__ragdoll = true;
+    }
     if (rd) {
       this.__ragdoll = rd;
       this.ragdoll = rd;
@@ -1072,6 +1154,11 @@ export class Agent {
     this.group.rotation.y = this.yaw;
     this.group.updateMatrixWorld(true);
 
+    if (this.machine) {
+      this._driveMachine(dt);
+      return;
+    }
+
     const moving = this.speed > 0.25;
     let clip;
     if (this.crouch) clip = moving ? 'crouchWalk' : 'crouchIdle';
@@ -1111,6 +1198,38 @@ export class Agent {
     }
     an.update(this._animAccum, this.ctx.time.elapsed);
     this._animAccum = 0;
+  }
+
+  _driveMachine(dt) {
+    const hunting = this.hasTarget;
+    const wary = !hunting && (this.awareness > 0.25 || this.lastKnownAge < 4);
+    const want = hunting ? EYE.hunt : wary ? EYE.wary : EYE.calm;
+    this.glow.lerp(_eyeColor.setRGB(want[0], want[1], want[2]), Math.min(1, dt * 7));
+    const an = this.animator;
+    const st = an.state;
+    st.speed = this.speed;
+    st.crouch = this.crouch;
+    st.aimTarget = this.aimTarget;
+    st.lookTarget = hunting || this.lastKnownAge < 4 ? this.lastKnown : this.aimTarget;
+    st.aimWeight = this.aimWeight;
+    st.calm = !hunting && !wary;
+    an.quiet = this.lodIrrelevant;
+    if (this.arriving > 0) an.rise = 1 - this.arriving;
+    else an.rise = 1;
+    an.update(dt, this.ctx.time.elapsed);
+  }
+
+  /** What is left of it: folds up, the lens goes out, later the grass has it. */
+  updateWreck(dt) {
+    const t = this.deadTime;
+    if (t < 3) this.animator.update(dt, this.ctx.time.elapsed);
+    const k = t < 0.7 ? (Math.sin(t * 70) > 0 ? 1 : 0.1) : 0;
+    this.glow.setRGB(EYE.hunt[0] * k, EYE.hunt[1] * k, EYE.hunt[2] * k);
+    if (this.sinking) {
+      this.sinking += dt;
+      this.group.position.y = this.position.y - this.sinking * this.sinking * 0.35;
+      if (this.sinking > 2.4) this.mesh.visible = false;
+    }
   }
 
   /** Push the hit capsules onto the animated skeleton. */

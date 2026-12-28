@@ -4,9 +4,13 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { box, blob, latheZ, dome, extrude, rodZ, tubeZ } from '../weapons/geometry.js';
 
 /**
- * The machines that come through the rift.
+ * Who walks the city.
  *
- * A unit is a dark ribbed undersuit with armour shells bolted over it, modelled
+ * VARIANTS are the machines: what they are called and how they fight. Their
+ * bodies are in machine.js. The rest of this file builds people, for online
+ * matches.
+ *
+ * A person is layered clothing with salvaged plate strapped over it, modelled
  * in the rig's bind pose (facing +Z, right side at -X). Everything is one mesh
  * and one material: colour sits in the vertex colours, and `surf` carries
  * roughness, metalness and how much a vertex glows. A unit costs one draw.
@@ -21,33 +25,46 @@ const PAINT = {
   soft: [[1, 1, 1], 0.4, 0, 0.32],
 };
 
-/** What each unit is, looks like and fights like. */
+/** What each machine is, looks like and fights like. */
 export const VARIANTS = {
-  // The line trooper: rifle, uses cover, flanks.
+  // The guard: patrols, keeps its distance, flanks.
   vanguard: {
-    title: 'TROOPER', shell: [0.44, 0.47, 0.54], trim: [0.09, 0.1, 0.13], glow: 0xff4a26, bulk: 1, scale: 1, head: 'visor', gun: 'rifle', pack: true,
+    title: 'Strider', build: 'strider', mount: 'twin', shell: [0.27, 0.28, 0.22], trim: [0.36, 0.2, 0.06], moss: 0.5, gun: 'rifle',
     health: 100, damage: 9, rate: 8, burst: [3, 6], pause: [0.6, 1.5], spread: 0.034, speed: 1, style: 'cover', score: 100,
+    height: 1.55, radius: 0.42, eye: 1.4,
   },
-  // The stalker: light, quick, never stops moving, gets in your face.
+  // The hound: low, quick, no gun. It only wants to reach you.
   irregular: {
-    title: 'STALKER', shell: [0.2, 0.09, 0.34], trim: [0.04, 0.03, 0.07], glow: 0xd43cff, bulk: 0.86, scale: 0.97, head: 'eye', gun: 'smg', blades: true,
-    health: 65, damage: 6, rate: 12, burst: [4, 8], pause: [0.5, 1.1], spread: 0.05, speed: 1.42, style: 'rush', score: 120,
+    title: 'Hound', build: 'hound', mount: 'none', shell: [0.3, 0.26, 0.19], trim: [0.1, 0.1, 0.095], moss: 0.3, gun: 'none', melee: 19,
+    health: 60, damage: 0, rate: 1, burst: [1, 1], pause: [1, 1], spread: 0.05, speed: 1.42, style: 'rush', score: 120,
+    height: 0.95, radius: 0.34, eye: 0.85,
   },
-  // The brute: slow, armoured, shotgun, walks straight at you.
+  // The bull: slow, plated, walks straight at you behind its ram.
   breacher: {
-    title: 'BRUTE', shell: [0.5, 0.17, 0.045], trim: [0.07, 0.06, 0.06], glow: 0xffa21f, bulk: 1.24, scale: 1.16, head: 'slot', gun: 'shotgun', pads: 1.35,
-    health: 260, damage: 6, pellets: 6, rate: 1.1, burst: [1, 2], pause: [0.7, 1.3], spread: 0.06, speed: 0.78, style: 'push', score: 250, stagger: 0.35,
+    title: 'Bull', build: 'bull', mount: 'wide', shell: [0.33, 0.15, 0.055], trim: [0.12, 0.115, 0.1], moss: 0.55, gun: 'shotgun', melee: 36,
+    health: 270, damage: 6, pellets: 6, rate: 1.1, burst: [1, 2], pause: [0.7, 1.3], spread: 0.06, speed: 0.78, style: 'push', score: 250, stagger: 0.35,
+    height: 1.75, radius: 0.5, eye: 1.3,
   },
-  // The marksman: stays far away, one heavy shot at a time.
+  // The watcher: on stilts, sees far, one heavy shot at a time.
   marksman: {
-    title: 'MARKSMAN', shell: [0.055, 0.2, 0.22], trim: [0.04, 0.06, 0.07], glow: 0x33ffd0, bulk: 0.92, scale: 1.03, head: 'mono', gun: 'rail', cape: true,
-    health: 80, damage: 34, rate: 0.7, burst: [1, 1], pause: [1.7, 2.6], spread: 0.012, speed: 0.95, style: 'far', score: 180, tell: 0.65,
+    title: 'Watcher', build: 'watcher', mount: 'long', shell: [0.3, 0.32, 0.31], trim: [0.1, 0.17, 0.17], moss: 0.4, gun: 'rail',
+    health: 85, damage: 34, rate: 0.7, burst: [1, 1], pause: [1.7, 2.6], spread: 0.012, speed: 0.95, style: 'far', score: 180, tell: 0.65,
+    height: 2.3, radius: 0.42, eye: 2.6,
   },
-  // The boss.
+  // The one that has been walking the longest.
   warden: {
-    title: 'WARDEN', shell: [0.052, 0.05, 0.07], trim: [0.3, 0.02, 0.09], glow: 0xff1f5e, bulk: 1.34, scale: 1.72, head: 'crown', gun: 'cannon', pads: 1.6, pack: true,
+    title: 'The Old King', build: 'king', mount: 'drum', shell: [0.21, 0.215, 0.17], trim: [0.2, 0.1, 0.045], moss: 1, gun: 'cannon', melee: 44,
     health: 4400, damage: 11, rate: 9, burst: [10, 18], pause: [1.1, 1.9], spread: 0.045, speed: 0.92, style: 'push', score: 2500, stagger: 0, boss: true,
+    height: 3, radius: 0.62, eye: 2.9,
   },
+};
+
+/** Other people. Same frame, their own clothes; the server knows them by these ids. */
+const HUMANS = {
+  vanguard: { shell: [0.17, 0.16, 0.1], trim: [0.075, 0.05, 0.033], cloth: [0.085, 0.085, 0.07], bulk: 1, head: 'visor', gun: 'rifle', pack: true },
+  irregular: { shell: [0.2, 0.09, 0.055], trim: [0.05, 0.045, 0.04], cloth: [0.1, 0.095, 0.085], bulk: 0.92, head: 'visor', gun: 'smg', cape: true },
+  breacher: { shell: [0.11, 0.13, 0.14], trim: [0.1, 0.065, 0.04], cloth: [0.06, 0.06, 0.055], bulk: 1.08, head: 'visor', gun: 'shotgun', pack: true },
+  marksman: { shell: [0.13, 0.15, 0.075], trim: [0.07, 0.075, 0.04], cloth: [0.08, 0.075, 0.055], bulk: 0.95, head: 'mono', gun: 'rail', cape: true },
 };
 
 const bind = (n) => RIG.bindPos[RIG.index(n)].clone();
@@ -279,15 +296,21 @@ function buildHead(B, V, paint) {
   }
 }
 
-/** Build one unit. */
-export function buildUnit(name) {
-  const V = VARIANTS[name] ?? VARIANTS.vanguard;
+/** Build one person. */
+export function buildHuman(name) {
+  const V = { title: '', speed: 1, scale: 1, health: 100, damage: 0, style: 'cover', score: 100, ...VARIANTS[name], ...(HUMANS[name] ?? HUMANS.vanguard), build: null };
   const k = V.bulk;
   const paint = {
     ...PAINT,
-    shell: [V.shell, 0.34, 0.25, 0],
-    trim: [V.trim, 0.4, 0.45, 0],
+    suit: [V.cloth, 0.92, 0, 0],
+    shell: [V.shell, 0.86, 0, 0],
+    trim: [V.trim, 0.72, 0.02, 0],
+    // straps and stitching where a plate meets the next
+    soft: [[0.09, 0.058, 0.032], 0.7, 0, 0],
+    strap: [[0.11, 0.075, 0.042], 0.7, 0, 0],
   };
+  const lamp = paint.glow;
+  paint.glow = paint.strap;
   const B = new Builder();
   const J = {};
   for (const n of ['Hips', 'Spine', 'Spine1', 'Spine2', 'Neck', 'Head', 'UpperArmR', 'ForearmR', 'HandR', 'UpperArmL', 'ForearmL', 'HandL', 'UpLegR', 'LegR', 'FootR', 'ToeR', 'UpLegL', 'LegL', 'FootL', 'ToeL']) J[n] = bind(n);
@@ -331,7 +354,7 @@ export function buildUnit(name) {
   wrap([[0.86, 0.09 * c], [0.965, 0.148 * c]], 1.1, 'shell', ['Hips'], true, { z: 0.012 });
   const chestZ = 0.173 * c * 0.84 + 0.008;
   B.add(moved(rodZ(0.034, 0.03, 0.02, 6, 0.004), 0, 1.335, chestZ), paint.joint, 'Spine2');
-  B.add(moved(rodZ(0.021, 0.021, 0.024, 6, 0.002), 0, 1.335, chestZ + 0.002), paint.glow, 'Spine2');
+  B.add(moved(rodZ(0.021, 0.021, 0.024, 6, 0.002), 0, 1.335, chestZ + 0.002), lamp, 'Spine2');
   for (const s of [-1, 1]) {
     B.add(moved(box(0.07, 0.006, 0.01, 0.002, 1), s * 0.074 * c, 1.352, chestZ - 0.014 * c, 0, s * 0.42, s * 0.22), paint.glow, 'Spine2');
     B.add(moved(box(0.05, 0.045, 0.035, 0.01, 2), s * 0.088 * c, 1.265, chestZ - 0.022 * c, 0, s * 0.5), paint.trim, 'Spine2');
@@ -460,10 +483,12 @@ export function buildUnit(name) {
 }
 
 /**
- * One material per unit so each can flash, glow and fall apart on its own. They
- * all share a program, so a new unit never compiles anything.
- *   fx.x  0 solid .. 1 gone (dissolves into its own light)
- *   fx.y  hit flash
+ * One material per body so each can flash, dim and vanish on its own. They all
+ * share a program, so a new body never compiles anything.
+ *   surf.x  roughness   surf.y  metalness
+ *   surf.z  glow: above 0 in the body's own light (uGlow), below 0 in the
+ *           colour painted on that part
+ *   fx.x    0 solid .. 1 gone      fx.y  hit flash
  */
 export function unitMaterial(glow, shared) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1 });
@@ -471,6 +496,7 @@ export function unitMaterial(glow, shared) {
   const uniforms = {
     uGlow: { value: new THREE.Color(glow) },
     uFx: { value: new THREE.Vector2(0, 0) },
+    uMoss: { value: 0 },
     uTime: shared.time,
   };
   m.userData.u = uniforms;
@@ -478,38 +504,63 @@ export function unitMaterial(glow, shared) {
     Object.assign(sh.uniforms, uniforms);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec3 surf;\nvarying vec3 vSurf;\nvarying vec3 vBind;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSurf = surf;\nvBind = position;');
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvSurf = surf;\nvBind = position + skinIndex.x * 3.7;');
     sh.fragmentShader = sh.fragmentShader
       .replace(
         '#include <common>',
         /* glsl */ `#include <common>
         uniform vec3 uGlow;
         uniform vec2 uFx;
+        uniform float uMoss;
         uniform float uTime;
         varying vec3 vSurf;
         varying vec3 vBind;
-        float unitHash( vec3 p ) { p = fract( p * 0.3183 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }`
+        float unitHash( vec3 p ) { p = fract( p * 0.3183 + 0.1 ); p *= 17.0; return fract( p.x * p.y * p.z * ( p.x + p.y + p.z ) ); }
+        float unitNoise( vec3 x ) {
+          vec3 i = floor( x ), f = fract( x );
+          f = f * f * ( 3.0 - 2.0 * f );
+          return mix( mix( mix( unitHash( i ), unitHash( i + vec3( 1, 0, 0 ) ), f.x ), mix( unitHash( i + vec3( 0, 1, 0 ) ), unitHash( i + vec3( 1, 1, 0 ) ), f.x ), f.y ),
+                      mix( mix( unitHash( i + vec3( 0, 0, 1 ) ), unitHash( i + vec3( 1, 0, 1 ) ), f.x ), mix( unitHash( i + vec3( 0, 1, 1 ) ), unitHash( i + vec3( 1, 1, 1 ) ), f.x ), f.y ), f.z );
+        }`
       )
       .replace(
         '#include <color_fragment>',
         /* glsl */ `#include <color_fragment>
-        float burn = 0.0;
-        if ( uFx.x > 0.0 ) {
-          float cell = unitHash( floor( vBind * 34.0 ) ) * 0.72 + unitHash( floor( vBind * 90.0 ) ) * 0.28;
-          float edge = cell - uFx.x * 1.12 + 0.06;
-          if ( edge < 0.0 ) discard;
-          burn = smoothstep( 0.14, 0.0, edge );
+        if ( uFx.x > 0.0 && unitHash( floor( vBind * 60.0 ) ) < uFx.x * 1.02 ) discard;
+        float uRough = vSurf.x, uMetal = vSurf.y;
+        {
+          vec3 up = inverseTransformDirection( normalize( vNormal ), viewMatrix );
+          float broad = unitNoise( vBind * 5.5 );
+          float mid = unitNoise( vBind * 19.0 );
+          float fine = unitNoise( vBind * 74.0 );
+          vec3 c = diffuseColor.rgb;
+          c *= 0.72 + 0.56 * broad;
+          if ( uMetal > 0.05 && vSurf.z == 0.0 ) {
+            // paint gone at the bolts and in long runs, rust under it
+            float run = unitNoise( vec3( vBind.x * 26.0, vBind.y * 5.0, vBind.z * 26.0 ) );
+            float bare = smoothstep( 0.56, 0.66, broad * 0.46 + mid * 0.34 + run * 0.24 + ( fine - 0.5 ) * 0.14 );
+            c = mix( c, mix( vec3( 0.085, 0.036, 0.016 ), vec3( 0.2, 0.09, 0.035 ), fine ), bare * 0.86 );
+            uRough = mix( uRough, 0.9, bare );
+            uMetal *= 1.0 - bare * 0.75;
+            uRough = clamp( uRough + ( mid - 0.5 ) * 0.16, 0.1, 1.0 );
+          } else c *= 0.84 + 0.32 * fine;
+          float moss = smoothstep( 0.32, 0.75, up.y + ( mid - 0.5 ) * 0.9 + ( broad - 0.5 ) * 0.9 - 0.35 + uMoss * 0.35 ) * uMoss;
+          moss *= step( vSurf.z, 0.0 ) * step( 0.0, vSurf.z );
+          c = mix( c, mix( vec3( 0.03, 0.045, 0.012 ), vec3( 0.12, 0.15, 0.035 ), fine * 0.6 + mid * 0.4 ), moss );
+          uRough = mix( uRough, 0.95, moss );
+          uMetal *= 1.0 - moss;
+          diffuseColor.rgb = c;
         }`
       )
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vSurf.x;')
-      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vSurf.y;')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = uRough;')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = uMetal;')
       .replace(
         '#include <emissivemap_fragment>',
         /* glsl */ `
-        float rim = pow( 1.0 - clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 ), 3.0 );
-        float beat = 0.86 + 0.14 * sin( uTime * 3.0 + vBind.y * 5.0 );
-        totalEmissiveRadiance = uGlow * ( vSurf.z * 3.4 * beat + rim * 0.34 + burn * 5.0 );
-        totalEmissiveRadiance += ( vec3( 1.0 ) + uGlow ) * uFx.y * ( 0.35 + rim * 2.0 );`
+        float facing = clamp( dot( normal, normalize( vViewPosition ) ), 0.0, 1.0 );
+        totalEmissiveRadiance = uGlow * max( 0.0, vSurf.z ) * ( 2.4 + 5.0 * pow( facing, 3.0 ) );
+        totalEmissiveRadiance += vColor * max( 0.0, - vSurf.z ) * ( 2.6 + 0.7 * sin( uTime * 2.2 ) ) * step( 0.001, dot( uGlow, vec3( 1.0 ) ) );
+        totalEmissiveRadiance += vec3( 1.0, 0.82, 0.55 ) * uFx.y * ( 0.12 + pow( 1.0 - facing, 2.0 ) * 0.7 );`
       );
   };
   m.customProgramCacheKey = () => 'unit';

@@ -17,8 +17,8 @@
         right: calc(12px + env(safe-area-inset-right));
         width: 44px;
         height: 44px;
-        border: 1px solid #ffffff55;
-        background: #080e14ab;
+        border: 1px solid #f2ead255;
+        background: #14180cab;
         border-radius: 50%;
         touch-action: manipulation;
       }
@@ -28,7 +28,7 @@
         margin: auto;
         width: 12px;
         height: 16px;
-        border-inline: 4px solid white;
+        border-inline: 4px solid #f2ead2;
         box-sizing: border-box;
       }
       #touch-pause[hidden] { display: none; }
@@ -43,16 +43,16 @@
       .at-buttons .at-btn.at-btn {
         position: absolute; right: var(--x); bottom: var(--y);
         width: var(--d, 54px); height: var(--d, 54px);
-        color: #fff; border: 1.5px solid var(--edge, #ffffff59); background: var(--fill, #140a2b8f);
+        color: #f2ead2; border: 1.5px solid var(--edge, #f2ead259); background: var(--fill, #1a1f0f8c);
         -webkit-backdrop-filter: none; backdrop-filter: none;
       }
       .at-btn svg { width: 54%; height: 54%; pointer-events: none; overflow: visible; }
       .at-btn i {
         position: absolute; right: -2px; top: -2px; min-width: 18px; height: 18px; border-radius: 9px;
-        background: #66d9ff; color: #0c0718; font: 700 12px/18px system-ui, sans-serif; text-align: center; pointer-events: none;
+        background: #e8dcb8; color: #14180c; font: 700 12px/18px system-ui, sans-serif; text-align: center; pointer-events: none;
       }
       .at-btn[data-empty] { opacity: .45; }
-      .at-btn[data-id="fire"] { --x: 22px; --y: 62px; --d: 86px; --fill: #ff5a2ea6; --edge: #ffb199; }
+      .at-btn[data-id="fire"] { --x: 22px; --y: 62px; --d: 86px; --fill: #a8452aa6; --edge: #e8b89a; }
       .at-btn[data-id="ads"] { --x: 118px; --y: 92px; --d: 60px; }
       .at-btn[data-id="jump"] { --x: 112px; --y: 20px; --d: 60px; }
       .at-btn[data-id="dash"] { --x: 184px; --y: 36px; --d: 60px; }
@@ -61,7 +61,7 @@
       .at-btn[data-id="reload"] { --x: 188px; --y: 108px; --d: 48px; }
       .at-btn[data-id="swap"] { --x: 146px; --y: 164px; --d: 48px; }
       .at-btn[data-id="crouch"] { --x: 252px; --y: 14px; --d: 48px; }
-      .at-btn[data-id="overdrive"] { --x: 14px; --y: 224px; --d: 60px; --fill: #ff4fd0c0; --edge: #ffc4f0; }
+      .at-btn[data-id="adrenaline"] { --x: 14px; --y: 224px; --d: 60px; --fill: #c98a2ac0; --edge: #f0d8a0; }
       .at-btn[hidden] { display: none; }
       .at-btn[data-held="1"] { --fill: #ffffff66; }
     </style>
@@ -115,7 +115,7 @@
         send('booting', 'module queued');
       })();
     </script>
-    <script type="module" crossorigin src="/war-game/assets/index-CFuo0-Vv.js"></script>
+    <script type="module" crossorigin src="/war-game/assets/index-BZRFkEwR.js"></script>
   </head>
   <body>
     <canvas id="game"></canvas>
@@ -152,7 +152,7 @@
           reload: 'KeyR',
           swap: 'Tab',
           crouch: 'KeyC',
-          overdrive: 'KeyF',
+          adrenaline: 'KeyF',
         };
 
         /* Drawn, not written: a word does not fit a 54px button in any language. */
@@ -166,7 +166,7 @@
           reload: '<path d="M20 12a8 8 0 1 1-2.500-5.800M20 2v5h-5"/>',
           swap: '<path d="M3 8h16l-4-5M21 16H5l4 5"/>',
           crouch: '<path d="m4 6 8 8 8-8M4 20h16"/>',
-          overdrive: '<path d="M14.500 1 4 13.600h6.200L8.400 23 20 9.600h-6.900z" fill="currentColor"/>',
+          adrenaline: '<path d="M14.500 1 4 13.600h6.200L8.400 23 20 9.600h-6.900z" fill="currentColor"/>',
         };
 
         function start(input, ui, game) {
@@ -200,13 +200,13 @@
               { id: 'fire', label: 'Fire', size: 'lg' },
               { id: 'ads', label: 'Aim' },
               { id: 'jump', label: 'Jump' },
-              { id: 'dash', label: 'Dash' },
-              { id: 'grenade', label: 'Grenade' },
+              { id: 'dash', label: 'Dodge' },
+              { id: 'grenade', label: 'Ticking bomb' },
               { id: 'melee', label: 'Melee' },
               { id: 'reload', label: 'Reload' },
               { id: 'swap', label: 'Swap weapon' },
-              { id: 'crouch', label: 'Crouch' },
-              { id: 'overdrive', label: 'Overdrive' },
+              { id: 'crouch', label: 'Crouch and hide' },
+              { id: 'adrenaline', label: 'Adrenaline' },
             ],
             onLook: function (dx, dy) {
               if (!input.enabled || input.frozen) return;
@@ -231,7 +231,7 @@
           }
           var left = document.createElement('i');
           node.grenade.appendChild(left);
-          node.overdrive.hidden = true;
+          node.adrenaline.hidden = true;
 
           /*
            * A synthetic gamepad, built fresh on each poll.
@@ -273,8 +273,8 @@
             /* Written only when they change. */
             var hud = playing && game && game.hud();
             if (hud) {
-              var ready = hud.charge >= 1 && !hud.overdrive;
-              if (node.overdrive.hidden === ready) node.overdrive.hidden = !ready;
+              var ready = hud.charge >= 1 && !hud.adrenaline;
+              if (node.adrenaline.hidden === ready) node.adrenaline.hidden = !ready;
               if (seen.g !== hud.grenades) {
                 left.textContent = seen.g = hud.grenades;
                 node.grenade.toggleAttribute('data-empty', !hud.grenades);

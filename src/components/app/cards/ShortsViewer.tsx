@@ -76,6 +76,7 @@ import { BadgedName } from '@/components/app/BadgedName';
 import { useShortsPagination } from '@/hooks/use-shorts-pagination';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useVisualViewportBox } from '@/hooks/use-keyboard-open';
+import { useTypingTall } from '@/hooks/use-typing-tall';
 import { useCommentsPullDismiss } from '@/hooks/use-comments-pull-dismiss';
 import { useVideoViewTracking } from '@/hooks/use-view-tracking';
 import { useBlockAuthor } from '@/hooks/use-block-author';
@@ -796,7 +797,10 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
     : theme === 'scroller' || theme === 'system' || theme === 'minimal' || theme === 'light' ? 'clean' as const
     : theme === 'osaka' || theme === 'glass' ? 'floor' as const
     : 'glow' as const;
-  const commentsViewport = useVisualViewportBox(isMobile && showComments);
+  // The page under the viewer keeps its place, as under the feed's sheet.
+  const commentsViewport = useVisualViewportBox(isMobile && showComments, { keepPageScroll: true });
+  // Typing takes the room above the keys, the same as the feed's sheet.
+  const { tall: commentsTall } = useTypingTall(isMobile && showComments);
 
   /**
    * Immersive fullscreen (desktop).
@@ -2644,7 +2648,9 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
       data-immersive-watch={watch || undefined}
       data-shorts-mini={mini.minimized || undefined}
       data-shorts-mini-drag={mini.dragging || undefined}
-      layout
+      // Not with comments open: Safari pans to the caret on every new line, and
+      // easing (and stretching) the whole viewer after it shook the typing box.
+      layout={commentsViewport.height === null}
       transition={{ layout: { duration: mini.reducedMotion ? 0 : 0.22, ease: 'easeOut' } }}
       className={cn("fixed inset-0 z-[60] flex items-center justify-center", isMobile ? "bg-black" : "bg-black/60 backdrop-blur-[24px]")}
       // The viewer runs its own swipe-back; see handleTouchStart.
@@ -3337,6 +3343,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
               <motion.div
                 key="mobile-comments-split"
                 data-comment-sheet
+                data-typing={commentsTall || undefined}
                 data-shorts-panel
                 {...commentsPullDismiss}
                 data-shorts-scrollable

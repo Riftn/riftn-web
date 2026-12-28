@@ -1,3 +1,4 @@
+import { MessageField } from '@/components/ui/growing-field';
 import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
 import { ppvTokenLabel } from '@/lib/token-label';
 import { useOwnPostForAcronyms } from '@/lib/acronym-edit';
@@ -2242,11 +2243,13 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
             <DrawerTitle className="text-white text-lg">{_copy("copy.b2b9c2e81c4c", { defaultValue: "Create poll" })}</DrawerTitle>
           </DrawerHeader>
           <div className="flex flex-col gap-3">
-            <input
+            <MessageField
               className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-sm placeholder-zinc-500 outline-none"
               placeholder={_copy("copy.d6a2035c7300", { defaultValue: "Ask a question…" })}
               value={pollQuestion}
-              onChange={e => setPollQuestion(e.target.value)}
+              onValue={setPollQuestion}
+              onSend={() => undefined}
+              growClassName="block"
             />
             {pollOptions.map((opt, i) => (
               <div key={i} className="flex items-center gap-2">

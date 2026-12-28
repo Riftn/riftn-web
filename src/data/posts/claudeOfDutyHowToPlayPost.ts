@@ -9,7 +9,7 @@ export const claudeOfDutyHowToPlayPost: BlogPost = {
 
 **The short answer:** open [riftn.com/arcade/claude-of-duty](/arcade/claude-of-duty), press Deploy and wait for the level to build. Move with W, A, S and D, aim and shoot with the mouse, and press R to reload.
 
-![First-person view down a weapon across the generated terrain of Riftoff](/arcade/riftoff.webp)
+![First-person view of a taped-up rifle aimed at a tall walking machine with antlers and one red eye, in a ruined city full of plants](/arcade/riftoff-3.webp)
 
 ## How to start playing
 
@@ -24,22 +24,24 @@ The game picks a graphics preset for your hardware before it loads: low on weake
 - **Move:** W, A, S, D or the arrow keys.
 - **Look and shoot:** the mouse. Hold the right button to aim.
 - **Jump, sprint, crouch:** Space, Shift and C. Press C while you sprint to slide.
-- **Dash:** E. It refills after a moment.
+- **Hide:** crouch in tall grass and keep still.
+- **Dodge:** E. It refills after a moment.
 - **Reload:** R.
-- **Rift grenade:** G. It pulls enemies together before it goes off.
-- **Melee:** V.
-- **Overdrive:** F, once the meter is full.
-- **Swap guns:** 1, 2 or Tab.
+- **Ticking bomb:** G. The machines walk over to look at it before it goes off.
+- **Strike by hand:** V.
+- **Adrenaline:** F, once the meter is full.
+- **Swap guns:** 1 to 5, or Tab.
 - **Pause:** Escape. The pause menu holds the settings and a way out.
 - **On a phone:** the stick on the left moves you, dragging looks around, and every action has a button on the right.
 
-## The five solo modes
+## The six solo modes
 
-- **Rift Survival:** hold the square against endless waves. Pick an upgrade after each one. The Warden, a boss, arrives on wave 5.
-- **Strike:** three minutes to score as many points as you can.
-- **Zone Control:** stand in the zone to score while it moves around the city.
-- **Gun Game:** a new gun every two kills, and the last kill is by hand.
-- **One Shot:** every hit kills, theirs too. You have three lives.
+- **The Hunt:** machines patrol the city and none of them has seen you. Bring them down one by one, then face the Old King.
+- **Last Stand:** endless waves. Pick an upgrade after each one. The Old King walks in on wave 5.
+- **Scrap Run:** three minutes to score as many points as you can.
+- **Signal Fire:** keep a flare burning by standing next to it while it moves around the city.
+- **Every Gun:** a new gun every two kills, and the last step is by hand.
+- **One Arrow:** every hit kills, theirs too. You have three lives.
 
 ## Settings worth changing
 
@@ -52,11 +54,12 @@ Press Escape and open the settings:
 
 ## Tips to win more fights
 
-- **Keep moving.** Slide, dash and jump between cover instead of standing still.
-- **Aim for the head.** Headshots do far more damage.
-- **Throw a rift grenade at a group.** It pulls them together first.
-- **Use the portals and jump pads** to get behind a squad or out of trouble.
-- **Save Overdrive** for the Warden or a crowded wave.
+- **Stay low in the tall grass.** Machines lose sight of you there, and one that never saw you is worth extra points.
+- **Aim for the red lens.** It takes far more damage than the armour.
+- **Use the crossbow first.** It makes almost no noise, so the others keep walking.
+- **Throw a ticking bomb near a group.** They gather round it before it goes off.
+- **Watch the arc around your sight.** It fills up on the side a machine is looking from.
+- **Save your adrenaline** for the Old King or a crowded wave.
 
 ## Why the first load takes a while
 
@@ -89,7 +92,7 @@ Riftn is a social media protocol, and its Arcade is free for everyone. [Play Rif
   bannerImageAlt: 'Riftoff: how to play the free browser shooter, with controls and tips',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-11-24T19:00:00.000Z',
-  updatedAt: '2026-12-27T09:00:00.000Z',
+  updatedAt: '2026-12-28T00:30:00.000Z',
   tags: ['Riftoff', 'Browser Games', 'FPS', 'Riftn Arcade', 'Free Games'],
   readingTime: 4,
   featured: false,

@@ -73,7 +73,7 @@ interface Page {
 }
 
 /** The street is shown once the pictures of its first four buildings are up (street/world.ts), on a phone the small ones. */
-export const STREET_FRONT = ['tide-crown-2', 'street-slayer', 'faultline', 'claude-of-duty-2'].map((art) => `/arcade/${art}.w640.webp`);
+export const STREET_FRONT = ['tide-crown-2', 'street-slayer', 'faultline', 'claude-of-duty-3'].map((art) => `/arcade/${art}.w640.webp`);
 
 export const PAGE_CODE: Record<string, Page> = {
   // /<link>/2026wrapup. The digits keep it apart from a member called "wrapup".

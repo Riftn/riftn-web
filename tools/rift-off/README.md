@@ -20,22 +20,29 @@ touch controls. Then remove `dist` and `node_modules`.
 
 | Folder | What it holds |
 | --- | --- |
-| `src/game` | Modes, score, upgrades, jump pads, portals, pickups |
-| `src/player` | Movement: run, slide, dash, jumps |
-| `src/weapons` | Guns, hands and how they move |
-| `src/ai` | Enemies: bodies, routes, decisions |
-| `src/world`, `src/sky`, `src/materials` | The city, the four skies, surfaces |
+| `src/game` | Modes, patrols, score, upgrades, bombs, arrows, supply boxes |
+| `src/player` | Movement: run, slide, dodge, crouch, jump |
+| `src/weapons` | Guns, gloved hands and how they move |
+| `src/ai` | Machines: bodies, walking, routes, what they see and hear |
+| `src/world`, `src/sky`, `src/materials` | The city, plants and wind, the four skies, surfaces |
 | `src/render`, `src/fx` | Picture and effects |
-| `src/ui` | Menu, HUD, radar |
+| `src/ui` | Menu, HUD, radar, the arc that shows who is looking |
 | `src/net` | Online rooms |
 | `src/core/warm.js` | Builds every shader before the menu, so nothing loads mid match |
 
+## Speed
+
+`low` is for laptops without a graphics card and draws the scene once: no separate
+depth pass, one kind of each leaf, about 400 draws a frame. Keep it near that. The
+arms are joined into one mesh per material (`Arm.weld`), and the far shadow maps
+take turns (`csm.js`).
+
 ## Address options
 
-`q=phone|low|medium|high|ultra` picks the graphics, `mode=survival|strike|hold|gungame|oneshot`
+`q=phone|low|medium|high|ultra` picks the graphics, `mode=hunt|survival|strike|hold|gungame|oneshot`
 starts a mode at once, `mood=` picks the sky, `mp=1&seed=N` is an online room.
 
 Everything is drawn and voiced by code, so there are no pictures, models or sound
-files to load. The HUD font is Barlow Condensed (`src/ui/fonts/LICENSE`).
+files to load. The fonts are Stardos Stencil and Oswald (`src/ui/fonts/LICENSE`).
 
 The engine started from an open source project, see `LICENSE-ClaudeOfDuty`.

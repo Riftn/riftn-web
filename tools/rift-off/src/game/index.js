@@ -3,24 +3,24 @@ import * as THREE from 'three';
 import { Props } from './props.js';
 import { MODES, UPGRADES } from './modes.js';
 
-
 /**
- * GAME: the director. It runs the menu and the solo modes, brings units through
- * the rift, keeps score, and owns everything the player can do besides shooting:
- * rift grenades, the blade, overdrive, jump pads, the gate and pickups. Online
+ * GAME: the director. It runs the menu and the solo modes, wakes the machines
+ * that lie in the grass, keeps score, and owns everything the player can do
+ * besides shooting: ticking bombs, the knife, adrenaline and supplies. Online
  * matches use the abilities only; the room owns health, kills and the clock.
  */
 
-const GRENADE = { speed: 21, fuse: 1.5, pull: 0.55, radius: 7, damage: 165, refill: 11 };
+/** `lure`: how far away its ticking makes a machine come and look. */
+const GRENADE = { speed: 17, fuse: 2.3, lure: 17, radius: 7, damage: 165, refill: 11 };
 const MELEE = { reach: 3.1, damage: 140, cooldown: 0.62 };
-const OVERDRIVE = { time: 8, need: 1000 };
+const ADRENALINE = { time: 8, need: 1000 };
 const COMBO_TIME = 4.5;
 const RESPAWN = 2.4;
 const MAX_UNITS = { phone: 6, low: 8, medium: 9, high: 11, ultra: 12 };
-const CHAIN = [null, null, 'Double', 'Triple', 'Quad', 'Rampage', 'Unstoppable'];
+const CHAIN = [null, null, 'Two down', 'Three down', 'Four down', 'Scrapyard', 'Nothing left standing'];
 
-/** Where the zone can be: four halls and the two sides of the square. */
-const ZONES = [[15, 14], [-31, -31], [-15, -14], [31, 31], [31, -31], [-31, 31]];
+/** Where the flare can be: always under open sky, so you see the smoke from anywhere. */
+const ZONES = [[1, 20], [-16, -16], [38, 4], [0, -20], [-38, -4], [-16, 16]];
 const ZONE_R = 5;
 
 export class GameSystem {
@@ -55,8 +55,10 @@ export class GameSystem {
     on('damage:dealt', (e) => this._onHit(e));
     on('player:death', () => this._onDeath());
     on('damage:taken', () => this._onHurt());
-    on('bullet:tracer', (e) => e.beam && this.props.trail(e.from, e.to, e.color ?? 0xffffff));
-    on('agent:melee', (e) => this.sound('slash', e.position));
+    on('bullet:tracer', (e) => e.arrow && this.props.shoot(e.from, e.to));
+    on('agent:step', (e) => this._onStep(e));
+    on('agent:spotted', (e) => this._onSpotted(e));
+    on('agent:melee', (e) => this.sound('clang', e.position));
     on('ui:mode', (e) => this.start(e.id));
     on('ui:quit', () => this.toMenu());
     on('ui:again', () => this.start(this.mode?.id ?? 'survival'));
@@ -91,15 +93,16 @@ export class GameSystem {
     this.meleeWait = 0;
     this.charge = 0;
     this.chargeScale = 1;
-    this.overdrive = 0;
+    this.adrenaline = 0;
     this.leech = 0;
     this.headScale = 1;
     this.fragile = false;
     this.taken = new Map();
     this.zonePos = null;
     this.zoneState = 'free';
-    this._padWait = 0;
-    this._gateWait = 0;
+    this.stealth = false;
+    this._found = false;
+    this.ghosts = 0;
   }
 
   sound(id, pos) {
@@ -115,7 +118,7 @@ export class GameSystem {
     this.ctx.time.scale = 1;
     this.player.setControlEnabled(false);
     this._showGun(false);
-    this.sky?.setMood?.('dusk');
+    this.sky?.setMood?.('gold');
     this.ui.showTitle();
     this.ctx.peek('audio')?.music?.('menu');
   }
@@ -130,7 +133,7 @@ export class GameSystem {
     w.damageScale = 1;
     w.rateScale = 1;
     w.setLoadout(null);
-    w.setWeaponImmediate('rifle');
+    w.setWeaponImmediate(mode.gun ?? 'rifle');
     w.refill(1);
     const m = this.player.movement;
     m.maxDashes = 2;
@@ -146,8 +149,9 @@ export class GameSystem {
     this._readyLeft = 3;
     this._count = 4;
     this.player.respawn(0);
-    // Open on the square and the gate, not on a back street.
-    this.player.teleport(this._v.set(3, this.world.groundHeight(3, 27) + 1.7, 27), 0.1);
+    // Open on the street with the great tree at the end of it.
+    const [x, z, yaw] = mode.from ?? [3, 27, 0.1];
+    this.player.teleport(this._v.set(x, this.world.groundHeight(x, z) + 1.7, z), yaw);
     this.player.shield = 3.5;
     this.player.setControlEnabled(true);
     w.viewmodel?.play('draw');
@@ -178,7 +182,7 @@ export class GameSystem {
         ['Kills', this.kills],
         ['Headshots', this.heads],
         ['Accuracy', `${Math.min(100, Math.round((this.hits / fired) * 100))}%`],
-        ['Best chain', `x${Math.max(1, this.bestCombo)}`],
+        ['Never saw you', this.ghosts],
         ['Deaths', this.deaths],
       ],
     };
@@ -226,7 +230,21 @@ export class GameSystem {
   }
 
   surge() {
-    this.world.surge?.(1);
+    this.world.gust?.(1);
+  }
+
+  /** You feel the heavy ones before you see them. */
+  _onStep(e) {
+    const w = e.agent.def.build?.weight ?? 1;
+    const d = this.ctx.camera.position.distanceTo(e.position);
+    if (w > 1.4 && d < 26) this.player.addTrauma(0.11 * (w - 1) * (1 - d / 26) ** 2);
+    if (w > 1 && d < 40) this.fx.dust?.(e.position.x, e.position.y, e.position.z, 0.35 + w * 0.3);
+  }
+
+  _onSpotted(e) {
+    if (!this.stealth || this.state !== 'play' || this._found) return;
+    this._found = true;
+    this.sound('found');
   }
 
   // ------------------------------------------------------------------- score --
@@ -255,13 +273,18 @@ export class GameSystem {
       label = 'Headshot';
     } else if (cause === 'melee') {
       points += 75;
-      label = 'Blade';
+      label = 'By hand';
     } else if (cause === 'blast') {
       points += 25;
-      label = 'Imploded';
+      label = 'Blown apart';
     } else if (this.player.airborne) {
       points += 40;
-      label = 'Airborne';
+      label = 'From the air';
+    }
+    if (e.unseen) {
+      this.ghosts++;
+      points += 100;
+      label = 'It never saw you';
     }
     this.addScore(points * mult, label);
     this.ui.onKill(a.unit, e.headshot, cause);
@@ -269,14 +292,14 @@ export class GameSystem {
       this.ui.chain(CHAIN[Math.min(this.combo, CHAIN.length - 1)], this.combo);
       if (this.combo <= 6) this.sound('chain', null);
     }
-    if (this.overdrive <= 0) this._addCharge((a.unit.score + (e.headshot ? 50 : 0)) * 0.55);
+    if (this.adrenaline <= 0) this._addCharge((a.unit.score + (e.headshot ? 50 : 0)) * 0.55);
     if (this.leech) this.player.heal(this.leech);
     // Every kill gives a little ammo back, so nobody runs dry.
     const s = this.weapons.state;
     if (s && cause === 'gun') s.reserve = Math.min(s.def.reserve, s.reserve + Math.ceil(s.def.magSize * 0.4));
     this.mode?.onKill?.(this, cause);
     if (a.unit.boss) {
-      this.ui.banner.show('Warden down', 'The rift closes for a moment', 3);
+      this.ui.banner.show('The King is down', 'The city goes quiet for a moment', 3);
       this.sound('win');
       this.player.addTrauma(0.6);
     }
@@ -284,14 +307,14 @@ export class GameSystem {
 
   _addCharge(p) {
     const before = this.charge;
-    this.charge = Math.min(1, this.charge + (p * this.chargeScale) / OVERDRIVE.need);
+    this.charge = Math.min(1, this.charge + (p * this.chargeScale) / ADRENALINE.need);
     if (before < 1 && this.charge >= 1) {
       this.sound('ready');
-      this.ui.toast('Overdrive ready', 'F');
+      this.ui.toast('Adrenaline ready', 'F');
     }
   }
 
-  /** One Shot: any hit is the last one. */
+  /** One Arrow: any hit is the last one. */
   _onHurt() {
     if (this._ending || this.player.dead || this.online) return;
     if (!this.fragile) return;
@@ -305,7 +328,7 @@ export class GameSystem {
     this.deaths++;
     this.combo = 0;
     this.lives--;
-    this.overdrive = 0;
+    this.adrenaline = 0;
     this.deadLeft = RESPAWN;
     this.sound('down');
     this.player.setControlEnabled(false);
@@ -328,8 +351,8 @@ export class GameSystem {
     this.weapons.viewmodel?.play('draw');
     this.grenades = this.maxGrenades;
     this.player.shield = 1.8;
-    this.sound('gate');
-    this.ui.flash('#7ad7ff', 0.5);
+    this.sound('wake');
+    this.ui.flash('#0b0d08', 1.4);
   }
 
   // ------------------------------------------------------------------- units --
@@ -380,24 +403,41 @@ export class GameSystem {
     a.lastKnown.copy(p).setY(p.y + 1.35);
     a.lastKnownAge = 0;
     if (a.unit.boss) this.boss = a;
-    this._v2.copy(pos).setY(pos.y + 1.1 * a.scale);
-    this.props.burst(this._v2, { color: a.unit.glow, from: 1.7 * a.scale, to: 0.1, life: 0.55, k: 1 });
-    this.sound('arrive', this._v2);
+    this._v2.copy(pos).setY(pos.y + 1.1);
+    this.fx.dust?.(pos.x, pos.y, pos.z, 0.8 + (a.def.build?.weight ?? 1) * 0.5);
+    this.sound(a.unit.boss ? 'king' : 'arrive', this._v2);
+    return a;
+  }
+
+  /** One that walks its own round and has no idea you are here. */
+  spawnPatrol(name, away = 20) {
+    const pts = this.world.spawnPoints;
+    const p = this.player.feetPosition;
+    const free = pts.filter((s) => s.position.distanceTo(p) > away && !this.ai.agents.some((a) => a.alive && a.position.distanceTo(s.position) < 6));
+    const s = free[this.rng.int(0, Math.max(0, free.length - 1))] ?? pts[pts.length - 1];
+    const round = pts.map((q) => q.position).sort((a, b) => a.distanceTo(s.position) - b.distanceTo(s.position));
+    const route = [round[0], round[this.rng.int(1, 3)], round[this.rng.int(4, 7)], round[this.rng.int(1, 3)]].map((q) => q.clone());
+    const to = this._v2.copy(route[1]).sub(route[0]);
+    const a = this.ai.spawn(name, s.position.clone(), Math.atan2(to.x, to.z), { patrol: route });
+    a.patrolIndex = 1;
     return a;
   }
 
   _director(dt) {
     let alive = 0;
+    let seen = false;
     const p = this.ai.playerPosition(this._v);
     this._huntWait = (this._huntWait ?? 0) - dt;
-    const hunt = this._huntWait <= 0;
-    if (hunt) this._huntWait = 1.6;
+    // Down in the grass they lose you, and in The Hunt nobody tells them anything.
+    const hunt = this._huntWait <= 0 && !this.stealth && this.ai.playerHidden < 0.5;
+    if (this._huntWait <= 0) this._huntWait = 1.6;
     const goal = this.mode.goal?.(this);
     for (const a of this.ai.agents) {
       if (!a.alive || a.puppet) continue;
       alive++;
-      // They always know roughly where you are. In Zone Control they want the
-      // zone more than they want you.
+      if (a.hasTarget) seen = true;
+      // They always know roughly where you are. In Signal Fire they want the
+      // flare more than they want you.
       if (hunt && !a.targetVisible && !this.player.dead) {
         const to = goal && this.rng.float() < 0.75 ? this._v2.copy(goal).setY(goal.y + 1.35) : p;
         a.lastKnown.copy(to);
@@ -410,9 +450,10 @@ export class GameSystem {
       }
     }
     this.alive = alive;
+    if (!seen) this._found = false;
     // The last ones of a wave come to you, so it never ends in a search.
     this._lastFew = this.mode.id === 'survival' && this.queue <= 0 && alive <= 3 && !this.boss ? this._lastFew + dt : 0;
-    if (this._lastFew > 6) for (const a of this.ai.agents) a.hunting = true;
+    if (this._lastFew > 6 && this.ai.playerHidden < 0.5) for (const a of this.ai.agents) a.hunting = true;
     if (this.boss && !this.boss.alive) this.boss = null;
     this._spawnWait -= dt;
     if (this._spawnWait <= 0 && alive < this.mode.cap(this)) {
@@ -428,9 +469,9 @@ export class GameSystem {
     this.zoneIndex = (this.zoneIndex + 1) % ZONES.length;
     const [x, z] = ZONES[this.zoneIndex];
     this.zonePos = (this.zonePos ?? new THREE.Vector3()).set(x, this.world.groundHeight(x, z), z);
-    this.ui.setObjectives([{ id: 'zone', position: new THREE.Vector3(x, this.zonePos.y + 2.2, z), label: 'ZONE', color: '#2ee6c8' }]);
+    this.ui.setObjectives([{ id: 'zone', position: new THREE.Vector3(x, this.zonePos.y + 2.2, z), label: 'FLARE', color: '#e8a33c' }]);
     this.sound('level');
-    this.ui.toast('New zone');
+    this.ui.toast('New flare');
   }
 
   inZone(p) {
@@ -492,8 +533,7 @@ export class GameSystem {
     });
     mesh.visible = true;
     mesh.position.copy(from);
-    mesh.scale.setScalar(0.1);
-    this._live.push({ body, mesh, t: GRENADE.fuse, stage: 0, pos: new THREE.Vector3() });
+    this._live.push({ body, mesh, t: GRENADE.fuse, tick: 0.35, pos: new THREE.Vector3() });
     this.weapons.viewmodel?.play('toss');
     this.sound('throw');
   }
@@ -504,35 +544,26 @@ export class GameSystem {
     g.mesh.visible = false;
   }
 
+  /** It ticks, they come to look, it goes off. */
   _updateGrenades(dt) {
     for (let i = this._live.length - 1; i >= 0; i--) {
       const g = this._live[i];
       g.t -= dt;
-      if (g.stage === 0) {
-        g.pos.copy(g.mesh.position);
-        if (g.t > 0) continue;
-        // The pull: everything near is dragged in before it goes off.
-        g.stage = 1;
-        g.t = GRENADE.pull;
-        this._dropGrenade(g);
-        this.props.burst(g.pos, { color: 0x35c8ff, from: GRENADE.radius * 0.62, to: 0.15, life: GRENADE.pull, k: 0.9 });
-        this.sound('implode', g.pos);
-        continue;
+      g.tick -= dt;
+      g.pos.copy(g.mesh.position);
+      const lamp = g.mesh.userData.lamp;
+      if (g.tick <= 0) {
+        g.tick = Math.max(0.09, g.t * 0.19);
+        g.lit = 0.06;
+        this.sound('tock', g.pos);
+        if (!this.online) for (const a of this.ai.agents) if (a.alive && !a.targetVisible) a.hear(g.pos, GRENADE.lure);
       }
-      if (g.t > 0) {
-        for (const a of this.ai.agents) {
-          if (!a.alive || a.puppet || a.unit.boss) continue;
-          const d = this._v.copy(g.pos).sub(a.position);
-          d.y = 0;
-          const l = d.length();
-          if (l > GRENADE.radius || l < 0.6) continue;
-          a.controller?.move((d.x / l) * dt * 9, 0, (d.z / l) * dt * 9);
-          a.suppression = 1.2;
-        }
-        continue;
-      }
-      this.ctx.events.emit('explosion', { position: g.pos.clone(), radius: GRENADE.radius, damage: GRENADE.damage, byPlayer: true, rift: true });
-      this.props.burst(g.pos, { color: 0x6b8cff, from: 0.4, to: GRENADE.radius * 0.8, life: 0.45, k: 1.6 });
+      g.lit = (g.lit ?? 0) - dt;
+      lamp.color.setRGB(g.lit > 0 ? 9 : 0.35, g.lit > 0 ? 0.7 : 0.02, 0.02);
+      if (g.t > 0) continue;
+      this._dropGrenade(g);
+      this.ctx.events.emit('explosion', { position: g.pos.clone(), radius: GRENADE.radius, damage: GRENADE.damage, byPlayer: true, wide: true });
+      this.fx.dust?.(g.pos.x, g.pos.y, g.pos.z, 2.4);
       this._live.splice(i, 1);
     }
   }
@@ -563,14 +594,14 @@ export class GameSystem {
     this.ctx.events.emit('damage:dealt', {
       target: best, amount: MELEE.damage, headshot: false, killed: false, part: 'torso', cause: 'melee', point: point.clone(), incident: f.clone(),
     });
-    this.props.burst(point, { color: 0xffffff, from: 0.1, to: 0.7, life: 0.18, k: 1.2 });
+    this.sound('clang', point);
     this.player.addTrauma(0.25);
   }
 
-  _startOverdrive() {
+  _startAdrenaline() {
     if (this.charge < 1) return;
     this.charge = 0;
-    this.overdrive = OVERDRIVE.time;
+    this.adrenaline = ADRENALINE.time;
     this.weapons.refill(0);
     for (const s of this.weapons.states.values()) {
       s.mag = s.def.magSize;
@@ -578,11 +609,9 @@ export class GameSystem {
     }
     this.player.heal(60);
     this.player.movement.dashCharges = this.player.movement.maxDashes;
-    this.ui.flash('#ff7adf', 0.6);
-    this.ui.banner.show('Overdrive', 'Double damage. No reload.', 1.6);
-    this.sound('overdrive');
-    this._v.copy(this.ctx.camera.position);
-    this.props.burst(this._v, { color: 0xff4fd0, from: 0.5, to: 9, life: 0.7, k: 0.8 });
+    this.ui.flash('#c8412e', 0.8);
+    this.ui.banner.show('Adrenaline', 'Double damage. No reload.', 1.6);
+    this.sound('adrenaline');
   }
 
   _abilities(dt) {
@@ -605,71 +634,24 @@ export class GameSystem {
       this.ui.onDash();
       p.addKick?.(0, 0, 0);
     }
-    if (m.doubleJumped) {
-      m.doubleJumped = false;
-      this.sound('jump2');
-    }
     if (can) {
       if (input.actionPressed('grenade')) this._throwGrenade();
       if (input.actionPressed('melee') && this.meleeWait <= 0) this._melee();
-      if (!this.online && input.actionPressed('use')) this._startOverdrive();
-      this._padsAndGate(dt);
+      if (!this.online && input.actionPressed('use')) this._startAdrenaline();
       this._takePickups();
     }
     this._updateGrenades(dt);
 
-    if (this.overdrive > 0) {
-      this.overdrive = Math.max(0, this.overdrive - dt);
+    if (this.adrenaline > 0) {
+      this.adrenaline = Math.max(0, this.adrenaline - dt);
       const s = this.weapons.state;
       if (s && s.def.id !== undefined) {
         s.mag = Math.max(s.mag, s.def.magSize - 1);
         s.chambered = true;
       }
     }
-    // Overdrive doubles whatever the upgrades gave, without touching them.
-    this.weapons.boost = this.overdrive > 0 ? 2 : 1;
-  }
-
-  _padsAndGate(dt) {
-    const p = this.player.feetPosition;
-    const m = this.player.movement;
-    this._padWait -= dt;
-    this._gateWait -= dt;
-    if (this._padWait <= 0 && m.grounded) {
-      for (const pad of this.world.jumpPads) {
-        if (Math.hypot(p.x - pad.position.x, p.z - pad.position.z) > 1.25 || Math.abs(p.y - pad.position.y) > 0.8) continue;
-        this._padWait = 0.6;
-        m.launch(pad.velocity.x, pad.velocity.y, pad.velocity.z);
-        this.sound('pad');
-        this.player.addTrauma(0.15);
-        break;
-      }
-    }
-    const gate = this.world.portal;
-    if (gate && this._gateWait <= 0) {
-      const dx = p.x - gate.position.x;
-      const dz = p.z - gate.position.z;
-      if (Math.abs(dz) < 0.75 && Math.abs(dx) < gate.radius * 0.85 && p.y + 1.2 > gate.position.y && p.y < gate.position.y + gate.radius * 2) {
-        this._gateWait = 1.5;
-        // Come out where the fewest machines are.
-        let best = gate.exits[0];
-        let bestD = -1;
-        for (const e of gate.exits) {
-          let near = 40 + this.rng.float() * 10;
-          for (const a of this.ai.agents) if (a.alive) near = Math.min(near, a.position.distanceTo(e.position));
-          if (near > bestD) {
-            bestD = near;
-            best = e;
-          }
-        }
-        this._v.copy(best.position).setY(best.position.y + 1.7);
-        this.player.teleport(this._v, best.yaw);
-        m.pitch = 0;
-        this.surge();
-        this.ui.flash('#c89bff', 0.7);
-        this.sound('gate');
-      }
-    }
+    // Adrenaline doubles whatever the upgrades gave, without touching them.
+    this.weapons.boost = this.adrenaline > 0 ? 2 : 1;
   }
 
   _takePickups() {
@@ -688,14 +670,16 @@ export class GameSystem {
       }
       k.wait = 22;
       this.sound('pickup');
-      this.ui.toast(k.kind === 'health' && !this.online ? '+60 health' : k.kind === 'health' ? '+1 grenade' : 'Ammo and grenades');
-      this.ui.flash(k.kind === 'health' ? '#3dff8a' : '#ffb02e', 0.25);
+      this.ui.toast(k.kind === 'health' && !this.online ? '+60 health' : k.kind === 'health' ? '+1 bomb' : 'Ammo and bombs');
     }
   }
 
   // ------------------------------------------------------------------- frame --
   update(dt, ctx) {
-    this.props.update(dt, ctx.time.elapsed);
+    this.props.update(dt, ctx.time.elapsed, this._near ??= (p) => this.ai.agents.some((a) => a.position.distanceTo(p) < 2.6));
+    this._pressGrass();
+    const at = this.player.feetPosition;
+    if (at.y < -4) this.player.teleport(this._v.set(at.x, this.world.groundHeight(at.x, at.z) + 2, at.z));
     const rawWas = this._raw ?? ctx.time.raw;
     this._raw = ctx.time.raw;
     this._rawWas = rawWas;
@@ -706,6 +690,9 @@ export class GameSystem {
     switch (this.state) {
       case 'menu':
         this._orbit(dt);
+        // One a second, so nothing has to be built once you are playing.
+        this._prep = (this._prep ?? 0.6) - dt;
+        if (this._prep <= 0) this._prep = this.ai.prepare() ? 0.9 : Infinity;
         break;
       case 'ready': {
         this._readyLeft -= dt;
@@ -770,16 +757,30 @@ export class GameSystem {
     this._dry = 0;
     s.reserve = s.def.magSize;
     this.sound('pickup');
-    this.ui.toast('Spare magazine');
+    this.ui.toast('Found some rounds');
   }
 
   _zoneLook() {
     if (!this.zonePos || this.mode.id !== 'hold') return;
-    const c = { mine: 0x2ee6c8, theirs: 0xff3b4e, fight: 0xffc02e, free: 0xffffff }[this.zoneState];
-    this.props.setZone(this.zonePos, ZONE_R, c, this.zoneState === 'free' ? 0.45 : 0.8);
+    const c = { mine: 0x8fb04a, theirs: 0xb8341f, fight: 0xe39a2c, free: 0xd9d2c0 }[this.zoneState];
+    this.props.setZone(this.zonePos, ZONE_R, c, this.zoneState === 'free' ? 0.6 : 0.8);
   }
 
-  /** A thin beam warns you before a marksman fires. */
+  /** You and the nearest machines leave a trail in the grass. */
+  _pressGrass() {
+    const p = this.player.feetPosition;
+    this.world.press?.(0, p.x, p.z, this.player.airborne ? 0 : 0.75, 0.7);
+    const near = (this._nearest ??= []);
+    near.length = 0;
+    for (const a of this.ai.agents) if (a.position.distanceToSquared(p) < 1600) near.push(a);
+    near.sort((a, b) => a.position.distanceToSquared(p) - b.position.distanceToSquared(p));
+    for (let i = 0; i < 5; i++) {
+      const a = near[i];
+      this.world.press?.(i + 1, a?.position.x ?? 0, a?.position.z ?? 0, a ? a.radius * (a.alive ? 1.7 : 3) : 0, a?.alive === false ? 0.85 : 0.6);
+    }
+  }
+
+  /** A thin red line warns you before a Watcher fires. */
   _marksmen(dt) {
     this.props.beginBeams();
     for (const a of this.ai.agents) {
@@ -788,7 +789,7 @@ export class GameSystem {
       if (wait > a.unit.tell || wait <= 0) continue;
       this._v.copy(a.animator.muzzleWorld);
       this._v2.copy(a.aimTarget);
-      this.props.beam(this._v, this._v2, a.unit.glow, 0.6 + (1 - wait / a.unit.tell) * 2.4);
+      this.props.beam(this._v, this._v2, 0.6 + (1 - wait / a.unit.tell) * 3);
     }
     this.props.endBeams();
   }
@@ -819,8 +820,9 @@ export class GameSystem {
     h.dashes = m.dashCharges;
     h.maxDashes = m.maxDashes;
     h.dashRefill = m.dashRefill;
-    h.charge = this.online ? -1 : this.overdrive > 0 ? this.overdrive / OVERDRIVE.time : this.charge;
-    h.overdrive = this.overdrive > 0;
+    h.charge = this.online ? -1 : this.adrenaline > 0 ? this.adrenaline / ADRENALINE.time : this.charge;
+    h.adrenaline = this.adrenaline > 0;
+    h.hidden = this.ai.playerHidden;
     h.score = this.score;
     h.combo = this.combo;
     h.comboLeft = this.comboLeft / COMBO_TIME;

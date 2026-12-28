@@ -1804,6 +1804,12 @@ button[data-sv-bar]:disabled { opacity: 0.6; }
 [data-sv-reply] [data-sv-bar] :is([data-sv-field], input:not([type='range'])),
 [data-sv-reply] [data-sv-bar] [data-sv-say] { flex: 1; min-width: 0; height: 46px; padding: 0; display: flex; align-items: center; background: none; border: 0; border-radius: 0; box-shadow: none; backdrop-filter: none; outline: none; font-size: 15px; font-weight: 400; text-align: start; overflow: hidden; }
 [data-sv-reply] [data-sv-bar]:has(input:not([type='range']):focus-visible) { border-color: rgb(255 255 255 / 0.85); }
+/* Phones: the reply grows with its words, and the keys stay by the last line. */
+[data-sv-reply] [data-sv-bar]:has(textarea) { height: auto; min-height: 48px; align-items: flex-end; }
+[data-sv-reply][data-row]:has(textarea) { align-items: flex-end; }
+[data-sv-reply] [data-sv-bar] textarea[data-sv-field] { display: block; min-height: 46px; padding: 11px 0; line-height: 24px; color: #fff; white-space: pre-wrap; }
+[data-sv-reply] [data-sv-bar] textarea::placeholder { color: rgb(255 255 255 / 0.8); }
+[data-sv-reply] [data-sv-bar]:has(textarea:focus-visible) { border-color: rgb(255 255 255 / 0.85); }
 [data-sv-bar] > [data-sv-key] { width: 34px; height: 46px; margin: 0 -3px; background: none; border: 0; box-shadow: none; backdrop-filter: none; }
 [data-sv-bar] [data-sv-key] [data-sv-count] { top: 3px; right: -3px; }
 [data-sv-reply][data-row] > [data-sv-send] { width: 48px; height: 48px; }
@@ -1844,7 +1850,7 @@ button[data-sv-bar]:disabled { opacity: 0.6; }
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-reply] :is([data-sv-bar], [data-sv-bar] > b, [data-sv-bar] small, [data-sv-bar] button, [data-sv-bar] > svg) { color: #fff !important; -webkit-text-fill-color: #fff !important; }
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-reply] [data-sv-bar] > span:not([data-off]) { color: rgb(255 255 255 / 0.84) !important; -webkit-text-fill-color: rgb(255 255 255 / 0.84) !important; }
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-reply] [data-sv-bar] [data-sv-say] { color: rgb(255 255 255 / 0.8) !important; -webkit-text-fill-color: rgb(255 255 255 / 0.8) !important; }
-html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-reply] [data-sv-bar] input::placeholder { color: rgb(255 255 255 / 0.8) !important; -webkit-text-fill-color: rgb(255 255 255 / 0.8) !important; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-reply] [data-sv-bar] :is(input, textarea)::placeholder { color: rgb(255 255 255 / 0.8) !important; -webkit-text-fill-color: rgb(255 255 255 / 0.8) !important; }
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-reply] [data-sv-open] { color: #111114 !important; -webkit-text-fill-color: #111114 !important; background: #fff !important; }
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sv-reply] > [data-sv-send] :is(svg, svg *) { color: #111114 !important; }
 html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-story-viewer] :is([data-sv-word-title], [data-sv-countdown], [data-sv-live-chat] *, [data-sv-stage-grid] small, [data-sv-peek-words] :is(b, small), [data-sv-peek-time]) { color: #fff !important; -webkit-text-fill-color: #fff !important; }

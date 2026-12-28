@@ -34,9 +34,9 @@ export class Radar {
       const h = grid.floor[i];
       if (!grid.flags[i]) continue;
       const t = Math.min(1, Math.max(0, h / 5));
-      img.data[i * 4] = 150 + t * 90;
-      img.data[i * 4 + 1] = 124 + t * 90;
-      img.data[i * 4 + 2] = 214 + t * 30;
+      img.data[i * 4] = 150 + t * 80;
+      img.data[i * 4 + 1] = 154 + t * 76;
+      img.data[i * 4 + 2] = 112 + t * 90;
       img.data[i * 4 + 3] = 120 + t * 90;
     }
     g.putImageData(img, 0, 0);
@@ -58,7 +58,7 @@ export class Radar {
     g.save();
     g.beginPath();
     g.arc(r, r, r * 0.94, 0, 7);
-    g.fillStyle = 'rgba(12,7,24,.58)';
+    g.fillStyle = 'rgba(18,21,14,.6)';
     g.fill();
     g.clip();
     const cos = Math.cos(yaw);
@@ -86,10 +86,10 @@ export class Radar {
       g.arc(r + px, r + py, size, 0, 7);
       g.fill();
     };
-    for (const o of objectives) if (o.position) dot(o.position.x, o.position.z, r * 0.11, o.color ?? '#2ee6c8', true);
-    for (let i = 0; i < n; i++) dot(blips[i].x, blips[i].z, blips[i].big ? r * 0.1 : r * 0.058, '#ff5a3c', true);
+    for (const o of objectives) if (o.position) dot(o.position.x, o.position.z, r * 0.11, o.color ?? '#e8b04a', true);
+    for (let i = 0; i < n; i++) dot(blips[i].x, blips[i].z, blips[i].big ? r * 0.1 : r * 0.058, blips[i].color, true);
     g.restore();
-    g.fillStyle = '#fff';
+    g.fillStyle = '#f1ead8';
     g.beginPath();
     g.moveTo(r, r - r * 0.12);
     g.lineTo(r + r * 0.08, r + r * 0.09);

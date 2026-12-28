@@ -171,6 +171,7 @@ export function extrude(pts, depth, opts = {}) {
     bevelEnabled: bevel > 1e-6,
     bevelThickness: bevel,
     bevelSize: bevel,
+    bevelOffset: opts.offset ?? 0,
     bevelSegments: opts.bevelSegments ?? 1,
     curveSegments: opts.curveSegments ?? 6,
     steps: opts.steps ?? 1,

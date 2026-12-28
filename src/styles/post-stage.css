@@ -504,3 +504,9 @@ html[data-system-tone='light'] [data-comments-split] :is([data-stage-comments-he
 html[data-comments-split-open] [data-bottom-nav] {
   display: none !important;
 }
+/* Shorts comments on a phone: typing takes the room above the keyboard, like
+   the feed's sheet, so the comments stay in view over a box of several lines.
+   #_ outranks the themes that size this sheet. */
+[data-comment-sheet] { transition: height 0.32s cubic-bezier(0.32, 0.72, 0, 1); }
+html [data-comment-sheet][data-typing]:not(#_) { height: calc(100% - env(safe-area-inset-top) - 8px); }
+@media (prefers-reduced-motion: reduce) { [data-comment-sheet] { transition: none; } }

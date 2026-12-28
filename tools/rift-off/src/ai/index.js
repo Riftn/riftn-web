@@ -38,16 +38,20 @@
  */
 
 import * as THREE from 'three';
-import { buildUnit, unitMaterial, VARIANTS } from './units.js';
+import { buildHuman, unitMaterial, VARIANTS } from './units.js';
+import { buildMachine } from './machine.js';
 import { RIG } from './rig.js';
 import { NavGrid, CoverMap } from './nav.js';
 import { Agent, STATE } from './agent.js';
 import { Squad } from './squad.js';
 import { GroundShadows } from './grounding.js';
 
-/** Seconds a fallen unit stays, and how long it takes to burn away. */
+/** Seconds somebody who fell online stays, and how long they take to fade. */
 const DISSOLVE_AT = 1.6;
 const DISSOLVE_FOR = 0.9;
+/** Wrecks stay this long, and only so many of them. */
+const WRECK_FOR = 14;
+const WRECKS = 5;
 
 export class AiSystem {
   static id = 'ai';
@@ -64,7 +68,12 @@ export class AiSystem {
     this.shared = { time: { value: 0 } };
     this._freeMaterials = [];
     /** Set by the modes: scales every unit spawned from now on. */
-    this.tuning = { health: 1, damage: 1, speed: 1, aim: 1, head: 1 };
+    this.tuning = { health: 1, damage: 1, speed: 1, aim: 1, head: 1, notice: 1 };
+    /** 0..1: how well the grass covers the player right now. */
+    this.playerHidden = 0;
+    /** Above 1 when the player is harder to notice: low, slow. */
+    this.playerQuiet = 1;
+    this._shotAgo = 9;
     this.ground = new GroundShadows(this.root, 16);
     this._variants = new Map();
     this.agents = [];
@@ -169,10 +178,12 @@ export class AiSystem {
     on('weapon:fire', (e) => {
       if (!e || !e.origin || e.weapon === 'ai_rifle') return; // ignore our own
       // A gunshot is the loudest thing in the level: everybody hears it, and
-      // anyone near the line of fire also feels suppressed by it.
+      // anyone near the line of fire also feels suppressed by it. The crossbow
+      // and the silenced pistol only carry a few steps.
+      this._shotAgo = 0;
       for (const a of this.agents) {
         if (!a.alive) continue;
-        a.hear(e.origin, 90);
+        a.hear(e.origin, e.weapon?.loud ?? 90);
         if (e.dir) {
           const d = this._distanceToRay(a.position, e.origin, e.dir, a.eyeHeight);
           if (d < 2.6) a.suppress(0.45 * (1 - d / 2.6) + 0.12);
@@ -196,6 +207,11 @@ export class AiSystem {
       if (!a.alive) return;
       let amount = e.cause ? e.amount : e.amount * this._falloff(e.point);
       if (e.headshot) amount *= this.tuning.head * (a.unit?.boss ? 0.55 : 1);
+      // It never knew you were there.
+      if (a.machine && !a.hasTarget && !a.unit.boss && e.cause !== 'blast') {
+        amount *= e.cause === 'melee' ? 4 : 2.5;
+        e.unseen = true;
+      }
       a.applyDamage(amount, e.headshot ? 'head' : e.part ?? 'torso', e.point ?? a.position, e.incident);
       if (!a.alive) e.killed = true;
     });
@@ -203,16 +219,19 @@ export class AiSystem {
     on('explosion', (e) => {
       if (!e || !e.position) return;
       const radius = e.radius ?? 5;
+      // From a hand above the ground: lying on it, the ground itself is in the way.
+      const from = this._v3.copy(e.position);
+      from.y += 0.3;
       for (const a of this.agents) {
         if (!a.alive) continue;
         const d = a.position.distanceTo(e.position) + 0.001;
         a.hear(e.position, 120);
         if (d > radius) continue;
-        if (this.phys && !this.phys.lineOfSight(e.position, a.eye, this.phys.MASK.EXPLOSION)) continue;
+        if (this.phys && !this.phys.lineOfSight(from, a.eye, this.phys.MASK.EXPLOSION)) continue;
         const f = 1 - d / radius;
         this._v.copy(a.position).sub(e.position).normalize();
         a.suppress(1.4 * f);
-        const amount = (e.damage ?? 100) * (e.rift ? Math.sqrt(f) : f * f);
+        const amount = (e.damage ?? 100) * (e.wide ? Math.sqrt(f) : f * f);
         if (!e.byPlayer) a.applyDamage(amount, 'torso', a.eye, this._v);
         // The player's own blasts go through the same event as their bullets, so
         // hitmarkers, score and the online match see them.
@@ -225,7 +244,7 @@ export class AiSystem {
 
     on('player:footstep', (e) => {
       if (!e || !e.position) return;
-      const loud = e.running ? 24 : 11;
+      const loud = e.stance && e.stance !== 'stand' ? 2.5 : e.running ? 20 : 9;
       for (const a of this.agents) if (a.alive) a.hear(e.position, loud);
     });
   }
@@ -251,15 +270,32 @@ export class AiSystem {
   /* assets                                                             */
   /* ================================================================== */
 
-  variant(name) {
-    let v = this._variants.get(name);
+  variant(name, human = false) {
+    const key = human ? `${name}:human` : name;
+    let v = this._variants.get(key);
     if (!v) {
       const t0 = performance.now();
-      v = buildUnit(name);
-      this._variants.set(name, v);
-      console.info(`[ai] unit "${name}" ${v.stats.triangles | 0} tris / ${v.stats.vertices} verts in ${(performance.now() - t0).toFixed(0)}ms`);
+      if (human) v = buildHuman(name);
+      else {
+        const V = VARIANTS[name] ?? VARIANTS.vanguard;
+        v = { ...buildMachine(V, this.rng.fork()), variant: V };
+        const b = v.build;
+        v.geometry.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, b.hip * 0.72, 0), b.hip * 0.9 + b.half * 1.6 + 0.4);
+      }
+      this._variants.set(key, v);
+      console.info(`[ai] unit "${key}" ${v.stats.triangles | 0} tris / ${v.stats.vertices} verts in ${(performance.now() - t0).toFixed(0)}ms`);
     }
     return v;
+  }
+
+  /** Build one machine nobody has met yet. The menu calls this until all are there. */
+  prepare() {
+    for (const name in VARIANTS) {
+      if (this._variants.has(name)) continue;
+      this.variant(name);
+      return true;
+    }
+    return false;
   }
 
   /** A material of its own for one unit. */
@@ -336,6 +372,10 @@ export class AiSystem {
     const h = phys.raycast(x, fromY, z, 0, -1, 0, 80, phys.MASK.WORLD);
     if (h.hit) return h.point.y;
     return this.ctx.peek('world')?.groundHeight?.(x, z) ?? 0;
+  }
+
+  floorUnder(p) {
+    return this.ctx.peek('world')?.groundHeight?.(p.x, p.z) ?? -1e9;
   }
 
   /** The player's chest position, however the player system exposes itself. */
@@ -457,8 +497,7 @@ export class AiSystem {
   /** 0 at night, 1 in full daylight. Drives both flash gains below. */
   _daylight() {
     const sky = this._sky ?? (this._sky = this.ctx.peek('sky'));
-    const alt = sky?.sunAltitude ?? 0.6; // radians above the horizon
-    return Math.min(1, Math.max(0, Math.sin(Math.max(0, alt)) * 4));
+    return sky?.mood?.stars > 0.5 ? 0 : 1;
   }
 
   /**
@@ -503,6 +542,34 @@ export class AiSystem {
     this.ctx.events.emit('agent:melee', { position: this._v2, agent });
   }
 
+  /** A machine put a foot down. */
+  onAgentStep(agent, at, speed) {
+    if (agent.lodIrrelevant && speed < 5) return;
+    this.ctx.events.emit('agent:step', { position: at, agent, speed });
+  }
+
+  /** It has seen you. */
+  onSpotted(agent) {
+    this.ctx.events.emit('agent:spotted', { agent, position: agent.position });
+  }
+
+  /** How well hidden the player is, once a frame. */
+  _watchPlayer(dt) {
+    this._shotAgo += dt;
+    const p = this.ctx.peek('player');
+    const at = p?.feetPosition;
+    const m = p?.movement;
+    const low = !!m && (m.sliding || m.stance !== 'stand');
+    let want = 0;
+    if (at && low && this._shotAgo > 1.2) {
+      const y = this.ctx.peek('world')?.groundHeight?.(at.x, at.z) ?? 0;
+      if (Math.abs(at.y - y) < 0.5) want = this.ctx.peek('world')?.coverAt?.(at.x, at.z) ?? 0;
+    }
+    this.playerHidden += (want - this.playerHidden) * Math.min(1, dt * (want < this.playerHidden ? 14 : 5));
+    const v = m?.velocity ? Math.hypot(m.velocity.x, m.velocity.z) : 0;
+    this.playerQuiet = (low ? 1.7 : 1) * (v < 0.4 ? 1.25 : v > 5 ? 0.7 : 1);
+  }
+
   onAgentFire(agent, origin, dir, quiet = false) {
     const ctx = this.ctx;
     const phys = this.phys;
@@ -539,9 +606,8 @@ export class AiSystem {
     this._tracerFrom.copy(origin);
     if (end) this._tracerTo.copy(end);
     else this._tracerTo.copy(origin).addScaledVector(dir, 120);
-    this._tracerEvent.color = agent.unit.glow;
-    this._tracerEvent.beam = agent.unit.gun === 'rail';
-    this._tracerEvent.speed = 150;
+    this._tracerEvent.color = 0xffb45a;
+    this._tracerEvent.speed = agent.unit.gun === 'rail' ? 260 : 150;
     ctx.events.emit('bullet:tracer', this._tracerEvent);
   }
 
@@ -645,6 +711,7 @@ export class AiSystem {
       this._buildNav();
     }
 
+    this._watchPlayer(dt);
     // Per-frame A* budget: see requestPath().
     this._pathBudget = this.pathsPerFrame;
     this._updateRelevance(ctx);
@@ -652,6 +719,8 @@ export class AiSystem {
     for (const s of this.squads) s.update(dt);
 
     let alive = 0;
+    let wrecks = 0;
+    let oldest = null;
     // A different one goes first every frame, so each gets its turn at a route.
     if (this.agents.length > 1) this.agents.push(this.agents.shift());
     for (let i = this.agents.length - 1; i >= 0; i--) {
@@ -663,7 +732,15 @@ export class AiSystem {
         alive++;
       } else if (a.deadTime !== undefined) {
         a.deadTime += dt;
-        // Lie there for a moment, then burn away into light.
+        if (a.machine) {
+          a.updateWreck(dt);
+          wrecks++;
+          if (!a.sinking && a.deadTime > WRECK_FOR) a.sinking = 1e-3;
+          if (!oldest || a.deadTime > oldest.deadTime) oldest = a.sinking ? oldest : a;
+          if (a.sinking > 2.4) this.remove(a);
+          if (a.fx.y > 0.002) a.fx.y *= Math.exp(-dt * 13);
+          continue;
+        }
         const gone = (a.deadTime - DISSOLVE_AT) / DISSOLVE_FOR;
         if (gone > 0) {
           a.fx.x = Math.min(1, gone);
@@ -675,10 +752,11 @@ export class AiSystem {
       }
       if (a.fx.y > 0.002) a.fx.y *= Math.exp(-dt * 13);
       if (a.arriving > 0) {
-        a.arriving = Math.max(0, a.arriving - dt / 0.55);
-        a.fx.x = a.arriving;
+        a.arriving = Math.max(0, a.arriving - dt / (a.machine ? 1.1 : 0.55));
+        if (!a.machine) a.fx.x = a.arriving;
       }
     }
+    if (wrecks > WRECKS && oldest) oldest.sinking = 1e-3;
     this.shared.time.value = ctx.time.elapsed;
     this._updateGrenades(dt);
     this.stats.agents = this.agents.length;

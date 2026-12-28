@@ -36,7 +36,7 @@ const INTERP_DELAY = 0.12;
 const MAX_EXTRAPOLATE = 0.2;
 const VARIANTS = ['vanguard', 'irregular', 'marksman'];
 /** Every rival glows in a colour of their own, the same on every screen. */
-const GLOWS = [0xff4a26, 0xd43cff, 0xffa21f, 0x33ffd0, 0xff1f8e, 0x5dff3a, 0x4a7dff, 0xffe14a];
+const GLOWS = [0xe0492a, 0xe8b23a, 0xd97a2e, 0x7fb08a, 0xc96a5a, 0x9db24a, 0x7a9cb8, 0xe9dcae];
 
 const F_CROUCH = 1;
 const F_PRONE = 2;

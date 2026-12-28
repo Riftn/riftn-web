@@ -2,21 +2,21 @@ import * as THREE from 'three';
 
 import { blit, hdrTarget, fullScreenGeometry, SKY_VERT } from './fullscreen.js';
 import { MOODS, MOOD_ORDER, moodForHour } from './moods.js';
-import { SKY_GLSL, DOME_VERT, DOME_FRAG, ENV_FRAG, HAZE_FRAG } from './shaders.js';
+import { SKY_GLSL, DOME_VERT, DOME_FRAG, ENV_FRAG, HAZE_FRAG, SHAFT_BLUR, shaftFrag } from './shaders.js';
 import { Rain } from './rain.js';
 
 /**
- * SKY: the city's air. One analytic shader draws the gradient, clouds, stars,
- * the far skyline and the tear in the sky the game is named after. The same
- * shader bakes the reflection probe, so wet ground reflects the sky you see.
+ * SKY: the air over the ruins. One analytic shader draws the gradient, clouds,
+ * stars and the far skyline. The same shader bakes the reflection probe, so
+ * still water reflects the sky you see.
  *
- * There are no lookup tables and no ray marching here. The whole sky is one
- * draw and the haze is one full-screen pass, on every quality level, which is
- * what lets a laptop without a graphics card run the same picture.
+ * The whole sky is one draw and the haze is one full-screen pass on every
+ * quality level. From medium up the haze also carries sun shafts, marched
+ * through the shadow map at a third of the resolution.
  *
- *   sky.setMood('dusk' | 'night' | 'storm' | 'dawn')
+ *   sky.setMood('gold' | 'mist' | 'dusk' | 'moon')
  *   sky.setTimeOfDay(hour)      picks the mood that fits the hour
- *   sky.pulse(strength)         flash the rift (kills, wave starts, lightning)
+ *   sky.pulse(strength)         light the clouds from inside (lightning)
  */
 export class SkySystem {
   static id = 'sky';
@@ -33,8 +33,6 @@ export class SkySystem {
       uMid: { value: new THREE.Vector3() },
       uHorizon: { value: new THREE.Vector3() },
       uCloud: { value: new THREE.Vector3() },
-      uRift: { value: new THREE.Vector3() },
-      uRiftEdge: { value: new THREE.Vector3() },
       uKeyDir: { value: new THREE.Vector3(0, 1, 0) },
       uKeyCol: { value: new THREE.Vector3() },
       uFogCol: { value: new THREE.Vector3() },
@@ -98,7 +96,7 @@ export class SkySystem {
     this._pmremTarget = null;
     this.envMap = null;
 
-    this.haze = new Haze(this.uniforms);
+    this.haze = new Haze(this.uniforms, r, ctx.config.q.volumetrics);
     this._unregister = r.registerPass(this.haze);
     this.rain = new Rain(ctx);
 
@@ -119,24 +117,22 @@ export class SkySystem {
   }
 
   get sunAltitude() {
-    // Practicals key off this: the neon stays on in every mood but dawn.
-    return this.moodName === 'dawn' ? 0.5 : -0.2;
+    return Math.asin(this.sunDirection.y) * (this.moodName === 'moon' ? -1 : 1);
   }
   get timeOfDay() {
     return this.hour ?? 18;
   }
 
   setMood(name) {
-    const m = MOODS[name] ?? MOODS.dusk;
-    this.moodName = MOODS[name] ? name : 'dusk';
+    const m = MOODS[name] ?? MOODS.gold;
+    this.moodName = MOODS[name] ? name : 'gold';
     this.mood = m;
     const u = this.uniforms;
     u.uZenith.value.fromArray(m.zenith);
     u.uMid.value.fromArray(m.mid);
     u.uHorizon.value.fromArray(m.horizon);
     u.uCloud.value.fromArray(m.cloud);
-    u.uRift.value.fromArray(m.rift);
-    u.uRiftEdge.value.fromArray(m.riftEdge);
+    this.haze.strength = m.shafts ?? 0;
     u.uFogCol.value.fromArray(m.fog);
     u.uAir.value.set(m.fogDensity, 1 / 26, m.stars, m.clouds);
     u.uKeyDir.value.fromArray(m.key.dir).normalize();
@@ -167,7 +163,7 @@ export class SkySystem {
     return this;
   }
 
-  /** Light the tear up for a moment. */
+  /** Sheet lightning. */
   pulse(k = 1) {
     this._flash = Math.max(this._flash, k);
   }
@@ -179,7 +175,7 @@ export class SkySystem {
   update(dt, ctx) {
     const u = this.uniforms;
     u.uTime.value = ctx.time.elapsed;
-    if (this.mood.rain > 0.8) {
+    if (this.mood.rain > 0.4) {
       this._nextBolt -= dt;
       if (this._nextBolt <= 0) {
         this._nextBolt = 7 + this.rng.float() * 13;
@@ -226,30 +222,55 @@ export class SkySystem {
   }
 }
 
-/** Height haze that takes its colour from the sky behind it. */
+/** Height haze that takes its colour from the sky, and the sun shafts in it. */
 class Haze {
-  constructor(shared) {
+  constructor(shared, render, shafts) {
     this.order = -10;
     this.enabled = true;
-    this.uniforms = { ...shared, tColor: { value: null }, tDepth: { value: null } };
-    this.material = new THREE.ShaderMaterial({
-      name: 'sky-haze',
-      uniforms: this.uniforms,
-      vertexShader: SKY_VERT,
-      fragmentShader: HAZE_FRAG,
-      glslVersion: THREE.GLSL3,
-      depthTest: false,
-      depthWrite: false,
-      blending: THREE.NoBlending,
-    });
+    this.strength = 1;
+    this.uniforms = { ...shared, tColor: { value: null }, tDepth: { value: null }, tShaft: { value: null }, uShaft: { value: 0 } };
+    const pass = (name, uniforms, fragmentShader) =>
+      new THREE.ShaderMaterial({ name, uniforms, vertexShader: SKY_VERT, fragmentShader, glslVersion: THREE.GLSL3, depthTest: false, depthWrite: false, blending: THREE.NoBlending });
+    this.material = pass('sky-haze', this.uniforms, HAZE_FRAG);
+    const csm = render.csm;
+    if (!shafts || !csm?.enabled) return;
+    this.rt = [0, 1].map(() => new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, format: THREE.RedFormat, depthBuffer: false }));
+    this.march = pass(
+      'sky-shafts',
+      { ...shared, tDepth: this.uniforms.tDepth, owCsmMaps: csm.uniforms.owCsmMaps, owCsmMatrix: csm.uniforms.owCsmMatrix, owCsmSplit: csm.uniforms.owCsmSplit, uFrame: { value: 0 } },
+      shaftFrag(csm.cascades, 22)
+    );
+    this.blur = pass('sky-shaft-blur', { tColor: { value: null }, uStep: { value: new THREE.Vector2() } }, SHAFT_BLUR);
   }
   render(renderer, input, target, r) {
-    this.uniforms.tColor.value = input;
-    this.uniforms.tDepth.value = r.depthTexture;
+    const u = this.uniforms;
+    u.tColor.value = input;
+    u.tDepth.value = r.depthTexture;
+    u.uShaft.value = 0;
+    if (this.march && this.strength > 0) {
+      const w = Math.max(1, Math.round(target.width / 3));
+      const h = Math.max(1, Math.round(target.height / 3));
+      const [a, b] = this.rt;
+      if (a.width !== w || a.height !== h) for (const t of this.rt) t.setSize(w, h);
+      this.march.uniforms.uFrame.value = r.frame % 8;
+      blit(renderer, this.march, a);
+      const bu = this.blur.uniforms;
+      bu.tColor.value = a.texture;
+      bu.uStep.value.set(1 / w, 0);
+      blit(renderer, this.blur, b);
+      bu.tColor.value = b.texture;
+      bu.uStep.value.set(0, 1 / h);
+      blit(renderer, this.blur, a);
+      u.tShaft.value = a.texture;
+      u.uShaft.value = this.strength;
+    }
     blit(renderer, this.material, target);
   }
   dispose() {
     this.material.dispose();
+    this.march?.dispose();
+    this.blur?.dispose();
+    for (const t of this.rt ?? []) t.dispose();
   }
 }
 

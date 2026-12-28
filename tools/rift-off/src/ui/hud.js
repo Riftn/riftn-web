@@ -9,6 +9,7 @@ export class Hud {
     this.speed = el('div', 'speed', hurtLayer);
     this.hurtEl = el('div', 'hurt', hurtLayer);
     this.flashEl = el('div', 'flash', hurtLayer);
+    this.grassEl = el('div', 'grass', hurtLayer);
     this._hurt = 0;
     this._hit = 0;
     this._speed = 0;
@@ -28,7 +29,7 @@ export class Hud {
     this.topT = el('div', 'track', top);
     this.topTi = el('i', null, this.topT);
     this.boss = el('div', 'boss', layer);
-    el('b', 'hv', this.boss, 'Warden');
+    el('b', 'hv', this.boss, 'The Old King');
     this.bossI = el('i', null, el('div', null, this.boss));
 
     // Score.
@@ -67,6 +68,12 @@ export class Hud {
     this.od = el('div', 'od', tl);
     this.odI = el('i', null, this.od);
     this.odT = el('span', 'hv', this.od, '');
+
+    // What the machines know.
+    this.watchEl = el('div', 'watch', layer);
+    this.watchH = el('i', null, this.watchEl);
+    this.watchT = el('b', null, this.watchEl);
+    this._known = 0;
 
     // Words in the middle.
     this.pops = new Pool(5, () => {
@@ -134,7 +141,7 @@ export class Hud {
   kill(e) {
     const n = el('div', e.mine ? 'mine' : null);
     el('span', 'a', n, e.attacker);
-    el('em', null, n, e.headshot ? 'headshot' : 'dropped');
+    el('em', null, n, e.headshot ? 'shot the head off' : 'dropped');
     el('span', 'v', n, e.victim);
     this.feed.prepend(n);
     n._t = 5;
@@ -174,6 +181,7 @@ export class Hud {
     setText(this.gunN, s.weaponName);
     setText(this.amN, s.reloading ? '' : s.ammo);
     setText(this.amR, s.reloading ? 'Reloading' : s.reserve);
+    setClass(this.amR, 'w', s.reloading);
     setClass(this.gun, 'dry', !s.reloading && s.ammo <= Math.max(1, s.magSize * 0.2));
     const f = s.reloading ? s.reloadProgress : s.magSize ? s.ammo / s.magSize : 0;
     setStyle(this.rlI, 'transform', `scaleX(${clamp01(f).toFixed(3)})`);
@@ -186,8 +194,8 @@ export class Hud {
       setStyle(this.od, 'display', g.charge < 0 ? 'none' : '');
       if (g.charge >= 0) {
         setStyle(this.odI, 'transform', `scaleX(${g.charge.toFixed(3)})`);
-        setClass(this.od, 'full', g.charge >= 1 || g.overdrive);
-        setText(this.odT, g.overdrive ? 'Overdrive' : g.charge >= 1 ? 'Press F' : '');
+        setClass(this.od, 'full', g.charge >= 1 || g.adrenaline);
+        setText(this.odT, g.adrenaline ? 'Adrenaline' : g.charge >= 1 ? 'Press F' : '');
       }
     }
 
@@ -257,6 +265,18 @@ export class Hud {
     this._toast = this._word(this.toastEl, this._toast, 1.9, dt, 1);
     this._banner = this._word(this.bannerEl, this._banner, this._bannerLife, dt, 1.22);
     this._count = this._word(this.countEl, this._count, 0.85, dt, 1.7);
+  }
+
+  /** One quiet line: does anything know you are here? 0 no, 1 something heard, 2 found. */
+  watch(dt, known, hidden, off) {
+    setStyle(this.watchEl, 'display', off ? 'none' : '');
+    this._grass = damp(this._grass ?? 0, off ? 0 : hidden, 6, dt);
+    setStyle(this.grassEl, 'opacity', this._grass.toFixed(2));
+    if (off) return;
+    setClass(this.watchEl, 'wary', known === 1);
+    setClass(this.watchEl, 'hunt', known === 2);
+    setText(this.watchT, known === 2 ? (hidden > 0.5 ? 'They are searching the grass' : 'They see you') : known === 1 ? 'Something is looking your way' : 'Nothing has seen you yet');
+    setText(this.watchH, hidden > 0.5 ? 'Hidden' : '');
   }
 
   /** Slams in from `big`, holds, fades. */
