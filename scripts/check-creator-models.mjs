@@ -7,7 +7,9 @@
  * A maker can switch a model off without telling us, and then every job sent to
  * it fails. This reads the endpoints out of the edge functions and looks each
  * one up in fal's public catalogue: no key, no cost, nothing is generated.
- * Exits 1 when one is gone. Network trouble is reported but is not a failure.
+ * Exits 1 when one is gone. Network trouble is reported but is not a failure,
+ * and neither is a model that is paused already: that one is named when it
+ * answers again, so it can come off the list in _shared/retired-models.ts.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -23,11 +25,20 @@ const FIELD = /\b(?:text|edit|appId|fal\w*Model)\s*:\s*['"]([a-z0-9][\w.-]*(?:\/
 /** kie.ai's own table: other names, and every job it turns down goes to fal anyway. */
 const KIE_TABLE = /const KIE_IMAGE_MODELS[\s\S]*?\n\};/;
 
+/** Ids on the paused list, and the endpoints their catalogue entries name. */
+const pausedTable = readFileSync(join(ROOT, '_shared/retired-models.ts'), 'utf8').match(/const PAUSED_MODELS[\s\S]*?\n\};/)?.[0] ?? '';
+const pausedIds = [...pausedTable.matchAll(/^\s*'([^']+)':\s*\{/gm)].map(([, id]) => id);
+const paused = new Map();
+
 const endpoints = new Map();
 for (const file of FILES) {
   const source = readFileSync(join(ROOT, file), 'utf8').replace(KIE_TABLE, '');
   for (const [, id] of source.matchAll(FIELD)) {
     if (!endpoints.has(id)) endpoints.set(id, file);
+  }
+  for (const model of pausedIds) {
+    const entry = source.split(`id: '${model}'`)[1]?.split(/\n\s*\}\)?,/)[0] ?? '';
+    for (const [, id] of entry.matchAll(FIELD)) paused.set(id, model);
   }
 }
 
@@ -51,5 +62,10 @@ await Promise.all(Array.from({ length: 8 }, async () => {
 
 console.log(`${found.live.length} of ${endpoints.size} endpoints answer.`);
 for (const id of found.unknown) console.warn(`Could not check ${id} (${endpoints.get(id)})`);
-for (const id of found.gone) console.error(`GONE ${id} (${endpoints.get(id)})`);
-process.exitCode = found.gone.length ? 1 : 0;
+const gone = found.gone.filter((id) => !paused.has(id));
+for (const id of gone) console.error(`GONE ${id} (${endpoints.get(id)})`);
+for (const model of new Set(paused.values())) {
+  const back = [...paused].every(([id, owner]) => owner !== model || found.live.includes(id));
+  console.log(back ? `BACK ${model} answers again: take it off PAUSED_MODELS.` : `Paused: ${model} is still down.`);
+}
+process.exitCode = gone.length ? 1 : 0;

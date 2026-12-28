@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildModel3dInput } from '../../supabase/functions/_shared/model3d-input';
-import { RETIRED_MODELS, currentModelId, retiredModelMessage } from '../../supabase/functions/_shared/retired-models';
+import { PAUSED_MODELS, RETIRED_MODELS, currentModelId, retiredModelMessage } from '../../supabase/functions/_shared/retired-models';
 import { CREATOR_FAL_IMAGE_MODELS, CREATOR_FAL_VIDEO_MODELS } from '../../supabase/functions/_shared/creator-fal-catalog';
 import { quotePriceDhb } from '../../supabase/functions/_shared/ai-pricing';
 import { IMAGE_MODELS } from '@/constants/image-models.constants';
@@ -58,16 +58,20 @@ describe('Tripo 3.1', () => {
   });
 });
 
-describe('models their makers switched off', () => {
+describe('models their makers switched off, or that are down there', () => {
   const offered = { ...IMAGE_MODELS, ...VIDEO_MODELS, ...MODEL3D_MODELS, ...CREATOR_FAL_IMAGE_MODELS, ...CREATOR_FAL_VIDEO_MODELS };
-  for (const [id, { name, replacement }] of Object.entries(RETIRED_MODELS)) {
+  for (const [id, { name }] of Object.entries({ ...RETIRED_MODELS, ...PAUSED_MODELS })) {
     it(`${name} is not offered, and its stand-in is`, () => {
       expect(offered).not.toHaveProperty([id]);
-      expect(offered).toHaveProperty([replacement]);
-      expect(currentModelId(id)).toBe(replacement);
+      expect(offered).toHaveProperty([currentModelId(id)]);
       expect(retiredModelMessage(id)).toContain(name);
     });
   }
+
+  it('says which of the two it is', () => {
+    expect(retiredModelMessage('tripo-2.5')).toContain('switched off by its maker');
+    for (const [id, { name }] of Object.entries(PAUSED_MODELS)) expect(retiredModelMessage(id)).toBe(`${name} is down at its maker right now. Pick another model. Nothing was charged.`);
+  });
 
   it('leaves every other id alone', () => {
     expect(currentModelId('nano-banana-2')).toBe('nano-banana-2');

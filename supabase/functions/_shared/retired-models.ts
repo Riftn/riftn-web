@@ -16,13 +16,33 @@ export const RETIRED_MODELS: Record<string, { name: string; replacement: string 
   'luma-ray2-flash': { name: 'Luma Ray 2 Flash', replacement: 'luma-ray3.2' },
 };
 
-/** The id to use for a saved one: itself, or its replacement once it is gone. */
-export function currentModelId(id: string): string {
-  return Object.prototype.hasOwnProperty.call(RETIRED_MODELS, id) ? RETIRED_MODELS[id].replacement : id;
+/**
+ * Models that are down at their maker but not gone, and the one to use meanwhile.
+ *
+ * Hidden and refused like the ones above. Delete the line and the model is back
+ * everywhere: `npm run check:creator-models` says when it answers again.
+ */
+export const PAUSED_MODELS: Record<string, { name: string; replacement: string }> = {
+  // Luma's status page: down for maintenance since 26 December 2026.
+  'luma-ray3.2': { name: 'Luma Ray 3.2', replacement: 'kling-o3-pro' },
+};
+
+const has = (models: object, id: string) => Object.prototype.hasOwnProperty.call(models, id);
+
+/** A catalogue without the models that are paused. */
+export function withoutPaused<T>(models: Record<string, T>): Record<string, T> {
+  return Object.fromEntries(Object.entries(models).filter(([id]) => !has(PAUSED_MODELS, id)));
 }
 
-/** What to say when a retired id is asked for, or null when the id is fine. */
+/** The id to use for a saved one: itself, or what replaces it. A replacement can be paused too. */
+export function currentModelId(id: string): string {
+  const live = has(RETIRED_MODELS, id) ? RETIRED_MODELS[id].replacement : id;
+  return has(PAUSED_MODELS, live) ? PAUSED_MODELS[live].replacement : live;
+}
+
+/** What to say when a retired or paused id is asked for, or null when the id is fine. */
 export function retiredModelMessage(id: string | undefined): string | null {
-  if (!id || !Object.prototype.hasOwnProperty.call(RETIRED_MODELS, id)) return null;
+  if (id && has(PAUSED_MODELS, id)) return `${PAUSED_MODELS[id].name} is down at its maker right now. Pick another model. Nothing was charged.`;
+  if (!id || !has(RETIRED_MODELS, id)) return null;
   return `${RETIRED_MODELS[id].name} was switched off by its maker. Pick another model. Nothing was charged.`;
 }

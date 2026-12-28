@@ -1,4 +1,4 @@
-import { CREATOR_FAL_IMAGE_MODELS, CREATOR_FAL_VIDEO_MODELS } from './creator-fal-catalog.ts';
+import { CREATOR_FAL_IMAGE_MODELS, ALL_CREATOR_FAL_VIDEO_MODELS } from './creator-fal-catalog.ts';
 import { VIRAL_EFFECTS } from './viral-effects.ts';
 
 export interface CreatorFalVideoOptions {
@@ -18,7 +18,7 @@ export interface CreatorFalVideoOptions {
 
 /** Validate before payment and send only fields the selected endpoint accepts. */
 export function buildCreatorFalVideoRequest(modelId: string, o: CreatorFalVideoOptions) {
-  const m = CREATOR_FAL_VIDEO_MODELS[modelId];
+  const m = ALL_CREATOR_FAL_VIDEO_MODELS[modelId];
   if (!m) throw new Error('Unknown creator video model');
   if (m.family === 'avatar') throw new Error('Avatar requires reviewed inline portrait/audio inputs');
   const rawDuration = String(o.duration ?? m.defaultDuration);
