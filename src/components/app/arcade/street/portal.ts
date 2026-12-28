@@ -1,0 +1,288 @@
+/** The way into a game: a carved arch with a sheet of light in it, and the game's own world behind. */
+import * as THREE from 'three';
+
+/** Metres. */
+export const ARCH = { width: 2.3, height: 2.62, rim: 0.3 };
+const HALF = ARCH.width / 2, SPRING = ARCH.height - HALF;
+
+/** How far a point is from the edge of the arch: below zero inside it. */
+const EDGE = /* glsl */`
+  float edge(vec2 p) { return p.y > ${SPRING.toFixed(3)} ? length(p - vec2(0., ${SPRING.toFixed(3)})) - ${HALF.toFixed(3)} : abs(p.x) - ${HALF.toFixed(3)}; }
+`;
+const HAZE = /* glsl */`float haze(float far) { return 1. - .75 * smoothstep(22., 78., far); }`;
+/** Where the eye is, in the portal's own metres. Works for the reflection too. */
+const SEEN = /* glsl */`
+  varying vec3 at; varying vec3 from; varying float far;
+  void main() {
+    at = position;
+    from = (inverse(modelMatrix) * vec4(cameraPosition, 1.)).xyz;
+    vec4 seen = modelViewMatrix * vec4(position, 1.);
+    far = -seen.z;
+    gl_Position = projectionMatrix * seen;
+  }
+`;
+
+const arch = (out: number, path: THREE.Path = new THREE.Shape()) => {
+  path.moveTo(-HALF - out, 0);
+  path.lineTo(-HALF - out, SPRING);
+  path.absarc(0, SPRING, HALF + out, Math.PI, 0, true);
+  path.lineTo(HALF + out, 0);
+  path.closePath();
+  return path;
+};
+const ring = (inner: number, outer: number, deep: number, bevel: number) => {
+  const shape = arch(outer) as THREE.Shape;
+  shape.holes.push(arch(inner, new THREE.Path()));
+  return new THREE.ExtrudeGeometry(shape, { depth: deep, curveSegments: 28, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2 });
+};
+
+/** Soft clouds that tile, so no portal has to work out its own. */
+const clouds = () => {
+  const size = 128, data = new Uint8Array(size * size * 4);
+  let seed = 4711;
+  const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let part = 0; part < 4; part++) {
+    const sum = new Float32Array(size * size);
+    for (const [cells, weight] of [[4, 0.5], [8, 0.27], [16, 0.15], [32, 0.08]]) {
+      const grid = Float32Array.from({ length: cells * cells }, next);
+      for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+        const u = x / size * cells, v = y / size * cells, i = Math.floor(u), j = Math.floor(v), a = (u - i) ** 2 * (3 - 2 * (u - i)), b = (v - j) ** 2 * (3 - 2 * (v - j));
+        const read = (p: number, q: number) => grid[(q % cells) * cells + p % cells];
+        sum[y * size + x] += weight * ((read(i, j) * (1 - a) + read(i + 1, j) * a) * (1 - b) + (read(i, j + 1) * (1 - a) + read(i + 1, j + 1) * a) * b);
+      }
+    }
+    for (let i = 0; i < sum.length; i++) data[i * 4 + part] = Math.max(0, Math.min(255, (sum[i] - 0.5) * 1.7 * 255 + 128));
+  }
+  const made = new THREE.DataTexture(data, size, size);
+  made.wrapS = made.wrapT = THREE.RepeatWrapping;
+  made.magFilter = made.minFilter = THREE.LinearFilter;
+  made.needsUpdate = true;
+  return made;
+};
+
+const FILM = /* glsl */`
+  uniform sampler2D art, noise; uniform vec3 tint; uniform float time, wake, dive;
+  varying vec3 at; varying vec3 from; varying float far;
+  ${EDGE}${HAZE}
+  // Sparks hanging at their own depth behind the film.
+  float sparks(vec2 p, float size) {
+    vec2 cell = floor(p / size), spot = fract(p / size) - .5;
+    vec4 roll = texture2D(noise, (cell * 7. + 3.5) / 128.);
+    float on = step(.62, roll.r), beat = .55 + .45 * sin(time * (1. + roll.g * 2.) + roll.b * 40.);
+    return on * beat * smoothstep(.09, .0, length(spot - (roll.gb - .5) * .7));
+  }
+  void main() {
+    vec2 p = at.xy, mid = vec2(0., 1.36), q = p - mid;
+    float d = min(edge(p), 0.), r = length(q * vec2(1., .84)), turn = atan(q.y, q.x) / 6.2832;
+    float drift = time * .035;
+    vec3 a = texture2D(noise, p * .16 + vec2(drift, -drift * 1.7)).rgb;
+    vec3 b = texture2D(noise, p * .37 + a.xy * .3 - vec2(drift * 1.3, drift)).rgb;
+    vec2 bend = (b.xy - .5) * .34 + (a.yz - .5) * .3;
+    // Rings run out from where somebody steps in.
+    float wave = sin(r * 15. - time * 3.2) * .02 * wake + sin(r * 24. - dive * 26.) * .22 * dive * (1. - dive * .5);
+    vec2 out_ = q / max(length(q), .05);
+    vec3 ray = normalize(at - from);
+    float slope = 1. / max(-ray.z, .22);
+    vec2 look = ray.xy * slope;
+    float lens = smoothstep(-.62, 0., d);
+    vec2 push = bend * (.25 + lens * 1.6) + out_ * (wave - lens * .55);
+    // A picture of its own size far behind the film, folded over at its ends so there is always a world to see.
+    vec2 uv = (p + look * 2.8 + push - vec2(0., 1.45)) / vec2(7.6, 4.28) + .5;
+    vec3 world = texture2D(art, 1. - abs(mod(uv, 2.) - 1.)).rgb;
+    vec3 deep = tint * tint * (.6 + .4 * tint);
+    // Air between the film and the world.
+    world = mix(world, deep, .06 + .1 * a.b) * (.62 + .5 * smoothstep(1.5, .2, r));
+    float arm = texture2D(noise, vec2(turn * 2. + r * .55 - time * .05, r * .42 - time * .11)).g;
+    float vein = texture2D(noise, vec2(turn * 3. - r * .4 + time * .03, r * .9 - time * .2 + a.r * .3)).r;
+    float swirl = smoothstep(.42, .95, arm * .62 + vein * .5);
+    float rim = exp(d * 5.5), hot = exp(d * 26.);
+    float threads = pow(max(1. - abs(vein * 2. - 1.), 0.), 16.) * smoothstep(-.95, -.15, d);
+    float energy = rim * (.22 + swirl * 1.5) + threads * (.1 + rim * .8) + swirl * swirl * .1 + max(wave, 0.) * 1.8;
+    float light = .9 + wake * .35 + dive * 1.6;
+    vec3 color = world * (1. - rim * .8) + mix(deep, tint, clamp(energy, 0., 1.)) * energy * light;
+    color += (tint * .7 + .3) * (hot * (.45 + swirl * .8) + dive * dive * .7);
+    color += mix(tint, vec3(1.), .55) * (sparks(p + look * .7 - vec2(0., time * .06), .34) + .7 * sparks(p + look * 1.9 - vec2(time * .03, time * .1), .62));
+    gl_FragColor = vec4(mix(vec3(.003, .004, .009), color, haze(far)), 1.);
+    #include <colorspace_fragment>
+  }
+`;
+
+const HALO = /* glsl */`
+  uniform sampler2D noise; uniform vec3 tint; uniform float time, wake, dive;
+  varying vec3 at; varying vec3 from; varying float far;
+  ${EDGE}${HAZE}
+  void main() {
+    float e = edge(at.xy), d = max(e, 0.);
+    vec2 q = at.xy - vec2(0., 1.3);
+    float turn = atan(q.y, q.x) / 6.2832, flow = texture2D(noise, vec2(turn * 3., d * .22 - time * .07)).r;
+    float light = exp(-d * 3.1) * (.3 + flow * .55) + exp(-d * 1.25) * .1;
+    light *= smoothstep(-.03, .06, e) * smoothstep(1.7, .7, d) * (.72 + wake * .35 + dive * .8) * haze(far);
+    gl_FragColor = vec4(tint * light, 1.);
+    #include <colorspace_fragment>
+  }
+`;
+
+const STONE_V = /* glsl */`
+  varying vec3 at; varying vec3 facing; varying float far;
+  void main() {
+    at = position; facing = normal;
+    vec4 seen = modelViewMatrix * vec4(position, 1.);
+    far = -seen.z;
+    gl_Position = projectionMatrix * seen;
+  }
+`;
+const STONE = /* glsl */`
+  uniform sampler2D noise; uniform vec3 tint; uniform float time, wake, dive;
+  varying vec3 at; varying vec3 facing; varying float far;
+  ${EDGE}${HAZE}
+  void main() {
+    vec3 n = normalize(facing);
+    float d = edge(at.xy), up = at.y - ${SPRING.toFixed(3)};
+    vec2 out_ = up > 0. ? normalize(vec2(at.x, up)) : vec2(sign(at.x), 0.);
+    // Metres along the arch, so the stones are cut square to it.
+    float along = up > 0. ? ${SPRING.toFixed(3)} + (1.5708 - abs(atan(at.x, up))) * ${(HALF + 0.15).toFixed(3)} : at.y;
+    float grain = texture2D(noise, vec2(along * .5, d * 1.4 + at.z)).r * .5 + texture2D(noise, at.xy * 1.9).g * .5;
+    float block = abs(fract(along / .46 + .5) - .5) * .46;
+    float cut = smoothstep(.006, .016, block);
+    float inward = max(-dot(n.xy, out_), 0.), front = max(n.z, 0.), sky = max(n.y, 0.);
+    float key = max(dot(n, normalize(vec3(-.45, .75, .6))), 0.);
+    vec3 base = mix(vec3(.006, .0065, .009), vec3(.034, .035, .044), grain * grain * 1.3);
+    base *= .7 + .6 * texture2D(noise, vec2(floor(along / .46 + .5) * .37 + .1, .3)).b;
+    vec3 color = base * (.35 + key * 1.5 + sky * .7);
+    float pulse = .72 + .28 * sin(along * 3.4 - time * 2.4) * (.5 + wake * .5);
+    color += tint * inward * (.55 + .3 * grain) * exp(-max(at.z, 0.) * 1.6);
+    color += tint * front * exp(-d * 9.) * .22;
+    // An edge that catches the light.
+    float bevel = 1. - max(max(abs(n.z), abs(dot(n.xy, out_))), 0.);
+    color += (tint * .5 + .12) * smoothstep(.12, .3, bevel) * .3;
+    color *= mix(.28, 1., cut);
+    // The seam of light between the two rings, with light running up it.
+    float seam = smoothstep(.026, .006, abs(d - .115)) * front;
+    color += mix(tint, vec3(1.), .35) * seam * 1.4 * pulse * (.8 + wake * .3 + dive);
+    gl_FragColor = vec4(mix(vec3(.003, .004, .009), color, haze(far)), 1.);
+    #include <colorspace_fragment>
+  }
+`;
+
+const MOTES_V = /* glsl */`
+  attribute vec4 roll; uniform float time, wake, dive, tall; varying float lit;
+  void main() {
+    float age = fract(roll.x + time * (.07 + roll.y * .08)), side = roll.z * 2. - 1.;
+    // Up off the sill and out into the street, pulled back in when somebody goes through.
+    vec3 p = vec3(side * (.95 + age * .5) + sin(time * .8 + roll.w * 30.) * .12, roll.w * 2.1 + age * 1.1, .12 + age * (1.1 + roll.y * 1.9));
+    p = mix(p, vec3(0., 1.4, -.2), dive * .8);
+    vec4 seen = modelViewMatrix * vec4(p, 1.);
+    lit = sin(age * 3.1416) * (.4 + roll.y * .6) * (.55 + wake * .6) * smoothstep(34., 20., -seen.z);
+    gl_PointSize = clamp(tall * (.045 + roll.y * .05) / max(-seen.z, .4), 1., 26.);
+    gl_Position = projectionMatrix * seen;
+  }
+`;
+const MOTES = /* glsl */`
+  uniform vec3 tint; varying float lit;
+  void main() {
+    float d = length(gl_PointCoord - .5), core = smoothstep(.5, .0, d);
+    gl_FragColor = vec4(mix(tint, vec3(1.), core * .5) * core * core * lit, 1.);
+    #include <colorspace_fragment>
+  }
+`;
+
+/** Through the film: light rushes past, and the game's world grows out of the middle until it is all there is. */
+const RUSH = /* glsl */`
+  uniform sampler2D art, noise; uniform vec3 tint; uniform float t, ratio; varying vec2 uv_;
+  void main() {
+    vec2 p = (uv_ - .5) * vec2(max(ratio, 1.), max(1. / ratio, 1.));
+    float r = length(p) + 1e-4, turn = atan(p.y, p.x) / 6.2832, deep = .16 / r;
+    float swing = turn + t * .16 + deep * .16;
+    float lines = texture2D(noise, vec2(swing * 6., deep * .8 + t * 1.5)).r, fine = texture2D(noise, vec2(swing * 17., deep * .45 + t * 2.3)).g;
+    float streak = pow(smoothstep(.4, .95, lines), 2.) * .6 + pow(smoothstep(.55, 1., fine), 2.) * 1.2;
+    vec3 deepest = tint * tint * (.6 + .4 * tint);
+    vec3 tunnel = deepest * (.1 + streak * smoothstep(.04, .8, r)) + tint * streak * streak * .35 * smoothstep(.1, 1., r) + mix(tint, vec3(1.), .7) * (pow(streak, 4.) * .1 * smoothstep(.1, .8, r) + exp(-r * 8.) * .5);
+    float open = smoothstep(.08, .95, t), grown = mix(.12, 1.5, open * open);
+    float hole = smoothstep(grown, grown * .62, r + (lines - .5) * .16 * (1. - open));
+    // The picture covers the screen the way the page lays it out when the street is gone.
+    vec2 cover = ratio > 16. / 9. ? vec2(1., 16. / 9. / ratio) : vec2(ratio / (16. / 9.), 1.);
+    vec2 pull = (uv_ - .5) * cover / mix(.3, 1., open);
+    vec3 world = vec3(0.);
+    for (int i = 0; i < 6; i++) world += texture2D(art, clamp(.5 + pull * (1. - float(i) * .05 * (1. - open)), 0., 1.)).rgb / 6.;
+    float ring = smoothstep(.22, 0., abs(r - grown * .82)) * (1. - open);
+    vec3 color = mix(tunnel, world, hole) + mix(tint, vec3(1.), .5) * ring * .6;
+    color += mix(tint, vec3(1.), .6) * .25 * smoothstep(.2, 0., t);
+    gl_FragColor = vec4(color, smoothstep(0., .14, t));
+    #include <colorspace_fragment>
+  }
+`;
+
+export interface Portal {
+  /** Its parts that the wet ground does not repeat. */
+  group: THREE.Group;
+  tint: (r: number, g: number, b: number) => void;
+  /** 0 to 1: how awake it is, with somebody near. */
+  wake: { value: number };
+  dive: { value: number };
+  colour: THREE.Color;
+}
+
+/** Everything the portals of one street share. */
+export function portals(keep: <T extends { dispose: () => void }>(thing: T) => T) {
+  const time = { value: 0 }, tall = { value: 800 }, noise = { value: keep(clouds()) };
+  const film = keep(new THREE.ShapeGeometry(arch(0.12) as THREE.Shape, 28));
+  const outer = keep(ring(0.115, ARCH.rim, 0.3, 0.025)), inner = keep(ring(0.01, 0.1, 0.16, 0.02));
+  const around = keep(new THREE.PlaneGeometry(ARCH.width + 3.4, ARCH.height + 1.8));
+  around.translate(0, ARCH.height / 2 + 0.9, 0);
+  const jamb = keep(new THREE.ShapeGeometry(arch(ARCH.rim) as THREE.Shape, 28));
+  const dust = keep(new THREE.BufferGeometry());
+  let seed = 991;
+  const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  dust.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(48 * 3), 3));
+  dust.setAttribute('roll', new THREE.Float32BufferAttribute(Float32Array.from({ length: 48 * 4 }, next), 4));
+  dust.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 1.8, 1.4), 3.4);
+  const black = keep(new THREE.MeshBasicMaterial({ color: '#050507' }));
+  const adding = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
+
+  const raise = (art: THREE.Texture): Portal => {
+    const tint = { value: new THREE.Color() }, wake = { value: 0 }, dive = { value: 0 };
+    const uniforms = { art: { value: art }, noise, tint, time, wake, dive, tall };
+    const made = (vertexShader: string, fragmentShader: string, more: THREE.ShaderMaterialParameters = {}) => keep(new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, ...more }));
+    const group = new THREE.Group(), stone = made(STONE_V, STONE);
+    const add = (thing: THREE.Object3D, z: number, floor = false) => { thing.position.z = z; thing.userData.floor = floor; group.add(thing); };
+    add(new THREE.Mesh(jamb, black), -0.2);
+    add(new THREE.Mesh(film, made(SEEN, FILM)), -0.1);
+    add(new THREE.Mesh(inner, stone), -0.06);
+    add(new THREE.Mesh(outer, stone), 0.03);
+    add(new THREE.Mesh(around, made(SEEN, HALO, adding)), 0.08);
+    add(new THREE.Points(dust, made(MOTES_V, MOTES, adding)), 0, true);
+    return { group, wake, dive, colour: tint.value, tint: (r, g, b) => { tint.value.setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace); } };
+  };
+
+  const going = { art: { value: null as THREE.Texture | null }, noise, tint: { value: new THREE.Color() }, t: { value: 0 }, ratio: { value: 1 } };
+  const sheet = new THREE.Mesh(keep(new THREE.PlaneGeometry(2, 2)), keep(new THREE.ShaderMaterial({
+    uniforms: going, transparent: true, depthTest: false, depthWrite: false, fragmentShader: RUSH,
+    vertexShader: 'varying vec2 uv_; void main() { uv_ = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+  })));
+  sheet.frustumCulled = false;
+  // In a group of its own: three sorts by the group's order first, and the street is a group.
+  const rush = new THREE.Group();
+  rush.add(sheet);
+  rush.renderOrder = 10;
+  rush.visible = false;
+  return { raise, time, tall, rush, going };
+}
+
+/** Holds the last picture of the street over the page that opens, and lets it go. */
+export function carry(picture: HTMLCanvasElement) {
+  const copy = document.createElement('canvas');
+  copy.width = picture.width;
+  copy.height = picture.height;
+  copy.getContext('2d')?.drawImage(picture, 0, 0);
+  copy.setAttribute('aria-hidden', 'true');
+  copy.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:9999;pointer-events:none';
+  document.body.append(copy);
+  // Until the game's page has taken the street's place, however long its code takes to arrive.
+  const since = performance.now();
+  const look = () => {
+    if (document.querySelector('[data-arcade-street]') && performance.now() - since < 3000) { setTimeout(look, 60); return; }
+    copy.animate?.([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(1.06)' }], { duration: 650, delay: 120, easing: 'ease-out', fill: 'both' });
+    setTimeout(() => copy.remove(), 800);
+  };
+  look();
+}
