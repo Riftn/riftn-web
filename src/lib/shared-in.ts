@@ -5,7 +5,8 @@
  * The phone posts it to /app/share-in, where the service worker (public/sw.js)
  * keeps it in its own cache and opens /app/messages?sharedIn=1. The page reads
  * it from there, asks where it should go, and leaves it for that chat's
- * composer, which takes it once.
+ * composer, which takes it once. A riftn.com/share link from another website
+ * goes the same way, kept in the tab instead.
  */
 export interface SharedIn {
   text: string;
@@ -36,13 +37,44 @@ export function sharedWords({ title = '', text = '', url = '' }: { title?: strin
   return words || head;
 }
 
+/** What a riftn.com/share link carries, or null when it carries nothing to share. */
+export function shareLinkWords(search: string): Pick<Meta, 'title' | 'text' | 'url'> | null {
+  const params = new URLSearchParams(search);
+  const read = (key: string, max: number) => Array.from((params.get(key) ?? '').trim()).slice(0, max).join('');
+  const url = params.get('url')?.trim() ?? '';
+  // Half an address leads nowhere, so a long one is left out, not cut.
+  const link = { title: read('title', 200), text: read('text', 500), url: url.length <= 2000 && webAddress(url) ? url : '' };
+  return link.url || link.text ? link : null;
+}
+
+/** A full http or https address. */
+export function webAddress(value: string): boolean {
+  try { return /^https?:$/.test(new URL(value).protocol); } catch { return false; }
+}
+
+/** Keeps a share link in this tab, so it is still there after signing in. */
+export function keepShareLink(link: Pick<Meta, 'title' | 'text' | 'url'>): void {
+  const meta: Meta = { ...link, at: Date.now(), files: [] };
+  heldLink = meta;
+  try { sessionStorage.setItem(CACHE, JSON.stringify(meta)); } catch { /* kept until the page reloads */ }
+}
+
+let heldLink: Meta | null = null;
+function readShareLink(): Meta | null {
+  try { return JSON.parse(sessionStorage.getItem(CACHE) ?? 'null') ?? heldLink; } catch { return heldLink; }
+}
+
+const fresh = (meta: Meta | null | undefined) => (meta && Date.now() - meta.at <= MAX_AGE_MS ? meta : null);
+
 /** The waiting share, or null. It stays until `forgetSharedIn`, so signing in first does not lose it. */
 export async function readSharedIn(): Promise<SharedIn | null> {
-  if (typeof caches === 'undefined') return null;
+  const link = fresh(readShareLink());
+  const fromLink = link && { text: sharedWords(link), files: [] };
+  if (typeof caches === 'undefined') return fromLink;
   try {
     const cache = await caches.open(CACHE);
-    const meta = await (await cache.match(META))?.json() as Meta | undefined;
-    if (!meta || Date.now() - meta.at > MAX_AGE_MS) return null;
+    const meta = fresh(await (await cache.match(META))?.json() as Meta | undefined);
+    if (!meta || (link && link.at > meta.at)) return fromLink;
     const files: File[] = [];
     for (const entry of meta.files) {
       const blob = await (await cache.match(entry.key))?.blob();
@@ -51,11 +83,13 @@ export async function readSharedIn(): Promise<SharedIn | null> {
     const text = sharedWords(meta);
     return files.length || text ? { text, files } : null;
   } catch {
-    return null;
+    return fromLink;
   }
 }
 
 export async function forgetSharedIn(): Promise<void> {
+  heldLink = null;
+  try { sessionStorage.removeItem(CACHE); } catch { /* nothing kept */ }
   try { await caches.delete(CACHE); } catch { /* nothing kept */ }
 }
 

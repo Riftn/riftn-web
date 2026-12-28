@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { forgetSharedIn, groupCanTake, handOverShare, onShareHandedOver, postCanTake, readSharedIn, sharedWords, takeShareFor } from './shared-in';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  forgetSharedIn, groupCanTake, handOverShare, keepShareLink, onShareHandedOver, postCanTake, readSharedIn, sharedWords, shareLinkWords, takeShareFor,
+} from './shared-in';
 
 /** Just enough of the browser's Cache Storage for a put on one side and a match on the other. */
 function fakeCaches() {
@@ -104,4 +106,24 @@ it('goes to the chosen chat only, once, even when that chat is already open', ()
   expect(takeShareFor('public')?.text).toBe('hi');
   expect(takeShareFor('public')).toBeNull();
   stop();
+});
+
+describe('a riftn.com/share link', () => {
+  afterEach(() => forgetSharedIn());
+
+  it('takes a page, words and a title, and nothing that is not a web address', () => {
+    expect(shareLinkWords('?url=https%3A%2F%2Fa.b%2Fc&title=Page&text=Look')).toEqual({ url: 'https://a.b/c', title: 'Page', text: 'Look' });
+    expect(shareLinkWords('?url=javascript%3Aalert(1)')).toBeNull();
+    expect(shareLinkWords('?url=a.b')).toBeNull();
+    expect(shareLinkWords('?title=Only+a+title')).toBeNull();
+    expect(shareLinkWords('')).toBeNull();
+    expect(shareLinkWords(`?text=${'a'.repeat(900)}`)?.text).toHaveLength(500);
+  });
+
+  it('waits in the tab until it is used', async () => {
+    keepShareLink({ url: 'https://a.b/c', title: 'Page', text: '' });
+    expect(await readSharedIn()).toEqual({ text: 'Page\nhttps://a.b/c', files: [] });
+    await forgetSharedIn();
+    expect(await readSharedIn()).toBeNull();
+  });
 });

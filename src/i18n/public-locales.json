@@ -1,5 +1,5 @@
 {
-  "version": "b78adee21662105f",
+  "version": "d7c3ed27cbb8d593",
   "routes": {
     "/": [
       "ar",
@@ -2467,6 +2467,13 @@
       "tr"
     ],
     "/raffle": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/share": [
       "ar",
       "es",
       "fr",

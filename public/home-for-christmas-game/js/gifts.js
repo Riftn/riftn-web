@@ -1,7 +1,7 @@
 // Things worth going out of your way for: a magnet, a snow globe, a candy cane, an owl's feather, a heart. And trails of golden acorns.
 import { THREE, V3, U, GL_LIGHT, clamp, lerp, smooth, damp, rng } from './gfx.js';
 import * as W from './world.js';
-const LAST = { mag: 9, cane: 3.4, fly: 4.6 }, NAME = { mag: 'Magnet', globe: 'Snow globe', cane: 'Candy dash', fly: 'Feather', heart: 'Extra heart' };
+const LAST = { mag: 9, cane: 3.4, fly: 8.5 }, NAME = { mag: 'Magnet', globe: 'Snow globe', cane: 'Candy dash', fly: 'Feather', heart: 'Extra heart' };
 const TINT = { mag: [1, .16, .10], globe: [.35, .65, 1.1], cane: [1, .30, .34], fly: [.9, .62, .28], heart: [1.1, .12, .22] };
 export class Gifts {
   constructor(G) {
@@ -17,12 +17,19 @@ export class Gifts {
     const sg = new THREE.SphereGeometry(1, 40, 28); this.glass = new THREE.Mesh(sg, gm); this.bub = new THREE.Mesh(sg, gm.clone()); for (const k of ['uCam', 'uTime', 'uMoonD', 'uMoonC']) this.bub.material.uniforms[k] = U[k]; for (const m of [this.glass, this.bub]) { m.visible = false; m.frustumCulled = false; m.matrixAutoUpdate = false; m.renderOrder = 19; G.gfx.scene.add(m); } this.bu = 0; this.ov = 0;
   }
   // a fall or a new place: whatever was running out has run out. the globe stays with her
-  clear(all) { const t = this.t; t.cane = t.fly = 0; if (all) { t.mag = 0; this.globe = 0; } this.up = null; this.next = 170 + 60 * Math.random(); this.nextT = 330 + 160 * Math.random(); this.trail = null; this.drop(); const S = this.G.S; if (S) S.pick = S.pick.filter(a => !a.tmp); this.hud(); }
+  clear(all) { const t = this.t; t.cane = t.fly = 0; this.hang = 0; if (all) { t.mag = 0; this.globe = 0; } this.up = null; this.next = 170 + 60 * Math.random(); this.nextT = 330 + 160 * Math.random(); this.trail = null; this.drop(); const S = this.G.S; if (S) S.pick = S.pick.filter(a => !a.tmp); this.hud(); }
   drop() { Object.values(this.m).forEach(m => m.visible = false); this.glass.visible = false; }
   get flying() { return this.t.fly > 0; }
   // nothing to trip on, nothing about to happen, solid all the way
   room(s, L) { const S = this.G.S; for (let q = -6; q <= L; q += 3) if (!S.solid(s + q, 0) || !S.clear(s + q) || S.busy?.(s + q)) return false; return s + L < S.end - 50 && !(S.sky && s + L > S.sky - 40) && !(S.leap && s + L > S.leap.s - 40 && s < S.leap.to + 20); }
   open(s, L) { const S = this.G.S; for (let q = 0; q <= L; q += 6) if (!S.clear(s + q) || S.busy?.(s + q)) return false; return s + L < S.end - 60 && !(S.sky && s + L > S.sky - 60) && !(S.leap && s + L > S.leap.s - 60 && s < S.leap.to + 20) && !S.ev.some(e => !e.done && e.s > s - 10 && e.s < s + L + 30); }
+  // how far she could go from here before anything needs her feet on the ground
+  reach(s) { const S = this.G.S; let L = 0; while (L < 700 && S.clear(s + L) && !S.busy?.(s + L)) L += 6; L = Math.min(L, S.end - 60 - s); if (S.sky) L = Math.min(L, S.sky - 60 - s); if (S.leap && s < S.leap.to + 20) L = Math.min(L, S.leap.s - 60 - s); for (const e of S.ev) if (!e.done && e.s > s) L = Math.min(L, e.s - 30 - s); return L; }
+  // on the feather she goes anywhere she likes for as long as it lasts, and is set down over something to stand on
+  soar(dt) {
+    const G = this.G, p = G.pl, S = G.S, t = this.t, H = S.half(p.s), on = smooth(.1, 1.4, t.fly), V = lerp(S.v, S.v1 || S.v, clamp(p.s / S.end)) * G.spd * lerp(1, 1.55, on), low = S.ob.concat(G.ex.ob).some(o => !o.off && o.h1 > 0 && o.h1 < 30 && o.s > p.s - 3 && o.s < p.s + 5 + p.v * .5); p.on = false; p.duck = p.skid = p.dive = p.wantDuck = p.soft = 0; p.glide = 1; p.air = Math.max(p.air, .3); p.inv = Math.max(p.inv, .3); p.V = V;
+    this.lo = damp(this.lo ?? 4.9, low ? 4.9 : 2.2, 5, dt); G.wing.step(dt, V, { side: lerp(Math.max(.5, H - .4), Math.max(5.2, Math.min(9, H + 2.6)), on), lo: this.lo, hi: lerp(6.5, 14.5, on) }); p.s += p.v * dt; G.take(dt); this.hang = 1;
+  }
   plan() {
     const G = this.G, S = G.S, p = G.pl, H = S.half(p.s) - .5; if (S.climb || S.noGift) return;
     if (!this.up && p.s > this.next) {
@@ -38,10 +45,10 @@ export class Gifts {
   take(k) {
     const G = this.G, p = G.pl, S = G.S; this.up = null; this.drop(); G.sfx('combo', .7); G.sfx('bell', .35, 1.3); G.puffs.burst(S.at(p.s + .8, p.x, p.h + 1), 22, 5, .15, .8, 2, [0, 0, 1], 1, .3); G.hud.word(NAME[k], .85, 'sm');
     if (k === 'heart') { G.hearts = Math.min(5, G.hearts + 1); G.hud.hearts(); } else if (k === 'globe') { this.globe = 1; this.bu = 0; this.ov = 0; G.sfx('ice', .4, 1.5); }
-    else { this.t[k] = LAST[k]; if (k === 'cane') { G.sfx('riser', .6, 1.3); G.sfx('go', .6); G.spray(30, 1.3); G.shake(.10); } if (k === 'fly') { G.sfx('glide', .9); G.sfx('whoosh', .7); p.duck = 0; p.on = false; p.dive = 0; p.air = .3; p.vh = 12; p.v0 = 14; G.feet(14, 5, .7); this.sky(); } } this.hud();
+    else { this.t[k] = k === 'fly' ? clamp((this.reach(p.s) - 75) / (p.V * 1.62), 3.6, LAST.fly) : LAST[k]; if (k === 'fly') this.fl = this.t.fly; if (k === 'cane') { G.sfx('riser', .6, 1.3); G.sfx('go', .6); G.spray(30, 1.3); G.shake(.10); } if (k === 'fly') { G.sfx('glide', .9); G.sfx('whoosh', .7); p.duck = 0; p.on = false; p.dive = 0; p.air = .3; p.vh = 15; p.v0 = 14; G.feet(14, 5, .7); this.lo = 4.9; const w = G.wing, C = G.cam; w.reset(); this.e = { a: 0, d: 6.9, z: 3.0, y: .5, f: C.f || 64 }; w.spin(p.x > 0 ? -1 : 1, 1); this.sky(); } } this.hud();
   }
   // the air she is carried through is full of gold
-  sky() { const G = this.G, S = G.S, p = G.pl, H = S.half(p.s) - .3, ph = Math.random() * 6, l = []; for (let i = 0; i < 18; i++) l.push({ s: p.s + 34 + i * 6.4, x: H * .85 * Math.sin(ph + i * .42), h: 7.4 + .6 * Math.sin(i * .8), got: 0, ph: i * .35, tmp: 1, gold: 1 }); S.pick.push(...l.filter(a => a.s < S.end - 30)); }
+  sky() { const G = this.G, S = G.S, p = G.pl, H = Math.max(4.6, Math.min(8, S.half(p.s) + 2)), ph = Math.random() * 6, l = [], n = Math.floor((this.t.fly * p.V * 1.5 - 60) / 7); for (let i = 0; i < n; i++) l.push({ s: p.s + 34 + i * 7, x: H * .9 * Math.sin(ph + i * .37) * Math.min(1, (n - i) / 5), h: 8.6 + 3.0 * Math.sin(i * .29 + 1), got: 0, ph: i * .35, tmp: 1, gold: 1 }); S.pick.push(...l.filter(a => a.s < S.end - 30)); }
   // the globe takes it instead of one of the little ones
   pop() { const G = this.G, p = G.pl, S = G.S, w = S.at(p.s + .4, p.x, p.h + 1); this.globe = 0; this.bu = 0; G.sfx('ice', 1); G.sfx('crackhi', .8, 1.3); G.puffs.burst(w, 46, 11, .13, .9, 3, [0, 0, 2], 1, 1.6); G.puffs.burst(w, 20, 8, .08, .8, 1, [0, 0, 2], 1, 1.4); G.shake(.22); this.hud(); }
   smash(o) { const G = this.G, S = G.S; o.sm = 1; o.off = 1; o.seen = 1; if (o.m) o.m.visible = false; const w = S.at(o.s, o.kind === 'over' || o.kind === 'log' ? G.pl.x : o.x, (o.h0 > 0 ? o.h0 : 0) + .8); G.puffs.burst(w, 24, 13, .8, 1.0, 0, [0, 0, 3], .9, 1); G.puffs.burst(w, 26, 15, .10, 1.0, 1, [0, 0, 5], 1, .8); G.shake(.26); G.sfx('hit', .7, 1.2); G.sfx('crack', .4, 1.4); G.link(1); }
@@ -51,12 +58,12 @@ export class Gifts {
     if (this.trail && p.s > this.trail.e) { const l = this.trail.l; this.trail = null; if (l.every(a => a.got)) { G.nuts(10); G.link(2); G.hud.word('Golden run', 1.0, 'hot'); G.sfx('combo', .8, 1.15); G.puffs.burst(S.at(p.s + 1, p.x, 1.6), 30, 6, .16, .9, 2, [0, 0, 2], 1, .4); } }
     if (t.mag > 0) { t.mag -= dt; for (const a of S.pick) { const d = a.s - p.s; if (a.got || d < -1 || d > 24) continue; a.o ||= [a.s, a.x, a.h]; const k = 4 + 90 / (6 + Math.max(0, d)); a.x = damp(a.x, p.x, k, dt); a.h = damp(a.h, p.h + .9, k, dt); if (d > 0) a.s -= Math.min(d, 9 * dt); } }
     if (t.cane > 0) { t.cane -= dt; p.inv = Math.max(p.inv, .3); if (t.cane <= 0) p.inv = 1.2; else if (!G.scr) for (const o of S.ob.concat(G.ex.ob)) { if (o.sm || (o.off && o.kind !== 'spear') || (o.kind === 'hole')) continue; const d = o.s - p.s; if (d > -1.5 && d < 2.6 + o.d * .5 && Math.abs(o.x - p.x) < o.r + .4 && p.h < o.h1 + .2 && o.h1 > 0) { if (o.m) this.smash(o); } } }
-    if (t.fly > 0 && (G.scr || p.on)) t.fly = 0; if (t.fly > 0) { t.fly -= dt; if (t.fly <= 0) { let ok = 1; for (let q = 6; q < 62; q += 4) if (!S.solid(p.s + q, 0)) ok = 0; if (!ok) t.fly = .05; else { p.soft = 1; p.vh = -2; G.sfx('whoosh', .4, .8); } } }
+    if (t.fly > 0 && (G.scr || p.on)) t.fly = 0; if (t.fly > 0) { t.fly -= dt; if (t.fly <= 0) { let ok = G.wing.rolling ? 0 : 1; for (let q = 6; q < 62; q += 4) if (!S.solid(p.s + q, 0)) ok = 0; if (!ok) t.fly = .05; else { p.soft = 1; p.vh = Math.min(p.vh, -2); p.inv = Math.max(p.inv, 1.6); G.sfx('whoosh', .4, .8); } } }
   }
   hud() { this.G.hud.pow?.(this); }
   step(dt) {      // once a picture
     const G = this.G, S = G.S, p = G.pl, u = this.up, t = this.t, M = new THREE.Matrix4(); if (G.mode === 'play') { for (const k in t) if (t[k] < 0) { t[k] = 0; } this.hud(); }
-    if (u) { u.t += dt; const m = this.m[u.k], w = S.at(u.s, u.x, 1.75 + .16 * Math.sin(G.t * 2.6)), T = S.track.t(u.s), a = Math.atan2(T.y, T.x) + (u.k === 'globe' ? G.t * 1.2 : .75 * Math.sin(G.t * 1.7)), k = 1.18 * smooth(0, .5, u.t), c = TINT[u.k]; m.visible = !G.scr; M.makeRotationZ(a).scale(new V3(k, k, k)).setPosition(w); m.matrix.copy(M); m.matrixWorldNeedsUpdate = true; if (m.visible) { G.glow.add(w, 3.2 + .25 * Math.sin(G.t * 5), c.map(x => x * .16)); G.glow.add(w, 1.5, c.map(x => x * .14)); G.glow.add(S.at(u.s, u.x, .15), 1.6, c.map(x => x * .22)); if (Math.random() < dt * 14) G.puffs.burst(w, 1, 1.2, .07, .9, 2, [0, 0, .8], .8, .9); }
+    if (u) { u.t += dt; const m = this.m[u.k], w = S.at(u.s, u.x, 1.75 + .16 * Math.sin(G.t * 2.6)), T = S.track.t(u.s), a = Math.atan2(T.y, T.x) + (u.k === 'globe' ? G.t * 1.2 : .75 * Math.sin(G.t * 1.7)), near = smooth(-3.6, -.8, u.s - p.s), k = 1.18 * smooth(0, .5, u.t) * near, c = TINT[u.k].map(x => x * near); m.visible = !G.scr; M.makeRotationZ(a).scale(new V3(k, k, k)).setPosition(w); m.matrix.copy(M); m.matrixWorldNeedsUpdate = true; if (m.visible) { G.glow.add(w, 3.2 + .25 * Math.sin(G.t * 5), c.map(x => x * .16)); G.glow.add(w, 1.5, c.map(x => x * .14)); G.glow.add(S.at(u.s, u.x, .15), 1.6, c.map(x => x * .22)); if (Math.random() < dt * 14) G.puffs.burst(w, 1, 1.2, .07, .9, 2, [0, 0, .8], .8, .9); }
       this.glass.visible = u.k === 'globe' && m.visible; if (this.glass.visible) { this.glass.matrix.makeScale(.74 * k, .74 * k, .74 * k).setPosition(w.x, w.y, w.z + .02); this.glass.matrixWorldNeedsUpdate = true; } } else this.glass.visible = false;
     this.bu = damp(this.bu, this.globe ? 1 : 0, 7, dt); const b = this.bub, on = this.globe && this.bu > .02 && G.mode !== 'over' && G.mode !== 'title' && G.mode !== 'end' && !(G.scr && !G.scr.leap); b.visible = false; if (on) { const c = new V3().setFromMatrixPosition(G.mum.g.matrix).add(new V3(0, 0, .85)), T = S.track.t(p.s), f = Math.atan2(T.y, T.x), k = this.bu * (1 + .02 * Math.sin(G.t * 6)); b.matrix.makeRotationZ(f).scale(new V3(2.45 * k, 1.95 * k, 1.85 * k)).setPosition(c); b.matrixWorldNeedsUpdate = true; b.material.uniforms.uW.value = .25 * Math.sin(G.t * 3) + .25; }
     if (t.cane > 0 && G.mode === 'play') { const q = G.mp; for (let i = 0; i < 54; i++) for (const q of [0, Math.PI]) { const a = G.t * 15 - i * .13 + q, w = S.at(p.s - .5 - i * .055, p.x + .72 * Math.sin(a), p.h + .95 + .72 * Math.cos(a)); G.glow.add(w, .15 - i * .0016, (q ? [1.1, .07, .09] : [.85, .85, .95]).map(c => c * ((1 - i / 54) * .55))); } if (Math.random() < dt * 60) G.puffs.burst(q, 1, 3, .10, .6, 2 + (Math.random() < .5 ? 1 : 0), [0, 0, 2], 1, .8); }
