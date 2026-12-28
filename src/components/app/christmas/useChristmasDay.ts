@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { isChristmasDay } from '@/lib/christmas-intro';
+import { isChristmasDay } from '@/lib/christmas-day';
 
 /** Switch in place at local midnight and recheck after a suspended session. */
 export function useChristmasDay(): boolean {
