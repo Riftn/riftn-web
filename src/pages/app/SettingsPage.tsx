@@ -179,7 +179,6 @@ import { DoubleTapReactionSetting } from '@/components/app/settings/DoubleTapRea
 import { ChatTextSizeSetting } from '@/components/app/settings/ChatTextSizeSetting';
 import { setActivityBarHidden, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
 import { ChatOwnBubbleSetting, ChatPeopleColoursSetting, MessagesPillsSetting } from '@/components/app/settings/ChatOwnBubbleSetting';
-import { ChristmasIntroSetting } from '@/components/app/settings/ChristmasIntroSetting';
 import { ChristmasDecorSetting } from '@/components/app/settings/ChristmasDecorSetting';
 import { NavBarColourSetting, NavCentreSetting, NavFivesSetting, NavIconsSetting, NavShrinkSetting } from '@/components/app/settings/NavBarSetting';
 import { ArrivalLookSetting } from '@/components/app/settings/ArrivalLookSetting';
@@ -3107,7 +3106,6 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           <AutoPlayMutedToggle />
           <DataSaverToggle />
           <ShowAnimationsToggle />
-          <ChristmasIntroSetting />
           <ChristmasDecorSetting />
           <WideVideoModeRow />
           <ShortsEnabledToggle />
