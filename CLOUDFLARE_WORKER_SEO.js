@@ -2592,6 +2592,17 @@ async function fetchShareBadgePrice() {
 }
 
 async function supabaseRows(query) {
+  const page = await supabasePage(query, false);
+  return page && page.rows;
+}
+
+/**
+ * The rows of a PostgREST select and how many it matches in all, or null when
+ * PostgREST could not be read. The two differ when the select has a limit, and
+ * when it matches more than the 1,000 rows PostgREST sends at once whatever
+ * the limit says.
+ */
+async function supabasePage(query, counted = true) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 6000);
   try {
@@ -2601,16 +2612,31 @@ async function supabaseRows(query) {
         apikey: SUPABASE_ANON_KEY,
         Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
         Accept: 'application/json',
+        ...(counted ? { Prefer: 'count=exact' } : {}),
       },
     });
-    if (!res.ok) return null;
-    const rows = await res.json();
-    return Array.isArray(rows) ? rows : null;
+    // 416: the offset is past the last row.
+    if (!res.ok && res.status !== 416) return null;
+    const rows = res.ok ? await res.json() : [];
+    if (!Array.isArray(rows)) return null;
+    const total = Number((res.headers.get('Content-Range') || '').split('/')[1] || NaN);
+    return { rows, total: Number.isFinite(total) ? total : rows.length };
   } catch {
     return null;
   } finally {
     clearTimeout(timer);
   }
+}
+
+/** Every row of a select that has no limit of its own, or null when any part of it could not be read. */
+async function supabaseAllRows(query) {
+  const first = await supabasePage(`${query}&limit=1000`);
+  if (!first || !first.rows.length) return first && first.rows;
+  const offsets = [];
+  // One sitemap holds 50,000 addresses.
+  for (let at = first.rows.length; at < Math.min(first.total, 50000); at += first.rows.length) offsets.push(at);
+  const rest = await Promise.all(offsets.map((at) => supabaseRows(`${query}&limit=${first.rows.length}&offset=${at}`)));
+  return rest.includes(null) ? null : first.rows.concat(...rest);
 }
 
 /**
@@ -7779,13 +7805,13 @@ const ENTITY_SITEMAPS = {
   bounties: [{
     // Same rule as the page's own robots (status and deadline), so an open
     // bounty past its deadline is left out as well.
-    query: () => 'work_jobs?status=in.(open,in_progress)&select=job_number,status,deadline,updated_at,cover_image_url&order=job_number.asc&limit=5000',
+    query: () => 'work_jobs?status=in.(open,in_progress)&select=job_number,status,deadline,updated_at,cover_image_url&order=job_number.asc',
     entry: (j) => (isBountyIndexable(j)
       ? { loc: `${APP_URL}/bounty/${j.job_number}`, lastmod: j.updated_at, changefreq: 'daily', priority: '0.6', image: absolutize(j.cover_image_url) }
       : null),
   }],
   communities: [{
-    query: () => 'communities?is_private=eq.false&select=slug,description,member_count,avatar_url,updated_at&order=created_at.asc&limit=5000',
+    query: () => 'communities?is_private=eq.false&select=slug,description,member_count,avatar_url,updated_at&order=created_at.asc,slug.asc',
     entry: (c) => {
       const slug = String(c.slug || '');
       // `join` is the invite-link route, not a community.
@@ -7796,7 +7822,7 @@ const ENTITY_SITEMAPS = {
   }],
   stores: [
     {
-      query: () => 'stores?is_active=eq.true&select=id,name,description,banner_url,avatar_url,updated_at&order=created_at.asc&limit=5000',
+      query: () => 'stores?is_active=eq.true&select=id,name,description,banner_url,avatar_url,updated_at&order=created_at.asc,id.asc',
       entry: (s) => (storeIsIndexable(s)
         ? { loc: `${APP_URL}/stores/${s.id}`, lastmod: s.updated_at, changefreq: 'weekly', priority: '0.5', image: absolutize(s.banner_url || s.avatar_url) }
         : null),
@@ -7804,7 +7830,7 @@ const ENTITY_SITEMAPS = {
     {
       // Items of live stores only. A sold or withdrawn item is noindex on its
       // own page (buildListingHtml), and its store's page is gone with it.
-      query: () => 'store_listings?status=eq.active&select=id,store_id,title,description,status,images,updated_at,stores!inner(is_active)&stores.is_active=eq.true&order=created_at.asc&limit=5000',
+      query: () => 'store_listings?status=eq.active&select=id,store_id,title,description,status,images,updated_at,stores!inner(is_active)&stores.is_active=eq.true&order=created_at.asc,id.asc',
       entry: (l) => (listingIsIndexable(l) ? {
         loc: `${APP_URL}/stores/${l.store_id}?listing=${l.id}`,
         lastmod: l.updated_at,
@@ -7820,24 +7846,24 @@ const ENTITY_SITEMAPS = {
     query: (directory = false) => {
       const now = new Date().toISOString();
       return `community_events?is_private=eq.false&or=${encodeURIComponent(`(starts_at.gte."${now}",ends_at.gte."${now}")`)}`
-        + `&select=event_number,${directory ? 'title' : 'cover_image_url,created_at'}&order=starts_at.asc&limit=${directory ? 30 : 5000}`;
+        + `&select=event_number,${directory ? 'title' : 'cover_image_url,created_at'}&order=starts_at.asc,event_number.asc${directory ? '&limit=30' : ''}`;
     },
     entry: (e) => ({ loc: `${APP_URL}/app/events/${e.event_number}`, lastmod: e.created_at, changefreq: 'daily', priority: '0.5', image: absolutize(e.cover_image_url) }),
   }],
   packs: [{
-    query: () => 'creator_packs?item_count=gt.0&select=slug,cover_url,updated_at&order=created_at.asc&limit=5000',
+    query: () => 'creator_packs?item_count=gt.0&select=slug,cover_url,updated_at&order=created_at.asc,slug.asc',
     entry: (p) => (/^[a-z0-9][a-z0-9_-]{2,47}$/i.test(String(p.slug || ''))
       ? { loc: `${APP_URL}/packs/${String(p.slug).toLowerCase()}`, lastmod: p.updated_at, changefreq: 'weekly', priority: '0.4', image: absolutize(p.cover_url) }
       : null),
   }],
   flows: [{
-    query: () => 'creator_flows?is_public=eq.true&node_count=gt.0&select=id,cover_url,updated_at&order=created_at.asc&limit=5000',
+    query: () => 'creator_flows?is_public=eq.true&node_count=gt.0&select=id,cover_url,updated_at&order=created_at.asc,id.asc',
     entry: (f) => (/^[a-z0-9]{6,32}$/.test(String(f.id || ''))
       ? { loc: `${APP_URL}/creator/flow/${f.id}`, lastmod: f.updated_at, changefreq: 'weekly', priority: '0.4', image: absolutize(f.cover_url) }
       : null),
   }],
   proposals: [{
-    query: () => 'governance_proposals?select=*&order=created_at.asc&limit=5000',
+    query: () => 'governance_proposals?select=*&order=created_at.asc,id.asc',
     entry: (p) => (substantiveLength(`${p.title || ''} ${p.description || ''}`) >= ENTITY_SITEMAP_MIN_TEXT
       ? { loc: `${APP_URL}/app/governance/${p.proposal_number ?? p.id}`, lastmod: p.updated_at, changefreq: 'weekly', priority: '0.5' }
       : null),
@@ -7848,7 +7874,7 @@ const ENTITY_SITEMAPS = {
     // discussed. The sentence-of-text bar let through 786 of them, most a line
     // or two that nobody had answered, and that many thin pages weigh on how
     // the rest of the site is judged. The pages themselves still resolve.
-    query: () => 'feature_requests?status=neq.declined&select=id,title,description,status,image_url,vote_count,comment_count,updated_at&order=created_at.asc&limit=5000',
+    query: () => 'feature_requests?status=neq.declined&is_private=not.is.true&select=id,title,description,status,image_url,vote_count,comment_count,updated_at&order=created_at.asc,id.asc',
     entry: (f) => {
       if (!featureIsIndexable(f)) return null;
       return { loc: `${APP_URL}/build?feature=${f.id}`, lastmod: f.updated_at, changefreq: 'weekly', priority: '0.4', image: absolutizeImage(f.image_url) };
@@ -7906,6 +7932,52 @@ export function directoryListHtml(key, rows, { heading, limit, order } = DIRECTO
   return items.length ? `<section class="dh-list"><h2>${escHtml(heading)}</h2><ul>${items.join('')}</ul></section>` : '';
 }
 
+/**
+ * Every request on the Build board that search may list, in pages of the
+ * board's newest rows: /build?page=1 onwards. The board's own page links to
+ * each of them, so no request is more than a few links from the home page.
+ */
+const BUILD_ARCHIVE_ROWS = 250;
+const buildArchiveUrl = (page) => `${APP_URL}/build?page=${page}`;
+
+function buildArchiveNav(total, current = 0) {
+  const pages = Math.ceil(total / BUILD_ARCHIVE_ROWS);
+  if (!(pages > 0)) return '';
+  const links = Array.from({ length: pages }, (_, i) => i + 1).map((page) => (page === current
+    ? `<li><strong aria-current="page">${page}</strong></li>`
+    : `<li><a data-creator-copy href="${buildArchiveUrl(page)}">${page}</a></li>`));
+  return `<nav aria-label="All requests"><h2>All requests</h2><ul>${links.join('')}</ul></nav>`;
+}
+
+/** One archive page from its rows, or null when there is no such page. Exported for its tests. */
+export function buildArchiveHtml(page, { rows, total }) {
+  const pages = Math.ceil(total / BUILD_ARCHIVE_ROWS);
+  if (page > pages || !rows.length) return null;
+  const listed = rows.filter((row) => String(row.title || '').trim() && featureIsIndexable(row));
+  const day = (row) => new Date(row.created_at).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+  const [from, to] = [day(rows[rows.length - 1]), day(rows[0])];
+  const dates = from === to ? `on ${to}` : `from ${from} to ${to}`;
+  const description = `Ideas and bug reports members posted on Riftn Build ${dates}, with votes, replies and progress. Page ${page} of ${pages}.`;
+  const items = listed.map((row) => {
+    const votes = Number(row.vote_count) || 0;
+    const facts = [String(row.status || 'open').replace(/_/g, ' '), ...(votes > 0 ? [`${votes} ${votes === 1 ? 'vote' : 'votes'}`] : [])];
+    return `<li><a href="${APP_URL}/build?feature=${escHtml(row.id)}">${escHtml(truncate(row.title.replace(/\s+/g, ' ').trim(), 90))}</a> · ${escHtml(facts.join(' · '))}</li>`;
+  });
+  return buildMarketingHtml('build/all', {
+    path: `/build?page=${page}`,
+    og: 'build',
+    title: `All Build requests, page ${page} of ${pages} | Riftn`,
+    description,
+    heading: `All Build requests, page ${page} of ${pages}`,
+    jsonLdType: 'CollectionPage',
+    noindex: !items.length,
+    cta: 'Open Build on Riftn',
+    bodyHtml: `<p>${escHtml(description)} See <a href="${APP_URL}/build">Build</a> for the newest requests and the most wanted ones.</p>
+<section class="dh-list"><ul>${items.join('')}</ul></section>
+${buildArchiveNav(total, page)}`,
+  });
+}
+
 /** Requests filed just before this one, so the older ones stay in reach. */
 async function earlierRequestsHtml(feature) {
   const rows = await supabaseRows(
@@ -7939,7 +8011,7 @@ export function entitySitemapXml(kind, partRows) {
 /** An entity sitemap, or null when any of its selects failed — never a partial one. */
 async function buildEntitySitemap(kind) {
   const parts = ENTITY_SITEMAPS[kind];
-  const partRows = await Promise.all(parts.map((p) => supabaseRows(p.query())));
+  const partRows = await Promise.all(parts.map((p) => supabaseAllRows(p.query())));
   if (partRows.some((rows) => rows === null)) return null;
   return sitemapResponse(entitySitemapXml(kind, partRows));
 }
@@ -8782,10 +8854,13 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
     html = html.replaceAll(`<a href="${APP_URL}/app/features">Features</a>`, `<a href="${APP_URL}/build">Build</a>`);
     const route = canonicalizePath(pathname).replace(/^\/docs\/blog\//, '/guides/');
     let catalogPage = false;
+    // A canonical with a query of its own is one item under the route, such as
+    // a single request on /build. The route's translations are not of it.
+    const itemPage = /<link rel="canonical" href="[^"]*\?/i.test(html);
     if (resp.status === 200) {
       const table = await seoI18nTable(env, request.url);
-      if (table[route]) {
-        catalogPage = true;
+      if (table[route]) catalogPage = true;
+      if (table[route] && !itemPage) {
         const redirect = unservedLocaleRedirect(url, route, table);
         if (redirect) return new Response(null, { status: 301, headers: { Location: redirect } });
         const lang = requestedLocale(url);
@@ -8862,7 +8937,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
       const table = await seoI18nTable(env, request.url);
       const lang = requestedLocale(url);
       const guides = sectionGuidesHtml(route, lang, table);
-      const languages = catalogPage && !NOINDEX_META.test(html)
+      const languages = catalogPage && !itemPage && !NOINDEX_META.test(html)
         ? servedLocales(route, table).filter(code => !table[route][code].readerOnly)
         : [];
       const links = guides + discoveryLinks(route) + languageLinks(route, languages, lang);
@@ -10394,6 +10469,18 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
       }
       return entityMiss(feature);
     }
+    if (url.searchParams.has('page') && !browserPublicDocument) {
+      const page = url.searchParams.get('page');
+      if (!/^[1-9]\d{0,3}$/.test(page)) return redirect301(`${APP_URL}/build`);
+      if (url.searchParams.has('hl')) return redirect301(buildArchiveUrl(page));
+      const archive = await supabasePage(
+        'feature_requests?status=neq.declined&is_private=not.is.true&select=id,title,description,status,vote_count,comment_count,created_at' +
+          `&order=created_at.desc,id.desc&limit=${BUILD_ARCHIVE_ROWS}&offset=${(page - 1) * BUILD_ARCHIVE_ROWS}`,
+      );
+      const html = archive && buildArchiveHtml(Number(page), archive);
+      if (!html) return entityMiss(archive ? null : undefined);
+      return guard(new Response(html, { status: 200, headers: blogHeaders }));
+    }
   }
 
   // Edge-rendered marketing pages — never proxied to the Supabase fn (its
@@ -10423,7 +10510,9 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
       )));
     }
     if (Object.hasOwn(DIRECTORY_LISTS, sectionKey) && !browserPublicDocument) {
-      html = injectBeforeCta(html, directoryListHtml(sectionKey, await supabaseRows(DIRECTORY_LISTS[sectionKey].query)));
+      const list = await supabasePage(DIRECTORY_LISTS[sectionKey].query);
+      html = injectBeforeCta(html, directoryListHtml(sectionKey, list && list.rows) +
+        (sectionKey === 'build' && list ? buildArchiveNav(list.total) : ''));
     }
     // Company pages hang off /jobs, so its bot HTML links to each of them.
     if (sectionKey === 'jobs') {
