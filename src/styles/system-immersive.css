@@ -95,12 +95,18 @@ html[data-theme='system'] :is([data-kit-body], [data-kit-body] [data-feed-swallo
   padding-left: 1rem;
   padding-right: 1rem;
 }
-/* Sections inside a plain wrapper still run edge to edge on phones, like their neighbours. */
-@media (max-width: 767px) {
+/* Sections inside a plain wrapper still run edge to edge on phones and tablets,
+   like their neighbours: up to 767px only, a tablet's lists stood 16px further in
+   than the title above them. */
+@media (max-width: 1023px) {
   html[data-theme='system'] :is([data-kit-body], [data-kit-body] [data-feed-swallow-content]) > div:not([data-kit-section]):not([data-kit-flat-skip]) > [data-kit-section] {
     margin-left: -1rem;
     margin-right: -1rem;
   }
+}
+/* Explore's lists start on the page's own line, not 4px past it. */
+@media (max-width: 1023px) {
+  html[data-theme='system'] [data-explore-list-section]:not(#_) { padding-inline: 0; }
 }
 /* A row that reaches out over the page's side margin has none to reach over here:
    its first chip stood 4px from the screen's edge, 12px left of everything below. */
@@ -108,6 +114,9 @@ html[data-theme='system'] :is([data-kit-body], [data-kit-body] [data-feed-swallo
   margin-left: 0;
   margin-right: 0;
 }
+/* A card's own inner padding would start its words 16px further in than every
+   other section (phones have the same rule in page-kit.css). */
+html[data-theme='system'] [data-kit-section]:not(#_) > [data-card-body]:not(#_) { padding: 0; }
 html[data-theme='system'] [data-kit-section][data-kit-section]:not(#_):not(#_):not(#_) {
   border-bottom: 1px solid var(--system-hairline) !important;
   padding: 1.125rem 1rem !important;

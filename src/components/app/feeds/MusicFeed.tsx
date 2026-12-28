@@ -714,7 +714,8 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
                 })}
               </FadeRow>
             </div>
-            <div className="hidden md:block pt-3 px-1"><FeedViewFilterRow tab="music" /></div>
+            {/* Only the two tabs whose layout it changes: on Talks, Tracks, Radio and Stages it did nothing. */}
+            {(activeSubTab === 'all' || activeSubTab === 'videos') && <div className="hidden md:block pt-3 px-1"><FeedViewFilterRow tab="music" /></div>}
           </motion.div>
         )}
       </AnimatePresence>

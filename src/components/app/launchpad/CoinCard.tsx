@@ -33,7 +33,7 @@ export const CoinCard = walledRow(function CoinCard({ token }: { token: Launchpa
     <Link to={`${base}/${token.id}`}
       className="group block p-4 transition-opacity [@media(hover:hover)]:hover:opacity-80">
       <div className="flex items-start gap-3">
-        <div className="relative h-14 w-14 rounded-xl overflow-hidden border border-white/10 bg-white/5 shrink-0">
+        <div className="relative h-14 w-14 rounded-xl overflow-hidden bg-zinc-800 shrink-0">
           {token.image_url
             ? <img src={fitImage(token.image_url, 56)} alt={token.symbol} className="h-full w-full object-cover" loading="lazy" />
             : <div className="h-full w-full flex items-center justify-center text-white/60 text-lg font-bold">{token.symbol.slice(0,2)}</div>}

@@ -21,4 +21,13 @@ describe('loading shapes', () => {
   it('keep the big cover visible while it waits on the open dark theme', () => {
     expect(readFileSync('src/styles/legacy-open.css', 'utf8')).toContain('.show-hero:not([data-waiting])');
   });
+
+  it('are clear glass on the picture themes, never a milky box that turns clear', () => {
+    const css = readFileSync('src/styles/skeleton.css', 'utf8');
+    const pane = css.slice(css.indexOf('.page-bones > i:is(.p, .c) {', css.indexOf("[data-theme='horror']")));
+    const rule = pane.slice(0, pane.indexOf('}'));
+    expect(rule).toContain('background: transparent');
+    expect(rule).toContain('backdrop-filter: var(--tint-glass-blur');
+    expect(css).not.toContain('--tint-mix');
+  });
 });
