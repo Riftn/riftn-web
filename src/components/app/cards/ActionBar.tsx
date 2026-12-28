@@ -94,8 +94,8 @@ import { TipGemIcon } from './TipGemIcon';
 import { CommentedIcon } from './CommentedIcon';
 import { useViewerCommentedPost } from '@/hooks/use-viewer-commented-post';
 import { subscribePostTipped } from '@/lib/tip-events';
-import { usePostTopGifts, useViewerTippedPost } from '@/hooks/use-post-tip-count';
-import { giftPicture, usePostGift } from '@/lib/post-gift';
+import { biggerGift, usePostTopGift, useViewerTippedPost } from '@/hooks/use-post-tip-count';
+import { usePostGift } from '@/lib/post-gift';
 import {
   Drawer,
   DrawerContent,
@@ -895,10 +895,10 @@ export function ActionBar({
   const tippedPost = useViewerTippedPost(tokenId != null ? String(tokenId) : postId, walletAddress);
   const viewerTipped = tipped || tippedPost;
   const tipPostId = tokenId != null ? String(tokenId) : postId;
-  /** The gift they sent, which took the diamond's place. A live's row keeps its diamond. */
-  const postGift = usePostGift(compact ? null : tipPostId);
-  /** The biggest gifts this post was given, for everyone. Their own already sits in the diamond's place. */
-  const topGifts = usePostTopGifts(compact || tokenId == null ? undefined : String(tokenId)).filter((key) => key !== postGift);
+  /** The gift this viewer sent, and the biggest one from anybody. The bigger takes the diamond's place. A live's row keeps its diamond. */
+  const sentGift = usePostGift(compact ? null : tipPostId);
+  const topGift = usePostTopGift(compact || tokenId == null ? undefined : String(tokenId));
+  const postGift = biggerGift(topGift, sentGift);
   // Lit like a liked thumb once this viewer has commented here.
   const [viewerCommented, commentBurst] = useViewerCommentedPost(tokenId != null ? String(tokenId) : postId, isAuthenticated ? walletAddress : null);
   // Bumps each time this viewer tips this post, replaying the gem's swirl.
@@ -1253,13 +1253,6 @@ export function ActionBar({
               tally beside each one is three more numbers on someone's frame. */}
           {!compact && (
             <span className="text-xs text-zinc-400 relative z-10" style={{ marginLeft: '2.5px' }}>{formatCount(tipCount)}</span>
-          )}
-          {topGifts.length > 0 && (
-            <span data-tip-top-gifts aria-hidden="true" className="relative z-10 ml-1.5 flex items-center">
-              {topGifts.map((key, i) => (
-                <img key={key} src={giftPicture(key)} alt="" draggable={false} decoding="async" className={cn('h-[18px] w-[18px] shrink-0 select-none object-contain', i > 0 && '-ml-1.5')} />
-              ))}
-            </span>
           )}
         </button>
       ) : null}

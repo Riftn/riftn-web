@@ -7,8 +7,8 @@
  * looping but skips the swirl. Reduced motion, or a failed file, gets a filled
  * static gem. `quiet` (the strip under a post) keeps it in the strip's grey:
  * a tipped gem fills in, the way a liked thumb does, and still swirls.
- * With `gift`, the gift this viewer sent sits in the diamond's place and takes a
- * small bounce as it lands.
+ * With `gift`, that gift sits in the diamond's place and takes a small bounce
+ * when this viewer's own lands.
  */
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -36,7 +36,7 @@ interface TipGemIconProps {
   quiet?: boolean;
   /** Keep the burst clear of the count beside the gem. */
   counted?: boolean;
-  /** The gift this viewer sent here, shown instead of the gem. */
+  /** The gift shown instead of the gem. */
   gift?: GiftTierKey;
 }
 
@@ -44,6 +44,7 @@ export function TipGemIcon({ tipped, burstKey = 0, className = 'w-[17px] h-[17px
   const reduceMotion = useReducedMotion();
   const [failed, setFailed] = useState(false);
   if (gift) {
+    // Gift pictures fill their frame, so a wide one drawn any larger touches the count.
     return (
       <motion.span
         key={`${gift}-${burstKey}`}
@@ -54,7 +55,7 @@ export function TipGemIcon({ tipped, burstKey = 0, className = 'w-[17px] h-[17px
         animate={burstKey > 0 && !reduceMotion ? { scale: [1, 1.28, 1] } : {}}
         transition={{ duration: 0.36, ease: [0.25, 0.8, 0.25, 1] }}
       >
-        <img src={giftPicture(gift)} alt="" aria-hidden="true" draggable={false} decoding="async" className="pointer-events-none h-full w-full scale-[1.3] select-none object-contain" />
+        <img src={giftPicture(gift)} alt="" aria-hidden="true" draggable={false} decoding="async" className="pointer-events-none h-full w-full scale-[1.12] select-none object-contain" />
       </motion.span>
     );
   }
