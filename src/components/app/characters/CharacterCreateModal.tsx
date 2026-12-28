@@ -193,7 +193,7 @@ export function CharacterCreateModal({ open, onOpenChange, editing }: Props) {
                   type="button"
                   onClick={() => setVisibility(v)}
                   className={`px-3 py-1.5 rounded-lg text-xs capitalize border transition-colors ${
-                    visibility === v ? 'bg-white/15 border-white/30 text-white' : 'bg-white/5 border-white/10 text-zinc-400'
+                    visibility === v ? 'border-white bg-white text-black' : 'bg-white/5 border-white/10 text-zinc-400'
                   }`}
                 >
                   {v}

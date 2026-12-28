@@ -23,6 +23,7 @@ export function useTabIndicator<T extends string>(
   const previousTab = useRef(activeTab);
   const previousLayout = useRef(layoutShiftKey);
   const [rect, setRect] = useState({ x: 0, y: 0, width: 0, height: 0, ready: false });
+  const measuredRef = useRef(false);
   const shrinkFactor = 1 - shrinkWidthByPercent / 100;
 
 
@@ -34,7 +35,9 @@ export function useTabIndicator<T extends string>(
     const btn = buttonRefs.current[activeTab];
     if (!layer || !btn) return;
 
-    if (getComputedStyle(layer).visibility === 'hidden') return;
+    // A page that loads behind its placeholder is hidden while this first
+    // measures, and nothing measures again when it is shown: take that one.
+    if (measuredRef.current && getComputedStyle(layer).visibility === 'hidden') return;
     const lr = layer.getBoundingClientRect();
     // A cached/hidden row can have zero width but retain its 36px height.
     // Accepting that layout collapses the selection into a bright sliver.
@@ -50,6 +53,7 @@ export function useTabIndicator<T extends string>(
       height: br.height,
       ready: true,
     };
+    measuredRef.current = true;
 
 
     setRect((prev) => (

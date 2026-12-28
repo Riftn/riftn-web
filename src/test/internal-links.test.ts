@@ -7,7 +7,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import worker, { directoryListHtml, stylePrerendered } from '../../CLOUDFLARE_WORKER_SEO.js';
+import worker, { buildArchiveHtml, directoryListHtml, stylePrerendered } from '../../CLOUDFLARE_WORKER_SEO.js';
 import { SECTION_GUIDES } from '../../server/section-guides.js';
 import { guideCompanions, guidesInTopic } from '@/components/blog/guide-companions.js';
 
@@ -29,8 +29,8 @@ const env = {
     },
   },
 };
-async function crawl(path: string) {
-  vi.stubGlobal('fetch', async () => new Response('[]', { headers: { 'Content-Type': 'application/json' } }));
+async function crawl(path: string, rows: unknown[] = [], total = rows.length) {
+  vi.stubGlobal('fetch', async () => new Response(JSON.stringify(rows), { headers: { 'Content-Type': 'application/json', 'Content-Range': `0-0/${total}` } }));
   const response = await worker.fetch(new Request('https://riftn.com' + path, { headers: { 'User-Agent': 'Googlebot', Accept: 'text/html' } }), env, { waitUntil() {} });
   expect(response.status, path).toBe(200);
   return response.text();
@@ -83,6 +83,47 @@ describe('section pages', () => {
     expect(html).toContain('&quot;marks&quot; &amp; more');
     expect(directoryListHtml('communities', [])).toBe('');
     expect(directoryListHtml('communities', null)).toBe('');
+  });
+});
+
+describe('the Build archive', () => {
+  const long = 'A request with enough written about it to stand on its own as a page. '.repeat(8);
+  const request = (id: string, extra = {}) => ({ id, title: `Request ${id}`, description: long, status: 'in_progress', vote_count: 0, created_at: '2026-12-01T10:00:00Z', ...extra });
+  const pagesIn = (html: string) => [...navOf(html, 'All requests').matchAll(/\/build\?page=(\d+)"/g)].map(match => Number(match[1]));
+
+  it('is linked page by page from Build, in every language', async () => {
+    expect(pagesIn(await crawl('/build', [request('a1')], 501))).toEqual([1, 2, 3]);
+    const spanish = await crawl('/build?hl=es', [request('a1')], 501);
+    expect(navOf(spanish, 'All requests')).toContain('Todas las peticiones');
+    expect(pagesIn(spanish)).toEqual([1, 2, 3]);
+  });
+
+  it('lists the requests search may show, and the other pages', async () => {
+    const html = await crawl('/build?page=2', [
+      request('a1', { vote_count: 3 }),
+      request('b2', { description: 'thin' }),
+      request('c3', { title: 'Quote "marks" & more', created_at: '2026-11-28T10:00:00Z' }),
+    ], 501);
+    expect([...html.matchAll(/build\?feature=(\w+)"/g)].map(match => match[1])).toEqual(['a1', 'c3']);
+    expect(html).toContain('in progress · 3 votes');
+    expect(html).toContain('&quot;marks&quot; &amp; more');
+    expect(html).toContain('from November 28, 2026 to December 1, 2026');
+    expect(html).toContain('<link rel="canonical" href="https://riftn.com/build?page=2">');
+    expect(pagesIn(html)).toEqual([1, 3]);
+  });
+
+  it('claims no translations, and neither does a single request', async () => {
+    expect(await crawl('/build')).toContain('hreflang="es"');
+    for (const path of ['/build?page=1', '/build?feature=dd815b2b-1f62', '/build?feature=dd815b2b-1f62&hl=es']) {
+      const html = await crawl(path, [request('dd815b2b-1f62', { author_username: 'mal' })]);
+      expect(html, path).not.toContain('hreflang=');
+      expect(html, path).toContain('<html lang="en"');
+    }
+  });
+
+  it('has no page past the last, and none with nothing to list in search', () => {
+    expect(buildArchiveHtml(4, { rows: [], total: 501 })).toBeNull();
+    expect(buildArchiveHtml(1, { rows: [request('b2', { description: 'thin' })], total: 1 })).toContain('content="noindex, follow"');
   });
 });
 

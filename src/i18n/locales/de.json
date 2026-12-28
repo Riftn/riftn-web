@@ -6740,8 +6740,6 @@
     "title": "Look",
     "hint": "Wird angewendet, bevor dein Video dieses Gerät verlässt — Zuschauer sehen genau das, was du hier siehst.",
     "backgroundBlur": "Hintergrund weichzeichnen",
-    "on": "Ein",
-    "off": "Aus",
     "none": "Aus",
     "soft": "Weich",
     "mono": "Mono",

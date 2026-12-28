@@ -127,8 +127,8 @@ export function SegmentMarkerDrawer({ open, onOpenChange, tokenId, getCurrentTim
                 className={cn(
                   'px-2.5 py-1 rounded-lg text-xs font-medium transition-colors',
                   category === value
-                    ? 'bg-white/20 text-white border border-white/30'
-                    : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700',
+                    ? 'border border-white bg-white text-black'
+                    : 'border border-white/10 bg-white/5 text-zinc-300 hover:bg-white/10',
                 )}
               >
                 {SEGMENT_LABELS[value]}

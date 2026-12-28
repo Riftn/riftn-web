@@ -72,6 +72,7 @@ it('preserves geometry in a cached route and measures its restored layout before
 
 it('ignores an independently hidden tab row even if its dimensions are nonzero', () => {
   render(page(true));
+  resize();
   const before = rect();
   screen.getByTestId('layer').style.visibility = 'hidden';
   buttonWidth = 48;
@@ -106,4 +107,14 @@ it('keeps tracking Minimal tabs outside the feed nav', () => {
   resize();
   view.rerender(<Row tab="images" />);
   expect(frames.size).toBeGreaterThan(0);
+});
+
+it('marks the chosen tab of a page that is still hidden behind its placeholder', () => {
+  function HiddenPage({ shown }: { shown: boolean }) {
+    return <div style={{ visibility: shown ? 'visible' : 'hidden' }}><Row /></div>;
+  }
+  const view = render(<HiddenPage shown={false} />);
+  resize();
+  view.rerender(<HiddenPage shown />);
+  expect(rect()).toMatchObject({ x: 40, width: 90, ready: true });
 });

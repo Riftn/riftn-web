@@ -378,7 +378,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
                       aria-pressed={kind === k}
                       className={cn(
                         'flex-auto flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm transition-colors',
-                        kind === k ? 'border-white/50 bg-white/10 text-white' : 'border-white/10 text-zinc-400 hover:bg-white/5',
+                        kind === k ? 'border-white bg-white text-black' : 'border-white/10 text-zinc-400 hover:bg-white/5',
                       )}
                     >
                       <Icon className="w-4 h-4" />

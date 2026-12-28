@@ -235,7 +235,7 @@ export function TopBuildersCard({ compact = false }: { compact?: boolean } = {})
             <ThemedIcon icon="trophy" alt="" className="h-5 w-5 object-contain" />
             {t('features.topBuilders.title', 'Top builders')}
           </h2>
-          <div className="flex rounded-[10px] bg-white/[0.07] p-0.5" role="group">
+          <div className="flex rounded-[10px] bg-white/[0.07] p-0.5" role="group" data-pill-row>
             {(['month', 'all'] as const).map((p) => (
               <button
                 key={p}

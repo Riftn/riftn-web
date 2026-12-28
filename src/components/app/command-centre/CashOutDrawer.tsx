@@ -120,19 +120,21 @@ export function CashOutDrawer({ open, onOpenChange, config }: CashOutDrawerProps
             </div>
           ) : (
             <>
-              <div className="flex gap-2">
-                {config.networks.map((item) => (
-                  <button
-                    aria-pressed={network === item.id}
-                    key={item.id}
-                    type="button"
-                    onClick={() => setNetwork(item.id)}
-                    className={`flex-1 py-2 rounded-xl text-xs border transition-colors ${network === item.id ? 'bg-white/[0.12] border-white/30 text-white' : 'bg-white/[0.04] border-white/10 text-white/50'}`}
-                  >
-                    {tokenLabel(item.currency)} · {item.label}
-                  </button>
-                ))}
-              </div>
+              {config.networks.length > 1 && (
+                <div className="flex gap-2">
+                  {config.networks.map((item) => (
+                    <button
+                      aria-pressed={network === item.id}
+                      key={item.id}
+                      type="button"
+                      onClick={() => setNetwork(item.id)}
+                      className={`flex-1 py-2 rounded-xl text-xs border transition-colors ${network === item.id ? 'border-white bg-white text-black' : 'bg-white/[0.04] border-white/10 text-white/50'}`}
+                    >
+                      {tokenLabel(item.currency)} · {item.label}
+                    </button>
+                  ))}
+                </div>
+              )}
               <div className="space-y-2">
                 <label className="text-sm text-white/50" htmlFor="cashout-amount">{_copy("copy.615fc853e956", { defaultValue: "Amount (USDC)" })}</label>
                 <Input

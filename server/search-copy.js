@@ -416,6 +416,10 @@ const translatedDescriptions = {
 
 // Prefer complete sentences. If one sentence exceeds the budget, break at
 // a word boundary and keep Unicode characters intact, including emoji.
+// Google shows about this much of a title. The site's name goes first: it
+// shows it above the title anyway.
+const TITLE_SHOWN = 60;
+
 function fit(text, limit, sentenceMin = 0) {
   const value = String(text || '').replace(/\s+/gu, ' ').trim();
   if (value.length <= limit) return value;
@@ -436,8 +440,8 @@ export function searchCopy(route, language, title, description) {
   const locale = (language || 'en').toLowerCase().replace('-', '_');
   const lang = locale.split('_')[0];
   const heading = (Object.hasOwn(titles, route) && Object.hasOwn(titles[route], lang) && titles[route][lang]) || title || '';
-  const bare = heading.replace(/\s+[|–—]\s+Riftn$/iu, '');
-  const shortTitle = fit(Array.from(heading).length > 70 ? bare : heading, 70);
+  const bare = heading.replace(/\s+[|–—]\s+(?:Riftn(?: Blog| Docs)?|Docs(?: de)? Riftn)$/iu, '');
+  const shortTitle = fit(Array.from(heading).length > TITLE_SHOWN ? bare : heading, 70);
   const local = Object.hasOwn(translatedDescriptions, route) ? translatedDescriptions[route] : {};
   let summary = (Object.hasOwn(local, locale) && local[locale]) || (Object.hasOwn(local, lang) && local[lang]) ||
     (lang === 'en' && Object.hasOwn(descriptions, route) && descriptions[route]) || description || '';
@@ -490,7 +494,7 @@ export function profileSearchTitle(handle, displayName = '') {
     ? `${name} (@${user})` : '@' + user;
   const label = Array.from(who).length > 46 ? '@' + user : who;
   const formats = ['Posts, Videos and Live Streams', 'Posts and Videos', 'Posts'];
-  const format = formats.find(text => Array.from(label + ' | ' + text + ' on Riftn').length <= 65);
+  const format = formats.find(text => Array.from(label + ' | ' + text + ' on Riftn').length <= TITLE_SHOWN);
   return fit(format ? label + ' | ' + format + ' on Riftn' : label + ' on Riftn', 70);
 }
 
@@ -525,7 +529,7 @@ export function postSummary(title, summary, id) {
 
 export function requestPreview(name, text, status) {
   const suffix = Array.from(name).length < 23 ? ' | Community Request on Riftn' : ' | Build on Riftn';
-  const title = fit(name, 70 - suffix.length) + suffix;
+  const title = Array.from(name + suffix).length > TITLE_SHOWN ? fit(name, TITLE_SHOWN) : name + suffix;
   const description = withContext(text || name, [
     `This community request is marked ${status} on the Riftn roadmap. Review the proposal, its votes and the discussion on the public board.`,
     `Status on Riftn: ${status}. Review the proposal, community votes and discussion on the requests board.`,

@@ -6703,8 +6703,6 @@
     "title": "Megjelenés",
     "hint": "Még azelőtt érvényesül, hogy a videó elhagyná ezt az eszközt — a nézők pontosan azt látják, amit te itt látsz.",
     "backgroundBlur": "Háttér elmosása",
-    "on": "Be",
-    "off": "Ki",
     "none": "Nincs",
     "soft": "Lágy",
     "mono": "Mono",

@@ -6577,8 +6577,6 @@
     "title": "Aspecte",
     "hint": "S aplica abans que el vídeo surti d aquest dispositiu: els espectadors veuen exactament el que veus aquí.",
     "backgroundBlur": "Difumina el meu fons",
-    "on": "Activat",
-    "off": "Desactivat",
     "none": "Cap",
     "soft": "Suau",
     "mono": "Mono",

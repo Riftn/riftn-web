@@ -55,7 +55,7 @@ export function SlippageSettings({ slippageBps, onSlippageChange }: SlippageSett
                 }}
                 className={`flex-1 text-xs py-1.5 rounded-lg border transition-colors ${
                   slippageBps === p.bps
-                    ? 'bg-white/20 border-white/30 text-white'
+                    ? 'border-white bg-white text-black'
                     : 'bg-white/[0.06] hover:bg-white/[0.12] text-zinc-300 border-white/10'
                 }`}
               >

@@ -188,7 +188,7 @@ export function BadgeDelegationSection() {
                   disabled={!canGrant || grant.isPending}
                   className={`flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm transition-colors disabled:opacity-50 ${
                     selected
-                      ? 'border-white/40 bg-white/[0.14] text-white'
+                      ? 'border-white bg-white text-black'
                       : 'border-white/10 bg-white/[0.04] text-zinc-300'
                   }`}
                 >

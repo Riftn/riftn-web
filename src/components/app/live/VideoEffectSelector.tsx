@@ -9,6 +9,7 @@
  */
 
 import { useTranslation } from 'react-i18next';
+import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import {
   VIDEO_EFFECTS,
@@ -37,7 +38,7 @@ export function VideoEffectSelector({
   return (
     <div className="space-y-2">
       <h3 className="flex items-center gap-2 text-sm font-medium text-white/60">
-        🎨 {t('videoLooks.title')}
+        {t('videoLooks.title')}
       </h3>
 
       <div className="flex flex-wrap gap-1.5">
@@ -49,7 +50,7 @@ export function VideoEffectSelector({
             className={cn(
               'rounded-xl border px-3 py-1.5 text-xs font-medium backdrop-blur-md transition-all',
               activeEffect === look.id
-                ? 'border-white/30 bg-white/20 text-white'
+                ? 'border-white bg-white text-black'
                 : 'border-white/10 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white'
             )}
           >
@@ -59,21 +60,10 @@ export function VideoEffectSelector({
       </div>
 
       {backgroundBlur !== null && (
-        <button
-          onClick={onToggleBackgroundBlur}
-          aria-pressed={backgroundBlur}
-          className={cn(
-            'flex w-full items-center justify-between rounded-xl border px-3 py-2 text-xs font-medium backdrop-blur-md transition-all',
-            backgroundBlur
-              ? 'border-white/30 bg-white/20 text-white'
-              : 'border-white/10 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white'
-          )}
-        >
-          <span>🪟 {t('videoLooks.backgroundBlur')}</span>
-          <span className="text-[11px] text-white/40">
-            {backgroundBlur ? t('videoLooks.on') : t('videoLooks.off')}
-          </span>
-        </button>
+        <label className="flex min-h-9 items-center justify-between gap-3 text-sm text-white">
+          {t('videoLooks.backgroundBlur')}
+          <Switch checked={backgroundBlur} onCheckedChange={onToggleBackgroundBlur} />
+        </label>
       )}
     </div>
   );

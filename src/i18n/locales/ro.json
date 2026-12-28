@@ -6705,8 +6705,6 @@
     "title": "Aspect",
     "hint": "Se aplică înainte ca videoclipul să părăsească acest dispozitiv — spectatorii văd exact ce vezi tu aici.",
     "backgroundBlur": "Estompează-mi fundalul",
-    "on": "Activat",
-    "off": "Dezactivat",
     "none": "Niciunul",
     "soft": "Blând",
     "mono": "Mono",

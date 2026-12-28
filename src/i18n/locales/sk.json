@@ -6794,8 +6794,6 @@
     "title": "Vzhľad",
     "hint": "Použije sa skôr, než video opustí toto zariadenie — diváci vidia presne to, čo vidíte vy.",
     "backgroundBlur": "Rozmazať pozadie",
-    "on": "Zapnuté",
-    "off": "Vypnuté",
     "none": "Žiadny",
     "soft": "Jemný",
     "mono": "Vec",

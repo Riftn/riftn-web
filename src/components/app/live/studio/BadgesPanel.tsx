@@ -140,7 +140,7 @@ export function BadgesPanel() {
                       type="button"
                       aria-pressed={audience === a}
                       onClick={() => setAudience(a)}
-                      className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${audience === a ? 'border-white/60 bg-white/15 text-white' : 'border-zinc-700 bg-zinc-900 text-zinc-300'}`}
+                      className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${audience === a ? 'border-white bg-white text-black' : 'border-white/10 bg-white/5 text-zinc-300'}`}
                     >
                       {t(`liveHype.badges.audience.${a}`)}
                     </button>

@@ -17,10 +17,10 @@ import { LoadFailed } from '@/components/app/LoadFailed';
 
 
 const TABS: Array<{ id: WorkJobType | 'all'; labelKey: string; icon: ThemeIconKey }> = [
-  { id: 'all', labelKey: 'work.tabAll', icon: 'bounties' },
+  { id: 'all', labelKey: 'work.tabAll', icon: 'command' },
   { id: 'shill', labelKey: 'work.typeShillShort', icon: 'messages' },
   { id: 'clipping', labelKey: 'work.tabClipping', icon: 'videos' },
-  { id: 'contract', labelKey: 'work.tabContracts', icon: 'command' },
+  { id: 'contract', labelKey: 'work.tabContracts', icon: 'careers' },
 ];
 
 export default function WorkPage() {

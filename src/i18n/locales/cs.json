@@ -6721,8 +6721,6 @@
     "title": "Vzhled",
     "hint": "Použije se dřív, než video opustí toto zařízení — diváci vidí přesně to, co vidíte vy.",
     "backgroundBlur": "Rozostřit pozadí",
-    "on": "Zapnuto",
-    "off": "Vypnuto",
     "none": "Žádný",
     "soft": "Jemný",
     "mono": "Černobílý",

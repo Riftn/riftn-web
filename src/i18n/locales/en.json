@@ -9862,8 +9862,6 @@
     "title": "Look",
     "hint": "Applied before your video leaves this device. Viewers see exactly what you see here.",
     "backgroundBlur": "Blur my background",
-    "on": "On",
-    "off": "Off",
     "none": "Off",
     "soft": "Soft",
     "mono": "Mono",

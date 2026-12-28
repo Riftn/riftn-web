@@ -954,7 +954,7 @@ function ImportTokenDialog({ open, onOpenChange, chainId: initialChainId, onImpo
                   aria-pressed={chainId === chain.id}
                   onClick={() => { setChainId(chain.id); setTokenInfo(null); }}
                   className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                    chainId === chain.id ? 'bg-white/15 text-white border border-white/20' : 'bg-white/5 text-zinc-400 hover:text-zinc-200 hover:bg-white/10 border border-white/5'
+                    chainId === chain.id ? 'border border-white bg-white text-black' : 'bg-white/5 text-zinc-400 hover:text-zinc-200 hover:bg-white/10 border border-white/5'
                   }`}
                 >
                   <img src={chain.icon} alt={chain.name} className="w-4 h-4 rounded-sm" />
