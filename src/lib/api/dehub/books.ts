@@ -223,22 +223,6 @@ export const booksApi = {
   stats: (id: string) => authed<BookStats>(`/${id}/stats`),
 };
 
-/** Highlights as Markdown, built on the device from the reader's own rows. */
-export function highlightsMarkdown(book: Book, items: Highlight[], chapterTitles: Record<number, string>): string {
-  const lines = [`# ${book.title}`, '', book.byline || book.author.displayName || '', `https://riftn.com/app/book/${book.slug}`, ''];
-  let last = 0;
-  for (const h of items) {
-    if (h.chapterNo !== last) {
-      lines.push('', `## ${chapterTitles[h.chapterNo] || `Chapter ${h.chapterNo}`}`, '');
-      last = h.chapterNo;
-    }
-    lines.push(`> ${h.text.replace(/\n+/g, ' ')}`);
-    if (h.note) lines.push('', h.note);
-    lines.push('');
-  }
-  return lines.join('\n');
-}
-
 /** The server's sentence for a refused request, or null for a network failure. */
 export function bookErrorText(err: unknown): string | null {
   const e = err as { message?: string; httpStatus?: number } | null;

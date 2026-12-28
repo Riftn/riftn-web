@@ -50,7 +50,7 @@ import User from "@/components/ui/cut-icons/profile";
 import Play from "@/components/ui/cut-icons/play";
 import Mic from "@/components/ui/cut-icons/mic";
 
-import type { NavItem, User as UserType, SearchTab } from '@/types/app.types';
+import type { NavItem, SearchTab } from '@/types/app.types';
 
 // Order here is the order the MOBILE menu renders in, top to bottom. The
 // desktop rail lifts Home out and prepends it itself (DesktopSidebar), which
@@ -220,14 +220,6 @@ export const EXPLORE_TABS: SearchTab[] = [
   { icon: Video, get label() { return _translateCopy("copy.c9a9639463c2", { defaultValue: "Videos" }); }, value: 'videos' },
   { icon: Play, get label() { return _translateCopy("copy.6eb00b4b2614", { defaultValue: "Music" }); }, value: 'music' },
   { icon: Radio, get label() { return _translateCopy("copy.b64ac05f17e6", { defaultValue: "Live" }); }, value: 'live' },
-];
-
-export const SUGGESTED_USERS: UserType[] = [
-  { id: '1', name: 'React Team', handle: '@reactjs', verified: false },
-  { id: '2', name: 'TypeScript', handle: '@typescript', verified: false },
-  { id: '3', name: 'Tailwind CSS', handle: '@tailwindcss', verified: false },
-  { id: '4', name: 'Vite.js', handle: '@vitejs', verified: false },
-  { id: '5', name: 'Web3 Builder', handle: '@web3builder', verified: false },
 ];
 
 // ============================================

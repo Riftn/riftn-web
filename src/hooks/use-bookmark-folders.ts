@@ -176,20 +176,6 @@ export function useFolderContainment(tokenId: number | null, enabled: boolean) {
   });
 }
 
-export function useFolderItems(folderId: string) {
-  const { isAuthenticated } = useAuth();
-
-  return useQuery({
-    queryKey: ['folder-items', folderId],
-    queryFn: async ({ pageParam = 1 }) => {
-      const res = await getFolderItems(folderId, pageParam as number, 20);
-      return res.result || [];
-    },
-    enabled: isAuthenticated && !!folderId,
-    staleTime: 2 * 60 * 1000,
-  });
-}
-
 // ─── Public playlists (profile) ────────────────────────────────────────
 
 /**

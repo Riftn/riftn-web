@@ -33,7 +33,6 @@ import Lock from "@/components/ui/cut-icons/privacy";
 import Reply from "@/components/ui/cut-icons/reply";
 
 import ArrowLeft from "@/components/ui/cut-icons/back";
-import Settings from "@/components/ui/cut-icons/settings";
 import Play from "@/components/ui/cut-icons/play";
 import Search from "@/components/ui/cut-icons/search";
 import X from "@/components/ui/cut-icons/close";
@@ -113,7 +112,6 @@ import { NewMemberChip } from '@/components/app/NewMemberChip';
 import { OnlineDot } from '@/components/app/chat/OnlineDot';
 import { LastSeenLine } from '@/components/app/chat/LastSeenLine';
 import { formatAttachmentSize, getAttachmentLabel, isAllowedAttachment } from '@/lib/attachments';
-import { GroupSettingsDrawer } from './GroupSettingsDrawer';
 import { FullscreenImageViewerLazy } from '@/components/app/cards/FullscreenImageViewerLazy';
 import { AppState } from '@/components/app/AppState';
 import { LoadFailed } from '@/components/app/LoadFailed';
@@ -2100,7 +2098,6 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isBlocked, setIsBlocked] = useState(conversation.isBlocked ?? false);
   const [isBlockProcessing, setIsBlockProcessing] = useState(false);
-  const [showGroupSettings, setShowGroupSettings] = useState(false);
   const [showTipDialog, setShowTipDialog] = useState(false);
   const [showPollDialog, setShowPollDialog] = useState(false);
   const [showSearchBar, setShowSearchBar] = useState(false);
@@ -3862,13 +3859,6 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
             <Search className="w-4 h-4 mr-2" />{_copy('messages.searchInChat', { defaultValue: 'Search in chat' })}
           </DropdownMenuItem>
         )}
-        {isGroupChat && (
-          <DropdownMenuItem
-            className="text-zinc-300 focus:text-white focus:bg-zinc-700 cursor-pointer"
-            onClick={() => setShowGroupSettings(true)}
-          >
-            <Settings className="w-4 h-4 mr-2" />{_copy("copy.8e4622c03c80", { defaultValue: "Group settings" })}</DropdownMenuItem>
-        )}
         {options ? (
           <>
             <ChatOptionsDropdownItems
@@ -4404,17 +4394,6 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-
-      {/* Group Settings Drawer */}
-      {isGroupChat && (
-        <GroupSettingsDrawer
-          open={showGroupSettings}
-          onOpenChange={setShowGroupSettings}
-          groupId={conversation.id}
-          onLeft={onBack}
-          onUpdated={() => {}}
-        />
-      )}
 
       <ChatBackgroundEditor
         open={showBackgroundEditor}

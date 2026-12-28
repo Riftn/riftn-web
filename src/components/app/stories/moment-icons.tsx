@@ -37,15 +37,6 @@ export function MomentComment({ className }: P) {
   );
 }
 
-export function MomentShare({ className }: P) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden="true">
-      <path fill="currentColor" d="M3.5 19.5c1.2-5.6 5.2-9.3 10.5-9.6V5.5l7 6.5-7 6.5v-4.4c-4.2-.1-7.6 1.6-10.5 5.4z" />
-      <path fill="currentColor" opacity=".55" d="M14 5.5l7 6.5h-7z" />
-    </svg>
-  );
-}
-
 /** "Share to Moment": a shelf tile (rounded square, like the Moment faces) with a plus. */
 export function MomentAdd({ className }: P) {
   return (

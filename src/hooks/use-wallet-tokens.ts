@@ -3,9 +3,8 @@
  * Prefetches all chains for instant switching.
  */
 
-import { useEffect, useMemo } from 'react';
-import { useLocation } from 'react-router-dom';
-import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/react-query';
+import { useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { useWalletAddresses } from '@/hooks/use-wallet-addresses';
 import { getAllTokenBalances, type WalletToken } from '@/lib/wallet/tokens';
@@ -17,51 +16,6 @@ import { ARC_CHAIN_ID } from '@/lib/chains/arc';
 import { readWalletBalance } from '@/lib/wallet/read-timeout';
 
 const ALL_CHAINS: ChainId[] = [BASE_CHAIN_ID, BNB_CHAIN_ID, ETH_CHAIN_ID, ROBINHOOD_CHAIN_ID, ARC_CHAIN_ID];
-
-export function useWalletTokens(chainId: ChainId = BASE_CHAIN_ID) {
-  const { walletAddress, isAuthenticated } = useAuth();
-  const queryClient = useQueryClient();
-
-  // Prefetch other chains in background on mount
-  useEffect(() => {
-    if (!walletAddress || !isAuthenticated) return;
-    ALL_CHAINS.forEach(cid => {
-      if (cid === chainId) return;
-      queryClient.prefetchQuery({
-        queryKey: ['wallet-tokens', walletAddress.toLowerCase(), cid],
-        queryFn: () => getAllTokenBalances(walletAddress, cid),
-        staleTime: 5 * 60_000,
-      });
-    });
-  }, [walletAddress, isAuthenticated]); // only on mount / auth change
-
-  // Consumers live in persistent pages that never unmount — only poll the
-  // per-token balanceOf RPC batch while a wallet surface is actually shown.
-  const { pathname } = useLocation();
-  const isWalletSurfaceActive =
-    pathname === '/app/wallet' || pathname === '/app/buy' ||
-    pathname === '/app/stake' || pathname === '/stake';
-
-  const { data: rawTokens = [], isLoading, isFetching, refetch } = useQuery<WalletToken[]>({
-    queryKey: ['wallet-tokens', walletAddress?.toLowerCase(), chainId],
-    queryFn: () => getAllTokenBalances(walletAddress!, chainId),
-    enabled: !!walletAddress && isAuthenticated,
-    staleTime: 5 * 60_000,
-    refetchInterval: isWalletSurfaceActive ? 5 * 60_000 : false,
-    refetchOnWindowFocus: false,
-    retry: false,
-    placeholderData: keepPreviousData,
-  });
-
-  // placeholderData: keepPreviousData resolves from this hook's own live
-  // QueryObserver, not from the QueryCache — AuthProvider's queryClient.clear()
-  // on logout doesn't reset it for a still-mounted observer, so the previous
-  // wallet's balances can keep showing until this query key actually changes.
-  // Gate at the return boundary instead of fighting that cache-timing edge case.
-  const tokens = walletAddress && isAuthenticated ? rawTokens : [];
-
-  return { tokens, isLoading, isFetching, refetch };
-}
 
 /**
  * Hook to get tokens across ALL chains (for total balance computation)

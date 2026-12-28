@@ -92,7 +92,6 @@ import { VOICE_PREFERENCE_OPTIONS, type VoicePreferenceKey } from '@/constants/v
 import { ElevenLabsVoicePicker } from '@/components/app/shared/ElevenLabsVoicePicker';
 import { VoiceTrainingDrawer } from '@/components/app/shared/VoiceTrainingDrawer';
 import { CHAT_MODEL_OPTIONS } from '@/constants/chat-models.constants';
-import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useOpenedOnce } from '@/hooks/use-opened-once';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
 import { useQueryClient } from '@tanstack/react-query';
@@ -101,7 +100,6 @@ import { lyricAuthor, readLyrics } from '@/lib/lyric-songs';
 import { getBadgeName } from '@/lib/staking-badges';
 import type { VideoGenerationOptions } from '@/components/app/video/VideoPaywallModal';
 import { AI_TOOL_MODELS, type AiToolCategory } from '@/constants/ai-tools.constants';
-import { AuthPrompt } from '@/components/app/AuthPrompt';
 import { useUserSkills, incrementSkillUsage, type UserSkill } from '@/hooks/use-user-skills';
 import { matchSkill, extractSlashSkill } from '@/lib/skills/matchTriggerPhrases';
 import { SlashSkillDropdown, filterSkills } from '@/components/app/skills/SlashSkillDropdown';
@@ -132,7 +130,6 @@ const PostModal = lazyWithRetry(() => import('@/features/post').then(m => ({ def
 const VideoPaywallModal = lazyWithRetry(() => import('@/components/app/video/VideoPaywallModal').then(m => ({ default: m.VideoPaywallModal })));
 const ImagePaywallModal = lazyWithRetry(() => import('@/components/app/image/ImagePaywallModal').then(m => ({ default: m.ImagePaywallModal })));
 const AiToolPaywallModal = lazyWithRetry(() => import('@/components/app/ai-tools/AiToolPaywallModal').then(m => ({ default: m.AiToolPaywallModal })));
-const OverviewTab = lazyWithRetry(() => import('@/components/app/command-centre').then(m => ({ default: m.OverviewTab })));
 const SwapActionCard = lazyWithRetry(() => import('@/components/app/chat/SwapActionCard').then(m => ({ default: m.SwapActionCard })));
 const imageGenLogger = createLogger('AssistantPage.imageGen');
 
@@ -515,8 +512,6 @@ function AssistantPageForAccount() {
   const [voiceAutoReply, setVoiceAutoReply] = useState(true); // Auto-speak AI replies when using voice
   const [alwaysSpeakReplies, setAlwaysSpeakReplies] = useState(false); // Speak ALL AI replies, not just voice responses
   const [inputGlow, setInputGlow] = useState(false); // Glow effect for input focus hint
-  const [showCommandCentre, setShowCommandCentre] = useState(false); // Toggle between chat and command centre
-  const [showAuthPrompt, setShowAuthPrompt] = useState(false); // Auth prompt for simulation approval
   const [transferPin, setTransferPin] = useState<string | null>(null); // PIN for transfer approval
   const [autoApproveMode, setAutoApproveMode] = useState(false); // Auto-approve transfers without confirmation
   const [showPinModal, setShowPinModal] = useState(false); // PIN setup modal
@@ -2088,7 +2083,7 @@ function AssistantPageForAccount() {
       field.removeEventListener('focus', revealPrompt);
       window.visualViewport?.removeEventListener('resize', revealPrompt);
     };
-  }, [isAuthenticated, isEmptyChat, showCommandCentre, voiceAssistant.isVoiceMode]);
+  }, [isAuthenticated, isEmptyChat, voiceAssistant.isVoiceMode]);
   const toggleVoiceMode = () => {
     if (voiceAssistant.isVoiceMode) voiceAssistant.stopVoiceMode();
     else void voiceAssistant.startVoiceMode();
@@ -2737,13 +2732,7 @@ function AssistantPageForAccount() {
       </Dialog>
 
 
-      {showCommandCentre ? (
-        /* Command Centre View */
-        <ScrollArea className="flex-1 px-4 pb-24 lg:pb-4">
-          <Suspense fallback={<PageRowsLoading rows={5} className="py-3" />}><OverviewTab /></Suspense>
-        </ScrollArea>
-      ) : (
-        showVoiceStage ? (
+      {showVoiceStage ? (
           <div ref={startPanel} className="flex-1 min-h-0 overflow-y-auto scrollbar-hide px-4 pb-24 lg:pb-6">
             <div className="mx-auto flex min-h-full w-full max-w-[640px] flex-col items-center justify-center gap-5 lg:gap-6 py-6">
               <LiquidOrb
@@ -3143,8 +3132,7 @@ function AssistantPageForAccount() {
             </div>
           </div>
         </>
-        )
-      )}
+        )}
 
       {postModalOnce && <Suspense fallback={null}>
         <PostModal
@@ -3365,11 +3353,6 @@ function AssistantPageForAccount() {
         isOpen={!!lightboxImage}
         onClose={() => setLightboxImage(null)}
         downloadable
-      />
-      {/* Auth Prompt for transaction simulation */}
-      <AuthPrompt 
-        isOpen={showAuthPrompt} 
-        onClose={() => setShowAuthPrompt(false)} 
       />
 
       <Dialog open={showPinModal} onOpenChange={(open) => { setShowPinModal(open); if (!open) setPinInput(''); }}>

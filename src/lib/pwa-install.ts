@@ -56,11 +56,6 @@ export function getInstallState(): InstallState {
   return deferred ? 'ready' : 'manual';
 }
 
-export function subscribeInstall(cb: () => void): () => void {
-  listeners.add(cb);
-  return () => listeners.delete(cb);
-}
-
 /** Opens the browser's install dialog. Resolves true when the person accepted. */
 export async function promptInstall(): Promise<boolean> {
   const ev = deferred;

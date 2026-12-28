@@ -291,11 +291,6 @@ function subscribeStageVolume(cb: () => void) {
   return () => stageVolumeSubscribers.delete(cb);
 }
 
-/** Aggregate audio volume level 0-1 from all speakers (live-updating). */
-export function useStageVolumeLevel(): number {
-  return useSyncExternalStore(subscribeStageVolume, () => stageVolumeLevel);
-}
-
 let liveLevelReader: () => number = () => stageVolumeLevel;
 
 // ─── Who is talking ──────────────────────────────────────────────────────────

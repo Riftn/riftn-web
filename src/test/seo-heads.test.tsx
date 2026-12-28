@@ -83,9 +83,6 @@ vi.mock('@/hooks/use-feed-prefetch', () => ({
 vi.mock('@/hooks/use-persisted-feed-filter', () => ({
   clearPersistedFeedFilters: vi.fn(),
 }));
-vi.mock('@/lib/gesture-state', () => ({
-  setTabSwitchTime: vi.fn(),
-}));
 vi.mock('@/hooks/use-bookmarks', () => ({
   useBookmarks: () => ({ bookmarks: [], isLoading: false, totalCount: 0, fetchNextPage: vi.fn(), hasNextPage: false }),
   BookmarkType: {},

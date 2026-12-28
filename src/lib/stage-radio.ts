@@ -249,12 +249,3 @@ export function setStageRadioMonitorLevel(level: number): void {
   if (!monitorGain || !ctx) return;
   monitorGain.gain.setTargetAtTime(Math.max(0, Math.min(1, level)), ctx.currentTime, 0.05);
 }
-
-/** Test seam / teardown for the whole module. Not used in normal operation. */
-export function teardownStageRadio(): void {
-  stopStageRadioStream();
-  closeStageRadioTap();
-  try { sourceNode?.disconnect(); } catch { /* noop */ }
-  try { broadcastGain?.disconnect(); } catch { /* noop */ }
-  try { monitorGain?.disconnect(); } catch { /* noop */ }
-}

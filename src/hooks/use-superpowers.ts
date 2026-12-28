@@ -23,7 +23,6 @@ import { AuthContext } from '@/contexts/AuthContext';
 import {
   bookBoost,
   cancelBoost,
-  fetchBoostSlot,
   fetchBoostQueue,
   fetchFrontRow,
   fetchMyTeamUp,
@@ -225,19 +224,6 @@ export function useDeleteTeamUp() {
 export function useRemoveTeamUpMember() {
   return useTeamUpMutation(({ teamId, address }: { teamId: string; address: string }) =>
     removeTeamUpMember(teamId, address));
-}
-
-export function useBoostSlot(enabled = true) {
-  return useQuery({
-    queryKey: ['superpowers', 'slot'],
-    queryFn: () => fetchBoostSlot(),
-    enabled,
-    staleTime: SLOT_ROTATION_MS,
-    gcTime: SLOT_ROTATION_MS,
-    refetchOnWindowFocus: false,
-    // The feed must not wait on this, and must not break without it.
-    retry: false,
-  });
 }
 
 const stillRunning = (boosts: QueuedBoost[]) => boosts.filter(boost => !(Date.parse(boost.endsAt) <= Date.now()));

@@ -16,7 +16,6 @@ import { supabase } from '@/integrations/supabase/client';
 import {
   assertIdentityPasskey,
   describeThisDevice,
-  isBiometricUnlockAvailable,
   registerIdentityPasskey,
   type CreationOptionsJSON,
   type PasskeyEnrollment,
@@ -39,11 +38,6 @@ export class PasskeyLoginError extends Error {
     this.name = 'PasskeyLoginError';
     this.code = code ?? null;
   }
-}
-
-/** Can this browser offer the fingerprint button at all? */
-export function isPasskeyLoginAvailable(): Promise<boolean> {
-  return isBiometricUnlockAvailable();
 }
 
 async function call<T>(body: Record<string, unknown>): Promise<T> {

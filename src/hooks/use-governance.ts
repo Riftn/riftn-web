@@ -282,20 +282,6 @@ export function useCompletedProposals() {
   });
 }
 
-export function useTotalGovernanceCount() {
-  return useQuery({
-    queryKey: ['governance-proposals-total-count'],
-    queryFn: async () => {
-      const { count, error } = await supabase
-        .from('governance_proposals')
-        .select('*', { count: 'exact', head: true });
-      if (error) throw error;
-      return count ?? 0;
-    },
-    staleTime: 60_000,
-  });
-}
-
 export function useGovernanceUserVotes() {
   const { walletAddress } = useAuth();
   return useQuery({

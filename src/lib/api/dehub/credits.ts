@@ -1,5 +1,4 @@
 import { apiCall } from './core';
-import { translateCopy as _translateCopy } from '@/i18n/copy';
 
 /**
  * Subscription tokens: a dollar balance held by Riftn, shown as tokens at
@@ -30,20 +29,6 @@ export async function getSubscriptionCredits(address?: string | null): Promise<S
     requiresAuth: true,
   });
   return response?.credits ?? null;
-}
-
-/** Where a subscription-token top-up is sent on `chainId`. */
-export async function getSubscriptionCreditTopUpTarget(
-  chainId: number,
-): Promise<{ chainId: number; dhbToken: string; treasuryAddress: string }> {
-  const response = await apiCall<{ topUp?: { chainId: number; dhbToken: string; treasuryAddress: string } }>(
-    `/api/subscription-credits?chainId=${chainId}`,
-    { requiresAuth: true },
-  );
-  if (!response?.topUp?.dhbToken || !response.topUp.treasuryAddress) {
-    throw new Error(_translateCopy("copy.3e8ec7933cc7", { defaultValue: "Top-ups are not available right now. Try again shortly." }));
-  }
-  return response.topUp;
 }
 
 /**

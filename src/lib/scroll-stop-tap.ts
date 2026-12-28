@@ -88,11 +88,6 @@ export function isPageGliding(): boolean {
   return lastScrollAt > lastLiftAt && now - lastScrollAt < MOMENTUM_GAP_MS && glideSpeed > STOP_TAP_SPEED;
 }
 
-/** The touch now down is one that stopped a glide; nothing under it should act. */
-export function isScrollStopTouch(): boolean {
-  return holding;
-}
-
 /**
  * Whether the finger landed on the thing that is gliding. A button fixed over
  * the page (a top bar, a viewer's Back, the bottom nav) does not move with the

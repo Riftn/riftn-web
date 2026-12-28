@@ -42,7 +42,6 @@ import dehubCoin from '@/assets/dehub-coin.png';
 
 import { useProfilePage } from '@/hooks/use-profile-page';
 import { useProfileFollow } from '@/hooks/use-profile-follow';
-import { useUserPins } from '@/hooks/use-pins';
 import { Pin } from 'lucide-react';
 import { PostCard } from '@/components/app/cards/PostCard';
 import { ImageCard } from '@/components/app/cards/ImageCard';
@@ -185,20 +184,6 @@ function PinnedPostItem({ pin }: { pin: any }) {
           },
         }} />
       )}
-    </div>
-  );
-}
-
-function PinnedPostSection({ profileAddress }: { profileAddress: string }) {
-  const { data } = useUserPins(profileAddress);
-  const pins = data?.items || [];
-  if (pins.length === 0) return null;
-
-  return (
-    <div className="space-y-2">
-      {pins.map((pin) => (
-        <PinnedPostItem key={pin.pinId} pin={pin} />
-      ))}
     </div>
   );
 }

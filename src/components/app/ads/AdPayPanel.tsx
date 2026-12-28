@@ -122,7 +122,7 @@ export function AdPayPanel({ suggestedUsd, onCredited, onCancel, cancelLabel, on
         { id: 'tokens', label: t('ads.payTokens', 'Pay in tokens') },
         { id: 'usd', label: t('ads.payUsd', 'Pay in $') },
       ]} />
-      <div className="ads-chips" role="group" aria-label={t('ads.addToBalance', 'Add to your ads')}>
+      <div className="ads-chips ads-amounts" role="group" aria-label={t('ads.addToBalance', 'Add to your ads')}>
         {options.map((amount) => (
           <button key={amount} type="button" aria-pressed={usd === amount} disabled={busy} onClick={() => setUsd(amount)}>
             {payWith === 'tokens' ? whole(amount * TOKENS_PER_USD) : `$${amount}`}
