@@ -1,4 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { clockTime } from '@/lib/day-time';
+import { shortDayTime } from '@/lib/short-date';
 import { DHB_SALES_PAUSED } from '@/lib/dhb-sales';
 import { TokenComingSoonPage } from '@/components/app/token-launch/TokenComingSoonPage';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -47,8 +49,8 @@ const decimalInput = (value: string) => value.replace(',', '.').trim();
 const numeric = <T extends object>(row: T, keys: (keyof T)[]) => { for (const k of keys) (row as Record<string, unknown>)[k as string] = Number(row[k]); return row; };
 function formatWhen(iso: string) {
   const date = new Date(iso);
-  if (date.toDateString() === new Date().toDateString()) return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  return date.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  if (date.toDateString() === new Date().toDateString()) return clockTime(date);
+  return shortDayTime(date);
 }
 /** Cut a decimal string to what the token can hold, so parseUnits never throws on precision. */
 const clampDecimals = (value: string, decimals: number) => { const [whole, fraction = ''] = value.split('.'); return fraction ? `${whole}.${fraction.slice(0, decimals)}` : whole; };

@@ -75,6 +75,18 @@ export default function MyFilesPage() {
     ro.observe(el);
     mainObserver.current = ro;
   }, []);
+  // Rail, list and details need about 1000px together. With the chat column
+  // open there is less, so details open over the page as they do on a phone.
+  const [tight, setTight] = useState(false);
+  const paneObserver = useRef<ResizeObserver | null>(null);
+  const measurePane = useCallback((el: HTMLElement | null) => {
+    paneObserver.current?.disconnect();
+    paneObserver.current = null;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([entry]) => setTight(entry.contentRect.width < 1000));
+    ro.observe(el);
+    paneObserver.current = ro;
+  }, []);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [selectMode, setSelectMode] = useState(false);
   const [focus, setFocus] = useState<DriveFile | null>(null);
@@ -239,6 +251,7 @@ export default function MyFilesPage() {
     } catch (err) { toast.error(errorText(tx, err)); }
   };
 
+  const closeDetails = () => { setInfoOpen(false); if (!phone) setFocus(null); };
   const openFile = (file: DriveFile) => {
     if (selectMode) { toggle(file.id); return; }
     setFocus(file);
@@ -340,7 +353,7 @@ export default function MyFilesPage() {
     <BarButton icon={<CheckCheck className="h-[18px] w-[18px]" />} label={tx('selectAll')} onClick={selectAll} />
   ) : null;
   const selectionBar = selected.size || selectMode ? (
-    <div data-files-selection className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-40 mx-auto flex max-w-md items-center justify-around rounded-xl p-1.5 lg:static lg:mx-0 lg:mb-3 lg:max-w-none lg:justify-start lg:gap-1" data-glass-menu="" style={CHIP}>
+    <div data-files-selection className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-40 mx-auto flex max-w-md items-center justify-around rounded-xl p-1.5 lg:static lg:flex-wrap lg:mx-0 lg:mb-3 lg:max-w-none lg:justify-start lg:gap-1" data-glass-menu="" style={CHIP}>
       {selectAllButton}
       {!selected.size ? null : filter === 'trash' ? (
         <>
@@ -367,7 +380,7 @@ export default function MyFilesPage() {
   const folderCards = folders.length ? (
     <section data-files-folders className="mt-5">
       <h2 className="mb-2 text-[13px] font-semibold text-zinc-400">{tx('folders')}</h2>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3">
         {folders.map((f) => (
           <div key={f.id} className="relative">
           <button
@@ -420,7 +433,7 @@ export default function MyFilesPage() {
         </span>
       </div>
       {layout === 'grid' ? (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3">
           {files.map((f) => (
             <button key={f.id} type="button" onClick={() => openFile(f)} {...longPress(() => { setSelectMode(true); toggle(f.id); })} data-selected={selected.has(f.id) ? 'true' : undefined} className={cn('flex flex-col gap-3 rounded-xl p-3 text-left', selected.has(f.id) && 'ring-2 ring-white/70')} style={CHIP}>
               <FileBadge file={f} size={64} thumb />
@@ -442,7 +455,7 @@ export default function MyFilesPage() {
                     <span className="block truncate text-[15px] font-semibold text-white">{f.name}</span>
                     <span className="mt-0.5 flex items-center gap-1 text-[12.5px] text-zinc-400">
                       {f.shared ? <Link2 className="h-3 w-3 shrink-0" /> : <Lock className="h-3 w-3 shrink-0" />}
-                      {formatBytes(f.size)} · {when(filter === 'trash' ? f.trashedAt : f.createdAt)}
+                      <span className="truncate">{formatBytes(f.size)} · {when(filter === 'trash' ? f.trashedAt : f.createdAt)}</span>
                       {f.starred ? <Star className="h-3 w-3 shrink-0 fill-current" /> : null}
                     </span>
                   </span>
@@ -586,16 +599,16 @@ export default function MyFilesPage() {
 
       <SpaceSheet open={fullOpen} onOpenChange={setFullOpen} summary={summary} onOpenFile={(f) => { setFullOpen(false); setFocus(f); if (phone) setInfoOpen(true); }} />
 
-      {phone ? (
-        <FilesSheet open={infoOpen && !!focus} onOpenChange={(o) => { setInfoOpen(o); if (!o) setFocus(null); }} title={focus?.name || ''}>
+      {phone || tight ? (
+        <FilesSheet open={(infoOpen || !phone) && !!focus} onOpenChange={(o) => { setInfoOpen(o); if (!o) setFocus(null); }} title={focus?.name || ''}>
           {focus ? (
             <FileDetails
               file={focus}
               info={focusInfo}
-              onShare={() => { setInfoOpen(false); setShareTarget({ kind: 'file', id: focus.id, name: focus.name }); }}
+              onShare={() => { closeDetails(); setShareTarget({ kind: 'file', id: focus.id, name: focus.name }); }}
               onDownload={() => download(focus)}
               onStar={async () => { await driveApi.updateFile(focus.id, { starred: !focus.starred }); setFocus({ ...focus, starred: !focus.starred }); void load(); }}
-              onRename={() => { setInfoOpen(false); setRenameTarget({ kind: 'file', id: focus.id, name: focus.name }); }}
+              onRename={() => { closeDetails(); setRenameTarget({ kind: 'file', id: focus.id, name: focus.name }); }}
               onTrash={() => askDelete([focus.id], [])}
             />
           ) : null}
@@ -692,7 +705,7 @@ export default function MyFilesPage() {
       {hiddenInputs}
       {header}
       <div className="px-3 pb-24 pt-3">
-      <div data-scene-pane className="mx-auto flex w-full gap-6">
+      <div ref={measurePane} data-scene-pane className="mx-auto flex w-full gap-6">
         <aside data-files-rail className="flex w-[240px] shrink-0 flex-col gap-4">
           <button type="button" data-kit-button="primary" className="flex items-center justify-center gap-2" onClick={() => (full ? setFullOpen(true) : fileInput.current?.click())}><Upload className="h-4 w-4" />{tx('upload')}</button>
           <button type="button" data-kit-button="quiet" className="flex items-center justify-center gap-2" onClick={() => setFolderOpen(true)}><FolderPlus className="h-4 w-4" />{tx('newFolder')}</button>
@@ -741,9 +754,9 @@ export default function MyFilesPage() {
                       <tr key={f.id} data-selected={selected.has(f.id) || focus?.id === f.id ? 'true' : undefined} onClick={() => setFocus(f)} onDoubleClick={() => download(f)} className={cn('cursor-default border-b text-[14px]', focus?.id === f.id && '[&>td]:bg-white/[0.04]')} style={HAIRLINE}>
                         <td className="py-2.5"><Tick on={selected.has(f.id)} onClick={(e) => { e?.stopPropagation(); setSelectMode(true); toggle(f.id); }} /></td>
                         <td className="py-2.5"><span className="flex min-w-0 items-center gap-3"><FileBadge file={f} size={36} thumb /><span className="truncate font-semibold text-white">{f.name}</span>{f.starred ? <Star className="h-3.5 w-3.5 shrink-0 fill-current text-zinc-400" /> : null}</span></td>
-                        <td className="py-2.5 text-zinc-400"><span className="flex items-center gap-1.5">{f.shared ? <><Link2 className="h-3.5 w-3.5" />{tx('whoShared')}</> : <><Lock className="h-3.5 w-3.5" />{tx('whoOnlyMe')}</>}</span></td>
-                        <td className="py-2.5 text-zinc-400">{formatBytes(f.size)}</td>
-                        <td className="py-2.5 text-zinc-400">{when(filter === 'trash' ? f.trashedAt : f.updatedAt)}</td>
+                        <td className="truncate py-2.5 text-zinc-400"><span className="flex items-center gap-1.5">{f.shared ? <><Link2 className="h-3.5 w-3.5" />{tx('whoShared')}</> : <><Lock className="h-3.5 w-3.5" />{tx('whoOnlyMe')}</>}</span></td>
+                        <td className="truncate py-2.5 text-zinc-400">{formatBytes(f.size)}</td>
+                        <td className="truncate py-2.5 text-zinc-400">{when(filter === 'trash' ? f.trashedAt : f.updatedAt)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -756,7 +769,7 @@ export default function MyFilesPage() {
 
         {/* Only while a file is picked: an empty 320px column squeezed the
             list into a sliver whenever the chat column was open too. */}
-        {focus ? (
+        {focus && !tight ? (
         <aside data-files-details className="w-[300px] shrink-0">
             <div className="sticky top-24">
               <h2 className="mb-3 truncate text-[17px] font-semibold text-white">{focus.name}</h2>
@@ -841,7 +854,7 @@ function Tick({ on, onClick }: { on: boolean; onClick: (e?: ReactMouseEvent) => 
 
 function BarButton({ icon, label, onClick, danger }: { icon: ReactNode; label: string; onClick: () => void; danger?: boolean }) {
   return (
-    <button type="button" onClick={onClick} className={cn('flex min-w-[60px] flex-col items-center gap-1 rounded-lg px-2 py-1.5 text-[12px] font-medium lg:flex-row lg:gap-2 lg:px-3 lg:text-[13px]', danger ? 'text-rose-300' : 'text-white')}>
+    <button type="button" onClick={onClick} className={cn('flex min-w-[60px] flex-col items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1.5 text-[12px] font-medium lg:flex-row lg:gap-2 lg:px-3 lg:text-[13px]', danger ? 'text-rose-300' : 'text-white')}>
       {icon}{label}
     </button>
   );

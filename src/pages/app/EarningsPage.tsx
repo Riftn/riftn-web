@@ -14,6 +14,7 @@
  * Personal, so it is noindex; the share card is the Stats one.
  */
 import { Fragment, useMemo, useRef, useState } from 'react';
+import { shortDayTime } from '@/lib/short-date';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { EarningsComparison } from '@/components/app/command-centre/EarningsComparison';
 import { EngagementChart } from '@/components/app/command-centre/EngagementChart';
@@ -508,10 +509,7 @@ function TxRow({ tx }: { tx: EarningsTx }) {
   const what = aff
     ? [affiliateMove(t, aff), aff.post?.name].filter(Boolean).join(' · ')
     : [tx.post?.name || tx.note, who].filter(Boolean).join(' · ');
-  let when = tx.at;
-  try {
-    when = new Date(tx.at).toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-  } catch { /* keep ISO */ }
+  const when = shortDayTime(tx.at) || tx.at;
   return (
     <li className="border-t border-white/10 first:border-t-0">
       <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left">

@@ -186,7 +186,7 @@ export default function JackpotPage() {
   const drawDate = useMemo(() => {
     if (!data?.drawAt) return '';
     try {
-      return new Date(data.drawAt).toLocaleString(lang, { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris', timeZoneName: 'short' });
+      return new Date(data.drawAt).toLocaleString(lang, { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'Europe/Paris', timeZoneName: 'short' });
     } catch {
       return new Date(data.drawAt).toUTCString();
     }

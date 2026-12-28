@@ -1,4 +1,5 @@
 import { LiveDot } from '@/components/app/live/LiveDot';
+import { dayAt } from '@/lib/day-time';
 import { fetchStageRecordings, hasStageRecording, searchStageRecordings } from '@/lib/stage-recordings';
 import { walledRow } from '@/components/ErrorBoundary';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -256,7 +257,7 @@ function UpcomingStagePanel({ space }: { space: AudioSpace }) {
       <div className="p-3 space-y-1">
         <p className="text-zinc-400 text-[11px] font-medium">
           {_copy('music.upcoming', { defaultValue: 'Upcoming' })}
-          {when && ` · ${when.toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`}
+          {when && ` · ${dayAt(when)}`}
           {countdown && ` · ${_copy('whenSheet.startsIn', { defaultValue: 'Starts in {{time}}', time: countdown })}`}
         </p>
         <h4 className="text-white font-semibold text-sm line-clamp-2">{space.title}</h4>

@@ -148,7 +148,7 @@ function UnifiedRow({ asset, rank, onClick }: { asset: UnifiedAsset; rank: numbe
         <div className="flex items-center gap-2 min-w-0">
           {asset.logoElement}
           <span className="text-white font-medium text-sm truncate">{asset.name}</span>
-          <span className="text-zinc-500 text-xs">{asset.symbol}</span>
+          {asset.symbol.toLowerCase() !== asset.name.toLowerCase() && <span className="text-zinc-500 text-xs">{asset.symbol}</span>}
         </div>
       </td>
       <td className="py-3 px-3 text-right text-zinc-300 text-sm tabular-nums">{formatLargeNumber(asset.marketCap)}</td>
@@ -275,7 +275,7 @@ export default function Top100CryptosPage() {
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center [&>*]:!h-9 [&>*]:!w-9">{asset.logoElement}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[15px] font-semibold leading-tight text-white">{asset.name}</span>
-                  <span className="mt-0.5 block truncate text-[12.5px] text-zinc-500">{asset.symbol} · {formatLargeNumber(asset.marketCap)}</span>
+                  <span className="mt-0.5 block truncate text-[12.5px] text-zinc-500">{asset.symbol.toLowerCase() !== asset.name.toLowerCase() && `${asset.symbol} · `}{formatLargeNumber(asset.marketCap)}</span>
                 </span>
                 <span className="shrink-0 text-right">
                   <span className="block text-[14px] font-semibold tabular-nums text-white">{formatPrice(asset.price)}</span>

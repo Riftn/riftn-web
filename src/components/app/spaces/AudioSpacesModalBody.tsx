@@ -571,7 +571,7 @@ export function AudioSpacesModalBody() {
                               </span>
                               {space.ended_at && (
                                 <span>
-                                  {formatRelativeTime(space.ended_at, i18n.language, 'short')}
+                                  {formatRelativeTime(space.ended_at, i18n.language)}
                                 </span>
                               )}
                               <span className="flex items-center gap-1">
@@ -1037,7 +1037,7 @@ export function AudioSpacesModalBody() {
                         · {_copy("copy.0a9693fcf6bc", { defaultValue: "{{value1}} going", value1: waitingTotal })}</span>
                     )}
                   </h3>
-                  <div className="flex flex-wrap gap-3 max-h-64 overflow-y-auto overscroll-contain">
+                  <div className="-m-1.5 flex max-h-64 flex-wrap gap-3 overflow-y-auto overscroll-contain p-1.5">
                     {listeners.slice(0, MAX_LISTENER_FACES).map((listener) => (
                       <ListenerItem
                         key={listener.id}
@@ -1123,7 +1123,7 @@ export function AudioSpacesModalBody() {
 
         {/* Anchored Controls Bar — outside ScrollArea */}
         {currentSpace && (
-          <div className="relative z-20 shrink-0 p-3 bg-black/40 backdrop-blur-[24px]">
+          <div className="relative z-20 shrink-0 p-3 has-[[data-stage-reaction-strip]]:pt-20 bg-black/40 backdrop-blur-[24px]">
             {/* The hand key alone never said it worked. This stays for as long
                 as the hand is up. */}
             {myRole === 'listener' && hasRaisedHand && (

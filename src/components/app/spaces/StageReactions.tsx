@@ -147,9 +147,10 @@ export function StageReactions({ spaceId, onAvatarReaction }: StageReactionsProp
         </div>
       )}
 
-      {/* The emoji strip, straight above the control bar it opens from. */}
+      {/* The emoji strip, on top of the control bar it opens from. The bar grows
+          to hold it, so it never lies over the chat box. */}
       {open && (
-        <div className="absolute bottom-full inset-x-0 z-10 px-3 pb-2">
+        <div className="absolute inset-x-0 top-0 z-10 px-3 pt-2">
           <div data-stage-reaction-strip className="mx-auto flex max-w-2xl items-center gap-2 overflow-x-auto rounded-xl border border-white/10 bg-black/90 p-2 backdrop-blur-[24px] [scrollbar-width:none]">
             {STAGE_REACTIONS.map(r => (
               <button

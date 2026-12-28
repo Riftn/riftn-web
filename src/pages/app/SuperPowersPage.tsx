@@ -51,7 +51,7 @@ import type { SuperPowerInfo } from '@/lib/api/dehub/superpowers';
 import { TeamUpDrawer } from '@/components/app/TeamUpDrawer';
 import { LiveGiftBuyDrawer } from '@/components/app/live/LiveGiftBuyDrawer';
 import { LoadFailed } from '@/components/app/LoadFailed';
-import { shortDay } from '@/lib/short-date';
+import { shortDay, shortDayTime } from '@/lib/short-date';
 
 /** Chrome type, the brand's one accent. */
 const CHROME_TEXT = cn(
@@ -444,12 +444,7 @@ export default function SuperPowersPage() {
                         <p className="text-sm text-white truncate">{subject}</p>
                       )}
                       <p className="text-[11px] text-zinc-500 mt-0.5">
-                        {new Date(booking.startsAt).toLocaleString(undefined, {
-                          day: 'numeric',
-                          month: 'short',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
+                        {shortDayTime(booking.startsAt)}
                       </p>
                     </div>
                     <div className="text-right shrink-0">

@@ -83,7 +83,7 @@ export function CommunitySidePanel({ community, members, card, onOpenEvents, onO
   const when = next ? new Date(next.starts_at) : null;
   const month = when?.toLocaleDateString(i18n.language, { month: 'short' });
   const day = when?.getDate();
-  const time = when?.toLocaleString(i18n.language, { weekday: 'short', hour: '2-digit', minute: '2-digit' });
+  const time = when?.toLocaleString(i18n.language, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
 
   return (
     <aside data-community-side-panel className="flex min-h-0 w-[340px] shrink-0 flex-col overflow-y-auto border-l border-white/[0.08]">

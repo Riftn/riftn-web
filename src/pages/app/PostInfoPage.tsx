@@ -551,7 +551,7 @@ export default function PostInfoPage() {
             {created && (
               <div className="border-t border-white/10 pt-4">
                 <h2 className="text-sm font-medium text-white/60 mb-2">{t('postInfo.mintedOn')}</h2>
-                <p className="text-white font-medium">{formatPostDate(created, i18n.language, { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' })}</p>
+                <p className="text-white font-medium">{formatPostDate(created, i18n.language, { year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })}</p>
               </div>
             )}
 

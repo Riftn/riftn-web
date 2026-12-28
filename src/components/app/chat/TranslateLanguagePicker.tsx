@@ -101,7 +101,7 @@ export function TranslateLanguagePicker({ readerLang, current, extra, onPick, in
                     <span data-translate-muted className="block truncate text-[12px] leading-tight">
                       {baseLanguage(lang.code) === mine && lang.code === readerLang
                         ? t('dmTranslateTo.yours', { defaultValue: 'Your language' })
-                        : lang.nativeName}
+                        : lang.nativeName !== lang.name && lang.nativeName}
                     </span>
                   </span>
                 </button>

@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { shortDayTime } from '@/lib/short-date';
 import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -79,7 +80,7 @@ export function AgentWelcomePanel({ agentName }: { agentName: string }) {
       {log.data?.length === 0 && <p className="text-sm text-white/60">{t('agents.welcome.empty')}</p>}
       <ul className="space-y-1">
         {log.data?.map(entry => <li key={`${entry.kind}-${entry.target.address}`} className="text-sm break-words">
-          <span className="text-white/60">{new Date(entry.at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })} · </span>
+          <span className="text-white/60">{shortDayTime(entry.at)} · </span>
           {t(`agents.welcome.${entry.status === 'done' ? entry.kind === 'follow' ? 'followed' : 'messaged' : entry.status}`)}{' '}
           {entry.target.username
             ? <Link to={profilePath(encodeURIComponent(entry.target.username))} className="hover:underline">@{entry.target.username}</Link>

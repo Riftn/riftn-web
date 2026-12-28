@@ -76,9 +76,9 @@ export function FilesSheet({ open, onOpenChange, title, subtitle, drawer = false
   }
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-files-sheet overlayClassName={front ? FRONT : undefined} className={cn('max-w-[440px]', front && FRONT)}>
+      <DialogContent data-files-sheet overlayClassName={front ? FRONT : undefined} className={cn('max-w-[440px] grid-cols-[minmax(0,1fr)]', front && FRONT)}>
         <DialogHeader>
-          <DialogTitle className="truncate text-white">{title}</DialogTitle>
+          <DialogTitle className="line-clamp-2 break-words pr-8 text-white">{title}</DialogTitle>
           {subtitle ? <p className="mt-1 text-[13px] leading-snug text-zinc-400">{subtitle}</p> : null}
         </DialogHeader>
         <div className="max-h-[70vh] overflow-y-auto">{children}</div>
