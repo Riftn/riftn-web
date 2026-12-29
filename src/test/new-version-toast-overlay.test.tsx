@@ -29,8 +29,9 @@ describe('update notice and modal ownership', () => {
 
   it('queues while a menu is open, hides on reopen, and honours user dismissal', async () => {
     state.open = true;
+    state.translate.mockResolvedValue({ data: {} });
     const view = render(<NewVersionToast />);
-    act(() => state.notify?.({ version: 'new' }));
+    await act(async () => state.notify?.({ version: 'new', note: 'Changes' }));
     expect(state.message).not.toHaveBeenCalled();
     state.open = false;
     view.rerender(<NewVersionToast />);
@@ -47,6 +48,13 @@ describe('update notice and modal ownership', () => {
     expect(state.message).toHaveBeenCalledTimes(2);
     view.unmount();
     expect(state.stop).toHaveBeenCalledOnce();
+  });
+
+  it('stays quiet for a release with nothing to name', async () => {
+    const view = render(<NewVersionToast />);
+    await act(async () => state.notify?.({ id: 'new', note: '' }));
+    expect(state.message).not.toHaveBeenCalled();
+    view.unmount();
   });
 
   it('does not bypass a newly opened menu when translation finishes', async () => {

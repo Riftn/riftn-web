@@ -45,3 +45,9 @@ it('leaves out the games the app has no screen for', () => {
   render(page());
   expect(screen.getByTestId('street').textContent).toBe('faultline');
 });
+
+it('shows a newer game to an app that says it can open it', () => {
+  answer.now = { places: [game('faultline'), game('smashed'), game('barca')], pending: false };
+  render(page('&opens=smashed'));
+  expect(screen.getByTestId('street').textContent).toBe('faultline,smashed');
+});
