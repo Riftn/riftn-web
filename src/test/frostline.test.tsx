@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
 import ArcadeList from '@/components/app/arcade/ArcadeList';
@@ -12,9 +12,11 @@ vi.mock('@/lib/api/dehub/users', () => ({ getAccountSummariesByUsernames: async 
 vi.mock('@/lib/builder/arcade', () => ({ fetchArcadeBuilds: async () => [] }));
 vi.mock('@/hooks/use-wallet-profiles', () => ({ useWalletProfiles: () => ({}) }));
 vi.mock('@/components/app/arcade/ArcadeLeaderboard', () => ({ ArcadeLeaderboard: () => null }));
+let street: StreetEvents;
 vi.mock('@/components/app/arcade/street/world', () => ({
   openStreet: (_host: unknown, _places: unknown, _start: number, _still: boolean, events: StreetEvents) => {
-    events.at(0);
+    street = events;
+    events.at(0, false);
     events.ready({});
     return { enter: () => events.enter(0), close: vi.fn(), repaint: vi.fn(), hold: vi.fn() };
   },
@@ -40,8 +42,13 @@ it('opens Frostline in a separate tab from the list and the street', async () =>
     expect(link?.getAttribute('href')).toBe(url);
     expect(link?.getAttribute('target')).toBe('_blank');
     expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
+    await waitFor(() => expect(street).toBeDefined());
+    expect(document.querySelector('[data-street-play]')).toBeNull();
+    act(() => street.at(0, true));
     fireEvent.click(document.querySelector('[data-street-play]')!);
     expect(open).toHaveBeenCalledWith(url, '_blank', 'noopener,noreferrer');
+    act(() => street.at(0, false));
+    expect(document.querySelector('[data-street-play]')).toBeNull();
   } finally {
     open.mockRestore();
   }

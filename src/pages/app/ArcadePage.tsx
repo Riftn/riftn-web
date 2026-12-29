@@ -44,7 +44,11 @@ export default function ArcadePage() {
   const [flat, setFlat] = useState(() => !can3D());
   const asked = searchParams.get('view');
   const list = flat || asked === 'list' || (asked !== 'street' && prefersList());
-  const show = (view: 'list' | 'street') => { preferList(view === 'list'); change('view', view === 'list' ? 'list' : null); };
+  const show = (view: 'list' | 'street') => {
+    if (view === 'street') setFlat(false);
+    preferList(view === 'list');
+    change('view', view === 'list' ? 'list' : null);
+  };
 
   return (
     <div className="min-h-screen">
@@ -83,7 +87,7 @@ export default function ArcadePage() {
             actions={<Suspense fallback={null}><MakeGame onSubmit={() => change('submit', '1')} /></Suspense>}
           />
           <PageBody className="mx-auto max-w-6xl">
-            {!flat && <Button type="button" variant="secondary" className="mb-4 min-h-11" onClick={() => show('street')}>{t('arcade.walkStreet', 'Walk the street')}</Button>}
+            {can3D() && <Button type="button" variant="secondary" className="mb-4 min-h-11" onClick={() => show('street')}>{t('arcade.walkStreet', 'Walk the street')}</Button>}
             <Suspense fallback={<ArcadeListLoading />}><ArcadeList places={places} pending={pending} failed={failed} wallet={wallet} /></Suspense>
           </PageBody>
         </>

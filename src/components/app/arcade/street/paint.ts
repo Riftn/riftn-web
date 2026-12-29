@@ -214,11 +214,12 @@ export function hallDoors() {
 export function homeward(width: number) {
   const height = width * 9 / 16, canvas = document.createElement('canvas'), x = pen(canvas, width, height);
   const sky = x.createLinearGradient(0, 0, 0, height);
-  sky.addColorStop(0, '#0b1230'); sky.addColorStop(0.62, '#2c4fae'); sky.addColorStop(1, '#8fb2ff');
+  sky.addColorStop(0, '#050505'); sky.addColorStop(.42, '#161616');
+  sky.addColorStop(.66, '#373737'); sky.addColorStop(.84, '#aaa'); sky.addColorStop(1, '#353535');
   x.fillStyle = sky;
   x.fillRect(0, 0, width, height);
   const sun = x.createRadialGradient(width / 2, height * 0.56, 0, width / 2, height * 0.56, height * 0.62);
-  sun.addColorStop(0, 'rgba(255,255,255,.85)'); sun.addColorStop(0.3, 'rgba(190,212,255,.4)'); sun.addColorStop(1, 'rgba(120,158,255,0)');
+  sun.addColorStop(0, 'rgba(255,255,255,.24)'); sun.addColorStop(0.3, 'rgba(210,210,210,.16)'); sun.addColorStop(1, 'rgba(140,140,140,0)');
   x.fillStyle = sun;
   x.fillRect(0, 0, width, height);
   return canvas;
