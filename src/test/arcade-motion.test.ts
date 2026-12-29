@@ -1,6 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import { streetFrame } from '@/components/app/arcade/street/frame';
 import { chooseMotion, wantsMotion } from '@/components/app/arcade/arcade-view';
-import { lightsDone, lightStreet, powerUp, remainingLightTime } from '@/components/app/arcade/street-lights';
+import { lightsDone, lightStreet, powerUp, uncoverStreet } from '@/components/app/arcade/street-lights';
 import { entranceLift, moonPosition, nightStart, skyWidth } from '@/components/app/arcade/street/moonlight';
 
 const device = (mouse: boolean) => vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({ matches: mouse, media: query }) as MediaQueryList);
@@ -16,6 +17,35 @@ it('moves on a computer and rests on a phone, until somebody says otherwise', ()
   expect(wantsMotion()).toBe(false);
   chooseMotion(true);
   expect(wantsMotion()).toBe(true);
+});
+
+it('waits for the first draw without blocking or stacking frames on a busy GPU', () => {
+  const sync = {};
+  const gl = {
+    SYNC_GPU_COMMANDS_COMPLETE: 1, TIMEOUT_EXPIRED: 2,
+    fenceSync: vi.fn(() => sync),
+    clientWaitSync: vi.fn().mockReturnValueOnce(2).mockReturnValueOnce(3),
+    deleteSync: vi.fn(),
+  };
+  const frame = streetFrame(gl as unknown as WebGL2RenderingContext);
+  expect(frame.painted()).toBe(true);
+  frame.sent();
+  expect(frame.painted()).toBe(false);
+  expect(gl.clientWaitSync).toHaveBeenCalledWith(sync, 0, 0);
+  frame.sent();
+  expect(gl.fenceSync).toHaveBeenCalledTimes(1);
+  expect(frame.painted()).toBe(true);
+  expect(gl.deleteSync).toHaveBeenCalledWith(sync);
+  frame.sent();
+  frame.clear();
+  expect(gl.deleteSync).toHaveBeenCalledTimes(2);
+  expect(frame.painted()).toBe(true);
+});
+
+it('can present the street if the browser supplies no fence', () => {
+  const frame = streetFrame({ fenceSync: () => null } as unknown as WebGL2RenderingContext);
+  frame.sent();
+  expect(frame.painted()).toBe(true);
 });
 
 it('lights both rows and every strand before the whole hall glows', () => {
@@ -43,80 +73,57 @@ it.each([false, true])('keeps the moon clear of the header and the first strand 
   expect(moon.y + moon.r).toBeLessThan(entranceLift(portrait) + (portrait ? .085 : .17));
 });
 
-it('carries the same clock through boot and React, and never holds a still visit', () => {
+it('keeps the boot sky on one clock while a slow renderer prepares the first frame', () => {
   const now = vi.spyOn(performance, 'now').mockReturnValue(200);
   const media = device(false);
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   lightStreet(document.createElement('div'));
-  now.mockReturnValue(1200);
-  lightStreet(document.createElement('div'));
+  now.mockReturnValue(5200);
+  const early = document.createElement('div');
+  lightStreet(early);
   expect(nightStart()).toBe(200);
-  expect(remainingLightTime()).toBe(1800);
+  expect(early.querySelectorAll('img')).toHaveLength(1);
+  expect(Number(early.querySelector('img')?.style.opacity)).toBe(.075);
+  expect(early.querySelector('[data-cabinet]')).toBeNull();
   media.mockImplementation((query) => ({ matches: query.includes('reduced-motion'), media: query }) as MediaQueryList);
-  expect(remainingLightTime()).toBe(0);
+  expect(uncoverStreet(early)).toBe(0);
   lightsDone();
   expect(nightStart()).toBeUndefined();
 });
 
-it('plays the desktop entrance under reduced motion unless the visitor stopped animations', () => {
-  vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
-    matches: query.includes('reduced-motion') || query.includes('pointer: fine'), media: query,
-  }) as MediaQueryList);
-  vi.spyOn(performance, 'now').mockReturnValue(200);
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-  const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'animate');
-  Object.defineProperty(HTMLElement.prototype, 'animate', { configurable: true, value: vi.fn() });
-  try {
-    const opening = document.createElement('div');
-    const games = ['smashed', 'last-chad-standing', 'barca', 'hq'].map(id => ({ id, title: id, art: '/arcade/' + id + '.webp' }));
-    lightStreet(opening, false, games);
-    const signs = opening.querySelectorAll('img[src^="/arcade/signs/"]');
-    expect(Array.from(signs, node => node.getAttribute('src'))).toEqual(games.map(game => '/arcade/signs/' + game.id + '.svg'));
-    expect(opening.textContent).toBe('');
-    expect(opening.innerHTML).toContain('/arcade/smashed.webp');
-    signs[0].dispatchEvent(new Event('error'));
-    expect(opening.textContent).toBe('smashed');
-    expect(opening.querySelectorAll('[data-cabinet]')).toHaveLength(10);
-    expect(remainingLightTime()).toBe(powerUp.end);
-    lightsDone();
-    chooseMotion(false);
-    const paused = document.createElement('div');
-    lightStreet(paused);
-    expect(paused.querySelector('[data-cabinet]')).toBeNull();
-    expect(remainingLightTime()).toBe(0);
-  } finally {
-    if (original) Object.defineProperty(HTMLElement.prototype, 'animate', original);
-    else Reflect.deleteProperty(HTMLElement.prototype, 'animate');
-  }
-});
-
-it.each([false, true])('fades in the entire hall once and keeps the sign art through handoff (portrait %s)', portrait => {
+it.each([false, true])('uncovers the playable canvas once, with one continuous hall fade (portrait %s)', portrait => {
   vi.spyOn(window, 'matchMedia').mockImplementation(query => ({
-    matches: portrait && query.includes('aspect-ratio'), media: query,
+    matches: portrait ? query.includes('aspect-ratio') : query.includes('pointer: fine') || query.includes('reduced-motion'),
+    media: query,
   }) as MediaQueryList);
-  const now = vi.spyOn(performance, 'now').mockReturnValue(200);
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'animate');
   const animate = vi.fn();
   Object.defineProperty(HTMLElement.prototype, 'animate', { configurable: true, value: animate });
   try {
-    const start = document.createElement('div');
-    lightStreet(start);
-    const hall = start.querySelectorAll('img[data-hall]');
+    const world = document.createElement('div');
+    Object.defineProperties(world, { clientWidth: { value: portrait ? 360 : 1440 }, clientHeight: { value: 800 } });
+    const canvas = world.appendChild(document.createElement('canvas'));
+    const now = vi.spyOn(performance, 'now').mockReturnValue(100);
+    lightStreet(document.createElement('div'));
+    now.mockReturnValue(6100);
+    const duration = uncoverStreet(world);
+    expect(duration).toBeGreaterThan(0);
+    expect(world.firstChild).toBe(canvas);
+    expect(world.querySelectorAll('img, [data-bulb], [data-strand]')).toHaveLength(0);
+    expect(world.querySelectorAll('[data-cabinet]')).toHaveLength(10);
+    const hall = world.querySelectorAll('[data-hall]');
     expect(hall).toHaveLength(1);
     expect(animate.mock.contexts.filter(part => part === hall[0])).toHaveLength(1);
     const call = animate.mock.calls[animate.mock.contexts.indexOf(hall[0])];
-    expect(call[0]).toEqual([{ opacity: 0 }, { opacity: 1 }]);
-    expect(call[1]).toMatchObject({ delay: powerUp.hall, duration: powerUp.end - powerUp.hall, easing: 'ease-in-out', fill: 'both' });
-    expect(start.querySelector('img[src="/arcade/signs/smashed.svg"]')).not.toBeNull();
-    expect(start.querySelector('img[src="/arcade/signs/last-chad-standing.svg"]')).not.toBeNull();
-    now.mockReturnValue(200 + powerUp.hall + 180);
-    const resumed = document.createElement('div');
-    lightStreet(resumed, true, [{ id: 'home-for-christmas', title: 'Home for Christmas', art: '/arcade/home-for-christmas-2.webp' }]);
-    const index = animate.mock.contexts.indexOf(resumed.querySelector('img[data-hall]'));
-    expect(animate.mock.calls[index][1].delay).toBe(-180);
-    expect(resumed.querySelector('img[src="/arcade/signs/home-for-christmas.svg"]')).not.toBeNull();
-    expect(resumed.innerHTML).not.toContain('smashed');
+    expect(call[0]).toEqual([{ opacity: .94 }, { opacity: 0 }]);
+    expect(call[1]).toMatchObject({ duration: powerUp.end - powerUp.hall, easing: 'ease-in-out', fill: 'both' });
+    expect(call[1].delay + call[1].duration).toBe(duration);
+    const first = animate.mock.calls[animate.mock.contexts.indexOf(world.querySelector('[data-cabinet="0"]'))];
+    expect(first[1].delay).toBeGreaterThan(0);
+    expect(first[1].delay).toBeLessThan(call[1].delay);
+    chooseMotion(false);
+    if (!portrait) expect(uncoverStreet(document.createElement('div'))).toBe(0);
   } finally {
     if (original) Object.defineProperty(HTMLElement.prototype, 'animate', original);
     else Reflect.deleteProperty(HTMLElement.prototype, 'animate');
@@ -133,7 +140,7 @@ it('never shows the town hall still when the square is excluded', () => {
     lightStreet(box);
     expect(box.querySelector('canvas')).not.toBeNull();
     expect(box.innerHTML).not.toContain('street-wide.webp');
-    expect(remainingLightTime()).toBe(0);
+    expect(uncoverStreet(box)).toBe(0);
   } finally {
     history.replaceState(null, '', route);
   }
