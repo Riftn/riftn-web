@@ -139,7 +139,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const texture = (from: HTMLCanvasElement) => {
     const made = keep(new THREE.CanvasTexture(from));
     made.colorSpace = THREE.SRGBColorSpace;
-    made.anisotropy = 4;
+    made.anisotropy = lightMode ? 1 : 4;
     return made;
   };
   const flat = (from: HTMLCanvasElement, look: THREE.MeshBasicMaterialParameters = {}) => keep(new THREE.MeshBasicMaterial({ map: texture(from), ...look }));
@@ -180,7 +180,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     const face = place.end ? new THREE.Mesh(keep(plinth(WALL, 3.18, 0)), sandstone) : new THREE.Mesh(kick, dark);
 
     const poster = document.createElement('canvas');
-    poster.width = narrow ? 640 : 1024; poster.height = poster.width * 9 / 16;
+    poster.width = narrow || lightMode ? 640 : 1024; poster.height = poster.width * 9 / 16;
     poster.getContext('2d')!.fillRect(0, 0, poster.width, poster.height);
     const shown = flat(poster);
     const screen = board(SCREEN, wide, shown, 0, sill + wide / 2, 0.1);
@@ -283,7 +283,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       },
       art: async () => {
         // A phone paints them half as large.
-        const [image, colours] = await Promise.all([picture(narrow ? smallArt(place.art) : place.art).then((one) => one ?? picture(place.art)), place.end ? null : roof.light(place.id)]);
+        const [image, colours] = await Promise.all([picture(narrow || lightMode ? smallArt(place.art) : place.art).then((one) => one ?? picture(place.art)), place.end ? null : roof.light(place.id)]);
         if (closed) return;
         lamp = colours; plain = !colours && !place.end;
         if (plain) { title(name, place.title, tint); lit.map!.needsUpdate = true; }
@@ -343,9 +343,9 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     return [{ matrix, flip: way > 0, post: row > 0 }];
   });
   for (const way of [-1, 1]) beds.push({ matrix: new THREE.Matrix4().makeRotationY(Math.PI).setPosition(way * 8.4, 0, HOME_Z - 1), flip: way < 0, post: false });
-  const green = planters(keep, beds, narrow || lightMode);
+  const green = planters(keep, beds, narrow || lightMode, lightMode);
   street.add(green.group);
-  const behind = backdrop(renderer, keep, narrow || lightMode, { sideAt, front: HOME_Z + 14, end: (square >= 0 ? buildings[square].group.position.z : -(rows - 1) * GAP - 46) - (narrow ? 22 : 28), gap: GAP });
+  const behind = backdrop(renderer, keep, narrow || lightMode, { sideAt, front: HOME_Z + 14, end: (square >= 0 ? buildings[square].group.position.z : -(rows - 1) * GAP - 46) - (narrow ? 22 : 28), gap: GAP }, lightMode);
   street.add(behind.group);
 
   // The wet street: the same buildings upside down under a ground that lets some of them through.
@@ -702,7 +702,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const fit = () => {
     const width = host.clientWidth, height = host.clientHeight;
     if (!width || !height) return;
-    if (lightMode) ratio = Math.min(1, Math.sqrt(360_000 / (width * height)));
+    if (lightMode) ratio = Math.min(1, Math.sqrt(240_000 / (width * height)));
     renderer.setPixelRatio(ratio);
     renderer.setSize(width, height, false);
     camera.aspect = width / height;
