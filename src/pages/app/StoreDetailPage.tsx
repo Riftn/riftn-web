@@ -5,7 +5,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * Shows a store's profile and all its active listings.
  */
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { EntityCover } from '@/components/app/covers/EntityCover';
@@ -18,6 +18,7 @@ import { StoreListingCard } from '@/components/app/stores/StoreListingCard';
 import { ListingDetailDrawer } from '@/components/app/stores/ListingDetailDrawer';
 import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
 import { dehubLinkFor } from '@/lib/dehub-links';
+import { isShortKey, storePath } from '@/lib/store-links';
 import { SEOHead } from '@/components/SEOHead';
 import { KitButton, PageEmpty } from '@/components/app/page-kit/PageKit';
 import { ShowAction, ShowHero, ShowPage, ShowShelf } from '@/components/app/page-kit/Showroom';
@@ -41,10 +42,14 @@ const CATEGORY_KEYS: Record<string, string> = {
 
 export default function StoreDetailPage() {
   const { t: _copy } = _useCopy();
-  const { storeId } = useParams<{ storeId: string }>();
+  const { storeId: shop, item } = useParams<{ storeId: string; item?: string }>();
   const { t } = useTranslation();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  // /stores/<shop>/<item>: the item says which shop it is in.
+  const linkedListingId = item || searchParams.get('listing');
+  const { data: linkedListing, isLoading: linkedLoading } = useStoreListing(linkedListingId || undefined);
+  const storeId = item ? linkedListing?.store_id : shop;
   const {
     data: store,
     isLoading: storeLoading,
@@ -52,22 +57,29 @@ export default function StoreDetailPage() {
     isFetching: storeFetching,
     refetch: refetchStore,
   } = useStoreById(storeId);
-  const { data: listings = [], isLoading: listingsLoading, isLoadingError: listingsFailed, refetch: refetchListings } = useStoreListings(storeId);
+  const { data: listings = [], isLoading: listingsLoading, isLoadingError: listingsFailed, refetch: refetchListings } = useStoreListings(store?.id ?? (isShortKey(storeId) ? undefined : storeId));
   const [selectedListing, setSelectedListing] = useState<any>(null);
+  /** The link's item opens once: closing it must not bring it back. */
+  const openedLink = useRef<string | null>(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [failedBanner, setFailedBanner] = useState<string | null>(null);
   const { isAuthenticated, openLoginModal } = useAuth();
   const takesMessages = useSellerTakesMessages(store?.wallet_address);
 
-  // Open drawer when ?listing=<id> is present (e.g. from a shared post embed).
-  const linkedListingId = searchParams.get('listing');
-  const { data: linkedListing } = useStoreListing(linkedListingId || undefined);
+  // Open the drawer when the link names an item (e.g. from a shared post embed).
   useEffect(() => {
-    if (linkedListing && !selectedListing) setSelectedListing(linkedListing);
-  }, [linkedListing, selectedListing]);
+    if (!linkedListingId) { openedLink.current = null; return; }
+    if (!linkedListing || openedLink.current === linkedListingId) return;
+    openedLink.current = linkedListingId;
+    setSelectedListing(linkedListing);
+  }, [linkedListing, linkedListingId]);
 
   const closeListing = () => {
     setSelectedListing(null);
+    if (item) {
+      if (store) navigate(storePath(store), { replace: true });
+      return;
+    }
     if (searchParams.get('listing')) {
       const next = new URLSearchParams(searchParams);
       next.delete('listing');
@@ -80,7 +92,7 @@ export default function StoreDetailPage() {
     .map(category => ({ category, items: listings.filter((l: any) => (CATEGORY_KEYS[l.category] ? l.category : 'other') === category) }))
     .filter(group => group.items.length > 0);
 
-  if (storeLoading) {
+  if (storeLoading || (item && linkedLoading)) {
     return (
       <div className="p-4 space-y-4 animate-pulse">
         <div className="h-32 rounded-xl bg-white/5" />
@@ -209,7 +221,7 @@ export default function StoreDetailPage() {
       <ShareEntityDrawer
         open={shareOpen}
         onOpenChange={setShareOpen}
-        url={dehubLinkFor.store(store.id)}
+        url={dehubLinkFor.store(store)}
         shareTitle={store.name || t('stores.store')}
       />
     </div>

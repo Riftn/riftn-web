@@ -25,6 +25,7 @@
  *    still lands where it pointed even though the card is chosen by `kind`.
  */
 
+import { isShortKey, listingPath, storePath } from './store-links';
 import { createPostAcronymRegex, createPostLinkRegex } from './post-text-format';
 import i18n from 'i18next';
 import { RESERVED_LINK_SEGMENTS } from '@/lib/reserved-usernames';
@@ -288,10 +289,15 @@ export function parseDehubLink(input: string): DehubLinkMatch | null {
     return { ...base, kind: 'community', slug: scoped[1] };
   }
 
+  // ── /stores/:shop/:item  (short form, item ends in the start of its id) ──
+  if (scoped[0] === 'stores' && scoped.length === 3 && isShortKey(scoped[2])) {
+    return { ...base, kind: 'listing', storeId: scoped[1], listingId: scoped[2] };
+  }
+
   // ── /app/stores/:storeId  (+ ?listing=<id>) ──
   if (scoped[0] === 'stores' && scoped.length === 2) {
     const storeId = scoped[1];
-    if (!/^[a-fA-F0-9-]{8,}$/.test(storeId)) return null;
+    if (!/^[a-fA-F0-9-]{8,}$/.test(storeId) && !isShortKey(storeId)) return null;
     const listingId = new URLSearchParams(search).get('listing');
     if (listingId && /^[a-fA-F0-9-]{8,}$/.test(listingId)) {
       return { ...base, kind: 'listing', storeId, listingId };
@@ -529,9 +535,8 @@ export const dehubLinkFor = {
   profile: (username: string) => `${shareOrigin()}/${encodeURIComponent(username)}`,
   community: (slug: string) => `${shareOrigin()}/app/communities/${encodeURIComponent(slug)}`,
   communityInvite: (code: string) => `${shareOrigin()}/app/communities/join/${encodeURIComponent(code)}`,
-  store: (storeId: string) => `${shareOrigin()}/app/stores/${storeId}`,
-  listing: (storeId: string, listingId: string) =>
-    `${shareOrigin()}/app/stores/${storeId}?listing=${listingId}`,
+  store: (store: Parameters<typeof storePath>[0]) => `${shareOrigin()}${storePath(store)}`,
+  listing: (listing: Parameters<typeof listingPath>[0]) => `${shareOrigin()}${listingPath(listing)}`,
   event: (eventNumber: string | number) => `${shareOrigin()}/app/events/${eventNumber}`,
   /**
    * Prefers the short numeric form when the row carries one; the uuid form

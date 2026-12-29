@@ -1239,6 +1239,7 @@ function OpenApp() {
               <Route path="activity" element={<Navigate to="/fractions?tab=activity&scope=all" replace />} />
               <Route path="stores" element={null} />
               <Route path="stores/:storeId" element={<HeldPage><StoreDetailPage /></HeldPage>} />
+              <Route path="stores/:storeId/:item" element={<HeldPage><StoreDetailPage /></HeldPage>} />
               <Route path="usernames" element={null} />
               <Route path="nfts" element={<NftsRedirect />} />
               <Route path="accounts" element={null} />
@@ -1318,6 +1319,7 @@ function OpenApp() {
                 their profile away. /app/wallet still works. */}
             <Route path="/stores" element={null} />
             <Route path="/stores/:storeId" element={<HeldPage><StoreDetailPage /></HeldPage>} />
+            <Route path="/stores/:storeId/:item" element={<HeldPage><StoreDetailPage /></HeldPage>} />
             <Route path="/fractions" element={null} />
             <Route path="/books" element={<HeldPage><BooksPage /></HeldPage>} />
             <Route path="/books/new" element={<HeldPage><BookPublishPage /></HeldPage>} />

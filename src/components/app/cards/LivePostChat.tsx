@@ -257,6 +257,8 @@ interface LivePostChatProps {
   isHost?: boolean;
   /** The desktop broadcaster owns the menu and its pointer/focus handling. */
   menuInDrawer?: boolean;
+  /** The host's own list of viewers, opened from the count instead of the public one. */
+  onViewers?: () => void;
   /**
    * Render over the video instead of inside a card.
    *
@@ -541,7 +543,7 @@ const MOMENTS_WAIT_MS = 2000;
 /** A room this many people came into has more lines than fit over the picture, so the grey ones fill that place too. */
 const FULL_ROOM_VIEWS = 10;
 
-export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOffline: offlineProp = false, isHost = false, overlay: overlayProp = false, menuInDrawer = false }: LivePostChatProps) {
+export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOffline: offlineProp = false, isHost = false, overlay: overlayProp = false, menuInDrawer = false, onViewers }: LivePostChatProps) {
   // The desktop watch room asks for the flowing overlay through context, since
   // it only holds the chat as an opaque slot.
   const flow = useContext(LiveChatFlowContext);
@@ -1434,14 +1436,14 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
         {watching !== null && (
           <button
             type="button"
-            onClick={() => setAudienceOpen(true)}
+            onClick={onViewers ?? (() => setAudienceOpen(true))}
             aria-label={t('liveAudience.whosHere', "Who's here")}
             data-filter-chip
             className="inline-flex shrink-0 items-center gap-1.5 pl-2.5 pr-2 py-[5px] rounded-lg text-xs font-medium bg-gradient-to-br from-white/20 via-white/10 to-white/5 backdrop-blur-xl border border-white/30 text-white shadow-[0_2px_8px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.3)] transition-all hover:border-white/50"
             title={_copy("copy.7c5784e7b79a", { defaultValue: "People watching this stream right now" })}
           >
             <Eye className="w-3.5 h-3.5" />
-            <span>{_copy("copy.8fc2e70dbd8e", { defaultValue: "{{count}} watching", count: watching })}</span>
+            <span className="tabular-nums">{formatCount(watching)}</span>
           </button>
         )}
         </div>

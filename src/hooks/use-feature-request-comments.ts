@@ -35,7 +35,7 @@ import {
   type ThreadedComment,
 } from '@/lib/comment-threads';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
-import { patchFeatureRow } from '@/hooks/use-feature-requests';
+import { patchFeatureRow, refreshMovedRequests } from '@/hooks/use-feature-requests';
 import { pingFeatureComments, watchFeatureComments } from '@/lib/feature-comment-live';
 import { pollLoaded } from '@/lib/poll-loaded';
 
@@ -237,6 +237,7 @@ export function useSubmitComment() {
             queryClient.invalidateQueries({
               queryKey: ['feature-request-comments', variables.featureRequestId],
             });
+            refreshMovedRequests(queryClient);
           })
           .catch(() => {
             // No reply this time. The thread is unchanged and still theirs.

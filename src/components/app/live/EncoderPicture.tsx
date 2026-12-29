@@ -53,10 +53,11 @@ function OwnVideo({ streamId, url }: { streamId: string; url: string }) {
 }
 
 /** The streamer's own live on the OBS screen, with the room's tips and hearts playing on it. */
-export default function EncoderPicture({ streamId, hlsUrl }: { streamId: string; hlsUrl?: string }) {
+export default function EncoderPicture({ streamId, hlsUrl, onAirChange }: { streamId: string; hlsUrl?: string; onAirChange?: (onAir: boolean) => void }) {
   const { t } = useTranslation();
   const overlay = useHostTipSpeech(streamId, true);
   const onAir = useEncoderOnAir(streamId);
+  useEffect(() => { onAirChange?.(onAir); }, [onAir, onAirChange]);
   return (
     <div data-encoder-picture data-on-media data-keep-dark className="relative aspect-video w-full overflow-hidden rounded-xl bg-black">
       {onAir && hlsUrl ? <OwnVideo streamId={streamId} url={hlsUrl} /> : (

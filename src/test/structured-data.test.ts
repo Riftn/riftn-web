@@ -333,6 +333,23 @@ describe('entity pages', () => {
     expect(breadcrumb(body)!.itemListElement.map((i) => i.name)).toEqual(['Riftn', 'Stores', 'Shop']);
   });
 
+  it('unfurls the short shop and item links', async () => {
+    const id = '9d16ede8-d57c-4df1-9d5c-0441faff7ab8';
+    network({
+      'https://aigxuutjaqsywioxjefr.supabase.co/rest/v1/stores': json([{ id, name: 'Shop', avatar_url: `${STORAGE}/store-media/abc/logo.png` }]),
+      'https://aigxuutjaqsywioxjefr.supabase.co/rest/v1/store_listings': json([
+        { id: 'a1b2c3d4-0000-4000-8000-000000000001', store_id: id, title: 'Black Hoodie', price: 20, status: 'active', images: [`${STORAGE}/store-media/abc/hoodie.png`], stores: { name: 'Shop' } },
+      ]),
+    });
+    const shop = await crawl('/stores/shop-9d16ed');
+    expect(shop.res.status).toBe(200);
+    expect(meta(shop.body, 'og:image')).toContain('/store-media/abc/logo.png');
+    const item = await crawl('/stores/shop/black-hoodie-a1b2c3');
+    expect(item.res.status).toBe(200);
+    expect(meta(item.body, 'og:title')).toContain('Black Hoodie');
+    expect(meta(item.body, 'og:image')).toContain('/store-media/abc/hoodie.png');
+  });
+
   it('gives an online event a VirtualLocation, its creator as organizer and a status', async () => {
     network({
       'https://aigxuutjaqsywioxjefr.supabase.co/rest/v1/community_events': json([

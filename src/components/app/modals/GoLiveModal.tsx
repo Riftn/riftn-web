@@ -9,13 +9,14 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import i18n from '@/i18n';
 import { useFormDraft } from '@/hooks/use-form-draft';
-import { Loader2, ImagePlus, MonitorPlay, ScreenShare, Cable, Users } from "lucide-react";
+import { ChevronDown, Loader2, ImagePlus, MonitorPlay, ScreenShare, Cable, Users } from "lucide-react";
 import { primeSpeech } from '@/hooks/dub-preference';
 import { Switch } from "@/components/ui/switch";
 import Radio from "@/components/ui/cut-icons/live";
 import Copy from "@/components/ui/cut-icons/copy";
 import Check from "@/components/ui/cut-icons/check";
 import ExternalLink from "@/components/ui/cut-icons/open-externally";
+import Eye from "@/components/ui/cut-icons/visibility";
 import Video from "@/components/ui/cut-icons/video";
 import VideoOff from "@/components/ui/cut-icons/video-off";
 import { RecordingOffSwitch } from '@/components/app/live/studio/QuickControls';
@@ -75,6 +76,7 @@ import { SlowKeyframeNotice } from '@/components/app/live/SlowKeyframeNotice';
 import { useAuth } from '@/contexts/AuthContext';
 import { useStreamerProgress } from '@/hooks/use-streamer-progress';
 import { hlsUrlFor } from '@/lib/live-ingest';
+import { clearEncoderLive, encoderWindowOpen, saveEncoderLive } from '@/lib/encoder-live';
 import { CaptureCardSetup } from '@/components/app/live/CaptureCardSetup';
 import { PetInvite } from '@/components/app/pet/PetInvite';
 import { noSoundMessage, requestDisplayCapture } from '@/lib/livepeer/display-capture';
@@ -165,6 +167,8 @@ interface GoLiveModalProps {
     devices?: LiveDevices;
     /** Already on air before the page was refreshed: back on at once. */
     resume?: { screen: MediaStream | null; capture: boolean; startedAt: number };
+    /** Sent from OBS and its window was closed: straight back to it. */
+    encoder?: { isPrivate: boolean };
   } | null;
 }
 
@@ -310,6 +314,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   const [isLoading, setIsLoading] = useState(false);
   const [streamData, setStreamData] = useState<{ tokenId: string; streamKey: string; ingestUrl: string; playbackUrl: string; streamId: string; hlsUrl?: string; playbackId?: string; provider?: string } | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [encoderOnAir, setEncoderOnAir] = useState(false);
   // An encoder left on "auto" sends a keyframe only every 8 seconds or so,
   // and a viewer cannot start watching until the next one arrives.
   const encoderSettingsTip = t('goLive.encoderSettingsTip', {
@@ -487,6 +492,13 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   const autoStartedRef = useRef<string | null>(null);
   useEffect(() => {
     if (!isOpen || !initialStream || step !== 'setup') return;
+    if (initialStream.encoder) {
+      setSource('rtmp');
+      setIsPrivateLive(initialStream.encoder.isPrivate);
+      setStreamData({ ...initialStream, hlsUrl: initialStream.hlsUrl || hlsUrlFor(initialStream) || '' });
+      setStep('ready');
+      return;
+    }
     setSource('camera');
     setStreamData(initialStream);
     const picked = initialStream.devices;
@@ -677,6 +689,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   const desktopBroadcast = !isMobile && step === 'broadcasting' && !liveFullScreen;
   const desktopEncoder = !isMobile && step === 'ready';
 
+  useEffect(() => (isOpen && step === 'ready' ? encoderWindowOpen() : undefined), [isOpen, step]);
+
   /** Published plans only — an unpublished plan gates a stream nobody can open. */
   const { planIds: myPlanIds } = useCreatorPlansLite(walletAddress);
   const { data: streamerProgress } = useStreamerProgress(walletAddress);
@@ -784,6 +798,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     setShopLinks([]);
     setShopListingIds([]);
     setStreamData(null);
+    setEncoderOnAir(false);
     // The broadcaster stops the tracks it adopted in its own teardown; this
     // only drops the reference so a reopened modal starts from a clean slate.
     setScreenStream(null);
@@ -792,6 +807,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
 
   const handleEndStream = async () => {
     if (!streamData?.tokenId) return;
+    clearEncoderLive(streamData.streamId);
     // The unmount teardown must not double-fire after an explicit end.
     broadcastingRef.current = false;
 
@@ -1312,6 +1328,9 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
       // The browser paths go straight on air; the RTMP path stops at the
       // credentials screen so the creator can paste them into their encoder.
       setStep(source !== 'rtmp' ? 'broadcasting' : 'ready');
+      if (source === 'rtmp' && (walletAddress || minterAddress)) {
+        saveEncoderLive({ tokenId: String(tokenId), streamId, hlsUrl, playbackId, provider, isPrivate: isPrivateLive, address: (walletAddress || minterAddress)!.toLowerCase() });
+      }
       logger.info('Stream setup ready', { streamId, tokenId, source });
       toast.success(t(source !== 'rtmp' ? 'goLive.youAreGoingLive' : 'goLive.streamIsReady'));
 
@@ -1434,7 +1453,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
         className={cn(
           gameDrawer && 'md:inset-x-0 md:mx-auto md:w-[min(640px,calc(100vw-3rem))]',
           !gameDrawer && desktopBroadcast && 'md:inset-x-0 md:mx-auto md:w-[min(1120px,calc(100vw-3rem))]',
-          !gameDrawer && desktopEncoder && 'md:inset-x-0 md:mx-auto md:w-[min(960px,calc(100vw-3rem))]',
+          !gameDrawer && desktopEncoder && 'md:inset-x-0 md:mx-auto md:w-[min(1120px,calc(100vw-3rem))]',
           // mt-0 and rounded-none are not cosmetic: DrawerContent ships
           // `mt-24 rounded-t-[20px]`, and with bottom:0 plus a full-viewport
           // height that margin resolves to top:-96px, clipping the first 96px
@@ -1463,8 +1482,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                 and a second ✕ in the top-left corner of the full-screen
                 broadcast, over a picture that already has its own close in the
                 top-right. Withhold them outright instead of hiding the box. */}
-            {!liveFullScreen && step === 'broadcasting' && <LiveDot className="size-2" />}
-            {t(step === 'setup' || step === 'devices' ? 'goLive.goLive' : step === 'broadcasting' ? 'goLive.youAreLive' : 'goLive.streamReady')}
+            {!liveFullScreen && (step === 'broadcasting' || (step === 'ready' && encoderOnAir)) && <LiveDot className="size-2" />}
+            {t(step === 'setup' || step === 'devices' ? 'goLive.goLive' : step === 'broadcasting' || encoderOnAir ? 'goLive.youAreLive' : 'goLive.streamReady')}
           </DrawerTitle>
           <DrawerDescription className="sr-only">
             {t('goLive.drawerDescription')}
@@ -1845,91 +1864,79 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
               </BroadcasterBoundary>
             )
           ) : (
-            <div className="grid gap-4 pb-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:grid-rows-[auto_1fr]">
+            <div className="grid gap-4 pb-2 md:grid-cols-[minmax(0,1.7fr)_minmax(300px,1fr)]">
               {streamData && (
                 <>
                   <div className="min-w-0 space-y-4">
                   {streamData.streamId && (
                     <Suspense fallback={<div className="aspect-video w-full rounded-xl bg-black" />}>
-                      <EncoderPicture key={streamData.streamId} streamId={streamData.streamId} hlsUrl={streamData.hlsUrl} />
+                      <EncoderPicture key={streamData.streamId} streamId={streamData.streamId} hlsUrl={streamData.hlsUrl} onAirChange={setEncoderOnAir} />
                     </Suspense>
                   )}
                   {streamData.provider === 'mediamtx' && <SlowKeyframeNotice streamId={streamData.streamId} />}
+                  {isPrivateLive && streamData.streamId && <EncoderPrivateList streamId={streamData.streamId} />}
 
-                  {/*
-                    The permanent pair wins wherever the creator has one. It
-                    resolves to whichever stream is waiting — this post, since
-                    it was just provisioned — so pasting it is equivalent to
-                    pasting this broadcast's own key, and it is the one that
-                    will still work next week. The per-stream pair is the
-                    fallback for a stream that landed on Livepeer, which mints
-                    its own key and has no permanent path.
-                  */}
-                  {encoderKey && streamData.provider === 'mediamtx' ? (
-                    <>
-                      <p className="text-[11px] text-zinc-400">
-                        {t('goLive.encoderPermanentHint')}
-                      </p>
-                      <EncoderFields
-                        server={encoderKey.server}
-                        streamKey={encoderKey.streamKey}
-                        copiedField={copiedField}
-                        onCopy={copyToClipboard}
-                        keyLabel={t('goLive.streamKey')}
-                        serverLabel={t('goLive.ingestUrl')}
-                        tip={encoderSettingsTip}
-                      />
-                    </>
-                  ) : (
-                    <EncoderFields
-                      server={encoderCredentials(streamData.ingestUrl, streamData.streamKey).server}
-                      streamKey={encoderCredentials(streamData.ingestUrl, streamData.streamKey).key}
-                      copiedField={copiedField}
-                      onCopy={copyToClipboard}
-                      keyLabel={t('goLive.streamKey')}
-                      serverLabel={t('goLive.ingestUrl')}
-                      tip={encoderSettingsTip}
-                    />
-                  )}
-
+                  {/* Setting OBS up is over once the picture arrives: folded
+                      away then, one tap from coming back. */}
+                  <details key={encoderOnAir ? 'on-air' : 'waiting'} open={!encoderOnAir} className="group">
+                    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium text-white [&::-webkit-details-marker]:hidden">
+                      {t('goLive.sourceEncoder')}
+                      <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
+                    </summary>
+                    <div className="space-y-4 pt-1">
+                      {/*
+                        The permanent pair wins wherever the creator has one. It
+                        resolves to whichever stream is waiting — this post, since
+                        it was just provisioned — so pasting it is equivalent to
+                        pasting this broadcast's own key, and it is the one that
+                        will still work next week. The per-stream pair is the
+                        fallback for a stream that landed on Livepeer, which mints
+                        its own key and has no permanent path.
+                      */}
+                      {(() => {
+                        const lasting = streamData.provider === 'mediamtx' ? encoderKey : null;
+                        const pair = encoderCredentials(streamData.ingestUrl, streamData.streamKey);
+                        return (
+                          <>
+                            {lasting && <p className="text-xs leading-4 text-zinc-400">{t('goLive.encoderPermanentHint')}</p>}
+                            <EncoderFields
+                              server={lasting?.server ?? pair.server}
+                              streamKey={lasting?.streamKey ?? pair.key}
+                              copiedField={copiedField}
+                              onCopy={copyToClipboard}
+                              keyLabel={t('goLive.streamKey')}
+                              serverLabel={t('goLive.ingestUrl')}
+                              tip={encoderSettingsTip}
+                            />
+                          </>
+                        );
+                      })()}
+                      <ol className="list-inside list-decimal space-y-1 text-xs text-zinc-400">
+                        <li>{t('goLive.obsStep1')}</li>
+                        <li>{t('goLive.obsStep2')}</li>
+                        <li>{t('goLive.obsStep3')}</li>
+                        <li>{t('goLive.obsStep4')}</li>
+                      </ol>
+                    </div>
+                  </details>
                   </div>
                   {/* The same room viewers chat in, so a host streaming from OBS
                       talks here instead of opening the post in a tab. It fills
-                      its own box: under the setup steps, the place to type sat
-                      below the edge of the sheet. */}
+                      its own box and stays in view while the setup scrolls. */}
                   {streamData.tokenId != null && (
-                    <div className="relative h-[360px] min-w-0 md:col-start-2 md:row-span-2 md:row-start-1 md:h-auto md:min-h-[440px]">
+                    <div className="relative h-[360px] min-w-0 md:sticky md:top-0 md:h-[min(520px,calc(90dvh-13rem))]">
                       <Suspense fallback={<ChatLinesLoading size="live" className="absolute inset-0" />}>
                         <LiveWatchPanelContext.Provider value={true}>
-                          <LivePostChat tokenId={String(streamData.tokenId)} streamId={streamData.streamId ?? undefined} isHost menuInDrawer />
+                          <LivePostChat tokenId={String(streamData.tokenId)} streamId={streamData.streamId ?? undefined} isHost menuInDrawer
+                            onViewers={() => setViewersOpen(true)} />
                         </LiveWatchPanelContext.Provider>
                       </Suspense>
                     </div>
                   )}
-                  <div className="min-w-0 space-y-4">
-                  <div className="bg-zinc-800/50 rounded-xl p-4 space-y-2">
-                    <p className="text-white font-medium text-xs">{t('goLive.quickSetupGuide')}</p>
-                    <ol className="text-xs text-zinc-400 space-y-1 list-decimal list-inside">
-                      <li>{t('goLive.obsStep1')}</li>
-                      <li>{t('goLive.obsStep2')}</li>
-                      <li>{t('goLive.obsStep3')}</li>
-                      <li>{t('goLive.obsStep4')}</li>
-                    </ol>
-                  </div>
-                  <button
-                    type="button"
-                    aria-haspopup="dialog"
-                    onClick={() => setViewersOpen(true)}
-                    className="w-full rounded-xl border border-white/10 bg-white/5 p-3 text-sm font-medium text-white hover:bg-white/10"
-                  >
-                    {t('liveAudience.viewers', 'Viewers')}
-                  </button>
                   {streamData.streamId && (
                     <BroadcasterViewersSheet streamId={streamData.streamId} open={viewersOpen}
                       onOpenChange={setViewersOpen} live />
                   )}
-                  {isPrivateLive && streamData.streamId && <EncoderPrivateList streamId={streamData.streamId} />}
-                  </div>
                 </>
               )}
             </div>
@@ -1956,10 +1963,15 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                 <Radio className="w-4 h-4" /> {t('goLive.endStream')}
               </button>
               <button
-                onClick={() => window.open(streamData?.playbackUrl, '_blank')}
+                onClick={() => {
+                  if (!streamData) return;
+                  // Same tab: the way back to this window follows along.
+                  handleClose();
+                  navigate(`/app/post/${streamData.tokenId}`);
+                }}
                 className="flex-1 h-14 flex items-center justify-center gap-2 rounded-xl bg-white/5 border border-white/10 text-white text-sm font-medium hover:bg-white/10 transition-colors"
               >
-                <ExternalLink className="w-4 h-4" /> {t('goLive.viewStream')}
+                <Eye className="w-4 h-4" /> {t('goLive.viewStream')}
               </button>
             </div>
           )}
