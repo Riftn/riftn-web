@@ -1,4 +1,8 @@
 {
+  "coHost": {
+    "title": "Co-host",
+    "pending": "Co-host, openstaande verzoeken of uitnodigingen"
+  },
   "ageCheck": {
     "triesLeft": "Pogingen over vandaag: {{left}}",
     "tookLong": "Dat duurde te lang, dus we zijn gestopt. Begin opnieuw als je zover bent.",

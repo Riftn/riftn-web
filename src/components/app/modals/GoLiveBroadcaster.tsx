@@ -2846,10 +2846,10 @@ export function GoLiveBroadcaster({
     <div className="flex w-max items-center text-white [filter:drop-shadow(0_1px_3px_rgb(0_0_0/0.85))]">
       {streamId && (
         <button type="button" className="relative flex h-11 items-center gap-1 px-1 text-[13px] font-semibold"
-          aria-label={guestNudge > 0 ? t('costream.pending', { defaultValue: 'Co-host, requests or invites waiting' }) : undefined}
+          aria-label={guestNudge > 0 ? t('coHost.pending', { defaultValue: 'Co-host, requests or invites waiting' }) : undefined}
           onClick={() => toggleTool('guests')}>
           <UserPlus className="size-[21px]" />
-          <span className="max-w-[4.5rem] truncate">{t('costream.coHost', { defaultValue: 'Co-host' })}</span>
+          <span className="max-w-[4.5rem] truncate">{t('coHost.title', { defaultValue: 'Co-host' })}</span>
           {guestNudge > 0 && <span aria-hidden className="absolute right-0 top-1 size-2 rounded-full bg-red-500" />}
         </button>
       )}
@@ -3247,7 +3247,7 @@ export function GoLiveBroadcaster({
             onClick={toggleChat}
             disabled={phase === 'error'}
             label={compactLive
-              ? chatVisible ? t('goLive.hideChat', { defaultValue: 'Hide chat' }) : t('goLive.showChat', { defaultValue: 'Show chat' })
+              ? chatVisible ? t('stages.hideChat') : t('stages.showChat')
               : _copy("copy.1c7cc7287ca8", { defaultValue: "Live chat" })}
           >
             <MessageSquare className="h-5 w-5" />

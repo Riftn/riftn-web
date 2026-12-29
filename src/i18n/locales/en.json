@@ -1,4 +1,8 @@
 {
+  "coHost": {
+    "title": "Co-host",
+    "pending": "Co-host, requests or invites waiting"
+  },
   "ageCheck": {
     "triesLeft": "Tries left today: {{left}}",
     "tookLong": "That took too long, so we stopped. Start again when you are ready.",

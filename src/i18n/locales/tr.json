@@ -1,4 +1,8 @@
 {
+  "coHost": {
+    "title": "Konuklar",
+    "pending": "Bekleyen istekler veya davetler var"
+  },
   "ageCheck": {
     "triesLeft": "Bugün kalan deneme: {{left}}",
     "tookLong": "Çok uzun sürdüğü için durdurduk. Hazır olduğunda yeniden başla.",

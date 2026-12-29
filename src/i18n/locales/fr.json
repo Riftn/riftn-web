@@ -1,4 +1,8 @@
 {
+  "coHost": {
+    "title": "Invités",
+    "pending": "Demandes ou invitations en attente"
+  },
   "ageCheck": {
     "triesLeft": "Essais restants aujourd’hui : {{left}}",
     "tookLong": "C’était trop long, nous avons arrêté. Recommencez quand vous voulez.",
