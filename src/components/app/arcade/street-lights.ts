@@ -1,5 +1,5 @@
 /** The entrance while the street is being built. All three hosts share one clock. */
-import { NIGHT, streetStill, wantsMotion } from './arcade-view';
+import { NIGHT, smallArt, streetStill, wantsMotion } from './arcade-view';
 import { entranceLift, forgetMoonlight, horizon, moonlight, nightStart, skyWidth } from './street/moonlight';
 
 type LitWindow = Window & { __streetLights?: number; ReactNativeWebView?: { postMessage: (message: string) => void } };
@@ -14,13 +14,11 @@ interface View {
   machines: Outline[];
   screen: Outline;
   strings: [reach: number, y: number, sag: number, count: number][];
-  clock: number;
-  windows: number;
   paving: number;
 }
 
 const wide: View = {
-  width: 2160, height: 900, clock: 287, windows: 450, paving: 535,
+  width: 2160, height: 900, paving: 535,
   roof: [[1080, 0], [990, 0], [884, 76], [704, 141], [317, 230], [315, 298], [329, 309],
     [160, 328], [156, 374], [140, 374], [140, 339], [46, 303], [46, 207], [32, 207],
     [32, 177], [24, 156], [4, 146], [1, 120]],
@@ -36,7 +34,7 @@ const wide: View = {
 };
 
 const tall: View = {
-  width: 816, height: 960, clock: 309, windows: 365, paving: 400,
+  width: 816, height: 960, paving: 400,
   roof: [[408, 61], [101, 162], [98, 216], [122, 237], [121, 253], [54, 262], [54, 289],
     [46, 295], [46, 321], [16, 311], [16, 281], [9, 278], [7, 265], [1, 247]],
   machines: [
@@ -53,7 +51,7 @@ const tall: View = {
 export const powerUp = {
   cabinet: (row: number, right: boolean) => [500, 960, 1160, 1320, 1450][row] + (right ? [245, 105, 85, 70, 60][row] : 0),
   strand: (row: number, fraction: number) => 1620 + row * 144 + (1 - Math.abs(2 * fraction - 1)) * 110,
-  clock: 2230, windows: 2330, door: 2450, reflection: 2530, end: 2800,
+  hall: 2230, end: 2800,
 };
 
 // Match ArcadeStreet on the first paint, before the controls have mounted.
@@ -68,8 +66,17 @@ export function remainingLightTime() {
 const fill = 'position:absolute;inset:0;width:100%;height:100%;';
 const fade = [{ opacity: 0 }, { opacity: 1 }];
 
+export interface EntranceGame { id: string; title: string; art: string; end?: boolean }
+
+// Only the two unfiltered web games are known before the listings arrive.
+// The app supplies its own selection once it knows which games it can open.
+const earlyWeb: EntranceGame[] = [
+  { id: 'smashed', title: 'Smashed', art: '/arcade/smashed.webp' },
+  { id: 'last-chad-standing', title: 'Last Chad Standing', art: '/arcade/last-chad-standing.webp' },
+];
+
 /** The moving parts only need compositor animations, even during shader compilation. */
-export function lightStreet(box: HTMLElement, app = false): void {
+export function lightStreet(box: HTMLElement, app = false, places: readonly EntranceGame[] = app ? [] : earlyWeb): void {
   if (box.childElementCount) return;
   const still = streetStill(), win = window as LitWindow;
   const portrait = still ? still.view === 'tall' : window.matchMedia('(max-aspect-ratio: 17/20)').matches;
@@ -100,7 +107,7 @@ export function lightStreet(box: HTMLElement, app = false): void {
   if (app) requestAnimationFrame(() => { if (box.isConnected) win.ReactNativeWebView?.postMessage('arcade:lights'); });
   if (!still) return; // A street without the square must never display it, even in silhouette.
 
-  const { width, height, roof, machines, strings, screen, clock, windows, paving } = portrait ? tall : wide;
+  const { width, height, roof, machines, strings, screen, paving } = portrait ? tall : wide;
   const stage = layer(view, fill + `top:${entranceLift(portrait) * 100}%;`);
   const half = width / 2;
   const polygon = (points: Outline) => `polygon(${points.map(([x, y]) => `${(half + x) / width * 100}% ${y / height * 100}%`).join(',')})`;
@@ -121,14 +128,17 @@ export function lightStreet(box: HTMLElement, app = false): void {
     return layer(street, `left:${100 * x / width}%;top:${100 * y / height}%;width:${100 * w / width}%;height:${100 * h / height}%;`
       + `background:url("${still.src}") ${100 * x / (width - w)}% ${100 * y / (height - h || 1)}%/${100 * width / w}% ${100 * height / h}% no-repeat;clip-path:polygon(${points.join(',')})`);
   };
-  if (calm || !stage.animate || since >= powerUp.end) {
+  const animate = !calm && typeof stage.animate === 'function' && since < powerUp.end;
+  if (!animate) {
     image();
   } else {
     image('opacity:.085;filter:grayscale(1) contrast(1.3)');
     // Moonlight picks up the paving's real highlights, with a soft edge where the neon reaches it.
     const pool = `radial-gradient(ellipse ${portrait ? 14 : 9}% 44% at 50% ${paving / height * 100 + 24}%,black 12%,transparent 75%)`;
     const silver = image(`filter:grayscale(1) contrast(1.3) sepia(.34) hue-rotate(175deg);mask-image:${pool};-webkit-mask-image:${pool}`);
-    play(silver, [{ opacity: .58 }, { opacity: 0 }], powerUp.reflection, 260);
+    const glow = (part: HTMLElement, frames: Keyframe[]) =>
+      play(part, frames, powerUp.hall, powerUp.end - powerUp.hall, { easing: 'ease-in-out' });
+    glow(silver, [{ opacity: .58 }, { opacity: 0 }]);
     for (const sign of [-1, 1]) {
       const side = (points: Outline) => polygon(points.map(([x, y]) => [sign * x, y]));
       machines.forEach((shape, row) => {
@@ -147,24 +157,81 @@ export function lightStreet(box: HTMLElement, app = false): void {
         play(part, row ? fade : [{ opacity: 0 }, { opacity: .16, offset: .35 }, { opacity: 1 }], on, row ? 110 : 250);
         if (row) return;
         // A thin CRT line opens into the nearest two pictures.
-        const panel = layer(street, fill + `clip-path:${side(screen)}`);
+        const panel = layer(street, fill + `z-index:1;clip-path:${side(screen)}`);
         const middle = portrait ? 30 : 43, neon = sign < 0 ? '#3dfff4' : '#ff39cf';
         const beam = layer(panel, `top:${middle}%;left:0;width:100%;height:2px;background:white;box-shadow:0 0 4px 2px ${neon},0 0 17px 4px ${neon}`);
         play(beam, [{ opacity: 0 }, { opacity: 1, offset: .24 }, { opacity: 0, transform: 'scaleY(5)' }], on, 280);
       });
     }
-    const band = (top: number, bottom: number) => {
-      const edge = portrait ? 46 : 155;
-      return cabinet([[-edge, top], [edge, top], [edge, bottom], [-edge, bottom]], 1);
+    // One exposure for the clock, windows, entrance and their reflection.
+    // The full still also closes the cabinet seams without a second flash.
+    const hall = image();
+    hall.dataset.hall = '';
+    glow(hall, fade);
+  }
+
+  // The still supplies the hardware. Its old posters and nameplates must never
+  // flash before the current street. Keep the glass dark until listings arrive.
+  const fronts = portrait ? [
+    { sign: [[107, 171], [388, 83], [391, 151], [108, 217]],
+      glass: [[142, 230], [399, 177], [395, 365], [318, 364], [318, 345], [338, 334], [335, 318], [321, 311], [307, 318], [304, 334], [316, 345], [315, 364], [134, 368]],
+      plate: [[206, 400], [408, 402], [408, 533], [206, 504]],
+      rightPlate: [[114, 400], [291, 402], [291, 511], [114, 491]],
+      rightGlass: [[142, 230], [399, 177], [395, 365], [158, 369], [158, 353], [171, 342], [168, 331], [156, 325], [143, 332], [142, 343], [154, 354], [154, 369], [133, 369]] },
+    { sign: [[57, 263], [119, 252], [119, 281], [56, 289]],
+      glass: [[76, 295], [122, 287], [114, 356], [95, 373], [72, 372]] },
+  ] : [
+    { sign: [[327, 235], [681, 163], [683, 238], [329, 296]],
+      glass: [[367, 313], [694, 264], [692, 478], [610, 478], [609, 460], [628, 448], [625, 429], [605, 418], [584, 430], [581, 450], [603, 461], [602, 478], [361, 482]],
+      plate: [[457, 523], [687, 521], [709, 557], [709, 671], [457, 650]],
+      rightPlate: [[346, 523], [566, 521], [566, 656], [346, 641]],
+      rightGlass: [[367, 313], [694, 264], [692, 478], [397, 483], [397, 465], [413, 455], [410, 439], [393, 430], [378, 440], [376, 454], [391, 466], [391, 483], [361, 483]] },
+    { sign: [[164, 330], [337, 307], [339, 348], [167, 370]],
+      glass: [[187, 380], [339, 364], [332, 472], [308, 490], [186, 490]] },
+  ];
+  for (const [row, face] of fronts.entries()) for (const side of [-1, 1]) {
+    const index = row * 2 + (side > 0 ? 1 : 0), game = places[index];
+    const accent = side < 0 ? '#78eaff' : '#f392ff';
+    // Give each animated face only its own rectangle in the compositor.
+    const panel = (points: number[][]) => {
+      const xs = points.map(([x]) => half + side * x), ys = points.map(([, y]) => y);
+      const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+      const shape = xs.map((u, i) => `${100 * (u - x) / w}% ${100 * (ys[i] - y) / h}%`);
+      const box = layer(street, `left:${100 * x / width}%;top:${100 * y / height}%;width:${100 * w / width}%;height:${100 * h / height}%;background:#030918;clip-path:polygon(${shape.join(',')})`);
+      return layer(box, fill);
     };
-    play(band(0, clock), fade, powerUp.clock, 190);
-    play(band(clock, windows), fade, powerUp.windows, 200);
-    play(band(windows, paving), fade, powerUp.door, 170);
-    const gold = image();
-    const cut = (at: number) => `inset(${100 * paving / height}% 0 ${100 - 100 * at / height}%)`;
-    play(gold, [{ clipPath: cut(paving), opacity: 0 }, { clipPath: cut(height), opacity: 1 }], powerUp.reflection, 270);
-    // Close the seams and bring up the garden lamps.
-    play(image(), fade, 2680, 120);
+    const lit = panel(face.sign), screenArt = panel(side > 0 && face.rightGlass ? face.rightGlass : face.glass);
+    lit.style.cssText += 'container-type:inline-size;background:linear-gradient(135deg,#060718,#231639,#050919)';
+    screenArt.style.background = `radial-gradient(ellipse at center,${accent}66,#101637 60%,#050619)`;
+    if (face.plate) {
+      const shine = panel(side > 0 && face.rightPlate ? face.rightPlate : face.plate);
+      shine.style.background = `radial-gradient(ellipse at bottom,${accent}40,#090919 85%)`;
+      if (animate) play(shine, fade, powerUp.cabinet(row, side > 0), 250);
+    }
+    if (game && !game.end) {
+      // The playable cabinet builds its sign from the very same SVG. Fit the
+      // whole drawing between the two rails, keeping the lettering upright.
+      const [[x0, y0], [x1, y1], [, y2], [, y3]] = face.sign;
+      const high = Math.max(y2, y3) - Math.min(y0, y1);
+      const centre = (y0 + y1 + y2 + y3) / 4;
+      const angle = Math.atan((y1 + y2 - y0 - y3) / (2 * (x1 - x0)));
+      const name = layer(lit, `left:4%;width:92%;top:${100 * (centre - Math.min(y0, y1)) / high}%;height:${45 * (y3 - y0 + y2 - y1) / high}%;transform:translateY(-50%) skewY(${side * angle}rad)`);
+      const logo = new Image();
+      logo.alt = '';
+      logo.style.cssText = fill + 'object-fit:contain;filter:drop-shadow(0 0 1.2cqw ' + accent + '88)';
+      logo.onerror = () => {
+        name.style.cssText += `display:grid;place-items:center;white-space:nowrap;font:900 ${Math.min(11, 124 / game.title.length)}cqw/1 Manrope,sans-serif;color:white`;
+        name.textContent = game.title;
+      };
+      logo.src = `/arcade/signs/${game.id}.svg`;
+      name.append(logo);
+      const cover = layer(screenArt, fill + 'background-position:center;background-size:cover');
+      cover.style.backgroundImage = `url("${(portrait && smallArt(game.art)) || game.art}")`;
+    } else {
+      layer(lit, 'top:46%;left:18%;width:64%;height:4%;background:' + accent + ';box-shadow:0 0 8px ' + accent);
+    }
+    layer(screenArt, fill + 'background:repeating-linear-gradient(#03112824 0 1px,transparent 1px 3px)');
+    if (animate) for (const part of [lit, screenArt]) play(part, fade, powerUp.cabinet(row, side > 0), row ? 110 : 250);
   }
 
   // Draw the strings separately so the new sky is visible between the bulbs.
