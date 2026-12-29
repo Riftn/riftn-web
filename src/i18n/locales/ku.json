@@ -1043,6 +1043,10 @@
     "title": "Mezinahiya nivîsê"
   },
   "savedFolders": {
+    "byName": "Sohbet ji A heta Z",
+    "myOrder": "Rêza min",
+    "moveUp": "Bilind bike",
+    "moveDown": "Daxe",
     "byChat": "Li gorî sohbetê kom bike",
     "byDate": "Nûtirîn pêşî",
     "newFolder": "Peldanka Nû",
@@ -11393,6 +11397,7 @@
     "playVideos": "Vîdyoyan bilîze"
   },
   "converter": {
+    "musicVideo": "Vîdyoya muzîkê",
     "previousAttempt": "Hewla berê",
     "stopped": "Rawestiya",
     "seoTitle": "Veguherîner: vîdyoyekê têxe Riftn",

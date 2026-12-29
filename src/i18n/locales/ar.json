@@ -1519,6 +1519,10 @@
     "title": "حجم النص"
   },
   "savedFolders": {
+    "byName": "المحادثات أبجديًا",
+    "myOrder": "ترتيبي",
+    "moveUp": "تحريك لأعلى",
+    "moveDown": "تحريك لأسفل",
     "byChat": "تجميع حسب المحادثة",
     "byDate": "الأحدث أولًا",
     "newFolder": "مجلد جديد",
@@ -12957,6 +12961,7 @@
     "reviewDescription": "البيان",
     "reviewDescriptionPlaceholder": "قل شيئًا عن هذا المنشور (اختياري)",
     "keepSound": "إبقاء الصوت",
+    "musicVideo": "فيديو موسيقي",
     "removeSound": "إزالة الصوت",
     "reviewLiveWarning": "هذا الرابط هو بث مباشر. انتظر حتى ينتهي واستورد التسجيل بدلاً من ذلك.",
     "reviewCancel": "إلغاء",

@@ -1515,6 +1515,10 @@
     "title": "Text size"
   },
   "savedFolders": {
+    "byName": "Chats A to Z",
+    "myOrder": "My order",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
     "byChat": "Group by chat",
     "byDate": "Newest first",
     "newFolder": "New folder",
@@ -12922,6 +12926,7 @@
     "reviewDescription": "Description",
     "reviewDescriptionPlaceholder": "Say something about this post (optional)",
     "keepSound": "Keep sound",
+    "musicVideo": "Music video",
     "removeSound": "Remove sound",
     "reviewLiveWarning": "That link is a live stream. Wait until it ends and import the recording instead.",
     "reviewCancel": "Cancel",

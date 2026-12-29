@@ -56,6 +56,7 @@ import {
   cancelYoutubeImport,
   importFromYoutube,
   listYoutubeImports,
+  MUSIC_CATEGORY,
   type YoutubeImportStatusResponse,
 } from '@/lib/api/dehub/youtube-import';
 
@@ -263,7 +264,7 @@ function ConverterSession() {
   /** Sends one link. `ownershipConfirmed` is sent as true: there is no rights
    * tick any more, and imports fall under the copyright policy shown below. */
   const queueImport = useCallback(
-    (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270; removeAudio?: boolean }, retryId?: string) => {
+    (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270; removeAudio?: boolean; isMusic?: boolean }, retryId?: string) => {
       requireAuth(async () => {
         if (!mounted.current || submittingRef.current) return;
         submittingRef.current = true;
@@ -283,6 +284,7 @@ function ConverterSession() {
             description: details?.description || undefined,
             rotation: details?.rotation,
             removeAudio: details?.removeAudio,
+            category: details?.isMusic ? MUSIC_CATEGORY : undefined,
           });
           if (!mounted.current) return;
           if (retryId !== undefined && String(jobId) !== retryId) {
@@ -327,7 +329,7 @@ function ConverterSession() {
   // Retry needs the current draft and auth prompt, but typing should not rebuild the queue.
   const retryRef = useRef(queueImport);
   useLayoutEffect(() => { retryRef.current = queueImport; }, [queueImport]);
-  const retry = useCallback((job: YoutubeImportStatusResponse) => retryRef.current(job.url!, job.mediaKind, { name: '', description: '', rotation: job.rotation, removeAudio: job.removeAudio }, String(job.jobId)), []);
+  const retry = useCallback((job: YoutubeImportStatusResponse) => retryRef.current(job.url!, job.mediaKind, { name: '', description: '', rotation: job.rotation, removeAudio: job.removeAudio, isMusic: job.isMusic }, String(job.jobId)), []);
 
   const stopDownload = useCallback(async (id: string) => {
     setStopping(current => new Set(current).add(id));

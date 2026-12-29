@@ -23,7 +23,7 @@ describe('reviewing an import', () => {
     fireEvent.change(nameBox(), { target: { value: 'My own title' } });
     fireEvent.change(wordsBox(), { target: { value: 'My own words' } });
     fireEvent.click(screen.getByText('converter.reviewConfirm'));
-    expect(onConfirm).toHaveBeenCalledWith({ name: 'My own title', description: 'My own words', rotation: 0, removeAudio: false });
+    expect(onConfirm).toHaveBeenCalledWith({ name: 'My own title', description: 'My own words', rotation: 0, removeAudio: false, isMusic: false });
 
     view.rerender(dialog(null));
     view.rerender(dialog('two'));
@@ -49,6 +49,21 @@ describe('reviewing an import', () => {
     view.rerender(dialog('two'));
     fireEvent.click(screen.getByText('converter.reviewConfirm'));
     expect(onConfirm).toHaveBeenLastCalledWith(expect.objectContaining({ removeAudio: false }));
+  });
+
+  it('posts as a music video when switched on, and starts on for a YouTube Music song', () => {
+    const onConfirm = vi.fn();
+    const dialog = (url: string | null) => (
+      <ImportDetailsDialog open={!!url} url={url} mediaKind="video" onCancel={() => {}} onConfirm={onConfirm} />
+    );
+    const view = render(dialog('one'));
+    fireEvent.click(screen.getByRole('switch'));
+    fireEvent.click(screen.getByText('converter.reviewConfirm'));
+    expect(onConfirm).toHaveBeenLastCalledWith(expect.objectContaining({ isMusic: true }));
+    view.rerender(dialog(null));
+    view.rerender(dialog('https://music.youtube.com/watch?v=dQw4w9WgXcQ'));
+    fireEvent.click(screen.getByText('converter.reviewConfirm'));
+    expect(onConfirm).toHaveBeenLastCalledWith(expect.objectContaining({ isMusic: true }));
   });
 
   it('keeps edits to a link that was closed without importing', async () => {

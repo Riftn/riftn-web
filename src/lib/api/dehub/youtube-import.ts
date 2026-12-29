@@ -14,8 +14,13 @@ export interface YoutubeImportParams {
   rotation?: 0 | 90 | 180 | 270;
   /** Publish the video without its sound. */
   removeAudio?: boolean;
+  /** A JSON list, the way posts store it. */
+  category?: string;
   chainId?: number;
 }
+
+/** What files a video under Music, next to the songs. */
+export const MUSIC_CATEGORY = '["Music"]';
 
 /** What a link is, read without downloading it. */
 export interface ImportPreview {
@@ -81,6 +86,7 @@ export interface YoutubeImportStatusResponse {
   /** What was chosen before posting, so Try again keeps it. */
   rotation?: 0 | 90 | 180 | 270;
   removeAudio?: boolean;
+  isMusic?: boolean;
   /** YouTube only, and null everywhere else — enough on its own to draw the
    * thumbnail, since `i.ytimg.com/vi/<id>/mqdefault.jpg` needs no API call. */
   youtubeVideoId?: string | null;

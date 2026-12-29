@@ -1515,6 +1515,10 @@
     "title": "Tekstgrootte"
   },
   "savedFolders": {
+    "byName": "Chats van A tot Z",
+    "myOrder": "Mijn volgorde",
+    "moveUp": "Omhoog",
+    "moveDown": "Omlaag",
     "byChat": "Groeperen per chat",
     "byDate": "Nieuwste eerst",
     "newFolder": "Nieuwe map",
@@ -12923,6 +12927,7 @@
     "reviewDescription": "Omschrijving",
     "reviewDescriptionPlaceholder": "Zeg iets over deze post (optioneel)",
     "keepSound": "Geluid behouden",
+    "musicVideo": "Muziekvideo",
     "removeSound": "Geluid verwijderen",
     "reviewLiveWarning": "Die link is een livestream. Wacht tot het eindigt en importeer in plaats daarvan de opname.",
     "reviewCancel": "Annuleren",
