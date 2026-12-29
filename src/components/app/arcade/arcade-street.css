@@ -77,8 +77,10 @@ html:has([data-arcade-street], [data-arcade-night]) :is([data-desktop-left-rail]
 [data-way='left'] svg { rotate: 180deg; }
 [data-arcade-street] > footer p[data-for='mouse'] { display: none; }
 @media (hover: hover) and (pointer: fine) {
-  [data-arcade-street] > footer p[data-for='mouse'] { display: block; }
   [data-arcade-street] :is([data-street-pad], [data-street-look]) { display: none; }
+}
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  [data-arcade-street]:not([data-app]) > footer p[data-for='mouse'] { display: block; }
 }
 
 @media (max-width: 767px) {
