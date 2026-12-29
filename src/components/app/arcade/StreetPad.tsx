@@ -65,7 +65,8 @@ export function StreetLook({ look }: { look: (x: number, y: number) => void }) {
   const knob = useRef<HTMLSpanElement>(null);
   const move = (x: number, y: number) => {
     if (knob.current) knob.current.style.transform = `translate(${x * 66}%, ${y * 66}%)`;
-    look(x, y);
+    // Keep the full thumb travel while slowing both camera axes.
+    look(x * .4, y * .4);
   };
   const handlers = useThumb((event) => {
     const box = event.currentTarget.getBoundingClientRect();

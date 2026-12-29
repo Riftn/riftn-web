@@ -219,7 +219,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
 
   return createPortal(
     <section data-arcade-street data-keep-dark data-app={open ? '' : undefined} aria-label={t('arcade.title')}>
-      {unlit && <StreetLights />}
+      {unlit && <StreetLights places={places} />}
       <div ref={host} data-street-world data-ready={ready || undefined} data-revealed={revealed || undefined} aria-hidden="true" />
       <div data-street-top>
         {onBack && <button type="button" data-street-icon onClick={onBack} aria-label={t('common.back', 'Back')}><Back /></button>}
@@ -248,7 +248,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
         ) : !open && (
           <p data-for="mouse">{shown === HOME
             ? t('arcade.homePortal', 'Step through the portal to go back to Home.')
-            : t('arcade.walkMouse', 'Walk with WASD or the arrow keys, or click the ground to go there. Drag to look around.')}</p>
+            : t('arcade.walkMouse', 'Double-click the ground to move, or use WASD or the arrow keys. Drag to look around.')}</p>
         )}
         <StreetLook look={(x, y) => street.current?.look(x, y)} />
         {actions && <div data-street-actions>
