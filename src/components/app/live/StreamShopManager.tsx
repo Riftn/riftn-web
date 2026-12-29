@@ -195,6 +195,7 @@ export function StreamShopManager({ tokenId }: Props) {
         <h3 className="text-sm font-semibold text-white">{t('live.streamShop')}</h3>
         <div className="ml-auto flex items-center gap-1.5">
           <button
+            aria-pressed={tab === 'products'}
             onClick={() => setTab('products')}
             className={cn(
               'px-2.5 py-1 rounded-lg text-xs transition-colors',
@@ -204,6 +205,7 @@ export function StreamShopManager({ tokenId }: Props) {
             {t('live.products')}
           </button>
           <button
+            aria-pressed={tab === 'orders'}
             onClick={() => setTab('orders')}
             className={cn(
               'px-2.5 py-1 rounded-lg text-xs transition-colors',

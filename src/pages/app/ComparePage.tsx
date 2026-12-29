@@ -67,7 +67,7 @@ const FeatureRow = memo(function FeatureRow({ feature, name, labels, onOpen, sub
   const immersive = useImmersivePage();
   return (
     <tr className="group cursor-pointer" onClick={() => onOpen(feature)}>
-      <th scope="row" className="sticky left-0 z-10 border-b border-r border-white/10 bg-background p-0 text-left font-normal group-hover:bg-zinc-900">
+      <th scope="row" className="sticky left-0 z-10 border-b border-r border-white/10 bg-background p-0 text-left font-normal group-hover:shadow-[inset_0_0_0_100px_color-mix(in_srgb,currentColor_5%,transparent)]">
         <button type="button" className="block w-[136px] break-words px-3 py-2 text-left text-[12.5px] leading-snug text-white sm:w-[190px] sm:text-[13px]">
           {name}
           {subtitle && <span className="mt-1 block text-[11px] text-zinc-400">{subtitle}</span>}

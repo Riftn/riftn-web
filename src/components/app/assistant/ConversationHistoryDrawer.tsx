@@ -533,6 +533,7 @@ export function ConversationHistoryDrawer({
             {isAuthenticated && (
               <div className="flex gap-1 mt-3 bg-white/5 rounded-xl p-1">
                 <button
+                  aria-pressed={activeTab === 'chats'}
                   onClick={() => setActiveTab('chats')}
                   className={`flex-1 py-2 px-3 rounded-lg text-xs font-medium transition-colors ${
                     activeTab === 'chats'
@@ -541,6 +542,7 @@ export function ConversationHistoryDrawer({
                   }`}
                 >{_copy("copy.baca75897cfe", { defaultValue: "Chats" })}</button>
                 <button
+                  aria-pressed={activeTab === 'media'}
                   onClick={() => setActiveTab('media')}
                   className={`flex-1 py-2 px-3 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 ${
                     activeTab === 'media'
@@ -633,6 +635,7 @@ export function ConversationHistoryDrawer({
                   <AnimatePresence mode="popLayout">
                     {displayedConversations.map((conversation) => (
                       <motion.button
+                        aria-pressed={currentConversationId === conversation.id}
                         key={conversation.id}
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}

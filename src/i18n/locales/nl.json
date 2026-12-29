@@ -12611,6 +12611,7 @@
   },
   "network": {
     "listMessage": "Bericht",
+    "signIn": "Log in om je vrienden te zien",
     "listShare": "Delen",
     "listSelect": "Selecteren",
     "privateList": "Privélijst",

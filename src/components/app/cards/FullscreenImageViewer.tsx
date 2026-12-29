@@ -463,6 +463,7 @@ export function FullscreenImageViewer({
             <div className={`${chrome} absolute ${showActionBar ? 'bottom-20' : 'bottom-6'} left-1/2 -translate-x-1/2 ${showDetails ? 'hidden lg:flex' : 'flex'} gap-2`}>
               {images.map((_, idx) => (
                 <button
+                  aria-pressed={idx === currentIndex}
                   key={idx}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -497,6 +498,7 @@ export function FullscreenImageViewer({
                 <div className="mb-3 flex justify-center gap-2 lg:hidden">
                   {images.map((_, idx) => (
                     <button
+                      aria-pressed={idx === currentIndex}
                       key={idx}
                       onClick={(e) => {
                         e.stopPropagation();

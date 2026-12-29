@@ -447,7 +447,7 @@ export default function BookPublishPage() {
         </div>
         {!draft.coverUrl && <FadeRow className="mt-1 flex gap-2 overflow-x-auto pb-1">
           {COVER_PALETTES.map((_, i) => (
-            <button key={i} type="button" onClick={() => set('coverStyle', i)} aria-label={tx('coverStyle', { n: i + 1 })} className="shrink-0 rounded-lg p-0.5" style={{ boxShadow: draft.coverStyle === i ? '0 0 0 2px #fff' : undefined }}>
+            <button key={i} aria-pressed={draft.coverStyle === i} type="button" onClick={() => set('coverStyle', i)} aria-label={tx('coverStyle', { n: i + 1 })} className="shrink-0 rounded-lg p-0.5" style={{ boxShadow: draft.coverStyle === i ? '0 0 0 2px #fff' : undefined }}>
               <BookCover book={{ ...coverPreview, coverStyle: i }} width={54} rounded={6} />
             </button>
           ))}

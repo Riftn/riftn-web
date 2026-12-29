@@ -12610,6 +12610,7 @@
   },
   "network": {
     "listMessage": "Mesaj",
+    "signIn": "Arkadaşlarını görmek için giriş yap",
     "listShare": "Paylaş",
     "listSelect": "Seç",
     "privateList": "Özel liste",

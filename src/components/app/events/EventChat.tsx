@@ -355,7 +355,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                                 {QUICK_CHAT_REACTIONS.map((emoji) => {
                                   const isActive = walletAddress && msg.reactions?.[emoji]?.some(a => a.toLowerCase() === walletAddress.toLowerCase());
                                   return (
-                                    <button key={emoji} onClick={() => handleReact(msg.id, emoji)}
+                                    <button aria-pressed={!!isActive} key={emoji} onClick={() => handleReact(msg.id, emoji)}
                                       className={`w-8 h-8 flex items-center justify-center text-sm rounded-lg transition-colors ${isActive ? 'bg-white/15 ring-1 ring-white/30' : 'hover:bg-zinc-700'}`}>
                                       {emoji}
                                     </button>

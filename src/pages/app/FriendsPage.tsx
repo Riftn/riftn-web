@@ -28,7 +28,7 @@ export default function FriendsPage() {
         ) : !isLoading && (
           <PageEmpty
             icon="accounts"
-            title={t('network.friends', 'Friends')}
+            title={t('network.signIn', 'Sign in to see your friends')}
             action={<KitButton onClick={() => openLoginModal()}>{t('myWeek.signInAction', 'Sign in')}</KitButton>}
           />
         )}

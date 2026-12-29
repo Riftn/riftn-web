@@ -12645,6 +12645,7 @@
   },
   "network": {
     "listMessage": "رسالة",
+    "signIn": "سجّل الدخول لرؤية أصدقائك",
     "listShare": "مشاركة",
     "listSelect": "تحديد",
     "privateList": "قائمة خاصة",

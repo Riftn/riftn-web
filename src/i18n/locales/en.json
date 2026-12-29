@@ -12610,6 +12610,7 @@
   },
   "network": {
     "listMessage": "Message",
+    "signIn": "Sign in to see your friends",
     "listShare": "Share",
     "listSelect": "Select",
     "privateList": "Private list",

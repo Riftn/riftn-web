@@ -294,6 +294,7 @@ function WhenSheet({ isOpen, onClose, scheduledDate, onSchedule, title: titlePro
                             const picked = sameDay(at, day) && minutes === hour * 60;
                             return (
                               <button
+                                aria-pressed={picked}
                                 key={hour}
                                 type="button"
                                 disabled={past}

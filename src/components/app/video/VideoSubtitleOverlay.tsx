@@ -880,6 +880,7 @@ function SubtitleMenu(props: SubtitleMenuProps) {
     <div className={cn('overflow-y-auto', isTouch ? 'max-h-[50vh]' : 'max-h-64')}>
       {filteredLangs.map((l) => (
         <button
+          aria-pressed={lang === l.code}
           key={l.code}
           type="button"
           onClick={(e) => {

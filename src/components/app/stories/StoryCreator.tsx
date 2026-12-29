@@ -916,7 +916,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
           />
           <div data-sc-swatches className="mb-3">
             {TEXT_COLORS.map(c => (
-              <button key={c} type="button" style={{ background: c }} data-on={editingLayer.color === c ? 'true' : 'false'} onClick={() => patch(editingLayer.id, { color: c })} aria-label={c} />
+              <button key={c} aria-pressed={editingLayer.color === c} type="button" style={{ background: c }} data-on={editingLayer.color === c ? 'true' : 'false'} onClick={() => patch(editingLayer.id, { color: c })} aria-label={c} />
             ))}
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -951,7 +951,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
         <div data-sc-bottom>
           <div data-sc-swatches className="flex-1">
             {TEXT_COLORS.map(c => (
-              <button key={c} type="button" style={{ background: c }} data-on={penColor === c ? 'true' : 'false'} onClick={() => setPenColor(c)} aria-label={c} />
+              <button key={c} aria-pressed={penColor === c} type="button" style={{ background: c }} data-on={penColor === c ? 'true' : 'false'} onClick={() => setPenColor(c)} aria-label={c} />
             ))}
           </div>
           <button type="button" data-sc-btn data-st-dark-glass onClick={undoDraw} aria-label={t('common.undo', { defaultValue: 'Undo' })}><Undo2 className="w-5 h-5" /></button>

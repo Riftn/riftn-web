@@ -391,6 +391,7 @@ export function IslandAction({
   if (inPill) {
     return (
       <button
+        aria-pressed={active}
         type="button"
         data-kit-pill-action
         data-active={active ? 'true' : undefined}
@@ -409,6 +410,7 @@ export function IslandAction({
       type="button"
       data-kit-square
       data-active={active ? 'true' : undefined}
+      aria-pressed={active}
       onClick={onClick}
       disabled={disabled}
       aria-label={label}

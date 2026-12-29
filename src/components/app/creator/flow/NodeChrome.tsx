@@ -315,6 +315,7 @@ export function PillMenu<T extends string>({ open, onClose, options, value, onSe
     >
       {options.map((o) => (
         <button
+          aria-pressed={o.value === value}
           key={o.value}
           type="button"
           onClick={(e) => {

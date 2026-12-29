@@ -97,6 +97,7 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
           <div className="grid grid-cols-1 gap-1">
             {filtered.map((lang) => (
               <button
+                aria-pressed={lang.code === language}
                 key={lang.code}
                 onClick={() => {
                   setLanguage(lang.code as any);

@@ -168,6 +168,7 @@ export function AddCustomEmojiPanel({ onDone }: { onDone: () => void }) {
         <div className="flex min-w-0 flex-1 rounded-md bg-white/5 p-0.5">
           {(['single', 'pack'] as const).map((m) => (
             <button
+              aria-pressed={mode === m}
               key={m}
               type="button"
               onClick={() => setMode(m)}
