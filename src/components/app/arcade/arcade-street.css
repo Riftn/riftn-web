@@ -4,6 +4,9 @@
   overscroll-behavior: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 html:has([data-arcade-street]) { scrollbar-gutter: auto; }
+/* The opening stays above the app shell while its last frame fades out.
+   Menus opened over the street mount later in the same layer. */
+[data-arcade-street]:has(> [data-street-lights]) { z-index: 50; }
 /* It fills the window: the menus and bars wait underneath. */
 html:has([data-arcade-street], [data-arcade-night]) :is([data-desktop-left-rail], [data-immersive-header], [data-bottom-nav], [data-chat-dock-pills]) { visibility: hidden !important; }
 [data-street-world] { position: absolute; inset: 0; opacity: 0; transition: opacity .16s ease-in-out; }
@@ -85,6 +88,8 @@ html:has([data-arcade-street], [data-arcade-night]) :is([data-desktop-left-rail]
 
 @media (max-width: 767px) {
   [data-arcade-street] > [data-street-top] { padding: calc(6px + var(--street-top, env(safe-area-inset-top))) 6px 0 6px; }
+  /* Match the title at 62px in the first paint and the night sky. */
+  [data-arcade-street]:not([data-app]) [data-street-top] h1 { margin-inline-start: 8px; }
   [data-street-word][data-home] { width: 44px; justify-content: center; padding: 0; }
   [data-street-word][data-home] svg { width: 22px; height: 22px; }
   [data-street-word][data-home] span, [data-street-icon][data-full] { display: none; }
