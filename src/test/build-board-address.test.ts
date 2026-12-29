@@ -104,7 +104,7 @@ describe('Build board address', () => {
   it('puts a single public Build card early in the head for X even from an app link', async () => {
     const { body } = await get('/build?app=1&ref=ABC');
     expect(body.match(/name="twitter:image"/g)).toHaveLength(1);
-    expect(body.slice(0, 1024)).toContain('https://riftn.com/og/build.jpg?v=10');
+    expect(body.slice(0, 1024)).toContain('https://riftn.com/og/build.jpg?v=11');
     expect(body).toContain('summary_large_image');
   });
 

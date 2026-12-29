@@ -10,6 +10,7 @@ const pen = (canvas: HTMLCanvasElement, width: number, height: number): Pen => {
   canvas.height = Math.round(height);
   return canvas.getContext('2d')!;
 };
+const roll = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 const FACE = 'Manrope, sans-serif';
 
@@ -149,6 +150,38 @@ export function spill() {
   x.beginPath();
   x.moveTo(34, 0); x.lineTo(94, 0); x.lineTo(120, 250); x.lineTo(8, 250);
   x.fill();
+  return canvas;
+}
+
+/** Wet paving: dark, with puddles that let the reflection through. */
+export function ground() {
+  const canvas = document.createElement('canvas'), x = pen(canvas, 1024, 1024), next = roll(5);
+  x.fillStyle = 'rgba(9,10,15,.75)';
+  x.fillRect(0, 0, 1024, 1024);
+  for (let row = 0; row < 20; row++) for (let col = -1; col < 16; col++) {
+    const left = col * 64 + (row % 2) * 32, y = row * 51.2;
+    x.fillStyle = 'rgba(2,3,7,.82)';
+    x.fillRect(left, y, 64, 1.8);
+    x.fillRect(left, y, 1.3, 51.2);
+    x.fillStyle = 'rgba(235,202,162,.12)';
+    x.fillRect(left + 2, y + 2, 60, .85);
+    x.fillStyle = `rgba(12,14,24,${next() * .28})`;
+    x.fillRect(left + 2, y + 3, 62, 48);
+  }
+  x.globalCompositeOperation = 'destination-out';
+  for (let i = 0; i < 26; i++) {
+    // Whole puddles only, or the paving shows its seams.
+    const size = 60 + next() * 150, left = size + next() * (1024 - size * 2), top = size + next() * (1024 - size * 2);
+    const wet = x.createRadialGradient(left, top, size * 0.2, left, top, size);
+    wet.addColorStop(0, 'rgba(0,0,0,.42)'); wet.addColorStop(1, 'rgba(0,0,0,0)');
+    x.fillStyle = wet;
+    x.fillRect(left - size, top - size, size * 2, size * 2);
+  }
+  x.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < 9000; i++) {
+    x.fillStyle = `rgba(${next() > 0.5 ? '190,200,220' : '0,0,0'},${next() * 0.09})`;
+    x.fillRect(next() * 1024, next() * 1024, 2, 2);
+  }
   return canvas;
 }
 

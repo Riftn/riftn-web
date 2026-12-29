@@ -91,8 +91,38 @@ export function foliage(keep: Keep, count: number, lamp: boolean, layers = [0.62
   return { shape, look: keep(new THREE.MeshBasicMaterial({ map, vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.42 })) };
 }
 
-/** `spots`: the middle of each planter's foot, turned the way its front looks. */
-export function planters(keep: Keep, spots: { matrix: THREE.Matrix4; flip: boolean }[], small: boolean) {
+/** A cast-iron post with two lanterns, standing in a planter. */
+function post(keep: Keep, small: boolean) {
+  const at: number[] = [], tone: number[] = [], paint = new THREE.Color(), round = small ? 6 : 10;
+  const add = (shape: THREE.BufferGeometry, colour: number, power = 1) => {
+    const flat = shape.toNonIndexed(), spot = flat.getAttribute('position'), normal = flat.getAttribute('normal');
+    for (let i = 0; i < spot.count; i++) {
+      const light = power > 1 ? power : 0.45 + 0.4 * Math.max(0, normal.getZ(i)) + 0.35 * Math.max(0, normal.getY(i));
+      paint.setHex(colour);
+      at.push(spot.getX(i), spot.getY(i), spot.getZ(i)); tone.push(paint.r * light, paint.g * light, paint.b * light);
+    }
+    flat.dispose(); shape.dispose();
+  };
+  const iron = 0x4a3a30, brass = 0xa8743a, glass = 0xffc65e;
+  add(new THREE.CylinderGeometry(0.07, 0.11, 5.2, round).translate(0, 3.9, 0), iron);
+  for (const [y, r] of [[3.1, 0.15], [5.7, 0.13], [6.5, 0.11]]) add(new THREE.CylinderGeometry(r, r, 0.09, round).translate(0, y, 0), brass);
+  add(new THREE.SphereGeometry(0.12, round, 6).translate(0, 6.62, 0), brass);
+  add(new THREE.CylinderGeometry(0.04, 0.04, 1.9, 6).rotateZ(Math.PI / 2).translate(0, 5.96, 0), iron);
+  for (const side of [-1, 1]) {
+    const x = side * 0.88;
+    add(new THREE.CylinderGeometry(0.21, 0.13, 0.56, 6).translate(x, 5.42, 0), glass, 1.7);
+    for (let i = 0; i < 6; i++) add(new THREE.CylinderGeometry(0.018, 0.018, 0.58, 3).rotateZ(0.14).translate(0.18, 0, 0).rotateY(i * Math.PI / 3 + Math.PI / 6).translate(x, 5.42, 0), iron);
+    add(new THREE.CylinderGeometry(0.15, 0.11, 0.07, 6).translate(x, 5.11, 0), brass);
+    add(new THREE.ConeGeometry(0.29, 0.24, 6).translate(x, 5.82, 0), iron);
+  }
+  const shape = keep(new THREE.BufferGeometry());
+  shape.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
+  shape.setAttribute('color', new THREE.Float32BufferAttribute(tone, 3));
+  return shape;
+}
+
+/** `spots`: the middle of each planter's foot, turned the way its front looks, and whether a lamp post stands in it. */
+export function planters(keep: Keep, spots: { matrix: THREE.Matrix4; flip: boolean; post?: boolean }[], small: boolean) {
   const group = new THREE.Group(), { width, height, depth } = PLANTER, lampAt = 560;
   const map = (from: HTMLCanvasElement) => { const made = keep(new THREE.CanvasTexture(from)); made.colorSpace = THREE.SRGBColorSpace; made.anisotropy = 8; return made; };
   const look = (texture: THREE.Texture, color: number) => keep(new THREE.MeshBasicMaterial({ map: texture, color, side: THREE.DoubleSide }));
@@ -103,13 +133,16 @@ export function planters(keep: Keep, spots: { matrix: THREE.Matrix4; flip: boole
   const cap = keep(new THREE.MeshBasicMaterial({ color: 0x74686a, side: THREE.DoubleSide })), brow = keep(new THREE.MeshBasicMaterial({ color: 0x4d464c, side: THREE.DoubleSide }));
   const leaves = foliage(keep, small ? 420 : 700, true);
   const warm = keep(new THREE.MeshBasicMaterial({ map: map(glow('#ffd58a', 'rgba(255,140,40,.4)')), transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
-  const make = (shape: THREE.BufferGeometry, material: THREE.Material | THREE.Material[]) => { const mesh = new THREE.InstancedMesh(shape, material, spots.length); keep(mesh); mesh.raycast = () => undefined; group.add(mesh); return mesh; };
+  const make = (shape: THREE.BufferGeometry, material: THREE.Material | THREE.Material[], count = spots.length) => { const mesh = new THREE.InstancedMesh(shape, material, count); keep(mesh); mesh.raycast = () => undefined; group.add(mesh); return mesh; };
   const parts = [make(body, faces), make(lid, [brow, brow, cap, brow, brow, brow])];
   const green = make(leaves.shape, leaves.look);
   const lampX = (lampAt / 700 - 0.5) * width;
   const halo = make(keep(new THREE.PlaneGeometry(2.6, 2.4).translate(lampX, 0.68, depth / 2 + 0.05)), warm);
   const pool = make(keep(new THREE.PlaneGeometry(3.4, 3).rotateX(-Math.PI / 2).translate(lampX, 0.035, depth / 2 + 1.2)), warm);
   pool.userData.floor = true;
+  const tall = spots.filter((spot) => spot.post), posts = make(post(keep, small), keep(new THREE.MeshBasicMaterial({ vertexColors: true })), tall.length);
+  const shines = [-0.88, 0.88].map((x) => make(keep(new THREE.PlaneGeometry(3.2, 3.2).translate(x, 5.45, 0.3)), warm, tall.length));
+  tall.forEach(({ matrix }, index) => [posts, ...shines].forEach((part) => part.setMatrixAt(index, matrix)));
   const turned = new THREE.Matrix4(), lamps: THREE.Vector3[] = [];
   spots.forEach(({ matrix, flip }, index) => {
     // The lamp sits at the end nearer the machine, so half of them are mirrored.

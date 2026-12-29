@@ -64,6 +64,7 @@ CSS = '''*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;backgro
 h1{font-weight:700;letter-spacing:-.04em;line-height:1.02;text-wrap:balance;margin-left:-.04em}
 p{font-weight:500;font-size:29px;line-height:1.32;color:#d2d3da;margin-top:24px;letter-spacing:-.01em;text-wrap:pretty}
 .url{position:absolute;left:64px;bottom:58px;font-weight:700;font-size:25px;color:#fff;letter-spacing:-.01em}
+.scene{position:absolute;inset:0;width:1200px;height:630px;object-fit:cover}.mark{position:absolute;left:40px;top:30px;height:42px}.where{position:absolute;right:40px;top:35px;font-weight:700;font-size:25px;letter-spacing:-.01em}
 .brand{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .brand img{height:150px}.brand p{font-size:40px;color:#fff;margin-top:44px;font-weight:500}'''
 
@@ -71,6 +72,10 @@ p{font-weight:500;font-size:29px;line-height:1.32;color:#d2d3da;margin-top:24px;
 def page(n, head, line, url, art):
     silk = uri((KIT / f'bg/{SILK[n % len(SILK)]}.jpg').read_bytes(), 'jpeg')
     logo = uri((KIT / 'brand/riftn-logo-white.png').read_bytes(), 'png')
+    if art.endswith('!'):
+        # The place itself, edge to edge, with the logo and the address in its sky.
+        scene = picture(art[:-1])[0]
+        return f'<div class="card"><img class="scene" src="{scene}"><img class="mark" src="{logo}"><div class="where">riftn.com/{html.escape(url.strip("/"))}</div></div>'
     if not head:
         return f'<div class="card"><img class="silk whole" src="{silk}"><div class="brand"><img src="{logo}"><p>{html.escape(line)}</p></div></div>'
     if '/' in art:
