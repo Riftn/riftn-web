@@ -4,7 +4,7 @@
  * routes that write their own ("Publish … updates through <sha>", "Check …
  * revision <sha>", "Merge branch …"). These helpers decide what is a sentence
  * for readers and what is only a label for us. Anything doubtful becomes '',
- * and the toast shows its translated generic line instead.
+ * and no toast is shown for that release.
  *
  * Used by vite.config when a build is made and again by the client, so keep
  * this file free of imports.

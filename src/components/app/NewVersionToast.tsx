@@ -129,11 +129,11 @@ export function NewVersionToast() {
     let cancelled = false;
     let requestId = 0;
     const stop = startVersionWatch((version) => {
+      // Only a release with a fix or a feature to name is worth interrupting for.
+      if (!version.note) return;
       const request = ++requestId;
       void (async () => {
-        const note = version.note
-          ? await translateNote(version.note, i18n.language)
-          : i18n.t('toasts.refresh_to_pick_up_the_latest_changes');
+        const note = await translateNote(version.note, i18n.language);
         if (!cancelled && request === requestId) setPending({ version, note });
       })();
     });
