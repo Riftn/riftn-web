@@ -24,7 +24,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useBlockedPeople } from '@/hooks/use-blocked-people';
 import type { ReactionData, ReplyToData } from '@/components/app/chat/ChatMessage';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
-import { chatRefusalText, communityMuteText, isAuthRefusal, ShownChatError, wasShownToUser } from '@/lib/chat-refusal';
+import { chatRefusalText, communityMuteText, isAuthRefusal, isSaleRefusal, SaleRefusedError, ShownChatError, wasShownToUser } from '@/lib/chat-refusal';
 import { ensureFreshToken, refreshTokenShared } from '@/lib/api/dehub/core';
 import { parseChatBadges, type ChatCreatorBadge } from '@/lib/live/chat-badges';
 import { parseBadgeLock, type BadgeLock } from '@/lib/staking-badges';
@@ -1116,6 +1116,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
         // server's reason (slow down, blocked link, ...); remember it so the
         // send does not add a second, vaguer toast on top.
         let refused = false;
+        let sale = false;
         let signedOut = false;
         // The send carries the token, so a connection that came back from a
         // sleep as a guest is signed in again by the send itself. Make sure
@@ -1134,6 +1135,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
               if (event === 'message') return onLiveChatMessage(roomId, handler);
               if (event === 'error') return onLiveChatError(roomId, (data) => {
                 if (isAuthRefusal(data)) signedOut = true; else refused = true;
+                if (isSaleRefusal(data)) sale = true;
                 handler(data);
               });
               socket.on(event, handler); return () => { socket.off(event, handler); };
@@ -1185,6 +1187,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
           confirmed = await deliver();
           if (!confirmed && signedOut) throw new Error(_translateCopy("copy.de1ad7135e96", { defaultValue: "You were signed out. Sign in again." }));
         }
+        if (!confirmed && sale) throw new SaleRefusedError('selling');
         if (!confirmed && refused) throw new ShownChatError('refused');
         if (!confirmed) throw new Error(_translateCopy("copy.b13c7f1738c8", { defaultValue: "Message was not confirmed. Your draft has been kept." }));
 
@@ -1210,9 +1213,12 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
         scheduleOptimisticSweep();
       } catch (err: any) {
         // The line stays where it was sent, marked "Not sent" with Retry.
-        // A gift's Tokens go back instead, so its line has nothing to retry.
+        // A gift's Tokens go back instead, so its line has nothing to retry,
+        // and an offer to sell tokens is not allowed here at all.
+        const gone = type === 'gift' || err instanceof SaleRefusedError;
+        if (gone) pendingSendsRef.current.delete(optimisticId);
         setMessages((prev) => {
-          const next = type === 'gift'
+          const next = gone
             ? prev.filter((m) => m.id !== optimisticId)
             : prev.map((m) => (m.id === optimisticId ? { ...m, send_state: 'failed' as const } : m));
           if (roomId) cacheRoomMessages(roomId, next);
@@ -1240,7 +1246,7 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
    * message, so waiting would leave the row stale for a round trip. A refusal
    * comes back on the error channel and puts the room straight again.
    */
-  const editMessage = useCallback(async (messageId: string, content: string) => {
+  const editMessage = useCallback(async (messageId: string, content: string): Promise<boolean | 'dropped'> => {
     const trimmed = content.trim();
     if (!trimmed || !walletAddress) return false;
     const target = messagesRef.current.find((m) => m.id === messageId);
@@ -1261,10 +1267,11 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
       return next;
     });
     const socket = getSocket(roomId ?? undefined);
+    let sale = false;
     const confirmed = await confirmChatDelivery({
       listen: (event, handler) => {
         if (event === 'message') return onMessageEdited(roomId ?? undefined, handler);
-        if (event === 'error') return onLiveChatError(roomId ?? undefined, handler);
+        if (event === 'error') return onLiveChatError(roomId ?? undefined, (data) => { if (isSaleRefusal(data)) sale = true; handler(data); });
         socket.on(event, handler); return () => { socket.off(event, handler); };
       },
       emit: () => emitEditMessage(roomId ?? undefined, messageId, trimmed),
@@ -1273,6 +1280,8 @@ export function useLiveChatMessages(roomId: string | null, options: LiveChatPagi
     });
     if (!confirmed) {
       setMessages(previous => previous.map(message => message.id === messageId && message.content === trimmed ? target : message));
+      // Its toast is already up, and the new words are not kept to try again.
+      if (sale) return 'dropped';
       toast.error(_copy("copy.9b102aa14105", { defaultValue: "Edit was not confirmed. Your draft has been kept." }));
     }
     return confirmed;

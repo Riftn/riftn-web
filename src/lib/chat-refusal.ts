@@ -79,3 +79,10 @@ export class ShownChatError extends Error {
 }
 
 export const wasShownToUser = (err: unknown): boolean => !!(err as { shown?: boolean } | null)?.shown;
+
+/** Public Chat refused an offer to sell tokens: the message goes away instead of waiting as a draft. */
+export const isSaleRefusal = (data: ChatRefusalPayload | null | undefined): boolean =>
+  data?.code === 'AUTOMOD' && data.rule === 'selling';
+
+/** A refused sale. The toast said why; nothing is left to retry. */
+export class SaleRefusedError extends ShownChatError {}

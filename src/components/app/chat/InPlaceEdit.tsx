@@ -45,7 +45,7 @@ interface InPlaceEditFieldProps {
   text: string;
   /** Where the caret lands; null puts it at the end. */
   caret?: number | null;
-  /** Saves the words; false (or a throw) keeps the field open for another go. */
+  /** Saves the words; false (or a throw) keeps the field open for another go, 'dropped' closes it without them. */
   onSave: (text: string) => Promise<unknown> | unknown;
   /** The field closes. */
   onDone: () => void;
@@ -84,9 +84,11 @@ export function InPlaceEditField({ draftKey, text, caret = null, onSave, onDone,
       return;
     }
     pending.current = true;
-    let ok = false;
-    try { ok = (await onSave(next)) !== false; } catch { ok = false; }
+    let result: unknown = false;
+    try { result = await onSave(next); } catch { result = false; }
     finally { pending.current = false; }
+    if (result === 'dropped') { closeAfterSave.current = false; setDraft.clear(); doneRef.current(); return; }
+    const ok = result !== false;
     if (!ok) { closeAfterSave.current = false; return; }
     lastSaved.current = next;
     toast.success(t('chat.editSaved', 'Message updated'), { id: `chat-edit-${draftKey}` });

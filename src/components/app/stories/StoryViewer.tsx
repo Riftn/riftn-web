@@ -260,7 +260,10 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const giftInAir = useGiftInAir(gemId);
   const [giftLandings, setGiftLandings] = useState(0);
   useEffect(() => { if (giftInAir) return () => setGiftLandings(n => n + 1); }, [giftInAir]);
-  const paused = covered || held || giftInAir || typing || focus !== null || sending || sheet !== null || openingOriginal || !loaded;
+  // Where a shared post was tapped: "See post" stands there and the Moment waits.
+  const [seeAt, setSeeAt] = useState<{ id: string; x: number; y: number } | null>(null);
+  const see = seeAt && seeAt.id === item?.id && !covered ? seeAt : null;
+  const paused = covered || held || see !== null || giftInAir || typing || focus !== null || sending || sheet !== null || openingOriginal || !loaded;
 
   const yearSong = useYearSong(!!item?.activity?.year && !covered);
 
@@ -647,9 +650,10 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const page = (e.currentTarget as HTMLElement).querySelector('[data-sv-page]')?.getBoundingClientRect() ?? rect;
     const rel = (e.clientX - page.left) / page.width;
-    // One tap on a shared post opens it; the outer edges still skip.
+    if (see) return setSeeAt(null);
+    // A tap on a shared post offers it; the outer edges still skip.
     if (p.onCard && item?.postTokenId != null && rel > POST_EDGE && rel < 1 - POST_EDGE) {
-      openLinkedPost();
+      setSeeAt({ id: item.id, x: Math.min(Math.max(e.clientX - page.left, 84), page.width - 84), y: Math.max(e.clientY - page.top, 130) });
       return;
     }
     // The picture of a live, a stage, an event... opens its full page.
@@ -1091,6 +1095,11 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             />
           )}
           <div data-sv-shade />
+          {see && (
+            <button key={`${see.x}:${see.y}`} type="button" data-sv-see style={{ left: see.x, top: see.y }} onClick={() => { setSeeAt(null); void openLinkedPost(); }}>
+              {t('votedOff.seePost', { defaultValue: 'See post' })}<ChevronRight aria-hidden className="size-4 rtl:rotate-180" />
+            </button>
+          )}
           {!loaded && <StoryLoading face={rowFace(entry, itemIdx)} />}
 
           {!boxedPhoto && mentionTargets}
