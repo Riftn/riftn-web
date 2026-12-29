@@ -3,7 +3,7 @@ import { OutArrow } from '@/components/ui/out-arrow';
 import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
-import { tokenLabel } from '@/lib/token-label';
+import { tokenLabel, tokenName } from '@/lib/token-label';
 import { useEffect, useRef, useState, useMemo, lazy, Suspense } from 'react';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import qrcode from 'qrcode-generator';
@@ -691,7 +691,7 @@ function GroupedTokenRow({ grouped, onClick, price }: { grouped: GroupedToken; o
         )}
         <div className="min-w-0">
           <div className="flex items-center gap-1.5">
-            <span className="text-sm font-medium text-white">{tokenLabel(grouped.symbol)}</span>
+            <span className="text-sm font-medium text-white">{tokenName(grouped.symbol)}</span>
             {grouped.isCustom && <span className="text-xs text-zinc-400">{t('wallet.custom')}</span>}
           </div>
           <span className="text-xs text-zinc-500 truncate block">{fmtPrice(price) || grouped.name}</span>
@@ -762,7 +762,7 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
               </div>
             )}
             <div>
-              <span className="block">{tokenLabel(grouped.symbol)}</span>
+              <span className="block">{tokenName(grouped.symbol)}</span>
               <span className="text-xs text-zinc-400 font-normal">
                 {fmtBal(grouped.totalFormattedBalance)} {tokenLabel(grouped.symbol)}
               </span>
@@ -994,7 +994,7 @@ function ImportTokenDialog({ open, onOpenChange, chainId: initialChainId, onImpo
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-zinc-400">{t('wallet.symbol')}</span>
-                    <span className="text-sm text-white font-medium">{tokenLabel(tokenInfo.symbol)}</span>
+                    <span className="text-sm text-white font-medium">{tokenName(tokenInfo.symbol)}</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm text-zinc-400">{t('wallet.decimals')}</span>
@@ -1029,7 +1029,7 @@ function ImportTokenDialog({ open, onOpenChange, chainId: initialChainId, onImpo
                           </div>
                         )}
                         <div className="min-w-0">
-                          <p className="text-sm text-white font-medium truncate">{tokenLabel(token.symbol)}</p>
+                          <p className="text-sm text-white font-medium truncate">{tokenName(token.symbol)}</p>
                           <p className="text-xs text-zinc-400 truncate">{token.name}</p>
                         </div>
                       </div>

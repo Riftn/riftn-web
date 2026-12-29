@@ -1,5 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { tokenLabel } from '@/lib/token-label';
+import { tokenLabel, tokenName } from '@/lib/token-label';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useFormDraft } from '@/hooks/use-form-draft';
@@ -218,7 +218,7 @@ export default function LaunchpadCreatePage() {
                   </div>
                 </Field>
                 <div className="text-xs text-white/60 space-y-1">
-                  <div>{t('launchpad.basePair')} <span className="text-white">{tokenLabel()}</span></div>
+                  <div>{t('launchpad.basePair')} <span className="text-white">{tokenName()}</span></div>
                   <div>{t('launchpad.graduationTarget')} <span className="text-white">{t('launchpad.graduationTargetValue')}</span></div>
                   <div>{t('launchpad.fee')} <span className="text-white">{t('launchpad.feePerTrade')}</span> {t('launchpad.feeSplitInline')}</div>
                 </div>

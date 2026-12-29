@@ -204,7 +204,8 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
   const [profileMovedMessage, setProfileMovedMessage] = useState<string | null>(null);
   const passkeyAvailable = usePasskeySupport();
   const [passkeyError, setPasskeyError] = useState('');
-  // A different passkey or sign-in method may still open the existing profile.
+  // Their fingerprint has no account: the step turns into sign-up, with a way
+  // back for anyone who signed up by email, phone or an app.
   const [passkeyUnknown, setPasskeyUnknown] = useState(false);
   // Someone whose fingerprint only opens their wallet tried to sign in with it:
   // signing in by phone can add it.
@@ -325,8 +326,8 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
       } else if (error instanceof PasskeyLoginError && error.code === 'UNKNOWN_CREDENTIAL') {
         setPasskeyUnknown(true);
         setOfferPasskey(true);
-        setPasskeyError(t('loginModal.passkeyNotSetUp', "This fingerprint isn't set up for sign-in yet. Sign in the way you usually do."));
       } else if (error instanceof PasskeyLoginError && error.code === 'ALREADY_REGISTERED') {
+        setPasskeyUnknown(false);
         setPasskeyError(t('loginModal.passkeyAlreadyRegistered', 'That fingerprint already has an account. Use Sign in instead.'));
       } else if (isChunkLoadError(error) && recoverFromChunkError(error) === 'reloading') {
         // A tab from before a deploy: reloading fetches the passkey code again.
@@ -744,7 +745,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
     </div>
   );
 
-  const createWithPasskey = signingUp && !passkeyUnknown;
+  const createWithPasskey = signingUp || passkeyUnknown;
   const renderPasskeyStep = (compact = false) => (
     <div className="space-y-4">
       {!compact && <p className="text-white/60 text-sm">
@@ -762,7 +763,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
         )}
         <span>{createWithPasskey ? t('loginModal.passkeyCreate', 'Create a new account') : t('loginModal.passkeySignIn', 'Sign in with bio')}</span>
       </Button>
-      {!createWithPasskey ? (
+      {passkeyUnknown || !createWithPasskey ? (
         <Button
           variant="outline"
           disabled={isConnecting}
@@ -773,7 +774,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
             setStep('main');
           }}
         >
-          {t('loginModal.useAnotherLogin', 'Use a different login')}
+          {passkeyUnknown ? t('loginModal.haveAccount', 'I already have an account') : t('loginModal.useAnotherLogin', 'Use a different login')}
         </Button>
       ) : (
         <Button

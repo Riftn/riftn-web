@@ -1,4 +1,4 @@
-import { tokenLabel } from '@/lib/token-label';
+import { tokenLabel, tokenName } from '@/lib/token-label';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -302,7 +302,7 @@ export function SwapToTokenDrawer({
                         <span className="text-[9px] font-bold text-zinc-400">{selectedToken.symbol.slice(0, 2)}</span>
                       </div>
                     )}
-                    <span className="text-sm font-medium text-white">{tokenLabel(selectedToken.symbol)}</span>
+                    <span className="text-sm font-medium text-white">{tokenName(selectedToken.symbol)}</span>
                     <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
                   </button>
                   <span className="text-white text-xl font-semibold flex-1 text-right">
@@ -394,7 +394,7 @@ export function SwapToTokenDrawer({
                   </div>
                 )}
                 <div className="text-left flex-1 min-w-0">
-                  <span className="text-sm font-medium text-white">{tokenLabel(token.symbol)}</span>
+                  <span className="text-sm font-medium text-white">{tokenName(token.symbol)}</span>
                   {isSelected && <span className="text-[11px] text-emerald-400 ml-2">{_copy("copy.57fd7a0cf33f", { defaultValue: "Selected" })}</span>}
                 </div>
                 <span className={`text-sm ${hasBalance ? 'text-white' : 'text-zinc-600'}`}>

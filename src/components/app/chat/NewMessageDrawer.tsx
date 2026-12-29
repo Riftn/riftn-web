@@ -276,7 +276,7 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
           </div>
 
           {showSaved && (
-            <button type="button" onClick={onSaved} className="mx-4 mt-3 flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2.5 text-sm font-semibold text-white">
+            <button type="button" onClick={onSaved} className="mx-2 mt-2 flex items-center gap-3 rounded-xl px-2 py-2.5 text-left text-sm font-semibold text-white [@media(hover:hover)]:hover:bg-white/[0.06]">
               <Bookmark className="h-5 w-5" />{savedLabel}
             </button>
           )}

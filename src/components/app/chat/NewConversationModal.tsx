@@ -29,7 +29,7 @@ import { AppState } from '@/components/app/AppState';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { useState, useCallback, useEffect } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
-import { Loader2, AlertCircle } from "lucide-react";
+import { Loader2, AlertCircle, Bookmark } from "lucide-react";
 import Search from "@/components/ui/cut-icons/search";
 import ArrowLeft from "@/components/ui/cut-icons/back";
 
@@ -582,8 +582,8 @@ export function NewConversationModal({
             </div>
 
             <div className="max-h-80 overflow-y-auto -mx-2">
-              {showSaved && <button type="button" className="w-full rounded-xl bg-white/5 px-4 py-3 text-left font-semibold text-white hover:bg-white/10"
-                onClick={() => { handleClose(); onSaved?.(); }}>{savedLabel}</button>}
+              {showSaved && <button type="button" className="flex w-full items-center gap-3 rounded-xl px-2 py-3 text-left text-sm font-semibold text-white [@media(hover:hover)]:hover:bg-white/[0.06]"
+                onClick={() => { handleClose(); onSaved?.(); }}><Bookmark className="h-5 w-5" />{savedLabel}</button>}
               {searchQuery.length < 2 ? null : isSearching ? (
                 <PageRowsLoading rows={3} round className="py-3" />
               ) : searchFailed && !searchResults ? (
