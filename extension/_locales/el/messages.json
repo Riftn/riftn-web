@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Μοιραστείτε αναρτήσεις, βίντεο, συνδέσμους και αποσπάσματα από παντού στο Riftn και δείτε τις ειδοποιήσεις σας."
+  },
+  "riftIt": {
+    "message": "Στο Riftn"
+  },
+  "shareToRiftn": {
+    "message": "Κοινοποίηση στο Riftn"
+  },
+  "riftThisPage": {
+    "message": "Κοινοποίηση σελίδας"
+  },
+  "openRiftn": {
+    "message": "Άνοιγμα Riftn"
+  },
+  "unread": {
+    "message": "$COUNT$ μη αναγνωσμένες ειδοποιήσεις",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Συνδεθείτε στο riftn.com για να δείτε τις ειδοποιήσεις σας."
+  }
+}
