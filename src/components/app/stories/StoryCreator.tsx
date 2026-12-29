@@ -1,3 +1,4 @@
+import { spanText } from '@/lib/short-span';
 /**
  * Making a moment: record or pick, add to it, share.
  *
@@ -288,7 +289,7 @@ function Capture({ onPicked, onClose, remixLabel, page = false }: { onPicked: (m
         )}
         {recording && (
           <div className="absolute left-1/2 -translate-x-1/2 top-[76px] z-[6] px-3 py-1 rounded-full bg-black/50 text-[13px] font-semibold tabular-nums">
-            ● {Math.floor(elapsed)}s / {MAX_VIDEO_S}s
+            ● {spanText({ second: Math.floor(elapsed) })} / {spanText({ second: MAX_VIDEO_S })}
           </div>
         )}
       </div>
@@ -816,7 +817,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
           </button>}
           {customLifetime ? (
             <button type="button" data-sc-chip data-st-dark-glass onClick={() => setTool('lifetime')} aria-label={`${lifetimeLabel}, ${lifetime}h`}>
-              {lifetime}h
+              {spanText({ hour: lifetime })}
             </button>
           ) : <span data-sc-chip data-st-dark-glass>24h</span>}
           <button type="button" data-sc-share onClick={share} disabled={busy || audienceBlocked}>
@@ -894,7 +895,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
               <button key={hours} type="button" data-sc-chip data-st-dark-glass aria-pressed={hours === lifetime}
                 data-on={hours === lifetime ? 'true' : 'false'}
                 onClick={() => { setLifetime(hours); setTool(null); }}>
-                {hours}h
+                {spanText({ hour: hours })}
               </button>
             ))}
           </div>
@@ -1057,7 +1058,7 @@ function Editor({ media, onBack, onClose, showClose = true, page = false, onShar
       {tool === 'timer' && !isVideo && (
         <div data-sc-panel data-st-dark-glass onPointerDown={e => e.stopPropagation()}>
           <label className="block text-sm font-semibold">
-            {t('liveStudio.fields.duration', { defaultValue: 'Seconds on screen' })} · {photoSeconds}s
+            {t('liveStudio.fields.duration', { defaultValue: 'Seconds on screen' })} · {spanText({ second: photoSeconds })}
             <input type="range" min={1} max={60} step={1} value={photoSeconds} className="my-3 w-full"
               onChange={e => setPhotoSeconds(e.target.valueAsNumber)} />
           </label>

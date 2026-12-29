@@ -12,6 +12,7 @@ import { dblClickReact } from '@/lib/dblclick-reply';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
+import { spanText } from '@/lib/short-span';
 /**
  * Community Chat
  * ===============
@@ -176,7 +177,7 @@ function formatCountdown(seconds: number): string {
     const rest = seconds % 60;
     return `${mins}:${String(rest).padStart(2, '0')}`;
   }
-  return `${seconds}s`;
+  return spanText({ second: seconds });
 }
 
 // Buy alert card imported from shared component

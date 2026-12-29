@@ -1,4 +1,5 @@
 import { translateCopy } from '@/i18n/copy';
+import { spanText } from '@/lib/short-span';
 
 /** What the chat server sends back when it refuses a message. */
 export interface ChatRefusalPayload {
@@ -11,7 +12,7 @@ export interface ChatRefusalPayload {
 /** "3 min" / "40s": the wait in a slow-down message. */
 export function formatChatWait(seconds: number): string {
   const s = Math.max(1, Math.ceil(seconds));
-  return s >= 60 ? `${Math.ceil(s / 60)} min` : `${s}s`;
+  return s >= 60 ? spanText({ minute: Math.ceil(s / 60) }, { roomy: true }) : spanText({ second: s });
 }
 
 /**

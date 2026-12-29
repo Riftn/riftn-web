@@ -27,6 +27,7 @@ import { personName } from '@/lib/person-name';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 import { PageSection } from '@/components/app/page-kit/PageKit';
+import { spanText } from '@/lib/short-span';
 
 const DAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 const DAY_DEFAULTS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -185,10 +186,10 @@ function RangeSummary({ daily, postedAt, range, custom, onCustom, part }: {
 /** Total time like "42h 10m", "12m" or "40s". */
 function fmtTotalTime(seconds: number): string {
   const s = Math.max(0, Math.round(seconds || 0));
-  if (s < 60) return `${s}s`;
+  if (s < 60) return spanText({ second: s });
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
-  return h ? `${h}h ${m}m` : `${m}m`;
+  return h ? spanText({ hour: h, minute: m }) : spanText({ minute: m });
 }
 
 /**

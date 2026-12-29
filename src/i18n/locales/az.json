@@ -3263,7 +3263,7 @@
     "you": "Siz",
     "transferCount_one": "{{count}} köçürmə",
     "transferCount_other": "{{count}} köçürmə",
-    "power": "güc",
+    "power": "səs gücü",
     "offerToBuyTokens": "Riftn tokenləri almağı təklif edin",
     "tokenAmount": "Token miqdarı",
     "pricePerTokenUsd": "Token başına qiymət (USD)",

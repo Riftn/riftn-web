@@ -3260,7 +3260,7 @@
     "you": "Sinä",
     "transferCount_one": "{{count}} siirto",
     "transferCount_other": "{{count}} siirtoa",
-    "power": "teho",
+    "power": "äänivallasta",
     "offerToBuyTokens": "Tarjoudu ostamaan Riftn-tokeneita",
     "tokenAmount": "Token-määrä",
     "pricePerTokenUsd": "Hinta per token (USD)",

@@ -1,3 +1,4 @@
+import { spanText } from '@/lib/short-span';
 /**
  * Live Studio's highlights: the moments the room went off, cut automatically,
  * waiting for the streamer to approve — plus the clips viewers have posted.
@@ -53,7 +54,7 @@ const at = (s: number | null) => {
   const t = Math.max(0, Math.round(s));
   const h = Math.floor(t / 3600);
   const m = Math.floor((t % 3600) / 60);
-  return h ? `${h}h ${m}m` : `${m}m ${t % 60}s`;
+  return h ? spanText({ hour: h, minute: m }) : spanText({ minute: m, second: t % 60 });
 };
 
 export function HighlightsPanel({ address }: Props) {

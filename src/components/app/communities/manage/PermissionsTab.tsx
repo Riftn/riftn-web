@@ -29,6 +29,7 @@ import {
   type MemberRight,
 } from '@/hooks/use-community-admin';
 import type { Community, CommunityMember } from '@/hooks/use-communities';
+import { spanText } from '@/lib/short-span';
 
 export interface PermissionsTabProps {
   community: Community;
@@ -130,7 +131,7 @@ export function PermissionsTab({ community, membership }: PermissionsTabProps) {
   }
 
   const currentOption = SLOW_MODE_OPTIONS.find(option => option.seconds === slowMode);
-  const slowModeLabel = currentOption?.label ?? `${slowMode}s`;
+  const slowModeLabel = currentOption?.label ?? spanText({ second: slowMode });
 
   return (
     <div className="divide-y divide-white/10 [&>*]:py-5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">

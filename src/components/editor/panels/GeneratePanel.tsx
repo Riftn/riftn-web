@@ -3,6 +3,7 @@ import { askSignIn } from '@/lib/ask-sign-in';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useEditorStore } from '@/store/editorStore';
+import { spanText } from '@/lib/short-span';
 /**
  * Generate panel.
  * ===============
@@ -387,8 +388,8 @@ export function GeneratePanel() {
         </div>
       ) : kind === 'sfx' ? (
         <div className="mt-2 flex flex-wrap gap-1.5">
-          <SelectChip label={t('creator.length')} value={String(sfxSeconds)} display={sfxSeconds ? `${sfxSeconds}s` : t('creator.auto')}
-            options={[0, 0.5, 1, 2, 5, 10, 22, 30].map(value => ({ value: String(value), label: value ? `${value}s` : t('creator.auto') }))} onChange={value => setSfxSeconds(Number(value))} />
+          <SelectChip label={t('creator.length')} value={String(sfxSeconds)} display={sfxSeconds ? spanText({ second: sfxSeconds }) : t('creator.auto')}
+            options={[0, 0.5, 1, 2, 5, 10, 22, 30].map(value => ({ value: String(value), label: value ? spanText({ second: value }) : t('creator.auto') }))} onChange={value => setSfxSeconds(Number(value))} />
           <ToggleChip label={t('creator.loop')} active={sfxLoop} onClick={() => setSfxLoop(value => !value)} />
           <CharCount length={prompt.trim().length} max={SFX_MAX_PROMPT_CHARS} className="w-full text-right text-[11px] text-white/40" />
         </div>
@@ -498,7 +499,7 @@ export function GeneratePanel() {
         onOpenChange={open => { if (!open) setMusicDraft(null); }}
         spec={AUDIO_TASKS.music}
         units={billableUnits(AUDIO_TASKS.music, musicDraft?.lengthSeconds ?? musicSeconds)}
-        quantityLabel={`${musicDraft?.lengthSeconds ?? musicSeconds}s`}
+        quantityLabel={spanText({ second: musicDraft?.lengthSeconds ?? musicSeconds })}
         onConfirm={runMusic}
       />
     </div>

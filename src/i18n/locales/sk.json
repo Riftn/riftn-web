@@ -3276,7 +3276,7 @@
     "you": "Vy",
     "transferCount_one": "{{count}} prevod",
     "transferCount_other": "{{count}} prevody",
-    "power": "napájanie",
+    "power": "hlasov",
     "offerToBuyTokens": "Ponuka na kúpu tokenov Riftn",
     "tokenAmount": "Počet tokenov",
     "pricePerTokenUsd": "Cena za token (USD)",

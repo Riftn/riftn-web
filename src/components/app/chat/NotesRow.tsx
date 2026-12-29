@@ -1,3 +1,4 @@
+import { spanText } from '@/lib/short-span';
 /**
  * Notes
  * =====
@@ -195,9 +196,7 @@ const NOTE_SHEET_CSS = [
 /** "2h", "35m": short, like the chat list. */
 function shortSpan(ms: number): string {
   const m = Math.max(0, Math.round(ms / 60_000));
-  if (m < 1) return '1m';
-  if (m < 60) return `${m}m`;
-  return `${Math.round(m / 60)}h`;
+  return m < 60 ? spanText({ minute: Math.max(1, m) }) : spanText({ hour: Math.round(m / 60) });
 }
 
 /** Bigger words for a short line, smaller for a long one. */

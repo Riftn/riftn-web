@@ -31,6 +31,7 @@ import {
   type GroupBotSettingsPatch,
 } from '@/hooks/use-community-admin';
 import type { Community, CommunityMember } from '@/hooks/use-communities';
+import { spanText } from '@/lib/short-span';
 
 export interface AutoModTabProps {
   community: Community;
@@ -269,7 +270,7 @@ export function AutoModTab({ community }: AutoModTabProps) {
                 <SelectContent>
                   {[...new Set([...FLOOD_SECONDS_OPTIONS, automod.flood_seconds])].sort((a, b) => a - b).map((s) => (
                     <SelectItem key={s} value={String(s)}>
-                      {s >= 60 ? `${s / 60} min` : `${s}s`}
+                      {s >= 60 ? spanText({ minute: s / 60 }, { roomy: true }) : spanText({ second: s })}
                     </SelectItem>
                   ))}
                 </SelectContent>

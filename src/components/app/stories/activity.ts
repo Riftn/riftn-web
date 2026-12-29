@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import { shortestSpan, spanText } from '@/lib/short-span';
 
 export const RIFTN_ACCOUNT = "0x06da979225262715ed57449d0573329a1e685140";
 export type ActivityKind = "moment" | "stage" | "stream" | "lobby" | "scheduledStage" | "scheduledLive" | "replay" | "mint" | "event" | "post" | "year" | "tv";
@@ -32,10 +33,9 @@ export const tagWord = (kind: ActivityKind, t: TFunction) =>
 export function timeLeft(at: string, now: number) {
   const s = Math.max(0, Math.ceil((Date.parse(at) - now) / 1000));
   if (!Number.isFinite(s)) return "";
-  if (s < 60) return s + "s";
-  if (s < 3600) return Math.floor(s / 60) + "m";
+  if (s < 3600) return shortestSpan(s);
   // Days hand over to hours at 24h, so it reads 1d, 24h, 23h.
-  return s < 90000 ? Math.floor(s / 3600) + "h" : Math.floor(s / 86400) + "d";
+  return s < 90000 ? spanText({ hour: Math.floor(s / 3600) }) : shortestSpan(s);
 }
 
 export function activityLabel(kind: ActivityKind, t: TFunction) {

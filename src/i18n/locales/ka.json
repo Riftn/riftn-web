@@ -3262,7 +3262,7 @@
     "you": "თქვენ",
     "transferCount_one": "{{count}} გადაცემა",
     "transferCount_other": "{{count}} გადარიცხვები",
-    "power": "სიმძლავრე",
+    "power": "ხმების",
     "offerToBuyTokens": "შეთავაზება Riftn ტოკენების შესაძენად",
     "tokenAmount": "ტოკენის რაოდენობა",
     "pricePerTokenUsd": "ფასი თითო ტოკენზე (USD)",

@@ -1,6 +1,7 @@
 import { supabase } from '@/integrations/supabase/client';
 import { formatDuration } from '@/lib/feed-utils';
 import type { AudioSpace } from '@/types/audio-spaces.types';
+import { spanText } from '@/lib/short-span';
 
 /** Ended rooms without audio are history, not recordings listeners can play. */
 export function hasStageRecording(space: Pick<AudioSpace, 'status' | 'recording_url'>): boolean {
@@ -16,7 +17,7 @@ export function stageDuration(space: AudioSpace, clock = false): string | null {
   if (clock) return formatDuration(dur);
   const m = Math.floor(dur / 60);
   const s = dur % 60;
-  return m > 0 ? `${m}m ${s}s` : `${s}s`;
+  return m > 0 ? spanText({ minute: m, second: s }) : spanText({ second: s });
 }
 
 /** Shared by every public replay listing; filter before the twenty-row limit. */

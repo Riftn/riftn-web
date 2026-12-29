@@ -42,6 +42,7 @@ import { isPaintingFile } from '@/lib/painting/engine';
 import { grabVideoFrame } from '../lib/video-frames';
 import { SuggestedCovers } from './SuggestedCovers';
 import { VideoSoundButton } from './VideoSoundButton';
+import { spanText } from '@/lib/short-span';
 
 /**
  * The composer tile for a video: the shape of the picture after its turn and
@@ -154,7 +155,7 @@ const SHOW_FRAME_STRIP = false;
 
 /** "1h", "12h", "1d", "7d", "30d" for the post timer chip. */
 function postDestructShort(s: number): string {
-  return s % 86400 === 0 ? `${s / 86400}d` : `${Math.round(s / 3600)}h`;
+  return s % 86400 === 0 ? spanText({ day: s / 86400 }) : spanText({ hour: Math.round(s / 3600) });
 }
 
 // Helper to check if crop is applied
@@ -966,7 +967,7 @@ export function PostMediaPreview({
                             className="flex items-center gap-2 bg-red-500 px-3 py-1.5 rounded-xl text-white text-xs font-medium animate-pulse"
                           >
                             <Square className="w-3 h-3 fill-white" />
-                            {recordingTime}s / {MAX_DURATION}s
+                            {spanText({ second: recordingTime })} / {spanText({ second: MAX_DURATION })}
                           </button>
                         ) : m.audio ? (
                           <div className="flex items-center gap-2 bg-black/70 backdrop-blur-sm px-2 py-1 rounded-xl" onClick={(e) => e.stopPropagation()}>
@@ -976,7 +977,7 @@ export function PostMediaPreview({
                             >
                               {playingIndex === index ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                             </button>
-                            <span className="text-white text-xs">{m.audio.duration}s</span>
+                            <span className="text-white text-xs">{spanText({ second: m.audio.duration })}</span>
                             <button
                               onClick={(e) => { e.stopPropagation(); onRemoveAudio(index); }}
                               className="w-5 h-5 flex items-center justify-center text-red-400 hover:text-red-300"

@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { spanText } from '@/lib/short-span';
 /**
  * Creator Studio.
  * ===============
@@ -1374,7 +1375,7 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
     if (seconds == null) return t('creator.lengthUnknown');
     const mins = Math.floor(seconds / 60);
     const rest = Math.round(seconds % 60);
-    return mins ? `${mins}m ${rest}s` : `${rest}s`;
+    return mins ? spanText({ minute: mins, second: rest }) : spanText({ second: rest });
   }, [audioTask, musicSeconds, audioFile, t]);
 
   /**
@@ -2232,14 +2233,14 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
                           <SelectChip
                             label={t('creator.length')}
                             value={String(sfxSeconds)}
-                            display={sfxSeconds ? `${sfxSeconds}s` : t('creator.auto')}
+                            display={sfxSeconds ? spanText({ second: sfxSeconds }) : t('creator.auto')}
                             options={[
                               { value: '0', label: t('creator.auto'), detail: t('creator.autoLetModelChoose') },
-                              { value: '2', label: '2s' },
-                              { value: '5', label: '5s' },
-                              { value: '10', label: '10s' },
-                              { value: '22', label: '22s' },
-                              { value: '30', label: '30s', detail: t('creator.maximum') },
+                              { value: '2', label: spanText({ second: 2 }) },
+                              { value: '5', label: spanText({ second: 5 }) },
+                              { value: '10', label: spanText({ second: 10 }) },
+                              { value: '22', label: spanText({ second: 22 }) },
+                              { value: '30', label: spanText({ second: 30 }), detail: t('creator.maximum') },
                             ]}
                             onChange={(v) => setSfxSeconds(Number(v))}
                           />
@@ -2273,12 +2274,12 @@ const CreatorStudioWorkspace = memo(function CreatorStudioWorkspace({ onOpenEdit
                           <SelectChip
                             label={t('creator.length')}
                             value={String(musicSeconds)}
-                            display={`${musicSeconds}s`}
+                            display={spanText({ second: musicSeconds })}
                             options={[10, 30, 60, 90, 120, 180, 240, 300]
                               .filter((s) => s >= MUSIC_MIN_SECONDS && s <= MUSIC_MAX_SECONDS)
                               .map((s) => ({
                                 value: String(s),
-                                label: s >= 60 ? `${s / 60}m` : `${s}s`,
+                                label: s >= 60 ? spanText({ minute: s / 60 }) : spanText({ second: s }),
                                 // Priced per 10s, so the rail shows what each
                                 // length costs before the paywall opens.
                                 meta: `$${getAudioCostUsd(activeAudioTask, s / 10).toFixed(2)}`,

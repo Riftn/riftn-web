@@ -3281,7 +3281,7 @@
     "you": "Du",
     "transferCount_one": "{{count}} överföring",
     "transferCount_other": "{{count}} överföringar",
-    "power": "ström",
+    "power": "röststyrka",
     "offerToBuyTokens": "Erbjudande att köpa Riftn-tokens",
     "tokenAmount": "Tokenbelopp",
     "pricePerTokenUsd": "Pris per token (USD)",

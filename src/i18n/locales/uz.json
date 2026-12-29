@@ -3263,7 +3263,7 @@
     "you": "Siz",
     "transferCount_one": "{{count}} o'tkazish",
     "transferCount_other": "{{count}} transferlar",
-    "power": "Quvvat",
+    "power": "ovozlar",
     "offerToBuyTokens": "Riftn tokenlarini sotib olishni taklif qiling",
     "tokenAmount": "Token miqdori",
     "pricePerTokenUsd": "Token narxi (USD)",

@@ -3279,7 +3279,7 @@
     "you": "আপনি",
     "transferCount_one": "{{count}}টি ট্রান্সফার",
     "transferCount_other": "{{count}}টি ট্রান্সফার",
-    "power": "ক্ষমতা",
+    "power": "ভোটের ক্ষমতা",
     "offerToBuyTokens": "Riftn টোকেন কেনার প্রস্তাব",
     "tokenAmount": "টোকেন পরিমাণ",
     "pricePerTokenUsd": "প্রতি টোকেনের মূল্য (USD)",

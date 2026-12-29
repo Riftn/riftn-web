@@ -41,6 +41,9 @@ import { currentPrice } from '@/lib/market/seaport';
 import { pollLoaded } from '@/lib/poll-loaded';
 import { deviceWidth } from '@/lib/media-url';
 import { shortDay } from '@/lib/short-date';
+import { shortestSpan } from '@/lib/short-span';
+import i18n from 'i18next';
+import { formatRelativeTime } from '@/i18n/date-locale';
 
 type Tab = 'rankings' | 'browse' | 'create' | 'earn' | 'sell' | 'mine' | 'activity';
 type ActivityKind = 'all' | 'sale' | 'listing' | 'offer';
@@ -49,10 +52,8 @@ type ActivityKind = 'all' | 'sale' | 'listing' | 'offer';
 function ago(iso: string | null | undefined): string {
   if (!iso) return '';
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  if (s < 60) return 'now';
-  if (s < 3600) return `${Math.floor(s / 60)}m`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h`;
-  if (s < 86400 * 30) return `${Math.floor(s / 86400)}d`;
+  if (s < 60) return formatRelativeTime(iso, i18n.language || 'en', 'narrow');
+  if (s < 86400 * 30) return shortestSpan(s);
   return shortDay(iso);
 }
 type Sort = 'new' | 'price_asc' | 'price_desc';
