@@ -126,7 +126,7 @@ export default function PlugIn({ preview }: { preview?: Connection[] }) {
               <li key={item.key} className="relative" style={{ '--plug-step': index, '--plug-from-end': rows.length - 1 - index } as CSSProperties}>
                 <span aria-hidden="true" data-plug-wire={index <= last ? 'on' : ''} className="absolute start-[30px] w-1"
                   style={index ? { top: MIDDLE + DOT / 2 - ROW, height: ROW - DOT } : { top: 0, height: MIDDLE - DOT / 2 }} />
-                <button type="button" aria-pressed={item === row} onClick={() => pick(item.key)} className="relative flex w-full items-center gap-3 pe-3 ps-[22px] lg:gap-4 text-start" style={{ minHeight: ROW }}>
+                <button type="button" aria-pressed={item === row} onClick={() => pick(item.key)} className="relative flex w-full items-center gap-3 pe-3 ps-[22px] max-[380px]:gap-2 lg:gap-4 text-start" style={{ minHeight: ROW }}>
                   <span aria-hidden="true" data-plug-node={item.connection ? 'on' : ''} className="size-5 shrink-0 rounded-full" />
                   <PlugMark of={item.app} size={30} />
                   <span className={cn('flex-1', item.key === item.connection?.id ? 'min-w-0' : 'min-w-fit')}>
@@ -137,7 +137,7 @@ export default function PlugIn({ preview }: { preview?: Connection[] }) {
                     )}
                   </span>
                   {/* The names of other apps are longer, and their dot already says they are connected. */}
-                  <span className={cn('min-w-0 truncate text-sm font-medium transition-opacity duration-200', item.key === item.connection?.id && 'max-lg:sr-only')} style={{ opacity: loading ? 0 : item.connection ? 1 : 0.76 }}>
+                  <span className={cn('min-w-0 truncate text-sm font-medium transition-opacity duration-200 max-[380px]:text-[13px]', item.key === item.connection?.id && 'max-lg:sr-only')} style={{ opacity: loading ? 0 : item.connection ? 1 : 0.76 }}>
                     {item.connection ? t('accountConnect.connected', { defaultValue: 'Connected' }) : onComputer(item) ? t('plugIn.onComputer', { defaultValue: 'On a computer' }) : t('plugIn.connect', { defaultValue: 'Connect' })}
                   </span>
                   <ChevronRight aria-hidden="true" className="size-4 shrink-0 opacity-60 lg:hidden rtl:rotate-180" />
