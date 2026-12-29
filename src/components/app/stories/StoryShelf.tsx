@@ -31,7 +31,7 @@ import { expectedShelfSeat, rememberShelfSeat, type ShelfSeat } from '@/lib/stor
 import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { useTodayBarHidden } from '@/lib/today-bar';
 import { markActivityViewed, useViewedActivity } from '@/lib/activity-viewed';
-import { StoryCreatePill, StoryCreateTile } from './StoryCreatePill';
+import { StoryCreatePill, StoryCreateFace, StoryCreatePlus, StoryCreateTile } from './StoryCreatePill';
 import { formatCount } from '@/lib/format-count';
 import { useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
 import { activityMenuEvents as menuEvents, useActivityMenu } from '@/hooks/use-activity-menu';
@@ -75,7 +75,7 @@ function ColdShelf({ view, menu }: { view: View; menu: Menu }) {
   useDrawnIn(row, true);
   return (
     <>
-      <LoadingRow rowRef={row} view={view} desktop={false} create={false} open={menu.open} />
+      <LoadingRow rowRef={row} view={view} desktop={false} create={false} face={null} open={menu.open} />
       {menu.request !== undefined && (
         <Suspense fallback={null}><ActivityShelfMenu request={menu.request} onClose={menu.close} compact={view === 'faces'} /></Suspense>
       )}
@@ -83,15 +83,16 @@ function ColdShelf({ view, menu }: { view: View; menu: Menu }) {
   );
 }
 
-function LoadingRow({ rowRef, view, desktop, create, open }: {
-  rowRef: RefObject<HTMLDivElement>; view: View; desktop: boolean; create: boolean; open: OpenActivityMenu;
+function LoadingRow({ rowRef, view, desktop, create, face, open }: {
+  rowRef: RefObject<HTMLDivElement>; view: View; desktop: boolean; create: boolean; face: string | null; open: OpenActivityMenu;
 }) {
   const { t } = useTranslation();
   const seats = expectedRowLook(desktop);
   const faces = view === 'faces' || (view === 'auto' && seats.faces);
   return (
     <div ref={rowRef} data-stories data-story-shelf data-no-swipe data-no-pull role="group" aria-label={t('nav.activity', { defaultValue: 'Activity' })} aria-busy="true" data-avatars-only={faces || undefined} {...menuEvents(open)}>
-      {create && <StoryCreateTile />}
+      {/* Your story was up last time: its circle is the first empty seat. */}
+      {create && (!faces ? <StoryCreateTile /> : !seats.own && <StoryCreateFace><ShelfAvatar src={face} /></StoryCreateFace>)}
       {Array.from({ length: seats.count }, (_, index) => <LoadingPill key={index} index={index} />)}
     </div>
   );
@@ -234,6 +235,8 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
     return () => window.clearTimeout(id);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `complete` is a new object on every redraw, its lists are not
   }, [!complete, owner, live, rooms, rows, tvUp?.id, storiesEnabled, data, seat]);
+  const ownAvatar = user?.avatarImageUrl ?? own?.author.avatarImageUrl;
+  const ownFace = !walletAddress ? null : ownAvatar ? buildAvatarUrl(walletAddress, ownAvatar, deviceWidth(52)) : buildAvatarCdnFallbackUrl(walletAddress, undefined);
   const rowRef = useRef<HTMLDivElement>(null);
   useDrawnIn(rowRef, holding);
   // The loading skeletons read this to hold the right seat on the next visit.
@@ -249,7 +252,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
     return (
       <>
         {showCreateBar ? createBar : placeholder}
-        <LoadingRow rowRef={rowRef} view={view} desktop={isDesktop} create={isAuthenticated && !showCreateBar} open={openMenu} />
+        <LoadingRow rowRef={rowRef} view={view} desktop={isDesktop} create={isAuthenticated && !showCreateBar} face={ownFace} open={openMenu} />
         {menuElement()}
       </>
     );
@@ -440,7 +443,11 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
   // Immersive's wider desktop feed keeps them up to 25 (owner 2026-12-22).
   // The row's menu can fix either look, whatever the count.
   const avatarsOnly = view === 'faces' || (view === 'auto' && steadyFaces(upCount > (isDesktop ? (immersiveDesktop ? 25 : 12) : 6)));
-  look.current = { faces: avatarsOnly, count: upCount, create: storiesEnabled && isAuthenticated && !showCreateBar };
+  // Faces only: your story and the + share one circle, or the + sits on your picture.
+  const canCreate = storiesEnabled && isAuthenticated && !showCreateBar;
+  const oneCircle = avatarsOnly && canCreate && showMe;
+  const createTile = !canCreate || oneCircle ? null : avatarsOnly && !onAir ? <StoryCreateFace><ShelfAvatar src={ownFace} /></StoryCreateFace> : <StoryCreateTile />;
+  look.current = { faces: avatarsOnly, count: upCount, create: canCreate && !oneCircle, own: oneCircle };
 
   const restTile = ({ entry, row }: (typeof rest)[number]) => entry ? (
     <PersonTile key={entry.author.address} entry={entry} seen={storiesSeen(entry)} avatarsOnly={avatarsOnly} onOpen={el => openPlaylist(entry.author.address, el, () => openEntry(entry, el))}
@@ -461,10 +468,11 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
     <>
       {showCreateBar && createBar}
       <div ref={rowRef} data-stories data-story-shelf data-no-swipe data-no-pull role="group" aria-label={t('nav.activity', { defaultValue: 'Activity' })} data-up={upCount || undefined} data-avatars-only={avatarsOnly || undefined} data-tags-hidden={tagsHidden || undefined} {...menuEvents(openMenu)}>
-        {storiesEnabled && isAuthenticated && !showCreateBar && <StoryCreateTile />}
+        {createTile}
         {showMe && (
           <MeTile
             avatarsOnly={avatarsOnly}
+            plus={oneCircle}
             address={walletAddress ?? ''}
             handle={personHandle(own?.author) || personHandle(user)}
             avatar={user?.avatarImageUrl ?? own?.author.avatarImageUrl ?? null}
@@ -477,6 +485,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
             onMenu={ownWatchable && !pending ? event => openMenu(event, storyTarget(ownWatchable, event.currentTarget)) : undefined}
           />
         )}
+        {oneCircle && <StoryCreatePlus />}
         {liveOne.map(item => (
           <LiveTile key={liveKey(item)} item={item} seen={item.kind === 'stage' && viewed.has(liveKey(item))} avatarsOnly={avatarsOnly} onOpen={el => openPlaylist(item.wallet, el, viewing(liveKey(item), () => openLive(item)))}
             onMenu={event => openMenu(event, {
@@ -677,9 +686,10 @@ function ShelfAvatar({ src }: { src?: string | null }) {
   );
 }
 
-function MeTile({ address, handle, avatar, entry, seen, processing, pending, onAdd, onOpen, onMenu, avatarsOnly }: {
+function MeTile({ address, handle, avatar, entry, seen, processing, pending, onAdd, onOpen, onMenu, avatarsOnly, plus }: {
   handle: string;
   avatarsOnly: boolean;
+  plus: boolean;
   address: string;
   avatar: string | null;
   entry: ShelfEntry | null;
@@ -702,6 +712,7 @@ function MeTile({ address, handle, avatar, entry, seen, processing, pending, onA
       type="button"
       data-story-tile
       data-kind="me"
+      data-plus={plus || undefined}
       data-seen={seen}
       {...activityTag('moment')}
       aria-label={you}
