@@ -36,6 +36,14 @@ it('finds by title, creator and kind, whatever the accents', () => {
   expect(ids({ query: 'nothing' })).toEqual([]);
 });
 
+it('shows new releases first by default and leaves the square at the end', () => {
+  const games = ['square', 'okey', 'hq', 'barca', 'last-chad-standing', 'frostline', 'tide-crown', 'home-for-christmas', 'smashed'].map(id => game(id, id, 'Maker'));
+  expect(findGames(games, one => one, ANY).map(one => one.id)).toEqual([
+    'smashed', 'last-chad-standing', 'barca', 'hq', 'home-for-christmas', 'frostline', 'tide-crown', 'okey', 'square',
+  ]);
+  expect(ids({ sort: 'street' })).toEqual(['tide-crown', 'okey', 'faultline']);
+});
+
 it('filters and orders', () => {
   expect(ids({ way: 'multi' })).toEqual(['tide-crown', 'okey']);
   expect(ids({ way: 'multi', genre: 'table' })).toEqual(['okey']);
