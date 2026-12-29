@@ -29,7 +29,8 @@ export interface StreetPlace {
 
 export interface StreetEvents {
   /** The building being stood at: -1 at none of them, HOME at the way out, null between two. */
-  at: (index: number | null) => void;
+  at: (index: number | null, focused: boolean) => void;
+  moved?: () => void;
   /** Gone in, with the game's picture as it fills the screen. */
   enter: (index: number, picture?: HTMLCanvasElement) => void;
   maker: (index: number) => void;
@@ -296,7 +297,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       map.needsUpdate = dirty = true;
     });
     const portal = gates.raise(map, 1, true), group = new THREE.Group();
-    const name = document.createElement('canvas'), tint: Tint = [120, 158, 255];
+    const name = document.createElement('canvas'), tint: Tint = [196, 196, 196];
     title(name, homeName, tint);
     portal.tint(...tint);
     group.add(portal.group, board(5.2 / BIG, 1.1 / BIG, dark, 0, 3.1, 0.06), board(6.4 / BIG, 0.8 / BIG, flat(name, { transparent: true, depthWrite: false }), 0, 3.1, 0.1));
@@ -471,6 +472,10 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   scene.add(ring);
   const halt = () => { heading = null; if (ring.visible) { ring.visible = false; dirty = true; } };
   /** On your own feet from wherever the view is now. */
+  let explored = start !== -1;
+  const moved = () => {
+    if (!explored) { explored = true; tell.moved?.(); }
+  };
   const loose = () => {
     if (own || into) return;
     const facing = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ');
@@ -482,6 +487,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   };
   /** The street takes over, from where you stand. */
   const guided = (index: number) => {
+    moved();
     halt();
     own = false; here = goal = index; speed = long = 0;
     lean.x = lean.y = lean.toX = lean.toY = 0;
@@ -522,6 +528,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   };
   /** Off to a spot on the ground, still facing the same way. */
   const stroll = ({ x, z }: { x: number; z: number }) => {
+    moved();
     loose();
     heading = { x, z, since: 0, from: Math.hypot(x - me.at.x, z - me.at.z) };
     me.push = 0;
@@ -646,20 +653,24 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   fit();
 
   const sphere = new THREE.Sphere(), sight = new THREE.Frustum(), seen = new THREE.Matrix4();
+  const portalsInView = [...buildings, home];
+  let focused = false, homeVisible = false;
   let lit = -1, before = 0, loop = 0, slow = 0, frames = 0, drawn = 0, tired = still, alive = true, drying = 0;
   /** Portals stir as somebody comes near. Says whether one is in sight, so an empty view can rest. */
   const stir = (now: number, dt: number) => {
     gates.time.value = now / 1000 % 3600;
     sight.setFromProjectionMatrix(seen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     let any = false;
-    [...buildings, home].forEach(({ door, portal }, i) => {
+    portalsInView.forEach(({ door, portal }, i) => {
       const index = i === buildings.length ? HOME : i;
       const near = smooth(narrow ? 24 : 17, 5, camera.position.distanceTo(door)), to = Math.max(near * 0.7, index === lit ? 1 : 0);
       portal.wake.value += (to - portal.wake.value) * Math.min(1, dt * 4);
       portal.dive.value = into?.index === index ? smooth(0, 1, (now - into.since) / REACH) : 0;
       sphere.center.copy(door);
       sphere.radius = index === HOME ? 8 : 2.5;
-      any ||= sight.intersectsSphere(sphere);
+      const visible = sight.intersectsSphere(sphere);
+      if (index === HOME) homeVisible = visible;
+      any ||= visible;
     });
     const { rush, going } = gates;
     rush.visible = into !== null && !still && now - into.since > REACH * 0.72;
@@ -678,6 +689,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     if (into?.gone) return;
     const walking = own && !into && walk(dt), along = !own && (Math.abs(goal - here) > 0.0008 || Math.abs(speed) > 0.002);
     const moving = walking || along || glide !== null;
+    if (moving) moved();
     if (along) {
       if (still) { here = goal; speed = 0; }
       else {
@@ -694,10 +706,16 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     lean.y += (lean.toY - lean.y) * Math.min(1, dt * 6);
     const leaning = Math.abs(lean.toX - lean.x) + Math.abs(lean.toY - lean.y) > 0.002;
     const near = Math.round(here), at = into ? into.index : own ? facing() : Math.abs(here - near) < 0.3 && long < 0.3 && !glide ? near : null;
-    if (at !== told) { told = at; tell.at(at); }
+    const settled = !own && !into && !glide && !along && long === 0 && at !== null && at !== -1;
+    if (at !== told || focused !== settled) {
+      told = at; focused = settled; tell.at(at, focused);
+    }
     const awake = moving || leaning || long > 0 || into !== null || dirty;
     // Standing still, only the portals move: half the pictures will do, and none when no portal is in sight.
-    if (!awake) { frames = slow = 0; if (tired || !alive || now - drawn < 30) return; }
+    if (!awake) {
+      frames = slow = 0;
+      if (still || !alive || now - drawn < (homeVisible ? 0 : tired ? 66 : 30)) return;
+    }
     dirty = false;
     if (drying && mirror.visible) {
       // The ground dries over the reflections before they go.
@@ -757,17 +775,17 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     if (into) return;
     const raw = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX, delta = raw * (event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? 400 : 1);
     if (!delta) return;
-    loose(); halt();
+    moved(); loose(); halt();
     me.push = Math.max(-11, Math.min(11, me.push + Math.max(-120, Math.min(120, delta)) / 17));
   };
 
   const ray = new THREE.Raycaster(), point = new THREE.Vector2();
-  const under = (event: PointerEvent): { index: number; part: string; spot?: THREE.Vector3 } | null => {
+  const under = (event: PointerEvent, homeOnly = false): { index: number; part: string; spot?: THREE.Vector3 } | null => {
     const box = canvas.getBoundingClientRect();
     point.set((event.clientX - box.left) / box.width * 2 - 1, 1 - (event.clientY - box.top) / box.height * 2);
     ray.setFromCamera(point, camera);
     // Reflections and pools of light belong to the ground.
-    for (const hit of ray.intersectObjects(street.children, true)) {
+    for (const hit of ray.intersectObjects(homeOnly ? home.group.children : street.children, true)) {
       const { index, part } = hit.object.userData as { index?: number; part?: string };
       if (index !== undefined && part) return { index, part };
     }
@@ -788,19 +806,28 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     lit = index;
     dirty = true;
   };
+  let hoverFrame = 0, pointer: PointerEvent | null = null;
+  const hover = () => {
+    hoverFrame = 0;
+    if (!pointer || finger || closed || into) return;
+    // At the Home end there are no cabinets behind the arch to hit-test.
+    const hit = under(pointer, homeVisible && told === HOME);
+    canvas.style.cursor = hit ? 'pointer' : 'grab';
+    brighten(hit && (hit.part === 'door' || hit.part === 'wall') && hit.index === told ? hit.index : -1);
+  };
   const move = (event: PointerEvent) => {
     if (!finger) {
       if (event.pointerType !== 'mouse') return;
       const box = canvas.getBoundingClientRect();
-      if (!still && !own) { lean.toX = (event.clientX - box.left) / box.width * 2 - 1; lean.toY = (event.clientY - box.top) / box.height * 2 - 1; }
-      const hit = under(event);
-      canvas.style.cursor = hit ? 'pointer' : 'grab';
-      brighten(hit && (hit.part === 'door' || hit.part === 'wall') && hit.index === told ? hit.index : -1);
+      if (!still && !own && goal !== HOME) { lean.toX = (event.clientX - box.left) / box.width * 2 - 1; lean.toY = (event.clientY - box.top) / box.height * 2 - 1; }
+      pointer = event;
+      if (!hoverFrame) hoverFrame = requestAnimationFrame(hover);
       return;
     }
     if (event.pointerId !== finger.id) return;
     const x = finger.x - event.clientX, y = finger.y - event.clientY;
     if (!finger.moved && Math.hypot(x, y) < 9) return;
+    moved();
     finger.moved = true;
     canvas.style.cursor = 'grabbing';
     // A mouse turns your head: the street follows the hand.
@@ -887,6 +914,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     },
     close: () => {
       closed = true;
+      cancelAnimationFrame(hoverFrame);
       cancelAnimationFrame(loop);
       watch.disconnect();
       canvas.removeEventListener('webglcontextlost', lost);
