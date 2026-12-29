@@ -56,7 +56,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { usePublicTyping } from '@/hooks/use-public-typing';
 import { typingLine } from '@/lib/community-typing';
 import { toast } from 'sonner';
-import { wasShownToUser } from '@/lib/chat-refusal';
+import { SaleRefusedError, wasShownToUser } from '@/lib/chat-refusal';
 import { useBuyAlerts, type BuyAlertMessage } from '@/hooks/use-buy-alerts';
 import { BuyAlertCard } from './BuyAlertCard';
 import { useBuyBotHidden } from '@/hooks/use-buy-bot-hidden';
@@ -802,6 +802,11 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
       setReplyTo(current => current?.id === replyToId ? null : current);
       return true;
     } catch (err) {
+      // An offer to sell tokens: the composer is emptied, like after a send.
+      if (err instanceof SaleRefusedError) {
+        setReplyTo(current => current?.id === replyToId ? null : current);
+        return true;
+      }
       console.error('[PublicChat] Send failed:', err);
       if (!wasShownToUser(err)) toast.error(_copy("copy.66b8e077d85f", { defaultValue: "Couldn't send message" }));
       return false;

@@ -144,7 +144,7 @@ interface ChatMessageProps {
   onUnban?: (userId: string, userName: string) => void;
   onDelete?: (messageId: string) => void;
   /** Save a rewritten body. Only offered on your own text messages. */
-  onEdit?: (messageId: string, content: string) => void | Promise<void | boolean>;
+  onEdit?: (messageId: string, content: string) => void | Promise<void | boolean | 'dropped'>;
   onReact?: (messageId: string, emoji: string) => void;
   onRemoveReaction?: (messageId: string, emoji: string) => void;
   onReply?: (message: Message) => void;

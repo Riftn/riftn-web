@@ -83,3 +83,12 @@ it('retains a phone edit across keyboard focus changes and finishes on an intent
     vi.unstubAllGlobals();
   }
 });
+
+it('closes without the words when they are not allowed there', async () => {
+  const onSave = vi.fn().mockResolvedValue('dropped');
+  const onDone = vi.fn();
+  render(<InPlaceEditField draftKey={key()} text="hello" onSave={onSave} onDone={onDone} />);
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'who wants my tokens' } });
+  await act(async () => { vi.advanceTimersByTime(1600); });
+  expect(onDone).toHaveBeenCalledTimes(1);
+});

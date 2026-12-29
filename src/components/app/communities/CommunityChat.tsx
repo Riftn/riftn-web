@@ -296,6 +296,7 @@ const LINES_AT_ONCE = 20;
 export function CommunityChat({ communityId, community, membership, isMember, membershipLoading = false, active = true, onJoin, joining, fill = false, onLeave, typingInHeader = false, toolbarHost = null }: CommunityChatProps) {
   const { t: _copy, i18n } = _useCopy();
   const bubbleColor = useChatBubbleColor(roomChatId(communityId));
+  const [noteRecording, setNoteRecording] = useState(false);
   const [newMessage, setNewMessage] = useSurfaceDraft("components/app/communities/CommunityChat.tsx:newMessage", '', communityId);
   const [replyTo, setReplyTo] = useDraftState<CommunityChatMessage | null>(`community:${communityId}:reply`, null);
   const [cleanOnSend, setCleanOnSend] = useDraftState<boolean>(`community:${communityId}:clean`, false);
@@ -2062,32 +2063,37 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                         <GiftIcon className="w-5 h-5" />
                       </Button>
                     )}
-                    <NoteRecordButton
-                      voiceMaxSeconds={VOICE_RECORDING_SECONDS}
-                      onVoice={(blob, duration) => { void handleVoiceRecordingComplete(blob, duration); }}
-                      onVideo={(file) => { void handleVideoNote(file); }}
-                      disabled={!isAuthenticated || !!pendingMedia || slowModeRemaining > 0}
-                    />
                   </>
                 )}
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  onClick={handleSend}
-                  disabled={imageUploading || (!pendingMedia && !newMessage.trim()) || slowModeRemaining > 0}
-                  className={`h-8 text-zinc-400 hover:text-white hover:bg-zinc-700 ${slowModeRemaining > 0 ? 'w-auto min-w-8 px-1.5' : 'w-8'}`}
-                  title={slowModeRemaining > 0
-                    ? t('communities.chat.slowModeWait', {
-                        defaultValue: 'Slow mode: wait {{time}}',
-                        time: formatCountdown(slowModeRemaining),
-                      })
-                    : t('communities.chat.send', { defaultValue: 'Send' })}
-                  aria-label={t('communities.chat.send', { defaultValue: 'Send' })}
-                >
-                  {slowModeRemaining > 0
-                    ? <span className="text-[11px] tabular-nums">{formatCountdown(slowModeRemaining)}</span>
-                    : <Send className="w-5 h-5" />}
-                </Button>
+                {/* One place for both: the mic while the box is empty, Send as soon as there is something to send. */}
+                {canSendMedia && (noteRecording || (!newMessage.trim() && !pendingMedia && !imageUploading && slowModeRemaining <= 0)) ? (
+                  <NoteRecordButton
+                    voiceMaxSeconds={VOICE_RECORDING_SECONDS}
+                    onVoice={(blob, duration) => { void handleVoiceRecordingComplete(blob, duration); }}
+                    onVideo={(file) => { void handleVideoNote(file); }}
+                    disabled={!isAuthenticated}
+                    onRecordingChange={setNoteRecording}
+                  />
+                ) : (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={handleSend}
+                    disabled={imageUploading || (!pendingMedia && !newMessage.trim()) || slowModeRemaining > 0}
+                    className={`h-8 text-zinc-400 hover:text-white hover:bg-zinc-700 ${slowModeRemaining > 0 ? 'w-auto min-w-8 px-1.5' : 'w-8'}`}
+                    title={slowModeRemaining > 0
+                      ? t('communities.chat.slowModeWait', {
+                          defaultValue: 'Slow mode: wait {{time}}',
+                          time: formatCountdown(slowModeRemaining),
+                        })
+                      : t('communities.chat.send', { defaultValue: 'Send' })}
+                    aria-label={t('communities.chat.send', { defaultValue: 'Send' })}
+                  >
+                    {slowModeRemaining > 0
+                      ? <span className="text-[11px] tabular-nums">{formatCountdown(slowModeRemaining)}</span>
+                      : <Send className="w-5 h-5" />}
+                  </Button>
+                )}
               </div>
             </div>
           </div>
