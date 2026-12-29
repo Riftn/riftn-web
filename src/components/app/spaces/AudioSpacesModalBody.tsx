@@ -32,6 +32,7 @@ import { Hand, Gem, ChevronLeft, Loader2, Minimize2, PictureInPicture2, Clock, F
 import MicOff from "@/components/ui/cut-icons/mic-off";
 import Users from "@/components/ui/cut-icons/communities";
 import Link from "@/components/ui/cut-icons/link";
+import Eye from "@/components/ui/cut-icons/visibility";
 import UserPlus from "@/components/ui/cut-icons/add-account";
 import Trash2 from "@/components/ui/cut-icons/delete";
 
@@ -100,6 +101,9 @@ import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 
 import { StageEntryControls } from './StageEntryControls';
+import { LiveAudienceSheet } from '@/components/app/live/LiveAudienceSheet';
+import { LiveAudienceProfileContext } from '@/components/app/live/live-audience-profile';
+import { useNavigate } from 'react-router-dom';
 import { LoadFailed } from '@/components/app/LoadFailed';
 
 type View = 'browse' | 'create' | 'live' | 'voice';
@@ -109,6 +113,7 @@ export function AudioSpacesModalBody() {
   const { t } = useTranslation();
   const { isAuthenticated, walletAddress, user } = useAuth();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const {
     liveSpaces,
     currentSpace,
@@ -243,6 +248,12 @@ export function AudioSpacesModalBody() {
     closeModal();
   };
 
+  /** From the people list: the room keeps playing in the corner while the profile opens. */
+  const openPerson = (path: string) => {
+    closeModal();
+    navigate(path);
+  };
+
   const handleClose = () => {
     // A recording played from this drawer and not popped out loses its only
     // control when the drawer shuts, so it stops with it. Pop it out first and
@@ -368,12 +379,12 @@ export function AudioSpacesModalBody() {
   // ─── Derived ──────────────────────────────────────────────────────────────
 
   const speakers = participants.filter(p => p.role === 'host' || p.role === 'speaker');
-  const listeners = participants.filter(p => p.role === 'listener');
+  // Everyone in the room but the host: the faces and the number up top, and the list behind them.
+  const here = participants.filter(p => p.role !== 'host');
   // The hero seat: the host while they are on stage, else the first speaker.
   const featuredSpeaker = speakers.find(p => p.role === 'host') ?? speakers[0];
   const otherSpeakers = speakers.filter(p => p !== featuredSpeaker);
   const wideRoom = useMediaQuery('(min-width: 1024px)');
-  const raisedHands = new Set(handRequests.map((request) => request.wallet_address.toLowerCase()));
   const heroAvatar = wideRoom ? 150 : 108;
   const heroCanvasW = Math.round(heroAvatar * 2.5);
   const heroCanvasH = Math.round(heroAvatar * 2.4);
@@ -384,7 +395,7 @@ export function AudioSpacesModalBody() {
 
   // Everyone who set a reminder and hasn't walked in yet, shown in the crowd
   // behind the real listeners so a room that just opened isn't visibly empty.
-  const { waiting, waitingTotal, overflow } = useStagePreAudience(
+  const { waiting } = useStagePreAudience(
     currentSpace?.id,
     participants.map((p) => p.wallet_address),
   );
@@ -407,13 +418,13 @@ export function AudioSpacesModalBody() {
           <div className="shrink-0 flex items-center justify-between gap-2 px-3 pt-3 pb-1">
             <button
               type="button"
-              onClick={() => setShowPeople(v => !v)}
-              aria-expanded={showPeople}
-              title={_copy("copy.bdf7c3345a42", { defaultValue: "Listeners ({{value1}})", value1: formatCount(listeners.length) })}
+              onClick={() => setShowPeople(true)}
+              aria-haspopup="dialog"
+              title={t('liveAudience.whosHere', "Who's here")}
               className="flex items-center gap-2 h-10 pl-1.5 pr-3 rounded-full bg-black/35 border border-white/10 backdrop-blur-xl text-white [@media(hover:hover)]:hover:bg-black/50 transition-colors"
             >
               <span className="flex">
-                {listeners.slice(0, 3).map((l, i) => (
+                {here.slice(0, 3).map((l, i) => (
                   <StageAvatar
                     key={l.id}
                     address={l.wallet_address}
@@ -423,9 +434,11 @@ export function AudioSpacesModalBody() {
                     className={cn('w-[26px] h-[26px] rounded-full border-2 border-black bg-white/10 text-[10px]', i > 0 && '-ml-2')}
                   />
                 ))}
-                {listeners.length === 0 && <Users className="w-4 h-4 mx-1 text-white/70" />}
               </span>
-              <span className="text-[13px] font-bold tabular-nums">{formatCount(listeners.length)}</span>
+              <span className={cn('flex items-center gap-1.5 text-[13px] font-bold tabular-nums', here.length === 0 && 'pl-2')}>
+                <Eye aria-hidden className="h-3.5 w-3.5" />
+                {formatCount(here.length)}
+              </span>
             </button>
             <div className="flex items-center gap-1">
             {/*
@@ -1013,59 +1026,6 @@ export function AudioSpacesModalBody() {
                 </div>
               )}
 
-              {/* The whole room, folded behind the face-pile chip. */}
-              {showPeople && (
-                <div className="border-t border-white/10 pt-3">
-              {(listeners.length > 0 || waitingTotal > 0) && (
-                <div className="space-y-2">
-                  <h3 className="text-sm font-medium text-white/60 flex items-center gap-2">
-                    <Users className="w-4 h-4" />{_copy("copy.bdf7c3345a42", { defaultValue: "Listeners ({{value1}})", value1: listeners.length })}
-                    {waitingTotal > 0 && (
-                      <span
-                        className="text-xs text-white/60"
-                        title={_copy("copy.dd3013799d07", { defaultValue: "Expected listeners who set a reminder: {{value1}}", value1: waitingTotal, value2: waitingTotal === 1 ? _copy("copy.fa51fd49abf6", { defaultValue: "is" }) : _copy("copy.ba78973ddcf9", { defaultValue: "are" }) })}
-                      >
-                        · {_copy("copy.0a9693fcf6bc", { defaultValue: "{{value1}} going", value1: waitingTotal })}</span>
-                    )}
-                  </h3>
-                  <div className="-m-1.5 flex max-h-64 flex-wrap gap-3 overflow-y-auto overscroll-contain p-1.5">
-                    {listeners.slice(0, MAX_LISTENER_FACES).map((listener) => (
-                      <ListenerItem
-                        key={listener.id}
-                        participant={listener}
-                        canInvite={myRole === 'host'}
-                        onInvite={() => inviteSpeaker(listener.wallet_address)}
-                        handRaised={raisedHands.has(listener.wallet_address.toLowerCase())}
-                        reactionEmoji={avatarReactions[listener.wallet_address]}
-                      />
-                    ))}
-                    {listeners.length > MAX_LISTENER_FACES && (
-                      <div className="flex flex-col items-center gap-1">
-                        <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center text-xs text-white/60">
-                          +{formatCount(listeners.length - MAX_LISTENER_FACES)}
-                        </div>
-                      </div>
-                    )}
-                    {waiting.map((face) => (
-                      <PreAudienceItem key={face.address} face={face} />
-                    ))}
-                    {overflow > 0 && (
-                      <div className="flex flex-col items-center gap-1">
-                        <div
-                          className="w-8 h-8 rounded-lg bg-white/[0.06] flex items-center justify-center text-xs text-white/60"
-                          title={_copy("copy.909c3c953757", { defaultValue: "{{value1}} more set a reminder", value1: overflow })}
-                        >
-                          +{overflow}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-                </div>
-              )}
-
               {myRole === 'listener' && <ListenerTimer />}
               {/* Voice Effect Selector (speakers only) */}
               {(myRole === 'host' || myRole === 'speaker') && (
@@ -1119,7 +1079,7 @@ export function AudioSpacesModalBody() {
 
         {/* Anchored Controls Bar — outside ScrollArea */}
         {currentSpace && (
-          <div className="relative z-20 shrink-0 p-3 has-[[data-stage-reaction-strip]]:pt-20 bg-black/40 backdrop-blur-[24px]">
+          <div className="relative z-20 shrink-0 p-3 bg-black/40 backdrop-blur-[24px]">
             {/* The hand key alone never said it worked. This stays for as long
                 as the hand is up. */}
             {myRole === 'listener' && hasRaisedHand && (
@@ -1256,6 +1216,42 @@ export function AudioSpacesModalBody() {
       )}
 
       {confirmDialog}
+
+      {currentSpace && (
+        <LiveAudienceProfileContext.Provider value={openPerson}>
+          <LiveAudienceSheet
+            open={showPeople}
+            onOpenChange={setShowPeople}
+            limit={MAX_PEOPLE_LISTED}
+            audience={{
+              host: {
+                address: currentSpace.host_wallet_address,
+                username: currentSpace.host_username ?? undefined,
+                avatarImageUrl: currentSpace.host_avatar ?? undefined,
+                startedAt: currentSpace.started_at,
+              },
+              watching: here.length,
+              here: here.map(p => ({ address: p.wallet_address, username: p.username ?? undefined, avatarImageUrl: p.avatar ?? undefined, joinedAt: p.joined_at })),
+              topTippers: [],
+              mostActive: [],
+            }}
+            going={waiting.map(face => ({ address: face.address, username: face.username ?? undefined, avatarImageUrl: face.avatarUrl ?? undefined }))}
+            action={myRole === 'host' ? account => here.some(p => p.wallet_address === account.address && p.role === 'listener') && (
+              <span
+                role="button"
+                tabIndex={0}
+                onKeyDown={event => { if (event.key === 'Enter') { event.preventDefault(); event.stopPropagation(); void inviteSpeaker(account.address); } }}
+                onClick={event => { event.stopPropagation(); void inviteSpeaker(account.address); }}
+                aria-label={_copy("copy.6b3c0ea54711", { defaultValue: "Invite {{value1}} as speaker", value1: account.username || _copy("copy.c4c05d40a8c3", { defaultValue: "listener" }) })}
+                title={_copy("copy.6b3c0ea54711", { defaultValue: "Invite {{value1}} as speaker", value1: account.username || _copy("copy.c4c05d40a8c3", { defaultValue: "listener" }) })}
+                className="flex h-11 w-11 shrink-0 items-center justify-center"
+              >
+                <UserPlus className="h-5 w-5" />
+              </span>
+            ) : undefined}
+          />
+        </LiveAudienceProfileContext.Provider>
+      )}
 
       <StageTranscriptDrawer
         space={transcriptStage}
@@ -1431,108 +1427,6 @@ function ParticipantAvatar({
   );
 }
 
-function ListenerItem({
-  participant,
-  canInvite,
-  onInvite,
-  handRaised,
-  reactionEmoji,
-}: {
-  participant: SpaceParticipant;
-  canInvite: boolean;
-  onInvite: () => void;
-  handRaised?: boolean;
-  reactionEmoji?: string;
-}) {
-  const { t: _copy } = _useCopy();
-  const [imgFailed, setImgFailed] = useState(false);
-  const resolvedAvatar = resolveParticipantAvatar(participant);
-  const cdnFallback = buildAvatarCdnFallbackUrl(participant.wallet_address, participant.avatar ?? undefined);
-  const activeSrc = imgFailed ? cdnFallback : resolvedAvatar;
-
-  return (
-    <div className="relative group flex flex-col items-center gap-1">
-      <div className="relative">
-        <Avatar className="w-8 h-8 rounded-full">
-          <AvatarImage
-            src={activeSrc}
-            onError={() => setImgFailed(true)}
-          />
-          <AvatarFallback className="bg-white/10 text-white text-xs">
-            {participant.username?.[0]?.toUpperCase() || '?'}
-          </AvatarFallback>
-        </Avatar>
-        {reactionEmoji && (
-          <div className="absolute -bottom-1 -left-1 w-5 h-5 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-xs border border-white/20">
-            {reactionEmoji}
-          </div>
-        )}
-        {!reactionEmoji && handRaised && (
-          <div className="absolute -bottom-1 -left-1 w-5 h-5 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center text-white border border-white/20">
-            <Hand aria-hidden className="h-3 w-3" />
-          </div>
-        )}
-        {canInvite && (
-          <button
-            onClick={onInvite}
-            type="button"
-            title={_copy("copy.6b3c0ea54711", { defaultValue: "Invite {{value1}} as speaker", value1: participant.username || _copy("copy.c4c05d40a8c3", { defaultValue: "listener" }) })}
-            aria-label={_copy("copy.6b3c0ea54711", { defaultValue: "Invite {{value1}} as speaker", value1: participant.username || _copy("copy.c4c05d40a8c3", { defaultValue: "listener" }) })}
-            // Always there, and the whole face is the target: a host on a
-            // phone has no hover, and a 16px corner is not a button.
-            className="absolute -inset-1.5 flex items-start justify-end"
-          >
-            <span className="w-[18px] h-[18px] bg-white rounded-md flex items-center justify-center shadow-[0_1px_4px_rgba(0,0,0,0.5)]">
-              <UserPlus className="w-3 h-3 text-[#111114]" />
-            </span>
-          </button>
-        )}
-      </div>
-      <span className="max-w-[60px] truncate text-[11px] text-white/60">
-        @{participant.username || _copy("copy.5430eeed859c", { defaultValue: "anon" })}
-      </span>
-    </div>
-  );
-}
-
-/**
- * A pre-audience seat: somebody who set a reminder and hasn't arrived.
- *
- * Same size and place in the crowd as a listener — that is the whole point, a
- * room with twelve faces in it reads as a room worth being in — but dimmed and
- * bell-marked, and with no host affordances: there is nothing to invite to the
- * mic, because there is no Agora connection behind this face.
- */
-function PreAudienceItem({ face }: { face: StageReminderFace }) {
-  const { t: _copy } = _useCopy();
-  const [imgFailed, setImgFailed] = useState(false);
-  const cdnFallback = buildAvatarCdnFallbackUrl(face.address);
-  const resolved = buildAvatarUrl(face.address, face.avatarUrl) || cdnFallback;
-  const activeSrc = imgFailed ? cdnFallback : resolved;
-
-  return (
-    <div
-      className="relative flex flex-col items-center gap-1 opacity-40"
-      title={_copy("copy.b287fad7b3cd", { defaultValue: "@{{value1}} said they're coming, not in the room yet", value1: face.username || _copy("copy.5430eeed859c", { defaultValue: "anon" }) })}
-    >
-      <div className="relative">
-        <Avatar className="w-8 h-8 rounded-full">
-          <AvatarImage src={activeSrc} onError={() => setImgFailed(true)} />
-          <AvatarFallback className="bg-white/10 text-white text-xs">
-            {face.username?.[0]?.toUpperCase() || '?'}
-          </AvatarFallback>
-        </Avatar>
-        <div className="absolute -bottom-1 -left-1 w-4 h-4 rounded-full bg-black/70 flex items-center justify-center border border-white/20">
-          <Bell className="w-2.5 h-2.5 text-white/70" />
-        </div>
-      </div>
-      <span className="max-w-[60px] truncate text-[11px] text-white/60">
-        @{face.username || _copy("copy.5430eeed859c", { defaultValue: "anon" })}
-      </span>
-    </div>
-  );
-}
-
 function HandRequestItem({
   request,
   onApprove,
@@ -1567,8 +1461,8 @@ function HandRequestItem({
   );
 }
 
-/** Faces drawn in the room list before it falls back to a count. */
-const MAX_LISTENER_FACES = 200;
+/** People listed in the room's "Who's here" sheet. */
+const MAX_PEOPLE_LISTED = 200;
 
 /** Stages this tab has already counted a listen for. */
 const countedListens = new Set<string>();

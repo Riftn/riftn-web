@@ -25,6 +25,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { Arrival } from './Arrival';
 import { HqChat } from './HqChat';
+import { VoiceMic } from '@/components/app/arcade/VoiceMic';
 import { useTogether, type Cue, type Turn } from './useTogether';
 import { occasion } from './luck';
 import { useSound } from './sound';
@@ -483,7 +484,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
     <div className="hq-world" ref={host}/>
     {arriving && <Arrival loaded={ready || failed?1:.85} leave={close} opening={letIn} done={()=>setArriving(false)}/>}
     <p className="sr-only" role="status">{news}</p>
-    <header><img className="hq-logo" src="/hq/logo-door-plate.svg" alt="Riftn HQ" width="159" height="38"/><div><button className="hq-sound" data-off={!sound.on || undefined} aria-label={sound.on?t('hq.soundOff','Turn sound off'):t('hq.soundOn','Turn sound on')} onClick={sound.toggle}>
+    <header><img className="hq-logo" src="/hq/logo-door-plate.svg" alt="Riftn HQ" width="159" height="38"/><div><VoiceMic className="hq-sound"/><button className="hq-sound" data-off={!sound.on || undefined} aria-label={sound.on?t('hq.soundOff','Turn sound off'):t('hq.soundOn','Turn sound on')} onClick={sound.toggle}>
       {sound.on?<Volume aria-hidden="true"/>:<VolumeX aria-hidden="true"/>}</button>
       <button className="hq-sound hq-chatter" data-off={!team.chatty || undefined} aria-label={team.chatty?t('hq.chatterOff','Stop the team chatting'):t('hq.chatterOn','Let the team chat')} onClick={team.toggle}><Messages aria-hidden="true"/></button>
       <button onClick={close}>{t('hq.leave','Exit HQ')}</button></div></header>
@@ -545,7 +546,7 @@ export default function Office({lists,errors,close,draft,request,embedded}: Prop
           <button className="hq-cheer" disabled={partying || alarm} onClick={start}>{t('hq.celebrate','Celebrate')} <kbd data-keys-hint>C</kbd></button></div>
       </footer>}
     </>}
-    {!alone && <HqChat together={together} hidden={desk>=0 || section>=0 || !!opened} voice={!embedded} signIn={()=>{
+    {!alone && <HqChat together={together} hidden={desk>=0 || section>=0 || !!opened} signIn={()=>{
       if(embedded){(window as Window & {ReactNativeWebView?:{postMessage:(message:string)=>void}}).ReactNativeWebView?.postMessage('hq:signin');return;}
       close();openLoginModal({path:'/build?hq=1'});
     }}/>}

@@ -551,6 +551,14 @@ async function recountSpace(spaceId: string): Promise<void> {
 const stageLogger = createLogger('Stage');
 
 /**
+ * How a stage sounds. Left out, the SDK sends about 32 kbit/s in mono, which
+ * is why songs and shared sound came through muffled. The mic, the radio and a
+ * shared screen's sound all leave as one stream, set by the first one
+ * published, so every track carries it.
+ */
+const STAGE_SOUND = { sampleRate: 48000, stereo: true, bitrate: 128 };
+
+/**
  * Turn whatever went wrong into something the host can act on.
  *
  * "Failed to create stage" is true of a denied microphone, a stale bundle and a
@@ -1589,7 +1597,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
         const rawStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         const processedTrack = await voiceEffectsHook.processStream(rawStream, voiceEffect);
         const AgoraRTC2 = AgoraRTC; // reuse import
-        const customTrack = AgoraRTC2.createCustomAudioTrack({ mediaStreamTrack: processedTrack });
+        const customTrack = AgoraRTC2.createCustomAudioTrack({ mediaStreamTrack: processedTrack, encoderConfig: STAGE_SOUND });
         localAudioTrackRef.current = customTrack;
         customTrack.setMuted(true);
         await client.publish([customTrack]);
@@ -1633,7 +1641,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
       await client.setClientRole('host');
       roleRaised = true;
       const processedTrack = await voiceEffectsHook.processStream(rawStream, voiceEffect);
-      const customTrack = AgoraRTC.createCustomAudioTrack({ mediaStreamTrack: processedTrack });
+      const customTrack = AgoraRTC.createCustomAudioTrack({ mediaStreamTrack: processedTrack, encoderConfig: STAGE_SOUND });
       customTrack.setMuted(true);
       await client.publish([customTrack]);
       localAudioTrackRef.current = customTrack;
@@ -2471,7 +2479,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
       await agoraClientRef.current.unpublish([localAudioTrackRef.current]);
       // Don't .close() the old Agora track — it may internally reference the raw stream
 
-      const customTrack = AgoraRTC.createCustomAudioTrack({ mediaStreamTrack: newTrack });
+      const customTrack = AgoraRTC.createCustomAudioTrack({ mediaStreamTrack: newTrack, encoderConfig: STAGE_SOUND });
       customTrack.setMuted(wasMuted);
       localAudioTrackRef.current = customTrack;
       await agoraClientRef.current.publish([customTrack]);
@@ -2786,7 +2794,7 @@ export function StageProvider({ children }: { children: ReactNode }) {
           radioPublishRef.current = (async () => {
             const mediaStreamTrack = openStageRadioTap();
             const AgoraRTC = (await import('agora-rtc-sdk-ng')).default;
-            const track = AgoraRTC.createCustomAudioTrack({ mediaStreamTrack });
+            const track = AgoraRTC.createCustomAudioTrack({ mediaStreamTrack, encoderConfig: STAGE_SOUND });
             // Re-read the client: importing the SDK is awaited, and the host may
             // have left the stage while it loaded.
             const client = agoraClientRef.current;

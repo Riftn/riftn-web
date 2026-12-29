@@ -1,4 +1,11 @@
 {
+  "dailyAllowance": {
+    "title": "Quota du jour",
+    "posts": "Posts sur Accueil",
+    "uploads": "Envois et rediffusions",
+    "left": "{{left}} restants sur {{total}}",
+    "resets": "Remis à zéro dans {{time}}"
+  },
   "ageCheck": {
     "triesLeft": "Essais restants aujourd’hui : {{left}}",
     "tookLong": "C’était trop long, nous avons arrêté. Recommencez quand vous voulez.",
@@ -4374,6 +4381,10 @@
     }
   },
   "notifications": {
+    "readButton": "Bouton tout marquer comme lu",
+    "readButtonLeft": "Gauche",
+    "readButtonRight": "Droite",
+    "readButtonMove": "Déplaçable",
     "forLater": "Pour plus tard",
     "drawerClose": "Fermer les notifications",
     "keepForLater": "Garder pour plus tard",

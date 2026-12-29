@@ -8,6 +8,8 @@ html:has(.square){scrollbar-gutter:auto}
 .square :focus-visible{outline:2px solid #fff;outline-offset:2px}
 .square-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:12px}
 .square-icon svg{width:20px;height:20px}
+.square-icon[data-live]{background:#5dffa82b;color:#c9ffe2}
+.square-icon[data-talking]{box-shadow:inset 0 0 0 2px #5dffa8}
 .square .square-main{min-height:44px;padding:0 18px;border-radius:10px;background:#fff;color:#0b0b0d;font-weight:600}
 /* Light themes paint every word on a kept-dark page white: these stand on white. */
 .square.square.square :is(.square-main,.square-look,.square-copied,.square-halls [aria-current=true],.square-tags em,.square-row [aria-pressed=true]),.square.square.square :is(.square-main,.square-look,.square-halls [aria-current=true],.square-row [aria-pressed=true]) *{color:#0b0b0d!important}

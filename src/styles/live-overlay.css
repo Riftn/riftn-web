@@ -372,6 +372,9 @@
   background: rgb(255 255 255 / 0.1);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14);
 }
+/* The stream timer is the time alone, in the picked colour. */
+[data-ow-counter][data-plain] { padding-inline-start: calc(var(--ow-h) * 0.3); }
+[data-ow-counter][data-plain] > [data-ow-tabular] { color: var(--ow-accent, #fff); }
 /* A live dot on the audience count. */
 [data-ow-counter][data-live] { padding-inline-start: calc(var(--ow-h) * 0.2); }
 [data-ow-counter][data-live]::after {

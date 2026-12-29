@@ -1,7 +1,9 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 /**
- * StageReactions - the heart key in a Stage's control bar and the emoji
- * strip it opens, plus the floating reactions everyone sees.
+ * StageReactions - the heart key in a Stage's control bar, plus the floating
+ * reactions everyone sees. Works like the one on a live: every tap sends a
+ * heart, holding it (or resting a mouse on it) opens the other emoji, and the
+ * strip stays up for more taps until a tap anywhere else.
  * Broadcasts reactions to all participants via Supabase realtime.
  * Also exposes the last reaction per wallet for avatar overlays.
  */
@@ -10,6 +12,7 @@ import { useState, useCallback, useRef, useEffect } from 'react';
 import { cn } from '@/lib/utils';
 import { supabase } from '@/integrations/supabase/client';
 import { Heart } from 'lucide-react';
+import { useReactionTray } from '@/hooks/use-reaction-tray';
 import { Button } from '@/components/ui/button';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { useAuth } from '@/contexts/AuthContext';
@@ -23,6 +26,9 @@ interface FloatingReaction {
   scale: number;
   duration: number;
 }
+
+/** Fast tapping still counts, up to about what the room's channel carries. */
+const TAP_GAP_MS = 120;
 
 let reactionCounter = 0;
 
@@ -38,8 +44,9 @@ export function StageReactions({ spaceId, onAvatarReaction }: StageReactionsProp
   const { t: _copy } = _useCopy();
   const { walletAddress } = useAuth();
   const [floating, setFloating] = useState<FloatingReaction[]>([]);
-  const [cooldown, setCooldown] = useState(false);
-  const [open, setOpen] = useState(false);
+  const tray = useReactionTray(true);
+  const area = useRef<HTMLSpanElement>(null);
+  const heart = useRef<HTMLSpanElement>(null);
   const cooldownRef = useRef(false);
   const channelRef = useRef<RealtimeChannel | null>(null);
   const avatarReactionsRef = useRef<AvatarReactions>({});
@@ -101,11 +108,7 @@ export function StageReactions({ spaceId, onAvatarReaction }: StageReactionsProp
     if (cooldownRef.current) return;
 
     cooldownRef.current = true;
-    setCooldown(true);
-    setTimeout(() => {
-      cooldownRef.current = false;
-      setCooldown(false);
-    }, 300);
+    setTimeout(() => { cooldownRef.current = false; }, TAP_GAP_MS);
 
     noteCrowdReaction(spaceId, emoji);
     spawnFloating(emoji);
@@ -121,6 +124,22 @@ export function StageReactions({ spaceId, onAvatarReaction }: StageReactionsProp
       }).catch(() => {});
     }
   }, [spaceId, spawnFloating, walletAddress, setAvatarReaction]);
+
+  const { open, close } = tray;
+  useEffect(() => {
+    if (!open) return;
+    const away = (event: PointerEvent) => {
+      if (!area.current?.contains(event.target as Node)) close();
+    };
+    document.addEventListener('pointerdown', away, true);
+    return () => document.removeEventListener('pointerdown', away, true);
+  }, [open, close]);
+
+  const sendHeart = () => {
+    if (tray.consumePress()) return;
+    sendReaction(STAGE_REACTIONS[0].emoji);
+    heart.current?.animate?.([{ transform: 'scale(1.22)' }, { transform: 'scale(1)' }], { duration: 220, easing: 'cubic-bezier(0.25,0.8,0.25,1)' });
+  };
 
   return (
     <>
@@ -147,43 +166,34 @@ export function StageReactions({ spaceId, onAvatarReaction }: StageReactionsProp
         </div>
       )}
 
-      {/* The emoji strip, on top of the control bar it opens from. The bar grows
-          to hold it, so it never lies over the chat box. */}
-      {open && (
-        <div className="absolute inset-x-0 top-0 z-10 px-3 pt-2">
-          <div data-stage-reaction-strip className="mx-auto flex max-w-2xl items-center gap-2 overflow-x-auto rounded-xl border border-white/10 bg-black/90 p-2 backdrop-blur-[24px] [scrollbar-width:none]">
-            {STAGE_REACTIONS.map(r => (
-              <button
-                key={r.id}
-                type="button"
-                onClick={() => sendReaction(r.emoji)}
-                disabled={cooldown}
-                className={cn(
-                  "h-11 w-11 shrink-0 grow rounded-[10px] flex items-center justify-center text-xl",
-                  "bg-white/[0.07] border border-white/[0.12] active:scale-90 transition-transform [@media(hover:hover)]:hover:bg-white/20",
-                  cooldown && "opacity-40",
-                )}
-              >
-                {r.emoji}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      <Button
-        onClick={() => setOpen(v => !v)}
-        size="lg"
-        aria-expanded={open}
-        aria-label={_copy("copy.8a7ede6b5f07", { defaultValue: "Reactions" })}
-        title={_copy("copy.8a7ede6b5f07", { defaultValue: "Reactions" })}
-        className={cn(
-          "rounded-[10px] w-11 h-11 p-0 shrink-0 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white",
-          open ? "bg-white/20" : "bg-white/10",
+      <span ref={area} {...tray.areaProps} className="contents">
+        {open && (
+          <span className="absolute inset-x-0 bottom-full z-10 block px-3 pb-2 animate-in fade-in slide-in-from-bottom-2 duration-150">
+            <span data-stage-reaction-strip className="mx-auto flex max-w-2xl items-center gap-2 overflow-x-auto rounded-xl border border-white/10 bg-black/90 p-2 backdrop-blur-[24px] [scrollbar-width:none]">
+              {STAGE_REACTIONS.map(r => (
+                <button
+                  key={r.id}
+                  type="button"
+                  onClick={() => sendReaction(r.emoji)}
+                  className="flex h-11 w-11 shrink-0 grow items-center justify-center rounded-[10px] border border-white/[0.12] bg-white/[0.07] text-xl transition-transform active:scale-90 [@media(hover:hover)]:hover:bg-white/20"
+                >
+                  {r.emoji}
+                </button>
+              ))}
+            </span>
+          </span>
         )}
-      >
-        <Heart className="w-5 h-5" />
-      </Button>
+        <Button
+          onClick={sendHeart}
+          {...tray.buttonProps}
+          size="lg"
+          aria-label={_copy("copy.8a7ede6b5f07", { defaultValue: "Reactions" })}
+          title={_copy("copy.12b91b0ac5dd", { defaultValue: "{{value1}}: hold to react", value1: _copy("copy.8a7ede6b5f07", { defaultValue: "Reactions" }) })}
+          className="rounded-[10px] w-11 h-11 p-0 shrink-0 touch-manipulation select-none bg-white/10 backdrop-blur-md border border-white/10 hover:bg-white/20 text-white [-webkit-touch-callout:none]"
+        >
+          <span ref={heart} className="flex"><Heart className="w-5 h-5" /></span>
+        </Button>
+      </span>
     </>
   );
 }

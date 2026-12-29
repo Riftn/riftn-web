@@ -160,7 +160,8 @@ function TipModalBody({
   /** A tip on a post that is not on air, or on a Public Chat line: the same gifts, and the one sent flies into the diamond there. */
   const postGift = !liveGift && !requestId && (!!chatMessageId || !!gemSpot || canMessage);
   const gemId = gemSpot ?? (chatMessageId ? chatLineGem(chatMessageId) : String(resolvedTokenId ?? ''));
-  const gifts = liveGift || postGift;
+  // A stage plays them to everyone in it.
+  const gifts = liveGift || postGift || !!stageId;
   /** The gift is in the air: the post's count waits for it to land. */
   const flying = useRef(false);
   const trimmedMessage = message.trim();
@@ -238,7 +239,7 @@ function TipModalBody({
     }
     countTip(paid);
     finishTip();
-    if (liveGift || !sentNow) onOpenChange(false);
+    if (liveGift || stageId || !sentNow) onOpenChange(false);
     else setSent(sentNow);
   };
 

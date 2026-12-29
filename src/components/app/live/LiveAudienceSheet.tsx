@@ -102,9 +102,15 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   audience: LiveAudience | undefined;
+  /** How many of the people here are listed. */
+  limit?: number;
+  /** A stage's host can bring a listener up from the list. */
+  action?: (account: LiveAudienceAccount) => React.ReactNode;
+  /** A stage: who set a reminder and is not in yet. */
+  going?: LiveAudienceAccount[];
 }
 
-export function LiveAudienceSheet({ open, onOpenChange, audience }: Props) {
+export function LiveAudienceSheet({ open, onOpenChange, audience, limit = 30, action, going }: Props) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const openLiveAudienceProfile = useContext(LiveAudienceProfileContext);
@@ -198,10 +204,11 @@ export function LiveAudienceSheet({ open, onOpenChange, audience }: Props) {
             <section data-live-audience-section>
               <h4 data-live-audience-label>{t('liveAudience.hereNow', 'Here now')}</h4>
               {here.length ? (
-                here.slice(0, 30).map((p) => (
+                here.slice(0, limit).map((p) => (
                   <Row
                     key={p.address}
                     account={p}
+                    right={action?.(p)}
                     onOpen={openProfile}
                     meta={t('liveAudience.joinedAgo', { time: ago(p.joinedAt) ?? '', defaultValue: 'joined {{time}}' })}
                   />
@@ -212,6 +219,13 @@ export function LiveAudienceSheet({ open, onOpenChange, audience }: Props) {
                 <PageRowsLoading rows={4} round noTail className="py-2" />
               )}
             </section>
+
+            {going?.length ? (
+              <section data-live-audience-section>
+                <h4 data-live-audience-label>{t('stories.do.going', { defaultValue: 'Going' })}</h4>
+                {going.map((p) => <Row key={p.address} account={p} onOpen={openProfile} meta={null} />)}
+              </section>
+            ) : null}
           </div>
         </div>
       </DrawerContent>

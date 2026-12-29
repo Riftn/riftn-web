@@ -1,4 +1,11 @@
 {
+  "dailyAllowance": {
+    "title": "Mafê rojane",
+    "posts": "Şandiyên li Malê",
+    "uploads": "Barkirin û dubarekirin",
+    "left": "{{left}} ji {{total}} maye",
+    "resets": "Di {{time}} de nû dibe"
+  },
   "coldWallet": {
     "title": "Cüzdana Sar"
   },
@@ -3599,6 +3606,10 @@
     }
   },
   "notifications": {
+    "readButton": "Bişkoka hemûyan wek xwendî nîşan bide",
+    "readButtonLeft": "Çep",
+    "readButtonRight": "Rast",
+    "readButtonMove": "Bilivîne",
     "moreOptions": "Vebijêrkên agahdariyan",
     "drawerClose": "Agahdariyan bigire",
     "muteThisAccount": "ev hesab",

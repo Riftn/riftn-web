@@ -49,6 +49,8 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { NameBadge } from '@/components/app/NameBadge';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { ArcadeLeaderboard } from '@/components/app/arcade/ArcadeLeaderboard';
+import { GameVoiceBar } from '@/components/app/arcade/GameVoiceBar';
+import { useBoardVoice } from '@/lib/game-voice/use-board-voice';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { dehubAuthHeaders } from '@/lib/ai-invoke';
@@ -278,6 +280,7 @@ export default function ArcadeChessOnlinePage() {
   const claimedAt = useRef(0);
 
   const inMatch = match !== null && match.status !== 'cancelled';
+  useBoardVoice(match?.status === 'active' ? match.id : null);
 
   // ------------------------------------------------------------- lobby data
   const { data: openChallenges = [], isLoading: lobbyLoading, isLoadingError: lobbyFailed, refetch: refetchLobby } = useQuery({
@@ -640,6 +643,7 @@ export default function ArcadeChessOnlinePage() {
           allow="fullscreen; autoplay"
           sandbox={ARCADE_SANDBOX}
         />
+        <GameVoiceBar className="right-3 top-[60px] lg:right-4 lg:top-4" />
         {/* No host boot readout here: the game paints its own loading screen
             (the figure count), and in online mode the waiting slate follows
             it. A second bar on top was the thing being loaded twice. */}

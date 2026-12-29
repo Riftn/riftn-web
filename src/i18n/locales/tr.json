@@ -1,4 +1,11 @@
 {
+  "dailyAllowance": {
+    "title": "Günlük hak",
+    "posts": "Ana sayfadaki gönderiler",
+    "uploads": "Yüklemeler ve tekrarlar",
+    "left": "{{total}} içinden {{left}} kaldı",
+    "resets": "{{time}} sonra yenilenir"
+  },
   "ageCheck": {
     "triesLeft": "Bugün kalan deneme: {{left}}",
     "tookLong": "Çok uzun sürdüğü için durdurduk. Hazır olduğunda yeniden başla.",
@@ -4374,6 +4381,10 @@
     }
   },
   "notifications": {
+    "readButton": "Tümünü okundu yap düğmesi",
+    "readButtonLeft": "Sol",
+    "readButtonRight": "Sağ",
+    "readButtonMove": "Taşınabilir",
     "forLater": "Sonrası için",
     "drawerClose": "Bildirimleri kapat",
     "keepForLater": "Sonrası için sakla",
