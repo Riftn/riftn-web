@@ -8,6 +8,7 @@ import { Link } from 'react-router-dom';
 import { useMarketListings, useSellerStatsBatch, type FractionListing } from '@/hooks/use-fraction-marketplace';
 import { useAuth } from '@/contexts/AuthContext';
 import { FractionListingCard } from '@/components/app/fractions/FractionListingCard';
+import { sharedTitles } from '@/lib/fraction-post-number';
 import { BuyFractionDrawer } from '@/components/app/fractions/BuyFractionDrawer';
 
 const SHOWN = 8;
@@ -18,6 +19,7 @@ export function FractionSearchResults({ search }: { search: string }) {
   const [selected, setSelected] = useState<FractionListing | null>(null);
   const { data: listings = [] } = useMarketListings('newest', search);
   const shown = listings.slice(0, SHOWN);
+  const shared = sharedTitles(shown);
   const { data: sellerStats = {} } = useSellerStatsBatch(shown.map(l => l.seller_address));
   const mine = walletAddress?.toLowerCase();
   if (!shown.length) return null;
@@ -39,6 +41,7 @@ export function FractionSearchResults({ search }: { search: string }) {
             listing={listing}
             stats={sellerStats[listing.seller_address.toLowerCase()]}
             isMine={listing.seller_address.toLowerCase() === mine}
+            numbered={shared.has(listing.post_title?.trim() ?? '')}
             onClick={() => setSelected(listing)}
           />
         ))}

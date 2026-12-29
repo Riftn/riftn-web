@@ -55,7 +55,7 @@ describe('voice recording across chat surfaces', () => {
     expect(stopTrack).toHaveBeenCalled();
   });
 
-  it('stops public recordings below the 30 second server limit', async () => {
+  it('stops public recordings below the 30 second server limit and waits for Send', async () => {
     const complete = vi.fn();
     const view = render(<VoiceRecorder onRecordingComplete={complete} />);
     fireEvent.click(view.getByRole('button'));
@@ -63,6 +63,9 @@ describe('voice recording across chat surfaces', () => {
     await act(async () => { fireEvent.click(view.getByRole('button')); });
     act(() => vi.advanceTimersByTime(29_000));
     expect(current.state).toBe('inactive');
+    act(() => vi.advanceTimersByTime(60_000));
+    expect(complete).not.toHaveBeenCalled();
+    fireEvent.click(view.getByRole('button', { name: 'Send' }));
     expect(complete).toHaveBeenCalledTimes(1);
     expect(complete.mock.calls[0][1]).toBe(29);
   });

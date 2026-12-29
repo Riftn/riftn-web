@@ -20,6 +20,9 @@ These are the only money, ownership, legal and moderation facts you know. Each o
 
 Fractions
 - A creator can mint a post and sell fractions of it. A post has 1,000 fractions by default.
+- The creator picks the number of copies before minting. With 1 copy the post is a one of one: a single person owns the whole NFT, and it is never split.
+- A one of one is sent the same way as any card: Profile > Cards > the card > Transfer. A listing does not move with it: take it off sale first, and the new owner puts it up for sale themselves and gets the sale money.
+- The resale share the creator chose when minting keeps going to the creator on every resale, whoever owns it by then.
 - Each fraction is a real on-chain token (ERC-1155, the standard type for editions) held in the owner's wallet. That is the proof of ownership.
 - Fractions can be sent, gifted or sold anywhere that supports that token type, OpenSea included. Riftn watches every transfer of its collection on-chain, so a new owner is picked up automatically, wherever the sale happened.
 - If you hold fractions of a post, you earn from that post for as long as you hold them.
@@ -224,6 +227,34 @@ const UNDECIDED: Record<ReturnType<typeof guessLanguage>, string> = {
   ar: 'لا أرى قراراً من الفريق بشأن هذا بعد، لذلك لن أوافق نيابةً عنه. الطلب في القائمة وسيُنشر رد الفريق هنا.',
 };
 
+const ECHO: Record<ReturnType<typeof guessLanguage>, string> = {
+  en: "You're right, I was answering something else. The team will answer this one here.",
+  nl: 'Je hebt gelijk, ik beantwoordde iets anders. Het team antwoordt hier zelf.',
+  tr: 'Haklısın, başka bir şeyi yanıtlıyordum. Bunu burada ekip yanıtlayacak.',
+  es: 'Tienes razón, estaba respondiendo otra cosa. El equipo responderá esto aquí.',
+  fr: "Tu as raison, je répondais à autre chose. L'équipe répondra ici.",
+  de: 'Du hast recht, ich habe etwas anderes beantwortet. Das Team antwortet hier.',
+  ar: 'معك حق، كنت أجيب عن شيء آخر. سيجيب الفريق عن هذا هنا.',
+};
+
+export function echoReply(question: string): string {
+  return ECHO[guessLanguage(question)];
+}
+
+const wordsOf = (text: string) => new Set((text || '').toLowerCase().match(/[\p{L}\p{N}]{3,}/gu) ?? []);
+
+/** Says again what an earlier answer in the thread already said, reworded or not. */
+export function repeatsItself(reply: string, earlier: string[]): boolean {
+  const now = wordsOf(reply);
+  if (now.size < 12) return false;
+  return earlier.some((line) => {
+    const before = wordsOf(line);
+    if (before.size < 12) return false;
+    const shared = [...now].filter((word) => before.has(word)).length;
+    return shared / Math.min(now.size, before.size) >= 0.6;
+  });
+}
+
 export function undecidedReply(question: string): string {
   return UNDECIDED[guessLanguage(question)];
 }
@@ -268,7 +299,8 @@ ${input.question}
 ## WHAT TO DO
 1. Decide the kind. "rule" = the message asks how money, earnings, payouts, fees, fractions, NFTs, ownership, transfers, deleting posts, duplicates, copyright, legal matters or moderation WORK. "other" = anything else (a bug, a screen, a thank-you, a feature idea), even if it uses one of those words.
 2. For "rule": answer ONLY with facts from the checked rules above, in your own plain words. Every sentence you write must be backed by a line above. If any part of the message is not answered by those lines, answer the parts that are, then say in one sentence that the team will answer the rest here. If none of it is covered, only say the team will answer it here. Never describe how something will work, might work, or is being designed. Never say you passed it on to developers, and never promise an update or a date.
-3. Plain text, no markdown, no bullets. Under ${input.maxChars} characters. Do not start with an @mention. Reply in the language of the message.
+3. If they correct you ("I mean the NFT, not fractions"), their word wins: answer about what they say they mean, and leave out what you explained before. If the lines above do not cover what they mean, say in one sentence that the team will answer it here. Never send an earlier answer again, not even reworded.
+4. Plain text, no markdown, no bullets. Under ${input.maxChars} characters. Do not start with an @mention. Reply in the language of the message.
 
 Return only JSON: {"kind":"rule"|"other","fully_answered":true|false,"reply":"..."}
 For "other", reply may be an empty string.`;

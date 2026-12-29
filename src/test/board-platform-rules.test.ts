@@ -7,6 +7,7 @@ import {
   isRuleQuestion,
   parseRuleAnswer,
   plainBoardText,
+  repeatsItself,
   stripLeadingMentions,
   teamHandoffReply,
   undecidedReply,
@@ -154,5 +155,14 @@ describe('a yes from the team needs a line from the team', () => {
       expect(unrecordedDecision(undecidedReply(q), [])).toBeNull();
       expect(inventedClaim(undecidedReply(q))).toBeNull();
     }
+  });
+
+  it('notices the same answer coming back reworded', () => {
+    const first = 'On Riftn, a minted post is owned through fractions. A post has 1,000 fractions by default, and each fraction is a real on-chain token held in the wallet of its owner.';
+    const again = 'On Riftn, a minted post is owned through its fractions: 1,000 by default. Each fraction is a real token in the wallet of the owner, and that is the proof.';
+    const other = 'With one copy the whole NFT belongs to a single person. Open your profile, go to Cards, tap it and press Transfer to send it to somebody else.';
+    expect(repeatsItself(again, [first])).toBe(true);
+    expect(repeatsItself(other, [first])).toBe(false);
+    expect(repeatsItself('Glad it helps.', ['Glad it helps.'])).toBe(false);
   });
 });

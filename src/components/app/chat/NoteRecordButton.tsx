@@ -29,7 +29,9 @@ function savedMode(): NoteMode {
  * Tap switches it between the mic and the camera (remembered). Hold records in
  * whichever it shows; let go and the note sends. Slide up while holding to
  * lock it, then Send or Cancel when done. A keyboard press starts a locked
- * recording. Video notes record up to a minute from the front camera and show
+ * recording. A take that
+ * reaches the limit stops there and waits for Send. Video notes record up to a
+ * minute from the front camera and show
  * as a circle while recording, the way they show in the chat. With
  * `allowPlayOnce`, a locked recording has a dashed 1 next to Send: switched on,
  * the note can be played one time and is then gone for both people.
@@ -77,6 +79,9 @@ export function NoteRecordButton({
   const startedAt = useRef(0);
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
   const sendOnStop = useRef(false);
+  /** A take that ran to the limit waits here for Send or Cancel. */
+  const waiting = useRef<((send: boolean) => void) | null>(null);
+  const [full, setFull] = useState(false);
   const mounted = useRef(true);
   const recordingMode = useRef<NoteMode>('voice');
   const previewRef = useRef<HTMLVideoElement | null>(null);
@@ -87,10 +92,11 @@ export function NoteRecordButton({
     if (tick.current) clearInterval(tick.current);
     tick.current = null;
     recorderRef.current = null;
+    waiting.current = null;
     lockedRef.current = false;
     press.current = null;
     if (!mounted.current) return;
-    setPhase('idle'); setLocked(false); setElapsed(0); setStream(null); setPlayOnce(false);
+    setPhase('idle'); setLocked(false); setElapsed(0); setStream(null); setPlayOnce(false); setFull(false);
   }, []);
 
   useEffect(() => {
@@ -117,6 +123,7 @@ export function NoteRecordButton({
   }, [stream, phase]);
 
   const finish = useCallback((send: boolean) => {
+    if (waiting.current) { waiting.current(send); return; }
     const recorder = recorderRef.current;
     if (!recorder) return;
     sendOnStop.current = send;
@@ -150,30 +157,41 @@ export function NoteRecordButton({
       }
       recorderRef.current = recorder;
       chunks.current = [];
+      const max = kind === 'video' ? VIDEO_NOTE_SECONDS : voiceMaxSeconds;
+      let atLimit = false;
       recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.current.push(e.data); };
       recorder.onstop = () => {
-        const seconds = (Date.now() - startedAt.current) / 1000;
+        const seconds = Math.min((Date.now() - startedAt.current) / 1000, max);
         recorder.stream.getTracks().forEach(track => track.stop());
-        const send = sendOnStop.current && mounted.current && seconds > 0.7 && chunks.current.length > 0;
         const parts = chunks.current;
-        const once = playOnceRef.current;
         chunks.current = [];
-        reset();
-        if (!send) return;
-        const duration = Math.round(seconds * 10) / 10;
-        if (kind === 'voice') callbacks.current.onVoice(voiceRecordingBlob(parts, recorder.mimeType), duration, once);
-        else callbacks.current.onVideo(videoNoteFile(parts, recorder.mimeType), duration, once);
+        const deliver = (send: boolean) => {
+          const once = playOnceRef.current;
+          reset();
+          if (!send || !mounted.current || seconds <= 0.7 || !parts.length) return;
+          const duration = Math.round(seconds * 10) / 10;
+          if (kind === 'voice') callbacks.current.onVoice(voiceRecordingBlob(parts, recorder.mimeType), duration, once);
+          else callbacks.current.onVideo(videoNoteFile(parts, recorder.mimeType), duration, once);
+        };
+        if (atLimit && mounted.current) waiting.current = deliver;
+        else deliver(sendOnStop.current);
       };
       recorder.onerror = () => { sendOnStop.current = false; try { recorder.stop(); } catch { reset(); } };
       startedAt.current = Date.now();
       recorder.start(250);
       setStream(media);
       setPhase('recording');
-      const max = kind === 'video' ? VIDEO_NOTE_SECONDS : voiceMaxSeconds;
       tick.current = setInterval(() => {
-        const s = (Date.now() - startedAt.current) / 1000;
+        const s = Math.min((Date.now() - startedAt.current) / 1000, max);
         if (mounted.current) setElapsed(s);
-        if (s >= max) finish(true);
+        if (s < max || atLimit) return;
+        // Never send by itself: stop, and leave Send and Cancel on screen.
+        atLimit = true;
+        if (tick.current) clearInterval(tick.current);
+        lockedRef.current = true;
+        setLocked(true);
+        setFull(true);
+        finish(false);
       }, 100);
       try { tapVibrate(12); } catch { /* no vibration */ }
     } catch (error) {
@@ -291,7 +309,7 @@ export function NoteRecordButton({
           </svg>
         </div>
         <div className="flex items-center gap-2 rounded-[8px] bg-white/[0.08] px-3 py-1.5 text-sm font-semibold tabular-nums text-white">
-          <span className="h-2 w-2 rounded-full bg-red-500" />
+          {full ? null : <span className="h-2 w-2 rounded-full bg-red-500" />}
           {formatNoteTime(elapsed)}
         </div>
         {controls}
@@ -300,9 +318,9 @@ export function NoteRecordButton({
       <div data-keep-dark data-note-recording="voice" className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+84px)] z-[90] flex justify-center px-4">
         <div className="flex max-w-full flex-col items-center gap-3 rounded-[16px] border border-white/10 bg-[rgb(18_18_22/0.86)] px-4 py-3 shadow-[0_10px_30px_rgb(0_0_0/0.45)] backdrop-blur-xl">
           <div className="flex items-center gap-2 text-white">
-            <span className="h-2 w-2 shrink-0 rounded-full bg-red-500" />
+            {full ? null : <span className="h-2 w-2 shrink-0 rounded-full bg-red-500" />}
             <span className="text-sm tabular-nums">{formatNoteTime(elapsed)}</span>
-            <LiveMicBars stream={stream} className="h-[22px] w-32" />
+            {full ? null : <LiveMicBars stream={stream} className="h-[22px] w-32" />}
           </div>
           {controls}
         </div>

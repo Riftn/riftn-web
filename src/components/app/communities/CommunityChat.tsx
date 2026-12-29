@@ -27,6 +27,7 @@ import { spanText } from '@/lib/short-span';
 
 import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo, Fragment, lazy, Suspense, useContext, type ReactElement } from 'react';
 import { walledRow } from '@/components/ErrorBoundary';
+import { CozyDayPill, cozyDayKey } from '../chat/CozyDayPill';
 import { UnreadMarker, UnreadJumpButton } from '../chat/UnreadJump';
 import type { UnreadAnchor } from '@/lib/chat-unread-anchor';
 import { anchorFromReadSpot, countFromLine, newestLineOnScreen, spotBefore } from '@/lib/chat-read-position';
@@ -1478,7 +1479,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                     >{_copy("copy.f17671d83db0", { defaultValue: "Load older messages" })}</button>
                   </div>
                 )}
-                {displayedMessages.map((msg) => {
+                {displayedMessages.map((msg, index) => {
                 // Everything a line is drawn from. Something new it uses goes in here too.
                 const { reply_to: quoted, ...line } = msg;
                 const from = [...Object.values(line), quoted?.id, quoted?.content, quoted?.sender_name,
@@ -1805,10 +1806,14 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                   </SwipeReplyRow>
                 );
                 });
-                if (unreadAnchor?.id !== msg.id || searchQuery.trim()) return row;
+                const older = displayedMessages[index - 1];
+                const newDay = !older || cozyDayKey(older.created_at) !== cozyDayKey(msg.created_at);
+                const unread = unreadAnchor?.id === msg.id && !searchQuery.trim() ? unreadAnchor.count : null;
+                if (!newDay && unread === null) return row;
                 return (
-                  <Fragment key={`unread-${msg.id}`}>
-                    <UnreadMarker count={unreadAnchor.count} />
+                  <Fragment key={`marked-${msg.id}`}>
+                    {newDay && <CozyDayPill iso={msg.created_at} />}
+                    {unread !== null && <UnreadMarker count={unread} />}
                     {row}
                   </Fragment>
                 );

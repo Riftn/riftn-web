@@ -1,4 +1,3 @@
-import { FractionPostNumber } from './FractionPostNumber';
 import { tokenLabel } from '@/lib/token-label';
 /**
  * Fraction Listing Card
@@ -13,27 +12,58 @@ import { tokenLabel } from '@/lib/token-label';
 
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { DhbCoin } from '@/components/app/DhbAmount';
-import Users from "@/components/ui/cut-icons/communities";
+import { BadgedName } from '@/components/app/BadgedName';
+import { usePersonLookup } from '@/hooks/use-person-name';
+import { fractionPostNumber } from '@/lib/fraction-post-number';
+import { buildAvatarUrl, deviceWidth } from '@/lib/media-url';
+import { personHandle, personName, shortWallet } from '@/lib/person-name';
 
 import { FractionThumb } from './FractionThumb';
 import { useTokenPrices } from '@/hooks/use-token-prices';
 import { SellerTrustBadge } from './SellerTrustBadge';
 import { TOTAL_FRACTIONS, type FractionListing, type FractionSellerStats } from '@/hooks/use-fraction-marketplace';
 import dehubCoin from '@/assets/dehub-coin.png';
-import { PersonName } from '@/components/app/person/PersonName';
 
 interface FractionListingCardProps {
   listing: FractionListing;
   stats?: FractionSellerStats | null;
   isMine?: boolean;
+  /** Another listing carries the same title, so this one says which post it is. */
+  numbered?: boolean;
   onClick: () => void;
+}
+
+/** Who sells it, drawn the way a feed post draws its author. Keeps its height while the account loads. */
+function Seller({ address }: { address: string }) {
+  const person = usePersonLookup(address);
+  if (person === undefined) return <div className="h-7" />;
+  const src = buildAvatarUrl(address, person?.avatarImageUrl, deviceWidth(28));
+  const name = person ? personName(person) : shortWallet(address);
+  const handle = personHandle(person);
+  return (
+    <div className="flex h-7 min-w-0 items-center gap-2">
+      {src ? (
+        <img src={src} alt="" loading="lazy" className="h-7 w-7 shrink-0 rounded-md bg-white/5 object-cover" />
+      ) : (
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white/10 text-xs font-semibold text-white">
+          {name.replace(/^0x/i, '').charAt(0).toUpperCase() || '?'}
+        </span>
+      )}
+      <div className="min-w-0 flex-1 text-[11px] leading-[14px]">
+        <BadgedName address={address} badgeBalance={person?.badgeBalance} username={person?.username} wrapperClassName="flex" className="font-semibold text-white">
+          {name}
+        </BadgedName>
+        {handle && handle !== name ? <p className="truncate text-zinc-400">{handle}</p> : null}
+      </div>
+    </div>
+  );
 }
 
 export const FractionListingCard = memo(function FractionListingCard({
   listing,
   stats,
   isMine,
+  numbered,
   onClick,
 }: FractionListingCardProps) {
   const { t } = useTranslation();
@@ -45,7 +75,12 @@ export const FractionListingCard = memo(function FractionListingCard({
   // Share of the whole upload this listing represents. It is the number that
   // makes a fraction price mean something — 50 of 1000 is 5% of the post.
   const sharePct = (available / TOTAL_FRACTIONS) * 100;
+  const share = { pct: sharePct.toLocaleString(undefined, { maximumFractionDigits: 1 }) };
+  const usd = totalDhb * dhbUsd;
+  // Cents stop mattering, and stop fitting, from a thousand.
+  const cents = usd >= 1000 ? 0 : 2;
   const free = Number(listing.price_per_fraction) === 0;
+  const postNumber = numbered && fractionPostNumber(listing.post_title, listing.token_id);
 
   return (
     <button
@@ -60,53 +95,36 @@ export const FractionListingCard = memo(function FractionListingCard({
           postType={listing.post_type}
           className="group-hover:scale-105 transition-transform duration-300"
         />
-        <div dir="ltr" className="absolute inset-x-2 top-2 flex flex-wrap items-start gap-0.5">
-          <span data-on-media className="text-[10px] font-semibold bg-black/70 text-white/90 px-1.5 py-0.5 rounded backdrop-blur-sm">
-            {available} / {TOTAL_FRACTIONS}
-          </span>
-          {isMine && (
-            <span dir="auto" data-on-media data-keep-dark className="ml-auto max-w-full [overflow-wrap:anywhere] text-center text-[10px] font-semibold bg-black/90 text-white px-1 py-0.5 rounded">
-              {t('fractions.yours')}
-            </span>
-          )}
-        </div>
-        {free && !isMine && (
-          <span data-on-media className="absolute top-2 right-2 text-[10px] font-semibold bg-black/70 text-white/90 px-1.5 py-0.5 rounded backdrop-blur-sm">
-            {t('fractions.freeBadge')}
+        {isMine && (
+          <span data-on-media data-keep-dark className="absolute right-2 top-2 max-w-[calc(100%-16px)] [overflow-wrap:anywhere] text-center text-[10px] font-semibold bg-black/90 text-white px-1.5 py-0.5 rounded">
+            {t('fractions.yours')}
           </span>
         )}
       </div>
 
-      <div className="w-full p-3 space-y-1">
-        <h3 className="text-sm font-medium text-white truncate">
-          {listing.post_title?.trim() || t('fractions.postNumber', { id: listing.token_id })}
+      <div className="flex w-full min-w-0 flex-col p-3">
+        <h3 className="flex min-w-0 items-baseline gap-1.5 text-sm font-medium text-white">
+          <span className="truncate">{listing.post_title?.trim() || t('fractions.postNumber', { id: listing.token_id })}</span>
+          {postNumber ? <span className="shrink-0 text-[11px] font-normal text-zinc-400">{postNumber}</span> : null}
         </h3>
-        <FractionPostNumber title={listing.post_title} tokenId={listing.token_id} />
-        <p className="text-xs text-zinc-400 truncate flex items-center gap-1">
-          <Users className="w-3 h-3 shrink-0" />
-          <PersonName address={listing.seller_address} person={{ username: listing.creator_username }} />
+        <p className="mt-1.5 flex min-w-0 items-center gap-1.5 text-[15px] font-semibold tabular-nums text-white">
+          {free ? t('fractions.freeBadge') : (
+            <>
+              <img src={dehubCoin} alt={tokenLabel()} className="h-4 w-4 shrink-0" />
+              {listing.price_per_fraction.toLocaleString(undefined, { maximumFractionDigits: 4 })}
+              <span className="truncate text-xs font-normal text-zinc-400">{t('fractions.perFractionShort')}</span>
+            </>
+          )}
         </p>
-
-        {free ? (
-          <>
-            <p className="text-sm font-semibold text-white pt-0.5">{t('fractions.claim')}</p>
-            <p className="text-[11px] text-zinc-500">{t('fractions.freeShare', { pct: sharePct.toFixed(1) })}</p>
-          </>
-        ) : (
-          <>
-        <p className="text-sm font-semibold text-white flex items-center gap-1 pt-0.5">
-          <img src={dehubCoin} alt={tokenLabel()} className="w-4 h-4" />
-          {listing.price_per_fraction.toLocaleString(undefined, { maximumFractionDigits: 4 })}
-          <span className="text-[11px] font-normal text-zinc-500">{t('fractions.perFractionShort')}</span>
+        <p className="mt-1 text-xs tabular-nums text-zinc-400">
+          {free ? t('fractions.pctOfPost', share) : t('fractions.pctForSale', { ...share, defaultValue: '{{pct}}% for sale' })}
+          {!free && dhbUsd > 0 && ` · $${usd.toLocaleString(undefined, { minimumFractionDigits: cents, maximumFractionDigits: cents })}`}
         </p>
-        <p className="text-[11px] text-zinc-500">
-          {totalDhb.toLocaleString(undefined, { maximumFractionDigits: 2 })} <DhbCoin /> {t('fractions.forShareOfPost', { pct: sharePct.toFixed(1) })}
-          {dhbUsd > 0 && ` · $${(totalDhb * dhbUsd).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
-        </p>
-          </>
-        )}
-
-        <SellerTrustBadge stats={stats} compact className="pt-0.5" />
+        <div className="mt-3">
+          <Seller address={listing.seller_address} />
+        </div>
+        {/* A clean record is on the buy sheet; only a late one is worth a line here. */}
+        {Number(stats?.overdue_trades || 0) > 0 ? <SellerTrustBadge stats={stats} compact className="mt-2" /> : null}
       </div>
     </button>
   );

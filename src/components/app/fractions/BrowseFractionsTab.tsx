@@ -18,6 +18,7 @@ import { DhbCoin } from '@/components/app/DhbAmount';
 import { useMarketListings, useSellerStatsBatch, type MarketSort, type FractionListing } from '@/hooks/use-fraction-marketplace';
 import { useAuth } from '@/contexts/AuthContext';
 import { FractionListingCard } from './FractionListingCard';
+import { sharedTitles } from '@/lib/fraction-post-number';
 import { BuyFractionDrawer } from './BuyFractionDrawer';
 import { LoadFailed } from '@/components/app/LoadFailed';
 
@@ -27,6 +28,7 @@ export function BrowseFractionsTab({ sort, search, chains }: { sort: MarketSort;
   const { walletAddress } = useAuth();
 
   const { data: listings = [], isLoading, isLoadingError, refetch } = useMarketListings(sort, search, chains);
+  const shared = useMemo(() => sharedTitles(listings), [listings]);
   const { data: sellerStats = {} } = useSellerStatsBatch(listings.map(l => l.seller_address));
 
   const mine = walletAddress?.toLowerCase();
@@ -74,6 +76,7 @@ export function BrowseFractionsTab({ sort, search, chains }: { sort: MarketSort;
               listing={listing}
               stats={sellerStats[listing.seller_address.toLowerCase()]}
               isMine={listing.seller_address.toLowerCase() === mine}
+              numbered={shared.has(listing.post_title?.trim() ?? '')}
               onClick={() => setSelected(listing)}
             />
           ))}

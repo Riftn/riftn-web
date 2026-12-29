@@ -1,3 +1,4 @@
+import { namedSources } from './source-names';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { tokenLabel } from '@/lib/token-label';
 /**
@@ -133,7 +134,9 @@ export function RevenueLedger({
   const { t } = useTranslation();
   const tax = kind === 'tax';
   const endpoint = financeLedgerEndpoint(tax ? 'tax' : 'ledger');
-  const { data: ledger, isLoading, refetch } = useFinanceLedger(open, tax ? 'tax' : 'ledger');
+  const { data: read, isLoading, refetch } = useFinanceLedger(open, tax ? 'tax' : 'ledger');
+  // The token-tax view names the same ids differently, so it keeps the server's words.
+  const ledger = useMemo(() => read && (tax ? read : { ...read, sources: namedSources(read.sources, t) }), [read, tax, t]);
   const [shown, setShown] = useState(PAGE);
 
   const start = tax ? null : rangeStart(windowDays);

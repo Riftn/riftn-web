@@ -232,7 +232,7 @@ export function ArcadeFilterSheet({ finder, open, onOpen }: { finder: Finder; op
   const { t } = useTranslation();
   return (
     <Dialog open={open} onOpenChange={onOpen}>
-      <DialogContent aria-describedby={undefined} className="flex h-[86dvh] flex-col gap-4 overflow-hidden p-4 sm:h-[min(720px,86dvh)] sm:p-5">
+      <DialogContent aria-describedby={undefined} className="flex h-[86dvh] flex-col gap-4 overflow-hidden p-4 pb-[calc(1rem+max(env(safe-area-inset-bottom),var(--street-bottom,0px)))] sm:h-[min(720px,86dvh)] sm:p-5">
         <DialogTitle className="pe-10">{t('arcade.filters', 'Filters')}</DialogTitle>
         <div className="-mx-2 min-h-0 flex-1 overflow-y-auto overscroll-contain px-2"><ArcadeFilters finder={finder} sorted /></div>
         <Done finder={finder} onDone={() => onOpen(false)} />
@@ -271,7 +271,7 @@ export function FindOnStreet({ places, open, onOpen, onPick, onList }: { places:
   );
   return (
     <Dialog open={open} onOpenChange={(next) => { onOpen(next); if (!next) setFilters(null); }}>
-      <DialogContent aria-describedby={undefined} className="flex h-[86dvh] flex-col gap-4 overflow-hidden p-4 sm:h-[min(760px,86dvh)] sm:max-w-2xl sm:p-5 min-[900px]:max-w-5xl">
+      <DialogContent aria-describedby={undefined} className="flex h-[86dvh] flex-col gap-4 overflow-hidden p-4 pb-[calc(1rem+max(env(safe-area-inset-bottom),var(--street-bottom,0px)))] sm:h-[min(760px,86dvh)] sm:max-w-2xl sm:p-5 min-[900px]:max-w-5xl">
         <DialogTitle className="flex min-h-7 items-center gap-1 pe-10 sm:-mt-1">
           {picking && <button type="button" autoFocus onClick={() => setFilters(false)} aria-label={t('common.back', 'Back')} className="-my-2 -ms-3 grid size-11 shrink-0 place-items-center"><Back className="h-5 w-5 rtl:-scale-x-100" aria-hidden /></button>}
           {picking ? t('arcade.filters', 'Filters') : t('arcade.find', 'Find a game')}

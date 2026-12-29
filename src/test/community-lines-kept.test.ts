@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 
 const chat = readFileSync('src/components/app/communities/CommunityChat.tsx', 'utf8');
-const row = chat.slice(chat.indexOf('const row = keepRow('), chat.indexOf('if (unreadAnchor?.id !== msg.id'));
+const row = chat.slice(chat.indexOf('const row = keepRow('), chat.indexOf('const newDay = '));
 
 // A kept line is not drawn again when a handler changes, so one it held on to
 // would react, answer or delete with an old list of messages.
