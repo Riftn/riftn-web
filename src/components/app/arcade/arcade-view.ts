@@ -1,5 +1,3 @@
-import { probeGpu } from '@/lib/game-gpu';
-
 const LIST = 'riftn.arcade.list';
 
 /** Whether this visitor chose the plain list last time. */
@@ -8,13 +6,9 @@ export const preferList = (list: boolean) => {
   try { if (list) localStorage.setItem(LIST, '1'); else localStorage.removeItem(LIST); } catch { /* a private window forgets it */ }
 };
 
-/** The street needs a real graphics card behind WebGL 2: drawn by the processor it crawls. */
-let able: boolean | undefined;
-export const can3D = () => {
-  if (new URLSearchParams(window.location.search).get('view') === 'street') return true;
-  if (able === undefined) { const gpu = probeGpu(); able = gpu.webgl2 && !gpu.software; }
-  return able;
-};
+/** Keep the loader and the street in agreement. Only the actual renderer can
+ * tell whether a context is available. A failed attempt can be retried. */
+export const can3D = () => 'WebGL2RenderingContext' in window;
 
 const MOVING = 'riftn.arcade.motion';
 /**
@@ -30,7 +24,7 @@ export const chooseMotion = (on: boolean) => { try { localStorage.setItem(MOVING
 /** can3D without asking the graphics card, which takes too long before the first paint (src/boot/page-start.ts). */
 export const likelyStreet = () => {
   const view = new URLSearchParams(window.location.search).get('view');
-  return view === 'street' || (view !== 'list' && !prefersList() && 'WebGL2RenderingContext' in window);
+  return can3D() && (view === 'street' || (view !== 'list' && !prefersList()));
 };
 export const NIGHT = '#070912';
 export interface Still { src: string; view: 'wide' | 'tall'; /** Its width for a height of 1. */ wide: number }
