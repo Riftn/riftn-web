@@ -14,8 +14,8 @@ export const NOISE = /* glsl */`
   float cloud(vec3 p) { float sum = 0., size = .5; for (int i = 0; i < 7; i++) { sum += noise(p) * size; p = p * 2.03 + vec3(3.1, 1.7, 4.6); size *= .5; } return sum; }`;
 
 /** Painted once by the card into a picture of the whole sky, so it costs nothing while you walk. */
-export function heavens(renderer: THREE.WebGLRenderer, keep: Keep, small: boolean, entrance: THREE.Matrix4, time: { value: number }) {
-  const wide = small ? 2048 : 4096;
+export function heavens(renderer: THREE.WebGLRenderer, keep: Keep, small: boolean, entrance: THREE.Matrix4, time: { value: number }, lightMode = false) {
+  const wide = lightMode ? 1024 : small ? 2048 : 4096;
   const target = keep(new THREE.WebGLRenderTarget(wide, wide / 4, { depthBuffer: false, wrapS: THREE.RepeatWrapping }));
   const paint = new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false,
