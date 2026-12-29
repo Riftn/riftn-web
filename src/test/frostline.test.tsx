@@ -71,3 +71,11 @@ it('shows a game that is not open yet, with no way in', async () => {
     open.mockRestore();
   }
 });
+
+it('leads into HQ from the list and the street', async () => {
+  const { container } = render(<MemoryRouter><QueryClientProvider client={new QueryClient()}><Views id="hq" /></QueryClientProvider></MemoryRouter>);
+  await waitFor(() => expect(document.querySelector('footer [aria-live]')).toBeTruthy());
+  expect(container.querySelector('[data-game-card] a')?.getAttribute('href')).toBe('/build?hq=1');
+  act(() => street.at(0, true));
+  expect(document.querySelector('[data-street-play]')?.textContent).toBe('Enter HQ');
+});

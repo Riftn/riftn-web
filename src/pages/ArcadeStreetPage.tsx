@@ -13,10 +13,14 @@ const LATE_MS = 12_000;
 
 type Bridge = { postMessage: (message: string) => void };
 
+/** Games the app has no screen for yet: tapping one there would say it doesn't exist. */
+const WEB_ONLY = new Set(['smashed', 'barca', 'love-lock-bridge']);
+
 /**
  * The Arcade street by itself, for the phone app: it is shown inside the app's
  * own Arcade screen, which opens the games and people it names. In a browser
- * the address goes to the Arcade. `?without=a,b` leaves games out, `?top=` and
+ * the address goes to the Arcade. `?without=a,b` leaves games out, `?hq=1` says
+ * the app can open HQ, `?top=` and
  * `?bottom=` keep the words clear of the phone's own bars.
  */
 export default function ArcadeStreetPage() {
@@ -41,7 +45,7 @@ export default function ArcadeStreetPage() {
   const open = !pending || waited;
   // The games that stood here when it opened stay, or the street would be built again under somebody's feet.
   const standing = useRef<string[] | null>(null);
-  const shown = places.filter((place) => !place.external && !place.listing?.hidden && !without.includes(place.id));
+  const shown = places.filter((place) => !place.external && !WEB_ONLY.has(place.id) && !place.listing?.hidden && !without.includes(place.id) && (place.id !== 'hq' || params.get('hq') === '1'));
   if (open) standing.current ??= shown.map((place) => place.id);
 
   const stage = useRef('games'), told = useRef(false), games = useRef(0);

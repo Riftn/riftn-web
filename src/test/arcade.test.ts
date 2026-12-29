@@ -12,7 +12,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { ARCADE_GAMES, ARCADE_SANDBOX, getArcadeGame } from '@/config/arcade-games';
+import { ARCADE_GAMES, ARCADE_SANDBOX, OWN_SITE_SANDBOX, getArcadeGame } from '@/config/arcade-games';
 import worker from '../../CLOUDFLARE_WORKER_SEO.js';
 
 beforeAll(() => {
@@ -27,7 +27,7 @@ beforeAll(() => {
 const repo = (...parts: string[]) => resolve(__dirname, '../..', ...parts);
 
 /** These run from a site of their own, and their exit bridge lives in that repository. */
-const HOSTED = new Set(['smashed']);
+const HOSTED = new Set(['smashed', 'barca']);
 const VENDORED = ARCADE_GAMES.filter((game) => !HOSTED.has(game.slug));
 
 /** Vendored game directory for a slug, as `_headers` and the URLs spell it. */
@@ -105,10 +105,14 @@ describe('arcade registry', () => {
     // never satisfy. It gets the token; a game vendored from outside must
     // never appear on this list without that same argument being true.
     const sameOrigin = ARCADE_GAMES.filter((g) => (g.sandbox ?? '').includes('allow-same-origin'));
-    expect(sameOrigin.map((g) => g.slug)).toEqual(['trenchstar']);
+    expect(sameOrigin.map((g) => g.slug)).toEqual(['smashed', 'trenchstar']);
+    // Smashed is ours too, but lives on its own site: the flag gives it that
+    // site's origin (the microphone needs one). It must never be served from here.
+    const smashed = new URL(getArcadeGame('smashed')!.buildUrl(), 'https://riftn.com');
+    expect(smashed.hostname).not.toMatch(/(^|\.)(riftn\.com|dehub\.io)$/);
     // And everyone else stays on the baseline, explicitly.
     for (const game of ARCADE_GAMES) {
-      if (game.slug === 'trenchstar') continue;
+      if (game.slug === 'trenchstar' || game.slug === 'smashed') continue;
       expect(game.sandbox ?? ARCADE_SANDBOX, game.slug).not.toContain('allow-same-origin');
     }
     // A per-game sandbox is still a sandbox: every token in one has to exist.
@@ -214,7 +218,8 @@ describe('arcade assets', () => {
   it('frames a hosted game over https, in the closed sandbox', () => {
     for (const game of ARCADE_GAMES.filter((one) => HOSTED.has(one.slug))) {
       expect(new URL(game.buildUrl()).protocol, game.slug).toBe('https:');
-      expect(game.sandbox, game.slug).toBeUndefined();
+      // The baseline, or its own site's origin back. Never more.
+      expect([undefined, OWN_SITE_SANDBOX], game.slug).toContain(game.sandbox);
     }
   });
 

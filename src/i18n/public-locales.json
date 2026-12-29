@@ -1,5 +1,5 @@
 {
-  "version": "9e7b7fd1c89545f2",
+  "version": "a7613a13470465e0",
   "routes": {
     "/": [
       "ar",
@@ -65,6 +65,13 @@
       "tr"
     ],
     "/arcade": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/arcade/barca": [
       "ar",
       "es",
       "fr",

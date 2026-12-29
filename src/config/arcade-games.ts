@@ -253,6 +253,9 @@ const TRENCHSTAR_URL =
   (import.meta.env.VITE_TRENCHSTAR_URL as string | undefined) || '/trenchstar-game/index.html?v=20261213-atelier';
 const LOVE_LOCK_URL =
   (import.meta.env.VITE_LOVE_LOCK_BRIDGE_URL as string | undefined) || '/love-lock-bridge-game/index.html';
+// Too big to sit in this repository, so it has a site of its own.
+const BARCA_URL =
+  (import.meta.env.VITE_BARCA_URL as string | undefined) || 'https://barna-rush.pages.dev/';
 const GODS_EYE_URL =
   (import.meta.env.VITE_GODS_EYE_URL as string | undefined) || '/gods-eye-game/index.html?v=yPIb7IAb';
 // It has a site of its own, so it can grow without this one being built again.
@@ -368,12 +371,48 @@ export const ARCADE_SANDBOX = 'allow-scripts allow-pointer-lock';
  * satisfy, so without this token all three refuse to load and the room is back
  * to painting a picture of the app instead of running it.
  *
- * This is the ONE game that gets it, and `src/test/arcade.test.ts` asserts
+ * This is the ONE game in this repository that gets it, and `src/test/arcade.test.ts` asserts
  * that. Anything vendored from outside stays on the baseline.
  */
 export const FIRST_PARTY_SANDBOX = `${ARCADE_SANDBOX} allow-same-origin`;
 
+/**
+ * The sandbox for a game of ours that is hosted on a site of its own and needs
+ * something a browser refuses to an opaque origin, such as the microphone.
+ *
+ * The flag gives the frame ITS origin back, never this app's, so it only holds
+ * for an address that is not served from here. `src/test/arcade.test.ts` checks
+ * that, and names the games.
+ */
+export const OWN_SITE_SANDBOX = `${ARCADE_SANDBOX} allow-same-origin`;
+
 export const ARCADE_GAMES: ArcadeGame[] = [
+  {
+    slug: 'barca',
+    creator: 'riftn',
+    title: 'Barca',
+    tagline: 'The whole of Barcelona, yours to ride.',
+    description: 'Ride a bike, drive a car, walk or fly as a pigeon through all of Barcelona, street by street. An open city in 3D, for a strong gaming computer.',
+    action: 'Play',
+    art: '/arcade/barca.webp',
+    artAlt: 'A rider in an orange jacket pulling a wheelie on a red bike in front of the Arc de Triomf in Barcelona',
+    credit: {
+      name: 'Volta',
+      author: 'Joan Cabezas and contributors',
+      url: 'https://github.com/jcllobet/volta',
+      licence: 'MIT',
+      licenceFile: 'LICENSE-Barca',
+    },
+    // It shows its own title screen while the city loads.
+    bootTauMs: 9000,
+    hasOwnBootScreen: true,
+    buildUrl: () => BARCA_URL,
+    exitSource: 'barca',
+    // Settings and progress: the frame has no storage of its own.
+    saves: true,
+    allow: 'pointer-lock; fullscreen; autoplay; gamepad',
+    checkCapability: () => requireHardwareWebgl('Barca', true),
+  },
   {
     slug: 'home-for-christmas',
     creator: 'riftn',
@@ -411,7 +450,11 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     exitSource: 'smashed',
     // The car, weapon and track you picked: the frame has no storage of its own.
     saves: true,
-    allow: 'fullscreen; autoplay; gamepad',
+    // Talking to the people you race with. A frame with no origin of its own is
+    // never given a microphone, so this one keeps the origin of its own site,
+    // which is not ours: app storage and this page stay out of its reach.
+    allow: 'fullscreen; autoplay; gamepad; microphone',
+    sandbox: OWN_SITE_SANDBOX,
     checkCapability: () => requireHardwareWebgl('Smashed', true),
   },
   {

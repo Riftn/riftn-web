@@ -1169,9 +1169,13 @@ function BuildBoard() {
   const [searchParams, setSearchParams] = useSearchParams();
   const bridge = (window as Window & { ReactNativeWebView?: { postMessage: (message: string) => void } }).ReactNativeWebView;
   const embedded = searchParams.get('hq') === 'app' && !!bridge;
+  const { pathname, hash, state, key: locationKey } = useLocation();
+  const navigate = useNavigate();
   const leaveOffice = () => {
     if (embedded) bridge?.postMessage('hq:exit');
     setOffice(false);
+    // Back out onto the street you came in from.
+    if (searchParams.has('hq') && state?.from === 'arcade') { navigate(-1); return; }
     const next = new URLSearchParams(searchParams);
     next.delete('hq'); next.delete('floor'); next.delete('drill');
     if (searchParams.has('hq')) setSearchParams(next, { replace: true });
@@ -1187,8 +1191,6 @@ function BuildBoard() {
     // Asked once each time someone tries the door.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lockedOut]);
-  const { pathname, hash, state, key: locationKey } = useLocation();
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<PageTab>('requests');
   const [sort, setSort] = useState<FeatureSort>('newest');

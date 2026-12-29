@@ -75,11 +75,14 @@ const SOON_GAMES = [
 /** The town hall square: a page of its own, at the far end of the street. */
 export const SQUARE = { slug: 'square', creator: 'riftn' } as const;
 
-const GROUPS = groupArcadeGames([SQUARE, ...LINK_GAMES, ...SOON_GAMES, ...ARCADE_GAMES]);
+/** Riftn HQ: the 3D office behind Build. */
+export const HQ = { slug: 'hq', creator: 'riftn' } as const;
+
+const GROUPS = groupArcadeGames([SQUARE, HQ, ...LINK_GAMES, ...SOON_GAMES, ...ARCADE_GAMES]);
 const USERNAMES = ['riftn', ...GROUPS.flatMap((group) => group.username ?? [])];
 
 /** The order the buildings stand in. A game that is not named here comes after these. */
-const ORDER = ['tide-crown', 'street-slayer', 'smashed', 'last-chad-standing', 'faultline', 'claude-of-duty', 'home-for-christmas', 'kings-gambit', 'jungle-trail', 'okey', 'trenchstar', 'chestard', 'gods-eye'];
+const ORDER = ['tide-crown', 'street-slayer', 'smashed', 'last-chad-standing', 'hq', 'faultline', 'claude-of-duty', 'home-for-christmas', 'barca', 'kings-gambit', 'jungle-trail', 'okey', 'trenchstar', 'chestard', 'gods-eye'];
 const rank = (id: string) => id === SQUARE.slug ? Infinity : ORDER.indexOf(id) < 0 ? ORDER.length : ORDER.indexOf(id);
 
 /** A picture without words on it, for the games whose card art carries their name. */
@@ -87,7 +90,7 @@ const CLEAN_ART: Record<string, string> = { faultline: '/arcade/faultline.webp',
 /** What stays in view when the picture is cropped. */
 const FOCUS: Record<string, readonly [number, number]> = {
   'tide-crown': [0.3, 0.5], 'street-slayer': [0.6, 0.6], 'claude-of-duty': [0.5, 0.5], 'kings-gambit': [0.5, 0.4], 'gods-eye': [0.6, 0.5],
-  'home-for-christmas': [0.4, 0.55], smashed: [0.55, 0.5], 'last-chad-standing': [0.52, 0.4],
+  'home-for-christmas': [0.4, 0.55], smashed: [0.55, 0.5], 'last-chad-standing': [0.52, 0.4], barca: [0.66, 0.45], hq: [0.5, 0.45],
 };
 
 /** The games whose maker can ask tokens for a start. */
@@ -213,6 +216,11 @@ export function useArcadePlaces(wallet: string | null) {
           if (!kids) made.push({
             id: SQUARE.slug, title: t('square.title', 'Town Hall Square'), line: t('square.entryHint', 'A live 3D place to listen in or host.'),
             action: t('square.enter', 'Walk in'), href: '/square', art: `/arcade/town-hall-square${scene}.webp`, focus: [0.3, 0.4], end: true, maker, by, ...priced(SQUARE.slug), ways: waysOf(SQUARE.slug),
+          });
+        } else if (game === HQ) {
+          if (!kids) made.push({
+            id: HQ.slug, title: 'Riftn HQ', line: t('arcade.hqLine', 'Walk round our 3D office, see what is being built and talk to whoever is in.'),
+            action: t('hq.enter', 'Enter HQ'), href: '/build?hq=1', art: '/arcade/hq.webp', focus: FOCUS.hq, maker, by, ...priced(HQ.slug), ways: waysOf(HQ.slug),
           });
         } else if ('soon' in game) {
           const soon = t('copy.4f7d64017689', { defaultValue: 'Coming soon' });

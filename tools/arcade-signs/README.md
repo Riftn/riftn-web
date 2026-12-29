@@ -6,6 +6,7 @@ Draws the lit sign on the roof of every game in the Arcade: `public/arcade/signs
 ```
 npm i opentype.js clipper-lib          # in this folder, not in the site
 node make.mjs ../../public/arcade/signs
+node make.mjs ../../public/arcade/signs hq   # just one
 ```
 
 `ttf/` needs these faces, from Google Fonts or `@fontsource` (saved as ttf): cinzel (900), cinzel-decorative (900),

@@ -74,7 +74,7 @@ function Game({ place, first }: { place: ArcadePlace; first: boolean }) {
   );
   return (
     <li data-game-card data-page-bento className="flex min-w-0 flex-col gap-3 rounded-2xl">
-      {place.soon ? <div className="flex flex-col gap-3">{face}</div> : <Link to={place.href} target={place.external ? '_blank' : undefined} rel={place.external ? 'noopener noreferrer' : undefined}
+      {place.soon ? <div className="flex flex-col gap-3">{face}</div> : <Link to={place.href} state={{ from: 'arcade' }} target={place.external ? '_blank' : undefined} rel={place.external ? 'noopener noreferrer' : undefined}
         className="group flex flex-col gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40">{face}</Link>}
       <div data-on-scene className="flex flex-col gap-1">
         <span className="text-xs leading-4 text-zinc-300">{place.by}</span>
