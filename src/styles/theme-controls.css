@@ -497,13 +497,13 @@ html:is([data-theme='light'], [data-system-tone='light']):not([data-theme='scrol
   --kit-primary-ink: #fff;
 }
 
-/* The back to top arrow floats over the rows themselves, so it is never see-through. */
-html[data-theme] [data-back-to-top] button:not(#_):not(#_):not(#_):not(#_) {
+/* The back to top arrow and the thumb button float over the rows themselves, so it is never see-through. */
+html[data-theme] :is([data-back-to-top] button, [data-thumb-read]):not(#_):not(#_):not(#_):not(#_) {
   background: #1c1c20 !important;
   color: #fff !important;
   border: 1px solid rgb(255 255 255 / .2) !important;
 }
-html:is([data-theme="light"], [data-system-tone="light"]) [data-back-to-top] button:not(#_):not(#_):not(#_):not(#_) {
+html:is([data-theme="light"], [data-system-tone="light"]) :is([data-back-to-top] button, [data-thumb-read]):not(#_):not(#_):not(#_):not(#_) {
   background: #fff !important;
   color: #111114 !important;
   border-color: rgb(0 0 0 / .14) !important;

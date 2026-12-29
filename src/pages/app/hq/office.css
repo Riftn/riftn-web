@@ -240,6 +240,11 @@ html:has(.night-hq) { scrollbar-gutter:auto; }
 .night-hq .hq-sound { display:grid;place-items:center;min-width:42px;padding:0; }
 .night-hq .hq-sound svg { width:20px;height:20px; }
 .night-hq .hq-sound[data-off] { opacity:.65; }
+.night-hq header button { white-space:nowrap; }
+.hq-logo { min-width:0;object-fit:contain;object-position:left; }
+@media(max-width:440px) { .night-hq header div { gap:4px;flex:none; } .night-hq header .hq-sound { min-width:40px; } .night-hq header button { padding-inline:10px; } .night-hq header .hq-sound { padding:0; } }
+.night-hq .hq-sound[data-live] { background:#5dffa82b;border-color:#5dffa8;color:#c9ffe2; }
+.night-hq .hq-sound[data-talking] { box-shadow:0 0 0 2px #5dffa8; }
 .night-hq .hq-chatter { position:relative; }
 .night-hq .hq-chatter[data-off]::after { content:'';position:absolute;left:50%;top:50%;width:24px;height:2px;border-radius:2px;background:currentColor;transform:translate(-50%,-50%) rotate(45deg); }
 .night-hq .hq-alert { margin:0;color:#fff;background:#5c0b08e6;border:1px solid #ff6a5e;box-shadow:0 0 26px #ff3b3055; }

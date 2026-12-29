@@ -281,11 +281,10 @@ export function noShadow(ctx: Ctx): void {
 
 // ─── Icons (lucide, 24-unit viewBox, 2-unit stroke) ──────────────────────────
 
-export type IconName = 'eye' | 'clock' | 'heart';
+export type IconName = 'eye' | 'heart';
 
 const ICON_PATHS: Record<IconName, string> = {
   eye: 'M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0',
-  clock: 'M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M12 6v6l4 2',
   heart:
     'M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z',
 };

@@ -168,11 +168,10 @@ export function useTogether({ game, on, embedded, account, onTalk, onParty, onCu
       });
       socket.on('chat', (said: Heard) => { add([said]); if (said.from !== mine) game.current?.others.say(said.from, said.text); told.current.onSaid(said.text, said.id + said.text, said.from === mine); });
       // The same account opened HQ somewhere else, and the newest one stays.
-      socket.on('closed', () => { setState('moved'); show([]); socket?.disconnect(); });
-      if (!embedded) {
-        socket.on('voice', (roster: VoiceRoster) => gameVoice.roster(roster));
-        socket.on('vol', (volumes: VoiceVolumes) => gameVoice.volumes(volumes));
-      }
+      socket.on('closed', () => { setState('moved'); show([]); socket?.disconnect(); gameVoice.roster(null); });
+      if (embedded) gameVoice.lend(token);
+      socket.on('voice', (roster: VoiceRoster) => gameVoice.roster(roster));
+      socket.on('vol', (volumes: VoiceVolumes) => gameVoice.volumes(volumes));
       timer = setInterval(() => {
         const pose = game.current?.where().map(value => Math.round(value * 100) / 100), next = String(pose);
         if (!pose || !socket?.connected || next === sent) return;

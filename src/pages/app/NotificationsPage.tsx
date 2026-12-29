@@ -77,6 +77,7 @@ import {
   type DeHubNotification,
   type NotificationCategory,
 } from '@/hooks/use-notifications';
+import { ThumbReadButton, ThumbReadSetting } from '@/components/app/notifications/ThumbReadButton';
 import { customNotificationKeys, useCustomNotifications, useCustomUnreadCount, useMarkCustomNotificationAsRead, useMarkAllCustomNotificationsAsRead, useRequestNotificationHistory } from '@/hooks/use-custom-notifications';
 import {
   communityNotificationIcon,
@@ -2837,6 +2838,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
         onClick={handleMarkAllAsRead}
         disabled={markingAll || totalUnread === 0}
       />
+      {!isDesktopViewport && <ThumbReadSetting />}
       {pageWalletAddress && (
         <ClearNotificationsControl
           key={pageWalletAddress}
@@ -2925,6 +2927,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
     // portaled settings sheet / actors drawer carry the same attribute
     // (portals escape this subtree).
     <div data-notifications-page className={inDrawer ? "min-h-full" : "min-h-screen"}>
+      <ThumbReadButton show={!isDesktopViewport && totalUnread > 0 && !selection} onPress={handleMarkAllAsRead} />
       {!inDrawer && <SEOHead title={_copy("copy.c598c6a2fa2a", { defaultValue: "Notifications - Stay Updated" })} description={_copy("copy.3ac4d647017f", { defaultValue: "Stay on top of likes, comments, follows, tips, mentions and more on Riftn. Never miss an interaction from your community." })} url="https://riftn.com/app/notifications" />}
       <h1 className="sr-only">{_copy("copy.231ec14284fc", { defaultValue: "Riftn Notifications - Decentralised Social Media, Censorship Resistant & Freedom of Speech" })}</h1>
       {/* Header */}

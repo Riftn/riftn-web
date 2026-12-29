@@ -1105,12 +1105,13 @@ const LIVE_OP = [1, 0.45, 1];
 /**
  * A counter pill: the icon in its own small disc, an optional tracked label,
  * the figure in tabular digits — and, on the audience count, a live dot.
+ * With no icon the figure stands alone, in the picked colour.
  */
-function paintCounter(sh: Shared, box: Box, icon: IconName, iconColor: string, label: string, value: string, live = false) {
+function paintCounter(sh: Shared, box: Box, icon: IconName | null, iconColor: string, label: string, value: string, live = false) {
   const { ctx, text } = sh;
   const h = box.h;
   const px = h * 0.4;
-  const padL = live ? h * 0.2 : h * 0.12;
+  const padL = live ? h * 0.2 : icon ? h * 0.12 : h * 0.3;
   const padR = h * 0.3;
   const gap = h * 0.16;
   const iconPx = px * 0.8;
@@ -1122,7 +1123,7 @@ function paintCounter(sh: Shared, box: Box, icon: IconName, iconColor: string, l
   const labelW = label ? text.trackedWidth(label, labelTrack) : 0;
   text.font(fontOf(800, px));
   const valueW = text.tabularWidth(value);
-  const width = Math.min(box.w, padL + (live ? dot + gap : 0) + well + gap + (label ? labelW + gap : 0) + valueW + padR);
+  const width = Math.min(box.w, padL + (live ? dot + gap : 0) + (icon ? well + gap : 0) + (label ? labelW + gap : 0) + valueW + padR);
   glassPanel(ctx, box.x, box.y, width, h, h / 2, glassOf(sh, 'panel'));
   const mid = box.y + h / 2;
   let x = box.x + padL;
@@ -1147,9 +1148,11 @@ function paintCounter(sh: Shared, box: Box, icon: IconName, iconColor: string, l
     x += dot + gap;
   }
 
-  lippedDisc(ctx, x + well / 2, mid, well, white(0.1), white(0.14), sh.hair);
-  drawIcon(ctx, icon, x + (well - iconPx) / 2, mid - iconPx / 2, iconPx, iconColor);
-  x += well + gap;
+  if (icon) {
+    lippedDisc(ctx, x + well / 2, mid, well, white(0.1), white(0.14), sh.hair);
+    drawIcon(ctx, icon, x + (well - iconPx) / 2, mid - iconPx / 2, iconPx, iconColor);
+    x += well + gap;
+  }
   if (label) {
     text.font(fontOf(700, labelPx));
     ctx.fillStyle = MUTED;
@@ -1157,7 +1160,7 @@ function paintCounter(sh: Shared, box: Box, icon: IconName, iconColor: string, l
     x += labelW + gap;
     text.font(fontOf(800, px));
   }
-  ctx.fillStyle = '#fff';
+  ctx.fillStyle = icon ? '#fff' : iconColor;
   text.drawTabular(value, x, mid);
 }
 
@@ -1208,7 +1211,7 @@ class StreamTimer implements Widget {
       this.second = second;
       this.value = formatElapsed(sh.wall - from);
     }
-    paintCounter(sh, box, 'clock', accentOf(this.settings), this.label.of(setting(this.settings, 'label', '')), this.value);
+    paintCounter(sh, box, null, accentOf(this.settings), this.label.of(setting(this.settings, 'label', '')), this.value);
   }
 }
 

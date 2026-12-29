@@ -1,6 +1,7 @@
 /**
- * Voice chat in the online arcade games (Riftoff, Street Slayer co-op,
- * Chartopia's floor).
+ * Voice chat in everything people play together (Riftoff, Street Slayer co-op,
+ * Chartopia's floor, HQ, the town hall square, Crownfall's online board).
+ * Kids Mode has none.
  *
  * The game server says who is in the room (`voice`: an Agora channel, your
  * uid, everyone's uid and name) and how loud each of them should be for you
@@ -18,6 +19,7 @@
 import type { IAgoraRTCClient, IAgoraRTCRemoteUser, IMicrophoneAudioTrack } from 'agora-rtc-sdk-ng';
 import { supabase } from '@/integrations/supabase/client';
 import { getAuthToken } from '@/lib/api/dehub/core';
+import { isKidsModeLocked, onKidsModeChange } from '@/lib/kids-mode-lock';
 
 export interface VoiceRoster {
   ch: string | null;
@@ -107,6 +109,19 @@ class GameVoice {
   /** Bumped on every join/leave, so a slow join can tell it was overtaken. */
   private gen = 0;
   private holding = false;
+  /** The sign-in the app handed to a page inside it, which has none of its own. */
+  private lent = '';
+
+  constructor() {
+    onKidsModeChange((locked) => {
+      if (locked) this.roster(null);
+    });
+  }
+
+  /** Inside the app: the account to talk as. */
+  lend(token: string) {
+    this.lent = token;
+  }
 
   // ---------------------------------------------------------------- store
 
@@ -144,7 +159,7 @@ class GameVoice {
 
   /** Who is in the room. `null` when the page left the room. */
   roster(r: VoiceRoster | null) {
-    if (!r || (!r.ch && !r.guest)) {
+    if (!r || (!r.ch && !r.guest) || isKidsModeLocked()) {
       this.leave();
       this.names.clear();
       // Out of the room: the next one starts with the mic off again.
@@ -191,7 +206,7 @@ class GameVoice {
     if (!ch) return;
     this.set({ phase: 'connecting' });
     try {
-      const token = getAuthToken();
+      const token = getAuthToken() || this.lent;
       const wallet = (() => {
         try {
           return (localStorage.getItem('dehub_wallet') || '').toLowerCase();
@@ -390,7 +405,7 @@ class GameVoice {
     }
   }
 
-  private async closeMic() {
+  async closeMic() {
     try {
       await this.mic?.setMuted(true);
     } catch {

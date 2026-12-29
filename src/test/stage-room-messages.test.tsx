@@ -103,3 +103,16 @@ describe('messages on an open room channel', () => {
       .toEqual([{ uid: groupCallUid(wallet), wallet, type: 'audio', cam: false }]);
   });
 });
+
+describe('the heart in a stage', () => {
+  it('sends a heart on every tap and opens the other emoji only when held', () => {
+    render(<StageReactions spaceId="s1" />);
+    const heart = screen.getByRole('button', { name: 'Reactions' });
+    act(() => { heart.click(); });
+    expect(screen.getAllByText('❤️')).toHaveLength(1);
+    act(() => { heart.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true })); vi.advanceTimersByTime(450); });
+    expect(screen.getByRole('button', { name: '🔥' })).toBeTruthy();
+    act(() => { document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true })); });
+    expect(screen.queryByRole('button', { name: '🔥' })).toBeNull();
+  });
+});

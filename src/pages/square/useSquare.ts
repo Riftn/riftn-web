@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Socket } from 'socket.io-client';
 import { API_ORIGIN } from '@/lib/api/api-origin';
 import { DEHUB_API_BASE, getAuthToken } from '@/lib/api/dehub/core';
+import { gameVoice, type VoiceRoster, type VoiceVolumes } from '@/lib/game-voice/game-voice';
 import { signIn } from '../app/hq/useTogether';
 import type { Pass } from './air';
 import { myLook } from './look';
@@ -82,8 +83,11 @@ export function useSquare({ on, embedded, account, code, build }: {
       line.on('halls', (next: (Hall | null)[]) => { setHalls(next); walk.current?.halls(next); });
       line.on('chat', (said: Line) => setLines(old => [...old, said].slice(-KEEP)));
       line.on('ended', () => setPass(null));
+      if (embedded) gameVoice.lend(token);
+      line.on('voice', (roster: VoiceRoster) => gameVoice.roster(roster));
+      line.on('vol', (volumes: VoiceVolumes) => gameVoice.volumes(volumes));
       // The same account walked in somewhere else, and the newest one stays.
-      line.on('closed', () => { setState('moved'); line?.disconnect(); });
+      line.on('closed', () => { setState('moved'); line?.disconnect(); gameVoice.roster(null); });
       timer = setInterval(() => {
         const pose = walk.current?.where().map(value => Math.round(value * 100) / 100), next = String(pose);
         if (!mine || !pose || !line?.connected || next === sent) return;
@@ -91,7 +95,7 @@ export function useSquare({ on, embedded, account, code, build }: {
       }, 200);
     }).catch(() => setFailed(true));
     return () => {
-      life.abort(); clearInterval(timer); line?.disconnect(); socket.current = null;
+      life.abort(); clearInterval(timer); line?.disconnect(); socket.current = null; gameVoice.roster(null);
       walk.current?.dispose(); walk.current = null; known.clear();
       setState('out'); setLines([]); setPass(null);
     };

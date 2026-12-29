@@ -1,4 +1,11 @@
 {
+  "dailyAllowance": {
+    "title": "Límite diario",
+    "posts": "Publicaciones en Inicio",
+    "uploads": "Subidas y repeticiones",
+    "left": "Quedan {{left}} de {{total}}",
+    "resets": "Se renueva en {{time}}"
+  },
   "ageCheck": {
     "triesLeft": "Intentos que quedan hoy: {{left}}",
     "tookLong": "Tardó demasiado y lo detuvimos. Empieza de nuevo cuando quieras.",
@@ -4374,6 +4381,10 @@
     }
   },
   "notifications": {
+    "readButton": "Botón para marcar todo como leído",
+    "readButtonLeft": "Izquierda",
+    "readButtonRight": "Derecha",
+    "readButtonMove": "Moverlo",
     "forLater": "Para después",
     "drawerClose": "Cerrar notificaciones",
     "keepForLater": "Guardar para después",

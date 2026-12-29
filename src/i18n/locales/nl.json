@@ -1,4 +1,11 @@
 {
+  "dailyAllowance": {
+    "title": "Dagtegoed",
+    "posts": "Posts op Home",
+    "uploads": "Uploads en herhalingen",
+    "left": "Nog {{left}} van {{total}}",
+    "resets": "Vernieuwt over {{time}}"
+  },
   "ageCheck": {
     "triesLeft": "Pogingen over vandaag: {{left}}",
     "tookLong": "Dat duurde te lang, dus we zijn gestopt. Begin opnieuw als je zover bent.",
@@ -4375,6 +4382,10 @@
     }
   },
   "notifications": {
+    "readButton": "Knop alles gelezen",
+    "readButtonLeft": "Links",
+    "readButtonRight": "Rechts",
+    "readButtonMove": "Verplaatsbaar",
     "forLater": "Voor later",
     "drawerClose": "Meldingen sluiten",
     "keepForLater": "Bewaren voor later",

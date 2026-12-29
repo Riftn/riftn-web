@@ -1,4 +1,11 @@
 {
+  "dailyAllowance": {
+    "title": "الحد اليومي",
+    "posts": "المنشورات في الرئيسية",
+    "uploads": "الملفات والإعادات",
+    "left": "متبقٍ {{left}} من {{total}}",
+    "resets": "يتجدد خلال {{time}}"
+  },
   "ageCheck": {
     "triesLeft": "المحاولات المتبقية اليوم: {{left}}",
     "tookLong": "استغرق ذلك وقتًا طويلًا فتوقفنا. ابدأ من جديد عندما تكون مستعدًا.",
@@ -4378,6 +4385,10 @@
     }
   },
   "notifications": {
+    "readButton": "زر تعليم الكل كمقروء",
+    "readButtonLeft": "يسار",
+    "readButtonRight": "يمين",
+    "readButtonMove": "حرّكه",
     "forLater": "لوقت لاحق",
     "drawerClose": "إغلاق الإشعارات",
     "keepForLater": "احتفظ به لوقت لاحق",

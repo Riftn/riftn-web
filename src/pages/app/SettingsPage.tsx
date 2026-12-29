@@ -324,6 +324,7 @@ import { NotificationFiltersSetting } from '@/components/app/settings/Notificati
 import { MutedNotificationAccounts } from '@/components/app/settings/MutedNotificationAccounts';
 import { CloseFriendsSetting } from '@/components/app/settings/CloseFriendsSetting';
 import { HiddenAccountsSetting } from '@/components/app/settings/HiddenAccountsSetting';
+import { DailyAllowanceSetting } from '@/components/app/settings/DailyAllowanceSetting';
 import { AccountTypeSetting } from '@/components/app/settings/AccountTypeSetting';
 import { ProfileFieldsSetting } from '@/components/app/settings/ProfileFieldsSetting';
 import { ProfileExperienceSetting } from '@/components/app/settings/ProfileExperienceSetting';
@@ -1443,6 +1444,8 @@ function ProfileSettings() {
         />
         <BadgeMuseumSetting />
       </SettingsGroup>
+
+      <DailyAllowanceSetting />
 
       {/* How you get back in. */}
       <SettingsGroup title={t('settings.signInWays.title')} anchor="sign-in">

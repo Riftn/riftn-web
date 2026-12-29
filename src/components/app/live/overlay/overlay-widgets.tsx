@@ -12,7 +12,7 @@
 import { memo, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { Clock, Eye, Heart } from 'lucide-react';
+import { Eye, Heart } from 'lucide-react';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { GiftAnimationOverlay } from '@/components/app/live/GiftAnimationOverlay';
 import { GiftShow } from '@/components/app/live/GiftShow';
@@ -415,8 +415,7 @@ function StreamTimer({ settings, stats }: WidgetProps) {
     return () => window.clearInterval(id);
   }, []);
   return (
-    <div data-ow-counter style={{ '--ow-accent': accent(settings) } as CSSProperties}>
-      <Clock aria-hidden />
+    <div data-ow-counter data-plain style={{ '--ow-accent': accent(settings) } as CSSProperties}>
       {label && <span data-ow-counter-label>{label}</span>}
       <span data-ow-tabular>{formatElapsed(now - from)}</span>
     </div>
