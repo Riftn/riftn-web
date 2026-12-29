@@ -1,4 +1,4 @@
-/** The way into a game: a carved arch with a sheet of light in it, and the game's own world behind. */
+/** The way into a game: a clean opening with a sheet of light in it, and the game's own world behind. */
 import * as THREE from 'three';
 
 /** Metres. */
@@ -33,7 +33,7 @@ const arch = (out: number, path: THREE.Path = new THREE.Shape()) => {
 const ring = (inner: number, outer: number, deep: number, bevel: number) => {
   const shape = arch(outer) as THREE.Shape;
   shape.holes.push(arch(inner, new THREE.Path()));
-  return new THREE.ExtrudeGeometry(shape, { depth: deep, curveSegments: 28, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2 });
+  return new THREE.ExtrudeGeometry(shape, { depth: deep, curveSegments: 28, bevelEnabled: bevel > 0, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2 });
 };
 
 /** Soft clouds that tile, so no portal has to work out its own. */
@@ -122,7 +122,7 @@ const HALO = /* glsl */`
   }
 `;
 
-const STONE_V = /* glsl */`
+const FRAME_V = /* glsl */`
   varying vec3 at; varying vec3 facing; varying float far;
   void main() {
     at = position; facing = normal;
@@ -131,7 +131,7 @@ const STONE_V = /* glsl */`
     gl_Position = projectionMatrix * seen;
   }
 `;
-const STONE = /* glsl */`
+const FRAME = /* glsl */`
   uniform sampler2D noise; uniform vec3 tint; uniform float time, wake, dive;
   varying vec3 at; varying vec3 facing; varying float far;
   ${EDGE}${HAZE}
@@ -139,15 +139,12 @@ const STONE = /* glsl */`
     vec3 n = normalize(facing);
     float d = edge(at.xy), up = at.y - ${SPRING.toFixed(3)};
     vec2 out_ = up > 0. ? normalize(vec2(at.x, up)) : vec2(sign(at.x), 0.);
-    // Metres along the arch, so the stones are cut square to it.
+    // Metres along the arch.
     float along = up > 0. ? ${SPRING.toFixed(3)} + (1.5708 - abs(atan(at.x, up))) * ${(HALF + 0.15).toFixed(3)} : at.y;
     float grain = texture2D(noise, vec2(along * .5, d * 1.4 + at.z)).r * .5 + texture2D(noise, at.xy * 1.9).g * .5;
-    float block = abs(fract(along / .46 + .5) - .5) * .46;
-    float cut = smoothstep(.006, .016, block);
     float inward = max(-dot(n.xy, out_), 0.), front = max(n.z, 0.), sky = max(n.y, 0.);
     float key = max(dot(n, normalize(vec3(-.45, .75, .6))), 0.);
     vec3 base = mix(vec3(.006, .0065, .009), vec3(.034, .035, .044), grain * grain * 1.3);
-    base *= .7 + .6 * texture2D(noise, vec2(floor(along / .46 + .5) * .37 + .1, .3)).b;
     vec3 color = base * (.35 + key * 1.5 + sky * .7);
     float pulse = .72 + .28 * sin(along * 3.4 - time * 2.4) * (.5 + wake * .5);
     color += tint * inward * (.55 + .3 * grain) * exp(-max(at.z, 0.) * 1.6);
@@ -155,7 +152,6 @@ const STONE = /* glsl */`
     // An edge that catches the light.
     float bevel = 1. - max(max(abs(n.z), abs(dot(n.xy, out_))), 0.);
     color += (tint * .5 + .12) * smoothstep(.12, .3, bevel) * .3;
-    color *= mix(.28, 1., cut);
     // The seam of light between the two rings, with light running up it.
     float seam = smoothstep(.026, .006, abs(d - .115)) * front;
     color += mix(tint, vec3(1.), .35) * seam * 1.4 * pulse * (.8 + wake * .3 + dive);
@@ -226,7 +222,7 @@ export interface Portal {
 export function portals(keep: <T extends { dispose: () => void }>(thing: T) => T) {
   const time = { value: 0 }, tall = { value: 800 }, noise = { value: keep(clouds()) };
   const film = keep(new THREE.ShapeGeometry(arch(0.12) as THREE.Shape, 28));
-  const outer = keep(ring(0.115, ARCH.rim, 0.3, 0.025)), inner = keep(ring(0.01, 0.1, 0.16, 0.02));
+  const outer = keep(ring(0.115, ARCH.rim, 0.3, 0.025)), REVEAL = 0.34, reveal = keep(ring(0.09, 0.125, REVEAL, 0));
   const around = keep(new THREE.PlaneGeometry(ARCH.width + 3.4, ARCH.height + 1.8));
   around.translate(0, ARCH.height / 2 + 0.9, 0);
   const jamb = keep(new THREE.ShapeGeometry(arch(ARCH.rim) as THREE.Shape, 28));
@@ -239,17 +235,18 @@ export function portals(keep: <T extends { dispose: () => void }>(thing: T) => T
   const black = keep(new THREE.MeshBasicMaterial({ color: '#050507' }));
   const adding = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
 
-  /** `carry` is how many times further than a machine's it can be seen. */
-  const raise = (art: THREE.Texture, carry = 1): Portal => {
+  /** `carry` is how many times further than a machine's it can be seen. `framed` when it stands on its own, with no wall around it. */
+  const raise = (art: THREE.Texture, carry = 1, framed = false): Portal => {
     const tint = { value: new THREE.Color() }, wake = { value: 0 }, dive = { value: 0 };
     const uniforms = { art: { value: art }, noise, tint, time, wake, dive, tall, carry: { value: carry } };
     const made = (vertexShader: string, fragmentShader: string, more: THREE.ShaderMaterialParameters = {}) => keep(new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, ...more }));
-    const group = new THREE.Group(), stone = made(STONE_V, STONE);
+    // How far the light lies back in the wall. The town hall has a door of its own around it.
+    const deep = carry > 1 ? 0.1 : REVEAL, group = new THREE.Group(), frame = made(FRAME_V, FRAME);
     const add = (thing: THREE.Object3D, z: number, floor = false) => { thing.position.z = z; thing.userData.floor = floor; group.add(thing); };
-    add(new THREE.Mesh(jamb, black), -0.2);
-    add(new THREE.Mesh(film, made(SEEN, FILM)), -0.1);
-    add(new THREE.Mesh(inner, stone), -0.06);
-    add(new THREE.Mesh(outer, stone), 0.03);
+    add(new THREE.Mesh(jamb, black), -deep - 0.1);
+    add(new THREE.Mesh(film, made(SEEN, FILM)), -deep);
+    if (carry === 1) add(new THREE.Mesh(reveal, frame), 0.008 - REVEAL);
+    if (framed) add(new THREE.Mesh(outer, frame), 0.03);
     add(new THREE.Mesh(around, made(SEEN, HALO, adding)), 0.08);
     add(new THREE.Points(dust, made(MOTES_V, MOTES, adding)), 0, true);
     return { group, wake, dive, colour: tint.value, tint: (r, g, b) => { tint.value.setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace); } };

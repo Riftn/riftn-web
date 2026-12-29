@@ -9,7 +9,7 @@ agents | Agents that post for you | Build one, set its style, let it run | agent
 apk | Skip the app stores | Get the newest Android build straight from us | apk | rocket
 apps-dev | Build a mini app | One script tag. Sign-in and sharing included. | apps/dev | chain
 apps | Apps inside Riftn | Games and tools anyone can build and open | apps | folder-star
-arcade | Free games. No download. | Shooters, chess, puzzles and more in your browser | arcade | gamepad
+arcade | | | arcade | tools/share-cards/art/arcade-street.jpg!
 assistant | Ask it anything | Chat, make pictures and get things done on Riftn | assistant | sparkle
 blog | News and guides | What we shipped, and how to use it | blog | megaphone
 build | Build Riftn by talking to it | Post an idea. Vote on others. Watch it ship. | build | thumbs-up
