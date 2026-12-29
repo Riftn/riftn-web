@@ -255,6 +255,9 @@ const LOVE_LOCK_URL =
   (import.meta.env.VITE_LOVE_LOCK_BRIDGE_URL as string | undefined) || '/love-lock-bridge-game/index.html';
 const GODS_EYE_URL =
   (import.meta.env.VITE_GODS_EYE_URL as string | undefined) || '/gods-eye-game/index.html?v=yPIb7IAb';
+// It has a site of its own, so it can grow without this one being built again.
+const SMASHED_URL =
+  (import.meta.env.VITE_SMASHED_URL as string | undefined) || 'https://smashed-game.pages.dev/';
 
 /**
  * Shared preflight for the two engines that are WebGL2-only and heavy.
@@ -390,6 +393,26 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     saves: true,
     allow: 'fullscreen; autoplay; gamepad',
     checkCapability: () => requireHardwareWebgl('Home for Christmas', true),
+  },
+  {
+    slug: 'smashed',
+    creator: 'riftn',
+    title: 'Smashed',
+    tagline: 'Armed cars. Last one running wins.',
+    description: 'Race with rockets, mines and flamethrowers, and shove your rivals off the road. Ten cars, sixteen weapons and five tracks, for one to four players.',
+    action: 'Play',
+    art: '/arcade/smashed.webp',
+    artAlt: 'Three armed cars racing towards an explosion on a mountain road',
+    credit: { name: 'Smashed', author: 'Riftn', licence: 'Proprietary', licenceFile: 'LICENSE-Smashed' },
+    // It draws its own loading bar and shows the controls in its menu.
+    bootTauMs: 9000,
+    hasOwnBootScreen: true,
+    buildUrl: () => SMASHED_URL,
+    exitSource: 'smashed',
+    // The car, weapon and track you picked: the frame has no storage of its own.
+    saves: true,
+    allow: 'fullscreen; autoplay; gamepad',
+    checkCapability: () => requireHardwareWebgl('Smashed', true),
   },
   {
     slug: 'faultline',

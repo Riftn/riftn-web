@@ -110,6 +110,7 @@ arcade-love-lock-bridge | Love Lock Bridge | Write a message and leave your lock
 arcade-okey | Okey 101 | Open a table. Bots fill the empty seats. | arcade/okey | tools/share-cards/art/arcade-okey.jpg#
 arcade-playcoins | PlayCoins | Make your own play coin and send it to friends | arcade/playcoins | tools/share-cards/art/arcade-playcoins.jpg#
 arcade-sillycoin | SillyCoin | Tap to mine. Send coins to friends. | arcade/sillycoin | tools/share-cards/art/arcade-sillycoin.jpg#
+arcade-smashed | Smashed | Armed cars. Last one running wins. | arcade/smashed | public/arcade/smashed.webp@55,50
 arcade-spend | SPEND! | Roll the die and spend it all | arcade/spend | tools/share-cards/art/arcade-spend.jpg#
 arcade-splurge | Splurge | You have a budget. What would you buy? | arcade/splurge | public/arcade/splurge.webp#40,40,1120,550
 arcade-streamwich | StreamWich | Earn a coin every second you stream | arcade/streamwich | tools/share-cards/art/arcade-streamwich.jpg#

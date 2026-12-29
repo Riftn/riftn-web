@@ -26,6 +26,10 @@ beforeAll(() => {
 
 const repo = (...parts: string[]) => resolve(__dirname, '../..', ...parts);
 
+/** These run from a site of their own, and their exit bridge lives in that repository. */
+const HOSTED = new Set(['smashed']);
+const VENDORED = ARCADE_GAMES.filter((game) => !HOSTED.has(game.slug));
+
 /** Vendored game directory for a slug, as `_headers` and the URLs spell it. */
 const GAME_DIRS: Record<string, string> = {
   faultline: 'faultline-game',
@@ -157,7 +161,7 @@ describe('arcade registry', () => {
   });
 
   it('builds a frame URL under the game it belongs to', () => {
-    for (const game of ARCADE_GAMES) {
+    for (const game of VENDORED) {
       const url = game.buildUrl();
       expect(url, game.slug).toContain(`/${GAME_DIRS[game.slug]}/`);
     }
@@ -198,12 +202,19 @@ describe('arcade assets', () => {
   });
 
   it('ships the vendored build each game frames, with its provenance', () => {
-    for (const game of ARCADE_GAMES) {
+    for (const game of VENDORED) {
       const dir = GAME_DIRS[game.slug];
       expect(existsSync(repo('public', dir, 'index.html')), `${dir}/index.html`).toBe(true);
       // The README is what records the upstream, the commit and the local
       // patches. A vendored dependency without it is unmaintainable.
       expect(existsSync(repo('public', dir, 'README.md')), `${dir}/README.md`).toBe(true);
+    }
+  });
+
+  it('frames a hosted game over https, in the closed sandbox', () => {
+    for (const game of ARCADE_GAMES.filter((one) => HOSTED.has(one.slug))) {
+      expect(new URL(game.buildUrl()).protocol, game.slug).toBe('https:');
+      expect(game.sandbox, game.slug).toBeUndefined();
     }
   });
 
@@ -293,7 +304,7 @@ describe('arcade exit bridge', () => {
   });
 
   it('ships a vendored game that posts the exact source the host listens for', () => {
-    for (const game of ARCADE_GAMES) {
+    for (const game of VENDORED) {
       const target = repo('public', GAME_ENTRY[game.slug]);
       const files = statSync(target).isDirectory()
         ? readdirSync(target).map((f) => resolve(target, f))
@@ -435,7 +446,7 @@ describe('arcade readiness bridge', () => {
     // The other half of the same hazard: the hash in `<script src>` is edited
     // by hand when a game is re-vendored, so a typo or a forgotten edit leaves
     // the frame asking for a chunk that is not there — a blank game.
-    for (const game of ARCADE_GAMES) {
+    for (const game of VENDORED) {
       const dir = GAME_DIRS[game.slug];
       const html = readFileSync(repo('public', dir, 'index.html'), 'utf8');
       for (const ref of html.matchAll(/(?:src|href)="\/([^"]+\.(?:js|css))"/g)) {

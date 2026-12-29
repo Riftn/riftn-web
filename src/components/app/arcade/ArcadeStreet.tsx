@@ -73,6 +73,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
   latest.current = { places, onReady, onFailed };
 
   const go = (place: ArcadePlace, href = place.href) => {
+    if (place.soon) return;
     if (place.external) window.open(href, '_blank', 'noopener,noreferrer');
     else if (open) open('game', place, href);
     else navigate(href, { state: { from: 'arcade' } });
@@ -252,8 +253,8 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
         <StreetLook look={(x, y) => street.current?.look(x, y)} />
         {actions && <div data-street-actions>
           {place ? (
-            <button type="button" data-street-play onClick={() => street.current ? street.current.enter(shown) : go(place)}>
-              <Play aria-hidden /><span>{place.action}</span>
+            <button type="button" data-street-play disabled={place.soon} onClick={() => street.current ? street.current.enter(shown) : go(place)}>
+              {!place.soon && <Play aria-hidden />}<span>{place.action}</span>
             </button>
           ) : (
             <button type="button" data-street-play onClick={() => street.current ? street.current.enter(HOME) : onHome()}><Home aria-hidden /><span>{t('nav.home')}</span></button>

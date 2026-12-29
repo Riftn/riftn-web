@@ -221,7 +221,7 @@ const TV_APK_SHORT_LINKS = new Set(['/tvapk', '/tv-apk', '/tv/apk']);
 // image. Anything absent here still falls back to SHARE_IMAGE, so adding a
 // route without its card is safe.
 const OG_CARD_ROUTES = new Set([
-  'arcade/gods-eye', 'arcade/faultline', 'arcade/tide-crown', 'arcade/home-for-christmas', 'compare', 'link',
+  'arcade/gods-eye', 'arcade/faultline', 'arcade/tide-crown', 'arcade/home-for-christmas', 'arcade/smashed', 'compare', 'link',
   'home', 'fallback', 'invite', 'blog', 'docs',
   'docs/overview', 'docs/dapps', 'docs/games', 'docs/token/overview',
   'docs/token/economics', 'docs/token/stake', 'docs/token/utility', 'docs/token/where-to-buy',
@@ -1567,6 +1567,7 @@ const MARKETING_PAGES = {
 <li><a href="${APP_URL}/arcade/faultline">Faultline</a>, a falling-crystal puzzle with a custom grid.</li>
 <li><a href="${APP_URL}/arcade/tide-crown">Tide Crown</a>, an island kingdom strategy game for one to four players, by @arnoud.</li>
 <li><a href="${APP_URL}/arcade/home-for-christmas">Home for Christmas</a>, a run through the snow as a squirrel mum with three babies on her back.</li>
+<li><a href="${APP_URL}/arcade/smashed">Smashed</a>, car combat racing with rockets, mines and a long way down.</li>
 <li><a href="${APP_URL}/arcade/gods-eye">God's Eye</a>, a live spatial-intelligence globe where you can find the Riftn community across a 3D Earth.</li>
 <li><a href="${APP_URL}/arcade/kings-gambit">Crownfall</a>, 3D chess beneath an eclipse, based on King's Gambit by Alex Nguyen.</li>
 <li><a href="${APP_URL}/arcade/claude-of-duty">Riftoff</a>, a first-person shooter that generates every mesh, texture and sound on your machine as it loads.</li>
@@ -1752,6 +1753,14 @@ const MARKETING_PAGES = {
     ...arcadeGameLd('/arcade/home-for-christmas.webp'),
     bodyHtml: `<p>A squirrel mum has three babies on her back and one night to get them home. Run through the storm, dodge the owl, cross thin ice, outrun an avalanche and glide over the rooftops to the tree. Catch your babies when they slip.</p>
 <p>It never ends, and every night is harder. Steer with the arrow keys, press Space to jump and hold it to glide. On a phone, drag to steer and swipe up to jump. Nothing to install.</p>`,
+  },
+  'arcade/smashed': {
+    title: 'Smashed, Car Combat Racing | Riftn Arcade',
+    heading: 'Smashed',
+    description: 'Race armed cars, smash your rivals off the road and be the last one running. Ten cars, sixteen weapons and five tracks. A free 3D browser game on Riftn.',
+    ...arcadeGameLd('/arcade/smashed.webp'),
+    bodyHtml: `<p>Four cars, one road and a weapon on every roof. Fire rockets, drop mines, shove rivals over the edge and keep up with the pack. The last car running wins the round.</p>
+<p>Pick from ten cars and sixteen weapons, then race along a coast road, over an ice field, through a gorge, round a volcano island and across a frozen valley full of shortcuts. Play alone, or up to four on one screen. Nothing to install.</p>`,
   },
   'arcade/chestard': {
     title: 'Chestard Dice Drop Game | Riftn Arcade',

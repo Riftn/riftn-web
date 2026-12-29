@@ -59,20 +59,23 @@ function Game({ place, first }: { place: ArcadePlace; first: boolean }) {
     [place.slowHref, t('games.chess.slowButton', { defaultValue: 'Days per move, vs a friend' })],
     [`${place.slowHref}?play=computer`, t('games.chess.pickButton', { defaultValue: 'Pick your move, vs computer' })],
   );
+  const face = (
+    <>
+      <span className="block aspect-video overflow-hidden rounded-lg bg-black">
+        <img src={place.art} alt="" width={1280} height={720} loading={first ? 'eager' : 'lazy'} decoding="async" style={place.focus && { objectPosition: `${place.focus[0] * 100}% ${place.focus[1] * 100}%` }}
+          className="h-full w-full object-cover transition-transform duration-500 [@media(hover:hover)]:group-hover:scale-[1.03]" />
+      </span>
+      <span data-on-scene className="flex flex-col gap-0.5">
+        <span className="text-base font-semibold leading-tight text-white">{place.title}</span>
+        <span className="text-[13px] leading-snug text-zinc-300">{place.line}</span>
+        <Ways id={place.id} className="mt-1" />
+      </span>
+    </>
+  );
   return (
     <li data-game-card data-page-bento className="flex min-w-0 flex-col gap-3 rounded-2xl">
-      <Link to={place.href} target={place.external ? '_blank' : undefined} rel={place.external ? 'noopener noreferrer' : undefined}
-        className="group flex flex-col gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40">
-        <span className="block aspect-video overflow-hidden rounded-lg bg-black">
-          <img src={place.art} alt="" width={1280} height={720} loading={first ? 'eager' : 'lazy'} decoding="async" style={place.focus && { objectPosition: `${place.focus[0] * 100}% ${place.focus[1] * 100}%` }}
-            className="h-full w-full object-cover transition-transform duration-500 [@media(hover:hover)]:group-hover:scale-[1.03]" />
-        </span>
-        <span data-on-scene className="flex flex-col gap-0.5">
-          <span className="text-base font-semibold leading-tight text-white">{place.title}</span>
-          <span className="text-[13px] leading-snug text-zinc-300">{place.line}</span>
-          <Ways id={place.id} className="mt-1" />
-        </span>
-      </Link>
+      {place.soon ? <div className="flex flex-col gap-3">{face}</div> : <Link to={place.href} target={place.external ? '_blank' : undefined} rel={place.external ? 'noopener noreferrer' : undefined}
+        className="group flex flex-col gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40">{face}</Link>}
       <div data-on-scene className="flex flex-col gap-1">
         <span className="text-xs leading-4 text-zinc-300">{place.by}</span>
         <Maker maker={place.maker} />

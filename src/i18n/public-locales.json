@@ -1,5 +1,5 @@
 {
-  "version": "0e6e32d2db7545b2",
+  "version": "9e7b7fd1c89545f2",
   "routes": {
     "/": [
       "ar",
@@ -149,6 +149,13 @@
       "tr"
     ],
     "/arcade/sillycoin": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/arcade/smashed": [
       "ar",
       "es",
       "fr",
