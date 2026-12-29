@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="format-detection" content="telephone=no">
+  <title>Your Riftn code</title>
+  <style>
+    @font-face{font-family:Manrope;src:url(/brand-kit/font/manrope-500.ttf);font-weight:400 600;font-display:swap}
+    @font-face{font-family:Manrope;src:url(/brand-kit/font/manrope-700.ttf);font-weight:700 800;font-display:swap}
+    :root{--page:#fff;--ink:#111114;--soft:#4c4c52;--on-ink:#fff}
+    @media (prefers-color-scheme:dark){:root{--page:#000;--ink:#fff;--soft:#b4b4ba;--on-ink:#000}.day{display:none}}
+    @media (prefers-color-scheme:light){.night{display:none}}
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:var(--page);color:var(--ink);font:500 15px/1.5 Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+    main{min-height:100%;max-width:440px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top)) 24px calc(60px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+    .logo img{height:23px;width:auto}
+    .logo{align-self:flex-start;line-height:0}
+    #box{margin:auto 0;text-align:center}
+    p{margin:0;color:var(--soft);overflow-wrap:break-word}
+    #label{font-weight:600}
+    #hint{min-height:24px}
+    #code{margin:14px 0 28px;font:700 clamp(40px,14vw,54px)/1.1 "SFMono-Regular",Menlo,Consolas,"Roboto Mono",monospace;letter-spacing:.12em;text-indent:.12em;white-space:nowrap;-webkit-user-select:all;user-select:all}
+    button{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:48px;margin:0 0 14px;padding:12px 18px;border:0;border-radius:10px;background:var(--ink);color:var(--on-ink);font-family:inherit;font-size:15px;font-weight:700;line-height:20px;cursor:pointer;transition:transform .15s ease-out;touch-action:manipulation}
+    button:active{transform:scale(.97)}
+    button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+    [hidden]{display:none!important}
+    @media (prefers-reduced-motion:reduce){button{transition:none}}
+  </style>
+</head>
+<body>
+  <main>
+    <a class="logo" href="https://riftn.com"><img class="day" src="/brand/riftn-wordmark-black.png" alt="Riftn"><img class="night" src="/brand/riftn-wordmark-white.png" alt="Riftn"></a>
+    <div id="box">
+      <p id="label"></p>
+      <div id="code" dir="ltr" hidden></div>
+      <button id="copy" type="button" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g id="sheets"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 8.5V6A2.5 2.5 0 0 0 13 3.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5"/></g><path id="tick" d="M5 12.5l4.5 4.5L19 7.5" style="display:none"/></svg>
+        <span id="word"></span>
+      </button>
+      <p id="hint" role="status"></p>
+    </div>
+  </main>
+  <script src="/auth/copy-code.js"></script>
+</body>
+</html>
