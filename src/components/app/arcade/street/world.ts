@@ -135,7 +135,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
 
   const kept: { dispose: () => void }[] = [];
   const keep = <T extends { dispose: () => void }>(thing: T) => { kept.push(thing); return thing; };
-  const sharp = lightMode ? 1 : renderer.capabilities.getMaxAnisotropy();
+  const sharp = lightMode ? 1 : Math.min(4, renderer.capabilities.getMaxAnisotropy());
   const texture = (from: HTMLCanvasElement) => {
     const made = keep(new THREE.CanvasTexture(from));
     made.colorSpace = THREE.SRGBColorSpace;
@@ -968,12 +968,13 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const order = buildings.map((_, index) => index).sort((a, b) => Math.abs(a - Math.max(0, start)) - Math.abs(b - Math.max(0, start)));
   void (async () => {
     const began = performance.now();
-    await soon(Promise.all(order.slice(0, 4).map((index) => buildings[index].art())), 1500);
-    if (closed) return;
-    const art = performance.now();
-    place_(art);
-    // The graphics card gets its programs ready by itself, and the page stays awake meanwhile.
-    await soon(renderer.compileAsync(scene, camera), 4000);
+    // The poster textures already exist. Warm the shaders while their pictures load.
+    const pictures = soon(Promise.all(order.slice(0, 4).map((index) => buildings[index].art())), 1500);
+    place_(began);
+    const [art] = await Promise.all([
+      pictures.then(() => performance.now()),
+      soon(renderer.compileAsync(scene, camera), 4000),
+    ]);
     if (closed || failed) return;
     reflect();
     const compiled = performance.now();

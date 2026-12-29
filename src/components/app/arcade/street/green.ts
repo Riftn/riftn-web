@@ -128,7 +128,7 @@ export function foliage(keep: Keep, count: number, lamp: boolean, layers = [0.62
   shape.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   shape.setAttribute('color', new THREE.Float32BufferAttribute(tone, 3));
   const map = keep(new THREE.CanvasTexture(spray()));
-  map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4;
+  map.colorSpace = THREE.SRGBColorSpace;
   return { shape, look: keep(new THREE.MeshBasicMaterial({ map, vertexColors: true, side: THREE.DoubleSide, alphaTest: 0.42 })) };
 }
 
