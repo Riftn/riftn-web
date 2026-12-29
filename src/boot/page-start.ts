@@ -61,6 +61,7 @@ function readsWords(theme: string | undefined): boolean {
 function drawNight(root: HTMLElement): void {
   const dark = document.createElement('div');
   dark.dataset.early = '';
+  dark.dataset.arcadeNight = '';
   dark.setAttribute('aria-hidden', 'true');
   dark.style.cssText = `position:fixed;inset:0;z-index:100;overflow:hidden;background:${NIGHT}`;
   const app = 'ReactNativeWebView' in window;

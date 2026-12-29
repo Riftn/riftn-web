@@ -312,25 +312,14 @@ describe('the Arcade street before the app is there', () => {
     expect(asked()[0]).toContain('get_categories');
   });
 
-  it('has a wide picture for a wide screen, with every light to come on', () => {
+  it('keeps the wide street dark until real cabinet pixels are ready', () => {
     upright((query) => query.includes('pointer'));
-    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'animate');
-    Object.defineProperty(HTMLElement.prototype, 'animate', { configurable: true, value: vi.fn() });
-    try {
-      startPage(street);
-      const pictures = [...night()!.querySelectorAll('img')];
-      expect(new Set(pictures.map((one) => one.getAttribute('src')))).toEqual(new Set([
-        '/arcade/street-wide.webp', '/arcade/signs/smashed.svg', '/arcade/signs/last-chad-standing.svg',
-      ]));
-      expect(night()!.querySelectorAll('img[data-hall]')).toHaveLength(1);
-      expect(night()!.querySelectorAll('[data-cabinet]')).toHaveLength(10);
-      expect(night()!.querySelectorAll('[data-strand]')).toHaveLength(3);
-      expect(night()!.querySelectorAll('[data-bulb]')).toHaveLength(41 + 25 + 17);
-      expect(night()!.querySelectorAll('canvas')).toHaveLength(2);
-    } finally {
-      if (original) Object.defineProperty(HTMLElement.prototype, 'animate', original);
-      else Reflect.deleteProperty(HTMLElement.prototype, 'animate');
-    }
+    startPage(street);
+    const pictures = [...night()!.querySelectorAll('img')];
+    expect(pictures.map((one) => one.getAttribute('src'))).toEqual(['/arcade/street-wide.webp']);
+    expect(Number(pictures[0].style.opacity)).toBe(.075);
+    expect(night()!.querySelectorAll('[data-hall], [data-cabinet], [data-bulb]')).toHaveLength(0);
+    expect(night()!.querySelectorAll('canvas')).toHaveLength(2);
   });
 
   it('tells the phone app when there is something to see, and leaves the name to it', () => {
