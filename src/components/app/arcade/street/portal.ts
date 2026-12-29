@@ -160,24 +160,28 @@ const FRAME = /* glsl */`
   }
 `;
 
-// The Home threshold has a dark polished shell and one uninterrupted inner light.
-const HOME_FRAME = /* glsl */`
-  uniform sampler2D noise;
-  uniform float time, wake, dive;
-  varying vec3 at; varying vec3 facing;
-  ${EDGE}
+// Home stands in the open. Draw the sky and its luminous boundary on one surface.
+const HOME_FILM = /* glsl */`
+  uniform sampler2D art, noise; uniform vec3 tint; uniform float time, wake, dive;
+  varying vec3 at; varying float far;
+  ${EDGE}${HAZE}
   void main() {
-    float d = edge(at.xy);
-    vec3 n = normalize(facing);
-    float grain = texture2D(noise, at.xy * 2.8).g;
-    float glint = pow(max(0., dot(n, normalize(vec3(-.44,.75,.49)))), 12.);
-    float flow = sin(6.*at.y + 2.7*at.x - time*1.35 + grain*.4);
-    float line = 1.-smoothstep(.009,.018,abs(d-.145));
-    float rim = exp(-abs(d-.145)*38.);
-    float edgeLight = exp(-abs(d-.326)*95.);
-    float metal = .004 + .011*grain + glint*(.24+.16*flow) + edgeLight*(.065+.052*flow);
-    float glow = line*1.8 + rim*(.27+.14*wake+dive) + max(0.,.11-d)*1.6;
-    gl_FragColor = vec4(vec3(metal+glow),1.);
+    vec2 p = at.xy;
+    float d = edge(p), width = clamp(fwidth(d), .001, .025);
+    float core = 1. - smoothstep(.009, .021 + width, abs(d));
+    float glow = exp(-abs(d) * 7.);
+    vec2 drift = vec2(time * .012, -time * .026);
+    vec2 cloud = texture2D(noise, p * .22 + drift).rg;
+    float veil = texture2D(noise, p * .48 + cloud * .36 + drift.yx).b;
+    // Keep the wordmark steady and let the colour drift in from the sides.
+    vec2 uv = (p - vec2(0., 1.31)) / vec2(4.8, 2.7) + .5;
+    vec3 sky = texture2D(art, clamp(uv, .001, .999)).rgb;
+    float air = smoothstep(-.86, 0., d) * smoothstep(.23, .86, cloud.r * .5 + veil * .5);
+    float light = .85 + wake * .4 + dive * 1.3;
+    vec3 mist = mix(vec3(.25, .12, .78), tint, cloud.g);
+    vec3 color = sky + mist * (.27 * air + glow * (.42 + air)) * light;
+    color += mix(tint, vec3(1.), .8) * (1.3 * core + dive * dive);
+    gl_FragColor = vec4(mix(vec3(.003, .004, .009), color, haze(far)), 1. - smoothstep(.025, .11, d));
     #include <colorspace_fragment>
   }
 `;
@@ -244,7 +248,7 @@ export interface Portal {
 export function portals(keep: <T extends { dispose: () => void }>(thing: T) => T) {
   const time = { value: 0 }, tall = { value: 800 }, noise = { value: keep(clouds()) };
   const film = keep(new THREE.ShapeGeometry(arch(0.12) as THREE.Shape, 28));
-  const outer = keep(ring(.115, .34, .3, .022)), REVEAL = 0.34, reveal = keep(ring(0.09, 0.125, REVEAL, 0));
+  const REVEAL = 0.34, reveal = keep(ring(0.09, 0.125, REVEAL, 0));
   const around = keep(new THREE.PlaneGeometry(ARCH.width + 3.4, ARCH.height + 1.8));
   around.translate(0, ARCH.height / 2 + 0.9, 0);
   const jamb = keep(new THREE.ShapeGeometry(arch(ARCH.rim) as THREE.Shape, 28));
@@ -257,18 +261,21 @@ export function portals(keep: <T extends { dispose: () => void }>(thing: T) => T
   const black = keep(new THREE.MeshBasicMaterial({ color: '#050507' }));
   const adding = { transparent: true, depthWrite: false, blending: THREE.AdditiveBlending };
 
-  /** `carry` is how many times further than a machine's it can be seen. `framed` when it stands on its own, with no wall around it. */
-  const raise = (art: THREE.Texture, carry = 1, framed = false): Portal => {
+  /** `carry` is how many times further than a machine's it can be seen. Home has no surrounding wall. */
+  const raise = (art: THREE.Texture, carry = 1, home = false): Portal => {
     const tint = { value: new THREE.Color() }, wake = { value: 0 }, dive = { value: 0 };
     const uniforms = { art: { value: art }, noise, tint, time, wake, dive, tall, carry: { value: carry } };
     const made = (vertexShader: string, fragmentShader: string, more: THREE.ShaderMaterialParameters = {}) => keep(new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, ...more }));
     // How far the light lies back in the wall. The town hall has a door of its own around it.
-    const deep = carry > 1 ? 0.1 : REVEAL, group = new THREE.Group(), frame = made(FRAME_V, framed ? HOME_FRAME : FRAME);
+    const deep = carry > 1 ? 0.1 : REVEAL, group = new THREE.Group();
     const add = (thing: THREE.Object3D, z: number, floor = false) => { thing.position.z = z; thing.userData.floor = floor; group.add(thing); };
-    add(new THREE.Mesh(jamb, black), -deep - 0.1);
-    add(new THREE.Mesh(film, made(SEEN, FILM)), -deep);
-    if (carry === 1) add(new THREE.Mesh(reveal, frame), 0.008 - REVEAL);
-    if (framed) add(new THREE.Mesh(outer, frame), 0.03);
+    if (home) {
+      add(new THREE.Mesh(film, made(SEEN, HOME_FILM, { transparent: true })), 0);
+    } else {
+      add(new THREE.Mesh(jamb, black), -deep - 0.1);
+      add(new THREE.Mesh(film, made(SEEN, FILM)), -deep);
+      if (carry === 1) add(new THREE.Mesh(reveal, made(FRAME_V, FRAME)), 0.008 - REVEAL);
+    }
     add(new THREE.Mesh(around, made(SEEN, HALO, adding)), 0.08);
     add(new THREE.Points(dust, made(MOTES_V, MOTES, adding)), 0, true);
     return { group, wake, dive, colour: tint.value, tint: (r, g, b) => { tint.value.setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace); } };
