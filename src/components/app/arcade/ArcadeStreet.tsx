@@ -218,7 +218,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
 
   return createPortal(
     <section data-arcade-street data-keep-dark data-app={open ? '' : undefined} aria-label={t('arcade.title')}>
-      {unlit && <StreetLights />}
+      {unlit && <StreetLights places={places} />}
       <div ref={host} data-street-world data-ready={ready || undefined} data-revealed={revealed || undefined} aria-hidden="true" />
       <div data-street-top>
         {onBack && <button type="button" data-street-icon onClick={onBack} aria-label={t('common.back', 'Back')}><Back /></button>}
