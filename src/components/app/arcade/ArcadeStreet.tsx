@@ -60,6 +60,8 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
   const [ready, setReady] = useState(false);
   const [finding, setFinding] = useState(false);
   const [at, setAt] = useState<number | null>(null);
+  const [focused, setFocused] = useState(false);
+  const [moved, setMoved] = useState(false);
   const [narrow, setNarrow] = useState(() => window.innerWidth / window.innerHeight <= 0.85);
   // A phone may take the graphics card away from a page in the background: the street is built again on the way back.
   const [built, setBuilt] = useState(0);
@@ -105,7 +107,12 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
       let built = 0;
       try {
         street.current = openStreet(host.current, now(), now().findIndex((place) => place.id === stood.current), still, {
-          at: (index) => { setAt(index); if (index !== null) stood.current = now()[index]?.id ?? ''; },
+          at: (index, settled) => {
+            setAt(index);
+            setFocused(settled);
+            if (index !== null) stood.current = settled ? now()[index]?.id ?? '' : '';
+          },
+          moved: () => setMoved(true),
           enter: (index, picture) => { if (picture) act.current.arrive(picture, index === HOME); if (index === HOME) act.current.onHome(); else act.current.go(now()[index]); },
           maker: (index) => act.current.visit(now()[index]),
           ready: (took) => { setReady(true); latest.current.onReady?.({ fonts_ms: Math.round(lettered - began), build_ms: Math.round(built - lettered), ...took }); },
@@ -200,8 +207,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
   useEffect(() => { if (at !== null) setShown(at); }, [at]);
   nearby.current = at ?? -1;
   const place: ArcadePlace | undefined = places[shown];
-  const started = useRef(false);
-  started.current ||= shown >= 0;
+  const actions = ready && focused && at === shown && (!!place || shown === HOME);
   const more = useMemo(() => place ? ([
     [place.manualHref, t('games.chestard.howTitle', { defaultValue: 'How to play' })],
     // The app has an online chess screen of its own.
@@ -232,7 +238,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
           </button>
         )}
       </div>
-      <footer data-ready={ready || undefined} data-shown={at !== null && ready ? '' : undefined}>
+      <footer data-ready={ready || undefined} data-shown={ready && (actions || !moved) ? '' : undefined}>
         <StreetPad hold={(way, down) => street.current?.hold(way, down)} />
         {place ? (
           <p aria-live="polite">
@@ -248,16 +254,14 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
           </p>
         )}
         <StreetLook look={(x, y) => street.current?.look(x, y)} />
-        <div>
+        {actions && <div>
           <button type="button" data-street-icon disabled={shown === HOME} onClick={() => street.current?.step(-1)} aria-label={t('arcade.previousGame', 'Previous game')}><Next className="-scale-x-100" /></button>
           {place ? (
             <button type="button" data-street-play onClick={() => street.current ? street.current.enter(shown) : go(place)}>
               <Play aria-hidden /><span>{place.action}</span>
             </button>
-          ) : shown === HOME ? (
-            <button type="button" data-street-play onClick={() => street.current ? street.current.enter(HOME) : onHome()}><Home aria-hidden /><span>{t('nav.home')}</span></button>
           ) : (
-            <button type="button" data-street-play onClick={() => street.current?.step(1)}><span>{started.current ? t('arcade.nextGame', 'Next game') : t('arcade.startWalking', 'Start walking')}</span></button>
+            <button type="button" data-street-play onClick={() => street.current ? street.current.enter(HOME) : onHome()}><Home aria-hidden /><span>{t('nav.home')}</span></button>
           )}
           {more.length > 0 && (
             <DropdownMenu>
@@ -268,7 +272,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
             </DropdownMenu>
           )}
           <button type="button" data-street-icon disabled={shown >= places.length - 1} onClick={() => street.current?.step(1)} aria-label={t('arcade.nextGame', 'Next game')}><Next /></button>
-        </div>
+        </div>}
       </footer>
       <FindOnStreet places={places} open={finding} onOpen={setFinding} onList={onList} onPick={(found) => street.current?.walkTo(places.indexOf(found))} />
     </section>,
