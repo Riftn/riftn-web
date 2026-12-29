@@ -104,6 +104,14 @@ html[data-theme] body :is([data-video-card], [data-audio-player], [data-video-ca
   background-position: center calc(100% - 0.5px), center bottom !important;
 }
 
+/* Full screen: the line sits over the buttons, clear of the screen's edge where
+   a Dock, a taskbar or the phone's home bar takes the pointer. */
+[data-video-card] [data-video-fullscreen] [data-video-scrubber="line"] [data-scrubber-line] {
+  bottom: 42px;
+  background-size: 100% 4px, 100% 4px !important;
+  background-position: bottom, bottom !important;
+}
+
 /* The bottom 48px owns drags. Clip only empty button padding so taps below
    the glyphs seek without changing the row or the glyph positions. */
 [data-video-scrubber="line"] [data-video-button-row] {

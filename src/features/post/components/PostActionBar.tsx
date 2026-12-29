@@ -690,6 +690,16 @@ export function PostActionBar({
               onGifSelect={onInsertGif}
               triggerClassName="cp-tool !h-9 !w-9 !p-0 backdrop-blur-none [&_svg]:size-5"
             />
+            {!isLive && (
+              <EmojiGifPicker
+                startTab="gif"
+                triggerText="GIF"
+                triggerLabel={t('createPage.gifHint', { defaultValue: 'Find a GIF' })}
+                onEmojiSelect={onInsertEmoji}
+                onGifSelect={onInsertGif}
+                triggerClassName="cp-tool !h-9 !w-9 !p-0 backdrop-blur-none"
+              />
+            )}
             {dictation}
             <button type="button" data-ai-menu className={tool} aria-busy={isEnhancing} disabled={(!hasText && !videoSuggest) || isEnhancing} onClick={() => setEnhanceSheetOpen(true)} aria-label={t("post.enhanceText")} title={t("post.enhanceText")}>
               {isEnhancing ? <Loader2 className="animate-spin" /> : <Sparkles />}
@@ -1000,6 +1010,16 @@ export function PostActionBar({
           onGifSelect={onInsertGif}
           triggerClassName="h-auto w-auto p-2 rounded-xl text-white backdrop-blur-none hover:bg-white/10 [&_svg]:size-5"
         />
+        {!isLive && (
+          <EmojiGifPicker
+            startTab="gif"
+            triggerText="GIF"
+            triggerLabel={t('createPage.gifHint', { defaultValue: 'Find a GIF' })}
+            onEmojiSelect={onInsertEmoji}
+            onGifSelect={onInsertGif}
+            triggerClassName="h-9 w-auto px-2 py-0 rounded-xl text-white backdrop-blur-none hover:bg-white/10"
+          />
+        )}
 
         {isLive && onOpenDrafts && (
           <button

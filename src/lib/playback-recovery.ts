@@ -12,8 +12,12 @@ type Options = {
    * picks it up again where it stopped.
    */
   offline?: () => boolean;
+  /** Bytes are still coming in. A long recording's index alone is many MB: slow is not broken. */
+  downloading?: () => boolean;
 };
 
+/** The longest a source that is still downloading may take before it counts as stuck. */
+const MAX_DOWNLOAD_MS = 60_000;
 /** Interrupted play() calls answered by asking again before one counts as a failure. */
 const MAX_INTERRUPTED_PLAYS = 3;
 
@@ -24,6 +28,7 @@ export function createPlaybackRecovery(options: Options) {
   let generation = 0;
   let retries = 0;
   let startedAt = 0;
+  let waitingSince = 0;
   let replacing = false;
   let recoveryReported = false;
   let interrupted = 0;
@@ -48,10 +53,12 @@ export function createPlaybackRecovery(options: Options) {
     clear();
     change('idle');
   };
-  const arm = () => {
+  const arm = (again = false) => {
     if (timer || !allowed()) return;
+    if (!again) waitingSince = Date.now();
     timer = setTimeout(() => {
       timer = undefined;
+      if (options.downloading?.() && Date.now() - waitingSince < MAX_DOWNLOAD_MS) { arm(true); return; }
       fail('timeout');
     }, options.timeoutMs ?? 10_000);
   };

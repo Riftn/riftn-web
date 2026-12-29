@@ -643,7 +643,7 @@ export const ChatMessage = memo(walledRow(function ChatMessage({
       <button
         onClick={handleProfileClick}
         disabled={!isClickable}
-        className={`flex-shrink-0 ${isClickable ? 'cursor-pointer' : 'cursor-default'}`}
+        className={`flex-shrink-0 self-start ${isClickable ? 'cursor-pointer' : 'cursor-default'}`}
       >
         <ChatAvatar
           src={assistant ? ASSISTANT_AVATAR : message.userAvatar}

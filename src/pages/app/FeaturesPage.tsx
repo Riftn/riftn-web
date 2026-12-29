@@ -70,7 +70,7 @@ import { PostMetadata } from '@/components/app/cards/PostMetadata';
 import { Input } from '@/components/ui/input';
 import { useEditMention } from '@/components/app/modals/useEditMention';
 import { Button } from '@/components/ui/button';
-import { promptSection, featurePromptFields, FEATURE_PROMPT_MAX_LENGTH } from '@/lib/feature-prompt';
+import { promptSection, featurePromptCategory, featurePromptFields, FEATURE_PROMPT_MAX_LENGTH } from '@/lib/feature-prompt';
 import { CardHeader } from '@/components/app/cards/CardHeader';
 import { ActionBar } from '@/components/app/cards/ActionBar';
 import { TipModalLazy } from '@/components/app/modals/TipModalLazy';
@@ -870,7 +870,6 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
   const { t } = useI18n();
   const { isAuthenticated, openLoginModal } = useAuth();
   const [description, setDescription] = useState('');
-  const [category, setCategory] = useState<FeatureCategory>('new_feature');
   const [isPrivate, setIsPrivate] = useState(false);
   const [attachments, setAttachments] = useState<{ file: File; preview: string }[]>([]);
   const [error, setError] = useState('');
@@ -897,7 +896,6 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
     if (saved.description !== undefined) setDescription(saved.description);
   });
 
-  useEffect(() => { setCategory(initialCategory ?? 'new_feature'); }, [initialCategory]);
   useEffect(() => {
     if (focusRequest) {
       promptRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -961,6 +959,7 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
     if (!isAuthenticated) { openLoginModal(); return; }
     const prompt = description.trim();
     const fields = featurePromptFields(prompt);
+    const category = initialCategory ?? featurePromptCategory(prompt);
     const result = featureSchema().safeParse({ ...fields, category });
     if (!result.success) { setError(result.error.issues[0].message); return; }
     setError('');
@@ -971,7 +970,6 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
     }, { onSuccess: () => {
       if (!draft.clear()) return;
       setDescription('');
-      setCategory('new_feature');
       previewsRef.current.forEach(a => URL.revokeObjectURL(a.preview));
       setAttachments([]);
       onPosted();

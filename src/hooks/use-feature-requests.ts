@@ -214,6 +214,8 @@ function categoryFilterValues(category: FeatureCategory): string[] {
   return [category, ...legacy];
 }
 
+/** An edit made on another device shows as soon as the person looks at the board again. */
+const BOARD_FRESHNESS = { staleTime: 15_000, refetchOnWindowFocus: true } as const;
 
 export function useFeatureRequests(sort: FeatureSort, category: FeatureCategory | 'all', search: string, authorWallet?: string) {
   return useInfiniteQuery({
@@ -264,7 +266,7 @@ export function useFeatureRequests(sort: FeatureSort, category: FeatureCategory 
       if (lastPage.length < PAGE_SIZE) return undefined;
       return allPages.length * PAGE_SIZE;
     },
-    staleTime: 60_000,
+    ...BOARD_FRESHNESS,
     gcTime: 5 * 60_000,
   });
 }
@@ -303,7 +305,7 @@ export function useFeatureRequest(id: string | null) {
       return normalizeRows([data as FeatureRequest])[0] ?? null;
     },
     enabled: !!id,
-    staleTime: 60_000,
+    ...BOARD_FRESHNESS,
   });
 }
 
@@ -337,7 +339,7 @@ export function useFeatureRequestsByIds(ids: string[], enabled = true) {
       return ids.map((id) => byId.get(id)).filter((row): row is FeatureRequest => !!row);
     },
     enabled: enabled && ids.length > 0,
-    staleTime: 60_000,
+    ...BOARD_FRESHNESS,
     // Unsaving one changes the id list; keep the rows on screen meanwhile.
     placeholderData: (previous, query) => query?.queryKey[2] === wallet ? previous : undefined,
   });
@@ -446,7 +448,7 @@ export function useInProgressFeatures(authorWallet?: string) {
       } catch {}
       return undefined;
     },
-    staleTime: 60_000,
+    ...BOARD_FRESHNESS,
     gcTime: 5 * 60_000,
   });
 }
@@ -477,7 +479,7 @@ export function useOptionFeatures() {
       waiting.sort((a, b) => Date.parse(b.since) - Date.parse(a.since));
       return normalizeRows(waiting.map(({ row }) => row));
     },
-    staleTime: 60_000,
+    ...BOARD_FRESHNESS,
     gcTime: 5 * 60_000,
   });
 }
