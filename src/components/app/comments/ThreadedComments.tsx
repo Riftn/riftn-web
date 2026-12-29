@@ -909,6 +909,11 @@ export function ThreadedComments<C extends ThreadedComment>({
                     return;
                   }
                 }
+                // Enter sends with a keyboard; on a phone it is the new line key.
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing && !window.matchMedia('(pointer: coarse)').matches) {
+                  e.preventDefault();
+                  if (canSend) e.currentTarget.form?.requestSubmit();
+                }
               }}
               placeholder={replyTo ? labels.writeReply : labels.addComment}
               maxLength={maxLength}

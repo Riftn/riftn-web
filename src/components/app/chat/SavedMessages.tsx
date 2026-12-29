@@ -243,7 +243,7 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
   const chatName = (id: string) => id === 'saved' ? title : chats.find(chat => chat.id === id)?.name || t('dm.conversation', { defaultValue: 'Conversation' });
   const chatIds = orderSavedChats(Array.from(new Set(items.map(groupId))), sort, chatName);
   const sortNames = {
-    chat: t('savedFolders.byChat', { defaultValue: 'Group by chat' }),
+    chat: t('savedFolders.byChat', { defaultValue: 'By conversation' }),
     name: t('savedFolders.byName', { defaultValue: 'Chats A to Z' }),
     mine: t('savedFolders.myOrder', { defaultValue: 'My order' }),
     date: t('savedFolders.byDate', { defaultValue: 'Newest first' }),

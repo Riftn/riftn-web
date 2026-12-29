@@ -16,11 +16,13 @@ export function attachPlaybackRecovery(video: HTMLVideoElement, options: {
   component: string;
 }) {
   let previousTime = video.currentTime;
+  let lastBytesAt = 0;
   const recovery = createPlaybackRecovery({
     ...options,
     // Offline: what is loaded keeps playing, then a spinner waits for the
     // network instead of an error.
     offline: () => typeof navigator !== 'undefined' && navigator.onLine === false,
+    downloading: () => Date.now() - lastBytesAt < 4_000,
     play: async (reload, allowed) => {
       const position = video.currentTime;
       const duration = video.duration;
@@ -63,6 +65,7 @@ export function attachPlaybackRecovery(video: HTMLVideoElement, options: {
     if (!video.paused && video.currentTime !== previousTime) recovery.progress();
     previousTime = video.currentTime;
   };
+  const bytes = () => { lastBytesAt = Date.now(); };
   const playing = () => recovery.progress();
   // Loaded on first play so it stays off the boot path.
   let frameWatch: (() => void) | null = null;
@@ -71,7 +74,7 @@ export function attachPlaybackRecovery(video: HTMLVideoElement, options: {
     if (!detached) frameWatch = watchFrozenPicture(video, options.component, options.postId);
   }).catch(() => {});
   const stopFrameWatch = () => { detached = true; frameWatch?.(); };
-  const listeners = { play, pause, waiting, stalled: waiting, error, playing, timeupdate: progress, ended: pause };
+  const listeners = { play, pause, waiting, stalled: waiting, error, playing, timeupdate: progress, progress: bytes, ended: pause };
   Object.entries(listeners).forEach(([name, listener]) => video.addEventListener(name, listener));
   // Back online: a play that waited on the network carries on by itself.
   const online = () => {

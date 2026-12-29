@@ -81,6 +81,8 @@ import { parseMomentMention, parseMomentReply } from '@/lib/moment-reply';
 import { findDehubLinks, stripDehubLinkMatches } from '@/lib/dehub-links';
 import { conversationIdentity } from '@/lib/conversation-identity';
 import { useTranslation, renderChatTextWithLinks } from '../TranslatableText';
+import { SoloEmoji } from './SoloEmoji';
+import { soloEmoji } from '@/lib/solo-emoji';
 import { keepsOriginal, noteOriginalFlip, subscribeKeepsOriginal } from '@/lib/dm-original-hold';
 import { resetAutoOriginalStreak } from '@/lib/auto-translate-setting';
 import { useTranslateUp } from '@/hooks/use-translate-up';
@@ -1103,8 +1105,10 @@ const MessageBubble = memo(walledRow(function MessageBubble({
       && (ownLine || isTranslated || !inReaderLanguage));
   const canTranslateTo = (message.msgType === 'msg' || (message.msgType === 'media' && !!message.content))
     && /\p{L}/u.test(textContent) && !message.undecryptable && !message.isDeleted;
+  const bigEmoji = message.msgType === 'msg' && !message.isDeleted && !message.undecryptable && !message.publicQuote && !momentReply
+    && !isPostShare && !isEditing && !isTranslated ? soloEmoji(message.content) : null;
   // Beside the words only when the bubble is nothing but words; the rest keeps its line under it.
-  const ticksInline = !!cozy && isOwnMessage && message.msgType === 'msg' && !message.isDeleted && !message.undecryptable
+  const ticksInline = !bigEmoji && !!cozy && isOwnMessage && message.msgType === 'msg' && !message.isDeleted && !message.undecryptable
     && message.sendState !== 'failed' && message.tipAmount == null && !message.paymentStatus && !message.publicQuote && !message.whenOnline
     && !isPostShare && !momentReply && !isTranslated && !isEditing && !/https?:\/\//i.test(message.content || '') && !isCallMessage;
   // Cozy layout: the other person's avatar and time belong to the run, so only
@@ -1447,7 +1451,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
             {...doubleTap}
             style={canDoubleTap ? { touchAction: 'manipulation' } : undefined}
             /* Phones restyle plain text bubbles through these (styles/messages-phone-list.css). */
-            data-dm-bubble={message.msgType === 'media' || message.msgType === 'gif' || isPostShare ? undefined : isOwnMessage ? 'me' : 'them'}
+            data-dm-bubble={message.msgType === 'media' || message.msgType === 'gif' || isPostShare || bigEmoji ? undefined : isOwnMessage ? 'me' : 'them'}
             data-dm-bubble-first={!cozy || cozy.first ? '' : undefined}
             data-dm-bubble-last={!cozy || cozy.last ? '' : undefined}
             /* Mine vs theirs is carried by fill-vs-outline rather than by a
@@ -1455,7 +1459,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
                hairline block with no fill for theirs. Geometry matches the
                mobile app — 12px with the tail corner squared to 2px. */
             className={`inline-block rounded-xl ${isEditing ? 'max-w-full ' : ''}${
-              message.msgType === 'media' || message.msgType === 'gif' || isPostShare
+              message.msgType === 'media' || message.msgType === 'gif' || isPostShare || bigEmoji
                 ? 'text-white'
                 : `px-4 py-2 ${
                     isOwnMessage
@@ -1512,6 +1516,8 @@ const MessageBubble = memo(walledRow(function MessageBubble({
                     </button>
                   </div>
                 </div>
+              ) : bigEmoji ? (
+                <SoloEmoji emoji={bigEmoji} />
               ) : message.publicQuote ? (
                 <PublicChatQuoteCard quote={message.publicQuote} text={isTranslated ? translatedText : (textContent || message.content || '')} />
               ) : momentReply ? (

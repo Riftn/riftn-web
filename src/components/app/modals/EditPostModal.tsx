@@ -11,6 +11,10 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 
 import { useState, useEffect, useMemo, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import { loadPostData } from '@/lib/post-warm';
+import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { PostTextContextMenu, postStyleShortcut } from '@/features/post/components/PostTextContextMenu';
 import { postTextRuns, togglePostTextStyle, type PostTextStyle } from '@/lib/post-text-format';
 import { renderTextWithLinks } from '@/components/app/TranslatableText';
@@ -119,6 +123,31 @@ function EditSwitch({ label, hint, checked, disabled, onChange }: {
         </span>
         <Switch checked={checked} disabled={disabled} onCheckedChange={onChange} aria-label={label} />
       </label>
+    </div>
+  );
+}
+
+/** Puts a post that is not on-chain yet there, whichever device it was posted from. */
+function MintRow({ tokenId, disabled, onLeave }: { tokenId: number | string; disabled: boolean; onLeave: () => void }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { data: post } = useQuery({
+    queryKey: ['nft-info', String(tokenId)],
+    queryFn: () => loadPostData(String(tokenId)),
+    staleTime: 5 * 60 * 1000,
+  });
+  if (post?.status !== 'signed') return null;
+  return (
+    <div data-ep-switch>
+      <button
+        type="button"
+        disabled={disabled}
+        onClick={() => { onLeave(); navigate(`/app/post/${tokenId}/info?mint=1`); }}
+        className="flex w-full items-center justify-between gap-3 py-1 text-left disabled:opacity-60"
+      >
+        <span className="text-sm font-medium text-white">{t('postInfo.mintPost')}</span>
+        <ThemedIcon icon="nfts" alt="" className="h-5 w-5 shrink-0 object-contain" />
+      </button>
     </div>
   );
 }
@@ -719,6 +748,8 @@ export function EditPostModal({
     </>
   );
 
+  const mintPiece = open && <MintRow tokenId={tokenId} disabled={isReplacing || isSubmitting} onLeave={() => onOpenChange(false)} />;
+
   const fields = (
     <>
       {mediaPiece}
@@ -736,6 +767,7 @@ export function EditPostModal({
       {shopPiece}
       {maturePiece}
       {replacePiece}
+      {mintPiece}
     </>
   );
 
@@ -784,7 +816,7 @@ export function EditPostModal({
   const phoneTabs = [
     { id: 'post', label: t('sidebar.post', { defaultValue: 'Post' }), content: <>{mediaPiece}{titlePiece}{textPiece}{categoriesPiece}</> },
     { id: 'audience', label: t('postStats.audience', { defaultValue: 'Audience' }), content: <>{visibilityChoices}{replyChoices}{quoteChoices}{licenseChoices}{reactionsPiece}{commentsPiece}{kidsPiece}{maturePiece}</> },
-    { id: 'settings', label: t('settings.title', { defaultValue: 'Settings' }), content: <>{cwPiece}{commonGroundPiece}{shopPiece}{replacePiece}</> },
+    { id: 'settings', label: t('settings.title', { defaultValue: 'Settings' }), content: <>{cwPiece}{commonGroundPiece}{shopPiece}{replacePiece}{mintPiece}</> },
   ];
 
   const closeEditor = () => { if (!isReplacing && !isSubmitting) onOpenChange(false); };

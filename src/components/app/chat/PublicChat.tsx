@@ -301,6 +301,17 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
 
   // Online presence
   const { onlineCount } = useLiveChatPresence(selectedRoomId);
+  // On a small laptop the full row of tools leaves no room for the chat's name.
+  const [narrow, setNarrow] = useState(false);
+  const headerSize = useRef<ResizeObserver | null>(null);
+  const measureHeader = useCallback((el: HTMLDivElement | null) => {
+    headerSize.current?.disconnect();
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    setNarrow(el.clientWidth < 640);
+    headerSize.current = new ResizeObserver(() => setNarrow(el.clientWidth < 640));
+    headerSize.current.observe(el);
+  }, []);
+  const compactTools = phoneB || narrow;
 
   // Buy alerts
   const buyAlerts = useBuyAlerts();
@@ -1011,7 +1022,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           onClose={closeSearch}
         />
       ) : (
-      <div data-chat-header data-wide-tools={phoneB ? undefined : ''} className="flex items-center justify-between gap-2 p-4 border-b border-white/[0.07]">
+      <div ref={measureHeader} data-chat-header data-wide-tools={compactTools ? undefined : ''} className="flex items-center justify-between gap-2 p-4 border-b border-white/[0.07]">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           {!embedded && (
           <Button aria-label={t('common.back')}
@@ -1031,7 +1042,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
               <p data-whale-chat-members className="text-xs text-zinc-400 tabular-nums truncate">
                 {memberCountLabel(t, whale.community?.member_count)}
               </p>
-            ) : phoneB ? (
+            ) : compactTools ? (
               selectedRoomId ? (
                 <p data-live-chat-online role="status" aria-label={t('publicChat.onlineHint', { count: onlineCount, defaultValue: '{{count}} people are in this chat right now' })}
                   className="flex items-center gap-1.5 text-xs text-zinc-400 tabular-nums">
@@ -1052,7 +1063,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           </div>
         </div>
         
-        {phoneB ? (
+        {compactTools ? (
         <div data-live-chat-toolbar className="flex shrink-0 items-center gap-1">
           <WhaleChatButton whale={whale} />
           {!isBanned && (

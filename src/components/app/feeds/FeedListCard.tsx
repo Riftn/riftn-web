@@ -38,6 +38,7 @@ import { GridCardFace } from '@/components/app/profile/GridCardTile';
 import { ArticleLook, LiveChatLines, PhotosLook, SongLook, TallLook, WordsLook } from '@/components/app/looks/PostLook';
 import { PostLooksContext, type PostLooks } from '@/components/app/looks/post-looks';
 import { articleReadMinutes } from '@/lib/article-tile';
+import { stripSoundtrackTag } from '@/lib/soundtrack';
 import { textCardOf, wordsWithoutLinks } from '@/lib/grid-card';
 import { usePoll } from '@/hooks/use-polls';
 import './feed-view.css';
@@ -70,7 +71,7 @@ interface Face {
 
 /** Strip markdown-ish noise so a poster shows words, not syntax. */
 function plainText(text: string | undefined): string {
-  return (text || '')
+  return stripSoundtrackTag(text || '')
     .replace(/!\[[^\]]*]\([^)]*\)/g, '')
     .replace(/\[([^\]]+)]\([^)]*\)/g, '$1')
     .replace(/https?:\/\/(www\.)?/g, '')

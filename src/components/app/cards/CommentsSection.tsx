@@ -1602,6 +1602,13 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
     input.focus({ preventScroll: true });
     input.scrollIntoView?.({ block: 'nearest' });
   }, [composerAsked]);
+  // Opened under a post low on a desktop screen, the panel lands below the edge.
+  const opensInline = !page && !isMobile && !embedded;
+  useEffect(() => {
+    if (!opensInline) return;
+    const timer = window.setTimeout(() => sectionRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' }), 260);
+    return () => window.clearTimeout(timer);
+  }, [opensInline]);
   // A restored draft opens the composer already expanded: the collapsed well is
   // one line tall, so anything longer would come back apparently truncated.
   const [isInputExpanded, setIsInputExpanded] = useState(() => Boolean(restoredDraft?.text));
@@ -3260,7 +3267,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
             // but only once there is something to read.
             : cn(
                 "flex flex-col min-h-[280px] max-h-[600px] px-3 py-3 sm:px-4 relative transition-[min-height] duration-200 ease-out motion-reduce:transition-none",
-                (repliesWithActivity.length > 0 || tipWallCards.length > 0) && "lg:min-h-[476px]",
+                filteredGroupedComments.length * 3 + tipWallCards.length * 3 + repliesWithActivity.length >= 8 && "lg:min-h-[476px]",
               )
       )}
     >

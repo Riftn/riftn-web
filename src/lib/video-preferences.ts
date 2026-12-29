@@ -183,7 +183,7 @@ export function setVolume(volume: number) {
 }
 
 export function formatRate(rate: number): string {
-  return rate.toFixed(2);
+  return String(Number(rate.toFixed(2)));
 }
 
 /**

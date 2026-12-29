@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { promptSection, featurePromptFields, isRequestBoardCommand } from '../feature-prompt';
+import { promptSection, featurePromptCategory, featurePromptFields, isRequestBoardCommand } from '../feature-prompt';
 
 describe('prompt request compatibility', () => {
+  it('files a broken thing as a bug and an idea as a feature', () => {
+    expect(featurePromptCategory('The Buy button is missing on iPhone')).toBe('bug_fix');
+    expect(featurePromptCategory('Upload doesn’t work, please fix')).toBe('bug_fix');
+    expect(featurePromptCategory('Let us choose three pinned posts')).toBe('new_feature');
+  });
   it('posts without a separate title and preserves the entire prompt', () => {
     expect(featurePromptFields('  Pin our posts\nLet us choose three favourites.  ')).toEqual({
       title: 'Pin our posts', description: 'Pin our posts\nLet us choose three favourites.',

@@ -47,6 +47,7 @@ import { useAppTheme } from '@/contexts/ThemeContext';
 import { GlassBackground } from '@/components/app/GlassBackground';
 import Eye from "@/components/ui/cut-icons/visibility";
 import Info from "@/components/ui/cut-icons/information";
+import Pencil from "@/components/ui/cut-icons/edit";
 import Flag from "@/components/ui/cut-icons/report";
 import Ban from "@/components/ui/cut-icons/blocked";
 import UserPlus from "@/components/ui/cut-icons/add-account";
@@ -760,6 +761,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
   // visibleIndices.
   const [pointerPinnedIndex, setPointerPinnedIndex] = useState<number | null>(null);
   const isMobile = useIsMobile();
+  const wideStage = !isMobile && !dedicatedShorts && !scrollerHeader && !immersiveReel && (aspect ?? 0) > 1.2;
   const [buttonPosition, setButtonPosition] = useState<'side' | 'bottom' | null>(() => {
     try {
       const saved = localStorage.getItem('shorts-button-position');
@@ -2790,7 +2792,10 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                 // tall, narrow window would otherwise make the player wider
                 // than the space beside the rails. Nothing is cropped when it
                 // bites — the frame letterboxes instead.
-                : "shrink-0 h-full aspect-[9/16] w-auto max-w-[calc(100vw-8rem)] bg-zinc-900 rounded-none"
+                : wideStage
+                  // Filmed wide: the picture takes the room beside the panel.
+                  ? "shrink-0 h-full w-[calc(100vw-23.5rem)] lg:w-[calc(100vw-28rem)] max-w-[178vh] bg-black rounded-none"
+                  : "shrink-0 h-full aspect-[9/16] w-auto max-w-[calc(100vw-8rem)] bg-zinc-900 rounded-none"
           )}
           // Comments get 75%: at half height the sheet held barely two comments.
           // The player opens at its full height. Without `initial={false}` it
@@ -3845,6 +3850,13 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
             {isOwnShort && (
               <>
                 <div className="border-t border-white/10 my-1" />
+                <button
+                  type="button"
+                  onClick={() => { closeOptions(); navigate(`/app/post/${currentShort.id}/info?edit=1`); onClose(); }}
+                  className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
+                >
+                  <Pencil className="w-5 h-5" /> {t('postOptions.editPost', 'Edit post')}
+                </button>
                 {canBoostCurrent && (
                   <button
                     onClick={() => { setShareSheetOpen(false); setTimeout(() => setShowBoostModal(true), 300); }}
