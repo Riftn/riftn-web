@@ -7173,7 +7173,7 @@
     "priceAfterFree": "{{free}} gratis per dag, daarna {{tokens}}",
     "motionOff": "Animaties stoppen",
     "motionOn": "Animaties afspelen",
-    "walkMouse": "Loop met WASD of de pijltjestoetsen, of klik op de grond om erheen te gaan. Sleep om rond te kijken.",
+    "walkMouse": "Dubbelklik op de grond om te lopen of gebruik WASD of de pijltjestoetsen. Sleep om rond te kijken.",
     "startWalking": "Begin met lopen",
     "walkStreet": "Loop door de straat",
     "previousGame": "Vorige game",
