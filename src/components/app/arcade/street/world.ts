@@ -9,6 +9,7 @@ import { plinth, townHall } from './hall';
 import { ARCH, portals, type Portal } from './portal';
 import { PRESSED, signs } from './signs';
 import { heavens } from './sky';
+import { powerUp } from '../street-lights';
 import { entranceLift, nightStart, skyWidth } from './moonlight';
 import { laid, wetLight, wetStones, type Lamp } from './wet';
 import { cabinets } from './cabinet';
@@ -419,6 +420,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   street.traverse((one) => { one.renderOrder = 2; });
 
   // A pair shares one strand. Never string a cable to the square or an empty slot, nor across the name on the town hall.
+  let lightRows: ((now: number) => void) | undefined;
   const pairs: number[] = [];
   for (let i = 0; i + 1 < places.length; i += 2) {
     if (!places[i].end && !places[i + 1].end && pairs.length < (narrow ? 4 : 3)) pairs.push(i);
@@ -440,6 +442,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     const halos = keep(new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1.5,1.5)), warm, count));
     const matrix = new THREE.Matrix4();
     const wires: number[] = [];
+    const litAt: number[] = [];
+    const colour = new THREE.Color(0, 0, 0);
     pairs.forEach((index,row) => {
       const left = corner(index), right = corner(index + 1);
       const middle = left.clone().lerp(right,.5);
@@ -461,12 +465,32 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
         matrix.makeTranslation(point.x,point.y-.25,point.z);
         bulbs.setMatrixAt(id,matrix);
         halos.setMatrixAt(id,matrix);
+        litAt.push(powerUp.strand(row, i / Math.max(1, lampsOf[row] - 1)));
+        for (const mesh of [bulbs, halos]) mesh.setColorAt(id, colour);
       }
     });
     const wire = keep(new THREE.BufferGeometry());
     wire.setAttribute('position',new THREE.Float32BufferAttribute(wires,3));
     halos.count = bulbs.count = sockets.count = active;
     halos.renderOrder = 3;
+    // Animate the actual bulbs, including the soft halo around each one.
+    // Always finish on a manual skip, even when idle animation is disabled.
+    lightRows = (now) => {
+      if (!host.dataset.ready) return;
+      const cover = host.querySelector<HTMLElement>('[data-street-shadows]');
+      const elapsed = cover ? now - Number(cover.dataset.litAt) : powerUp.end;
+      if (elapsed < powerUp.strand(0, 0)) return;
+      let done = true;
+      for (let i = 0; i < active; i++) {
+        const value = smooth(0, 100, elapsed - litAt[i]);
+        colour.setScalar(value);
+        bulbs.setColorAt(i, colour);
+        halos.setColorAt(i, colour);
+        if (value < 1) done = false;
+      }
+      bulbs.instanceColor!.needsUpdate = halos.instanceColor!.needsUpdate = dirty = true;
+      if (done) lightRows = undefined;
+    };
     scene.add(new THREE.Mesh(wire,bronze),mount,sockets,bulbs,halos);
   }
 
@@ -754,6 +778,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     if (at !== told || focused !== settled) {
       told = at; focused = settled; tell.at(at, focused);
     }
+    lightRows?.(now);
     const awake = moving || leaning || long > 0 || into !== null || dirty;
     // Standing still, only the portals move: half the pictures will do, and none when no portal is in sight.
     if (!awake) {
