@@ -132,7 +132,7 @@ import {
 } from '@/lib/live-ingest';
 import type { WhepState, WhepSubscription } from '@/lib/livepeer/whep';
 import { nativeLiveEdge, openNativeLiveSteady, watchLiveProgress } from '@/lib/live/stall-watchdog';
-import { useAutoLight } from '@/lib/live/use-auto-light';
+import { useAutoLight, useLightRetry } from '@/lib/live/use-auto-light';
 import { keepLightCopy, lightChoice, lightCopyUrlFor, onLightChoice, setLightChoice, waitForLightCopy } from '@/lib/live/light-copy';
 import { NO_RELAY_CANDIDATE, firstWhepRoute, forgetWhepRouteBlocked, forgetWhepSilent, hasRealPicture, preferAndroidHls, rememberWhepRouteBlocked, rememberWhepSilent, whepRecentlySilent, whepRouteBlocked, type WhepRoute } from '@/lib/live/whep-memory';
 import { BEHIND_LIVE_SEC, timeForBehind, windowForAge } from '@/lib/live/timeshift';
@@ -505,7 +505,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   );
   const [lightPick, setLightPick] = useState(lightChoice);
   useEffect(() => onLightChoice(setLightPick), []);
-  const failedLight = useRef<string | null>(null);
+  const { attempt: lightAttempt, ...lightRetry } = useLightRetry(lightUrl);
+  const lightRetryRef = useRef(lightRetry);
   const [readyLight, setReadyLight] = useState<string | null>(null);
   const lightOn = !!lightUrl && readyLight === lightUrl;
   const lightOnRef = useRef(lightOn);
@@ -1497,20 +1498,22 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   // a copy that does not come up in time just leaves the full stream playing.
   useEffect(() => {
     if (!wantLight || !lightUrl || streamEnded) {
-      failedLight.current = null;
+      lightRetryRef.current.reset();
       setReadyLight(null);
       return;
     }
-    if (failedLight.current === lightUrl || lightOn || !playbackWanted || broadcastPaused || timeshiftRef.current.active) return;
+    if (lightRetryRef.current.blocked() || lightOn || !playbackWanted || broadcastPaused || timeshiftRef.current.active) return;
     const controller = new AbortController();
     void waitForLightCopy(lightUrl, controller.signal).then((ready) => {
+      if (!ready && !controller.signal.aborted) lightRetryRef.current.failed();
       if (!ready || controller.signal.aborted || timeshiftRef.current.active || document.hidden) return;
       logger.info('Switching to the light copy', { streamId: stream.id });
+      lightRetryRef.current.started();
       setReadyLight(lightUrl);
       setTransport('hls');
     });
     return () => controller.abort();
-  }, [wantLight, lightUrl, streamEnded, lightOn, stream.id, playbackWanted, broadcastPaused]);
+  }, [wantLight, lightUrl, streamEnded, lightOn, stream.id, playbackWanted, broadcastPaused, lightAttempt]);
   // The server runs the copy only while someone keeps asking for it.
   useEffect(() => (lightOn && lightUrl && !broadcastPaused && !streamEnded ? keepLightCopy(lightUrl) : undefined), [lightOn, lightUrl, broadcastPaused, streamEnded]);
 
@@ -1601,7 +1604,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         if (!wanted() || retry.pending) return;
         incidents.interrupt({ transport: 'native_hls', reason });
         if (lightOn && !urlIndex) {
-          failedLight.current = lightUrl ?? null;
+          lightRetryRef.current.failed();
           setReadyLight(null);
           return;
         }
@@ -1695,7 +1698,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         if (!wanted() || retry.pending) return;
         incidents.interrupt({ transport: 'hls', reason, httpStatus });
         if (lightOn && !urlIndex) {
-          failedLight.current = lightUrl ?? null;
+          lightRetryRef.current.failed();
           setReadyLight(null);
           return;
         }
@@ -2033,9 +2036,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     }
     const session = transportRef.current === 'whep' ? whepSessionRef.current : null;
     const playingUrl = hlsRef.current?.url ?? video.currentSrc;
-    const urls = playingUrl && urlsToTry.includes(playingUrl)
-      ? [playingUrl, ...urlsToTry.filter((url) => url !== playingUrl)]
-      : urlsToTry;
+    // The light copy goes along: a line that needed it here needs it there.
+    const urls = playingUrl && hlsUrls.includes(playingUrl)
+      ? [playingUrl, ...hlsUrls.filter((url) => url !== playingUrl)]
+      : hlsUrls;
     if (session) handedToMiniRef.current = session;
     openLiveMini({
       streamId,
@@ -2056,7 +2060,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     if (profile) navigateToAudienceProfile(profile);
     else if (window.history.state?.idx > 0) navigate(-1);
     else navigate('/app');
-  }, [canHandOffLive, canMinimise, stream.streamId, stream.tokenId, stream.id, stream.title, stream.creatorUsername, stream.streamer, stream.avatar, isOwnStream, whepPlaybackId, urlsToTry, isFullscreen, toggleFullscreen, navigate, closeSwipeFeed, navigateToAudienceProfile]);
+  }, [canHandOffLive, canMinimise, stream.streamId, stream.tokenId, stream.id, stream.title, stream.creatorUsername, stream.streamer, stream.avatar, isOwnStream, whepPlaybackId, hlsUrls, isFullscreen, toggleFullscreen, navigate, closeSwipeFeed, navigateToAudienceProfile]);
 
   // A second live next to this one: offered while somebody else is on air.
   const canPair = !!postPage && canMinimise && !isOwnStream && canPairLive(stream);

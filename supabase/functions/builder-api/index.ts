@@ -276,6 +276,7 @@ async function callOpenAi(system: string, user: string, model: BuilderModel, key
 // OpenAI models go straight to OpenAI; everything else (and OpenAI models
 // when no OpenAI key is set) uses fal's OpenRouter router on FAL_KEY.
 // The metered gateway is never used here: one build is up to 32k output tokens.
+const needsReasoning = new Set<string>();
 async function callModel(system: string, user: string, model: BuilderModel, charge?: Charge): Promise<ModelResult> {
   if (charge?.ownKey) {
     return callOpenAi(system, user, model, charge.ownKey.key, { wallet: charge.wallet, key: charge.ownKey });
@@ -286,7 +287,7 @@ async function callModel(system: string, user: string, model: BuilderModel, char
   }
   const key = Deno.env.get("FAL_KEY");
   if (!key) throw new Error("The builder is not configured");
-  const res = await fetch("https://fal.run/openrouter/router", {
+  const ask = (reasoning: boolean) => fetch("https://fal.run/openrouter/router", {
     method: "POST",
     headers: { Authorization: `Key ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -294,12 +295,23 @@ async function callModel(system: string, user: string, model: BuilderModel, char
       system_prompt: system,
       prompt: user,
       max_tokens: MAX_OUTPUT_TOKENS,
+      ...(reasoning ? { reasoning: true } : {}),
     }),
     signal: AbortSignal.timeout(300_000),
   });
+  let res = await ask(needsReasoning.has(model.id));
   if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw new Error(`AI provider error (${res.status}): ${body.slice(0, 200)}`);
+    let body = await res.text().catch(() => "");
+    // The router turns reasoning off by default and some models refuse that.
+    if (/reasoning is mandatory/i.test(body) && !needsReasoning.has(model.id)) {
+      needsReasoning.add(model.id);
+      res = await ask(true);
+      body = res.ok ? "" : await res.text().catch(() => "");
+    }
+    if (!res.ok) {
+      console.error(`builder model ${model.id} failed (${res.status}): ${body.slice(0, 500)}`);
+      throw new Error("The model could not finish this build. Try again or pick another model.");
+    }
   }
   const data = await res.json();
   const text: string = typeof data.output === "string" ? data.output : "";

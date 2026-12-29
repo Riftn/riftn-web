@@ -80,6 +80,7 @@ import { createPortal } from 'react-dom';
 import { Arrival } from './hq/Arrival';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBlockedPeople } from '@/hooks/use-blocked-people';
+import { useMutedPeople } from '@/hooks/use-person-view';
 import { cn } from '@/lib/utils';
 import { buildAvatarUrl, storageImage } from '@/lib/media-url';
 import { dehubLinkFor } from '@/lib/dehub-links';
@@ -1357,6 +1358,12 @@ function BuildBoard() {
     (row: FeatureRequest) => seesEveryone || !blocked.has(row.author_wallet_address.toLowerCase()),
     [seesEveryone, blocked],
   );
+  // A mute takes their requests off the lists; a link or a saved one still opens.
+  const muted = useMutedPeople();
+  const mayList = useCallback(
+    (row: FeatureRequest) => mayShow(row) && (isFeatureStatusEditor(wallet) || !muted.has(row.author_wallet_address.toLowerCase())),
+    [mayShow, muted, wallet],
+  );
   const { data: linkedRequest } = useFeatureRequest(authorWallet || savedOnly ? null : focusedRequestId);
   const focusedRequest = linkedRequest && mayShow(linkedRequest) ? linkedRequest : null;
   const focusedCommentId = searchParams.get('comment');
@@ -1390,8 +1397,8 @@ function BuildBoard() {
   const focusedId = showFocusedRequest ? focusedRequest?.id ?? null : null;
   const withoutFocused = useCallback(
     (rows: FeatureRequest[] | undefined): FeatureRequest[] =>
-      (rows ?? []).filter((row) => row.id !== focusedId && mayShow(row)),
-    [focusedId, mayShow],
+      (rows ?? []).filter((row) => row.id !== focusedId && mayList(row)),
+    [focusedId, mayList],
   );
   const features = useMemo(() => withoutFocused(allFeatures), [allFeatures, withoutFocused]);
   // Shipped and Shipping arrive as whole arrays rather than a paged query, so
@@ -1426,8 +1433,8 @@ function BuildBoard() {
     [authorWallet],
   );
   const visibleOptions = useMemo(
-    () => sortRows((optionFeatures ?? []).filter(row => mayShow(row) && matchesPerson(row) && matchesFilters(row))),
-    [optionFeatures, mayShow, matchesPerson, matchesFilters, sortRows],
+    () => sortRows((optionFeatures ?? []).filter(row => mayList(row) && matchesPerson(row) && matchesFilters(row))),
+    [optionFeatures, mayList, matchesPerson, matchesFilters, sortRows],
   );
   const visibleSaved = useMemo(() => activeTab === 'options'
     ? visibleOptions.filter(row => savedIds.includes(row.id))

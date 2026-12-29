@@ -3,14 +3,27 @@
  * "Their posts" off is a mute: quiet, one-way, and never the block of
  * `use-block-author`, which cuts both ways and shows on their profile.
  */
+import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
-import { getPersonView, setPersonView, type PersonView } from '@/lib/api/dehub/person-view';
+import { getHiddenPeople, getPersonView, setPersonView, type PersonView } from '@/lib/api/dehub/person-view';
 import { lowerAddress, pruneNftPages, pruneUnifiedPages } from '@/lib/feed-prune';
 
 export const HIDDEN_PEOPLE_KEY = 'hidden-people';
+
+/** People whose posts you turned off (a mute), for lists the server doesn't filter, such as the Build board. */
+export function useMutedPeople(): ReadonlySet<string> {
+  const { isAuthenticated, walletAddress } = useAuth();
+  const { data } = useQuery({
+    queryKey: [HIDDEN_PEOPLE_KEY, walletAddress?.toLowerCase()],
+    queryFn: getHiddenPeople,
+    enabled: isAuthenticated && !!walletAddress,
+    staleTime: 60_000,
+  });
+  return useMemo(() => new Set((data ?? []).filter((person) => !person.theirPosts).map((person) => lowerAddress(person.address))), [data]);
+}
 
 /** Their posts leave the feeds where they sit: a refetch would send the reader back to the top. */
 function dropPosts(client: QueryClient, address: string) {

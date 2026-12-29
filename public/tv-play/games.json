@@ -22,7 +22,7 @@
     },
     {
       "slug": "kings-gambit", "title": "Crownfall", "line": "3D chess beneath an eclipse.",
-      "art": "/arcade/crownfall.svg", "url": "/chess-game/crown.html", "source": "chess-game", "chrome": 94,
+      "art": "/arcade/crownfall.w640.webp", "url": "/chess-game/crown.html", "source": "chess-game", "chrome": 94,
       "pad": { "sticks": ["move"], "buttons": [[0, "Select", "pick"], [1, "Back", "back"]] }
     },
     {

@@ -172,7 +172,8 @@ export function EditPostModal({
     getPostQuota().then(q => { if (!cancelled) setTierTextMax(postTextLimit(q)); });
     return () => { cancelled = true; };
   }, [open, currentArticleBody]);
-  const descriptionMax = currentArticleBody !== undefined ? ARTICLE_SUMMARY_MAX : tierTextMax;
+  // An imported description can be longer than this tier allows: it stays editable at its own length.
+  const descriptionMax = Math.max(currentArticleBody !== undefined ? ARTICLE_SUMMARY_MAX : tierTextMax, currentDescription?.length ?? 0);
   const titleRef = useRef<HTMLInputElement>(null);
   const descriptionRef = useRef<HTMLTextAreaElement>(null);
   const titleMention = useEditMention(titleRef, setName, open);
