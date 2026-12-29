@@ -175,7 +175,7 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
           {activeStore && (
             <button
               type="button"
-              onClick={() => setShareTarget({ url: dehubLinkFor.store(activeStore.id), title: activeStore.name || t('stores.store') })}
+              onClick={() => setShareTarget({ url: dehubLinkFor.store(activeStore), title: activeStore.name || t('stores.store') })}
               aria-label={t('stores.shareStore')}
               title={t('stores.shareStore')}
               className="shrink-0 w-8 h-8 rounded-xl bg-white/10 [@media(hover:hover)]:hover:bg-white/20 flex items-center justify-center transition-colors"
@@ -230,7 +230,7 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
                       <Pencil className="w-4 h-4 mr-2" /> {t('stores.edit')}
                     </DropdownMenuItem>
                     {l.status === 'active' && (
-                      <DropdownMenuItem onClick={() => setShareTarget({ url: dehubLinkFor.listing(l.store_id, l.id), title: l.title })}>
+                      <DropdownMenuItem onClick={() => setShareTarget({ url: dehubLinkFor.listing({ ...l, stores: activeStore }), title: l.title })}>
                         <Share2 className="w-4 h-4 mr-2" /> {t('stores.shareItem')}
                       </DropdownMenuItem>
                     )}

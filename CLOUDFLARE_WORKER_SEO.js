@@ -10693,6 +10693,23 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
   // Stores and shop items. `?listing=<id>` is the item; the bare path is the
   // store. Read straight from PostgREST rather than through the ssr-seo
   // function, which has never been redeployed and does not know these routes.
+  // Short links: /stores/<shop>-a1b2c3 and /stores/<shop>/<item>-a1b2c3, where
+  // the last six characters start the row's id (src/lib/store-links.ts).
+  const shortShop = cleanPath.match(/^\/(?:app\/)?stores\/(?:[a-z0-9-]{1,60}\/)?(?:[a-z0-9-]{0,60}-)?([0-9a-f]{6})$/i);
+  if (shortShop) {
+    const item = cleanPath.replace(/^\/app/, '').split('/').length === 4;
+    const tail = shortShop[1].toLowerCase();
+    const range = `id=gte.${tail}00-0000-0000-0000-000000000000&id=lte.${tail}ff-ffff-ffff-ffff-ffffffffffff`;
+    const row = item
+      ? await supabaseLookup(`store_listings?${range}&select=*,stores!inner(name,is_active)&stores.is_active=eq.true&limit=1`)
+      : await supabaseLookup(`stores?${range}&is_active=eq.true&select=id,name,description,banner_url,avatar_url&limit=1`);
+    if (!row) return entityMiss(row);
+    const live = !item || row.status === 'active';
+    return guard(new Response(item ? buildListingHtml(row) : buildStoreHtml(row), {
+      status: 200,
+      headers: live ? blogHeaders : { ...blogHeaders, 'X-Robots-Tag': 'noindex, follow' },
+    }));
+  }
   const storeMatch = cleanPath.match(/^\/(?:app\/)?stores\/([0-9a-fA-F-]{8,})$/);
   if (storeMatch) {
     const listingId = url.searchParams.get('listing');
@@ -10724,7 +10741,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
     return entityMiss(store);
   }
   // Store ids are uuids, so anything else under /stores/ names no store.
-  if (/^\/(?:app\/)?stores\/[^/]+$/.test(cleanPath)) return entityNotFound();
+  if (/^\/(?:app\/)?stores\/[^/]+(?:\/[^/]+)?$/.test(cleanPath)) return entityNotFound();
 
   // A shared Creator Flow. Public rows are readable with the anon key (RLS
   // select policy on is_public), so this reads PostgREST directly like

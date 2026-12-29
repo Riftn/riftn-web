@@ -138,15 +138,15 @@ async function fetchOutside(source: 'audius' | 'commons', q: string, offset: num
 /** A music video longer than this is a show or a set, not a song. */
 const MUSIC_VIDEO_MAX_SECONDS = 15 * 60;
 
-/** Songs on Riftn. `musicVideos` adds the ones posted as videos, open to everyone. */
-export async function fetchRiftn(q: string, page: number, musicVideos = false) {
+/** Songs on Riftn, and the music videos open to everyone. */
+export async function fetchRiftn(q: string, page: number) {
   const searchParams = { page, unit: PAGE, sortMode: 'popular' as const, status: 'all' as const, ...(q ? { search: q } : {}) };
   type Row = DeHubNFT & Record<string, unknown> & { audioUrl?: string; audioDuration?: number; media_url?: string; token_id?: string | number; minterDisplayName?: string; mintername?: string };
   const empty = { data: [] as DeHubNFT[], has_more: false };
   const [audioRes, feedAudioRes, videoRes] = await Promise.all([
     searchNFTs({ ...searchParams, postType: 'audio' }).catch(() => empty),
     searchNFTs({ ...searchParams, postType: 'feed-audio' }).catch(() => empty),
-    musicVideos ? searchNFTs({ ...searchParams, postType: 'video', category: 'music' }).catch(() => empty) : empty,
+    searchNFTs({ ...searchParams, postType: 'video', category: 'music' }).catch(() => empty),
   ]);
   const videos = new Set(videoRes.data);
   const seen = new Set<string>();

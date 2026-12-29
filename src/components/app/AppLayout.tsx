@@ -2,7 +2,8 @@ import { useImmersiveViewerOpen } from '@/lib/immersive-viewer';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { NotificationsDrawer } from './NotificationsDrawer';
 import { MagneticDockEntry } from './MagneticDockEntry';
-import React, { Suspense, useState, useEffect, useRef, useLayoutEffect, type ReactNode } from 'react';
+import React, { Suspense, useState, useEffect, useRef, useLayoutEffect, useSyncExternalStore, type ReactNode } from 'react';
+import { hasEncoderLive, watchEncoderLive } from '@/lib/encoder-live';
 import { Outlet, useLocation, useMatch, useNavigationType } from 'react-router-dom';
 import { AppSidebar } from '@/lib/sidebar-code';
 import { MobileHeader } from './navigation/MobileHeader';
@@ -184,6 +185,7 @@ const OnlinePresenceHost = React.lazy(() => import('@/components/app/OnlinePrese
 const BrainrotFeedHost = React.lazy(() => import('@/components/app/BrainrotFeedHost'));
 // Only while a team member is helping run someone's account (lib/team-session.ts).
 // Only after a refresh in the middle of a live.
+const EncoderLiveHost = React.lazy(() => import('@/components/app/live/EncoderLiveHost'));
 const LiveResumeHost = React.lazy(() => import('@/components/app/live/LiveResumeHost'));
 const liveWasLeft = (() => { try { return !!sessionStorage.getItem('riftn.live-resume'); } catch { return false; } })();
 // Something shared from another app into the installed site (lib/shared-in).
@@ -369,6 +371,7 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
   const hasPoppedOutAudio = useAudioPostPoppedOut();
   const spotifyOpen = useSpotifyPlayer().current !== null;
   const liveMiniOpen = useLiveMini() !== null;
+  const encoderLive = useSyncExternalStore(watchEncoderLive, hasEncoderLive, () => false);
   const brainrotOpened = useBrainrotEverOpened();
   const storiesMounted = useStoriesStore(st => st.mounted);
 
@@ -890,6 +893,11 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
       <SignedInSession>
         <OnlinePresenceHost />
       </SignedInSession>
+      {encoderLive && (
+        <Suspense fallback={null}>
+          <EncoderLiveHost />
+        </Suspense>
+      )}
       {liveWasLeft && (
         <Suspense fallback={null}>
           <LiveResumeHost />

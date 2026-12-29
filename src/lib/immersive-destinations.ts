@@ -16,7 +16,7 @@ const destinations: Destination[] = [
   { layout: 'table', parent: '/app/earnings', paths: ['/fraction-earnings'] },
   { layout: 'channel', parent: '/app', paths: ['/profile'] },
   { layout: 'channel', parent: '/explore', paths: ['/:username'] },
-  { layout: 'channel', parent: '/stores', paths: ['/stores/:storeId'] },
+  { layout: 'channel', parent: '/stores', paths: ['/stores/:storeId', '/stores/:storeId/:item'] },
   { layout: 'community', parent: '/app', paths: ['/communities'] },
   { layout: 'editor', parent: '/apps', paths: ['/apps/dev'] },
   { layout: 'editor', parent: '/apps', paths: ['/builder'], standalone: true },

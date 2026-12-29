@@ -411,7 +411,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
     <ShareEntityDrawer
       open={shareOpen}
       onOpenChange={setShareOpen}
-      url={dehubLinkFor.listing(listing.store_id, listing.id)}
+      url={dehubLinkFor.listing(listing)}
       shareTitle={listing.title}
       onLeave={onClose}
     />

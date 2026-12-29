@@ -192,6 +192,18 @@ function invalidateFeatureRows(queryClient: FeatureQueryClient) {
   queryClient.invalidateQueries({ queryKey: ['feature-requests-total-count'] });
 }
 
+/**
+ * The assistant may have moved the request itself ("mark this as shipped"), so
+ * the lists show it where it is now. Options keeps its cards until it is opened
+ * again: a card must not vanish from under the reader who just replied.
+ */
+export function refreshMovedRequests(queryClient: FeatureQueryClient) {
+  for (const queryKey of FEATURE_ROW_KEYS) {
+    if (queryKey[0] !== 'feature-requests-options') queryClient.invalidateQueries({ queryKey });
+  }
+  queryClient.invalidateQueries({ queryKey: ['feature-requests-total-count'] });
+}
+
 // Every category a filter chip should match, including the legacy aliases that
 // fold into it — so picking "New Feature" also surfaces rows still stored as
 // `feature`.
