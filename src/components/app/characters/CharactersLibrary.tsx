@@ -102,8 +102,8 @@ export function CharactersLibrary({ onUse }: { onUse?: (character: UserCharacter
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder={_copy("copy.ca569b663bd7", { defaultValue: "Search characters…" })}
-            aria-label={_copy("copy.ca569b663bd7", { defaultValue: "Search characters…" })}
+            placeholder={_copy("copy.ca569b663bd7", { defaultValue: "Search characters" })}
+            aria-label={_copy("copy.ca569b663bd7", { defaultValue: "Search characters" })}
             className="rounded-xl border-white/10 bg-white/5 ps-9"
           />
         </div>

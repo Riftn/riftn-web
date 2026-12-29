@@ -101,7 +101,7 @@ export function ForwardMessageDialog({
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={_copy("copy.bd2b64636d36", { defaultValue: "Search conversations…" })}
+            placeholder={_copy("copy.bd2b64636d36", { defaultValue: "Search conversations" })}
             className="flex-1 bg-transparent text-sm text-white placeholder:text-zinc-500 outline-none"
           />
           {search && (

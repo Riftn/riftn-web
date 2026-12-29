@@ -5,6 +5,7 @@ import { useAbTestsReady, useUpdateCampaign } from '@/hooks/use-ads';
 import { AB_TEST_DAYS, abPair, abState, adTotals, ctrText } from '@/lib/ads/manager';
 import { formatCompact, type AdCampaign, type AdCreative, type AdDailyStat } from '@/lib/ads/povr';
 import { AdPicture } from './AdPicture';
+import { countWord } from '@/lib/count-word';
 import './ads-manager.css';
 
 export function AbTestCard({ campaign, creatives, stats, showName }: {
@@ -42,7 +43,7 @@ export function AbTestCard({ campaign, creatives, stats, showName }: {
               <AdPicture creative={creative} wide />
               <p className="ads-version">{names[index]}{state.step !== 'off' && ` · ${share}`}</p>
               <p className="ads-muted ads-cut">{creative.headline}</p>
-              <p className="ads-muted">{formatCompact(totals.views)} {t('ads.viewsWord', 'views')} · {ctrText(totals)}</p>
+              <p className="ads-muted">{formatCompact(totals.views)} {countWord(t('ads.viewsWord', 'views'), totals.views)} · {ctrText(totals)}</p>
             </div>
           );
         })}

@@ -97,7 +97,7 @@ export function PollEditor({ poll, onChange, onRemove }: PollEditorProps) {
           type="text"
           value={poll.question}
           onChange={e => onChange({ ...poll, question: e.target.value })}
-          placeholder={_copy("copy.cbc976c32215", { defaultValue: "Ask a question..." })}
+          placeholder={_copy("copy.cbc976c32215", { defaultValue: "Ask a question" })}
           maxLength={200}
           className="w-full bg-white/[0.06] border border-white/10 rounded-xl px-3 py-2 text-sm text-white placeholder:text-white/30 outline-none mb-2"
         />

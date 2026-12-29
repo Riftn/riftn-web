@@ -148,7 +148,7 @@ function BulkReplyDialog({ open, onOpenChange, count, onSend }: {
           }}
           rows={4}
           maxLength={4000}
-          placeholder={t('chatBulk.replyPlaceholder', 'Write a message…')}
+          placeholder={t('chatBulk.replyPlaceholder', 'Write a message')}
           className="w-full resize-none rounded-xl border border-white/10 bg-white/5 p-3 text-[15px] text-white outline-none placeholder:text-zinc-500"
         />
         <div className="flex gap-2">

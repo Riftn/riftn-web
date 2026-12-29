@@ -1215,7 +1215,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
             <ChatLinkTextarea
               ref={textareaRef}
               data-chat-composer-input
-              placeholder={replyTo ? _copy("governance.discussion.writeReply", { defaultValue: "Write a reply" }) : _copy("copy.69518e684f06", { defaultValue: "Type a message..." })}
+              placeholder={replyTo ? _copy("governance.discussion.writeReply", { defaultValue: "Write a reply" }) : _copy("copy.69518e684f06", { defaultValue: "Type a message" })}
               value={message}
               onChange={(e) => {
                 const val = e.target.value;
@@ -1400,7 +1400,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
         <ChatLinkTextarea
           ref={textareaRef}
           data-chat-composer-input
-          placeholder={replyTo && phone ? _copy("governance.discussion.writeReply", { defaultValue: "Write a reply" }) : _copy("copy.69518e684f06", { defaultValue: "Type a message..." })}
+          placeholder={replyTo && phone ? _copy("governance.discussion.writeReply", { defaultValue: "Write a reply" }) : _copy("copy.69518e684f06", { defaultValue: "Type a message" })}
           value={message}
           onChange={(e) => {
             const val = e.target.value;

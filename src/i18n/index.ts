@@ -16,6 +16,7 @@ import { onBuiltInWords } from './built-in-words';
 import { humanizeTranslationKey } from './missing-key-fallback';
 import { fillMissingPluralForms } from './plural-fallback';
 import { shortenCounterPlaceholder } from './counter-placeholders';
+import { sayOne } from './one-count';
 
 const STORAGE_KEY = 'user-preferred-language';
 
@@ -365,6 +366,12 @@ i18n.use({
     return value;
   },
 });
+i18n.use({
+  type: 'postProcessor', name: 'oneCount',
+  process(value: string, _keys: string[], options: { lng?: unknown }) {
+    return sayOne(value, typeof options.lng === 'string' ? options.lng : i18n.language || 'en', options);
+  },
+});
 export async function loadLanguage(lang: string): Promise<boolean> {
   const groups = ['ar', 'es', 'fr', 'nl', 'tr'].includes(lang)
     ? [...new Set(Object.values(manifest.groups))]
@@ -408,7 +415,7 @@ i18n.use(counterFormatter).use(initReactI18next).init({
   },
   lng: initialLanguage,
   fallbackLng: 'en',
-  postProcess: ['featurePacks'],
+  postProcess: ['featurePacks', 'oneCount'],
   react: { bindI18nStore: 'added' },
   parseMissingKeyHandler: missingKeyText,
   interpolation: {

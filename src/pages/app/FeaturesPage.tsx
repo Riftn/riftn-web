@@ -1000,7 +1000,7 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
           }
         }}
           aria-label={t('features.promptLabel', 'Your prompt')}
-          placeholder={t('features.promptPlaceholder', 'Describe an idea, improvement, or bug…')}
+          placeholder={t('features.promptPlaceholder', 'Describe an idea, improvement, or bug')}
           maxLength={FEATURE_PROMPT_MAX_LENGTH} rows={4} disabled={submitMutation.isPending}
           onKeyDown={e => { if (!mention.onKeyDown(e) && (e.metaKey || e.ctrlKey) && e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); handleSubmit(); } }}
           onPaste={e => { const files = Array.from(e.clipboardData.files); if (files.length) { e.preventDefault(); addFiles(files); } }}

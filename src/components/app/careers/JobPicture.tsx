@@ -52,7 +52,7 @@ export function JobPicture({ job, company, onChange }: JobPictureProps) {
       />
       <div className="careers-actions">
         <KitButton variant="quiet" disabled={upload.isPending} onClick={() => input.current?.click()}>
-          {upload.isPending ? t('careers.pictureUploading', 'Uploading...') : job.imageUrl ? t('careers.changePicture', 'Change picture') : t('careers.addPicture', 'Add a picture')}
+          {upload.isPending ? t('careers.pictureUploading', 'Uploading…') : job.imageUrl ? t('careers.changePicture', 'Change picture') : t('careers.addPicture', 'Add a picture')}
         </KitButton>
         {job.imageUrl && !upload.isPending && <KitButton variant="quiet" onClick={() => onChange('')}>{t('careers.removePicture', 'Remove')}</KitButton>}
       </div>

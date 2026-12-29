@@ -31,7 +31,7 @@ function Applicants({ job, onClose }: { job: MyJob; onClose: () => void }) {
           <DrawerDescription className="sr-only">{t('careers.applicantsHint', 'Message someone to set up the interview, then call them on Riftn video from that chat.')}</DrawerDescription>
         </DrawerHeader>
         <div className="overflow-y-auto pb-6">
-          {isLoading && <PageRowsLoading rows={4} label={t('common.loading', 'Loading...')} className="px-4 py-4" />}
+          {isLoading && <PageRowsLoading rows={4} label={t('common.loading', 'Loading…')} className="px-4 py-4" />}
           {isLoadingError && <LoadFailed icon="careers" onRetry={refetch} size="drawer" />}
           <ul className="careers-list text-white">
             {people.map((person) => (

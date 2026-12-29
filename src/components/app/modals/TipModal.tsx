@@ -612,7 +612,7 @@ function TipModalBody({
                 ) : null,
               } : undefined}
               pay={{
-                busyLabel: t('tip.sending', 'Sending...'),
+                busyLabel: t('tip.sending', 'Sending…'),
                 disabled: privacyChecking || recipientPrivate || !isValidAmount || (canMessage && messageTooLong),
                 onClick: handleSendTip,
                 label: isValidAmount

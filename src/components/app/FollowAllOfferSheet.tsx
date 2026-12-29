@@ -60,7 +60,7 @@ export function FollowAllOfferSheet({ open, onOpenChange, stage, options, audien
       ? t('follow.followAll.doneSome', 'Followed {{done}}. {{failed}} could not be followed.', { done: formatCount(done), failed: formatCount(failed) })
       : t('follow.followAll.doneAll', 'You now follow {{done}} more people.', { done: formatCount(done) }))
     : stage === 'working'
-      ? t('follow.followAll.working', 'Following {{done}} of {{total}}...', { done: formatCount(done), total: n })
+      ? t('follow.followAll.working', 'Following {{done}} of {{total}}…', { done: formatCount(done), total: n })
       : stage === 'error'
         ? t('follow.followAll.failed', 'Could not start. Try again in a minute.')
         : stage === 'confirm'

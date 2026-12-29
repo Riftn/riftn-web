@@ -1145,7 +1145,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
     setShowOptionsDrawer(false);
     setIsDownloading(true);
     const toastId = `image-download-${post.id}`;
-    toast.loading(_copy("copy.757726036c1c", { defaultValue: "Preparing download..." }), { id: toastId });
+    toast.loading(_copy("copy.757726036c1c", { defaultValue: "Preparing download…" }), { id: toastId });
     try {
       await downloadMedia(source, imageDownloadName(source, post.id, index));
       reportPostDownload(post.id);
@@ -2208,7 +2208,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
           <div className="flex flex-col gap-3">
             <MessageField
               className="w-full bg-white/5 border border-white/10 rounded-xl px-3 py-2 text-white text-sm placeholder-zinc-500 outline-none"
-              placeholder={_copy("copy.d6a2035c7300", { defaultValue: "Ask a question…" })}
+              placeholder={_copy("copy.d6a2035c7300", { defaultValue: "Ask a question" })}
               value={pollQuestion}
               onValue={setPollQuestion}
               onSend={() => undefined}

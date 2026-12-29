@@ -36,6 +36,7 @@ import { formatCount as formatShortCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
 import { followCountsHidden } from '@/lib/follow-counts';
 import { localTimeLine, useProfileLocalTime } from '@/hooks/use-profile-local-time';
+import { countWord } from '@/lib/count-word';
 interface ProfileHoverCardProps {
   /** The wallet address / creator ID */
   creatorId?: string;
@@ -307,7 +308,7 @@ function HoveredProfileCard({
               </span>
               <span className="text-xs">
                 <span className="text-white font-semibold">{formatCount(profile.followers)}</span>
-                <span className="text-white/60 ml-1">{_copy("copy.a145ab342a4a", { defaultValue: "Followers" })}</span>
+                <span className="text-white/60 ml-1">{countWord(_copy("copy.a145ab342a4a", { defaultValue: "Followers" }), profile.followers)}</span>
               </span>
             </div>
             )}

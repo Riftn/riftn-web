@@ -168,7 +168,7 @@ function DeletePostModalBody({
             >
               {isDeleting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin mr-2" />{_copy("copy.685ecb984ac2", { defaultValue: "Deleting..." })}</>
+                  <Loader2 className="w-4 h-4 animate-spin mr-2" />{_copy("copy.685ecb984ac2", { defaultValue: "Deleting…" })}</>
               ) : both ? (
                 _copy('fractions.delBoth', { defaultValue: 'Delete both' })
               ) : (

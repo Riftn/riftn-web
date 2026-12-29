@@ -258,7 +258,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
   const [newMessage, setNewMessage] = useDraft(roomId ? `room:${roomId}` : null);
 
   // A saved draft of only spaces hides the placeholder and looks like an empty,
-  // unlabeled box. Start such a room empty so "Type a message..." shows.
+  // unlabeled box. Start such a room empty so "Type a message" shows.
   const whitespaceDraft = !!newMessage && !newMessage.trim();
   const draftChecked = useRef<string | null>(null);
   useEffect(() => {
@@ -376,7 +376,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
   const handleVoiceRecordingComplete = useCallback(async (blob: Blob, _duration: number) => {
     if (!isAuthenticated) { openLoginModal(); return; }
     const toastId = 'sidebarchat-voice-upload';
-    toast.loading(_copy("copy.97a0afff525e", { defaultValue: "Uploading voice note..." }), { id: toastId });
+    toast.loading(_copy("copy.97a0afff525e", { defaultValue: "Uploading voice note…" }), { id: toastId });
     try {
       const { url, duration } = await uploadLiveChatVoice(blob);
       await send('', 'audio', undefined, replyTo?.id, url, duration);
@@ -924,7 +924,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
         <div>
           <Textarea
             ref={textareaRef}
-            placeholder={_copy("copy.69518e684f06", { defaultValue: "Type a message..." })}
+            placeholder={_copy("copy.69518e684f06", { defaultValue: "Type a message" })}
             value={newMessage}
             onChange={(e) => {
               const val = e.target.value;

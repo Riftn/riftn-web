@@ -113,7 +113,7 @@ export function ImmersiveMusic({ tab, onTab, tabs, songs, videos, stations, radi
       <Sorts options={sorts} value={songs.sort} onChange={songs.onSort} label={t('music.chartOrder', { defaultValue: 'Audio chart order' })} />
       <div data-song-rows>
         {songs.isLoading ? <RowSkeletons /> : rows.length === 0 && !songQuery && songs.onRetry ? <LoadFailed onRetry={songs.onRetry} /> : rows.length === 0 ? (
-          <p data-music-none>{songsFound.isSearching ? t('explorePage.searching', { defaultValue: 'Searching...' }) : t('explorePage.noResults', { defaultValue: 'No results found' })}</p>
+          <p data-music-none>{songsFound.isSearching ? t('explorePage.searching', { defaultValue: 'Searching…' }) : t('explorePage.noResults', { defaultValue: 'No results found' })}</p>
         ) : rows.map(({ id, item, rank }) => {
           const current = id === song?.id;
           return (
@@ -213,7 +213,7 @@ function VideosTab({ videos, views, more }: { videos: Chart<MusicVideoChartSort>
       {!videos.isLoading && items.length === 0 && !query && videos.onRetry
         ? <LoadFailed onRetry={videos.onRetry} />
         : !videos.isLoading && items.length === 0
-        ? <p data-music-none>{found.isSearching ? t('explorePage.searching', { defaultValue: 'Searching...' }) : t('explorePage.noResults', { defaultValue: 'No results found' })}</p>
+        ? <p data-music-none>{found.isSearching ? t('explorePage.searching', { defaultValue: 'Searching…' }) : t('explorePage.noResults', { defaultValue: 'No results found' })}</p>
         : <div data-music-grid>
           {videos.isLoading ? Array.from({ length: 8 }, (_, i) => <VideoTileSkeleton key={i} />)
             : items.map(item => <VideoTile key={item.id} item={item} views={views(item)} />)}

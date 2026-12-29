@@ -91,7 +91,7 @@ export function RadioSection({ showFilters = false }: RadioSectionProps) {
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
           <Input
             type="search"
-            placeholder={_copy("copy.fa98312bf4cb", { defaultValue: "Search 50,000+ radio stations..." })}
+            placeholder={_copy("copy.fa98312bf4cb", { defaultValue: "Search 50,000+ radio stations" })}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-10 bg-zinc-900 border-zinc-800 rounded-xl h-11"

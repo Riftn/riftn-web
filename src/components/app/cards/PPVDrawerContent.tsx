@@ -134,7 +134,7 @@ export function PPVDrawerContent({
               {isPaying ? (
                 <>
                   <ButtonLoader />
-                  {t('drawers.paying', 'Paying...')}
+                  {t('drawers.paying', 'Paying…')}
                 </>
               ) : (
                 <TokenText text={t('drawers.payAmount', 'Pay {{amount}} {{currency}}', {

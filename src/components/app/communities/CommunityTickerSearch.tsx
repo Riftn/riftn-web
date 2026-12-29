@@ -118,7 +118,7 @@ export function CommunityTickerSearch({ onSelect, onCancel }: CommunityTickerSea
       {loading && (
         <div className="flex items-center gap-2 py-3 justify-center">
           <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
-          <span className="text-xs text-zinc-500">{_copy("copy.78c9d9f6ace0", { defaultValue: "Searching..." })}</span>
+          <span className="text-xs text-zinc-500">{_copy("copy.78c9d9f6ace0", { defaultValue: "Searching…" })}</span>
         </div>
       )}
 

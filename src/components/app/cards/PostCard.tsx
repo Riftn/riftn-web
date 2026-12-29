@@ -1006,7 +1006,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
           <div className="flex flex-col gap-3 mt-1">
             <MessageField
               className="w-full bg-white/10 rounded-xl px-4 py-3 text-white placeholder-zinc-500 text-sm outline-none focus:ring-1 focus:ring-white/20"
-              placeholder={_copy("copy.d6a2035c7300", { defaultValue: "Ask a question…" })}
+              placeholder={_copy("copy.d6a2035c7300", { defaultValue: "Ask a question" })}
               value={pollQuestion}
               onValue={setPollQuestion}
               onSend={() => undefined}

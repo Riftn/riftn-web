@@ -211,7 +211,7 @@ export function PromoteDrawer({ onClose, onLaunched, draft, budget }: {
   const picker = (label: string, className: string, where: 'art' | 'other' = 'art') => (
     <label className={className} data-busy={working === where || undefined}>
       {working === where ? <Loader2 className="size-5 animate-spin" aria-hidden /> : <ImagePlus className="size-5" aria-hidden />}
-      <span>{working === where ? t('ads.uploading', 'Uploading...') : label}</span>
+      <span>{working === where ? t('ads.uploading', 'Uploading…') : label}</span>
       <input type="file" accept="image/*,video/mp4,video/webm,video/quicktime" className="sr-only" disabled={busy}
         onChange={(event) => { if (where === 'art') setPost(false); void upload(event.target.files?.[0], where); event.target.value = ''; }} />
     </label>
@@ -320,7 +320,7 @@ export function PromoteDrawer({ onClose, onLaunched, draft, budget }: {
                   <span><b>{money(total)}</b><TokenAmount amount={formatCompact(total * TOKENS_PER_USD)} coinClassName="size-3.5" /></span>
                 </div>
                 <KitButton disabled={busy} onClick={() => void launch()}>
-                  {working === 'launch' ? t('ads.launching', 'Launching...') : t('ads.launchAd', 'Launch ad')}
+                  {working === 'launch' ? t('ads.launching', 'Launching…') : t('ads.launchAd', 'Launch ad')}
                 </KitButton>
                 <FieldError text={tried && (missing.link || missing.words || missing.other)} />
               </div>

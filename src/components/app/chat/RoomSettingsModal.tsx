@@ -129,7 +129,7 @@ export function RoomSettingsModal({ open, onOpenChange, room, onUpdated }: RoomS
               <Input
                 value={modAddress}
                 onChange={(e) => setModAddress(e.target.value)}
-                placeholder={_copy("copy.9b37f756f45a", { defaultValue: "Wallet address (0x...)" })}
+                placeholder={_copy("copy.9b37f756f45a", { defaultValue: "Wallet address (0x…)" })}
                 className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500 flex-1 text-sm"
               />
               <Button

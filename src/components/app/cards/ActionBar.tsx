@@ -32,6 +32,7 @@ import MessageSquare from "@/components/ui/cut-icons/messages";
 import Share2 from "@/components/ui/cut-icons/postshare";
 import Repeat2 from "@/components/ui/cut-icons/repost";
 import Send from "@/components/ui/cut-icons/send";
+import Stats from "@/components/ui/cut-icons/stats";
 import PublicChatIcon from "@/components/ui/cut-icons/chat";
 import { MomentAdd } from '@/components/app/stories/moment-icons';
 import { useStoriesStore } from '@/store/storiesStore';
@@ -1151,7 +1152,7 @@ export function ActionBar({
           onClick={(e) => { e.stopPropagation(); setSheetOpen(false); onSeeEngagements(); }}
           className="flex items-center gap-3 w-full p-4 text-zinc-200 hover:text-white hover:bg-white/10 rounded-xl transition-all duration-200"
         >
-          <Repeat2 className="w-5 h-5" />
+          <Stats className="w-5 h-5" />
           <span className="font-medium"><TranslationText name="copy.f5ab429b0727" fallback={"See engagements"} /></span>
         </button>
       )}

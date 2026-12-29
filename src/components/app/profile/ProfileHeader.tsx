@@ -80,6 +80,7 @@ import { formatCount } from '@/lib/format-count';
 import { usesRoundProfileAvatar } from '@/lib/theme-light';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { BadgeMuseumPanel } from './badge-panel';
+import { countWord } from '@/lib/count-word';
 
 export interface ProfileHeaderProps {
   profile: ProfileData;
@@ -453,7 +454,7 @@ export function ProfileHeader({
       className="hover:underline"
     >
       {profile.followers != null ? (
-        <><RollingCount className="font-bold text-white" value={profile.followers} format={formatCount} /><span className="text-zinc-500 ml-1">{t('profile.followers')}</span></>
+        <><RollingCount className="font-bold text-white" value={profile.followers} format={formatCount} /><span className="text-zinc-500 ml-1">{countWord(t('profile.followers'), profile.followers)}</span></>
       ) : (
         <Skeleton className="h-4 w-16 rounded bg-white/10" />
       )}
@@ -461,7 +462,7 @@ export function ProfileHeader({
   ) : (
     <div className="flex items-center">
       {profile.followers != null ? (
-        <><RollingCount className="font-bold text-white" value={profile.followers} format={formatCount} /><span className="text-zinc-500 ml-1">{t('profile.followers')}</span></>
+        <><RollingCount className="font-bold text-white" value={profile.followers} format={formatCount} /><span className="text-zinc-500 ml-1">{countWord(t('profile.followers'), profile.followers)}</span></>
       ) : (
         <Skeleton className="h-4 w-16 rounded bg-white/10" />
       )}
@@ -859,7 +860,7 @@ export function ProfileHeader({
               {media && apiProfile?.likesReceived != null && (
                 <div>
                   <span className="font-bold text-white">{formatCount(apiProfile.likesReceived)}</span>
-                  <span className="text-zinc-500 ml-1">{t('profile.tabs.likes')}</span>
+                  <span className="text-zinc-500 ml-1">{countWord(t('profile.tabs.likes'), apiProfile.likesReceived)}</span>
                 </div>
               )}
               {showDetails && <TotalReachPill wallet={apiProfile?.walletAddress ?? profile.walletAddress} followers={profile.followers} customs={profile.customs} />}

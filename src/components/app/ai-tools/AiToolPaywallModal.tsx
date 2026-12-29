@@ -238,10 +238,10 @@ export function AiToolPaywallModal({
           >
             {isPaying ? (
               <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />{_copy("copy.6f1c75a574dc", { defaultValue: "Paying..." })}</>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />{_copy("copy.6f1c75a574dc", { defaultValue: "Paying…" })}</>
             ) : isProcessing ? (
               <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />{_copy("copy.f40a853e58a1", { defaultValue: "Processing..." })}</>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />{_copy("copy.f40a853e58a1", { defaultValue: "Processing…" })}</>
             ) : needsTokens ? (
               t('coinPay.open', { defaultValue: 'Pay with another coin' })
             ) : (

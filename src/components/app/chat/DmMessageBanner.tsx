@@ -345,7 +345,7 @@ function AccountBanner({ walletAddress }: { walletAddress: string }) {
                   rows={1}
                   maxLength={5000}
                   disabled={sendState === 'sending'}
-                  placeholder={t('quickReply.placeholder', { defaultValue: 'Write a reply…' })}
+                  placeholder={t('quickReply.placeholder', { defaultValue: 'Write a reply' })}
                   className="max-h-28 min-h-10 flex-1 resize-none rounded-xl border border-white/10 bg-white/[0.06] px-3 py-2 text-base leading-5 text-white outline-none placeholder:text-white/50"
                 />
                 <button

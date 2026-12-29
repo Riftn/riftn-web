@@ -2000,7 +2000,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     toast.info(
       trigger === 'user'
-        ? _translateCopy("copy.08a41a32cf73", { defaultValue: "Sign the message in your wallet..." })
+        ? _translateCopy("copy.08a41a32cf73", { defaultValue: "Sign the message in your wallet…" })
         : _translateCopy("copy.ee59b75ed2c7", { defaultValue: "Your session expired. Approve the signature in your wallet to stay signed in." }),
     );
 
@@ -2695,7 +2695,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const meta = await getSupabaseAuthMeta();
     const supabaseToken = await getSupabaseAccessToken();
-    toast.loading(i18n.t('toasts.signing_in', 'Signing in...'), { id: toastId });
+    toast.loading(i18n.t('toasts.signing_in', 'Signing in…'), { id: toastId });
     await moveAccountToThisWallet(address, signingProvider, BASE_CHAIN_ID);
     const renewLogin = async () => {
       const proof = await signWithProvider(signingProvider, flow);
@@ -3647,7 +3647,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const target = listProfiles().find((p) => p.id === id);
     const targetName = target?.username ? `@${target.username}` : (target?.name || '');
     toast.loading(
-      _translateCopy("copy.4b9b7fd3545c", { defaultValue: "Switching to {{value1}}...", value1: targetName || 'account' }),
+      _translateCopy("copy.4b9b7fd3545c", { defaultValue: "Switching to {{value1}}…", value1: targetName || 'account' }),
       { id: PROFILE_SWITCH_TOAST_ID, duration: Infinity },
     );
     try {

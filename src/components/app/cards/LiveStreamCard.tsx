@@ -3691,7 +3691,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 trailing: giftMessage ? <CharCount length={giftMessage.length} max={MAX_TTS_CHARS} className="text-xs text-white/45" /> : null,
               }}
               pay={{
-                busyLabel: t('tip.sending', 'Sending...'),
+                busyLabel: t('tip.sending', 'Sending…'),
                 disabled: !(Number(giftAmount) > 0),
                 onClick: handleSendGift,
                 label: Number(giftAmount) > 0

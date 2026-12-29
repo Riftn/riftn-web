@@ -88,7 +88,7 @@ export default function TopUpAndCreate({ open, onClose, cost, held, job, onFunde
       <strong>{amount(held + pack - cost)} <DhbCoin /></strong>
     </div>
     <button type="button" className="token-dial-buy" disabled={busy} onClick={pay.buy}>
-      {busy ? <Loader2 className="mx-auto size-5 animate-spin" aria-label={t('copy.6f1c75a574dc', { defaultValue: 'Paying...' })} />
+      {busy ? <Loader2 className="mx-auto size-5 animate-spin" aria-label={t('copy.6f1c75a574dc', { defaultValue: 'Paying…' })} />
         : t('topUp.add', { defaultValue: 'Add {{amount}} for {{price}} and create', amount: pack.toLocaleString(), price: packUsd(pack) })}
     </button>
     <button type="button" className="top-up-link mt-1" disabled={busy} onClick={() => setPayGap(true)}>

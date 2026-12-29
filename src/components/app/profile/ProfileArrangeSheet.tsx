@@ -171,7 +171,7 @@ export function ProfileArrangeSheet({ open, onOpenChange, address, hasCustomOrde
   const body = (
     <>
       <div data-vaul-no-drag className="pa-scroll">
-        {state === 'loading' && <PageRowsLoading rows={5} label={t('common.loading', 'Loading...')} className="py-3" />}
+        {state === 'loading' && <PageRowsLoading rows={5} label={t('common.loading', 'Loading…')} className="py-3" />}
         {state === 'failed' && <LoadFailed onRetry={() => setAttempt((n) => n + 1)} />}
         {state === 'ready' && rows.length === 0 && <p className="pa-note">{t('profile.arrange.empty', 'Nothing to arrange yet. Post something first.')}</p>}
         {state === 'ready' && rows.length > 0 && (
@@ -211,7 +211,7 @@ export function ProfileArrangeSheet({ open, onOpenChange, address, hasCustomOrde
           disabled={saving || state !== 'ready' || rows.length === 0}
           onClick={() => finish(rows.map((r) => r.tokenId))}
         >
-          {saving ? t('profile.arrange.saving', 'Saving...') : t('profile.arrange.save', 'Save order')}
+          {saving ? t('profile.arrange.saving', 'Saving…') : t('profile.arrange.save', 'Save order')}
         </KitButton>
       </div>
     </>

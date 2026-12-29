@@ -191,7 +191,7 @@ export function BadgeOrderSheet({ open, onOpenChange, address, username, badgeUr
   const body = (
     <>
       <div data-vaul-no-drag className="bo-scroll">
-        {!customs && <PageRowsLoading rows={5} label={t('common.loading', 'Loading...')} className="py-3" />}
+        {!customs && <PageRowsLoading rows={5} label={t('common.loading', 'Loading…')} className="py-3" />}
         {customs && empty && <p className="bo-note">{t('badgeOrder.empty', 'No badges by your name yet.')}</p>}
         {customs && !empty && (
           <>

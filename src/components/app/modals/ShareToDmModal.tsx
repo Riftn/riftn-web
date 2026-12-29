@@ -340,7 +340,7 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
               type="search"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder={_copy("copy.73913e8faf3f", { defaultValue: "Search people…" })}
+              placeholder={_copy("copy.73913e8faf3f", { defaultValue: "Search people" })}
               className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-zinc-600 rounded-xl"
             />
           </div>

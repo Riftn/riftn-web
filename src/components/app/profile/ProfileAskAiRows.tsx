@@ -134,7 +134,7 @@ export function ProfileAskAiRows({ profile, isFollowing, onBack, onClose, onAsk 
           value={question}
           onValue={setQuestion}
           onSend={submit}
-          placeholder={t('profileAskAi.placeholder', { handle, defaultValue: 'Ask anything about {{handle}}…' })}
+          placeholder={t('profileAskAi.placeholder', { handle, defaultValue: 'Ask anything about {{handle}}' })}
           className="flex-1 min-w-0 bg-transparent text-sm text-white placeholder:text-white/40 outline-none py-1.5 max-md:leading-6 md:self-center"
           enterKeyHint="send"
         />

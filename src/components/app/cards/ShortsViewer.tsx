@@ -3266,7 +3266,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                           tokenId={currentShort.id}
                           onClose={() => setShowComments(false)}
                           initialTab={commentsInitialTab}
-                          placeholder={t('comments.shortsPlaceholder', 'Say something...')}
+                          placeholder={t('comments.shortsPlaceholder', 'Say something…')}
                           embedded
                         />
                       </Suspense>
@@ -3390,7 +3390,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                         tokenId={currentShort.id}
                         onClose={() => setShowComments(false)}
                         initialTab={commentsInitialTab}
-                        placeholder={t('comments.shortsPlaceholder', 'Say something...')}
+                        placeholder={t('comments.shortsPlaceholder', 'Say something…')}
                       />
                     </Suspense>
                   ) : (
@@ -3427,7 +3427,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                       <Suspense fallback={<CommentsLoading />}>
                         <CommentsSection key={currentShort.id} tokenId={currentShort.id}
                           onClose={() => setShowComments(false)} initialTab={commentsInitialTab}
-                          placeholder={t('comments.shortsPlaceholder', 'Say something...')} embedded />
+                          placeholder={t('comments.shortsPlaceholder', 'Say something…')} embedded />
                       </Suspense>
                     </div>
                   </motion.section>
@@ -3521,7 +3521,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                     tokenId={currentShort.id}
                     onClose={() => {}}
                     initialTab={commentsInitialTab}
-                    placeholder={t('comments.shortsPlaceholder', 'Say something...')}
+                    placeholder={t('comments.shortsPlaceholder', 'Say something…')}
                     embedded
                   />
                 </Suspense>

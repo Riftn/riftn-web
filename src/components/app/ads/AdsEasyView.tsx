@@ -15,6 +15,7 @@ import { abPair, adTotals, daysLeft, sinceDay } from '@/lib/ads/manager';
 import type { PromoteDraft } from '@/components/app/ads/PromoteDrawer';
 import { AD_CPM_USD, CAMPAIGN_STATUS_LABELS, formatCompact, type AdCampaign } from '@/lib/ads/povr';
 import type { AdsData } from '@/lib/ads/use-ads-data';
+import { countWord } from '@/lib/count-word';
 import './ads-manager.css';
 
 const ORDER: AdCampaign['status'][] = ['active', 'pending_review', 'draft', 'paused', 'rejected', 'completed'];
@@ -83,7 +84,7 @@ export function AdsEasyView({ data, onOpen, onPromote }: { data: AdsData; onOpen
               <span className="show-tile-words">
                 <span className="show-name">{campaign.name}</span>
                 <span className="show-muted">
-                  {formatCompact(views)} {t('ads.viewsWord', 'views')}{left !== null && `, ${t('ads.daysLeft', { count: left, defaultValue: '{{count}} days left' })}`}
+                  {formatCompact(views)} {countWord(t('ads.viewsWord', 'views'), views)}{left !== null && `, ${t('ads.daysLeft', { count: left, defaultValue: '{{count}} days left' })}`}
                 </span>
                 {campaign.status === 'draft' && <span className="show-muted">{t('ads.draftNext', 'Tap to finish and pay')}</span>}
                 {campaign.status === 'rejected' && campaign.review_note && <span className="show-muted">{campaign.review_note}</span>}

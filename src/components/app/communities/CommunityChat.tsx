@@ -1098,7 +1098,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   const handleVoiceRecordingComplete = useCallback(async (blob: Blob, _duration: number) => {
     if (!isAuthenticated) { openLoginModal(); return; }
     const toastId = 'community-voice-upload';
-    toast.loading(_copy("copy.97a0afff525e", { defaultValue: "Uploading voice note..." }), { id: toastId });
+    toast.loading(_copy("copy.97a0afff525e", { defaultValue: "Uploading voice note…" }), { id: toastId });
     try {
       const token = getAuthToken();
       const file = voiceRecordingFile(blob);
@@ -1145,7 +1145,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
   const handleVideoNote = useCallback(async (file: File) => {
     if (!isAuthenticated) { openLoginModal(); return; }
     const toastId = 'community-video-note-upload';
-    toast.loading(_copy('dm.videoNoteSending', { defaultValue: 'Sending video note...' }), { id: toastId });
+    toast.loading(_copy('dm.videoNoteSending', { defaultValue: 'Sending video note…' }), { id: toastId });
     try {
       const token = getAuthToken();
       const formData = new FormData();
@@ -1961,7 +1961,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                 {newMessage.length > CHAT_LIMIT * 0.8 && <span className="pointer-events-none absolute top-1 right-0 text-[11px] text-zinc-400 z-10">{newMessage.length}/{CHAT_LIMIT}</span>}
               <ChatLinkTextarea
                 ref={textareaRef}
-                placeholder={_copy("copy.8cbff9ea966c", { defaultValue: "Type here..." })}
+                placeholder={_copy("copy.8cbff9ea966c", { defaultValue: "Type here" })}
                 value={newMessage}
                 onChange={(e) => {
                   const val = e.target.value;

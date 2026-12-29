@@ -23,6 +23,7 @@ import { formatCount as formatShortCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
 import { followCountsHidden } from '@/lib/follow-counts';
 import { AuthContext } from '@/contexts/AuthContext';
+import { countWord } from '@/lib/count-word';
 interface ProfileLinkEmbedProps {
   username: string;
   /** A copied playlist link cards as that playlist (name, cover, posts). */
@@ -142,7 +143,7 @@ export function ProfileLinkEmbed({ username, playlistId, fallback = null }: Prof
         {showCount && (
         <div className="flex items-center gap-1.5 mt-1">
           <span className="text-xs text-zinc-500">
-            <span className="font-semibold text-zinc-300">{formatCount(followers)}</span>{_copy("copy.734016725161", { defaultValue: " Followers" })}</span>
+            <span className="font-semibold text-zinc-300">{formatCount(followers)}</span>{countWord(_copy("copy.734016725161", { defaultValue: " Followers" }), followers)}</span>
         </div>
         )}
       </div>

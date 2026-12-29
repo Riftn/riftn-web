@@ -203,7 +203,7 @@ export function MusicConfirmDialog({ open, onOpenChange, userPrompt, sourceLyric
               >
                 {isGeneratingLyrics ? (
                   <span className="flex items-center gap-1.5">
-                    <span className="inline-block w-3 h-3 border-2 border-white/30 border-t-white/80 rounded-full animate-spin" />{_copy("copy.8343b1273ba1", { defaultValue: "Writing..." })}</span>
+                    <span className="inline-block w-3 h-3 border-2 border-white/30 border-t-white/80 rounded-full animate-spin" />{_copy("copy.8343b1273ba1", { defaultValue: "Writing…" })}</span>
                 ) : (
                   _copy("copy.98b4adfad956", { defaultValue: "Enhance lyrics" })
                 )}

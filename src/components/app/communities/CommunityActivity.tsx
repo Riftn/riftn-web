@@ -156,7 +156,7 @@ export function CommunityActivity({ community, notifications }: CommunityActivit
             type="search"
             value={query}
             onChange={(e) => { setQuery(e.target.value); setVisible(PAGE_SIZE); }}
-            placeholder={t('communities.activitySearch', 'Search activity...')}
+            placeholder={t('communities.activitySearch', 'Search activity')}
             className="pl-9 h-9 bg-white/[0.04] border-white/10 text-sm rounded-xl"
           />
         </div>

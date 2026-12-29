@@ -337,6 +337,7 @@ import { OwnAiKeysSetting } from '@/components/app/settings/OwnAiKeysSetting';
 import { formatCount } from '@/lib/format-count';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
+import { countWord } from '@/lib/count-word';
 /** `initialTab` opens a tab directly (the full-screen chat opens Messages). */
 export default function SettingsPage({ initialTab }: { initialTab?: string } = {}) {
   const { t: _copy } = _useCopy();
@@ -1271,7 +1272,7 @@ function ProfileSettings() {
             {isCheckingUsername && (
               <>
                 <Loader2 className="w-3 h-3 text-zinc-400 animate-spin" />
-                <span className="text-zinc-400 text-xs">{_copy("copy.2e5f79bb94a8", { defaultValue: "Checking..." })}</span>
+                <span className="text-zinc-400 text-xs">{_copy("copy.2e5f79bb94a8", { defaultValue: "Checking…" })}</span>
               </>
             )}
             {!isCheckingUsername && usernameAvailable === true && username !== originalValues.username && (
@@ -2470,7 +2471,7 @@ function BlockedUsersSection() {
       <h3 className={SETTINGS_HEADING_CLASS}>
         <Ban className="size-4" />{_copy("copy.34e1447eb1e2", { defaultValue: "Blocked users" })}</h3>
       {isLoading ? (
-        <PageRowsLoading rows={3} label={_copy("copy.47d2a515ef2f", { defaultValue: "Loading..." })} className="py-3" />
+        <PageRowsLoading rows={3} label={_copy("copy.47d2a515ef2f", { defaultValue: "Loading…" })} className="py-3" />
       ) : isError && !blockData ? (
         <LoadFailed onRetry={refetch} />
       ) : items.length === 0 ? (
@@ -2511,7 +2512,7 @@ function BlockedUsersSection() {
             </div>
           ))}
           {blockData && blockData.total > items.length && (
-            <p className="text-zinc-500 text-xs text-center pt-2">{_copy("copy.7282e1fbb2c6", { defaultValue: "Showing " })}{items.length}{_copy("copy.a4282e4b2298", { defaultValue: " of " })}{blockData.total}{_copy("copy.87d3d0e14422", { defaultValue: " blocked users" })}</p>
+            <p className="text-zinc-500 text-xs text-center pt-2">{_copy("copy.7282e1fbb2c6", { defaultValue: "Showing " })}{items.length}{_copy("copy.a4282e4b2298", { defaultValue: " of " })}{blockData.total}{countWord(_copy("copy.87d3d0e14422", { defaultValue: " blocked users" }), blockData.total)}</p>
           )}
         </div>
       )}

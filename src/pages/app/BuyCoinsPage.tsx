@@ -746,7 +746,7 @@ function BuyCoinsCheckout() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
             <Input
               type="text"
-              placeholder={_copy("copy.df4e1d945ceb", { defaultValue: "Search wallet address..." })}
+              placeholder={_copy("copy.df4e1d945ceb", { defaultValue: "Search wallet address" })}
               value={txSearch}
               onChange={(e) => setTxSearch(e.target.value)}
               className="pl-9 bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500 rounded-xl h-9 text-sm"

@@ -317,7 +317,7 @@ export function ReportModal({
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin mr-2" />{_copy("copy.64115d5b9c79", { defaultValue: "Submitting..." })}</>
+                  <Loader2 className="w-4 h-4 animate-spin mr-2" />{_copy("copy.64115d5b9c79", { defaultValue: "Submitting…" })}</>
               ) : (
                 _copy("copy.e7e72948c5d5", { defaultValue: "Submit report" })
               )}

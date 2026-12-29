@@ -1255,7 +1255,7 @@ export function PostAccessToggles({
                     setCategorySearch.complete(categorySearch, '');
                   }
                 }}
-                placeholder={_copy("copy.8a800ebbdaca", { defaultValue: "Search categories..." })}
+                placeholder={_copy("copy.8a800ebbdaca", { defaultValue: "Search categories" })}
                 className={cn(inputClass, "pl-10")}
                 autoFocus
               />

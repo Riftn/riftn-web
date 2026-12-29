@@ -465,9 +465,9 @@ export function PostActionBar({
                 {mintAwaitingWallet
                   ? _copy("copy.d978a5522ce4", { defaultValue: "Confirming" })
                   : (uploadProgress ?? 0) < 60
-                    ? _copy("copy.72cb29c90ccd", { defaultValue: "Uploading..." })
+                    ? _copy("copy.72cb29c90ccd", { defaultValue: "Uploading…" })
                     : (uploadProgress ?? 0) < 100
-                      ? _copy("copy.5f51143bee08", { defaultValue: "Publishing..." })
+                      ? _copy("copy.5f51143bee08", { defaultValue: "Publishing…" })
                       : _copy("copy.b4e19ee2ae63", { defaultValue: "Done" })}
               </span>
               <span className="text-xs text-white/60 tabular-nums">{uploadProgress ?? 0}%</span>
@@ -1036,7 +1036,7 @@ export function PostActionBar({
           className="flex shrink-0 items-center gap-1.5 rounded-xl p-2 text-xs font-medium text-white transition-colors hover:bg-white/10 disabled:opacity-50"
         >
           {isEnhancing ? <Loader2 className="w-5 h-5 animate-spin" /> : <Sparkles className="w-5 h-5" />}
-          {!isLive && <span className="hidden sm:inline">{isEnhancing ? _copy("copy.4a158b0341fe", { defaultValue: "Enhancing..." }) : 'AI'}</span>}
+          {!isLive && <span className="hidden sm:inline">{isEnhancing ? _copy("copy.4a158b0341fe", { defaultValue: "Enhancing…" }) : 'AI'}</span>}
         </button>
         
         {enhanceDrawer}

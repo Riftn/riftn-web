@@ -192,7 +192,7 @@ export function useTipPayment({
 
         await switchChain(tipChainId);
 
-        toast.loading(_copy("copy.b278b8ea1c8c", { defaultValue: "Sending tip..." }), { id: 'tip-payment' });
+        toast.loading(_copy("copy.b278b8ea1c8c", { defaultValue: "Sending tip…" }), { id: 'tip-payment' });
 
         // A comment tip goes to the comment's author, never into a remix split.
         const remix = commentId ? null : await remixShareFor(tokenId, creatorAddress, walletAddress);
