@@ -365,15 +365,11 @@
   "streamPage": {
     "eyebrow": "//UNTUK_PENYIAR",
     "faq": {
-      "a1": "Ya. Riftn bebas untuk menyertai dan bebas untuk menyiarkan, dan mencetak strim dalam rantaian adalah pilihan. Mengimport saluran dibayar, dan harganya ditunjukkan sebelum anda membayar.",
       "a2": "Tidak. Teruskan penstriman di mana khalayak anda berada hari ini dan bina Riftn di sampingnya. Siaran silang daripada penggubah Riftn supaya setiap platform yang anda gunakan mendapat mata kembali kepada khalayak yang anda miliki.",
       "a3": "Ya. Pilih OBS apabila anda bersiaran langsung dan Riftn memberi anda kunci strim kekal untuk OBS, Streamlabs atau mana-mana pengekod RTMP. Anda juga boleh bersiaran langsung terus dari telefon, pelayar atau kad tangkap anda.",
-      "a4": "Tonton memberikan tip dan menghantar hadiah semasa siaran anda, dan mereka akan diselesaikan dalam bentuk Riftn token secara langsung ke dompet anda. Pengunggahan juga boleh percuma, bayar-per-tontonan atau dikunci dengan token.",
       "a5": "Buka halaman gabungan untuk mendapatkan pautan anda. Sesiapa sahaja yang menyertainya dikaitkan dengan anda, dan anda mendapat 20% daripada aktiviti mereka serta 5% berulang daripada orang yang mereka jemput, dibayar dalam token Riftn.",
-      "q1": "Ya, Riftn mempunyai pilihan pembayaran yang berbeza, tetapi ada juga pilihan percuma untuk menggunakan platform tersebut.",
       "q2": "Adakah saya perlu menghentikan penstriman di TikTok atau Twitch?",
       "q3": "Bolehkah saya menstrim dengan OBS?",
-      "q4": "Bagaimana saya mendapat bayaran?",
       "q5": "Bagaimana pautan jemputan saya berfungsi?"
     },
     "faqTitle": "Soalan lazim",
@@ -389,7 +385,6 @@
       "value3": "Sub-200ms"
     },
     "reasons": {
-      "body1": "Penonton memberi tip dan menghantar hadiah semasa anda bersiaran langsung, dengan animasi hadiah bertingkat dan mesej tip dibaca dengan kuat di strim. Tip menyelesaikan rantaian dalam token Riftn dan mendarat terus di dompet anda dan bukannya dipotong dalam perjalanan.",
       "body2": "Pengikut anda bukan satu baris dalam pangkalan data orang lain. Strim dan muat naik boleh dicetak pada rantai ke dompet anda, suapan adalah kronologi, dan kodnya adalah sumber terbuka, jadi tiada siapa yang menulis semula peraturan secara senyap-senyap.",
       "body3": "Pautan jemputan anda membayar anda 20% daripada aktiviti semua orang yang menyertainya, ditambah 5% berulang daripada orang yang mereka jemput, dibayar dalam token Riftn.",
       "body4": "Hoskan audio secara langsung Peringkat untuk soalan, kolab dan parti menonton. Umumkan lebih awal dengan kad yang boleh dikongsi oleh khalayak anda, dan dengar semula yang dirakam.",
@@ -402,7 +397,6 @@
       "title5": "Siarkan di mana-mana sekali gus",
       "title6": "Bawa saluran anda bersama anda"
     },
-    "seoDescription": "Siar langsung di Riftn: tip on-chain yang tiba di dompet anda, penonton yang anda miliki, mengongsi ke platform lain dalam satu langkah, dan 20% daripada setiap orang yang anda undang.",
     "seoTitle": "Siar di Riftn: Siaran Langsung untuk Pencipta TikTok & Twitch",
     "startStreaming": "Mulakan siaran",
     "whyTitle": "Mengapa siar di Riftn?"
@@ -1428,7 +1422,6 @@
     "ensLink": "Pautan",
     "ensExpires": "Ini akan luput dalam masa 15 minit. Semak nama sekali lagi untuk mendapatkan yang baharu.",
     "exportPkCopy": "Sila salin kunci rahsia",
-    "messageFee": "Bayaran pesanan",
     "searchPlaceholder": "Cari tetapan",
     "noSearchResults": "Tiada tetapan yang sesuai",
     "ensSection": "ENS",
@@ -1440,7 +1433,6 @@
     "deleteAccountData": "Hapus akaun atau data",
     "deleteAccountDataDesc": "Minta penghapusan akaun atau data anda",
     "doNotDisturb": "Jangan ganggu",
-    "doNotDisturbDesc": "Bisu semua notifikasi pesanan",
     "walletUnlockInterval": "Prompt pembuka dompet",
     "walletUnlockIntervalDesc": "Berapa lama dompet anda terbuka untuk memuat, menebus, dan mentransfer sebelum kami meminta kata laluan anda semula. Tahan pemulihan; keluar log selalu mengunci.",
     "walletUnlockNever": "Tidak pernah (hingga anda keluar log)",
@@ -2886,7 +2878,6 @@
     "connectorUrlHelp": "Tambah ini sebagai penyambung MCP tersuai dalam Claude atau ChatGPT. Ia mengesahkan sebagai ejen ini, jadi anggap seperti kunci API.",
     "agentWallet": "Dompet ejen (Base)",
     "walletCopied": "Alamat dompet disalin",
-    "agentWalletHelp": "Hantar sedikit ETH di rangkaian Base ke sini sebelum ejen menyiarkan — penerbitan akan mint atas rantai dan ejen membayar gasnya sendiri. Komen, undi dan ikut tidak memerlukan gas.",
     "keyHidden": "Tersembunyi. Sahkan bahawa ini anda untuk melihat kunci ini.",
     "revealKey": "Tunjukkan kunci",
     "revealSignIn": "Log masuk semula untuk melihat kunci ini",
@@ -3788,13 +3779,11 @@
     "trendingBoosts": "Rangsangan sohor kini — kandungan anda berada di kedudukan lebih tinggi",
     "timelineExposure": "Pendedahan garis masa — lebih keterlihatan dalam suapan",
     "increasedLimits": "Had Dinaikkan & Ciri Lebih Baik",
-    "increasedLimitsDesc": "Peringkat deposit lebih tinggi membuka had transaksi lebih besar, sokongan keutamaan, ciri eksklusif dan kuasa undian tadbir urus yang lebih kuat.",
     "earlyAccess": "Akses Awal kepada Ciri",
     "earlyAccessDesc": "Jadilah yang pertama mencuba ciri platform baharu sebelum dilancarkan kepada semua orang. Pendeposit mendapat akses keutamaan kepada keluaran beta dan alatan akan datang.",
     "enhancedExperience": "Pengalaman Dipertingkat",
     "enhancedExperienceDesc": "Nikmati pengalaman premium dengan had muat naik lebih tinggi dan penyesuaian UI eksklusif.",
     "airdrops": "Airdrop",
-    "airdropsDesc": "Pendeposit layak menerima airdrop token eksklusif dan pengagihan ganjaran bonus. Semakin banyak anda deposit, semakin banyak yang anda terima.",
     "justNow": "sebentar tadi",
     "minutesAgo": "{{count}}m lalu",
     "hoursAgo": "{{count}}j lalu",
@@ -4456,7 +4445,6 @@
       "flareCooldown": "Anda boleh menghantar satu Signal Flare setiap 24 jam"
     },
     "title": "SuperPowers",
-    "intro": "Lencana membeli lebih daripada sekadar hiasan di sebelah nama anda. Setiap dua minggu ia memberikan boost — setiap satu meletakkan siaran di slot atas suapan utama. Tiga belas peringkat, tiga belas kuasa, satu pembukaan setiap anak tangga.",
     "boost": "Boost",
     "shareOfVoice": "Slot boost berputar. Apabila beberapa boost berjalan serentak, penonton diberikan satu mengikut pemberat peringkat lencana — peringkat lebih tinggi ditunjukkan lebih kerap, dan semua orang mendapat tempoh yang diberikan kepada mereka.",
     "needBadge": "SuperPowers memerlukan lencana pertaruhan. Pertaruhkan token Riftn untuk membukanya.",
@@ -8005,7 +7993,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Keahlian Premium",
-    "seoDescription": "Tanpa iklan, buka pemutaran latar belakang, tema tersuai, wawasan profil dan AI lagi. Extra $4.99/bln, Keluarga $11.99/bln, Extra Besar $50/bln dengan pulangan token 100% untuk 50 pertama.",
     "connectWalletToSubscribe": "Sambungkan dompet anda untuk melanggan",
     "bestValue": "Nilai terbaik",
     "openApp": "Buka apl →",
@@ -11700,7 +11687,7 @@
     "intro": "Setiap peringkat memerlukan jumlah tetap dalam dolar. Angka token di sebelahnya ialah kos tersebut pada harga rujukan $0.001 — aplikasi meminta angka tersebut diskalakan kepada harga langsung, dan tidak pernah lebih daripadanya, jadi harga yang jatuh tidak boleh menaikkan bar atau mengambil semula lencana yang telah anda peroleh."
   },
   "postingAllowance": {
-    "footnote": "Peringkat lencana ialah token Riftn anda yang dipegang ditambah yang dipertaruhkan pada Rantaian BNB dan Base — baki yang sama yang digunakan untuk menarik lencana anda. Tangga harga dalam dolar, jadi angka token di atas ialah kos setiap peringkat pada harga jualan $0.001 dan keperluan berkurangan apabila harga token meningkat; lencana yang telah anda peroleh tidak pernah diambil semula oleh harga. Lencana yang dipinjamkan kepada anda oleh penaung dipaparkan pada profil anda tetapi tidak meningkatkan elaun posting anda — itu datang daripada apa yang anda pegang sendiri. Elaun ditetapkan semula pada 00:00 UTC, dan gigabait di sini ialah 1,024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Siaran ini disiarkan secara langsung di profil anda dan dalam Mengikuti, tetapi ia tidak akan muncul dalam suapan Utama. Pegang lebih banyak token Riftn untuk membuka lencana yang lebih tinggi dan capaian suapan Utama harian yang lebih banyak.",
@@ -12070,20 +12057,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Had Siaran Harian Anda",
-        "intro": "Penyiarannya percuma setiap hari sehingga had yang berskala dengan lencana pegangan anda. Semua orang bermula dengan sepuluh siaran teks dan satu gigabait video, imej dan audio setiap hari. Melebihi salah satu daripadanya dan sepanjang hari itu akan dibayar dalam token Riftn — hanya pada bahagian yang melebihi.",
         "steps": {
-          "1": "Siarkan seperti biasa. Dalam had tiada apa yang dikenakan dan tiada apa yang diminta daripada anda.",
-          "2": "Siaran teks dan media adalah kolam yang berasingan, jadi hari yang dihabiskan untuk memuat naik video masih meninggalkan sepuluh siaran teks percuma.",
-          "4": "Siaran diterbitkan sama seperti di dalam had — penerbitan tidak pernah menunggu pembayaran.",
-          "5": "Kemudian anda meluluskan satu pemindahan untuk siaran itu sahaja, diselesaikan pada sama ada Base atau BNB Chain yang memegang token Riftn yang mencukupi.",
-          "6": "Kedua-dua kolam ditetapkan semula pada tengah malam UTC."
+          
         },
         "tips": {
-          "1": "Lebihan adalah pro-rata: 200 MB melebihi had anda berharga 200 MB, bukan satu gigabait penuh.",
-          "2": "Siaran semula, ulasan, reaksi, petua dan mesej tidak dikenakan bayaran dan tidak pernah menyentuh had.",
-          "3": "Tolak pembayaran dan siaran itu kekal — jumlah itu hanya menyekat siaran berbayar anda yang seterusnya sehingga ia diselesaikan. Had percuma esok sentiasa milik anda.",
-          "4": "Lencana pegangan meningkatkan had percuma dan menurunkan harga apa-apa yang melebihi had itu."
+          
         }
       },
       "reactions-and-safety": {
@@ -13526,7 +13504,6 @@
     "6d4890f47d49": "Salin @{{value1}}",
     "6d5c9edde482": "Tawaran diterima — @{{value1}} dipegang untuk mereka sehingga mereka membayar",
     "6d8a60ec4ad9": "Tips disahkan dalam rantaian tetapi gagal disimpan. Hubungi sokongan dengan tx: {{value1}}...",
-    "6e0921c6c48a": "Larang pengguna",
     "6e154f84f8e5": "Adakah anda bersetuju jika kami berkongsi nama dan jawapan anda di atas dalam bahan promosi, tweet, dsb? Tiada tekanan jika tidak.",
     "6e49e65081b2": "Thailand",
     "6e540fa3b850_one": "{{count}} bahasa",
@@ -15045,7 +15022,6 @@
     "80d298c9f240": "Aset",
     "454d03911271": "Alamat penerima",
     "9e6d88cbe11c": "0x… atau alamat Solana",
-    "b8cfe281c012": "Spend yang diterima telah ditambahkan ke dalam senarai untuk verifikasi manual DAO atau pelaksanaan multisig. Proposal ini tidak akan menggerakkan dana sendiri.",
     "2e9242e6ef08": "Bayar tawaran yang diterima",
     "455d86c3047b": "Nilai yang disepakati",
     "21f4c696f93f": "untuk ",
@@ -15728,7 +15704,6 @@
     "c80b0b85e6aa": "Aplikasi Streaming Berpusatkan Terbaik",
     "f16b04db6570": "Panduan · Dikemaskini September 2026",
     "181e94e04115": "Aplikasi Streaming Berpusatkan Terbaik pada 2026",
-    "16e0c145ae0e": "Enam aplikasi streaming berpusatkan dan Web3 yang boleh anda tonton — dibandingkan pada penonton, monetisasi dan apa yang anda benar-benar miliki. Tiada infrastruktur protokol yang memanjangkan senarai, dan tiada yang telah ditutup.",
     "3667f1577d37": "Pertama, perkara yang paling banyak senarai salah",
     "c8b9101006aa": "Cari streaming berpusatkan dan hampir setiap hasil akan membuka dengan",
     "e5828dae4735": "Theta",
@@ -17139,7 +17114,6 @@
     "cbc7e1eaa8b3": "Lelang lebih daripada 20 minit",
     "64ca35bb5f4f": "Media tahan penapisan untuk",
     "68f6e3b28a32": "generasi akan datang",
-    "00d9b35a823e": "Mengewangkan serta-merta, tidak pernah disingkirkan, menyimpan sehingga 99% daripada pendapatan dan mencipta bebas daripada penapisan atau manipulasi platform.",
     "06d287d1588b": "Tiada berat sebelah atau",
     "64cfc8b92063": "pihak berkuasa berpusat",
     "753adbd945cf": "Engkau akan memiliki segalanya",
@@ -18694,7 +18668,6 @@
     "reactingTo": "Memberi reaksi kepada",
     "count_one": "{{count}} reaksi",
     "count_other": "{{count}} reaksi",
-    "allow": "Benarkan reaksi",
     "pageDescription": "Tonton pencipta memberi reaksi kepada “{{title}}” oleh {{creator}} di Riftn, dirakam dan secara langsung.",
     "empty": "Belum ada reaksi.",
     "wasLive": "Pernah siaran langsung",

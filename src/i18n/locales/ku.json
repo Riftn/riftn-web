@@ -1484,15 +1484,11 @@
   "streamPage": {
     "eyebrow": "//JI_BO_WEŞANGERAN",
     "faq": {
-      "a1": "Erê. Tevlîbûna Riftn û weşandin belaş in, û mintkirina weşanekê li ser zincîrê vebijarkî ye. Têxistina kanalekê bi pere ye, û bihayê wê berî ku tu bidî tê nîşandan.",
       "a2": "Na. Li cihê ku temaşevanên te îro lê ne weşanê bidomîne û li kêleka wê li ser Riftn ava bike. Ji edîtora Riftn li ser çend platforman bi hev re biweşîne, da ku her platforma ku tu niha bi kar tînî mirovan bişîne ba temaşevanên ku yên te bi xwe ne.",
       "a3": "Erê. Dema ku tu zindî dibî OBS hilbijêre û Riftn ji bo OBS, Streamlabs an her kodkerê RTMP mifteyeke weşanê ya daîmî dide te. Tu dikarî rasterast ji telefona xwe, geroka xwe an karta girtinê jî zindî bibî.",
-      "a4": "Temaşevan di dema weşana te de bexşîş û diyariyan dişînin, û ew li ser zincîrê bi tokenên Riftn rasterast dikevin berîka te. Barkirin dikarin belaş, bi pere ji bo her temaşekirinê an jî bi tokenê girtî bin.",
       "a5": "Rûpela hevkariyê veke da ku girêdana xwe bistînî. Her kesê ku bi rêya wê tevlî dibe bi te ve tê girêdan, û tu 20% ji çalakiya wan û 5% ya domdar ji kesên ku ew vedixwînin qezenc dikî, bi tokenên Riftn tê dayîn.",
-      "q1": "Gelo weşan li ser Riftn belaş e?",
       "q2": "Gelo divê ez dev ji weşana li ser TikTok an Twitch berdim?",
       "q3": "Ez dikarim bi OBS weşanê bikim?",
-      "q4": "Ez çawa pere distînim?",
       "q5": "Girêdana min a vexwendinê çawa dixebite?"
     },
     "faqTitle": "Pirsên pir tên pirsîn",
@@ -1508,7 +1504,6 @@
       "value3": "Di bin 200ms de"
     },
     "reasons": {
-      "body1": "Temaşevan dema tu zindî yî bexşîş û diyariyan dişînin, bi anîmasyonên diyariyê yên astdar û peyamên bexşîşê yên ku li ser weşanê bi deng têne xwendin. Bexşîş li ser zincîrê bi tokenên Riftn têne hesabkirin û rasterast digihîjin berîka te, li şûna ku di rê de jê bêne birîn.",
       "body2": "Şopînerên te ne rêzek in di danegeha kesekî din de. Weşan û barkirin dikarin li ser zincîrê ji berîka te re werin mintkirin, herik li gorî demê ye û kod çavkaniya vekirî ye, ji ber vê kes nikare bi dizî qaîdeyan ji nû ve binivîse.",
       "body3": "Girêdana te ya vexwendinê ji çalakiya her kesê ku bi wê tevlî dibe 20% dide te, û 5% domdar ji kesên ku ew paşê vedixwînin, bi tokenên Riftn tê dayîn.",
       "body4": "Ji bo pirsan, hevkariyan û temaşekirina bi hev re sehneyên dengî yên zindî li dar bixe. Yekê berê bi kartekê ku temaşevanên te dikarin parve bikin ragihîne, û li yên tomarkirî dîsa guhdarî bike.",
@@ -1521,7 +1516,6 @@
       "title5": "Bi carekê li her derê biweşîne",
       "title6": "Kanala xwe bi xwe re bîne"
     },
-    "seoDescription": "Li Riftn zindî biweşîne: bexşîşên li ser zincîrê ku digihîjin berîka te, temaşevanên ku ya te ne, weşandina li platformên te yên din bi yek gavê, û 20% ji her kesê ku tu vedixwînî.",
     "seoTitle": "Li Riftn weşanê bike: Weşana zindî ji bo afirînerên TikTok û Twitch",
     "startStreaming": "Dest bi weşanê bike",
     "whyTitle": "Çima li Riftn weşanê bikî"
@@ -2868,7 +2862,6 @@
     "ensLink": "Girêdan",
     "ensExpires": "Ev di 15 xulekan de diqede. Ji bo yeke nû navî dîsa kontrol bike.",
     "exportPkCopy": "Mifteya taybet kopî bike",
-    "messageFee": "Lêçûna peyamê",
     "searchPlaceholder": "Li mîhengan bigere",
     "noSearchResults": "Mîhengên lihevhatî tune",
     "ensSection": "ENS",
@@ -2880,7 +2873,6 @@
     "deleteAccountData": "Hesab an daneyan jê bibe",
     "deleteAccountDataDesc": "Daxwaza rakirina hesab an daneyên xwe bike",
     "doNotDisturb": "Aciz neke",
-    "doNotDisturbDesc": "Hemû agahdariyên peyaman bêdeng bike",
     "tipsOffNote": "Dema ev vekirî be, bexşîş û şandinên ji te re girtî ne. Wê bigire da ku dîsa bexşîş bistînî.",
     "walletUnlockInterval": "Daxwaza vekirina berîkê",
     "walletUnlockIntervalDesc": "Berî ku em dîsa şîfreya te bixwazin, berîka te çiqas dem ji bo weşandin, bexşîşdan û veguhestinan vekirî dimîne. Di nûkirinan de dimîne; derketin her tim wê kilît dike.",
@@ -4682,7 +4674,6 @@
     "connectorUrlHelp": "Vê wekî girêdereke MCP ya taybet li Claude an ChatGPT zêde bike. Ew wekî vî ajanî tê piştrastkirin, ji ber vê wê wekî mifteya API bihesibîne.",
     "agentWallet": "Berîka ajanî (Base)",
     "walletCopied": "Navnîşana berîkê hat kopîkirin",
-    "agentWalletHelp": "Şandiyên asayî Base ETH hewce nakin. Tenê heke tu bi eşkereyî ji ajanî bixwazî ku şandiyekê li ser zincîrê mint bike, pere bixe vê berîkê.",
     "keyHidden": "Veşartî ye. Piştrast bike ku tu yî da ku vê mifteyê bibînî.",
     "revealKey": "Mifteyê nîşan bide",
     "revealSignIn": "Ji bo dîtina vê mifteyê dîsa têkeve",
@@ -5744,13 +5735,11 @@
     "trendingBoosts": "Boostên rojevê — naveroka te bilindtir rêz dibe",
     "timelineExposure": "Xuyabûn di demnameyê de — di heriman de bêtir xuyabûn",
     "increasedLimits": "Sînorên zêdekirî û taybetmendiyên baştir",
-    "increasedLimitsDesc": "Astên razandinê yên bilindtir sînorên danûstandinê yên zêdetir, piştgiriya pêşîn, taybetmendiyên taybet û hêza dengdana rêveberiyê ya bihêztir vedikin.",
     "earlyAccess": "Gihîştina zû bo taybetmendiyan",
     "earlyAccessDesc": "Berî ku taybetmendiyên nû yên platformê ji her kesî re derkevin, bibe yê yekem ku wan diceribîne. Kesên ku razandine ji bo weşanên beta û amûrên ku tên gihîştina pêşîn distînin.",
     "enhancedExperience": "Ezmûna pêşkeftî",
     "enhancedExperienceDesc": "Bi sînorên barkirinê yên bilindtir û kesanekirinên taybet ên UI kêfa ezmûneke premium bike.",
     "airdrops": "Airdrop",
-    "airdropsDesc": "Kesên ku token razandine ji bo airdropên taybet ên tokenan û belavkirinên xelatên bonus mafdar in. Tu çiqas zêdetir razînî, ewqas zêdetir distînî.",
     "justNow": "niha",
     "minutesAgo": "{{count}} xulek berê",
     "hoursAgo": "{{count}} saet berê",
@@ -6542,7 +6531,6 @@
     "flareNotified_one": "{{label}} {{count}} kes agahdar kir",
     "errors": {"flareFailed": "Ev Signal Flare nehat şandin", "tooManyRunning": "Di heman demê de herî zêde {{max}} boost dikarin çalak an li rêzê bin", "matureBlocked": "Şandiyên mezinan nikarin li ser feeda giştî bên boostkirin", "ownPostsOnly": "Tu tenê dikarî şandiyên xwe boost bikî", "publicOnly": "Tenê şandiyên giştî dikarin bên boostkirin", "postUnavailable": "Ev şandî ne berdest e", "notAvailable": "Ev superhêz hîn ne berdest e", "unlocksAt": "{{power}} di {{tier}} de vedibe", "needsBadge": "SuperPowers nîşaneke staking hewce dikin. Ji bo vekirina wan tokenan stake bike.", "notificationNoSchedule": "Hêzên agahdariyê yekser têne şandin û nayên plankirin", "boostsUsedUp": "Te hemû {{total}} boostên xwe di vê çerxê de bi kar anîn. Yên din di {{date}} de.", "flaresUsedUp": "Te hemû {{total}} Signal Flareyên xwe di vê çerxê de bi kar anîn. Yên din di {{date}} de.", "flareAlreadySent": "Te berê ji bo vê şandiyê flare şandiye", "flareCooldown": "Tu dikarî her 24 saetan carekê Signal Flare bişînî"},
     "title": "Hêzên Super",
-    "intro": "Nîşanek ji wêneyê li tenişta navê te bêtir dide te. Her du hefteyan carekê boostan dide ku şandiyan dixin jora herika destpêkê. Sêzdeh ast, diwanzdeh hêz û di her pileyê de pareke bihêztir.",
     "boost": "Boost",
     "shareOfVoice": "Cihê boostê dizivire. Dema çend boost bi hev re dixebitin, ji temaşevanan re yek li gorî asta nîşanê tê nîşandan — asta bilindtir pirtir tê nîşandan, û her kes dema ku jê re hatiye dayîn distîne.",
     "needBadge": "SuperPowers nîşaneke staking divên. Tokenên Riftn stake bike da ku wan vekî.",
@@ -10630,7 +10618,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Endametiya Premium",
-    "seoDescription": "Bê reklam bibe, lêdana li paşxanê, rûkarên taybet, têgihiştinên profîlê û bêtir AI veke. Extra $4.99/meh, Family $11.99/meh, Extra Large $50/meh bi 100% vegerandina token ji bo 50 kesên pêşîn.",
     "connectWalletToSubscribe": "Ji bo abonetiyê berîka xwe girêde",
     "bestValue": "Nirxa herî baş",
     "openApp": "Sepanê veke →",
@@ -14636,8 +14623,7 @@
   },
   "postingAllowance": {
     "mintsLabel": "Mînt",
-    "mintNote": "Mînt heman hejmarên nivîsên nivîskî bikar tînin: bi wê hejmarê mîntên her rojê digihîjin daneya malê. Mîntên zêde jî têne kirin û li profîla te, di beşa Following û bazara perçeyan de xuya dibin. Mîntkirin tu carî nayê astengkirin.",
-    "footnote": "Asta nîşanê tokenên te yên Riftn ên di destê te de û yên li ser BNB Chain û Base stakekirî ne — heman bermayiya ku nîşana te jê tê hesibandin. Pêlekan bi dolaran tê bihakirin, ji ber vê hejmarên token ên li jor lêçûna her astê bi bihayê firotinê yê $0.001 in û gava bihayê tokenê bilind dibe pêdivî kêm dibe; asteke ku te berê bi dest xistiye qet ji ber bihayê ji te nayê standin. Nîşaneke ku piştgirek bi deyn daye te li ser profîla te xuya dike lê mafê te yê weşandinê bilind nake — ew ji tiştê ku tu bi xwe digirî tê. Maf di 00:00 UTC de ji nû ve dest pê dikin, û li vir gigabaytek 1,024 MB ye."
+    "mintNote": "Mînt heman hejmarên nivîsên nivîskî bikar tînin: bi wê hejmarê mîntên her rojê digihîjin daneya malê. Mîntên zêde jî têne kirin û li profîla te, di beşa Following û bazara perçeyan de xuya dibin. Mîntkirin tu carî nayê astengkirin."
   },
   "postComposer": {
     "descriptionOptional": "Danasîn (ne mecbûrî)",
@@ -15022,21 +15008,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Pişka te ya weşandinê ya rojane",
-        "intro": "Weşandin her roj belaş e heta pişkekê ku li gorî nîşana te ya staking-ê mezin dibe. Her kes bi deh şandiyên nivîsê û yek gigabyte vîdyo, wêne û deng di rojê de dest pê dike. Ger tu ji yekê ji wan derbas bibî, ya mayî ya wê rojê bi tokenên Riftn tê dayîn — tenê ji bo beşa ku derbas dibe.",
         "steps": {
-          "1": "Wekî her car biweşîne. Di nav pişkê de tu pere nayê girtin û tiştek ji te nayê xwestin.",
-          "2": "Şandiyên nivîsê û medya hewzên cuda ne, ji ber vê rojeke ku bi barkirina vîdyoyê derbas dibe hîn jî hemû deh şandiyên nivîsê belaş dihêle.",
-          "4": "Şandî tam wekî ku di nav pişkê de tê weşandin diweşe — weşandin qet li benda dravdanê namîne.",
-          "5": "Paşê tu tenê ji bo wê şandiyê yek veguhestinê dipejirînî, ku li ser kîjan ji Base an BNB Chain têra xwe tokenên Riftn hebin tê dayîn.",
-          "6": "Her du hewz di nîvê şevê UTC de ji nû ve dest pê dikin.",
           "7": "Mînt jî bi heman awayî dixebitin: nîşana te diyar dike ku rojane çend mînt digihîjin daneya malê, heman hejmarê nivîsên nivîskî yên te. Mîntên zêde jî têne kirin û li profîla te, di beşa Following û bazara perçeyan de xuya dibin."
         },
         "tips": {
-          "1": "Zêdebûn li gorî rêjeyê ye: 200 MB ji pişka te zêdetir 200 MB lê dikeve, ne gigabyte-yek temam.",
-          "2": "Ji nû ve weşandin, şîrove, bertek, bexşîş û peyam tiştekî lê nakevin û qet dest nadin pişkê.",
-          "3": "Dravdanê red bike û şandî dimîne — mîqdar tenê şandiya te ya din a bi pere asteng dike heta ku were dayîn. Pişka belaş a sibê her dem ya te ye.",
-          "4": "Nîşana staking-ê pişka belaş bilind dike û bihayê her tiştê ku jê derbas dibe kêm dike."
+          
         }
       },
       "reactions-and-safety": {
@@ -16669,7 +16645,6 @@
     "6d4890f47d49": "@{{value1}} hat kopîkirin",
     "6d5c9edde482": "Pêşniyar hat qebûlkirin — @{{value1}} heta ku drav bidin ji bo wan tê girtin",
     "6d8a60ec4ad9": "Bexşîş li ser zincîrê hat piştrastkirin lê nehat tomarkirin. Bi piştgiriyê re têkilî dayne, tx: {{value1}}...",
-    "6e0921c6c48a": "Bikarhêneran qedexe bike",
     "6e154f84f8e5": "Ger em nav û bersivên te yên li jor di materyalên danasînê, tweetan û hwd. de parve bikin, ji te re baş e? Ger na, tu zor tune.",
     "6e49e65081b2": "Tayland",
     "6e540fa3b850_one": "{{count}} ziman",
@@ -18192,7 +18167,6 @@
     "80d298c9f240": "Çavkanî",
     "454d03911271": "Navnîşana wergir",
     "9e6d88cbe11c": "0x… an navnîşana Solana",
-    "b8cfe281c012": "Xercekî pejirandî ji bo pêkanîna destî ya DAO an multisig dikeve rêzê. Ev pêşniyar bi xwe qet pereyan naguhezîne.",
     "2e9242e6ef08": "Pereyê pêşniyara kirînê ya pejirandî bide",
     "455d86c3047b": "Nirxa lihevkirî",
     "21f4c696f93f": "ji bo ",
@@ -18876,7 +18850,6 @@
     "c80b0b85e6aa": "Sepanên weşanê yên nenavendî yên herî baş",
     "f16b04db6570": "Rêber · Îlona 2026an hat nûkirin",
     "181e94e04115": "Sepanên weşanê yên nenavendî yên herî baş di 2026 de",
-    "16e0c145ae0e": "Şeş sepanên weşanê yên nenavendî û Web3 ku tu bi rastî dikarî li ser wan temaşe bikî — li gorî temaşevan, dahatkirin û tiştên ku tu bi rastî xwedî dikî hatine berhevkirin. Ti protokolên binesaziyê lîsteyê dagirtî nakin, û tiştek ku berê hatiye girtin jî tune.",
     "3667f1577d37": "Pêşî, tiştê ku piraniya lîsteyan şaş dikin",
     "c8b9101006aa": "Li weşana nenavendî bigere û hema hema her encam vedibe bi",
     "e5828dae4735": "Theta",
@@ -20295,7 +20268,6 @@
     "cbc7e1eaa8b3": "20+ xulek",
     "64ca35bb5f4f": "Medyaya li hember sansurê berxwedêr ji bo",
     "68f6e3b28a32": "nifşa bê",
-    "00d9b35a823e": "Yekser dahatê bistîne, qet ji platformê neyê derxistin, heta 99% ji dahatê ji xwe re bihêle û dûrî sansûr û manîpulasyona platformê biafirîne.",
     "06d287d1588b": "Bê alîgirî an",
     "64cfc8b92063": "desthilatdariya navendî",
     "85330dcbaadd": "Algorîtmayên ku alîyekî nîqaşê diparêzin tune ne. \nDengê her kesî bi wekhevî û dadmendî tê bilindkirin.",
@@ -21872,7 +21844,6 @@
     "reactingTo": "Bertek dide",
     "count_one": "{{count}} bertek",
     "count_other": "{{count}} bertek",
-    "allow": "Destûrê bide bertekan",
     "policy": {
       "everyone": "Her kes",
       "followers": "Şopîner",

@@ -463,15 +463,11 @@
   "streamPage": {
     "eyebrow": "//GAWÉJI KÉNG SÉNGGÉN",
     "faq": {
-      "a1": "Kene. Riftn gratis iku ngajogone, gratis iku ngawasane, anuminting stream on-chain iku opsional. Ngalikatin saluran iku bayar, ane hargane dipajangin dhuwur iku bayar.",
       "a2": "Nongkono. Lanjur streaming di tempat audiensmu sekarang aja, dan bangetkep Riftn saking sini. Cross-posting dari komposer Riftn, supaya semua platform yang udah dipake ngarani ke audiens yang udah dimiliki.",
       "a3": "Ya. Pilih OBS nalika sampeyan live lan Riftn menehi kunci stream permanen kanggo OBS, Streamlabs, utawa encoder RTMP apa wae. Sampeyan uga bisa live langsung saka telpon, browser, utawa capture card.",
-      "a4": "Para pamirsa menehi tip lan ngirim hadiah nalika sampeyan lagi streaming, lan iku kabeh bakal mlebu on-chain awujud token Riftn langsung menyang dompet sampeyan. Unggahan uga bisa gratis, pay-per-view, utawa token-gated.",
       "a5": "Bukal halaman afiliasi guna dapet linkmu. Manisake pikeun iku ngajogga lewat link iku, atribute kanthi mu, dan mu dapet 20% nganti aktivitasenya plus 5% berulang-ulang nganti orang-orang iku ngajogga, dibayar nganti Riftn tokens.",
-      "q1": "Apa gratis streaming ing Riftn?",
       "q2": "Géngé kudu ngareng streaming di TikTok atau Twitch?",
       "q3": "Géng bisa streaming dhuwur OBS?",
-      "q4": "Kepiye carane aku dibayar?",
       "q5": "Kepiye cara kerjane link undanganku?"
     },
     "faqTitle": "Pitakonan sing asring diajukake",
@@ -487,7 +483,6 @@
       "value3": "Ing ngisor 200ms"
     },
     "reasons": {
-      "body1": "Pamiarsa menehi tip lan ngirim hadiah nalika sampeyan lagi live, kanthi animasi hadiah sing macem-macem lan pesen tip sing diwaca kanthi banter ing stream. Tip bakal mlebu ing on-chain nganggo token Riftn lan langsung mlebu ing dompet sampeyan tinimbang dipotong ing tengah dalan.",
       "body2": "Kang pengikutmu gak bisa jadi baris di database orang lain. Streaming dan uploadan bisa di-mint ke dompetmu secara on-chain, feednya kronologis, dan kode sumbernya open source, jadi gak ada yang bisa diam-diam ngubah aturan.",
       "body3": "Kamu dapet link undhangan mu nganti 20% aktivitas ti kanggo semuanya yén iku ngundhane lewat link mu, plus 5% berulang ti orang-orang yén iku ngundhane kanggo ngundhane lagi, dibayar nganti Riftn tokens.",
       "body4": "Ngadahi panggung suara kanggo tanya jawab, kolaborasi lan nonton bareng. Ngumumake siji-sijine ing wektu-wektu karo kartu kang bisa dibagi-bagian karo wong-wong ing panggungmu, lan dadi tontonan kang wis direkam.",
@@ -500,7 +495,6 @@
       "title5": "Ngumumake ing kana ing wong-wong ing papan-papan ingkang béda-béda.",
       "title6": "Gawé kanggo nganti saluranmu kanggo nganti"
     },
-    "seoDescription": "Goseng live di Riftn: tip on-chain yén ngaruh di dompetmu, audiensé yén dimiliki, posting ke platformmu yén lain di satu langkah, dan 20% dari semuanya yén ngajakmu.",
     "seoTitle": "Streaming ing Riftn: Live Streaming kanggo Kreator TikTok & Twitch",
     "startStreaming": "Mulai streaming",
     "whyTitle": "Kapinteran streaming ing Riftn?"
@@ -1532,7 +1526,6 @@
     "ensLink": "Pranala",
     "ensExpires": "Kang ngaruh 15 menit. Cek nama laning ngahapake nama bareng.",
     "exportPkCopy": "Salin kunci pribadi",
-    "messageFee": "Pungkasan pesen",
     "searchPlaceholder": "Pangandikan Sètting",
     "noSearchResults": "Kasus iki ora ana aturan kanggo diwatesi.",
     "ensSection": "Eh Saking Nalika",
@@ -1544,7 +1537,6 @@
     "deleteAccountData": "Busak Akun / Data",
     "deleteAccountDataDesc": "Nyuwun mbusak akun utawa data sampeyan",
     "doNotDisturb": "Aja ngganggu",
-    "doNotDisturbDesc": "Bisuake kabeh notifikasi pesen",
     "tipsOffNote": "Tip lan kiriman marang sampeyan mati salawase iki urip. Pateni supaya bisa nampa tip maneh.",
     "walletUnlockIntervalDesc": "Kanggo ngampi ngendi wong gawe wallet-nya ngawakti kanggo posting, tipping, dan transfer saking password lagi. Ngawakti kanggo refresh; keluar akun pasti gawe wallet-nya ngawakti.",
     "walletUnlockNever": "Gak usah (sampé ngelogout)",
@@ -2963,7 +2955,6 @@
     "connectorUrlHelp": "Tambahake iki minangka konektor MCP khusus ing Claude utawa ChatGPT. Iki mlebu minangka agen iki, dadi rumaten kaya kunci API.",
     "agentWallet": "Dompet agen (Base)",
     "walletCopied": "Alamat dompet wis disalin",
-    "agentWalletHelp": "Kirim ETH sethithik ing jaringan Base mrene sadurunge agen ngeposake — nerbitake bakal mint ing rantai lan agen mbayar gase dhewe. Komentar, swara, lan ngetutake ora butuh gas.",
     "keyHidden": "Didhelikake. Konfirmasi yen iki sampeyan kanggo ndeleng kunci iki.",
     "revealKey": "Tampilake kunci",
     "revealSignIn": "Mlebu maneh kanggo ndeleng kunci iki",
@@ -3875,13 +3866,11 @@
     "trendingBoosts": "Dorongan trending — kontenmu rangking luwih dhuwur",
     "timelineExposure": "Eksposur linimasa — luwih katon ing feed",
     "increasedLimits": "Watesan Luwih Gedhe & Fitur Luwih Apik",
-    "increasedLimitsDesc": "Tingkat setoran sing luwih dhuwur mbukak watesan transaksi luwih gedhe, dhukungan prioritas, fitur eksklusif, lan kekuwatan voting tata kelola sing luwih kuwat.",
     "earlyAccess": "Akses Awal menyang Fitur",
     "earlyAccessDesc": "Dadia sing pisanan nyoba fitur platform anyar sadurunge dirilis kanggo kabeh. Panyetor entuk akses prioritas menyang rilis beta lan piranti anyar.",
     "enhancedExperience": "Pengalaman Luwih Apik",
     "enhancedExperienceDesc": "Nikmati pengalaman premium kanthi watesan unggah luwih dhuwur lan kustomisasi UI eksklusif.",
     "airdrops": "Airdrop",
-    "airdropsDesc": "Panyetor duwe hak entuk airdrop token eksklusif lan distribusi ganjaran bonus. Saya akeh setoranmu, saya akeh sing koktampa.",
     "justNow": "lagi wae",
     "minutesAgo": "{{count}}m kepungkur",
     "hoursAgo": "{{count}}j kepungkur",
@@ -4552,7 +4541,6 @@
       "flareCooldown": "Sampeyan bisa ngirim siji Signal Flare saben 24 jam"
     },
     "title": "SuperPowers",
-    "intro": "Lencana menehi luwih akeh tinimbang mung gambar ing jejere jenengmu. Saben rong minggu, lencana menehi peningkatan — saben siji nglebokake kiriman ing slot ndhuwur umpan utama. Telulas tingkat, telulas kekuwatan, siji dibukak saben undhakan.",
     "boost": "Tingkatake",
     "shareOfVoice": "Slot peningkatan iku muter. Yen ana peningkatan luwih saka siji sing lagi mlaku, saben penonton diwenehi siji adhedhasar bobot tingkat lencana — tingkat sing luwih dhuwur luwih kerep katon, lan kabeh wong entuk wektu sing wis diwenehake.",
     "needBadge": "SuperPowers butuh lencana staking. Stake token Riftn kanggo mbukak kunci.",
@@ -8094,7 +8082,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Premium Membership",
-    "seoDescription": "Kudu iklan, buka playback latar belakang, tema custom, wawasan profil, dan lebih AI. Ekstra $4.99/bulan, Keluarga $11.99/bulan, Ekstra Besar $50/bulan denga 100% cashback token buat pertama 50.",
     "connectWalletToSubscribe": "Hubungin dompetmu guna berlangganan",
     "bestValue": "Nilai terbaik",
     "openApp": "Buka aplikasi →",
@@ -11784,7 +11771,7 @@
     "intro": "Saben tingkat mbutuhake jumlah dolar sing tetep. Jumlah token ing sisihane yaiku biaya kasebut kanthi rega referensi $0.001 — aplikasi njaluk jumlah kasebut diskalakan menyang rega langsung, lan ora tau luwih saka iku, mula rega sing mudhun ora bisa ngunggahake bar utawa njupuk maneh tingkat sing wis sampeyan entuk."
   },
   "postingAllowance": {
-    "footnote": "Tingkat lencana yaiku token Riftn sing disimpen lan ditancepake ing BNB Chain lan Base — saldo sing padha saka ngendi lencana sampeyan dijupuk. Tangga regane ing dolar, mula jumlah token ing ndhuwur yaiku biaya saben tingkat kanthi rega jual $0.001 lan syarat mudhun nalika rega token mundhak; tingkat sing wis sampeyan entuk ora bakal dijupuk maneh dening rega. Lencana sing diluncurake dening patron katon ing profil sampeyan nanging ora nambah tunjangan posting sampeyan — iku asale saka apa sing sampeyan simpen dhewe. Tunjangan direset jam 00:00 UTC, lan gigabyte ing kene yaiku 1.024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Pos iki aktif ing profil lan ing Following, nanging ora bakal katon ing feed Home. Simpen token Riftn luwih akeh kanggo mbukak kunci lencana sing luwih dhuwur lan jangkauan feed Home saben dina.",
@@ -12154,20 +12141,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Watesan Kiriman Saben Dina Sampeyan",
-        "intro": "Kiriman gratis saben dina nganti watesan sing skala karo lencana staking sampeyan. Kabeh wong diwiwiti kanthi sepuluh kiriman teks lan siji gigabyte video, gambar lan audio saben dina. Liwati salah siji lan liyane dina iku dibayar ing token Riftn — mung ing bagean sing mlaku liwat.",
         "steps": {
-          "1": "Kirim kaya biasane. Ing njero watesan ora ana sing dikenani biaya lan ora ana sing dijaluk saka sampeyan.",
-          "2": "Kiriman teks lan media minangka kolam sing kapisah, mula dina sing dihabisake ngunggah video isih ninggalake kabeh sepuluh kiriman teks gratis.",
-          "4": "Kiriman kasebut diterbitake persis kaya ing njero watesan — publikasi ora nate ngenteni pembayaran.",
-          "5": "Banjur sampeyan nyetujoni siji transfer kanggo kiriman kasebut, disetel ing Base utawa BNB Chain sing duwe token Riftn sing cukup.",
-          "6": "Loro-lorone kolam direset jam rolas wengi UTC."
+          
         },
         "tips": {
-          "1": "Overage iku pro-rata: 200 MB liwat watesan sampeyan biaya 200 MB, ora siji gigabyte.",
-          "2": "Repost, komentar, reaksi, tips lan pesen ora biaya apa-apa lan ora nate ndemek watesan.",
-          "3": "Tolak pembayaran lan kiriman tetep munggah — jumlah kasebut mung ngalangi kiriman mbayar sabanjure nganti disetel. Watesan gratis sesuk mesthi dadi duweke sampeyan.",
-          "4": "Lencana staking nambah watesan gratis lan nyuda rega apa wae sing liwat."
+          
         }
       },
       "reactions-and-safety": {
@@ -13642,7 +13620,6 @@
     "6d4890f47d49": "Kopi @{{value1}}",
     "6d5c9edde482": "Penawaran diterima — @{{value1}} dipegang buat mereka sampai mereka bayar",
     "6d8a60ec4ad9": "Tip dikonfirmasi on-chain tapi gagal disimpan. Hubungi support dengan tx: {{value1}}...",
-    "6e0921c6c48a": "Larang user",
     "6e154f84f8e5": "Kamu enak kalau kami bagikan nama dan jawabanmu di atas di materi promosi, tweet, dsb? Ga usah tekan kalau ga.",
     "6e49e65081b2": "Thailand",
     "6e540fa3b850_one": "{{count}} bahasa",
@@ -15159,7 +15136,6 @@
     "80d298c9f240": "Asset",
     "454d03911271": "Alamat penerima",
     "9e6d88cbe11c": "0x… utawa alamat Solana",
-    "b8cfe281c012": "Sang pengeluaran yang diterima udah diantriin gwe pikeutan DAO atau multisig. Proposal ini gak bakal nggerakkan uang sendiri.",
     "2e9242e6ef08": "Bayar tawaran tuku sing wis ditampa",
     "455d86c3047b": "Sangga nilai",
     "21f4c696f93f": "saperma ",
@@ -15842,7 +15818,6 @@
     "c80b0b85e6aa": "Aplikasi Streaming Decentralized Terbaik",
     "f16b04db6570": "Panduan · Diperbarui September 2026",
     "181e94e04115": "Aplikasi Streaming Decentralized Terbaik di 2026",
-    "16e0c145ae0e": "Enam aplikasi streaming decentralized dan Web3 yang bisa kamu tonton — dibandingkan berdasarkan audiens, monetisasi, dan apa yang kamu miliki secara nyata. Tidak ada protokol infrastruktur yang memenuhi daftar, dan tidak ada yang sudah ditutup.",
     "3667f1577d37": "Kaping pisan, babagan sing paling asring kleru ing dhaptar",
     "c8b9101006aa": "Golekana streaming desentralisasi lan meh kabeh asil bakal mbukak nganggo",
     "e5828dae4735": "Theta",
@@ -18757,7 +18732,6 @@
     "reactingTo": "Reaksi marang",
     "count_one": "{{count}} reaksi",
     "count_other": "{{count}} reaksi",
-    "allow": "Idinake reaksi",
     "policy": {
       "everyone": "Kabeh wong",
       "followers": "Pengikut",

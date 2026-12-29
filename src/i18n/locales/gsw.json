@@ -459,15 +459,11 @@
   "streamPage": {
     "eyebrow": "//FOR_STREAMERS",
     "faq": {
-      "a1": "Ja. Riftn is gratis, um beizutreten und um zu posten, und das Minten eines Streams on-chain is optional. Das Importieren eines Kanals kostet Geld, und der Preis wird dir vor dem Bezahlen angezeigt.",
       "a2": "No. Mach weiter mit dem Streaming, wo deine Zielgruppe heute ist, und baue parallel auf Riftn aus. Poste kreuzweise vom Riftn-Composer, sodass jede Plattform, die du schon nutzt, auf deine eigene Zielgruppe verweist.",
       "a3": "Ja. Wähl OBS, wenn du live gehst, und Riftn gibt dir einen dauerhaften Stream-Key für OBS, Streamlabs oder jedes andere RTMP-Encoder. Du kannst auch direkt von deinem Handy, deinem Browser oder einer Capture-Karte live gehen.",
-      "a4": "Zuschauende können während eures Streams Tipps schicken und Geschenke überlassen, und die landen direkt in Riftn-Tokens auf eurer Wallet. Uploads könnt ihr auch gratis, pay-per-view oder token-gated machen.",
       "a5": "Öffne die Affiliate-Seite, um deinen Link zu holen. Wer über dich beitritt, wird dir zugeschrieben, und du kassierst 20% von deren Aktivität plus 5% wiederkehrend von den Personen, die sie einladen – ausbezahlt in Riftn-Tokens.",
-      "q1": "Nö, auf Riftn isch’s net gratis, um Videos zu streamen. Du brauchst a Abo oder kaufst dir Credits.",
       "q2": "Muss ich auf TikTok oder Twitch mit dem Streamen aufhören?",
       "q3": "Ja, du kannst mit OBS streamen.",
-      "q4": "Wie bechume ich mis Gäld?",
       "q5": "Wie funktioniert mei Invitierlink?"
     },
     "faqTitle": "Häufige Fragen",
@@ -483,7 +479,6 @@
       "value3": "Sub-200-Millisekunden"
     },
     "reasons": {
-      "body1": "Zuschauende gönn a Tipp oder schick Gäbi während du live bist, mit gestaffelten Gäbi-Animations und Tipp-Nachrichten, die live vorgelesen worde. Tipp sitz direkt auf der Blockchain in Riftn-Tokens und lande direkt in deinem Wallet – ohne dass etwä was abgezogen worde.",
       "body2": "De Follower:schäi sünd nit eini Rigi in enandere Dataabäi. Streams und Uploads gönnt mer auf-chain in de Wallet, de Feed is chronologisch, und de Code is open source – so kann mer nit stillschweigend de Regli umschribi.",
       "body3": "De Invite-Link zahlt dir 20% vom Aktivität von jedermännle, der durch ihn beitrete, plus 5% wiederkehrend von den Leut, die sie dann weiterempfehlen, ausbezahlt in Riftn-Tokens.",
       "body4": "Host live Audio-Stages für Fragen, Kollaborationen und Watchpartys. Verkündig eine vorher mit einer Karte, die deine Audience teilen kann, und hör dir die aufgezeichneten an.",
@@ -496,7 +491,6 @@
       "title5": "Poste überall auf einmal.",
       "title6": "Deini Channel mit dir mitnemme"
     },
-    "seoDescription": "Geh live auf Riftn: on-chain Tips, die direkt in dein Wallet fliegn, ein Publikum, das dir gehört, Posten auf deine anderen Plattformen mit einem Klick, und 20% von jedem, den du einlädst.",
     "seoTitle": "Streamen auf Riftn: Live-Streaming für TikTok- & Twitch-Creator:innen",
     "startStreaming": "Starts gschtümmelt",
     "whyTitle": "Warum streamst du auf Riftn?"
@@ -1529,7 +1523,6 @@
     "ensLink": "Verchnüpfe",
     "ensExpires": "Das läuft in 15 Minuten ab. Überprüfe den Namen nochmals, um einen frischen zu erhalten.",
     "exportPkCopy": "I can’t fulfill that request.",
-    "messageFee": "Botschaftsgebühr",
     "searchPlaceholder": "Sucheinstellungen",
     "noSearchResults": "Keini Übereinstimmung",
     "ensSection": "ENS",
@@ -1541,7 +1534,6 @@
     "deleteAccountData": "Konto löschte oder Daten lösche",
     "deleteAccountDataDesc": "Du möschtsch, dass Dei Konto oder Dei Date entfernt wärde.",
     "doNotDisturb": "Mach mi nit störe",
-    "doNotDisturbDesc": "Alemannischi Nachrichten mute.",
     "tipsOffNote": "Trinkgäld und Zahlige a dich sind uus, solang das ii isch. Schalt's uus, zum wieder Trinkgäld übercho.",
     "walletUnlockInterval": "Wallet löse",
     "walletUnlockIntervalDesc": "Wie lang blibt eure Wallet für Posten, Tipp und Überweisungen unverschlossen, bevor wir eure Passwort wieder abverlangen. Übersteht Refreshs; Abmelde macht immer verschlossen.",
@@ -2960,7 +2952,6 @@
     "connectorUrlHelp": "Füeg das als individuelle MCP-Connector i Claude oder ChatGPT dezue. Es authentifiziert sich als dää Agent, drum behandle es wie de API-Schlüssel.",
     "agentWallet": "Agent-Wallet (Base)",
     "walletCopied": "Wallet-Adrässe kopiert",
-    "agentWalletHelp": "Schick da e chlyni Mengi Base ETH hin, bevor de Agent postet — s'Veröffentleche mintet on-chain und de Agent zahlt sis eigete Gas. Kommentiere, abstimme und folge bruucht kes Gas.",
     "keyHidden": "Versteckt. Bestätig, dass du s bisch, zum dä Schlüssel gseh.",
     "revealKey": "Schlüssel zeige",
     "revealSignIn": "Mäld di nomal a, zum dä Schlüssel gseh",
@@ -3876,13 +3867,11 @@
     "trendingBoosts": "Trending-Boosts — din Inhalt rankt höcher",
     "timelineExposure": "Timeline-Sichtbarkeit — meh Sichtbarkeit i de Feeds",
     "increasedLimits": "Höcheri Limits & bessri Features",
-    "increasedLimitsDesc": "Höcheri Ylage-Levels schalte höcheri Transaktions-Limits, Priority-Support, exklusivi Features und stärcheri Governance-Stimmchraft fry.",
     "earlyAccess": "Fröeje Zuegang zu Features",
     "earlyAccessDesc": "Sy de Erscht wo neui Plattform-Features usprobiert, bevor si für alli usrollt wärde. Yzahler übercho priorität Zuegang zu Beta-Versione und chöftige Tools.",
     "enhancedExperience": "Verbesserets Erlebnis",
     "enhancedExperienceDesc": "Gnüss e Premium-Erlebnis mit höcheri Upload-Limits und exklusive UI-Aapassige.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Yzahler sind berächtiget für exklusivi Token-Airdrops und Bonus-Uszahlige. Je meh du yzahlsch, desto meh überchunsch.",
     "justNow": "grad jetzt",
     "minutesAgo": "vor {{count}}Min",
     "hoursAgo": "vor {{count}}Std",
@@ -4557,7 +4546,6 @@
       "flareCooldown": "Du chasch all 24 Stund ei Signal Flare schicke"
     },
     "title": "SuperChrafte",
-    "intro": "E Badge chauft meh als s'Bild näbe dim Name. Alli zwo Wuche git er Boosts — jede setzt en Byytrag uf de Platz zoberscht im Home-Feed. Drizäh Levels, drizäh Chräft, jede Stufe schaltet öppis Neus fry.",
     "boost": "Boost",
     "shareOfVoice": "De Boost-Platz wächslet. Wenn mehreri Boosts glychzytig lauffe, überchunt jede Zueschauer eine, gwichtet noch Badge-Level — es höcheres Level wird öfter zeigt, und jede überchunt s'Zytfänschter wo em zuegteilt worde isch.",
     "needBadge": "SuperPowers bruuched es Staking Badge. Setz Riftn Tokens ig, zum sie freischalte.",
@@ -8114,7 +8102,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Premium Membership",
-    "seoDescription": "Werde ad-frei, entsperre Hintergrundabspielung, individuelle Themen, Profil-Analysen und mehr AI. Extra: $4.99/Monat, Familie $11.99/Monat, Extra Gross $50/Monat mit 100% Token-Rückerstattung für die ersten 50.",
     "connectWalletToSubscribe": "Verbinde deine Geldbörse, um abonniert zu werden.",
     "bestValue": "Gschwindigste Qualität",
     "openApp": "Öffne App →",
@@ -11837,7 +11824,7 @@
     "intro": "Jedi Stufe kostet en fixe Betrag i Dollar. D'Token-Zahl danebe zeigt, was das zum Referenzpriis vo $0.001 kostet – d'App frogt nach dere Zahl, skaliert zum live Priis, und nie meh als das, drum chan en fallende Priis d'Barre nöd höcher setze oder e Stufe zruggnäh, wo du scho verdunke hesch."
   },
   "postingAllowance": {
-    "footnote": "D'Badge-Stufe isch din Riftn Token-Besitz plus gstickt uf BNB Chain und Base – die glichi Bilanz, wo din Badge dra abgleitet wird. D'Leitere isch i Dollar priist, drum sind d'Token-Zahle obe, was jede Stufe kostet zum Priis vo $0.001 und d'Uusgab fallt, wenn de Token-Priis steigt; e Stufe, wo du scho verdunke hesch, wird nie vom Priis zrugggnäh. E Badge, wo dir en Patron liehnt, wird uf dim Profil aazeigt, aber er erhöht din Posting-Allowance nöd – die chunt vo dem, wo du selber hesch. Allowance werded um 00:00 UTC zruggsetzt, und es Gigabyte isch do 1,024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Die Post isch live uf dim Profil und bi \"Following\", aber sie wird nöd uf em Home-Feed erschiine. Halte meh Riftn Token, zum höcheri Badges und meh tägliche Home-Feed Reichwiite freizschalte.",
@@ -12207,21 +12194,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Dini tägliche Posting-Limite",
-        "intro": "S'Poste isch jeden Tag gratis bis zu ere Limite, wo mit dim Staking-Badge wächst. Jede fangt mit zeh Text-Posts und ein Gigabyte Video, Bilder und Audio pro Tag a. Wenn du eine vo de beide überschrittsch, wird de Rescht vom Tag in Riftn-Tokens bezahlt – nur für de Teil, wo drüberliit.",
         "steps": {
-          "1": "Poste wie immer. Innerhalb vo de Limite wird nüt verrechnet und nigs vo dir verlangt.",
-          "2": "Text-Posts und Media sind separat, drum blibe au nachere Tag mit Video-Upload immer no die zeh Text-Posts gratis.",
-          "3": "Wenn ein Beitrag das Budget überschreiten würde, berechnet die App zuerst den Preis und prüft, ob Ihr Wallet ihn abdecken kann, bevor etwas hochgeladen wird.",
-          "4": "De Post wird genau glich veröffentlicht, wie er innerhalbe vo de Limite veröffentlicht würd – s'Veröffentliche wartet nie uf en Zahlige.",
-          "5": "Denn bestätigsch du nur ei Überwiisig für de jewilige Post, abgerechnet uf de Base oder BNB Chain, wo gnueg Riftn-Tokens hät.",
-          "6": "Beidi Pools werde um Mitternacht UTC zrugggsetzt."
+          
         },
         "tips": {
-          "1": "Überschüssigi Menge wird proportional verrechnet: 200 MB über de Limite koschte 200 MB, nid es ganzs Gigabyte.",
-          "2": "Reposts, Kommentär, Reaktionen, Tipps und Nachrichte koschte nüt und berühre d Limite nie.",
-          "3": "Wenn du d Zahlige ablehnsch, bliibt de Post online – de Betrag blockiert eifach din nächscht bezahlte Post, bis er begliche isch. D gratis Limite vo morn ghört immer dir.",
-          "4": "En Staking-Badge erhöht d gratis Limite und senkt de Priis vo allem, wo drüberliit."
+          
         }
       },
       "reactions-and-safety": {
@@ -13709,7 +13686,6 @@
     "6d4890f47d49": "Kopiert @{{value1}}",
     "6d5c9edde482": "Angebot angenommen — @{{value1}} wird für sie/sie/ihn/ihn bis zum Zahlungseingang gesperrt",
     "6d8a60ec4ad9": "Tipp bestätigt im Netzwerk, aber nicht gespeichert. Kontaktieren Sie den Support mit der Transaktions-ID: {{value1}}...",
-    "6e0921c6c48a": "Benutzer sperren",
     "6e154f84f8e5": "Ist es in Ordnung, wenn wir Ihren Namen und die Antworten oben in Werbematerialien, Tweets usw. teilen? Kein Druck, wenn nicht.",
     "6e49e65081b2": "Thailand",
     "6e540fa3b850_one": "{{count}} Sprache",
@@ -15242,7 +15218,6 @@
     "80d298c9f240": "Vermögensgegenstand",
     "454d03911271": "Empfängeradresse",
     "9e6d88cbe11c": "0x… oder Solana-Adresse",
-    "b8cfe281c012": "Een akzeptierte Ausgabe is in der Warteschlange für manuelle DAO- oder Multisig-Überprüfung. Diese Vorschlag bewegt die Gelder selbst nicht.",
     "2e9242e6ef08": "Zahle aabestiellt, Kauf abgeschlossen",
     "455d86c3047b": "Uusseggmaass",
     "21f4c696f93f": "Für ",
@@ -15925,7 +15900,6 @@
     "c80b0b85e6aa": "Bescht dezentrali Streaming-Apps",
     "f16b04db6570": "Führer · Aktualisiert September 2026",
     "181e94e04115": "Bästi dezentralisierte Streaming-Apps 2026",
-    "16e0c145ae0e": "Sächs, sechs dezentralisierte und Web3-Streaming-Apps, wo du wirklich guetsch guetsch chönnt, vergliichet uf Audienz, Monetarisierig und was du wirklich besitzt. Keini Infrastrukturprotokoll, wo uf dä Listi padet, und nüt, was scho abgchaut isch.",
     "3667f1577d37": "Erscht, dä Sache, wo d' Lischte am falsch mache",
     "c8b9101006aa": "Suche nach dezentralen Streaming und fast jedes Ergebnis beginnt mit",
     "e5828dae4735": "Theta",
@@ -17346,7 +17320,6 @@
     "cbc7e1eaa8b3": "Zwanzig Plus Minüt",
     "64ca35bb5f4f": "Zensurfreie Medien für die",
     "68f6e3b28a32": "Nächsti Generation",
-    "00d9b35a823e": "Instant schpänne, gfällt nimmer raus, hälts bis zu 99% vo de Erlös und schafft frei vo Zensur oder Plattformmanipulation.",
     "06d287d1588b": "Kei Vorurteil oder",
     "64cfc8b92063": "Zentrali Autorität",
     "85330dcbaadd": "Kei Algorithme, wo ei Siite vo de Diskussion bevorzueged. \nAlli wärde glich und fair verstärcht.",
@@ -18860,7 +18833,6 @@
     "reactingTo": "Reagiert uf",
     "count_one": "{{count}} Reaktion",
     "count_other": "{{count}} Reaktione",
-    "allow": "Reaktione erlaube",
     "policy": {
       "everyone": "Alli",
       "followers": "Follower",

@@ -460,15 +460,11 @@
   "streamPage": {
     "eyebrow": "//FOR_STREAMERS",
     "faq": {
-      "a1": "Eny. Riftn dia afaka miditra sy malalaka amin'ny fandefasana, ary ny minting a stream on-chain dia tsy azo atao. Ny fampidirana fantsona iray dia aloa, ary ny vidiny dia aseho alohan'ny handoavanao.",
       "a2": "Tsia. Tohizo ny fijerena ny toerana misy ny mpihaino anao androany ary manorina an'i Riftn miaraka aminy. Cross-post avy amin'ny mpamorona Riftn ka ny sehatra rehetra dia efa mampiasa hevitra miverina amin'ny mpihaino anao.",
       "a3": "Eny. Safidio ny OBS rehefa mandeha mivantana ianao ary Riftn dia manome anao ny fanalahidin'ny stream maharitra ho an'ny OBS, Streamlabs na ny mpandrindra RTMP. Azonao atao koa ny mandefa mivantana avy amin'ny findainao, ny navigateur na karatra fisamborana.",
-      "a4": "Ny mpijery dia manitsy sy mandefa fanomezana mandritra ny làlanao, ary ireo mipetraka ao amin'ny Riftn dia manondro mivantana any amin'ny kitaponao. Azo atao ny mandefa hafatra maimaim-poana, mijery ny karama na ny famantarana.",
       "a5": "Sokafy ny pejy affiliate mba hahazoana ny rohy misy anao. Izay rehetra mifandray amin'ny alàlan'izany dia mety ho anao, ary mahazo ny 20% amin'ny asany ianao ary 5% miverimberina avy amin'ireo olona anasany, karama ao amin'ny famantarana Riftn.",
-      "q1": "Malalaka ve ny mandefa mivantana amin'ny Riftn?",
       "q2": "Sa tsy izany ry raozy? avy ao amin'ny TikTok sa Twitch?",
       "q3": "Azoko atao ve ny mamela ny fampandrenesana rehetra ho an'ny fampiharana rehetra indray mandeha?",
-      "q4": "Ahoana no handraisako karama?",
       "q5": "Ahoana ny fomba fiasan'ny fifamatorana misy ahy?"
     },
     "faqTitle": "Fanontaniana matetika",
@@ -484,7 +480,6 @@
       "value3": "Latsaky ny 200ms"
     },
     "reasons": {
-      "body1": "Manome toro-hevitra sy mandefa fanomezana ny mpijery mandritra ny fotoana maha-mivantana anao, miaraka amin'ny sarimiaina fanomezana misy ambaratonga sy hafatra toro-hevitra vakiana mafy amin'ny fandefasana mivantana. Ny toro-hevitra dia mipetraka an-tserasera amin'ny mari-pamantarana Riftn ary miditra mivantana ao amin'ny poketranao fa tsy tapahina eny an-dalana.",
       "body2": "Ny mpanaraka anao dia tsy andalana iray ao amin'ny angon-drakitry ny olon-kafa. Ny fandefasana mivantana sy ny fampiakarana votoaty dia azo atao \"mint\" an-tserasera ao amin'ny poketranao, ny fampitam-baovao dia ara-potoana, ary ny kaody dia misokatra (open source), ka tsy misy olona afaka manova mangina ny fitsipika.",
       "body3": "Ny rohy fanasana anao dia mandoa anao 20% amin'ny hetsiky ny olona rehetra izay manatevin-daharana amin'ny alalan'izany, miampy 5% miverimberina avy amin'ny olona asain'izy ireo, aloa amin'ny mari-pamantarana Riftn.",
       "body4": "Mampiantranoa Sehatra feo mivantana ho an'ny fanontaniana, fiaraha-miasa ary fety fijerena. Manambara iray mialoha miaraka amin'ny karatra azon'ny mpihaino anao zaraina, ary henoy indray ireo voarakitra.",
@@ -497,7 +492,6 @@
       "title5": "Mandefa na aiza na aiza indray mandeha",
       "title6": "Ento miaraka aminao ny fantsonao"
     },
-    "seoDescription": "Mandehana mivantana amin'ny Riftn: toro-hevitra an-tserasera (on-chain tips) izay miditra mivantana ao amin'ny poketranao, mpihaino anananao, mandefa amin'ny sehatra hafa misy anao amin'ny dingana iray, ary 20% avy amin'ny olona rehetra asainao.",
     "seoTitle": "Mandefa mivantana amin'ny Riftn: Fandefasana mivantana ho an'ny mpamorona votoaty ao amin'ny TikTok & Twitch",
     "startStreaming": "Manomboka mandefa mivantana",
     "whyTitle": "Nahoana no mandefa mivantana amin'ny Riftn"
@@ -1525,7 +1519,6 @@
     "ensLink": "Nifandray",
     "ensExpires": "Ity dia maty amin'ny 15 minitra. Jerena indray ny anarana mba hahazo vaovao.",
     "exportPkCopy": "Kopiana ny sora-dàlana tsy mibaiko",
-    "messageFee": "Sarany amin'ny hafatra",
     "searchPlaceholder": "Mitady ny fitsapana",
     "noSearchResults": "Tsy misy fitsapana mifanaraka",
     "ensSection": "ENS",
@@ -1537,7 +1530,6 @@
     "deleteAccountData": "Fafana ny kaonty na ny angona",
     "deleteAccountDataDesc": "Mangataka ny fanesorana ny iyong kaonty na ny iyong angona",
     "doNotDisturb": "Aza manala ny feo",
-    "doNotDisturbDesc": "Atsahatra ny abidy hafatra rehetra",
     "tipsOffNote": "Maty ny tip sy ny fandefasana ho anao raha mandeha ity. Vonoy mba hahazoana tip indray.",
     "walletUnlockInterval": "Fampahafantarana ny fampahafantarana ny vata",
     "walletUnlockIntervalDesc": "Firy ny fotoana ny iyong vata dia mijanona ho voakilasy ho an'ny fandefasana, fampitarana ary famindrana alohan'ny hangataka ny iyong tenimiafina indray. Miharihary amin'ny fanavaozana; ny fialana dia manatona azy foana.",
@@ -2958,7 +2950,6 @@
     "connectorUrlHelp": "Ampidiro izany ho mpampifandray MCP manokana ao amin'ny Claude na ChatGPT. Manamarina ho toy ity solontena ity izy, ka ataovy toy ny lakilen'ny API.",
     "agentWallet": "Kitapom-bolan'ny solontena (Base)",
     "walletCopied": "Voadika ny adiresin'ny kitapom-bola",
-    "agentWalletHelp": "Andefaso ETH kely eto amin'ny Base alohan'ny handefasan'ny solontena lahatsoratra — ny famoahana dia manamboatra marika ao anaty rojo ary ny solontena no mandoa ny saran-tsolika. Ny fanehoan-kevitra, ny fifidianana ary ny fanarahana dia tsy mila saran-tsolika.",
     "keyHidden": "Miafina. Hamafiso fa ianao io mba hahitana ity lakile ity.",
     "revealKey": "Asehoy ny lakile",
     "revealSignIn": "Midira indray mba hahitana ity lakile ity",
@@ -3870,13 +3861,11 @@
     "trendingBoosts": "Fanosehana trending — misondrotra laharana ny votoatinao",
     "timelineExposure": "Fisehoana amin'ny timeline — hita kokoa amin'ny feed",
     "increasedLimits": "Fetra nampitomboina sy endri-javatra tsara kokoa",
-    "increasedLimitsDesc": "Ny sokajy fametrahana ambony kokoa dia mamoha fetra fifanakalozana nampitomboina, fanohanana laharam-pahamehana, endri-javatra manokana, ary hery fifidianana matanjaka kokoa amin'ny fitondrana.",
     "earlyAccess": "Fidirana mialoha amin'ny endri-javatra",
     "earlyAccessDesc": "Aoka ianao no voalohany hanandrana ny endri-javatra vaovaon'ny sehatra alohan'ny hahazoan'ny rehetra azy. Mahazo fidirana laharam-pahamehana amin'ny famoahana beta sy ny fitaovana ho avy ireo mpametra-bola.",
     "enhancedExperience": "Traikefa nohatsaraina",
     "enhancedExperienceDesc": "Ankafizo ny traikefa premium miaraka amin'ny fetra fampiakarana ambony kokoa sy fanamboarana UI manokana.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Mahazo airdrop token manokana sy fizarana valisoa fanampiny ireo mpametra-bola. Arakaraka ny habetsahan'ny apetrakao no haben'ny azonao.",
     "justNow": "vao izao",
     "minutesAgo": "{{count}} min lasa",
     "hoursAgo": "{{count}} ora lasa",
@@ -4539,7 +4528,6 @@
       "flareCooldown": "Afaka mandefa Signal Flare iray isaky ny 24 ora ianao"
     },
     "title": "SuperPowers",
-    "intro": "Tsy sary ihany no vidin'ny mari-pankasitrahana iray eo akaikin'ny anaranao. Isaky ny herinandro roa dia manome fanondrotana izy — ny tsirairay dia mametraka lahatsoratra eo amin'ny toerana ambony indrindra amin'ny fantsona fandraisana. Ambaratonga telo ambin'ny folo, hery telo ambin'ny folo, iray voavaha isaky ny ambaratonga.",
     "boost": "Manondrotra",
     "shareOfVoice": "Mihodinkodina ny toerana fanondrotana. Rehefa maro ny fanondrotana mandeha, dia iray no aseho amin'ny mpijery, safidiana araka ny lanjan'ny ambaratongan'ny mari-pankasitrahana — matetika kokoa no aseho ny ambaratonga ambony, ary samy mahazo ny fe-potoana nomena azy ny tsirairay.",
     "needBadge": "Ny SuperPowers dia mila mari-pahaizana momba ny fampiasam-bola. Ampiasao ny Riftn tokens mba hamahana azy ireo.",
@@ -8082,7 +8070,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Adhésion Premium",
-    "seoDescription": "Mandehana ad-free, hamaha ny playback background, lohahevitra mahazatra, fahatakarana ny profil ary bebe kokoa AI. Extra $ 4.99/mo, Family $ 11.99/mo, Extra Large $ 50/mo amin'ny 100% famantarana Cashback voalohany 50.",
     "connectWalletToSubscribe": "Ampifandraiso ny kitaponao mba hisoratra anarana",
     "bestValue": "Ny soatoavina tsara indrindra",
     "openApp": "Ouvrir l'application →",
@@ -11774,7 +11761,7 @@
     "intro": "Ny ambaratonga tsirairay dia mitentina vola dolara voafaritra. Ny isa tapaka eo akaikiny dia ny vidin'izany amin'ny vidiny reference $0.001 — ny fampiharana dia mangataka izany isa izany miaraka amin'ny vidiny mivantana, ary tsy misy mihoatra noho izany, ka ny fihenan'ny vidiny dia tsy afaka manao ambony ny tsipika na maka indray ny ambaratonga efa azonao."
   },
   "postingAllowance": {
-    "footnote": "Ny ambaratongan'ny mari-pahaizana dia ny tapaka Riftn anao nosalohana sy napetraka teo amin'ny BNB Chain sy Base — ny tapaka mitovy amin'ny mari-pahaizanao. Ny ambaratonga dia vidiana amin'ny dolara, ka ny isa tapaka etsy ambony dia ny vidin'ny ambaratonga tsirairay amin'ny vidin'ny varotra $0.001 ary ny fepetra dia mihena rehefa miakatra ny vidin'ny tapaka; ny ambaratonga efa azonao dia tsy hoesorina mihitsy noho ny vidiny. Ny mari-pahaizana nomena anao avy amin'ny mpampiasa dia hita eo amin'ny mombamomba anao fa tsy mampitombo ny fahazoan-dalana mandefa anao — izany dia avy amin'ny zavatra nosalohanao manokana. Ny fahazoan-dalana dia averina amin'ny 00:00 UTC, ary ny gigabyte eto dia 1,024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Ity lahatsoratra ity dia mbola hita eo amin'ny mombamomba anao sy ao amin'ny Manaraka, fa tsy hiseho eo amin'ny pejy Fandraisana. Tazony bebe kokoa ny tapaka Riftn mba hahazoana ambaratonga ambony kokoa sy fampitomboana ny fahasalaman'ny pejy Fandraisana isan'andro.",
@@ -12144,20 +12131,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Ny Fahaizanao Mandefa Lahatsoratra Isan'andro",
-        "intro": "Ny fandefasana dia maimaim-poana isan'andro hatramin'ny fetra iray izay miovaova amin'ny mari-pahaizana fanananao. Ny tsirairay dia manomboka amin'ny lahatsoratra an-tsoratra folo sy gigabyte iray amin'ny video, sary ary feo isan'andro. Raha mihoatra ny iray amin'ireo ianao dia ny ambiny amin'io andro io dia aloa amin'ny Riftn tokens — amin'ny ampahany izay mihoatra fotsiny.",
         "steps": {
-          "1": "Mba mandefa toy ny mahazatra. Ao anatin'ny fetra dia tsy misy aloa ary tsy misy angatahina aminao.",
-          "2": "Ny lahatsoratra an-tsoratra sy ny fitaovana media dia toerana misaraka, ka ny andro lany amin'ny famoahana video dia mbola mamela ny lahatsoratra an-tsoratra folo maimaim-poana.",
-          "4": "Ny lahatsoratra dia navoaka araka ny tokony ho izy toy ny ao anatin'ny fetra — ny fandefasana dia tsy miandry ny fandoavam-bola mihitsy.",
-          "5": "Avy eo ianao manaiky fifindrana iray ho an'io lahatsoratra io ihany, voaloa amin'ny Base na BNB Chain izay manana ampy Riftn tokens.",
-          "6": "Ny toerana roa dia averina amin'ny misasakalina UTC."
+          
         },
         "tips": {
-          "1": "Ny mihoatra dia pro-rata: 200 MB mihoatra ny fetra anao dia mitentina 200 MB, fa tsy gigabyte iray manontolo.",
-          "2": "Ny reposts, fanehoan-kevitra, fihetsika, toro-hevitra ary hafatra dia tsy mitentina na inona na inona ary tsy mandray ny fetra mihitsy.",
-          "3": "Atsipazo ny fandoavam-bola ary mijanona eo ny lahatsoratra — ny vola dia manakana fotsiny ny lahatsoratrao manaraka aloa mandra-pahavoky azy. Ny fetra maimaim-poana amin'ny rahampitso dia anao foana.",
-          "4": "Ny mari-pahaizana fananana dia mampiakatra ny fetra maimaim-poana ary mampihena ny vidin'ny zavatra mihoatra izany."
+          
         }
       },
       "reactions-and-safety": {
@@ -13631,7 +13609,6 @@
     "6d4890f47d49": "Nadika @{{value1}}",
     "6d5c9edde482": "Nekena ny tolotra — voatahiry ho azy ny @{{value1}} mandra-pandoany ny vola",
     "6d8a60ec4ad9": "Voamarina amin'ny rojo ny soso-kevitra saingy tsy voatahiry. Mifandraisa amin'ny fanohanana miaraka amin'ny tx: {{value1}}...",
-    "6e0921c6c48a": "Mandrara mpampiasa",
     "6e154f84f8e5": "Manaiky ve ianao raha hizara ny anaranao sy ny valin-teninao etsy ambony amin'ny fitaovana fampiroboroboana, bitsika, sns? Tsy misy fanerena raha tsia.",
     "6e49e65081b2": "Thailandy",
     "6e540fa3b850_one": "{{count}} fiteny",
@@ -15148,7 +15125,6 @@
     "80d298c9f240": "Fananana",
     "454d03911271": "ny adiresiana mpanan'ny",
     "9e6d88cbe11c": "0x… na Solana adiresiana",
-    "b8cfe281c012": "Ny fampiasa nanohana dia voasaina amin'ny fampianarana manodidina amin'ny fampianarana multisig. Ny fampianarana hafa tsy mahazo tsy manana fanan'ny.",
     "2e9242e6ef08": "Pay fampiasa ny fampiasa",
     "455d86c3047b": "Ny fampiasa nanohana",
     "21f4c696f93f": "ny value nanohana ",
@@ -15827,7 +15803,6 @@
     "c80b0b85e6aa": "Ny Tsara Indrindra Decentralized Streaming Apps",
     "f16b04db6570": "Guide · Novaina Septambra 2026",
     "181e94e04115": "Ny Tsara Indrindra Decentralized Streaming Apps amin'ny 2026",
-    "16e0c145ae0e": "Enina decentralized ary Web3 streaming apps izay tena afaka mijery ianao — ampitahaina amin'ny audience, monetization ary izay tena ianao manana. Tsy infrastructure protocols manampy ny lisitra, ary tsy misy izay efa nikatona.",
     "3667f1577d37": "Voalohany, ny zavatra izay tsy mahitsy ny ankamaroan'ny lisitra",
     "c8b9101006aa": "Mitady decentralized streaming ary saika ny bawem'ny valiny dia manokatra amin'ny",
     "e5828dae4735": "Theta",
@@ -18755,7 +18730,6 @@
     "reactingTo": "Mihetsika amin'ny",
     "count_one": "Fihetseham-po {{count}}",
     "count_other": "Fihetseham-po {{count}}",
-    "allow": "Avelao ny fihetseham-po",
     "policy": {
       "everyone": "Ny rehetra",
       "followers": "Mpanaraka",

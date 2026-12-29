@@ -461,15 +461,11 @@
   "streamPage": {
     "eyebrow": "//maka_iyi egwu",
     "faq": {
-      "a1": "Ee. Riftn bụ free isonyere na free ka post, na minting a iyi na yinye bụ nhọrọ. A na-akwụ ụgwọ mbubata ọwa, ma egosikwa ọnụahịa ya tupu ị kwụọ ụgwọ.",
       "a2": "Mba. Nọgide na-agbasa ebe ndị na-ege gị ntị nọ taa ma wulite na Riftn n 'akụkụ ya. Cross-post si Riftn dere otú ọ bụla n' elu ikpo okwu ị na-ama na-eji ihe azụ na-ege ntị na i nwere.",
       "a3": "Ee. Họrọ OBS mgbe ị na-aga ndụ na Riftn na-enye gị a na-adịgide adịgide iyi isi maka OBS, Streamlabs ma ọ bụ ihe ọ bụla RTMP encoder. I nwekwara ike ịga ndụ ozugbo site na ekwentị gị, ihe nchọgharị gị ma ọ bụ kaadị njide.",
-      "a4": "Ndị na-ekiri ihe na izipu onyinye n 'oge iyi gị, na ndị na-edozi na yinye na akara ngosi Riftn ozugbo na obere akpa gị. Uploads nwekwara ike ịbụ free, ịkwụ ụgwọ-kwa-view ma ọ bụ token-gated.",
       "a5": "Mepee peeji affiliate iji nweta njikọ gị. Onye ọ bụla sonyere site na ya ga-abụ nke gị, ị ga-enwetakwa 20% nke ọrụ ha gbakwunyere 5% na-aga n'ihu site n'aka ndị ha kpọrọ, a na-akwụ ya na token Riftn.",
-      "q1": "Ọ bụ free gụgharia na Riftn?",
       "q2": "M ga-akwụsị gụgharia na TikTok ma ọ bụ Twitch?",
       "q3": "Enwere m ike iji OBS gbanye mmiri?",
-      "q4": "Kedụ ka a ga-esi akwụ m ụgwọ?",
       "q5": "Kedụ ka njikọ ịkpọ òkù m si arụ ọrụ?"
     },
     "faqTitle": "Ọtụtụ mgbe Ẹbụp Ajụjụ",
@@ -485,7 +481,6 @@
       "value3": "N'okpuru 200ms"
     },
     "reasons": {
-      "body1": "Ndị na-ekiri ihe na izipu onyinye mgbe ị na-ebi ndụ, na tiered onyinye animations na n 'ọnụ ozi na-agụ n' olu dara ụda na iyi. Atụmatụ dozie on-yinye na Riftn tokens na ala ozugbo na gị obere akpa kama ịbụ clipped na ụzọ site.",
       "body2": "Ndị na-eso gị abụghị otu ahịrị n'ime nchekwa data onye ọzọ. Enwere ike ịmịnt mgbasa ozi na ihe ị bulitere on-chain n'ime akpa ego gị, feed na-aga dịka oge, koodu ya bụkwa open source, ya mere ọ dịghị onye ga-eji nzuzo gbanwee iwu.",
       "body3": "Gị òkù njikọ-akwụ gị 20% nke ọrụ nke onye ọ bụla na-esonyere site na ya, plus 5% ugboro ugboro si ndị ha na-aga na-akpọ, ugwo na Riftn tokens.",
       "body4": "Ọbịa ndụ audio ogbo maka ajụjụ, collabors na nche ọzọ. Kpọsaa otu tupu oge eruo na kaadị ndị na-ege gị ntị nwere ike ịkekọrịta, ma gee ndị e dekọrọ ntị azụ.",
@@ -498,7 +493,6 @@
       "title5": "Post n 'ebe nile n' otu mgbe",
       "title6": "Weta ọwa gị na gị"
     },
-    "seoDescription": "Gaa na-ebi ndụ na Riftn: on-yinye Atụmatụ na ala gị obere akpa, na-ege ntị na ị nwere, ikenye gị ọzọ nyiwe na otu nzọụkwụ, na 20% si onye ọ bụla ị na-akpọ.",
     "seoTitle": "Gụgharia na Riftn: Live Streaming maka TikTok & Ndị na-emepụta Twitch",
     "startStreaming": "Bido gụgharia",
     "whyTitle": "Gịnị mere iyi na Riftn"
@@ -1526,7 +1520,6 @@
     "ensLink": "Jikọọ",
     "ensExpires": "Nke a ga-agwụ n'ime nkeji iri na ise. Lelee aha ahụ ọzọ ka ị nweta nke ọhụrụ.",
     "exportPkCopy": "Detuo igodo nzuzo",
-    "messageFee": "Ego ozi",
     "searchPlaceholder": "Chọọ ntọala",
     "noSearchResults": "Enweghị ntọala dabara",
     "ensSection": "ENS",
@@ -1538,7 +1531,6 @@
     "deleteAccountData": "Hichapụ akaụntụ ma ọ bụ data",
     "deleteAccountDataDesc": "Rịọ ka ehichapụ akaụntụ gị ma ọ bụ data gị",
     "doNotDisturb": "Enyela nsogbu",
-    "doNotDisturbDesc": "Mechie ọkwa ozi niile",
     "tipsOffNote": "Tips na izite ihe nye gị agbanyụrụ mgbe nke a gbanyere. Gbanyụọ ya ka e nwee ike inye gị tip ọzọ.",
     "walletUnlockInterval": "Ihe ncheta imeghe obere akpa",
     "walletUnlockIntervalDesc": "Ogologo oge obere akpa gị ga-anọgide na-emeghe maka izipu ozi, inye ndụmọdụ na nnyefe tupu anyị ajụọ maka paswọọdụ gị ọzọ. Ọ naghị emebi mgbe e megharịrị ibe; ịpụ na akaụntụ na-emechi ya mgbe niile.",
@@ -2959,7 +2951,6 @@
     "connectorUrlHelp": "Tinye nke a dị ka njikọ MCP nke gị n'ime Claude ma ọ bụ ChatGPT. Ọ na-egosi onwe ya dị ka Agent a, ya mere jiri ya kpọrọ ihe dị ka API key.",
     "agentWallet": "Obere akpa ego Agent (Base)",
     "walletCopied": "Edetuola adreesị obere akpa ego",
-    "agentWalletHelp": "Zipu obere ETH Base ebe a tupu Agent ebipụta ihe — ibipụta na-emepụta ihe n'agbụ, Agent na-akwụkwa gaasị nke ya. Ịkọwa okwu, ịtụ vootu na iso adịghị achọ gaasị.",
     "keyHidden": "E zoro ezo. Kwado na ọ bụ gị iji hụ igodo a.",
     "revealKey": "Gosi igodo",
     "revealSignIn": "Banye ọzọ iji hụ igodo a",
@@ -3869,13 +3860,11 @@
     "trendingBoosts": "Nkwalite na-agba ọsọ ọzọ — ọdịnaya gị na-arịgo elu",
     "timelineExposure": "Ngosipụta na Timeline — ngosi ka ukwuu na feed",
     "increasedLimits": "Oke Elu & Atụmatụ Ka Mma",
-    "increasedLimitsDesc": "Ọkwa ntinye dị elu na-emeghe oke azụmahịa dị elu, nkwado a na-ebute ụzọ, atụmatụ pụrụ iche, na ike ntụli aka ọchịchị siri ike.",
     "earlyAccess": "Ohere Mbụ Iji Nwalee Atụmatụ Ọhụrụ",
     "earlyAccessDesc": "Bụrụ onye mbụ na-anwale atụmatụ ọhụrụ platform tupu ha erute onye ọ bụla. Ndị tinyere ego na-enweta ohere mbụ iji nweta ihe beta na ngwaọrụ na-abịanụ.",
     "enhancedExperience": "Ahụmahụ Kacha Mma",
     "enhancedExperienceDesc": "Nwee ahụmahụ premium site n'oke mbulite dị elu na mgbanwe UI pụrụ iche.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Ndị tinyere ego ruru eru maka Airdrops mkpụrụ ego pụrụ iche na nkesa ụgwọ ọrụ mgbakwunye. Ka ị tinyekwuru, ka ị ga-enwetakwu.",
     "justNow": "ugbu a",
     "minutesAgo": "{{count}}nk gara aga",
     "hoursAgo": "{{count}}aw gara aga",
@@ -4548,7 +4537,6 @@
       "flareCooldown": "Ị nwere ike iziga otu Signal Flare n'ime awa 24 ọ bụla"
     },
     "title": "SuperPowers",
-    "intro": "Akara na-azụta ihe karịrị nka dị n'akụkụ aha gị. Kwa izu abụọ, ọ na-enye nkwalite — nke ọ bụla na-etinye post n'oghere dị n'elu feed ụlọ. Ọkwa iri na atọ, SuperPowers iri na atọ, otu emeghe kwa nrịgo.",
     "boost": "Kwalite",
     "shareOfVoice": "Oghere nkwalite na-atụgharị. Mgbe ọtụtụ nkwalite na-arụ ọrụ, ndị na-ele na-enweta otu dabere n'ike ọkwa akara ha — ọkwa dị elu na-apụta ugboro ugboro, onye ọ bụla enwetakwa oge e nyere ya.",
     "needBadge": "SuperPowers chọrọ akara ntinye. Tinye akara Riftn iji meghee ha.",
@@ -8087,7 +8075,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Ndị otu adịchaghị",
-    "seoDescription": "Gaa ad-free, Ị kpọghee ekwt ndabere playback, omenala gburugburu, profaịlụ nghọta na ndị ọzọ AI. Extra $ 4.99/mo, Family $ 11.99/mo, Extra Large $ 50/mo na 100% akara cashback maka mbụ 50.",
     "connectWalletToSubscribe": "Jikọọ obere akpa gị ka ị denye aha",
     "bestValue": "Uru kacha mma",
     "openApp": "Mepee ngwa →",
@@ -11778,7 +11765,7 @@
     "intro": "Ọkwa ọ bụla na-eri ego dollar edoziri. Ọnụọgụ token dị ya bụ ihe ọnụahịa ahụ bụ na ọnụahịa ntụaka $0.001 — ngwa ahụ na-arịọ maka ọnụọgụ ahụ gbagoro na ọnụahịa dị ndụ, ọ dịghịkwa karịa ya, yabụ ọnụahịa na-ada ada enweghị ike ibuli ihe mgbochi ma ọ bụ weghachi ọkwa ị nwetalarị."
   },
   "postingAllowance": {
-    "footnote": "Ọkwa akara ngosi bụ token Riftn gị ejidere yana etinyere na BNB Chain na Base — otu ngwongwo ahụ ka akara ngosi gị si ewepụta. A na-etinye ụzọ ahụ na dollar, yabụ ọnụọgụ token dị n'elu bụ ihe ọkwa ọ bụla na-eri na ọnụahịa ire ere $0.001 yana ihe achọrọ na-ada ka ọnụahịa token na-arị elu; a naghị eweghachi ọkwa ị nwetalarị site na ọnụahịa. Akara ngosi nke onye nkwado nyere gị na-apụta na profaịlụ gị mana anaghị ebuli ikike ibipụta gị — nke ahụ na-esi na ihe ị ji onwe gị. A na-eweghachi ikike na 00:00 UTC, na gigabyte ebe a bụ 1,024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Nke a post dị ndụ na profaịlụ gị na na Nsochi, mana ọ gaghị apụta na nri ụlọ. Jidekwuo token Riftn iji mepee akara ngosi dị elu na iru nri ụlọ kwa ụbọchị karịa.",
@@ -12148,20 +12135,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Nkwado mbipụta kwa ụbọchị gị",
-        "intro": "Mbipụta bụ n'efu kwa ụbọchị ruo n'ókè nke na-agbanwe agbanwe na akara ngosi nkwado gị. Onye ọ bụla na-amalite site na iri mbipụta ederede na otu gigabyte nke vidiyo, onyonyo na ọdịyo kwa ụbọchị. Gaafe otu n'ime ha, ma ihe fọdụrụ n'ụbọchị ahụ ka a na-akwụ ya na Riftn tokens — naanị maka akụkụ ahụ na-agbapụ.",
         "steps": {
-          "1": "Bipụta dị ka ọgbụgba ndụ. N'ime oke ahụ, ọ nweghị ihe a na-ana ma ọ nweghị ihe a rịọrọ gị.",
-          "2": "Mbipụta ederede na mgbasa ozi bụ ọdọ mmiri dị iche, yabụ ụbọchị ejiri nbudata vidiyo ka na-ahapụ mbipụta ederede iri niile n'efu.",
-          "4": "Mbipụta ahụ na-ebipụta dị ka ọ ga-adị n'ime oke ahụ — mbipụta anaghị echere ịkwụ ụgwọ.",
-          "5": "Mgbe ahụ, ị ​​kwadoro otu mbufe maka mbipụta ahụ naanị, nke edobere na nke ọ bụla n'ime Base ma ọ bụ BNB Chain nwere zuru ezu Riftn tokens.",
-          "6": "Ọdọ mmiri abụọ ahụ na-amaliteghachi etiti abalị UTC."
+          
         },
         "tips": {
-          "1": "Overage bụ pro-rata: 200 MB gafere oke gị na-eri 200 MB, ọ bụghị otu gigabyte zuru oke.",
-          "2": "Mbipụta ọzọ, nkọwa, mmeghachi omume, ndụmọdụ na ozi anaghị akwụ ụgwọ ma ọ dịghị mgbe ha metụrụ oke ahụ aka.",
-          "3": "Jụ ịkwụ ụgwọ ahụ, mbipụta ahụ ka na-adị — ego ahụ na-egbochi naanị mbipụta akwụ ụgwọ gị sochirinụ ruo mgbe edobere ya. Oke n'efu echi mgbe niile bụ nke gị.",
-          "4": "Akara ngosi nkwado na-ebuli oke n'efu ma na-ebelata ọnụahịa nke ihe ọ bụla gafere ya."
+          
         }
       },
       "reactions-and-safety": {
@@ -13638,7 +13616,6 @@
     "6d4890f47d49": "E depụtaghachiri @{{value1}}",
     "6d5c9edde482": "Anabatara onyinye — a na-edobe @{{value1}} maka ha ruo mgbe ha kwụrụ ụgwọ",
     "6d8a60ec4ad9": "E kwadoro ndụmọdụ na-chain mana ọ dara ịchekwa. Kpọtụrụ nkwado na tx: {{value1}}...",
-    "6e0921c6c48a": "Machibido ndị ọrụ iwu",
     "6e154f84f8e5": "Ọ dị gị mma ma ọ bụrụ na anyị kesaa aha gị na azịza gị n'elu na ihe nkwalite, tweets, wdg? Enweghị nrụgide ma ọ bụrụ na ọ bụghị.",
     "6e49e65081b2": "Thailand",
     "6e540fa3b850_one": "{{count}} asụsụ",
@@ -15155,7 +15132,6 @@
     "80d298c9f240": "Akụ",
     "454d03911271": "Adreesị onye nwere ike ịnata",
     "9e6d88cbe11c": "0x… ma ọ bụ adreesị Solana",
-    "b8cfe281c012": "Aro ịkwụ ụgwọ a nabatara na-eche maka ịkpata DAO ma ọ bụ multisig. Aro a adịghị akpali ego n'ụzọ ọ bụla.",
     "2e9242e6ef08": "Kwụ ụgwọ maka aro ịzụ a nabatara",
     "455d86c3047b": "Uru akwadoro",
     "21f4c696f93f": "maka ",
@@ -15839,7 +15815,6 @@
     "c80b0b85e6aa": "Best Decentralized gụgharia Apps",
     "f16b04db6570": "Nkọwa · Ọnwụ n'afọ 2026",
     "181e94e04115": "Best Decentralized gụgharia ngwa na 2026",
-    "16e0c145ae0e": "Six decentralized na Web3 gụgharia ngwa ị nwere ike n 'ezie na-ele on — tụnyere na-ege ntị, monetization na ihe ị n' ezie nwe. Enweghị protocols akụrụngwa na-agbakwunye ndepụta ahụ, ma ọ nweghị ihe mechiri emechi.",
     "3667f1577d37": "Nke mbụ, ihe ọtụtụ ndepụta na-ezighi ezi",
     "c8b9101006aa": "Ịgafere etiti ịgbọrọ na ọkụrụ ọha na ụfọdụ n'ime ha na-eme ka ọ dị.",
     "e5828dae4735": "Theta",
@@ -17253,7 +17228,6 @@
     "cbc7e1eaa8b3": "Isekiri 20+ min.",
     "64ca35bb5f4f": "Mgbasa ozi a na-apụghị ịchịkwa maka",
     "68f6e3b28a32": "ọgbọ ọzọ",
-    "00d9b35a823e": "Ozugbo monetize, mgbe na-deplatformed, na-ruo 99% nke revenue na ike free si censorship ma ọ bụ n 'elu ikpo okwu manipulation.",
     "06d287d1588b": "Ọ dịghị ajọ mbunobi ma ọ bụ",
     "64cfc8b92063": "centralized ikike",
     "85330dcbaadd": "Enweghị algọridim na-akwado otu akụkụ nke arụmụka. \nA na-ebuli olu onye ọ bụla n'otu ụzọ na n'ikpe ziri ezi.",
@@ -18765,7 +18739,6 @@
     "reactingTo": "Na-emeghachi omume na",
     "count_one": "Mmeghachi omume {{count}}",
     "count_other": "Mmeghachi omume {{count}}",
-    "allow": "Kwe ka e meghachi omume",
     "policy": {
       "everyone": "Onye ọ bụla",
       "followers": "Ndị na-eso",

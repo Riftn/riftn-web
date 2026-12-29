@@ -454,15 +454,11 @@
   "streamPage": {
     "eyebrow": "//FOR_EMAIL",
     "faq": {
-      "a1": "Oo. Ang Riftn ay libre upang sumali at libre upang mag - post, at ang pag - mint ng isang stream on - chain ay opsyonal. Binabayaran ang pag - import ng channel, at ipinapakita ang presyo nito bago ka magbayad.",
       "a2": "Hindi. Panatilihin ang streaming kung saan ang iyong madla ay ngayon at bumuo sa Riftn sa tabi nito. Cross - post mula sa kompositor ng Riftn upang ang bawat platform na ginagamit mo na ang mga puntos pabalik sa madla na pagmamay - ari mo.",
       "a3": "Oo. Pumili ng OBS kapag naka-live ka at ang Riftn ay nagbibigay sa iyo ng permanenteng stream key para sa OBS, Streamlabs o anumang RTMP encoder. Maaari ka ring maging live diretso mula sa iyong telepono, iyong browser o isang capture card.",
-      "a4": "Mga tumitingin tip at magpadala ng mga regalo sa panahon ng iyong stream, at ang mga tumira on - chain sa Riftn token diretso sa iyong wallet. Ang mga pag - upload ay maaari ding libre, pay - per - view o token - gated.",
       "a5": "Buksan ang affiliate page upang makuha ang iyong link. Ang sinumang sumali sa pamamagitan nito ay iniuugnay sa iyo, at kumikita ka ng 20% ng kanilang aktibidad kasama ang 5% na paulit - ulit mula sa mga taong inaanyayahan nila, na binayaran sa mga token ng Riftn.",
-      "q1": "Ito ba ay libre upang mag - stream sa Riftn?",
       "q2": "Kailangan ko bang itigil ang streaming sa TikTok o Twitch?",
       "q3": "Maaari ba akong mag - stream sa OBS?",
-      "q4": "Paano ako mababayaran?",
       "q5": "Paano gumagana ang link ng imbitasyon ko?"
     },
     "faqTitle": "Mga madalas itanong",
@@ -477,7 +473,6 @@
       "value3": "Sub -200ms"
     },
     "reasons": {
-      "body1": "Mga tumitingin tip at magpadala ng mga regalo habang ikaw ay live, na may tiered na mga animation ng regalo at mga mensahe ng tip basahin nang malakas sa stream. Ang mga tip ay naninirahan sa on - chain sa mga token ng Riftn at direktang nakarating sa iyong wallet sa halip na ma - clipped sa daan.",
       "body2": "Ang iyong mga tagasunod ay hindi isang hilera sa database ng ibang tao. Ang mga stream at pag - upload ay maaaring ma - mint on - chain sa iyong wallet, ang feed ay kronolohikal, at ang code ay open source, kaya walang tahimik na muling isinusulat ang mga panuntunan.",
       "body3": "Binabayaran ka ng iyong link sa imbitasyon ng 20% ng aktibidad ng bawat isa na sumali dito, kasama ang 5% na paulit - ulit mula sa mga taong patuloy nilang inimbitahan, na binayaran sa mga token ng Riftn.",
       "body4": "Mag - host ng mga live na audio stage para sa mga tanong, collab, at panonood ng party. Mag - anunsyo nang maaga gamit ang card na puwedeng ibahagi ng iyong mga tagasubaybay, at makinig sa mga naitala.",
@@ -490,7 +485,6 @@
       "title5": "Mag - post nang sabay - sabay",
       "title6": "Dalhin ang iyong channel sa iyo"
     },
-    "seoDescription": "Pumunta live sa Riftn: on - chain na mga tip na lupa sa iyong wallet, isang madla na pagmamay - ari mo, pag - post sa iyong iba pang mga platform sa isang hakbang, at 20% mula sa lahat ng inanyayahan mo.",
     "startStreaming": "Simulan ang streaming"
   },
   "desktopWordmark": {
@@ -1537,7 +1531,6 @@
     "ensLink": "I-link",
     "ensExpires": "Mag - e - expire ito sa loob ng 15 minuto. Suriin muli ang pangalan para makakuha ng bago.",
     "exportPkCopy": "Kopya ng pribadong key",
-    "messageFee": "Pamasahe ng mensahe",
     "searchPlaceholder": "Tingnan ang mga setting",
     "noSearchResults": "Walang matitipid na setting",
     "ensSection": "ENS",
@@ -1549,7 +1542,6 @@
     "deleteAccountData": "Iwasan ang pagtanggal ng akawnt o datos",
     "deleteAccountDataDesc": "Mangako ng pagtanggal ng inyong akawnt o inyong datos",
     "doNotDisturb": "Huwag magdulog",
-    "doNotDisturbDesc": "Mute ang lahat ng mga paabot ng mensahe",
     "tipsOffNote": "Naka-off ang mga tip at padala sa iyo habang naka-on ito. I-off ito para makatanggap ulit ng tip.",
     "walletUnlockInterval": "Mga paabot ng wallet",
     "walletUnlockIntervalDesc": "Gaano katagal ang inyong wallet na naka-unlock para sa pagpapost, pagtutip, at pagpapalit bago kami humingi ng inyong password muli. Nakatagal ito ng pag-refresh; pag-alis ng log-in ay palaging nagloko ito.",
@@ -2973,7 +2965,6 @@
     "connectorUrlHelp": "Idagdag ito bilang custom na MCP connector sa Claude o ChatGPT. Nagpapatunay ito bilang ahenteng ito, kaya ituring mo itong parang API key.",
     "agentWallet": "Wallet ng ahente (Base)",
     "walletCopied": "Nakopya ang address ng wallet",
-    "agentWalletHelp": "Magpadala rito ng kaunting ETH sa Base bago mag-post ang ahente — ang paglalathala ay nagmi-mint sa chain at ang ahente mismo ang nagbabayad ng gas nito. Hindi kailangan ng gas sa pagkomento, pagboto at pagsunod.",
     "keyHidden": "Nakatago. Kumpirmahin na ikaw ito para makita ang key na ito.",
     "revealKey": "Ipakita ang key",
     "revealSignIn": "Mag-sign in muli para makita ang key na ito",
@@ -3881,13 +3872,11 @@
     "trendingBoosts": "Trending boost — mas mataas ang ranggo ng nilalaman mo",
     "timelineExposure": "Pagkakalantad sa timeline — mas nakikita sa mga feed",
     "increasedLimits": "Mas mataas na limitasyon at mas mahuhusay na feature",
-    "increasedLimitsDesc": "Binubuksan ng mas mataas na antas ng deposito ang mas mataas na limitasyon sa transaksyon, priority support, eksklusibong feature at mas malakas na boto sa pamamahala.",
     "earlyAccess": "Maagang access sa mga feature",
     "earlyAccessDesc": "Ikaw ang mauunang sumubok ng bagong feature bago ilabas sa lahat. May priority access ang mga nagdeposito sa mga beta release at paparating na tool.",
     "enhancedExperience": "Mas mahusay na karanasan",
     "enhancedExperienceDesc": "Tamasahin ang premium na karanasan na may mas mataas na limitasyon sa pag-upload at eksklusibong pag-customize ng UI.",
     "airdrops": "Mga airdrop",
-    "airdropsDesc": "Karapat-dapat ang mga nagdeposito sa mga eksklusibong token airdrop at bonus na gantimpala. Habang mas malaki ang deposito, mas malaki ang natatanggap.",
     "justNow": "kani-kanina lang",
     "minutesAgo": "{{count}}m ang nakalipas",
     "hoursAgo": "{{count}}h ang nakalipas",
@@ -4547,7 +4536,6 @@
       "flareCooldown": "Maaari kang magpadala ng isang Signal Flare bawat 24 oras"
     },
     "title": "SuperPower",
-    "intro": "Higit pa sa art sa tabi ng pangalan mo ang binibili ng badge. Tuwing dalawang linggo, nagbibigay ito ng mga boost — inilalagay ng bawat isa ang isang post sa slot sa itaas ng home feed. Labintatlong tier, labintatlong power, isang unlock kada baitang.",
     "boost": "I-boost",
     "shareOfVoice": "Umiikot ang boost slot. Kapag may ilang boost na tumatakbo, binibigyan ang mga manonood ng isang na-weight ayon sa badge tier — mas madalas ipinapakita ang mas mataas na tier, at nakukuha ng lahat ang oras na ibinigay sa kanila.",
     "needBadge": "Ang SuperPowers ay nangangailangan ng staking badge. I-stake ang Riftn tokens upang ma-unlock ang mga ito.",
@@ -8087,7 +8075,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Premium Membership",
-    "seoDescription": "Walang ads, i-unlock ang background playback, custom themes, profile insights at higit pang AI. Extra $4.99/mo, Family $11.99/mo, Extra Large $50/mo na may 100% token cashback para sa unang 50.",
     "connectWalletToSubscribe": "Ikonekta ang iyong wallet upang mag-subscribe",
     "bestValue": "Pinakamahusay na halaga",
     "openApp": "Buksan ang app →",
@@ -11834,7 +11821,7 @@
     "intro": "Ang bawat tier ay may nakapirming halaga sa dolyar. Ang bilang ng token sa tabi nito ay kung magkano ang halaga nito sa $0.001 reference price — ang app ay humihingi ng bilang na iyon na naka-scale sa live price, at hindi kailanman higit pa doon, kaya ang pagbaba ng presyo ay hindi maaaring magtaas ng bar o bawiin ang isang tier na nakuha mo na."
   },
   "postingAllowance": {
-    "footnote": "Ang badge tier ay ang iyong Riftn token na hawak at naka-stake sa BNB Chain at Base — ang parehong balanse kung saan kinukuha ang iyong badge. Ang hagdan ay naka-presyo sa dolyar, kaya ang mga bilang ng token sa itaas ay kung magkano ang halaga ng bawat tier sa $0.001 sale price at ang kinakailangan ay bumababa habang tumataas ang presyo ng token; ang isang tier na nakuha mo na ay hindi kailanman binabawi ng presyo. Ang isang badge na ipinahiram sa iyo ng isang patron ay ipinapakita sa iyong profile ngunit hindi nito pinapataas ang iyong posting allowance — iyon ay nagmumula sa iyong sariling hawak. Ang mga allowance ay nagre-reset sa 00:00 UTC, at ang isang gigabyte dito ay 1,024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Ang post na ito ay live sa iyong profile at sa Following, ngunit hindi ito lalabas sa Home feed. Mag-hold ng mas maraming Riftn token para ma-unlock ang mas mataas na badge at mas maraming daily Home-feed reach.",
@@ -12204,20 +12191,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Ang iyong Pang-araw-araw na Allowans sa Pag-post",
-        "intro": "Ang pag-post ay libre araw-araw hanggang sa isang allowans na lumalaki kasama ang iyong staking badge. Lahat ay nagsisimula sa sampung text post at isang gigabyte ng video, mga larawan at audio bawat araw. Lumampas sa alinman sa dalawa at ang natitira sa araw na iyon ay babayaran sa Riftn tokens — tanging sa bahaging lumampas.",
         "steps": {
-          "1": "Mag-post gaya ng dati. Sa loob ng allowans walang sinisingil at walang hinihingi sa iyo.",
-          "2": "Ang mga text post at media ay magkahiwalay na pool, kaya ang isang araw na ginugol sa pag-upload ng video ay nag-iiwan pa rin ng lahat ng sampung text post na libre.",
-          "4": "Ang post ay nai-publish gaya ng sa loob ng allowans — ang pag-publish ay hindi kailanman naghihintay sa isang bayad.",
-          "5": "Pagkatapos ay aprubahan mo ang isang paglilipat para lamang sa post na iyon, na naayos sa alinman sa Base o BNB Chain na may sapat na Riftn tokens.",
-          "6": "Parehong pool ay nagre-reset sa hatinggabi UTC."
+          
         },
         "tips": {
-          "1": "Ang sobrang paggamit ay pro-rata: ang 200 MB na lumampas sa iyong allowans ay nagkakahalaga ng 200 MB, hindi isang buong gigabyte.",
-          "2": "Ang mga repost, komento, reaksyon, tip at mensahe ay walang gastos at hindi kailanman dumadampi sa allowans.",
-          "3": "Tanggihan ang bayad at mananatiling nakalathala ang post — ang halaga ay humaharang lamang sa iyong susunod na bayad na post hanggang sa ito ay maayos. Ang libreng allowans bukas ay palaging sa iyo.",
-          "4": "Ang isang staking badge ay nagpapataas ng libreng allowans at nagpapababa ng presyo ng anumang lumampas dito."
+          
         }
       },
       "reactions-and-safety": {
@@ -13685,7 +13663,6 @@
     "6d4890f47d49": "Nakopya ang @{{value1}}",
     "6d5c9edde482": "Tinanggap ang alok — ang @{{value1}} ay nakalaan para sa kanila hanggang sa magbayad sila",
     "6d8a60ec4ad9": "Nakumpirma ang tip on-chain pero nabigong i-save. Makipag-ugnayan sa support gamit ang tx: {{value1}}...",
-    "6e0921c6c48a": "I-ban ang mga user",
     "6e154f84f8e5": "Ayos lang ba sa iyo kung ibabahagi namin ang iyong pangalan at mga sagot sa itaas sa mga promotional material, tweet, atbp.? Walang pressure kung hindi.",
     "6e49e65081b2": "Thailand",
     "6e540fa3b850_one": "{{count}} lang",
@@ -15202,7 +15179,6 @@
     "80d298c9f240": "Asset",
     "454d03911271": "Pangalan ng tagatanggap",
     "9e6d88cbe11c": "0x… o Solana address",
-    "b8cfe281c012": "Ang isang akto ng paggamit na tinanggap ay nakapila para sa manual DAO o multisig pagpapatunay. Ang proposal na ito ay hindi nagpapalit ng pera sa sarili nito.",
     "2e9242e6ef08": "Bayad na tinanggap na sa offer ng pagbili",
     "455d86c3047b": "Ang tinanggap na halaga",
     "21f4c696f93f": "para sa ",
@@ -15884,7 +15860,6 @@
     "c80b0b85e6aa": "Ang mga App ng Streaming na Decentralized",
     "f16b04db6570": "Tulong · Ipinuputong sa Setyembre 2026",
     "181e94e04115": "Ang mga App ng Streaming na Decentralized sa 2026",
-    "16e0c145ae0e": "Ang anim na app ng streaming na decentralized at Web3 na maaaring makita mo — pinagsusumpaan sa audience, monetization at ang mga bagay na tunay na iyong mayroon. Walang mga protocol ng infrastructure na nagpapadala ng listahan, at walang mga bagay na nangangako ng pagkakasara na nangyari na.",
     "3667f1577d37": "Unang tandaan",
     "c8b9101006aa": "Tingnan ang mga resulta ng paghahanap para sa mga app ng streaming na decentralized at ang lahat ng resulta ay nagbubukas sa",
     "e5828dae4735": "Theta",
@@ -18808,7 +18783,6 @@
     "reactingTo": "Nagre-react sa",
     "count_one": "{{count}} reaksyon",
     "count_other": "{{count}} reaksyon",
-    "allow": "Payagan ang mga reaksyon",
     "policy": {
       "everyone": "Lahat",
       "followers": "Mga tagasunod",

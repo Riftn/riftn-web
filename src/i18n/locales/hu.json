@@ -463,15 +463,11 @@
   "streamPage": {
     "eyebrow": "//FOR_STREAMERS",
     "faq": {
-      "a1": "Igen. A Riftn szabadon csatlakozhat, és szabadon közzéteheti, és a láncba történő adatfolyam-gyártás opcionális. A csatorna importálása kifizetésre kerül, és az ára megjelenik, mielőtt fizetnél.",
       "a2": "Nem. Folytasd a streaminget ott, ahol ma a közönséged van, és építs a Riftnra mellette. Cross-post a Riftn zeneszerzőtől, így minden olyan platform, amelyet már használsz, a saját közönségedre mutat vissza.",
       "a3": "Igen. Válassza az OBS-t, amikor bekapcsol, és a Riftn állandó streamkulcsot ad az OBS-hez, a Streamlabshoz vagy bármely RTMP kódolóhoz. Közvetlenül a telefonodról, a böngésződből vagy egy elfogókártyáról is bekapcsolhatsz.",
-      "a4": "A nézők tippeket adnak és ajándékokat küldenek a közvetítés során, és a Riftn tokenekben rendezett ajándékokat közvetlenül a pénztárcájába helyezik. A feltöltés lehet ingyenes, pay-per-view vagy token-gated is.",
       "a5": "Nyisd meg a partneroldalt a hivatkozásod megszerzéséhez. Bárki, aki csatlakozik hozzá, neked tulajdonítják, és 20% -ot kapsz a tevékenységükből, plusz 5% -ot a meghívott személyektől, akiket Riftn tokenekkel fizetnek.",
-      "q1": "Ingyenes a közvetítés a Riftnon?",
       "q2": "Le kell állítanom a streaminget a TikTokon vagy a Twitchen?",
       "q3": "Tudok streamelni OBS-sel?",
-      "q4": "Hogyan kapom meg a pénzt?",
       "q5": "Hogyan működik a meghívási linkem?"
     },
     "faqTitle": "Gyakran Ismételt Kérdések",
@@ -487,7 +483,6 @@
       "value3": "Sub-200 ms"
     },
     "reasons": {
-      "body1": "A nézők tippeket adnak és ajándékokat küldenek, miközben élőben vagy, és többszintű ajándékanimációkat és tippüzeneteket olvasnak fel hangosan a streamen. A tippek a láncban Riftn tokenekbe rendeződnek, és közvetlenül a pénztárcádba kerülnek, ahelyett, hogy útközben levágnák őket.",
       "body2": "Követői nem szerepelnek valaki más adatbázisában. Az adatfolyamok és a feltöltések a pénztárcájába láncolhatók, a hírcsatorna időrendi, a kód pedig nyílt forráskódú, így senki sem írja át csendben a szabályokat.",
       "body3": "A meghívási hivatkozásod a rajta keresztül csatlakozó személyek tevékenységének 20% -át fizeti ki neked, plusz 5% -ot azoktól az emberektől, akiket meghívnak, Riftn tokenekben fizetve.",
       "body4": "Fogadj élő hangfelvételeket Kérdések, kollaborációk és órapartik helyszínéül. Jelents be egyet előre egy olyan kártyával, amelyet a közönséged megoszthat, és hallgasd meg a felvett kártyákat.",
@@ -500,7 +495,6 @@
       "title5": "Közzététel mindenhol egyszerre",
       "title6": "Hozd magaddal a csatornádat"
     },
-    "seoDescription": "Válts élőben a Riftnon: online tippek, amelyek a pénztárcádba, a saját közönségedbe, a többi platformra egy lépésben történő közzétételbe és a meghívottak 20% -ába érkeznek.",
     "seoTitle": "Streaming on Riftn: Élő közvetítés TikTok és Twitch alkotóknak",
     "startStreaming": "Streaming indítása",
     "whyTitle": "Miért érdemes streamelni a Riftn-on?"
@@ -1531,7 +1525,6 @@
     "ensLink": "Összekapcsolás",
     "ensExpires": "Ez 15 perc múlva lejár. Ellenőrizd újra a nevet, hogy újat kapj.",
     "exportPkCopy": "Személyes kulcs másolása",
-    "messageFee": "Üzenetküldési díj",
     "searchPlaceholder": "Keresési beállítások",
     "noSearchResults": "Nincsenek egyező beállítások",
     "ensSection": "ESA",
@@ -1543,7 +1536,6 @@
     "deleteAccountData": "Fiók vagy adatok törlése",
     "deleteAccountDataDesc": "Kérje fiókja vagy adatai eltávolítását",
     "doNotDisturb": "Ne zavarjon",
-    "doNotDisturbDesc": "Csendessé tegy mindent az üzenet-jelzésekre",
     "tipsOffNote": "Amíg ez be van kapcsolva, a neked szóló borravalók és küldések ki vannak kapcsolva. Kapcsold ki, hogy újra kaphass borravalót.",
     "walletUnlockInterval": "Pénztárca feloldásának kérése",
     "walletUnlockIntervalDesc": "Mennyi ideig nem zároljuk a pénztárcádat a közzétételhez, a borravalóhoz és az átutalásokhoz, mielőtt újra elkérnénk a jelszavadat. A túlélő felfrissül; a kijelentkezés mindig lezárja.",
@@ -2964,7 +2956,6 @@
     "connectorUrlHelp": "Add hozzá egyéni MCP-csatlakozóként a Claude-ban vagy a ChatGPT-ben. Ennek az ügynöknek a nevében hitelesít, ezért kezeld úgy, mint az API-kulcsot.",
     "agentWallet": "Ügynök tárcája (Base)",
     "walletCopied": "Tárcacím másolva",
-    "agentWalletHelp": "Küldj ide egy kevés Base ETH-t, mielőtt az ügynök posztol — a közzététel a láncon mintel, és az ügynök maga fizeti a gázdíjat. A hozzászólás, szavazás és követés nem igényel gázt.",
     "keyHidden": "Rejtett. Erősítse meg, hogy Ön az, és láthatja a kulcsot.",
     "revealKey": "Kulcs megjelenítése",
     "revealSignIn": "Jelentkezzen be újra a kulcs megtekintéséhez",
@@ -3875,13 +3866,11 @@
     "trendingBoosts": "Felkapott-erősítések — a tartalmad előrébb kerül a rangsorban",
     "timelineExposure": "Idővonal-megjelenés — nagyobb láthatóság a hírfolyamokban",
     "increasedLimits": "Magasabb limitek és jobb funkciók",
-    "increasedLimitsDesc": "A magasabb befizetési szintek megnövelt tranzakciós limiteket, elsőbbségi támogatást, exkluzív funkciókat és erősebb kormányzási szavazati erőt nyitnak meg.",
     "earlyAccess": "Korai hozzáférés a funkciókhoz",
     "earlyAccessDesc": "Elsőként próbálhatod ki az új platformfunkciókat, mielőtt mindenkihez eljutnak. A befizetők elsőbbségi hozzáférést kapnak a béta kiadásokhoz és a készülő eszközökhöz.",
     "enhancedExperience": "Továbbfejlesztett élmény",
     "enhancedExperienceDesc": "Élvezd a prémium élményt magasabb feltöltési limitekkel és exkluzív felület-testreszabásokkal.",
     "airdrops": "Airdropok",
-    "airdropsDesc": "A befizetők exkluzív token airdropokra és bónusz jutalomosztásokra jogosultak. Minél többet fizetsz be, annál többet kapsz.",
     "justNow": "épp most",
     "minutesAgo": "{{count}} perce",
     "hoursAgo": "{{count}} órája",
@@ -4556,7 +4545,6 @@
       "flareCooldown": "24 óránként egy Signal Flare-t küldhetsz"
     },
     "title": "Szuperhatalmak",
-    "intro": "A jelvény többet ad, mint a név melletti díszítést. Kéthetente kiemeléseket biztosít — mindegyik a kezdőlap hírfolyam tetején lévő helyre teszi a bejegyzésedet. Tizenhárom szint, tizenhárom képesség, fokozatonként egy feloldás.",
     "boost": "Kiemelés",
     "shareOfVoice": "A kiemelt hely körforgásban van. Amikor több kiemelés is fut egyszerre, a nézők jelvényszint szerint súlyozva kapják meg az egyiket — a magasabb szint gyakrabban jelenik meg, és mindenki megkapja a neki járó időablakot.",
     "needBadge": "A SuperPowershez staking jelvény szükséges. Kösse le a Riftn tokeneket a feloldásukhoz.",
@@ -8105,7 +8093,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Prémium tagság",
-    "seoDescription": "Reklámmentesen, háttérlejátszás feloldásával, egyéni témákkal, profiladatokkal és további AI-val. Extra 4,99 $/hó, Család 11,99 $/hó, Extra Large 50 $/hó 100% token cashback-kel az első 50-hez.",
     "connectWalletToSubscribe": "Csatlakoztasd a tárcádat az előfizetéshez",
     "bestValue": "Legjobb érték",
     "openApp": "Alkalmazás megnyitása →",
@@ -11801,7 +11788,7 @@
     "intro": "Minden szintnek fix dollár értéke van. A mellette lévő token mennyiség azt mutatja, mennyibe kerül ez a 0,001 dolláros referenciaárfolyamon – az alkalmazás ezt a mennyiséget kéri az élő árfolyamhoz igazítva, és soha nem többet, így az eső árfolyam nem emeli a szintet, és nem veszi el a már megszerzett szintet."
   },
   "postingAllowance": {
-    "footnote": "A kitűző szint a tartott és a BNB Chain-en és Base-en stakelt Riftn tokenjeid összege – ugyanaz az egyenleg, amiből a kitűződ származik. A ranglétra dollárban van árazva, így a fenti token mennyiségek azt mutatják, mennyibe kerül minden szint a 0,001 dolláros eladási áron, és a követelmény csökken, ahogy a token ára emelkedik; egy már megszerzett szintet az ár soha nem vesz vissza. A szponzorod által kölcsönzött kitűző megjelenik a profilodon, de nem növeli a posztolási keretedet – az a saját tartásodból származik. A keretek 00:00 UTC-kor nullázódnak, és itt egy gigabájt 1024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Ez a bejegyzés élőben látható a profilodon és a Követett oldalon, de nem fog megjelenni a Főoldalon. Tarts több Riftn tokent, hogy magasabb kitűzőket és nagyobb napi elérést érj el a Főoldalon.",
@@ -12171,20 +12158,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Napi posztolási kereted",
-        "intro": "A posztolás minden nap ingyenes, egy olyan keretig, amely a staking badge-eddel együtt növekszik. Mindenki tíz szöveges poszttal és napi egy gigabájt videóval, képpel és hanggal indul. Ha bármelyiket túlléped, az adott nap hátralévő részében Riftn tokenekkel fizetsz – csak a túllépett részért.",
         "steps": {
-          "1": "Posztolj a szokásos módon. A kereten belül semmi sem kerül felszámolásra, és semmit sem kérünk tőled.",
-          "2": "A szöveges posztok és a média külön készletek, így egy videó feltöltésével töltött nap is hagyja a tíz szöveges posztot ingyenesen.",
-          "4": "A poszt pontosan úgy jelenik meg, ahogy a kereten belül tenné – a közzététel soha nem vár a fizetésre.",
-          "5": "Ezután jóváhagyod az adott posztra vonatkozó egyetlen átutalást, amelyet a Base vagy a BNB Chain egyikén rendezel el, amelyik elegendő Riftn tokennel rendelkezik.",
-          "6": "Mindkét készlet éjfélkor (UTC) nullázódik."
+          
         },
         "tips": {
-          "1": "A túllépés arányos: a keretedet 200 MB-tal túllépő tartalom 200 MB-ba kerül, nem egy egész gigabájtba.",
-          "2": "Az újraposztok, kommentek, reakciók, tippek és üzenetek semmibe sem kerülnek, és soha nem érintik a keretet.",
-          "3": "Tagadd meg a fizetést, és a poszt fent marad – az összeg csak blokkolja a következő fizetős posztodat, amíg rendezve nem lesz. A holnapi ingyenes keret mindig a tiéd.",
-          "4": "A staking badge növeli az ingyenes keretet és csökkenti az azon túli dolgok árát."
+          
         }
       },
       "reactions-and-safety": {
@@ -13663,7 +13641,6 @@
     "6d4890f47d49": "Másolt: @{{value1}}",
     "6d5c9edde482": "Ajánlat elfogadva — @{{value1}} a kezükben van, amíg meg nem fizetik",
     "6d8a60ec4ad9": "A tipizáció sikeresen elvégződött a láncon, de nem sikerült menteni. Kapcsolódjon a támogatással a tx: {{value1}}... cikkhez",
-    "6e0921c6c48a": "Tilalj felhasználókat",
     "6e154f84f8e5": "Szeretnél, ha megosztjuk a fenti nevedet és válaszait promóciós anyagon, tweetekben stb.? Nincs nyomás, ha nem.",
     "6e49e65081b2": "Thaiföld",
     "6e540fa3b850_one": "{{count}} nyelv",
@@ -15185,7 +15162,6 @@
     "80d298c9f240": "Eszköz",
     "454d03911271": "Címzett címe",
     "9e6d88cbe11c": "0x… vagy Solana cím",
-    "b8cfe281c012": "Az elfogadott kiadás sorba kerül kézi DAO vagy multisig végrehajtásra. Ez a javaslat önmagában sosem mozgat pénzeszközöket.",
     "2e9242e6ef08": "Elfogadott vételi ajánlat kifizetése",
     "455d86c3047b": "Megállapodott érték",
     "21f4c696f93f": "a következőnek: ",
@@ -15868,7 +15844,6 @@
     "c80b0b85e6aa": "A legjobb decentralizált streaming alkalmazások",
     "f16b04db6570": "Útmutató · Frissítve: 2026. szeptember",
     "181e94e04115": "A legjobb decentralizált streaming alkalmazások 2026-ban",
-    "16e0c145ae0e": "Hat decentralizált és Web3 streaming alkalmazás, amelyeket ténylegesen használhatsz tartalomfogyasztásra — összehasonlítva a közönség, a monetizáció és a valódi tulajdonjog alapján. Nincsenek a listát töltelékkel kitöltő infrastrukturális protokollok, és semmi olyan, ami már bezárt volna.",
     "3667f1577d37": "Először is, amit a legtöbb lista rosszul értelmez",
     "c8b9101006aa": "Ha rákeresel a decentralizált streamingre, szinte minden találat ezzel nyit:",
     "e5828dae4735": "Theta",
@@ -18794,7 +18769,6 @@
     "reactingTo": "Reagálás erre:",
     "count_one": "{{count}} reakció",
     "count_other": "{{count}} reakció",
-    "allow": "Reakciók engedélyezése",
     "policy": {
       "everyone": "Mindenki",
       "followers": "Követők",

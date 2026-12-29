@@ -458,15 +458,11 @@
   "streamPage": {
     "eyebrow": "_Streamers üçin",
     "faq": {
-      "a1": "Hawa. Riftn goşulmak üçin pulsuz we post etmek üçin pulsuz, we zynjyrda akma ýüklemek saýlap-seçenlikdir. Bir kanala girmek üçin pul tölenýär we onuň bahasy tölenmezden öň görkezilýär.",
       "a2": "Ýok. Şu günki diňleýjileriň ýerinde seretmegi dowam ediň we Riftn-da onuň ýanynda guruň. Riftn kompozitorynyň çapyrma-posty, şonuň üçin siz eýýäm ulanýan her bir platforma öz diňleýjileriňize üns berýär.",
       "a3": "Hawa. OBS-i saýlaň we Riftn size OBS, Streamlabs ýa-da RTMP kodlaýjy üçin hemişelik akma açaryny berýär. Siz hem telefonyňyzdan, brauzerinizden ýa-da tutyş kartyňyzdan diri gidip bilersiňiz.",
-      "a4": "Siz syrasyz, syrasyz, sizi görmäge taýyn bolýarsyňyz. Uploadlar hem pulsuz, seretmek üçin tölenýän ýa-da token-gated bolup biler.",
       "a5": "Öwrenme sahypasyny açyp, öz baglanyşygyňyzy tapyň. Bu arkaly gatnaşýanlaryň ählisi size degişli we siz olaryň 20% -i we 5% -i Riftn tokenlerinde tölenýän çagyrylýan adamlardan alýarsyňyz.",
-      "q1": "Riftn-da seretmek üçin pulsuzmy?",
       "q2": "Men TikTok ýa-da Twitch arkaly seretmegi bes etmelimi?",
       "q3": "Biz Oksitaniýa bilen gatnaşyp bilerismi?",
-      "q4": "Men nädip pul alýaryn?",
       "q5": "Ýoldaşym bilen habarlaşmak üçin näme etmeli?"
     },
     "faqTitle": "Olaryň köpüsi şeýle soraglary berýär:",
@@ -482,7 +478,6 @@
       "value3": "200ms"
     },
     "reasons": {
-      "body1": "Siz syrasyz, syrasyz, sizi görmäge taýyn bolýarsyňyz. Bu maslahatlar Riftn tokenlerinde zähmet çekip, ýolda kesilmekden gaýdyp, öz çuwalyňa düşýär.",
       "body2": "Siziň diňleýjileriňiz başgalaryň maglumat bazasynda bir serişde däl. Çykyşlar we ýükler zähmet zähmetine zähmet çekip biler, iýmit wagtlaýyn we kod açyk manyda, şonuň üçin hiç kim düzgünleri sessiz ýazmaýar.",
       "body3": "Sizgeň invite linkiňizde sizge her birinňiň sizgeň yoldan gelyýänleriniň faaliýyetinin 20%ýný, olarak da onlarňýň gelyýänleriniň 5%ýňýň döwretmeýän faaliýyetini öderýär, Riftn tokenleriňde ödenýär.",
       "body4": "Sorular, işdeşlik we partiýalary görmek üçin canlı ses sahnalaryny gurşap alyň. Birini öňünden habar beriň, diňleýjileriňiz bilen paýlaşyp, diňleýjileriňiz bilen diňläň.",
@@ -495,7 +490,6 @@
       "title5": "Birdenkä ähli ýerde",
       "title6": "Kanalyňy ýanyňa getir"
     },
-    "seoDescription": "Go live on Riftn: on-chain tips kiçilýär, olaryňňizde ýatýan wallet, ýerine ýörite platformlara ýazylan, bir ýüze ýörite ýazylan we her biriniňňizden 20% gatnaşyk.",
     "seoTitle": "Riftn-da akma - TikTok we Twitch döredýänler üçin canlı akma",
     "startStreaming": "Çykyşy başla",
     "whyTitle": "Näme üçin Riftn-da akýar"
@@ -1523,7 +1517,6 @@
     "ensLink": "Baglaýyş",
     "ensExpires": "Bu 15 minutda tamamlanýar. Täze birini almak üçin, onuň adyny ýene-de barlaň.",
     "exportPkCopy": "Şahsy açary nusgala",
-    "messageFee": "Habar tölegi",
     "searchPlaceholder": "Arama düzgüni",
     "noSearchResults": "Gaýd edilen parametrler ýok",
     "ensSection": "ESA",
@@ -1535,7 +1528,6 @@
     "deleteAccountData": "Hesaby ýa-da maglumaty silmek",
     "deleteAccountDataDesc": "Siz öz hasabatyňyzy ýa-da maglumatlaryňyzy silmegi haýyş edýärsiňiz",
     "doNotDisturb": "Gorkmaň",
-    "doNotDisturbDesc": "Ähli habar berişleri ýuwut",
     "tipsOffNote": "Bu açyk wagty size sylaglar we iberişler öçük. Gaýtadan sylag almak üçin muny öçüriň.",
     "walletUnlockInterval": "Kalkülýotaryň çalt açylmagy",
     "walletUnlockIntervalDesc": "Biz ýene-de öz şifreňi soramagyň öň ýanynda, pulçugyňy goýup, ýapmak we geçirmek üçin näçe wagtlap açyk galarys? Öňki ýaly, biz hem öz bähbidimizi artdyryp, öz bähbidimizi artdyrýarys.",
@@ -2954,7 +2946,6 @@
     "connectorUrlHelp": "Muny Claude ýa-da ChatGPT-de özbaşdak MCP birikdirijisi hökmünde goşuň. Ol şu agent hökmünde tanalýar, şonuň üçin ony API açary ýaly saklaň.",
     "agentWallet": "Agent gapjygy (Base)",
     "walletCopied": "Gapjyk salgysy göçürildi",
-    "agentWalletHelp": "Agent ýazgy ibermezden öň bu ýere birazajyk Base ETH iberiň — çap etmek zynjyrda mint edýär we agent öz gazyny özi töleýär. Teswir ýazmak, ses bermek we yzarlamak gaz talap etmeýär.",
     "keyHidden": "Gizlin. Bu açary görmek üçin özüňizdigiňizi tassyklaň.",
     "revealKey": "Açary görkez",
     "revealSignIn": "Bu açary görmek üçin täzeden giriň",
@@ -3866,13 +3857,11 @@
     "trendingBoosts": "Trend güýçlendirmeleri — mazmunyňyz has ýokary derejä çykýar",
     "timelineExposure": "Wagt çyzygynda görnüş — akymlarda has köp görünme",
     "increasedLimits": "Ýokarlandyrylan Çäkler we Has Gowy Aýratynlyklar",
-    "increasedLimitsDesc": "Ýokary goýum derejeleri artan amal çäklerini, ileri tutulan goldawy, aýratyn aýratynlyklary we has güýçli dolandyryş ses güýjüni açýar.",
     "earlyAccess": "Aýratynlyklara Ir Elýeterlilik",
     "earlyAccessDesc": "Täze platforma aýratynlyklaryny hemmelerden öň synap görüň. Goýumçylar beta çykyşlaryna we geljekki gurallara ileri tutulan elýeterlilik alýar.",
     "enhancedExperience": "Ýokarlandyrylan Tejribe",
     "enhancedExperienceDesc": "Ýokary ýükleme çäkleri we aýratyn UI şahsylaşdyrmalary bilen premium tejribeden lezzet alyň.",
     "airdrops": "Airdroplar",
-    "airdropsDesc": "Goýumçylar aýratyn token airdroplaryna we goşmaça baýrak paýlanyşlaryna hukukly. Näçe köp goýsaňyz, şonça-da köp alarsyňyz.",
     "justNow": "häzir",
     "minutesAgo": "{{count}}min öň",
     "hoursAgo": "{{count}}sag öň",
@@ -4533,7 +4522,6 @@
       "flareCooldown": "Her 24 sagatda bir Signal Flare iberip bilersiňiz"
     },
     "title": "Super Güýçler",
-    "intro": "Nyşan adyňyzyň ýanyndaky suratdan has köp zat satyn alýar. Her iki hepdede ol güýçlendirmeler berýär — her biri bir ýazgyny baş akymyň iň ýokarsyndaky orna goýýar. On üç dereje, on üç güýç, her basgançakda bir açylyş.",
     "boost": "Güýçlendir",
     "shareOfVoice": "Güýçlendirme orny nobat bilen çalyşýar. Birnäçe güýçlendirme işlände, tomaşaçylara nyşan derejesine görä agramlandyrylan biri berilýär — ýokary dereje has ýygy görkezilýär, we hemmeler özlerine berlen wagt penjiresini alýar.",
     "needBadge": "SuperPowers-a goýum nyşany gerek. Olary açmak üçin Riftn sanawly mukdaryny goýuň.",
@@ -8056,7 +8044,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Premium Üyelik",
-    "seoDescription": "Adsyz git, arkaýyn oýunlary aç, özgerilen temalar, profily düşünjeler we başga-da köp AI. Ekstra $ 4.99/mo, maşgala $ 11.99/mo, Ekstra uly $ 50/mo ilkinji 50 üçin 100% gizlin pul gaýtargy bilen.",
     "connectWalletToSubscribe": "Saýlanmak üçin pulumyzy baglaň",
     "bestValue": "Gowy gymmat",
     "openApp": "Ulyma Aç →",
@@ -11743,7 +11730,7 @@
     "intro": "Her bir haýwan dollara bir sany pul töleýär. Onuň ýanyndaky göçme manydaky surat $ 0.001 -iň esasy bahasy - ulag şol sany diri bahasy üçin talap edýär, hiç haçan ondan artyk däl, şonuň üçin düşen bahasy bary artdyryp ýa-da eýýäm gazanan derejä gaýtaryp bilmez."
   },
   "postingAllowance": {
-    "footnote": "Nyşan derejesi BNB Chain we Base-de saklanýan we staking edilen Riftn tokenleriňiziň jemi — nyşanyňyzyň alynýan şol balansy. Basgançak dollarda bahalandyrylýar, şonuň üçin ýokardaky token sanlary her derejäniň $0.001 satuw bahasyndaky bahasydyr we token bahasy ýokarlandygyça talap peselýär; eýýäm gazanan derejäňiz baha sebäpli hiç haçan yzyna alynmaýar. Hemaýatkär tarapyndan size karz berlen nyşan profiliňizde görünýär, ýöne ýazgy çägiňizi ýokarlandyrmaýar — ol özüňiziň saklaýan zadyňyzdan gelýär. Çäkler 00:00 UTC-de täzelenýär we bu ýerde bir gigabaýt 1,024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Bu post siziň profilyňyzda we \"Follow\" da diridir, ýöne öýde görünmez. Riftn tokenlerini saklaň we her gün öýden-öýe iýmitlenmek üçin ýokary tagtlary açyň.",
@@ -12113,20 +12100,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Günlük ýaýratmak mümkinçiligiňiz",
-        "intro": "Ýaýratmak, siziň paýlaşma nyşanyňyz bilen deňleşýän mümkinçilige çenli her gün mugtdyr. Her kim günde on sany ýazgyny we bir gigabaýt wideo, surat we audio bilen başlaýar. Her ikisiniňem birini aşsaňyz, şol günüň galany Riftn nyşanlary bilen tölenýär — diňe geçýän bölegi üçin.",
         "steps": {
-          "1": "Adaty ýaly ýaýradiň. Mümkinçiligiň içinde hiç zat çykarylmaýar we sizden hiç zat soralmaýar.",
-          "2": "Ýazgylar we media aýry görnüşler, şonuň üçin wideo ýüklemek bilen geçen günem on sany ýazgy mugt galýar.",
-          "4": "Ýazgy mümkinçiligiň içinde bolşy ýaly çap edilýär — çap etmek töleg üçin asla garaşmaýar.",
-          "5": "Soňra şol ýazgy üçin bir gezeklik geçirişlige rugsat berýärsiňiz, ol Base ýa-da BNB Chain-iň ýeterlik Riftn nyşanlary bar bolsa, şol ýerde çözülýär.",
-          "6": "Iki görnüşem UTC-niň ýary gijesinde täzelenýär."
+          
         },
         "tips": {
-          "1": "Artuk tölegler deň paýlanýar: mümkinçiligiňizden 200 MB artyk töleg 200 MB, bir gigabaýt däl.",
-          "2": "Gaýtadan ýaýratmak, teswirler, reaksiýalar, sowgatlar we hatlar mugtdyr we mümkinçilige asla degmeýär.",
-          "3": "Tölegden ýüz öwirseňiz, ýazgy galýar — mukdar ony çözýänçä täze tölegli ýazgyňyzy bloklar. Ertiriň mugt mümkinçiligi hemişe siziňki.",
-          "4": "Paýlaşma nyşany mugt mümkinçiligi artyr we ondan aşýan zatlaryň bahasyny peselder."
+          
         }
       },
       "reactions-and-safety": {
@@ -13602,7 +13580,6 @@
     "6d4890f47d49": "@ {{value1}}nusgalanyldy",
     "6d5c9edde482": "Kabul edilen teklip — @{{value1}} Olar üçin pul tölenýänçä saklanýar",
     "6d8a60ec4ad9": "Tip zynjyrda tassyklanýar, ýöne halas edip bilmeýär. Tx bilen habarlaşmak: {{value1}}...",
-    "6e0921c6c48a": "Ulyjylary gadagan etmek",
     "6e154f84f8e5": "Eger biz siziň adyňyzy we jogaplaryňyzy reklama materiallarynda, tvitlerde, s.m. bilen paýlasak gowy bolarmy? Eger ýok bolsa, onda hiç hili basym ýok.",
     "6e49e65081b2": "Taýland",
     "6e540fa3b850_one": "{{count}} long",
@@ -15119,7 +15096,6 @@
     "80d298c9f240": "Malum",
     "454d03911271": "Alýan adres",
     "9e6d88cbe11c": "0x... ýa-da Solana adresi",
-    "b8cfe281c012": "Tassyklanan çykdajy elde DAO ýa-da multisig ýerine ýetirilmegi üçin nobatda dur. Bu teklip özbaşdak pul geçirmegini amala aşyrmaýar.",
     "2e9242e6ef08": "Tassyklanan satyn alyş teklibini töle",
     "455d86c3047b": "Ylalaşylan baha",
     "21f4c696f93f": "üçin ",
@@ -15798,7 +15774,6 @@
     "c80b0b85e6aa": "Iň gowy dezentrallaşdyrylýan serişdeler",
     "f16b04db6570": "2026- njy ýylyň sentýabr aýynda çykan \"Garawul diňi\" žurn",
     "181e94e04115": "2026-da iň gowy merkezileşdirilen akma ulaglary",
-    "16e0c145ae0e": "Siz seredip biljek alty weýran edilen we Web3 akma programlary — diňleýjiler, pul gazanmak we özüňizde bolan zatlar bilen deňeşdirseňiz. Bu listany hiç hili infrastruktural protokollar doldurmaýar we hiç zat ýapylmaýar.",
     "3667f1577d37": "Birinjiden, köp listeler ýalňyşýar",
     "c8b9101006aa": "Dezentrallaşdyrylýan akma gözle we her bir netije açylýar",
     "e5828dae4735": "Theta",
@@ -17212,7 +17187,6 @@
     "cbc7e1eaa8b3": "20+ min",
     "64ca35bb5f4f": "Senzura garşylyk görkezýän habar beriş serişdeleriniň",
     "68f6e3b28a32": "indiki nesil",
-    "00d9b35a823e": "Derrew pul gazanmak, hiç haçan deplatformalanmak, gelişiň 99% -na çenli saklamak we senzura ýa-da platformyň manipulyasiýasyndan azat etmek.",
     "06d287d1588b": "Hiç bir ýalňyşlyk ýok",
     "85330dcbaadd": "Jedeliň bir tarapyny goldaýan algoritmler ýok. \nHer kes deň we adalatly ýaýradylýar.",
     "753adbd945cf": "Sen meniň üçin ähli zadyňy alarsyň",
@@ -18722,7 +18696,6 @@
     "reactingTo": "Reaksiýa berilýär",
     "count_one": "{{count}} reaksiýa",
     "count_other": "{{count}} reaksiýa",
-    "allow": "Reaksiýalara rugsat ber",
     "policy": {
       "everyone": "Hemmeler",
       "followers": "Yzarlaýjylar",

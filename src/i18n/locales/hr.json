@@ -462,15 +462,11 @@
   "streamPage": {
     "eyebrow": "//ZA_STREAMERE",
     "faq": {
-      "a1": "Da. Riftn se može slobodno pridružiti i slobodno objavljivati, a kovanje streama na lancu nije obavezno. Uvoz kanala se plaća, a njegova se cijena prikazuje prije plaćanja.",
       "a2": "Ne. Nastavite streamati tamo gdje je vaša publika danas i gradite na Riftnu uz njega. Unakrsna objava od Riftn skladatelja tako da svaka platforma koju već koristite pokazuje na publiku koju posjedujete.",
       "a3": "Da. Odaberite obs kada idete uživo i Riftn vam daje stalni ključ za prijenos za obs, Streamlabs ili bilo koji RTMP enkoder. Također možete ići uživo izravno s telefona, preglednika ili kartice za snimanje.",
-      "a4": "Gledatelji daju napojnice i šalju poklone tijekom vašeg prijenosa, a oni koji se poravnaju na lancu u Riftn žetonima izravno u vaš novčanik. Prijenosi također mogu biti besplatni, plaćeni po prikazu ili ograničeni na tokene.",
       "a5": "Otvorite partnersku stranicu da biste dobili svoju poveznicu. Svatko tko se pridruži putem njega pripisuje se vama, a vi zaradite 20% njihove aktivnosti plus 5% ponavljanja od ljudi koje pozovu, plaćenih u Riftn žetonima.",
-      "q1": "Je li streaming na Riftnu besplatan?",
       "q2": "Moram li prestati emitirati na TikToku ili Twitchu?",
       "q3": "Mogu li emitirati s obs?",
-      "q4": "Kako ću dobiti isplatu?",
       "q5": "Kako funkcionira moja poveznica s pozivom?"
     },
     "faqTitle": "Često postavljana pitanja",
@@ -486,7 +482,6 @@
       "value3": "Sub-200ms"
     },
     "reasons": {
-      "body1": "Gledatelji daju napojnice i šalju darove dok ste uživo, uz animacije s razinama darova i poruke o napojnicama koje se čitaju naglas u streamu. Savjeti se rješavaju u lancu u Riftn žetonima i slijeću izravno u vaš novčanik, umjesto da se usput ošišaju.",
       "body2": "Vaši pratitelji nisu redak u tuđoj bazi podataka. Prijenosi i prijenosi mogu se iskovati na lancu u vašem novčaniku, feed je kronološki, a kod je otvorenog koda, tako da nitko tiho ne mijenja pravila.",
       "body3": "Vaša poveznica s pozivom plaća vam 20% aktivnosti svih koji se pridruže putem nje, plus 5% ponavljanja od ljudi koje će pozvati, plaćenih u Riftn žetonima.",
       "body4": "Organizirajte audiosnimke uživo za pitanja, kolaže i zabave uz gledanje. Najavite ga unaprijed karticom koju vaša publika može podijeliti i poslušajte snimljene.",
@@ -499,7 +494,6 @@
       "title5": "Objavite bilo gdje odjednom",
       "title6": "Ponesite svoj kanal sa sobom"
     },
-    "seoDescription": "Objavite na Riftnu: savjeti na lancu koji se nalaze u vašem novčaniku, publici koju posjedujete, objavljivanje na drugim platformama u jednom koraku i 20% od svih koje pozovete.",
     "seoTitle": "Prijenos na Riftnu: Prijenos uživo za kreatore TikToka i Twitcha",
     "startStreaming": "Pokreni streaming",
     "whyTitle": "Zašto streamati na Riftnu"
@@ -1530,7 +1524,6 @@
     "ensLink": "Poveznica",
     "ensExpires": "Ističe za 15 minuta. Ponovno provjerite naziv kako biste dobili novi.",
     "exportPkCopy": "Kopiraj privatni ključ",
-    "messageFee": "Plata poruke",
     "searchPlaceholder": "Pretražni postavke",
     "noSearchResults": "Nema podudarajućih postavki",
     "ensSection": "ENS",
@@ -1542,7 +1535,6 @@
     "deleteAccountData": "Brisanje računa ili podataka",
     "deleteAccountDataDesc": "Zahtjev za brisanje vašeg računa ili vaših podataka",
     "doNotDisturb": "Ne smetajte",
-    "doNotDisturbDesc": "Utišaj sve obavijesti o porukama",
     "tipsOffNote": "Napojnice i slanja vama isključeni su dok je ovo uključeno. Isključite ovo da ponovno primate napojnice.",
     "walletUnlockInterval": "Upit za odblokiranje novčanika",
     "walletUnlockIntervalDesc": "Koliko dugo će vaš novčanik ostati odblokiran za objavljivanje, plaćanje i transferove prije nego što će vam ponovno zahtijevati lozinku. Preživljava osvježenje; uvijek ga blokira izlazak.",
@@ -2962,7 +2954,6 @@
     "connectorUrlHelp": "Dodajte ovo kao prilagođeni MCP konektor u Claudeu ili ChatGPT-u. Autentificira se kao ovaj agent, pa se prema njemu odnosite kao prema API ključu.",
     "agentWallet": "Novčanik agenta (Base)",
     "walletCopied": "Adresa novčanika kopirana",
-    "agentWalletHelp": "Pošaljite ovdje malu količinu ETH-a na Baseu prije nego što agent objavi — objava se kuje na lancu i agent sam plaća gas. Komentari, glasovi i praćenja ne traže gas.",
     "keyHidden": "Skriveno. Potvrdite da ste to vi kako biste vidjeli ovaj ključ.",
     "revealKey": "Prikaži ključ",
     "revealSignIn": "Ponovno se prijavite da biste vidjeli ovaj ključ",
@@ -3875,13 +3866,11 @@
     "trendingBoosts": "Poticaji u trendovima — vaš se sadržaj rangira više",
     "timelineExposure": "Izloženost na vremenskoj crti — veća vidljivost u feedovima",
     "increasedLimits": "Veća ograničenja i bolje značajke",
-    "increasedLimitsDesc": "Više razine uloga otključavaju veća ograničenja transakcija, prioritetnu podršku, ekskluzivne značajke i jaču glasačku moć u upravljanju.",
     "earlyAccess": "Rani pristup značajkama",
     "earlyAccessDesc": "Budite prvi koji će isprobati nove značajke platforme prije nego što postanu dostupne svima. Ulagači dobivaju prioritetni pristup beta izdanjima i nadolazećim alatima.",
     "enhancedExperience": "Poboljšano iskustvo",
     "enhancedExperienceDesc": "Uživajte u premium iskustvu s višim ograničenjima prijenosa i ekskluzivnim prilagodbama sučelja.",
     "airdrops": "Airdropovi",
-    "airdropsDesc": "Ulagači imaju pravo na ekskluzivne airdropove tokena i dodatne raspodjele nagrada. Što više uložite, više dobivate.",
     "justNow": "upravo sada",
     "minutesAgo": "prije {{count}} min",
     "hoursAgo": "prije {{count}} h",
@@ -4556,7 +4545,6 @@
       "flareCooldown": "Možete poslati jedan Signal Flare svaka 24 sata"
     },
     "title": "Supermoći",
-    "intro": "Značka kupuje više od ikonice pored tvog imena. Svaka dva tjedna donosi promocije — svaka stavlja objavu na mjesto na vrhu početnog feeda. Trinaest razina, trinaest moći, jedno otključavanje po stepenici.",
     "boost": "Promoviraj",
     "shareOfVoice": "Mjesto za promociju rotira. Kad je aktivno više promocija, gledateljima se prikazuje jedna, ponderirana prema razini značke — viša razina prikazuje se češće, a svatko dobiva vremenski prozor koji mu je dodijeljen.",
     "needBadge": "Super moći zahtijevaju značku za ulaganje. Uložite Riftn tokene da biste ih otključali.",
@@ -8105,7 +8093,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Premium članstvo",
-    "seoDescription": "Bez oglasa, otključaj reprodukciju u pozadini, prilagođene teme, uvide profila i više AI. Extra 4,99 $/mj, Obitelj 11,99 $/mj, Extra Large 50 $/mj s 100% povratom tokena za prve 50.",
     "connectWalletToSubscribe": "Poveži svoj novčanik da se pretplatite",
     "bestValue": "Najbolja vrijednost",
     "openApp": "Otvori aplikaciju →",
@@ -11802,7 +11789,7 @@
     "intro": "Svaka razina košta fiksni iznos u dolarima. Broj tokena pored njega je ono što to košta po referentnoj cijeni od 0,001 USD — aplikacija traži taj broj skaliran na trenutnu cijenu, i nikada više od toga, tako da pad cijene ne može podići ljestvicu ili vratiti razinu koju ste već zaradili."
   },
   "postingAllowance": {
-    "footnote": "Razina značke je vaš Riftn token koji držite plus uložen na BNB Chain i Base — isti saldo iz kojeg se izvlači vaša značka. Ljestvica je cijenjena u dolarima, tako da su brojevi tokena iznad ono što svaka razina košta po prodajnoj cijeni od 0,001 USD i zahtjev pada kako cijena tokena raste; razina koju ste već zaradili nikada se ne oduzima cijenom. Značka koju vam je poslao pokrovitelj prikazuje se na vašem profilu, ali ne povećava vaše dopuštenje za objavljivanje — to dolazi od onoga što sami držite. Dopuštenja se resetiraju u 00:00 UTC, a gigabajt ovdje je 1024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Ovaj post je uživo na vašem profilu i u Praćenju, ali se neće pojaviti na početnoj stranici. Držite više Riftn tokena kako biste otključali više značke i veći dnevni doseg početne stranice.",
@@ -12172,20 +12159,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Vaše dnevno dopuštenje za objavljivanje",
-        "intro": "Objavljivanje je besplatno svaki dan do dopuštenja koje se skalira s vašom značkom za ulaganje. Svi počinju s deset tekstualnih objava i jednim gigabajtom videozapisa, slika i zvuka dnevno. Prijeđite bilo koji od njih i ostatak tog dana plaća se u Riftn tokenima — samo na dio koji prelazi.",
         "steps": {
-          "1": "Objavljujte kao i obično. Unutar dopuštenja ništa se ne naplaćuje i ništa se od vas ne traži.",
-          "2": "Tekstualne objave i mediji su odvojeni bazeni, tako da dan proveden u učitavanju videozapisa i dalje ostavlja svih deset tekstualnih objava besplatno.",
-          "4": "Objava se objavljuje točno kao da je unutar dopuštenja — objavljivanje nikada ne čeka plaćanje.",
-          "5": "Zatim odobravate jedan prijenos samo za tu objavu, riješen na bilo kojem od Base ili BNB Chaina koji drži dovoljno Riftn tokena.",
-          "6": "Oba bazena se resetiraju u ponoć UTC."
+          
         },
         "tips": {
-          "1": "Prekoračenje je pro-rata: 200 MB iznad vašeg dopuštenja košta 200 MB, a ne cijeli gigabajt.",
-          "2": "Ponovno objavljivanje, komentari, reakcije, savjeti i poruke ne koštaju ništa i nikada ne diraju dopuštenje.",
-          "3": "Odbijte plaćanje i objava ostaje — iznos samo blokira vašu sljedeću plaćenu objavu dok se ne podmiri. Sutrašnje besplatno dopuštenje je uvijek vaše.",
-          "4": "Značka za ulaganje povećava besplatno dopuštenje i snižava cijenu svega iznad toga."
+          
         }
       },
       "reactions-and-safety": {
@@ -13665,7 +13643,6 @@
     "6d4890f47d49": "Kopirano @{{value1}}",
     "6d5c9edde482": "Nudba prihvaćena — @{{value1}} je zadržana za njih sve dok ne plaćaju",
     "6d8a60ec4ad9": "Potvrđeno tipanje na lancu, ali nije uspjelo sačuvati. Kontaktirajte podršku s transakcijom: {{value1}}...",
-    "6e0921c6c48a": "Zabrani korisnike",
     "6e154f84f8e5": "Da li ste u redu ako objavimo vaše ime i odgovore iznad u promocijskim materijalima, tweetovima itd.? Nema problema ako ne.",
     "6e49e65081b2": "Tajland",
     "6e540fa3b850_one": "{{count}} jezik",
@@ -15187,7 +15164,6 @@
     "80d298c9f240": "Imovina",
     "454d03911271": "Adresa primatelja",
     "9e6d88cbe11c": "0x… ili adresa Solana",
-    "b8cfe281c012": "Prihvaćeno trošak je u redu za ručnu provjeru DAO-a ili za potpisanje multisig-a. Ova prijedlog nikada ne prebacuje sredstva sam.",
     "2e9242e6ef08": "Plaćaj prihvaćeno naručeno plaćanje",
     "455d86c3047b": "Dogovorena vrijednost",
     "21f4c696f93f": "za ",
@@ -15871,7 +15847,6 @@
     "c80b0b85e6aa": "Najbolje decentralizirane aplikacije za streaming",
     "f16b04db6570": "Vodič · Ažurirano u rujnu 2026.",
     "181e94e04115": "Najbolje decentralizirane aplikacije za streaming u 2026.",
-    "16e0c145ae0e": "Šest decentraliziranih i Web3 aplikacija za streaming koje zapravo možete gledati — u usporedbi s publikom, monetizacijom i onim što stvarno posjedujete. Nema infrastrukturnih protokola koji popunjavaju popis i ništa što se već ugasilo.",
     "3667f1577d37": "Prvo, ono što većina popisa pogriješi",
     "c8b9101006aa": "Potražite decentralizirani streaming i gotovo svaki rezultat otvara se s",
     "e5828dae4735": "Theta",
@@ -18802,7 +18777,6 @@
     "reactingTo": "Reagiranje na",
     "count_one": "{{count}} reakcija",
     "count_other": "{{count}} reakcija",
-    "allow": "Dopusti reakcije",
     "policy": {
       "everyone": "Svi",
       "followers": "Pratitelji",

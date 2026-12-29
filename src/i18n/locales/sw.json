@@ -462,15 +462,11 @@
   "streamPage": {
     "eyebrow": "//KWA_STREAMERS",
     "faq": {
-      "a1": "Ndiyo. Riftn ni bure kujiunga na bure kuchapisha, na kutengeneza (minting) matangazo kwenye mtandao (on-chain) ni hiari. Kuleta chaneli kunalipiwa, na bei yake inaonyeshwa kabla ya kulipa.",
       "a2": "Hapana. Endelea kutangaza mahali ambapo hadhira yako ipo leo na ujenge kwenye Riftn sambamba na huko. Chapisha kwenye majukwaa mengi kutoka kwa mtunzi wa Riftn ili kila jukwaa unalotumia tayari lielekeze watu kwenye hadhira unayomiliki.",
       "a3": "Ndiyo. Chagua OBS unapoenda hewani na Riftn itakupa ufunguo wa kudumu wa utangazaji kwa ajili ya OBS, Streamlabs au kisimbaji chochote cha RTMP. Unaweza pia kwenda hewani moja kwa moja kutoka kwa simu yako, kivinjari chako au kadi ya kunasa video (capture card).",
-      "a4": "Watazamaji hutoa zawadi na kutuma zawadi nyingine wakati wa matangazo yako, na hizo hutua kwenye mtandao (on-chain) kwa tokeni za Riftn moja kwa moja kwenye pochi yako. Machapisho yanaweza pia kuwa ya bure, ya kulipia kwa kila mtazamo (pay-per-view), au ya kufunguliwa kwa tokeni.",
       "a5": "Fungua ukurasa wa ushirikiano ili kupata kiungo chako. Mtu yeyote anayejiunga kupitia kiungo hicho atahusishwa na wewe, na utapata 20% ya shughuli zao pamoja na 5% ya ziada kutoka kwa watu wanaowaalika wao, ikilipwa kwa tokeni za Riftn.",
-      "q1": "Je, ni bure kutangaza kwenye Riftn?",
       "q2": "Je, lazima niache kutangaza kwenye TikTok au Twitch?",
       "q3": "Je, ninaweza kutangaza kwa kutumia OBS?",
-      "q4": "Ninawezaje kulipwa?",
       "q5": "Kiungo changu cha mwaliko hufanyaje kazi?"
     },
     "faqTitle": "Maswali yanayoulizwa mara kwa mara",
@@ -486,7 +482,6 @@
       "value3": "Kipindi cha chini ya sekunde 200"
     },
     "reasons": {
-      "body1": "Watazamaji hutoa zawadi na kutuma zawadi nyingine ukiwa hewani, zikiwa na michoro ya zawadi ya viwango mbalimbali na ujumbe wa zawadi unaosomwa kwa sauti wakati wa matangazo. Zawadi hutua kwenye mtandao (on-chain) kwa tokeni za Riftn na kuingia moja kwa moja kwenye pochi yako badala ya kukatwa njiani.",
       "body2": "Wafuasi wako si safu tu kwenye hifadhidata ya mtu mwingine. Matangazo na video unazopakia zinaweza kutengenezwa (minted) kwenye mtandao (on-chain) hadi kwenye pochi yako, mtiririko wa machapisho hufuata mpangilio wa muda, na msimbo ni wa chanzo huria, kwa hivyo hakuna mtu anayeweza kubadilisha sheria kimyakimya.",
       "body3": "Kiungo chako cha mwaliko kinakulipa 20% ya shughuli za kila mtu anayejiunga kupitia kiungo hicho, pamoja na 5% ya ziada kutoka kwa watu wanaowaalika wao, ikilipwa kwa tokeni za Riftn.",
       "body4": "Andaa Majukwaa ya sauti ya moja kwa moja kwa ajili ya maswali, ushirikiano, na sherehe za kutazama pamoja. Tangaza tukio mapema kwa kadi ambayo hadhira yako inaweza kushiriki, na usikilize yale yaliyorekodiwa.",
@@ -499,7 +494,6 @@
       "title5": "Chapisha kila mahali kwa wakati mmoja",
       "title6": "Leta chaneli yako nawe"
     },
-    "seoDescription": "Nenda moja kwa moja kwenye Riftn: vidokezi vya mnyororo vinavyofika kwenye mkoba wako, hadhira unayomiliki, kuchapisha kwenye tovuti zako zingine kwa hatua moja na 20% kutoka kwa kila mtu unayemwalika.",
     "seoTitle": "Mtiririko kwenye Riftn - Mtiririko wa Moja kwa Moja kwa Watengenezaji wa TikTok na Twitch",
     "startStreaming": "Anza kutiririsha",
     "whyTitle": "Kwa nini utangaze kwenye Riftn"
@@ -1551,7 +1545,6 @@
     "ensLink": "Kiunganishi",
     "ensExpires": "Muda huu utaisha baada ya dakika 15. Angalia jina tena ili upate jipya.",
     "exportPkCopy": "Nakili ufunguo wa faragha",
-    "messageFee": "Ada ya ujumbe",
     "searchPlaceholder": "Mipangilio ya utafutaji",
     "noSearchResults": "Hakuna mipangilio inayolingana",
     "ensSection": "ESA",
@@ -1563,7 +1556,6 @@
     "deleteAccountData": "Futa akaunti au data",
     "deleteAccountDataDesc": "Omba kuondolewa kwa akaunti yako au data yako",
     "doNotDisturb": "Usisumbue",
-    "doNotDisturbDesc": "Nyamazisha arifa zote za ujumbe",
     "tipsOffNote": "Zawadi na utumaji kwako vimezimwa hili likiwa limewashwa. Lizime ili upokee zawadi tena.",
     "walletUnlockInterval": "Prompt ya kufungua pochi",
     "walletUnlockIntervalDesc": "Muda ambao wallet yako itakaa bila kufunguliwa kwa ajili ya kuchapisha, kutoa bakshishi na kuhamisha kabla hatujaomba nenosiri lako tena. Inanusurika kuburudishwa; kutoka nje kunafungwa kila wakati.",
@@ -2984,7 +2976,6 @@
     "connectorUrlHelp": "Ongeza hii kama kiunganishi maalum cha MCP katika Claude au ChatGPT. Kinathibitisha kama wakala huyu, kwa hivyo kichukulie kama ufunguo wa API.",
     "agentWallet": "Pochi la wakala (Base)",
     "walletCopied": "Anwani ya pochi imenakiliwa",
-    "agentWalletHelp": "Tuma kiasi kidogo cha ETH kwenye Base hapa kabla wakala hajachapisha — kuchapisha hutengeneza rekodi kwenye mnyororo na wakala hulipa gesi yake mwenyewe. Kutoa maoni, kupiga kura na kufuata hakuhitaji gesi.",
     "keyHidden": "Imefichwa. Thibitisha kuwa ni wewe ili kuona ufunguo huu.",
     "revealKey": "Onyesha ufunguo",
     "revealSignIn": "Ingia tena ili kuona ufunguo huu",
@@ -3894,13 +3885,11 @@
     "trendingBoosts": "Nyongeza za mitindo — maudhui yako yanapanda juu zaidi",
     "timelineExposure": "Mwonekano kwenye ratiba — uonekano zaidi katika mipasho",
     "increasedLimits": "Vikomo Vilivyoongezwa na Vipengele Bora",
-    "increasedLimitsDesc": "Viwango vya juu vya amana hufungua vikomo vya juu vya miamala, msaada wa kipaumbele, vipengele vya kipekee, na nguvu kubwa zaidi ya kupiga kura ya utawala.",
     "earlyAccess": "Ufikiaji wa Mapema wa Vipengele",
     "earlyAccessDesc": "Kuwa wa kwanza kujaribu vipengele vipya vya jukwaa kabla havijatolewa kwa kila mtu. Waweka amana wanapata kipaumbele cha kufikia matoleo ya beta na zana zijazo.",
     "enhancedExperience": "Uzoefu Ulioboreshwa",
     "enhancedExperienceDesc": "Furahia uzoefu wa hali ya juu wenye vikomo vya juu vya kupakia na ubinafsishaji wa kipekee wa UI.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Waweka amana wanastahiki airdrops za tokeni za kipekee na mgawo wa zawadi za ziada. Kadri unavyoweka zaidi, ndivyo unavyopokea zaidi.",
     "justNow": "sasa hivi",
     "minutesAgo": "dakika {{count}} zilizopita",
     "hoursAgo": "saa {{count}} zilizopita",
@@ -4565,7 +4554,6 @@
       "flareCooldown": "Unaweza kutuma Signal Flare moja kila saa 24"
     },
     "title": "Nguvu Kubwa",
-    "intro": "Beji hununua zaidi ya picha iliyo kando ya jina lako. Kila wiki mbili hutoa uinuzi — kila mmoja huweka chapisho katika nafasi ya juu ya mlisho mkuu. Viwango kumi na tatu, nguvu kumi na tatu, ufunguzi mmoja kwa kila ngazi.",
     "boost": "Inua",
     "shareOfVoice": "Nafasi ya uinuzi huzunguka. Wakati uinuzi kadhaa unaendelea, watazamaji hupewa mmoja uliopimwa kwa kiwango cha beji — kiwango cha juu huonyeshwa mara nyingi zaidi, na kila mtu hupata muda alioruhusiwa.",
     "needBadge": "SuperPowers zinahitaji beji ya kuhifadhi. Hifadhi tokeni za Riftn ili kuzifungua.",
@@ -8111,7 +8099,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Uanachama wa Premium",
-    "seoDescription": "Ondoa matangazo, fungua kucheza kwa background, mada za kawaida, mwonekano wa wasifu na AI zaidi. Extra $4.99/mo, Family $11.99/mo, Extra Large $50/mo na cashback ya token 100% kwa wanunuzi wa kwanza 50.",
     "connectWalletToSubscribe": "Unganisha mkoba wako ili kujiandikisha",
     "bestValue": "Thamani nzuri zaidi",
     "openApp": "Fungua programu →",
@@ -11805,7 +11792,7 @@
     "intro": "Kila kiwango kinagharimu kiasi kisichobadilika katika dola. Kielelezo cha ishara kando yake ndicho kinachogharimu bei ya marejeleo ya $ 0.001 — programu inaomba kielelezo hicho kiongezwe hadi bei ya moja kwa moja, na kamwe si zaidi yake, kwa hivyo bei inayoshuka haiwezi kuongeza kiwango au kurudisha kiwango ambacho tayari umepata."
   },
   "postingAllowance": {
-    "footnote": "Kiwango cha beji ni ishara zako za Riftn zilizoshikiliwa pamoja na kuwekwa kwenye Mnyororo na Msingi wa BNB — salio sawa na beji yako linatolewa. Ngazi hiyo ina bei ya dola, kwa hivyo takwimu za ishara zilizo hapo juu ni zile ambazo kila kiwango hugharimu kwa bei ya mauzo ya $ 0.001 na mahitaji huanguka kadiri bei ya ishara inavyopanda; kiwango ambacho tayari umepata hakichukuliwi na bei. Beji uliyopewa na mdhamini inaonyesha kwenye wasifu wako lakini haiongezi posho yako ya kuchapisha — hiyo inatokana na kile unachoshikilia mwenyewe. Marupurupu huwekwa upya saa 00:00 UTC na gigabyte moja hapa ni MB 1,024."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Chapisho hili linaonekana moja kwa moja kwenye wasifu wako na katika Kufuata, lakini halitaonekana kwenye malisho ya Nyumbani. Shikilia ishara zaidi za Riftn ili ufungue beji za juu na ufikiaji zaidi wa kila siku wa malisho ya Nyumbani.",
@@ -12175,20 +12162,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Kiwango chako cha Kila Siku cha Kuchapisha",
-        "intro": "Kuchapisha ni bure kila siku hadi kiwango kinachoongezeka na beji yako ya kuweka hisa. Kila mtu huanza na machapisho kumi ya maandishi na gigabyte moja ya video, picha na sauti kwa siku. Pitia mojawapo na iliyobaki ya siku hiyo italipiwa kwa tokeni za Riftn — tu kwa sehemu inayozidi.",
         "steps": {
-          "1": "Chapisha kama kawaida. Ndani ya kiwango hakuna kinachotozwa na hakuna kinachoulizwa kwako.",
-          "2": "Machapisho ya maandishi na media ni sehemu tofauti, kwa hivyo siku inayotumiwa kupakia video bado inaacha machapisho kumi ya maandishi bila malipo.",
-          "4": "Chapisho huchapishwa kama lingekuwa ndani ya kiwango — kuchapisha hakungojei malipo.",
-          "5": "Kisha unathibitisha uhamisho mmoja kwa chapisho hilo tu, uliowekwa kwenye moja ya Base au BNB Chain inayoshikilia tokeni za kutosha za Riftn.",
-          "6": "Sehemu zote mbili hurudiwa usiku wa manane UTC."
+          
         },
         "tips": {
-          "1": "Ziada ni ya uwiano: 200 MB zaidi ya kiwango chako hugharimu 200 MB, sio gigabyte nzima.",
-          "2": "Machapisho tena, maoni, miitikio, vidokezo na ujumbe havigharimu chochote na haviathiri kiwango.",
-          "3": "Kukataa malipo na chapisho linabaki juu — kiasi huzuia tu chapisho lako linalofuata lililolipwa hadi litakapolipwa. Kiwango cha bure cha kesho ni chako kila wakati.",
-          "4": "Beji ya kuweka hisa huongeza kiwango cha bure na hupunguza bei ya chochote kilicho zaidi yake."
+          
         }
       },
       "reactions-and-safety": {
@@ -13664,7 +13642,6 @@
     "6d4890f47d49": "Imenakiliwa @{{value1}}",
     "6d5c9edde482": "Ofa imekubaliwa — @{{value1}} atazuiliwa hadi atakapolipa",
     "6d8a60ec4ad9": "Bakshishi imethibitishwa kwenye mnyororo lakini imeshindwa kuhifadhi. Wasiliana na usaidizi kwa wateja kupitia tx: {{value1}}...",
-    "6e0921c6c48a": "Zuia watumiaji",
     "6e154f84f8e5": "Je, uko sawa ikiwa tumeshiriki jina lako na majibu hapo juu katika nyenzo za uendelezaji, tweets, nk? Hakuna shinikizo ikiwa sivyo.",
     "6e49e65081b2": "Thailand",
     "6e540fa3b850_one": "{{count}} muda mrefu",
@@ -15186,7 +15163,6 @@
     "80d298c9f240": "Faili",
     "454d03911271": "Anwani ya mpokeaji",
     "9e6d88cbe11c": "0x… or Solana address",
-    "b8cfe281c012": "Inachukuliwa kuwa kiasi kilichohitajika kimepewa kwa utumiaji wa DAO au ushirikiano wa multisig. Propozisheni hii haiwezi kuchukua fedha yoyote.",
     "2e9242e6ef08": "Tunachukua pesa ya ofa",
     "455d86c3047b": "Thamani iliyokubaliwa",
     "21f4c696f93f": "kwa ",
@@ -15868,7 +15844,6 @@
     "c80b0b85e6aa": "Programu Bora za Kutoka kwa Mtandao Uliotenganishwa",
     "f16b04db6570": "Mwongozo · Imesasishwa Septemba 2026",
     "181e94e04115": "Programu Bora za Utiririshaji zilizogatuliwa mwaka 2026",
-    "16e0c145ae0e": "Programu sita za utiririshaji za Web3 ambazo unaweza kutazama — ikilinganishwa na hadhira, uchumaji mapato na kile unachomiliki kwa kweli. Hakuna itifaki za miundombinu zinazoweka orodha, na hakuna kitu ambacho tayari kimefungwa.",
     "3667f1577d37": "Kwanza, jambo ambalo orodha nyingi hukosewa",
     "c8b9101006aa": "Tafuta utiririshaji ulioghairiwa na karibu kila matokeo hufunguliwa na",
     "e5828dae4735": "Theta",
@@ -17282,7 +17257,6 @@
     "cbc7e1eaa8b3": "Dakika 20 na zaidi",
     "64ca35bb5f4f": "Vyombo vya habari sugu vya udhibiti kwa",
     "68f6e3b28a32": "kizazi kijacho",
-    "00d9b35a823e": "Pata pesa papo hapo, usisikitike kamwe, endelea hadi 99% ya mapato na uunde bila udhibiti au udanganyifu wa tovuti.",
     "06d287d1588b": "Hakuna upendeleo au",
     "64cfc8b92063": "utawala wa kati",
     "85330dcbaadd": "Hakuna algoriti zinazopendelea upande mmoja wa hoja. \nKila mtu anakuzwa kwa usawa na haki.",
@@ -18794,7 +18768,6 @@
     "reactingTo": "Unaitikia",
     "count_one": "Mwitikio {{count}}",
     "count_other": "Mwitikio {{count}}",
-    "allow": "Ruhusu mwitikio",
     "policy": {
       "everyone": "Kila mtu",
       "followers": "Wafuasi",

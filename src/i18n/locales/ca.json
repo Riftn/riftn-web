@@ -358,15 +358,11 @@
   "streamPage": {
     "eyebrow": "//PER A CREADORS DE TRANSMISSIONS",
     "faq": {
-      "a1": "Sí. Riftn és lliure d'unir-se i publicar, i l'encunyació d'un flux a la cadena és opcional. La importació d'un canal es paga i el seu preu es mostra abans de pagar.",
       "a2": "No. Mantingues la transmissió on està la teva audiència avui i aprofita Riftn al seu costat. Publicació creuada del compositor de Riftn perquè totes les plataformes que ja utilitzeu es dirigeixin a l'audiència que teniu.",
       "a3": "Sí. Tria OBS quan estiguis en directe i Riftn et donarà una clau de flux permanent per a OBS, Streamlabs o qualsevol codificador RTMP. També pots publicar-la directament des del telèfon, el navegador o una targeta de captura.",
-      "a4": "Els espectadors donen propines i envien regals durant la transmissió, i aquests s'instal·len en cadena en fitxes Riftn directament a la teva cartera. Les càrregues també poden ser gratuïtes, de pagament o amb compuerta de fitxes.",
       "a5": "Obre la pàgina d'afiliat per obtenir l'enllaç. Tothom que s'uneix a través d'ella s'atribueix a tu, i guanyes el 20% de la seva activitat més el 5% recurrent de les persones que conviden, pagat en fitxes Riftn.",
-      "q1": "És gratuït transmetre a Riftn?",
       "q2": "No cal que deixis de fer streaming a TikTok o Twitch.",
       "q3": "Puc fer streaming amb OBS?",
-      "q4": "Com és que puc cobrar?",
       "q5": "Com funciona l'enllaç d'invitació?"
     },
     "faqTitle": "Preguntes freqüents",
@@ -382,7 +378,6 @@
       "value3": "Sub-200ms"
     },
     "reasons": {
-      "body1": "Els espectadors donen consells i envien regals mentre estàs en directe, amb animacions de regals per nivells i missatges de consells llegits en veu alta. Els consells s'instal·len en la cadena amb les fitxes Riftn i cauen directament a la teva cartera en lloc de ser retallats en el camí.",
       "body2": "Els teus seguidors no són una fila a la base de dades d'una altra persona. Els fluxos i les càrregues es poden encunyar en cadena al teu moneder, el canal és cronològic i el codi és de codi obert, de manera que ningú reescriu silenciosament les regles.",
       "body3": "El teu enllaç d'invitació et paga el 20% de l'activitat de tots els que s'uneixen a través d'ell, més un 5% recurrent de les persones que van a convidar, pagat en fitxes Riftn.",
       "body4": "Ofereix etapes d'àudio en directe per fer preguntes, col·laborar i veure festes. Anuncia'n un amb antelació amb una targeta que el teu públic pugui compartir i escolta'n els enregistraments.",
@@ -395,7 +390,6 @@
       "title5": "Posa-ho a tot arreu alhora",
       "title6": "Porta el teu canal amb tu"
     },
-    "seoDescription": "Va en directe a Riftn: propines en cadena que arriben al teu moneder, una audiència que et pertany, publicar als teus altres plataformes en un sol pas, i un 20% de cada persona que invitis.",
     "seoTitle": "Transmet a Riftn: Transmissió en directe per a creadors de TikTok & Twitch",
     "startStreaming": "Comença a transmetre",
     "whyTitle": "Per què fer streaming a Riftn"
@@ -1401,7 +1395,6 @@
     "ensLink": "Enllaç",
     "ensExpires": "Aquesta expira en 15 minuts. Verifica el nom per obtenir-ne un fresc.",
     "exportPkCopy": "Copiar clau privada",
-    "messageFee": "Comissió del missatge",
     "searchPlaceholder": "Cercar configuracions",
     "noSearchResults": "No hi ha configuracions coincidents",
     "ensSection": "ENS",
@@ -1413,7 +1406,6 @@
     "deleteAccountData": "Esborrar compte o dades",
     "deleteAccountDataDesc": "Solicitar l'eliminació del teu compte o les teves dades",
     "doNotDisturb": "No molestar",
-    "doNotDisturbDesc": "Desactiva totes les notificacions de missatges",
     "walletUnlockInterval": "Prompt d'inici de sessió de guantera",
     "walletUnlockIntervalDesc": "Quan la teva guantera romandrà desbloquejada per publicar, fer donatius i transferències abans que et demanin la contrasenya de nou. Sobreviu als refréscs; sortir sempre bloqueja.",
     "walletUnlockNever": "Mai (fins que t'inicis de nou)",
@@ -2859,7 +2851,6 @@
     "connectorUrlHelp": "Afegeix-ho com a connector MCP personalitzat a Claude o ChatGPT. S'autentica com aquest agent, així que tracta'l com la clau d'API.",
     "agentWallet": "Cartera de l'agent (Base)",
     "walletCopied": "Adreça de la cartera copiada",
-    "agentWalletHelp": "Envia aquí una petita quantitat d'ETH a Base abans que l'agent publiqui: publicar encunya on-chain i l'agent paga el seu propi gas. Comentar, votar i seguir no necessiten gas.",
     "keyHidden": "Amagada. Confirma que ets tu per veure aquesta clau.",
     "revealKey": "Mostra la clau",
     "revealSignIn": "Torna a iniciar sessió per veure aquesta clau",
@@ -3751,13 +3742,11 @@
     "trendingBoosts": "Impulsos de tendències — el teu contingut es classifica més amunt",
     "timelineExposure": "Exposició a la cronologia — més visibilitat als feeds",
     "increasedLimits": "Límits més alts i millors funcions",
-    "increasedLimitsDesc": "Els nivells de dipòsit més alts desbloquegen límits de transacció més grans, suport prioritari, funcions exclusives i més poder de vot en la governança.",
     "earlyAccess": "Accés anticipat a funcions",
     "earlyAccessDesc": "Sigues el primer a provar les noves funcions de la plataforma abans que arribin a tothom. Els dipositants tenen accés prioritari a versions beta i eines futures.",
     "enhancedExperience": "Experiència millorada",
     "enhancedExperienceDesc": "Gaudeix d'una experiència prèmium amb límits de pujada més alts i personalitzacions exclusives de la interfície.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Els dipositants poden rebre airdrops exclusius de tokens i distribucions de recompenses addicionals. Com més dipositis, més reps.",
     "justNow": "ara mateix",
     "minutesAgo": "fa {{count}} min",
     "hoursAgo": "fa {{count}} h",
@@ -4430,7 +4419,6 @@
       "flareCooldown": "Pots enviar un Signal Flare cada 24 hores"
     },
     "title": "Superpoders",
-    "intro": "Una insígnia compra més que el dibuix del costat del teu nom. Cada quinze dies concedeix impulsos: cadascun posa una publicació a l'espai de dalt de tot del canal principal. Tretze nivells, tretze poders, un desbloqueig per esglaó.",
     "boost": "Impulsa",
     "shareOfVoice": "L'espai d'impuls rota. Quan hi ha diversos impulsos actius alhora, als espectadors se'ls mostra un de triat segons el nivell d'insígnia — un nivell més alt es mostra més sovint, i tothom rep la franja que se li ha concedit.",
     "needBadge": "Els SuperPoders necessiten una insígnia d'aposta. Aposta fitxes Riftn per desbloquejar-los.",
@@ -7979,7 +7967,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Membres Premium",
-    "seoDescription": "Sense anuncis, desbloqueja la reproducció en segon pla, temes personalitzats, estadístiques de perfil i més IA. Extra 4,99 $/mes, Família 11,99 $/mes, Extra Gran 50 $/mes amb reembolso de tokens del 100% per als primers 50.",
     "connectWalletToSubscribe": "Connecta la teva cartera per subscriure-te",
     "bestValue": "Millor valor",
     "openApp": "Obrir app →",
@@ -11676,7 +11663,7 @@
     "intro": "Cada nivell costa una quantitat fixa en dòlars. La xifra del token al costat és el que costa a un preu de referència de 0,001 $ — l'aplicació demana aquesta xifra escalada al preu en directe, i mai més que això, de manera que un preu a la baixa no pot elevar el llistó ni recuperar un nivell que ja hagis guanyat."
   },
   "postingAllowance": {
-    "footnote": "El nivell de la insígnia són els teus tokens Riftn mantinguts i apostats a BNB Chain i Base — el mateix saldo del qual es treu la teva insígnia. L'escala té un preu en dòlars, de manera que les xifres de tokens anteriors són el que costa cada nivell al preu de venda de 0,001 $ i el requisit cau a mesura que augmenta el preu del token; un nivell que ja hagis guanyat mai no et serà pres pel preu. Una insígnia que et presta un patró es mostra al teu perfil però no augmenta la teva assignació de publicació — aquesta prové del que tu mateix tens. Les assignacions es reinicien a les 00:00 UTC, i un gigabyte aquí són 1.024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Aquesta publicació és activa al teu perfil i a Seguint, però no apareixerà al feed d'Inici. Teniu més tokens Riftn per desbloquejar insígnies superiors i més abast diari al feed d'Inici.",
@@ -12046,20 +12033,11 @@
         }
       },
       "posting-allowance": {
-        "title": "La teva assignació diària de publicacions",
-        "intro": "Les publicacions són gratuïtes cada dia fins a una assignació que escala amb la teva insígnia d'aposta. Tothom comença amb deu publicacions de text i un gigabyte de vídeo, imatges i àudio per dia. Si superes alguna de les dues, la resta d'aquell dia es paga amb fitxes Riftn, només per la part que excedeix.",
         "steps": {
-          "1": "Publica com de costum. Dins de l'assignació no es cobra res i no se't demana res.",
-          "2": "Les publicacions de text i els mitjans són grups separats, de manera que un dia dedicat a penjar vídeos encara deixa les deu publicacions de text gratuïtes.",
-          "4": "La publicació es mostra exactament com ho faria dins de l'assignació; la publicació mai no espera un pagament.",
-          "5": "A continuació, aproves una transferència només per a aquesta publicació, liquidada a la cadena Base o BNB que tingui prou fitxes Riftn.",
-          "6": "Ambdós grups es reinicien a la mitjanit UTC."
+          
         },
         "tips": {
-          "1": "L'excés és proporcional: 200 MB per sobre de la teva assignació costen 200 MB, no un gigabyte sencer.",
-          "2": "Les reposticions, els comentaris, les reaccions, les propines i els missatges no costen res i mai no afecten l'assignació.",
-          "3": "Rebutja el pagament i la publicació es manté activa; l'import simplement bloqueja la teva propera publicació de pagament fins que es liquidi. L'assignació gratuïta de demà és sempre teva.",
-          "4": "Una insígnia d'aposta augmenta l'assignació gratuïta i redueix el preu de qualsevol cosa que la superi."
+          
         }
       },
       "reactions-and-safety": {
@@ -13502,7 +13480,6 @@
     "6d4890f47d49": "Copiat @{{value1}}",
     "6d5c9edde482": "S'ha acceptat l'oferta: @ {{value1}} s'espera fins que paguin",
     "6d8a60ec4ad9": "Suggeriment confirmat a la cadena, però no s'ha pogut desar. Contacta amb el servei d'atenció al client amb tx: {{value1}}...",
-    "6e0921c6c48a": "Bloqueja els usuaris",
     "6e154f84f8e5": "Estàs bé si hem compartit el teu nom i les teves respostes anteriorment en materials promocionals, tuits, etc.? Sense pressió si no.",
     "6e49e65081b2": "Tailàndia",
     "6e540fa3b850_one": "{{count}} llarg",
@@ -15022,7 +14999,6 @@
     "80d298c9f240": "Activiu",
     "454d03911271": "Adreça del destinatari",
     "9e6d88cbe11c": "0x… o adreça de Solana",
-    "b8cfe281c012": "Una despesa acceptada està en una cua per a la execució manual DAO o multisignatura. Aquesta proposta mai mou els fons per si mateixa.",
     "2e9242e6ef08": "Pagament acceptat de l'oferta d'adquisició",
     "455d86c3047b": "Valor acordat",
     "21f4c696f93f": "per ",
@@ -15703,7 +15679,6 @@
     "c80b0b85e6aa": "Millors Aplicacions de Streaming Descentralitzat",
     "f16b04db6570": "Guia · Actualitzat setembre 2026",
     "181e94e04115": "Millors Aplicacions de Streaming Descentralitzat el 2026",
-    "16e0c145ae0e": "Sis aplicacions de streaming descentralitzades i Web3 que realment pots veure — comparades en audiència, monetització i allò que realment posseïs. Cap protocols d'infraestructura que omplen la llista, i res que ja s'hagi tancat.",
     "3667f1577d37": "La primera cosa que les llistes fan malament",
     "c8b9101006aa": "Cerca per streaming descentralitzat i quasi totes les resultats obren amb",
     "e5828dae4735": "Theta",
@@ -17111,7 +17086,6 @@
     "cbc7e1eaa8b3": "Més de20 min",
     "64ca35bb5f4f": "Mitjans resistents a la censura per al",
     "68f6e3b28a32": "següent generació",
-    "00d9b35a823e": "Monetitza instantàniament, mai deplataforma't, mantén fins al 99% dels ingressos i crea sense censura ni manipulació de la plataforma.",
     "06d287d1588b": "Sense biaixos ni",
     "64cfc8b92063": "autoritat centralitzada",
     "753adbd945cf": "Seràs el propietari de tot",
@@ -18671,7 +18645,6 @@
     "reactingTo": "Reaccionant a",
     "count_one": "{{count}} reacció",
     "count_other": "{{count}} reaccions",
-    "allow": "Permet reaccions",
     "pageDescription": "Mira com els creadors reaccionen a «{{title}}» de {{creator}} a Riftn, gravat i en directe.",
     "empty": "Encara no hi ha reaccions.",
     "wasLive": "Va ser en directe",

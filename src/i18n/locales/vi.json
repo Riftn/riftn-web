@@ -479,15 +479,11 @@
   "streamPage": {
     "eyebrow": "//FOR_STREAMERS",
     "faq": {
-      "a1": "Có. Riftn được tự do tham gia và đăng bài miễn phí, và việc tạo luồng trên chuỗi là tùy chọn. Việc nhập kênh sẽ được thanh toán và giá của kênh sẽ được hiển thị trước khi bạn thanh toán.",
       "a2": "Không. Tiếp tục phát trực tuyến như khán giả của bạn ngày hôm nay và xây dựng trên Riftn cùng với nó. Bài đăng chéo từ trình soạn thảo Riftn để mọi nền tảng bạn đã sử dụng điểm quay lại đối tượng bạn sở hữu.",
       "a3": "Có. Chọn OBS khi bạn phát trực tuyến và Riftn cung cấp cho bạn khóa phát trực tuyến cố định cho OBS, Streamlabs hoặc bất kỳ bộ mã hóa RTMP nào. Bạn cũng có thể phát trực tiếp từ điện thoại, trình duyệt hoặc thẻ chụp.",
-      "a4": "Người xem boa và gửi quà trong quá trình phát trực tuyến của bạn và những người đó giải quyết trên chuỗi trong mã thông báo Riftn thẳng vào ví của bạn. Nội dung tải lên cũng có thể là miễn phí, trả tiền cho mỗi lượt xem hoặc có gắn mã thông báo.",
       "a5": "Mở trang liên kết để nhận liên kết của bạn. Bất kỳ ai tham gia đều được quy cho bạn và bạn kiếm được 20% hoạt động của họ cộng với 5% định kỳ từ những người họ mời, được thanh toán bằng mã thông báo Riftn.",
-      "q1": "Có được phát trực tuyến miễn phí trên Riftn không?",
       "q2": "Tôi có phải ngừng phát trực tuyến trên TikTok hay Twitch không?",
       "q3": "Tôi có thể phát trực tuyến với OBS không?",
-      "q4": "Làm sao để nhận thanh toán?",
       "q5": "Liên kết mời của tôi hoạt động như thế nào?"
     },
     "faqTitle": "Câu hỏi thường gặp",
@@ -503,7 +499,6 @@
       "value3": "Khoảng cách đồng thời dưới 200ms"
     },
     "reasons": {
-      "body1": "Người xem trả tiền boa và gửi quà khi bạn đang phát trực tuyến, với các hình ảnh động về quà tặng theo cấp độ và tin nhắn tip được đọc to trên luồng. tiền tip giải quyết trên chuỗi trong mã thông báo Riftn và chuyển trực tiếp vào ví của bạn thay vì bị cắt bớt trên đường đi.",
       "body2": "Người theo dõi của bạn không phải là một hàng trong cơ sở dữ liệu của người khác. Các luồng và nội dung tải lên có thể được ghi trên chuỗi vào ví của bạn, nguồn cấp dữ liệu theo trình tự thời gian và mã nguồn mở, vì vậy không ai có thể lặng lẽ viết lại các quy tắc.",
       "body3": "Liên kết mời của bạn trả cho bạn 20% hoạt động của tất cả những người tham gia thông qua nó, cộng với 5% định kỳ từ những người mà họ tiếp tục mời, được thanh toán bằng mã thông báo Riftn.",
       "body4": "Tổ chức các giai đoạn âm thanh trực tiếp cho các câu hỏi, hội thảo và xem các bữa tiệc. Thông báo trước bằng một tấm thiệp mà khán giả của bạn có thể chia sẻ và nghe lại những tấm thiệp đã ghi âm.",
@@ -516,7 +511,6 @@
       "title5": "Đăng mọi nơi cùng một lúc",
       "title6": "Mang theo kênh của bạn"
     },
-    "seoDescription": "Truyền trực tiếp trên Riftn: các khoản tiền gửi trực tiếp vào ví của bạn, một lượng người xem mà bạn sở hữu, đăng bài lên các nền tảng khác trong một bước, và 20% từ tất cả những người bạn mời.",
     "seoTitle": "Truyền trực tiếp trên Riftn: Truyền trực tiếp cho các nhà sáng tạo TikTok & Twitch",
     "startStreaming": "Bắt đầu truyền trực tiếp",
     "whyTitle": "Why truyền trực tiếp trên Riftn"
@@ -1567,7 +1561,6 @@
     "ensLink": "Liên kết",
     "ensExpires": "Thao tác này sẽ hết hạn sau 15 phút. Hãy kiểm tra lại tên để có tên mới.",
     "exportPkCopy": "Sao chép khóa riêng tư",
-    "messageFee": "Phí tin nhắn",
     "searchPlaceholder": "Tìm kiếm cài đặt",
     "noSearchResults": "Không có cài đặt nào phù hợp",
     "ensSection": "ENS",
@@ -1579,7 +1572,6 @@
     "deleteAccountData": "Xóa tài khoản hoặc dữ liệu",
     "deleteAccountDataDesc": "Yêu cầu xóa tài khoản hoặc dữ liệu của bạn",
     "doNotDisturb": "Không làm phiền",
-    "doNotDisturbDesc": "Tắt tất cả thông báo tin nhắn",
     "tipsOffNote": "Tip và chuyển tiền cho bạn bị tắt khi tùy chọn này bật. Tắt nó đi để nhận tip trở lại.",
     "walletUnlockInterval": "Câu hỏi xác thực ví",
     "walletUnlockIntervalDesc": "Làm thế nào lâu ví của bạn sẽ được mở khóa để đăng bài, tặng tip và chuyển tiền trước khi chúng tôi yêu cầu mật khẩu lại. Sống sót qua các lần tải lại; đăng xuất luôn khóa nó.",
@@ -3000,7 +2992,6 @@
     "connectorUrlHelp": "Thêm mục này làm trình kết nối MCP tùy chỉnh trong Claude hoặc ChatGPT. Nó xác thực với tư cách tác nhân này, nên hãy coi như khóa API.",
     "agentWallet": "Ví của tác nhân (Base)",
     "walletCopied": "Đã sao chép địa chỉ ví",
-    "agentWalletHelp": "Gửi một lượng nhỏ ETH trên Base vào đây trước khi tác nhân đăng bài — việc đăng sẽ mint on-chain và tác nhân tự trả phí gas. Bình luận, bỏ phiếu và theo dõi không tốn gas.",
     "keyHidden": "Đã ẩn. Xác nhận đó là bạn để xem khoá này.",
     "revealKey": "Hiện khoá",
     "revealSignIn": "Đăng nhập lại để xem khoá này",
@@ -3912,13 +3903,11 @@
     "trendingBoosts": "Tăng tốc xu hướng — nội dung của bạn xếp hạng cao hơn",
     "timelineExposure": "Hiển thị trên dòng thời gian — xuất hiện nhiều hơn trong bảng tin",
     "increasedLimits": "Giới hạn cao hơn & tính năng tốt hơn",
-    "increasedLimitsDesc": "Các bậc gửi tiền cao hơn mở khóa giới hạn giao dịch lớn hơn, hỗ trợ ưu tiên, tính năng độc quyền và quyền biểu quyết quản trị mạnh hơn.",
     "earlyAccess": "Truy cập sớm các tính năng",
     "earlyAccessDesc": "Là người đầu tiên trải nghiệm các tính năng mới trước khi ra mắt rộng rãi. Người gửi tiền được ưu tiên truy cập bản beta và các công cụ sắp ra mắt.",
     "enhancedExperience": "Trải nghiệm nâng cao",
     "enhancedExperienceDesc": "Tận hưởng trải nghiệm cao cấp với giới hạn tải lên cao hơn và các tùy chỉnh giao diện độc quyền.",
     "airdrops": "Airdrop",
-    "airdropsDesc": "Người gửi tiền đủ điều kiện nhận airdrop token độc quyền và các đợt phân phối thưởng bổ sung. Gửi càng nhiều, nhận càng nhiều.",
     "justNow": "vừa xong",
     "minutesAgo": "{{count}} phút trước",
     "hoursAgo": "{{count}} giờ trước",
@@ -4582,7 +4571,6 @@
       "flareCooldown": "Bạn có thể gửi một Signal Flare mỗi 24 giờ"
     },
     "title": "Cháu nghĩ cháu có... siêu năng lực.",
-    "intro": "Huy hiệu mua được nhiều hơn cái hình bên cạnh tên bạn. Cứ hai tuần nó cấp lượt đẩy — mỗi lượt đưa một bài viết vào ô trên cùng của bảng tin chính. Mười ba hạng, mười ba năng lực, mỗi bậc mở một cái.",
     "boost": "Đẩy",
     "shareOfVoice": "Ô đẩy được luân phiên. Khi có nhiều lượt đẩy cùng chạy, mỗi người xem được chia một lượt có trọng số theo hạng huy hiệu — hạng cao hơn xuất hiện thường xuyên hơn, và ai cũng nhận đủ khung giờ đã được cấp.",
     "needBadge": "SuperPowers cần huy hiệu đặt cược. Đặt cược token Riftn để mở khóa chúng.",
@@ -8129,7 +8117,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Thành viên Premium",
-    "seoDescription": "Loại bỏ quảng cáo, mở khóa phát lại nền, chủ đề tùy chỉnh, thông tin chi tiết hồ sơ và nhiều AI hơn. Extra $4.99/tháng, Family $11.99/tháng, Extra Large $50/tháng với hoàn lại token 100% cho 50 người đầu tiên.",
     "connectWalletToSubscribe": "Kết nối ví của bạn để đăng ký",
     "bestValue": "Giá trị tốt nhất",
     "openApp": "Mở ứng dụng →",
@@ -11895,7 +11882,7 @@
     "intro": "Mỗi cấp có một chi phí cố định bằng đô la. Số lượng token bên cạnh nó là chi phí đó ở mức giá tham chiếu là 0,001 đô la — ứng dụng yêu cầu số lượng đó được điều chỉnh theo giá trực tiếp và không bao giờ nhiều hơn, vì vậy giá giảm không thể nâng cao ngưỡng hoặc lấy lại cấp độ bạn đã kiếm được."
   },
   "postingAllowance": {
-    "footnote": "Cấp độ huy hiệu là số token Riftn bạn giữ cộng với số token đã đặt cược trên BNB Chain và Base — số dư giống như số dư mà huy hiệu của bạn được rút ra. Thang đo được định giá bằng đô la, vì vậy số lượng token ở trên là chi phí của mỗi cấp ở mức giá bán 0,001 đô la và yêu cầu giảm khi giá token tăng; cấp độ bạn đã kiếm được sẽ không bao giờ bị lấy lại bởi giá. Huy hiệu được bạn cho mượn bởi một người bảo trợ sẽ hiển thị trên hồ sơ của bạn nhưng không tăng hạn mức đăng bài của bạn — điều đó đến từ những gì bạn tự giữ. Hạn mức được đặt lại lúc 00:00 UTC và một gigabyte ở đây là 1.024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Bài đăng này hiển thị trực tiếp trên hồ sơ của bạn và trong phần Đang theo dõi, nhưng sẽ không xuất hiện trên nguồn cấp dữ liệu Trang chủ. Giữ nhiều token Riftn hơn để mở khóa các huy hiệu cao hơn và phạm vi tiếp cận nguồn cấp dữ liệu Trang chủ hàng ngày nhiều hơn.",
@@ -12265,20 +12252,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Giới hạn đăng bài hàng ngày của bạn",
-        "intro": "Đăng bài miễn phí hàng ngày cho đến một giới hạn nhất định, giới hạn này sẽ tăng theo huy hiệu staking của bạn. Mọi người bắt đầu với mười bài đăng văn bản và một gigabyte video, hình ảnh và âm thanh mỗi ngày. Vượt quá một trong hai giới hạn đó và phần còn lại của ngày hôm đó sẽ được thanh toán bằng token Riftn — chỉ cho phần vượt quá.",
         "steps": {
-          "1": "Đăng bài như bình thường. Trong giới hạn, không có gì bị tính phí và không có gì được yêu cầu từ bạn.",
-          "2": "Bài đăng văn bản và phương tiện là các nhóm riêng biệt, vì vậy một ngày dành để tải lên video vẫn để lại mười bài đăng văn bản miễn phí.",
-          "4": "Bài đăng xuất bản giống như khi nó nằm trong giới hạn — việc xuất bản không bao giờ chờ thanh toán.",
-          "5": "Sau đó, bạn phê duyệt một lần chuyển khoản cho bài đăng đó, được giải quyết trên Base hoặc BNB Chain có đủ token Riftn.",
-          "6": "Cả hai nhóm đều được đặt lại vào nửa đêm UTC."
+          
         },
         "tips": {
-          "1": "Phần vượt quá được tính theo tỷ lệ: 200 MB vượt quá giới hạn của bạn có giá 200 MB, không phải toàn bộ một gigabyte.",
-          "2": "Đăng lại, bình luận, phản ứng, tiền tip và tin nhắn đều miễn phí và không bao giờ chạm vào giới hạn.",
-          "3": "Từ chối thanh toán và bài đăng vẫn hiển thị — số tiền đó chỉ chặn bài đăng trả phí tiếp theo của bạn cho đến khi nó được giải quyết. Giới hạn miễn phí ngày mai luôn thuộc về bạn.",
-          "4": "Huy hiệu staking tăng giới hạn miễn phí và giảm giá cho bất kỳ thứ gì vượt quá giới hạn đó."
+          
         }
       },
       "reactions-and-safety": {
@@ -13750,7 +13728,6 @@
     "6d4890f47d49": "Đã sao chép @{{value1}}",
     "6d5c9edde482": "Ưu đãi được chấp nhận — @{{value1}} được giữ lại cho họ cho đến khi họ thanh toán",
     "6d8a60ec4ad9": "Đã xác nhận tiền boa trên chuỗi nhưng không thể lưu. Liên hệ với bộ phận hỗ trợ qua tx: {{value1}}...",
-    "6e0921c6c48a": "Cấm người dùng",
     "6e154f84f8e5": "Bạn có ổn không nếu chúng tôi chia sẻ tên và câu trả lời của bạn ở trên trong tài liệu quảng cáo, tweet, v.v.? Không có áp lực nếu không.",
     "6e49e65081b2": "Thái Lan",
     "6e540fa3b850_one": "Dài {{count}}",
@@ -15273,7 +15250,6 @@
     "80d298c9f240": "Tài sản",
     "454d03911271": "Địa chỉ người nhận",
     "9e6d88cbe11c": "0x… hoặc địa chỉ Solana",
-    "b8cfe281c012": "Một khoản chi tiêu được chấp nhận đang chờ DAO thủ công hoặc thực thi đa chữ ký. Đề xuất này không bao giờ tự động chuyển tiền.",
     "2e9242e6ef08": "Thanh toán ưu đãi mua được chấp nhận",
     "455d86c3047b": "Giá trị thỏa thuận",
     "21f4c696f93f": "cho ",
@@ -15956,7 +15932,6 @@
     "c80b0b85e6aa": "Ứng dụng phát trực tuyến phi tập trung tốt nhất",
     "f16b04db6570": "Hướng dẫn · Cập nhật tháng 9 năm 2026",
     "181e94e04115": "Ứng dụng phát trực tuyến phi tập trung tốt nhất năm 2026",
-    "16e0c145ae0e": "Sáu ứng dụng phát trực tuyến phi tập trung và Web3 mà bạn thực sự có thể xem — so với đối tượng, kiếm tiền và những gì bạn thực sự sở hữu. Không có giao thức cơ sở hạ tầng nào đệm danh sách và không có giao thức nào đã tắt.",
     "3667f1577d37": "Đầu tiên, điều mà hầu hết các danh sách đều sai",
     "c8b9101006aa": "Tìm kiếm phát trực tuyến phi tập trung và hầu hết mọi kết quả đều mở ra với",
     "e5828dae4735": "Theta",
@@ -18878,7 +18853,6 @@
     "reactingTo": "Đang react với",
     "count_one": "{{count}} video react",
     "count_other": "{{count}} video react",
-    "allow": "Cho phép react",
     "policy": {
       "everyone": "Mọi người",
       "followers": "Người theo dõi",

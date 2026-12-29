@@ -459,15 +459,11 @@
   "streamPage": {
     "eyebrow": "//FOR_STREAMERS",
     "faq": {
-      "a1": "Ja. Riftn är gratis att gå med och gratis att publicera, och det är valfritt att prägla en ström på kedjan. Importera en kanal betalas, och dess pris visas innan du betalar.",
       "a2": "Nej. Fortsätt strömma där din publik är idag och bygg på Riftn tillsammans med den. Korsinlägg från Riftn-kompositören så att varje plattform du redan använder pekar tillbaka till den publik du äger.",
       "a3": "Ja. Välj OBS när du går live och Riftn ger dig en permanent strömningsnyckel för OBS, Streamlabs eller någon RTMP-kodare. Du kan också gå live direkt från din telefon, din webbläsare eller ett inspelningskort.",
-      "a4": "Tittare tipsar och skickar gåvor under din ström, och de lägger sig på kedjan i Riftn-tokens direkt till din plånbok. Uppladdningar kan också vara gratis, pay-per-view eller token-gated.",
       "a5": "Öppna affiliate-sidan för att få din länk. Alla som går med genom det tillskrivs dig, och du tjänar 20% av deras aktivitet plus 5% återkommande från de personer de bjuder in, betalda i Riftn-tokens.",
-      "q1": "Är det gratis att streama på Riftn?",
       "q2": "Måste jag sluta strömma på TikTok eller Twitch?",
       "q3": "Kan jag streama med OBS?",
-      "q4": "Hur får jag betalt?",
       "q5": "Hur fungerar min inbjudningslänk?"
     },
     "faqTitle": "Vanliga frågor",
@@ -483,7 +479,6 @@
       "value3": "Sub-200ms"
     },
     "reasons": {
-      "body1": "Tittare tipsar och skickar gåvor medan du är live, med nivåindelade presentanimationer och tipsmeddelanden som läses upp högt på streamen. Tips sätts på kedjan i Riftn-tokens och landar direkt i din plånbok istället för att klippas på vägen igenom.",
       "body2": "Dina följare är inte en rad i någon annans databas. Strömmar och uppladdningar kan präglas på kedjan till din plånbok, flödet är kronologiskt och koden är öppen källkod, så ingen skriver tyst om reglerna.",
       "body3": "Din inbjudningslänk betalar dig 20% av aktiviteten för alla som går med via den, plus 5% återkommande från de personer som de fortsätter att bjuda in, betalda i Riftn-tokens.",
       "body4": "Var värd för live-ljudscener för frågor, samarbeten och bevakningsfester. Meddela ett i förväg med ett kort som din publik kan dela och lyssna på inspelade kort.",
@@ -496,7 +491,6 @@
       "title5": "Publicera överallt på en gång",
       "title6": "Ta med din kanal"
     },
-    "seoDescription": "Gå live på Riftn: on-chain-tips som landar i din plånbok, en publik du äger, publicera till dina andra plattformar i ett steg, och 20% från alla du bjuder in.",
     "seoTitle": "Streama på Riftn: Livestreaming för TikTok & Twitch-skapare",
     "startStreaming": "Börja streama",
     "whyTitle": "Varför streama på Riftn"
@@ -1548,7 +1542,6 @@
     "ensLink": "Länk",
     "ensExpires": "Detta löper ut om 15 minuter. Kontrollera namnet igen för att få ett nytt.",
     "exportPkCopy": "Kopiera privat nyckel",
-    "messageFee": "Meddelandefee",
     "searchPlaceholder": "Sökinställningar",
     "noSearchResults": "Inga matchande inställningar",
     "ensSection": "ENS",
@@ -1560,7 +1553,6 @@
     "deleteAccountData": "Raderar konto eller data",
     "deleteAccountDataDesc": "Begär radering av ditt konto eller dina data",
     "doNotDisturb": "Stör ej",
-    "doNotDisturbDesc": "Tysta alla meddelanden",
     "tipsOffNote": "Dricks och överföringar till dig är avstängda medan detta är på. Stäng av det för att få dricks igen.",
     "walletUnlockInterval": "Välj låsning av plånbok",
     "walletUnlockIntervalDesc": "Hur länge din plånbok förblir olåst för att publicera, tippa och överföra innan vi frågar efter ditt lösenord igen. Överlever uppdateringar; loggar ut låser alltid den.",
@@ -2980,7 +2972,6 @@
     "connectorUrlHelp": "Lägg till den som en egen MCP-anslutning i Claude eller ChatGPT. Den autentiserar som den här agenten, så behandla den som API-nyckeln.",
     "agentWallet": "Agentens plånbok (Base)",
     "walletCopied": "Plånboksadress kopierad",
-    "agentWalletHelp": "Skicka en liten mängd ETH på Base hit innan agenten postar — publicering mintar on-chain och agenten betalar sin egen gas. Kommentarer, röster och följningar kräver ingen gas.",
     "keyHidden": "Dold. Bekräfta att det är du för att se den här nyckeln.",
     "revealKey": "Visa nyckel",
     "revealSignIn": "Logga in igen för att se den här nyckeln",
@@ -3894,13 +3885,11 @@
     "trendingBoosts": "Trendboostar — ditt innehåll rankas högre",
     "timelineExposure": "Tidslinjeexponering — mer synlighet i flöden",
     "increasedLimits": "Högre gränser och bättre funktioner",
-    "increasedLimitsDesc": "Högre insättningsnivåer låser upp högre transaktionsgränser, prioriterad support, exklusiva funktioner och starkare rösträtt i styrningen.",
     "earlyAccess": "Tidig åtkomst till funktioner",
     "earlyAccessDesc": "Bli först med att testa nya plattformsfunktioner innan de lanseras för alla. Insättare får prioriterad åtkomst till betaversioner och kommande verktyg.",
     "enhancedExperience": "Förbättrad upplevelse",
     "enhancedExperienceDesc": "Njut av en premiumupplevelse med högre uppladdningsgränser och exklusiva UI-anpassningar.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Insättare är berättigade till exklusiva token-airdrops och bonusutdelningar. Ju mer du sätter in, desto mer får du.",
     "justNow": "just nu",
     "minutesAgo": "{{count}}m sedan",
     "hoursAgo": "{{count}}h sedan",
@@ -4564,7 +4553,6 @@
       "flareCooldown": "Du kan skicka en Signal Flare var 24:e timme"
     },
     "title": "Superkrafter",
-    "intro": "En badge köper mer än bilden bredvid ditt namn. Varannan vecka ger den boostar — var och en placerar ett inlägg på platsen högst upp i hemflödet. Tretton nivåer, tretton krafter, en upplåsning per steg.",
     "boost": "Boosta",
     "shareOfVoice": "Boostplatsen roterar. När flera boostar är igång får varje besökare en tilldelad, viktad efter badgenivå — en högre nivå visas oftare, och alla får det fönster de tilldelats.",
     "needBadge": "Superkrafter behöver ett insatsmärke. Satsa Riftn-tokens för att låsa upp dem.",
@@ -8121,7 +8109,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Premium-medlemskap",
-    "seoDescription": "Gå utan annonser, lås upp bakgrundsuppspelning, anpassade teman, profilinsikter och mer AI. Extra $4,99/mån, Family $11,99/mån, Extra Large $50/mån med 100% token cashback för första 50.",
     "connectWalletToSubscribe": "Anslut din plånbok för att prenumerera",
     "bestValue": "Bästa värde",
     "openApp": "Öppna appen →",
@@ -11843,7 +11830,7 @@
     "intro": "Varje nivå kostar ett fast belopp i dollar. Tokenantalet bredvid är vad det kostar till referenspriset $0.001 — appen begär det antalet skalat till det aktuella priset, och aldrig mer än så, så ett fallande pris kan inte höja ribban eller ta tillbaka en nivå du redan har tjänat."
   },
   "postingAllowance": {
-    "footnote": "Märkesnivån är dina Riftn-tokens som hålls plus satsade på BNB Chain och Base — samma saldo som ditt märke dras från. Ställningen prissätts i dollar, så tokenantalet ovan är vad varje nivå kostar till försäljningspriset $0.001 och kravet faller när tokenpriset stiger; en nivå du redan har tjänat tas aldrig tillbaka av priset. Ett märke som lånats ut till dig av en beskyddare visas på din profil men ökar inte din postningskvot — det kommer från vad du själv håller. Kvoter återställs kl. 00:00 UTC, och en gigabyte här är 1024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Det här inlägget är live på din profil och i Följer, men det kommer inte att visas i Hemflödet. Håll fler Riftn-tokens för att låsa upp högre märken och mer daglig räckvidd i Hemflödet.",
@@ -12213,21 +12200,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Din dagliga inläggsgräns",
-        "intro": "Inlägg är gratis varje dag upp till en gräns som skalas med ditt staking-märke. Alla börjar med tio textinlägg och en gigabyte video, bilder och ljud per dag. Om du överskrider någon av dessa gränser betalar du för resten av dagen i Riftn-tokens — endast för den del som överskrider gränsen.",
         "steps": {
-          "1": "Posta som vanligt. Inom gränsen debiteras inget och inget begärs av dig.",
-          "2": "Textinlägg och media är separata pooler, så en dag som ägnas åt att ladda upp video lämnar fortfarande alla tio textinlägg gratis.",
-          "3": "När ett inlägg skulle överskrida gränsen, prissätter appen det först och kontrollerar om din plånbok kan täcka det innan något laddas upp.",
-          "4": "Inlägget publiceras exakt som det skulle vara inom gränsen — publicering väntar aldrig på en betalning.",
-          "5": "Sedan godkänner du en överföring endast för det inlägget, som avgörs på antingen Base eller BNB Chain som har tillräckligt med Riftn-tokens.",
-          "6": "Båda poolerna återställs vid midnatt UTC."
+          
         },
         "tips": {
-          "1": "Överskridande är proportionerligt: 200 MB utöver din gräns kostar 200 MB, inte en hel gigabyte.",
-          "2": "Omtryckningar, kommentarer, reaktioner, dricks och meddelanden kostar ingenting och rör aldrig gränsen.",
-          "3": "Avböj betalningen och inlägget förblir uppe — beloppet blockerar bara ditt nästa betalda inlägg tills det är reglerat. Morgondagens gratis gräns är alltid din.",
-          "4": "Ett staking-märke höjer den gratis gränsen och sänker priset på allt som överskrider den."
+          
         }
       },
       "reactions-and-safety": {
@@ -13712,7 +13689,6 @@
     "6d4890f47d49": "Kopierad @{{value1}}",
     "6d5c9edde482": "Er erbjudande accepterades — @{{value1}} hålls för dem tills de betalar",
     "6d8a60ec4ad9": "Tip bekräftades på blockchain men misslyckades med att spara. Kontakta support med tx: {{value1}}...",
-    "6e0921c6c48a": "Bannlysa användare",
     "6e154f84f8e5": "Är du okej om vi delade ditt namn och svar ovan i reklammaterial, tweets etc? Ingen press om inte.",
     "6e49e65081b2": "Thailand",
     "6e540fa3b850_one": "{{count}} språk",
@@ -15246,7 +15222,6 @@
     "80d298c9f240": "Tillgång",
     "454d03911271": "Mottagaradress",
     "9e6d88cbe11c": "0x… eller Solana-adress",
-    "b8cfe281c012": "Ett godkänt utgiftsärende är kört för manuell DAO eller multisig-utgång. Detta förslag flyttar aldrig pengar själv.",
     "2e9242e6ef08": "Betala godkänt köpoffer",
     "455d86c3047b": "Avtalad värde",
     "21f4c696f93f": "för ",
@@ -15929,7 +15904,6 @@
     "c80b0b85e6aa": "De decentraliserade strömmande appar",
     "f16b04db6570": "Guide · Uppdaterad september 2026",
     "181e94e04115": "De decentraliserade strömmande appar 2026",
-    "16e0c145ae0e": "Sex decentraliserade och Web3-strömmande appar du faktiskt kan titta på — jämförda på publik, inkomst och vad du faktiskt äger. Ingen infrastrukturprotokoll som fyller upp listan, och ingenting som redan har stängts ned.",
     "3667f1577d37": "Först, det som de flesta listor får fel på",
     "c8b9101006aa": "Sök efter decentraliserade strömmande och nästan varje resultat öppnas med",
     "e5828dae4735": "Theta",
@@ -18866,7 +18840,6 @@
     "reactingTo": "Reagerar på",
     "count_one": "{{count}} reaktion",
     "count_other": "{{count}} reaktioner",
-    "allow": "Tillåt reaktioner",
     "policy": {
       "everyone": "Alla",
       "followers": "Följare",

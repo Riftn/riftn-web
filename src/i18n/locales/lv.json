@@ -457,15 +457,11 @@
   "streamPage": {
     "eyebrow": "//FOR_STREAMERS",
     "faq": {
-      "a1": "Jā. Riftn var brīvi pievienoties un publicēt, un straumes kalšana ķēdē nav obligāta. Kanāla importēšana ir apmaksāta, un tā cena tiek parādīta pirms maksājuma veikšanas.",
       "a2": "Nē. Turpiniet straumēt, kur šodien atrodas jūsu auditorija, un balstieties uz Riftn. Cross-post no Riftn komponista, lai katra platforma, kuru jau izmantojat, atgrieztos pie jums piederošās auditorijas.",
       "a3": "Jā. Izvēlieties OBS, kad sākat tiešraidi, un Riftn sniedz jums pastāvīgu straumes atslēgu OBS, Streamlabs vai jebkuram RTMP kodētājam. Varat arī tiešraidē izmantot tālruni, pārlūkprogrammu vai tveršanas karti.",
-      "a4": "Skatītāji sniedz dzeramnaudu un sūta dāvanas straumēšanas laikā, un tie, kas nokārtojas ķēdē ar Riftn žetoniem, nonāk tieši jūsu makā. Augšupielādes var būt arī bezmaksas, maksas vai marķiera sinhronizētas.",
       "a5": "Atveriet partnera lapu, lai iegūtu saiti. Ikviens, kurš pievienojas, tiek attiecināts uz jums, un jūs nopelnāt 20% no viņu aktivitātes un 5%, kas atkārtojas no viņu uzaicinātajiem cilvēkiem, maksājot Riftn žetonos.",
-      "q1": "Vai straumēšana Riftn ir bezmaksas?",
       "q2": "Vai man ir jāpārtrauc straumēšana TikTok vai Twitch platformā?",
       "q3": "Vai varu straumēt ar OBS?",
-      "q4": "Kā es varu saņemt samaksu?",
       "q5": "Kā darbojas uzaicinājuma saite?"
     },
     "faqTitle": "Visbiežāk uzdotie jautājumi",
@@ -481,7 +477,6 @@
       "value3": "Zem 200 ms"
     },
     "reasons": {
-      "body1": "Skatītāji sniedz padomus un sūta dāvanas, kamēr esat tiešsaistē, izmantojot daudzpakāpju dāvanu animācijas un padomu ziņojumus, kas tiek skaļi lasīti straumē. Padomi nokārtojas ķēdē ar Riftn žetoniem un nonāk tieši jūsu makā, nevis tiek apgriezti ceļā.",
       "body2": "Jūsu sekotāji nav rinda citas personas datu bāzē. Straumes un augšupielādes var izkalt ķēdē uz jūsu maku, plūsma ir hronoloģiska, un kods ir atvērtā koda, tāpēc neviens mierīgi nepārraksta noteikumus.",
       "body3": "Jūsu uzaicinājuma saite maksā 20% no ikviena, kas pievienojas, izmantojot to, kā arī 5%, kas atkārtojas no cilvēkiem, kurus viņi uzaicina, maksājot Riftn žetonos.",
       "body4": "Rīkojiet tiešraides audio posmus, lai uzdotu jautājumus, piedalītos un skatītos ballītes. Paziņojiet par to pirms laika ar kartīti, ko jūsu auditorija var kopīgot, un klausieties ierakstītos.",
@@ -494,7 +489,6 @@
       "title5": "Publicējiet ziņas visur uzreiz",
       "title6": "Ņemiet līdzi savu kanālu"
     },
-    "seoDescription": "Dodieties tiešraidē uz Riftn: ķēdes padomi, kas nonāk jūsu makā, jums piederoša auditorija, kas vienā solī publicē jūsu citās platformās, un 20% no visiem, kurus uzaicināt.",
     "seoTitle": "Straumēšana Riftn: tiešraide TikTok un Twitch veidotājiem",
     "startStreaming": "Sākt straumēšanu",
     "whyTitle": "Kāpēc straumēt uz Riftn?"
@@ -1525,7 +1519,6 @@
     "ensLink": "Saite",
     "ensExpires": "Derīguma termiņš beigsies pēc 15 minūtēm. Vēlreiz pārbaudiet nosaukumu, lai iegūtu jaunu.",
     "exportPkCopy": "Kopēt privāto atslēgu",
-    "messageFee": "Sūtījuma nodeva",
     "searchPlaceholder": "Meklēšanas iestatījumi",
     "noSearchResults": "Nav atbilstošu iestatījumu",
     "ensSection": "ESA",
@@ -1537,7 +1530,6 @@
     "deleteAccountData": "Konta vai datu dzēšana",
     "deleteAccountDataDesc": "Pieprasīt konta vai datu dzēšanu",
     "doNotDisturb": "Netraucēt",
-    "doNotDisturbDesc": "Izslēgt visus ziņojumu paziņojumus",
     "tipsOffNote": "Kamēr tas ir ieslēgts, dzeramnauda un sūtījumi jums ir izslēgti. Izslēdziet to, lai atkal saņemtu dzeramnaudu.",
     "walletUnlockInterval": "Maka atbloķēšanas uzvedne",
     "walletUnlockIntervalDesc": "Cik ilgi maks būs atbloķēts publicēšanai, dzeramnaudas izmaksai un pārskaitījumiem, pirms mēs atkal lūgsim jūsu paroli. Izdzīvo atsvaidzina; izrakstīšanās vienmēr to bloķē.",
@@ -2957,7 +2949,6 @@
     "connectorUrlHelp": "Pievienojiet to kā pielāgotu MCP savienotāju Claude vai ChatGPT. Tas autentificējas kā šis aģents, tāpēc izturieties pret to kā pret API atslēgu.",
     "agentWallet": "Aģenta maks (Base)",
     "walletCopied": "Maka adrese nokopēta",
-    "agentWalletHelp": "Nosūtiet šeit nelielu daudzumu ETH Base tīklā, pirms aģents publicē — publicēšana kaļ ķēdē, un aģents pats maksā gāzi. Komentāriem, balsojumiem un sekošanai gāze nav vajadzīga.",
     "keyHidden": "Paslēpta. Apstipriniet, ka tas esat jūs, lai redzētu šo atslēgu.",
     "revealKey": "Rādīt atslēgu",
     "revealSignIn": "Piesakieties vēlreiz, lai redzētu šo atslēgu",
@@ -3868,13 +3859,11 @@
     "trendingBoosts": "Tendenču uzrāvieni — jūsu saturs ierindojas augstāk",
     "timelineExposure": "Laika joslas redzamība — lielāka pamanāmība plūsmās",
     "increasedLimits": "Lielāki limiti un labākas funkcijas",
-    "increasedLimitsDesc": "Augstāki noguldījumu līmeņi atbloķē lielākus darījumu limitus, prioritāru atbalstu, ekskluzīvas funkcijas un lielāku pārvaldības balsstiesību svaru.",
     "earlyAccess": "Agrīna piekļuve funkcijām",
     "earlyAccessDesc": "Esiet pirmais, kas izmēģina jaunas platformas funkcijas, pirms tās kļūst pieejamas visiem. Noguldītāji saņem prioritāru piekļuvi beta versijām un gaidāmajiem rīkiem.",
     "enhancedExperience": "Uzlabota pieredze",
     "enhancedExperienceDesc": "Izbaudiet premium pieredzi ar augstākiem augšupielādes limitiem un ekskluzīviem saskarnes pielāgojumiem.",
     "airdrops": "Airdropi",
-    "airdropsDesc": "Noguldītāji var saņemt ekskluzīvus tokenu airdropus un bonusa atlīdzību sadales. Jo vairāk noguldāt, jo vairāk saņemat.",
     "justNow": "tikko",
     "minutesAgo": "pirms {{count}} min",
     "hoursAgo": "pirms {{count}} h",
@@ -4539,7 +4528,6 @@
       "flareCooldown": "Vienu Signal Flare varat sūtīt reizi 24 stundās"
     },
     "title": "SuperSpējas",
-    "intro": "Nozīmīte nopērk vairāk nekā tikai ikonu blakus tavam vārdam. Ik pēc divām nedēļām tā piešķir pastiprinājumus — katrs no tiem uz brīdi paceļ ierakstu sākuma plūsmas augšgalā. Trīspadsmit līmeņi, trīspadsmit spējas — pa vienai katrā pakāpienā.",
     "boost": "Pastiprināt",
     "shareOfVoice": "Pastiprinājuma vieta mainās pēc rotācijas. Kad vienlaikus darbojas vairāki pastiprinājumi, skatītājiem tiek rādīts viens no tiem, izvēlēts pēc nozīmītes līmeņa svara — augstāks līmenis tiek rādīts biežāk, un katrs saņem tieši to laiku, kas viņam piešķirts.",
     "needBadge": "SuperPowers nepieciešama staking emblēma. Iemaksājiet Riftn žetonus, lai tos atbloķētu.",
@@ -8088,7 +8076,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Premium dalība",
-    "seoDescription": "Bez reklāmām, atbloķējiet atskaņošanu fonā, pielāgotas tēmas, ieskatus profilā un vairāk AI. Extra 4,99 $/mēnesī, Ģimenei 11,99 $/mēnesī, Extra Large 50 $/mēnesī ar 100% atmaksu žetonos pirmajiem 50.",
     "connectWalletToSubscribe": "Savienojiet savu maku, lai abonētu",
     "bestValue": "Labākā vērtība",
     "openApp": "Atvērt lietotni",
@@ -11784,7 +11771,7 @@
     "intro": "Katrs līmenis izmaksā noteiktu summu dolāros. Žetonu skaits blakus tam ir tas, cik tas maksā pie 0,001 USD atsauces cenas — lietotne pieprasa šo skaitli, kas pielāgots pašreizējai cenai, un nekad ne vairāk par to, tāpēc krītoša cena nevar paaugstināt latiņu vai atņemt līmeni, ko jau esat nopelnījis."
   },
   "postingAllowance": {
-    "footnote": "Žetonu līmenis ir jūsu turētie un iemaksātie Riftn žetoni BNB Chain un Base ķēdēs — tas pats atlikums, no kura tiek izvilkts jūsu žetons. Kāpnes ir izcenotas dolāros, tāpēc iepriekš minētie žetonu skaitļi ir tas, cik katrs līmenis izmaksā pie 0,001 USD pārdošanas cenas, un prasība samazinās, paaugstinoties žetonu cenai; līmenis, ko jau esat nopelnījis, nekad netiek atņemts cenas dēļ. Patrona jums aizdotais žetons parādās jūsu profilā, taču nepalielina jūsu publicēšanas atļauju — tā nāk no tā, ko turat paši. Atļaujas tiek atiestatītas 00:00 UTC, un šeit gigabaits ir 1024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Šis ieraksts ir aktīvs jūsu profilā un sadaļā Sekot, taču tas neparādīsies sākumlapā. Turiet vairāk Riftn žetonu, lai atbloķētu augstākus līmeņus un lielāku ikdienas sasniedzamību sākumlapā.",
@@ -12154,20 +12141,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Jūsu ikdienas ziņošanas atļauja",
-        "intro": "Ziņošana ir bezmaksas katru dienu līdz noteiktai atļaujai, kas palielinās atkarībā no jūsu likmju emblēmas. Ikviens sāk ar desmit teksta ziņojumiem un vienu gigabaitu video, attēlu un audio dienā. Ja pārsniegsiet jebkuru no šiem, atlikušā dienas daļa tiks apmaksāta Riftn žetonos — tikai par daļu, kas pārsniedz atļauju.",
         "steps": {
-          "1": "Ziņojiet kā parasti. Atļaujas ietvaros nekas netiek iekasēts un nekas netiek prasīts no jums.",
-          "2": "Teksta ziņojumi un multivide ir atsevišķi kopumi, tāpēc diena, kas pavadīta augšupielādējot video, joprojām atstāj visas desmit teksta ziņojumu vietas brīvas.",
-          "4": "Ziņojums tiek publicēts tieši tā, kā tas būtu atļaujas ietvaros — publicēšana nekad negaida maksājumu.",
-          "5": "Pēc tam jūs apstiprināt vienu pārskaitījumu tikai par šo ziņojumu, kas tiek veikts neatkarīgi no tā, vai Base vai BNB Chain ir pietiekami daudz Riftn žetonu.",
-          "6": "Abi kopumi tiek atiestatīti pusnaktī UTC."
+          
         },
         "tips": {
-          "1": "Pārsniegums ir proporcionāls: 200 MB virs jūsu atļaujas maksā 200 MB, nevis veselu gigabaitu.",
-          "2": "Pārpublicēšana, komentāri, reakcijas, dzeramnaudas un ziņojumi neko nemaksā un nekad neizmanto atļauju.",
-          "3": "Noraidiet maksājumu, un ziņojums paliek aktīvs — summa vienkārši bloķē jūsu nākamo apmaksāto ziņojumu, līdz tas tiek nokārtots. Rītdienas bezmaksas atļauja vienmēr ir jūsu.",
-          "4": "Likmju emblēma palielina bezmaksas atļauju un samazina cenu par visu, kas to pārsniedz."
+          
         }
       },
       "reactions-and-safety": {
@@ -13643,7 +13621,6 @@
     "6d4890f47d49": "Nokopēts @{{value1}}",
     "6d5c9edde482": "Piedāvājums pieņemts — @{{value1}} viņu vietā tiek aizturēts, līdz viņi samaksā",
     "6d8a60ec4ad9": "Dzeramnauda ir apstiprināta ķēdē, bet to neizdevās saglabāt. Sazinieties ar atbalsta dienestu: {{value1}}...",
-    "6e0921c6c48a": "Aizliegt lietotājus",
     "6e154f84f8e5": "Vai ar tevi viss ir kārtībā, ja mēs dalījāmies ar tavu vārdu un atbildēm iepriekš reklāmas materiālos, tvītos utt.? Nekāda spiediena, ja nē.",
     "6e49e65081b2": "Taizeme",
     "6e540fa3b850_one": "{{count}} long",
@@ -15167,7 +15144,6 @@
     "80d298c9f240": "Vērtība",
     "454d03911271": "Ieguvējs adrese",
     "9e6d88cbe11c": "0x... vai Solana adrese",
-    "b8cfe281c012": "Apstiprināts izdevums ir iekļauts manuālajā DAO vai multisig izpildīšanai. Šis ieteikums neietekmē nekas fondus.",
     "2e9242e6ef08": "Apstiprināt pirkuma vērtību",
     "455d86c3047b": "Saskaņots vērtības",
     "21f4c696f93f": "par ",
@@ -15850,7 +15826,6 @@
     "c80b0b85e6aa": "Labākie decentralizētie strēmošanas lietotnes",
     "f16b04db6570": "Guide · Atjaunināts septembrī 2026",
     "181e94e04115": "Labākie decentralizētie strēmošanas lietotnes 2026",
-    "16e0c145ae0e": "Sešas decentralizētas un Web3 strēmošanas lietotnes, ko varēsiet pat ierīkot — salīdzinātas pēc auditorijas, ienākumu un to, ko jūs patiesi savākt. Nav infrastruktūras protokolu, kas papildina sarakstu, un nekas, kas jau ir slēgts.",
     "3667f1577d37": "Pirmkārt, tas, ko visdaudzākās sarakstos kļūdību",
     "c8b9101006aa": "Atrast decentralizētus strēmošanas un gandrīz katrs rezultāts atveries ar",
     "e5828dae4735": "Theta",
@@ -18779,7 +18754,6 @@
     "reactingTo": "Reaģē uz",
     "count_one": "{{count}} reakcija",
     "count_other": "{{count}} reakcijas",
-    "allow": "Atļaut reakcijas",
     "policy": {
       "everyone": "Visi",
       "followers": "Sekotāji",
