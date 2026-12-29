@@ -85,6 +85,8 @@ export class Sign {
   /** Lit from inside. `stir`: 0 steady, 1 a tube that now and then stutters, 2 lamps that chase, 3 breathes. */
   lit(rings, { z = 12, deep = 9, top = '#fff', foot = top, stir = 0, beat = 0, lamp = 1 } = {}) { return this.#add(rings, { z, deep, top, foot, lamp, stir, beat }); }
   lamps(points, { z = 14, size = 3.4, colour = '#ffe2a0', of = 3 } = {}) { points.forEach(([x, y], i) => this.lit(disc(x, y, size, size, 8), { z, deep: 4, top: colour, stir: 2, beat: (i % of) / of })); return this; }
+  /** A finished logo on the front of the last part, never stretched. */
+  picture(href, x, y, w, h) { this.front = { href, x, y, w, h }; return this; }
   #add(rings, look) { if (rings.length) this.parts.push({ rings: join(rings), ...look }); return this; }
   svg(id) {
     const all = box(this.parts.flatMap((part) => part.rings)), dx = -all.x, dy = -all.b, n = (v) => +v.toFixed(1);
@@ -93,7 +95,8 @@ export class Sign {
       const fill = top === foot ? top : `url(#${id}-${top.slice(1)}-${foot.slice(1)})`;
       return `<path d="${d}" fill="${fill}" data-look="${[top, foot, n(z), n(deep), lamp, stir, n(beat)].join(' ')}"/>`;
     });
+    const { href, x, y, w, h } = this.front ?? {}, front = href ? `<image x="${n(x + dx)}" y="${n(y + dy)}" width="${n(w)}" height="${n(h)}" href="${href}"/>` : '';
     const fades = [...new Map(this.parts.filter(({ top, foot }) => top !== foot).map(({ top, foot }) => [`${id}-${top.slice(1)}-${foot.slice(1)}`, [top, foot]]))].map(([key, [top, foot]]) => `<linearGradient id="${key}" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${foot}"/></linearGradient>`);
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(-all.w / 2)} ${n(-all.h)} ${n(all.w)} ${n(all.h)}">${fades.length ? `<defs>${fades.join('')}</defs>` : ''}${paths.join('')}</svg>\n`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${n(-all.w / 2)} ${n(-all.h)} ${n(all.w)} ${n(all.h)}">${fades.length ? `<defs>${fades.join('')}</defs>` : ''}${paths.join('')}${front}</svg>\n`;
   }
 }

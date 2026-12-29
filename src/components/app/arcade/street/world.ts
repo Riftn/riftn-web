@@ -7,7 +7,7 @@ import { PLANTER, planters } from './green';
 import { glow, ground, hallDoors, homeward, memory, sign, spill, title, type Plate, type Tint } from './paint';
 import { plinth, townHall } from './hall';
 import { ARCH, portals, type Portal } from './portal';
-import { signs } from './signs';
+import { PRESSED, signs } from './signs';
 import { heavens } from './sky';
 import { entranceLift, nightStart, skyWidth } from './moonlight';
 import { laid, wetLight, wetStones, type Lamp } from './wet';
@@ -223,7 +223,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
         const label = board(tag.width * metre, tag.height * metre, flat(tag, { transparent: true, depthWrite: false }), (SCREEN - tag.width * metre) / 2 - inset, (wide - tag.height * metre) / 2 - inset, 0.03);
         screen.add(label);
       }
-      roof.group.scale.y = .555;
+      roof.group.scale.y = PRESSED;
       roof.group.position.set(0, sill + wide + .58, .77);
       letters.position.set(0, sill + wide + 1.33, .78);
       group.add(bezel, screen, roof.group);

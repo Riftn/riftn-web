@@ -21,3 +21,12 @@ it.each(drawings)('reads every part of %s', (name) => {
 it('leaves a page that is not a sign alone', () => {
   expect(readSign('<!doctype html><title>Riftn</title>')).toBeNull();
 });
+
+it('puts the real Smashed logo on its sign, not a redrawn one', () => {
+  const { picture, width, height } = readSign(readFileSync(`${FOLDER}/smashed.svg`, 'utf8'))!;
+  expect(picture!.src).toMatch(/^data:image\/webp;base64,/);
+  // The logo is 1200 by 303. It fills the plate and is not stretched.
+  expect(picture!.width / picture!.height).toBeCloseTo(1200 / 303, 2);
+  expect(picture!.width / width).toBeGreaterThan(0.95);
+  expect(picture!.height / height).toBeGreaterThan(0.9);
+});
