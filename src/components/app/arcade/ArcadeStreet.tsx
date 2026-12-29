@@ -20,7 +20,7 @@ import { profilePath } from '@/lib/profile-path';
 import { FindOnStreet } from './ArcadeFinder';
 import { StreetLights } from './ArcadeNight';
 import { remainingLightTime } from './street-lights';
-import { StreetPad } from './StreetPad';
+import { StreetLook, StreetPad } from './StreetPad';
 import { SQUARE, type ArcadePlace } from './arcade-places';
 import { chooseMotion, HOME, soon, wantsMotion } from './arcade-view';
 import { carry } from './street/portal';
@@ -243,10 +243,11 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
           <p aria-live="polite">{t('arcade.homePortal', 'Step through the portal to go back to Home.')}</p>
         ) : (
           <p>
-            <span data-for="touch">{t('arcade.walkTouch', 'Walk with the pad, or tap the ground to go there. Tap a game to face it.')}</span>
+            <span data-for="touch">{t('arcade.walkAndLook', 'Walk with the left pad. Look around with the right. Tap a game to face it.')}</span>
             <span data-for="mouse">{t('arcade.walkMouse', 'Walk with WASD or the arrow keys, or click the ground to go there. Drag to look around.')}</span>
           </p>
         )}
+        <StreetLook look={(x, y) => street.current?.look(x, y)} />
         <div>
           <button type="button" data-street-icon disabled={shown === HOME} onClick={() => street.current?.step(-1)} aria-label={t('arcade.previousGame', 'Previous game')}><Next className="-scale-x-100" /></button>
           {place ? (

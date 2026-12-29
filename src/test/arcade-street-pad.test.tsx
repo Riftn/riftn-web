@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { StreetPad } from '@/components/app/arcade/StreetPad';
-import { waysAt } from '@/components/app/arcade/pad-ways';
+import { StreetLook, StreetPad } from '@/components/app/arcade/StreetPad';
+import { lookAt, waysAt } from '@/components/app/arcade/pad-ways';
 
 beforeEach(() => { vi.useFakeTimers(); HTMLElement.prototype.setPointerCapture = vi.fn(); });
 afterEach(() => vi.useRealTimers());
@@ -52,4 +52,46 @@ it('lets go when the page is left with a thumb still down', () => {
   unmount();
   vi.advanceTimersByTime(2000);
   expect(held.size).toBe(0);
+});
+
+it('scales the turn rate from rest to the rim and limits diagonal speed', () => {
+  expect(lookAt(3, 2, 50)).toEqual([0, 0]);
+  expect(lookAt(25, 0, 50)[0]).toBeCloseTo(18 / 43);
+  expect(lookAt(-90, -120, 50)).toEqual([-.6, -.8]);
+});
+
+it('keeps walking while the right thumb turns, changes pitch, and lifts independently', () => {
+  const look = vi.fn(), hold = vi.fn();
+  const { container, unmount } = render(<><StreetPad hold={hold} /><StreetLook look={look} /></>);
+  const walk = container.querySelector<HTMLElement>('[data-street-pad]')!;
+  const turn = container.querySelector<HTMLElement>('[data-street-look]')!;
+  const touch = (target: HTMLElement, type: string, id: number, x = 70, y = 70) => {
+    target.getBoundingClientRect = () => ({ left: 0, top: 0, width: 140, height: 140 }) as DOMRect;
+    const event = new MouseEvent(type, { bubbles: true, clientX: x, clientY: y });
+    Object.defineProperty(event, 'pointerId', { value: id });
+    fireEvent(target, event);
+  };
+  touch(walk, 'pointerdown', 1, 70, 10);
+  touch(turn, 'pointerdown', 2, 135, 70);
+  expect(look).toHaveBeenLastCalledWith(1, 0);
+  touch(turn, 'pointerup', 3);
+  expect(look).toHaveBeenCalledTimes(1);
+  touch(turn, 'pointermove', 2, 70, 0);
+  expect(look).toHaveBeenLastCalledWith(0, -1);
+  touch(turn, 'pointerup', 2);
+  expect(look).toHaveBeenLastCalledWith(0, 0);
+  vi.advanceTimersByTime(1300);
+  expect(hold).toHaveBeenLastCalledWith('run', true);
+  touch(walk, 'pointerup', 1);
+  expect(hold).toHaveBeenLastCalledWith('run', false);
+  for (const event of ['pointercancel', 'lostpointercapture', 'blur']) {
+    touch(turn, 'pointerdown', 4, 0, 70);
+    expect(look).toHaveBeenLastCalledWith(-1, 0);
+    if (event === 'blur') fireEvent(window, new Event(event));
+    else touch(turn, event, 4);
+    expect(look).toHaveBeenLastCalledWith(0, 0);
+  }
+  touch(turn, 'pointerdown', 5, 70, 1);
+  unmount();
+  expect(look).toHaveBeenLastCalledWith(0, 0);
 });
