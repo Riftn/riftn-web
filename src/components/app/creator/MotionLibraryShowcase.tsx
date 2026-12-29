@@ -10,6 +10,7 @@ import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { loadFeaturedMotionClips, loadMotionCatalog, searchMotionClips, type MotionClip } from '@/lib/creator/motionLibrary';
 import { FadeRow } from '@/components/ui/fade-row';
+import { spanText } from '@/lib/short-span';
 
 function ClipPlayer({ clip }: { clip: MotionClip }) {
   const { t } = useTranslation();
@@ -101,7 +102,7 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
       <span className="absolute bottom-3 left-3 flex h-11 w-11 items-center justify-center rounded-full bg-black/70"><Play className="h-4 w-4" /></span>
     </button>
     <h3 className="mt-3 truncate text-base font-semibold">{clipName(clip.name)}</h3>
-    <p className="mt-1 text-xs text-white/60">{t(`motionLibrary.category${clip.category}`)} · {Math.ceil(clip.seconds)}s</p>
+    <p className="mt-1 text-xs text-white/60">{t(`motionLibrary.category${clip.category}`)} · {spanText({ second: Math.ceil(clip.seconds) })}</p>
   </article>;
   const dialog = <>
     <Dialog open={library || !!preview} onOpenChange={open => { if (!open) { setLibrary(false); setPreview(null); } }}>
@@ -135,7 +136,7 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
     data-on-media data-keep-dark className={`group relative mb-2 block w-full break-inside-avoid overflow-hidden rounded-[10px] bg-white/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${index > 7 ? 'max-sm:hidden' : ''} ${index % 3 === 0 ? 'aspect-[2/3]' : 'aspect-[4/5]'}`}>
     <img src={clip.poster} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-300 motion-reduce:transition-none [@media(hover:hover)]:group-hover:scale-[1.03]" />
     <span aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/75 to-transparent" />
-    <span data-keep-dark className="absolute start-1.5 top-1.5 rounded-md bg-black/60 px-[7px] py-[3px] text-[11px] font-bold text-white">{Math.ceil(clip.seconds)}s</span>
+    <span data-keep-dark className="absolute start-1.5 top-1.5 rounded-md bg-black/60 px-[7px] py-[3px] text-[11px] font-bold text-white">{spanText({ second: Math.ceil(clip.seconds) })}</span>
     <span className="absolute inset-x-2 bottom-2 text-start">
       <span className="block truncate text-[12px] font-bold text-white">{clipName(clip.name)}</span>
     </span>
@@ -158,7 +159,7 @@ export function MotionLibraryShowcase({ onPick, onMaboroshi, variant = 'rail', e
         {pick && <img key={pick.id} src={pick.poster} alt="" decoding="async" className="absolute inset-0 h-full w-full object-cover" />}
         <span aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/30 sm:bg-gradient-to-r sm:from-black/80 sm:via-black/20 sm:to-transparent" />
         {pick && <div className="absolute inset-x-4 bottom-4 sm:inset-x-8 sm:bottom-8 sm:max-w-md">
-          <div className="flex gap-1.5">{[t('creator.madeOnDehub', { defaultValue: 'Made on Riftn' }), `${t(`motionLibrary.category${pick.category}`)} · ${Math.ceil(pick.seconds)}s`].map(label => <span key={label} className="rounded-md bg-black/60 px-[7px] py-[3px] text-[11px] font-bold">{label}</span>)}</div>
+          <div className="flex gap-1.5">{[t('creator.madeOnDehub', { defaultValue: 'Made on Riftn' }), `${t(`motionLibrary.category${pick.category}`)} · ${spanText({ second: Math.ceil(pick.seconds) })}`].map(label => <span key={label} className="rounded-md bg-black/60 px-[7px] py-[3px] text-[11px] font-bold">{label}</span>)}</div>
           <h2 className="-mb-1 mt-2.5 line-clamp-2 pb-1 text-[30px] font-extrabold leading-[1.08] tracking-tight sm:text-[44px]">{clipName(pick.name)}</h2>
           <div className="mt-3.5 flex gap-2">
             <button type="button" onClick={() => choose(pick, 'swap')} className="h-11 flex-1 rounded-[10px] bg-white px-5 text-sm font-bold text-black active:scale-[0.97] sm:flex-none">{t('creator.useThisLook', { defaultValue: 'Use this look' })}</button>

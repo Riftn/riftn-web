@@ -3263,7 +3263,7 @@
     "you": "Du",
     "transferCount_one": "{{count}} overføring",
     "transferCount_other": "{{count}} overføringer",
-    "power": "kraft",
+    "power": "stemmekraft",
     "offerToBuyTokens": "Tilby å kjøpe Riftn-tokens",
     "tokenAmount": "Token-beløp",
     "pricePerTokenUsd": "Pris per token (USD)",

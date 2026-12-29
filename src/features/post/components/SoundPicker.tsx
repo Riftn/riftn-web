@@ -1,6 +1,7 @@
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
+import { spanText } from '@/lib/short-span';
 /**
  * Sound Picker
  * =============
@@ -509,7 +510,7 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
                       length === seconds ? 'bg-white/25 text-white ring-1 ring-inset ring-white/60' : 'bg-white/[0.06] text-white/60 hover:bg-white/10',
                     )}
                   >
-                    {seconds}s
+                    {spanText({ second: seconds })}
                   </button>
                 ))}
               </div>

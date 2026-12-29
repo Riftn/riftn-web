@@ -3265,7 +3265,7 @@
     "you": "Te",
     "transferCount_one": "{{count}} átutalás",
     "transferCount_other": "{{count}} átutalás",
-    "power": "teljesítmény",
+    "power": "szavazati erő",
     "offerToBuyTokens": "Ajánlat Riftn tokenek vásárlására",
     "tokenAmount": "Token összege",
     "pricePerTokenUsd": "Tokenenkénti ár (USD)",

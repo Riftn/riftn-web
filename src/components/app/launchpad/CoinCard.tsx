@@ -5,6 +5,7 @@ import { getLaunchpadBase } from '@/lib/launchpad/base-path';
 import { BondingCurveProgress } from './BondingCurveProgress';
 import type { LaunchpadToken } from '@/hooks/use-launchpad-tokens';
 import { fitImage } from '@/lib/media-url';
+import { shortestSpan } from '@/lib/short-span';
 
 /** Status is a database slug; the card wants the reader's language. */
 const STATUS_KEYS: Record<string, string> = {
@@ -19,11 +20,7 @@ function fmtUsd(n: number) {
   return `$${n.toFixed(2)}`;
 }
 function fmtAge(iso: string) {
-  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  if (s < 60) return `${Math.floor(s)}s`;
-  if (s < 3600) return `${Math.floor(s/60)}m`;
-  if (s < 86400) return `${Math.floor(s/3600)}h`;
-  return `${Math.floor(s/86400)}d`;
+  return shortestSpan((Date.now() - new Date(iso).getTime()) / 1000);
 }
 
 export const CoinCard = walledRow(function CoinCard({ token }: { token: LaunchpadToken }) {

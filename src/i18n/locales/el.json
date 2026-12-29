@@ -3276,7 +3276,7 @@
     "you": "Εσείς",
     "transferCount_one": "{{count}} μεταφορά",
     "transferCount_other": "Μεταφορές {{count}}",
-    "power": "ισχύς",
+    "power": "της δύναμης ψήφου",
     "offerToBuyTokens": "Προσφορά αγοράς μαρκών Riftn",
     "tokenAmount": "Ποσότητα μάρκας",
     "pricePerTokenUsd": "Τιμή ανά μάρκα (USD)",

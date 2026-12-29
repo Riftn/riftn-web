@@ -1,4 +1,5 @@
 import { tokenLabel } from '@/lib/token-label';
+import { spanText } from '@/lib/short-span';
 /**
  * Settlement Rail
  * ===============
@@ -37,7 +38,7 @@ function deadlineLabel(settleBy: string | null, t: TFunction): { text: string; o
   const abs = Math.abs(ms);
   const hours = Math.floor(abs / 3600_000);
   const mins = Math.floor((abs % 3600_000) / 60_000);
-  const span = hours > 0 ? `${hours}h` : `${mins}m`;
+  const span = hours > 0 ? spanText({ hour: hours }) : spanText({ minute: mins });
   return { text: t(overdue ? 'fractions.overdueBy' : 'fractions.timeLeft', { span }), overdue };
 }
 

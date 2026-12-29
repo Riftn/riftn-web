@@ -1,3 +1,4 @@
+import { spanText } from '@/lib/short-span';
 /**
  * AudioPostMiniPlayer
  * ===================
@@ -179,7 +180,7 @@ export function AudioPostMiniPlayer() {
               onClick={() => setAudioCrossfade(CROSSFADE_STEPS[(CROSSFADE_STEPS.indexOf(crossfade as typeof CROSSFADE_STEPS[number]) + 1) % CROSSFADE_STEPS.length])}
               aria-label={t('audioPost.crossfade', { defaultValue: 'Crossfade' })}
               className={cn('ml-auto h-8 rounded-xl px-2.5 text-[11px] font-semibold hover:bg-white/10', crossfade ? 'bg-white/15 text-white' : 'text-white/50')}>
-              {t('audioPost.crossfade', { defaultValue: 'Crossfade' })} {crossfade ? `${crossfade}s` : t('assistant.off', { defaultValue: 'Off' })}
+              {t('audioPost.crossfade', { defaultValue: 'Crossfade' })} {crossfade ? spanText({ second: crossfade }) : t('assistant.off', { defaultValue: 'Off' })}
             </button>
           </div>
         )}

@@ -1,3 +1,4 @@
+import { spanText } from '@/lib/short-span';
 /**
  * Seller Trust Badge
  * ==================
@@ -21,10 +22,10 @@ import type { FractionSellerStats } from '@/hooks/use-fraction-marketplace';
 /** "in 4m", "in 2h" — the number a buyer actually wants before committing. */
 function formatSettleTime(seconds: number | null | undefined): string | null {
   if (!seconds || seconds <= 0) return null;
-  if (seconds < 90) return `${Math.round(seconds)}s`;
-  if (seconds < 5400) return `${Math.round(seconds / 60)}m`;
-  if (seconds < 172800) return `${Math.round(seconds / 3600)}h`;
-  return `${Math.round(seconds / 86400)}d`;
+  if (seconds < 90) return spanText({ second: Math.round(seconds) });
+  if (seconds < 5400) return spanText({ minute: Math.round(seconds / 60) });
+  if (seconds < 172800) return spanText({ hour: Math.round(seconds / 3600) });
+  return spanText({ day: Math.round(seconds / 86400) });
 }
 
 interface SellerTrustBadgeProps {

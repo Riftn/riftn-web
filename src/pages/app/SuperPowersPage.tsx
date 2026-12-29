@@ -1,5 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { AppState } from '@/components/app/AppState';
+import { spanText } from '@/lib/short-span';
 /**
  * SuperPowers
  * ===========
@@ -72,10 +73,10 @@ function cycleMinutes(boosts: number, minutes: number): number {
 }
 
 function formatMinutes(total: number): string {
-  if (total < 60) return `${total}m`;
+  if (total < 60) return spanText({ minute: total });
   const hours = Math.floor(total / 60);
   const rest = total % 60;
-  return rest ? `${hours}h ${rest}m` : `${hours}h`;
+  return spanText({ hour: hours, minute: rest || undefined });
 }
 
 export default function SuperPowersPage() {
@@ -365,7 +366,7 @@ export default function SuperPowersPage() {
                 return (
                   <div
                     key={tier.name}
-                    title={`${label}: ${tier.boostsPerCycle} × ${tier.minutesPerBoost}m`}
+                    title={`${label}: ${tier.boostsPerCycle} × ${formatMinutes(tier.minutesPerBoost)}`}
                     className={cn(
                       'flex min-w-[76px] flex-1 flex-col items-center gap-1 rounded-xl px-1.5 py-2.5 text-center',
                       isMine ? 'bg-white/[0.1] text-white' : 'text-zinc-400',
@@ -379,7 +380,7 @@ export default function SuperPowersPage() {
                       {formatMinutes(cycleMinutes(tier.boostsPerCycle, tier.minutesPerBoost))}
                     </span>
                     <span className="text-[11px] text-zinc-500 tabular-nums">
-                      {tier.boostsPerCycle} × {tier.minutesPerBoost}m
+                      {tier.boostsPerCycle} × {formatMinutes(tier.minutesPerBoost)}
                     </span>
                   </div>
                 );

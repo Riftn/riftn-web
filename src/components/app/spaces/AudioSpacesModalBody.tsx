@@ -5,6 +5,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import i18n from '@/i18n';
 import { formatRelativeTime } from '@/i18n/date-locale';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
+import { spanText } from '@/lib/short-span';
 /**
  * AudioSpacesModal body — Twitter Spaces-like audio rooms (Stages)
  *
@@ -586,7 +587,7 @@ export function AudioSpacesModalBody() {
                                     const dur = Math.round((new Date(space.ended_at).getTime() - new Date(space.started_at).getTime()) / 1000);
                                     const m = Math.floor(dur / 60);
                                     const s = dur % 60;
-                                    return m > 0 ? `${m}m ${s}s` : `${s}s`;
+                                    return m > 0 ? spanText({ minute: m, second: s }) : spanText({ second: s });
                                   })()}
                                 </span>
                               )}

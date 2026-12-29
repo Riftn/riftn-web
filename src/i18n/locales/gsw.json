@@ -3264,7 +3264,7 @@
     "you": "Du",
     "transferCount_one": "{{count}} Überwiisig",
     "transferCount_other": "{{count}} Überwiisige",
-    "power": "Energie",
+    "power": "Stimmgwicht",
     "offerToBuyTokens": "Aagebot zum Riftn Tokens choufe",
     "tokenAmount": "Token-Betrag",
     "pricePerTokenUsd": "Priis pro Token (USD)",

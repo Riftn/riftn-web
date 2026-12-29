@@ -3261,7 +3261,7 @@
     "you": "Jūs",
     "transferCount_one": "{{count}} perdavimas",
     "transferCount_other": "{{count}} pervedimai",
-    "power": "galia",
+    "power": "balsų",
     "offerToBuyTokens": "Pasiūlymas pirkti „Riftn“ žetonus",
     "tokenAmount": "Žetonų kiekis",
     "pricePerTokenUsd": "Kaina už žetoną (USD)",

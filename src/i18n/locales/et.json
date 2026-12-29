@@ -3264,7 +3264,7 @@
     "you": "Sina",
     "transferCount_one": "{{count}} ülekanne",
     "transferCount_other": "{{count}} ülekanded",
-    "power": "võimsus",
+    "power": "häältest",
     "offerToBuyTokens": "Pakkumine Riftni žetoonide ostmiseks",
     "tokenAmount": "Žetoonide kogus",
     "pricePerTokenUsd": "Hind žetooni kohta (USD)",

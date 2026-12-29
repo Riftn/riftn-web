@@ -3262,7 +3262,7 @@
     "you": "Сиз",
     "transferCount_one": "{{count}} которуу",
     "transferCount_other": "{{count}} которуулар",
-    "power": "кубаттуулук",
+    "power": "добуш",
     "offerToBuyTokens": "Riftn токендерин сатып алууну сунуштаңыз",
     "tokenAmount": "Токен суммасы",
     "pricePerTokenUsd": "Бир токен үчүн баа (USD)",

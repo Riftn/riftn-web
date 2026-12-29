@@ -3162,7 +3162,7 @@
     "you": "Tu",
     "transferCount_one": "Transferència {{count}}",
     "transferCount_other": "Transferències {{count}}",
-    "power": "potència",
+    "power": "del poder de vot",
     "offerToBuyTokens": "Oferta per comprar fitxes Riftn",
     "tokenAmount": "Quantitat de fitxes",
     "pricePerTokenUsd": "Preu per fitxa (USD)",

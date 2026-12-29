@@ -1,3 +1,4 @@
+import { spanText } from '@/lib/short-span';
 /**
  * Okey 101
  * ========
@@ -80,7 +81,7 @@ function SeatBadge({ seat, active, endsAt, offset, compact }: { seat: OkeySeatVi
           <p className="text-[10px] text-zinc-300">
             {t('games.okey.tilesLeft', { defaultValue: '{{n}} tiles', n: seat.tiles })}
             {seat.opened ? ` · ${seat.opened === 'pairs' ? t('games.okey.openedPairs', { defaultValue: 'opened, pairs' }) : t('games.okey.openedPoints', { defaultValue: 'opened {{p}}', p: formatCount(seat.openedPoints) })}` : ''}
-            {left !== null ? ` · ${left}s` : ''}
+            {left !== null ? ` · ${spanText({ second: left })}` : ''}
           </p>
         ) : null}
       </div>
