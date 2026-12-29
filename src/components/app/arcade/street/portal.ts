@@ -160,6 +160,28 @@ const FRAME = /* glsl */`
   }
 `;
 
+// The Home threshold has a dark polished shell and one uninterrupted inner light.
+const HOME_FRAME = /* glsl */`
+  uniform sampler2D noise;
+  uniform float time, wake, dive;
+  varying vec3 at; varying vec3 facing;
+  ${EDGE}
+  void main() {
+    float d = edge(at.xy);
+    vec3 n = normalize(facing);
+    float grain = texture2D(noise, at.xy * 2.8).g;
+    float glint = pow(max(0., dot(n, normalize(vec3(-.44,.75,.49)))), 12.);
+    float flow = sin(6.*at.y + 2.7*at.x - time*1.35 + grain*.4);
+    float line = 1.-smoothstep(.009,.018,abs(d-.145));
+    float rim = exp(-abs(d-.145)*38.);
+    float edgeLight = exp(-abs(d-.326)*95.);
+    float metal = .004 + .011*grain + glint*(.24+.16*flow) + edgeLight*(.065+.052*flow);
+    float glow = line*1.8 + rim*(.27+.14*wake+dive) + max(0.,.11-d)*1.6;
+    gl_FragColor = vec4(vec3(metal+glow),1.);
+    #include <colorspace_fragment>
+  }
+`;
+
 const MOTES_V = /* glsl */`
   attribute vec4 roll; uniform float time, wake, dive, tall; varying float lit;
   void main() {
@@ -222,7 +244,7 @@ export interface Portal {
 export function portals(keep: <T extends { dispose: () => void }>(thing: T) => T) {
   const time = { value: 0 }, tall = { value: 800 }, noise = { value: keep(clouds()) };
   const film = keep(new THREE.ShapeGeometry(arch(0.12) as THREE.Shape, 28));
-  const outer = keep(ring(0.115, ARCH.rim, 0.3, 0.025)), REVEAL = 0.34, reveal = keep(ring(0.09, 0.125, REVEAL, 0));
+  const outer = keep(ring(.115, .34, .3, .022)), REVEAL = 0.34, reveal = keep(ring(0.09, 0.125, REVEAL, 0));
   const around = keep(new THREE.PlaneGeometry(ARCH.width + 3.4, ARCH.height + 1.8));
   around.translate(0, ARCH.height / 2 + 0.9, 0);
   const jamb = keep(new THREE.ShapeGeometry(arch(ARCH.rim) as THREE.Shape, 28));
@@ -241,7 +263,7 @@ export function portals(keep: <T extends { dispose: () => void }>(thing: T) => T
     const uniforms = { art: { value: art }, noise, tint, time, wake, dive, tall, carry: { value: carry } };
     const made = (vertexShader: string, fragmentShader: string, more: THREE.ShaderMaterialParameters = {}) => keep(new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, ...more }));
     // How far the light lies back in the wall. The town hall has a door of its own around it.
-    const deep = carry > 1 ? 0.1 : REVEAL, group = new THREE.Group(), frame = made(FRAME_V, FRAME);
+    const deep = carry > 1 ? 0.1 : REVEAL, group = new THREE.Group(), frame = made(FRAME_V, framed ? HOME_FRAME : FRAME);
     const add = (thing: THREE.Object3D, z: number, floor = false) => { thing.position.z = z; thing.userData.floor = floor; group.add(thing); };
     add(new THREE.Mesh(jamb, black), -deep - 0.1);
     add(new THREE.Mesh(film, made(SEEN, FILM)), -deep);
