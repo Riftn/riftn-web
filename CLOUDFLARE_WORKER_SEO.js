@@ -221,7 +221,7 @@ const TV_APK_SHORT_LINKS = new Set(['/tvapk', '/tv-apk', '/tv/apk']);
 // image. Anything absent here still falls back to SHARE_IMAGE, so adding a
 // route without its card is safe.
 const OG_CARD_ROUTES = new Set([
-  'arcade/gods-eye', 'arcade/faultline', 'arcade/tide-crown', 'arcade/home-for-christmas', 'arcade/smashed', 'compare', 'link',
+  'arcade/gods-eye', 'arcade/faultline', 'arcade/tide-crown', 'arcade/home-for-christmas', 'arcade/smashed', 'arcade/barca', 'compare', 'link',
   'home', 'fallback', 'invite', 'blog', 'docs',
   'docs/overview', 'docs/dapps', 'docs/games', 'docs/token/overview',
   'docs/token/economics', 'docs/token/stake', 'docs/token/utility', 'docs/token/where-to-buy',
@@ -1566,6 +1566,7 @@ const MARKETING_PAGES = {
 <li><a href="${APP_URL}/square">Town Hall Square</a>, a live 3D square where anyone can host a town hall as a giant hologram.</li>
 <li><a href="${APP_URL}/arcade/faultline">Faultline</a>, a falling-crystal puzzle with a custom grid.</li>
 <li><a href="${APP_URL}/arcade/tide-crown">Tide Crown</a>, an island kingdom strategy game for one to four players, by @arnoud.</li>
+<li><a href="${APP_URL}/arcade/barca">Barca</a>, an open 3D Barcelona to cross by bike, by car, on foot or as a pigeon.</li>
 <li><a href="${APP_URL}/arcade/home-for-christmas">Home for Christmas</a>, a run through the snow as a squirrel mum with three babies on her back.</li>
 <li><a href="${APP_URL}/arcade/smashed">Smashed</a>, car combat racing with rockets, mines and a long way down.</li>
 <li><a href="${APP_URL}/arcade/gods-eye">God's Eye</a>, a live spatial-intelligence globe where you can find the Riftn community across a 3D Earth.</li>
@@ -1745,6 +1746,14 @@ const MARKETING_PAGES = {
     ...arcadeGameLd('/arcade/tide-crown-2.jpg'),
     bodyHtml: `<p>Start with one city and one knight. Claim gold, iron, wheat and fish, grow your cities, build walls and ships, and settle the outer isles. Play a random map or draw your own.</p>
 <p>Capture every rival city, or lead on points after 60 rounds. New here? The game has a guided preview and a full manual. Made by @arnoud, a member of the Riftn community.</p>`,
+  },
+  'arcade/barca': {
+    title: 'Barca, Ride All of Barcelona | Riftn Arcade',
+    heading: 'Barca',
+    description: 'Ride a bike, drive a car, walk or fly as a pigeon through all of Barcelona in 3D. A free open city game in your browser on Riftn.',
+    ...arcadeGameLd('/arcade/barca.webp'),
+    bodyHtml: `<p>Barca puts the whole of Barcelona in your browser: its streets, squares and landmarks, with people, traffic and weather. Pull a wheelie by the Arc de Triomf, drive down to the beach, or see the city from above as a pigeon.</p>
+<p>It needs a strong gaming computer with a keyboard or a gamepad. The first load can take a few minutes, and the menu has a switch for a lighter city. Nothing to install. Built on Volta by Joan Cabezas and contributors, with map data © OpenStreetMap contributors.</p>`,
   },
   'arcade/home-for-christmas': {
     title: 'Home for Christmas, a Squirrel Run | Riftn Arcade',

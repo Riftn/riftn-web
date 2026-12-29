@@ -9,7 +9,7 @@ vi.mock('@/components/app/arcade/arcade-places', () => ({ useArcadePlaces: () =>
 vi.mock('@/components/app/arcade/arcade-view', async (original) => ({ ...await original<object>(), can3D: () => true }));
 vi.mock('@/components/app/arcade/ArcadeStreet', () => ({ default: ({ places }: { places: { id: string }[] }) => <p data-testid="street">{places.map(({ id }) => id).join()}</p> }));
 
-const page = () => <MemoryRouter initialEntries={['/arcade/street?without=okey']}><ArcadeStreetPage /></MemoryRouter>;
+const page = (more = '') => <MemoryRouter initialEntries={['/arcade/street?without=okey' + more]}><ArcadeStreetPage /></MemoryRouter>;
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -28,5 +28,20 @@ it('opens in the app without an answer about the games, and keeps the same games
   expect(screen.getByTestId('street').textContent).toBe('faultline');
   answer.now = { places: [game('faultline'), game('gratitude')], pending: false };
   rerender(page());
+  expect(screen.getByTestId('street').textContent).toBe('faultline');
+});
+
+it('shows HQ only to an app that can open it', () => {
+  answer.now = { places: [game('faultline'), game('hq')], pending: false };
+  const { unmount } = render(page());
+  expect(screen.getByTestId('street').textContent).toBe('faultline');
+  unmount();
+  render(page('&hq=1'));
+  expect(screen.getByTestId('street').textContent).toBe('faultline,hq');
+});
+
+it('leaves out the games the app has no screen for', () => {
+  answer.now = { places: [game('faultline'), game('smashed'), game('barca')], pending: false };
+  render(page());
   expect(screen.getByTestId('street').textContent).toBe('faultline');
 });

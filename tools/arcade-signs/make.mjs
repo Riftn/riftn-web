@@ -1,8 +1,20 @@
 /** Draws the lit sign of every game in the Arcade: node make.mjs <folder> */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { along, box, cut, curve, disc, grow, join, letters, line, map, meet, mid, move, rect, scale, Sign, slant, star, tube, turn, word } from './kit.mjs';
 
 const crown = (x, y, w, h) => join([[[x - w / 2, y], [x - w / 2 - w * 0.06, y - h * 0.72], [x - w * 0.22, y - h * 0.38], [x, y - h], [x + w * 0.22, y - h * 0.38], [x + w / 2 + w * 0.06, y - h * 0.72], [x + w / 2, y]]], disc(x, y - h, w * 0.07), disc(x - w * 0.56, y - h * 0.74, w * 0.06), disc(x + w * 0.56, y - h * 0.74, w * 0.06));
+
+/** An outline from a drawing, as rings: M, L and C with full coordinates. */
+const outline = (d) => {
+  const rings = [];
+  for (const [, kind, words] of d.matchAll(/([MLCZ])([^A-Z]*)/g)) {
+    const n = words.match(/-?[\d.]+/g)?.map(Number) ?? [], ring = rings.at(-1);
+    if (kind === 'M') rings.push([[n[0], n[1]]]);
+    else if (kind === 'L') for (let i = 0; i < n.length; i += 2) ring.push([n[i], n[i + 1]]);
+    else if (kind === 'C') for (let i = 0; i < n.length; i += 6) ring.push([n[i + 4], n[i + 5]]);
+  }
+  return join(rings);
+};
 
 const SIGNS = {
   /** The maker's own lettering and crowned shield. */
@@ -100,6 +112,18 @@ const SIGNS = {
     s.lit(high, { top: '#fff3cd', foot: '#ffbe4a', deep: 13 }).lit(low, { top: '#ffffff', foot: '#8fd0ff', deep: 15 });
     return s;
   },
+  /** A bicycle under the name, its wheels turning into the city's sun. */
+  barca() {
+    const s = new Sign(), name = slant(mid(word('bangers', 'BARCA', 150, { track: 9 })), 0.12), q = box(name);
+    const wheel = (x) => cut(disc(x, -178, 40), disc(x, -178, 32)), hub = (x) => disc(x, -178, 6);
+    const frame = join(line([[-66, -178], [-32, -232], [34, -232], [-6, -178], [-66, -178]], 8), line([[-6, -178], [-38, -246]], 8), line([[66, -178], [34, -232], [28, -256], [50, -262]], 8), line([[-56, -250], [-24, -250]], 11));
+    const road = rect(q.l, 16, q.w, 9), speed = [line([[-130, -214], [-230, -214]], 6), line([[-126, -186], [-270, -186]], 6), line([[-130, -158], [-210, -158]], 6)].flat();
+    s.metal(join(grow(name, 13), grow(join(disc(-66, -178, 40), disc(66, -178, 40), frame), 9), grow(speed, 6), rect(q.l - 8, -20, q.w + 16, 54), rect(-18, -150, 36, 60)), { top: '#3a1a22', foot: '#160a12' });
+    s.lit(join(wheel(-66), wheel(66)), { top: '#fff3cd', foot: '#ffc23d', deep: 11, stir: 3 }).lit(join(hub(-66), hub(66)), { top: '#ffffff' }).lit(frame, { z: 14, top: '#ff6a52', foot: '#e8283c', deep: 13 });
+    s.lit(speed, { top: '#ffd34a', stir: 1, beat: 0.3 });
+    s.lit(name, { top: '#fff6d8', foot: '#ff8a3d', deep: 14 }).lit(road, { top: '#ffd34a', deep: 10 });
+    return s;
+  },
   /** Leaves, and a path that winds through the word. */
   'jungle-trail'() {
     const s = new Sign(), one = mid(word('luckiest-guy', 'JUNGLE', 112, { track: 4 }), -246), two = mid(word('luckiest-guy', 'TRAIL', 112, { track: 4 }), 284);
@@ -167,6 +191,17 @@ const SIGNS = {
     s.metal(join(grow(front, 8), grow(tower, 7), grow(roof, 6)), { top: '#3a1c2a', foot: '#170b14' });
     s.lit(join(tube(join(tower), 5)), { top: '#ffcf87', foot: '#ff8f4a' }).lit(tube(roof, 5), { top: '#ff9a5a' }).lit(cut(clock, hands), { z: 14, deep: 12, top: '#fff6dc', foot: '#ffdf9a' });
     s.lit(name, { top: '#fff6df', foot: '#ffb950', deep: 14 }).lamps(along(grow(front, -7).sort((a, c) => c.length - a.length)[0], 24), { colour: '#ffdc90', size: 4 });
+    return s;
+  },
+  /** Riftn's lettering and the HQ plate from the office door, cut from the real logo. */
+  hq() {
+    const s = new Sign(), at = (rings) => move(rings, -520, -248);
+    const name = at(outline(readFileSync(new URL('../../public/hq/logo-door-plate.svg', import.meta.url), 'utf8').match(/<path fill="#fff" d="([^"]+)"/)[1]));
+    const plate = at(rect(694, 46, 346, 202, 28)), h = at(join(rect(734, 82, 24, 130, 4), rect(822, 82, 24, 130, 4), rect(750, 135, 80, 24)));
+    const tail = [[[934, 156], [958, 156], [968, 163], [1005, 212], [981, 212], [968, 204]]], q = at(join(cut(rect(870, 82, 122, 130, 40), rect(894, 106, 74, 82, 20), grow(tail, 9)), tail));
+    s.metal(join(grow(plate, 9), grow(name, 9), rect(-470, -30, 700, 34, 8)), { top: '#1b2140', foot: '#0a0d1d' });
+    s.lit(name, { deep: 12, top: '#ffffff', foot: '#cfe6ff' });
+    s.lit(cut(plate, h, q), { deep: 12, top: '#9ff3ff', foot: '#8a6bff', stir: 3 });
     return s;
   },
   /** A gold coin, and the pick that mines it. */
@@ -240,9 +275,10 @@ const SIGNS = {
   },
 };
 
-const out = process.argv[2] ?? 'out';
+const [out = 'out', only] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 for (const [id, draw] of Object.entries(SIGNS)) {
+  if (only && only !== id) continue;
   const svg = draw().svg(id);
   writeFileSync(`${out}/${id}.svg`, svg);
   console.log(id, svg.match(/viewBox="[^"]+"/)[0], `${(svg.length / 1024).toFixed(0)} KB`);

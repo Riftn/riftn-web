@@ -47,6 +47,7 @@ import { useGameRun } from '@/lib/game-run-report';
 import { formatProgress } from '@/lib/api/arcade-leaderboard';
 import { scheduleBackgroundResume, setBackgroundPaused } from '@/lib/background-gate';
 import { ARCADE_SANDBOX, getArcadeGame, type ArcadeGame, type ArcadeGameCapability } from '@/config/arcade-games';
+import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { getAuthToken } from '@/lib/api/dehub';
 import { parsePresenceRequest } from '@/lib/map-presence';
 import { gameVoice, type VoiceRoster, type VoiceVolumes } from '@/lib/game-voice/game-voice';
@@ -246,17 +247,20 @@ export default function ArcadeGamePage() {
   const arenaSeed = arena.room?.seed ?? null;
   const openManual = Boolean(game?.manual) && search.get('manual') === '1';
 
+  // Kids Mode has no chat anywhere: no microphone for the game, no voice bar.
+  const kids = useKidsModeLock();
   const gameUrl = useMemo(() => {
     const built=game?.buildUrl() ?? '';
     // The game shows its own name on its pause menu; it is handed the listing's.
     const raw=game?.online?`${built}${built.includes('?')?'&':'?'}title=${encodeURIComponent(game.title)}`:built;
     if(game?.online&&arenaSeed!==null&&!solo)return `${raw}&mp=1&seed=${arenaSeed}`;
+    if(kids&&game?.slug==='smashed')return `${raw}${raw.includes('?')?'&':'?'}kids=1`;
     if(game?.slug!=='trenchstar')return openManual?`${raw}#manual`:raw;
     const url=new URL(raw,window.location.origin);
     const params=new URLSearchParams(window.location.search);
     for(const key of ['room','symbol','lobby'])if(params.has(key))url.searchParams.set(key,params.get(key)!);
     return url.href;
-  }, [game, arenaSeed, solo, openManual]);
+  }, [game, arenaSeed, solo, openManual, kids]);
   useTrenchstarHost(game?.slug==='trenchstar',frameRef);
   // Chartopia's floor keeps its own socket inside the frame; it hands this page
   // the room's voice (who is in it, how loud) and the talking happens here, the
@@ -465,10 +469,10 @@ export default function ArcadeGamePage() {
           src={gameUrl}
           title={game.title}
           className="h-full w-full border-0"
-          allow={game.allow}
+          allow={kids ? game.allow.replace(/;\s*microphone/, '') : game.allow}
           // allow-same-origin is deliberately withheld for everything vendored
           // from outside — see ARCADE_SANDBOX. A game written in this repo may
-          // name its own; exactly one does, and the test holds that line.
+          // name its own, and so may ours on a site of its own; the test names them.
           sandbox={game.sandbox ?? ARCADE_SANDBOX}
           // For a game with no readiness bridge, the document's own load event
           // is the hand-off: those games have real loading screens of their
@@ -482,7 +486,7 @@ export default function ArcadeGamePage() {
         />
       )}
 
-      {cap.ok && (game.online || chartopiaVoice) && !solo ? (
+      {cap.ok && !kids && (game.online || chartopiaVoice) && !solo ? (
         <Suspense fallback={null}>
           <GameVoiceBar
             // Phones: under the top corner's Go live button, clear of the thumbsticks.

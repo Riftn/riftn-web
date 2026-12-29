@@ -375,7 +375,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Arcade: [
     'games', 'game', 'play', 'gaming', 'play to earn', 'p2e', 'arcade', 'fun', 'mini games', 'minigames', 'bored',
     "king's gambit", 'chess', 'claude of duty', 'fps', 'shooter', 'jungle trail',
-    'street slayer', 'beat em up', 'fighting', 'trenchstar', 'chartopia', 'trading floor', 'faultline', 'tide crown', 'home for christmas', 'smashed', 'last chad standing',
+    'street slayer', 'beat em up', 'fighting', 'trenchstar', 'chartopia', 'trading floor', 'faultline', 'tide crown', 'home for christmas', 'smashed', 'last chad standing', 'barca', 'riftn hq',
   ],
   Glossary: ['terms', 'definitions', 'dictionary', 'jargon', 'meaning', 'what is', 'acronyms', 'abbreviations', 'words', 'explain'],
   'Compare Riftn': ['comparison', 'compare', 'vs', 'versus', 'alternative', 'alternatives', 'why riftn', 'difference', 'youtube', 'twitter', 'kick', 'twitch', 'facebook', 'instagram', 'tiktok', 'rumble', 'mastodon', 'bluesky', 'farcaster'],
@@ -419,6 +419,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   'Street Slayer': ['beat em up', 'brawler', 'fighting', 'fighter', 'side scroller', 'arcade fighter'],
   Faultline: ['crystal', 'crystals', 'puzzle', 'falling blocks', 'match four', 'chain reaction', 'puyo'],
   'Smashed': ['car', 'cars', 'racing', 'race', 'driving', 'combat', 'rockets', 'weapons', 'mashed', 'game'],
+  'Barca': ['barcelona', 'open world', 'city', 'bike', 'cycling', 'driving', 'car', 'pigeon', 'exploration', 'volta'],
   'Home for Christmas': ['squirrel', 'christmas', 'xmas', 'snow', 'runner', 'endless runner', 'running game', 'animals', 'kids'],
   'Tide Crown': ['strategy', 'hex', 'island', 'turn based', 'civilization', 'cities', 'kingdom'],
   Chartopia: ['trenchstar', 'trading floor', 'trading', 'charts', 'markets', 'binance', 'dexscreener', 'trenches', 'vr'],
@@ -522,6 +523,7 @@ export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
   { icon: Gamepad2, label: "Faultline", path: '/arcade/faultline' },
   { icon: Gamepad2, label: "Tide Crown", path: '/arcade/tide-crown' },
   { icon: Gamepad2, label: "Smashed", path: '/arcade/smashed' },
+  { icon: Gamepad2, label: "Barca", path: '/arcade/barca' },
   { icon: Gamepad2, label: "Home for Christmas", path: '/arcade/home-for-christmas' },
 ];
 

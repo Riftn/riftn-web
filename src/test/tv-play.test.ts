@@ -14,7 +14,7 @@ const listed = (JSON.parse(read('public/tv-play/games.json')) as { games: TvGame
 // Last Chad Standing has its own site and is not in the Arcade list.
 const games = listed.filter((g) => g.url.startsWith('/'));
 /** Hosted on a site of its own, and not on the TV yet. */
-const NOT_YET = new Set(['smashed']);
+const NOT_YET = new Set(['smashed', 'barca']);
 const player = read('public/tv-play/play.js');
 const headers = read('public/_headers');
 
