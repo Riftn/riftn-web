@@ -699,12 +699,9 @@ async function fetchUnifiedFeedFromAPI(
     const w = window as unknown as {
       __DEHUB_FEED__?: Promise<UnifiedFeedResponse | null> | null;
       __DEHUB_FEED_VIEWER__?: string | null;
-      /** Set when it asked for one kind of post only (Immersive's Home). */
-      __DEHUB_FEED_TYPE__?: string;
     };
     const boot = w.__DEHUB_FEED__;
-    const postType = params.postType === 'all' ? undefined : params.postType;
-    if (!signal && boot && postType === w.__DEHUB_FEED_TYPE__ && isBootDefaultFeedParams({ ...params, postType: undefined })) {
+    if (!signal && boot && isBootDefaultFeedParams({ ...params, postType: params.postType === 'all' ? undefined : params.postType })) {
       w.__DEHUB_FEED__ = null;
       // The boot script publishes the viewer its request was authenticated as.
       // Adopting another viewer's page (usually the anonymous one, when the

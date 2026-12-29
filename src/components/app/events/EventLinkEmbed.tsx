@@ -20,6 +20,8 @@ import { useEventRsvps, type CommunityEvent } from '@/hooks/use-events';
 import { FriendsAtEvent } from './FriendsAtEvent';
 import { GeneratedEventCover } from './GeneratedEventCover';
 import { fitImage, isMdUp } from '@/lib/media-url';
+import { usePostLooks } from '@/components/app/looks/post-looks';
+import { EventLook } from '@/components/app/looks/PostLook';
 
 interface EventLinkEmbedProps {
   eventNumber: string;
@@ -29,6 +31,7 @@ interface EventLinkEmbedProps {
 export function EventLinkEmbed({ eventNumber, fallback = null }: EventLinkEmbedProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const looks = usePostLooks();
   const num = parseInt(eventNumber, 10);
   const { data: event, isLoading } = useQuery({
     queryKey: ['event-by-number', num],
@@ -56,6 +59,17 @@ export function EventLinkEmbed({ eventNumber, fallback = null }: EventLinkEmbedP
   const startDate = new Date(event.starts_at);
   const goingCount = rsvps.filter(r => r.status === 'going' || r.status === 'approved').length || event.going_count;
   const interestedCount = rsvps.filter(r => r.status === 'interested').length || event.interested_count;
+
+  if (looks) {
+    return (
+      <button type="button" data-no-navigate data-post-look className="block w-full text-left"
+        onClick={(e) => { e.stopPropagation(); navigate(`/app/events/${event.event_number}`); }}>
+        <EventLook event={event} cover={event.cover_image_url
+          ? <img src={fitImage(event.cover_image_url, isMdUp() ? 720 : 430)} alt="" loading="lazy" />
+          : <GeneratedEventCover event={event} variant="day" />} />
+      </button>
+    );
+  }
 
   return (
     <button

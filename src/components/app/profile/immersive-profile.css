@@ -246,7 +246,7 @@ html[data-theme="immersive"] [data-profile-tabs][data-media-tabs]:not(#_) {
   }
   & :is(.fvl-card, [data-spotlight-seat]) { flex: 0 0 276px; min-width: 0; scroll-snap-align: start; }
   /* Everything here is this person's: their face and name would only repeat. */
-  & :is(.fvl-avatar, .fvl-channel) { display: none !important; }
+  & :is(.fvl-avatar, .fvl-byline) { display: none !important; }
   & .fvl-title { font-size: 15px !important; line-height: 20px !important; margin-bottom: 2px !important; }
   & .fvl-meta { font-size: 13px !important; line-height: 18px !important; }
   /* Upright clips keep the head when cut to 16:9. */

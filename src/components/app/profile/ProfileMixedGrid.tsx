@@ -42,6 +42,9 @@ import { postBgToken, postBgVariant, type PostBg } from '@/lib/post-backgrounds'
 import { ArticleTileFace, useProfileArticleTile } from './ArticleTile';
 import { articleReadMinutes } from '@/lib/article-tile';
 import { GridCardFace } from './GridCardTile';
+import { ArticleLook, PhotosLook, SongLook, WordsLook } from '@/components/app/looks/PostLook';
+import { PostLooksContext, type PostLooks } from '@/components/app/looks/post-looks';
+import { useAppTheme } from '@/contexts/ThemeContext';
 import { usePoll } from '@/hooks/use-polls';
 import { useTranslation as usePostTranslation } from '@/components/app/TranslatableText';
 import { FormatMark } from './FormatMark';
@@ -131,10 +134,13 @@ function plainText(text: string | undefined): string {
 }
 
 
-function TextGridTile({ post, entry, bg, chip, grip, tileProps, onOpen }: {
+const SMALL_LOOKS: PostLooks = { small: true };
+
+function TextGridTile({ post, entry, bg, immersive, chip, grip, tileProps, onOpen }: {
   post: TextPost;
   entry: MixedGridEntry;
   bg: PostBg | null;
+  immersive: boolean;
   chip: ReactNode;
   grip: ReactNode;
   tileProps: ComponentPropsWithRef<'div'>;
@@ -158,7 +164,9 @@ function TextGridTile({ post, entry, bg, chip, grip, tileProps, onOpen }: {
   const words = translatable && isTranslated
     ? plainText(card ? wordsWithoutLinks(translatedText) : translatedText) || originalWords
     : originalWords;
-  const poster = (
+  // A backdrop the author picked is the tile's look.
+  const looks = immersive && !locked && (!bg || !!displayCard);
+  const poster = looks ? <><WordsLook words={words} /><FormatMark kind={displayCard?.kind ?? 'text'} />{chip}</> : (
     <>
       <FormatMark kind={displayCard?.kind ?? 'text'} />
       {chip ?? <span className="pmg-quote" aria-hidden>“</span>}
@@ -179,7 +187,10 @@ function TextGridTile({ post, entry, bg, chip, grip, tileProps, onOpen }: {
         {...(card || entry.isRepost ? {} : postBgHostProps(bg, post.id))}>
         {!card && !entry.isRepost && <PostBgLayer bg={bg} seed={post.id} />}
         {displayCard
-          ? <GridCardFace card={displayCard} tokenId={tokenId} quotedPost={post.quotedPost} words={words} chip={chip} fallback={poster} />
+          ? <PostLooksContext.Provider value={looks ? { small: true, avatar: post.author?.avatarSeed } : null}>
+              <GridCardFace card={displayCard} tokenId={tokenId} quotedPost={post.quotedPost} words={words} chip={chip} fallback={poster} />
+              {looks && <FormatMark kind={displayCard.kind} />}
+            </PostLooksContext.Provider>
           : poster}
         {grip}
       </button>
@@ -189,6 +200,7 @@ function TextGridTile({ post, entry, bg, chip, grip, tileProps, onOpen }: {
 
 export const ProfileMixedGrid = memo(function ProfileMixedGrid({ entries, onMove, editor, tallVideos = false }: ProfileMixedGridProps) {
   const { t } = useTranslation();
+  const immersive = useAppTheme().theme === 'immersive';
 
   // Pinned tiles, reposts and posts still uploading have no place in the order.
   const movable = useCallback((entry: MixedGridEntry) => !!onMove && !entry.isPinned && !entry.isRepost && !entry.isOptimistic && entry.type !== 'proposal', [onMove]);
@@ -363,7 +375,9 @@ export const ProfileMixedGrid = memo(function ProfileMixedGrid({ entries, onMove
                 onClick={() => openPost(post.id, post.articleSlug, entry)}
                 aria-label={post.caption || post.title || t('profile.tabs.images', 'Image')}
               >
-                <img src={tileImage(post.image)} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" className={post.isPPV ? 'pmg-img pmg-img--locked' : 'pmg-img'} />
+                {immersive && multi && !post.isPPV
+                  ? <PostLooksContext.Provider value={SMALL_LOOKS}><PhotosLook images={images} eager={eager} /></PostLooksContext.Provider>
+                  : <img src={tileImage(post.image)} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" className={post.isPPV ? 'pmg-img pmg-img--locked' : 'pmg-img'} />}
                 <span className="pmg-shade" />
                 <FormatMark kind={mediaKind ?? (multi ? 'photos' : 'photo')} />
                 {post.isPPV && <span className="pmg-lock"><Lock /></span>}
@@ -389,6 +403,16 @@ export const ProfileMixedGrid = memo(function ProfileMixedGrid({ entries, onMove
                 video.listens ? t('profile.gridCard.listens', { count: video.listens, value: formatCount(video.listens), defaultValue: '{{value}} listens' }) : '',
                 video.duration && video.duration !== '0:00' ? video.duration : '',
               ].filter(Boolean).join(' · ');
+              if (immersive) {
+                return (
+                  <button key={entry.key} {...tileProps(entry)} type="button" data-tile="audio" className="pmg-tile" disabled={entry.isOptimistic} onClick={() => openPost(video.id, video.articleSlug, entry)} aria-label={video.title}>
+                    <PostLooksContext.Provider value={SMALL_LOOKS}><SongLook id={video.id} title={video.title} cover={art} /></PostLooksContext.Provider>
+                    <FormatMark kind="audio" />
+                    {pinChip}
+                    {grip(entry)}
+                  </button>
+                );
+              }
               return (
                 <button key={entry.key} {...tileProps(entry)} type="button" data-tile="audio" className="pmg-tile pmg-audio" disabled={entry.isOptimistic} onClick={() => openPost(video.id, video.articleSlug, entry)} aria-label={video.title}>
                   {art ? <span className="pmg-audio-blur" style={{ backgroundImage: `url(${art})` }} /> : <span className="pmg-audio-blur pmg-audio-blur--empty" />}
@@ -481,14 +505,16 @@ export const ProfileMixedGrid = memo(function ProfileMixedGrid({ entries, onMove
                 onClick={openThis}
                 aria-label={title}
               >
-                <ArticleTileFace
+                {immersive && articleLook !== 'dropcap' ? <PostLooksContext.Provider value={SMALL_LOOKS}>
+                  <ArticleLook title={title} cover={post.articleImageUrl} minutes={articleReadMinutes(post.articleBody)} eager={eager} />
+                </PostLooksContext.Provider> : <ArticleTileFace
                   look={articleLook}
                   cover={post.articleImageUrl ? tileImage(post.articleImageUrl) : undefined}
                   title={title}
                   minutes={articleReadMinutes(post.articleBody)}
                   views={post.views && post.views !== '0' ? post.views : undefined}
                   eager={eager}
-                />
+                />}
                 <FormatMark kind="article" />
                 {pinChip}
                 {grip(entry)}
@@ -497,7 +523,7 @@ export const ProfileMixedGrid = memo(function ProfileMixedGrid({ entries, onMove
           }
 
           return (
-            <TextGridTile key={entry.key} entry={entry} post={post} bg={bgFor(post.id)} chip={pinChip}
+            <TextGridTile key={entry.key} entry={entry} post={post} immersive={immersive} bg={bgFor(post.id)} chip={pinChip}
               grip={grip(entry)} tileProps={tileProps(entry)} onOpen={openThis} />
           );
         })}

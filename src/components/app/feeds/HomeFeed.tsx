@@ -1244,9 +1244,8 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   const hasContentFilter = deferredContentFilters.ppv || deferredContentFilters.w2e || deferredContentFilters.locked;
   // Keep the selected filter stable when swapping themes. Only the default
   // query changes, including its matching new-post notification query.
-  const videoHome = theme === 'immersive' && !isKidsMode && deferredPostType === 'all';
-  const queryPostType = videoHome ? 'video' : homeApiPostType(deferredPostType);
-  const useInterleavedFeed = !videoHome && deferredPostType === 'all' && !useSingleFeedForGlobalSort && !hasContentFilter;
+  const queryPostType = homeApiPostType(deferredPostType);
+  const useInterleavedFeed = deferredPostType === 'all' && !useSingleFeedForGlobalSort && !hasContentFilter;
 
   // Fetch videos
   const videosFeed = useUnifiedFeed({
@@ -1282,10 +1281,9 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   });
   useFirstPostsMemory(
     singleFeed.data?.pages?.[0]?.items,
-    !useInterleavedFeed && viewMode === 'posts' && isBootDefaultFeedParams({ ...commonParams, page: 1, postType: videoHome ? undefined : queryPostType }),
+    !useInterleavedFeed && viewMode === 'posts' && isBootDefaultFeedParams({ ...commonParams, page: 1, postType: queryPostType }),
     isHomeActive && !isKidsMode,
     walletAddress?.toLowerCase() || null,
-    videoHome,
   );
 
 

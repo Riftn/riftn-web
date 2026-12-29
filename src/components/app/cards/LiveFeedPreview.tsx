@@ -68,6 +68,8 @@ import { useStreamPresence } from '@/hooks/use-stream-presence';
 import { LiveReactionFlow, type SelfReaction } from '@/components/app/live/LiveReactionFlow';
 import { useAuth } from '@/contexts/AuthContext';
 import { rememberLiveAspect } from '@/hooks/use-media-aspect';
+import { useAppTheme } from '@/contexts/ThemeContext';
+import { LiveChatLines } from '@/components/app/looks/PostLook';
 import { useLivePlaybackFeedback } from '@/hooks/use-live-playback-feedback';
 
 /** Fetched when a live is first watched here, not with the feed. */
@@ -145,6 +147,7 @@ function mayPlayNow(el: HTMLVideoElement, muted: boolean): boolean {
 export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVariant, className, whole = false, fallbackLabel, muted = true, controlsVisible = false, onToggleMute, streamId, streamStatus, creatorId, isOwner, selfReaction, onViewerCount, audienceHandoff, onAspectChange, onEnded }: LiveFeedPreviewProps) {
   const { t: _copy } = _useCopy();
   const { pathname } = useLocation();
+  const immersive = useAppTheme().theme === 'immersive';
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const inPiP = usePictureInPicture(videoRef);
   const postOpen = /^\/app\/post\//.test(pathname) && !inPiP;
@@ -600,6 +603,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
         </Suspense>
       )}
       {liveBadge}
+      {immersive && !isFullscreen && !controlsVisible && !statusText && <LiveChatLines streamId={streamId} enabled={visible && !postOpen} />}
       <LiveReactionFlow feed streamId={streamId} enabled={visible && !postOpen} self={selfReaction} bottom={56} />
       {visible && !postOpen && (
         <div role={statusUp ? 'status' : undefined} aria-label={!statusUp ? undefined : statusText ? (broadcastPaused || (paused && playing) ? _copy("copy.91b75d1b48f9", { defaultValue: "Live paused" }) : _copy("copy.510db6ad26be", { defaultValue: "Waiting for live video" })) : _copy("copy.dc380888c4e2", { defaultValue: "Loading" })} className="absolute inset-0 pointer-events-none flex items-center justify-center">

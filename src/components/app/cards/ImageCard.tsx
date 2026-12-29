@@ -17,7 +17,7 @@ import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
  * ```
  */
 
-import { useState, memo, useCallback, useEffect, useRef, useMemo, lazy, Suspense, useId, type ReactNode } from 'react';
+import { useState, memo, useCallback, useEffect, useRef, useMemo, lazy, Suspense, useId, type CSSProperties, type ReactNode } from 'react';
 import { walledRow } from '@/components/ErrorBoundary';
 const BountySheet = lazy(() => import('./BountySheet'));
 const GateSheet = lazy(() => import('./GateSheet'));
@@ -681,12 +681,14 @@ function ImageCarousel({
       <div
         ref={scrollRef}
         onScroll={updateCurrentIndex}
-        style={{ height: immersive ? activeHeight : undefined }}
+        data-photo-strip={hasMultiple || undefined}
+        style={{ height: immersive ? activeHeight : undefined, '--first-photo': hasMultiple ? measuredAspects[0] ?? tallestAspect : undefined } as CSSProperties}
         className={cn("flex gap-2 scrollbar-hide", wideAmbient && "relative", framed ? 'items-stretch' : 'items-start', hasMultiple ? "snap-x snap-mandatory overflow-x-auto overscroll-x-contain touch-auto" : "overflow-x-hidden touch-pan-y")}
       >
         {images.map((img, idx) => (
           <div
             key={idx}
+            style={hasMultiple ? { '--photo': measuredAspects[idx] ?? tallestAspect } as CSSProperties : undefined}
             className={cn(
               'relative min-w-0',
               // Every photo of a gallery gets the full width and snaps to the
