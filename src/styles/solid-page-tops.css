@@ -1,16 +1,18 @@
-/* Sticky page tops are solid on phones in Legacy dark and Legacy light.
-   A page's title, tabs and filters stay put while the page scrolls under
-   them. In light the top was a 78% tint, and in dark Build's top had no fill
-   at all, so the words passing below read through the words on top. The
-   wrapper takes the page colour and the pill on it is opaque. Colourful and
-   Scroller keep their own tops. */
+/* Use one continuous page colour behind sticky controls, including on
+   standalone routes like Guide. Content scrolling underneath stays hidden.
+   The existing Home and profile bars keep their own material. */
+html[data-theme='system']:not([data-colourful]) {
+  --page-top: #000;
+}
+html[data-theme='system'][data-system-tone='light']:not([data-colourful]) {
+  --page-top: #fff;
+}
+
 @media (max-width: 1023px) {
   html[data-theme='system']:not([data-colourful]) {
-    --page-top: #000;
     --page-top-standalone: #09090b;
   }
   html[data-theme='system'][data-system-tone='light']:not([data-colourful]) {
-    --page-top: #fff;
     --page-top-standalone: #fff;
     --page-top-pill: #f4f4f7;
   }
@@ -33,8 +35,49 @@
     background: var(--page-top) !important;
   }
   html[data-theme='system'][data-system-tone='light']:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
-    :is([data-feed-nav], [data-kit-island], [data-feed-nav-outer] > [data-page-bento], [data-feed-new-posts-chip]) {
+    :is([data-feed-nav]:not([data-kit-pill]), [data-feed-new-posts-chip]:not([data-kit-search-drawer])) {
     background: var(--page-top-pill) !important;
     backdrop-filter: none !important;
+  }
+}
+
+/* Match the header itself, even when there is no app main panel. The
+   desktop and phone glass sheets also paint a separate rim and backdrop. */
+html[data-theme='system']:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
+  [data-feed-nav-outer]:has(> :is([data-kit-pill], [data-page-bento]:not([data-keep-bento], [data-bento-flat]))):not(
+    [data-home-tabs], [data-profile-tabs], [data-notifications-drawer] *, [role='dialog'] *,
+    [data-vaul-drawer] *, [data-on-media] *, [data-keep-bento], [data-keep-bento] *
+  ) {
+  background: var(--page-top) !important;
+  backdrop-filter: none !important;
+
+  & > :is([data-kit-pill], [data-page-bento]:not([data-keep-bento], [data-bento-flat])),
+  & [data-kit-search-drawer] {
+    background: var(--page-top) !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+
+    &::before, &::after,
+    & > :is([data-nav-glass-backdrop], [data-feed-new-posts-shade]) {
+      display: none !important;
+    }
+  }
+
+  /* The Guide toolbar also draws boxes on the field and the menu button. */
+  &[data-guide-toolbar] :is(input, button, kbd span) {
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  &[data-guide-toolbar] input::placeholder,
+  &[data-guide-toolbar] svg:has(+ input) {
+    color: currentColor !important;
+    opacity: 0.65;
+  }
+  &[data-guide-toolbar] input:focus {
+    box-shadow: inset 0 -2px currentColor !important;
   }
 }

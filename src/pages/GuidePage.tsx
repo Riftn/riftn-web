@@ -349,8 +349,7 @@ const GuidePage: React.FC = () => {
         url="https://riftn.com/guide"
       />
     <div data-glass-page className="min-h-screen bg-black text-white">
-      {/* Sticky nav pill */}
-      <div data-feed-nav-outer className="sticky top-0 z-50 bg-black px-4 md:px-8 pt-2 pb-0 max-w-7xl mx-auto">
+      <div data-feed-nav-outer data-guide-toolbar className="sticky top-0 z-50 bg-black px-4 md:px-8 pt-2 pb-0 max-w-7xl mx-auto">
         <div data-page-bento className="bg-zinc-900 rounded-2xl px-3 md:px-4 py-2.5">
           <div className="flex items-center justify-between gap-3">
             <Link to="/app" className="flex items-center gap-2 text-white/70 hover:text-white transition-colors">
@@ -366,6 +365,7 @@ const GuidePage: React.FC = () => {
                 ref={searchInputRef}
                 type="text"
                 value={searchQuery}
+                aria-label={t("guide.searchPlaceholder")}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t("guide.searchPlaceholder")}
                 className="w-full h-9 pl-9 pr-8 sm:pr-16 rounded-xl bg-white/5 border border-white/10 text-sm text-white placeholder:text-white/30 focus:outline-none focus:bg-white/[0.08] transition-all"

@@ -15,13 +15,39 @@ describe('sticky page tops in Legacy dark and light', () => {
     }
   });
 
-  it('fills the wrapper and the pill with solid colours', () => {
+  it('keeps the sticky backing solid and reserves the grey pill for feed controls', () => {
     expect(css).toMatch(/--page-top: #000;/);
     expect(css).toMatch(/--page-top: #fff;/);
     expect(css).toMatch(/--page-top-pill: #f4f4f7;/);
     expect(css).not.toMatch(/rgba|\/ ?\./);
     expect(rule('[data-feed-nav-outer]:not(')).toContain('background: var(--page-top) !important');
     expect(rule('[data-feed-new-posts-chip]')).toContain('background: var(--page-top-pill) !important');
+    expect(rule('[data-feed-new-posts-chip]')).toContain('[data-feed-nav]:not([data-kit-pill])');
+    expect(rule('[data-feed-new-posts-chip]')).toContain(':not([data-kit-search-drawer])');
+    expect(rule('[data-feed-new-posts-chip]')).not.toContain('[data-page-bento]');
+  });
+
+  it('removes glass from shared and standalone page headers at both widths', () => {
+    const header = rule('[data-feed-nav-outer]:has(');
+    expect(weight(header)).toBeGreaterThan(12);
+    expect(header).not.toContain('[data-main-panel]');
+    expect(header).toContain('[data-home-tabs], [data-profile-tabs]');
+    expect(header).toContain('background: var(--page-top) !important');
+    const surface = rule('& > :is([data-kit-pill], [data-page-bento]');
+    expect(surface).toContain('[data-kit-search-drawer]');
+    for (const style of ['background: var(--page-top)', 'border-radius: 0', 'box-shadow: none', 'backdrop-filter: none']) {
+      expect(surface).toContain(style + ' !important');
+    }
+    expect(rule('[data-nav-glass-backdrop]')).toContain('display: none !important');
+    expect(read('src/components/app/page-kit/PageKit.tsx')).toContain('data-page-bento data-kit-island');
+    expect(read('src/components/app/PageSkeletons.tsx')).toContain('data-feed-nav data-kit-pill');
+  });
+
+  it('keeps Guide search and navigation unboxed with a visible focus line', () => {
+    const guide = read('src/pages/GuidePage.tsx');
+    expect(guide).toMatch(/data-feed-nav-outer data-guide-toolbar[^>]*>\s*<div data-page-bento/);
+    expect(rule('[data-guide-toolbar] :is(input, button')).toContain('background: transparent !important');
+    expect(rule('[data-guide-toolbar] input:focus')).toContain('inset 0 -2px currentColor');
   });
 
   it('outweighs the open-page sheet and leaves the other themes alone', () => {
