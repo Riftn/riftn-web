@@ -55,27 +55,32 @@ export default function LinkTvPage() {
       </div>
     );
   }
-  return <PairTv />;
+  const linked = normalisePairingCode(params.get('code') ?? '');
+  return <PairTv key={linked} linked={linked} />;
 }
 
-function PairTv() {
+function PairTv({ linked }: { linked: string }) {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
-  const [params] = useSearchParams();
-  const [code, setCode] = useState(() => normalisePairingCode(params.get('code') ?? ''));
+  const [code, setCode] = useState(linked);
   const [phase, setPhase] = useState<Phase>('entry');
   const [target, setTarget] = useState<TvPairingTarget | null>(null);
   const [checking, setChecking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<'not-found' | 'network' | 'failed' | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [retryKey, setRetryKey] = useState(0);
+  const answering = useRef(false);
 
   const complete = isCompletePairingCode(code);
 
   // Look the code up the moment it is complete: it saves a press, and it puts
   // the device's name on screen before anyone has decided anything.
   useEffect(() => {
-    if (!isAuthenticated || phase !== 'entry' || !complete) return;
+    if (!isAuthenticated || phase !== 'entry' || !complete) {
+      setChecking(false);
+      return;
+    }
     let cancelled = false;
     setChecking(true);
     setProblem(null);
@@ -94,10 +99,12 @@ function PairTv() {
     return () => {
       cancelled = true;
     };
-  }, [code, complete, isAuthenticated, phase]);
+  }, [code, complete, isAuthenticated, phase, retryKey]);
 
   const decide = useCallback(
     async (approve: boolean) => {
+      if (answering.current) return;
+      answering.current = true;
       setBusy(true);
       setProblem(null);
       try {
@@ -106,6 +113,7 @@ function PairTv() {
       } catch {
         setProblem('failed');
       } finally {
+        answering.current = false;
         setBusy(false);
       }
     },
@@ -233,9 +241,12 @@ function PairTv() {
                   {t('linkTv.notFound', { defaultValue: 'That code is wrong or has expired. Check the TV for a fresh one.' })}
                 </span>
               ) : problem === 'network' ? (
-                <span className="text-red-400">
-                  {t('linkTv.network', { defaultValue: 'Could not reach Riftn. Check your connection and try again.' })}
-                </span>
+                <div role="alert" className="flex flex-col items-start gap-2">
+                  <span>{t('linkTv.network', { defaultValue: 'Could not reach Riftn. Check your connection and try again.' })}</span>
+                  <KitButton variant="quiet" onClick={() => setRetryKey((n) => n + 1)}>
+                    {t('common.retry', { defaultValue: 'Retry' })}
+                  </KitButton>
+                </div>
               ) : null}
             </div>
           </PageSection>
