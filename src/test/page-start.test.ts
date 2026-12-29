@@ -319,7 +319,10 @@ describe('the Arcade street before the app is there', () => {
     try {
       startPage(street);
       const pictures = [...night()!.querySelectorAll('img')];
-      expect(new Set(pictures.map((one) => one.getAttribute('src')))).toEqual(new Set(['/arcade/street-wide.webp']));
+      expect(new Set(pictures.map((one) => one.getAttribute('src')))).toEqual(new Set([
+        '/arcade/street-wide.webp', '/arcade/signs/smashed.svg', '/arcade/signs/last-chad-standing.svg',
+      ]));
+      expect(night()!.querySelectorAll('img[data-hall]')).toHaveLength(1);
       expect(night()!.querySelectorAll('[data-cabinet]')).toHaveLength(10);
       expect(night()!.querySelectorAll('[data-strand]')).toHaveLength(3);
       expect(night()!.querySelectorAll('[data-bulb]')).toHaveLength(41 + 25 + 17);
