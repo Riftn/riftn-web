@@ -868,9 +868,7 @@ function RequestsEmpty({ title, body, action }: { title: string; body?: string; 
 function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted }: { receiveDraft: { current: ((value: string) => boolean) | null }; initialCategory?: FeatureCategory; focusRequest: number; onPosted: () => void }) {
   const { t } = useI18n();
   const { isAuthenticated, openLoginModal } = useAuth();
-  const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [deviceDetails, setDeviceDetails] = useState('');
   const [category, setCategory] = useState<FeatureCategory>('new_feature');
   const [isPrivate, setIsPrivate] = useState(false);
   const [attachments, setAttachments] = useState<{ file: File; preview: string }[]>([]);
@@ -894,13 +892,11 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
     }
     setDescription(translated);
   });
-  const draft = useFormDraft('feature-request', { title, description, deviceDetails }, (saved) => {
-    if (saved.title !== undefined) setTitle(saved.title);
+  const draft = useFormDraft('feature-request', { description }, (saved) => {
     if (saved.description !== undefined) setDescription(saved.description);
-    if (saved.deviceDetails !== undefined) setDeviceDetails(saved.deviceDetails);
   });
 
-  useEffect(() => { if (initialCategory) setCategory(initialCategory); }, [initialCategory]);
+  useEffect(() => { setCategory(initialCategory ?? 'new_feature'); }, [initialCategory]);
   useEffect(() => {
     if (focusRequest) {
       promptRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -963,22 +959,18 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
     if (!description.trim() || submitMutation.isPending || expansion.busy) return;
     if (!isAuthenticated) { openLoginModal(); return; }
     const prompt = description.trim();
-    const result = featureSchema().safeParse({
-      title: featurePromptFields(prompt, title).title,
-      description: prompt, category,
-    });
+    const fields = featurePromptFields(prompt);
+    const result = featureSchema().safeParse({ ...fields, category });
     if (!result.success) { setError(result.error.issues[0].message); return; }
     setError('');
     submitMutation.mutate({
-      title: featurePromptFields(prompt, title).title,
-      category,
-      description: featurePromptFields(prompt, title, deviceDetails).description,
+      ...fields, category,
       mediaFiles: attachments.map(a => a.file),
       isPrivate,
     }, { onSuccess: () => {
       if (!draft.clear()) return;
-      setTitle(''); setDescription(''); setDeviceDetails('');
-      setCategory(initialCategory || 'new_feature');
+      setDescription('');
+      setCategory('new_feature');
       previewsRef.current.forEach(a => URL.revokeObjectURL(a.preview));
       setAttachments([]);
       onPosted();
@@ -1000,8 +992,8 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
           }
         }}
           aria-label={t('features.promptLabel', 'Your prompt')}
-          placeholder={t('features.promptPlaceholder', 'Describe an idea, improvement, or bug')}
-          maxLength={FEATURE_PROMPT_MAX_LENGTH} rows={4} disabled={submitMutation.isPending}
+          placeholder={t('features.promptPlaceholder', 'Need a new feature? Have an idea for a game? Found a bug? Type what you want here and watch the magic happen.')}
+          maxLength={FEATURE_PROMPT_MAX_LENGTH} rows={5} disabled={submitMutation.isPending}
           onKeyDown={e => { if (!mention.onKeyDown(e) && (e.metaKey || e.ctrlKey) && e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); handleSubmit(); } }}
           onPaste={e => { const files = Array.from(e.clipboardData.files); if (files.length) { e.preventDefault(); addFiles(files); } }}
           className="w-full bg-transparent text-white placeholder:text-zinc-500 text-sm leading-relaxed resize-y min-h-24 max-h-80 overflow-y-auto overscroll-y-contain [@media(hover:none)]:overscroll-y-auto outline-none disabled:opacity-60" />
@@ -1091,16 +1083,6 @@ function PromptComposer({ receiveDraft, initialCategory, focusRequest, onPosted 
       </div>
       {error && <p role="alert" className="text-sm text-red-400 mt-2">{error}</p>}
       <p data-device-info-note className="mt-1 text-[11px] text-zinc-500">{t('features.deviceInfoNote', 'Device info is attached to help us fix bugs.')}</p>
-      <details className="mt-2 text-xs text-zinc-400" open={initialCategory === 'bug_fix' ? true : undefined}>
-        <summary className="cursor-pointer py-1">{t('features.promptDetails', 'Optional details')}</summary>
-        <fieldset disabled={submitMutation.isPending} className="grid gap-3 mt-2">
-          <label>{t('features.titleLabel')}<Input className="mt-1 text-white placeholder:text-zinc-500 rounded-xl" value={title} maxLength={100} onChange={e => setTitle(e.target.value)} /></label>
-          <label>{t('features.categoryLabel')}<select value={category} onChange={e => setCategory(e.target.value as FeatureCategory)} className="block w-full mt-1">
-            {CATEGORIES.filter(c => c.id !== 'all').map(cat => <option key={cat.id} value={cat.id}>{t(cat.labelKey)}</option>)}
-          </select></label>
-          <label>{t('features.promptDevice', 'Device & OS (for bugs)')}<Input className="mt-1 text-white placeholder:text-zinc-500 rounded-xl" value={deviceDetails} maxLength={300} onChange={e => setDeviceDetails(e.target.value)} /></label>
-        </fieldset>
-      </details>
     </section>
   );
 }
@@ -1293,6 +1275,8 @@ function BuildBoard() {
       return;
     }
     setActiveTab('requests');
+    setSavedOnly(false);
+    setInitialCategory(undefined);
     setCategory((current) => (current === NOT_FEASIBLE ? 'all' : current));
     setComposerFocus(value => value + 1);
   }, [isAuthenticated, openLoginModal]);
@@ -1308,7 +1292,11 @@ function BuildBoard() {
   // Consume create links once so returning to this board keeps the user's place.
   useEffect(() => {
     if (searchParams.get('compose') === 'request') {
-      handleSubmitClick();
+      setActiveTab('requests');
+      setInitialCategory(undefined);
+      setCategory('all');
+      setSavedOnly(false);
+      setComposerFocus(value => value + 1);
       const next = new URLSearchParams(searchParams);
       next.delete('compose');
       if (next.has('tab')) next.set('tab', 'requests');
@@ -1335,7 +1323,7 @@ function BuildBoard() {
     if (requestedTab === 'requests' || requestedTab === 'options' || requestedTab === 'shipping' || requestedTab === 'shipped') {
       setActiveTab(requestedTab);
     }
-  }, [searchParams, setSearchParams, handleSubmitClick, navigate, pathname, hash, state]);
+  }, [searchParams, setSearchParams, navigate, pathname, hash, state]);
 
   const { data: featuresData, isLoading, isLoadingError, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = useFeatureRequests(sort, listCategory, search, authorWallet);
   const { data: privateData } = usePrivateFeatureRequests();
