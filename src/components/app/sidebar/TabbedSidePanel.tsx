@@ -66,6 +66,7 @@ export const TabbedSidePanel = memo(function TabbedSidePanel() {
           const Icon = tab.icon;
           return (
           <button
+            aria-pressed={effectiveTab === tab.id}
             type="button"
             data-tab-btn
             data-tab-active={effectiveTab === tab.id}

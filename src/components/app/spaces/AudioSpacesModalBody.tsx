@@ -722,6 +722,7 @@ export function AudioSpacesModalBody() {
               <div className="flex gap-1 p-1 rounded-xl bg-white/[0.06]">
                 {(['now', 'later'] as const).map((mode) => (
                   <button
+                    aria-pressed={createMode === mode}
                     key={mode}
                     onClick={() => setCreateMode(mode)}
                     className={cn(

@@ -153,6 +153,7 @@ export function TokenPriceChart({ data, isLoading, timeframe = '7D', onTimeframe
           <div className="relative flex items-center gap-0.5 rounded-lg bg-zinc-800/60 p-0.5">
             {SELECTABLE_TIMEFRAMES.map((tf) => (
               <button
+                aria-pressed={timeframe === tf}
                 key={tf}
                 onClick={() => onTimeframeChange(tf)}
                 className={cn(

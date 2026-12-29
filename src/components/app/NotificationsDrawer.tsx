@@ -107,7 +107,7 @@ export function NotificationsDrawer() {
     </Sheet>
   );
   return (
-    <Drawer open={open} onOpenChange={setOpen} handleOnly animatedExit>
+    <Drawer open={open} onOpenChange={setOpen} handleOnly>
       <DrawerContent ref={sheetRef} glass hideClose overlayClassName="backdrop-blur-[24px] backdrop-saturate-[1.6]" data-notifications-drawer data-notifications-page data-notification-surface data-expanded="" className="!mt-0 h-[100dvh] max-h-[100dvh] max-lg:h-[var(--top-swipe-sheet-h)] max-lg:max-h-[var(--top-swipe-sheet-h)] !border-x-0 !border-b-0 flex flex-col" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
         <DrawerTitle className="sr-only">{_copy("copy.788011833a5a", { defaultValue: "Notifications" })}</DrawerTitle>
         <DrawerDescription className="sr-only">{_copy("copy.efe4bbcc61b3", { defaultValue: "Your notifications" })}</DrawerDescription>

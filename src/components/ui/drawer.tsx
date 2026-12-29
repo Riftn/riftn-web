@@ -152,13 +152,11 @@ type CustomDrawerProps = React.ComponentProps<typeof DrawerPrimitive.Root> & {
    */
   warm?: boolean;
   walletPrompt?: boolean;
-  /** Let this sheet complete Vaul's 500ms exit; other sheets close immediately. */
-  animatedExit?: boolean;
 };
 
-const Drawer = ({ shouldScaleBackground = false, modal = true, onOpenChange, warmable = false, warm = false, walletPrompt = false, animatedExit = false, children, ...props }: CustomDrawerProps) => {
+const Drawer = ({ shouldScaleBackground = false, modal = true, onOpenChange, warmable = false, warm = false, walletPrompt = false, children, ...props }: CustomDrawerProps) => {
   const unlockOpen = useWalletUnlockPrompt();
-  const lifetime = useOverlayLifetime(props.open, props.defaultOpen, onOpenChange, animatedExit ? 550 : 0);
+  const lifetime = useOverlayLifetime(props.open, props.defaultOpen, onOpenChange);
   const changeOpen = (open: boolean) => {
     if (!open && unlockOpen && !walletPrompt) return;
     if (!open) lastDrawerDismissAt = Date.now();

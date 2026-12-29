@@ -181,6 +181,7 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
         <div className="flex border-b border-white/10">
           {(kids ? (['emoji', 'gif'] as const) : (['emoji', 'sticker', 'gif'] as const)).map((tab) => (
             <button
+              aria-pressed={activeTab === tab}
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`flex-1 py-2.5 text-sm font-medium transition-colors ${

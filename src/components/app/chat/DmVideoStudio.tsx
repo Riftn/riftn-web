@@ -886,6 +886,7 @@ export function DmMediaStudio({
               <div className="flex overflow-hidden rounded-full border border-white/15">
                 {[false, true].map((m) => (
                   <button
+                    aria-pressed={!!options.mirror === m}
                     key={String(m)}
                     type="button"
                     onClick={() => set({ mirror: m || undefined })}
@@ -900,6 +901,7 @@ export function DmMediaStudio({
               <div className="flex overflow-hidden rounded-full border border-white/15">
                 {VIDEO_SPEEDS.map((sp) => (
                   <button
+                    aria-pressed={(options.speed ?? 1) === sp}
                     key={sp}
                     type="button"
                     onClick={() => set({ speed: sp === 1 ? undefined : sp })}

@@ -385,6 +385,7 @@ export default function MyFilesPage() {
         {folders.map((f) => (
           <div key={f.id} className="relative">
           <button
+            aria-pressed={selectMode ? selected.has(f.id) : undefined}
             type="button"
             data-files-folder
             data-selected={selected.has(f.id) ? 'true' : undefined}
@@ -436,7 +437,7 @@ export default function MyFilesPage() {
       {layout === 'grid' ? (
         <div className="grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-3">
           {files.map((f) => (
-            <button key={f.id} type="button" onClick={() => openFile(f)} {...longPress(() => { setSelectMode(true); toggle(f.id); })} data-selected={selected.has(f.id) ? 'true' : undefined} className={cn('flex flex-col gap-3 rounded-xl p-3 text-left', selected.has(f.id) && 'ring-2 ring-white/70')} style={CHIP}>
+            <button aria-pressed={selectMode ? selected.has(f.id) : undefined} key={f.id} type="button" onClick={() => openFile(f)} {...longPress(() => { setSelectMode(true); toggle(f.id); })} data-selected={selected.has(f.id) ? 'true' : undefined} className={cn('flex flex-col gap-3 rounded-xl p-3 text-left', selected.has(f.id) && 'ring-2 ring-white/70')} style={CHIP}>
               <FileBadge file={f} size={64} thumb />
               <span className="min-w-0">
                 <span className="block truncate text-[14px] font-semibold text-white">{f.name}</span>
@@ -712,7 +713,7 @@ export default function MyFilesPage() {
           <button type="button" data-kit-button="quiet" className="flex items-center justify-center gap-2" onClick={() => setFolderOpen(true)}><FolderPlus className="h-4 w-4" />{tx('newFolder')}</button>
           <nav className="flex flex-col gap-0.5">
             {filters.map((f) => (
-              <button key={f.id} type="button" onClick={() => setView(f.id)} data-selected={filter === f.id && !folderId ? 'true' : undefined} className={cn('flex h-10 items-center gap-3 rounded-[10px] px-3 text-[14px] font-medium', filter === f.id && !folderId ? 'text-white' : 'text-zinc-400 [@media(hover:hover)]:hover:text-white')} style={filter === f.id && !folderId ? CHIP : undefined}>
+              <button key={f.id} aria-current={filter === f.id && !folderId} type="button" onClick={() => setView(f.id)} data-selected={filter === f.id && !folderId ? 'true' : undefined} className={cn('flex h-10 items-center gap-3 rounded-[10px] px-3 text-[14px] font-medium', filter === f.id && !folderId ? 'text-white' : 'text-zinc-400 [@media(hover:hover)]:hover:text-white')} style={filter === f.id && !folderId ? CHIP : undefined}>
                 {f.icon}{f.label}
               </button>
             ))}

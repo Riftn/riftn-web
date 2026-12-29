@@ -451,13 +451,13 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   const postModes = (
     <div data-post-mode-tabs className="flex min-w-0 items-center justify-center flex-wrap gap-x-2 gap-y-1 text-xs font-medium sm:gap-x-3">
       <button type="button" aria-pressed={!articleMode && state.liveMode === null} onClick={selectPostMode} className={cn('transition-colors', !articleMode && state.liveMode === null ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.a5554622c655", { defaultValue: "Post" })}</button>
-      <span className="text-white/25" aria-hidden="true">|</span>
+      <span aria-hidden="true" className="h-3 w-px bg-white/25" />
       <button type="button" aria-pressed={state.liveMode === 'video'} onClick={() => selectLiveMode('video')} className={cn('transition-colors', state.liveMode === 'video' ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.9d4e6fe6676d", { defaultValue: "Livestream" })}</button>
       {!isQuoting && <>
-        <span className="text-white/25" aria-hidden="true">|</span>
+        <span aria-hidden="true" className="h-3 w-px bg-white/25" />
         <button type="button" aria-pressed={state.liveMode === 'townhall'} onClick={() => selectLiveMode('townhall')} className={cn('transition-colors', state.liveMode === 'townhall' ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.3a17aa4e4abb", { defaultValue: "Stages" })}</button>
       </>}
-      <span className="text-white/25" aria-hidden="true">|</span>
+      <span aria-hidden="true" className="h-3 w-px bg-white/25" />
       <button type="button" aria-pressed={articleMode} onClick={selectArticleMode} className={cn('transition-colors', articleMode ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.29d94922512b", { defaultValue: "Article" })}</button>
     </div>
   );
@@ -1033,7 +1033,6 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         dismissible={!mediaFullscreenOpen && !freeImagesTarget}
         onRelease={flick.onRelease}
         // Slide away from wherever the finger let go, instead of vanishing.
-        animatedExit
       >
         <DrawerContent
           glass

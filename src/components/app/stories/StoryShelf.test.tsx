@@ -419,6 +419,19 @@ it('takes the ring off anything already viewed and leaves its word tag', () => {
   }
 });
 
+it('moves Stories you have watched behind everything else', () => {
+  prefs.rows = [{ id: 'm1', kind: 'mint', wallet: 'minter', name: 'Otto', at: new Date(Date.now() - 36e5).toISOString(), open: vi.fn() }];
+  try {
+    const { container } = render(<StoryShelf />);
+    const faces = () => [...container.querySelectorAll('[data-activity]')].map(tile => tile.getAttribute('data-activity') + ':' + tile.getAttribute('data-seen'));
+    act(() => markActivityViewed(['story:clip']));
+    expect(faces()[faces().length - 1]).toBe('moment:true');
+    expect(faces().findIndex(face => face.startsWith('mint'))).toBeLessThan(faces().length - 1);
+  } finally {
+    prefs.rows = [];
+  }
+});
+
 it('keeps the ring on a live after it was watched, for as long as it is on', () => {
   prefs.onAir = true;
   try {

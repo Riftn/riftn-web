@@ -308,6 +308,7 @@ export default function CommunityPage() {
           <div data-community-tabs className="flex shrink-0 gap-1 overflow-x-auto border-b border-white/[0.08] px-1 [scrollbar-width:none] lg:px-3">
             {tabs.map(tItem => (
               <button
+                aria-pressed={tab === tItem.key}
                 key={tItem.key}
                 onClick={() => activateTab(tItem.key)}
                 data-active={tab === tItem.key || undefined}

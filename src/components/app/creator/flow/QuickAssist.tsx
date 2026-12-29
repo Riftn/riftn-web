@@ -240,6 +240,7 @@ export default function QuickAssist({ onUsePrompt }: { onUsePrompt?: (text: stri
                   <div className="cflow-fade-up absolute bottom-full left-0 mb-1.5 min-w-[190px] rounded-xl border border-white/10 bg-zinc-950/95 p-1 shadow-xl backdrop-blur-xl">
                     {ASSISTANT_MODELS.map((m) => (
                       <button
+                        aria-pressed={model === m.id}
                         key={m.id}
                         type="button"
                         onClick={() => {

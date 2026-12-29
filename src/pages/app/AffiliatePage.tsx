@@ -230,10 +230,10 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
         <>
         <PageIsland className={scroller ? undefined : 'mx-auto max-w-5xl'} backFallback="/app" title={t('nav.affiliate')} subtitle={_copy("affiliate.headline", { defaultValue: "Earn {{l1}}% from everyone you invite, and {{l2}}% from everyone they invite.", l1: AFFILIATE_L1_COMMISSION_PCT, l2: AFFILIATE_L2_COMMISSION_PCT })} />
         <PageBody className={scroller ? 'scroller-affiliate' : 'mx-auto max-w-5xl pt-3'}>
-          <InviteCodeClaimCard className={scroller ? 'w-full' : 'mx-auto w-full max-w-2xl'} />
+          <InviteCodeClaimCard className="w-full" />
           <InvitePanel data-kit-section={immersive ? undefined : ''} data-im-section={immersive || undefined}
             data-invite-panel
-            className={scroller ? 'w-full' : immersive ? 'mx-auto w-full max-w-2xl' : 'mx-auto w-full max-w-2xl border-white/10 bg-white/[0.03]'}>
+            className={scroller || immersive ? 'w-full' : 'w-full border-white/10 bg-white/[0.03]'}>
             <InviteContent data-card-body className={immersive ? 'space-y-4' : 'space-y-4 p-4'}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h1 className="text-lg font-bold text-white sm:text-2xl">{_copy("copy.1ed61b786730", { defaultValue: "Your invite link" })}</h1>
@@ -281,7 +281,7 @@ function WalletAffiliatePage({ wallet }: { wallet: string | null }) {
                       <button key={String(art)} type="button" aria-pressed={showArt === art} onClick={() => setShowArt(art)}
                         className="rounded-lg py-2 text-sm text-white/65 aria-pressed:bg-white/10 aria-pressed:text-white">
                         {art ? t("stories.backdrop", "Background") : t("creator.style", "Style")}
-                        <span className="block text-xs opacity-70">{art ? bgName(background) : styleName(design)}</span>
+                        <span className="block text-xs opacity-85">{art ? bgName(background) : styleName(design)}</span>
                       </button>
                     ))}
                   </div>
@@ -663,12 +663,14 @@ function AffiliatesList({
           {hasSecondary && (
             <div className="inline-flex rounded-[10px] bg-white/[0.06] p-0.5 text-sm">
               <button
+                aria-pressed={tab === "direct"}
                 type="button"
                 onClick={() => setTab("direct")}
                 className={`px-3 py-1.5 rounded-lg transition-colors ${tab === "direct" ? "bg-white/15 text-white" : "text-white/60 hover:text-white"}`}
               >{_copy("copy.08a2457a57cf", { defaultValue: "Direct (" })}{l1Count})
               </button>
               <button
+                aria-pressed={tab === "secondary"}
                 type="button"
                 onClick={() => setTab("secondary")}
                 className={`px-3 py-1.5 rounded-lg transition-colors ${tab === "secondary" ? "bg-white/15 text-white" : "text-white/60 hover:text-white"}`}

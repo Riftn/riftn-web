@@ -298,8 +298,10 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
   ].sort(byLatest(Date.now()));
   // Replays close the row, with live TV just before them (owner 2026-12-24).
   const isReplay = ({ row }: (typeof rest)[number]) => row?.kind === 'replay';
-  const beforeTv = rest.filter(one => !isReplay(one));
-  const replays = rest.filter(isReplay);
+  // Stories already watched come after everything else (owner 2026-12-29).
+  const isWatched = ({ entry }: (typeof rest)[number]) => !!entry && storiesSeen(entry);
+  const beforeTv = rest.filter(one => !isReplay(one) && !isWatched(one));
+  const afterTv = [...rest.filter(isReplay), ...rest.filter(isWatched)];
   const upCount = (showMe ? 1 : 0) + liveOne.length + lobbyOne.length + (tv ? 1 : 0) + shownOthers.length + moreOne.length;
 
   // Every tile plays in the Moments viewer (owner 2026-12-21): one page per
@@ -407,7 +409,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
       const author = authorOf(row.wallet, row.name, row.avatar);
       person(author).activity.push(activityItem(author, row.kind + ':' + row.id, row.at, row.cover, extraPlay(row)));
     }
-    // Row order: you, lives, lobbies, the rest newest first, TV, replays. Each person
+    // Row order: you, lives, lobbies, the rest newest first, TV, replays, watched stories. Each person
     // opens on what their tile shows, then the rest of what they have up.
     const leadOf = ({ wallet, row }: (typeof rest)[number]) => ({ address: wallet, lead: row ? row.kind + ':' + row.id : 'moment' });
     const rowOrder = [
@@ -416,7 +418,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
       ...lobbyOne.map(room => ({ address: room.hostAddress, lead: 'lobby:' + room.code })),
       ...beforeTv.map(leadOf),
       ...(tv ? [{ address: tvId, lead: tvId }] : []),
-      ...replays.map(leadOf),
+      ...afterTv.map(leadOf),
     ];
     return rowOrder.flatMap(({ address, lead }) => {
       if (tv && lead === tvId) return [tvEntry(tv)];
@@ -506,7 +508,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
             </span>}
           </button>
         )}
-        {replays.map(restTile)}
+        {afterTv.map(restTile)}
       </div>
       {details}
       {menuElement(avatarsOnly)}

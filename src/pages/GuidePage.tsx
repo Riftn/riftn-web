@@ -404,6 +404,7 @@ const GuidePage: React.FC = () => {
               const Icon = s.icon;
               return (
                 <button
+                  aria-current={activeId === s.id}
                   key={s.id}
                   onClick={() => scrollTo(s.id)}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-left transition-colors ${
@@ -427,6 +428,7 @@ const GuidePage: React.FC = () => {
               const Icon = s.icon;
               return (
                 <button
+                  aria-current={activeId === s.id}
                   key={s.id}
                   onClick={() => scrollTo(s.id)}
                   className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-left transition-colors ${

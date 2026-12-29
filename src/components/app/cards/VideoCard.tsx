@@ -1470,6 +1470,9 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
     && !!video.isLivePost && !!video.isLiveNow && !isContentGated;
   const phoneFeedFrame = (isPhone && shortsEnabled && feedPreview) || liveFeedPreview;
   const [liveSoundOn, setLiveSoundOn] = useState(false);
+  // Your own live starts silent wherever it shows: played out loud it goes back
+  // into your microphone a few seconds late, and viewers hear an echo.
+  const ownLiveNow = !!video.isLivePost && !!video.isLiveNow && isOwnPost;
   useEffect(() => {
     if (!feedShortsTarget || !bootSettled || !interacted || !nearViewport || liteMode) return;
     // Warm the viewer code while its preview is visible, once the visitor has
@@ -3330,9 +3333,9 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
                   whole={ambientStream}
                   fallbackLabel={t('feed.live')}
                   live={{ title: video.title, host: video.creatorUsername }}
-                  muted={liveFeedPreview ? !liveSoundOn : isMuted}
+                  muted={liveFeedPreview || ownLiveNow ? !liveSoundOn : isMuted}
                   controlsVisible={liveFeedPreview ? false : controlsVisible}
-                  onToggleMute={toggleMute}
+                  onToggleMute={ownLiveNow ? () => setLiveSoundOn(on => !on) : toggleMute}
                   audienceHandoff={previewHandoff}
                   onEnded={onLiveEnded}
                 />

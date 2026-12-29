@@ -98,8 +98,7 @@
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-theme='system']:not([data-system-tone='light']),[data-theme='immersive']) :is([data-kit-body], [data-kit-body] [data-feed-swallow-content]) > :not([data-kit-section]):not([data-kit-flat-skip]) [data-kit-section],
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)[data-theme='system'][data-system-tone='light'] :is([data-kit-body], [data-kit-body] [data-feed-swallow-content]) > :not([data-kit-section]):not([data-kit-flat-skip]) [data-kit-section] { padding-left: 0 !important; padding-right: 0 !important; }
 
-  /* Affiliate has no header: its invite card starts on the top row and sits on the column like every other box */
-  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'])) [data-cached-page='affiliate'] [data-kit-body] { padding-top: 8px !important; }
+  /* Affiliate: the invite part fills the column like every other part of the page, without a line around it */
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):where(:not([data-theme='minimal'],[data-theme='light'],[data-theme='war'])) [data-cached-page='affiliate'] [data-feed-swallow-content] > .rounded-3xl { border-radius: var(--dk-panel) !important; }
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-theme='system']:not([data-system-tone='light']),[data-theme='immersive']) [data-cached-page='affiliate'] [data-feed-swallow-content] > :is(.rounded-3xl, .rounded-lg.border),
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)[data-theme='system'][data-system-tone='light'] [data-cached-page='affiliate'] [data-feed-swallow-content] > :is(.rounded-3xl, .rounded-lg.border) {
@@ -107,11 +106,11 @@
     margin-right: var(--dk-pad) !important;
     padding: 0 !important;
     border-radius: var(--dk-panel) !important;
+    width: auto !important;
+    max-width: none !important;
   }
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-theme='system']:not([data-system-tone='light']),[data-theme='immersive']) [data-cached-page='affiliate'] [data-feed-swallow-content] > * + *,
   html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)[data-theme='system'][data-system-tone='light'] [data-cached-page='affiliate'] [data-feed-swallow-content] > * + * { margin-top: var(--dk-pad) !important; }
-  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-theme='system']:not([data-system-tone='light']),[data-theme='immersive']) [data-cached-page='affiliate'] [data-feed-swallow-content] > .rounded-lg.border,
-  html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)[data-theme='system'][data-system-tone='light'] [data-cached-page='affiliate'] [data-feed-swallow-content] > .rounded-lg.border { box-shadow: inset 0 0 0 1px var(--g-post-line) !important; }
 
   /* pages laid out by hand in a centred column (a community, Import a video, a bounty, a proposal) fill the
      column and start on its edge too */

@@ -151,6 +151,7 @@ export function SkillsHubModal({ open, onOpenChange, onUseSkill }: SkillsHubModa
                 {/* Named `value`, not `t` — `t` is the translator in this scope. */}
                 {(['browse', 'mine'] as Tab[]).map(value => (
                   <button
+                    aria-pressed={tab === value}
                     key={value}
                     onClick={() => setTab(value)}
                     className={cn(
@@ -221,6 +222,7 @@ export function SkillsHubModal({ open, onOpenChange, onUseSkill }: SkillsHubModa
                 <div className="flex gap-1 rounded-xl bg-white/5 border border-white/10 p-1">
                   {(['chat', 'image'] as const).map(k => (
                     <button
+                      aria-pressed={form.kind === k}
                       key={k}
                       onClick={() => setForm({ ...form, kind: k, model: MODELS.find(m => m.kind === k)!.value })}
                       className={cn(

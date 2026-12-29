@@ -347,6 +347,13 @@ html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_
   & :is(.bg-white\/40, .bg-white\/45, .bg-white\/50):empty:not([data-drawer-handle], [data-keep-white], [data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *, [data-media-scrim] *) {
     background-color: rgb(11 11 13 / 0.38) !important;
   }
+  /* Weak white on a dot or a hairline: a step still to come, a line between two words. */
+  & :is(.w-1, .w-1\.5, .w-2, .w-2\.5, .h-1, .h-1\.5, .h-px, .w-px, .h-0\.5, .w-0\.5):is(.bg-white\/5, .bg-white\/10, .bg-white\/15):empty:not([data-drawer-handle], [data-keep-white], [data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *, [data-media-scrim] *) {
+    background-color: rgb(11 11 13 / 0.12) !important;
+  }
+  & :is(.w-1, .w-1\.5, .w-2, .w-2\.5, .h-1, .h-1\.5, .h-px, .w-px, .h-0\.5, .w-0\.5):is(.bg-white\/20, .bg-white\/25, .bg-white\/30, .bg-white\/35):empty:not([data-drawer-handle], [data-keep-white], [data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *, [data-media-scrim] *) {
+    background-color: rgb(11 11 13 / 0.3) !important;
+  }
   /* The rail under a bar. */
   & :is(.h-1, .h-1\.5, .h-2, .h-2\.5).rounded-full[class*='bg-white/']:not(:empty):not([data-keep-white], [data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *, [data-media-scrim] *) {
     background-color: rgb(11 11 13 / 0.1) !important;
@@ -357,6 +364,26 @@ html:is([data-theme='light'], [data-system-tone='light']):not(#_):not(#_):not(#_
   /* A chosen chip or tile whose rim is softer than that. */
   & :is([aria-pressed='true'], [aria-checked='true'], [data-selected='true']):is(.border-white\/20, .border-white\/25, .border-white\/30, .border-white\/35):not([data-keep-white], [data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *, [data-media-scrim] *) {
     border-color: rgb(11 11 13 / 0.6) !important;
+  }
+  /* A picked choice that says so only with a wash of white. */
+  & :is([aria-pressed='true'], [role='tab'][aria-selected='true']):is([class*='aria-pressed:bg-white/'], .bg-white\/10, .bg-white\/12, .bg-white\/15, .bg-white\/20, .bg-white\/\[0\.12\]):not([data-keep-white], [data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *, [data-media-scrim] *) {
+    background-color: rgb(11 11 13 / 0.12) !important;
+    --soft-key: rgb(11 11 13 / 0.1);
+  }
+  /* Under the mouse: a word written to light up white vanished on a light page, and a
+     key written to go dark grey turned black behind its black icon. */
+  @media (hover: hover) {
+    & :is([class*='hover:text-white'], [class*='hover:text-zinc-1'], [class*='hover:text-zinc-2'], [class*='hover:text-zinc-3']):hover:not([data-keep-white], [data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *, [data-media-scrim] *, .bg-white, [class*=' bg-red-'], [class*=' bg-black'], [data-primary-cta], [data-contrast-solid]) {
+      color: #0b0b0d !important;
+    }
+    & :is([class*=' hover:bg-zinc-6'], [class*=' hover:bg-zinc-7'], [class*=' hover:bg-zinc-8'], [class*=' hover:bg-zinc-9'], [class^='hover:bg-zinc-']):hover:not([data-keep-white], [data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *, [data-media-scrim] *, .bg-white, [data-primary-cta], [data-contrast-solid]) {
+      background: rgb(11 11 13 / 0.08) !important;
+    }
+  }
+  /* Post, Livestream, Stages, Article: words in a row, told apart by brightness alone. */
+  & [data-post-mode-tabs] button[aria-pressed='true'] {
+    text-decoration: underline 2px;
+    text-underline-offset: 6px;
   }
   /* The ring around the picked card, or the message just jumped to. */
   & :is(.ring-white, .ring-white\/40, .ring-white\/50, .ring-white\/60, .ring-white\/70, .ring-white\/80):not([data-keep-white], [data-keep-dark], [data-keep-dark] *, [data-on-media], [data-on-media] *, [data-media-full] *, [data-media-scrim] *) {

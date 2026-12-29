@@ -2046,6 +2046,7 @@ function AssistantPageForAccount() {
       <div className="flex flex-col pb-4">
         {AI_ASSISTANT_STYLE_OPTIONS.map((style) => (
           <button
+            aria-pressed={selectedStyle === style.id}
             key={style.id}
             type="button"
             onClick={() => handleStyleSelect(style.id)}
@@ -2533,6 +2534,7 @@ function AssistantPageForAccount() {
                 </div>
                 {CHAT_MODEL_OPTIONS.map((model) => (
                   <button
+                    aria-pressed={selectedChatModel === model.id}
                     key={model.id}
                     type="button"
                     onClick={() => handleChatModelSelect(model.id)}
@@ -2556,6 +2558,7 @@ function AssistantPageForAccount() {
                 </div>
                 {IMAGE_MODEL_OPTIONS.map((model) => (
                   <button
+                    aria-pressed={selectedImageModel === model.id}
                     key={model.id}
                     type="button"
                     onClick={() => handleImageModelSelect(model.id as ImageModelKey)}
@@ -2581,6 +2584,7 @@ function AssistantPageForAccount() {
                 <div className="px-4 py-1 text-xs text-white/55">{t('assistant.premium')}</div>
                 {VIDEO_MODEL_OPTIONS.filter(m => m.tier === 'premium').map((model) => (
                   <button
+                    aria-pressed={selectedVideoModel === model.id}
                     key={model.id}
                     type="button"
                     onClick={() => handleVideoModelSelect(model.id as VideoModelKey)}
@@ -2598,6 +2602,7 @@ function AssistantPageForAccount() {
                 <div className="px-4 py-1 text-xs text-white/55 mt-2">{t('assistant.standard')}</div>
                 {VIDEO_MODEL_OPTIONS.filter(m => m.tier === 'standard').map((model) => (
                   <button
+                    aria-pressed={selectedVideoModel === model.id}
                     key={model.id}
                     type="button"
                     onClick={() => handleVideoModelSelect(model.id as VideoModelKey)}
@@ -2615,6 +2620,7 @@ function AssistantPageForAccount() {
                 <div className="px-4 py-1 text-xs text-white/55 mt-2">{t('assistant.fast')}</div>
                 {VIDEO_MODEL_OPTIONS.filter(m => m.tier === 'fast').map((model) => (
                   <button
+                    aria-pressed={selectedVideoModel === model.id}
                     key={model.id}
                     type="button"
                     onClick={() => handleVideoModelSelect(model.id as VideoModelKey)}

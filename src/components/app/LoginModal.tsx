@@ -540,7 +540,7 @@ export function LoginModal({ open, onOpenChange }: LoginModalProps) {
   // width deliberately — it blurs the sidebars too, so nothing outside the
   // sign-in flow competes with it.
   return (
-    <Drawer open={open} onOpenChange={handleClose} warmable walletPrompt animatedExit dismissible={!requiresUsername} repositionInputs={false}>
+    <Drawer open={open} onOpenChange={handleClose} warmable walletPrompt dismissible={!requiresUsername} repositionInputs={false}>
       <DrawerContent
         data-login-modal
         column
