@@ -74,7 +74,7 @@ const NAV_KEYS: Record<string, string> = {
   Studio: 'creator.moreTools',
   Marketing: 'creator.navMarketing',
   Agents: 'creator.navAgents',
-  Apps: 'creator.navApps',
+  Apps: 'nav.featureRequests',
 };
 
 const tools: Tool[] = [
@@ -85,11 +85,11 @@ const tools: Tool[] = [
   },
   {
     id: 'builder',
-    nameKey: 'creator.toolBuilder',
-    labelKey: 'creator.navApps',
-    descriptionKey: 'creator.toolBuilderDesc',
+    nameKey: 'nav.featureRequests',
+    labelKey: 'nav.featureRequests',
+    descriptionKey: 'features.promptPlaceholder',
     icon: PanelsTopLeft,
-    action: { kind: 'navigate', to: '/builder' },
+    action: { kind: 'navigate', to: '/build?compose=request' },
   },
   {
     id: 'poster',
@@ -320,7 +320,7 @@ export default function CreatorPage() {
     } else if (item === 'Explore') {
       openSection('explore');
       document.querySelector('[data-creator-composer]')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    } else if (item === 'Apps') navigate('/builder');
+    } else if (item === 'Apps') navigate('/build?compose=request');
     else if (item === 'Agents') navigate('/app/agents');
     else openSection(item === 'Characters' ? 'characters' : item === 'Marketing' ? 'campaigns' : 'tools', true);
   };

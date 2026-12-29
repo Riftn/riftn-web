@@ -7,8 +7,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
  * app keeps real localStorage without being able to touch dehub.io's. Private
  * apps open only for their owner, through a signed preview address.
  *
- * Its owner gets the app with the conversation about it beside it
- * (BuilderWorkshop), and asks for changes there.
+ * Owners can manage the listing and versions without starting another build.
  *
  * Until the app host answers (DNS still moving), public apps fall back to the
  * old renderer: fetch the HTML from the Storage mirror into an opaque-origin
@@ -28,7 +27,6 @@ import {
 } from '@/lib/builder/api';
 import { DeHubPageLoader } from '@/components/app/DeHubLoader';
 import { useAuth } from '@/contexts/AuthContext';
-import { BuilderWorkshop } from '@/components/builder/BuilderWorkshop';
 import { BuilderManageSheet } from '@/components/builder/BuilderManageSheet';
 
 type View = { kind: 'src'; url: string } | { kind: 'doc'; html: string } | { kind: 'unavailable' } | { kind: 'loading' };
@@ -102,9 +100,10 @@ export default function BuilderPreviewPage() {
       <SEOHead title={_copy("copy.a06602146802", { defaultValue: "Built with Riftn Builder" })} description={_copy("copy.6be19fadc3c7", { defaultValue: "An app built on Riftn Builder." })} noindex />
       {owned ? (
         <>
-          <BuilderWorkshop key={owned.project.id} project={owned.project} onChanged={load} onManage={() => setManageOpen(true)}>
-            {app}
-          </BuilderWorkshop>
+          {app}
+          <button type="button" className="absolute right-4 top-4 rounded-full bg-background px-4 py-2 text-sm font-semibold shadow" onClick={() => setManageOpen(true)}>
+            {t('builder.manage.open', 'Manage')}
+          </button>
           <BuilderManageSheet
             open={manageOpen}
             onOpenChange={setManageOpen}
