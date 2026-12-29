@@ -40,9 +40,10 @@ import Volume2 from '@/components/ui/cut-icons/volume';
 import VolumeX from '@/components/ui/cut-icons/mute';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { previewImport, type ImportPreview } from '@/lib/api/dehub/youtube-import';
-import type { MediaKind } from '@/lib/converter-sources';
+import { isYouTubeMusicLink, type MediaKind } from '@/lib/converter-sources';
 import { cn } from '@/lib/utils';
 import { StatusNote } from '@/components/app/StatusNote';
 
@@ -56,6 +57,8 @@ export interface ImportDetails {
   description: string;
   rotation: 0 | 90 | 180 | 270;
   removeAudio: boolean;
+  /** Posted as a music video. */
+  isMusic: boolean;
 }
 
 interface Props {
@@ -78,6 +81,7 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
   const [description, setDescription] = useSurfaceDraft("components/app/converter/ImportDetailsDialog.tsx:description", '', url);
   const [rotation, setRotation] = useState<0 | 90 | 180 | 270>(0);
   const [removeAudio, setRemoveAudio] = useState(false);
+  const [isMusic, setIsMusic] = useState(false);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
 
   // Keyed on the URL rather than on `open`: reopening the dialog for a
@@ -92,6 +96,7 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
     setDescription.initialize('');
     setRotation(0);
     setRemoveAudio(false);
+    setIsMusic(isYouTubeMusicLink(url));
 
     previewImport(url)
       .then(result => {
@@ -117,7 +122,7 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
     // Sent, so importing this link again starts from its own words.
     setName.clear();
     setDescription.clear();
-    onConfirm({ name: name.trim(), description: description.trim(), rotation: mediaKind === 'video' ? rotation : 0, removeAudio: mediaKind === 'video' && removeAudio });
+    onConfirm({ name: name.trim(), description: description.trim(), rotation: mediaKind === 'video' ? rotation : 0, removeAudio: mediaKind === 'video' && removeAudio, isMusic: mediaKind === 'video' && isMusic });
   };
 
   const kindLabel = t(`converter.kind${mediaKind[0].toUpperCase()}${mediaKind.slice(1)}`);
@@ -191,6 +196,13 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
             >
               {removeAudio ? <VolumeX className="h-5 w-5" aria-hidden="true" /> : <Volume2 className="h-5 w-5" aria-hidden="true" />}
             </button>
+          )}
+
+          {mediaKind === 'video' && (
+            <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm font-medium text-white">
+              {t('converter.musicVideo')}
+              <Switch checked={isMusic} onCheckedChange={setIsMusic} />
+            </label>
           )}
 
           {/* Only shown when the preview came back and said so. A live stream

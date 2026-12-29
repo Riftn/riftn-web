@@ -1515,6 +1515,10 @@
     "largest": "En büyük"
   },
   "savedFolders": {
+    "byName": "Sohbetler A'dan Z'ye",
+    "myOrder": "Benim sıram",
+    "moveUp": "Yukarı taşı",
+    "moveDown": "Aşağı taşı",
     "byChat": "Sohbete göre grupla",
     "byDate": "En yeniden eskiye",
     "newFolder": "Yeni klasör",
@@ -12922,6 +12926,7 @@
     "reviewDescription": "Açıklama",
     "reviewDescriptionPlaceholder": "Bu gönderi hakkında bir şeyler söyle (isteğe bağlı)",
     "keepSound": "Sesi koru",
+    "musicVideo": "Müzik videosu",
     "removeSound": "Sesi kaldır",
     "reviewLiveWarning": "Bu bağlantı canlı bir akış. Bitene kadar bekleyin ve bunun yerine kaydı içe aktarın.",
     "reviewCancel": "İptal",
