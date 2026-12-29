@@ -75,7 +75,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "Hariri video"
+    "preview": {
+      "title": "Onyesha",
+      "phone": "Simu"
+    },
+    "editVideo": "Hariri video",
+    "postOptions": "Machaguo ya chapisho"
   },
   "collected": {
     "removeShown": "Ondoa {{name}} kwenye pochi yako",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "turnOn": "Washa",
+    "stackTop": "Hatua moja zaidi",
+    "stackAccent": "Ingiza msimbo wa programu yako.",
     "wrongCode": "Msimbo huo haukulingana. Jaribu ule mpya zaidi kwenye programu yako.",
     "signingInAs": "Unaingia kama",
     "signIn": "Ingia",
@@ -288,7 +295,26 @@
     "tab": "Maandishi"
   },
   "comic": {
-    "showAll": "Onyesha kurasa zote {{count}}"
+    "editor": {
+      "count": "Kurasa {{count}} kati ya {{limit}}",
+      "cover": "Jalada",
+      "caption": "Maelezo ya ukurasa huu",
+      "alt": "Maandishi mbadala: kile ukurasa unaonyesha"
+    },
+    "showAll": "Onyesha kurasa zote {{count}}",
+    "converted": "Sasa inaonyeshwa kama katuni",
+    "unconverted": "Sasa inaonyeshwa kama jukwa",
+    "convertFailed": "Imeshindwa kubadilisha mpangilio",
+    "toCarousel": "Onyesha kama jukwa",
+    "toComic": "Geuza kuwa katuni",
+    "title": "Katuni",
+    "cards": "Rudi kwenye kadi",
+    "open": "Fungua katuni, ukurasa {{page}} kati ya {{total}}",
+    "page": "Ukurasa {{page}}",
+    "alt": "Maandishi mbadala",
+    "pages": "Kurasa",
+    "goto": "Ukurasa {{page}}",
+    "tab": "Katuni"
   },
   "comicBorder": {
     "title": "Ukingo",
@@ -661,6 +687,7 @@
   },
   "contentWarning": {
     "label": "Onyo la maudhui",
+    "view": "Angalia chapisho",
     "placeholder": "Andika onyo lako hapa",
     "add": "Ongeza onyo la maudhui",
     "remove": "Ondoa onyo la maudhui",
@@ -1599,6 +1626,12 @@
   },
   "common": {
     "play": "Cheza",
+    "more": "Zaidi",
+    "expand": "Panua",
+    "seeAll": "Tazama yote",
+    "pause": "Sitisha",
+    "optional": "Hiari",
+    "saving": "Inahifadhi…",
     "copy": "Nakili",
     "confirm": "Thibitisha",
     "mute": "Nyamazisha",
@@ -1728,6 +1761,7 @@
   },
   "filters": {
     "sort": "Panga",
+    "audio": "Sauti",
     "category": "Kategoria",
     "searchCategories": "Tafuta kategoria...",
     "noMatches": "Hakuna mechi",
@@ -2097,6 +2131,7 @@
   },
   "notifications": {
     "title": "Arifa",
+    "drawerClose": "Funga arifa",
     "markAllRead": "Tia alama zote kuwa zimesomwa",
     "groupNew": "Mpya",
     "groupToday": "Leo",
@@ -2444,6 +2479,7 @@
   },
   "auth": {
     "accountDeleted": "Akaunti hii ilifutwa. Unaweza kujisajili tena kama akaunti mpya.",
+    "signIn": "Ingia",
     "accountDeletedHours_one": "Akaunti hii ilifutwa. Unaweza kujisajili tena kwa barua pepe au simu ileile baada ya takriban saa {{count}}.",
     "accountDeletedHours_other": "Akaunti hii ilifutwa. Unaweza kujisajili tena kwa barua pepe au simu ileile baada ya takriban saa {{count}}.",
     "accountDeletedDays_one": "Akaunti hii ilifutwa. Unaweza kujisajili tena kwa barua pepe au simu ileile baada ya takriban siku {{count}}.",
@@ -2463,6 +2499,7 @@
       "noOne": "Hakuna aliyepatikana"
     },
     "reply": "Jibu",
+    "searchInChat": "Tafuta kwenye gumzo",
     "react": "Itikia",
     "edit": "Hariri",
     "forward": "Sambaza",
@@ -2508,6 +2545,11 @@
   },
   "music": {
     "listeningCount_one": "{{count}} akisikiliza",
+    "searchStages": "Vyumba vya sauti",
+    "searchUpcoming": "Ijayo",
+    "searchRadioStations": "Vituo vya redio",
+    "searchRadio": "Redio",
+    "searchMusic": "Muziki",
     "listeningCount_other": "{{count}} akisikiliza",
     "all": "Zote",
     "tracks": "Nyimbo",
@@ -2581,6 +2623,13 @@
       "members_other": "{{value}} wanachama"
     },
     "unavailable": "Wasifu haupatikani",
+    "articleShort": "Makala",
+    "follow": "Fuata",
+    "articleMinRead": "{{count}} dakika ya kusoma",
+    "articleViews": "Mitazamo {{views}}",
+    "sortBy": "Panga kwa",
+    "pinnedShort": "Imebandikwa",
+    "repostedShort": "Chapisha tena",
     "viewGrid": "Mwonekano wa gridi",
     "viewList": "Mwonekano wa tangazo",
     "viewMode": "Mvuto",
@@ -2628,6 +2677,9 @@
     },
     "tabs": {
       "playlists": "Orodha za kucheza",
+      "live": "Moja kwa Moja",
+      "images": "Picha",
+      "posts": "Chapisha",
       "dislikes": "Sivyopenda",
       "likes": "Kupenda",
       "articles": "Makala"
@@ -2796,6 +2848,11 @@
       "saved": "Wasifu umehifadhiwa."
     },
     "tasks": {
+      "pacing": {
+        "label": "Wakati wa kutenda",
+        "now": "Mara moja",
+        "hours": "Zaidi ya saa {{count}}"
+      },
       "privateTitle": "Mawakala wako kwenye hakiki ya faragha",
       "privateBody": "Hii ni uwezo unaowezekana kwa sasa kwa @maldoteth.",
       "title": "Tunaweka kazi kwa mteja.",
@@ -3266,6 +3323,11 @@
   },
   "governance": {
     "addMedia": "Ongeza picha au video",
+    "winner": "Mshindi",
+    "optionWinner": "Mshindi: {{option}}",
+    "optionNoWinner": "Hakuna mshindi wa wazi",
+    "optionTapToUndo": "Gusa jibu lako tena kuondoa kura yako",
+    "optionPickOne": "Chagua jibu moja",
     "badgeHoldersOnly": "Vishikilio vya beji pekee",
     "draftSavedRetry": "Rasimu yako imehifadhiwa — bonyeza Wasilisha ili ujaribu tena.",
     "freeForBadgeHolders": "Bila malipo kwa washika beji. Rasimu yako inaokoa unapoandika.",
@@ -3852,7 +3914,58 @@
     "pendingSubmitted": "{{amount}} tokeni zimewasilishwa. Uthibitisho bado unaangaliwa. Usiipeleke tena."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Unganisha tokeni kutoka kichwa cha kikundi (hariri, kisha Ticker) na kila ununuzi utaonekana kwenye gumzo hili.",
+      "unsupported": "${{symbol}} iko kwenye mnyororo au aina ya pool ambayo boti ya ununuzi bado haifuatilii. Zinazotumika: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism na Avalanche (pool za mtindo wa Uniswap v2/v3).",
+      "enabled": "Chapisha arifa za ununuzi",
+      "minUsd": "Ununuzi mdogo zaidi wa kuchapisha"
+    },
+    "automod": {
+      "saved": "Imehifadhiwa",
+      "noAccess": "Mmiliki na wasimamizi pekee wanaweza kubadilisha mipangilio hii.",
+      "title": "Udhibiti otomatiki",
+      "bannedWords": "Maneno yaliyopigwa marufuku",
+      "bannedWordsPlaceholder": "utapeli\nrug pull",
+      "saveWords": "Hifadhi maneno",
+      "blockLinks": "Zuia viungo",
+      "repeats": "Zuia marudio",
+      "flood": "Kuzuia mafuriko",
+      "floodMax": "Ujumbe za {{count}}",
+      "bannedWord": "Ujumbe huo una neno ambalo kikundi hiki hakiruhusu.",
+      "links": "Viungo haviruhusiwi kwenye kikundi hiki.",
+      "repeat": "Umetuma hilo sasa hivi. Jaribu kusema kitu kipya.",
+      "floodError": "Unatuma haraka mno. Subiri sekunde {{value1}} kisha ujaribu tena.",
+      "reserved": "Aina hiyo ya ujumbe inaweza kutoka tu kwa boti za kikundi.",
+      "saveFailed": "Imeshindwa kuhifadhi. Jaribu tena."
+    },
+    "entry": {
+      "chip": "{{amount}} kujiunga",
+      "failed": "Bado hatujaweza kuthibitisha malipo yako. Ikiwa tokeni zimetoka kwenye pochi yako, gusa Jiunge tena baada ya dakika moja."
+    },
+    "holderGate": {
+      "chip": "Wamiliki pekee · {{amount}}+",
+      "topHolders": "Wamiliki wakuu",
+      "tab": "Wamiliki",
+      "cleared": "Mtu yeyote anaweza kujiunga tena",
+      "saved": "Sheria ya wamiliki imehifadhiwa",
+      "title": "Wamiliki pekee",
+      "chain": "Mnyororo",
+      "which": "Tokeni",
+      "dehubTokens": "Tokeni za Riftn",
+      "otherToken": "Tokeni nyingine",
+      "token": "Mkataba wa tokeni",
+      "reading": "Inasoma tokeni…",
+      "badAddress": "Hiyo si anwani ya tokeni",
+      "minimum": "Kiwango cha chini cha kumiliki",
+      "save": "Hifadhi sheria ya wamiliki",
+      "required": "Wamiliki pekee: pochi yako haina tokeni za kutosha za jumuiya hii ili kuongea.",
+      "failed": "Imeshindwa kusoma salio lako sasa hivi. Jaribu tena baada ya muda mfupi.",
+      "short": "Wamiliki pekee: unahitaji {{need}}. Unamiliki {{have}}.",
+      "saveFailed": "Imeshindwa kuhifadhi sheria ya wamiliki"
+    },
     "sortTop": "Bora",
+    "inMessages": "Kwenye Ujumbe",
+    "addToMessages": "Ongeza kwenye Ujumbe",
     "shareLink": "Shiriki kiunganishi",
     "pinnedMore": "Zaidi",
     "showFirst": "Onyesha kwanza",
@@ -3918,6 +4031,12 @@
     "posts": "Machapisho",
     "chat": {
       "intervalHour": "Saa 1",
+      "imageSize": "Picha lazima iwe chini ya 10MB",
+      "jumpToReply": "Nenda kwenye ujumbe uliojibiwa",
+      "photo": "Picha",
+      "pinsText": "Maandishi",
+      "pinsMedia": "Midia",
+      "pinsLinks": "Viungo",
       "intervalHours": "Saa {{count}}",
       "intervalMinute": "Dakika 1",
       "intervalMinutes": "Dakika {{count}}",
@@ -3984,6 +4103,7 @@
     "showMore": "Onyesha zaidi",
     "manage": {
       "rightNotHeld": "Huna haki hii mwenyewe",
+      "tabAutoMod": "Udhibiti otomatiki na boti",
       "customTitle": "Kichwa mahususi",
       "adminBadge": "Msimamizi",
       "saveChanges": "Hifadhi mabadiliko",
@@ -4154,6 +4274,9 @@
     "bannedFromCommunity": "Umepigwa marufuku kutoka kwenye jumuiya hii",
     "newChat": {
       "newChannel": "Chaneli mpya",
+      "adminsOnly": "Wasimamizi pekee huchapisha kwenye chaneli hii.",
+      "groupCreated": "Kikundi kimeundwa",
+      "channelCreated": "Chaneli imeundwa",
       "newGroup": "Kikundi kipya",
       "channelName": "Jina la chaneli",
       "groupName": "Jina la kikundi",
@@ -6699,7 +6822,7 @@
     "triggerPhrases": "Maneno ya kuanzisha",
     "triggerPhrasesComma": "Maneno ya kuanzisha (yametenganishwa kwa koma)",
     "triggerPhrasesHint": "(yametenganishwa kwa koma, inatumiwa na /)",
-    "triggerPhrasesPlaceholder": "dehub poster, dehub social, dehub banner",
+    "triggerPhrasesPlaceholder": "riftn poster, riftn social, riftn banner",
     "hubTriggersPlaceholder": "k.m. landing, headline, copywriter",
     "autoActivateHint": "Wakati ujumbe wa mtumiaji una mojawapo ya haya, ujumbe huu unajifanya kiotomatiki.",
     "systemPrompt": "Onyo la mfumo",
@@ -6850,7 +6973,6 @@
     "quantity": "Ngapi (unamiliki {{n}})",
     "lasts": "Kuna",
     "days": "{{n}} siku",
-    "dehubFee": "Fe ya kufanya chaguo ({{pct}}%)",
     "creatorRoyalty": "Mpato wa mwandishi",
     "youGet": "Unafaa",
     "holderGets": "Mlolongo anapata",
@@ -7205,6 +7327,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Pumzika kwa dakika 1",
+    "title": "Kadiri",
     "timeout10m": "Pumzika kwa dakika 10",
     "timeout1h": "Muda wa kuondoka kwa saa 1",
     "ban": "Zuia kutoka kwenye vijito hivi",
@@ -7686,6 +7809,7 @@
   },
   "live": {
     "chatJoined": "amejiunga",
+    "liveBadge": "MOJA KWA MOJA",
     "chatSentGift": "ametuma",
     "shop": "Duka",
     "shopThisStream": "Nunua kutoka kwa mtiririko huu",
@@ -8400,6 +8524,12 @@
   },
   "videoPlayer": {
     "volume": "Sauti",
+    "seek": "Tafuta",
+    "play": "Cheza",
+    "pause": "Sitisha",
+    "unmute": "Ondoa mdomo",
+    "mute": "Nyamazisha",
+    "restore": "Rejesha",
     "processing": "Inatayarisha video...",
     "processingFailed": "Uchakataji wa video umes",
     "retryHint": "Hakuna cha kupakia tena — tumehifadhi faili lako.",
@@ -8591,6 +8721,7 @@
   },
   "converter": {
     "seoTitle": "Kibadilishi: ingiza video kwenye Riftn",
+    "stopped": "Imesimamishwa",
     "seoDescription": "Bandika kiungo kutoka YouTube, TikTok, Instagram, X na zaidi, na kichapisha kama chapisho la Riftn.",
     "title": "Ingiza video",
     "migrateAll": "Hamisha zote",
@@ -11172,6 +11303,8 @@
     },
     "textSelection": {
       "applyBox": "Tumia ukubwa wa sanduku la maandishi",
+      "italic": "Herufi za mlalo",
+      "underline": "Pigia mstari",
       "applySpacing": "Tumia",
       "bold": "Koleza",
       "boxHint": "Vipimo vya sanduku ni asilimia ya ukurasa kabla ya mabadiliko ya tabaka. Kutumia vipimo vyote viwili kunawasha kukunja na kufaa maandishi.",
@@ -11676,6 +11809,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Chapisho hili linaonekana moja kwa moja kwenye wasifu wako na katika Kufuata, lakini halitaonekana kwenye malisho ya Nyumbani. Shikilia ishara zaidi za Riftn ili ufungue beji za juu na ufikiaji zaidi wa kila siku wa malisho ya Nyumbani.",
+    "cut": "Kata",
+    "copy": "Nakili",
+    "paste": "Bandika",
+    "selectAll": "Chagua zote",
     "postCostShortfall": "Chapisho hili linagharimu {{amount}} tokeni na unazo {{held}}.",
     "paymentConfirmingDescription": "Alama zako zimehamishwa. Tutamaliza kuthibitisha malipo baada ya muda mfupi.",
     "transferIncomplete": "Uhamisho wa tokeni haujakamilika. Utaulizwa tena kabla ya chapisho lako lijalo kulipwa.",
@@ -12414,6 +12551,8 @@
   },
   "dm": {
     "shareGroups": "Vikundi",
+    "sendMessage": "Tuma ujumbe",
+    "photo": "Picha",
     "shareKindChannel": "Chaneli",
     "shareKindCommunity": "Jumuiya",
     "reportMessage": "Ripoti ujumbe",
@@ -12745,7 +12884,43 @@
     "reminderLater": "Sasa si wakati"
   },
   "copy": {
+    "studio": {
+      "draw": "Chora",
+      "cancel": "Ghairi",
+      "prev": "Picha iliyotangulia",
+      "next": "Picha inayofuata",
+      "done": "Imekamilika",
+      "original": "Asili",
+      "typeHere": "Andika hapa",
+      "straighten": "Nyoosha",
+      "resetDial": "Weka upya",
+      "text": "Maandishi",
+      "stickers": "Vibandiko",
+      "deleteLayer": "Futa",
+      "undo": "Tangua",
+      "mention": "Taja",
+      "textBg": "Mandharinyuma",
+      "layerHint": "Buruta maneno na stika ili kuzisogeza. Gusa mara mbili kubadilisha maneno."
+    },
+    "peoplesearch": {
+      "label": "Watu",
+      "none": "Hakuna watu waliofumanwa"
+    },
     "9db7b5ba03bb": "Imerudishwa kwenye Maombi",
+    "d4b1ea5708dd": "Muhtasari",
+    "ce5655253a4c": "Ingia ukitumia Riftn",
+    "caac88c81c38": "Tayari katika lugha yako",
+    "4b3c1e0a7d21": "Cheza kidokezo cha sauti",
+    "3ac575dcce24": "Pakua picha",
+    "7a4ebea4b617": "Sitisha {{value1}}",
+    "f2598220db3e": "Cheza {{value1}}",
+    "fea4b5ceffa8": "Wimbo",
+    "4bf9a522a0de": "Sauti ya video",
+    "5405fb40dded": "Wimbo pekee",
+    "dce6eb4447ef": "Changanya",
+    "0f8fed0dc99b": "Video pekee",
+    "e51c5f7d0545": "Sasisho la wasifu halijafa",
+    "5c2e8a1f0b74": "Vidokezo vya Sauti",
     "bb2be752e079": "Imeshindwa kubadilisha hali",
     "ae6a0ffbe609": "Imewekwa alama Kwenye foleni",
     "ad389aa4c08e": "Kwa nini:",
@@ -15145,7 +15320,7 @@
     "546ebb8eb993": "Vichujio",
     "b40b3713b43d": "Fungua menyu",
     "99af6606ff9d": "Menyu",
-    "8ee0cba52fcd": "nyumba ya dehub",
+    "8ee0cba52fcd": "nyumba ya Riftn",
     "d696a35bdd18": "Wasifu",
     "3c7e8ac23a6f": "Kata rufaa dhidi ya uamuzi huu",
     "ebfe8c93e18f": "Unafikiri ni nini kilikosekana? Muktadha kuhusu maudhui husaidia zaidi kuliko kitu kingine chochote.",
@@ -15938,7 +16113,6 @@
     "7614c65db3bf": "Mfuko wa kufichua",
     "79175cb0f6da": "Makala iliyopigwa kwenye sanduku",
     "5171c5a15461": "Mifumo: Uendeshaji Hifadhi ya Hesabu",
-    "6f1213e68e58": "Tunapaunga mkono uwezo wako wa kufichua. Badilisha profaili yako, mifumo ya kibinafsi, maoni ya kuwasiliana, na mfuko uliounganishwa.",
     "4761c6b1cd64": "Mifumo ya Riftn — Mitandao ya Kijamii Iliyodhibitiwa na Kujitegemea, na Uwazi wa Kusikiliza",
     "2e5f79bb94a8": "Kupima...",
     "e674447337e8": "Imetolewa",
@@ -17261,7 +17435,6 @@
     "58801e6907f0": "Kihungaria",
     "ecd986094baf": "Kibulgaria",
     "754787c2f88c": "Kikroeshia",
-    "e2922f6751d4": "Kislovakia",
     "4a9fd15a895c": "Modeli iliyofunzwa na Riftn",
     "98f96a4d8578": "Haraka na bila malipo",
     "6157bb4bd99f": "Sababu bora $$",
@@ -18310,6 +18483,11 @@
     "6e71ae3669b1": "Matokeo yaliyohifadhiwa hayapatikani"
   },
   "articles": {
+    "format": {
+      "image": "Ongeza picha",
+      "bold": "Herufi nzito",
+      "italic": "Italiki"
+    },
     "cardLabel": "Tukio · {{count}} min read",
     "readTitle": "Onyesha \"{{title}}\"",
     "read": "Onyesha makala",
@@ -18918,6 +19096,7 @@
   },
   "chatTabs": {
     "addToTab": "Ongeza kwenye kichupo",
+    "saveFailed": "Imeshindwa kuhifadhi vichupo vyako, jaribu tena",
     "newWith": "Kichupo kipya…",
     "hide": "Ficha kichupo",
     "edit": "Hariri vichupo",
@@ -18973,6 +19152,9 @@
     "neverLink": "Timu ya Riftn haitakutumia kamwe kiungo kwa DM ili kurekebisha wasifu au pochi yako. Usifungue viungo, usiunganishe pochi yako wala kusaini chochote. Zuia na uripoti akaunti hii."
   },
   "post": {
+    "media": {
+      "editVideo": "Hariri video"
+    },
     "destruct": {
       "offBody": "Chapisho linabaki.",
       "onBody": "Chapisho linajifuta lenyewe {{value1}} baada ya kuchapishwa."
@@ -18980,6 +19162,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Imefungwa · {{price}}",
+    "sheetPaying": "Kulipa",
+    "sheetConfirming": "Inathibitisha",
     "lockVideo": "Funga video",
     "lockPhoto": "Funga picha",
     "lockCustom": "Nyingine",
@@ -18997,5 +19181,154 @@
     "notInterestedHint": "Unaona machapisho machache kutoka kwa watu hawa. Hawaambiwi kamwe.",
     "notInterestedEmpty": "Bado hakuna mtu hapa.",
     "showAgain": "Onyesha tena"
+  },
+  "liveChat": {
+    "reply": "Jibu"
+  },
+  "chatHold": {
+    "link": "Kiunganishi",
+    "unpin": "Bandua",
+    "report": "Ripoti"
+  },
+  "liveClips": {
+    "button": "Kata klipu ya wakati huu",
+    "failed": "Klipu hii haikuweza kutengenezwa.",
+    "title": "Klipu",
+    "posted": "Klipu imechapishwa kwenye Shorts",
+    "linkCopied": "Kiunganishi kimenakiliwa",
+    "copyFailed": "Haikuweza kunakili kiunganishi",
+    "starting": "Inaanza klipu yako…",
+    "capturing": "Inachukua dakika ya mwisho ya mtiririko…",
+    "rendering": "Inakata klipu yako. Inaweza kuchukua dakika chache…",
+    "length": "Klipu ya sekunde {{seconds}}",
+    "titlePlaceholder": "Ipe klipu yako kichwa",
+    "titleLabel": "Kichwa cha klipu",
+    "make": "Tengeneza klipu",
+    "postToShorts": "Chapisha kwenye Shorts",
+    "postedBody": "Klipu yako iko kwenye Shorts. Ishiriki ili watu wengi zaidi wapate mtiririko.",
+    "copyLink": "Nakili kiungo",
+    "highlightTitle": "Kivutio",
+    "post": "Chapisha",
+    "review": "Tathmini",
+    "dismiss": "Ondoa",
+    "browseShorts": "Vinjari Shorts"
+  },
+  "spotify": {
+    "seek": "Tafuta",
+    "pause": "Sitisha",
+    "play": "Cheza",
+    "backInPost": "Cheza hapa badala yake",
+    "popOut": "Toa nje",
+    "openInSpotify": "Fungua katika Spotify",
+    "tapToStart": "Gusa cheza kwenye kicheza cha Spotify",
+    "inCorner": "Inacheza kwenye kona",
+    "playingNow": "Inacheza sasa",
+    "loading": "Inapakia...",
+    "paused": "Iliyofungwa",
+    "preview": "Onyesha",
+    "stopAndClose": "Simama na ufunge"
+  },
+  "msgMenu": {
+    "edited": "imehaririwa",
+    "today": "Leo"
+  },
+  "fullscreenChat": {
+    "today": "Leo"
+  },
+  "anyCoin": {
+    "copied": "Imenakiliwa",
+    "back": "Nyuma",
+    "sendTitle": "Tuma {{symbol}}"
+  },
+  "coinPay": {
+    "title": "Hakuna tokeni za kutosha",
+    "best": "Bora",
+    "unknownBalance": "Salio halipatikani",
+    "confirmInWallet": "Thibitisha kwenye pochi yako..."
+  },
+  "feedFilters": {
+    "count": "Vichujio {{count}} vimewashwa",
+    "show": "Onyesha vichujio",
+    "collapse": "Ficha vichujio",
+    "savePreset": "Hifadhi kama mpangilio",
+    "clearAll": "Futa vichujio vyote",
+    "remove": "Ondoa {{label}}",
+    "presetName": "Jina la mpangilio",
+    "save": "Hifadhi",
+    "clearAllShort": "Futa yote",
+    "updatePreset": "Badilisha jina la mpangilio",
+    "myPresets": "Mipangilio yangu",
+    "done": "Imekamilika",
+    "edit": "Hariri",
+    "deletePreset": "Futa {{name}}",
+    "saveCurrent": "+ Hifadhi ya sasa",
+    "groupType": "Aina",
+    "groupTag": "Lebo",
+    "groupDate": "Tarehe",
+    "groupSort": "Panga",
+    "groupAccess": "Ufikiaji"
+  },
+  "costream": {
+    "cancelRequest": "Ghairi ombi",
+    "you": "Wewe",
+    "muteMe": "Zima sauti ya microphone",
+    "unmuteMe": "Washa sauti ya microphone",
+    "cameraOff": "Zima kamera",
+    "cameraOn": "Washa kamera",
+    "leaveScreen": "Ondoka",
+    "cancel": "Ghairi",
+    "battleMinutes": "{{count}} dakika",
+    "linkCopied": "Kiungo cha mwaliko kimenakiliwa",
+    "join": "Jiunge",
+    "decline": "Kataa",
+    "title": "Wageni",
+    "copyLink": "Nakili kiungo cha kamatia",
+    "invite": "Tuma",
+    "unmute": "Ondoa mdomo",
+    "mute": "Nyamazisha",
+    "remove": "Ondoa",
+    "notNow": "Sio sasa",
+    "home": "Nenda kwa Riftn",
+    "liveNow": "Moja kwa moja sasa",
+    "signInToJoin": "Unganisha ili ujiunge"
+  },
+  "search": {
+    "close": "Fungua upya utafiti",
+    "open": "Tafuta"
+  },
+  "articleTile": {
+    "title": "Vigae vya makala",
+    "cover": "Jalada",
+    "dropcap": "Herufi kubwa ya mwanzo",
+    "saveFailed": "Imeshindwa kuhifadhi. Jaribu tena."
+  },
+  "profileImage": {
+    "coverSaved": "Bango limesasishwa",
+    "avatar": "Picha ya Wasifu",
+    "cover": "Bango",
+    "copied": "Picha imenakiliwa",
+    "copyFailed": "Hakuwezi kupaka picha hiyo",
+    "change": "Badilisha",
+    "paste": "Bandika",
+    "copy": "Nakili",
+    "delete": "Futa"
+  },
+  "wideVideo": {
+    "translatedFrom": "Imetafsiriwa kutoka {{lang}}",
+    "translate": "Tafsiri",
+    "comments": "Maoni",
+    "noComments": "Hakuna maoni bado"
+  },
+  "lyricSongs": {
+    "label": "Maneno ya wimbo"
+  },
+  "liveTiming": {
+    "startNow": "Anza sasa"
+  },
+  "linkTv": {
+    "openApp": "Fungua Riftn",
+    "title": "Ingia kwenye TV",
+    "signIn": "Ingia",
+    "doneTitle": "Televisheni yako imeingia"
   }
 }

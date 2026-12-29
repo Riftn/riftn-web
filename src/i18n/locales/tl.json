@@ -72,7 +72,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "I-edit ang video"
+    "preview": {
+      "title": "Pagsusuri",
+      "phone": "Telepono"
+    },
+    "editVideo": "I-edit ang video",
+    "postOptions": "Mga Oportunidad sa Pagpapili"
   },
   "collected": {
     "removeShown": "Alisin ang {{name}} sa iyong wallet",
@@ -136,6 +141,8 @@
   },
   "twoFactor": {
     "turnOn": "I-on",
+    "stackTop": "Isa pang hakbang",
+    "stackAccent": "Ilagay ang iyong app code.",
     "wrongCode": "Hindi tumugma ang code na iyon. Subukan ang pinakabago sa iyong app.",
     "signingInAs": "Nag-sign in bilang",
     "signIn": "Mag-sign in",
@@ -281,7 +288,25 @@
     "tab": "Teksto"
   },
   "comic": {
-    "showAll": "Ipakita ang lahat ng {{count}} pahina"
+    "editor": {
+      "count": "{{count}} ng {{limit}} mga pahina",
+      "caption": "Tanggapan para sa pahina na ito",
+      "alt": "Mga alternatibong teksto: ano ang ipinapakita ng pahina"
+    },
+    "showAll": "Ipakita ang lahat ng {{count}} pahina",
+    "converted": "Ipinapakita na bilang komiks",
+    "unconverted": "Ipinapakita na bilang carousel",
+    "convertFailed": "Hindi mabago ang layout",
+    "toCarousel": "Ipakita bilang carousel",
+    "toComic": "Gawing komiks",
+    "title": "Komiks",
+    "cards": "Pabalik sa mga kartang pista",
+    "open": "Bukas ang komiks, pahina {{page}} ng {{total}}",
+    "page": "Pahina {{page}}",
+    "alt": "Mga alternatibong teksto",
+    "pages": "Mga pahina",
+    "goto": "Pahina {{page}}",
+    "tab": "Komiks"
   },
   "comicBorder": {
     "title": "Border",
@@ -447,7 +472,6 @@
     "inviteLink": "Kunin ang iyong link ng imbitasyon",
     "moreGuides": "Mula sa TikTok? Basahin ang <tiktok> ng gabay sa taga - gawa ng UK sa pag - alis sa TikTok </tiktok> at <live> Web3 na live streaming: isang desentralisadong alternatibong Twitch </live>.",
     "proof": {
-      "label1": "facebookTwitterLinkedInRedditWhatsappTumblrPinterestVkEmail",
       "label2": "uptime sa buong mga serbisyo ng streaming",
       "label3": "global latency sa sariling CDN ng Riftn",
       "value3": "Sub -200ms"
@@ -467,7 +491,6 @@
       "title6": "Dalhin ang iyong channel sa iyo"
     },
     "seoDescription": "Pumunta live sa Riftn: on - chain na mga tip na lupa sa iyong wallet, isang madla na pagmamay - ari mo, pag - post sa iyong iba pang mga platform sa isang hakbang, at 20% mula sa lahat ng inanyayahan mo.",
-    "seoTitle": "FacebookTwitterLinkedInRedditWhatsappGoogle + TumblrPinterestVkEmail",
     "startStreaming": "Simulan ang streaming"
   },
   "desktopWordmark": {
@@ -556,7 +579,6 @@
     "placeholderCashtag": "$cashtag",
     "presets": {
       "website": "Website",
-      "blog": "Facebook",
       "shop": "Magasin",
       "podcast": "Podcast",
       "pronouns": "Mga Panghalip",
@@ -651,6 +673,7 @@
   },
   "contentWarning": {
     "label": "Babala sa nilalaman",
+    "view": "Tingnan ang post",
     "placeholder": "Isulat dito ang iyong babala",
     "add": "Magdagdag ng babala sa nilalaman",
     "remove": "Alisin ang babala sa nilalaman",
@@ -1589,6 +1612,12 @@
   },
   "common": {
     "play": "I-play",
+    "more": "Higit pa",
+    "expand": "I - expand",
+    "seeAll": "Tingnan lahat",
+    "pause": "Tigil",
+    "optional": "Opsyonal",
+    "saving": "Nagse-save…",
     "copy": "Kopyahin",
     "download": "I-download",
     "confirm": "Kumpirmahin",
@@ -1720,6 +1749,7 @@
   },
   "filters": {
     "sort": "Ayusin",
+    "audio": "ay maaaring maging sa anyo ng",
     "category": "Kategorya",
     "searchCategories": "Maghanap ng mga kategorya...",
     "noMatches": "Walang tumugma",
@@ -2089,6 +2119,7 @@
   },
   "notifications": {
     "title": "Mga Abiso",
+    "drawerClose": "Tanggihan mga paunang-alam",
     "markAllRead": "Markahang nabasa lahat",
     "groupNew": "Bago",
     "groupToday": "Ngayong araw",
@@ -2439,6 +2470,7 @@
   },
   "auth": {
     "accountDeleted": "Nabura ang account na ito. Puwede kang mag-sign up ulit bilang bagong account.",
+    "signIn": "Mag-sign in",
     "accountDeletedHours_one": "Nabura ang account na ito. Puwede kang mag-sign up ulit gamit ang parehong email o phone sa loob ng mga {{count}} oras.",
     "accountDeletedHours_other": "Nabura ang account na ito. Puwede kang mag-sign up ulit gamit ang parehong email o phone sa loob ng mga {{count}} oras.",
     "accountDeletedDays_one": "Nabura ang account na ito. Puwede kang mag-sign up ulit gamit ang parehong email o phone sa loob ng mga {{count}} araw.",
@@ -2458,6 +2490,7 @@
       "noOne": "Walang nahanap"
     },
     "reply": "Tumugon",
+    "searchInChat": "Maghanap sa chat",
     "react": "Mag-react",
     "edit": "I-edit",
     "forward": "I-forward",
@@ -2503,6 +2536,11 @@
   },
   "music": {
     "listeningCount_one": "{{count}} nakikinig",
+    "searchStages": "Mga audio room",
+    "searchUpcoming": "Nalalapit",
+    "searchRadioStations": "Mga Istasyon ng Radyo",
+    "searchRadio": "Radyo",
+    "searchMusic": "Musika",
     "listeningCount_other": "{{count}} nakikinig",
     "all": "Lahat",
     "tracks": "Mga Track",
@@ -2576,6 +2614,13 @@
       "members_other": "{{value}} miyembro"
     },
     "unavailable": "Hindi available ang profile",
+    "articleShort": "Artikulo",
+    "follow": "Sundin",
+    "articleMinRead": "{{count}} min na basa",
+    "articleViews": "{{views}} view",
+    "sortBy": "Pagbukud-bukurin ayon sa",
+    "pinnedShort": "Naka-pin",
+    "repostedShort": "I - repost",
     "viewGrid": "Tanaw ng grid",
     "viewList": "View ng listahan",
     "viewMode": "Tingnan",
@@ -2623,6 +2668,8 @@
     },
     "tabs": {
       "playlists": "Mga Playlist",
+      "images": "Larawan",
+      "posts": "I-post",
       "dislikes": "Ayaw",
       "likes": "Mga Like",
       "articles": "Mga Artikulo"
@@ -2692,7 +2739,6 @@
     "filterCountry": "Bansa",
     "seoTitle": "Live TV: Libreng Channels Mula sa Buong Mundo",
     "seoDescription": "Manood ng libreng live TV channels mula sa buong mundo sa Riftn. Balita, sports, entertainment at marami pang iba, streamed sa browser, walang subscription na kailangan.",
-    "srHeading": "FacebookTwitterLinkedInRedditWhatsappGoogle + TumblrPinterestVkEmail",
     "searchPlaceholder": "Maghanap ng daan-daang libreng TV channels...",
     "filterAll": "Lahat",
     "resultsFor": "Mga resulta para sa \"{{query}}\"",
@@ -2791,6 +2837,11 @@
       "saved": "Ang profile ay na-save."
     },
     "tasks": {
+      "pacing": {
+        "label": "Kailan dapat kumilos",
+        "now": "Agad - agad",
+        "hours": "Mahigit {{count}} oras"
+      },
       "privateTitle": "Ang mga ahente ay nasa pribadong preview",
       "privateBody": "Kasalukuyang available ang feature na ito kay @maldoteth.",
       "title": "Bigyan ng gawain ang isang ahente",
@@ -3202,7 +3253,6 @@
     "fullName": "Buong Pangalan",
     "email": "Email",
     "telegram": "Email",
-    "xTwitter": "X (Facebook)",
     "instagram": "Instagram",
     "linkedin": "LinkedIn",
     "otherSocials": "Iba pang Socials",
@@ -3261,6 +3311,11 @@
   },
   "governance": {
     "addMedia": "Magdagdag ng larawan o video",
+    "winner": "Nanalo",
+    "optionWinner": "Nanalo: {{option}}",
+    "optionNoWinner": "Walang malinaw na nanalo",
+    "optionTapToUndo": "I-tap ulit ang sagot mo para bawiin ang boto mo",
+    "optionPickOne": "Pumili ng isang sagot",
     "badgeHoldersOnly": "Mga may hawak lamang ng badge",
     "draftSavedRetry": "Na — save na ang iyong draft — pindutin ang Isumite upang subukan muli.",
     "freeForBadgeHolders": "Libre para sa may tagapagmana ng badge. Ang iyong draft ay nagtatala sa loob ng oras na ikaw ay nagtatape.",
@@ -3483,7 +3538,6 @@
     "showChanges": "Ipakita ang mga binago"
   },
   "postInfo": {
-    "title": "Instagram",
     "tokenId": "Token ID",
     "mintedOn": "Na-mint Noong",
     "transactionHash": "Hash ng Transaksyon",
@@ -3847,7 +3901,53 @@
     "pendingSubmitted": "{{amount}} tokens na-submit. Kasalukuyang sinusuri pa ang kumpirmasyon. Huwag mo na itong ipadala muli."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Mag-link ng token mula sa header ng grupo (edit, saka Ticker) at lalabas sa chat na ito ang bawat buy.",
+      "unsupported": "Nasa chain o uri ng pool ang ${{symbol}} na hindi pa binabantayan ng buy bot. Suportado: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism at Avalanche (mga pool na gaya ng Uniswap v2/v3).",
+      "enabled": "Mag-post ng buy alerts",
+      "minUsd": "Pinakamaliit na buy na ipo-post"
+    },
+    "automod": {
+      "saved": "Nai-save",
+      "noAccess": "Ang owner at mga admin lang ang puwedeng magbago ng mga setting na ito.",
+      "bannedWords": "Mga ipinagbabawal na salita",
+      "saveWords": "I-save ang mga salita",
+      "blockLinks": "Harangan ang mga link",
+      "repeats": "Harangan ang mga ulit",
+      "flood": "Anti-flood",
+      "floodMax": "Mga mensahe ni {{count}}",
+      "bannedWord": "May salita ang mensaheng iyan na hindi pinapayagan ng grupong ito.",
+      "links": "Hindi pinapayagan ang mga link sa grupong ito.",
+      "repeat": "Kakapadala mo lang niyan. Sumubok ng bagong sasabihin.",
+      "floodError": "Masyado kang mabilis magpadala. Maghintay ng {{value1}}s at subukan ulit.",
+      "reserved": "Sa mga bot lang ng grupo puwedeng manggaling ang ganyang mensahe.",
+      "saveFailed": "Hindi ma-save. Subukan ulit."
+    },
+    "entry": {
+      "chip": "{{amount}} para sumali",
+      "failed": "Hindi pa namin makumpirma ang bayad mo. Kung nabawasan na ng token ang wallet mo, i-tap ulit ang Join pagkalipas ng isang minuto."
+    },
+    "holderGate": {
+      "chip": "Para sa holder lang · {{amount}}+",
+      "topHolders": "Mga nangungunang holder",
+      "tab": "Ang mga may-ari ng token",
+      "cleared": "Puwede nang sumali ulit ang kahit sino",
+      "saved": "Na-save ang holder rule",
+      "title": "Para sa holder lang",
+      "chain": "Kadena",
+      "otherToken": "Ibang token",
+      "reading": "Binabasa ang token…",
+      "badAddress": "Hindi iyan token address",
+      "minimum": "Minimum na hawak",
+      "save": "I-save ang holder rule",
+      "required": "Para sa holder lang: hindi sapat ang token ng community na ito sa wallet mo para makapag-chat.",
+      "failed": "Hindi mabasa ang balanse mo ngayon. Subukan ulit maya-maya.",
+      "short": "Para sa holder lang: kailangan mo ng {{need}}. May hawak kang {{have}}.",
+      "saveFailed": "Hindi ma-save ang holder rule"
+    },
     "sortTop": "Nangunguna",
+    "inMessages": "Nasa Messages",
+    "addToMessages": "Idagdag sa Messages",
     "shareLink": "Ibahagi ang link",
     "pinnedMore": "Higit pa",
     "showFirst": "Ipakita muna",
@@ -3913,6 +4013,12 @@
     "posts": "Mga Post",
     "chat": {
       "intervalHour": "1 oras",
+      "imageSize": "Dapat mas maliit sa 10MB ang larawan",
+      "jumpToReply": "Pumunta sa sinagot na mensahe",
+      "photo": "Larawan",
+      "pinsText": "Teksto",
+      "pinsMedia": "Medyo",
+      "pinsLinks": "Mga link",
       "intervalHours": "{{count}} oras",
       "intervalMinute": "1 minuto",
       "intervalMinutes": "{{count}} minuto",
@@ -3979,6 +4085,7 @@
     "showMore": "Ipakita ang higit pa",
     "manage": {
       "rightNotHeld": "Wala kang ganitong karapatan",
+      "tabAutoMod": "Auto-mod at mga bot",
       "customTitle": "Customized na pamagat",
       "adminBadge": "Admin",
       "saveChanges": "I-save ang mga pagbabago",
@@ -4149,6 +4256,9 @@
     "bannedFromCommunity": "Ipinagbabawal ka sa komunidad na ito",
     "newChat": {
       "newChannel": "Bagong channel",
+      "adminsOnly": "Mga admin lang ang nagpo-post sa channel na ito.",
+      "groupCreated": "Nagawa ang grupo",
+      "channelCreated": "Nagawa ang channel",
       "newGroup": "Bagong grupo",
       "channelName": "Pangalan ng channel",
       "groupName": "Pangalan ng grupo",
@@ -4755,7 +4865,6 @@
     "myStores": "Mga Tindahan Ko",
     "searchListings": "Maghanap ng mga listing...",
     "catAll": "Lahat",
-    "catDigital": "Facebook",
     "catMerch": "Merch",
     "catArt": "Sining",
     "catServices": "Mga Serbisyo",
@@ -4779,7 +4888,6 @@
     "clearAll": "I - clear lahat",
     "emptyPriceRange": "Walang listing sa hanay ng presyo na ito.",
     "emptyNoListings": "Walang nahanap na listing.",
-    "digital": "Facebook",
     "soldOut": "Ubos na",
     "unknownStore": "Unknown Store",
     "storeNotFound": "Hindi nahanap ang store",
@@ -4854,7 +4962,6 @@
     "condLikeNew": "I - like ang Bago",
     "condUsed": "Ginamit",
     "digitalItem": "Digital na Item",
-    "shippingInfo": "Instagram",
     "shippingInfoPlaceholder": "hal., Libreng pagpapadala sa buong mundo",
     "imagesLabel": "Mga larawan (hanggang sa 5)",
     "videosLabel": "Mga video (hanggang sa 2, max 50MB bawat isa)",
@@ -5440,7 +5547,6 @@
     "max5mb": "$ 5.00/mo",
     "uploadFailed": "Nabigo ang pag - upload",
     "website": "Website",
-    "twitter": "X / Facebook",
     "telegram": "Email",
     "fieldChain": "Kadena",
     "fieldCurve": "Kurba",
@@ -6692,7 +6798,7 @@
     "triggerPhrases": "Mga Phrasing ng Trigger",
     "triggerPhrasesComma": "Mga Phrasing ng Trigger (pinagsama ng kuwit)",
     "triggerPhrasesHint": "(pinagsama ng kuwit, ginagamit kasama ng /)",
-    "triggerPhrasesPlaceholder": "dehub poster, dehub social, dehub banner",
+    "triggerPhrasesPlaceholder": "riftn poster, riftn social, riftn banner",
     "hubTriggersPlaceholder": "hal. landing, headline, copywriter",
     "autoActivateHint": "Kapag ang mga mensahe ng user ay naglalaman ng isa sa mga ito, ang kasanayan na ito ay awtomatikong nag-activate.",
     "systemPrompt": "System prompt",
@@ -7199,6 +7305,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Time out para sa 1 minuto",
+    "title": "Katamtaman",
     "timeout10m": "Time out para sa 10 minuto",
     "timeout1h": "Time out para sa 1 oras",
     "ban": "Ipagbawal mula sa mga stream na ito",
@@ -7414,7 +7521,6 @@
         "c": "Ikaw ang pipili"
       }
     },
-    "title": "Instagram",
     "h1": "Live Studio — stream ng mga alerto, mga layunin at mga overlay para sa mga tagalikha ng Riftn",
     "seoTitle": "Live Studio: Stream Alerts, Goals at Overlays | Riftn",
     "seoDescription": "Magdagdag ng mga alerto sa tip, alerto ng tagasunod, mga bar ng layunin at mga nangungunang tagasuporta sa iyong mga live stream ng Riftn. Ginuhit para sa bawat manonood, mula sa anumang telepono, browser, capture card o encoder.",
@@ -8394,6 +8500,12 @@
   },
   "videoPlayer": {
     "volume": "Lakas ng tunog",
+    "seek": "Hahanap",
+    "play": "I-play",
+    "pause": "Tigil",
+    "unmute": "I-unmute",
+    "mute": "I-mute",
+    "restore": "Ibalik",
     "processing": "Pinoproseso ang video...",
     "processingFailed": "Nabigo ang pagpoproseso ng video",
     "retryHint": "Walang dapat i — re — upload — iningatan namin ang iyong file.",
@@ -8586,6 +8698,7 @@
   },
   "converter": {
     "seoTitle": "Converter: mag-import ng video sa Riftn",
+    "stopped": "Huminto",
     "seoDescription": "Mag-paste ng link mula sa YouTube, TikTok, Instagram, X at marami pang iba, at i-publish ito bilang Riftn post.",
     "title": "Mag-import ng video",
     "migrateAll": "I-migrate lahat",
@@ -10931,7 +11044,6 @@
       "downloadContactHint": "I - save ang parehong mga detalye ng contact bilang isang file para sa iyong address book.",
       "downloadSvg": "I - download ang QR bilang SVG",
       "failed": "Gumamit ng mas maikling teksto at dalawang magkakaibang kulay ng hex.",
-      "foreground": "Instagram",
       "hiddenNetwork": "Ang hidden network",
       "hint": "Gumawa ng QR code para sa isang link o teksto. Panatilihin ang malakas na kaibahan sa pagitan ng foreground at background.",
       "networkSecurity": "Seguridad ng network",
@@ -11163,6 +11275,8 @@
     },
     "textSelection": {
       "applyBox": "Ilapat ang laki ng text box",
+      "italic": "Pahilig",
+      "underline": "I-underline",
       "applySpacing": "Mag - apply",
       "bold": "Matapang",
       "boxHint": "Ang mga sukat ng kahon ay mga porsyento ng pahina bago ang mga transform ng layer. Ang paglalapat ng parehong mga sukat ay naka - on sa pambalot at angkop na teksto.",
@@ -11724,6 +11838,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Ang post na ito ay live sa iyong profile at sa Following, ngunit hindi ito lalabas sa Home feed. Mag-hold ng mas maraming Riftn token para ma-unlock ang mas mataas na badge at mas maraming daily Home-feed reach.",
+    "cut": "Gupitin",
+    "copy": "Kopyahin",
+    "paste": "Mag-paste",
+    "selectAll": "Piliin lahat",
     "postCostShortfall": "Ang post na ito ay nagkakahalaga ng {{amount}} token at mayroon kang hawak na {{held}}.",
     "paymentConfirmingDescription": "Nailipat na ang iyong mga token. Makukumpleto namin ang pag-confirm ng bayad sa madaling panahon.",
     "transferIncomplete": "Hindi natapos ang paglipat ng token. Hihingan ka ulit bago ang iyong susunod na bayad na post.",
@@ -12462,6 +12580,8 @@
   },
   "dm": {
     "shareGroups": "Mga grupo",
+    "sendMessage": "Ipadala ang mensahe",
+    "photo": "Larawan",
     "shareKindChannel": "Channel",
     "shareKindCommunity": "Komunidad",
     "reportMessage": "I-report ang mensahe",
@@ -12792,7 +12912,41 @@
     "reminderLater": "Huwag ngayon"
   },
   "copy": {
+    "studio": {
+      "draw": "Gumuhit",
+      "cancel": "Kanselahin",
+      "prev": "Nakaraang larawan",
+      "next": "Susunod na larawan",
+      "done": "Tapos na",
+      "original": "Orihinal",
+      "typeHere": "Mag-type dito",
+      "straighten": "Ituwid",
+      "resetDial": "I - reset",
+      "text": "Teksto",
+      "stickers": "Mga Sticker",
+      "deleteLayer": "Tanggalin",
+      "undo": "I - undo",
+      "textBg": "Paksa",
+      "layerHint": "I-drag ang mga salita at sticker para ilipat. I-tap nang dalawang beses para palitan ang mga salita."
+    },
+    "peoplesearch": {
+      "label": "Mga tao",
+      "none": "Walang nahanap na tao"
+    },
     "9db7b5ba03bb": "Ibinalik sa Requests",
+    "d4b1ea5708dd": "Buod",
+    "ce5655253a4c": "Mag-sign in gamit ang Riftn",
+    "caac88c81c38": "Walang kailangang isalin.",
+    "4b3c1e0a7d21": "Tumakbo ang boses",
+    "3ac575dcce24": "Mag-download ng larawan",
+    "7a4ebea4b617": "Tigil ang {{value1}}",
+    "f2598220db3e": "Lumipat ang {{value1}}",
+    "fea4b5ceffa8": "Kanta",
+    "4bf9a522a0de": "Tunog ng video",
+    "5405fb40dded": "Kanta lang",
+    "0f8fed0dc99b": "Video lang",
+    "e51c5f7d0545": "Nagagaling ang pag-update ng profile",
+    "5c2e8a1f0b74": "Mga Boses na Nota",
     "bb2be752e079": "Hindi mabago ang status",
     "ae6a0ffbe609": "Minarkahang Nakapila",
     "ad389aa4c08e": "Dahilan:",
@@ -12926,7 +13080,6 @@
     "0dbd749f0550": "Maaaring abutin ito nang ilang minuto",
     "0dc906eaa41d": "{{value1}}d ang nakalipas",
     "0ddb74a93b79": "{{value1}}…",
-    "0e2e8a51b829": "1:1 · Instagram post",
     "0ea3027cdb14": "Kailangang nasa {{value1}} at {{value2}} token ang halaga",
     "0eb34f866630": "AT Protocol (ang network ng Bluesky)",
     "0ef9806c5055": "Nabigong mag - unfollow. Pakisubukan muli.",
@@ -14164,7 +14317,6 @@
     "ceaf691ad344": "Pangalan, bio, avatar",
     "cec7465fbd73": "Mag-upload ng audio para sa lip-sync animation",
     "cf209bd1e1e0": "Matched — nakikipag-negotiate ng koneksyon…",
-    "cf5bd352e50a": "FacebookTwitterLinkedInRedditTumblrPinterestVkE",
     "cf9f5896322a": "Bisita",
     "cf9f7729c86c": "Hindi available ang invite",
     "cfce761befa8": "Nabigo ang request",
@@ -16178,7 +16330,6 @@
     "ab827e3fe17d": "Nagkaproblema",
     "bfec166eea05": "Araw - araw na allowance sa pag - post ayon sa badge",
     "23c4bdbfc9f8": "Libre araw - araw. Ang bar ay ang allowance ng data; ang presyo sa kanan ay kung ano ang anumang bagay na nakalipas na ito ay nagkakahalaga.",
-    "fe2026f79566": " facebook",
     "a092b4b19981": " email",
     "aed838e7efff": "I - undo ang Repost",
     "eb4cdebd82bf": "Mga Salita",
@@ -16561,7 +16712,6 @@
     "392e06a714e1": "Ang iyong passkey ay maaaring sumagot mula sa device na iyon: kapag nagbukas ang passkey sheet, piliin ang \"gumamit ng isa pang device\" at i - scan ang QR code dito.",
     "5f94fde59ced": "Ang kredensyal na iyon ay gumagana lamang sa aparato na ginawa ito — buksan ang Riftn doon, o magdagdag ng isang wallet password mula sa Mga Setting ng → Account Security nito upang i - unlock kahit saan.",
     "ab55b7d985f8": "Sa ibang device, piliin ang device na iyon kung inaalok ito ng iyong browser — o buksan ang Settings → Account Security doon upang magdagdag ng password ng wallet.",
-    "8c6bc099534a": "Facebook",
     "93f102a54ec8": "Nakopya na ang Link",
     "6ad9d50f7fec": " · Serye",
     "19c7963529d9": "Inalis ang review",
@@ -17070,7 +17220,6 @@
     "226d010f636d": "SDKs ng Mga Nagpapalabas",
     "4f97987243b4": "Stack ng Pagsasahimpapawid",
     "748d190d59af": "App Store ng Apple",
-    "104272ba3fd3": "Facebook",
     "58114cd29d10": "Mga Kaganapan",
     "c6db0784ded4": "V/AR Profile Hub",
     "f72504445c27": "WhatsApp Red Edition v3.3 Mod APK 2019 Download",
@@ -18348,6 +18497,11 @@
     "6e71ae3669b1": "Hindi available ang naka-save na output"
   },
   "articles": {
+    "format": {
+      "image": "Magdagdag ng mga larawan",
+      "bold": "Makapal",
+      "italic": "Italiko"
+    },
     "cardLabel": "Artikulo · {{count}} min read",
     "readTitle": "Basa ang \"{{title}}\"",
     "read": "Basa ang artikulo",
@@ -18956,6 +19110,7 @@
   },
   "chatTabs": {
     "addToTab": "Idagdag sa tab",
+    "saveFailed": "Hindi ma-save ang mga tab mo, subukan ulit",
     "newWith": "Bagong tab…",
     "hide": "Itago ang tab",
     "edit": "I-edit ang mga tab",
@@ -19010,6 +19165,9 @@
     "neverLink": "Hindi ka kailanman padadalhan ng Riftn team ng DM na may link para ayusin ang profile o wallet mo. Huwag magbukas ng link, magkonekta ng wallet o mag-sign ng kahit ano. I-block at i-report ang account na ito."
   },
   "post": {
+    "media": {
+      "editVideo": "I-edit ang video"
+    },
     "destruct": {
       "offBody": "Mananatili ang post.",
       "onBody": "Kusang mabubura ang post {{value1}} matapos itong ma-post."
@@ -19017,6 +19175,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Naka-lock · {{price}}",
+    "sheetPaying": "Binabayaran",
+    "sheetConfirming": "Kinukumpirma",
     "lockVideo": "I-lock ang video",
     "lockPhoto": "I-lock ang larawan",
     "lockCustom": "Iba pa",
@@ -19046,5 +19206,148 @@
     "notInterestedHint": "Mas kaunti ang post na nakikita mo mula sa mga taong ito. Hindi sila kailanman sinasabihan.",
     "notInterestedEmpty": "Wala pang tao rito.",
     "showAgain": "Ipakita ulit"
+  },
+  "liveChat": {
+    "reply": "Tumugon"
+  },
+  "chatHold": {
+    "link": "I-link",
+    "unpin": "I-unpin",
+    "report": "I-report"
+  },
+  "liveClips": {
+    "button": "I-clip ang sandaling ito",
+    "failed": "Hindi magawa ang clip na ito.",
+    "posted": "Nai-post ang clip sa Shorts",
+    "linkCopied": "Link na kopya",
+    "copyFailed": "Hindi mo maikopya ang link.",
+    "starting": "Sinisimulan ang clip mo…",
+    "capturing": "Kinukuha ang huling minuto ng stream…",
+    "rendering": "Ginugupit ang clip mo. Maaaring abutin ito nang ilang minuto…",
+    "length": "{{seconds}}s na clip",
+    "titlePlaceholder": "Bigyan ng title ang clip mo",
+    "titleLabel": "Title ng clip",
+    "make": "Gumawa ng clip",
+    "postToShorts": "I-post sa Shorts",
+    "postedBody": "Nasa Shorts na ang clip mo. I-share ito para mas maraming makahanap ng stream.",
+    "copyLink": "Kopyahin ang link",
+    "post": "I-post",
+    "review": "Suriin",
+    "dismiss": "Pagsara",
+    "browseShorts": "I-browse ang Shorts"
+  },
+  "spotify": {
+    "seek": "Hahanap",
+    "pause": "I - pause",
+    "play": "Maglaro",
+    "backInPost": "Dito na lang i-play",
+    "popOut": "I-pop out",
+    "openInSpotify": "Buksan sa Spotify",
+    "tapToStart": "I-tap ang play sa Spotify player",
+    "inCorner": "Nagpe-play sa sulok",
+    "playingNow": "Maglaro ngayon",
+    "loading": "Mga pag-uugnay...",
+    "paused": "Nagpahinga",
+    "preview": "Pagsusuri",
+    "stopAndClose": "Ihinto at isara"
+  },
+  "msgMenu": {
+    "edited": "na-edit",
+    "today": "Ngayong araw"
+  },
+  "fullscreenChat": {
+    "today": "Ngayong araw"
+  },
+  "anyCoin": {
+    "copied": "Nakopya",
+    "back": "Bumalik",
+    "sendTitle": "Ipadala ang {{symbol}}"
+  },
+  "coinPay": {
+    "title": "Walang sapat na token",
+    "best": "Pinakamahusay",
+    "unknownBalance": "Hindi available ang balanse",
+    "confirmInWallet": "Kumpirmahin sa iyong wallet…"
+  },
+  "feedFilters": {
+    "count": "{{count}} filter ang naka-on",
+    "show": "Ipakita ang mga filter",
+    "collapse": "Itago ang mga filter",
+    "savePreset": "I-save bilang preset",
+    "clearAll": "I-clear ang lahat ng filter",
+    "remove": "Alisin ang {{label}}",
+    "presetName": "Pangalan ng preset",
+    "save": "I-save",
+    "clearAllShort": "Linisin lahat",
+    "updatePreset": "Palitan ang pangalan ng preset",
+    "myPresets": "Mga preset ko",
+    "done": "Tapos na",
+    "edit": "I-edit",
+    "deletePreset": "Burahin ang {{name}}",
+    "saveCurrent": "+ I-save ang kasalukuyan",
+    "groupType": "Uri",
+    "groupDate": "Petsa",
+    "groupSort": "Ayusin"
+  },
+  "costream": {
+    "cancelRequest": "Kanselahin ang hiling",
+    "you": "Ikaw",
+    "muteMe": "Mute ang mikropono",
+    "unmuteMe": "Unmute ang mikropono",
+    "cameraOff": "Turn off ang kamera",
+    "cameraOn": "Turn on ang kamera",
+    "leaveScreen": "Umalis",
+    "cancel": "Kanselahin",
+    "linkCopied": "Nakopya ang link ng imbitasyon",
+    "join": "Sumali",
+    "decline": "Tanggihan",
+    "title": "Mga Bisita",
+    "copyLink": "Kopyahin ang invite link",
+    "invite": "Mag-invite",
+    "unmute": "I-unmute",
+    "mute": "I-mute",
+    "remove": "Alisin",
+    "notNow": "Hindi ngayon",
+    "home": "Pumunta sa Riftn",
+    "liveNow": "Live ngayon",
+    "signInToJoin": "Kumonekta para sumali"
+  },
+  "search": {
+    "close": "Isara ang paghahanap",
+    "open": "Maghanap"
+  },
+  "articleTile": {
+    "title": "Mga article tile",
+    "cover": "Takip",
+    "saveFailed": "Hindi ma-save. Subukan ulit."
+  },
+  "profileImage": {
+    "coverSaved": "Na-update ang banner",
+    "avatar": "Larawan sa Profile",
+    "cover": "Banderang pambansang",
+    "copied": "Nakopya ang larawan sa clipboard",
+    "copyFailed": "Hindi makopya ang larawang iyon",
+    "change": "Palitan",
+    "paste": "Mag-paste",
+    "copy": "Kopyahin",
+    "delete": "Tanggalin"
+  },
+  "wideVideo": {
+    "translatedFrom": "Isinalin mula sa {{lang}}",
+    "translate": "Isalin",
+    "comments": "Mga Komento",
+    "noComments": "Wala pang komento"
+  },
+  "lyricSongs": {
+    "label": "Liriko"
+  },
+  "liveTiming": {
+    "startNow": "Magsimula ngayon"
+  },
+  "linkTv": {
+    "openApp": "Buksan ang Riftn",
+    "title": "Mag-sign in sa TV",
+    "signIn": "Mag-sign in",
+    "doneTitle": "Ang iyong TV ay naka - sign in"
   }
 }

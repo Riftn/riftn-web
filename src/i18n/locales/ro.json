@@ -75,7 +75,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "Editează videoclipul"
+    "preview": {
+      "title": "Previzualizare",
+      "phone": "Telefon"
+    },
+    "editVideo": "Editează videoclipul",
+    "postOptions": "Opțiuni postare"
   },
   "collected": {
     "removeShown": "Elimină {{name}} din portofel",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "turnOn": "Activează",
+    "stackTop": "Încă un pas",
+    "stackAccent": "Introdu codul din aplicație.",
     "wrongCode": "Codul nu a corespuns. Încearcă-l pe cel mai nou din aplicația ta.",
     "signingInAs": "Te autentifici ca",
     "signIn": "Autentificare",
@@ -287,7 +294,24 @@
     "tab": "Text"
   },
   "comic": {
-    "showAll": "Arată toate cele {{count}} pagini"
+    "editor": {
+      "count": "{{count}} din {{limit}} pagini",
+      "cover": "Copertă",
+      "caption": "Subtitlu pentru această pagină",
+      "alt": "Text alternativ: ce arată pagina"
+    },
+    "showAll": "Arată toate cele {{count}} pagini",
+    "converted": "Acum apare ca benzi desenate",
+    "unconverted": "Acum apare ca un carusel",
+    "convertFailed": "Nu am putut schimba aspectul",
+    "toCarousel": "Arată ca un carusel",
+    "toComic": "Transformă în benzi desenate",
+    "cards": "Înapoi la cărți",
+    "open": "Comic deschis, pagină {{page}} din {{total}}",
+    "page": "Pagină {{page}}",
+    "alt": "Text alternativ",
+    "pages": "Pagini",
+    "goto": "Pagină {{page}}"
   },
   "comicBorder": {
     "title": "Chenar",
@@ -660,6 +684,7 @@
   },
   "contentWarning": {
     "label": "Avertisment de conținut",
+    "view": "Afișează postarea",
     "placeholder": "Scrie avertismentul aici",
     "add": "Adaugă avertisment de conținut",
     "remove": "Elimină avertismentul de conținut",
@@ -1598,6 +1623,12 @@
   },
   "common": {
     "play": "Redă",
+    "more": "Mai multe",
+    "expand": "Extinde",
+    "seeAll": "Vezi tot",
+    "pause": "Pauză",
+    "optional": "Opțional",
+    "saving": "Se salvează…",
     "copy": "Copiază",
     "confirm": "Confirmă",
     "mute": "Dezactivare sunet",
@@ -2080,6 +2111,7 @@
     "loginDescription": "Autentifică-te pentru a-ți vedea și gestiona marcajele salvate.",
     "playlist": {
       "makePublic": "Listă de redare publică",
+      "saveFailed": "Audio publicat. Folosește opțiunea Salvează din postare pentru a-l adăuga la lista de redare.",
       "makePublicHint": "Oricine poate vedea acest dosar în profilul tău.",
       "publicBadge": "Public",
       "copyLink": "Copiază linkul listei de redare",
@@ -2096,6 +2128,7 @@
   },
   "notifications": {
     "title": "Notificări",
+    "drawerClose": "Închide notificările",
     "markAllRead": "Marchează tot ca citit",
     "groupNew": "Noi",
     "groupToday": "Astăzi",
@@ -2443,6 +2476,7 @@
   },
   "auth": {
     "accountDeleted": "Acest cont a fost șters. Te poți înscrie din nou cu un cont nou.",
+    "signIn": "Conectare",
     "accountDeletedHours_one": "Acest cont a fost șters. Te poți înscrie din nou cu același e-mail sau telefon în aproximativ {{count}} oră.",
     "accountDeletedHours_other": "Acest cont a fost șters. Te poți înscrie din nou cu același e-mail sau telefon în aproximativ {{count}} ore.",
     "accountDeletedDays_one": "Acest cont a fost șters. Te poți înscrie din nou cu același e-mail sau telefon în aproximativ {{count}} zi.",
@@ -2462,6 +2496,7 @@
       "noOne": "Nu s-a găsit nimeni"
     },
     "reply": "Răspunde",
+    "searchInChat": "Căutați în chat",
     "react": "Reacționează",
     "edit": "Editează",
     "forward": "Redirecționează",
@@ -2507,6 +2542,10 @@
   },
   "music": {
     "listeningCount_one": "{{count}} ascultare",
+    "searchStages": "Camere audio",
+    "searchUpcoming": "Viitoare",
+    "searchRadioStations": "Posturi de radio",
+    "searchMusic": "Muzică",
     "listeningCount_other": "{{count}} ascultare",
     "all": "Toate",
     "tracks": "Șenile",
@@ -2580,6 +2619,13 @@
       "members_other": "{{value}} membri"
     },
     "unavailable": "Profil indisponibil",
+    "articleShort": "Art.",
+    "follow": "Urmărește",
+    "articleMinRead": "{{count}} minute citit",
+    "articleViews": "{{views}} vizualizări",
+    "sortBy": "Sortează după",
+    "pinnedShort": "Fixat",
+    "repostedShort": "Repostare",
     "viewGrid": "Vizualizare grilă",
     "viewList": "Vizualizare listă",
     "viewMode": "Afișează",
@@ -2627,6 +2673,9 @@
     },
     "tabs": {
       "playlists": "Liste de redare",
+      "videos": "Videoclip",
+      "images": "Imagine",
+      "posts": "Postare",
       "dislikes": "Nu-mi place",
       "likes": "Aprecieri",
       "articles": "Articole"
@@ -2795,6 +2844,11 @@
       "saved": "Profilul a fost salvat."
     },
     "tasks": {
+      "pacing": {
+        "label": "Când să acționăm",
+        "now": "Imediat",
+        "hours": "Peste {{count}} ore"
+      },
       "privateTitle": "Agenții sunt în previzualizare privată",
       "privateBody": "Această caracteristică este disponibilă în prezent pentru @maldoteth.",
       "title": "Oferiți unui agent o sarcină",
@@ -3266,6 +3320,11 @@
   },
   "governance": {
     "addMedia": "Adaugă imagine sau video",
+    "winner": "Câștigător",
+    "optionWinner": "Câștigător: {{option}}",
+    "optionNoWinner": "Niciun câștigător clar",
+    "optionTapToUndo": "Atinge din nou răspunsul pentru a-ți retrage votul",
+    "optionPickOne": "Alege un răspuns",
     "badgeHoldersOnly": "Doar deținătorii de badge",
     "draftSavedRetry": "Barașul dvs. este salvat — apăsați Trimiteți pentru a reîncerca.",
     "freeForBadgeHolders": "Gratuit pentru deținătorii de badge. Barașul dvs. se salvează pe măsură ce scrieți.",
@@ -3853,7 +3912,57 @@
     "pendingSubmitted": "{{amount}} token-uri trimise. Confirmarea este încă în curs de verificare. Nu-l trimite din nou."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Leagă un token din antetul grupului (editează, apoi Ticker) și fiecare cumpărare apare în acest chat.",
+      "unsupported": "${{symbol}} este pe un lanț sau tip de pool pe care botul de cumpărări nu îl urmărește încă. Suportate: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism și Avalanche (pooluri de tip Uniswap v2/v3).",
+      "enabled": "Postează alerte de cumpărare",
+      "minUsd": "Cea mai mică cumpărare postată"
+    },
+    "automod": {
+      "saved": "Salvat",
+      "noAccess": "Doar proprietarul și administratorii pot schimba aceste setări.",
+      "title": "Moderare automată",
+      "bannedWords": "Cuvinte interzise",
+      "bannedWordsPlaceholder": "țeapă\nrug pull",
+      "saveWords": "Salvează cuvintele",
+      "blockLinks": "Blochează linkurile",
+      "repeats": "Blochează repetările",
+      "flood": "Anti-flood",
+      "floodMax": "Mesajele lui {{count}}",
+      "bannedWord": "Mesajul conține un cuvânt nepermis în acest grup.",
+      "links": "Linkurile nu sunt permise în acest grup.",
+      "repeat": "Tocmai ai trimis asta. Încearcă să spui ceva nou.",
+      "floodError": "Trimiți prea repede. Așteaptă {{value1}} s și încearcă din nou.",
+      "reserved": "Acest tip de mesaj poate veni doar de la boții grupului.",
+      "saveFailed": "Nu s-a putut salva. Încearcă din nou."
+    },
+    "entry": {
+      "chip": "{{amount}} pentru acces",
+      "failed": "Nu am putut confirma încă plata. Dacă tokenurile au plecat din portofel, atinge din nou Alătură-te peste un minut."
+    },
+    "holderGate": {
+      "chip": "Doar deținători · {{amount}}+",
+      "topHolders": "Top deținători",
+      "tab": "Titularii",
+      "cleared": "Oricine se poate alătura din nou",
+      "saved": "Regula pentru deținători a fost salvată",
+      "title": "Doar deținători",
+      "chain": "Lanț",
+      "dehubTokens": "Tokenuri Riftn",
+      "otherToken": "Alt token",
+      "token": "Contractul tokenului",
+      "reading": "Se citește tokenul…",
+      "badAddress": "Aceasta nu este o adresă de token",
+      "minimum": "Minimul deținut",
+      "save": "Salvează regula pentru deținători",
+      "required": "Doar deținători: portofelul tău nu deține destul din tokenul acestei comunități pentru a scrie în chat.",
+      "failed": "Nu am putut citi soldul acum. Încearcă din nou într-o clipă.",
+      "short": "Doar deținători: ai nevoie de {{need}}. Deții {{have}}.",
+      "saveFailed": "Regula pentru deținători nu a putut fi salvată"
+    },
     "sortTop": "Top",
+    "inMessages": "În Mesaje",
+    "addToMessages": "Adaugă în Mesaje",
     "shareLink": "Distribuie linkul",
     "pinnedMore": "Mai multe",
     "showFirst": "Afișează prima",
@@ -3919,6 +4028,10 @@
     "posts": "Postări",
     "chat": {
       "intervalHour": "1 oră",
+      "imageSize": "Imaginea trebuie să aibă sub 10MB",
+      "jumpToReply": "Salt la mesajul la care s-a răspuns",
+      "photo": "Foto",
+      "pinsLinks": "Linkuri",
       "intervalHours": "{{count}} ore",
       "intervalMinute": "1 minut",
       "intervalMinutes": "{{count}} minute",
@@ -3985,6 +4098,7 @@
     "showMore": "Arată mai mult",
     "manage": {
       "rightNotHeld": "Nu ai dreptul să faci acest lucru singur",
+      "tabAutoMod": "Moderare automată și boți",
       "customTitle": "Titlu personalizat",
       "adminBadge": "Administrator",
       "saveChanges": "Salvează modificările",
@@ -4155,6 +4269,9 @@
     "bannedFromCommunity": "Ți se interzice accesul în această comunitate",
     "newChat": {
       "newChannel": "Canal nou",
+      "adminsOnly": "Doar administratorii postează în acest canal.",
+      "groupCreated": "Grup creat",
+      "channelCreated": "Canal creat",
       "newGroup": "Grup nou",
       "channelName": "Numele canalului",
       "groupName": "Numele grupului",
@@ -6700,7 +6817,7 @@
     "triggerPhrases": "Fraze declanșatoare",
     "triggerPhrasesComma": "Fraze declanșatoare (separate prin virgulă)",
     "triggerPhrasesHint": "(separate prin virgulă, utilizate cu /)",
-    "triggerPhrasesPlaceholder": "dehub poster, dehub social, dehub banner",
+    "triggerPhrasesPlaceholder": "riftn poster, riftn social, riftn banner",
     "hubTriggersPlaceholder": "ex. landing, headline, copywriter",
     "autoActivateHint": "Când mesajele utilizatorului conțin una dintre acestea, această skill se activează automat.",
     "systemPrompt": "Promptul de sistem",
@@ -6851,7 +6968,6 @@
     "quantity": "Câte (deții {{n}})",
     "lasts": "Ultimele",
     "days": "{{n}} zile",
-    "dehubFee": "Taxă de deschidere ({{pct}}%)",
     "creatorRoyalty": "Regalități creator",
     "youGet": "Obții",
     "holderGets": "Deținătorul obține",
@@ -7207,6 +7323,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Timed out for 1 minute",
+    "title": "Moderează",
     "timeout10m": "Timed out for 10 minutes",
     "timeout1h": "Timed out for 1 oră",
     "ban": "Interzis din aceste difuziuni",
@@ -7688,6 +7805,7 @@
   },
   "live": {
     "chatJoined": "s-a alăturat",
+    "liveBadge": "ÎN DIRECT",
     "chatSentGift": "a trimis",
     "shop": "Magazin",
     "shopThisStream": "Cumpărați acest flux",
@@ -8403,6 +8521,12 @@
   },
   "videoPlayer": {
     "volume": "Volum",
+    "seek": "Caută",
+    "play": "Redare",
+    "pause": "Pauză",
+    "unmute": "Activează sunetul",
+    "mute": "Dezactivare sunet",
+    "restore": "Restabilire",
     "processing": "Se procesează videoclipul...",
     "processingFailed": "Procesarea video a eșuat",
     "retryHint": "Nimic de reîncărcat. Ți-am păstrat fișierul.",
@@ -8595,6 +8719,7 @@
   },
   "converter": {
     "seoTitle": "Converter: importă un videoclip în Riftn",
+    "stopped": "Oprit",
     "seoDescription": "Lipește un link de pe YouTube, TikTok, Instagram, X și altele, și publică-l ca postare Riftn.",
     "title": "Importă un videoclip",
     "migrateAll": "Migrează tot",
@@ -11175,6 +11300,8 @@
     },
     "textSelection": {
       "applyBox": "Aplicați mărimea cutiei de text",
+      "italic": "Cursiv",
+      "underline": "Subliniere",
       "applySpacing": "Aplică",
       "bold": "Închideți",
       "boxHint": "Dimensiunile casetei sunt procente ale paginii înainte ca stratul să se transforme. Aplicarea ambelor dimensiuni activează ambalarea și potrivirea textului.",
@@ -11682,6 +11809,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Acest post este live pe profilul tău și în Urmărire, dar nu va apărea în fluxul Acasă. Deține mai multe tokenuri Riftn pentru a debloca insigne mai înalte și o mai mare acoperire zilnică în fluxul Acasă.",
+    "cut": "Tăiere",
+    "copy": "Copiază",
+    "paste": "Lipește",
+    "selectAll": "Selectează tot",
     "postCostShortfall": "Acest post costă {{amount}} tokenuri și tu deții {{held}}.",
     "paymentConfirmingDescription": "Tokenurile tale au fost transferate. Vom finaliza confirmarea plății în curând.",
     "transferIncomplete": "Transferul de tokenuri nu s-a finalizat. Vei fi întrebat din nou înainte de următorul tău post plătit.",
@@ -12420,6 +12551,8 @@
   },
   "dm": {
     "shareGroups": "Grupuri",
+    "sendMessage": "Trimite mesajul",
+    "photo": "Fotografie",
     "shareKindChannel": "Canal",
     "shareKindCommunity": "Comunitate",
     "reportMessage": "Raportează mesajul",
@@ -12751,7 +12884,41 @@
     "reminderLater": "Nu acum"
   },
   "copy": {
+    "studio": {
+      "draw": "Desenează",
+      "cancel": "Anulează",
+      "prev": "Fotografia anterioară",
+      "next": "Fotografia următoare",
+      "done": "Gata",
+      "typeHere": "Scrie aici",
+      "straighten": "Îndreaptă",
+      "resetDial": "Resetează",
+      "stickers": "Stickere",
+      "deleteLayer": "Șterge",
+      "undo": "Anulează",
+      "mention": "Menționează",
+      "textBg": "Fundal",
+      "layerHint": "Trage cuvintele și autocolantele pentru a le muta. Atinge de două ori pentru a schimba textul."
+    },
+    "peoplesearch": {
+      "label": "Persoane",
+      "none": "Nu s-a găsit nicio persoană"
+    },
     "9db7b5ba03bb": "Mutat înapoi la Solicitări",
+    "d4b1ea5708dd": "Prezentare generală",
+    "ce5655253a4c": "Conectează-te cu Riftn",
+    "caac88c81c38": "Este deja în limba dvs.",
+    "4b3c1e0a7d21": "Redare notă vocală",
+    "3ac575dcce24": "Descărcați imaginea",
+    "7a4ebea4b617": "Pauză {{value1}}",
+    "f2598220db3e": "Joacă {{value1}}",
+    "removeTickerCard": "Elimină cardul cu tickerul",
+    "fea4b5ceffa8": "Melodie",
+    "4bf9a522a0de": "Sunet video",
+    "5405fb40dded": "Doar melodie",
+    "0f8fed0dc99b": "Doar video",
+    "e51c5f7d0545": "Actualizarea profilului a eșuat",
+    "5c2e8a1f0b74": "Note vocale",
     "bb2be752e079": "Starea nu a putut fi schimbată",
     "ae6a0ffbe609": "Marcat ca În coadă",
     "ad389aa4c08e": "Motiv:",
@@ -15154,7 +15321,7 @@
     "546ebb8eb993": "Filtrați",
     "b40b3713b43d": "Deschide meniul",
     "99af6606ff9d": "Meniu",
-    "8ee0cba52fcd": "dehub home",
+    "8ee0cba52fcd": "Riftn home",
     "d696a35bdd18": "Profil",
     "3c7e8ac23a6f": "Apelați această decizie",
     "ebfe8c93e18f": "Ce credeți că a fost omis? Contextul despre conținut ajută mai mult decât orice altceva.",
@@ -18326,6 +18493,11 @@
     "6e71ae3669b1": "Rezultatul salvat nu este disponibil"
   },
   "articles": {
+    "format": {
+      "image": "Adaugă imagini",
+      "bold": "Îngroșat",
+      "italic": "Italice"
+    },
     "cardLabel": "Articol · {{count}} min read",
     "readTitle": "Cititi articolul \" {{title}}\"",
     "read": "Cititi articolul",
@@ -18934,6 +19106,7 @@
   },
   "chatTabs": {
     "addToTab": "Adaugă în filă",
+    "saveFailed": "Filele nu au putut fi salvate, încearcă din nou",
     "newWith": "Filă nouă…",
     "hide": "Ascunde fila",
     "edit": "Editează filele",
@@ -18988,6 +19161,9 @@
     "neverLink": "Echipa Riftn nu îți va trimite niciodată în mesaje privat un link pentru a-ți repara profilul sau portofelul. Nu deschide linkuri, nu conecta portofelul și nu semna nimic. Blochează și raportează acest cont."
   },
   "post": {
+    "media": {
+      "editVideo": "Editează videoclipul"
+    },
     "destruct": {
       "offBody": "Postarea rămâne publicată.",
       "onBody": "Postarea se șterge singură la {{value1}} după publicare."
@@ -18995,6 +19171,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Blocat · {{price}}",
+    "sheetPaying": "Se plătește",
+    "sheetConfirming": "Se confirmă",
     "lockVideo": "Blochează videoclipul",
     "lockPhoto": "Blochează fotografia",
     "lockCustom": "Altele",
@@ -19015,5 +19193,155 @@
     "notInterestedHint": "Vezi mai puține postări de la aceste persoane. Nu li se spune niciodată.",
     "notInterestedEmpty": "Încă nu este nimeni aici.",
     "showAgain": "Arată din nou"
+  },
+  "liveChat": {
+    "reply": "Răspunde"
+  },
+  "chatHold": {
+    "link": "Legătură",
+    "unpin": "Anulează fixarea",
+    "report": "Raportează"
+  },
+  "liveClips": {
+    "button": "Decupează acest moment",
+    "failed": "Acest clip nu a putut fi creat.",
+    "posted": "Clip postat în Shorts",
+    "linkCopied": "Link copiat",
+    "copyFailed": "Nu s-a putut copia linkul",
+    "starting": "Se pornește clipul…",
+    "capturing": "Se preia ultimul minut din transmisiune…",
+    "rendering": "Se decupează clipul. Poate dura câteva minute…",
+    "length": "Clip de {{seconds}} s",
+    "titlePlaceholder": "Dă un titlu clipului",
+    "titleLabel": "Titlul clipului",
+    "make": "Creează clipul",
+    "postToShorts": "Postează în Shorts",
+    "postedBody": "Clipul tău este în Shorts. Distribuie-l ca mai mulți oameni să găsească transmisiunea.",
+    "copyLink": "Copiază linkul",
+    "highlightTitle": "Moment de top",
+    "post": "Postare",
+    "review": "Revizuire",
+    "dismiss": "Închide",
+    "browseShorts": "Răsfoiește Shorts"
+  },
+  "spotify": {
+    "seek": "Caută",
+    "pause": "Pauză",
+    "play": "Redare",
+    "backInPost": "Redă aici",
+    "popOut": "Detașează",
+    "openInSpotify": "Deschide în Spotify",
+    "tapToStart": "Atinge play în playerul Spotify",
+    "inCorner": "Se redă în colț",
+    "playingNow": "Se joacă acum",
+    "loading": "Se încarcă…",
+    "paused": "Întrerupt",
+    "preview": "Previzualizare",
+    "stopAndClose": "Oprește și închide"
+  },
+  "msgMenu": {
+    "edited": "editat",
+    "today": "Astăzi"
+  },
+  "fullscreenChat": {
+    "today": "Astăzi"
+  },
+  "anyCoin": {
+    "copied": "Copiat",
+    "back": "Înapoi",
+    "sendTitle": "Trimite {{symbol}}"
+  },
+  "coinPay": {
+    "title": "Nu sunt suficiente tokenuri",
+    "best": "Cel mai bun",
+    "unknownBalance": "Sold indisponibil",
+    "confirmInWallet": "Confirmă în portofelul tău…"
+  },
+  "feedFilters": {
+    "count": "{{count}} filtre active",
+    "show": "Arată filtrele",
+    "collapse": "Ascunde filtrele",
+    "savePreset": "Salvează ca presetare",
+    "clearAll": "Șterge toate filtrele",
+    "remove": "Elimină {{label}}",
+    "presetName": "Numele presetării",
+    "save": "Salvează",
+    "clearAllShort": "Șterge tot",
+    "updatePreset": "Redenumește presetarea",
+    "myPresets": "Presetările mele",
+    "done": "Făcut",
+    "edit": "Editează",
+    "deletePreset": "Șterge {{name}}",
+    "saveCurrent": "+ Salvează actualele",
+    "groupType": "Tip",
+    "groupTag": "Etichetă",
+    "groupDate": "Dată",
+    "groupSort": "Sortare",
+    "groupAccess": "Acces"
+  },
+  "costream": {
+    "cancelRequest": "Anulează cererea",
+    "you": "Tu",
+    "muteMe": "Mută microfonul",
+    "unmuteMe": "Dezactivați microfonul",
+    "cameraOff": "Puneți camera în off",
+    "cameraOn": "Puneți camera în on",
+    "leaveScreen": "Părăsește",
+    "cancel": "Anulează",
+    "linkCopied": "Link de invitație copiat",
+    "join": "Alătură-te",
+    "decline": "Refuză",
+    "title": "Invitați",
+    "copyLink": "Copiază linkul de invitație",
+    "invite": "Invită",
+    "unmute": "Activează sunetul",
+    "mute": "Dezactivare sunet",
+    "remove": "Elimină",
+    "notNow": "Nu acum",
+    "home": "Mergi la Riftn",
+    "liveNow": "Trăiește acum",
+    "signInToJoin": "Conectează-te pentru a te alăt"
+  },
+  "search": {
+    "close": "Închide căutarea",
+    "open": "Caută"
+  },
+  "articleTile": {
+    "title": "Plăcile articolelor",
+    "cover": "Copertă",
+    "dropcap": "Inițială mare",
+    "saveFailed": "Nu s-a putut salva. Încearcă din nou."
+  },
+  "profileImage": {
+    "coverSaved": "Banner actualizat",
+    "avatar": "Poză de profil",
+    "cover": "Drapel",
+    "copied": "Imaginea a fost copiată în clipboard",
+    "copyFailed": "Nu s-a putut copia acea imagine.",
+    "change": "Schimbă",
+    "paste": "Lipește",
+    "copy": "Copiază",
+    "delete": "Șterge"
+  },
+  "wideVideo": {
+    "translatedFrom": "Tradus din {{lang}}",
+    "translate": "Tradu",
+    "comments": "Comentarii",
+    "noComments": "Încă nu există comentarii"
+  },
+  "lyricSongs": {
+    "label": "Versuri",
+    "allow": "Permite-le altora să creeze și să publice melodii cu AI folosind aceste cuvinte, menționându-te ca autor.",
+    "unavailable": "Aceste versuri nu mai sunt disponibile.",
+    "credit": "Versuri de @{{author}}"
+  },
+  "liveTiming": {
+    "startNow": "Începe acum"
+  },
+  "linkTv": {
+    "openApp": "Deschide Riftn",
+    "title": "Conectează un televizor",
+    "signIn": "Conectare",
+    "doneTitle": "Televizorul dvs. este conectat"
   }
 }

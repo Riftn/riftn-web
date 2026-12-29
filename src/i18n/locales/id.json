@@ -74,7 +74,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "Edit video"
+    "preview": {
+      "title": "Pratinjau",
+      "phone": "Telepon"
+    },
+    "editVideo": "Edit video",
+    "postOptions": "Opsi postingan"
   },
   "collected": {
     "removeShown": "Hapus {{name}} dari dompet Anda",
@@ -139,6 +144,8 @@
   },
   "twoFactor": {
     "turnOn": "Nyalakan",
+    "stackTop": "Langkah lagi",
+    "stackAccent": "Masukkan kode aplikasi Anda.",
     "wrongCode": "Kode itu tidak cocok. Coba yang terbaru di aplikasi Anda.",
     "signingInAs": "Masuk sebagai",
     "signIn": "Masuk",
@@ -305,7 +312,26 @@
     "tab": "Teks"
   },
   "comic": {
-    "showAll": "Tampilkan semua {{count}} halaman"
+    "editor": {
+      "count": "{{count}} dari {{limit}} halaman",
+      "cover": "Sampul",
+      "caption": "Keterangan untuk halaman ini",
+      "alt": "Teks alt: apa yang ditampilkan halaman ini"
+    },
+    "showAll": "Tampilkan semua {{count}} halaman",
+    "converted": "Sekarang tampil sebagai komik",
+    "unconverted": "Sekarang tampil sebagai carousel",
+    "convertFailed": "Tidak bisa mengubah tata letak",
+    "toCarousel": "Tampilkan sebagai carousel",
+    "toComic": "Jadikan komik",
+    "title": "Komik",
+    "cards": "Kembali ke kartu",
+    "open": "Buka komik, halaman {{page}} dari {{total}}",
+    "page": "Halaman {{page}}",
+    "alt": "Teks alt",
+    "pages": "Halaman",
+    "goto": "Halaman {{page}}",
+    "tab": "Komik"
   },
   "comicBorder": {
     "title": "Bingkai",
@@ -678,6 +704,7 @@
   },
   "contentWarning": {
     "label": "Peringatan konten",
+    "view": "Lihat postingan",
     "placeholder": "Tulis peringatan Anda di sini",
     "add": "Tambahkan peringatan konten",
     "remove": "Hapus peringatan konten",
@@ -1617,6 +1644,12 @@
   },
   "common": {
     "play": "Putar",
+    "more": "Lainnya",
+    "expand": "Perluas",
+    "seeAll": "Lihat semua",
+    "pause": "Jeda",
+    "optional": "Opsional",
+    "saving": "Menyimpan…",
     "copy": "Salin",
     "confirm": "Konfirmasi",
     "mute": "Bisu",
@@ -2115,6 +2148,7 @@
   },
   "notifications": {
     "title": "Notifikasi",
+    "drawerClose": "Tutup pemberitahuan",
     "markAllRead": "Tandai semua dibaca",
     "groupNew": "Baru",
     "groupToday": "Hari ini",
@@ -2462,6 +2496,7 @@
   },
   "auth": {
     "accountDeleted": "Akun ini telah dihapus. Anda dapat mendaftar lagi sebagai akun baru.",
+    "signIn": "Masuk",
     "accountDeletedHours_one": "Akun ini telah dihapus. Anda dapat mendaftar lagi dengan email atau nomor telepon yang sama dalam sekitar {{count}} jam.",
     "accountDeletedHours_other": "Akun ini telah dihapus. Anda dapat mendaftar lagi dengan email atau nomor telepon yang sama dalam sekitar {{count}} jam.",
     "accountDeletedDays_one": "Akun ini telah dihapus. Anda dapat mendaftar lagi dengan email atau nomor telepon yang sama dalam sekitar {{count}} hari.",
@@ -2481,6 +2516,7 @@
       "noOne": "Tidak ada yang ditemukan"
     },
     "reply": "Balas",
+    "searchInChat": "Cari di obrolan",
     "react": "Reaksi",
     "edit": "Ubah",
     "forward": "Teruskan",
@@ -2526,6 +2562,10 @@
   },
   "music": {
     "listeningCount_one": "{{count}} mendengarkan",
+    "searchStages": "Ruang audio",
+    "searchUpcoming": "Akan datang",
+    "searchRadioStations": "Stasiun Radio",
+    "searchMusic": "Musik",
     "listeningCount_other": "{{count}} mendengarkan",
     "all": "Semua",
     "tracks": "Lagu",
@@ -2599,6 +2639,13 @@
       "members_other": "{{value}} anggota"
     },
     "unavailable": "Profil tidak tersedia",
+    "articleShort": "Artikel",
+    "follow": "Ikuti",
+    "articleMinRead": "{{count}} karakter untuk membaca",
+    "articleViews": "{{views}} kali dilihat",
+    "sortBy": "Urutkan menurut",
+    "pinnedShort": "Disematkan",
+    "repostedShort": "Posting ulang",
     "viewGrid": "Tampilan kisi",
     "viewList": "Tampilan daftar",
     "viewMode": "Lihat",
@@ -2646,6 +2693,9 @@
     },
     "tabs": {
       "playlists": "Daftar Putar",
+      "live": "Siaran Langsung",
+      "images": "Gambar",
+      "posts": "Postingan",
       "dislikes": "Tidak Suka",
       "likes": "Suka",
       "articles": "Artikel"
@@ -2814,6 +2864,11 @@
       "saved": "Profil disimpan."
     },
     "tasks": {
+      "pacing": {
+        "label": "Kapan harus bertindak",
+        "now": "Segera",
+        "hours": "Lebih dari {{count}} jam"
+      },
       "privateTitle": "Agen dalam pratinjau pribadi",
       "privateBody": "Fitur ini saat ini tersedia untuk @maldoteth.",
       "title": "Berikan tugas kepada agen",
@@ -3284,6 +3339,12 @@
   },
   "governance": {
     "addMedia": "Tambahkan gambar atau video",
+    "optionPlaceholder": "Jawaban {{n}}",
+    "winner": "Pemenang",
+    "optionWinner": "Pemenang: {{option}}",
+    "optionNoWinner": "Tidak ada pemenang yang jelas",
+    "optionTapToUndo": "Ketuk jawaban Anda lagi untuk menarik suara Anda",
+    "optionPickOne": "Pilih satu jawaban",
     "badgeHoldersOnly": "Pemegang badge hanya",
     "draftSavedRetry": "Kerja draft Anda disimpan. Tekan Kirim untuk mencoba lagi.",
     "freeForBadgeHolders": "Gratis untuk pemegang badge. Kerja Anda disimpan saat Anda mengetik.",
@@ -3873,7 +3934,56 @@
     "pendingSubmitted": "{{amount}} token dikirim. Konfirmasi masih diperiksa. Jangan kirim lagi."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Tautkan token dari header grup (edit, lalu Ticker) dan setiap pembelian akan muncul di obrolan ini.",
+      "unsupported": "${{symbol}} ada di chain atau jenis pool yang belum dipantau bot pembelian. Didukung: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism, dan Avalanche (pool gaya Uniswap v2/v3).",
+      "enabled": "Posting peringatan pembelian",
+      "minUsd": "Pembelian terkecil yang diposting"
+    },
+    "automod": {
+      "saved": "Tersimpan",
+      "noAccess": "Hanya pemilik dan admin yang dapat mengubah pengaturan ini.",
+      "bannedWords": "Kata-kata yang diblokir",
+      "bannedWordsPlaceholder": "penipuan\nrug pull",
+      "saveWords": "Simpan kata",
+      "blockLinks": "Blokir tautan",
+      "repeats": "Blokir pengulangan",
+      "flood": "Anti-flood",
+      "floodMax": "Pesan {{count}}",
+      "bannedWord": "Pesan itu berisi kata yang tidak diizinkan di grup ini.",
+      "links": "Tautan tidak diizinkan di grup ini.",
+      "repeat": "Anda baru saja mengirim itu. Coba katakan sesuatu yang baru.",
+      "floodError": "Anda mengirim terlalu cepat. Tunggu {{value1}} detik dan coba lagi.",
+      "reserved": "Jenis pesan itu hanya boleh berasal dari bot grup.",
+      "saveFailed": "Tidak dapat menyimpan. Coba lagi."
+    },
+    "entry": {
+      "chip": "{{amount}} untuk bergabung",
+      "failed": "Kami belum dapat mengonfirmasi pembayaran Anda. Jika token sudah keluar dari dompet Anda, ketuk Gabung lagi dalam satu menit."
+    },
+    "holderGate": {
+      "chip": "Khusus pemegang · {{amount}}+",
+      "topHolders": "Pemegang teratas",
+      "tab": "Pemilik",
+      "cleared": "Siapa pun dapat bergabung lagi",
+      "saved": "Aturan pemegang disimpan",
+      "title": "Khusus pemegang",
+      "chain": "Rantai",
+      "dehubTokens": "Token Riftn",
+      "otherToken": "Token lain",
+      "token": "Kontrak token",
+      "reading": "Membaca token…",
+      "badAddress": "Itu bukan alamat token",
+      "minimum": "Minimum yang harus dipegang",
+      "save": "Simpan aturan pemegang",
+      "required": "Khusus pemegang: dompet Anda tidak memegang cukup token komunitas ini untuk mengobrol.",
+      "failed": "Tidak dapat membaca saldo Anda saat ini. Coba lagi sebentar lagi.",
+      "short": "Khusus pemegang: Anda memerlukan {{need}}. Anda memegang {{have}}.",
+      "saveFailed": "Tidak dapat menyimpan aturan pemegang"
+    },
     "sortTop": "Teratas",
+    "inMessages": "Di Pesan",
+    "addToMessages": "Tambahkan ke Pesan",
     "shareLink": "Bagikan tautan",
     "pinnedMore": "Lainnya",
     "showFirst": "Tampilkan pertama",
@@ -3940,6 +4050,11 @@
     "posts": "Postingan",
     "chat": {
       "intervalHour": "1 jam",
+      "imageSize": "Gambar harus kurang dari 10MB",
+      "jumpToReply": "Lompat ke pesan yang dibalas",
+      "photo": "Foto",
+      "pinsText": "Teks",
+      "pinsLinks": "Tautan",
       "intervalHours": "{{count}} jam",
       "intervalMinute": "1 menit",
       "intervalMinutes": "{{count}} menit",
@@ -4006,6 +4121,7 @@
     "showMore": "Tampilkan lebih banyak",
     "manage": {
       "rightNotHeld": "Anda tidak memiliki hak ini sendiri",
+      "tabAutoMod": "Auto-mod & bot",
       "customTitle": "Judul Khusus",
       "adminBadge": "Admin",
       "saveChanges": "Simpan perubahan",
@@ -4176,6 +4292,9 @@
     "bannedFromCommunity": "Anda dilarang dari komunitas ini",
     "newChat": {
       "newChannel": "Kanal baru",
+      "adminsOnly": "Hanya admin yang memposting di kanal ini.",
+      "groupCreated": "Grup dibuat",
+      "channelCreated": "Kanal dibuat",
       "newGroup": "Grup baru",
       "channelName": "Nama kanal",
       "groupName": "Nama grup",
@@ -6736,7 +6855,7 @@
     "triggerPhrases": "Frasa pemicu",
     "triggerPhrasesComma": "Frasa pemicu (dipisah koma)",
     "triggerPhrasesHint": "(dipisah koma, dipakai dengan /)",
-    "triggerPhrasesPlaceholder": "dehub poster, dehub social, dehub banner",
+    "triggerPhrasesPlaceholder": "riftn poster, riftn social, riftn banner",
     "hubTriggersPlaceholder": "mis. landing, headline, copywriter",
     "autoActivateHint": "Saat pesan pengguna memuat salah satunya, skill ini aktif sendiri.",
     "systemPrompt": "Prompt sistem",
@@ -7246,6 +7365,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Waktu untuk 1 menit",
+    "title": "Moderasi",
     "timeout10m": "Waktu untuk 10 menit",
     "timeout1h": "Waktu untuk 1 jam",
     "ban": "Diblokir dari siaran-siaran ini",
@@ -7728,6 +7848,7 @@
   },
   "live": {
     "chatJoined": "bergabung",
+    "liveBadge": "LANGSUNG",
     "chatSentGift": "mengirim",
     "shop": "Toko",
     "shopThisStream": "Belanja dari siaran ini",
@@ -8443,6 +8564,12 @@
   },
   "videoPlayer": {
     "volume": "Volume",
+    "seek": "Cari",
+    "play": "Putar",
+    "pause": "Jeda",
+    "unmute": "Batalkan bisu",
+    "mute": "Bisukan",
+    "restore": "Pulihkan",
     "processing": "Memproses video…",
     "processingFailed": "Pemrosesan video gagal",
     "retryHint": "Tidak ada yang perlu diunggah ulang. Kami menyimpan file Anda.",
@@ -8635,6 +8762,7 @@
   },
   "converter": {
     "seoTitle": "Konverter: impor video ke Riftn",
+    "stopped": "Berhenti",
     "seoDescription": "Tempel tautan dari YouTube, TikTok, Instagram, X dan lainnya, dan publikasikan sebagai postingan Riftn.",
     "title": "Impor video",
     "migrateAll": "Migrasikan semua",
@@ -11223,6 +11351,8 @@
     },
     "textSelection": {
       "applyBox": "Terapkan ukuran kotak teks",
+      "italic": "Miring",
+      "underline": "Garis bawah",
       "applySpacing": "Terapkan",
       "bold": "Tebal",
       "boxHint": "Ukuran kotak berdasar persentase halaman sebelum transformasi lapisan. Mengatur kedua dimensi akan mengaktifkan pengelompokan dan penyesuaian teks.",
@@ -11728,6 +11858,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Postingan ini tayang di profil Anda dan di Mengikuti, tetapi tidak akan muncul di feed Beranda. Simpan lebih banyak token Riftn untuk membuka lencana yang lebih tinggi dan jangkauan feed Beranda harian yang lebih luas.",
+    "cut": "Potong",
+    "copy": "Salin",
+    "paste": "Tempel",
+    "selectAll": "Pilih semua",
     "postCostShortfall": "Postingan ini berharga {{amount}} token dan Anda memiliki {{held}}.",
     "paymentConfirmingDescription": "Token Anda telah ditransfer. Kami akan segera menyelesaikan konfirmasi pembayaran.",
     "transferIncomplete": "Transfer token tidak berhasil. Anda akan diminta lagi sebelum posting berbayar Anda berikutnya.",
@@ -12466,6 +12600,8 @@
   },
   "dm": {
     "shareGroups": "Grup",
+    "sendMessage": "Kirim pesan",
+    "photo": "Foto",
     "shareKindChannel": "Kanal",
     "shareKindCommunity": "Komunitas",
     "reportMessage": "Laporkan pesan",
@@ -12796,7 +12932,43 @@
     "reminderLater": "Tidak sekarang"
   },
   "copy": {
+    "studio": {
+      "draw": "Gambar",
+      "cancel": "Batal",
+      "prev": "Foto sebelumnya",
+      "next": "Foto berikutnya",
+      "done": "Selesai",
+      "original": "Asli",
+      "typeHere": "Ketik di sini",
+      "straighten": "Luruskan",
+      "resetDial": "Atur ulang",
+      "text": "Teks",
+      "stickers": "Stiker",
+      "deleteLayer": "Hapus",
+      "undo": "Batalkan",
+      "mention": "Sebut",
+      "textBg": "Latar",
+      "layerHint": "Seret kata dan stiker untuk memindahkannya. Ketuk dua kali untuk mengubah kata."
+    },
+    "peoplesearch": {
+      "label": "Orang",
+      "none": "Tidak ada orang yang ditemukan"
+    },
     "9db7b5ba03bb": "Dipindahkan kembali ke Permintaan",
+    "d4b1ea5708dd": "Ringkasan",
+    "ce5655253a4c": "Masuk dengan Riftn",
+    "caac88c81c38": "Sudah dalam bahasa Anda",
+    "4b3c1e0a7d21": "Putar catatan suara",
+    "3ac575dcce24": "Unduh gambar",
+    "7a4ebea4b617": "Paus {{value1}}",
+    "f2598220db3e": "Mainkan {{value1}}",
+    "fea4b5ceffa8": "Lagu",
+    "4bf9a522a0de": "Suara video",
+    "5405fb40dded": "Lagu saja",
+    "dce6eb4447ef": "Campur",
+    "0f8fed0dc99b": "Video saja",
+    "e51c5f7d0545": "Pembaruan profil gagal",
+    "5c2e8a1f0b74": "Catatan Suara",
     "bb2be752e079": "Tidak dapat mengubah status",
     "ae6a0ffbe609": "Ditandai Dalam antrean",
     "ad389aa4c08e": "Alasan:",
@@ -15214,7 +15386,7 @@
     "546ebb8eb993": "Filter",
     "b40b3713b43d": "Buka menu",
     "99af6606ff9d": "Menu",
-    "8ee0cba52fcd": "dehub home",
+    "8ee0cba52fcd": "Riftn home",
     "d696a35bdd18": "Profil",
     "3c7e8ac23a6f": "Rayu keputusan ini",
     "ebfe8c93e18f": "Apa yang Anda pikir yang terlewat? Konteks tentang konten membantu lebih dari apa pun.",
@@ -16150,7 +16322,6 @@
     "94a05775d9f1": "JPMorgan",
     "dcd9f0047f78": "Aset Utama: Harga Saham, Komoditas & Kripto Hidup",
     "d5e22f862878": "Ikuti harga saham hidup, emas, perak, minyak, Tesla, Apple, Bitcoin, saham, komoditas, dan ribuan aset kripto di Riftn.",
-    "0ea0134b0336": "Aset Utama: Harga Saham, Komoditas & Kripto Hidup",
     "c603180499e7": "Aset Utama",
     "93c91c851e7a": "Harga",
     "03fba4e9f0e2": "Volume (24 jam)",
@@ -18387,6 +18558,11 @@
     "6e71ae3669b1": "Output tersimpan tidak tersedia"
   },
   "articles": {
+    "format": {
+      "image": "Tambah gambar",
+      "bold": "Tebal",
+      "italic": "Miring"
+    },
     "cardLabel": "Artikel · {{count}} menit dibaca",
     "readTitle": "Baca \"{{title}}\"",
     "read": "Baca artikel",
@@ -18995,6 +19171,7 @@
   },
   "chatTabs": {
     "addToTab": "Tambah ke tab",
+    "saveFailed": "Tab gagal disimpan, coba lagi",
     "newWith": "Tab baru…",
     "hide": "Sembunyikan tab",
     "edit": "Edit tab",
@@ -19054,6 +19231,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Terkunci · {{price}}",
+    "sheetPaying": "Membayar",
+    "sheetConfirming": "Mengonfirmasi",
     "lockVideo": "Kunci video",
     "lockPhoto": "Kunci foto",
     "lockCustom": "Lainnya",
@@ -19166,5 +19345,199 @@
     "notInterestedHint": "Kamu melihat lebih sedikit postingan dari orang-orang ini. Mereka tidak pernah diberi tahu.",
     "notInterestedEmpty": "Belum ada siapa pun.",
     "showAgain": "Tampilkan lagi"
+  },
+  "assistantCards": {
+    "straightAway": "Langsung",
+    "photoOnly": "Foto, tanpa teks",
+    "planOne": "Jadwalkan 1 postingan",
+    "planMany": "Rencanakan {{count}} postingan",
+    "spacingOn": "Beri jeda antara postinganku: {{gap}}",
+    "spacingOff": "Nonaktifkan Beri jeda antara postingan saya?",
+    "confirmPlan": "Rencanakan postingan",
+    "confirmSpacingOn": "Aktifkan",
+    "confirmSpacingOff": "Nonaktifkan",
+    "planWhy": "Setiap postingan menunggu di Terjadwal, tempat Anda dapat memindahkannya atau membatalkannya.",
+    "spacingWhy": "Setiap postingan yang Anda buat tanpa waktu tunggu {{gap}} setelah postingan terakhir Anda.",
+    "spacingOffWhy": "Postingan akan dipublikasikan segera setelah Anda mengirimkannya lagi.",
+    "donePlanSome": "{{count}} Terjadwal, {{failed}} tidak dapat dibuat. Lihat Terjadwal",
+    "donePlan": "{{count}} Terjadwal. Lihat Terjadwal",
+    "doneSpacingOn": "Beri jeda antara postingan saya diaktifkan",
+    "doneSpacingOff": "Beri jeda antara postingan saya dinonaktifkan"
+  },
+  "liveChat": {
+    "reply": "Balas"
+  },
+  "chatHold": {
+    "link": "Tautan",
+    "unpin": "Lepas sematan",
+    "report": "Laporkan"
+  },
+  "liveClips": {
+    "button": "Klip momen ini",
+    "failed": "Klip ini tidak dapat dibuat.",
+    "title": "Klip",
+    "posted": "Klip diposting ke Shorts",
+    "linkCopied": "Tautan disalin",
+    "copyFailed": "Tidak dapat menyalin tautan",
+    "starting": "Memulai klip Anda…",
+    "capturing": "Mengambil menit terakhir dari siaran…",
+    "rendering": "Memotong klip Anda. Ini mungkin memerlukan beberapa menit…",
+    "length": "Klip {{seconds}} detik",
+    "titlePlaceholder": "Beri judul klip Anda",
+    "titleLabel": "Judul klip",
+    "make": "Buat klip",
+    "postToShorts": "Posting ke Shorts",
+    "postedBody": "Klip Anda ada di Shorts. Bagikan agar lebih banyak orang menemukan siaran ini.",
+    "copyLink": "Salin tautan",
+    "highlightTitle": "Sorotan",
+    "post": "Postingan",
+    "review": "Tinjau",
+    "dismiss": "Tutup",
+    "browseShorts": "Jelajahi Shorts"
+  },
+  "spotify": {
+    "seek": "Cari",
+    "pause": "Jeda",
+    "play": "Mainkan",
+    "backInPost": "Putar di sini saja",
+    "popOut": "Lepas jendela",
+    "openInSpotify": "Buka di Spotify",
+    "tapToStart": "Ketuk putar di pemutar Spotify",
+    "inCorner": "Diputar di sudut",
+    "playingNow": "Bermain sekarang",
+    "loading": "Sedang memuat...",
+    "paused": "Dipaus",
+    "preview": "Pratinjau",
+    "stopAndClose": "Berhenti dan tutup"
+  },
+  "msgMenu": {
+    "edited": "diedit",
+    "today": "Hari ini"
+  },
+  "fullscreenChat": {
+    "today": "Hari ini"
+  },
+  "anyCoin": {
+    "copied": "Tersalin",
+    "back": "Kembali",
+    "sendTitle": "Kirim {{symbol}}"
+  },
+  "coinPay": {
+    "title": "Token tidak cukup",
+    "best": "Terbaik",
+    "unknownBalance": "Saldo tidak tersedia",
+    "confirmInWallet": "Konfirmasi di dompet Anda…"
+  },
+  "feedFilters": {
+    "count": "{{count}} filter aktif",
+    "show": "Tampilkan filter",
+    "collapse": "Sembunyikan filter",
+    "savePreset": "Simpan sebagai preset",
+    "clearAll": "Hapus semua filter",
+    "remove": "Hapus {{label}}",
+    "presetName": "Nama preset",
+    "save": "Simpan",
+    "clearAllShort": "Hapus semua",
+    "updatePreset": "Ganti nama preset",
+    "myPresets": "Preset saya",
+    "done": "Selesai",
+    "edit": "Ubah",
+    "deletePreset": "Hapus {{name}}",
+    "saveCurrent": "+ Simpan saat ini",
+    "groupType": "Jenis",
+    "groupDate": "Tanggal",
+    "groupSort": "Urutkan",
+    "groupAccess": "Akses"
+  },
+  "costream": {
+    "cancelRequest": "Batalkan permintaan",
+    "you": "Anda",
+    "muteMe": "Matikan mikrofon",
+    "unmuteMe": "Buka mikrofon",
+    "cameraOff": "Matikan kamera",
+    "cameraOn": "Aktifkan Kamera",
+    "leaveScreen": "Keluar",
+    "cancel": "Batal",
+    "battleMinutes": "{{count}} mnt",
+    "linkCopied": "Tautan undangan disalin",
+    "join": "Gabung",
+    "decline": "Tolak",
+    "title": "Tamu",
+    "copyLink": "Salin tautan undangan",
+    "invite": "Undang",
+    "unmute": "Batalkan bisu",
+    "mute": "Bisukan",
+    "remove": "Hapus",
+    "notNow": "Nanti saja",
+    "home": "Buka Riftn",
+    "liveNow": "Live sekarang",
+    "signInToJoin": "Hubungkan untuk bergabung"
+  },
+  "search": {
+    "close": "Tutup pencarian",
+    "open": "Cari"
+  },
+  "articleTile": {
+    "title": "Ubin artikel",
+    "cover": "Sampul",
+    "dropcap": "Huruf awal besar",
+    "saveFailed": "Tidak dapat menyimpan. Coba lagi."
+  },
+  "profileImage": {
+    "coverSaved": "Banner diperbarui",
+    "avatar": "Foto Profil",
+    "cover": "Spanduk",
+    "copied": "Gambar disalin ke clipboard",
+    "copyFailed": "Gagal menyalin gambar tersebut",
+    "change": "Ubah",
+    "paste": "Tempel",
+    "copy": "Salin",
+    "delete": "Hapus"
+  },
+  "wideVideo": {
+    "translatedFrom": "Terjemahan dari {{lang}}",
+    "translate": "Terjemahkan",
+    "comments": "Komentar",
+    "noComments": "Belum ada komentar"
+  },
+  "lyricSongs": {
+    "label": "Lirik"
+  },
+  "postSpacing": {
+    "dripChip": "{{count}} postingan, jeda {{gap}}",
+    "chipAt": "Dijeda · {{time}}",
+    "chipNow": "Dijeda · sekarang",
+    "todayAt": "hari ini pukul {{time}}",
+    "tomorrowAt": "besok pukul {{time}}",
+    "saveFailed": "Tidak dapat menyimpannya. Coba lagi.",
+    "title": "Jeda antar postingan saya",
+    "hintNext": "Setiap postingan dipublikasikan {{gap}} setelah postingan terakhir Anda. Postingan Anda berikutnya dipublikasikan {{when}}.",
+    "hintNow": "Postingan Anda berikutnya langsung dipublikasikan, lalu setiap postingan menunggu {{gap}} setelah postingan sebelumnya.",
+    "waiting": "{{count}} menunggu di Terjadwal.",
+    "dripTitle": "{{count}} foto",
+    "dripOne": "Satu postingan dengan semua {{count}}",
+    "dripEach": "Satu postingan untuk tiap foto, dijeda",
+    "onceADay": "Sekali sehari",
+    "everyHour": "Setiap jam",
+    "every": "Setiap {{gap}}",
+    "dripHint": "Yang pertama {{first}}, yang terakhir {{last}}. Masing-masing masuk ke Terjadwal, tempat Anda bisa memindahkan atau membatalkannya.",
+    "now": "sekarang",
+    "planFrom": "Jadwalkan {{count}} postingan dari {{when}}",
+    "startNow": "Mulai sekarang",
+    "dripDone": "{{count}} postingan dijadwalkan. Yang terakhir {{when}}",
+    "minutes": "{{n}} menit",
+    "oneDay": "1 hari",
+    "days": "{{n}} hari",
+    "oneHour": "1 jam",
+    "hours": "{{n}} jam"
+  },
+  "liveTiming": {
+    "startNow": "Mulai sekarang"
+  },
+  "linkTv": {
+    "openApp": "Buka Riftn",
+    "title": "Masuk di TV",
+    "signIn": "Masuk",
+    "doneTitle": "TV Anda sudah masuk"
   }
 }

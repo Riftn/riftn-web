@@ -74,7 +74,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "Videó szerkesztése"
+    "preview": {
+      "title": "Előnézet",
+      "phone": "Telefon"
+    },
+    "editVideo": "Videó szerkesztése",
+    "postOptions": "Bejegyzés opciók"
   },
   "collected": {
     "removeShown": "Vedd le a tárcádról: {{name}}",
@@ -139,6 +144,8 @@
   },
   "twoFactor": {
     "turnOn": "Bekapcsolás",
+    "stackTop": "Egy lépés még",
+    "stackAccent": "Írd be az alkalmazásod kódját.",
     "wrongCode": "Az adott kód nem egyezett. Próbáld ki a legújabb verziót az alkalmazásodban.",
     "signingInAs": "Bejelentkezés mint",
     "signIn": "Bejelentkezés",
@@ -289,7 +296,26 @@
     "tab": "Szöveg"
   },
   "comic": {
-    "showAll": "Mind a(z) {{count}} oldal megjelenítése"
+    "editor": {
+      "count": "{{count}} / {{limit}} oldal",
+      "cover": "Borítókép",
+      "caption": "Képaláírás ehhez az oldalhoz",
+      "alt": "Alternatív szöveg: mit mutat az oldal"
+    },
+    "showAll": "Mind a(z) {{count}} oldal megjelenítése",
+    "converted": "Most képregényként látszik",
+    "unconverted": "Most körhintaként látszik",
+    "convertFailed": "Nem sikerült módosítani az elrendezést",
+    "toCarousel": "Megjelenítés körhintaként",
+    "toComic": "Legyen képregény",
+    "title": "Képregény",
+    "cards": "Vissza a kártyákhoz",
+    "open": "Képregény megnyitása, {{page}}. oldal / {{total}}",
+    "page": "{{page}}. oldal",
+    "alt": "Alternatív szöveg",
+    "pages": "Oldalak",
+    "goto": "{{page}}. oldal",
+    "tab": "Képregény"
   },
   "comicBorder": {
     "title": "Keret",
@@ -662,6 +688,7 @@
   },
   "contentWarning": {
     "label": "Tartalmi figyelmeztetés",
+    "view": "Lásd a posztot.",
     "placeholder": "Írd ide a figyelmeztetést",
     "add": "Tartalmi figyelmeztetés hozzáadása",
     "remove": "Tartalmi figyelmeztetés eltávolítása",
@@ -1579,6 +1606,12 @@
   },
   "common": {
     "play": "Lejátszás",
+    "more": "Több",
+    "expand": "Kibontás",
+    "seeAll": "Összes megtekintése",
+    "pause": "Szüneteltetés",
+    "optional": "Opcionális",
+    "saving": "Mentés…",
     "copy": "Másolás",
     "confirm": "Megerősítés",
     "mute": "Némítás",
@@ -1708,6 +1741,7 @@
   },
   "filters": {
     "sort": "Rendezés",
+    "audio": "Hang",
     "category": "Kategória",
     "searchCategories": "Kategóriák keresése...",
     "noMatches": "Nincs találat",
@@ -2077,6 +2111,7 @@
   },
   "notifications": {
     "title": "Értesítések",
+    "drawerClose": "Értesítések bezárása",
     "markAllRead": "Összes olvasottnak jelölése",
     "groupNew": "Új",
     "groupToday": "Ma",
@@ -2286,7 +2321,6 @@
     "datePosted": "Közzététel dátuma",
     "engagement": "Részvétel",
     "follow": "Követés",
-    "loginDescription": "Jelentkezzen be a bejegyzések, alkotók és közösség felfedezéséhez.",
     "noResults": "Nincs találat",
     "searchHistory": "Keresési előzmények",
     "clearHistory": "Előzmények törlése",
@@ -2424,6 +2458,7 @@
   },
   "auth": {
     "accountDeleted": "Ezt a fiókot törölték. Új fiókként újra regisztrálhatsz.",
+    "signIn": "Bejelentkezés",
     "accountDeletedHours_one": "Ezt a fiókot törölték. Körülbelül {{count}} óra múlva regisztrálhatsz újra ugyanazzal az e-mail-címmel vagy telefonszámmal.",
     "accountDeletedHours_other": "Ezt a fiókot törölték. Körülbelül {{count}} óra múlva regisztrálhatsz újra ugyanazzal az e-mail-címmel vagy telefonszámmal.",
     "accountDeletedDays_one": "Ezt a fiókot törölték. Körülbelül {{count}} nap múlva regisztrálhatsz újra ugyanazzal az e-mail-címmel vagy telefonszámmal.",
@@ -2443,6 +2478,7 @@
       "noOne": "Nincs találat"
     },
     "reply": "Válasz",
+    "searchInChat": "Keresés a csevegésben",
     "react": "Reagálás",
     "edit": "Szerkesztés",
     "forward": "Továbbítás",
@@ -2488,6 +2524,11 @@
   },
   "music": {
     "listeningCount_one": "{{count}} odafigyelés",
+    "searchStages": "Hangszobák",
+    "searchUpcoming": "Közelgő",
+    "searchRadioStations": "Rádióállomások",
+    "searchRadio": "Rádió",
+    "searchMusic": "Zene",
     "listeningCount_other": "{{count}} odafigyelés",
     "all": "Összes",
     "tracks": "Számok",
@@ -2561,6 +2602,13 @@
       "members_other": "{{value}} tag"
     },
     "unavailable": "A profil nem érhető el",
+    "articleShort": "Cikk",
+    "follow": "Követés",
+    "articleMinRead": "{{count}} perc olvasás",
+    "articleViews": "{{views}} megtekintés",
+    "sortBy": "Rendezés",
+    "pinnedShort": "Kitűzve",
+    "repostedShort": "Újbóli közzététel",
     "viewGrid": "Rácsnézet",
     "viewList": "Lista nézet",
     "viewMode": "Megtekintés",
@@ -2608,6 +2656,10 @@
     },
     "tabs": {
       "playlists": "Játéklisták",
+      "videos": "Videó",
+      "live": "Élő",
+      "images": "Kép",
+      "posts": "Bejegyzés",
       "dislikes": "Nemtetszések",
       "likes": "Kedvelések",
       "articles": "Cikkek"
@@ -2776,6 +2828,11 @@
       "saved": "Profil mentve."
     },
     "tasks": {
+      "pacing": {
+        "label": "Mikor kell cselekedni?",
+        "now": "Azonnal",
+        "hours": "{{count}} órán túl"
+      },
       "privateTitle": "Az ügynökök privát előnézetben vannak",
       "privateBody": "Ez a funkció jelenleg @maldoteth-nél érhető el.",
       "title": "Adj egy ügynöknek feladatot",
@@ -3246,6 +3303,12 @@
   },
   "governance": {
     "addMedia": "Hozzon hozzá képet vagy videót",
+    "optionPlaceholder": "{{n}}. válasz",
+    "winner": "Győztes",
+    "optionWinner": "Nyertes: {{option}}",
+    "optionNoWinner": "Nincs egyértelmű nyertes",
+    "optionTapToUndo": "Koppints újra a válaszodra a szavazatod visszavonásához",
+    "optionPickOne": "Válassz egy választ",
     "badgeHoldersOnly": "Érdemjelesek csak",
     "draftSavedRetry": "A vázlata mentődik — nyomja meg a Submit gombot újrapróbáláshoz.",
     "freeForBadgeHolders": "Ingyenes az érdemjeleseknek. A vázlata mentődik, ahogy ír.",
@@ -3832,7 +3895,58 @@
     "pendingSubmitted": "{{amount}} token elküldve. A megerősítés még ellenőrzés alatt áll. Ne küldje el újra."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Kapcsolj hozzá egy tokent a csoport fejlécéből (szerkesztés, majd Ticker), és minden vétel megjelenik ebben a csevegésben.",
+      "unsupported": "A(z) ${{symbol}} olyan láncon vagy pooltípuson van, amelyet a vételi bot még nem figyel. Támogatott: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism és Avalanche (Uniswap v2/v3-stílusú poolok).",
+      "enabled": "Vételi riasztások posztolása",
+      "minUsd": "Legkisebb posztolandó vétel"
+    },
+    "automod": {
+      "saved": "Mentve",
+      "noAccess": "Ezeket a beállításokat csak a tulajdonos és az adminok módosíthatják.",
+      "title": "Automod",
+      "bannedWords": "Betiltott szavak",
+      "bannedWordsPlaceholder": "átverés\nrug pull",
+      "saveWords": "Szavak mentése",
+      "blockLinks": "Linkek tiltása",
+      "repeats": "Ismétlések tiltása",
+      "flood": "Floodvédelem",
+      "floodMax": "{{count}} üzenetek",
+      "bannedWord": "Ebben az üzenetben olyan szó van, amelyet ez a csoport nem enged.",
+      "links": "Ebben a csoportban nem engedélyezettek a linkek.",
+      "repeat": "Ezt az előbb küldted el. Próbálj valami újat mondani.",
+      "floodError": "Túl gyorsan küldesz. Várj {{value1}} másodpercet, és próbáld újra.",
+      "reserved": "Ilyen üzenet csak a csoport botjaitól jöhet.",
+      "saveFailed": "Nem sikerült menteni. Próbáld újra."
+    },
+    "entry": {
+      "chip": "Csatlakozás: {{amount}}",
+      "failed": "Még nem tudtuk megerősíteni a fizetésedet. Ha a tokenek elhagyták a pénztárcádat, egy perc múlva koppints újra a Csatlakozás gombra."
+    },
+    "holderGate": {
+      "chip": "Csak birtokosoknak · {{amount}}+",
+      "topHolders": "Top birtokosok",
+      "tab": "Tartók",
+      "cleared": "Újra bárki csatlakozhat",
+      "saved": "Birtokosi szabály mentve",
+      "title": "Csak birtokosoknak",
+      "chain": "Lánc",
+      "which": "Jelek",
+      "dehubTokens": "Riftn tokenek",
+      "otherToken": "Másik token",
+      "token": "Token szerződés",
+      "reading": "Token beolvasása…",
+      "badAddress": "Ez nem tokencím",
+      "minimum": "Minimális birtoklás",
+      "save": "Birtokosi szabály mentése",
+      "required": "Csak birtokosoknak: a pénztárcádban nincs elég a közösség tokenjéből a csevegéshez.",
+      "failed": "Most nem sikerült beolvasni az egyenlegedet. Próbáld újra egy pillanat múlva.",
+      "short": "Csak birtokosoknak: {{need}} kell. Neked {{have}} van.",
+      "saveFailed": "Nem sikerült menteni a birtokosi szabályt"
+    },
     "sortTop": "Legjobb",
+    "inMessages": "Az Üzenetekben",
+    "addToMessages": "Hozzáadás az Üzenetekhez",
     "shareLink": "Link megosztása",
     "pinnedMore": "Több",
     "showFirst": "Megjelenítés elsőként",
@@ -3898,6 +4012,12 @@
     "posts": "Bejegyzések",
     "chat": {
       "intervalHour": "1 óra",
+      "imageSize": "A kép mérete max. 10MB lehet",
+      "jumpToReply": "Ugrás a megválaszolt üzenetre",
+      "photo": "Fotó",
+      "pinsText": "Szöveg",
+      "pinsMedia": "Média",
+      "pinsLinks": "Linkek",
       "intervalHours": "{{count}} óra",
       "intervalMinute": "1 perc",
       "intervalMinutes": "{{count}} perc",
@@ -3964,6 +4084,7 @@
     "showMore": "További mutatása",
     "manage": {
       "rightNotHeld": "Nem rendelkezel ezzel a joggal önmagadnál",
+      "tabAutoMod": "Automod és botok",
       "customTitle": "Egyéni címke",
       "adminBadge": "Rendszergazda",
       "saveChanges": "Mentés",
@@ -4134,6 +4255,9 @@
     "bannedFromCommunity": "Tilaltak vagy ebben a közösségben",
     "newChat": {
       "newChannel": "Új csatorna",
+      "adminsOnly": "Ebben a csatornában csak adminok posztolnak.",
+      "groupCreated": "Csoport létrehozva",
+      "channelCreated": "Csatorna létrehozva",
       "newGroup": "Új csoport",
       "channelName": "Csatorna neve",
       "groupName": "Csoport neve",
@@ -6690,7 +6814,7 @@
     "triggerPhrases": "Trigger kifejezések",
     "triggerPhrasesComma": "Trigger kifejezések (vesszővel elválasztva)",
     "triggerPhrasesHint": "(vesszővel elválasztva, a / karakterrel használva)",
-    "triggerPhrasesPlaceholder": "dehub plakát, dehub közösségi, dehub banner",
+    "triggerPhrasesPlaceholder": "riftn plakát, riftn közösségi, riftn banner",
     "hubTriggersPlaceholder": "pl. leszállás, fejléc, copywriter",
     "autoActivateHint": "Amikor a felhasználó üzenetei tartalmazzák az egyiket, ez a készség automatikusan aktiválódik.",
     "systemPrompt": "Rendszerkérdés",
@@ -7197,6 +7321,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Időtúllépés 1 percre",
+    "title": "Moderál",
     "timeout10m": "Időtúllépés 10 percre",
     "timeout1h": "Időtúllépés 1 órára",
     "ban": "Kitiltás ezekből az adatfolyamokból",
@@ -7678,6 +7803,7 @@
   },
   "live": {
     "chatJoined": "csatlakozott",
+    "liveBadge": "ÉLŐBEN",
     "chatSentGift": "küldött",
     "shop": "Vásárlás",
     "shopThisStream": "Adatfolyam vásárlása",
@@ -8393,6 +8519,12 @@
   },
   "videoPlayer": {
     "volume": "Hangerő",
+    "seek": "Keresés",
+    "play": "Lejátszás",
+    "pause": "Szüneteltetés",
+    "unmute": "Némítás feloldása",
+    "mute": "Némítás",
+    "restore": "Visszaállítás",
     "processing": "Videó feldolgozása folyamatban...",
     "processingFailed": "A videó feldolgozása nem sikerült",
     "retryHint": "Nincs mit újra feltölteni — megőrizzük a fájlodat.",
@@ -8585,6 +8717,7 @@
   },
   "converter": {
     "seoTitle": "Konverter: videó importálása a Riftnra",
+    "stopped": "Leállítva",
     "seoDescription": "Illessz be egy linket a YouTube-ról, TikTokról, Instagramról, X-ről és még sok másról, majd tedd közzé Riftn-posztként.",
     "title": "Videó importálása",
     "migrateAll": "Összes migrálása",
@@ -11166,6 +11299,8 @@
     },
     "textSelection": {
       "applyBox": "Szövegmező méretének alkalmazása",
+      "italic": "Dőlt",
+      "underline": "Aláhúzott",
       "applySpacing": "Alkalmaz",
       "bold": "Félkövér",
       "boxHint": "A doboz méretei az oldal százalékos értékei a réteg átalakítása előtt. Mindkét méret alkalmazása bekapcsolja a csomagolást és a szövegillesztést.",
@@ -11670,6 +11805,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Ez a bejegyzés élőben látható a profilodon és a Követett oldalon, de nem fog megjelenni a Főoldalon. Tarts több Riftn tokent, hogy magasabb kitűzőket és nagyobb napi elérést érj el a Főoldalon.",
+    "cut": "Kivágás",
+    "copy": "Másolás",
+    "paste": "Beillesztés",
+    "selectAll": "Összes kijelölése",
     "postCostShortfall": "Ez a bejegyzés {{amount}} tokenbe kerül, és neked {{held}} van.",
     "paymentConfirmingDescription": "A tokenjeid át lettek utalva. Hamarosan befejezzük a fizetés megerősítését.",
     "transferIncomplete": "A token átutalás nem sikerült. A következő fizetős posztod előtt újra kérni fogjuk.",
@@ -12408,6 +12547,8 @@
   },
   "dm": {
     "shareGroups": "Csoportok",
+    "sendMessage": "Üzenet küldése",
+    "photo": "Fotó",
     "shareKindChannel": "Csatorna",
     "shareKindCommunity": "Közösség",
     "reportMessage": "Üzenet jelentése",
@@ -12739,7 +12880,42 @@
     "reminderLater": "Most nem"
   },
   "copy": {
+    "studio": {
+      "draw": "Rajzolás",
+      "cancel": "Mégse",
+      "prev": "Előző fotó",
+      "next": "Következő fotó",
+      "done": "Kész",
+      "original": "Eredeti",
+      "typeHere": "Írj ide",
+      "straighten": "Kiegyenesítés",
+      "resetDial": "Visszaállítás",
+      "text": "Szöveg",
+      "stickers": "Matricák",
+      "deleteLayer": "Törlés",
+      "undo": "Visszavonás",
+      "mention": "Említés",
+      "textBg": "Háttér",
+      "layerHint": "Húzd a szavakat és matricákat a mozgatásukhoz. Koppints kétszer a szöveg módosításához."
+    },
+    "peoplesearch": {
+      "label": "Emberek",
+      "none": "Nem találhatók személyek"
+    },
     "9db7b5ba03bb": "Visszahelyezve a Kérelmek közé",
+    "d4b1ea5708dd": "Áttekintés",
+    "ce5655253a4c": "Bejelentkezés Riftnbal",
+    "caac88c81c38": "Már a nyelvén van",
+    "4b3c1e0a7d21": "Hangjegyzet lejátszása",
+    "3ac575dcce24": "Kép letöltése",
+    "7a4ebea4b617": "Pálya {{value1}}",
+    "f2598220db3e": "Játssza le {{value1}}",
+    "fea4b5ceffa8": "Dal",
+    "4bf9a522a0de": "Videó hangja",
+    "5405fb40dded": "Csak dal",
+    "0f8fed0dc99b": "Csak videó",
+    "e51c5f7d0545": "A profil frissítése sikertelen volt",
+    "5c2e8a1f0b74": "Hangüzenetek",
     "bb2be752e079": "Nem sikerült módosítani az állapotot",
     "ae6a0ffbe609": "Sorban állóként jelölve",
     "ad389aa4c08e": "Miért:",
@@ -18307,6 +18483,11 @@
     "6e71ae3669b1": "A mentett kimenet nem érhető el"
   },
   "articles": {
+    "format": {
+      "image": "Hozzáadás",
+      "bold": "Félkövér",
+      "italic": "Dölt"
+    },
     "cardLabel": "Cikk · {{count}} perc olvasás",
     "readTitle": "Olvasd el a \"{{title}}\"-ot",
     "read": "Olvasd el a cikket",
@@ -18915,6 +19096,7 @@
   },
   "chatTabs": {
     "addToTab": "Hozzáadás a laphoz",
+    "saveFailed": "Nem sikerült menteni a lapjaidat, próbáld újra",
     "newWith": "Új lap…",
     "hide": "Lap elrejtése",
     "edit": "Lapok szerkesztése",
@@ -18970,6 +19152,9 @@
     "neverLink": "A Riftn csapata soha nem küld neked üzenetben linket a profilod vagy pénztárcád javításához. Ne nyiss meg linkeket, ne csatlakoztasd a pénztárcádat, és ne írj alá semmit. Tiltsd le és jelentsd ezt a fiókot."
   },
   "post": {
+    "media": {
+      "editVideo": "Videó szerkesztése"
+    },
     "destruct": {
       "offBody": "A bejegyzés fent marad.",
       "onBody": "A bejegyzés {{value1}} után törli magát a közzétételt követően."
@@ -18977,6 +19162,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Zárolva · {{price}}",
+    "sheetPaying": "Kifizetés alatt",
+    "sheetConfirming": "Megerősítés",
     "lockVideo": "Videó zárolása",
     "lockPhoto": "Fotó zárolása",
     "lockCustom": "Egyéb",
@@ -19089,5 +19276,200 @@
     "notInterestedHint": "Kevesebb bejegyzést látsz ezektől az emberektől. Ők erről soha nem értesülnek.",
     "notInterestedEmpty": "Még nincs itt senki.",
     "showAgain": "Újra mutasd"
+  },
+  "assistantCards": {
+    "straightAway": "Azonnal",
+    "photoOnly": "Fotó, szöveg nélkül",
+    "planOne": "1 bejegyzés ütemezése",
+    "planMany": "{{count}} bejegyzés megtervezése",
+    "spacingOn": "Bejegyzéseim időköze: {{gap}}",
+    "spacingOff": "Kikapcsolod a bejegyzéseim időközét?",
+    "confirmPlan": "Tervezd meg őket",
+    "confirmSpacingOn": "Bekapcsolás",
+    "confirmSpacingOff": "Kikapcsolás",
+    "planWhy": "Mindegyik a Tervezett mappába kerül, ahol áthelyezheted vagy lemondhatod.",
+    "spacingWhy": "Minden időpont nélkül közzétett bejegyzésed az utolsó után {{gap}} múlva jelenik meg.",
+    "spacingOffWhy": "A bejegyzések azonnal megjelennek, amint újra elküldöd őket.",
+    "donePlanSome": "{{count}} tervezett bejegyzés, {{failed}} nem készült el. Lásd: Tervezett",
+    "donePlan": "{{count}} tervezett bejegyzés. Lásd: Tervezett",
+    "doneSpacingOn": "A bejegyzéseim időköze be van kapcsolva",
+    "doneSpacingOff": "A bejegyzéseim időköze ki van kapcsolva"
+  },
+  "liveChat": {
+    "reply": "Válasz"
+  },
+  "chatHold": {
+    "link": "Hivatkozás",
+    "unpin": "Kitűzés megszüntetése",
+    "report": "Jelentés"
+  },
+  "liveClips": {
+    "button": "Pillanat kivágása",
+    "failed": "Ezt a klipet nem sikerült elkészíteni.",
+    "title": "Klip",
+    "posted": "Klip közzétéve a Shortsban",
+    "linkCopied": "Hivatkozás másolva",
+    "copyFailed": "Nem sikerült a link másolása",
+    "starting": "A klip indítása…",
+    "capturing": "Az adás utolsó percének rögzítése…",
+    "rendering": "A klip vágása. Ez néhány percig is eltarthat…",
+    "length": "{{seconds}} mp-es klip",
+    "titlePlaceholder": "Adj címet a klipednek",
+    "titleLabel": "Klip címe",
+    "make": "Klip készítése",
+    "postToShorts": "Közzététel a Shortsban",
+    "postedBody": "A klipped a Shortsban van. Oszd meg, hogy többen megtalálják az adást.",
+    "copyLink": "Hivatkozás másolása",
+    "highlightTitle": "Kiemelés",
+    "post": "Bejegyzés",
+    "review": "Felülvizsgálat",
+    "dismiss": "Elvetés",
+    "browseShorts": "Shortsok böngészése"
+  },
+  "spotify": {
+    "seek": "Keresés",
+    "pause": "Szüneteltetés",
+    "play": "Játék",
+    "backInPost": "Lejátszás inkább itt",
+    "popOut": "Kiugratás",
+    "openInSpotify": "Megnyitás Spotify-ban",
+    "tapToStart": "Koppints a lejátszásra a Spotify lejátszóban",
+    "inCorner": "Lejátszás a sarokban",
+    "playingNow": "Lejátszás most",
+    "loading": "Betöltés…",
+    "paused": "Szüneteltetve",
+    "preview": "Előnézet",
+    "stopAndClose": "Leállítás és bezárás"
+  },
+  "msgMenu": {
+    "edited": "szerkesztve",
+    "today": "Ma"
+  },
+  "fullscreenChat": {
+    "today": "Ma"
+  },
+  "anyCoin": {
+    "copied": "Másolva",
+    "back": "Vissza",
+    "sendTitle": "{{symbol}} küldése"
+  },
+  "coinPay": {
+    "title": "Nincs elég token",
+    "best": "Legjobb",
+    "unknownBalance": "Az egyenleg nem elérhető",
+    "confirmInWallet": "Megerősítés a pénztárcádban…"
+  },
+  "feedFilters": {
+    "count": "{{count}} szűrő bekapcsolva",
+    "show": "Szűrők megjelenítése",
+    "collapse": "Szűrők elrejtése",
+    "savePreset": "Mentés beállításkészletként",
+    "clearAll": "Összes szűrő törlése",
+    "remove": "{{label}} eltávolítása",
+    "presetName": "Beállításkészlet neve",
+    "save": "Mentés",
+    "clearAllShort": "Összes törlése",
+    "updatePreset": "Beállításkészlet átnevezése",
+    "myPresets": "Saját beállításaim",
+    "done": "Kész",
+    "edit": "Szerkesztés",
+    "deletePreset": "{{name}} törlése",
+    "saveCurrent": "+ Jelenlegi mentése",
+    "groupType": "Típus",
+    "groupTag": "Címke",
+    "groupDate": "Dátum",
+    "groupSort": "Rendezés",
+    "groupAccess": "Hozzáférés"
+  },
+  "costream": {
+    "cancelRequest": "Kérelem visszavonása",
+    "you": "Te",
+    "muteMe": "Mikrofon elnémítása",
+    "unmuteMe": "Mikrofon némításának feloldása",
+    "cameraOff": "Kamera kikapcsolása",
+    "cameraOn": "Kamera bekapcsolása",
+    "leaveScreen": "Kilépés",
+    "cancel": "Mégse",
+    "battleMinutes": "{{count}} perc",
+    "linkCopied": "Meghívó link másolva",
+    "join": "Csatlakozás",
+    "decline": "Elutasítás",
+    "title": "Vendégek",
+    "copyLink": "Meghívási link másolása",
+    "invite": "Meghívás",
+    "unmute": "Némítás feloldása",
+    "mute": "Némítás",
+    "remove": "Eltávolítás",
+    "notNow": "Most nem",
+    "home": "Menj a Riftn-ra",
+    "liveNow": "Élőben most",
+    "signInToJoin": "Csatlakozzon a csatlakozáshoz"
+  },
+  "search": {
+    "close": "Zárt a keresés",
+    "open": "Keresés"
+  },
+  "articleTile": {
+    "title": "Cikkcsempék",
+    "cover": "Borítókép",
+    "dropcap": "Iniciálé",
+    "saveFailed": "Nem sikerült menteni. Próbáld újra."
+  },
+  "profileImage": {
+    "coverSaved": "Borítókép frissítve",
+    "avatar": "Profilkép",
+    "cover": "Bannerek",
+    "copied": "Kép másolva",
+    "copyFailed": "Nem sikerült másolni ezt a képet",
+    "change": "Módosítás",
+    "paste": "Beillesztés",
+    "copy": "Másolás",
+    "delete": "Törlés"
+  },
+  "wideVideo": {
+    "translatedFrom": "Fordítva {{lang}}",
+    "translate": "Fordítás",
+    "comments": "Hozzászólások",
+    "noComments": "Még nincsenek hozzászólások"
+  },
+  "lyricSongs": {
+    "label": "Dalszöveg"
+  },
+  "postSpacing": {
+    "dripChip": "{{count}} bejegyzés, {{gap}} időközönként",
+    "chipAt": "Időközönként · {{time}}",
+    "chipNow": "Időközönként · most",
+    "todayAt": "ma ekkor: {{time}}",
+    "tomorrowAt": "holnap ekkor: {{time}}",
+    "saveFailed": "Nem sikerült menteni. Próbáld újra.",
+    "title": "Bejegyzéseim ütemezése",
+    "hintNext": "Minden bejegyzés {{gap}} múlva jelenik meg az előző után. A következő bejegyzésed ekkor jelenik meg: {{when}}.",
+    "hintNow": "A következő bejegyzésed azonnal megjelenik, utána pedig mindegyik az előző után {{gap}} múlva.",
+    "waiting": "{{count}} várakozik az Ütemezett bejegyzések között.",
+    "dripTitle": "{{count}} fotó",
+    "dripOne": "Egy bejegyzés mind a(z) {{count}} fotóval",
+    "dripEach": "Külön bejegyzésenként, időközökkel",
+    "onceADay": "Naponta egyszer",
+    "everyHour": "Óránként",
+    "every": "Minden {{gap}}",
+    "dripHint": "Az első ekkor: {{first}}, az utolsó ekkor: {{last}}. Mindegyik bekerül az Ütemezett bejegyzések közé, ahol áthelyezheted vagy lemondhatod.",
+    "now": "most",
+    "planFrom": "{{count}} bejegyzés ütemezése ettől: {{when}}",
+    "startNow": "Kezdés most",
+    "dripDone": "{{count}} bejegyzés ütemezve. Az utolsó ekkor: {{when}}",
+    "minutes": "{{n}} perc",
+    "oneDay": "1 nap",
+    "days": "{{n}} nap",
+    "oneHour": "1 óra",
+    "hours": "{{n}} óra"
+  },
+  "liveTiming": {
+    "startNow": "Indítás most"
+  },
+  "linkTv": {
+    "openApp": "Nyissa meg a Riftnot",
+    "title": "Bejelentkezés tévén",
+    "signIn": "Bejelentkezés",
+    "doneTitle": "A TV be van jelentkezve"
   }
 }

@@ -75,7 +75,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "Rediģēt video"
+    "preview": {
+      "title": "Priekšskatījums",
+      "phone": "Telefons"
+    },
+    "editVideo": "Rediģēt video",
+    "postOptions": "Postu iespējas"
   },
   "collected": {
     "removeShown": "Izņemiet {{name}} no maka",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "wrongCode": "Tas kods neatbilst. Mēģini jaunāko versiju savā lietotnē.",
+    "stackTop": "Vēl viens solis",
+    "stackAccent": "Ievadiet sava lietotnes kodu.",
     "trustDevice": "Neuzdodiet vēlreiz uz šī ierīces 30 dienas",
     "useBackupShort": "Izmantojiet rezerves kodu",
     "lostEverything": "Zaudējis mobilā telefonu un rezervkopiju kodus? Saistīties ar atbalstu.",
@@ -283,7 +290,26 @@
     "tab": "Teksts"
   },
   "comic": {
-    "showAll": "Rādīt visas {{count}} lapas"
+    "editor": {
+      "count": "{{count}} no {{limit}} lapām",
+      "cover": "Virsraksts",
+      "caption": "Uzraksts šai lapai",
+      "alt": "Alternatīvais teksts: ko lapa parāda"
+    },
+    "showAll": "Rādīt visas {{count}} lapas",
+    "converted": "Tagad rāda kā komiksu",
+    "unconverted": "Tagad rāda kā karuseli",
+    "convertFailed": "Neizdevās mainīt izkārtojumu",
+    "toCarousel": "Rādīt kā karuseli",
+    "toComic": "Pārvērst komiksā",
+    "title": "Komiks",
+    "cards": "Atpakaļ kartēm",
+    "open": "Atvērt komiksu, lapa {{page}} no {{total}}",
+    "page": "Lapa {{page}}",
+    "alt": "Alternatīvais teksts",
+    "pages": "Lapas",
+    "goto": "Lapa {{page}}",
+    "tab": "Komiks"
   },
   "comicBorder": {
     "title": "Apmale",
@@ -656,6 +682,7 @@
   },
   "contentWarning": {
     "label": "Satura brīdinājums",
+    "view": "Skatīt ziņu",
     "placeholder": "Uzrakstiet savu brīdinājumu šeit",
     "add": "Pievienot satura brīdinājumu",
     "remove": "Noņemt satura brīdinājumu",
@@ -1573,6 +1600,12 @@
   },
   "common": {
     "play": "Atskaņot",
+    "more": "Vairāk",
+    "expand": "Izvērst",
+    "seeAll": "Skatīt visu",
+    "pause": "Pauze",
+    "optional": "Pēc izvēles",
+    "saving": "Saglabāšana…",
     "copy": "Kopēt",
     "confirm": "Apstiprināt",
     "mute": "Izslēgt skaņu",
@@ -2055,6 +2088,7 @@
     "loginDescription": "Piesakieties, lai skatītu un pārvaldītu saglabātās grāmatzīmes.",
     "playlist": {
       "makePublic": "Publisks atskaņošanas saraksts",
+      "saveFailed": "Audio publicēts. Izmanto ieraksta opciju “Saglabāt”, lai pievienotu to atskaņošanas sarakstam.",
       "makePublicHint": "Šo mapi ikviens var redzēt jūsu profilā.",
       "publicBadge": "Publisks",
       "copyLink": "Kopēt atskaņošanas saraksta saiti",
@@ -2071,6 +2105,7 @@
   },
   "notifications": {
     "title": "Paziņojumi",
+    "drawerClose": "Aizvērt ziņojumus",
     "markAllRead": "Atzīmēt visus kā lasītus",
     "groupNew": "Jauni",
     "groupToday": "Šodien",
@@ -2418,6 +2453,7 @@
   },
   "auth": {
     "accountDeleted": "Šis konts tika dzēsts. Varat atkal reģistrēties kā jauns konts.",
+    "signIn": "Pierakstīties",
     "accountDeletedHours_one": "Šis konts tika dzēsts. Ar to pašu e-pastu vai tālruni varēsiet atkal reģistrēties pēc aptuveni {{count}} stundas.",
     "accountDeletedHours_other": "Šis konts tika dzēsts. Ar to pašu e-pastu vai tālruni varēsiet atkal reģistrēties pēc aptuveni {{count}} stundām.",
     "accountDeletedDays_one": "Šis konts tika dzēsts. Ar to pašu e-pastu vai tālruni varēsiet atkal reģistrēties pēc aptuveni {{count}} dienas.",
@@ -2437,6 +2473,7 @@
       "noOne": "Neviens nav atrasts"
     },
     "reply": "Atbildēt",
+    "searchInChat": "Meklēt tērzēšanā",
     "react": "Reaģēt",
     "edit": "Rediģēt",
     "forward": "Pārsūtīt",
@@ -2482,6 +2519,10 @@
   },
   "music": {
     "listeningCount_one": "{{count}} klausīšanās",
+    "searchStages": "Audio istabas",
+    "searchUpcoming": "Gaidāmie",
+    "searchRadioStations": "Radiostacijas",
+    "searchMusic": "Mūzika",
     "listeningCount_other": "{{count}} klausīšanās",
     "all": "Visas",
     "tracks": "Ieraksti",
@@ -2555,6 +2596,13 @@
       "members_other": "{{value}} dalībnieki"
     },
     "unavailable": "Profils nav pieejams",
+    "articleShort": "Raksts",
+    "follow": "Sekot",
+    "articleMinRead": "{{count}} min lasīšanas laiks",
+    "articleViews": "{{views}} skatījumi",
+    "sortBy": "Kārtot pēc",
+    "pinnedShort": "Piesprausts",
+    "repostedShort": "Pārpublicēt",
     "viewGrid": "Režģa skats",
     "viewList": "Saraksta skats",
     "viewMode": "Skatīt",
@@ -2602,6 +2650,9 @@
     },
     "tabs": {
       "playlists": "Repertuāri",
+      "live": "Tiešraide",
+      "images": "Attēls",
+      "posts": "Ieraksts",
       "dislikes": "Nepatikas",
       "likes": "Patīk",
       "articles": "Raksti"
@@ -2770,6 +2821,11 @@
       "saved": "Profils saglabāts."
     },
     "tasks": {
+      "pacing": {
+        "label": "Kad rīkoties",
+        "now": "Nekavējoties",
+        "hours": "Vairāk par {{count}} stundām"
+      },
       "privateTitle": "Aģenti ir privatās pārskatījumā",
       "privateBody": "Šī funkcija ir šobrīd pieejama tikai @maldoteth.",
       "title": "Uzdodiet aģentam uzdevumu",
@@ -3240,6 +3296,11 @@
   },
   "governance": {
     "addMedia": "Pievienot attēlu vai video",
+    "winner": "Uzvarētājs",
+    "optionWinner": "Uzvarētājs: {{option}}",
+    "optionNoWinner": "Nav skaidra uzvarētāja",
+    "optionTapToUndo": "Pieskarieties savai atbildei vēlreiz, lai atsauktu balsi",
+    "optionPickOne": "Izvēlieties vienu atbildi",
     "badgeHoldersOnly": "Zīmju ieguvēji tikai",
     "draftSavedRetry": "Melnraksts ir saglabāts — nospiediet Iesniegt, lai mēģinātu vēlreiz.",
     "freeForBadgeHolders": "Brīvprātīgi zīmju ieguvēji. Izrakstījums glabājas, kad rakstīte.",
@@ -3827,7 +3888,58 @@
     "pendingSubmitted": "{{amount}} žetoni iesniegti. Apstiprināšana vēl tiek pārbaudīta. Nesūtiet to vēlreiz."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Piesaistiet žetonu grupas galvenē (rediģēt, pēc tam Tikeris), un katrs pirkums parādīsies šajā tērzēšanā.",
+      "unsupported": "${{symbol}} ir ķēdē vai pūla tipā, ko pirkumu bots vēl neuzrauga. Atbalstīti: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism un Avalanche (Uniswap v2/v3 tipa pūli).",
+      "enabled": "Publicēt pirkumu brīdinājumus",
+      "minUsd": "Mazākais publicējamais pirkums"
+    },
+    "automod": {
+      "saved": "Saglabāts",
+      "noAccess": "Šos iestatījumus var mainīt tikai īpašnieks un administratori.",
+      "title": "Auto-moderēšana",
+      "bannedWords": "Aizliegti vārdi",
+      "bannedWordsPlaceholder": "krāpniecība\nrug pull",
+      "saveWords": "Saglabāt vārdus",
+      "blockLinks": "Bloķēt saites",
+      "repeats": "Bloķēt atkārtojumus",
+      "flood": "Pretplūdu aizsardzība",
+      "floodMax": "{{count}} ziņojumi",
+      "bannedWord": "Šajā ziņā ir vārds, ko šī grupa neatļauj.",
+      "links": "Šajā grupā saites nav atļautas.",
+      "repeat": "Jūs to tikko nosūtījāt. Pamēģiniet pateikt kaut ko jaunu.",
+      "floodError": "Jūs sūtāt pārāk ātri. Pagaidiet {{value1}} s un mēģiniet vēlreiz.",
+      "reserved": "Šāda veida ziņas var nākt tikai no grupas botiem.",
+      "saveFailed": "Neizdevās saglabāt. Mēģiniet vēlreiz."
+    },
+    "entry": {
+      "chip": "{{amount}}, lai pievienotos",
+      "failed": "Mēs vēl nevarējām apstiprināt jūsu maksājumu. Ja žetoni ir atstājuši jūsu maku, pēc minūtes vēlreiz pieskarieties Pievienoties."
+    },
+    "holderGate": {
+      "chip": "Tikai turētājiem · {{amount}}+",
+      "topHolders": "Top turētāji",
+      "tab": "Turētāji",
+      "cleared": "Ikviens atkal var pievienoties",
+      "saved": "Turētāju noteikums saglabāts",
+      "title": "Tikai turētājiem",
+      "chain": "Ķēde",
+      "which": "Žetons",
+      "dehubTokens": "Riftn žetoni",
+      "otherToken": "Cits žetons",
+      "token": "Žetona līgums",
+      "reading": "Nolasa žetonu…",
+      "badAddress": "Tā nav žetona adrese",
+      "minimum": "Minimālais daudzums",
+      "save": "Saglabāt turētāju noteikumu",
+      "required": "Tikai turētājiem: jūsu makā nav pietiekami daudz šīs kopienas žetonu, lai tērzētu.",
+      "failed": "Pašlaik neizdevās nolasīt jūsu atlikumu. Mēģiniet vēlreiz pēc brīža.",
+      "short": "Tikai turētājiem: jums vajag {{need}}. Jums ir {{have}}.",
+      "saveFailed": "Neizdevās saglabāt turētāju noteikumu"
+    },
     "sortTop": "Populārākās",
+    "inMessages": "Ziņās",
+    "addToMessages": "Pievienot Ziņām",
     "shareLink": "Nosūtīt saiti",
     "pinnedMore": "Vairāk",
     "showFirst": "Rādīt pirmo",
@@ -3893,6 +4005,12 @@
     "posts": "Ieraksti",
     "chat": {
       "intervalHour": "1 stunda",
+      "imageSize": "Attēlam jābūt mazākam par 10MB",
+      "jumpToReply": "Pāriet uz ziņu, uz kuru atbildēts",
+      "photo": "Foto",
+      "pinsText": "Teksts",
+      "pinsMedia": "Multivide",
+      "pinsLinks": "Saites",
       "intervalHours": "{{count}} stundas",
       "intervalMinute": "1 minūte",
       "intervalMinutes": "{{count}} minūtes",
@@ -3959,6 +4077,7 @@
     "showMore": "Rādīt vairāk",
     "manage": {
       "rightNotHeld": "Jums pašam nav šādu tiesību",
+      "tabAutoMod": "Auto-moderēšana un boti",
       "customTitle": "Pielāgots nosaukums",
       "adminBadge": "Administrators",
       "saveChanges": "Saglabāt izmaiņas",
@@ -4129,6 +4248,9 @@
     "bannedFromCommunity": "Jums ir liegta dalība šajā kopienā",
     "newChat": {
       "newChannel": "Jauns kanāls",
+      "adminsOnly": "Šajā kanālā publicē tikai administratori.",
+      "groupCreated": "Grupa izveidota",
+      "channelCreated": "Kanāls izveidots",
       "newGroup": "Jauna grupa",
       "channelName": "Kanāla nosaukums",
       "groupName": "Grupas nosaukums",
@@ -6675,7 +6797,7 @@
     "triggerPhrases": "Aktivizējošās frāzes",
     "triggerPhrasesComma": "Aktivizējošās frāzes (atdalītas ar komatu)",
     "triggerPhrasesHint": "(atdalītas ar komatu, lieto ar /)",
-    "triggerPhrasesPlaceholder": "dehub poster, dehub social, dehub banner",
+    "triggerPhrasesPlaceholder": "riftn poster, riftn social, riftn banner",
     "hubTriggersPlaceholder": "piem., landing, headline, copywriter",
     "autoActivateHint": "Kad lietotāja ziņojumos ir kāda no šīm, šī prasme automātiski aktivizējas.",
     "systemPrompt": "Sistēmas uzvedne",
@@ -7182,6 +7304,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Laiks izbeigts uz 1 minūti",
+    "title": "Vidēji",
     "timeout10m": "Laiks izbeigts uz 10 minūtēm",
     "timeout1h": "Laiks izbeigts uz 1 stundu",
     "ban": "Aizliegts no šīm straumēm",
@@ -7663,6 +7786,7 @@
   },
   "live": {
     "chatJoined": "pievienojās",
+    "liveBadge": "TIEŠRAIDE",
     "chatSentGift": "nosūtīja",
     "shop": "Iepirkties",
     "shopThisStream": "Iegādāties šo straumi",
@@ -8378,6 +8502,12 @@
   },
   "videoPlayer": {
     "volume": "Skaļums",
+    "seek": "Meklēt",
+    "play": "Atskaņot",
+    "pause": "Pauze",
+    "unmute": "Ieslēgt skaņu",
+    "mute": "Izslēgt skaņu",
+    "restore": "Atjaunot",
     "processing": "Notiek video apstrāde...",
     "processingFailed": "Video apstrāde neizdevās",
     "retryHint": "Nav ko augšupielādēt atkārtoti — jūsu fails ir saglabāts.",
@@ -8570,6 +8700,7 @@
   },
   "converter": {
     "seoTitle": "Konvertors: importējiet video uz Riftn",
+    "stopped": "Apstādināts",
     "seoDescription": "Ielīmējiet saiti no YouTube, TikTok, Instagram, X un citiem, un publicējiet to kā Riftn ierakstu.",
     "title": "Importējiet video",
     "migrateAll": "Migrējiet visu",
@@ -11151,6 +11282,8 @@
     },
     "textSelection": {
       "applyBox": "Pievienot teksta lauka izmērus",
+      "italic": "Slīpraksts",
+      "underline": "Pasvītrojums",
       "applySpacing": "Pievienot",
       "bold": "Treknraksts",
       "boxHint": "Laukuma izmēri ir procenti no lapas pirms slāņa pārveidojuma. Abu izmēru pievienošana iedarbojas uz apvilkšanu un teksta ietilpību.",
@@ -11655,6 +11788,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Šis ieraksts ir aktīvs jūsu profilā un sadaļā Sekot, taču tas neparādīsies sākumlapā. Turiet vairāk Riftn žetonu, lai atbloķētu augstākus līmeņus un lielāku ikdienas sasniedzamību sākumlapā.",
+    "cut": "Izgriezt",
+    "copy": "Kopēt",
+    "paste": "Ielīmēt",
+    "selectAll": "Atlasīt visu",
     "postCostShortfall": "Šis ieraksts izmaksā {{amount}} žetonus, un jums ir {{held}}.",
     "paymentConfirmingDescription": "Jūsu žetoni ir pārsūtīti. Drīzumā pabeigsim maksājuma apstiprināšanu.",
     "transferIncomplete": "Žetonu pārsūtīšana neizdevās. Jums tiks prasīts vēlreiz pirms nākamā apmaksātā ieraksta.",
@@ -12393,6 +12530,8 @@
   },
   "dm": {
     "shareGroups": "Grupas",
+    "sendMessage": "Sūtīt ziņu",
+    "photo": "Foto",
     "shareKindChannel": "Kanāls",
     "shareKindCommunity": "Kopiena",
     "reportMessage": "Ziņot par ziņu",
@@ -12724,7 +12863,44 @@
     "reminderLater": "Nepaliek tagad"
   },
   "copy": {
+    "studio": {
+      "draw": "Zīmēt",
+      "cancel": "Atcelt",
+      "prev": "Iepriekšējais foto",
+      "next": "Nākamais foto",
+      "done": "Gatavs",
+      "original": "Oriģināls",
+      "typeHere": "Rakstiet šeit",
+      "straighten": "Iztaisnot",
+      "resetDial": "Atiestatīt",
+      "text": "Teksts",
+      "stickers": "Uzlīmes",
+      "deleteLayer": "Dzēst",
+      "undo": "Atsaukt",
+      "mention": "Pieminēt",
+      "textBg": "Fons",
+      "layerHint": "Velciet vārdus un uzlīmes, lai tos pārvietotu. Pieskarieties divreiz, lai mainītu vārdus."
+    },
+    "peoplesearch": {
+      "label": "Cilvēki",
+      "none": "Nav atrasts cilvēks"
+    },
     "9db7b5ba03bb": "Pārvietots atpakaļ uz pieprasījumiem",
+    "d4b1ea5708dd": "Pārskats",
+    "ce5655253a4c": "Pierakstīties ar Riftn",
+    "caac88c81c38": "Jau ir jūsu valodā",
+    "4b3c1e0a7d21": "Atskaņot balss piezīmi",
+    "3ac575dcce24": "Lejupielādēt attēlu",
+    "7a4ebea4b617": "Pausa {{value1}}",
+    "f2598220db3e": "Spēlēt {{value1}}",
+    "removeTickerCard": "Noņemt birkas kartīti",
+    "fea4b5ceffa8": "Dziesma",
+    "4bf9a522a0de": "Video skaņa",
+    "5405fb40dded": "Tikai dziesma",
+    "dce6eb4447ef": "Mikss",
+    "0f8fed0dc99b": "Tikai video",
+    "e51c5f7d0545": "Profilis atjauninājās neizdevās",
+    "5c2e8a1f0b74": "Balssnoti",
     "bb2be752e079": "Neizdevās mainīt statusu",
     "ae6a0ffbe609": "Atzīmēts kā rindā",
     "ad389aa4c08e": "Kāpēc:",
@@ -15125,7 +15301,7 @@
     "546ebb8eb993": "Filtru",
     "b40b3713b43d": "Atvērt meniju",
     "99af6606ff9d": "Meniju",
-    "8ee0cba52fcd": "dehub mājas lapa",
+    "8ee0cba52fcd": "Riftn mājas lapa",
     "d696a35bdd18": "Profils",
     "3c7e8ac23a6f": "Aizliegt šo lēmumu",
     "ebfe8c93e18f": "Kā Jums domāja, ko bija nolemts aizmirsēt? Konteksts par saturu palīdz vairāk nekā kādas citas lietas.",
@@ -16039,7 +16215,7 @@
     "c0ebb7d6b693": "Klusums",
     "616685a138d8": "/statistikas/api/vietotāji",
     "1340eb7a333e": "Vietnes statistika reāllaikā: Riftn apmeklētāji un dalībnieki reāllaikā",
-    "e1110847f32e": "Riftn.io dzīvie skaitļi: apmeklētāji, kas tiek mērīti Cloudflare malā, Riftn paša biedru skaits un tas, ko platforma nopelna un tērē, ieņēmumi, izmaksas un tas, kur nonāca sākotnējais marķiera nodoklis, ar katru ķēdes līniju, kas saistīta ar tās darījumu.",
+    "e1110847f32e": "riftn.com dzīvie skaitļi: apmeklētāji, kas tiek mērīti Cloudflare malā, Riftn paša biedru skaits un tas, ko platforma nopelna un tērē, ieņēmumi, izmaksas un tas, kur nonāca sākotnējais marķiera nodoklis, ar katru ķēdes līniju, kas saistīta ar tās darījumu.",
     "1cf3231bf634": "Veikali | Riftn",
     "1b2b527551e9": "Pārlūkojiet un pārdodiet preces Riftn peer-to-peer tirgū. Tirgojieties ar digitālajām precēm, precēm, mākslu un pakalpojumiem, izmantojot marķierus.",
     "f57d7f82c107": "Superspējas: iztērējiet savu Riftn nozīmīti REACH",
@@ -18292,6 +18468,11 @@
     "6e71ae3669b1": "Saglabātais rezultāts nav pieejams"
   },
   "articles": {
+    "format": {
+      "image": "Pievienot attēlus",
+      "bold": "Lielie burti",
+      "italic": "Itālie burti"
+    },
     "cardLabel": "Raksts · {{count}} min lasīšanas laiks",
     "readTitle": "Lasīt \"{{title}}\"",
     "read": "Lasīt rakstu",
@@ -18900,6 +19081,7 @@
   },
   "chatTabs": {
     "addToTab": "Pievienot cilnei",
+    "saveFailed": "Neizdevās saglabāt cilnes, mēģiniet vēlreiz",
     "newWith": "Jauna cilne…",
     "hide": "Paslēpt cilni",
     "edit": "Rediģēt cilnes",
@@ -18955,6 +19137,9 @@
     "neverLink": "Riftn komanda nekad nesūtīs jums DM ar saiti, lai labotu jūsu profilu vai maku. Neatveriet saites, nepievienojiet maku un neko neparakstiet. Bloķējiet un ziņojiet par šo kontu."
   },
   "post": {
+    "media": {
+      "editVideo": "Rediģēt video"
+    },
     "destruct": {
       "offBody": "Ieraksts paliek publicēts.",
       "onBody": "Ieraksts izdzēsīsies pats {{value1}} pēc publicēšanas."
@@ -18962,6 +19147,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Bloķēts · {{price}}",
+    "sheetPaying": "Maksājot",
+    "sheetConfirming": "Apstiprināšana",
     "lockVideo": "Bloķēt video",
     "lockPhoto": "Bloķēt foto",
     "lockCustom": "Cits",
@@ -18979,5 +19166,156 @@
     "notInterestedHint": "Jūs redzat mazāk šo cilvēku ierakstu. Viņiem par to nekad netiek paziņots.",
     "notInterestedEmpty": "Šeit vēl neviena nav.",
     "showAgain": "Rādīt atkal"
+  },
+  "liveChat": {
+    "reply": "Atbildēt"
+  },
+  "chatHold": {
+    "link": "Saite",
+    "unpin": "Atspraust",
+    "report": "Ziņot"
+  },
+  "liveClips": {
+    "button": "Izgriezt šo brīdi",
+    "failed": "Šo klipu neizdevās izveidot.",
+    "title": "Klips",
+    "posted": "Klips publicēts Shorts",
+    "linkCopied": "Saite nokopēta",
+    "copyFailed": "Nevarēja kopēt saiti",
+    "starting": "Sāk jūsu klipu…",
+    "capturing": "Notver straumes pēdējo minūti…",
+    "rendering": "Griež jūsu klipu. Tas var aizņemt dažas minūtes…",
+    "length": "{{seconds}} s klips",
+    "titlePlaceholder": "Piešķiriet klipam nosaukumu",
+    "titleLabel": "Klipa nosaukums",
+    "make": "Izveidot klipu",
+    "postToShorts": "Publicēt Shorts",
+    "postedBody": "Jūsu klips ir Shorts. Kopīgojiet to, lai vairāk cilvēku atrastu straumi.",
+    "copyLink": "Kopēt saiti",
+    "highlightTitle": "Spilgtākais brīdis",
+    "post": "Ieraksts",
+    "review": "Pārskatīt",
+    "dismiss": "Noraidīt",
+    "browseShorts": "Pārlūkot Shorts"
+  },
+  "spotify": {
+    "seek": "Meklēt",
+    "pause": "Apturēt",
+    "play": "Atskaņot",
+    "backInPost": "Atskaņot šeit",
+    "popOut": "Atvērt atsevišķi",
+    "openInSpotify": "Atvērt Spotify",
+    "tapToStart": "Pieskarieties atskaņošanai Spotify atskaņotājā",
+    "inCorner": "Atskaņo stūrī",
+    "playingNow": "Atskaņo tagad",
+    "loading": "Notiek ielāde...",
+    "paused": "Pausēts",
+    "preview": "Priekšskatījums",
+    "stopAndClose": "Apstāties un aizvērt"
+  },
+  "msgMenu": {
+    "edited": "rediģēts",
+    "today": "Šodien"
+  },
+  "fullscreenChat": {
+    "today": "Šodien"
+  },
+  "anyCoin": {
+    "copied": "Nokopēts",
+    "back": "Atpakaļ",
+    "sendTitle": "Sūtīt {{symbol}}"
+  },
+  "coinPay": {
+    "title": "Nepietiek žetonu",
+    "best": "Labākais",
+    "unknownBalance": "Atlikums nav pieejams",
+    "confirmInWallet": "Apstiprini makā..."
+  },
+  "feedFilters": {
+    "count": "Ieslēgti {{count}} filtri",
+    "show": "Rādīt filtrus",
+    "collapse": "Paslēpt filtrus",
+    "savePreset": "Saglabāt kā priekšiestatījumu",
+    "clearAll": "Notīrīt visus filtrus",
+    "remove": "Noņemt {{label}}",
+    "presetName": "Priekšiestatījuma nosaukums",
+    "save": "Saglabāt",
+    "clearAllShort": "Notīrīt visu",
+    "updatePreset": "Pārdēvēt priekšiestatījumu",
+    "myPresets": "Mani priekšiestatījumi",
+    "done": "Pabeigts",
+    "edit": "Rediģēt",
+    "deletePreset": "Dzēst {{name}}",
+    "saveCurrent": "+ Saglabāt pašreizējo",
+    "groupType": "Veids",
+    "groupTag": "Birka",
+    "groupDate": "Datums",
+    "groupSort": "Kārtot",
+    "groupAccess": "Piekļuve"
+  },
+  "costream": {
+    "cancelRequest": "Atcelt pieprasījumu",
+    "you": "Jūs",
+    "muteMe": "Mutes mikrofona",
+    "unmuteMe": "Atslēgt mutes mikrofona",
+    "cameraOff": "Atslēgt kameru",
+    "cameraOn": "Atslēgt kameru",
+    "leaveScreen": "Pamest",
+    "cancel": "Atcelt",
+    "linkCopied": "Ielūguma saite kopēta",
+    "join": "Pievienoties",
+    "decline": "Noraidīt",
+    "title": "Viesi",
+    "copyLink": "Kopēt uzaicinājuma saiti",
+    "invite": "Uzaicināt",
+    "unmute": "Ieslēgt skaņu",
+    "mute": "Izslēgt skaņu",
+    "remove": "Noņemt",
+    "notNow": "Ne tagad",
+    "home": "Doties uz Riftn",
+    "liveNow": "Tiešraide",
+    "signInToJoin": "Izveidot savienojumu, lai pievienotos"
+  },
+  "search": {
+    "close": "Aizvērt meklēšanu",
+    "open": "Meklēt"
+  },
+  "articleTile": {
+    "title": "Rakstu flīzes",
+    "cover": "Vāks",
+    "dropcap": "Iniciālis",
+    "saveFailed": "Neizdevās saglabāt. Mēģiniet vēlreiz."
+  },
+  "profileImage": {
+    "coverSaved": "Reklāmkarogs atjaunināts",
+    "avatar": "Profila attēls",
+    "cover": "Reklāmkarogs",
+    "copied": "Attēls nokopēts starpliktuvē",
+    "copyFailed": "Nevarēja nokopēt šo attēlu",
+    "change": "Mainīt",
+    "paste": "Ielīmēt",
+    "copy": "Kopēt",
+    "delete": "Dzēst"
+  },
+  "wideVideo": {
+    "translatedFrom": "Tulkojums no {{lang}}",
+    "translate": "Tulkot",
+    "comments": "Komentāri",
+    "noComments": "Komentāru vēl nav"
+  },
+  "lyricSongs": {
+    "label": "Dziesmas vārdi",
+    "allow": "Ļauj citiem veidot un publicēt AI dziesmas ar šiem vārdiem, norādot tevi kā autoru.",
+    "unavailable": "Šie dziesmas vārdi vairs nav pieejami.",
+    "credit": "Dziesmas vārdu autors: @{{author}}"
+  },
+  "liveTiming": {
+    "startNow": "Sākt tūlīt"
+  },
+  "linkTv": {
+    "openApp": "Atvērt Riftn",
+    "title": "Pieteikties televizorā",
+    "signIn": "Pierakstīties",
+    "doneTitle": "Jūsu TV ir pierakstījies"
   }
 }

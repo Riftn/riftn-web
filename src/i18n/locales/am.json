@@ -75,7 +75,12 @@
     "backToBuild": "ገንባ"
   },
   "upload": {
-    "editVideo": "ቪዲዮ አርትዕ"
+    "preview": {
+      "title": "ቅድመ እይታ",
+      "phone": "ስልክ"
+    },
+    "editVideo": "ቪዲዮ አርትዕ",
+    "postOptions": "የተለጠፉ አማራጮችን ይለጥ"
   },
   "collected": {
     "removeShown": "ከኪስ ቦርሳዎ {{name}} ያውጡ",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "turnOn": "አብራሪ",
+    "stackTop": "አንድ ተጨማሪ እርምጃ",
+    "stackAccent": "ኮድዎን ያስገቡ።",
     "wrongCode": "ያን ኮድ አልተዛለቀም። በመተግበሪያዎ ውስጥ አዲሱን ይሞክሩ።",
     "signingInAs": "እንደ ... በመግባት",
     "signIn": "ግባ",
@@ -289,7 +296,26 @@
     "tab": "ጽሑፍ"
   },
   "comic": {
-    "showAll": "ሁሉንም {{count}} ገጾች አሳይ"
+    "editor": {
+      "count": "{{count}} ከ {{limit}} ገጾች",
+      "cover": "ሽፋን",
+      "caption": "ለዚህ ገጽ መግለጫ",
+      "alt": "ተለዋጭ ጽሑፍ: ገጹ ምን እንደሚያሳይ"
+    },
+    "showAll": "ሁሉንም {{count}} ገጾች አሳይ",
+    "converted": "አሁን እንደ ኮሚክ እየታየ ነው",
+    "unconverted": "አሁን እንደ ካሩሰል እየታየ ነው",
+    "convertFailed": "አቀማመጡን መቀየር አልተቻለም",
+    "toCarousel": "እንደ ካሩሰል አሳይ",
+    "toComic": "ኮሚክ አድርገው",
+    "title": "ስእል",
+    "cards": "ወደ ካርዶች ተመለስ",
+    "open": "ስእሉን ክፈት፣ ገጽ {{page}} ከ {{total}}",
+    "page": "ገጽ {{page}}",
+    "alt": "ተለዋጭ ጽሑፍ",
+    "pages": "ገጾች",
+    "goto": "ገጽ {{page}}",
+    "tab": "ስእል"
   },
   "comicBorder": {
     "title": "ጠርዝ",
@@ -438,9 +464,9 @@
     "eyebrow": "//ለዥረት_አቅራቢዎች",
     "faq": {
       "a1": "አዎ. Riftn ለመቀላቀል እና ለመለጠፍ ነፃ ነው, እና በቻይን ላይ ዥረት መቀባት አማራጭ ነው. ሰርጥ ማስመጣት ይከፈላል ፣ እና ዋጋው ከመክፈልዎ በፊት ይታያል ።",
-      "a2": "አይ አድማጮችዎ ዛሬ ባሉበት ዥረት ይቀጥሉ እና ከእሱ ጎን ለጎን በዴሆብ ላይ ይገንቡ ። ከ ‹ Riftn › አቀናባሪ መስቀል-ፖስት ስለዚህ እርስዎ ቀድሞውኑ ለያዙት ታዳሚዎች ነጥቦችን ቀድሞውኑ የሚጠቀሙባቸው እያንዳንዱ መድረክ ።",
+      "a2": "አይ አድማጮችዎ ዛሬ ባሉበት ዥረት ይቀጥሉ እና ከእሱ ጎን ለጎን በRiftn ላይ ይገንቡ ። ከ ‹ Riftn › አቀናባሪ መስቀል-ፖስት ስለዚህ እርስዎ ቀድሞውኑ ለያዙት ታዳሚዎች ነጥቦችን ቀድሞውኑ የሚጠቀሙባቸው እያንዳንዱ መድረክ ።",
       "a3": "አዎ. በቀጥታ በሚሄዱበት ጊዜ ኦቢኤስ ይምረጡ እና Riftn ለ OBS ፣ Streamlabs ወይም ለማንኛውም የ RTMP ኢንኮደር ቋሚ የዥረት ቁልፍ ይሰጥዎታል ። እንዲሁም በቀጥታ ከስልክዎ ፣ ከአሳሽዎ ወይም ከመያዝ ካርድዎ በቀጥታ መሄድ ይችላሉ ።",
-      "a4": "ተመልካቾች በዥረትዎ ወቅት ስጦታዎችን ይመክራሉ እና ይላኩ ፣ እነዚያም በዴሆብ ምልክቶች ውስጥ በቀጥታ ወደ ኪስዎ ያስቀምጣሉ ። Uploads ደግሞ ነጻ, የክፍያ-ወደ-እይታ ወይም ምልክት-gated ሊሆን ይችላል.",
+      "a4": "ተመልካቾች በዥረትዎ ወቅት ስጦታዎችን ይመክራሉ እና ይላኩ ፣ እነዚያም በRiftn ምልክቶች ውስጥ በቀጥታ ወደ ኪስዎ ያስቀምጣሉ ። Uploads ደግሞ ነጻ, የክፍያ-ወደ-እይታ ወይም ምልክት-gated ሊሆን ይችላል.",
       "a5": "አገናኝዎን ለማግኘት ተጓዳኝ ገጹን ይክፈቱ ። በእሱ ውስጥ የሚቀላቀል ማንኛውም ሰው ለእርስዎ የተሰጠው ነው ፣ እና 20% እንቅስቃሴያቸውን እና 5% ከሚጋበዙት ሰዎች ተደጋጋሚ ገቢ ያገኛሉ ፣ በ Riftn ምልክቶች ውስጥ ይከፈላል ።",
       "q1": "በ Riftn ላይ ለመልቀቅ ነፃ ነው?",
       "q2": "በ TikTok ወይም Twitch ላይ ዥረት ማቆም አለብኝ?",
@@ -662,6 +688,7 @@
   },
   "contentWarning": {
     "label": "የይዘት ማስጠንቀቂያ",
+    "view": "ልጥፍ ይመልከቱ",
     "placeholder": "ማስጠንቀቂያዎን እዚህ ይጻፉ",
     "add": "የይዘት ማስጠንቀቂያ ያክሉ",
     "remove": "የይዘት ማስጠንቀቂያን ያስወግዱ",
@@ -720,8 +747,7 @@
     "what": "የህዝብ ልጥፎችን እና መገለጫዎችን ያስሱ ። በ OAuth መለያ ግንኙነት መገለጫዎን እና ግላዊነትዎን ያስተዳድሩ ፣ ልጥፎችን እና አስተያየቶችን ያትሙ ፣ ሰዎችን ይከተሉ ፣ ማሳወቂያዎችን ያንብቡ ፣ ዕልባቶችን ያስቀምጡ እና ምስሎችን ፣ ቪዲዮዎችን ፣ ኦዲዮዎችን እና 3D ንብረቶችን ያመነጫሉ ። ትውልዱ የ Riftn ነባር የክፍያ ደንቦችን ይጠቀማል ።",
     "account": "አንድነት ለማይትለግቡ የስብስብ የምስክር ይስጥልልን። እንደሆነው የRiftn አካውንትን ለማድረግ እና እንደሆነው እንደምስክር ወይስ የምስክር አስተዋስኩን እንደማድረግ ይስጥልልን።",
     "step": "ለመለያ መቆጣጠሪያዎች፣ https://riftn.com/mcp እንደ OAuth ማገናኛ ያክሉ፣ ወደ Riftn ይግቡ እና መዳረሻ ከመፍቀድዎ በፊት ፈቃዶቹን ይገምግሙ።",
-    "generatePrompt": "የ Riftn ምስል ሞዴሎችን አሳዩኝ እና ከማመንጨትዎ በፊት አንድ ስዕል ጠቅ ያድርጉ ።",
-    "libraryPrompt": "አስተዳደርን ለየትኛው አስተዳደር ማስተላለፍ"
+    "generatePrompt": "የ Riftn ምስል ሞዴሎችን አሳዩኝ እና ከማመንጨትዎ በፊት አንድ ስዕል ጠቅ ያድርጉ ።"
   },
   "twitchMirror": {
     "title": "Twitch መስታወት",
@@ -1578,6 +1604,12 @@
   },
   "common": {
     "play": "አጫውት",
+    "more": "ተጨማሪ",
+    "expand": "ማስፋፊያ",
+    "seeAll": "ሁሉንም ይመልከቱ",
+    "pause": "እረፍት",
+    "optional": "አማራጭ",
+    "saving": "እየተቀመጠ ነው…",
     "copy": "ቅዳ",
     "confirm": "ያረጋግጡ",
     "mute": "አፍ",
@@ -1707,6 +1739,7 @@
   },
   "filters": {
     "sort": "ደርድር",
+    "audio": "ኦዲዮ",
     "category": "ምድብ",
     "searchCategories": "ምድቦችን ፈልግ...",
     "noMatches": "ምንም ውጤት የለም",
@@ -1753,7 +1786,7 @@
     "madeForKids": "ለልጆች የተሰራ",
     "madeForKidsHint": "በልጆች ሞድ ውስጥ ታይቷል",
     "madeForKidsConfirmTitle": "ይህንን ለልጆች ይታተም?",
-    "madeForKidsConfirmAudience": "የልጆች ሁነታን የሚጠቀሙ ልጆች ይህንን ልጥፍ ያሳያሉ ። በዴሆብ ላይ ሌላ ምንም ነገር አይደርሳቸውም ።",
+    "madeForKidsConfirmAudience": "የልጆች ሁነታን የሚጠቀሙ ልጆች ይህንን ልጥፍ ያሳያሉ ። በRiftn ላይ ሌላ ምንም ነገር አይደርሳቸውም ።",
     "madeForKidsConfirmReach": "በተጨማሪም ከተለመደው ምግቦች ይወጣል — ሰዎች አሁንም በመገለጫዎ ፣ በፍለጋ እና በሚያጋሯቸው አገናኝ በኩል ያገኙታል ።",
     "madeForKidsConfirmComments": "ልጆች ሞድ ብቻ ሊያስተያየት ይችላል። እርስዎ ራሳቸውን ሊመልሱ ይችላሉ።",
     "madeForKidsConfirmYes": "አዎ፣ ለልጆች ነው",
@@ -2063,7 +2096,6 @@
       "makePublicHint": "ማንም ሰው ይህንን አቃፊ በመገለጫዎ ላይ ማየት ይችላል ።",
       "publicBadge": "የህዝብ",
       "copyLink": "የአጫዋች ዝርዝር አገናኝን ይቅዱ",
-      "linkCopied": "የ Playlist አገናኝ ተገለበጠ",
       "itemsCount": "{{count}} ልጥፎች",
       "emptyOwnerHint": "እዚህ ለማሳየት አንድ ዕልባት አቃፊ ይፋ አድርግ.",
       "emptyVisitor": "ይህ መገለጫ እስካሁን የህዝብ አጫዋች ዝርዝር የለውም",
@@ -2076,6 +2108,7 @@
   },
   "notifications": {
     "title": "ማሳወቂያዎች",
+    "drawerClose": "ማሳወቂያዎችን ይዝጉ",
     "markAllRead": "ሁሉንም እንደተነበቡ ምልክት አድርግ",
     "groupNew": "አዲስ",
     "groupToday": "ዛሬ",
@@ -2423,6 +2456,7 @@
   },
   "auth": {
     "accountDeleted": "ይህ መለያ ተሰርዟል። እንደ አዲስ መለያ እንደገና መመዝገብ ይችላሉ።",
+    "signIn": "ይግቡ",
     "accountDeletedHours_one": "ይህ መለያ ተሰርዟል። በተመሳሳይ ኢሜይል ወይም ስልክ በግምት በ{{count}} ሰዓት ውስጥ እንደገና መመዝገብ ይችላሉ።",
     "accountDeletedHours_other": "ይህ መለያ ተሰርዟል። በተመሳሳይ ኢሜይል ወይም ስልክ በግምት በ{{count}} ሰዓታት ውስጥ እንደገና መመዝገብ ይችላሉ።",
     "accountDeletedDays_one": "ይህ መለያ ተሰርዟል። በተመሳሳይ ኢሜይል ወይም ስልክ በግምት በ{{count}} ቀን ውስጥ እንደገና መመዝገብ ይችላሉ።",
@@ -2442,6 +2476,7 @@
       "noOne": "ማንም አልተገኘም"
     },
     "reply": "መልስ",
+    "searchInChat": "በውይይት ውስጥ ፈልግ",
     "react": "ምላሽ ስጥ",
     "edit": "አርትዕ",
     "forward": "አስተላልፍ",
@@ -2487,6 +2522,11 @@
   },
   "music": {
     "listeningCount_one": "{{count}} ማዳመጥ",
+    "searchStages": "የድምፅ ክፍሎች",
+    "searchUpcoming": "መጪ",
+    "searchRadioStations": "ሬዲዮ ጣቢያዎች",
+    "searchRadio": "ሬዲዮ",
+    "searchMusic": "ሙዚቃ",
     "listeningCount_other": "{{count}} ማዳመጥ",
     "all": "ሁሉም",
     "tracks": "ትራኮች",
@@ -2560,6 +2600,13 @@
       "members_other": "{{value}} አባላት"
     },
     "unavailable": "መገለጫው አይገኝም",
+    "articleShort": "ጽሑፍ",
+    "follow": "ይከተሉ",
+    "articleMinRead": "{{count}} min አንብብ",
+    "articleViews": "{{views}} እይታዎች",
+    "sortBy": "ደርድር በ",
+    "pinnedShort": "ተሰክቷል",
+    "repostedShort": "እንደገና አጋራ",
     "viewGrid": "የፍርግርግ እይታ",
     "viewList": "የዝርዝር እይታ",
     "viewMode": "ይመልከቱ",
@@ -2607,6 +2654,10 @@
     },
     "tabs": {
       "playlists": "አጫዋች ዝርዝሮች",
+      "videos": "ቪዲዮ",
+      "live": "ቀጥታ",
+      "images": "ምስል",
+      "posts": "ልጥፍ",
       "dislikes": "አይኮነው።",
       "likes": "ወደዶች",
       "articles": "መጣጥፎች"
@@ -2775,6 +2826,11 @@
       "saved": "መገለጫ ተቀምጧል."
     },
     "tasks": {
+      "pacing": {
+        "label": "እርምጃ መቼ እንደሚወሰድ",
+        "now": "ወዲያውኑ",
+        "hours": "በላይ {{count}} ሰዓቶች"
+      },
       "privateTitle": "ወኪሎች በግል ቅድመ እይታ ውስጥ ናቸው",
       "privateBody": "ይህ አድርጉም አይነት ከ @maldoteth ለማስገባት ይሆን ነው።",
       "title": "ለኤጀንት ተግባር ይስጡ",
@@ -3240,6 +3296,12 @@
   },
   "governance": {
     "addMedia": "ምስል ወይም ቪዲዮ ያክሉ",
+    "optionPlaceholder": "መልስ {{n}}",
+    "winner": "አሸናፊ",
+    "optionWinner": "አሸናፊ፦ {{option}}",
+    "optionNoWinner": "ግልጽ አሸናፊ የለም",
+    "optionTapToUndo": "ድምፅዎን ለመመለስ መልስዎን እንደገና መታ ያድርጉ",
+    "optionPickOne": "አንድ መልስ ይምረጡ",
     "badgeHoldersOnly": "የባጅ ባለቤቶች ብቻ",
     "draftSavedRetry": "የእርስዎ ረቂቅ ተቀምጧል — ዳግም አስገባ ይጫኑ.",
     "freeForBadgeHolders": "ለባጅ ባለቤቶች ነፃ። ሲተይቡ ረቂቅዎ ይቀመጣል።",
@@ -3827,7 +3889,57 @@
     "pendingSubmitted": "{{amount}} ቶከኖች ተልከዋል። ማረጋገጫው ገና እየተጣራ ነው። እንደገና አይላኩት።"
   },
   "communities": {
+    "buyBot": {
+      "noToken": "ከቡድኑ ራስጌ ቶከን ያገናኙ (አርትዕ፣ ከዚያ Ticker) እና እያንዳንዱ ግዢ በዚህ ውይይት ውስጥ ይታያል።",
+      "enabled": "የግዢ ማንቂያዎችን ለጥፍ",
+      "minUsd": "የሚለጠፍ ትንሹ ግዢ"
+    },
+    "automod": {
+      "saved": "ተቀምጧል",
+      "noAccess": "እነዚህን ቅንብሮች መቀየር የሚችሉት ባለቤቱ እና አስተዳዳሪዎች ብቻ ናቸው።",
+      "title": "ራስ-ልከኝነት",
+      "bannedWords": "የተከለከሉ ቃላት",
+      "bannedWordsPlaceholder": "ማጭበርበር\nrug pull",
+      "saveWords": "ቃላትን አስቀምጥ",
+      "blockLinks": "አገናኞችን አግድ",
+      "repeats": "ድግግሞሾችን አግድ",
+      "flood": "ፀረ-ጎርፍ",
+      "floodMax": "{{count}} መልዕክቶች",
+      "bannedWord": "ያ መልዕክት ይህ ቡድን የማይፈቅደው ቃል አለው።",
+      "links": "በዚህ ቡድን ውስጥ አገናኞች አይፈቀዱም።",
+      "repeat": "ያንን አሁን ልከዋል። አዲስ ነገር ለማለት ይሞክሩ።",
+      "floodError": "በጣም በፍጥነት እየላኩ ነው። {{value1}}ሰ ይጠብቁ እና እንደገና ይሞክሩ።",
+      "reserved": "ያ አይነት መልዕክት ሊመጣ የሚችለው ከቡድኑ ቦቶች ብቻ ነው።",
+      "saveFailed": "ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ።"
+    },
+    "entry": {
+      "chip": "ለመቀላቀል {{amount}}",
+      "failed": "ክፍያዎን እስካሁን ማረጋገጥ አልቻልንም። ቶከኖች ከኪስ ቦርሳዎ ከወጡ፣ በአንድ ደቂቃ ውስጥ «ተቀላቀል»ን እንደገና መታ ያድርጉ።"
+    },
+    "holderGate": {
+      "chip": "ለያዢዎች ብቻ · {{amount}}+",
+      "topHolders": "ከፍተኛ ያዢዎች",
+      "tab": "ባለቤቶች",
+      "cleared": "ማንኛውም ሰው እንደገና መቀላቀል ይችላል",
+      "saved": "የያዢ ደንብ ተቀምጧል",
+      "title": "ለያዢዎች ብቻ",
+      "chain": "ሰንሰለት",
+      "which": "ቶከን",
+      "dehubTokens": "የRiftn ቶከኖች",
+      "otherToken": "ሌላ ቶከን",
+      "token": "የቶከን ውል",
+      "reading": "ቶከኑን በማንበብ ላይ…",
+      "badAddress": "ያ የቶከን አድራሻ አይደለም",
+      "minimum": "የሚያዝ ዝቅተኛ መጠን",
+      "save": "የያዢ ደንብ አስቀምጥ",
+      "required": "ለያዢዎች ብቻ፦ ለመወያየት የኪስ ቦርሳዎ የዚህን ማህበረሰብ ቶከን በቂ መጠን አልያዘም።",
+      "failed": "አሁን ቀሪ ሂሳብዎን ማንበብ አልተቻለም። ትንሽ ቆይተው እንደገና ይሞክሩ።",
+      "short": "ለያዢዎች ብቻ፦ {{need}} ያስፈልግዎታል። እርስዎ {{have}} ይዘዋል።",
+      "saveFailed": "የያዢ ደንቡን ማስቀመጥ አልተቻለም"
+    },
     "sortTop": "ከፍተኛ",
+    "inMessages": "በመልዕክቶች ውስጥ",
+    "addToMessages": "ወደ መልዕክቶች ያክሉ",
     "shareLink": "አገናኝ ያጋሩ",
     "pinnedMore": "ተጨማሪ",
     "showFirst": "መጀመሪያ አሳይ",
@@ -3893,6 +4005,12 @@
     "posts": "ልጥፎች",
     "chat": {
       "intervalHour": "1 ሰዓት",
+      "imageSize": "ምስል ከ10MB ያነሰ መሆን አለበት",
+      "jumpToReply": "ወደ ተመለሰለት መልዕክት ዝለል",
+      "photo": "ፎቶ",
+      "pinsText": "ጽሑፍ",
+      "pinsMedia": "ሚዲያ",
+      "pinsLinks": "አገናኞች",
       "intervalHours": "{{count}} ሰዓቶች",
       "intervalMinute": "1 ደቂቃ",
       "intervalMinutes": "{{count}} ደቂቃዎች",
@@ -3959,6 +4077,7 @@
     "showMore": "ተጨማሪ አሳይ",
     "manage": {
       "rightNotHeld": "አንተ ራስህ ይህን መብት የለህም",
+      "tabAutoMod": "ራስ-ልከኝነት እና ቦቶች",
       "customTitle": "ብጁ ርዕስ",
       "adminBadge": "አስተዳዳሪ",
       "saveChanges": "ለውጦችን ያስቀምጡ",
@@ -4129,6 +4248,9 @@
     "bannedFromCommunity": "ከዚህ ማህበረሰብ ታግደዋል።",
     "newChat": {
       "newChannel": "አዲስ ቻናል",
+      "adminsOnly": "በዚህ ቻናል ውስጥ የሚለጥፉት አስተዳዳሪዎች ብቻ ናቸው።",
+      "groupCreated": "ቡድኑ ተፈጥሯል",
+      "channelCreated": "ቻናሉ ተፈጥሯል",
       "newGroup": "አዲስ ቡድን",
       "channelName": "የቻናል ስም",
       "groupName": "የቡድን ስም",
@@ -4704,7 +4826,6 @@
     "rejectedReason": "ውድቅ ተደርጓል: {{reason}}",
     "paidAmount": "የተከፈለ {{amount}}",
     "acceptedMine": "ተቀባይነት አግኝቷል — {{amount}} እስካሁን አልተላከም ።",
-    "acceptedOther": "ተቀባይነት አግኝቷል ፣ አልተከፈለም — {{amount}} Exstanding.",
     "approveAndPay": "ያፅድቁ & ይክፈሉ {{amount}}",
     "approveOnly": "ብቻ አጽድቁ",
     "reject": "እምቢ",
@@ -5388,7 +5509,6 @@
     "coinNotFound": "ሳንቲም አልተገኘም ።",
     "coinSeoDescription": "የንግድ ${{symbol}} በ Riftn ማስጀመሪያፓድ ላይ ።",
     "byCreator": "በ {{creator}}",
-    "mcapToGraduation": "{{current}} / {{target}} mcap ወደ ምረቃ",
     "recentTrades": "የቅርብ ጊዜ ንግዶች",
     "sideBuy": "ይግዙ",
     "sideSell": "ይሽጡ",
@@ -5414,7 +5534,6 @@
     "submitting": "ተገዢነት...",
     "buySymbol": "ይግዙ {{symbol}}",
     "sellSymbol": "ይሽጡ {{symbol}}",
-    "mockTradeNote": "Mock ንግድ",
     "createSeoTitle": "ሳንቲም ፍጠር: Launchpad",
     "createSeoDescription": "በ Riftn ማስጀመሪያpad ላይ ሳንቲም ይፍጠሩ ።",
     "createTitle": "ሳንቲም ፍጠር",
@@ -6465,7 +6584,7 @@
     "live": "በቀጥታ",
     "noCreationsYet": "እስካሁን ድረስ ምንም የአይአይ ፈጠራዎች የሉም",
     "aiGenerationAlt": "AI ትውልድ",
-    "aiGenerationCommunityAlt": "የአይ ትውልድ ከዴሆብ ማህበረሰብ",
+    "aiGenerationCommunityAlt": "የአይ ትውልድ ከRiftn ማህበረሰብ",
     "close": "ዝጋ",
     "toolFlow": "የፈጣሪ ፍሰት",
     "toolFlowDesc": "ሰንሰለት ጽሑፍ ፣ ማጣቀሻዎች ፣ ምስሎች እና የቪዲዮ ሞዴሎች በካናቫስ ላይ ፣ በአንድ ክፍያ ያካሂዱ ፣ ከአገናኝ ጋር ያጋሩ ።",
@@ -6686,7 +6805,7 @@
     "triggerPhrases": "ትሪገር ሀረጎች",
     "triggerPhrasesComma": "ትሪገር ሀረጎች (ኮማ የተከፋፈለ)",
     "triggerPhrasesHint": "(ኮማ የተከፋፈለ ፣ ከ /ጋር ጥቅም ላይ የዋለ)",
-    "triggerPhrasesPlaceholder": "dehub ፖስተር, dehub ማህበራዊ, dehub ሰንደቅ",
+    "triggerPhrasesPlaceholder": "riftn ፖስተር, riftn ማህበራዊ, riftn ሰንደቅ",
     "hubTriggersPlaceholder": "ለምሳሌ ማስረከቢያ ፣ አርዕስት ፣ የቅጂ ጸሐፊ",
     "autoActivateHint": "የተጠቃሚ መልዕክቶች ከእነዚህ ውስጥ አንዱን ሲይዙ ይህ ችሎታ በራስ-ሰር ያነቃቃል ።",
     "systemPrompt": "የስርዓት ፈጣን",
@@ -7193,6 +7312,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "ጊዜ ለ 1 ደቂቃ",
+    "title": "መካከለኛ",
     "timeout10m": "ጊዜ ለ 10 ደቂቃዎች",
     "timeout1h": "ሰዓት ለ 1 ሰዓት",
     "ban": "ከነዚህ ጅረቶች እገዳ",
@@ -7673,6 +7793,7 @@
   },
   "live": {
     "chatJoined": "ተቀላቀለ",
+    "liveBadge": "በቀጥታ",
     "chatSentGift": "ላከ",
     "shop": "ሱቅ",
     "shopThisStream": "ይህንን ዥረት ይግዙ",
@@ -7957,7 +8078,6 @@
     "copyFailed": "ቅጂ አልተሳካም",
     "badge": "ባጅ",
     "invitedYouToDehub": "ወደ Riftn ተጋብዘዋል",
-    "youveBeenInvitedToDehub": "ወደ ደብረ ታቦር ተጋብዘሃል",
     "joinWithCode": "ኮድ ጋር ይቀላቀሉ",
     "inviterInvitedYou": "{{inviter}} ወደ Riftn ጋብዝዎታል",
     "dehubInvite": "Riftn ግብዣ",
@@ -8090,7 +8210,7 @@
     "pastExperience": "ያለፈው ተሞክሮ",
     "pastExperiencePlaceholder": "ስለ ተዛማጅ ቢዲዎ ፣ ስለ አጋርነትዎ ወይም ስለ የሽያጭ ተሞክሮዎ ይንገሩን ። አስፈላጊ ከሆነ ኩባንያዎች ፣ ኢንዱስትሪዎች እና ልዩ ስምምነቶችን ያካትቱ...",
     "whyHireYou": "ለምን እንቀጥርሃለን?",
-    "whyHireYouPlaceholder": "ለዚህ ሚና ትክክለኛውን ሰው የሚያደርገው ምንድን ነው? ለዴሆብ ምን ልዩ እሴት ታመጣለህ?",
+    "whyHireYouPlaceholder": "ለዚህ ሚና ትክክለኛውን ሰው የሚያደርገው ምንድን ነው? ለRiftn ምን ልዩ እሴት ታመጣለህ?",
     "submitting": "ተገዢነት...",
     "submitApplication": "ማመልከቻ ያስገቡ",
     "nameEmailRequired": "ስም እና ኢሜይል ያስፈልጋል",
@@ -8155,7 +8275,6 @@
     "faqSoftwareAvailableQ": "የኖድ ሶፍትዌር አሁን ይገኛል?",
     "faqSoftwareAvailableA": "ቀላል ፣ በአሳሽ ላይ የተመሠረተ ደረጃ ዛሬ ይገኛል-በዚህ ገጽ ላይ ይግቡ እና ይምረጡ ፣ እና ክፍት ትርዎ ክፍት ሆኖ በሚቆይበት ጊዜ ኖድ ይሆናል ። የበለጠ ከባድ ፣ ሁል ጊዜ በዴስክቶፕ ኖድ የተገለጸ የወደፊት አቅጣጫ ነው — ገና የለም ።",
     "faqInstallNeededQ": "ለአሳሽ ኖድ ምንም ነገር መጫን ያስፈልገኛል?",
-    "faqInstallNeededA": "አይ የአሳሽዎን አካባቢያዊ ማከማቻ በመጠቀም ሙሉ በሙሉ በትር ውስጥ ይሠራል ። ትር መዝጋት nodeዎን ያቆማል; ምንም የጀርባ አገልግሎት እና ጭነት የለም ።",
     "footerNote": "የዴፒን ተሳትፎ የበጎ አድራጎት አገልግሎት እንጂ የኢንቨስትመንት ምርት አይደለም ። ተገኝነት ፣ ብቁነት እና ሽልማቶች ሊለወጡ ይችላሉ ።"
   },
   "creatorFlow": {
@@ -8385,6 +8504,12 @@
   },
   "videoPlayer": {
     "volume": "የድምፅ መጠን",
+    "seek": "ፈልግ",
+    "play": "አጫውት",
+    "pause": "እረፍት",
+    "unmute": "ያልተስተካከለ",
+    "mute": "አፍ",
+    "restore": "ዳግም አስጀምር",
     "processing": "ቪዲዮ ማቀነባበሪያ…",
     "processingFailed": "የቪዲዮ ማቀነባበሪያ አልተሳካም",
     "retryHint": "እንደገና ለመጫን ምንም ነገር የለም — ፋይልዎን ጠብቀናል ።",
@@ -8577,6 +8702,7 @@
   },
   "converter": {
     "seoTitle": "ኮንቬርተር: ቪዲዮ ወደ Riftn ያስገቡ",
+    "stopped": "ቆመ",
     "seoDescription": "ከዩቲዩብ ፣ ቲክቶክ ፣ ኢንስታግራም ፣ ኤክስ እና ሌሎችንም አገናኝ ይለጥፉ እና እንደ Riftn ልጥፍ ያትሙ ።",
     "title": "ቪዲዮ ያስገቡ",
     "migrateAll": "ሁሉንም ያስተላልፉ",
@@ -9254,9 +9380,7 @@
       "waiting": "የዋጋ ውሂብ በመጠባበቅ ላይ",
       "candlesStart": "ይህ ምልክት ከተሸጠ በኋላ ሻማዎች ይታያሉ ።",
       "depthLabel": "ትዕዛዝ መጽሐፍ ጥልቀት በ USD ዋጋ",
-      "priceLabel": "{{symbol}} ዋጋ ሻማዎች በ USD",
-      "depthHint": "ለመመርመር ድምር {{symbol}} · hover",
-      "priceHint": "{{symbol}} price · USD · ለመመርመር hover"
+      "priceLabel": "{{symbol}} ዋጋ ሻማዎች በ USD"
     },
     "fixedReferencePrice": "ቋሚ ማጣቀሻ ዋጋ"
   },
@@ -11160,6 +11284,8 @@
     },
     "textSelection": {
       "applyBox": "የጽሑፍ ሳጥን መጠን ይተግብሩ",
+      "italic": "ኢታሊክ",
+      "underline": "ከስር አስምር",
       "applySpacing": "ያመልክቱ",
       "bold": "ቦልድ",
       "boxHint": "የሳጥን ልኬቶች ንብርብር ከመቀየርዎ በፊት የገጹ መቶኛዎች ናቸው ። ሁለቱንም ልኬቶች መተግበር በመጠቅለል እና በጽሑፍ ተስማሚነት ላይ ይቀየራል ።",
@@ -11663,6 +11789,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "ይህ ልጥፍ በመገለጫዎ እና በመከተል ላይ የቀጥታ ስርጭት ላይ ነው፣ ነገር ግን በHome feed ላይ አይታይም። ከፍ ያሉ ባጆችን እና ተጨማሪ ዕለታዊ የHome feed ተደራሽነትን ለመክፈት ተጨማሪ የRiftn ቶከኖችን ይያዙ።",
+    "cut": "ቁረጥ",
+    "copy": "ቅዳ",
+    "paste": "ፓስታ",
+    "selectAll": "ሁሉንም ይምረጡ",
     "postCostShortfall": "ይህ ልጥፍ {{amount}} ቶከኖች ያስወጣል እና {{held}} ይይዛሉ።",
     "paymentConfirmingDescription": "ቶከኖችዎ ተላልፈዋል። ክፍያውን በቅርቡ ማረጋገጥ እንጨርሳለን።",
     "transferIncomplete": "የቶከን ማስተላለፍ አልተጠናቀቀም። በሚቀጥለው የሚከፈልበት ልጥፍዎ በፊት እንደገና ይጠየቃሉ።",
@@ -11748,12 +11878,12 @@
   },
   "guide": {
     "backToApp": "ተመለስ ወደ መተግበሪያ",
-    "headerTitle": "የደሁብ የተጠቃሚ መመሪያ",
+    "headerTitle": "የRiftn የተጠቃሚ መመሪያ",
     "searchPlaceholder": "መመሪያ ፈልግ...",
     "clearSearch": "ፍለጋን አጽዳ",
     "closeNavigation": "አሰሳን ዝጋ",
     "toggleNavigation": "አሰሳን ቀይር",
-    "heroTitle": "የደሁብ የተጠቃሚ መመሪያ እና ሰነዶች",
+    "heroTitle": "የRiftn የተጠቃሚ መመሪያ እና ሰነዶች",
     "noResultsFor": "ለ\"{{query}}\" ምንም ውጤቶች የሉም",
     "sectionsMatching_one": "\"{{query}}\" የሚመለከቱ {{count}} ክፍሎች",
     "sectionsMatching_other": "\"{{query}}\" የሚመለከቱ {{count}} ክፍሎች",
@@ -11762,7 +11892,7 @@
     "sections": {
       "getting-started": {
         "title": "መጀመር",
-        "intro": "ወደ ደሁብ ለመግባት አምስት መንገዶች አሉ እና አንዳቸውም የኪስ ቦርሳ እንዲኖርዎት አይጠይቁም፡ ጎግል፣ አፕል፣ በኢሜል የተላከ ኮድ፣ በኤስኤምኤስ የተላከ ኮድ፣ ወይም የሚያገናኙት ነባር ኪስ ቦርሳ። ከኪስ ቦርሳው መንገድ በስተቀር ሁሉም ነገር ከበስተጀርባ ለእርስዎ ኖን-ኩስቶዲያል ኪስ ቦርሳ ይፈጥራል — ቁልፎቹን እርስዎ ይይዛሉ፣ እና ደሁብ ጋዝን ይደግፋል ስለዚህ ምንም አይነት የሀገር ውስጥ ቶከን ሳይገዙ መለጠፍ፣ መመዝገብ እና መሰብሰብ ይችላሉ።",
+        "intro": "ወደ Riftn ለመግባት አምስት መንገዶች አሉ እና አንዳቸውም የኪስ ቦርሳ እንዲኖርዎት አይጠይቁም፡ ጎግል፣ አፕል፣ በኢሜል የተላከ ኮድ፣ በኤስኤምኤስ የተላከ ኮድ፣ ወይም የሚያገናኙት ነባር ኪስ ቦርሳ። ከኪስ ቦርሳው መንገድ በስተቀር ሁሉም ነገር ከበስተጀርባ ለእርስዎ ኖን-ኩስቶዲያል ኪስ ቦርሳ ይፈጥራል — ቁልፎቹን እርስዎ ይይዛሉ፣ እና Riftn ጋዝን ይደግፋል ስለዚህ ምንም አይነት የሀገር ውስጥ ቶከን ሳይገዙ መለጠፍ፣ መመዝገብ እና መሰብሰብ ይችላሉ።",
         "steps": {
           "1": "riftn.com ን ይጎብኙ — የመነሻው ምግብ የፊት ገጽ ነው፣ ስለዚህ ከመግባትዎ በፊት መመልከት ይችላሉ።",
           "2": "'ግባ' ን ጠቅ ያድርጉ። ጎግል እና አፕል፣ ለኢሜል አድራሻ ወይም ለስልክ ቁጥር መስኮች፣ እና ለነባር ኪስ ቦርሳ 'ኪስ ቦርሳን አገናኝ' ያያሉ።",
@@ -11772,8 +11902,8 @@
           "6": "ገብተዋል። ምግቡን ያስሱ፣ መገለጫዎን ያዘጋጁ እና መለጠፍ ይጀምሩ።"
         },
         "tips": {
-          "1": "ማህበራዊ፣ ኢሜል እና ኤስኤምኤስ ግቤቶች ጋዝ አይከፍሉም — ደሁብ ይደግፈዋል። የተገናኙ ኪስ ቦርሳዎች የራሳቸውን ኢቲኤች ወይም ቢኤንቢ ይከፍላሉ።",
-          "2": "ወደ ነባር የደሁብ መለያ እየተመለሱ ነው? የተጠቀመውን ኢሜል ወይም የስልክ ቁጥር ይዘው ይግቡ እና ፍልሰቱ ያገኘዋል።",
+          "1": "ማህበራዊ፣ ኢሜል እና ኤስኤምኤስ ግቤቶች ጋዝ አይከፍሉም — Riftn ይደግፈዋል። የተገናኙ ኪስ ቦርሳዎች የራሳቸውን ኢቲኤች ወይም ቢኤንቢ ይከፍላሉ።",
+          "2": "ወደ ነባር የRiftn መለያ እየተመለሱ ነው? የተጠቀመውን ኢሜል ወይም የስልክ ቁጥር ይዘው ይግቡ እና ፍልሰቱ ያገኘዋል።",
           "3": "በአንድ መሳሪያ ላይ ብዙ መለያዎችን ማቆየት እና በቅንብሮች → መገለጫ ውስጥ መቀያየር ይችላሉ።"
         }
       },
@@ -12267,7 +12397,7 @@
           "1": "ከጎን አሞሌ ወደ \"ግሎሰሪ\" ይሂዱ ።",
           "2": "ቃላትን ፊደል ያስሱ ወይም የተወሰኑ ቃላትን ለማግኘት ፍለጋውን ይጠቀሙ ።",
           "3": "ሙሉ ትርጉሙን እና ማብራሪያውን ለማየት በአንድ ቃል ላይ ጠቅ ያድርጉ ።",
-          "4": "ውሎች ምስጢራዊ ፅንሰ-ሀሳቦችን ፣ የዴፊ ቃላትን እና የዴሆብ ልዩ ባህሪያትን ይሸፍናሉ ።"
+          "4": "ውሎች ምስጢራዊ ፅንሰ-ሀሳቦችን ፣ የዴፊ ቃላትን እና የRiftn ልዩ ባህሪያትን ይሸፍናሉ ።"
         },
         "tips": {
           "1": "ለ Crypto እና Web3 አዲስ መጤዎች ታላቅ ሀብት ።",
@@ -12401,6 +12531,8 @@
   },
   "dm": {
     "shareGroups": "ቡድኖች",
+    "sendMessage": "መልእክት ላክ",
+    "photo": "ፎቶ",
     "shareKindChannel": "ቻናል",
     "shareKindCommunity": "ማህበረሰብ",
     "reportMessage": "መልዕክቱን ሪፖርት አድርግ",
@@ -12732,7 +12864,43 @@
     "reminderLater": "አሁን አይደለም"
   },
   "copy": {
+    "studio": {
+      "draw": "ሳል",
+      "cancel": "ሰርዝ",
+      "prev": "ቀዳሚ ፎቶ",
+      "next": "ቀጣይ ፎቶ",
+      "done": "ተከናውኗል",
+      "original": "ኦሪጅናል",
+      "typeHere": "እዚህ ይጻፉ",
+      "straighten": "ቀጥ አድርግ",
+      "resetDial": "ዳግም አስጀምር",
+      "text": "ጽሑፍ",
+      "stickers": "ተለጣፊዎች",
+      "deleteLayer": "ሰርዝ",
+      "undo": "አስገባ",
+      "mention": "ጥቀስ",
+      "textBg": "ዳራ",
+      "layerHint": "ቃላትን እና ስቲከሮችን ለማንቀሳቀስ ይጎትቱ። ቃላቱን ለመቀየር ሁለት ጊዜ መታ ያድርጉ።"
+    },
+    "peoplesearch": {
+      "label": "ሰዎች",
+      "none": "ምንም ሰዎች አልተገኙም"
+    },
     "9db7b5ba03bb": "ወደ ጥያቄዎች ተመልሷል",
+    "d4b1ea5708dd": "አጠቃላይ እይታ",
+    "ce5655253a4c": "በRiftn ይግቡ",
+    "caac88c81c38": "አሁንም በአሁን ቋንቋህ",
+    "4b3c1e0a7d21": "የድምጽ ማስታወሻውን አጫውት",
+    "3ac575dcce24": "ፎቶ አውርድ",
+    "7a4ebea4b617": "አፍታ አቁም {{value1}}",
+    "f2598220db3e": "አጫውት {{value1}}",
+    "fea4b5ceffa8": "መዝሙር",
+    "4bf9a522a0de": "የቪዲዮ ድምጽ",
+    "5405fb40dded": "መዝሙር ብቻ",
+    "dce6eb4447ef": "አጣምር",
+    "0f8fed0dc99b": "ቪዲዮ ብቻ",
+    "e51c5f7d0545": "የመገለጫ ዝመና አልተሳካም",
+    "5c2e8a1f0b74": "ቪስ ኮትስ",
     "bb2be752e079": "ሁኔታውን መቀየር አልተቻለም",
     "ae6a0ffbe609": "በወረፋ ላይ ተብሎ ምልክት ተደርጓል",
     "ad389aa4c08e": "ምክንያት፦",
@@ -13530,7 +13698,6 @@
     "757726036c1c": "በድግስስ የምትገኝበት",
     "757bcf3b6e5a": "በቂ አይደለም {{value1}} ይህን ትዕዛዝ ከተንሸራታች በኋላ ለመሸፈን በመሠረቱ ላይ",
     "7587a3ad996a": "ጠንካራ ሽያጭ",
-    "75a86ca428cf": "የዲህዝብ ቪዲዮ",
     "75adbad9edb8": "1 ደቂቃ",
     "75e00cb10442": "የክፍያ ፊርማ ምንም የግብይት ሃሽ አልተመለሰም ። ከመመለስዎ በፊት የመጠባበቂያውን ዳግም ያስጀምሩ ።",
     "75ec15e4cd12": "ሂፕ-ሆፕ",
@@ -14697,7 +14864,6 @@
     "bac1555a01a0": "ክፍያውን ይቀጥሉ",
     "6decaedff6c1": "Riftn ፖስተር ስቱዲዮ",
     "914182d5e25f": "ልኬቶች",
-    "e12e4ed58e74": "ቅጥ Archetype",
     "cba3a8fc4421": "ቅጥ ይምረጡ…",
     "db08e3de9713": "አርማ ተለዋጭ",
     "fd71b3ee1178": "የቦታ ብርሃን ባህሪዎች",
@@ -15135,7 +15301,7 @@
     "546ebb8eb993": "ማጣሪያዎች",
     "b40b3713b43d": "ምናሌ ክፈት",
     "99af6606ff9d": "ምናሌ",
-    "8ee0cba52fcd": "dehub ቤት",
+    "8ee0cba52fcd": "Riftn ቤት",
     "d696a35bdd18": "መገለጫ",
     "3c7e8ac23a6f": "ይግባኝ ይህን ውሳኔ",
     "ebfe8c93e18f": "ምን ጠፍቶ መሰላችሁ? ስለ ይዘቱ ማውራት ከምንም ነገር በላይ ይረዳል ።",
@@ -16882,7 +17048,6 @@
     "a9868171ff61": "በ Riftn ላይ ከፍተኛ ቶክን ያዥዎች፣ ጠቃሚ ሰዎች እና ፈጣሪዎች ይከታተሉ።",
     "1b13ff986443": "ፎቶ",
     "fd0ce9669a4e": "GIF",
-    "ad1dab0c852d": "ስትሪም ሙዚቃ, አርቲስትስ እና ለማድረግ ላይ የሚተላለፍ ድራስት ደሂብ፡፡",
     "2a14c0b8505d": "ጥያቄ ቀድሞ ተስተካክሏል",
     "5bf903ccf3b7": "ተከልክሏል",
     "0cd09d44006a": "በ ምላሽ ሰጠ",
@@ -18306,6 +18471,11 @@
     "6e71ae3669b1": "የተቀመጠው ውጤት አይገኝም"
   },
   "articles": {
+    "format": {
+      "image": "ምስሎችን ጨምር",
+      "bold": "ቦልድ",
+      "italic": "ኢታሊክ"
+    },
     "cardLabel": "ጽሑፍ · {{count}} ደቂቃ ንባብ",
     "readTitle": "\"{{title}}\" ያንብቡ",
     "read": "ጽሑፉን አንብብ",
@@ -18914,6 +19084,7 @@
   },
   "chatTabs": {
     "addToTab": "ወደ ትር ያክሉ",
+    "saveFailed": "ትሮችዎን ማስቀመጥ አልተቻለም፣ እንደገና ይሞክሩ",
     "newWith": "አዲስ ትር…",
     "hide": "ትሩን ደብቅ",
     "edit": "ትሮችን አርትዕ",
@@ -18969,6 +19140,9 @@
     "neverLink": "የRiftn ቡድን መገለጫዎን ወይም የኪስ ቦርሳዎን ለማስተካከል አገናኝ በDM በፍጹም አይልክልዎትም። አገናኞችን አይክፈቱ፣ የኪስ ቦርሳዎን አያገናኙ ወይም ምንም ነገር አይፈርሙ። ይህን መለያ ያግዱ እና ሪፖርት ያድርጉ።"
   },
   "post": {
+    "media": {
+      "editVideo": "ቪዲዮ አርትዕ"
+    },
     "destruct": {
       "offBody": "ልጥፉ እንዳለ ይቆያል።",
       "onBody": "ልጥፉ ከወጣ ከ{{value1}} በኋላ ራሱን ይሰርዛል።"
@@ -18976,6 +19150,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "ተቆልፏል · {{price}}",
+    "sheetPaying": "ክፍያ",
+    "sheetConfirming": "ማረጋገጫ",
     "lockVideo": "ቪዲዮ ቆልፍ",
     "lockPhoto": "ፎቶ ቆልፍ",
     "lockCustom": "ሌላ",
@@ -19087,5 +19263,201 @@
     "notInterestedHint": "ከእነዚህ ሰዎች ያነሱ ልጥፎችን ያያሉ። በፍጹም አይነገራቸውም።",
     "notInterestedEmpty": "እስካሁን ማንም የለም።",
     "showAgain": "እንደገና አሳይ"
+  },
+  "assistantCards": {
+    "straightAway": "ወዲያውኑ",
+    "photoOnly": "ፎቶ፣ ጽሑፍ የለም",
+    "planOne": "1 ልጥፍ እቅድ አውጣ",
+    "planMany": "{{count}} ልጥፎችን አቅድ",
+    "spacingOn": "ልጥፎቼን በ{{gap}} ልዩነት አስቀምጥ",
+    "spacingOff": "ልጥፎቼን በልዩነት ማስቀመጥን አጥፋ?",
+    "confirmPlan": "አቅዳቸው",
+    "confirmSpacingOn": "አብራ",
+    "confirmSpacingOff": "አጥፋ",
+    "planWhy": "እያንዳንዱ በታቀዱ ውስጥ ይጠብቃል፤ ከዚያ ማንቀሳቀስ ወይም መሰረዝ ይችላሉ።",
+    "spacingWhy": "ሰዓት ሳታዘጋጅ የምታደርገው እያንዳንዱ ልጥፍ ከመጨረሻው ልጥፍህ በኋላ {{gap}} ይጠብቃል።",
+    "spacingOffWhy": "እንደገና እንደላክካቸው ልጥፎቹ ይወጣሉ።",
+    "donePlanSome": "{{count}} ታቅደው ነበር፤ {{failed}} ሊፈጠሩ አልቻሉም። ታቅደው የሚገኙትን ይመልከቱ",
+    "donePlan": "{{count}} ታቅደዋል። ታቅደው የሚገኙትን ይመልከቱ",
+    "doneSpacingOn": "ልጥፎቼን በልዩነት ማስቀመጥ በርቷል",
+    "doneSpacingOff": "ልጥፎቼን በልዩነት ማስቀመጥ ጠፍቷል"
+  },
+  "liveChat": {
+    "reply": "መልስ ይስጡ"
+  },
+  "chatHold": {
+    "link": "አገናኝ",
+    "unpin": "ስካ",
+    "report": "ሪፖርት"
+  },
+  "liveClips": {
+    "button": "ይህን ቅጽበት ክሊፕ አድርግ",
+    "failed": "ይህ ክሊፕ ሊሰራ አልቻለም።",
+    "title": "ክሊፕ",
+    "posted": "ክሊፑ ወደ ሾርትስ ተለጥፏል",
+    "linkCopied": "አገናኝ ተገለበጠ",
+    "copyFailed": "ሊንኩን መቅዳት አልተቻለም",
+    "starting": "ክሊፕዎን በመጀመር ላይ…",
+    "capturing": "የዥረቱን የመጨረሻ ደቂቃ በመያዝ ላይ…",
+    "rendering": "ክሊፕዎን በመቁረጥ ላይ። ይህ ጥቂት ደቂቃዎችን ሊወስድ ይችላል…",
+    "length": "የ{{seconds}}ሰ ክሊፕ",
+    "titlePlaceholder": "ለክሊፕዎ ርዕስ ይስጡ",
+    "titleLabel": "የክሊፕ ርዕስ",
+    "make": "ክሊፕ ስራ",
+    "postToShorts": "ወደ ሾርትስ ለጥፍ",
+    "postedBody": "ክሊፕዎ በሾርትስ ላይ ነው። ብዙ ሰዎች ዥረቱን እንዲያገኙ ያጋሩት።",
+    "copyLink": "አገናኝ ቅዳ",
+    "highlightTitle": "ድምቀት",
+    "post": "ልጥፍ",
+    "review": "ግምገማ",
+    "dismiss": "ማፈናቀል",
+    "browseShorts": "ሾርትስን ያስሱ"
+  },
+  "spotify": {
+    "seek": "ፈልግ",
+    "pause": "እረፍት",
+    "play": "አጫውት",
+    "backInPost": "በምትኩ እዚህ አጫውት",
+    "popOut": "አውጣ",
+    "openInSpotify": "በ Spotify ውስጥ ይክፈቱ",
+    "tapToStart": "በSpotify ማጫወቻው ውስጥ አጫውትን መታ ያድርጉ",
+    "inCorner": "በጥግ ላይ እየተጫወተ ነው",
+    "playingNow": "አሁን በመጫወት ላይ",
+    "loading": "በመጫን ላይ...",
+    "paused": "ለአፍታ ቆሟል",
+    "preview": "ቅድመ እይታ",
+    "stopAndClose": "ይቁሙ እና ይዝጉ"
+  },
+  "msgMenu": {
+    "edited": "አርትዕ ተደርጓል",
+    "today": "ዛሬ"
+  },
+  "fullscreenChat": {
+    "today": "ዛሬ"
+  },
+  "anyCoin": {
+    "copied": "ተቀድቷል",
+    "back": "ወደ ኋላ",
+    "sendTitle": "{{symbol}} ላክ",
+    "onChain": "ላይ {{chain}}"
+  },
+  "coinPay": {
+    "title": "በቂ ቶከኖች የሉም",
+    "best": "ምርጥ",
+    "unknownBalance": "ሚዛናዊነት አይገኝም",
+    "confirmInWallet": "በኪስ ቦርሳዎ ውስጥ ያረጋግጡ…"
+  },
+  "feedFilters": {
+    "count": "{{count}} ማጣሪያዎች በርተዋል",
+    "show": "ማጣሪያዎችን አሳይ",
+    "collapse": "ማጣሪያዎችን ደብቅ",
+    "savePreset": "እንደ ቅድመ-ቅንብር አስቀምጥ",
+    "clearAll": "ሁሉንም ማጣሪያዎች አጽዳ",
+    "remove": "{{label}}ን አስወግድ",
+    "presetName": "የቅድመ-ቅንብር ስም",
+    "save": "አስቀምጥ",
+    "clearAllShort": "ሁሉንም አጽዳ",
+    "updatePreset": "ቅድመ-ቅንብሩን እንደገና ሰይም",
+    "myPresets": "የእኔ ቅድመ-ቅንብሮች",
+    "done": "ተከናውኗል",
+    "edit": "አርትዕ",
+    "deletePreset": "{{name}}ን ሰርዝ",
+    "saveCurrent": "+ የአሁኑን አስቀምጥ",
+    "groupType": "ዓይነት",
+    "groupTag": "መለያ",
+    "groupDate": "ቀን",
+    "groupSort": "ደርድር",
+    "groupAccess": "መዳረሻ"
+  },
+  "costream": {
+    "cancelRequest": "ጥያቄ ሰርዝ",
+    "you": "አንተ",
+    "muteMe": "Mute ማይክሮፎን",
+    "unmuteMe": "ያልተስተካከለ ማይክሮፎን",
+    "cameraOff": "ካሜራ አጥፋ",
+    "cameraOn": "ካሜራ ያብሩ",
+    "leaveScreen": "ልቀቅ",
+    "cancel": "ሰርዝ",
+    "battleMinutes": "{{count}} ደቂቃ",
+    "linkCopied": "የተገለበጠ አገናኝ ይጋብዙ",
+    "join": "ይቀላቀሉ",
+    "decline": "አትቀበል",
+    "title": "እንግዶች",
+    "copyLink": "ግብዣ አገናኝ ቅጂ",
+    "invite": "ግብዣ",
+    "unmute": "ያልተስተካከለ",
+    "mute": "አፍ",
+    "remove": "አስወግድ",
+    "notNow": "አሁን አይደለም",
+    "home": "ወደ Riftn ይሂዱ",
+    "liveNow": "አሁን ኑሩ",
+    "signInToJoin": "ለ መቀላቀል ያገናኙ"
+  },
+  "search": {
+    "close": "በይበል",
+    "open": "ቅጥር"
+  },
+  "articleTile": {
+    "title": "የመጣጥፍ ሰቆች",
+    "cover": "ሽፋን",
+    "dropcap": "ትልቅ መነሻ ፊደል",
+    "saveFailed": "ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ።"
+  },
+  "profileImage": {
+    "coverSaved": "ባነሩ ተዘምኗል",
+    "avatar": "የመገለጫ ፎቶ",
+    "cover": "ሰንደቅ",
+    "copied": "ምስል ወደ ቅንጥብ ሰሌዳ ተቀድቷል",
+    "copyFailed": "ያንን ምስል መቅዳት አልተቻለም",
+    "change": "ቀይር",
+    "paste": "ፓስታ",
+    "copy": "ቅዳ",
+    "delete": "ሰርዝ"
+  },
+  "wideVideo": {
+    "translatedFrom": "ከ{{lang}} ተተርጉሟል",
+    "translate": "ተርጉም",
+    "comments": "አስተያየቶች",
+    "noComments": "ገና አስተያየቶች የሉም"
+  },
+  "lyricSongs": {
+    "label": "የዘፈን ግጥም"
+  },
+  "postSpacing": {
+    "dripChip": "{{count}} ልጥፎች፣ በ{{gap}} ልዩነት",
+    "chipAt": "በተራ · {{time}}",
+    "chipNow": "በተራ · አሁን",
+    "todayAt": "ዛሬ በ{{time}}",
+    "tomorrowAt": "ነገ በ{{time}}",
+    "saveFailed": "ያንን ማስቀመጥ አልተቻለም። እንደገና ይሞክሩ።",
+    "title": "ልጥፎቼን በጊዜ አስቀምጥ",
+    "hintNext": "እያንዳንዱ ልጥፍ የመጨረሻ ልጥፍህ ከተላከ {{gap}} በኋላ ይወጣል። ቀጣዩ ልጥፍህ በ{{when}} ይወጣል።",
+    "hintNow": "ቀጣዩ ልጥፍህ ወዲያውኑ ይወጣል፣ ከዚያም እያንዳንዱ ልጥፍ ከቀዳሚው {{gap}} ይጠብቃል።",
+    "waiting": "በታቀዱ ውስጥ {{count}} እየጠበቁ ነው።",
+    "dripTitle": "{{count}} ፎቶዎች",
+    "dripOne": "ሁሉንም {{count}} የያዘ አንድ ልጥፍ",
+    "dripEach": "እያንዳንዱ በተለያየ ሰዓት አንድ ልጥፍ",
+    "onceADay": "በቀን አንድ ጊዜ",
+    "everyHour": "በየሰዓቱ",
+    "every": "በየ{{gap}}",
+    "dripHint": "የመጀመሪያው {{first}}፣ የመጨረሻው {{last}}። እያንዳንዱ ወደ ታቅዱ ውስጥ ይገባል፤ ከዚያ ማንቀሳቀስ ወይም መሰረዝ ይችላሉ።",
+    "now": "አሁን",
+    "planFrom": "{{when}} ጀምሮ {{count}} ልጥፎችን እቅድ አውጣ",
+    "startNow": "አሁን ጀምር",
+    "dripDone": "{{count}} ልጥፎች ታቅደዋል። የመጨረሻው {{when}}",
+    "minutes": "{{n}} ደቂቃ",
+    "oneDay": "1 ቀን",
+    "days": "{{n}} ቀናት",
+    "oneHour": "1 ሰዓት",
+    "hours": "{{n}} ሰዓታት"
+  },
+  "liveTiming": {
+    "startNow": "አሁን ጀምር"
+  },
+  "linkTv": {
+    "openApp": "Riftn ይክፈቱ",
+    "title": "ቲቪ ያስገቡ",
+    "signIn": "ይግቡ",
+    "doneTitle": "የእርስዎ ቴሌቪዥን በ ውስጥ ተፈርሟል"
   }
 }

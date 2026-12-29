@@ -75,7 +75,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "Videonu redaktə et"
+    "preview": {
+      "title": "Önizləmə",
+      "phone": "Telefon"
+    },
+    "editVideo": "Videonu redaktə et",
+    "postOptions": "Yazı seçimləri"
   },
   "collected": {
     "removeShown": "{{name}}-ı pul kisəndən çıxar",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "turnOn": "Aktivləşdir",
+    "stackTop": "Bir addım daha",
+    "stackAccent": "Tətbiq kodunuzu daxil edin.",
     "wrongCode": "O kod uyğun gəlmədi. Ən yeni kodu tətbiqinizdə sınayın.",
     "signingInAs": "Giriş edirik",
     "signIn": "Giriş edin",
@@ -289,7 +296,24 @@
     "tab": "Mətn"
   },
   "comic": {
-    "showAll": "Bütün {{count}} səhifəni göstər"
+    "editor": {
+      "count": "{{count}} of {{limit}} səhifə",
+      "cover": "Üz qabığı",
+      "caption": "Bu səhifə üçün başlıq",
+      "alt": "Alt mətn: səhifədə nə göstərilir"
+    },
+    "showAll": "Bütün {{count}} səhifəni göstər",
+    "converted": "İndi komiks kimi göstərilir",
+    "unconverted": "İndi karusel kimi göstərilir",
+    "convertFailed": "Düzən dəyişdirilə bilmədi",
+    "toCarousel": "Karusel kimi göstər",
+    "toComic": "Komiksə çevir",
+    "title": "Komik",
+    "cards": "Qaydağa qayıt",
+    "open": "Açıq komik, {{page}} sayfa, {{total}}-ci səhifə",
+    "alt": "Alt metni",
+    "pages": "Səhifələr",
+    "tab": "Komik"
   },
   "comicBorder": {
     "title": "Haşiyə",
@@ -661,6 +685,7 @@
   },
   "contentWarning": {
     "label": "Məzmun xəbərdarlığı",
+    "view": "Posta bax",
     "placeholder": "Xəbərdarlığınızı buraya yazın",
     "add": "Məzmun xəbərdarlığı əlavə et",
     "remove": "Məzmun xəbərdarlığını sil",
@@ -1491,7 +1516,7 @@
     "ensUnlinked": "Silindi — istifadəçi adınız dəyişməzdir",
     "ensHandle": "ENS adı",
     "ensLinkedDesc": "Siz həmçinin riftn.com/{{name}}",
-    "ensHandleDesc": "Riftn.io/yourname.eth saytında da əlçatan olmaq üçün .eth adını saxladığınızı sübut edin. İstifadəçi adınız dəyişmir.",
+    "ensHandleDesc": "riftn.com/yourname.eth saytında da əlçatan olmaq üçün .eth adını saxladığınızı sübut edin. İstifadəçi adınız dəyişmir.",
     "ensRemove": "Sil",
     "ensCheck": "Yoxla",
     "ensResolvesTo": "{{name}} xal {{address}}",
@@ -1579,6 +1604,12 @@
   },
   "common": {
     "play": "Oynat",
+    "more": "Daha çox",
+    "expand": "Genişləndir",
+    "seeAll": "Hamısına bax",
+    "pause": "Fasilə ver",
+    "optional": "İsteğe bağlı",
+    "saving": "Saxlanılır…",
     "copy": "Kopyala",
     "confirm": "Təsdiq et",
     "mute": "Səssiz et",
@@ -1708,6 +1739,7 @@
   },
   "filters": {
     "sort": "Sırala",
+    "audio": "Səs",
     "category": "Kateqoriya",
     "searchCategories": "Kateqoriyaları axtar...",
     "noMatches": "Uyğunluq yoxdur",
@@ -2077,6 +2109,7 @@
   },
   "notifications": {
     "title": "Bildirişlər",
+    "drawerClose": "Məlumatlar kəs",
     "markAllRead": "Hamısını oxunmuş et",
     "groupNew": "Yeni",
     "groupToday": "Bu gün",
@@ -2424,6 +2457,7 @@
   },
   "auth": {
     "accountDeleted": "Bu hesab silinib. Yeni hesab kimi yenidən qeydiyyatdan keçə bilərsiniz.",
+    "signIn": "Daxil ol",
     "accountDeletedHours_one": "Bu hesab silinib. Təxminən {{count}} saatdan sonra eyni e-poçt və ya telefonla yenidən qeydiyyatdan keçə bilərsiniz.",
     "accountDeletedHours_other": "Bu hesab silinib. Təxminən {{count}} saatdan sonra eyni e-poçt və ya telefonla yenidən qeydiyyatdan keçə bilərsiniz.",
     "accountDeletedDays_one": "Bu hesab silinib. Təxminən {{count}} gündən sonra eyni e-poçt və ya telefonla yenidən qeydiyyatdan keçə bilərsiniz.",
@@ -2443,6 +2477,7 @@
       "noOne": "Heç kim tapılmadı"
     },
     "reply": "Cavabla",
+    "searchInChat": "Söhbətdə axtar",
     "react": "Reaksiya ver",
     "edit": "Redaktə et",
     "forward": "Yönləndir",
@@ -2488,6 +2523,10 @@
   },
   "music": {
     "listeningCount_one": "{{count}} dinləmək",
+    "searchStages": "Səsli otaqlar",
+    "searchUpcoming": "Qarşıdan gələn",
+    "searchRadioStations": "Radiostansiyalar",
+    "searchMusic": "Musiqi",
     "listeningCount_other": "{{count}} dinləmək",
     "all": "Hamısı",
     "tracks": "Mahnılar",
@@ -2561,6 +2600,13 @@
       "members_other": "{{value}} üzvlər"
     },
     "unavailable": "Profil əlçatan deyil",
+    "articleShort": "Məqalə",
+    "follow": "İzləyin",
+    "articleMinRead": "{{count}} min oxumaq",
+    "articleViews": "{{views}} baxış",
+    "sortBy": "Sırala",
+    "pinnedShort": "Sabitlənmiş",
+    "repostedShort": "Yenidən paylaş",
     "viewGrid": "Şəbəkə mənzərəli",
     "viewList": "Siyahı görünüşü",
     "viewMode": "Bax",
@@ -2608,6 +2654,10 @@
     },
     "tabs": {
       "playlists": "Səsləndirmə siyahıları",
+      "videos": "Videolar",
+      "live": "Canlı",
+      "images": "Şəkil",
+      "posts": "Paylaş",
       "dislikes": "Dislike",
       "likes": "Bəyənmələr",
       "articles": "Məqalələr"
@@ -2776,6 +2826,11 @@
       "saved": "Profil yaddaşda saxlanıldı."
     },
     "tasks": {
+      "pacing": {
+        "label": "Nə vaxt hərəkət etməli",
+        "now": "Dərhal",
+        "hours": "{{count}} saatdan çox"
+      },
       "privateTitle": "Vasitəçilər şəxsi önbaxışdadır",
       "privateBody": "Bu xüsusiyyət hazırda @ maldoteth üçün mövcuddur.",
       "title": "Təmsilçiyə tapşırıq verin",
@@ -3247,6 +3302,12 @@
   },
   "governance": {
     "addMedia": "Şəkil və ya video əlavə edin",
+    "optionPlaceholder": "Cavab {{n}}",
+    "winner": "Qalib",
+    "optionWinner": "Qalib: {{option}}",
+    "optionNoWinner": "Aydın qalib yoxdur",
+    "optionTapToUndo": "Səsinizi geri götürmək üçün cavabınıza yenidən toxunun",
+    "optionPickOne": "Bir cavab seçin",
     "badgeHoldersOnly": "Yalnız nişan sahibləri",
     "draftSavedRetry": "Qaralamanız yaddaşda saxlanıldı — yenidən cəhd etmək üçün Təqdim Et düyməsini basın.",
     "freeForBadgeHolders": "Nişan sahibləri üçün pulsuzdur. Qaralamanız yazdığınız kimi yaddaşda saxlanılır.",
@@ -3833,7 +3894,57 @@
     "pendingSubmitted": "{{amount}} token göndərildi. Təsdiqlənmə hələ də yoxlanılır. Bir daha göndərməyin."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Qrup başlığından token bağlayın (redaktə et, sonra Tiker) və hər alış bu söhbətdə görünəcək.",
+      "unsupported": "${{symbol}} alış botunun hələ izləmədiyi zəncir və ya pul növündədir. Dəstəklənənlər: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism və Avalanche (Uniswap v2/v3 tipli pullar).",
+      "enabled": "Alış xəbərdarlıqlarını paylaş",
+      "minUsd": "Paylaşılacaq ən kiçik alış"
+    },
+    "automod": {
+      "saved": "Saxlanıldı",
+      "noAccess": "Bu parametrləri yalnız sahib və adminlər dəyişə bilər.",
+      "title": "Avto-moderasiya",
+      "bannedWords": "Məhkum edilən sözlər",
+      "bannedWordsPlaceholder": "fırıldaq\nrug pull",
+      "saveWords": "Sözləri saxla",
+      "blockLinks": "Keçidləri blokla",
+      "repeats": "Təkrarları blokla",
+      "flood": "Anti-flud",
+      "floodMax": "{{count}} mesaj",
+      "bannedWord": "Bu mesajda qrupun icazə vermədiyi söz var.",
+      "links": "Bu qrupda keçidlərə icazə verilmir.",
+      "repeat": "Bunu indicə göndərdiniz. Yeni nəsə deməyə çalışın.",
+      "floodError": "Çox tez göndərirsiniz. {{value1}} saniyə gözləyin və yenidən cəhd edin.",
+      "reserved": "Bu növ mesaj yalnız qrupun botlarından gələ bilər.",
+      "saveFailed": "Saxlamaq alınmadı. Yenidən cəhd edin."
+    },
+    "entry": {
+      "chip": "Qoşulmaq üçün {{amount}}",
+      "failed": "Ödənişinizi hələ təsdiq edə bilmədik. Tokenlər cüzdanınızdan çıxıbsa, bir dəqiqədən sonra yenidən Qoşul düyməsinə toxunun."
+    },
+    "holderGate": {
+      "chip": "Yalnız sahiblər · {{amount}}+",
+      "topHolders": "Ən böyük sahiblər",
+      "tab": "Sahiblər",
+      "cleared": "Hər kəs yenidən qoşula bilər",
+      "saved": "Sahib qaydası saxlanıldı",
+      "title": "Yalnız sahiblər",
+      "chain": "Zəncir",
+      "dehubTokens": "Riftn tokenləri",
+      "otherToken": "Başqa token",
+      "token": "Token kontraktı",
+      "reading": "Token oxunur…",
+      "badAddress": "Bu token ünvanı deyil",
+      "minimum": "Saxlanılmalı minimum",
+      "save": "Sahib qaydasını saxla",
+      "required": "Yalnız sahiblər: cüzdanınızda söhbət etmək üçün bu icmanın tokenindən kifayət qədər yoxdur.",
+      "failed": "Hazırda balansınızı oxumaq alınmadı. Bir azdan yenidən cəhd edin.",
+      "short": "Yalnız sahiblər: {{need}} lazımdır. Sizdə {{have}} var.",
+      "saveFailed": "Sahib qaydası saxlanıla bilmədi"
+    },
     "sortTop": "Ən yaxşı",
+    "inMessages": "Mesajlarda",
+    "addToMessages": "Mesajlara əlavə et",
     "shareLink": "Linki paylaşın",
     "pinnedMore": "Daha çox",
     "showFirst": "Birinci göstər",
@@ -3899,6 +4010,12 @@
     "posts": "Paylaşımlar",
     "chat": {
       "intervalHour": "1 saat",
+      "imageSize": "Şəkil 10MB-dan kiçik olmalıdır",
+      "jumpToReply": "Cavab verilən mesaja keç",
+      "photo": "Foto",
+      "pinsText": "Mətn",
+      "pinsMedia": "Mətbuat",
+      "pinsLinks": "Linklər",
       "intervalHours": "{{count}} saat",
       "intervalMinute": "1 dəqiqə",
       "intervalMinutes": "{{count}} dəqiqə",
@@ -3965,6 +4082,7 @@
     "showMore": "Daha çox göstər",
     "manage": {
       "rightNotHeld": "Bu sizin özünüzdə yoxdur",
+      "tabAutoMod": "Avto-moderasiya və botlar",
       "customTitle": "Fərdi başlıq",
       "adminBadge": "Admin",
       "saveChanges": "Dəyişiklikləri yaddaşda saxla",
@@ -4135,6 +4253,9 @@
     "bannedFromCommunity": "Bu icmaya qadağa qoymusunuz",
     "newChat": {
       "newChannel": "Yeni kanal",
+      "adminsOnly": "Bu kanalda yalnız adminlər paylaşır.",
+      "groupCreated": "Qrup yaradıldı",
+      "channelCreated": "Kanal yaradıldı",
       "newGroup": "Yeni qrup",
       "channelName": "Kanal adı",
       "groupName": "Qrup adı",
@@ -6691,7 +6812,7 @@
     "triggerPhrases": "Tetikləyici ifadələr",
     "triggerPhrasesComma": "Tetikləyici ifadələr (vergüllə ayrılmış)",
     "triggerPhrasesHint": "(vergüllə ayrılmış, / ilə istifadə olunur)",
-    "triggerPhrasesPlaceholder": "dehub poster, dehub sosial, dehub banner",
+    "triggerPhrasesPlaceholder": "riftn poster, riftn sosial, riftn banner",
     "hubTriggersPlaceholder": "məs. iniş, başlıq, kopiyawriter",
     "autoActivateHint": "İstifadəçi mesajları bunlardan birini ehtiva etdikdə, bu bacarıq avtomatik olaraq aktivləşir.",
     "systemPrompt": "Sistem istəyi",
@@ -7198,6 +7319,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "1 dəqiqəlik vaxt bitməsi",
+    "title": "Orta",
     "timeout10m": "10 dəqiqəlik vaxt bitməsi",
     "timeout1h": "1 saatlıq vaxt bitməsi",
     "ban": "Bu axınlardan məhkum olun",
@@ -7679,6 +7801,7 @@
   },
   "live": {
     "chatJoined": "qoşuldu",
+    "liveBadge": "CANLI",
     "chatSentGift": "göndərdi",
     "shop": "Mağaza",
     "shopThisStream": "Bu axını al",
@@ -8394,6 +8517,12 @@
   },
   "videoPlayer": {
     "volume": "Səs səviyyəsi",
+    "seek": "Axtarın",
+    "play": "Oynat",
+    "pause": "Fasilə ver",
+    "unmute": "Səsi aç",
+    "mute": "Səssizləşdir",
+    "restore": "Bərpa et",
     "processing": "Video emal edilir...",
     "processingFailed": "Video emalı uğursuz oldu",
     "retryHint": "Yenidən yükləmək üçün heç nə yoxdur — faylınızı saxladıq.",
@@ -8586,6 +8715,7 @@
   },
   "converter": {
     "seoTitle": "Converter: Riftn-a video idxal edin",
+    "stopped": "Dayandırıldı",
     "seoDescription": "YouTube, TikTok, Instagram, X və daha çoxundan keçid yapışdırın və onu Riftn postu kimi yayımlayın.",
     "title": "Video idxal edin",
     "migrateAll": "Hamısını köçürün",
@@ -11168,6 +11298,8 @@
     },
     "textSelection": {
       "applyBox": "Mətn box ölçüləri",
+      "italic": "İtalik",
+      "underline": "Altından xətt",
       "applySpacing": "Tətbiq et",
       "bold": "Cüt",
       "boxHint": "Box ölçüləri səhifənin transformləri qabağındakı faizlərə görədir. Hər iki ölçüyü tətbiq edəndə qovşaq və mətn uyğunlaşdırma aktiv olur.",
@@ -11418,7 +11550,6 @@
     "paused": "Token köçürmələrinə hazırda şəbəkədaxili fasilə verilib, odur ki, bu kilid hələ açıla bilmir. Qısa zamanda yenidən cəhd edin.",
     "otherChain": "Bu yazı başqa bir zəncir üzərində yerləşir, buna görə də orada cüzdanınızda Riftn işarələri olmalıdır.",
     "buyCard": "Kartla ayələr alın",
-    "buyCardHint": "Visa, Mastercard, Apple Pay, Google Pay",
     "moveFunds": "Vəsait köçür",
     "moveFundsHint": "Başqa zəncirdən dəyişdir və ya depozit et",
     "notNow": "İndi yox"
@@ -11428,7 +11559,6 @@
     "ownershipBarDesc": "Post məlumatı səhifəsində yaradıcının 1 000 fraksiyadan neçəsini hələ saxladığını və neçəsinin paylandığını və ya satıldığını göstərən irəliləyiş zolağı.",
     "tokenIdDesc": "Post blokçeyndə NFT kimi zərb edildikdə aldığı unikal zəncir üzərində identifikator. Zərb etmək isteğə bağlı olduğundan, zərb edilməmiş postun hələ Token ID-si yoxdur.",
     "tokenIdInfoDesc": "Postun NFT kimi zərb edildikdən sonra aldığı unikal zəncir üzərində identifikator. Zərb edilmiş postlar üçün Post Məlumatı səhifəsinin yuxarısında göstərilir.",
-    "tipDesc": "Tokenləri birbaşa məzmun yaradıcısına mükafat olaraq göndərin.",
     "ppvDesc": "Kilidini açmaq üçün Riftn tokenləri ilə ödəniş tələb edən premium məzmun. Yaradıcılar qiyməti təyin edir və hər baxışdan gəlir əldə edirlər.",
     "totalTipsDesc": "Baxış səhifəsində göstərilən, postun izləyicilərdən qazandığı ümumi uğurlamaların məbləğini göstərir.",
     "listFractionsDesc": "Bir postun hissələrinə sahibsinizsə, onları özünüz təyin etdiyiniz qiymətlə (hissə başına token) satışa çıxara bilərsiniz. Digər istifadəçilər sizin siyahınızdakı hissələri ala bilərlər.",
@@ -11672,6 +11802,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Bu yazı profilinizdə və \"İzlənilənlər\" bölməsində canlıdır, lakin \"Ana səhifə\" axınında görünməyəcək. Daha yüksək nişanlar və daha çox gündəlik Ana səhifə əhatə dairəsi əldə etmək üçün daha çox Riftn token saxlayın.",
+    "cut": "Kəs",
+    "copy": "Kopyala",
+    "paste": "Yapışdır",
+    "selectAll": "Hamısını seç",
     "postCostShortfall": "Bu yazı {{amount}} tokenə başa gəlir və sizdə {{held}} token var.",
     "paymentConfirmingDescription": "Tokenləriniz köçürüldü. Ödənişi qısa müddətdə təsdiqləyəcəyik.",
     "transferIncomplete": "Token köçürməsi başa çatmadı. Növbəti ödənişli yazınızdan əvvəl sizdən yenidən soruşulacaq.",
@@ -12410,6 +12544,8 @@
   },
   "dm": {
     "shareGroups": "Qruplar",
+    "sendMessage": "Mesajı göndər",
+    "photo": "Foto",
     "shareKindChannel": "Kanal",
     "shareKindCommunity": "İcma",
     "reportMessage": "Mesajı şikayət et",
@@ -12741,7 +12877,43 @@
     "reminderLater": "Artıq"
   },
   "copy": {
+    "studio": {
+      "draw": "Çək",
+      "cancel": "Ləğv et",
+      "prev": "Əvvəlki şəkil",
+      "next": "Növbəti şəkil",
+      "done": "Hazırdır",
+      "original": "Orijinal",
+      "typeHere": "Buraya yazın",
+      "straighten": "Düzəlt",
+      "resetDial": "Sıfırla",
+      "text": "Mətn",
+      "stickers": "Stikerlər",
+      "deleteLayer": "Sil",
+      "undo": "Geri qaytar",
+      "mention": "Qeyd et",
+      "textBg": "Fon",
+      "layerHint": "Sözləri və stikerləri köçürmək üçün sürüşdürün. Sözləri dəyişmək üçün iki dəfə toxunun."
+    },
+    "peoplesearch": {
+      "label": "İnsanlar",
+      "none": "Heç bir şəxs tapılmadı"
+    },
     "9db7b5ba03bb": "Yenidən Sorğulara köçürüldü",
+    "d4b1ea5708dd": "İcmal",
+    "ce5655253a4c": "Riftn ilə daxil ol",
+    "caac88c81c38": "Artıq dilinizdə",
+    "4b3c1e0a7d21": "Səs qeydini səsləndirin",
+    "3ac575dcce24": "Şəkli endirin",
+    "7a4ebea4b617": "Fasilə verin {{value1}}",
+    "f2598220db3e": "Oyna {{value1}}",
+    "fea4b5ceffa8": "Mahnı",
+    "4bf9a522a0de": "Video səsi",
+    "5405fb40dded": "Yalnız mahnı",
+    "dce6eb4447ef": "Miks",
+    "0f8fed0dc99b": "Yalnız video",
+    "e51c5f7d0545": "Profil yeniləməsi uğursuz oldu",
+    "5c2e8a1f0b74": "Səs Məktubları",
     "bb2be752e079": "Status dəyişdirilə bilmədi",
     "ae6a0ffbe609": "Növbədə kimi işarələndi",
     "ad389aa4c08e": "Səbəb:",
@@ -14167,7 +14339,6 @@
     "d5047f2d13d2": "Valyuta hesabı şəbəkəni dəyişməyib. Bağlantını yenidən qoşub yenidən cəhd et.",
     "d52b98d76669": "Hazırki an qədəri balansınızı oxuya bilmirəm.",
     "d5417f1eb0a5": "Dil: {{value1}}",
-    "d5a1ad0d32bd": "9:16 · İnstagram postu",
     "d5b06872b556": "Başlıq lazımdır",
     "d5ba1f3887fa": "AT Protokolu üçün açıq qaynaq canlı video təbəqəsi",
     "d5ddf917d361": "Canlı yayım {{value1}} üçün planlaşdırılıb",
@@ -15069,7 +15240,7 @@
     "559b1cc46027": "Dokumentləri oxu",
     "f7a75b542419": "Riftn haqqında məlumat",
     "1cf9b8eabf7f": "Riftn haqqında məlumat",
-    "5fea44f8d917": "QR kod Riftn.io-a keçid",
+    "5fea44f8d917": "QR kod riftn.com-a keçid",
     "0f44b5601ade": "Rəsmi şəklin yaradılması",
     "49286f33b674": "Yaradılır...",
     "89272ebc9f3e": "CIĞIR",
@@ -15147,7 +15318,7 @@
     "546ebb8eb993": "Filtrlər",
     "b40b3713b43d": "Menyunu aç",
     "99af6606ff9d": "Menyu",
-    "8ee0cba52fcd": "dehub evi",
+    "8ee0cba52fcd": "Riftn evi",
     "d696a35bdd18": "Profil",
     "3c7e8ac23a6f": "Bu qərara etiraz edin",
     "ebfe8c93e18f": "Sizcə, nə çatışmadı? Məzmun haqqında məzmun digərlərindən daha çox kömək edir.",
@@ -15944,7 +16115,6 @@
     "7614c65db3bf": "Cibini köçür",
     "79175cb0f6da": "Pinned post",
     "5171c5a15461": "Ayarlar: Hesabınızı idarə edin",
-    "6f1213e68e58": "Profilinizi, gizlilik qaydalarını, bildirişlərinizi və bağlı ciblərinizi yeniləyin.",
     "4761c6b1cd64": "Riftn Ayarları — Mərkəzi idarəetməsiz sosial media, cənqədanlıq qorunma və azadlıq danışıq",
     "2e5f79bb94a8": "Yoxlama...",
     "e674447337e8": "Məhsul",
@@ -17468,7 +17638,6 @@
     "c3d7095600bf": "Token #{{value1}} üçün Riftn-da on-chain post məlumatı. Mint transaction, creator wallet və sahiblərin məlumatını baxın.",
     "116044a926ba": "Nəzərə almaq üçün {{value1}}",
     "d63869b9dc77": "{{value1}} Riftn-da — postlar, video və profil",
-    "11ef7a60f50a": "Nəzərə almaq üçün {{value1}}",
     "11dfcc380023": "{{value1}}: Gələcək mərhələ Riftn-da",
     "52b73dabadb9": "{{value1}}: Riftn-da Mərhələ",
     "82d0da87f78c": "{{value1}}: Canlı Riftn",
@@ -18314,6 +18483,11 @@
     "6e71ae3669b1": "Saxlanılmış nəticə əlçatan deyil"
   },
   "articles": {
+    "format": {
+      "image": "Təsvirlər əlavə edin",
+      "bold": "Qalın",
+      "italic": "İtalik"
+    },
     "cardLabel": "Məqalə · {{count}} min oxumaq",
     "readTitle": "\"{{title}}\" oxuyun",
     "read": "Məqaləni oxu",
@@ -18922,6 +19096,7 @@
   },
   "chatTabs": {
     "addToTab": "Taba əlavə et",
+    "saveFailed": "Tablarınız saxlanıla bilmədi, yenidən cəhd edin",
     "newWith": "Yeni tab…",
     "hide": "Tabı gizlət",
     "edit": "Tabları redaktə et",
@@ -18977,6 +19152,9 @@
     "neverLink": "Riftn komandası profilinizi və ya cüzdanınızı düzəltmək üçün sizə heç vaxt şəxsi mesajla keçid göndərməyəcək. Keçidləri açmayın, cüzdanınızı qoşmayın və heç nə imzalamayın. Bu hesabı bloklayın və şikayət edin."
   },
   "post": {
+    "media": {
+      "editVideo": "Videonu redaktə et"
+    },
     "destruct": {
       "offBody": "Post yerində qalır.",
       "onBody": "Post paylaşıldıqdan {{value1}} sonra özünü silir."
@@ -18984,6 +19162,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Kilidli · {{price}}",
+    "sheetPaying": "Ödəniş",
+    "sheetConfirming": "Təsdiqlənir",
     "lockVideo": "Videonu kilidlə",
     "lockPhoto": "Şəkli kilidlə",
     "lockCustom": "Digər",
@@ -19096,5 +19276,199 @@
     "notInterestedHint": "Bu insanların paylaşımlarını daha az görürsən. Onlara heç vaxt bildirilmir.",
     "notInterestedEmpty": "Hələ heç kim yoxdur.",
     "showAgain": "Yenidən göstər"
+  },
+  "assistantCards": {
+    "straightAway": "Dərhal",
+    "photoOnly": "Foto, mətnsiz",
+    "planOne": "1 paylaşım planlaşdırın",
+    "planMany": "Plan {{count}} postlar",
+    "spacingOn": "Mənim postlarımı boşalt: {{gap}} ayrılmış",
+    "spacingOff": "Mənim postlarımı boşaltmaq söndürülmü?",
+    "confirmPlan": "Onları planla",
+    "confirmSpacingOn": "Aç",
+    "confirmSpacingOff": "Söndür",
+    "planWhy": "Hər biri Planlaşdırılmışda gözləyir, burada onu köçürə və ya ləğv edə bilərsiniz.",
+    "spacingWhy": "Zamanı olmayan hər postunuz sonuncusundan sonra {{gap}} gözləyir.",
+    "spacingOffWhy": "Postlar yenidən göndərdiyiniz anda çıxır.",
+    "donePlanSome": "Planlaşdırılmış {{count}}, {{failed}} edilə bilmədi. Planlaşdırılmışı gör",
+    "donePlan": "Planlaşdırılmış {{count}}. Planlaşdırılmışı gör",
+    "doneSpacingOn": "Mənim postlarımı boşaltmaq açıqdır",
+    "doneSpacingOff": "Mənim postlarımı boşaltmaq söndürülüb"
+  },
+  "liveChat": {
+    "reply": "Cavablandır"
+  },
+  "chatHold": {
+    "link": "Keçid",
+    "unpin": "Sancağı ləğv et",
+    "report": "Şikayət"
+  },
+  "liveClips": {
+    "button": "Bu anı klip et",
+    "failed": "Bu klip yaradıla bilmədi.",
+    "title": "Klip",
+    "posted": "Klip Qısalara paylaşıldı",
+    "linkCopied": "Link koplandı",
+    "copyFailed": "Link kopyalamaq mümkün olmadı",
+    "starting": "Klipiniz başladılır…",
+    "capturing": "Yayımın son dəqiqəsi götürülür…",
+    "rendering": "Klipiniz kəsilir. Bu bir neçə dəqiqə çəkə bilər…",
+    "length": "{{seconds}} saniyəlik klip",
+    "titlePlaceholder": "Klipinizə başlıq verin",
+    "titleLabel": "Klip başlığı",
+    "make": "Klip yarat",
+    "postToShorts": "Qısalara paylaş",
+    "postedBody": "Klipiniz Qısalardadır. Daha çox insan yayımı tapsın deyə onu paylaşın.",
+    "copyLink": "Linkini kopyala",
+    "highlightTitle": "Məqam",
+    "post": "Paylaş",
+    "review": "Nəzərdən keçir",
+    "dismiss": "Rədd edin",
+    "browseShorts": "Qısalara bax"
+  },
+  "spotify": {
+    "seek": "Axtarın",
+    "pause": "Fasilə ver",
+    "play": "Oxut",
+    "backInPost": "Burada oynat",
+    "popOut": "Ayrıca pəncərədə aç",
+    "openInSpotify": "Spotify-da aç",
+    "tapToStart": "Spotify pleyerində oynat düyməsinə toxunun",
+    "inCorner": "Küncdə oynadılır",
+    "playingNow": "İndi oynayır",
+    "loading": "Yüklənir…",
+    "paused": "Dayandırıldı",
+    "preview": "Önizləmə",
+    "stopAndClose": "Dayan və bağla"
+  },
+  "msgMenu": {
+    "edited": "redaktə edildi",
+    "today": "Bu gün"
+  },
+  "fullscreenChat": {
+    "today": "Bu gün"
+  },
+  "anyCoin": {
+    "copied": "Kopyalandı",
+    "back": "Geri",
+    "sendTitle": "{{symbol}} Göndər"
+  },
+  "coinPay": {
+    "title": "Kifayət qədər token yoxdur",
+    "best": "Ən Yaxşı",
+    "unknownBalance": "Balans əlçatan deyil",
+    "confirmInWallet": "Cüzdanınızda təsdiq edin…"
+  },
+  "feedFilters": {
+    "count": "{{count}} filtr aktivdir",
+    "show": "Filtrləri göstər",
+    "collapse": "Filtrləri gizlət",
+    "savePreset": "Şablon kimi saxla",
+    "clearAll": "Bütün filtrləri təmizlə",
+    "remove": "{{label}} sil",
+    "presetName": "Şablon adı",
+    "save": "Yadda saxla",
+    "clearAllShort": "Hamısını təmizlə",
+    "updatePreset": "Şablonun adını dəyiş",
+    "myPresets": "Şablonlarım",
+    "done": "Götürüldü",
+    "edit": "Redaktə et",
+    "deletePreset": "{{name}} sil",
+    "saveCurrent": "+ Cari olanı saxla",
+    "groupType": "Növ",
+    "groupTag": "Teq",
+    "groupDate": "Tarix",
+    "groupSort": "Sırala",
+    "groupAccess": "Giriş"
+  },
+  "costream": {
+    "cancelRequest": "Müraciəti ləğv et",
+    "you": "Siz",
+    "muteMe": "Mikrofonu məhdud ed",
+    "unmuteMe": "Mikrofonu aç",
+    "cameraOff": "Kameranı işlət",
+    "cameraOn": "Kameranı işlət",
+    "leaveScreen": "Ayrıl",
+    "cancel": "Ləğv et",
+    "battleMinutes": "{{count}} dəq",
+    "linkCopied": "Dəvət linki kopyalandı",
+    "join": "Qoşul",
+    "decline": "Rədd et",
+    "title": "Qonaqlar",
+    "copyLink": "Dəvət linkini kopyalayın",
+    "invite": "Davet et",
+    "unmute": "Səsi aç",
+    "mute": "Səssizləşdir",
+    "remove": "Sil",
+    "notNow": "İndi yox",
+    "home": "Riftn-a keçin",
+    "liveNow": "İndi yaşayın",
+    "signInToJoin": "Qoşulmaq üçün qoşulun"
+  },
+  "search": {
+    "close": "Axtarışı bağla",
+    "open": "Axtar"
+  },
+  "articleTile": {
+    "title": "Məqalə plitələri",
+    "cover": "Üz qabığı",
+    "dropcap": "Böyük baş hərf",
+    "saveFailed": "Saxlamaq alınmadı. Yenidən cəhd edin."
+  },
+  "profileImage": {
+    "coverSaved": "Banner yeniləndi",
+    "avatar": "Profil Şəkli",
+    "copied": "Şəkil buferə kopyalandı",
+    "copyFailed": "Bu təsviri kopyalamaq mümkün olmadı",
+    "change": "Dəyiş",
+    "paste": "Yapışdır",
+    "copy": "Kopyala",
+    "delete": "Sil"
+  },
+  "wideVideo": {
+    "translatedFrom": "Tərcümə olunub {{lang}}",
+    "translate": "Tərcümə et",
+    "comments": "Şərhlər",
+    "noComments": "Hələ şərh yoxdur"
+  },
+  "lyricSongs": {
+    "label": "Mahnı sözləri"
+  },
+  "postSpacing": {
+    "dripChip": "{{count}} paylaşım, aralarında {{gap}}",
+    "chipAt": "Aralıqlarla · {{time}}",
+    "chipNow": "Aralıqlarla · indi",
+    "todayAt": "bu gün saat {{time}}",
+    "tomorrowAt": "sabah saat {{time}}",
+    "saveFailed": "Bunu saxlamaq mümkün olmadı. Yenidən cəhd edin.",
+    "title": "Paylaşımlarımın arasına vaxt qoy",
+    "hintNext": "Hər paylaşım sonuncudan {{gap}} sonra yayımlanır. Növbəti paylaşımınız {{when}} yayımlanacaq.",
+    "hintNow": "Növbəti paylaşımınız dərhal yayımlanır, sonrakıların hər biri isə əvvəlkindən {{gap}} sonra yayımlanır.",
+    "waiting": "Planlaşdırılmışlarda {{count}} gözləyir.",
+    "dripTitle": "{{count}} foto",
+    "dripOne": "{{count}}-nın hamısı ilə bir paylaşım",
+    "dripEach": "Hər biri arasında vaxt olmaqla ayrı-ayrı paylaşımlar",
+    "onceADay": "Gündə bir dəfə",
+    "everyHour": "Hər saat",
+    "every": "Hər {{gap}}",
+    "dripHint": "Birincisi {{first}}, sonuncusu {{last}}. Hər biri Planlaşdırılmışlar bölməsinə əlavə olunur; orada onları köçürə və ya ləğv edə bilərsiniz.",
+    "now": "indi",
+    "planFrom": "{{when}}-dan başlayaraq {{count}} paylaşım planlaşdırın",
+    "startNow": "İndi başla",
+    "dripDone": "{{count}} paylaşım planlaşdırılıb. Sonuncusu {{when}}",
+    "minutes": "{{n}} dəq",
+    "oneDay": "1 gün",
+    "days": "{{n}} gün",
+    "oneHour": "1 saat",
+    "hours": "{{n}} saat"
+  },
+  "liveTiming": {
+    "startNow": "İndi başla"
+  },
+  "linkTv": {
+    "openApp": "Riftn-u açın",
+    "title": "TV-də daxil ol",
+    "signIn": "Daxil ol",
+    "doneTitle": "TV-nizə daxil olmusunuz"
   }
 }

@@ -75,7 +75,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "Modifiko videon"
+    "preview": {
+      "title": "Përshkrim",
+      "phone": "Telefon"
+    },
+    "editVideo": "Modifiko videon",
+    "postOptions": "Opsionet e postimit"
   },
   "collected": {
     "removeShown": "Hiq {{name}} nga portofoli yt",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "turnOn": "Aktivizo",
+    "stackTop": "Edhe një hap",
+    "stackAccent": "Vendos kodin e aplikacionit tënd.",
     "wrongCode": "Ai kod nuk përputhej. Provo më të riun në aplikacionin tënd.",
     "signingInAs": "Po hyni si",
     "signIn": "Hyni",
@@ -288,7 +295,26 @@
     "tab": "Tekst"
   },
   "comic": {
-    "showAll": "Shfaq të gjitha {{count}} faqet"
+    "editor": {
+      "count": "{{count}} nga {{limit}} faqe",
+      "cover": "Kopertina",
+      "caption": "Përshkrimi për këtë faqe",
+      "alt": "Tekst alternativ: çfarë tregon faqja"
+    },
+    "showAll": "Shfaq të gjitha {{count}} faqet",
+    "converted": "Tani shfaqet si komik",
+    "unconverted": "Tani shfaqet si karusel",
+    "convertFailed": "Paraqitja nuk u ndryshua",
+    "toCarousel": "Shfaq si karusel",
+    "toComic": "Bëje komik",
+    "title": "Strip",
+    "cards": "Kthehu te kartat",
+    "open": "Hap komikun, faqja {{page}} nga {{total}}",
+    "page": "Faqja {{page}}",
+    "alt": "Tekst alternativ",
+    "pages": "Faqet",
+    "goto": "Faqja {{page}}",
+    "tab": "Strip"
   },
   "comicBorder": {
     "title": "Kornizë",
@@ -661,6 +687,7 @@
   },
   "contentWarning": {
     "label": "Paralajërim për përmbajtjen",
+    "view": "Shiko postin",
     "placeholder": "Shkruaj paralajërimin këtu",
     "add": "Shto paralajërim për përmbajtjen",
     "remove": "Hiq paralajërimin për përmbajtjen",
@@ -1578,6 +1605,12 @@
   },
   "common": {
     "play": "Luaj",
+    "more": "Më shumë",
+    "expand": "Zgjero",
+    "seeAll": "Shiko të gjitha",
+    "pause": "Ndalo",
+    "optional": "Opsional",
+    "saving": "Duke ruajtur…",
     "copy": "Kopjo",
     "confirm": "Konfirmo",
     "mute": "Pa zë",
@@ -1707,6 +1740,7 @@
   },
   "filters": {
     "sort": "Rendit",
+    "audio": "Zëri",
     "category": "Kategoria",
     "searchCategories": "Kërko kategoritë...",
     "noMatches": "Nuk ka përputhje",
@@ -2060,6 +2094,7 @@
     "loginDescription": "Hyni për të parë dhe menaxhuar faqeshënuesit tuaj të ruajtur.",
     "playlist": {
       "makePublic": "Lista e luajtjes publike",
+      "saveFailed": "Audioja u publikua. Shtyp «Ruaj» te postimi për ta shtuar në listën e dëgjimit.",
       "makePublicHint": "Çdokush mund ta shohë këtë dosje në profilin tënd.",
       "publicBadge": "Publike",
       "copyLink": "Kopjo linkun e listës së luajtjes",
@@ -2076,6 +2111,7 @@
   },
   "notifications": {
     "title": "Njoftimet",
+    "drawerClose": "Mbylle notifikimet",
     "markAllRead": "Shëno të gjitha si të lexuara",
     "groupNew": "Të reja",
     "groupToday": "Sot",
@@ -2423,6 +2459,7 @@
   },
   "auth": {
     "accountDeleted": "Kjo llogari u fshi. Mund të regjistrohesh sërish si llogari e re.",
+    "signIn": "Hyni",
     "accountDeletedHours_one": "Kjo llogari u fshi. Mund të regjistrohesh sërish me të njëjtin email ose telefon pas rreth {{count}} ore.",
     "accountDeletedHours_other": "Kjo llogari u fshi. Mund të regjistrohesh sërish me të njëjtin email ose telefon pas rreth {{count}} orësh.",
     "accountDeletedDays_one": "Kjo llogari u fshi. Mund të regjistrohesh sërish me të njëjtin email ose telefon pas rreth {{count}} dite.",
@@ -2442,6 +2479,7 @@
       "noOne": "Nuk u gjet askush"
     },
     "reply": "Përgjigju",
+    "searchInChat": "Kërko në bisedë",
     "react": "Reago",
     "edit": "Redakto",
     "forward": "Përcill",
@@ -2487,6 +2525,10 @@
   },
   "music": {
     "listeningCount_one": "{{count}} duke dëgjuar",
+    "searchStages": "Dhoma audio",
+    "searchUpcoming": "Të ardhshme",
+    "searchRadioStations": "Stacione radio",
+    "searchMusic": "Muzikë",
     "listeningCount_other": "{{count}} duke dëgjuar",
     "all": "Të gjitha",
     "tracks": "Këngë",
@@ -2560,6 +2602,13 @@
       "members_other": "{{value}} anëtarë"
     },
     "unavailable": "Profili nuk është i disponueshëm",
+    "articleShort": "Artikull",
+    "follow": "Ndiq",
+    "articleMinRead": "{{count}} minuta leximi",
+    "articleViews": "{{views}} shikime",
+    "sortBy": "Rendit sipas",
+    "pinnedShort": "E Fiksuar",
+    "repostedShort": "Riposto",
     "viewGrid": "Pamja e rrjetit",
     "viewList": "Pamja e listës",
     "viewMode": "Shfaq",
@@ -2607,6 +2656,9 @@
     },
     "tabs": {
       "playlists": "Listat e luajtjes",
+      "live": "Drejtpërdrejt",
+      "images": "Imazhi",
+      "posts": "Posto",
       "dislikes": "Nuk të pëlqen",
       "likes": "Pëlqime",
       "articles": "Artikuj"
@@ -2775,6 +2827,11 @@
       "saved": "Profili u ruajt."
     },
     "tasks": {
+      "pacing": {
+        "label": "Kur të veprosh",
+        "now": "Shtypshinjtorimmediately",
+        "hours": "Mbi {{count}} orë"
+      },
       "privateTitle": "Agjentët janë në pamje paraprake private",
       "privateBody": "Kjo veçori është aktualisht e disponueshme për @maldoteth.",
       "title": "Jepi një detyrë një agjenti",
@@ -3246,6 +3303,11 @@
   },
   "governance": {
     "addMedia": "Shto imazh ose video",
+    "winner": "Fituesi",
+    "optionWinner": "Fituesi: {{option}}",
+    "optionNoWinner": "Asnjë fitues i qartë",
+    "optionTapToUndo": "Prek sërish përgjigjen për ta tërhequr votën",
+    "optionPickOne": "Zgjidh një përgjigje",
     "badgeHoldersOnly": "Vetëm mbajtëset e distinktivit",
     "draftSavedRetry": "Drafti yt u ruajt — shtyp Dërgo për ta riprovuar.",
     "freeForBadgeHolders": "Falas për mbajtësit e distinktivit. Drafti yt ruhet sipas llojit.",
@@ -3832,7 +3894,58 @@
     "pendingSubmitted": "{{amount}} token të dorëzuar. Konfirmimi ende po kontrollohet. Mos e dërgoni përsëri."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Lidh një token nga koka e grupit (modifiko, pastaj Ticker) dhe çdo blerje shfaqet në këtë bisedë.",
+      "unsupported": "${{symbol}} është në një zinxhir ose lloj pool-i që boti i blerjeve nuk e ndjek ende. Të mbështetura: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism dhe Avalanche (pool-e të stilit Uniswap v2/v3).",
+      "enabled": "Posto njoftime blerjesh",
+      "minUsd": "Blerja më e vogël për t'u postuar"
+    },
+    "automod": {
+      "saved": "Ruajtur",
+      "noAccess": "Vetëm pronari dhe administratorët mund t'i ndryshojnë këto cilësime.",
+      "title": "Auto-moderimi",
+      "bannedWords": "Fjalë të banuara",
+      "bannedWordsPlaceholder": "mashtrim\nrug pull",
+      "saveWords": "Ruaj fjalët",
+      "blockLinks": "Blloko lidhjet",
+      "repeats": "Blloko përsëritjet",
+      "flood": "Anti-përmbytje",
+      "floodMax": "Mesazhet e {{count}}-it",
+      "bannedWord": "Ky mesazh ka një fjalë që ky grup nuk e lejon.",
+      "links": "Lidhjet nuk lejohen në këtë grup.",
+      "repeat": "Sapo e dërgove këtë. Provo të thuash diçka të re.",
+      "floodError": "Po dërgon shumë shpejt. Prit {{value1}}s dhe provo sërish.",
+      "reserved": "Ky lloj mesazhi mund të vijë vetëm nga botët e grupit.",
+      "saveFailed": "Nuk u ruajt. Provo sërish."
+    },
+    "entry": {
+      "chip": "{{amount}} për t'u bashkuar",
+      "failed": "Nuk mundëm ta konfirmojmë ende pagesën. Nëse tokenat dolën nga portofoli, prek Bashkohu sërish pas një minute."
+    },
+    "holderGate": {
+      "chip": "Vetëm për mbajtësit · {{amount}}+",
+      "topHolders": "Mbajtësit kryesorë",
+      "tab": "Mbajtëset",
+      "cleared": "Kushdo mund të bashkohet sërish",
+      "saved": "Rregulli i mbajtësve u ruajt",
+      "title": "Vetëm për mbajtësit",
+      "chain": "Zinxhiri",
+      "which": "Shenjë",
+      "dehubTokens": "Tokenat Riftn",
+      "otherToken": "Një token tjetër",
+      "token": "Kontrata e tokenit",
+      "reading": "Duke lexuar tokenin…",
+      "badAddress": "Kjo nuk është adresë tokeni",
+      "minimum": "Minimumi për të mbajtur",
+      "save": "Ruaj rregullin e mbajtësve",
+      "required": "Vetëm për mbajtësit: portofoli yt nuk ka mjaftueshëm nga tokeni i këtij komuniteti për të biseduar.",
+      "failed": "Nuk mundëm ta lexojmë bilancin tani. Provo sërish pas pak.",
+      "short": "Vetëm për mbajtësit: të duhen {{need}}. Ke {{have}}.",
+      "saveFailed": "Rregulli i mbajtësve nuk u ruajt"
+    },
     "sortTop": "Kryesoret",
+    "inMessages": "Në Mesazhe",
+    "addToMessages": "Shto te Mesazhet",
     "shareLink": "Ndaj linkun",
     "pinnedMore": "Më shumë",
     "showFirst": "Shfaq të parën",
@@ -3898,6 +4011,11 @@
     "posts": "Postimet",
     "chat": {
       "intervalHour": "1 orë",
+      "imageSize": "Imazhi duhet të jetë më i vogël se 10MB",
+      "jumpToReply": "Shko te mesazhi i përgjigjur",
+      "photo": "Foto",
+      "pinsText": "Teksti",
+      "pinsLinks": "Lidhje",
       "intervalHours": "{{count}} orë",
       "intervalMinute": "1 minutë",
       "intervalMinutes": "{{count}} minuta",
@@ -3964,6 +4082,7 @@
     "showMore": "Shfaq më shumë",
     "manage": {
       "rightNotHeld": "Nuk e ke këtë të drejtë vetë",
+      "tabAutoMod": "Auto-moderimi dhe botët",
       "customTitle": "Titull i personalizuar",
       "adminBadge": "Administratori",
       "saveChanges": "Ruaj ndryshimet",
@@ -4134,6 +4253,9 @@
     "bannedFromCommunity": "Jeni ndaluar nga ky komunitet",
     "newChat": {
       "newChannel": "Kanal i ri",
+      "adminsOnly": "Vetëm administratorët postojnë në këtë kanal.",
+      "groupCreated": "Grupi u krijua",
+      "channelCreated": "Kanali u krijua",
       "newGroup": "Grup i ri",
       "channelName": "Emri i kanalit",
       "groupName": "Emri i grupit",
@@ -6680,7 +6802,7 @@
     "triggerPhrases": "Fjalë-klimat",
     "triggerPhrasesComma": "Fjalë-klimat (të ndara me virgjëllë)",
     "triggerPhrasesHint": "(të ndara me virgjëllë, përdoret me /)",
-    "triggerPhrasesPlaceholder": "dehub poster, dehub social, dehub banner",
+    "triggerPhrasesPlaceholder": "riftn poster, riftn social, riftn banner",
     "hubTriggersPlaceholder": "p.sh. landing, headline, copywriter",
     "autoActivateHint": "Kur mesazhet e përdoruesit përmbajnë një nga këto fjalë-klimat, kjo aftësi aktivizohet automatikisht.",
     "systemPrompt": "Prompt i sistemit",
@@ -7187,6 +7309,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Kohë për 1 minutë",
+    "title": "Moderator",
     "timeout10m": "Kohë për 10 minuta",
     "timeout1h": "Kohë për 1 orë",
     "ban": "Banuar nga këto transmetime",
@@ -7668,6 +7791,7 @@
   },
   "live": {
     "chatJoined": "u bashkua",
+    "liveBadge": "DREJTPËRDREJT",
     "chatSentGift": "dërgoi",
     "shop": "Dyqan",
     "shopThisStream": "Bli këtë transmetim",
@@ -8382,6 +8506,12 @@
   },
   "videoPlayer": {
     "volume": "Volumi",
+    "seek": "Kërkoj",
+    "play": "Luaj",
+    "pause": "Ndalo",
+    "unmute": "Çaktivizo zërin",
+    "mute": "Hesht",
+    "restore": "Rikthe",
     "processing": "Duke përpunuar videon...",
     "processingFailed": "Përpunimi i videos dështoi",
     "retryHint": "Nuk ka asgjë për të ri-ngarkuar — e mbajtëm skedarin tënd.",
@@ -8574,6 +8704,7 @@
   },
   "converter": {
     "seoTitle": "Konvertuesi: importo një video në Riftn",
+    "stopped": "U ndërpre",
     "seoDescription": "Ngjit një lidhje nga YouTube, TikTok, Instagram, X dhe më shumë, dhe publikoje atë si një postim Riftn.",
     "title": "Importo një video",
     "migrateAll": "Migroji të gjitha",
@@ -11155,6 +11286,8 @@
     },
     "textSelection": {
       "applyBox": "Aplikoj madhësinë e kuti tekstit",
+      "italic": "Italike",
+      "underline": "Nënvizo",
       "applySpacing": "Aplikoj",
       "bold": "I guximshëm",
       "boxHint": "Dimensione të kutisë janë përqindje të faqes para transformimeve të lagjeve. Aplikimi i dy dimensioneve aktivizon rrethimin dhe përshtatjen e tekstit.",
@@ -11659,6 +11792,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Ky postim është i drejtpërdrejtë në profilin tuaj dhe në Ndiq, por nuk do të shfaqet në feed-in Kryesor. Mbani më shumë tokena Riftn për të zhbllokuar simbole më të larta dhe më shumë rreze ditore të feed-it Kryesor.",
+    "cut": "Prit",
+    "copy": "Kopjo",
+    "paste": "Ngjit",
+    "selectAll": "Zgjidhi të gjitha",
     "postCostShortfall": "Ky postim kushton {{amount}} tokena dhe ju mbani {{held}}.",
     "paymentConfirmingDescription": "Tokenat tuaja janë transferuar. Ne do të përfundojmë konfirmimin e pagesës së shpejti.",
     "transferIncomplete": "Transferimi i tokenave nuk u përfundua. Do të pyeteni përsëri para postimit tuaj të ardhshëm me pagesë.",
@@ -12397,6 +12534,8 @@
   },
   "dm": {
     "shareGroups": "Grupet",
+    "sendMessage": "Dërgo mesazhin",
+    "photo": "Foto",
     "shareKindChannel": "Kanal",
     "shareKindCommunity": "Komunitet",
     "reportMessage": "Raporto mesazhin",
@@ -12728,7 +12867,44 @@
     "reminderLater": "S'është koha"
   },
   "copy": {
+    "studio": {
+      "draw": "Vizato",
+      "cancel": "Anulo",
+      "prev": "Foto e mëparshme",
+      "next": "Foto tjetër",
+      "done": "Përfundoi",
+      "original": "Origjinal",
+      "typeHere": "Shkruaj këtu",
+      "straighten": "Drejto",
+      "resetDial": "Rivendos",
+      "text": "Teksti",
+      "stickers": "Stickerë",
+      "deleteLayer": "Fshi",
+      "undo": "Zhbëj",
+      "mention": "Përmend",
+      "textBg": "Sfondi",
+      "layerHint": "Tërhiq fjalët dhe stikerat për t'i lëvizur. Prek dy herë për të ndryshuar fjalët."
+    },
+    "peoplesearch": {
+      "label": "Njerëz",
+      "none": "Nuk u gjet asnjë person"
+    },
     "9db7b5ba03bb": "U kthye te Kërkesat",
+    "d4b1ea5708dd": "Përmbledhje",
+    "ce5655253a4c": "Hyr me Riftn",
+    "caac88c81c38": "Tashmë në gjuhën tënde",
+    "4b3c1e0a7d21": "Luaj shënimin zanor",
+    "3ac575dcce24": "Shkarkoni imazhin",
+    "7a4ebea4b617": "Ndalo {{value1}}",
+    "f2598220db3e": "Luaj {{value1}}",
+    "removeTickerCard": "Hiq kartën me treguesin e aksionit",
+    "fea4b5ceffa8": "Këngë",
+    "4bf9a522a0de": "Tingulli i videos",
+    "5405fb40dded": "Vetëm këngë",
+    "dce6eb4447ef": "Miksim",
+    "0f8fed0dc99b": "Vetëm video",
+    "e51c5f7d0545": "Përpjekja për të përfshihë profilin dështoi",
+    "5c2e8a1f0b74": "Notat e Zërit",
     "bb2be752e079": "Statusi nuk u ndryshua",
     "ae6a0ffbe609": "U shënua Në radhë",
     "ad389aa4c08e": "Pse:",
@@ -12863,7 +13039,6 @@
     "0dbd749f0550": "Kjo mund të marrë një minutë",
     "0dc906eaa41d": "{{value1}} ditor",
     "0ddb74a93b79": "{{value1}}…",
-    "0e2e8a51b829": "1:1 · Post i Instagram-it",
     "0ea3027cdb14": "Mbetja duhet të jetë mes {{value1}} dhe {{value2}} tokena",
     "0eb34f866630": "AT Protocol (rrjeti i Bluesky)",
     "0ef9806c5055": "Nuk u mund të ndalësh. Ju lutem, provoni përsëri.",
@@ -15130,7 +15305,7 @@
     "546ebb8eb993": "Filtrat",
     "b40b3713b43d": "Hap menunë",
     "99af6606ff9d": "Menuja",
-    "8ee0cba52fcd": "banesë dehub",
+    "8ee0cba52fcd": "banesë Riftn",
     "d696a35bdd18": "Përmbajti",
     "3c7e8ac23a6f": "Ankimo këtë vendim",
     "ebfe8c93e18f": "Çfarë mendon se mungoi? Konteksti rreth përmbajtjes ndihmon më shumë se çdo gjë tjetër.",
@@ -17975,7 +18150,6 @@
     "3251efa8c7e3": "Zgjidh një element file më i vogël se 800 KB",
     "014b9375d2c3": "Ky file nuk përmban një element të ruajtur të vlefshëm",
     "ded80ad9df7f": "Zgjidh një element të ruajtur Riftn",
-    "b615a951f02e": "Zgjidh një file të elementit të ruajtur të mbështetë",
     "df063128b629": "Zgjidh një emër të elementit të ri",
     "7f67a04c9ac8": "Selektoj foto ose video të shumëllojshme për të rrethuar këndet e tyre",
     "341fc681b1b1": "Selektoj foto ose video në faqen e sotme",
@@ -18301,6 +18475,11 @@
     "6e71ae3669b1": "Rezultati i ruajtur nuk është i disponueshëm"
   },
   "articles": {
+    "format": {
+      "image": "Shtoni imazhe",
+      "bold": "I guximshëm",
+      "italic": "Italike"
+    },
     "cardLabel": "Artikull · {{count}} minuta leximi",
     "readTitle": "Lexoni \"{{title}}\"",
     "read": "Lexoni artikullin",
@@ -18909,6 +19088,7 @@
   },
   "chatTabs": {
     "addToTab": "Shto te skeda",
+    "saveFailed": "Skedat nuk u ruajtën, provo sërish",
     "newWith": "Skedë e re…",
     "hide": "Fshih skedën",
     "edit": "Modifiko skedat",
@@ -18964,6 +19144,9 @@
     "neverLink": "Ekipi i Riftn nuk do të të dërgojë kurrë në DM një lidhje për të rregulluar profilin ose portofolin. Mos hap lidhje, mos lidh portofolin dhe mos nënshkruaj asgjë. Blloko dhe raporto këtë llogari."
   },
   "post": {
+    "media": {
+      "editVideo": "Modifiko videon"
+    },
     "destruct": {
       "offBody": "Postimi mbetet i publikuar.",
       "onBody": "Postimi fshihet vetë {{value1}} pasi publikohet."
@@ -18971,6 +19154,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "I kyçur · {{price}}",
+    "sheetPaying": "Pagesa",
+    "sheetConfirming": "Konfirmo",
     "lockVideo": "Kyç videon",
     "lockPhoto": "Kyç foton",
     "lockCustom": "Tjetër",
@@ -18988,5 +19173,156 @@
     "notInterestedHint": "Sheh më pak postime nga këta njerëz. Atyre nuk u thuhet kurrë.",
     "notInterestedEmpty": "Ende nuk ka njeri këtu.",
     "showAgain": "Shfaq përsëri"
+  },
+  "liveChat": {
+    "reply": "Përgjigju"
+  },
+  "chatHold": {
+    "link": "Linku",
+    "unpin": "Zhfikso",
+    "report": "Raporto"
+  },
+  "liveClips": {
+    "button": "Klipo këtë moment",
+    "failed": "Ky klip nuk mund të krijohej.",
+    "title": "Klip",
+    "posted": "Klipi u postua në Shorts",
+    "linkCopied": "Linku u kopjua",
+    "copyFailed": "Nuk mund të kopjohet linku",
+    "starting": "Duke nisur klipin…",
+    "capturing": "Duke marrë minutën e fundit të transmetimit…",
+    "rendering": "Duke prerë klipin. Kjo mund të zgjasë disa minuta…",
+    "length": "Klip {{seconds}}s",
+    "titlePlaceholder": "Jepi një titull klipit",
+    "titleLabel": "Titulli i klipit",
+    "make": "Krijo klip",
+    "postToShorts": "Posto në Shorts",
+    "postedBody": "Klipi yt është në Shorts. Ndaje që më shumë njerëz ta gjejnë transmetimin.",
+    "copyLink": "Kopjo lidhjen",
+    "highlightTitle": "Moment kyç",
+    "post": "Posto",
+    "review": "Recenso",
+    "dismiss": "Largo",
+    "browseShorts": "Shfleto Shorts"
+  },
+  "spotify": {
+    "seek": "Kërkoj",
+    "pause": "Ndalo",
+    "play": "Luaj",
+    "backInPost": "Luaj këtu",
+    "popOut": "Nxirre jashtë",
+    "openInSpotify": "Hap në Spotify",
+    "tapToStart": "Prek play në luajtësin e Spotify",
+    "inCorner": "Po luhet në cep",
+    "playingNow": "Duke luajtur tani",
+    "loading": "Po ngarkohet...",
+    "paused": "Pauzuar",
+    "preview": "Përshkrim",
+    "stopAndClose": "Ndalo dhe mbyll"
+  },
+  "msgMenu": {
+    "edited": "redaktuar",
+    "today": "Sot"
+  },
+  "fullscreenChat": {
+    "today": "Sot"
+  },
+  "anyCoin": {
+    "copied": "U kopjua",
+    "back": "Prapa",
+    "sendTitle": "Dërgo {{symbol}}"
+  },
+  "coinPay": {
+    "title": "Nuk ka token të mjaftueshme",
+    "best": "Më të mirë",
+    "unknownBalance": "Bilanci nuk është i disponueshëm",
+    "confirmInWallet": "Konfirmo në portofolin tënd..."
+  },
+  "feedFilters": {
+    "count": "{{count}} filtra aktivë",
+    "show": "Shfaq filtrat",
+    "collapse": "Fshih filtrat",
+    "savePreset": "Ruaj si paracaktim",
+    "clearAll": "Pastro të gjithë filtrat",
+    "remove": "Hiq {{label}}",
+    "presetName": "Emri i paracaktimit",
+    "save": "Ruaj",
+    "clearAllShort": "Pastro të gjitha",
+    "updatePreset": "Riemërto paracaktimin",
+    "myPresets": "Paracaktimet e mia",
+    "done": "Përfundoi",
+    "edit": "Redakto",
+    "deletePreset": "Fshi {{name}}",
+    "saveCurrent": "+ Ruaj aktualin",
+    "groupType": "Lloji",
+    "groupTag": "Etiketa",
+    "groupDate": "Data",
+    "groupSort": "Rendit",
+    "groupAccess": "Qasja"
+  },
+  "costream": {
+    "cancelRequest": "Anulo kërkesën",
+    "you": "Ju",
+    "muteMe": "Mikrofoni pa zë",
+    "unmuteMe": "Mikrofoni i çaktivizuar",
+    "cameraOff": "Çaktivizo kamerën",
+    "cameraOn": "Aktivizo kamerën",
+    "leaveScreen": "Largohu",
+    "cancel": "Anulo",
+    "linkCopied": "Lëvizja e hyrjes është kopjuar",
+    "join": "Bashkohu",
+    "decline": "Refuzo",
+    "title": "Vizitorë",
+    "copyLink": "Kopjo lidhjen e prirjes",
+    "invite": "Fto",
+    "unmute": "Çaktivizo zërin",
+    "mute": "Hesht",
+    "remove": "Hiq",
+    "notNow": "Jo tani",
+    "home": "Shko në Riftn",
+    "liveNow": "Drejtpërdrejt tani",
+    "signInToJoin": "Lidhuni për të hyrë"
+  },
+  "search": {
+    "close": "Mbyll kërkimin",
+    "open": "Kërko"
+  },
+  "articleTile": {
+    "title": "Pllakat e artikujve",
+    "cover": "Kopertina",
+    "dropcap": "Shkronjë fillestare e madhe",
+    "saveFailed": "Nuk u ruajt. Provo sërish."
+  },
+  "profileImage": {
+    "coverSaved": "Baneri u përditësua",
+    "avatar": "Foto e Profilit",
+    "cover": "Baneri",
+    "copied": "Imazhi u kopjua në clipboard",
+    "copyFailed": "Nuk mund të kopjojë këtë imazh.",
+    "change": "Ndrysho",
+    "paste": "Ngjit",
+    "copy": "Kopjo",
+    "delete": "Fshi"
+  },
+  "wideVideo": {
+    "translatedFrom": "Përkthyer nga {{lang}}",
+    "translate": "Përkthe",
+    "comments": "Komente",
+    "noComments": "Nuk ka komente akoma"
+  },
+  "lyricSongs": {
+    "label": "Teksti i këngës",
+    "allow": "Lejoju të tjerëve të krijojnë dhe publikojnë këngë me inteligjencë artificiale duke përdorur këto fjalë, duke të përmendur si autor.",
+    "unavailable": "Kënga këtu nuk është më disponueshme.",
+    "credit": "Teksti i këngës nga @{{author}}"
+  },
+  "liveTiming": {
+    "startNow": "Fillo tani"
+  },
+  "linkTv": {
+    "openApp": "Hap Riftn",
+    "title": "Hyr në një TV",
+    "signIn": "Hyni",
+    "doneTitle": "Televizori yt është i kyçur"
   }
 }

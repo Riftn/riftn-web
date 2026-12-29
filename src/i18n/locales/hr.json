@@ -75,7 +75,12 @@
     "backToBuild": "Izrada"
   },
   "upload": {
-    "editVideo": "Uredi video"
+    "preview": {
+      "title": "Pregled",
+      "phone": "Telefon"
+    },
+    "editVideo": "Uredi video",
+    "postOptions": "Post opcije"
   },
   "collected": {
     "removeShown": "Uklonite {{name}} iz novčanika",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "turnOn": "Uključi",
+    "stackTop": "Još jedan korak",
+    "stackAccent": "Unesite svoj kod aplikacije.",
     "wrongCode": "Ta kod se nije podudara. Pokušajte najnoviji u svojoj aplikaciji.",
     "signingInAs": "Prijavljivanje kao",
     "signIn": "Prijavi se",
@@ -288,7 +295,26 @@
     "tab": "Tekst"
   },
   "comic": {
-    "showAll": "Prikaži svih {{count}} stranica"
+    "editor": {
+      "count": "{{count}} od {{limit}} stranica",
+      "cover": "Naslovnica",
+      "caption": "Opis ove stranice",
+      "alt": "Alternativni tekst: što stranica prikazuje"
+    },
+    "showAll": "Prikaži svih {{count}} stranica",
+    "converted": "Sada se prikazuje kao strip",
+    "unconverted": "Sada se prikazuje kao vrtuljak",
+    "convertFailed": "Nije moguće promijeniti raspored",
+    "toCarousel": "Prikaži kao vrtuljak",
+    "toComic": "Pretvori u strip",
+    "title": "Komičar",
+    "cards": "Natrag na kartice",
+    "open": "Otvori strip, stranica {{page}} od {{total}}",
+    "page": "Stranica {{page}}",
+    "alt": "Alternativni tekst",
+    "pages": "Stranice",
+    "goto": "Stranica {{page}}",
+    "tab": "Komičar"
   },
   "comicBorder": {
     "title": "Obrub",
@@ -661,6 +687,7 @@
   },
   "contentWarning": {
     "label": "Upozorenje o sadržaju",
+    "view": "Pogledaj post",
     "placeholder": "Ovdje napišite upozorenje",
     "add": "Dodaj upozorenje o sadržaju",
     "remove": "Ukloni upozorenje o sadržaju",
@@ -1578,6 +1605,12 @@
   },
   "common": {
     "play": "Reproducir",
+    "more": "Više",
+    "expand": "Proširi",
+    "seeAll": "Prikaži sve",
+    "pause": "Pauziraj",
+    "optional": "Opcionalno",
+    "saving": "Spremanje…",
     "copy": "Kopiraj",
     "confirm": "Potvrdi",
     "mute": "Isključi zvuk",
@@ -1707,6 +1740,7 @@
   },
   "filters": {
     "sort": "Sortiraj",
+    "audio": "Zvuk",
     "category": "Kategorija",
     "searchCategories": "Pretraži kategorije...",
     "noMatches": "Nema podudaranja",
@@ -2076,6 +2110,7 @@
   },
   "notifications": {
     "title": "Obavijesti",
+    "drawerClose": "Zatvori obavijesti",
     "markAllRead": "Označi sve kao pročitano",
     "groupNew": "Novo",
     "groupToday": "Danas",
@@ -2423,6 +2458,7 @@
   },
   "auth": {
     "accountDeleted": "Ovaj račun je izbrisan. Možete se ponovno registrirati kao novi račun.",
+    "signIn": "Prijava",
     "accountDeletedHours_one": "Ovaj račun je izbrisan. Možete se ponovno registrirati s istom e-poštom ili telefonom za otprilike {{count}} sat.",
     "accountDeletedHours_other": "Ovaj račun je izbrisan. Možete se ponovno registrirati s istom e-poštom ili telefonom za otprilike {{count}} sati.",
     "accountDeletedDays_one": "Ovaj račun je izbrisan. Možete se ponovno registrirati s istom e-poštom ili telefonom za otprilike {{count}} dan.",
@@ -2442,6 +2478,7 @@
       "noOne": "Nitko nije pronađen"
     },
     "reply": "Odgovori",
+    "searchInChat": "Pretraži u chatu",
     "react": "Reagiraj",
     "edit": "Uredi",
     "forward": "Proslijedi",
@@ -2487,6 +2524,10 @@
   },
   "music": {
     "listeningCount_one": "{{count}} slušanje",
+    "searchStages": "Audio sobe",
+    "searchUpcoming": "Predstojeće",
+    "searchRadioStations": "Radijske postaje",
+    "searchMusic": "Glazba",
     "listeningCount_other": "{{count}} slušanje",
     "all": "Sve",
     "tracks": "Pjesme",
@@ -2560,6 +2601,13 @@
       "members_other": "{{value}} članovi"
     },
     "unavailable": "Profil nije dostupan",
+    "articleShort": "Članak",
+    "follow": "Prati",
+    "articleMinRead": "{{count}} min čitanja",
+    "articleViews": "{{views}} pregleda",
+    "sortBy": "Poredaj po",
+    "pinnedShort": "Prikvačeno",
+    "repostedShort": "Ponovno objavi",
     "viewGrid": "Prikaz rešetke",
     "viewList": "Prikaz popisa",
     "viewMode": "Prikaži",
@@ -2607,6 +2655,9 @@
     },
     "tabs": {
       "playlists": "Popisi izvođenja",
+      "live": "Uživo",
+      "images": "Slika",
+      "posts": "Objavi",
       "dislikes": "Nezadovoljstva",
       "likes": "Sviđanja",
       "articles": "Članci"
@@ -2775,6 +2826,11 @@
       "saved": "Profil je sačuvan."
     },
     "tasks": {
+      "pacing": {
+        "label": "Kada djelovati",
+        "now": "Odmah",
+        "hours": "Više od {{count}} h"
+      },
       "privateTitle": "Agenti su u privatnoj pretpremijeri",
       "privateBody": "Ova funkcija je trenutno dostupna @maldoteth.",
       "title": "Dodijeli agentu zadatak",
@@ -3246,6 +3302,12 @@
   },
   "governance": {
     "addMedia": "Dodaj sliku ili video",
+    "optionPlaceholder": "Odgovor {{n}}",
+    "winner": "Pobjednik",
+    "optionWinner": "Pobjednik: {{option}}",
+    "optionNoWinner": "Nema jasnog pobjednika",
+    "optionTapToUndo": "Ponovno dodirnite svoj odgovor da biste povukli glas",
+    "optionPickOne": "Odaberite jedan odgovor",
     "badgeHoldersOnly": "Dobitnici oznaka samo",
     "draftSavedRetry": "Vaša je skica spremljena — pritisnite Pošalji za ponovni pokušaj.",
     "freeForBadgeHolders": "Besplatno za dobitnike oznaka. Vaš nacrt se čuva dok pišete.",
@@ -3833,7 +3895,58 @@
     "pendingSubmitted": "{{amount}} tokena poslano. Potvrda se još uvijek provjerava. Nemojte slati ponovno."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Povežite žeton iz zaglavlja grupe (uredi, zatim Ticker) i svaka će se kupnja prikazati u ovom razgovoru.",
+      "unsupported": "${{symbol}} je na lancu ili vrsti poola koju bot za kupnje još ne prati. Podržano: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism i Avalanche (poolovi u stilu Uniswap v2/v3).",
+      "enabled": "Objavljuj obavijesti o kupnjama",
+      "minUsd": "Najmanja kupnja za objavu"
+    },
+    "automod": {
+      "saved": "Spremljeno",
+      "noAccess": "Ove postavke mogu mijenjati samo vlasnik i administratori.",
+      "title": "Automoderacija",
+      "bannedWords": "Zabranjene riječi",
+      "bannedWordsPlaceholder": "prevara\nrug pull",
+      "saveWords": "Spremi riječi",
+      "blockLinks": "Blokiraj poveznice",
+      "repeats": "Blokiraj ponavljanja",
+      "flood": "Zaštita od preplavljivanja",
+      "floodMax": "{{count}} poruke",
+      "bannedWord": "Ta poruka sadrži riječ koju ova grupa ne dopušta.",
+      "links": "Poveznice nisu dopuštene u ovoj grupi.",
+      "repeat": "Upravo ste to poslali. Pokušajte reći nešto novo.",
+      "floodError": "Šaljete prebrzo. Pričekajte {{value1}} s i pokušajte ponovno.",
+      "reserved": "Takva poruka može doći samo od botova grupe.",
+      "saveFailed": "Spremanje nije uspjelo. Pokušajte ponovno."
+    },
+    "entry": {
+      "chip": "{{amount}} za pridruživanje",
+      "failed": "Još ne možemo potvrditi vaše plaćanje. Ako su žetoni otišli iz novčanika, za minutu ponovno dodirnite Pridruži se."
+    },
+    "holderGate": {
+      "chip": "Samo za vlasnike · {{amount}}+",
+      "topHolders": "Najveći vlasnici",
+      "tab": "Držači",
+      "cleared": "Svatko se ponovno može pridružiti",
+      "saved": "Pravilo za vlasnike je spremljeno",
+      "title": "Samo za vlasnike",
+      "chain": "Lanac",
+      "which": "Žeton",
+      "dehubTokens": "Riftn žetoni",
+      "otherToken": "Drugi žeton",
+      "token": "Ugovor žetona",
+      "reading": "Očitavanje žetona…",
+      "badAddress": "To nije adresa žetona",
+      "minimum": "Minimalno za držanje",
+      "save": "Spremi pravilo za vlasnike",
+      "required": "Samo za vlasnike: vaš novčanik nema dovoljno žetona ove zajednice za razgovor.",
+      "failed": "Trenutačno nije moguće očitati vaše stanje. Pokušajte ponovno za trenutak.",
+      "short": "Samo za vlasnike: potrebno je {{need}}. Imate {{have}}.",
+      "saveFailed": "Nije moguće spremiti pravilo za vlasnike"
+    },
     "sortTop": "Top",
+    "inMessages": "U Porukama",
+    "addToMessages": "Dodaj u Poruke",
     "shareLink": "Podijeli poveznicu",
     "pinnedMore": "Više",
     "showFirst": "Prikaži prvo",
@@ -3899,6 +4012,12 @@
     "posts": "Objave",
     "chat": {
       "intervalHour": "1 sat",
+      "imageSize": "Slika mora biti manja od 10MB",
+      "jumpToReply": "Skoči na poruku na koju je odgovoreno",
+      "photo": "Foto",
+      "pinsText": "Tekst",
+      "pinsMedia": "Mediji",
+      "pinsLinks": "Poveznice",
       "intervalHours": "{{count}} h",
       "intervalMinute": "1 minuta",
       "intervalMinutes": "{{count}} min",
@@ -3965,6 +4084,7 @@
     "showMore": "Prikaži više",
     "manage": {
       "rightNotHeld": "Nemate pravo sami",
+      "tabAutoMod": "Automoderacija i botovi",
       "customTitle": "Kustomizirana naslovnica",
       "adminBadge": "Administrator",
       "saveChanges": "Spremi promjene",
@@ -4135,6 +4255,9 @@
     "bannedFromCommunity": "Bacen/a ste iz ove zajednice",
     "newChat": {
       "newChannel": "Novi kanal",
+      "adminsOnly": "U ovom kanalu objavljuju samo administratori.",
+      "groupCreated": "Grupa je izrađena",
+      "channelCreated": "Kanal je izrađen",
       "newGroup": "Nova grupa",
       "channelName": "Naziv kanala",
       "groupName": "Naziv grupe",
@@ -6691,7 +6814,7 @@
     "triggerPhrases": "Okidačke fraze",
     "triggerPhrasesComma": "Okidačke fraze (odvojene zarezom)",
     "triggerPhrasesHint": "(odvojene zarezom, korišteno s /)",
-    "triggerPhrasesPlaceholder": "dehub poster, dehub social, dehub banner",
+    "triggerPhrasesPlaceholder": "riftn poster, riftn social, riftn banner",
     "hubTriggersPlaceholder": "npr. landing, headline, copywriter",
     "autoActivateHint": "Kada korisničke poruke sadrže jednu od ovih, ova vještina se automatski aktivira.",
     "systemPrompt": "Sistemska poruka",
@@ -7198,6 +7321,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Vrijeme je isteklo za 1 minutu",
+    "title": "Moderiraj",
     "timeout10m": "Vrijeme je isteklo za 10 minuta",
     "timeout1h": "Vrijeme je isteklo za 1 sat",
     "ban": "Zabranjeno za ove streamove",
@@ -7679,6 +7803,7 @@
   },
   "live": {
     "chatJoined": "se pridružio/la",
+    "liveBadge": "UŽIVO",
     "chatSentGift": "poslao/la",
     "shop": "Trgovina",
     "shopThisStream": "Kupujte ovaj stream",
@@ -8394,6 +8519,12 @@
   },
   "videoPlayer": {
     "volume": "Glasnoća",
+    "seek": "Traži",
+    "play": "Pokreni",
+    "pause": "Pauziraj",
+    "unmute": "Uključi zvuk",
+    "mute": "Utišaj",
+    "restore": "Vrati",
     "processing": "Obrada videozapisa...",
     "processingFailed": "Obrada videozapisa nije uspjela",
     "retryHint": "Nema ništa za ponovno učitavanje — zadržali smo vašu datoteku.",
@@ -8586,6 +8717,7 @@
   },
   "converter": {
     "seoTitle": "Konverter: uvezi video u Riftn",
+    "stopped": "Zaustavljeno",
     "seoDescription": "Zalijepi poveznicu s YouTubea, TikToka, Instagrama, X-a i ostalih, te je objavi kao Riftn post.",
     "title": "Uvezi video",
     "migrateAll": "Migriraj sve",
@@ -11168,6 +11300,8 @@
     },
     "textSelection": {
       "applyBox": "Primijeni veličinu tekstualnog okvira",
+      "italic": "Kurziv",
+      "underline": "Podcrtaj",
       "applySpacing": "Primijeni",
       "bold": "Podebljano",
       "boxHint": "Dimenzije okvira su postotci stranice prije transformacije sloja. Primjena obje dimenzije uključuje omatanje i pričvršćivanje teksta.",
@@ -11672,6 +11806,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Ovaj post je uživo na vašem profilu i u Praćenju, ali se neće pojaviti na početnoj stranici. Držite više Riftn tokena kako biste otključali više značke i veći dnevni doseg početne stranice.",
+    "cut": "Izreži",
+    "copy": "Kopiraj",
+    "paste": "Zalijepi",
+    "selectAll": "Odaberi sve",
     "postCostShortfall": "Ovaj post košta {{amount}} tokena i vi držite {{held}}.",
     "paymentConfirmingDescription": "Vaši tokeni su prebačeni. Uskoro ćemo dovršiti potvrdu plaćanja.",
     "transferIncomplete": "Prijenos tokena nije dovršen. Bit će vam ponovno zatraženo prije vašeg sljedećeg plaćenog posta.",
@@ -12410,6 +12548,8 @@
   },
   "dm": {
     "shareGroups": "Grupe",
+    "sendMessage": "Pošalji poruku",
+    "photo": "Fotografija",
     "shareKindChannel": "Kanal",
     "shareKindCommunity": "Zajednica",
     "reportMessage": "Prijavi poruku",
@@ -12741,7 +12881,42 @@
     "reminderLater": "Ne sada"
   },
   "copy": {
+    "studio": {
+      "draw": "Crtanje",
+      "cancel": "Odustani",
+      "prev": "Prethodna fotografija",
+      "next": "Sljedeća fotografija",
+      "done": "Gotovo",
+      "original": "Originalno",
+      "typeHere": "Upišite ovdje",
+      "straighten": "Izravnaj",
+      "resetDial": "Resetiraj",
+      "text": "Tekst",
+      "stickers": "Naljepnice",
+      "deleteLayer": "Obriši",
+      "undo": "Poništi",
+      "mention": "Spomeni",
+      "textBg": "Pozadina",
+      "layerHint": "Povucite riječi i naljepnice za pomicanje. Dodirnite dvaput za promjenu riječi."
+    },
+    "peoplesearch": {
+      "label": "Ljudi",
+      "none": "Nije pronađena nijedna osoba"
+    },
     "9db7b5ba03bb": "Vraćeno u Zahtjeve",
+    "d4b1ea5708dd": "Pregled",
+    "ce5655253a4c": "Prijava putem Riftna",
+    "caac88c81c38": "Već je na vašem jeziku",
+    "4b3c1e0a7d21": "Reproduciraj glasovnu bilješ",
+    "3ac575dcce24": "Preuzmi sliku",
+    "7a4ebea4b617": "Pauziraj {{value1}}",
+    "f2598220db3e": "Reproduciraj {{value1}}",
+    "fea4b5ceffa8": "Pjesma",
+    "4bf9a522a0de": "Zvuk videa",
+    "5405fb40dded": "Samo pjesma",
+    "0f8fed0dc99b": "Samo video",
+    "e51c5f7d0545": "Neuspjelo ažuriranje profila",
+    "5c2e8a1f0b74": "Glasovne bilješke",
     "bb2be752e079": "Nije moguće promijeniti status",
     "ae6a0ffbe609": "Označeno kao U redu čekanja",
     "ad389aa4c08e": "Zašto:",
@@ -14168,7 +14343,6 @@
     "d5047f2d13d2": "Novčanik nije promijenio mrežu. Ponovno ga spojite i pokušajte ponovno.",
     "d52b98d76669": "Trenutačno nije moguće očitati stanje računa.",
     "d5417f1eb0a5": "Jezici: {{value1}}",
-    "d5a1ad0d32bd": "9:16 · Priča na Instagramu",
     "d5b06872b556": "Naslov je obavezan",
     "d5ba1f3887fa": "Sloj za video uživo otvorenog koda za AT Protocol",
     "d5ddf917d361": "Prijenos uživo zakazan za {{value1}}",
@@ -15147,7 +15321,7 @@
     "546ebb8eb993": "Filteri",
     "b40b3713b43d": "Otvori meni",
     "99af6606ff9d": "Meni",
-    "8ee0cba52fcd": "dehub dom",
+    "8ee0cba52fcd": "Riftn dom",
     "d696a35bdd18": "Profil",
     "3c7e8ac23a6f": "Žalite o odluku",
     "ebfe8c93e18f": "Što vam se čini da je propušteno? Kontekst o sadržaju pomaže više nego ikad.",
@@ -18317,6 +18491,11 @@
     "6e71ae3669b1": "Spremljeni rezultat nije dostupan"
   },
   "articles": {
+    "format": {
+      "image": "Dodaj slike",
+      "bold": "Podebljano",
+      "italic": "Italik"
+    },
     "cardLabel": "Članak · {{count}} min čitanja",
     "readTitle": "Pročitaj \"{{title}}\"",
     "read": "Pročitaj članak",
@@ -18925,6 +19104,7 @@
   },
   "chatTabs": {
     "addToTab": "Dodaj u karticu",
+    "saveFailed": "Nije moguće spremiti kartice, pokušajte ponovno",
     "newWith": "Nova kartica…",
     "hide": "Sakrij karticu",
     "edit": "Uredi kartice",
@@ -18980,6 +19160,9 @@
     "neverLink": "Riftn tim vam nikad neće poslati izravnu poruku s poveznicom za popravak profila ili novčanika. Ne otvarajte poveznice, ne povezujte novčanik i ništa ne potpisujte. Blokirajte i prijavite ovaj račun."
   },
   "post": {
+    "media": {
+      "editVideo": "Uredi video"
+    },
     "destruct": {
       "offBody": "Objava ostaje.",
       "onBody": "Objava se sama briše {{value1}} nakon objavljivanja."
@@ -18987,6 +19170,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Zaključano · {{price}}",
+    "sheetPaying": "Plaćanje",
+    "sheetConfirming": "Potvrđivanje",
     "lockVideo": "Zaključaj video",
     "lockPhoto": "Zaključaj fotografiju",
     "lockCustom": "Ostalo",
@@ -19099,5 +19284,198 @@
     "notInterestedHint": "Od tih osoba vidite manje objava. Nikad im se ne javlja.",
     "notInterestedEmpty": "Ovdje još nema nikoga.",
     "showAgain": "Ponovno prikaži"
+  },
+  "assistantCards": {
+    "straightAway": "Odmah",
+    "photoOnly": "Fotografija, bez teksta",
+    "planOne": "Isplaniraj 1 objavu",
+    "planMany": "Planiraj {{count}} objava",
+    "spacingOn": "Razmakni moje objave: {{gap}}",
+    "spacingOff": "Isključiti razmak između mojih objava?",
+    "confirmPlan": "Isplaniraj ih",
+    "confirmSpacingOn": "Uključi",
+    "confirmSpacingOff": "Isključi",
+    "planWhy": "Svaka objava čeka u odjeljku Planirano, gdje je možeš premjestiti ili otkazati.",
+    "spacingWhy": "Svaka objava koju objaviš bez zakazanog vremena čeka {{gap}} nakon tvoje prethodne objave.",
+    "spacingOffWhy": "Objave se ponovno objavljuju čim ih pošalješ.",
+    "donePlanSome": "Zakazivanje {{count}}, nije moguće izraditi {{failed}}. Pogledaj odjeljak Planirano",
+    "donePlan": "Zakazivanje {{count}}. Pogledaj odjeljak Planirano",
+    "doneSpacingOn": "Razmak između mojih objava je uključen",
+    "doneSpacingOff": "Razmak između mojih objava je isključen"
+  },
+  "liveChat": {
+    "reply": "Odgovori"
+  },
+  "chatHold": {
+    "link": "Poveznica",
+    "unpin": "Otkvači",
+    "report": "Prijavi"
+  },
+  "liveClips": {
+    "button": "Izreži ovaj trenutak",
+    "failed": "Ovaj isječak nije moguće napraviti.",
+    "title": "Isječak",
+    "posted": "Isječak je objavljen u Shorts",
+    "linkCopied": "Link kopiran",
+    "copyFailed": "Nije uspjelo kopirati link",
+    "starting": "Pokretanje isječka…",
+    "capturing": "Hvatanje posljednje minute prijenosa…",
+    "rendering": "Režemo vaš isječak. To može potrajati nekoliko minuta…",
+    "length": "Isječak od {{seconds}} s",
+    "titlePlaceholder": "Dajte isječku naslov",
+    "titleLabel": "Naslov isječka",
+    "make": "Napravi isječak",
+    "postToShorts": "Objavi u Shorts",
+    "postedBody": "Vaš je isječak na Shortsu. Podijelite ga kako bi više ljudi pronašlo prijenos.",
+    "copyLink": "Kopiraj poveznicu",
+    "highlightTitle": "Istaknuto",
+    "post": "Objavi",
+    "review": "Pregled",
+    "dismiss": "Odbaci",
+    "browseShorts": "Pregledaj Kratke"
+  },
+  "spotify": {
+    "seek": "Traži",
+    "pause": "Pauziraj",
+    "play": "Pokreni",
+    "backInPost": "Reproduciraj ovdje",
+    "popOut": "Otvori u zasebnom prozoru",
+    "openInSpotify": "Otvori u Spotifyu",
+    "tapToStart": "Dodirnite reprodukciju u Spotify playeru",
+    "inCorner": "Reproducira se u kutu",
+    "playingNow": "Reproducira se odmah",
+    "loading": "Učitavanje…",
+    "paused": "Pauzirano",
+    "preview": "Pregled",
+    "stopAndClose": "Zaustavi i zatvori"
+  },
+  "msgMenu": {
+    "edited": "uređeno",
+    "today": "Danas"
+  },
+  "fullscreenChat": {
+    "today": "Danas"
+  },
+  "anyCoin": {
+    "copied": "Kopirano",
+    "back": "Natrag",
+    "sendTitle": "Pošalji {{symbol}}"
+  },
+  "coinPay": {
+    "title": "Nema dovoljno tokena",
+    "best": "Najbolje",
+    "unknownBalance": "Stanje nije dostupno",
+    "confirmInWallet": "Potvrdi u novčaniku…"
+  },
+  "feedFilters": {
+    "count": "Uključeno filtara: {{count}}",
+    "show": "Prikaži filtre",
+    "collapse": "Sakrij filtre",
+    "savePreset": "Spremi kao predložak",
+    "clearAll": "Očisti sve filtre",
+    "remove": "Ukloni {{label}}",
+    "presetName": "Naziv predloška",
+    "save": "Spremi",
+    "clearAllShort": "Obriši sve",
+    "updatePreset": "Preimenuj predložak",
+    "myPresets": "Moji predlošci",
+    "done": "Gotovo",
+    "edit": "Uredi",
+    "deletePreset": "Izbriši {{name}}",
+    "saveCurrent": "+ Spremi trenutačno",
+    "groupType": "Vrsta",
+    "groupTag": "Oznaka",
+    "groupDate": "Datum",
+    "groupSort": "Sortiraj",
+    "groupAccess": "Pristup"
+  },
+  "costream": {
+    "cancelRequest": "Otkaži zahtjev",
+    "you": "Vi",
+    "muteMe": "Zaglasi mikrofon",
+    "unmuteMe": "Odzaglasi mikrofon",
+    "cameraOff": "Izključi kameru",
+    "cameraOn": "Uključi kameru",
+    "leaveScreen": "Napusti",
+    "cancel": "Odustani",
+    "linkCopied": "Poveznica za pozivnicu kopirana",
+    "join": "Pridruži se",
+    "decline": "Odbij",
+    "title": "Gosti",
+    "copyLink": "Kopiraj link poziva",
+    "invite": "Pozovi",
+    "unmute": "Uključi zvuk",
+    "mute": "Utišaj",
+    "remove": "Ukloni",
+    "notNow": "Ne sada",
+    "home": "Idi na Riftn",
+    "liveNow": "Uživo sada",
+    "signInToJoin": "Povežite se da biste se pridružili"
+  },
+  "search": {
+    "close": "Zatvori pretraživanje",
+    "open": "Pretraživanje"
+  },
+  "articleTile": {
+    "title": "Pločice članaka",
+    "cover": "Naslovnica",
+    "dropcap": "Inicijal",
+    "saveFailed": "Spremanje nije uspjelo. Pokušajte ponovno."
+  },
+  "profileImage": {
+    "coverSaved": "Naslovna slika je ažurirana",
+    "avatar": "Profilna slika",
+    "cover": "Baner",
+    "copied": "Slika kopirana u međuspremnik",
+    "copyFailed": "Nije moguće kopirati tu sliku.",
+    "change": "Promijeni",
+    "paste": "Zalijepi",
+    "copy": "Kopiraj",
+    "delete": "Obriši"
+  },
+  "wideVideo": {
+    "translatedFrom": "Prevedeno s {{lang}}",
+    "translate": "Prevedi",
+    "comments": "Komentari",
+    "noComments": "Još nema komentara"
+  },
+  "lyricSongs": {
+    "label": "Tekst pjesme"
+  },
+  "postSpacing": {
+    "dripChip": "{{count}} objava, s razmakom od {{gap}}",
+    "chipAt": "S razmakom · {{time}}",
+    "chipNow": "S razmakom · sada",
+    "todayAt": "danas u {{time}}",
+    "tomorrowAt": "sutra u {{time}}",
+    "saveFailed": "To nije moguće spremiti. Pokušajte ponovno.",
+    "title": "Rasporedi moje objave",
+    "hintNext": "Svaka objava objavljuje se {{gap}} nakon tvoje posljednje. Tvoja sljedeća objava objavljuje se {{when}}.",
+    "hintNow": "Tvoja sljedeća objava objavljuje se odmah, a zatim svaka čeka {{gap}} nakon prethodne.",
+    "waiting": "{{count}} na čekanju u Planiranom.",
+    "dripTitle": "{{count}} fotografija",
+    "dripOne": "Jedna objava sa svih {{count}}",
+    "dripEach": "Jedna objava za svaku, s razmakom",
+    "onceADay": "Jednom dnevno",
+    "everyHour": "Svaki sat",
+    "every": "Svakih {{gap}}",
+    "dripHint": "Prva {{first}}, posljednja {{last}}. Svaka se stavlja u Planirano, gdje je možeš premjestiti ili otkazati.",
+    "now": "sada",
+    "planFrom": "Isplaniraj {{count}} objava od {{when}}",
+    "startNow": "Započni sada",
+    "dripDone": "{{count}} objava isplanirano. Posljednja {{when}}",
+    "oneDay": "1 dan",
+    "days": "{{n}} dana",
+    "oneHour": "1 sat",
+    "hours": "{{n}} sati"
+  },
+  "liveTiming": {
+    "startNow": "Pokreni sada"
+  },
+  "linkTv": {
+    "openApp": "Otvori Riftn",
+    "title": "Prijava na TV",
+    "signIn": "Prijava",
+    "doneTitle": "Vaš TV je prijavljen"
   }
 }

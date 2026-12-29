@@ -75,7 +75,12 @@
     "backToBuild": "Sestavení"
   },
   "upload": {
-    "editVideo": "Upravit video"
+    "preview": {
+      "title": "Náhled",
+      "phone": "Telefon"
+    },
+    "editVideo": "Upravit video",
+    "postOptions": "Možnosti příspěvku"
   },
   "collected": {
     "removeShown": "Odeberte {{name}} ze své peněženky",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "turnOn": "Zapnout",
+    "stackTop": "Jeden další krok",
+    "stackAccent": "Zadejte kód vaší aplikace.",
     "wrongCode": "Ten kód se nevyhovoval. Zkuste nejnovější ve vaší aplikaci.",
     "signingInAs": "Přihlašování jako",
     "signIn": "Přihlásit se",
@@ -288,7 +295,26 @@
     "tab": "Text"
   },
   "comic": {
-    "showAll": "Zobrazit všech {{count}} stránek"
+    "editor": {
+      "count": "{{count}} z {{limit}} stran",
+      "cover": "Obálka",
+      "caption": "Nadpis pro tuto stránku",
+      "alt": "Alternativní text: co stránka zobrazuje"
+    },
+    "showAll": "Zobrazit všech {{count}} stránek",
+    "converted": "Teď se zobrazuje jako komiks",
+    "unconverted": "Teď se zobrazuje jako karusel",
+    "convertFailed": "Rozvržení nešlo změnit",
+    "toCarousel": "Zobrazit jako karusel",
+    "toComic": "Udělat komiks",
+    "title": "Comik",
+    "cards": "Zpět na karty",
+    "open": "Otevřený komik, stránka {{page}} z {{total}}",
+    "page": "Stránka {{page}}",
+    "alt": "Alternativní text",
+    "pages": "Stránky",
+    "goto": "Stránka {{page}}",
+    "tab": "Comik"
   },
   "comicBorder": {
     "title": "Okraj",
@@ -661,6 +687,7 @@
   },
   "contentWarning": {
     "label": "Upozornění na obsah",
+    "view": "Zobrazit příspěvek",
     "placeholder": "Sem napište upozornění",
     "add": "Přidat upozornění na obsah",
     "remove": "Odebrat upozornění na obsah",
@@ -1599,6 +1626,12 @@
   },
   "common": {
     "play": "Přehrát",
+    "more": "Více",
+    "expand": "Rozbalit",
+    "seeAll": "Zobrazit vše",
+    "pause": "Pozastavit",
+    "optional": "Volitelné",
+    "saving": "Ukládání…",
     "copy": "Kopírovat",
     "confirm": "Potvrdit",
     "mute": "Ztlumit",
@@ -1728,6 +1761,7 @@
   },
   "filters": {
     "sort": "Řadit",
+    "audio": "Zvuk",
     "category": "Kategorie",
     "searchCategories": "Hledat kategorie...",
     "noMatches": "Žádné shody",
@@ -2097,6 +2131,7 @@
   },
   "notifications": {
     "title": "Oznámení",
+    "drawerClose": "Zavřít oznámení",
     "markAllRead": "Označit vše jako přečtené",
     "groupNew": "Nové",
     "groupToday": "Dnes",
@@ -2444,6 +2479,7 @@
   },
   "auth": {
     "accountDeleted": "Tento účet byl smazán. Můžete se znovu zaregistrovat jako nový účet.",
+    "signIn": "Přihlásit se",
     "accountDeletedHours_one": "Tento účet byl smazán. Se stejným e-mailem nebo telefonem se můžete znovu zaregistrovat přibližně za {{count}} hodinu.",
     "accountDeletedHours_other": "Tento účet byl smazán. Se stejným e-mailem nebo telefonem se můžete znovu zaregistrovat přibližně za {{count}} hodin.",
     "accountDeletedDays_one": "Tento účet byl smazán. Se stejným e-mailem nebo telefonem se můžete znovu zaregistrovat přibližně za {{count}} den.",
@@ -2463,6 +2499,7 @@
       "noOne": "Nikdo nenalezen"
     },
     "reply": "Odpovědět",
+    "searchInChat": "Hledat v chatu",
     "react": "Reagovat",
     "edit": "Upravit",
     "forward": "Přeposlat",
@@ -2508,6 +2545,11 @@
   },
   "music": {
     "listeningCount_one": "{{count}} naslouchání",
+    "searchStages": "Audio místnosti",
+    "searchUpcoming": "Nadcházející",
+    "searchRadioStations": "Rádiové stanice",
+    "searchRadio": "Rádio",
+    "searchMusic": "Hudba",
     "listeningCount_other": "{{count}} naslouchání",
     "all": "Vše",
     "tracks": "Skladby",
@@ -2581,6 +2623,13 @@
       "members_other": "členové {{value}}"
     },
     "unavailable": "Profil není k dispozici",
+    "articleShort": "Článek",
+    "follow": "Sledovat",
+    "articleMinRead": "{{count}} min čtení",
+    "articleViews": "{{views}} zhlédnutí",
+    "sortBy": "Řadit podle",
+    "pinnedShort": "Připnuto",
+    "repostedShort": "repost",
     "viewGrid": "Zobrazení mřížky",
     "viewList": "Zobrazení seznamu",
     "viewMode": "Zobrazit",
@@ -2628,6 +2677,10 @@
     },
     "tabs": {
       "playlists": "Playlisty",
+      "videos": "Videozáznam",
+      "live": "Živě",
+      "images": "Obrázek",
+      "posts": "Příspěvek",
       "dislikes": "Nelíbí se",
       "likes": "Líbí se",
       "articles": "Články"
@@ -2796,6 +2849,11 @@
       "saved": "Profil uložen."
     },
     "tasks": {
+      "pacing": {
+        "label": "Kdy jednat",
+        "now": "Okamžitě",
+        "hours": "Více než {{count}} hodin"
+      },
       "privateTitle": "Agenti jsou v soukromé předběžné verzi",
       "privateBody": "Tato funkce je aktuálně dostupná pro @maldoteth.",
       "title": "Dělejte agentovi úkol",
@@ -3266,6 +3324,12 @@
   },
   "governance": {
     "addMedia": "Přidat obrázek nebo video",
+    "optionPlaceholder": "Odpověď {{n}}",
+    "winner": "Vítěz",
+    "optionWinner": "Vítěz: {{option}}",
+    "optionNoWinner": "Žádný jasný vítěz",
+    "optionTapToUndo": "Klepněte znovu na svou odpověď pro zrušení hlasu",
+    "optionPickOne": "Vyberte jednu odpověď",
     "badgeHoldersOnly": "Má držitelé odznámek pouze",
     "draftSavedRetry": "Vaše náčrtky jsou uloženy — stiskněte Odeslat pro opakování.",
     "freeForBadgeHolders": "Zdarma pro držitele odznámek. Vaše náčrtky se ukládají při psaní.",
@@ -3855,7 +3919,56 @@
     "pendingSubmitted": "{{amount}} tokenů odesláno. Potvrzení se stále kontroluje. Neodesílejte znovu."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Propojte token v záhlaví skupiny (upravit, pak Ticker) a každý nákup se objeví v tomto chatu.",
+      "unsupported": "${{symbol}} je na řetězci nebo typu poolu, který bot nákupů zatím nesleduje. Podporováno: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism a Avalanche (pooly ve stylu Uniswap v2/v3).",
+      "enabled": "Zveřejňovat upozornění na nákupy",
+      "minUsd": "Nejmenší nákup ke zveřejnění"
+    },
+    "automod": {
+      "saved": "Uloženo",
+      "noAccess": "Tato nastavení může měnit jen vlastník a správci.",
+      "bannedWords": "Zakázaná slova",
+      "bannedWordsPlaceholder": "podvod\nrug pull",
+      "saveWords": "Uložit slova",
+      "blockLinks": "Blokovat odkazy",
+      "repeats": "Blokovat opakování",
+      "flood": "Proti zahlcení",
+      "floodMax": "{{count}} zprávy/zpráv",
+      "bannedWord": "Tato zpráva obsahuje slovo, které tato skupina nepovoluje.",
+      "links": "Odkazy nejsou v této skupině povoleny.",
+      "repeat": "Tohle jste právě poslali. Zkuste napsat něco nového.",
+      "floodError": "Posíláte příliš rychle. Počkejte {{value1}} s a zkuste to znovu.",
+      "reserved": "Tento druh zprávy může pocházet jen od botů skupiny.",
+      "saveFailed": "Nepodařilo se uložit. Zkuste to znovu."
+    },
+    "entry": {
+      "chip": "{{amount}} za vstup",
+      "failed": "Vaši platbu se zatím nepodařilo potvrdit. Pokud tokeny odešly z vaší peněženky, klepněte za minutu znovu na Připojit se."
+    },
+    "holderGate": {
+      "chip": "Jen pro držitele · {{amount}}+",
+      "topHolders": "Top držitelé",
+      "tab": "Držáky",
+      "cleared": "Připojit se může opět kdokoli",
+      "saved": "Pravidlo pro držitele uloženo",
+      "title": "Jen pro držitele",
+      "chain": "Řetězec",
+      "dehubTokens": "Tokeny Riftn",
+      "otherToken": "Jiný token",
+      "token": "Kontrakt tokenu",
+      "reading": "Načítám token…",
+      "badAddress": "To není adresa tokenu",
+      "minimum": "Minimum k držení",
+      "save": "Uložit pravidlo pro držitele",
+      "required": "Jen pro držitele: vaše peněženka nedrží dost tokenu této komunity pro chatování.",
+      "failed": "Váš zůstatek se teď nepodařilo načíst. Zkuste to za chvíli.",
+      "short": "Jen pro držitele: potřebujete {{need}}. Držíte {{have}}.",
+      "saveFailed": "Pravidlo pro držitele se nepodařilo uložit"
+    },
     "sortTop": "Top",
+    "inMessages": "Ve Zprávách",
+    "addToMessages": "Přidat do Zpráv",
     "shareLink": "Sdílet odkaz",
     "pinnedMore": "Více",
     "showFirst": "Zobrazit jako první",
@@ -3922,6 +4035,11 @@
     "posts": "Příspěvky",
     "chat": {
       "intervalHour": "1 hodina",
+      "imageSize": "Obrázek musí být menší než 10MB",
+      "jumpToReply": "Přejít na zprávu, na kterou se odpovídá",
+      "photo": "Fotografie",
+      "pinsMedia": "Média",
+      "pinsLinks": "Odkazy",
       "intervalHours": "{{count}} hodin",
       "intervalMinute": "1 minuta",
       "intervalMinutes": "{{count}} minut",
@@ -3988,6 +4106,7 @@
     "showMore": "Zobrazit více",
     "manage": {
       "rightNotHeld": "Toto právo nemáte sami",
+      "tabAutoMod": "Auto-mod a boti",
       "customTitle": "Vlastní titul",
       "adminBadge": "Správce",
       "saveChanges": "Uložit změny",
@@ -4158,6 +4277,9 @@
     "bannedFromCommunity": "Jste zakázaný v této komunitě",
     "newChat": {
       "newChannel": "Nový kanál",
+      "adminsOnly": "V tomto kanálu přidávají příspěvky jen správci.",
+      "groupCreated": "Skupina vytvořena",
+      "channelCreated": "Kanál vytvořen",
       "newGroup": "Nová skupina",
       "channelName": "Název kanálu",
       "groupName": "Název skupiny",
@@ -6717,7 +6839,7 @@
     "triggerPhrases": "Spouštěcí fráze",
     "triggerPhrasesComma": "Spouštěcí fráze (oddělené čárkou)",
     "triggerPhrasesHint": "(odděleno čárkami, používáno s /)",
-    "triggerPhrasesPlaceholder": "dehub plakát, dehub sociální, dehub banner",
+    "triggerPhrasesPlaceholder": "riftn plakát, riftn sociální, riftn banner",
     "hubTriggersPlaceholder": "např. úvodní stránka, nadpis, copywriter",
     "autoActivateHint": "Když uživatelské zprávy obsahují jeden z těchto prvků, tato dovednost se automaticky aktivuje.",
     "systemPrompt": "Systémový prompt",
@@ -7227,6 +7349,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Časový limit na 1 minutu",
+    "title": "Moderovat",
     "timeout10m": "Časový limit na 10 minut",
     "timeout1h": "Časový limit na 1 hodinu",
     "ban": "Zakázat tyto streamy",
@@ -7709,6 +7832,7 @@
   },
   "live": {
     "chatJoined": "se připojil/a",
+    "liveBadge": "ŽIVĚ",
     "chatSentGift": "poslal/a",
     "shop": "Obchod",
     "shopThisStream": "Koupit tento stream",
@@ -8424,6 +8548,12 @@
   },
   "videoPlayer": {
     "volume": "Hlasitost",
+    "seek": "Hledat",
+    "play": "Hrát",
+    "pause": "Pozastavit",
+    "unmute": "Zrušit ztlumení",
+    "mute": "Ztlumit",
+    "restore": "Obnovit",
     "processing": "Zpracovává se video...",
     "processingFailed": "Zpracování videa selhalo",
     "retryHint": "Nic k opětovnému nahrání — tvou složku jsme si nechali.",
@@ -8616,6 +8746,7 @@
   },
   "converter": {
     "seoTitle": "Konvertor: import videa do Riftn",
+    "stopped": "Zastaveno",
     "seoDescription": "Vložte odkaz z YouTube, TikTok, Instagramu, X a dalších a publikujte jej jako příspěvek Riftn.",
     "title": "Import videa",
     "migrateAll": "Migrovat vše",
@@ -11203,6 +11334,8 @@
     },
     "textSelection": {
       "applyBox": "Přizpůsobit velikost textového pole",
+      "italic": "Kurzíva",
+      "underline": "Podtržené",
       "applySpacing": "Použít",
       "bold": "Tučně",
       "boxHint": "Rozměry rámečku jsou v procentech stránky před transformacemi vrstvy. Použití obou rozměrů zapne obtočení a přizpůsobení textu.",
@@ -11707,6 +11840,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Tento příspěvek je aktivní na vašem profilu a ve Sledovaných, ale nezobrazí se na domovské stránce. Držte více tokenů Riftn, abyste odemkli vyšší odznaky a větší denní dosah na domovské stránce.",
+    "cut": "Střihnout",
+    "copy": "Kopírovat",
+    "paste": "Vložit",
+    "selectAll": "Vybrat vše",
     "postCostShortfall": "Tento příspěvek stojí {{amount}} tokenů a vy držíte {{held}}.",
     "paymentConfirmingDescription": "Vaše tokeny byly převedeny. Platbu brzy dokončíme.",
     "transferIncomplete": "Převod tokenů se nepodařil. Budete požádáni znovu před vaším dalším placeným příspěvkem.",
@@ -12445,6 +12582,8 @@
   },
   "dm": {
     "shareGroups": "Skupiny",
+    "sendMessage": "Odeslat zprávu",
+    "photo": "Fotka",
     "shareKindChannel": "Kanál",
     "shareKindCommunity": "Komunita",
     "reportMessage": "Nahlásit zprávu",
@@ -12779,7 +12918,41 @@
     "reminderLater": "Nyní ne"
   },
   "copy": {
+    "studio": {
+      "draw": "Kreslit",
+      "cancel": "Zrušit",
+      "prev": "Předchozí fotka",
+      "next": "Další fotka",
+      "done": "Hotovo",
+      "original": "Originál",
+      "typeHere": "Pište sem",
+      "straighten": "Narovnat",
+      "resetDial": "Obnovit",
+      "stickers": "Samolepky",
+      "deleteLayer": "Smazat",
+      "undo": "Zpět",
+      "mention": "Zmínka",
+      "textBg": "Pozadí",
+      "layerHint": "Přetáhněte slova a nálepky pro jejich přesun. Dvojitým klepnutím změníte slova."
+    },
+    "peoplesearch": {
+      "label": "Lidé",
+      "none": "Nebyly nalezeni žádní lidé"
+    },
     "9db7b5ba03bb": "Přesunuto zpět do Žádostí",
+    "d4b1ea5708dd": "Přehled",
+    "ce5655253a4c": "Přihlásit se přes Riftn",
+    "caac88c81c38": "Již je v vašem jazyce",
+    "4b3c1e0a7d21": "Přehrát hlasovou poznámku",
+    "3ac575dcce24": "Stáhnout obrázek",
+    "7a4ebea4b617": "Pozastavit {{value1}}",
+    "f2598220db3e": "Hrát {{value1}}",
+    "fea4b5ceffa8": "Skladba",
+    "4bf9a522a0de": "Zvuk videa",
+    "5405fb40dded": "Pouze skladba",
+    "0f8fed0dc99b": "Pouze video",
+    "e51c5f7d0545": "Aktualizace profilu se nezdařila",
+    "5c2e8a1f0b74": "Hlasové poznámky",
     "bb2be752e079": "Stav se nepodařilo změnit",
     "ae6a0ffbe609": "Označeno jako ve frontě",
     "ad389aa4c08e": "Proč:",
@@ -15199,7 +15372,7 @@
     "546ebb8eb993": "Filtry",
     "b40b3713b43d": "Otevřít nabídku",
     "99af6606ff9d": "Menu",
-    "8ee0cba52fcd": "dehub domů",
+    "8ee0cba52fcd": "Riftn domů",
     "d696a35bdd18": "Profil",
     "3c7e8ac23a6f": "Odvolat se proti tomuto rozhodnutí",
     "ebfe8c93e18f": "Co si myslíte, že vám uniklo? Kontext o obsahu pomáhá víc než cokoli jiného.",
@@ -18371,6 +18544,11 @@
     "6e71ae3669b1": "Uložený výstup není k dispozici"
   },
   "articles": {
+    "format": {
+      "image": "Přidat obrázky",
+      "bold": "Tučné",
+      "italic": "Kurzíva"
+    },
     "cardLabel": "Článek · {{count}} min čtení",
     "readTitle": "Číst \"{{title}}\"",
     "read": "Číst článek",
@@ -18979,6 +19157,7 @@
   },
   "chatTabs": {
     "addToTab": "Přidat do karty",
+    "saveFailed": "Karty se nepodařilo uložit, zkuste to znovu",
     "newWith": "Nová karta…",
     "hide": "Skrýt kartu",
     "edit": "Upravit karty",
@@ -19034,6 +19213,9 @@
     "neverLink": "Tým Riftn vám nikdy nepošle v DM odkaz na opravu profilu nebo peněženky. Neotevírejte odkazy, nepřipojujte peněženku a nic nepodepisujte. Zablokujte a nahlaste tento účet."
   },
   "post": {
+    "media": {
+      "editVideo": "Upravit video"
+    },
     "destruct": {
       "offBody": "Příspěvek zůstane zveřejněn.",
       "onBody": "Příspěvek se sám smaže {{value1}} po zveřejnění."
@@ -19041,6 +19223,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Zamčeno · {{price}}",
+    "sheetPaying": "Placení",
+    "sheetConfirming": "Potvrzuji",
     "lockVideo": "Zamknout video",
     "lockPhoto": "Zamknout fotku",
     "lockCustom": "Ostatní",
@@ -19153,5 +19337,196 @@
     "notInterestedHint": "Od těchto lidí vidíte méně příspěvků. Nikdy se to nedozví.",
     "notInterestedEmpty": "Zatím tu nikdo není.",
     "showAgain": "Znovu zobrazovat"
+  },
+  "assistantCards": {
+    "straightAway": "Hned",
+    "photoOnly": "Fotka bez textu",
+    "planOne": "Naplánovat 1 příspěvek",
+    "planMany": "Naplánovat příspěvky {{count}}",
+    "spacingOn": "Rozestup mezi mými příspěvky: {{gap}}",
+    "spacingOff": "Vypnout rozestup mezi mými příspěvky?",
+    "confirmPlan": "Naplánovat je",
+    "confirmSpacingOn": "Zapnout",
+    "confirmSpacingOff": "Vypnout",
+    "planWhy": "Každý příspěvek čeká v sekci Naplánované, kde ho můžete přesunout nebo zrušit.",
+    "spacingWhy": "Každý příspěvek, který zveřejníte bez nastavení času, počká po vašem posledním příspěvku {{gap}}.",
+    "spacingOffWhy": "Příspěvky se po opětovném odeslání zveřejní okamžitě.",
+    "donePlanSome": "Naplánováno {{count}}, {{failed}} se nepodařilo vytvořit. Podívejte se do sekce Naplánované",
+    "donePlan": "Naplánováno {{count}}. Podívejte se do sekce Naplánované",
+    "doneSpacingOn": "Rozestup mezi mými příspěvky je zapnutý",
+    "doneSpacingOff": "Rozestup mezi mými příspěvky je vypnutý"
+  },
+  "liveChat": {
+    "reply": "Odpovědět"
+  },
+  "chatHold": {
+    "link": "Odkaz",
+    "unpin": "Odepnout",
+    "report": "Nahlásit"
+  },
+  "liveClips": {
+    "button": "Vystřihnout tento moment",
+    "failed": "Tento klip se nepodařilo vytvořit.",
+    "title": "Klip",
+    "posted": "Klip zveřejněn do Shorts",
+    "linkCopied": "Odkaz zkopírován",
+    "copyFailed": "Nepodařilo se zkopírovat odkaz",
+    "starting": "Spouštím váš klip…",
+    "capturing": "Zachytávám poslední minutu streamu…",
+    "rendering": "Stříhám váš klip. Může to trvat několik minut…",
+    "length": "Klip {{seconds}} s",
+    "titlePlaceholder": "Pojmenujte svůj klip",
+    "titleLabel": "Název klipu",
+    "make": "Vytvořit klip",
+    "postToShorts": "Zveřejnit do Shorts",
+    "postedBody": "Váš klip je na Shorts. Sdílejte ho, aby stream našlo více lidí.",
+    "copyLink": "Zkopírovat odkaz",
+    "post": "Příspěvek",
+    "review": "Zkontrolovat",
+    "dismiss": "Zavřít",
+    "browseShorts": "Procházet Shorts"
+  },
+  "spotify": {
+    "seek": "Hledat",
+    "pause": "Pozastavit",
+    "play": "Hrát",
+    "backInPost": "Přehrát raději zde",
+    "popOut": "Vysunout",
+    "openInSpotify": "Otevřít ve Spotify",
+    "tapToStart": "Klepněte na přehrát v přehrávači Spotify",
+    "inCorner": "Přehrává se v rohu",
+    "playingNow": "Přehrává se nyní",
+    "loading": "Načítání…",
+    "paused": "Pozastaveno",
+    "preview": "Náhled",
+    "stopAndClose": "Zastavit a zavřít"
+  },
+  "msgMenu": {
+    "edited": "upraveno",
+    "today": "Dnes"
+  },
+  "fullscreenChat": {
+    "today": "Dnes"
+  },
+  "anyCoin": {
+    "copied": "Zkopírováno",
+    "back": "Zpět",
+    "sendTitle": "Odeslat {{symbol}}"
+  },
+  "coinPay": {
+    "title": "Nedostatek tokenů",
+    "best": "Nejlepší",
+    "unknownBalance": "Zůstatek není k dispozici",
+    "confirmInWallet": "Potvrďte v peněžence…"
+  },
+  "feedFilters": {
+    "count": "Zapnuto filtrů: {{count}}",
+    "show": "Zobrazit filtry",
+    "collapse": "Skrýt filtry",
+    "savePreset": "Uložit jako předvolbu",
+    "clearAll": "Vymazat všechny filtry",
+    "remove": "Odebrat {{label}}",
+    "presetName": "Název předvolby",
+    "save": "Uložit",
+    "clearAllShort": "Vymazat vše",
+    "updatePreset": "Přejmenovat předvolbu",
+    "myPresets": "Moje předvolby",
+    "done": "Hotovo",
+    "edit": "Upravit",
+    "deletePreset": "Smazat {{name}}",
+    "saveCurrent": "+ Uložit aktuální",
+    "groupType": "Typ",
+    "groupTag": "Štítek",
+    "groupDate": "Datum",
+    "groupSort": "Řadit",
+    "groupAccess": "Přístup"
+  },
+  "costream": {
+    "cancelRequest": "Zrušit žádost",
+    "you": "Vy",
+    "muteMe": "Ztlumit mikrofon",
+    "unmuteMe": "Ztlumit mikrofon",
+    "cameraOff": "Zapnout kameru",
+    "cameraOn": "Zapnout kameru",
+    "leaveScreen": "Opustit",
+    "cancel": "Zrušit",
+    "linkCopied": "Odkaz na pozvánku zkopírován",
+    "join": "Připojit se",
+    "decline": "Odmítnout",
+    "title": "Hosté",
+    "copyLink": "Kopírovat odkaz na pozvánku",
+    "invite": "Pozvat",
+    "unmute": "Zrušit ztlumení",
+    "mute": "Ztlumit",
+    "remove": "Odebrat",
+    "notNow": "Teď ne",
+    "home": "Přejít na Riftn",
+    "liveNow": "Právě vysílá",
+    "signInToJoin": "Připojit se k připojení"
+  },
+  "search": {
+    "close": "Zavřít vyhledávání",
+    "open": "Hledat"
+  },
+  "articleTile": {
+    "title": "Dlaždice článků",
+    "cover": "Obálka",
+    "dropcap": "Iniciála",
+    "saveFailed": "Nepodařilo se uložit. Zkuste to znovu."
+  },
+  "profileImage": {
+    "coverSaved": "Banner aktualizován",
+    "avatar": "Profilový obrázek",
+    "copied": "Obrázek zkopírován",
+    "copyFailed": "Nelze zkopírovat obrázek.",
+    "change": "Změnit",
+    "paste": "Vložit",
+    "copy": "Kopírovat",
+    "delete": "Smazat"
+  },
+  "wideVideo": {
+    "translatedFrom": "Přeloženo z {{lang}}",
+    "translate": "Přeložit",
+    "comments": "Komentáře",
+    "noComments": "Zatím žádné komentáře"
+  },
+  "lyricSongs": {
+    "label": "Text písně"
+  },
+  "postSpacing": {
+    "dripChip": "{{count}} příspěvků, s rozestupem {{gap}}",
+    "chipAt": "S rozestupy · {{time}}",
+    "chipNow": "S rozestupy · teď",
+    "todayAt": "dnes v {{time}}",
+    "tomorrowAt": "zítra v {{time}}",
+    "saveFailed": "Nepodařilo se to uložit. Zkuste to znovu.",
+    "title": "Rozložit mé příspěvky",
+    "hintNext": "Každý příspěvek se zveřejní {{gap}} po vašem posledním. Váš další příspěvek se zveřejní {{when}}.",
+    "hintNow": "Váš další příspěvek se zveřejní hned a každý další pak počká {{gap}} po předchozím.",
+    "waiting": "{{count}} čeká v naplánovaných.",
+    "dripTitle": "{{count}} fotek",
+    "dripOne": "Jeden příspěvek se všemi {{count}}",
+    "dripEach": "Samostatný příspěvek pro každou, s rozestupy",
+    "onceADay": "Jednou denně",
+    "everyHour": "Každou hodinu",
+    "every": "Každých {{gap}}",
+    "dripHint": "První {{first}}, poslední {{last}}. Každý se zařadí mezi naplánované, kde ho můžete přesunout nebo zrušit.",
+    "now": "teď",
+    "planFrom": "Naplánovat {{count}} příspěvků od {{when}}",
+    "startNow": "Začít hned",
+    "dripDone": "{{count}} naplánovaných příspěvků. Poslední {{when}}",
+    "oneDay": "1 den",
+    "days": "{{n}} dny",
+    "oneHour": "1 hodina",
+    "hours": "{{n}} hodin"
+  },
+  "liveTiming": {
+    "startNow": "Spustit nyní"
+  },
+  "linkTv": {
+    "openApp": "Otevřít Riftn",
+    "title": "Přihlásit televizi",
+    "signIn": "Přihlásit se",
+    "doneTitle": "Vaše televize je přihlášena"
   }
 }

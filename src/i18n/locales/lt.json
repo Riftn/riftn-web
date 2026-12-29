@@ -74,7 +74,12 @@
     "backToBuild": "„Build“"
   },
   "upload": {
-    "editVideo": "Redaguoti vaizdo įrašą"
+    "preview": {
+      "title": "Peržiūra",
+      "phone": "Telefonas"
+    },
+    "editVideo": "Redaguoti vaizdo įrašą",
+    "postOptions": "Skelbimo parinktys"
   },
   "collected": {
     "removeShown": "Pašalinkite {{name}} iš savo piniginės",
@@ -139,6 +144,8 @@
   },
   "twoFactor": {
     "wrongCode": "Nepasitikrinta kodo. Pabandykite naujausią versiją savo programoje.",
+    "stackTop": "Vienas daugiau žingsnis",
+    "stackAccent": "Įveskite savo aplikacijos kodą.",
     "trustDevice": "Nesiklauskite dar kartą šiame įrenginyje 30 dienų.",
     "useBackupShort": "Naudokite atsarginį kodą",
     "lostEverything": "Prarado savo telefoną ir atsarginių kodų? Susisiekite su palaikymu",
@@ -282,7 +289,26 @@
     "tab": "Tekstas"
   },
   "comic": {
-    "showAll": "Rodyti visus {{count}} puslapius"
+    "editor": {
+      "count": "{{count}} iš {{limit}} puslapių",
+      "cover": "Viršelis",
+      "caption": "Šio puslapio paaiškinimas",
+      "alt": "Alternatyvusis tekstas: kas rodoma puslapyje"
+    },
+    "showAll": "Rodyti visus {{count}} puslapius",
+    "converted": "Dabar rodoma kaip komiksas",
+    "unconverted": "Dabar rodoma kaip karuselė",
+    "convertFailed": "Nepavyko pakeisti išdėstymo",
+    "toCarousel": "Rodyti kaip karuselę",
+    "toComic": "Paversti komiksu",
+    "title": "Komiškas",
+    "cards": "Atgal į korteles",
+    "open": "Atidaryti komiksą, {{page}} puslapis iš {{total}}",
+    "page": "{{page}} puslapis",
+    "alt": "Alternatyvusis tekstas",
+    "pages": "Puslapiai",
+    "goto": "{{page}} puslapis",
+    "tab": "Komiškas"
   },
   "comicBorder": {
     "title": "Rėmelis",
@@ -655,6 +681,7 @@
   },
   "contentWarning": {
     "label": "Įspėjimas dėl turinio",
+    "view": "Peržiūrėti įrašą",
     "placeholder": "Įspėjimą parašykite čia",
     "add": "Pridėti įspėjimą dėl turinio",
     "remove": "Pašalinti įspėjimą dėl turinio",
@@ -1572,6 +1599,12 @@
   },
   "common": {
     "play": "Leisti",
+    "more": "Daugiau",
+    "expand": "Išplėsti",
+    "seeAll": "Žiūrėti viską",
+    "pause": "Pristabdyti",
+    "optional": "Pasirinktinai",
+    "saving": "Įrašoma…",
     "copy": "Kopijuoti",
     "confirm": "Patvirtinti",
     "mute": "Nutildyti",
@@ -1701,6 +1734,7 @@
   },
   "filters": {
     "sort": "Rūšiuoti",
+    "audio": "Garso įrašas",
     "category": "Kategorija",
     "searchCategories": "Ieškoti kategorijų...",
     "noMatches": "Nėra atitikmenų",
@@ -2054,6 +2088,7 @@
     "loginDescription": "Prisijunkite, kad peržiūrėtumėte ir tvarkytumėte išsaugotas žymes.",
     "playlist": {
       "makePublic": "Viešas grojaraštis",
+      "saveFailed": "Garso įrašas paskelbtas. Naudokite įrašo parinktį „Išsaugoti“, kad pridėtumėte jį prie grojaraščio.",
       "makePublicHint": "Kiekvienas gali matyti šį aplanką jūsų profilyje.",
       "publicBadge": "Vieša",
       "copyLink": "Kopijuoti grojaraščio nuorodą",
@@ -2070,6 +2105,7 @@
   },
   "notifications": {
     "title": "Pranešimai",
+    "drawerClose": "Uždaryti pranešimus",
     "markAllRead": "Pažymėti viską kaip skaitytą",
     "groupNew": "Nauja",
     "groupToday": "Šiandien",
@@ -2417,6 +2453,7 @@
   },
   "auth": {
     "accountDeleted": "Ši paskyra ištrinta. Galite vėl užsiregistruoti kaip nauja paskyra.",
+    "signIn": "Prisijungti",
     "accountDeletedHours_one": "Ši paskyra ištrinta. Vėl užsiregistruoti tuo pačiu el. paštu ar telefonu galėsite maždaug po {{count}} valandos.",
     "accountDeletedHours_other": "Ši paskyra ištrinta. Vėl užsiregistruoti tuo pačiu el. paštu ar telefonu galėsite maždaug po {{count}} val.",
     "accountDeletedDays_one": "Ši paskyra ištrinta. Vėl užsiregistruoti tuo pačiu el. paštu ar telefonu galėsite maždaug po {{count}} dienos.",
@@ -2436,6 +2473,7 @@
       "noOne": "Nieko nerasta"
     },
     "reply": "Atsakyti",
+    "searchInChat": "Ieškoti pokalbyje",
     "react": "Reaguoti",
     "edit": "Redaguoti",
     "forward": "Persiųsti",
@@ -2481,6 +2519,11 @@
   },
   "music": {
     "listeningCount_one": "{{count}} klausymasis",
+    "searchStages": "Garso kambariai",
+    "searchUpcoming": "Būsimi",
+    "searchRadioStations": "Radijo stotys",
+    "searchRadio": "Radijas",
+    "searchMusic": "Muzika",
     "listeningCount_other": "{{count}} klausymasis",
     "all": "Visos",
     "tracks": "Takeliai",
@@ -2554,6 +2597,13 @@
       "members_other": "{{value}} nariai"
     },
     "unavailable": "Profilis nepasiekiamas",
+    "articleShort": "Straipsnis",
+    "follow": "Sekti",
+    "articleMinRead": "{{count}} min skaitymo",
+    "articleViews": "Peržiūrų: {{views}}",
+    "sortBy": "Rūšiuoti pagal",
+    "pinnedShort": "Prisegta",
+    "repostedShort": "Paskelbti iš naujo",
     "viewGrid": "Tinklelio vaizdas",
     "viewList": "Sąrašo rodinys",
     "viewMode": "Peržiūrėti",
@@ -2601,6 +2651,10 @@
     },
     "tabs": {
       "playlists": "Grojaraščiai",
+      "videos": "Vaizdo įrašas",
+      "live": "Tiesiogiai",
+      "images": "Paveikslėlis",
+      "posts": "Įrašas",
       "dislikes": "Nepatinka",
       "likes": "Patinka",
       "articles": "Straipsniai"
@@ -2769,6 +2823,11 @@
       "saved": "Profilis išsaugotas."
     },
     "tasks": {
+      "pacing": {
+        "label": "Kada veikti",
+        "now": "Nedelsiant",
+        "hours": "Virš {{count}} val."
+      },
       "privateTitle": "Agentai yra privačioje peržiūroje",
       "privateBody": "Ši funkcija šiuo metu yra prieinama tik @maldoteth.",
       "title": "Užduotį priskirti agentui",
@@ -3240,6 +3299,11 @@
   },
   "governance": {
     "addMedia": "Pridėti vaizdą arba vaizdo įrašą",
+    "winner": "Nugalėtojas",
+    "optionWinner": "Laimėtojas: {{option}}",
+    "optionNoWinner": "Aiškaus laimėtojo nėra",
+    "optionTapToUndo": "Bakstelėkite savo atsakymą dar kartą, kad atsiimtumėte balsą",
+    "optionPickOne": "Pasirinkite vieną atsakymą",
     "badgeHoldersOnly": "Tik ženklelių turėtojams",
     "draftSavedRetry": "Jūsų siuntinys išsaugotas – spustelėkite Siunčiam pristatyti, kad bandykite dar kartą.",
     "freeForBadgeHolders": "Nemokama ženklelių turėtojams. Juodraštis išsaugomas įvedant tekstą.",
@@ -3826,7 +3890,58 @@
     "pendingSubmitted": "{{amount}} žetonų pateikta. Patvirtinimas vis dar tikrinamas. Nesiųskite dar kartą."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Susiekite žetoną grupės antraštėje (redaguoti, tada Tikeris), ir kiekvienas pirkimas bus rodomas šiame pokalbyje.",
+      "unsupported": "${{symbol}} yra grandinėje ar fondo tipe, kurio pirkimų robotas dar nestebi. Palaikoma: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism ir Avalanche (Uniswap v2/v3 tipo fondai).",
+      "enabled": "Skelbti pirkimų įspėjimus",
+      "minUsd": "Mažiausias skelbiamas pirkimas"
+    },
+    "automod": {
+      "saved": "Išsaugota",
+      "noAccess": "Šiuos nustatymus gali keisti tik savininkas ir administratoriai.",
+      "title": "Automoderavimas",
+      "bannedWords": "Draudžiami žodžiai",
+      "bannedWordsPlaceholder": "sukčiavimas\nrug pull",
+      "saveWords": "Išsaugoti žodžius",
+      "blockLinks": "Blokuoti nuorodas",
+      "repeats": "Blokuoti pasikartojimus",
+      "flood": "Apsauga nuo šlamšto",
+      "floodMax": "{{count}} pranešimai",
+      "bannedWord": "Šioje žinutėje yra žodis, kurio ši grupė neleidžia.",
+      "links": "Šioje grupėje nuorodos neleidžiamos.",
+      "repeat": "Ką tik tai išsiuntėte. Pabandykite pasakyti ką nors naujo.",
+      "floodError": "Siunčiate per greitai. Palaukite {{value1}} s ir bandykite dar kartą.",
+      "reserved": "Tokią žinutę gali siųsti tik grupės robotai.",
+      "saveFailed": "Nepavyko išsaugoti. Bandykite dar kartą."
+    },
+    "entry": {
+      "chip": "{{amount}} prisijungti",
+      "failed": "Kol kas negalime patvirtinti jūsų mokėjimo. Jei žetonai paliko jūsų piniginę, po minutės vėl bakstelėkite Prisijungti."
+    },
+    "holderGate": {
+      "chip": "Tik turėtojams · {{amount}}+",
+      "topHolders": "Didžiausi turėtojai",
+      "tab": "Turėtojai",
+      "cleared": "Vėl gali prisijungti bet kas",
+      "saved": "Turėtojų taisyklė išsaugota",
+      "title": "Tik turėtojams",
+      "chain": "Grandinė",
+      "which": "Žetonas",
+      "dehubTokens": "„Riftn“ žetonai",
+      "otherToken": "Kitas žetonas",
+      "token": "Žetono kontraktas",
+      "reading": "Skaitomas žetonas…",
+      "badAddress": "Tai ne žetono adresas",
+      "minimum": "Minimalus kiekis",
+      "save": "Išsaugoti turėtojų taisyklę",
+      "required": "Tik turėtojams: jūsų piniginėje nepakanka šios bendruomenės žetono, kad galėtumėte rašyti.",
+      "failed": "Šiuo metu nepavyko nuskaityti jūsų likučio. Netrukus bandykite dar kartą.",
+      "short": "Tik turėtojams: reikia {{need}}. Turite {{have}}.",
+      "saveFailed": "Nepavyko išsaugoti turėtojų taisyklės"
+    },
     "sortTop": "Populiariausi",
+    "inMessages": "Žinutėse",
+    "addToMessages": "Pridėti į Žinutes",
     "shareLink": "Dalytis nuoroda",
     "pinnedMore": "Daugiau",
     "showFirst": "Rodyti pirmą",
@@ -3892,6 +4007,12 @@
     "posts": "Įrašai",
     "chat": {
       "intervalHour": "1 val.",
+      "imageSize": "Nuotrauka turi būti mažesnė nei 10MB",
+      "jumpToReply": "Pereiti prie žinutės, į kurią atsakyta",
+      "photo": "Nuotrauka",
+      "pinsText": "Tekstas",
+      "pinsMedia": "Medija",
+      "pinsLinks": "Nuorodos",
       "intervalHours": "{{count}} val.",
       "intervalMinute": "1 minutė",
       "intervalMinutes": "{{count}} min.",
@@ -3958,6 +4079,7 @@
     "showMore": "Rodyti daugiau",
     "manage": {
       "rightNotHeld": "Jūsų nėra šios teisės",
+      "tabAutoMod": "Automoderavimas ir robotai",
       "customTitle": "Sukurti savo pavadinimą",
       "adminBadge": "Administratorius",
       "saveChanges": "Išsaugoti pakeitimus",
@@ -4128,6 +4250,9 @@
     "bannedFromCommunity": "Jums uždrausta dalyvauti šioje bendruomenėje",
     "newChat": {
       "newChannel": "Naujas kanalas",
+      "adminsOnly": "Šiame kanale skelbia tik administratoriai.",
+      "groupCreated": "Grupė sukurta",
+      "channelCreated": "Kanalas sukurtas",
       "newGroup": "Nauja grupė",
       "channelName": "Kanalo pavadinimas",
       "groupName": "Grupės pavadinimas",
@@ -6673,7 +6798,7 @@
     "triggerPhrases": "Paleidimo frazės",
     "triggerPhrasesComma": "Paleidimo frazės (atskirtos kableliais)",
     "triggerPhrasesHint": "(atskirtos kableliais, naudojamos su /)",
-    "triggerPhrasesPlaceholder": "dehub poster, dehub social, dehub banner",
+    "triggerPhrasesPlaceholder": "riftn poster, riftn social, riftn banner",
     "hubTriggersPlaceholder": "pvz. landing, headline, copywriter",
     "autoActivateHint": "Kai vartotojo žinutėse yra viena iš šių, šis įgūdis automatiškai suaktyvinamas.",
     "systemPrompt": "Sistemos raginimas",
@@ -7180,6 +7305,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Laiką užfiksuota 1 minutę",
+    "title": "Moderuoti",
     "timeout10m": "Laiką užfiksuota 10 minučių",
     "timeout1h": "Laiką užfiksuota 1 valandą",
     "ban": "Draudžiama šiose transliacijose",
@@ -7661,6 +7787,7 @@
   },
   "live": {
     "chatJoined": "prisijungė",
+    "liveBadge": "TIESIOGIAI",
     "chatSentGift": "išsiuntė",
     "shop": "Parduotuvė",
     "shopThisStream": "Apsipirkti šiame sraute",
@@ -8376,6 +8503,12 @@
   },
   "videoPlayer": {
     "volume": "Garsumas",
+    "seek": "Ieškoti",
+    "play": "Leisti",
+    "pause": "Pristabdyti",
+    "unmute": "Įjungti garsą",
+    "mute": "Nutildyti",
+    "restore": "Atkurti",
     "processing": "Apdorojamas vaizdo įrašas...",
     "processingFailed": "Nepavyko apdoroti vaizdo įrašo",
     "retryHint": "Nėra ką įkelti iš naujo — išsaugojome jūsų failą.",
@@ -8568,6 +8701,7 @@
   },
   "converter": {
     "seoTitle": "Konverteris: importuokite vaizdo įrašą į Riftn",
+    "stopped": "Sustabdytas",
     "seoDescription": "Įklijuokite nuorodą iš YouTube, TikTok, Instagram, X ir daugiau, ir paskelbkite ją kaip Riftn įrašą.",
     "title": "Importuokite vaizdo įrašą",
     "migrateAll": "Perkelkite viską",
@@ -11145,6 +11279,8 @@
     },
     "textSelection": {
       "applyBox": "Taikyti teksto laukelio dydį",
+      "italic": "Pasvirasis",
+      "underline": "Pabrauktas",
       "applySpacing": "Taikyti",
       "bold": "Paryškintas",
       "boxHint": "Dėžės matmenys yra puslapio procentai prieš sluoksnio transformaciją. Pritaikius abu matmenis, įjungiamas vyniojimas ir teksto pritaikymas.",
@@ -11649,6 +11785,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Šis įrašas rodomas jūsų profilyje ir „Sekamų“ skiltyje, bet neatsiras pagrindiniame puslapyje. Turėkite daugiau „Riftn“ žetonų, kad atrakintumėte aukštesnius ženklelius ir didesnį kasdienį pasiekiamumą pagrindiniame puslapyje.",
+    "cut": "Iškirpti",
+    "copy": "Kopijuoti",
+    "paste": "Įklijuoti",
+    "selectAll": "Pasirinkti viską",
     "postCostShortfall": "Šis įrašas kainuoja {{amount}} žetonų, o jūs turite {{held}}.",
     "paymentConfirmingDescription": "Jūsų žetonai buvo pervesti. Netrukus baigsime patvirtinti mokėjimą.",
     "transferIncomplete": "Žetonų pervedimas nepavyko. Jums bus paprašyta dar kartą prieš kitą mokamą įrašą.",
@@ -12387,6 +12527,8 @@
   },
   "dm": {
     "shareGroups": "Grupės",
+    "sendMessage": "Siųsti žinutę",
+    "photo": "Nuotrauka",
     "shareKindChannel": "Kanalas",
     "shareKindCommunity": "Bendruomenė",
     "reportMessage": "Pranešti apie žinutę",
@@ -12718,7 +12860,44 @@
     "reminderLater": "Ne dabar"
   },
   "copy": {
+    "studio": {
+      "draw": "Piešti",
+      "cancel": "Atšaukti",
+      "prev": "Ankstesnė nuotrauka",
+      "next": "Kita nuotrauka",
+      "done": "Atlikta",
+      "original": "Originalas",
+      "typeHere": "Rašykite čia",
+      "straighten": "Ištiesinti",
+      "resetDial": "Nustatyti iš naujo",
+      "text": "Tekstas",
+      "stickers": "Lipdukai",
+      "deleteLayer": "Ištrinti",
+      "undo": "Anuliuoti",
+      "mention": "Paminėti",
+      "textBg": "Fonas",
+      "layerHint": "Vilkite žodžius ir lipdukus, kad juos perkeltumėte. Bakstelėkite dukart, kad pakeistumėte žodžius."
+    },
+    "peoplesearch": {
+      "label": "Žmonės",
+      "none": "Nerastas asmuo"
+    },
     "9db7b5ba03bb": "Perkelta atgal į užklausas",
+    "d4b1ea5708dd": "Apžvalga",
+    "ce5655253a4c": "Prisijungti su Riftn",
+    "caac88c81c38": "Jau jūsų kalboje",
+    "4b3c1e0a7d21": "Leisti balso pastabą",
+    "3ac575dcce24": "Atsisiųsti vaizdą",
+    "7a4ebea4b617": "Pristabdyti {{value1}}",
+    "f2598220db3e": "Žaidimui priklauso {{value1}}.",
+    "removeTickerCard": "Pašalinti akcijų kortelę",
+    "fea4b5ceffa8": "Daina",
+    "4bf9a522a0de": "Vaizdo įrašo garsas",
+    "5405fb40dded": "Tik daina",
+    "dce6eb4447ef": "Mišrus",
+    "0f8fed0dc99b": "Tik vaizdo įrašas",
+    "e51c5f7d0545": "Profilio atnaujinimas nepavyko",
+    "5c2e8a1f0b74": "Balsų pastabos",
     "bb2be752e079": "Nepavyko pakeisti būsenos",
     "ae6a0ffbe609": "Pažymėta kaip eilėje",
     "ad389aa4c08e": "Kodėl:",
@@ -15118,7 +15297,6 @@
     "546ebb8eb993": "Filtrai",
     "b40b3713b43d": "Atidaryti meniu",
     "99af6606ff9d": "Meniu",
-    "8ee0cba52fcd": "apleistas namas",
     "d696a35bdd18": "Profilis",
     "3c7e8ac23a6f": "Pateikti apeliaciją dėl šio sprendimo",
     "ebfe8c93e18f": "Kaip manai, ką praleidai? Kontekstas apie turinį padeda labiau nei kas nors kitas.",
@@ -15901,7 +16079,6 @@
     "50c8b81faf51": "Pažymėti kaip perskaitytą",
     "427a379ae3e6": "ir ",
     "c598c6a2fa2a": "Pranešimai - atnaujinta informacija",
-    "3ac4d647017f": "Būkite įsivaizduojami, kad jūsų bendruomenės reakcijos: prieštaravimai, komentarai, sekėjai, įvertinimai ir daugiau. Nepraraskite jokių sąveikų su savo bendruomene.",
     "231ec14284fc": "Riftn pranešimai - decentralizuota socialinė žiniasklaida, atsparumas cenzūrai ir žodžio laisvė",
     "3f12630d94a7": "Atsitiktinė pora — ryšio testas",
     "397b6c3605d1": "Žinutės keliauja per peer-to-peer duomenų kanalą, ne per serverį. Jei viena atvyks, WebRTC kelias veikia.",
@@ -16033,7 +16210,7 @@
     "c0ebb7d6b693": "Šaltas",
     "616685a138d8": "/api/stats/users",
     "1340eb7a333e": "Živoji svetainės statistika: Riftn Svetainės lankytojai ir nariai realiu laiku",
-    "e1110847f32e": "Riftn.io gyvieji skaičiai: lankytojai, matuojami Cloudflare pakraštyje, skaičiuoja Riftn narį ir tai, ką platforma uždirba ir išleidžia, pajamas, išlaidas ir tai, kur buvo pradinis simbolinis mokestis, su kiekviena grandinine linija, susieta su jos sandoriu.",
+    "e1110847f32e": "riftn.com gyvieji skaičiai: lankytojai, matuojami Cloudflare pakraštyje, skaičiuoja Riftn narį ir tai, ką platforma uždirba ir išleidžia, pajamas, išlaidas ir tai, kur buvo pradinis simbolinis mokestis, su kiekviena grandinine linija, susieta su jos sandoriu.",
     "1cf3231bf634": "Parduotuvės | Riftn",
     "1b2b527551e9": "Naršykite ir parduokite prekes „Riftn peer-to-peer“ prekyvietėje. Prekiaukite skaitmeninėmis prekėmis, atributika, meno kūriniais ir paslaugomis naudodami atpažinimo ženklus.",
     "f57d7f82c107": "Supergalios: išleisk savo Riftn ženklelį REACH",
@@ -18282,6 +18459,11 @@
     "6e71ae3669b1": "Išsaugotas rezultatas nepasiekiamas"
   },
   "articles": {
+    "format": {
+      "image": "Pridėti nuotraukas",
+      "bold": "Paryškintas",
+      "italic": "Pasvirasis"
+    },
     "cardLabel": "Straipsnis · {{count}} min skaitymo",
     "readTitle": "Skaityti \"{{title}}\"",
     "read": "Skaityti straipsnį",
@@ -18890,6 +19072,7 @@
   },
   "chatTabs": {
     "addToTab": "Pridėti į skirtuką",
+    "saveFailed": "Nepavyko išsaugoti skirtukų, bandykite dar kartą",
     "newWith": "Naujas skirtukas…",
     "hide": "Slėpti skirtuką",
     "edit": "Redaguoti skirtukus",
@@ -18945,6 +19128,9 @@
     "neverLink": "„Riftn“ komanda niekada nesiųs jums nuorodos profiliui ar piniginei sutvarkyti. Neatidarykite nuorodų, nejunkite piniginės ir nieko nepasirašykite. Užblokuokite šią paskyrą ir praneškite apie ją."
   },
   "post": {
+    "media": {
+      "editVideo": "Redaguoti vaizdo įrašą"
+    },
     "destruct": {
       "offBody": "Įrašas lieka paskelbtas.",
       "onBody": "Įrašas pats ištrins save praėjus {{value1}} po paskelbimo."
@@ -18952,6 +19138,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Užrakinta · {{price}}",
+    "sheetPaying": "Mokama",
+    "sheetConfirming": "Patvirtinama",
     "lockVideo": "Užrakinti vaizdo įrašą",
     "lockPhoto": "Užrakinti nuotrauką",
     "lockCustom": "Kita",
@@ -18969,5 +19157,157 @@
     "notInterestedHint": "Matote mažiau šių žmonių įrašų. Jiems apie tai niekada nepranešama.",
     "notInterestedEmpty": "Kol kas čia nieko nėra.",
     "showAgain": "Vėl rodyti"
+  },
+  "liveChat": {
+    "reply": "Atsakyti"
+  },
+  "chatHold": {
+    "link": "Nuoroda",
+    "unpin": "Atsegti",
+    "report": "Pranešti"
+  },
+  "liveClips": {
+    "button": "Iškirpti šią akimirką",
+    "failed": "Šio klipo sukurti nepavyko.",
+    "title": "Klipas",
+    "posted": "Klipas paskelbtas trumpuosiuose",
+    "linkCopied": "Nuoroda nukopijuota",
+    "copyFailed": "Nepavyko kopijuoti nuorodos",
+    "starting": "Pradedamas jūsų klipas…",
+    "capturing": "Paimama paskutinė transliacijos minutė…",
+    "rendering": "Kerpamas jūsų klipas. Tai gali užtrukti kelias minutes…",
+    "length": "{{seconds}} s klipas",
+    "titlePlaceholder": "Suteikite klipui pavadinimą",
+    "titleLabel": "Klipo pavadinimas",
+    "make": "Sukurti klipą",
+    "postToShorts": "Skelbti trumpuosiuose",
+    "postedBody": "Jūsų klipas yra trumpuosiuose. Pasidalinkite juo, kad daugiau žmonių rastų transliaciją.",
+    "copyLink": "Nukopijuoti nuorodą",
+    "highlightTitle": "Akcentas",
+    "post": "Įrašas",
+    "review": "Peržiūrėti",
+    "dismiss": "Atminti",
+    "browseShorts": "Naršyti trumpuosius vaizdo įrašus"
+  },
+  "spotify": {
+    "seek": "Ieškoti",
+    "pause": "Pristabdyti",
+    "play": "Paleisti",
+    "backInPost": "Groti čia",
+    "popOut": "Iškelti",
+    "openInSpotify": "Atidaryti per „Spotify“",
+    "tapToStart": "Bakstelėkite groti Spotify grotuve",
+    "inCorner": "Groja kampe",
+    "playingNow": "Grojama dabar",
+    "loading": "Įkeliama...",
+    "paused": "Palaikytas",
+    "preview": "Peržiūra",
+    "stopAndClose": "Sustokite ir uždarykite"
+  },
+  "msgMenu": {
+    "edited": "redaguota",
+    "today": "Šiandien"
+  },
+  "fullscreenChat": {
+    "today": "Šiandien"
+  },
+  "anyCoin": {
+    "copied": "Nukopijuota",
+    "back": "Atgal",
+    "sendTitle": "Siųsti {{symbol}}"
+  },
+  "coinPay": {
+    "title": "Nepakanka žetonų",
+    "best": "Geriausias",
+    "unknownBalance": "Likutis nepasiekiamas",
+    "confirmInWallet": "Patvirtinkite savo piniginėje…"
+  },
+  "feedFilters": {
+    "count": "Įjungta filtrų: {{count}}",
+    "show": "Rodyti filtrus",
+    "collapse": "Slėpti filtrus",
+    "savePreset": "Išsaugoti kaip rinkinį",
+    "clearAll": "Išvalyti visus filtrus",
+    "remove": "Pašalinti {{label}}",
+    "presetName": "Rinkinio pavadinimas",
+    "save": "Išsaugoti",
+    "clearAllShort": "Išvalyti viską",
+    "updatePreset": "Pervadinti rinkinį",
+    "myPresets": "Mano rinkiniai",
+    "done": "Baigta",
+    "edit": "Redaguoti",
+    "deletePreset": "Ištrinti {{name}}",
+    "saveCurrent": "+ Išsaugoti dabartinį",
+    "groupType": "Tipas",
+    "groupTag": "Žyma",
+    "groupDate": "Data",
+    "groupSort": "Rūšiuoti",
+    "groupAccess": "Prieiga"
+  },
+  "costream": {
+    "cancelRequest": "Atšaukti prašymą",
+    "you": "Jūs",
+    "muteMe": "Nutildyti mikrofoną",
+    "unmuteMe": "Įjungti mikrofono garsą",
+    "cameraOff": "Išjungti kamerą",
+    "cameraOn": "Įjungti kamerą",
+    "leaveScreen": "Išeiti",
+    "cancel": "Atšaukti",
+    "battleMinutes": "{{count}} min.",
+    "linkCopied": "Kvietimo nuoroda nukopijuota",
+    "join": "Prisijungti",
+    "decline": "Atmesti",
+    "title": "Svečiai",
+    "copyLink": "Nukopijuoti kvietimo nuorodą",
+    "invite": "Pakviesti",
+    "unmute": "Įjungti garsą",
+    "mute": "Nutildyti",
+    "remove": "Pašalinti",
+    "notNow": "Ne dabar",
+    "home": "Eiti į Riftn",
+    "liveNow": "Tiesiogiai dabar",
+    "signInToJoin": "Prisijungti ir prisijungti"
+  },
+  "search": {
+    "close": "Uždaryti paiešką",
+    "open": "Ieškoti"
+  },
+  "articleTile": {
+    "title": "Straipsnių plytelės",
+    "cover": "Viršelis",
+    "dropcap": "Inicialas",
+    "saveFailed": "Nepavyko išsaugoti. Bandykite dar kartą."
+  },
+  "profileImage": {
+    "coverSaved": "Reklamjuostė atnaujinta",
+    "avatar": "Profilio nuotrauka",
+    "cover": "Reklamjuostė",
+    "copied": "Nuotrauka nukopijuota į iškarpinę",
+    "copyFailed": "Nepavyko nukopijuoti šio vaizdo",
+    "change": "Keisti",
+    "paste": "Įklijuoti",
+    "copy": "Kopijuoti",
+    "delete": "Ištrinti"
+  },
+  "wideVideo": {
+    "translatedFrom": "Išversta iš {{lang}}",
+    "translate": "Versti",
+    "comments": "Komentarai",
+    "noComments": "Dar nėra komentarų"
+  },
+  "lyricSongs": {
+    "label": "Žodžiai",
+    "allow": "Leiskite kitiems kurti ir skelbti dirbtinio intelekto dainas su šiais žodžiais, nurodant jus kaip autorių.",
+    "unavailable": "Šio teksto žodžių nebėra.",
+    "credit": "Žodžiai: @{{author}}"
+  },
+  "liveTiming": {
+    "startNow": "Pradėti dabar"
+  },
+  "linkTv": {
+    "openApp": "Atidaryti Riftn",
+    "title": "Prisijungti televizoriuje",
+    "signIn": "Prisijungti",
+    "doneTitle": "Jūsų televizorius yra prisijungęs"
   }
 }

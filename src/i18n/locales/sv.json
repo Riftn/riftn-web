@@ -46,7 +46,6 @@
     "empty": "Inga inloggade tittare under dessa veckor än.",
     "soonBody": "Nya, återkommande och regelbundna tittare och följare visas här vecka för vecka.",
     "soonTitle": "Publik per vecka kommer snart",
-    "howCounted": "Nya: ser dina inlägg för första gången. Återkommande: har sett dem förut. Regelbundna: tittade 3 av de senaste 4 veckorna. Följare: tittare som följer dig. Endast inloggade tittare.",
     "perWeek": "Tittare per vecka",
     "followersShare": "{{pct}}% av tittarna",
     "followers": "Följare",
@@ -75,7 +74,12 @@
     "backToBuild": "Bygge"
   },
   "upload": {
-    "editVideo": "Redigera video"
+    "preview": {
+      "title": "Förhandsvisning",
+      "phone": "Telefon"
+    },
+    "editVideo": "Redigera video",
+    "postOptions": "Inläggsalternativ"
   },
   "collected": {
     "removeShown": "Ta bort {{name}} från din plånbok",
@@ -140,6 +144,8 @@
   },
   "twoFactor": {
     "turnOn": "Aktivera",
+    "stackTop": "Ett steg till",
+    "stackAccent": "Ange din appkod.",
     "wrongCode": "Den koden stämde inte. Prova den senaste i din app.",
     "signingInAs": "Loggar in som",
     "signIn": "Logga in",
@@ -288,7 +294,24 @@
     "tab": "Text"
   },
   "comic": {
-    "showAll": "Visa alla {{count}} sidor"
+    "editor": {
+      "count": "{{count}} av {{limit}} sidor",
+      "cover": "Omslag",
+      "caption": "Rubrik för denna sida",
+      "alt": "Alternativtext: vad sidan visar"
+    },
+    "showAll": "Visa alla {{count}} sidor",
+    "converted": "Visas nu som serie",
+    "unconverted": "Visas nu som karusell",
+    "convertFailed": "Kunde inte ändra layouten",
+    "toCarousel": "Visa som karusell",
+    "toComic": "Gör till serie",
+    "cards": "Tillbaka till korten",
+    "open": "Öppna komik, sida {{page}} av {{total}}",
+    "page": "Sida {{page}}",
+    "alt": "Alternativtext",
+    "pages": "Sidor",
+    "goto": "Sida {{page}}"
   },
   "comicBorder": {
     "title": "Kant",
@@ -661,6 +684,7 @@
   },
   "contentWarning": {
     "label": "Innehållsvarning",
+    "view": "Visa inlägg",
     "placeholder": "Skriv din varning här",
     "add": "Lägg till innehållsvarning",
     "remove": "Ta bort innehållsvarning",
@@ -1599,6 +1623,12 @@
   },
   "common": {
     "play": "Spela",
+    "more": "Mer",
+    "expand": "Expandera",
+    "seeAll": "Visa alla",
+    "pause": "Pausa",
+    "optional": "Valfritt",
+    "saving": "Sparar…",
     "copy": "Kopiera",
     "confirm": "Bekräfta",
     "mute": "Mun",
@@ -1728,6 +1758,7 @@
   },
   "filters": {
     "sort": "Sortera",
+    "audio": "Ljud",
     "category": "Kategori",
     "searchCategories": "Sök kategorier...",
     "noMatches": "Inga träffar",
@@ -2081,6 +2112,7 @@
     "loginDescription": "Logga in för att visa och hantera dina bokmärken.",
     "playlist": {
       "makePublic": "Offentlig spellista",
+      "saveFailed": "Ljudet har publicerats. Använd Spara på inlägget för att lägga till det i spellistan.",
       "makePublicHint": "Alla kan se den här mappen på din profil.",
       "publicBadge": "Offentlig",
       "copyLink": "Kopiera spellänken",
@@ -2097,6 +2129,7 @@
   },
   "notifications": {
     "title": "Aviseringar",
+    "drawerClose": "Stäng meddelanden",
     "markAllRead": "Markera alla som lästa",
     "groupNew": "Nytt",
     "groupToday": "Idag",
@@ -2444,6 +2477,7 @@
   },
   "auth": {
     "accountDeleted": "Det här kontot raderades. Du kan registrera dig igen som ett nytt konto.",
+    "signIn": "Logga in",
     "accountDeletedHours_one": "Det här kontot raderades. Du kan registrera dig igen med samma e-post eller telefon om ungefär {{count}} timme.",
     "accountDeletedHours_other": "Det här kontot raderades. Du kan registrera dig igen med samma e-post eller telefon om ungefär {{count}} timmar.",
     "accountDeletedDays_one": "Det här kontot raderades. Du kan registrera dig igen med samma e-post eller telefon om ungefär {{count}} dag.",
@@ -2463,6 +2497,7 @@
       "noOne": "Ingen hittades"
     },
     "reply": "Svara",
+    "searchInChat": "Sök i chatt",
     "react": "Reagera",
     "edit": "Redigera",
     "forward": "Vidarebefordra",
@@ -2508,6 +2543,10 @@
   },
   "music": {
     "listeningCount_one": "{{count}} lyssnar",
+    "searchStages": "Ljudrum",
+    "searchUpcoming": "Kommande",
+    "searchRadioStations": "Radiostationer",
+    "searchMusic": "Musik",
     "listeningCount_other": "{{count}} lyssnar",
     "all": "Alla",
     "tracks": "Spår",
@@ -2581,6 +2620,13 @@
       "members_other": "{{value}} medlemmar"
     },
     "unavailable": "Profilen är inte tillgänglig",
+    "articleShort": "Artikel",
+    "follow": "Följ",
+    "articleMinRead": "{{count}} min läsning",
+    "articleViews": "{{views}} visningar",
+    "sortBy": "Sortera efter",
+    "pinnedShort": "Fäst",
+    "repostedShort": "Reposta",
     "viewGrid": "Rutnätsvy",
     "viewList": "Listvy",
     "viewMode": "Visa",
@@ -2628,6 +2674,8 @@
     },
     "tabs": {
       "playlists": "Spellistor",
+      "images": "Bild",
+      "posts": "Inlägg",
       "dislikes": "Ogillanden",
       "likes": "Gillar",
       "articles": "Artiklar"
@@ -2796,6 +2844,11 @@
       "saved": "Profil sparad."
     },
     "tasks": {
+      "pacing": {
+        "label": "När ska man agera",
+        "now": "Omedelbart",
+        "hours": "Över {{count}} timmar"
+      },
       "privateTitle": "Agenter är i privat förhandsgranskning",
       "privateBody": "Den här funktionen är för närvarande tillgänglig för @maldoteth.",
       "title": "Ge en agent en uppgift",
@@ -3267,6 +3320,11 @@
   },
   "governance": {
     "addMedia": "Lägg till bild eller video",
+    "winner": "Vinnare",
+    "optionWinner": "Vinnare: {{option}}",
+    "optionNoWinner": "Ingen tydlig vinnare",
+    "optionTapToUndo": "Tryck på ditt svar igen för att ta tillbaka din röst",
+    "optionPickOne": "Välj ett svar",
     "badgeHoldersOnly": "Endast innehavare av badge",
     "draftSavedRetry": "Ditt utkast är sparade — tryck på Skicka för att prova igen.",
     "freeForBadgeHolders": "Gratis för innehavare av badge. Din utkast sparar sig medan du skriver.",
@@ -3856,7 +3914,57 @@
     "pendingSubmitted": "{{amount}} tokens inskickade. Bekräftelse kontrolleras fortfarande. Skicka inte igen."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Länka en token från gruppens sidhuvud (redigera, sedan Ticker) så visas varje köp i den här chatten.",
+      "unsupported": "${{symbol}} finns på en kedja eller pooltyp som köpbotten inte bevakar än. Stöds: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism och Avalanche (pooler i Uniswap v2/v3-stil).",
+      "enabled": "Publicera köpaviseringar",
+      "minUsd": "Minsta köp att publicera"
+    },
+    "automod": {
+      "saved": "Sparad",
+      "noAccess": "Bara ägaren och administratörer kan ändra de här inställningarna.",
+      "title": "Automoderering",
+      "bannedWords": "Bannade ord",
+      "bannedWordsPlaceholder": "bedrägeri\nrug pull",
+      "saveWords": "Spara ord",
+      "blockLinks": "Blockera länkar",
+      "repeats": "Blockera upprepningar",
+      "flood": "Antiflood",
+      "floodMax": "{{count}} meddelanden",
+      "bannedWord": "Meddelandet innehåller ett ord som den här gruppen inte tillåter.",
+      "links": "Länkar är inte tillåtna i den här gruppen.",
+      "repeat": "Du skickade just det. Försök säga något nytt.",
+      "floodError": "Du skickar för snabbt. Vänta {{value1}} s och försök igen.",
+      "reserved": "Den typen av meddelande kan bara komma från gruppens bottar.",
+      "saveFailed": "Kunde inte spara. Försök igen."
+    },
+    "entry": {
+      "chip": "{{amount}} för att gå med",
+      "failed": "Vi kunde inte bekräfta din betalning än. Om tokens har lämnat din plånbok, tryck på Gå med igen om en minut."
+    },
+    "holderGate": {
+      "chip": "Endast innehavare · {{amount}}+",
+      "topHolders": "Största innehavare",
+      "tab": "Hållare",
+      "cleared": "Vem som helst kan gå med igen",
+      "saved": "Innehavarregel sparad",
+      "title": "Endast innehavare",
+      "chain": "Kedja",
+      "dehubTokens": "Riftn-tokens",
+      "otherToken": "En annan token",
+      "token": "Tokenkontrakt",
+      "reading": "Läser token…",
+      "badAddress": "Det är inte en tokenadress",
+      "minimum": "Minsta innehav",
+      "save": "Spara innehavarregel",
+      "required": "Endast innehavare: din plånbok har inte tillräckligt av den här gemenskapens token för att chatta.",
+      "failed": "Kunde inte läsa ditt saldo just nu. Försök igen om en stund.",
+      "short": "Endast innehavare: du behöver {{need}}. Du har {{have}}.",
+      "saveFailed": "Kunde inte spara innehavarregeln"
+    },
     "sortTop": "Topp",
+    "inMessages": "I Meddelanden",
+    "addToMessages": "Lägg till i Meddelanden",
     "shareLink": "Dela länk",
     "pinnedMore": "Mer",
     "showFirst": "Visa först",
@@ -3923,6 +4031,11 @@
     "posts": "Inlägg",
     "chat": {
       "intervalHour": "1 timme",
+      "imageSize": "Bilden måste vara under 10MB",
+      "jumpToReply": "Hoppa till besvarat meddelande",
+      "photo": "Foto",
+      "pinsMedia": "Medier",
+      "pinsLinks": "Länkar",
       "intervalHours": "{{count}} timmar",
       "intervalMinute": "1 minut",
       "intervalMinutes": "{{count}} minuter",
@@ -3989,6 +4102,7 @@
     "showMore": "Vis mer",
     "manage": {
       "rightNotHeld": "Du har inte detta rättighet själv",
+      "tabAutoMod": "Automoderering och bottar",
       "customTitle": "Anpassad titel",
       "adminBadge": "Administratör",
       "saveChanges": "Spara ändringar",
@@ -4159,6 +4273,9 @@
     "bannedFromCommunity": "Du är avstängd från denna community",
     "newChat": {
       "newChannel": "Ny kanal",
+      "adminsOnly": "Bara administratörer publicerar i den här kanalen.",
+      "groupCreated": "Grupp skapad",
+      "channelCreated": "Kanal skapad",
       "newGroup": "Ny grupp",
       "channelName": "Kanalnamn",
       "groupName": "Gruppnamn",
@@ -6709,7 +6826,7 @@
     "triggerPhrases": "Utlösarfraser",
     "triggerPhrasesComma": "Utlösarfraser (kommaseparerade)",
     "triggerPhrasesHint": "(kommaseparerade, används med /)",
-    "triggerPhrasesPlaceholder": "dehub poster, dehub social, dehub banner",
+    "triggerPhrasesPlaceholder": "riftn poster, riftn social, riftn banner",
     "hubTriggersPlaceholder": "t.ex. landing, headline, copywriter",
     "autoActivateHint": "När användarmeddelanden innehåller en av dessa aktiveras denna skicklighet automatiskt.",
     "systemPrompt": "Systemprompt",
@@ -7220,6 +7337,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Tidsutgång för 1 minut",
+    "title": "Moderera",
     "timeout10m": "Tidsutgång för 10 minuter",
     "timeout1h": "Tidsutgång för 1 timme",
     "ban": "Bannad från dessa streamar",
@@ -8417,6 +8535,12 @@
   },
   "videoPlayer": {
     "volume": "Volym",
+    "seek": "Sök",
+    "play": "Spela",
+    "pause": "Pausa",
+    "unmute": "Slå på ljudet",
+    "mute": "Mun",
+    "restore": "Återställ",
     "processing": "Bearbetar video...",
     "processingFailed": "Videobearbetningen misslyckades",
     "retryHint": "Inget att ladda upp igen — vi behöll din fil.",
@@ -8609,6 +8733,7 @@
   },
   "converter": {
     "seoTitle": "Konverterare: importera en video till Riftn",
+    "stopped": "Stoppad",
     "seoDescription": "Klistra in en länk från YouTube, TikTok, Instagram, X och mer, och publicera den som ett Riftn-inlägg.",
     "title": "Importera en video",
     "migrateAll": "Migrera allt",
@@ -11217,6 +11342,8 @@
     },
     "textSelection": {
       "applyBox": "Använd textrutanstorlek",
+      "italic": "Kursiv",
+      "underline": "Understruken",
       "applySpacing": "Använd",
       "bold": "Fet",
       "boxHint": "Boxdimensioner är en procent av sidan innan lagertransformeringar. Användning av både dimensioner aktiverar vridning och textanpassning.",
@@ -11720,6 +11847,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Det här inlägget är live på din profil och i Följer, men det kommer inte att visas i Hemflödet. Håll fler Riftn-tokens för att låsa upp högre märken och mer daglig räckvidd i Hemflödet.",
+    "cut": "Klipp ut",
+    "copy": "Kopiera",
+    "paste": "Klistra in",
+    "selectAll": "Välj alla",
     "postCostShortfall": "Det här inlägget kostar {{amount}} tokens och du har {{held}}.",
     "paymentConfirmingDescription": "Dina tokens har överförts. Vi kommer att slutföra bekräftelsen av betalningen strax.",
     "transferIncomplete": "Tokenöverföringen slutfördes inte. Du kommer att bli tillfrågad igen före ditt nästa betalda inlägg.",
@@ -12459,6 +12590,8 @@
   },
   "dm": {
     "shareGroups": "Grupper",
+    "sendMessage": "Skicka meddelande",
+    "photo": "Foto",
     "shareKindChannel": "Kanal",
     "shareKindCommunity": "Gemenskap",
     "reportMessage": "Rapportera meddelande",
@@ -12793,7 +12926,41 @@
     "reminderLater": "Inte nu"
   },
   "copy": {
+    "studio": {
+      "draw": "Rita",
+      "cancel": "Avbryt",
+      "prev": "Föregående foto",
+      "next": "Nästa foto",
+      "done": "Klar",
+      "typeHere": "Skriv här",
+      "straighten": "Räta upp",
+      "resetDial": "Återställ",
+      "stickers": "Klistermärken",
+      "deleteLayer": "Radera",
+      "undo": "Ångra",
+      "mention": "Omnämnande",
+      "textBg": "Bakgrund",
+      "layerHint": "Dra ord och klistermärken för att flytta dem. Tryck två gånger för att ändra orden."
+    },
+    "peoplesearch": {
+      "label": "Personer",
+      "none": "Inga personer hittades"
+    },
     "9db7b5ba03bb": "Flyttade tillbaka till förfrågningar",
+    "d4b1ea5708dd": "Översikt",
+    "ce5655253a4c": "Logga in med Riftn",
+    "caac88c81c38": "Redan på ditt språk",
+    "4b3c1e0a7d21": "Spela ljudanteckning",
+    "3ac575dcce24": "Ladda ner bild",
+    "7a4ebea4b617": "Paus {{value1}}",
+    "f2598220db3e": "Spela {{value1}}",
+    "removeTickerCard": "Ta bort tickerkort",
+    "fea4b5ceffa8": "Låt",
+    "4bf9a522a0de": "Videoljud",
+    "5405fb40dded": "Endast låt",
+    "0f8fed0dc99b": "Endast video",
+    "e51c5f7d0545": "Profiluppdatering misslyckades",
+    "5c2e8a1f0b74": "Ljudanteckningar",
     "bb2be752e079": "Kunde inte ändra statusen",
     "ae6a0ffbe609": "Markerad som I kö",
     "ad389aa4c08e": "Varför:",
@@ -15213,7 +15380,7 @@
     "546ebb8eb993": "Filtre",
     "b40b3713b43d": "Öppna meny",
     "99af6606ff9d": "Meny",
-    "8ee0cba52fcd": "dehub hem",
+    "8ee0cba52fcd": "Riftn hem",
     "d696a35bdd18": "Profil",
     "3c7e8ac23a6f": "Begär om omprövning",
     "ebfe8c93e18f": "Vad tror du som saknades? Kontext om innehållet hjälper mer än något annat.",
@@ -18388,6 +18555,11 @@
     "6e71ae3669b1": "Sparat resultat inte tillgängligt"
   },
   "articles": {
+    "format": {
+      "image": "Lägg till bilder",
+      "bold": "Fetstil",
+      "italic": "Kursiv stil"
+    },
     "cardLabel": "Artikel · {{count}} min läsning",
     "readTitle": "Läs \"{{title}}\"",
     "read": "Läs artikel",
@@ -18996,6 +19168,7 @@
   },
   "chatTabs": {
     "addToTab": "Lägg till i flik",
+    "saveFailed": "Kunde inte spara dina flikar, försök igen",
     "newWith": "Ny flik…",
     "hide": "Dölj flik",
     "edit": "Redigera flikar",
@@ -19051,6 +19224,9 @@
     "neverLink": "Riftn-teamet kommer aldrig att skicka dig en länk i DM för att fixa din profil eller plånbok. Öppna inga länkar, anslut inte din plånbok och signera ingenting. Blockera och anmäl det här kontot."
   },
   "post": {
+    "media": {
+      "editVideo": "Redigera video"
+    },
     "destruct": {
       "offBody": "Inlägget ligger kvar.",
       "onBody": "Inlägget raderas automatiskt {{value1}} efter att det publicerats."
@@ -19058,6 +19234,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Låst · {{price}}",
+    "sheetPaying": "Betalar",
+    "sheetConfirming": "Bekräftar",
     "lockVideo": "Lås video",
     "lockPhoto": "Lås foto",
     "lockCustom": "Övrigt",
@@ -19075,5 +19253,155 @@
     "notInterestedHint": "Du ser färre inlägg från dessa personer. De får aldrig veta det.",
     "notInterestedEmpty": "Ingen här än.",
     "showAgain": "Visa igen"
+  },
+  "liveChat": {
+    "reply": "Svara"
+  },
+  "chatHold": {
+    "link": "Länk",
+    "unpin": "Lossa",
+    "report": "Rapportera"
+  },
+  "liveClips": {
+    "button": "Klipp det här ögonblicket",
+    "failed": "Det här klippet kunde inte skapas.",
+    "title": "Klipp",
+    "posted": "Klipp publicerat på Shorts",
+    "linkCopied": "Länk kopierad",
+    "copyFailed": "Det gick inte att kopiera länken",
+    "starting": "Startar ditt klipp…",
+    "capturing": "Hämtar den senaste minuten av sändningen…",
+    "rendering": "Klipper ditt klipp. Det kan ta några minuter…",
+    "length": "{{seconds}} s klipp",
+    "titlePlaceholder": "Ge ditt klipp en titel",
+    "titleLabel": "Klippets titel",
+    "make": "Skapa klipp",
+    "postToShorts": "Publicera på Shorts",
+    "postedBody": "Ditt klipp finns på Shorts. Dela det så att fler hittar sändningen.",
+    "copyLink": "Kopiera länk",
+    "highlightTitle": "Höjdpunkt",
+    "post": "Inlägg",
+    "review": "Granska",
+    "dismiss": "Avvisa",
+    "browseShorts": "Bläddra bland Shorts"
+  },
+  "spotify": {
+    "seek": "Sök",
+    "pause": "Pausa",
+    "play": "Spela",
+    "backInPost": "Spela här i stället",
+    "popOut": "Lossa",
+    "openInSpotify": "Öppna i Spotify",
+    "tapToStart": "Tryck på spela i Spotify-spelaren",
+    "inCorner": "Spelas i hörnet",
+    "playingNow": "Spelar nu",
+    "loading": "Laddar…",
+    "paused": "Pausad",
+    "preview": "Förhandsvisning",
+    "stopAndClose": "Stanna och stäng"
+  },
+  "msgMenu": {
+    "edited": "redigerad",
+    "today": "Idag"
+  },
+  "fullscreenChat": {
+    "today": "Idag"
+  },
+  "anyCoin": {
+    "copied": "Kopierat",
+    "back": "Tillbaka",
+    "sendTitle": "Skicka {{symbol}}"
+  },
+  "coinPay": {
+    "title": "Inte tillräckligt med tokens",
+    "best": "Bäst",
+    "unknownBalance": "Saldo otillgängligt",
+    "confirmInWallet": "Bekräfta i din plånbok…"
+  },
+  "feedFilters": {
+    "count": "{{count}} filter på",
+    "show": "Visa filter",
+    "collapse": "Dölj filter",
+    "savePreset": "Spara som förval",
+    "clearAll": "Rensa alla filter",
+    "remove": "Ta bort {{label}}",
+    "presetName": "Namn på förval",
+    "save": "Spara",
+    "clearAllShort": "Rensa alla",
+    "updatePreset": "Byt namn på förval",
+    "myPresets": "Mina förval",
+    "done": "Klar",
+    "edit": "Redigera",
+    "deletePreset": "Radera {{name}}",
+    "saveCurrent": "+ Spara nuvarande",
+    "groupType": "Typ",
+    "groupTag": "Tagg",
+    "groupDate": "Datum",
+    "groupSort": "Sortera",
+    "groupAccess": "Åtkomst"
+  },
+  "costream": {
+    "cancelRequest": "Avbryt begäran",
+    "you": "Du",
+    "muteMe": "Stäng av mikrofonen",
+    "unmuteMe": "Slå på mikrofonen",
+    "cameraOff": "Stäng av kameran",
+    "cameraOn": "Aktivera kameran",
+    "leaveScreen": "Lämna",
+    "cancel": "Avbryt",
+    "linkCopied": "Inbjudningslänk kopierad",
+    "join": "Gå med",
+    "decline": "Avböj",
+    "title": "Gäster",
+    "copyLink": "Kopiera inbjudningslänk",
+    "invite": "Inbjud",
+    "unmute": "Slå på ljudet",
+    "mute": "Mun",
+    "remove": "Ta bort",
+    "notNow": "Inte nu",
+    "home": "Gå till Riftn",
+    "liveNow": "Live nu",
+    "signInToJoin": "Anslut för att gå med"
+  },
+  "search": {
+    "close": "Stäng sökning",
+    "open": "Sök"
+  },
+  "articleTile": {
+    "title": "Artikelrutor",
+    "cover": "Omslag",
+    "dropcap": "Anfang",
+    "saveFailed": "Kunde inte spara. Försök igen."
+  },
+  "profileImage": {
+    "coverSaved": "Banner uppdaterad",
+    "avatar": "Profilbild",
+    "copied": "Bild kopierad",
+    "copyFailed": "Kunde inte kopiera det här bilden",
+    "change": "Ändra",
+    "paste": "Klistra in",
+    "copy": "Kopiera",
+    "delete": "Radera"
+  },
+  "wideVideo": {
+    "translatedFrom": "Översatt från {{lang}}",
+    "translate": "Översätt",
+    "comments": "Kommentarer",
+    "noComments": "Inga kommentarer ännu"
+  },
+  "lyricSongs": {
+    "label": "Låttext",
+    "allow": "Tillåt andra att skapa och publicera AI-låtar med de här orden och ange dig som upphovsperson.",
+    "unavailable": "Den här låttexten är inte längre tillgänglig.",
+    "credit": "Låttext av @{{author}}"
+  },
+  "liveTiming": {
+    "startNow": "Börja nu"
+  },
+  "linkTv": {
+    "openApp": "Öppna Riftn",
+    "title": "Logga in på en TV",
+    "signIn": "Logga in",
+    "doneTitle": "Din TV är inloggad"
   }
 }

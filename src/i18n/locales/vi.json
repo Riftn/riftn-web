@@ -75,7 +75,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "Sửa video"
+    "preview": {
+      "title": "Xem trước",
+      "phone": "Điện thoại"
+    },
+    "editVideo": "Sửa video",
+    "postOptions": "Tùy chọn bài đăng"
   },
   "collected": {
     "removeShown": "Gỡ {{name}} khỏi ví của bạn",
@@ -155,6 +160,8 @@
   },
   "twoFactor": {
     "turnOn": "Bật",
+    "stackTop": "Thêm một bước nữa",
+    "stackAccent": "Nhập mã ứng dụng của bạn.",
     "wrongCode": "Mã đó không khớp. Hãy thử mã mới nhất trong ứng dụng của bạn.",
     "signingInAs": "Đang đăng nhập với tư cách",
     "signIn": "Đăng nhập",
@@ -305,7 +312,26 @@
     "tab": "Văn bản"
   },
   "comic": {
-    "showAll": "Hiện tất cả {{count}} trang"
+    "editor": {
+      "count": "{{count}}/{{limit}} trang",
+      "cover": "Ảnh bìa",
+      "caption": "Chú thích cho trang này",
+      "alt": "Văn bản thay thế: trang hiển thị gì"
+    },
+    "showAll": "Hiện tất cả {{count}} trang",
+    "converted": "Đang hiển thị dạng truyện tranh",
+    "unconverted": "Đang hiển thị dạng băng chuyền",
+    "convertFailed": "Không thể đổi bố cục",
+    "toCarousel": "Hiển thị dạng băng chuyền",
+    "toComic": "Chuyển thành truyện tranh",
+    "title": "Truyện tranh",
+    "cards": "Quay lại dạng thẻ",
+    "open": "Mở truyện tranh, trang {{page}}/{{total}}",
+    "page": "Trang {{page}}",
+    "alt": "Văn bản thay thế",
+    "pages": "Trang",
+    "goto": "Trang {{page}}",
+    "tab": "Truyện tranh"
   },
   "comicBorder": {
     "title": "Viền",
@@ -678,6 +704,7 @@
   },
   "contentWarning": {
     "label": "Cảnh báo nội dung",
+    "view": "Xem bài đăng",
     "placeholder": "Viết cảnh báo của bạn ở đây",
     "add": "Thêm cảnh báo nội dung",
     "remove": "Xóa cảnh báo nội dung",
@@ -1615,6 +1642,11 @@
   },
   "common": {
     "play": "Phát",
+    "more": "Thêm",
+    "expand": "Mở rộng",
+    "seeAll": "Xem tất cả",
+    "pause": "Tạm dừng",
+    "saving": "Đang lưu…",
     "copy": "Sao chép",
     "confirm": "Xác nhận",
     "mute": "Tắt tiếng",
@@ -1745,6 +1777,7 @@
   },
   "filters": {
     "sort": "Sắp xếp",
+    "audio": "Âm thanh",
     "category": "Danh mục",
     "searchCategories": "Tìm danh mục...",
     "noMatches": "Không có kết quả phù hợp",
@@ -2114,6 +2147,7 @@
   },
   "notifications": {
     "title": "Thông báo",
+    "drawerClose": "Đóng thông báo",
     "markAllRead": "Đánh dấu đã đọc tất cả",
     "groupNew": "Mới",
     "groupToday": "Hôm nay",
@@ -2461,6 +2495,7 @@
   },
   "auth": {
     "accountDeleted": "Tài khoản này đã bị xóa. Bạn có thể đăng ký lại như một tài khoản mới.",
+    "signIn": "Đăng nhập",
     "accountDeletedHours_one": "Tài khoản này đã bị xóa. Bạn có thể đăng ký lại bằng cùng email hoặc số điện thoại sau khoảng {{count}} giờ.",
     "accountDeletedHours_other": "Tài khoản này đã bị xóa. Bạn có thể đăng ký lại bằng cùng email hoặc số điện thoại sau khoảng {{count}} giờ.",
     "accountDeletedDays_one": "Tài khoản này đã bị xóa. Bạn có thể đăng ký lại bằng cùng email hoặc số điện thoại sau khoảng {{count}} ngày.",
@@ -2480,6 +2515,7 @@
       "noOne": "Không tìm thấy ai"
     },
     "reply": "Trả lời",
+    "searchInChat": "Tìm kiếm trong trò chuyện",
     "react": "Bày tỏ cảm xúc",
     "edit": "Chỉnh sửa",
     "forward": "Chuyển tiếp",
@@ -2525,6 +2561,11 @@
   },
   "music": {
     "listeningCount_one": "{{count}} đang nghe",
+    "searchStages": "Phòng âm thanh",
+    "searchUpcoming": "Sắp tới",
+    "searchRadioStations": "Đài phát thanh",
+    "searchRadio": "Vô tuyến",
+    "searchMusic": "Âm nhạc",
     "listeningCount_other": "{{count}} đang nghe",
     "all": "Tất cả",
     "tracks": "Bài hát",
@@ -2598,6 +2639,13 @@
       "members_other": "{{value}} thành viên"
     },
     "unavailable": "Hồ sơ không khả dụng",
+    "articleShort": "Bài viết",
+    "follow": "Theo dõi",
+    "articleMinRead": "Đọc {{count}} phút",
+    "articleViews": "{{views}} lượt xem",
+    "sortBy": "Sắp xếp theo",
+    "pinnedShort": "Đã ghim",
+    "repostedShort": "Đăng lại",
     "viewGrid": "Chế độ xem lưới",
     "viewList": "Chế độ xem danh sách",
     "viewMode": "Xem",
@@ -2645,6 +2693,9 @@
     },
     "tabs": {
       "playlists": "Danh sách phát",
+      "live": "Trực tiếp",
+      "images": "Hình ảnh",
+      "posts": "Đăng",
       "dislikes": "Không thích",
       "likes": "Lượt thích",
       "articles": "Bài viết"
@@ -2813,6 +2864,11 @@
       "saved": "Đã lưu hồ sơ."
     },
     "tasks": {
+      "pacing": {
+        "label": "Khi nào nên hành động",
+        "now": "Ngay lập tức",
+        "hours": "Hơn {{count}} giờ"
+      },
       "privateTitle": "Nhân viên chăm sóc khách hàng đang ở chế độ xem trước riêng tư",
       "privateBody": "Tính năng này hiện có sẵn cho @maldoteth.",
       "title": "Giao nhiệm vụ cho nhân viên chăm sóc khách hàng",
@@ -3284,6 +3340,11 @@
   },
   "governance": {
     "addMedia": "Thêm hình ảnh hoặc video",
+    "winner": "Người chiến thắng",
+    "optionWinner": "Chiến thắng: {{option}}",
+    "optionNoWinner": "Không có lựa chọn thắng rõ ràng",
+    "optionTapToUndo": "Chạm lại câu trả lời để rút lại phiếu",
+    "optionPickOne": "Chọn một câu trả lời",
     "badgeHoldersOnly": "Chỉ người có badge",
     "draftSavedRetry": "Bài nháp của bạn đã được lưu — nhấn Gửi để thử lại.",
     "freeForBadgeHolders": "Miễn phí cho người có badge. Bài nháp của bạn sẽ được lưu khi bạn gõ.",
@@ -3871,7 +3932,57 @@
     "pendingSubmitted": "{{amount}} token đã được gửi. Việc xác nhận vẫn đang được kiểm tra. Vui lòng không gửi lại."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Liên kết một token từ phần đầu nhóm (sửa, rồi Ticker) và mọi lệnh mua sẽ hiện trong cuộc trò chuyện này.",
+      "unsupported": "${{symbol}} nằm trên chuỗi hoặc loại pool mà bot mua chưa theo dõi. Hỗ trợ: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism và Avalanche (pool kiểu Uniswap v2/v3).",
+      "enabled": "Đăng thông báo mua",
+      "minUsd": "Lệnh mua nhỏ nhất được đăng"
+    },
+    "automod": {
+      "saved": "Đã lưu",
+      "noAccess": "Chỉ chủ sở hữu và quản trị viên mới đổi được các cài đặt này.",
+      "title": "Tự động kiểm duyệt",
+      "bannedWords": "Từ khóa bị cấm",
+      "bannedWordsPlaceholder": "lừa đảo\nrug pull",
+      "saveWords": "Lưu từ",
+      "blockLinks": "Chặn liên kết",
+      "repeats": "Chặn lặp lại",
+      "flood": "Chống spam",
+      "floodMax": "Tin nhắn của {{count}}",
+      "bannedWord": "Tin nhắn đó có từ mà nhóm này không cho phép.",
+      "links": "Nhóm này không cho phép liên kết.",
+      "repeat": "Bạn vừa gửi nội dung đó. Hãy thử nói điều gì mới.",
+      "floodError": "Bạn gửi quá nhanh. Chờ {{value1}} giây rồi thử lại.",
+      "reserved": "Loại tin nhắn đó chỉ có thể đến từ bot của nhóm.",
+      "saveFailed": "Không lưu được. Hãy thử lại."
+    },
+    "entry": {
+      "chip": "{{amount}} để tham gia",
+      "failed": "Chúng tôi chưa xác nhận được thanh toán của bạn. Nếu token đã rời ví, hãy chạm Tham gia lại sau một phút."
+    },
+    "holderGate": {
+      "chip": "Chỉ holder · {{amount}}+",
+      "topHolders": "Holder hàng đầu",
+      "tab": "Chủ sở hữu",
+      "cleared": "Ai cũng có thể tham gia lại",
+      "saved": "Đã lưu quy tắc holder",
+      "title": "Chỉ dành cho holder",
+      "chain": "Chuỗi",
+      "dehubTokens": "Token Riftn",
+      "otherToken": "Token khác",
+      "token": "Hợp đồng token",
+      "reading": "Đang đọc token…",
+      "badAddress": "Đó không phải địa chỉ token",
+      "minimum": "Mức nắm giữ tối thiểu",
+      "save": "Lưu quy tắc holder",
+      "required": "Chỉ dành cho holder: ví của bạn không có đủ token của cộng đồng này để trò chuyện.",
+      "failed": "Hiện không đọc được số dư của bạn. Hãy thử lại sau giây lát.",
+      "short": "Chỉ dành cho holder: bạn cần {{need}}. Bạn đang có {{have}}.",
+      "saveFailed": "Không lưu được quy tắc holder"
+    },
     "sortTop": "Hàng đầu",
+    "inMessages": "Trong Tin nhắn",
+    "addToMessages": "Thêm vào Tin nhắn",
     "shareLink": "Chia sẻ liên kết",
     "pinnedMore": "Thêm",
     "showFirst": "Hiển thị đầu tiên",
@@ -3937,6 +4048,12 @@
     "posts": "Bài viết",
     "chat": {
       "intervalHour": "1 giờ",
+      "imageSize": "Hình ảnh phải nhỏ hơn 10MB",
+      "jumpToReply": "Đến tin nhắn được trả lời",
+      "photo": "Ảnh",
+      "pinsText": "Văn bản",
+      "pinsMedia": "Phương tiện",
+      "pinsLinks": "Liên kết",
       "intervalHours": "{{count}} giờ",
       "intervalMinute": "1 phút",
       "intervalMinutes": "{{count}} phút",
@@ -4003,6 +4120,7 @@
     "showMore": "Xem thêm",
     "manage": {
       "rightNotHeld": "Bạn không có quyền này cho chính mình",
+      "tabAutoMod": "Tự động kiểm duyệt & bot",
       "customTitle": "Tiêu đề tùy chỉnh",
       "adminBadge": "Quản trị viên",
       "saveChanges": "Lưu thay đổi",
@@ -4173,6 +4291,9 @@
     "bannedFromCommunity": "Bạn bị cấm khỏi cộng đồng này",
     "newChat": {
       "newChannel": "Kênh mới",
+      "adminsOnly": "Chỉ quản trị viên đăng trong kênh này.",
+      "groupCreated": "Đã tạo nhóm",
+      "channelCreated": "Đã tạo kênh",
       "newGroup": "Nhóm mới",
       "channelName": "Tên kênh",
       "groupName": "Tên nhóm",
@@ -6719,7 +6840,7 @@
     "triggerPhrases": "Cụm từ kích hoạt",
     "triggerPhrasesComma": "Cụm từ kích hoạt (cách nhau bằng dấu phẩy)",
     "triggerPhrasesHint": "(cách nhau bằng dấu phẩy, sử dụng với /)",
-    "triggerPhrasesPlaceholder": "dehub poster, dehub social, dehub banner",
+    "triggerPhrasesPlaceholder": "riftn poster, riftn social, riftn banner",
     "hubTriggersPlaceholder": "ví dụ: landing, headline, copywriter",
     "autoActivateHint": "Khi tin nhắn của người dùng chứa một trong những cụm từ này, kỹ năng này sẽ tự động kích hoạt.",
     "systemPrompt": "Lời nhắc hệ thống",
@@ -6870,7 +6991,6 @@
     "quantity": "Số lượng (bạn đang nắm giữ {{n}})",
     "lasts": "Thời hạn",
     "days": "{{n}} ngày",
-    "dehubFee": "Phí giao dịch ({{pct}}%)",
     "creatorRoyalty": "Tiền thưởng cho người tạo",
     "youGet": "Bạn nhận được",
     "holderGets": "Người sở hữu nhận được",
@@ -7226,6 +7346,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Thời gian chờ 1 phút",
+    "title": "Quản lý",
     "timeout10m": "Thời gian chờ 10 phút",
     "timeout1h": "Thời gian chờ 1 giờ",
     "ban": "Cấm khỏi các stream này",
@@ -7707,6 +7828,7 @@
   },
   "live": {
     "chatJoined": "đã tham gia",
+    "liveBadge": "TRỰC TIẾP",
     "chatSentGift": "đã gửi",
     "shop": "Mua sắm",
     "shopThisStream": "Mua luồng này",
@@ -8421,6 +8543,12 @@
   },
   "videoPlayer": {
     "volume": "Âm lượng",
+    "seek": "Tìm kiếm",
+    "play": "Phát",
+    "pause": "Tạm dừng",
+    "unmute": "Bật tiếng",
+    "mute": "Tắt tiếng",
+    "restore": "Khôi phục",
     "processing": "Đang xử lý video…",
     "processingFailed": "Xử lý video không thành công",
     "retryHint": "Không có gì để tải lên lại — chúng tôi đã giữ tệp của bạn.",
@@ -8613,6 +8741,7 @@
   },
   "converter": {
     "seoTitle": "Converter: nhập video vào Riftn",
+    "stopped": "Đã dừng",
     "seoDescription": "Dán một liên kết từ YouTube, TikTok, Instagram, X và nhiều nền tảng khác, và xuất bản nó dưới dạng bài đăng Riftn.",
     "title": "Nhập video",
     "migrateAll": "Di chuyển tất cả",
@@ -11194,6 +11323,8 @@
     },
     "textSelection": {
       "applyBox": "Áp dụng kích thước hộp văn bản",
+      "italic": "Nghiêng",
+      "underline": "Gạch dưới",
       "applySpacing": "Áp dụng",
       "bold": "Đậm",
       "boxHint": "Kích thước hộp là tỷ lệ phần trăm của trang trước khi lớp biến đổi. Áp dụng cả hai kích thước sẽ bật tính năng bọc và khớp văn bản.",
@@ -11768,6 +11899,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Bài đăng này hiển thị trực tiếp trên hồ sơ của bạn và trong phần Đang theo dõi, nhưng sẽ không xuất hiện trên nguồn cấp dữ liệu Trang chủ. Giữ nhiều token Riftn hơn để mở khóa các huy hiệu cao hơn và phạm vi tiếp cận nguồn cấp dữ liệu Trang chủ hàng ngày nhiều hơn.",
+    "cut": "Cắt",
+    "copy": "Sao chép",
+    "paste": "Dán",
+    "selectAll": "Chọn tất cả",
     "postCostShortfall": "Bài đăng này có giá {{amount}} token và bạn có {{held}}.",
     "paymentConfirmingDescription": "Token của bạn đã được chuyển. Chúng tôi sẽ hoàn tất xác nhận thanh toán ngay.",
     "transferIncomplete": "Việc chuyển token đã không hoàn tất. Bạn sẽ được hỏi lại trước bài đăng trả phí tiếp theo của mình.",
@@ -12506,6 +12641,8 @@
   },
   "dm": {
     "shareGroups": "Nhóm",
+    "sendMessage": "Gửi tin nhắn",
+    "photo": "Ảnh",
     "shareKindChannel": "Kênh",
     "shareKindCommunity": "Cộng đồng",
     "reportMessage": "Báo cáo tin nhắn",
@@ -12833,7 +12970,43 @@
     "reminderLater": "Không bây giờ"
   },
   "copy": {
+    "studio": {
+      "draw": "Vẽ",
+      "cancel": "Hủy",
+      "prev": "Ảnh trước",
+      "next": "Ảnh tiếp theo",
+      "done": "Hoàn tất",
+      "original": "Bản gốc",
+      "typeHere": "Nhập tại đây",
+      "straighten": "Làm thẳng",
+      "resetDial": "Đặt lại",
+      "text": "Văn bản",
+      "stickers": "Nhãn dán",
+      "deleteLayer": "Xóa",
+      "undo": "Hoàn tác",
+      "mention": "Nhắc đến",
+      "textBg": "Nền",
+      "layerHint": "Kéo chữ và nhãn dán để di chuyển. Chạm hai lần để đổi chữ."
+    },
+    "peoplesearch": {
+      "label": "Mọi người",
+      "none": "Không tìm thấy người nào"
+    },
     "9db7b5ba03bb": "Đã chuyển lại về Yêu cầu",
+    "d4b1ea5708dd": "Tổng quan",
+    "ce5655253a4c": "Đăng nhập bằng Riftn",
+    "caac88c81c38": "Đã có trong ngôn ngữ của bạn",
+    "4b3c1e0a7d21": "Bắt đầu ghi âm",
+    "3ac575dcce24": "Tải ảnh xuống",
+    "7a4ebea4b617": "Tạm dừng {{value1}}",
+    "f2598220db3e": "Chơi {{value1}}",
+    "fea4b5ceffa8": "Bài hát",
+    "4bf9a522a0de": "Âm thanh video",
+    "5405fb40dded": "Chỉ bài hát",
+    "dce6eb4447ef": "Kết hợp",
+    "0f8fed0dc99b": "Chỉ video",
+    "e51c5f7d0545": "Cập nhật hồ sơ thất bại",
+    "5c2e8a1f0b74": "Ghi Lời Nói Voice",
     "bb2be752e079": "Không thể thay đổi trạng thái",
     "ae6a0ffbe609": "Đã đánh dấu Đã xếp hàng",
     "ad389aa4c08e": "Lý do:",
@@ -12968,7 +13141,6 @@
     "0dbd749f0550": "Có thể mất một phút",
     "0dc906eaa41d": "{{value1}} phút trước",
     "0ddb74a93b79": "{{value1}}…",
-    "0e2e8a51b829": "1:1 · Câu đăng trên Instagram",
     "0ea3027cdb14": "Số tiền phải nằm trong khoảng {{value1}} và {{value2}} token",
     "0eb34f866630": "AT Protocol (mạng lưới Bluesky)",
     "0ef9806c5055": "Không thể hủy theo dõi. Vui lòng thử lại.",
@@ -14256,7 +14428,6 @@
     "d5047f2d13d2": "Ví không thay đổi mạng lưới. Kết nối lại và thử lại.",
     "d52b98d76669": "Không thể đọc số dư của bạn ngay bây giờ.",
     "d5417f1eb0a5": "Ngôn ngữ: {{value1}}",
-    "d5a1ad0d32bd": "9:16 · Câu chuyện trên Instagram",
     "d5b06872b556": "Tiêu đề là bắt buộc",
     "d5ba1f3887fa": "Mô hình video trực tiếp mở nguồn",
     "d5ddf917d361": "Lịch phát trực tiếp đã được lên lịch cho {{value1}}",
@@ -15236,7 +15407,7 @@
     "546ebb8eb993": "Bộ lọc",
     "b40b3713b43d": "Mở menu",
     "99af6606ff9d": "Bảng thực đơn",
-    "8ee0cba52fcd": "Trang chủ dehub",
+    "8ee0cba52fcd": "Trang chủ Riftn",
     "d696a35bdd18": "Hồ sơ",
     "3c7e8ac23a6f": "Khiếu nại quyết định này",
     "ebfe8c93e18f": "Bạn nghĩ điều gì đã bị bỏ lỡ? Bối cảnh về nội dung giúp ích nhiều hơn bất cứ điều gì khác.",
@@ -17355,7 +17526,6 @@
     "ecd986094baf": "Hungary",
     "754787c2f88c": "Bulgaria",
     "e2922f6751d4": "Croatia",
-    "4a9fd15a895c": "Slovakia",
     "98f96a4d8578": "Riftn được đào tạo mô hình",
     "6157bb4bd99f": "Nhanh và miễn phí",
     "af4707aebdfa": "Tốt nhất lý lẽ $$",
@@ -18397,6 +18567,11 @@
     "6e71ae3669b1": "Đầu ra đã lưu không khả dụng"
   },
   "articles": {
+    "format": {
+      "image": "Thêm hình ảnh",
+      "bold": "Đậm",
+      "italic": "Nghiêng"
+    },
     "cardLabel": "Bài viết · {{count}} phút đọc",
     "readTitle": "Đọc \"{{title}}\"",
     "read": "Đọc bài viết",
@@ -19005,6 +19180,7 @@
   },
   "chatTabs": {
     "addToTab": "Thêm vào thẻ",
+    "saveFailed": "Không lưu được thẻ, hãy thử lại",
     "newWith": "Thẻ mới…",
     "hide": "Ẩn thẻ",
     "edit": "Sửa thẻ",
@@ -19060,6 +19236,9 @@
     "neverLink": "Đội ngũ Riftn sẽ không bao giờ nhắn tin cho bạn một liên kết để sửa hồ sơ hoặc ví. Đừng mở liên kết, kết nối ví hay ký bất cứ thứ gì. Hãy chặn và báo cáo tài khoản này."
   },
   "post": {
+    "media": {
+      "editVideo": "Sửa video"
+    },
     "destruct": {
       "offBody": "Bài đăng vẫn được giữ.",
       "onBody": "Bài đăng tự xóa {{value1}} sau khi được đăng."
@@ -19067,6 +19246,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Đã khóa · {{price}}",
+    "sheetPaying": "Trả cho",
+    "sheetConfirming": "Đang xác nhận",
     "lockVideo": "Khóa video",
     "lockPhoto": "Khóa ảnh",
     "lockCustom": "Khác",
@@ -19084,5 +19265,153 @@
     "notInterestedHint": "Bạn sẽ thấy ít bài đăng hơn từ những người này. Họ không bao giờ được thông báo.",
     "notInterestedEmpty": "Chưa có ai ở đây.",
     "showAgain": "Hiển thị lại"
+  },
+  "liveChat": {
+    "reply": "Trả lời"
+  },
+  "chatHold": {
+    "link": "Liên kết",
+    "unpin": "Bỏ ghim",
+    "report": "Báo cáo"
+  },
+  "liveClips": {
+    "button": "Cắt clip khoảnh khắc này",
+    "failed": "Không thể tạo clip này.",
+    "posted": "Đã đăng clip lên Shorts",
+    "linkCopied": "Link đã sao chép",
+    "copyFailed": "Không thể sao chép liên kết",
+    "starting": "Đang bắt đầu clip của bạn…",
+    "capturing": "Đang lấy phút cuối của buổi phát…",
+    "rendering": "Đang cắt clip của bạn. Việc này có thể mất vài phút…",
+    "length": "Clip {{seconds}} giây",
+    "titlePlaceholder": "Đặt tiêu đề cho clip của bạn",
+    "titleLabel": "Tiêu đề clip",
+    "make": "Tạo clip",
+    "postToShorts": "Đăng lên Shorts",
+    "postedBody": "Clip của bạn đã có trên Shorts. Hãy chia sẻ để nhiều người tìm thấy buổi phát hơn.",
+    "copyLink": "Sao chép liên kết",
+    "highlightTitle": "Điểm nổi bật",
+    "post": "Đăng",
+    "review": "Đánh giá",
+    "dismiss": "Bỏ qua",
+    "browseShorts": "Xem Shorts"
+  },
+  "spotify": {
+    "seek": "Tìm kiếm",
+    "pause": "Tạm dừng",
+    "play": "Phát",
+    "backInPost": "Phát tại đây",
+    "popOut": "Tách cửa sổ",
+    "openInSpotify": "Mở trong Spotify",
+    "tapToStart": "Chạm phát trong trình phát Spotify",
+    "inCorner": "Đang phát ở góc màn hình",
+    "playingNow": "Đang phát",
+    "loading": "Đang tải...",
+    "paused": "Dừng lại",
+    "preview": "Xem trước",
+    "stopAndClose": "Dừng và đóng"
+  },
+  "msgMenu": {
+    "edited": "đã chỉnh sửa",
+    "today": "Hôm nay"
+  },
+  "fullscreenChat": {
+    "today": "Hôm nay"
+  },
+  "anyCoin": {
+    "copied": "Đã sao chép",
+    "back": "Quay lại",
+    "sendTitle": "Gửi {{symbol}}"
+  },
+  "coinPay": {
+    "title": "Không đủ token",
+    "best": "Trân trọng",
+    "unknownBalance": "Số dư không khả dụng",
+    "confirmInWallet": "Xác nhận trong ví của bạn…"
+  },
+  "feedFilters": {
+    "count": "Đang bật {{count}} bộ lọc",
+    "show": "Hiện bộ lọc",
+    "collapse": "Ẩn bộ lọc",
+    "savePreset": "Lưu làm mẫu đặt sẵn",
+    "clearAll": "Xóa tất cả bộ lọc",
+    "remove": "Xóa {{label}}",
+    "presetName": "Tên mẫu đặt sẵn",
+    "save": "Lưu",
+    "clearAllShort": "Xoá tất cả",
+    "updatePreset": "Đổi tên mẫu đặt sẵn",
+    "myPresets": "Mẫu đặt sẵn của tôi",
+    "done": "Hoàn thành",
+    "edit": "Chỉnh sửa",
+    "deletePreset": "Xóa {{name}}",
+    "saveCurrent": "+ Lưu hiện tại",
+    "groupType": "Loại",
+    "groupTag": "Thẻ",
+    "groupDate": "Ngày",
+    "groupSort": "Sắp xếp",
+    "groupAccess": "Quyền truy cập"
+  },
+  "costream": {
+    "cancelRequest": "Hủy yêu cầu",
+    "you": "Bạn",
+    "muteMe": "Tắt microphone",
+    "unmuteMe": "Bật lại microphone",
+    "cameraOff": "Tắt camera",
+    "cameraOn": "Mở camera",
+    "leaveScreen": "Rời khỏi",
+    "cancel": "Hủy",
+    "battleMinutes": "{{count}} phút",
+    "linkCopied": "Đã sao chép liên kết mời",
+    "join": "Tham gia",
+    "decline": "Từ chối",
+    "title": "Khách",
+    "copyLink": "Sao chép liên kết mời",
+    "invite": "Mời người dùng",
+    "unmute": "Bật tiếng",
+    "mute": "Tắt tiếng",
+    "remove": "Xóa",
+    "notNow": "Để sau",
+    "home": "Đi đến Riftn",
+    "liveNow": "Đang phát trực tiếp",
+    "signInToJoin": "Kết nối để tham gia"
+  },
+  "search": {
+    "close": "Đóng tìm kiếm",
+    "open": "Tìm kiếm"
+  },
+  "articleTile": {
+    "title": "Ô bài viết",
+    "cover": "Ảnh bìa",
+    "dropcap": "Chữ hoa đầu đoạn",
+    "saveFailed": "Không lưu được. Hãy thử lại."
+  },
+  "profileImage": {
+    "coverSaved": "Đã cập nhật banner",
+    "avatar": "Ảnh đại diện",
+    "cover": "Biểu ngữ",
+    "copied": "Đã sao chép ảnh vào clipboard",
+    "copyFailed": "Không thể sao chép ảnh đó.",
+    "change": "Thay đổi",
+    "paste": "Dán",
+    "copy": "Sao chép",
+    "delete": "Xóa"
+  },
+  "wideVideo": {
+    "translatedFrom": "Được dịch từ {{lang}}",
+    "translate": "Dịch",
+    "comments": "Bình luận",
+    "noComments": "Chưa có bình luận nào"
+  },
+  "lyricSongs": {
+    "label": "Lời bài hát"
+  },
+  "liveTiming": {
+    "startNow": "Bắt đầu ngay"
+  },
+  "linkTv": {
+    "openApp": "Mở Riftn",
+    "title": "Đăng nhập trên TV",
+    "signIn": "Đăng nhập",
+    "doneTitle": "TV của bạn đã được đăng nhập"
   }
 }

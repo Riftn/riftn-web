@@ -75,7 +75,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "編輯影片"
+    "preview": {
+      "title": "預覽",
+      "phone": "手機"
+    },
+    "editVideo": "編輯影片",
+    "postOptions": "發佈選項"
   },
   "collected": {
     "removeShown": "從你嘅錢包移除 {{name}}",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "turnOn": "開啟",
+    "stackTop": "仲差一步",
+    "stackAccent": "輸入你個 App 嘅驗證碼。",
     "wrongCode": "嗰個驗證碼唔啱。試吓你個 App 入面最新嗰個。",
     "signingInAs": "登入緊",
     "signIn": "登入",
@@ -289,7 +296,26 @@
     "tab": "文字"
   },
   "comic": {
-    "showAll": "顯示全部 {{count}} 頁"
+    "editor": {
+      "count": "{{count}} / {{limit}} 頁",
+      "cover": "封面",
+      "caption": "此頁的標題",
+      "alt": "替代文字：此頁顯示的內容"
+    },
+    "showAll": "顯示全部 {{count}} 頁",
+    "converted": "而家以漫畫顯示",
+    "unconverted": "而家以輪播顯示",
+    "convertFailed": "改唔到版面",
+    "toCarousel": "用輪播顯示",
+    "toComic": "轉做漫畫",
+    "title": "漫畫",
+    "cards": "返回卡片",
+    "open": "開啟漫畫，第 {{page}} 頁，共 {{total}} 頁",
+    "page": "第 {{page}} 頁",
+    "alt": "替代文字",
+    "pages": "頁面",
+    "goto": "第 {{page}} 頁",
+    "tab": "漫畫"
   },
   "comicBorder": {
     "title": "邊框",
@@ -365,6 +391,7 @@
   },
   "dehubAppPage": {
     "android": "安卓",
+    "heading": "Riftn應用程式",
     "appStore": "喺 App Store 下載",
     "downloadApk": "下載 APK （ Android 唔使 Google Play ）",
     "downloadTitle": "下載 Riftn",
@@ -380,7 +407,6 @@
     },
     "faqTitle": "常見問題",
     "googlePlay": "喺 Google Play 上面攞到",
-    "heading": "去中心應用程式",
     "intro1": "Riftn 係一個去中心化嘅社交網絡同流動應用程式，由2021年開始開發，可以喺鏈上寫帖子，而創作者可以保留佢哋嘅受眾、內容同收入。",
     "intro2": "佢結合咗按時間順序嘅資訊提供、即時串流、端對端加密訊息、用戶經營嘅社群、多鏈錢包同埋以代幣支付嘅睇嚟賺取獎賞。同一個帳戶可以喺 Android 、 iPhone 同埋任何現代瀏覽器上面運作。",
     "iphone": "iPhone",
@@ -662,6 +688,7 @@
   },
   "contentWarning": {
     "label": "內容警告",
+    "view": "睇吓帖子",
     "placeholder": "喺度寫你嘅警告",
     "add": "加入內容警告",
     "remove": "移除內容警告",
@@ -742,7 +769,7 @@
     "failed": "更新唔到 Twitch 鏡像。唔該再試多次。"
   },
   "maintenance": {
-    "brand": "去中心",
+    "brand": "Riftn",
     "mode": "維護模式",
     "description": "我哋進行緊維修。請快啲睇返。",
     "retry": "再試多次",
@@ -887,7 +914,7 @@
       "create": "建立",
       "discover": "探索",
       "money": "錢",
-      "riftn": "去中心"
+      "riftn": "Riftn"
     },
     "reorderHint": "按住同拖曳任何圖示嚟重新排列",
     "moveGroupHint": "拖去另一個分頁就可以將佢移過去",
@@ -1600,6 +1627,12 @@
   },
   "common": {
     "play": "播放",
+    "more": "多啲",
+    "expand": "擴大",
+    "seeAll": "睇晒",
+    "pause": "暫停",
+    "optional": "選擇性",
+    "saving": "正在儲存…",
     "copy": "複製",
     "confirm": "確定",
     "mute": "口",
@@ -1729,6 +1762,7 @@
   },
   "filters": {
     "sort": "排序",
+    "audio": "音訊",
     "category": "類別",
     "searchCategories": "搜尋類別...",
     "noMatches": "搵唔到匹配",
@@ -2098,6 +2132,7 @@
   },
   "notifications": {
     "title": "通知",
+    "drawerClose": "閂通知",
     "markAllRead": "全部標為已讀",
     "groupNew": "最新",
     "groupToday": "今日",
@@ -2445,6 +2480,7 @@
   },
   "auth": {
     "accountDeleted": "呢個帳戶已經刪除咗。你可以用新帳戶重新註冊。",
+    "signIn": "登入",
     "accountDeletedHours_one": "呢個帳戶已經刪除咗。大約 {{count}} 個鐘之後，你可以用同一個電郵或者電話重新註冊。",
     "accountDeletedHours_other": "呢個帳戶已經刪除咗。大約 {{count}} 個鐘之後，你可以用同一個電郵或者電話重新註冊。",
     "accountDeletedDays_one": "呢個帳戶已經刪除咗。大約 {{count}} 日之後，你可以用同一個電郵或者電話重新註冊。",
@@ -2464,6 +2500,7 @@
       "noOne": "搵唔到人"
     },
     "reply": "回覆",
+    "searchInChat": "在聊天中搜尋",
     "react": "回應",
     "edit": "編輯",
     "forward": "轉寄",
@@ -2509,6 +2546,11 @@
   },
   "music": {
     "listeningCount_one": "{{count}} 聽緊",
+    "searchStages": "語音房",
+    "searchUpcoming": "嚟緊",
+    "searchRadioStations": "電台",
+    "searchRadio": "電台",
+    "searchMusic": "音樂",
     "listeningCount_other": "{{count}} 聽緊",
     "all": "全部",
     "tracks": "歌曲",
@@ -2582,6 +2624,13 @@
       "members_other": "{{value}} 成員"
     },
     "unavailable": "個人檔案用唔到",
+    "articleShort": "文章",
+    "follow": "追蹤",
+    "articleMinRead": "{{count}} 分鐘讀完",
+    "articleViews": "{{views}} 次觀看",
+    "sortBy": "排序方式",
+    "pinnedShort": "已置頂",
+    "repostedShort": "轉貼",
     "viewGrid": "網格視圖",
     "viewList": "清單檢視",
     "viewMode": "風景",
@@ -2629,6 +2678,10 @@
     },
     "tabs": {
       "playlists": "播放清單",
+      "videos": "影片",
+      "live": "直播",
+      "images": "形象",
+      "posts": "發佈",
       "dislikes": "不喜歡",
       "likes": "讚好",
       "articles": "文章"
@@ -2797,6 +2850,11 @@
       "saved": "儲存咗嘅個人檔案。"
     },
     "tasks": {
+      "pacing": {
+        "label": "幾時行動",
+        "now": "即刻",
+        "hours": "超過 {{count}} 個鐘"
+      },
       "privateTitle": "代理商喺私人預覽中",
       "privateBody": "呢個功能宜家可以畀 @maldoteth 用。",
       "title": "畀個代理一個任務",
@@ -3072,8 +3130,8 @@
   },
   "loginModal": {
     "bringLoginOver": "喺 dehub.io 用過 Riftn？<bring>將你嘅登入帶過嚟</bring>",
+    "restoreOriginalWallet": "你的資料是從你最初加入Riftn的方式登入的錢包，而不是這個登入儲存的錢包。用你最初加入Riftn的方式登入，才能取回那個錢包。你的資料和資金保持不變。",
     "restoreWalletTitle": "返上你嘅錢包",
-    "restoreOriginalWallet": "你嘅檔案喺你原先登入嘅錢包入面，唔係呢次登入嘅錢包入面。登入你原先嘅方式，將會將呢個錢包帶返嚟。你嘅檔案同埋你嘅資金會保持唔變。",
     "useAnotherLogin": "用另一種登入方式",
     "unlockBiometricContinue": "用指紋或者面部解鎖銀包就可以繼續。",
     "unlockBiometricSignIn": "用指紋或者面部解鎖銀包嚟登入。",
@@ -3268,6 +3326,11 @@
   },
   "governance": {
     "addMedia": "新增圖片或影片",
+    "winner": "贏家",
+    "optionWinner": "勝出：{{option}}",
+    "optionNoWinner": "冇明確勝出者",
+    "optionTapToUndo": "再撳一次你嘅答案就可以收回投票",
+    "optionPickOne": "揀一個答案",
     "badgeHoldersOnly": "獲得徽章者專用",
     "draftSavedRetry": "你嘅草稿已經儲存咗 — 撳提交嚟重試。",
     "freeForBadgeHolders": "獲得徽章者免費。您的草稿會隨打隨儲存。",
@@ -3856,7 +3919,57 @@
     "pendingSubmitted": "{{amount}} 個代幣已提交。正在檢查確認。請勿重複發送。"
   },
   "communities": {
+    "buyBot": {
+      "noToken": "喺群組標題連結一個代幣（編輯，再揀 Ticker），每筆買入都會喺呢個傾偈出現。",
+      "enabled": "發佈買入提示",
+      "minUsd": "發佈嘅最細買入金額"
+    },
+    "automod": {
+      "saved": "已儲存",
+      "noAccess": "只有擁有者同管理員可以更改呢啲設定。",
+      "title": "自動管理",
+      "bannedWords": "封禁字詞",
+      "bannedWordsPlaceholder": "詐騙\nrug pull",
+      "saveWords": "儲存字詞",
+      "blockLinks": "封鎖連結",
+      "repeats": "封鎖重複",
+      "flood": "防洗版",
+      "floodMax": "{{count}} 訊息",
+      "bannedWord": "呢條訊息有呢個群組唔允許嘅字詞。",
+      "links": "呢個群組唔允許連結。",
+      "repeat": "你啱啱先發送咗呢句。試吓講啲新嘢。",
+      "floodError": "你發送得太快。等 {{value1}} 秒再試。",
+      "reserved": "呢類訊息只可以由群組嘅機械人發出。",
+      "saveFailed": "儲存唔到。再試一次。"
+    },
+    "entry": {
+      "chip": "{{amount}} 加入",
+      "failed": "我哋暫時確認唔到你嘅付款。如果代幣已經離開你嘅錢包，一分鐘後再撳一次加入。"
+    },
+    "holderGate": {
+      "chip": "只限持有人 · {{amount}}+",
+      "topHolders": "最大持有人",
+      "tab": "持有者",
+      "cleared": "任何人都可以再次加入",
+      "saved": "已儲存持有人規則",
+      "title": "只限持有人",
+      "chain": "鏈",
+      "which": "代幣",
+      "dehubTokens": "Riftn 代幣",
+      "otherToken": "其他代幣",
+      "token": "代幣合約",
+      "reading": "讀取緊代幣…",
+      "badAddress": "呢個唔係代幣地址",
+      "minimum": "最低持有量",
+      "save": "儲存持有人規則",
+      "required": "只限持有人：你嘅錢包持有呢個社區嘅代幣唔夠，唔可以傾偈。",
+      "failed": "暫時讀取唔到你嘅結餘。稍後再試。",
+      "short": "只限持有人：你需要 {{need}}。你持有 {{have}}。",
+      "saveFailed": "儲存唔到持有人規則"
+    },
     "sortTop": "熱門",
+    "inMessages": "喺訊息入面",
+    "addToMessages": "加到訊息",
     "shareLink": "分享連結",
     "pinnedMore": "多啲",
     "showFirst": "優先顯示",
@@ -3923,6 +4036,12 @@
     "posts": "帖子",
     "chat": {
       "intervalHour": "1 個鐘",
+      "imageSize": "圖片必須細過10MB",
+      "jumpToReply": "跳到被回覆嘅訊息",
+      "photo": "相片",
+      "pinsText": "文字",
+      "pinsMedia": "媒體",
+      "pinsLinks": "連結",
       "intervalHours": "{{count}} 小時",
       "intervalMinute": "1 分鐘",
       "intervalMinutes": "{{count}} 分鐘",
@@ -3989,6 +4108,7 @@
     "showMore": "顯示更多",
     "manage": {
       "rightNotHeld": "你自己都冇呢個權利",
+      "tabAutoMod": "自動管理同機械人",
       "customTitle": "自訂標題",
       "adminBadge": "管理員",
       "saveChanges": "儲存變更",
@@ -4159,6 +4279,9 @@
     "bannedFromCommunity": "您已被禁止加入本社區",
     "newChat": {
       "newChannel": "新頻道",
+      "adminsOnly": "呢個頻道只有管理員可以發帖。",
+      "groupCreated": "已建立群組",
+      "channelCreated": "已建立頻道",
       "newGroup": "新群組",
       "channelName": "頻道名稱",
       "groupName": "群組名稱",
@@ -5382,8 +5505,8 @@
     "stakersHint": "具有 Riftn 代幣質押記錄的用戶"
   },
   "launchpad": {
-    "seoTitle": "發射台: 去中心",
     "seoDescription": "將業務代幣化於 Riftn 發射台：瀏覽實時幣種或自行創建。",
+    "seoTitle": "Launchpad | Riftn",
     "srHeading": "Riftn 啟動板",
     "phaseBadge": "第一階段 · 私人預覽",
     "heroTitle": "代幣商業",
@@ -5410,7 +5533,7 @@
     "coinNotFound": "搵唔到硬幣。",
     "coinSeoDescription": "喺 Riftn 發射台上面交易 $ {{symbol}} 。",
     "byCreator": "由 {{creator}}",
-    "mcapToGraduation": "{{current}}/{{target}} mcap 到畢業",
+    "mcapToGraduation": "畢業進度 {{current}} / {{target}} 市值",
     "recentTrades": "最近嘅交易",
     "sideBuy": "買",
     "sideSell": "賣出",
@@ -5477,8 +5600,8 @@
     "createFailed": "創建失敗"
   },
   "fractions": {
-    "seoTitle": "分數 |去中心",
     "seoDescription": "買賣 Riftn 帖子嘅碎片。一個鑄造咗嘅帖子就係 1000 份鏈上碎片, 擁有一段影片、音軌或者圖片嘅一部分，用 代幣 交易。",
+    "seoTitle": "碎片 | Riftn",
     "title": "碎片",
     "tabBrowse": "瀏覽",
     "tabActivity": "活動",
@@ -6675,6 +6798,7 @@
   },
   "skills": {
     "skills": "技術",
+    "namePlaceholder": "Riftn海報",
     "skillsLibrary": "技能庫",
     "createASkill": "創造一個技能",
     "createHint": "將指示、參考資料同埋首選模型包裝成可重複使用嘅技能。",
@@ -6710,7 +6834,7 @@
     "triggerPhrases": "觸發詞",
     "triggerPhrasesComma": "觸發詞（以逗號分隔）",
     "triggerPhrasesHint": "（以逗號分隔，用於 /）",
-    "triggerPhrasesPlaceholder": "dehub poster, dehub social, dehub 標誌",
+    "triggerPhrasesPlaceholder": "riftn poster, riftn social, riftn 標誌",
     "hubTriggersPlaceholder": "例如：登陸頁、標題、文案作者",
     "autoActivateHint": "當用戶訊息包含以下詞語之一時，此技能會自動啟動。",
     "systemPrompt": "系統提示",
@@ -6724,7 +6848,6 @@
     "referenceAssetUrlsHint": "（每行一條，可選）",
     "name": "名字",
     "nameRequired": "名字 *",
-    "namePlaceholder": "德胡布海報",
     "hubNamePlaceholder": "例如初創公司嘅文案寫作人",
     "description": "描述",
     "descriptionPlaceholder": "呢個技能應該幾時用？",
@@ -6757,6 +6880,7 @@
   },
   "nftMarket": {
     "actAll": "全部",
+    "dehubFee": "交易費 ({{pct}}%)",
     "actCollectionOffer": "系列出價",
     "actListed": "已上架",
     "actListings": "刊登",
@@ -6863,7 +6987,6 @@
     "quantity": "數量（你持有 {{n}}）",
     "lasts": "最後",
     "days": "{{n}}天",
-    "dehubFee": "轉移費 ({{pct}}%)",
     "creatorRoyalty": "創作者版稅",
     "youGet": "你得到",
     "holderGets": "持有人得到",
@@ -6882,8 +7005,8 @@
     "signInToTradeCta": "登入以進行交易"
   },
   "usernames": {
-    "seoTitle": "用戶名市場 |去中心",
     "seoDescription": "用 代幣 買賣 Riftn 用戶名。搜尋短、數字同原始嘅手柄出售，或者列出你自己嘅手柄, 喺付款清算嗰陣，轉移就會喺鏈上面進行。",
+    "seoTitle": "使用者名稱市場 | Riftn",
     "title": "用戶名",
     "tabBrowse": "瀏覽",
     "tabSell": "賣出",
@@ -7220,6 +7343,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "時間限制一分鐘",
+    "title": "管理",
     "timeout10m": "時間限制十分鐘",
     "timeout1h": "時間限制一小時",
     "ban": "封禁這些直播",
@@ -7436,8 +7560,8 @@
       }
     },
     "title": "現場工作室",
+    "seoTitle": "Live Studio, 流式提醒、目標和疊加| Riftn",
     "h1": "即時工作室 — Riftn 創作者嘅串流警示、目標同重疊",
-    "seoTitle": "即時工作室: 串流警示、目標同重疊 |去中心",
     "seoDescription": "喺 Riftn 直播入面加入提示警示、追蹤者警示、目標欄同埋頂級支持者板。喺任何手機、瀏覽器、捕捉卡或者編碼器上面為每個觀眾繪製。",
     "signIn": "登入就可以為你嘅串流設定警示同小工具。",
     "open": "打開即時工作室",
@@ -7702,6 +7826,7 @@
   },
   "live": {
     "chatJoined": "加入咗",
+    "liveBadge": "直播",
     "chatSentGift": "送咗",
     "shop": "舖頭",
     "shopThisStream": "購買呢個串流",
@@ -8131,10 +8256,10 @@
     "ambassadorAbout": "作為 Riftn 品牌大使，你係你社區中平台嘅面貌同聲音。你嘅工作係將關於 Riftn 嘅訊息傳播到你接觸到嘅每個渠道 — 社交媒體、 IRL 聚會、遊戲活動、大學校園等等。呢個係一個有薪月薪嘅角色，唔係以佣金為基礎；你會喺同個平台一齊成長嘅同時賺到一致嘅收入。"
   },
   "depin": {
-    "seoTitle": "德潘 |社區驅動嘅媒體基礎設施 |去中心",
     "seoDescription": "Riftn DePin 畀人哋貢獻儲存空間、帶寬同計算，幫助透過一個有彈性嘅網絡托管、轉碼同埋傳送媒體。",
+    "dehubHome": "Riftn 首頁",
+    "seoTitle": "DePin | 社區驅動的媒體基礎設施 | Riftn",
     "navAria": "DePin 導航",
-    "dehubHome": "德胡布屋企",
     "navHowItWorks": "佢點樣運作",
     "navFaq": "常見問題",
     "openDehub": "打開 Riftn",
@@ -8155,7 +8280,6 @@
     "optInBlurb": "這個等級完全在瀏覽器內運行，使用本地儲存（OPFS）。它只在這個標籤保持開啟時才貢獻資源 — 關閉它會停止你的節點，重新開啟它則會啟動一個新的。沒有安裝程序，且沒有後台程序運行。",
     "optIn": "選擇參與",
     "unsupportedTitle": "此瀏覽器不支援",
-    "unsupportedBlurb": "瀏覽器儲存節點需求 Origin Private File System 支援，但這個瀏覽器不提供（在 Safari 上很常見）。嘗試使用最新版的 Chrome、Edge 或 Firefox。",
     "dismiss": "忽略",
     "rejectedTitle": "會話需求重新整理",
     "rejectedBlurb": "網絡拒絕了這個節點的會話，通常表示它在頁面開啟時已經過期。再次登入並選擇參與 — 沒有東西會遺失。",
@@ -8417,6 +8541,12 @@
   },
   "videoPlayer": {
     "volume": "音量",
+    "seek": "尋找",
+    "play": "玩",
+    "pause": "暫停",
+    "unmute": "取消靜音",
+    "mute": "靜音",
+    "restore": "修復",
     "processing": "處理緊影片 …",
     "processingFailed": "影片處理失敗",
     "retryHint": "冇嘢可以重新上載 — 我哋保留咗你嘅檔案。",
@@ -8609,6 +8739,7 @@
   },
   "converter": {
     "seoTitle": "轉換器: 匯入影片到 Riftn",
+    "stopped": "停止",
     "seoDescription": "貼上來自 YouTube、TikTok、Instagram、X 等平台的連結，並將其發佈為 Riftn 貼文。",
     "title": "匯入影片",
     "migrateAll": "遷移全部",
@@ -11196,6 +11327,8 @@
     },
     "textSelection": {
       "applyBox": "套用文字框大小",
+      "italic": "斜體",
+      "underline": "底線",
       "applySpacing": "申請",
       "bold": "大膽",
       "boxHint": "盒子尺寸係以頁面大小為百分比，層轉換前。同時應用兩個尺寸會啟用包圍及文字適應功能。",
@@ -11701,6 +11834,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "此貼文已在您的個人資料和「關注」中顯示，但不會出現在「首頁」動態消息中。持有更多 Riftn 代幣可解鎖更高徽章和更多每日首頁動態消息觸及範圍。",
+    "cut": "剪下",
+    "copy": "複製",
+    "paste": "貼上",
+    "selectAll": "揀晒",
     "postCostShortfall": "此貼文費用為 {{amount}} 個代幣，而您持有 {{held}} 個。",
     "paymentConfirmingDescription": "您的代幣已轉移。我們將在短時間內完成確認付款。",
     "transferIncomplete": "代幣轉帳未完成。在您下次付費發布貼文前，我們會再次詢問您。",
@@ -11768,7 +11905,6 @@
     "add": "加入表情符號",
     "addedName": "加咗 {{name}}",
     "packPlaceholder": "社交， misskey . io 或者 JSON 連結",
-    "packHint": "喺 Mastodon 、 Pleroma 、 Akkoma 或者 Misskey 伺服器，或者任何表情符號 JSON 清單入面匯入每個表情符號。系統會略過已經用緊嘅名稱。",
     "importPack": "進口",
     "packAdded": "加咗 {{count}} 表情符號（ {{skipped}} 已略過）",
     "errors": {
@@ -12438,6 +12574,8 @@
   },
   "dm": {
     "shareGroups": "群組",
+    "sendMessage": "發送訊息",
+    "photo": "相片",
     "shareKindChannel": "頻道",
     "shareKindCommunity": "社區",
     "reportMessage": "舉報訊息",
@@ -12772,7 +12910,61 @@
     "reminderLater": "而家唔得"
   },
   "copy": {
+    "studio": {
+      "draw": "繪畫",
+      "cancel": "取消",
+      "prev": "上一張相",
+      "next": "下一張相",
+      "done": "搞掂",
+      "original": "原本",
+      "typeHere": "喺度輸入",
+      "straighten": "拉直",
+      "resetDial": "重設",
+      "text": "文字",
+      "stickers": "貼圖",
+      "deleteLayer": "刪除",
+      "undo": "復原",
+      "mention": "提及",
+      "ticker": "行情",
+      "textBg": "背景",
+      "layerHint": "拖文字同貼圖嚟移動。撳兩下更改文字。"
+    },
+    "peoplesearch": {
+      "label": "用戶",
+      "none": "無人發現"
+    },
     "9db7b5ba03bb": "已經搬返去請求",
+    "ff7a48f27df6": "Riftn MCP API",
+    "9f9c6f0d0963": "您的Riftn RPM",
+    "d4a69f6e6a86": "Riftn for ChatGPT: 在 ChatGPT 中使用 Riftn (MCP 聯結器)",
+    "2b9910127168": "Riftn應用",
+    "419f20be3aa6": "Riftn感知聊天+技能",
+    "4671ecba9812": "Riftn •影片",
+    "d329c3be85eb": "我的賞金 | Riftn",
+    "31aa434fa5e5": "Riftn for Claude: 在 Claude 中使用 Riftn (MCP 聯結器)",
+    "f47d2472ba8f": "貼文# {{value1}} | Riftn",
+    "5fb924a4a79f": "編輯 #{{value1}}: Riftn 獎勵",
+    "f40c6616855d": "Riftn部落格RSS訂閱源",
+    "1cf3231bf634": "商店| Riftn",
+    "4001b1e9d20e": "dev@riftn.com",
+    "9a01cfe1592a": "{{value1}}: Riftn 商店",
+    "886e533d7364": "dev@riftn.com",
+    "87a58776c5e4": "{{value1}} {{value2}} —觀看地點| Riftn",
+    "a88b006c29d6": "賞金: 發佈和獵取有償任務 | Riftn",
+    "d4b1ea5708dd": "概覽",
+    "ce5655253a4c": "用 Riftn 登入",
+    "caac88c81c38": "已是您的語言",
+    "4b3c1e0a7d21": "播放語音筆記",
+    "3ac575dcce24": "下載圖片",
+    "7a4ebea4b617": "暫停 {{value1}}",
+    "f2598220db3e": "玩 {{value1}}",
+    "fea4b5ceffa8": "歌曲",
+    "4bf9a522a0de": "影片聲音",
+    "5405fb40dded": "只限歌曲",
+    "dce6eb4447ef": "混合",
+    "0f8fed0dc99b": "只限影片",
+    "e51c5f7d0545": "個人資料更新失敗",
+    "5c2e8a1f0b74": "聲音留言",
     "bb2be752e079": "更改唔到狀態",
     "ae6a0ffbe609": "已標記為排隊中",
     "ad389aa4c08e": "原因：",
@@ -12865,7 +13057,7 @@
     "070bf0e5edc8": "奧羅莫語",
     "07175458d0a9": "索馬里語",
     "0726da879c2c": "用於生成圖像、影片、音樂同海報嘅 AI 創作工作室",
-    "074f077eaae8": "Pimlico 設定未配置",
+    "074f077eaae8": "皮米爾科設定未設定",
     "075067fe8b21": "銀包簽名逾時",
     "07aeaf44279c": "讀唔到呢段影片。",
     "07c67d76ef92": "土耳其",
@@ -12912,7 +13104,6 @@
     "0eb34f866630": "AT Protocol (Bluesky 網絡)",
     "0ef9806c5055": "未能取消追蹤。請再試一次。",
     "0f047e3971bf": "瀏覽器阻止播放 — 點擊播放按鈕",
-    "0f175a807a6f": "Web3Auth 客戶 ID 未設定",
     "0f7bb833f7ae": "未能記錄你嘅投票",
     "0f95141495c2": "未能解鎖錢包",
     "0fa895900e3b": "一道弧形嘅實時燭台圖表同市場面板圍繞住一個黑暗嘅交易大廳喺 Chartopia",
@@ -13232,7 +13423,6 @@
     "413544e4c9f4": "強買",
     "4190c289a568": "計畫缺少付款代幣",
     "419168a04ceb": "硬幣購買： $ {{value1}}",
-    "419f20be3aa6": "去中心感知即時通訊 + 技能",
     "4225d535fe99": "付款失敗。",
     "4229e23cc94b": "{{value1}}用你嘅錢包密碼下面 — 我哋會喺呢度提供生物識別嘅設定。",
     "4272dfaea8ac": "餘額不足 — 檢查您的代幣數量和手續費。",
@@ -13271,7 +13461,6 @@
     "462380995d63": "你冇權限喺呢度發送媒體",
     "465e9ba799d1_one": "{{value1}} 通知咗 {{count}} 人",
     "465e9ba799d1_other": "{{value1}} 通知咗 {{count}} 人",
-    "4671ecba9812": "德虎 • 影片",
     "468f8a27a4c1": "畀緊錢 {{value1}} 代幣",
     "46960413b9a8": "失敗拒絕",
     "46a61505dcff": "️ 比起大部分人，可以喺更長嘅時間內將一張相放埋一齊",
@@ -13575,7 +13764,7 @@
     "7587a3ad996a": "強烈賣出",
     "75a86ca428cf": "Riftn 影片",
     "75adbad9edb8": "1 分鐘",
-    "75e00cb10442": "付款簽署未有傳回交易雜湊值（transaction hash）。請喺重試之前核對預約。",
+    "75e00cb10442": "支付簽名返回沒有交易雜湊。 在重試之前， reconcile 預訂。",
     "75ec15e4cd12": "嘻哈",
     "760c004dd988_one": "{{count}} 賣出",
     "760c004dd988_other": "{{count}} 賣出",
@@ -13643,7 +13832,6 @@
     "7f490a2dcdaa": "複製失敗",
     "7f69649ad704": "波蘭",
     "7f7935d3ea6f": "你嘅帳戶係一個 Hive 帳戶，可以喺所有 Hive 應用程式之間通用",
-    "7fbd7933cfe0": "Socket 連線逾時",
     "7fd8114299cd": "搵唔到呢對交易對嘅流動性",
     "7fe666fe8198": "復古粉色，夢幻風",
     "7ff60540f666": "返去 {{value1}}",
@@ -13999,7 +14187,7 @@
     "b4cc4b07c300": "進行中",
     "b59f0a649761": "付款仍在鏈上確認",
     "b5c781a0f8e1": "沒有帳戶可創建 — 你們的 Nostr 鍵是你的身份",
-    "b65a2317ce7b": "交易已提交。用哈希 {{value1}} recover 它",
+    "b65a2317ce7b": "交易已提交。使用雜湊{{value1}}恢復它",
     "b689d74cef45": "儲存檔案失敗",
     "b68ce1077869": "長版 Riftn logo",
     "b696d75511dc": "財務",
@@ -14414,7 +14602,6 @@
     "f5c65d387b57": "喺房間內玩緊 · {{value1}} of {{value2}}",
     "f5d590be06b2": "伊博",
     "f5ed97bf15f1": "你可以喺 End 按鈕喺卡片上關閉呢個舞台。",
-    "f5f71428216b": "wallet payload 腐蝕",
     "f615e0086898": "解禁",
     "f66fd5b412f4": "簽署每個流程段落，為證明，好使剪輯可以追溯到源頭",
     "f74fac0bec11": "連接擁有呢個位置嘅 wallet",
@@ -14995,7 +15182,6 @@
     "ddcfdfe02311": "總觀看次數",
     "29aa7a49aa25": "跨越 ",
     "e8468d49b505": " 帖子",
-    "9f9c6f0d0963": "你嘅去中心轉速",
     "43fb11b48038": "典型 ",
     "4caa918bf60d": " 每1，000個",
     "6bdf24e0e55f": "轉速 $",
@@ -15189,7 +15375,7 @@
     "546ebb8eb993": "篩選器",
     "b40b3713b43d": "打開菜單",
     "99af6606ff9d": "菜單",
-    "8ee0cba52fcd": "dehub 首頁",
+    "8ee0cba52fcd": "Riftn 首頁",
     "d696a35bdd18": "個人檔案",
     "3c7e8ac23a6f": "上訴此決定",
     "ebfe8c93e18f": "你覺得什麼東西被忽略了？有關內容的背景幫助比任何東西都重要。",
@@ -15344,9 +15530,9 @@
     "2cc3e03f4453": "AI 會在開始和結束之間插值",
     "67763f91d586": "結束框架",
     "44d3ad658904": "音頻輸入",
-    "5152ac7a5f5b": "Lip-sync / music-reactive (到 3)",
+    "5152ac7a5f5b": "唇語 / 音樂反應性（最多 3）",
     "4116f98065fd": "視頻輸入",
-    "d38bd93df9c5": "Restyle existing video (到 3)",
+    "d38bd93df9c5": "重繪現有影片（最多 3）",
     "fefa3c8ec824": "同一種子 + prompt = 同一結果",
     "72cb29c90ccd": "上載中…",
     "0ee695bdeb26": "字幕",
@@ -15409,7 +15595,6 @@
     "74b886bd1df4": "生成戰鬥區域",
     "689b1ac5db50": "錯誤：",
     "9b318c8642ba": "隱藏顯示器",
-    "f40c6616855d": "去中心博客 RSS 資訊提供",
     "2bd873d6c734": "麵包糠",
     "bddb629fc59a": "相關文章",
     "db704af914e9": "分享喺 Twitter",
@@ -15802,12 +15987,10 @@
     "d08201697417": "”。查查字眼，或者試原文標題。",
     "842e10fb4af2": "睇戲處",
     "835a3ae0e78e": "揀個標題睇睇係咩方法可以睇到喺 ",
-    "d4a69f6e6a86": "ChatGPT 嘅去中心化: 喺 ChatGPT 入面用去中心化（ MCP 連接器）",
     "a68813805ba9": "將 Riftn 加入 ChatGPT 一個按鈕。瀏覽文章，睇睇用戶名，拉取 Riftn 分散式社交網絡嘅流行話題直接喺 ChatGPT 入面。",
     "81663fc4bc4b": "將 Riftn 加入 ChatGPT",
     "c104151457b7": "設定步驟 3 步",
     "7887eb17f548": "試試以下提示",
-    "31aa434fa5e5": "克勞德嘅去中心: 喺克勞德入面用去中心（ MCP 連接器）",
     "88be8e79a171": "將 Riftn 加入 Claude",
     "dae9ea33bcbd": "喜歡 ChatGPT 呢？睇睇 ChatGPT 指南",
     "c06f5e64b9e2": "將 Riftn 連接到你嘅 AI 助手",
@@ -15838,7 +16021,6 @@
     "3132d47e432c": "開啟創作者",
     "0274668420cd": "搵 Riftn Extra 社交會員呢?",
     "91adb89491e6": "睇 Premium plans",
-    "ff7a48f27df6": "去中心 MCP API",
     "afc99407f777": "登入中…",
     "dac3d679946e": "喺 Riftn 度發佈 POVR 廣告：證明觀看量同排名嘅廣告，針對有認證徽章嘅用戶，廣告費用以令牌為主。",
     "661f23a8550b": "Riftn Affiliate: 獲得 20% + 5% 的續期",
@@ -15911,7 +16093,6 @@
     "55075065cfc5": "加入建構未來嘅去中心化媒體嘅團隊。探索 Riftn 嘅開放職位，並幫助塑造 Web3 社交。",
     "a2dd3acadb1c": "珍 · 史密夫",
     "93100fc44c0a": "@ 用戶名",
-    "4001b1e9d20e": "開發 @ 德胡布 . io",
     "0db2b3bc48bc": "社區: 在 Riftn 找到你嘅人",
     "26efe78a0c95": "發現 Riftn 社區：加入公共群組、追蹤你關心嘅主題，並喺去中心化嘅社交平台上建立你嘅社區。",
     "0ec53894d032": "熱門",
@@ -16105,7 +16286,6 @@
     "616685a138d8": "/ API / 統計資料 / 用戶",
     "1340eb7a333e": "即時網站統計資料: 即時嘅 Riftn 訪客同會員",
     "e1110847f32e": "riftn.com 嘅實時數字：訪客喺 Cloudflare 嘅邊緣度量， Riftn 自己嘅會員計，同埋平台嘅收入同支出, 收入、成本同埋原始代幣稅去咗邊，而每條鏈上嘅線路都同佢嘅交易有關。",
-    "1cf3231bf634": "商店 |去中心",
     "1b2b527551e9": "喺 Riftn 點對點市場瀏覽同埋賣商品。用代幣交易數碼商品、商品、藝術品同服務。",
     "f57d7f82c107": "超級大國: 用你嘅 Riftn 徽章去到達",
     "eb510e32623c": "使用徽章驅動嘅增強功能，或者同多達七個其他人合作，解鎖更高嘅共用徽章。",
@@ -16133,9 +16313,7 @@
     "bf4151fc970f": "工作管理仲裁器",
     "aaa197c64e1f": "src / 常數 / 應用程式 . 常數 . ts",
     "dbf990b4954b": "編輯你喺 Riftn 上面發佈嘅獎勵。",
-    "d329c3be85eb": "我嘅獎勵 |去中心",
     "3ee01181e096": "你喺 Riftn 上面發佈或者處理過嘅每一個獎勵，同埋佢哋嘅鏈上托管同支付交易。",
-    "a88b006c29d6": "獎勵: 帖子同狩獵有薪任務 |去中心",
     "835ec433c90c": "喺 Riftn 瀏覽開放嘅獎勵：社交媒體任務、剪輯獎勵同固定價格合約。以獵人身份領取獎金，並以代幣或 USDC 獲得報酬。",
     "c7be7197af61": "發佈獎勵: Riftn 獎勵",
     "69cdce44d541": "喺 Riftn 上面發佈獎勵：社交媒體任務、剪輯獎勵，或者用代幣或者 USDC 支付嘅固定價格合約。",
@@ -16171,7 +16349,6 @@
     "97f2d908b7dc": "@ 貴族/密碼",
     "8731790030df": "@ 高貴 / 曲線",
     "e745d68f7240": "@ 貴族/哈希",
-    "886e533d7364": "科技 @ 德胡布網",
     "e8921bdee214": "@riftn_com",
     "dbc2def4603a": "在此出現",
     "ee1c1eecf1b6": "Riftn 已經被世界上最大的及最可信的出版機構報導。以下係對我們使命民主化媒體的文章。",
@@ -17004,7 +17181,6 @@
     "7804f7a79a9e": "已完成",
     "38db75210b51": "免費觀看全球各地的直播電視頻道。",
     "7038f259078d": "即時股票、商品和加密貨幣的價格和市場數據。",
-    "2b9910127168": "去中心應用程式",
     "d70e40a0744a": "閱讀文章",
     "2c82d66bf91b": "用自己的話…",
     "3fa166bf3458": "電源啟動自我測試",
@@ -17498,7 +17674,6 @@
     "988dcc0d7e92": "載入 {{value1}}",
     "6261ebf7f093": "{{value1}} 剩餘血量",
     "5636cc5a29b8": " · 排名 #{{value1}}",
-    "87a58776c5e4": "{{value1}}{{value2}} — 喺邊度睇 |去中心",
     "9f731f9393a8": "喺 {{value2}} 同 140 多個國家都可以喺 {{value1}} 流媒體、租借或買返去。",
     "e8474fe0fb3e": "{{value1}}: Riftn 活動",
     "5a56acf53e8e": "邀請任何人加入 Riftn，佢們嘅收入嘅 {{value1}}% 都會歸你，另外佢們嘅朋友嘅 {{value2}}% 亦都會歸你。永久。",
@@ -17512,7 +17687,6 @@
     "71d37c72e19b": "「 {{value1}} 」冇結果",
     "c1cd85f576ed": "{{value1}}: Riftn治理",
     "504ef1fa2003": "$ {{value1}} {{value2}}: 啟動板",
-    "f47d2472ba8f": "帖子 # {{value1}}: 德胡布",
     "c3d7095600bf": "喺 Riftn 上面嘅代幣 # {{value1}} 嘅鏈上帖子資料。睇返 mint 交易、創作者錢包同埋支架。",
     "116044a926ba": "睇睇 {{value1}}",
     "d63869b9dc77": "{{value1}} 喺 Riftn 上面 — 帖子、影片同個人檔案",
@@ -17520,10 +17694,8 @@
     "11dfcc380023": "{{value1}}: 嚟緊喺 Riftn 嘅舞台",
     "52b73dabadb9": "{{value1}}: Riftn嘅舞台",
     "82d0da87f78c": "{{value1}}: 喺 Riftn 上面直播",
-    "9a01cfe1592a": "{{value1}}: 德胡布商店",
     "ff1e56a487ea": "剩餘用途： {{value1}}",
     "ccf0988984a3": "顯示緊 {{value1}} 嘅 {{value2}}",
-    "5fb924a4a79f": "編輯 {{value1}}: 去中心獎勵",
     "0f8f49bd32e6": "小費 {{value1}} <coin></coin> 會喺 {{value2}} 嘅 inbox 入面排名更高",
     "1e488da3dfa7": "你發送俾 {{value1}} 嘅訊息係付費嘅，每條會收 <amount>{{value2}}</amount> <coin></coin>。你確定要繼續？",
     "253ffa81cd88": "{{value1}} 最少要畀 <amount> {{value2}} <coin> </coin> </amount> ，先可以開始對話。",
@@ -18365,6 +18537,11 @@
     "6e71ae3669b1": "已儲存嘅輸出無法使用"
   },
   "articles": {
+    "format": {
+      "image": "加圖片",
+      "bold": "粗體",
+      "italic": "斜體"
+    },
     "cardLabel": "文章 · {{count}} 分鐘閱讀",
     "readTitle": "讀「 {{title}} 」",
     "read": "睇文章",
@@ -18816,6 +18993,7 @@
   },
   "tokenLaunch": {
     "eyebrow": "就快嚟到",
+    "seoTitle": "代幣即將推出| Riftn",
     "title": "好快就會推出代幣",
     "body": "喺新代幣準備好嗰陣，買嘢已經閂咗。喺佢上線嗰陣收到電郵。",
     "notifyMe": "通知我",
@@ -18828,7 +19006,6 @@
     "joinedBodyNoEmail": "我哋會喺令牌啟動嗰陣發電郵畀你。",
     "failed": "救唔到嗰個。再試多次。",
     "privacy": "只係用嚟同你講推出嘅事",
-    "seoTitle": "代幣即將推出 |去中心",
     "seoDescription": "新嘅 Riftn 代幣好快就會推出。加入呢個清單，喺佢上線嗰一刻就會收到一封電郵，然後直接喺你嘅 Riftn 錢包度買。"
   },
   "githubLink": {
@@ -18973,6 +19150,7 @@
   },
   "chatTabs": {
     "addToTab": "加到分頁",
+    "saveFailed": "儲存唔到你嘅分頁，再試一次",
     "newWith": "新分頁…",
     "hide": "隱藏分頁",
     "edit": "編輯分頁",
@@ -19028,6 +19206,9 @@
     "neverLink": "Riftn 團隊永遠唔會私訊你連結嚟修復你嘅個人檔案或者錢包。唔好打開連結、連接你嘅錢包或者簽署任何嘢。封鎖同檢舉呢個帳戶。"
   },
   "post": {
+    "media": {
+      "editVideo": "編輯影片"
+    },
     "destruct": {
       "offBody": "帖文會保留。",
       "onBody": "帖文發佈後 {{value1}} 會自動刪除。"
@@ -19035,6 +19216,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "已鎖定 · {{price}}",
+    "sheetPaying": "畀緊錢",
+    "sheetConfirming": "確認緊",
     "lockVideo": "鎖定影片",
     "lockPhoto": "鎖定相片",
     "lockCustom": "其他",
@@ -19052,5 +19235,155 @@
     "notInterestedHint": "你會少睇到呢啲人嘅帖文。佢哋唔會收到通知。",
     "notInterestedEmpty": "暫時未有人。",
     "showAgain": "再顯示"
+  },
+  "liveChat": {
+    "reply": "回覆"
+  },
+  "chatHold": {
+    "link": "連結",
+    "unpin": "取消置頂",
+    "report": "舉報"
+  },
+  "liveClips": {
+    "button": "剪輯呢一刻",
+    "failed": "整唔到呢個片段。",
+    "title": "片段",
+    "posted": "片段已發佈到短片",
+    "linkCopied": "連結已複製",
+    "copyFailed": "無法複製鏈接",
+    "starting": "開始製作你嘅片段…",
+    "capturing": "擷取緊直播最後一分鐘…",
+    "rendering": "剪緊你嘅片段。可能要幾分鐘…",
+    "length": "{{seconds}} 秒片段",
+    "titlePlaceholder": "幫你嘅片段改個標題",
+    "titleLabel": "片段標題",
+    "make": "製作片段",
+    "postToShorts": "發佈到短片",
+    "postedBody": "你嘅片段已經喺短片。分享出去俾更多人搵到呢個直播。",
+    "copyLink": "複製連結",
+    "highlightTitle": "精華",
+    "post": "發佈",
+    "review": "複習",
+    "dismiss": "忽略",
+    "browseShorts": "瀏覽 Shorts"
+  },
+  "spotify": {
+    "seek": "尋找",
+    "pause": "暫停",
+    "play": "玩",
+    "backInPost": "改喺呢度播放",
+    "popOut": "彈出",
+    "openInSpotify": "喺 Spotify 打開",
+    "tapToStart": "喺 Spotify 播放器撳播放",
+    "inCorner": "喺角落播放緊",
+    "playingNow": "而家玩緊",
+    "loading": "正在載入…",
+    "paused": "暫停",
+    "preview": "預覽",
+    "stopAndClose": "停低同閂門"
+  },
+  "msgMenu": {
+    "edited": "編輯過",
+    "today": "今日"
+  },
+  "fullscreenChat": {
+    "today": "今日"
+  },
+  "anyCoin": {
+    "copied": "已複製",
+    "back": "返回",
+    "sendTitle": "傳送 {{symbol}}",
+    "onChain": "上 {{chain}}"
+  },
+  "coinPay": {
+    "title": "代幣不足",
+    "best": "最佳",
+    "unknownBalance": "餘額暫時不可用",
+    "confirmInWallet": "確認你的錢包…"
+  },
+  "feedFilters": {
+    "count": "已開啟 {{count}} 個篩選",
+    "show": "顯示篩選",
+    "collapse": "隱藏篩選",
+    "savePreset": "儲存為預設",
+    "clearAll": "清除所有篩選",
+    "remove": "移除 {{label}}",
+    "presetName": "預設名稱",
+    "save": "儲存",
+    "clearAllShort": "清除全部",
+    "updatePreset": "重新命名預設",
+    "myPresets": "我嘅預設",
+    "done": "完成",
+    "edit": "編輯",
+    "deletePreset": "刪除 {{name}}",
+    "saveCurrent": "+ 儲存目前設定",
+    "groupType": "類型",
+    "groupTag": "標籤",
+    "groupDate": "日期",
+    "groupSort": "排序",
+    "groupAccess": "存取權"
+  },
+  "costream": {
+    "cancelRequest": "取消申請",
+    "you": "你",
+    "muteMe": "靜音麥克風",
+    "unmuteMe": "取消靜音麥克風",
+    "cameraOff": "閂相機",
+    "cameraOn": "啟動相機",
+    "leaveScreen": "退出",
+    "cancel": "取消",
+    "battleMinutes": "{{count}} 分鐘",
+    "linkCopied": "邀請連結已複製",
+    "join": "加入",
+    "decline": "拒絕",
+    "title": "來賓",
+    "copyLink": "複製邀請連結",
+    "invite": "邀請",
+    "unmute": "取消靜音",
+    "mute": "靜音",
+    "remove": "移除",
+    "notNow": "而家唔使",
+    "home": "前往 Riftn",
+    "liveNow": "而家住",
+    "signInToJoin": "連接加入"
+  },
+  "search": {
+    "close": "關閉搜尋",
+    "open": "搜尋"
+  },
+  "articleTile": {
+    "title": "文章方塊",
+    "cover": "封面",
+    "dropcap": "首字放大",
+    "saveFailed": "儲存唔到。再試一次。"
+  },
+  "profileImage": {
+    "coverSaved": "橫額已更新",
+    "avatar": "頭像",
+    "cover": "橫額",
+    "copied": "圖片已複製到剪貼簿",
+    "copyFailed": "複製唔到嗰張圖片",
+    "change": "更改",
+    "paste": "貼上",
+    "copy": "複製",
+    "delete": "刪除"
+  },
+  "wideVideo": {
+    "translatedFrom": "翻譯自 {{lang}}",
+    "translate": "翻譯",
+    "comments": "留言",
+    "noComments": "暫時冇留言"
+  },
+  "lyricSongs": {
+    "label": "歌詞"
+  },
+  "liveTiming": {
+    "startNow": "由而家開始"
+  },
+  "linkTv": {
+    "openApp": "打開 Riftn",
+    "title": "喺電視登入",
+    "signIn": "登入",
+    "doneTitle": "你部電視已經登入咗"
   }
 }

@@ -75,7 +75,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "Ṣàtúnṣe fídíò"
+    "preview": {
+      "title": "Awotẹlẹ",
+      "phone": "Fóònù"
+    },
+    "editVideo": "Ṣàtúnṣe fídíò",
+    "postOptions": "Awọn aṣayan Ifiweranṣẹ"
   },
   "collected": {
     "removeShown": "Yọ {{name}} kúrò nínú àpò owó rẹ",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "turnOn": "Tan an",
+    "stackTop": "Ìgbésẹ̀ kan mọ́",
+    "stackAccent": "Tẹ kóòdì àpùlẹ́ẹ̀sì rẹ.",
     "wrongCode": "Kóòdì yẹn kò bá a mu. Gbìyànjú èyí tó tuntun nínú àpùlẹ́ẹ̀sì (app) rẹ.",
     "signingInAs": "Wíwọlé gẹ́gẹ́ bí",
     "signIn": "Wọlé",
@@ -289,7 +296,24 @@
     "tab": "Ọ̀rọ̀"
   },
   "comic": {
-    "showAll": "Fi gbogbo ojú ìwé {{count}} hàn"
+    "editor": {
+      "count": "{{count}} ti {{limit}} oju iwe",
+      "cover": "Ibadandun",
+      "caption": "Akọsilẹ fun oju iwe yii",
+      "alt": "Ọrọ iyalẹnu: ohun ti oju iwe naa fihani"
+    },
+    "showAll": "Fi gbogbo ojú ìwé {{count}} hàn",
+    "converted": "Ó ń hàn bí kọ́míìkì báyìí",
+    "unconverted": "Ó ń hàn bí carousel báyìí",
+    "convertFailed": "Kò ṣeé ṣe láti yí ìtòlẹ́sẹẹsẹ padà",
+    "toCarousel": "Fi hàn bí carousel",
+    "toComic": "Sọ ọ́ di kọ́míìkì",
+    "cards": "Padà si awọn kaadi",
+    "open": "Ṣii comic, oju iwe {{page}} ti {{total}}",
+    "page": "Oju iwe {{page}}",
+    "alt": "Ọrọ iyalẹnu",
+    "pages": "Àwọn ojú-ìwé",
+    "goto": "Oju iwe {{page}}"
   },
   "comicBorder": {
     "title": "Ìlà etí",
@@ -662,6 +686,7 @@
   },
   "contentWarning": {
     "label": "Ìkìlọ̀ àkóónú",
+    "view": "Wo ifiweranṣẹ",
     "placeholder": "Kọ ìkìlọ̀ rẹ síbí",
     "add": "Ṣafikun ìkìlọ̀ àkóónú",
     "remove": "Yọ ìkìlọ̀ àkóónú kúrò",
@@ -1578,6 +1603,12 @@
   },
   "common": {
     "play": "Ṣe é",
+    "more": "Sí i",
+    "expand": "Faagun",
+    "seeAll": "Wo gbogbo rẹ̀",
+    "pause": "Duro",
+    "optional": "(Kò pọn dandan)",
+    "saving": "Ńfipamọ́...",
     "copy": "Ṣe àdàkọ",
     "confirm": "Jẹrisi",
     "mute": "Pa ohùn",
@@ -1707,6 +1738,7 @@
   },
   "filters": {
     "sort": "Tò",
+    "audio": "Ohùn",
     "category": "Ẹ̀ka",
     "searchCategories": "Wá àwọn ẹ̀ka...",
     "noMatches": "Kò sí ohun tó bára mu",
@@ -2060,6 +2092,7 @@
     "loginDescription": "Wọlé láti rí àti ṣàkóso àwọn àmì ìwé tí o fipamọ́.",
     "playlist": {
       "makePublic": "Akojọ orin ti gbogbo eniyan",
+      "saveFailed": "A ti fi ohùn náà ránṣẹ́. Lo Fipamọ́ lórí ìfìwéránṣẹ́ náà láti fi kún àkójọ orin.",
       "makePublicHint": "Ẹnikẹ́ni lè rí àkájọ ìwé yìí lórí fáìlì rẹ.",
       "publicBadge": "Gbogbo eniyan",
       "copyLink": "Kọ́ ìjápọ àtòjọ orin",
@@ -2076,6 +2109,7 @@
   },
   "notifications": {
     "title": "Ìwífúnni",
+    "drawerClose": "Pa àwọn ìfitónilétí rẹ",
     "markAllRead": "Samisi gbogbo rẹ̀ bíi pé a ti kà",
     "groupNew": "Tuntun",
     "groupToday": "Lónìí",
@@ -2423,6 +2457,7 @@
   },
   "auth": {
     "accountDeleted": "A ti pa àkọọ́lẹ̀ yìí rẹ́. O lè tún forúkọ sílẹ̀ bí àkọọ́lẹ̀ tuntun.",
+    "signIn": "Wọlé",
     "accountDeletedHours_one": "A ti pa àkọọ́lẹ̀ yìí rẹ́. O lè tún forúkọ sílẹ̀ pẹ̀lú ímeèlì tàbí fóònù kan náà ní nǹkan bí wákàtí {{count}}.",
     "accountDeletedHours_other": "A ti pa àkọọ́lẹ̀ yìí rẹ́. O lè tún forúkọ sílẹ̀ pẹ̀lú ímeèlì tàbí fóònù kan náà ní nǹkan bí wákàtí {{count}}.",
     "accountDeletedDays_one": "A ti pa àkọọ́lẹ̀ yìí rẹ́. O lè tún forúkọ sílẹ̀ pẹ̀lú ímeèlì tàbí fóònù kan náà ní nǹkan bí ọjọ́ {{count}}.",
@@ -2442,6 +2477,7 @@
       "noOne": "A kò rí ẹnikẹ́ni"
     },
     "reply": "Dáhùn",
+    "searchInChat": "Wa ninu iwiregbe",
     "react": "Fèsì",
     "edit": "Ṣàtúnṣe",
     "forward": "Firánṣẹ́ síwájú",
@@ -2487,6 +2523,11 @@
   },
   "music": {
     "listeningCount_one": "{{count}} gbigbọ",
+    "searchStages": "Àwọn yàrá ohùn",
+    "searchUpcoming": "Ti n bọ",
+    "searchRadioStations": "Àwọn ibùdó rédíò",
+    "searchRadio": "Rédíò",
+    "searchMusic": "Orin",
     "listeningCount_other": "{{count}} gbigbọ",
     "all": "Gbogbo",
     "tracks": "Orin",
@@ -2560,6 +2601,13 @@
       "members_other": "{{value}} awọn ọmọ ẹgbẹ"
     },
     "unavailable": "Àkọsílẹ̀ kò sí",
+    "articleShort": "Àpilẹ̀kọ",
+    "follow": "Tẹ̀lé",
+    "articleMinRead": "{{count}} min ka",
+    "articleViews": "Ìwò {{views}}",
+    "sortBy": "Tò lẹ́sẹẹsẹ nípasẹ̀",
+    "pinnedShort": "Títì",
+    "repostedShort": "Tún fi ránṣẹ́",
     "viewGrid": "Iwoye grid",
     "viewList": "Wo àtòjọ",
     "viewMode": "Wo",
@@ -2607,6 +2655,10 @@
     },
     "tabs": {
       "playlists": "Àwọn àtòjọ orin",
+      "videos": "Fídíò",
+      "live": "Lásìkò",
+      "images": "Àwòrán",
+      "posts": "Firánṣẹ́",
       "dislikes": "Àgbàjọ",
       "likes": "Ìfẹ́ràn",
       "articles": "Àpilẹ̀kọ"
@@ -2775,6 +2827,11 @@
       "saved": "Àkọsílẹ̀ tí ó wà ní ìpamọ́."
     },
     "tasks": {
+      "pacing": {
+        "label": "Ìgbà tí ó yẹ kí o gbé ìgbésẹ̀",
+        "now": "Lẹsẹkẹsẹ",
+        "hours": "Lori {{count}} wakati"
+      },
       "privateTitle": "Àwọn aṣojú wà ní ìfihàn àdáni",
       "privateBody": "Ẹ̀yà yìí wà fún @maldoteth lọ́wọ́lọ́wọ́ báyìí.",
       "title": "Fún aṣojú kan ní iṣẹ́",
@@ -3244,6 +3301,11 @@
   },
   "governance": {
     "addMedia": "Fi àwòrán tàbí fídíò kún un",
+    "winner": "Olubori",
+    "optionWinner": "Olùborí: {{option}}",
+    "optionNoWinner": "Kò sí olùborí tó hàn kedere",
+    "optionTapToUndo": "Tẹ ìdáhùn rẹ lẹ́ẹ̀kan sí i láti gba ìbò rẹ padà",
+    "optionPickOne": "Yan ìdáhùn kan",
     "badgeHoldersOnly": "Àwọn oní-bàájì nìkan",
     "draftSavedRetry": "Àdàkọ rẹ ti wà ní ìpamọ́ — tẹ Tẹ́lẹ̀ sí àtúnyẹ̀wò.",
     "freeForBadgeHolders": "Ọ̀fẹ́ fún àwọn oní-bàájì. Àkọsílẹ̀ rẹ yóò gba bí o ṣe ń tẹ ìwé.",
@@ -3831,7 +3893,57 @@
     "pendingSubmitted": "{{amount}} àmi-ìṣẹ́ ni a ti fi sílẹ̀. Ìfọwọ́ sí tí a sì ń ṣàyẹ̀wò. Má ṣe fi rán an sílẹ̀ lẹ́ẹ̀kan sí i."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "So owó àmì kan pọ̀ láti àkọlé ẹgbẹ́ (ṣàtúnṣe, lẹ́yìn náà Ticker), gbogbo rírà yóò sì hàn nínú ìbánisọ̀rọ̀ yìí.",
+      "unsupported": "${{symbol}} wà lórí chain tàbí irú pool tí bọ́ọ̀tì rírà kò tíì ń ṣọ́. Àwọn tí a ṣàtìlẹ́yìn: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism àti Avalanche (àwọn pool bíi Uniswap v2/v3).",
+      "enabled": "Fi ìkìlọ̀ rírà ránṣẹ́",
+      "minUsd": "Rírà tó kéré jù láti fi ránṣẹ́"
+    },
+    "automod": {
+      "saved": "Ti fipamọ",
+      "noAccess": "Olùní àti àwọn alákòóso nìkan ló lè yí ètò wọ̀nyí padà.",
+      "bannedWords": "Awọn ọrọ ti a ẹ ko",
+      "bannedWordsPlaceholder": "jìbìtì\nrug pull",
+      "saveWords": "Fi àwọn ọ̀rọ̀ pamọ́",
+      "blockLinks": "Dí àwọn ìjápọ̀",
+      "repeats": "Dí àtúnsọ",
+      "flood": "Anti-flood",
+      "floodMax": "Awọn ifiranṣẹ {{count}}",
+      "bannedWord": "Ìfiránṣẹ́ yẹn ní ọ̀rọ̀ tí ẹgbẹ́ yìí kò gbà láàyè.",
+      "links": "A kò gba ìjápọ̀ láàyè nínú ẹgbẹ́ yìí.",
+      "repeat": "O ṣẹ̀ṣẹ̀ fi ìyẹn ránṣẹ́. Gbìyànjú láti sọ nǹkan tuntun.",
+      "floodError": "O ń fi ránṣẹ́ kíákíá jù. Dúró {{value1}}s kí o sì gbìyànjú lẹ́ẹ̀kan sí i.",
+      "reserved": "Irú ìfiránṣẹ́ yẹn lè wá láti ọ̀dọ̀ àwọn bọ́ọ̀tì ẹgbẹ́ nìkan.",
+      "saveFailed": "Kò ṣeé ṣe láti fi pamọ́. Gbìyànjú lẹ́ẹ̀kan sí i."
+    },
+    "entry": {
+      "chip": "{{amount}} láti dara pọ̀",
+      "failed": "A kò tíì lè jẹ́rìísí ìsanwó rẹ. Tí owó àmì bá ti kúrò nínú àpò owó rẹ, tẹ Dara pọ̀ lẹ́ẹ̀kan sí i ní ìṣẹ́jú kan."
+    },
+    "holderGate": {
+      "chip": "Àwọn olùní nìkan · {{amount}}+",
+      "topHolders": "Àwọn olùní tó ga jù",
+      "tab": "Àwọn tó ní",
+      "cleared": "Ẹnikẹ́ni lè dara pọ̀ lẹ́ẹ̀kan sí i",
+      "saved": "A ti fi òfin olùní pamọ́",
+      "title": "Àwọn olùní nìkan",
+      "chain": "Pq",
+      "which": "Tọ́kẹ̀nì",
+      "dehubTokens": "Owó àmì Riftn",
+      "otherToken": "Owó àmì mìíràn",
+      "token": "Àdéhùn owó àmì",
+      "reading": "Ó ń ka owó àmì…",
+      "badAddress": "Ìyẹn kì í ṣe àdírẹ́sì owó àmì",
+      "minimum": "Ìwọ̀n tó kéré jù láti ní",
+      "save": "Fi òfin olùní pamọ́",
+      "required": "Àwọn olùní nìkan: àpò owó rẹ kò ní owó àmì àwùjọ yìí tó láti bá wọn sọ̀rọ̀.",
+      "failed": "A kò lè ka ìwọ̀ntúnwọ̀nsì rẹ báyìí. Gbìyànjú lẹ́ẹ̀kan sí i láìpẹ́.",
+      "short": "Àwọn olùní nìkan: o nílò {{need}}. O ní {{have}}.",
+      "saveFailed": "Kò ṣeé ṣe láti fi òfin olùní pamọ́"
+    },
     "sortTop": "Òkè",
+    "inMessages": "Nínú Ìfiránṣẹ́",
+    "addToMessages": "Fi kún Ìfiránṣẹ́",
     "shareLink": "Pin ọna asopọ",
     "pinnedMore": "Sí i",
     "showFirst": "Fihan ni akọkọ",
@@ -3897,6 +4009,12 @@
     "posts": "Àwọn Àtẹ̀jáde",
     "chat": {
       "intervalHour": "Wákàtí 1",
+      "imageSize": "Àwòrán gbọdọ̀ kéré ju 10MB",
+      "jumpToReply": "Lọ sí ìfiránṣẹ́ tí a fèsì sí",
+      "photo": "Fọ́tò",
+      "pinsText": "Ọ̀rọ̀",
+      "pinsMedia": "Mídíà",
+      "pinsLinks": "Àwọn ìjápọ̀",
       "intervalHours": "{{count}} wákàtí",
       "intervalMinute": "Iṣẹju 1",
       "intervalMinutes": "{{count}} iṣẹju",
@@ -3963,6 +4081,7 @@
     "showMore": "Fi àwọn mìíràn hàn",
     "manage": {
       "rightNotHeld": "O kò ní ẹ̀tọ́ yìí fún ara rẹ",
+      "tabAutoMod": "Auto-mod & bọ́ọ̀tì",
       "customTitle": "Àkọlé àṣà",
       "adminBadge": "Àpò òṣìṣẹ",
       "saveChanges": "Fipamọ awọn ayipada",
@@ -4133,6 +4252,9 @@
     "bannedFromCommunity": "A ti fòfin de ọ láti inú àwùjọ yìí.",
     "newChat": {
       "newChannel": "Ikanni tuntun",
+      "adminsOnly": "Àwọn alákòóso nìkan ló ń firánṣẹ́ nínú ikanni yìí.",
+      "groupCreated": "A ti ṣẹ̀dá ẹgbẹ́",
+      "channelCreated": "A ti ṣẹ̀dá ikanni",
       "newGroup": "Ẹgbẹ́ tuntun",
       "channelName": "Orúkọ ikanni",
       "groupName": "Orúkọ ẹgbẹ́",
@@ -6677,7 +6799,7 @@
     "triggerPhrases": "Àwọn gbólóhùn Trigger",
     "triggerPhrasesComma": "Awọn gbolohun ọrọ Trigger (pinpin comma)",
     "triggerPhrasesHint": "(comma-separated, lo pelu /)",
-    "triggerPhrasesPlaceholder": "dehub poster, dehub social, dehub banner",
+    "triggerPhrasesPlaceholder": "riftn poster, riftn social, riftn banner",
     "hubTriggersPlaceholder": "e.g. ibalẹ, akọle, onkọwe",
     "autoActivateHint": "Nígbà tí àwọn àtẹ̀jíṣẹ́ aṣàmúlò bá ní ọ̀kan nínú àwọn wọ̀nyí, ọ̀nà yìí máa ń ṣiṣẹ́ lọ́nà àdáni.",
     "systemPrompt": "Ìtòlẹ́sẹẹsẹ kíákíá",
@@ -7183,6 +7305,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Duro fun iṣẹju 1",
+    "title": "Ṣàkóso",
     "timeout10m": "Duro fun iṣẹju 10",
     "timeout1h": "Duro fun wakati 1",
     "ban": "Ẹ ko le sọ ohun kan ninu awọn ìrìn yii",
@@ -7664,6 +7787,7 @@
   },
   "live": {
     "chatJoined": "darapọ̀",
+    "liveBadge": "Lásìkò",
     "chatSentGift": "fi ránṣẹ́",
     "shop": "Ṣọọbu",
     "shopThisStream": "Ra ṣiṣan yii",
@@ -8378,6 +8502,12 @@
   },
   "videoPlayer": {
     "volume": "Ìwọ̀n ohùn",
+    "seek": "Wá",
+    "play": "Bẹ̀rẹ̀",
+    "pause": "Duro",
+    "unmute": "Tan ohùn",
+    "mute": "Pa lẹ́nu mọ́",
+    "restore": "Pada",
     "processing": "Ṣíṣe fídíò...",
     "processingFailed": "Ṣíṣe fídíò kùnà",
     "retryHint": "Kò sí ohun tí a lè tún ṣe — a fi fáìlì rẹ pamọ́.",
@@ -8570,6 +8700,7 @@
   },
   "converter": {
     "seoTitle": "Converter: tun fidio sinu Riftn",
+    "stopped": "Dúró",
     "seoDescription": "Fún ìjápọ láti YouTube, TikTok, Instagram, X àti púpọ̀ sí i, kí o sì tẹ̀ ẹ́ jáde gẹ́gẹ́ bí ìtàkùn Riftn.",
     "title": "Tun fidio wọ",
     "migrateAll": "Gbe gbogbo",
@@ -11151,6 +11282,8 @@
     },
     "textSelection": {
       "applyBox": "Lo iwọn apoti ọrọ",
+      "italic": "Títẹ̀",
+      "underline": "Fàlà sí ìsàlẹ̀",
       "applySpacing": "Wọlé",
       "bold": "Ọ̀rọ̀ ẹ̀ẹ̀ẹ̀",
       "boxHint": "Ìwọ̀n àpótí jẹ́ ìpín ojú-ìwé kí ojú-ìwé tó yí padà. Bí wọ́n ṣe ń lo àwọn ìwọ̀n méjèèjì yí padà sí àkójọpọ̀ àti ìlànà àfọwọ́kọ.",
@@ -11655,6 +11788,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Ìgbóòkún yìí wà láàyè lórí àkọsílẹ̀ rẹ àti nínú Ìtẹ̀lé, ṣùgbọ́n kì yóò farahàn nínú ilé-ìwòye Àkọ́kọ́. Di tóka Riftn pọ̀ sí i láti ṣí àwọn àmì gíga àti àkópọ̀ ilé-ìwòye ojoojúmọ́ sí i.",
+    "cut": "Ge",
+    "copy": "Daakọ",
+    "paste": "Fi",
+    "selectAll": "Yan gbogbo",
     "postCostShortfall": "Ìgbóòkún yìí jẹ́ tóka {{amount}} àti pé o ní {{held}}.",
     "paymentConfirmingDescription": "A ti gbé tóka rẹ lọ. A óò parí ìfọwọ́sí owó náà láìpẹ́.",
     "transferIncomplete": "Ìdánáwo tóka náà kò parí. A óò béèrè lọ́wọ́ rẹ lẹ́ẹ̀kan síwájú kí o tó tún fi ìgbóòkún tí a san owó rẹ̀ sílẹ̀.",
@@ -12391,6 +12528,8 @@
   },
   "dm": {
     "shareGroups": "Àwọn ẹgbẹ́",
+    "sendMessage": "Fi ìfiránṣẹ́ ránṣẹ́",
+    "photo": "Fọto",
     "shareKindChannel": "Ikanni",
     "shareKindCommunity": "Àwùjọ",
     "reportMessage": "Ròyìn ìfiránṣẹ́",
@@ -12722,7 +12861,42 @@
     "reminderLater": "Kò sí ní ìsinsin yìí"
   },
   "copy": {
+    "studio": {
+      "draw": "Yà",
+      "cancel": "Fagilee",
+      "prev": "Fọ́tò tó ṣáájú",
+      "next": "Fọ́tò tó kàn",
+      "done": "Ṣe",
+      "original": "Atilẹba",
+      "typeHere": "Kọ síbí",
+      "straighten": "Tọ́ ọ",
+      "resetDial": "Tun ṣe",
+      "text": "Ọ̀rọ̀",
+      "stickers": "Àwọn àmì ìdánilẹ́kọ̀ọ́",
+      "deleteLayer": "Paarẹ",
+      "undo": "Fagihun",
+      "mention": "Ìtọ́kasí",
+      "textBg": "Ẹ̀yìn",
+      "layerHint": "Fa àwọn ọ̀rọ̀ àti sítíkà láti gbé wọn. Tẹ̀ ẹ́ lẹ́ẹ̀mejì láti yí àwọn ọ̀rọ̀ padà."
+    },
+    "peoplesearch": {
+      "label": "Ènìyàn"
+    },
     "9db7b5ba03bb": "A ti dá a padà sí Àwọn ìbéèrè",
+    "d4b1ea5708dd": "Àkójọpọ̀",
+    "ce5655253a4c": "Wọlé pẹ̀lú Riftn",
+    "caac88c81c38": "Ó ti wà ní èdè rẹ tẹ́lẹ̀",
+    "4b3c1e0a7d21": "Ṣe àkíyèsí ohùn",
+    "3ac575dcce24": "Ṣe igbasilẹ aworan",
+    "7a4ebea4b617": "Duro {{value1}}",
+    "removeTickerCard": "Yọ káàdì àmì-ìṣàfihàn kúrò",
+    "fea4b5ceffa8": "Orin",
+    "4bf9a522a0de": "Ohùn fídíò",
+    "5405fb40dded": "Orin nìkan",
+    "dce6eb4447ef": "Àdàpọ̀",
+    "0f8fed0dc99b": "Fídíò nìkan",
+    "e51c5f7d0545": "Ìsọdọtun àkọọ́lẹ̀ kò ṣàṣeyọrí",
+    "5c2e8a1f0b74": "Ìṣẹlẹ̀ Ìṣẹlẹ̀",
     "bb2be752e079": "Kò ṣeé ṣe láti yí ipò padà",
     "ae6a0ffbe609": "A sàmì sí i pé Ó wà nínú ìlà",
     "ad389aa4c08e": "Ìdí:",
@@ -15121,7 +15295,7 @@
     "546ebb8eb993": "Àwọn àlẹ̀mọ́",
     "b40b3713b43d": "Ṣí àkojọ aṣàyàn",
     "99af6606ff9d": "Àkojọ aṣàyàn",
-    "8ee0cba52fcd": "ilé dehub",
+    "8ee0cba52fcd": "ilé Riftn",
     "d696a35bdd18": "Àkọsílẹ̀",
     "3c7e8ac23a6f": "Ṣe àtakò ìpinnu yìí",
     "ebfe8c93e18f": "Kí ni o rò pé a fò dá? Àlàyé nípa ohun tó wà nínú rẹ̀ máa ń ṣèrànwọ́ ju ohunkóhun mìíràn lọ.",
@@ -16994,7 +17168,6 @@
     "6ee5630c9dde": "Ìṣẹlẹ̀ Ìṣẹlẹ̀",
     "fb673c9c986e": "Ìṣẹlẹ̀ Riftn",
     "2b13f4c55720": "Ìṣẹlẹ̀ Ìṣẹlẹ̀",
-    "1205929886b3": "Ìṣẹ̀ṣe Ìṣẹ̀ṣe",
     "24a657b7384e": "Ìṣẹlẹ̀ AI",
     "fea1030abae5": "Ìṣẹlẹ̀ AI",
     "7209e5080253": "Óṣọ́ Ìṣẹ̀ṣe Ìṣẹ̀ṣe",
@@ -18262,6 +18435,11 @@
     "6e71ae3669b1": "Àbájáde tí a fi pamọ́ kò sí"
   },
   "articles": {
+    "format": {
+      "image": "Fi àwọn àwòrán kún un",
+      "bold": "Ọ̀rọ̀ ẹ̀ẹ̀ẹ̀",
+      "italic": "Ọ̀rọ̀"
+    },
     "cardLabel": "Àpilẹ̀kọ · {{count}} min ka",
     "readTitle": "Ka \"{{title}}\"",
     "read": "Ka àpilẹ̀kọ",
@@ -18870,6 +19048,7 @@
   },
   "chatTabs": {
     "addToTab": "Fi kún táàbù",
+    "saveFailed": "Kò ṣeé ṣe láti fi àwọn táàbù rẹ pamọ́, gbìyànjú lẹ́ẹ̀kan sí i",
     "newWith": "Táàbù tuntun…",
     "hide": "Fi táàbù pamọ́",
     "edit": "Ṣàtúnṣe àwọn táàbù",
@@ -18925,6 +19104,9 @@
     "neverLink": "Ẹgbẹ́ Riftn kò ní fi ìjápọ̀ ránṣẹ́ sí ọ nínú DM láé láti tún profaili tàbí àpò owó rẹ ṣe. Má ṣe ṣí ìjápọ̀, má ṣe so àpò owó rẹ pọ̀, má sì ṣe buwọ́lu ohunkóhun. Dí àkọọ́lẹ̀ yìí kí o sì ròyìn rẹ̀."
   },
   "post": {
+    "media": {
+      "editVideo": "Ṣàtúnṣe fídíò"
+    },
     "destruct": {
       "offBody": "Ìfiránṣẹ́ náà máa wà níbẹ̀.",
       "onBody": "Ìfiránṣẹ́ náà máa pa ara rẹ̀ rẹ́ ní {{value1}} lẹ́yìn tí ó jáde."
@@ -18932,6 +19114,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "A tì í pa · {{price}}",
+    "sheetPaying": "Ṣíṣe owó",
+    "sheetConfirming": "Ìfìdí rẹ̀ múlẹ̀",
     "lockVideo": "Tì fídíò pa",
     "lockPhoto": "Tì fọ́tò pa",
     "lockCustom": "Mìíràn",
@@ -18949,5 +19133,156 @@
     "notInterestedHint": "O ń rí àwọn ìfiránṣẹ́ díẹ̀ láti ọ̀dọ̀ àwọn ènìyàn wọ̀nyí. A kì í sọ fún wọn rárá.",
     "notInterestedEmpty": "Kò sí ẹnìkan níbí síbẹ̀.",
     "showAgain": "Tún fihàn"
+  },
+  "liveChat": {
+    "reply": "Fesi"
+  },
+  "chatHold": {
+    "link": "Ọna asopọ",
+    "unpin": "Tú",
+    "report": "Ròyìn"
+  },
+  "liveClips": {
+    "button": "Gé àkókò yìí",
+    "failed": "A kò lè ṣe àgékúrú yìí.",
+    "title": "Àgékù",
+    "posted": "A ti fi àgékúrú ránṣẹ́ sí Shorts",
+    "linkCopied": "Àdàkọ ìjápọ",
+    "copyFailed": "Kò ṣeé ṣe láti da ọ̀nà ìjápọ̀ náà kọ̀wé",
+    "starting": "Ó ń bẹ̀rẹ̀ àgékúrú rẹ…",
+    "capturing": "Ó ń gba ìṣẹ́jú tó kẹ́yìn nínú ìgbóhùnsáfẹ́fẹ́…",
+    "rendering": "Ó ń gé àgékúrú rẹ. Èyí lè gba ìṣẹ́jú díẹ̀…",
+    "length": "Àgékúrú {{seconds}}s",
+    "titlePlaceholder": "Fún àgékúrú rẹ ní àkọlé",
+    "titleLabel": "Àkọlé àgékúrú",
+    "make": "Ṣe àgékúrú",
+    "postToShorts": "Firánṣẹ́ sí Shorts",
+    "postedBody": "Àgékúrú rẹ wà lórí Shorts. Pín in kí àwọn èèyàn púpọ̀ sí i lè rí ìgbóhùnsáfẹ́fẹ́ náà.",
+    "copyLink": "Ẹ̀dà ìjápọ̀",
+    "highlightTitle": "Àfihàn pàtàkì",
+    "post": "Firánṣẹ́",
+    "review": "Atunwo",
+    "dismiss": "Ìkọ̀sílẹ̀",
+    "browseShorts": "Wo àwọn Fídíò kúkúrú"
+  },
+  "spotify": {
+    "seek": "Wá",
+    "pause": "Duro",
+    "backInPost": "Ṣe é níbí dípò",
+    "popOut": "Yọ jáde",
+    "openInSpotify": "Ṣii ni Spotify",
+    "tapToStart": "Tẹ play nínú Spotify player",
+    "inCorner": "Ó ń ṣiṣẹ́ ní igun",
+    "playingNow": "Ṣíṣe eré báyìí",
+    "loading": "Loading...",
+    "paused": "Ó dúró",
+    "preview": "Awotẹlẹ",
+    "stopAndClose": "Dúró kí o sì pa"
+  },
+  "msgMenu": {
+    "edited": "ṣètò",
+    "today": "Lónìí"
+  },
+  "fullscreenChat": {
+    "today": "Lónìí"
+  },
+  "anyCoin": {
+    "copied": "Àdàkọ",
+    "back": "Pada",
+    "sendTitle": "Fi {{symbol}} ránṣẹ́"
+  },
+  "coinPay": {
+    "title": "Kò tó tokens",
+    "best": "Ti o dara julọ",
+    "unknownBalance": "Iwontunwonsi ti ko si",
+    "confirmInWallet": "Jẹrisi ninu apamọwọ rẹ..."
+  },
+  "feedFilters": {
+    "count": "Àlẹ̀mọ́ {{count}} wà ní títàn",
+    "show": "Fi àwọn àlẹ̀mọ́ hàn",
+    "collapse": "Fi àwọn àlẹ̀mọ́ pamọ́",
+    "savePreset": "Fi pamọ́ bí preset",
+    "clearAll": "Pa gbogbo àlẹ̀mọ́ rẹ́",
+    "remove": "Yọ {{label}} kúrò",
+    "presetName": "Orúkọ preset",
+    "save": "Fi pamọ́",
+    "clearAllShort": "Pa gbogbo rẹ̀",
+    "updatePreset": "Yí orúkọ preset padà",
+    "myPresets": "Àwọn preset mi",
+    "done": "Ṣe",
+    "edit": "Ṣàtúnṣe",
+    "deletePreset": "Pa {{name}} rẹ́",
+    "saveCurrent": "+ Fi lọ́wọ́lọ́wọ́ pamọ́",
+    "groupType": "Irú",
+    "groupTag": "Àmì",
+    "groupDate": "Ọjọ́",
+    "groupSort": "Tò",
+    "groupAccess": "Ààyè"
+  },
+  "costream": {
+    "cancelRequest": "Fagilé ìbéèrè",
+    "you": "Iwọ",
+    "muteMe": "Gbohungbohun Mute",
+    "unmuteMe": "Gbohungbohun Unmute",
+    "cameraOff": "Pa kamẹra",
+    "cameraOn": "Tan kamẹra",
+    "leaveScreen": "Kúrò",
+    "cancel": "Fagilee",
+    "battleMinutes": "{{count}} iṣẹju",
+    "linkCopied": "Pe ọna asopọ ti a daakọ",
+    "join": "Darapọ mọ",
+    "decline": "Kọ̀ jálẹ̀",
+    "title": "Àwọn àlejò",
+    "copyLink": "Daakọ ìjápọ ìkésíni",
+    "invite": "Pè",
+    "unmute": "Tan ohùn",
+    "mute": "Pa lẹ́nu mọ́",
+    "remove": "Yọ kúrò",
+    "notNow": "Kò sí ní ìsinsin yìí",
+    "home": "Lọ sí Riftn",
+    "liveNow": "Gbe ni bayi",
+    "signInToJoin": "Sopọ lati darapọ mọ"
+  },
+  "search": {
+    "close": "Pa wíwá mọ́",
+    "open": "Àgbéjáde"
+  },
+  "articleTile": {
+    "title": "Àwọn tile àpilẹ̀kọ",
+    "cover": "Èèpo",
+    "dropcap": "Lẹ́tà ńlá ìbẹ̀rẹ̀",
+    "saveFailed": "Kò ṣeé ṣe láti fi pamọ́. Gbìyànjú lẹ́ẹ̀kan sí i."
+  },
+  "profileImage": {
+    "coverSaved": "A ti ṣàtúnṣe àsíá",
+    "avatar": "Àwòrán Àkọsílẹ̀",
+    "cover": "Àsìá ilẹ̀",
+    "copied": "A ti dàkọ àwòrán sí clipboard",
+    "copyFailed": "Kò lè da àwòrán yẹn kọ̀wé",
+    "change": "Yí padà",
+    "paste": "Fi",
+    "copy": "Daakọ",
+    "delete": "Paarẹ"
+  },
+  "wideVideo": {
+    "translatedFrom": "A túmọ̀ rẹ̀ láti {{lang}}",
+    "translate": "Túmọ̀",
+    "comments": "Àsọyé",
+    "noComments": "Kò sí àsọyé síbẹ̀"
+  },
+  "lyricSongs": {
+    "label": "Ọ̀rọ̀ orin",
+    "allow": "Gba àwọn ẹlòmíràn láyè láti ṣe àti láti fi àwọn orin AI ránṣẹ́ pẹ̀lú àwọn ọ̀rọ̀ wọ̀nyí, kí wọ́n sì mẹ́nuba rẹ gẹ́gẹ́ bí orísun.",
+    "unavailable": "Àwọn ọ̀rọ̀ orin wọ̀nyí kò sí mọ́.",
+    "credit": "Ọ̀rọ̀ orin láti ọwọ́ @{{author}}"
+  },
+  "liveTiming": {
+    "startNow": "Bẹrẹ ni bayi"
+  },
+  "linkTv": {
+    "openApp": "Ṣii Riftn",
+    "title": "Wọlé lórí TV",
+    "signIn": "Wọlé",
+    "doneTitle": "Wọ́n fọwọ́ sí ẹ̀rọ amóhùnmáwòrán rẹ."
   }
 }

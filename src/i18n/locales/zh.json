@@ -75,7 +75,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "编辑视频"
+    "preview": {
+      "title": "预览",
+      "phone": "手机"
+    },
+    "editVideo": "编辑视频",
+    "postOptions": "帖子选项"
   },
   "collected": {
     "removeShown": "从你的钱包中移除 {{name}}",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "turnOn": "开启",
+    "stackTop": "再进一步",
+    "stackAccent": "输入您的应用代码。",
     "wrongCode": "该代码不匹配。请尝试应用中的最新代码。",
     "signingInAs": "正在登录为",
     "signIn": "登录",
@@ -290,7 +297,26 @@
     "tab": "文字"
   },
   "comic": {
-    "showAll": "显示全部 {{count}} 页"
+    "editor": {
+      "count": "{{count}} / {{limit}} 页",
+      "cover": "封面",
+      "caption": "此页标题",
+      "alt": "替代文字：页面显示的内容"
+    },
+    "showAll": "显示全部 {{count}} 页",
+    "converted": "现在以漫画显示",
+    "unconverted": "现在以轮播显示",
+    "convertFailed": "无法更改布局",
+    "toCarousel": "以轮播显示",
+    "toComic": "转为漫画",
+    "title": "漫画",
+    "cards": "返回卡片",
+    "open": "打开漫画，第 {{page}} 页，共 {{total}} 页",
+    "page": "第 {{page}} 页",
+    "alt": "替代文字",
+    "pages": "页面",
+    "goto": "第 {{page}} 页",
+    "tab": "漫画"
   },
   "comicBorder": {
     "title": "边框",
@@ -663,6 +689,7 @@
   },
   "contentWarning": {
     "label": "内容警告",
+    "view": "查看帖子",
     "placeholder": "在此写下你的警告",
     "add": "添加内容警告",
     "remove": "移除内容警告",
@@ -743,7 +770,7 @@
     "failed": "无法更新Twitch镜像。请重试。"
   },
   "maintenance": {
-    "brand": "德赫布",
+    "brand": "Riftn",
     "mode": "维护模式",
     "description": "我们正在进行维护，稍后再回来。",
     "retry": "重试",
@@ -1600,6 +1627,12 @@
   },
   "common": {
     "play": "播放",
+    "more": "更多",
+    "expand": "展开",
+    "seeAll": "查看全部",
+    "pause": "暂停",
+    "optional": "选填",
+    "saving": "正在保存…",
     "copy": "复制",
     "confirm": "确认",
     "mute": "静音",
@@ -1729,6 +1762,7 @@
   },
   "filters": {
     "sort": "排序",
+    "audio": "音频",
     "category": "分类",
     "searchCategories": "搜索分类...",
     "noMatches": "无匹配",
@@ -1824,7 +1858,6 @@
     "errorVideoGenStart": "无法开始生成视频",
     "videoGenPaymentKept": "你的 {{amount}} 代币 尚未扣除。它会保留在你的账户中，并自动用于下一次费用不超过该金额的生成，因此重试不会重复收费。",
     "errorImageGenFailed": "无法生成图片",
-    "fallbackGrokNotConfigured": "使用 Riftn AI - Grok API 密钥未配置",
     "paymentSuccessGenerating": "支付成功。正在生成您的视频...",
     "imageGenerated": "图片已生成",
     "videoGenFailedDetail": "视频生成失败：{{error}}",
@@ -2099,6 +2132,7 @@
   },
   "notifications": {
     "title": "通知",
+    "drawerClose": "关闭通知",
     "markAllRead": "全部标为已读",
     "groupNew": "新通知",
     "groupToday": "今天",
@@ -2446,6 +2480,7 @@
   },
   "auth": {
     "accountDeleted": "此账户已被删除。您可以重新注册为一个新账户。",
+    "signIn": "登录",
     "accountDeletedHours_one": "此账户已被删除。您可以在约 {{count}} 小时后使用相同的电子邮件或电话号码重新注册。",
     "accountDeletedHours_other": "此账户已被删除。您可以在约 {{count}} 小时后使用相同的电子邮件或电话号码重新注册。",
     "accountDeletedDays_one": "此账户已被删除。您可以在约 {{count}} 天后使用相同的电子邮件或电话号码重新注册。",
@@ -2465,6 +2500,7 @@
       "noOne": "未找到相关结果"
     },
     "reply": "回复",
+    "searchInChat": "在聊天中搜索",
     "react": "表态",
     "edit": "编辑",
     "forward": "转发",
@@ -2510,6 +2546,11 @@
   },
   "music": {
     "listeningCount_one": "{{count}}听",
+    "searchStages": "语音房",
+    "searchUpcoming": "即将开始",
+    "searchRadioStations": "电台",
+    "searchRadio": "电台",
+    "searchMusic": "音乐",
     "listeningCount_other": "{{count}}听",
     "all": "全部",
     "tracks": "曲目",
@@ -2583,6 +2624,13 @@
       "members_other": "{{value}} 成员"
     },
     "unavailable": "个人主页不可用",
+    "articleShort": "文章",
+    "follow": "关注",
+    "articleMinRead": "{{count}} 分钟阅读",
+    "articleViews": "{{views}} 次观看",
+    "sortBy": "按",
+    "pinnedShort": "已置顶",
+    "repostedShort": "重新发布",
     "viewGrid": "网格视图",
     "viewList": "列表视图",
     "viewMode": "查看",
@@ -2630,6 +2678,10 @@
     },
     "tabs": {
       "playlists": "播放列表",
+      "videos": "视频",
+      "live": "直播",
+      "images": "图像",
+      "posts": "发布",
       "dislikes": "踩",
       "likes": "点赞",
       "articles": "文章"
@@ -2798,6 +2850,11 @@
       "saved": "资料保存。"
     },
     "tasks": {
+      "pacing": {
+        "label": "何时采取行动",
+        "now": "立即",
+        "hours": "超过{{count}}小时"
+      },
       "privateTitle": "代理在私人预览中",
       "privateBody": "这个功能目前仅对@maldoteth开放。",
       "title": "给代理分配任务",
@@ -3269,6 +3326,11 @@
   },
   "governance": {
     "addMedia": "添加图片或视频",
+    "winner": "获胜者",
+    "optionWinner": "获胜者：{{option}}",
+    "optionNoWinner": "没有明确的获胜者",
+    "optionTapToUndo": "再次点击您的答案以撤回投票",
+    "optionPickOne": "选择一个答案",
     "badgeHoldersOnly": "仅限徽章持有者",
     "draftSavedRetry": "您的草稿已保存——按“提交”重试。",
     "freeForBadgeHolders": "徽章持有者免费。您的草稿会随您输入而自动保存。",
@@ -3858,7 +3920,57 @@
     "pendingSubmitted": "{{amount}} 个代币已提交。正在检查确认。请勿重复发送。"
   },
   "communities": {
+    "buyBot": {
+      "noToken": "从群组标题链接一个代币（编辑，然后点击 Ticker），每次买入都会显示在此聊天中。",
+      "enabled": "发布买入提醒",
+      "minUsd": "最小买入发布设置"
+    },
+    "automod": {
+      "saved": "已保存",
+      "noAccess": "只有所有者和管理员可以更改这些设置。",
+      "title": "自动审核",
+      "bannedWords": "禁止使用的词语",
+      "bannedWordsPlaceholder": "诈骗\n跑路",
+      "saveWords": "保存单词",
+      "blockLinks": "屏蔽链接",
+      "repeats": "阻止重复",
+      "flood": "防洪",
+      "floodMax": "{{count}} 消息",
+      "bannedWord": "那条消息包含了一个本群不允许使用的词。",
+      "links": "本群组不允许发布链接。",
+      "repeat": "你刚才已经发过那条了。试着说点新鲜的。",
+      "floodError": "您发送得太快了。请等待 {{value1}} 秒后再试。",
+      "reserved": "那种消息只能是群里的机器人发出来的。",
+      "saveFailed": "无法保存。请重试。"
+    },
+    "entry": {
+      "chip": "支付 {{amount}} 以加入",
+      "failed": "我们尚未确认你的付款。如果代币已从你的钱包转出，请在一分钟后点击“加入”。"
+    },
+    "holderGate": {
+      "chip": "仅限持有者 · {{amount}}+",
+      "topHolders": "顶级持有者",
+      "tab": "持有者",
+      "cleared": "任何人都可以再次加入",
+      "saved": "持有者规则已保存",
+      "title": "仅限持有者",
+      "chain": "链",
+      "which": "代币",
+      "dehubTokens": "Riftn 代币",
+      "otherToken": "其他代币",
+      "token": "代币合约",
+      "reading": "正在读取代币……",
+      "badAddress": "这不是一个代币地址",
+      "minimum": "最低持有量",
+      "save": "保存持有者规则",
+      "required": "仅限持有者：你的钱包持有的该社区代币不足，无法聊天。",
+      "failed": "目前无法读取你的余额。请稍后再试。",
+      "short": "仅限持有者：你需要 {{need}}。你持有 {{have}}。",
+      "saveFailed": "无法保存持有者规则"
+    },
     "sortTop": "热门",
+    "inMessages": "已在消息中",
+    "addToMessages": "添加到消息",
     "shareLink": "分享链接",
     "pinnedMore": "更多",
     "showFirst": "优先显示",
@@ -3925,6 +4037,12 @@
     "posts": "帖子",
     "chat": {
       "intervalHour": "1小时",
+      "imageSize": "图片必须小于10MB",
+      "jumpToReply": "跳转至回复的消息",
+      "photo": "照片",
+      "pinsText": "文本",
+      "pinsMedia": "媒体",
+      "pinsLinks": "链接",
       "intervalHours": "{{count}}小时",
       "intervalMinute": "1分钟",
       "intervalMinutes": "{{count}}分钟",
@@ -3991,6 +4109,7 @@
     "showMore": "显示更多",
     "manage": {
       "rightNotHeld": "你没有这个权限",
+      "tabAutoMod": "自动审核与机器人",
       "customTitle": "自定义标题",
       "adminBadge": "管理员",
       "saveChanges": "保存更改",
@@ -4161,6 +4280,9 @@
     "bannedFromCommunity": "您已被此社区禁止",
     "newChat": {
       "newChannel": "新频道",
+      "adminsOnly": "仅管理员可以在此频道发布内容。",
+      "groupCreated": "群组已创建",
+      "channelCreated": "频道已创建",
       "newGroup": "新群组",
       "channelName": "频道名称",
       "groupName": "群组名称",
@@ -6720,7 +6842,7 @@
     "triggerPhrases": "触发词",
     "triggerPhrasesComma": "触发词（用逗号分隔）",
     "triggerPhrasesHint": "（用逗号分隔，配合 / 使用）",
-    "triggerPhrasesPlaceholder": "dehub海报、dehub社交、dehub横幅",
+    "triggerPhrasesPlaceholder": "riftn海报、riftn社交、riftn横幅",
     "hubTriggersPlaceholder": "例如 落地页, 标题, 文案",
     "autoActivateHint": "当用户消息里出现其中之一时，这个技能会自动启用。",
     "systemPrompt": "系统提示词",
@@ -7230,6 +7352,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "超时1分钟",
+    "title": "管理",
     "timeout10m": "超时10分钟",
     "timeout1h": "超时1小时",
     "ban": "禁止观看这些视频流",
@@ -7712,6 +7835,7 @@
   },
   "live": {
     "chatJoined": "加入了",
+    "liveBadge": "直播中",
     "chatSentGift": "送出了",
     "shop": "商品",
     "shopThisStream": "本场直播的商品",
@@ -8164,7 +8288,6 @@
     "optInBlurb": "该层级完全在你的浏览器中运行，使用本地存储（OPFS）。它只在此标签页保持打开时才会贡献 —— 关闭标签页会停止你的节点，重新打开则会启动一个新节点。无需安装，也没有任何后台进程。",
     "optIn": "开启",
     "unsupportedTitle": "此浏览器不受支持",
-    "unsupportedBlurb": "浏览器存储节点需要 Origin Private File System 支持，而此浏览器不提供（Safari 常见如此）。请改用较新版本的 Chrome、Edge 或 Firefox。",
     "dismiss": "忽略",
     "rejectedTitle": "会话需要刷新",
     "rejectedBlurb": "网络拒绝了该节点的会话，通常意味着页面开着时会话已过期。请重新登录并开启 —— 没有任何数据丢失。",
@@ -8426,6 +8549,12 @@
   },
   "videoPlayer": {
     "volume": "音量",
+    "seek": "尋找",
+    "play": "播放",
+    "pause": "暂停",
+    "unmute": "取消静音",
+    "mute": "静音",
+    "restore": "恢复",
     "processing": "正在处理视频…",
     "processingFailed": "视频处理失败",
     "retryHint": "无需重新上传—我们保留了您的文件。",
@@ -8618,6 +8747,7 @@
   },
   "converter": {
     "previousAttempt": "上一次尝试",
+    "stopped": "已停止",
     "seoTitle": "转换器: 将视频导入 Riftn",
     "seoDescription": "粘贴来自 YouTube、TikTok、Instagram、X 等平台的链接，并将其发布为 Riftn 帖子。",
     "title": "导入视频",
@@ -11207,6 +11337,8 @@
     },
     "textSelection": {
       "applyBox": "应用文本框大小",
+      "italic": "斜体",
+      "underline": "下划线",
       "applySpacing": "应用",
       "bold": "粗体",
       "boxHint": "文本框的尺寸是页面在层变换前的百分比。同时应用两个尺寸将开启换行和文本适应。",
@@ -11712,6 +11844,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "此帖子已在您的个人资料和“关注”中显示，但不会出现在“主页”信息流中。持有更多 Riftn 代币可解锁更高等级的徽章和更多的每日主页信息流触达。",
+    "cut": "剪切",
+    "copy": "复制",
+    "paste": "粘贴",
+    "selectAll": "全选",
     "postCostShortfall": "此帖子需要 {{amount}} 个代币，您持有 {{held}} 个。",
     "paymentConfirmingDescription": "您的代币已转移。我们将尽快完成付款确认。",
     "transferIncomplete": "代币转移未成功。下次付费发帖前会再次提示您。",
@@ -11779,7 +11915,6 @@
     "add": "添加表情符号",
     "addedName": "已新增{{name}}",
     "packPlaceholder": "mastodon.social、misskey.io或JSON链接",
-    "packHint": "从Mastodon、Pleroma、Akkoma或Misskey服务器或任何表情符号JSON列表中导入每个表情符号。",
     "importPack": "进口",
     "packAdded": "已添加{{count}}表情符号（已跳过{{skipped}} ）",
     "errors": {
@@ -12449,6 +12584,8 @@
   },
   "dm": {
     "shareGroups": "群组",
+    "sendMessage": "发送消息",
+    "photo": "照片",
     "shareKindChannel": "频道",
     "shareKindCommunity": "社区",
     "reportMessage": "举报消息",
@@ -12783,7 +12920,44 @@
     "reminderLater": "暂时不要"
   },
   "copy": {
+    "studio": {
+      "draw": "绘图",
+      "cancel": "取消",
+      "prev": "上一张照片",
+      "next": "下一张照片",
+      "done": "完成",
+      "original": "原始",
+      "typeHere": "在此输入",
+      "straighten": "拉直",
+      "resetDial": "重置",
+      "text": "文本",
+      "stickers": "贴纸",
+      "deleteLayer": "删除",
+      "undo": "撤销",
+      "mention": "提及",
+      "ticker": "行情",
+      "textBg": "背景",
+      "layerHint": "拖动文字和贴纸以移动它们。轻点两次以更改文字。"
+    },
+    "peoplesearch": {
+      "label": "用户",
+      "none": "未找到任何人"
+    },
     "9db7b5ba03bb": "已移回请求",
+    "d4b1ea5708dd": "概览",
+    "ce5655253a4c": "使用 Riftn 登录",
+    "caac88c81c38": "已在您的语言中",
+    "4b3c1e0a7d21": "播放语音留言",
+    "3ac575dcce24": "下载图片",
+    "7a4ebea4b617": "暂停{{value1}}",
+    "f2598220db3e": "播放{{value1}}",
+    "fea4b5ceffa8": "歌曲",
+    "4bf9a522a0de": "视频声音",
+    "5405fb40dded": "仅限歌曲",
+    "dce6eb4447ef": "混合",
+    "0f8fed0dc99b": "仅视频",
+    "e51c5f7d0545": "个人资料更新失败",
+    "5c2e8a1f0b74": "聲音留言",
     "bb2be752e079": "无法更改状态",
     "ae6a0ffbe609": "已标记为已排队",
     "ad389aa4c08e": "原因：",
@@ -12923,7 +13097,6 @@
     "0eb34f866630": "AT协议（蓝天网）",
     "0ef9806c5055": "未能解除关注。请再试一次。",
     "0f047e3971bf": "浏览器阻止播放 — 点击播放按钮",
-    "0f175a807a6f": "Web3Auth客户端ID未配置",
     "0f7bb833f7ae": "无法记录您的投票",
     "0f95141495c2": "未能解锁钱包",
     "0fa895900e3b": "在Chartopia的活跃蜡烛图和市场面板围绕着一个暗色的交易场所",
@@ -13277,7 +13450,6 @@
     "451d92e1a053": "您已经对此提出申诉—推荐语{{value1}}",
     "455d64d06084": "{{value1}}笔交易暂时不可用。请重试。",
     "45959396fd77": "负面提示在这里很好用",
-    "4599f843c38a": "用户体验/User Experience",
     "46124e023603": "声音",
     "462380995d63": "您没有在这里发送媒体的权限",
     "465e9ba799d1_one": "{{value1}}已通知{{count}}人",
@@ -13654,7 +13826,6 @@
     "7f490a2dcdaa": "克隆失败",
     "7f69649ad704": "波兰",
     "7f7935d3ea6f": "您的账户是 Hive 账户，可在每个 Hive 应用程序之间移动",
-    "7fbd7933cfe0": "Socket 连接超时",
     "7fd8114299cd": "找不到该 pair 的流动性",
     "7fe666fe8198": "回归过去，梦幻般的色调",
     "7ff60540f666": "返回 {{value1}}",
@@ -14426,7 +14597,6 @@
     "f5c65d387b57": "在房间中玩耍 · {{value1}} of {{value2}}",
     "f5d590be06b2": "伊博",
     "f5ed97bf15f1": "您可以从结束按钮关闭舞台。",
-    "f5f71428216b": "wallet payload已损坏",
     "f615e0086898": "解封",
     "f66fd5b412f4": "每个流媒体段都签名，以便可以追溯到源头",
     "f74fac0bec11": "连接拥有此位置的钱包",
@@ -15201,7 +15371,7 @@
     "546ebb8eb993": "篩選器",
     "b40b3713b43d": "打開菜單",
     "99af6606ff9d": "菜單",
-    "8ee0cba52fcd": "dehub房源",
+    "8ee0cba52fcd": "Riftn房源",
     "d696a35bdd18": "個人檔案",
     "3c7e8ac23a6f": "申訴這個決定",
     "ebfe8c93e18f": "你認為什麼東西被忽略了？有關內容的背景幫助比任何東西都重要。",
@@ -15428,9 +15598,9 @@
     "ab87c050148b": "在LinkedIn上分享",
     "13564bc87b1e": "分享到Telegram",
     "27065eecbccd": "在Facebook上分享",
-    "58b616dd23f3": "德胡比卡（Riftn Card）在高级银色外观中展示现代加密支付解决方案",
-    "c321934d39bd": "德胡比卡卡片的堆叠，展示多种卡片变体的优雅呈现",
-    "39e5bdc9314b": "德胡比卡空投计算器界面，显示分配计算",
+    "58b616dd23f3": "Riftn卡（Riftn Card）在高级银色外观中展示现代加密支付解决方案",
+    "c321934d39bd": "Riftn卡卡片的堆叠，展示多种卡片变体的优雅呈现",
+    "39e5bdc9314b": "Riftn卡空投计算器界面，显示分配计算",
     "82796857359a": "查看您的分配：",
     "6cd06db20425": "利维派尔",
     "9fb89dda2206": "访问dhbscan.com",
@@ -15840,7 +16010,6 @@
     "e68ee04dff59": "示例",
     "6bee3b1fbad1": "事件未找到",
     "8d71009f1092": "浏览事件",
-    "7adc6b571ae2": "Riftn指南: Decentralized 社交平台的可视化导览",
     "be9b0ab3584d": "Decentralized 社交平台Riftn的可视化导览： feeds、消息、钱包、质押、治理等。查看每个屏幕并了解去中心化社交平台的工作原理。",
     "ffe5b9da27f5": "移动预览 | Riftn",
     "f814efff2531": "移动开发者UI蓝图",
@@ -16503,7 +16672,6 @@
     "59f03d642b41": "请求",
     "fd3fdb5a65ea": "跟随回复",
     "04a12cab619d": "已复制到剪贴板",
-    "0877581001b8": "ENS profile URL已复制到剪贴板",
     "b00057d60b08": "地址已复制到剪贴板",
     "8361b8c143ec": "您的关注请求正在等待批准。",
     "4dbc9f89189e": "关注这个账号才能看到他们的帖子和内容。",
@@ -18373,6 +18541,11 @@
     "6e71ae3669b1": "保存的输出不可用"
   },
   "articles": {
+    "format": {
+      "image": "添加图片",
+      "bold": "粗体",
+      "italic": "斜体"
+    },
     "cardLabel": "文章 · {{count}} 分钟阅读",
     "readTitle": "阅读 \"#{{title}}\"",
     "read": "阅读文章",
@@ -18981,6 +19154,7 @@
   },
   "chatTabs": {
     "addToTab": "添加到标签",
+    "saveFailed": "无法保存标签，请重试",
     "newWith": "新标签…",
     "hide": "隐藏标签",
     "edit": "编辑标签",
@@ -19036,6 +19210,9 @@
     "neverLink": "Riftn 团队绝不会私信你发送用于修复个人资料或钱包的链接。请勿打开链接、连接钱包或签署任何内容。请屏蔽并举报此账号。"
   },
   "post": {
+    "media": {
+      "editVideo": "编辑视频"
+    },
     "destruct": {
       "offBody": "该帖子将保留。",
       "onBody": "该帖子发布 {{value1}} 后会自动删除。"
@@ -19043,6 +19220,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "已锁定 · {{price}}",
+    "sheetPaying": "支付给",
+    "sheetConfirming": "确认",
     "lockVideo": "锁定视频",
     "lockPhoto": "锁定照片",
     "lockCustom": "其他",
@@ -19060,5 +19239,155 @@
     "notInterestedHint": "你会少看到这些人的帖子。他们不会收到通知。",
     "notInterestedEmpty": "这里还没有人。",
     "showAgain": "重新显示"
+  },
+  "liveChat": {
+    "reply": "回覆"
+  },
+  "chatHold": {
+    "link": "链接",
+    "unpin": "取消置顶",
+    "report": "举报"
+  },
+  "liveClips": {
+    "button": "剪辑此片段",
+    "failed": "无法创建此剪辑。",
+    "title": "剪辑",
+    "posted": "剪辑已发布到Shorts",
+    "linkCopied": "链接已复制",
+    "copyFailed": "无法复制链接",
+    "starting": "正在开始剪辑……",
+    "capturing": "正在获取直播的最后一分钟……",
+    "rendering": "正在剪辑中。这可能需要几分钟……",
+    "length": "{{seconds}}的剪辑",
+    "titlePlaceholder": "为你的剪辑起个标题",
+    "titleLabel": "剪辑标题",
+    "make": "制作剪辑",
+    "postToShorts": "发布到Shorts",
+    "postedBody": "你的剪辑已发布到Shorts。分享它，让更多人发现直播。",
+    "copyLink": "复制链接",
+    "highlightTitle": "高光时刻",
+    "post": "发布",
+    "review": "确认",
+    "dismiss": "忽略",
+    "browseShorts": "浏览短视频"
+  },
+  "spotify": {
+    "seek": "尋找",
+    "pause": "暂停",
+    "play": "播放",
+    "backInPost": "改在此处播放",
+    "popOut": "弹出",
+    "openInSpotify": "在Spotify中打开",
+    "tapToStart": "在 Spotify 播放器中点击播放",
+    "inCorner": "在角落播放",
+    "playingNow": "正在播放",
+    "loading": "载入中…",
+    "paused": "暂停",
+    "preview": "预览",
+    "stopAndClose": "停止并关闭"
+  },
+  "msgMenu": {
+    "edited": "编辑过",
+    "today": "今天"
+  },
+  "fullscreenChat": {
+    "today": "今天"
+  },
+  "anyCoin": {
+    "copied": "已复制",
+    "back": "返回",
+    "sendTitle": "发送 {{symbol}}",
+    "onChain": "在{{chain}}"
+  },
+  "coinPay": {
+    "title": "代币不足",
+    "best": "最佳",
+    "unknownBalance": "余额不可用",
+    "confirmInWallet": "请在钱包中确认…"
+  },
+  "feedFilters": {
+    "count": "已开启 {{count}} 个筛选器",
+    "show": "显示筛选器",
+    "collapse": "隐藏筛选器",
+    "savePreset": "另存为预设",
+    "clearAll": "清除所有筛选器",
+    "remove": "移除 {{label}}",
+    "presetName": "预设名称",
+    "save": "保存",
+    "clearAllShort": "清除全部",
+    "updatePreset": "重命名预设",
+    "myPresets": "我的预设",
+    "done": "完成",
+    "edit": "编辑",
+    "deletePreset": "删除 {{name}}",
+    "saveCurrent": "+ 保存当前设置",
+    "groupType": "类型",
+    "groupTag": "标签",
+    "groupDate": "日期",
+    "groupSort": "排序",
+    "groupAccess": "访问"
+  },
+  "costream": {
+    "cancelRequest": "取消申请",
+    "you": "您",
+    "muteMe": "静音麦克风",
+    "unmuteMe": "取消静音麦克风",
+    "cameraOff": "关闭摄像头",
+    "cameraOn": "打开摄像头",
+    "leaveScreen": "退出",
+    "cancel": "取消",
+    "battleMinutes": "{{count}} 分钟",
+    "linkCopied": "邀请链接已复制",
+    "join": "加入",
+    "decline": "拒绝",
+    "title": "参加者",
+    "copyLink": "复制邀请链接",
+    "invite": "邀请",
+    "unmute": "取消静音",
+    "mute": "静音",
+    "remove": "移除",
+    "notNow": "暂不",
+    "home": "前往 Riftn",
+    "liveNow": "正在直播",
+    "signInToJoin": "连接以加入"
+  },
+  "search": {
+    "close": "關閉搜索",
+    "open": "搜索"
+  },
+  "articleTile": {
+    "title": "文章磁贴",
+    "cover": "封面",
+    "dropcap": "首字下沉",
+    "saveFailed": "无法保存。请重试。"
+  },
+  "profileImage": {
+    "coverSaved": "横幅已更新",
+    "avatar": "头像",
+    "cover": "横幅",
+    "copied": "图片已复制",
+    "copyFailed": "无法复制该图片",
+    "change": "更改",
+    "paste": "粘贴",
+    "copy": "复制",
+    "delete": "删除"
+  },
+  "wideVideo": {
+    "translatedFrom": "已从 {{lang}} 翻译",
+    "translate": "翻译",
+    "comments": "评论",
+    "noComments": "暂无评论"
+  },
+  "lyricSongs": {
+    "label": "歌词"
+  },
+  "liveTiming": {
+    "startNow": "立即开始"
+  },
+  "linkTv": {
+    "openApp": "打开 Riftn",
+    "title": "登录电视",
+    "signIn": "登录",
+    "doneTitle": "您的电视已登录"
   }
 }

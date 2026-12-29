@@ -74,7 +74,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "Video bearbeite"
+    "preview": {
+      "title": "Vorschau",
+      "phone": "Telefon"
+    },
+    "editVideo": "Video bearbeite",
+    "postOptions": "Chöme mit"
   },
   "collected": {
     "removeShown": "{{name}} us dim Portemonnaie näh",
@@ -139,6 +144,8 @@
   },
   "twoFactor": {
     "turnOn": "Aktiviere",
+    "stackTop": "E Bisch Schritt",
+    "stackAccent": "Gib din App-Code ein.",
     "wrongCode": "Das Code hät nöd zuegmache. Probier dä neuste i dinere App.",
     "signingInAs": "Zuechmäldig als",
     "signIn": "Zuechmäldig",
@@ -287,7 +294,24 @@
     "tab": "Tekscht"
   },
   "comic": {
-    "showAll": "Alli {{count}} Siite zeige"
+    "editor": {
+      "count": "{{count}} von {{limit}} Seiten",
+      "cover": "Titelblatt",
+      "caption": "Titel für diese Seite",
+      "alt": "Alternativtext: was die Seite zeigt"
+    },
+    "showAll": "Alli {{count}} Siite zeige",
+    "converted": "Wird jetzt als Comic aazeigt",
+    "unconverted": "Wird jetzt als Karussell aazeigt",
+    "convertFailed": "S Layout het nöd chönne gänderet wärde",
+    "toCarousel": "Als Karussell zeige",
+    "toComic": "Es Comic drus mache",
+    "cards": "Zurück zu den Karten",
+    "open": "Offener Comic, Seite {{page}} von {{total}}",
+    "page": "Seite {{page}}",
+    "alt": "Alternativtext",
+    "pages": "Siite",
+    "goto": "Seite {{page}}"
   },
   "comicBorder": {
     "title": "Rahme",
@@ -369,7 +393,7 @@
     "faq": {
       "a1": "Ja. Riftn is gratis zum Download auf Google Play und im App Store verfügbar, und gratis in der Browser-Version unter riftn.com.",
       "a2": "Android-Handys via Google Play oder direkt per APK-Download, iPhone via den App Store, und jede moderne Desktop- oder Mobile-Browser bei riftn.com.",
-      "a3": "Ja. D'letscht Android-Build isch uss Riftn as direkts APK-Download bi Riftn.io/apk, fir Android 8 und höcher.",
+      "a3": "Ja. D'letscht Android-Build isch uss Riftn as direkts APK-Download bi riftn.com/apk, fir Android 8 und höcher.",
       "a4": "Poste auf ein chronologisches Feed, geh live oder schau dir Live-Streams an, schick verschlüsselte Nachrichten an Freunde (Ende-zu-Ende), tritt Communities bei und führe sie, bewahre Tokens in einem eingebauten Multi-Chain-Wallet auf und verdiene Belohnungen fürs Zuschauen.",
       "q1": "Ja, die Riftn-App isch gratis.",
       "q2": "Weli Gärät chunnt Riftn uf?",
@@ -660,6 +684,7 @@
   },
   "contentWarning": {
     "label": "Inhaltswarnig",
+    "view": "Post anschauen",
     "placeholder": "Schriib dini Warnig da",
     "add": "Inhaltswarnig hinzuefüege",
     "remove": "Inhaltswarnig entferne",
@@ -1579,6 +1604,11 @@
   },
   "common": {
     "play": "Abspiele",
+    "more": "Meh",
+    "expand": "Vergröössere",
+    "seeAll": "Alli aaluege",
+    "pause": "Pausiere",
+    "saving": "Speichere...",
     "copy": "Kopiere",
     "confirm": "Bestätige.",
     "mute": "Stumm schalte",
@@ -1708,6 +1738,7 @@
   },
   "filters": {
     "sort": "Sortiere",
+    "audio": "Töön",
     "category": "Kategorie",
     "searchCategories": "Kategorie sueche...",
     "noMatches": "Kei Träffer",
@@ -2077,6 +2108,7 @@
   },
   "notifications": {
     "title": "Nochrichtä",
+    "drawerClose": "Benachrichtigungen schliessen",
     "markAllRead": "Alli als gläse markiere",
     "groupNew": "Neu",
     "groupToday": "Hüt",
@@ -2424,6 +2456,7 @@
   },
   "auth": {
     "accountDeleted": "Das Konto isch glöscht worde. Du chasch di als neus Konto wieder registriere.",
+    "signIn": "Anmelden",
     "accountDeletedHours_one": "Das Konto isch glöscht worde. Du chasch di i öppe {{count}} Stund mit de gliiche E-Mail oder Telefonnummer wieder registriere.",
     "accountDeletedHours_other": "Das Konto isch glöscht worde. Du chasch di i öppe {{count}} Stunde mit de gliiche E-Mail oder Telefonnummer wieder registriere.",
     "accountDeletedDays_one": "Das Konto isch glöscht worde. Du chasch di i öppe {{count}} Tag mit de gliiche E-Mail oder Telefonnummer wieder registriere.",
@@ -2443,6 +2476,7 @@
       "noOne": "Niemer gfunde"
     },
     "reply": "Antworte",
+    "searchInChat": "Im Chat sueche",
     "react": "Reagiere",
     "edit": "Bearbeite",
     "forward": "Wiiterleite",
@@ -2488,6 +2522,10 @@
   },
   "music": {
     "listeningCount_one": "{{count}} Zuhörende",
+    "searchStages": "Audio-Rüüm",
+    "searchUpcoming": "Künftig",
+    "searchRadioStations": "Radiosänder",
+    "searchMusic": "Musig",
     "listeningCount_other": "{{count}} Zuhörende",
     "all": "Alli",
     "tracks": "Tracks",
@@ -2561,6 +2599,14 @@
       "members_other": "{{value}} Mitglieder"
     },
     "unavailable": "Profil nöd verfüegbar",
+    "articleShort": "Artikkel",
+    "lockedPost": "Gesperrter Beitrag",
+    "follow": "Folge",
+    "articleMinRead": "{{count}} Minutäu",
+    "articleViews": "{{views}} Aasichte",
+    "sortBy": "Sortiere nach",
+    "pinnedShort": "Aaghefte",
+    "repostedShort": "Nomal poste",
     "viewGrid": "Gitter‑Ansicht",
     "viewList": "Listä Ansicht",
     "viewMode": "Blick",
@@ -2608,6 +2654,8 @@
     },
     "tabs": {
       "playlists": "Playlistä",
+      "images": "Bild",
+      "posts": "Poste",
       "dislikes": "Abstimmungen",
       "likes": "Gfäut-mir",
       "articles": "Artikel"
@@ -2776,6 +2824,11 @@
       "saved": "Profil gespeichert."
     },
     "tasks": {
+      "pacing": {
+        "label": "Wenn si chönd",
+        "now": "Sofort",
+        "hours": "Über {{count}} Stunde"
+      },
       "privateTitle": "Agenten sind in privater Vorabansicht",
       "privateBody": "Diese Funktion ist derzeit nur für @maldoteth verfügbar.",
       "title": "Gib einem Agenten eine Aufgabe",
@@ -3248,6 +3301,12 @@
   },
   "governance": {
     "addMedia": "Bild oder Video hinzufügen",
+    "optionPlaceholder": "Antwort {{n}}",
+    "winner": "Gewinner",
+    "optionWinner": "Gwünner: {{option}}",
+    "optionNoWinner": "Kei klare Gwünner",
+    "optionTapToUndo": "Tipp nomol uf dini Antwort, zum dini Stimm zruggzneh",
+    "optionPickOne": "Wähl ei Antwort",
     "badgeHoldersOnly": "Nur mit Badge",
     "draftSavedRetry": "Dein Entwurf ist gespeichert – drücke \"Einreichen\", um es erneut zu versuchen.",
     "freeForBadgeHolders": "Kostenlos für Badge-Inhaber. Dein Entwurf speichert sich, während du tipst.",
@@ -3837,7 +3896,57 @@
     "pendingSubmitted": "{{amount}} Tokens eingereicht. Die Bestätigung wird noch geprüft. Senden Sie sie nicht erneut."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Verknüpf en Token im Gruppe-Chopf (bearbeite, dänn Ticker) und jede Kauf erschiint i dem Chat.",
+      "unsupported": "${{symbol}} isch uf ere Chain oder eme Pool-Typ, wo de Kauf-Bot no nöd überwacht. Unterstützt: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism und Avalanche (Pools im Uniswap-v2/v3-Stil).",
+      "enabled": "Kauf-Alerts poste",
+      "minUsd": "Chliinschte Kauf zum Poste"
+    },
+    "automod": {
+      "saved": "Gspeicheret",
+      "noAccess": "Nur de Bsitzer und d Admins chönd die Iistellige ändere.",
+      "title": "Auto-Mod",
+      "bannedWords": "Gesperrte Wörter",
+      "bannedWordsPlaceholder": "Abzock\nrug pull",
+      "saveWords": "Wörter speichere",
+      "blockLinks": "Links blockiere",
+      "repeats": "Widerholige blockiere",
+      "flood": "Anti-Flood",
+      "floodMax": "{{count}} Nachrichtä",
+      "bannedWord": "Die Nachricht het es Wort, wo die Gruppe nöd erlaubt.",
+      "links": "Links sind i dere Gruppe nöd erlaubt.",
+      "repeat": "Das häsch grad gschickt. Probier, öppis Neus z säge.",
+      "floodError": "Du schicksch z schnäll. Wart {{value1}}s und probier s nomol.",
+      "reserved": "Die Art vo Nachricht cha nur vo de Bots vo de Gruppe cho.",
+      "saveFailed": "Het nöd chönne gspeicheret wärde. Probier s nomol."
+    },
+    "entry": {
+      "chip": "{{amount}} zum Biiträte",
+      "failed": "Mir händ dini Zahlig no nöd chönne bestätige. Wenn Token us dim Wallet gange sind, tipp in ere Minute nomol uf Biiträte."
+    },
+    "holderGate": {
+      "chip": "Nur für Holder · {{amount}}+",
+      "topHolders": "Top-Holder",
+      "tab": "Halter",
+      "cleared": "Jede cha wieder biiträte",
+      "saved": "Holder-Regle gspeicheret",
+      "title": "Nur für Holder",
+      "chain": "Chetti",
+      "dehubTokens": "Riftn-Token",
+      "otherToken": "En andere Token",
+      "token": "Token-Contract",
+      "reading": "Token wird gläse…",
+      "badAddress": "Das isch kei Token-Adrässe",
+      "minimum": "Minimum zum Ha",
+      "save": "Holder-Regle speichere",
+      "required": "Nur für Holder: dis Wallet het nöd gnueg vom Token vo dere Community, zum z chatte.",
+      "failed": "Dis Guethabe het grad nöd chönne gläse wärde. Probier s gli nomol.",
+      "short": "Nur für Holder: du bruuchsch {{need}}. Du häsch {{have}}.",
+      "saveFailed": "D Holder-Regle het nöd chönne gspeicheret wärde"
+    },
     "sortTop": "Top",
+    "inMessages": "I de Nachrichte",
+    "addToMessages": "Zu de Nachrichte dezuefüege",
     "shareLink": "Link teile",
     "pinnedMore": "Meh",
     "showFirst": "Zerscht zeige",
@@ -3904,6 +4013,12 @@
     "posts": "Beiträge",
     "chat": {
       "intervalHour": "1 Stund",
+      "imageSize": "Bild muess chleiner als 10MB sii",
+      "jumpToReply": "Zur beantwortete Nachricht",
+      "photo": "Foto",
+      "pinsText": "Tekscht",
+      "pinsMedia": "Medie",
+      "pinsLinks": "Länks",
       "intervalHours": "{{count}} Stund",
       "intervalMinute": "1 Minute",
       "intervalMinutes": "{{count}} Minute",
@@ -3970,6 +4085,7 @@
     "showMore": "Mehr zeigen",
     "manage": {
       "rightNotHeld": "Du hesch das nöd selber.",
+      "tabAutoMod": "Auto-Mod & Bots",
       "customTitle": "Titel",
       "adminBadge": "Verwaltiger",
       "saveChanges": "Sparis die Änderungen",
@@ -4140,6 +4256,9 @@
     "bannedFromCommunity": "Du bist vom Forum ausgeschlossen.",
     "newChat": {
       "newChannel": "Neue Kanal",
+      "adminsOnly": "Nur Admins posted i dem Kanal.",
+      "groupCreated": "Gruppe erstellt",
+      "channelCreated": "Kanal erstellt",
       "newGroup": "Neui Gruppe",
       "channelName": "Kanalname",
       "groupName": "Gruppename",
@@ -6700,7 +6819,7 @@
     "triggerPhrases": "Triggerphrasen",
     "triggerPhrasesComma": "Triggerphrasen (durch Komma getrennt)",
     "triggerPhrasesHint": "(komma-getrennt, wird mit / verwendet)",
-    "triggerPhrasesPlaceholder": "dehub-poster, dehub-social, dehub-banner",
+    "triggerPhrasesPlaceholder": "riftn-poster, riftn-social, riftn-banner",
     "hubTriggersPlaceholder": "z. B. landing, headline, copywriter",
     "autoActivateHint": "Wenn die Benutzer-Nachrichten eine dieser Triggerphrasen enthalten, aktiviert sich diese Fähigkeit automatisch.",
     "systemPrompt": "System-Prompt",
@@ -7211,6 +7330,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Zeitlimit für 1 Minute",
+    "title": "Mässige",
     "timeout10m": "Zeitlimit für 10 Minuten",
     "timeout1h": "Zeitlimit für 1 Stunde",
     "ban": "Gesperrt von diesen Streams",
@@ -8408,6 +8528,12 @@
   },
   "videoPlayer": {
     "volume": "Lutstärchi",
+    "seek": "Sueche",
+    "play": "Abspiele",
+    "pause": "Pausiere",
+    "unmute": "Ufhebe",
+    "mute": "Stummschalte",
+    "restore": "Wiederherstellen",
     "processing": "Video wird verarbeitet…",
     "processingFailed": "Video-Verarbeitung fehlgeschlagen",
     "retryHint": "Nüt zum Uflade — mir hend Ihri Dateie behalte.",
@@ -8600,6 +8726,7 @@
   },
   "converter": {
     "seoTitle": "Converter: importiere ein Video zu Riftn",
+    "stopped": "Angestoppt",
     "seoDescription": "Füge einen Link von YouTube, TikTok, Instagram, X und mehr ein, und veröffentliche ihn als Riftn-Post.",
     "title": "Video importieren",
     "migrateAll": "Alles migrieren",
@@ -11208,6 +11335,8 @@
     },
     "textSelection": {
       "applyBox": "Textfeldgrösse anpassen",
+      "italic": "Kursiv",
+      "underline": "Unterstriche",
       "applySpacing": "Anwenden",
       "bold": "Fett",
       "boxHint": "Kastendimensionen sinde Prozentuel vum Blatt, voor Layer-Transformationen. Wenn beid Dimensionen angewandt sinde, wirds Wrapping und Textpassung aktiviert.",
@@ -11712,6 +11841,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Die Post isch live uf dim Profil und bi \"Following\", aber sie wird nöd uf em Home-Feed erschiine. Halte meh Riftn Token, zum höcheri Badges und meh tägliche Home-Feed Reichwiite freizschalte.",
+    "cut": "Schneide",
+    "copy": "Kopiere",
+    "paste": "Einfügen",
+    "selectAll": "Alli uswähle",
     "postCostShortfall": "Die Post kostet {{amount}} Token und du hesch {{held}}.",
     "paymentConfirmingDescription": "Dini Token sind überwiise worde. Mir werded d'Zahlige bald bestätige.",
     "transferIncomplete": "D'Token-Überwiisig isch nöd abgschlosse worde. Du wirst vor dim nächste bezahlte Post no mal gfrogt.",
@@ -12451,6 +12584,8 @@
   },
   "dm": {
     "shareGroups": "Gruppe",
+    "sendMessage": "Nachricht schicke",
+    "photo": "Foto",
     "shareKindChannel": "Kanal",
     "shareKindCommunity": "Gmeinschaft",
     "reportMessage": "Nachricht mälde",
@@ -12785,7 +12920,40 @@
     "reminderLater": "Nöd jetzt"
   },
   "copy": {
+    "studio": {
+      "draw": "Zeichne",
+      "cancel": "Abbräche",
+      "prev": "Vorherigs Foto",
+      "next": "Nächschts Foto",
+      "done": "Fertig",
+      "typeHere": "Do schriibe",
+      "straighten": "Grad richte",
+      "resetDial": "Zruggsetze",
+      "text": "Tekscht",
+      "stickers": "Sticker",
+      "deleteLayer": "Lösche",
+      "undo": "Rückgängig",
+      "mention": "Erwähne",
+      "ticker": "Laufschrift",
+      "textBg": "Hintergrund",
+      "layerHint": "Zieh Wörter und Sticker, zum si z verschiebe. Tipp zweimal, zum d Wörter z ändere."
+    },
+    "peoplesearch": {
+      "label": "Lüt",
+      "none": "Keine Personen gefunden"
+    },
     "9db7b5ba03bb": "Wieder zrugg zu de Ahfrage",
+    "d4b1ea5708dd": "Überblick",
+    "ce5655253a4c": "Mit Riftn aamälde",
+    "caac88c81c38": "Schon in deiner Sprache",
+    "4b3c1e0a7d21": "Sprachmemo aufnehmen",
+    "3ac575dcce24": "Bild herunterladen",
+    "f2598220db3e": "Spiel {{value1}}",
+    "4bf9a522a0de": "Video Sound",
+    "5405fb40dded": "Song nume",
+    "0f8fed0dc99b": "Video nume",
+    "e51c5f7d0545": "Profilupdati isch gschiteret.",
+    "5c2e8a1f0b74": "Stimmenoten",
     "bb2be752e079": "De Status het nöd chönne gänderet wärde",
     "ae6a0ffbe609": "Als iiplant markiert",
     "ad389aa4c08e": "Werum:",
@@ -18381,6 +18549,11 @@
     "6e71ae3669b1": "Gspeicherti Usgab nöd verfüegbar"
   },
   "articles": {
+    "format": {
+      "image": "Bild ufghange",
+      "bold": "Fett",
+      "italic": "Kursiv"
+    },
     "cardLabel": "Artikel · {{count}} Min Läsiziit",
     "readTitle": "«{{title}}» läse",
     "read": "Läs Artikel",
@@ -18849,11 +19022,11 @@
   },
   "githubLink": {
     "hint": "Logg dich bei GitHub ein, um zu beweisen, dass das Konto deinig ist. Riftn sieht nur dein öffentliches GitHub-Profil.",
+    "taken": "Dieses GitHub-Konto befindet sich bereits in einem anderen Riftn-Profil.",
     "verified": "Bestätigt",
     "verifiedAria": "Verifiziert",
     "connected": "Verifiziertes GitHub-Konto",
     "disconnected": "GitHub verbunden",
-    "taken": "GitHub getrennt",
     "failed": "Dieses GitHub-Konto ist bereits mit einem anderen Riftn-Profil verbunden.",
     "connect": "Verifiziertes GitHub-Konto",
     "disconnect": "GitHub verbinden"
@@ -18989,6 +19162,7 @@
   },
   "chatTabs": {
     "addToTab": "Zum Tab dezuefüege",
+    "saveFailed": "Dini Tabs händ nöd chönne gspeicheret wärde, probier s nomol",
     "newWith": "Neue Tab…",
     "hide": "Tab verstecke",
     "edit": "Tabs bearbeite",
@@ -19043,6 +19217,9 @@
     "neverLink": "S Riftn-Team schickt dir nie en Link per DM, zum dis Profil oder Wallet z flicke. Öffne kei Links, verbind dis Wallet nöd und signier nüt. Blockier und mäld das Konto."
   },
   "post": {
+    "media": {
+      "editVideo": "Video bearbeite"
+    },
     "destruct": {
       "offBody": "De Post blibt online.",
       "onBody": "De Post löscht sich {{value1}} nachdem er online gaht sälber."
@@ -19050,6 +19227,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Gsperrt · {{price}}",
+    "sheetPaying": "Zahlen",
+    "sheetConfirming": "Bestätigen",
     "lockVideo": "Video sperre",
     "lockPhoto": "Foto sperre",
     "lockCustom": "Anders",
@@ -19162,5 +19341,192 @@
     "notInterestedHint": "Du gsehsch weniger Biiträg vo dene Lüüt. Si erfahred s nie.",
     "notInterestedEmpty": "No niemer da.",
     "showAgain": "Wieder aazeige"
+  },
+  "assistantCards": {
+    "straightAway": "Sofort",
+    "photoOnly": "Foto, kei Text",
+    "planOne": "1 Biitrag plane",
+    "planMany": "{{count}} Bricht plane",
+    "spacingOn": "Mini Bricht: {{gap}} Abstand",
+    "spacingOff": "Mini Bricht-Abständ usschalte?",
+    "confirmPlan": "Si plane",
+    "confirmSpacingOn": "Iischalte",
+    "confirmSpacingOff": "Usschalte",
+    "planWhy": "Jede bliibt unter «Plant», wo du sie verschiebe oder abbräche chasch.",
+    "spacingWhy": "Jede Bricht, wo du ohni Ziitangab machsch, bliibt nach dim letschte {{gap}} lang warte.",
+    "spacingOffWhy": "Bricht gönd sofort use, sobald du sie nomal verschicksch.",
+    "donePlanSome": "{{count}} Bricht plant, {{failed}} händ nöd chönne erstellt werde. «Plant» aluege",
+    "donePlan": "{{count}} Bricht plant. «Plant» aluege",
+    "doneSpacingOn": "Mini Bricht sind uf Abstand gsetzt",
+    "doneSpacingOff": "Mini Bricht sind nüm uf Abstand gsetzt"
+  },
+  "liveChat": {
+    "reply": "Antwort"
+  },
+  "chatHold": {
+    "link": "Verchnüpfe",
+    "unpin": "Löse",
+    "report": "Mälde"
+  },
+  "liveClips": {
+    "button": "De Moment clippe",
+    "failed": "De Clip het nöd chönne gmacht wärde.",
+    "posted": "Clip uf Shorts postet",
+    "linkCopied": "Link kopiert",
+    "copyFailed": "Konnte den Link nicht kopieren",
+    "starting": "Din Clip wird gstartet…",
+    "capturing": "Di letscht Minute vom Stream wird gholt…",
+    "rendering": "Din Clip wird gschnitte. Das chan es paar Minute duure…",
+    "length": "{{seconds}}s-Clip",
+    "titlePlaceholder": "Gib dim Clip en Titel",
+    "titleLabel": "Clip-Titel",
+    "make": "Clip mache",
+    "postToShorts": "Uf Shorts poste",
+    "postedBody": "Din Clip isch uf Shorts. Teil en, damit meh Lüüt de Stream finded.",
+    "copyLink": "Link kopiere",
+    "post": "Poste",
+    "review": "Überprüfen",
+    "dismiss": "Schliessen",
+    "browseShorts": "Shorts dürestöbere"
+  },
+  "spotify": {
+    "seek": "Sueche",
+    "backInPost": "Lieber do abspile",
+    "popOut": "Uslöse",
+    "tapToStart": "Tipp im Spotify-Player uf Abspile",
+    "inCorner": "Lauft i de Egge",
+    "loading": "Lade…",
+    "paused": "Pausiert",
+    "preview": "Vorschau",
+    "stopAndClose": "Stopp und schliesse"
+  },
+  "msgMenu": {
+    "edited": "bearbeitet",
+    "today": "Hüt"
+  },
+  "fullscreenChat": {
+    "today": "Hüt"
+  },
+  "anyCoin": {
+    "copied": "Kopiert",
+    "back": "Zrugg",
+    "sendTitle": "{{symbol}} schicke"
+  },
+  "coinPay": {
+    "title": "Nöd gnueg Tokens",
+    "best": "Bests",
+    "unknownBalance": "Saldo nöd verfügbar",
+    "confirmInWallet": "Bestätig in deinem Wallet…"
+  },
+  "feedFilters": {
+    "count": "{{count}} Filter aa",
+    "show": "Filter zeige",
+    "collapse": "Filter verstecke",
+    "savePreset": "Als Vorlag speichere",
+    "clearAll": "Alli Filter lösche",
+    "remove": "{{label}} entferne",
+    "presetName": "Vorlage-Name",
+    "save": "Spychere",
+    "clearAllShort": "Alli lösche",
+    "updatePreset": "Vorlag umbenänne",
+    "myPresets": "Mini Vorlage",
+    "done": "Fertig",
+    "edit": "Bearbeite",
+    "deletePreset": "{{name}} lösche",
+    "saveCurrent": "+ Aktuelle speichere",
+    "groupType": "Art",
+    "groupDate": "Datum",
+    "groupSort": "Sortiere",
+    "groupAccess": "Zuegang"
+  },
+  "costream": {
+    "cancelRequest": "Bitä zruggzieh",
+    "you": "Du",
+    "muteMe": "Mikrofon abschalten",
+    "unmuteMe": "Mikrofon einschalten",
+    "cameraOff": "Kamera usgschalten",
+    "cameraOn": "Kamera einschalten",
+    "leaveScreen": "Verlah",
+    "cancel": "Abbräche",
+    "battleMinutes": "{{count}} Min",
+    "linkCopied": "Einladungslink kopiert",
+    "join": "Beitreten",
+    "decline": "Ablehne",
+    "title": "Gäste",
+    "copyLink": "Kopier Einladungslink.",
+    "invite": "Einlade",
+    "unmute": "Ufhebe",
+    "mute": "Stummschalte",
+    "remove": "Entferne",
+    "notNow": "Jetzt nöd",
+    "home": "Geh zu Riftn",
+    "liveNow": "Live jetzt",
+    "signInToJoin": "Verbinde dich, um dich anzuschliessen"
+  },
+  "search": {
+    "close": "Suechi schliesse",
+    "open": "Sueche"
+  },
+  "articleTile": {
+    "title": "Artikel-Kachle",
+    "cover": "Deckel",
+    "dropcap": "Initiale",
+    "saveFailed": "Het nöd chönne gspeicheret wärde. Probier s nomol."
+  },
+  "profileImage": {
+    "coverSaved": "Banner aktualisiert",
+    "avatar": "Profiubild",
+    "copied": "Bild i d Zwüscheablage kopiert",
+    "copyFailed": "Das Bild konnte nicht kopiert werden",
+    "change": "Ändere",
+    "paste": "Einfügen",
+    "copy": "Kopiere",
+    "delete": "Lösche"
+  },
+  "wideVideo": {
+    "translatedFrom": "Übersetzet vo {{lang}}",
+    "translate": "Übersetze",
+    "comments": "Kommentär",
+    "noComments": "No kei Kommentär"
+  },
+  "lyricSongs": {
+    "label": "Songtext"
+  },
+  "postSpacing": {
+    "dripChip": "{{count}} Biiträg, mit {{gap}} Abstand",
+    "chipAt": "Mit Abstand · {{time}}",
+    "chipNow": "Mit Abstand · jetzt",
+    "todayAt": "Hüt um {{time}}",
+    "tomorrowAt": "Morn um {{time}}",
+    "saveFailed": "Das het sich nöd chönne speichere. Probier’s nomol.",
+    "title": "Mini Biiträg verteile",
+    "hintNext": "Jede Biitrag wird {{gap}} nach dim letschte veröffentlicht. Din nächschte Biitrag wird {{when}} veröffentlicht.",
+    "hintNow": "Din nächschte Biitrag wird sofort veröffentlicht, denn wartet jede wiiteri {{gap}} nach em letschte.",
+    "waiting": "{{count}} warted i de Planig.",
+    "dripTitle": "{{count}} Fotos",
+    "dripOne": "Ein Biitrag mit allne {{count}}",
+    "dripEach": "Je ein Biitrag, mit Abstand",
+    "onceADay": "Einmal am Tag",
+    "everyHour": "Jedi Stund",
+    "every": "Alli {{gap}}",
+    "dripHint": "De erscht {{first}}, de letscht {{last}}. Jede landet i de Planig, wo du ne verschiebe oder abbräche chasch.",
+    "now": "jetzt",
+    "planFrom": "{{count}} Biiträg ab {{when}} plane",
+    "startNow": "Jetzt starte",
+    "dripDone": "{{count}} Biiträg plant. De letscht {{when}}",
+    "minutes": "{{n}} Min.",
+    "oneDay": "1 Tag",
+    "days": "{{n}} Täg",
+    "oneHour": "1 Stund",
+    "hours": "{{n}} Stunde"
+  },
+  "liveTiming": {
+    "startNow": "Jetz starte"
+  },
+  "linkTv": {
+    "openApp": "Offene Riftn",
+    "title": "Uf eme Fernseh aamälde",
+    "signIn": "Anmelden",
+    "doneTitle": "Dini TV isch agmeldet"
   }
 }

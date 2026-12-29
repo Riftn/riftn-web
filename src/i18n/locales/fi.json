@@ -75,7 +75,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "Muokkaa videota"
+    "preview": {
+      "title": "Esikatselu",
+      "phone": "Puhelin"
+    },
+    "editVideo": "Muokkaa videota",
+    "postOptions": "Julkaisuvaihtoehdot"
   },
   "collected": {
     "removeShown": "Poista {{name}} lompakostasi",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "turnOn": "Ota käyttöön",
+    "stackTop": "Yksi vaihe lisää",
+    "stackAccent": "Anna sovelluksesi koodi.",
     "wrongCode": "Se koodi ei vastannut. Kokeile uusinta sovelluksessasi.",
     "signingInAs": "Kirjaudutaan sisään",
     "signIn": "Kirjaudu sisään",
@@ -288,7 +295,24 @@
     "tab": "Teksti"
   },
   "comic": {
-    "showAll": "Näytä kaikki {{count}} sivua"
+    "editor": {
+      "count": "{{count}} {{limit}}:stä sivusta",
+      "cover": "Kansi",
+      "caption": "Tämän sivun otsikko",
+      "alt": "Alt-teksti: mitä sivulla näkyy"
+    },
+    "showAll": "Näytä kaikki {{count}} sivua",
+    "converted": "Näkyy nyt sarjakuvana",
+    "unconverted": "Näkyy nyt karusellina",
+    "convertFailed": "Asettelua ei voitu muuttaa",
+    "toCarousel": "Näytä karusellina",
+    "toComic": "Tee sarjakuvaksi",
+    "cards": "Takaisin kortteihin",
+    "open": "Avaa sarjakuva, sivu {{page}} {{total}}:stä",
+    "page": "Sivu {{page}}",
+    "alt": "Alt-teksti",
+    "pages": "Sivut",
+    "goto": "Sivu {{page}}"
   },
   "comicBorder": {
     "title": "Reunus",
@@ -661,6 +685,7 @@
   },
   "contentWarning": {
     "label": "Sisältövaroitus",
+    "view": "Näytä julkaisu",
     "placeholder": "Kirjoita varoitus tähän",
     "add": "Lisää sisältövaroitus",
     "remove": "Poista sisältövaroitus",
@@ -1579,6 +1604,12 @@
   },
   "common": {
     "play": "Toista",
+    "more": "Lisää",
+    "expand": "Laajenna",
+    "seeAll": "Näytä kaikki",
+    "pause": "Keskeytä",
+    "optional": "Valinnainen",
+    "saving": "Tallennetaan…",
     "copy": "Kopioi",
     "confirm": "Vahvista",
     "mute": "Mykistä",
@@ -1708,6 +1739,7 @@
   },
   "filters": {
     "sort": "Lajittele",
+    "audio": "Ääni",
     "category": "Kategoria",
     "searchCategories": "Etsi kategorioita...",
     "noMatches": "Ei tuloksia",
@@ -2077,6 +2109,7 @@
   },
   "notifications": {
     "title": "Ilmoitukset",
+    "drawerClose": "Sulje ilmoitukset",
     "markAllRead": "Merkitse kaikki luetuksi",
     "groupNew": "Uutta",
     "groupToday": "Tänään",
@@ -2424,6 +2457,7 @@
   },
   "auth": {
     "accountDeleted": "Tämä tili on poistettu. Voit rekisteröityä uudelleen uutena tilinä.",
+    "signIn": "Kirjaudu sisään",
     "accountDeletedHours_one": "Tämä tili on poistettu. Voit rekisteröityä uudelleen samalla sähköpostilla tai puhelinnumerolla noin {{count}} tunnin kuluttua.",
     "accountDeletedHours_other": "Tämä tili on poistettu. Voit rekisteröityä uudelleen samalla sähköpostilla tai puhelinnumerolla noin {{count}} tunnin kuluttua.",
     "accountDeletedDays_one": "Tämä tili on poistettu. Voit rekisteröityä uudelleen samalla sähköpostilla tai puhelinnumerolla noin {{count}} päivän kuluttua.",
@@ -2443,6 +2477,7 @@
       "noOne": "Ketään ei löytynyt"
     },
     "reply": "Vastaa",
+    "searchInChat": "Hae chatista",
     "react": "Reagoi",
     "edit": "Muokkaa",
     "forward": "Välitä",
@@ -2488,6 +2523,10 @@
   },
   "music": {
     "listeningCount_one": "{{count}} kuuntelee",
+    "searchStages": "Äänihuoneet",
+    "searchUpcoming": "Tulevat",
+    "searchRadioStations": "Radioasemat",
+    "searchMusic": "Musiikki",
     "listeningCount_other": "{{count}} kuuntelee",
     "all": "Kaikki",
     "tracks": "Kappaleet",
@@ -2561,6 +2600,13 @@
       "members_other": "{{value}} jäsentä"
     },
     "unavailable": "Profiili ei ole saatavilla",
+    "articleShort": "Artikkeli",
+    "follow": "Seuraa",
+    "articleMinRead": "{{count}} minuutin luettelo",
+    "articleViews": "{{views}} katselukertaa",
+    "sortBy": "Lajittele",
+    "pinnedShort": "Kiinnitetty",
+    "repostedShort": "Jaa uudelleen",
     "viewGrid": "Ruudukkonäkymä",
     "viewList": "Listanäkymä",
     "viewMode": "Näytä",
@@ -2608,6 +2654,9 @@
     },
     "tabs": {
       "playlists": "Soittolistat",
+      "live": "Suora",
+      "images": "Kuva",
+      "posts": "Julkaise",
       "dislikes": "En tykkää",
       "likes": "Tykkäykset",
       "articles": "Artikkelit"
@@ -2776,6 +2825,11 @@
       "saved": "Profiili tallennettu."
     },
     "tasks": {
+      "pacing": {
+        "label": "Milloin toimia",
+        "now": "Välittömästi",
+        "hours": "Yli {{count}} tuntia"
+      },
       "privateTitle": "Agentit ovat yksityisessa esittelemisessä",
       "privateBody": "Tämä ominaisuus on tällä hetkellä saatavilla vain @maldoteth:lle.",
       "title": "Anna agentille tehtävä",
@@ -3051,7 +3105,6 @@
   "loginModal": {
     "bringLoginOver": "Käytitkö Riftniä osoitteessa dehub.io? <bring>Tuo kirjautumisesi tänne</bring>",
     "restoreWalletTitle": "Palauta raha-urakka",
-    "restoreOriginalWallet": "Profiilisi on tallennettu raha-urakkaasi alkuperäisestä rekisteröitymisestä, ei siitä, joka on tallennettu tähän kirjautumiseen. Kirjaudu alkuperäisellä tavallaan, jotta palautat sen raha-urakan. Profiili ja raha pysyvät ennallaan.",
     "useAnotherLogin": "Käytä toista kirjautumista",
     "unlockBiometricContinue": "Avaa lompakkosi lukitus sormenjäljelläsi tai kasvoillasi jatkaaksesi.",
     "unlockBiometricSignIn": "Kirjaudu sisään avaamalla lompakkosi lukitus sormenjäljelläsi tai kasvoillasi.",
@@ -3246,6 +3299,12 @@
   },
   "governance": {
     "addMedia": "Lisää kuva tai video",
+    "optionPlaceholder": "Vastaus {{n}}",
+    "winner": "Voittaja",
+    "optionWinner": "Voittaja: {{option}}",
+    "optionNoWinner": "Ei selvää voittajaa",
+    "optionTapToUndo": "Napauta vastaustasi uudelleen peruaksesi äänesi",
+    "optionPickOne": "Valitse yksi vastaus",
     "badgeHoldersOnly": "Merkkikorttien haltijat vain",
     "draftSavedRetry": "Luonnoksesi on tallennettu — paina Submit yrittääksesi uudelleen.",
     "freeForBadgeHolders": "Ilmainen merkki korttien haltijoille. Luonnos tallentuu kirjoittaessa.",
@@ -3833,7 +3892,57 @@
     "pendingSubmitted": "{{amount}} tokenia lähetetty. Vahvistusta tarkistetaan vielä. Älä lähetä uudelleen."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Yhdistä token ryhmän otsakkeesta (muokkaa, sitten Ticker), niin jokainen osto näkyy tässä keskustelussa.",
+      "unsupported": "${{symbol}} on ketjussa tai pooltyypissä, jota ostobotti ei vielä seuraa. Tuetut: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism ja Avalanche (Uniswap v2/v3 -tyyliset poolit).",
+      "enabled": "Julkaise ostoilmoitukset",
+      "minUsd": "Pienin julkaistava osto"
+    },
+    "automod": {
+      "saved": "Tallennettu",
+      "noAccess": "Vain omistaja ja ylläpitäjät voivat muuttaa näitä asetuksia.",
+      "title": "Automoderointi",
+      "bannedWords": "Kielletyt sanat",
+      "bannedWordsPlaceholder": "huijaus\nrug pull",
+      "saveWords": "Tallenna sanat",
+      "blockLinks": "Estä linkit",
+      "repeats": "Estä toistot",
+      "flood": "Tulvasuoja",
+      "floodMax": "{{count}} viestiä",
+      "bannedWord": "Viestissä on sana, jota tämä ryhmä ei salli.",
+      "links": "Linkit eivät ole sallittuja tässä ryhmässä.",
+      "repeat": "Lähetit juuri tuon. Kokeile sanoa jotain uutta.",
+      "floodError": "Lähetät liian nopeasti. Odota {{value1}} s ja yritä uudelleen.",
+      "reserved": "Tällaisia viestejä voivat lähettää vain ryhmän botit.",
+      "saveFailed": "Tallennus ei onnistunut. Yritä uudelleen."
+    },
+    "entry": {
+      "chip": "{{amount}} liittymiseen",
+      "failed": "Emme voineet vielä vahvistaa maksuasi. Jos tokenit lähtivät lompakostasi, napauta Liity uudelleen minuutin päästä."
+    },
+    "holderGate": {
+      "chip": "Vain haltijoille · {{amount}}+",
+      "topHolders": "Suurimmat haltijat",
+      "tab": "Omistajat",
+      "cleared": "Kuka tahansa voi taas liittyä",
+      "saved": "Haltijasääntö tallennettu",
+      "title": "Vain haltijoille",
+      "chain": "Ketju",
+      "dehubTokens": "Riftn-tokenit",
+      "otherToken": "Muu token",
+      "token": "Tokenin sopimus",
+      "reading": "Luetaan tokenia…",
+      "badAddress": "Tämä ei ole token-osoite",
+      "minimum": "Vähimmäismäärä",
+      "save": "Tallenna haltijasääntö",
+      "required": "Vain haltijoille: lompakossasi ei ole tarpeeksi tämän yhteisön tokenia keskusteluun.",
+      "failed": "Saldoasi ei voitu lukea juuri nyt. Yritä hetken päästä uudelleen.",
+      "short": "Vain haltijoille: tarvitset {{need}}. Sinulla on {{have}}.",
+      "saveFailed": "Haltijasääntöä ei voitu tallentaa"
+    },
     "sortTop": "Kärki",
+    "inMessages": "Viesteissä",
+    "addToMessages": "Lisää Viesteihin",
     "shareLink": "Jaa linkki",
     "pinnedMore": "Lisää",
     "showFirst": "Näytä ensin",
@@ -3899,6 +4008,11 @@
     "posts": "Julkaisut",
     "chat": {
       "intervalHour": "1 tunti",
+      "imageSize": "Kuvan tulee olla alle 10 Mt",
+      "jumpToReply": "Siirry vastattuun viestiin",
+      "photo": "Valokuva",
+      "pinsText": "Teksti",
+      "pinsLinks": "Linkit",
       "intervalHours": "{{count}} tuntia",
       "intervalMinute": "1 minuutti",
       "intervalMinutes": "{{count}} minuuttia",
@@ -3965,6 +4079,7 @@
     "showMore": "Näytä lisää",
     "manage": {
       "rightNotHeld": "Sinulla ei ole tätä oikeutta itse",
+      "tabAutoMod": "Automoderointi ja botit",
       "customTitle": "Mukautettu otsikko",
       "adminBadge": "Hallinnon",
       "saveChanges": "Tallenna muutokset",
@@ -4135,6 +4250,9 @@
     "bannedFromCommunity": "Sinut on estetty tältä yhteisöltä",
     "newChat": {
       "newChannel": "Uusi kanava",
+      "adminsOnly": "Vain ylläpitäjät julkaisevat tällä kanavalla.",
+      "groupCreated": "Ryhmä luotu",
+      "channelCreated": "Kanava luotu",
       "newGroup": "Uusi ryhmä",
       "channelName": "Kanavan nimi",
       "groupName": "Ryhmän nimi",
@@ -6691,7 +6809,7 @@
     "triggerPhrases": "Laukaisufraasit",
     "triggerPhrasesComma": "Laukaisufraasit (pilkulla erotettu)",
     "triggerPhrasesHint": "(pilkulla erotettu, käytetään /-merkillä)",
-    "triggerPhrasesPlaceholder": "dehub juliste, dehub sosiaalinen, dehub banneri",
+    "triggerPhrasesPlaceholder": "riftn juliste, riftn sosiaalinen, riftn banneri",
     "hubTriggersPlaceholder": "esim. laskeutumissivu, otsikko, copywriter",
     "autoActivateHint": "Kun käyttäjän viestit sisältävät jonkin näistä, tämä taito aktivoituu automaattisesti.",
     "systemPrompt": "Järjestelmäkehote",
@@ -7198,6 +7316,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Aika loppuu 1 minuutiksi",
+    "title": "Moderoi",
     "timeout10m": "Aika loppuu 10 minuutiksi",
     "timeout1h": "Aika loppuu 1 tunniksi",
     "ban": "Kielletty näistä virroista",
@@ -7679,6 +7798,7 @@
   },
   "live": {
     "chatJoined": "liittyi",
+    "liveBadge": "LIVENÄ",
     "chatSentGift": "lähetti",
     "shop": "Osta",
     "shopThisStream": "Osta tästä suoratoistosta",
@@ -8394,6 +8514,12 @@
   },
   "videoPlayer": {
     "volume": "Äänenvoimakkuus",
+    "seek": "Etsi",
+    "play": "Toista",
+    "pause": "Keskeytä",
+    "unmute": "Poista mykistys",
+    "mute": "Mykistä",
+    "restore": "Palauta",
     "processing": "Käsitellään videota...",
     "processingFailed": "Videon käsittely epäonnistui",
     "retryHint": "Ei uudelleenlatausta — säilytimme tiedostosi.",
@@ -8586,6 +8712,7 @@
   },
   "converter": {
     "seoTitle": "Muunnin: tuo video Riftniin",
+    "stopped": "Pysäytetty",
     "seoDescription": "Liitä linkki YouTubesta, TikTokista, Instagramista, X:stä ja muista lähteistä, ja julkaise se Riftn-postina.",
     "title": "Tuo video",
     "migrateAll": "Siirrä kaikki",
@@ -11167,6 +11294,8 @@
     },
     "textSelection": {
       "applyBox": "Käytä tekstikentän kokoa",
+      "italic": "Kursiivi",
+      "underline": "Alleviivaa",
       "applySpacing": "Käytä",
       "bold": "Lihavoitu",
       "boxHint": "Laatikon mitat ovat sivun prosenttiosuuksia ennen kerroksen muunnoksia. Molempien mittojen käyttäminen kytkee päälle käärimisen ja tekstin sovittamisen.",
@@ -11671,6 +11800,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Tämä julkaisu on julkaistu profiilissasi ja Seuraajat-osiossa, mutta se ei ilmesty Etusivulle. Pidä enemmän Riftn-tokeneita saadaksesi korkeampia merkkejä ja laajemman päivittäisen ulottuvuuden Etusivulla.",
+    "cut": "Leikkaa",
+    "copy": "Kopioi",
+    "paste": "Liitä",
+    "selectAll": "Valitse kaikki",
     "postCostShortfall": "Tämä julkaisu maksaa {{amount}} tokenia ja sinulla on {{held}}.",
     "paymentConfirmingDescription": "Tokenisi on siirretty. Vahvistamme maksun pian.",
     "transferIncomplete": "Tokenin siirto ei onnistunut. Sinulta kysytään uudelleen ennen seuraavaa maksettua julkaisua.",
@@ -12409,6 +12542,8 @@
   },
   "dm": {
     "shareGroups": "Ryhmät",
+    "sendMessage": "Lähetä viesti",
+    "photo": "Kuva",
     "shareKindChannel": "Kanava",
     "shareKindCommunity": "Yhteisö",
     "reportMessage": "Ilmoita viestistä",
@@ -12740,7 +12875,41 @@
     "reminderLater": "Ei nyt"
   },
   "copy": {
+    "studio": {
+      "draw": "Piirrä",
+      "cancel": "Peruuta",
+      "prev": "Edellinen kuva",
+      "next": "Seuraava kuva",
+      "done": "Valmis",
+      "original": "Alkuperäinen",
+      "typeHere": "Kirjoita tähän",
+      "straighten": "Suorista",
+      "resetDial": "Tyhjennä",
+      "text": "Teksti",
+      "stickers": "Tarrat",
+      "deleteLayer": "Poista",
+      "undo": "Kumoa",
+      "mention": "Mainitse",
+      "textBg": "Tausta",
+      "layerHint": "Vedä sanoja ja tarroja siirtääksesi niitä. Napauta kahdesti muuttaaksesi sanoja."
+    },
+    "peoplesearch": {
+      "label": "Ihmiset",
+      "none": "Ei löytynyt henkilöitä"
+    },
     "9db7b5ba03bb": "Siirretty takaisin pyyntöihin",
+    "d4b1ea5708dd": "Yleiskatsaus",
+    "ce5655253a4c": "Kirjaudu Riftnilla",
+    "caac88c81c38": "Jo omalla kielelläsi",
+    "4b3c1e0a7d21": "Lue äänikirjaus",
+    "3ac575dcce24": "Lataa kuva",
+    "7a4ebea4b617": "Pysäytä {{value1}}",
+    "f2598220db3e": "Laita toimimaan {{value1}}",
+    "fea4b5ceffa8": "Laulu",
+    "4bf9a522a0de": "Videon ääni",
+    "5405fb40dded": "Kappale vain",
+    "e51c5f7d0545": "Profiilin päivitys epäonnistui",
+    "5c2e8a1f0b74": "Äänikirjeet",
     "bb2be752e079": "Tilaa ei voitu muuttaa",
     "ae6a0ffbe609": "Merkitty jonoon",
     "ad389aa4c08e": "Syy:",
@@ -15143,7 +15312,7 @@
     "546ebb8eb993": "Suodattimet",
     "b40b3713b43d": "Avaa valikko",
     "99af6606ff9d": "Valikko",
-    "8ee0cba52fcd": "dehub-koti",
+    "8ee0cba52fcd": "Riftn-koti",
     "d696a35bdd18": "Profiili",
     "ebfe8c93e18f": "Mitä mielestäsi jäi huomaamatta? Sisältöä koskeva konteksti auttaa enemmän kuin mikään muu.",
     "13f597e9b138": "Lähetä valitus",
@@ -18309,6 +18478,11 @@
     "6e71ae3669b1": "Tallennettu tulos ei ole saatavilla"
   },
   "articles": {
+    "format": {
+      "image": "Lisää kuvia",
+      "bold": "Lihavoitu",
+      "italic": "Kursivoida"
+    },
     "cardLabel": "Artikkeli · {{count}} minuutin luettelo",
     "readTitle": "Lue \"{{title}}\"",
     "read": "Lue artikkeli",
@@ -18916,6 +19090,7 @@
   },
   "chatTabs": {
     "addToTab": "Lisää välilehteen",
+    "saveFailed": "Välilehtiä ei voitu tallentaa, yritä uudelleen",
     "newWith": "Uusi välilehti…",
     "hide": "Piilota välilehti",
     "edit": "Muokkaa välilehtiä",
@@ -18971,6 +19146,9 @@
     "neverLink": "Riftn-tiimi ei koskaan lähetä sinulle yksityisviestinä linkkiä profiilisi tai lompakkosi korjaamiseen. Älä avaa linkkejä, yhdistä lompakkoasi tai allekirjoita mitään. Estä ja ilmoita tämä tili."
   },
   "post": {
+    "media": {
+      "editVideo": "Muokkaa videota"
+    },
     "destruct": {
       "offBody": "Julkaisu pysyy näkyvillä.",
       "onBody": "Julkaisu poistaa itsensä {{value1}} julkaisemisen jälkeen."
@@ -18978,6 +19156,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Lukittu · {{price}}",
+    "sheetPaying": "Maksetaan",
+    "sheetConfirming": "Vahvistetaan",
     "lockVideo": "Lukitse video",
     "lockPhoto": "Lukitse kuva",
     "lockCustom": "Muu",
@@ -19089,5 +19269,198 @@
     "notInterestedHint": "Näet näiltä ihmisiltä vähemmän julkaisuja. Heille ei koskaan kerrota.",
     "notInterestedEmpty": "Täällä ei ole vielä ketään.",
     "showAgain": "Näytä uudelleen"
+  },
+  "assistantCards": {
+    "straightAway": "Heti",
+    "photoOnly": "Kuva, ei tekstiä",
+    "planOne": "Ajasta 1 julkaisu",
+    "planMany": "Ajasta {{count}} julkaisua",
+    "spacingOn": "Julkaisujeni väli: {{gap}}",
+    "spacingOff": "Poistetaanko julkaisujeni väli käytöstä?",
+    "confirmPlan": "Ajasta ne",
+    "confirmSpacingOn": "Ota käyttöön",
+    "confirmSpacingOff": "Poista käytöstä",
+    "planWhy": "Jokainen odottaa Ajastettu-osiossa, jossa voit siirtää sitä tai perua sen.",
+    "spacingWhy": "Jokainen ilman ajankohtaa tekemäsi julkaisu odottaa {{gap}} viimeisimmän julkaisusi jälkeen.",
+    "spacingOffWhy": "Julkaisut lähtevät heti, kun lähetät ne uudelleen.",
+    "donePlanSome": "{{count}} julkaisua ajastettiin, {{failed}} ei voitu ajastaa. Katso Ajastettu",
+    "donePlan": "{{count}} julkaisua ajastettiin. Katso Ajastettu",
+    "doneSpacingOn": "Julkaisujeni väli on käytössä",
+    "doneSpacingOff": "Julkaisujeni väli ei ole käytössä"
+  },
+  "liveChat": {
+    "reply": "Vastaa"
+  },
+  "chatHold": {
+    "link": "Linkki",
+    "unpin": "Poista kiinnitys",
+    "report": "Ilmianna"
+  },
+  "liveClips": {
+    "button": "Leikkaa tämä hetki",
+    "failed": "Tätä leikettä ei voitu tehdä.",
+    "title": "Leike",
+    "posted": "Leike julkaistu Shortseihin",
+    "linkCopied": "Linkki kopioitu",
+    "copyFailed": "Linkkiä ei voitu kopioida",
+    "starting": "Aloitetaan leikettäsi…",
+    "capturing": "Napataan striimin viimeinen minuutti…",
+    "rendering": "Leikataan leikettäsi. Tämä voi kestää muutaman minuutin…",
+    "length": "{{seconds}} s leike",
+    "titlePlaceholder": "Anna leikkeellesi otsikko",
+    "titleLabel": "Leikkeen otsikko",
+    "make": "Tee leike",
+    "postToShorts": "Julkaise Shortseihin",
+    "postedBody": "Leikkeesi on Shortseissa. Jaa se, jotta useampi löytää striimin.",
+    "copyLink": "Kopioi linkki",
+    "highlightTitle": "Kohokohta",
+    "post": "Julkaise",
+    "review": "Tarkista",
+    "dismiss": "Hylkää",
+    "browseShorts": "Selaa Shortseja"
+  },
+  "spotify": {
+    "seek": "Etsi",
+    "pause": "Keskeytä",
+    "play": "Toista",
+    "backInPost": "Pelaa sen sijaan täällä",
+    "popOut": "Ponnahda ulos",
+    "openInSpotify": "Avaa Spotifyssa",
+    "tapToStart": "Napauta pelaa Spotify-soittimessa",
+    "inCorner": "Pelaaminen nurkassa",
+    "playingNow": "Pelataan nyt",
+    "loading": "Ladataan…",
+    "paused": "Keskeytetty",
+    "preview": "Esikatselu",
+    "stopAndClose": "Pysäytä ja sulje"
+  },
+  "msgMenu": {
+    "edited": "muokattu",
+    "today": "Tänään"
+  },
+  "fullscreenChat": {
+    "today": "Tänään"
+  },
+  "anyCoin": {
+    "copied": "Kopioitu",
+    "back": "Takaisin",
+    "sendTitle": "Lähetä {{symbol}}"
+  },
+  "coinPay": {
+    "title": "Ei tarpeeksi tokeneita",
+    "best": "Paras",
+    "unknownBalance": "Saldo ei saatavilla",
+    "confirmInWallet": "Vahvista lompakossasi…"
+  },
+  "feedFilters": {
+    "count": "{{count}} suodatinta päällä",
+    "show": "Näytä suodattimet",
+    "collapse": "Piilota suodattimet",
+    "savePreset": "Tallenna esiasetukseksi",
+    "clearAll": "Tyhjennä kaikki suodattimet",
+    "remove": "Poista {{label}}",
+    "presetName": "Esiasetuksen nimi",
+    "save": "Tallenna",
+    "clearAllShort": "Tyhjennä kaikki",
+    "updatePreset": "Nimeä esiasetus uudelleen",
+    "myPresets": "Omat esiasetukset",
+    "done": "Valmis",
+    "edit": "Muokkaa",
+    "deletePreset": "Poista {{name}}",
+    "saveCurrent": "+ Tallenna nykyinen",
+    "groupType": "Tyyppi",
+    "groupTag": "Tunniste",
+    "groupDate": "Päivämäärä",
+    "groupSort": "Lajittele",
+    "groupAccess": "Pääsy"
+  },
+  "costream": {
+    "cancelRequest": "Peruuta pyyntö",
+    "you": "Sinä",
+    "muteMe": "Mukauta mikrofoni",
+    "unmuteMe": "Käytä mikrofonia",
+    "cameraOff": "Pysähdy kameran näyttöön",
+    "cameraOn": "Käytä kameraa",
+    "leaveScreen": "Poistu",
+    "cancel": "Peruuta",
+    "linkCopied": "Kutsulinkki kopioitu",
+    "join": "Liity",
+    "decline": "Hylkää",
+    "title": "Vieraat",
+    "copyLink": "Kopioi kutsulinkkisi",
+    "invite": "Kutsu",
+    "unmute": "Poista mykistys",
+    "mute": "Mykistä",
+    "remove": "Poista",
+    "notNow": "Ei nyt",
+    "home": "Siirry Riftniin",
+    "liveNow": "Live nyt",
+    "signInToJoin": "Liity yhdistämällä"
+  },
+  "search": {
+    "close": "Sulje hakua",
+    "open": "Hae"
+  },
+  "articleTile": {
+    "title": "Artikkeliruudut",
+    "cover": "Kansikuva",
+    "dropcap": "Anfangi",
+    "saveFailed": "Tallennus ei onnistunut. Yritä uudelleen."
+  },
+  "profileImage": {
+    "coverSaved": "Banneri päivitetty",
+    "avatar": "Profiilikuva",
+    "cover": "Banneri",
+    "copied": "Kuva kopioitu leikepöydälle",
+    "copyFailed": "Ei voitu kopioida sitä kuvaa",
+    "change": "Vaihda",
+    "paste": "Liitä",
+    "copy": "Kopioi",
+    "delete": "Poista"
+  },
+  "wideVideo": {
+    "translatedFrom": "Käännetty kohteesta {{lang}}",
+    "translate": "Käännä",
+    "comments": "Kommentit",
+    "noComments": "Ei kommentteja vielä"
+  },
+  "lyricSongs": {
+    "label": "Sanat"
+  },
+  "postSpacing": {
+    "dripChip": "{{count}} julkaisua, väli {{gap}}",
+    "chipAt": "Aikavälein · {{time}}",
+    "chipNow": "Aikavälein · nyt",
+    "todayAt": "tänään klo {{time}}",
+    "tomorrowAt": "huomenna klo {{time}}",
+    "saveFailed": "Tallentaminen epäonnistui. Yritä uudelleen.",
+    "title": "Ajoita julkaisuni",
+    "hintNext": "Jokainen julkaisu julkaistaan {{gap}} edellisen julkaisusi jälkeen. Seuraava julkaisusi julkaistaan {{when}}.",
+    "hintNow": "Seuraava julkaisusi julkaistaan heti, ja sen jälkeen jokainen odottaa {{gap}} edellisestä julkaisusta.",
+    "waiting": "{{count}} odottamassa ajastetuissa.",
+    "dripTitle": "{{count}} kuvaa",
+    "dripOne": "Yksi julkaisu, jossa kaikki {{count}}",
+    "dripEach": "Yksi julkaisu kerrallaan, aikavälein",
+    "onceADay": "Kerran päivässä",
+    "everyHour": "Joka tunti",
+    "every": "Joka {{gap}}",
+    "dripHint": "Ensimmäinen {{first}}, viimeinen {{last}}. Kaikki tallentuvat ajastettuihin, joissa voit siirtää tai peruuttaa ne.",
+    "now": "nyt",
+    "planFrom": "Ajasta {{count}} julkaisua alkaen {{when}}",
+    "startNow": "Aloita nyt",
+    "dripDone": "{{count}} julkaisua ajastettu. Viimeinen {{when}}",
+    "oneDay": "1 päivä",
+    "days": "{{n}} päivää",
+    "oneHour": "1 tunti",
+    "hours": "{{n}} tuntia"
+  },
+  "liveTiming": {
+    "startNow": "Aloita nyt"
+  },
+  "linkTv": {
+    "openApp": "Avaa Riftn",
+    "title": "Kirjaudu televisioon",
+    "signIn": "Kirjaudu sisään",
+    "doneTitle": "Televisiosi on kirjautunut sisään"
   }
 }
