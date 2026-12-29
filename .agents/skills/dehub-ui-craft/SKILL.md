@@ -140,3 +140,5 @@ Screenshot at 390 wide and 360 wide, on System, System light, Hazy and one canva
 8. Any empty band mid-screen while the content is pushed to the edge?
 
 Fix the largest visible fault first (framing, then hierarchy, then motion, then polish), re-shoot, repeat.
+
+Then go through `.agents/skills/before-every-ship`: what to take out, the words, the themes and the last checks before the pull request.

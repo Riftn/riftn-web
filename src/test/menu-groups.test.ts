@@ -17,9 +17,11 @@ describe('menu groups', () => {
     expect(new Set(labels).size).toBe(labels.length);
   });
 
-  it('shows Stages in Create before searching', () => {
-    const create = groupMenuItems(NAV_ITEMS).find(group => group.id === 'create');
-    expect(create?.items).toContainEqual(expect.objectContaining({ label: 'Stages', path: '/stages' }));
+  it('opens Discover with what people watch, hear and read, and leaves Create to making things', () => {
+    const groups = groupMenuItems(NAV_ITEMS);
+    const labels = (id: string) => groups.find((group) => group.id === id)!.items.map((item) => item.label);
+    expect(labels('discover').slice(0, 4)).toEqual(['Live TV', 'Music', 'Stages', 'Books']);
+    expect(labels('create')).toEqual(['My Files', 'Creator', 'Editor', 'Converter', 'Migrate', 'Packs']);
   });
 
   it('keeps Main to one 3x3 screen', () => {
