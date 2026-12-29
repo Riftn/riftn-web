@@ -1,4 +1,5 @@
 import PenSquare from "@/components/ui/cut-icons/edit";
+import Refresh from "@/components/ui/cut-icons/refresh";
 import { shortWallet } from '@/lib/person-name';
 import LogIn from "@/components/ui/cut-icons/sign-in";
 import CornerDownLeft from "@/components/ui/cut-icons/reply";
@@ -1074,7 +1075,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
                 </button>
               </div>
             ) : (
-              <div className="hidden lg:flex flex-wrap items-center gap-x-1">
+              <div className="hidden lg:flex items-center justify-between">
                 <button
                   type="button"
                   data-rail-edit
@@ -1093,12 +1094,14 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
                     type="button"
                     data-rail-reorder-reset
                     onClick={onRailReset}
+                    title={t('nav.reorderResetLong', { defaultValue: 'Reset menu order' })}
+                    aria-label={t('nav.reorderResetLong', { defaultValue: 'Reset menu order' })}
                     className={cn(
-                      'whitespace-nowrap rounded-xl px-2.5 py-1.5 text-left text-[12px]',
+                      'mr-2.5 grid size-8 place-items-center rounded-lg',
                       isLightTheme ? 'text-zinc-500 hover:text-black' : 'text-zinc-500 hover:text-white',
                     )}
                   >
-                    {t('nav.reorderResetLong', { defaultValue: 'Reset menu order' })}
+                    <Refresh className="size-4" />
                   </button>
                 )}
               </div>
