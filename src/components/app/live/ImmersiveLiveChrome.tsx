@@ -37,6 +37,7 @@ import Quote from "@/components/ui/cut-icons/quote";
 import X from "@/components/ui/cut-icons/close";
 import Plus from "@/components/ui/cut-icons/add";
 
+import { LiveCaptionsButton } from '@/components/app/live/LiveCaptions';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { NameBadge } from '@/components/app/NameBadge';
 import { useTranslation } from 'react-i18next';
@@ -415,6 +416,8 @@ export function ImmersiveLiveChrome({
           </span>
         ) : null}
 
+        {/* Beside the message box a fourth button cut its words short. */}
+        <LiveCaptionsButton streamId={streamId} className={PILL} />
         {privateSlot}
         {/* Who's here: newest faces and the head count. Tap for the sheet. */}
         {streamId ? (

@@ -33,7 +33,7 @@ const readSpot = (): Spot => {
 };
 const share = (value: number) => Math.min(1, Math.max(0, value));
 
-export function ThumbReadSetting() {
+export function ThumbReadSetting({ anchor }: { anchor?: string }) {
   const { t } = useTranslation();
   const place = usePlace();
   const labels: Record<Place, string> = {
@@ -42,6 +42,7 @@ export function ThumbReadSetting() {
   return (
     <SettingsRow
       icon={<CheckCheck />}
+      anchor={anchor}
       title={t('notifications.readButton')}
       action={(
         <SettingDrawerSelect

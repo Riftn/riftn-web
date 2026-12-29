@@ -44,5 +44,5 @@ export function useEditMention(
       onClose={handleClose}
     />
   );
-  return { onChange, onKeyDown, picker };
+  return { onChange, onKeyDown, picker, isOpen: open && mention.isOpen };
 }

@@ -77,6 +77,7 @@ import { PostHeaderOptionsButton } from './PostHeaderOptionsButton';
 import { ActionBar } from './ActionBar';
 import { VideoVolumeControl } from '@/components/app/video/VideoVolumeControl';
 import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
+import { LiveCaptionsButton, LiveCaptionsLayer } from '@/components/app/live/LiveCaptions';
 import { useMediaVolume, setVolume as vpSetVolume } from '@/lib/video-preferences';
 import { CommentsWrapper } from './CommentsWrapper';
 import { LiveEndedMedia } from './LiveEndedMedia';
@@ -1947,6 +1948,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     timeshift.dispose();
     dropPiecesAhead();
   }, [timeshift]);
+  const behindLive = useCallback(() => timeshift.snapshot()?.behind ?? 0, [timeshift]);
   // A viewer who paused or rewound clips what they are looking at, not the edge.
   clipMomentRef.current = () => {
     if (streamEnded) return replayRef.current ? { at: replayRef.current.currentTime } : {};
@@ -2740,6 +2742,8 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   };
   const jumpIfAble = (side: -1 | 1) => canTransport && jumpPlayback(side);
   const liveLikeRef = useRef<(() => void) | null>(null);
+  // Subtitles are for someone watching: the phone viewer, the post page or fullscreen.
+  const captionsHere = !!stream.isLive && !streamEnded && canTransport && !roomPreview && (immersive || !!postPage || isFullscreen);
   const liveLike = stream.streamId && stream.isLive && !streamEnded && canTransport && !roomPreview
     && !(immersive && (!chatSlot || (chromeHidden && clearedChat)))
     ? { streamId: stream.streamId, like: () => liveLikeRef.current?.() }
@@ -3224,6 +3228,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                       <MediaControlIcon icon={MessageSquare} active={fullscreenChat} />
                     </button>
                   )}
+                  <LiveCaptionsButton streamId={stream.streamId} />
                   <VideoVolumeControl
                     layout="above"
                     volume={volume}
@@ -3360,6 +3365,16 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           live={!!stream.isLive && !streamEnded}
           className={cn('absolute left-3 z-20 max-w-[70%]', immersive ? 'top-[max(6.5rem,calc(env(safe-area-inset-top)+6.5rem))]' : 'top-14')}
         />
+        {captionsHere && stream.streamId && (
+          <LiveCaptionsLayer
+            streamId={stream.streamId}
+            behind={behindLive}
+            fullscreen={isFullscreen}
+            className={immersive
+              ? cn('z-[42]', chromeHidden ? 'bottom-[calc(env(safe-area-inset-bottom)+5.5rem)]' : 'bottom-[calc(45%+0.75rem)]')
+              : cn('bottom-14 z-20', isFullscreen && fullscreenChat && chatSlot && 'right-[min(380px,40%)]')}
+          />
+        )}
         <LiveReactionFlow streamId={stream.streamId} enabled={!!stream.isLive && !streamEnded} bottom={immersive ? 100 : 56} self={selfReaction} />
         {/* Fullscreen chat, YouTube style: a column down the right edge. The
             chat under the card steps aside while this one is open, so the
