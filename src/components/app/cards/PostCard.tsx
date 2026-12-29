@@ -47,6 +47,7 @@ import { cn } from '@/lib/utils';
 import { CardHeader } from './CardHeader';
 import { PostHeaderBoostButton, PostHeaderOptionsButton } from './PostHeaderOptionsButton';
 import { PostShopButton } from './PostShopButton';
+import { PostFollowIcon } from '@/components/app/cards/PostFollowIcon';
 import { useBoostedPost } from './boosted-post';
 import { MatureContentGate, useMatureGate } from './MatureContentGate';
 import { ContentWarningGate, useContentWarning } from './ContentWarningGate';
@@ -543,6 +544,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
           phone post page the buttons are in the Stage row above; the sheet
           stays mounted here for them. */}
       <div className={stage ? 'hidden' : 'z-10 flex shrink-0 items-start gap-2'}>
+        {!postPage && <PostFollowIcon creatorId={post.author.id} name={post.author.name} rowGap={8} beforeDots={!boosted} />}
         <PostShopButton tokenId={postTokenId} head={{ rowGap: 8, beforeDots: !(isOwnPost || boosted) }} />
         {(isOwnPost || boosted) && (
           <PostHeaderBoostButton

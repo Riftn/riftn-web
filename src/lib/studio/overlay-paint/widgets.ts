@@ -19,6 +19,7 @@ import type { HypeTrain } from '@/lib/api/dehub/live-hype';
 import type { PointsRow } from '@/lib/api/dehub/live-subathon';
 import { tierFromGift } from '@/lib/live/gift-tiers';
 import { isPollOpen, pollLeaders, pollShares, type LivePoll } from '@/lib/live-overlay/polls';
+import { isSlimGoal } from '@/lib/live-overlay/layout';
 import { setting, type OverlayKind } from '@/lib/live-overlay/registry';
 import { WHEEL_SPIN_MS, type RuleFired } from '@/lib/live-overlay/rules';
 import type { OverlayStats } from '@/lib/live-overlay/types';
@@ -718,7 +719,47 @@ function paintGoal(sh: Shared, box: Box, left: string, right: string, rightCoin:
   ctx.restore();
 }
 
+/** The goal bar at size XS: one line of text over a slim track, as [data-ow-goal] in live-overlay.css. */
+function paintSlimGoal(sh: Shared, box: Box, left: string, right: string, coin: boolean, progress: number, accent: string) {
+  const { ctx, text } = sh;
+  const h = box.h;
+  glassPanel(ctx, box.x, box.y, box.w, h, h * 0.3, glassOf(sh));
+  const innerW = box.w - h * 0.84;
+  if (innerW <= 0) return;
+  const x = box.x + h * 0.42;
+  const big = h * 0.42;
+  const headH = big * 1.15;
+  const trackH = h * 0.12;
+  const top = box.y + (h - headH - h * 0.09 - trackH) / 2;
+  const mid = top + headH / 2;
+  text.font(fontOf(700, big));
+  const coinW = coin ? big * 1.4 : 0;
+  const rightText = text.fit(right, innerW - coinW);
+  const textW = text.tabularWidth(rightText);
+  const rx = x + innerW - textW - coinW;
+  ctx.fillStyle = '#fff';
+  text.drawTabular(rightText, rx, mid);
+  if (coin) drawCoin(ctx, sh.images, rx + textW + big * 0.25, mid, big);
+  const room = rx - x - h * 0.3;
+  if (left && room > big) {
+    text.font(fontOf(600, h * 0.4));
+    ctx.fillStyle = white(0.72);
+    ctx.fillText(text.fit(left, room), x, mid);
+  }
+  const ty = top + headH + h * 0.09;
+  roundRectPath(ctx, x, ty, innerW, trackH, trackH / 2);
+  ctx.fillStyle = white(0.16);
+  ctx.fill();
+  const fillW = innerW * clamp01(progress);
+  if (fillW > 0.5) {
+    roundRectPath(ctx, x, ty, fillW, trackH, Math.min(trackH, fillW) / 2);
+    ctx.fillStyle = accent;
+    ctx.fill();
+  }
+}
+
 class GoalBar implements Widget {
+  private title = '';
   private count: Counted;
   private fill = new Tween(700, GOAL_FILL_EASE);
   private key = '';
@@ -755,11 +796,13 @@ class GoalBar implements Widget {
     const key = `${sh.lang}|${Math.floor(value)}|${target}|${metric}|${title}`;
     if (key !== this.key) {
       this.key = key;
-      this.left = upper(reached ? sh.t('liveOverlay.goalReached') : title);
-      this.right = `${Math.floor(value).toLocaleString()} / ${target.toLocaleString()}${metric === 'tips' ? '' : ` ${sh.t('liveOverlay.followersUnit')}`}`;
+      this.title = reached ? sh.t('liveOverlay.goalReached') : title;
+      this.left = upper(this.title);
+      this.right = `${formatCount(Math.floor(value))} / ${formatCount(target)}${metric === 'tips' ? '' : ` ${sh.t('liveOverlay.followersUnit')}`}`;
     }
     this.fill.set(Math.min(1, value / target), sh.now);
-    paintGoal(sh, box, this.left, this.right, metric === 'tips', this.fill.get(sh.now), accentOf(this.settings));
+    if (isSlimGoal(box.w, box.h)) paintSlimGoal(sh, box, this.title, this.right, metric === 'tips', this.fill.get(sh.now), accentOf(this.settings));
+    else paintGoal(sh, box, this.left, this.right, metric === 'tips', this.fill.get(sh.now), accentOf(this.settings));
   }
 }
 

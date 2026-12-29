@@ -366,7 +366,7 @@ export function LiveStudio() {
                 {sizes.length > 0 && (
                   <fieldset className="mb-4">
                     <legend className="mb-1.5 text-sm font-medium text-white">{t('editor.motion.size')}</legend>
-                    <div className="grid grid-cols-4 gap-2">
+                    <div className="grid grid-cols-5 gap-2">
                       {sizes.map(({ label, selected: active, rect }) => (
                         <button
                           key={label}

@@ -50,7 +50,7 @@ describe('feed video — a tap on the media toggles playback, it does not naviga
     // handleCardClick is the one that navigates, and the media container opts
     // out of it by name — [data-no-navigate] — rather than by stopPropagation.
     expect(VIDEO_CARD).toMatch(/const handleCardClick[\s\S]{0,600}?openPost\(\)/);
-    expect(VIDEO_CARD).toMatch(/data-no-navigate[\s\S]{0,200}?data-media-full/);
+    expect(VIDEO_CARD).toMatch(/data-no-navigate[\s\S]{0,260}?data-media-full/);
   });
 
   it('keeps strip playback and the timeline available before metadata loads', () => {

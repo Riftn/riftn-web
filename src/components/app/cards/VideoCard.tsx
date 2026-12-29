@@ -114,6 +114,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { CardHeader } from './CardHeader';
 import { PostHeaderBoostButton, PostHeaderOptionsButton } from './PostHeaderOptionsButton';
 import { PostShopButton } from './PostShopButton';
+import { PostFollowIcon } from '@/components/app/cards/PostFollowIcon';
 import { useBoostedPost } from './boosted-post';
 import { MatureContentGate, useMatureGate } from './MatureContentGate';
 import { ContentWarningGate, useContentWarning } from './ContentWarningGate';
@@ -2708,6 +2709,9 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
   // and the desktop branch has the post shell. Carrying no colour class is what
   // keeps it unreachable by those nets, permanently — do not give it one again.
   // Same fix, same reason, as [data-post-overlay-backdrop] in index.css.
+  // A song in the feed is one row on the post itself; the opened post has the
+  // big cover and the record player.
+  const audioRow = !!video.isAudio && !!video.audioUrl && !postPage && !stage && !isImmersive && !isFullscreen && !audioDeck && !isContentGated && !video.isW2E;
   // Right-click anywhere on the card: every action for the post at the pointer.
   const buildMenuTarget = (): PostMenuTarget => ({
     id: video.id,
@@ -2804,7 +2808,7 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
     >
       {/* Header with AI and menu buttons - hidden in immersive mode and carousel (hideActions) mode */}
       {!isImmersive && !hideActions && !stage && (
-        <div data-card-head={headerAboveMedia ? 'plain' : ''} className="flex items-start justify-between">
+        <div data-card-head={headerAboveMedia || audioRow ? 'plain' : ''} className="flex items-start justify-between">
           <CardHeader
             postPage={postPage}
             tokenId={videoTokenId}
@@ -2819,7 +2823,8 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
             badgeBalance={video.creatorBadgeBalance}
           />
           {!postHeadSlot && <div className="flex items-center gap-1">
-            <PostShopButton tokenId={videoTokenId} head={{ rowGap: 4, beforeDots: !(isOwnPost || boosted) }} data-head-shop="" />
+            {!postPage && <PostFollowIcon creatorId={video.creatorId} name={video.channel} rowGap={4} beforeDots={!boosted} />}
+            <PostShopButton tokenId={videoTokenId} head={{ rowGap: 4, beforeDots: !(isOwnPost || boosted) }} data-head-shop={audioRow ? undefined : ''} />
             {(isOwnPost || boosted) && (
               <PostHeaderBoostButton
                 rowGap={4}
@@ -2833,7 +2838,7 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
                 The sheet itself is mounted once at the card root and shared
                 with the carousel and immersive openers further down; a second
                 <Drawer> here bound to the same state opened a duplicate. */}
-            <PostHeaderOptionsButton onClick={() => { if (!walletAddress) { openLoginModal(); return; } setShowOptionsDrawer(true); }} data-head-options />
+            <PostHeaderOptionsButton onClick={() => { if (!walletAddress) { openLoginModal(); return; } setShowOptionsDrawer(true); }} data-head-options={audioRow ? undefined : ''} />
           </div>}
         </div>
       )}
@@ -2895,21 +2900,22 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
         data-video-volume-frame={desktopVideo || undefined}
         tabIndex={0}
         data-feed-preview={(phoneFeedFrame && !tabletPortrait) || undefined}
-        data-media-frame-key={!postPage && !isImmersive && !isFullscreen ? `video:${video.id}` : undefined}
+        data-media-frame-key={!postPage && !isImmersive && !isFullscreen && !audioRow ? `video:${video.id}` : undefined}
         data-media-frame-measured={resolvedVideoAspect == null ? undefined : measuredAspect}
-        data-audio-frame={video.isAudio || undefined}
+        data-audio-frame={(video.isAudio && !audioRow) || undefined}
         data-watch-aspect={feedWatch && !isFullscreen ? watchClip : onPostPlayback && splitControls && !isFullscreen ? mediaAspect : undefined}
         data-video-pointer-hidden={(isFullscreen && overlayControls && !controlsVisible) || undefined}
-        data-no-navigate
+        data-no-navigate={audioRow ? undefined : ''}
         data-feed-video-frame={cropFeedVideo || undefined}
         data-video-split-controls={splitControls || undefined}
         data-video-fullscreen={isFullscreen || undefined}
-        data-media-full
-        className={`bg-black cursor-pointer group/thumb outline-none focus:outline-none focus-visible:outline-none overflow-hidden ${mediaRadius} ${isFullscreen ? 'fixed inset-0 z-[9999] w-screen h-[100dvh] flex items-center justify-center' : `relative ${isImmersive ? 'mx-auto' : ''} ${isImmersive && showComments ? 'aspect-[2/1]' : ''}`}`}
+        data-media-full={audioRow ? undefined : ''}
+        data-audio-row-slot={audioRow ? '' : undefined}
+        className={audioRow ? 'relative cursor-pointer outline-none' : `bg-black cursor-pointer group/thumb outline-none focus:outline-none focus-visible:outline-none overflow-hidden ${mediaRadius} ${isFullscreen ? 'fixed inset-0 z-[9999] w-screen h-[100dvh] flex items-center justify-center' : `relative ${isImmersive ? 'mx-auto' : ''} ${isImmersive && showComments ? 'aspect-[2/1]' : ''}`}`}
         /* Inline footage fills the width and crops within its height budget.
            The transport stays below it; fullscreen retains the full picture. */
         style={{ ...(
-          isFullscreen || (isImmersive && showComments)
+          audioRow || isFullscreen || (isImmersive && showComments)
             ? undefined
             : wideRails
               ? {
@@ -3190,10 +3196,10 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
           <>
             {video.isAudio && video.audioUrl ? (
               /* Audio post: liquid glass container with static waveform backdrop */
-              <div data-audio-backdrop className="relative w-full h-full bg-black/60 backdrop-blur-[24px] border border-white/10 overflow-hidden">
+              <div {...(audioRow ? {} : { 'data-audio-backdrop': '', className: 'relative w-full h-full bg-black/60 backdrop-blur-[24px] border border-white/10 overflow-hidden' })}>
                 {/* Live AudioVisualizer */}
-                <div data-audio-stage className="absolute inset-0">
-                  <Suspense fallback={<AudioStudioPlaceholder />}>
+                <div {...(audioRow ? {} : { 'data-audio-stage': '', className: 'absolute inset-0' })}>
+                  <Suspense fallback={audioRow ? <div className="h-[72px]" /> : <AudioStudioPlaceholder />}>
                     <AudioVisualizer
                       tokenId={video.id}
                       viewerKey={walletAddress}
@@ -3201,6 +3207,8 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
                       audioUrl={video.audioUrl}
                       artworkUrl={thumbnail || undefined}
                       deck={audioDeck}
+                      row={audioRow}
+                      displayTitle={audioRow ? railTitle || undefined : undefined}
                       isPlaying={isPlaying}
                       onPlayPause={handlePlayClick}
                       className="w-full h-full"
@@ -3836,7 +3844,7 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
       <div data-card-info hidden={!!audioDeck || undefined} className={`pt-3${isImmersive || stage ? ' px-3 lg:px-0' : ''}`}>
         {/* System theme phone feed only (index.css): the options button sits
             here, top right of the caption, instead of on the media. */}
-        {!isImmersive && !postPage && !stage && !hideActions && (
+        {!isImmersive && !postPage && !stage && !hideActions && !audioRow && (
           <div data-caption-options data-video-caption-actions data-has-boost={isOwnPost ? "" : undefined} className="hidden">
             <PostShopButton tokenId={videoTokenId} className="flex h-8 w-8 items-center justify-center" iconClassName="w-5 h-5" />
             {isOwnPost && (
@@ -3914,7 +3922,7 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
                 {/* auto={false}: the card's own useTranslation above already
                     translated this text and hands the result down. Left on, this
                     asked the edge function to translate the translation. */}
-                {shownTitle && (
+                {shownTitle && !audioRow && (
                   <div style={tabletPortrait ? { fontSize: tabletPortraitTitleSize(shownTitle), fontWeight: tabletPortraitTitleSize(shownTitle) > 17 ? 600 : 400 } : undefined}>
                     <TranslatableText publicContent text={shownTitle} className={tabletPortrait ? "text-white text-inherit leading-snug mb-3 break-words" : stage ? "text-white text-[15px] font-bold mb-0.5" : "text-white text-[14px] mb-1"} as="h3" hideControls auto={false} />
                   </div>

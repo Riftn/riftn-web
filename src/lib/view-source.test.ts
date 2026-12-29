@@ -47,11 +47,11 @@ describe('view source', () => {
 });
 
 describe('source rows', () => {
-  it('lists the top 4, folds the rest into Other, adds to 100', () => {
+  it('lists every place, Other last, and adds to 100', () => {
     const rows = sourceRows({ feed: 48, link: 21, profile: 14, search: 9, chat: 5, notification: 2, other: 1 });
-    expect(rows.map(r => r.key)).toEqual(['feed', 'link', 'profile', 'search', 'other']);
+    expect(rows.map(r => r.key)).toEqual(['feed', 'link', 'profile', 'search', 'chat', 'notification', 'other']);
     expect(rows.reduce((s, r) => s + r.pct, 0)).toBe(100);
-    expect(rows[4].n).toBe(8);
+    expect(rows[6].n).toBe(1);
   });
 
   it('is empty with nothing counted', () => {

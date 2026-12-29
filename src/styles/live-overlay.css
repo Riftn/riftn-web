@@ -236,6 +236,15 @@
   transform-origin: left center;
   transition: transform 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+/* A long thin box (size XS): one line of text over a slim track. */
+[data-ow-goal-box] { height: 100%; container: ow-goal / size; }
+@container ow-goal (min-aspect-ratio: 9 / 1) {
+  [data-ow-goal] { padding: 0 calc(var(--ow-h) * 0.42); border-radius: calc(var(--ow-h) * 0.3); }
+  [data-ow-goal-head] { gap: calc(var(--ow-h) * 0.3); font-size: calc(var(--ow-h) * 0.4); font-weight: 600; line-height: 1.15; text-transform: none; }
+  [data-ow-goal-head] > :first-child { display: block; white-space: nowrap; text-overflow: ellipsis; letter-spacing: 0; }
+  [data-ow-goal-head] > :last-child { font-size: calc(var(--ow-h) * 0.42); font-weight: 700; }
+  [data-ow-goal-track] { margin-top: calc(var(--ow-h) * 0.09); height: calc(var(--ow-h) * 0.12); }
+}
 /* A slow sheen passing along the bar. */
 [data-ow-goal-track]::after {
   content: "";
