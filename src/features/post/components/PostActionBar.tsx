@@ -662,7 +662,6 @@ export function PostActionBar({
                   <ChevronLeft className="w-4 h-4" />{_copy("copy.76900f1bfd16", { defaultValue: "Back" })}</button>
               )}
               <DrawerTitle className="text-white flex items-center gap-2">
-                {langView ? <Languages className="w-5 h-5 text-white" /> : <Sparkles className="w-5 h-5 text-white" />}
                 {suggestView ? _copy("post.suggest.menu", { defaultValue: "Suggest title & tags" }) : langView ? _copy("copy.1944d5ab19cd", { defaultValue: "Translate to" }) : styleView ? _copy("copy.dc7a1d57c478", { defaultValue: "Choose style" }) : _copy("copy.a91c19f54936", { defaultValue: "Enhance" })}
               </DrawerTitle>
             </DrawerHeader>

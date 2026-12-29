@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { errorLine } from '@/lib/error-line';
 
 const actionNames: Record<string, string> = { dehub_follow: 'agents.tasks.follow', dehub_vote: 'agents.tasks.reaction', dehub_post_create: 'agents.tasks.post', dehub_comment: 'agents.tasks.comment', dehub_update_profile: 'agents.tasks.profile', dehub_view: 'agents.tasks.window.view' };
 
@@ -161,8 +162,8 @@ export function AgentTasksPanel({ wallet, agents, agentsKnown = true, team = fal
       </div> : <Textarea value={prompt} disabled={create.isPending} maxLength={4000} onChange={event => { setPrompt(event.target.value); setRequestId(crypto.randomUUID()); create.reset(); }} aria-label={t('agents.tasks.instructions')} placeholder={t('agents.tasks.examples')} className="min-h-36 p-4 text-base leading-relaxed text-white placeholder:text-white/65 focus-visible:ring-2 focus-visible:ring-white/50" />}
       <div className="flex flex-wrap items-center gap-3"><Button disabled={(windowMode ? !windowReady : !prompt.trim()) || create.isPending || (swarm && swarmIds.length < 2)} onClick={() => create.mutate(windowMode && range ? windowPrompt(windowRange(preset, custom)!, windowActions, replyStyle, { author: filterModes.author ? filters.author : '', category: filterModes.category ? filters.category : '' }) : prompt)}>{create.isPending ? t('agents.tasks.preparing') : swarm ? t('agents.tasks.runSwarm') : t('agents.tasks.run')}</Button><p className="min-w-0 flex-1 text-sm leading-relaxed text-white/75">{t(windowMode ? 'agents.tasks.windowLimits' : 'agents.tasks.promptLimits')}</p></div>
     </> : agentsKnown ? <p className="text-sm text-white/60">{t('agents.tasks.createFirst')}</p> : null}
-    {create.error && <p role="alert" className="text-sm break-words">{create.error.message}</p>}
-    {control.error && <p role="alert" className="text-sm break-words">{control.error.message}</p>}
+    {create.error && <p role="alert" className="text-sm break-words">{errorLine(create.error)}</p>}
+    {control.error && <p role="alert" className="text-sm break-words">{errorLine(control.error)}</p>}
     {currentTasks.length > 0 && <h3 className="border-t border-white/15 pt-4 font-semibold">{t('agents.tasks.list')}</h3>}
     {tasks.isLoadingError && <LoadFailed onRetry={tasks.refetch} />}
     {tasks.isLoading && <PageRowsLoading rows={3} bare label={t('agents.tasks.loading')} className="py-2" />}

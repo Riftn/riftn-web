@@ -407,10 +407,10 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
         column
         glass
         overlayClassName={aboveMomentEditor ? 'z-[2147482101]' : undefined}
-        className={cn('border-t border-white/10 max-h-[90dvh]', aboveMomentEditor && 'z-[2147482102]')}>
+        className={cn('max-h-[90dvh]', aboveMomentEditor && 'z-[2147482102]')}>
         <DrawerHeader className="pb-3">
           <DrawerTitle className="text-white flex items-center gap-2">
-            {picked ? (
+            {picked && (
               <button
                 type="button"
                 disabled={uploading}
@@ -420,7 +420,7 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
               >
                 <Back className="h-5 w-5" />
               </button>
-            ) : <Music className="w-5 h-5" />}
+            )}
             {picked ? _copy("copy.55b1ec6f0360", { defaultValue: "Pick the part" }) : _copy("copy.76d311c4cef6", { defaultValue: "Add sound" })}
           </DrawerTitle>
         </DrawerHeader>

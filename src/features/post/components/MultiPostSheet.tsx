@@ -2,7 +2,6 @@ import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Clock, Loader2 } from 'lucide-react';
-import Share2 from '@/components/ui/cut-icons/feedshare';
 
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from '@/components/ui/drawer';
 import { Slider } from '@/components/ui/slider';
@@ -79,7 +78,6 @@ export function MultiPostSheetView({
       <DrawerContent column glass data-multipost-sheet className="flex max-h-[88dvh] flex-col text-white">
         <DrawerHeader className="shrink-0">
           <DrawerTitle className="flex items-center gap-2 text-white">
-            <Share2 className="h-5 w-5" />
             {t('multiPost.title')}
           </DrawerTitle>
           <DrawerDescription className="sr-only">{t('multiPost.intro')}</DrawerDescription>

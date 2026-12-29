@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
 import Pencil from "@/components/ui/cut-icons/edit";
 import Trash2 from "@/components/ui/cut-icons/delete";
-import Sparkles from "@/components/ui/cut-icons/assistant";
 
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -52,8 +51,7 @@ export function SkillDetailDrawer({ skill, open, onOpenChange, onEdit }: Props) 
     <Drawer open={open && !sharing} onOpenChange={onOpenChange}>
       <DrawerContent column glass>
         <DrawerHeader>
-          <DrawerTitle className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4" /> {skill.name}
+          <DrawerTitle className="flex items-center gap-2">{skill.name}
             {skill.is_featured && <span className="text-xs font-normal text-zinc-400">{t('skills.featured')}</span>}
           </DrawerTitle>
         </DrawerHeader>

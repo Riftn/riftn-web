@@ -17,7 +17,6 @@ import Pause from "@/components/ui/cut-icons/pause";
 import Download from "@/components/ui/cut-icons/download";
 
 import { Loader2 } from "lucide-react";
-import History from "@/components/ui/cut-icons/history";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import ImageIcon from "@/components/ui/cut-icons/images";
 
@@ -483,10 +482,9 @@ export function ConversationHistoryDrawer({
       <span ref={pageAnchorRef} hidden aria-hidden="true" />
       <Drawer open={open && !playing} onOpenChange={onOpenChange}>
         <DrawerContent column glass hideHandle className="h-[85dvh] overflow-hidden">
-          <DrawerHeader className="shrink-0 border-b border-white/10">
+          <DrawerHeader className="shrink-0">
             <div className="flex items-center justify-between">
-              <DrawerTitle className="text-white flex items-center gap-2">
-                <History className="w-5 h-5 text-white" />{_copy("copy.de7df85d9021", { defaultValue: "Conversation history" })}</DrawerTitle>
+              <DrawerTitle className="text-white flex items-center gap-2">{_copy("copy.de7df85d9021", { defaultValue: "Conversation history" })}</DrawerTitle>
               <div className="flex items-center gap-2">
                 {conversations.length > 0 && (
                   <button

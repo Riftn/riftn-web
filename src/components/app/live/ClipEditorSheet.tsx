@@ -19,6 +19,7 @@ import { Input } from '@/components/ui/input';
 import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
 import { useAuth } from '@/contexts/AuthContext';
 import { useQuietPage } from '@/hooks/use-quiet-page';
+import { errorLine } from '@/lib/error-line';
 import {
   CLIP_MAX_S, CLIP_MIN_S, CLIP_WAIT_MS, liveClipLink, postLiveClip, renderLiveClip, resumeLiveClip, waitForClip, type LiveClip,
 } from '@/lib/api/live-clips';
@@ -187,7 +188,7 @@ export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange, s
         if (next.status === 'draft' && status === 'rendering' && next.error) setError(next.error);
       })
       .catch((e: Error) => {
-        if (!controller.signal.aborted) setError(e.message);
+        if (!controller.signal.aborted) setError(errorLine(e));
       });
     return () => controller.abort();
   }, [open, clipId, status, update, attempt]);
@@ -215,7 +216,7 @@ export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange, s
     try {
       update(await renderLiveClip(clip.id, start, end, title));
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorLine(e));
     } finally {
       setBusy(false);
     }
@@ -230,7 +231,7 @@ export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange, s
       update(done);
       toast.success(t('liveClips.posted', 'Clip posted to Shorts'));
     } catch (e) {
-      setError((e as Error).message);
+      setError(errorLine(e));
     } finally {
       setBusy(false);
     }
@@ -262,7 +263,7 @@ export function ClipEditorSheet({ clip: initial, open, onOpenChange, onChange, s
           update(next);
           setAttempt((n) => n + 1);
         })
-        .catch((e: Error) => setError(e.message));
+        .catch((e: Error) => setError(errorLine(e)));
     } else if (clip?.status === 'capturing' && !onRetry) setAttempt((n) => n + 1);
     else onRetry?.();
   };

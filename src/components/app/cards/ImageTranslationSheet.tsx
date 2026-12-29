@@ -9,7 +9,6 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, ChevronUp, Loader2 } from "lucide-react";
-import Languages from "@/components/ui/cut-icons/language";
 
 import X from "@/components/ui/cut-icons/close";
 
@@ -94,8 +93,7 @@ export function ImageTranslationSheet({
       <DrawerContent column glass className={aboveMoment ? "max-h-[70dvh] overflow-hidden z-[2147482010]" : "max-h-[70dvh] overflow-hidden"} overlayClassName={aboveMoment ? "z-[2147482009]" : undefined}>
         <DrawerHeader className="pb-3">
           <div className="flex items-center justify-between">
-            <DrawerTitle className="text-white font-semibold flex items-center gap-2">
-              <Languages className="w-5 h-5 text-white" />{_copy("copy.374c72f1af45", { defaultValue: "Image translation" })}</DrawerTitle>
+            <DrawerTitle className="text-white font-semibold flex items-center gap-2">{_copy("copy.374c72f1af45", { defaultValue: "Image translation" })}</DrawerTitle>
             <button aria-label={_copy('common.close')}
               onClick={onClose}
               className="w-8 h-8 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"

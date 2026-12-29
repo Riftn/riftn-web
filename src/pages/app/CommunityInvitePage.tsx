@@ -81,7 +81,7 @@ export default function CommunityInvitePage() {
         ? t('communities.invite.exhausted', {
             defaultValue: 'This invite link has reached its member limit.',
           })
-        : t('communities.invite.notFound', { defaultValue: 'This invite link is not valid.' });
+        : t('communities.invite.notFound', { defaultValue: "This invite link doesn't work." });
 
     return frame(
       <>

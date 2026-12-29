@@ -19,6 +19,7 @@ import { tokenLabel, tokensWord } from '@/lib/token-label';
 import { amountUnits, cleanAmount, maxSendable, networkFeeCovered, networkFeeSymbol, recipientProblem } from '@/lib/wallet/coin-send';
 import type { WalletToken } from '@/lib/wallet/tokens';
 import { CHAIN_OPTIONS, TOKEN_ICONS } from './coin-icons';
+import { errorLine } from '@/lib/error-line';
 
 /**
  * Send any coin in the wallet to anyone: a Riftn person or a plain address.
@@ -281,7 +282,7 @@ export function SendCoinDialog({ open, onOpenChange, coin, builtInWallet, evmAdd
         setError(t('wallet.sendNeedsFee', { symbol: feeSymbol, defaultValue: 'Keep a little {{symbol}} for the network fee.' }));
       // The unlock sheet is already up for a locked wallet; it is not a failure.
       } else if (!isWalletLockedError(err)) {
-        setError(solana ? err?.message || t('wallet.transactionFailed') : parseTxError(err, 'send'));
+        setError(solana ? errorLine(err, t('wallet.transactionFailed')) : parseTxError(err, 'send'));
       }
     } finally {
       inFlight.current = false;

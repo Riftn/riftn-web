@@ -40,6 +40,7 @@ import { useTokenCheckout } from '@/hooks/use-token-checkout';
 import { usePayChain } from '@/hooks/use-pay-chain';
 import { SUPPORTED_CHAINS } from '@/components/app/ChainSelector';
 import type { UsernameListing, UsernameQuote } from '@/lib/api/dehub/username-market';
+import { errorLine } from '@/lib/error-line';
 
 interface Props {
   listing: UsernameListing | null;
@@ -76,12 +77,12 @@ export function BuyUsernameDrawer({ listing, open, onClose }: Props) {
     getQuote
       .mutateAsync(listingId!)
       .then(q => { if (!cancelled) setQuote(q); })
-      .catch((err: Error) => { if (!cancelled) setQuoteError(err.message); });
+      .catch((err: Error) => { if (!cancelled) setQuoteError(errorLine(err)); });
     const interval = setInterval(() => {
       if (paying.current) return;
       getQuote.mutateAsync(listingId!).then(q => {
         if (!cancelled && !paying.current) setQuote(q);
-      }).catch((err: Error) => { if (!cancelled) setQuoteError(err.message); });
+      }).catch((err: Error) => { if (!cancelled) setQuoteError(errorLine(err)); });
     }, 30_000);
     return () => { cancelled = true; clearInterval(interval); };
     // getQuote is a fresh mutation object each render; keying on the listing is
@@ -104,7 +105,7 @@ export function BuyUsernameDrawer({ listing, open, onClose }: Props) {
     if (!isAuthenticated) return openLoginModal();
     if (tokenPay.short) return buyTokens();
     if (!quote) return;
-    const fresh = await getQuote.mutateAsync(quote.listingId).catch((err: Error) => { setQuoteError(err.message); return null; });
+    const fresh = await getQuote.mutateAsync(quote.listingId).catch((err: Error) => { setQuoteError(errorLine(err)); return null; });
     if (!fresh) return;
     setQuote(fresh);
     if (fresh.priceDhb !== quote.priceDhb || fresh.priceUsd !== quote.priceUsd) {

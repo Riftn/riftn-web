@@ -12,7 +12,6 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 
 import { useState, useEffect } from 'react';
 import { Loader2 } from "lucide-react";
-import Flag from "@/components/ui/cut-icons/report";
 
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
@@ -233,7 +232,6 @@ export function ReportModal({
       <DrawerContent column glass className="max-h-[90dvh]">
         <DrawerHeader>
           <DrawerTitle className="flex items-center gap-2 text-white">
-            <Flag className="w-5 h-5 text-red-500" />
             {title}
           </DrawerTitle>
           <DrawerDescription className="sr-only">

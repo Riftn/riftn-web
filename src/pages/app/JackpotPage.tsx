@@ -20,7 +20,7 @@ import { DhbAmount } from '@/components/app/DhbAmount';
 import Share from '@/components/ui/cut-icons/share';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatCount } from '@/lib/format-count';
-import { tokensWord } from '@/lib/token-label';
+import { tokenLabel } from '@/lib/token-label';
 import { personName, personUsername } from '@/lib/person-name';
 import { profilePath } from '@/lib/profile-path';
 import {
@@ -443,7 +443,7 @@ export default function JackpotPage() {
 
         <PageSection title={tx('rulesTitle')} className="mt-3">
           <ul className="space-y-2" data-jackpot-rules>
-            {[tx('rule1', { amount: `${entryText} ${tokensWord()}` }), tx('rule2'), tx('rule3'), tx('rule4'), tx('rule5'), tx('rule6')].map((line, i) => (
+            {[tx('rule1', { amount: `${entryText} ${tokenLabel()}` }), tx('rule2'), tx('rule3'), tx('rule4'), tx('rule5'), tx('rule6')].map((line, i) => (
               <li key={i} className="flex gap-2 text-[13px] leading-snug opacity-85">
                 <span aria-hidden="true" className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: 'var(--tint-accent, currentColor)' }} />
                 <span>{line}</span>

@@ -33,7 +33,6 @@ import { useTranslation } from 'react-i18next';
 import { ImageIcon } from "lucide-react";
 import Trash2 from "@/components/ui/cut-icons/delete";
 import Check from "@/components/ui/cut-icons/check";
-import Store from "@/components/ui/cut-icons/store";
 
 import Plus from "@/components/ui/cut-icons/add";
 
@@ -144,8 +143,7 @@ export function ShopSheet({ open, onOpenChange, value, onSave, allowance, tier, 
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="max-h-[90dvh] flex flex-col overflow-hidden">
         <DrawerHeader className="shrink-0">
-          <DrawerTitle className="flex items-center gap-2 text-white">
-            <Store className="w-5 h-5" />{_copy("copy.d00aae6b7fbf", { defaultValue: "Shop" })}</DrawerTitle>
+          <DrawerTitle className="flex items-center gap-2 text-white">{_copy("copy.d00aae6b7fbf", { defaultValue: "Shop" })}</DrawerTitle>
         </DrawerHeader>
 
         <div className="px-4 pb-4 space-y-4 overflow-y-auto flex-1 min-h-0 overscroll-contain">

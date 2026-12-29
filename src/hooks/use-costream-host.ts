@@ -43,6 +43,7 @@ import { joinCoStreamRtc, type CoStreamRtc, type RemoteMedia } from '@/lib/live/
 import type { GuestMixer, GuestTile } from '@/lib/livepeer/guest-mixer';
 import { createLogger } from '@/lib/logger';
 import { personHandle, someone } from '@/lib/person-name';
+import { errorLine } from '@/lib/error-line';
 
 const logger = createLogger('CoStreamHost');
 
@@ -215,7 +216,7 @@ export function useCoStreamHost({
     try {
       await task();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
+      setError(errorLine(err, 'Something went wrong'));
     } finally {
       setBusy(false);
     }
@@ -264,7 +265,7 @@ export function useCoStreamHost({
         });
       } catch (err) {
         logger.warn('Co-stream link failed', err);
-        if (!cancelled) setError(err instanceof Error ? err.message : 'Could not connect guests');
+        if (!cancelled) setError(errorLine(err, 'Could not connect guests'));
       }
     })();
     return () => {

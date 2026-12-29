@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next';
-import Lock from '@/components/ui/cut-icons/privacy';
 import { DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { formatCount } from '@/lib/format-count';
@@ -19,7 +18,6 @@ export default function GateSheet({ price, currency, tokenAddress, chainId, onUn
     <>
       <DrawerHeader className="px-0 pb-1">
         <DrawerTitle className="flex items-center gap-2 text-white">
-          <Lock className="h-5 w-5" />
           {t('drawers.gatedTitle')}
         </DrawerTitle>
       </DrawerHeader>

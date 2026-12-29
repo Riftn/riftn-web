@@ -3,6 +3,7 @@ import { isNetworkError, rawErrorKind } from '@/lib/network-error';
 import { RequestTimeoutError } from '@/lib/api/dehub/core';
 import { friendlyToastText } from '@/lib/toast-i18n-interceptor';
 import { refused } from '@/lib/chat-token-pay';
+import { errorLine } from '@/lib/error-line';
 
 describe('error text', () => {
   it.each([
@@ -34,5 +35,14 @@ describe('error text', () => {
     expect(isNetworkError(err)).toBe(true);
     // The payment may have gone through, so its key is kept.
     expect(refused(err)).toBe(false);
+  });
+
+  it('never prints what the functions client says when it did not read the answer', () => {
+    const raw = new Error('Edge Function returned a non-2xx status code');
+    expect(errorLine(raw)).toBe('Something went wrong');
+    expect(errorLine(raw, 'Could not get the price.')).toBe('Could not get the price.');
+    expect(errorLine(new Error('Failed to send a request to the Edge Function'))).toBe('Check your connection and try again.');
+    expect(errorLine(new Error('This listing is sold out'), 'x')).toBe('This listing is sold out');
+    expect(errorLine(null, 'x')).toBe('x');
   });
 });

@@ -118,3 +118,17 @@ it('marks the chosen tab of a page that is still hidden behind its placeholder',
   view.rerender(<HiddenPage shown />);
   expect(rect()).toMatchObject({ x: 40, width: 90, ready: true });
 });
+
+it('marks the tab a link opens while the page is still behind its placeholder', () => {
+  const { rerender } = render(<Row />);
+  resize();
+  const layer = screen.getByTestId('layer');
+  layer.style.visibility = 'hidden';
+  rerender(<Row tab="images" />);
+  resize();
+  const picked = rect();
+  expect(picked.x).toBeGreaterThan(100);
+  layerWidth = 500; buttonWidth = 48;
+  resize();
+  expect(rect()).toEqual(picked);
+});

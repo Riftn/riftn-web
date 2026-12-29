@@ -123,7 +123,7 @@ const CACHED_PAGES: CachedPageConfig[] = [
   // one cached instance either way, and without it dehub.io/<x> fell through to
   // the /:username catch-all and rendered an empty profile. `wallet` is the one
   // exception — a real account holds that handle, so /wallet stays a profile.
-  // Music, Requests and Affiliate draw their own headers, not the page pill.
+  // Requests and Affiliate draw their own headers, not the page pill.
   { key: 'music', path: ['/app/music', '/music'], component: MusicPage, skeleton: withPageBones('music', GridSkeletonDesktop) },
   { key: 'stages', path: ['/app/stages', '/stages'], component: StagesPage, skeleton: withPageBones('stages', GenericPageSkeleton) },
   { key: 'tv', path: ['/app/tv', '/tv'], component: TVPage, skeleton: withPageBones('tv', GridSkeleton) },

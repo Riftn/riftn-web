@@ -55,8 +55,7 @@ export function CreateTopicRoomModal({ open, onOpenChange, onCreated }: CreateTo
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-black/60 backdrop-blur-[24px] border border-white/10 shadow-2xl text-white max-w-sm">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-white">
-            <MessageSquarePlus className="w-5 h-5" />{_copy("copy.cad72c1050b0", { defaultValue: "New topic room" })}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2 text-white">{_copy("copy.cad72c1050b0", { defaultValue: "New topic room" })}</DialogTitle>
           <DialogDescription className="sr-only">{_copy("copy.ee088652116b", { defaultValue: "Create a chat room around a topic" })}</DialogDescription>
         </DialogHeader>
 

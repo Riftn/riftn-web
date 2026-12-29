@@ -19,7 +19,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Handshake, Scale, MessageCircleWarning } from "lucide-react";
+import { Scale, MessageCircleWarning } from "lucide-react";
 import ArrowLeft from "@/components/ui/cut-icons/back";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -206,12 +206,7 @@ export function CommonGroundSheet({ open, onOpenChange, draft, onConfirm }: Comm
     </div>
   );
 
-  const title = (
-    <span className="flex items-center gap-2">
-      <Handshake className="w-4 h-4 shrink-0 text-zinc-300" />
-      {t('conversation.commonGround.title')}
-    </span>
-  );
+  const title = t('conversation.commonGround.title');
 
   if (isMobile) {
     return (

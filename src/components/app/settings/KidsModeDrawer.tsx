@@ -15,10 +15,11 @@
  */
 
 import { useEffect, useState } from 'react';
-import { Delete, Baby } from 'lucide-react';
+import { Delete } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { cn } from '@/lib/utils';
+import { errorLine } from '@/lib/error-line';
 
 const PIN_MIN = 4;
 const PIN_MAX = 8;
@@ -86,7 +87,7 @@ export function KidsModeDrawer({ open, onOpenChange, mode, onSubmit, busy }: Kid
     } catch (err: any) {
       // The server's own message, which says whether the PIN was wrong or the
       // pad is locked — two different things the parent needs to tell apart.
-      setError(err?.message || t('settings.kidsModeFailed', 'That did not work. Try again.'));
+      setError(errorLine(err, t('settings.kidsModeFailed', 'That did not work. Try again.')));
       setPin('');
     }
   };
@@ -110,7 +111,6 @@ export function KidsModeDrawer({ open, onOpenChange, mode, onSubmit, busy }: Kid
       <DrawerContent column glass className="max-h-[90vh] max-h-[90dvh]">
         <DrawerHeader>
           <DrawerTitle className="flex items-center gap-2">
-            <Baby className="w-4 h-4" />
             {title}
           </DrawerTitle>
         </DrawerHeader>

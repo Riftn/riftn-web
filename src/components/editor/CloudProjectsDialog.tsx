@@ -4,7 +4,7 @@ import { askSignIn } from "@/lib/ask-sign-in";
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
-import { CloudUpload, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import History from "@/components/ui/cut-icons/history";
 import RefreshCw from "@/components/ui/cut-icons/refresh";
 import Trash2 from "@/components/ui/cut-icons/delete";
@@ -40,7 +40,7 @@ export function CloudProjectsDialog({ open, onOpenChange }: { open: boolean; onO
   const matchingShared = cloud.sharedProjects.filter(project => (project.title || "Untitled").toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
   return <Dialog open={open} onOpenChange={value => { if (value || !cloud.busy) onOpenChange(value); }}>
     <DialogContent className="max-h-[85dvh] max-w-lg overflow-y-auto border-white/10 bg-black/95 text-white">
-      <DialogHeader><DialogTitle className="flex items-center gap-2"><CloudUpload className="h-5 w-5" />{_copy("copy.dd898475ebd0", { defaultValue: " Cloud projects" })}</DialogTitle>
+      <DialogHeader><DialogTitle className="flex items-center gap-2">{_copy("copy.dd898475ebd0", { defaultValue: " Cloud projects" })}</DialogTitle>
         <DialogDescription className="sr-only">{_copy("copy.876cbf2b8b8b", { defaultValue: "Save your timeline and source media to open on another device. Versions open as separate local projects." })}</DialogDescription></DialogHeader>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" disabled={cloud.busy} onClick={() => { void preserve().then(() => toast.success(_copy("copy.e495f5fbd650", { defaultValue: "Saved on this device." }))).catch(() => toast.error(_copy("copy.ca84a86ff373", { defaultValue: "Could not save this project." }))); }}>{_copy("copy.a17d4481f773", { defaultValue: "Save on device" })}</Button>

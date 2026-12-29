@@ -39,6 +39,7 @@ import baseLogo from '@/assets/icons/base-logo.png';
 import solLogo from '@/assets/icons/solana-logo.png';
 import avaxLogo from '@/assets/avax-logo.png';
 import { StatusNote } from '@/components/app/StatusNote';
+import { errorLine } from '@/lib/error-line';
 
 // Icon map: iconKey → image src
 const ICON_MAP: Record<string, string> = {
@@ -213,7 +214,7 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
       if (!res.ok || data?.error) throw new Error(data?.error || t("copy.5501d3ecddf6", { defaultValue: "Quote failed" }));
       setQuote(data);
     } catch (err: any) {
-      setQuoteError(err?.message || t("copy.37bcfc8af381", { defaultValue: "Couldn't get quote" }));
+      setQuoteError(errorLine(err, t("copy.37bcfc8af381", { defaultValue: "Couldn't get quote" })));
     } finally {
       setQuoteLoading(false);
     }

@@ -23,6 +23,9 @@ const TABS: Array<{ id: WorkJobType | 'all'; labelKey: string; icon: ThemeIconKe
   { id: 'contract', labelKey: 'work.tabContracts', icon: 'careers' },
 ];
 
+/** From this many bounties on, search and sort stand above them. */
+const LONG_LIST = 4;
+
 export default function WorkPage() {
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
@@ -75,8 +78,8 @@ export default function WorkPage() {
           />
         }
       >
-        {/* Filter bar */}
-        <div className="flex flex-wrap items-center gap-2">
+        {/* Filter bar, once the list is too long to see whole */}
+        {(jobs.length >= LONG_LIST || currency !== 'all' || !!search) && <div className="flex flex-wrap items-center gap-2">
           <div className="relative flex-1 min-w-[200px]">
             <ThemedIcon icon="search" alt="" className="w-5 h-5 absolute left-2.5 top-1/2 -translate-y-1/2 object-contain opacity-60" />
             <input
@@ -104,7 +107,7 @@ export default function WorkPage() {
             <option value="highest_pay">{t('work.sortHighestPay')}</option>
             <option value="ending_soon">{t('work.sortEndingSoon')}</option>
           </select>
-        </div>
+        </div>}
       </PageIsland>
 
       {/* List */}

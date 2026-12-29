@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { agentTaskRequest } from '@/lib/agent-tasks';
 import { getMediaUrl } from '@/lib/api/dehub/core';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { errorLine } from '@/lib/error-line';
 
 type Profile = { username?: string; display_name?: string; bio?: string; avatar?: string; banner?: string };
 const picture = (value?: string) => value && !value.startsWith('default-') ? getMediaUrl(value) : undefined;
@@ -68,7 +69,7 @@ function ProfileForm({ wallet, agentId, profile, onClose }: { wallet: string; ag
       <label className="block space-y-1 text-sm"><span>{t('settings.bio')}</span><Textarea value={bio} maxLength={2000} onChange={event => { setBio(event.target.value); save.reset(); }} className="min-h-24 text-white" /></label>
       <div className="flex gap-2"><Button type="submit" disabled={!dirty || (name !== (profile.display_name || '') && !name.trim()) || save.isPending}>{save.isPending ? t('settings.saving') : t('common.save')}</Button><Button type="button" variant="ghost" onClick={onClose}>{t('common.cancel')}</Button></div>
     </fieldset>
-    {save.error && <p role="alert" className="text-sm break-words">{save.error.message}</p>}
+    {save.error && <p role="alert" className="text-sm break-words">{errorLine(save.error)}</p>}
     {save.isSuccess && <p role="status" className="text-sm">{t('agents.profile.saved')}</p>}
   </form>;
 }
@@ -91,7 +92,7 @@ export function AgentProfilePanel({ wallet, agentId, agentName }: { wallet: stri
       <Button type="button" variant="outline" aria-expanded={open} onClick={() => setOpen(value => !value)}>{t('agents.profile.edit')}</Button>
     </div>
     {open && profile.isLoading && <PageRowsLoading rows={3} bare noTail label={t('common.loading')} />}
-    {open && profile.error && <div role="alert"><p>{profile.error.message}</p><Button onClick={() => profile.refetch()}>{t('common.retry')}</Button></div>}
+    {open && profile.error && <div role="alert"><p>{errorLine(profile.error)}</p><Button onClick={() => profile.refetch()}>{t('common.retry')}</Button></div>}
     {open && data && <ProfileForm wallet={wallet} agentId={agentId} profile={data} onClose={() => setOpen(false)} />}
   </div>;
 }

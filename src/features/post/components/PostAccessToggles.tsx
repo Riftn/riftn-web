@@ -8,7 +8,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { DIRECT_TIP_TOKENS } from '@/lib/direct-tip-tokens';
 import { useState, useEffect, useId, useMemo, type ReactNode } from 'react';
 import { DhbAmount, DhbCoin } from '@/components/app/DhbAmount';
-import { ppvTokenLabel } from '@/lib/token-label';
+import { ppvTokenLabel, tokenName } from '@/lib/token-label';
 import { useTranslation as useI18n } from 'react-i18next';
 import { Ticket, Shield, Hash, Save, Type, ShoppingBag, Baby, Quote, MessageSquareReply, Scissors, CreativeCommons, Heart } from "lucide-react";
 import { CC_LICENSE_NAMES, type CcLicense, type PostLicense } from "@/lib/post-license";
@@ -1184,7 +1184,6 @@ export function PostAccessToggles({
         <DrawerContent column glass hideHandle className="max-h-[90vh] max-h-[90dvh]">
           <DrawerHeader>
             <DrawerTitle className="flex items-center gap-2">
-              <Baby className="w-4 h-4" />
               {t('drawers.madeForKidsConfirmTitle', 'Publish this for kids?')}
             </DrawerTitle>
           </DrawerHeader>
@@ -1390,7 +1389,6 @@ export function PostAccessToggles({
         <DrawerContent column glass className="max-h-[90dvh] flex flex-col overflow-hidden">
           <DrawerHeader className="shrink-0">
             <DrawerTitle className="flex items-center gap-2 text-white">
-              <Ticket className="w-5 h-5" />
               {t('drawers.setPpvPrice')}
             </DrawerTitle>
           </DrawerHeader>
@@ -1413,7 +1411,7 @@ export function PostAccessToggles({
                         : "bg-transparent text-zinc-400 border-white/10 hover:bg-white/5"
                     )}
                   >
-                    {ppvTokenLabel(cur)}
+                    {tokenName(cur)}
                   </button>
                 ))}
               </div>
@@ -1475,7 +1473,6 @@ export function PostAccessToggles({
         <DrawerContent column glass className="max-h-[90dvh] flex flex-col overflow-hidden">
           <DrawerHeader className="shrink-0">
             <DrawerTitle className="flex items-center gap-2 text-white">
-              <Gift className="w-5 h-5" />
               {t('drawers.setupBounty')}
             </DrawerTitle>
           </DrawerHeader>
@@ -1623,7 +1620,6 @@ export function PostAccessToggles({
         <DrawerContent column glass className="max-h-[90dvh] flex flex-col overflow-hidden">
           <DrawerHeader className="shrink-0">
             <DrawerTitle className="flex items-center gap-2 text-white">
-              <Shield className="w-5 h-5" />
               {t('drawers.tokenGateSettings')}
             </DrawerTitle>
           </DrawerHeader>
@@ -1718,7 +1714,7 @@ export function PostAccessToggles({
                           : 'bg-white/5 text-zinc-400 border-white/10 hover:bg-white/10',
                       )}
                     >
-                      {ppvTokenLabel(tok.symbol)}
+                      {tokenName(tok.symbol)}
                     </button>
                   ))}
                 </div>

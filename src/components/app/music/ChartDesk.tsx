@@ -180,33 +180,48 @@ export function ChartDesk<S extends string>({
     scrollRef.current?.scrollTo({ top: 0 });
   }, [sort]);
 
-  return (
-    <div ref={deskRef} data-listening-desk data-chart-full={full ? '' : undefined} className={full ? 'scroll-mt-28' : undefined}>
-      <div className="relative">
-        {header}
-        <button
-          type="button"
-          aria-label={searchName}
-          aria-expanded={searching}
-          title={t('common.search', { defaultValue: 'Search' })}
-          onClick={() => { setSearching(!searching); setSearch(''); }}
-          className="absolute -right-2 -top-1.5 grid size-10 place-items-center rounded-lg text-white/70 hover:text-white"
-        >
-          <Search className="size-[18px]" aria-hidden />
-        </button>
-      </div>
-      {searching && <Input
+  // On a tab of its own the tab already says what the chart is: its search
+  // stands at the end of the orders instead of beside the name again.
+  const named = !full || theme === 'scroller' || theme === 'immersive';
+  const searchButton = (
+    <button
+      type="button"
+      aria-label={searchName}
+      aria-expanded={searching}
+      title={t('common.search', { defaultValue: 'Search' })}
+      onClick={() => { setSearching(!searching); setSearch(''); }}
+      className={`grid size-10 shrink-0 place-items-center rounded-lg text-white/70 hover:text-white ${named ? 'absolute -right-2 -top-1.5' : '-mr-2 -mt-1'}`}
+    >
+      <Search className="size-[18px]" aria-hidden />
+    </button>
+  );
+
+  const field = searching && (
+    <div data-chart-search className="relative mb-3">
+      <Search className="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-zinc-500" aria-hidden />
+      <Input
         autoFocus
         type="search"
         value={search}
         onChange={event => setSearch(event.target.value)}
         aria-label={searchName}
         placeholder={searchHint ?? t('common.search', { defaultValue: 'Search' })}
-        className="mb-3"
-      />}
-      <FadeRow data-audio-chart-sort role="group" aria-label={sortLabel}>
-        {sorts.map(option => <button key={option.value} type="button" aria-pressed={sort === option.value} onClick={() => onSort(option.value)}>{option.label}</button>)}
-      </FadeRow>
+        className="pl-9"
+      />
+    </div>
+  );
+  const orders = (
+    <FadeRow data-audio-chart-sort role="group" aria-label={sortLabel}>
+      {sorts.map(option => <button key={option.value} type="button" aria-pressed={sort === option.value} onClick={() => onSort(option.value)}>{option.label}</button>)}
+    </FadeRow>
+  );
+
+  return (
+    <div ref={deskRef} data-listening-desk data-chart-full={full ? '' : undefined} className={full ? 'scroll-mt-28' : undefined}>
+      {named && <div className="relative">{header}{searchButton}</div>}
+      {named && field}
+      {named ? orders : <div className="flex items-start justify-between gap-2"><div className="min-w-0 flex-1">{orders}</div>{searchButton}</div>}
+      {!named && field}
       {isLoading ? (
         <div data-listening-desk-layout data-chart-compact={compact ? '' : undefined} aria-hidden>
           {!compact && <div data-listening-desk-player>

@@ -9,7 +9,6 @@ import { useTranslation as _useCopy } from 'react-i18next';
  */
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import Wallet from "@/components/ui/cut-icons/wallet";
 
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -33,8 +32,7 @@ export function AdTopUpModal({ open, onOpenChange, suggestedUsd, onCredited }: A
     <Dialog open={open} onOpenChange={(o) => { if (!busy) onOpenChange(o); }}>
       <DialogContent className="bg-black/60 backdrop-blur-[24px] border border-white/10 shadow-2xl max-w-md">
         <DialogHeader className="text-left">
-          <DialogTitle className="flex items-center gap-2 text-white">
-            <Wallet className="w-5 h-5" />{_copy("copy.3c582d9835b7", { defaultValue: "Top up ads balance" })}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2 text-white">{_copy("copy.3c582d9835b7", { defaultValue: "Top up ads balance" })}</DialogTitle>
           <DialogDescription className="text-zinc-400">
             {t('ads.payHint', 'Pay in tokens or $. Only views use it up, the rest stays in your ads balance.')}
           </DialogDescription>

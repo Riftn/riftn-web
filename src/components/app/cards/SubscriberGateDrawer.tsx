@@ -25,7 +25,6 @@ import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { AppState } from '@/components/app/AppState';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Star } from 'lucide-react';
 import { useCreatorPlans, useIsSubscribed } from '@/hooks/use-subscriptions';
 import { PlanCard } from '@/components/app/subscriptions/PlanCard';
 import { DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -102,7 +101,6 @@ export function SubscriberGateDrawer({
     <div ref={rootRef} className="contents">
       <DrawerHeader className="pb-3">
         <DrawerTitle className="text-white flex items-center gap-2">
-          <Star className="w-5 h-5 text-white" />
           {t('subscriptions.subscribersOnly')}
         </DrawerTitle>
         <p className="text-white/60 text-sm text-left">

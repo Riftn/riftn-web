@@ -18,8 +18,7 @@ import { useAppTheme } from '@/contexts/ThemeContext';
  */
 
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
-import { useCallback, useContext, useState, useMemo, useRef, useEffect, lazy, Suspense } from 'react';
-import { useDragTabIndicator } from '@/hooks/use-drag-tab-indicator';
+import { useCallback, useContext, useState, useMemo, useEffect, lazy, Suspense } from 'react';
 import { Disc3, Mic2 } from "lucide-react";
 import Music from "@/components/ui/cut-icons/music";
 import Radio from "@/components/ui/cut-icons/live";
@@ -27,15 +26,10 @@ import Radio from "@/components/ui/cut-icons/live";
 import Play from "@/components/ui/cut-icons/play";
 
 import { AppState } from '@/components/app/AppState';
-import { AnimatePresence, motion } from 'framer-motion';
 
-import { useTabIndicator } from '@/hooks/use-tab-indicator';
-import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
 import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
 import { MusicVideoCardSkeleton } from '@/components/app/feeds/FeedSkeletons';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { cn } from '@/lib/utils';
-import { FadeRow } from '@/components/ui/fade-row';
 import { FeedSearchResults } from '@/components/app/feeds/FeedSearchResults';
 // Direct, not through the radio barrel: that barrel also re-exports the
 // fullscreen visualizer, so importing one component through it pulled the whole
@@ -72,6 +66,7 @@ import { FeedViewFilterRow } from '@/components/app/feeds/FeedViewFilterRow';
 import { useFeedViewMode, type FeedViewMode } from '@/lib/feed-view-mode';
 import { MusicVideoModeSwitch } from '@/components/app/music/MusicVideoModeSwitch';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { isCanvasTheme } from '@/lib/canvas-themes';
 
 const FeedListCard = lazy(() => import('@/components/app/feeds/FeedListCard').then((m) => ({ default: m.FeedListCard })));
 const ProfileMixedGrid = lazy(() => import('@/components/app/profile/ProfileMixedGrid').then((m) => ({ default: m.ProfileMixedGrid })));
@@ -302,10 +297,12 @@ function AllSection({
   /** Wide feed: the four charts sit two by two across the width. */
   wide?: boolean;
 }) {
+  // Over a picture every chart is a glass card of its own: no pane behind them all.
+  const loose = isCanvasTheme(useAppTheme().theme) ? { 'data-page-bento': '', 'data-bento-flat': '' } : undefined;
   // Every chart shows its own placeholder under its real title, so the page
   // keeps its shape while the songs load.
   return (
-    <div data-music-sections data-music-wide={wide ? '' : undefined} className={wide ? "space-y-7 pb-32 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-10 [&>*]:min-w-0" : "space-y-7 pb-32"}>
+    <div data-music-sections data-music-wide={wide ? '' : undefined} {...loose} className={wide ? "space-y-7 pb-32 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-x-6 lg:gap-y-10 [&>*]:min-w-0" : "space-y-7 pb-32"}>
       {audioChart}
       {videoChart}
       <div>
@@ -480,8 +477,6 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
   }, [pageActive, tab, tabRequest, setActiveSubTab]);
   const [chartSort, setChartSort] = usePersistedFeedFilter<AudioChartSort>('music', 'chartSort', 'trending');
   const [videoChartSort, setVideoChartSort] = useState<MusicVideoChartSort>('views');
-  const musicSubIsDraggingRef = useRef(false);
-  const { layerRef: musicSubTabLayerRef, setRef: setMusicSubTabRef, rect: musicSubTabRect, onScroll: onMusicSubTabScroll } = useTabIndicator(activeSubTab, undefined, musicSubIsDraggingRef);
 
   const { walletAddress, isAuthenticated } = useAuth();
   const isPhone = useIsMobile();
@@ -573,20 +568,6 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
     .map((nft, index) => mapNFTToVideoItem(nft, index)), [videoChartData, blockedAddresses, publicPost]);
 
 
-  // Drag-to-swipe for music sub-tab indicator (must be before conditional returns)
-  const musicSubTabPositions = useRef<Partial<Record<MusicSubTab, HTMLElement | null>>>({});
-
-  const { isDragging: isMusicSubDragging, indicatorRef: musicSubIndicatorRef, handleDragStart: handleMusicSubDragStart, handleDragMove: handleMusicSubDragMove, handleDragEnd: handleMusicSubDragEnd } = useDragTabIndicator({
-    tabRect: musicSubTabRect,
-    tabLayerRef: musicSubTabLayerRef,
-    tabButtonPositions: musicSubTabPositions,
-    tabValues: MUSIC_SUB_TABS.map(t => t.value) as MusicSubTab[],
-    activeTab: activeSubTab,
-    onTabChange: setActiveSubTab,
-    isDraggingRef: musicSubIsDraggingRef,
-  });
-
-
   // Immersive: the turntable leads, with the charts and shelves around it.
   if (immersive && !searchQuery) {
     return (
@@ -624,7 +605,12 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
       case 'talks':
         return <div className="pb-32"><TalksChart full /></div>;
       case 'videos':
-        return <MusicVideosSection walletAddress={walletAddress} viewMode={viewMode} />;
+        // Posts stand where Home has them, never in a pane of their own.
+        return (
+          <div data-page-bento data-bento-flat data-kit-flat-skip className={isCanvasTheme(theme) ? undefined : 'px-2 sm:px-3'}>
+            <MusicVideosSection walletAddress={walletAddress} viewMode={viewMode} />
+          </div>
+        );
       case 'radio':
         return <RadioSection showFilters={showFilters} />;
       case 'stages':
@@ -643,91 +629,20 @@ export function MusicFeed({ showFilters = false, tab, tabRequest, searchQuery = 
     }
   };
 
-  // Scroller's Music page: a plain title and underlined tabs on one scroll.
-  if (theme === 'scroller' && tabRequest) {
-    return (
-      <div data-scroller-music>
-        <PageIsland title={t('feed.music')} tabs={
-          <PageTabs<MusicSubTab> value={activeSubTab} onChange={setActiveSubTab}
-            tabs={MUSIC_SUB_TABS.map(item => ({ id: item.value, label: item.label }))} />
-        } />
-        <PageBody>{searchQuery ? <FeedSearchResults tab="music" query={searchQuery} /> : renderContent()}</PageBody>
-      </div>
-    );
-  }
-
+  // One page like the others: the title, its tabs, and everything on one scroll.
   return (
-    <div className="flex flex-col h-[calc(100vh-2.75rem)] lg:h-[calc(100vh-0rem)]">
-      {/* Sub-tab Navigation - Only shown when filters toggled */}
-      <AnimatePresence mode="wait">
-        {showFilters && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            data-feed-chrome
-            className="flex-shrink-0 px-2 sm:px-3 pb-2 bg-black overflow-y-clip overflow-x-visible"
-          >
-            <div ref={musicSubTabLayerRef} className="relative overflow-visible">
-              <GlassIndicator ref={musicSubIndicatorRef} rect={musicSubTabRect} borderRadius="0.5rem" enableTransition={!isMusicSubDragging} />
-              {musicSubTabRect.ready && (
-                <div
-                  className="absolute z-30 cursor-grab active:cursor-grabbing"
-                  style={{
-                    transform: `translate(${musicSubTabRect.x}px, ${musicSubTabRect.y}px)`,
-                    width: musicSubTabRect.width,
-                    height: musicSubTabRect.height,
-                  }}
-                  onPointerDown={handleMusicSubDragStart}
-                  onPointerMove={handleMusicSubDragMove}
-                  onPointerUp={handleMusicSubDragEnd}
-                  onPointerCancel={handleMusicSubDragEnd}
-                />
-              )}
-              <FadeRow className="relative z-20 flex gap-1.5 overflow-x-auto scrollbar-hide pl-1 py-1" onScroll={onMusicSubTabScroll}>
-                {MUSIC_SUB_TABS.map((tab) => {
-                  const isActive = activeSubTab === tab.value;
-                  return (
-                    <button
-                      key={tab.value}
-                      ref={(el) => {
-                        setMusicSubTabRef(tab.value)(el);
-                        musicSubTabPositions.current[tab.value] = el;
-                      }}
-                      onClick={() => setActiveSubTab(tab.value)}
-                      className={cn(
-                        'relative z-40 flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-colors text-xs whitespace-nowrap font-medium',
-                        isActive ? 'text-white' : 'text-zinc-500 hover:text-zinc-300'
-                      )}
-                    >
-                      <span className="relative z-10 flex items-center gap-1.5">
-                        {tab.icon ? (
-                          <tab.icon className="w-3.5 h-3.5" />
-                        ) : tab.customIcon ? (
-                          <img src={tab.customIcon} alt="" className="w-3.5 h-3.5 object-contain" />
-                        ) : null}
-                        {tab.label}
-                      </span>
-                    </button>
-                  );
-                })}
-              </FadeRow>
-            </div>
-            {/* Only the two tabs whose layout it changes: on Talks, Tracks, Radio and Stages it did nothing. */}
-            {(activeSubTab === 'all' || activeSubTab === 'videos') && <div className="hidden md:block pt-3 px-1"><FeedViewFilterRow tab="music" /></div>}
-          </motion.div>
+    <div data-scroller-music={theme === 'scroller' ? '' : undefined}>
+      <PageIsland icon="audio" title={t('feed.music')} tabs={
+        <PageTabs<MusicSubTab> value={activeSubTab} onChange={setActiveSubTab}
+          tabs={MUSIC_SUB_TABS.map(item => ({ id: item.value, label: item.label }))} />
+      } />
+      <PageBody>
+        {/* Only the two tabs whose layout it changes: on Talks, Tracks, Radio and Stages it did nothing. */}
+        {theme !== 'scroller' && !searchQuery && (activeSubTab === 'all' || activeSubTab === 'videos') && (
+          <div className="hidden pb-3 md:block"><FeedViewFilterRow tab="music" /></div>
         )}
-      </AnimatePresence>
-
-      {/* Content - Scrollable */}
-      <div
-        data-music-overview={tabRequest && activeSubTab === 'all' && !searchQuery ? '' : undefined}
-        className="flex-1 overflow-y-auto px-2 sm:px-3"
-      >
         {searchQuery ? <FeedSearchResults tab="music" query={searchQuery} /> : renderContent()}
-      </div>
-
+      </PageBody>
     </div>
   );
 }

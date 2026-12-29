@@ -18,7 +18,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { LifeBuoy, Loader2, CheckCircle2, Clock, AlertCircle } from "lucide-react";
+import { Loader2, CheckCircle2, Clock, AlertCircle } from "lucide-react";
 import Plus from "@/components/ui/cut-icons/add";
 import ArrowLeft from "@/components/ui/cut-icons/back";
 
@@ -196,9 +196,9 @@ export function SupportTicketDrawer({ open, onOpenChange, enabled = true }: Supp
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="h-[85dvh] overflow-hidden">
-        <DrawerHeader className="shrink-0 border-b border-white/10">
+        <DrawerHeader className="shrink-0">
           <DrawerTitle className="text-white flex items-center gap-2">
-            {composing ? (
+            {composing && (
               <button
                 type="button"
                 onClick={() => setComposing(false)}
@@ -207,8 +207,6 @@ export function SupportTicketDrawer({ open, onOpenChange, enabled = true }: Supp
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
-            ) : (
-              <LifeBuoy className="w-5 h-5 text-white" />
             )}
             {composing ? t('support.newTicket') : t('support.title')}
           </DrawerTitle>

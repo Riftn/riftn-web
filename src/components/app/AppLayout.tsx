@@ -162,7 +162,7 @@ import { LiveRoomLoading, QuietPostLoading } from '@/components/app/QuietPostLoa
 import { opensLiveRoom } from '@/lib/live-room-route';
 import '@/pages/app/watch-post.css';
 import { getDocumentScrollTop, scrollDocumentTo } from '@/lib/document-scroll';
-import { rememberScroll, resetMusicOverviewScroll, restoreDocumentScroll, savedScroll } from '@/lib/back-scroll';
+import { rememberScroll, restoreDocumentScroll, savedScroll } from '@/lib/back-scroll';
 import { revealNavChrome } from '@/hooks/use-scroll-direction';
 import { GlobalFeedNav } from './GlobalFeedNav';
 import { ProfileRimColors } from './ProfileRimColors';
@@ -569,7 +569,6 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
     // paint (an effect would show one frame at the old offset first).
     if (prev !== curr && isCachedPageRoute(curr)) {
       scrollDocumentTo(0);
-      resetMusicOverviewScroll(prev, location);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per history entry
   }, [location.key]);

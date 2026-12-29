@@ -32,6 +32,7 @@ import { personHandle as nameHandle, personName as nameOf, someone } from '@/lib
 import { buildAvatarUrl } from '@/lib/media-url';
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { errorLine } from '@/lib/error-line';
 
 /** How many movements the server sends at a time. */
 const HISTORY_PAGE = 30;
@@ -350,7 +351,7 @@ export function AppTokenSendDialog({ open, onOpenChange }: { open: boolean; onOp
           : code === 'NO_RECIPIENT' ? t('appTokens.errorNoRecipient')
           : code === 'WALLET_HELD' ? t('banned.held')
           : code === 'SELF' ? t('appTokens.errorSelf')
-          : err?.message || t('appTokens.errorGeneric'),
+          : errorLine(err, t('appTokens.errorGeneric')),
       );
     } finally {
       inFlight.current = false;

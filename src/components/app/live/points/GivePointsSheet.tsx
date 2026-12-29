@@ -77,7 +77,6 @@ export function GivePointsSheet({ open, onOpenChange, streamId, balance, dailyCa
       <DrawerContent column glass className="max-h-[85dvh] px-4 pb-8" data-give-points-sheet>
         <DrawerHeader className="mb-3 px-0">
           <DrawerTitle className="flex items-center gap-2 text-white">
-            <PointsIcon className="h-5 w-5" />
             {target ? t('livePoints.give.titleTo', { name: target.name }) : t('livePoints.give.title')}
           </DrawerTitle>
         </DrawerHeader>

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { KitButton, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { SignedInAs, SignInButton } from '@/components/connect/ConnectionControls';
 import { useConnector, type PaymentRequest } from '@/lib/account-connector';
+import { errorLine } from '@/lib/error-line';
 
 /** A payment a connected app may not make by itself: what it is for, how much, yes or no. */
 export default function ApprovePayment({ paymentId, preview }: { paymentId: string; preview?: PaymentRequest }) {
@@ -20,7 +21,7 @@ export default function ApprovePayment({ paymentId, preview }: { paymentId: stri
     if (preview) return;
     setBusy(true); setError('');
     try { setPayment(await call('payment', { id: paymentId, ...(approve === undefined ? {} : { approve }) })); }
-    catch (e) { setError(e instanceof Error ? e.message : t('accountConnect.failed')); }
+    catch (e) { setError(errorLine(e, t('accountConnect.failed'))); }
     finally { setBusy(false); }
   }, [call, paymentId, preview, t]);
   useEffect(() => { if (signedIn) void send(); }, [send, signedIn]);

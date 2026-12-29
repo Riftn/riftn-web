@@ -43,6 +43,7 @@ import { loginMethodsEnabled } from '@/lib/login-methods';
 import { toE164Phone } from '@/lib/phone-e164';
 import { toast } from 'sonner';
 import { PROFILE_MOVED_EVENT, WALLET_SIGNUP_BLOCKED_EVENT } from '@/lib/api/dehub/auth';
+import { errorLine } from '@/lib/error-line';
 
 /**
  * The last email code sent from this page, kept outside the component so that
@@ -326,9 +327,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
         // A tab from before a deploy: reloading fetches the passkey code again.
       } else {
         console.error('Passkey login failed:', error);
-        setPasskeyError(error instanceof Error && error.message
-          ? error.message
-          : t('loginModal.passkeyFailed', 'Fingerprint sign-in failed. Try again.'));
+        setPasskeyError(errorLine(error, t('loginModal.passkeyFailed', 'Fingerprint sign-in failed. Try again.')));
       }
     } finally {
       setActiveProvider(null);
@@ -431,7 +430,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
       // a code a newer email replaced; the second is the common one.
       setEmailError(/expired or is invalid/i.test(String(error?.message ?? ''))
         ? t('loginModal.codeExpiredOrReplaced', 'That code has expired or a newer one replaced it. Use the code in the newest email.')
-        : error?.message || t("copy.d0a5eff9cf29", { defaultValue: "That code doesn't work. Try again." }));
+        : errorLine(error, t("copy.d0a5eff9cf29", { defaultValue: "That code doesn't work. Try again." })));
     } finally {
       verifyingEmailCode.current = false;
       setActiveProvider(null);
@@ -522,7 +521,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
       await verifyPhoneOtp(phone.trim(), code, addPhonePasskey);
     } catch (error: any) {
       console.error('Phone OTP verification failed:', error);
-      setPhoneError(error?.message || t("copy.d0a5eff9cf29", { defaultValue: "That code doesn't work. Try again." }));
+      setPhoneError(errorLine(error, t("copy.d0a5eff9cf29", { defaultValue: "That code doesn't work. Try again." })));
     } finally {
       setActiveProvider(null);
     }

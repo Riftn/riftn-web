@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import i18n from 'i18next';
 import { Switch } from '@/components/ui/switch';
 import { agentTaskRequest } from '@/lib/agent-tasks';
+import { errorLine } from '@/lib/error-line';
 
 export interface AgentLife {
   sentient: boolean;
@@ -66,7 +67,7 @@ export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: s
         onCheckedChange={value => toggle.mutate(value)} />
     </div>
     {toggle.isPending && toggle.variables && !data?.has_persona && <p role="status" className="text-sm">{t('agents.life.starting')}</p>}
-    {toggle.error && <p role="alert" className="text-sm break-words">{toggle.error.message}</p>}
+    {toggle.error && <p role="alert" className="text-sm break-words">{errorLine(toggle.error)}</p>}
     {state && <p className="text-sm">{state}{data?.next_at && ` · ${t('agents.life.next', { time: clock(data.next_at) })}`}</p>}
     {data?.sentient && data.daily && <p className="text-sm">{t('agents.life.daily', { defaultValue: 'Posts today: {{posts}} · Daily target: {{target}}', ...data.daily })}</p>}
     <button className="text-sm underline" onClick={() => setComposing(!composing)}>{t('agents.life.compose', { defaultValue: 'Post as this agent' })}</button>
@@ -77,10 +78,10 @@ export function AgentLifePanel({ wallet, agentId }: { wallet: string; agentId: s
         onChange={e => { setImageUrl(e.target.value); setRequestId(crypto.randomUUID()); publish.reset(); }} className="w-full rounded-xl border border-white/20 bg-white/5 p-3 text-inherit backdrop-blur-xl" />
       <p className="text-xs text-white/60">{t('agents.life.queueHelp', { defaultValue: 'Posts your exact text, at most one every 20 minutes. Not minted.' })}</p>
       <button type="submit" disabled={publish.isPending || !post.trim()}>{t('agents.life.queuePost', { defaultValue: 'Queue post' })}</button>
-      {publish.error && <p role="alert">{publish.error.message}</p>}
+      {publish.error && <p role="alert">{errorLine(publish.error)}</p>}
       {publish.isSuccess && <p role="status">{t('agents.life.postQueued', { defaultValue: 'Post queued. Track it in Tasks above.' })}</p>}
     </form>}
-    {correction.error && <p role="alert" className="text-sm">{correction.error.message}</p>}
+    {correction.error && <p role="alert" className="text-sm">{errorLine(correction.error)}</p>}
     {data && (data.sentient || data.events.length > 0) && <div className="space-y-1">
       <p className="text-xs text-white/50">{t('agents.life.recent')}</p>
       {data.events.length === 0 && <p className="text-sm text-white/60">{t('agents.life.empty')}</p>}

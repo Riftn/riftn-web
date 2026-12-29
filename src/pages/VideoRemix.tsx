@@ -11,6 +11,7 @@ import { useAccountDraftKey } from '@/hooks/use-draft-state';
 import { DEFAULT_SETTINGS, type ProjectSnapshot } from '@/lib/editor/types';
 import { KitButton, PageEmpty } from '@/components/app/page-kit/PageKit';
 import { checkRemixSource as checkSource } from '@/lib/remix/checkRemixSource';
+import { errorLine } from '@/lib/error-line';
 
 const sourceTokenId = (sourceUrl: string) => decodeURIComponent(new URL(sourceUrl).pathname.split('/').pop()!);
 /** Reactions run long: up to ten minutes, handed over as a Blob rather than a data URL. */
@@ -43,7 +44,7 @@ export default function VideoRemix() {
     let cancelled = false;
     setAvailable(false);
     if (config) void checkSource(config.sourceUrl, config.mode).then(() => { if (!cancelled) setAvailable(true); })
-      .catch(failure => { if (!cancelled) setError(failure instanceof Error ? failure.message : 'Could not open this video.'); });
+      .catch(failure => { if (!cancelled) setError(errorLine(failure, 'Could not open this video.')); });
     return () => { cancelled = true; };
   }, [config]);
   useEffect(() => {

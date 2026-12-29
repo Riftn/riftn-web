@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PRICED } from '@/components/app/arcade/arcade-places';
 import { playQuote, savePlayPrice, type PlayRule } from '@/lib/api/dehub/games';
+import { errorLine } from '@/lib/error-line';
 
 export function ArcadePricing({ slug }: { slug: string }) {
   const [open, setOpen] = useState(false);
@@ -31,7 +32,7 @@ export function ArcadePricing({ slug }: { slug: string }) {
         setOpen(true);
       }
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Could not update pricing.');
+      setMessage(errorLine(error, 'Could not update pricing.'));
     } finally {
       setBusy(false);
     }

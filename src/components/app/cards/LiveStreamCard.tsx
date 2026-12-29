@@ -12,7 +12,7 @@ import { canScreenshotPost } from '@/lib/post-shot';
 import Minimize from "@/components/ui/cut-icons/exit-fullscreen";
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
-import { tokensWord } from '@/lib/token-label';
+import { tokenLabel } from '@/lib/token-label';
 /**
  * Live Stream Card Component
  * ==========================
@@ -3650,7 +3650,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               line={displayedGiftBalance != null
                   ? t('tip.youHave', 'You have {{amount}} {{unit}}', {
                     amount: displayedGiftBalance.toLocaleString(undefined, { maximumFractionDigits: giftPayWith ? 2 : 0 }),
-                    unit: giftPayWith?.symbol ?? tokensWord(),
+                    unit: giftPayWith?.symbol ?? tokenLabel(),
                   })
                   : undefined}
               busy={isSendingGift || fundingGift || sendingAppGift || giftSubsBusy}
@@ -3675,7 +3675,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 : !giftPayWith && displayedGiftBalance != null && Number(giftAmount) > displayedGiftBalance)}
               buyWhenShort={!giftPayWith}
               unitIcon={dehubCoin}
-              unitWord={tokensWord()}
+              unitWord={tokenLabel()}
               /* Tip-to-speech. Optional: a gift with an empty box is exactly the
                  gift it was before, and nothing is spoken. The cap is the
                  synthesiser's, not a style choice: past it a single tip holds
@@ -3697,7 +3697,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                 label: Number(giftAmount) > 0
                   ? giftDirect
                     ? t('tip.payAmount', 'Send {{amount}} {{unit}}', { amount: giftCostIn(Number(giftAmount)).toLocaleString(), unit: giftDirect.symbol })
-                    : t('tip.payAmount', 'Send {{amount}} {{unit}}', { amount: Number(giftAmount).toLocaleString(), unit: tokensWord() })
+                    : t('tip.payAmount', 'Send {{amount}} {{unit}}', { amount: Number(giftAmount).toLocaleString(), unit: tokenLabel() })
                   : t('tip.send', 'Send'),
               }}
               /* The other coins, kept quiet under the button that pays in Tokens. */
@@ -3775,8 +3775,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       <Drawer open={showActivityLog} onOpenChange={setShowActivityLog}>
         <DrawerContent column glass className="px-4 pb-8 max-h-[70dvh]">
           <DrawerHeader className="pl-0 mb-4">
-            <DrawerTitle className="text-white flex items-center gap-2">
-              <Activity className="w-5 h-5" />{_copy("copy.5c69a7dca8ac", { defaultValue: "Stream activity" })}</DrawerTitle>
+            <DrawerTitle className="text-white flex items-center gap-2">{_copy("copy.5c69a7dca8ac", { defaultValue: "Stream activity" })}</DrawerTitle>
           </DrawerHeader>
           <div className="overflow-y-auto space-y-1">
             {activitiesLoading ? (

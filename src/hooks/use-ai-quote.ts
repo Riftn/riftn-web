@@ -12,6 +12,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { ownKeyHeaders } from '@/lib/api/dehub/own-key-headers';
+import { errorLine } from '@/lib/error-line';
 
 /** Matches the gateway peg. Display only — the server prices every charge. */
 export const DHB_USD_PEG = 0.001;
@@ -78,7 +79,7 @@ export function useJobQuote(request: QuoteRequest | null, enabled = true) {
     /** Set when this job runs on the creator's own provider key: no charge, no paywall. */
     ownKey: query.data?.ownKey ?? null,
     isLoading: query.isLoading,
-    error: query.error instanceof Error ? query.error.message : null,
+    error: query.error ? errorLine(query.error) : null,
   };
 }
 

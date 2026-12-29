@@ -58,6 +58,7 @@ import {
 import { getAuthToken } from '@/lib/api/dehub/core';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { formatCompact } from '@/lib/ads/povr';
+import { errorLine } from '@/lib/error-line';
 
 /**
  * Which wallet token to spend first. Gas token ahead of stables so a
@@ -304,7 +305,7 @@ export function AdFundingStep({ needDhb, haveDhb, onFunded, onCancel }: AdFundin
       }, CARD_POLL_MS);
     } catch (err) {
       console.error('[Ads] Card funding failed:', err);
-      setError(err instanceof Error ? err.message : t('ads.couldNotStartCheckout'));
+      setError(errorLine(err, t('ads.couldNotStartCheckout')));
       setPhase('error');
     }
   }, [cardUsd, cardTokens, dhbToken, needWei, onFunded, stopPolling]);

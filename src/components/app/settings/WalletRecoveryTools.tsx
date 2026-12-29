@@ -22,6 +22,7 @@ import { SeedPhraseBackup } from '@/components/app/wallet-setup/SeedPhraseBackup
 import { PrivateKeyBackup } from '@/components/app/wallet-setup/PrivateKeyBackup';
 import { getBackupStatus, markBackedUp } from '@/lib/wallet-core/backup-status';
 import type { WalletBackup } from '@/lib/wallet-core/export';
+import { errorLine } from '@/lib/error-line';
 
 const inputClass = 'h-12 text-white placeholder:text-white/40';
 
@@ -70,7 +71,7 @@ function BackUpWalletDialog({ open, onOpenChange, onBackedUp }: { open: boolean;
       setBackup(result);
     } catch (err) {
       if (err instanceof PasskeyCancelledError) return;
-      setError(err instanceof Error ? err.message : _copy("copy.a7d4175ad6b1", { defaultValue: "Couldn't export key" }));
+      setError(errorLine(err, _copy("copy.a7d4175ad6b1", { defaultValue: "Couldn't export key" })));
     } finally {
       setBusy(false);
     }

@@ -2628,7 +2628,7 @@ export const mn = {
     dehubDesc: 'Riftn төвлөрсөн бус нийгмийн платформыг ашиглахад бүрэн гарын авлага.',
     donateDesc: 'Багийн EVM эсвэл БСТ хаяг руу шууд хандивлах замаар Riftn-ийг хөгжүүлэхэд дэмжлэг үзүүлэх.',
     donateTitle: 'Хандивлах — Riftn Docs',
-    endpointsDesc: 'RIFTN API endpoint лавлагаа — бүрэн, хувилбартай API баримт бичиг хийгдэж байна.',
+    endpointsDesc: 'Riftn API endpoint лавлагаа — бүрэн, хувилбартай API баримт бичиг хийгдэж байна.',
     endpointsTitle: 'API Төгсгөл — Riftn Docs',
     examplesTitle: 'Жишээ нь: Riftn Docs',
     faqTitle: 'Түгээмэл асуултууд — Riftn Docs',

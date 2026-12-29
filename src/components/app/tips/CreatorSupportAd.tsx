@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { ensureFreshToken, getAuthToken } from '@/lib/api/dehub/core';
 import { Button } from '@/components/ui/button';
 import { shouldSendSupportProgress, supportedWatchDelta } from '@/lib/ads/support-watch';
+import { errorLine } from '@/lib/error-line';
 
 interface SupportAd { supportSessionId: string; mediaUrl: string; headline: string; advertiser: string; creatorShareUsd: number }
 
@@ -42,7 +43,7 @@ export default function CreatorSupportAd({ postId, walletAddress, quiet = false 
       }
       progress.current = { media: 0, at: performance.now(), played: 0, sent: 0, pending: false };
       setWatched(0); setCredited(false); setAd(next);
-    } catch (error) { setMessage(error instanceof Error ? error.message : _copy("copy.73d724041fcd", { defaultValue: "Could not load an ad." })); }
+    } catch (error) { setMessage(errorLine(error, _copy("copy.73d724041fcd", { defaultValue: "Could not load an ad." }))); }
     finally { setLoading(false); }
   };
   const tick = async (video: HTMLVideoElement) => {
@@ -62,7 +63,7 @@ export default function CreatorSupportAd({ postId, walletAddress, quiet = false 
         video.pause(); setCredited(true);
         setMessage(_copy("copy.0c5b20e1786a", { defaultValue: "${{value1}} added to the creator's ad revenue.", value1: Number(data.creatorShareUsd).toFixed(4) }));
       }
-    } catch (error) { p.sent = Math.max(0, p.sent - 4); video.pause(); setMessage(error instanceof Error ? error.message : _copy("copy.a67ad8f41fb6", { defaultValue: "Could not record support." })); }
+    } catch (error) { p.sent = Math.max(0, p.sent - 4); video.pause(); setMessage(errorLine(error, _copy("copy.a67ad8f41fb6", { defaultValue: "Could not record support." }))); }
     finally { p.pending = false; }
   };
   if (quiet && !ad && !message) {

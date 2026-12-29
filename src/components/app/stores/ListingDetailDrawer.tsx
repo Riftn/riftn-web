@@ -46,6 +46,7 @@ import { readVariants, usdText, variantPrice } from '@/lib/store-variants';
 import { useSellerTakesMessages } from '@/hooks/use-seller-messages';
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { TokenBalanceLine, TokensSoonNote, useTokenShortfall } from './TokenCheckout';
+import { errorLine } from '@/lib/error-line';
 
 /** Earned NFTs for this group or product; nothing renders unless one was made. */
 const LazyEarnNftStrip = lazy(() => import('@/components/app/earn/EarnNft'));
@@ -126,7 +127,7 @@ export function ListingDetailDrawer({ listing, open, onClose }: Props) {
     getQuote
       .mutateAsync({ listingId: listingId!, variantId })
       .then(q => { if (!cancelled) setQuote(q); })
-      .catch((err: Error) => { if (!cancelled) setQuoteError(err.message); });
+      .catch((err: Error) => { if (!cancelled) setQuoteError(errorLine(err)); });
     return () => { cancelled = true; };
     // getQuote is a fresh mutation object each render; keying on the listing is
     // what stops this from re-firing forever.

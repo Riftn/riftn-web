@@ -22,6 +22,17 @@ describe('a chart with the page to itself', () => {
     expect(container.querySelector('[data-listening-desk][data-chart-full]')).not.toBeNull();
   });
 
+  it('leaves its name to the tab and still searches', () => {
+    const { container, rerender } = render(chart());
+    expect(screen.getByText('Talks')).toBeTruthy();
+    rerender(chart(true));
+    expect(screen.queryByText('Talks')).toBeNull();
+    fireEvent.click(container.querySelector('button[aria-expanded="false"]')!);
+    fireEvent.change(container.querySelector('[data-chart-search] input')!, { target: { value: 'Talk 39' } });
+    expect(screen.getByText('Talk 39')).toBeTruthy();
+    expect(screen.queryByText('Talk 2')).toBeNull();
+  });
+
   it('comes back up to the player when a row far down is tapped on a phone', () => {
     vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true } as MediaQueryList);
     const { container } = render(chart(true));

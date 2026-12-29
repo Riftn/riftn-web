@@ -9,14 +9,12 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 
 import { useState } from 'react';
-import { Loader2 } from "lucide-react";
 import Search from "@/components/ui/cut-icons/search";
 
 import { AppState } from '@/components/app/AppState';
-import { cn } from '@/lib/utils';
 import { useQuery } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
-import { Skeleton } from '@/components/ui/skeleton';
+import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { RadioStationCard } from './RadioStationCard';
 import { RadioGenreFilter } from './RadioGenreFilter';
 import { RadioFavoritesRow } from './RadioFavorites';
@@ -85,19 +83,22 @@ export function RadioSection({ showFilters = false }: RadioSectionProps) {
   return (
     <div className="flex flex-col h-full">
       {/* Fixed Search & Genre Filter */}
-      <div data-feed-chrome className="flex-shrink-0 pb-3 space-y-2.5 bg-black">
+      <div data-feed-chrome className="flex-shrink-0 space-y-3">
         {/* Search Bar */}
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 z-10 size-4 -translate-y-1/2 text-zinc-500" />
           <Input
             type="search"
             placeholder={_copy("copy.fa98312bf4cb", { defaultValue: "Search 50,000+ radio stations" })}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="pl-10 bg-zinc-900 border-zinc-800 rounded-xl h-11"
+            className="pl-9"
           />
         </div>
         
+        {/* Hearted stations first; hidden while searching and until the first heart. */}
+        {!isSearching && <RadioFavoritesRow className="pb-1" />}
+
         {/* Genre Filter (hidden when searching) */}
         {!isSearching && (
           <RadioGenreFilter 
@@ -108,7 +109,7 @@ export function RadioSection({ showFilters = false }: RadioSectionProps) {
         
         {/* Search Results Header */}
         {isSearching && (
-          <div className="flex items-center gap-2 text-sm text-zinc-400">
+          <div className="flex items-center gap-2 pb-2 text-sm text-zinc-400">
             <span>{parsedQuery.name
               ? parsedQuery.countryName
                 ? _copy("copy.86d8609422b1", { defaultValue: 'Results for "{{value1}}" in {{value2}}', value1: parsedQuery.name, value2: parsedQuery.countryName })
@@ -123,24 +124,10 @@ export function RadioSection({ showFilters = false }: RadioSectionProps) {
       </div>
       
       {/* Scrollable Station List */}
-      <div data-station-list className="flex-1 overflow-y-auto space-y-2 pb-32">
-        {/* Hearted stations first; hidden while searching and until the first heart. */}
-        {!isSearching && <RadioFavoritesRow className="pb-3" />}
-
+      <div data-station-list className="flex-1 pb-32">
         {/* Loading State */}
         {isLoading && (
-          <>
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="flex gap-4 p-4 bg-zinc-900/50 rounded-2xl">
-                <Skeleton className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl" />
-                <div className="flex-1 space-y-2">
-                  <Skeleton className="h-4 w-3/4" />
-                  <Skeleton className="h-3 w-1/2" />
-                </div>
-                <Skeleton className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl" />
-              </div>
-            ))}
-          </>
+          <PageRowsLoading rows={8} picture="size-11" className="gap-0" rowClassName="min-h-[64px]" />
         )}
         
         {/* Error State */}
@@ -160,11 +147,11 @@ export function RadioSection({ showFilters = false }: RadioSectionProps) {
         
         {/* Station List */}
         {!isLoading && !error && stations.length > 0 && (
-          <>
+          <div data-station-rows className="divide-y divide-white/[0.06]">
             {stations.map((station) => (
-              <RadioStationCard key={station.stationuuid} station={station} />
+              <RadioStationCard key={station.stationuuid} station={station} row />
             ))}
-          </>
+          </div>
         )}
       </div>
     </div>

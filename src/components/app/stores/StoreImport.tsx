@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { readProducts } from '@/lib/store-csv';
 import { useStoreImport } from '@/hooks/use-stores';
+import { errorLine } from '@/lib/error-line';
 
 export function StoreImport({ store, listings }: {
   store: { id: string; name: string; wallet_address: string };
@@ -27,7 +28,7 @@ export function StoreImport({ store, listings }: {
       setPreview(products);
       setMessage('');
     } catch (error) {
-      setMessage((error as Error).message);
+      setMessage(errorLine(error));
     }
   };
   const publish = () => {
@@ -37,7 +38,7 @@ export function StoreImport({ store, listings }: {
         change('');
         setMessage('Published ' + count + ' products in ' + store.name + '.');
       },
-      onError: error => setMessage(error.message),
+      onError: error => setMessage(errorLine(error)),
     });
   };
   const help = 'New physical products only. Use USD prices. Leave stock blank for unlimited availability. Up to 100 rows.';

@@ -1,6 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
-import { tokensWord } from '@/lib/token-label';
+import { tokenLabel } from '@/lib/token-label';
 /**
  * Tip Modal Component
  * ===================
@@ -351,7 +351,7 @@ function TipModalBody({
           message: messagePrivate ? undefined : message.trim() || undefined,
         }, creatorAddress);
       }
-      sending.current = { amount: paid, unit: tokensWord() };
+      sending.current = { amount: paid, unit: tokenLabel() };
       setGiftVoice((clip) => {
         if (clip) URL.revokeObjectURL(clip.url);
         return null;
@@ -462,7 +462,7 @@ function TipModalBody({
         }
         tipMessageId.current = registered.messageId;
       }
-      sending.current = { amount: parsedAmount, unit: directToken ? directToken.symbol : tokensWord() };
+      sending.current = { amount: parsedAmount, unit: directToken ? directToken.symbol : tokenLabel() };
       // USDC and USDT leave the sender's own wallet for the creator's, as they are.
       if (directToken) {
         lastTipAmount.current = 0;
@@ -504,7 +504,7 @@ function TipModalBody({
   };
 
   const recipient = creatorName || t('tip.theCreator', 'the creator');
-  const unitWord = directToken ? directToken.symbol : tokensWord();
+  const unitWord = directToken ? directToken.symbol : tokenLabel();
   const heldNow = directToken ? directBalance : dhbBalance;
   const typed = amount.trim() !== '' && !Number.isNaN(parsedAmount);
   const short = typed && heldNow != null && parsedAmount > heldNow;

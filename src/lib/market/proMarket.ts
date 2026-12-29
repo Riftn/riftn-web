@@ -1,4 +1,4 @@
-import { tokensWord } from '@/lib/token-label';
+import { tokenLabel } from '@/lib/token-label';
 /**
  * Pro NFT market (riftn.com/nftmarket): the trader desk.
  *
@@ -83,7 +83,7 @@ export function priceText(v: number | null | undefined): string {
   if (a >= 1) return v.toLocaleString(undefined, { maximumFractionDigits: 3 });
   return v.toLocaleString(undefined, { maximumSignificantDigits: 3 });
 }
-export const unitText = (u?: string | null) => (!u ? '' : isDhbSymbol(u) ? tokensWord() : u);
+export const unitText = (u?: string | null) => (!u ? '' : isDhbSymbol(u) ? tokenLabel() : u);
 export const changeText = (v?: number | null) => (v == null || !Number.isFinite(v) ? '—' : `${v > 0 ? '+' : ''}${Math.abs(v) >= 100 ? v.toFixed(0) : v.toFixed(1)}%`);
 /** Green for up, red for down, neither for a price that did not move. */
 export const moveOf = (v?: number | null): 'up' | 'down' | 'muted2' => (v == null || Math.abs(v) < 0.05 ? 'muted2' : v > 0 ? 'up' : 'down');

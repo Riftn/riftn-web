@@ -31,6 +31,9 @@ const STATUS_OPTIONS: Record<Tab, Array<WorkJobStatus | 'all'>> = {
   worked: ['all', 'open', 'in_progress', 'completed', 'disputed', 'cancelled', 'expired'],
 };
 
+/** From this many bounties on, search and status stand above them. */
+const LONG_LIST = 4;
+
 export default function WorkHistoryPage() {
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
@@ -96,8 +99,8 @@ export default function WorkHistoryPage() {
           ) : undefined
         }
       >
-        {walletAddress ? (
-          /* Filter bar */
+        {walletAddress && (hasFilters || (tab === 'posted' ? posted : submissions).length >= LONG_LIST) ? (
+          /* Filter bar, once the list is too long to see whole */
           <div className="flex flex-wrap items-center gap-2">
             <div className="relative flex-1 min-w-[200px]">
               <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-white/40" />

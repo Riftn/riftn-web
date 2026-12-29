@@ -124,6 +124,8 @@ import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
 import { speechText } from '@/lib/speech-text';
 
 import { formatCount } from '@/lib/format-count';
+import { errorLine } from '@/lib/error-line';
+import { rawErrorKind } from '@/lib/network-error';
 // The composer, the charts, the paywalls and the swap card bring most of this
 // page's code, wallet included, and most visits use none of them.
 const PostModal = lazyWithRetry(() => import('@/features/post').then(m => ({ default: m.PostModal })));
@@ -826,7 +828,7 @@ function AssistantPageForAccount() {
       const errorCode = error?.errorCode || 'UNKNOWN';
       let msg = errorCode === 'RATE_LIMIT' ? t('assistant.errorRateLimit')
         : errorCode === 'TIMEOUT' ? t('assistant.errorTimeout')
-        : `${error?.message || t('assistant.errorGeneric')}`;
+        : errorLine(error, t('assistant.errorGeneric'));
       setMessages(prev => [...prev, {
         id: (Date.now() + 1).toString(),
         role: 'assistant',
@@ -1836,7 +1838,9 @@ function AssistantPageForAccount() {
                 userErrorMessage = t('assistant.errorTimeout');
                 break;
               default:
-                userErrorMessage = t('assistant.errorUnknown', { message: err?.message || 'Unknown error' });
+                userErrorMessage = err?.message && !rawErrorKind(err.message)
+                  ? t('assistant.errorUnknown', { message: err.message })
+                  : errorLine(err, t('assistant.errorGeneric'));
                 break;
             }
             const errorId = (Date.now() + 2).toString();
@@ -1869,10 +1873,12 @@ function AssistantPageForAccount() {
           userErrorMessage = t('assistant.errorTimeout');
           break;
         case 'UPSTREAM_ERROR':
-          userErrorMessage = t('assistant.errorUpstream', { status: statusCode || 'unknown' });
+          userErrorMessage = t('assistant.errorUpstream');
           break;
         default:
-          userErrorMessage = t('assistant.errorUnknown', { message: error?.message || 'Unknown error' });
+          userErrorMessage = error?.message && !rawErrorKind(error.message)
+            ? t('assistant.errorUnknown', { message: error.message })
+            : errorLine(error, t('assistant.errorGeneric'));
           break;
       }
       
@@ -2503,7 +2509,6 @@ function AssistantPageForAccount() {
           <DrawerContent column glass>
             <DrawerHeader>
               <DrawerTitle className="text-white flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-white" />
                 {t('assistant.aiPersonality')}
               </DrawerTitle>
             </DrawerHeader>
@@ -2516,7 +2521,6 @@ function AssistantPageForAccount() {
           <DrawerContent column glass>
             <DrawerHeader>
               <DrawerTitle className="text-white flex items-center gap-2">
-                <Settings className="w-5 h-5 text-white" />
                 {t('assistant.aiSettings')}
               </DrawerTitle>
             </DrawerHeader>

@@ -30,6 +30,7 @@ import { parseChatBadges, type ChatCreatorBadge } from '@/lib/live/chat-badges';
 import { parseBadgeLock, type BadgeLock } from '@/lib/staking-badges';
 import { personName } from '@/lib/person-name';
 import { lineWords } from '@/lib/group-gift';
+import { errorLine } from '@/lib/error-line';
 
 /** Shape of a livechat message used internally in the UI */
 export interface SupabaseLiveChatMessage {
@@ -99,7 +100,7 @@ export function useLiveChatRooms() {
       })
       .catch((err) => {
         console.error('[LiveChat] Failed to fetch rooms:', err);
-        setError(err?.message || _translateCopy("copy.ab29d84b39de", { defaultValue: "Couldn't load chat rooms" }));
+        setError(errorLine(err, _translateCopy("copy.ab29d84b39de", { defaultValue: "Couldn't load chat rooms" })));
       })
       .finally(() => setIsLoading(false));
   }, []);

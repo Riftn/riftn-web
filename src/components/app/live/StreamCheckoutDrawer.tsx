@@ -26,6 +26,7 @@ import { type StreamProduct } from '@/hooks/use-stream-shopping';
 import { useProductCheckout, type ProductQuote } from '@/hooks/use-product-checkout';
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { TokenBalanceLine, TokensSoonNote, useTokenShortfall } from '@/components/app/stores/TokenCheckout';
+import { errorLine } from '@/lib/error-line';
 
 interface Props {
   tokenId: string | null;
@@ -59,7 +60,7 @@ export function StreamCheckoutDrawer({ tokenId, product, open, onClose }: Props)
     getQuote
       .mutateAsync(listing.id)
       .then(q => { if (!cancelled) setQuote(q); })
-      .catch((err: Error) => { if (!cancelled) setQuoteError(err.message); });
+      .catch((err: Error) => { if (!cancelled) setQuoteError(errorLine(err)); });
     return () => { cancelled = true; };
     // getQuote is a fresh mutation object each render; keying on the ids is
     // what stops this from re-firing forever.
