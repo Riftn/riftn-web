@@ -996,6 +996,18 @@ export default defineConfig(({ mode, command }) => ({
     },
   },
   plugins: [
+    // The app loads this module in an isolated WebView, without booting the site.
+    {
+      name: 'phone-live-mixer',
+      apply: 'build',
+      buildStart() {
+        this.emitFile({
+          type: 'chunk',
+          id: path.resolve(__dirname, 'src/lib/live/phone-mixer.ts'),
+          fileName: 'assets/riftn-live-mixer-v1.js',
+        });
+      },
+    },
     { name: 'compact-boot-head', apply: 'build', transformIndexHtml: { order: 'pre', handler: compactBootHead } },
     firstPostsPlugin(__dirname, publicDatabase()),
     builtInWordsPlugin(__dirname),
