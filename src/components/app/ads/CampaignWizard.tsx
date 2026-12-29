@@ -21,7 +21,6 @@ import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2, ImageIcon, Film, Type, ChevronLeft, Rocket, Save } from "lucide-react";
 import Upload from "@/components/ui/cut-icons/upload";
-import Wallet from "@/components/ui/cut-icons/wallet";
 
 import ChevronRight from "@/components/ui/cut-icons/next";
 
@@ -60,6 +59,7 @@ import { AdSizes } from '@/components/app/ads/AdSizes';
 import { rememberPendingAd } from '@/lib/ads/pending-ad';
 import { StatusNote } from '@/components/app/StatusNote';
 import { countWord } from '@/lib/count-word';
+import { errorLine } from '@/lib/error-line';
 
 interface CampaignWizardProps {
   open: boolean;
@@ -186,7 +186,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
         setThumbnailUrl(art.thumbnail_url);
       }
     } catch (e) {
-      setUploadError(e instanceof Error ? e.message : t('ads.uploadFailed'));
+      setUploadError(errorLine(e, t('ads.uploadFailed')));
     } finally {
       setUploading(null);
     }
@@ -312,7 +312,6 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
       <DialogContent className="ads-wizard max-w-3xl sm:max-w-3xl max-h-[88dvh] overflow-y-auto bg-black/70 backdrop-blur-[24px] border border-white/10">
         <DialogHeader className="text-left">
           <DialogTitle className="text-white flex items-center gap-2">
-            {fundingCampaignId ? <Wallet className="w-5 h-5" /> : <Rocket className="w-5 h-5" />}
             {fundingCampaignId ? t('ads.fundYourCampaign') : t('ads.newCampaign')}
           </DialogTitle>
           <DialogDescription className="text-zinc-400">

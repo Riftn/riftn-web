@@ -14,6 +14,7 @@ import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
 import { askConfirm } from '@/lib/ask';
 import { cn } from '@/lib/utils';
 import { formatCount } from '@/lib/format-count';
+import { errorLine } from '@/lib/error-line';
 import '@/components/connect/plug-line.css';
 
 /** Row height, and where the middle of its dot sits. */
@@ -34,7 +35,7 @@ export default function PlugIn({ preview }: { preview?: Connection[] }) {
   // Changes go out one after the other, each with the full list, so quick taps end where the person left them.
   const queue = useRef<Promise<unknown>>(Promise.resolve()), waiting = useRef(0);
 
-  const explain = useCallback((e: unknown) => setError(e instanceof Error ? e.message : t('accountConnect.failed')), [t]);
+  const explain = useCallback((e: unknown) => setError(errorLine(e, t('accountConnect.failed'))), [t]);
   const load = useCallback(async () => {
     if (preview || !signedIn) return;
     try {

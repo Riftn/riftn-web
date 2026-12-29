@@ -31,6 +31,7 @@ import btcLogo from '@/assets/btc-logo.png';
 import bnbLogo from '@/assets/bnb-logo.png';
 import avaxLogo from '@/assets/avax-logo.png';
 import solLogo from '@/assets/icons/solana-logo.png';
+import { errorLine } from '@/lib/error-line';
 
 const LOGOS: Record<string, string> = { ETH: ethLogo, USDC: usdcLogo, USDT: usdtLogo, BTC: btcLogo, BNB: bnbLogo, SOL: solLogo, AVAX: avaxLogo };
 
@@ -164,7 +165,7 @@ export default function AnyCoinPay({
     try {
       setIntent(await openAnyCoinIntent(picked.assetId, quote?.usd || usd, refund.trim()));
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('anyCoin.openFailed', { defaultValue: 'Could not open that payment. Try again.' }));
+      setError(errorLine(err, t('anyCoin.openFailed', { defaultValue: 'Could not open that payment. Try again.' })));
     } finally {
       setOpening(false);
     }

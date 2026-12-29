@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { agentTaskRequest } from '@/lib/agent-tasks';
+import { errorLine } from '@/lib/error-line';
 
 export function AgentModerationPanel({ wallet, agentId, refresh }: { wallet: string; agentId: string; refresh: () => void }) {
   const { t } = useTranslation();
@@ -19,6 +20,6 @@ export function AgentModerationPanel({ wallet, agentId, refresh }: { wallet: str
     <Input aria-label={t('agents.workspace.timeout', "Seconds")} type="number" min={30} max={3600} value={seconds} onChange={e => setSeconds(e.target.value)} />
     <Button disabled={action.isPending || !/^\d+$/.test(post) || !/^0x[0-9a-f]{40}$/i.test(target) || Number(seconds) < 30 || Number(seconds) > 3600} onClick={() => action.mutate()}>{t('agents.workspace.submitTimeout', "Time out")}</Button>
     {action.data && <p role="status">{action.data.message ?? t('agents.workspace.handled', "Done.")}</p>}
-    {action.error && <p role="alert">{action.error.message}</p>}
+    {action.error && <p role="alert">{errorLine(action.error)}</p>}
   </details>;
 }

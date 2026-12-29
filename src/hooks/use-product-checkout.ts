@@ -32,7 +32,6 @@ import { getAuthToken } from '@/lib/api/dehub/core';
 import { toast } from 'sonner';
 import { createLogger } from '@/lib/logger';
 import type { ChainId } from '@/components/app/ChainSelector';
-import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
 import { type ShopRecipient, buyShopItemWithAppTokens, getAppTokensConfig } from '@/lib/api/dehub/app-tokens';
 
@@ -83,11 +82,10 @@ export async function callFn<T>(
     body,
     headers: authHeaders(walletAddress),
   });
-  // A non-2xx from an edge function arrives as `error` with the body attached;
-  // surfacing the server's message beats "Edge Function returned a non-2xx".
+  // A non-2xx leaves `data` null and the server's own words in `error.context`.
   if (error) {
-    const detail = (data as { error?: string })?.error;
-    throw new Error(detail || error.message || _translateCopy("copy.cfce761befa8", { defaultValue: "Request failed" }));
+    const { readFunctionError } = await import('@/lib/ai-invoke');
+    throw new Error(await readFunctionError(error, data));
   }
   if ((data as { error?: string })?.error) throw new Error((data as { error: string }).error);
   return data as T;

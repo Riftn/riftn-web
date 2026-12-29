@@ -96,7 +96,7 @@ export function CharactersLibrary({ onUse }: { onUse?: (character: UserCharacter
           { id: 'mine', label: _copy("copy.5688d8c6e5d9", { defaultValue: "My characters" }) },
           { id: 'public', label: _copy("copy.591935b15b1c", { defaultValue: "Public" }) },
         ]} />
-        <div className="relative sm:ms-auto sm:w-72">
+        {(filtered.length > 0 || !!query) && <div className="relative sm:ms-auto sm:w-72">
           <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-white/60" />
           <Input
             type="search"
@@ -106,7 +106,7 @@ export function CharactersLibrary({ onUse }: { onUse?: (character: UserCharacter
             aria-label={_copy("copy.ca569b663bd7", { defaultValue: "Search characters" })}
             className="rounded-xl border-white/10 bg-white/5 ps-9"
           />
-        </div>
+        </div>}
       </div>
 
       {isLoading ? (

@@ -12,6 +12,7 @@ import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { captureLiveClip, type ClipMoment, type LiveClip } from '@/lib/api/live-clips';
 import { ClipEditorSheet } from './ClipEditorSheet';
+import { errorLine } from '@/lib/error-line';
 
 interface Props {
   tokenId: string | number;
@@ -55,7 +56,7 @@ export function useLiveClip(tokenId: string | number, getMoment?: () => ClipMome
       setClip(await captureLiveClip(tokenId, getMoment?.()));
     } catch (e) {
       // The sheet stays open on the reason, with Retry, instead of spinning.
-      setStartError((e as Error).message || t('liveClips.failed', 'This clip could not be made.'));
+      setStartError(errorLine(e, t('liveClips.failed', 'This clip could not be made.')));
     } finally {
       busy.current = false;
     }

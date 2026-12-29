@@ -23,7 +23,6 @@ import BlockedIcon from '@/components/ui/cut-icons/blocked';
 import ReportIcon from '@/components/ui/cut-icons/report';
 import DeleteIcon from '@/components/ui/cut-icons/delete';
 import MinusIcon from '@/components/ui/cut-icons/minus';
-import Users from '@/components/ui/cut-icons/communities';
 import ShareIcon from '@/components/ui/cut-icons/share';
 import { AnimatePresence } from 'framer-motion';
 import { PanelOnPage, PanelSheet } from '@/components/app/page-kit/PanelSheet';
@@ -82,6 +81,7 @@ import { BadgedName } from '@/components/app/BadgedName';
 import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
 import { personName, personHandle } from '@/lib/person-name';
+import { errorLine } from '@/lib/error-line';
 
 /** Lists read ahead while the Lists tab is open, so opening one is instant. */
 const WARM_LISTS = 6;
@@ -115,7 +115,7 @@ function readSavedSort(): NetworkSort | null {
 }
 
 function getErrorMessage(error: unknown): string {
-  if (error instanceof Error) return error.message;
+  if (error instanceof Error) return errorLine(error);
   if (typeof error === 'object' && error !== null) {
     const value = error as { message?: unknown; error?: unknown };
     if (typeof value.message === 'string') return value.message;
@@ -1010,9 +1010,11 @@ export function FollowersListDrawer({
   const filterLabel = tab === 'following'
     ? t('network.notFollowingBack', 'Not following you back')
     : t('network.notFollowedBack', "You don't follow back");
-  const showFilters = isOwn && ((!inline && tab === 'following') || tab === 'followers');
   const inListView = tab === 'lists' && !!activeList;
-  const showSearch = tab !== 'lists' || inListView;
+  // Nothing to look through or sort in an empty list.
+  const emptyTab = !searchQuery && filter === 'all' && (inListView ? activeList?.members.length === 0 : tabCount(tab) === 0);
+  const showFilters = !emptyTab && isOwn && ((!inline && tab === 'following') || tab === 'followers');
+  const showSearch = !emptyTab && (tab !== 'lists' || inListView);
   const resultCount = inListView ? shownListMembers.length : people.totalCount;
 
   const createList = () => {
@@ -1551,7 +1553,6 @@ export function FollowersListDrawer({
       <DrawerContent column glass className="h-[92dvh] max-h-[92dvh] md:h-[85dvh] md:max-h-[85dvh]" hideHandle data-network-panel>
         <DrawerHeader className="px-4 pb-2">
           <DrawerTitle className="flex items-center gap-2 text-white">
-            <Users className="h-5 w-5" />
             {isOwn ? (listType === 'friends' ? t('network.friends', 'Friends') : t('network.title', 'My network')) : t('network.titleOther', 'Network')}
           </DrawerTitle>
         </DrawerHeader>

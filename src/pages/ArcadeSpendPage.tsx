@@ -19,6 +19,7 @@ import {
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { pollLoaded } from '@/lib/poll-loaded';
+import { errorLine } from '@/lib/error-line';
 
 const button = 'min-h-11 rounded-[10px] px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40';
 const quiet = button + ' border border-white/10 bg-white/[0.08] text-white [@media(hover:hover)]:hover:bg-white/[0.14]';
@@ -159,7 +160,7 @@ function Lobby({ wallet }: { wallet: string }) {
             </select>
           </label>
         )}
-        {create.isError && <p role="alert" className="text-sm text-destructive">{create.error.message}</p>}
+        {create.isError && <p role="alert" className="text-sm text-destructive">{errorLine(create.error)}</p>}
         <button data-kit-button="primary" disabled={create.isPending} type="submit">{t('games.spend.create_' + mode)}</button>
       </form>
       {list.isPending && <div {...arcadePane} className={panel}><PageRowsLoading rows={4} bare label={t('games.spend.loading')} /></div>}
@@ -350,7 +351,7 @@ function Game({ id, wallet, signIn }: { id: string; wallet: string | null; signI
           {t('games.spend.giveUp')}
         </button>
       )}
-      {action.isError && <p role="alert" className="text-sm text-destructive">{action.error.message}</p>}
+      {action.isError && <p role="alert" className="text-sm text-destructive">{errorLine(action.error)}</p>}
       {detail.isError && <button type="button" data-kit-button="quiet" onClick={() => void detail.refetch()}>{t('games.spend.retry')}</button>}
       {!!game.buys?.length && (
         <section {...arcadePane} className={panel}>

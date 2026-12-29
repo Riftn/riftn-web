@@ -1432,7 +1432,7 @@ function OpenApp() {
             {/* Radio is a tab of the Music page, not its own page — but the
                 worker advertises /radio to bots, so give humans a landing on
                 the canonical bare form (not the /app twin). */}
-            <Route path="/radio" element={<Navigate to="/music" replace />} />
+            <Route path="/radio" element={<Navigate to="/music?tab=radio" replace />} />
 
             {/* Username profiles — inside shared layout so header never remounts */}
             <Route path="/:username" element={<Suspense fallback={<SeededProfileSkeleton />}><ProfilePage /></Suspense>} />

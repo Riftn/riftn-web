@@ -1001,24 +1001,24 @@ export default function StatsPage() {
   return (
     <div data-im-stats={immersive || undefined} className="min-h-screen">
       <SEOHead
-        title="RIFTN Insights"
+        title="Riftn Insights"
         description={t('copy.e1110847f32e')}
         url="https://riftn.com/stats"
         image="https://riftn.com/og/stats.jpg"
         jsonLd={{
           '@context': 'https://schema.org',
           '@type': 'Dataset',
-          name: 'RIFTN Insights',
+          name: 'Riftn Insights',
           description: t('copy.e1110847f32e'),
           url: 'https://riftn.com/stats',
           creator: { '@type': 'Organization', name: 'Riftn' },
           isAccessibleForFree: true,
         }}
       />
-      <h1 className="sr-only">RIFTN Insights</h1>
+      <h1 className="sr-only">Riftn Insights</h1>
       <PageIsland
         icon="stats"
-        title="RIFTN Insights"
+        title="Riftn Insights"
         tabs={(
           <PageTabs
             value={shownRange}

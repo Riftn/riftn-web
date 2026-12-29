@@ -55,6 +55,7 @@ import {
   CAMPAIGN_STATUS_LABELS,
 } from '@/lib/ads/povr';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { errorLine } from '@/lib/error-line';
 
 // ---------------------------------------------------------------------------
 // Campaign detail
@@ -518,7 +519,7 @@ function InlineCreativeForm({ campaignId, onDone }: { campaignId: string; onDone
                 setKind(next.kind);
                 setMediaUrl(next.media_url);
               } catch (err) {
-                setUploadError(err instanceof Error ? err.message : t('ads.uploadFailed'));
+                setUploadError(errorLine(err, t('ads.uploadFailed')));
               } finally {
                 setUploading(false);
               }

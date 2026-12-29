@@ -29,6 +29,7 @@ import { spreadBudget, viewsFor } from '@/lib/ads/plan';
 import { AD_CPM_USD, formatCompact, type AdCampaign, type AdCreative, type ServedAd } from '@/lib/ads/povr';
 import './ads-manager.css';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { errorLine } from '@/lib/error-line';
 
 const DAY = 86_400_000;
 const money = (usd: number) => `$${Number(usd.toFixed(2))}`;
@@ -134,7 +135,7 @@ export function PromoteDrawer({ onClose, onLaunched, draft, budget }: {
       if (keep) setOriginal(ready.kind === 'image' && file.type !== 'image/gif' ? file : null);
       place(ready);
     } catch (error) {
-      setProblem(error instanceof Error ? error.message : t('ads.uploadFailed'));
+      setProblem(errorLine(error, t('ads.uploadFailed')));
     } finally { setWorking(null); }
   };
 

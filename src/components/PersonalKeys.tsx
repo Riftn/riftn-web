@@ -9,6 +9,7 @@ import { MCP_URL } from '@/lib/mcp-url';
 import { askConfirm } from '@/lib/ask';
 import Copy from '@/components/ui/cut-icons/copy';
 import { shortDay } from '@/lib/short-date';
+import { errorLine } from '@/lib/error-line';
 
 /**
  * Personal MCP keys on /connect: for scripts, bots and apps that cannot open a
@@ -64,7 +65,7 @@ function PersonalKeysPanel({ preview }: { preview?: PersonalKeysPreview }) {
   async function run(action: () => Promise<void>) {
     if (preview) return;
     setBusy(true); setError('');
-    try { await action(); } catch (e) { setError(e instanceof Error ? e.message : t('accountConnect.failed')); } finally { setBusy(false); }
+    try { await action(); } catch (e) { setError(errorLine(e, t('accountConnect.failed'))); } finally { setBusy(false); }
   }
   const load = () => run(async () => {
     const data = await call('connections');

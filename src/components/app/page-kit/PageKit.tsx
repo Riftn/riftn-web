@@ -22,7 +22,7 @@ import { useImmersivePage } from '../navigation/ImmersiveSearch';
  * attributes below, so a page never paints itself per theme.
  */
 
-import { Fragment, createContext, isValidElement, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
+import { Children, Fragment, createContext, isValidElement, useContext, useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { Search, X } from 'lucide-react';
 import ArrowLeft from "@/components/ui/cut-icons/back";
@@ -114,11 +114,14 @@ export function PageIsland({
   onBack,
   actions,
   tabs,
-  children,
+  children: tools,
   pillLine,
   drawerOpen: drawerOpenProp,
   className,
 }: PageIslandProps) {
+  // `{a && <X />}{b && <Y />}` is a list of falses when neither applies: no
+  // tools, so no search button that opens an empty drawer.
+  const children = Children.toArray(tools).length ? tools : null;
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
   const location = useLocation();

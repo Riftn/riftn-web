@@ -130,7 +130,7 @@ export function MarketBoard({ book, collection, collections, onCollection, listi
         }))]} />
       <div className="flex flex-wrap items-center gap-2">
         <label data-search-surface className="flex min-w-0 flex-1 items-center gap-2 rounded-xl px-3 py-2">
-          <Search size={16} className="shrink-0 opacity-70" /><input type="search" data-bare-field value={book.search} className="min-w-0 flex-1 bg-transparent text-sm outline-none" placeholder={t('market.search', { defaultValue: 'Search loaded items and creators' })} onChange={e => book.setSearch(e.target.value)} />
+          <Search size={16} className="shrink-0 opacity-70" /><input type="search" data-bare-field value={book.search} className="min-w-0 flex-1 bg-transparent text-sm outline-none" placeholder={t('market.search', { defaultValue: 'Search items and creators' })} onChange={e => book.setSearch(e.target.value)} />
         </label>
         <button type="button" aria-pressed={savedOnly} aria-label={t('market.watch', { defaultValue: 'Watchlist' })} onClick={() => setSavedOnly(!savedOnly)} className="p-2"><Heart size={18} fill={savedOnly ? 'currentColor' : 'none'} /></button>
         {section === 'items' && !pro && (listings.length > 1 || cartMode) && <button type="button" onClick={switchCart} data-kit-chip><span>{cartMode ? t('nftMarket.cancel', { defaultValue: 'Cancel' }) : t('nftMarket.buySeveral', { defaultValue: 'Buy several' })}</span></button>}

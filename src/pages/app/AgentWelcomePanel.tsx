@@ -8,6 +8,7 @@ import { getAgentWelcomeLog, getAgentWelcomes, setAgentWelcome, type AgentWelcom
 import { profilePath } from '@/lib/profile-path';
 import { someone } from '@/lib/person-name';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { errorLine } from '@/lib/error-line';
 
 const AGENT_WELCOMES_KEY = ['agent-welcomes'] as const;
 
@@ -72,7 +73,7 @@ export function AgentWelcomePanel({ agentName }: { agentName: string }) {
     </div>
     {(follow || message) && <p className="text-sm text-white/80">{t('agents.welcome.today', { follows: agent.today.follows, messages: agent.today.messages })}</p>}
     <p className="text-xs text-white/50">{t('agents.welcome.limits')}</p>
-    {save.error && <p role="alert" className="text-sm break-words">{save.error.message}</p>}
+    {save.error && <p role="alert" className="text-sm break-words">{errorLine(save.error)}</p>}
     <button type="button" className="text-sm underline" aria-expanded={showLog} onClick={() => setShowLog(!showLog)}>
       {t(showLog ? 'agents.welcome.hideLog' : 'agents.welcome.showLog')}</button>
     {showLog && <div className="space-y-1">

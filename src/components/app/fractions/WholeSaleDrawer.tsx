@@ -33,6 +33,7 @@ import { shortLeft, timeLeft, useInvalidateWholeSales, useWholeSale } from '@/ho
 import type { PostSnapshot } from '@/hooks/use-fraction-checkout';
 import { SendFractionsDrawer } from './SendFractionsDrawer';
 import { fitImage } from '@/lib/media-url';
+import { errorLine } from '@/lib/error-line';
 
 const BTN = 'w-full bg-white/10 hover:bg-white/20 text-white border border-white/20 disabled:opacity-40';
 const INPUT =
@@ -62,7 +63,7 @@ export function wholeSalePrice(sale: WholeSale): string | null {
 }
 
 function errText(err: unknown, fallback: string) {
-  return err instanceof Error && err.message ? err.message : fallback;
+  return errorLine(err, fallback);
 }
 
 // ---------------------------------------------------------------------------

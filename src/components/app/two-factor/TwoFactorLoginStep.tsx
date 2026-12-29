@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 
 import { TwoFactorCodeInput } from './TwoFactorCodeInput';
+import { errorLine } from '@/lib/error-line';
 
 export interface TwoFactorLoginAccount {
   username?: string | null;
@@ -48,7 +49,7 @@ export function TwoFactorLoginStep({ account, onSubmit, onCancel, previewMode, p
     try {
       await onSubmit(mode === 'app' ? { code: appCode, trustDevice } : { backupCode: backupCode.trim(), trustDevice });
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('twoFactor.wrongCode', 'That code didn’t match. Try the newest one in your app.'));
+      setError(errorLine(e, t('twoFactor.wrongCode', 'That code didn’t match. Try the newest one in your app.')));
       setCode('');
     } finally {
       setBusy(false);

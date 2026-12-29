@@ -102,8 +102,7 @@ html[data-theme] [data-music-page] [data-station-row]:not(#_) { padding:10px !im
   [data-music-tab='all'] [data-song-rows] { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; padding-bottom:32px; mask-image:linear-gradient(180deg,#000 calc(100% - 40px),transparent); }
   [data-music-tab='tracks'] [data-song-rows] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:24px; }
   [data-music-tab='tracks'] [data-music-search], [data-music-tools] [data-music-search] { max-width:420px; }
-  [data-music-page] [data-station-list] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:24px; }
-  [data-music-page] [data-station-list] > :not([data-station-row]) { grid-column:1 / -1; }
+  [data-music-page] [data-station-rows] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:24px; }
   [data-music-page] [data-music-search] input { font-size:14px; }
   [data-music-shelf='videos'] > * { width:calc((100cqw - 28px - 56px) / 4.6); }
   [data-music-shelf='radio'] > * { width:calc((100cqw - 28px - 98px) / 7.5); }

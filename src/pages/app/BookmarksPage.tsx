@@ -204,6 +204,10 @@ export default function BookmarksPage() {
     if (searchingMore) handleLoadMore();
   }, [searchingMore, handleLoadMore]);
 
+  // Search, type and order only help once something is saved. Folders have none
+  // of them: the field stood there and searched nothing.
+  const hasTools = activeTab !== 'folders' && (isLoading || bookmarks.length > 0 || !!searchQuery || kind !== 'all' || order !== 'saved');
+
   const loadMoreRef = useNextPageAhead({ hasNextPage, isFetchingNextPage, fetchNextPage: handleLoadMore, near: 200 });
 
   const handleSwipeStart = (event: TouchEvent<HTMLDivElement>) => {
@@ -307,7 +311,7 @@ export default function BookmarksPage() {
         }
       >
         {/* Search */}
-          <PageSearch path="/bookmarks">
+          {hasTools && <PageSearch path="/bookmarks">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
             <Input
@@ -318,7 +322,7 @@ export default function BookmarksPage() {
               className="pl-10 bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500 rounded-xl"
             />
           </div>
-          </PageSearch>
+          </PageSearch>}
       </PageIsland>
 
       {/* Content Area */}
@@ -329,7 +333,7 @@ export default function BookmarksPage() {
         onTouchEnd={handleSwipeEnd}
         onTouchCancel={() => { swipeStart.current = null; }}
       >
-      {tab === 'all' && !immersive && (
+      {tab === 'all' && !immersive && hasTools && (
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <LibraryMenu<SavedKind> label={t('bookmarks.typeMenu')} options={KINDS} value={kind} onChange={setKind} />
           {/* Paid posts come from purchases, which have one order. */}

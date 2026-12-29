@@ -21,6 +21,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getSwapQuote, swapTokens, applySlippage, isAutoSwapSupported } from '@/lib/contracts/uniswap-swap';
 import { BASE_CHAIN_ID } from '@/lib/contracts/dhb-token';
 import { parseUnits, formatUnits } from 'ethers';
+import { errorLine } from '@/lib/error-line';
 
 export interface SwapAction {
   tokenIn: string;
@@ -104,7 +105,7 @@ function SwapActionCardMarket({ action, autoQuote = false }: SwapActionCardProps
       setStatus('quoted');
     } catch (err: any) {
       console.error('[SwapCard] Quote error:', err);
-      setError(err?.message || _copy("copy.37bcfc8af381", { defaultValue: "Couldn't get quote" }));
+      setError(errorLine(err, _copy("copy.37bcfc8af381", { defaultValue: "Couldn't get quote" })));
       setStatus('error');
     }
   }, [action, _copy]);
@@ -133,7 +134,7 @@ function SwapActionCardMarket({ action, autoQuote = false }: SwapActionCardProps
       setStatus('success');
     } catch (err: any) {
       console.error('[SwapCard] Swap error:', err);
-      setError(err?.message || _copy("copy.09d8a776b907", { defaultValue: "Swap failed" }));
+      setError(errorLine(err, _copy("copy.09d8a776b907", { defaultValue: "Swap failed" })));
       setStatus('error');
     }
   }, [quote, walletAddress, action, _copy]);

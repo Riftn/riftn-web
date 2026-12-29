@@ -7,6 +7,7 @@ import { KitButton, PageRowsLoading, PageSection } from '@/components/app/page-k
 import { PermissionSwitches, SignedInAs, SignInButton, TokenLimit, TokenLimitTitle } from '@/components/connect/ConnectionControls';
 import { cn } from '@/lib/utils';
 import { TOKEN_LIMIT, callbackOrigin, paysWithTokens, useConnector, type ConnectionRequest } from '@/lib/account-connector';
+import { errorLine } from '@/lib/error-line';
 
 /** An app asked to use the person's account: who it is, what it may do, yes or no. */
 export default function ApproveConnection({ requestId, preview }: { requestId: string; preview?: ConnectionRequest }) {
@@ -31,7 +32,7 @@ export default function ApproveConnection({ requestId, preview }: { requestId: s
       setRequest(data);
       setOn(data.suggested ?? data.scopes);
       setLimit(data.token_limit ?? TOKEN_LIMIT);
-    }).catch(e => { if (active) setExpired(e.message); });
+    }).catch(e => { if (active) setExpired(errorLine(e, t('accountConnect.failed'))); });
     return () => { active = false; };
   }, [preview, requestId, t]);
 
@@ -43,7 +44,7 @@ export default function ApproveConnection({ requestId, preview }: { requestId: s
       if (callbackOrigin(redirect) !== request.callback_origin) throw new Error(t('accountConnect.failed'));
       setSent(approve ? 'yes' : 'no');
       window.location.assign(redirect);
-    } catch (e) { setError(e instanceof Error ? e.message : t('accountConnect.failed')); }
+    } catch (e) { setError(errorLine(e, t('accountConnect.failed'))); }
     finally { setBusy(false); }
   }
 

@@ -4020,12 +4020,12 @@ html[data-system-tone="light"] [data-assistant-input] textarea::placeholder {
 html[data-theme="light"] [data-post-modal] .empty\:before\:text-white\/50:empty::before,
 html[data-theme="light"] [data-post-modal] .empty\:before\:text-white\/70:empty::before,
 html[data-theme="light"] [data-post-modal] .sm\:empty\:before\:text-white\/70:empty::before {
-  color: var(--ink) !important;
+  color: rgb(11 11 13 / 0.62) !important;
 }
 html[data-system-tone="light"] [data-post-modal] .empty\:before\:text-white\/50:empty::before,
 html[data-system-tone="light"] [data-post-modal] .empty\:before\:text-white\/70:empty::before,
 html[data-system-tone="light"] [data-post-modal] .sm\:empty\:before\:text-white\/70:empty::before {
-  color: var(--ink) !important;
+  color: rgb(11 11 13 / 0.62) !important;
 }
 html[data-theme="light"] [data-post-modal] .caret-white,
 html[data-theme="light"] [data-post-modal] [style*="caret-color: white"] {

@@ -2,7 +2,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useDraftState } from '@/hooks/use-draft-state';
 import { tokenLabel } from '@/lib/token-label';
 import { useTranslation } from 'react-i18next';
-import { Loader2, Star } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 import Plus from "@/components/ui/cut-icons/add";
 import X from "@/components/ui/cut-icons/close";
@@ -131,7 +131,6 @@ export function CreatePlanModal({ open, onOpenChange, onCreated }: CreatePlanMod
         <DrawerHeader className="relative pb-4 shrink-0 px-0">
           <div className="flex items-center justify-between gap-2">
             <DrawerTitle className="flex items-center gap-2 text-white">
-              <Star className="w-5 h-5 text-white" />
               {t('subscriptions.createPlanTitle')}
             </DrawerTitle>
             {/* Drawer has no built-in close affordance the way Dialog did, and the

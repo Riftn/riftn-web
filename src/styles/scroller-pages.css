@@ -429,9 +429,9 @@ html[data-theme="scroller"]:not(#_):not(#_):not(#_):not(#_) {
 
 /* Music: each chart is a plain numbered list on the page. ------------------ */
 html[data-theme="scroller"]:not(#_):not(#_) [data-scroller-music] {
-  & [data-listening-desk] { padding-bottom: 12px; display: grid; grid-template-columns: minmax(0, 1fr); & > :not(input) { min-width: 0; } }
+  & [data-listening-desk] { padding-bottom: 12px; display: grid; grid-template-columns: minmax(0, 1fr); & > * { min-width: 0; } }
   & [data-listening-desk] h3 { font-size: 20px; font-weight: 800; letter-spacing: -.01em; & > svg { display: none; } }
-  & [data-listening-desk] > input { border: 0; border-radius: 22px; background: var(--page-field); padding-inline: 18px; }
+  & [data-chart-search] input { border: 0; border-radius: 22px; background: var(--page-field); padding-right: 18px; }
   & [data-audio-chart-sort] { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 8px; margin: 0 0 12px;
     & button { flex: none; height: 34px; padding: 0 14px; border-radius: 8px; font-size: 14px; font-weight: 650; opacity: 1; background: var(--page-chip); &::after { display: none; } }
     & button[aria-pressed="true"] { background: var(--page-chip-on); color: #fff; }
@@ -442,7 +442,7 @@ html[data-theme="scroller"]:not(#_):not(#_) [data-scroller-music] {
 }
 @media (min-width: 1024px) {
   html[data-theme="scroller"]:not(#_):not(#_) [data-scroller-music] {
-    & [data-listening-desk] { grid-template-columns: minmax(0, 1fr) 280px; column-gap: 16px; & > :not(:first-child, input, [data-audio-chart-sort]) { grid-column: 1 / -1; } & > input { order: 1; } & > [data-audio-chart-sort] { order: 0; grid-column: 1; } & > :first-child { order: -1; grid-column: 1 / -1; } & > :not(:first-child, input, [data-audio-chart-sort]) { order: 2; } }
+    & [data-listening-desk] { grid-template-columns: minmax(0, 1fr) 280px; column-gap: 16px; & > :not(:first-child, [data-chart-search], [data-audio-chart-sort]) { grid-column: 1 / -1; } & > [data-chart-search] { order: 1; } & > [data-audio-chart-sort] { order: 0; grid-column: 1; } & > :first-child { order: -1; grid-column: 1 / -1; } & > :not(:first-child, [data-chart-search], [data-audio-chart-sort]) { order: 2; } }
     & [data-chart-compact] [data-listening-desk-scroll] { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 4px 20px; }
   }
 }

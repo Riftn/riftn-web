@@ -28,7 +28,6 @@ export function HiddenAccountsSetting({ blocked }: { blocked: ReactNode }) {
         <DrawerContent column glass className="max-h-[90vh] max-h-[90dvh]">
           <DrawerHeader>
             <DrawerTitle className="flex items-center gap-2">
-              <EyeOff className="size-4" />
               {t('hiddenAccounts.title', 'Muted, blocked and not interested')}
             </DrawerTitle>
           </DrawerHeader>

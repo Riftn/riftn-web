@@ -12,8 +12,6 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import Users from '@/components/ui/cut-icons/communities';
-import Megaphone from '@/components/ui/cut-icons/advertising';
 import Image from '@/components/ui/cut-icons/images';
 import World from '@/components/ui/cut-icons/world';
 import Lock from '@/components/ui/cut-icons/privacy';
@@ -106,7 +104,6 @@ export function NewGroupChannelSheet({ kind, open, onOpenChange }: { kind: NewCh
         <div className="flex items-center justify-between px-4 pt-4 pb-2">
           <DrawerHeader className="p-0">
             <DrawerTitle className="text-white flex items-center gap-2">
-              {isChannel ? <Megaphone className="w-5 h-5" /> : <Users className="w-5 h-5" />}
               {isChannel
                 ? t('communities.newChat.newChannel', { defaultValue: 'New channel' })
                 : t('communities.newChat.newGroup', { defaultValue: 'New group' })}

@@ -14,6 +14,7 @@ import type { GrowthReport } from '@/lib/agent-workspace';
 import { PERMISSIONS, NEWS_TOPICS, BUILDER_ACTIONS, buildAgentPrompt, receiptText, workspaceCounts, workspaceAvailable, type BuilderAction, type AgentSettings, type WorkspaceOverview, type PlanPreview } from '@/lib/agent-workspace';
 
 import { formatCount } from '@/lib/format-count';
+import { errorLine } from '@/lib/error-line';
 const fieldClass = 'mt-1.5 text-white placeholder:text-white/50';
 const labelClass = 'block text-sm font-medium text-white/80';
 
@@ -32,7 +33,7 @@ function Settings({ wallet, agentId }: { wallet: string; agentId: string }) {
   const value = draft ?? settings.data?.settings;
   const save = useMutation({ mutationFn: () => agentTaskRequest<{ settings: AgentSettings }>(wallet, { operation: 'workspace_save_settings', agent_id: agentId, settings: value }), onSuccess: () => { void settings.refetch(); } });
   const change = (patch: Partial<AgentSettings>) => { if (value) setDraft({ ...value, ...patch }); save.reset(); };
-  if (!value) return settings.error ? <p role="alert">{settings.error.message}</p> : <PageRowsLoading rows={1} bare oneLine label={t('common.loading', 'Loading…')} className="border-t border-white/10 py-4" />;
+  if (!value) return settings.error ? <p role="alert">{errorLine(settings.error)}</p> : <PageRowsLoading rows={1} bare oneLine label={t('common.loading', 'Loading…')} className="border-t border-white/10 py-4" />;
   return <details className="space-y-4 border-t border-white/10 pt-4">
     <summary className="flex cursor-pointer items-center justify-between gap-3 py-3 font-medium text-white">{t('agents.workspace.controls', 'Voice, permissions and news')}</summary>
     <div className="flex flex-wrap gap-2">{(['autonomous', 'approval', 'draft'] as const).map(mode => <Button key={mode} size="sm" variant={value.mode === mode ? 'default' : 'outline'} aria-pressed={value.mode === mode} onClick={() => change({ mode })}>{t(`agents.workspace.${mode}`, { defaultValue: mode === 'autonomous' ? 'Autonomous' : mode === 'approval' ? 'Approve first' : 'Draft only' })}</Button>)}</div>
@@ -47,7 +48,7 @@ function Settings({ wallet, agentId }: { wallet: string; agentId: string }) {
     <p className="text-sm text-white/70">{t('agents.workspace.webhookHelp', "Tells you when something needs approval or fails, at most once an hour. Leave blank to turn off.")}</p>
     <Button disabled={save.isPending} onClick={() => save.mutate()}>{t('common.save', 'Save')}</Button>
     {save.isSuccess && <p role="status">{t('agents.workspace.saved', 'Settings saved.')}</p>}
-    {(save.error || settings.error) && <p role="alert">{(save.error || settings.error)?.message}</p>}
+    {(save.error || settings.error) && <p role="alert">{errorLine(save.error || settings.error)}</p>}
   </details>;
 }
 
@@ -107,7 +108,7 @@ function AgentWorkspaceContent({ wallet }: { wallet: string }) {
     {agentId && <AgentModerationPanel key={`moderate-${agentId}`} wallet={wallet} agentId={agentId} refresh={refresh} />}
     <Button variant="outline" size="sm" disabled={!agentId || report.isPending} onClick={() => report.mutate()}>{t('agents.workspace.growth', 'Check follower growth')}</Button>
     {report.data && <p className="text-sm">{t('agents.workspace.growthResult', { defaultValue: '{{followers}} followers · {{following}} following', ...report.data })} · {report.data.follower_change === null ? t('agents.workspace.baseline', 'Check again later to see the change.') : t('agents.workspace.growthChange', { defaultValue: 'Follower change: {{count}} since {{time}}', count: report.data.follower_change, time: shortDayTime(report.data.previous_at!) })}</p>}
-    {report.error && <p role="alert">{report.error.message}</p>}
+    {report.error && <p role="alert">{errorLine(report.error)}</p>}
     <details className="space-y-4 border-t border-white/10 pt-1"><summary className="flex cursor-pointer items-center justify-between gap-3 py-3 font-medium text-white">{t('agents.workspace.library', 'New task from a template')}</summary>
       <div className="flex flex-wrap gap-2">{overview.data?.templates.filter(item => item.id !== 'growth').map(item => <Button key={item.id} size="sm" variant={templateId === item.id ? 'default' : 'outline'} aria-pressed={templateId === item.id} onClick={() => { changePrompt(item.prompt); setTemplateId(item.id); }}>{item.name}{item.published ? ' · ' + t('agents.workspace.shared', 'Shared') : ''}</Button>)}</div>
       <div className="grid gap-4 sm:grid-cols-3">

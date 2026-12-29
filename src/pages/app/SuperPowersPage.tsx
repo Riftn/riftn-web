@@ -267,7 +267,8 @@ export default function SuperPowersPage() {
                     </span>
                   </div>
                   <p className="mt-1 text-[13px] sm:text-sm text-zinc-400 leading-snug">{power.summary}</p>
-                  {!isTeamUp && usable && allowance !== undefined && (
+                  {/* The ring already says how many boosts are left. */}
+                  {!isTeamUp && usable && allowance !== undefined && allowance !== status?.boostsLeft && (
                     <p className="mt-1.5 text-[11px] text-zinc-500 tabular-nums">
                       {_copy("copy.ff1e56a487ea", { defaultValue: "Remaining uses: {{value1}}", value1: allowance, value2: allowance === 1 ? _copy("copy.a3b142af6e97", { defaultValue: "use" }) : _copy("copy.f480ffb2979d", { defaultValue: "uses" }) })}
                     </p>

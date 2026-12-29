@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Heart } from 'lucide-react';
 import Eye from '@/components/ui/cut-icons/visibility';
-import Gift from '@/components/ui/cut-icons/gifts';
 import MessageCircle from '@/components/ui/cut-icons/messages';
 import UserPlus from '@/components/ui/cut-icons/add-account';
 import { DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -98,7 +97,6 @@ export default function BountySheet({ tokenId, open, views, comments, amount, cu
     <div onClick={event => event.stopPropagation()}>
       <DrawerHeader className="px-0 pb-1">
         <DrawerTitle className="flex items-center gap-2 text-white">
-          <Gift className="h-5 w-5" />
           {t('drawers.bountyTitle')}
         </DrawerTitle>
       </DrawerHeader>

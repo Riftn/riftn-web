@@ -14,6 +14,7 @@ import { cn } from '@/lib/utils';
 
 import { TwoFactorCodeInput } from './TwoFactorCodeInput';
 import { shortDay } from '@/lib/short-date';
+import { errorLine } from '@/lib/error-line';
 
 export type TwoFactorStep = 'intro' | 'link' | 'confirm' | 'codes' | 'manage' | 'turn-off' | 'new-codes';
 
@@ -138,7 +139,7 @@ export function TwoFactorSheet({
         onChanged?.();
       }
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('twoFactor.wrongCode', 'That code didn’t match. Try the newest one in your app.'));
+      setError(errorLine(e, t('twoFactor.wrongCode', 'That code didn’t match. Try the newest one in your app.')));
       setCode('');
     } finally {
       setBusy(false);

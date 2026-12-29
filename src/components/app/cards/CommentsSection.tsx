@@ -4023,9 +4023,9 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                   )}
                   <Drawer open={aiMenu !== 'closed'} onOpenChange={(open) => { if (!open) setAiMenu('closed'); }}>
                     <DrawerContent column glass className="max-h-[90dvh]">
-                      <DrawerHeader className="border-b border-white/10">
+                      <DrawerHeader>
                         <DrawerTitle className="text-white flex items-center gap-2">
-                          {aiMenu === 'vibes' ? (
+                          {aiMenu === 'vibes' && (
                             <button
                               type="button"
                               onClick={() => setAiMenu('open')}
@@ -4034,8 +4034,6 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                             >
                               <ChevronLeft className="w-5 h-5" />
                             </button>
-                          ) : (
-                            <Sparkles className="w-5 h-5 text-white" />
                           )}
                           {aiMenu === 'vibes' ? t('conversation.coach.changeVibe') : t('conversation.coach.aiMenu')}
                         </DrawerTitle>

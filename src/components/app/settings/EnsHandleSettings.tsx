@@ -12,6 +12,7 @@ import { WagmiScope } from '@/components/app/WagmiScope';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { StatusNote } from '@/components/app/StatusNote';
+import { errorLine } from '@/lib/error-line';
 import {
   SettingsButton,
   SettingsRow,
@@ -115,7 +116,7 @@ function EnsHandleSettingsInner() {
       setName(result.name);
     } catch (e) {
       setPreview(null);
-      setPreviewError(e instanceof Error ? e.message : String(e));
+      setPreviewError(errorLine(e, String(e)));
     } finally {
       setChecking(false);
     }

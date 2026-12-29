@@ -22,10 +22,14 @@ const NETWORK_PATTERNS: RegExp[] = [
   /\b(econnrefused|econnreset|etimedout|enotfound)\b/i,
   /socket hang up/i,
   /\btimeout of \d+ms exceeded\b/i,
+  /failed to send a request to the edge function/i,
 ];
 
 /** A JavaScript error name at the start of a message, or after a colon. */
 const RAW_ERROR_NAME = /(^|:\s*)(TypeError|ReferenceError|SyntaxError|RangeError|EvalError|URIError|InternalError|DOMException|AbortError)\b/;
+
+/** What the functions client says when the server answered with an error it did not read out. */
+const RAW_FUNCTION_ERROR = /returned a non-2xx status code|relay error invoking the edge function/i;
 
 /** Text that is a browser's or a runtime's network failure. */
 export function isNetworkErrorText(text: string): boolean {
@@ -65,6 +69,6 @@ export function isServerBusyText(text: string): boolean {
 export function rawErrorKind(text: string): 'network' | 'busy' | 'system' | null {
   if (isServerBusyText(text)) return 'busy';
   if (isNetworkErrorText(text)) return 'network';
-  if (RAW_ERROR_NAME.test(text) || /\[object \w+\]/.test(text) || /^(undefined|null)$/i.test(text.trim())) return 'system';
+  if (RAW_ERROR_NAME.test(text) || RAW_FUNCTION_ERROR.test(text) || /\[object \w+\]/.test(text) || /^(undefined|null)$/i.test(text.trim())) return 'system';
   return null;
 }

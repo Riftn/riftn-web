@@ -11,6 +11,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { linkSolanaWallet, unlinkSolanaWallet } from '@/lib/api/dehub/solana';
 import { buildDeHubLoginMessage } from '@/lib/dehub-login-message';
 import solanaLogo from '@/assets/icons/solana-logo.png';
+import { errorLine } from '@/lib/error-line';
 
 /**
  * "Solana wallet" — connect Phantom so you can be paid on Solana.
@@ -103,7 +104,7 @@ export function SolanaWalletSettings() {
       });
     } catch (error: any) {
       toast.error(
-        error?.message || t('settings.solanaLinkFailed', 'Could not connect that wallet'),
+        errorLine(error, t('settings.solanaLinkFailed', 'Could not connect that wallet')),
       );
     } finally {
       setBusy(false);
@@ -118,7 +119,7 @@ export function SolanaWalletSettings() {
       toast.success(t('settings.solanaUnlinked', 'Solana wallet disconnected'));
     } catch (error: any) {
       toast.error(
-        error?.message || t('settings.solanaUnlinkFailed', 'Could not disconnect that wallet'),
+        errorLine(error, t('settings.solanaUnlinkFailed', 'Could not disconnect that wallet')),
       );
     } finally {
       setBusy(false);

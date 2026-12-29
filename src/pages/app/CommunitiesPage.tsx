@@ -29,6 +29,8 @@ import { SEOHead } from '@/components/SEOHead';
 import { useTranslation } from 'react-i18next';
 import { useCommunityNotifications, useCommunityUnreadCounts } from '@/hooks/use-community-notifications';
 import { communityNotificationRef, type CommunityRef } from '@/lib/community-notifications';
+import { isCanvasTheme } from '@/lib/canvas-themes';
+import { useAppTheme } from '@/contexts/ThemeContext';
 import communitiesTitleIcon from '@/assets/communities-title-icon.webp';
 import { LoadFailed } from '@/components/app/LoadFailed';
 
@@ -50,6 +52,8 @@ export default function CommunitiesPage() {
   const { groups, favorites, toggle, directory } = useGroupDirectory(tab === 'groups', walletAddress, groupSort, search);
   // Phones sort with words under the pill; desktop keeps its two buttons.
   const phone = usePhonePill();
+  // Over a picture every community is a glass card of its own: no pane behind them all.
+  const loose = isCanvasTheme(useAppTheme().theme) ? { 'data-page-bento': '', 'data-bento-flat': '' } : undefined;
 
   // Activity and unread badges are views of the main notification system — the
   // same rows the bell reads, fetched once. This page used to query
@@ -192,7 +196,7 @@ export default function CommunitiesPage() {
                   type="search"
                   value={search}
                   onChange={e => setSearch(e.target.value)}
-                  placeholder={tab === 'groups' ? t('dm.shareGroups') : t('communities.searchPlaceholder')}
+                  placeholder={tab === 'groups' ? t('common.search') : t('communities.searchPlaceholder')}
                   className="w-full h-10 pl-10 pr-4 bg-white/[0.04] border border-white/[0.08] rounded-xl text-white placeholder:text-zinc-600 outline-none text-sm"
                 />
               </div>
@@ -227,7 +231,7 @@ export default function CommunitiesPage() {
       {/* Content */}
       <PageBody measure className="mx-auto">
       {tab === 'groups' ? (
-        <div data-community-directory data-has-groups={(!directory.isLoading && groups.length > 0) || undefined} className="space-y-2">
+        <div {...loose} data-community-directory data-has-groups={(!directory.isLoading && groups.length > 0) || undefined} className="space-y-2">
           <div data-scene-pane className="px-1">
             <CleanWords<GroupSort>
               layoutId="community-groups-sort"
@@ -298,7 +302,7 @@ export default function CommunitiesPage() {
       ) : (
         <div className="space-y-2">
           {isAuthenticated && filteredMine.length > 0 && (
-            <div data-community-directory className="space-y-2">
+            <div {...loose} data-community-directory className="space-y-2">
               {filteredMine.map(community => (
                 <CommunityCard
                   key={community.id}
@@ -313,7 +317,7 @@ export default function CommunitiesPage() {
           )}
 
           {filteredOthers.length > 0 ? (
-            <div data-community-directory className="space-y-2">
+            <div {...loose} data-community-directory className="space-y-2">
               {filteredOthers.map(community => (
                 <CommunityCard
                   key={community.id}

@@ -11,7 +11,6 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useEffect, useState } from 'react';
 import { useOpenedOnce } from '@/hooks/use-opened-once';
 import { Loader2 } from "lucide-react";
-import Trash2 from "@/components/ui/cut-icons/delete";
 
 import { Button } from '@/components/ui/button';
 import {
@@ -126,8 +125,7 @@ function DeletePostModalBody({
     <Drawer open={open} dismissible={!isDeleting} onOpenChange={onOpenChange}>
       <DrawerContent column glass className="max-h-[80dvh]">
         <DrawerHeader>
-          <DrawerTitle className="flex items-center gap-2 text-white">
-            <Trash2 className="w-5 h-5 text-red-500" />{_copy("copy.e139251e4f5b", { defaultValue: "Delete post" })}</DrawerTitle>
+          <DrawerTitle className="flex items-center gap-2 text-white">{_copy("copy.e139251e4f5b", { defaultValue: "Delete post" })}</DrawerTitle>
           <DrawerDescription className="text-zinc-400">{moderator
             ? _copy('modDelete.postBody', { defaultValue: "This removes someone else's post for everyone, and they are told about it. You can bring it back from the admin panel." })
             : _copy("copy.b3661ad568df", { defaultValue: "This action cannot be undone. Your post will be permanently removed." })}</DrawerDescription>

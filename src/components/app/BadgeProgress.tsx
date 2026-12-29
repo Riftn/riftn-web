@@ -111,16 +111,9 @@ export function BadgeProgress({ balance, username, lock, variant = 'full', class
           </div>
         </div>
 
-        <div className="text-right shrink-0">
-          {standing.nextTier ? (
-            <>
-              <div className="text-xs text-white/55">{_copy("copy.1ff57a29d7c9", { defaultValue: "Next" })}</div>
-              <div className="text-xs sm:text-sm font-medium text-white/80">{tierLabel(standing.nextTier)}</div>
-            </>
-          ) : (
-            <div className="text-xs text-white/55">{_copy("copy.b10700f112ad", { defaultValue: "Top tier" })}</div>
-          )}
-        </div>
+        {!standing.nextTier && (
+          <div className="shrink-0 text-xs text-white/55">{_copy("copy.b10700f112ad", { defaultValue: "Top tier" })}</div>
+        )}
       </div>
 
       {/* The bar. Fills across the current tier, not across the whole ladder —
@@ -152,23 +145,19 @@ export function BadgeProgress({ balance, username, lock, variant = 'full', class
         </motion.div>
       </div>
 
-      <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
-        <span className="tabular-nums text-white/40">{percent}%</span>
-        <span className="text-white/60 truncate">
-          {standing.nextTier
-            ? (
-              <>
-                <Trans
-                  i18nKey="copy.6ed656c2254e"
-                  defaults="<amount></amount> to {{value1}}"
-                  values={{ value1: tierLabel(standing.nextTier) }}
-                  components={{ amount: <DhbAmount amount={formatDhb(standing.remaining)} /> }}
-                />
-              </>
-            )
-            : _copy("copy.a6be2efe5bce", { defaultValue: "Every tier unlocked" })}
-        </span>
-      </div>
+      {standing.nextTier && (
+        <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
+          <span className="tabular-nums text-white/40">{percent}%</span>
+          <span className="text-white/60 truncate">
+            <Trans
+              i18nKey="copy.6ed656c2254e"
+              defaults="<amount></amount> to {{value1}}"
+              values={{ value1: tierLabel(standing.nextTier) }}
+              components={{ amount: <DhbAmount amount={formatDhb(standing.remaining)} /> }}
+            />
+          </span>
+        </div>
+      )}
 
       {variant === 'full' && (
         <BadgeLadderRail ladder={ladder} index={standing.index} reduceMotion={!!reduceMotion} price={price} />

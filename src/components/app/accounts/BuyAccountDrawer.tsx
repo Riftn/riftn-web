@@ -50,6 +50,7 @@ import { usePayChain } from '@/hooks/use-pay-chain';
 import { SUPPORTED_CHAINS } from '@/components/app/ChainSelector';
 import { accountSince, compactCount } from './AccountCard';
 import type { AccountListing, AccountQuote, ReceiveCheck } from '@/lib/api/dehub/account-market';
+import { errorLine } from '@/lib/error-line';
 
 interface Props {
   listing: AccountListing | null;
@@ -99,7 +100,7 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
         // is actually needed.
         setDeliverToSelf(q.selfReceivable);
       })
-      .catch((err: Error) => { if (!cancelled) setQuoteError(err.message); });
+      .catch((err: Error) => { if (!cancelled) setQuoteError(errorLine(err)); });
     return () => { cancelled = true; };
     // getQuote is a fresh mutation object each render; keying on the listing is
     // what stops this re-firing forever.
@@ -118,7 +119,7 @@ export function BuyAccountDrawer({ listing, open, onClose }: Props) {
       .mutateAsync({ listingId: quote.listingId, receiveAddress: debouncedAddress })
       .then(result => { if (!cancelled) setCheck(result); })
       .catch((err: Error) => {
-        if (!cancelled) setCheck({ receiveAddress: debouncedAddress, ok: false, problem: err.message });
+        if (!cancelled) setCheck({ receiveAddress: debouncedAddress, ok: false, problem: errorLine(err) });
       });
     return () => { cancelled = true; };
     // checkReceive is a fresh mutation object each render.

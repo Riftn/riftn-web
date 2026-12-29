@@ -55,6 +55,7 @@ import { DeHubPageLoader } from '@/components/app/DeHubLoader';
 import { useAuth, useLoginSheet } from '@/contexts/AuthContext';
 import { requestSessionWalletConnect } from '@/lib/wallet-reconnect';
 import { createLogger } from '@/lib/logger';
+import { errorLine } from '@/lib/error-line';
 
 const biometricLogger = createLogger('WalletBiometrics');
 
@@ -268,7 +269,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
       }
       await onComplete(derived.ethPrivateKey);
     } catch (err) {
-      setError(err instanceof Error ? err.message : _copy("copy.0f95141495c2", { defaultValue: "Couldn't unlock wallet" }));
+      setError(errorLine(err, _copy("copy.0f95141495c2", { defaultValue: "Couldn't unlock wallet" })));
     } finally {
       setBusy(false);
     }
@@ -319,7 +320,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
       await saveWallet(userId, current.ethAddress, encrypted);
       toast.success(_copy("copy.22f7e9ec9eec", { defaultValue: "Password backup saved. Your wallet now opens on any device" }));
     } catch (err) {
-      reject(err instanceof Error ? err.message : _copy("copy.40e6805e54a0", { defaultValue: "Could not save the password backup" }));
+      reject(errorLine(err, _copy("copy.40e6805e54a0", { defaultValue: "Could not save the password backup" })));
       return;
     }
 
@@ -330,7 +331,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
     try {
       await onComplete(privKey);
     } catch (err) {
-      setError(err instanceof Error ? err.message : _copy("copy.648b8b9af1fd", { defaultValue: "Couldn't sign in" }));
+      setError(errorLine(err, _copy("copy.648b8b9af1fd", { defaultValue: "Couldn't sign in" })));
     } finally {
       setBusy(false);
     }
@@ -351,7 +352,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
     try {
       await onComplete(privKey);
     } catch (err) {
-      setError(err instanceof Error ? err.message : _copy("copy.648b8b9af1fd", { defaultValue: "Couldn't sign in" }));
+      setError(errorLine(err, _copy("copy.648b8b9af1fd", { defaultValue: "Couldn't sign in" })));
     } finally {
       setBusy(false);
     }
@@ -390,7 +391,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
       setPassword('');
       setNewConfirm('');
     } catch (err) {
-      reject(err instanceof Error ? err.message : _copy("copy.9c8c9e004293", { defaultValue: "Could not set up a new wallet" }));
+      reject(errorLine(err, _copy("copy.9c8c9e004293", { defaultValue: "Could not set up a new wallet" })));
       return;
     }
     setBusy(false);
@@ -436,7 +437,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
     try {
       await onComplete(pendingPrivKey);
     } catch (err) {
-      setError(err instanceof Error ? err.message : _copy("copy.648b8b9af1fd", { defaultValue: "Couldn't sign in" }));
+      setError(errorLine(err, _copy("copy.648b8b9af1fd", { defaultValue: "Couldn't sign in" })));
     } finally {
       setBusy(false);
     }
@@ -492,7 +493,7 @@ export function WalletUnlockStep({ userId, onComplete, onLogout }: WalletUnlockS
       setNewRecoveryCode(freshCode);
       setPhase('recover-new-code');
     } catch (err) {
-      setError(err instanceof Error ? err.message : _copy("copy.f8ec24c56456", { defaultValue: "Recovery failed" }));
+      setError(errorLine(err, _copy("copy.f8ec24c56456", { defaultValue: "Recovery failed" })));
     } finally {
       setBusy(false);
     }

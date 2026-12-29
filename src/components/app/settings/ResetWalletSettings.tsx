@@ -28,6 +28,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { getEmailLinkStatus } from '@/lib/api/dehub';
 import { assessPassword, MIN_PASSWORD_LENGTH } from '@/lib/wallet-core/passwordStrength';
 import { TWO_FACTOR_REQUIRED_CODE } from '@/lib/two-factor-login';
+import { errorLine } from '@/lib/error-line';
 
 const inputClass = 'h-12 text-white placeholder:text-white/40';
 
@@ -98,7 +99,7 @@ export function ResetWalletDrawer({ open, onOpenChange, preview }: {
       } else if (err?.code === 'RESET_NEEDS_LOGIN') {
         setReadiness('signed-in-with-wallet');
       } else {
-        setError(err instanceof Error && err.message ? err.message : t('resetWallet.failed', 'Could not reset your wallet. Nothing was moved. Try again.'));
+        setError(errorLine(err, t('resetWallet.failed', 'Could not reset your wallet. Nothing was moved. Try again.')));
       }
     } finally {
       setBusy(false);

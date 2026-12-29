@@ -35,6 +35,7 @@ import {
 import { PasswordStrengthMeter } from '@/components/app/wallet-setup/PasswordStrengthMeter';
 import { SettingsRow } from '@/components/app/settings/SettingsRow';
 import { shortDay } from '@/lib/short-date';
+import { errorLine } from '@/lib/error-line';
 
 const inputClass = 'h-12 text-white placeholder:text-white/40';
 
@@ -74,7 +75,7 @@ function EnrollDialog({
       close(false);
     } catch (err) {
       if (err instanceof PasskeyCancelledError) return;
-      setError(err instanceof Error ? err.message : _copy("copy.8e9a4bd17e64", { defaultValue: "Could not turn on biometric unlock" }));
+      setError(errorLine(err, _copy("copy.8e9a4bd17e64", { defaultValue: "Could not turn on biometric unlock" })));
     } finally {
       setBusy(false);
     }
@@ -184,7 +185,7 @@ function AddPasswordBackupDialog({
       close(false);
     } catch (err) {
       if (err instanceof PasskeyCancelledError) return;
-      setError(err instanceof Error ? err.message : _copy("copy.1f9f7e2a2cfd", { defaultValue: "Could not add a password backup" }));
+      setError(errorLine(err, _copy("copy.1f9f7e2a2cfd", { defaultValue: "Could not add a password backup" })));
     } finally {
       setBusy(false);
     }

@@ -6,7 +6,6 @@ import { Loader2 } from "lucide-react";
 import UserPlus from "@/components/ui/cut-icons/add-account";
 import ShieldCheck from "@/components/ui/cut-icons/security";
 
-import Settings from "@/components/ui/cut-icons/settings";
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -84,8 +83,7 @@ export function RoomSettingsModal({ open, onOpenChange, room, onUpdated }: RoomS
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="bg-black/60 backdrop-blur-[24px] border border-white/10 shadow-2xl text-white max-w-sm">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-white">
-            <Settings className="w-5 h-5" />{_copy("copy.1a428649f489", { defaultValue: "Room settings" })}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2 text-white">{_copy("copy.1a428649f489", { defaultValue: "Room settings" })}</DialogTitle>
           <DialogDescription className="sr-only">{_copy("copy.95ba8630cdbe", { defaultValue: "Manage room details and moderators" })}</DialogDescription>
         </DialogHeader>
 

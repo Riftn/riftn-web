@@ -1,13 +1,11 @@
 /**
- * Radio Genre Filter Component
- * ============================
- * Horizontal scrollable genre pill buttons with right fade.
- * 
+ * Radio genres: the same row of words as the other Music tabs' orders.
+ *
  * @module components/app/radio/RadioGenreFilter
  */
-
+import { useTranslation } from 'react-i18next';
 import { RADIO_GENRES, type RadioGenreId } from '@/lib/api/radio-browser';
-import { GlassFilterRow } from '@/components/app/feeds/GlassFilterRow';
+import { FadeRow } from '@/components/ui/fade-row';
 
 interface RadioGenreFilterProps {
   activeGenre: RadioGenreId;
@@ -15,14 +13,12 @@ interface RadioGenreFilterProps {
 }
 
 export function RadioGenreFilter({ activeGenre, onGenreChange }: RadioGenreFilterProps) {
+  const { t } = useTranslation();
   return (
-    <div className="relative z-10 mb-3">
-      <GlassFilterRow
-        items={RADIO_GENRES.map((g) => ({ key: g.id, label: g.label }))}
-        activeKey={activeGenre}
-        onSelect={(key) => onGenreChange(key as RadioGenreId)}
-        buttonClassName="px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm"
-      />
-    </div>
+    <FadeRow data-audio-chart-sort role="group" aria-label={t('books.genres')}>
+      {RADIO_GENRES.map(genre => (
+        <button key={genre.id} type="button" aria-pressed={genre.id === activeGenre} onClick={() => onGenreChange(genre.id)}>{genre.label}</button>
+      ))}
+    </FadeRow>
   );
 }

@@ -35,6 +35,7 @@ import { PasswordStrengthMeter } from './PasswordStrengthMeter';
 import { SeedPhraseBackup } from './SeedPhraseBackup';
 import { markBackedUp } from '@/lib/wallet-core/backup-status';
 import { createLogger } from '@/lib/logger';
+import { errorLine } from '@/lib/error-line';
 
 const signupLog = createLogger('WalletCreateStep');
 
@@ -186,7 +187,7 @@ export function WalletCreateStep({ userId, onComplete, securing = false }: Walle
       await onComplete(pendingBackup.privKey);
     } catch (err) {
       signupLog.trace?.('wallet-signin-error', { reason: err instanceof Error ? err.message : String(err) });
-      setError(err instanceof Error ? err.message : _copy("copy.c2fb518cd172", { defaultValue: "Could not secure your account" }));
+      setError(errorLine(err, _copy("copy.c2fb518cd172", { defaultValue: "Could not secure your account" })));
     } finally {
       setBusy(false);
     }
@@ -205,7 +206,7 @@ export function WalletCreateStep({ userId, onComplete, securing = false }: Walle
       await onComplete(derived.ethPrivateKey);
     } catch (err) {
       signupLog.trace?.('wallet-setup-error', { reason: err instanceof Error ? err.message : String(err) });
-      setError(err instanceof Error ? err.message : _copy("copy.c2fb518cd172", { defaultValue: "Could not secure your account" }));
+      setError(errorLine(err, _copy("copy.c2fb518cd172", { defaultValue: "Could not secure your account" })));
     } finally {
       setBusy(false);
     }
@@ -259,7 +260,7 @@ export function WalletCreateStep({ userId, onComplete, securing = false }: Walle
         setError(_copy("copy.972b469ab8ea", { defaultValue: "{{value1}} Set a password instead.", value1: err.message }));
         return;
       }
-      setError(err instanceof Error ? err.message : _copy("copy.c2fb518cd172", { defaultValue: "Could not secure your account" }));
+      setError(errorLine(err, _copy("copy.c2fb518cd172", { defaultValue: "Could not secure your account" })));
     } finally {
       setBusy(false);
     }

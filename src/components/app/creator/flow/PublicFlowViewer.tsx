@@ -17,6 +17,7 @@ import { useCreatorFlowStore } from '@/store/creatorFlowStore';
 import { cn } from '@/lib/utils';
 import { FlowActionsContext } from './FlowActionsContext';
 import { edgeTypes, nodeTypes } from './registry';
+import { errorLine } from '@/lib/error-line';
 import './flow.css';
 
 interface Props {
@@ -45,7 +46,7 @@ export default function PublicFlowViewer({ id, onLoaded }: Props) {
         onLoaded?.(f);
       })
       .catch((e) => {
-        if (!cancelled) setError(e instanceof Error ? e.message : t('creatorFlow.notFound'));
+        if (!cancelled) setError(errorLine(e, t('creatorFlow.notFound')));
       });
     return () => {
       cancelled = true;

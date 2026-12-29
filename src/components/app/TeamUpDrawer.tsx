@@ -37,6 +37,7 @@ import { DhbAmount } from '@/components/app/DhbAmount';
 import { personName, personHandle } from '@/lib/person-name';
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { AppState } from '@/components/app/AppState';
+import { errorLine } from '@/lib/error-line';
 
 const compactNumber = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
 // Pooled totals decide the team badge, so show the exact whole amount, never rounded up.
@@ -62,7 +63,7 @@ function initials(account: Named) {
 }
 
 function errorMessage(error: unknown, fallback: string) {
-  return error instanceof Error && error.message ? error.message : fallback;
+  return errorLine(error, fallback);
 }
 
 function PrivateBadge({ label }: { label: string }) {

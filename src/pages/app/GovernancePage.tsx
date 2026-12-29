@@ -640,6 +640,9 @@ function VoteWeightTiers({ open }: { open: boolean }) {
 // ──────────────────────────────────────────────────
 // Main Page
 // ──────────────────────────────────────────────────
+/** From this many open proposals on, search and sort stand above them. */
+const LONG_LIST = 4;
+
 export default function GovernancePage() {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
@@ -766,8 +769,9 @@ export default function GovernancePage() {
       >
         {!phonePill && isAuthenticated && <VoteWeightTiers open={showTiers} />}
 
-        {/* Search, with the sort on its right */}
-        <div className="flex items-center gap-2">
+        {/* Search, with the sort on its right. Both only read the open
+            proposals, and a list you can see whole needs neither. */}
+        {activeTab === 'proposals' && (proposals.length >= LONG_LIST || !!searchInput) && <div className="flex items-center gap-2">
           <div className="relative min-w-0 flex-1">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
             <Input
@@ -779,7 +783,7 @@ export default function GovernancePage() {
             />
           </div>
           <PageTabs size="sm" className="shrink-0" value={sort} onChange={setSort} tabs={SORTS} />
-        </div>
+        </div>}
       </PageIsland>
 
       {/* Content */}

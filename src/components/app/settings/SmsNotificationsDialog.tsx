@@ -20,7 +20,6 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Loader2 } from "lucide-react";
-import MessageSquare from "@/components/ui/cut-icons/messages";
 
 import { toast } from 'sonner';
 
@@ -167,7 +166,6 @@ export function SmsNotificationsDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <MessageSquare className="h-5 w-5" />
             {t('settings.smsNotifications')}
           </DialogTitle>
           <DialogDescription className="sr-only">{t('settings.smsNotificationsDesc')}</DialogDescription>

@@ -1,8 +1,7 @@
 /**
  * Radio Station Card Component
  * ============================
- * Displays individual radio station with play controls.
- * Glass-morphism style matching app aesthetic.
+ * One radio station: a glass card on Home's shelf, a plain row in the Radio list.
  * 
  * @module components/app/radio/RadioStationCard
  */
@@ -26,9 +25,11 @@ export { getCustomLogo };
 
 interface RadioStationCardProps {
   station: RadioStation;
+  /** One of a list: a plain row, not a card of its own. */
+  row?: boolean;
 }
 
-export function RadioStationCard({ station }: RadioStationCardProps) {
+export function RadioStationCard({ station, row }: RadioStationCardProps) {
   const { currentStation, isPlaying, isLoading, play, togglePlayPause } = useRadioPlayer();
   
   const isCurrentStation = currentStation?.stationuuid === station.stationuuid;
@@ -63,7 +64,10 @@ export function RadioStationCard({ station }: RadioStationCardProps) {
         }
       }}
       data-station-row
-      className={cn(
+      className={row ? cn(
+        'flex min-h-[64px] w-full cursor-pointer items-center gap-3 rounded-xl py-2.5 text-left transition-colors [@media(hover:hover)]:hover:bg-white/[0.06]',
+        isCurrentStation && 'bg-white/[0.08]'
+      ) : cn(
         'w-full bg-white/5 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/10',
         'rounded-2xl p-3 sm:p-4 flex gap-3 sm:gap-4 items-center',
         'hover:bg-white/10 transition-all duration-200 cursor-pointer text-left',
@@ -71,7 +75,7 @@ export function RadioStationCard({ station }: RadioStationCardProps) {
       )}
     >
       {/* Station Logo */}
-      <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-xl overflow-hidden flex-shrink-0 bg-zinc-800">
+      <div className={cn('relative overflow-hidden flex-shrink-0 bg-zinc-800', row ? 'size-11 rounded-lg' : 'w-14 h-14 sm:w-16 sm:h-16 rounded-xl')}>
         {logoSrc ? (
           <img
             src={logoSrc}
@@ -106,31 +110,31 @@ export function RadioStationCard({ station }: RadioStationCardProps) {
       
       {/* Station Info */}
       <div className="flex-1 min-w-0">
-        <h3 className="font-semibold text-white truncate text-sm sm:text-base">
+        <h3 className={cn('font-semibold text-white truncate text-sm', !row && 'sm:text-base')}>
           {station.name}
         </h3>
         <div className="flex items-center gap-1.5 mt-0.5 text-slate-50">
-          <span className="text-base flex-shrink-0">{countryFlag}</span>
+          <span className={cn('flex-shrink-0', row ? 'text-sm' : 'text-base')}>{countryFlag}</span>
           {tags.length > 0 && (
-            <span className="text-zinc-400 text-xs sm:text-sm truncate flex-1 min-w-0">
+            <span className={cn('text-zinc-400 text-xs truncate flex-1 min-w-0', !row && 'sm:text-sm')}>
               {tags.join(', ')}
             </span>
           )}
         </div>
-        {bitrate && (
+        {bitrate && !row && (
           <div className="flex items-center gap-1.5 mt-1 text-zinc-500 text-xs">
             <span>{bitrate}</span>
           </div>
         )}
       </div>
       
-      <RadioFavoriteButton station={station} className="-mr-1 sm:mr-0" />
+      <RadioFavoriteButton station={station} className={row ? '-mr-3' : '-mr-1 sm:mr-0'} />
 
       {/* Play/Pause Button */}
       <div className={cn(
-        'w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center flex-shrink-0',
-        'bg-white/10 backdrop-blur-sm transition-colors',
-        isCurrentStation ? 'bg-white/20' : 'hover:bg-white/20'
+        'rounded-full flex items-center justify-center flex-shrink-0',
+        row ? 'size-10' : 'w-10 h-10 sm:w-12 sm:h-12 bg-white/10 backdrop-blur-sm transition-colors',
+        !row && (isCurrentStation ? 'bg-white/20' : 'hover:bg-white/20')
       )}>
         {isThisLoading ? (
           <Loader2 className="w-5 h-5 sm:w-6 sm:h-6 text-white animate-spin" />

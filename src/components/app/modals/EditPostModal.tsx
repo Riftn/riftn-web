@@ -810,8 +810,7 @@ export function EditPostModal({
     <Drawer open={open} onOpenChange={(next) => { if (!isReplacing && !isSubmitting) onOpenChange(next); }}>
       <DrawerContent column glass className="max-h-[90dvh]">
         <DrawerHeader>
-          <DrawerTitle className="flex items-center gap-2 text-white">
-            <Pencil className="w-5 h-5" />{_copy("copy.cc54b50c5162", { defaultValue: "Edit post" })}</DrawerTitle>
+          <DrawerTitle className="flex items-center gap-2 text-white">{_copy("copy.cc54b50c5162", { defaultValue: "Edit post" })}</DrawerTitle>
         </DrawerHeader>
 
         {/* Sized by the drawer (flex + min-h-0), not by its own cap: the old

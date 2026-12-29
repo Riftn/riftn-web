@@ -25,7 +25,6 @@ import { useInfiniteQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LoadsAhead } from '@/components/app/LoadsAhead';
-import { PostLikeIcon } from '@/components/app/cards/PostLikeIcon';
 
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { SocialAvatarImage } from '@/components/app/cards/SocialAvatarImage';
@@ -96,7 +95,6 @@ export function CommentLikersDrawer({ open, onOpenChange, commentId, loadPage = 
       >
         <DrawerHeader className="px-4 pt-4 pb-3 shrink-0">
           <DrawerTitle className="text-white flex items-center gap-2">
-            <PostLikeIcon aria-hidden="true" className="w-4 h-4" />
             {t('postInfo.likes')}
             {totalCount > 0 && <span className="text-white/40 font-normal">· {formatCount(totalCount)}</span>}
           </DrawerTitle>

@@ -62,7 +62,6 @@ export function GiftSubsDrawer({ open, onOpenChange, creatorAddress, creatorName
       <DrawerContent column glass className="px-4 pb-8 max-h-[85dvh]">
         <DrawerHeader className="pl-0 mb-4">
           <DrawerTitle className="text-white flex items-center gap-2">
-            <Gift className="w-5 h-5" />
             {t('liveHype.gift.title')}
           </DrawerTitle>
         </DrawerHeader>

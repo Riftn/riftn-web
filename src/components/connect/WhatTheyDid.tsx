@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PageRowsLoading } from '@/components/app/page-kit/PageKit';
 import { useConnector, type Activity } from '@/lib/account-connector';
+import { errorLine } from '@/lib/error-line';
 
 /** The last things connected apps did on this account. */
 export default function WhatTheyDid({ preview }: { preview?: Activity[] }) {
@@ -12,7 +13,7 @@ export default function WhatTheyDid({ preview }: { preview?: Activity[] }) {
   useEffect(() => {
     if (preview) return;
     let active = true;
-    call('activity').then(data => { if (active) setActivity(data.activity); }, e => { if (active) setError(e instanceof Error ? e.message : t('accountConnect.failed')); });
+    call('activity').then(data => { if (active) setActivity(data.activity); }, e => { if (active) setError(errorLine(e, t('accountConnect.failed'))); });
     return () => { active = false; };
   }, [call, preview, t]);
   const when = (ms: number) => new Date(ms).toLocaleString(i18n.language.replace('_', '-'), { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });

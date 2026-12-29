@@ -26,6 +26,7 @@ import { cn } from '@/lib/utils';
 import { profilePath } from '@/lib/profile-path';
 import { gapLabel } from '@/features/post/lib/post-spacing';
 import { personName, personHandle } from '@/lib/person-name';
+import { errorLine } from '@/lib/error-line';
 
 type Choice = PostReaction | 'fitting';
 
@@ -169,7 +170,7 @@ export function AssistantActionCard({ actionId, initial }: { actionId: string; i
       settle(next);
       if (alive.current && next.status === 'running') poll.current = setTimeout(load, 1200);
     } catch (e: any) {
-      setError(e?.message || t('assistantCards.failed', { defaultValue: 'That did not work. Try again.' }));
+      setError(errorLine(e, t('assistantCards.failed', { defaultValue: 'That did not work. Try again.' })));
     } finally {
       setBusy(false);
     }

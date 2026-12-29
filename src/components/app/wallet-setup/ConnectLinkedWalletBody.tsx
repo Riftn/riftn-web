@@ -24,6 +24,7 @@ import { setWalletReconnectGuard } from '@/lib/wallet-reconnect';
 import { isUserRejection } from '@/lib/wallet-errors';
 import { isMobileDevice, isWalletInAppBrowser } from '@/lib/web3auth';
 import { LoginImportWalletStep } from '../login/LoginImportWalletStep';
+import { errorLine } from '@/lib/error-line';
 
 interface ConnectLinkedWalletBodyProps {
   /** The session's wallet — the only address a connection is kept for. */
@@ -127,7 +128,7 @@ function ConnectLinkedWalletBodyInner({ expectedAddress, onConnected }: ConnectL
         setActiveProvider(null);
         if (err?.name === 'ConnectorAlreadyConnectedError') return; // address effect has it
         if (isUserRejection(err)) return; // closing the popup is a "not now", not a failure
-        setError(err instanceof Error ? err.message : _copy("copy.964564355dd6", { defaultValue: "Could not connect. Try again." }));
+        setError(errorLine(err, _copy("copy.964564355dd6", { defaultValue: "Could not connect. Try again." })));
       } finally {
         setBusy(false);
       }

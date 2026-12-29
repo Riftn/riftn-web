@@ -60,7 +60,6 @@ export function CloseFriendsSetting() {
         <DrawerContent column glass className="max-h-[90vh] max-h-[90dvh]">
           <DrawerHeader>
             <DrawerTitle className="flex items-center gap-2">
-              <Star className="size-4" />
               {t('stories.closeFriends', { defaultValue: 'Close friends' })}
             </DrawerTitle>
           </DrawerHeader>
