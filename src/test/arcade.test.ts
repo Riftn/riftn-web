@@ -11,6 +11,7 @@
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { racePosters } from '@/build/arcade-posters.mjs';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { ARCADE_GAMES, ARCADE_SANDBOX, OWN_SITE_SANDBOX, getArcadeGame } from '@/config/arcade-games';
 import worker from '../../CLOUDFLARE_WORKER_SEO.js';
@@ -195,8 +196,17 @@ describe('arcade registry', () => {
 });
 
 describe('arcade assets', () => {
-  it('ships the card art each game points at', () => {
+  it('ships the card art each game points at', async () => {
+    const covers = await racePosters(repo('public', 'arcade', 'smashed-action.png'));
     for (const game of ARCADE_GAMES) {
+      if (game.slug === 'smashed') {
+        expect(game.art).toBe('/arcade/smashed-race.webp');
+        const cover = covers.get(game.art);
+        expect(cover?.toString('ascii', 8, 12)).toBe('WEBP');
+        expect(cover?.length).toBeGreaterThan(2_000);
+        expect(cover).toBe(covers.get('/arcade/smashed.webp'));
+        continue;
+      }
       // `art` is a site-absolute URL; resolve() would treat the leading slash
       // as the filesystem root and quietly drop the public/ prefix.
       const file = repo('public', game.art.replace(/^\//, ''));
