@@ -4,6 +4,12 @@
     "posts": "Ana sayfadaki gönderiler",
     "uploads": "Yüklemeler ve tekrarlar",
     "left": "{{total}} içinden {{left}} kaldı",
+    "homeUsed": "Bugün Ana Sayfa için gönderi hakkın kalmadı. Bu gönderi profiline ve takipçilerine gider.",
+    "homeLow_one": "Bugün Ana Sayfa için {{count}} gönderi kaldı",
+    "homeLow_other": "Bugün Ana Sayfa için {{count}} gönderi kaldı",
+    "replaySoon": "Tekrar {{count}} dk içinde dolacak",
+    "replayFull": "Tekrar doldu",
+    "replayFullToast": "Tekrar kaydın doldu. Yayının sürüyor.",
     "resets": "{{time}} sonra yenilenir"
   },
   "ageCheck": {
@@ -12771,6 +12777,12 @@
     "listOptions": "{{name}} seçenekleri",
     "allLists": "Tüm listeler",
     "noFiltered": "Burada kimse yok",
+    "inactive": "Aktif olmayanlar",
+    "noInactive": "Takip ettiğin herkes son 90 günde paylaşım yaptı.",
+    "unfollowMany_one": "{{n}} kişiyi takipten çıkarsın mı?",
+    "unfollowMany_other": "{{n}} kişiyi takipten çıkarsın mı?",
+    "unfollowedMany_one": "{{count}} kişi takipten çıkarıldı",
+    "unfollowedMany_other": "{{count}} kişi takipten çıkarıldı",
     "noNotFollowingBack": "Takip ettiğin herkes seni geri takip ediyor.",
     "noNotFollowedBack": "Seni takip eden herkesi geri takip ediyorsun.",
     "noFriends": "Henüz arkadaş yok"

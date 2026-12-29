@@ -24,7 +24,7 @@ export interface PeopleView {
   tab: PeopleTab;
   sort: NetworkSort;
   search: string;
-  filter?: 'notFollowingBack' | 'notFollowedBack';
+  filter?: 'notFollowingBack' | 'notFollowedBack' | 'inactive';
 }
 
 export interface UserListItem {
@@ -43,6 +43,7 @@ export interface UserListItem {
   badgeLock?: BadgeLock | null;
   followedAt?: string;
   joinedAt?: string;
+  lastPostAt?: string | null;
 }
 
 interface PeoplePage {
@@ -89,6 +90,7 @@ export function mapFollowListItem(item: FollowListItem): UserListItem {
     badgeLock: item.hideBadgeAndBalance ? null : item.badgeLock,
     followedAt: item.followedAt,
     joinedAt: item.createdAt,
+    lastPostAt: item.lastPostAt,
   };
 }
 
@@ -151,6 +153,18 @@ export function useNetworkPeople(viewer: string | null | undefined, profile: str
     isLoadingMore: query.isFetchingNextPage,
     loadMore,
   };
+}
+
+/** Everyone behind a view, not only the pages scrolled to so far. */
+export async function readWholeView(profile: string, view: PeopleView): Promise<string[]> {
+  const found = new Set<string>();
+  for (let page = 1; ; page += 1) {
+    const { items, pagination } = await getFollowList(profile, view.tab, {
+      page, limit: 100, ...SORT_API[view.sort], ...(view.search ? { search: view.search } : {}), ...(view.filter ? { filter: view.filter } : {}),
+    });
+    items.forEach(item => found.add(lower(item.address)));
+    if (!items.length || !pagination?.hasMore) return [...found];
+  }
 }
 
 /** Reads the first page of tabs nobody has opened yet, so the first look is instant too. */

@@ -1,3 +1,4 @@
+import { ReplayRoomPill } from '@/components/app/allowance/AllowanceWarnings';
 import { LiveDot } from '@/components/app/live/LiveDot';
 import { LiveWatchPanelContext } from '@/components/app/live/live-viewer-actions';
 import { externalPlaylist, checkPlaylist } from '@/lib/external-playlist';
@@ -315,6 +316,9 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
   const [streamData, setStreamData] = useState<{ tokenId: string; streamKey: string; ingestUrl: string; playbackUrl: string; streamId: string; hlsUrl?: string; playbackId?: string; provider?: string } | null>(null);
   const [copiedField, setCopiedField] = useState<string | null>(null);
   const [encoderOnAir, setEncoderOnAir] = useState(false);
+  const [encoderSince, setEncoderSince] = useState<number | null>(null);
+  useEffect(() => { if (encoderOnAir) setEncoderSince(old => old ?? Date.now()); }, [encoderOnAir]);
+  useEffect(() => { if (step !== 'ready') setEncoderSince(null); }, [step]);
   // An encoder left on "auto" sends a keyframe only every 8 seconds or so,
   // and a viewer cannot start watching until the next one arrives.
   const encoderSettingsTip = t('goLive.encoderSettingsTip', {
@@ -1847,6 +1851,8 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                     streamId={streamData.streamId}
                     tokenId={String(streamData.tokenId)}
                     startedAt={initialStream?.resume?.startedAt}
+                    // A live picked up again no longer says whether it was minted.
+                    keepsWhole={effectiveShouldMint || !!initialStream}
                     onEnd={handleEndStream}
                     onLive={handleOnAir}
                     // Every self-hosted route failed before any media: the
@@ -1873,6 +1879,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
                       <EncoderPicture key={streamData.streamId} streamId={streamData.streamId} hlsUrl={streamData.hlsUrl} onAirChange={setEncoderOnAir} />
                     </Suspense>
                   )}
+                  <ReplayRoomPill since={encoderSince} whole={effectiveShouldMint || !!initialStream} className="block text-[13px] text-zinc-300" />
                   {streamData.provider === 'mediamtx' && <SlowKeyframeNotice streamId={streamData.streamId} />}
                   {isPrivateLive && streamData.streamId && <EncoderPrivateList streamId={streamData.streamId} />}
 
