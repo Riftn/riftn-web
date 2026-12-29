@@ -89,13 +89,15 @@ export function backdrop(renderer: THREE.WebGLRenderer, keep: Keep, small: boole
   });
   const trunk = (mesh: THREE.InstancedMesh, { x, z, s }: Tree, at: number) => mesh.setMatrixAt(at, frame.makeScale(s, s, s).setPosition(x, 0, z));
   const distant = canopy(keep);
-  const close = lightMode ? distant : foliage(keep, small ? 140 : 220, false, [.84, 1]);
+  // Keep individual leaves along the walk. The crowns above the wall can
+  // share the painted branches even on a large display.
+  const hedge = lightMode ? distant : foliage(keep, small ? 140 : 220, false, [.84, 1]);
   const wood = keep(new THREE.CylinderGeometry(0.2, 0.4, 6, 7).translate(0, 3, 0)), bark = keep(new THREE.MeshBasicMaterial({ color: 0x1a100e }));
-  plant(near, 3, close.shape, close.look, !small, crown);
+  plant(near, 3, distant.shape, distant.look, !small, crown);
   plant(near, 1, wood, bark, true, trunk);
   plant(far, 3, distant.shape, distant.look, false, crown);
   plant(far, 1, wood, bark, false, trunk);
-  plant(hedges, 1, close.shape, close.look, !small, (mesh, { x, z, turn }, at) => {
+  plant(hedges, 1, hedge.shape, hedge.look, !small, (mesh, { x, z, turn }, at) => {
     mesh.setMatrixAt(at, frame.makeRotationY(turn).scale(size.set(1.6, 1.5, 1.1)).setPosition(x, 1.15, z));
     mesh.setColorAt(at, shade.setRGB(0.85, 0.85, 0.8));
   });

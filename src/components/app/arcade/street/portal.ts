@@ -179,7 +179,12 @@ const HOME_FILM = /* glsl */`
     float air = smoothstep(-.86, 0., d) * smoothstep(.23, .86, cloud.r * .5 + veil * .5);
     float light = .85 + wake * .4 + dive * 1.3;
     vec3 mist = mix(vec3(.25, .12, .78), tint, cloud.g);
-    vec3 color = sky + mist * (.27 * air + glow * (.42 + air)) * light;
+    // A soft current rises along the arch even in a quiet patch of cloud.
+    // Fade it out before it reaches the centre of the opening.
+    float flow = p.y * 6. - time * 2.2 + p.x * 2.8 + veil * 2.;
+    float ripple = .5 + .32 * sin(flow) + .18 * sin(flow * 1.7 + cloud.g);
+    float edgeLight = smoothstep(-.72, -.27, d) * (.04 + .14 * ripple);
+    vec3 color = sky + mist * (.27 * air + glow * (.42 + air) + edgeLight) * light;
     color += mix(tint, vec3(1.), .8) * (1.3 * core + dive * dive);
     gl_FragColor = vec4(mix(vec3(.003, .004, .009), color, haze(far)), 1. - smoothstep(.025, .11, d));
     #include <colorspace_fragment>
