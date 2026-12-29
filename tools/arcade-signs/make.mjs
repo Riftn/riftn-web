@@ -79,18 +79,15 @@ const SIGNS = {
     s.lit(name, { top: '#fff4dc', foot: '#ffa64a', deep: 14 });
     return s;
   },
-  /** The bent number plate from the game's own logo, bullet holes and all. */
-  smashed() {
-    const s = new Sign(), bend = map(mid(word('big-shoulders-display', 'SMASHED', 156, { track: 9 }), 30), (x, y) => [x, y - Math.max(0, x - 120) ** 2 / 2600 + Math.sin(x / 46) * 2]), b = box(bend);
-    const edge = (y, by) => { const pts = []; for (let x = b.l - 96; x <= b.r + 26; x += 14) pts.push([x, y - Math.max(0, x - 120) ** 2 / 2600 + Math.sin(x / 46) * by]); return pts; };
-    const plate = [[...edge(-162, 3), ...edge(14, 4).reverse()]], x = b.l - 58;
-    const band = meet(plate, rect(x - 60, -190, 84, 230)), holes = join(disc(b.l - 14, -142, 6), disc(b.r + 12, -44, 6));
-    const rocket = [curve([x - 14, -58], [[x - 14, -100], [x - 6, -122], [x, -132]], [[x + 6, -122], [x + 14, -100], [x + 14, -58]])], fins = [[[x - 14, -78], [x - 27, -46], [x - 14, -54]], [[x + 14, -78], [x + 27, -46], [x + 14, -54]]];
-    s.metal(join(grow(plate, 9), rect(-120, -10, 240, 30)), { top: '#1b1d21', foot: '#0c0d0f' });
-    s.lit(cut(plate, bend, holes, band), { z: 10, deep: 8, top: '#fffdf2', foot: '#dfe3e6', lamp: 0.8 }).lit(cut(band, rocket, fins), { z: 10, deep: 9, top: '#ff4a3a', foot: '#c4101a' }).lit(join(rocket, fins), { z: 12, deep: 9, top: '#ffffff' });
-    s.lit([[[x - 9, -44], [x, -14], [x + 9, -44]]], { z: 14, top: '#ffd34a', foot: '#ff8a0f', stir: 3 });
-    s.metal(bend, { z: 14, deep: 9, top: '#17181b', foot: '#050506' });
-    return s;
+  /** The game's own logo as it is, bent plate, bullet holes and all. The outline is traced from the same file. */
+  async smashed() {
+    const answer = await fetch('https://smashed-game.pages.dev/art/logo.webp');
+    if (!answer.ok) throw new Error(`The Smashed logo answered ${answer.status}`);
+    const logo = `data:image/webp;base64,${Buffer.from(await answer.arrayBuffer()).toString('base64')}`;
+    const plate = scale(outline('M1199 11L1197 6L1191 2L1182 0L1174 0L1124 10L1086 16L1080 18L1075 18L1038 25L1032 25L1025 27L998 30L997 31L956 35L955 36L946 36L945 37L934 37L933 38L875 39L874 40L850 40L849 39L802 40L795 38L787 38L786 37L771 36L755 33L746 33L745 32L665 32L664 31L662 32L661 31L660 32L626 32L625 33L579 33L578 32L493 30L492 29L472 29L471 28L455 28L454 27L394 25L393 24L370 24L369 23L342 23L341 22L239 20L238 19L197 19L196 18L35 16L28 18L23 21L18 26L14 35L12 207L11 208L11 220L10 221L9 236L0 284L1 288L6 296L13 300L21 302L137 300L138 299L843 299L844 298L920 298L921 299L943 299L944 298L957 298L958 299L959 298L964 299L965 298L970 298L971 299L972 298L1011 298L1016 299L1018 298L1019 299L1020 298L1098 298L1107 293L1111 288L1113 283L1112 256L1111 255L1112 212L1113 211L1113 204L1114 203L1114 197L1118 176L1126 149L1137 122L1148 99L1175 53L1195 24L1198 18ZM452 241L455 241L462 247L460 252L461 254L458 257L449 257L445 250L445 247L448 244L450 244ZM933 217L942 223L941 233L940 234L938 233L934 234L929 229L927 225L927 222ZM205 62L210 66L212 66L214 69L212 77L208 80L207 79L200 79L198 77L198 74L196 70L197 67ZM613 62L618 58L623 58L627 60L629 63L627 68L618 68Z'), 0.8), s = new Sign();
+    s.metal(join(grow(plate, 6), rect(330, 200, 240, 40)), { top: '#1b1d21', foot: '#0c0d0f' });
+    s.lit(plate, { z: 10, deep: 8, top: '#fffdf2', foot: '#dfe3e6', lamp: 0.8 });
+    return s.picture(logo, 0, 0, 960, 242.4);
   },
   /** Two slanted lines in white tubes over a red bar, like the fight cards. */
   'last-chad-standing'() {
@@ -279,8 +276,7 @@ const [out = 'out', only] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 for (const [id, draw] of Object.entries(SIGNS)) {
   if (only && only !== id) continue;
-  const svg = draw().svg(id);
+  const svg = (await draw()).svg(id);
   writeFileSync(`${out}/${id}.svg`, svg);
   console.log(id, svg.match(/viewBox="[^"]+"/)[0], `${(svg.length / 1024).toFixed(0)} KB`);
 }
-void scale;
