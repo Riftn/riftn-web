@@ -1,0 +1,28 @@
+import { expect, it } from 'vitest';
+import { ARCADE_GAMES } from '@/config/arcade-games';
+import { ANY, findGames, GAME_FACTS, type Findable } from '@/config/arcade-finder';
+
+const game = (id: string, title: string, creator: string, words = ''): Findable => ({ id, title, line: '', creator, words });
+const GAMES = [game('tide-crown', 'Tide Crown', 'Arnoud'), game('okey', 'Okey 101', 'Çağla', 'Online'), game('faultline', 'Faultline', 'Jesse')];
+const ids = (look: Partial<typeof ANY>) => findGames(GAMES, (one) => one, { ...ANY, ...look }).map(({ id }) => id);
+
+it('knows the kind of every game that is listed', () => {
+  expect(ARCADE_GAMES.filter((one) => !one.unlisted && !GAME_FACTS[one.slug]).map((one) => one.slug)).toEqual([]);
+  // A game with an online mode of its own says so.
+  for (const one of ARCADE_GAMES) if (one.online || one.onlineHref) expect(GAME_FACTS[one.slug].ways, one.slug).toContain('online');
+});
+
+it('finds by title, creator and kind, whatever the accents', () => {
+  expect(ids({ query: 'crown arn' })).toEqual(['tide-crown']);
+  expect(ids({ query: 'cagla' })).toEqual(['okey']);
+  expect(ids({ query: 'online' })).toEqual(['okey']);
+  expect(ids({ query: 'nothing' })).toEqual([]);
+});
+
+it('filters and orders', () => {
+  expect(ids({ way: 'multi' })).toEqual(['tide-crown', 'okey']);
+  expect(ids({ way: 'multi', genre: 'table' })).toEqual(['okey']);
+  expect(ids({ creator: 'Jesse' })).toEqual(['faultline']);
+  expect(ids({ sort: 'name' })).toEqual(['faultline', 'okey', 'tide-crown']);
+  expect(ids({ sort: 'newest' })).toEqual(['tide-crown', 'faultline', 'okey']);
+});
