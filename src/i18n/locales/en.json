@@ -7173,7 +7173,7 @@
     "priceAfterFree": "{{free}} free a day, then {{tokens}}",
     "motionOff": "Stop animations",
     "motionOn": "Play animations",
-    "walkMouse": "Walk with WASD or the arrow keys, or click the ground to go there. Drag to look around.",
+    "walkMouse": "Double-click the ground to move, or use WASD or the arrow keys. Drag to look around.",
     "startWalking": "Start walking",
     "walkStreet": "Walk the street",
     "previousGame": "Previous game",

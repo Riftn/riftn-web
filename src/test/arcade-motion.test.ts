@@ -67,7 +67,10 @@ it('plays the desktop entrance under reduced motion unless the visitor stopped a
   Object.defineProperty(HTMLElement.prototype, 'animate', { configurable: true, value: vi.fn() });
   try {
     const opening = document.createElement('div');
-    lightStreet(opening);
+    const games = ['First', 'Second', 'Third', 'Fourth'].map(title => ({ title, art: '/arcade/' + title + '.webp' }));
+    lightStreet(opening, false, games);
+    expect(opening.textContent).toBe('FirstSecondThirdFourth');
+    expect(opening.innerHTML).toContain('/arcade/First.webp');
     expect(opening.querySelectorAll('[data-cabinet]')).toHaveLength(10);
     expect(remainingLightTime()).toBe(powerUp.end);
     lightsDone();
