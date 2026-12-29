@@ -4,6 +4,12 @@
     "posts": "Şandiyên li Malê",
     "uploads": "Barkirin û dubarekirin",
     "left": "{{left}} ji {{total}} maye",
+    "homeUsed": "Îro ji bo Rûpela sereke şandiyên te neman. Ev diçe profîl û şopînerên te.",
+    "homeLow_one": "Îro ji bo Rûpela sereke {{count}} şandî ma",
+    "homeLow_other": "Îro ji bo Rûpela sereke {{count}} şandî man",
+    "replaySoon": "Dubare di {{count}} xulekan de tijî dibe",
+    "replayFull": "Dubare tijî bû",
+    "replayFullToast": "Dubareya te tijî bû. Tu hîn jî zindî yî.",
     "resets": "Di {{time}} de nû dibe"
   },
   "coldWallet": {
@@ -10689,7 +10695,10 @@
     "encoderPermanentHint": "Ev mifte qet naguhere. Kodkera xwe carekê saz bike — cara din tenê li wir Destpêk bikirtîne û Riftn şandiyê ji bo te diafirîne.",
     "encoderSettingsTip": "Ji bo ku weşana te ji bo temaşevanan zû vebe, di kodkerê xwe de Navbera Keyframe li 2 çirkeyan saz bike (OBS: Mîheng → Derketin), û B-frames jî li 0 bike heke ew mîheng hebe. Heke li ser bixweber be, temaşevan dikarin heta 8 çirkeyan li benda wêneyê bimînin.",
     "slowKeyframesTitle": "Temaşevan nêzîkî {{secs}} çirkeyan li benda wêneyê te dimînin",
-    "slowKeyframesBody": "Kodkerê te tenê her {{secs}} çirkeyan carekê keyframe dişîne, û temaşevan tenê dikarin ji yekê dest pê bikin. Di OBS de: Mîheng → Derketin → Moda Derketinê ya Pêşketî → Navbera Keyframe 2 (B-frames 0 heke bibînî), paşê weşanê ji nû ve dest pê bike."
+    "slowKeyframesBody": "Kodkerê te tenê her {{secs}} çirkeyan carekê keyframe dişîne, û temaşevan tenê dikarin ji yekê dest pê bikin. Di OBS de: Mîheng → Derketin → Moda Derketinê ya Pêşketî → Navbera Keyframe 2 (B-frames 0 heke bibînî), paşê weşanê ji nû ve dest pê bike.",
+    "replayWhole": "Ev weşan bi tevahî tê parastin.",
+    "replayTwoHours": "2 saetên pêşîn ên vê weşanê wekî dubare tên parastin.",
+    "replayTwoHoursMore": "Herî kêm 2 saetên pêşîn ên vê weşanê wekî dubare tên parastin, û heta {{size}} heke dirêjtir be."
   },
   "events": {
     "coverUploadFailed": "Wêne nehat barkirin. Yekî din biceribîne an wê rake.",
@@ -11423,6 +11432,12 @@
     "listOptions": "Vebijêrkên {{name}}",
     "allLists": "Hemû lîste",
     "noFiltered": "Kes li vir tune",
+    "inactive": "Neçalak",
+    "noInactive": "Her kesê ku tu dişopînî di 90 rojên dawî de tiştek parve kiriye.",
+    "unfollowMany_one": "Şopandina {{n}} kesî rawestîne?",
+    "unfollowMany_other": "Şopandina {{n}} kesan rawestîne?",
+    "unfollowedMany_one": "Şopandina {{count}} kesî rawestiya",
+    "unfollowedMany_other": "Şopandina {{count}} kesan rawestiya",
     "noNotFollowingBack": "Hemû kesên ku tu dişopînî, tu jî dişopînin.",
     "noNotFollowedBack": "Tu hemû kesên ku te dişopînin, dişopînî.",
     "noFriends": "Hîn heval tune"

@@ -93,6 +93,8 @@ export interface FollowListItem {
   /** When the account joined. */
   createdAt?: string;
   isPrivate?: boolean;
+  /** Their last post, on the inactive filter. Null when they never posted. */
+  lastPostAt?: string | null;
 }
 
 export interface CommentLikeResponse {
@@ -149,6 +151,19 @@ export async function unfollowUser(walletAddress: string): Promise<{ result: boo
   breakFollowRun();
   if (response?.result && !response.wasPending) signFollowLater('unfollow', [walletAddress]);
   return response;
+}
+
+/** Unfollows up to 100 people picked in the Following list. Nobody is told. */
+export async function unfollowUsersBatch(walletAddresses: string[]): Promise<{ failed: string[] }> {
+  const addresses = walletAddresses.map(address => address.toLowerCase());
+  const response = await apiCall<{ result: boolean; failed?: string[] }>("/api/unfollow_batch", {
+    method: "POST",
+    body: { addresses },
+    requiresAuth: true,
+  });
+  const failed = (response?.failed ?? []).map(address => address.toLowerCase());
+  signFollowLater('unfollow', addresses.filter(address => !failed.includes(address)));
+  return { failed };
 }
 
 export interface NonFollowerJob {
@@ -276,7 +291,7 @@ export async function getFollowList(
     sortOrder?: 'asc' | 'desc';
     search?: string;
     /** notFollowingBack (Following) / notFollowedBack (Followers), relative to the list's owner. */
-    filter?: 'notFollowingBack' | 'notFollowedBack';
+    filter?: 'notFollowingBack' | 'notFollowedBack' | 'inactive';
     /** Only these accounts (a list's members), at most 100 per call. */
     only?: string[];
   }
@@ -302,7 +317,7 @@ export async function getFollowList(
   let items: any[];
   let pagination: any;
   if (raw && typeof raw === 'object' && !Array.isArray(raw) && Array.isArray(raw.items)) {
-    items = raw.items.map((entry: any) => (entry.user ? { ...entry.user, followedAt: entry.followedAt } : entry));
+    items = raw.items.map((entry: any) => (entry.user ? { ...entry.user, followedAt: entry.followedAt, lastPostAt: entry.lastPostAt } : entry));
     pagination = raw.pagination;
   } else if (Array.isArray(raw)) {
     items = raw;
@@ -326,6 +341,8 @@ export interface NetworkCounts {
   friends: number | null;
   following: number | null;
   followers: number | null;
+  /** People you follow with no post for 90 days. Only on your own. */
+  inactive?: number;
 }
 
 export async function getNetworkCounts(address: string): Promise<NetworkCounts> {

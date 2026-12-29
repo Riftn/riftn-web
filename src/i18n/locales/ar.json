@@ -4,6 +4,12 @@
     "posts": "المنشورات في الرئيسية",
     "uploads": "الملفات والإعادات",
     "left": "متبقٍ {{left}} من {{total}}",
+    "homeUsed": "لم يتبقَّ لك منشورات في الرئيسية اليوم. سيظهر هذا في ملفك ولدى متابعيك.",
+    "homeLow_one": "تبقّى {{count}} منشور في الرئيسية اليوم",
+    "homeLow_other": "تبقّى {{count}} منشورات في الرئيسية اليوم",
+    "replaySoon": "تمتلئ الإعادة خلال {{count}} د",
+    "replayFull": "امتلأت الإعادة",
+    "replayFullToast": "امتلأت الإعادة. ما زلت على الهواء.",
     "resets": "يتجدد خلال {{time}}"
   },
   "ageCheck": {
@@ -12806,6 +12812,12 @@
     "listOptions": "خيارات {{name}}",
     "allLists": "كل القوائم",
     "noFiltered": "لا أحد هنا",
+    "inactive": "غير نشطين",
+    "noInactive": "كل من تتابعهم نشروا خلال آخر 90 يومًا.",
+    "unfollowMany_one": "إلغاء متابعة {{n}} شخص؟",
+    "unfollowMany_other": "إلغاء متابعة {{n}} أشخاص؟",
+    "unfollowedMany_one": "ألغيت متابعة {{count}} شخص",
+    "unfollowedMany_other": "ألغيت متابعة {{count}} أشخاص",
     "noNotFollowingBack": "كل من تتابعهم يتابعونك.",
     "noNotFollowedBack": "أنت تتابع كل من يتابعك.",
     "noFriends": "لا أصدقاء بعد"

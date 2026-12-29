@@ -2,6 +2,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useAccountDraftKey, useDraftState } from '@/hooks/use-draft-state';
 import { lazy, Suspense, useEffect, useState, useCallback, useRef } from 'react';
 import { postTextLimit } from '@/lib/post-text-limit';
+import { HomePostsWarning } from '@/components/app/allowance/AllowanceWarnings';
 import X from '@/components/ui/cut-icons/close';
 import { Drawer, DrawerClose, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden';
@@ -480,6 +481,8 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   const { type: createType, select: selectType, clear: clearType } = useCreateType(form, { articleMode, setArticleMode, comicMode, selectComicMode, selectArticleMode });
   clearTypeRef.current = clearType;
 
+  const homeWarning = !state.liveMode && state.visibility === 'public'
+    ? <HomePostsWarning quota={computed.postQuota} className="px-4" /> : null;
   const accessToggles = (
       <PostAccessToggles
         // While typing, the options shrink so the post itself (title and
@@ -653,6 +656,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           onAbandonMint={actions.abandonMint}
         />
         {asPage && accessToggles}
+        {asPage && homeWarning}
         </>
       ) : (
       <>
@@ -770,6 +774,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           from the editor's box instead of pushing the editor down. */}
       {isOpen && !asPage && state.liveMode === 'video' && <Suspense fallback={null}><ScheduledLivestreams onStart={openLiveStream} /></Suspense>}
       {accessToggles}
+      {homeWarning}
 
       <PostActionBar
         dictation={asPage ? dictation : undefined}

@@ -86,6 +86,13 @@ export function markFollowedFor(queryClient: QueryClient, address: string) {
   patchProfileCaches(queryClient, address, true, 1);
 }
 
+/** Records an unfollow made outside toggleFollowFor (many at once from the Following list). */
+export function markUnfollowedFor(queryClient: QueryClient, address: string) {
+  if (getFollowOverride(address) === false) return;
+  setFollowOverride(address, false);
+  patchProfileCaches(queryClient, address, false, -1);
+}
+
 export interface ToggleFollowOptions {
   /** Display name used in toasts */
   name?: string;

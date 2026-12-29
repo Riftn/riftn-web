@@ -26,6 +26,8 @@ import MinusIcon from '@/components/ui/cut-icons/minus';
 import ShareIcon from '@/components/ui/cut-icons/share';
 import { AnimatePresence } from 'framer-motion';
 import { PanelOnPage, PanelSheet } from '@/components/app/page-kit/PanelSheet';
+import { CleanUpBar, useFollowingCleanUp } from '@/components/app/profile/FollowingCleanUp';
+import { formatRelativeTime } from '@/i18n/date-locale';
 import { ListBroadcastSheet } from '@/components/app/profile/ListBroadcastSheet';
 import type { BroadcastKind } from '@/lib/list-broadcast';
 
@@ -90,7 +92,7 @@ const BULK_FOLLOW_CONCURRENCY = 4;
 const BULK_FOLLOW_BATCH_SIZE = 50;
 
 export type NetworkTab = 'friends' | 'following' | 'followers' | 'lists';
-type NetworkFilter = 'all' | 'notBack';
+type NetworkFilter = 'all' | 'inactive' | 'notBack';
 type DisplayTab = NetworkTab | 'notBack';
 
 /** @riftn: every member follows it, so its list opens on the earliest members. */
@@ -168,6 +170,8 @@ interface NetworkRowProps {
   selectMode?: boolean;
   selected?: boolean;
   onSelectToggle?: (user: UserListItem) => void;
+  /** Cleaning up who you follow: the tick closes the row. */
+  tickLast?: boolean;
 }
 
 /**
@@ -175,9 +179,10 @@ interface NetworkRowProps {
  * Follow and the menu. Memoised with identity-stable handlers, so a tap
  * re-renders the row that changed and nothing else.
  */
-const NetworkRow = memo(function NetworkRow({ user, isNew, isSelf, showFollowsYou, followDisabled, onUserClick, onFollowToggle, onMenu, selectMode, selected, onSelectToggle }: NetworkRowProps) {
-  const { t } = useTranslation();
+const NetworkRow = memo(function NetworkRow({ user, isNew, isSelf, showFollowsYou, followDisabled, onUserClick, onFollowToggle, onMenu, selectMode, selected, onSelectToggle, tickLast }: NetworkRowProps) {
+  const { t, i18n } = useTranslation();
   const name = nameOf(user);
+  const tick = <span aria-hidden data-tick data-state={selected ? 'checked' : 'unchecked'} className="text-white" />;
   // Said in words, never by colour alone.
   const relation = !isSelf && showFollowsYou && user.followsYou ? t('follow.followsYou', 'Follows you') : null;
   return (
@@ -200,9 +205,7 @@ const NetworkRow = memo(function NetworkRow({ user, isNew, isSelf, showFollowsYo
         data-network-select={selectMode ? (selected ? 'on' : 'off') : undefined}
         aria-label={selectMode ? name : t('network.viewProfileOf', { name, defaultValue: 'View {{name}}' })}
       >
-        {selectMode && (
-          <span aria-hidden data-tick data-state={selected ? 'checked' : 'unchecked'} className="text-white" />
-        )}
+        {selectMode && !tickLast && tick}
         <Avatar className="h-10 w-10 shrink-0">
           {user.avatarUrl ? <AvatarImage src={user.avatarUrl} alt="" /> : null}
           <AvatarFallback className="bg-zinc-800 text-sm text-white">
@@ -233,8 +236,17 @@ const NetworkRow = memo(function NetworkRow({ user, isNew, isSelf, showFollowsYo
                 <span data-network-relation className="shrink-0 whitespace-nowrap">{relation}</span>
               </>
             )}
+            {user.lastPostAt !== undefined && (
+              <>
+                <span aria-hidden className="shrink-0">·</span>
+                <span className="shrink-0 whitespace-nowrap">
+                  {user.lastPostAt ? formatRelativeTime(user.lastPostAt, i18n.language) : t('feed.followingEmptyTitle', 'No posts yet')}
+                </span>
+              </>
+            )}
           </span>
         </span>
+        {selectMode && tickLast && tick}
       </button>
 
       {!isSelf && !selectMode && (
@@ -333,10 +345,11 @@ interface PeopleRowsProps extends Pick<NetworkRowProps, 'onUserClick' | 'onFollo
   isNew?: (user: UserListItem, index: number) => boolean;
   /** Set while people are being picked. */
   selected?: string[];
+  picked?: ReadonlySet<string>;
   children?: React.ReactNode;
 }
 
-function PeopleRows({ users, loading, failed, closed, onRetry, empty, viewer, isNew, selected, children, ...row }: PeopleRowsProps) {
+function PeopleRows({ users, loading, failed, closed, onRetry, empty, viewer, isNew, selected, picked, children, ...row }: PeopleRowsProps) {
   const { t } = useTranslation();
   if (loading) {
     return (
@@ -370,8 +383,9 @@ function PeopleRows({ users, loading, failed, closed, onRetry, empty, viewer, is
           isNew={!!isNew?.(user, index)}
           isSelf={!!viewer && viewer.toLowerCase() === user.address.toLowerCase()}
           followDisabled={false}
-          selectMode={!!selected}
-          selected={!!selected?.includes(user.address.toLowerCase())}
+          selectMode={!!selected || !!picked}
+          selected={selected ? selected.includes(user.address.toLowerCase()) : !!picked?.has(user.address.toLowerCase())}
+          tickLast={!!picked}
           {...row}
         />
       ))}
@@ -391,10 +405,13 @@ interface PeoplePaneProps extends Pick<NetworkRowProps, 'onUserClick' | 'onFollo
   /** How many rows at the top are new. */
   newCount: number;
   newUsernames?: Set<string>;
+  /** Who is ticked, while this list is being cleaned up. */
+  picked?: ReadonlySet<string>;
+  onSelectToggle?: (user: UserListItem) => void;
 }
 
 /** One of the people tabs. While another tab is in view nothing the panel does redraws it. */
-const PeoplePane = memo(function PeoplePane({ active, view: current, viewer, profile, isOwn, inline, newCount, newUsernames, ...row }: PeoplePaneProps) {
+const PeoplePane = memo(function PeoplePane({ active, view: current, viewer, profile, isOwn, inline, newCount, newUsernames, picked, ...row }: PeoplePaneProps) {
   const { t } = useTranslation();
   const [view, setView] = useState(current);
   if (active && view !== current) setView(current);
@@ -416,7 +433,7 @@ const PeoplePane = memo(function PeoplePane({ active, view: current, viewer, pro
   const empty = (): PeopleRowsProps['empty'] => {
     if (view.search) return { search: view.search };
     if (view.filter) {
-      return { title: t('network.noFiltered', 'No one here'), description: view.tab === 'following' ? t('network.noNotFollowingBack', 'Everyone you follow follows you back.') : t('network.noNotFollowedBack', 'You follow back everyone who follows you.') };
+      return { title: t('network.noFiltered', 'No one here'), description: view.filter === 'inactive' ? t('network.noInactive', 'Everyone you follow has posted in the last 90 days.') : view.tab === 'following' ? t('network.noNotFollowingBack', 'Everyone you follow follows you back.') : t('network.noNotFollowedBack', 'You follow back everyone who follows you.') };
     }
     if (view.tab === 'friends') return { title: t('network.noFriends', 'No friends yet') };
     return view.tab === 'followers'
@@ -443,7 +460,8 @@ const PeoplePane = memo(function PeoplePane({ active, view: current, viewer, pro
         isNew={(user, index) => view.tab === 'followers' && (
           index < newCount || !!newUsernames?.has((user.username || '').replace('@', '').toLowerCase())
         )}
-        showFollowsYou={view.tab === 'following' || !isOwn}
+        showFollowsYou={(view.tab === 'following' && view.filter !== 'inactive') || !isOwn}
+        picked={picked}
         {...row}
       >
         {people.isLoadingMore && <PageRowsLoading rows={2} round className="px-4 py-3" />}
@@ -554,7 +572,7 @@ export function FollowersListDrawer({
     countsTimer.current = setTimeout(() => refreshNetwork(queryClient, currentUserAddress), 900);
   }, [queryClient, currentUserAddress]);
 
-  const apiFilter = filter === 'notBack' && isOwn
+  const apiFilter = filter === 'inactive' && isOwn && tab === 'following' ? 'inactive' : filter === 'notBack' && isOwn
     ? (tab === 'following' ? 'notFollowingBack' : tab === 'followers' ? 'notFollowedBack' : undefined)
     : undefined;
 
@@ -566,6 +584,10 @@ export function FollowersListDrawer({
   }), [tab, sort, debouncedSearch, apiFilter]);
   const people = useNetworkPeople(currentUserAddress, profileAddress, view, open && tab !== 'lists');
   const { users, hasMore } = people;
+  // A server that counts inactive people can also unfollow many at once.
+  const canCleanUp = isOwn && typeof counts?.inactive === 'number';
+  const cleaning = canCleanUp && open && tab === 'following' && !!apiFilter;
+  const cleanUp = useFollowingCleanUp(currentUserAddress, profileAddress, view, cleaning);
 
   // Once the first tab is in, the others are read behind it.
   const firstTabIn = open && (tab === 'lists' || !people.isLoading);
@@ -1013,7 +1035,12 @@ export function FollowersListDrawer({
   const inListView = tab === 'lists' && !!activeList;
   // Nothing to look through or sort in an empty list.
   const emptyTab = !searchQuery && filter === 'all' && (inListView ? activeList?.members.length === 0 : tabCount(tab) === 0);
-  const showFilters = !emptyTab && isOwn && ((!inline && tab === 'following') || tab === 'followers');
+  const showFilters = !emptyTab && isOwn && ((tab === 'following' && (!inline || (canCleanUp && filter !== 'notBack'))) || tab === 'followers');
+  const filterTabs: { id: NetworkFilter; label: string; count?: number }[] = [
+    { id: 'all', label: t('network.filterAll', 'All') },
+    ...(tab === 'following' && canCleanUp ? [{ id: 'inactive' as const, label: t('network.inactive', 'Inactive'), count: counts?.inactive || undefined }] : []),
+    ...(tab === 'following' && inline ? [] : [{ id: 'notBack' as const, label: filterLabel, count: tab === 'following' && canCleanUp ? tabCount('notBack') || undefined : undefined }]),
+  ];
   const showSearch = !emptyTab && (tab !== 'lists' || inListView);
   const resultCount = inListView ? shownListMembers.length : people.totalCount;
 
@@ -1385,15 +1412,12 @@ export function FollowersListDrawer({
             <PageTabs<NetworkFilter>
               size="sm"
               className="min-w-0 flex-1"
-              tabs={[
-                { id: 'all', label: t('network.filterAll', 'All') },
-                { id: 'notBack', label: filterLabel },
-              ]}
+              tabs={filterTabs}
               value={filter}
               onChange={setFilter}
             />
             {/* The picked tab already carries the full count. */}
-            {(debouncedSearch || filter !== 'all') && resultCount !== null && !people.isLoading && (
+            {(debouncedSearch || (filter !== 'all' && !cleaning)) && resultCount !== null && !people.isLoading && (
               <span data-network-result-count aria-live="polite" className="ml-auto shrink-0 text-[12px] tabular-nums text-zinc-400">
                 {t('network.peopleCount', { count: resultCount, n: formatCount(resultCount), defaultValue: '{{n}} people' })}
               </span>
@@ -1427,6 +1451,8 @@ export function FollowersListDrawer({
               inline={inline}
               newCount={topRowsAreNew ? newCount : 0}
               newUsernames={marksNew ? newUsernameSet : undefined}
+              picked={cleaning && pane === key ? cleanUp.picked : undefined}
+              onSelectToggle={cleanUp.toggle}
               onUserClick={onUserClickStable}
               onFollowToggle={onFollowToggleStable}
               onMenu={onMenuStable}
@@ -1458,6 +1484,8 @@ export function FollowersListDrawer({
             </div>
           )}
         </div>
+
+        {cleaning && displayUsers.length > 0 && <CleanUpBar cleanUp={cleanUp} total={people.totalCount ?? displayUsers.length} aboveNav={inline} />}
 
         {inListView && activeList && selectMode && (
           <div data-list-bulk-bar className="mx-2 mb-2 flex items-center gap-1 rounded-2xl border border-white/10 bg-zinc-950/90 p-1.5 shadow-2xl backdrop-blur-2xl animate-in slide-in-from-bottom-4 fade-in duration-200">

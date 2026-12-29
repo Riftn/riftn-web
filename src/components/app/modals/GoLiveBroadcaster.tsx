@@ -14,6 +14,7 @@ import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
  * actually pick one of the browser capture options.
  */
 
+import { ReplayRoomPill } from '@/components/app/allowance/AllowanceWarnings';
 import { LiveDot } from '@/components/app/live/LiveDot';
 import { displayPacerStats } from '@/lib/livepeer/display-frame-pacer';
 import { closeLiveMini } from '@/lib/live-mini';
@@ -231,6 +232,8 @@ interface GoLiveBroadcasterProps {
   tokenId?: string;
   /** When this live first went on air, for one continued after a refresh. */
   startedAt?: number;
+  /** A minted live is kept whole, so its replay never fills up. */
+  keepsWhole?: boolean;
   /** Fired when the creator ends the broadcast; the parent runs API teardown. */
   onEnd: () => void;
   /**
@@ -526,6 +529,7 @@ export function GoLiveBroadcaster({
   streamId,
   tokenId,
   startedAt,
+  keepsWhole = false,
   onEnd,
   onLive,
   onSelfHostedUnreachable,
@@ -565,6 +569,8 @@ export function GoLiveBroadcaster({
   const [bubbleCorner, setBubbleCorner] = useState<BubbleCorner>('bottom-right');
   const [hasMultipleCameras, setHasMultipleCameras] = useState(false);
   const [elapsed, setElapsed] = useState(() => (startedAt ? Math.max(0, Math.round((Date.now() - startedAt) / 1000)) : 0));
+  const [liveSince, setLiveSince] = useState<number | null>(startedAt ?? null);
+  useEffect(() => { if (phase === 'live') setLiveSince(old => old ?? Date.now()); }, [phase]);
   const [isEnding, setIsEnding] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
   /*
@@ -2963,6 +2969,11 @@ export function GoLiveBroadcaster({
             </span>
             {streamId && fullBleed && isPrivateLive && <PrivateLiveRequestsButton streamId={streamId} className="h-8" />}
           </div>
+        )}
+
+        {phase !== 'error' && (
+          <ReplayRoomPill since={liveSince} kbps={health ? health.videoKbps + health.audioKbps : null} whole={keepsWhole}
+            className={cn(GLASS_PILL, 'absolute left-3 top-[calc(max(0.75rem,env(safe-area-inset-top))+3rem)] z-20 text-[11px] text-white')} />
         )}
 
         {isScreen && phase !== 'error' && (
