@@ -155,6 +155,7 @@ export function RepostShareSheet({
     }
   };
 
+  const noRepost = !isReposted && !canRepost;
   const targets = [
     { key: 'copy', label: t('postStage.copyLink', 'Copy link'), icon: <Link2 className="h-[18px] w-[18px]" />, onClick: () => { reportPostEvent(tokenId, 'share'); onCopyLink(); } },
     ...(onScreenshot ? [{ key: 'screenshot', label: t('postShot.short', 'Screenshot'), icon: <Camera className="h-[18px] w-[18px]" />, onClick: onScreenshot }] : []),
@@ -193,13 +194,13 @@ export function RepostShareSheet({
             onClick={isReposted ? onUndoRepost : onRepost}
             disabled={!isReposted && !canRepost}
             aria-disabled={!isReposted && !canRepost}
-            className="flex flex-col items-start gap-0.5 rounded-xl px-3.5 py-3 text-left"
+            className="flex flex-col items-start gap-0.5 rounded-xl px-3.5 py-3 text-left [&:disabled>span]:opacity-45"
           >
             <span className="flex items-center gap-2 text-[15px] font-bold">
               <Repeat2 className="h-5 w-5" />
               {isReposted ? t('postStage.undoRepost', 'Undo repost') : t('postStage.repost', 'Repost')}
             </span>
-            {!isReposted && !canRepost && <span data-stage-muted className="text-xs">{t('postVisibility.noRepost')}</span>}
+            {noRepost && canQuote && <span data-stage-muted className="text-xs">{t('postVisibility.noRepost')}</span>}
           </button>
           <button
             type="button"
@@ -207,20 +208,22 @@ export function RepostShareSheet({
             onClick={onQuote}
             disabled={!canQuote}
             aria-disabled={!canQuote}
-            className="flex flex-col items-start gap-0.5 rounded-xl px-3.5 py-3 text-left"
+            className="flex flex-col items-start gap-0.5 rounded-xl px-3.5 py-3 text-left [&:disabled>span]:opacity-45"
           >
             <span className="flex items-center gap-2 text-[15px] font-bold">
               <Quote className="h-5 w-5" />
               {t('postStage.quote', 'Quote')}
             </span>
-            {!canQuote && <span data-stage-muted className="text-xs">{canRepost ? t('quotePolicy.off') : t('postVisibility.noRepost')}</span>}
+            {!canQuote && !noRepost && <span data-stage-muted className="text-xs">{canRepost ? t('quotePolicy.off') : t('postVisibility.noRepost')}</span>}
           </button>
         </div>
+        {/* One reason for both, said once. */}
+        {noRepost && !canQuote && <p data-stage-muted className="mt-2 px-3.5 text-xs">{t('postVisibility.noRepost')}</p>}
 
         <p data-stage-muted className="mb-2 mt-4 text-xs font-bold">
           {t('postStage.shareTo', 'Share to')}
         </p>
-        <div className="grid grid-cols-5 gap-1">
+        <div className="grid grid-cols-4 gap-x-1 gap-y-3">
           {targets.map((tg) => (
             <button
               key={tg.key}

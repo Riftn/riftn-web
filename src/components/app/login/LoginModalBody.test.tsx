@@ -3,6 +3,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest';
 import { LoginModalBody } from './LoginModalBody';
 import type { LoginStep } from './steps';
+import { PasskeyLoginError } from '@/lib/passkey-login';
 
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('./usePhoneCheck', () => ({ usePhoneCheck: () => ({ widget: null, check: async () => ({ deviceId: 'd', turnstileToken: 't' }) }) }));
@@ -249,4 +250,18 @@ it('waits until the text is late before offering another way', async () => {
   } finally {
     vi.useRealTimers();
   }
+});
+
+it.each(['default', 'stack'] as const)('goes on to sign-up when the fingerprint has no account in %s layout', async layout => {
+  const connect = vi.fn(async (mode: string) => {
+    if (mode === 'signin') throw Object.assign(new PasskeyLoginError('no account'), { code: 'UNKNOWN_CREDENTIAL' });
+  });
+  Object.assign(auth, { connectWithPasskey: connect });
+  render(<SheetBody layout={layout} initialStep="passkey" />);
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'loginModal.passkeySignIn' })); });
+  await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'loginModal.passkeyCreate' })); });
+  expect(connect).toHaveBeenLastCalledWith('signup');
+
+  fireEvent.click(screen.getByRole('button', { name: 'loginModal.haveAccount' }));
+  expect(screen.queryByRole('button', { name: 'loginModal.passkeyCreate' })).toBeNull();
 });

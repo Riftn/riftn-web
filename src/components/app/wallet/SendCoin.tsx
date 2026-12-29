@@ -15,7 +15,7 @@ import { SOLANA_EXPLORER_URL, isSolanaChainId } from '@/lib/chains/solana';
 import { CHAIN_CONFIGS } from '@/lib/contracts/dhb-token';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { personHandle, personName } from '@/lib/person-name';
-import { tokenLabel, tokensWord } from '@/lib/token-label';
+import { tokenLabel, tokenName, tokensWord } from '@/lib/token-label';
 import { amountUnits, cleanAmount, maxSendable, networkFeeCovered, networkFeeSymbol, recipientProblem } from '@/lib/wallet/coin-send';
 import type { WalletToken } from '@/lib/wallet/tokens';
 import { CHAIN_OPTIONS, TOKEN_ICONS } from './coin-icons';
@@ -74,7 +74,7 @@ export function SendCoinPicker({ open, onOpenChange, coins, tokensBalance, onPic
         <button key={`${coin.chainId}:${coin.address}:${index}`} type="button" className={row} onClick={() => onPick(coin)}>
           <CoinLogo coin={coin} />
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-sm font-medium text-white">{tokenLabel(coin.symbol)}</span>
+            <span className="block truncate text-sm font-medium text-white">{tokenName(coin.symbol)}</span>
             <span className="block truncate text-xs text-zinc-400">{chainOf(coin)?.name}</span>
           </span>
           <span className="text-sm font-medium tabular-nums text-white">{fmt(coin.formattedBalance)}</span>
@@ -302,7 +302,7 @@ export function SendCoinDialog({ open, onOpenChange, coin, builtInWallet, evmAdd
           <div className="flex items-center gap-3">
             <CoinLogo coin={coin} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium text-white">{symbol}</span>
+              <span className="block truncate text-sm font-medium text-white">{tokenName(coin?.symbol)}</span>
               <span className="block truncate text-xs text-zinc-400">{chainOf(coin)?.name}</span>
             </span>
             <span className="text-sm font-medium tabular-nums text-white">{fmt(coin.formattedBalance)}</span>
