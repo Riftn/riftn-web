@@ -7,35 +7,38 @@ export type Genre = typeof GENRES[number];
 export type Way = typeof WAYS[number];
 export type Sort = typeof SORTS[number];
 
-export interface GameFacts { genre: Genre; ways: readonly Way[]; added: string }
+/** `ram` is the memory a computer needs in GB: what the game was measured to use, with 3.5 for the system and the browser, rounded up to 4, 8, 16. */
+export interface GameFacts { genre: Genre; ways: readonly Way[]; added: string; ram: number }
+/** More memory than most computers have. */
+export const HEAVY = 8;
 
 export const GAME_FACTS: Record<string, GameFacts> = {
-  smashed: { genre: 'action', ways: ['single', 'multi'], added: '2026-12-29' },
-  'last-chad-standing': { genre: 'action', ways: ['single', 'multi', 'online'], added: '2026-12-29' },
-  'barca': { genre: 'explore', ways: ['single'], added: '2026-12-29' },
-  hq: { genre: 'social', ways: ['multi', 'online'], added: '2026-12-29' },
-  'home-for-christmas': { genre: 'action', ways: ['single'], added: '2026-12-27' },
-  frostline: { genre: 'action', ways: ['single', 'multi'], added: '2026-12-27' },
-  'tide-crown': { genre: 'strategy', ways: ['single', 'multi'], added: '2026-12-22' },
-  'street-slayer': { genre: 'action', ways: ['single', 'multi', 'online'], added: '2026-08-15' },
-  faultline: { genre: 'puzzle', ways: ['single'], added: '2026-12-05' },
-  'claude-of-duty': { genre: 'action', ways: ['single', 'multi', 'online'], added: '2026-08-12' },
-  'kings-gambit': { genre: 'table', ways: ['single', 'multi', 'online'], added: '2026-08-12' },
-  'jungle-trail': { genre: 'explore', ways: ['single'], added: '2026-08-12' },
-  okey: { genre: 'table', ways: ['single', 'multi', 'online'], added: '2026-11-22' },
-  trenchstar: { genre: 'explore', ways: ['single', 'multi', 'online'], added: '2026-08-19' },
-  chestard: { genre: 'puzzle', ways: ['single'], added: '2026-11-24' },
-  'gods-eye': { genre: 'explore', ways: ['single'], added: '2026-09-09' },
-  sillycoin: { genre: 'casual', ways: ['single'], added: '2026-11-23' },
-  playcoins: { genre: 'casual', ways: ['single'], added: '2026-11-30' },
-  streamwich: { genre: 'casual', ways: ['single'], added: '2026-11-29' },
-  splurge: { genre: 'casual', ways: ['single'], added: '2026-11-26' },
-  gratitude: { genre: 'social', ways: ['single', 'multi', 'online'], added: '2026-11-24' },
-  spend: { genre: 'casual', ways: ['single', 'multi', 'online'], added: '2026-11-26' },
-  square: { genre: 'social', ways: ['multi', 'online'], added: '2026-12-23' },
+  smashed: { genre: 'action', ways: ['single', 'multi'], added: '2026-12-29', ram: 8 },
+  'last-chad-standing': { genre: 'action', ways: ['single', 'multi', 'online'], added: '2026-12-29', ram: 8 },
+  'barca': { genre: 'explore', ways: ['single'], added: '2026-12-29', ram: 16 },
+  hq: { genre: 'social', ways: ['multi', 'online'], added: '2026-12-29', ram: 8 },
+  'home-for-christmas': { genre: 'action', ways: ['single'], added: '2026-12-27', ram: 8 },
+  frostline: { genre: 'action', ways: ['single', 'multi'], added: '2026-12-27', ram: 8 },
+  'tide-crown': { genre: 'strategy', ways: ['single', 'multi'], added: '2026-12-22', ram: 4 },
+  'street-slayer': { genre: 'action', ways: ['single', 'multi', 'online'], added: '2026-08-15', ram: 4 },
+  faultline: { genre: 'puzzle', ways: ['single'], added: '2026-12-05', ram: 4 },
+  'claude-of-duty': { genre: 'action', ways: ['single', 'multi', 'online'], added: '2026-08-12', ram: 8 },
+  'kings-gambit': { genre: 'table', ways: ['single', 'multi', 'online'], added: '2026-08-12', ram: 4 },
+  'jungle-trail': { genre: 'explore', ways: ['single'], added: '2026-08-12', ram: 8 },
+  okey: { genre: 'table', ways: ['single', 'multi', 'online'], added: '2026-11-22', ram: 4 },
+  trenchstar: { genre: 'explore', ways: ['single', 'multi', 'online'], added: '2026-08-19', ram: 8 },
+  chestard: { genre: 'puzzle', ways: ['single'], added: '2026-11-24', ram: 4 },
+  'gods-eye': { genre: 'explore', ways: ['single'], added: '2026-09-09', ram: 8 },
+  sillycoin: { genre: 'casual', ways: ['single'], added: '2026-11-23', ram: 4 },
+  playcoins: { genre: 'casual', ways: ['single'], added: '2026-11-30', ram: 4 },
+  streamwich: { genre: 'casual', ways: ['single'], added: '2026-11-29', ram: 4 },
+  splurge: { genre: 'casual', ways: ['single'], added: '2026-11-26', ram: 4 },
+  gratitude: { genre: 'social', ways: ['single', 'multi', 'online'], added: '2026-11-24', ram: 4 },
+  spend: { genre: 'casual', ways: ['single', 'multi', 'online'], added: '2026-11-26', ram: 4 },
+  square: { genre: 'social', ways: ['multi', 'online'], added: '2026-12-23', ram: 8 },
 };
 /** A game nobody has described yet still turns up in a search. */
-export const factsOf = (id: string): GameFacts => GAME_FACTS[id] ?? { genre: 'casual', ways: ['single'], added: '' };
+export const factsOf = (id: string): GameFacts => GAME_FACTS[id] ?? { genre: 'casual', ways: ['single'], added: '', ram: 0 };
 
 export interface Look { query: string; way: Way | null; genre: Genre | null; creator: string | null; sort: Sort }
 export const ANY: Look = { query: '', way: null, genre: null, creator: null, sort: 'street' };

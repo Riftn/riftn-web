@@ -69,6 +69,7 @@ function Game({ place, first }: { place: ArcadePlace; first: boolean }) {
         <span className="text-base font-semibold leading-tight text-white">{place.title}</span>
         <span className="text-[13px] leading-snug text-zinc-300">{place.line}</span>
         <Ways id={place.id} className="mt-1" />
+        {place.memory?.heavy && <span className="text-xs leading-[18px] text-amber-300">{t('arcade.heavyGame', 'For a strong gaming computer')}</span>}
       </span>
     </>
   );

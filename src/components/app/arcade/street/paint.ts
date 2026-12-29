@@ -30,7 +30,7 @@ export function title(canvas: HTMLCanvasElement, words: string, tint: Tint, civi
 }
 
 /** What a machine says about its game. */
-export interface Plate { maker: { name: string; handle?: string }; by: string; cost?: string; ways: readonly (readonly ['single' | 'multi' | 'online', string])[] }
+export interface Plate { maker: { name: string; handle?: string }; by: string; about: string; cost?: string; ways: readonly (readonly ['single' | 'multi' | 'online', string])[] }
 
 /** One person, two, or the world, round a middle and one across. */
 const WAY_MARK: Record<Plate['ways'][number][0], (x: Pen) => void> = {
@@ -52,10 +52,10 @@ const person = (x: Pen, at: number, size: number) => {
   x.fill();
 };
 
-/** Printed on the machine: who made it, the way a post says it, over a line in the game's light. How it is played and what it costs go under that. */
-export function sign(canvas: HTMLCanvasElement, { maker: { name, handle }, by, cost, ways }: Plate, tint: Tint, avatar: HTMLImageElement | null, badge: HTMLImageElement | null) {
+/** Printed on the machine: who made it, the way a post says it, over a line in the game's light. What the game is, how it is played and what it costs go under that. */
+export function sign(canvas: HTMLCanvasElement, { maker: { name, handle }, by, about, cost, ways }: Plate, tint: Tint, avatar: HTMLImageElement | null, badge: HTMLImageElement | null) {
   // Metres on the machine. The arch of the portal begins where the words end.
-  const scale = 176, x = pen(canvas, 6.8 * scale, 2.86 * scale), left = 0.2, right = 6.1, side = 0.94, top = 0.5, start = left + side + 0.26;
+  const scale = 176, x = pen(canvas, 6.8 * scale, 2.86 * scale), left = 0.2, right = 6.1, side = 0.94, top = 0.14, start = left + side + 0.26;
   const px = (metres: number) => metres * scale;
   const pale = tint.map((one) => Math.round(one + (255 - one) * 0.35)) as unknown as Tint;
   const set = (weight: number, size: number) => { x.font = `${weight} ${px(size)}px ${FACE}`; };
@@ -94,10 +94,10 @@ export function sign(canvas: HTMLCanvasElement, { maker: { name, handle }, by, c
   x.restore();
 
   x.fillStyle = 'rgba(255,255,255,.76)';
-  write(by, start, handle ? 0.72 : 0.86, 500, 0.28, right - start);
-  if (handle) write(`@${handle}`, start, 1.56, 500, 0.33, right - start);
+  write(by, start, handle ? 0.36 : 0.5, 500, 0.28, right - start);
+  if (handle) write(`@${handle}`, start, 1.2, 500, 0.33, right - start);
   x.fillStyle = '#fff';
-  const line = handle ? 1.2 : 1.34, letters = write(name, start, line, 600, 0.5, right - start - (badge ? 0.64 : 0));
+  const line = handle ? 0.84 : 0.98, letters = write(name, start, line, 600, 0.5, right - start - (badge ? 0.64 : 0));
   if (badge) {
     const spot = placeNameBadge({ canvas: 128, bounds: [10, 13, 118, 120] }, px(letters.size * 0.72), px(start + letters.width + letters.size * 0.26), px(line));
     x.drawImage(badge, spot.x, spot.y, spot.size, spot.size);
@@ -106,13 +106,16 @@ export function sign(canvas: HTMLCanvasElement, { maker: { name, handle }, by, c
   const fade = x.createLinearGradient(px(left), 0, px(right), 0);
   fade.addColorStop(0, see(pale, 1)); fade.addColorStop(1, 'rgba(255,255,255,.1)');
   x.fillStyle = fade;
-  x.fillRect(px(left), px(1.86), px(right - left), px(0.024));
+  x.fillRect(px(left), px(1.32), px(right - left), px(0.024));
+
+  x.fillStyle = '#fff';
+  write(about, left, 1.78, 500, 0.36, right - left);
 
   // A price in a few words stands beside the ways to play, a longer one under them.
   set(700, 0.35);
   const price = cost ? x.measureText(cost).width / scale : 0, beside = price < 1.5;
   x.fillStyle = see(pale, 1);
-  if (cost) write(cost, beside ? right : left, beside ? 2.37 : 2.74, 700, 0.35, right - left, beside);
+  if (cost) write(cost, beside ? right : left, beside ? 2.37 : 2.76, 700, 0.35, right - left, beside);
   const most = right - left - (beside && cost ? price + 0.28 : 0);
   set(500, 0.32);
   const whole = ways.reduce((sum, [, words]) => sum + 0.42 + x.measureText(words).width / scale, 0) + (ways.length - 1) * 0.26, fit = Math.min(1, most / whole);
@@ -129,6 +132,23 @@ export function sign(canvas: HTMLCanvasElement, { maker: { name, handle }, by, c
     x.fillText(words, px(at), px(2.37));
     at += x.measureText(words).width / scale + 0.26 * fit;
   }
+}
+
+/** The memory a computer needs for a game, in the corner of its screen. Bright when that is more than most have. */
+export function memory(words: string, heavy: boolean) {
+  const canvas = document.createElement('canvas'), font = `700 50px ${FACE}`;
+  let x = canvas.getContext('2d')!;
+  x.font = font;
+  x = pen(canvas, x.measureText(words).width + 48, 84);
+  x.font = font;
+  x.textBaseline = 'middle';
+  x.fillStyle = heavy ? '#ffc83d' : 'rgba(0,0,0,.8)';
+  x.beginPath();
+  x.roundRect(0, 0, canvas.width, canvas.height, 16);
+  x.fill();
+  x.fillStyle = heavy ? '#0a0a0e' : '#fff';
+  x.fillText(words, 24, 45);
+  return canvas;
 }
 
 /** A soft round light. */
