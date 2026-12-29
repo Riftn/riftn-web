@@ -1,6 +1,6 @@
 /** The gardens round the street and the square, so it never ends in nothing. */
 import * as THREE from 'three';
-import { foliage } from './green';
+import { canopy, foliage } from './green';
 import { glow } from './paint';
 import { NOISE } from './sky';
 
@@ -10,9 +10,9 @@ type Tree = { x: number; z: number; s: number };
 const roll = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
 /** A dark line of trees at the edge of sight, with a lamp here and there. Painted once. */
-function treeline(renderer: THREE.WebGLRenderer, keep: Keep, small: boolean) {
-  const compact = small || window.innerWidth * window.devicePixelRatio <= 1440;
-  const target = keep(new THREE.WebGLRenderTarget(compact ? 4096 : 8192, compact ? 128 : 256, { depthBuffer: false, wrapS: THREE.RepeatWrapping }));
+function treeline(renderer: THREE.WebGLRenderer, keep: Keep, small: boolean, lightMode: boolean) {
+  const width = lightMode ? 1024 : small ? 2048 : 4096;
+  const target = keep(new THREE.WebGLRenderTarget(width, width / 32, { depthBuffer: false, wrapS: THREE.RepeatWrapping }));
   const paint = new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false,
     vertexShader: 'varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0., 1.); }',
@@ -53,7 +53,7 @@ function treeline(renderer: THREE.WebGLRenderer, keep: Keep, small: boolean) {
 }
 
 /** `front` and `end`: where the gardens close the street behind the portal home and behind the hall. */
-export function backdrop(renderer: THREE.WebGLRenderer, keep: Keep, small: boolean, plan: { sideAt: (z: number) => number; front: number; end: number; gap: number }) {
+export function backdrop(renderer: THREE.WebGLRenderer, keep: Keep, small: boolean, plan: { sideAt: (z: number) => number; front: number; end: number; gap: number }, lightMode = false) {
   const group = new THREE.Group(), next = roll(1213), { sideAt, front, end, gap } = plan;
   const sideOf = (z: number) => sideAt(z) + 17, reach = sideOf(end);
 
@@ -88,7 +88,8 @@ export function backdrop(renderer: THREE.WebGLRenderer, keep: Keep, small: boole
     mesh.setColorAt(at + j, shade.setRGB(0.6, 0.66, 0.72).multiplyScalar(1 - j * 0.2));
   });
   const trunk = (mesh: THREE.InstancedMesh, { x, z, s }: Tree, at: number) => mesh.setMatrixAt(at, frame.makeScale(s, s, s).setPosition(x, 0, z));
-  const close = foliage(keep, small ? 170 : 300, false), distant = foliage(keep, small ? 80 : 130, false, [0.72, 1]);
+  const distant = canopy(keep);
+  const close = lightMode ? distant : foliage(keep, small ? 140 : 220, false, [.84, 1]);
   const wood = keep(new THREE.CylinderGeometry(0.2, 0.4, 6, 7).translate(0, 3, 0)), bark = keep(new THREE.MeshBasicMaterial({ color: 0x1a100e }));
   plant(near, 3, close.shape, close.look, !small, crown);
   plant(near, 1, wood, bark, true, trunk);
@@ -112,5 +113,5 @@ export function backdrop(renderer: THREE.WebGLRenderer, keep: Keep, small: boole
   const halos = new THREE.Points(dots, keep(new THREE.PointsMaterial({ map: art, size: 4.2, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending })));
   halos.raycast = () => undefined;
   group.add(halos);
-  return { group, far: treeline(renderer, keep, small) };
+  return { group, far: treeline(renderer, keep, small, lightMode) };
 }
