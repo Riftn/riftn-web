@@ -18,7 +18,11 @@ vi.mock('@/lib/api/dehub/stream-presence', () => ({
   },
 }));
 
+const picker = vi.hoisted(() => vi.fn());
+vi.mock('@/lib/livepeer/display-capture', async (original) => ({ ...(await original<object>()), requestDisplayCapture: picker }));
+
 import { useLiveHandoff } from '@/features/post/hooks/useLiveHandoff';
+import { withDevice } from '@/features/post/lib/live-devices';
 import { useLivePlaybackFeedback } from '@/hooks/use-live-playback-feedback';
 
 const devices = { camera: true, mic: false };
@@ -54,6 +58,42 @@ it('does the same when the composer is gone altogether', () => {
   unmount();
   published(stream);
   expect(calls.deletePost).toHaveBeenCalledWith('7');
+});
+
+const screen = () => {
+  const track = { stop: vi.fn(), readyState: 'live', kind: 'video' };
+  return { track, stream: { getTracks: () => [track], getVideoTracks: () => [track], getAudioTracks: () => [track] } };
+};
+
+it('hands the picked screen to the broadcast without stopping it', async () => {
+  const picked = screen();
+  picker.mockResolvedValue(picked.stream);
+  const { result } = mount();
+  await act(async () => { expect(await result.current.pickScreen()).toBe(true); });
+  act(() => result.current.goOnAir(stream));
+  act(() => result.current.dropScreen());
+  expect(result.current.liveStream?.screen).toBe(picked.stream);
+  expect(picked.track.stop).not.toHaveBeenCalled();
+});
+
+it('stops sharing when the live never starts', async () => {
+  const picked = screen();
+  picker.mockResolvedValue(picked.stream);
+  const { result, rerender } = mount();
+  await act(async () => { await result.current.pickScreen(); });
+  rerender({ open: false });
+  expect(picked.track.stop).toHaveBeenCalled();
+});
+
+it('does not publish when the screen picker is dismissed', async () => {
+  picker.mockRejectedValue(new DOMException('no', 'NotAllowedError'));
+  const { result } = mount();
+  await act(async () => { expect(await result.current.pickScreen()).toBe(false); });
+});
+
+it('shows the camera or the screen, never both', () => {
+  expect(withDevice({ camera: true, mic: true }, 'screen', true)).toEqual({ camera: false, mic: true, screen: true });
+  expect(withDevice({ camera: false, mic: true, screen: true }, 'camera', true)).toEqual({ camera: true, mic: true, screen: false });
 });
 
 it('clears "paused" for a viewer who missed the live coming back', async () => {

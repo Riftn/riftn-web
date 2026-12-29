@@ -213,7 +213,7 @@ export interface PostFormActions {
   handleTranslateDraft: (lang: string) => Promise<void>;
   undoTranslateDraft: () => void;
   insertFormatting: (format: 'bold' | 'italic' | 'mention') => void;
-  handlePost: (extra?: { privateLive?: { askNote: boolean }; allowLyricSongs?: boolean; lyricSong?: boolean; soundtrackTag?: string; articleBody?: string; articleImage?: File; socialImage?: File }) => void;
+  handlePost: (extra?: { privateLive?: { askNote: boolean }; allowLyricSongs?: boolean; lyricSong?: boolean; soundtrackTag?: string; articleBody?: string; articleImage?: File; socialImage?: File }) => void | Promise<void>;
   /** Give up on the wallet and publish the post off-chain. */
   abandonMint: () => void;
   resetForm: () => void;
@@ -257,6 +257,8 @@ export interface LiveStreamHandoff {
   /** Picked in the composer. Present means go on air at once; a scheduled
    *  stream started later has none, so the sheet asks first. */
   devices?: LiveDevices;
+  /** The screen picked when Go live was pressed: the browser only opens its picker from that press. */
+  screen?: MediaStream | null;
 }
 
 export type CameraSide = 'front' | 'back';
@@ -265,6 +267,8 @@ export type CameraSide = 'front' | 'back';
 export interface LiveDevices {
   camera: boolean;
   mic: boolean;
+  /** Computers only, and in place of the camera. */
+  screen?: boolean;
   /** Which phone camera opens the live. Unset means the front one. */
   side?: CameraSide;
 }

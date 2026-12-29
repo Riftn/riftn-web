@@ -57,6 +57,7 @@ import {
   isSharedTabAudioSuppressed,
   noSoundMessage,
   requestDisplayCapture,
+  SCREEN_CONSTRAINTS,
   tuneDisplayAudio,
   tuneDisplayTrack,
 } from '@/lib/livepeer/display-capture';
@@ -291,18 +292,6 @@ function cameraConstraints(): MediaTrackConstraints {
   const portrait = window.innerHeight > window.innerWidth;
   return portrait ? PORTRAIT_VIDEO_CONSTRAINTS : VIDEO_CONSTRAINTS;
 }
-
-/**
- * Screens ask for 1080p where the camera asks for 720p: a downscaled desktop
- * turns small text into mush, and the whole point of this path is showing a
- * game, a chart or an editor. WebRTC drops the bitrate on its own when the
- * uplink can't hold it, so the ceiling costs nothing on a weak connection.
- */
-const SCREEN_CONSTRAINTS: MediaTrackConstraints = {
-  width: { ideal: 1920 },
-  height: { ideal: 1080 },
-  frameRate: { ideal: 30 },
-};
 
 const AUDIO_CONSTRAINTS: MediaTrackConstraints = {
   echoCancellation: true,

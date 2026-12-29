@@ -80,7 +80,7 @@ import { hlsUrlFor } from '@/lib/live-ingest';
 import { clearEncoderLive, encoderWindowOpen, saveEncoderLive } from '@/lib/encoder-live';
 import { CaptureCardSetup } from '@/components/app/live/CaptureCardSetup';
 import { PetInvite } from '@/components/app/pet/PetInvite';
-import { noSoundMessage, requestDisplayCapture } from '@/lib/livepeer/display-capture';
+import { SCREEN_CONSTRAINTS, canShareScreen, noSoundMessage, requestDisplayCapture } from '@/lib/livepeer/display-capture';
 
 // The host's view of the room while streaming from an encoder. Lazy: it is
 // heavy and only needed once the stream exists.
@@ -166,6 +166,8 @@ interface GoLiveModalProps {
     provider?: string;
     /** Picked in the composer: go on air at once with these. */
     devices?: LiveDevices;
+    /** Picked in the composer, in place of the camera. */
+    screen?: MediaStream | null;
     /** Already on air before the page was refreshed: back on at once. */
     resume?: { screen: MediaStream | null; capture: boolean; startedAt: number };
     /** Sent from OBS and its window was closed: straight back to it. */
@@ -184,17 +186,6 @@ type Step = 'setup' | 'devices' | 'ready' | 'broadcasting';
  * cards.
  */
 type StreamSource = 'camera' | 'screen' | 'capture' | 'rtmp' | 'external';
-
-/**
- * Screen capture is a desktop capability: getDisplayMedia is undefined on iOS
- * and on Android Chrome, so the option is feature-detected rather than guessed
- * from a viewport width. Kept inline instead of imported from the broadcaster —
- * that module is deliberately lazy and importing a constant would drag the
- * whole WebRTC chunk into this one.
- */
-const canShareScreen =
-  typeof navigator !== 'undefined' &&
-  typeof navigator.mediaDevices?.getDisplayMedia === 'function';
 
 /**
  * Splits an ingest URL into the two boxes an encoder actually has.
@@ -234,12 +225,9 @@ export function encoderCredentials(
   }
 }
 
-/** Matches the broadcaster's own screen constraints: 1080p keeps text legible. */
-const SCREEN_CONSTRAINTS: MediaTrackConstraints = {
-  width: { ideal: 1920 },
-  height: { ideal: 1080 },
-  frameRate: { ideal: 30 },
-};
+/** Sharing can be stopped from the browser's own bar while the post is still being made. */
+const liveScreen = (screen?: MediaStream | null) =>
+  screen?.getVideoTracks().some((track) => track.readyState === 'live') ? screen : null;
 
 /** Matches the server's cap on the thumbnail route. */
 const MAX_COVER_BYTES = 8 * 1024 * 1024;
@@ -515,8 +503,9 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
     // It aired before the refresh, so no way out of here may take its post down.
     wentLiveRef.current = !!resume;
     if (resume?.capture) setSource('capture');
-    if (resume?.screen) setScreenStream(resume.screen);
-    const hasInput = !!picked && (picked.camera || picked.mic || !!resume?.screen || !!resume?.capture);
+    const screen = resume?.screen ?? liveScreen(initialStream.screen);
+    if (screen) setScreenStream(screen);
+    const hasInput = !!picked && (picked.camera || picked.mic || !!screen || !!resume?.capture);
     if (picked && hasInput && autoStartedRef.current !== initialStream.streamId) {
       autoStartedRef.current = initialStream.streamId;
       startComposerStream(picked.camera, picked.mic);
@@ -529,7 +518,7 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
 
   const startComposerStream = (camera = cameraEnabled, mic = micEnabled) => {
     const resume = initialStream?.resume;
-    if (!initialStream || (!camera && !mic && !resume?.screen && !resume?.capture)) return;
+    if (!initialStream || (!camera && !mic && !resume?.screen && !liveScreen(initialStream.screen) && !resume?.capture)) return;
     // Per launch: one that fails after an earlier success is still discarded.
     wentLiveRef.current = !!resume;
     setStep('broadcasting');

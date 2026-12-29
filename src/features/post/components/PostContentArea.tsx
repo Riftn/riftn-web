@@ -21,7 +21,9 @@ import type { FilterSettings, CropSettings } from '../types/filters';
 import type { DraftVideoSnapshot } from '../lib/draft-video';
 import { useEffect, useCallback, useRef, useState } from 'react';
 import { PostCharCounter } from './PostCharCounter';
-import { Save, Clock, Square, Hash, AlertTriangle, AlignLeft, Layers } from "lucide-react";
+import { Save, Clock, Square, Hash, AlertTriangle, AlignLeft, Layers, ScreenShare } from "lucide-react";
+import { canShareScreen } from '@/lib/livepeer/display-capture';
+import { withDevice } from '../lib/live-devices';
 import { CONTENT_WARNING_MAX } from '@/components/app/cards/ContentWarningGate';
 import Upload from "@/components/ui/cut-icons/upload";
 import Calendar from "@/components/ui/cut-icons/events";
@@ -1036,6 +1038,8 @@ export function PostContentArea({
                 ? _copy("liveTiming.laterHint", { defaultValue: "Followers can set a reminder. You start it yourself when it's time." })
                 : liveMode === 'townhall'
                   ? ''
+                  : liveDevices?.screen
+                    ? _copy("goLive.screenPickHint", { defaultValue: "You'll pick the screen, window or tab next. Then it goes live with your selected audio." })
                   : liveDevices && !liveDevices.camera
                     ? liveDevices.mic
                       ? _copy("goLive.nowHintMic", { defaultValue: "Only your mic comes on when you tap Go Live." })
@@ -1049,12 +1053,13 @@ export function PostContentArea({
                 {([
                   { key: 'camera', Glyph: Video, label: _copy("goLive.sourceCamera", { defaultValue: "Camera" }) },
                   { key: 'mic', Glyph: Mic, label: _copy("goLive.microphone", { defaultValue: "Microphone" }) },
+                  ...(canShareScreen ? [{ key: 'screen', Glyph: ScreenShare, label: _copy("goLive.sourceScreen", { defaultValue: "Screen" }) } as const] : []),
                 ] as const).map(({ key, Glyph, label }) => (
                   <label key={key} className="flex h-11 min-w-0 flex-auto cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 text-xs font-medium text-white">
                     <Glyph className="h-4 w-4 shrink-0" />
                     <span className="min-w-0 flex-1 truncate">{label}</span>
-                    <Switch aria-label={label} checked={liveDevices[key]} disabled={!!scheduledDate}
-                      onCheckedChange={(on) => onLiveDevicesChange({ ...liveDevices, [key]: on })}
+                    <Switch aria-label={label} checked={!!liveDevices[key]} disabled={!!scheduledDate}
+                      onCheckedChange={(on) => onLiveDevicesChange(withDevice(liveDevices, key, on))}
                       className="shrink-0 data-[state=checked]:bg-white" />
                   </label>
                 ))}
