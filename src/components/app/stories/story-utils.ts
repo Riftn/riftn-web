@@ -37,8 +37,12 @@ export function startIndex(entry: ShelfEntry): number {
   return i < 0 ? 0 : i;
 }
 
+/** Newest first, whichever way a list came in. */
+export const newestFirst = (a: StoryItem, b: StoryItem) => Date.parse(b.createdAt) - Date.parse(a.createdAt);
+
+/** Someone's moments that can be watched, in playing order. */
 export function playable(items: StoryItem[]): StoryItem[] {
-  return items.filter(it => it.status === 'ready' && (it.mediaUrl || it.posterUrl));
+  return items.filter(it => it.status === 'ready' && (it.mediaUrl || it.posterUrl)).sort(newestFirst);
 }
 
 export const handleOf = (a: { username: string | null; address: string }) => personName({ username: a.username });

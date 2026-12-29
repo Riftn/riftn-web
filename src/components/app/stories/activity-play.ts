@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { ShelfEntry, StoryAuthor, StoryItem } from '@/lib/api/dehub/stories';
 import type { ActivityKind } from './activity';
+import { newestFirst } from './story-utils';
 import type { YearShare, YearSlide } from './year/year';
 
 /**
@@ -129,13 +130,16 @@ export function peekTitle({ title, show }: ActivityPlay): string | null | undefi
 
 /** One person, many things: live first, then lobby, Moments, the rest, then what is coming up. */
 const ORDER: ActivityKind[] = ['stream', 'stage', 'lobby', 'moment', 'replay', 'mint', 'post', 'scheduledLive', 'scheduledStage', 'event'];
+/** What is already up plays newest first; what is on now or coming keeps the row's order. */
+const DATED = new Set<ActivityKind>(['replay', 'mint', 'post']);
 const CAP: Partial<Record<ActivityKind, number>> = { replay: 3, mint: 3 };
 
 /** `lead` is what the person's tile shows (an activity key, or 'moment'), so that opens first. */
 export function groupFor(author: StoryAuthor, stories: StoryItem[], activity: StoryItem[], base?: ShelfEntry, lead?: string): ShelfEntry {
   const count: Partial<Record<ActivityKind, number>> = {};
   const leads = (item: StoryItem) => (item.activity ? item.id === ACTIVITY_ID + lead : lead === 'moment');
-  const kept = [...activity].sort((a, b) => Number(leads(b)) - Number(leads(a))).filter(item => {
+  const byAge = (a: StoryItem, b: StoryItem) => ORDER.indexOf(a.activity!.kind) - ORDER.indexOf(b.activity!.kind) || (DATED.has(a.activity!.kind) ? newestFirst(a, b) : 0);
+  const kept = [...activity].sort((a, b) => Number(leads(b)) - Number(leads(a)) || byAge(a, b)).filter(item => {
     const kind = item.activity!.kind;
     count[kind] = (count[kind] ?? 0) + 1;
     return count[kind]! <= (CAP[kind] ?? 99);
