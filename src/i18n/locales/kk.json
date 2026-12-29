@@ -3364,8 +3364,7 @@
     },
     "voteFailedHoldTokens": "Дауыс беру сәтсіз аяқталды. Дауыс беру үшін сізде Riftn токендері болуы керек.",
     "closesInDays": "{{count}} сағат қалды",
-    "closesInHours": "{{count}} минут қалды",
-    "closesInMinutes": "{{count}}m сол жақта"
+    "closesInHours": "{{count}} минут қалды"
   },
   "sidebar": {
     "posts": "Тақырыптар",
@@ -7242,8 +7241,6 @@
     "expired": "Мерзімі өткен",
     "active": "Белсенді",
     "inactive": "Белсенді емес",
-    "daysLeft_one": "{{count}}d сол жақта",
-    "daysLeft_other": "{{count}}d сол жақта",
     "legacyPlanMigrates": "Сақтау осы ескі токенмен бағаланған жоспарды тізім алдындағы баға бойынша доллар бағасына көшіреді.",
     "tokenAmount": "{{amount}} токен",
     "preListingTokenAmount": "Тізім алдындағы токен сомасы",

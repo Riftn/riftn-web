@@ -3361,8 +3361,7 @@
     },
     "voteFailedHoldTokens": "ಮತದಾನ ವಿಫಲವಾಗಿದೆ. ಮತ ಚಲಾಯಿಸಲು ನೀವು Riftn ಟೋಕನ್‌ಗಳನ್ನು ಹೊಂದಿರಬೇಕು.",
     "closesInDays": "{{count}}d ಎಡ",
-    "closesInHours": "{{count}}ಗಂ ಉಳಿದಿದೆ",
-    "closesInMinutes": "{{count}}m ಎಡಕ್ಕೆ"
+    "closesInHours": "{{count}}ಗಂ ಉಳಿದಿದೆ"
   },
   "sidebar": {
     "posts": "ವಿಷಯಗಳು",

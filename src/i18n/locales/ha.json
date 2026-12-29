@@ -2725,8 +2725,6 @@
     "noChannelsAvailable": "Babu tashoshi da ake da su",
     "live": "RAYE",
     "geoBlocked": "Stream geo-blocked ko ba shi da samuwa",
-    "retryCount_one": "Retry ({{count}} hagu)",
-    "retryCount_other": "Retry ({{count}} hagu)",
     "liveChat": "Tattaunawa kai tsaye",
     "title": "Talabijin"
   },
@@ -4180,7 +4178,6 @@
       "members": "Membobi",
       "noMatchingMembers": "Ba a samu abokin tarayya da aka kira wannan.",
       "noMembers": "Babu wanda a nan har yanzu",
-      "showMore": "Nuna ƙarin ({{remaining}} hagu)",
       "permissionsUpdated": "An sabunta izini",
       "slowModeUpdated": "Sannu a hankali yanayin updated",
       "permissionsNoAccess": "Ba ku da izini don canza waɗannan saitunan.",

@@ -7498,7 +7498,6 @@
       "notLive": "Iya bukhoma kuqala. Ukuvota kuyaqhubeka ekusakazeni okusakazayo njengamanje.",
       "startFailed": "Ukuvota akuqalanga. Zama futhi.",
       "closeFailed": "Ukuvota akuphelanga. Zama futhi.",
-      "live": "Ukuvota kuvuliwe · {{time}} kwesobunxele",
       "ended": "Ukuvota kuvaliwe",
       "votes_one": "{{count}} vote",
       "votes_other": "{{count}} votes",

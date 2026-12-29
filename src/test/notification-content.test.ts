@@ -80,7 +80,7 @@ describe('notification content', () => {
     expect(localizedNotificationContent(item, translate('en')) ?? content)
       .toBe('DHB bought fractions for 1,250.50 tokens');
     expect(localizedNotificationContent({ type: 'fraction_purchased', content: 'Sold for 20 $DHB' }, translate('tr')))
-      .toBe('Sold for 20 jeton');
+      .toBe('Sold for 20 token');
     expect(localizedNotificationContent({ ...item, content: 'Sold for 20 USDC' }, translate('en')) ?? 'Sold for 20 USDC')
       .toBe('Sold for 20 USDC');
     expect(localizedNotificationContent({ ...item, type: 'system' }, translate('en'))).toBeNull();
@@ -98,7 +98,7 @@ describe('notification content', () => {
   });
   it('keeps the formatted offer price in the reader’s language', () => {
     const item = { type: 'fraction_offer', content: 'DHB offered 1,25 $DHB/fraction' };
-    expect(localizedNotificationContent(item, translate('tr'))).toBe('DHB offered 1,25 jeton/fraction');
+    expect(localizedNotificationContent(item, translate('tr'))).toBe('DHB offered 1,25 token/fraction');
   });
   it('leaves free trades, identifiers and unrelated messages alone', () => {
     const t = translate('en');

@@ -3362,9 +3362,7 @@
       "joinOnProposal": "დისკუსიაში ჩართვა"
     },
     "voteFailedHoldTokens": "ხმის მიცემა ჩაიშალა. ხმის მისაცემად უნდა გქონდეთ Riftn ტოკენები.",
-    "closesInDays": "დარჩა {{count}} დღე",
-    "closesInHours": "{{count}}სთ მარცხნივ",
-    "closesInMinutes": "{{count}}m მარცხნივ"
+    "closesInDays": "დარჩა {{count}} დღე"
   },
   "sidebar": {
     "posts": "თემები",

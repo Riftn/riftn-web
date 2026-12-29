@@ -3378,9 +3378,7 @@
       "joinOnProposal": "Alăturați-vă discuției"
     },
     "voteFailedHoldTokens": "Votul a eșuat. Trebuie să deții tokenuri Riftn pentru a vota.",
-    "closesInDays": "{{count}}d stânga",
-    "closesInHours": "{{count}}h rămase",
-    "closesInMinutes": "{{count}}m stânga"
+    "closesInHours": "{{count}}h rămase"
   },
   "sidebar": {
     "posts": "Subiecte",
@@ -7245,8 +7243,6 @@
     "expired": "Expirat",
     "active": "Activ",
     "inactive": "Inactiv",
-    "daysLeft_one": "{{count}}d stânga",
-    "daysLeft_other": "{{count}}d stânga",
     "legacyPlanMigrates": "Salvarea migrează acest plan vechi cotat în token-uri la prețuri în dolari la rata pre-listare.",
     "tokenAmount": "{{amount}} token-uri",
     "preListingTokenAmount": "Suma de token-uri pre-listare",

@@ -3369,10 +3369,7 @@
       "empty": "Nog geen vrae nie. Begin die bespreking.",
       "joinOnProposal": "Sluit aan by die bespreking"
     },
-    "voteFailedHoldTokens": "Stem het misluk. Jy moet Riftn-tokens hou om te stem.",
-    "closesInDays": "{{count}} links",
-    "closesInHours": "{{count}}h links",
-    "closesInMinutes": "{{count}}m links"
+    "voteFailedHoldTokens": "Stem het misluk. Jy moet Riftn-tokens hou om te stem."
   },
   "sidebar": {
     "posts": "Onderwerpe",
@@ -4194,7 +4191,6 @@
       "members": "Lede",
       "noMatchingMembers": "Geen lede stem ooreen met die soektog nie",
       "noMembers": "Niemand hier nie",
-      "showMore": "Wys meer ({{remaining}} links)",
       "permissionsUpdated": "Toestemmings opgedateer",
       "slowModeUpdated": "Stadige modus opgedateer",
       "permissionsNoAccess": "Jy het nie toestemming om hierdie instellings te verander nie.",
@@ -6590,7 +6586,6 @@
     "close": "Sluit",
     "toolFlow": "Skepperstroom",
     "toolFlowDesc": "Ketting teks, verwysings, beeld en video modelle op 'n doek, hardloop dit in een betaling, deel dit met 'n skakel.",
-    "freeImagesLeft_one": "Gratis · {{count}} gratis beeld links",
     "freeImagesLeft_other": "Gratis · {{count}} gratis beelde oor",
     "priceFreeRateLimited": "Gratis · tarief perke van toepassing",
     "priceChecking": "Kontroleer prys...",
@@ -7252,8 +7247,6 @@
     "expired": "Verval",
     "active": "Aktief",
     "inactive": "Onaktief",
-    "daysLeft_one": "{{count}}d links",
-    "daysLeft_other": "{{count}}d links",
     "legacyPlanMigrates": "Besparing migreer hierdie ou token-gepryste plan na dollar pryse teen die voor-notering koers.",
     "tokenAmount": "{{amount}} tokens",
     "preListingTokenAmount": "Voor-notering token bedrag",
@@ -7519,7 +7512,6 @@
       "notLive": "Gaan eers regstreeks. 'N Peiling loop op die uitsending wat jy nou stroom.",
       "startFailed": "Die meningspeiling het nie begin nie. Probeer weer.",
       "closeFailed": "Stem het nie geëindig nie. Probeer weer.",
-      "live": "Stem oop · {{time}} links",
       "ended": "Stemming gesluit",
       "votes_one": "{{count}} stem",
       "votes_other": "{{count}} stemme",

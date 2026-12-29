@@ -7229,8 +7229,6 @@
     "expired": "Мөөнөтү бүттү",
     "active": "Активдүү",
     "inactive": "Активсиз",
-    "daysLeft_one": "{{count}}d сол",
-    "daysLeft_other": "{{count}}d сол",
     "legacyPlanMigrates": "Сактоо бул эски токен менен бааланган планды алдын ала тизмелөө баасы боюнча доллар баасына которот.",
     "tokenAmount": "{{amount}} токен",
     "preListingTokenAmount": "Алдын ала тизмелөө токен суммасы",

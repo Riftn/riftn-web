@@ -3363,7 +3363,6 @@
     },
     "voteFailedHoldTokens": "Hääletus ebaõnnestus. Hääletamiseks peate omama Riftni žetoone.",
     "closesInDays": "{{count}}d jäänud",
-    "closesInHours": "{{count}} vasakus",
     "closesInMinutes": "{{count}}m jäänud"
   },
   "sidebar": {
