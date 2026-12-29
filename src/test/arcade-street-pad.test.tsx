@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { StreetLook, StreetPad } from '@/components/app/arcade/StreetPad';
-import { floorSpeed, lookAt, sameFloorTap, waysAt } from '@/components/app/arcade/pad-ways';
+import { floorSpeed, floorTravel, lookAt, sameFloorTap, waysAt } from '@/components/app/arcade/pad-ways';
 
 beforeEach(() => { vi.useFakeTimers(); HTMLElement.prototype.setPointerCapture = vi.fn(); });
 afterEach(() => vi.useRealTimers());
@@ -73,11 +73,11 @@ it('keeps walking while the right thumb turns, changes pitch, and lifts independ
   };
   touch(walk, 'pointerdown', 1, 70, 10);
   touch(turn, 'pointerdown', 2, 135, 70);
-  expect(look).toHaveBeenLastCalledWith(1, 0);
+  expect(look).toHaveBeenLastCalledWith(.4, 0);
   touch(turn, 'pointerup', 3);
   expect(look).toHaveBeenCalledTimes(1);
   touch(turn, 'pointermove', 2, 70, 0);
-  expect(look).toHaveBeenLastCalledWith(0, -1);
+  expect(look).toHaveBeenLastCalledWith(0, -.4);
   touch(turn, 'pointerup', 2);
   expect(look).toHaveBeenLastCalledWith(0, 0);
   vi.advanceTimersByTime(1300);
@@ -86,7 +86,7 @@ it('keeps walking while the right thumb turns, changes pitch, and lifts independ
   expect(hold).toHaveBeenLastCalledWith('run', false);
   for (const event of ['pointercancel', 'lostpointercapture', 'blur']) {
     touch(turn, 'pointerdown', 4, 0, 70);
-    expect(look).toHaveBeenLastCalledWith(-1, 0);
+    expect(look).toHaveBeenLastCalledWith(-.4, 0);
     if (event === 'blur') fireEvent(window, new Event(event));
     else touch(turn, event, 4);
     expect(look).toHaveBeenLastCalledWith(0, 0);
@@ -96,7 +96,7 @@ it('keeps walking while the right thumb turns, changes pitch, and lifts independ
   expect(look).toHaveBeenLastCalledWith(0, 0);
 });
 
-it('doubles travel speed on a quick second floor click or tap, with the same slowdown near the target', () => {
+it('requires nearby taps in the same input mode and keeps the fast travel speed', () => {
   const click = { pointerType: 'mouse', timeStamp: 100, clientX: 75, clientY: 210 };
   const again = { ...click, timeStamp: 350, clientX: 79 };
   expect(sameFloorTap(click, again)).toBe(true);
@@ -104,7 +104,30 @@ it('doubles travel speed on a quick second floor click or tap, with the same slo
   expect(sameFloorTap(click, { ...again, clientX: 95 })).toBe(false);
   expect(sameFloorTap(click, { ...again, pointerType: 'touch' })).toBe(false);
   expect(sameFloorTap({ ...click, pointerType: 'touch' }, { ...again, pointerType: 'touch', clientX: 95 })).toBe(true);
-  expect(floorSpeed(40, false)).toBe(15);
-  expect(floorSpeed(40, true)).toBe(30);
-  expect(floorSpeed(1, true)).toBeCloseTo(4.8);
+  expect(floorSpeed(40)).toBe(30);
+  expect(floorSpeed(1)).toBeCloseTo(4.8);
+});
+
+it.each(['mouse', 'touch'])('moves only on a pair of %s taps and stops without coasting', pointerType => {
+  const me = { ahead: 0, aside: 0, push: 0 };
+  const trip = floorTravel(me);
+  const tap = (timeStamp: number, x = 70) => trip.tap({ pointerType, timeStamp, clientX: x, clientY: 210 }, { x, z: -45 });
+  expect(tap(10)).toBe(false);
+  expect(trip.target).toBeNull();
+  expect(tap(500)).toBe(false);
+  expect(tap(600, 150)).toBe(false);
+  expect(tap(690, 152)).toBe(true);
+  expect(trip.target).toMatchObject({ x: 152, z: -45 });
+  expect(tap(750, 151)).toBe(false);
+  expect(trip.target?.x).toBe(152);
+  Object.assign(me, { ahead: 24, aside: 7, push: 1 });
+  trip.stop();
+  expect(trip.target).toBeNull();
+  expect(me).toEqual({ ahead: 0, aside: 0, push: 0 });
+  expect(tap(810, 152)).toBe(false);
+  trip.forgetTap();
+  expect(tap(930, 151)).toBe(false);
+  me.ahead = 3;
+  trip.stop();
+  expect(me.ahead).toBe(3);
 });

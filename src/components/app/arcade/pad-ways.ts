@@ -19,12 +19,37 @@ export function lookAt(x: number, y: number, radius: number): [number, number] {
 
 export type FloorTap = Pick<PointerEvent, 'clientX' | 'clientY' | 'pointerType' | 'timeStamp'>;
 
-/** Compare screen positions because the camera starts travelling on the first tap. */
+/** Allow a thumb a little more room than a mouse for the second tap. */
 export function sameFloorTap(first: FloorTap, next: FloorTap) {
   const ms = next.timeStamp - first.timeStamp;
   return first.pointerType === next.pointerType && ms >= 0 && ms <= 360
     && Math.hypot(next.clientX - first.clientX, next.clientY - first.clientY) <= (next.pointerType === 'touch' ? 24 : 12);
 }
 
-export const floorSpeed = (distance: number, fast: boolean) =>
-  Math.min(15, Math.max(1.2, distance * 2.4)) * (fast ? 2 : 1);
+export const floorSpeed = (distance: number) => Math.min(30, Math.max(2.4, distance * 4.8));
+
+/** A single tap never starts a trip. Manual input drops both the pending tap and any automatic motion. */
+export function floorTravel(motion: { ahead: number; aside: number; push: number }) {
+  let first: FloorTap | null = null;
+  let target: { x: number; z: number; since: number; from: number } | null = null;
+  return {
+    get target() { return target; },
+    tap(event: FloorTap, { x, z }: { x: number; z: number }) {
+      if (!first || !sameFloorTap(first, event)) {
+        const { clientX, clientY, pointerType, timeStamp } = event;
+        first = { clientX, clientY, pointerType, timeStamp };
+        return false;
+      }
+      first = null;
+      target = { x, z, since: 0, from: Infinity };
+      motion.push = 0;
+      return true;
+    },
+    forgetTap() { first = null; },
+    stop() {
+      first = null;
+      if (target) motion.ahead = motion.aside = motion.push = 0;
+      target = null;
+    },
+  };
+}

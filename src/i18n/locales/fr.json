@@ -7173,7 +7173,7 @@
     "priceAfterFree": "{{free}} gratuites par jour, puis {{tokens}}",
     "motionOff": "Arrêter les animations",
     "motionOn": "Lancer les animations",
-    "walkMouse": "Marchez avec WASD (ZQSD) ou les flèches, ou cliquez sur le sol pour y aller. Faites glisser pour regarder autour.",
+    "walkMouse": "Double-cliquez sur le sol pour avancer ou utilisez ZQSD (WASD) ou les flèches. Faites glisser pour regarder autour de vous.",
     "startWalking": "Commencer à marcher",
     "walkStreet": "Parcourir la rue",
     "previousGame": "Jeu précédent",
