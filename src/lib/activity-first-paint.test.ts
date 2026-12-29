@@ -72,10 +72,12 @@ it('keeps a row for its own account only, and not for long', () => {
 });
 
 it('draws as many empty seats as the last row had', () => {
-  expect(expectedRowLook(false)).toEqual({ faces: true, count: 7, create: false });
-  expect(expectedRowLook(true)).toEqual({ faces: false, count: 4, create: false });
-  rememberRowLook({ faces: true, count: 11, create: true });
-  expect(expectedRowLook(true)).toEqual({ faces: true, count: 11, create: true });
+  expect(expectedRowLook(false)).toEqual({ faces: true, count: 7, create: false, own: false });
+  expect(expectedRowLook(true)).toEqual({ faces: false, count: 4, create: false, own: false });
+  rememberRowLook({ faces: true, count: 11, create: true, own: false });
+  expect(expectedRowLook(true)).toEqual({ faces: true, count: 11, create: true, own: false });
+  rememberRowLook({ faces: true, count: 11, create: false, own: true });
+  expect(expectedRowLook(true)).toEqual({ faces: true, count: 11, create: false, own: true });
 });
 
 it('keeps faces or pills while someone looks, and counts again out of sight', () => {

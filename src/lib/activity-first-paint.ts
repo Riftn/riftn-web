@@ -53,11 +53,11 @@ export function savedActivityRow(owner: string, now = Date.now()): ActivityRow |
   }
 }
 
-export interface RowLook { faces: boolean; count: number; /** The + tile leads the row. */ create: boolean }
+export interface RowLook { faces: boolean; count: number; /** The + tile leads the row. */ create: boolean; /** Your story leads it, with the + on it. */ own: boolean }
 
 /** Faces or full pills, and how many, so the empty seats match what lands in them. */
-export function rememberRowLook({ faces, count, create }: RowLook) {
-  try { localStorage.setItem(LOOK_KEY, `${faces ? 'faces' : 'pills'}:${count}:${create ? 1 : 0}`); } catch { /* The usual look is assumed. */ }
+export function rememberRowLook({ faces, count, create, own }: RowLook) {
+  try { localStorage.setItem(LOOK_KEY, `${faces ? 'faces' : 'pills'}:${count}:${own ? 2 : create ? 1 : 0}`); } catch { /* The usual look is assumed. */ }
 }
 
 export function expectedRowLook(desktop: boolean): RowLook {
@@ -65,7 +65,7 @@ export function expectedRowLook(desktop: boolean): RowLook {
   try { saved = localStorage.getItem(LOOK_KEY) ?? ''; } catch { /* The usual look is assumed. */ }
   const [look, count, create] = saved.split(':');
   const faces = look ? look === 'faces' : !desktop;
-  return { faces, create: create === '1', count: Math.min(Math.max(Number(count) || (faces ? 7 : 4), 1), faces ? 16 : 6) };
+  return { faces, create: create === '1', own: faces && create === '2', count: Math.min(Math.max(Number(count) || (faces ? 7 : 4), 1), faces ? 16 : 6) };
 }
 
 /** Live TV is always there, so on its own it says nothing about the rest. */

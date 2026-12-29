@@ -6,7 +6,7 @@
  * Post, Create NFT, Live, Stage and Status. Phones get a sheet from the bottom; desktop
  * gets a menu under the +. Every option opens its real flow.
  */
-import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties } from 'react';
+import { lazy, Suspense, useContext, useEffect, useMemo, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import Add from '@/components/ui/cut-icons/add';
@@ -250,6 +250,35 @@ export function StoryCreatePill() {
       </TodayBar>
       {elements}
     </div>
+  );
+}
+
+/** Faces only, nothing of yours up: your picture with the + on it opens the menu. */
+export function StoryCreateFace({ children }: { children: ReactNode }) {
+  const { menuOpen, toggle, createLabel, elements } = useCreateMenu();
+  return (
+    <>
+      <button type="button" data-story-tile data-kind="create" data-own-face data-plus="" aria-haspopup="menu" aria-expanded={menuOpen}
+        aria-label={createLabel} onClick={event => toggle(event.currentTarget, 'left')}>
+        {children}
+        <span data-own-plus aria-hidden="true"><Add /></span>
+      </button>
+      {elements}
+    </>
+  );
+}
+
+/** Faces only, your story up: the + on your own circle. */
+export function StoryCreatePlus() {
+  const { menuOpen, toggle, createLabel, elements } = useCreateMenu();
+  return (
+    <>
+      <button type="button" data-own-plus aria-haspopup="menu" aria-expanded={menuOpen} aria-label={createLabel}
+        onClick={event => toggle(event.currentTarget, 'left')}>
+        <Add />
+      </button>
+      {elements}
+    </>
   );
 }
 
