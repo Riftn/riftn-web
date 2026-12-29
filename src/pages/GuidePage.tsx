@@ -360,7 +360,7 @@ const GuidePage: React.FC = () => {
 
             {/* Search bar */}
             <div className="relative flex-1 max-w-xs mx-3 sm:mx-0 sm:flex-none sm:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30 pointer-events-none" />
+              <Search data-guide-search-icon className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30 pointer-events-none" />
               <input
                 ref={searchInputRef}
                 type="text"

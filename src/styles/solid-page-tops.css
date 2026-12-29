@@ -44,12 +44,14 @@ html[data-theme='system'][data-system-tone='light']:not([data-colourful]) {
 /* Match the header itself, even when there is no app main panel. The
    desktop and phone glass sheets also paint a separate rim and backdrop. */
 html[data-theme='system']:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
-  [data-feed-nav-outer]:has(> :is([data-kit-pill], [data-page-bento]:not([data-keep-bento], [data-bento-flat]))):not(
+  [data-feed-nav-outer]:not(
     [data-home-tabs], [data-profile-tabs], [data-notifications-drawer] *, [role='dialog'] *,
     [data-vaul-drawer] *, [data-on-media] *, [data-keep-bento], [data-keep-bento] *
   ) {
-  background: var(--page-top) !important;
-  backdrop-filter: none !important;
+  &:has(> :is([data-kit-pill], [data-page-bento]:not([data-keep-bento], [data-bento-flat]))) {
+    background: var(--page-top) !important;
+    backdrop-filter: none !important;
+  }
 
   & > :is([data-kit-pill], [data-page-bento]:not([data-keep-bento], [data-bento-flat])),
   & [data-kit-search-drawer] {
@@ -73,7 +75,7 @@ html[data-theme='system']:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):
     box-shadow: none !important;
   }
   &[data-guide-toolbar] input::placeholder,
-  &[data-guide-toolbar] svg:has(+ input) {
+  &[data-guide-toolbar] [data-guide-search-icon] {
     color: currentColor !important;
     opacity: 0.65;
   }

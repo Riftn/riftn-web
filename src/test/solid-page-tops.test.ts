@@ -28,7 +28,7 @@ describe('sticky page tops in Legacy dark and light', () => {
   });
 
   it('removes glass from shared and standalone page headers at both widths', () => {
-    const header = rule('[data-feed-nav-outer]:has(');
+    const header = rule('&:has(> :is([data-kit-pill], [data-page-bento]');
     expect(weight(header)).toBeGreaterThan(12);
     expect(header).not.toContain('[data-main-panel]');
     expect(header).toContain('[data-home-tabs], [data-profile-tabs]');
@@ -46,6 +46,7 @@ describe('sticky page tops in Legacy dark and light', () => {
   it('keeps Guide search and navigation unboxed with a visible focus line', () => {
     const guide = read('src/pages/GuidePage.tsx');
     expect(guide).toMatch(/data-feed-nav-outer data-guide-toolbar[^>]*>\s*<div data-page-bento/);
+    expect(guide).toContain('data-guide-search-icon');
     expect(rule('[data-guide-toolbar] :is(input, button')).toContain('background: transparent !important');
     expect(rule('[data-guide-toolbar] input:focus')).toContain('inset 0 -2px currentColor');
   });
