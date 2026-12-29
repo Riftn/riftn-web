@@ -30,6 +30,7 @@ import {
   type CreatorPack,
   type PackKind,
 } from '@/lib/creator-packs/api';
+import { packName } from '@/lib/creator-packs/name';
 import { PACK_KINDS, PACK_TIER_ORDER, packLimitsFor } from '@/lib/creator-packs/limits';
 import { PackCover } from '@/components/app/packs/PackPickerParts';
 import { PackLocked, packErrorMessage } from '@/components/app/packs/PackGate';
@@ -66,7 +67,7 @@ function PackCard({ pack, action }: { pack: CreatorPack; action?: ReactNode }) {
         <PackCover pack={pack} className="w-full h-full" />
       </div>
       <div className="min-w-0">
-        <p className="text-sm font-medium text-white truncate">{pack.name}</p>
+        <p className="text-sm font-medium text-white truncate">{packName(t, pack)}</p>
         <p className="text-[11px] text-zinc-400">
           {t('creatorPacks.itemCount', { count: pack.item_count })}{pack.save_count > 0 ? ` · ${t('creatorPacks.saveCount', { count: pack.save_count })}` : ''}
         </p>

@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 import { FadeRow } from '@/components/ui/fade-row';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePickerPacks, type CreatorPack, type PackItem, type PackKind } from '@/lib/creator-packs/api';
+import { packName } from '@/lib/creator-packs/name';
 
 export function PackCover({ pack, className }: { pack: Pick<CreatorPack, 'cover_url' | 'name'>; className?: string }) {
   return pack.cover_url ? (
@@ -79,8 +80,8 @@ export function PackStrip({
         <button
           key={p.id}
           type="button"
-          title={p.name}
-          aria-label={p.name}
+          title={packName(t, p)}
+          aria-label={packName(t, p)}
           onClick={() => onChange(p.id)}
           aria-pressed={active === p.id && !saved?.on}
           className={cn(

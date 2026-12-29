@@ -807,17 +807,34 @@ export function ProfileHeader({
             </div>
             <div data-profile-handle-row className="flex flex-wrap items-center gap-x-2 gap-y-1">
               {badgeLayout.under.map((id) => nameBadge(id))}
-              <button
-                onClick={() => {
-                  const username = profile.handle.replace('@', '');
-                  navigator.clipboard.writeText(viewerShareUrl(`https://riftn.com/${username}`));
-                  trackShare('copy_link', { kind: 'profile' });
-                  toast.success(_copy("copy.04a12cab619d", { defaultValue: "Link copied" }));
-                }}
-                className="min-w-0 max-w-full truncate text-zinc-500 text-lg hover:text-zinc-300 transition-colors"
-              >
-                {profile.handle}
-              </button>
+              {!!profile.handle && (
+                <button
+                  onClick={() => {
+                    const username = profile.handle.replace('@', '');
+                    navigator.clipboard.writeText(viewerShareUrl(`https://riftn.com/${username}`));
+                    trackShare('copy_link', { kind: 'profile' });
+                    toast.success(_copy("copy.04a12cab619d", { defaultValue: "Link copied" }));
+                  }}
+                  className="min-w-0 max-w-full truncate text-zinc-500 text-lg hover:text-zinc-300 transition-colors"
+                >
+                  {profile.handle}
+                </button>
+              )}
+              {!profile.handle && !isViewingOwnProfile && profile.walletAddress && (
+                // Nobody has claimed this wallet: its address is all there is to go by.
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard.writeText(profile.walletAddress!);
+                    toast.success(_copy("copy.b00057d60b08", { defaultValue: "Address copied" }));
+                  }}
+                  data-profile-address
+                  className="flex max-w-full items-center gap-1.5 text-start text-xs text-zinc-400 transition-colors [@media(hover:hover)]:hover:text-zinc-300"
+                >
+                  <span dir="ltr" className="min-w-0 break-all">{profile.walletAddress}</span>
+                  <Copy className="h-3.5 w-3.5 shrink-0" />
+                </button>
+              )}
               {profile.verified && <VerifiedBadge className="self-center" />}
               {showDetails && profile.ensName && (
                 /* Beside the handle, never instead of it: the username is what
