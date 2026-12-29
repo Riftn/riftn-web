@@ -103,7 +103,13 @@ export function lightStreet(box: HTMLElement, app = false): void {
   const polygon = (points: Outline) => `polygon(${points.map(([x, y]) => `${(half + x) / width * 100}% ${y / height * 100}%`).join(',')})`;
   const skyline = [...roof, ...roof.slice().reverse().map(([x, y]): Point => [-x, y]), [-half, height], [half, height]] as Outline;
   const street = layer(stage, fill + `background:#030918;clip-path:${polygon(skyline)};`);
-  const image = (css = '') => layer(street, fill + `background:url("${still.src}") center/100% 100% no-repeat;` + css);
+  const image = (css = '') => {
+    const picture = Object.assign(new Image(), { alt: '', decoding: 'sync', fetchPriority: 'high' });
+    picture.style.cssText = fill + 'max-width:none;' + css;
+    picture.src = still.src;
+    street.append(picture);
+    return picture;
+  };
   // Only allocate the cabinet's own rectangle for each animated layer.
   const cabinet = (shape: Outline, sign: number) => {
     const xs = shape.map(([x]) => half + sign * x), ys = shape.map(([, y]) => y);
@@ -124,6 +130,7 @@ export function lightStreet(box: HTMLElement, app = false): void {
       machines.forEach((shape, row) => {
         const on = powerUp.cabinet(row, sign > 0);
         const part = cabinet(shape, sign);
+        part.dataset.cabinet = String(row * 2 + (sign > 0 ? 1 : 0));
         play(part, row ? fade : [{ opacity: 0 }, { opacity: .16, offset: .35 }, { opacity: 1 }], on, row ? 165 : 315);
         if (row) return;
         // A thin CRT line opens into the nearest two pictures.
@@ -151,6 +158,7 @@ export function lightStreet(box: HTMLElement, app = false): void {
   strings.forEach(([reach, y, sag, count], row) => {
     const arc = (u: number) => y - sag * u * u;
     const strand = layer(stage, fill);
+    strand.dataset.strand = String(row);
     for (let i = 0; i < count; i++) {
       const f = i / (count - 1), u = 2 * f - 1, x = half + u * reach;
       const at = `left:${100 * x / width}%;top:${100 * arc(u) / height}%;`;
@@ -159,6 +167,7 @@ export function lightStreet(box: HTMLElement, app = false): void {
         layer(strand, at + `width:${100 * Math.hypot(dx, dy) / width}%;height:1px;background:#060813;transform-origin:left;transform:rotate(${Math.atan2(dy, dx)}rad)`);
       }
       const bulb = layer(strand, at + `height:${(portrait ? 4.2 : 6) / (1 + row * .54)}%;aspect-ratio:1;translate:-50% -45%;background:radial-gradient(closest-side,#fff9dc 12%,#ffc473b8 21%,#ffa55040 43%,transparent)`);
+      bulb.dataset.bulb = String(i);
       if (!calm && since < powerUp.end) play(bulb, fade, powerUp.strand(row, f), 90);
     }
   });

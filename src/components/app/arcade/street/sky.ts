@@ -122,7 +122,7 @@ export function heavens(renderer: THREE.WebGLRenderer, keep: Keep, small: boolea
   const dots = { value: 1 };
   const stars = new THREE.Points(points, keep(new THREE.ShaderMaterial({
     // Not marked transparent, so they are drawn with the sky, before anything stands in front of them.
-    depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true, uniforms: { dots, time, entrance },
+    depthTest: false, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true, uniforms: { dots, time, entrance: uniforms.entrance },
     vertexShader: /* glsl */`
       attribute float size;
       uniform float dots, time;
