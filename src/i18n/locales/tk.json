@@ -460,7 +460,6 @@
     "faq": {
       "a2": "Ýok. Şu günki diňleýjileriň ýerinde seretmegi dowam ediň we Riftn-da onuň ýanynda guruň. Riftn kompozitorynyň çapyrma-posty, şonuň üçin siz eýýäm ulanýan her bir platforma öz diňleýjileriňize üns berýär.",
       "a3": "Hawa. OBS-i saýlaň we Riftn size OBS, Streamlabs ýa-da RTMP kodlaýjy üçin hemişelik akma açaryny berýär. Siz hem telefonyňyzdan, brauzerinizden ýa-da tutyş kartyňyzdan diri gidip bilersiňiz.",
-      "a5": "Öwrenme sahypasyny açyp, öz baglanyşygyňyzy tapyň. Bu arkaly gatnaşýanlaryň ählisi size degişli we siz olaryň 20% -i we 5% -i Riftn tokenlerinde tölenýän çagyrylýan adamlardan alýarsyňyz.",
       "q2": "Men TikTok ýa-da Twitch arkaly seretmegi bes etmelimi?",
       "q3": "Biz Oksitaniýa bilen gatnaşyp bilerismi?",
       "q5": "Ýoldaşym bilen habarlaşmak üçin näme etmeli?"
@@ -479,7 +478,6 @@
     },
     "reasons": {
       "body2": "Siziň diňleýjileriňiz başgalaryň maglumat bazasynda bir serişde däl. Çykyşlar we ýükler zähmet zähmetine zähmet çekip biler, iýmit wagtlaýyn we kod açyk manyda, şonuň üçin hiç kim düzgünleri sessiz ýazmaýar.",
-      "body3": "Sizgeň invite linkiňizde sizge her birinňiň sizgeň yoldan gelyýänleriniň faaliýyetinin 20%ýný, olarak da onlarňýň gelyýänleriniň 5%ýňýň döwretmeýän faaliýyetini öderýär, Riftn tokenleriňde ödenýär.",
       "body4": "Sorular, işdeşlik we partiýalary görmek üçin canlı ses sahnalaryny gurşap alyň. Birini öňünden habar beriň, diňleýjileriňiz bilen paýlaşyp, diňleýjileriňiz bilen diňläň.",
       "body5": "Birləşdirin və Riftn kompozitorundan X, Instagram, YouTube, TikTok, Farcaster və səkkiz digər platformaya nəşr et. TikTok-u kəşfiyyat mühərriki kimi saxlayın və sahib olduğunuz auditoriyanı qurarkən.",
       "body6": "Bütin YouTube kanalyny, ýa-da TikTok, Vimeo ýa-da SoundCloud profilyny bir toparda import ediň. Siz tölemegiň öň ýanynda Riftn tokenlerinde dogry baha görkezilýär.",
@@ -1987,7 +1985,6 @@
     "refundAddressHint": "Eger üýtgeşik tamamlanmasa, {{symbol}} bu ýere iberilýär.",
     "sendFromWallet": "Gapjygymdan {{amount}} {{symbol}} iber",
     "walletSendSubmitted": "Iberildi. ETH-iňiz birnäçe minutda Base-e geler.",
-    "earningsComparisonNote": "Bäsdeş sanlar çap edilen senagat görnüşlerinden çenlenýär, ölçelen tölegler däl — hakyky RPM nişe, tomaşaçy ýurt we tomaşa wagty bilen üýtgeýär, şonuň üçin her bahany hakyky girdejileriňize laýyklykda redaktirläň. Riftn sanlary hakyky sowgat girdejileriňiziň göni token bahasynda öwrülmegi we abuna ýazylmalary, PPV we dükan satuwlaryny öz içine almaýar. Görlenler iň soňky 100 postuňyzdan jemlenýär.",
     "txGeneric": "{{type}} — {{amount}} token",
     "txAiPromptSpent": "AI buýrugyna {{amount}} token sarp edildi",
     "txReceivedFrom": "{{from}}-dan {{amount}} token alyndy",
@@ -2238,7 +2235,6 @@
   },
   "leaderboard": {
     "title": "Reýting",
-    "subtitle": "Her 5 minutda awtomatik täzelenýär",
     "holdings": "Saklanýanlar",
     "spent": "Sarp edilen",
     "earned": "Gazanylan",
@@ -2788,8 +2784,6 @@
       "title": "Diri",
       "help": "Bu adam özbaşdak ýaşasyn. Ol öz sagadyny, işlerini, halaýan we jogaplaryny öz sesinde saklaýar we gije ýatýar.",
       "starting": "Onuň häsiýetleri...",
-      "awake": "{{home}}",
-      "asleep": "{{home}}",
       "next": "soňra barlaň {{time}}",
       "recent": "Soňky wagtlar",
       "empty": "Häzir hiç zat ýok. Tizden barlap görerin.",
@@ -2852,7 +2846,6 @@
       "examples": "Günde bir gezek şu barada ýazgy goý: garaşsyz aýdym-saz\nStil: bilesigeliji, gysga we söhbetdeşlik äheňinde\nGünde iň köp 2 sany täze ýazgyny hala, mowzuklary: aýdym-saz, janly konsertler, winil plastinkalar",
       "preparing": "Tərbiýe göreki iş…",
       "run": "Tizden ylga",
-      "limits": "Bir gündelik iş we her bir iş üçin 3 sany ýerlikli söýgi. Ähli işgärler 20 minutlyk post gapyny paýlaşýarlar. Fotolar seretilen baştutanlary ulanýar; videolar örtük suratyna mätäç. Postlar 500-den gowrak harytdan aşak galýar. Ýa-da, ony ýalaňaçlyk bilen etmeli däl.",
       "createFirst": "Bu işi ýerine ýetirmek üçin aşakdaky agenti döret.",
       "list": "Vazifeler",
       "refresh": "Täzeleşdir",
@@ -2887,7 +2880,6 @@
         "author": "Kalkülot (fakultativ)",
         "category": "Kalkülot (fakultativ)",
         "authorPlaceholder": "@username ýa-da pulçuk",
-        "categoryPlaceholder": "Doğru kateqoriýa ady",
         "filterHelp": "Ähli postlar üçin filtrleri boş goýuň.",
         "mode": "Tapşyrma Tipi",
         "write": "Ýolbaşçylyk maslahatynyň görkezmeleri",
@@ -3574,7 +3566,6 @@
     "unblock": "Blokdan aýyr",
     "profileUrlCopied": "Profil URL göçürildi",
     "usernameCopied": "Ulanyjy ady göçürildi",
-    "addressCopied": "Salgy göçürildi",
     "noWalletAddress": "Gapjyk salgysy ýok",
     "notificationsEnabled": "Bu profil üçin habarnamalar açyldy"
   },
@@ -3873,7 +3864,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Topar sözbaşysyndan token baglaň (üýtget, soňra Ticker) we her satyn alyş bu çatda görüner.",
-      "unsupported": "${{symbol}} satyn alyş botunyň entek yzarlamaýan zynjyrynda ýa-da howuz görnüşinde. Goldanylýanlar: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism we Avalanche (Uniswap v2/v3 görnüşli howuzlar).",
       "enabled": "Satyn alyş duýduryşlaryny goý",
       "minUsd": "Goýmak üçin iň kiçi satyn alyş"
     },
@@ -4844,12 +4834,9 @@
     "priceUnder10": "10 $",
     "price10to50": "$ 10 – 50 $",
     "price50to100": "$ 50 – 100 $",
-    "price100to500": "– salary",
     "price500plus": "500+ $",
     "sortBy": "Öňki ýaly",
     "sortNewest": "Täze",
-    "sortPriceAsc": "Libellés: → kiçigöwünli",
-    "sortPriceDesc": "Libellés: → kiçigöwünli",
     "priceRange": "ABŞ dollary (ABŞ dollary)",
     "min": "Min",
     "max": "Maks",
@@ -5687,7 +5674,6 @@
       }
     },
     "avatarTitle": "Gürleýän portret",
-    "avatarRequirements": "Inedördül PNG portret, 512–2048 piksel, 5 MB-a çenli. Mono 24 kHz 16-bit PCM WAV, 5–30 sekunt. Sekundyň soňky bölegi dymyşlyk bilen doldurylýar.",
     "avatarPortrait": "Portret PNG saýla",
     "avatarAudio": "Gürleýiş WAV saýla",
     "avatarPermission": "Bu portreti janlandyrmaga we bu sesi ulanmaga rugsadym bar.",
@@ -5709,7 +5695,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Uzaltmak üçin bir çeşme klip goşuň.",
     "extensionSeconds": "+{{seconds}}s täze görnüş",
-    "extensionHelp": "Çeşme klipiňizi takmynan dört täze sekunt bilen gaýtarýar. Netije 24 fps-de 720p-a çenli ölçeglenýär. Uzaltma üçin täze ses döredilýär.",
     "extensionForward": "Çeşme klipiňizden soň takmynan dört sekunt goş",
     "extensionBackward": "Çeşme klipiňizden öň takmynan dört sekunt goş",
     "expandDescription": "Suratyň täze serhetlerini döret. Islege görä iňlis dilinde prompt; bir çeşme surat.",
@@ -5724,7 +5709,6 @@
       "progress": "{{total}} bilim barlagyndan {{completed}} geçildi",
       "check": "Jogaby barla",
       "correct": "Bilim barlagy geçildi",
-      "retry": "Gaýtadan synanyşyň. Ýokardaky sapagy gözden geçiriň.",
       "exerciseTitle": "Amaly maşk",
       "exerciseHint": "Öz studiýa iş ýeriňizde üýtgedip bolýan mysaly açyň. Garalamany açmak mugt; döretmek siziň gözden geçirmegiňizi we öz bahasyny talap edýär. Döretmezden öň mysaly üýtgediň.",
       "openExercise": "Maşk garalamasyny aç",
@@ -6339,7 +6323,6 @@
     "copy": "Kopyala",
     "speaker": "Gürleýji",
     "readyToDownload": "Çykyş üçin taýýarlyk gör",
-    "noPreviewForFormat": "Bu format brauzerde öňünden seretilmeýär. Ony indirip, 3D esbaplaryňyzda açyň — ýa-da indiki gezek GLB hökmünde çykaryň.",
     "threeDModel": "3D nusga",
     "aspectGeneration": "{{aspect}} nesil",
     "reconstructedFromImage": "Ýokarda agzalan suratdan täzeden guruldy.",
@@ -6932,8 +6915,6 @@
     "filterCount": "Filter ({{count}})",
     "sort": "Seret",
     "sortNewest": "Täze",
-    "sortPriceAsc": "Libellés: → kiçigöwünli",
-    "sortPriceDesc": "Libellés: → kiçigöwünli",
     "sortShortest": "Birinji kiçijik",
     "priceDhb": "Baha (nyşanlar)",
     "bandUnder10k": "10k astynda",
@@ -7054,8 +7035,6 @@
     "filterCount": "Filter ({{count}})",
     "sort": "Seret",
     "sortNewest": "Täze",
-    "sortPriceAsc": "Libellés: → kiçigöwünli",
-    "sortPriceDesc": "Libellés: → kiçigöwünli",
     "sortFollowers": "Köp şägirtler",
     "sortUploads": "Çykarylanlaryň köpüsi",
     "priceDhb": "Baha (nyşanlar)",
@@ -7513,7 +7492,6 @@
       "step3": "Täzeleşdirilenden soň, sag basyň we häzirki sahypa kaşyny saýlaň.",
       "copy": "Baglaýyşy nusgala",
       "copyFailed": "Kopyalap bolmady. baglaýyşy saýlap, özüňiz kopyalap bilersiňiz.",
-      "rotate": "- Täze baglanyşygy döret",
       "rotateConfirm": "Men ýene-de bir baglanyşdyrmak isleýärinmi? Öňki işden dessine çykýar, şol sebäpli täze işden çykmaly.",
       "rotated": "Täze baglaýyş taýýar. OBS-a goý.",
       "rotateFailed": "Men täze baglanyşygy döredip bilmedim. Gaýtalaň",
@@ -7819,8 +7797,7 @@
           "hint": "Ýüz sagatlyk hawada."
         },
         "legend": {
-          "name": "Asly",
-          "hint": "10. Honto ýönekeý kesildi"
+          "name": "Asly"
         },
         "ignition": {
           "name": "Otdal",
@@ -7915,7 +7892,6 @@
     "publishing": "Çap edilýär…",
     "youAreGoingLive": "Siz canlı gidýärsiňiz",
     "streamIsReady": "Canlı akış hazır",
-    "web3AuthSlow": "Web3Auth hizmeti şu anda yavaş çalışıyor veya zaman aşımına uğruyor. İnternet bağlantınızı kontrol edin veya sayfayı yenileyin.",
     "signingFailed": "Blockchain imzalama başarısız oldu. Cüzdanınızı kontrol edin veya sayfayı yenileyin.",
     "createStreamFailed": "Akış oluşturulamadı",
     "copied": "Panoya kopyalandı",
@@ -8221,7 +8197,6 @@
     "signInForAudioLibrary": "Ýatda saklanan şahsy ses kitaphanaňyzy açmak üçin giriň.",
     "audioLibraryFailed": "Ýatda saklanan sesiňizi ýükläp bolmady. Gaýtadan synanyşyň.",
     "audioSavePending": "Ses taýýar, ýöne onuň şahsy kitaphana ýatda saklanmagy garaşylýar. Ony almak üçin dowam ediň.",
-    "confirmInterruptedRetry": "Kesilen ses ýa-da kömekçi meselesini gaýtalaň. Onuň öňki netijesi näbelli we gaýtalamak işi gaýtalap biler. Bar bolan töleg we tölegli iş ID-leri gaýtadan ulanylar.",
     "disconnect": "Baglan",
     "resumeRun": "Ýatda saklanan işi dowam et",
     "recoveryHint": "Iş we töleg salgylary bu enjamda saklanýar. Başga iş başlamazdan ozal kesilen işi dowam ediň.",
@@ -8692,7 +8667,6 @@
     "reviewName": "Başlyk",
     "reviewNamePlaceholder": "Asl ady saklamak üçin boş goýuň",
     "reviewDescription": "Açyklama",
-    "reviewDescriptionPlaceholder": "1) Birinjiden, App Find (Bu Step TV üçin)",
     "reviewLiveWarning": "Bu baglanyşyk direlýän akymy. Bu iş tamamlanýança garaşyň we onuň ýerine ýazgysyny import ediň.",
     "reviewCancel": "Gaýd Et",
     "reviewConfirm": "Çyk",
@@ -8917,7 +8891,6 @@
       "crown": "Bir täç derýadan çykyp, şöhle saçýar.",
       "magicRing": "Bir ýüzük ýer ýüzüniň ortasynda ýerleşýär we parlaýan ýüzükler bilen çykýar.",
       "party": "Konfetti uçup, diskoteka topy düşýär.",
-      "gold10": "Ekranda altyn we kümüşler 10 saniye ýagyş ýagýar.",
       "ultimate": "Her bir baýramçylyk bir gezekde — altyn, konfet, kümüş we trofeýa."
     },
     "ttsLabel": "Bir zady gaty aýt",
@@ -9351,7 +9324,6 @@
       "diffusion": "Ýaýramak",
       "saving": "Kadr taýýarlanýar…",
       "useFrame": "Render edilen kadry kadr salgysy hökmünde ulan",
-      "frameHint": "320 × 180 PNG döredýär we ony bu kadryň salgylaryna goşýar. Döretmezden ozal salgy çägini we modeliň bahasyny gözden geçiriň.",
       "frameName": "Sahna meýdançasynyň kadry"
     },
     "film": {
@@ -9423,7 +9395,6 @@
       "rangeHint": "Her bir faýl 2.2 saniyelik Riftn soňuny goşýar.",
       "exportingClips": "{{current}} of {{total}}",
       "archiveTooLarge": "Çykyş 512 MB-den artdy. Kiçi klipleri eksport ediň ýa-da kiçijik çözünürligi saýlaň.",
-      "gifHint": "Sesiz tekrarlanan animasiýa. 60 sekunt çenli, 640 piksel we 15 fps. Logotýpiňiziň soňuny öz içine alýar.",
       "gifTooLong": "60 saniýede ýa-da ondan az wagtda wagt sarp ediň ýa-da MP4 ýa-da WebM saýlaň.",
       "title": "Ýüklemek",
       "stillDescription": "Häzirki kadr suraty hökmünde saklaň.",
@@ -10273,7 +10244,6 @@
       "compact": "Gysgaldylan sanlar",
       "currency": "Pul birligi",
       "dataOrder": "Kategoriýa tertibi",
-      "dateAxisHint": "Ilkinji maglumat sütüninde ISO senelerini (2026-01-31) ýa-da UTC möhürlerini (2026-01-31T14:30Z) ulanyň. Orunlar aralyklary goşmak bilen geçen wagty görkezýär. Sene we wagt belgileri ähli enjamlarda UTC-ni ulanýar. Çäkler ähli maglumaty görkezmek bilen şkalany giňeldýär.",
       "dateFormat": "Sene belgisiniň formaty",
       "dateLocale": "Sene ýerleşişi",
       "decimals": "Onluk belgiler",
@@ -11047,7 +11017,6 @@
     "selectionShadows": {
       "apply": "Gölge gözle",
       "colour": "Gölge reňki",
-      "hint": "Bu bir düzedişde saýlanan esasy eserlere degişli. Blur we offsets Editoryň 1080p esasy ölçegini ulanýar.",
       "mixed": "Çykyşlaryň dürli görnüşleri bar.",
       "remove": "Garaňkylyklary aýyr",
       "title": "Saýlamak üçin kölgeler ({{count}})"
@@ -11317,8 +11286,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Isleýän 3D obýektiňizi beýan ediň",
-      "queued": "3D obýektiňiz gurulýar. Ol Döredilenler bölümine düşer.",
-      "note": "3D obýektler Media bölümine aýlanýan gysga klip görnüşinde, görünýän fon bilen gelýär."
+      "queued": "3D obýektiňiz gurulýar. Ol Döredilenler bölümine düşer."
     },
     "voiceClone": {
       "pickerLabel": "Sesiňizi klonlaň",
@@ -11715,7 +11683,7 @@
     "claudeFaqAccount": "Ýok, köpçülik içgilerini okamak hasabatsyz işleýär. Siz diňe Riftn tokenlerini goýup, ýapmak ýa-da saklamak üçin Riftn hasabatyna mätäç."
   },
   "badgeLadder": {
-    "intro": "Her bir haýwan dollara bir sany pul töleýär. Onuň ýanyndaky göçme manydaky surat $ 0.001 -iň esasy bahasy - ulag şol sany diri bahasy üçin talap edýär, hiç haçan ondan artyk däl, şonuň üçin düşen bahasy bary artdyryp ýa-da eýýäm gazanan derejä gaýtaryp bilmez."
+    
   },
   "postingAllowance": {
     
@@ -12964,7 +12932,6 @@
     "0eb34f866630": "Protokol (Bluesky tarapy)",
     "0ef9806c5055": "Eger siz bu barada oýlanyp bilmeseňiz, ýene-de synap görüň.",
     "0f047e3971bf": "Brauzer oýnaýşy saklady — ýene-de oýnaýşy basyň",
-    "0f175a807a6f": "Web3Auth mysal ID-i gurnalmady",
     "0f7bb833f7ae": "Daşary ýurtda seslenýän adamlar",
     "0f95141495c2": "Kalkülýatoryň açylmagy başarmady",
     "0fa895900e3b": "Çartopiýada garaňky söwda jaýynyň daş-töwereginde ýaşaýan çyralar we bazar panelleri diwary",
@@ -13837,7 +13804,6 @@
     "9523d9fbe79b": "keçən gün",
     "9564f9fff0cc": "bir habar iber",
     "9596e412512f": "Giriş",
-    "95d655080861": "Bu səhifə bu səhifəni WebGL 1 göstərir. Oyun WebGL 2 tələb edir. Səhifəni yaxşılaşdırmaq və ya qrafik sürücüsünü yeniləmək adətən bu problemi həll edir.",
     "95db6862cfec": "Göndərilən əməliyyat təsdiqlənməyib. Cüzdanınızı yenidən cəhd edəndən əvvəl yoxlayın.",
     "960f33ba4751": "Tip əməliyyatına qarşı qaytarıldı. Tip göndərilməyib.",
     "961136f9207a": "Cavab yoxdur",
@@ -14514,7 +14480,6 @@
     "fff5a9691356": "Blokbaster kinofilminiň afişasy",
     "05d0e1b9a76e": "Kapçyklyk kartı",
     "0f3dd376ee85": "Men seniň kartoçkyňy tapdym...",
-    "1929290e09aa": "1) Birinjiden, App Find (Bu Step TV üçin)",
     "1b2c08a8733d": "Saly",
     "36cffc7912e4": "Siziň çagaňyz (oýun barada gürrüň etmek)",
     "42484309dc66": "{{value1}} — Çöpün göstergesini göstərmək üçün arxaya bas",
@@ -15339,7 +15304,6 @@
     "93534e3e8a8d": "Menüler",
     "7b97685eb19d": "Ýaşaýyş avatarlary",
     "cf7d0ae846cb": "Ýaşaýyş ýok",
-    "e2d214894af7": "on birlabs.io",
     "4b332749a593": "Bir gezek.",
     "a03a5a2f0a5c": "Ol häzir \"Geljekdäkiler\" tekjesinde. Salgyny paýlaşyň, ol islendik ýere goýanyňyzda karta görnüşinde açylar.",
     "497e20adc443": "Bu barada ýazgy goýuň",
@@ -15366,7 +15330,6 @@
     "dfa2817fb222": "Kämil görnüşler",
     "1f218e788605": "Salgylanma suratlary",
     "30fd40fd22fd": "Çerçewiň soňy",
-    "2cc3e03f4453": "Başlangyş we soňy arasyndaky interpolyýa",
     "67763f91d586": "Çerçewiň soňy",
     "44d3ad658904": "Ses girişi",
     "5152ac7a5f5b": "Lip-sync / music-react (3 -e çenli)",
@@ -15445,7 +15408,6 @@
     "39e5bdc9314b": "Riftn Airdrop Kalkülýatory interfeýzi ulanyş hasabatlaryny görkezýär",
     "82796857359a": "Öwrenmelerini şu ýerde görüň: ",
     "6cd06db20425": "Livepeer",
-    "9fb89dda2206": "Köp ýürekleronebeat.com-a rugsat berilýär.",
     "50ad5f03e532": "Aç ",
     "7f30a5bc6479": "Désolé Hiç hili netije tapylmady",
     "07041d8592a7": "Öwrenilen postlar",
@@ -15461,7 +15423,6 @@
     "7b4429f32dd9": "Bu ýurtda hiç zat akma, kireýine ýa-da satylmaýar. Başga bir ýurtdan synanyň — haklar territoriýa görä tapawutlanýar.",
     "cf3ad1573bd1": "Editör barada",
     "8ffc61077997": "Riftn-da gurulýan WebCodecs-de işleýän bir brauzer.",
-    "0d6178e3c2cf": "Köp ýol wagtlary, direlýän öňünden seretmek, geçişler, klip effektleri we ses, we birik-birik MP4 / WebM eksport — hemmeler myhman tarapynda. Siz ýazýançaňyz, hiç zat brauzerini taşlamaýar.",
     "5abca84ba535": "Editoryň ylhamlanan gurluşygy",
     "6879405851e7": "(MIT). Ähli görkezme, muhing we UI kody biziň özleşdirmegimizdir.",
     "dd898475ebd0": " Bulutly layiheler",
@@ -15866,8 +15827,6 @@
     "002c7c68468b": "DIREKT",
     "62f2ccfffcc5": "Ikinji",
     "bd9d153c3d65": "Ýitirenleriň sany",
-    "f53b52ad6d21": "/ulag",
-    "ae16d3d53b5c": "/Edit",
     "1ed61b786730": "Çakylyk baglaýyşyň",
     "fc036ea0e9f0": "Belli bir sahypa bilen baglanyşdyrylýar",
     "12a7c0529934": "/docs/getting-started",
@@ -16409,7 +16368,6 @@
     "dde8bef78cbb": "Göçir",
     "feca5a4a9d1f": "Täze agzalar goşulmak üçin razylaşmaly.",
     "3abbf3c472a7": "Her kes şol bada goşulyp biler.",
-    "2c7bc98141ec": "Model: Admin <your question>",
     "587a94f0de38": "Çakylyk",
     "47e4ea17be3b": "Bu çakylygy ulanmaga rugsat berilmeýär",
     "9b6e8abe425e": "YAML",
@@ -16557,7 +16515,6 @@
     "c25c2d7af025": "Bu ýaratıcıniň ýardamyna görkez",
     "ea577b10b85f": "Başgaça aýdanyňda,",
     "6a5216300cb9": "Sertifikatlar",
-    "130011756125": "Ýok",
     "ca7981b46ecf": "Ýok",
     "108752399735": "Sertifikatlar ýüklendi…",
     "38dc207d4510": "Bu wideoňda söhbet ýok.",
@@ -18211,7 +18168,6 @@
     "49c11e509b8b": "SVG-ni iki megabaytin içinde saklamak üçin az vektor gatlaklaryny salanyn",
     "b419f000b796": "Kitaphana nyşanyny, alty belgili reňki we 1-den 40-a çenli çyzyk agyrlygynysynyň salanyn",
     "63adccf7113f": "Nädogry wideo çarçesiniň wagty",
-    "92ac7691a5d0": "Fon aýyrmak üçin nädogry wideo diapazony",
     "01e570b1992f": "Wideo diapazony fon aýyrmak üçin gysga",
     "90f8df8b72b1": "Bu klipini fonynyň aýyrylmagynydan ozal 600 çeşme sekundyna çenli kesin",
     "9d06a5614401": "Fon aýyrmak çarçeleri bu diapazonda ýok. Fony dikeltmeli ýa-da ony ýene aýyrmaly bolmaly.",
@@ -18340,7 +18296,6 @@
     "e381a112308b": "Bu seçimi transform etmək mümkün olmadı",
     "9700cef6be69": "Sizler seçilen ölçüləri eşləşdirmək mümkün olmadı",
     "dc8b32bff25f": "Siz bu katmanları pasteləyə bilmədiyiniz üçün mənfimən.",
-    "ba11a04d7250": "- 10 000 - 10 000aralygynda dash kompetensiýasy",
     "354480a10c66": "Bolmasyň ýeriniň şeýle ýagdaýyndaňyz, ýagny, ýeriniň ýüzüniň ýerine ýagdaýyndaňyz, ýeriniň ýüzüniň ýerine.",
     "b8f3332a1003": "Ýol goýulmazdan öň, dizayn üýtgedildi",
     "718df562fcc1": "Men bu ýoly okap bilmedim",

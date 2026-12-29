@@ -464,7 +464,6 @@
     "faq": {
       "a2": "Ne. Nastavite streamati tamo gdje je vaša publika danas i gradite na Riftnu uz njega. Unakrsna objava od Riftn skladatelja tako da svaka platforma koju već koristite pokazuje na publiku koju posjedujete.",
       "a3": "Da. Odaberite obs kada idete uživo i Riftn vam daje stalni ključ za prijenos za obs, Streamlabs ili bilo koji RTMP enkoder. Također možete ići uživo izravno s telefona, preglednika ili kartice za snimanje.",
-      "a5": "Otvorite partnersku stranicu da biste dobili svoju poveznicu. Svatko tko se pridruži putem njega pripisuje se vama, a vi zaradite 20% njihove aktivnosti plus 5% ponavljanja od ljudi koje pozovu, plaćenih u Riftn žetonima.",
       "q2": "Moram li prestati emitirati na TikToku ili Twitchu?",
       "q3": "Mogu li emitirati s obs?",
       "q5": "Kako funkcionira moja poveznica s pozivom?"
@@ -483,7 +482,6 @@
     },
     "reasons": {
       "body2": "Vaši pratitelji nisu redak u tuđoj bazi podataka. Prijenosi i prijenosi mogu se iskovati na lancu u vašem novčaniku, feed je kronološki, a kod je otvorenog koda, tako da nitko tiho ne mijenja pravila.",
-      "body3": "Vaša poveznica s pozivom plaća vam 20% aktivnosti svih koji se pridruže putem nje, plus 5% ponavljanja od ljudi koje će pozvati, plaćenih u Riftn žetonima.",
       "body4": "Organizirajte audiosnimke uživo za pitanja, kolaže i zabave uz gledanje. Najavite ga unaprijed karticom koju vaša publika može podijeliti i poslušajte snimljene.",
       "body5": "Povežite svoje druge račune jednom i objavite na X, Instagram, YouTube, TikTok, Farcaster i još osam platformi iz Riftn skladatelja. Neka TikTok bude vaš pokretač otkrivanja dok gradite publiku koju posjedujete.",
       "body6": "Uvezite cijeli YouTube kanal ili TikTok, Vimeo ili SoundCloud profil u jednoj seriji. Točna cijena prikazana je u Riftn žetonima prije plaćanja.",
@@ -1995,7 +1993,6 @@
     "refundAddressHint": "Ako se zamjena ne može dovršiti, vaš {{symbol}} se vraća ovdje.",
     "sendFromWallet": "Pošalji {{amount}} {{symbol}} iz mog novčanika",
     "walletSendSubmitted": "Poslano. Vaš ETH stiže na Base za nekoliko minuta.",
-    "earningsComparisonNote": "Podaci o konkurentima procjene su iz objavljenih industrijskih raspona, a ne izmjerene isplate — stvarni RPM uvelike varira ovisno o niši, zemlji publike i vremenu gledanja, stoga uredite svaku stopu kako bi odgovarala onome što zapravo zarađujete. Riftn broj je vaš stvarni prihod od napojnica pretvoren po trenutnoj cijeni tokena, a isključuje pretplate, PPV i prodaju u trgovini. Pregledi su zbrojeni s vaših 100 najnovijih objava.",
     "txGeneric": "{{type}} — {{amount}} tokena",
     "txAiPromptSpent": "Potrošeno {{amount}} tokena na AI upit",
     "txReceivedFrom": "Primljeno {{amount}} tokena od {{from}}",
@@ -2245,7 +2242,6 @@
   },
   "leaderboard": {
     "title": "Ljestvice",
-    "subtitle": "Automatski se ažurira svakih 5 minuta",
     "holdings": "Imovina",
     "spent": "Potrošeno",
     "earned": "Zarađeno",
@@ -2860,7 +2856,6 @@
       "examples": "Objavi jednom dnevno o: nezavisnoj glazbi\nStil: znatiželjan, sažet i razgovoran\nLajkaj do 2 nedavne objave dnevno o: glazbi, nastupima uživo, vinilu",
       "preparing": "Priprema zadatka…",
       "run": "Izvrši naredbu",
-      "limits": "Jedna dnevna objava i do 3 relevantna lajka po zadatku. Svi agenti dijele razmak od 20 minuta nakon objave. Fotografije koriste označene opise; videozapisima je potrebna naslovna slika. Objave moraju sadržavati manje od 500 znakova. Nema plina osim kovanja; pisanje može koristiti kredite.",
       "createFirst": "Kreirajte agenta u nastavku kako biste mu dali zadatak.",
       "list": "Zadatci",
       "refresh": "Osvježi",
@@ -2896,7 +2891,6 @@
         "author": "Autor (opcionalno)",
         "category": "Kategorija (opcionalno)",
         "authorPlaceholder": "@korisničkoime ili novčanik",
-        "categoryPlaceholder": "Tačan naziv kategorije",
         "filterHelp": "Ostavi filtre praznima za sve postove.",
         "mode": "Vrsta zadatka",
         "write": "Napisi upute",
@@ -3886,7 +3880,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Povežite žeton iz zaglavlja grupe (uredi, zatim Ticker) i svaka će se kupnja prikazati u ovom razgovoru.",
-      "unsupported": "${{symbol}} je na lancu ili vrsti poola koju bot za kupnje još ne prati. Podržano: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism i Avalanche (poolovi u stilu Uniswap v2/v3).",
       "enabled": "Objavljuj obavijesti o kupnjama",
       "minUsd": "Najmanja kupnja za objavu"
     },
@@ -5726,7 +5719,6 @@
       }
     },
     "avatarTitle": "Portret koji govori",
-    "avatarRequirements": "Kvadratni PNG portret, 512–2048 piksela, do 5 MB. Mono 24 kHz 16-bitni PCM WAV, 5–30 sekundi. Zadnji djelić sekunde popunjava se tišinom.",
     "avatarPortrait": "Odaberi PNG portret",
     "avatarAudio": "Odaberi WAV govora",
     "avatarPermission": "Imam dopuštenje animirati ovaj portret i koristiti ovaj zvuk.",
@@ -5748,7 +5740,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Priložite jedan izvorni isječak za produljenje.",
     "extensionSeconds": "+{{seconds}} s novog materijala",
-    "extensionHelp": "Vraća vaš izvorni isječak s otprilike četiri nove sekunde. Izlaz se mijenja do 720p pri 24 fps. Za produljenje se generira novi zvuk.",
     "extensionForward": "Dodaj otprilike četiri sekunde nakon izvornog isječka",
     "extensionBackward": "Dodaj otprilike četiri sekunde prije izvornog isječka",
     "expandDescription": "Generirajte nove rubove slike. Neobavezni upit na engleskom; jedna izvorna slika.",
@@ -5763,7 +5754,6 @@
       "progress": "Položeno {{completed}} od {{total}} provjera znanja",
       "check": "Provjeri odgovor",
       "correct": "Provjera znanja položena",
-      "retry": "Pokušajte ponovno. Pregledajte lekciju iznad.",
       "exerciseTitle": "Praktična vježba",
       "exerciseHint": "Otvorite primjer koji možete uređivati u vlastitom studiju. Otvaranje skice je besplatno; generiranje zahtijeva vaš pregled i vlastitu ponudu. Uredite primjer prije generiranja.",
       "openExercise": "Otvori skicu vježbe",
@@ -6382,7 +6372,6 @@
     "copy": "Kopiraj",
     "speaker": "Govornik",
     "readyToDownload": "Spreman za preuzimanje",
-    "noPreviewForFormat": "Ovaj format se ne prikazuje u pregledniku. Preuzmite ga i otvorite u svojoj 3D alatu — ili sljedeći put generirajte kao GLB da biste ga ovdje pregledali.",
     "threeDModel": "3D model",
     "aspectGeneration": "{{aspect}} generiranje",
     "reconstructedFromImage": "Rekonstruirano iz referentne slike.",
@@ -7753,8 +7742,6 @@
       "off": "Isključeno",
       "seconds_one": "{{count}} sekunda",
       "seconds_other": "{{count}} sekunde",
-      "followersOnly": "Samo pretplatnici",
-      "subscribersOnly": "Samo pretplatnici",
       "bannedWords": "Zabranjene riječi",
       "bannedWordsHint": "Odvojite zarezima",
       "wordAction": "Kad netko koristi jednu",
@@ -7972,7 +7959,6 @@
     "publishing": "Objavljivanje…",
     "youAreGoingLive": "Sada ste uživo",
     "streamIsReady": "Striming je spreman",
-    "web3AuthSlow": "Web3Auth servis je trenutno spora ili isteklo je vrijeme čekanja. Molimo provjerite vašu internetsku vezu ili pokušajte osvježiti.",
     "signingFailed": "Potpisivanje na blockchainu nije uspjelo. Molimo provjerite vašu novčanik ili osvježite stranicu.",
     "createStreamFailed": "Neuspješno stvaranje strima",
     "copied": "Kopirano u međuspremnik",
@@ -8280,7 +8266,6 @@
     "signInForAudioLibrary": "Prijavite se da biste otvorili svoju privatnu biblioteku spremljenog zvuka.",
     "audioLibraryFailed": "Vaš spremljeni zvuk nije moguće učitati. Pokušajte ponovno.",
     "audioSavePending": "Zvuk je spreman, ali spremanje u privatnu biblioteku je na čekanju. Nastavite kako biste ga preuzeli.",
-    "confirmInterruptedRetry": "Ponovite prekinuti audio zadatak ili zadatak asistenta. Njegov prethodni ishod nije poznat i ponavljanje može ponoviti obradu. Postojeće plaćanje i ID-ovi plaćenih poslova bit će ponovno korišteni.",
     "disconnect": "Razveži",
     "resumeRun": "Nastavi spremljeno pokretanje",
     "recoveryHint": "Reference poslova i plaćanja spremljene su na ovom uređaju. Nastavite prekinuti rad prije pokretanja novog.",
@@ -8977,7 +8962,6 @@
       "magicRing": "Prsten slijeće u sredinu i zvoni iskricama.",
       "spartans": "Štit se pomiče preko streama.",
       "party": "Konfeti lete i spušta se disko kugla.",
-      "gold10": "Ekran postaje zlatan i novčići padaju 10 sekundi.",
       "ultimate": "Svaka proslava odjednom — zlato, konfeti, novčići i trofej."
     },
     "ttsLabel": "Recite nešto naglas",
@@ -9414,7 +9398,6 @@
       "diffusion": "Raspršenost",
       "saving": "Priprema kadra…",
       "useFrame": "Koristi renderirani kadar kao referencu snimka",
-      "frameHint": "Izrađuje PNG od 320 × 180 i dodaje ga referencama ovog snimka. Prije generiranja provjerite ograničenje referenci i ponudu modela.",
       "frameName": "Kadar pozornice scene"
     },
     "film": {
@@ -9486,7 +9469,6 @@
       "rangeHint": "Svaka datoteka dodaje 2,2 sekunde Riftn završetka.",
       "exportingClips": "Izvoz isječka {{current}} od {{total}}",
       "archiveTooLarge": "Preuzimanje premašuje 512 MiB. Izvezite manje isječaka ili odaberite nižu rezoluciju.",
-      "gifHint": "Petlja animacija bez zvuka. Do 60 sekundi, 640 piksela i 15 fps. Uključuje završetak s vašim logom.",
       "gifTooLong": "Skratite vremensku crtu na 60 sekundi ili manje ili odaberite MP4 ili WebM.",
       "title": "Preuzmi",
       "stillDescription": "Spremi trenutni kadar kao sliku.",
@@ -10338,7 +10320,6 @@
       "compact": "Kompaktni brojevi",
       "currency": "Valuta",
       "dataOrder": "Redoslijed kategorija",
-      "dateAxisHint": "Koristite ISO datume (2026-01-31) ili UTC vremenske oznake (2026-01-31T 14:30Z) u prvom stupcu podataka. Položaji odražavaju proteklo vrijeme, uključujući praznine. Datumi i vremenske oznake koriste UTC na svakom uređaju. Granice proširuju ljestvicu uz zadržavanje svih podataka vidljivima.",
       "dateFormat": "Format oznake datuma",
       "dateLocale": "Lokalni datum",
       "decimals": "Decimalna mjesta",
@@ -11114,7 +11095,6 @@
     "selectionShadows": {
       "apply": "Primjeni sjenu",
       "colour": "Boja sjene",
-      "hint": "Primjenjuje se na odabrani prednji plan crteža u jednoj izmjeni. Zamagljenost i pomaci koriste referentnu skalu uređivača 1080p.",
       "mixed": "Odabrani slojevi imaju različite sjene.",
       "remove": "Ukloni sjene",
       "title": "Sjene za izbor ({{count}})"
@@ -11385,8 +11365,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Opišite 3D objekt koji želite",
-      "queued": "Izrađujemo vaš 3D objekt. Pojavit će se na kartici Generiranja.",
-      "note": "3D objekti dolaze u Medije kao kratki rotirajući isječak s prozirnom pozadinom."
+      "queued": "Izrađujemo vaš 3D objekt. Pojavit će se na kartici Generiranja."
     },
     "voiceClone": {
       "pickerLabel": "Klonirajte svoj glas",
@@ -11783,7 +11762,7 @@
     "claudeFaqAccount": "Ne. Čitanje javnog sadržaja radi bez računa. Trebate Riftn račun samo za objavljivanje, davanje napojnica ili držanje Riftn tokena."
   },
   "badgeLadder": {
-    "intro": "Svaka razina košta fiksni iznos u dolarima. Broj tokena pored njega je ono što to košta po referentnoj cijeni od 0,001 USD — aplikacija traži taj broj skaliran na trenutnu cijenu, i nikada više od toga, tako da pad cijene ne može podići ljestvicu ili vratiti razinu koju ste već zaradili."
+    
   },
   "postingAllowance": {
     
@@ -13035,7 +13014,6 @@
     "0eb34f866630": "AT Protocol (mreža Bluesky)",
     "0ef9806c5055": "Neuspjelo odjaviti praćenje. Molimo pokušajte ponovo.",
     "0f047e3971bf": "Prelijevač je blokirao reprodukciju – pritisnite play ponovno",
-    "0f175a807a6f": "ID klienta Web3Auth nije konfiguriran",
     "0f7bb833f7ae": "Nije moguće snimiti vaš glas",
     "0f95141495c2": "Neuspjelo otključavanje novčanika",
     "0fa895900e3b": "Zavijen zid živih svijećastih grafova i tržišnih panela oko tamne trgovačke dvorane u Chartopiji",
@@ -13909,7 +13887,6 @@
     "9523d9fbe79b": "Jučer",
     "9564f9fff0cc": "obrisao sam poruku od",
     "9596e412512f": "Uđi",
-    "95d655080861": "Ovaj pretraživač izvještava samo o WebGL 1. Igra zahtijeva WebGL 2. Obično to rješava ažuriranje pretraživača ili grafičke kartice.",
     "95db6862cfec": "Transakcija je poslana, ali još nije potvrđena. Provjerite svoj novčanik prije ponovnog pokušaja.",
     "960f33ba4751": "Transakcija za naknadu je poništena. Naknada nije poslana.",
     "961136f9207a": "Nema odgovora",
@@ -15444,7 +15421,6 @@
     "dfa2817fb222": "Napredne opcije",
     "1f218e788605": "Referentne slike",
     "30fd40fd22fd": "Završni okvir",
-    "2cc3e03f4453": "AI interpolira između početka i kraja",
     "67763f91d586": "Kraj rampe",
     "44d3ad658904": "Audio ulaz",
     "5152ac7a5f5b": "Lip-sync / glazba-reaktivna (do 3)",
@@ -15540,7 +15516,6 @@
     "7b4429f32dd9": "Nema dostupnosti za gledanje, iznajmljivanje ili prodaju u ovom zemlji. Pokušajte drugu zemlju — prava razlikuju se po teritoriju.",
     "cf3ad1573bd1": "O editoru",
     "8ffc61077997": "Ugrađeni video uređivač u Riftn-u koji koristi WebCodecs.",
-    "0d6178e3c2cf": "Multi-vrsta vremeploča, live pregled, prijelazi, efekti po snimci i audio, te direktno izvođenje MP4 / WebM — sve klijentsko. Ništa ne odlazi iz vašeg preglednika dok ne objavite.",
     "5abca84ba535": "Arhitektura uređivača inspirirana",
     "b751c9aea6a3": "OpenCut",
     "6879405851e7": "(MIT). Sve kod za renderiranje, miksiranje i UI je naša vlastita implementacija.",
@@ -16204,7 +16179,6 @@
     "13666ca7642b": "Naslov odjeljka",
     "2a6ac5a48e62": "Odjeljci su zaobljeni bentosi na platnenim temama i pune širine između linija kose na sistemskim telefonima.",
     "c0ebb7d6b693": "Tiho",
-    "616685a138d8": "/API/statistika/korisnici",
     "1340eb7a333e": "Statistika web-mjesta uživo: Riftn posjetitelji i članovi u stvarnom vremenu",
     "e1110847f32e": "Brojevi uživo za riftn.com: posjetitelji mjereni na rubu Cloudflarea, broj članova Riftn-a i ono što platforma zarađuje i troši, prihode, troškove i gdje je izvorni porez na tokene otišao, sa svakom linijom na lancu povezanom s njenom transakcijom.",
     "1cf3231bf634": "Trgovine | Riftn",
@@ -16496,7 +16470,6 @@
     "dde8bef78cbb": "Prijenos",
     "feca5a4a9d1f": "Novi članovi moraju biti odobreni za pridruživanje.",
     "3abbf3c472a7": "Svatko se može odmah pridružiti.",
-    "2c7bc98141ec": "Nema problema.",
     "587a94f0de38": "Pozivnica za zajednicu",
     "47e4ea17be3b": "Ovaj se poziv ne može iskoristiti",
     "9b6e8abe425e": "YAML",
@@ -18304,7 +18277,6 @@
     "49c11e509b8b": "Odaberite manje vektorskih slojeva kako bi se SVG mogao zadržati unutar dvije megabajte",
     "b419f000b796": "Odaberite biblioteksku simbolu, šestocifrenu boju i širinu linije od 1 do 40",
     "63adccf7113f": "Neispravno vrijeme videozapisa",
-    "92ac7691a5d0": "Neispravni videozapis za uklanjanje pozadine",
     "01e570b1992f": "Vrijeme videozapisa je prekratko za uklanjanje pozadine",
     "90f8df8b72b1": "Očistite ovaj snimak na 600 sekundi prije uklanjanja pozadine",
     "9d06a5614401": "Nedostaju frameovi za uklanjanje pozadine za ovaj raspon. Ponovno učitajte pozadinu ili uklonite je ponovno prije izvoza.",

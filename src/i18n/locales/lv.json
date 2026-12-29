@@ -458,7 +458,6 @@
     "faq": {
       "a2": "Nē. Turpiniet straumēt, kur šodien atrodas jūsu auditorija, un balstieties uz Riftn. Cross-post no Riftn komponista, lai katra platforma, kuru jau izmantojat, atgrieztos pie jums piederošās auditorijas.",
       "a3": "Jā. Izvēlieties OBS, kad sākat tiešraidi, un Riftn sniedz jums pastāvīgu straumes atslēgu OBS, Streamlabs vai jebkuram RTMP kodētājam. Varat arī tiešraidē izmantot tālruni, pārlūkprogrammu vai tveršanas karti.",
-      "a5": "Atveriet partnera lapu, lai iegūtu saiti. Ikviens, kurš pievienojas, tiek attiecināts uz jums, un jūs nopelnāt 20% no viņu aktivitātes un 5%, kas atkārtojas no viņu uzaicinātajiem cilvēkiem, maksājot Riftn žetonos.",
       "q2": "Vai man ir jāpārtrauc straumēšana TikTok vai Twitch platformā?",
       "q3": "Vai varu straumēt ar OBS?",
       "q5": "Kā darbojas uzaicinājuma saite?"
@@ -477,7 +476,6 @@
     },
     "reasons": {
       "body2": "Jūsu sekotāji nav rinda citas personas datu bāzē. Straumes un augšupielādes var izkalt ķēdē uz jūsu maku, plūsma ir hronoloģiska, un kods ir atvērtā koda, tāpēc neviens mierīgi nepārraksta noteikumus.",
-      "body3": "Jūsu uzaicinājuma saite maksā 20% no ikviena, kas pievienojas, izmantojot to, kā arī 5%, kas atkārtojas no cilvēkiem, kurus viņi uzaicina, maksājot Riftn žetonos.",
       "body4": "Rīkojiet tiešraides audio posmus, lai uzdotu jautājumus, piedalītos un skatītos ballītes. Paziņojiet par to pirms laika ar kartīti, ko jūsu auditorija var kopīgot, un klausieties ierakstītos.",
       "body5": "Savienojiet citus kontus vienu reizi un publicējiet tos X, Instagram, YouTube, TikTok, Farcaster un vēl astoņās Riftn komponista platformās. Saglabājiet TikTok kā savu atklājumu dzinēju, kamēr veidojat sev piederošu auditoriju.",
       "body6": "Importējiet visu YouTube kanālu vai TikTok, Vimeo vai SoundCloud profilu vienā paketē. Precīza cena pirms apmaksas tiek parādīta Riftn žetonos.",
@@ -1987,7 +1985,6 @@
     "refundAddressHint": "Ja maiņu nevar pabeigt, jūsu {{symbol}} tiek nosūtīts atpakaļ uz šejieni.",
     "sendFromWallet": "Sūtīt {{amount}} {{symbol}} no mana maka",
     "walletSendSubmitted": "Nosūtīts. Jūsu ETH ieradīsies Base pēc dažām minūtēm.",
-    "earningsComparisonNote": "Konkurentu rādītāji ir aplēses no publicētajiem nozares diapazoniem, nevis izmērīti maksājumi — reālais RPM plaši atšķiras atkarībā no nišas, auditorijas valsts un skatīšanās laika, tāpēc rediģējiet katru likmi, lai tā atbilstu tam, ko jūs faktiski nopelnāt. Riftn rādītājs ir jūsu reālie dzeramnaudu ienākumi, kas pārvērsti pēc pašreizējās žetonu cenas, un neietver abonementus, PPV un veikala pārdošanu. Skatījumi tiek summēti no jūsu jaunākajiem 100 ierakstiem.",
     "txGeneric": "{{type}} — {{amount}} žetoni",
     "txAiPromptSpent": "Izlietoti {{amount}} žetoni par AI uzvedni",
     "txReceivedFrom": "Saņemti {{amount}} žetoni no {{from}}",
@@ -2238,7 +2235,6 @@
   },
   "leaderboard": {
     "title": "Līderu tabula",
-    "subtitle": "Automātiski atjaunināta ik pēc 5 minūtēm",
     "holdings": "Turējumi",
     "spent": "Iztērēts",
     "earned": "Nopelnīts",
@@ -2853,7 +2849,6 @@
       "examples": "Publicē ierakstu reizi dienā par: neatkarīgo mūziku\nStils: zinātkārs, kodolīgs un sarunvalodas\nAtzīmē ar “Patīk” līdz 2 nesenajiem ierakstiem dienā par: mūziku, koncertiem, vinila platēm",
       "preparing": "Sagatavojot uzdevumu…",
       "run": "Izpildīt uzdevumu",
-      "limits": "Viena dienas publicācija un līdz 3 atbilstīgu atsauksmēm uz uzdevumu. Visi agenti dalās ar 20 minūšu publicāciju atstāšanu. Attēli tiek izmantoti ar pārbaudītajiem aprakumiem; videoi nepiecieš atklājumu bildi. Publicācijas ir mazākas par 500 simboliem.",
       "createFirst": "Zemāk izveidojiet aģentu, lai dotu tam uzdevumu.",
       "list": "Uzdevumi",
       "refresh": "Atsvaidzināt",
@@ -2889,7 +2884,6 @@
         "author": "Autors (opcionāli)",
         "category": "Kategorija (opcionāli)",
         "authorPlaceholder": "@vārds vai portmonis",
-        "categoryPlaceholder": "Precīzs kategorijas nosaukums",
         "filterHelp": "Atstāt filtrus tukšos, lai izveltu visus postus.",
         "mode": "Uzdevuma tips",
         "write": "Rakstīt instrukcijas",
@@ -3876,7 +3870,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Piesaistiet žetonu grupas galvenē (rediģēt, pēc tam Tikeris), un katrs pirkums parādīsies šajā tērzēšanā.",
-      "unsupported": "${{symbol}} ir ķēdē vai pūla tipā, ko pirkumu bots vēl neuzrauga. Atbalstīti: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism un Avalanche (Uniswap v2/v3 tipa pūli).",
       "enabled": "Publicēt pirkumu brīdinājumus",
       "minUsd": "Mazākais publicējamais pirkums"
     },
@@ -5703,7 +5696,6 @@
       }
     },
     "avatarTitle": "Runājošs portrets",
-    "avatarRequirements": "Kvadrātveida PNG portrets, 512–2048 pikseļi, līdz 5 MB. Mono 24 kHz 16 bitu PCM WAV, 5–30 sekundes. Pēdējā sekundes daļa tiek papildināta ar klusumu.",
     "avatarPortrait": "Izvēlēties PNG portretu",
     "avatarAudio": "Izvēlēties runas WAV",
     "avatarPermission": "Man ir atļauja animēt šo portretu un izmantot šo audio.",
@@ -5725,7 +5717,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Pievienojiet vienu avota klipu, ko pagarināt.",
     "extensionSeconds": "+{{seconds}} s jauna materiāla",
-    "extensionHelp": "Atgriež jūsu avota klipu ar aptuveni četrām jaunām sekundēm. Rezultāts tiek mērogots līdz 720p ar 24 kadriem sekundē. Pagarinājumam tiek ģenerēts jauns audio.",
     "extensionForward": "Pievienot aptuveni četras sekundes pēc avota klipa",
     "extensionBackward": "Pievienot aptuveni četras sekundes pirms avota klipa",
     "expandDescription": "Ģenerēt jaunas attēla malas. Neobligāta uzvedne angliski; viens avota attēls.",
@@ -5740,7 +5731,6 @@
       "progress": "Nokārtotas {{completed}} no {{total}} zināšanu pārbaudēm",
       "check": "Pārbaudīt atbildi",
       "correct": "Zināšanu pārbaude nokārtota",
-      "retry": "Mēģiniet vēlreiz. Pārskatiet nodarbību augstāk.",
       "exerciseTitle": "Praktisks vingrinājums",
       "exerciseHint": "Atveriet rediģējamu piemēru savā studijas darbvietā. Melnraksta atvēršana ir bez maksas; ģenerēšanai nepieciešama jūsu pārskatīšana un sava cenas tāme. Rediģējiet piemēru pirms ģenerēšanas.",
       "openExercise": "Atvērt vingrinājuma melnrakstu",
@@ -6359,7 +6349,6 @@
     "copy": "Kopēt",
     "speaker": "Runātājs",
     "readyToDownload": "Gatavs lejupielādei",
-    "noPreviewForFormat": "Šis formāts pārlūkprogrammā netiek rādīts. Lejupielādējiet to un atveriet savā 3D rīkā — vai nākamreiz ģenerējiet kā GLB, lai to skatītu šeit.",
     "threeDModel": "3D modelis",
     "aspectGeneration": "{{aspect}} ģenerēšana",
     "reconstructedFromImage": "Rekonstruēts no atsauces attēla.",
@@ -7948,7 +7937,6 @@
     "publishing": "Publicē…",
     "youAreGoingLive": "Jūs esat tiešraidē",
     "streamIsReady": "Tiešraide ir gatava",
-    "web3AuthSlow": "Web3Auth pakalpojums pašlaik darbojas lēni vai iztiek laika limits. Lūdzu, pārbaudiet savu interneta savienojumu vai mēģiniet atsvaidzināt lapu.",
     "signingFailed": "Blockchain parakstīšana neizdevās. Lūdzu, pārbaudiet savu maciņu vai atsvaidziniet lapu.",
     "createStreamFailed": "Neizdevās izveidot tiešradi",
     "copied": "Kopēts starpliktuvē",
@@ -8256,7 +8244,6 @@
     "signInForAudioLibrary": "Piesakieties, lai atvērtu savu privāto saglabāto audio bibliotēku.",
     "audioLibraryFailed": "Jūsu saglabāto audio neizdevās ielādēt. Mēģiniet vēlreiz.",
     "audioSavePending": "Audio ir gatavs, bet tā saglabāšana privātajā bibliotēkā vēl gaida. Atsāciet, lai to saņemtu.",
-    "confirmInterruptedRetry": "Atkārtot pārtraukto audio vai asistenta uzdevumu. Tā iepriekšējais iznākums nav zināms, un atkārtošana var atkārtot izpildes darbu. Esošais maksājums un apmaksāto darbu ID tiks izmantoti atkārtoti.",
     "disconnect": "Atvienot",
     "resumeRun": "Atsākt saglabāto palaišanu",
     "recoveryHint": "Darbu un maksājumu atsauces tiek saglabātas šajā ierīcē. Atsāciet pārtraukto darbu, pirms sākat citu palaišanu.",
@@ -8953,7 +8940,6 @@
       "magicRing": "Gredzens nolaižas vidū un izstaro dzirksteles.",
       "spartans": "Vairogu siena dodas pāri straumei.",
       "party": "Konfeti izlido un iekšā nokrīt disko bumba.",
-      "gold10": "Ekrāns kļūst zelts un monētas līst lejā 10 sekundes.",
       "ultimate": "Visas svinības vienlaicīgi — zelts, konfeti, monētas un trofeja."
     },
     "ttsLabel": "Izsakiet kaut ko skaļi",
@@ -9390,7 +9376,6 @@
       "diffusion": "Izkliede",
       "saving": "Sagatavo kadru…",
       "useFrame": "Izmantot renderēto kadru kā kadra atsauci",
-      "frameHint": "Izveido 320 × 180 PNG un pievieno to šī kadra atsaucēm. Pirms ģenerēšanas pārskatiet atsauču ierobežojumu un modeļa cenas tāmi.",
       "frameName": "Ainas skatuves kadrs"
     },
     "film": {
@@ -9462,7 +9447,6 @@
       "rangeHint": "Katrs fails pievieno 2,2 sekunžu Riftn beigas.",
       "exportingClips": "Notiek klipa eksportēšana {{current}} no {{total}}",
       "archiveTooLarge": "Lejupielāde pārsniedz 512 MiB. Eksportējiet mazāk klipu vai izvēlieties zemāku izšķirtspēju.",
-      "gifHint": "Cikliska animācija bez skaņas. Līdz 60 sekundēm, 640 pikseļi un 15 kadri/s. Ietver jūsu logotipa beigas.",
       "gifTooLong": "Apgrieziet laika skalu līdz 60 sekundēm vai mazāk vai izvēlieties MP4 vai WebM.",
       "title": "Lejupielādēt",
       "stillDescription": "Saglabājiet pašreizējo kadru kā attēlu.",
@@ -10314,7 +10298,6 @@
       "compact": "Skārdaini skaitļi",
       "currency": "Valūta",
       "dataOrder": "Kategoriju secība",
-      "dateAxisHint": "Pirmajā datu kolonnā izmantojiet ISO datumus (2026-01-31) vai UTC laika zīmogus (2026-01-31T 14:30Z). Pozīcijas atspoguļo pagājušo laiku, tostarp atstarpes. Datumiem un laika etiķetēm katrā ierīcē tiek izmantots UTC. Robežas paplašina skalu, vienlaikus saglabājot visus datus redzamus.",
       "dateFormat": "Datuma etiķetes formāts",
       "dateLocale": "Vietējais datums",
       "decimals": "Decimāldaļas",
@@ -11089,7 +11072,6 @@
     "selectionShadows": {
       "apply": "Lietot ēnu",
       "colour": "Skaista tumsa",
-      "hint": "Attiecas uz atlasītiem priekšplāna mākslas darbiem vienā rediģējumā. Izplūdumi un nobīdes izmanto redaktora 1080p atsauces skalu.",
       "mixed": "Izvēlētajiem slāņiem ir dažādas ēnas.",
       "remove": "Noņemt ēnas",
       "title": "Vēlēšanās ēnā ({{count}})"
@@ -11360,8 +11342,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Aprakstiet vēlamo 3D objektu",
-      "queued": "Veido jūsu 3D objektu. Tas parādīsies cilnē Ģenerējumi.",
-      "note": "3D objekti nonāk Multividē kā īss rotējošs klips ar caurspīdīgu fonu."
+      "queued": "Veido jūsu 3D objektu. Tas parādīsies cilnē Ģenerējumi."
     },
     "voiceClone": {
       "pickerLabel": "Klonēt savu balsi",
@@ -11758,7 +11739,7 @@
     "claudeFaqAccount": "Nē. Publiskā satura lasīšana darbojas bez konta. Riftn konts ir nepieciešams tikai, lai publicētu, dotu dzeramnaudu vai turētu Riftn žetonus."
   },
   "badgeLadder": {
-    "intro": "Katrs līmenis izmaksā noteiktu summu dolāros. Žetonu skaits blakus tam ir tas, cik tas maksā pie 0,001 USD atsauces cenas — lietotne pieprasa šo skaitli, kas pielāgots pašreizējai cenai, un nekad ne vairāk par to, tāpēc krītoša cena nevar paaugstināt latiņu vai atņemt līmeni, ko jau esat nopelnījis."
+    
   },
   "postingAllowance": {
     
@@ -13008,7 +12989,6 @@
     "0eb34f866630": "AT Protocol (Bluesky tīkls)",
     "0ef9806c5055": "Neparedzēts atsegties. Lūdzu, mēģiniet vēlreiz.",
     "0f047e3971bf": "Pārvedējs bloķēja attēlošanu — spiediet uz spēlēt vēlreiz",
-    "0f175a807a6f": "Web3Auth klienta ID nav konfigūrets",
     "0f7bb833f7ae": "Neparedzēts ierakstīt savu balsi",
     "0f95141495c2": "Neparedzēts atgriezt portmonēju",
     "0fa895900e3b": "Kandelu un tirgus paneļu dzīvas grafikas krāpaina siena ap tumšo tirgus zāli Chartopijā",
@@ -13880,7 +13860,6 @@
     "9523d9fbe79b": "vakar",
     "9564f9fff0cc": "dzēsa ziņojumu no",
     "9596e412512f": "Ienāciet",
-    "95d655080861": "Šī pārlūkprogramma ziņo tikai par WebGL 1. Spēlei ir nepieciešams WebGL 2. Pārlūkprogrammas vai grafikas draivera atjaunināšana parasti to atrisina.",
     "95db6862cfec": "Transakcija tika nosūtīta, bet vēl nav apstiprināta. Pirms mēģināt vēlreiz, pārbaudiet maku.",
     "960f33ba4751": "Dzeramnaudas darījums tika atcelts. Dzeramnauda netika nosūtīta.",
     "961136f9207a": "Nav atbildes",
@@ -15415,7 +15394,6 @@
     "dfa2817fb222": "Paplašinātās iespējas",
     "1f218e788605": "Referenčattēli",
     "30fd40fd22fd": "Beigas Frames",
-    "2cc3e03f4453": "AI interpolē starp sākumu un beigu",
     "67763f91d586": "Beigas frames",
     "44d3ad658904": "Audio Ievade",
     "5152ac7a5f5b": "Lip-sink / mūzikas reaktīvs (līdz 3)",
@@ -15425,9 +15403,6 @@
     "72cb29c90ccd": "Subtitri",
     "0ee695bdeb26": "Subtitru iestatījumi",
     "b3ad333bebc8": "Valoda:",
-    "a6e6ee702c2c": "Teksta izmērs ",
-    "d68761cc1eb2": "Mazāks",
-    "00417195b1e2": "Lielāks",
     "b05e2520a37f": "Atrašanās valoda",
     "bd16bde755d6": "Nav atrasts",
     "cd8d844d2c3d": "Šī konta aizsargsākne:",
@@ -15510,7 +15485,6 @@
     "7b4429f32dd9": "Nerastos tiešsaistē, norīkot vai pārdoti šī valstī. Mēģiniet citu valsti — tiesības atšķiras teritorijās.",
     "cf3ad1573bd1": "Par redaktoru",
     "8ffc61077997": "In-browser, WebCodecs-powered video redaktors, kas iebūvēts Riftn.",
-    "0d6178e3c2cf": "Multitraka laika josla, dzīvs skatījums, pārvietošanas efektu, per-klips audio un tiešsaistē MP4 / WebM eksporta — visas klienta puses. Nekas neiziet no jūsu pārlūkprogrammas, līdz jūs publicēsiet.",
     "5abca84ba535": "Redaktora arhitektūra inspirēta",
     "b751c9aea6a3": "OpenCut",
     "6879405851e7": "(MIT). Visi rīkojumi, miksēšana un UI kods ir mūsu sava implementācija.",
@@ -15920,11 +15894,8 @@
     "002c7c68468b": "Tieši",
     "62f2ccfffcc5": "Sekundārais",
     "bd9d153c3d65": "Kopā nopelnīts",
-    "f53b52ad6d21": "/App",
-    "ae16d3d53b5c": "Redaktors",
     "1ed61b786730": "Jūsu uzaicinājuma saite",
     "fc036ea0e9f0": "Saite uz konkrētu lapu",
-    "12a7c0529934": "/docs/darba sākšana",
     "9b44fb81d89e": "Galamērķa lapa",
     "085cd98e8e2e": " Kopēt saiti",
     "5887fc189c1b": " Jūsu partneri",
@@ -16173,7 +16144,6 @@
     "13666ca7642b": "Sadaļas nosaukums",
     "2a6ac5a48e62": "Sadaļas ir noapaļotas bentos uz audekla tēmām un pilnā platumā starp matu līnijām Sistēmas tālruņos.",
     "c0ebb7d6b693": "Klusums",
-    "616685a138d8": "/statistikas/api/vietotāji",
     "1340eb7a333e": "Vietnes statistika reāllaikā: Riftn apmeklētāji un dalībnieki reāllaikā",
     "e1110847f32e": "riftn.com dzīvie skaitļi: apmeklētāji, kas tiek mērīti Cloudflare malā, Riftn paša biedru skaits un tas, ko platforma nopelna un tērē, ieņēmumi, izmaksas un tas, kur nonāca sākotnējais marķiera nodoklis, ar katru ķēdes līniju, kas saistīta ar tās darījumu.",
     "1cf3231bf634": "Veikali | Riftn",
@@ -18270,7 +18240,6 @@
     "49c11e509b8b": "Izvēlieties mazāk vektoru slāņu, lai SVG nepārsniegtu divus megabaitus",
     "b419f000b796": "Izvēlieties bibliotēkas simbolu, sešciparu krāsu un līnijas svaru no 1 līdz 40",
     "63adccf7113f": "Nederīgs video kadra laiks",
-    "92ac7691a5d0": "Nederīgs video diapazons fona noņemšanai",
     "01e570b1992f": "Videoklipu klāsts ir pārāk īss fona noņemšanai",
     "90f8df8b72b1": "Apgrieziet šo klipu līdz 600 avota sekundēm pirms tā fona noņemšanas",
     "9d06a5614401": "Šim diapazonam trūkst fona noņemšanas rāmju. Pirms eksportēšanas atjaunojiet fonu vai noņemiet to vēlreiz.",

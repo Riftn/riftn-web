@@ -456,7 +456,6 @@
     "faq": {
       "a2": "Hindi. Panatilihin ang streaming kung saan ang iyong madla ay ngayon at bumuo sa Riftn sa tabi nito. Cross - post mula sa kompositor ng Riftn upang ang bawat platform na ginagamit mo na ang mga puntos pabalik sa madla na pagmamay - ari mo.",
       "a3": "Oo. Pumili ng OBS kapag naka-live ka at ang Riftn ay nagbibigay sa iyo ng permanenteng stream key para sa OBS, Streamlabs o anumang RTMP encoder. Maaari ka ring maging live diretso mula sa iyong telepono, iyong browser o isang capture card.",
-      "a5": "Buksan ang affiliate page upang makuha ang iyong link. Ang sinumang sumali sa pamamagitan nito ay iniuugnay sa iyo, at kumikita ka ng 20% ng kanilang aktibidad kasama ang 5% na paulit - ulit mula sa mga taong inaanyayahan nila, na binayaran sa mga token ng Riftn.",
       "q2": "Kailangan ko bang itigil ang streaming sa TikTok o Twitch?",
       "q3": "Maaari ba akong mag - stream sa OBS?",
       "q5": "Paano gumagana ang link ng imbitasyon ko?"
@@ -474,7 +473,6 @@
     },
     "reasons": {
       "body2": "Ang iyong mga tagasunod ay hindi isang hilera sa database ng ibang tao. Ang mga stream at pag - upload ay maaaring ma - mint on - chain sa iyong wallet, ang feed ay kronolohikal, at ang code ay open source, kaya walang tahimik na muling isinusulat ang mga panuntunan.",
-      "body3": "Binabayaran ka ng iyong link sa imbitasyon ng 20% ng aktibidad ng bawat isa na sumali dito, kasama ang 5% na paulit - ulit mula sa mga taong patuloy nilang inimbitahan, na binayaran sa mga token ng Riftn.",
       "body4": "Mag - host ng mga live na audio stage para sa mga tanong, collab, at panonood ng party. Mag - anunsyo nang maaga gamit ang card na puwedeng ibahagi ng iyong mga tagasubaybay, at makinig sa mga naitala.",
       "body5": "Ikonekta ang iyong iba pang mga account nang isang beses at i - publish sa X, Instagram, YouTube, TikTok, Farcaster at walong iba pang mga platform mula sa kompositor ng Riftn. Panatilihin ang TikTok bilang iyong discovery engine habang bumubuo ka ng audience na pagmamay - ari mo.",
       "body6": "Mag - import ng isang buong channel sa YouTube, o isang profile ng TikTok, Vimeo o SoundCloud, sa isang batch. Ang eksaktong presyo ay ipinapakita sa mga token ng Riftn bago ka magbayad.",
@@ -1006,7 +1004,6 @@
       "flat": "Patag"
     },
     "arrivalLook": {
-      "title": "Pagkatapos mag-sign in",
       "desc": "Ang ipinapakita habang naglo-load ang account mo, bago lumapag ang larawan mo sa page. Sa device na ito.",
       "trace": "Bakas",
       "tune": "I-tune in",
@@ -2003,7 +2000,6 @@
     "refundAddressHint": "Kung hindi makumpleto ang pagpapalit, ibabalik rito ang iyong {{symbol}}.",
     "sendFromWallet": "Ipadala ang {{amount}} {{symbol}} mula sa wallet ko",
     "walletSendSubmitted": "Naipadala na. Darating ang ETH mo sa Base sa loob ng ilang minuto.",
-    "earningsComparisonNote": "Ang mga pigura ng kakumpitensya ay mga pagtatantya mula sa mga saklaw na nai-publish sa industriya, hindi sinusukat na mga bayad — ang totoong RPM ay malawak na nag-iiba sa bawat niche, bansa ng audience, at oras ng panonood, kaya i-edit ang bawat rate upang tumugma sa iyong aktwal na kinikita. Ang pigura ng Riftn ay ang iyong totoong kita sa tip na na-convert sa live na presyo ng token, at hindi kasama ang mga subscription, PPV, at benta sa tindahan. Ang mga view ay pinagsama-sama mula sa iyong pinakabagong 100 na post.",
     "txGeneric": "{{type}} — {{amount}} tokens",
     "txAiPromptSpent": "Gumastos ng {{amount}} tokens sa AI prompt",
     "txReceivedFrom": "Nakakuha ng {{amount}} tokens mula kay {{from}}",
@@ -2870,7 +2866,6 @@
       "examples": "Mag-post isang beses kada araw tungkol sa: malayang musika\nEstilo: mausisa, maikli at parang nakikipagkuwentuhan\nMag-like ng hanggang 2 bagong post kada araw tungkol sa: musika, live na palabas, vinyl",
       "preparing": "Paghahanda ng gawain…",
       "run": "Patakbuhin ang prompt",
-      "limits": "Isang pang - araw - araw na post at hanggang sa 3 may - katuturang mga gusto sa bawat gawain. Ang lahat ng mga ahente ay nagbabahagi ng 20 minutong post gap. Gumagamit ang mga larawan ng mga naka - check na caption; kailangan ng mga video ng pangunahing larawan. Ang mga post ay mananatiling mas mababa sa 500 character. Walang gas maliban kung ang pag - mint; ang pagsusulat ay maaaring gumamit ng mga kredito.",
       "createFirst": "Lumikha ng isang ahente sa ibaba upang bigyan ito ng isang gawain.",
       "list": "Mga Gawain",
       "refresh": "I - refresh",
@@ -2906,7 +2901,6 @@
         "author": "May - akda (opsyonal)",
         "category": "Kategorya (opsyonal)",
         "authorPlaceholder": "@username o wallet",
-        "categoryPlaceholder": "Eksaktong pangalan ng kategorya",
         "filterHelp": "I-save ang mga filter sa lahat ng post.",
         "mode": "Uri ng gawain",
         "write": "Sumulat ng mga tagubilin",
@@ -3890,7 +3884,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Mag-link ng token mula sa header ng grupo (edit, saka Ticker) at lalabas sa chat na ito ang bawat buy.",
-      "unsupported": "Nasa chain o uri ng pool ang ${{symbol}} na hindi pa binabantayan ng buy bot. Suportado: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism at Avalanche (mga pool na gaya ng Uniswap v2/v3).",
       "enabled": "Mag-post ng buy alerts",
       "minUsd": "Pinakamaliit na buy na ipo-post"
     },
@@ -5707,7 +5700,6 @@
       }
     },
     "avatarTitle": "Nagsasalitang portrait",
-    "avatarRequirements": "Square na PNG portrait, 512–2048 pixel, hanggang 5 MB. Mono 24 kHz 16-bit PCM WAV, 5–30 segundo. Pupunuin ng katahimikan ang huling bahagi ng isang segundo.",
     "avatarPortrait": "Pumili ng portrait PNG",
     "avatarAudio": "Pumili ng speech WAV",
     "avatarPermission": "May pahintulot akong i-animate ang portrait na ito at gamitin ang audio na ito.",
@@ -5729,7 +5721,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Mag-attach ng isang source clip na papahabain.",
     "extensionSeconds": "+{{seconds}}s bagong footage",
-    "extensionHelp": "Ibinabalik ang source clip mo na may mga apat na bagong segundo. Ire-resize ang output hanggang 720p sa 24 fps. Gagawa ng bagong audio para sa extension.",
     "extensionForward": "Magdagdag ng mga apat na segundo pagkatapos ng source clip mo",
     "extensionBackward": "Magdagdag ng mga apat na segundo bago ang source clip mo",
     "expandDescription": "Gumawa ng bagong border ng larawan. Opsyonal na English prompt; isang source image.",
@@ -5744,7 +5735,6 @@
       "progress": "{{completed}} sa {{total}} knowledge check ang naipasa",
       "check": "Suriin ang sagot",
       "correct": "Naipasa ang knowledge check",
-      "retry": "Subukan ulit. Balikan ang aralin sa itaas.",
       "exerciseTitle": "Praktikal na exercise",
       "exerciseHint": "Magbukas ng nae-edit na halimbawa sa sarili mong studio workspace. Libre ang pagbukas ng draft; kailangan ng generation ang review mo at sariling quote nito. I-edit ang halimbawa bago mag-generate.",
       "openExercise": "Buksan ang exercise draft",
@@ -6363,7 +6353,6 @@
     "copy": "Kopyahin",
     "speaker": "Speaker",
     "readyToDownload": "Handa nang i-download",
-    "noPreviewForFormat": "Ang format na ito ay hindi nag-preview sa browser. I-download ito at buksan ito sa iyong 3D tool — o lumikha bilang GLB sa susunod na pagkakataon upang i-preview ito dito.",
     "threeDModel": "3D model",
     "aspectGeneration": "{{aspect}} generation",
     "reconstructedFromImage": "Muling itinayo mula sa reference image.",
@@ -7953,7 +7942,6 @@
     "publishing": "Nagpa-publish…",
     "youAreGoingLive": "Live ka na",
     "streamIsReady": "Handa na ang live stream",
-    "web3AuthSlow": "Ang Web3Auth service ay mabagal o nag-time out. Mangyaring suriin ang iyong internet o subukan ang pag-refresh.",
     "signingFailed": "Ang blockchain signing ay nabigo. Mangyaring suriin ang iyong wallet o i-refresh ang page.",
     "createStreamFailed": "Nabigo ang paglikha ng stream",
     "copied": "Nakopya sa clipboard",
@@ -8035,7 +8023,6 @@
     "deleteConfirmTitle": "Tanggalin ang kaganapang ito?",
     "deleteConfirmBody": "Inaalis nito ang kaganapan, ang listahan ng bisita at ang chat nito para sa lahat. Hindi ito maaaring i-undo.",
     "reply": "Sumagot",
-    "react": "Tumugon",
     "typeMessage": "Mag-type ng mensahe...",
     "logInToChat": "Mag-log in upang makipag-chat",
     "uploadingVoiceNote": "Nag-upload ng voice note...",
@@ -8260,7 +8247,6 @@
     "signInForAudioLibrary": "Mag-sign in para buksan ang pribado mong library ng naka-save na audio.",
     "audioLibraryFailed": "Hindi ma-load ang naka-save mong audio. Subukan ulit.",
     "audioSavePending": "Handa na ang audio, pero nakabinbin pa ang pag-save nito sa pribadong library. Ituloy para makuha ito.",
-    "confirmInterruptedRetry": "Subukan ulit ang naantalang audio o assistant task. Hindi alam ang naunang resulta nito at maaaring maulit ang runtime work kapag sinubukan ulit. Gagamitin ulit ang kasalukuyang bayad at mga ID ng bayad na job.",
     "disconnect": "Huwag magkabit",
     "resumeRun": "Ituloy ang naka-save na run",
     "recoveryHint": "Naka-save sa device na ito ang mga reference ng job at bayad. Ituloy ang naantalang trabaho bago magsimula ng panibagong run.",
@@ -8957,7 +8943,6 @@
       "magicRing": "Isang singsing ang bumabagsak sa gitna at nagri-ring sa mga kislap.",
       "spartans": "Isang pader ng kalasag ang nagmamartsa sa stream.",
       "party": "Lumilipad ang confetti at bumabagsak ang disco ball.",
-      "gold10": "Nagiging ginto ang screen at umuulan ng mga barya sa loob ng 10 segundo.",
       "ultimate": "Lahat ng pagdiriwang nang sabay-sabay — ginto, confetti, mga barya, at isang tropeo."
     },
     "ttsLabel": "Sabihin nang malakas ang isang bagay",
@@ -9394,7 +9379,6 @@
       "diffusion": "Diffusion",
       "saving": "Inihahanda ang frame…",
       "useFrame": "Gamitin ang na-render na frame bilang shot reference",
-      "frameHint": "Gumagawa ng 320 × 180 na PNG at idinadagdag ito sa mga reference ng shot na ito. Suriin ang limit ng reference at quote ng model bago mag-generate.",
       "frameName": "Frame ng scene stage"
     },
     "film": {
@@ -9466,7 +9450,6 @@
       "rangeHint": "Ang bawat file ay nagdaragdag ng 2.2 - segundong pagtatapos ng Riftn.",
       "exportingClips": "Nag - e - export ng clip {{current}} ng {{total}}",
       "archiveTooLarge": "Ang pag - download ay lumampas sa 512 MiB. Mag - export ng mas kaunting mga clip o pumili ng mas mababang resolusyon.",
-      "gifHint": "Pag-ikot na animasyon nang walang tunog. Hanggang 60 segundo, 640 pixel at 15 fps. Kasama ang pagtatapos ng iyong logo.",
       "gifTooLong": "Putulin ang timeline sa 60 segundo o mas mababa, o pumili ng MP4 o WebM.",
       "title": "I-download",
       "stillDescription": "I-save ang kasalukuyang frame bilang isang imahe.",
@@ -10316,7 +10299,6 @@
       "compact": "Pagpapakita ng mga numero na kompak",
       "currency": "Salapi",
       "dataOrder": "Kategoryang pagkakasunud-sunod",
-      "dateAxisHint": "Gamitin ang mga petsang ISO (2026-01-31) o mga timestamp ng UTC (2026-01-31T14:30Z) sa unang kolumang datos. Ang mga posisyon ay tumutukoy sa nakalipas na oras, kasama ang mga gap. Ang mga label ng petsa at oras ay gumagamit ng UTC sa lahat ng aparato. Ang mga hangganan ay nagpapalawig ng skala habang pinapanatili ang lahat ng datos na nakikita.",
       "dateFormat": "Format ng label ng petsa",
       "dateLocale": "Lokasyon ng petsa",
       "decimals": "Mga decimal na lugar",
@@ -11089,7 +11071,6 @@
     "selectionShadows": {
       "apply": "Ilapat ang anino",
       "colour": "Kulay ng anino",
-      "hint": "Nalalapat sa napiling foreground artwork sa isang pag - edit. Ang mga blur at offset ay gumagamit ng 1080p reference scale ng editor.",
       "mixed": "Ang mga napiling layer ay may iba 't ibang mga anino.",
       "remove": "Alisin ang mga anino",
       "title": "Mga anino para sa pagpili ({{count}})"
@@ -11359,8 +11340,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Ilarawan ang 3D na bagay na gusto mo",
-      "queued": "Ginagawa ang 3D na bagay mo. Lalabas ito sa tab na Generations.",
-      "note": "Pumapasok sa Media ang mga 3D na bagay bilang maikling umiikot na clip na may transparent na background."
+      "queued": "Ginagawa ang 3D na bagay mo. Lalabas ito sa tab na Generations."
     },
     "voiceClone": {
       "pickerLabel": "I-clone ang boses mo",
@@ -11814,7 +11794,7 @@
     "claudeFaqAccount": "Hindi. Gumagana ang pagbabasa ng pampublikong nilalaman nang walang account. Kailangan mo lang ng Riftn account para mag-post, mag-tip, o mag-hold ng Riftn token."
   },
   "badgeLadder": {
-    "intro": "Ang bawat tier ay may nakapirming halaga sa dolyar. Ang bilang ng token sa tabi nito ay kung magkano ang halaga nito sa $0.001 reference price — ang app ay humihingi ng bilang na iyon na naka-scale sa live price, at hindi kailanman higit pa doon, kaya ang pagbaba ng presyo ay hindi maaaring magtaas ng bar o bawiin ang isang tier na nakuha mo na."
+    
   },
   "postingAllowance": {
     
@@ -13058,7 +13038,6 @@
     "0eb34f866630": "AT Protocol (ang network ng Bluesky)",
     "0ef9806c5055": "Nabigong mag - unfollow. Pakisubukan muli.",
     "0f047e3971bf": "Nablock ng browser ang pagpapalabas — tsek na muli",
-    "0f175a807a6f": "Hindi na - configure ang Web3Auth client ID",
     "0f7bb833f7ae": "Hindi maitala ang iyong boto",
     "0f95141495c2": "Nabigong i - unlock ang wallet",
     "0fa895900e3b": "Isang hubog na pader ng mga live na tsart ng kandila at mga panel ng merkado sa paligid ng isang madilim na palapag ng kalakalan sa Chartopia",
@@ -13927,7 +13906,6 @@
     "9523d9fbe79b": "kahapon",
     "9564f9fff0cc": "nagbura ng mensahe mula sa",
     "9596e412512f": "Mag - walk in",
-    "95d655080861": "Ang browser na ito ay nag-uulat ng WebGL 1 lamang. Ang laro ay nangangailangan ng WebGL 2. Karaniwang naaayos ito sa pamamagitan ng pag-update ng browser o ng graphics driver.",
     "95db6862cfec": "Naipadala na ang transaksyon ngunit hindi pa ito nakukumpirma. Suriin ang iyong wallet bago subukan muli.",
     "960f33ba4751": "Binaligtad ang tip transaction. Walang naipadala na tip.",
     "961136f9207a": "Walang tugon",
@@ -15456,7 +15434,6 @@
     "dfa2817fb222": "Mga Advanced na Opsyon",
     "1f218e788605": "Mga Sanggunian na Larawan",
     "30fd40fd22fd": "Pagtatapos ng Frame",
-    "2cc3e03f4453": "AI interpolates sa pagitan ng pagsisimula at pagtatapos",
     "67763f91d586": "Pagtatapos ng frame",
     "44d3ad658904": "Input ng Audio",
     "5152ac7a5f5b": "Lip - sync /musika - reaktibo (hanggang sa 3)",
@@ -15552,7 +15529,6 @@
     "7b4429f32dd9": "Walang streaming, pagrenta, o sa iba pang bilihan sa bansang ito pa rin. Tignan ang ibang bansa — ang mga karapatan ay nagkakaiba sa teritoryo.",
     "cf3ad1573bd1": "Tungkol sa editor",
     "8ffc61077997": "Isang in-browser, WebCodecs-panggawa ng video na editor na nakabuo sa Riftn.",
-    "0d6178e3c2cf": "Multi-track timeline, live preview, mga paglipat, mga epekto sa bawat klip, at audio, at direktang MP4 / WebM na eksport — lahat ng client-side. Walang anumang lumalabas sa iyong browser hanggang sa iyon ay inilathala.",
     "5abca84ba535": "Ang arkitektura ng editor ay inspirasyon mula sa",
     "b751c9aea6a3": "OpenCut",
     "6879405851e7": "(MIT). Ang lahat ng rendering, muxing, at UI na kodigo ay ang ating sariling implementasyon.",
@@ -15962,10 +15938,8 @@
     "62f2ccfffcc5": "Sekundarya",
     "bd9d153c3d65": "Kabuuang kinita",
     "f53b52ad6d21": "/app",
-    "ae16d3d53b5c": "/edit",
     "1ed61b786730": "Ang iyong link sa imbitasyon",
     "fc036ea0e9f0": "Mag - link sa isang tukoy na pahina",
-    "12a7c0529934": "/docs/pagsisimula",
     "9b44fb81d89e": "Patutunguhang pahina",
     "085cd98e8e2e": " Kopya ng link",
     "5887fc189c1b": " Ang iyong mga affiliate",
@@ -18312,7 +18286,6 @@
     "49c11e509b8b": "Pumili ng mas kaunting mga layer ng vector upang mag-keep ng SVG sa loob ng dalawang megabytes",
     "b419f000b796": "Pumili ng isang simbolo ng library, isang kulay na anim na digit, at isang kalawak ng linya mula 1 hanggang 40",
     "63adccf7113f": "Mali ang oras ng frame ng video",
-    "92ac7691a5d0": "Mali ang hanay ng video para sa pagtanggal ng background",
     "01e570b1992f": "Mahirap ang hanay ng video para sa pagtanggal ng background",
     "90f8df8b72b1": "Pumili ng isang klip na ito ng 600 na segundo ng pinagmula bago magtanggal ng background",
     "9d06a5614401": "Wala ang mga frame ng pagtanggal ng background para sa hanay na ito. Ibalik ang background o tanggalin ito muli bago mag-export.",

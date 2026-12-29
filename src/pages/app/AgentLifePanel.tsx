@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import i18n from 'i18next';
 import { Switch } from '@/components/ui/switch';
 import { agentTaskRequest } from '@/lib/agent-tasks';
 
@@ -18,8 +19,9 @@ export interface AgentLife {
 }
 
 const clock = (iso: string, timeZone?: string | null) => {
-  try { return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', ...(timeZone ? { timeZone } : {}) }); }
-  catch { return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }); }
+  const at = new Date(iso), language = i18n.language || undefined;
+  try { return at.toLocaleTimeString(language, { hour: 'numeric', minute: '2-digit', ...(timeZone ? { timeZone } : {}) }); }
+  catch { return at.toLocaleTimeString(language, { hour: 'numeric', minute: '2-digit' }); }
 };
 
 /** The "Alive" switch: the agent keeps its own day and acts on its own. */

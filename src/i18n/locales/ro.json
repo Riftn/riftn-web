@@ -461,7 +461,6 @@
     "faq": {
       "a2": "Nu. Păstrează streaming-ul unde este audiența ta astăzi și construiește pe Riftn alături de el. Repostez din compozitorul Riftn, astfel ca toate platformele pe care le folosești deja să se întoarcă la publicul pe care îl posed.",
       "a3": "Da. Alege OBS atunci când ești live și Riftn îți dă o cheie de stream permanentă pentru OBS, Streamlabs sau orice encoder RTMP. Poți să te înregistrezi direct din telefonul tău, browserul tău sau o card de captură.",
-      "a5": "Deschide pagina de afiliere pentru a obține link-ul tău. Fiecare utilizator care se înregistrează prin el este atribuit tău, și îți câștigi 20% din activitatea lor plus 5% din cei pe care îi invită ei, plătit în token-uri Riftn.",
       "q2": "Trebuie să îmi opresc streaming-ul pe TikTok sau Twitch?",
       "q3": "Poate să streamui cu OBS?",
       "q5": "Cum funcționează link-ul meu de invitație?"
@@ -480,7 +479,6 @@
     },
     "reasons": {
       "body2": "Follower-ii tăi nu sunt o linie într-un tabel al cuiva. Stream-urile și încărcările pot fi mintate în blockchain-ul tău, feed-ul este cronologic și codul este deschis, astfel nimeni nu poate reface regulile în secret.",
-      "body3": "Link-ul de invitație îți plătește 20% din activitatea fiecărui utilizator care se înregistrează prin el, plus 5% din cei pe care îi invită ei, plătit în token-uri Riftn.",
       "body4": "Găzduiești stadii audio live pentru întrebări, colaborări și party-uri de vizionare. Anunță-le înainte de timp cu o carte pe care audiența ta o poate împărtăși, și ascultă înapoi la cele înregistrate.",
       "body5": "Conectează conturile tale o dată și publică pe X, Instagram, YouTube, TikTok, Farcaster și opt alte platforme din compozitorul Riftn. Păstrează TikTok-ul ca motor de descoperire în timp ce construiești un public pe care îl posed.",
       "body6": "Importă un canal întreg de pe YouTube, sau un profil de pe TikTok, Vimeo sau SoundCloud, într-un lot. Prețul exact este afișat în token-uri Riftn înainte de a plăti.",
@@ -1017,7 +1015,6 @@
       "flat": "Plat"
     },
     "arrivalLook": {
-      "title": "După conectare",
       "desc": "Ce rulează cât se încarcă contul, înainte ca poza ta să ajungă pe pagină. Pe acest dispozitiv.",
       "trace": "Urmă",
       "tune": "Acord",
@@ -2011,7 +2008,6 @@
     "refundAddressHint": "Dacă schimbul nu poate fi finalizat, {{symbol}} va fi trimis înapoi aici.",
     "sendFromWallet": "Trimite {{amount}} {{symbol}} din portofelul meu",
     "walletSendSubmitted": "Trimis. ETH-ul tău ajunge pe Base în câteva minute.",
-    "earningsComparisonNote": "Cifrele concurenței sunt estimări din intervale publicate în industrie, nu plăți măsurate — RPM real variază mult în funcție de nișă, țara audienței și timpul de vizionare, așa că editează fiecare rată pentru a se potrivi cu ceea ce câștigi efectiv. Cifra Riftn este venitul tău real din bacșișuri convertit la prețul live al tokenului și exclude abonamentele, PPV și vânzările din magazin. Vizualizările sunt însumate din cele mai recente 100 de postări ale tale.",
     "txGeneric": "{{type}} — {{amount}} tokenuri",
     "txAiPromptSpent": "Am cheltuit {{amount}} tokenuri pe prompt AI",
     "txReceivedFrom": "Am primit {{amount}} tokenuri de la {{from}}",
@@ -2877,7 +2873,6 @@
       "examples": "Publică o dată pe zi despre: muzică independentă\nStil: curios, concis și conversațional\nApreciază până la 2 postări recente pe zi despre: muzică, concerte, viniluri",
       "preparing": "Prepararea sarcinii…",
       "run": "Rulare prompt",
-      "limits": "O postare zilnică și până la 3 aprecieri relevante pentru fiecare sarcină. Toți agenții au o pauză de 20 de minute. Fotografiile folosesc subtitrări bifate; videoclipurile au nevoie de o imagine de copertă. Postările au mai puțin de 500 de caractere. Nu există gaz decât dacă bateți; scrisul poate utiliza credite.",
       "createFirst": "Creați un agent mai jos pentru a-i da o sarcină.",
       "list": "Sarcini",
       "refresh": "Reîmprospă",
@@ -2913,7 +2908,6 @@
         "author": "Autor (opțional)",
         "category": "Categorie (opțional)",
         "authorPlaceholder": "@username sau portofel",
-        "categoryPlaceholder": "Nume exact de categorie",
         "filterHelp": "Lăsați filtrele goale pentru toate posturile.",
         "mode": "Tip sarcină",
         "write": "Scrieți instrucțiuni",
@@ -3899,7 +3893,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Leagă un token din antetul grupului (editează, apoi Ticker) și fiecare cumpărare apare în acest chat.",
-      "unsupported": "${{symbol}} este pe un lanț sau tip de pool pe care botul de cumpărări nu îl urmărește încă. Suportate: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism și Avalanche (pooluri de tip Uniswap v2/v3).",
       "enabled": "Postează alerte de cumpărare",
       "minUsd": "Cea mai mică cumpărare postată"
     },
@@ -5724,7 +5717,6 @@
       }
     },
     "avatarTitle": "Portret vorbitor",
-    "avatarRequirements": "Portret PNG pătrat, 512–2048 pixeli, până la 5 MB. WAV PCM mono 24 kHz pe 16 biți, 5–30 secunde. Ultima fracțiune de secundă este completată cu liniște.",
     "avatarPortrait": "Alege portretul PNG",
     "avatarAudio": "Alege vorbirea WAV",
     "avatarPermission": "Am permisiunea de a anima acest portret și de a folosi acest audio.",
@@ -5746,7 +5738,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Atașează un clip sursă de extins.",
     "extensionSeconds": "+{{seconds}} s de filmare nouă",
-    "extensionHelp": "Returnează clipul sursă cu aproximativ patru secunde noi. Rezultatul este redimensionat până la 720p la 24 fps. Pentru extensie se generează audio nou.",
     "extensionForward": "Adaugă aproximativ patru secunde după clipul sursă",
     "extensionBackward": "Adaugă aproximativ patru secunde înainte de clipul sursă",
     "expandDescription": "Generează margini noi pentru imagine. Prompt opțional în engleză; o singură imagine sursă.",
@@ -5761,7 +5752,6 @@
       "progress": "{{completed}} din {{total}} teste de cunoștințe trecute",
       "check": "Verifică răspunsul",
       "correct": "Test de cunoștințe trecut",
-      "retry": "Încearcă din nou. Recitește lecția de mai sus.",
       "exerciseTitle": "Exercițiu practic",
       "exerciseHint": "Deschide un exemplu editabil în propriul spațiu de lucru din studio. Deschiderea unei ciorne e gratuită; generarea necesită verificarea ta și propria ofertă de preț. Editează exemplul înainte de a genera.",
       "openExercise": "Deschide ciorna exercițiului",
@@ -6380,7 +6370,6 @@
     "copy": "Copiere",
     "speaker": "Vorbitor",
     "readyToDownload": "Gata de descărcare",
-    "noPreviewForFormat": "Acest format nu se previzualizează în browser. Descărcați-l și deschideți-l în instrumentul 3D — sau generați ca GLB data viitoare pentru a-l previzualiza aici.",
     "threeDModel": "Model 3D",
     "aspectGeneration": "generare {{aspect}}",
     "reconstructedFromImage": "Reconstruit din imagine de referință.",
@@ -7750,8 +7739,6 @@
       "off": "Oprit",
       "seconds_one": "{{count}} secundă",
       "seconds_other": "{{count}} secunde",
-      "followersOnly": "Doar abonați",
-      "subscribersOnly": "Doar abonați",
       "bannedWords": "Cuvinte interzise",
       "bannedWordsHint": "Separați cu virgule",
       "wordAction": "Când cineva folosește unul",
@@ -7969,7 +7956,6 @@
     "publishing": "Se publică…",
     "youAreGoingLive": "Sunteți live",
     "streamIsReady": "Transmisiunea live este gată",
-    "web3AuthSlow": "Serviciul Web3Auth este în prezent lent sau expirează. Vă rugăm să verificați conexiunea la internet sau încercați să reîmprospătați.",
     "signingFailed": "Semnarea blockchain a eșuat. Vă rugăm să verificați portofelul dvs. sau reîmprospătați pagina.",
     "createStreamFailed": "Crearea transmisiunii a eșuat",
     "copied": "Copiat în clipboard",
@@ -8277,7 +8263,6 @@
     "signInForAudioLibrary": "Autentifică-te ca să deschizi biblioteca ta privată de audio salvat.",
     "audioLibraryFailed": "Audio-ul salvat nu s-a putut încărca. Încearcă din nou.",
     "audioSavePending": "Audio-ul e gata, dar salvarea în biblioteca privată este în așteptare. Reia ca să-l colectezi.",
-    "confirmInterruptedRetry": "Reîncearcă sarcina audio sau de asistent întreruptă. Rezultatul ei anterior este necunoscut, iar reîncercarea poate repeta procesarea. Plata existentă și ID-urile joburilor plătite vor fi refolosite.",
     "disconnect": "Deconectați",
     "resumeRun": "Reia rularea salvată",
     "recoveryHint": "Referințele jobului și ale plății sunt salvate pe acest dispozitiv. Reia lucrul întrerupt înainte de a porni altă rulare.",
@@ -8974,7 +8959,6 @@
       "magicRing": "Un inel aterizează în mijloc și răsună în scântei.",
       "spartans": "Un zid de scuturi mărșăluiește pe stream.",
       "party": "Confeti zboară și o minge disco coboară.",
-      "gold10": "Ecranul devine auriu și monede plouă timp de 10 secunde.",
       "ultimate": "Fiecare sărbătoare deodată — aur, confeti, monede și un trofeu."
     },
     "ttsLabel": "Spune ceva cu voce tare",
@@ -9410,7 +9394,6 @@
       "diffusion": "Difuzie",
       "saving": "Se pregătește cadrul…",
       "useFrame": "Folosește cadrul randat ca referință pentru cadru",
-      "frameHint": "Creează un PNG de 320 × 180 și îl adaugă la referințele acestui cadru. Verifică limita de referințe și oferta de preț a modelului înainte de a genera.",
       "frameName": "Cadru din scena 3D"
     },
     "film": {
@@ -9482,7 +9465,6 @@
       "rangeHint": "Fiecare fișier adaugă un Riftn de 2,2 secunde.",
       "exportingClips": "Se exportă clipul {{current}} din {{total}}",
       "archiveTooLarge": "Descărcarea depășește 512 MiB. Exportă mai puține clipuri sau alege o rezoluție mai mică.",
-      "gifHint": "Animație în buclă fără sunet. Până la 60 de secunde, 640 pixeli și 15 fps. Include sigla care se termină.",
       "gifTooLong": "Decupați cronologia la 60 de secunde sau mai puțin sau alegeți MP4 sau WebM.",
       "title": "Descărcare",
       "stillDescription": "Salvează cadrul curent ca imagine.",
@@ -10334,7 +10316,6 @@
       "compact": "Numere compacte",
       "currency": "Monedă",
       "dataOrder": "Ordinea categoriei",
-      "dateAxisHint": "Utilizați date ISO (2026-01-31) sau timestamp-uri UTC (2026-01-31T14:30Z) în prima coloană de date. Pozițiile reflectă timpul trecut, inclusiv golurile. Etichetele de dată și oră folosesc UTC pe toate dispozitivele. Limitele extind scala fără a pierde din vedere toate datele.",
       "dateFormat": "Format etichetă dată",
       "dateLocale": "Data locală",
       "decimals": "Zecimale",
@@ -11109,7 +11090,6 @@
     "selectionShadows": {
       "apply": "Aplică umbră",
       "colour": "Culoarea umbrei",
-      "hint": "Aplică la articolul din prim-plan selectat într-o singură editare. Nebulozitatea și deplasările utilizează scala de referință 1080p a editorului.",
       "mixed": "Straturile selectate au umbre diferite.",
       "remove": "Șterge umbrele",
       "title": "Umbre pentru selecție ({{count}})"
@@ -11380,8 +11360,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Descrie obiectul 3D pe care îl vrei",
-      "queued": "Se construiește obiectul tău 3D. Va apărea în fila Generări.",
-      "note": "Obiectele 3D ajung în Media ca un clip scurt care se rotește, cu fundal transparent."
+      "queued": "Se construiește obiectul tău 3D. Va apărea în fila Generări."
     },
     "voiceClone": {
       "pickerLabel": "Clonează-ți vocea",
@@ -11781,7 +11760,7 @@
     "claudeFaqAccount": "Nu. Citirea conținutului public funcționează fără cont. Ai nevoie doar de un cont Riftn pentru a posta, a oferi bacșiș sau a deține tokenuri Riftn."
   },
   "badgeLadder": {
-    "intro": "Fiecare nivel costă o sumă fixă în dolari. Numărul de tokenuri de lângă el reprezintă cât costă la prețul de referință de 0,001 USD — aplicația solicită acea cifră scalată la prețul live și niciodată mai mult decât atât, astfel încât un preț în scădere nu poate ridica bara sau retrage un nivel pe care l-ai câștigat deja."
+    
   },
   "postingAllowance": {
     
@@ -13028,7 +13007,6 @@
     "0eb34f866630": "Protocolul AT (rețeaua Bluesky)",
     "0ef9806c5055": "Eșuat dezabonare. Te rog, încercați din nou.",
     "0f047e3971bf": "Browserul a blocat redarea — apăsați din nou pe redare",
-    "0f175a807a6f": "ID-ul clientului Web3Auth nu este configurat",
     "0f7bb833f7ae": "Votul dvs. nu a putut fi înregistrat",
     "0f95141495c2": "Deblocarea portofelului a eșuat",
     "0fa895900e3b": "Un perete curbat de diagrame de lumânări vii și panouri de piață în jurul unei podele de tranzacționare întunecate din Chartopia",
@@ -13902,7 +13880,6 @@
     "9523d9fbe79b": "ieri",
     "9564f9fff0cc": "șters un mesaj",
     "9596e412512f": "Intră",
-    "95d655080861": "Acest browser raportează WebGL 1 doar. Jocul necesită WebGL 2. Actualizarea browserului sau a driverului grafic rezolvă de obicei problema.",
     "95db6862cfec": "Tranzacția a fost trimisă, dar nu a fost confirmată încă. Verificați portofelul înainte de a încerca din nou.",
     "960f33ba4751": "Tranzacția recompensei a fost anulată. Nu a fost trimisă nicio recompensă.",
     "961136f9207a": "Niciun răspuns",
@@ -15441,7 +15418,6 @@
     "dfa2817fb222": "Opțiuni avansate",
     "1f218e788605": "Imagini de referință",
     "30fd40fd22fd": "Cadru de capăt",
-    "2cc3e03f4453": "Inteligența artificială interpolează între început și sfârșit",
     "67763f91d586": "Cadru de capăt",
     "44d3ad658904": "Intrare audio",
     "5152ac7a5f5b": "Lip-sync / muzică reactivă (până la 3)",
@@ -15537,7 +15513,6 @@
     "7b4429f32dd9": "Încă nu există niciun serviciu de streaming, închiriere sau vânzare în această țară. Încercați o altă țară — drepturile diferă în funcție de teritoriu.",
     "cf3ad1573bd1": "Despre editor",
     "8ffc61077997": "Un editor video în browser, bazat pe WebCodecs, încorporat în Riftn.",
-    "0d6178e3c2cf": "Cronologie cu mai multe piste, previzualizare live, tranziții, efecte per clip și audio și export direct MP4 / WebM — toate pe partea de client. Nimic nu părăsește browserul până când nu postezi.",
     "5abca84ba535": "Arhitectura editorului inspirată de",
     "b751c9aea6a3": "OpenCut",
     "6879405851e7": "(MIT). Toate codurile de randare, muxing și UI sunt propria noastră implementare.",
@@ -15951,7 +15926,6 @@
     "ae16d3d53b5c": "/editor",
     "1ed61b786730": "Linkul dumneavoastră de invitație",
     "fc036ea0e9f0": "Link către o anumită pagină",
-    "12a7c0529934": "/docs/noțiuni introductive",
     "9b44fb81d89e": "Pagina de destinație",
     "085cd98e8e2e": " Copiază linkul",
     "5887fc189c1b": " Afiliații tăi",
@@ -18303,7 +18277,6 @@
     "49c11e509b8b": "Alegeți mai puține straturi vectoriale pentru a păstra SVG-ul sub doi megabytes",
     "b419f000b796": "Alegeți un simbol dintr-o bibliotecă, o culoare cu șase cifre și o greutate a liniei de la 1 la 40",
     "63adccf7113f": "Timp de cadru video invalid",
-    "92ac7691a5d0": "Interval de video invalid pentru eliminarea fundalului",
     "01e570b1992f": "Intervalul de video este prea scurt pentru eliminarea fundalului",
     "90f8df8b72b1": "Tăiați acest clip la 600 secunde de sursă înainte de a elimina fundalul",
     "9d06a5614401": "Framurile de eliminare a fundalului lipsesc pentru acest interval. Restabiliți fundalul sau eliminați-l din nou înainte de a exporta.",

@@ -465,7 +465,6 @@
     "faq": {
       "a2": "Nem. Folytasd a streaminget ott, ahol ma a közönséged van, és építs a Riftnra mellette. Cross-post a Riftn zeneszerzőtől, így minden olyan platform, amelyet már használsz, a saját közönségedre mutat vissza.",
       "a3": "Igen. Válassza az OBS-t, amikor bekapcsol, és a Riftn állandó streamkulcsot ad az OBS-hez, a Streamlabshoz vagy bármely RTMP kódolóhoz. Közvetlenül a telefonodról, a böngésződből vagy egy elfogókártyáról is bekapcsolhatsz.",
-      "a5": "Nyisd meg a partneroldalt a hivatkozásod megszerzéséhez. Bárki, aki csatlakozik hozzá, neked tulajdonítják, és 20% -ot kapsz a tevékenységükből, plusz 5% -ot a meghívott személyektől, akiket Riftn tokenekkel fizetnek.",
       "q2": "Le kell állítanom a streaminget a TikTokon vagy a Twitchen?",
       "q3": "Tudok streamelni OBS-sel?",
       "q5": "Hogyan működik a meghívási linkem?"
@@ -484,7 +483,6 @@
     },
     "reasons": {
       "body2": "Követői nem szerepelnek valaki más adatbázisában. Az adatfolyamok és a feltöltések a pénztárcájába láncolhatók, a hírcsatorna időrendi, a kód pedig nyílt forráskódú, így senki sem írja át csendben a szabályokat.",
-      "body3": "A meghívási hivatkozásod a rajta keresztül csatlakozó személyek tevékenységének 20% -át fizeti ki neked, plusz 5% -ot azoktól az emberektől, akiket meghívnak, Riftn tokenekben fizetve.",
       "body4": "Fogadj élő hangfelvételeket Kérdések, kollaborációk és órapartik helyszínéül. Jelents be egyet előre egy olyan kártyával, amelyet a közönséged megoszthat, és hallgasd meg a felvett kártyákat.",
       "body5": "Csatlakoztasd a többi fiókodat egyszer, és tedd közzé az X, Instagram, YouTube, TikTok, Farcaster és nyolc másik platformon a Riftn zeneszerzőtől. Tartsa meg a TikTokot felfedezőmotorként, miközben felépíti a saját közönségét.",
       "body6": "Importálj egy teljes YouTube-csatornát, vagy egy TikTok, Vimeo vagy SoundCloud profilt egy tételben. A pontos ár Riftn tokenekben jelenik meg, mielőtt fizetne.",
@@ -1995,7 +1993,6 @@
     "refundAddressHint": "Ha a csere nem hajtható végre, a (z){{symbol}} visszaküldésre kerül ide.",
     "sendFromWallet": "{{amount}} {{symbol}} küldése a tárcámból",
     "walletSendSubmitted": "Elküldve. Az ETH néhány percen belül megérkezik a Base-re.",
-    "earningsComparisonNote": "A versenytársak adatai a közzétett iparági tartományokból származó becslések, nem pedig a mért kifizetések — a valódi RPM nagymértékben változik a résszel, a közönség országával és a megtekintési idővel, ezért szerkessze az egyes árakat, hogy megfeleljenek a tényleges keresetnek. A Riftn adat az élő token áron átváltott valódi borravaló jövedelme, és nem tartalmazza az előfizetéseket, a PPV-t és az áruházi eladásokat. A legutóbbi 100 bejegyzésedből összesítjük a nézeteket.",
     "txGeneric": "{{type}} — {{amount}} token",
     "txAiPromptSpent": "{{amount}} tokent költött az AI promptra",
     "txReceivedFrom": "{{amount}} token érkezett tőle: {{from}}",
@@ -2245,7 +2242,6 @@
   },
   "leaderboard": {
     "title": "Ranglista",
-    "subtitle": "Automatikusan frissül 5 percenként",
     "holdings": "Birtoklás",
     "spent": "Elköltött",
     "earned": "Keresett",
@@ -2861,7 +2857,6 @@
       "examples": "Posztolj naponta egyszer erről: független zene\nStílus: kíváncsi, tömör és beszélgetős\nLájkolj naponta legfeljebb 2 friss posztot erről: zene, élő koncertek, bakelit",
       "preparing": "Feladat előkészítése…",
       "run": "Futtasd az üzenetet",
-      "limits": "Napi egy bejegyzés és feladatonként legfeljebb 3 releváns lájk. Minden ügyintéző 20 perces résen osztozik. A fényképekhez ellenőrzött képaláírások tartoznak; a videókhoz borítókép szükséges. A bejegyzések 500 karakternél rövidebbek maradnak. Nincs gáz, kivéve a verést; az írás krediteket használhat.",
       "createFirst": "Hozz létre egy ügyintézőt alább, hogy feladatot adhass neki.",
       "list": "Feladatok",
       "refresh": "Frissítés",
@@ -2897,7 +2892,6 @@
         "author": "Szerző (opcionális)",
         "category": "Kategória (opcionális)",
         "authorPlaceholder": "@felhasználónév vagy péntehes",
-        "categoryPlaceholder": "Pontos kategórianev",
         "filterHelp": "Hagyja üresen a filtreket, hogy minden bejegyzésre vonatkozzon.",
         "mode": "Feladattípus",
         "write": "Írjon utasításokat",
@@ -3885,7 +3879,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Kapcsolj hozzá egy tokent a csoport fejlécéből (szerkesztés, majd Ticker), és minden vétel megjelenik ebben a csevegésben.",
-      "unsupported": "A(z) ${{symbol}} olyan láncon vagy pooltípuson van, amelyet a vételi bot még nem figyel. Támogatott: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism és Avalanche (Uniswap v2/v3-stílusú poolok).",
       "enabled": "Vételi riasztások posztolása",
       "minUsd": "Legkisebb posztolandó vétel"
     },
@@ -5725,7 +5718,6 @@
       }
     },
     "avatarTitle": "Beszélő portré",
-    "avatarRequirements": "Négyzetes PNG portré, 512–2048 pixel, legfeljebb 5 MB. Mono 24 kHz 16 bites PCM WAV, 5–30 másodperc. Az utolsó másodperctöredéket csend tölti ki.",
     "avatarPortrait": "Portré PNG kiválasztása",
     "avatarAudio": "Beszéd WAV kiválasztása",
     "avatarPermission": "Engedélyem van a portré animálására és a hang használatára.",
@@ -5747,7 +5739,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Csatolj egy forrásklipet a meghosszabbításhoz.",
     "extensionSeconds": "+{{seconds}} mp új felvétel",
-    "extensionHelp": "Visszaadja a forrásklipedet nagyjából négy új másodperccel. A kimenet legfeljebb 720p-re, 24 fps-re lesz méretezve. A meghosszabbításhoz új hang készül.",
     "extensionForward": "Kb. négy másodperc hozzáadása a forrásklip után",
     "extensionBackward": "Kb. négy másodperc hozzáadása a forrásklip elé",
     "expandDescription": "Új képszélek generálása. Opcionális angol nyelvű prompt; egy forráskép.",
@@ -5762,7 +5753,6 @@
       "progress": "{{completed}} / {{total}} tudásellenőrzés teljesítve",
       "check": "Válasz ellenőrzése",
       "correct": "Tudásellenőrzés teljesítve",
-      "retry": "Próbáld újra. Nézd át a fenti leckét.",
       "exerciseTitle": "Gyakorlati feladat",
       "exerciseHint": "Nyiss meg egy szerkeszthető példát a saját stúdió-munkaterületeden. A piszkozat megnyitása ingyenes; a generáláshoz a jóváhagyásod és külön árajánlat kell. Generálás előtt szerkeszd a példát.",
       "openExercise": "Gyakorlat piszkozatának megnyitása",
@@ -6381,7 +6371,6 @@
     "copy": "Másolás",
     "speaker": "Beszélő",
     "readyToDownload": "Letöltésre kész",
-    "noPreviewForFormat": "Ez a formátum nem jelenik meg az böngészőben. Töltsd le és nyisd meg a 3D eszközödben — vagy generálj GLB formátumban legközelebb az előnézethez.",
     "threeDModel": "3D modell",
     "aspectGeneration": "{{aspect}} generálás",
     "reconstructedFromImage": "Referenciakép alapján rekonstruálva.",
@@ -7585,8 +7574,6 @@
     "tests": {
       "tip": "Borravaló",
       "follow": "Tanács",
-      "subscribe": "Követés",
-      "share": "Feliratkozás",
       "join": "Adományozás"
     },
     "kinds": {
@@ -7974,7 +7961,6 @@
     "publishing": "Közzététel…",
     "youAreGoingLive": "Élő vagy",
     "streamIsReady": "Az élő stream készen áll",
-    "web3AuthSlow": "A Web3Auth szolgáltatás jelenleg lassú vagy időtúllépés történt. Kérjük, ellenőrizze az internetkapcsolatát vagy próbáljon meg frissíteni.",
     "signingFailed": "A blockchain aláírása sikertelen. Kérjük, ellenőrizze a tárcáját vagy frissítse az oldalt.",
     "createStreamFailed": "A stream létrehozása sikertelen",
     "copied": "Vágólapra másolva",
@@ -8282,7 +8268,6 @@
     "signInForAudioLibrary": "Jelentkezz be a privát mentett hangtárad megnyitásához.",
     "audioLibraryFailed": "A mentett hangjaidat nem sikerült betölteni. Próbáld újra.",
     "audioSavePending": "A hang elkészült, de a privát tárba mentése függőben van. Folytasd a begyűjtéshez.",
-    "confirmInterruptedRetry": "A megszakadt hang- vagy asszisztensfeladat újrapróbálása. Az előző eredmény ismeretlen, és az újrapróbálás megismételheti a futtatási munkát. A meglévő fizetés és a kifizetett feladatazonosítók újra fel lesznek használva.",
     "disconnect": "Leválasztás",
     "resumeRun": "Mentett futtatás folytatása",
     "recoveryHint": "A feladat- és fizetési hivatkozások ezen az eszközön vannak mentve. Folytasd a megszakadt munkát, mielőtt újabb futtatást indítasz.",
@@ -8979,7 +8964,6 @@
       "magicRing": "Egy gyűrű landol középen és szikrákban cseng ki.",
       "spartans": "Egy pajzsfal menetel át a streamben.",
       "party": "Konfetti repül és egy diszkógömb ereszkedik le.",
-      "gold10": "A képernyő arannyá válik és érmék esnek alá 10 másodpercig.",
       "ultimate": "Minden ünnepség egyszerre — arany, konfetti, érmék és egy trófea."
     },
     "ttsLabel": "Mondj valamit hangosan",
@@ -9415,7 +9399,6 @@
       "diffusion": "Szórás",
       "saving": "Képkocka előkészítése…",
       "useFrame": "Renderelt képkocka használata snittreferenciaként",
-      "frameHint": "Létrehoz egy 320 × 180-as PNG-t, és hozzáadja a snitt referenciáihoz. Generálás előtt nézd át a referenciakorlátot és a modell árajánlatát.",
       "frameName": "Jelenetszínpad képkocka"
     },
     "film": {
@@ -9487,7 +9470,6 @@
       "rangeHint": "Minden fájlhoz 2,2 másodperces Riftn befejezés adódik.",
       "exportingClips": "{{current}}/{{total}} klip exportálása",
       "archiveTooLarge": "A letöltés meghaladja az 512 MiB-ot. Exportáljon kevesebb klipet, vagy válasszon alacsonyabb felbontást.",
-      "gifHint": "Az animáció hurkolása hang nélkül. Akár 60 másodpercig, 640 képpontig és 15 képkocka/másodpercig. Tartalmazza a logód végét.",
       "gifTooLong": "Vágja le az idővonalat legfeljebb 60 másodpercre, vagy válassza az MP4 vagy a WebM lehetőséget.",
       "title": "Letöltés",
       "stillDescription": "Mentse az aktuális képkockát képként.",
@@ -10339,7 +10321,6 @@
       "compact": "Szűkített számok",
       "currency": "Valuta",
       "dataOrder": "Kategória sorrend",
-      "dateAxisHint": "Használd az ISO dátumokat (2026-01-31) vagy UTC időbélyegeket (2026-01-31T14:30Z) az első adatsorban. A pozíciók a lejárt időt tükrözik, beleértve a hiányokat. Dátumok és időjelzések minden eszközön UTC-t használnak. Határok kiterjesztik a skálát, minden adat látható marad.",
       "dateFormat": "Dátum címke formátuma",
       "dateLocale": "Dátum helyszíne",
       "decimals": "Tizedes tizedesek",
@@ -11115,7 +11096,6 @@
     "selectionShadows": {
       "apply": "Állíts be árnyékot",
       "colour": "Árnyék szín",
-      "hint": "A kiválasztott előtéres művészeti alkotásokra egy szerkesztésben alkalmazza. Az elmosódás és eltolások a szerkesztő 1080p referenciás skáláját használják.",
       "mixed": "A kiválasztott rétegek különböző árnyékokkal rendelkeznek.",
       "remove": "Töröld az árnyékokat",
       "title": "Árnyékok a kiválasztáshoz ({{count}})"
@@ -11386,8 +11366,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Írd le a kívánt 3D objektumot",
-      "queued": "Készül a 3D objektumod. A Generálások lapon jelenik meg.",
-      "note": "A 3D objektumok rövid, forgó klipként, átlátszó háttérrel kerülnek a Médiába."
+      "queued": "Készül a 3D objektumod. A Generálások lapon jelenik meg."
     },
     "voiceClone": {
       "pickerLabel": "Hangod klónozása",
@@ -11784,7 +11763,7 @@
     "claudeFaqAccount": "Nem. A nyilvános tartalom olvasása fiók nélkül is működik. Riftn fiókra csak akkor van szükséged, ha posztolni, borravalót adni vagy Riftn tokeneket tartani szeretnél."
   },
   "badgeLadder": {
-    "intro": "Minden szintnek fix dollár értéke van. A mellette lévő token mennyiség azt mutatja, mennyibe kerül ez a 0,001 dolláros referenciaárfolyamon – az alkalmazás ezt a mennyiséget kéri az élő árfolyamhoz igazítva, és soha nem többet, így az eső árfolyam nem emeli a szintet, és nem veszi el a már megszerzett szintet."
+    
   },
   "postingAllowance": {
     
@@ -13036,7 +13015,6 @@
     "0eb34f866630": "AT Protocol (a Bluesky hálózat)",
     "0ef9806c5055": "Nem sikerült levonni. Kérjük, próbálja újra.",
     "0f047e3971bf": "A böngésző megakadályozta a lejátszást — nyomja újra a lejátszást",
-    "0f175a807a6f": "Web3Auth kliensazonosító nem konfigurálva",
     "0f7bb833f7ae": "Nem sikerült feljegyezni a szavazatát",
     "0f95141495c2": "Nem sikerült feloldani az ötvözetét",
     "0fa895900e3b": "Egy görbe fal élő gyertyachartok és piaci panelok köré egy sötét kereskedőteremben Chartopiában",
@@ -13909,7 +13887,6 @@
     "9523d9fbe79b": "tegnap",
     "9564f9fff0cc": "töröltem egy üzenetet",
     "9596e412512f": "Gyalogos",
-    "95d655080861": "Ez a böngésző csak WebGL 1-t jelent, a játék WebGL 2-t igényel. A böngésző vagy a grafikai driver frissítése általában megoldja a problémát.",
     "95db6862cfec": "A tranzakció elküldve, de még nem megerősítve. Ellenőrizd a zsebkönyvedet újraindítás előtt.",
     "960f33ba4751": "A tip tranzakció visszavonult. Nincs tipet küldve.",
     "961136f9207a": "Nincs válasz",
@@ -15442,7 +15419,6 @@
     "dfa2817fb222": "Fejlett beállítások",
     "1f218e788605": "Referencia képek",
     "30fd40fd22fd": "Zárókeret",
-    "2cc3e03f4453": "Az AI interpolál a kezdés és a befejezés között",
     "67763f91d586": "Zárókeret",
     "44d3ad658904": "Hangbemenet",
     "5152ac7a5f5b": "Szájszinkron / zene-reaktív (legfeljebb 3)",
@@ -15538,7 +15514,6 @@
     "7b4429f32dd9": "Ebben az országban még semmi sem streamelhető, bérelhető vagy akciós. Próbálkozzon másik országgal — a jogok területenként eltérőek.",
     "cf3ad1573bd1": "A szerkesztőről",
     "8ffc61077997": "Böngészőben futó, WebCodecs-alapú videoszerkesztő a Riftnba építve.",
-    "0d6178e3c2cf": "Többsávos idővonal, élő előnézet, átmenetek, klipenkénti effektek és hang, valamint közvetlen MP4 / WebM export — minden kliensoldali. Semmi sem hagyja el a böngésződet, amíg közzé nem teszed.",
     "5abca84ba535": "Szerkesztői architektúra ihletet adott",
     "6879405851e7": "(Mit). Minden renderelés, muxing és UI kód a saját implementációnk.",
     "dd898475ebd0": " Felhőprojekt",
@@ -15947,8 +15922,6 @@
     "002c7c68468b": "Közvetlen",
     "62f2ccfffcc5": "Másodlagos",
     "bd9d153c3d65": "Összes bevétel",
-    "f53b52ad6d21": "A(z) /app",
-    "ae16d3d53b5c": "Szerkesztő",
     "1ed61b786730": "A meghívási linked",
     "fc036ea0e9f0": "Hivatkozás egy adott oldalra",
     "12a7c0529934": "/docs/getting-started",
@@ -16154,8 +16127,6 @@
     "1fdecb2c9a54": "Nincs még visszavonás",
     "7ac5be993252": "Jóslatmegosztás",
     "ae3e6542a1b6": "Piaci hivatkozás",
-    "ebf12ef47cf5": "Töltés",
-    "396c3cb18f81": "Töltés",
     "ccca18175753": "Beszélgetés",
     "572fbffbb7a7": "Cikk a hírcsatornában",
     "88bd6a8020c0": "Fedél nélküli árucikk",
@@ -16201,7 +16172,6 @@
     "13666ca7642b": "Szakasz címe",
     "2a6ac5a48e62": "A szakaszok kerekített bentók vászon témákban és teljes szélességben a hairlines között a System telefonokon.",
     "c0ebb7d6b693": "Csendes",
-    "616685a138d8": "/felhasználók statisztikái",
     "1340eb7a333e": "Élő webhelystatisztikák: Riftn látogatók és tagok valós időben",
     "e1110847f32e": "A riftn.com élő számai: a látogatók a Cloudflare szélén mérve, a Riftn saját tagjai számítanak, és mi a platform bevétele és kiadásai, bevételek, költségek és az eredeti tokenadó helye, minden egyes láncban lévő vonal a tranzakcióhoz kapcsolódik.",
     "1cf3231bf634": "Üzletek | Riftn",
@@ -18299,7 +18269,6 @@
     "49c11e509b8b": "Válasszon kevesebb vektor réteget, hogy a SVG két megabájtos legyen",
     "b419f000b796": "Válasszon egy könyvtári szimbólumot, hatjegyű színt és vonalvastagságot 1 és 40 között",
     "63adccf7113f": "Érvénytelen videó keretidő",
-    "92ac7691a5d0": "Érvénytelen videó időtartam a háttérmegszüntetéshez",
     "01e570b1992f": "A háttérmegszüntetéshez szükséges videó időtartam túl rövid",
     "90f8df8b72b1": "Vágja le ezt a klipet 600 másodperces forrásidejűre a háttérmegszüntetése előtt",
     "9d06a5614401": "Ez a háttérmegszüntetési időtartományban hiányzik a háttérmegszüntetési keret. Adja vissza a háttért vagy szüntesse meg újra a letöltés előtt.",

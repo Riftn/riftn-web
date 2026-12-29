@@ -1,6 +1,7 @@
 {
   "chatBubble": {
     "title": "吹き出しの色",
+    "automatic": "自動",
     "allTitle": "すべてのチャットの吹き出しの色",
     "resetTheme": "テーマのデフォルトに戻す"
   },
@@ -10,6 +11,9 @@
     "hours": "時間"
   },
   "chat": {
+    "buyAlert": {
+      "title": "{{amount}} ${{symbol}} 購入"
+    },
     "invalidFile": "サポートされていない添付ファイルです。",
     "emptyFile": "このファイルは空です。",
     "photoUploading": "写真をアップロード中",
@@ -65,6 +69,13 @@
   },
   "buildActivity": {
     "loadingSource": "読み込み中…",
+    "loading": "アクティビティを読み込み中…",
+    "contributors": "貢献者",
+    "noMatches": "一致なし",
+    "comments_one": "{{count}} 件のコメント",
+    "comments_other": "{{count}} 件のコメント",
+    "votes_one": "{{count}}票",
+    "votes_other": "{{count}}票",
     "parentFolder": "親フォルダー",
     "docsOnly": "ドキュメントのみ",
     "people": "メンバー",
@@ -84,6 +95,8 @@
   },
   "collected": {
     "removeShown": "ウォレットから {{name}} を削除",
+    "more": "さらに表示",
+    "walletTitle": "NFT",
     "oldestFirst": "古い順",
     "newestFirst": "新しい順"
   },
@@ -126,6 +139,7 @@
   },
   "resetWallet": {
     "mismatch": "パスワードが一致しません",
+    "rowButton": "リセット",
     "tooShort": "パスワードは{{count}}文字以上でなければなりません",
     "breached": "このパスワードはデータ侵害で流出した可能性があります。別のパスワードを選択してください。",
     "weak": "強いパスワードを選びましょう（大文字・小文字・数字・記号を混ぜて）",
@@ -145,6 +159,12 @@
   },
   "twoFactor": {
     "turnOn": "オンにする",
+    "rowTitle": "二段階サインイン",
+    "rowOffDesc": "サインイン時に認証アプリからコードを取得してください。",
+    "manageTitle": "二段階サインイン",
+    "openApp": "認証アプリに追加",
+    "nowOn": "二段階サインインがオンです",
+    "codesSaved": "これらのコードを保存しました",
     "stackTop": "もう一歩",
     "stackAccent": "アプリコードを入力してください。",
     "wrongCode": "そのコードは一致しませんでした。アプリで最新のものを試してください。",
@@ -174,12 +194,21 @@
   },
   "dmVideo": {
     "edit": "動画を編集",
+    "tapToReveal": "タップして表示",
+    "text": "テキスト",
+    "textPlaceholder": "ここに入力",
+    "pieceDelete": "削除",
+    "textBox": "背景",
+    "textBold": "太字",
+    "textSerif": "セリフ",
+    "textSize": "文字サイズ",
+    "textAdd": "テキストを追加",
     "hiddenTag": "非表示",
     "cover": "カバー",
     "trim": "トリミング",
     "mirror": "ミラー",
     "rotate": "回転",
-    "hide": "非表示",
+    "hide": "非表示にする",
     "timer": "タイマー",
     "sheetTitleAny": "送信前に編集",
     "close": "閉じる",
@@ -222,7 +251,12 @@
       "view": "1回視聴"
     },
     "destructShort": {
-      "view": "1回視聴"
+      "view": "1回視聴",
+      "86400": "1日",
+      "31536000": "1年",
+      "604800": "1週間",
+      "3600": "1時間",
+      "43200": "12時間"
     },
     "destructSecs": "{{n}}秒",
     "destructShortSecs": "{{n}}秒"
@@ -338,7 +372,7 @@
     "policyDefault": "アカウント設定",
     "policyEveryone": "全員",
     "policyFollowers": "フォロワー",
-    "policyNobody": "誰も",
+    "policyNobody": "誰もいません",
     "saveFailed": "保存できませんでした。もう一度試してください。",
     "count_one": "{{count}}のデュエット",
     "count_other": "{{count}}のデュエット",
@@ -375,7 +409,7 @@
       "default": "デフォルト設定",
       "everyone": "全員",
       "followers": "フォロワー",
-      "nobody": "誰も"
+      "nobody": "誰もいません"
     },
     "stitch": {
       "allow": "スティッチを許可する",
@@ -465,7 +499,6 @@
     "faq": {
       "a2": "いいえ。視聴者が現在いる場所でストリーミングを続け、Riftnと一緒に構築します。Riftnコンポーザーからのクロスポストにより、すでに使用しているすべてのプラットフォームのポイントを所有しているオーディエンスに戻すことができます。",
       "a3": "はい。本番稼働時にOBSを選択すると、RiftnはOBS、Streamlabs、または任意のRTMPエンコーダの永続的なストリームキーを提供します。 携帯電話、ブラウザ、キャプチャカードから直接ライブにすることもできます。",
-      "a5": "アフィリエイトページを開いてリンクを取得します。それを介して参加した人はあなたに帰属し、あなたは彼らのアクティビティの20 ％に加えて、彼らが招待した人からRiftnトークンで支払われた5 ％の定期的な収入を得ます。",
       "q2": "TikTokまたはTwitchでストリーミングを停止する必要がありますか？",
       "q3": "OBSでストリーミングできますか？",
       "q5": "招待リンクの仕組みはどうですか？"
@@ -484,7 +517,6 @@
     },
     "reasons": {
       "body2": "あなたのフォロワーは、他の誰かのデータベースの行ではありません。ストリームとアップロードは、ウォレットにチェーンで鋳造することができ、フィードは時系列で、コードはオープンソースであるため、誰も静かにルールを書き換えることはありません。",
-      "body3": "招待リンクは、そのリンクを介して参加するすべての人のアクティビティの20 ％に加えて、招待した人がRiftnトークンで支払った5 ％の定期的な支払いを行います。",
       "body4": "質問、コラボ、鑑賞パーティーのためのライブオーディオステージをホストします。オーディエンスが共有できるカードを使用して事前にアナウンスし、録音したカードを聞き返します。",
       "body5": "他のアカウントを一度接続すると、RiftnコンポーザーからX、Instagram、YouTube、TikTok、Farcaster、その他8つのプラットフォームに公開されます。所有するオーディエンスを構築しながら、TikTokをディスカバリーエンジンとして維持します。",
       "body6": "YouTubeチャンネル全体、またはTikTok、Vimeo、またはSoundCloudプロファイルを1つのバッチにインポートします。 正確な価格は、お支払い前にRiftnトークンに表示されます。",
@@ -567,7 +599,6 @@
   },
   "profileFields": {
     "title": "プロフィール項目",
-    "description": "ウェブサイトや代名詞など、プロフィールに最大4行まで追加できます。",
     "label": "ラベル",
     "content": "内容",
     "add": "フィールドを追加する",
@@ -650,6 +681,7 @@
   },
   "postVisibility": {
     "label": "公開範囲",
+    "self": "自分のみ",
     "public": "全員",
     "followers": "フォロワーのみ",
     "direct": "メンションした人のみ",
@@ -690,6 +722,9 @@
   },
   "altText": {
     "badge": "ALT",
+    "tab": "代替テキスト",
+    "placeholderVideo": "この動画を説明",
+    "hint": "見られない人のために内容を説明してください。",
     "add": "説明を追加",
     "edit": "説明を編集",
     "titleImage": "この画像を説明",
@@ -724,6 +759,11 @@
   },
   "accountConnect": {
     "agents": "所有するエージェントとして投稿、返信、リアクション、リポスト、フォロー、プロフィール編集を行う",
+    "startAgain": "もう一度開始",
+    "notConnected": "未接続",
+    "wantsAccess": "{{app}} があなたの Riftn アカウントを使おうとしています",
+    "payPrice": "価格",
+    "payCheck": "再度確認",
     "title": "Riftnアカウントに接続する",
     "body": "アカウントをリンクして、プロフィールを管理したり、投稿を公開したり、チャットからコンテンツを作成したりできます。接続は24時間以内に期限切れになります。接続はいつでも解除できます。",
     "read": "アカウント、投稿、通知、クリエイターライブラリを読む",
@@ -1000,7 +1040,20 @@
     "seoDescription": "Riftnの最新ショート動画をスクロール：クリエイターが自分のコンテンツを所有する、オープンソースでユーザー所有のソーシャルプラットフォームの縦型スワイプ式ショートフィード。"
   },
   "settings": {
+    "signInWays": {
+      "phone": "電話",
+      "link": "リンク"
+    },
     "christmasDecor": "クリスマスの飾り",
+    "moreInfo": "詳細",
+    "groupStreaming": "ライブ配信",
+    "navCentreCamera": "カメラ",
+    "profileRemoveNamed": "{{name}}を削除",
+    "callsFollowing": "フォローしている人",
+    "freeDmSelect": "選択",
+    "freeDmSelected": "選択済み",
+    "freeDmGranted": "無料アクセスが付与されました",
+    "navBarGold": "ゴールド",
     "christmasDecorDesc": "1月6日までお祝いのアイコンとライト",
     "doubleTapReactionDesc": "スマホでは投稿をダブルタップするとこれを送信します。長押しで別のリアクションを選べます。",
     "doubleTapReaction": "ダブルタップでリアクション",
@@ -1130,7 +1183,7 @@
     "browserNotificationsBlockedOsHint": "サブスクリプション自体は問題ありません。オペレーティングシステムがこのブラウザからの表示を拒否しています。システム通知設定でブラウザの通知をオンにし、これをオフにしてからもう一度オンにします。",
     "browserNotificationsDisplayFailedTitle": "このブラウザは通知を表示できませんでした",
     "browserNotificationsDisplayFailedDesc": "オンですが、このブラウザでは表示できません",
-    "browserNotificationsDisplayFailedHint": "お使いのシステムは通知を許可しており、サブスクリプションはライブです。ブラウザ自体は通知を表示できず、それがクリアされるまで失敗し続けます。 Riftnまたはシステム通知設定では何も変更されません。",
+    "browserNotificationsDisplayFailedHint": "ブラウザを再起動して、もう一度お試しください。",
     "browserNotificationsRetry": "もう一度お試しください。",
     "browserNotificationsTabOnlyHint": "通知が届くのは、Riftnがタブで開いている間のみです。ブラウザがバックグラウンドプッシュの登録を拒否しました。これは通常、ブラウザ自体の通知をブロックするオペレーティングシステムです。システムの通知設定でブラウザを見つけ、オフにしてから再度オンにしてください。",
     "activity": "アクティビティ",
@@ -1201,7 +1254,7 @@
     "everyone": "全員",
     "everyoneDesc": "誰でもメッセージを送れます",
     "followersOnlyDesc": "フォロワーのみがメッセージを送れます",
-    "noOne": "誰も",
+    "noOne": "誰もいません",
     "noOneDesc": "ダイレクトメッセージを無効にする",
     "accountSecurity": "アカウントセキュリティ",
     "twoFactorAuth": "二要素認証",
@@ -1309,7 +1362,7 @@
     "controlDMs": "DMを送れる人を制御",
     "peopleIFollow": "フォローしている人",
     "peopleIFollowDesc": "フォローしているユーザーのみがメッセージを送れます",
-    "noOneClosed": "誰も（閉鎖）",
+    "noOneClosed": "誰も不可（締切）",
     "noOneClosedDesc": "DMは完全に無効化されています",
     "dmEveryoneHelp": "誰でもDMを送れます",
     "dmFollowingHelp": "フォローしているユーザーのみがメッセージを送れます",
@@ -1487,7 +1540,7 @@
     "solanaDisconnect": "切断",
     "solanaCopy": "Solana アドレスをコピー",
     "solanaCopyFailed": "住所をコピーできませんでした",
-    "solanaNeedsSignIn": "先にサインインしてください",
+    "solanaNeedsSignIn": "先にログインしてください",
     "solanaNoPhantom": "Phantom が見つかりません",
     "solanaNoPhantomHint": "Phantom 拡張機能をインストールするか、Phantom ブラウザで riftn.com を開いてください。",
     "solanaNotSigned": "何も接続されませんでした",
@@ -1511,7 +1564,7 @@
     "signOutAllTitle": "他のデバイスをすべてサインアウト？",
     "signOutAllDesc": "これは「{{count}}」のデバイスをサインアウトします。このデバイスはサインインしたままです。",
     "signOutAll": "サインアウトすべて",
-    "showLess": "表示を少なく",
+    "showLess": "表示を減らす",
     "showAll": "すべて表示",
     "exportReady2": "データがダウンロード中です — 「{{posts}}」ポスト、「{{comments}}」コメント、「{{messages}}」メッセージ、「{{count}}」フォローしているアカウント。",
     "exportPartial": "このセクションは読めず、欠落しています：「{{sections}}」。",
@@ -1544,7 +1597,7 @@
     "ensLink": "リンク",
     "ensExpires": "有効期限は15分です。新しい名前を取得するには、もう一度名前を確認してください。",
     "exportPkCopy": "秘密鍵をコピー",
-    "searchPlaceholder": "検索設定",
+    "searchPlaceholder": "設定を検索",
     "noSearchResults": "一致する設定がありません",
     "ensSection": "ENS",
     "support": "サポート",
@@ -1596,7 +1649,7 @@
     "adLoadDesc": "広告は視聴者が作成した人に支払います。フィード内の広告が少なくなると、半分の数になります。",
     "adLoadStandard": "標準",
     "adLoadStandardDesc": "8の間隔で1つのスポンサードポスト",
-    "adLoadFewer": "少ない",
+    "adLoadFewer": "減らす",
     "adLoadFewerDesc": "16の間隔で1つ",
     "automatic": "自動",
     "socialConnectHint": "アカウントを連携すると、実際のフォロワー数が合計リーチに表示されます。数値はプラットフォームから直接取得されます。",
@@ -1617,6 +1670,10 @@
   },
   "common": {
     "play": "再生",
+    "featuredIn": "掲載メディア",
+    "showMore": "さらに表示",
+    "notNow": "あとで",
+    "download": "ダウンロード",
     "more": "その他",
     "expand": "展開",
     "seeAll": "すべて見る",
@@ -1658,6 +1715,9 @@
   },
   "tip": {
     "title": "チップを送る",
+    "skipNote": "スキップ",
+    "sentTo": "{{name}}さんに送りました",
+    "maxChip": "最大",
     "toCreator": "{{name}}にチップ",
     "customAmount": "または金額を入力",
     "sending": "送信中...",
@@ -1707,6 +1767,10 @@
   },
   "postOptions": {
     "liveAlertsOn": "{{name}}さんをフォローしました。ライブ配信が始まると通知が届きます。",
+    "copyImage": "画像をコピー",
+    "listen": "聴く",
+    "videoLinkCopied": "リンクをコピーしました",
+    "notInterested": "興味なし",
     "liveAlertsAlreadyOn": "{{name}}さんをフォロー中なので、ライブ配信が始まると通知が届きます。",
     "embed": "埋め込み",
     "copyEmbedCode": "埋め込みコードをコピー",
@@ -1752,6 +1816,8 @@
   },
   "filters": {
     "sort": "並べ替え",
+    "forYou": "おすすめ",
+    "namedEcho": "聴く",
     "audio": "オーディオ",
     "category": "カテゴリ",
     "searchCategories": "カテゴリを検索...",
@@ -1836,6 +1902,7 @@
   },
   "assistant": {
     "title": "アシスタント",
+    "voiceNoteSend": "ボイスメモを送信",
     "welcome": "下のテキストボックスまたはボタンで始めましょう。",
     "thinking": "考え中...",
     "errorGeneric": "申し訳ございません、エラーが発生しました。もう一度お試しください。",
@@ -1906,6 +1973,11 @@
   },
   "publicChat": {
     "title": "パブリックチャット",
+    "muteHour": "1時間",
+    "muteHours": "{{count}}時間",
+    "muteDay": "1日",
+    "muteDays": "{{count}} 日",
+    "downvote": "ダウンボート",
     "subtitle": "コミュニティの会話に参加",
     "searchMessages": "メッセージを検索",
     "searchPlaceholder": "検索...",
@@ -2015,15 +2087,16 @@
     "refundAddressHint": "スワップが完了しない場合、{{symbol}}はここに送り返されます。",
     "sendFromWallet": "ウォレットから {{amount}} {{symbol}} を送金",
     "walletSendSubmitted": "送金しました。ETH は数分で Base に届きます。",
-    "earningsComparisonNote": "競合他社の数値は、公開されている業界の範囲からの推定値であり、測定された支払いではありません。実際のRPMは、ニッチ、視聴者の国、視聴時間によって大きく異なるため、実際に稼いだ金額に合わせて各レートを編集してください。Riftnの数値は、ライブトークン価格で換算された実際のチップ収入であり、サブスクリプション、PPV、ストア販売は除外されます。再生回数は、直近100件の投稿から合計されます。",
     "txGeneric": "{{type}} — {{amount}} トークン",
     "txAiPromptSpent": "AIプロンプトに{{amount}}トークン使用",
     "txReceivedFrom": "{{from}}から{{amount}}トークンを受け取りました",
     "txSentTo": "{{to}}に{{amount}}トークンを送信しました",
-    "loadingMore": "オンチェーンアクティビティ…のロード中…"
+    "loadingMore": "アクティビティを読み込み中…"
   },
   "wallet": {
     "title": "ウォレット",
+    "sendNetwork": "ネットワーク",
+    "sendNoFee": "なし",
     "loginRequired": "ウォレットにアクセスするにはログインしてください。",
     "addressCopied": "アドレスがコピーされました",
     "linkedMismatch": "このウォレットは、このアカウントにリンクされているウォレットではありません。{{address}}が表示されます。 ウォレットでそのアカウントに切り替えて、もう一度お試しください。",
@@ -2106,6 +2179,8 @@
     "loginDescription": "ログインしてブックマークを表示・管理。",
     "playlist": {
       "makePublic": "公開プレイリスト",
+      "scopeMine": "自分の投稿",
+      "kindSong": "歌",
       "makePublicHint": "誰でもあなたのプロフィールでこのフォルダーを見ることができます。",
       "publicBadge": "公開",
       "copyLink": "プレイリストのリンクをコピー",
@@ -2121,7 +2196,24 @@
     }
   },
   "notifications": {
+    "catchUp": {
+      "title": "最新情報を教えて",
+      "prompt": {
+        "summary": "最新情報を教えて",
+        "urgent": "緊急"
+      },
+      "undo": "元に戻す"
+    },
+    "muteType": {
+      "comments": "コメント",
+      "livestreamStart": "ライブ"
+    },
     "title": "通知",
+    "remindMe": "通知を受け取る",
+    "remindTomorrow": "明日",
+    "select": "選択",
+    "clearAllAction": "すべてクリア",
+    "clearAllSuccess": "すべての通知をクリアしました",
     "drawerClose": "通知を閉じる",
     "markAllRead": "すべて既読にする",
     "groupNew": "新着",
@@ -2265,7 +2357,11 @@
   },
   "leaderboard": {
     "title": "ランキング",
-    "subtitle": "5分ごとに自動更新",
+    "liveLongest": "最長の配信",
+    "liveStreams_one": "配信{{count}}回",
+    "liveStreams_other": "配信{{count}}回",
+    "linkViewsCount_one": "{{views}}回視聴",
+    "linkViewsCount_other": "{{views}}回視聴",
     "holdings": "保有量",
     "spent": "使用額",
     "earned": "獲得額",
@@ -2322,6 +2418,9 @@
   },
   "explorePage": {
     "searchPlaceholder": "人、投稿、コンテンツを検索...",
+    "trendingWeekTitle": "今週のトレンド",
+    "trendReactions": "リアクション",
+    "trendPpv": "ペイ・パー・ビュー",
     "filters": "フィルター",
     "clearAll": "すべてクリア",
     "category": "カテゴリ",
@@ -2369,10 +2468,23 @@
     "entertainment": "エンタメ",
     "all": "すべて",
     "global": "グローバル",
-    "followBack": "フォローする"
+    "followBack": "フォローバック"
   },
   "features": {
+    "earlySupporter": {
+      "top": "トップサポーター"
+    },
+    "track": {
+      "underReview": "審査中",
+      "inProgress": "進行中"
+    },
+    "private": {
+      "makePublic": "公開する"
+    },
     "savedFilter": "保存済み",
+    "deleteConfirm": "このリクエストを削除しますか？",
+    "options": "オプション",
+    "crop": "切り抜き",
     "savedEmptyTitle": "保存したものはまだありません",
     "savedEmptyBody": "リクエストのブックマークをタップすると、ここに保存されます。",
     "videoEditFailed": "この動画を書き出せませんでした。オリジナルを残すにはキャンセルしてください。",
@@ -2387,7 +2499,7 @@
       "viewProfile": "プロフィールを表示",
       "title": "トップビルダー",
       "showMore": "あと{{n}}件表示",
-      "showLess": "表示を少なく",
+      "showLess": "表示を減らす",
       "shipped": "リリース済み",
       "pts": "{{n}}ポイント",
       "pt": "1ポイント",
@@ -2401,7 +2513,7 @@
       "infoComment": "他人のリクエストへのコメント1件につき",
       "gap": "{{name}}を追い抜くまであと{{n}}ポイント",
       "comments": "コメント",
-      "allTime": "すべての時間"
+      "allTime": "全期間"
     },
     "prompts": "プロンプト",
     "queued": "キュー",
@@ -2475,7 +2587,7 @@
     "accountDeletedHours_other": "このアカウントは削除されました。約{{count}}時間後に同じメールアドレスまたは電話番号で再度登録できます。",
     "accountDeletedDays_one": "このアカウントは削除されました。約{{count}}日後に同じメールアドレスまたは電話番号で再度登録できます。",
     "accountDeletedDays_other": "このアカウントは削除されました。約{{count}}日後に同じメールアドレスまたは電話番号で再度登録できます。",
-    "loginRequired": "ログインが必要です"
+    "loginRequired": "先にログインしてください"
   },
   "messages": {
     "newDrawer": {
@@ -2490,6 +2602,7 @@
       "noOne": "見つかりませんでした"
     },
     "reply": "返信",
+    "typeMessage": "メッセージを入力...",
     "searchInChat": "チャットで検索",
     "react": "リアクション",
     "edit": "編集",
@@ -2536,6 +2649,7 @@
   },
   "music": {
     "listeningCount_one": "{{count}}リスニング",
+    "modeSong": "歌",
     "searchStages": "音声ルーム",
     "searchUpcoming": "今後の予約",
     "searchRadioStations": "ラジオ局",
@@ -2586,6 +2700,16 @@
     "returnHome": "ホームに戻る"
   },
   "profile": {
+    "ownerQueue": {
+      "scheduledEmptyTitle": "予約はありません",
+      "savedAt": "{{when}} 保存しました"
+    },
+    "select": {
+      "title": "あなたの投稿",
+      "all": "すべて選択",
+      "none": "すべてクリア",
+      "hide": "非表示にする"
+    },
     "gridCard": {
       "stage": "音声ルーム",
       "liveStage": "ライブステージ",
@@ -2668,6 +2792,7 @@
     },
     "tabs": {
       "playlists": "プレイリスト",
+      "drafts": "下書き",
       "videos": "ビデオ",
       "live": "ライブ",
       "images": "画像",
@@ -2701,7 +2826,7 @@
     "sortNewest": "最新",
     "sortOldest": "古い",
     "sortViews": "表示",
-    "sortMostViewed": "最も表示された",
+    "sortMostViewed": "最も再生された",
     "sortLikes": "いいね",
     "sortMostLiked": "最もいいねされた",
     "sortCustom": "カスタム順",
@@ -2725,6 +2850,7 @@
   },
   "tv": {
     "filterCountries": "国",
+    "pip": "ピクチャーインピクチャー",
     "filterThemes": "テーマ",
     "filterMovies": "映画",
     "filterSports": "スポーツ",
@@ -2801,6 +2927,10 @@
     "tokensUnit": "トークン"
   },
   "agents": {
+    "fee": {
+      "balance": "{{amount}} トークンを保有しています",
+      "payTokens": "{{amount}} トークンを支払う"
+    },
     "life": {
       "compose": "このエージェントとして投稿",
       "daily": "本日の投稿：{{posts}}・デイリーターゲット：{{target}}",
@@ -2840,6 +2970,10 @@
       "saved": "プロフィールを保存しました。"
     },
     "tasks": {
+      "status": {
+        "queued": "待機中",
+        "pending": "待機中"
+      },
       "pacing": {
         "label": "行動すべき場面",
         "now": "直ちに",
@@ -2860,7 +2994,6 @@
       "sharedMode": "仕事を共有する",
       "eachHelp": "選択したすべてのエージェントにこれらの手順を送信します。各エージェントは、要求された頻度で完全なタスクを実行します。共有投稿の制限は引き続き適用されます。",
       "allCategories": "すべてのカテゴリのすべての投稿。キーワードフィルターや3つのいいねタスクの制限はありません。",
-      "windowLimits": "一致する投稿はすべてキューに入れられます。アクションはペースの実行を制限します。タスクを3つの投稿にトリミングしません。返信にはクレジットが使用される場合があります。",
       "promptLimits": "すべての投稿に対するリクエストはすべてのカテゴリを使用します。トピックベースの選択的な「いいね」は、1回の実行につき3つに制限されています。すべてのエージェントが投稿ギャップを共有しています。ライティングにはクレジットが使用される場合があります。",
       "pauseSwarm": "スワームの一時停止",
       "resumeSwarm": "対象となるエージェントを再開する",
@@ -2882,7 +3015,6 @@
       "examples": "1日1回投稿するテーマ: インディーズ音楽\nスタイル: 好奇心旺盛で簡潔、会話調\n1日最大2件の最近の投稿に「いいね」するテーマ: 音楽、ライブ、レコード",
       "preparing": "タスクを準備しています…",
       "run": "プロンプトを実行",
-      "limits": "1タスクにつき1日1投稿、関連するいいねは3件まで。全エージェントで20分間の投稿間隔を共有すること。写真は確認済みのキャプションを使用し、動画にはカバー画像が必要。投稿は500文字以内。ミント時以外はガス代不要。ライティングにはクレジットを使用可能。",
       "createFirst": "以下にエージェントを作成してタスクを割り当てます。",
       "list": "タスク",
       "refresh": "更新",
@@ -2913,7 +3045,7 @@
         "categoryHint": "カテゴリ名をカンマで区切って追加します（最大20個）。投稿は、選択したカテゴリに一致させることができます。すべてを空白のままにします。",
         "last1h": "直近1時間",
         "last30d": "過去30日間",
-        "allTime": "すべての時間",
+        "allTime": "全期間",
         "dislike": "低評価",
         "author": "投稿者（任意）",
         "category": "カテゴリ（任意）",
@@ -3006,6 +3138,10 @@
       "defaultText": "{name}さん、Riftnへようこそ！👋"
     },
     "workspace": {
+      "status": {
+        "draft": "下書き",
+        "blocked": "ブロックされました"
+      },
       "moderation": "ストリームモデレーション",
       "moderationHelp": "先にモデレーション権限を有効にしてください。アカウントがすでにストリームの作成者または任命されたモデレーターである必要があります。承認モードと下書きモードは引き続き適用されます。タイムアウトは自動的に解除されます。",
       "streamId": "ストリーム投稿ID",
@@ -3027,7 +3163,6 @@
       "knowledge": "参考資料",
       "blocked": "ブロックされたトピック（カンマ区切り）",
       "liveNews": "自律的な生活の中で最新のニュースに反応する",
-      "newsHelp": "トピックを3つまで選択してください。過去24時間のパブリッシャーレポートは15分間キャッシュされます。ニュースリアクションにはソースリンクが含まれます。利用できない、または古いニュースはスキップされます。",
       "saved": "設定を保存しました。",
       "title": "エージェントのワークスペース",
       "sample": "アクティビティとアラートは直近100件のアクションと200件のタスクが対象です。件数は累計や課金対象の利用量ではありません。",
@@ -3209,6 +3344,19 @@
   },
   "careers": {
     "title": "Riftn で働く",
+    "changePicture": "画像を変更",
+    "jobLink": "リンク",
+    "employment": "時間",
+    "publishJob": "求人を掲載",
+    "errGeneric": "エラーが発生しました。もう一度お試しください。",
+    "message": "メッセージ",
+    "edit": "編集",
+    "sendApplication": "応募を送信",
+    "showLess": "表示を減らす",
+    "copyLink": "リンクをコピー",
+    "sending": "送信中...",
+    "sendCode": "コードを送信",
+    "pictureUploading": "アップロード中...",
     "intro": "クリエイターとコミュニティを第一に考える次世代のソーシャルメディアの一員になりたい情熱的な人材を募集しています。すべてのポジションはフルリモート、フレキシブルな勤務時間です。",
     "open": "募集中",
     "bdmTitle": "ビジネス開発マネージャー",
@@ -3269,7 +3417,7 @@
     "applicationFailed": "送信に失敗しました。もう一度お試しください。"
   },
   "dao": {
-    "title": "DAOトレジャリー",
+    "title": "DAOの資金",
     "contribute": "貢献する",
     "contributeIntro": "ウォレットからトレジャリーに Riftn トークンを送信してください。トークンを追加するたびにプールへのあなたのシェアが上がり、そのシェアが DAO がどのように使うかを決定する際のあなたの投票の重みとなります。",
     "amountLabel": "金額（トークン）",
@@ -3314,6 +3462,8 @@
   },
   "governance": {
     "addMedia": "画像または動画を追加",
+    "optionVoters_one": "{{count}}人の投票者",
+    "optionVoters_other": "{{count}}人の投票者",
     "optionPlaceholder": "回答{{n}}",
     "winner": "勝者",
     "optionWinner": "勝者: {{option}}",
@@ -3418,6 +3568,8 @@
   },
   "comments": {
     "daysAgo_one": "{{count}} 日前",
+    "editPhoto": "写真を編集",
+    "shortsPlaceholder": "何か書いてみましょう…",
     "daysAgo_other": "{{count}} 日前",
     "attachUploadFailed": "ファイルを添付できませんでした。接続を確認して、もう一度お試しください。",
     "reportComment": "コメントを報告",
@@ -3626,6 +3778,9 @@
   },
   "toasts": {
     "reactionTip": "いいねボタンにカーソルを合わせるか長押しすると、ほかのリアクションを選べます",
+    "session_expired_please_sign_in_again": "サインアウトされました。もう一度サインインしてください。",
+    "authentication_required": "先にログインしてください",
+    "not_authenticated": "先にログインしてください",
     "saved_to_bookmarks": "ブックマークに保存しました",
     "new_member_notice_title": "新規メンバーに表示されています",
     "new_member_notice_body": "他のメンバーは、あなたがいつ参加したかを見ることができるので、彼らは挨拶することができます。 いつでもオフにできます。",
@@ -3719,7 +3874,7 @@
     "please_log_in_to_follow": "フォローするにはログインしてください",
     "failed_to_follow_user": "ユーザーのフォローに失敗しました",
     "please_log_in_to_comment": "コメントするにはログインしてください",
-    "log_in_to_engage": "参加するにはログインしてください",
+    "log_in_to_engage": "先にログインしてください",
     "failed_to_vote_please_try_again": "投票に失敗しました。もう一度お試しください。",
     "failed_to_repost": "リポストに失敗しました",
     "failed_to_delete_story": "ストーリーの削除に失敗しました",
@@ -3843,11 +3998,14 @@
     "rate_limited": "リクエスト制限中です。少しゆっくり",
     "waiting_for_wallet": "お財布を待っています",
     "waiting_for_wallet_desc": "{{wallet}}を開き、署名を承認します。リクエストはそこで待っています。",
-    "your_wallet": "私たち２人ともそうなる なのにバンチは捕まらないわ",
+    "your_wallet": "あなたのウォレット",
     "max_available_on_chain": "最大利用可能：{{chain}}で{{amount}}トークン"
   },
   "staking": {
     "title": "ステーキング",
+    "appStake": "ステーク",
+    "stakers": "ステーカー",
+    "tryAgain": "もう一度お試しください",
     "subtitle": "預け入れて利益分配、手数料割引、スーパーパワーなどをアンロック。",
     "stakeDhb": "預け入れ",
     "unstakeDhb": "出金",
@@ -3907,6 +4065,13 @@
     "pendingSubmitted": "{{amount}} トークンを送信しました。確認はまだチェック中です。再度送信しないでください。"
   },
   "communities": {
+    "catchUp": {
+      "button": "最新情報を教えて",
+      "last24h": "過去24時間"
+    },
+    "club": {
+      "more": "その他"
+    },
     "buyBot": {
       "noToken": "グループヘッダーのトークンをリンクし、(エディット、次にティッカー)、そしてこのチャットですべての購入が表示されます。",
       "enabled": "買いアラートを投稿",
@@ -3922,7 +4087,7 @@
       "blockLinks": "リンクをブロック",
       "repeats": "重複をブロック",
       "flood": "アンチフラッド",
-      "floodMax": "{{count}}メッセージ",
+      "floodMax": "{{count}}件のメッセージ",
       "bannedWord": "そのメッセージには、このグループが許可しない言葉が含まれています。",
       "links": "このグループではリンクは許可されていません。",
       "repeat": "今それを送ったばかりだよ。何か新しいことを言ってみて。",
@@ -3937,7 +4102,7 @@
     "holderGate": {
       "chip": "保有者限定 · {{amount}}以上",
       "topHolders": "トップ保有者",
-      "tab": "所有者リスト",
+      "tab": "保有者",
       "cleared": "誰でも参加可能に戻す",
       "saved": "保有者ルールを保存しました",
       "title": "保有者限定",
@@ -3956,9 +4121,10 @@
       "saveFailed": "保有者ルールを保存できませんでした"
     },
     "sortTop": "トップ",
+    "muteChat": "ミュート",
     "inMessages": "メッセージに追加済み",
     "addToMessages": "メッセージに追加",
-    "shareLink": "URLをシェア",
+    "shareLink": "リンクをシェア",
     "pinnedMore": "その他",
     "showFirst": "最初に表示",
     "pinUpdateFailed": "ピン留めを更新できませんでした",
@@ -4024,6 +4190,7 @@
     "posts": "投稿",
     "chat": {
       "intervalHour": "1時間",
+      "pinnedMessages": "ピン留めメッセージ",
       "imageSize": "画像は10MB未満にしてください",
       "jumpToReply": "返信されたメッセージへ移動",
       "photo": "写真",
@@ -4137,7 +4304,7 @@
       "transferConfirmBody": "{{name}}は{{community}}のオーナーになります。あなたは管理者に降格され、すべての権限が与えられ、取り消すことはできません。",
       "typeNameToConfirm": "確認するには{{name}}を入力してください",
       "transferConfirmAction": "オーナーシップを移行する",
-      "deleteConfirmTitle": "{{name}}を削除する?",
+      "deleteConfirmTitle": "{{name}}を削除しますか？",
       "deleteConfirmBody": "{{name}}のすべてのメンバー、メッセージ、イベント、および招待リンクが永久に削除されます。このことは取り消すことができません。",
       "deleteConfirmAction": "永久に削除する",
       "invites": {
@@ -4317,7 +4484,35 @@
     "suggestion5": "サッカーのハイライト"
   },
   "arcade": {
+    "goLive": {
+      "button": "ライブ配信",
+      "live": "ライブ"
+    },
+    "voice": {
+      "signInButton": "サインイン",
+      "mutePlayer": "{{name}} をミュート",
+      "unmutePlayer": "{{name}}のミュートを解除"
+    },
     "title": "アーケード",
+    "chessNoOne": "誰も待っていません",
+    "studioDiscard": "破棄",
+    "studioPublish": "公開",
+    "studioPreview": "プレビュー",
+    "studioApply": "変更を適用",
+    "studioEditing": "{{name}}を編集",
+    "genreSocial": "ソーシャル",
+    "sortName": "A〜Z",
+    "allCreators": "すべてのクリエイター",
+    "clearFilters": "フィルターをクリア",
+    "filters": "フィルター",
+    "removeFilter": "{{name}}を削除",
+    "priceTokens": "{{amount}} トークン",
+    "playOnline": "オンラインでプレイ",
+    "genre": "ジャンル",
+    "creator": "クリエイター",
+    "priceFree": "無料",
+    "play": "再生",
+    "wayOnline": "オンライン",
     "intro": "Riftn が制作しオープンソース化したゲーム・ワールド・体験のコレクション。",
     "seoTitle": "アーケード | Riftn",
     "seoDescription": "Riftn ならブラウザで遊べます, シネマティックな 3D チェス、プロシージャル生成のシューター、熱帯雨林の散策、ネオン街のストリートファイト、歩き回れるトレーディングフロア。インストールもダウンロードも不要。",
@@ -4334,6 +4529,9 @@
     "kingsGambitBoardEmpty": "まだオンライン対局が終わっていません"
   },
   "stats": {
+    "dev": {
+      "site": "ウェブサイト"
+    },
     "agents": {
       "title": "MCPエージェント",
       "open": "エージェントを開く",
@@ -4346,6 +4544,7 @@
     },
     "community": {
       "title": "コミュニティ",
+      "layerMonthly": "月額",
       "members": "メンバー",
       "active": "アクティブ",
       "today": "今日",
@@ -4475,6 +4674,8 @@
     },
     "money": {
       "revenue": "収益",
+      "todayTitle": "今日",
+      "monthTitle": "今月",
       "costs": "費用",
       "net": "純利益",
       "today": "UTC現在",
@@ -4523,7 +4724,7 @@
       "more": "さらに表示 ({{left}})",
       "addresses": "確認するアドレス",
       "footnote": "オンチェーンエントリはトランザクション自体にリンクしています。カード決済とプランの請求書は、公表されていないため、各日の合計と支払いがどれだけ組み込まれたかを表示します。ドルで表示される金額は、歴史的には当日価格、現在のトークンの支払いは当日の価格で表示されます。 “何がカウントされるか” の下に記載されているように。",
-      "missing": "このレジスタには読めなかったため、{{sources}}。",
+      "missing": "読み取れなかったため、現在この台帳にありません: {{sources}}。",
       "raw": "JSONデータ",
       "open": "すべての {{source}} エントリを表示",
       "paymentOne": "その日に1回の支払い"
@@ -4548,6 +4749,9 @@
     }
   },
   "superpowers": {
+    "orbit": {
+      "twelve": "12 のパワー"
+    },
     "flareNotified_other": "{{label}} が {{count}} 人に通知しました",
     "flareNotified_one": "{{label}} が {{count}} 人に通知しました",
     "errors": {
@@ -4663,7 +4867,7 @@
       "updated": "チームが更新されました",
       "updateFailed": "チームを更新できませんでした"
     },
-    "currentIntro": "バッジホルダーは2週間ごとに新鮮なブーストを獲得できます。チームアップはすべての人に開かれています：ウォレットのパワーを最大7つの他のメンバーと組み合わせると、すべてのメンバーがあなたの合計ロック解除バッジを受け取ります。",
+    "currentIntro": "バッジを持つ人は2週間ごとに新しいブーストをもらえます。誰でもチームを組んで上位のバッジを共有できます。",
     "signalFlareTo": "{{people}}人にフレアを通知"
   },
   "work": {
@@ -4783,7 +4987,7 @@
     "backToBounty": "バウンティに戻る",
     "continue": "次へ",
     "posting": "掲載中…",
-    "postJob": "仕事を掲載",
+    "postJob": "求人を掲載",
     "stepOf": "ステップ {{step}} / 3",
     "editTitle": "バウンティを編集",
     "cancel": "キャンセル",
@@ -4872,6 +5076,11 @@
   },
   "stores": {
     "orderPending": "保留中",
+    "payWithTokens": "トークンで支払う",
+    "yourBalance": "残高",
+    "optionPricePlaceholder": "価格",
+    "removeOption": "選択肢を削除",
+    "addOption": "オプションを追加",
     "podToggle": "オンデマンド印刷商品",
     "podHint": "オンデマンド印刷ショップの商品をリンクします。注文ごとにプロバイダーが印刷・発送するため、在庫は不要です。",
     "podUrlLabel": "商品リンク",
@@ -4917,7 +5126,7 @@
     "unknownStore": "不明な店舗",
     "storeNotFound": "店舗が見つかりません",
     "goBack": "戻る",
-    "shareStore": "店舗をシェア",
+    "shareStore": "ストアをシェア",
     "listings": "リスティング",
     "listingCount_one": "{{count}}のリスティング",
     "listingCount_other": "{{count}}件のリスティング",
@@ -5007,9 +5216,9 @@
     "selectSavedAddress": "保存された住所を選択してください...",
     "fullName": "氏名*",
     "fullNamePlaceholder": "ジョン・ドウ",
-    "street": "番地*",
+    "street": "住所*",
     "streetPlaceholder": "123 メインストリート",
-    "apt": "アパート名/部屋番号/部屋番号",
+    "apt": "建物名・部屋番号",
     "aptPlaceholder": "アパート4 B",
     "city": "市区町村*",
     "cityPlaceholder": "ニューヨーク",
@@ -5032,6 +5241,12 @@
     "shopAllowanceUsed": "{{allowance}} / {{allowance}} を使用しました。より高いバッジと別のスロットを得るには、Riftnトークンをさらにステークしてください。"
   },
   "stages": {
+    "radioShow": {
+      "onAir": "オンエア",
+      "myMusic": "マイミュージック",
+      "row": "ラジオ",
+      "badge": "ラジオ"
+    },
     "crowdEnergy": {
       "onFire": "大盛況",
       "buzzing": "にぎやか",
@@ -5040,6 +5255,9 @@
       "title": "会場の熱気"
     },
     "lowerHand": "手を下げる",
+    "deleteSoundBody": "「{{name}}」はサウンドボードから削除されます。",
+    "stop": "停止",
+    "stopSound": "サウンドを停止",
     "raiseHand": "手を挙げる",
     "show": "表示",
     "allStages": "すべての音声ルーム",
@@ -5128,7 +5346,7 @@
     "repostFailed": "再投稿に失敗しました",
     "reminderSet": "リマインダーを設定しました",
     "logInToGetNotified": "ログインして通知を受け取る",
-    "remindMeShort": "リマインド",
+    "remindMeShort": "通知を受け取る",
     "addToCalendar": "カレンダーに追加",
     "stopListening": "聞くのをやめる",
     "listenIn": "聴きに行く",
@@ -5233,7 +5451,7 @@
     "aiVoice": "AIボイス",
     "speakerN": "スピーカー {{n}}",
     "onAir": "オンエア",
-    "hide": "非表示",
+    "hide": "非表示にする",
     "browse": "ブラウズ",
     "loadingClip": "読み込み中…",
     "tuningIn": "チューニング中…",
@@ -5321,6 +5539,34 @@
   },
   "ads": {
     "seoTitle": "広告マネージャー | Riftn",
+    "responseSend": "フィードバックを送信",
+    "responseSent": "フィードバックを送信しました",
+    "responseView": "すべて表示",
+    "responseWeek": "過去7日間",
+    "responsePerformance": "パフォーマンス",
+    "shapeWide": "ワイド",
+    "linkField": "リンク",
+    "thisWeek": "今週",
+    "loadFailed": "エラーが発生しました。もう一度お試しください。",
+    "advanced": "詳細",
+    "changePicture": "画像を変更",
+    "dailyBudgetWord": "1日の予算",
+    "daysCount_one": "{{count}} 日",
+    "daysCount_other": "{{count}} 日",
+    "payAmountTokens": "{{amount}} トークンを支払う",
+    "payWith": "支払い方法",
+    "period": "期間",
+    "range30": "30 日",
+    "range7": "7日間",
+    "seePost": "投稿を見る",
+    "signInToGo": "続けるにはログインしてください",
+    "tokensWord": "トークン",
+    "tabAds": "広告",
+    "responseSending": "送信中…",
+    "paying": "支払い中...",
+    "responseFeed": "フィード",
+    "uploading": "アップロード中...",
+    "tabFeedback": "フィードバック",
     "adsManager": "広告マネージャー",
     "newCampaign": "新しいキャンペーン",
     "tabOverview": "概要",
@@ -5518,12 +5764,12 @@
     "liveActivity": "ライブアクティビティ",
     "noTrades": "取引はまだありません。",
     "bought": "購入",
-    "sold": "売却",
+    "sold": "売却済み",
     "ago": "{{age}} 前",
     "mcap": "時価総額",
     "vol24h": "24時間ボリューム",
     "status": "ステータス",
-    "statusGraduating": "卒業",
+    "statusGraduating": "まもなく卒業",
     "statusGraduated": "卒業",
     "coinNotFound": "コインが見つかりません。",
     "coinSeoDescription": "Riftnランチパッドで$ {{symbol}}を取引します。",
@@ -5593,7 +5839,36 @@
     "createFailed": "作成に失敗しました"
   },
   "fractions": {
+    "pulse": {
+      "sales": "セールス",
+      "buyers": "購入者",
+      "soldOut": "売り切れ"
+    },
+    "feed": {
+      "loadMore": "もっと読み込む"
+    },
     "seoTitle": "ファクター | Riftn",
+    "ownPhotos": "写真",
+    "ownHideShort": "非表示にする",
+    "ownSelect": "選択",
+    "delPostGone": "投稿を削除しました",
+    "earnReceived": "受領済み",
+    "earnSales": "セールス",
+    "earnNone": "まだ何もありません。",
+    "seeAll": "すべて見る",
+    "signIn": "サインイン",
+    "createAccount": "アカウント",
+    "mineCreated": "作成日",
+    "hideOffer": "非表示にする",
+    "giftTitle": "フラクションを送信",
+    "giftChange": "変更",
+    "giftSearch": "人を検索",
+    "giftNoOne": "見つかりませんでした",
+    "giftFailed": "送信に失敗しました。もう一度お試しください",
+    "waitingOnOwner": "相手の返事待ち",
+    "ownShowShort": "表示",
+    "giftSending": "送信中…",
+    "freeBadge": "無料",
     "seoDescription": "Riftnの投稿のフラクションを売買できます。ミントされた投稿は1000のオンチェーンフラクション, ビデオ、トラック、または画像の一部を所有し、トークンで取引しましょう。",
     "title": "フラクション",
     "tabBrowse": "ブラウズ",
@@ -5660,7 +5935,7 @@
     "ownListing": "これはあなた自身のリストです",
     "signInToBuy": "購入するにはサインインしてください",
     "buyForTotal": "{{quantity}} を {{total}} で購入",
-    "signInFirst": "まずサインインしてください",
+    "signInFirst": "先にログインしてください",
     "cannotOfferOwn": "自分のフラクションにオファーを出すことはできません",
     "offerSubmitted_one": "{{count}}フラクションを{{price}}トークン/個でオファーしました",
     "offerSubmitted_other": "{{count}}フラクションを{{price}}トークン/個でオファーしました",
@@ -5748,7 +6023,6 @@
       }
     },
     "avatarTitle": "トーキングポートレート",
-    "avatarRequirements": "正方形のPNGポートレート、512～2048ピクセル、最大5 MB。モノラル 24 kHz 16ビット PCM WAV、5～30秒。最後の1秒未満の部分は無音で埋められます。",
     "avatarPortrait": "ポートレートPNGを選択",
     "avatarAudio": "音声WAVを選択",
     "avatarPermission": "私はこのポートレートをアニメーション化し、この音声を使用する許可を得ています。",
@@ -5770,7 +6044,6 @@
     "audioExportWav": "WAV · 24 kHz · モノラル",
     "extensionNeedsClip": "ソースクリップを1つ添付して延長します。",
     "extensionSeconds": "+{{seconds}}秒の新しい映像",
-    "extensionHelp": "ソースクリップに約4秒の新しい映像を追加して返します。出力は最大720p、24fpsにリサイズされます。延長用に新しいオーディオが生成されます。",
     "extensionForward": "ソースクリップの後に約4秒追加",
     "extensionBackward": "ソースクリップの前に約4秒追加",
     "expandDescription": "新しい画像ボーダーを生成します。オプションの英語プロンプト、ソース画像1枚。",
@@ -5779,7 +6052,7 @@
     "expandEnglishOnly": "この拡張モデルは英語のプロンプトに対応しています。自動拡張を行う場合は、プロンプトを空欄のままにしてください。",
     "expandNeedsImage": "画像を添付して拡大してください。",
     "learn": {
-      "title": "クリエイターの教訓",
+      "title": "クリエイター向けレッスン",
       "intro": "短いレッスン、知識の確認、そしてそれぞれに対応した編集可能な演習。進捗状況は、このデバイス上のあなたのアカウントに保存されます。",
       "lessons": "レッスン",
       "progress": "{{completed}} の {{total}} 個の知識チェックに合格しました",
@@ -5995,7 +6268,7 @@
     "libraryFavorites": "お気に入り",
     "libraryFavoriteAdd": "お気に入りに追加",
     "libraryFavoriteRemove": "お気に入りから削除",
-    "libraryEmpty": "保存した生成物がここに表示されます。",
+    "libraryEmpty": "まだ何もありません",
     "toolRemake": "リメイク",
     "toolMaboroshi": "幻想",
     "toolMaboroshiDesc": "キャラクターとオブジェクトを置き換え、ドラフトをレビューし、オリジナルサウンドトラックとともにエクスポート。",
@@ -6406,7 +6679,6 @@
     "copy": "コピー",
     "speaker": "スピーカー",
     "readyToDownload": "ダウンロード準備完了",
-    "noPreviewForFormat": "この形式はブラウザでプレビューできません。ダウンロードして3Dツールで開くか、次回はGLBとして生成してここでプレビューしてください。",
     "threeDModel": "3Dモデル",
     "aspectGeneration": "{{aspect}}生成",
     "reconstructedFromImage": "参照画像から再構成されました。",
@@ -6550,7 +6822,7 @@
     "presetMusicTensionHint": "不安定、解決しない",
     "voice": "ボイス",
     "searchVoices": "ボイスを検索...",
-    "yourVoice": "あなたのボイス",
+    "yourVoice": "あなたの声",
     "voiceDefault": "デフォルト",
     "designNewVoice": "新しいボイスをデザインする",
     "designNewVoiceDetail": "言葉で説明する",
@@ -6763,7 +7035,7 @@
     "monthly": "月額",
     "annual": "年額",
     "featured": "おすすめ",
-    "bestValue": "最高の価値",
+    "bestValue": "一番お得",
     "headlineScale": "成長するクリエイティブチーム向けに設計",
     "equivalence": "= {{videos}} {{videoModel}} 動画  ·  {{images}} {{imageModel}} 画像",
     "savings": "月額と比較して${{amount}}節約",
@@ -6872,6 +7144,7 @@
   },
   "nftMarket": {
     "actAll": "すべて",
+    "tabEarn": "獲得",
     "actCollectionOffer": "コレクションオファー",
     "actListed": "出品中",
     "actListings": "出品",
@@ -6895,7 +7168,7 @@
     "freshMints": "Riftnのクリエイターからの最新情報",
     "makeOffer": "オファーを行う",
     "offersOpen": "オファーを受け付けています",
-    "mintedCount": "{{n}}鋳造",
+    "mintedCount": "{{n}}件ミント済み",
     "title": "NFT市場",
     "trending": "人気上昇中のコレクション",
     "floor": "最低価格",
@@ -6931,7 +7204,7 @@
     "noNftsBody": "投稿をNFTとしてミントするか、チェーンを切り替えて他の保有物を確認してください。",
     "listing": "リスティング",
     "offer": "オファー",
-    "noOrders": "オープンなリスティングまたはオファーはありません",
+    "noOrders": "出品やオファーはありません",
     "collections": "コレクション",
     "bundleOf": "{{n}}のバンドル",
     "alertSaved": "アラートがオンです。リスティングされたときにお知らせします。",
@@ -6945,7 +7218,7 @@
     "price": "価格",
     "volume": "音量",
     "volShort": "出来高",
-    "salesCount": "{{n}}が販売されました",
+    "salesCount": "{{n}}個販売済み",
     "bestOffer": "最高オファー",
     "fromOpenSea": "OpenSeaのトップコレクション",
     "openSeaNote": "OpenSeaに出品されました。Seaportで販売者に直接支払います。Riftnは手数料を一切追加しません。",
@@ -6980,7 +7253,7 @@
     "days": "{{n}} 日間",
     "dehubFee": "Riftnフィー（{{pct}}%）",
     "creatorRoyalty": "クリエイターロイヤリティ",
-    "youGet": "あなたが獲得",
+    "youGet": "受け取る額",
     "holderGets": "ホルダーが獲得",
     "offerNote": "あなたの {{symbol}} はホルダーが承認するまでウォレットに留まります。いつでもキャンセルできます。",
     "dhbPausedNote": "旧DHBで価格設定されています。DHBは現在送金できないため、誰も購入できません。取り消して{{coin}}で再出品してください。",
@@ -7186,7 +7459,63 @@
     "shareTitle": "@{{handle}}はRiftnで販売中です"
   },
   "stories": {
+    "captionStyles": {
+      "script": "スクリプト",
+      "minimal": "ミニマル",
+      "poster": "ポスター"
+    },
+    "backdrops": {
+      "blur": "ぼかし",
+      "black": "ブラック",
+      "ocean": "海"
+    },
+    "looks": {
+      "vivid": "ビビッド",
+      "fade": "フェード",
+      "noir": "ノワール"
+    },
+    "activity": {
+      "replay": "リプレイ",
+      "hideTags": "タグを非表示"
+    },
+    "do": {
+      "gift": "ギフトを送る",
+      "commented": "コメントを投稿しました"
+    },
+    "play": {
+      "joinLive": "ライブに参加する",
+      "hidePost": "投稿を非表示",
+      "liveNow": "ライブ中",
+      "blockCreator": "クリエイターをブロック",
+      "live": "ライブ"
+    },
     "create": "作成",
+    "flip": "カメラを反転",
+    "followersOnly": "フォロワー",
+    "song": "歌",
+    "unmute": "サウンドオン",
+    "searchPeople": "人を検索",
+    "you": "あなた",
+    "posting": "掲載中…",
+    "like": "いいね",
+    "viewProfile": "プロフィールを表示",
+    "replies": "返信",
+    "effects": "効果",
+    "backdrop": "背景",
+    "stickers": "ステッカー",
+    "comments": "コメント",
+    "signInToComment": "コメントするにはログインしてください",
+    "mute": "ミュート",
+    "unfollowedToast": "フォロー解除しました",
+    "changeCover": "カバーを変更",
+    "translate": "翻訳",
+    "alreadyYourLanguage": "すでにあなたの言語です",
+    "agoLabel": "{{time}}前",
+    "upNext": "次へ",
+    "text": "テキスト",
+    "highlightName": "名前",
+    "trim": "トリミング",
+    "remix": "リミックス",
     "goLive": "ライブ配信",
     "addStory": "ストーリーを追加",
     "uploading": "アップロード中...",
@@ -7296,7 +7625,7 @@
       "gifted_one": "サブスクをギフトしました",
       "gifted_other": "{{count}}件のサブスクをギフトしました",
       "share": "ストリームを共有しました",
-      "join": "参加しました"
+      "join": "参加したばかり"
     },
     "giftedSubs_one": "{{name}}がサブスクをギフトしました！",
     "giftedSubs_other": "{{name}}がサブスクを{{count}}件ギフトしました！",
@@ -7397,7 +7726,7 @@
       "failed": "ウィジェットの表示位置を変更できませんでした。もう一度お試しください。"
     },
     "sources": {
-      "title": "ソース",
+      "title": "出典",
       "addImage": "画像またはロゴ",
       "addCamera": "2台目のカメラ",
       "addClip": "動画クリップ",
@@ -7436,6 +7765,9 @@
       }
     },
     "audio": {
+      "modes": {
+        "gaming": "ゲーム"
+      },
       "title": "オーディオミキサー",
       "unavailable": "このブラウザでは音声をミックスできないため、マイクの音声がそのまま送信されます。",
       "mute": "ミュート",
@@ -7460,6 +7792,10 @@
     }
   },
   "liveStudio": {
+    "groups": {
+      "stream": "ライブ配信",
+      "chat": "チャット"
+    },
     "destinations": {
       "title": "マルチストリーム配信先",
       "add": "配信先を追加",
@@ -7512,7 +7848,7 @@
     },
     "points": {
       "title": "忠実な視聴者",
-      "intro": "視聴者は、あなたを見ている毎分1ポイントと、100 トークンのギフトごとに1ポイントを獲得します。チャットやリアクションはポイントを得られないため、ポイントは農場化できません。",
+      "intro": "視聴者は1分見るごとに1ポイント、100トークン贈るごとに1ポイントもらえます。",
       "empty": "まだポイントはありません"
     },
     "controls": {
@@ -7608,7 +7944,7 @@
       "diagLastEvent": "前回のイベント",
       "diagOk": "作業中",
       "diagDead": "機能していない— Live Studioで新しいリンクを作成する",
-      "diagOffline": "非ライブ"
+      "diagOffline": "配信していません"
     },
     "tests": {
       "tip": "チップ",
@@ -7803,7 +8139,7 @@
       "unban": "BAN解除",
       "noBans": "誰も禁止されていません。",
       "log": "最近の行動",
-      "noLog": "- まだ泳いでいます",
+      "noLog": "まだ何もありません。",
       "actions": {
         "timeout_one": "{{actor}}は{{target}}を{{count}}秒間タイムアウトしました",
         "timeout_other": "{{actor}}は{{target}}を{{count}}秒間タイムアウトしました",
@@ -7861,6 +8197,7 @@
     "addSomethingHint": "ストアから何かを追加すると、視聴者はストリームを離れずに購入できます。",
     "progress": {
       "title": "配信者レベル",
+      "bestStreak_other": "最高連続記録 {{count}} 週",
       "level": "レベル {{level}}",
       "xp": "{{xp}} XP",
       "toNext": "レベル {{level}} に到達するために {{minutes}} 分多く必要です",
@@ -8003,7 +8340,6 @@
     "publishing": "分散型データベースに公開中...",
     "youAreGoingLive": "ライブ配信中です",
     "streamIsReady": "ライブストリームの準備ができました",
-    "web3AuthSlow": "Web3Authサービスが現在遅いか、タイムアウトしています。インターネット接続を確認するか、更新してみてください。",
     "signingFailed": "ブロックチェーン署名に失敗しました。ウォレットを確認するか、ページを更新してください。",
     "createStreamFailed": "ストリーム作成に失敗しました",
     "copied": "クリップボードにコピーしました",
@@ -8025,6 +8361,16 @@
   },
   "events": {
     "coverUploadFailed": "画像をアップロードできませんでした。別の画像を試すか、削除してください。",
+    "today": "今日",
+    "transactionHash": "トランザクションハッシュ",
+    "yesterday": "昨日",
+    "tomorrow": "明日",
+    "remindMe": "通知を受け取る",
+    "days": "日",
+    "hours": "時間",
+    "now": "現在",
+    "listen": "聴く",
+    "minutes": "最小",
     "removeCover": "画像を削除",
     "changeCover": "画像を変更",
     "seoTitle": "イベント: Riftnのミートアップ＆コミュニティイベント",
@@ -8087,7 +8433,7 @@
     "reply": "返信",
     "react": "リアクション",
     "typeMessage": "メッセージを入力...",
-    "logInToChat": "チャットにログイン",
+    "logInToChat": "サインインしてチャット",
     "uploadingVoiceNote": "ボイスノートをアップロード中...",
     "voiceNoteSent": "ボイスノートが送信されました",
     "voiceNoteFailed": "ボイスノートの送信に失敗しました"
@@ -8121,8 +8467,9 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: プレミアムメンバーシップ",
+    "crownLabel": "王冠",
     "connectWalletToSubscribe": "ウォレットを接続してサブスクライブ",
-    "bestValue": "最高の価値",
+    "bestValue": "一番お得",
     "openApp": "アプリを開く →",
     "heroLineOne": "ノイズが少ない。",
     "heroLineTwo": "より多くのあなた。",
@@ -8285,7 +8632,6 @@
     "totalStoredLedger": "保存済み合計(台帳)",
     "notTrackedYet": "まだ追跡されていません",
     "optOut": "オプトアウト",
-    "threeJobsTitle": "1つのノード、3つの有用なジョブ。",
     "transcode": "トランスコード",
     "transcodeBody": "対象マシンはアップロードされたビデオをアダプティブレンディションに変換します。すべての出力は配信前にチェックされます。",
     "host": "ホスト",
@@ -8417,7 +8763,7 @@
     "promptPlaceholder": "ショット、被写体、ムードを説明してください…",
     "uploadImage": "画像をアップロード",
     "uploadVideo": "動画をアップロード",
-    "pasteUrl": "URLを貼り付け",
+    "pasteUrl": "リンクを貼り付け",
     "invalidUrl": "無効なhttps URLです。",
     "dropOrUpload": "画像をドロップするか、クリックしてアップロードしてください",
     "dropOrUploadVideo": "動画をドロップするか、クリックしてアップロードしてください",
@@ -8534,6 +8880,7 @@
   },
   "videoPlayer": {
     "volume": "音量",
+    "fullScreen": "全画面表示",
     "seek": "シーク",
     "play": "再生",
     "pause": "一時停止",
@@ -8626,6 +8973,11 @@
     "image": "画像を送信しました"
   },
   "follow": {
+    "followAll": {
+      "notNow": "あとで",
+      "background": "バックグラウンドで続けてください",
+      "failed": "開始できませんでした。しばらくしてからもう一度お試しください。"
+    },
     "followers": "フォロワー",
     "following": "フォロー中",
     "follow": "フォローする",
@@ -8717,6 +9069,7 @@
   },
   "audioPost": {
     "popOut": "ポップアウト",
+    "playAll": "すべて再生",
     "closeCornerPlayer": "コーナープレーヤーを閉じます",
     "cornerPlayer": "オーディオ投稿の再生",
     "stopAndClose": "プレーヤーを停止して閉じます",
@@ -8760,7 +9113,7 @@
     "statusDownloadingPercent": "ダウンロード中 {{percent}}%",
     "statusQueued": "キュー待ち",
     "detailFailed": "その動画をインポートできませんでした。",
-    "detailRateLimited": "{{source}}がレート制限を行っています。これは自動的に再度実行されます。貼り付け直す必要はありません。",
+    "detailRateLimited": "{{source}} は混み合っています。自動でもう一度試します。",
     "detailDuplicate": "そのビデオはすでにあなたのプロフィールにありました。",
     "detailWaiting": "順番を待っています。",
     "toastQueued": "キューに入りました — 完了したらあなたのプロフィールに公開されます。",
@@ -8807,7 +9160,7 @@
     }
   },
   "banned": {
-    "title": "アカウントが禁止されています",
+    "title": "アカウントは停止されています",
     "body": "サインインしたり、フィードを読んだり、メッセージを開いたり、アカウントのすべてを見ることができます。 投稿、コメント、反応、フォロー、またはメッセージの送信はできません。",
     "line": "アカウントが禁止されているため、投稿、コメント、メッセージの送信はできません。",
     "reason": "理由：{{reason}}",
@@ -8882,6 +9235,21 @@
   },
   "calls": {
     "reconnecting": "再接続中…",
+    "modMute": "{{name}} をミュート",
+    "modUnmute": "{{name}}のミュートを解除",
+    "background": "背景",
+    "backgroundBlur": "ぼかし",
+    "backgroundOcean": "海",
+    "backgroundPhoto": "あなたの写真",
+    "effects": "効果",
+    "filterCrown": "王冠",
+    "subtitles": "字幕",
+    "you": "あなた",
+    "sharingYourScreen": "画面を共有しています",
+    "screenShare": "画面共有",
+    "roomFullScreen": "全画面表示",
+    "stopSharing": "停止",
+    "roomChat": "チャット",
     "ringing": "呼び出し中…",
     "voiceCall": "Riftn音声通話",
     "videoCall": "Riftnビデオ通話",
@@ -8978,7 +9346,7 @@
       "xp": "XP",
       "hours": "対象となる営業時間",
       "streams": "対象となるストリーム",
-      "longest": "最長ストリーム",
+      "longest": "最長の配信",
       "streak": "ベストストリーク"
     },
     "hoursShort": "{{hours}}時間",
@@ -8986,10 +9354,13 @@
   },
   "liveGift": {
     "notEnoughToken": "このギフトには{{symbol}}が足りません",
+    "voiceNote": "あなたの声",
+    "voiceStop": "停止",
     "plays": "配信で{{tier}}を再生",
     "you": "あなた",
     "tier": {
       "heart": "ラブハート",
+      "posy": "バタフライ",
       "chocolate": "チョコレートボックス",
       "bouquet": "花束",
       "crown": "王冠",
@@ -9008,7 +9379,6 @@
       "magicRing": "指輪が中央に着地し、きらめきの中で鳴り響きます。",
       "spartans": "盾の壁が配信を横切って行進します。",
       "party": "紙吹雪が舞い、ディスコボールが落ちてきます。",
-      "gold10": "画面が金色になり、10秒間コインが降り注ぎます。",
       "ultimate": "すべてのセレブレーションが同時に — ゴールド、紙吹雪、コイン、トロフィー。"
     },
     "ttsLabel": "声に出して何かを言う",
@@ -9314,7 +9684,7 @@
     "allPositions": "全ポジション",
     "myPositions": "マイポジション",
     "verifying": "オンチェーンポジションを確認中…",
-    "noMyPositions": "最初の注文後にここにポジションが表示されます。",
+    "noMyPositions": "まだ何もありません",
     "noPositions": "{{chain}} にはまだ確認済みのポジションがありません。",
     "position": "ポジション",
     "priceRange": "価格帯 · USD",
@@ -9446,7 +9816,6 @@
     "stage": {
       "create": "3D ステージを追加",
       "title": "3D シーンステージ",
-      "hint": "球と箱でショットをブロックします。カメラ、配置、および 3 つの独立したエリアライトを変更すると、レンダリングされたフレームが変更されます。",
       "preview": "レンダリングされたシーンのプレビュー",
       "error": "フレームを準備できませんでした。ショットの参照を確認し、もう一度試してください。",
       "camera": "カメラ",
@@ -9469,7 +9838,6 @@
       "diffusion": "散乱",
       "saving": "フレームを準備中…",
       "useFrame": "レンダリングされたフレームをショットの参照として使用",
-      "frameHint": "320 × 180 のPNGを作成し、このショットの参照に追加します。参照制限とモデル料金を確認し、生成する前にレビューしてください。",
       "frameName": "シーンステージフレーム"
     },
     "film": {
@@ -9541,7 +9909,6 @@
       "rangeHint": "各ファイルには、2.2秒のRiftnエンディングが追加されます。",
       "exportingClips": "{{total}}のクリップ{{current}}をエクスポートしています",
       "archiveTooLarge": "ダウンロードは512 MiBを超えています。 より少ないクリップをエクスポートするか、より低い解像度を選択します。",
-      "gifHint": "サウンドなしでアニメーションをループします。最大60秒、640ピクセル、15 fps。ロゴのエンディングが含まれています。",
       "gifTooLong": "タイムラインを60秒以下にトリミングするか、MP 4またはWebMを選択します。",
       "title": "ダウンロード",
       "stillDescription": "現在のフレームを画像として保存します。",
@@ -9796,7 +10163,7 @@
       "lock": "ロック",
       "unlock": "ロック解除",
       "show": "表示",
-      "hide": "非表示",
+      "hide": "非表示にする",
       "hint": "リストの一番上が最前面です。ドラッグで重ね順を変更できます。ロック中・非表示のレイヤーはここでのみ選択できます。",
       "applyNames": "名前を適用する",
       "batchNames": "選択されたレイヤーの名前",
@@ -9856,7 +10223,7 @@
         "subtitle": "最大50%オフ · 今週末限定"
       },
       "quote": {
-        "title": "名言カード",
+        "title": "引用カード",
         "body": "シンプルに、でも意味深く。",
         "author": "ドナルド・ドレイパー"
       },
@@ -9944,7 +10311,7 @@
       "allPptx": "1つのプレゼンテーション内のすべての{{count}}ページ",
       "applyDuration": "期間を適用",
       "batchDuration": "選択したページの表示時間を設定する",
-      "batchNameHint": "各ページの最大表示見出しの最初の行を使用します。既存のページ名は、置き換えることを選択しない限り、そのまま残ります。",
+      "batchNameHint": "各ページに、いちばん大きな見出しの名前を付けます。",
       "batchNames": "ページ名を生成する",
       "choosePages": "ページを選択",
       "copyLayersToPages": "ページにコピー",
@@ -9967,11 +10334,11 @@
       "previousSet": "前のページ",
       "rangeHint": "ページ番号はカンマで区切るか、3 -8などの範囲を使用します。",
       "replaceNames": "既存の名前を置き換える",
-      "search": "ページを番号または名前で検索する",
+      "search": "番号または名前でページを検索",
       "secondsEach": "秒あたりのページ数",
       "selectNumbers": "ページ番号と範囲を選択する",
       "selectionRange": "ページ番号と範囲を表示する",
-      "showPresentation": "プレゼンテーションで表示する",
+      "showPresentation": "プレゼンテーションに表示",
       "transferHint": "最大50ページまでコピーする、または1ページに移動する。グループと配置は選択に従う。移動はこのページのみに影響し、他の出現は維持される。移動先はタイムドレイヤーに収まる必要がある。",
       "transferLayers": "選択したレイヤーをページに移動またはコピーする",
       "visibilityHint": "非表示のページは編集可能でダウンロード可能なまま残る。"
@@ -10259,7 +10626,7 @@
       "paused": "ライブ編集を一時停止",
       "retryRecovery": "復旧を再試行",
       "personalCopy": "個人用コピーを保存",
-      "privateHint": "参加するだけでは編集はアップロードされません。ライブ共有では新しい非公開素材がアップロードされ、保存では永続的なバージョンが作成されます。"
+      "privateHint": "クラウドに保存すると、ずっと残ります。"
     },
     "assembly": {
       "matchConsent": "クリップと写真をプロンプトに一致させる",
@@ -10359,7 +10726,6 @@
       "tokenCopied": "プレースホルダーがコピーされました",
       "tokenCurrency": "通貨",
       "tokenDecimals": "小数点以下の桁数",
-      "tokenHint": "プレースホルダーをテンプレートテキストまたはQRコンテンツに貼り付け、そのレイヤーのテキストにプレースホルダーを使用するを選択します。書式設定では、スプレッドシートの値は変更されません。数値フォーマットには平易な数値が必要です。パーセンテージモードでは25フォーマットが25 ％です。",
       "tokenLocale": "数字のロケール",
       "trimToken": "書式設定する前にスペースをトリミングする"
     },
@@ -10395,7 +10761,6 @@
       "compact": "コンパクトナンバー",
       "currency": "通貨",
       "dataOrder": "カテゴリの順序",
-      "dateAxisHint": "最初のデータ列にISO日付（ 2026 -01 -31 ）またはUTCタイムスタンプ（ 2026 -01 -31 T 14:30 Z ）を使用します。ポジションは、ギャップを含む経過時間を反映しています。日付と時刻のラベルは、すべてのデバイスでUTCを使用します。境界は、すべてのデータを表示しながらスケールを拡張します。",
       "dateFormat": "日付ラベル形式",
       "dateLocale": "現地の日付",
       "decimals": "小数点以下の桁数",
@@ -10468,7 +10833,6 @@
       "progressTrack": "残りのトラック",
       "raceAnimate": "グラフィックのタイムライン期間全体をアニメーション化する",
       "raceExample": "下書きをランキング例に置き換える",
-      "raceHint": "最初の列にカテゴリを含む複数の系列のデータを使用します。次の2〜6列は連続したフレームです。それらの名前はフレームキャプションとして表示されます。値は負でない必要があります。カテゴリは、ランキングの変更に応じて色を維持します。再生は、グラフィックのタイムラインの期間にまたがります。",
       "racePosterHint": "静止画フレームは、SVGと下書きのプレビューを制御します。アニメーションをオフにすると、タイムライン上のフレームもフリーズします。アニメーションラスターとビデオのエクスポートは、再生ヘッド時間を使用します。すべてのフレームは固定された最大スケールを共有します。",
       "raceSettings": "ランキングアニメーション",
       "radarRings": "レーダーグリッドリング",
@@ -10517,7 +10881,7 @@
       "transposeHint": "最大6つのカテゴリがシリーズになります。既存のシリーズはカテゴリになり、パレットの順序は変更されません。",
       "transposeScatter": "データを置き換えるには、カテゴリチャートに切り替えます。",
       "treemapExample": "下書きを階層の例に置き換える",
-      "treemapHint": "ヨーロッパ/フランスやヨーロッパ/ドイツなどのユニークなリーフパスを使用します。最大6つのレベルまでサポートされています。値は負ではなく、少なくとも1つの正の値を持つ必要があります。ゼロ値は非表示になります。パスはグループとリーフの両方にすることはできません。最初のシリーズは値を提供し、他のソースシリーズは保持されます。",
+      "treemapHint": "「ヨーロッパ / フランス」のように、6階層まで書けます。",
       "trimCategory": "先頭と末尾のスペースを無視する",
       "typeDraftHint": "タイプを変更すると、下書きデータが保持されます。準備ができたら、グラフィックを更新または挿入します。",
       "unavailableFilterSeries": "利用できないシリーズ：{{name}}",
@@ -11006,7 +11370,7 @@
       "unavailable": "写真は変更できませんでした。ロックされた背景とデザインのレイヤー制限を確認してください。"
     },
     "photoLooks": {
-      "applied": "保存された外観が適用されました",
+      "applied": "保存したスタイルを適用しました",
       "apply": "保存された外観を適用",
       "applyImportedStyle": "インポートされた外観を適用",
       "batchHint": "{{count}}で選択された写真とビデオに一括で適用します。",
@@ -11161,7 +11525,7 @@
       "allPage": "ページ上のすべてを選択",
       "boundHint": "回転した選択範囲から測定されます。サイズ変更はプロポーションを維持します。位置はページの左上隅から始まります。",
       "clear": "選択をクリア",
-      "count": "{{count}}が選択されました",
+      "count": "{{count}}件選択中",
       "mixedStyles": "選択したレイヤーはスタイルが混在しています。",
       "precise": "正確なサイズと位置",
       "readBounds": "現在の測定値を読み取る",
@@ -11171,7 +11535,6 @@
     "selectionShadows": {
       "apply": "シャドウを適用",
       "colour": "影の色",
-      "hint": "選択された前景のアートワークに対して1回の編集で適用されます。ぼかしとオフセットは編集者の1080p基準スケールを使用します。",
       "mixed": "選択したレイヤーには異なる影があります。",
       "remove": "影を削除",
       "title": "選択用の影({{count}})"
@@ -11443,8 +11806,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "作成したい3Dオブジェクトについて説明してください",
-      "queued": "3Dオブジェクトを構築中です。完了すると「Generations」タブに保存されます。",
-      "note": "3Dオブジェクトは、背景が透過された短い回転クリップとしてメディアに取り込まれます。"
+      "queued": "3Dオブジェクトを構築中です。完了すると「Generations」タブに保存されます。"
     },
     "voiceClone": {
       "pickerLabel": "声のコピー",
@@ -11502,7 +11864,8 @@
     "evening": "夕暮れ"
   },
   "affiliate": {
-    "loadFailed": "アフィリエイトの統計を読み込めませんでした"
+    "loadFailed": "アフィリエイトの統計を読み込めませんでした",
+    "headline": "招待した人から {{l1}}%、その人が招待した人からさらに {{l2}}% を獲得。"
   },
   "affiliateLanding": {
     "title": "招待ページをカスタマイズ",
@@ -11682,11 +12045,11 @@
     "ppvPurchases": "PPV購入者数",
     "ppvPurchasesDesc": "PPV投稿の場合、購入者数と作成者の総収益を表示する。",
     "fractions": "フラクション",
-    "holders": "所有者リスト",
+    "holders": "保有者",
     "holdersDesc": "投稿の所有者リストを表示する。各所有者の残高と所有割合を表示する。",
     "ownershipBar": "所有者バー",
     "listFractions": "リスト所有者",
-    "fractionMarketplace": "所有者リストの市場",
+    "fractionMarketplace": "フラクションのマーケット",
     "fractionMarketplaceDesc": "投稿情報ページの市場タブ。所有者は所有権を売り、購入者は価格を設定して購入申し込みを行うことができる。",
     "makeOffer": "購入申し込み",
     "makeOfferDesc": "所有権の割合を購入する価格を設定して購入申し込みを行う。所有者は購入申し込みを承認または拒否できる。",
@@ -11788,6 +12151,15 @@
     "step3": "チームが宛先チェーンでトークンを送付します。通常は1〜5営業日以内です。"
   },
   "builder": {
+    "example": {
+      "films": {
+        "prompt": "お気に入りの映画に関するクイズ"
+      }
+    },
+    "category": {
+      "games": "ゲーム",
+      "money": "お金"
+    },
     "manage": {
       "open": "管理",
       "address": "アプリアドレス",
@@ -11814,6 +12186,9 @@
       "restored": "復元されたバージョン{{version}}"
     },
     "modelLabel": "モデル",
+    "yourApps": "あなたのアプリ",
+    "fullScreen": "全画面表示",
+    "done": "完了しました。",
     "creditsLeft": "クレジット残高 {{amount}}",
     "perPrompt": "1回あたり約 {{price}}",
     "pricingNote": "各プロンプトは、モデルの費用に30%を加えた額がクレジットから支払われます。実行中はプロンプトの最大費用が確保され、使われなかった分は返却されます。",
@@ -11837,13 +12212,16 @@
     "claudeFaqAccount": "いいえ。公開コンテンツの閲覧はアカウントなしで機能します。Riftnトークンを投稿、チップ、または保持するには、Riftnアカウントのみが必要です。"
   },
   "badgeLadder": {
-    "intro": "各ティアは、ドルで固定額がかかります。その横にあるトークン数は、$0.001の参照価格でそのコストがかかります—アプリはライブ価格に合わせてスケーリングされたその数値を要求し、それ以上は要求しません。そのため、価格が下がってもバーが上がったり、すでに獲得したティアが取り戻されたりすることはありません。"
+    
   },
   "postingAllowance": {
     
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "この投稿はプロフィールとフォロー中に表示されますが、ホームフィードには表示されません。より高いバッジとより多くの毎日のホームフィードリーチをアンロックするには、より多くのRiftnトークンを保持してください。",
+    "descriptionOptional": "説明（任意）",
+    "linkAddress": "リンクを貼り付け",
+    "whatsHappening": "いま何してる？",
     "cut": "カット",
     "copy": "コピー",
     "paste": "貼り付け",
@@ -12574,7 +12952,23 @@
     "skippedOtherToast": "{{platforms}}をスキップしました：この投稿を投稿できませんでした。"
   },
   "dm": {
+    "openTimer": {
+      "secs": "{{n}}秒",
+      "oneMin": "1分",
+      "replaying": "リプレイ",
+      "left": "{{n}}秒"
+    },
+    "opened": {
+      "camera": "カメラ",
+      "takePhoto": "写真を撮る"
+    },
+    "playOnce": {
+      "voice": "ボイスメモ"
+    },
     "shareGroups": "グループ",
+    "trayVoice": "ボイスメモ",
+    "attachFileOrAudio": "ファイルまたは音声",
+    "conversation": "会話",
     "sendMessage": "メッセージを送信",
     "photo": "写真",
     "shareKindChannel": "チャンネル",
@@ -12645,6 +13039,7 @@
     },
     "host": {
       "close": "アプリを閉じる",
+      "notFound": "アプリが見つかりません",
       "backToStore": "アプリに戻る",
       "badUrl": "そのアドレスをミニアプリとして開くことはできません。https ://で始まるか、開発者モードではlocalhostアドレスである必要があります。",
       "readyTimeout": "このアプリはdehub.ready ()を呼び出していないため、スプラッシュ画面は8秒後に非表示になりました。"
@@ -12662,7 +13057,7 @@
       "intro": "誰でもRiftn用に構築されたミニアプリ。Riftn内で開き、すでにサインインしており、すべてのアプリに実際のWebアドレスが表示されます。",
       "buildCta": "アプリを構築する",
       "emptyTitle": "まだアプリがリストされていません",
-      "emptyBody": "最初のアプリは審査中です。1つ建てれば、ここにあるかもしれません。",
+      "emptyBody": "最初のアプリを審査中です。作れば、ここに載るかもしれません。",
       "search": "アプリを検索",
       "all": "すべて",
       "noMatch": "その検索に一致するアプリはありません。",
@@ -12673,6 +13068,11 @@
       "rising": "新規および新興"
     },
     "dev": {
+      "cloud": {
+        "hide": "非表示にする",
+        "save": "保存",
+        "errors": "最近のエラー"
+      },
       "title": "ミニアプリを構築する",
       "seoTitle": "Riftnミニアプリを構築する",
       "seoDescription": "Riftn用のミニアプリを構築します。1つのスクリプトタグ、Riftnでサインイン、フィードに共有します。マニフェストを確認し、実際のホストでアプリをプレビューします。",
@@ -12785,7 +13185,7 @@
     "pay": {
       "title": "{{name}}を支払いますか？",
       "body": "トークンはアプリのウォレットに直接振り込まれる、{{wallet}}。支払いは取り消せません。",
-      "confirm": "支払い {{amount}} トークン",
+      "confirm": "{{amount}} トークンを支払う",
       "sending": "お支払いを送信中…",
       "sent": "支払い {{amount}} トークン を {{name}} に。",
       "noOwner": "このアプリにはまだ認証済みのウォレットで支払いができません。",
@@ -12901,7 +13301,7 @@
     "warnNeverAsk": "Riftnはこれらのワードを要求することはありません。",
     "warnPaper": "紙に書き、スクリーンショットやノートアプリに記録しないでください。",
     "hideWords": "ワードを隠す",
-    "revealWords": "表示",
+    "revealWords": "タップして表示",
     "copied": "コピーしました。クリップボードは30秒で消去されます",
     "copyWords": "ワードをコピー",
     "savedThem": "保存しました",
@@ -12913,6 +13313,17 @@
   "copy": {
     "studio": {
       "draw": "描画",
+      "crop": "切り抜き",
+      "title": "写真を編集",
+      "counter": "{{total}}件中{{n}}件目",
+      "contrast": "コントラスト",
+      "warmth": "暖かさ",
+      "colour": "色",
+      "rotate": "回転",
+      "flip": "反転",
+      "fade": "フェード",
+      "vignette": "周辺減光",
+      "ratioFree": "無料",
       "cancel": "キャンセル",
       "prev": "前の写真",
       "next": "次の写真",
@@ -12935,9 +13346,20 @@
       "none": "メンバーが見つかりません"
     },
     "9db7b5ba03bb": "リクエストに戻しました",
+    "fdce5da2cec2": "保持する",
+    "85a0861a7075": "該当する投稿が見つかりませんでした",
+    "af717b4ca2b5": "{{value1}}に切り替えました",
+    "d6dad8f19561": "アカウントを切り替えました",
+    "cinemaOpeningSoon": "まもなく、映画やシリーズを検索して、どこでいくらで見られるかを確認できるようになります。",
+    "d6eafe823591": "ダウンロード",
+    "1944d5ab19cd": "翻訳先",
+    "98cdcf4f2415": "言語を検索",
+    "48bec8529d3f": "{{language}} から翻訳",
+    "d80d30a1c7fd": "すでに{{language}}です",
+    "074f077eaae8": "エラーが発生しました。もう一度お試しください。",
     "d4b1ea5708dd": "概要",
     "ce5655253a4c": "Riftn でログイン",
-    "caac88c81c38": "お住まいの言語で既に登録されています",
+    "caac88c81c38": "すでにあなたの言語です",
     "4b3c1e0a7d21": "ボイスノートを再生",
     "3ac575dcce24": "画像をダウンロード",
     "7a4ebea4b617": "{{value1}}を一時停止",
@@ -13079,7 +13501,7 @@
     "0d3fce2df27f": "トルクメン語",
     "0d752fdfe929": "このソースクリップは利用できませんか、または100MBを超えています。",
     "0d840153ae44": "最古い保存版",
-    "0dbd749f0550": "これは数分かかるかもしれません",
+    "0dbd749f0550": "1分ほどかかることがあります",
     "0dc906eaa41d": "{{value1}}年前",
     "0ddb74a93b79": "{{value1}}…",
     "0e2e8a51b829": "1:1 · IG投稿",
@@ -13087,7 +13509,6 @@
     "0eb34f866630": "AT Protocol（ブルースカイネットワーク）",
     "0ef9806c5055": "アンフォローに失敗しました。もう一度お試しください。",
     "0f047e3971bf": "ブラウザが再生をブロックしました — 再生をクリックしてください",
-    "0f175a807a6f": "Web3AuthのクライアントIDが設定されていません",
     "0f7bb833f7ae": "投票を録音できませんでした",
     "0f95141495c2": "ウォレットを解錠できませんでした",
     "0fa895900e3b": "チャートオピアのライブローソク足チャートとマーケットパネルが暗いトレーディングフロアを取り囲んでいる",
@@ -13723,7 +14144,7 @@
     "71488e7dcdcd": "注文取引が元に戻りました。注文は作成されませんでした。",
     "717455722060": "アゼルバイジャン語",
     "71adf1fb022d": "ステージがライブになりました",
-    "71e29772de4b": "Riftnに参加してください",
+    "71e29772de4b": "Riftnで一緒に楽しもう",
     "71f45c5efe99": "+10秒",
     "7238bf26833c_one": "{{count}}が削除されました",
     "7238bf26833c_other": "{{count}}が削除されました",
@@ -13755,7 +14176,7 @@
     "760c004dd988_other": "{{count}}セル",
     "76a7616a1518": "トークン {{value1}}のティップが送信されました",
     "76ae16eb8065": "ユーザーをブロックする権限がありません",
-    "76d1efbeed2d": "認証されていません",
+    "76d1efbeed2d": "先にログインしてください",
     "76de69052cdf": "ライブストリーム by {{value1}}",
     "76fc61b3541c": "すでに報告済みです",
     "76ffa3511068": "{{value1}}をミュートしました",
@@ -13910,7 +14331,7 @@
     "8c713dac5e4b": "セッションをリフレッシュしています…",
     "8c7ed2d9be59": "バナー",
     "8c8a27f7d316": "{{value1}} このウォレットにはパスワードがまだ設定されていません — 設定 → アカウントセキュリティ → パスワードを追加してください。",
-    "8cbff9ea966c": "トークン承認が取り消されました。支払いは行われませんでした。",
+    "8cbff9ea966c": "ここに入力...",
     "8cd226d24372": "トークンの承認が元に戻されました。何も支払われませんでした。",
     "8ce57030b104_one": "{{count}} 投票",
     "8ce57030b104_other": "{{count}}票",
@@ -13968,8 +14389,7 @@
     "952133b2dee2": "招待はすでに全て使用されました",
     "9523d9fbe79b": "昨日",
     "9564f9fff0cc": "メッセージを削除しました",
-    "9596e412512f": "歩いて入ってください",
-    "95d655080861": "このブラウザはWebGL 1のみを報告しています。このゲームはWebGL 2が必要です。ブラウザまたはグラフィックスドライバーの更新で解決することが多いです。",
+    "9596e412512f": "中に入る",
     "95db6862cfec": "トランザクションは送信されましたが、まだ確認されていません。再試行する前にウォレットを確認してください。",
     "960f33ba4751": "チップトランザクションは失敗しました。チップは送信されませんでした。",
     "961136f9207a": "応答なし",
@@ -14114,7 +14534,7 @@
     "ac14ad27c740": "ステージの霧、スポットライト",
     "ac37261c8711": "別のタブでレンダリング中",
     "ac929101ae36_one": "{{count}}のメッセージを削除しました",
-    "ac929101ae36_other": "{{count}}のメッセージを削除しました",
+    "ac929101ae36_other": "{{count}}件のメッセージを削除しました",
     "acce6b5b88e4": "**{{value1}}** で動画を生成中...",
     "acd7f89009da": "長編 + SEOコンテンツ",
     "ad25474e4ea2": "レンダリングをキューに追加中",
@@ -14297,8 +14717,8 @@
     "c9608139ab38": "レゲエ",
     "c96dd81db196": "シンガポール",
     "c97d91cc6850": "このサイクルに残っている信号フレアはありません",
-    "c9898602a83e_one": "{{count}}ストリーム",
-    "c9898602a83e_other": "{{count}}ストリーム",
+    "c9898602a83e_one": "配信{{count}}回",
+    "c9898602a83e_other": "配信{{count}}回",
     "c98b19605efc": "@{{value1}} はあなたのものです — {{value2}} に届きました",
     "c9916d206fc0": "タイトルを表示",
     "c9cab0238deb": "オーストリア",
@@ -14426,7 +14846,7 @@
     "ddc01a6abb81": "マクロ詳細、黒い背景",
     "ddd5d5f8edff": "再度サインインしてウォレットを置き換えることができます",
     "de0c2e40fd7a": "承認を失敗しました",
-    "de1ad7135e96": "サインインセッションが期限切れになりました。再度サインインしてください。",
+    "de1ad7135e96": "サインアウトされました。もう一度サインインしてください。",
     "de43cabb212f": "ストリーマー",
     "de4ab7c90a0a": "生体認証によるアンロックに失敗しました",
     "de690b83607b": "/editor でのマルチトラックスタジオ",
@@ -15283,7 +15703,7 @@
     "559b1cc46027": "ドキュメントを読む",
     "f7a75b542419": "プレス中のRiftn",
     "1cf9b8eabf7f": "Riftnの詳細はこちら",
-    "5fea44f8d917": "Riftn.ioにリンクしているQRコード",
+    "5fea44f8d917": "riftn.com へのQRコード",
     "0f44b5601ade": "画像を生成",
     "49286f33b674": "生成しています...",
     "89272ebc9f3e": "トレイル",
@@ -15390,7 +15810,7 @@
     "7adf0298ab5e": " 章",
     "14c5558a8cd9": "トランスクリプトが一致しません",
     "da8adbe77105": "リクエストに従う",
-    "3e86b1723088": "すべて受け入れる",
+    "3e86b1723088": "すべて同意",
     "9c4f23ca0026": "すべて拒否",
     "883a9f47c79e": "保留中のリクエストはありません",
     "89713b9c9c1b": "承諾",
@@ -15418,7 +15838,7 @@
     "732f4d852708": "プランを作成する",
     "f04dca8697ae": "サブスクリプションプラン",
     "3e1e7128307d": "プランを追加",
-    "50a8089f73e2": "プランはチェーンに公開されるまで販売されません。そうでない限り、誰もあなたにサブスクスクライブできず、サブスクライバーは新しい投稿をオンにすることができません。",
+    "50a8089f73e2": "プランを公開すると、ほかの人があなたを購読できます。",
     "d1dc938ce4f1": "サブスクリプションプランはありません",
     "3adfe65bf195": "サブスクリプションプラン",
     "cb88754c2411": "ピン留められた投稿はありません",
@@ -15484,7 +15904,7 @@
     "1cfb0bd9a2d1": "ツールチップ",
     "93534e3e8a8d": "メニュー",
     "7b97685eb19d": "ライブアバター",
-    "cf7d0ae846cb": "非公開",
+    "cf7d0ae846cb": "配信していません",
     "e2d214894af7": "elevenlabs.io",
     "4b332749a593": "、1回。",
     "a03a5a2f0a5c": "近日発売予定の棚に入っています。リンクを共有すると、貼り付けるとカードとして開きます。",
@@ -15550,7 +15970,7 @@
     "36b8a4a046b2": "私は古い資金が古い財布に残っていることを理解しています。",
     "942e455132bc": "ウォレットにバックアップがありません",
     "0daefee695b7": "このデバイスでは生体認証でのみ開きます。デバイスを失い、Riftnを含む誰もあなたを元に戻すことはできません。パスワードはそれを修正し、どこからでもサインインできます。あなたの指紋はここでも機能し続けています。",
-    "90946554ac0b": "今はやめておく—後ほどリマインダーを受け取",
+    "90946554ac0b": "今はしない。あとで知らせて",
     "b1604c4aad7d": "パスワードがリセットされました。これは新しいリカバリコードです。古いコードは機能しなくなりました。安全な場所に保管してください。",
     "335f0daa12b6": " リカバリコードをコピー",
     "7ed21d89d897": "新しいリカバリコードを保存しました",
@@ -15607,7 +16027,6 @@
     "7b4429f32dd9": "この国ではまだストリーミング、レンタル、販売されていません。別の国を試してみてください。権利は地域によって異なります。",
     "cf3ad1573bd1": "エディターについて",
     "8ffc61077997": "Riftnに組み込まれたブラウザ内のWebコーデック搭載ビデオエディタ。",
-    "0d6178e3c2cf": "マルチトラックタイムライン、ライブプレビュー、トランジション、クリップごとのエフェクトとオーディオ、および直接MP 4/WebMエクスポート—すべてクライアント側。投稿するまで、ブラウザには何も残っていません。",
     "5abca84ba535": "にインスパイアされたエディターアーキテクチャ",
     "6879405851e7": "（ MIT ）。すべてのレンダリング、マルチプレクシング、およびUIコードは、独自の実装です。",
     "dd898475ebd0": " クラウドプロジェクト",
@@ -15733,8 +16152,8 @@
     "cd609bcd00a5": "トランジションを削除",
     "16a14c2c1e15": " 前面に移動",
     "0e03d56fd0e2": " 前方に送る",
-    "600201141dde": " 後ろに送る",
-    "623706db66e3": " 後ろに送る",
+    "600201141dde": " 背面へ移動",
+    "623706db66e3": " 最背面へ移動",
     "40cc2fc5a264": " この後ろに貼り付け",
     "1885cbc7f0da": " コピー",
     "c42f0941ac10": "次のクリップにトランジション",
@@ -15890,7 +16309,7 @@
     "626282c72046": "チャレンジを開く",
     "c72fc4eba330": "すべてのデュエルが開きます1.e4 e 5 2.f4, ゲームの名前の由来となるギャンビット",
     "d8548d6fc0b9": "キングス・ギャンビットのオープニング",
-    "ed0a60f493af": "チャレンジを開く",
+    "ed0a60f493af": "受付中のチャレンジ",
     "034c667c0011": "アーケード| Riftn",
     "956273c1f906": "再生できません ",
     "3a0d0a6ad5c4": "大量のトークンを保有している場合、または安全でない地域に住んでいる場合は、この機能を使用する前にバッジと残高を非表示にしてください。オンチェーン取引でも住所が表示されます。",
@@ -16016,9 +16435,7 @@
     "002c7c68468b": "直接",
     "62f2ccfffcc5": "セカンダリ",
     "bd9d153c3d65": "合計獲得額",
-    "f53b52ad6d21": "アプリ",
-    "ae16d3d53b5c": "エディター",
-    "1ed61b786730": "招待用URL",
+    "1ed61b786730": "招待リンク",
     "fc036ea0e9f0": "特定のページへのリンク",
     "12a7c0529934": "/docs/getting-started",
     "9b44fb81d89e": "宛先ページ",
@@ -16270,7 +16687,7 @@
     "c0ebb7d6b693": "静か",
     "616685a138d8": "/api/stats/users",
     "1340eb7a333e": "ライブサイト統計, Riftn訪問者とメンバーをリアルタイムで",
-    "e1110847f32e": "Riftn.ioのライブ番号： Cloudflareのエッジで測定された訪問者、Riftn自身のメンバー数、プラットフォームの収益と支出, 収益、コスト、元のトークン税がどこに行ったか、すべてのオンチェーンラインが取引にリンクされています。",
+    "e1110847f32e": "riftn.comのライブ番号： Cloudflareのエッジで測定された訪問者、Riftn自身のメンバー数、プラットフォームの収益と支出, 収益、コスト、元のトークン税がどこに行ったか、すべてのオンチェーンラインが取引にリンクされています。",
     "1cf3231bf634": "店舗| Riftn",
     "1b2b527551e9": "Riftnのピアツーピアマーケットプレイスで商品を閲覧して販売します。トークンを使用して、デジタルグッズ、グッズ、アート、サービスを取引します。",
     "f57d7f82c107": "スーパーパワー, Riftnバッジをリーチに使う",
@@ -16334,14 +16751,13 @@
     "e745d68f7240": "@noble/hashes",
     "886e533d7364": "dev@riftn.com",
     "e8921bdee214": "@riftn_com",
-    "dbc2def4603a": "注目記事",
+    "dbc2def4603a": "掲載メディア",
     "ee1c1eecf1b6": "Riftnは、世界中の最大のトラストされたメディアによって取り上げられています。ここでは、Riftnのmissionを高く評価する記事をご覧いただけます。",
     "6ccae4bbf68d": "オリジナルは削除されていますが、ウェイバックマシンキャプチャを参照してください。",
     "6cd2ed68db06": "プレス＆メディアの問い合わせ",
     "1845043a09b8": "Riftnについて書いたり、資産、引用、インタビューを探している場合は、ぜひ連絡してください。",
     "44635127331a": "チームに連絡",
     "5491b0ff70a2": "ブランドアセット",
-    "c44e2f745b9a": "ラストチャドスタンディング.com",
     "d31dc978d07c": "セルティック",
     "3a78695388b3": "ホーム",
     "ab827e3fe17d": "エラーが発生しました",
@@ -16359,7 +16775,7 @@
     "989bd871eac5": "トークンを購入",
     "002474e36821": "バッジ",
     "2270efa16745": "まだバッジはありません",
-    "0b69d8573e32": "トップレベルに到達しました",
+    "0b69d8573e32": "最上位ランクに到達しました",
     "a6be2efe5bce": "すべての階層が解放されました",
     "54fb8a1d0578": "コモディティ",
     "d5cade7ef319": "ストック",
@@ -16395,7 +16811,7 @@
     "3edd69854997": " · 承認後フォロワー向けに解決",
     "f47bd0deae98": "確認＆支払い",
     "b8ed5279e897": "送信中…",
-    "f7cb7531a9bf": "送信中",
+    "f7cb7531a9bf": "審査に送る",
     "a7367485803a": "会話履歴の読み込みに失敗しました",
     "09d6990a101a": "会話が削除されました",
     "d14b3e7b0776": "会話削除に失敗しました",
@@ -16471,7 +16887,7 @@
     "f5c9bd131486": "さらに表示",
     "4fdd3b6201a2": "閉じる",
     "cf8b4e247840": "フォローする - 作成者が見つかりませんでした",
-    "f5a7643bdaac": "ユーザーをフォローする - 失敗",
+    "f5a7643bdaac": "フォローできませんでした",
     "5dd5e168bdf8": "ショートの引用が来る",
     "4a56b3cb6008": "フルスクリーンに表示",
     "1445799c033a": "詳しく知る",
@@ -16505,7 +16921,7 @@
     "7530edd4f509": "強調するテキストを入力してください",
     "361c5b420ff8": "テキストが強化されました",
     "95724793b6b1": "テキストの強調に失敗しました",
-    "0fcfb12dfad0": "認証が必要です",
+    "0fcfb12dfad0": "先にログインしてください",
     "b512d97e7cbf": "ユーザー",
     "732563102145": "トピックは必須です",
     "4d680f14a5a3": "チャットルームが作成されました",
@@ -16559,7 +16975,7 @@
     "dde8bef78cbb": "転送",
     "feca5a4a9d1f": "参加するには、新しいメンバーが承認されている必要があります。",
     "3abbf3c472a7": "誰でもすぐに参加できます。",
-    "2c7bc98141ec": "お試しください：/ admin <your question>",
+    "2c7bc98141ec": "例: /admin <質問>",
     "587a94f0de38": "コミュニティへの招待",
     "47e4ea17be3b": "この招待は使用できません",
     "9b6e8abe425e": "YAML",
@@ -16816,7 +17232,7 @@
     "6660f63e06ce": "ログインしてください",
     "4c825e9095e7": "ショーツの設定を保存に失敗しました",
     "6c2387c827f2": "あなたは今度はスピーカーです. ミュートを解除してください。",
-    "f6101c84c1c8": "ログインしてください",
+    "f6101c84c1c8": "先にログインしてください",
     "f5bcf2334b45": "ステージが作成されました. あなたは今度はライブです。",
     "6f7b8b255535": "ステージをスケジュールするのに失敗しました",
     "f60c7be0ca85": "このステージはホストのみが開始できます",
@@ -17115,7 +17531,7 @@
     "9bdd378d40d1": "ダイレクトピアツーピア",
     "08b041935798": "あなた",
     "7c59e39a8ee3": "彼ら",
-    "9f38e278209d": "何か言って",
+    "9f38e278209d": "何か話してみましょう",
     "4c4beb293287": "接続を待っています",
     "31169fe03ec0": "Riftnでのプロフィール",
     "f119e4acc42e": "このプロフィール",
@@ -17538,7 +17954,7 @@
     "360719440e92": "3 日",
     "7f920bb639c9": "7 日",
     "91647badc37b": "1 年",
-    "9755c8d7d44a": "すべての時間",
+    "9755c8d7d44a": "全期間",
     "8160489cae2b": "QuickStartの次のDappのタイトルです。",
     "8c560bd3f0f8": "quickStart.nextBadgesTitle",
     "b7dc38f3d7f7": "quickStart.nextStakeTitle",
@@ -18581,7 +18997,7 @@
     "host": "ホスト",
     "topTippers": "トップティッパー",
     "mostActive": "最もアクティブ",
-    "hereNow": "今ここに",
+    "hereNow": "今いる人",
     "joinedAgo": "参加した {{time}}",
     "nobodyYet": "まだ誰もいません",
     "rotate": "画面を回転",
@@ -18700,7 +19116,7 @@
     "bestTime": "最適な時間",
     "fansOnline": "ファンがオンラインなのはいつ？",
     "show": "表示",
-    "hide": "非表示",
+    "hide": "非表示にする",
     "fansBasis": "明るいほど、過去{{count}}日間に多くのフォロワーが視聴していたことを示します。",
     "everyoneBasis": "フォロワーの活動がまだ十分ではないため、これはRiftn上の全員のデータです。"
   },
@@ -18800,11 +19216,13 @@
   },
   "appTokens": {
     "title": "あなたのトークン",
+    "transferComplete": "送金完了",
+    "kindEarned": "Riftnで稼いだ収益",
     "rowHint": "アプリ内残高",
     "history": "履歴",
     "noHistory": "アクティビティはまだありません",
     "kindOpening": "開始残高",
-    "kindSent": "{{name}}へ送金",
+    "kindSent": "{{name}}さんに送りました",
     "kindReceived": "{{name}}から",
     "kindSpent": "Riftnでの支払い",
     "kindRefund": "返金",
@@ -18828,12 +19246,12 @@
   "reactions": {
     "reactionTo": "〜への反応",
     "reactingTo": "リアクション中",
-    "count_one": "{{count}}のリアクション",
+    "count_one": "{{count}}件のリアクション",
     "count_other": "{{count}}件のリアクション",
     "policy": {
       "everyone": "全員",
       "followers": "フォロワー",
-      "nobody": "誰も",
+      "nobody": "誰もいません",
       "default": "アカウントのデフォルト（{{value}}）"
     },
     "pageTitle": "{{title}}へのリアクション | Riftn",
@@ -18898,7 +19316,29 @@
     "failed": "写真を保存できませんでした。もう一度試してください。"
   },
   "postStats": {
+    "source": {
+      "feed": "ホームフィード",
+      "profile": "プロフィール",
+      "chat": "メッセージ",
+      "community": "コミュニティ",
+      "other": "その他"
+    },
     "aboutUsual": "いつものあなたについて",
+    "tabOverview": "概要",
+    "range7": "7日間",
+    "range30": "30 日",
+    "rangeAll": "全期間",
+    "range24hTitle": "過去24時間",
+    "impressions": "インプレッション",
+    "inThisRange": "この期間",
+    "srcPpv": "ペイ・パー・ビュー",
+    "earnTotal": "合計獲得額",
+    "earnSeeAll": "すべて見る",
+    "totalViews": "合計視聴数",
+    "totalEarned": "合計獲得額",
+    "srcAds": "広告",
+    "rangeShort24h": "24時間",
+    "secondsShort": "{{n}}秒",
     "afterWatching": "それを見てフォローしました",
     "audience": "オーディエンス",
     "avg": "平均",
@@ -19021,6 +19461,18 @@
   },
   "chatSearch": {
     "placeholder": "検索メッセージまたは人を検索",
+    "messagesCount": "{{count}}件のメッセージ",
+    "seeCount": "この人のメッセージ{{count}}件を見る",
+    "results": "{{count}}件の結果",
+    "nothing": "「{{q}}」に一致するものはまだありません。新しく始めましょう。",
+    "noChats": "「{{q}}」とのチャットはまだありません。一致するものはこちら。",
+    "communities": "コミュニティ",
+    "members": "{{n}}人のメンバー",
+    "start": "または新しく始める",
+    "newChat": "新しいチャット",
+    "newGroup": "新しいグループ",
+    "invite": "招待",
+    "searchAll": "Riftn全体で「{{q}}」を検索",
     "placeholderPerson": "{{name}}のメッセージを検索",
     "close": "検索を閉じる",
     "removePerson": "全員を検索",
@@ -19034,9 +19486,9 @@
     "people": "人々",
     "messages": "メッセージ",
     "seeCount_one": "彼らの{{count}}メッセージを見る",
-    "seeCount_other": "彼らの{{count}}メッセージを見る",
+    "seeCount_other": "この人のメッセージ{{count}}件を見る",
     "messagesCount_one": "{{count}}メッセージ",
-    "messagesCount_other": "{{count}}メッセージ",
+    "messagesCount_other": "{{count}}件のメッセージ",
     "results_one": "{{count}}結果",
     "results_other": "{{count}}結果",
     "backToResults": "結果に戻る",
@@ -19113,11 +19565,29 @@
     "promptAbout": "{{handle}}について：{{question}}"
   },
   "notes": {
-    "replyTo": "{{name}}…への返信です。"
+    "replyTo": "{{name}}…への返信です。",
+    "background": "背景",
+    "yourPhoto": "あなたの写真",
+    "postedAgo": "{{time}}前",
+    "like": "いいね",
+    "edit": "編集",
+    "deleteShort": "削除",
+    "charsLeft": "残り{{count}}",
+    "hide": "非表示にする",
+    "removeGif": "GIFを削除",
+    "song": "歌",
+    "message": "メッセージ",
+    "title": "ステータス"
   },
   "chatBulk": {
     "toolbar": "選択されたチャット",
-    "selected": "{{count}}が選択されました",
+    "unreadShort": "未読",
+    "pickTouch": "チャットをタップして選択",
+    "replyTitle": "{{count}}件のチャットに返信",
+    "deleted": "{{count}}件のチャットを削除しました",
+    "sent": "{{count}}件のチャットに送信しました",
+    "selectShort": "選択",
+    "selected": "{{count}}件選択中",
     "cancel": "キャンセル",
     "read": "既読にする",
     "unread": "未読にする",
@@ -19175,9 +19645,15 @@
   },
   "msgSelect": {
     "partForwarded": "{{total}}件中{{ok}}件を転送しました",
+    "select": "選択",
+    "forwarded": "{{count}}件のメッセージを転送しました",
+    "copied": "{{count}}件のメッセージをコピーしました",
+    "copyFailed": "コピーできませんでした",
+    "deleted": "{{count}}件のメッセージを削除しました",
+    "pickTouch": "メッセージをタップして選択",
     "nothingToCopy": "選択したメッセージ内にコピーできるものはありません",
     "toolbar": "選択されたメッセージ",
-    "selected": "{{count}}が選択されました",
+    "selected": "{{count}}件選択中",
     "copy": "コピー",
     "forward": "転送",
     "deleteSome": "{{count}}を削除"
@@ -19187,8 +19663,20 @@
     "neverLink": "Riftnチームが、プロフィールやウォレットを修正するためのリンクをDMで送ることは絶対にありません。リンクを開いたり、ウォレットを接続したり、何かに署名したりしないでください。このアカウントをブロックして報告してください。"
   },
   "post": {
+    "expand": {
+      "undo": "元に戻す"
+    },
+    "suggest": {
+      "description": "説明",
+      "again": "もう一度お試しください"
+    },
+    "edited": "編集済み",
+    "enhanceText": "テキストを改善",
+    "insertEmoji": "絵文字を挿入",
+    "takePhotoOrVideo": "写真を撮る、または動画を録画",
     "media": {
-      "editVideo": "動画を編集"
+      "editVideo": "動画を編集",
+      "replaceVideo": "動画を変更"
     },
     "destruct": {
       "offBody": "投稿はそのまま残します。",
@@ -19197,6 +19685,16 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "ロック済み · {{price}}",
+    "lockDhbNow": "今日は約 {{dhb}}。トークンの価値に関わらず、相手が支払うのは常に {{price}} です。",
+    "lockedStillConfirming": "支払いを送信しました。確認が取れ次第、開きます。",
+    "lockedPayFailed": "ロックを解除できませんでした",
+    "lockedConfirming": "支払いを確認しています…",
+    "lockedUnlockFor": "{{price}}でロック解除",
+    "lockedDhbNow": "本日の価格で {{dhb}}",
+    "sheetFrom": "{{name}}から",
+    "lockedAlt": "ロックされた写真",
+    "lockedNotYet": "まだロック解除されていません",
+    "sheetTitleVideo": "動画をアンロック",
     "sheetPaying": "支払い先",
     "sheetConfirming": "確認しています",
     "lockVideo": "動画をロック",
@@ -19207,6 +19705,8 @@
   },
   "chatReactions": {
     "oneNamed": "{{name}}があなたのメッセージに{{emoji}}でリアクションしました",
+    "many": "あなたのメッセージへのリアクション{{count}}件",
+    "manySame": "あなたのメッセージに{{emoji}} × {{count}}",
     "one": "あなたのメッセージに{{emoji}}でリアクションしました"
   },
   "hideReply": {
@@ -19291,7 +19791,7 @@
     "result": "{{total}}問中{{correct}}問正解",
     "creatorNote": "あなたのクイズです。正解にはマークが付き、回答者はあなたのチャンネルポイントを獲得できます。",
     "writeFailed": "質問を作成できませんでした。別の言葉を試してください",
-    "topicPlaceholder": "クイズの内容を簡単に説明してください",
+    "topicPlaceholder": "何についてのクイズ？",
     "rewrite": "書き直す",
     "write": "質問を作成",
     "editorHint": "投稿前にすべての質問を確認してください。各ユーザーにつき1回のみ回答可能です。",
@@ -19316,6 +19816,12 @@
   },
   "chatHold": {
     "link": "リンク",
+    "translate": "翻訳",
+    "copyMedia": "メディアをコピー",
+    "imageCopied": "画像がコピーされました",
+    "mediaLinkCopied": "リンクをコピーしました",
+    "copyFailed": "コピーに失敗しました",
+    "copy": "コピー",
     "unpin": "ピン解除",
     "report": "報告"
   },
@@ -19359,10 +19865,22 @@
   },
   "msgMenu": {
     "edited": "編集済み",
+    "reactions_one": "{{count}}件のリアクション",
+    "reactions_other": "{{count}}件のリアクション",
+    "yesterday": "昨日",
+    "saveMessage": "メッセージを保存",
+    "copyText": "テキストをコピー",
+    "copyMedia": "メディアをコピー",
+    "deleteFailed": "メッセージを削除できませんでした",
+    "unpinned": "ピン留めを解除しました",
+    "pinned": "メッセージをピン留めしました",
     "today": "今日"
   },
   "fullscreenChat": {
-    "today": "今日"
+    "today": "今日",
+    "yesterday": "昨日",
+    "home": "Riftnホーム",
+    "closeSearch": "検索を閉じる"
   },
   "anyCoin": {
     "copied": "コピーしました",
@@ -19400,6 +19918,7 @@
   },
   "costream": {
     "cancelRequest": "リクエストをキャンセル",
+    "joinLive": "ライブに参加する",
     "you": "あなた",
     "muteMe": "マイクをミュートします",
     "unmuteMe": "マイクをアンミュートします",
@@ -19460,5 +19979,951 @@
     "title": "テレビでサインイン",
     "signIn": "サインイン",
     "doneTitle": "テレビがサインインしています"
+  },
+  "ageCheck": {
+    "tryAgain": "もう一度お試しください"
+  },
+  "groupGift": {
+    "send": "ギフトを送る"
+  },
+  "winterDefault": {
+    "turnOff": "無効にする"
+  },
+  "callList": {
+    "remove": "{{name}}を削除"
+  },
+  "ringtone": {
+    "change": "変更",
+    "tones": {
+      "aurora": "オーロラ",
+      "arcade": "アーケード"
+    }
+  },
+  "creatorTip": {
+    "group": {
+      "photos": "写真"
+    }
+  },
+  "show": {
+    "seeAll": "すべて見る"
+  },
+  "createPage": {
+    "cover": {
+      "add": "カバーを追加",
+      "title": "カバー"
+    },
+    "change": "変更",
+    "upload": "アップロード",
+    "type": {
+      "photos": "写真",
+      "song": "歌",
+      "article": "記事",
+      "comic": "コミック",
+      "status": "ステータス",
+      "quiz": "クイズ"
+    },
+    "do": {
+      "live": "ライブ配信",
+      "publish": "公開",
+      "stage": "音声ルームを開始"
+    },
+    "edit": {
+      "alt": "代替テキスト",
+      "swap": "交換",
+      "crop": "切り抜き",
+      "sound": "サウンド",
+      "trim": "トリミング"
+    },
+    "photos": {
+      "place": "{{total}}件中{{n}}件目"
+    },
+    "pause": "一時停止",
+    "song": {
+      "title": "曲名"
+    },
+    "signInCta": "サインイン",
+    "poll": {
+      "day": "1日",
+      "days": "{{n}} 日間"
+    },
+    "quiz": {
+      "place": "{{total}}問中{{n}}問目"
+    },
+    "status": {
+      "photo": "プロフィール写真"
+    },
+    "article": {
+      "summary": "概要"
+    },
+    "words": {
+      "video": "説明を追加",
+      "short": "キャプションを追加",
+      "live": "何についてのクイズ？"
+    },
+    "metaTitle": "投稿を作成",
+    "none": "なし",
+    "play": "再生"
+  },
+  "year": {
+    "now": "現在",
+    "cardPosts": "投稿",
+    "join": "Riftnで一緒に楽しもう",
+    "asPhoto": "写真",
+    "videoPage": "{{page}} ページ",
+    "videoMusic": "音楽を追加",
+    "shareMore": "その他",
+    "copyLink": "リンクをコピー",
+    "copyFailed": "リンクをコピーできませんでした",
+    "tokensSent": "トークン送信済み",
+    "kindOwl": "夜更かし",
+    "likes": "いいね",
+    "comments": "コメント",
+    "newFollowers": "新しいフォロワー",
+    "onAir": "オンエア",
+    "kindCreator": "クリエイター",
+    "lives": "ライブ"
+  },
+  "fractionHistory": {
+    "button": "履歴",
+    "creator": "クリエイター"
+  },
+  "ensCard": {
+    "copied": "アドレスがコピーされました",
+    "copyAddress": "アドレスをコピー",
+    "viewProfile": "プロフィールを表示"
+  },
+  "postFile": {
+    "addCover": "カバーを追加",
+    "balance": "残高",
+    "signIn": "購入するにはサインインしてください",
+    "download": "ダウンロード",
+    "sold": "{{n}}個販売済み",
+    "free": "無料"
+  },
+  "wholeSale": {
+    "statusPaid": "売却済み",
+    "fixedLine": "固定価格",
+    "buyNow": "今すぐ購入",
+    "winner": "勝者",
+    "duration": "期間",
+    "days": "{{count}} 日",
+    "tokens": "トークン",
+    "d1": "24時間"
+  },
+  "hq": {
+    "tvGone": "すぐ戻ります",
+    "votes": "投票",
+    "waiting": "待機中",
+    "say": "何か話してみましょう",
+    "signIn": "サインインしてチャット",
+    "you": "あなた",
+    "back": "戻る",
+    "inProgress": "進行中",
+    "inReview": "審査中",
+    "live": "ライブ中",
+    "reconnecting": "再接続しています",
+    "requests": "リクエスト",
+    "summary": "概要",
+    "undo": "元に戻す",
+    "website": "ウェブサイト",
+    "server": "サーバー",
+    "chat": "チャット",
+    "web": "ウェブ",
+    "tv": "テレビ"
+  },
+  "market": {
+    "item": "アイテム",
+    "network": "ネットワーク",
+    "price": "価格",
+    "discovery": {
+      "change": "変更",
+      "checkAgain": "再度確認",
+      "minted": "{{n}}件ミント済み",
+      "networks": "全てのチェーン",
+      "listed": "販売中",
+      "activity": "アクティビティ",
+      "status": {
+        "none": "見つかりませんでした"
+      }
+    }
+  },
+  "moderationPage": {
+    "copied": "リンクをコピーしました",
+    "retry": "もう一度お試しください",
+    "loadMore": "もっと読み込む",
+    "reason": "理由",
+    "noReason": "理由が記載されていません",
+    "signInToVote": "サインインして投票",
+    "voteRemoved": "投票が削除されました",
+    "voteFailed": "投票の記録に失敗しました",
+    "youAreBanned": "アカウントは停止されています",
+    "appealSend": "異議申し立てを送信",
+    "rulesTitle": "仕組み",
+    "menuLabel": "モデレーション",
+    "tabChat": "チャット"
+  },
+  "botCheckPage": {
+    "copied": "リンクをコピーしました",
+    "tryAgain": "もう一度お試しください",
+    "views": "{{views}}回視聴",
+    "gReplies": "返信",
+    "gAccount": "アカウント",
+    "stLikes": "いいね",
+    "stReplies": "返信",
+    "stQuotes": "引用",
+    "stBookmarks": "ブックマーク",
+    "stFollowers": "フォロワー",
+    "stPostCount": "投稿",
+    "stFollowing": "フォロー中"
+  },
+  "gpuPage": {
+    "signIn": "サインイン",
+    "howTitle": "仕組み",
+    "key": "APIキー",
+    "save": "保存",
+    "hours": "時間",
+    "tryAgain": "もう一度お試しください",
+    "ready": "準備完了",
+    "ended": "停止",
+    "taskPicture": "画像",
+    "jobQueued": "待機中",
+    "jobStopped": "停止",
+    "download": "ダウンロード"
+  },
+  "podcastersPage": {
+    "howItWorks": "仕組み",
+    "inviteTitle": "招待リンク",
+    "signIn": "サインイン",
+    "copy": "コピー"
+  },
+  "tvAppPage": {
+    "faqTitle": "質問",
+    "phoneButton": "Riftnアプリを入手",
+    "copy": "コピー"
+  },
+  "feedView": {
+    "list": "ワイド",
+    "views": "{{views}}回視聴",
+    "more": "その他の操作",
+    "live": "ライブ"
+  },
+  "debates": {
+    "you": "あなた",
+    "ideas": {
+      "crypto": {
+        "a": "お金"
+      },
+      "city": {
+        "b": "国"
+      },
+      "films": {
+        "b": "ホーム"
+      }
+    },
+    "liveNow": "ライブ中",
+    "moderate": "モデレート",
+    "options": "オプション",
+    "moderators": "モデレーター",
+    "listen": "聴く",
+    "linkCopied": "リンクをコピーしました",
+    "seeAll": "すべて見る",
+    "optModerator": "モデレーター",
+    "noLimit": "なし"
+  },
+  "madeFilters": {
+    "copyLink": "リンクをコピー",
+    "pageTitle": "フィルター",
+    "more": "さらに表示",
+    "seeAll": "すべて見る",
+    "reasons": {
+      "violent_content": "暴力"
+    },
+    "contrast": "コントラスト",
+    "colour": "色",
+    "mono": "白黒",
+    "hue": "色相"
+  },
+  "chatBackground": {
+    "menu": "背景",
+    "pick": "写真を選択",
+    "save": "保存",
+    "zoomIn": "ズームイン",
+    "zoomOut": "ズームアウト",
+    "zoom": "ズーム"
+  },
+  "readLanguages": {
+    "remove": "{{name}}を削除",
+    "undo": "元に戻す"
+  },
+  "painting": {
+    "size": "サイズ",
+    "colour": "色",
+    "discard": "破棄",
+    "tools": {
+      "rect": "長方形",
+      "pastel": "パステルカラー"
+    },
+    "aspect": {
+      "wide": "ワイド"
+    },
+    "hue": "色相",
+    "saturation": "彩度",
+    "brightness": "明るさ",
+    "undo": "元に戻す"
+  },
+  "linkedWallets": {
+    "noBadge": "まだバッジはありません"
+  },
+  "coldWallet": {
+    "addressCopied": "アドレスがコピーされました",
+    "copyAddress": "アドレスをコピー",
+    "setUp": "セットアップ",
+    "link": "リンク",
+    "noAccount": "そのユーザー名のアカウントはありません。",
+    "linkCopied": "リンクをコピーしました",
+    "copyLink": "リンクをコピー",
+    "thisWallet": "このウォレット",
+    "messageCopied": "メッセージをコピーしました",
+    "copyMessage": "メッセージをコピー"
+  },
+  "savedFolders": {
+    "moveUp": "上へ移動",
+    "moveDown": "下へ移動",
+    "byDate": "新しい順",
+    "newFolder": "新しいフォルダ",
+    "folderName": "フォルダ名",
+    "delete": "フォルダを削除",
+    "options": "フォルダのオプション",
+    "savedTo": "{{name}} に保存しました",
+    "you": "あなた",
+    "voice": "ボイスメッセージ",
+    "emptyFolder": "このフォルダは空です",
+    "copyText": "テキストをコピー",
+    "folders": "フォルダ",
+    "pinnedMessages": "ピン留めメッセージ"
+  },
+  "assistantCards": {
+    "failed": "うまくいきませんでした。もう一度やり直してください。",
+    "confirmAllow": "許可",
+    "pickReaction": "反応を選択",
+    "cancel": "あとで",
+    "confirmStop": "停止",
+    "confirmSpacingOn": "オンにする",
+    "confirmSpacingOff": "無効にする"
+  },
+  "fractionEarnings": {
+    "signInAction": "サインイン",
+    "tabReceived": "受領済み",
+    "loadMore": "もっと読み込む",
+    "sourcePpv": "ペイ・パー・ビュー"
+  },
+  "supporters": {
+    "seeAll": "すべて見る"
+  },
+  "earningsInsights": {
+    "photo": "写真",
+    "peopleSub": "過去30日間",
+    "fractions": "フラクション",
+    "comments": "コメント",
+    "likes": "いいね",
+    "live": "ライブ",
+    "text": "テキスト",
+    "peopleEmpty": "まだ何もありません"
+  },
+  "earnings": {
+    "today": "今日",
+    "yesterday": "昨日",
+    "last7": "7日間",
+    "last30": "30 日",
+    "thisMonth": "今月",
+    "thisYear": "今年",
+    "allTime": "全期間",
+    "srcPpv": "ペイ・パー・ビュー",
+    "srcAffiliate": "アフィリエイト",
+    "srcFractions": "フラクション",
+    "colPayments": "支払い",
+    "viewPost": "投稿を表示",
+    "srcRewards": "報酬",
+    "loadMore": "もっと読み込む",
+    "tabOverview": "概要",
+    "tabSources": "出典",
+    "tabPosts": "投稿",
+    "tabTransactions": "取引",
+    "downloadCsv": "CSV をダウンロード",
+    "srcAds": "広告",
+    "srcOther": "その他",
+    "breakdownTotal": "合計",
+    "otherSources": "その他"
+  },
+  "myWeek": {
+    "likes": "いいね",
+    "chartTitle": "過去7日間",
+    "today": "今日",
+    "tipAmount": "{{amount}} トークン",
+    "signInAction": "サインイン"
+  },
+  "packPay": {
+    "currencies": "すべての通貨",
+    "card": "カードで支払う",
+    "useCrypto": "暗号通貨で支払う",
+    "check": "お支払い確認"
+  },
+  "peerBuy": {
+    "back": "戻る",
+    "available": "利用可能",
+    "currency": "通貨",
+    "until": "有効期限",
+    "loading": "確認中…"
+  },
+  "mintStorage": {
+    "tokens": "{{amount}} トークン"
+  },
+  "arena": {
+    "copyLink": "リンクをコピー",
+    "back": "戻る",
+    "backToArcade": "アーケードに戻る"
+  },
+  "nftPro": {
+    "allChains": "全てのチェーン",
+    "buyNow": "今すぐ購入",
+    "colSales": "セールス",
+    "confirming": "ウォレットで確認",
+    "kindSale": "販売",
+    "listed": "販売中",
+    "liveTitle": "Riftnでライブ配信",
+    "offers": "オファー",
+    "price": "価格",
+    "size": "サイズ",
+    "statSales": "セールス",
+    "tabCollections": "コレクション",
+    "tapeOffers": "オファー",
+    "tapeSales": "セールス",
+    "title": "NFT市場",
+    "details": "詳細",
+    "max": "最大",
+    "status": "ステータス",
+    "min": "最小"
+  },
+  "liveQuality": {
+    "source": "最高品質",
+    "saver": "データセーバー"
+  },
+  "premiumPlan": {
+    "privacy": "プライバシー",
+    "failed": "うまくいきませんでした。もう一度やり直してください。",
+    "soon": "まもなくオープン",
+    "stopBack": "保持する",
+    "engagersEmpty": "まだ何もありません",
+    "noMark": "なし"
+  },
+  "network": {
+    "listMessage": "メッセージ",
+    "listSelect": "選択",
+    "selectedCount_one": "{{count}}件選択中",
+    "selectedCount_other": "{{count}}件選択中",
+    "broadcast": {
+      "change": "変更",
+      "addNote": "メッセージを追加（任意）",
+      "edit": "編集",
+      "rowSelected": "選択済み"
+    },
+    "titleOther": "ネットワーク",
+    "friends": "友だち",
+    "searchPlaceholder": "人を検索",
+    "viewProfile": "プロフィールを表示",
+    "message": "メッセージを送信",
+    "favorite": "お気に入りに追加",
+    "unfavorite": "お気に入りから削除",
+    "favorites": "お気に入り",
+    "mute": "ミュート",
+    "unfollowed": "{{name}} のフォローを解除しました",
+    "removeFollower": "フォロワーを削除",
+    "block": "ブロック",
+    "blocked": "{{name}} をブロックしました",
+    "actionFailed": "うまくいきませんでした。もう一度お試しください。",
+    "moveUp": "上へ移動",
+    "moveDown": "下へ移動",
+    "deleteListTitle": "{{name}}を削除しますか？",
+    "selectNone": "なし"
+  },
+  "sharePage": {
+    "copied": "リンクをコピーしました",
+    "dark": "ダーク",
+    "howTitle": "仕組み",
+    "copyLink": "リンクをコピー"
+  },
+  "shareIn": {
+    "title": "共有先",
+    "newPost": "新しい投稿"
+  },
+  "downloads": {
+    "waiting": "待機中"
+  },
+  "postShot": {
+    "saveToPhotos": "写真に保存"
+  },
+  "matureAge": {
+    "confirm": "成人向けコンテンツを表示"
+  },
+  "bankTopup": {
+    "addTokens": "トークンを追加",
+    "title": "トークンを追加",
+    "bestValue": "一番お得"
+  },
+  "roomPreview": {
+    "you": "あなた"
+  },
+  "coAuthors": {
+    "inviteButton": "招待"
+  },
+  "livePoints": {
+    "rewards": "報酬",
+    "messageLabel": "メッセージ",
+    "give": {
+      "howMany": "いくつ"
+    }
+  },
+  "comparison": {
+    "sortBy": "並び替え",
+    "f": {
+      "text": "テキスト投稿",
+      "bookmarks": "ブックマーク",
+      "live-chat": "ライブチャット",
+      "gift-subs": "ギフトサブスクリプション",
+      "ppv": "ペイパービューコンテンツ",
+      "dm": "ダイレクトメッセージ",
+      "generate-image": "画像生成",
+      "generate-music": "音楽生成",
+      "background": "背景除去",
+      "learning": "クリエイター向けレッスン",
+      "fraction-market": "フラクションのマーケット",
+      "staking": "ステーキングバッジ",
+      "treasury": "DAOの資金",
+      "post-visibility": "投稿の公開範囲",
+      "muted-words": "ミュートワード",
+      "subathon-timer": "サバソンタイマー",
+      "table-search": "テーブルのテキストを検索して置換",
+      "settings-search": "設定を検索",
+      "content-default": "デフォルトの公開範囲",
+      "email-notifications": "メール通知",
+      "background-play": "バックグラウンド再生",
+      "scheduled-messages": "予約済みメッセージ"
+    },
+    "reset": "検索をクリア"
+  },
+  "chatMenu": {
+    "select": "選択",
+    "mute1h": "1時間",
+    "mute1d": "1日",
+    "mute7d": "7日間",
+    "markRead": "既読にする",
+    "encryptOff": "暗号化をオフにする",
+    "encrypt": "チャットを暗号化",
+    "unblock": "ユーザーのブロックを解除",
+    "block": "ユーザーをブロック",
+    "clearHistory": "履歴を消去",
+    "archivedChats": "アーカイブされたチャット",
+    "archive": "アーカイブ"
+  },
+  "games": {
+    "spend": {
+      "usernamePlaceholder": "@ユーザー名",
+      "days_one": "{{count}} 日",
+      "days_other": "{{count}} 日",
+      "seconds_one": "{{count}}秒",
+      "seconds_other": "{{count}} 秒",
+      "minutes_one": "{{count}}分",
+      "minutes_other": "{{count}}分",
+      "yourTurn": "次はあなたの番",
+      "retry": "もう一度お試しください",
+      "you": "あなた",
+      "history": "購入履歴"
+    },
+    "chess": {
+      "openChallenges": "受付中のチャレンジ",
+      "color": {
+        "random": "ランダム",
+        "white": "ホワイト",
+        "black": "ブラック"
+      }
+    },
+    "linkCopied": "リンクをコピーしました",
+    "back": "戻る",
+    "signIn": "サインイン",
+    "okey": {
+      "invite": "招待",
+      "discard": "破棄"
+    },
+    "playcoins": {
+      "sendTitle": "{{symbol}}を送信",
+      "holdersTitle": "トップ保有者",
+      "nameLabel": "名前",
+      "symbolLabel": "シンボル"
+    },
+    "sillycoin": {
+      "toPlaceholder": "@ユーザー名",
+      "amountPlaceholder": "いくつ",
+      "fromLine": "{{name}}から",
+      "numberStyle": "数字のスタイル",
+      "maxed": "最大"
+    },
+    "gratitude": {
+      "turn1m": "1分",
+      "turn1d": "1日",
+      "howItWorks": "仕組み",
+      "you": "あなた",
+      "rowSent": "招待を送信しました",
+      "sent": "招待を送信しました",
+      "yourTurn": "次はあなたの番",
+      "invites": "招待",
+      "sendInvite": "招待状を送る",
+      "turn5m": "5 分"
+    },
+    "streamwich": {
+      "goLive": "ライブ配信",
+      "petHatch": "ライブスタジオを開く",
+      "toPlaceholder": "@ユーザー名",
+      "amountPlaceholder": "いくつ",
+      "fromLine": "{{name}}から",
+      "maxed": "最大",
+      "upgrade": {
+        "studio": "スタジオ"
+      },
+      "skin": {
+        "neon": "ネオン"
+      }
+    },
+    "splurge": {
+      "empty": "まだ何もありません",
+      "arcade": "アーケード"
+    }
+  },
+  "streamPet": {
+    "invite": {
+      "notNow": "あとで"
+    },
+    "errors": {
+      "failed": "エラーが発生しました。もう一度お試しください。"
+    },
+    "studio": {
+      "color": "色",
+      "save": "保存",
+      "name": "名前"
+    },
+    "free": "無料"
+  },
+  "dmTranslateTo": {
+    "short": "言語",
+    "title": "翻訳先",
+    "search": "言語を検索",
+    "already": "すでに{{language}}です"
+  },
+  "dmTranslateOut": {
+    "translated": "翻訳済み"
+  },
+  "quickReply": {
+    "open": "チャットを開く"
+  },
+  "fanBadge": {
+    "country": "国",
+    "error": "保存できませんでした。もう一度お試しください。",
+    "colour": {
+      "black": "ブラック",
+      "white": "ホワイト",
+      "gold": "ゴールド"
+    }
+  },
+  "badgeOrder": {
+    "reset": "リセット"
+  },
+  "badgeMuseum": {
+    "saveFailed": "保存できませんでした。もう一度試してください。",
+    "seeAll": "すべて見る",
+    "name": {
+      "followers": "フォロワー{{value}}人",
+      "likes": "{{value}} 件のいいね"
+    },
+    "hint": {
+      "followers": "フォロワー"
+    }
+  },
+  "collect": {
+    "statusWaiting": "待機中",
+    "uploadFailed": "アップロードに失敗しました",
+    "download": "ダウンロード",
+    "nDays": "{{n}} 日間",
+    "shelfCreated": "作成日"
+  },
+  "nftCreate": {
+    "back": "戻る",
+    "notNow": "あとで",
+    "removePicture": "画像を削除",
+    "addDescription": "説明を追加",
+    "changeArt": "変更",
+    "name": "タイトル",
+    "description": "説明（任意）",
+    "none": "まだ何もありません。",
+    "minting": "ミント中…",
+    "text": "テキスト"
+  },
+  "listening": {
+    "live": "ライブラジオ"
+  },
+  "binaryMetal": {
+    "howEyebrow": "仕組み",
+    "slower": "遅い",
+    "faster": "より速く",
+    "pause": "一時停止",
+    "linkCopied": "リンクをコピーしました",
+    "play": "再生"
+  },
+  "arcadeShare": {
+    "shareLink": "リンクをシェア"
+  },
+  "liveMini": {
+    "mute": "ミュート",
+    "soundOnly": "音のみ",
+    "pause": "一時停止",
+    "play": "再生"
+  },
+  "teamAccess": {
+    "invite": "招待",
+    "invitedStatus": "招待を送信しました",
+    "noActivity": "まだ何もありません。",
+    "perm": {
+      "dms": "メッセージ",
+      "live": "ライブ配信",
+      "profile": "プロフィールを編集"
+    },
+    "role": {
+      "admin": "管理者",
+      "editor": "エディター"
+    }
+  },
+  "experience": {
+    "save": "保存",
+    "failed": "保存できませんでした。もう一度お試しください。",
+    "jobTitle": "タイトル",
+    "month": "月",
+    "year": "年",
+    "addLogo": "ロゴを追加",
+    "untag": "タグを削除"
+  },
+  "cards": {
+    "youGet": "受け取る額",
+    "statusExpired": "期限切れ",
+    "listSaveFailed": "保存できませんでした。もう一度お試しください。",
+    "sending": "送信中…"
+  },
+  "chatMedia": {
+    "photos": "写真",
+    "more": "さらに表示",
+    "gifs": "GIF"
+  },
+  "publicQuote": {
+    "sent": "転送済み"
+  },
+  "inviteClaim": {
+    "hide": "非表示にする"
+  },
+  "affiliateGuide": {
+    "copy": "リンクをコピー"
+  },
+  "earnNft": {
+    "claimed": "受け取り済み",
+    "sending": "送信中…"
+  },
+  "mutedPosts": {
+    "unmuted": "{{name}}のミュートを解除しました"
+  },
+  "statsGrowth": {
+    "allMembers": "すべてのメンバー",
+    "periods": {
+      "agents": "過去30日間",
+      "activeMonthly": "過去30日間"
+    }
+  },
+  "tokenPacks": {
+    "less": "表示を減らす",
+    "none": "まだバッジはありません",
+    "payWith": "支払い方法",
+    "title": "トークンを購入",
+    "top": "最上位ランクに到達しました",
+    "total": "合計"
+  },
+  "safety": {
+    "goBack": "戻る",
+    "reasonChild": "児童虐待",
+    "reasonSexual": "性的なコンテンツ"
+  },
+  "myFiles": {
+    "selectAll": "すべて選択",
+    "deletedToast": "削除済み",
+    "checkedToday": "今日",
+    "colSize": "サイズ",
+    "copyLink": "リンクをコピー",
+    "delete": "削除",
+    "download": "ダウンロード",
+    "errGeneric": "エラーが発生しました。もう一度お試しください。",
+    "exp1d": "1日",
+    "exp30d": "30 日",
+    "exp7d": "7日間",
+    "expNever": "なし",
+    "filterTrash": "ゴミ箱",
+    "folderName": "フォルダ名",
+    "folders": "フォルダ",
+    "hide": "非表示にする",
+    "linkCopied": "リンクをコピーしました",
+    "modeOnlyMe": "自分のみ",
+    "more": "その他",
+    "newFolder": "新しいフォルダ",
+    "nothingHere": "まだ何もありません",
+    "opening": "開いています…",
+    "passwordPlaceholder": "パスワード",
+    "reasonChild": "児童虐待",
+    "reasonSexual": "性的なコンテンツ",
+    "restore": "復元",
+    "save": "保存",
+    "select": "選択",
+    "signIn": "サインイン",
+    "size": "サイズ",
+    "stateWaiting": "待機中",
+    "storage": "ストレージ",
+    "today": "今日",
+    "upload": "アップロード",
+    "whoOnlyMe": "自分のみ",
+    "yesterday": "昨日",
+    "colName": "名前",
+    "copy": "コピー",
+    "details": "詳細",
+    "freeSpace": "無料"
+  },
+  "books": {
+    "back": "戻る",
+    "bookTitle": "タイトル",
+    "comments": "コメント",
+    "cover": "カバー",
+    "daysN": "{{n}} 日間",
+    "delete": "削除",
+    "description": "説明",
+    "descriptionPlaceholder": "何についてのクイズ？",
+    "draft": "下書き",
+    "errGeneric": "エラーが発生しました。もう一度お試しください。",
+    "font": "フォント",
+    "fractions": "フラクション",
+    "freshBooks": "Riftnの新着情報",
+    "getTokens": "トークンを取得する",
+    "holdersShare": "保有者",
+    "justNow": "たった今",
+    "language": "言語",
+    "last30": "過去30日間",
+    "linkCopied": "リンクをコピーしました",
+    "moveDown": "下へ移動",
+    "moveUp": "上へ移動",
+    "never": "なし",
+    "publishNow": "公開",
+    "quoteCard": "引用カード",
+    "releaseNow": "現在",
+    "removeFromLibrary": "ライブラリから削除",
+    "save": "保存",
+    "seeAll": "すべて見る",
+    "signIn": "サインイン",
+    "textSize": "文字サイズ",
+    "thinking": "思考中…",
+    "tipAuthor": "ライターにチップを贈る",
+    "today": "今日",
+    "translate": "翻訳",
+    "you": "あなた",
+    "genre_war": "ウォー",
+    "genre_history": "履歴",
+    "genre_science": "科学",
+    "genre_tech": "テクノロジー",
+    "genre_travel": "旅行",
+    "readersAddPlaceholder": "@ユーザー名",
+    "readersRemove": "{{name}}を削除",
+    "copy": "コピー",
+    "genre_comedy": "コメディ",
+    "genre_drama": "ドラマ",
+    "genre_education": "教育",
+    "genre_fantasy": "ファンタジー",
+    "genre_horror": "ホラー",
+    "free": "無料",
+    "genre_thriller": "スリラー",
+    "modeFree": "無料",
+    "genre_western": "西部劇",
+    "quote": "引用"
+  },
+  "hidePerson": {
+    "myPosts": "あなたの投稿",
+    "change": "変更"
+  },
+  "jackpotPage": {
+    "copied": "リンクをコピーしました",
+    "days": "日",
+    "hours": "時間",
+    "yourBalance": "残高",
+    "getTokens": "トークンを取得する",
+    "zoomIn": "ズームイン",
+    "zoomOut": "ズームアウト",
+    "recentTitle": "参加したばかり",
+    "showMore": "さらに表示",
+    "rulesTitle": "仕組み",
+    "inviteSending": "送信中…",
+    "minutes": "最小",
+    "verifying": "確認中…",
+    "menuLabel": "ジャックポット",
+    "potLabel": "ジャックポット"
+  },
+  "reel": {
+    "readArticle": "記事を読む",
+    "openPost": "投稿を開く"
+  },
+  "scrollerMenu": {
+    "more": "その他",
+    "getTokens": "トークンを取得する"
+  },
+  "printShop": {
+    "update": "更新",
+    "more": "さらに表示",
+    "apiKey": "APIキー"
+  },
+  "square": {
+    "copied": "リンクをコピーしました",
+    "enter": "中に入る",
+    "flip": "反転",
+    "goLive": "ライブ配信",
+    "mute": "ミュート",
+    "reconnecting": "再接続しています",
+    "say": "何か話してみましょう",
+    "soundOn": "サウンドオン",
+    "titleHint": "何についてのクイズ？",
+    "you": "あなた",
+    "chat": "チャット"
+  },
+  "privateLive": {
+    "failed": "うまくいきませんでした。もう一度やり直してください。",
+    "liveNow": "ライブ中",
+    "removeName": "{{name}}を削除",
+    "tabWaiting": "待機中",
+    "acceptAll": "すべて同意"
+  },
+  "plugIn": {
+    "nothingYet": "まだ何もありません。"
+  },
+  "livingFaq": {
+    "status": "ステータス"
+  },
+  "postSpacing": {
+    "saveFailed": "保存できませんでした。もう一度お試しください。",
+    "startNow": "今すぐ開始",
+    "oneDay": "1日",
+    "days": "{{n}} 日間",
+    "oneHour": "1時間"
+  },
+  "builderSpace": {
+    "arcadeTitle": "アーケード"
+  },
+  "arcadeCard": {
+    "play": "再生"
   }
 }

@@ -138,7 +138,7 @@ function mapNFTToImagePost(nft: DeHubNFT): ImagePost {
     dislikes: resolveDislikeCount(nft),
     caption: nft.description || nft.name || '',
     comments: nft.commentCount || nft.comment_count || 0,
-    views: formatViews(resolveViewCount(nft)).replace(' views', ''),
+    views: formatViews(resolveViewCount(nft)),
     timeAgo: formatTimeAgo(nft.createdAt || nft.created_at),
     creatorId: nft.minter,
     creatorUsername: nft.minterUsername || nft.mintername,
@@ -210,7 +210,7 @@ function mapNFTToTextPost(nft: DeHubNFT): TextPost {
     },
     content: nft.articleBody ? (nft.description || '').trim() : nft.description || nft.name || '',
     createdAt: nft.createdAt || nft.created_at || (nft as any).mintedAt || (nft as any).minted_at || (nft as any).updatedAt || (nft as any).updated_at || '',
-    views: formatViews(resolveViewCount(nft)).replace(' views', ''),
+    views: formatViews(resolveViewCount(nft)),
     stats: {
       comments: nft.commentCount || nft.comment_count || 0,
       reposts: (nft.totalReposts || nft.reposts || 0) + (nft.quotes || 0),

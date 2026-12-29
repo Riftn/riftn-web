@@ -3,6 +3,7 @@ import './wallet/crypto-token-buy.css';
 import { PeerEstimate, type PackPay } from './wallet/PeerEstimate';
 import { ArrowLeft, Check } from 'lucide-react';
 import { isPrimaryPayment } from '@/lib/payment-options';
+import { clockTime } from '@/lib/day-time';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { sendSolanaPurchase, connectPurchaseSolanaWallet } from '@/lib/wallet/solana-purchase';
 import { usePaymentPicker } from '@/hooks/use-payment-picker';
@@ -257,7 +258,7 @@ export function NearIntentBuy({ tokensToReceive, active, onStarted, onDelivered,
       <PaymentPair payAmount={purchase.amountInFormatted} paySymbol={purchase.originSymbol} payChain={purchase.originBlockchain} receiveAmount={Number(purchase.creditedTokens || purchase.tokenReceived || purchase.estimatedTokensToReceive || 0)} receiveChain={appTokens ? 'Riftn' : 'Base'} />
       {(flow.statusFailed || (phase === 'awaiting' && !canSendPayment(purchase, flow.now))) && <StatusNote role="alert">{t('nearBuy.statusError')}</StatusNote>}
       <Button variant="glass" onClick={flow.refresh}>{t('nearBuy.checkStatus')}</Button>
-      {flow.lastChecked && <p className="text-xs text-zinc-500">{t('nearBuy.lastChecked', { time: new Date(flow.lastChecked).toLocaleTimeString() })}</p>}
+      {flow.lastChecked && <p className="text-xs text-zinc-500">{t('nearBuy.lastChecked', { time: clockTime(flow.lastChecked) })}</p>}
       {!direct && canSendPayment(purchase, flow.now) && <StatusNote>{t('nearBuy.sendExact', { amount: purchase.amountInFormatted || '', symbol: purchase.originSymbol || '', chain: paymentChainName(purchase.originBlockchain || '') })}</StatusNote>}
       <div className="space-y-1 text-xs text-zinc-500">{estimate}{!appTokens && <p>{t('nearBuy.gasReserve', { amount: (purchase.gasReserveUsd || 0).toFixed(4) })}</p>}<p>{t('nearBuy.saved')}</p></div>
       <p className="text-xs text-zinc-400">{t('nearBuy.deadline', { date: new Date(purchase.expiresAt * 1000).toLocaleString() })}</p>

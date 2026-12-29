@@ -465,7 +465,6 @@
     "faq": {
       "a2": "Nongkono. Lanjur streaming di tempat audiensmu sekarang aja, dan bangetkep Riftn saking sini. Cross-posting dari komposer Riftn, supaya semua platform yang udah dipake ngarani ke audiens yang udah dimiliki.",
       "a3": "Ya. Pilih OBS nalika sampeyan live lan Riftn menehi kunci stream permanen kanggo OBS, Streamlabs, utawa encoder RTMP apa wae. Sampeyan uga bisa live langsung saka telpon, browser, utawa capture card.",
-      "a5": "Bukal halaman afiliasi guna dapet linkmu. Manisake pikeun iku ngajogga lewat link iku, atribute kanthi mu, dan mu dapet 20% nganti aktivitasenya plus 5% berulang-ulang nganti orang-orang iku ngajogga, dibayar nganti Riftn tokens.",
       "q2": "Géngé kudu ngareng streaming di TikTok atau Twitch?",
       "q3": "Géng bisa streaming dhuwur OBS?",
       "q5": "Kepiye cara kerjane link undanganku?"
@@ -484,7 +483,6 @@
     },
     "reasons": {
       "body2": "Kang pengikutmu gak bisa jadi baris di database orang lain. Streaming dan uploadan bisa di-mint ke dompetmu secara on-chain, feednya kronologis, dan kode sumbernya open source, jadi gak ada yang bisa diam-diam ngubah aturan.",
-      "body3": "Kamu dapet link undhangan mu nganti 20% aktivitas ti kanggo semuanya yén iku ngundhane lewat link mu, plus 5% berulang ti orang-orang yén iku ngundhane kanggo ngundhane lagi, dibayar nganti Riftn tokens.",
       "body4": "Ngadahi panggung suara kanggo tanya jawab, kolaborasi lan nonton bareng. Ngumumake siji-sijine ing wektu-wektu karo kartu kang bisa dibagi-bagian karo wong-wong ing panggungmu, lan dadi tontonan kang wis direkam.",
       "body5": "Ngubungake akun liyané lan ngepublikasaké ing X, Instagram, YouTube, TikTok, Farcaster lan wong loro saka Riftn composer. Tetepake TikTok minangka mesin panyimpeni sementara ngembangaké wong sing nduwé akun.",
       "body6": "Ngih import saluran YouTube lanja, atawa akun TikTok, Vimeo, atawa SoundCloud, nganti satu kali. Harga pasti ditunukan nganti Riftn token lanja, saking nganti nganti bayar.",
@@ -1995,7 +1993,6 @@
     "refundAddressHint": "Yen swap ora bisa rampung, {{symbol}} mu dikirim bali mrene.",
     "sendFromWallet": "Kirim {{amount}} {{symbol}} saka dompetku",
     "walletSendSubmitted": "Wis dikirim. ETH panjenengan tekan Base sawetara menit engkas.",
-    "earningsComparisonNote": "Angka pesaing minangka perkiraan saka kisaran industri sing diterbitake, dudu pembayaran sing diukur — RPM nyata beda-beda gumantung saka niche, negara pamirsa, lan wektu nonton, mula edit saben tarif supaya cocog karo sing sampeyan entuk. Angka Riftn minangka penghasilan tip nyata sampeyan sing dikonversi kanthi rega token langsung, lan ora kalebu langganan, PPV, lan dodolan toko. Tampilan dijumlahake saka 100 postingan paling anyar sampeyan.",
     "txGeneric": "{{type}} — {{amount}} token",
     "txAiPromptSpent": "Mbuwang {{amount}} token kanggo AI prompt",
     "txReceivedFrom": "Nampa {{amount}} token saka {{from}}",
@@ -2245,7 +2242,6 @@
   },
   "leaderboard": {
     "title": "Papan Peringkat",
-    "subtitle": "Dianyari otomatis saben 5 menit",
     "holdings": "Kepemilikan",
     "spent": "Wis Dibuwang",
     "earned": "Wis Diolehi",
@@ -2860,7 +2856,6 @@
       "examples": "Posting sepisan saben dina babagan: musik independen\nGaya: kepengin ngerti, ringkes lan kaya ngobrol\nSenengi nganti 2 postingan anyar saben dina babagan: musik, pertunjukan langsung, piringan ireng",
       "preparing": "Nyiapake tugas…",
       "run": "Jalanake printah",
-      "limits": "Siji postingan saben dina lan wong-wong siji bisa nggawe 3 postingan relevan. Sajeroning siji wanci, wong-wong siji nggawe postingan 20 menit. Foto nggunakake judhul sing wis diuji; video butuh gambar cover. Postingan tetep ing ngisor 500 karakter. Ongkos bensin ora bisa digunakake kecuali nalika minting; tulisan bisa nggunakake kredit.",
       "createFirst": "Gawea agen ing ngisor iki kanggo menehi tugas.",
       "list": "Tugas-tugas",
       "refresh": "Segerake",
@@ -2896,7 +2891,6 @@
         "author": "Kang Penulis (kang bisa nganggo)",
         "category": "Kategori (ngawit)",
         "authorPlaceholder": "@username utawa dompet",
-        "categoryPlaceholder": "Jeneng kategori sing pas",
         "filterHelp": "Kosongin filter-filternya untuk semua postingan.",
         "mode": "Jinis tugas",
         "write": "Tulis instruksi",
@@ -2907,7 +2901,6 @@
         "last7d": "Kulon tuwuh 7 haré",
         "next7d": "7 dina sabanjure",
         "custom": "Kustom",
-        "from": "Kanggo",
         "to": "Tos",
         "actions": "Aksinya",
         "view": "Kelihatan",
@@ -3885,7 +3878,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Sambungake token saka header grup (sunting, banjur Ticker) lan saben tuku bakal katon ing obrolan iki.",
-      "unsupported": "${{symbol}} ana ing chain utawa jinis pool sing durung dipantau bot tuku. Sing didhukung: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism lan Avalanche (pool gaya Uniswap v2/v3).",
       "enabled": "Kirim notifikasi tuku",
       "minUsd": "Tuku paling cilik sing dikirim"
     },
@@ -5720,7 +5712,6 @@
       }
     },
     "avatarTitle": "Potret sing bisa ngomong",
-    "avatarRequirements": "Potret PNG kothak, 512–2048 piksel, nganti 5 MB. WAV PCM mono 24 kHz 16-bit, 5–30 detik. Sapérangan detik pungkasan diisi sepi.",
     "avatarPortrait": "Pilih potret PNG",
     "avatarAudio": "Pilih WAV omongan",
     "avatarPermission": "Aku duwe idin kanggo nganimasi potret iki lan nganggo audio iki.",
@@ -5742,7 +5733,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Lampirake siji klip sumber kanggo dipanjangake.",
     "extensionSeconds": "+{{seconds}}s rekaman anyar",
-    "extensionHelp": "Mbalekake klip sumber sampeyan kanthi kira-kira patang detik anyar. Asile diowahi ukurane nganti 720p ing 24 fps. Audio anyar digawe kanggo tambahane.",
     "extensionForward": "Tambahake kira-kira patang detik sawise klip sumber",
     "extensionBackward": "Tambahake kira-kira patang detik sadurunge klip sumber",
     "expandDescription": "Gawe pinggiran gambar anyar. Prompt basa Inggris opsional; siji gambar sumber.",
@@ -5757,7 +5747,6 @@
       "progress": "{{completed}} saka {{total}} uji kawruh lulus",
       "check": "Priksa wangsulan",
       "correct": "Uji kawruh lulus",
-      "retry": "Coba maneh. Waca maneh pelajaran ing ndhuwur.",
       "exerciseTitle": "Latihan praktik",
       "exerciseHint": "Bukak conto sing bisa disunting ing ruang kerja studio sampeyan dhewe. Mbukak draf gratis; nggawe asil butuh priksan sampeyan lan rega dhewe. Sunting contone sadurunge nggawe.",
       "openExercise": "Bukak draf latihan",
@@ -6372,7 +6361,6 @@
     "copy": "Kopi",
     "speaker": "Penyanyi",
     "readyToDownload": "Sedane ngunduh.",
-    "noPreviewForFormat": "Format ini gak bisa dipreview di browser. Unduh lan buka di tool 3Dmu — atau ngenerate jadi GLB kali lanjut supaya bisa dipreview di sini.",
     "threeDModel": "Model 3D",
     "aspectGeneration": "{{aspect}} generation",
     "reconstructedFromImage": "Dijajakan dari gambar referensi.",
@@ -7963,7 +7951,6 @@
     "publishing": "Lagi nerbitake…",
     "youAreGoingLive": "Sampeyan dadi live",
     "streamIsReady": "Live stream wis siap",
-    "web3AuthSlow": "Layanan Web3Auth saiki alon utawa timeout. Mangga cek koneksi internet utawa coba refresh.",
     "signingFailed": "Signing blockchain gagal. Mangga cek wallet utawa refresh halaman.",
     "createStreamFailed": "Gagal nggawe stream",
     "copied": "Wis disalin menyang clipboard",
@@ -8270,7 +8257,6 @@
     "signInForAudioLibrary": "Mlebu kanggo mbukak perpustakaan audio pribadimu.",
     "audioLibraryFailed": "Audio simpenanmu ora bisa dimuat. Coba maneh.",
     "audioSavePending": "Audio wis siap, nanging nyimpen menyang perpustakaan pribadi isih ditundha. Terusna kanggo njupuk.",
-    "confirmInterruptedRetry": "Baleni tugas audio utawa asisten sing kepedhot. Asil sadurunge ora dingerteni lan mbaleni bisa ngulang proses. Pembayaran lan ID tugas sing wis dibayar bakal dienggo maneh.",
     "disconnect": "Mlebu",
     "resumeRun": "Terusna proses simpenan",
     "recoveryHint": "Referensi tugas lan pembayaran disimpen ing piranti iki. Terusna proses sing kepedhot sadurunge miwiti sing liyane.",
@@ -8966,7 +8952,6 @@
       "magicRing": "Cincin tiba ing tengah lan muni ing gemerlap.",
       "spartans": "Tembok tameng mlaku ing stream.",
       "party": "Konfeti mabur lan bola disko tiba.",
-      "gold10": "Layar dadi emas lan koin udan mudhun suwene 10 detik.",
       "ultimate": "Saben perayaan bebarengan — emas, konfeti, koin lan piala."
     },
     "ttsLabel": "Ucapake kanthi seru",
@@ -9403,7 +9388,6 @@
       "diffusion": "Difusi",
       "saving": "Nyiyapake frame…",
       "useFrame": "Gunakake frame render minangka referensi shot",
-      "frameHint": "Nggawe PNG 320 × 180 lan nambahake menyang referensi shot iki. Priksa watesan referensi lan rega model sadurunge nggawe.",
       "frameName": "Frame panggung adegan"
     },
     "film": {
@@ -9475,7 +9459,6 @@
       "rangeHint": "Saben file nambah pungkasan Riftn 2,2 detik.",
       "exportingClips": "Ngekspor klip {{current}} saka {{total}}",
       "archiveTooLarge": "Unduhan ngluwihi 512 MiB. Ekspor luwih sithik klip utawa pilih resolusi sing luwih murah.",
-      "gifHint": "Animasi looping tanpa swara. nganti 60 detik, 640 piksel lan 15 fps. Kalebu logo panjenengan ing pungkasan.",
       "gifTooLong": "Potong timeline nganti 60 detik utawa kurang, utawa pilih MP4 utawa WebM.",
       "title": "Undhuh",
       "stillDescription": "Simpen pigura saiki minangka gambar.",
@@ -10324,7 +10307,6 @@
       "compact": "Nomer kompak",
       "currency": "Mata uang",
       "dataOrder": "Kategori urut-urutan",
-      "dateAxisHint": "Gunakake tanggal ISO (2026-01-31) utawa cap wektu UTC (2026-01-31T14:30Z) ing kolom data pisanan. Posisi nggambarake wektu sing lumaku, kalebu celah. Label tanggal lan wektu nggunakake UTC ing saben piranti. Batas nambah skala nalika njaga kabeh data katon.",
       "dateFormat": "Format label tanggal",
       "dateLocale": "Tanggal dan wilayah (loka)",
       "decimals": "Angka desimal",
@@ -11100,7 +11082,6 @@
     "selectionShadows": {
       "apply": "Ngatur bayangan",
       "colour": "Warna bayangan",
-      "hint": "Ngaturin di karya depan yang dipilih dalam satu edit. Blur dan offset ngikutin skala referensi 1080p editor.",
       "mixed": "Lapis-lapi yang dipilih punya bayangan-bayangan beda.",
       "remove": "Hapus bayangan",
       "title": "Bayangan untuk seleksi ({{count}})"
@@ -11371,8 +11352,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Critakna objek 3D sing kokkarepake",
-      "queued": "Nggawe objek 3D-mu. Bakal mlebu ing tab Generasi.",
-      "note": "Objek 3D mlebu ing Media minangka klip muter cendhak kanthi latar tembus pandang."
+      "queued": "Nggawe objek 3D-mu. Bakal mlebu ing tab Generasi."
     },
     "voiceClone": {
       "pickerLabel": "Kloning swaramu",
@@ -11767,7 +11747,7 @@
     "claudeFaqAccount": "Ora. Maca konten umum bisa tanpa akun. Sampeyan mung perlu akun Riftn kanggo posting, menehi tip, utawa nyimpen token Riftn."
   },
   "badgeLadder": {
-    "intro": "Saben tingkat mbutuhake jumlah dolar sing tetep. Jumlah token ing sisihane yaiku biaya kasebut kanthi rega referensi $0.001 — aplikasi njaluk jumlah kasebut diskalakan menyang rega langsung, lan ora tau luwih saka iku, mula rega sing mudhun ora bisa ngunggahake bar utawa njupuk maneh tingkat sing wis sampeyan entuk."
+    
   },
   "postingAllowance": {
     
@@ -12633,7 +12613,6 @@
       "verifyTitle": "Mangga Riftn, kanggo servermu",
       "verifyBody": "auth.getToken() wong ngarani token kanggo appmu sing wong tulisi Riftn. Cekkeun ke servermu kanggo any JWT library. Alamat wallet user wong kanggo sub.",
       "copy": "Salin",
-      "copied": "Kopi",
       "submitBody": "Kamu udah lulus manifest. Cepet ngajogoh, appmu langsung live di link Riftn, ditandain \"Unreviewed\". Appmu bakal kelar di toko sesudah direview.",
       "submit": "Kanggo ngarani Riftn",
       "submitDone": "Kasih ngerti, aplikasimu udah jadi live di link Riftn-nya.",
@@ -13015,7 +12994,6 @@
     "0eb34f866630": "Protokol AT (jaringan Bluesky)",
     "0ef9806c5055": "Gagal mandheg ngetutake. Coba maneh.",
     "0f047e3971bf": "Browser mblokir puter maneh — pencet puter maneh",
-    "0f175a807a6f": "ID klien Web3Auth durung dikonfigurasi",
     "0f7bb833f7ae": "Ora bisa ngrekam swaramu",
     "0f95141495c2": "Gagal mbukak kunci dompet",
     "0fa895900e3b": "Tembok mlengkung sing isine grafik lilin langsung lan panel pasar ing saubengé lantai dagang sing peteng ing Chartopia",
@@ -13887,7 +13865,6 @@
     "9523d9fbe79b": "Kemarin",
     "9564f9fff0cc": "nggaksa message",
     "9596e412512f": "Langsung masuk",
-    "95d655080861": "Browser ini cuma ngaksa WebGL 1. Game butuh WebGL 2. Biasanya bisa diatasi ngupdate browser atau driver grafis.",
     "95db6862cfec": "Transaksi udah dikirim tapi belom dikonfirmasi. Cek dompetmu sebelum coba lagi.",
     "960f33ba4751": "Transaksi tip dibatalkan. Tidak ada tip yang dikirim.",
     "961136f9207a": "Tidak ada jawab",
@@ -15417,7 +15394,6 @@
     "dfa2817fb222": "Opsi Lanjutan",
     "1f218e788605": "Gambar Referensi",
     "30fd40fd22fd": "End Frame",
-    "2cc3e03f4453": "AI ngelanturakean antuk start & end",
     "67763f91d586": "End frame",
     "44d3ad658904": "Audio Input",
     "5152ac7a5f5b": "Lip-sync / music-reactive (sampun 3)",
@@ -15512,7 +15488,6 @@
     "7b4429f32dd9": "Ora ana streaming, sewa, utawa ingkang kersa ing nagara iki. Coba nagara liyané — hak-haké béda-béda ing wewengkon.",
     "cf3ad1573bd1": "Sawise nanging wong éditor",
     "8ffc61077997": "Siji video editor inggih ingkang bisa dipasang ing browser lan dipunbantu déning WebCodecs ingkang kapacak ing Riftn.",
-    "0d6178e3c2cf": "Wonten ingkang ngandhut timeline multi, pratayang langsung, transisi, efek per-klip lan suara, lan eksport MP4 / WebM langsung ing browser.",
     "5abca84ba535": "Sajeroning arsitektur editor",
     "6879405851e7": "Kanggo MIT. Semua rendering, muxing, dan kode UI kanggo implementasi kanggo sendiri.",
     "dd898475ebd0": " Karya-karya awan",
@@ -15920,8 +15895,6 @@
     "002c7c68468b": "langsung",
     "62f2ccfffcc5": "Sekunder",
     "bd9d153c3d65": "Sekedhik ènggal",
-    "f53b52ad6d21": "Kanggo aplikasi.",
-    "ae16d3d53b5c": "Situs Editor",
     "1ed61b786730": "Saben link undanganmu",
     "fc036ea0e9f0": "Pranala menyang kaca tartamtu",
     "12a7c0529934": "/docs/getting-started",
@@ -16247,7 +16220,6 @@
     "1845043a09b8": "Nulis ngenani Riftn utawa wong munggah sumber, kutipan utawa wawancara? Kita seneng nggih bantu.",
     "44635127331a": "Ngubengi tim",
     "5491b0ff70a2": "Sumber Daya Merek",
-    "c44e2f745b9a": "situs.web.lanjuwur.com",
     "d31dc978d07c": "Sikat",
     "3a78695388b3": "Ngarep",
     "ab827e3fe17d": "Ana sing salah",
@@ -17647,7 +17619,6 @@
     "be7577fd22a9": "Lebokake judhul acara, karo lokasi nganti 200 karakter lan cathetan nganti 500 karakter",
     "7dabfacd8273": "Busak karakter kontrol saka rincian acara",
     "d839a1241abd": "Kasunyatané wanci UTC 2023-03-09T14:30:00Z.",
-    "751d1192c7e6": "2024-02-14 14:30:00",
     "1f00ac137bbc": "Wonten ing endi wusé wanci pungkasan kudu ing pungkasan wanci pisanan",
     "58962f2b802f": "Kiwisana wanci acara iku wus kudu luwih saka wanci awali acara.",
     "12b23d3dcb3b": "Pilih acara sing rampung sadurunge tanggal 31 Desember 9999",
@@ -17921,7 +17892,6 @@
     "1ff76c54d10c": "Sumber diubah",
     "b7a218edc80a": "Gunakake observasi angka ing sangisore siji triliun. Lewati baris header yen perlu",
     "84f46f13c324": "Kasus iki wujud saka 50 observasi sing wis diadakan ing taun 2022.",
-    "7d029f5d4dba": "0.5",
     "9344a49b2b83": "File ora didhukung: {{name}}",
     "d77ed09d4007": "{{name}} luwih gedhé (max 500 MB)",
     "f6b9549bd36a": "Sinkronisasi awan gagal kanggo {{name}}. Disimpen sacara lokal ing piranti iki.",
@@ -18260,7 +18230,6 @@
     "49c11e509b8b": "Pilih lapisan vektor ingkang sederhana supaya SVG iki tetep ing 2 MB",
     "b419f000b796": "Pilih simbol library, warna 6 digit lan bobot garis saking 1 nganti 40",
     "63adccf7113f": "Waktu frame video ora valid",
-    "92ac7691a5d0": "Rangkaian video ora valid kanggo penghapusan latar",
     "01e570b1992f": "Rangkaian video terlalu pendek kanggo penghapusan latar",
     "90f8df8b72b1": "Potong klip iki dadi 600 detik sumber sadurungé penghapusan latar",
     "9d06a5614401": "Frame penghapusan latar ora ana kanggo rangkaian iki. Restorasi latar utawa hapus latar manèh sadurungé eksport.",
@@ -18748,7 +18717,6 @@
     "desc": "Gunakake Riftn saka ChatGPT, Claude, Cursor utawa aplikasi MCP apa wae. Jelajahi tanpa akun, utawa mlebu supaya asistenmu bisa ngirim, mangsuli lan nggawe kanggo sampeyan.",
     "urlLabel": "URL server MCP",
     "copy": "Salin",
-    "copied": "Salin",
     "copiedToast": "URL MCP wis disalin",
     "copyFailed": "Gagal nyalin",
     "urlNote": "Tempel iki ing aplikasi AI-mu. Iki dudu kaca web, dadi yen dibukak ing browser bakal mbalekake sampeyan mrene.",

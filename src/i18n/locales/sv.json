@@ -461,7 +461,6 @@
     "faq": {
       "a2": "Nej. Fortsätt strömma där din publik är idag och bygg på Riftn tillsammans med den. Korsinlägg från Riftn-kompositören så att varje plattform du redan använder pekar tillbaka till den publik du äger.",
       "a3": "Ja. Välj OBS när du går live och Riftn ger dig en permanent strömningsnyckel för OBS, Streamlabs eller någon RTMP-kodare. Du kan också gå live direkt från din telefon, din webbläsare eller ett inspelningskort.",
-      "a5": "Öppna affiliate-sidan för att få din länk. Alla som går med genom det tillskrivs dig, och du tjänar 20% av deras aktivitet plus 5% återkommande från de personer de bjuder in, betalda i Riftn-tokens.",
       "q2": "Måste jag sluta strömma på TikTok eller Twitch?",
       "q3": "Kan jag streama med OBS?",
       "q5": "Hur fungerar min inbjudningslänk?"
@@ -480,7 +479,6 @@
     },
     "reasons": {
       "body2": "Dina följare är inte en rad i någon annans databas. Strömmar och uppladdningar kan präglas på kedjan till din plånbok, flödet är kronologiskt och koden är öppen källkod, så ingen skriver tyst om reglerna.",
-      "body3": "Din inbjudningslänk betalar dig 20% av aktiviteten för alla som går med via den, plus 5% återkommande från de personer som de fortsätter att bjuda in, betalda i Riftn-tokens.",
       "body4": "Var värd för live-ljudscener för frågor, samarbeten och bevakningsfester. Meddela ett i förväg med ett kort som din publik kan dela och lyssna på inspelade kort.",
       "body5": "Anslut dina andra konton en gång och publicera på X, Instagram, YouTube, TikTok, Farcaster och ytterligare åtta plattformar från Riftn-kompositören. Behåll TikTok som din sökmotor medan du bygger en publik du äger.",
       "body6": "Importera en hel YouTube-kanal, eller en TikTok-, Vimeo- eller SoundCloud-profil, i en batch. Det exakta priset visas i Riftn-tokens innan du betalar.",
@@ -1018,7 +1016,6 @@
       "flat": "Platt"
     },
     "arrivalLook": {
-      "title": "Efter inloggning",
       "desc": "Det som spelas medan ditt konto laddas, innan din bild landar på sidan. På den här enheten.",
       "trace": "Spår",
       "tune": "Ställ in",
@@ -2012,7 +2009,6 @@
     "refundAddressHint": "Om bytet inte kan slutföras skickas din {{symbol}} tillbaka hit.",
     "sendFromWallet": "Skicka {{amount}} {{symbol}} från min plånbok",
     "walletSendSubmitted": "Skickat. Din ETH når Base inom några minuter.",
-    "earningsComparisonNote": "Konkurrentsiffror är uppskattningar från publicerade branschintervall, inte uppmätta utbetalningar — verklig RPM varierar kraftigt beroende på nisch, publikland och tittartid, så redigera varje kurs för att matcha vad du faktiskt tjänar. Riftn-siffran är din verkliga dricksinkomst omvandlad till det aktuella tokenpriset och exkluderar prenumerationer, PPV och butiksförsäljning. Visningar summeras från dina 100 senaste inlägg.",
     "txGeneric": "{{type}} — {{amount}} tokens",
     "txAiPromptSpent": "Tillbringade {{amount}} tokens på AI-prompt",
     "txReceivedFrom": "Mottog {{amount}} tokens från {{from}}",
@@ -2263,7 +2259,6 @@
   },
   "leaderboard": {
     "title": "Topplista",
-    "subtitle": "Uppdateras automatiskt var 5:e minut",
     "holdings": "Innehav",
     "spent": "Spenderat",
     "earned": "Tjänat",
@@ -2877,7 +2872,6 @@
       "examples": "Publicera ett inlägg per dag om: oberoende musik\nStil: nyfiken, koncis och samtalsmässig\nGilla upp till 2 nya inlägg per dag om: musik, livespelningar, vinyl",
       "preparing": "Förbered uppgift…",
       "run": "Kör prompt",
-      "limits": "Ett dagligt inlägg och upp till 3 relevanta gilla-markeringar per uppgift. Alla agenter delar ett 20-minuters inläggslucka. Foton använder kontrollerade bildtexter; videor behöver en omslagsbild. Inläggen stannar under 500 tecken. Ingen gas om inte prägling; skrivning kan använda krediter.",
       "createFirst": "Skapa en agent nedan för att ge den en uppgift.",
       "list": "Uppgifter",
       "refresh": "Uppdatera",
@@ -2913,7 +2907,6 @@
         "author": "Författare (valfritt)",
         "category": "Kategori (valfritt)",
         "authorPlaceholder": "@användarnamn eller värdehandväska",
-        "categoryPlaceholder": "Exakt kategori namn",
         "filterHelp": "Lämna filter tomma för alla inlägg.",
         "mode": "Uppgiftstyp",
         "write": "Skriv instruktioner",
@@ -3904,7 +3897,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Länka en token från gruppens sidhuvud (redigera, sedan Ticker) så visas varje köp i den här chatten.",
-      "unsupported": "${{symbol}} finns på en kedja eller pooltyp som köpbotten inte bevakar än. Stöds: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism och Avalanche (pooler i Uniswap v2/v3-stil).",
       "enabled": "Publicera köpaviseringar",
       "minUsd": "Minsta köp att publicera"
     },
@@ -5736,7 +5728,6 @@
       }
     },
     "avatarTitle": "Talande porträtt",
-    "avatarRequirements": "Kvadratiskt PNG-porträtt, 512–2048 pixlar, upp till 5 MB. Mono 24 kHz 16-bitars PCM WAV, 5–30 sekunder. Den sista bråkdelen av en sekund fylls ut med tystnad.",
     "avatarPortrait": "Välj porträtt-PNG",
     "avatarAudio": "Välj tal-WAV",
     "avatarPermission": "Jag har tillstånd att animera det här porträttet och använda det här ljudet.",
@@ -5758,7 +5749,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Bifoga ett källklipp att förlänga.",
     "extensionSeconds": "+{{seconds}} s nytt material",
-    "extensionHelp": "Returnerar ditt källklipp med ungefär fyra nya sekunder. Utdata skalas upp till 720p i 24 fps. Nytt ljud genereras för förlängningen.",
     "extensionForward": "Lägg till ungefär fyra sekunder efter ditt källklipp",
     "extensionBackward": "Lägg till ungefär fyra sekunder före ditt källklipp",
     "expandDescription": "Generera nya bildkanter. Valfri engelsk prompt; en källbild.",
@@ -5773,7 +5763,6 @@
       "progress": "{{completed}} av {{total}} kunskapstest godkända",
       "check": "Kontrollera svar",
       "correct": "Kunskapstestet godkänt",
-      "retry": "Försök igen. Gå igenom lektionen ovan.",
       "exerciseTitle": "Praktisk övning",
       "exerciseHint": "Öppna ett redigerbart exempel i din egen studioarbetsyta. Att öppna ett utkast är gratis; generering kräver din granskning och en egen offert. Redigera exemplet innan du genererar.",
       "openExercise": "Öppna övningsutkast",
@@ -6393,7 +6382,6 @@
     "copy": "Kopiera",
     "speaker": "Talare",
     "readyToDownload": "Redo att ladda ned",
-    "noPreviewForFormat": "Det här formatet förhandsgranskas inte i webbläsaren. Ladda ned det och öppna det i ditt 3D-verktyg — eller generera som GLB nästa gång för att förhandsgranska det här.",
     "threeDModel": "3D-modell",
     "aspectGeneration": "{{aspect}} generering",
     "reconstructedFromImage": "Rekonstruerad från en referensbild.",
@@ -7990,7 +7978,6 @@
     "publishing": "Publicerar…",
     "youAreGoingLive": "Du är live",
     "streamIsReady": "Livestreamen är klar",
-    "web3AuthSlow": "Web3Auth-tjänsten är för närvarande långsam eller timeout. Kontrollera din internetanslutning eller försök uppdatera.",
     "signingFailed": "Blockchain-signering misslyckades. Kontrollera din plånbok eller uppdatera sidan.",
     "createStreamFailed": "Det gick inte att skapa stream",
     "copied": "Kopierat till urklipp",
@@ -8298,7 +8285,6 @@
     "signInForAudioLibrary": "Logga in för att öppna ditt privata bibliotek med sparat ljud.",
     "audioLibraryFailed": "Ditt sparade ljud kunde inte laddas. Försök igen.",
     "audioSavePending": "Ljudet är klart, men sparandet i ditt privata bibliotek väntar. Återuppta för att hämta det.",
-    "confirmInterruptedRetry": "Försök igen med den avbrutna ljud- eller assistentuppgiften. Det tidigare utfallet är okänt och ett nytt försök kan upprepa körningsarbete. Den befintliga betalningen och betalda jobb-ID:n återanvänds.",
     "disconnect": "Koppla från",
     "resumeRun": "Återuppta sparad körning",
     "recoveryHint": "Jobb- och betalningsreferenser sparas på den här enheten. Återuppta avbrutet arbete innan du startar en ny körning.",
@@ -8995,7 +8981,6 @@
       "magicRing": "En ring landar i mitten och klingar ut i gnistor.",
       "spartans": "En sköldmur marscherar över strömmen.",
       "party": "Konfetti flyger och en discokula faller ner.",
-      "gold10": "Skärmen blir guld och mynt regnar ner i 10 sekunder.",
       "ultimate": "Varje firande på en gång – guld, konfetti, mynt och en trofé."
     },
     "ttsLabel": "Säg något högt",
@@ -9455,7 +9440,6 @@
       "diffusion": "Diffusion",
       "saving": "Förbereder bildruta…",
       "useFrame": "Använd renderad bildruta som tagningsreferens",
-      "frameHint": "Skapar en PNG på 320 × 180 och lägger till den i den här tagningens referenser. Granska referensgränsen och modellens offert innan du genererar.",
       "frameName": "Bildruta från scen"
     },
     "film": {
@@ -9527,7 +9511,6 @@
       "rangeHint": "Varje fil lägger till en 2,2-sekunders Riftn-ändelse.",
       "exportingClips": "Exporterar klipp {{current}} av {{total}}",
       "archiveTooLarge": "Nedladdningen överstiger 512 MiB. Exportera färre klipp eller välj en lägre upplösning.",
-      "gifHint": "Loopande animering utan ljud. Upp till 60 sekunder, 640 pixlar och 15 fps. Inkluderar din logotyp som slutar.",
       "gifTooLong": "Trimma tidslinjen till 60 sekunder eller mindre, eller välj MP4 eller WebM.",
       "title": "Ladda ner",
       "stillDescription": "Spara den aktuella bildrutan som en bild.",
@@ -10381,7 +10364,6 @@
       "compact": "Kompakta siffror",
       "currency": "Valuta",
       "dataOrder": "Kategoriorder",
-      "dateAxisHint": "Använd ISO-datum (2026-01-31) eller UTC-tidsstämplar (2026-01-31T14:30Z) i den första datakolumnen. Positioner återspeglar förfluten tid, inklusive luckor. Datum och tidsetiketter använder UTC på varje enhet. Gränser förlänger skalan samtidigt som alla data är synliga.",
       "dateFormat": "Datumetikettformat",
       "dateLocale": "Lokalt datum",
       "decimals": "Decimaler",
@@ -11158,7 +11140,6 @@
     "selectionShadows": {
       "apply": "Tillämpa skugga",
       "colour": "Skuggfärg",
-      "hint": "Tillämpar på det valda framgrundsartefakten i en redigering. Blurrar och offset använder redigerarens 1080p referensskala.",
       "mixed": "Valda lager har olika skuggor.",
       "remove": "Ta bort skuggor",
       "title": "Skuggor för urval ({{count}})"
@@ -11428,8 +11409,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Beskriv 3D-objektet du vill ha",
-      "queued": "Bygger ditt 3D-objekt. Det hamnar under fliken Genereringar.",
-      "note": "3D-objekt kommer in i Media som ett kort roterande klipp med genomskinlig bakgrund."
+      "queued": "Bygger ditt 3D-objekt. Det hamnar under fliken Genereringar."
     },
     "voiceClone": {
       "pickerLabel": "Klona din röst",
@@ -11826,7 +11806,7 @@
     "claudeFaqAccount": "Nej. Att läsa offentligt innehåll fungerar utan konto. Du behöver bara ett Riftn-konto för att posta, ge dricks eller hålla Riftn-tokens."
   },
   "badgeLadder": {
-    "intro": "Varje nivå kostar ett fast belopp i dollar. Tokenantalet bredvid är vad det kostar till referenspriset $0.001 — appen begär det antalet skalat till det aktuella priset, och aldrig mer än så, så ett fallande pris kan inte höja ribban eller ta tillbaka en nivå du redan har tjänat."
+    
   },
   "postingAllowance": {
     
@@ -13075,7 +13055,6 @@
     "0eb34f866630": "AT-protokoll (Bluesky-nätverket)",
     "0ef9806c5055": "Det gick inte att sluta följa. Försök igen.",
     "0f047e3971bf": "Webbläsaren blockerade uppspelning — tryck på play igen",
-    "0f175a807a6f": "Web3Auth-klient-ID inte konfigurerat",
     "0f7bb833f7ae": "Det gick inte att registrera din röst",
     "0f95141495c2": "Det gick inte att låsa upp portföljen",
     "0fa895900e3b": "En böjd vägg av levande ljusdiagram och marknadspaneler runt ett mörkt handelsgolv i Chartopia",
@@ -13958,7 +13937,6 @@
     "9523d9fbe79b": "igår",
     "9564f9fff0cc": "raderade ett meddelande från",
     "9596e412512f": "Gå in",
-    "95d655080861": "Denna webbläsare rapporterar WebGL 1 endast. Spelet kräver WebGL 2. Uppdatering av webbläsaren eller grafikdrivrutin ofta löser det.",
     "95db6862cfec": "Transaktionen skickades men har inte bekräftats än. Kontrollera din värdehanterare innan du försöker igen.",
     "960f33ba4751": "Tipptransaktionen återkallades. Inga pengar skickades.",
     "961136f9207a": "Inga svar",
@@ -14419,7 +14397,6 @@
     "de1ad7135e96": "Ditt inloggningssession har gått ut. Logga in igen.",
     "de43cabb212f": "Strömmande",
     "de4ab7c90a0a": "Misslyckades med att ladda upp biometriska lås",
-    "de690b83607b": "Multitrack-studio på /redigerare",
     "de88c121a82a": "Premium",
     "de9e2132fd4d": "Denna värdebricka sparades av en nyare version av Riftn. Ladda om och prova igen.",
     "dea7dbdf2bed": "Användande av färdighet: {{value1}}",
@@ -15503,7 +15480,6 @@
     "dfa2817fb222": "Avancerade alternativ",
     "1f218e788605": "Referensbilder",
     "30fd40fd22fd": "Slutram",
-    "2cc3e03f4453": "AI interpolerar mellan start & slut",
     "67763f91d586": "Slutram",
     "44d3ad658904": "Ljudinmatning",
     "5152ac7a5f5b": "Lip-sync / musikreaktiv (upp till 3)",
@@ -15599,7 +15575,6 @@
     "7b4429f32dd9": "Inga streaming, leasing eller försäljning i detta land ännu. Försök i ett annat land — rättigheter skiljer sig åt beroende på territorium.",
     "cf3ad1573bd1": "Om redaktören",
     "8ffc61077997": "En in-browser, WebCodecs-drivna videoredigerare byggd in i Riftn.",
-    "0d6178e3c2cf": "Multi-spårstidslinje, liveförhandsvisning, övergångar, per-klippeeffekter och ljud, och direkt MP4 / WebM-export — allt klient-sidigt. Inget lämnar din webbläsare förrän du publicerar.",
     "5abca84ba535": "Redigerararkitektur inspirerad av",
     "b751c9aea6a3": "OpenCut",
     "6879405851e7": "(MIT). All rendering, muxing och UI-kod är vår egen implementation.",
@@ -16010,10 +15985,8 @@
     "62f2ccfffcc5": "Sekundär",
     "bd9d153c3d65": "Totalt intjänade",
     "f53b52ad6d21": "/app",
-    "ae16d3d53b5c": "Redigerare",
     "1ed61b786730": "Din inbjudningslänk",
     "fc036ea0e9f0": "Länk till en specifik sida",
-    "12a7c0529934": "/docs/komma igång",
     "9b44fb81d89e": "Målsida",
     "085cd98e8e2e": " Kopiera länk",
     "5887fc189c1b": " Dina affiliates",
@@ -18372,7 +18345,6 @@
     "49c11e509b8b": "Välj färre vektorlager för att hålla SVG:n under två megabyte",
     "b419f000b796": "Välj en bibliotekssymbol, sex siffror lång färg och linjebredd från 1 till 40",
     "63adccf7113f": "Ogiltig videoframtidsinställning",
-    "92ac7691a5d0": "Ogiltig videoomfång för bakgrundsupptagning",
     "01e570b1992f": "Videoomfånget är för kort för bakgrundsupptagning",
     "90f8df8b72b1": "Klipp ned detta klipp till 600 sekunder innan du tar bort bakgrunden",
     "9d06a5614401": "Bakgrundsupptagningsramen saknas för detta område. Återställ bakgrunden eller ta bort den igen innan du exporterar.",

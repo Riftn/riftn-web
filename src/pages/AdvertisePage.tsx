@@ -2,6 +2,7 @@ import { OutArrow } from '@/components/ui/out-arrow';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { SEOHead } from '@/components/SEOHead';
+import { shortDay } from '@/lib/short-date';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUserStats } from '@/hooks/use-user-stats';
 import { AD_CPM_USD } from '@/lib/ads/povr';
@@ -24,7 +25,7 @@ function AudienceStats() {
     <div className="ap-row"><h2>Who’s on Riftn?</h2><a href="/stats">Platform stats <OutArrow /></a></div>
     {ready && <dl>{metrics.map(([label, count]) =>
       <div key={label}><dt>{label}</dt><dd>{formatCount(count)}</dd></div>)}</dl>}
-    {ready && <small>{new Date(data.fetchedAt).toLocaleDateString()} · Distinct accounts with recorded activity. Ad eligibility varies.</small>}
+    {ready && <small>{shortDay(data.fetchedAt)} · Distinct accounts with recorded activity. Ad eligibility varies.</small>}
     {isError || (data && !ready) ? <button onClick={() => void refetch()}>Activity unavailable · Retry</button>
       : !ready && <dl aria-hidden>{[0, 1, 2].map(i => <div key={i}>
         <dt><span className="theme-skeleton inline-block h-3 w-16 rounded" /></dt>

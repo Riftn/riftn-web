@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import { clockTime } from '@/lib/day-time';
 import { useParams, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { DhbCoin } from '@/components/app/DhbAmount';
@@ -134,7 +135,7 @@ export default function LaunchpadCoinPage() {
                     <span className={trade.side === 'buy' ? 'text-white' : 'text-white/60'}>{t(trade.side === 'buy' ? 'launchpad.sideBuy' : 'launchpad.sideSell')}</span>
                     <span className="truncate text-white/70"><PersonName address={trade.trader_address} /></span>
                     <span className="text-white tabular-nums text-right">{Number(trade.dhb_in).toFixed(2)} <DhbCoin /></span>
-                    <span className="text-white/50 tabular-nums text-right">{new Date(trade.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</span>
+                    <span className="text-white/50 tabular-nums text-right">{clockTime(trade.created_at)}</span>
                   </div>
                 ))}
               </div>

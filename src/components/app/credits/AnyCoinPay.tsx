@@ -2,6 +2,7 @@ import { StatusNote } from '@/components/app/StatusNote';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { clockTime } from '@/lib/day-time';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import qrcode from 'qrcode-generator';
 import { ArrowLeft, Check, Copy, Loader2, Search } from 'lucide-react';
@@ -246,7 +247,7 @@ export default function AnyCoinPay({
             {minutes
               ? t('anyCoin.timing', { defaultValue: 'Usually about {{minutes}} min after your payment confirms. You can close this; it still lands.', minutes })
               : t('anyCoin.timingUnknown', { defaultValue: 'Lands once your payment confirms. You can close this; it still lands.' })}{' '}
-            {t('anyCoin.deadline', { defaultValue: 'Open until {{time}}.', time: new Date(intent.expiresAt * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) })}
+            {t('anyCoin.deadline', { defaultValue: 'Open until {{time}}.', time: clockTime(intent.expiresAt * 1000) })}
           </p>
         )}
       </div>

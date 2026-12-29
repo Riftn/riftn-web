@@ -414,7 +414,6 @@
     "faq": {
       "a2": "No. Continue to stream where your audience dey today and build for Riftn join am. Cross-post from di Riftn composer so dat every platform wey you dey use go point back to di audience wey be your own.",
       "a3": "Yes. Pick OBS when you wan go live and Riftn go give you permanent stream key for OBS, Streamlabs or any RTMP encoder. You fit also go live straight from your phone, your browser or capture card.",
-      "a5": "Open di affiliate page make you get your link. Anybody wey join through am na your own, and you go collect 20% of wetin dem do plus 5% every time from di people wey dem invite, dem go pay you for Riftn tokens.",
       "q2": "You no dey need stop stream for TikTok or Twitch. But make sure say you follow di rules wey dem dey apply for each platform.",
       "q3": "You fit go stream with OBS.",
       "q5": "How my invite link dey work?"
@@ -433,7 +432,6 @@
     },
     "reasons": {
       "body2": "Your followers no be one line for another person database. Streams and uploads fit dey minted on-chain enter your wallet, di feed dey arrange by time, and di code na open source, so nobody fit quietly change di rules.",
-      "body3": "Your invite link pay you 20% of di activity of every person wey join through am, plus 5% recurring from di people dem go invite, pay for Riftn tokens.",
       "body4": "Host live audio Stages for questions, collabs and watch parties. Announce one before time with card wey your audience fit share, and listen back to di ones wey dem don record.",
       "body5": "Connect your other accounts one time and post for X, Instagram, YouTube, TikTok, Farcaster and eight more platforms from di Riftn composer. Make TikTok still be where people dey find you while you dey build audience wey be your own.",
       "body6": "Import whole YouTube channel, TikTok, Vimeo or SoundCloud profile, all at once. Price show for you in Riftn token before you pay.",
@@ -1934,7 +1932,6 @@
     "refundAddressHint": "If the swap no fit complete, dem go send your {{symbol}} back here.",
     "sendFromWallet": "Send {{amount}} {{symbol}} from my wallet",
     "walletSendSubmitted": "E don go. Your ETH go land for Base in few minutes.",
-    "earningsComparisonNote": "Di competitor figures na estimates from industry ranges wey dem publish, no be payouts wey we measure — real RPM dey change well well based on niche, di country of di audience and watch time, so edit each rate make e match wetin you dey really earn. Di Riftn figure na your real tip income wey we convert with di live token price, and e no include subscriptions, PPV and store sales. We add di views from your latest 100 posts.",
     "txGeneric": "{{type}} — {{amount}} tokens",
     "txAiPromptSpent": "You spend {{amount}} tokens for AI prompt",
     "txReceivedFrom": "You receive {{amount}} tokens from {{from}}",
@@ -2183,7 +2180,6 @@
   },
   "leaderboard": {
     "title": "Leaderboard",
-    "subtitle": "E dey auto-update every 5 minutes",
     "holdings": "Holdings",
     "spent": "Spent",
     "earned": "Income",
@@ -2787,7 +2783,6 @@
       "examples": "Post one time every day about: independent music\nStyle: curious, short and e dey yarn like friend\nLike up to 2 new posts every day about: music, live shows, vinyl",
       "preparing": "Wen dey prepare task.",
       "run": "Run",
-      "limits": "One post every day and up to 3 likes wey make sense for each task. All agents dey share one 20-minute gap between posts. Photos dey use captions wey don check; videos need cover image. Posts no go pass 500 characters. No gas unless you dey mint; writing fit use credits.",
       "createFirst": "Create agent for down here make you fit give am work.",
       "list": "Tasks",
       "refresh": "Refresh",
@@ -2823,7 +2818,6 @@
         "author": "Author (optional)",
         "category": "Category (optional)",
         "authorPlaceholder": "@username or wallet",
-        "categoryPlaceholder": "Exact category name",
         "filterHelp": "Leave di filters empty for all posts.",
         "mode": "Task type",
         "write": "Write instructions",
@@ -3807,8 +3801,7 @@
       "failed": "We never fit confirm your payment. If tokens don comot your wallet, tap Join again after one minute."
     },
     "buyBot": {
-      "noToken": "Link token from the group header (edit, then Ticker) and every buy go show for this chat.",
-      "unsupported": "${{symbol}} dey chain or pool type wey buy bot never dey watch. Wetin e support: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism and Avalanche (Uniswap v2/v3-style pools)."
+      "noToken": "Link token from the group header (edit, then Ticker) and every buy go show for this chat."
     },
     "automod": {
       "saved": "E don save",
@@ -5599,7 +5592,6 @@
       }
     },
     "avatarTitle": "Talking portrait",
-    "avatarRequirements": "Square PNG portrait, 512–2048 pixels, up to 5 MB. Mono 24 kHz 16-bit PCM WAV, 5–30 seconds. Dem go pad the last small part of the second with silence.",
     "avatarPortrait": "Choose portrait PNG",
     "avatarAudio": "Choose speech WAV",
     "avatarPermission": "I get permission to animate dis portrait and use dis audio.",
@@ -5621,7 +5613,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Attach one source clip to extend.",
     "extensionSeconds": "+{{seconds}}s new footage",
-    "extensionHelp": "E go return your source clip with about four new seconds. Output go resize up to 720p for 24 fps. Dem go generate new audio for the extension.",
     "extensionForward": "Add about four seconds after your source clip",
     "extensionBackward": "Add about four seconds before your source clip",
     "expandDescription": "Generate new image borders. English prompt no compulsory; one source image.",
@@ -5636,7 +5627,6 @@
       "progress": "{{completed}} of {{total}} knowledge checks don pass",
       "check": "Check answer",
       "correct": "Knowledge check don pass",
-      "retry": "Try again. Read the lesson for up again.",
       "exerciseTitle": "Practical exercise",
       "exerciseHint": "Open example wey you fit edit for your own studio workspace. To open draft na free; generation need your review and im own quote. Edit the example before you generate.",
       "openExercise": "Open exercise draft",
@@ -6254,7 +6244,6 @@
     "copy": "Copy",
     "speaker": "Speaker",
     "readyToDownload": "Ready to download",
-    "noPreviewForFormat": "Dis format no dey show in browser. Download for you and open in 3D tool of you — or next time, generate as GLB so you can see it here.",
     "threeDModel": "3D model",
     "aspectGeneration": "{{aspect}} generation",
     "reconstructedFromImage": "We rebuild am from reference image.",
@@ -7839,7 +7828,6 @@
     "publishing": "E dey publish…",
     "youAreGoingLive": "You dey go live",
     "streamIsReady": "Live stream don ready",
-    "web3AuthSlow": "Web3Auth service dey slow or dey time out now. Abeg check your internet or try refresh.",
     "signingFailed": "Blockchain signing no work. Abeg check your wallet or refresh the page.",
     "createStreamFailed": "We no fit create stream",
     "copied": "E don copy to clipboard",
@@ -8144,7 +8132,6 @@
     "signInForAudioLibrary": "Sign in make you open your private saved audio library.",
     "audioLibraryFailed": "Your saved audio no gree load. Try again.",
     "audioSavePending": "The audio don ready, but im private library save still dey pending. Resume make you collect am.",
-    "confirmInterruptedRetry": "Try again the audio or assistant task wey stop for middle. We no know wetin happen before and to try again fit repeat runtime work. We go reuse the payment and paid job IDs wey dey already.",
     "disconnect": "Disconnect",
     "resumeRun": "Resume saved run",
     "recoveryHint": "Job and payment references don save for this device. Resume work wey stop before you start another run.",
@@ -8835,7 +8822,6 @@
       "magicRing": "One ring go land for the middle and scatter sparkles.",
       "spartans": "One wall of shields go march cross the stream.",
       "party": "Confetti go fly and disco ball go drop enter.",
-      "gold10": "Screen turn gold and coin dey fall like rain for 10 seconds.",
       "ultimate": "Every celebration at once — gold, confetti, coins and trophy."
     },
     "ttsLabel": "Talk something loud",
@@ -9272,7 +9258,6 @@
       "diffusion": "Diffusion",
       "saving": "E dey prepare frame…",
       "useFrame": "Use rendered frame as shot reference",
-      "frameHint": "E go create 320 × 180 PNG and add am to this shot references. Check the reference limit and model quote before you generate.",
       "frameName": "Scene stage frame"
     },
     "film": {
@@ -9344,7 +9329,6 @@
       "rangeHint": "E add 2.2-second Riftn ending to each file.",
       "exportingClips": "Dey export clip {{current}} out of {{total}}",
       "archiveTooLarge": "Di download pass 512 MiB. Export fewer clips or choose lower resolution.",
-      "gifHint": "Looping animation wey no get sound. Reach up to 60 seconds, 640 pixels and 15 fps. E include your logo for di end.",
       "gifTooLong": "Cut di timeline make e no pass 60 seconds, or choose MP4 or WebM.",
       "title": "Download",
       "stillDescription": "Save di frame wey dey now as picture.",
@@ -10188,7 +10172,6 @@
       "compact": "Short number",
       "currency": "Currency",
       "dataOrder": "How category dey arrange",
-      "dateAxisHint": "Use ISO dates (2026-01-31) or UTC timestamps (2026-01-31T14:30Z) for the first column. Naija time (including breaks) dey show for each position. All device use UTC for date and time label. Bounds dey stretch scale but keep all data visible.",
       "dateFormat": "How date label go look",
       "dateLocale": "Date language and area",
       "decimals": "How many decimal",
@@ -10238,7 +10221,6 @@
       "noTypes": "No chart type wey match",
       "numberLocale": "Country format for number",
       "numberSection": "How number go show",
-      "observationHint": "Na 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50.",
       "observations": "Observation dem wey be number",
       "orderBy": "Arrange category dem by",
       "orderHint": "Values for every series dey move with dia categories. Category colours for single series dey follow di same order.",
@@ -10565,9 +10547,7 @@
       "strength": "How strong filter be: {{value}}%"
     },
     "fonts": {
-      "replaceDesign": "Change one font for the whole design",
-      "source": "Font wey go replace am",
-      "target": "Font wey go replace am"
+      "replaceDesign": "Change one font for the whole design"
     },
     "frames": {
       "title": "Frame for photo"
@@ -10961,7 +10941,6 @@
     "selectionShadows": {
       "apply": "Put shadow",
       "colour": "Colour for shadow",
-      "hint": "Fit for selected front picture in one edit. Blur and move use editor’s 1080p standard size.",
       "mixed": "Wetin you dey select na layer wey shadow dem different.",
       "remove": "Comot shadow dem",
       "title": "Shadow for wetin you select ({{count}})"
@@ -11229,8 +11208,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Describe the 3D object wey you want",
-      "queued": "We dey build your 3D object. E go land for Generations tab.",
-      "note": "3D objects dey enter Media as short clip wey dey spin with see-through background."
+      "queued": "We dey build your 3D object. E go land for Generations tab."
     },
     "voiceClone": {
       "pickerLabel": "Clone your voice",
@@ -11627,7 +11605,7 @@
     "claudeFaqAccount": "No. You can read public content for free, no need for account. Only when you want to post, give tip or hold Riftn token, you need Riftn account."
   },
   "badgeLadder": {
-    "intro": "Each level cost a fixed dollar amount. The number wey dey write beside it be what dat cost at $0.001 price—app dey ask for dat number but dey adjust it to fit de current price, no go ask for more than dat. So, if price go fall, no go make dem increase de requirement or take back any level you already earn."
+    
   },
   "postingAllowance": {
     
@@ -12828,7 +12806,6 @@
     "0eb34f866630": "AT Protocol (the Bluesky network)",
     "0ef9806c5055": "Unfollow no work. Abeg try again.",
     "0f047e3971bf": "The browser block playback — press play again",
-    "0f175a807a6f": "Web3Auth client ID never set",
     "0f7bb833f7ae": "We no fit record your vote",
     "0f95141495c2": "Wallet no gree unlock",
     "0fa895900e3b": "One bend wall of live candle charts and market panels wey surround one dark trading floor for Chartopia",
@@ -13700,7 +13677,6 @@
     "9523d9fbe79b": "yesterday",
     "9564f9fff0cc": "delete message from",
     "9596e412512f": "Walk in",
-    "95d655080861": "Dis browser dey show WebGL 1 only. Game dey require WebGL 2. Update browser or graphics driver for fix.",
     "95db6862cfec": "Dem transaction go out but no confirm yet. Check your wallet before try again.",
     "960f33ba4751": "Tip transaction revert. No tip go.",
     "961136f9207a": "No response",
@@ -15215,7 +15191,6 @@
     "dfa2817fb222": "Advanced Options",
     "1f218e788605": "Reference Images",
     "30fd40fd22fd": "End Frame",
-    "2cc3e03f4453": "AI interpolates between start & end",
     "67763f91d586": "End frame",
     "44d3ad658904": "Audio Input",
     "5152ac7a5f5b": "Lip-sync / music-reactive (up to 3)",
@@ -15311,7 +15286,6 @@
     "7b4429f32dd9": "Wetin dey go streaming, renting or sell for sale for this country yet. Try another country — rights change from place to place.",
     "cf3ad1573bd1": "About the editor",
     "8ffc61077997": "In-browser video editor wey WebCodecs dey power, wey dey inside Riftn.",
-    "0d6178e3c2cf": "Multi-track timeline, live preview, transitions, effects and audio for each clip, and direct MP4 / WebM export — all for your side. Nothing go comot your browser until you post.",
     "5abca84ba535": "Editor architecture inspired by",
     "b751c9aea6a3": "OpenCut",
     "6879405851e7": "(MIT). All rendering, muxing and UI code na our own implementation.",
@@ -17427,7 +17401,6 @@
     "be7577fd22a9": "Put event title, with location wey no pass 200 characters and notes wey no pass 500 characters",
     "7dabfacd8273": "Remove control characters from di event details",
     "d839a1241abd": "Na so dem dey do.",
-    "751d1192c7e6": "Monday, 22nd May 2023, 14:30:00",
     "1f00ac137bbc": "Di last day must be on or after di first day",
     "58962f2b802f": "Di event end must dey after im start",
     "28addae444ca": "Calendar no dey show time wey calendar dey create.",
@@ -17678,7 +17651,6 @@
     "3a8cddad37d6": "Visual analysis unavailable",
     "1ff76c54d10c": "Source changed",
     "b7a218edc80a": "Use number observations inside one trillion. Skip header row if you need am",
-    "7d029f5d4dba": "1. 2 + 2 = 4",
     "9344a49b2b83": "Unsupported file: {{name}}",
     "d77ed09d4007": "{{name}} too big (max 500 MB).",
     "f6b9549bd36a": "Cloud sync fail for {{name}}. Keep am for dis device.",
@@ -17984,7 +17956,6 @@
     "49c11e509b8b": "Choose fewer vector layers so di SVG no pass two megabytes",
     "b419f000b796": "Choose library symbol, six-digit colour and line weight from 1 to 40",
     "63adccf7113f": "Invalid video frame time",
-    "92ac7691a5d0": "Video range for background removal no correct",
     "01e570b1992f": "Video range too short for background removal",
     "90f8df8b72b1": "Trim di clip make e reach 600 source seconds before you remove di background",
     "9d06a5614401": "Background-removal frames no dey for dis range. Restore di background or remove am again before you export.",

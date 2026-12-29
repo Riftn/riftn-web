@@ -2,6 +2,7 @@ import { StatusWord } from '@/components/app/StatusWord';
 import { StoreImport } from "./StoreImport";
 import { PrintShopEntry } from "./PrintShopDrawer";
 import { useTranslation as _useCopy } from 'react-i18next';
+import i18n from 'i18next';
 import { askConfirm } from '@/lib/ask';
 import { EntityCover } from '@/components/app/covers/EntityCover';
 import { tokenLabel } from '@/lib/token-label';
@@ -168,7 +169,7 @@ export function MyStoreTab({ createListingOpen = false, onCreateListingClose, cr
               <span>·</span>
               <span>{sellerOrders.reduce((sum: number, o: any) => sum + Number(o.amount || 0), 0).toLocaleString()} <DhbCoin /> {t('stores.earned')}</span>
               <span>·</span>
-              <span>{t('stores.since', { date: activeStore?.created_at ? new Date(activeStore.created_at).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : '—' })}</span>
+              <span>{t('stores.since', { date: activeStore?.created_at ? new Date(activeStore.created_at).toLocaleDateString(i18n.language || undefined, { month: 'short', year: 'numeric' }) : '—' })}</span>
             </p>
           </div>
           {activeStore && (

@@ -4,7 +4,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { AppState } from '@/components/app/AppState';
 import { BackToTop } from '@/components/app/BackToTop';
 import { initialOf } from '@/lib/person-name';
-import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, Bookmark, Check, ChevronDown, Folder, FolderPlus, MoreHorizontal, Pencil, Pin, PinOff, Trash2 } from 'lucide-react';
+import { ArrowLeft, ArrowUp, ArrowUpDown, Bookmark, Check, ChevronDown, Folder, FolderPlus, Menu, MoreHorizontal, Pencil, Pin, PinOff, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { SavedContextMenu, savedDropdownItems, type SavedMenuAction } from '@/components/app/chat/SavedMenu';
 import { formatCount } from '@/lib/format-count';
+import { useDragReorder } from '@/hooks/use-drag-reorder';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { SAVED_SORT_KEY, moveSavedChat, orderSavedChats, parseSavedSort, type SavedSort } from '@/lib/saved-sort';
 import { cn } from '@/lib/utils';
@@ -252,6 +253,11 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
     const from = items.find(item => groupId(item) === id && item.peer && item.message?.sender?.address?.toLowerCase() === item.peer.toLowerCase())?.message?.sender;
     return from ? buildAvatarUrl(from.address, from.avatarImageUrl) : undefined;
   };
+  /** Dragging the names into your own order: only the names show. */
+  const [placing, setPlacing] = useState(false);
+  const ordering = placing && sort.by === 'mine' && chatIds.length > 1;
+  const place = (next: string[]) => saveSort({ by: 'mine', order: [...next, ...sort.order.filter(id => !next.includes(id))] });
+  const { order: placed, draggingId, itemProps, handleProps, animateNextChange } = useDragReorder({ ids: chatIds, onCommit: place, handle: true, liftScale: 1.02 });
   const empty = !!list.data && !items.length && !pinned.length;
 
   return (
@@ -327,6 +333,7 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
             </section>
           )}
           {items.length > 1 && (
+            <div className="flex items-center justify-between">
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <button type="button" data-saved-sort className="my-1 flex min-h-10 items-center gap-2 self-start px-1 text-sm text-foreground">
@@ -334,15 +341,35 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" data-glass-menu>
-                {savedDropdownItems(SORTS.map(by => ({ key: by, icon: <Check className={cn('me-2 h-4 w-4', sort.by !== by && 'invisible')} />, label: sortNames[by], onSelect: () => saveSort({ ...sort, by }) })))}
+                {savedDropdownItems(SORTS.map(by => ({ key: by, icon: <Check className={cn('me-2 h-4 w-4', sort.by !== by && 'invisible')} />, label: sortNames[by], onSelect: () => { saveSort({ ...sort, by }); setPlacing(by === 'mine'); } })))}
               </DropdownMenuContent>
             </DropdownMenu>
+            {sort.by === 'mine' && chatIds.length > 1 && (
+              <button type="button" data-saved-reorder className="min-h-10 px-1 text-sm font-semibold text-foreground" onClick={() => setPlacing(!ordering)}>
+                {ordering ? t('common.done', { defaultValue: 'Done' }) : t('comments.threadParts.reorder', { defaultValue: 'Reorder' })}
+              </button>
+            )}
+            </div>
           )}
-          {sort.by === 'date' ? [...items].sort((a, b) => sentTime(b) - sentTime(a)).map(line) : chatIds.map((id, at) =>
+          {ordering ? placed.map(id => (
+            <div key={id} {...itemProps(id)} data-saved-place className={cn('flex min-h-[52px] items-center gap-2.5 rounded-lg border-b border-white/[0.1] px-1', draggingId === id && 'relative z-10 bg-white/[0.12]')}>
+              <GroupFace name={chatName(id)} photo={face(id)} icon={id === 'saved' ? <Bookmark className="h-4 w-4" /> : undefined} />
+              <span className="min-w-0 flex-1 truncate text-[16px] font-bold text-white">{chatName(id)}</span>
+              <span {...handleProps(id)} role="button" tabIndex={0} aria-label={`${t('profile.arrange.drag', 'Drag to move')}: ${chatName(id)}`}
+                className="grid h-11 w-11 shrink-0 cursor-grab place-items-center text-zinc-300 active:cursor-grabbing"
+                onKeyDown={(e) => {
+                  if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+                  e.preventDefault();
+                  animateNextChange();
+                  saveSort({ ...sort, order: moveSavedChat(chatIds, id, e.key === 'ArrowUp' ? -1 : 1, sort.order) });
+                }}>
+                <Menu className="h-5 w-5" aria-hidden />
+              </span>
+            </div>
+          )) : sort.by === 'date' ? [...items].sort((a, b) => sentTime(b) - sentTime(a)).map(line) : chatIds.map(id =>
             <section key={id} data-saved-chat className="mt-3">
               <GroupHead open={!closed.includes(id)} onToggle={() => toggleClosed(id)} count={items.filter(item => groupId(item) === id).length}
-                name={chatName(id)} photo={face(id)} icon={id === 'saved' ? <Bookmark className="h-4 w-4" /> : undefined}
-                onMove={sort.by === 'mine' && chatIds.length > 1 ? (step) => saveSort({ ...sort, order: moveSavedChat(chatIds, id, step, sort.order) }) : undefined} first={at === 0} last={at === chatIds.length - 1} />
+                name={chatName(id)} photo={face(id)} icon={id === 'saved' ? <Bookmark className="h-4 w-4" /> : undefined} />
               {!closed.includes(id) && items.filter(item => groupId(item) === id).map(line)}
             </section>)}
           {list.hasNextPage && <button type="button" className="px-3 py-2 text-left text-[14px] text-white" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>{t('common.loadMore', { defaultValue: 'Load more' })}</button>}
@@ -362,30 +389,27 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
 }
 
 /** Who a block of saved messages is from: photo, bold name, how many. Tap it to fold the block away. */
-function GroupHead({ name, count, open, onToggle, photo, icon, onMove, first, last }: {
+function GroupFace({ name, photo, icon }: { name: string; photo?: string; icon?: ReactNode }) {
+  return (
+    <Avatar className="h-7 w-7 shrink-0">
+      {photo && <AvatarImage src={photo} alt="" />}
+      <AvatarFallback className="bg-white/[0.1] text-[12px] font-semibold text-white">{icon ?? initialOf(name)}</AvatarFallback>
+    </Avatar>
+  );
+}
+
+function GroupHead({ name, count, open, onToggle, photo, icon }: {
   name: string; count: number; open: boolean; onToggle: () => void; photo?: string; icon?: ReactNode;
-  /** Only in your own order: one place up or down. */
-  onMove?: (step: -1 | 1) => void; first?: boolean; last?: boolean;
 }) {
-  const { t } = useTranslation();
   return (
     <h3 className="flex items-center border-b border-white/[0.1]">
       <button type="button" data-saved-group aria-expanded={open} onClick={onToggle}
         className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 px-1 py-1.5 text-start">
-        <Avatar className="h-7 w-7 shrink-0">
-          {photo && <AvatarImage src={photo} alt="" />}
-          <AvatarFallback className="bg-white/[0.1] text-[12px] font-semibold text-white">{icon ?? initialOf(name)}</AvatarFallback>
-        </Avatar>
+        <GroupFace name={name} photo={photo} icon={icon} />
         <span className="min-w-0 truncate text-[16px] font-bold text-white">{name}</span>
         <span className="text-[13px] text-zinc-400">{formatCount(count)}</span>
-        {!onMove && <ChevronDown className={cn('ms-auto h-[18px] w-[18px] shrink-0 text-zinc-400 transition-transform duration-200', !open && '-rotate-90 rtl:rotate-90')} />}
+        <ChevronDown className={cn('ms-auto h-[18px] w-[18px] shrink-0 text-zinc-400 transition-transform duration-200', !open && '-rotate-90 rtl:rotate-90')} />
       </button>
-      {onMove && (
-        <>
-          <button type="button" className={cn(ICON_BTN, 'disabled:opacity-30')} disabled={first} aria-label={`${t('savedFolders.moveUp', { defaultValue: 'Move up' })}: ${name}`} onClick={() => onMove(-1)}><ArrowUp className="h-[18px] w-[18px]" /></button>
-          <button type="button" className={cn(ICON_BTN, 'disabled:opacity-30')} disabled={last} aria-label={`${t('savedFolders.moveDown', { defaultValue: 'Move down' })}: ${name}`} onClick={() => onMove(1)}><ArrowDown className="h-[18px] w-[18px]" /></button>
-        </>
-      )}
     </h3>
   );
 }

@@ -462,7 +462,6 @@
     "faq": {
       "a2": "Xeyr. Auditoriyanızın olduğu yeri yayımlamağa davam edin və onunla yanaşı Riftn-da yaradın. Riftn bəstəkarı ilə əlaqə saxlayın ki, artıq istifadə etdiyiniz hər platforma sahib olduğunuz auditoriyanı geri qaytarsın.",
       "a3": "Bəli. Dərc etdikdə OBS seçin və Riftn sizə OBS, Streamlabs və ya hər hansı RTMP kodlayıcısı üçün daimi yayım açarı verir. Həmçinin telefonunuzdan, brauzerinizdən və ya ələ keçirmə kartınızdan birbaşa yayımlaya bilərsiniz.",
-      "a5": "Linkinizi əldə etmək üçün filial səhifəsini açın. Onun vasitəsilə qoşulan hər kəs sizə aid edilir və siz onun fəaliyyətinin 20% -ni, eləcə də dəvət etdikləri adamlardan təkrarlanan 5% -ni Riftn tokenlərində ödəyirsiniz.",
       "q2": "TikTok və ya Twitch-də yayımımı dayandırmalıyam?",
       "q3": "OBS ilə yayımlaya bilərəm?",
       "q5": "Dəvət linkim necə işləyir?"
@@ -481,7 +480,6 @@
     },
     "reasons": {
       "body2": "İzləyiciləriniz başqasının məlumat bazasında bir sıra deyil. Axınlar və yükləmələr zəncirvari şəkildə cüzdanınıza zərb edilə bilər, lent xronoloji, kod isə açıq mənbədir, buna görə də heç kəs qaydaları sakitcə yenidən yazmır.",
-      "body3": "Dəvət linkiniz sizə qoşulan hər kəsin fəaliyyətinin 20% -ni, eləcə də dəvət etməyə getdikləri insanların təkrarlanan 5% -ni Riftn tokenlərində ödəyir.",
       "body4": "Canlı səsə ev sahibliyi edin Suallar, kollablar və şənlikləri izləmək üçün mərhələlər. Auditoriyanızın paylaşa biləcəyi kartı əvvəlcədən elan edin və qeydə alınanları dinləyin.",
       "body5": "Bir dəfə digər hesablarınızı birləşdirin və Riftn bəstəkarından X, Instagram, YouTube, TikTok, Farcaster və daha səkkiz platformaya dərc edin. Sahib olduğunuz auditoriyanı yaradarkən TikTok-u kəşf mühərrikiniz kimi saxlayın.",
       "body6": "Bir topluda bütöv YouTube kanalını və ya TikTok, Vimeo və ya SoundCloud profilini idxal edin. Ödəniş etməzdən əvvəl dəqiq qiymət Riftn tokenlərində göstərilir.",
@@ -1993,7 +1991,6 @@
     "refundAddressHint": "Dəyişmə tamamlana bilmirsə, {{symbol}} nömrəniz burada geri göndərilir.",
     "sendFromWallet": "Pul kisəmdən {{amount}} {{symbol}} göndər",
     "walletSendSubmitted": "Göndərildi. ETH bir neçə dəqiqəyə Base-ə çatacaq.",
-    "earningsComparisonNote": "Rəqib rəqəmləri dərc edilmiş sənaye diapazonlarından təxminlərdir, ölçülmüş ödənişlər deyil — real RPM niş, auditoriya ölkəsi və izləmə vaxtına görə geniş dəyişir, ona görə də hər bir dərəcəni əslində qazandığınızı əks etdirmək üçün redaktə edin. Riftn rəqəmi canlı token qiymətinə çevrilmiş real hədiyyə gəlirinizdir və abunəlikləri, PPV və mağaza satışlarını istisna edir. Baxışlar ən son 100 postunuzdan toplanır.",
     "txGeneric": "{{type}} — {{amount}} token",
     "txAiPromptSpent": "AI sorğusu üçün {{amount}} token xərcləndi",
     "txReceivedFrom": "{{from}}-dan {{amount}} token alındı",
@@ -2243,7 +2240,6 @@
   },
   "leaderboard": {
     "title": "Lider Lövhəsi",
-    "subtitle": "Hər 5 dəqiqədə avtomatik yenilənir",
     "holdings": "Sahib olunan",
     "spent": "Xərclənmiş",
     "earned": "Qazanılmış",
@@ -2859,7 +2855,6 @@
       "examples": "Gündə bir dəfə paylaş, mövzu: müstəqil musiqi\nÜslub: maraqlanan, yığcam və səmimi söhbət tərzində\nGündə 2-yə qədər son paylaşımı bəyən, mövzu: musiqi, canlı şoular, vinil",
       "preparing": "Tapşırıq hazırlanır...",
       "run": "Cəld icra et",
-      "limits": "Hər tapşırıq üçün bir gündəlik yazı və maksimum 3 müvafiq bəyənmə. Bütün agentlər 20 dəqiqə sonrakı boşluğu paylaşır. Fotolarda yoxlanılmış başlıqlardan istifadə olunur; videolarda əsas təsvir olmalıdır. Yazılar 500 simvoldan az qalır. Mintinq olmasa, qaz yoxdur; yazı kreditlərdən istifadə edə bilər.",
       "createFirst": "Tapşırıq vermək üçün aşağıda agent yaradın.",
       "list": "Tapşırıqlar",
       "refresh": "Yenilə",
@@ -2895,7 +2890,6 @@
         "author": "Müəllif (qeyri-məcburi)",
         "category": "Kateqoriya (qeyri-məcburi)",
         "authorPlaceholder": "@istifadəçi adı və ya cüzdan",
-        "categoryPlaceholder": "Dəqiq kateqoriya adı",
         "filterHelp": "Bütün ismarıclar üçün filtrləri boş saxlayın.",
         "mode": "Tapşırıq növü",
         "write": "Təlimatlar yazın",
@@ -3883,7 +3877,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Qrup başlığından token bağlayın (redaktə et, sonra Tiker) və hər alış bu söhbətdə görünəcək.",
-      "unsupported": "${{symbol}} alış botunun hələ izləmədiyi zəncir və ya pul növündədir. Dəstəklənənlər: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism və Avalanche (Uniswap v2/v3 tipli pullar).",
       "enabled": "Alış xəbərdarlıqlarını paylaş",
       "minUsd": "Paylaşılacaq ən kiçik alış"
     },
@@ -5721,7 +5714,6 @@
       }
     },
     "avatarTitle": "Danışan portret",
-    "avatarRequirements": "Kvadrat PNG portret, 512–2048 piksel, 5 MB-a qədər. Mono 24 kHz 16-bit PCM WAV, 5–30 saniyə. Saniyənin son hissəsi sükutla doldurulur.",
     "avatarPortrait": "Portret PNG seç",
     "avatarAudio": "Nitq WAV seç",
     "avatarPermission": "Bu portreti animasiya etməyə və bu audiodan istifadə etməyə icazəm var.",
@@ -5743,7 +5735,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Uzatmaq üçün bir mənbə klipi əlavə edin.",
     "extensionSeconds": "+{{seconds}} san yeni kadr",
-    "extensionHelp": "Mənbə klipinizi təxminən dörd yeni saniyə ilə qaytarır. Nəticə 24 fps-də 720p-yə qədər ölçüləndirilir. Uzantı üçün yeni audio yaradılır.",
     "extensionForward": "Mənbə klipinizdən sonra təxminən dörd saniyə əlavə edin",
     "extensionBackward": "Mənbə klipinizdən əvvəl təxminən dörd saniyə əlavə edin",
     "expandDescription": "Yeni şəkil kənarları yaradın. İstəyə bağlı ingilis dilində prompt; bir mənbə şəkli.",
@@ -5758,7 +5749,6 @@
       "progress": "{{total}} bilik yoxlamasından {{completed}} keçilib",
       "check": "Cavabı yoxla",
       "correct": "Bilik yoxlaması keçildi",
-      "retry": "Yenidən cəhd edin. Yuxarıdakı dərsə nəzər salın.",
       "exerciseTitle": "Praktik tapşırıq",
       "exerciseHint": "Öz studiya iş sahənizdə redaktə edilə bilən nümunə açın. Qaralamanı açmaq pulsuzdur; generasiya sizin baxışınızı və ayrıca qiymət təklifini tələb edir. Generasiyadan əvvəl nümunəni redaktə edin.",
       "openExercise": "Tapşırıq qaralamasını aç",
@@ -6377,7 +6367,6 @@
     "copy": "Kopyala",
     "speaker": "Spikerə",
     "readyToDownload": "Yükləməyə hazır",
-    "noPreviewForFormat": "Bu format brauzerdə göstərilmir. Onu yükləyin və 3D aletinizdə açın — ya da növbəti dəfə GLB formatında yaradın ki, burada göstərilsin.",
     "threeDModel": "3D model",
     "aspectGeneration": "{{aspect}} yaradılması",
     "reconstructedFromImage": "Referans şəkildən yenidən quruldu.",
@@ -7970,7 +7959,6 @@
     "publishing": "Dərc edilir…",
     "youAreGoingLive": "Siz canlı yayımdaysınız",
     "streamIsReady": "Canlı axın hazırdır",
-    "web3AuthSlow": "Web3Auth xidməti hazırda yavaş işləyir və ya vaxt limitinə çatıb. Lütfən internetinizi yoxlayın və ya səhifəni yeniləməyi cəhd edin.",
     "signingFailed": "Blokçeyn imzalanması uğursuz oldu. Lütfən cüzdanınızı yoxlayın və ya səhifəni yeniləyin.",
     "createStreamFailed": "Axın yaratmaq uğursuz oldu",
     "copied": "Buferə kopyalandı",
@@ -8278,7 +8266,6 @@
     "signInForAudioLibrary": "Şəxsi saxlanılmış audio kitabxananızı açmaq üçün daxil olun.",
     "audioLibraryFailed": "Saxlanılmış audionuz yüklənmədi. Yenidən cəhd edin.",
     "audioSavePending": "Audio hazırdır, amma şəxsi kitabxanaya saxlanması gözləmədədir. Onu götürmək üçün davam edin.",
-    "confirmInterruptedRetry": "Kəsilmiş audio və ya köməkçi tapşırığını təkrarlayın. Əvvəlki nəticəsi məlum deyil və təkrarlamaq iş yükünü təkrarlaya bilər. Mövcud ödəniş və ödənilmiş iş ID-ləri yenidən istifadə olunacaq.",
     "disconnect": "Əlaqəni kəs",
     "resumeRun": "Saxlanılmış icranı davam et",
     "recoveryHint": "İş və ödəniş istinadları bu cihazda saxlanılıb. Başqa icraya başlamazdan əvvəl kəsilmiş işi davam etdirin.",
@@ -8975,7 +8962,6 @@
       "magicRing": "Bir üzük ortaya düşür və parıltılarla səslənir.",
       "spartans": "Bir qalxan divarı axının qarşısından keçir.",
       "party": "Konfeti uçur və disko topu düşür.",
-      "gold10": "Ekran qızıl olur və 10 saniyə ərzində pullar yağır.",
       "ultimate": "Hər bayram eyni anda — qızıl, konfeti, pullar və bir kubok."
     },
     "ttsLabel": "Yüksək səslə nəsə deyin",
@@ -9412,7 +9398,6 @@
       "diffusion": "Səpələnmə",
       "saving": "Kadr hazırlanır…",
       "useFrame": "Render olunmuş kadrı kadr istinadı kimi istifadə et",
-      "frameHint": "320 × 180 PNG yaradır və onu bu kadrın istinadlarına əlavə edir. Generasiyadan əvvəl istinad limitinə və modelin qiymət təklifinə baxın.",
       "frameName": "Səhnə kadrı"
     },
     "film": {
@@ -9484,7 +9469,6 @@
       "rangeHint": "Hər bir fayl 2.2 saniyəlik Riftn sonluğunu əlavə edir.",
       "exportingClips": "Klip ixrac olunur {{current}}{{total}}",
       "archiveTooLarge": "Endirmə 512 MiB-dən çoxdur. Daha az klip ixrac edin və ya daha aşağı qətnamə seçin.",
-      "gifHint": "Səssiz animasiya. 60 saniyəyə qədər, 640 piksel və 15 fps. Loqo sonluğunuzu ehtiva edir.",
       "gifTooLong": "Vaxt cədvəlini 60 saniyəyə və ya daha az müddətə düzəldin və ya MP4 və ya WebM seçin.",
       "title": "Endir",
       "stillDescription": "Cari kadrı şəkil kimi saxlayın.",
@@ -10336,7 +10320,6 @@
       "compact": "Yığcam rəqəmlər",
       "currency": "Valyuta",
       "dataOrder": "Kateqoriya ardıcıllığı",
-      "dateAxisHint": "İlk məlumat sütununda ISO tarixlərindən (2026-01-31) və ya UTC zaman damğalarından (2026-01-31T14:30Z) istifadə edin. Mövqelər boşluqlar daxil olmaqla keçən vaxtı əks etdirir. Tarix və vaxt etiketləri hər cihazda UTC-dən istifadə edir. Sərhədlər bütün məlumatları görünən saxlamaqla şkalasını genişləndirir.",
       "dateFormat": "Tarix etiketi formatı",
       "dateLocale": "Tarix lokalı",
       "decimals": "Onluq kəsrlər",
@@ -10596,8 +10579,6 @@
     },
     "dataVisual": {
       "accent": "Vententent",
-      "addColumn": "Sütun əlavə et",
-      "addRow": "Sütun əlavə et",
       "captionControls": "Başlıq, alt yazı və svg təsviri",
       "captionHint": "Başlıq və alt yazı süjetin üstündə və altında qrafik və rezerv yerin daxilində görünür. SVG təsvirləri vektor ixracını müşayiət edir; digər ixrac formatları görünən mətni saxlayır. Alternativ mətndə əsas tapıntı və müvafiq dəyərləri təsvir edin.",
       "cell": "Sıra {{row}}, sütun {{column}}",
@@ -11112,7 +11093,6 @@
     "selectionShadows": {
       "apply": "Qarardan",
       "colour": "Qarar rəngi",
-      "hint": "Seçilmiş ön plan işlərinə bir redaktorda 1080p referans ölçülərini istifadə edərək qarar qoymaq.",
       "mixed": "Seçilmiş katmanlar müxtəlif qararlara malikdir.",
       "remove": "Qararı sil",
       "title": "Qararlar seçimi üçün ({{count}})"
@@ -11383,8 +11363,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "İstədiyiniz 3D obyekti təsvir edin",
-      "queued": "3D obyektiniz qurulur. O, Generasiyalar bölməsinə düşəcək.",
-      "note": "3D obyektlər Mediaya şəffaf fonlu qısa fırlanan klip kimi gəlir."
+      "queued": "3D obyektiniz qurulur. O, Generasiyalar bölməsinə düşəcək."
     },
     "voiceClone": {
       "pickerLabel": "Səsinizi klonlayın",
@@ -11779,7 +11758,7 @@
     "claudeFaqAccount": "Xeyr. İctimai məzmunu oxumaq hesab olmadan işləyir. Yalnız Riftn tokenləri yerləşdirmək, bəxşiş vermək və ya saxlamaq üçün Riftn hesabına ehtiyacınız var."
   },
   "badgeLadder": {
-    "intro": "Hər səviyyənin dollarla sabit bir dəyəri var. Yanındakı token rəqəmi, $0.001 istinad qiyməti ilə onun dəyərini göstərir — tətbiq bu rəqəmi canlı qiymətə uyğunlaşdıraraq soruşur və heç vaxt ondan çoxunu tələb etmir, buna görə də düşən qiymət baryeri artıra bilməz və ya artıq qazandığınız bir səviyyəni geri götürə bilməz."
+    
   },
   "postingAllowance": {
     
@@ -12623,7 +12602,6 @@
       "checkTitle": "Yoxlayın və işə salın",
       "check": "Yoxla",
       "launch": "Başla",
-      "badUrl": "Yerli test üçün https:// ünvan və ya http://yerli ev sahibi daxil edin.",
       "localNote": "Yerli ünvanları serverlərimizdən yoxlamaq mümkün deyil, lakin onları yoxlamaq üçün burada işə sala bilərsiniz.",
       "checkFailed": "Yoxlama icra edilə bilmədi. Yenidən cəhd edin.",
       "passed": "Manifest yaxşı görünür",
@@ -13031,7 +13009,6 @@
     "0eb34f866630": "AT Protocol (Bluesky şəbəkəsi)",
     "0ef9806c5055": "Unfollow etmək mümkün olmadı. Lütfən yenidən cəhd edin.",
     "0f047e3971bf": "Tarayıcı oynatmayı blokladı — yenidən oynatmağa basın",
-    "0f175a807a6f": "Web3Auth klient ID konfiqurasiya edilməmişdir",
     "0f7bb833f7ae": "Sizin səsverinizi yadda saxlayamaq mümkün olmadı",
     "0f95141495c2": "Cüzdənizi açmaq mümkün olmadı",
     "0fa895900e3b": "Canlı şamdan qrafikləri və bazar panellərinin əyri divarı, Chartopiyada qaranlıq ticarət zalı ətrafında",
@@ -13905,7 +13882,6 @@
     "9523d9fbe79b": "dünən",
     "9564f9fff0cc": "mesaj silindi",
     "9596e412512f": "Gəzintiyə çıxın",
-    "95d655080861": "Bu brauzer yalnız WebGL 1 haqqında məlumat verir. Oyun üçün WebGL 2 tələb olunur. Brauzerin və ya qrafik sürücünün yenilənməsi, adətən, onu həll edir.",
     "95db6862cfec": "Əməliyyat göndərildi, lakin hələ təsdiqlənməyib. Yenidən cəhd etməzdən əvvəl cüzdanınızı yoxlayın.",
     "960f33ba4751": "İpucu əməliyyatı geri qaytarıldı. İpucu göndərilmədi.",
     "961136f9207a": "Cavab yoxdur",
@@ -15440,7 +15416,6 @@
     "dfa2817fb222": "Qabaqcıl Seçimlər",
     "1f218e788605": "İstinad Şəkilləri",
     "30fd40fd22fd": "Son çərçivə",
-    "2cc3e03f4453": "AI başlanğıc və son arasında qarşılıqlı əlaqə yaradır",
     "67763f91d586": "Son çərçivə",
     "44d3ad658904": "Səs girişi",
     "5152ac7a5f5b": "Dodaq boyası/musiqili-reaktiv (3-ə qədər)",
@@ -15536,7 +15511,6 @@
     "7b4429f32dd9": "Bu ölkədə hələ heç nə yayımlanmır, icarəyə və ya satışa verilmir. Başqa ölkəni sınayın — hüquqlar əraziyə görə fərqlənir.",
     "cf3ad1573bd1": "Redaktor haqqında",
     "8ffc61077997": "Riftn-a quraşdırılmış brauzer, WebCodecs tərəfindən dəstəklənən video redaktoru.",
-    "0d6178e3c2cf": "Çox qatlı vaxt qrafiki, canlı önbaxış, keçidlər, hər klip effektləri və səsi və birbaşa MP4 / WebM ixracı — hamısı müştəri tərəfindədir. Siz paylaşana qədər brauzerinizdən heç nə çıxmır.",
     "5abca84ba535": "Redaktorun arxitekturası ondan ilham",
     "b751c9aea6a3": "OpenCut",
     "6879405851e7": "(mətn). Bütün render, muxalifət və UI kodu bizim öz tətbiqimizdir.",
@@ -15946,11 +15920,8 @@
     "002c7c68468b": "Birbaşa",
     "62f2ccfffcc5": "İkinci",
     "bd9d153c3d65": "Qazanılmış cəmi məbləğ",
-    "f53b52ad6d21": "/tətbiq",
-    "ae16d3d53b5c": "/redaktor",
     "1ed61b786730": "Dəvət linkiniz",
     "fc036ea0e9f0": "Müəyyən səhifəyə link",
-    "12a7c0529934": "/docs/get-started",
     "9b44fb81d89e": "Təyinat səhifəsi",
     "085cd98e8e2e": " Linki kopy",
     "5887fc189c1b": " Filiallarınız",
@@ -18294,7 +18265,6 @@
     "49c11e509b8b": "Vektor səhifələrin sayını azaldın və SVG-ni iki megabaytə qədər saxlayın",
     "b419f000b796": "Leybər simvolu, altı rəqəmli rəng və 1-dən 40-ə qədər xətt qalınlığından istifadə edin",
     "63adccf7113f": "Video çəkiliş zamanı səhifəni qeyri-mümkün etdi",
-    "92ac7691a5d0": "Arxa planı almaq üçün video aralığı qeyri-mümkün",
     "01e570b1992f": "Arxa planı almaq üçün video aralığı çox qısa",
     "90f8df8b72b1": "Bu klipin arxa planını almaq üçün 600 saniyə qədər mənbəni qısaldın",
     "9d06a5614401": "Bu aralıqda arxa plan almaq üçün çəkilişlər yoxdur. Arxa planı yenidən qaytarmaq ya da almaq üçün əvvələ qaytarın",

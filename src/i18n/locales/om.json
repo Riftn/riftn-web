@@ -462,7 +462,6 @@
     "faq": {
       "a2": "Lakkii bakka dhaggeeffattoonni kee har'a jiran streaming gochuu itti fufii Riftn cinatti ijaari. Cross-post from the Riftn composer kanaaf waltajjiin ati duraan fayyadamtu hundi gara dhaggeeffattoota ati qabdutti deebi'ee akeeka.",
       "a3": "Eeyyee. Yeroo live deemtu OBS filadhu Riftn furtuu dhaabbataa stream OBS, Streamlabs ykn encoder RTMP kamiifuu siif kenna. Akkasumas bilbila keessan, browser keessan ykn capture card keessan irraa kallattiin live deemuu dandeessu.",
-      "a5": "Link keessan argachuuf fuula affiliate banadhaa. Namni karaa isaa itti makamu kamiyyuu siif kan maddu yoo ta'u, sochii isaanii keessaa %20 dabalataan namoota isaan affeeran irraa %5 irra deddeebi'amee argatta, Riftn tokens tiin kaffalama.",
       "q2": "TikTok ykn Twitch irratti streaming gochuu dhiisuu qabaa?",
       "q3": "OBS waliin stream gochuu nan danda'aa?",
       "q5": "Link invite koo akkamitti hojjeta?"
@@ -481,7 +480,6 @@
     },
     "reasons": {
       "body2": "Waa'ee jechuu dhihaataa fi dhihaataa isaa, hogganoota fi waliin walitti bu'uttiin walitti bu'uttiin, qabsoo fi qabsoo isaa walitti bu'uttiin, waliin walitti bu'uttiin, waliin walitti bu'uttiin.",
-      "body3": "Linkiin affeerraa kee sochii nama karaa isaatiin itti makamu hunda keessaa %20 siif kaffala, dabalataan namoota isaan itti fufanii affeeruuf deeman irraa %5 kan irra deddeebi’u, Riftn tokens tiin kaffalama.",
       "body4": "Gaaffii, walta'iinsaa fi affeerraa ilaaluuf Waltajjiiwwan sagalee kallattiin keessummeessuu. Kaardii dhaggeeffattoonni kee qooduu dandaʼaniin tokko dursitee beeksisi, kanneen waraabaman immoo dhaggeeffadhu.",
       "body5": "Akkaawuntii keessan kanneen biroo al tokko walitti hidhuun X, Instagram, YouTube, TikTok, Farcaster fi waltajjiiwwan saddeet biroo qindeessaa Riftn irraa maxxansaa. Dhaggeeffattoota ati qabdu osoo ijaartuu TikTok akka motora argannoo keetii qabadhu.",
       "body6": "Chaanaalii YouTube guutuu, ykn piroofaayilii TikTok, Vimeo ykn SoundCloud, batch tokko keessatti galchi. Gatiin sirrii osoo hin kaffaliin dura mallattoo Riftn keessatti agarsiifama.",
@@ -1607,7 +1605,6 @@
     "unmute": "Itti quufinsa dhabuu",
     "save": "Olchi",
     "cancel": "Dhiisi",
-    "delete": "Haqi",
     "edit": "Gulaali",
     "loading": "Fe'aa jira...",
     "tryAgain": "Irra deebi'ii yaali",
@@ -1993,7 +1990,6 @@
     "refundAddressHint": "Yoo jijjiirraan xumuramuu hin dandeenye, {{symbol}} kee asitti deebi'ee ergama.",
     "sendFromWallet": "{{amount}} {{symbol}} korojoo koo irraa ergi",
     "walletSendSubmitted": "Ergameera. ETH keessan daqiiqaa muraasa keessatti Base irra ga’a.",
-    "earningsComparisonNote": "Lakkoofsi dorgomtootaa tilmaama daangaa industirii maxxanfame irraati malee kaffaltii safarame miti — RPM dhugaa niche, biyya dhaggeeffattootaa fi yeroo ilaalchaatiin baay’ee garaagarummaa qaba, kanaaf tokkoon tokkoon reetii gulaali waan qabatamaan argattu waliin walsimuuf. Lakkoofsi Riftn galii tippii dhugaa gatii mallattoo kallattiin jijjiirame yoo ta'u, maallaqa maallaqaan bitamuu, PPV fi gurgurtaa suuqii hin dabalatu. Ilaalchi maxxansa kee 100 dhiheenya kana maxxansite irraa walitti qabama.",
     "txGeneric": "{{type}} — {{amount}} mallattoolee",
     "txAiPromptSpent": "Tokens {{amount}} AI prompt irratti dabarseera",
     "txReceivedFrom": "Mallattoo {{amount}} {{from}} irraa argate.",
@@ -2243,7 +2239,6 @@
   },
   "leaderboard": {
     "title": "Sadarkaa",
-    "subtitle": "Daqiiqaa 5 hundatti ofiin haaromfama",
     "holdings": "Qabiinsa",
     "spent": "Baasii",
     "earned": "Argame",
@@ -2857,7 +2852,6 @@
       "examples": "Guyyaatti al tokko waa'ee: muuziqaa of danda'e maxxansaa\n Akkaataa: kan nama hawwatu, kan gabaabaa fi kan haasawa\n Guyyaatti hanga barreeffamoota dhiheenya kanaa 2 waa'ee: muuziqaa, agarsiisa kallattiin, vaayinaayilii",
       "preparing": "Hojii qopheessaa jira…",
       "run": "Ajaja gahi",
-      "limits": "Guyyaa guyyaan maxxansa tokkoo fi hojii tokkoof hanga like barbaachisaa 3. Ergamtoonni hundi qaawwa postii daqiiqaa 20 qooddatu. Suuraaleen barreeffamoota mallattaa'an fayyadamu; viidiyoon suuraa haguugduu barbaachisa. Maxxansi arfii 500 gadi ta'ee hafa. Yoo minting ta'e malee gaazii hin jiru; barreeffamni qabxii (credit) fayyadamuu danda’a.",
       "createFirst": "Hojii itti kennuuf bakka bu'aa armaan gadii uumi.",
       "list": "Hojiiwwan",
       "refresh": "Haaromsi",
@@ -2893,7 +2887,6 @@
         "author": "Barreessaa (filannoo)",
         "category": "Ramaddii (filannoo)",
         "authorPlaceholder": "@maqaaseerasaa ykn wallet",
-        "categoryPlaceholder": "Maqaa ramaddii sirrii",
         "filterHelp": "Poostota hundaaf filattoota duwwaa dhiisi.",
         "mode": "Gosa hojii",
         "write": "Qajeelfama barreessi",
@@ -3818,7 +3811,6 @@
     "max_available_on_chain": "Max kan argamu: {{amount}} tokens {{chain}} irratti."
   },
   "staking": {
-    "title": "Kuusuu",
     "subtitle": "Qooddii bu'aa, kaffaltii gadi bu'aa, humnoota addaa fi kanneen biroo banachuuf kuusi.",
     "stakeDhb": "Kuusi",
     "unstakeDhb": "Baasi",
@@ -3880,7 +3872,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Mata-duree garee irraa token tokko walqabsiisi (gulaali, achii Ticker) bittaan hundi haasawa kana keessatti mul'ata.",
-      "unsupported": "${{symbol}} chain yookaan gosa pool boonni bittaa ammallee hin hordofne irra jira. Kan deeggaraman: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism fi Avalanche (pool akkaataa Uniswap v2/v3).",
       "enabled": "Akeekkachiisa bittaa maxxansi",
       "minUsd": "Bittaa xiqqaa maxxanfamu"
     },
@@ -5708,7 +5699,6 @@
       }
     },
     "avatarTitle": "Suuraa dubbatu",
-    "avatarRequirements": "Suuraa PNG iskuweerii, pikselii 512–2048, hanga 5 MB. Mono 24 kHz 16-bit PCM WAV, sekondii 5–30. Qooddiin sekondii dhumaa callisaan guutama.",
     "avatarPortrait": "PNG suuraa filadhu",
     "avatarAudio": "WAV haasawaa filadhu",
     "avatarPermission": "Suuraa kana sochoosuu fi sagalee kana fayyadamuuf hayyama qaba.",
@@ -5730,7 +5720,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Dheeressuuf kilippii madda tokko maxxansi.",
     "extensionSeconds": "+{{seconds}}s fiilmii haaraa",
-    "extensionHelp": "Kilippii madda kee sekondii haaraa afur naannoo waliin deebisa. Bu'aan hanga 720p 24 fps tti jijjiirama. Dheerinaaf sagaleen haaraan ni uumama.",
     "extensionForward": "Kilippii madda kee booda sekondii afur naannoo dabali",
     "extensionBackward": "Kilippii madda kee dura sekondii afur naannoo dabali",
     "expandDescription": "Daangaa suuraa haaraa uumi. Ajaja Ingiliffaa filannoo; suuraa madda tokko.",
@@ -5745,7 +5734,6 @@
       "progress": "{{total}} keessaa madaallii beekumsaa {{completed}} darbe",
       "check": "Deebii mirkaneessi",
       "correct": "Madaalliin beekumsaa darbe",
-      "retry": "Ammas yaali. Barnoota olii irra deebi'ii ilaali.",
       "exerciseTitle": "Shaakala hojii",
       "exerciseHint": "Fakkeenya gulaalamu bakka hojii istuudiyoo kee keessatti bani. Wixinee banuun bilisa; uumuun ilaalcha kee fi gatii mataa isaa barbaada. Uumuu dura fakkeenya gulaali.",
       "openExercise": "Wixinee shaakalaa bani",
@@ -6365,7 +6353,6 @@
     "copy": "Koppii godhaa",
     "speaker": "Afyaa'aa",
     "readyToDownload": "Buufachuuf qophiidha",
-    "noPreviewForFormat": "Akkaataan kun biraawzari keessatti dursee hin ilaalu. Buufadhaatii meeshaa 3D keessan keessatti banadhaa — ykn yeroo itti aanutti akka GLBtti maddisiisuudhaan asitti dursitanii ilaaluu dandeessu.",
     "threeDModel": "Moodeela 3D",
     "aspectGeneration": "{{aspect}} dhaloota",
     "reconstructedFromImage": "Fakkii wabii irraa irra deebiin ijaarame.",
@@ -6434,7 +6421,6 @@
     "presetGroupPortrait": "Suuraa",
     "presetGroupSocial": "Kan hawaasaa",
     "presetGroupSound": "Sagalee",
-    "presetGroupVoiceover": "Sagalee",
     "presetStudioProductName": "Oomisha Istuudiyoo",
     "presetStudioProductHint": "Dhukaasa oomisha daldalaa qulqulluu",
     "presetCinematicStillName": "Sinimaa Ammallee",
@@ -6534,8 +6520,6 @@
     "pricing": "Gatii baasuu",
     "thirtyOff": "30% HIR'ISA",
     "editor": "Gulaalaa",
-    "login": "Galmaa'i",
-    "signUp": "Galmaa'i",
     "toolBuilder": "Ijaarsa",
     "toolBuilderDesc": "Appii tokko ibsi kallattiin argadhu — AI ijaara, Riftn ni keessummeessa, ati linkii sana qooddatta.",
     "toolPoster": "Poostara Riftn jedhamuun beekama",
@@ -6622,13 +6606,9 @@
     "presetWhipPanName": "Whip Pan",
     "presetWhipPanHint": "Gudda gurraa keessaatti akka garaa jira, garaa keessaatti akka garaa jira",
     "presetDisintegrateName": "Disintegrate",
-    "presetDisintegrateHint": "Kurraa keessaatti akka garaa jira, garaa keessaatti akka garaa jira",
     "presetLevitateName": "Levitate",
-    "presetLevitateHint": "Kurraa keessaatti akka garaa jira, garaa keessaatti akka garaa jira",
     "presetExplodedViewName": "Exploded View",
-    "presetExplodedViewHint": "Kurraa keessaatti akka garaa jira, garaa keessaatti akka garaa jira",
     "presetMeltName": "Melt",
-    "presetMeltHint": "Kurraa keessaatti akka garaa jira, garaa keessaatti akka garaa jira",
     "presetSetAblazeName": "Set Ablaze",
     "presetSetAblazeHint": "Kurraa keessaatti akka garaa jira, garaa keessaatti akka garaa jira",
     "presetVhsGlitchName": "VHS Glitch",
@@ -7958,7 +7938,6 @@
     "publishing": "Maxxansaa jira…",
     "youAreGoingLive": "Ati jira jirta",
     "streamIsReady": "Live stream qophaa'eera",
-    "web3AuthSlow": "Tajaajilli Web3Auth yeroo ammaa suuta jedha ykn yeroon isaa darbeera. Mee interneetii keessan ilaalaa ykn haaromsuu yaalaa.",
     "signingFailed": "Mallatteessuun Blockchain hin milkoofne. Mee boorsaa keessan ilaalaa ykn fuula haaromsaa.",
     "createStreamFailed": "Dhangala'aa uumuu hin dandeenye",
     "copied": "Gara clipboard waraabame",
@@ -8264,7 +8243,6 @@
     "signInForAudioLibrary": "Kuusaa sagalee dhuunfaa olkaa'ame banuuf seeni.",
     "audioLibraryFailed": "Sagaleen kee olkaa'ame fe'amuu hin dandeenye. Ammas yaali.",
     "audioSavePending": "Sagaleen qophaa'eera, garuu kuusaa dhuunfaa keessatti olkaa'uun isaa eegaa jira. Fudhachuuf itti fufi.",
-    "confirmInterruptedRetry": "Hojii sagalee ykn gargaaraa addaan citee irra deebi'ii yaali. Bu'aan isaa duraanii hin beekamu, irra deebi'ii yaaluunis hojii raawwii irra deebi'uu danda'a. Kaffaltiin jiru fi ID hojii kaffalamanii irra deebi'anii fayyadamamu.",
     "disconnect": "Addaan kuti",
     "resumeRun": "Hojii olkaa'ame itti fufi",
     "recoveryHint": "Wabiileen hojii fi kaffaltii meeshaa kana irratti olkaa'amaniiru. Hojii biraa jalqabuu dura hojii addaan cite itti fufi.",
@@ -8582,7 +8560,6 @@
     "followers": "Hordofaa",
     "following": "Hordofaa",
     "follow": "Hordofi",
-    "followBack": "Hordofi",
     "requested": "Gaafatamuu",
     "followsYou": "Si hordofa",
     "searchPlaceholder": "Barbaadi...",
@@ -8961,7 +8938,6 @@
       "magicRing": "Riqichi gidduutti bu'ee ifa godha.",
       "spartans": "Ejjennaan olitti yaa'a.",
       "party": "Kofeteen olitti yaa'a, kubbaan diskoo bu'a.",
-      "gold10": "Bishaan warqee ta'ee meetiin sekondii 10f bu'a.",
       "ultimate": "Abaabii hunda walitti — warqee, kofetii, meetii fi trofii."
     },
     "ttsLabel": "Sagalee ol kaastee waan tokko dubbadhu",
@@ -9399,7 +9375,6 @@
       "diffusion": "Faca'iinsa",
       "saving": "Fireemii qopheessaa jira…",
       "useFrame": "Fireemii uumame akka wabii suuraatti fayyadami",
-      "frameHint": "PNG 320 × 180 uumee wabiilee suuraa kanaatti dabala. Uumuu dura daangaa wabii fi gatii moodeelaa ilaali.",
       "frameName": "Fireemii waltajjii"
     },
     "film": {
@@ -9470,7 +9445,6 @@
       "rangeHint": "Tokkoon tokkoon faayilii xumura Riftn sekondii 2.2 dabalata.",
       "exportingClips": "Kiliippii {{current}} kan {{total}} erguu",
       "archiveTooLarge": "Buufanni isaa 512 MiB ol ta'a. Kiliippiiwwan xiqqaa ergi ykn furmaata gadi aanaa filadhu.",
-      "gifHint": "Animeeshinii sagalee malee loop gochuu. Hanga sekondii 60, piikselii 640 fi fps 15. Xumura asxaa keessanii of keessaa qaba.",
       "gifTooLong": "Sarara yeroo gara sekondii 60 fi isaa gadiitti muraa, ykn MP4 ykn WebM filadhu.",
       "title": "Buusi",
       "stillDescription": "Fireemii amma jiru akka suuraatti olkaa'i.",
@@ -10322,7 +10296,6 @@
       "compact": "Lakkoofsota gabaabsi",
       "currency": "Maallaqa",
       "dataOrder": "Tartiiba garee",
-      "dateAxisHint": "Guyyoota ISO (2026-01-31) ykn UTC timestamps (2026-01-31T14:30Z) hiriira daataa jalqabaa keessatti fayyadami. Iddoon yeroo darbe, gidduu galeessa dabalatee, calaqqisiisa. Leebiliin guyyaa fi yeroo meeshaa hunda irratti UTC fayyadama. Daangaan daataa hunda mul'isuun mizaanicha bal'isa.",
       "dateFormat": "Foomatii leebilii guyyaa",
       "dateLocale": "Naannoo guyyaa",
       "decimals": "Iddoo deesimaalii",
@@ -10701,8 +10674,7 @@
     },
     "fonts": {
       "replaceDesign": "Fontii tokko saxaxa kana guutuu keessatti bakka buusi",
-      "source": "Fontii bakka buusuu",
-      "target": "Fontii bakka buufamu"
+      "source": "Fontii bakka buusuu"
     },
     "frames": {
       "title": "Firaamii suuraa"
@@ -11098,7 +11070,6 @@
     "selectionShadows": {
       "apply": "Shadow hojii irra oolchi",
       "colour": "Halluu gaaddidduu",
-      "hint": "Hojii aartii fuulduraa filatame gulaallii tokko keessatti hojjeta. Jajjabeessuu fi ofseetotni iskeelii wabii 1080p gulaalaa fayyadamu.",
       "mixed": "Laayibaroonni filataman golgaa adda addaa qabu.",
       "remove": "Gaaddidduuwwan balleessi",
       "title": "Filannoodhaaf golgaa ({{count}})"
@@ -11369,8 +11340,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Wanta 3D barbaaddu ibsi",
-      "queued": "Wanta 3D kee ijaaraa jira. Kutaa Uumamawwan keessatti bu'a.",
-      "note": "Wantoonni 3D akka kilippii gabaabaa naanna'u duuba ifaa qabuutti gara Miidiyaa dhufu."
+      "queued": "Wanta 3D kee ijaaraa jira. Kutaa Uumamawwan keessatti bu'a."
     },
     "voiceClone": {
       "pickerLabel": "Sagalee kee waraabi",
@@ -11767,7 +11737,7 @@
     "claudeFaqAccount": "Lakki Qabiyyee ummataa dubbisuun akkaawuntii malee hojjeta. Tookiin Riftn maxxansuuf, gorsa kennuuf ykn qabachuuf akkaawuntii Riftn qofa si barbaachisa."
   },
   "badgeLadder": {
-    "intro": "Tokkoon tokkoon sadarkaa doolaaraan maallaqa murtaa’e kaffala. Lakkoofsi mallattoo isa cina jiru gatii wabii $0.001 irratti maal akka baasudha — appichi lakkoofsa sana gatii kallattiin akka madaalamu gaafata, gonkumaa immoo isa caalu, kanaaf gatiin kufaa jiru bar ol kaasuu ykn sadarkaa duraan argatte deebisee fudhachuu hin danda'u."
+    
   },
   "postingAllowance": {
     
@@ -13017,7 +12987,6 @@
     "0eb34f866630": "AT Protocol (neetworkii Bluesky)",
     "0ef9806c5055": "Hordofuu dhaabuun hin milkoofne. Maaloo irra deebi'ii yaali.",
     "0f047e3971bf": "Barattoonni (browser) taphachuu dhoorkeera — irra deebi'ii 'play' tuqi",
-    "0f175a807a6f": "Web3Auth client ID hin qindaa'ine",
     "0f7bb833f7ae": "Sagalee kee galmeessuun hin danda'amne",
     "0f95141495c2": "Wallet banuun hin milkoofne",
     "0fa895900e3b": "Dhaabbata daldalaa dukkanaa'aa Chartopia keessatti dallaa gombifame kan chaartii ibsaa jiraa fi paanaelii gabaa qabu",
@@ -13891,7 +13860,6 @@
     "9523d9fbe79b": "kaleessa",
     "9564f9fff0cc": "ergaa tokko haqeera",
     "9596e412512f": "Osoo hin beellamin dhufuu",
-    "95d655080861": "Barruuleen kun WebGL 1 qofa akka qabu gabaasa. Tapichi WebGL 2 gaafata. Barruulee ykn draayvarii giraafiksii haaromsuun yeroo baay'ee furmaata ta'a.",
     "95db6862cfec": "Gochi maallaqaa ergameera garuu ammayyuu hin mirkanaa'e. Irra deebi'uu kee dura waletii kee mirkaneeffadhu.",
     "960f33ba4751": "Gochi bakka buusuu (tip) deebi'eera. Bakka buusuun tokkollee hin ergamne.",
     "961136f9207a": "Deebiin hin jiru",
@@ -15289,7 +15257,6 @@
     "ee871105e875": "barreeffamaa jira",
     "5ae4bb109db7": "Ammaaf barreeffamni sagalee hin jiru",
     "60aac7666712": "Viidiyoon erga gadhiifamee yeroo gabaabaa booda barreeffamni sagalee (transcript) ofumaan barreeffama.",
-    "5561cf90d112": "Barreessuu",
     "4c2ea0ddf64b": "Viidiyoon kun haasaa of keessaa hin qabu, kanaaf wanti barreeffaman hin jiru.",
     "55de39f882a3": " Ammas yaalaa",
     "dea0ff385abf": " Koppii godhaa",
@@ -15395,7 +15362,6 @@
     "93534e3e8a8d": "Menus",
     "7b97685eb19d": "Avatar jidha",
     "cf7d0ae846cb": "Jiraachuu miti",
-    "e2d214894af7": "kudha tokko labs.io",
     "4b332749a593": ", al tokko.",
     "a03a5a2f0a5c": "Amma sheelfii Upcoming irratti argama. Link sana share godhaa bakka itti maxxansitan hundatti akka kaardii banama.",
     "497e20adc443": "Waa'ee isaa maxxansaa",
@@ -15422,7 +15388,6 @@
     "dfa2817fb222": "Filannoo Guddaa",
     "1f218e788605": "Suuraalee Wabii",
     "30fd40fd22fd": "Fureemii Xumuraa",
-    "2cc3e03f4453": "AI interpolates between start & end",
     "67763f91d586": "End frame",
     "44d3ad658904": "Audio Input",
     "5152ac7a5f5b": "Lip-sync / music-reactive (up to 3)",
@@ -15518,7 +15483,6 @@
     "7b4429f32dd9": "Waan yeroo kana biyyaa kanaa keessatti streaming, konkolaachuu ykn gurguruu hin jiru. Biyyaa biraa yaali — midhaan biyyaa biyyaa irratti garaagarummaa qaba.",
     "cf3ad1573bd1": "Waa'ee gulaalaa",
     "8ffc61077997": "Gulaalaa viidiyoo biraawzari keessaa, WebCodecs-powered kan Riftn keessatti ijaarame.",
-    "0d6178e3c2cf": "Sarara yeroo hordoffii hedduu, durtii kallattiin, ce'umsa, bu'aa kilippii tokkoo fi sagalee, fi kallattiin MP4 / WebM erguu — hunduu gama maamilaatiin. Hanga maxxansitutti wanti browser keessan keessaa bahu hin jiru.",
     "5abca84ba535": "Arkiteekcharii gulaalaa kan kaka'umsa argate",
     "6879405851e7": "(MIT) jedhamuun beekama. Rendering, muxing fi UI code hundi hojiirra oolmaa mataa keenyaati.",
     "dd898475ebd0": " Pirojektoota duumessaa",
@@ -18273,7 +18237,6 @@
     "49c11e509b8b": "Lakkoobsa midhaa midhaa hir'isuu SVG keessaa megabytes lamaa keessatti qabachuuf",
     "b419f000b796": "Lakkoobsa midhaa midhaa filadhu symbol mana kuusaa, halluu digita jaʼa fi karaa karaa 1 irraa 40 kaʼa",
     "63adccf7113f": "Yeroo video frame hin sirrii",
-    "92ac7691a5d0": "Hangilaa video background removal tti hin sirrii",
     "01e570b1992f": "Yeroo video background removal tti gabaabaa dha",
     "90f8df8b72b1": "Clip kana sekondii 600 madaalicha dura hir'isuu dura background isaa hir'isuu",
     "9d06a5614401": "Background-removal frames yeroo kana tti babaasaa jira. Background isaa deebisuu ykn irra hir'isuu dura export godhu.",

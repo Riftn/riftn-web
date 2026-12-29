@@ -425,7 +425,6 @@
     "faq": {
       "a2": "No. Kip streamin wey your pipo dey watch today, an build on Riftn alongside am. Kross-post from Riftn komposa so every platfor you dey use point back to pipo wey you own.",
       "a3": "Yes. Choose OBS when you wan go live and Riftn go give you permanent stream key fo OBS, Streamlabs or any RTMP encoder. You fit also go live straight from your phone, your browser or capture card.",
-      "a5": "Yu go open papa affiliate paje, get ya link. Any bodi wey join through am, dem go dey attribute am to yu, and yu go earn 20% of dia activity plus 5% recurring from pipo dem invite, pay for Riftn tokens.",
       "q2": "Yu no dey need stop streamin' on TikTok or Twitch. But, make sure yu follow di rules wey dem dey apply for each platform. TikTok get own rules, Twitch get own rules. Make sure yu no break any of dem.",
       "q3": "Yu go fit stream wit OBS."
     },
@@ -443,7 +442,6 @@
     },
     "reasons": {
       "body2": "Yout followers no dey belong to pesin wey dey keep database. Streams and uploads fit dey mint for your wallet, feed dey follow chronological order, and code dey open source, so nobody fit quietly rewrite rules.",
-      "body3": "Yu invite link pay yu 20% of everybodi wey join through am, plus 5% recurring from pipo dem wey dem go invite, pay for Riftn tokens.",
       "body4": "Host live audio Stages fo question, collab and watch party. Announce one before time with card weh your audience fit share, and listen back fo di one dem weh dem don record.",
       "body5": "De connect a yu odoh account wan time, go post a X, Instagram, YouTube, TikTok, Farcaster, na eight more platform from Riftn composer. Keep TikTok as yu own discovery engine while yu build yu own audience.",
       "body6": "Bring whole YouTube channel, or TikTok, Vimeo or SoundCloud profile, all fo one batch. Dem go show you di exact price fo Riftn token before you pay.",
@@ -1949,7 +1947,6 @@
     "refundAddressHint": "If di swap no fit finish, dem go send ya {{symbol}} back here.",
     "sendFromWallet": "Send {{amount}} {{symbol}} from ma wallet",
     "walletSendSubmitted": "E don go. Ya ETH go reach Base for some few minutes.",
-    "earningsComparisonNote": "Competitor figures be just estimate from what industry say, no be real payouts — real RPM change so much by what you talk about, where your audience come from, and how long people watch, so you must change each rate to fit what you really earn. Riftn figure be your real tip money, change to live token price, no include subscription, PPV, and store sales. Views be sum from your last 100 posts.",
     "txGeneric": "{{type}} — {{amount}} tokens",
     "txAiPromptSpent": "You spend {{amount}} token fo AI prompt",
     "txReceivedFrom": "You receive {{amount}} token from {{from}}",
@@ -2199,7 +2196,6 @@
   },
   "leaderboard": {
     "title": "Leaderboard dem",
-    "subtitle": "E dey update automatically every 5 minutes",
     "holdings": "Holdings",
     "spent": "Weh dem spend",
     "earned": "Weh dem gain",
@@ -2806,7 +2802,6 @@
       "examples": "Post one time every day about: independent music\nStyle: wan sabi, short and like normal tok\nLike up to 2 new post every day about: music, live show, vinyl",
       "preparing": "Preparing task…",
       "run": "Run prompt",
-      "limits": "Wen yu post one tins every day, yu get up to three laik per task. All agents share 20 minute post gap. Piks use checked kaptions; vidi use cover pik. Post no go pass 500 kharakta. No gas unless yu de mint; writing go use kredit.",
       "createFirst": "Make one agent for down so you give am work.",
       "refresh": "Refreshe.",
       "loading": "Wen task dey load.",
@@ -2838,7 +2833,6 @@
         "dislike": "No laik am.",
         "category": "Katégori (optional)",
         "authorPlaceholder": "@username or wallet",
-        "categoryPlaceholder": "Kategoria ya pere",
         "filterHelp": "Wetin you go do be, leave all post filter empty.",
         "write": "Write instructions",
         "title": "Efari post a time pepep, e go dey.",
@@ -3820,7 +3814,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Link one token from the group header (edit, then Ticker) and every buy go show for this chat.",
-      "unsupported": "${{symbol}} dey for chain or pool type wey buy bot never dey watch. E dey support: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism and Avalanche (Uniswap v2/v3-style pools).",
       "enabled": "Post buy alert",
       "minUsd": "Small buy wey e go post"
     },
@@ -5620,7 +5613,6 @@
       }
     },
     "avatarTitle": "Talking portrait",
-    "avatarRequirements": "Square PNG portrait, 512–2048 pixel, reach 5 MB. Mono 24 kHz 16-bit PCM WAV, 5–30 second. Di last small part fo second go get silence.",
     "avatarPortrait": "Choose portrait PNG",
     "avatarAudio": "Choose speech WAV",
     "avatarPermission": "A get permission fo animate dis portrait and use dis audio.",
@@ -5642,7 +5634,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Attach one source clip fo extend.",
     "extensionSeconds": "+{{seconds}}s new footage",
-    "extensionHelp": "E go return ya source clip wit about four new second. Output go resize reach 720p fo 24 fps. Dem go make new audio fo di extension.",
     "extensionForward": "Add about four second after ya source clip",
     "extensionBackward": "Add about four second before ya source clip",
     "expandDescription": "Make new border fo image. English prompt no be must; one source image.",
@@ -5657,7 +5648,6 @@
       "progress": "{{completed}} fo {{total}} knowledge check don pass",
       "check": "Check answer",
       "correct": "Knowledge check don pass",
-      "retry": "Try again. Read di lesson up there again.",
       "exerciseTitle": "Practical exercise",
       "exerciseHint": "Open example wey you fit edit fo ya own studio workspace. To open draft na free; generation need ya review and yi own quote. Edit di example before you generate.",
       "openExercise": "Open exercise draft",
@@ -6273,7 +6263,6 @@
     "copy": "Kopi",
     "speaker": "Speaker",
     "readyToDownload": "Ready to download",
-    "noPreviewForFormat": "Dis format no fit show wey browser. Download wey and open wey in 3D tool yu — or generate as GLB next time for show wey here.",
     "threeDModel": "3D model",
     "aspectGeneration": "{{aspect}} generation",
     "reconstructedFromImage": "E build am again from reference image.",
@@ -7859,7 +7848,6 @@
     "publishing": "E dey publish…",
     "youAreGoingLive": "You di go live",
     "streamIsReady": "Live stream don ready",
-    "web3AuthSlow": "Wetin wey Web3Auth service dey slow or no go finish. Please check wetin you internet dey do or try refresh page.",
     "signingFailed": "Blockchain signing no pass. Abeg check ya wallet or refresh di page.",
     "createStreamFailed": "No fit create stream",
     "copied": "E don copy fo clipboard",
@@ -8165,7 +8153,6 @@
     "signInForAudioLibrary": "Sign in fo open ya private saved audio library.",
     "audioLibraryFailed": "Ya saved audio no fit load. Try again.",
     "audioSavePending": "Di audio don ready, but yi private library save still di wait. Resume fo collect am.",
-    "confirmInterruptedRetry": "Try di audio or assistant task wey stop again. We no sabi how di first one end and if you try again e fit repeat runtime work. Di payment and paid job ID dem wey dey go use again.",
     "disconnect": "Diskonnekt",
     "resumeRun": "Resume saved run",
     "recoveryHint": "Job and payment reference dem dey save fo dis device. Resume work wey stop before you start anoda run.",
@@ -8858,7 +8845,6 @@
       "magicRing": "A ring come land in middle, go ring out wit sparkle.",
       "spartans": "A shield wall go march cross de stream.",
       "party": "Konfeti na fly, na disco ball drop down.",
-      "gold10": "Ekran de turn gold, na coin dey fall like rain fo 10 sekond.",
       "ultimate": "Efem yu dey, a time a time — gold, confetti, coin, na trophy a go dey."
     },
     "ttsLabel": "Talk someting loud",
@@ -9294,7 +9280,6 @@
       "diffusion": "Diffusion",
       "saving": "Frame di prepare…",
       "useFrame": "Use rendered frame as shot reference",
-      "frameHint": "E go create 320 × 180 PNG and add am fo dis shot yi reference dem. Check di reference limit and model quote before you generate.",
       "frameName": "Scene stage frame"
     },
     "film": {
@@ -9366,7 +9351,6 @@
       "rangeHint": "Each file get 2.2-second Riftn ending.",
       "exportingClips": "E di export clip {{current}} out of {{total}}",
       "archiveTooLarge": "Di download pass 512 MiB. Export fewer clip dem or choose lower resolution.",
-      "gifHint": "Looping animation wey no get sound. E fit reach 60 seconds, 640 pixels and 15 fps. E include your logo for di end.",
       "gifTooLong": "Cut yua timeline make e no pass 60 seconds, or choose MP4 or WebM.",
       "title": "Dawnlod",
       "stillDescription": "Save dis frame as picture.",
@@ -10985,7 +10969,6 @@
     "selectionShadows": {
       "apply": "Put shadow",
       "colour": "Colour for shadow",
-      "hint": "E di work for di front artwork wey you select for one edit. Blur and offset dem di use di editor 1080p reference scale.",
       "mixed": "Layers wey dey select, dem get different shadow.",
       "remove": "Comot shadow dem",
       "title": "Shadow dem for selection ({{count}})"
@@ -11247,8 +11230,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Describe di 3D object wey you want",
-      "queued": "Ya 3D object di build. E go land fo di Generations tab.",
-      "note": "3D object dem di come fo Media as short clip wey di turn wit see-through background."
+      "queued": "Ya 3D object di build. E go land fo di Generations tab."
     },
     "voiceClone": {
       "pickerLabel": "Clone ya voice",
@@ -11644,7 +11626,7 @@
     "claudeFaqAccount": "No. To read public content no need account. You only need Riftn account to post, tip or hold Riftn tokens."
   },
   "badgeLadder": {
-    "intro": "Each tier cost one fixed amount for dollars. The token figure wey dey beside am na wetin dat one cost for $0.001 reference price — di app dey ask for dat figure scaled to di live price, and never for more than am, so one falling price no fit raise di bar or take back one tier wey you don already earn."
+    
   },
   "postingAllowance": {
     
@@ -12864,7 +12846,6 @@
     "0eb34f866630": "AT Protocol (netwok bluski)",
     "0ef9806c5055": "No unfollow. Try again.",
     "0f047e3971bf": "Browser bloke play, pres play again.",
-    "0f175a807a6f": "Web3Auth client ID no dey konfigirishon.",
     "0f7bb833f7ae": "We no fit record yua vote",
     "0f95141495c2": "Wallet no unlock.",
     "0fa895900e3b": "Wan bend wall wit live candle charts an market panels round wan dark trading floor fo Chartopia",
@@ -13727,7 +13708,6 @@
     "952133b2dee2": "Yeye invite you come join us.",
     "9523d9fbe79b": "yestadi",
     "9596e412512f": "Walk in.",
-    "95d655080861": "Browser yeh report WebGL 1 only. Game yeh require WebGL 2. Upgrading browser or graphics driver usually resolve am.",
     "95db6862cfec": "Yas transaction go send, but no confirm yet. Check your wallet before try again.",
     "960f33ba4751": "Translasi: Tip transaksion reverb. No tip dey send.",
     "96165bbfc9cb": "We no fit confirm di transaction",
@@ -15250,7 +15230,6 @@
     "dfa2817fb222": "Advanced Options",
     "1f218e788605": "Reference Images",
     "30fd40fd22fd": "End Frame",
-    "2cc3e03f4453": "AI interpolates between start & end",
     "67763f91d586": "End frame",
     "44d3ad658904": "Audio Input",
     "5152ac7a5f5b": "Lip-sync / music-reactive (up to 3)",
@@ -15345,7 +15324,6 @@
     "7b4429f32dd9": "No ting wey dey stream, rent or sell for dis kontri yet. Try anoda kontri — rights dey differ by territory.",
     "cf3ad1573bd1": "About di editor",
     "8ffc61077997": "Video edishon wey dey for browser, wey dey use WebCodecs, wey dey build for Riftn.",
-    "0d6178e3c2cf": "Multi-taimline, live ples, tranzishun, per-clip efek, an audio, an direkt MP4 / WebM eksport — all klos browser.",
     "5abca84ba535": "Editor architecture inspired by",
     "b751c9aea6a3": "OpenCut",
     "6879405851e7": "(MIT). All renda, mux, an UI kod bi our own implementeshun.",
@@ -15757,7 +15735,6 @@
     "ae16d3d53b5c": "/editor",
     "1ed61b786730": "Ya link fo invait",
     "fc036ea0e9f0": "Link weh go fo one particular page",
-    "12a7c0529934": "Na dis page, yu go find out how to start use pip.",
     "9b44fb81d89e": "Paji paji",
     "085cd98e8e2e": " Link.",
     "5887fc189c1b": " Mafias",
@@ -17474,7 +17451,6 @@
     "74d0747f5d0b": "Kolom {{column}}: kolong dey no support placeholder format {{format}}.",
     "19a470bc99e3": "Column {{column}}: formatted text pass 10,000 character",
     "be7577fd22a9": "Put event title, wit location reach 200 character an notes reach 500 character",
-    "751d1192c7e6": "Dis 15th of February 2024, 14:30 GMT.",
     "1f00ac137bbc": "Di last day must be di same or after di first day",
     "58962f2b802f": "Event end must dey come afta event start.",
     "28addae444ca": "Kalenda ya kwa wakati ya kujengwa haikubaliki.",
@@ -18039,7 +18015,6 @@
     "49c11e509b8b": "Chose few layer wey go keep SVG within two megabyte.",
     "b419f000b796": "Chose library symbol, six-digit colour and line weight from 1 to 40.",
     "63adccf7113f": "Video frame time no correct.",
-    "92ac7691a5d0": "Video range no good for remove background.",
     "01e570b1992f": "Video range too short for remove background.",
     "90f8df8b72b1": "Trim dis clip to 600 second before remove background.",
     "9d06a5614401": "Background-removal frame no dey for dis range. Restore background or remove am again before export.",

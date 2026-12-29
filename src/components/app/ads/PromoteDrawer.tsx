@@ -2,6 +2,7 @@
 import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { shortDay } from '@/lib/short-date';
 import { ImagePlus, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -95,7 +96,7 @@ export function PromoteDrawer({ onClose, onLaunched, draft, budget }: {
       const cta_url = adLink(seen.link) || null;
       const headline = seen.headline.trim();
       const plan = {
-        name: headline || draft?.campaign.name || t('ads.adFrom', { defaultValue: 'Ad from {{date}}', date: new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) }),
+        name: headline || draft?.campaign.name || t('ads.adFrom', { defaultValue: 'Ad from {{date}}', date: shortDay(new Date()) }),
         daily_budget_usd: daily, total_budget_usd: total, cta_url, targeting: draft?.campaign.targeting ?? {},
         end_at: new Date(Date.now() + days * DAY).toISOString(), ...(abReady ? { ab_test: testing } : {}),
       };

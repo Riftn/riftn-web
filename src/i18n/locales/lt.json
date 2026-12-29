@@ -458,7 +458,6 @@
     "faq": {
       "a2": "Ne. Toliau transliuokite ten, kur šiandien yra jūsų auditorija, ir remkitės „Riftn“. Kryžminis skelbimas iš „Riftn“ kūrėjo, kad kiekviena platforma, kurią jau naudojate, grąžintų jums priklausančiai auditorijai.",
       "a3": "Taip. Pasirinkite OBS, kai pradėsite veikti, o „Riftn“ suteiks jums nuolatinį OBS, „Streamlabs“ ar bet kurio RTMP kodavimo įrenginio srauto raktą. Taip pat galite tiesiogiai transliuoti iš telefono, naršyklės arba fotografavimo kortelės.",
-      "a5": "Atidarykite partnerių puslapį, kad gautumėte nuorodą. Kiekvienas, kuris prisijungia prie jo, yra priskiriamas jums, ir jūs uždirbate 20% jų veiklos ir 5% pasikartojančių iš jų pakviestų žmonių, mokate Riftn žetonais.",
       "q2": "Ar turiu sustabdyti transliaciją „TikTok“ ar „Twitch“?",
       "q3": "Ar galiu transliuoti naudodamas OBS?",
       "q5": "Kaip veikia mano pakvietimo nuoroda?"
@@ -477,7 +476,6 @@
     },
     "reasons": {
       "body2": "Tavo sekėjai nėra eilutė kito asmens duomenų bazėje. Srautai ir įkėlimai gali būti nukaldinti grandinėje į jūsų piniginę, sklaidos kanalas yra chronologinis, o kodas yra atviro kodo, todėl niekas tyliai neperrašo taisyklių.",
-      "body3": "Jūsų pakvietimo nuoroda jums sumoka 20% visų, kurie prisijungia prie jos, veiklos, taip pat 5% pasikartojančių žmonių, kuriuos jie pakviečia, mokama „Riftn“ žetonais.",
       "body4": "Organizuokite tiesiogines garso transliacijas klausymams, renginiams ir vakarėliams. Iš anksto praneškite apie tai kortele, kuria galės pasidalyti jūsų auditorija, ir išklausykite įrašytas korteles.",
       "body5": "Prijunkite kitas paskyras vieną kartą ir paskelbkite jas „X“, „Instagram“, „YouTube“, „TikTok“, „Farcaster“ ir dar aštuoniose „Riftn“ kūrėjo platformose. Kurdami savo auditoriją, laikykite „TikTok“ savo atradimų varikliu.",
       "body6": "Importuokite visą „YouTube“ kanalą arba „TikTok“, „Vimeo“ ar „SoundCloud“ profilį vienu paketu. Tiksli kaina rodoma Riftn žetonuose prieš mokant.",
@@ -1989,7 +1987,6 @@
     "refundAddressHint": "Jei sukeitimas negali būti baigtas, jūsų {{symbol}} bus išsiųstas atgal čia.",
     "sendFromWallet": "Siųsti {{amount}} {{symbol}} iš mano piniginės",
     "walletSendSubmitted": "Išsiųsta. Jūsų ETH pasieks Base per kelias minutes.",
-    "earningsComparisonNote": "Konkurentų skaičiai yra apskaičiuoti pagal paskelbtus pramonės diapazonus, o ne išmatuotus išmokėjimus — tikrasis RPM labai skiriasi priklausomai nuo nišos, auditorijos šalies ir žiūrėjimo laiko, todėl redaguokite kiekvieną tarifą, kad atitiktų tai, ką iš tikrųjų uždirbate. „Riftn“ skaičius yra jūsų tikrosios patarimų pajamos, konvertuotos pagal gyvą žetono kainą, ir neapima prenumeratų, PPV ir parduotuvių pardavimų. Peržiūros sumuojamos iš jūsų naujausių 100 įrašų.",
     "txGeneric": "{{type}} — {{amount}} žetonų",
     "txAiPromptSpent": "Išleista {{amount}} žetonų AI raginimui",
     "txReceivedFrom": "Gauta {{amount}} žetonų iš {{from}}",
@@ -2240,7 +2237,6 @@
   },
   "leaderboard": {
     "title": "Lyderių lentelė",
-    "subtitle": "Automatiškai atnaujinama kas 5 minutes",
     "holdings": "Turimos",
     "spent": "Išleista",
     "earned": "Uždirbta",
@@ -2857,7 +2853,6 @@
       "examples": "Skelbk įrašą kartą per dieną apie: nepriklausomą muziką\nStilius: smalsus, glaustas ir pokalbio tono\nPažymėk „Patinka“ iki 2 naujausių įrašų per dieną apie: muziką, gyvus koncertus, vinilą",
       "preparing": "Ruošiama užduotis...",
       "run": "Vykdyti raginimą",
-      "limits": "Vienas įrašas per dieną ir iki 3 atitinkamų paspaudimų „Patinka“ kiekvienai užduočiai. Visi agentai turi bendrą 20 minučių tarpą. Nuotraukose naudojamos pažymėtos antraštės; vaizdo įrašams reikia viršelio vaizdo. Įrašai lieka trumpesni nei 500 simbolių. Jokių dujų, išskyrus kaldinimą; rašymui gali būti naudojami kreditai.",
       "createFirst": "Žemiau sukurkite atstovą, kad suteiktumėte jam užduotį.",
       "list": "Užduotys",
       "refresh": "Atnaujinti",
@@ -2893,7 +2888,6 @@
         "author": "Autorius (neprivaloma)",
         "category": "Kategorija (nebūtina)",
         "authorPlaceholder": "@username arba wallet",
-        "categoryPlaceholder": "Tikslus kategorijos pavadinimas",
         "filterHelp": "Palikite tuščius filtrus visiems įrašams.",
         "mode": "Užduoties tipas",
         "write": "Parašykite instrukcijas",
@@ -3880,7 +3874,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Susiekite žetoną grupės antraštėje (redaguoti, tada Tikeris), ir kiekvienas pirkimas bus rodomas šiame pokalbyje.",
-      "unsupported": "${{symbol}} yra grandinėje ar fondo tipe, kurio pirkimų robotas dar nestebi. Palaikoma: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism ir Avalanche (Uniswap v2/v3 tipo fondai).",
       "enabled": "Skelbti pirkimų įspėjimus",
       "minUsd": "Mažiausias skelbiamas pirkimas"
     },
@@ -5707,7 +5700,6 @@
       }
     },
     "avatarTitle": "Kalbantis portretas",
-    "avatarRequirements": "Kvadratinis PNG portretas, 512–2048 pikselių, iki 5 MB. Mono 24 kHz 16 bitų PCM WAV, 5–30 sekundžių. Paskutinė sekundės dalis užpildoma tyla.",
     "avatarPortrait": "Pasirinkti portreto PNG",
     "avatarAudio": "Pasirinkti kalbos WAV",
     "avatarPermission": "Turiu leidimą animuoti šį portretą ir naudoti šį garso įrašą.",
@@ -5729,7 +5721,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Pridėkite vieną šaltinio klipą, kurį norite pratęsti.",
     "extensionSeconds": "+{{seconds}} s naujos medžiagos",
-    "extensionHelp": "Grąžina jūsų šaltinio klipą su maždaug keturiomis naujomis sekundėmis. Rezultatas pakeičiamas iki 720p, 24 kadrų per sekundę. Pratęsimui sugeneruojamas naujas garsas.",
     "extensionForward": "Pridėti maždaug keturias sekundes po šaltinio klipo",
     "extensionBackward": "Pridėti maždaug keturias sekundes prieš šaltinio klipą",
     "expandDescription": "Sugeneruoti naujus vaizdo kraštus. Neprivaloma užklausa anglų kalba; vienas šaltinio vaizdas.",
@@ -5744,7 +5735,6 @@
       "progress": "Išlaikyta {{completed}} iš {{total}} žinių patikrinimų",
       "check": "Tikrinti atsakymą",
       "correct": "Žinių patikrinimas išlaikytas",
-      "retry": "Bandykite dar kartą. Peržiūrėkite pamoką aukščiau.",
       "exerciseTitle": "Praktinė užduotis",
       "exerciseHint": "Atidarykite redaguojamą pavyzdį savo studijos darbo erdvėje. Juodraščio atidarymas nemokamas; generavimui reikia jūsų peržiūros ir atskiros kainos pasiūlymo. Prieš generuodami redaguokite pavyzdį.",
       "openExercise": "Atidaryti užduoties juodraštį",
@@ -6363,7 +6353,6 @@
     "copy": "Kopijuoti",
     "speaker": "Garsiakalbis",
     "readyToDownload": "Paruošta atsisiųsti",
-    "noPreviewForFormat": "Šio formato naršyklėje peržiūrėti negalima. Atsisiųskite jį ir atidarykite savo 3D įrankyje – arba kitą kartą sugeneruokite kaip GLB, kad galėtumėte jį peržiūrėti čia.",
     "threeDModel": "3D modelis",
     "aspectGeneration": "{{aspect}} generavimas",
     "reconstructedFromImage": "Atstatyta iš atvaizdo nuorodos.",
@@ -7954,7 +7943,6 @@
     "publishing": "Skelbiama…",
     "youAreGoingLive": "Jūs transliuojate",
     "streamIsReady": "Tiesioginis transliavimas yra paruoštas",
-    "web3AuthSlow": "Web3Auth paslauga šiuo metu veikia lėtai arba baigasi laiko limitas. Patikrinkite savo internetą arba pabandykite atnaujinti.",
     "signingFailed": "Blokčeino pasirašymas nepavyko. Patikrinkite savo piniginę arba atnaujinkite puslapį.",
     "createStreamFailed": "Nepavyko sukurti srauto",
     "copied": "Nukopijuota į iškarpą",
@@ -8262,7 +8250,6 @@
     "signInForAudioLibrary": "Prisijunkite, kad atidarytumėte savo privačią išsaugotų garso įrašų biblioteką.",
     "audioLibraryFailed": "Nepavyko įkelti jūsų išsaugotų garso įrašų. Bandykite dar kartą.",
     "audioSavePending": "Garso įrašas paruoštas, bet jo išsaugojimas privačioje bibliotekoje dar laukia. Tęskite, kad jį gautumėte.",
-    "confirmInterruptedRetry": "Pakartoti nutrauktą garso ar asistento užduotį. Ankstesnis jos rezultatas nežinomas, o kartojant gali būti pakartotas vykdymo darbas. Bus pakartotinai panaudotas esamas mokėjimas ir apmokėtų užduočių ID.",
     "disconnect": "Atsijungti",
     "resumeRun": "Tęsti išsaugotą vykdymą",
     "recoveryHint": "Užduočių ir mokėjimų nuorodos išsaugotos šiame įrenginyje. Prieš pradėdami kitą vykdymą, tęskite nutrauktą darbą.",
@@ -8959,7 +8946,6 @@
       "magicRing": "Žiedas nusileidžia viduryje ir suskamba kibirkštėlėmis.",
       "spartans": "Skydų siena žygiuoja per tiesioginį eterį.",
       "party": "Konfeti skraido, o diskogublys nusileidžia.",
-      "gold10": "Ekranas tampa auksiniu ir monetos lyja 10 sekundžių.",
       "ultimate": "Visos šventės vienu metu – auksas, konfeti, monetos ir trofėjus."
     },
     "ttsLabel": "Pasakykite ką nors garsiai",
@@ -9394,7 +9380,6 @@
       "diffusion": "Išsklaidymas",
       "saving": "Ruošiamas kadras…",
       "useFrame": "Naudoti atvaizduotą kadrą kaip kadro nuorodą",
-      "frameHint": "Sukuria 320 × 180 PNG ir prideda jį prie šio kadro nuorodų. Prieš generuodami peržiūrėkite nuorodų limitą ir modelio kainą.",
       "frameName": "Scenos aikštelės kadras"
     },
     "film": {
@@ -9466,7 +9451,6 @@
       "rangeHint": "Kiekvienas failas prideda 2,2 sekundės „Riftn“ pabaigą.",
       "exportingClips": "Eksportuojamas {{current}} klipas iš {{total}}",
       "archiveTooLarge": "Atsisiuntimas viršija 512 MiB. Eksportuokite mažiau klipų arba pasirinkite mažesnę skiriamąją gebą.",
-      "gifHint": "Ciklinė animacija be garso. Iki 60 sekundžių, 640 pikselių ir 15 fps. Su jūsų logotipo pabaiga.",
       "gifTooLong": "Sutrumpinkite laiko juostą iki 60 sekundžių ar mažiau arba pasirinkite MP4 arba WebM.",
       "title": "Atsisiųsti",
       "stillDescription": "Išsaugokite dabartinį kadrį kaip vaizdą.",
@@ -10315,7 +10299,6 @@
       "compact": "Kompaktiški skaičiai",
       "currency": "Valiuta",
       "dataOrder": "Kategorijų tvarka",
-      "dateAxisHint": "Pirmajame duomenų stulpelyje naudokite ISO datas (2026-01-31) arba UTC laiko žymas (2026-01-31T 14:30Z). Pozicijos atspindi praėjusį laiką, įskaitant tarpus. Datos ir laiko žymos naudoja UTC kiekviename įrenginyje. Ribos išplečia skalę, išlaikant visus duomenis matomus.",
       "dateFormat": "Datos etiketės formatas",
       "dateLocale": "Vietos data",
       "decimals": "Dešimtainiai skaičiai",
@@ -11091,7 +11074,6 @@
     "selectionShadows": {
       "apply": "Taikyti šešėlį",
       "colour": "Šešėlio spalva",
-      "hint": "Taikoma pasirinktam pirmoplaniniam paveikslui vienu redagavimo veiksniu. Blur ir offsetai naudojami redaktoriaus 1080p referenciniame masteliuje.",
       "mixed": "Pasirinkti sluoksniai turi skirtingus šešėlius.",
       "remove": "Ištrinti šešėlius",
       "title": "Šešėliai pasirinkimui ({{count}})"
@@ -11362,8 +11344,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Aprašykite norimą 3D objektą",
-      "queued": "Kuriamas jūsų 3D objektas. Jis atsiras skirtuke Generacijos.",
-      "note": "3D objektai patenka į Mediją kaip trumpas besisukantis klipas permatomame fone."
+      "queued": "Kuriamas jūsų 3D objektas. Jis atsiras skirtuke Generacijos."
     },
     "voiceClone": {
       "pickerLabel": "Klonuoti savo balsą",
@@ -11760,7 +11741,7 @@
     "claudeFaqAccount": "Ne. Viešojo turinio skaitymas veikia be paskyros. Jums reikia „Riftn“ paskyros tik norint skelbti, duoti ar laikyti „Riftn“ žetonus."
   },
   "badgeLadder": {
-    "intro": "Kiekvienas lygis kainuoja fiksuotą dolerių sumą. Šalia esantis žetonų skaičius rodo, kiek tai kainuoja pagal 0,001 USD referencinę kainą – programėlė prašo šios sumos, pritaikytos pagal gyvą kainą, ir niekada ne daugiau nei tiek, todėl krentanti kaina negali pakelti kartelės ar atimti jau uždirbto lygio."
+    
   },
   "postingAllowance": {
     
@@ -13010,7 +12991,6 @@
     "0eb34f866630": "AT protokolas („Bluesky“ tinklas)",
     "0ef9806c5055": "Nepavyko atšaukti sekimo. Bandykite dar kartą.",
     "0f047e3971bf": "Naršyklė blokavo atkūrimą — dar kartą paspauskite „Paleisti“",
-    "0f175a807a6f": "Web3Auth kliento ID nesukonfigūruotas",
     "0f7bb833f7ae": "Nepavyko įrašyti jūsų balsavimo",
     "0f95141495c2": "Nepavyko atrakinti piniginės",
     "0fa895900e3b": "Išlenkta gyvų žvakių diagramų ir rinkos plokščių siena aplink tamsų prekybos aukštą Šartopijoje",
@@ -13883,7 +13863,6 @@
     "9523d9fbe79b": "Vakar",
     "9564f9fff0cc": "ištrinta žinutė iš",
     "9596e412512f": "Eiti",
-    "95d655080861": "Šis naršyklės raportas rodo tik WebGL 1. Žaidimas reikalauja WebGL 2. Paprastai tai sprendžia naršyklės atnaujinimas ar grafikos dėvėtės.",
     "95db6862cfec": "Transakcija buvo išsiųsta, bet dar nepatvirtinta. Patikrinkite savo piniginę prieš bandymą pakartoti.",
     "960f33ba4751": "Tipų transakcija atšaukta. Nėra išsiųsta jokių tipų.",
     "961136f9207a": "Nėra atsakymo",
@@ -15416,7 +15395,6 @@
     "dfa2817fb222": "Išplėstinės parinktys",
     "1f218e788605": "Atskaitos vaizdai",
     "30fd40fd22fd": "Galinis kadras",
-    "2cc3e03f4453": "Dirbtinis intelektas interpoliuojamas tarp pradžios ir pabaigos",
     "67763f91d586": "Galinis rėmas",
     "44d3ad658904": "Garso įvestis",
     "5152ac7a5f5b": "Lūpų sinchronizavimas/ reagavimas į muziką (iki 3)",
@@ -15496,7 +15474,6 @@
     "39e5bdc9314b": "Riftn Airdrop Calculator interfeisas, rodyantis skirstymo apskaitas",
     "82796857359a": "Peržiūrėkite savo skirstymo dalis čia: ",
     "6cd06db20425": "Livepeer",
-    "9fb89dda2206": "Dokumentų skenavimo sistema",
     "50ad5f03e532": "Ištrinti ",
     "7f30a5bc6479": "Pranešimų nerasta",
     "07041d8592a7": "Išskirtiniai Pranešimai",
@@ -15512,7 +15489,6 @@
     "7b4429f32dd9": "Šioje šalyje dar nėra nieko transliuojama, nuomojama ar parduodama. Pabandykite kitą šalį — teisės skiriasi pagal teritoriją.",
     "cf3ad1573bd1": "Apie redaktori",
     "8ffc61077997": "Į naršyklėje, naudojantis WebCodecs, sukurtas Riftn įterptas vaizdo redaktorius.",
-    "0d6178e3c2cf": "Daugtrakis laikotarpis, gyvas peržiūra, perėjimai, per klipą efektai ir garso, bei tiesiog MP4 / WebM eksportas – viskas kliento pusėje. Nieko neišsiunčia iki kol nepublikuojate.",
     "5abca84ba535": "Redagavimo architektūra paremta",
     "b751c9aea6a3": "OpenCut",
     "6879405851e7": "(MIT). Visi renderisavimo, miksavimo ir UI kodas yra mūsų savo implementacija.",
@@ -15922,8 +15898,6 @@
     "002c7c68468b": "Direktyva",
     "62f2ccfffcc5": "Antrinis",
     "bd9d153c3d65": "Iš viso uždirbta",
-    "f53b52ad6d21": "/programėlė",
-    "ae16d3d53b5c": "Redaktorius",
     "1ed61b786730": "Jūsų prašymo nuoroda",
     "fc036ea0e9f0": "Nuoroda į konkrečią puslapį",
     "12a7c0529934": "/docs/getting-started",
@@ -17652,7 +17626,6 @@
     "7dabfacd8273": "Pašalinti valdymo simbolius iš įvykio informacijos",
     "69ac464a4313": "Naudoti realias datas MMMM-MM-DD formatu",
     "d839a1241abd": "Naudokite datas ir laikus UTC formatu MMMM-MM-DDTHH:mm",
-    "751d1192c7e6": "2023-02-20 14:30",
     "1f00ac137bbc": "Paskutinė diena turi būti pirmąją dieną arba po jos",
     "58962f2b802f": "Įvykio pabaiga turi būti vėlesnė už pradžios",
     "12b23d3dcb3b": "Pasirinkite renginį, kuris baigsis iki 9999 m. gruodžio 31 d.",
@@ -18267,7 +18240,6 @@
     "49c11e509b8b": "Pasirinkite mažiau vektorinių sluoksnių, kad SVG neviršytų dviejų megabaitų",
     "b419f000b796": "Pasirinkite bibliotekos simbolį, šešių skaitmenų spalvą ir linijos svorį nuo 1 iki 40",
     "63adccf7113f": "Neteisingas vaizdo kadro laikas",
-    "92ac7691a5d0": "Neteisingas vaizdo įrašų diapazonas fonui pašalinti",
     "01e570b1992f": "Vaizdo įrašų diapazonas per trumpas fono šalinimui",
     "90f8df8b72b1": "Apkarpykite šį klipą iki 600 šaltinio sekundžių prieš pašalindami jo foną",
     "9d06a5614401": "Šiam diapazonui trūksta fono šalinimo rėmelių. Prieš eksportuodami atkurkite foną arba pašalinkite jį dar kartą.",
