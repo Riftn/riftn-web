@@ -2,10 +2,10 @@ import { useLayoutEffect, useRef, useState, type ComponentType } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { can3D, prefersList } from './arcade-view';
-import { lightsDone, lightStreet } from './street-lights';
+import { lightsDone, lightStreet, type EntranceGame } from './street-lights';
 
 /** The entrance with its lights coming on, wherever they had got to. */
-export function StreetLights() {
+export function StreetLights({ places }: { places?: readonly EntranceGame[] }) {
   const box = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const host = box.current;
@@ -13,7 +13,7 @@ export function StreetLights() {
     const shape = window.matchMedia('(max-aspect-ratio: 17/20)');
     const paint = () => {
       host.replaceChildren();
-      lightStreet(host, 'ReactNativeWebView' in window);
+      lightStreet(host, 'ReactNativeWebView' in window, places);
     };
     paint();
     shape.addEventListener?.('change', paint);
@@ -22,7 +22,7 @@ export function StreetLights() {
       // The next screen may take over in the same breath.
       setTimeout(() => { if (!document.querySelector('[data-street-lights]')) lightsDone(); });
     };
-  }, []);
+  }, [places]);
   return <div ref={box} data-street-lights aria-hidden="true" className="absolute inset-0 overflow-hidden bg-[#070912]" />;
 }
 
