@@ -934,7 +934,7 @@ export default function YoutubeMigratePage() {
             </p>
           </div>
         </section>
-        <FeedbackLink source="migration" className="ms-0" />
+        <FeedbackLink source="migration" />
       </FeedSwallowMotion>
 </div>
 </div>
