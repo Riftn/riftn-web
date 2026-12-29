@@ -11,7 +11,8 @@ const roll = (seed: number) => () => (seed = (seed * 16807) % 2147483647) / 2147
 
 /** A dark line of trees at the edge of sight, with a lamp here and there. Painted once. */
 function treeline(renderer: THREE.WebGLRenderer, keep: Keep, small: boolean) {
-  const target = keep(new THREE.WebGLRenderTarget(small ? 4096 : 8192, small ? 128 : 256, { depthBuffer: false, wrapS: THREE.RepeatWrapping }));
+  const compact = small || window.innerWidth * window.devicePixelRatio <= 1440;
+  const target = keep(new THREE.WebGLRenderTarget(compact ? 4096 : 8192, compact ? 128 : 256, { depthBuffer: false, wrapS: THREE.RepeatWrapping }));
   const paint = new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false,
     vertexShader: 'varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0., 1.); }',

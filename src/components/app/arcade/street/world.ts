@@ -3,12 +3,14 @@ import { probeGpu } from '@/lib/game-gpu';
 import { HOME, smallArt, soon } from '../arcade-view';
 import { floorSpeed, floorTravel } from '../pad-ways';
 import { backdrop } from './backdrop';
+import { streetFrame } from './frame';
 import { PLANTER, planters } from './green';
 import { glow, ground, hallDoors, homeward, memory, sign, spill, title, type Plate, type Tint } from './paint';
 import { plinth, townHall } from './hall';
 import { ARCH, portals, type Portal } from './portal';
 import { PRESSED, signs } from './signs';
 import { heavens } from './sky';
+import { powerUp } from '../street-lights';
 import { entranceLift, nightStart, skyWidth } from './moonlight';
 import { laid, wetLight, wetStones, type Lamp } from './wet';
 import { cabinets } from './cabinet';
@@ -119,6 +121,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const lightMode = gpu.software || !gpu.webgl2;
   const renderer = new THREE.WebGLRenderer({ antialias: !lightMode, powerPreference: lightMode ? 'default' : 'high-performance' });
   const canvas = renderer.domElement;
+  const frame = streetFrame(renderer.getContext());
+  let firstPaint: (() => void) | undefined;
   canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none';
   host.append(canvas);
 
@@ -419,6 +423,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   street.traverse((one) => { one.renderOrder = 2; });
 
   // A pair shares one strand. Never string a cable to the square or an empty slot, nor across the name on the town hall.
+  let lightRows: ((now: number) => void) | undefined;
   const pairs: number[] = [];
   for (let i = 0; i + 1 < places.length; i += 2) {
     if (!places[i].end && !places[i + 1].end && pairs.length < (narrow ? 4 : 3)) pairs.push(i);
@@ -440,6 +445,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     const halos = keep(new THREE.InstancedMesh(keep(new THREE.PlaneGeometry(1.5,1.5)), warm, count));
     const matrix = new THREE.Matrix4();
     const wires: number[] = [];
+    const litAt: number[] = [];
+    const colour = new THREE.Color(0, 0, 0);
     pairs.forEach((index,row) => {
       const left = corner(index), right = corner(index + 1);
       const middle = left.clone().lerp(right,.5);
@@ -461,12 +468,32 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
         matrix.makeTranslation(point.x,point.y-.25,point.z);
         bulbs.setMatrixAt(id,matrix);
         halos.setMatrixAt(id,matrix);
+        litAt.push(powerUp.strand(row, i / Math.max(1, lampsOf[row] - 1)));
+        for (const mesh of [bulbs, halos]) mesh.setColorAt(id, colour);
       }
     });
     const wire = keep(new THREE.BufferGeometry());
     wire.setAttribute('position',new THREE.Float32BufferAttribute(wires,3));
     halos.count = bulbs.count = sockets.count = active;
     halos.renderOrder = 3;
+    // Animate the actual bulbs, including the soft halo around each one.
+    // Always finish on a manual skip, even when idle animation is disabled.
+    lightRows = (now) => {
+      if (!host.dataset.ready) return;
+      const cover = host.querySelector<HTMLElement>('[data-street-shadows]');
+      const elapsed = cover ? now - Number(cover.dataset.litAt) : powerUp.end;
+      if (elapsed < powerUp.strand(0, 0)) return;
+      let done = true;
+      for (let i = 0; i < active; i++) {
+        const value = smooth(0, 100, elapsed - litAt[i]);
+        colour.setScalar(value);
+        bulbs.setColorAt(i, colour);
+        halos.setColorAt(i, colour);
+        if (value < 1) done = false;
+      }
+      bulbs.instanceColor!.needsUpdate = halos.instanceColor!.needsUpdate = dirty = true;
+      if (done) lightRows = undefined;
+    };
     scene.add(new THREE.Mesh(wire,bronze),mount,sockets,bulbs,halos);
   }
 
@@ -728,9 +755,15 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   };
   const draw = (now: number) => {
     loop = requestAnimationFrame(draw);
+    if (into?.gone || !frame.painted()) return;
     const gone = now - before, dt = Math.min(gone / 1000, 0.05);
     before = now;
-    if (into?.gone) return;
+    if (firstPaint) {
+      if (renderer.getContext().isContextLost()) { fail(); return; }
+      firstPaint();
+      firstPaint = undefined;
+      return;
+    }
     const walking = own && !into && walk(dt), along = !own && (Math.abs(goal - here) > 0.0008 || Math.abs(speed) > 0.002);
     const moving = walking || along || glide !== null;
     if (moving) moved();
@@ -754,6 +787,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     if (at !== told || focused !== settled) {
       told = at; focused = settled; tell.at(at, focused);
     }
+    lightRows?.(now);
     const awake = moving || leaning || long > 0 || into !== null || dirty;
     // Standing still, only the portals move: half the pictures will do, and none when no portal is in sight.
     if (!awake) {
@@ -775,6 +809,9 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     alive = stir(now, Math.min((now - drawn) / 1000, 0.1));
     drawn = now;
     renderer.render(scene, camera);
+    // Let the browser present the entrance before exposing it. Keep the
+    // software renderer one frame deep even when artwork arrives in a burst.
+    if (lightMode || !host.dataset.revealed || !host.dataset.ready) frame.sent();
     // Once through the door you stay there until the street hears you are outside again.
     if (into && (still || now - into.since > REACH * 0.72 + CROSS)) { into.gone = away = true; tell.enter(into.index, still ? undefined : gate(into.index).poster); return; }
     // A device that cannot keep up gets fewer dots first, then loses the reflections.
@@ -945,7 +982,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       before = now;
       try { draw(now); } catch { fail(); return; }
       if (renderer.getContext().isContextLost()) { fail(); return; }
-      tell.ready({ art_ms: Math.round(art - began), compile_ms: Math.round(compiled - art), draw_ms: Math.round(performance.now() - compiled), triangles: renderer.info.render.triangles, calls: renderer.info.render.calls, dots: ratio });
+      firstPaint = () => tell.ready({ art_ms: Math.round(art - began), compile_ms: Math.round(compiled - art), draw_ms: Math.round(performance.now() - compiled), triangles: renderer.info.render.triangles, calls: renderer.info.render.calls, dots: ratio });
     });
     for (let i = 4; i < order.length && !closed && !failed; i += 2) await Promise.allSettled(order.slice(i, i + 2).map((index) => buildings[index].art()));
   })().catch(fail);
@@ -981,6 +1018,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       watch.disconnect();
       canvas.removeEventListener('webglcontextlost', lost);
       kept.forEach((one) => one.dispose());
+      frame.clear();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
