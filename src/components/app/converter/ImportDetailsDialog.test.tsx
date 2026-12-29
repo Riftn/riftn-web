@@ -42,7 +42,7 @@ describe('reviewing an import', () => {
       <ImportDetailsDialog open={!!url} url={url} mediaKind="video" onCancel={() => {}} onConfirm={onConfirm} />
     );
     const view = render(dialog('one'));
-    fireEvent.click(screen.getByLabelText('converter.removeSound'));
+    fireEvent.click(screen.getByLabelText('converter.keepSound'));
     fireEvent.click(screen.getByText('converter.reviewConfirm'));
     expect(onConfirm).toHaveBeenLastCalledWith(expect.objectContaining({ removeAudio: true }));
     view.rerender(dialog(null));
@@ -57,7 +57,7 @@ describe('reviewing an import', () => {
       <ImportDetailsDialog open={!!url} url={url} mediaKind="video" onCancel={() => {}} onConfirm={onConfirm} />
     );
     const view = render(dialog('one'));
-    fireEvent.click(screen.getByRole('switch'));
+    fireEvent.click(screen.getByLabelText('converter.musicVideo'));
     fireEvent.click(screen.getByText('converter.reviewConfirm'));
     expect(onConfirm).toHaveBeenLastCalledWith(expect.objectContaining({ isMusic: true }));
     view.rerender(dialog(null));

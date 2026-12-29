@@ -325,7 +325,7 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
               {!closed.includes('pins') && pinned.map(line)}
             </section>
           )}
-          {items.length > 0 && (
+          {items.length > 1 && (
             <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <button type="button" data-saved-sort className="my-1 flex min-h-10 items-center gap-2 self-start px-1 text-sm text-foreground">
@@ -341,7 +341,7 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
             <section key={id} data-saved-chat className="mt-3">
               <GroupHead open={!closed.includes(id)} onToggle={() => toggleClosed(id)} count={items.filter(item => groupId(item) === id).length}
                 name={chatName(id)} photo={face(id)} icon={id === 'saved' ? <Bookmark className="h-4 w-4" /> : undefined}
-                onMove={sort.by === 'mine' ? (step) => saveSort({ ...sort, order: moveSavedChat(chatIds, id, step, sort.order) }) : undefined} first={at === 0} last={at === chatIds.length - 1} />
+                onMove={sort.by === 'mine' && chatIds.length > 1 ? (step) => saveSort({ ...sort, order: moveSavedChat(chatIds, id, step, sort.order) }) : undefined} first={at === 0} last={at === chatIds.length - 1} />
               {!closed.includes(id) && items.filter(item => groupId(item) === id).map(line)}
             </section>)}
           {list.hasNextPage && <button type="button" className="px-3 py-2 text-left text-[14px] text-white" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>{t('common.loadMore', { defaultValue: 'Load more' })}</button>}
@@ -376,7 +376,7 @@ function GroupHead({ name, count, open, onToggle, photo, icon, onMove, first, la
         </Avatar>
         <span className="min-w-0 truncate text-[16px] font-bold text-white">{name}</span>
         <span className="text-[13px] text-zinc-400">{formatCount(count)}</span>
-        <ChevronDown className={cn('ms-auto h-[18px] w-[18px] shrink-0 text-zinc-400 transition-transform duration-200', !open && '-rotate-90 rtl:rotate-90')} />
+        {!onMove && <ChevronDown className={cn('ms-auto h-[18px] w-[18px] shrink-0 text-zinc-400 transition-transform duration-200', !open && '-rotate-90 rtl:rotate-90')} />}
       </button>
       {onMove && (
         <>
