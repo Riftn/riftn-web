@@ -1,0 +1,34 @@
+import type { PublicOverlay } from './types';
+
+// On the boot path (the live card reads it); keep the rest of the registry off it.
+
+type OverlayRead = Pick<PublicOverlay, 'widgets' | 'controls' | 'renderIn'> | undefined | null;
+
+const tipAlertOf = (overlay: OverlayRead) => overlay?.widgets.find((w) => w.enabled && w.kind === 'tip_alert');
+
+/**
+ * True when this creator's tip alert is a banner the viewer's own player draws.
+ * It stands in for the full gift; every other tip alert leaves the gift to play.
+ */
+export function overlayDrawsTipBanner(overlay: OverlayRead): boolean {
+  const alert = tipAlertOf(overlay);
+  return !!alert && overlay?.renderIn === 'app' && alert.settings?.style === 'banner';
+}
+
+/**
+ * Whether a tip plays its full gift over the player. This is the gift's only
+ * copy: a creator's video never carries it, or it would play again seconds
+ * later. A banner in the video does not cancel it. The sender always sees
+ * the gift they paid for, even one under the creator's smallest alert.
+ */
+export function playsGift(overlay: OverlayRead, amount: number, own = false): boolean {
+  if (overlay?.controls?.alertsPaused || overlayDrawsTipBanner(overlay)) return false;
+  if (own) return true;
+  return amount >= (Number(tipAlertOf(overlay)?.settings?.minAmount) || 0);
+}
+
+/** The creator only wants tips shown once they are paid. */
+export const showsPaidTipsOnly = (overlay: OverlayRead): boolean => tipAlertOf(overlay)?.settings?.confirmedOnly === true;
+
+/** The creator keeps what tippers write off the screen. */
+export const hidesTipMessage = (overlay: OverlayRead): boolean => tipAlertOf(overlay)?.settings?.showMessage === false;
