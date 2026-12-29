@@ -2,6 +2,7 @@ import { LoadFailed } from '@/components/app/LoadFailed';
 import { GrowingTextarea } from '@/components/ui/growing-field';
 import { useMemo, useState, type ReactNode } from 'react';
 import { AppState } from '@/components/app/AppState';
+import { BackToTop } from '@/components/app/BackToTop';
 import { initialOf } from '@/lib/person-name';
 import { ArrowDown, ArrowLeft, ArrowUp, ArrowUpDown, Bookmark, Check, ChevronDown, Folder, FolderPlus, MoreHorizontal, Pencil, Pin, PinOff, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -346,6 +347,7 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
             </section>)}
           {list.hasNextPage && <button type="button" className="px-3 py-2 text-left text-[14px] text-white" disabled={list.isFetchingNextPage} onClick={() => void list.fetchNextPage()}>{t('common.loadMore', { defaultValue: 'Load more' })}</button>}
         </div>
+        <BackToTop box className="bottom-0" />
       </div>
       <Dialog open={!!moving} onOpenChange={(open) => { if (!open) setMoving(null); }}>
         <DialogContent data-saved-move className="sm:max-w-sm">

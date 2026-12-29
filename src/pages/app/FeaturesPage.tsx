@@ -6,6 +6,8 @@ import { CharCount } from '@/components/ui/CharCount';
 import { followSelection } from '@/lib/immersive-rail';
 import { PageIsland, PageTabs, PageEmpty, KitButton } from '@/components/app/page-kit/PageKit';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { BackToTop } from '@/components/app/BackToTop';
+import { getDocumentScrollTop, scrollDocumentTo } from '@/lib/document-scroll';
 import { ClientSource } from './ClientSource';
 import { BuildActivity } from './BuildActivity';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
@@ -1213,6 +1215,8 @@ function BuildBoard() {
   const listCategory: FeatureCategory | 'all' = category === NOT_FEASIBLE ? 'all' : category;
   // Not feasible only lives on the Requests tab; leaving it falls back to All.
   const openTab = useCallback((tab: PageTab) => {
+    // Far down a list, the next one starts at its top instead of jumping there on its own.
+    if (getDocumentScrollTop() > window.innerHeight) scrollDocumentTo(0);
     setActiveTab(tab);
     // Requests answered since the last look leave the Options list now.
     if (tab === 'options') void queryClient.refetchQueries({ queryKey: ['feature-requests-options'], stale: true });
@@ -2064,6 +2068,7 @@ function BuildBoard() {
       )}
       </FeedSwallowMotion>
 </div>
+<BackToTop className="bottom-[calc(env(safe-area-inset-bottom)+84px)] me-4 lg:bottom-6" />
 </div>
 
 
