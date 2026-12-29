@@ -9,6 +9,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { CATEGORIES, FEATURES, PLATFORMS, COMPETITOR_REVIEWED_ON, UPDATES_REVIEWED_ON, SOURCES, COMPARISON_FALLBACK_NOTES, STATUS_LABELS, entryFor, featureTotals, filterFeatures, isReviewNote, markFor, type ComparisonFeature, type Mark, type PlatformId } from '@/data/platform-comparison';
 import { comparisonSorts, sortFeatures, supportCount, type ComparisonSort } from '@/data/platform-comparison-sort';
 import { BRAND_MARKS } from '@/data/platform-comparison-marks';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useFilledList } from '@/hooks/use-filled-list';
 import { cn } from '@/lib/utils';
 import { shortDay } from '@/lib/short-date';
@@ -272,18 +273,22 @@ export default function ComparePage() {
         ) : (
           <PageSection flush className="overflow-hidden">
           <div className="grid gap-2 px-3 py-2 text-sm sm:flex sm:items-center">
-            <label className="flex min-w-0 items-center gap-2 text-zinc-400">
+            <div className="flex min-w-0 items-center gap-2 text-zinc-400">
               <span className="shrink-0">{copy('sortBy', 'Sort by')}</span>
-              <select value={sort} onChange={event => setSort(event.target.value)}
-                className="min-h-11 min-w-0 flex-1 rounded-xl border border-white/10 bg-white/5 px-3 text-white">
-                {sortOptions.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
-              </select>
-            </label>
-            {sort === 'category' && <select aria-label={copy('jumpCategory', 'Jump to category')} value="" onChange={event => jumpTo(event.target.value)}
-              className="min-h-11 min-w-0 max-w-full rounded-xl border border-white/10 bg-white/5 px-3 text-white">
-              <option value="" disabled>{copy('jumpCategory', 'Jump to category')}</option>
-              {groups.map(group => <option key={group.category} value={group.category}>{categoryName(group.category)} ({group.rows.length})</option>)}
-            </select>}
+              <Select value={sort} onValueChange={setSort}>
+                <SelectTrigger aria-label={copy('sortBy', 'Sort by')} className="h-11 min-w-0 flex-1 gap-2 text-white sm:w-auto"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {sortOptions.map(option => <SelectItem key={option.id} value={option.id}>{option.label}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
+            {sort === 'category' && <Select value="" onValueChange={jumpTo}>
+              <SelectTrigger aria-label={copy('jumpCategory', 'Jump to category')} className="h-11 min-w-0 gap-2 text-white sm:w-auto"><SelectValue placeholder={copy('jumpCategory', 'Jump to category')} /></SelectTrigger>
+              {/* The table scrolls to the category: focus going back to the button would pull it away. */}
+              <SelectContent onCloseAutoFocus={event => event.preventDefault()}>
+                {groups.map(group => <SelectItem key={group.category} value={group.category}>{categoryName(group.category)} ({group.rows.length})</SelectItem>)}
+              </SelectContent>
+            </Select>}
             <span aria-live="polite" className="sr-only">{filtered.length} {copy('features', 'features')}</span>
           </div>
           <div ref={matrix} data-compare-matrix data-kit-flat-skip className="relative max-h-[calc(100dvh-9.5rem)] overflow-auto overscroll-x-contain border-t border-white/10 bg-background lg:max-h-[calc(100dvh-7rem)]">

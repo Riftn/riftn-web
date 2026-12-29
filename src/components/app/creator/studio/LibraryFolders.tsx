@@ -17,6 +17,7 @@ import Trash2 from "@/components/ui/cut-icons/delete";
 import { useTranslation } from 'react-i18next';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useCreatorFolderStore } from '@/store/creatorFolderStore';
+import { FOLDER_NAME_MAX } from '@/lib/folder-name';
 import { cn } from '@/lib/utils';
 
 export function FolderBar() {
@@ -34,14 +35,14 @@ export function FolderBar() {
   const countFor = (id: string) => Object.values(itemFolderMap).filter((ids) => ids.includes(id)).length;
 
   const create = async () => {
-    const name = await askText(t('creatorFlow.foldersNew'), { placeholder: t('creatorFlow.foldersNewPrompt'), action: t('nav.create') });
+    const name = await askText(t('creatorFlow.foldersNew'), { placeholder: t('creatorFlow.foldersNewPrompt'), maxLength: FOLDER_NAME_MAX, action: t('nav.create') });
     if (!name) return;
     const f = await createFolder(name);
     selectFolder(f.id);
   };
 
   const commitRename = () => {
-    if (renaming && draft.trim()) void renameFolder(renaming, draft.trim().slice(0, 80));
+    if (renaming && draft.trim()) void renameFolder(renaming, draft.trim());
     setRenaming(null);
   };
 
@@ -62,6 +63,7 @@ export function FolderBar() {
               autoFocus
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
+              maxLength={FOLDER_NAME_MAX}
               onBlur={commitRename}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') commitRename();
@@ -112,7 +114,7 @@ export function FolderPicker({ itemId }: { itemId: string }) {
   const createFolder = useCreatorFolderStore((s) => s.createFolder);
 
   const createAndFile = async () => {
-    const name = await askText(t('creatorFlow.foldersNew'), { placeholder: t('creatorFlow.foldersNewPrompt'), action: t('nav.create') });
+    const name = await askText(t('creatorFlow.foldersNew'), { placeholder: t('creatorFlow.foldersNewPrompt'), maxLength: FOLDER_NAME_MAX, action: t('nav.create') });
     if (!name) return;
     const f = await createFolder(name);
     await assign([itemId], f.id);

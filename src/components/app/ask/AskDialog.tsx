@@ -61,6 +61,7 @@ export default function AskDialog() {
               readOnly={question.text.readOnly}
               onChange={event => setText(event.target.value)}
               placeholder={question.text.placeholder}
+              maxLength={question.text.maxLength}
               aria-label={question.text.placeholder ?? question.title}
               className="text-base sm:text-sm"
             />
