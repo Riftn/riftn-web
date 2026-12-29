@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { HOME, smallArt, soon } from '../arcade-view';
+import { floorSpeed, sameFloorTap, type FloorTap } from '../pad-ways';
 import { backdrop } from './backdrop';
 import { PLANTER, planters } from './green';
 import { glow, ground, hallDoors, homeward, sign, spill, title, type Plate, type Tint } from './paint';
@@ -45,6 +46,7 @@ export type Way = 'on' | 'back' | 'left' | 'right' | 'turnLeft' | 'turnRight' | 
 export interface Street {
   /** A key goes down or comes up. */
   hold: (way: Way, down: boolean) => void;
+  look: (x: number, y: number) => void;
   /** Every key is up, and nothing holds the view any more. */
   free: () => void;
   walkTo: (index: number) => void;
@@ -462,8 +464,9 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   let own = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
   const me = { at: new THREE.Vector3(), turn: 0, tilt: 0, ahead: 0, aside: 0, push: 0 };
   const held = new Set<Way>();
+  const stick = new THREE.Vector2();
   /** The spot on the ground somebody tapped, while they are on their way to it. */
-  let heading: { x: number; z: number; since: number; from: number } | null = null;
+  let heading: { x: number; z: number; since: number; from: number; tap: FloorTap | null; fast: boolean } | null = null;
   let glide: { from: THREE.Vector3; facing: THREE.Quaternion; zoom: number; since: number; ms: number } | null = null;
   const standAt = (index: number) => {
     const { stand, look } = spot(index), x = look.x - stand.x, z = look.z - stand.z;
@@ -494,6 +497,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   /** The street takes over, from where you stand. */
   const guided = (index: number) => {
     halt();
+    stick.set(0, 0);
     own = false; here = goal = index; speed = long = 0;
     lean.x = lean.y = lean.toX = lean.toY = 0;
     const far = camera.position.distanceTo(spot(index).stand);
@@ -532,9 +536,15 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     }
   };
   /** Off to a spot on the ground, still facing the same way. */
-  const stroll = ({ x, z }: { x: number; z: number }) => {
+  const stroll = ({ x, z }: { x: number; z: number }, event: PointerEvent) => {
+    // Speed up the original trip. A second ray cast from farther along would move the destination.
+    if (heading?.tap && sameFloorTap(heading.tap, event)) {
+      heading.fast = true;
+      return;
+    }
     loose();
-    heading = { x, z, since: 0, from: Math.hypot(x - me.at.x, z - me.at.z) };
+    const { clientX, clientY, pointerType, timeStamp } = event;
+    heading = { x, z, since: 0, from: Math.hypot(x - me.at.x, z - me.at.z), tap: { clientX, clientY, pointerType, timeStamp }, fast: false };
     me.push = 0;
     if (still) { const was = me.at.clone(); me.at.set(x, me.at.y, z); walls(was.x, was.z); halt(); dirty = true; return; }
     ring.position.set(x, 0.05, z);
@@ -546,22 +556,25 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     const ahead = on('on') - on('back'), aside = on('right') - on('left'), both = ahead && aside ? Math.SQRT1_2 : 1;
     if (heading) {
       // Straight there, whichever way you face. Slower at the end, and no pushing against a wall.
-      const x = heading.x - me.at.x, z = heading.z - me.at.z, left = Math.hypot(x, z), fast = Math.min(15, Math.max(1.2, left * 2.4)) / (left || 1);
+      const x = heading.x - me.at.x, z = heading.z - me.at.z, left = Math.hypot(x, z), fast = floorSpeed(left, heading.fast) / (left || 1);
+      const response = heading.fast ? 1 - Math.exp(-22 * dt) : ease;
       heading.since += dt;
       if (heading.since > 0.4) { if (heading.from - left < 0.25) halt(); else { heading.since = 0; heading.from = left; } }
-      if (left < 0.12) halt();
+      if (left < 0.12) { if (heading?.fast) me.ahead = me.aside = 0; halt(); }
       const go = heading ? fast : 0, sin = Math.sin(me.turn), cos = Math.cos(me.turn);
-      me.ahead += ((-sin * x - cos * z) * go - me.ahead) * ease;
-      me.aside += ((cos * x - sin * z) * go - me.aside) * ease;
+      me.ahead += ((-sin * x - cos * z) * go - me.ahead) * response;
+      me.aside += ((cos * x - sin * z) * go - me.aside) * response;
     } else {
       me.ahead += (ahead * both * pace - me.ahead) * ease;
       me.aside += (aside * both * pace - me.aside) * ease;
     }
     me.push *= Math.exp(-4.5 * dt);
-    const turning = on('turnLeft') - on('turnRight');
+    const turning = on('turnLeft') - on('turnRight') - stick.x;
     me.turn += turning * 1.9 * dt;
+    const tilt = me.tilt;
+    if (stick.y) me.tilt = Math.max(-0.7, Math.min(0.9, tilt - stick.y * 1.2 * dt));
     const forth = me.ahead + me.push, { x, z } = me.at;
-    if (Math.abs(forth) < 0.02 && Math.abs(me.aside) < 0.02) { me.ahead = me.aside = me.push = 0; return turning !== 0; }
+    if (Math.abs(forth) < 0.02 && Math.abs(me.aside) < 0.02) { me.ahead = me.aside = me.push = 0; return turning !== 0 || tilt !== me.tilt; }
     me.at.x += (-Math.sin(me.turn) * forth + Math.cos(me.turn) * me.aside) * dt;
     me.at.z += (-Math.cos(me.turn) * forth - Math.sin(me.turn) * me.aside) * dt;
     me.at.y += (EYE - me.at.y) * Math.min(1, dt * 1.3);
@@ -846,10 +859,10 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     const { moved } = finger;
     finger = null;
     canvas.style.cursor = 'grab';
-    if (moved || event.type === 'pointercancel') return;
-    const hit = under(event);
+    const hit = moved || event.type === 'pointercancel' ? null : under(event);
+    if (hit?.spot) { stroll(hit.spot, event); return; }
+    if (heading) heading.tap = null;
     if (!hit) return;
-    if (hit.spot) { stroll(hit.spot); return; }
     if (glide && hit.index === goal) return;
     if (glide || hit.index !== told || (own && hit.part !== 'door')) guided(hit.index);
     else if (hit.part === 'maker') tell.maker(hit.index);
@@ -894,10 +907,14 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       // Looking round does not stop you. Taking a step yourself does.
       if (way !== 'turnLeft' && way !== 'turnRight') halt();
     },
-    free: () => { held.clear(); loose(); halt(); },
+    look: (x, y) => {
+      if (x || y) loose();
+      stick.set(x, y);
+    },
+    free: () => { held.clear(); stick.set(0, 0); loose(); halt(); },
     outside: () => {
       if (into || away) { here = goal = -1; long = speed = 0; glide = null; if (own) standAt(-1); }
-      into = null; away = false; delete host.dataset.going; held.clear(); halt(); dirty = true;
+      into = null; away = false; delete host.dataset.going; held.clear(); stick.set(0, 0); halt(); dirty = true;
     },
     repaint: (next) => {
       next.forEach((one, index) => {
