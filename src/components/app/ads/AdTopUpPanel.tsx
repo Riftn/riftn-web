@@ -42,6 +42,9 @@ import { useTopUpCredit, useAdsTopUpQuote } from '@/hooks/use-ads';
 import { AdFundingStep } from '@/components/app/ads/AdFundingStep';
 import { AdPayPanel } from '@/components/app/ads/AdPayPanel';
 import { useAppTokensConfig } from '@/hooks/use-app-tokens';
+import { getAppTokensConfig } from '@/lib/api/dehub/app-tokens';
+import { supabase } from '@/integrations/supabase/client';
+import { coversAdTransfer } from '@/lib/ads/payment';
 import dhbCoinImage from '@/assets/dehub-coin.png';
 import {
   checkDHBPaused,
@@ -135,6 +138,13 @@ function ChainTopUpPanel({
     setIsPaying(true);
     setPhase('transfer');
     try {
+      const config = await getAppTokensConfig();
+      if (config?.enabled !== false) throw new Error(t('ads.topUpFailed'));
+      const { data: settlement, error } = await supabase.functions.invoke('ads-topup', { body: { quote: true } });
+      if (error || !coversAdTransfer(config.enabled, ADS_TREASURY, costDhb, effectiveUsd, settlement)) {
+        void refetchQuote();
+        throw new Error(t('ads.priceUnavailable'));
+      }
       const signerAddress = await getWalletAddress();
       const amountWei = toWei(costDhb, DHB_TOKEN.decimals);
 
@@ -215,7 +225,7 @@ function ChainTopUpPanel({
       setIsPaying(false);
       setPhase('idle');
     }
-  }, [costDhb, dhbPrice, effectiveUsd, minTopup, onCredited, topUp, _copy]);
+  }, [costDhb, dhbPrice, effectiveUsd, minTopup, onCredited, topUp, _copy, refetchQuote, t]);
 
   // ---- funding step ------------------------------------------------------
   if (funding) {
