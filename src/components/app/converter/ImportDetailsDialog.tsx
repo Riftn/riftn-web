@@ -36,8 +36,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import Volume2 from '@/components/ui/cut-icons/volume';
-import VolumeX from '@/components/ui/cut-icons/mute';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
@@ -51,6 +49,8 @@ const choiceChip = (chosen: boolean) => cn(
   'inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors',
   chosen ? 'border-white bg-white text-black' : 'border-white/10 bg-white/5 text-zinc-300',
 );
+
+const SWITCH_ROW = 'flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm font-medium text-white';
 
 export interface ImportDetails {
   name: string;
@@ -132,7 +132,7 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t('converter.reviewTitle')}</DialogTitle>
-          <DialogDescription>
+          <DialogDescription className="sr-only">
             {t('converter.reviewSubtitle', {
               source: preview?.sourceLabel || t('converter.thatSource'),
               kind: kindLabel,
@@ -186,23 +186,16 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
           )}
 
           {mediaKind === 'video' && (
-            <button
-              type="button"
-              data-import-sound={removeAudio ? 'off' : 'on'}
-              aria-label={removeAudio ? t('converter.keepSound') : t('converter.removeSound')}
-              title={removeAudio ? t('converter.keepSound') : t('converter.removeSound')}
-              onClick={() => setRemoveAudio(!removeAudio)}
-              className="flex h-11 w-11 items-center justify-center rounded-[10px] text-white transition-transform active:scale-[0.97]"
-            >
-              {removeAudio ? <VolumeX className="h-5 w-5" aria-hidden="true" /> : <Volume2 className="h-5 w-5" aria-hidden="true" />}
-            </button>
-          )}
-
-          {mediaKind === 'video' && (
-            <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm font-medium text-white">
-              {t('converter.musicVideo')}
-              <Switch checked={isMusic} onCheckedChange={setIsMusic} />
-            </label>
+            <div className="flex flex-col">
+              <label data-import-sound={removeAudio ? 'off' : 'on'} className={SWITCH_ROW}>
+                {t('converter.keepSound')}
+                <Switch checked={!removeAudio} onCheckedChange={on => setRemoveAudio(!on)} />
+              </label>
+              <label className={SWITCH_ROW}>
+                {t('converter.musicVideo')}
+                <Switch checked={isMusic} onCheckedChange={setIsMusic} />
+              </label>
+            </div>
           )}
 
           {/* Only shown when the preview came back and said so. A live stream
