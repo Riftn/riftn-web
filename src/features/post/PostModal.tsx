@@ -103,7 +103,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   // rather than in the action bar so it survives the bar's own re-renders, and
   // cleared on close so reopening the composer never reopens a dead broadcast.
   const [liveDevices, setLiveDevices] = useState<LiveDevices>(DEVICES_OFF);
-  const { liveStream, goOnAir, openLiveStream, clearLiveStream } = useLiveHandoff(isOpen, liveDevices);
+  const { liveStream, goOnAir, openLiveStream, clearLiveStream, pickScreen, dropScreen } = useLiveHandoff(isOpen, liveDevices);
   // Off again for every new live: last time's choice must not put anyone on air.
   useEffect(() => { if (!liveStream) setLiveDevices(DEVICES_OFF); }, [isOpen, liveStream]);
   const [articleMode, setArticleMode] = useDraftState(draftScope + ':articleMode', false);
@@ -809,19 +809,23 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           onToggleHashtag: (tag) => actions.setText((cur) => (hasHashtag(cur, tag) ? withoutHashtag(cur, tag) : withHashtags(cur, [tag]))),
           onAddAllHashtags: (tags) => actions.setText((cur) => withHashtags(cur, tags)),
         } : undefined}
-        onPost={() => {
+        onPost={async () => {
           // Going live now needs a camera or a mic; a scheduled live is asked when it starts.
-          if (state.liveMode === 'video' && !state.scheduledDate && !liveDevices.camera && !liveDevices.mic) {
+          if (state.liveMode === 'video' && !state.scheduledDate && !liveDevices.camera && !liveDevices.mic && !liveDevices.screen) {
             toast.error(_copy('goLive.selectDevice', { defaultValue: 'Choose a camera or microphone to go live.' }));
             return;
           }
+          const sharing = state.liveMode === 'video' && !state.scheduledDate && !!liveDevices.screen;
+          if (sharing && (state.isPosting || !(await pickScreen()))) return;
           const soundtrackTag = attachedSound ? buildSoundtrackTag(attachedSound) : undefined;
-          actions.handlePost({
+          await actions.handlePost({
             soundtrackTag,
             privateLive: choosingLive && isPrivateLive ? { askNote: askJoinNote } : undefined,
             allowLyricSongs: canOfferLyrics && allowLyricSongs,
             lyricSong: !!lyricSongFile && state.media.some(item => item.file === lyricSongFile),
           });
+          // Nothing went live: stop sharing.
+          if (sharing) dropScreen();
         }}
         // Photos, a video or plain text: what the feed card can show as it will post.
         onPreview={isQuoting || articleMode || computed.hasAudio || state.poll ? undefined : () => setPreviewOpen(true)}

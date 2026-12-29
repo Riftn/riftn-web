@@ -27,6 +27,17 @@ import type { TFunction } from 'i18next';
 
 export type DisplaySurface = 'browser' | 'window' | 'monitor' | 'unknown';
 
+/** Phones have no screen capture for a website at all. */
+export const canShareScreen =
+  typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getDisplayMedia === 'function';
+
+/** What the broadcaster asks for: 1080p keeps text legible. */
+export const SCREEN_CONSTRAINTS: MediaTrackConstraints = {
+  width: { ideal: 1920 },
+  height: { ideal: 1080 },
+  frameRate: { ideal: 30 },
+};
+
 const MIN_DISPLAY_FRAME_RATE = 5;
 
 interface CaptureControllerLike {

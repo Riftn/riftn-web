@@ -37,8 +37,20 @@ else{const p=out(range(t,3.45,5.75)),s=lerp(8,D,p),x=lerp(CX-W*.32,CX,p),y=lerp(
 function crack(progress,size=D*1.15,red=false){c.save();c.translate(CX,CY);c.scale(size/512,size/512);c.lineCap='round';for(let i=0;i<fractures.length;i++){const pts=fractures[i],end=Math.max(0,Math.min(pts.length,(progress*1.6-i/16)*pts.length));if(end<1)continue;const path=pts.slice(0,Math.ceil(end));stroke(path,red?'#eac1b5':'#e3fbff',2);stroke(path,red?'#602020':'#3e719b',.7);}c.restore();}
 function frost(index,p){badge(index);const f=frostCanvas,g=f.getContext('2d');g.clearRect(0,0,512,512);g.globalCompositeOperation='source-over';g.drawImage(ice,0,0,512,512);g.globalCompositeOperation='destination-in';const edge=1-out(p),gradient=g.createRadialGradient(256,256,Math.max(0,edge*200-65),256,256,Math.max(1,edge*250+20));gradient.addColorStop(0,'#ffffff00');gradient.addColorStop(1,'#ffffffff');g.fillStyle=gradient;g.fillRect(0,0,512,512);g.globalCompositeOperation='source-over';layer(f,CX,CY,D*1.5,smooth(p/.35)*.96);c.save();c.globalAlpha=sat(p)*.13;c.globalCompositeOperation='screen';layer(mask[index],CX,CY,D,1);c.restore();for(let i=0;i<42;i++){const a=i*2.4,r=D*(.58-.46*range(p,i/100,.6+i/100));if(p>i/60)sparkle(CX+Math.cos(a)*r,CY+Math.sin(a)*r,1+rnd(i)*2,Math.sin(sat(p-i/60)*Math.PI)*.35);}}
 function makeShards(){const seeds=Array.from({length:count(24,90)},(_,i)=>[(rnd(i*2+7)-.5)*512,(rnd(i*2+8)-.5)*512]);return seeds.map((o,i)=>{let poly=[[-256,-256],[256,-256],[256,256],[-256,256]];for(let j=0;j<seeds.length&&poly.length;j++){if(i===j)continue;const q=seeds[j],nx=q[0]-o[0],ny=q[1]-o[1],d=(q[0]*q[0]+q[1]*q[1]-o[0]*o[0]-o[1]*o[1])/2,next=[];for(let k=0;k<poly.length;k++){const a=poly[k],b=poly[(k+1)%poly.length],da=a[0]*nx+a[1]*ny-d,db=b[0]*nx+b[1]*ny-d;if(da<=0)next.push(a);if((da<=0)!==(db<=0)){const t=da/(da-db);next.push([lerp(a[0],b[0],t),lerp(a[1],b[1],t)]);}}poly=next;}const centre=poly.reduce((a,b)=>[a[0]+b[0]/poly.length,a[1]+b[1]/poly.length],[0,0]);return{poly,x:centre[0],y:centre[1],spin:(rnd(i+91)-.5)*5,depth:rnd(i+17),i};});}
-function shatter(im,p,inward=false){const k=D*(im===art[0]?1:1.45)/512,alpha=1-smooth(range(p,.65,1));c.save();c.globalAlpha*=alpha;for(const cell of shardCells){const{x:ox,y:oy,poly,spin,depth,i}=cell,delay=rnd(i+91)*.035,u=sat((p-delay)/(1-delay)),speed=.85+depth*2.5,dist=inward?-inout(u)*.98:(1-Math.exp(-u*3))*speed,scale=inward?1-u*.9:1+Math.sin(u*Math.PI)*(depth-.5)*.55;c.save();c.translate(CX+ox*k*(1+dist),CY+oy*k*(1+dist)+(inward?0:u*u*(100+depth*90)));c.rotate(spin*u);c.scale(k*scale*Math.max(.17,Math.abs(Math.cos(u*spin*.8))),k*scale);c.translate(-ox,-oy);c.beginPath();poly.forEach((v,j)=>j?c.lineTo(...v):c.moveTo(...v));c.closePath();c.clip();c.drawImage(im,-256,-256,512,512);if(p>0&&p<.65){c.globalCompositeOperation='screen';c.fillStyle='#ccedff';c.globalAlpha*=Math.max(0,Math.sin(u*8+i))*u*.3;c.fillRect(-256,-256,512,512);}c.restore();}c.restore();}
-function fractureLines(p){c.save();c.translate(CX,CY);c.scale(D*1.45/512,D*1.45/512);c.globalAlpha=smooth(p)*.7;c.lineWidth=1;for(const cell of shardCells){if(rnd(cell.i+12)>p)continue;const pts=cell.poly.concat([cell.poly[0]]);stroke(pts,'#dffaff',1);}c.restore();}
+// The light a shard catches, in the shape of its own picture.
+const glints=new Map();
+function glintOf(im){let q=glints.get(im);if(!q){q=off();const g=q.getContext('2d');g.drawImage(im,0,0,512,512);g.globalCompositeOperation='source-in';g.fillStyle='#ccedff';g.fillRect(0,0,512,512);glints.set(im,q);}return q;}
+function shatter(im,p,inward=false){const k=D*(im===art[0]?1:1.45)/512,alpha=1-smooth(range(p,.65,1));c.save();c.globalAlpha*=alpha;for(const cell of shardCells){const{x:ox,y:oy,poly,spin,depth,i}=cell,delay=rnd(i+91)*.035,u=sat((p-delay)/(1-delay)),speed=.85+depth*2.5,dist=inward?-inout(u)*.98:(1-Math.exp(-u*3))*speed,scale=inward?1-u*.9:1+Math.sin(u*Math.PI)*(depth-.5)*.55;c.save();c.translate(CX+ox*k*(1+dist),CY+oy*k*(1+dist)+(inward?0:u*u*(100+depth*90)));c.rotate(spin*u);c.scale(k*scale*Math.max(.17,Math.abs(Math.cos(u*spin*.8))),k*scale);c.translate(-ox,-oy);c.beginPath();poly.forEach((v,j)=>j?c.lineTo(...v):c.moveTo(...v));c.closePath();c.clip();c.drawImage(im,-256,-256,512,512);if(p>0&&p<.65){c.globalCompositeOperation='screen';c.globalAlpha*=Math.max(0,Math.sin(u*8+i))*u*.3;c.drawImage(glintOf(im),-256,-256,512,512);}c.restore();}c.restore();}
+// Drawn on the ice alone: the cells fill a square, and the ice does not.
+function fractureLines(p){
+  if(!frostCanvas||!ice)return;
+  const g=frostCanvas.getContext('2d');
+  g.globalCompositeOperation='source-over';g.clearRect(0,0,512,512);
+  g.save();g.translate(256,256);g.strokeStyle='#dffaff';g.lineWidth=1;
+  for(const cell of shardCells){if(rnd(cell.i+12)>p)continue;g.beginPath();cell.poly.forEach((v,j)=>j?g.lineTo(v[0],v[1]):g.moveTo(v[0],v[1]));g.closePath();g.stroke();}
+  g.restore();g.globalCompositeOperation='destination-in';g.drawImage(ice,0,0,512,512);g.globalCompositeOperation='source-over';
+  layer(frostCanvas,CX,CY,D*1.45,smooth(p)*.7);
+}
 function finishingLight(t){const begin=mode==='promotion'?5.55:2.45,p=range(t,begin,begin+.8);if(p<=0||p>=1)return;const g=glintCanvas.getContext('2d');g.clearRect(0,0,256,256);g.globalCompositeOperation='source-over';g.drawImage(art[1],0,0,256,256);g.globalCompositeOperation='source-in';const x=lerp(-100,400,p),gr=g.createLinearGradient(x-45,0,x+45,40);gr.addColorStop(0,'#ffffff00');gr.addColorStop(.45,'#ffffff00');gr.addColorStop(.53,'#fff9dd88');gr.addColorStop(.63,'#ffffff00');gr.addColorStop(1,'#ffffff00');g.fillStyle=gr;g.fillRect(0,0,256,256);g.globalCompositeOperation='source-over';c.save();c.globalCompositeOperation='screen';layer(glintCanvas,CX,CY,D,.38*Math.sin(p*Math.PI));c.restore();}
 function atmosphere(t){const id=world().id,life=mode==='promotion'?Math.sin(range(t,.5,6.2)*Math.PI):Math.sin(range(t,.3,3.2)*Math.PI);if(life<=0)return;c.save();if(id==='winter'){for(let i=0;i<count(15,110);i++){const x=rnd(i+301)*W+Math.sin(t*.55+i)*9,y=(rnd(i+403)*H+t*(7+rnd(i)*11))%H;c.globalAlpha=life*(.07+rnd(i+101)*.2);c.fillStyle='#d3f5ff';c.beginPath();c.arc(x,y,.5+rnd(i+208)*1.2,0,TAU);c.fill();}}if(id==='jungle'){for(let i=0;i<14;i++)glow(rnd(i+330)*W+Math.sin(t+i)*12,H*.25+rnd(i+480)*H*.5+Math.cos(t*.7+i)*14,3,'#ddeb9a',life*(.04+.14*Math.pow(Math.sin(t*.7+i),2)));}if(id==='lavalamp')glow(CX,CY+D*.45,D*.8,'#d75a25',life*.035);if(id==='hazy'){glow(CX-D*.5,CY+20,D*.75,'#b299dc',life*.035);glow(CX+D*.45,CY-20,D*.65,'#8fc1d9',life*.025);}if(id==='island'){c.globalAlpha=life*.09;c.beginPath();c.rect(0,CY+D*.45,W,H);c.clip();for(let i=0;i<12;i++){const pts=[];for(let x=0;x<W;x+=8)pts.push([x,CY+D*.5+i*15+Math.sin(x*.023+t+i)*8]);stroke(pts,'#94ffe8',1);}}c.restore();}
 function mist(t,alpha,color='#c9e7f4',spread=1){c.save();c.globalCompositeOperation='screen';for(let i=0;i<24;i++){const x=CX+(rnd(i+100)-.5)*D*2.1*spread+Math.sin(t*.4+i)*15,y=CY+(rnd(i+160)-.5)*D*.55-(t%10)*4,r=25+rnd(i+190)*50;glow(x,y,r,color,sat(alpha)*(.025+rnd(i)*.03));}c.restore();}
@@ -298,7 +310,9 @@ const impact=()=>.55+rank()*1.65;
 const isMegaWar=()=>tierIndex===12&&world().id==='war'&&mode==='promotion';
 const isVolcanic=()=>tierIndex>=4&&world().id==='lavalamp'&&mode==='promotion';
 const isCustomSequence=()=>isMegaWar()||isVolcanic()||world().id==='swarms'||(world().id==='island'&&mode==='promotion'&&tierIndex>0);
-const targetDuration=()=>mode==='click'?1.65:9+rank()*(world().id==='lavalamp'?13:world().id==='war'?11:9);
+// Only the sequences choreographed for a long ceremony run long. The others are
+// written for 6.5 seconds: stretched further, the badge hung still for half of it.
+const targetDuration=()=>mode==='click'?1.65:!isCustomSequence()?6.5+rank()*1.5:9+rank()*(world().id==='lavalamp'?13:world().id==='war'?11:9);
 const tempo=()=>targetDuration()/duration();
 const playDuration=()=>duration()*tempo();
 // Opening a badge is a short flight, independent of its promotion rank.
@@ -421,8 +435,10 @@ function tierWinter(t,promote){
   if(tierIndex>=4&&p>0&&p<1)for(let i=0;i<count(6,44);i++){
     const a=i*2.4,r=D*(.38+out(p)*(1+rnd(i))),x=CX+Math.cos(a)*r,y=CY+Math.sin(a)*r+p*p*D*.4,s=D*(.035+rnd(i+12)*.055)*(1-p*.5);
     c.save();c.translate(x,y);c.rotate(a+p*(rnd(i)-.5)*6);c.globalAlpha=(1-p)*.8;
-    c.fillStyle=i%2?'#a7d9ee55':'#e2faff77';c.strokeStyle='#d9f9ff99';c.lineWidth=.6;
-    c.beginPath();c.moveTo(-s,0);c.lineTo(0,-s*1.9);c.lineTo(s*.6,s*.5);c.closePath();c.fill();c.stroke();c.restore();
+    // Splinters cut from the ice itself; flat triangles read as a broken picture.
+    c.beginPath();c.moveTo(-s*.6,0);c.lineTo(0,-s*1.5);c.lineTo(s*.5,s*.4);c.closePath();
+    if(ice){const at=rnd(i+44)*TAU,k=D*.45;c.clip();c.drawImage(ice,Math.cos(at)*k-D*.725,Math.sin(at)*k-D*.725,D*1.45,D*1.45);}
+    c.restore();
   }
   c.restore();if(tierIndex===12)glow(CX,CY,D*2.5,'#d5faff',Math.sin(p*Math.PI)*.2);
 }
@@ -808,7 +824,7 @@ const renderers={cosmic,winter,jungle,hazy,swarms,lavalamp:lava,island,horror,wa
 
 function prepare(oldArt,newArt,tier=0) {
   tierIndex=Number.isFinite(tier)?Math.max(0,Math.min(12,Math.trunc(tier))):0;
-  art=[oldArt,newArt]; mask=[]; frozen=[]; pixels=[]; bloodArt=[]; tideArt=[];
+  art=[oldArt,newArt]; glints.clear(); mask=[]; frozen=[]; pixels=[]; bloodArt=[]; tideArt=[];
   glintCanvas=glintCanvas||off(256);
   if(['hazy','war','lavalamp'].includes(theme)&&!smokeClouds.length)smokeClouds=[makeSmokeCloud(0),makeSmokeCloud(1),makeSmokeCloud(2)];
   if(theme==='lavalamp'&&!lavaSurface){lavaSurface=off(224);lavaPixels=lavaSurface.getContext('2d').createImageData(224,224);}
@@ -868,6 +884,6 @@ return {
   },
   still(box){c.clearRect(0,0,W,H);if(art[1])badge(1,box?box.x+box.size/2:CX,box?box.y+box.size/2:CY,box?box.size:D);},
   clear(){c.clearRect(0,0,W,H);},
-  dispose(){art=[];mask=[];frozen=[];pixels=[];bloodArt=[];tideArt=[];planets=[];ice=null;glintCanvas=null;frostCanvas=null;lavaSurface=null;lavaPixels=null;smokeClouds=[];warSmokeClouds=[];oceanFrame=null;},
+  dispose(){glints.clear();art=[];mask=[];frozen=[];pixels=[];bloodArt=[];tideArt=[];planets=[];ice=null;glintCanvas=null;frostCanvas=null;lavaSurface=null;lavaPixels=null;smokeClouds=[];warSmokeClouds=[];oceanFrame=null;},
 };
 }

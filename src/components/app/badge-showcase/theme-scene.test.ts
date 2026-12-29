@@ -81,6 +81,22 @@ describe('themed badge timelines', () => {
     expect(surface.depth()).toBe(0);
     scene.dispose();
   });
+  it('Winter promotes at the pace it was written for, without a square of cracks', () => {
+    vi.spyOn(document, 'createElement').mockImplementation(() => canvas() as unknown as HTMLElement);
+    const surface = canvas(), context = surface.getContext();
+    const scene = createBadgeScene(surface as unknown as HTMLCanvasElement, 'winter');
+    const art = canvas() as unknown as HTMLCanvasElement;
+    scene.setIce(art); scene.prepare(art, art, 12);
+    scene.geometry(390, 844, { x: 80, y: 100, size: 230 }); scene.start(null, true);
+    expect(scene.duration()).toBeLessThanOrEqual(8);
+    // Shard light takes the picture's shape: no filled tiles while it flies apart.
+    const fills: unknown[][] = [];
+    Object.assign(context, { fillRect: (...args: unknown[]) => { fills.push(args); } });
+    scene.draw(scene.duration() * .55);
+    expect(fills.length).toBeGreaterThan(0);
+    expect(fills.filter(([, , width]) => width === 512)).toEqual([]);
+    scene.dispose();
+  });
   for (const { id } of BADGE_WORLDS) {
     it(`${id}: a top-tier click flies the existing badge from its username to the hero`, () => {
       vi.spyOn(document, 'createElement').mockImplementation(() => canvas() as unknown as HTMLElement);

@@ -9,6 +9,9 @@ import MicOff from '@/components/ui/cut-icons/mic-off';
 import Add from '@/components/ui/cut-icons/add';
 import Upload from '@/components/ui/cut-icons/upload';
 import { LiveMicBars } from '@/components/app/audio/LiveMicBars';
+import { ScreenShare, ScreenShareOff } from 'lucide-react';
+import { canShareScreen } from '@/lib/livepeer/display-capture';
+import { withDevice } from '../lib/live-devices';
 import type { LiveDevices, MediaFile } from '../types';
 import { SlotHost } from './slots';
 import { useComposerActions } from './ComposerActions';
@@ -60,15 +63,16 @@ export function LiveWork({ devices, onDevices, title, onTitle, onAir, scheduled 
         <video ref={video} autoPlay muted playsInline hidden={!showing} />
         {showing ? <b className="cp-live-note">{t('createPage.live.onlyYou', { defaultValue: 'Only you can see this' })}</b> : (
           <div className="cp-live-off">
-            <VideoOff />
-            <b>{refused ? t('createPage.live.blocked', { defaultValue: 'Your browser is blocking the camera' }) : devices.camera ? t('createPage.live.check', { defaultValue: 'Check your camera and mic first' }) : devices.mic ? t('createPage.live.cameraOff', { defaultValue: 'Camera off, mic only' }) : t('goLive.selectDevice', { defaultValue: 'Choose a camera or microphone to go live.' })}</b>
-            <button type="button" className="cp-btn" data-solid="" data-contrast-solid="" onClick={() => { if (!devices.camera) onDevices({ ...devices, camera: true }); start(); }}>{t('createPage.live.turnOn', { defaultValue: 'Turn on camera' })}</button>
-            {!refused && <span>{t('createPage.live.private', { defaultValue: 'Nobody sees it until you go live.' })}</span>}
+            {devices.screen ? <ScreenShare /> : <VideoOff />}
+            <b>{refused ? t('createPage.live.blocked', { defaultValue: 'Your browser is blocking the camera' }) : devices.screen ? t('goLive.sourceScreen', { defaultValue: 'Screen' }) : devices.camera ? t('createPage.live.check', { defaultValue: 'Check your camera and mic first' }) : devices.mic ? t('createPage.live.cameraOff', { defaultValue: 'Camera off, mic only' }) : t('goLive.selectDevice', { defaultValue: 'Choose a camera or microphone to go live.' })}</b>
+            {!devices.screen && <button type="button" className="cp-btn" data-solid="" data-contrast-solid="" onClick={() => { if (!devices.camera) onDevices(withDevice(devices, 'camera', true)); start(); }}>{t('createPage.live.turnOn', { defaultValue: 'Turn on camera' })}</button>}
+            {!refused && <span>{devices.screen ? t('goLive.screenPickHint', { defaultValue: "You'll pick the screen, window or tab next. Then it goes live with your selected audio." }) : t('createPage.live.private', { defaultValue: 'Nobody sees it until you go live.' })}</span>}
           </div>
         )}
         <div className="cp-media-bar">
-          <button type="button" className="cp-media-tool" aria-pressed={devices.camera} onClick={() => onDevices({ ...devices, camera: !devices.camera })}>{devices.camera ? <Video /> : <VideoOff />}{t('goLive.sourceCamera', { defaultValue: 'Camera' })}</button>
+          <button type="button" className="cp-media-tool" aria-pressed={devices.camera} onClick={() => onDevices(withDevice(devices, 'camera', !devices.camera))}>{devices.camera ? <Video /> : <VideoOff />}{t('goLive.sourceCamera', { defaultValue: 'Camera' })}</button>
           <button type="button" className="cp-media-tool" aria-pressed={devices.mic} onClick={() => onDevices({ ...devices, mic: !devices.mic })}>{devices.mic ? <Mic /> : <MicOff />}{t('goLive.microphone', { defaultValue: 'Microphone' })}</button>
+          {canShareScreen && <button type="button" className="cp-media-tool" aria-pressed={!!devices.screen} onClick={() => onDevices(withDevice(devices, 'screen', !devices.screen))}>{devices.screen ? <ScreenShare /> : <ScreenShareOff />}{t('goLive.sourceScreen', { defaultValue: 'Screen' })}</button>}
           {stream && devices.mic && <LiveMicBars stream={stream} className="cp-live-bars" />}
           <span className="cp-media-end"><SlotHost name="studio" className="cp-live-studio" /></span>
         </div>
