@@ -22,6 +22,10 @@ vi.mock('@/components/app/page-kit/PageKit', () => ({ PageBody: 'div', PageIslan
 vi.mock('@/components/app/FeedbackLink', () => ({ FeedbackLink: () => null }));
 vi.mock('@/components/app/converter/ImportDetailsDialog', () => ({ ImportDetailsDialog: () => null }));
 vi.mock('@/components/app/converter/PodcastImportSection', () => ({ PodcastImportSection: () => null }));
+vi.mock('@/components/app/mint/MintChainSheet', () => ({ MintChainSheet: () => null }));
+vi.mock('@/components/app/converter/useConverterMint', () => ({
+  markForMint: vi.fn(), wantsMint: () => false, useConverterMint: () => ({ ask: null, isMinting: false }),
+}));
 vi.mock('@/components/SEOHead', () => ({ SEOHead: () => null }));
 vi.mock('@/components/ui/button', () => ({ Button: () => null }));
 vi.mock('@/components/ui/checkbox', () => ({ Checkbox: () => null }));

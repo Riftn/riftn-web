@@ -17,6 +17,8 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PageSection } from '@/components/app/page-kit/PageKit';
+import { markForMint } from './useConverterMint';
+import { Switch } from '@/components/ui/switch';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAuthPrompt } from '@/components/app/AuthPrompt';
 import {
@@ -35,7 +37,7 @@ function formatDuration(sec: number | null): string {
   return `${m}:${String(s).padStart(2, '0')}`;
 }
 
-export function PodcastImportSection() {
+export function PodcastImportSection({ onQueued }: { onQueued?: () => void }) {
   const { t } = useTranslation();
   const { requireAuth } = useAuthPrompt();
 
@@ -44,6 +46,7 @@ export function PodcastImportSection() {
   const [preview, setPreview] = useState<PodcastPreview | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [ownershipConfirmed, setOwnershipConfirmed] = useState(false);
+  const [mint, setMint] = useState(false);
   const [importing, setImporting] = useState(false);
   const [results, setResults] = useState<{ guid: string; title: string; state: 'queued' | 'skipped' }[]>([]);
 
@@ -112,6 +115,9 @@ export function PodcastImportSection() {
             state: job.jobId ? 'queued' : 'skipped',
           })),
         );
+        if (mint) markForMint(res.jobs.flatMap(job => job.jobId ? [job.jobId] : []));
+        setMint(false);
+        onQueued?.();
         toast.message(t('converter.toastQueued'));
         setSelected(new Set());
       } catch (err) {
@@ -203,6 +209,11 @@ export function PodcastImportSection() {
                 <Checkbox checked={ownershipConfirmed} className="pointer-events-none mt-px" />
                 <span>{t('converter.ownership')}</span>
               </div>
+
+              <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-sm font-medium text-white">
+                {t('postInfo.mintPost')}
+                <Switch checked={mint} onCheckedChange={setMint} />
+              </label>
 
               <Button
                 variant="glass"

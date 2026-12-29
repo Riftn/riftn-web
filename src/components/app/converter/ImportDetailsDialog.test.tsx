@@ -23,7 +23,7 @@ describe('reviewing an import', () => {
     fireEvent.change(nameBox(), { target: { value: 'My own title' } });
     fireEvent.change(wordsBox(), { target: { value: 'My own words' } });
     fireEvent.click(screen.getByText('converter.reviewConfirm'));
-    expect(onConfirm).toHaveBeenCalledWith({ name: 'My own title', description: 'My own words', rotation: 0, removeAudio: false, isMusic: false });
+    expect(onConfirm).toHaveBeenCalledWith({ name: 'My own title', description: 'My own words', rotation: 0, removeAudio: false, isMusic: false, mint: false });
 
     view.rerender(dialog(null));
     view.rerender(dialog('two'));
@@ -59,11 +59,11 @@ describe('reviewing an import', () => {
     const view = render(dialog('one'));
     fireEvent.click(screen.getByLabelText('converter.musicVideo'));
     fireEvent.click(screen.getByText('converter.reviewConfirm'));
-    expect(onConfirm).toHaveBeenLastCalledWith(expect.objectContaining({ isMusic: true }));
+    expect(onConfirm).toHaveBeenLastCalledWith(expect.objectContaining({ isMusic: true, mint: false }));
     view.rerender(dialog(null));
     view.rerender(dialog('https://music.youtube.com/watch?v=dQw4w9WgXcQ'));
     fireEvent.click(screen.getByText('converter.reviewConfirm'));
-    expect(onConfirm).toHaveBeenLastCalledWith(expect.objectContaining({ isMusic: true }));
+    expect(onConfirm).toHaveBeenLastCalledWith(expect.objectContaining({ isMusic: true, mint: false }));
   });
 
   it('keeps edits to a link that was closed without importing', async () => {
@@ -76,5 +76,23 @@ describe('reviewing an import', () => {
     view.rerender(dialog(null));
     view.rerender(dialog('one'));
     await waitFor(() => expect(nameBox().value).toBe('Half done'));
+  });
+
+  it('mints only the import it was switched on for', async () => {
+    const onConfirm = vi.fn();
+    const dialog = (url: string | null) => (
+      <ImportDetailsDialog open={!!url} url={url} mediaKind="audio" onCancel={() => {}} onConfirm={onConfirm} />
+    );
+    const view = render(dialog('mint one'));
+    await waitFor(() => expect(nameBox().value).toBe('Title of mint one'));
+    fireEvent.click(screen.getByLabelText('postInfo.mintPost'));
+    fireEvent.click(screen.getByText('converter.reviewConfirm'));
+    expect(onConfirm.mock.lastCall?.[0].mint).toBe(true);
+
+    view.rerender(dialog(null));
+    view.rerender(dialog('mint two'));
+    await waitFor(() => expect(nameBox().value).toBe('Title of mint two'));
+    fireEvent.click(screen.getByText('converter.reviewConfirm'));
+    expect(onConfirm.mock.lastCall?.[0].mint).toBe(false);
   });
 });

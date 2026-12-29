@@ -43,6 +43,9 @@ import { SEOHead } from '@/components/SEOHead';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
+import { MintChainSheet } from '@/components/app/mint/MintChainSheet';
+import { getDefaultChainId } from '@/lib/chains/default-chain';
+import { markForMint, useConverterMint, wantsMint } from '@/components/app/converter/useConverterMint';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { useAuthPrompt } from '@/components/app/AuthPrompt';
 import {
@@ -252,6 +255,8 @@ function ConverterSession() {
     return () => clearInterval(id);
   }, [hasLive, isAuthenticated, refresh]);
 
+  const lateMint = useConverterMint(imports, reviewing !== null);
+
   const handlePaste = async () => {
     try {
       const text = await navigator.clipboard.readText();
@@ -264,7 +269,7 @@ function ConverterSession() {
   /** Sends one link. `ownershipConfirmed` is sent as true: there is no rights
    * tick any more, and imports fall under the copyright policy shown below. */
   const queueImport = useCallback(
-    (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270; removeAudio?: boolean; isMusic?: boolean }, retryId?: string) => {
+    (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270; removeAudio?: boolean; isMusic?: boolean; mint?: boolean }, retryId?: string) => {
       requireAuth(async () => {
         if (!mounted.current || submittingRef.current) return;
         submittingRef.current = true;
@@ -286,6 +291,7 @@ function ConverterSession() {
             removeAudio: details?.removeAudio,
             category: details?.isMusic ? MUSIC_CATEGORY : undefined,
           });
+          if (details?.mint) markForMint([jobId]);
           if (!mounted.current) return;
           if (retryId !== undefined && String(jobId) !== retryId) {
             setPrevious(current => new Set(current).add(retryId));
@@ -329,7 +335,7 @@ function ConverterSession() {
   // Retry needs the current draft and auth prompt, but typing should not rebuild the queue.
   const retryRef = useRef(queueImport);
   useLayoutEffect(() => { retryRef.current = queueImport; }, [queueImport]);
-  const retry = useCallback((job: YoutubeImportStatusResponse) => retryRef.current(job.url!, job.mediaKind, { name: '', description: '', rotation: job.rotation, removeAudio: job.removeAudio, isMusic: job.isMusic }, String(job.jobId)), []);
+  const retry = useCallback((job: YoutubeImportStatusResponse) => retryRef.current(job.url!, job.mediaKind, { name: '', description: '', rotation: job.rotation, removeAudio: job.removeAudio, isMusic: job.isMusic, mint: wantsMint(job.jobId) }, String(job.jobId)), []);
 
   const stopDownload = useCallback(async (id: string) => {
     setStopping(current => new Set(current).add(id));
@@ -374,7 +380,7 @@ function ConverterSession() {
           ]} />} />
         <PageBody className="flex flex-col gap-3">
         {activeTab === 'podcast' ? (
-          <PodcastImportSection />
+          <PodcastImportSection onQueued={() => void refresh()} />
         ) : (
         <PageSection className="flex flex-col gap-4">
           {/* Same look as the sidebar's search box — bg-zinc-900/rounded-xl/no
@@ -487,6 +493,18 @@ function ConverterSession() {
         <FeedbackLink source="converter" />
         </PageBody>
       </div>
+
+      <MintChainSheet
+        open={!!lateMint.ask}
+        onOpenChange={open => { if (!open) lateMint.close(); }}
+        defaultChainId={Number(getDefaultChainId())}
+        postType={lateMint.ask?.postType}
+        isMinting={lateMint.isMinting}
+        onConfirm={(chainId, edition) => {
+          const { tokenId } = lateMint.ask!;
+          void lateMint.mint(tokenId, undefined, chainId, edition).then(ok => { if (ok) lateMint.close(); });
+        }}
+      />
 
       <ImportDetailsDialog
         open={reviewing !== null}

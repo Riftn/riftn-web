@@ -19,6 +19,7 @@ import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
 import { FindOnStreet } from './ArcadeFinder';
 import { StreetLights } from './ArcadeNight';
+import { remainingLightTime } from './street-lights';
 import { StreetPad } from './StreetPad';
 import { SQUARE, type ArcadePlace } from './arcade-places';
 import { chooseMotion, HOME, soon, wantsMotion } from './arcade-view';
@@ -59,7 +60,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
   const [ready, setReady] = useState(false);
   const [finding, setFinding] = useState(false);
   const [at, setAt] = useState<number | null>(null);
-  const [narrow, setNarrow] = useState(() => window.innerWidth / window.innerHeight < 0.85);
+  const [narrow, setNarrow] = useState(() => window.innerWidth / window.innerHeight <= 0.85);
   // A phone may take the graphics card away from a page in the background: the street is built again on the way back.
   const [built, setBuilt] = useState(0);
   const lostAt = useRef(-Infinity);
@@ -87,7 +88,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
   act.current = { go, visit, arrive, onHome };
 
   useEffect(() => {
-    const turned = () => setNarrow(window.innerWidth / window.innerHeight < 0.85);
+    const turned = () => setNarrow(window.innerWidth / window.innerHeight <= 0.85);
     window.addEventListener('resize', turned);
     return () => window.removeEventListener('resize', turned);
   }, []);
@@ -167,13 +168,23 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
     return () => document.removeEventListener('fullscreenchange', changed);
   }, []);
 
-  // The lights go once the street has faded in over them.
+  // A fast connection can finish the sequence on top of a playable world.
+  // Never hold a gesture, key or wheel event for the animation.
+  const [revealed, setRevealed] = useState(false);
   const [unlit, setUnlit] = useState(true);
   useEffect(() => {
-    if (!ready || !unlit) return;
-    const timer = setTimeout(() => setUnlit(false), 600);
-    return () => clearTimeout(timer);
-  }, [ready, unlit]);
+    if (!unlit) return;
+    const enter = () => setRevealed(true);
+    const events = ['pointerdown', 'keydown', 'wheel'];
+    events.forEach((name) => window.addEventListener(name, enter, true));
+    const timer = ready && !revealed ? setTimeout(enter, remainingLightTime()) : undefined;
+    const cleanup = ready && revealed ? setTimeout(() => setUnlit(false), 550) : undefined;
+    return () => {
+      clearTimeout(timer);
+      clearTimeout(cleanup);
+      events.forEach((name) => window.removeEventListener(name, enter, true));
+    };
+  }, [ready, revealed, unlit]);
 
   // The portal behind you opens onto Home, so Home gets ready once the street has settled.
   useEffect(() => {
@@ -203,7 +214,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
   return createPortal(
     <section data-arcade-street data-keep-dark data-app={open ? '' : undefined} aria-label={t('arcade.title')}>
       {unlit && <StreetLights />}
-      <div ref={host} data-street-world data-ready={ready || undefined} aria-hidden="true" />
+      <div ref={host} data-street-world data-ready={ready || undefined} data-revealed={revealed || undefined} aria-hidden="true" />
       <div data-street-top>
         {onBack && <button type="button" data-street-icon onClick={onBack} aria-label={t('common.back', 'Back')}><Back /></button>}
         {!onBack && <button type="button" data-street-word data-home onClick={() => navigate('/app')} aria-label={t('nav.home')}><Home aria-hidden /><span>{t('nav.home')}</span></button>}

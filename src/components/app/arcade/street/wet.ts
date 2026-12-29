@@ -45,9 +45,9 @@ export function wetStones() {
 /** `bright`: strongest right before the lamp and quiet further on. */
 export interface Lamp { at: THREE.Vector3; colour: THREE.Color; bright?: boolean }
 
-export function wetLight(keep: <T extends { dispose: () => void }>(thing: T) => T, lamps: Lamp[], paved: THREE.Texture) {
+export function wetLight(keep: <T extends { dispose: () => void }>(thing: T) => T, lamps: Lamp[], paved: THREE.Texture, time: { value: number }) {
   const look = keep(new THREE.ShaderMaterial({
-    uniforms: { paved: { value: paved } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, forceSinglePass: true,
+    uniforms: { paved: { value: paved }, time }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, forceSinglePass: true,
     vertexShader: /* glsl */`
       varying vec2 paving, strip; varying vec3 hue; varying float metres;
       void main() {
@@ -65,10 +65,12 @@ export function wetLight(keep: <T extends { dispose: () => void }>(thing: T) => 
         gl_Position = projectionMatrix * viewMatrix * vec4(paving.x, .026, paving.y, 1.);
       }`,
     fragmentShader: /* glsl */`
-      uniform sampler2D paved; varying vec2 paving, strip; varying vec3 hue; varying float metres;
+      uniform sampler2D paved; uniform float time; varying vec2 paving, strip; varying vec3 hue; varying float metres;
       void main() {
         vec2 stone = texture2D(paved, paving / vec2(${ACROSS.toFixed(1)}, ${DEEP.toFixed(1)})).rg;
-        float x = abs(strip.x + stone.g - .5), beam = exp(-x * 6.) + .28 * exp(-x * 2.9);
+        // A passing ripple shifts the reflection within the wet joints, never the paving itself.
+        float ripple = sin(paving.y * 8. + paving.x * 2. + time * 1.65) * stone.r;
+        float x = abs(strip.x + stone.g - .5 + ripple * .085), beam = exp(-x * 6.) + .28 * exp(-x * 2.9);
         // Nothing left at the sides of the strip, or its edge would sweep over the stones.
         float light = stone.r * ${BRIGHT} * beam * smoothstep(1., .7, abs(strip.x));
         light *= (metres < 0. ? smoothstep(0., .08, strip.y) : smoothstep(0., 4., metres) * (.75 + 1.8 * exp(-metres * .014))) * (1. - smoothstep(.79, 1., strip.y));
