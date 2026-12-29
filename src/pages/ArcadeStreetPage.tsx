@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { useArcadePlaces, type ArcadePlace } from '@/components/app/arcade/arcade-places';
-import ArcadeStreet from '@/components/app/arcade/ArcadeStreet';
+import ArcadeStreet, { MakeGame } from '@/components/app/arcade/ArcadeStreet';
 import { ArcadeNight } from '@/components/app/arcade/ArcadeNight';
 import { can3D } from '@/components/app/arcade/arcade-view';
 import { trackEvent } from '@/lib/analytics';
@@ -69,6 +69,10 @@ export default function ArcadeStreetPage() {
       onHome={() => say(params.get('home') ? 'arcade:home' : 'arcade:back')}
       onReady={(took) => { stage.current = 'ready'; say('arcade:ready'); report('ready', took); }}
       open={(what: 'game' | 'person', place: ArcadePlace, href: string) => say(what === 'game' ? `arcade:game:${place.id}:${href}` : `arcade:person:${place.maker.username ?? place.maker.profileUrl ?? ''}`)}
-    />
+    >
+      {params.get('make') === '1' && (
+        <MakeGame onBuild={() => say('arcade:build')} onSubmit={() => say('arcade:submit')} />
+      )}
+    </ArcadeStreet>
   );
 }
