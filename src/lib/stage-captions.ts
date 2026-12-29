@@ -211,6 +211,9 @@ let showCaptions = readPref(SHOW_KEY, true);
  */
 const CALL_SHOW_KEY = 'dehub.call.captions.show';
 let showCallCaptions = readPref(CALL_SHOW_KEY, false);
+/** Lives start without them too: they are heard on purpose, one live at a time, and paid by the minute. */
+const LIVE_SHOW_KEY = 'dehub.live.captions.show';
+let showLiveCaptions = readPref(LIVE_SHOW_KEY, false);
 let sendCaptions = readPref(SEND_KEY, true);
 
 const listeners = new Set<() => void>();
@@ -226,13 +229,13 @@ function subscribe(cb: () => void) {
   };
 }
 
-export type CaptionScope = 'stage' | 'call';
+export type CaptionScope = 'stage' | 'call' | 'live';
 
 export function useShowCaptions(scope: CaptionScope = 'stage'): boolean {
   return useSyncExternalStore(
     subscribe,
-    () => (scope === 'call' ? showCallCaptions : showCaptions),
-    () => scope !== 'call',
+    () => (scope === 'call' ? showCallCaptions : scope === 'live' ? showLiveCaptions : showCaptions),
+    () => scope === 'stage',
   );
 }
 
@@ -241,6 +244,13 @@ export function useSendCaptions(): boolean {
 }
 
 export function setShowCaptions(value: boolean, scope: CaptionScope = 'stage') {
+  if (scope === 'live') {
+    if (showLiveCaptions === value) return;
+    showLiveCaptions = value;
+    writePref(LIVE_SHOW_KEY, value);
+    emit();
+    return;
+  }
   if (scope === 'call') {
     if (showCallCaptions === value) return;
     showCallCaptions = value;

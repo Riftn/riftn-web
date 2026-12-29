@@ -28,6 +28,7 @@ import {
 } from "../_shared/auth.ts";
 import { aiChat } from "../_shared/ai-chat.ts";
 import { callRoom, mayTalkInCall } from "../_shared/call-room.ts";
+import { internalCaller, LIVE_ROOM } from "../_shared/internal-caller.ts";
 
 /**
  * Languages the picker offers. An allowlist rather than free text: the code
@@ -212,18 +213,23 @@ Deno.serve(async (req) => {
       return jsonResponse({ id: lineId, translations: {} });
     }
 
-    // A busy two-hour stage finalises on the order of 1,300 lines. The cap is
-    // a runaway guard, not a ration.
-    const guard = await guardPaidEndpoint(req, "translate-caption", {
-      limit: 3000,
-      windowMs: 60 * 60 * 1000,
-    });
-    if (!guard.ok) return guard.response;
+    // A live is named by the API alone, which has checked its readers itself.
+    if (LIVE_ROOM.test(spaceId)) {
+      if (!internalCaller(req)) return jsonResponse({ error: "Forbidden" }, 403);
+    } else {
+      // A busy two-hour stage finalises on the order of 1,300 lines. The cap is
+      // a runaway guard, not a ration.
+      const guard = await guardPaidEndpoint(req, "translate-caption", {
+        limit: 3000,
+        windowMs: 60 * 60 * 1000,
+      });
+      if (!guard.ok) return guard.response;
 
-    // A call passes its room name here; see _shared/call-room.ts.
-    const call = callRoom(spaceId);
-    if (!(call ? await mayTalkInCall(call, guard.wallet) : await maySpeak(spaceId, guard.wallet))) {
-      return jsonResponse({ error: "Not entitled to caption this stage." }, 403);
+      // A call passes its room name here; see _shared/call-room.ts.
+      const call = callRoom(spaceId);
+      if (!(call ? await mayTalkInCall(call, guard.wallet) : await maySpeak(spaceId, guard.wallet))) {
+        return jsonResponse({ error: "Not entitled to caption this stage." }, 403);
+      }
     }
 
     // Cheapest first: Flash-Lite via aiChat, then Haiku on fal.

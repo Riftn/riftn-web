@@ -17,6 +17,7 @@
 import { corsHeaders, handleCorsPreflight, jsonResponse, guardPaidEndpoint, serviceClient } from "../_shared/auth.ts";
 import { byokErrorResponse, userProviderKey } from "../_shared/byok.ts";
 import { callRoom, mayTalkInCall } from "../_shared/call-room.ts";
+import { internalCaller, LIVE_ROOM } from "../_shared/internal-caller.ts";
 
 const DEEPGRAM_API_KEY = Deno.env.get("DEEPGRAM_API_KEY") ?? "";
 
@@ -162,7 +163,19 @@ Deno.serve(async (req) => {
   if (preflight) return preflight;
 
   try {
-    const { spaceId, topicOnly } = await req.json().catch(() => ({ spaceId: null, topicOnly: false }));
+    const { spaceId, topicOnly, check } = await req.json().catch(() => ({ spaceId: null, topicOnly: false, check: false }));
+
+    // The API, for a live's subtitles. `check` only asks whether they can be made.
+    if (check === true || LIVE_ROOM.test(String(spaceId ?? ""))) {
+      if (!internalCaller(req)) return jsonResponse({ error: "Forbidden" }, 403);
+      if (check === true) return jsonResponse({ ready: !!DEEPGRAM_API_KEY });
+      if (!DEEPGRAM_API_KEY) return jsonResponse({ error: "Live captions are not configured." }, 500);
+      const pass = await mintCredential(DEEPGRAM_API_KEY);
+      return new Response(JSON.stringify({ ...pass, params: listenParams() }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json", "Cache-Control": "no-store" },
+      });
+    }
+
     if (!spaceId || typeof spaceId !== "string") {
       return jsonResponse({ error: "spaceId is required" }, 400);
     }

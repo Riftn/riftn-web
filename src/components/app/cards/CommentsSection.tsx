@@ -159,6 +159,7 @@ import { onScreen, useVideoTimeTag } from '@/lib/video-time-tag';
 import { formatTimestamp } from '@/lib/transcript-format';
 import { commentTime, seekPostVideo } from '@/lib/video-comment-time';
 import { useMention } from '@/hooks/use-mention';
+import { useEditMention } from '@/components/app/modals/useEditMention';
 import { useAssistantPendingReply } from '@/hooks/use-assistant-pending-reply';
 import { useSocialAvatar } from '@/hooks/use-social-avatar';
 import { ASSISTANT_AVATAR, mentionsAssistant, isAssistantAddress } from '@/lib/assistant';
@@ -501,6 +502,14 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
   const closeAfterSave = useRef(false);
   const editCaret = useRef<number | null>(null);
   const editFieldRef = useRef<HTMLTextAreaElement>(null);
+  const editMention = useEditMention(editFieldRef, setEditText, isEditing);
+  // The @ list takes the focus while someone is picked: not the end of the edit.
+  const picking = editMention.isOpen;
+  const wasPicking = useRef(false);
+  useEffect(() => {
+    if (wasPicking.current && !picking && isEditing) editFieldRef.current?.focus({ preventScroll: true });
+    wasPicking.current = picking;
+  }, [picking, isEditing]);
   const saveEdit = async (): Promise<void> => {
     if (editPending.current) return;
     const text = editTextRef.current;
@@ -538,11 +547,11 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
   useEffect(() => { if (isEditing) setEditText.initialize(comment.text); }, [isEditing, comment.text, setEditText]);
   // Save a couple of seconds after the last keystroke.
   useEffect(() => {
-    if (!isEditing || !editText.trim() || editText === lastSavedEdit.current) return;
+    if (!isEditing || picking || !editText.trim() || editText === lastSavedEdit.current) return;
     const timer = window.setTimeout(() => { void saveEdit(); }, 1500);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isEditing, editText]);
+  }, [isEditing, editText, picking]);
   // The field grows with its text, so it sits exactly where the comment was.
   useLayoutEffect(() => {
     const el = editFieldRef.current;
@@ -871,6 +880,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
           </div>
         )}
         {isEditing ? (
+          <>
           <textarea
             ref={editFieldRef}
             data-keep-dark
@@ -878,12 +888,13 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
             data-no-navigate
             rows={1}
             value={editText}
-            onChange={(e) => setEditText(e.target.value)}
-            onBlur={finishEdit}
+            onChange={editMention.onChange}
+            onBlur={() => { if (!picking) finishEdit(); }}
             onClick={(e) => e.stopPropagation()}
             aria-label={i18n.t('common.edit')}
             className="block w-full resize-none overflow-hidden bg-transparent border-0 p-0 m-0 shadow-none outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 text-zinc-300 text-base leading-6 break-words caret-white"
             onKeyDown={(e) => {
+              if (editMention.onKeyDown(e)) return;
               // An IME confirms its candidate with Enter, and that keystroke
               // is the composition ending, not the edit being finished —
               // Safari reports it as keyCode 229 with isComposing already false.
@@ -895,6 +906,11 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
               }
             }}
           />
+          {/* Taps in the list belong to it, not to the comment underneath. */}
+          <div className="contents" onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()} onTouchStart={(e) => e.stopPropagation()}>
+            {editMention.picker}
+          </div>
+          </>
         ) : (
           <>
             {/* auto={false}: the `translation` hook above already translates

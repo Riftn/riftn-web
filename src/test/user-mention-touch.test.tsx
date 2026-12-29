@@ -153,4 +153,26 @@ describe('user mention touch selection', () => {
     expect(input).toHaveValue('Hi @river, welcome!');
     expect(row).not.toBeInTheDocument();
   });
+
+  it('says while the list is open, so an edit in place does not end when the list takes the focus', async () => {
+    function InPlace() {
+      const ref = useRef<HTMLTextAreaElement>(null);
+      const [text, setText] = useState('hello');
+      const edit = useEditMention(ref, setText, true);
+      return <><textarea ref={ref} aria-label="Edit" value={text} onChange={edit.onChange} /><p>{edit.isOpen ? 'picking' : 'writing'}</p>{edit.picker}</>;
+    }
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <MemoryRouter><InPlace /></MemoryRouter>
+      </QueryClientProvider>,
+    );
+    const field = screen.getByLabelText('Edit') as HTMLTextAreaElement;
+    fireEvent.change(field, { target: { value: 'hello @ali' } });
+    await act(async () => { await vi.advanceTimersByTimeAsync(250); });
+    expect(screen.getByText('picking')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Mention @alice' }));
+    await act(async () => { await vi.advanceTimersByTimeAsync(50); });
+    expect(field.value).toBe('hello @alice ');
+    expect(screen.getByText('writing')).toBeTruthy();
+  });
 });

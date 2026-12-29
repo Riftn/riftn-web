@@ -119,6 +119,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'notifications', anchor: 'muted-notification-accounts', label: 'Muted accounts', labelKey: 'notifications.mutedAccounts', keywords: 'alerts unmute silence muted users accounts' },
   { tab: 'notifications', anchor: 'sms-notifications', label: 'Text Notifications', labelKey: 'settings.smsNotifications', keywords: 'text sms mobile phone alerts' },
   { tab: 'notifications', anchor: 'browser-notifications', label: 'Browser Notifications', labelKey: 'settings.browserNotifications', keywords: 'push desktop permission alerts' },
+  { tab: 'notifications', anchor: 'notify-read-button', label: 'Mark all read button', labelKey: 'notifications.readButton', keywords: 'clear all notifications thumb double check left right' },
   { tab: 'notifications', anchor: 'notify-show-count', label: 'Show the number on the bell', labelKey: 'settings.notificationShowCount', keywords: 'badge count unread number bell red dot' },
   { tab: 'notifications', anchor: 'messages-show-count', label: 'Show the number on Messages', labelKey: 'settings.messagesShowCount', keywords: 'badge count unread number messages chat envelope red dot dms' },
   { tab: 'notifications', anchor: 'notification-filters', label: 'Filter notifications', labelKey: 'notificationFilters.title', keywords: 'filter strangers new accounts spam followers people you follow mute' },

@@ -321,6 +321,7 @@ import { ThemeFamilyPicker } from '@/components/app/settings/ThemeFamilyPicker';
 import { KeywordFiltersSection } from '@/components/app/settings/KeywordFiltersSection';
 import { AccountAllowReactions } from '@/components/app/remix/AllowReactionsSwitch';
 import { NotificationFiltersSetting } from '@/components/app/settings/NotificationFiltersSetting';
+import { ThumbReadSetting } from '@/components/app/notifications/ThumbReadButton';
 import { MutedNotificationAccounts } from '@/components/app/settings/MutedNotificationAccounts';
 import { CloseFriendsSetting } from '@/components/app/settings/CloseFriendsSetting';
 import { HiddenAccountsSetting } from '@/components/app/settings/HiddenAccountsSetting';
@@ -1727,6 +1728,7 @@ function NotificationSettings() {
           {/* Off by default: the bell's glow is the standard look. */}
           <NotificationCountRow />
           <MessagesCountRow />
+          <ReadButtonRow />
         </div>
       </div>
 
@@ -3694,6 +3696,11 @@ function NotificationCountRow() {
       onCheckedChange={setShowNotificationCount}
     />
   );
+}
+
+/** Phones only, like the button itself. */
+function ReadButtonRow() {
+  return useIsDesktopViewport() ? null : <ThumbReadSetting anchor="notify-read-button" />;
 }
 
 /** Same switch for the Messages envelope, off by default. */
