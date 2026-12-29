@@ -1,0 +1,78 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Navigate, useSearchParams } from 'react-router-dom';
+import { useArcadePlaces, type ArcadePlace } from '@/components/app/arcade/arcade-places';
+import ArcadeStreet, { MakeGame } from '@/components/app/arcade/ArcadeStreet';
+import { ArcadeNight } from '@/components/app/arcade/ArcadeNight';
+import { can3D } from '@/components/app/arcade/arcade-view';
+import { trackEvent } from '@/lib/analytics';
+
+/** The app shows its plain list after 20 seconds, so a slow answer about the games may not hold the street up. */
+const WAIT_MS = 1500;
+/** Still not there after this long: worth knowing where it got to. */
+const LATE_MS = 12_000;
+
+type Bridge = { postMessage: (message: string) => void };
+
+/**
+ * The Arcade street by itself, for the phone app: it is shown inside the app's
+ * own Arcade screen, which opens the games and people it names. In a browser
+ * the address goes to the Arcade. `?without=a,b` leaves games out, `?top=` and
+ * `?bottom=` keep the words clear of the phone's own bars.
+ */
+export default function ArcadeStreetPage() {
+  const [params] = useSearchParams();
+  const bridge = (window as Window & { ReactNativeWebView?: Bridge }).ReactNativeWebView;
+  const say = useCallback((message: string) => bridge?.postMessage(message), [bridge]);
+  const { places, pending } = useArcadePlaces(null);
+  const without = params.get('without')?.split(',') ?? [];
+  const able = can3D();
+  const top = Number(params.get('top')) || 0, bottom = Number(params.get('bottom')) || 0;
+  useEffect(() => {
+    const { style } = document.documentElement;
+    style.setProperty('--street-top', `${top}px`);
+    style.setProperty('--street-bottom', `${bottom}px`);
+  }, [top, bottom]);
+  useEffect(() => { if (!able) say('arcade:list'); }, [able, say]);
+  const [waited, setWaited] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setWaited(true), WAIT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+  const open = !pending || waited;
+  // The games that stood here when it opened stay, or the street would be built again under somebody's feet.
+  const standing = useRef<string[] | null>(null);
+  const shown = places.filter((place) => !place.external && !place.listing?.hidden && !without.includes(place.id));
+  if (open) standing.current ??= shown.map((place) => place.id);
+
+  const stage = useRef('games'), told = useRef(false), games = useRef(0);
+  if (open && stage.current === 'games') { stage.current = 'street'; games.current = Math.round(performance.now()); }
+  const report = useCallback((outcome: string, took: Record<string, number> = {}) => {
+    if (told.current || !bridge) return;
+    told.current = true;
+    trackEvent('arcade_speed', { outcome, stage: stage.current, games_ms: games.current, total_ms: Math.round(performance.now()), ...took });
+  }, [bridge]);
+  useEffect(() => {
+    const timer = setTimeout(() => report('late'), LATE_MS);
+    return () => clearTimeout(timer);
+  }, [report]);
+
+  if (!bridge) return <Navigate to="/arcade" replace />;
+  if (!open || !able) return <ArcadeNight />;
+  return (
+    <ArcadeStreet
+      // The native bridge only accepts game slugs installed in the app.
+      places={shown.filter((place) => standing.current?.includes(place.id))}
+      onList={() => say('arcade:list')}
+      onFailed={() => { report('failed'); say('arcade:list'); }}
+      onBack={() => say('arcade:back')}
+      // Apps from before the portal only know the way back.
+      onHome={() => say(params.get('home') ? 'arcade:home' : 'arcade:back')}
+      onReady={(took) => { stage.current = 'ready'; say('arcade:ready'); report('ready', took); }}
+      open={(what: 'game' | 'person', place: ArcadePlace, href: string) => say(what === 'game' ? `arcade:game:${place.id}:${href}` : `arcade:person:${place.maker.username ?? place.maker.profileUrl ?? ''}`)}
+    >
+      {params.get('make') === '1' && (
+        <MakeGame onBuild={() => say('arcade:build')} onSubmit={() => say('arcade:submit')} />
+      )}
+    </ArcadeStreet>
+  );
+}
