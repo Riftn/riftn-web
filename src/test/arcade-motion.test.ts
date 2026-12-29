@@ -42,7 +42,7 @@ it.each([false, true])('keeps the moon clear of the header and the first strand 
   expect(moon.y + moon.r).toBeLessThan(entranceLift(portrait) + (portrait ? .085 : .17));
 });
 
-it('carries the same clock through boot and React, and never holds a reduced-motion visit', () => {
+it('carries the same clock through boot and React, and never holds a still visit', () => {
   const now = vi.spyOn(performance, 'now').mockReturnValue(200);
   const media = device(false);
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
@@ -55,6 +55,31 @@ it('carries the same clock through boot and React, and never holds a reduced-mot
   expect(remainingLightTime()).toBe(0);
   lightsDone();
   expect(nightStart()).toBeUndefined();
+});
+
+it('plays the desktop entrance under reduced motion unless the visitor stopped animations', () => {
+  vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({
+    matches: query.includes('reduced-motion') || query.includes('pointer: fine'), media: query,
+  }) as MediaQueryList);
+  vi.spyOn(performance, 'now').mockReturnValue(200);
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'animate');
+  Object.defineProperty(HTMLElement.prototype, 'animate', { configurable: true, value: vi.fn() });
+  try {
+    const opening = document.createElement('div');
+    lightStreet(opening);
+    expect(opening.querySelectorAll('[data-cabinet]')).toHaveLength(10);
+    expect(remainingLightTime()).toBe(powerUp.end);
+    lightsDone();
+    chooseMotion(false);
+    const paused = document.createElement('div');
+    lightStreet(paused);
+    expect(paused.querySelector('[data-cabinet]')).toBeNull();
+    expect(remainingLightTime()).toBe(0);
+  } finally {
+    if (original) Object.defineProperty(HTMLElement.prototype, 'animate', original);
+    else Reflect.deleteProperty(HTMLElement.prototype, 'animate');
+  }
 });
 
 it('never shows the town hall still when the square is excluded', () => {
