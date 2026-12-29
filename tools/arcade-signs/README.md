@@ -10,7 +10,7 @@ node make.mjs ../../public/arcade/signs
 
 `ttf/` needs these faces, from Google Fonts or `@fontsource` (saved as ttf): cinzel (900), cinzel-decorative (900),
 bangers, audiowide, black-ops-one, luckiest-guy, lilita-one, oxanium (800), press-start-2p, syncopate (700), limelight,
-titan-one, rammetto-one, vt323, pacifico, mountains-of-christmas (700). All are under the SIL Open Font License or Apache 2.0; only outlines are used.
+titan-one, rammetto-one, vt323, pacifico, mountains-of-christmas (700), big-shoulders-display (900). All are under the SIL Open Font License or Apache 2.0; only outlines are used.
 
 - A new game: add a drawing named after its slug to `SIGNS` in `make.mjs`. Until then its name stands there in plain lit letters.
 - Tide Crown, Chartopia, SPEND!, Riftoff and Crownfall follow the logo their maker already uses.

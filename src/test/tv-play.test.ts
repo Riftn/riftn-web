@@ -13,12 +13,14 @@ type TvGame = { slug: string; art: string; url: string; source: string; saves?: 
 const listed = (JSON.parse(read('public/tv-play/games.json')) as { games: TvGame[] }).games;
 // Last Chad Standing has its own site and is not in the Arcade list.
 const games = listed.filter((g) => g.url.startsWith('/'));
+/** Hosted on a site of its own, and not on the TV yet. */
+const NOT_YET = new Set(['smashed']);
 const player = read('public/tv-play/play.js');
 const headers = read('public/_headers');
 
 describe('games on a TV', () => {
   it('offers every Arcade game', () => {
-    expect(games.map((g) => g.slug).sort()).toEqual(ARCADE_GAMES.map((g) => g.slug).sort());
+    expect(games.map((g) => g.slug).sort()).toEqual(ARCADE_GAMES.map((g) => g.slug).filter((slug) => !NOT_YET.has(slug)).sort());
   });
 
   it.each(games.map((g) => [g.slug, g] as const))('%s matches the Arcade and loads the TV controls', (slug, tv) => {

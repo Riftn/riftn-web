@@ -64,14 +64,22 @@ const LINK_GAMES = [
   },
 ] as const;
 
+/** On the street before they open: a building with its picture, and no way in yet. */
+const SOON_GAMES = [
+  {
+    soon: 'last-chad-standing', creator: 'riftn', art: '/arcade/last-chad-standing.webp', title: 'Last Chad Standing',
+    lineKey: 'arcade.lastChadLine', line: 'Ten fighters, one island, no referee.',
+  },
+] as const;
+
 /** The town hall square: a page of its own, at the far end of the street. */
 export const SQUARE = { slug: 'square', creator: 'riftn' } as const;
 
-const GROUPS = groupArcadeGames([SQUARE, ...LINK_GAMES, ...ARCADE_GAMES]);
+const GROUPS = groupArcadeGames([SQUARE, ...LINK_GAMES, ...SOON_GAMES, ...ARCADE_GAMES]);
 const USERNAMES = ['riftn', ...GROUPS.flatMap((group) => group.username ?? [])];
 
 /** The order the buildings stand in. A game that is not named here comes after these. */
-const ORDER = ['tide-crown', 'street-slayer', 'faultline', 'claude-of-duty', 'home-for-christmas', 'kings-gambit', 'jungle-trail', 'okey', 'trenchstar', 'chestard', 'gods-eye'];
+const ORDER = ['tide-crown', 'street-slayer', 'smashed', 'last-chad-standing', 'faultline', 'claude-of-duty', 'home-for-christmas', 'kings-gambit', 'jungle-trail', 'okey', 'trenchstar', 'chestard', 'gods-eye'];
 const rank = (id: string) => id === SQUARE.slug ? Infinity : ORDER.indexOf(id) < 0 ? ORDER.length : ORDER.indexOf(id);
 
 /** A picture without words on it, for the games whose card art carries their name. */
@@ -79,7 +87,7 @@ const CLEAN_ART: Record<string, string> = { faultline: '/arcade/faultline.webp',
 /** What stays in view when the picture is cropped. */
 const FOCUS: Record<string, readonly [number, number]> = {
   'tide-crown': [0.3, 0.5], 'street-slayer': [0.6, 0.6], 'claude-of-duty': [0.5, 0.5], 'kings-gambit': [0.5, 0.4], 'gods-eye': [0.6, 0.5],
-  'home-for-christmas': [0.4, 0.55],
+  'home-for-christmas': [0.4, 0.55], smashed: [0.55, 0.5], 'last-chad-standing': [0.52, 0.4],
 };
 
 /** The games whose maker can ask tokens for a start. */
@@ -108,6 +116,8 @@ export interface ArcadePlace {
   action: string;
   href: string;
   external?: boolean;
+  /** Not open yet: its button says so and goes nowhere. */
+  soon?: boolean;
   art: string;
   focus?: readonly [number, number];
   end?: boolean;
@@ -203,6 +213,12 @@ export function useArcadePlaces(wallet: string | null) {
           if (!kids) made.push({
             id: SQUARE.slug, title: t('square.title', 'Town Hall Square'), line: t('square.entryHint', 'A live 3D place to listen in or host.'),
             action: t('square.enter', 'Walk in'), href: '/square', art: `/arcade/town-hall-square${scene}.webp`, focus: [0.3, 0.4], end: true, maker, by, ...priced(SQUARE.slug), ways: waysOf(SQUARE.slug),
+          });
+        } else if ('soon' in game) {
+          const soon = t('copy.4f7d64017689', { defaultValue: 'Coming soon' });
+          made.push({
+            id: game.soon, title: game.title, line: t(game.lineKey, { defaultValue: game.line }), action: soon, href: '', soon: true,
+            art: game.art, focus: FOCUS[game.soon], maker, by, price: soon, cost: soon, ways: waysOf(game.soon),
           });
         } else if ('listingSlug' in game) {
           const external = game.href.startsWith('https://');

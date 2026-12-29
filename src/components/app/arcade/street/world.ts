@@ -19,6 +19,8 @@ export interface StreetPlace {
   title: string;
   art: string;
   external?: boolean;
+  /** Not open yet, so nobody walks in. */
+  soon?: boolean;
   /** What to keep in view where the picture is cropped, 0 to 1 each way. */
   focus?: readonly [number, number];
   /** Stands across the far end of the street instead of along it. */
@@ -791,6 +793,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const enter = (index: number) => {
     if (into || glide || !gate(index)) return;
     if (!still && (own ? index !== told : Math.abs(here - index) > 0.6)) { walkTo(index); return; }
+    if (places[index]?.soon) return;
     // Open a new tab during the user gesture and keep the street active on return.
     if (places[index]?.external) { tell.enter(index); return; }
     if (still) { away = true; tell.enter(index); return; }

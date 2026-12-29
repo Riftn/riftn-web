@@ -22,10 +22,10 @@ vi.mock('@/components/app/arcade/street/world', () => ({
   },
 }));
 
-function Views() {
+function Views({ id = 'frostline' }: { id?: string }) {
   const { places, pending } = useArcadePlaces(null);
   if (pending) return null;
-  const games = places.filter(place => place.id === 'frostline');
+  const games = places.filter(place => place.id === id);
   return <>
     <ArcadeList places={games} pending={false} failed={false} wallet={null} />
     <ArcadeStreet places={games} onList={vi.fn()} onHome={vi.fn()} onFailed={vi.fn()} />
@@ -49,6 +49,24 @@ it('opens Frostline in a separate tab from the list and the street', async () =>
     expect(open).toHaveBeenCalledWith(url, '_blank', 'noopener,noreferrer');
     act(() => street.at(0, false));
     expect(document.querySelector('[data-street-play]')).toBeNull();
+  } finally {
+    open.mockRestore();
+  }
+});
+
+it('shows a game that is not open yet, with no way in', async () => {
+  const open = vi.spyOn(window, 'open').mockReturnValue(null);
+  try {
+    const { container } = render(<MemoryRouter><QueryClientProvider client={new QueryClient()}><Views id="last-chad-standing" /></QueryClientProvider></MemoryRouter>);
+    await waitFor(() => expect(document.querySelector('footer [aria-live]')).toBeTruthy());
+    expect(container.querySelector('[data-game-card] img')?.getAttribute('src')).toBe('/arcade/last-chad-standing.webp');
+    expect(container.querySelector('[data-game-card] a:not([href*="riftn"])')).toBeNull();
+    act(() => street.at(0, true));
+    const play = document.querySelector<HTMLButtonElement>('[data-street-play]')!;
+    expect(play.textContent).toBe('Coming soon');
+    expect(play.disabled).toBe(true);
+    fireEvent.click(play);
+    expect(open).not.toHaveBeenCalled();
   } finally {
     open.mockRestore();
   }

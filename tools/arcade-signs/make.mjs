@@ -67,6 +67,27 @@ const SIGNS = {
     s.lit(name, { top: '#fff4dc', foot: '#ffa64a', deep: 14 });
     return s;
   },
+  /** The bent number plate from the game's own logo, bullet holes and all. */
+  smashed() {
+    const s = new Sign(), bend = map(mid(word('big-shoulders-display', 'SMASHED', 156, { track: 9 }), 30), (x, y) => [x, y - Math.max(0, x - 120) ** 2 / 2600 + Math.sin(x / 46) * 2]), b = box(bend);
+    const edge = (y, by) => { const pts = []; for (let x = b.l - 96; x <= b.r + 26; x += 14) pts.push([x, y - Math.max(0, x - 120) ** 2 / 2600 + Math.sin(x / 46) * by]); return pts; };
+    const plate = [[...edge(-162, 3), ...edge(14, 4).reverse()]], x = b.l - 58;
+    const band = meet(plate, rect(x - 60, -190, 84, 230)), holes = join(disc(b.l - 14, -142, 6), disc(b.r + 12, -44, 6));
+    const rocket = [curve([x - 14, -58], [[x - 14, -100], [x - 6, -122], [x, -132]], [[x + 6, -122], [x + 14, -100], [x + 14, -58]])], fins = [[[x - 14, -78], [x - 27, -46], [x - 14, -54]], [[x + 14, -78], [x + 27, -46], [x + 14, -54]]];
+    s.metal(join(grow(plate, 9), rect(-120, -10, 240, 30)), { top: '#1b1d21', foot: '#0c0d0f' });
+    s.lit(cut(plate, bend, holes, band), { z: 10, deep: 8, top: '#fffdf2', foot: '#dfe3e6', lamp: 0.8 }).lit(cut(band, rocket, fins), { z: 10, deep: 9, top: '#ff4a3a', foot: '#c4101a' }).lit(join(rocket, fins), { z: 12, deep: 9, top: '#ffffff' });
+    s.lit([[[x - 9, -44], [x, -14], [x + 9, -44]]], { z: 14, top: '#ffd34a', foot: '#ff8a0f', stir: 3 });
+    s.metal(bend, { z: 14, deep: 9, top: '#17181b', foot: '#050506' });
+    return s;
+  },
+  /** Two slanted lines in white tubes over a red bar, like the fight cards. */
+  'last-chad-standing'() {
+    const s = new Sign(), low = slant(mid(word('audiowide', 'STANDING', 108, { track: 4 })), 0.2), b = box(low), high = move(slant(mid(word('audiowide', 'LAST CHAD', 80, { track: 4 })), 0.2), 0, -112);
+    const bar = slant(rect(b.l, 16, b.w, 12), 0.2), all = join(low, high);
+    s.metal(join(grow(all, 13), grow(bar, 7), rect(-150, -118, 300, 60), rect(b.l + 20, -20, b.w - 40, 46)), { top: '#26282e', foot: '#0c0d10' });
+    s.lit(high, { top: '#ffffff', foot: '#cfd8e2', deep: 13 }).lit(low, { top: '#ffffff', foot: '#ff5a4a', deep: 15 }).lit(bar, { top: '#ff3a30', foot: '#c8101a', deep: 11, stir: 1, beat: 0.4 });
+    return s;
+  },
   /** Snow on the letters, a lit tree, and the mother's red and white scarf along the foot. */
   'home-for-christmas'() {
     const s = new Sign(), low = mid(word('mountains-of-christmas', 'Christmas', 128, { track: 7 }), 70), b = box(low), high = move(mid(word('mountains-of-christmas', 'Home for', 76, { track: 6 }), 70), 0, -158);
