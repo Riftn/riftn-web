@@ -10,6 +10,7 @@
   var params = new URLSearchParams(location.search);
   var single = params.get('game'), inApp = params.get('app') === '1';
   var games = [], game = null, link = null, code = '', menu = true;
+  var controllerPort = null, usingControllers = false, held = false, waitForRelease = false;
 
   function store(key, value) {
     try {
@@ -82,6 +83,9 @@
   frame.addEventListener('load', function () { if (!game) return; frame.focus(); setTimeout(function () { boot.hidden = true; }, 400); });
 
   function leave() {
+    if (controllerPort) controllerPort.close();
+    controllerPort = null;
+    usingControllers = held = waitForRelease = false;
     panel.hidden = true;
     if (single) {
       if (inApp) { toApp('exit'); return; }
@@ -97,11 +101,38 @@
     if (last) { var b = $('g-' + last.slug); if (b) b.focus(); }
   }
 
+  /* The host opts in only when the game and this shell both understand it.
+     A cached older game or a game from another site keeps remote input. */
+  function takeControllers(e) {
+    if (!inApp || !single || window.parent === window || location.origin !== 'https://riftn.com') return;
+    if (!window.RiftnPlay.controllers || e.data.version !== 1 || !e.ports || !e.ports[0]) return;
+    if (new URL(game.url, location.href).origin !== location.origin ||
+        e.origin !== (game.firstParty || game.own ? location.origin : 'null')) return;
+    if (controllerPort) controllerPort.close();
+    controllerPort = e.ports[0];
+    window.parent.postMessage({ riftnTv: 'ready', controllers: 1 }, location.origin);
+  }
+  function routeControllers(e) {
+    if (!controllerPort || e.source !== window.parent || e.origin !== location.origin) return;
+    var m = e.data;
+    if (!m || m.source !== 'tv-host' || m.type !== 'controllers' || !Array.isArray(m.pads) || m.pads.length > 4) return;
+    if (!usingControllers) {
+      usingControllers = true;
+      window.RiftnPlay.controllers([]);
+    }
+    held = m.pads.some(function (p) { return !Array.isArray(p) || p.length !== 7 || p.some(Boolean); });
+    if (waitForRelease && held) return;
+    waitForRelease = false;
+    if (panel.hidden) controllerPort.postMessage(m.pads);
+    else window.RiftnPlay.controllers(m.pads);
+  }
+  addEventListener('message', routeControllers);
   addEventListener('message', function (e) {
     var m = e.data;
     if (e.source !== frame.contentWindow || !m || !game) return;
     if (m.source === 'tv-play') {
       if (m.type === 'exit') leave();
+      else if (m.type === 'controllers') takeControllers(e);
       else if (m.type === 'phone') phone();
       else if (m.type === 'mode') { menu = !!m.menu; if (link) link.hello({ menu: menu }); }
       else if (m.type === 'buzz' && link) link.buzz(+m.ms || 0);
@@ -140,6 +171,7 @@
     var box = make('div', '', 'box');
     panel.appendChild(box);
     toGame({ type: 'pads', pads: [] });
+    if (usingControllers) { controllerPort.postMessage([]); waitForRelease = held; }
     panel.hidden = false;
     frame.blur(); window.focus();
     return box;
@@ -173,6 +205,7 @@
   }
   function shut() {
     panel.hidden = true;
+    if (usingControllers) { window.RiftnPlay.controllers([]); waitForRelease = held; }
     if (game) { window.RiftnPlay.pads([]); frame.focus(); }
   }
 
