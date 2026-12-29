@@ -5674,6 +5674,7 @@
     "passkeyCreate": "Create a new account",
     "passkeyUnsupported": "This device can't sign in with a fingerprint or face. Use another option.",
     "passkeyNotLinked": "No account is linked to that fingerprint yet. Create a new account instead.",
+    "passkeyNotSetUp": "This fingerprint isn't set up for sign-in yet. Sign in the way you usually do.",
     "passkeyAlreadyRegistered": "That fingerprint already has an account. Use Sign in instead.",
     "passkeyFailed": "Fingerprint sign-in failed. Try again.",
     "passkeyBackupHint": "Your account lives in this device's passkey. On most phones it syncs with your Google or Apple account, and you can add a password backup in Settings.",
@@ -12610,6 +12611,7 @@
   },
   "network": {
     "listMessage": "Message",
+    "signIn": "Sign in to see your friends",
     "listShare": "Share",
     "listSelect": "Select",
     "privateList": "Private list",

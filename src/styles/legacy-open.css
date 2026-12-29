@@ -107,6 +107,7 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     border: 0 !important;
     border-radius: 0 !important;
     background: transparent !important;
+    backdrop-filter: none !important;
     box-shadow: none !important;
     color: var(--lo-mute) !important;
     font-size: 14px;

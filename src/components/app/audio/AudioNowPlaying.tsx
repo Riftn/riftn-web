@@ -149,7 +149,7 @@ export function AudioNowPlaying({ open, onOpenChange }: { open: boolean; onOpenC
 
   if (isMobile) {
     return (
-      <Drawer open={open} onOpenChange={onOpenChange} animatedExit>
+      <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent glass hideHandle={false} className="h-[80dvh]">
           <DrawerTitle className="px-5 pb-4 pt-1 text-sm font-semibold text-white">{title}</DrawerTitle>
           <DrawerDescription className="sr-only">{about}</DrawerDescription>

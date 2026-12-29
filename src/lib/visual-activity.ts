@@ -40,7 +40,10 @@ export function createVisualActivity() {
     // A focus change may interrupt autoplay, but never starts or resumes a player.
     isFeedPlaybackAllowed: (video?: HTMLVideoElement | null) => !callBusy && !publishers && (
       (foreground && focused && settled) ||
-      (video?.dataset.userStarted === 'true' && !video.paused && !video.ended && video.dataset.userPaused !== 'true')
+      (video?.dataset.userStarted === 'true' && !video.paused && !video.ended && video.dataset.userPaused !== 'true') ||
+      // Another window or tab has the focus and this one is still on screen, or
+      // is the tab being shared on a live: what can be heard plays on.
+      (foreground && !focused && !!video && !video.paused && !video.ended && !video.muted && video.volume > 0)
     ),
     /**
      * A live someone is watching keeps playing with the tab in the background

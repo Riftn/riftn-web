@@ -634,7 +634,7 @@ export default function BookReaderPage() {
           <span className="min-w-0 flex-1 text-[13px] text-zinc-300">{tx('font')}</span>
           <div className="flex min-w-0 flex-wrap justify-end gap-1.5">
             {(['serif', 'sans', 'easy'] as FontKey[]).map((f) => (
-              <button key={f} type="button" onClick={() => setPrefs((p) => ({ ...p, font: f }))} data-book-chip data-active={prefs.font === f ? 'true' : undefined}
+              <button aria-pressed={prefs.font === f} key={f} type="button" onClick={() => setPrefs((p) => ({ ...p, font: f }))} data-book-chip data-active={prefs.font === f ? 'true' : undefined}
                 className={cn('h-8 rounded-lg px-2.5 text-[13px] font-semibold', prefs.font === f ? 'bg-white text-black' : 'text-white')}
                 style={prefs.font === f ? { fontFamily: FONTS[f] } : { ...CHIP, fontFamily: FONTS[f] }}>
                 {tx(f === 'serif' ? 'fontSerif' : f === 'sans' ? 'fontSans' : 'fontEasy')}
@@ -792,7 +792,7 @@ function NoteSheet({ target, onClose, onSaveNew, onUpdate, onRecolor, onDelete }
       {target?.h ? (
         <div className="mt-3 flex gap-2">
           {(Object.keys(SWATCH) as HighlightColor[]).map((c) => (
-            <button key={c} type="button" aria-label={c} onClick={() => target.h && onRecolor(target.h, c)} className="h-8 w-8 rounded-full" style={{ background: SWATCH[c], boxShadow: target.h?.color === c ? '0 0 0 2px #fff' : undefined }} />
+            <button key={c} aria-pressed={target.h?.color === c} type="button" aria-label={c} onClick={() => target.h && onRecolor(target.h, c)} className="h-8 w-8 rounded-full" style={{ background: SWATCH[c], boxShadow: target.h?.color === c ? '0 0 0 2px #fff' : undefined }} />
           ))}
         </div>
       ) : null}

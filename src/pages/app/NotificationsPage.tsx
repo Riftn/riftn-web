@@ -2890,7 +2890,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
   ) : (
     // handleOnly: vaul's own drag lost the finger to the list's native scroll,
     // so only a tap off closed it. The pull-close gesture drags it instead.
-    <Drawer open={settingsOpen} onOpenChange={setSettingsOpen} handleOnly animatedExit>
+    <Drawer open={settingsOpen} onOpenChange={setSettingsOpen} handleOnly>
       <DrawerTrigger asChild>
         {settingsTrigger}
       </DrawerTrigger>

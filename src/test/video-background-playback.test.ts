@@ -58,3 +58,21 @@ it('keeps the active player on blur but still pauses it for a call or an explici
     vi.useRealTimers();
   }
 });
+
+it('keeps what can be heard playing when another window or tab takes the focus', () => {
+  const heard = document.createElement('video');
+  const silent = document.createElement('video');
+  for (const video of [heard, silent]) Object.defineProperty(video, 'paused', { value: false });
+  silent.muted = true;
+  visualActivity.setFocused(false);
+  try {
+    expect(visualActivity.isFeedPlaybackAllowed(heard)).toBe(true);
+    expect(visualActivity.isFeedPlaybackAllowed(silent)).toBe(false);
+    expect(visualActivity.isFeedPlaybackAllowed()).toBe(false);
+    visualActivity.setForeground(false);
+    expect(visualActivity.isFeedPlaybackAllowed(heard)).toBe(false);
+  } finally {
+    visualActivity.setForeground(true);
+    visualActivity.setFocused(true);
+  }
+});

@@ -247,6 +247,7 @@ export function FloatingChartPiP({ item, index, onClose, onUpdate }: FloatingCha
       <div className="flex items-center justify-center gap-0.5 px-2 py-1.5 bg-zinc-800/60 border-t border-zinc-700/40">
         {TIMEFRAMES.map(tf => (
           <button
+            aria-pressed={timeframe === tf}
             key={tf}
             onClick={() => setTimeframe(tf)}
             className={cn(

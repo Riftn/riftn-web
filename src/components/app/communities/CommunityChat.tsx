@@ -1780,6 +1780,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                                   );
                                   return (
                                     <button
+                                      aria-pressed={!!isActive}
                                       key={emoji}
                                       onClick={() => act.current.handleReact(msg.id, emoji)}
                                       className={`w-8 h-8 flex items-center justify-center text-sm rounded-lg transition-colors ${

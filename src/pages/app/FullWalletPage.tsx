@@ -600,6 +600,7 @@ export default function FullWalletPage() {
                   { key: 'solana' as const, label: t('wallet.solanaAddressLabel') },
                 ]).map(option => (
                   <button
+                    aria-pressed={receiveNetwork === option.key}
                     key={option.key}
                     type="button"
                     onClick={() => setReceiveNetwork(option.key)}

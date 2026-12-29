@@ -993,6 +993,13 @@ export function GoLiveBroadcaster({
       const rawTrack = raw.getAudioTracks()[0];
       if (!rawTrack) return null;
       rawMicStreamRef.current = raw;
+      // Reaches the error log: an echo report is settled by whether the browser
+      // was really cancelling it.
+      logger.warn('microphone opened', {
+        echoCancelled: rawTrack.getSettings?.().echoCancellation ?? null,
+        keepsMusic: micKeepsMusic(),
+        lineInput: isLineLevelInput(rawTrack),
+      });
 
       if (isLineLevelInput(rawTrack)) {
         // Capture card or line input: strip the speech processing the prompt

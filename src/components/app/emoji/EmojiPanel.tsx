@@ -276,6 +276,7 @@ export function EmojiPanel({ onSelect, selected, className, autoFocus = true }: 
         const value = `:${c.shortcode}:`;
         return (
           <button
+            aria-pressed={selectedSet.has(value)}
             key={c.id}
             type="button"
             onClick={(ev) => onSelect(value, { keepOpen: ev.shiftKey })}
@@ -350,6 +351,7 @@ export function EmojiPanel({ onSelect, selected, className, autoFocus = true }: 
             <div data-glass-menu className="absolute right-0 top-9 z-10 flex gap-0.5 p-1 rounded-lg bg-zinc-900 border border-white/10 shadow-lg">
               {SKIN_TONE_SWATCHES.map((swatch, i) => (
                 <button
+                  aria-pressed={tone === i}
                   key={swatch}
                   type="button"
                   onClick={() => {
@@ -381,6 +383,7 @@ export function EmojiPanel({ onSelect, selected, className, autoFocus = true }: 
           const on = !results && active === s.key;
           return (
             <button
+              aria-pressed={on}
               key={s.key}
               type="button"
               onClick={() => jumpTo(s.key)}
@@ -509,6 +512,7 @@ const EmojiGrid = memo(function EmojiGrid({ items, tone, maxV, selected, labelFo
         const isSelected = selected.has(ch) || selected.has(e.char);
         return (
           <button
+            aria-pressed={isSelected}
             key={e.i}
             type="button"
             onClick={(ev) => onChoose(e, ev.shiftKey)}

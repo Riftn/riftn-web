@@ -206,6 +206,9 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
   const [passkeyError, setPasskeyError] = useState('');
   // A different passkey or sign-in method may still open the existing profile.
   const [passkeyUnknown, setPasskeyUnknown] = useState(false);
+  // Someone whose fingerprint only opens their wallet tried to sign in with it:
+  // signing in by phone can add it.
+  const [offerPasskey, setOfferPasskey] = useState(false);
   useEffect(() => {
     if (open && (emailError || phoneError || passkeyError)) {
       flowLog.trace?.('error-visible', { screen: step, surface: 'login-sheet' });
@@ -226,6 +229,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
     setPhoneError('');
     setPasskeyError('');
     setPasskeyUnknown(false);
+    setOfferPasskey(false);
     setActiveProvider(null);
   }, [open, setEmail, setPhone]);
 
@@ -320,7 +324,8 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
         setPasskeyError(t('loginModal.passkeyUnsupported', "This device can't sign in with a fingerprint or face. Use another option."));
       } else if (error instanceof PasskeyLoginError && error.code === 'UNKNOWN_CREDENTIAL') {
         setPasskeyUnknown(true);
-        setPasskeyError(t('loginModal.passkeyFailed', 'Fingerprint sign-in failed. Try again.'));
+        setOfferPasskey(true);
+        setPasskeyError(t('loginModal.passkeyNotSetUp', "This fingerprint isn't set up for sign-in yet. Sign in the way you usually do."));
       } else if (error instanceof PasskeyLoginError && error.code === 'ALREADY_REGISTERED') {
         setPasskeyError(t('loginModal.passkeyAlreadyRegistered', 'That fingerprint already has an account. Use Sign in instead.'));
       } else if (isChunkLoadError(error) && recoverFromChunkError(error) === 'reloading') {
@@ -500,7 +505,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
       setRecentPhone({ number, until: now + SMS_WAIT_SECONDS * 1000 });
       setCodeByEmail(false);
       setPhoneCode('');
-      setAddPhonePasskey(false);
+      setAddPhonePasskey(offerPasskey && passkeyAvailable);
       setPhone(number);
       setStep('phone-code');
     } catch (error) {

@@ -5674,6 +5674,7 @@
     "passkeyCreate": "Crear una cuenta nueva",
     "passkeyUnsupported": "Este dispositivo no puede iniciar sesión con huella dactilar o rostro. Usa otra opción.",
     "passkeyNotLinked": "Aún no hay ninguna cuenta vinculada a esa huella dactilar. Crea una cuenta nueva en su lugar.",
+    "passkeyNotSetUp": "Esta huella aún no está configurada para iniciar sesión. Entra como lo haces siempre.",
     "passkeyAlreadyRegistered": "Esa huella dactilar ya tiene una cuenta. Usa Iniciar sesión en su lugar.",
     "passkeyFailed": "No se pudo iniciar sesión con huella dactilar. Inténtalo de nuevo.",
     "passkeyBackupHint": "Tu cuenta reside en la clave de acceso de este dispositivo. En la mayoría de los teléfonos se sincroniza con tu cuenta de Google o Apple, y puedes añadir una copia de seguridad de contraseña en Configuración.",
@@ -12610,6 +12611,7 @@
   },
   "network": {
     "listMessage": "Mensaje",
+    "signIn": "Inicia sesión para ver a tus amigos",
     "listShare": "Compartir",
     "listSelect": "Seleccionar",
     "privateList": "Lista privada",

@@ -505,7 +505,7 @@ function ChestardGame({ wallet, data, retry, onSignIn, snapshotRef }: { wallet: 
                     <span className="min-w-0 flex-1 truncate text-sm text-white">{nameOf(row.player)}</span>
                   )}
                   <span className="shrink-0 text-xs text-zinc-500">{t('games.chestard.linesShort', { defaultValue: '{{count}} lines', count: row.lines })}</span>
-                  <span className="w-12 shrink-0 text-right text-xs font-semibold tabular-nums" style={{ color: MAGENTA }}>{formatCount(row.best)}</span>
+                  <span className="w-12 shrink-0 text-right text-xs font-semibold tabular-nums text-white">{formatCount(row.best)}</span>
                 </li>
               ))}
             </ol>
