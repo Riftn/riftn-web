@@ -34,6 +34,7 @@ import Pause from "@/components/ui/cut-icons/pause";
 import NextTrack from "@/components/ui/cut-icons/next-track";
 import PreviousTrack from "@/components/ui/cut-icons/previous";
 import './audio-deck.css';
+import './audio-row.css';
 
 import { MediaControlIcon } from '@/components/app/video/MediaControlIcon';
 import { useVideoScrubZone } from '@/hooks/use-video-scrub-zone';
@@ -125,6 +126,8 @@ interface AudioVisualizerProps {
   showStylePicker?: boolean;
   /** Draw as the Music page's deck instead of a card. */
   deck?: AudioDeck;
+  /** Feed posts: cover, title, waveform and play in one row, with no animation. */
+  row?: boolean;
   /** When true the audio output is muted (visualizer still animates). */
   muted?: boolean;
   /** Seed for the static waveform style (e.g. post id). */
@@ -384,6 +387,7 @@ export function AudioVisualizer({
   onPlaybackAdopted,
   initialShowLyrics = false,
   deck,
+  row = false,
 }: AudioVisualizerProps) {
   const { t: _copy } = _useCopy();
   const surfaceActive = useContext(CachedPageActiveContext);
@@ -833,7 +837,7 @@ export function AudioVisualizer({
   const idleTime = useMemo(() => idleTimeData(idleShape, IDLE_BIN_COUNT), [idleShape]);
 
   // The cover printed on the record's label; the artist's picture when the song has none.
-  const labelArt = useLabelArt(style === 'vinyl' ? coverOf(artworkUrl) || popoutTrack?.artworkUrl || undefined : undefined);
+  const labelArt = useLabelArt(style === 'vinyl' && !row ? coverOf(artworkUrl) || popoutTrack?.artworkUrl || undefined : undefined);
 
   // The deck's waveform: fewer, thicker bars than the studio card, standing on
   // the middle line and stretched to the song's own loudest and quietest parts.
@@ -848,6 +852,7 @@ export function AudioVisualizer({
   }, [idleShape]);
 
   const drawFrame = useCallback(() => {
+    if (row) return;
     // Paper flips the painters' lightness scale; see setVisualizerInk.
     setVisualizerInk(visualizerLight);
     const canvas = canvasRef.current;
@@ -885,7 +890,7 @@ export function AudioVisualizer({
       ctx.fillRect(0, height, width, bleed);
       ctx.restore();
     }
-  }, [style, hue, seed, idleFrequency, idleTime, idleShape, visualizerLight, studioLayout, theme, isFullscreen, !!deck, labelArt]);
+  }, [style, hue, seed, idleFrequency, idleTime, idleShape, visualizerLight, studioLayout, theme, isFullscreen, !!deck, labelArt, row]);
 
   function paintFrame(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, width: number, height: number) {
     if (style === 'static') {
@@ -1510,6 +1515,31 @@ export function AudioVisualizer({
 
 
   const stopBubble = (e: React.SyntheticEvent) => e.stopPropagation();
+
+  if (row) {
+    const cover = coverOf(artworkUrl) || popoutTrack?.artworkUrl;
+    const label = isPlaying ? t('audioPost.pause') : t('audioPost.play');
+    return (
+      <div data-audio-row data-audio-player className={className}>
+        {/* Never drawn on: it is how the page finds this player's sound and place on screen. */}
+        <canvas ref={canvasRef} width={1} height={1} aria-hidden="true" />
+        {cover && <img data-audio-row-cover src={cover} alt="" loading="lazy" onError={event => { event.currentTarget.hidden = true; }} />}
+        <div data-audio-row-song>
+          <strong data-audio-row-title>{displayTitle || popoutTrack?.title || t('audioPost.untitled')}</strong>
+          <div data-audio-row-wave data-no-swipe data-no-navigate onClick={stopBubble}>
+            {deckBars.map((bar, index) => <i key={index} data-played={(index + .5) / deckBars.length <= displayRatio || undefined} style={{ height: `${Math.round(bar * 100)}%` }} />)}
+            <input type="range" min={0} max={1000} step={1} value={Math.round(displayRatio * 1000)}
+              aria-label={_copy('copy.67ae3405bcd4', { defaultValue: 'Seek' })}
+              onChange={e => seekTo(Number(e.target.value) / 1000)} />
+          </div>
+        </div>
+        <span data-audio-row-time>{formatTime(isPlaying || displayTime > 0 ? displayTime : duration)}</span>
+        <button type="button" data-audio-row-play data-no-navigate aria-label={label} onClick={e => { stopBubble(e); handlePlayPause(); }}>
+          {isPlaying ? <GlassPause fill="currentColor" /> : <GlassPlay fill="currentColor" />}
+        </button>
+      </div>
+    );
+  }
 
   if (studioLayout) return (
     <div ref={rememberStudioHeight} data-no-swipe data-video-controls data-audio-player data-audio-studio data-audio-deck={deck ? '' : undefined} data-material={isLightTheme ? 'light' : theme} data-audio-studio-paper={(studioLayout && visualizerLight) || undefined} data-audio-studio-fullscreen={isFullscreen || undefined} className={className} onClick={stopBubble}>

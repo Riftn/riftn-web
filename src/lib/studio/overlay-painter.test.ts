@@ -190,12 +190,12 @@ describe('createOverlayPainter', () => {
     painter.publish({ type: 'tipConfirmed', paidAmount: 250, address: '0x1', transactionHash: '0xa' });
     let f = fakeContext();
     painter.paint(f.ctx, 1280, 720, now);
-    expect(f.drawn()).toContain((250).toLocaleString() + ' / ' + (1000).toLocaleString());
+    expect(f.drawn()).toContain('250 / 1K');
     expect(f.drawn()).toContain('GOAL');
     painter.setOverlay(overlayOf([goal], { stats: { totalTips: 400, followers: 0 } }));
     f = fakeContext();
     painter.paint(f.ctx, 1280, 720, now);
-    expect(f.drawn()).toContain('400 / ' + (1000).toLocaleString());
+    expect(f.drawn()).toContain('400 / 1K');
   });
 
   it('ignores what is not a room event', () => {

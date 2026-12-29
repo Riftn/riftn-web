@@ -71,6 +71,7 @@ import { cn } from '@/lib/utils';
 // so it stays out of the eager feed-card path (see the playback effect below).
 import type Hls from 'hls.js';
 import { startupFailover } from '@/lib/live/startup-failover';
+import { PostFollowIcon } from '@/components/app/cards/PostFollowIcon';
 import { CardHeader } from './CardHeader';
 import { PostHeaderOptionsButton } from './PostHeaderOptionsButton';
 import { ActionBar } from './ActionBar';
@@ -2843,7 +2844,12 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
           creatorUsername={stream.creatorUsername}
           badgeBalance={stream.creatorBadgeBalance}
         />
-        {!immersive && (watchRoom ? optionsMenu : <div className="flex items-center pr-3">{optionsMenu}</div>)}
+        {!immersive && (watchRoom ? optionsMenu : (
+          <div className="flex items-center pr-3">
+            {!postPage && <PostFollowIcon creatorId={stream.creatorId} name={stream.streamer} rowGap={8} beforeDots corner={false} />}
+            {optionsMenu}
+          </div>
+        ))}
       </div>
 
       {/* Video Player or Stream Ended State */}

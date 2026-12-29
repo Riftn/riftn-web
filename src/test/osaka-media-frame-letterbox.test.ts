@@ -58,7 +58,7 @@ describe('Osaka media frames do not letterbox narrow images', () => {
   // painting them, because the guard can no longer tell them apart from the
   // image wrapper.
   it('keeps every deliberate dark bed carrying its own bg class', () => {
-    expect(VIDEO_CARD).toMatch(/data-media-full\s+className=\{`bg-black/);
+    expect(VIDEO_CARD).toMatch(/data-media-full=\{audioRow \? undefined : ''\}\s+data-audio-row-slot=[^\n]*\s+className=\{audioRow \? '[^']*' : `bg-black/);
     // The live frame's className is a cn() call now — it has four arms (card,
     // browser fullscreen, phone full-bleed, and the 16:9 default) and a
     // template literal could not carry them. What Osaka's guard reads is the

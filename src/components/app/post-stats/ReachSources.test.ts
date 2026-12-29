@@ -42,9 +42,9 @@ describe('sourceRows', () => {
   const all = { feed: 71, notification: 5, chat: 4, link: 1, other: 3 };
   const list = (rows: ReturnType<typeof sourceRows>) => rows.map(r => `${r.key} ${r.n}`);
 
-  it('keeps every place the post was ever seen, with 0 when unused in the range', () => {
+  it('shows the same rows in the same order in every range, with 0 when unused', () => {
     const rows = sourceRows({ feed: 2, chat: 2, other: 2 }, all);
-    expect(list(rows)).toEqual(['feed 2', 'chat 2', 'notification 0', 'link 0', 'other 2']);
+    expect(list(rows)).toEqual(['feed 2', 'notification 0', 'chat 2', 'link 0', 'other 2']);
     expect(rows.reduce((sum, r) => sum + r.pct, 0)).toBe(100);
     expect(list(sourceRows({}, all))).toEqual(['feed 0', 'notification 0', 'chat 0', 'link 0', 'other 0']);
   });

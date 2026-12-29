@@ -281,17 +281,19 @@ function GoalBar({ settings, stats }: WidgetProps) {
   const progress = Math.min(1, value / target);
 
   return (
+    <div data-ow-goal-box>
     <div data-ow-goal data-reached={reached || undefined} style={{ '--ow-accent': accent(settings) } as CSSProperties}>
       <div data-ow-goal-head>
         <span>{reached ? t('liveOverlay.goalReached') : title}</span>
         <span>
-          {Math.floor(value).toLocaleString()} / {target.toLocaleString()}{' '}
+          {formatCount(Math.floor(value))} / {formatCount(target)}{' '}
           {metric === 'tips' ? <DhbCoin /> : t('liveOverlay.followersUnit')}
         </span>
       </div>
       <div data-ow-goal-track>
         <div data-ow-goal-fill style={{ transform: `scaleX(${progress})` }} />
       </div>
+    </div>
     </div>
   );
 }
