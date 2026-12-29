@@ -9,7 +9,6 @@ import More from '@/components/ui/cut-icons/more';
 import ExitFullscreen from '@/components/ui/cut-icons/exit-fullscreen';
 import Fullscreen from '@/components/ui/cut-icons/fullscreen';
 import Home from '@/components/ui/cut-icons/home';
-import Next from '@/components/ui/cut-icons/next';
 import Pause from '@/components/ui/cut-icons/pause';
 import Play from '@/components/ui/cut-icons/play';
 import Search from '@/components/ui/cut-icons/search';
@@ -200,8 +199,6 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
   useEffect(() => { if (at !== null) setShown(at); }, [at]);
   nearby.current = at ?? -1;
   const place: ArcadePlace | undefined = places[shown];
-  const started = useRef(false);
-  started.current ||= shown >= 0;
   const more = useMemo(() => place ? ([
     [place.manualHref, t('games.chestard.howTitle', { defaultValue: 'How to play' })],
     // The app has an online chess screen of its own.
@@ -239,26 +236,20 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
             <span className="sr-only">{`${place.title}. ${place.by} ${place.maker.name}. ${place.price ? `${place.price}. ` : ''}`}</span>
             {place.id === SQUARE.slug ? <SquareLine line={place.line} /> : place.line}
           </p>
-        ) : shown === HOME ? (
-          <p aria-live="polite">{t('arcade.homePortal', 'Step through the portal to go back to Home.')}</p>
-        ) : (
-          <p>
-            <span data-for="touch">{t('arcade.walkAndLook', 'Walk with the left pad. Look around with the right. Tap a game to face it.')}</span>
-            <span data-for="mouse">{t('arcade.walkMouse', 'Walk with WASD or the arrow keys, or click the ground to go there. Drag to look around.')}</span>
-          </p>
+        ) : !open && (
+          <p data-for="mouse">{shown === HOME
+            ? t('arcade.homePortal', 'Step through the portal to go back to Home.')
+            : t('arcade.walkMouse', 'Walk with WASD or the arrow keys, or click the ground to go there. Drag to look around.')}</p>
         )}
         <StreetLook look={(x, y) => street.current?.look(x, y)} />
-        <div>
-          <button type="button" data-street-icon disabled={shown === HOME} onClick={() => street.current?.step(-1)} aria-label={t('arcade.previousGame', 'Previous game')}><Next className="-scale-x-100" /></button>
+        <div data-street-actions hidden={!ready || at === null || (!place && shown !== HOME)}>
           {place ? (
             <button type="button" data-street-play onClick={() => street.current ? street.current.enter(shown) : go(place)}>
               <Play aria-hidden /><span>{place.action}</span>
             </button>
           ) : shown === HOME ? (
             <button type="button" data-street-play onClick={() => street.current ? street.current.enter(HOME) : onHome()}><Home aria-hidden /><span>{t('nav.home')}</span></button>
-          ) : (
-            <button type="button" data-street-play onClick={() => street.current?.step(1)}><span>{started.current ? t('arcade.nextGame', 'Next game') : t('arcade.startWalking', 'Start walking')}</span></button>
-          )}
+          ) : null}
           {more.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild><button type="button" data-street-icon aria-label={t('arcade.moreWays', 'More ways to play')}><More /></button></DropdownMenuTrigger>
@@ -267,7 +258,6 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
               </DropdownMenuContent>
             </DropdownMenu>
           )}
-          <button type="button" data-street-icon disabled={shown >= places.length - 1} onClick={() => street.current?.step(1)} aria-label={t('arcade.nextGame', 'Next game')}><Next /></button>
         </div>
       </footer>
       <FindOnStreet places={places} open={finding} onOpen={setFinding} onList={onList} onPick={(found) => street.current?.walkTo(places.indexOf(found))} />
@@ -276,8 +266,8 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
   );
 }
 
-/** "Make a game": the studio, or a game somebody already has. */
-export function MakeGame({ onSubmit }: { onSubmit: () => void }) {
+/** "Make a game": a new prompt or a playable game somebody already has. */
+export function MakeGame({ onSubmit, onBuild }: { onSubmit: () => void; onBuild?: () => void }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const words = t('arcade.makeGame', 'Make a game');
@@ -287,7 +277,7 @@ export function MakeGame({ onSubmit }: { onSubmit: () => void }) {
         <button type="button" data-street-word data-make aria-label={words}><Add aria-hidden /><span>{words}</span></button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onSelect={() => navigate('/builder/games')}>Game Studio</DropdownMenuItem>
+        <DropdownMenuItem onSelect={onBuild ?? (() => navigate('/build?compose=request'))}>{t('arcade.buildGame', 'Build game')}</DropdownMenuItem>
         <DropdownMenuItem onSelect={onSubmit}>{t('copy.3bb8f2fe14a5', { defaultValue: 'Submit a game' })}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

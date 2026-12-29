@@ -14,17 +14,18 @@ html:has([data-arcade-street]) :is([data-desktop-left-rail], [data-immersive-hea
 [data-arcade-street]::before { top: 0; height: 96px; background: linear-gradient(rgb(0 0 0 / .62), transparent); }
 [data-arcade-street]::after { bottom: 0; height: 210px; background: linear-gradient(transparent, rgb(0 0 0 / .8) 68%); }
 
-[data-arcade-street] > :is([data-street-top], footer) { position: absolute; inset-inline: 0; z-index: 2; display: flex; pointer-events: none; }
+[data-arcade-street] > :is([data-street-top], footer) { position: absolute; inset-inline: 0; z-index: 2; pointer-events: none; }
 [data-arcade-street] > :is([data-street-top], footer) button { pointer-events: auto; }
-[data-arcade-street] > [data-street-top] { transition: opacity .22s ease-out; }
+[data-arcade-street] > [data-street-top] { display: flex; transition: opacity .22s ease-out; }
 [data-arcade-street] > [data-street-world][data-going] ~ :is([data-street-top], footer) { opacity: 0; }
 [data-arcade-street] > [data-street-top] { top: 0; align-items: center; gap: 4px; padding: calc(14px + max(env(safe-area-inset-top), var(--street-top, 0px))) 16px 0 16px; }
 [data-arcade-street] h1 { margin: 0; margin-inline-end: auto; font-size: 18px; font-weight: 600; line-height: 44px; color: #fff; }
-[data-arcade-street] > footer { bottom: 0; align-items: center; justify-content: space-between; gap: 24px; padding: 0 28px 28px 36px; transition: opacity .22s ease-out; }
+[data-arcade-street] > footer { display: flex; bottom: 0; align-items: center; justify-content: space-between; gap: 24px; padding: 0 28px 28px 36px; transition: opacity .22s ease-out; }
 /* The words change on the way to the next game. The pad stays under the thumb. */
 [data-arcade-street] > footer > * { transition: opacity .22s ease-out; }
 [data-arcade-street] > footer:not([data-shown]) > :not([data-street-pad], [data-street-look]), [data-arcade-street] > footer:not([data-ready]) > :is([data-street-pad], [data-street-look]) { opacity: 0; }
 [data-arcade-street] > footer p { margin: 0; min-width: 0; max-width: 46ch; font-size: 18px; font-weight: 600; line-height: 1.35; color: #fff; text-wrap: balance; }
+[data-arcade-street] [data-street-actions][hidden] { display: none; }
 [data-arcade-street] > footer > div:last-child { display: flex; align-items: center; gap: 8px; flex: none; }
 
 [data-street-word] { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 14px; font-weight: 600; color: #fff; }
@@ -74,10 +75,10 @@ html:has([data-arcade-street]) :is([data-desktop-left-rail], [data-immersive-hea
 [data-way='on'] svg { rotate: -90deg; }
 [data-way='back'] svg { rotate: 90deg; }
 [data-way='left'] svg { rotate: 180deg; }
-[data-arcade-street] [data-for='mouse'] { display: none; }
+[data-arcade-street] > footer p[data-for='mouse'] { display: none; }
 @media (hover: hover) and (pointer: fine) {
-  [data-arcade-street] [data-for='mouse'] { display: inline; }
-  [data-arcade-street] :is([data-for='touch'], [data-street-pad], [data-street-look]) { display: none; }
+  [data-arcade-street] > footer p[data-for='mouse'] { display: block; }
+  [data-arcade-street] :is([data-street-pad], [data-street-look]) { display: none; }
 }
 
 @media (max-width: 767px) {
@@ -90,7 +91,7 @@ html:has([data-arcade-street]) :is([data-desktop-left-rail], [data-immersive-hea
   [data-arcade-street] > footer p { flex: 1; padding-inline: 4px; font-size: 15px; max-width: none; }
   [data-arcade-street] > footer > div:last-child { width: 100%; }
   [data-street-play] { flex: 1; }
-  [data-arcade-street]::after { height: calc(270px + var(--street-bottom, 0px)); }
+  [data-arcade-street]::after { height: calc(180px + var(--street-bottom, 0px)); }
   [data-street-word]:is([data-make], [data-search]) { width: 44px; justify-content: center; padding: 0; }
   [data-street-word]:is([data-make], [data-search]) svg { display: block; width: 22px; height: 22px; }
   [data-street-word]:is([data-make], [data-search]) span { display: none; }
@@ -119,7 +120,7 @@ html:has([data-arcade-street]) :is([data-desktop-left-rail], [data-immersive-hea
   [data-street-play] { flex: 1; min-width: 0; padding-inline: 8px; }
   [data-street-play] span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   @media (max-width: 559px) {
-    [data-arcade-street] > footer { grid-template-areas: "words words words" "walk . look" "action action action"; }
+    [data-arcade-street] > footer { grid-template-areas: "words words words" "action action action" "walk . look"; }
   }
   @media (max-height: 480px) {
     [data-arcade-street] > footer p { display: none; }
