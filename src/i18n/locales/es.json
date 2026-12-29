@@ -7172,7 +7172,7 @@
     "priceAfterFree": "{{free}} gratis al día, luego {{tokens}}",
     "motionOff": "Detener animaciones",
     "motionOn": "Activar animaciones",
-    "walkMouse": "Camina con WASD o las flechas, o haz clic en el suelo para ir allí. Arrastra para mirar alrededor.",
+    "walkMouse": "Haz doble clic en el suelo para moverte o usa WASD o las flechas. Arrastra para mirar alrededor.",
     "startWalking": "Empezar a caminar",
     "walkStreet": "Recorrer la calle",
     "previousGame": "Juego anterior",
