@@ -465,7 +465,6 @@
     "faq": {
       "a2": "Yo'q. Bugungi auditoriyangiz qayerda bo'lsa, shu yerda strimingni davom ettiring va Riftn’ni ham shunga mos ravishda rivojlantiring. Riftn bastakoridan kross-post qiling, shunda siz allaqachon foydalangan har bir platforma sizga tegishli auditoriyaga yo'naltiriladi.",
       "a3": "Ha. Jonli efirga chiqqaningizda OBS ni tanlang va Riftn sizga OBS, Streamlabs yoki har qanday RTMP kodlovchi uchun doimiy oqim kalitini beradi. Shuningdek, siz to'g'ridan-to'g'ri telefoningiz, brauzeringiz yoki suratga olish kartangizdan jonli efirga chiqishingiz mumkin.",
-      "a5": "Havolangizni olish uchun hamkorlik sahifasini oching. U orqali qo'shilgan har bir kishi sizga tegishli bo'ladi va siz ularning faolligining 20% ​​ni, shuningdek, ular taklif qilgan odamlardan 5% takroriy daromad olasiz, bu Riftn tokenlarida to'lanadi.",
       "q2": "TikTok yoki Twitchda strimingni to'xtatishim kerakmi?",
       "q3": "OBS bilan translyatsiya qila olamanmi?",
       "q5": "Taklifnoma havolam qanday ishlaydi?"
@@ -484,7 +483,6 @@
     },
     "reasons": {
       "body2": "Obunachilaringiz boshqa birovning ma’lumotlar bazasidagi shunchaki bir qator emas. Strimlar va yuklangan kontentlar hamyoningizga on-chain tarzda mint qilinishi mumkin, tasma xronologik tartibda va kod ochiq manbali, shuning uchun hech kim qoidalarni yashirincha o‘zgartira olmaydi.",
-      "body3": "Sizning taklif havolangiz orqali qo‘shilgan har bir kishining faoliyatidan 20%, shuningdek, ular taklif qilgan odamlardan 5% takrorlanuvchi daromad olasiz, to‘lovlar Riftn tokenlarida amalga oshiriladi.",
       "body4": "Savol-javoblar, hamkorliklar va birgalikda tomosha qilish uchun jonli audio sahnalarni tashkil qiling. Auditoriyangiz ulashishi mumkin bo‘lgan karta yordamida oldindan e’lon qiling va yozib olinganlarini qayta tinglang.",
       "body5": "Boshqa akkauntlaringizni bir marta ulang va Riftn muharriri orqali X, Instagram, YouTube, TikTok, Farcaster va yana sakkizta platformaga nashr qiling. O‘zingizga tegishli auditoriyani qurayotganingizda TikTok'ni kashfiyot mexanizmi sifatida saqlab qoling.",
       "body6": "Butun YouTube kanalini yoki TikTok, Vimeo yoki SoundCloud profilingizni bir to‘plamda import qiling. To‘lovdan oldin aniq narx Riftn tokenlarida ko‘rsatiladi.",
@@ -1995,7 +1993,6 @@
     "refundAddressHint": "Agar almashtirish tugallanmasa, sizning {{symbol}} bu yerga qaytariladi.",
     "sendFromWallet": "Hamyonimdan {{amount}} {{symbol}} yuborish",
     "walletSendSubmitted": "Yuborildi. ETH bir necha daqiqada Base’ga yetib keladi.",
-    "earningsComparisonNote": "Raqobatchi ko'rsatkichlari nashr etilgan sanoat diapazonlaridan olingan taxminlardir, to'lovlar o'lchanmagan — haqiqiy RPM niche, auditoriya mamlakati va tomosha qilish vaqtiga qarab keng farq qiladi, shuning uchun har bir stavkani siz haqiqatda topadigan daromadga mos ravishda tahrirlang. Riftn ko'rsatkichi sizning haqiqiy sovrg'a daromadingiz jonli token narxida konvertatsiya qilingan va obunalar, PPV va do'kon sotuvlarini o'z ichiga olmaydi. Ko'rinishlar sizning eng so'nggi 100 ta postingizdan yig'ilgan.",
     "txGeneric": "{{type}} — {{amount}} token",
     "txAiPromptSpent": "AI prompt uchun {{amount}} token sarflangan",
     "txReceivedFrom": "{{from}} dan {{amount}} token qabul qilingan",
@@ -2245,7 +2242,6 @@
   },
   "leaderboard": {
     "title": "Reyting",
-    "subtitle": "Har 5 daqiqada avtomatik yangilanadi",
     "holdings": "Saqlanmalar",
     "spent": "Sarflangan",
     "earned": "Topilgan",
@@ -2859,7 +2855,6 @@
       "examples": "Kuniga bir marta mustaqil musiqa haqida post joylashtiring\n Uslub: qiziquvchan, ixcham va suhbatga asoslangan\n Kuniga musiqa, jonli shoular, vinil haqida 2 tagacha so'nggi postni yoqtirish",
       "preparing": "Vazifa tayyorlanmoqda…",
       "run": "Ishga tushirish buyrug'i",
-      "limits": "Har kuni bitta post va har bir vazifa uchun 3 ta tegishli like gacha. Barcha agentlar 20 daqiqalik post oralig'ini baham ko'radi. Rasmlar tekshirilgan sarlavhalardan foydalanadi; videolar qoplamali rasmni talab qiladi. Postlar 500 belgidan kam bo'ladi. Mintlash bo'lmasa gaz yo'q; yozish kreditlardan foydalanishi mumkin.",
       "createFirst": "Quyida vazifa berish uchun agent yarating.",
       "list": "Vazifalar",
       "refresh": "Yangilash",
@@ -2895,7 +2890,6 @@
         "author": "Muallif (ixtiyoriy)",
         "category": "Kategoriya (ixtiyoriy)",
         "authorPlaceholder": "@foydalanuvchi nomi yoki hamyon",
-        "categoryPlaceholder": "Aniq kategoriya nomi",
         "filterHelp": "Barcha postlar uchun filtrlarni bo'sh qoldiring.",
         "mode": "Vazifa turi",
         "write": "Ko'rsatmalar yozing",
@@ -3880,7 +3874,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Guruh sarlavhasidan token ulang (tahrirlash, so'ng Tiker) va har bir xarid shu chatda ko'rinadi.",
-      "unsupported": "${{symbol}} xarid boti hali kuzatmaydigan zanjir yoki hovuz turida. Qo'llab-quvvatlanadi: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism va Avalanche (Uniswap v2/v3 uslubidagi hovuzlar).",
       "enabled": "Xarid xabarlarini joylash",
       "minUsd": "Joylanadigan eng kichik xarid"
     },
@@ -5705,7 +5698,6 @@
       }
     },
     "avatarTitle": "Gapiruvchi portret",
-    "avatarRequirements": "Kvadrat PNG portret, 512–2048 piksel, 5 MB gacha. Mono 24 kHz 16-bit PCM WAV, 5–30 soniya. Oxirgi soniya ulushi sukunat bilan to'ldiriladi.",
     "avatarPortrait": "Portret PNG tanlash",
     "avatarAudio": "Nutq WAV tanlash",
     "avatarPermission": "Menda bu portretni jonlantirish va bu audiodan foydalanish uchun ruxsat bor.",
@@ -5727,7 +5719,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Uzaytirish uchun bitta manba klip biriktiring.",
     "extensionSeconds": "+{{seconds}} soniya yangi kadr",
-    "extensionHelp": "Manba klipingizni taxminan to'rt soniyalik yangi qism bilan qaytaradi. Natija 720p gacha, 24 fps da o'lchamlanadi. Uzaytirish uchun yangi audio yaratiladi.",
     "extensionForward": "Manba klipdan keyin taxminan to'rt soniya qo'shish",
     "extensionBackward": "Manba klipdan oldin taxminan to'rt soniya qo'shish",
     "expandDescription": "Rasmning yangi chegaralarini yaratish. Ixtiyoriy inglizcha prompt; bitta manba rasm.",
@@ -5742,7 +5733,6 @@
       "progress": "{{total}} ta bilim tekshiruvidan {{completed}} tasi o'tildi",
       "check": "Javobni tekshirish",
       "correct": "Bilim tekshiruvi o'tildi",
-      "retry": "Qayta urinib ko'ring. Yuqoridagi darsni qayta ko'rib chiqing.",
       "exerciseTitle": "Amaliy mashq",
       "exerciseHint": "O'z studiya ish maydoningizda tahrirlanadigan namunani oching. Qoralamani ochish bepul; yaratish uchun sizning tekshiruvingiz va alohida narx kerak. Yaratishdan oldin namunani tahrirlang.",
       "openExercise": "Mashq qoralamasini ochish",
@@ -6362,7 +6352,6 @@
     "copy": "Nusxalash",
     "speaker": "Spiker",
     "readyToDownload": "Yuklab olishga tayyor",
-    "noPreviewForFormat": "Bu format brauzerda oldindan ko'rib chiqilmaydi. Uni yuklab oling va 3D vositangizda oching — yoki keyingi safar bu yerda oldindan ko'rish uchun GLB sifatida yarating.",
     "threeDModel": "3D model",
     "aspectGeneration": "{{aspect}} generatsiyasi",
     "reconstructedFromImage": "Referens rasmdan rekonstruktivlangan.",
@@ -7565,7 +7554,6 @@
     "tests": {
       "tip": "Maslahat",
       "follow": "Kuzatib boring",
-      "subscribe": "Obuna bo'lish",
       "share": "Ulashish",
       "join": "Qo'shiling"
     },
@@ -7677,8 +7665,7 @@
       },
       "audiences": {
         "everyone": "Hamma",
-        "followers": "Kuzatuvchilar",
-        "subscribers": "Obunachilar"
+        "followers": "Kuzatuvchilar"
       },
       "actionTypes": {
         "alert": "Ogohlantirishni ko'rsatish",
@@ -7735,8 +7722,6 @@
       "off": "Boshlanmagan",
       "seconds_one": "{{count}} sekund",
       "seconds_other": "{{count}} sekund",
-      "followersOnly": "Faqat abonentlar",
-      "subscribersOnly": "Faqat abonentlar",
       "bannedWords": "Cheklangan so‘zlar",
       "bannedWordsHint": "Virgul bilan ajrating",
       "wordAction": "Kishi birini ishlatganda",
@@ -7934,7 +7919,6 @@
     "screenInAppHint": "Riftn ilovasida",
     "screenInAppNote": "Telefon brauzerlari hech qaysi saytga ekraningizni ulashishga ruxsat bermaydi. Buning o'rniga Riftn ilovasidan jonli efirga chiqing, so'ng Ekranni ulashish ni bosing.",
     "screenInAppCta": "Riftn ilovasini yuklab olish",
-    "replayAllowanceUsed": "Siz bugungi yuklash imkoniyatidan foydalandingiz, shuning uchun bu efir qayta ijro qilmaydi. Imkoniyat UTC soat 12:00 da qayta tiklandi.",
     "replayFreeTier": "Bepul hisoblar efirning birinchi {{size}} ni qayta ijro sifatida saqlaydi — badge qo'yish chegarani oshiradi.",
     "replayTiered": "Ushbu efirning {{size}} qayta ijro sifatida saqlanadi ({{tier}} kunlik imkoniyat).",
     "streamTitle": "Efir sarlavhasi *",
@@ -7953,7 +7937,6 @@
     "publishing": "Nashr qilinmoqda…",
     "youAreGoingLive": "Siz jonli efirdasiz",
     "streamIsReady": "Jonli translyatsiya tayyor",
-    "web3AuthSlow": "Web3Auth xizmati hozirda sekin yoki vaqti tugaydi. Iltimos, internetingizni tekshiring yoki qayta yuklang.",
     "signingFailed": "Blokchein imzosi muvaffaqiyatsiz bo'ldi. Iltimos, hamyoningizni tekshiring yoki sahifani qayta yuklang.",
     "createStreamFailed": "Oqimni yaratib bo'lmadi",
     "copied": "Buferga nusxa olindi",
@@ -8219,7 +8202,6 @@
     "signInBlurb": "Ushbu brauzer yorlig'ini yengil zaxira tuguniga aylantirish uchun tizimga kiring.",
     "signIn": "tizimga kirish",
     "optInBlurb": "Bu daraja butunlay brauzeringizda mahalliy xotira (OPFS) yordamida ishlaydi. U faqat ushbu yorliq ochiq turganda hissa qo'shadi — uni yopish tuguningizni to'xtatadi va qayta ochish yangisini boshlaydi. O'rnatish yo'q va fonda hech narsa ishlamaydi.",
-    "optIn": "Ro'yxatdan o'tish",
     "unsupportedTitle": "Bu brauzerda qo'llab-quvvatlanmaydi",
     "unsupportedBlurb": "Brauzer xotira tugunlari Origin Private File System qo'llab-quvvatlashiga muhtoj, ammo bu brauzerda bunday imkoniyat yo'q (bu Safari'da keng tarqalgan). Buning o'rniga so'nggi Chrome, Edge yoki Firefox'ni sinab ko'ring.",
     "dismiss": "Bekor qilish",
@@ -8260,7 +8242,6 @@
     "signInForAudioLibrary": "Shaxsiy saqlangan audio kutubxonangizni ochish uchun tizimga kiring.",
     "audioLibraryFailed": "Saqlangan audiongizni yuklab bo'lmadi. Qayta urinib ko'ring.",
     "audioSavePending": "Audio tayyor, lekin uni shaxsiy kutubxonaga saqlash kutilmoqda. Uni olish uchun davom ettiring.",
-    "confirmInterruptedRetry": "To'xtatilgan audio yoki assistent vazifasini qayta urinish. Uning oldingi natijasi noma'lum va qayta urinish ishni takrorlashi mumkin. Mavjud to'lov va to'langan vazifa ID'lari qayta ishlatiladi.",
     "disconnect": "Uzish",
     "resumeRun": "Saqlangan ishga tushirishni davom ettirish",
     "recoveryHint": "Vazifa va to'lov ma'lumotlari shu qurilmada saqlanadi. Yangisini boshlashdan oldin to'xtatilgan ishni davom ettiring.",
@@ -8957,7 +8938,6 @@
       "magicRing": "O'rtaga uzuk tushib, uchqunlar bilan jiringlaydi.",
       "spartans": "Stream bo'ylab qalqon devori yuradi.",
       "party": "Konfetti uchadi va diskoshari tushadi.",
-      "gold10": "Ekran oltin rangga kiradi va 10 soniya davomida tangalar yog'iladi.",
       "ultimate": "Har bir bayram bir vaqtda — oltin, konfetti, tangalar va kubok."
     },
     "ttsLabel": "Ovoz chiqarib bir narsa ayting",
@@ -9393,7 +9373,6 @@
       "diffusion": "Tarqalish",
       "saving": "Kadr tayyorlanmoqda…",
       "useFrame": "Render qilingan kadrni kadr namunasi sifatida ishlatish",
-      "frameHint": "320 × 180 PNG yaratadi va uni shu kadr namunalariga qo'shadi. Yaratishdan oldin namunalar chegarasi va model narxini ko'rib chiqing.",
       "frameName": "Sahna maydoni kadri"
     },
     "film": {
@@ -9465,7 +9444,6 @@
       "rangeHint": "Har bir fayl 2,2 soniyalik Riftn yakunini qo‘shadi.",
       "exportingClips": "{{total}} dan {{current}} klip eksport qilinmoqda",
       "archiveTooLarge": "Yuklab olish hajmi 512 MiB dan oshadi. Kamroq kliplarni eksport qiling yoki pastroq piksellar sonini tanlang.",
-      "gifHint": "Sado yo'q aylantiruvchi animatsiya. 60 soniyagacha, 640 piksel va 15 fps. Logotingizni yakuniy qismida o'z ichiga oladi.",
       "gifTooLong": "Vaqt jadvalini 60 soniya yoki undan kamroq vaqtga qisqartiring yoki MP4 yoki WebM ni tanlang.",
       "title": "Yuklab olish",
       "stillDescription": "Joriy kadrni tasvir sifatida saqlash.",
@@ -10317,7 +10295,6 @@
       "compact": "Yilni raqamlar",
       "currency": "Valyuta",
       "dataOrder": "Kategoriya tartibi",
-      "dateAxisHint": "Birinchi ma'lumotlar ustunida ISO sanalaridan (2026-01-31) yoki UTC vaqt belgilaridan (2026-01-31T14:30Z) foydalaning. Pozitsiyalar o'tgan vaqtni, shu jumladan bo'shliqlarni aks ettiradi. Sana va vaqt yorliqlari har bir qurilmada UTC dan foydalanadi. Chegaralar barcha ma'lumotlarni ko'rinarli holda ushlab turish bilan birga masshtabni kengaytiradi.",
       "dateFormat": "Sana yorlig'i formati",
       "dateLocale": "Mahalliy sana",
       "decimals": "O'nlik kasrlar",
@@ -10694,9 +10671,7 @@
       "strength": "Filtr kuchi: {{value}}%"
     },
     "fonts": {
-      "replaceDesign": "Ushbu dizayn bo'ylab shriftni almashtiring",
-      "source": "Almashtiriladigan shrift",
-      "target": "Almashtiriladigan shrift"
+      "replaceDesign": "Ushbu dizayn bo'ylab shriftni almashtiring"
     },
     "frames": {
       "title": "Foto ramka"
@@ -11092,7 +11067,6 @@
     "selectionShadows": {
       "apply": "Yorugʻlikni qoʻying",
       "colour": "Yorugʻlik rangi",
-      "hint": "Tanlangan oldingi grafik uchun bir marta qoʻyiladi. Burish va siljishlar 1080p referensiyalashuv oʻlchami boʻyicha ishlaydi.",
       "mixed": "Tanlangan qatlamlarda turli yorugʻliklar mavjud.",
       "remove": "Yorugʻliklarni olib tashlang",
       "title": "Tanlangan yorugʻliklar ({{count}})"
@@ -11362,8 +11336,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Kerakli 3D obyektni tasvirlab bering",
-      "queued": "3D obyektingiz yaratilmoqda. U Yaratilganlar bo'limida paydo bo'ladi.",
-      "note": "3D obyektlar Media'ga shaffof fonli qisqa aylanuvchi klip sifatida keladi."
+      "queued": "3D obyektingiz yaratilmoqda. U Yaratilganlar bo'limida paydo bo'ladi."
     },
     "voiceClone": {
       "pickerLabel": "Ovozingizni klonlash",
@@ -11760,7 +11733,7 @@
     "claudeFaqAccount": "Yo'q. Ommaviy kontentni o'qish hisob qaydnomasisiz ishlaydi. Faqat Riftn tokenlarini joylashtirish, maslahat berish yoki saqlash uchun Riftn hisobi kerak."
   },
   "badgeLadder": {
-    "intro": "Har bir daraja dollarda belgilangan miqdorni tashkil qiladi. Yonidagi token miqdori $0.001 ma'lumot narxida uning narxini bildiradi — ilova bu miqdorni jonli narxga moslashtirib so'raydi va undan ortiq so'ramaydi, shuning uchun narxning pasayishi to'siqni ko'tara olmaydi yoki siz allaqachon olgan darajani qaytarib ololmaydi."
+    
   },
   "postingAllowance": {
     
@@ -13008,7 +12981,6 @@
     "0eb34f866630": "AT Protocol (Bluesky tarmogʻi)",
     "0ef9806c5055": "Kechirib boʻlishga urinishda muvaffaqiyatsizlik. Qayta urinib koʻring.",
     "0f047e3971bf": "Fayl yuklashni toʻxtatdi — qayta boshlay",
-    "0f175a807a6f": "Web3Auth client ID sozlamalari yoʻq",
     "0f7bb833f7ae": "Sizning ovoz birlashuvizni qayd etishga muvaffaqiyatsizlik",
     "0f95141495c2": "Kechirib boʻlishga urinishda muvaffaqiyatsizlik",
     "0fa895900e3b": "Aylana shaklidagi hayotiy marmar chartlar va savdo paneli atrofida qorongʻi savdo maydoni Chartopia",
@@ -13272,7 +13244,6 @@
     "3952ec2eadc0": "Agar to‘rni (mesh) Blender'da tahrirlamoqchi bo‘lsangiz, to‘rtburchakli topologiyadan foydalaning",
     "395a707bd6a3": "Brendga mos xrom ikonka + kumush rangli sarlavha (blog bannerlarimiz kabi)",
     "396032d00fb9": "Qoidalar:",
-    "396bce49045a": "- Wallet almashtirishni tugatib bo'lmadi",
     "397a647c19dd": "@{{value1}} {{value2}} ga yetkazildi",
     "398618a3e14e": "O'sish va ta'sir",
     "399f6c7158f3": "Mesh qaraganda haqiqiy kanallarga kirayotganda foydalanish kerak",
@@ -13882,7 +13853,6 @@
     "9523d9fbe79b": "Oʻtgan kun",
     "9564f9fff0cc": "xabarni o'chirib tashladi",
     "9596e412512f": "Koʻchib kir",
-    "95d655080861": "Bu browser WebGL 1 faqatni koʻrsatadi. Oʻyin WebGL 2 talab qiladi. Browser yoki grafik driverini yangilash odatda muammoni hal qiladi.",
     "95db6862cfec": "Tizimga yuborilgan toʻlov tasdiqlanmagan. Walletni tekshirib, yana urinib koʻring.",
     "960f33ba4751": "Tip toʻlovi qaytarib olingan. Tip yuborilmadi.",
     "961136f9207a": "Javob berilmadi",
@@ -15217,9 +15187,7 @@
     "bac527bf9a36": "Kuzatib borish takliflari",
     "a94bfc8a15e8": "Kuzatish takliflari",
     "0c820caf16c0": "Hali bio yoʻq",
-    "e139251e4f5b": "O'chirish",
     "b3661ad568df": "Bu amal qaytishtirilmaydi. Postingiz doimiy ravishda o'chiriladi.",
-    "685ecb984ac2": "O'chirish...",
     "be7e2f201293": "Rasmlar",
     "0f0d5afa82cf": "Rasmlarni qo'shish yoki almashtirish har doim o'z vaqtida saqlanadi. Postingiz linki, ko'rinishi va sharhlari saqlanadi.",
     "f6a4983ea9c5": "Rasimdan foydalanish imkoniyati mavjud emas. Qayta urinib ko'ring",
@@ -15421,7 +15389,6 @@
     "dfa2817fb222": "Kengaytirilgan Ta'riflar",
     "1f218e788605": "Malumotnoma rasmlari",
     "30fd40fd22fd": "Yakuniy ramka",
-    "2cc3e03f4453": "Sun'iy intellekt boshlanish va tugash o'rtasida interpolyatsiya qiladi",
     "67763f91d586": "Oxirgi ramka",
     "44d3ad658904": "Audio kiritish",
     "5152ac7a5f5b": "Lab sinxronizatsiyasi / musiqaga reaktiv (3 tagacha)",
@@ -15516,7 +15483,6 @@
     "7b4429f32dd9": "Bu mamlakatda hali hech narsa striming, ijaraga olish yoki sotuvda emas. Boshqa mamlakatni sinab ko'ring — huquqlar hududga qarab farq qiladi.",
     "cf3ad1573bd1": "Muharrir haqida",
     "8ffc61077997": "Riftn ichiga o'rnatilgan, brauzerda o'rnatilgan, WebCodecs asosida ishlaydigan video muharriri.",
-    "0d6178e3c2cf": "Ko'p trekli vaqt jadvali, jonli oldindan ko'rish, o'tishlar, har bir klip uchun effektlar va audio hamda to'g'ridan-to'g'ri MP4 / WebM eksporti — barchasi mijoz tomonida. Siz joylashtirmaguningizcha brauzeringizdan hech narsa chiqmaydi.",
     "5abca84ba535": "Muharrir arxitekturasidan ilhomlangan",
     "b751c9aea6a3": "OpenCut",
     "6879405851e7": "(MIT). Barcha renderlash, mukslash va UI kodlari bizning o'zimizning amalga oshirishimizdir.",
@@ -15799,7 +15765,6 @@
     "c1cb588cc55c": "Buning o'rniga kompyuterda o'ynang",
     "626282c72046": "Musobaqa oching",
     "c72fc4eba330": "Har bir duel 1.e4 e5 2.f4 bilan boshlanadi: oʻyin nomi berilgan gambit",
-    "d8548d6fc0b9": "1. f4",
     "ed0a60f493af": "Ochiq sinovlar",
     "034c667c0011": "Arkada | Riftn",
     "956273c1f906": "Oynatib bo'lmaydi ",
@@ -15926,11 +15891,8 @@
     "002c7c68468b": "To'g'ridan-to'g'ri",
     "62f2ccfffcc5": "Ikkilamchi",
     "bd9d153c3d65": "Jami olgan daromad",
-    "f53b52ad6d21": "/ilova",
-    "ae16d3d53b5c": "/muharrir",
     "1ed61b786730": "Taklifnoma havolangiz",
     "fc036ea0e9f0": "Muayyan sahifaga havola",
-    "12a7c0529934": "/docs/boshlash",
     "9b44fb81d89e": "Manzil sahifa",
     "085cd98e8e2e": " Kopiyalash",
     "5887fc189c1b": " Sizning sheriklar",
@@ -16180,7 +16142,6 @@
     "13666ca7642b": "Bo'lim nomi",
     "2a6ac5a48e62": "Bo'limlar tuval mavzularida yumaloq bentoslardan va tizim telefonlaridagi soch chiziqlari orasidagi to'liq kenglikdan iborat.",
     "c0ebb7d6b693": "Jim",
-    "616685a138d8": "/api/stats/foydalanuvchilar",
     "1340eb7a333e": "Live Sayt Statistikasi: Riftn Ziyokorlar va A'zolarining Real Time Holati",
     "e1110847f32e": "Live sonlar uchun riftn.com: Cloudflarening qamrovi bo'yicha Riftnning vizitachilar soni, Riftnning o'z a'zolari soni, shuningdek, platforma to'lovi, xarajatlar va asl token solig'i qayerga ketganligi haqida ma'lumot, har bir on-chain xat yozuviga tegishli bo'lgan har bir xarajat.",
     "1cf3231bf634": "Do'konlar | Riftn",
@@ -18270,7 +18231,6 @@
     "49c11e509b8b": "SVG ni ikki megabayt ichida saqlash uchun kamroq vektor qatlamlarini tanlang",
     "b419f000b796": "Kutubxona belgisini, olti raqamli rangni va 1 dan 40 gacha bo'lgan chiziq qalinligini tanlang",
     "63adccf7113f": "Noto'g'ri video kadr vaqti",
-    "92ac7691a5d0": "Fon olib tashlash uchun noto'g'ri video diapazoni",
     "01e570b1992f": "Video diapazoni fon olib tashlash uchun juda qisqa",
     "90f8df8b72b1": "Ushbu klipni fon olib tashlashdan oldin 600 manba soniyasiga qisqartiring",
     "9d06a5614401": "Fon olib tashlash kadrlar ushbu diapazon uchun yo'q. Fonni tiklang yoki uni qayta olib tashlashdan oldin eksport qiling.",

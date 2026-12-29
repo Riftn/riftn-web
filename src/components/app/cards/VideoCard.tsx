@@ -3951,7 +3951,7 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
             className="!mt-3"
             license={video.license}
             timestamp={video.createdAt || video.uploadedAgo}
-            viewCount={video.views?.replace(' views', '') || '0'}
+            viewCount={video.views || '0'}
             tokenId={video.id}
             isAd={video.isAd}
             isAudio={video.isAudio}

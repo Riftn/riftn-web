@@ -476,7 +476,7 @@ function mapImagePost(item: UnifiedFeedItem, index: number): ImagePost {
     dislikes: resolveDislikeCount(item),
     caption: item.description || item.name || '',
     comments: item.commentCount || 0,
-    views: formatViews(resolveViewCount(item)).replace(' views', ''),
+    views: formatViews(resolveViewCount(item)),
     timeAgo: formatTimeAgo(item.createdAt),
     status: item.status,
     newPostId: (item as any).newPostId,
@@ -578,7 +578,7 @@ function mapTextPost(item: UnifiedFeedItem, index: number): TextPost {
     articleImageUrl: item.articleImageUrl ? buildFeedImageUrls([item.articleImageUrl])?.[0] : undefined,
     articleSlug: (item as any).articleSlug,
     createdAt: item.createdAt,
-    views: formatViews(resolveViewCount(item)).replace(' views', ''),
+    views: formatViews(resolveViewCount(item)),
     status: item.status,
     newPostId: (item as any).newPostId,
     stats: {

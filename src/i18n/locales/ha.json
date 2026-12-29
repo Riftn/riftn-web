@@ -458,7 +458,6 @@
     "faq": {
       "a2": "A'a. Ci gaba da yawo inda masu sauraron ku suke a yau kuma ku gina Riftn tare da shi. Cross-post daga Riftn mawallafin don haka kowane dandamali da kuka riga kuka yi amfani da maki baya ga masu sauraro da kuka mallaka.",
       "a3": "Ee. Pick OBS lokacin da kuka tafi rayuwa kuma Riftn yana ba ku maɓallin gudana na dindindin don OBS, Streamlabs ko kowane RTMP encoder. Hakanan zaka iya tafiya kai tsaye daga wayarka, mai bincikenka ko katin kamawa.",
-      "a5": "Bude shafin haɗin gwiwa don samun hanyar haɗin ku. Duk wanda ya shiga ta hanyar shi an danganta ku, kuma kuna samun 20% na ayyukansu tare da 5% maimaitawa daga mutanen da suke gayyata, an biya su a cikin alamun Riftn.",
       "q2": "Shin dole ne in dakatar da yawo akan TikTok ko Twitch?",
       "q3": "Zan iya gudana tare da OBS?",
       "q5": "Ta yaya gayyata link aiki?"
@@ -477,7 +476,6 @@
     },
     "reasons": {
       "body2": "Mabiyanku ba jere ba ne a cikin bayanan wani. Streams da uploads za a iya minted a kan-chain to your walat, da ciyar ne chronological, da kuma code ne bude tushen, don haka babu wanda a hankali rewrites dokoki.",
-      "body3": "Haɗin gayyatarku yana biyan ku 20% na aikin duk wanda ya shiga ta hanyarsa, ƙari 5% yana maimaitawa daga mutanen da suke ci gaba da gayyata, an biya su a cikin alamun Riftn.",
       "body4": "Mai watsa shiri live audio Stages for tambayoyi, nakasa da kuma watch jam'iyyun. Sanar da ɗaya a gaba tare da katin da masu sauraron ku zasu iya rabawa, kuma ku saurari waɗanda aka rubuta.",
       "body5": "Haɗa sauran asusunku sau ɗaya kuma buga zuwa X, Instagram, YouTube, TikTok, Farcaster da ƙarin dandamali takwas daga mawallafin Riftn. Ci gaba da TikTok a matsayin injin bincikenku yayin da kuke gina masu sauraro da kuka mallaka.",
       "body6": "Shigo da tashar YouTube gaba ɗaya, ko bayanin martaba na TikTok, Vimeo ko SoundCloud, a cikin rukuni ɗaya. Ana nuna ainihin farashi a cikin alamun Riftn kafin ku biya.",
@@ -1989,7 +1987,6 @@
     "refundAddressHint": "Idan swap ba zai iya kammalawa ba, an mayar da {{symbol}} a nan.",
     "sendFromWallet": "Aika {{amount}} {{symbol}} daga walat ɗina",
     "walletSendSubmitted": "An aika. ETH ɗinku zai iso Base cikin ’yan mintuna.",
-    "earningsComparisonNote": "Kididdigar masu gasa zato ne daga jeri na masana'antu da aka buga, ba biyan kuɗi da aka auna ba — ainihin RPM ya bambanta sosai ta hanyar niche, ƙasar masu sauraro da lokacin kallon ku, don haka gyara kowane ƙimar don dacewa da abin da kuke samu da gaske. Adadin Riftn shine kuɗin kyautar ku na gaske da aka canza a farashin token na rayuwa, kuma bai haɗa da biyan kuɗi ba, PPV da tallace-tallace na shago. An haɗa ra'ayoyi daga sabbin posts 100 na ku.",
     "txGeneric": "{{type}} — {{amount}} tokens",
     "txAiPromptSpent": "An kashe {{amount}} tokens akan AI prompt",
     "txReceivedFrom": "An karɓi {{amount}} tokens daga {{from}}",
@@ -2239,7 +2236,6 @@
   },
   "leaderboard": {
     "title": "Jadawalin Matsayi",
-    "subtitle": "Ana sabuntawa ta atomatik kowane minti 5",
     "holdings": "Hannun jari",
     "spent": "An kashe",
     "earned": "An samu",
@@ -2853,7 +2849,6 @@
       "examples": "Yi rubutu sau ɗaya a rana game da: kiɗa mai zaman kansa\nSalo: mai son sani, a taƙaice kuma kamar hira\nDanna so a kan har rubutu 2 na baya-bayan nan a rana game da: kiɗa, nune-nune kai tsaye, faifan vinyl",
       "preparing": "Ana shirya aiki…",
       "run": "Gudanar da saƙo",
-      "limits": "Daya kullum post kuma har zuwa 3 dacewa likes da wani aiki. Dukkan wakilai suna raba tazarar post na minti 20. Hotuna suna amfani da captions da aka bincika; bidiyo suna buƙatar hoto mai rufewa. Posts zauna a karkashin 500 haruffa. Babu iskar gas sai dai idan minting; rubuce-rubuce na iya amfani da bashi.",
       "createFirst": "Ƙirƙiri wakili a ƙasa don ba shi aiki.",
       "list": "Ayyuka",
       "refresh": "Sabuntawa",
@@ -2889,7 +2884,6 @@
         "author": "Marubuci (na zaɓi)",
         "category": "Nau'i (na zaɓi)",
         "authorPlaceholder": "@suna ko walat",
-        "categoryPlaceholder": "Cikakken sunan nau'i",
         "filterHelp": "Bar matattara babu komai don duk rubuce-rubuce.",
         "mode": "Task irin",
         "write": "Rubuta umarni",
@@ -3876,7 +3870,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Haɗa alama daga kan ƙungiyar (gyara, sannan Ticker) kuma kowane saye zai bayyana a wannan hirar.",
-      "unsupported": "${{symbol}} yana kan sarka ko nau'in pool da bot na saye bai fara kallo ba tukuna. Ana goyon baya: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism da Avalanche (pools irin na Uniswap v2/v3).",
       "enabled": "Buga faɗakarwar saye",
       "minUsd": "Mafi ƙarancin saye da za a buga"
     },
@@ -5713,7 +5706,6 @@
       }
     },
     "avatarTitle": "Hoto mai magana",
-    "avatarRequirements": "Hoton PNG murabba'i, pixels 512–2048, har zuwa MB 5. WAV mono 24 kHz 16-bit PCM, daƙiƙa 5–30. Ana cike ɗan ƙarshen daƙiƙa da shiru.",
     "avatarPortrait": "Zaɓi hoton PNG",
     "avatarAudio": "Zaɓi WAV na magana",
     "avatarPermission": "Ina da izinin motsa wannan hoton da amfani da wannan sauti.",
@@ -5735,7 +5727,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Haɗa gajeren bidiyo ɗaya na asali don tsawaitawa.",
     "extensionSeconds": "+{{seconds}}s sabon hoton bidiyo",
-    "extensionHelp": "Yana dawo da gajeren bidiyonka na asali da kusan sabbin daƙiƙa huɗu. Ana canza girman fitarwa har zuwa 720p a 24 fps. Ana ƙirƙirar sabon sauti don tsawaitawar.",
     "extensionForward": "Ƙara kusan daƙiƙa huɗu bayan gajeren bidiyonka na asali",
     "extensionBackward": "Ƙara kusan daƙiƙa huɗu kafin gajeren bidiyonka na asali",
     "expandDescription": "Ƙirƙiri sabbin gefunan hoto. Umarnin Turanci na zaɓi ne; hoton asali ɗaya.",
@@ -5750,7 +5741,6 @@
       "progress": "An wuce gwajin ilimi {{completed}} cikin {{total}}",
       "check": "Duba amsa",
       "correct": "An wuce gwajin ilimi",
-      "retry": "Sake gwadawa. Duba darasin da ke sama.",
       "exerciseTitle": "Aikin hannu",
       "exerciseHint": "Buɗe misali da za a iya gyarawa a filin aikin situdiyonka. Buɗe daftari kyauta ne; ƙirƙira na buƙatar dubawarka da farashinsa na kansa. Gyara misalin kafin ƙirƙira.",
       "openExercise": "Buɗe daftarin aiki",
@@ -6369,7 +6359,6 @@
     "copy": "Kwafi",
     "speaker": "Kakakin",
     "readyToDownload": "Shirya don saukewa",
-    "noPreviewForFormat": "Wannan format ba preview a cikin browser. Zazzage shi kuma buɗe shi a cikin kayan aikin 3D ɗinku — ko samar da shi azaman GLB na gaba don samfoti a nan.",
     "threeDModel": "Samfurin 3D",
     "aspectGeneration": "{{aspect}} tsara",
     "reconstructedFromImage": "An sake gina shi daga hoton tunani.",
@@ -7007,7 +6996,6 @@
     "staleListingWarning": "Wannan jerin shine don <handle>{{listed}}</handle>, amma kun kasance yanzu @ {{current}}. Ba zai sayar ba har sai kun sake yin rajista a ƙarƙashin rike na yanzu — sabuntawa a sama yana yin hakan.",
     "history": "Tarihi",
     "sold": "Sayarwa",
-    "bought": "Sayarwa",
     "withdrawn": "Janyewa",
     "askingPrice": "Tambayar farashi",
     "paidStraightToSeller": "≈ ${{usd}} · biya kai tsaye ga mai siyarwa, Riftn ba ya ɗaukar yanke",
@@ -7124,7 +7112,6 @@
     "withdrawListing": "Janye jerin",
     "history": "Tarihi",
     "sold": "Sayarwa",
-    "bought": "Sayarwa",
     "boughtTransferring": "Sayi — canja wurin a ci gaba",
     "boughtTransferFailed": "Sayi — canja wuri bai yi nasara ba",
     "resumeTransfer": "Sake farawa canja wurin",
@@ -7962,7 +7949,6 @@
     "publishing": "Aika zuwa decentralized database...",
     "youAreGoingLive": "Kana tafi live",
     "streamIsReady": "Live stream a shirya",
-    "web3AuthSlow": "Web3Auth service a yanzu a sannu ne ko kuma yana daidaita. Da fatan za a duba internet ɗin ka ko a sake ɗaga.",
     "signingFailed": "Blockchain signing ya kasa. Da fatan za a duba wallet ɗin ka ko a sake ɗaga shafin.",
     "createStreamFailed": "An kasa ƙirƙira stream",
     "copied": "An jefa zuwa clipboard",
@@ -8270,7 +8256,6 @@
     "signInForAudioLibrary": "Shiga don buɗe ɗakin sautinka na sirri da aka ajiye.",
     "audioLibraryFailed": "Ba a iya loda sautinka da aka ajiye ba. Sake gwadawa.",
     "audioSavePending": "Sautin ya shirya, amma ajiyarsa a ɗakin sirri tana jira. Ci gaba don karɓar shi.",
-    "confirmInterruptedRetry": "Sake gwada aikin sauti ko na mataimaki da aka katse. Ba a san sakamakonsa na baya ba kuma sake gwadawa na iya maimaita aiki. Za a sake amfani da biyan da ke akwai da ID na ayyukan da aka biya.",
     "disconnect": "Kashe haɗin kai",
     "resumeRun": "Ci gaba da gudanarwa da aka ajiye",
     "recoveryHint": "Ana ajiye bayanan aiki da biya a wannan na'urar. Ci gaba da aikin da aka katse kafin fara wata gudanarwa.",
@@ -8964,7 +8949,6 @@
       "magicRing": "Zobe ya sauka a tsakiya kuma yana yin kararwa cikin walƙiya.",
       "spartans": "Ginin garkuwa yana tafiya a kan tashar.",
       "party": "Confetti yana tashi kuma kwallon disco yana faɗuwa.",
-      "gold10": "Allon ya zama zinare kuma kuɗi suna ruwan sama na tsawon daƙiƙa 10.",
       "ultimate": "Kowane biki a lokaci ɗaya — zinare, confetti, kuɗi da kofi."
     },
     "ttsLabel": "Ka ce wani abu mai ƙarfi",
@@ -9401,7 +9385,6 @@
       "diffusion": "Yaɗuwa",
       "saving": "Ana shirya firam…",
       "useFrame": "Yi amfani da firam ɗin da aka ƙirƙira a matsayin abin nuni na harbi",
-      "frameHint": "Yana ƙirƙirar PNG 320 × 180 kuma yana ƙara shi cikin abubuwan nuni na wannan harbi. Duba iyakar abubuwan nuni da farashin samfuri kafin ƙirƙira.",
       "frameName": "Firam ɗin fagen wuri"
     },
     "film": {
@@ -9473,7 +9456,6 @@
       "rangeHint": "Kowane fayil yana ƙara 2.2 seconds Riftn ƙarewa.",
       "exportingClips": "Fitarwa clip {{current}} na {{total}}",
       "archiveTooLarge": "Saukewa ya wuce 512 MiB. Fitarwa ƙananan shirye-shiryen bidiyo ko zaɓi ƙananan ƙuduri.",
-      "gifHint": "Madauki animation ba tare da sauti ba. Har zuwa 60 seconds, 640 pixels da 15 fps. Ya haɗa da ƙarshen tambarinku.",
       "gifTooLong": "Trim da lokaci line zuwa 60 seconds ko žasa, ko zabi MP4 ko WebM.",
       "title": "Zazzagewa",
       "stillDescription": "Ajiye firam na yanzu a matsayin hoto.",
@@ -10325,7 +10307,6 @@
       "compact": "Lambobi masu rikitarwa",
       "currency": "Kudin kuɗi",
       "dataOrder": "Category oda",
-      "dateAxisHint": "Yi amfani da kwanakin ISO (2026-01-31) ko UTC timestamps (2026-01-31T14:30Z) a cikin shafi na farko na bayanai. Positions nuna elapsed lokaci, ciki har da rata. Kwanan wata da alamun lokaci suna amfani da UTC akan kowane na'ura. Bounds tsawaita ma'auni yayin da yake kiyaye duk bayanan da aka gani.",
       "dateFormat": "Kwanan wata alama format",
       "dateLocale": "Yankin kwanan wata",
       "decimals": "Wuraren Decimal",
@@ -11099,7 +11080,6 @@
     "selectionShadows": {
       "apply": "Aiwatar da inuwa",
       "colour": "Inuwa launi",
-      "hint": "Ya dace da zane-zane na gaba da aka zaɓa a cikin gyare-gyare ɗaya. Blur da offsets suna amfani da ma'aunin tunani na editan 1080p.",
       "mixed": "Layukan da aka zaba suna da inuwoyi daban-daban.",
       "remove": "Cire inuwa",
       "title": "Inuwa don zaɓi ({{count}})"
@@ -11369,8 +11349,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Bayyana abin 3D da kake so",
-      "queued": "Ana gina abinka na 3D. Zai bayyana a shafin Ƙirƙire-ƙirƙire.",
-      "note": "Abubuwan 3D suna shiga Kafofi a matsayin gajeren clip mai juyawa da bango mai haske."
+      "queued": "Ana gina abinka na 3D. Zai bayyana a shafin Ƙirƙire-ƙirƙire."
     },
     "voiceClone": {
       "pickerLabel": "Kwafi muryarka",
@@ -11767,7 +11746,7 @@
     "claudeFaqAccount": "A'a. Karanta abubuwan jama'a yana aiki ba tare da asusu ba. Kuna buƙatar asusu na Riftn ne kawai don aika sako, ba da kyauta, ko riƙe token na Riftn."
   },
   "badgeLadder": {
-    "intro": "Kowace matsayi tana da adadin kuɗi na dalar Amurka. Adadin token da ke gefenta shine abin da wannan ke kashewa a farashin tunani na $0.001 — aikace-aikacen yana neman wannan adadi da aka daidaita zuwa farashin rayuwa, kuma ba fiye da shi ba, don haka faɗuwar farashi ba zai iya ƙara mashaya ko dawo da matsayi da ka riga ka samu ba."
+    
   },
   "postingAllowance": {
     
@@ -12634,7 +12613,6 @@
       "verifyTitle": "Shiga tare da Riftn, a kan uwar garken ku",
       "verifyBody": "auth.getToken() yana ba da aikace-aikacenku alamar da Riftn ya sanya hannu. Duba shi a kan uwar garkenka tare da kowane ɗakin karatu na JWT. Adireshin walat na mai amfani yana cikin sub.",
       "copy": "Juya",
-      "copied": "Kwafa",
       "submitBody": "Your bayyanannu passes. Gabatar da shi da kuma your app tafi live a Riftn mahada nan da nan, alama Unreviewed. Ya bayyana a cikin shagon da zarar an sake duba shi.",
       "submit": "Bayarwa zuwa Riftn",
       "submitDone": "An gabatar da shi. Aikace-aikacenku yana rayuwa a hanyar haɗin Riftn.",
@@ -13019,7 +12997,6 @@
     "0eb34f866630": "AT Protocol (cibiyar sadarwa ta Bluesky)",
     "0ef9806c5055": "An kasa bin diddige. don Allah sake gwadawa.",
     "0f047e3971bf": "Mai bincike ya toshe sake kunnawa — latsa sake kunnawa",
-    "0f175a807a6f": "Web3Auth abokin ciniki ID ba a tsara",
     "0f7bb833f7ae": "Ba zai iya yin rikodin kuri'unku ba",
     "0f95141495c2": "An kasa buɗe walat",
     "0fa895900e3b": "A lankwasa bango na live kyandir ginshiƙi da kuma kasuwar bangarori a kusa da wani duhu ciniki bene a Chartopia",
@@ -13893,7 +13870,6 @@
     "9523d9fbe79b": "jana kumar",
     "9564f9fff0cc": "share sako daga",
     "9596e412512f": "Yi tafiya a cikin",
-    "95d655080861": "Wannan browser rahoton WebGL 1 kawai. Wasan yana buƙatar WebGL 2. Sabunta mai bincike ko direban zane-zane yawanci yana warware shi.",
     "95db6862cfec": "An aika da ma'amala amma bai tabbatar ba tukuna. Bincika walat ɗinku kafin sake dawowa.",
     "960f33ba4751": "Tip ma'amala reverted. Babu tip da aka aika.",
     "961136f9207a": "Babu Amman",
@@ -14353,7 +14329,6 @@
     "de1ad7135e96": "Taron rajistar ku ya ƙare. Da fatan za a sake shiga.",
     "de43cabb212f": "Masu rafi",
     "de4ab7c90a0a": "An kasa load biometric buše",
-    "de690b83607b": "Multi-track studio a /edita",
     "de88c121a82a": "Premium",
     "de9e2132fd4d": "Wannan walat ya sami ceto ta sabon sigar Riftn. Don Allah sake komawa kuma sake gwadawa.",
     "dea7dbdf2bed": "Amfani da gwaninta: {{value1}}",
@@ -15428,7 +15403,6 @@
     "dfa2817fb222": "Zaɓuɓɓuka masu ci gaba",
     "1f218e788605": "Rahoton Bayanai",
     "30fd40fd22fd": "Kafin Firamare",
-    "2cc3e03f4453": "Kamfanin AI yana kada tsakanin start & end.",
     "67763f91d586": "Karshen firam",
     "44d3ad658904": "Audio Input",
     "5152ac7a5f5b": "Lip-sync /kiɗa mai aiki (har zuwa 3)",
@@ -18285,7 +18259,6 @@
     "49c11e509b8b": "Zaɓi vector layers kaɗan don jiyya SVG a cikin megabytes biyu",
     "b419f000b796": "Zaɓi library symbol, colour mai digit shida da line weight daga 1 zuwa 40",
     "63adccf7113f": "Invalid video frame time",
-    "92ac7691a5d0": "Ba daidai ba video kewayon for baya cirewa",
     "01e570b1992f": "Video range ya yi gajeriya don background removal",
     "90f8df8b72b1": "Trim wannan clip zuwa 600 source seconds kafin cire background ɗinsa",
     "9d06a5614401": "Background-removal frames ba su nan ba don wannan range. Maido background ko cire shi sake kafin export.",
@@ -18695,9 +18668,7 @@
     "topic": {
       "music": "Kiɗa",
       "art": "Fasaha",
-      "gaming": "Wasanni",
       "crypto": "Kai tsakanin kai",
-      "sports": "Wasanni",
       "travel": "Tafiye-tafiye",
       "comedy": "Barkwanci",
       "film": "Fim",

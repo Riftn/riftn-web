@@ -9,5 +9,5 @@ it.each(['ar', 'en', 'es', 'fr', 'ku', 'nl', 'tr'])('localizes the saved thread 
   ]) {
     expect(locale).toHaveProperty(key, expect.stringMatching(/\S/));
   }
-  if (language === 'tr') expect(locale.dm.savedMessages).toBe('Kaydedilen Mesajlar');
+  if (language === 'tr') expect(locale.dm.savedMessages).toBe('Kaydedilen mesajlar');
 });

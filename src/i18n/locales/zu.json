@@ -462,7 +462,6 @@
     "faq": {
       "a2": "Cha. Qhubeka usakaza lapho izithameli zakho zikhona namuhla futhi wakhe ku-Riftn eceleni kwayo. Okuthunyelwe okuvela kumqambi we-Riftn ukuze zonke izinkundla ozisebenzisayo kakade zibuyisele amaphuzu kubalaleli onabo.",
       "a3": "Yebo. Khetha i-OBS uma uhamba bukhoma futhi i-Riftn ikunikeza ukhiye wokusakaza unomphela we-OBS, i-Streamlabs noma iyiphi ikhodi ye-RTMP. Ungaya bukhoma ngokuqondile efonini yakho, kubhrawuza yakho noma ekhadini lokuthwebula.",
-      "a5": "Vula ikhasi lobulungu ukuze uthole ilinki yakho. Noma ubani ojoyina ngawo kuthiwa uwena, futhi uhola u-20% womsebenzi wakhe kanye no-5% ophindaphindiwe kubantu abamemayo, okhokhelwa ngamathokheni e-Riftn.",
       "q2": "Ingabe kufanele ngiyeke ukusakaza ku-TikTok noma ku-Twitch?",
       "q3": "Ngingakwazi yini ukusakaza nge-OBS?",
       "q5": "Ilinki yami yesimemo isebenza kanjani?"
@@ -481,7 +480,6 @@
     },
     "reasons": {
       "body2": "Abalandeli bakho abawona umugqa kudathabheyisi yomunye umuntu. Ukusakazwa nokufakwayo kungafakwa ku-chain ku-wallet yakho, i-feed ilandelana ngokulandelana kwezikhathi, futhi ikhodi ivulekile, ngakho akekho obhala kabusha imithetho ngokuthula.",
-      "body3": "Ilinki yakho yesimemo ikukhokhela u-20% womsebenzi wawo wonke umuntu ojoyina kuyo, kanye no-5% ophindaphindiwe kubantu abaqhubeka bemema, okhokhelwa ngamathokheni e-Riftn.",
       "body4": "Bungaza Izigaba zomsindo ezibukhoma zemibuzo, imibuthano yokubambisana nokubuka amaphathi. Memezela eyodwa kusenesikhathi ngekhadi izethameli zakho ezingabelana ngalo, futhi ulalele okurekhodiwe.",
       "body5": "Xhuma amanye ama-akhawunti akho kanye bese ushicilela ku-X, Instagram, YouTube, TikTok, Farcaster nakwezinye izinkundla eziyisishiyagalombili usebenzisa umbhali we-Riftn. Gcina i-TikTok njengenjini yakho yokutholwa ngenkathi wakha izethameli ezingezakho.",
       "body6": "Ngenisa isiteshi sonke se-YouTube, noma iphrofayili ye-TikTok, i-Vimeo noma i-SoundCloud, ngeqoqo elilodwa. Inani eliqondile liboniswa ngamathokheni e-Riftn ngaphambi kokuba ukhokhe.",
@@ -1994,7 +1992,6 @@
     "refundAddressHint": "Uma ukushintshwa kungakwazi ukuqedela, i- {{symbol}} yakho izobuyiselwa lapha.",
     "sendFromWallet": "Thumela u-{{amount}} {{symbol}} esikhwameni sami",
     "walletSendSubmitted": "Kuthunyelwe. I-ETH yakho izofika ku-Base emizuzwini embalwa.",
-    "earningsComparisonNote": "Izinombolo zabancintisana nazo ziyizilinganiso ezivela ezingeni lomkhakha elishicilelwe, hhayi izinkokhelo ezilinganisiwe — i-RPM yangempela iyahlukahluka kakhulu ngesigaba, izwe lababukeli nesikhathi sokubuka, ngakho-ke hlela isilinganiso ngasinye ukuze sihambisane nalokho ongakuthola ngempela. Isibalo se-Riftn yimali oyitholayo ngempela eguqulwe ngentengo yamanje yethokheni, futhi ayifaki izincwadi, i-PPV kanye nokuthengiswa kwesitolo. Imibono ihlanganiswa kusuka kumaphosti akho angu-100 akamuva.",
     "txGeneric": "{{type}} — {{amount}} tokens",
     "txAiPromptSpent": "Chithe ama-{{amount}} tokens ku-AI prompt",
     "txReceivedFrom": "Thola ama-{{amount}} tokens ku-{{from}}",
@@ -2244,7 +2241,6 @@
   },
   "leaderboard": {
     "title": "Bhodi Yabaholi",
-    "subtitle": "Ibuyekezwa ngokuzenzakalelayo njalo ngemizuzu emi-5",
     "holdings": "Okubanjwe",
     "spent": "Okusetshenzisiwe",
     "earned": "Okuzuziwe",
@@ -2861,7 +2857,6 @@
       "examples": "Thumela kanye ngosuku ngalokhu: umculo ozimele\nIsitayela: ilukuluku, okufushane nokuxoxa\nThanda okuthunyelwe kwakamuva okufika ku-2 ngosuku mayelana nalokhu: umculo, imibukiso ebukhoma, i-vinyl",
       "preparing": "Ilungiselela umsebenzi…",
       "run": "Qalisa umyalo",
-      "limits": "Iphosti eyodwa yansuku zonke nokuthandwa okufika ku-3 okufanelekile ngomsebenzi ngamunye. Wonke ama-ejenti abelana ngegebe lephosti lemizuzu engu-20. Izithombe zisebenzisa izincazelo ezihloliwe; amavidiyo adinga isithombe sendlu. Amaphosti ahlala ngaphansi kwezinhlamvu ezingu-500. Ayikho igesi ngaphandle kwalapho kudwetshwa; ukubhala kungasebenzisa amakhredithi.",
       "createFirst": "Yakha i-ejenti ngezansi ukuze uyinikeze umsebenzi.",
       "list": "Imisebenzi",
       "refresh": "Vuselela",
@@ -2897,7 +2892,6 @@
         "author": "Umbhali (uyazikhethela)",
         "category": "Isigaba (uyazikhethela)",
         "authorPlaceholder": "@igama lomsebenzisi noma isikhwama semali",
-        "categoryPlaceholder": "Igama lesigaba eliqondile",
         "filterHelp": "Shiya izihlungi zingenalutho ukuze uthole konke okuthunyelwe.",
         "mode": "Uhlobo lomsebenzi",
         "write": "Bhala imiyalelo",
@@ -3883,7 +3877,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Xhumanisa ithokheni kusuka kunhloko yeqembu (hlela, bese u-Ticker) futhi konke ukuthenga kuzovela kule ngxoxo.",
-      "unsupported": "I-${{symbol}} iku-chain noma kuhlobo lwe-pool i-bot yokuthenga engakaluqapheli. Okusekelwayo: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism ne-Avalanche (ama-pool esitayela se-Uniswap v2/v3).",
       "enabled": "Thumela izexwayiso zokuthenga",
       "minUsd": "Ukuthenga okuncane okuzothunyelwa"
     },
@@ -4163,7 +4156,6 @@
       "viewProfile": "Buka iphrofayili",
       "editAdminRights": "Hlela amalungelo e-admin",
       "promoteToAdmin": "Khuphele ku-admin",
-      "unmute": "Vula",
       "mute": "Thulisa",
       "unban": "Vula",
       "ban": "Vimbela",
@@ -5711,7 +5703,6 @@
       }
     },
     "avatarTitle": "Isithombe esikhulumayo",
-    "avatarRequirements": "Isithombe se-PNG esiyisikwele, amaphikseli angu-512–2048, kufika ku-5 MB. I-WAV ye-PCM ye-mono 24 kHz 16-bit, imizuzwana engu-5–30. Ingxenye yokugcina yesekhondi igcwaliswa ngokuthula.",
     "avatarPortrait": "Khetha isithombe se-PNG",
     "avatarAudio": "Khetha i-WAV yenkulumo",
     "avatarPermission": "Nginemvume yokunyakazisa lesi sithombe nokusebenzisa lo msindo.",
@@ -5733,7 +5724,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Namathisela isiqeshana esisodwa somthombo ukuze usinwebe.",
     "extensionSeconds": "+{{seconds}}s yevidiyo entsha",
-    "extensionHelp": "Ibuyisa isiqeshana sakho somthombo sinamasekhondi amasha acishe abe mane. Okukhiphayo kushintshwa usayizi kufika ku-720p ku-24 fps. Kukhiqizwa umsindo omusha wesandiso.",
     "extensionForward": "Engeza cishe amasekhondi amane ngemuva kwesiqeshana sakho somthombo",
     "extensionBackward": "Engeza cishe amasekhondi amane ngaphambi kwesiqeshana sakho somthombo",
     "expandDescription": "Khiqiza imingcele emisha yesithombe. Umyalo wesiNgisi ongakhetheka; isithombe esisodwa somthombo.",
@@ -5748,7 +5738,6 @@
       "progress": "Kuphumelele ukuhlolwa kolwazi okungu-{{completed}} kokungu-{{total}}",
       "check": "Hlola impendulo",
       "correct": "Ukuhlolwa kolwazi kuphumelele",
-      "retry": "Zama futhi. Buyekeza isifundo esingenhla.",
       "exerciseTitle": "Umsebenzi osebenzayo",
       "exerciseHint": "Vula isibonelo esihlelekayo endaweni yakho yokusebenza yesitudiyo. Ukuvula idrafti kumahhala; ukukhiqiza kudinga ukubuyekeza kwakho nentengo yakho. Hlela isibonelo ngaphambi kokukhiqiza.",
       "openExercise": "Vula idrafti yomsebenzi",
@@ -6367,7 +6356,6 @@
     "copy": "Kopisha",
     "speaker": "Isipikha",
     "readyToDownload": "Ukulungele ukudawuniloda",
-    "noPreviewForFormat": "Le fomethi ayibukeli kuqala kubhrawuza. Yidawunilode bese uyivula ethuluzini lakho le-3D — noma ukhiqize njenge-GLB ngokuzayo ukuze uyibuke kuqala lapha.",
     "threeDModel": "Imodeli ye-3D",
     "aspectGeneration": "{{aspect}} isizukulwane",
     "reconstructedFromImage": "Yakhiwe kabusha esithombeni sereferensi.",
@@ -7958,7 +7946,6 @@
     "publishing": "Iyashicilela…",
     "youAreGoingLive": "Uya live",
     "streamIsReady": "Ukusasaza okusheshile",
-    "web3AuthSlow": "Isevisi ye-Web3Auth manje iyasindebele noma iyahluleka. Sicela uhlole i-inthaneti yakho noma uzame ukubusha.",
     "signingFailed": "Ukusayina i-blockchain kuhlulekile. Sicela uhlole i-wallet yakho noma ubusha ikhasi.",
     "createStreamFailed": "Kuhlulekile ukudala ukusasaza",
     "copied": "Okopishwe ku-clipboard",
@@ -8039,7 +8026,6 @@
     "deleteConfirmTitle": "Susa lo mcimbi?",
     "deleteConfirmBody": "Lokhu kususa umcimbi, uhlu lwawo lwezivakashi kanye nengxoxo yawo yawo wonke umuntu. Ayikwazi ukuhlehliswa.",
     "reply": "Phendula",
-    "react": "Phendula",
     "typeMessage": "Thayipha umyalezo...",
     "logInToChat": "Ngena ku-akhawunti ukuze uxoxe",
     "uploadingVoiceNote": "Ifaka inothi lezwi...",
@@ -8224,7 +8210,6 @@
     "signInBlurb": "Ngena ngemvume ukuze uguqule le thebhu yebhrawuza ibe yindawo eyisipele engasindi.",
     "signIn": "Ngena ngemvume ku-akhawunti",
     "optInBlurb": "Leli banga lisebenza ngokuphelele kubhrawuza yakho kusetshenziswa isitoreji sendawo (OPFS). Inikela kuphela ngenkathi le thebhu ihlala ivuliwe — iyayivala imisa i-node yakho, bese iyivula kabusha iqala entsha. Akukho ukufaka futhi akukho lutho olusebenza ngemuva.",
-    "optIn": "Ngena",
     "unsupportedTitle": "Akusekelwa kule bhrawuza",
     "unsupportedBlurb": "Ama-node okugcina amabhrawuza adinga ukwesekwa kwe-Original Private File System, le bhrawuza engakunikezi (lokhu kuvamile ku-Safari). Kunalokho zama i-Chrome yakamuva, i-Edge noma i-Firefox.",
     "dismiss": "Susa",
@@ -8265,7 +8250,6 @@
     "signInForAudioLibrary": "Ngena ngemvume ukuze uvule umtapo wakho womsindo ogciniwe oyimfihlo.",
     "audioLibraryFailed": "Umsindo wakho ogciniwe awukwazanga ukulayishwa. Zama futhi.",
     "audioSavePending": "Umsindo usulungile, kodwa ukugcinwa kwawo kumtapo oyimfihlo kusalindile. Qhubeka ukuze uwuthole.",
-    "confirmInterruptedRetry": "Zama futhi umsebenzi womsindo noma womsizi ophazanyisiwe. Umphumela wawo wangaphambilini awaziwa futhi ukuzama futhi kungase kuphinde umsebenzi. Inkokhelo ekhona nama-ID emisebenzi ekhokhelwe azosetshenziswa kabusha.",
     "disconnect": "Nqamula ukuxhumana",
     "resumeRun": "Qhubeka nokusebenza okugciniwe",
     "recoveryHint": "Izinkomba zomsebenzi nezenkokhelo zigcinwe kule divayisi. Qhubeka nomsebenzi ophazanyisiwe ngaphambi kokuqala okunye ukusebenza.",
@@ -8960,7 +8944,6 @@
       "magicRing": "Indandatho yehla phakathi bese iyakhala ngemikhomba.",
       "spartans": "Udonga lwesihlangu luhamba esigcawini.",
       "party": "I-confetti iyandiza futhi ibhola le-disco liyehla.",
-      "gold10": "Isikrini sijika sibe segolide futhi izinhlamvu zemali ziyana imizuzwana eyi-10.",
       "ultimate": "Wonke umkhosi ngesikhathi esisodwa — igolide, i-confetti, izinhlamvu zemali kanye netrofi."
     },
     "ttsLabel": "Yisho okuthile ngokuzwakalayo",
@@ -9398,7 +9381,6 @@
       "diffusion": "Ukusabalala",
       "saving": "Ilungiselela ifreyimu…",
       "useFrame": "Sebenzisa ifreyimu eyenziwe njengesithenjwa sesithombe",
-      "frameHint": "Idala i-PNG ye-320 × 180 bese iyengeza ezithenjweni zalesi sithombe. Buyekeza umkhawulo wezithenjwa nentengo yemodeli ngaphambi kokukhiqiza.",
       "frameName": "Ifreyimu yesiteji sesigcawu"
     },
     "film": {
@@ -9470,7 +9452,6 @@
       "rangeHint": "Ifayela ngalinye lifaka isiphetho semizuzwana engu-2.2 se-Riftn.",
       "exportingClips": "Ithumela ikliphu {{current}} ka {{total}}",
       "archiveTooLarge": "Ukudawuniloda kudlula u-512 MiB. Thumela iziqeshana ezimbalwa noma ukhethe isixazululo esiphansi.",
-      "gifHint": "I-looping animation ngaphandle komsindo. Kuze kube yimizuzwana engu-60, amaphikseli angu-640 nama-fps angu-15. Kuhlanganisa ukuphela kwe-logo yakho.",
       "gifTooLong": "Nciphisa umugqa wesikhathi ube yimizuzwana engu-60 noma ngaphansi, noma ukhethe i-MP4 noma i-WebM.",
       "title": "Landa",
       "stillDescription": "Londoloza uhlaka lwamanje njengesithombe.",
@@ -10322,7 +10303,6 @@
       "compact": "Izinombolo ezifinyeziwe",
       "currency": "Imali",
       "dataOrder": "Ukulandelana kwezigaba",
-      "dateAxisHint": "Sebenzisa amadethi e-ISO (2026-01-31) noma izitempu zesikhathi ze-UTC (2026-01-31T14:30Z) kukholomu yokuqala yedatha. Izikhundla zibonisa isikhathi esidlulile, okuhlanganisa nezikhala. Amalebula amadethi nesikhathi asebenzisa i-UTC kuwo wonke amadivayisi. Imingcele yandisa isikali ngenkathi igcina yonke idatha ibonakala.",
       "dateFormat": "Ifomethi yelebula ledethi",
       "dateLocale": "Indawo yedethi",
       "decimals": "Izindawo zamadesimali",
@@ -11098,7 +11078,6 @@
     "selectionShadows": {
       "apply": "Sebenzisa isithunzi",
       "colour": "Umbala wesithunzi",
-      "hint": "Kusebenza emidwebweni engaphambili ekhethiwe ekuhleleni okukodwa. Ukufiphala nokungafinyeleli kusebenzisa isikali sereferensi somhleli esingu-1080p.",
       "mixed": "Izendlalelo ezikhethiwe zinemithunzi ehlukile.",
       "remove": "Susa izithunzi",
       "title": "Izithunzi zokukhetha ({{count}})"
@@ -11368,8 +11347,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Chaza into ye-3D oyifunayo",
-      "queued": "Yakha into yakho ye-3D. Izofika kuthebhu ye-Okukhiqiziwe.",
-      "note": "Izinto ze-3D zingena ku-Imidiya njengesiqeshana esifushane esizungezayo esinesizinda esibonakala ngaphakathi."
+      "queued": "Yakha into yakho ye-3D. Izofika kuthebhu ye-Okukhiqiziwe."
     },
     "voiceClone": {
       "pickerLabel": "Kopisha izwi lakho",
@@ -11766,7 +11744,7 @@
     "claudeFaqAccount": "Cha. Ukufunda okusunguliwe komphakathi kusebenza ngaphandle kwe-akhawunti. Udinga kuphela i-akhawunti ye-Riftn ukuze uphoste, ucebise noma ubambe amathokheni e-Riftn."
   },
   "badgeLadder": {
-    "intro": "Ibanga ngalinye libiza inani elinqunyiwe ngamadola. Isibalo sethokheni eceleni kwaso yilokho okubizayo ngenani lereferensi elingu- $ 0.001 — i-app icela leso sibalo sikalwe enanini elibukhoma, futhi singalokothi sibe ngaphezu kwalo, ngakho intengo eyehlayo ayikwazi ukukhuphula ibha noma ibuyise ibanga osuvele ulitholile."
+    
   },
   "postingAllowance": {
     
@@ -12609,7 +12587,6 @@
       "checkTitle": "Hlola bese uqalisa",
       "check": "Hlola",
       "launch": "Qalisa",
-      "badUrl": "Faka i-https:// ikheli, noma i-http://umbungazi wendawo ukuze atheste endaweni.",
       "localNote": "Amakheli endawo awakwazi ukuhlolwa kumaseva ethu, kodwa ungawaqalisa lapha ukuze uwatheste.",
       "checkFailed": "Ukuhlola akukwazanga ukusebenza. Zama futhi.",
       "passed": "Ukubonakala kubukeka kukuhle",
@@ -13014,7 +12991,6 @@
     "0eb34f866630": "I-AT Protocol (inethiwekhi ye-Bluesky)",
     "0ef9806c5055": "Ukungalandeli kwehlulekile. Sicela uzame futhi.",
     "0f047e3971bf": "Isiphequluli sivimbe ukudlalwa — cindezela ukudlala futhi",
-    "0f175a807a6f": "I-ID yeklayenti le-Web3Auth ayilungiswanga",
     "0f7bb833f7ae": "Kuhlulekile ukurekhoda ivoti lakho",
     "0f95141495c2": "Ukuvula isikhwama semali kwehlulekile",
     "0fa895900e3b": "Udonga olugobile lwamashadi amakhandlela abukhoma namaphaneli emakethe azungeze indawo yokuhweba emnyama e-Chartopia",
@@ -13885,7 +13861,6 @@
     "9523d9fbe79b": "izolo",
     "9564f9fff0cc": "ususe umyalezo ku",
     "9596e412512f": "Ngena",
-    "95d655080861": "Lesi siphequluli sibika i-WebGL 1 kuphela. Umdlalo udinga i-WebGL 2. Ukuvuselela isiphequluli noma umshayeli wezithombe kuvamise ukukulungisa lokho.",
     "95db6862cfec": "Okwenziwayo kuthunyelwe kodwa akukaqinisekiswa okwamanje. Hlola isikhwama sakho semali ngaphambi kokuzama futhi.",
     "960f33ba4751": "Okwenziwayo kwethiphu kubuyiselwe emuva. Ayikho ithiphu ethunyelwe.",
     "961136f9207a": "Akukho mpendulo",
@@ -14157,7 +14132,6 @@
     "c03dae247d6d": "Kuphila ukhethwa...",
     "c0a8bba560b1": "Siyakwazi ukhethwa kwakho — kushaya kwenye hili kwenye njalo",
     "c0cafd3f4fda": "Siyakwazi ukhethwa kwakho",
-    "c1919aeb4349": "Chose a source clip smaller than 100 MB.",
     "c1beb7c2b7af": "Australia",
     "c1ef40ce0484": "Awstralia",
     "c1f3a7584b87": "Kukhethwa kwenye njalo…",
@@ -15281,10 +15255,8 @@
     "d4ea5e7950a8": "Lokhu kukulungiswa akukuhle",
     "721164f0dc70": "Umbhalo",
     "d91fca0e24bb": " imigqa",
-    "ee871105e875": "ukubhala",
     "5ae4bb109db7": "Akukho okubhaliwe okwamanje",
     "60aac7666712": "Umbhalo obhaliwe ubhalwa ngokuzenzakalelayo ngokushesha ngemva kokuphostwa kwevidiyo.",
-    "5561cf90d112": "Ukubhala",
     "4c2ea0ddf64b": "Sikolo lezi lingakhona ukubhala, kancinci.",
     "55de39f882a3": " Zama futhi",
     "dea0ff385abf": " Kopisha",
@@ -15417,7 +15389,6 @@
     "dfa2817fb222": "Opsiyoni Ezithuthukile",
     "1f218e788605": "Izithombe Zesethenjwa",
     "30fd40fd22fd": "End Frame",
-    "2cc3e03f4453": "AI ihlanganisa phakathi kokuqala ne-end",
     "67763f91d586": "End frame",
     "44d3ad658904": "Audio Input",
     "5152ac7a5f5b": "Lip-sync / music-reactive (kuze kube ngu-3)",
@@ -15511,7 +15482,6 @@
     "7b4429f32dd9": "Akukho okushayela, okurentiwe noma okuthengiswe kuleli zwe okwamanje. Zama elinye izwe — amalungelo ahlukile ngomthethonqalo.",
     "cf3ad1573bd1": "Mayelana nomhleli",
     "8ffc61077997": "Umhleli wevidiyo osebenza ebhrawuzeni, onamandla we-WebCodecs, obekwe ku-Riftn.",
-    "0d6178e3c2cf": "Multi-track timeline, live preview, transitions, per-clip effects and audio, and direct MP4 / WebM export — konke kwekhompyutha yakho. Akukho okusuka ebhrawuzeni yakho kuze uposte.",
     "5abca84ba535": "Editor architecture inspired by",
     "b751c9aea6a3": "OpenCut",
     "6879405851e7": "(MIT). Konke okwenziwa, muxing and UI code yethu yenziwe.",
@@ -15921,11 +15891,8 @@
     "002c7c68468b": "Kuqondile",
     "62f2ccfffcc5": "Okwesibili",
     "bd9d153c3d65": "Ingqikithi etholakele",
-    "f53b52ad6d21": "/i-app",
-    "ae16d3d53b5c": "/umhleli",
     "1ed61b786730": "Uyisho lokusha",
     "fc036ea0e9f0": "Ilinki ekhasini elithile",
-    "12a7c0529934": "/amadokhumenti/ukuqala",
     "9b44fb81d89e": "Ikhasi oya kulo",
     "085cd98e8e2e": " Kopisha ilinki",
     "5887fc189c1b": " Abalingani bakho",
@@ -17653,7 +17620,6 @@
     "7dabfacd8273": "Susa izinhlamvu zokubawela ekuthuleni kweventi",
     "69ac464a4313": "Sebenzisa izinsuku zangempela ngefomu le-YYYY-MM-DD",
     "d839a1241abd": "Sebenzisa izinsuku nezikhathi ze-UTC ngefomu le-YYYY-MM-DDTHH:mm",
-    "751d1192c7e6": "Ukushona kwesikhathi: 2024-02-14 14:30:00",
     "1f00ac137bbc": "Umbono lwendlu lwehlukile lwehlukile ukuthola ngayo ukuhlukile.",
     "58962f2b802f": "Izinhlelo zokuhlanganyela kwenziwa kufanele kuhlanganyela ngoendleleni yazo.",
     "12b23d3dcb3b": "Khetha umcimbi ophela ngaphambi kuka-31 December 9999",
@@ -17925,7 +17891,6 @@
     "1ff76c54d10c": "Umthombo ushintshiwe",
     "b7a218edc80a": "Use numeric observations within one trillion. Skip a header row if needed",
     "84f46f13c324": "Sebenzisa okungenani 50 okubhekwayo",
-    "7d029f5d4dba": "1. 5.",
     "9344a49b2b83": "{{name}}",
     "d77ed09d4007": "I-{{name}} inkulu kakhulu (ubuningi u-500 MB).",
     "f6b9549bd36a": "Ukuvumelanisa kwefu kwehlulekile ku-{{name}}. Igcinwe kule divayisi.",
@@ -18264,7 +18229,6 @@
     "49c11e509b8b": "Khetha amalayer e-vector ambalwa ukuze upathe i-SVG ngaphakathi kwamegabytes amabili",
     "b419f000b796": "Khetha isimboli sombhalo, umbala we-digit eyisithupha kanye nesilinganiso somugqa kusukela ku-1 kuya ku-40",
     "63adccf7113f": "Isikhathi se-video frame esingavumelekile",
-    "92ac7691a5d0": "Isikhathi se-video esingavumelekile sokususa isizinda",
     "01e570b1992f": "Isikhathi se-video sincane kakhulu sokususa isizinda",
     "90f8df8b72b1": "Sika leli clip kuya ku-600 amasekundi omthombo ngaphambi kokususa isizinda salo",
     "9d06a5614401": "Amafreyimu okususa isizinda ayalahlekile kulolu isikhathi. Buyisela isizinda noma sisuse futhi ngaphambi kokuthunyelwa.",
@@ -19065,7 +19029,6 @@
     "kindPublic": "Umphakathi",
     "kindChannel": "Isiteshi",
     "kindGroup": "Qoqa",
-    "kindCommunity": "Umphakathi",
     "kindDirect": "Kuqondile",
     "unread": "Okungafundiwe",
     "tooMany": "Ungaba namathebhu angafika ku-10",

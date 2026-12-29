@@ -463,7 +463,6 @@
     "faq": {
       "a2": "Nie. Pokračujte v streamovaní, kde je vaše publikum dnes, a stavajte na službe Riftn spolu s ním. Cross-post od skladateľa Riftn, takže každá platforma, ktorú už používate, ukazuje späť na publikum, ktoré vlastníte.",
       "a3": "Áno. Keď spustíte vysielanie, vyberte OBS a Riftn vám poskytne kľúč trvalého prúdu pre OBS, Streamlabs alebo akýkoľvek kodér RTMP. Môžete tiež vysielať priamo zo svojho telefónu, prehliadača alebo vizitky.",
-      "a5": "Otvorte partnerskú stránku a získajte svoj odkaz. Každý, kto sa prostredníctvom neho pripojí, je pripísaný vám a vy zarobíte 20% svojej aktivity plus 5% opakujúcich sa z ľudí, ktorých pozvú, zaplatených v tokenoch Riftn.",
       "q2": "Musím prestať streamovať na TikToku alebo Twitchi?",
       "q3": "Môžem streamovať cez OBS?",
       "q5": "Ako funguje môj pozývací odkaz?"
@@ -482,7 +481,6 @@
     },
     "reasons": {
       "body2": "Vaši sledovatelia nie sú riadkom v databáze niekoho iného. Streamy a nahrávky môžu byť vyťažené na reťaze do vašej peňaženky, informačný kanál je chronologický a kód je open source, takže nikto ticho neprepisuje pravidlá.",
-      "body3": "Váš pozývací odkaz vám zaplatí 20% aktivity každého, kto sa prostredníctvom neho pripojí, plus 5% opakujúcich sa od ľudí, ktorých pozývajú, zaplatených v tokenoch Riftn.",
       "body4": "Hostite živé zvukové fázy pre otázky, kolaborácie a večierky so sledovaním. Oznámte to vopred pomocou karty, ktorú môže vaše publikum zdieľať, a vypočujte si nahraté nahrávky.",
       "body5": "Pripojte svoje ďalšie účty raz a zverejnite ich na platformách X, Instagram, YouTube, TikTok, Farcaster a ôsmich ďalších platformách od skladateľa Riftn. Ponechajte si TikTok ako svoj nástroj na objavovanie, zatiaľ čo budujete publikum, ktoré vlastníte.",
       "body6": "Importujte celý kanál YouTube alebo profil TikTok, Vimeo alebo SoundCloud v jednej dávke. Presná cena sa zobrazuje v žetónoch Riftn pred zaplatením.",
@@ -1997,7 +1995,6 @@
     "refundAddressHint": "Ak sa výmena nedá dokončiť, {{symbol}} sa odošle späť sem.",
     "sendFromWallet": "Odoslať {{amount}} {{symbol}} z mojej peňaženky",
     "walletSendSubmitted": "Odoslané. Vaše ETH dorazí na Base o pár minút.",
-    "earningsComparisonNote": "Údaje o konkurentoch sú odhady z publikovaných priemyselných rozsahov, nie merané výplaty — skutočné RPM sa výrazne líši podľa výklenku, krajiny publika a dĺžky sledovania, preto upravte každú sadzbu tak, aby zodpovedala tomu, čo skutočne zarobíte. Údaj Riftn je váš skutočný príjem z tipov prepočítaný na základe aktuálnej ceny tokenu a nezahŕňa predplatné, PPV a predaj v obchode. Zobrazenia sú súčtom vašich 100 najnovších príspevkov.",
     "txGeneric": "{{type}} — {{amount}} tokenov",
     "txAiPromptSpent": "Minul {{amount}} tokenov na AI prompt",
     "txReceivedFrom": "Prijaté {{amount}} tokenov od {{from}}",
@@ -2865,7 +2862,6 @@
       "examples": "Uverejni príspevok raz denne na tému: nezávislá hudba\nŠtýl: zvedavý, stručný a konverzačný\nOznač „Páči sa mi“ až 2 nedávnym príspevkom denne na témy: hudba, živé vystúpenia, vinyl",
       "preparing": "Príprava úlohy…",
       "run": "Spustiť prompt",
-      "limits": "Jeden denný príspevok a až 3 relevantné lajky na úlohu. Všetci agenti zdieľajú 20-minútovú medzeru po odoslaní. Fotky používajú začiarknuté titulky. Videá potrebujú titulný obrázok. Príspevky majú menej ako 500 znakov. Žiadny plyn, pokiaľ nie je razený; pri písaní sa môžu použiť kredity.",
       "createFirst": "Vytvorte agenta nižšie a zadajte mu úlohu.",
       "list": "Úlohy",
       "refresh": "Obnoviť",
@@ -2901,7 +2897,6 @@
         "author": "Autor (voliteľné)",
         "category": "Kategória (voliteľné)",
         "authorPlaceholder": "@používateľské_meno alebo peňaženka",
-        "categoryPlaceholder": "Presný názov kategórie",
         "filterHelp": "Ponechajte filtre prázdne pre všetky príspevky.",
         "mode": "Typ úlohy",
         "write": "Napísať pokyny",
@@ -3895,7 +3890,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Prepojte token z hlavičky skupiny (upraviť, potom Ticker) a každý nákup sa zobrazí v tomto chate.",
-      "unsupported": "${{symbol}} je na reťazci alebo type poolu, ktorý nákupný bot zatiaľ nesleduje. Podporované: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism a Avalanche (pooly v štýle Uniswap v2/v3).",
       "enabled": "Zverejňovať upozornenia na nákupy",
       "minUsd": "Najmenší nákup na zverejnenie"
     },
@@ -4464,8 +4458,6 @@
         "tax": "Príjmy"
       },
       "title": "Príjmy a výdavky",
-      "loss": "Zisk",
-      "profit": "Zisk",
       "netHint": "príjem mínus výdavky",
       "covered": "Výdavky pokryté",
       "coveredHint": "z výdavkov zaplatených príjmy",
@@ -5720,7 +5712,6 @@
       }
     },
     "avatarTitle": "Hovoriaci portrét",
-    "avatarRequirements": "Štvorcový PNG portrét, 512–2048 pixelov, do 5 MB. Mono 24 kHz 16-bit PCM WAV, 5–30 sekúnd. Posledný zlomok sekundy sa doplní tichom.",
     "avatarPortrait": "Vybrať portrét PNG",
     "avatarAudio": "Vybrať reč WAV",
     "avatarPermission": "Mám povolenie animovať tento portrét a použiť tento zvuk.",
@@ -5742,7 +5733,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Priložte jeden zdrojový klip na predĺženie.",
     "extensionSeconds": "+{{seconds}} s nového záznamu",
-    "extensionHelp": "Vráti váš zdrojový klip s približne štyrmi novými sekundami. Výstup sa prispôsobí až na 720p pri 24 fps. Pre predĺženie sa vygeneruje nový zvuk.",
     "extensionForward": "Pridať asi štyri sekundy za zdrojový klip",
     "extensionBackward": "Pridať asi štyri sekundy pred zdrojový klip",
     "expandDescription": "Vygenerujte nové okraje obrázka. Voliteľný prompt v angličtine; jeden zdrojový obrázok.",
@@ -5757,7 +5747,6 @@
       "progress": "Splnené kontroly vedomostí: {{completed}} z {{total}}",
       "check": "Skontrolovať odpoveď",
       "correct": "Kontrola vedomostí splnená",
-      "retry": "Skúste to znova. Prejdite si lekciu vyššie.",
       "exerciseTitle": "Praktické cvičenie",
       "exerciseHint": "Otvorte upraviteľný príklad vo vlastnom pracovnom priestore štúdia. Otvorenie konceptu je zadarmo; generovanie vyžaduje vašu kontrolu a vlastnú cenovú ponuku. Pred generovaním príklad upravte.",
       "openExercise": "Otvoriť koncept cvičenia",
@@ -6375,7 +6364,6 @@
     "copy": "Skopiovať",
     "speaker": "Hovoriaci",
     "readyToDownload": "Pripravený na stiahnutie",
-    "noPreviewForFormat": "Tento formát sa neprehlída v prehliadači. Stiahnite si ho a otvorte v 3D nástroji — alebo vygenerujte ako GLB nasledujúci krát, aby ste ho mohli prehliadať tu.",
     "threeDModel": "3D model",
     "aspectGeneration": "{{aspect}} generácia",
     "reconstructedFromImage": "Rekonštruované z referenčnej obrázku.",
@@ -7965,7 +7953,6 @@
     "publishing": "Zverejňuje sa…",
     "youAreGoingLive": "Ste v priamom vysielaní",
     "streamIsReady": "Živý prenos je pripravený",
-    "web3AuthSlow": "Služba Web3Auth je momentálne pomalá alebo vypršal jej časový limit. Skontrolujte svoje internetové pripojenie alebo skúste obnoviť stránku.",
     "signingFailed": "Podpisovanie na blockchaine zlyhalo. Skontrolujte svoju peňaženku alebo obnovte stránku.",
     "createStreamFailed": "Nepodarilo sa vytvoriť prenos",
     "copied": "Skopírované do schránky",
@@ -8273,7 +8260,6 @@
     "signInForAudioLibrary": "Prihláste sa a otvorte svoju súkromnú knižnicu uloženého zvuku.",
     "audioLibraryFailed": "Uložený zvuk sa nepodarilo načítať. Skúste znova.",
     "audioSavePending": "Zvuk je pripravený, ale jeho uloženie do súkromnej knižnice čaká. Pokračujte a vyzdvihnite ho.",
-    "confirmInterruptedRetry": "Zopakovať prerušenú zvukovú úlohu alebo úlohu asistenta. Jej predchádzajúci výsledok nie je známy a opakovanie môže zopakovať prácu. Existujúca platba a ID platených úloh sa použijú znova.",
     "disconnect": "Odpojiť",
     "resumeRun": "Pokračovať v uloženom spustení",
     "recoveryHint": "Odkazy na úlohy a platby sú uložené v tomto zariadení. Pred ďalším spustením dokončite prerušenú prácu.",
@@ -8968,7 +8954,6 @@
       "magicRing": "Prsteň pristane uprostred a zazvoní v iskričkách.",
       "spartans": "Štítová stena pochoduje cez stream.",
       "party": "Konfety lietajú a zhodí sa disco guľa.",
-      "gold10": "Obrazovka zožltne a na 10 sekúnd prší mince.",
       "ultimate": "Každá oslava naraz — zlato, konfety, mince a trofej."
     },
     "ttsLabel": "Povedzte niečo nahlas",
@@ -9405,7 +9390,6 @@
       "diffusion": "Rozptyl",
       "saving": "Pripravuje sa snímka…",
       "useFrame": "Použiť vyrenderovanú snímku ako referenciu záberu",
-      "frameHint": "Vytvorí PNG 320 × 180 a pridá ho do referencií tohto záberu. Pred generovaním skontrolujte limit referencií a cenovú ponuku modelu.",
       "frameName": "Snímka 3D scény"
     },
     "film": {
@@ -9477,7 +9461,6 @@
       "rangeHint": "Každý súbor pridáva 2,2-sekundovú koncovku Riftn.",
       "exportingClips": "Exportovanie klipu {{current}} z {{total}}",
       "archiveTooLarge": "Sťahovanie presahuje 512 MiB. Exportujte menej klipov alebo vyberte nižšie rozlíšenie.",
-      "gifHint": "Opakujúca sa animácia bez zvuku. Až do 60 sekúnd, 640 pixelov a 15 fps. Obsahuje koniec s vaším logom.",
       "gifTooLong": "Orežte časovú os na 60 sekúnd alebo menej, alebo vyberte MP4 alebo WebM.",
       "title": "Stiahnuť",
       "stillDescription": "Uložiť aktuálny snímok ako obrázok.",
@@ -10329,7 +10312,6 @@
       "compact": "Zkompaktovať čísla",
       "currency": "Mena",
       "dataOrder": "Poradie kategórie",
-      "dateAxisHint": "Použiť ISO dátumy (2026-01-31) alebo UTC časové razítka (2026-01-31T14:30Z) v prvom stlpci dát. Pozície odrážajú uplynutý čas, vrátane prázdnych miest. Štítky dátumu a času používajú UTC na každom zariadení. Hranice rozširujú škálu, zatiaľ čo všetky dátové údaje zostávajú viditeľné.",
       "dateFormat": "Formát štítkov dátumu",
       "dateLocale": "Lokálny jazyk dátumu",
       "decimals": "Desatinné miesta",
@@ -11105,7 +11087,6 @@
     "selectionShadows": {
       "apply": "Aplikuj stienku",
       "colour": "Farba stienky",
-      "hint": "Aplikuje sa na vybrané predné umenie v jednom úprave. Rozmazanie a posuny používajú referenčný škálu editora 1080p.",
       "mixed": "Vybrané vrstvy majú rôzne stienky.",
       "remove": "Odstrán stienky",
       "title": "Stienky pre výber ({{count}})"
@@ -11376,8 +11357,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Opíšte 3D objekt, ktorý chcete",
-      "queued": "Vytvára sa váš 3D objekt. Objaví sa na karte Generovania.",
-      "note": "3D objekty prichádzajú do Médií ako krátky otáčajúci sa klip s priehľadným pozadím."
+      "queued": "Vytvára sa váš 3D objekt. Objaví sa na karte Generovania."
     },
     "voiceClone": {
       "pickerLabel": "Naklonovať váš hlas",
@@ -11774,7 +11754,7 @@
     "claudeFaqAccount": "Nie. Čítanie verejného obsahu funguje bez účtu. Účet Riftn potrebujete iba na publikovanie, dávanie tipov alebo držanie tokenov Riftn."
   },
   "badgeLadder": {
-    "intro": "Každá úroveň stojí fixnú sumu v dolároch. Počet tokenov vedľa nej predstavuje, koľko to stojí pri referenčnej cene 0,001 USD – aplikácia si vyžiada túto sumu upravenú podľa aktuálnej ceny a nikdy nie viac ako to, takže klesajúca cena nemôže zvýšiť latku ani vziať späť úroveň, ktorú ste už získali."
+    
   },
   "postingAllowance": {
     
@@ -13021,7 +13001,6 @@
     "0eb34f866630": "AT Protocol (sieť Bluesky)",
     "0ef9806c5055": "Nepodarilo sa odhlásiť sa. Skús to znova.",
     "0f047e3971bf": "Prehliadač zablokoval prehrávanie — stlač play znova",
-    "0f175a807a6f": "Klient Web3Auth nie je nakonfigurovaný",
     "0f7bb833f7ae": "Nepodarilo sa zaznamenať váš hlas",
     "0f95141495c2": "Nepodarilo sa otvoriť peňaženku",
     "0fa895900e3b": "Křivka s živými sviečkami a trhovými panelmi okolo tmavého obchodného podlaždia v Chartopii",
@@ -13893,7 +13872,6 @@
     "9523d9fbe79b": "predtým",
     "9564f9fff0cc": "zablokovaný správ",
     "9596e412512f": "Chod v",
-    "95d655080861": "Táto prehliadač pripája WebGL 1. Hra vyžaduje WebGL 2. Aktualizovanie prehliadača alebo grafického rozhrania obvykle rieši problém.",
     "95db6862cfec": "Transakcia bola odoslaná, ale stále nebola potvrdená. Zkontrolujte si svoj peňaženok pred znovupokúšaním.",
     "960f33ba4751": "Tipová transakcia bola zrušená. Nikto neposkytol tip.",
     "961136f9207a": "Žiadny odporúčanie",
@@ -15427,7 +15405,6 @@
     "dfa2817fb222": "Rozšírené možnosti",
     "1f218e788605": "Referenčné obrázky",
     "30fd40fd22fd": "Koncový rám",
-    "2cc3e03f4453": "AI interpoluje medzi začiatkom a koncom",
     "67763f91d586": "Koncový rám",
     "44d3ad658904": "Audio vstup",
     "5152ac7a5f5b": "Synchronizácia pier/reaktívna hudba (až 3)",
@@ -15523,7 +15500,6 @@
     "7b4429f32dd9": "Žiadne streamovanie, prenájmy alebo predaj v tejto krajine. Skúsieť v inom štáte — práva sa líšia podľa teritórií.",
     "cf3ad1573bd1": "O editorovi",
     "8ffc61077997": "V prehliadači postavený editor videa, ktorý používa WebCodecs, vložený do Riftn.",
-    "0d6178e3c2cf": "Multitrackový časová os, živá predviedka, prechody, efekt pre každú klip, audio a priamo výstup MP4 / WebM — všetko na strane klienta. Nič sa neodoslaní do servera, kým nebudete publikovať.",
     "5abca84ba535": "Architektúra editora vplýva od",
     "b751c9aea6a3": "OpenCut",
     "6879405851e7": "(MIT). Všetky kódy pre vykresľovanie, multiplexovanie a UI sú našou vlastnou implementáciou.",
@@ -15932,11 +15908,8 @@
     "002c7c68468b": "Priame",
     "62f2ccfffcc5": "Sekundárne",
     "bd9d153c3d65": "Celkový zárobok",
-    "f53b52ad6d21": "Aplikácia",
-    "ae16d3d53b5c": "Editor",
     "1ed61b786730": "Váš pozývací odkaz",
     "fc036ea0e9f0": "Odkaz na konkrétnu stránku",
-    "12a7c0529934": "/ dokumentácia/začiatok",
     "9b44fb81d89e": "Cieľová stránka",
     "085cd98e8e2e": " Kopírovať odkaz",
     "5887fc189c1b": " Vaši partneri",
@@ -16184,7 +16157,6 @@
     "13666ca7642b": "Názov sekcie",
     "2a6ac5a48e62": "Sekcie sú zaoblené bentos na plátne tém a v plnej šírke medzi vlasmi na systémových telefónoch.",
     "c0ebb7d6b693": "Ticho",
-    "616685a138d8": "/api/štatistiky/používatelia",
     "1340eb7a333e": "Živé štatistiky stránok: návštevníci a členovia Riftn v reálnom čase",
     "e1110847f32e": "Živé čísla pre riftn.com: návštevníci meraní na okraji Cloudflare, počet vlastných členov spoločnosti Riftn a to, čo platforma zarába a vynakladá, príjmy, náklady a miesto, kam smerovala pôvodná tokenová daň, pričom každý riadok reťazca je prepojený s transakciou.",
     "1cf3231bf634": "Obchody | Riftn",
@@ -18283,7 +18255,6 @@
     "49c11e509b8b": "Vyberte menej vektorových vrstiev, aby bola SVG menší ako 2 MB",
     "b419f000b796": "Vyberte knižnicový symbol, šesťmestnú farbu a hrúbku čiar od 1 do 40",
     "63adccf7113f": "Neplatný čas rámu videa",
-    "92ac7691a5d0": "Neplatný rozsah videa pre odstránenie pozadia",
     "01e570b1992f": "Rozsah videa je krátky pre odstránenie pozadia",
     "90f8df8b72b1": "Zkrátte tento klip na 600 sekúnd zdrojového videa pred odstránením pozadia",
     "9d06a5614401": "Pre túto rozsah chýbajú rámce pre odstránenie pozadia. Obnovte pozadie alebo ho odstráňte znova pred exportom.",

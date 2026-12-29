@@ -134,7 +134,7 @@ function PinnedPostItem({ pin }: { pin: any }) {
           title: post.title || post.name || '',
           channel: post.minterDisplayName || post.minterUsername || creatorObj?.display_name || 'Unknown',
           channelAvatar: avatar, verified: false,
-          views: formatViews(resolveViewCount(post)).replace(' views', ''),
+          views: formatViews(resolveViewCount(post)),
           uploadedAgo: formatTimeAgo(rawTimestamp),
           duration: '', durationSeconds: 0,
           likeCount: post.totalVotes?.for || 0, dislikeCount: post.totalVotes?.against || 0,
@@ -154,7 +154,7 @@ function PinnedPostItem({ pin }: { pin: any }) {
           imageUrls: buildFeedImageUrls(post.imageUrls, undefined, (post as { imageSizes?: unknown }).imageSizes) || [buildImageUrl(post.tokenId, post.imageUrl) || '/placeholder.svg'],
           caption: post.description || '', likes: post.totalVotes?.for || 0,
           dislikes: post.totalVotes?.against || 0,
-          comments: post.commentCount || 0, views: formatViews(resolveViewCount(post)).replace(' views', ''),
+          comments: post.commentCount || 0, views: formatViews(resolveViewCount(post)),
           timeAgo: formatTimeAgo(rawTimestamp),
           creatorId: resolvedAddress,
           creatorUsername: post.minterUsername || creatorObj?.username,
@@ -167,7 +167,7 @@ function PinnedPostItem({ pin }: { pin: any }) {
         <PostCard post={{
           id: String(post.tokenId), type: 'post',
           createdAt: rawTimestamp || '',
-          views: formatViews(resolveViewCount(post)).replace(' views', ''),
+          views: formatViews(resolveViewCount(post)),
           author: {
             id: resolvedAddress,
             name: post.minterDisplayName || post.minterUsername || creatorObj?.display_name || 'Unknown',

@@ -1,4 +1,5 @@
 import { translateCopy } from '@/i18n/copy';
+import i18n from 'i18next';
 
 export type Reaction = 'useful' | 'irrelevant' | 'repeated' | 'unclear';
 export const choices: Reaction[] = ['useful', 'irrelevant', 'repeated', 'unclear'];
@@ -39,7 +40,7 @@ export function showValue(index: number, value: number) {
 export function week(inbox: Inbox | undefined, now = Date.now()) {
   const days = Array.from({ length: 7 }, (_, index) => {
     const date = new Date(now - (6 - index) * 86400000);
-    return { day: date.toISOString().slice(0, 10), label: date.toLocaleDateString(undefined, {
+    return { day: date.toISOString().slice(0, 10), label: date.toLocaleDateString(i18n.language || undefined, {
       weekday: 'short', timeZone: 'UTC',
     }), values: [0, 0, 0, 0] };
   });

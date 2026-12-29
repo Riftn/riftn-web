@@ -361,7 +361,7 @@ html[data-theme='osaka'] [data-profile-mixed-grid] .pmg-acov-bar { background: r
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-[data-profile-mixed-grid] .pmg-acov-meta { display: flex; justify-content: space-between; gap: 0.5em; font-size: 1em; font-weight: 700; opacity: 0.68; white-space: nowrap; }
+[data-profile-mixed-grid] .pmg-acov-meta { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 0.5em; height: 1.35em; overflow: hidden; font-size: 1em; line-height: 1.35; font-weight: 700; opacity: 0.68; white-space: nowrap; }
 
 [data-profile-mixed-grid] .pmg-adrop { background: var(--pmg-poster); }
 [data-profile-mixed-grid] .pmg-adrop-bg { position: absolute; inset: -6%; width: 112%; height: 112%; max-width: none; object-fit: cover; filter: blur(3px) saturate(1.3); }

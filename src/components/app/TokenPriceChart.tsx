@@ -1,4 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
+import i18n from 'i18next';
 import { clockTime } from '@/lib/day-time';
 import { shortDay, shortDayTime } from '@/lib/short-date';
 import { useMemo } from 'react';
@@ -60,7 +61,7 @@ function formatTime(timestamp: number, timeframe: ChartTimeframe = '7D'): string
   if (timeframe === '7D' || timeframe === '30D') {
     return shortDay(d);
   }
-  return d.toLocaleDateString([], { month: 'short', year: '2-digit' });
+  return d.toLocaleDateString(i18n.language || undefined, { month: 'short', year: '2-digit' });
 }
 
 function formatTooltipPrice(value: number): string {

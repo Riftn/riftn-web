@@ -1,6 +1,7 @@
 {
   "chatBubble": {
     "title": "말풍선 색상",
+    "automatic": "자동",
     "allTitle": "모든 채팅의 말풍선 색상",
     "resetTheme": "테마 기본값으로 재설정"
   },
@@ -10,6 +11,9 @@
     "hours": "시간"
   },
   "chat": {
+    "buyAlert": {
+      "title": "{{amount}} ${{symbol}} 구매"
+    },
     "invalidFile": "지원되지 않는 채팅 첨부 파일입니다.",
     "emptyFile": "빈 파일입니다.",
     "photoUploading": "사진 업로드 중",
@@ -65,6 +69,13 @@
   },
   "buildActivity": {
     "loadingSource": "불러오는 중…",
+    "loading": "활동 불러오는 중…",
+    "contributors": "기여자",
+    "noMatches": "일치 없음",
+    "comments_one": "댓글 {{count}}개",
+    "comments_other": "댓글 {{count}}개",
+    "votes_one": "{{count}}표",
+    "votes_other": "{{count}}표",
     "parentFolder": "상위 폴더",
     "docsOnly": "문서만",
     "people": "사람",
@@ -84,6 +95,8 @@
   },
   "collected": {
     "removeShown": "지갑에서 {{name}} 빼기",
+    "more": "더 보기",
+    "walletTitle": "NFT",
     "oldestFirst": "오래된 순",
     "newestFirst": "최신순"
   },
@@ -126,6 +139,8 @@
   },
   "resetWallet": {
     "mismatch": "비밀번호가 일치하지 않습니다",
+    "rowButton": "초기화",
+    "close": "완료",
     "tooShort": "비밀번호는 {{count}}자 이상이어야 합니다",
     "breached": "이 비밀번호는 데이터 유출에 노출된 적이 있습니다. 다른 비밀번호를 선택하세요",
     "weak": "더 강력한 비밀번호를 선택하세요(문자, 숫자, 기호 조합)",
@@ -145,6 +160,12 @@
   },
   "twoFactor": {
     "turnOn": "켜기",
+    "rowTitle": "2단계 로그인",
+    "rowOffDesc": "로그인 시 인증기 앱에서 코드 요청.",
+    "manageTitle": "2단계 로그인",
+    "openApp": "인증기 앱에 추가",
+    "nowOn": "2단계 로그인 활성화됨",
+    "codesSaved": "코드를 저장했습니다",
     "stackTop": "한 단계 더",
     "stackAccent": "앱 코드를 입력하세요.",
     "wrongCode": "그 코드는 맞지 않았어요. 앱에서 최신 코드를 사용해 보세요.",
@@ -174,6 +195,16 @@
   },
   "dmVideo": {
     "edit": "영상 편집하세요",
+    "tapToReveal": "탭하여 공개",
+    "text": "텍스트",
+    "textPlaceholder": "여기에 입력",
+    "pieceDelete": "삭제",
+    "textBox": "배경",
+    "textBold": "굵게",
+    "textSerif": "세리프",
+    "textSize": "텍스트 크기",
+    "textAdd": "텍스트 추가",
+    "revealAria": "숨겨진 동영상 공개",
     "hiddenTag": "숨겨진",
     "cover": "커버",
     "trim": "자르기",
@@ -222,7 +253,12 @@
       "view": "조회수 1회"
     },
     "destructShort": {
-      "view": "조회수 1회"
+      "view": "조회수 1회",
+      "86400": "1일",
+      "31536000": "1년",
+      "604800": "1주",
+      "3600": "1시간",
+      "43200": "12시간"
     },
     "destructSecs": "{{n}}초",
     "destructShortSecs": "{{n}}초"
@@ -338,7 +374,7 @@
     "policyDefault": "계정 설정",
     "policyEveryone": "전체 공개",
     "policyFollowers": "팔로워",
-    "policyNobody": "아무도",
+    "policyNobody": "아무도 없음",
     "saveFailed": "저장할 수 없습니다. 다시 시도하세요.",
     "count_one": "듀엣 {{count}}개",
     "count_other": "듀엣 {{count}}개",
@@ -375,7 +411,7 @@
       "default": "내 기본값",
       "everyone": "전체 공개",
       "followers": "팔로워",
-      "nobody": "아무도"
+      "nobody": "아무도 없음"
     },
     "stitch": {
       "allow": "스티치 허용",
@@ -464,7 +500,6 @@
     "faq": {
       "a2": "아니요. 청중이 있는 곳에서 계속 스트리밍하고 Riftn와 함께 구축하세요. Riftn 작곡가의 교차 게시물을 통해 이미 사용하는 모든 플랫폼이 소유한 잠재고객을 다시 가리키도록 합니다.",
       "a3": "예. OBS를 선택하고 Riftn는 OBS, Streamlabs 또는 모든 RTMP 인코더에 대한 영구 스트림 키를 제공합니다. 휴대전화, 브라우저 또는 캡처 카드에서 바로 사용할 수도 있습니다.",
-      "a5": "제휴 페이지를 열어 링크를 받으세요. 이를 통해 가입하는 사람은 누구나 귀하에게 귀속되며, 귀하는 활동의 20% 와 Riftn 토큰으로 지불한 초대받은 사람으로부터 반복되는 5% 를 받게 됩니다.",
       "q2": "TikTok이나 Twitch에서 스트리밍을 중지해야 하나요?",
       "q3": "OBS로 스트리밍할 수 있나요?",
       "q5": "초대 링크는 어떻게 사용하나요?"
@@ -483,7 +518,6 @@
     },
     "reasons": {
       "body2": "팔로워는 다른 사람의 데이터베이스에 있는 행이 아닙니다. 스트림과 업로드는 체인 상에서 지갑에 주조할 수 있고, 피드는 시간순이며, 코드는 오픈 소스이므로 아무도 조용히 규칙을 다시 작성하지 않습니다.",
-      "body3": "초대 링크는 초대 링크를 통해 가입한 모든 사람의 활동의 20% 와 Riftn 토큰으로 결제한 초대받은 사람에게서 반복되는 5% 를 지급합니다.",
       "body4": "라이브 오디오 스테이지를 진행하여 질문, 콜랩, 워치 파티를 진행하세요. 청중이 공유할 수 있는 카드로 미리 발표하고 녹음된 카드를 다시 들어보세요.",
       "body5": "다른 계정을 한 번 연결하고 Riftn 작곡가의 X, Instagram, YouTube, TikTok, Farcaster 및 8개 이상의 플랫폼에 게시하세요. 소유한 잠재고객을 구축하는 동안 TikTok을 디스커버리 엔진으로 유지하세요.",
       "body6": "한 번에 전체 YouTube 채널 또는 TikTok, Vimeo 또는 SoundCloud 프로필을 가져옵니다. 정확한 가격은 결제하기 전에 Riftn 토큰에 표시됩니다.",
@@ -566,7 +600,6 @@
   },
   "profileFields": {
     "title": "프로필 항목",
-    "description": "프로필에 웹사이트나 대명사 같은 줄을 최대 4개까지 추가해요.",
     "label": "라벨",
     "content": "내용",
     "add": "필드 추가",
@@ -649,6 +682,7 @@
   },
   "postVisibility": {
     "label": "공개 범위",
+    "self": "나만",
     "public": "전체 공개",
     "followers": "팔로워만",
     "direct": "언급한 사람만",
@@ -689,6 +723,9 @@
   },
   "altText": {
     "badge": "ALT",
+    "tab": "대체 텍스트",
+    "placeholderVideo": "이 동영상을 설명하세요",
+    "hint": "볼 수 없는 사람을 위해 무엇이 담겨 있는지 설명하세요.",
     "add": "설명 추가",
     "edit": "설명 편집",
     "titleImage": "이 이미지를 설명하세요",
@@ -716,13 +753,19 @@
     "chatters": "채팅하는 사람들",
     "reactions": "반응",
     "shares": "공유하는 사람들",
-    "topSupporters": "최고의 서포터",
+    "topSupporters": "상위 서포터",
     "polls": "투표",
     "pollWinner": "{{option}} 원",
     "stillCounting": "아직 유효합니다. 선물은 확인하는 데 1분 정도 걸릴 수 있습니다."
   },
   "accountConnect": {
     "agents": "내가 소유한 에이전트로 게시, 답글, 리액션, 리포스트, 팔로우, 프로필 수정하기",
+    "startAgain": "다시 시작",
+    "connected": "연결됨",
+    "notConnected": "연결되지 않음",
+    "wantsAccess": "{{app}}에서 Riftn 계정을 사용하려고 해요",
+    "payPrice": "가격",
+    "payCheck": "다시 확인하세요",
     "title": "Riftn 계정 연결",
     "body": "계정을 연결하여 프로필을 관리하고, 포스트를 게시하고, 채팅에서 콘텐츠를 만드세요. 연결은 24시간 이내에 만료됩니다. 언제든지 연결을 해제할 수 있습니다.",
     "read": "계정, 포스트, 알림 및 크리에이터 라이브러리 읽기",
@@ -745,13 +788,13 @@
   },
   "twitchMirror": {
     "title": "트위치 리플레이",
-    "intro": "스트리밍을 Twitch에서 정상적으로 진행하세요. 방송은 Riftn에서 자동으로 표시되며, 별도의 스트리밍 도구가 필요하지 않습니다.",
+    "intro": "Twitch 방송이 Riftn에도 표시됩니다.",
     "unavailable": "Twitch 미러링은 아직 사용할 수 없습니다.",
     "connect": "Twitch 연결",
     "auto": "내 Twitch 스트림을 자동으로 미러링",
     "waiting": "다음 트위치 방송 준비 완료",
     "starting": "라이브 동영상 연결하기",
-    "live": "Riftn에서 살아보기",
+    "live": "Riftn에서 라이브 중",
     "error": "반사면이 주의가 필요합니다",
     "refresh": "상태 새로 고침",
     "disconnect": "Twitch 연결 해제",
@@ -999,7 +1042,20 @@
     "seoDescription": "Riftn의 최신 숏폼 동영상을 스크롤해 보세요: 크리에이터가 자신의 콘텐츠를 소유하는 오픈소스, 사용자 소유 소셜 플랫폼의 세로형 스와이프 쇼츠 피드."
   },
   "settings": {
+    "signInWays": {
+      "phone": "전화"
+    },
     "christmasDecor": "크리스마스 장식",
+    "moreInfo": "추가 정보",
+    "groupStreaming": "라이브 방송",
+    "navCentreCamera": "카메라",
+    "profileRemoveNamed": "{{name}} 제거",
+    "callsFollowing": "내가 팔로우하는 사람",
+    "freeDmSelect": "선택",
+    "freeDmSelected": "선택됨",
+    "freeDmGranted": "무료 액세스 권한 부여됨",
+    "navBarGold": "골드",
+    "wideVideoStandard": "표준",
     "christmasDecorDesc": "1월 6일까지 축제 아이콘과 조명",
     "doubleTapReactionDesc": "휴대폰에서 게시물을 두 번 탭하면 이 반응을 보냅니다. 길게 눌러 다른 반응을 고르세요.",
     "doubleTapReaction": "두 번 탭 반응",
@@ -1129,7 +1185,7 @@
     "browserNotificationsBlockedOsHint": "구독 자체는 괜찮습니다. 운영 체제가 이 브라우저에서 아무것도 표시하지 않습니다. 시스템 알림 설정에서 브라우저에 대한 알림을 켠 다음 이 기능을 껐다가 다시 켜세요.",
     "browserNotificationsDisplayFailedTitle": "이 브라우저는 알림을 표시할 수 없습니다",
     "browserNotificationsDisplayFailedDesc": "사용 중이지만 이 브라우저는 이를 표시할 수 없습니다.",
-    "browserNotificationsDisplayFailedHint": "시스템에서 알림을 허용하고 있으며 구독이 활성화되어 있습니다. 브라우저 자체에서 알림을 표시하지 못했으며, 지워질 때까지 계속 실패합니다. Riftn 또는 시스템 알림 설정의 어떤 내용도 변경되지 않습니다.",
+    "browserNotificationsDisplayFailedHint": "브라우저를 다시 시작한 뒤 다시 시도하세요.",
     "browserNotificationsRetry": "다시 시도",
     "browserNotificationsTabOnlyHint": "Riftn가 탭에 열려 있는 동안에만 알림이 전송됩니다. 브라우저가 백그라운드 푸시 등록을 거부했습니다. 일반적으로 브라우저 자체에 대한 운영 체제 차단 알림이므로 시스템 알림 설정에서 브라우저를 찾아 전원을 껐다가 다시 켭니다.",
     "activity": "활동",
@@ -1200,7 +1256,7 @@
     "everyone": "모든 사람",
     "everyoneDesc": "누구나 메시지를 보낼 수 있습니다",
     "followersOnlyDesc": "팔로워만 메시지를 보낼 수 있습니다",
-    "noOne": "아무도",
+    "noOne": "아무도 없음",
     "noOneDesc": "다이렉트 메시지 비활성화",
     "accountSecurity": "계정 보안",
     "twoFactorAuth": "이중 인증",
@@ -1308,7 +1364,7 @@
     "controlDMs": "DM을 보낼 수 있는 사람 제어",
     "peopleIFollow": "내가 팔로우하는 사람",
     "peopleIFollowDesc": "내가 팔로우하는 사용자만 메시지를 보낼 수 있습니다",
-    "noOneClosed": "아무도 (닫힘)",
+    "noOneClosed": "아무도 안 됨 (닫힘)",
     "noOneClosedDesc": "DM이 완전히 비활성화됨",
     "dmEveryoneHelp": "누구나 DM을 보낼 수 있습니다",
     "dmFollowingHelp": "내가 팔로우하는 사용자만 메시지를 보낼 수 있습니다",
@@ -1340,7 +1396,7 @@
     "noUsernames": "아직 사용자 이름을 소유하고 있지 않습니다",
     "offersMade": "제출한 제안",
     "noOffers": "아직 제안을 하지 않았습니다",
-    "walletCopied": "지갑 주소가 복사되었습니다",
+    "walletCopied": "주소가 복사되었습니다",
     "note": "메모",
     "loginDescription": "계정 설정에 접근하고 관리하려면 로그인하세요.",
     "save": "저장",
@@ -1538,7 +1594,7 @@
     "ensContinue": "계속",
     "ensSignWith": "{{address}}으로 서명합니다 — 로그인 중인 계좌가 아니어도 됩니다. 이 작업은 자금을 이동하지 않습니다.",
     "ensSignHere": "연결된 지갑으로 서명",
-    "ensCopy": "복사",
+    "ensCopy": "메시지 복사",
     "ensPasteSignature": "복사한 서명 (0x…)",
     "ensLink": "링크",
     "ensExpires": "15분이 지나면 만료됩니다. 이름을 다시 확인하여 새로운 이름을 얻으십시오.",
@@ -1616,6 +1672,10 @@
   },
   "common": {
     "play": "재생",
+    "featuredIn": "소개된 곳",
+    "showMore": "더 보기",
+    "notNow": "나중에",
+    "download": "다운로드",
     "more": "더 보기",
     "expand": "확대",
     "seeAll": "모두 보기",
@@ -1657,6 +1717,8 @@
   },
   "tip": {
     "title": "팁 보내기",
+    "sentTo": "{{name}}님에게 보냄",
+    "maxChip": "최대",
     "toCreator": "{{name}}에게 팁",
     "customAmount": "또는 금액 입력",
     "sending": "전송 중...",
@@ -1706,6 +1768,10 @@
   },
   "postOptions": {
     "liveAlertsOn": "이제 {{name}}님을 팔로우합니다. 라이브를 시작하면 알림을 받게 됩니다.",
+    "copyImage": "이미지 복사",
+    "listen": "듣기",
+    "videoLinkCopied": "링크 복사 완료",
+    "notInterested": "관심 없음",
     "liveAlertsAlreadyOn": "{{name}}님을 팔로우하고 있어서 라이브를 시작하면 알림을 받게 됩니다.",
     "embed": "퍼가기",
     "copyEmbedCode": "퍼가기 코드 복사",
@@ -1751,6 +1817,8 @@
   },
   "filters": {
     "sort": "정렬",
+    "forYou": "추천",
+    "namedEcho": "듣기",
     "audio": "오디오",
     "category": "카테고리",
     "searchCategories": "카테고리 검색...",
@@ -1835,9 +1903,10 @@
   },
   "assistant": {
     "title": "어시스턴트",
+    "voiceNoteSend": "음성 메모 보내기",
     "welcome": "아래 텍스트 상자나 버튼으로 시작하세요.",
     "thinking": "생각 중...",
-    "errorGeneric": "죄송합니다, 오류가 발생했습니다.",
+    "errorGeneric": "잘되지 않았습니다. 다시 시도하세요.",
     "errorRateLimit": "속도 제한에 도달했습니다. 잠시 후 다시 시도하세요.",
     "errorCreditsExhausted": "AI 크레딧이 소진되었습니다. 나중에 다시 시도하세요.",
     "errorTimeout": "요청 시간이 초과되었습니다. AI 서비스가 바쁠 수 있습니다 — 다시 시도해 주세요.",
@@ -1904,6 +1973,11 @@
   },
   "publicChat": {
     "title": "공개 채팅",
+    "muteHour": "1시간",
+    "muteHours": "{{count}} 시간",
+    "muteDay": "1일",
+    "muteDays": "{{count}} 일",
+    "downvote": "반대 투표",
     "subtitle": "커뮤니티 대화에 참여하세요",
     "searchMessages": "메시지 검색",
     "searchPlaceholder": "검색...",
@@ -1935,7 +2009,7 @@
   "aiChat": {
     "title": "어시스턴트",
     "thinking": "생각 중...",
-    "errorGeneric": "죄송합니다, 오류가 발생했습니다.",
+    "errorGeneric": "잘되지 않았습니다. 다시 시도하세요.",
     "noResponse": "죄송합니다, 응답을 생성할 수 없습니다.",
     "askAboutPost": "이 게시물에 대해 질문...",
     "askAnything": "무엇이든 물어보세요...",
@@ -2013,15 +2087,16 @@
     "refundAddressHint": "교환을 완료할 수 없는 경우 {{symbol}} 이 (가) 이곳으로 다시 전송됩니다.",
     "sendFromWallet": "내 지갑에서 {{amount}} {{symbol}} 보내기",
     "walletSendSubmitted": "전송했습니다. ETH가 몇 분 안에 Base에 도착합니다.",
-    "earningsComparisonNote": "경쟁사 수치는 공개된 업계 범위의 추정치이며 측정된 지급액이 아닙니다. 실제 RPM은 니치, 시청자 국가, 시청 시간에 따라 크게 달라지므로 실제 수익에 맞게 각 요율을 편집하세요. Riftn 수치는 실시간 토큰 가격으로 변환된 실제 팁 수입이며 구독, PPV 및 스토어 판매는 제외됩니다. 조회수는 최근 100개 게시물의 합계입니다.",
     "txGeneric": "{{type}} — {{amount}} 토큰",
     "txAiPromptSpent": "AI 프롬프트에 {{amount}} 토큰 사용",
     "txReceivedFrom": "{{from}}님으로부터 {{amount}} 토큰 받음",
     "txSentTo": "{{to}}님에게 {{amount}} 토큰 전송",
-    "loadingMore": "블록체인 활동을 로딩중..."
+    "loadingMore": "활동 불러오는 중…"
   },
   "wallet": {
     "title": "지갑",
+    "sendNetwork": "네트워크",
+    "sendNoFee": "없음",
     "loginRequired": "지갑에 접근하려면 로그인하세요.",
     "addressCopied": "주소가 복사되었습니다",
     "linkedMismatch": "해당 지갑은 이 계정에 연결된 지갑이 아니며 {{address}} 이 (가) 필요합니다. 지갑에서 해당 계정으로 전환하고 다시 시도하세요.",
@@ -2103,6 +2178,8 @@
     "loginDescription": "로그인하여 북마크를 보고 관리하세요.",
     "playlist": {
       "makePublic": "공개 재생 목록",
+      "scopeMine": "내 게시물",
+      "kindSong": "노래",
       "saveFailed": "오디오가 게시되었습니다. 재생목록에 추가하려면 게시물에서 저장을 사용하세요.",
       "makePublicHint": "누구나 프로필에서 이 폴더를 볼 수 있습니다.",
       "publicBadge": "공개",
@@ -2119,7 +2196,25 @@
     }
   },
   "notifications": {
+    "catchUp": {
+      "title": "소식 알려줘",
+      "prompt": {
+        "summary": "소식 알려줘",
+        "urgent": "긴급"
+      },
+      "undo": "실행 취소"
+    },
+    "muteType": {
+      "comments": "댓글",
+      "livestreamStart": "라이브"
+    },
     "title": "알림",
+    "remindMe": "알려주기",
+    "remindTomorrow": "내일",
+    "select": "선택",
+    "clearAllAction": "모두 지우기",
+    "clearAllSuccess": "모든 알림 삭제",
+    "keepDone": "완료",
     "drawerClose": "알림 닫기",
     "markAllRead": "모두 읽음 처리",
     "groupNew": "새 알림",
@@ -2263,7 +2358,11 @@
   },
   "leaderboard": {
     "title": "리더보드",
-    "subtitle": "5분마다 자동 업데이트",
+    "liveLongest": "가장 긴 방송",
+    "liveStreams_one": "방송 {{count}}회",
+    "liveStreams_other": "방송 {{count}}회",
+    "linkViewsCount_one": "조회수 {{views}}회",
+    "linkViewsCount_other": "조회수 {{views}}회",
     "holdings": "보유량",
     "spent": "지출",
     "earned": "수입",
@@ -2320,6 +2419,7 @@
   },
   "explorePage": {
     "searchPlaceholder": "사람, 게시물, 콘텐츠 검색...",
+    "trendingWeekTitle": "이번 주 인기",
     "filters": "필터",
     "clearAll": "모두 지우기",
     "category": "카테고리",
@@ -2370,7 +2470,21 @@
     "followBack": "팔로우백"
   },
   "features": {
+    "earlySupporter": {
+      "top": "상위 서포터"
+    },
+    "track": {
+      "underReview": "심사 중",
+      "planned": "계획됨",
+      "inProgress": "진행 중"
+    },
+    "private": {
+      "makePublic": "공개로 설정"
+    },
     "savedFilter": "저장됨",
+    "deleteConfirm": "이 요청을 삭제할까요?",
+    "options": "옵션",
+    "crop": "자르기",
     "savedEmptyTitle": "아직 저장한 항목이 없어요",
     "savedEmptyBody": "요청의 북마크를 탭하면 여기에 보관돼요.",
     "videoEditFailed": "이 동영상을 내보낼 수 없습니다. 원본을 유지하려면 취소하세요.",
@@ -2399,7 +2513,7 @@
       "infoComment": "다른 사람의 요청에 단 댓글당",
       "gap": "{{name}}님을 앞지르려면 {{n}}점 필요",
       "comments": "댓글",
-      "allTime": "모든 시간"
+      "allTime": "전체 기간"
     },
     "prompts": "프롬프트",
     "queued": "큐",
@@ -2473,7 +2587,7 @@
     "accountDeletedHours_other": "삭제된 계정입니다. 약 {{count}}시간 후에 같은 이메일 또는 전화번호로 다시 가입할 수 있습니다.",
     "accountDeletedDays_one": "삭제된 계정입니다. 약 {{count}}일 후에 같은 이메일 또는 전화번호로 다시 가입할 수 있습니다.",
     "accountDeletedDays_other": "삭제된 계정입니다. 약 {{count}}일 후에 같은 이메일 또는 전화번호로 다시 가입할 수 있습니다.",
-    "loginRequired": "로그인 필요"
+    "loginRequired": "먼저 로그인하세요"
   },
   "messages": {
     "newDrawer": {
@@ -2488,6 +2602,7 @@
       "noOne": "아무도 찾을 수 없습니다"
     },
     "reply": "답글",
+    "typeMessage": "메시지를 입력하세요...",
     "searchInChat": "채팅에서 검색",
     "react": "반응",
     "edit": "편집",
@@ -2534,6 +2649,7 @@
   },
   "music": {
     "listeningCount_one": "{{count}}명 청취 중",
+    "modeSong": "노래",
     "searchStages": "오디오 룸",
     "searchUpcoming": "예정",
     "searchRadioStations": "라디오 방송국",
@@ -2563,7 +2679,7 @@
     "liveCount": "라이브",
     "chartVideos": "뮤직 비디오",
     "mostViewed": "최다 조회",
-    "trendingWeek": "이번 주 인기 여행지",
+    "trendingWeek": "이번 주 인기",
     "newest": "최신순",
     "videoChartOrder": "뮤직 비디오 차트 순서",
     "country": "국가",
@@ -2584,6 +2700,16 @@
     "returnHome": "홈으로 돌아가기"
   },
   "profile": {
+    "ownerQueue": {
+      "scheduledEmptyTitle": "예약된 항목 없음",
+      "savedAt": "저장됨 {{when}}"
+    },
+    "select": {
+      "title": "내 게시물",
+      "all": "모두 선택",
+      "none": "모두 지우기",
+      "hide": "숨기기"
+    },
     "gridCard": {
       "stage": "오디오 룸",
       "liveStage": "라이브 스테이지",
@@ -2723,6 +2849,7 @@
   },
   "tv": {
     "filterCountries": "국가",
+    "pip": "PIP 모드",
     "filterThemes": "테마",
     "filterMovies": "영화",
     "filterSports": "스포츠",
@@ -2799,6 +2926,11 @@
     "tokensUnit": "토큰"
   },
   "agents": {
+    "fee": {
+      "balance": "{{amount}}개의 토큰을 보유하고 있습니다.",
+      "payTokens": "{{amount}} 토큰 결제",
+      "start": "시작"
+    },
     "life": {
       "compose": "이 에이전트로 게시",
       "daily": "오늘 게시물: {{posts}} · 일일 목표: {{target}}",
@@ -2816,8 +2948,8 @@
       "title": "살아남기",
       "help": "이 에이전트를 혼자 살아보게 해. 자신의 시간, 게시물, 좋아요, 댓글을 자신의 목소리로 올리고 밤에 잠을 잔다.",
       "starting": "성격을 설정하는 중...",
-      "awake": "{{home}}에 잠금 해제",
-      "asleep": "{{home}}에 잠금 해제",
+      "awake": "{{home}}에서 깨어 있음",
+      "asleep": "{{home}}에서 자는 중",
       "next": "다음 확인 {{time}}",
       "recent": "최근",
       "empty": "아직 아무것도 없지만 곧 다시 확인할 것이다.",
@@ -2838,6 +2970,13 @@
       "saved": "프로필 저장."
     },
     "tasks": {
+      "status": {
+        "queued": "대기 중",
+        "pending": "대기 중",
+        "completed": "완료",
+        "succeeded": "완료",
+        "cancelled": "취소됨"
+      },
       "pacing": {
         "label": "행동해야 할 때",
         "now": "즉시",
@@ -2858,7 +2997,6 @@
       "sharedMode": "업무 공유하기",
       "eachHelp": "이 지침을 선택한 모든 상담원에게 보내십시오. 각 상담원은 요청된 빈도로 전체 작업을 수행합니다. 공유 게시 제한은 계속 적용됩니다.",
       "allCategories": "모든 카테고리의 모든 포스트. 키워드 필터도 없고 세 가지 작업 제한도 없습니다.",
-      "windowLimits": "일치하는 모든 게시물이 대기열에 추가됩니다. 작업은 속도 실행을 제한합니다. 작업을 3개의 게시물로 트리밍하지 않습니다. 답글을 작성하면 크레딧을 사용할 수 있습니다.",
       "promptLimits": "모든 게시물에 대한 요청은 모든 카테고리를 사용합니다. 주제 기반의 선택적 좋아요는 실행당 3개로 제한됩니다. 모든 상담원이 게시 간격을 공유합니다. 글쓰기는 크레딧을 사용할 수 있습니다.",
       "pauseSwarm": "떼 일시 중지",
       "resumeSwarm": "요건을 충족하는 상담원 이력서",
@@ -2880,7 +3018,6 @@
       "examples": "하루 한 번 게시할 주제: 인디 음악\n스타일: 호기심 많고 간결하며 대화하듯\n하루 최대 2개의 최근 게시물에 좋아요를 누를 주제: 음악, 라이브 공연, LP",
       "preparing": "작업 준비 중...",
       "run": "프롬프트 실행",
-      "limits": "작업당 일일 게시물 1개 및 관련 좋아요 최대 3개. 모든 상담원이 20분간의 게시물 간격을 공유합니다. 사진은 선택한 캡션을 사용하며, 동영상에는 커버 이미지가 필요합니다. 포스트는 500자 미만으로 유지됩니다. 주조하지 않는 한 가스는 사용할 수 없습니다. 글쓰기는 크레딧을 사용할 수 있습니다.",
       "createFirst": "아래에서 상담원을 생성하여 작업을 부여하세요.",
       "list": "작업",
       "refresh": "새로 고침",
@@ -2911,7 +3048,7 @@
         "categoryHint": "카테고리 이름을 쉼표로 구분하여 최대 20개까지 추가하세요. 포스트는 선택한 카테고리 중 하나에 해당할 수 있습니다. 빈칸은 모든 카테고리를 선택합니다.",
         "last1h": "최근 1시간",
         "last30d": "최근 30일",
-        "allTime": "모든 시간",
+        "allTime": "전체 기간",
         "dislike": "싫어요",
         "author": "작성자 (선택)",
         "category": "카테고리 (선택)",
@@ -2973,7 +3110,7 @@
     "connectorUrlCopied": "커넥터 URL이 복사되었습니다",
     "connectorUrlHelp": "Claude 또는 ChatGPT에 사용자 지정 MCP 커넥터로 추가하세요. 이 에이전트로 인증되므로 API 키처럼 다루세요.",
     "agentWallet": "에이전트 지갑 (Base)",
-    "walletCopied": "지갑 주소가 복사되었습니다",
+    "walletCopied": "주소가 복사되었습니다",
     "keyHidden": "숨겨져 있습니다. 이 키를 보려면 본인임을 확인하세요.",
     "revealKey": "키 표시",
     "revealSignIn": "이 키를 보려면 다시 로그인하세요",
@@ -3004,6 +3141,10 @@
       "defaultText": "{name}님, Riftn에 오신 것을 환영합니다! 👋"
     },
     "workspace": {
+      "status": {
+        "blocked": "차단",
+        "succeeded": "완료"
+      },
       "moderation": "스트림 관리",
       "moderationHelp": "먼저 관리 권한을 활성화하세요. 계정이 이미 스트림 제작자이거나 지정된 관리자여야 합니다. 승인 및 초안 모드는 계속 적용됩니다. 타임아웃은 자동으로 만료됩니다.",
       "streamId": "스트림 게시물 ID",
@@ -3117,6 +3258,7 @@
   },
   "loginModal": {
     "bringLoginOver": "dehub.io에서 Riftn을 사용하셨나요? <bring>로그인 정보 가져오기</bring>",
+    "continueAs": "다음 계정으로 계속",
     "restoreWalletTitle": "지갑을 다시 불러오세요",
     "useAnotherLogin": "다른 로그인 사용",
     "unlockBiometricContinue": "계속하려면 지문이나 얼굴로 지갑을 여세요.",
@@ -3205,6 +3347,18 @@
   },
   "careers": {
     "title": "Riftn 채용",
+    "changePicture": "사진 변경",
+    "employment": "시간",
+    "publishJob": "채용 공고 올리기",
+    "errGeneric": "문제가 발생했습니다. 다시 시도하세요.",
+    "message": "메시지",
+    "sendApplication": "지원서 제출",
+    "showLess": "간단히 표시",
+    "copyLink": "링크 복사",
+    "sendCode": "코드 보내기",
+    "checking": "확인 중...",
+    "next": "다음",
+    "pictureUploading": "업로드 중...",
     "intro": "크리에이터와 커뮤니티를 최우선으로 하는 차세대 소셜 미디어의 일원이 되고 싶은 열정적인 인재를 찾고 있습니다. 모든 직책은 완전 원격 근무이며 유연한 근무 시간을 제공합니다.",
     "open": "채용중",
     "bdmTitle": "비즈니스 개발 매니저",
@@ -3265,7 +3419,7 @@
     "applicationFailed": "제출에 실패했습니다. 다시 시도해 주세요."
   },
   "dao": {
-    "title": "DAO 재무부",
+    "title": "DAO 금고",
     "contribute": "기여하기",
     "contributeIntro": "지갑에서 재무부로 Riftn 토큰을 보내세요. 토큰을 추가할 때마다 풀의 지분이 높아지며, DAO가 지출 방법을 결정할 때 투표 가중치는 지분으로 결정됩니다.",
     "amountLabel": "금액(토큰)",
@@ -3310,6 +3464,8 @@
   },
   "governance": {
     "addMedia": "이미지 또는 비디오 추가",
+    "optionVoters_one": "투표자 {{count}}명",
+    "optionVoters_other": "투표자 {{count}}명",
     "winner": "우승자",
     "optionWinner": "우승: {{option}}",
     "optionNoWinner": "확실한 우승자 없음",
@@ -3413,6 +3569,8 @@
   },
   "comments": {
     "daysAgo_one": "{{count}}일 전",
+    "editPhoto": "사진 수정",
+    "shortsPlaceholder": "하고 싶은 말을 적어 보세요...",
     "daysAgo_other": "{{count}}일 전",
     "attachUploadFailed": "파일을 첨부하지 못했어요. 연결 상태를 확인하고 다시 시도해 주세요.",
     "reportComment": "댓글 신고",
@@ -3621,6 +3779,10 @@
   },
   "toasts": {
     "reactionTip": "좋아요 버튼에 마우스를 올리거나 길게 누르면 더 많은 반응을 남길 수 있어요",
+    "session_expired_please_sign_in_again": "로그아웃되었습니다. 다시 로그인하세요.",
+    "authentication_required": "먼저 로그인하세요",
+    "not_authenticated": "먼저 로그인하세요",
+    "transaction_reverted": "결제가 완료되지 않았습니다.",
     "saved_to_bookmarks": "북마크에 저장됨",
     "new_member_notice_title": "신규 회원에 표시되고 있습니다",
     "new_member_notice_body": "다른 회원은 내가 가입했을 때 볼 수 있으므로 인사할 수 있습니다. 언제든지 끌 수 있습니다.",
@@ -3693,7 +3855,7 @@
     "failed_to_pin_message": "메시지 고정 실패",
     "failed_to_unpin_message": "메시지 고정 해제 실패",
     "failed_to_ban_user": "사용자 차단 실패",
-    "failed_to_submit_try_again": "제출 실패, 다시 시도하세요",
+    "failed_to_submit_try_again": "보내지 못했습니다. 다시 시도하세요.",
     "failed_to_add_member": "멤버 추가 실패",
     "failed_to_load_group_info": "그룹 정보 로드 실패",
     "group_name_is_required": "그룹 이름은 필수입니다",
@@ -3714,7 +3876,7 @@
     "please_log_in_to_follow": "팔로우하려면 로그인하세요",
     "failed_to_follow_user": "사용자 팔로우 실패",
     "please_log_in_to_comment": "댓글을 작성하려면 로그인하세요",
-    "log_in_to_engage": "참여하려면 로그인하세요",
+    "log_in_to_engage": "먼저 로그인하세요",
     "failed_to_vote_please_try_again": "투표 실패. 다시 시도하세요.",
     "failed_to_repost": "리포스트 실패",
     "failed_to_delete_story": "스토리 삭제 실패",
@@ -3842,6 +4004,8 @@
   },
   "staking": {
     "title": "스테이킹",
+    "stakers": "스테이커",
+    "tryAgain": "다시 시도",
     "subtitle": "예치하고 수익 공유, 수수료 할인, 슈퍼파워 등을 잠금 해제하세요.",
     "stakeDhb": "예치",
     "unstakeDhb": "출금",
@@ -3901,6 +4065,13 @@
     "pendingSubmitted": "{{amount}} 토큰이 제출되었습니다. 확인 중입니다. 다시 보내지 마세요."
   },
   "communities": {
+    "catchUp": {
+      "button": "소식 알려줘",
+      "last24h": "지난 24시간"
+    },
+    "club": {
+      "more": "더 보기"
+    },
     "buyBot": {
       "noToken": "그룹 헤더에서 토큰을 연결하면(수정 후 티커) 모든 구매가 이 채팅에 표시됩니다.",
       "enabled": "구매 알림 게시",
@@ -3916,7 +4087,7 @@
       "blockLinks": "링크 차단",
       "repeats": "반복 차단",
       "flood": "도배 방지",
-      "floodMax": "{{count}} 메시지",
+      "floodMax": "메시지 {{count}}개",
       "bannedWord": "이 그룹에서 허용하지 않는 단어가 포함된 메시지입니다.",
       "links": "이 그룹에서는 링크를 사용할 수 없습니다.",
       "repeat": "방금 보낸 메시지입니다. 새로운 내용을 말해 보세요.",
@@ -3959,7 +4130,7 @@
     "chatTab": "채팅",
     "followerInvites": {
       "title": "팔로워 초대",
-      "detail": "최대 50명의 팔로워를 선택할 수 있습니다. 유료 또는 폐쇄된 DM은 무시됩니다. 확인되지 않은 보낸 메시지를 채팅에서 확인하기 전에 다시 시도해 주세요.",
+      "detail": "한 번에 최대 50명. 메시지가 유료이거나 닫힌 사람은 건너뜁니다.",
       "note": "초대에 메모 추가 (선택)",
       "selectAll": "페이지 선택",
       "clear": "지우기",
@@ -4018,6 +4189,7 @@
     "posts": "게시물",
     "chat": {
       "intervalHour": "1시간",
+      "pinnedMessages": "고정된 메시지",
       "imageSize": "이미지는 10MB 미만이어야 합니다",
       "jumpToReply": "답장한 메시지로 이동",
       "photo": "사진",
@@ -4132,7 +4304,7 @@
       "transferConfirmBody": "{{name}} 이 (가) {{community}} 의 소유자가 됩니다. 모든 권한이 있는 관리자로 강등되며, 이 작업은 취소할 수 없습니다.",
       "typeNameToConfirm": "{{name}}을 입력하세요",
       "transferConfirmAction": "소유권 이전",
-      "deleteConfirmTitle": "{{name}}을 삭제하나요?",
+      "deleteConfirmTitle": "{{name}}을(를) 삭제할까요?",
       "deleteConfirmBody": "{{name}}의 모든 회원, 메시지, 이벤트 및 초대 링크가 영구 삭제됩니다. 이 작업은 취소할 수 없습니다.",
       "deleteConfirmAction": "영구 삭제",
       "invites": {
@@ -4255,7 +4427,7 @@
       "connect": "참여하려면 연결하세요",
       "requestToJoin": "가입신청",
       "join": "가입하기",
-      "memberCount": "{{n}} 멤버",
+      "memberCount": "멤버 {{n}}명",
       "approvalNote": "가입하려면 관리자가 요청을 승인해야 합니다."
     },
     "bannedFromCommunity": "이 커뮤니티에서 차단되었습니다",
@@ -4312,7 +4484,34 @@
     "suggestion5": "축구 하이라이트"
   },
   "arcade": {
+    "goLive": {
+      "button": "라이브 시작",
+      "live": "라이브"
+    },
+    "voice": {
+      "signInButton": "로그인",
+      "mutePlayer": "{{name}} 음소거",
+      "unmutePlayer": "{{name}}님 뮤트 해제"
+    },
     "title": "아케이드",
+    "chessNoOne": "아무도 기다리지 않습니다",
+    "studioDiscard": "삭제",
+    "studioPublish": "게시",
+    "studioApply": "변경사항 적용",
+    "studioEditing": "{{name}} 수정",
+    "sort": "정렬",
+    "sortName": "가나다순",
+    "allCreators": "모든 크리에이터",
+    "clearFilters": "필터 지우기",
+    "filters": "필터",
+    "removeFilter": "{{name}} 제거",
+    "priceTokens": "{{amount}} 토큰",
+    "playOnline": "온라인으로 플레이",
+    "genre": "장르",
+    "chessAccept": "수락",
+    "priceFree": "무료",
+    "play": "재생",
+    "wayOnline": "온라인",
     "intro": "Riftn가 만들어 오픈소스로 공개한 게임, 월드, 경험 모음입니다.",
     "seoTitle": "아케이드 | Riftn",
     "seoDescription": "Riftn에서 브라우저로 바로 즐기세요, 시네마틱 3D 체스, 절차적으로 생성되는 슈터, 열대우림 산책, 네온 거리 격투, 걸어 다닐 수 있는 트레이딩 플로어. 설치도 다운로드도 필요 없습니다.",
@@ -4329,8 +4528,14 @@
     "kingsGambitBoardEmpty": "아직 끝난 온라인 대국이 없습니다"
   },
   "stats": {
+    "agents": {
+      "title": "MCP 에이전트",
+      "totalHint": "지금까지 만든 것",
+      "total": "총계"
+    },
     "community": {
       "title": "커뮤니티",
+      "layerMonthly": "월간",
       "members": "멤버",
       "active": "활성",
       "today": "오늘",
@@ -4460,6 +4665,8 @@
     },
     "money": {
       "revenue": "매출",
+      "todayTitle": "오늘",
+      "monthTitle": "이번 달",
       "costs": "비용",
       "net": "순이익",
       "today": "현재까지 UTC",
@@ -4533,6 +4740,9 @@
     }
   },
   "superpowers": {
+    "orbit": {
+      "twelve": "열두 가지 파워"
+    },
     "flareNotified_other": "{{label}}이(가) {{count}}명에게 알렸어요",
     "flareNotified_one": "{{label}}이(가) {{count}}명에게 알렸어요",
     "errors": {
@@ -4663,8 +4873,8 @@
       "totalBudget": "총 예산",
       "reputationNotice": "이 보너스는 신뢰도에 의해 뒷받침됩니다. 게시자는 작업을 직접 지불합니다; 이체 확인 후 지불이 기록됩니다.",
       "payOnApproval": "승인 후 직접 지불",
-      "publish": "보너스 게시",
-      "posted": "보너스 게시",
+      "publish": "바운티 게시",
+      "posted": "바운티가 게시됨",
       "ratingSummary": "{{count}} 개의 현상금 후기에서 {{rating}}/5",
       "newReputation": "리뷰가 없습니다",
       "reviewWorker": "리뷰어를 찾으세요",
@@ -4768,7 +4978,7 @@
     "backToBounty": "바운티로 돌아가기",
     "continue": "계속",
     "posting": "올리는 중…",
-    "postJob": "작업 올리기",
+    "postJob": "채용 공고 올리기",
     "stepOf": "{{step}}단계 / 3",
     "editTitle": "바운티 수정",
     "cancel": "취소",
@@ -4857,6 +5067,11 @@
   },
   "stores": {
     "orderPending": "대기 중",
+    "payWithTokens": "토큰으로 결제",
+    "yourBalance": "내 잔액",
+    "optionPricePlaceholder": "가격",
+    "removeOption": "선택지 삭제",
+    "addOption": "옵션 추가",
     "podToggle": "주문형 인쇄 상품",
     "podHint": "주문형 인쇄 샵의 상품을 연결하세요. 제공업체가 주문마다 인쇄하고 배송하므로 재고가 필요 없습니다.",
     "podUrlLabel": "상품 링크",
@@ -4898,7 +5113,7 @@
     "emptyPriceRange": "이 가격대의 숙소가 없습니다.",
     "emptyNoListings": "숙소를 찾을 수 없습니다.",
     "digital": "디지털",
-    "soldOut": "매진됨",
+    "soldOut": "품절",
     "unknownStore": "알 수 없는 스토어",
     "storeNotFound": "스토어를 찾을 수 없음",
     "goBack": "뒤로",
@@ -4915,7 +5130,7 @@
     "tabPurchases": "구매",
     "selectStore": "스토어 선택",
     "earned": "획득",
-    "since": "{{date}} 부터",
+    "since": "{{date}}부터",
     "edit": "수정",
     "markSold": "판매됨 표시",
     "archive": "보관",
@@ -4950,7 +5165,7 @@
     "availableCount": "{{count}} 이용 가능",
     "buyingUnavailable": "거래가 재개될 때까지 구매할 수 없습니다. 요금이 청구되지 않았습니다.",
     "messageSeller": "판매자에게 메시지 보내기",
-    "soldOutStatus": "매진됨",
+    "soldOutStatus": "품절",
     "transfersPaused": "토큰 전송이 일시 중지되었습니다",
     "noteToSeller": "판매자 메모 (선택 사항)",
     "notePlaceholder": "특별 요청 사항이 있는 경우...",
@@ -5017,6 +5232,12 @@
     "shopAllowanceUsed": "{{allowance}} / {{allowance}} 사용됨. 더 높은 뱃지와 추가 슬롯을 위해 Riftn 토큰을 더 스테이킹하세요."
   },
   "stages": {
+    "radioShow": {
+      "onAir": "온에어",
+      "myMusic": "내 음악",
+      "row": "라디오",
+      "badge": "라디오"
+    },
     "crowdEnergy": {
       "onFire": "불타는 중",
       "buzzing": "북적임",
@@ -5025,6 +5246,9 @@
       "title": "관중 열기"
     },
     "lowerHand": "손 내리기",
+    "deleteSoundBody": "\"{{name}}\"이(가) 사운드보드에서 삭제됩니다.",
+    "stop": "중지",
+    "stopSound": "사운드 중지",
     "raiseHand": "손 들기",
     "show": "표시하기",
     "allStages": "모든 오디오 룸",
@@ -5306,6 +5530,31 @@
   },
   "ads": {
     "seoTitle": "광고 관리자 | Riftn",
+    "responseSend": "피드백 보내기",
+    "responseSent": "피드백을 보냈습니다",
+    "responseView": "전체 보기",
+    "responseWeek": "최근 7일",
+    "thisWeek": "이번 주",
+    "loadFailed": "문제가 발생했습니다. 다시 시도하세요.",
+    "advanced": "고급",
+    "changePicture": "사진 변경",
+    "dailyBudgetWord": "일일 예산",
+    "daysCount_one": "{{count}}일",
+    "daysCount_other": "{{count}} 일",
+    "payAmountTokens": "{{amount}} 토큰 결제",
+    "payWith": "결제 수단",
+    "period": "기간",
+    "range30": "30일",
+    "range7": "7일",
+    "seePost": "게시물 보기",
+    "signInToGo": "계속하려면 로그인하세요",
+    "tokensWord": "토큰",
+    "viewsTile": "조회수",
+    "tabAds": "광고",
+    "paying": "결제 중...",
+    "responseFeed": "피드",
+    "uploading": "업로드 중...",
+    "tabFeedback": "피드백",
     "adsManager": "광고 관리자",
     "newCampaign": "새 캠페인",
     "tabOverview": "개요",
@@ -5509,7 +5758,7 @@
     "mcap": "시가총액",
     "vol24h": "24시간 거래량",
     "status": "상태",
-    "statusGraduating": "졸업",
+    "statusGraduating": "곧 졸업",
     "statusGraduated": "졸업",
     "coinNotFound": "코인을 찾을 수 없습니다.",
     "coinSeoDescription": "Riftn 런치패드에서 $ {{symbol}} 을 (를) 교환하세요.",
@@ -5579,7 +5828,37 @@
     "createFailed": "생성 실패"
   },
   "fractions": {
+    "pulse": {
+      "sales": "판매",
+      "buyers": "구매자",
+      "soldOut": "품절"
+    },
+    "feed": {
+      "loadMore": "더 보기"
+    },
     "seoTitle": "분수 | Riftn",
+    "ownPhotos": "사진",
+    "ownMusic": "음악",
+    "ownHideShort": "숨기기",
+    "ownSelect": "선택",
+    "delPostGone": "게시물 삭제됨",
+    "earnReceived": "수신됨",
+    "earnSales": "판매",
+    "earnNone": "아직 아무것도 없습니다.",
+    "seeAll": "모두 보기",
+    "signIn": "로그인",
+    "createAccount": "계정",
+    "mineCreated": "생성됨",
+    "declineOffer": "거절",
+    "hideOffer": "숨기기",
+    "giftTitle": "프랙션 전송",
+    "giftChange": "변경",
+    "giftNoOne": "아무도 찾을 수 없습니다",
+    "giftFailed": "보내지 못했습니다. 다시 시도하세요.",
+    "declineClaim": "거절",
+    "cancelClaim": "취소",
+    "waitingOnOwner": "상대의 답변 대기 중",
+    "freeBadge": "무료",
     "seoDescription": "Riftn 게시물의 분할 지분을 사고팔 수 있습니다. 민팅된 게시물은 1000개의 온체인 분할입니다, 비디오, 트랙 또는 이미지의 일부를 소유하고 토큰으로 거래하세요.",
     "title": "프랙션",
     "tabBrowse": "찾아보기",
@@ -5631,7 +5910,7 @@
     "fromYou": "나에게서",
     "statusInProgress": "진행 중",
     "statusOverdue": "지연",
-    "howMany": "얼마나 많은",
+    "howMany": "몇 개",
     "availableCount_one": "{{count}} 사용 가능",
     "availableCount_other": "{{count}} 사용 가능",
     "seller": "판매자",
@@ -5734,7 +6013,7 @@
       }
     },
     "avatarTitle": "말하는 초상화",
-    "avatarRequirements": "정사각형 PNG 초상화, 512–2048픽셀, 최대 5MB. 모노 24kHz 16비트 PCM WAV, 5–30초. 마지막 1초 미만 부분은 무음으로 채워집니다.",
+    "presetExtraQuietLoopSceneHint": "조용한 배경에서 반복되는 작은 움직임",
     "avatarPortrait": "초상화 PNG 선택",
     "avatarAudio": "음성 WAV 선택",
     "avatarPermission": "이 초상화를 애니메이션으로 만들고 이 오디오를 사용할 권한이 있습니다.",
@@ -5756,7 +6035,6 @@
     "audioExportWav": "WAV · 24kHz · 모노",
     "extensionNeedsClip": "연장할 소스 클립을 하나 첨부하세요.",
     "extensionSeconds": "+{{seconds}}초 새 영상",
-    "extensionHelp": "약 4초의 새 영상이 추가된 소스 클립을 반환합니다. 출력은 최대 720p, 24fps로 조정됩니다. 연장 부분에는 새 오디오가 생성됩니다.",
     "extensionForward": "소스 클립 뒤에 약 4초 추가",
     "extensionBackward": "소스 클립 앞에 약 4초 추가",
     "expandDescription": "새 이미지 테두리를 생성합니다. 영어 프롬프트는 선택 사항이며, 소스 이미지는 하나입니다.",
@@ -5981,7 +6259,7 @@
     "libraryFavorites": "즐겨찾기",
     "libraryFavoriteAdd": "즐겨찾기에 추가",
     "libraryFavoriteRemove": "즐겨찾기에서 삭제",
-    "libraryEmpty": "저장한 생성물이 여기에 표시됩니다.",
+    "libraryEmpty": "아직 없음",
     "toolRemake": "다시 만들기",
     "toolMaboroshi": "마보로시",
     "toolMaboroshiDesc": "캐릭터와 객체를 교체하고, 초안을 검토한 후 원본 사운드트랙과 함께 내보내기.",
@@ -6391,7 +6669,6 @@
     "copy": "복사",
     "speaker": "스피커",
     "readyToDownload": "다운로드 준비 완료",
-    "noPreviewForFormat": "이 형식은 브라우저에서 미리 볼 수 없습니다. 다운로드하여 3D 도구에서 열거나 다음에 GLB로 생성하여 여기서 미리 보세요.",
     "threeDModel": "3D 모델",
     "aspectGeneration": "{{aspect}} 생성",
     "reconstructedFromImage": "참조 이미지에서 재구성되었습니다.",
@@ -6535,7 +6812,7 @@
     "presetMusicTensionHint": "불안정하고 해결되지 않음",
     "voice": "음성",
     "searchVoices": "음성 검색…",
-    "yourVoice": "당신의 음성",
+    "yourVoice": "내 목소리",
     "voiceDefault": "기본값",
     "designNewVoice": "새로운 음성 디자인",
     "designNewVoiceDetail": "단어로 설명하기",
@@ -6748,7 +7025,7 @@
     "monthly": "월간",
     "annual": "연간",
     "featured": "추천",
-    "bestValue": "최고의 가치",
+    "bestValue": "가장 알뜰한 선택",
     "headlineScale": "성장하는 크리에이티브 팀을 위해 설계됨",
     "equivalence": "= {{videos}} {{videoModel}} 동영상  ·  {{images}} {{imageModel}} 이미지",
     "savings": "월간 요금 대비 ${{amount}} 절약",
@@ -6858,6 +7135,7 @@
   },
   "nftMarket": {
     "actAll": "전체",
+    "tabEarn": "적립",
     "actCollectionOffer": "컬렉션 제안",
     "actListed": "등록됨",
     "actListings": "등록 상품",
@@ -6881,7 +7159,7 @@
     "freshMints": "Riftn 크리에이터의 신상품",
     "makeOffer": "제안하기",
     "offersOpen": "제안 수락 가능",
-    "mintedCount": "{{n}} 발행됨",
+    "mintedCount": "{{n}}개 민팅됨",
     "title": "NFT 마켓",
     "trending": "트렌딩 컬렉션",
     "floor": "최저가",
@@ -6917,7 +7195,7 @@
     "noNftsBody": "NFT로 게시물을 민팅하거나, 체인을 전환하여 보유한 다른 것들을 확인하세요.",
     "listing": "등록 상품",
     "offer": "제안",
-    "noOrders": "오픈 목록이나 제안이 없습니다.",
+    "noOrders": "진행 중인 판매나 제안이 없습니다",
     "collections": "컬렉션",
     "bundleOf": "{{n}} 번들",
     "alertSaved": "경보 모드 활성화. 목록에 올라오면 알려드리겠습니다.",
@@ -6939,7 +7217,7 @@
     "buyNow": "지금 구매하세요",
     "dropsTo": "가격이 {{price}}에서 {{date}}로 하락",
     "inBundle": "{{n}}으로 판매됩니다.",
-    "buy": "구매하십시오",
+    "buy": "구매",
     "listForSale": "판매 목록",
     "priceAlert": "가격 경보",
     "signInToTrade": "지갑으로 로그인하여 구매, 판매 또는 제안을 하세요.",
@@ -6966,7 +7244,7 @@
     "days": "{{n}} 일",
     "dehubFee": "Riftn 수수료 ({{pct}}%)",
     "creatorRoyalty": "작가 로열티",
-    "youGet": "당신이 받음",
+    "youGet": "받는 금액",
     "holderGets": "보유자가 받음",
     "offerNote": "당신의 {{symbol}} 은(는) 보유자가 수락할 때까지 지갑에 남아있습니다. 언제든지 취소 가능합니다.",
     "dhbPausedNote": "이전 DHB로 가격이 매겨져 있는데, DHB는 지금 전송할 수 없어 아무도 구매할 수 없습니다. 취소하고 {{coin}}(으)로 다시 등록하세요.",
@@ -6983,6 +7261,9 @@
     "signInToTradeCta": "거래를 위해 로그인하세요"
   },
   "usernames": {
+    "swap": {
+      "decline": "거절"
+    },
     "seoTitle": "사용자 이름 마켓플레이스 | Riftn",
     "seoDescription": "토큰으로 Riftn 사용자 이름을 사고 팔 수 있습니다. 판매할 숏 핸들, 숫자 핸들, 오리지널 핸들을 검색하거나 나만의 핸들을 나열하세요. 결제가 완료되는 순간 온체인 방식으로 이체가 이루어집니다.",
     "title": "사용자 이름",
@@ -7172,7 +7453,58 @@
     "shareTitle": "@{{handle}}는 Riftn에서 판매 중입니다"
   },
   "stories": {
+    "captionStyles": {
+      "script": "스크립트",
+      "minimal": "미니멀",
+      "poster": "포스터"
+    },
+    "backdrops": {
+      "black": "검정"
+    },
+    "looks": {
+      "vivid": "선명하게",
+      "fade": "페이드",
+      "noir": "누아르"
+    },
+    "activity": {
+      "replay": "리플레이"
+    },
+    "do": {
+      "gift": "선물 보내기",
+      "commented": "댓글 게시됨"
+    },
+    "play": {
+      "joinLive": "라이브 참여",
+      "hidePost": "게시물 숨기기",
+      "liveNow": "라이브 진행 중",
+      "blockCreator": "크리에이터 차단",
+      "live": "라이브"
+    },
     "create": "만들기",
+    "flip": "카메라 뒤집기",
+    "followersOnly": "팔로워",
+    "song": "노래",
+    "unmute": "소리 켜기",
+    "posting": "올리는 중…",
+    "like": "좋아요",
+    "viewProfile": "프로필 보기",
+    "replies": "답글",
+    "effects": "효과",
+    "backdrop": "배경",
+    "stickers": "스티커",
+    "signInToComment": "댓글을 작성하려면 로그인하세요",
+    "unfollow": "팔로우 해제",
+    "unfollowedToast": "언팔로우됨",
+    "changeCover": "커버 사진 변경",
+    "translate": "번역",
+    "alreadyYourLanguage": "이미 내 언어로 되어 있습니다",
+    "agoLabel": "{{time}} 전",
+    "upNext": "다음 순서",
+    "text": "텍스트",
+    "highlightName": "이름",
+    "trim": "자르기",
+    "remix": "리믹스",
+    "start": "시작",
     "goLive": "라이브 시작",
     "addStory": "스토리 추가",
     "uploading": "업로드 중...",
@@ -7186,9 +7518,9 @@
     "deleteStory": "스토리 삭제",
     "linkCopied": "링크가 클립보드에 복사되었습니다",
     "follow": "팔로우",
-    "likesCount_other": "{{value}} 좋아요",
-    "commentsCount_one": "{{count}} 댓글",
-    "commentsCount_other": "{{count}} 댓글",
+    "likesCount_other": "좋아요 {{value}}개",
+    "commentsCount_one": "댓글 {{count}}개",
+    "commentsCount_other": "댓글 {{count}}개",
     "noCommentsYet": "아직 댓글이 없습니다.",
     "addComment": "댓글 추가...",
     "delete": "삭제",
@@ -7294,7 +7626,7 @@
     "joined": "{{name}} 님이 합류했습니다",
     "goalReached": "목표에 도달했습니다!",
     "followersUnit": "팔로워",
-    "topSupporters": "최고의 서포터",
+    "topSupporters": "상위 서포터",
     "tipped": "{{name}} 님이 선물을 보냈습니다",
     "chatPreview": "채팅 메시지가 여기에 표시됩니다",
     "wheelLanded": "{{name}}님이 돌렸어요: {{result}}",
@@ -7314,7 +7646,7 @@
       "failed": "당신의 투표가 반영되지 않았습니다. 다시 시도해 주세요.",
       "voted_one": "당신이 투표했습니다 · {{count}} 투표",
       "voted_other": "당신이 투표했습니다 · {{count}} 투표들",
-      "votes_one": "{{count}} 투표",
+      "votes_one": "{{count}}표",
       "votes_other": "{{count}} 투표들",
       "howToVote_one": "채팅에서 {{command}}와 숫자를 입력하여 투표하세요 · {{count}} 투표",
       "howToVote_other": "채팅에서 {{command}}와 숫자를 입력하여 투표하세요 · {{count}} 투표들"
@@ -7332,7 +7664,7 @@
     "madeModerator": "이제 운영자가 되었습니다.",
     "failed": "실패했습니다. 다시 시도하세요.",
     "youAreBanned": "이 크리에이터의 스트림에서는 채팅할 수 없습니다.",
-    "youAreTimedOut": "시간이 얼마 남지 않았습니다"
+    "youAreTimedOut": "잠시 채팅이 제한되었습니다"
   },
   "studioDeck": {
     "background": {
@@ -7383,7 +7715,7 @@
       "failed": "위젯 표시 위치를 변경할 수 없습니다. 다시 시도하세요."
     },
     "sources": {
-      "title": "소스",
+      "title": "출처",
       "addImage": "이미지 또는 로고",
       "addCamera": "두 번째 카메라",
       "addClip": "동영상 클립",
@@ -7422,6 +7754,10 @@
       }
     },
     "audio": {
+      "modes": {
+        "music": "음악",
+        "gaming": "게임"
+      },
       "title": "오디오 믹서",
       "unavailable": "이 브라우저는 오디오를 믹싱할 수 없어 마이크 소리가 그대로 송출됩니다.",
       "mute": "뮤트",
@@ -7446,6 +7782,10 @@
     }
   },
   "liveStudio": {
+    "groups": {
+      "stream": "라이브 시작",
+      "chat": "채팅"
+    },
     "destinations": {
       "title": "멀티스트림 대상",
       "add": "대상 추가",
@@ -7498,7 +7838,7 @@
     },
     "points": {
       "title": "충성 시청자",
-      "intro": "시청자는 1분마다 포인트를 적립하고 100 토큰을 선물할 때마다 포인트를 적립합니다. 채팅과 반응은 수익이 없으므로 포인트를 적립할 수 없습니다.",
+      "intro": "시청자는 1분 시청마다 1포인트, 100토큰 선물마다 1포인트를 받습니다.",
       "empty": "아직 포인트가 없습니다"
     },
     "controls": {
@@ -7529,8 +7869,8 @@
       "closeFailed": "투표가 종료되지 않았습니다. 다시 시도해 주세요.",
       "live": "투표 중 · {{time}} 남음",
       "ended": "투표 마감됨",
-      "votes_one": "{{count}} 투표",
-      "votes_other": "{{count}} 표",
+      "votes_one": "{{count}}표",
+      "votes_other": "{{count}}표",
       "replaceHint": "새 설문조사를 시작하면 열려 있는 설문조사가 닫힙니다.",
       "sample": {
         "a": "새로운 기능",
@@ -7610,7 +7950,7 @@
       "share_alert": "알림 공유",
       "join_alert": "알림 참여하기",
       "goal_bar": "목표 표시줄",
-      "top_supporters": "최고의 서포터",
+      "top_supporters": "상위 서포터",
       "viewer_count": "시청자 수",
       "text": "텍스트",
       "frame": "프레임",
@@ -7814,8 +8154,8 @@
     "buy": "구매",
     "buyNow": "지금 구매하기",
     "lastOne": "마지막",
-    "stockLeft_one": "{{count}} 남음",
-    "stockLeft_other": "{{count}} 남음",
+    "stockLeft_one": "{{count}}개 남음",
+    "stockLeft_other": "{{count}}개 남음",
     "onAir": "온에어",
     "air": "방송",
     "putOnAir": "방송 출연",
@@ -7847,6 +8187,7 @@
     "addSomethingHint": "스토어에서 무언가를 추가하면 시청자가 스트림을 떠나지 않고 구매할 수 있습니다.",
     "progress": {
       "title": "스트리머 레벨",
+      "bestStreak_other": "최고 연속 {{count}}주",
       "level": "레벨 {{level}}",
       "xp": "{{xp}} XP",
       "toNext": "{{level}} 레벨 달성을 위한 {{minutes}}분 추가 자격 시간",
@@ -7989,7 +8330,6 @@
     "publishing": "분산 데이터베이스에 게시 중...",
     "youAreGoingLive": "라이브 중입니다",
     "streamIsReady": "라이브 스트림이 준비되었습니다",
-    "web3AuthSlow": "Web3Auth 서비스가 현재 느리거나 시간 초과되고 있습니다. 인터넷을 확인하거나 새로고침을 시도하세요.",
     "signingFailed": "블록체인 서명에 실패했습니다. 지갑을 확인하거나 페이지를 새로고침하세요.",
     "createStreamFailed": "스트림 생성 실패",
     "copied": "클립보드에 복사됨",
@@ -8011,6 +8351,16 @@
   },
   "events": {
     "coverUploadFailed": "사진을 업로드하지 못했어요. 다른 사진을 시도하거나 삭제하세요.",
+    "today": "오늘",
+    "transactionHash": "트랜잭션 해시",
+    "yesterday": "어제",
+    "tomorrow": "내일",
+    "remindMe": "알려주기",
+    "days": "일",
+    "hours": "시간",
+    "now": "현재",
+    "listen": "듣기",
+    "minutes": "최소",
     "removeCover": "사진 삭제",
     "changeCover": "사진 변경",
     "seoTitle": "이벤트: Riftn의 밋업 및 커뮤니티 이벤트",
@@ -8107,8 +8457,9 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: 프리미엄 멤버십",
+    "crownLabel": "왕관",
     "connectWalletToSubscribe": "지갑을 연결하여 구독하기",
-    "bestValue": "최고의 가치",
+    "bestValue": "가장 알뜰한 선택",
     "openApp": "앱 열기 →",
     "heroLineOne": "더 적은 노이즈.",
     "heroLineTwo": "더 많은 당신.",
@@ -8229,7 +8580,7 @@
     "submitting": "제출 중...",
     "submitApplication": "지원 제출",
     "nameEmailRequired": "이름과 이메일은 필수입니다",
-    "submitFailed": "제출 실패. 다시 시도하세요.",
+    "submitFailed": "보내지 못했습니다. 다시 시도하세요.",
     "ambassadorTitle": "브랜드 앰배서더",
     "ambassadorAbout": "Riftn 브랜드 앰배서더로서 여러분은 커뮤니티에서 플랫폼의 얼굴이자 목소리입니다. 여러분의 임무는 소셜 미디어, IRL 밋업, 게임 이벤트, 대학 캠퍼스 등 여러분이 접촉하는 모든 채널에 Riftn에 대해 널리 알리는 것입니다. 이는 수수료 기반이 아닌 유료 월급 역할입니다. 플랫폼과 함께 성장하면서 일관된 수입을 올릴 수 있습니다."
   },
@@ -8403,7 +8754,7 @@
     "promptPlaceholder": "샷을 설명하세요, 피사체, 분위기…",
     "uploadImage": "이미지 업로드",
     "uploadVideo": "비디오 업로드",
-    "pasteUrl": "URL 붙여넣기",
+    "pasteUrl": "링크 붙여넣기",
     "invalidUrl": "유효한 https URL이 아닙니다.",
     "dropOrUpload": "이미지를 드롭하거나 클릭하여 업로드",
     "dropOrUploadVideo": "비디오를 드롭하거나 클릭하여 업로드",
@@ -8520,6 +8871,7 @@
   },
   "videoPlayer": {
     "volume": "음량",
+    "fullScreen": "전체 화면",
     "seek": "탐색",
     "play": "재생",
     "pause": "일시 중지",
@@ -8612,6 +8964,13 @@
     "image": "이미지 보냄"
   },
   "follow": {
+    "followAll": {
+      "notNow": "나중에",
+      "cancel": "취소",
+      "background": "백그라운드에서 계속 진행",
+      "failed": "시작할 수 없습니다. 1분 후에 다시 시도하세요.",
+      "doneTitle": "완료"
+    },
     "followers": "팔로워",
     "following": "팔로잉",
     "follow": "팔로우",
@@ -8671,6 +9030,7 @@
   },
   "reactionInfo": {
     "title": "반응",
+    "unlike": "좋아요 취소",
     "seeWhoReacted": "반응한 사람 보기",
     "privateTitle": "반응은 비공개입니다",
     "empty": "아직 반응 없음",
@@ -8703,6 +9063,7 @@
   },
   "audioPost": {
     "popOut": "팝아웃",
+    "playAll": "모두 재생",
     "closeCornerPlayer": "코너 플레이어 닫기",
     "cornerPlayer": "오디오 포스트 재생",
     "stopAndClose": "플레이어 정지 및 종료",
@@ -8746,7 +9107,7 @@
     "statusDownloadingPercent": "다운로드 중 {{percent}}%",
     "statusQueued": "대기열에 있음",
     "detailFailed": "해당 비디오를 가져올 수 없습니다.",
-    "detailRateLimited": "{{source}}이(가) 속도를 제한하고 있습니다. 이것은 자동으로 다시 실행됩니다 — 다시 붙여넣을 필요가 없습니다.",
+    "detailRateLimited": "{{source}}이(가) 바쁩니다. 자동으로 다시 시도합니다.",
     "detailDuplicate": "그 비디오는 이미 당신의 프로필에 있었습니다.",
     "detailWaiting": "차례를 기다리는 중입니다.",
     "toastQueued": "대기 중 — 완료되면 당신의 프로필에 게시됩니다.",
@@ -8868,6 +9229,19 @@
   },
   "calls": {
     "reconnecting": "다시 연결하는 중...",
+    "modMute": "{{name}} 음소거",
+    "modUnmute": "{{name}}님 뮤트 해제",
+    "background": "배경",
+    "backgroundPhoto": "내 사진",
+    "effects": "효과",
+    "filterCrown": "왕관",
+    "subtitles": "자막",
+    "sharingYourScreen": "화면을 공유 중입니다",
+    "screenShare": "화면 공유",
+    "roomFullScreen": "전체 화면",
+    "stopSharing": "중지",
+    "unpin": "고정 해제",
+    "roomChat": "채팅",
     "ringing": "신호가 가는 중...",
     "voiceCall": "Riftn 음성 통화",
     "videoCall": "Riftn 영상 통화",
@@ -8885,7 +9259,7 @@
     "camera": "카메라",
     "cameraOff": "카메라 끔",
     "flip": "카메라 뒤집기",
-    "end": "끊기",
+    "end": "전화 끊기",
     "minimize": "최소화",
     "expand": "확대",
     "tapToEnableAudio": "탭하여 오디오 활성화",
@@ -8964,7 +9338,7 @@
       "xp": "XP",
       "hours": "요건을 충족하는 시간",
       "streams": "요건을 충족하는 스트림",
-      "longest": "가장 긴 스트림",
+      "longest": "가장 긴 방송",
       "streak": "최고의 연승"
     },
     "hoursShort": "{{hours}} 시간",
@@ -8972,10 +9346,13 @@
   },
   "liveGift": {
     "notEnoughToken": "이 선물을 보내기에 {{symbol}}이(가) 부족합니다",
+    "voiceNote": "내 목소리",
+    "voiceStop": "중지",
     "plays": "스트림에서 {{tier}} 재생",
     "you": "당신",
     "tier": {
       "heart": "하트",
+      "posy": "나비",
       "chocolate": "초콜릿 상자",
       "bouquet": "꽃다발",
       "crown": "왕관",
@@ -8994,7 +9371,6 @@
       "magicRing": "반지가 가운데에 착지하여 반짝임으로 울려 퍼집니다.",
       "spartans": "방패 벽이 스트림을 가로질러 행진합니다.",
       "party": "색종이가 날리고 디스코 볼이 떨어집니다.",
-      "gold10": "화면이 황금색으로 변하고 10초 동안 동전이 쏟아집니다.",
       "ultimate": "모든 축하가 한 번에 — 황금색, 색종이, 동전, 트로피."
     },
     "ttsLabel": "큰 소리로 말하기",
@@ -9300,7 +9676,7 @@
     "allPositions": "모든 포지션",
     "myPositions": "내 포지션",
     "verifying": "온체인 포지션 확인 중…",
-    "noMyPositions": "첫 주문 후 여기에 포지션이 표시됩니다.",
+    "noMyPositions": "아직 없음",
     "noPositions": "아직 {{chain}}에 확인된 포지션이 없습니다.",
     "position": "포지션",
     "priceRange": "가격 범위 · USD",
@@ -9331,7 +9707,7 @@
       "submit": "스마트 지갑 포지션 생성 중…",
       "swap": "스마트 지갑 교환 및 포지션 생성..."
     },
-    "payWith": "결제수단:",
+    "payWith": "결제 수단",
     "spendUsd": "지출 (USD)",
     "noBaseFunds": "베이스에 ETH, USDC 또는 USDT 없음",
     "reviewSwap": "먼저 기지에서 {{amountIn}} {{symbol}} 을 (를) {{usdc}} USDC (으) 로 바꿉니다. 사용하지 않은 {{symbol}} 이 (가) 동일한 거래에서 반환됩니다.",
@@ -9454,7 +9830,6 @@
       "diffusion": "확산",
       "saving": "프레임 준비 중…",
       "useFrame": "렌더링된 프레임을 샷 참조로 사용",
-      "frameHint": "320 × 180 PNG를 만들어 이 샷의 참조에 추가합니다. 생성하기 전에 참조 한도와 모델 견적을 검토하세요.",
       "frameName": "장면 스테이지 프레임"
     },
     "film": {
@@ -9526,7 +9901,6 @@
       "rangeHint": "각 파일에는 2.2초 Riftn 엔딩이 추가됩니다.",
       "exportingClips": "{{total}} 의 {{current}} 클립 내보내기",
       "archiveTooLarge": "다운로드가 512MiB를 초과합니다. 더 적은 수의 클립을 내보내거나 더 낮은 해상도를 선택하세요.",
-      "gifHint": "소리 없이 애니메이션을 반복합니다. 최대 60초, 640픽셀 및 15fps. 로고 엔딩이 포함되어 있습니다.",
       "gifTooLong": "타임라인을 60초 이하로 트리밍하거나 MP4 또는 WebM을 선택합니다.",
       "title": "다운로드",
       "stillDescription": "현재 프레임을 이미지로 저장합니다.",
@@ -9841,7 +10215,7 @@
         "subtitle": "최대 50% 할인 · 이번 주말만"
       },
       "quote": {
-        "title": "명언 카드",
+        "title": "인용 카드",
         "body": "단순하게, 하지만 의미 있게.",
         "author": "돈 드레이퍼"
       },
@@ -9929,7 +10303,7 @@
       "allPptx": "한 프레젠테이션에서 모든 {{count}} 페이지",
       "applyDuration": "기간 적용",
       "batchDuration": "선택한 페이지의 지속 시간 설정",
-      "batchNameHint": "각 페이지의 가장 큰 보이는 제목의 첫 번째 줄을 사용하십시오. 기존 페이지 이름은 변경하지 않는 한 그대로 유지됩니다.",
+      "batchNameHint": "각 페이지의 이름을 가장 큰 제목으로 정합니다.",
       "batchNames": "페이지 이름 생성",
       "choosePages": "페이지 선택",
       "copyLayersToPages": "페이지에 복사",
@@ -10219,7 +10593,7 @@
         "saveHint": "시청자에게 이것을 저장할 이유를 제공하십시오.",
         "tipHint": "유용한 세부 정보를 추가하세요.",
         "pickHint": "이 픽이 그 자리를 차지할 자격이 있는 이유를 말해보세요.",
-        "mythHint": "도전하고 싶은 신념을 적는다.",
+        "mythHint": "반박하고 싶은 믿음을 적으세요.",
         "productHint": "마음에 드는 이유 한 가지를 강조하세요.",
         "announcementHint": "이름, 날짜 또는 세부 정보를 추가합니다.",
         "turnHint": "상황이 변한 순간을 보여주세요.",
@@ -10244,7 +10618,7 @@
       "paused": "실시간 편집 일시 중지",
       "retryRecovery": "복구 다시 시도",
       "personalCopy": "개인 사본 저장",
-      "privateHint": "참여만으로 편집 내용이 업로드되지는 않습니다. 실시간 공유는 새 비공개 소스를 업로드하며, 저장은 영구 버전을 만듭니다."
+      "privateHint": "클라우드에 저장하면 계속 보관됩니다."
     },
     "assembly": {
       "matchConsent": "클립과 사진을 내 질문과 일치시킵니다",
@@ -10344,7 +10718,6 @@
       "tokenCopied": "플레이스홀더 복사됨",
       "tokenCurrency": "통화",
       "tokenDecimals": "소수점 이하 자리",
-      "tokenHint": "템플릿 텍스트 또는 QR 콘텐츠에 자리 표시자를 붙여넣고 해당 레이어에 대해 텍스트에 자리 표시자 사용을 선택합니다. 서식을 지정하면 스프레드시트 값이 변경되지 않습니다. 숫자 형식에는 일반 숫자가 필요합니다. 25개 형식은 퍼센트 모드에서 25% 입니다.",
       "tokenLocale": "NUMBER개의 지역",
       "trimToken": "포맷하기 전에 공백 다듬기"
     },
@@ -10380,7 +10753,6 @@
       "compact": "컴팩트 넘버",
       "currency": "통화",
       "dataOrder": "카테고리 순서",
-      "dateAxisHint": "첫 번째 데이터 열에 ISO 날짜 (2026-01-31) 또는 UTC 타임스탬프 (2026-01-31T 14:30 Z) 를 사용하십시오. 포지션은 간격을 포함하여 경과 시간을 반영합니다. 날짜와 시간 레이블은 모든 기기에서 UTC를 사용합니다. 경계는 모든 데이터를 표시하면서 척도를 확장합니다.",
       "dateFormat": "날짜 레이블 형식",
       "dateLocale": "현지 날짜",
       "decimals": "소수점 이하 자리",
@@ -10453,7 +10825,6 @@
       "progressTrack": "남은 트랙",
       "raceAnimate": "그래픽의 타임라인 기간에 걸쳐 애니메이션을 적용합니다.",
       "raceExample": "드래프트를 순위 예시로 바꾸기",
-      "raceHint": "첫 번째 열에 카테고리가 있는 다중 시리즈 데이터를 사용하십시오. 다음 2 ~ 6개의 열은 연속된 프레임입니다. 그 이름은 프레임 캡션으로 나타납니다. 값은 음수가 아니어야 합니다. 카테고리는 순위가 바뀌어도 색상이 유지됩니다. 재생은 그래픽의 타임라인 지속 시간에 걸쳐 이루어집니다.",
       "racePosterHint": "스틸 프레임은 SVG 및 초안 미리보기를 제어합니다. 애니메이션을 끄면 타임라인에서도 해당 프레임을 고정할 수 있습니다. 애니메이션 래스터 및 비디오 내보내기는 재생 헤드 시간을 사용합니다. 모든 프레임은 고정된 최대 스케일을 공유합니다.",
       "raceSettings": "순위 애니메이션",
       "radarRings": "레이더 그리드 링",
@@ -10502,7 +10873,7 @@
       "transposeHint": "최대 6개의 범주가 시리즈가 됩니다. 기존 시리즈는 범주가 되고, 팔레트 순서는 변경되지 않습니다.",
       "transposeScatter": "범주 차트로 전환하여 데이터를 전치합니다.",
       "treemapExample": "예제 계층 구조로 드래프트 대체",
-      "treemapHint": "유니크한 리프 경로(예: Europe / France, Europe / Germany)를 사용합니다. 최대 6단계가 지원되며, 값은 비음수가 되어야 하며 최소 한 개의 양수 값이 있어야 합니다. 0값은 숨깁니다. 경로는 그룹과 리프 모두 될 수 없습니다. 첫 번째 시리즈가 값을 제공하며, 다른 소스 시리즈는 유지됩니다.",
+      "treemapHint": "유럽 / 프랑스처럼 경로를 쓰세요. 최대 6단계까지 됩니다.",
       "trimCategory": "leading 및 trailing 공백 무시",
       "typeDraftHint": "유형 변경은 드래프트 데이터를 유지합니다. 그래픽을 업데이트하거나 삽입할 준비가 되면 업데이트하세요.",
       "unavailableFilterSeries": "사용 불가능한 시리즈: {{name}}",
@@ -10724,7 +11095,7 @@
       "numberHint": "전체 문서에 편집 가능한 페이지 번호를 추가합니다. 페이지가 추가, 복제, 삭제 또는 재정렬되면 숫자가 업데이트됩니다. 잠긴 번호는 변경되지 않습니다.",
       "numberPreview": "페이지 번호 미리보기",
       "numberStyle": "숫자 스타일",
-      "numbersApplied": "페이지 번호 적용",
+      "numbersApplied": "페이지 번호를 적용했습니다",
       "numbersRemoved": "해제된 페이지 번호 제거",
       "position": "위치",
       "prefix": "접두사",
@@ -10991,8 +11362,8 @@
       "unavailable": "사진을 변경할 수 없습니다. 잠긴 배경과 디자인 레이어 제한을 확인하세요."
     },
     "photoLooks": {
-      "applied": "저장된 외관 적용",
-      "apply": "저장된 외관 적용",
+      "applied": "저장된 스타일을 적용했습니다",
+      "apply": "저장된 스타일 적용",
       "applyImportedStyle": "수입된 외관 적용",
       "batchHint": "{{count}} 선택된 사진과 비디오에 한 번에 적용합니다.",
       "exportStyle": "현재 외관 내보내기",
@@ -11069,7 +11440,7 @@
       "timerMinutes": "분",
       "title": "현재 페이지",
       "undoMark": "실행 취소 표시",
-      "upNext": "다음 위로",
+      "upNext": "다음 순서",
       "usePageTiming": "페이지 지속 시간 사용",
       "whiteScreen": "흰색 화면",
       "whiteScreenShortcut": "흰색 화면 (W)"
@@ -11146,7 +11517,7 @@
       "allPage": "페이지에서 모든 것을 선택",
       "boundHint": "회전된 선택 영역의 크기에서 측정됩니다. 크기는 비율을 유지하고 위치는 페이지의 상단 왼쪽 코너에서 시작합니다.",
       "clear": "선택 삭제",
-      "count": "{{count}} 선택됨",
+      "count": "{{count}}개 선택됨",
       "mixedStyles": "선택된 레이어에 스타일이 혼합되어 있습니다.",
       "precise": "정확한 크기 및 위치",
       "readBounds": "현재 측정값 읽기",
@@ -11156,7 +11527,6 @@
     "selectionShadows": {
       "apply": "그림자 적용",
       "colour": "그림자 색상",
-      "hint": "선택된 전경 아트웍에 한 번의 편집으로 적용됩니다. 블러 및 오프셋은 편집기의 1080p 기준 스케일을 사용합니다.",
       "mixed": "선택된 레이어의 그림자가 다릅니다.",
       "remove": "선택된 그림자 제거",
       "title": "선택된 그림자 ({{count}})"
@@ -11428,8 +11798,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "원하는 3D 오브젝트를 설명하세요",
-      "queued": "3D 오브젝트를 만드는 중입니다. 생성물 탭에 표시됩니다.",
-      "note": "3D 오브젝트는 배경이 투명한 짧은 회전 클립으로 미디어에 추가됩니다."
+      "queued": "3D 오브젝트를 만드는 중입니다. 생성물 탭에 표시됩니다."
     },
     "voiceClone": {
       "pickerLabel": "내 목소리 복제",
@@ -11488,7 +11857,8 @@
     "evening": "저녁"
   },
   "affiliate": {
-    "loadFailed": "제휴 통계를 불러오지 못했습니다"
+    "loadFailed": "제휴 통계를 불러오지 못했습니다",
+    "headline": "초대한 사람에게서 {{l1}}%, 그들이 초대한 사람에게서 {{l2}}%를 받습니다."
   },
   "affiliateLanding": {
     "title": "초대 페이지 맞춤 설정",
@@ -11586,6 +11956,8 @@
   },
   "glossary": {
     "fractionsDesc": "Riftn에서 민팅된 게시물은 1,000개의 분할로 나뉜 NFT가 되며, 크리에이터는 1,000개 전부를 가진 상태로 시작합니다 — 콘텐츠에 대한 100% 소유권입니다. 민팅은 선택 사항이며 게시할 때 또는 나중에 할 수 있습니다.",
+    "thumbsUp": "좋아요",
+    "thumbsDown": "싫어요",
     "ownershipBarDesc": "게시물 정보 페이지의 진행 막대로, 1,000개의 분할 중 크리에이터가 아직 보유한 수와 배포되거나 판매된 수를 보여줍니다.",
     "tokenIdDesc": "게시물이 블록체인에서 NFT로 민팅될 때 부여되는 고유한 온체인 식별자입니다. 민팅은 선택 사항이므로, 아직 민팅되지 않은 게시물에는 Token ID가 없습니다.",
     "tokenIdInfoDesc": "게시물이 NFT로 민팅되면 부여되는 고유한 온체인 식별자입니다. 민팅된 게시물의 게시물 정보 페이지 상단에 표시됩니다.",
@@ -11671,7 +12043,7 @@
     "holdersDesc": "포스트의 일부를 소유한 지갑 주소 목록입니다. 각 보유자의 잔액 및 소유 비율이 포함된 게시물 정보 페이지에 표시됩니다.",
     "ownershipBar": "소유권 표시줄",
     "listFractions": "목록 분수",
-    "fractionMarketplace": "분양 마켓플레이스",
+    "fractionMarketplace": "프랙션 마켓",
     "fractionMarketplaceDesc": "컨텐츠 소유권 거래를 위한 거래를 위한 Post Info 페이지의 마켓플레이스 탭. 분할 소유자들이 자신의 분할을 판매하기 위해 목록화하고 구매자들이 제안을 제출할 수 있는 곳입니다.",
     "makeOffer": "제안하기",
     "makeOfferDesc": "원하는 가격으로 게시물의 일부에 대한 구매 제안을 제출하세요. 분수 소유자는 제안을 수락하거나 거절할 수 있습니다.",
@@ -11773,6 +12145,15 @@
     "step3": "팀이 대상 체인에서 토큰을 보내 드리며, 보통 영업일 기준 1-5일이 걸립니다."
   },
   "builder": {
+    "example": {
+      "films": {
+        "prompt": "내가 좋아하는 영화에 대한 퀴즈"
+      }
+    },
+    "category": {
+      "games": "게임",
+      "money": "머니"
+    },
     "manage": {
       "open": "관리",
       "address": "앱 주소",
@@ -11799,6 +12180,10 @@
       "restored": "복원된 버전 {{version}}"
     },
     "modelLabel": "모델",
+    "build": "빌드",
+    "yourApps": "내 앱",
+    "fullScreen": "전체 화면",
+    "done": "완료했습니다.",
     "creditsLeft": "크레딧 {{amount}}",
     "perPrompt": "프롬프트당 약 {{price}}",
     "pricingNote": "각 프롬프트는 모델 비용에 30%를 더한 금액이 크레딧에서 결제됩니다. 실행되는 동안 프롬프트의 최대 비용이 보류되며, 사용되지 않은 부분은 반환됩니다.",
@@ -11823,13 +12208,16 @@
     "claudeFaqAccount": "아니요. 공개 콘텐츠 읽기는 계정 없이도 작동합니다. 게시, 팁 또는 Riftn 토큰 보유에는 Riftn 계정만 필요합니다."
   },
   "badgeLadder": {
-    "intro": "각 등급은 달러로 고정된 금액이 듭니다. 옆에 있는 토큰 수는 $0.001 기준 가격으로 해당 금액이 얼마인지 나타냅니다. 앱은 실시간 가격에 맞춰 조정된 해당 금액을 요청하며, 그 이상은 요구하지 않으므로 가격 하락이 기준을 높이거나 이미 획득한 등급을 되돌릴 수 없습니다."
+    
   },
   "postingAllowance": {
     
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "이 게시물은 프로필과 팔로잉에 게시되지만 홈 피드에는 표시되지 않습니다. 더 높은 배지를 얻고 더 많은 일일 홈 피드 도달 범위를 확보하려면 Riftn 토큰을 더 많이 보유하세요.",
+    "descriptionOptional": "설명 (선택 사항)",
+    "linkAddress": "링크 붙여넣기",
+    "whatsHappening": "무슨 일이 있나요?",
     "cut": "자르기",
     "copy": "복사",
     "paste": "붙여넣기",
@@ -12561,7 +12949,23 @@
     "skippedOtherToast": "건너뛴 {{platforms}}: 이 게시물을 가져갈 수 없습니다."
   },
   "dm": {
+    "openTimer": {
+      "secs": "{{n}}초",
+      "oneMin": "1분",
+      "replaying": "리플레이",
+      "left": "{{n}}초"
+    },
+    "opened": {
+      "camera": "카메라",
+      "takePhoto": "사진 촬영"
+    },
+    "playOnce": {
+      "voice": "음성 메모"
+    },
     "shareGroups": "그룹",
+    "trayVoice": "음성 메모",
+    "attachFileOrAudio": "파일 또는 오디오",
+    "conversation": "대화",
     "sendMessage": "메시지 보내기",
     "photo": "사진",
     "shareKindChannel": "채널",
@@ -12632,6 +13036,7 @@
     },
     "host": {
       "close": "앱 닫기",
+      "notFound": "앱을 찾을 수 없습니다",
       "backToStore": "앱으로 돌아가기",
       "badUrl": "해당 주소는 미니 앱으로 열 수 없습니다. https://로 시작하거나 개발자 모드에서 로컬 호스트 주소여야 합니다.",
       "readyTimeout": "이 앱은 dehub.ready () 를 호출하지 않았기 때문에 8초 후에 시작 화면이 숨겨졌습니다."
@@ -12660,6 +13065,11 @@
       "rising": "새롭게 떠오르는"
     },
     "dev": {
+      "cloud": {
+        "hide": "숨기기",
+        "save": "저장",
+        "errors": "최근 오류"
+      },
       "title": "미니 앱 만들기",
       "seoTitle": "Riftn 미니 앱 만들기",
       "seoDescription": "Riftn용 미니 앱 빌드: 하나의 스크립트 태그, Riftn로 로그인, 피드에 공유. 매니페스트를 확인하고 실제 호스트에서 앱을 미리 확인하세요.",
@@ -12771,7 +13181,7 @@
     "pay": {
       "title": "{{name}}로 지불?",
       "body": "토큰은 바로 앱의 지갑으로 직행합니다. {{wallet}}. 결제는 취소할 수 없습니다.",
-      "confirm": "지불 {{amount}} 토큰",
+      "confirm": "{{amount}} 토큰 결제",
       "sending": "지불 중…",
       "sent": "지불된 {{amount}} 토큰을 {{name}}로 이체했습니다.",
       "noOwner": "이 앱은 아직 인증된 지갑으로 결제를 할 수 없습니다.",
@@ -12899,6 +13309,17 @@
   "copy": {
     "studio": {
       "draw": "그리기",
+      "crop": "자르기",
+      "title": "사진 수정",
+      "counter": "{{total}}개 중 {{n}}",
+      "contrast": "대비",
+      "warmth": "따뜻함",
+      "colour": "색상",
+      "rotate": "회전",
+      "flip": "뒤집기",
+      "fade": "페이드",
+      "vignette": "비네트",
+      "ratioFree": "무료",
       "cancel": "취소",
       "prev": "이전 사진",
       "next": "다음 사진",
@@ -12921,9 +13342,21 @@
       "none": "인물 찾을 수 없음"
     },
     "9db7b5ba03bb": "요청으로 다시 옮겼습니다",
+    "fdce5da2cec2": "유지",
+    "a2d285b35287": "거절",
+    "85a0861a7075": "해당 게시물을 찾을 수 없습니다",
+    "af717b4ca2b5": "{{value1}}(으)로 전환했습니다",
+    "d6dad8f19561": "계정을 전환했습니다",
+    "cinemaOpeningSoon": "곧 여기에서 영화나 시리즈를 검색해 어디서 얼마에 볼 수 있는지 확인할 수 있습니다.",
+    "d6eafe823591": "다운로드",
+    "8ee0cba52fcd": "Riftn 홈",
+    "074f077eaae8": "문제가 발생했습니다. 다시 시도하세요.",
+    "e97e4e94ffed": "연결 중…",
+    "af1a11355de9": "자신에게 팁을 줄 수 없습니다",
+    "3098854985e6": "스트리밍 통합",
     "d4b1ea5708dd": "개요",
     "ce5655253a4c": "Riftn로 로그인",
-    "caac88c81c38": "이미 귀하의 언어로 되어 있습니다.",
+    "caac88c81c38": "이미 내 언어로 되어 있습니다",
     "4b3c1e0a7d21": "음성 메모 재생",
     "3ac575dcce24": "이미지 다운로드",
     "7a4ebea4b617": "일시정지 {{value1}}",
@@ -13074,7 +13507,6 @@
     "0eb34f866630": "AT Protocol (Bluesky 네트워크)",
     "0ef9806c5055": "언팔로우에 실패했습니다. 다시 시도해 주세요.",
     "0f047e3971bf": "브라우저가 재생을 차단했습니다 — 다시 재생을 눌러 주세요",
-    "0f175a807a6f": "Web3Auth 클라이언트 ID가 구성되지 않았습니다",
     "0f7bb833f7ae": "투표를 기록할 수 없습니다",
     "0f95141495c2": "지갑을 해제할 수 없습니다",
     "0fa895900e3b": "실시간 촛대 차트와 시세 패널이 둘러싸고 있는 차트오피아의 어두운 거래실",
@@ -13603,7 +14035,7 @@
     "615d555f779c": "음성 메모를 보낼 수 없습니다",
     "61623e0ccd12": "위쪽 총 수익은 BNB를 보유자 및 스테이커와 공유한 것입니다. 이 지불은 Riftn에 의해 배포되었으며, 보유되지 않았습니다. 백업은 별도로 처리됩니다. 모든 금액과 원본 통화는 레저에 확인할 수 있습니다.",
     "61da348bbdf3": "· {{value1}}에서",
-    "6248fa921adb": "죄송합니다. 오류가 발생했습니다. 다시 시도해 주세요.",
+    "6248fa921adb": "잘되지 않았습니다. 다시 시도하세요.",
     "6249df4367d0": "골드",
     "629bb431e226": "본인 결제 불가",
     "62aae18f9b4b": "온체인 제안 및 투표",
@@ -13611,7 +14043,7 @@
     "62dafb71c505": "프로필 로그인을 완료할 수 없습니다. 다시 시도해주세요.",
     "62deff71d074": "현상금을 업데이트하지 못했습니다",
     "62f77314d47e": "음성이 감지되지 않았습니다. 다시 시도하십시오.",
-    "62fec567d392": "계약에 의해 거래가 취소되었습니다.",
+    "62fec567d392": "결제가 완료되지 않았습니다.",
     "6310c4498df1": "{{value1}} 개가 전송되었습니다. 알림을 계산하는 중...",
     "63288751bc8a": "타지크어",
     "63a012b3ac1a": "해당 장치를 제거할 수 없습니다",
@@ -13710,7 +14142,7 @@
     "71488e7dcdcd": "주문 거래가 취소되었습니다. 주문이 생성되지 않았습니다.",
     "717455722060": "아제르바이잔어",
     "71adf1fb022d": "스테이지가 라이브 중입니다",
-    "71e29772de4b": "Riftn에서 나를 찾아주세요",
+    "71e29772de4b": "Riftn에서 함께해요",
     "71f45c5efe99": "+10 초",
     "7238bf26833c_one": "{{count}}이(가) 제거되었습니다",
     "7238bf26833c_other": "{{count}}이(가) 제거되었습니다",
@@ -13742,7 +14174,7 @@
     "760c004dd988_other": "{{count}} 매도 (판매)",
     "76a7616a1518": "토큰 {{value1}} 팁 전송 완료",
     "76ae16eb8065": "사용자를 밴할 권한이 없습니다",
-    "76d1efbeed2d": "인증되지 않음",
+    "76d1efbeed2d": "먼저 로그인하세요",
     "76de69052cdf": "{{value1}}의 라이브 스트림",
     "76fc61b3541c": "이미 이 보고를 했습니다",
     "76ffa3511068": "{{value1}}이 영구적으로 음소거됨",
@@ -13899,8 +14331,8 @@
     "8c8a27f7d316": "{{value1}} 이 지갑에는 아직 암호가 없습니다. 생체 인식이 작동하는 장치에서 로그인하고 설정 → 계정 보안에서 추가하십시오.",
     "8cbff9ea966c": "여기에 입력...",
     "8cd226d24372": "토큰 승인이 취소되었습니다. 지불된 것이 없습니다.",
-    "8ce57030b104_one": "{{count}} 투표",
-    "8ce57030b104_other": "{{count}} 표",
+    "8ce57030b104_one": "{{count}}표",
+    "8ce57030b104_other": "{{count}}표",
     "8cf2f5e1ffb4": "Riftn를 방송하려면 마이크 액세스 권한이 필요합니다. riftn.com에 대해 허용하고 다시 시도하십시오.",
     "8d23a6e37e0a": "영국",
     "8d3a859f545f": "스왑 경로 없음: {{value1}}",
@@ -13955,8 +14387,7 @@
     "952133b2dee2": "초대장이 모두 사용됨",
     "9523d9fbe79b": "어제",
     "9564f9fff0cc": "메시지를 삭제했습니다",
-    "9596e412512f": "걸어 들어오기",
-    "95d655080861": "이 브라우저는 WebGL 1만 지원합니다. 게임은 WebGL 2가 필요합니다. 브라우저나 그래픽 드라이버를 업데이트하세요.",
+    "9596e412512f": "들어가기",
     "95db6862cfec": "거래는 보냈지만 아직 확인되지 않았습니다. 재시도 전에 지갑을 확인하세요.",
     "960f33ba4751": "팁 거래가 취소되었습니다. 팁은 보내지지 않았습니다.",
     "961136f9207a": "응답 없음",
@@ -14012,7 +14443,7 @@
     "9e61f8c4fbca": "펀자브어",
     "9ef3f1385ffb": "조지아어",
     "9ef6cdcd044c": "원본 사운드",
-    "9f5a55e28454": "베이스, 비앤비, 로빈후드 체인 + 솔라나",
+    "9f5a55e28454": "Base, BNB, Robinhood Chain + Solana",
     "9f5aa2fb70d1_one": "{{count}} 회원",
     "9f5aa2fb70d1_other": "{{count}} 회원들",
     "9f71977c7878": "@{{value1}}이(가) 당신에게 팁을 주었습니다",
@@ -14044,7 +14475,7 @@
     "a325d495c22a": "카메라 {{value1}}",
     "a37318c6d6ab": "이 페이지가 열려 있는 동안 앱이 업데이트되었습니다. 새로고침한 후 스테이지를 다시 시작하세요.",
     "a394cce9c396": "Claude 내에서 Riftn를 사용하는 방법",
-    "a39a305fab8b": "노 배지",
+    "a39a305fab8b": "배지 없음",
     "a40947644c97": "+{{value1}} 더",
     "a40c8397bd8b": "생성 취소",
     "a4504b3d0ff7": "텔루구어",
@@ -14101,7 +14532,7 @@
     "ac14ad27c740": "무대 안개, 스포트라이트",
     "ac37261c8711": "다른 탭에서 렌더링 중",
     "ac929101ae36_one": "{{count}}개의 메시지 삭제",
-    "ac929101ae36_other": "{{count}}개의 메시지 삭제",
+    "ac929101ae36_other": "메시지 {{count}}개를 삭제했습니다",
     "acce6b5b88e4": "**{{value1}}**로 비디오 생성 중...",
     "acd7f89009da": "장문 + SEO 콘텐츠",
     "ad25474e4ea2": "렌더 대기 중",
@@ -14148,7 +14579,7 @@
     "b397b6d54c82": "Solana 트랜잭션에 서명 실패",
     "b3bec679ec25": "이거는 기다리는 데 포기했습니다. 두 번 청구되지 않았습니다 — 다시 시도하세요.",
     "b3cce73c7c54": "유효한 토큰을 선택하세요 (토큰 게이트)",
-    "b3ec56659c25": "적용 실패",
+    "b3ec56659c25": "지원하지 못했습니다",
     "b4088bb10508": "업데이트된 리뷰",
     "b45f6c4496f7": "{{value2}}에 {{value1}}이(가) 부족합니다",
     "b4739a4f0865": "생각 중...",
@@ -14178,7 +14609,7 @@
     "b92741f70207": "너무 약함",
     "b9442cc89e40": "메시지를 삭제하지 못했습니다.",
     "b976792afa31": "팬텀 지갑을 찾을 수 없습니다. Phantom을 설치하거나 Phantom 브라우저에서 이 페이지를 엽니다.",
-    "b979cda45ed2": "낙찰 실패",
+    "b979cda45ed2": "수여하지 못했습니다",
     "b9a0a1f4459c": "거래 {{value1}}가 제출되었지만 기록되지 않았습니다. 이 해시 값을 보관하고 결제 확인을 사용하세요. 다시 보내지 마세요.",
     "b9a1bc8a4642": "Uniswap V3 기반 제공 • 토큰: {{value1}}",
     "b9a8a19200c1": "Riftn에서 팁을 보낸 사용자",
@@ -14284,8 +14715,8 @@
     "c9608139ab38": "레게",
     "c96dd81db196": "싱가포르",
     "c97d91cc6850": "이번 사이클에 남은 신호 플레어가 없습니다",
-    "c9898602a83e_one": "{{count}} 스트림",
-    "c9898602a83e_other": "{{count}} 스트림",
+    "c9898602a83e_one": "방송 {{count}}회",
+    "c9898602a83e_other": "방송 {{count}}회",
     "c98b19605efc": "@{{value1}}의 것 — {{value2}}에 배달됨",
     "c9916d206fc0": "제목 보기",
     "c9cab0238deb": "오스트리아",
@@ -14413,7 +14844,7 @@
     "ddc01a6abb81": "대형 세부 사항, 검은 배경",
     "ddd5d5f8edff": "로그인하여 지갑을 교체하기 위해 다시 시도하세요",
     "de0c2e40fd7a": "승인 실패",
-    "de1ad7135e96": "회원 정보가 만료되었습니다. 다시 로그인해 주세요.",
+    "de1ad7135e96": "로그아웃되었습니다. 다시 로그인하세요.",
     "de43cabb212f": "스트리머",
     "de4ab7c90a0a": "생체 인증 해제 실패",
     "de690b83607b": "/editor의 멀티 트랙 스튜디오",
@@ -14970,7 +15401,7 @@
     "ba0d098ebfc0": "원문",
     "2545613b2ba8": "포스트 옵션",
     "35e0d0360a0a": "라이브",
-    "c49677dc5ccd": "사진 속의 사진",
+    "c49677dc5ccd": "PIP 모드",
     "c4ea7311107b": "라이브 채팅",
     "a1794783aab7": "오프라인",
     "7c5784e7b79a": "지금 이 스트림을 보고 있는 사람들",
@@ -15160,7 +15591,7 @@
     "4caa918bf60d": " 1,000명당",
     "6bdf24e0e55f": "RPM $",
     "0435a318b3b4": " Riftn에서",
-    "600d1c6e47ab": "내 번호가 아니신가요? 조회수를 입력해보세요",
+    "600d1c6e47ab": "숫자가 다른가요? 원하는 조회수를 넣어 보세요",
     "ea68771a3994": "참여",
     "dfdd39a6da39": "이 기간에 대한 데이터 없음",
     "dfe8b2f0de26": "플랜",
@@ -15218,7 +15649,7 @@
     "2e9242e6ef08": "결제 수락된 구매 제안",
     "455d86c3047b": "합의된 가치",
     "21f4c696f93f": "찬성 ",
-    "fbccc2394f7f": "결제수단:",
+    "fbccc2394f7f": "결제 수단",
     "54f8a0ff8d67": "실시간 예상 요금. DAO는 결제 시 USD 금액을 수동으로 확인합니다.",
     "1a29582cbc85": "DAO 직항 · 에스크로 없음",
     "755d1f5b8f6d": "이미 이체하셨나요?",
@@ -15317,7 +15748,7 @@
     "1c7cc7287ca8": "실시간 채팅상담",
     "73d1216aba0a": "시청자는 효과를 듣습니다. 자신의 캡션과 대화록은 여전히 처리되지 않은 마이크를 읽습니다.",
     "08c35c8d1c2c": "브로드캐스트 종료",
-    "194c91101778": "이 사안을 신고하는 이유가 무엇인가요?",
+    "194c91101778": "신고하는 이유가 무엇인가요?",
     "d3eefb6a33d1": "추가 정보 (선택 사항)",
     "64115d5b9c79": "제출 중...",
     "0e4633fab693": "메시지 추가 (선택 사항)",
@@ -15404,7 +15835,7 @@
     "732f4d852708": "첫 번째 요금제 만들기",
     "f04dca8697ae": "구독 플랜",
     "3e1e7128307d": "플랜 추가",
-    "50a8089f73e2": "계획은 체인에 게시된 후에만 판매됩니다. 그때까지는 아무도 회원님의 포스트를 구독할 수 없으며, 구독자는 새 포스트를 계속 구독할 수 있습니다.",
+    "50a8089f73e2": "플랜을 게시하면 사람들이 회원님을 구독할 수 있습니다.",
     "d1dc938ce4f1": "구독 계획 없음",
     "3adfe65bf195": "구독 플랜",
     "cb88754c2411": "고정된 포스트 없음",
@@ -15449,7 +15880,7 @@
     "1cfa0e57d832": " 월렛 비밀번호를 입력하여 백업을 확인하세요.",
     "ffa6d46b9ed4": " 암호화 중...",
     "7b33d21f5c2c": "이 월렛은 생체 인식으로 잠금 해제되며, 이 브라우저에서 사용할 수 없습니다. 이 월렛을 기기에 백업하세요.",
-    "67e716b9f541": "백업 중이 아닙니다",
+    "67e716b9f541": "아직 백업되지 않음",
     "0054e707d5a9": "백업",
     "7a5608f9e9c9": "음성 찾기...",
     "be8f8a642bb2": "당신의 목소리",
@@ -15470,7 +15901,7 @@
     "1cfb0bd9a2d1": "도구 설명",
     "93534e3e8a8d": "메뉴",
     "7b97685eb19d": "라이브 아바타",
-    "cf7d0ae846cb": "라이브 아바타가 아닌",
+    "cf7d0ae846cb": "방송 중 아님",
     "e2d214894af7": "elevenlabs.io",
     "4b332749a593": ", 한번.",
     "a03a5a2f0a5c": "이제 Upcoming에 올라간 상태입니다. 링크를 공유하고, 어디서든지 붙여넣으면 카드 형태로 열립니다.",
@@ -15593,7 +16024,6 @@
     "7b4429f32dd9": "이 국가에서는 아직 스트리밍, 대여 또는 판매 중인 것이 없습니다. 다른 국가로 시도해보세요. 권리는 지역에 따라 다릅니다.",
     "cf3ad1573bd1": "에디터 소개",
     "8ffc61077997": "Riftn에 내장된 브라우저 내 WebCodecs 기반 비디오 편집기입니다.",
-    "0d6178e3c2cf": "멀티 트랙 타임라인, 라이브 미리보기, 전환, 클립별 효과 및 오디오, 직접 MP4/WebM 내보내기 — 모든 클라이언트 측. 게시물을 올리기 전까지는 브라우저에서 아무 것도 나갈 수 없습니다.",
     "5abca84ba535": "에서 영감을 얻은 편집자 아키텍처",
     "6879405851e7": "(MIT). 모든 렌더링, muxing 및 UI 코드는 우리 자신의 구현입니다.",
     "dd898475ebd0": " 클라우드 프로젝트",
@@ -15755,7 +16185,7 @@
     "e1056b0bb68b": "총 투표 수",
     "ddf0602b21a7": "메시지 검색",
     "6eb00b4b2614": "음악",
-    "f9730ea7776a": "다음 위로",
+    "f9730ea7776a": "다음 순서",
     "e44dc88eb777": "@alice.eth",
     "cd9efeff5b00": "스테이킹 옵션",
     "d1c9a01d57e9": "지갑",
@@ -15876,7 +16306,7 @@
     "626282c72046": "도전 열기",
     "c72fc4eba330": "모든 대결은 1.e4 e5 2.f4: 게임이 이름을 따르는 기물이동입니다.",
     "d8548d6fc0b9": "King's Gambit 오픈",
-    "ed0a60f493af": "도전 열기",
+    "ed0a60f493af": "열린 도전",
     "034c667c0011": "아케이드 | Riftn",
     "956273c1f906": "플레이할 수 없음 ",
     "3a0d0a6ad5c4": "토큰의 많은 양을 보유하거나 안전하지 않은 지역에 거주하는 경우 이 기능을 사용하기 전에 배지와 잔액을 숨겨야 합니다. 온체인 거래는 여전히 주소가 공개됩니다.",
@@ -16002,11 +16432,8 @@
     "002c7c68468b": "직접",
     "62f2ccfffcc5": "2차",
     "bd9d153c3d65": "총 수입",
-    "f53b52ad6d21": "애플",
-    "ae16d3d53b5c": "에디터",
     "1ed61b786730": "초대 링크",
     "fc036ea0e9f0": "특정 페이지 링크",
-    "12a7c0529934": "문서/시작하기",
     "9b44fb81d89e": "여행지 페이지",
     "085cd98e8e2e": " 링크 복사",
     "5887fc189c1b": " 파트너",
@@ -16193,7 +16620,7 @@
     "6b104af6acd4": "Riftn에 Riftn 토큰을 스테이킹하여 스테이킹 보상을 획득하고, 스테이킹 배지를 잠금 해제하고, 플랫폼 수수료로 지원되는 보상으로 거버넌스 투표 비중을 늘리세요.",
     "710c2213de98": "Riftn 스테이킹 — 중앙집중화되지 않은 사회_media, 검열에 저항하고 자유로운 말",
     "fb7099ad8e81": "다시 확인하세요",
-    "ad9f9dcc4cd7": "비앤비엔지니어링",
+    "ad9f9dcc4cd7": "· BNB",
     "1b34932b1eb9": "입금",
     "9a88b49480e7": "출금",
     "a3b7dbe57071": "당신의 입금",
@@ -16257,7 +16684,7 @@
     "c0ebb7d6b693": "조용함",
     "616685a138d8": "/api/stats/users",
     "1340eb7a333e": "라이브 사이트 통계: Riftn 방문자 및 회원 실시간",
-    "e1110847f32e": "Riftn.io의 실시간 수치: 방문자는 Cloudflare의 에지, Riftn의 자체 회원 수, 플랫폼의 수익 및 지출 (수익, 비용 및 원래 토큰 세금이 발생한 위치, 거래에 연결된 모든 온체인 라인) 에서 측정됩니다.",
+    "e1110847f32e": "riftn.com의 실시간 수치: 방문자는 Cloudflare의 에지, Riftn의 자체 회원 수, 플랫폼의 수익 및 지출 (수익, 비용 및 원래 토큰 세금이 발생한 위치, 거래에 연결된 모든 온체인 라인) 에서 측정됩니다.",
     "1cf3231bf634": "스토어 | Riftn",
     "1b2b527551e9": "Riftn P2P 마켓플레이스에서 아이템을 검색하고 판매하세요. 토큰을 사용하여 디지털 상품, 굿즈, 예술품 및 서비스를 거래하세요.",
     "f57d7f82c107": "슈퍼파워: 도달 시 Riftn 배지 사용",
@@ -16322,14 +16749,13 @@
     "e745d68f7240": "@noble/hashes",
     "886e533d7364": "dev@riftn.com",
     "e8921bdee214": "@riftn_com",
-    "dbc2def4603a": "추천 위치",
+    "dbc2def4603a": "소개된 곳",
     "ee1c1eecf1b6": "Riftn는 세계에서 가장 크고 가장 신뢰할 수 있는 출판물 중 일부의 적용을 받았습니다. 다음은 미디어 민주화를 위한 우리의 사명에 주목하는 기사입니다.",
     "6ccae4bbf68d": "게시자가 원본을 삭제했습니다. 그러면 웨이백 머신 캡처가 열립니다.",
     "6cd2ed68db06": "언론 및 미디어 문의",
     "1845043a09b8": "Riftn에 대해 글을 쓰거나 자산, 견적 또는 인터뷰를 찾고 계십니까? 최선을 다해 도와드리겠습니다.",
     "44635127331a": "팀에 연락하기",
     "5491b0ff70a2": "브랜드 자산",
-    "c44e2f745b9a": "라스트 차드 스탠딩.com",
     "d31dc978d07c": "세르티크",
     "3a78695388b3": "홈",
     "ab827e3fe17d": "문제가 발생했습니다",
@@ -16492,7 +16918,7 @@
     "7530edd4f509": "텍스트를 강화하세요.",
     "361c5b420ff8": "텍스트 강화",
     "95724793b6b1": "텍스트 강화에 실패했습니다.",
-    "0fcfb12dfad0": "인증이 필요합니다.",
+    "0fcfb12dfad0": "먼저 로그인하세요",
     "b512d97e7cbf": "사용자",
     "732563102145": "주제는 필수입니다.",
     "4d680f14a5a3": "채팅룸이 생성되었습니다",
@@ -16577,7 +17003,7 @@
     "5f8fb589fe93": "이미지 교체됨",
     "0b923404047d": "42.069MB 이하의 이미지 선택",
     "18b277756657": "한 번에 업로드할 수 있는 이미지는 총 100MB 이하여야 합니다.",
-    "82c3fa23437f": "이미지 추가",
+    "82c3fa23437f": "이미지가 추가됨",
     "8a4d34ae97e4": "이미지 추가 중...",
     "3c4add40558c": "배지 이미지 제한 도달",
     "89a8ac2bfcee": "이미지 추가",
@@ -16598,8 +17024,8 @@
     "87c132fee0b3": "마이크 사용 불가",
     "2d1be6900bbe": "마이크 음소거",
     "a22cb32b0734": "마이크 음소거 해제",
-    "d49fd331d185": "화면 공유 중단",
-    "2050f56db225": "화면 공유 중단",
+    "d49fd331d185": "화면 공유 일시중지",
+    "2050f56db225": "카메라 끄기",
     "3dd6e75d3b63": "화면 공유 재개",
     "95e9fb569c93": "카메라 켜기",
     "1e8e2445dc09": "공유 중단하고 카메라로 돌아가기",
@@ -16861,13 +17287,13 @@
     "722a1406cd0d": "오디오 파일 로드 실패",
     "024eff991771": "이미지 파일을 선택하세요",
     "9dea3ce2a91b": "이미지 파일을 드롭하세요",
-    "c926c2c50e65": "열기…",
+    "c926c2c50e65": "여는 중…",
     "950e8e5b8f0e": "음성 없음",
     "4a8e3a5bada7": "오디오 트랙이 없습니다",
     "babc49029a3a": "비디오를 제거하세요. 이미지를 추가하세요",
     "e38adb0be028": "이미지를 제거하세요. 비디오를 추가하세요",
     "4b91a991a6d5": "자동으로 썸네일을 생성할 수 없습니다. 수동으로 하나를 추가하세요",
-    "6925145d1695": "다른 파일을 선택하세요.",
+    "6925145d1695": "영상을 처리하지 못했습니다. 다른 파일을 선택하세요.",
     "43fd30914e36": "이미지 게시글에 오디오가 달라질 수 없습니다. 기존 오디오 게시글의 사운드 트랙으로 첨부하세요.",
     "8697acaccf6a": "오디오 업로드",
     "94377a89a9e4": "이미지 파일을 선택하세요",
@@ -16898,10 +17324,10 @@
     "24b68dfa4df2": "게시를 다시 시도하기 위해 다시 로그인하세요.",
     "5f04aef31bf0": "게시물은 여전히 여기에 있습니다.",
     "256aa3af7b5b": "세션 복원 — 게시를 다시 시도하세요.",
-    "314844f99c7e": "보너스 게시",
+    "314844f99c7e": "바운티가 게시됨",
     "99e4e233be59": "보너스 업데이트",
     "f4e93d19a0fc": "신청서 제출",
-    "3f0abb77152a": "수여 — 작업을 시작할 수 있습니다",
+    "3f0abb77152a": "수여했습니다. 이제 작업을 시작할 수 있습니다",
     "d48be1bf1414": "증명서 제출",
     "d3381af6ba42": "결제 확인 — 제출서류를 다시 로드하여 확인된 상태를 확인하세요.",
     "be61c03c480e": "제안서 거절",
@@ -16956,7 +17382,7 @@
     "485fbbcb6b0e": "투표에 실패했습니다. 다시 시도하십시오.",
     "b8af57e311aa": "기능 요청이 업데이트되었습니다",
     "db455cae992e": "기능 요청을 업데이트하지 못했습니다",
-    "be692c8e223e": "기능 요청 삭제됨",
+    "be692c8e223e": "기능 요청을 삭제했습니다",
     "b500b2068ac7": "기능 요청을 삭제하지 못했습니다",
     "ac7d69cdcaf6": "결제 완료 — 판매자에게 분수를 보내달라는 요청을 받았습니다.",
     "2579be0056a3": "배달 완료 — 거래가 완료됨",
@@ -16971,7 +17397,7 @@
     "284407e430a6": "메시지가 전송 중입니다",
     "9b102aa14105": "편집이 확인되지 않았습니다._draft가 유지되었습니다.",
     "e8cb7197e531": "로그인하여 반응하세요",
-    "e0a91d4247fc": "저장할 수 없습니다. 다시 시도하세요.",
+    "e0a91d4247fc": "저장하지 못했습니다. 다시 시도하세요.",
     "4ae79158e4cd": "게시물이 민팅되었습니다",
     "6487e666c44d": "계정 언무 실패했습니다",
     "a82fcbd4b343": "계정 무음 실패했습니다",
@@ -17099,7 +17525,7 @@
     "9bdd378d40d1": "직접 피어 투 피어",
     "08b041935798": "당신",
     "7c59e39a8ee3": "그들",
-    "9f38e278209d": "말하세요",
+    "9f38e278209d": "하고 싶은 말을 적어 보세요",
     "4c4beb293287": "연결 대기 중",
     "31169fe03ec0": "Riftn 프로필",
     "f119e4acc42e": "이 프로필",
@@ -17521,7 +17947,7 @@
     "360719440e92": "3일",
     "7f920bb639c9": "7일",
     "91647badc37b": "1년",
-    "9755c8d7d44a": "모든 시간",
+    "9755c8d7d44a": "전체 기간",
     "eedbc3b3bda6": "Riftn 사용자 이름을 토큰으로 구입하고 판매하세요. 판매 중인 핸들러를 검색하고, 자신의 핸들러를 등록하고, 즉시 온체인으로 전송하세요.",
     "8160489cae2b": "퀵스타트.다이브랩",
     "8c560bd3f0f8": "퀵스타트.다음 배지",
@@ -18166,8 +18592,8 @@
     "b5dd2c141288": "이 저장된 요소는 현재 페이지에 맞지 않습니다.",
     "4641cc41f497": "이 디자인은 저장된 요소를 추가할 수 없습니다.",
     "c3b7efb79598": "저장된 요소 라이브러리가 꽉 찼습니다. 다른 요소를 삭제하세요.",
-    "fbe2a97986ea": "라이브러리 변경을 취소합니다.",
-    "b82c4472680b": "redo 라이브러리 변경을 취소합니다.",
+    "fbe2a97986ea": "되돌릴 라이브러리 변경이 없습니다",
+    "b82c4472680b": "다시 실행할 라이브러리 변경이 없습니다",
     "2e21ac2b241d": "이 요소에 이름을 지어주세요.",
     "19816328df77": "20개 이하의 저장된 요소를 유지하세요. 다른 요소를 삭제하세요.",
     "487dff353188": "이름이 이미 사용 중입니다. 다른 이름을 선택하세요.",
@@ -18348,7 +18774,7 @@
     "49c11e509b8b": "SVG를 2메가바이트 이내로 유지하려면 벡터 레이어를 더 적게 선택하세요",
     "b419f000b796": "라이브러리 기호, 6자리 색상 및 1~40의 선 두께를 선택하세요",
     "63adccf7113f": "잘못된 비디오 프레임 시간",
-    "92ac7691a5d0": "배경 제거를 위한 잘못된 비디오 범위",
+    "92ac7691a5d0": "먼저 영상의 한 부분을 선택하세요",
     "01e570b1992f": "배경 제거에는 비디오 범위가 너무 짧습니다",
     "90f8df8b72b1": "배경을 제거하기 전에 이 클립을 600개의 소스 초로 자르세요",
     "9d06a5614401": "이 범위에 대한 배경 제거 프레임이 누락되었습니다. 배경을 복원하거나 내보내기 전에 다시 제거하세요.",
@@ -18508,7 +18934,7 @@
     },
     "cardLabel": "글 · {{count}} 분 읽음",
     "readTitle": "\"{{title}}\" 읽기",
-    "read": "게시글 읽기",
+    "read": "글 읽기",
     "minRead": "{{count}} 분 읽기",
     "linkCopied": "링크 복사 완료",
     "linkCopyFailed": "링크를 복사할 수 없습니다",
@@ -18563,7 +18989,7 @@
     "host": "호스트",
     "topTippers": "인기 팁",
     "mostActive": "가장 활발한 체험",
-    "hereNow": "지금 여기",
+    "hereNow": "지금 있는 사람",
     "joinedAgo": "{{time}} 에 합류함",
     "nobodyYet": "아직 아무도 없음",
     "rotate": "화면 회전",
@@ -18610,7 +19036,7 @@
         "random": "채팅 중인 무작위 시청자",
         "user": "특정 사람"
       },
-      "howMany": "얼마나 많은",
+      "howMany": "몇 개",
       "randomHint": "최근 30분 이내에 채팅했고 아직 구독하지 않은 사람에게 전달됩니다.",
       "who": "사용자 이름 또는 지갑 주소",
       "whoPlaceholder": "@사용자이름",
@@ -18782,6 +19208,8 @@
   },
   "appTokens": {
     "title": "내 토큰",
+    "transferComplete": "전송 완료",
+    "kindEarned": "Riftn에서 획득",
     "rowHint": "앱 내 잔액",
     "history": "기록",
     "noHistory": "아직 활동 없음",
@@ -18815,7 +19243,7 @@
     "policy": {
       "everyone": "전체 공개",
       "followers": "팔로워",
-      "nobody": "아무도",
+      "nobody": "아무도 없음",
       "default": "계정 기본값({{value}})"
     },
     "pageTitle": "{{title}}에 대한 반응 | Riftn",
@@ -18880,7 +19308,31 @@
     "failed": "사진을 저장할 수 없습니다. 다시 시도하세요."
   },
   "postStats": {
+    "source": {
+      "feed": "홈 피드",
+      "profile": "프로필",
+      "search": "검색",
+      "chat": "메시지",
+      "community": "커뮤니티",
+      "other": "기타"
+    },
     "aboutUsual": "평소와 비슷",
+    "tabOverview": "개요",
+    "range7": "7일",
+    "range30": "30일",
+    "rangeAll": "전체 기간",
+    "range24hTitle": "지난 24시간",
+    "impressions": "노출",
+    "viewsTracked": "조회수",
+    "inThisRange": "이 기간 동안",
+    "srcPpv": "유료 조회",
+    "earnTotal": "총 수입",
+    "earnSeeAll": "모두 보기",
+    "totalViews": "총 조회수",
+    "totalEarned": "총 수입",
+    "srcAds": "광고",
+    "rangeShort24h": "24시간",
+    "secondsShort": "{{n}}초",
     "afterWatching": "보고 나서 팔로우함",
     "audience": "대상 그룹",
     "avg": "평균",
@@ -18926,7 +19378,7 @@
     "signedOutViewers": "로그아웃됨",
     "stillWatching": "계속 시청 중",
     "timesUsual": "평소의 {{ratio}}배",
-    "topSupporters": "최고의 서포터",
+    "topSupporters": "상위 서포터",
     "unavailableBody": "이 게시물의 통계는 크리에이터만 볼 수 있습니다.",
     "unavailableTitle": "통계를 사용할 수 없음",
     "visitors": "로그아웃됨",
@@ -18966,7 +19418,7 @@
     "joinedTitle": "당신은 목록에 있습니다.",
     "joinedBody": "{{email}} 토큰이 출시되면 이메일을 보낼 예정입니다.",
     "joinedBodyNoEmail": "이메일을 통해 토큰 출시 시점에 알려드리겠습니다.",
-    "failed": "저장할 수 없습니다. 다시 시도해 주세요.",
+    "failed": "저장하지 못했습니다. 다시 시도하세요.",
     "privacy": "오직 출시 소식을 알려주기 위해만 사용됩니다.",
     "seoTitle": "토큰 출시 예정 | Riftn",
     "seoDescription": "새로운 Riftn 토큰이 곧 출시됩니다. 리스트에 가입하고 라이브가 되는 순간 이메일을 받아 Riftn 지갑에서 바로 구매하세요."
@@ -19003,6 +19455,18 @@
   },
   "chatSearch": {
     "placeholder": "검색 메시지 또는 사람",
+    "messagesCount": "메시지 {{count}}개",
+    "seeCount": "이 사람의 메시지 {{count}}개 보기",
+    "results": "{{count}}개 결과",
+    "nothing": "아직 \"{{q}}\"와 일치하는 항목이 없어요. 새로 시작해 보세요.",
+    "noChats": "아직 \"{{q}}\"와의 채팅이 없어요. 일치하는 항목이에요.",
+    "communities": "커뮤니티",
+    "members": "멤버 {{n}}명",
+    "start": "또는 새로 시작하기",
+    "newChat": "새 채팅",
+    "newGroup": "새 그룹",
+    "invite": "초대",
+    "searchAll": "Riftn 전체에서 \"{{q}}\" 검색",
     "placeholderPerson": "{{name}}의 메시지 검색",
     "close": "검색 닫기",
     "removePerson": "모두 검색",
@@ -19016,9 +19480,9 @@
     "people": "사람",
     "messages": "메시지",
     "seeCount_one": "{{count}}의 메시지 보기",
-    "seeCount_other": "{{count}}의 메시지 보기",
+    "seeCount_other": "이 사람의 메시지 {{count}}개 보기",
     "messagesCount_one": "{{count}} 메시지",
-    "messagesCount_other": "{{count}} 메시지",
+    "messagesCount_other": "메시지 {{count}}개",
     "results_one": "{{count}} 결과",
     "results_other": "{{count}} 결과",
     "backToResults": "결과로 돌아가기",
@@ -19095,11 +19559,29 @@
     "promptAbout": "{{handle}}에 대해: {{question}}"
   },
   "notes": {
-    "replyTo": "답글 달기 {{name}}…"
+    "replyTo": "답글 달기 {{name}}…",
+    "background": "배경",
+    "yourPhoto": "내 사진",
+    "postedAgo": "{{time}} 전",
+    "like": "좋아요",
+    "unlike": "좋아요 취소",
+    "deleteShort": "삭제",
+    "charsLeft": "{{count}}개 남음",
+    "hide": "숨기기",
+    "removeGif": "GIF 삭제",
+    "song": "노래",
+    "message": "메시지",
+    "title": "상태"
   },
   "chatBulk": {
     "toolbar": "선택한 채팅",
-    "selected": "{{count}} 선택됨",
+    "unreadShort": "읽지 않음",
+    "pickTouch": "채팅을 탭하여 선택하세요",
+    "replyTitle": "채팅 {{count}}개에 답장",
+    "deleted": "채팅 {{count}}개가 삭제되었습니다",
+    "sent": "채팅 {{count}}개에 보냈습니다",
+    "selectShort": "선택",
+    "selected": "{{count}}개 선택됨",
     "cancel": "취소",
     "read": "읽음으로 표시",
     "unread": "읽지 않음으로 표시",
@@ -19157,9 +19639,15 @@
   },
   "msgSelect": {
     "partForwarded": "{{total}}개 중 {{ok}}개 전달됨",
+    "select": "선택",
+    "forwarded": "메시지 {{count}}개를 전달했습니다",
+    "copied": "메시지 {{count}}개를 복사했습니다",
+    "copyFailed": "복사할 수 없음",
+    "deleted": "메시지 {{count}}개를 삭제했습니다",
+    "pickTouch": "메시지를 탭하여 선택하세요",
     "nothingToCopy": "선택한 메시지에 복사할 내용이 없습니다",
     "toolbar": "선택한 메시지",
-    "selected": "{{count}} 선택됨",
+    "selected": "{{count}}개 선택됨",
     "copy": "복사",
     "forward": "전달",
     "deleteSome": "{{count}}개 삭제"
@@ -19169,8 +19657,23 @@
     "neverLink": "Riftn 팀은 프로필이나 지갑을 고치라는 링크를 DM으로 보내지 않습니다. 링크를 열거나, 지갑을 연결하거나, 어떤 것에도 서명하지 마세요. 이 계정을 차단하고 신고하세요."
   },
   "post": {
+    "expand": {
+      "undo": "실행 취소"
+    },
+    "suggest": {
+      "description": "설명",
+      "again": "다시 시도"
+    },
+    "studio": {
+      "music": "음악"
+    },
+    "edited": "편집됨",
+    "enhanceText": "텍스트 다듬기",
+    "insertEmoji": "이모지 삽입",
+    "takePhotoOrVideo": "사진 촬영 또는 동영상 녹화",
     "media": {
-      "editVideo": "동영상 수정"
+      "editVideo": "동영상 수정",
+      "replaceVideo": "동영상 변경"
     },
     "destruct": {
       "offBody": "게시물이 유지됩니다.",
@@ -19179,6 +19682,16 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "잠김 · {{price}}",
+    "lockDhbNow": "오늘 기준 ≈ {{dhb}}. 토큰 가치와 관계없이 항상 {{price}}을(를) 결제합니다.",
+    "lockedStillConfirming": "결제를 보냈습니다. 확인되는 즉시 열립니다.",
+    "lockedPayFailed": "잠금을 해제할 수 없습니다",
+    "lockedConfirming": "결제 확인 중...",
+    "lockedUnlockFor": "{{price}}에 잠금 해제",
+    "lockedDhbNow": "오늘 시세로 {{dhb}}",
+    "sheetFrom": "{{name}}님으로부터",
+    "lockedAlt": "잠긴 사진",
+    "lockedNotYet": "아직 잠금 해제되지 않음",
+    "sheetTitleVideo": "동영상 잠금 해제",
     "sheetPaying": "지급 대상",
     "sheetConfirming": "확인 중",
     "lockVideo": "동영상 잠금",
@@ -19189,6 +19702,8 @@
   },
   "chatReactions": {
     "oneNamed": "{{name}}님이 내 메시지에 {{emoji}} 리액션을 남겼습니다",
+    "many": "내 메시지에 리액션 {{count}}개",
+    "manySame": "내 메시지에 {{emoji}} × {{count}}",
     "one": "내 메시지에 {{emoji}} 리액션을 남겼습니다"
   },
   "hiddenAccounts": {
@@ -19204,6 +19719,12 @@
   },
   "chatHold": {
     "link": "링크",
+    "translate": "번역",
+    "copyMedia": "미디어 복사",
+    "imageCopied": "이미지 복사됨",
+    "mediaLinkCopied": "링크 복사 완료",
+    "copyFailed": "복사에 실패했습니다",
+    "copy": "복사",
     "unpin": "고정 해제",
     "report": "신고"
   },
@@ -19247,10 +19768,23 @@
   },
   "msgMenu": {
     "edited": "수정됨",
+    "reactions_one": "리액션 {{count}}개",
+    "reactions_other": "리액션 {{count}}개",
+    "yesterday": "어제",
+    "saveMessage": "메시지 저장",
+    "copyText": "텍스트 복사",
+    "copyMedia": "미디어 복사",
+    "deleteFailed": "메시지를 삭제할 수 없습니다",
+    "unpinned": "고정이 해제되었습니다",
+    "pinned": "메시지가 고정되었습니다",
     "today": "오늘"
   },
   "fullscreenChat": {
-    "today": "오늘"
+    "today": "오늘",
+    "yesterday": "어제",
+    "home": "Riftn 홈",
+    "closeSearch": "검색 닫기",
+    "searchShort": "검색"
   },
   "anyCoin": {
     "copied": "복사됨",
@@ -19288,10 +19822,11 @@
   },
   "costream": {
     "cancelRequest": "요청 취소",
+    "joinLive": "라이브 참여",
     "you": "귀하",
     "muteMe": "마이크 음소거",
     "unmuteMe": "마이크 음소거 해제",
-    "cameraOff": "화면 공유 중단",
+    "cameraOff": "카메라 끄기",
     "cameraOn": "카메라 켜기",
     "leaveScreen": "탈퇴",
     "cancel": "취소",
@@ -19351,5 +19886,964 @@
     "title": "TV에서 로그인",
     "signIn": "로그인",
     "doneTitle": "TV가 로그인되었습니다"
+  },
+  "ageCheck": {
+    "tryAgain": "다시 시도",
+    "ok": "확인"
+  },
+  "groupGift": {
+    "send": "선물 보내기"
+  },
+  "winterDefault": {
+    "turnOff": "비활성화"
+  },
+  "callList": {
+    "remove": "{{name}} 제거"
+  },
+  "ringtone": {
+    "change": "변경",
+    "tones": {
+      "aurora": "오로라",
+      "arcade": "아케이드"
+    }
+  },
+  "creatorTip": {
+    "group": {
+      "photos": "사진"
+    }
+  },
+  "show": {
+    "seeAll": "모두 보기"
+  },
+  "createPage": {
+    "cover": {
+      "add": "커버 사진 추가하기",
+      "title": "커버"
+    },
+    "change": "변경",
+    "upload": "업로드",
+    "type": {
+      "photos": "사진",
+      "song": "노래",
+      "article": "기사",
+      "comic": "코믹",
+      "status": "상태"
+    },
+    "do": {
+      "live": "라이브 시작",
+      "publish": "게시",
+      "stage": "오디오 룸 시작"
+    },
+    "edit": {
+      "alt": "대체 텍스트",
+      "swap": "스왑",
+      "crop": "자르기",
+      "trim": "자르기"
+    },
+    "photos": {
+      "place": "{{total}}개 중 {{n}}"
+    },
+    "song": {
+      "title": "노래 제목"
+    },
+    "signInCta": "로그인",
+    "poll": {
+      "day": "1일",
+      "days": "{{n}} 일"
+    },
+    "status": {
+      "photo": "프로필 사진"
+    },
+    "article": {
+      "summary": "요약"
+    },
+    "words": {
+      "video": "설명 추가",
+      "short": "캡션 추가"
+    },
+    "metaTitle": "포스트 작성하기",
+    "none": "없음",
+    "play": "재생",
+    "trim": {
+      "start": "시작"
+    }
+  },
+  "year": {
+    "now": "현재",
+    "cardPosts": "게시물",
+    "join": "Riftn에서 함께해요",
+    "asPhoto": "사진",
+    "videoPage": "{{page}}페이지",
+    "videoMusic": "음악 추가",
+    "shareMore": "더 보기",
+    "copyLink": "링크 복사",
+    "copyFailed": "링크를 복사할 수 없습니다",
+    "tokensSent": "토큰 전송 완료",
+    "kindOwl": "야행성",
+    "likes": "좋아요",
+    "newFollowers": "새 팔로워",
+    "onAir": "온에어",
+    "lives": "라이브"
+  },
+  "ensCard": {
+    "copied": "주소가 복사되었습니다",
+    "copyAddress": "주소 복사",
+    "viewProfile": "프로필 보기"
+  },
+  "postFile": {
+    "addCover": "커버 사진 추가하기",
+    "balance": "내 잔액",
+    "signIn": "구매하려면 로그인하세요",
+    "download": "다운로드",
+    "sold": "{{n}}개 판매됨",
+    "free": "무료"
+  },
+  "wholeSale": {
+    "fixedLine": "고정 가격",
+    "buyNow": "지금 구매하기",
+    "winner": "우승자",
+    "duration": "기간",
+    "days": "{{count}} 일",
+    "tokens": "토큰",
+    "d1": "24시간",
+    "statusCancelled": "취소됨"
+  },
+  "hq": {
+    "tvGone": "잠시 후 돌아옵니다",
+    "votes": "투표",
+    "waiting": "대기 중",
+    "say": "하고 싶은 말을 적어 보세요",
+    "signIn": "채팅에 로그인",
+    "inProgress": "진행 중",
+    "inReview": "검토 중",
+    "live": "라이브 진행 중",
+    "reconnecting": "다시 연결 중",
+    "requests": "요청",
+    "summary": "개요",
+    "undo": "실행 취소",
+    "server": "서버",
+    "chat": "채팅",
+    "web": "웹"
+  },
+  "market": {
+    "network": "네트워크",
+    "price": "가격",
+    "discovery": {
+      "change": "변경",
+      "checkAgain": "다시 확인하세요",
+      "minted": "{{n}}개 민팅됨",
+      "networks": "모든 체인",
+      "listed": "판매 중",
+      "activity": "활동",
+      "status": {
+        "none": "찾을 수 없습니다"
+      }
+    }
+  },
+  "moderationPage": {
+    "copied": "링크 복사 완료",
+    "retry": "다시 시도",
+    "loadMore": "더 보기",
+    "reason": "사유",
+    "noReason": "이유 없음",
+    "signInToVote": "투표하려면 로그인하세요",
+    "voteRemoved": "투표 취소",
+    "voteFailed": "투표 기록에 실패했습니다",
+    "youAreBanned": "계정이 차단되었습니다",
+    "appealSend": "이의 제기하기",
+    "rulesTitle": "사용 방식",
+    "menuLabel": "모더레이션",
+    "tabChat": "채팅"
+  },
+  "botCheckPage": {
+    "copied": "링크 복사 완료",
+    "tryAgain": "다시 시도",
+    "views": "조회수 {{views}}회",
+    "gReplies": "답글",
+    "gAccount": "계정",
+    "stLikes": "좋아요",
+    "stViews": "조회수",
+    "stReplies": "답글",
+    "stQuotes": "인용",
+    "stBookmarks": "북마크",
+    "stFollowers": "팔로워",
+    "stPostCount": "게시물"
+  },
+  "gpuPage": {
+    "signIn": "로그인",
+    "howTitle": "사용 방식",
+    "connected": "연결됨",
+    "key": "API 키",
+    "save": "저장",
+    "hours": "시간",
+    "tryAgain": "다시 시도",
+    "ended": "중지됨",
+    "taskBuild": "빌드",
+    "taskPicture": "사진",
+    "jobQueued": "대기 중",
+    "jobStopped": "중지됨",
+    "download": "다운로드",
+    "starting": "로딩 중",
+    "jobDone": "완료"
+  },
+  "podcastersPage": {
+    "howItWorks": "사용 방식",
+    "inviteTitle": "초대 링크",
+    "signIn": "로그인",
+    "copy": "복사"
+  },
+  "tvAppPage": {
+    "faqTitle": "질문",
+    "phoneButton": "Riftn 앱 받기",
+    "copy": "복사"
+  },
+  "feedView": {
+    "views": "조회수 {{views}}회",
+    "more": "추가 옵션",
+    "live": "라이브"
+  },
+  "debates": {
+    "ideas": {
+      "crypto": {
+        "a": "머니"
+      },
+      "films": {
+        "b": "홈"
+      }
+    },
+    "liveNow": "라이브 진행 중",
+    "moderate": "운영",
+    "options": "옵션",
+    "listen": "듣기",
+    "linkCopied": "링크 복사 완료",
+    "seeAll": "모두 보기",
+    "decline": "거절",
+    "noLimit": "없음"
+  },
+  "madeFilters": {
+    "copyLink": "링크 복사",
+    "pageTitle": "필터",
+    "more": "더 보기",
+    "seeAll": "모두 보기",
+    "reasons": {
+      "violent_content": "폭력"
+    },
+    "contrast": "대비",
+    "colour": "색상",
+    "mono": "흑백",
+    "hue": "색조"
+  },
+  "chatBackground": {
+    "menu": "배경",
+    "pick": "사진 선택",
+    "save": "저장",
+    "zoomIn": "확대",
+    "zoomOut": "축소",
+    "zoom": "확대/축소"
+  },
+  "readLanguages": {
+    "remove": "{{name}} 제거",
+    "undo": "실행 취소"
+  },
+  "painting": {
+    "size": "크기",
+    "colour": "색상",
+    "discard": "삭제",
+    "tools": {
+      "rect": "직사각형",
+      "pastel": "파스텔"
+    },
+    "hue": "색조",
+    "saturation": "채도",
+    "brightness": "밝기",
+    "undo": "실행 취소",
+    "done": "완료"
+  },
+  "linkedWallets": {
+    "noBadge": "아직 배지 없음"
+  },
+  "coldWallet": {
+    "addressCopied": "주소가 복사되었습니다",
+    "copyAddress": "주소 복사",
+    "setUp": "설정하기",
+    "noAccount": "해당 사용자 이름을 가진 계정이 없습니다.",
+    "linkCopied": "링크 복사 완료",
+    "copyLink": "링크 복사",
+    "thisWallet": "이 지갑",
+    "messageCopied": "메시지 복사 완료",
+    "copyMessage": "메시지 복사"
+  },
+  "savedFolders": {
+    "moveUp": "위로 이동",
+    "moveDown": "아래로 이동",
+    "byDate": "최신순",
+    "newFolder": "새 폴더",
+    "folderName": "폴더 이름",
+    "delete": "폴더 삭제",
+    "options": "폴더 옵션",
+    "savedTo": "{{name}}에 저장했습니다",
+    "voice": "음성 메시지",
+    "emptyFolder": "이 폴더는 비어 있습니다",
+    "copyText": "텍스트 복사",
+    "folders": "폴더",
+    "pinnedMessages": "고정된 메시지",
+    "unpin": "고정 해제"
+  },
+  "assistantCards": {
+    "failed": "실패했습니다. 다시 시도하세요.",
+    "confirmFollow": "팔로우",
+    "confirmUnfollow": "팔로우 해제",
+    "confirmAllow": "허용",
+    "pickReaction": "반응 선택",
+    "cancel": "나중에",
+    "confirmStop": "중지",
+    "confirmSpacingOn": "켜기",
+    "confirmSpacingOff": "비활성화",
+    "cancelled": "취소됨"
+  },
+  "fractionEarnings": {
+    "signInAction": "로그인",
+    "tabReceived": "수신됨",
+    "loadMore": "더 보기",
+    "sourcePpv": "유료 조회",
+    "totalShares": "공유"
+  },
+  "supporters": {
+    "seeAll": "모두 보기"
+  },
+  "earningsInsights": {
+    "photo": "사진",
+    "music": "음악",
+    "peopleSub": "최근 30일",
+    "fractions": "프랙션",
+    "likes": "좋아요",
+    "live": "라이브",
+    "text": "텍스트",
+    "peopleEmpty": "아직 없음"
+  },
+  "earnings": {
+    "today": "오늘",
+    "yesterday": "어제",
+    "last7": "7일",
+    "last30": "30일",
+    "thisMonth": "이번 달",
+    "thisYear": "올해",
+    "allTime": "전체 기간",
+    "srcPpv": "유료 조회",
+    "srcAffiliate": "제휴",
+    "srcFractions": "프랙션",
+    "colPayments": "결제",
+    "viewPost": "포스트 보기",
+    "srcBounties": "바운티",
+    "srcRewards": "보상",
+    "loadMore": "더 보기",
+    "tabOverview": "개요",
+    "tabSources": "출처",
+    "tabPosts": "게시물",
+    "tabTransactions": "거래",
+    "downloadCsv": "CSV 다운로드",
+    "srcSubscriptions": "구독",
+    "srcAds": "광고",
+    "srcOther": "기타",
+    "otherSources": "기타"
+  },
+  "myWeek": {
+    "views": "조회수",
+    "likes": "좋아요",
+    "chartTitle": "최근 7일",
+    "today": "오늘",
+    "tipAmount": "{{amount}} 토큰",
+    "signInAction": "로그인"
+  },
+  "packPay": {
+    "currencies": "모든 통화",
+    "card": "카드로 결제",
+    "useCrypto": "암호화폐로 결제",
+    "check": "결제 내역 확인"
+  },
+  "peerBuy": {
+    "available": "사용 가능",
+    "cancel": "취소",
+    "currency": "통화",
+    "until": "만료일"
+  },
+  "mintStorage": {
+    "tokens": "{{amount}} 토큰"
+  },
+  "arena": {
+    "copyLink": "링크 복사",
+    "backToArcade": "아케이드로 돌아가기"
+  },
+  "nftPro": {
+    "allChains": "모든 체인",
+    "buyNow": "지금 구매하기",
+    "colSales": "판매",
+    "confirming": "지갑에서 확인하세요",
+    "kindSale": "판매",
+    "listed": "판매 중",
+    "liveTitle": "Riftn에서 라이브 중",
+    "offers": "제안",
+    "price": "가격",
+    "size": "크기",
+    "sort": "정렬",
+    "statSales": "판매",
+    "tabCollections": "컬렉션",
+    "tapeOffers": "제안",
+    "tapeSales": "판매",
+    "title": "NFT 마켓",
+    "details": "세부 정보",
+    "max": "최대",
+    "status": "상태",
+    "min": "최소"
+  },
+  "liveQuality": {
+    "source": "최고 품질",
+    "saver": "데이터 절약 모드",
+    "auto": "자동"
+  },
+  "premiumPlan": {
+    "privacy": "개인정보",
+    "failed": "실패했습니다. 다시 시도하세요.",
+    "soon": "곧 열립니다",
+    "stopBack": "유지",
+    "engagersEmpty": "아직 없음",
+    "noMark": "없음"
+  },
+  "network": {
+    "listMessage": "메시지",
+    "listSelect": "선택",
+    "selectedCount_one": "{{count}}개 선택됨",
+    "selectedCount_other": "{{count}}개 선택됨",
+    "broadcast": {
+      "change": "변경",
+      "addNote": "메시지 추가 (선택 사항)",
+      "rowSelected": "선택됨"
+    },
+    "titleOther": "네트워크",
+    "friends": "친구",
+    "sort": "정렬",
+    "viewProfile": "프로필 보기",
+    "message": "메시지 보내기",
+    "favorite": "즐겨찾기에 추가",
+    "unfavorite": "즐겨찾기에서 삭제",
+    "favorites": "즐겨찾기",
+    "unfollow": "팔로우 해제",
+    "unfollowed": "{{name}} 팔로우를 취소했습니다",
+    "removeFollower": "팔로워 삭제",
+    "block": "차단",
+    "blocked": "{{name}}을(를) 차단했습니다",
+    "actionFailed": "잘되지 않았습니다. 다시 시도하세요.",
+    "moveUp": "위로 이동",
+    "moveDown": "아래로 이동",
+    "deleteListTitle": "{{name}}을(를) 삭제할까요?",
+    "selectNone": "없음"
+  },
+  "sharePage": {
+    "copied": "링크 복사 완료",
+    "dark": "다크",
+    "howTitle": "사용 방식",
+    "copyLink": "링크 복사"
+  },
+  "shareIn": {
+    "title": "공유 대상",
+    "newPost": "새 게시물"
+  },
+  "downloads": {
+    "waiting": "대기 중",
+    "doneStatus": "완료"
+  },
+  "postShot": {
+    "saveToPhotos": "사진에 저장"
+  },
+  "matureAge": {
+    "confirm": "성인 콘텐츠 표시"
+  },
+  "bankTopup": {
+    "addTokens": "토큰 추가",
+    "title": "토큰 추가",
+    "bestValue": "가장 알뜰한 선택"
+  },
+  "coAuthors": {
+    "inviteButton": "초대",
+    "decline": "거절",
+    "cancelInvite": "취소",
+    "accept": "수락"
+  },
+  "livePoints": {
+    "rewards": "보상",
+    "messageLabel": "메시지",
+    "give": {
+      "howMany": "몇 개"
+    },
+    "studio": {
+      "done": "완료"
+    }
+  },
+  "comparison": {
+    "sortBy": "정렬 기준",
+    "f": {
+      "text": "텍스트 게시물",
+      "bookmarks": "북마크",
+      "live-chat": "라이브 채팅",
+      "gift-subs": "구독권 선물하기",
+      "ppv": "유료 콘텐츠",
+      "dm": "다이렉트 메시지",
+      "generate-image": "이미지 생성",
+      "generate-music": "음악 생성",
+      "background": "배경 제거",
+      "learning": "크리에이터 강좌",
+      "fraction-market": "프랙션 마켓",
+      "staking": "스테이킹 배지",
+      "treasury": "DAO 금고",
+      "post-visibility": "게시물 공개 범위",
+      "muted-words": "뮤트한 단어",
+      "subathon-timer": "서브아톤 타이머",
+      "table-search": "표 텍스트 찾기 및 바꾸기",
+      "settings-search": "설정 검색",
+      "content-default": "기본 공개 범위",
+      "email-notifications": "이메일 알림",
+      "background-play": "백그라운드 재생",
+      "scheduled-messages": "예약된 메시지"
+    },
+    "reset": "검색 지우기"
+  },
+  "chatMenu": {
+    "select": "선택",
+    "mute1h": "1시간",
+    "mute1d": "1일",
+    "mute7d": "7일",
+    "markRead": "읽음 처리",
+    "encryptOff": "암호화 끄기",
+    "encrypt": "채팅 암호화",
+    "unblock": "사용자 차단 해제",
+    "block": "사용자 차단",
+    "clearHistory": "기록 삭제",
+    "archivedChats": "보관된 채팅",
+    "unpin": "고정 해제"
+  },
+  "games": {
+    "spend": {
+      "usernamePlaceholder": "@사용자이름",
+      "days_one": "{{count}}일",
+      "days_other": "{{count}} 일",
+      "seconds_one": "{{count}} 초",
+      "seconds_other": "{{count}} 초",
+      "minutes_one": "{{count}} 분",
+      "minutes_other": "{{count}} 분",
+      "yourTurn": "내 차례",
+      "status_declined": "거절됨",
+      "retry": "다시 시도",
+      "you": "나",
+      "decline": "거절",
+      "history": "구매 내역",
+      "status_cancelled": "취소됨"
+    },
+    "chess": {
+      "decline": "거절",
+      "openChallenges": "열린 도전",
+      "color": {
+        "random": "랜덤",
+        "white": "흰색",
+        "black": "검정"
+      },
+      "accept": "수락"
+    },
+    "linkCopied": "링크 복사 완료",
+    "signIn": "로그인",
+    "okey": {
+      "invite": "초대",
+      "discard": "삭제"
+    },
+    "playcoins": {
+      "sendTitle": "{{symbol}} 보내기",
+      "holdersTitle": "상위 보유자",
+      "nameLabel": "이름",
+      "symbolLabel": "심볼"
+    },
+    "sillycoin": {
+      "toPlaceholder": "@사용자이름",
+      "amountPlaceholder": "몇 개",
+      "fromLine": "{{name}}님으로부터",
+      "numberStyle": "숫자 스타일",
+      "maxed": "최대"
+    },
+    "gratitude": {
+      "turn1m": "1분",
+      "turn1d": "1일",
+      "howItWorks": "사용 방식",
+      "decline": "거절",
+      "rowSent": "초대 보냈습니다",
+      "sent": "초대 보냈습니다",
+      "yourTurn": "내 차례",
+      "invites": "초대",
+      "sendInvite": "초대하기",
+      "accept": "수락",
+      "turn5m": "5분"
+    },
+    "streamwich": {
+      "goLive": "라이브 시작",
+      "petHatch": "라이브 스튜디오 열기",
+      "toPlaceholder": "@사용자이름",
+      "amountPlaceholder": "몇 개",
+      "fromLine": "{{name}}님으로부터",
+      "maxed": "최대",
+      "upgrade": {
+        "studio": "스튜디오"
+      },
+      "skin": {
+        "neon": "네온"
+      }
+    },
+    "splurge": {
+      "empty": "아직 없음",
+      "arcade": "아케이드"
+    }
+  },
+  "streamPet": {
+    "invite": {
+      "notNow": "나중에"
+    },
+    "errors": {
+      "failed": "문제가 발생했습니다. 다시 시도하세요."
+    },
+    "studio": {
+      "color": "색상",
+      "save": "저장",
+      "name": "이름"
+    },
+    "free": "무료"
+  },
+  "dmTranslateTo": {
+    "short": "언어"
+  },
+  "quickReply": {
+    "open": "채팅창 열기"
+  },
+  "fanBadge": {
+    "error": "저장할 수 없습니다. 다시 시도하세요.",
+    "colour": {
+      "black": "검정",
+      "white": "흰색",
+      "gold": "골드"
+    }
+  },
+  "badgeOrder": {
+    "reset": "초기화"
+  },
+  "badgeMuseum": {
+    "saveFailed": "저장할 수 없습니다. 다시 시도하세요.",
+    "seeAll": "모두 보기",
+    "name": {
+      "followers": "팔로워 {{value}}명",
+      "likes": "좋아요 {{value}}개"
+    },
+    "hint": {
+      "followers": "팔로워"
+    }
+  },
+  "collect": {
+    "statusWaiting": "대기 중",
+    "uploadFailed": "업로드 실패",
+    "download": "다운로드",
+    "nDays": "{{n}} 일",
+    "shelfCreated": "생성됨",
+    "start": "시작"
+  },
+  "nftCreate": {
+    "notNow": "나중에",
+    "removePicture": "사진 삭제",
+    "addDescription": "설명 추가",
+    "changeArt": "변경",
+    "name": "제목",
+    "description": "설명 (선택 사항)",
+    "none": "아직 아무것도 없습니다.",
+    "minting": "민팅 중…",
+    "text": "텍스트",
+    "untitled": "제목 없음"
+  },
+  "listening": {
+    "live": "라이브 라디오"
+  },
+  "binaryMetal": {
+    "howEyebrow": "사용 방식",
+    "slower": "느림",
+    "faster": "더 빠르게",
+    "linkCopied": "링크 복사 완료",
+    "play": "재생"
+  },
+  "arcadeShare": {
+    "shareLink": "링크 공유하기"
+  },
+  "liveMini": {
+    "soundOnly": "소리만",
+    "play": "재생"
+  },
+  "teamAccess": {
+    "invite": "초대",
+    "invitedStatus": "초대 보냈습니다",
+    "decline": "거절",
+    "noActivity": "아직 아무것도 없습니다.",
+    "perm": {
+      "dms": "메시지",
+      "live": "라이브 시작",
+      "profile": "프로필 편집"
+    },
+    "role": {
+      "admin": "관리자",
+      "editor": "편집기"
+    },
+    "accept": "수락"
+  },
+  "experience": {
+    "save": "저장",
+    "failed": "저장하지 못했어요. 다시 시도해 주세요.",
+    "jobTitle": "제목",
+    "month": "월",
+    "year": "년",
+    "addLogo": "로고 추가"
+  },
+  "cards": {
+    "youGet": "받는 금액",
+    "statusDeclined": "거절됨",
+    "decline": "거절",
+    "listSaveFailed": "저장하지 못했습니다. 다시 시도하세요.",
+    "accept": "수락",
+    "statusCancelled": "취소됨"
+  },
+  "chatMedia": {
+    "photos": "사진",
+    "more": "더 보기",
+    "gifs": "GIF"
+  },
+  "publicQuote": {
+    "sent": "전달됨"
+  },
+  "inviteClaim": {
+    "hide": "숨기기"
+  },
+  "affiliateGuide": {
+    "copy": "링크 복사"
+  },
+  "earnNft": {
+    "claimed": "수령 완료",
+    "done": "완료"
+  },
+  "mutedPosts": {
+    "unmuted": "{{name}}님 뮤트를 해제했습니다"
+  },
+  "statsGrowth": {
+    "allMembers": "전체 회원",
+    "periods": {
+      "agents": "최근 30일",
+      "activeMonthly": "최근 30일"
+    }
+  },
+  "tokenPacks": {
+    "less": "간단히 표시",
+    "none": "아직 배지 없음",
+    "payWith": "결제 수단",
+    "title": "토큰 구매",
+    "top": "최상위 등급 달성"
+  },
+  "safety": {
+    "goBack": "뒤로",
+    "reasonChild": "아동 학대",
+    "reasonSexual": "성적 콘텐츠"
+  },
+  "myFiles": {
+    "selectAll": "모두 선택",
+    "deletedToast": "삭제됨",
+    "cancel": "취소",
+    "checkedToday": "오늘",
+    "colSize": "크기",
+    "copyLink": "링크 복사",
+    "delete": "삭제",
+    "download": "다운로드",
+    "errGeneric": "문제가 발생했습니다. 다시 시도하세요.",
+    "exp1d": "1일",
+    "exp30d": "30일",
+    "exp7d": "7일",
+    "expNever": "없음",
+    "filterShared": "공유됨",
+    "filterTrash": "휴지통",
+    "folderName": "폴더 이름",
+    "folders": "폴더",
+    "hide": "숨기기",
+    "linkCopied": "링크 복사 완료",
+    "modeOnlyMe": "나만",
+    "more": "더 보기",
+    "newFolder": "새 폴더",
+    "nothingHere": "아직 아무것도 없습니다",
+    "opening": "여는 중…",
+    "passwordPlaceholder": "비밀번호",
+    "reasonChild": "아동 학대",
+    "reasonSexual": "성적 콘텐츠",
+    "restore": "복원",
+    "save": "저장",
+    "select": "선택",
+    "signIn": "로그인",
+    "size": "크기",
+    "stateWaiting": "대기 중",
+    "storage": "저장소",
+    "today": "오늘",
+    "upload": "업로드",
+    "whoOnlyMe": "나만",
+    "whoShared": "공유됨",
+    "yesterday": "어제",
+    "colName": "이름",
+    "copy": "복사",
+    "details": "세부 정보",
+    "done": "완료",
+    "freeSpace": "무료"
+  },
+  "books": {
+    "bookTitle": "제목",
+    "cancel": "취소",
+    "cover": "커버",
+    "daysN": "{{n}} 일",
+    "delete": "삭제",
+    "description": "설명",
+    "errGeneric": "문제가 발생했습니다. 다시 시도하세요.",
+    "font": "글꼴",
+    "fractions": "프랙션",
+    "freshBooks": "Riftn 새 소식",
+    "getTokens": "토큰 받기",
+    "holdersShare": "홀더",
+    "justNow": "방금",
+    "language": "언어",
+    "last30": "최근 30일",
+    "linkCopied": "링크 복사 완료",
+    "moveDown": "아래로 이동",
+    "moveUp": "위로 이동",
+    "never": "없음",
+    "publishNow": "게시",
+    "quoteCard": "인용 카드",
+    "releaseNow": "현재",
+    "removeFromLibrary": "라이브러리에서 제거",
+    "save": "저장",
+    "seeAll": "모두 보기",
+    "signIn": "로그인",
+    "sortBy": "정렬",
+    "textSize": "텍스트 크기",
+    "thinking": "생각 중…",
+    "tipAuthor": "작성자에게 팁 주기",
+    "today": "오늘",
+    "translate": "번역",
+    "unlock": "잠금 해제",
+    "genre_war": "워",
+    "genre_science": "과학",
+    "genre_tech": "기술",
+    "genre_travel": "여행",
+    "readersAddPlaceholder": "@사용자이름",
+    "readersRemove": "{{name}} 제거",
+    "copy": "복사",
+    "genre_comedy": "코미디",
+    "genre_drama": "드라마",
+    "genre_education": "교육",
+    "genre_fantasy": "판타지",
+    "genre_horror": "호러",
+    "next": "다음",
+    "free": "무료",
+    "genre_thriller": "스릴러",
+    "modeFree": "무료",
+    "genre_western": "서부극",
+    "quote": "인용"
+  },
+  "hidePerson": {
+    "myPosts": "내 게시물",
+    "change": "변경"
+  },
+  "jackpotPage": {
+    "copied": "링크 복사 완료",
+    "days": "일",
+    "hours": "시간",
+    "yourBalance": "내 잔액",
+    "cancel": "취소",
+    "getTokens": "토큰 받기",
+    "zoomIn": "확대",
+    "zoomOut": "축소",
+    "recentTitle": "방금 참여함",
+    "showMore": "더 보기",
+    "rulesTitle": "사용 방식",
+    "minutes": "최소",
+    "menuLabel": "잭팟",
+    "potLabel": "잭팟"
+  },
+  "reel": {
+    "readArticle": "글 읽기",
+    "openPost": "포스트 열기"
+  },
+  "scrollerMenu": {
+    "more": "더 보기",
+    "getTokens": "토큰 받기"
+  },
+  "printShop": {
+    "update": "업데이트",
+    "more": "더 보기",
+    "apiKey": "API 키"
+  },
+  "square": {
+    "copied": "링크 복사 완료",
+    "enter": "들어가기",
+    "flip": "뒤집기",
+    "goLive": "라이브 시작",
+    "reconnecting": "다시 연결 중",
+    "say": "하고 싶은 말을 적어 보세요",
+    "soundOn": "소리 켜기",
+    "chat": "채팅"
+  },
+  "privateLive": {
+    "failed": "실패했습니다. 다시 시도하세요.",
+    "liveNow": "라이브 진행 중",
+    "decline": "거절",
+    "removeName": "{{name}} 제거",
+    "tabWaiting": "대기 중",
+    "acceptAll": "모두 수락",
+    "accept": "수락"
+  },
+  "plugIn": {
+    "nothingYet": "아직 아무것도 없습니다."
+  },
+  "autoSave": {
+    "done": "완료"
+  },
+  "livingFaq": {
+    "status": "상태"
+  },
+  "accountType": {
+    "type": {
+      "business": "비즈니스"
+    },
+    "cat": {
+      "artist": "아티스트",
+      "brand": "브랜드",
+      "community": "커뮤니티",
+      "app": "앱",
+      "other": "기타"
+    }
+  },
+  "quiz": {
+    "questionPlaceholder": "질문"
+  },
+  "postSpacing": {
+    "saveFailed": "저장하지 못했습니다. 다시 시도하세요.",
+    "startNow": "지금 시작",
+    "oneDay": "1일",
+    "days": "{{n}} 일",
+    "oneHour": "1시간"
+  },
+  "builderSpace": {
+    "arcadeTitle": "아케이드"
+  },
+  "photoTags": {
+    "done": "완료"
+  },
+  "arcadeCard": {
+    "play": "재생"
+  },
+  "download": {
+    "device": {
+      "android": "안드로이드"
+    }
   }
 }

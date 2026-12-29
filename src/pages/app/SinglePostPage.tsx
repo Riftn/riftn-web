@@ -302,7 +302,7 @@ function getContentType(post: DeHubNFT): 'video' | 'image' | 'post' | 'live' {
  * Transform API NFT data to VideoItem format
  */
 function toVideoItem(nft: DeHubNFT): VideoItem {
-  const views = formatViews(resolveViewCount(nft)).replace(' views', '');
+  const views = formatViews(resolveViewCount(nft));
   const storedTitle = nft.title || nft.name || '';
   const rawDescription = nft.description && nft.description !== storedTitle ? nft.description : undefined;
   // Videos can carry an attached sound as a [soundtrack:…] tag — play it, don't print it.
@@ -431,7 +431,7 @@ function toVideoItem(nft: DeHubNFT): VideoItem {
  * Transform API NFT data to ImagePost format
  */
 function toImagePost(nft: DeHubNFT): ImagePost {
-  const views = formatViews(resolveViewCount(nft)).replace(' views', '');
+  const views = formatViews(resolveViewCount(nft));
   
   // Canonical image resolution (matches feed normalization)
   const primaryImage = buildImageUrl(nft.tokenId, nft.imageUrl) || '/placeholder.svg';
@@ -528,7 +528,7 @@ function toImagePost(nft: DeHubNFT): ImagePost {
  * Transform API NFT data to TextPost format
  */
 function toTextPost(nft: DeHubNFT): TextPost {
-  const views = formatViews(resolveViewCount(nft)).replace(' views', '');
+  const views = formatViews(resolveViewCount(nft));
   const rawTimestamp = nft.createdAt || nft.created_at || (nft as any).mintedAt || (nft as any).minted_at || (nft as any).updatedAt || (nft as any).updated_at;
   const timestamp = rawTimestamp && !/^(just now|\d+[smhdwy]|\d+mo)$/i.test(String(rawTimestamp).trim()) ? rawTimestamp : undefined;
   const streamInfo = nft.streamInfo;
@@ -712,7 +712,7 @@ function toLiveStream(nft: DeHubNFT): LiveStream {
     avatar,
       title: streamObj?.title ?? nft.title ?? nft.name ?? '',
     game: nft.description || '',
-    viewers: formatViews(resolveViewCount(nft)).replace(' views', ''),
+    viewers: formatViews(resolveViewCount(nft)),
     thumbnail: buildImageUrl(nft.tokenId, nft.imageUrl) || '',
     tags: [],
     isLive: deriveIsLive(nft),

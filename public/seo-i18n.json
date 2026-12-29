@@ -3803,7 +3803,7 @@
     },
     "tr": {
       "title": "Etkinlikler | Riftn'da buluşmalar ve topluluk etkinlikleri",
-      "description": "Riftn'ın yaklaşan topluluk etkinliklerine göz atın, buluşmalara katılacağınızı bildirin ve merkeziyetsiz, kullanıcılarının sahip olduğu bu sosyal platformda kendi etkinliğinizi düzenleyin.",
+      "description": "Riftn'ın yaklaşan topluluk etkinliklerine göz at, buluşmalara katılacağını bildir ve merkeziyetsiz, kullanıcılarının sahip olduğu bu sosyal platformda kendi etkinliğini düzenle.",
       "h1": "Riftn Etkinlikleri",
       "body": "<p>Etkinlikler, Riftn&#39;da listelenen topluluk buluşmaları, ama ve çağrılarıdır. Yaklaşan şeylere göz atın, açık olan herhangi bir şeye yanıt verin ve kendi etkinliğinize ev sahipliği yapın, her etkinliğin kendi sayfası ve kartı olur.</p>"
     }
@@ -14003,8 +14003,8 @@
       "body": "<p>Het lanceerplatform is waar een bedrijf, project of maker een munt uitgeeft op Riftn. Live lanceringen worden weergegeven met hun activiteit en het maken ervan wordt vanaf dezelfde pagina uitgevoerd.</p>\n<p>Munten zijn speculatieve activa en kunnen hun waarde volledig verliezen. Niets is hier beleggingsadvies.</p>"
     },
     "tr": {
-      "title": "Lansman Platformu | Riftn",
-      "description": "Riftn lansman platformunda bir işletmeyi tokenleştirin: aktif tokenlara göz atın veya kendinizinkini oluşturun.",
+      "title": "Lansman platformu | Riftn",
+      "description": "Riftn lansman platformunda bir işletmeyi tokenleştir: aktif tokenlara göz at veya kendininkini oluştur.",
       "h1": "Riftn Lansman Platformu",
       "body": "<p>Launchpad, bir işletmenin, projenin veya yaratıcının Riftn&#39;da coin çıkardığı yerdir. Canlı lansmanlar etkinlikleriyle birlikte listelenir ve aynı sayfadan bir lansman oluşturur.</p>\n<p>Madeni paralar spekülatif varlıklardır ve değerlerini tamamen kaybedebilirler. Buradaki hiçbir şey yatırım tavsiyesi değildir.</p>"
     }

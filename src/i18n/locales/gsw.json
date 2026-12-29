@@ -461,7 +461,6 @@
     "faq": {
       "a2": "No. Mach weiter mit dem Streaming, wo deine Zielgruppe heute ist, und baue parallel auf Riftn aus. Poste kreuzweise vom Riftn-Composer, sodass jede Plattform, die du schon nutzt, auf deine eigene Zielgruppe verweist.",
       "a3": "Ja. Wähl OBS, wenn du live gehst, und Riftn gibt dir einen dauerhaften Stream-Key für OBS, Streamlabs oder jedes andere RTMP-Encoder. Du kannst auch direkt von deinem Handy, deinem Browser oder einer Capture-Karte live gehen.",
-      "a5": "Öffne die Affiliate-Seite, um deinen Link zu holen. Wer über dich beitritt, wird dir zugeschrieben, und du kassierst 20% von deren Aktivität plus 5% wiederkehrend von den Personen, die sie einladen – ausbezahlt in Riftn-Tokens.",
       "q2": "Muss ich auf TikTok oder Twitch mit dem Streamen aufhören?",
       "q3": "Ja, du kannst mit OBS streamen.",
       "q5": "Wie funktioniert mei Invitierlink?"
@@ -480,7 +479,6 @@
     },
     "reasons": {
       "body2": "De Follower:schäi sünd nit eini Rigi in enandere Dataabäi. Streams und Uploads gönnt mer auf-chain in de Wallet, de Feed is chronologisch, und de Code is open source – so kann mer nit stillschweigend de Regli umschribi.",
-      "body3": "De Invite-Link zahlt dir 20% vom Aktivität von jedermännle, der durch ihn beitrete, plus 5% wiederkehrend von den Leut, die sie dann weiterempfehlen, ausbezahlt in Riftn-Tokens.",
       "body4": "Host live Audio-Stages für Fragen, Kollaborationen und Watchpartys. Verkündig eine vorher mit einer Karte, die deine Audience teilen kann, und hör dir die aufgezeichneten an.",
       "body5": "Verbinde deine anderen Konten einmalig mit und veröffentliche auf X, Instagram, YouTube, TikTok, Farcaster und acht weitere Plattformen via dem Riftn-Composer. Lass TikTok als dein Entdeckungs-Engine, während du deine eigene Community aufbaust.",
       "body6": "Importiere ein ganzes YouTube-Kanal, oder ein TikTok-, Vimeo- oder SoundCloud-Profil auf einmal. Der genaue Preis wird in Riftn-Token angezeigt, bevor du zahlst.",
@@ -1993,7 +1991,6 @@
     "refundAddressHint": "Wenn de Swap nid chöi fertig gmacht wärde, wird dini {{symbol}} dohäre zruggschickt.",
     "sendFromWallet": "{{amount}} {{symbol}} us minere Wallet schicke",
     "walletSendSubmitted": "Gschickt. Dis ETH chunnt i es paar Minute uf Base aa.",
-    "earningsComparisonNote": "Konkurrenz-Zahle sind Schätzige us publizierte Brange-Umfang, nöd gmesseni Uszahlige — echti RPM variiere stark je nach Nische, Land vom Publikum und Uusseh-Ziit, drum passe jede Rate a, zum dem, was du würklech verdienst. D Riftn-Zahl isch din echti Tip-Iincho, umgrechnet zum aktuelle Token-Priis, und schliesst Abos, PPV und Ladä-Verchauf us. Uusseh-Ziite werded us dim jüngschte 100 Posts zämegezählt.",
     "txGeneric": "{{type}} — {{amount}} Tokens",
     "txAiPromptSpent": "Bezahlt {{amount}} Tokens für AI-Prompt",
     "txReceivedFrom": "{{amount}} Tokens vo {{from}} übercho",
@@ -2243,7 +2240,6 @@
   },
   "leaderboard": {
     "title": "Rangllischte",
-    "subtitle": "Aktualisiert sich automatisch alli 5 Minute",
     "holdings": "Besitz",
     "spent": "Usgee",
     "earned": "Verdient",
@@ -2858,7 +2854,6 @@
       "examples": "Eimal am Tag poschte über: unabhängigi Musig\nStil: gwundrig, churz und im Plauderton\nBis zu 2 aktuelli Biiträg am Tag like über: Musig, Live-Shows, Vinyl",
       "preparing": "Vorbereitung der Aufgabe…",
       "run": "Prompt ausführen",
-      "limits": "Ei daily Post und bis zu 3 passende Likes pro Aufgabe. Alle Agenten hunn a 20-Minuten-Post-Lücke. Fotos hunn a kontrollierte Caption; Videos braucha a Coverbild. Posts bleiba unter 500 Zeichen. Kein Gas, ausser beim Minten; Schreiben darf Credits benützen.",
       "createFirst": "Erstelle unten einen Agenten, um ihm eine Aufgabe zu geben.",
       "list": "Aufgaben",
       "refresh": "Ufrische",
@@ -2894,7 +2889,6 @@
         "author": "Autor (optional)",
         "category": "Kategorie (optional)",
         "authorPlaceholder": "@Benutzername oder Wallet",
-        "categoryPlaceholder": "Genauer Kategoriename",
         "filterHelp": "Lass die Filter leer für alle Posts.",
         "mode": "Aufgabe",
         "write": "Instruktionen schreiben",
@@ -3887,7 +3881,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Verknüpf en Token im Gruppe-Chopf (bearbeite, dänn Ticker) und jede Kauf erschiint i dem Chat.",
-      "unsupported": "${{symbol}} isch uf ere Chain oder eme Pool-Typ, wo de Kauf-Bot no nöd überwacht. Unterstützt: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism und Avalanche (Pools im Uniswap-v2/v3-Stil).",
       "enabled": "Kauf-Alerts poste",
       "minUsd": "Chliinschte Kauf zum Poste"
     },
@@ -5729,7 +5722,6 @@
       }
     },
     "avatarTitle": "Redends Porträt",
-    "avatarRequirements": "Quadratischs PNG-Porträt, 512–2048 Pixel, bis 5 MB. Mono 24 kHz 16-bit PCM WAV, 5–30 Sekunde. De letscht Bruchteil vonere Sekunde wird mit Stilli ufgfüllt.",
     "avatarPortrait": "Porträt-PNG uswähle",
     "avatarAudio": "Sprach-WAV uswähle",
     "avatarPermission": "Ich ha d Erlaubnis, das Porträt z animiere und das Audio z bruuche.",
@@ -5751,7 +5743,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Hänk en Quell-Clip aa zum Verlängere.",
     "extensionSeconds": "+{{seconds}}s neus Material",
-    "extensionHelp": "Git din Quell-Clip mit öppe vier neue Sekunde zrugg. D Usgab wird uf bis zu 720p bi 24 fps skaliert. Für d Verlängerig wird neus Audio generiert.",
     "extensionForward": "Öppe vier Sekunde nach dim Quell-Clip hinzuefüege",
     "extensionBackward": "Öppe vier Sekunde vor dim Quell-Clip hinzuefüege",
     "expandDescription": "Neui Bildränder generiere. Optionale Prompt uf Englisch; ei Quellbild.",
@@ -5766,7 +5757,6 @@
       "progress": "{{completed}} vo {{total}} Wüsse-Checks bestande",
       "check": "Antwort prüefe",
       "correct": "Wüsse-Check bestande",
-      "retry": "Probier's nomal. Lueg d Lektion obe nomal aa.",
       "exerciseTitle": "Praktischi Üebig",
       "exerciseHint": "Öffne es bearbeitbars Biispiel i dim eigete Studio-Arbetsbereich. En Entwurf öffne isch gratis; d Generierig bruucht dini Prüefig und es eigets Aagebot. Bearbeit s Biispiel vorem Generiere.",
       "openExercise": "Üebigs-Entwurf öffne",
@@ -6386,7 +6376,6 @@
     "copy": "Kopieren",
     "speaker": "Sprecher",
     "readyToDownload": "Bereit zum Download",
-    "noPreviewForFormat": "Dieses Format wird im Browser nicht angezeigt. Lade es herunter und öffne es in deiner 3D-Software – oder generiere nächstes Mal als GLB, um es hier anzuschauen.",
     "threeDModel": "3D-Modell",
     "aspectGeneration": "{{aspect}}-Generierung",
     "reconstructedFromImage": "Aus a Referenzbild rekonstruiert.",
@@ -7705,8 +7694,7 @@
       },
       "audiences": {
         "everyone": "Alle",
-        "followers": "Follower",
-        "subscribers": "Abonnenten"
+        "followers": "Follower"
       },
       "actionTypes": {
         "alert": "Zeig a Alert.",
@@ -7981,7 +7969,6 @@
     "publishing": "Wird veröffentlicht…",
     "youAreGoingLive": "Du bisch jetzt Live",
     "streamIsReady": "Live stream isch bereit",
-    "web3AuthSlow": "Web3Auth Service isch momentan langsam oder timeout. Bitte überprüf dini Internetverbindig oder versuch z'aktualisiere.",
     "signingFailed": "Blockchain Signing isch fehlgschlage. Bitte überprüf dini Wallet oder aktualisier d'Siite.",
     "createStreamFailed": "Stream konnte nit erstellt werde",
     "copied": "I d'Zwüschablage kopiert",
@@ -8289,7 +8276,6 @@
     "signInForAudioLibrary": "Mäld di aa, zum dini privati Audio-Bibliothek z öffne.",
     "audioLibraryFailed": "Dis gspeicherete Audio het nöd chönne glade wärde. Probier s nomol.",
     "audioSavePending": "S Audio isch parat, aber s Speichere i dini privati Bibliothek staht no us. Wiitermache, zum s abzhole.",
-    "confirmInterruptedRetry": "Di unterbrocheni Audio- oder Assistänt-Ufgab nomol probiere. Ihres vorherige Resultat isch unbekannt und en neue Versuech chönnt Arbet widerhole. Di bestehendi Zahlig und di bezahlte Job-IDs wärde wiiter bruucht.",
     "disconnect": "Trenne ab",
     "resumeRun": "Gspeicherete Durchlauf wiiterfüehre",
     "recoveryHint": "Job- und Zahligs-Referänze sind uf dem Grät gspeicheret. Füehr unterbrocheni Arbet wiiter, bevor du en neue Durchlauf startisch.",
@@ -8986,7 +8972,6 @@
       "magicRing": "E Ring landet i de Mitti und klinget mit Glitzer.",
       "spartans": "E Schildu-Mauer marschiert dur de Stream.",
       "party": "Konfetti fliegt und e Disco-Chugle fallt ine.",
-      "gold10": "De Bildschirm wird goldig und Münzere rägnet 10 Sekunde lang.",
       "ultimate": "Jedes Fäscht glichzitig — goldig, Konfetti, Münzere und e Trophäe."
     },
     "ttsLabel": "Sag öppis laut",
@@ -9446,7 +9431,6 @@
       "diffusion": "Streuig",
       "saving": "Frame wird vorbereitet…",
       "useFrame": "Grenderets Frame als Shot-Referänz bruuche",
-      "frameHint": "Erstellt es 320 × 180 PNG und füegt s de Referänze vo dem Shot dezue. Prüef s Referänz-Limit und s Modell-Aagebot vor em Generiere.",
       "frameName": "Szenebühni-Frame"
     },
     "film": {
@@ -9518,7 +9502,6 @@
       "rangeHint": "Jede Datei fügt e 2,2‑Sekunde Riftn‑Endi hinzu.",
       "exportingClips": "Exportiere Clip {{current}} vo {{total}}",
       "archiveTooLarge": "Dr Download überschritt 512 MiB. Exportier weniger Clips oder wähl e nidrigeri Uflösig.",
-      "gifHint": "Looping-Animation ohni Ton. Bis zu 60 Sekunde, 640 Pixel und 15 fps. Inkludiert dis Logo am Ändi.",
       "gifTooLong": "Schniide d'Timeline uf höchstens 60 Sekunde zrugg, oder wähl MP4 oder WebM.",
       "title": "Abelade",
       "stillDescription": "Aktuells Bild als Bild speichere.",
@@ -10336,7 +10319,6 @@
       "tokenCopied": "Ersatzkopie",
       "tokenCurrency": "Währung",
       "tokenDecimals": "Zehntelstellen",
-      "tokenHint": "Formatiere Werte in deinem Text, indem du Platzhalter in Text einsetzt. Für diese Ebene wählst du \"Platzhalter in Text verwenden\". Die Formatierung bleibt bei Tabelle-Werten unverändert. Zahlenformate erfordern normale Zahlen; 25 wird als 25% in der Prozentsatz-Modus dargestellt.",
       "tokenLocale": "Nummer-Lokal",
       "trimToken": "Ich hätti en Idee, dass es besser wäre, wenn wir e chliini Gruppe hätten, wo wir uns austausche, was wir für e chliini Projäkt gschafft händ."
     },
@@ -10372,7 +10354,6 @@
       "compact": "Kompakti Ziffer",
       "currency": "Währung",
       "dataOrder": "Kategori-Ordnung",
-      "dateAxisHint": "ISO-Datums (2026-01-31) oder UTC-Zeitstempel (2026-01-31T14:30Z) im ersten Spaltenfeld verwenden. Positionen spiegeln die vergangene Zeit, inkl. Lücken, wider. Datums- und Zeitangaben werden auf allen Geräten in UTC angezeigt. Die Achsengrenzen erweitern die Skala, sodass alle Daten sichtbar bleiben.",
       "dateFormat": "Datum-Label-Format",
       "dateLocale": "Datum-Lokal",
       "decimals": "Zehntelstellen",
@@ -11149,7 +11130,6 @@
     "selectionShadows": {
       "apply": "Schatten anwenden",
       "colour": "Schattenfarbe",
-      "hint": "Wendet sich auf die ausgewählte Vordergrund-Grafik in einem Bearbeitungsschritt an. Unschärfe und Versätze verwenden die Referenzskala des Editors (1080p).",
       "mixed": "Die ausgewählten Ebenen haben unterschiedliche Schatten.",
       "remove": "Schatten entfernen",
       "title": "Schatten für Auswahl ({{count}})"
@@ -11420,8 +11400,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Beschrib s 3D-Objekt, wo du wotsch",
-      "queued": "Dis 3D-Objekt wird baut. Es landet im Tab Generierige.",
-      "note": "3D-Objekt chömed als churze, drehende Clip mit durchsichtigem Hintergrund i d Medie."
+      "queued": "Dis 3D-Objekt wird baut. Es landet im Tab Generierige."
     },
     "voiceClone": {
       "pickerLabel": "Dini Stimm klone",
@@ -11818,7 +11797,7 @@
     "claudeFaqAccount": "Nei. Öffentliche Inhaalt z'lese funktioniert ohni Account. Du bruchsch nur e Riftn Account, wenn du wotsch poste, tip-ge oder Riftn Token halte."
   },
   "badgeLadder": {
-    "intro": "Jedi Stufe kostet en fixe Betrag i Dollar. D'Token-Zahl danebe zeigt, was das zum Referenzpriis vo $0.001 kostet – d'App frogt nach dere Zahl, skaliert zum live Priis, und nie meh als das, drum chan en fallende Priis d'Barre nöd höcher setze oder e Stufe zruggnäh, wo du scho verdunke hesch."
+    
   },
   "postingAllowance": {
     
@@ -13070,7 +13049,6 @@
     "0eb34f866630": "AT Protocol (der Bluesky-Netzwerk)",
     "0ef9806c5055": "Nützt nit, probiert's wider.",
     "0f047e3971bf": "De Browser hät d'Wiedergab blockiert — druck no mal uf Play",
-    "0f175a807a6f": "Web3Auth-Kunden-ID nicht konfiguriert",
     "0f7bb833f7ae": "Deine Stimme konnte nicht aufgezeichnet werden",
     "0f95141495c2": "Scheitert beim Entsperren der Geldbörse",
     "0fa895900e3b": "E glühti Wand vo lebendige Kerze-Grafike un Börsenpanels um e dunkle Handelsbörse in Chartopia",
@@ -13952,7 +13930,6 @@
     "9523d9fbe79b": "Gestern",
     "9564f9fff0cc": "Habe eine Nachricht gelöscht von",
     "9596e412512f": "Eintritt",
-    "95d655080861": "Dieser Browser unterstützt nur WebGL 1. Das Spiel braucht aber WebGL 2. Ein Update vom Browser oder der Grafiktreiber löst das Problem meist.",
     "95db6862cfec": "Die Transaktion wurde gesendet, aber sie isch noch net bestätigt. Prüfe deine Wallet, bevor du es wieder versuchst.",
     "960f33ba4751": "Der Tip wurde rückgängig gemacht. Kein Tip wurde gesendet.",
     "961136f9207a": "Keine Antwort",
@@ -15495,7 +15472,6 @@
     "dfa2817fb222": "Erworbene Optione",
     "1f218e788605": "Referenzbilder",
     "30fd40fd22fd": "Endrame",
-    "2cc3e03f4453": "AI interpoliert zwüscht Start und End.",
     "67763f91d586": "End frame",
     "44d3ad658904": "Ton-Eingabe",
     "5152ac7a5f5b": "Synchroni-Synchroni-Musik-Reaktion (bis zu 3)",
@@ -15591,7 +15567,6 @@
     "7b4429f32dd9": "Nichts wird in diesem Land gestreamt, gemietet oder zum Verkauf angeboten. Versuche es in einem anderen Land — die Rechte variieren je nach Territorium.",
     "cf3ad1573bd1": "Über den Redakteur",
     "8ffc61077997": "Ein in-Browser-Videoeditor, der auf WebCodecs basiert und in Riftn integriert ist.",
-    "0d6178e3c2cf": "Multi-track-Zeitleiste, Live-Vorschau, Übergänge, per-Clip-Effekte und Audio sowie direkte MP4-/WebM-Export — alles client-seitig. Nichts verlässt deinen Browser, bis du postest.",
     "5abca84ba535": "Editor-Architektur inspiriert von",
     "b751c9aea6a3": "OpenCut",
     "6879405851e7": "(MIT). Alle Rendering-, Muxing- und UI-Code ist unsere eigene Implementierung.",
@@ -16634,8 +16609,6 @@
     "a54084383e3c": "Übereinstimmungen",
     "6a40edf1fc87": "WhatsApp",
     "c97583fe9025": "Folgeforderig aaneegnet",
-    "962b110538f3": "Folgeforderig abglehnt",
-    "ba4a26dec014": "Folgeforderig abglehnt",
     "d61764a4d479": "Alli Folgeforderige aaneegnet",
     "ad46eff2b5c5": "Folgeforderige aaneegnet",
     "e70a680fa824": "Alli Folgeforderige abglehnt",
@@ -16951,8 +16924,6 @@
     "5b7a1ac615bb": "Nachricht gschwiteret",
     "791ab06be905": "Nachricht gschwiteret",
     "78443791af16": "Nachricht gschwiteret",
-    "7199a134a339": "Gemeinschaft gschwiteret",
-    "c65a5314ca9e": "Gemeinschaft gschwiteret",
     "13931898084d": "Reagiere gschwiteret",
     "70db7d7e716b": "Nur d ersti Datei isch gschafft worde — Dateie sind immer no im Rollout",
     "27873a08f25d": "Funktionswunsch gschwiteret",
@@ -18018,7 +17989,6 @@
     "1ff76c54d10c": "Quelle geändert",
     "b7a218edc80a": "Nutze numerischi Beobachtige innerhalb vo einere Billion. Überspring e Kopfzeile, falls nötig",
     "84f46f13c324": "Bruuch höchstens 50 Beobachtige.",
-    "7d029f5d4dba": "1. 42",
     "9344a49b2b83": "Ungültige Datei: {{name}}",
     "d77ed09d4007": "{{name}} isch z gross (max 500 MB).",
     "f6b9549bd36a": "Cloud-Synchronisierig isch gschiteret für {{name}}. Ghalte lokal uf däm Gerät.",
@@ -18360,7 +18330,6 @@
     "49c11e509b8b": "Wähle weniger Vektorschichten, um den SVG innerhalb von zwei Megabyte zu halten",
     "b419f000b796": "Wähle eine Bibliothekssymbol, sechsstellige Farbe und Linienstärke von 1 bis 40",
     "63adccf7113f": "Ungültige Videoframeszeit",
-    "92ac7691a5d0": "Ungültige Videorange für Hintergrundentfernung",
     "01e570b1992f": "Videorange ist zu kurz für Hintergrundentfernung",
     "90f8df8b72b1": "Trimme diesen Clip auf 600 Quellsekunden, bevor du seinen Hintergrund entfernst",
     "9d06a5614401": "Hintergrundentfernungsframes fehlen für diese Range. Restaure den Hintergrund oder entferne ihn erneut, bevor du exportierst.",

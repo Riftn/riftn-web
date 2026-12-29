@@ -1,6 +1,9 @@
 {
   "chatBubble": {
     "title": "Blasenfarbe",
+    "modeOff": "Aus",
+    "automatic": "Automatisch",
+    "default": "Standard",
     "allTitle": "Blasenfarbe für alle Chats",
     "resetTheme": "Standard"
   },
@@ -10,6 +13,9 @@
     "hours": "Stunden"
   },
   "chat": {
+    "buyAlert": {
+      "title": "{{amount}} ${{symbol}} KAUF"
+    },
     "invalidFile": "Nicht unterstützter Chat-Anhang.",
     "emptyFile": "Diese Datei ist leer.",
     "photoUploading": "Foto wird hochgeladen",
@@ -64,6 +70,13 @@
   },
   "buildActivity": {
     "loadingSource": "Wird geladen …",
+    "loading": "Aktivität wird geladen…",
+    "contributors": "Beitragende",
+    "noMatches": "Keine Treffer",
+    "comments_one": "{{count}} Kommentar",
+    "comments_other": "{{count}} Kommentare",
+    "votes_one": "{{count}} Stimme",
+    "votes_other": "{{count}} Stimmen",
     "parentFolder": "Übergeordneter Ordner",
     "docsOnly": "Nur Dokumentation",
     "people": "Personen",
@@ -83,6 +96,7 @@
   },
   "collected": {
     "removeShown": "{{name}} aus deiner Wallet entfernen",
+    "more": "Mehr anzeigen",
     "oldestFirst": "Älteste zuerst",
     "newestFirst": "Neueste zuerst"
   },
@@ -125,6 +139,7 @@
   },
   "resetWallet": {
     "mismatch": "Passwörter stimmen nicht überein",
+    "rowButton": "Zurücksetzen",
     "tooShort": "Das Passwort muss mindestens {{count}} Zeichen lang sein",
     "breached": "Dieses Passwort ist in einem Datenleck aufgetaucht. Wähle ein anderes",
     "weak": "Wähle ein stärkeres Passwort (kombiniere Buchstaben, Zahlen und Symbole)",
@@ -144,6 +159,13 @@
   },
   "twoFactor": {
     "turnOn": "Aktivieren",
+    "rowTitle": "Zwei-Schritt-Anmeldung",
+    "rowOffDesc": "Beim Anmelden nach einem Code aus deiner Authenticator-App fragen.",
+    "manage": "Verwalten",
+    "manageTitle": "Zwei-Schritt-Anmeldung",
+    "openApp": "Zur Authenticator-App hinzufügen",
+    "nowOn": "Zwei‑Schritt‑Anmeldung ist aktiviert",
+    "codesSaved": "Ich habe diese Codes gespeichert",
     "stackTop": "Noch ein Schritt",
     "stackAccent": "Gib deinen App-Code ein.",
     "wrongCode": "Dieser Code passte nicht. Versuche den neuesten in deiner App.",
@@ -173,6 +195,7 @@
   },
   "dmVideo": {
     "text": "Text",
+    "tapToReveal": "Zum Aufdecken tippen",
     "textPlaceholder": "Hier tippen",
     "split": "Teilen",
     "pieceDelete": "Löschen",
@@ -237,7 +260,9 @@
       "view": "1 Aufruf"
     },
     "destructShort": {
-      "view": "1 Aufruf"
+      "view": "1 Aufruf",
+      "86400": "1t",
+      "31536000": "1j"
     },
     "destructSecs": "{{n}} Sek."
   },
@@ -411,7 +436,7 @@
       "a1": "Ja. Riftn kann kostenlos von Google Play und dem App Store heruntergeladen werden und ist kostenlos im Browser unter riftn.com nutzbar.",
       "a2": "Android-Telefone über Google Play oder den direkten APK-Download, iPhone über den App Store und jedes moderne Desktop- oder Mobilbrowser unter riftn.com.",
       "a3": "Ja. Die neueste Android-Version wird von Riftn als direkter APK-Download unter riftn.com/apk veröffentlicht, für Android 8 und höher.",
-      "a4": "Posten in einem chronologischen Feed, live gehen oder Live-Streams anschauen, Freunde mit Ende-zu-Ende-Verschlüsselung nachrichten, Communities beitreten und verwalten, Tokens in einem eingebauten Multi-Chain-Wallet halten und Belohnungen fürs Anschauen verdienen.",
+      "a4": "Posten in einem chronologischen Feed, live gehen oder Live-Streams anschauen, Freunde mit Ende-zu-Ende-Verschlüsselung nachrichten, Communitys beitreten und verwalten, Tokens in einem eingebauten Multi-Chain-Wallet halten und Belohnungen fürs Anschauen verdienen.",
       "q1": "Ist die Riftn-App kostenlos?",
       "q2": "Auf welchen Geräten läuft Riftn?",
       "q3": "Kann ich Riftn auf Android ohne Google Play installieren?",
@@ -421,7 +446,7 @@
     "googlePlay": "Hol es dir bei Google Play",
     "heading": "Die Riftn-App",
     "intro1": "Riftn ist ein dezentrales soziales Netzwerk und eine mobile App, die sich seit 2021 in der Entwicklung befindet. Hier können Posts in der Kette erstellt werden und Kreative behalten ihr Publikum, ihre Inhalte und ihre Einnahmen.",
-    "intro2": "Es kombiniert einen chronologischen Feed, Live-Streaming, Ende-zu-Ende-verschlüsseltes Messaging, benutzergesteuerte Communities, eine Multi-Chain-Wallet und Watch-to-Earn-Belohnungen, die in Token ausgezahlt werden. Das gleiche Konto funktioniert auf Android, iPhone und in jedem modernen Browser.",
+    "intro2": "Es kombiniert einen chronologischen Feed, Live-Streaming, Ende-zu-Ende-verschlüsseltes Messaging, benutzergesteuerte Communitys, eine Multi-Chain-Wallet und Watch-to-Earn-Belohnungen, die in Token ausgezahlt werden. Das gleiche Konto funktioniert auf Android, iPhone und in jedem modernen Browser.",
     "iphone": "iPhone",
     "learnMore": "Du möchtest das ganze Bild? <guide>Was ist Riftn?</guide> erklärt die Plattform ausführlich.",
     "openInBrowser": "Öffne Riftn in deinem Browser",
@@ -429,22 +454,22 @@
     "seoTitle": "Riftn App | Download für Android, iPhone & Web"
   },
   "mentionLinks": {
-    "communities": "Communities",
+    "communities": "Communitys",
     "empty": "Nichts gefunden",
-    "hint": "Tippe, um Personen, Communities und Seiten zu finden",
+    "hint": "Tippe, um Personen, Communitys und Seiten zu finden",
     "linkTo": "{{name}} verlinken",
     "members": " Mitglieder",
     "pages": "Seiten",
     "people": "Personen",
-    "placeholder": "Personen, Communities, Seiten suchen...",
+    "placeholder": "Personen, Communitys, Seiten suchen...",
     "title": "Erwähnen oder verlinken"
   },
   "dehubLinks": {
     "kind": {
       "app": "Anwendung",
       "bounty": "Prämie",
-      "community": "Gemeinschaft",
-      "communityInvite": "Gemeinschaftseinladung",
+      "community": "Community",
+      "communityInvite": "Community-Einladung",
       "event": "ereignis",
       "film": "Titel",
       "link": "Link",
@@ -480,7 +505,7 @@
       "a2": "Nein. Streame weiter, wo sich dein Publikum heute befindet, und baue daneben auf Riftn auf. Cross-Posts des Riftn-Komponisten, sodass jede Plattform, die du bereits verwendest, auf das Publikum verweist, das du besitzt.",
       "a3": "Ja. Wähle OBS, wenn du live gehst, und Riftn gibt dir einen permanenten Stream-Schlüssel für OBS, Streamlabs oder einen beliebigen RTMP-Encoder. Du kannst auch direkt von deinem Telefon, deinem Browser oder einer Capture-Karte aus live gehen.",
       "a4": "Schon im ersten Livestream ist Trinkgeld möglich, eine Garantie gibt es nicht. Von 100 Einheiten bleiben dir nach 10 % Gebühr 90. Mit dem Abzeichen Megalodon sind es 1 % Gebühr und 99 vor anderen Kosten. Für Prämien an Zuschauer gelten eigene Regeln.",
-      "a5": "Öffne die Affiliate-Seite, um deinen Link zu erhalten. Jeder, der über sie beitritt, wird dir zugeschrieben und du verdienst 20 % seiner Aktivität plus 5 % wiederkehrende Einnahmen von den Personen, die er einlädt, die in Riftn-Token bezahlt werden.",
+      "a5": "Auf der Affiliate-Seite findest du deinen Einladungslink und die aktuellen Bedingungen. Teile ihn vor der Sendung mit deinem Publikum und sieh dort nach, wer darüber beigetreten ist.",
       "q1": "Wie starte ich einen Stream und was kostet er?",
       "q2": "Muss ich das Streaming auf TikTok oder Twitch einstellen?",
       "q3": "Kann ich mit OBS streamen?",
@@ -502,7 +527,7 @@
     "reasons": {
       "body1": "Wo verfügbar, können Zuschauer während des Streams Trinkgeld und Geschenke senden. Die Gebühr hängt von deinem Abzeichen ab. Mit Geschenkanimationen und vorgelesenen Nachrichten bedankst du dich live.",
       "body2": "Deine Follower sind keine Zeile in der Datenbank einer anderen Person. Streams und Uploads können in deiner Wallet gespeichert werden, der Feed ist chronologisch und der Code ist Open Source, sodass niemand die Regeln leise neu schreibt.",
-      "body3": "Dein Einladungslink zahlt dir 20 % der Aktivität aller, die über ihn beitreten, plus 5 %, die von den Personen, die sie einladen, wiederkehrend sind und in Riftn-Token bezahlt werden.",
+      "body3": "Teile vor der Sendung einen Einladungslink. Auf deiner Affiliate-Seite stehen die aktuellen Bedingungen und deine gewerteten Einladungen.",
       "body4": "Veranstalte Live-Audioräume für Fragen, gemeinsame Gespräche und Watch-Partys. Kündige einen im Voraus mit einer Karte an, die dein Publikum teilen kann, und höre dir Aufzeichnungen später an.",
       "body5": "Verbinde deine anderen Konten einmalig und veröffentliche sie auf X, Instagram, YouTube, TikTok, Farcaster und acht weiteren Plattformen des Riftn-Komponisten. Behalte TikTok als deine Entdeckungsmaschine bei, während du ein Publikum aufbaust, das du besitzt.",
       "body6": "Importiere einen ganzen YouTube-Kanal oder ein TikTok-, Vimeo- oder SoundCloud-Profil in einem Batch. Der genaue Preis wird in Riftn-Token angezeigt, bevor du bezahlst.",
@@ -710,6 +735,9 @@
   },
   "altText": {
     "badge": "ALT",
+    "tab": "Alternativtext",
+    "placeholderVideo": "Beschreibe dieses Video",
+    "hint": "Beschreibe den Inhalt für Menschen, die ihn nicht sehen können.",
     "add": "Beschreibung hinzufügen",
     "edit": "Beschreibung bearbeiten",
     "titleImage": "Beschreibe dieses Bild",
@@ -736,7 +764,7 @@
     "chatMessages": "Chat-Nachrichten",
     "chatters": "Leute plaudern",
     "reactions": "Reaktionen",
-    "shares": "Personen teilen",
+    "shares": "Teilnehmer",
     "topSupporters": "Top-Unterstützer",
     "polls": "Umfragen",
     "pollWinner": "{{option}} gewonnen",
@@ -744,6 +772,12 @@
   },
   "accountConnect": {
     "agents": "Als deine eigenen Agenten posten, antworten, reagieren, reposten, folgen und Profile bearbeiten",
+    "startAgain": "Neu beginnen",
+    "connected": "Verbunden",
+    "notConnected": "Nicht verbunden",
+    "wantsAccess": "{{app}} möchte dein Riftn-Konto verwenden",
+    "payPrice": "Preis",
+    "payCheck": "Erneut prüfen",
     "title": "Riftn-Konto verbinden",
     "body": "Verknüpfe dein Konto, um dein Profil zu verwalten, Beiträge zu veröffentlichen und Inhalte im Chat zu erstellen. Die Verbindung bleibt bestehen, solange du sie nutzt, und endet nach 30 Tagen ohne Nutzung. Du kannst sie jederzeit trennen.",
     "read": "Lies dein Konto, Beiträge, Benachrichtigungen und deine Creator-Bibliothek",
@@ -886,7 +920,7 @@
       "staking": "staken, einzahlen, Rendite, Belohnungen, verdienen, Gewinnbeteiligung, Abzeichen, Stufen, Zinsen",
       "superpowers": "boosten, bewerben, Vorteile, Kräfte, Abzeichen-Vorteile, Reichweite, Upgrades",
       "governance": "abstimmen, Abstimmung, Vorschläge, Umfrage, Stimmzettel, entscheiden",
-      "dao": "Schatzkammer, spenden, Spende, Gemeinschaftsfonds, beitragen, Förderung",
+      "dao": "Schatzkasse, spenden, Spende, Community-Fonds, beitragen, Förderung",
       "bounties": "Arbeit, Jobs, Aufgaben, Aufträge, freiberuflich, einstellen, Geld verdienen, bezahlte Arbeit",
       "myBounties": "meine Prämien, meine Aufträge, Verlauf, Auszahlungen, erledigte Arbeit",
       "affiliate": "Empfehlung, Freunde einladen, einladen, Provision, Partner, verdienen",
@@ -1018,10 +1052,27 @@
   },
   "shorts": {
     "seoTitle": "Kurzvideos: Vertikale Clips auf Riftn",
+    "pollKicker": "Umfrage",
     "seoDescription": "Scrolle durch die neuesten Kurzvideos auf Riftn: ein vertikaler, wischbarer Feed auf der quelloffenen, nutzereigenen Social-Plattform, auf der Creator ihre Inhalte selbst besitzen."
   },
   "settings": {
+    "signInWays": {
+      "phone": "Telefon",
+      "add": "Hinzufügen",
+      "link": "Verknüpfen",
+      "active": "Aktiv"
+    },
     "christmasDecor": "Weihnachtsdeko",
+    "moreInfo": "Mehr Infos",
+    "groupStreaming": "Livestreams",
+    "chatReactionOff": "Aus",
+    "navCentreCamera": "Kamera",
+    "profileRemoveNamed": "{{name}} entfernen",
+    "profileRemoveAction": "Entfernen",
+    "callsFollowing": "Personen, denen ich folge",
+    "freeDmSelect": "Auswählen",
+    "freeDmSelected": "Ausgewählt",
+    "freeDmGranted": "Kostenloser Zugang gewährt",
     "christmasDecorDesc": "Festliche Symbole und Lichter bis zum 6. Januar",
     "doubleTapReactionDesc": "Auf Handys einen Beitrag doppelt antippen, um sie zu senden. Gedrückt halten, um eine andere Reaktion zu wählen.",
     "doubleTapReaction": "Reaktion per Doppeltippen",
@@ -1589,7 +1640,7 @@
     "walletUnlock6h": "Nach 6 Stunden",
     "walletUnlock24h": "Nach 24 Stunden (Standard)",
     "dimStrength": "Stärke",
-    "dataSaver": "Daten-Sparer",
+    "dataSaver": "Datensparmodus",
     "dataSaverDesc": "Stoppe das Autoplayen und Vorkosten von Videos, um Daten zu sparen. Aktiviert sich automatisch bei langsamen Verbindungen.",
     "shortsEnabled": "Shorts anzeigen",
     "shortsEnabledDesc": "Den Shorts-Tab im Feed und die Shorts-Reihen auf der Startseite zeigen.",
@@ -1642,6 +1693,11 @@
   },
   "common": {
     "play": "Abspielen",
+    "featuredIn": "Empfohlen in",
+    "showMore": "Mehr anzeigen",
+    "send": "Senden",
+    "notNow": "Nicht jetzt",
+    "download": "Herunterladen",
     "more": "Mehr",
     "expand": "Erweitern",
     "seeAll": "Alle anzeigen",
@@ -1682,6 +1738,8 @@
   },
   "tip": {
     "title": "Trinkgeld senden",
+    "skipNote": "Überspringen",
+    "sentTo": "An {{name}} gesendet",
     "toCreator": "Trinkgeld an {{name}}",
     "customAmount": "Oder Betrag eingeben",
     "sending": "Wird gesendet...",
@@ -1731,6 +1789,9 @@
   },
   "postOptions": {
     "notInterestedDone": "Verstanden. Du siehst weniger Beiträge wie diesen.",
+    "copyImage": "Bild kopieren",
+    "listen": "Anhören",
+    "videoLinkCopied": "Link kopiert",
     "notInterested": "Kein Interesse",
     "liveAlertsOn": "Du folgst jetzt {{name}}. Du bekommst eine Benachrichtigung, sobald es live geht.",
     "liveAlertsAlreadyOn": "Du folgst {{name}}, also bekommst du eine Benachrichtigung, sobald es live geht.",
@@ -1778,6 +1839,8 @@
   },
   "filters": {
     "sort": "Sortieren",
+    "forYou": "Für dich",
+    "namedEcho": "Anhören",
     "category": "Kategorie",
     "searchCategories": "Kategorien suchen...",
     "noMatches": "Keine Treffer",
@@ -1809,7 +1872,7 @@
     "everyone": "Jeder"
   },
   "drawers": {
-    "ppvTitle": "Pay-Per-View-Inhalt",
+    "ppvTitle": "Pay-per-View-Inhalte",
     "unlockPrice": "Freischaltpreis",
     "unlockFor": "Freischalten für",
     "bountyTitle": "Prämien",
@@ -1861,6 +1924,7 @@
   },
   "assistant": {
     "title": "KI-Assistent",
+    "voiceNoteSend": "Sprachnotiz senden",
     "welcome": "Verwende das Textfeld oder diese Aktionsschaltflächen, um zu beginnen.",
     "thinking": "Denke nach...",
     "errorGeneric": "Das hat nicht geklappt. Versuch es noch mal.",
@@ -1904,7 +1968,7 @@
     "imageCopyFailed": "Bild konnte nicht kopiert werden",
     "approve": "Genehmigen",
     "reject": "Ablehnen",
-    "transferComplete": "Überweisung abgeschlossen",
+    "transferComplete": "Übertragung abgeschlossen",
     "transferCancelled": "Überweisung abgebrochen",
     "hash": "Hash",
     "pinSet": "PIN gesetzt",
@@ -1931,6 +1995,10 @@
   },
   "publicChat": {
     "title": "Öffentlicher Chat",
+    "muteHour": "1 Stunde",
+    "muteHours": "{{count}} Stunden",
+    "muteDay": "1 Tag",
+    "muteDays": "{{count}} Tage",
     "subtitle": "Tritt der Community-Unterhaltung bei",
     "searchMessages": "Nachrichten suchen",
     "searchPlaceholder": "Suchen...",
@@ -2049,6 +2117,7 @@
   },
   "wallet": {
     "title": "Wallet",
+    "sendNetwork": "Netzwerk",
     "loginRequired": "Melde dich an, um auf deine Wallet zuzugreifen.",
     "addressCopied": "Adresse kopiert",
     "linkedMismatch": "Diese Wallet ist nicht mit diesem Konto verknüpft. Erwartet wird {{address}}. Wechsle zu diesem Konto in deiner Wallet und versuche es erneut.",
@@ -2105,6 +2174,7 @@
   },
   "bookmarks": {
     "title": "Deine Lesezeichen",
+    "saved": "Gespeichert",
     "savedCount": "{{count}} gespeicherter Beitrag",
     "savedCountPlural": "{{count}} gespeicherte Beiträge",
     "refresh": "Lesezeichen aktualisieren",
@@ -2131,6 +2201,10 @@
     "loginDescription": "Melde dich an, um Gespeichertes zu sehen.",
     "playlist": {
       "makePublic": "Öffentliche Wiedergabeliste",
+      "removeShort": "Entfernen",
+      "scopeMine": "Meine Beiträge",
+      "kindSong": "Lied",
+      "add": "Hinzufügen",
       "makePublicHint": "Jeder kann diesen Ordner in deinem Profil sehen.",
       "publicBadge": "Öffentlich",
       "copyLink": "Wiedergabelisten-Link kopieren",
@@ -2146,7 +2220,24 @@
     }
   },
   "notifications": {
+    "catchUp": {
+      "title": "Was habe ich verpasst?",
+      "close": "Schließen",
+      "remove": "Entfernen",
+      "prompt": {
+        "summary": "Was habe ich verpasst?",
+        "urgent": "Dringend"
+      }
+    },
+    "muteType": {
+      "comments": "Kommentar"
+    },
     "title": "Benachrichtigungen",
+    "remindMe": "Erinnere mich",
+    "remindTomorrow": "Morgen",
+    "select": "Auswählen",
+    "clearAllAction": "Alle löschen",
+    "clearAllSuccess": "Alle Benachrichtigungen gelöscht",
     "drawerClose": "Benachrichtigungen schließen",
     "markAllRead": "Alle als gelesen markieren",
     "groupNew": "Neu",
@@ -2291,7 +2382,12 @@
   },
   "leaderboard": {
     "title": "Rangliste",
-    "subtitle": "Automatische Aktualisierung alle 5 Minuten",
+    "liveLongest": "Längster Stream",
+    "liveStreams_one": "{{count}} Stream",
+    "liveStreams_other": "{{count}} Streams",
+    "linkViewsCount_one": "{{views}} Aufruf",
+    "linkViewsCount_other": "{{views}} Aufrufe",
+    "subtitle": "Ranglisten laufen bald in Echtzeit.",
     "holdings": "Bestände",
     "spent": "Ausgegeben",
     "earned": "Verdient",
@@ -2348,6 +2444,9 @@
   },
   "explorePage": {
     "searchPlaceholder": "Personen, Beiträge oder Inhalte suchen...",
+    "trendingWeekTitle": "Diese Woche im Trend",
+    "trendReactions": "Reaktionen",
+    "trendPpv": "Pay-per-View",
     "filters": "Filter",
     "clearAll": "Alle löschen",
     "category": "Kategorie",
@@ -2398,7 +2497,21 @@
     "followBack": "Zurückfolgen"
   },
   "features": {
+    "earlySupporter": {
+      "top": "Top-Unterstützer"
+    },
+    "track": {
+      "underReview": "Unter Überprüfung",
+      "planned": "Geplant",
+      "inProgress": "In Arbeit"
+    },
+    "private": {
+      "makePublic": "Öffentlich machen"
+    },
     "savedFilter": "Gespeichert",
+    "deleteConfirm": "Diese Anfrage löschen?",
+    "options": "Optionen",
+    "crop": "Zuschneiden",
     "savedEmptyTitle": "Noch nichts gespeichert",
     "savedEmptyBody": "Tippe bei einer Anfrage auf das Lesezeichen, um sie hier zu behalten.",
     "videoEditFailed": "Dieses Video konnte nicht exportiert werden. Abbrechen, um das Original beizubehalten.",
@@ -2453,7 +2566,7 @@
     "deviceInfoNoErrors": "Keine",
     "promptMediaError": "Wähle Bilder oder Videos bis 200 MB.",
     "promptMediaLimit": "Bis zu {{max}} Anhänge.",
-    "removePromptAttachment": "Entferne {{name}}",
+    "removePromptAttachment": "{{name}} entfernen",
     "title": "Funktionsanfragen",
     "submit": "Einreichen",
     "searchPlaceholder": "Anfragen suchen...",
@@ -2505,7 +2618,7 @@
   },
   "messages": {
     "newDrawer": {
-      "to": "Bis",
+      "to": "An",
       "placeholder": "Name oder @Benutzername",
       "recent": "Neueste",
       "suggested": "Vorgeschlagen",
@@ -2516,6 +2629,7 @@
       "noOne": "Niemand gefunden"
     },
     "reply": "Antworten",
+    "typeMessage": "Nachricht schreiben...",
     "searchInChat": "Im Chat suchen",
     "react": "Reagieren",
     "edit": "Bearbeiten",
@@ -2562,6 +2676,7 @@
   },
   "music": {
     "listeningCount_one": "{{count}} zuhören",
+    "modeSong": "Lied",
     "searchStages": "Audioräume",
     "searchUpcoming": "Bevorstehend",
     "searchRadioStations": "Radiosender",
@@ -2611,6 +2726,19 @@
     "returnHome": "Zur Startseite"
   },
   "profile": {
+    "ownerQueue": {
+      "scheduledEmptyTitle": "Nichts geplant",
+      "savedAt": "Gespeichert {{when}}"
+    },
+    "bell": {
+      "off": "Aus"
+    },
+    "select": {
+      "title": "Deine Beiträge",
+      "all": "Alle auswählen",
+      "none": "Alle löschen",
+      "hide": "Ausblenden"
+    },
     "gridCard": {
       "stage": "Audioraum",
       "liveStage": "Live-Audioraum",
@@ -2694,6 +2822,8 @@
     },
     "tabs": {
       "playlists": "Playlisten",
+      "scheduled": "Geplant",
+      "drafts": "Entwürfe",
       "images": "Bild",
       "posts": "Posten",
       "dislikes": "Abneigungen",
@@ -2749,6 +2879,7 @@
   },
   "tv": {
     "filterCountries": "Länder",
+    "pip": "Bild im Bild",
     "filterThemes": "Themen",
     "filterMovies": "Filme",
     "filterSports": "Sport",
@@ -2812,7 +2943,7 @@
     "sessionCreated": "Sitzung erstellt",
     "failedPurchase": "Kauf fehlgeschlagen",
     "shareToFeed": "In meinem Feed teilen",
-    "sharePostTemplate": "Habe gerade {{amount}} Tokens zu meinem Stack auf Riftn hinzugefügt. Baue mit der Gemeinschaft. #Riftn",
+    "sharePostTemplate": "Habe gerade {{amount}} Tokens zu meinem Stack auf Riftn hinzugefügt. Baue mit der Community. #Riftn",
     "success": {
       "title": "Kauf abgeschlossen",
       "subtitle": "Token wurden in deine Wallet geliefert.",
@@ -2825,6 +2956,10 @@
     "tokensUnit": "Tokens"
   },
   "agents": {
+    "fee": {
+      "balance": "Du hast {{amount}} Token",
+      "payTokens": "{{amount}} Tokens bezahlen"
+    },
     "life": {
       "compose": "Als diesen Agenten posten",
       "daily": "Heute gepostet: {{posts}} · Tägliches Ziel: {{target}}",
@@ -2864,6 +2999,11 @@
       "saved": "Profil gespeichert."
     },
     "tasks": {
+      "status": {
+        "queued": "Warten",
+        "paused": "Pausiert",
+        "pending": "Warten"
+      },
       "pacing": {
         "label": "Wann zu handeln ist",
         "now": "Sofort",
@@ -3031,6 +3171,10 @@
       "defaultText": "Hey {name}, willkommen bei Riftn! 👋"
     },
     "workspace": {
+      "status": {
+        "draft": "Entwürfe",
+        "blocked": "Blockiert"
+      },
       "moderation": "Stream-Moderation",
       "moderationHelp": "Schalte erst die Moderation ein. Das Konto muss den Stream führen oder dort Moderator sein.",
       "streamId": "Stream-Post-ID",
@@ -3234,7 +3378,21 @@
   },
   "careers": {
     "title": "Karriere bei Riftn",
-    "intro": "Wir suchen leidenschaftliche Menschen, die Teil der nächsten Welle sozialer Medien sein wollen, einer, die Creator und Communities an erste Stelle setzt. Alle Stellen sind vollständig remote mit flexiblen Arbeitszeiten.",
+    "changePicture": "Bild ändern",
+    "removePicture": "Entfernen",
+    "jobLink": "Verknüpfen",
+    "employment": "Stunden",
+    "publishJob": "Job veröffentlichen",
+    "errGeneric": "Etwas ist schiefgelaufen. Versuche es erneut.",
+    "message": "Nachricht",
+    "edit": "Bearbeiten",
+    "closeJob": "Schließen",
+    "sendApplication": "Bewerbung senden",
+    "showLess": "Weniger anzeigen",
+    "copyLink": "Link kopieren",
+    "sending": "Wird gesendet...",
+    "sendCode": "Code senden",
+    "intro": "Wir suchen leidenschaftliche Menschen, die Teil der nächsten Welle sozialer Medien sein wollen, einer, die Creator und Communitys an erste Stelle setzt. Alle Stellen sind vollständig remote mit flexiblen Arbeitszeiten.",
     "open": "Offen",
     "bdmTitle": "Business Development Manager",
     "bdmCategory": "Partnerschaften & Wachstum",
@@ -3300,7 +3458,7 @@
     "contribute": "Beitragen",
     "contributeIntro": "Schick Riftn-Tokens in die Kasse. Je mehr du gibst, desto mehr zählt deine Stimme.",
     "amountLabel": "Betrag (Token)",
-    "youHold": "Du hältst {{amount}} Token",
+    "youHold": "Du hast {{amount}} Token",
     "sendAmount": "Sende {{amount}} Token",
     "sentTitle": "Beitrag gesendet",
     "sendFailed": "Beitrag fehlgeschlagen",
@@ -3341,6 +3499,8 @@
   },
   "governance": {
     "addMedia": "Bild oder Video hinzufügen",
+    "optionVoters_one": "{{count}} Stimme",
+    "optionVoters_other": "{{count}} Stimmen",
     "optionPlaceholder": "Antwort {{n}}",
     "winner": "Gewinner",
     "optionWinner": "Gewinner: {{option}}",
@@ -3445,6 +3605,8 @@
   },
   "comments": {
     "daysAgo_one": "{{count}} Tag her",
+    "editPhoto": "Foto bearbeiten",
+    "shortsPlaceholder": "Sag etwas...",
     "daysAgo_other": "{{count}} Tage her",
     "attachUploadFailed": "Die Datei konnte nicht angehängt werden. Prüfe deine Verbindung und versuche es erneut.",
     "reportComment": "Kommentar melden",
@@ -3655,6 +3817,9 @@
   },
   "toasts": {
     "reactionTip": "Fahre über den Gefällt-mir-Button oder halte ihn gedrückt für weitere Reaktionen",
+    "session_expired_please_sign_in_again": "Du wurdest abgemeldet. Melde dich erneut an.",
+    "authentication_required": "Melde dich zuerst an",
+    "not_authenticated": "Melde dich zuerst an",
     "saved_to_bookmarks": "Zu Lesezeichen gespeichert",
     "new_member_notice_title": "Du wirst in neuen Mitgliedern angezeigt",
     "new_member_notice_body": "Andere Mitglieder können sehen, wann du beigetreten bist, damit sie Hallo sagen können. Schalte es jederzeit aus.",
@@ -3715,7 +3880,7 @@
     "payment_failed": "Zahlung fehlgeschlagen",
     "failed_to_post_comment": "Kommentar konnte nicht gepostet werden",
     "failed_to_delete_comment": "Kommentar konnte nicht gelöscht werden",
-    "log_in_to_comment": "Anmelden um zu kommentieren",
+    "log_in_to_comment": "Zum Kommentieren anmelden",
     "comment_cannot_be_empty": "Kommentar darf nicht leer sein",
     "log_in_to_delete_comments": "Anmelden um Kommentare zu löschen",
     "failed_to_update_bookmark": "Lesezeichen konnte nicht aktualisiert werden",
@@ -3727,7 +3892,7 @@
     "failed_to_pin_message": "Nachricht konnte nicht angepinnt werden",
     "failed_to_unpin_message": "Nachricht konnte nicht gelöst werden",
     "failed_to_ban_user": "Benutzer konnte nicht gesperrt werden",
-    "failed_to_submit_try_again": "Einreichung fehlgeschlagen, erneut versuchen",
+    "failed_to_submit_try_again": "Senden fehlgeschlagen. Versuch es noch mal.",
     "failed_to_add_member": "Mitglied konnte nicht hinzugefügt werden",
     "failed_to_load_group_info": "Gruppeninfo konnte nicht geladen werden",
     "group_name_is_required": "Gruppenname ist erforderlich",
@@ -3747,7 +3912,7 @@
     "unable_to_follow__creator_not_found": "Folgen nicht möglich – Ersteller nicht gefunden",
     "please_log_in_to_follow": "Anmelden um zu folgen",
     "failed_to_follow_user": "Folgen hat nicht geklappt",
-    "please_log_in_to_comment": "Anmelden um zu kommentieren",
+    "please_log_in_to_comment": "Zum Kommentieren anmelden",
     "log_in_to_engage": "Melde dich zuerst an",
     "failed_to_vote_please_try_again": "Abstimmung fehlgeschlagen. Erneut versuchen.",
     "failed_to_repost": "Repost fehlgeschlagen",
@@ -3872,11 +4037,14 @@
     "rate_limited": "Zu viele Anfragen, mach langsamer",
     "waiting_for_wallet": "Warten auf deine Wallet",
     "waiting_for_wallet_desc": "Öffne {{wallet}} und genehmige die Signatur. Die Anfrage wartet dort.",
-    "your_wallet": "Deine Wallet",
+    "your_wallet": "deine Wallet",
     "max_available_on_chain": "Maximal verfügbar: {{amount}} Tokens auf {{chain}}"
   },
   "staking": {
     "title": "Staking",
+    "appStake": "Staken",
+    "stakers": "Staker",
+    "tryAgain": "Erneut versuchen",
     "subtitle": "Zahle ein und schalte Gewinnbeteiligung, niedrigere Gebühren, Superkräfte und mehr frei.",
     "stakeDhb": "Einzahlen",
     "unstakeDhb": "Auszahlen",
@@ -3938,6 +4106,14 @@
     "pendingSubmitted": "{{amount}} Token eingereicht. Die Bestätigung wird noch geprüft. Sende ihn nicht erneut."
   },
   "communities": {
+    "catchUp": {
+      "button": "Was habe ich verpasst?",
+      "last24h": "Letzte 24 Stunden"
+    },
+    "club": {
+      "more": "Mehr",
+      "people": "Personen"
+    },
     "buyBot": {
       "noToken": "Verknüpfe einen Token im Gruppenkopf (Bearbeiten, dann Ticker), und jeder Kauf erscheint in diesem Chat.",
       "unsupported": "${{symbol}} liegt auf einer Chain, von der wir noch keine Käufe posten können.",
@@ -3987,6 +4163,8 @@
       "saveFailed": "Halter-Regel konnte nicht gespeichert werden"
     },
     "sortTop": "Top",
+    "muteChat": "Stummschalten",
+    "mutedChat": "Stummgeschaltet",
     "inMessages": "In Nachrichten",
     "addToMessages": "Zu Nachrichten hinzufügen",
     "shareLink": "Link teilen",
@@ -4021,8 +4199,8 @@
     },
     "title": "Communitys",
     "create": "Erstellen",
-    "searchPlaceholder": "Communities suchen...",
-    "noCommunities": "Keine Communities gefunden",
+    "searchPlaceholder": "Communitys suchen...",
+    "noCommunities": "Keine Communitys gefunden",
     "joined": "Beigetreten",
     "members": "Mitglieder",
     "membersLabel": "Mitglieder",
@@ -4040,7 +4218,7 @@
     "linkCopied": "Link kopiert",
     "pin": "Anpinnen",
     "unpin": "Loslösen",
-    "maxPins": "Du kannst maximal 3 Communities anpinnen",
+    "maxPins": "Du kannst maximal 3 Communitys anpinnen",
     "owner": "Inhaber",
     "leave": "Verlassen",
     "requested": "Angefragt",
@@ -4055,6 +4233,7 @@
     "posts": "Beiträge",
     "chat": {
       "intervalHour": "1 Stunde",
+      "pinnedMessages": "Angeheftete Nachrichten",
       "imageSize": "Bild muss kleiner als 10 MB sein",
       "jumpToReply": "Zur beantworteten Nachricht springen",
       "photo": "Foto",
@@ -4083,7 +4262,7 @@
     "about": "Über",
     "backToCommunities": "Communitys",
     "communityNotFound": "Community nicht gefunden",
-    "backButton": "Zurück zu Communities",
+    "backButton": "Zurück zu Communitys",
     "description": "Beschreibung",
     "privateLabel": "Private Community",
     "publicLabel": "Öffentliche Community",
@@ -4102,8 +4281,8 @@
     "pendingRequests": "Ausstehende Anfragen ({{count}})",
     "approve": "Genehmigen",
     "reject": "Ablehnen",
-    "pinToProfile": "Communities ans Profil anpinnen",
-    "joinFirst": "Tritt erst Communities bei, um sie anzupinnen",
+    "pinToProfile": "Communitys ans Profil anpinnen",
+    "joinFirst": "Tritt erst Communitys bei, um sie anzupinnen",
     "pinCommunity": "Community anheften",
     "activity": "Aktivität",
     "activitySearch": "Aktivität suchen...",
@@ -4113,7 +4292,7 @@
     "activityEmpty": "Noch keine Aktivität",
     "searchMessages": "Nachrichten durchsuchen",
     "manageButton": "Verwalten",
-    "sendInMessage": "Sende Einladung",
+    "sendInMessage": "Einladung senden",
     "inviteToCommunity": "Zur Community einladen",
     "inviteSent": "Einladung gesendet",
     "admin": "Verwaltung",
@@ -4155,21 +4334,21 @@
       "tabRecentActions": "Aktuelle Aktionen",
       "tabDangerZone": "Gefahrenzone",
       "title": "Verwalten",
-      "description": "Administrationseinstellungen für diese Gemeinschaft.",
+      "description": "Verwaltungseinstellungen für diese Community.",
       "transferSelect": "Zum Besitzer machen",
       "transferOwnership": "Besitzer übertragen",
-      "transferOwnershipHint": "Übertrage diese Gemeinschaft an einen anderen aktiven Mitglied. Dies kann nicht rückgängig gemacht werden.",
+      "transferOwnershipHint": "Übergib diese Community an ein anderes aktives Mitglied. Das kannst du nicht rückgängig machen.",
       "loadingMembers": "Mitglieder laden...",
-      "noTransferCandidates": "Keine anderen aktiven Mitglieder, die diese Gemeinschaft übernehmen können.",
-      "deleteCommunity": "Gemeinschaft löschen",
-      "deleteCommunityHint": "Alle Mitglieder, Nachrichten, Ereignisse und Einladungslinks werden permanent gelöscht.",
+      "noTransferCandidates": "Keine anderen aktiven Mitglieder, die diese Community übernehmen können.",
+      "deleteCommunity": "Community löschen",
+      "deleteCommunityHint": "Alle Mitglieder, Nachrichten, Events und Einladungslinks werden endgültig gelöscht.",
       "transferConfirmTitle": "{{name}} zum Besitzer machen?",
       "transferConfirmBody": "{{name}} wird Besitzer von {{community}}. Du wirst zu einem Administrator mit allen Rechten herabgestuft und dies kann nicht rückgängig gemacht werden.",
       "typeNameToConfirm": "{{name}} bestätigen",
       "transferConfirmAction": "Besitzer übertragen",
       "deleteConfirmTitle": "{{name}} löschen?",
-      "deleteConfirmBody": "Alle Mitglieder, Nachrichten, Ereignisse und Einladungslinks für {{name}} werden permanent gelöscht. Dies kann nicht rückgängig gemacht werden.",
-      "deleteConfirmAction": "Permanent löschen",
+      "deleteConfirmBody": "Alle Mitglieder, Nachrichten, Events und Einladungslinks für {{name}} werden endgültig gelöscht. Dies kann nicht rückgängig gemacht werden.",
+      "deleteConfirmAction": "Endgültig löschen",
       "invites": {
         "defaultName": "Einladungslink",
         "chipRevoked": "Zurückgenommen",
@@ -4224,11 +4403,11 @@
       "unban": "Entbannen",
       "ban": "Verbannen",
       "deleteAllMessages": "Alle Nachrichten löschen",
-      "removeFromCommunity": "Aus Gemeinschaft entfernen",
+      "removeFromCommunity": "Aus der Community entfernen",
       "deleteAllMessagesTitle": "Alle Nachrichten von {{name}} löschen?",
       "deleteAllMessagesBody": "Jede Nachricht, die {{name}} in {{community}} gepostet hat, wird aus dem Chat entfernt. Dies kann nicht rückgängig gemacht werden.",
       "deleteMessages": "Nachrichten löschen",
-      "removeMemberTitle": "{{name}} aus Gemeinschaft entfernen?",
+      "removeMemberTitle": "{{name}} entfernen?",
       "removeMemberBody": "{{name}} verlässt {{community}}, kann aber später wieder beitreten.",
       "remove": "Entfernen",
       "approve": "Genehmigen",
@@ -4269,7 +4448,7 @@
       "confirmMute": "Stummschalten",
       "rulesUpdated": "Regeln aktualisiert",
       "rulesNoAccess": "Du hast keine Berechtigung, die Regeln zu bearbeiten.",
-      "rules": "Gemeinschaftsregeln",
+      "rules": "Community-Regeln",
       "rulesEmpty": "Noch keine Regeln.",
       "rulePlaceholder": "Beschreibe die Regel",
       "ruleNumber": "Regel {{number}}",
@@ -4285,12 +4464,12 @@
       "exhausted": "Dieser Einladungslink hat sein Mitgliederlimit erreicht.",
       "notFound": "Dieser Einladungslink ist ungültig.",
       "invalidTitle": "Einladungslink - Riftn-Community",
-      "browse": "Communities durchsuchen",
+      "browse": "Communitys durchsuchen",
       "fallbackName": "diese Community",
       "connect": "Melde dich an, um beizutreten",
       "requestToJoin": "Beitrittsanfrage",
       "join": "Beitreten",
-      "memberCount": "{{n}} -Mitglieder",
+      "memberCount": "{{n}} Mitglieder",
       "approvalNote": "Ein Administrator muss deine Anfrage genehmigen, bevor du beitreten kannst."
     },
     "bannedFromCommunity": "Du bist aus dieser Community ausgeschlossen",
@@ -4347,7 +4526,31 @@
     "suggestion5": "Fußball-Highlights"
   },
   "arcade": {
+    "goLive": {
+      "button": "Live gehen"
+    },
+    "voice": {
+      "signInButton": "Anmelden",
+      "mutedByYou": "Stummgeschaltet",
+      "mutePlayer": "{{name}} stummschalten",
+      "unmutePlayer": "Stummschaltung für {{name}} aufheben"
+    },
     "title": "Arcade",
+    "chessNoOne": "Niemand wartet",
+    "studioDiscard": "Verwerfen",
+    "studioPublish": "Veröffentlichen",
+    "studioPreview": "Vorschau",
+    "studioApply": "Änderungen anwenden",
+    "studioEditing": "{{name}} bearbeiten",
+    "genreSocial": "Sozial",
+    "sort": "Sortieren",
+    "sortName": "A bis Z",
+    "allCreators": "Alle Creator",
+    "clearFilters": "Filter zurücksetzen",
+    "filters": "Filter",
+    "removeFilter": "{{name}} entfernen",
+    "priceTokens": "{{amount}} Tokens",
+    "playOnline": "Online spielen",
     "intro": "Spiele, die du gleich hier spielen kannst.",
     "seoTitle": "Arcade | Riftn",
     "seoDescription": "Spiele im Browser auf Riftn, filmisches 3D-Schach, ein prozedural erzeugter Shooter, ein Regenwaldspaziergang, eine Neon-Straßenprügelei und ein begehbarer Handelssaal. Keine Installation, kein Download.",
@@ -4376,6 +4579,8 @@
     },
     "community": {
       "title": "Community",
+      "layerDaily": "Täglich",
+      "layerMonthly": "Monatlich",
       "members": "Mitglieder",
       "active": "Aktiv",
       "today": "Heute",
@@ -4505,6 +4710,8 @@
     },
     "money": {
       "revenue": "Umsatzerlöse",
+      "todayTitle": "Heute",
+      "monthTitle": "Dieser Monat",
       "costs": "Kosten",
       "net": "Netto",
       "today": "heute so weit, UTC",
@@ -4578,6 +4785,9 @@
     }
   },
   "superpowers": {
+    "orbit": {
+      "twelve": "12 Kräfte"
+    },
     "flareNotified_other": "{{label}} hat {{count}} Personen benachrichtigt",
     "flareNotified_one": "{{label}} hat {{count}} Person benachrichtigt",
     "errors": {
@@ -4724,7 +4934,7 @@
       "decisionOnly": "Eine Vergütung hält fest, was der Auftraggeber schuldet. Er zahlt direkt, und die Entscheidung bleibt bei der Prämie vermerkt.",
       "deployEscrow": "Deploy und aktiviere Escrow",
       "deploying": "Checking escrow deployment",
-      "deployNotice": "Deploye den getesteten Base-Escrow mit dem Besitzer, dem Gebührenempfänger und den unterstützten Token, die unten angezeigt werden. Deine Wallet zeigt den Gas-Kosten vor der Bestätigung an.",
+      "deployNotice": "Stelle den getesteten Treuhandvertrag auf Base mit dem unten gezeigten Besitzer, Gebührenempfänger und den unterstützten Token bereit. Deine Wallet zeigt die Gas-Kosten vor der Bestätigung an.",
       "draftFunding": "Dein Entwurf ist gespeichert. Die Veröffentlichung blockiert den gesamten Budget in Base-Escrow. Arbeiter erhalten 95 % der genehmigten Beträge; die Plattformgebühr beträgt 5 %.",
       "draftSaved": "Entwurf gespeichert. Escrow finanzieren, um zu veröffentlichen.",
       "escrowActive": "Escrow is active",
@@ -4814,7 +5024,7 @@
     "backToBounty": "Zurück zur Prämie",
     "continue": "Weiter",
     "posting": "Wird eingestellt…",
-    "postJob": "Auftrag einstellen",
+    "postJob": "Job veröffentlichen",
     "stepOf": "Schritt {{step}} von 3",
     "editTitle": "Prämie bearbeiten",
     "cancel": "Abbrechen",
@@ -4903,6 +5113,11 @@
   },
   "stores": {
     "orderPending": "Ausstehend",
+    "payWithTokens": "Mit Token bezahlen",
+    "yourBalance": "Dein Guthaben",
+    "optionPricePlaceholder": "Preis",
+    "removeOption": "Option entfernen",
+    "addOption": "Option hinzufügen",
     "podToggle": "Print-on-Demand-Artikel",
     "podHint": "Verlinke ein Produkt aus deinem Print-on-Demand-Shop. Der Anbieter druckt und versendet jede Bestellung, du brauchst kein Lager.",
     "podUrlLabel": "Produktlink",
@@ -4932,8 +5147,8 @@
     "price500plus": "Mehr als 500$",
     "sortBy": "Sortieren nach",
     "sortNewest": "Neueste",
-    "sortPriceAsc": "Preis: Niedrig → Hoch",
-    "sortPriceDesc": "Preis: Hoch → Niedrig",
+    "sortPriceAsc": "Preis: aufsteigend",
+    "sortPriceDesc": "Preis: absteigend",
     "priceRange": "Preisspanne (USD)",
     "min": "Min",
     "max": "Max",
@@ -5063,6 +5278,10 @@
     "shopAllowanceUsed": "{{allowance}} von {{allowance}} verwendet. Stake mehr Riftn-Tokens für ein höheres Abzeichen und einen weiteren Slot."
   },
   "stages": {
+    "radioShow": {
+      "onAir": "Auf Sendung",
+      "myMusic": "Meine Musik"
+    },
     "crowdEnergy": {
       "onFire": "In Flammen",
       "buzzing": "Viel los",
@@ -5071,6 +5290,9 @@
       "title": "Publikumsenergie"
     },
     "lowerHand": "Hand senken",
+    "deleteSoundBody": "\"{{name}}\" wird von deinem Soundboard entfernt.",
+    "stop": "Stopp",
+    "stopSound": "Sound stoppen",
     "raiseHand": "Hand heben",
     "show": "Anzeigen",
     "allStages": "Alle Audioräume",
@@ -5352,6 +5574,30 @@
   },
   "ads": {
     "seoTitle": "Ads Manager | Riftn",
+    "responseSend": "Feedback senden",
+    "responseSent": "Feedback gesendet",
+    "responseView": "Alle anzeigen",
+    "responseWeek": "Letzte 7 Tage",
+    "responsePerformance": "Leistung",
+    "shapeWide": "Breit",
+    "linkField": "Verknüpfen",
+    "thisWeek": "Diese Woche",
+    "loadFailed": "Etwas ist schiefgelaufen. Versuche es erneut.",
+    "addMoney": "Hinzufügen",
+    "advanced": "Erweitert",
+    "changePicture": "Bild ändern",
+    "dailyBudgetWord": "Tägliches Budget",
+    "daysCount_one": "{{count}} Tag",
+    "daysCount_other": "{{count}} Tage",
+    "payAmountTokens": "{{amount}} Tokens bezahlen",
+    "payWith": "Bezahlen mit",
+    "period": "Zeitraum",
+    "range30": "30 Tage",
+    "range7": "7 Tage",
+    "seePost": "Beitrag ansehen",
+    "signInToGo": "Melde dich an, um fortzufahren",
+    "tokensWord": "Token",
+    "viewsTile": "Aufrufe",
     "adsManager": "Ads Manager",
     "newCampaign": "Neue Kampagne",
     "tabOverview": "Übersicht",
@@ -5390,7 +5636,7 @@
     "stepAudience": "Zielgruppe",
     "stepBudget": "Budget",
     "stepReview": "Überprüfung",
-    "learnMore": "Weitere Informationen",
+    "learnMore": "Mehr erfahren",
     "headlinePreview": "Deine Überschrift wird hier angezeigt",
     "yourBrand": "Deine Marke",
     "uploadFailed": "Upload fehlgeschlagen",
@@ -5463,9 +5709,9 @@
     "langIndonesian": "Indonesisch",
     "langVietnamese": "Vietnamesisch",
     "communities": "Communitys",
-    "communitiesHint": "Erreiche aktive Mitglieder bestimmter Riftn-Communities.",
-    "searchCommunities": "Communities durchsuchen…",
-    "noCommunitiesFound": "Keine Communities gefunden",
+    "communitiesHint": "Erreiche aktive Mitglieder bestimmter Riftn-Communitys.",
+    "searchCommunities": "Communitys durchsuchen…",
+    "noCommunitiesFound": "Keine Communitys gefunden",
     "contentCategories": "Inhaltskategorien (kontextabhängig)",
     "contentCategoriesHint": "Zeigt deine Anzeige neben Posts wie diesen.",
     "followersOfCreators": "Follower von Creators",
@@ -5627,7 +5873,41 @@
     "createFailed": "Erstellen fehlgeschlagen"
   },
   "fractions": {
+    "pulse": {
+      "sales": "Verkäufe",
+      "buyers": "Käufer",
+      "soldOut": "Ausverkauft",
+      "new": "Neu"
+    },
+    "feed": {
+      "loadMore": "Mehr laden"
+    },
     "seoTitle": "Markt | Riftn",
+    "ownPhotos": "Fotos",
+    "ownMusic": "Musik",
+    "ownHideShort": "Ausblenden",
+    "ownSelect": "Auswählen",
+    "delPostGone": "Beitrag gelöscht",
+    "mineEarnings": "Einnahmen",
+    "earnReceived": "Erhalten",
+    "earnSales": "Verkäufe",
+    "earnNone": "Noch nichts zu sehen…",
+    "seeAll": "Alle anzeigen",
+    "signIn": "Anmelden",
+    "createAccount": "Konto",
+    "mineCreated": "Erstellt",
+    "declineOffer": "Ablehnen",
+    "hideOffer": "Ausblenden",
+    "giftSend": "Senden",
+    "giftTitle": "Bruchteile senden",
+    "giftChange": "Ändern",
+    "giftSearch": "Personen suchen",
+    "giftNoOne": "Niemand gefunden",
+    "giftFailed": "Senden fehlgeschlagen. Versuch es noch mal.",
+    "approveClaim": "Genehmigen",
+    "declineClaim": "Ablehnen",
+    "cancelClaim": "Abbrechen",
+    "waitingOnOwner": "Wartet auf den Inhaber",
     "seoDescription": "Kaufe und verkaufe Bruchteile von Riftn-Beiträgen. Ein geminteter Beitrag besteht aus 1000 On-Chain-Bruchteilen: Besitze einen Teil eines Videos, Tracks oder Bilds und handle damit in Tokens.",
     "title": "Anteile",
     "tabBrowse": "Entdecken",
@@ -5819,7 +6099,7 @@
       "progress": "{{completed}} von {{total}} bestanden",
       "check": "Antwort prüfen",
       "correct": "Richtig",
-      "retry": "Versuche es erneut. Lies die Lektion oben noch einmal.",
+      "retry": "Nicht ganz. Lies die Lektion noch einmal.",
       "exerciseTitle": "Probier es selbst",
       "exerciseHint": "Öffnen ist kostenlos. Generieren kostet Tokens.",
       "openExercise": "Beispiel öffnen",
@@ -6356,7 +6636,7 @@
     "maximum": "Maximal",
     "followPrompt": "Prompt-Treue",
     "loosely": "Locker",
-    "looselyDetail": "Mehr kreative Lizenz",
+    "looselyDetail": "Mehr kreative Freiheit",
     "balanced": "Ausgewogen",
     "literally": "Buchstäblich",
     "literallyDetail": "Halte dich an die Worte",
@@ -6906,6 +7186,7 @@
   },
   "nftMarket": {
     "actAll": "Alle",
+    "tabEarn": "Verdienen",
     "actCollectionOffer": "Sammlungsangebot",
     "actListed": "Zum Verkauf",
     "actListings": "Angebote",
@@ -6965,7 +7246,7 @@
     "noNftsBody": "Minte einen Beitrag als NFT oder wechsle die Chain, um zu sehen, was du sonst noch besitzt.",
     "listing": "Auflistung",
     "offer": "Angebot",
-    "noOrders": "Keine offenen Auflistungen oder Angebote",
+    "noOrders": "Keine offenen Angebote oder Gebote",
     "collections": "Sammlungen",
     "bundleOf": "Paket von {{n}}",
     "alertSaved": "Alarm an. Wir informieren dich, sobald eines gelistet wird.",
@@ -7053,8 +7334,8 @@
     "filterCount": "Filter ({{count}})",
     "sort": "Sortieren",
     "sortNewest": "Neueste(r/s)",
-    "sortPriceAsc": "Optionen: Farbe:",
-    "sortPriceDesc": "- color: black",
+    "sortPriceAsc": "Preis: aufsteigend",
+    "sortPriceDesc": "Preis: absteigend",
     "sortShortest": "Kürzeste zuerst",
     "priceDhb": "Preis (Token)",
     "bandUnder10k": "Unter 10.000",
@@ -7177,8 +7458,8 @@
     "filterCount": "Filtern ({{count}})",
     "sort": "Sortieren",
     "sortNewest": "Neueste",
-    "sortPriceAsc": "Preis: Niedrig → Hoch",
-    "sortPriceDesc": "Preis: Hoch → Niedrig",
+    "sortPriceAsc": "Preis: aufsteigend",
+    "sortPriceDesc": "Preis: absteigend",
     "sortFollowers": "Die meisten Follower",
     "sortUploads": "Die meisten Uploads",
     "priceDhb": "Preis (Token)",
@@ -7232,10 +7513,61 @@
     "shareTitle": "@{{handle}} steht zum Verkauf auf Riftn"
   },
   "stories": {
+    "captionStyles": {
+      "headline": "Überschrift",
+      "script": "Schreibschrift"
+    },
+    "backdrops": {
+      "blur": "Unschärfe",
+      "black": "Schwarz",
+      "ocean": "Ozean"
+    },
+    "looks": {
+      "vivid": "Kräftig"
+    },
+    "activity": {
+      "replay": "Wiederholung",
+      "hideTags": "Markierungen ausblenden",
+      "join": "Beitreten"
+    },
+    "do": {
+      "send": "Senden",
+      "gift": "Geschenk senden",
+      "commented": "Kommentar gepostet"
+    },
     "play": {
-      "joinStage": "Audioraum beitreten"
+      "joinStage": "Audioraum beitreten",
+      "joinLive": "Live beitreten",
+      "collect": "Sammeln",
+      "hidePost": "Beitrag ausblenden",
+      "liveNow": "Jetzt live",
+      "blockCreator": "Ersteller blockieren"
     },
     "create": "Erstellen",
+    "flip": "Kamera wechseln",
+    "followersOnly": "Follower",
+    "song": "Lied",
+    "unmute": "Ton an",
+    "searchPeople": "Personen suchen",
+    "you": "Du",
+    "posting": "Wird eingestellt…",
+    "like": "Gefällt mir",
+    "viewProfile": "Profil ansehen",
+    "replies": "Antworten",
+    "effects": "Effekte",
+    "backdrop": "Hintergrund",
+    "stickers": "Sticker",
+    "comments": "Kommentare",
+    "signInToComment": "Zum Kommentieren anmelden",
+    "mute": "Stummschalten",
+    "unfollow": "Entfolgen",
+    "unfollowedToast": "Entfolgt",
+    "highlightNew": "Neu",
+    "changeCover": "Cover ändern",
+    "translate": "Übersetzen",
+    "alreadyYourLanguage": "Bereits in deiner Sprache",
+    "agoLabel": "Vor {{time}}",
+    "upNext": "Als Nächstes",
     "goLive": "Live gehen",
     "addStory": "Story hinzufügen",
     "uploading": "Wird hochgeladen…",
@@ -7373,11 +7705,11 @@
     "poll": {
       "closed": "Abstimmung geschlossen",
       "voteFor": "Stimme für {{option}} ab",
-      "signIn": "Melde dich an, um abzust",
+      "signIn": "Zum Abstimmen anmelden",
       "failed": "Deine Stimme hat nicht gezählt. Versuche es erneut.",
       "voted_one": "Du hast abgestimmt · {{count}} Abstimmung",
       "voted_other": "Du hast abgestimmt · {{count}} Stimmen",
-      "votes_one": "{{count}} stimme ab",
+      "votes_one": "{{count}} Stimme",
       "votes_other": "{{count}} Stimmen",
       "howToVote_one": "Gib {{command}} und eine Nummer im Chat ein, um abzustimmen · {{count}} Abstimmung",
       "howToVote_other": "Gib {{command}} und eine Nummer im Chat ein, um abzustimmen · {{count}} Stimmen"
@@ -7485,6 +7817,9 @@
       }
     },
     "audio": {
+      "modes": {
+        "music": "Musik"
+      },
       "title": "Audiomixer",
       "unavailable": "Dieser Browser kann kein Audio mischen, daher wird dein Mikro unverändert übertragen.",
       "mute": "Stummschalten",
@@ -7509,8 +7844,12 @@
     }
   },
   "liveStudio": {
+    "groups": {
+      "stream": "Live gehen"
+    },
     "destinations": {
       "title": "Auch live auf",
+      "addShort": "Hinzufügen",
       "add": "Ziel hinzufügen",
       "empty": "Füge Twitch, YouTube, Kick oder einen beliebigen RTMP-Server hinzu.",
       "platform": "Plattform",
@@ -7578,7 +7917,7 @@
       "questionPlaceholder": "Was soll ich als nächstes spielen?",
       "option": "Option {{n}}",
       "addOption": "Option hinzufügen",
-      "removeOption": "Option {{n}}entfernen",
+      "removeOption": "Option {{n}} entfernen",
       "duration": "Wie lange die Abstimmung offen bleibt",
       "seconds_one": "{{count}} Sekunde",
       "seconds_other": "{{count}} Sekunden",
@@ -7592,7 +7931,7 @@
       "closeFailed": "Die Abstimmung ist nicht beendet. Versuche es erneut.",
       "live": "Abstimmung offen · noch {{time}}",
       "ended": "Abstimmung geschlossen",
-      "votes_one": "{{count}} stimme ab",
+      "votes_one": "{{count}} Stimme",
       "votes_other": "{{count}} Stimmen",
       "replaceHint": "Wenn du eine neue Umfrage startest, wird die offene geschlossen.",
       "sample": {
@@ -8075,6 +8414,15 @@
   },
   "events": {
     "coverUploadFailed": "Das Bild konnte nicht hochgeladen werden. Versuch ein anderes oder entferne es.",
+    "today": "Heute",
+    "transactionHash": "Transaktions-Hash",
+    "yesterday": "Gestern",
+    "tomorrow": "Morgen",
+    "remindMe": "Erinnere mich",
+    "days": "Tage",
+    "hours": "Stunden",
+    "now": "Jetzt",
+    "listen": "Anhören",
     "removeCover": "Bild entfernen",
     "changeCover": "Bild ändern",
     "seoTitle": "Events: Meetups & Community Events auf Riftn",
@@ -8132,8 +8480,8 @@
     "guests": "Gäste",
     "edit": "Bearbeiten",
     "delete": "Löschen",
-    "deleteConfirmTitle": "Dieses Ereignis löschen?",
-    "deleteConfirmBody": "Dadurch werden das Ereignis, seine Gästeliste und sein Chat für alle entfernt. Es kann nicht rückgängig gemacht werden.",
+    "deleteConfirmTitle": "Dieses Event löschen?",
+    "deleteConfirmBody": "Das Event, seine Gästeliste und sein Chat werden für alle entfernt. Das kannst du nicht rückgängig machen.",
     "reply": "Antworten",
     "react": "Reagieren",
     "typeMessage": "Gib eine Nachricht ein...",
@@ -8171,6 +8519,8 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Premium-Mitgliedschaft",
+    "metaDescription": "Riftn ohne Werbung, blauer Haken, Boosts, Profilbesucher und jeden Monat KI-Tokens. Bezahl mit Tokens: Extra 4.990, Family 11.990, Extra Large 50.000 im Monat.",
+    "crownLabel": "Krone",
     "seoDescription": "Riftn ohne Werbung, blauer Haken, Boosts, Profilbesucher und jeden Monat KI-Tokens. Bezahl mit Tokens: Extra 4.990, Family 11.990, Extra Large 50.000 im Monat.",
     "connectWalletToSubscribe": "Verbinde deine Wallet zum Abonnieren",
     "bestValue": "Bestes Angebot",
@@ -8268,13 +8618,13 @@
     "seoDescription": "Tritt dem Riftn-Team bei, offene Positionen in Geschäftsentwicklung, Marketing und mehr.",
     "heading": "Karrieren bei Riftn",
     "subheading": "Tritt dem Team bei, das die Zukunft dezentralisierter sozialer Medien gestaltet",
-    "intro": "Wir suchen leidenschaftliche Menschen, die Teil der nächsten Welle sozialer Medien sein möchten, einer, die Schöpfer und Gemeinschaften an erste Stelle setzt. Alle Positionen sind <b>vollständig remote</b> mit <b>flexiblen Arbeitszeiten</b>, was dir die Freiheit gibt, von überall auf der Welt zu arbeiten.",
+    "intro": "Wir suchen leidenschaftliche Menschen, die Teil der nächsten Welle sozialer Medien sein möchten, einer, die Creator und Communitys an die erste Stelle setzt. Alle Positionen sind <b>vollständig remote</b> mit <b>flexiblen Arbeitszeiten</b>, was dir die Freiheit gibt, von überall auf der Welt zu arbeiten.",
     "open": "Offen",
     "aboutTheRole": "Über die Rolle",
     "keyResponsibilities": "Wichtigste Verantwortungen",
     "compensation": "Vergütung",
     "bdmTitle": "Business Development Manager",
-    "bdmAbout": "Als einer unserer Business Development Manager bei Riftn bist du Teil der treibenden Kraft hinter unserer Partnerstrategie. Deine Mission ist es, Unternehmen in Web2 und Web3 zu identifizieren, einzubeziehen und Deals abzuschließen, von Gaming-Studios und Content-Plattformen bis hin zu Blockchain-Projekten und DeFi-Protokollen. Dies ist eine provisionsbasierte Position mit OTE (On-Target Earnings): Je mehr du arbeitest, desto mehr verdienst du. Die Rolle ist einfach: Bringe Unternehmen, Projekte, Gemeinschaften oder große Profile auf Riftn und du wirst bezahlt. Die Idee ist, dass mehr Bewusstsein mehr Wachstum für unser Ökosystem treibt, was dir mehr Boni für erfolgreiche Kampagnen zahlt. Es ist eine endlose Wachstumschleife mit unbegrenztem Verdienstpotenzial. Wenn du Werbetreibende auf die Plattform bringst, schalte zusätzliche Boni und eine branchenführende Provisionsstruktur frei, je mehr Wert dich schaffen, desto mehr verdienst du. Auch diejenigen ohne Erfahrung sind eingeladen, sich zu bewerben, wenn die Einstellung für die Rolle richtig ist.",
+    "bdmAbout": "Als einer unserer Business Development Manager bei Riftn bist du Teil der treibenden Kraft hinter unserer Partnerstrategie. Deine Mission ist es, Unternehmen in Web2 und Web3 zu identifizieren, einzubeziehen und Deals abzuschließen, von Gaming-Studios und Content-Plattformen bis hin zu Blockchain-Projekten und DeFi-Protokollen. Dies ist eine provisionsbasierte Position mit OTE (On-Target Earnings): Je mehr du arbeitest, desto mehr verdienst du. Die Rolle ist einfach: Bringe Unternehmen, Projekte, Communitys oder große Profile auf Riftn und du wirst bezahlt. Die Idee ist, dass mehr Bewusstsein mehr Wachstum für unser Ökosystem treibt, was dir mehr Boni für erfolgreiche Kampagnen zahlt. Es ist eine endlose Wachstumschleife mit unbegrenztem Verdienstpotenzial. Wenn du Werbetreibende auf die Plattform bringst, schalte zusätzliche Boni und eine branchenführende Provisionsstruktur frei, je mehr Wert dich schaffen, desto mehr verdienst du. Auch diejenigen ohne Erfahrung sind eingeladen, sich zu bewerben, wenn die Einstellung für die Rolle richtig ist.",
     "bdmResp1": "Identifizieren und sichere strategische Partnerschaften mit Web2- und Web3-Unternehmen, die mit Riftns Mission übereinstimmen",
     "bdmResp2": "Aufbau und Verwaltung einer Pipeline von potenziellen Partnern, Sponsoren und Integrationsmöglichkeiten",
     "bdmResp3": "Vertritt Riftn auf Branchenveranstaltungen, Konferenzen und virtuellen Gipfeln",
@@ -8303,7 +8653,7 @@
     "seoDescription": "Mit Riftn DePin können Menschen Speicher, Bandbreite und Rechenleistung beisteuern, um das Hosten, Transcodieren und Bereitstellen von Medien über ein robustes Netzwerk zu unterstützen.",
     "navAria": "DePin-Navigation",
     "dehubHome": "Riftn-Startseite",
-    "navHowItWorks": "So funktioniert‘s",
+    "navHowItWorks": "So funktioniert’s",
     "navFaq": "FAQ",
     "openDehub": "Riftn öffnen",
     "readTheDocs": "Lies die Dokumentation",
@@ -8585,6 +8935,7 @@
   },
   "videoPlayer": {
     "volume": "Lautstärke",
+    "fullScreen": "Vollbild",
     "seek": "Position",
     "play": "Abspielen",
     "pause": "Pausieren",
@@ -8677,6 +9028,13 @@
     "image": "Ein Bild gesendet"
   },
   "follow": {
+    "followAll": {
+      "notNow": "Nicht jetzt",
+      "cancel": "Abbrechen",
+      "background": "Im Hintergrund weitermachen",
+      "failed": "Konnte nicht starten. Versuch es in einer Minute erneut.",
+      "close": "Schließen"
+    },
     "followers": "Follower",
     "following": "Folgend",
     "follow": "Folgen",
@@ -8736,6 +9094,7 @@
   },
   "reactionInfo": {
     "title": "Reaktionen",
+    "unlike": "Gefällt mir nicht mehr",
     "seeWhoReacted": "Sieh, wer reagiert hat",
     "privateTitle": "Reaktionen sind privat",
     "empty": "Noch keine Reaktionen",
@@ -8768,6 +9127,7 @@
   },
   "audioPost": {
     "popOut": "Ausklappen",
+    "playAll": "Alle abspielen",
     "closeCornerPlayer": "Eckenplayer schließen",
     "cornerPlayer": "Audio-Post-Wiedergabe",
     "stopAndClose": "Stoppen und schließe den Player",
@@ -8933,6 +9293,21 @@
   },
   "calls": {
     "reconnecting": "Neu verbinden...",
+    "modMute": "{{name}} stummschalten",
+    "modUnmute": "Stummschaltung für {{name}} aufheben",
+    "background": "Hintergrund",
+    "backgroundOff": "Aus",
+    "backgroundBlur": "Unschärfe",
+    "backgroundOcean": "Ozean",
+    "backgroundPhoto": "Dein Foto",
+    "effects": "Effekte",
+    "filterCrown": "Krone",
+    "leave": "Verlassen",
+    "subtitles": "Untertitel",
+    "you": "Du",
+    "sharingYourScreen": "Du teilst deinen Bildschirm",
+    "screenShare": "Bildschirmfreigabe",
+    "roomFullScreen": "Vollbild",
     "ringing": "Klingelt...",
     "voiceCall": "Riftn-Sprachanruf",
     "videoCall": "Riftn-Videoanruf",
@@ -8949,7 +9324,7 @@
     "speaker": "Lautsprecher",
     "camera": "Kamera",
     "cameraOff": "Kamera aus",
-    "flip": "Flip-Kamera",
+    "flip": "Kamera wechseln",
     "end": "Auflegen",
     "minimize": "Minimieren",
     "expand": "Erweitern",
@@ -9037,10 +9412,12 @@
   },
   "liveGift": {
     "notEnoughToken": "Nicht genug {{symbol}} für dieses Geschenk",
+    "voiceNote": "Deine Stimme",
     "plays": "Spielt {{tier}} im Stream",
     "you": "Du",
     "tier": {
       "heart": "Herz",
+      "posy": "Schmetterling",
       "chocolate": "Schachtel Pralinen",
       "bouquet": "Blumenstrauß",
       "crown": "Krone",
@@ -10943,7 +11320,7 @@
     },
     "media": {
       "replace": "Ausgewählte Ebene ersetzen",
-      "replaceWith": "Ausgewählte Ebene durch {{name}}ersetzen"
+      "replaceWith": "Ausgewählte Ebene durch {{name}} ersetzen"
     },
     "mediaSelection": {
       "applyFilter": "Filter auf Auswahl anwenden",
@@ -11111,7 +11488,7 @@
       "nextLoading": "Vorbereiten der Vorschau der nächsten Seite...",
       "nextPreviewAlt": "Nächste Seite: {{title}}",
       "nextPreviewHint": "Nur Vorschau. Verwende Weiter, um zu dieser Seite zu gelangen.",
-      "noNotes": "No Notizen für diese Seite",
+      "noNotes": "Keine Notizen für diese Seite",
       "notes": "Präsentatorennotizen",
       "notesCopied": "Notizen kopiert",
       "notesCopyFailed": "Notizen konnten nicht kopiert werden",
@@ -11134,7 +11511,7 @@
       "timerMinutes": "Minuten",
       "title": "Seiten präsentieren",
       "undoMark": "Markierung zurücknehmen",
-      "upNext": "Nächste Seite",
+      "upNext": "Als Nächstes",
       "usePageTiming": "Seiten-Dauern verwenden",
       "whiteScreen": "Weiße Leinwand",
       "whiteScreenShortcut": "Weiße Leinwand (W)"
@@ -11143,8 +11520,8 @@
       "background": "Hintergrund",
       "brandPaletteHint": "Wählt eine dunkle Vordergrundfarbe und helle Hintergrundfarbe aus der Palette, wobei Schwarz oder Weiß verwendet wird, wenn mehr Kontrast benötigt wird. Gespeicherte Palette speichert die aktuellen QR-Farben; der kodierte Inhalt bleibt unverändert.",
       "brandPalettes": "Gespeicherte Paletten und QR-Farben",
-      "calendarAllDay": "Alltagsereignis",
-      "calendarHint": "Zeitgesteuerte Ereignisse verwenden UTC; Kalender-Apps zeigen sie in der Zeitzone des Empfängers. Alltagsdaten umfassen den letzten Tag. Der Scanner-Unterstützung variiert; die Kalenderdatei kann auch direkt importiert werden.",
+      "calendarAllDay": "Ganztägiger Termin",
+      "calendarHint": "Termine mit Uhrzeit verwenden UTC; Kalender-Apps zeigen sie in der Zeitzone des Empfängers. Ganztägige Termine umfassen den letzten Tag. Der Scanner-Unterstützung variiert; die Kalenderdatei kann auch direkt importiert werden.",
       "contactHint": "Erstellt einen vCard-Kontakt. Das Scannen kann vorschlagen, diese Details zu speichern; das Verhalten hängt vom Scanner ab.",
       "content": "Link oder Text",
       "contentBuilderTypes": "QR-Inhalt erstellen",
@@ -11153,7 +11530,7 @@
       "copyFailed": "QR-Inhalt konnte nicht kopiert werden",
       "correction": "Fehlerkorrektur",
       "downloadCalendar": "Kalendereignis herunterladen (.ics)",
-      "downloadCalendarHint": "Speichert das gleiche Ereignis als importierbare Kalenderdatei.",
+      "downloadCalendarHint": "Speichere denselben Termin als importierbare Kalenderdatei.",
       "downloadContact": "Kontakt herunterladen (.vcf)",
       "downloadContactHint": "Speichert dieselben Kontaktdetails als Datei für deine Adressbuch.",
       "downloadSvg": "QR als SVG herunterladen",
@@ -11552,7 +11929,8 @@
     "evening": "Abend"
   },
   "affiliate": {
-    "loadFailed": "Partner-Statistiken konnten nicht geladen werden"
+    "loadFailed": "Partner-Statistiken konnten nicht geladen werden",
+    "headline": "Verdiene {{l1}} % an allen, die du einlädst, und {{l2}} % an allen, die diese einladen."
   },
   "affiliateLanding": {
     "title": "Passe deine Einladungsseite an",
@@ -11675,7 +12053,7 @@
       "wallet": "Wallet & Token",
       "social": "Social-Media-Funktionen",
       "navigation": "Navigation",
-      "governance": "Regierung und Gemeinschaft",
+      "governance": "Governance und Community",
       "badges": "Abzeichen & Rangliste",
       "postActions": "Beitragsverwaltung"
     },
@@ -11771,7 +12149,7 @@
     "upvote": "Upvote",
     "upvoteDesc": "Stimme für einen Governance-Vorschlag oder eine Funktionsanfrage. Hilft, Community-Unterstützung zu signalisieren.",
     "downvote": "Downvote",
-    "downvoteDesc": "Stimme gegen einen Governance-Vorschlag oder eine Funktionsanfrage. Hilft, Widerstand in der Gemeinschaft zu signalisieren.",
+    "downvoteDesc": "Stimme gegen einen Governance-Vorschlag oder eine Funktionsanfrage. Hilft, Widerstand in der Community zu signalisieren.",
     "stakingBadge": "Staking-Abzeichen",
     "leaderboardRanking": "Rangliste",
     "delta": "Ranking Delta (▲▼)",
@@ -11840,6 +12218,15 @@
     "step3": "Das Team sendet die Token auf der Zielchain aus, meist innerhalb von 1-5 Werktagen."
   },
   "builder": {
+    "example": {
+      "films": {
+        "prompt": "Ein Quiz zu meinen Lieblingsfilmen"
+      }
+    },
+    "category": {
+      "games": "Spiele",
+      "money": "Geld"
+    },
     "manage": {
       "open": "Verwalten",
       "address": "App-Adresse",
@@ -11866,6 +12253,9 @@
       "restored": "Wiederhergestellte Version {{version}}"
     },
     "modelLabel": "Modell",
+    "build": "Bauen",
+    "yourApps": "Deine Apps",
+    "fullScreen": "Vollbild",
     "creditsLeft": "{{amount}} an Guthaben",
     "perPrompt": "≈ {{price}} pro Prompt",
     "pricingNote": "Jeder Prompt wird aus deinem Guthaben zu den Kosten des Modells plus 30 % bezahlt. Der Höchstbetrag, den ein Prompt kosten kann, wird während der Ausführung reserviert, und der nicht genutzte Teil wird zurückerstattet.",
@@ -11897,6 +12287,9 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Dieser Beitrag ist auf deinem Profil und in \"Folgende\" live, wird aber nicht im Home-Feed angezeigt. Halte mehr Riftn-Token, um höhere Abzeichen und mehr tägliche Reichweite im Home-Feed freizuschalten.",
+    "descriptionOptional": "Beschreibung (optional)",
+    "linkAddress": "Link einfügen",
+    "whatsHappening": "Was gibt's Neues?",
     "cut": "Schneiden",
     "copy": "Kopieren",
     "paste": "Einfügen",
@@ -12317,10 +12710,10 @@
         }
       },
       "communities": {
-        "title": "Communities & Events",
-        "intro": "Communities sind von Mitgliedern geführte Räume mit eigenem Feed, Mitgliedern und Aktivitäten. Events fügen ihnen zeitlich begrenzte Programmpunkte hinzu.",
+        "title": "Communitys & Events",
+        "intro": "Communitys sind von Mitgliedern geführte Räume mit eigenem Feed, Mitgliedern und Aktivitäten. Events fügen ihnen zeitlich begrenzte Programmpunkte hinzu.",
         "steps": {
-          "1": "Öffne 'Communities' in der Seitenleiste und durchsuche die öffentlichen.",
+          "1": "Öffne 'Communitys' in der Seitenleiste und durchsuche die öffentlichen.",
           "2": "Tritt mit einem Tipp bei. Neue Aktivitäten werden als ungelesenes Abzeichen in der Navigation angezeigt.",
           "3": "Poste, diskutiere, führe Umfragen durch und gib Trinkgeld im eigenen Feed einer Community.",
           "4": "Community-Besitzer moderieren ihren eigenen Raum und können anderen Admin-Rechte gewähren.",
@@ -12495,7 +12888,7 @@
         },
         "tips": {
           "1": "Anmeldungen per Social-Konto, E-Mail und SMS zahlen kein Gas. Riftn übernimmt die Mint-Gebühren.",
-          "2": "Externe Wallet-Benutzer benötigen ETH auf Basis oder BNB auf BnB-Kette für Gas.",
+          "2": "Wer eine externe Wallet nutzt, braucht für Gas ETH auf Base oder BNB auf der BNB Chain.",
           "3": "Erst durch Minten wird ein Beitrag handelbar und bringt Lizenzgebühren. Auch ein nicht geminteter Beitrag bekommt Trinkgeld und Aufrufe.",
           "4": "Der On-Chain-Datensatz ist nach dem Minten dauerhaft, auch wenn der Beitrag später aus dem Feed gelöscht wird."
         }
@@ -12640,7 +13033,23 @@
     "skippedOtherToast": "{{platforms}} übersprungen: sie konnten diesen Beitrag nicht annehmen."
   },
   "dm": {
+    "openTimer": {
+      "secs": "{{n}} Sek.",
+      "oneMin": "1 Min.",
+      "replaying": "Wiederholung"
+    },
+    "opened": {
+      "camera": "Kamera",
+      "takePhoto": "Foto aufnehmen"
+    },
+    "playOnce": {
+      "voice": "Sprachnachricht"
+    },
     "shareGroups": "Gruppen",
+    "trayVoice": "Sprachnachricht",
+    "trayPoll": "Umfrage",
+    "attachFileOrAudio": "Datei oder Audio",
+    "send": "Senden",
     "sendMessage": "Nachricht senden",
     "photo": "Foto",
     "shareKindChannel": "Kanal",
@@ -12711,6 +13120,7 @@
     },
     "host": {
       "close": "App schließen",
+      "notFound": "App nicht gefunden",
       "backToStore": "Zurück zu Apps",
       "badUrl": "Diese Adresse kann nicht als Mini-App geöffnet werden. Sie muss mit https:// beginnen oder eine localhost-Adresse in der Entwicklermodus sein.",
       "readyTimeout": "Diese App hat nie dehub.ready() aufgerufen, daher wurde der Splash-Screen nach 8 Sekunden versteckt."
@@ -12739,6 +13149,13 @@
       "rising": "Neu und aufstrebend"
     },
     "dev": {
+      "cloud": {
+        "manage": "Verwalten",
+        "hide": "Ausblenden",
+        "save": "Speichern",
+        "remove": "Entfernen",
+        "errors": "Letzte Fehler"
+      },
       "title": "Eine Mini-App erstellen",
       "seoTitle": "Eine Riftn Mini-App erstellen",
       "seoDescription": "Erstelle eine Riftn Mini-App: ein Skript-Tag, Anmeldung mit Riftn, Teilen im Feed. Prüfe dein Manifest und teste deine App im echten Host.",
@@ -12979,6 +13396,14 @@
   "copy": {
     "studio": {
       "draw": "Zeichnen",
+      "crop": "Zuschneiden",
+      "title": "Foto bearbeiten",
+      "counter": "{{n}} von {{total}}",
+      "contrast": "Kontrast",
+      "warmth": "Wärme",
+      "colour": "Farbe",
+      "rotate": "Drehen",
+      "flip": "Spiegeln",
       "cancel": "Abbrechen",
       "prev": "Vorheriges Foto",
       "next": "Nächstes Foto",
@@ -12999,6 +13424,14 @@
       "none": "Keine Personen gefunden"
     },
     "9db7b5ba03bb": "Zurück zu Anfragen gewechselt",
+    "fea4b5ceffa8": "Song",
+    "fdce5da2cec2": "Behalten",
+    "a2d285b35287": "Ablehnen",
+    "85a0861a7075": "Wir konnten diesen Beitrag nicht finden",
+    "af717b4ca2b5": "Zu {{value1}} gewechselt",
+    "d6dad8f19561": "Konto gewechselt",
+    "cinemaOpeningSoon": "Bald kannst du hier jeden Film und jede Serie suchen und sehen, wo sie laufen und was sie kosten.",
+    "d6eafe823591": "Herunterladen",
     "d4b1ea5708dd": "Übersicht",
     "ce5655253a4c": "Mit Riftn anmelden",
     "caac88c81c38": "Bereits in deiner Sprache",
@@ -13055,14 +13488,14 @@
     "b3e8d1c6f0a2": "Zum Senden tippen",
     "c9f2a4e7d1b5": "Hört zu... tippe auf die Kugel zum Senden",
     "00140a37bd26": "Transaktionen auf diesem Netzwerk sind vorübergehend nicht verfügbar. Versuche es erneut.",
-    "002286513398": "Du hast keine Berechtigung, Ereignisse zu verwalten",
+    "002286513398": "Du darfst Events nicht verwalten",
     "002d8f205c6a": "Abgelehnt: {{value1}}'s Followanfrage",
     "0039a45ea19f": "Befehlsmenü",
     "0112367e107e": "Nepali",
     "014892720459": "Langsames Modus ist aktiv – ein Nachricht alle {{value1}} min",
     "017e6627fea8": "Live & Medien",
     "01830e9a6f0f": "Folge ich",
-    "018c5aecd6c3": "Du kannst das nicht selbst tun",
+    "018c5aecd6c3": "Das geht nicht bei dir selbst",
     "0224adda1d2b": "Mature Content ist aktiv",
     "02acec26408a": "Deccan",
     "02bf1dfa9a03": "Irland",
@@ -13412,7 +13845,7 @@
     "375b0bb85e71": "Einladungsseite konnte nicht gespeichert werden",
     "375b90c2d3d1": "Neue Follower",
     "379938304e72": "Bezahlungsnachweis konnte nicht aufgezeichnet werden",
-    "37bcfc8af381": "Kein Angebot erhältlich",
+    "37bcfc8af381": "Preis nicht abrufbar",
     "37be1c23c77c": "Die Weltkugel",
     "3839b655fcee": "Die Renderung ist fehlgeschlagen",
     "38506cde9f80": "Gib einen positiven Preis ein",
@@ -13434,7 +13867,7 @@
     "3b068dde6fd6": "Benutzer, die live gegangen sind",
     "3b3c78953fb1": "2-Ebenen-Bezugsrechnung",
     "3b7296571a00": "Einnahmen kommen vom Protokoll, nicht von Werbetreibenden",
-    "3b81a18b3127": "Versuchte, eine Bestätigungsnummer zu senden. Versuche es erneut.",
+    "3b81a18b3127": "Der Code konnte nicht gesendet werden. Versuche es erneut.",
     "3ba95c4dfcb6": "Die Zahlung wartet auf eine bestätigte Bestätigung",
     "3bd6bc3bc98a": "Weltweit größte Geschäfts-News-Plattform",
     "3bda4a262f4c": "Die Verbindung zum Stream ist abgebrochen.",
@@ -13535,7 +13968,7 @@
     "480e61cdab71": "Nachricht angeheftet",
     "4829406f52d7": "Kannada",
     "48330895c4a2_one": "{{count}} Community",
-    "48330895c4a2_other": "{{count}} Communities",
+    "48330895c4a2_other": "{{count}} Communitys",
     "4860f8d7cf70": "Kleineres Publikum als die Web2-Plattformen, die es ersetzt",
     "491fc91cd76e": "Nicht angemeldet",
     "49342b5c6b2a": "Kreative, die heute erreichen und live als Ergänzung zu den Uploads behandeln möchten.",
@@ -13718,7 +14151,7 @@
     "672000d925c3": "Text-to-Speech wird nicht unterstützt",
     "6720688fe740": "Die DAO kann auf dieser Chain noch nichts empfangen.",
     "6730e5a02d90": "Shoppe {{value1}} auf Riftn. Peer-to-Peer-Handel, der in Token oder USDC bezahlt wird.",
-    "6741361174ce": "Du bist nicht berechtigt, Ereignisse zu erstellen",
+    "6741361174ce": "Du darfst keine Events erstellen",
     "67554b1508d8": "Die biometrische Sicherung konnte nicht verifiziert werden. Halte diese Wallet offen und versuche es erneut.",
     "676f73a9f00a": "Armenisch",
     "67872752c00c": "Das Warten auf dieses Video hat aufgehört. Es wurde nichts zweimal berechnet. Versuche es erneut.",
@@ -13726,14 +14159,14 @@
     "67a116fac571": "Diese Token-Adresse sieht falsch aus",
     "68024bd2022b": "Diese Änderung ist nicht mehr direkt erlaubt",
     "681da2fcb37a": "Filmisch, körnig, launisch",
-    "682e42ec9ed4": "Nein, halte es privat",
+    "682e42ec9ed4": "Nein, privat lassen",
     "6884e4dc7300": "Afrikaans",
     "68a65692d2f4": "#{{value1}} diese Woche",
     "68b4bdd219c5": "Das Passwort muss mindestens {{value1}} Zeichen lang sein",
     "68b9f8ef8b88": "Voice-Design ist fehlgeschlagen",
     "69114f6ee542": "Warte auf die Transaktion…",
     "69117b59817b": "{{value1}} wurde gesperrt",
-    "691f700a56d1": "Ereignis anzeigen",
+    "691f700a56d1": "Event ansehen",
     "693d7320dbbf": "Die Zahlungstransaktion wurde nicht bestätigt.",
     "6945e5fa7a6a": "Das kann 1-3 Minuten dauern",
     "69752f2313b2": "Nachrichten",
@@ -13792,7 +14225,7 @@
     "71488e7dcdcd": "Die Bestellung ging nicht durch.",
     "717455722060": "Aserbaidschanisch",
     "71adf1fb022d": "Ein Audioraum ist live",
-    "71e29772de4b": "Tritt mir auf Riftn bei",
+    "71e29772de4b": "Komm zu mir auf Riftn",
     "71f45c5efe99": "+10 s",
     "7238bf26833c_one": "{{count}} entfernt",
     "7238bf26833c_other": "{{count}} entfernt",
@@ -13829,7 +14262,7 @@
     "76fc61b3541c": "Du hast diese bereits gemeldet",
     "76ffa3511068": "{{value1}} stumm gesetzt bis auf Weiteres",
     "772ae0700671": "Massives Text, Schweizer Raster",
-    "7731d4d703bd": "No Kreativ-Beiträge noch",
+    "7731d4d703bd": "Noch keine Zahlungen an Kreative",
     "775b9e99d10c": "🎙️ {{value1}}: live im Audioraum",
     "77873624411b": "Fehler beim Senden einer Nachricht.",
     "77aed61df729": "{{value1}} min. Lesedauer",
@@ -13902,7 +14335,7 @@
     "81cb3cf414b1": "Übersetzung nicht verfügbar",
     "81ded5297863": "Dieser Beitrag kostet {{value1}} Tokens und du besitzt {{value2}}.",
     "8202e88f9b4a": "Der Mitglied ist nicht mehr hier",
-    "82226ff838ca": "Nur der Besitzer kann diese Gemeinschaft löschen",
+    "82226ff838ca": "Nur der Besitzer kann diese Community löschen",
     "822a61fab463": "Du hast heute deinen kostenlosen Posting-Bereich verwendet",
     "826efabad5e7": "Die Aufnahme konnte nach dem erneuten Versuch nicht gespeichert werden.",
     "8295e7c45852": "Der Mitglied ist jetzt ein Admin.",
@@ -13981,7 +14414,7 @@
     "8c8a27f7d316": "{{value1}} Diese Wallet hat noch kein Passwort – melde dich auf einem Gerät mit Biometrie an und füge eines über Einstellungen → Kontosicherheit hinzu.",
     "8cbff9ea966c": "Hier eingeben...",
     "8cd226d24372": "Die Token-Freigabe ist nicht durchgegangen. Es wurde nichts bezahlt.",
-    "8ce57030b104_one": "{{count}} stimme ab",
+    "8ce57030b104_one": "{{count}} Stimme",
     "8ce57030b104_other": "{{count}} Stimmen",
     "8cf2f5e1ffb4": "Riftn benötigt Mikrofonzugriff, um dich auf Sendung zu setzen. Lass es für riftn.com zu und versuche es erneut.",
     "8d23a6e37e0a": "Vereinigtes Königreich",
@@ -14183,7 +14616,7 @@
     "ac14ad27c740": "Bühnenschleier, Scheinwerfer",
     "ac37261c8711": "Rendering in einem anderen Tab",
     "ac929101ae36_one": "{{count}} Nachricht gelöscht",
-    "ac929101ae36_other": "{{count}} -Nachrichten gelöscht",
+    "ac929101ae36_other": "{{count}} Nachrichten gelöscht",
     "acce6b5b88e4": "Video wird mit **{{value1}}** generiert...",
     "acd7f89009da": "Langform + SEO-Inhalte",
     "ad25474e4ea2": "Wird eingereiht",
@@ -14205,7 +14638,7 @@
     "af707a1ddd84": "{{value1}} entsperrt",
     "afb118fcb16c": "Wiederverbinden",
     "afb8a55cade5": "Das Spiel",
-    "afe7994918e2": "Du kannst dein eigenes Wallet nicht bezahlen",
+    "afe7994918e2": "Du kannst nicht an deine eigene Wallet zahlen",
     "afeb474eaf8c": "Aktualisiere den Check-out-Preis, bevor du bezahlst.",
     "b014009b335a": "Sperre einen Seed für konsistente Iterationen",
     "b05480861091": "Du hast keine Berechtigung, Mitglieder hinzuzufügen",
@@ -14368,7 +14801,7 @@
     "c96dd81db196": "Singapur",
     "c97d91cc6850": "In diesem Zyklus sind keine Signalfackeln mehr vorhanden",
     "c9898602a83e_one": "{{count}} Stream",
-    "c9898602a83e_other": "{{count}} strahlt",
+    "c9898602a83e_other": "{{count}} Streams",
     "c98b19605efc": "@{{value1}} ist deines, wurde an {{value2}} geliefert",
     "c9916d206fc0": "Titel ansehen",
     "c9cab0238deb": "Österreich",
@@ -14424,7 +14857,7 @@
     "d22059721c27": "Diese Wallet-Kopie ist mit einem Passwort entsperrt, nicht mit biometrischen Daten.",
     "d2369defa3c7": "hob die Stummschaltung auf:",
     "d25966790478": "Nachrichten anheften",
-    "d26789df47bf": "Erreiche höhere Ebenen, um deine Sichtbarkeit zu erhöhen und mehr Beiträge pro Tag zu erhalten",
+    "d26789df47bf": "Mit jeder Stufe wirst du sichtbarer und dein Beitrag erscheint täglich in mehr Feeds",
     "d2987dcd1e4e": "Auszahlung",
     "d2de8a1bb283": "Keine Verbindung zum Chat. Überprüfe deine Verbindung und versuche es erneut.",
     "d3128f762c4c": "Die aktive Wallet konnte nicht verifiziert werden. Öffne dein Konto erneut.",
@@ -14463,7 +14896,7 @@
     "d81e05376674": "Finde die Riftn-Community über eine lebendige 3D-Erde.",
     "d835fb6c743c": "Du hast keine Berechtigung, Benutzer per Link einzuladen.",
     "d85407c02446": "Dieser Zahlungsangebot ist abgelaufen.",
-    "d87ca853de3c": "eine Gemeinschaft",
+    "d87ca853de3c": "eine Community",
     "d87fb5ba9276": "Das Projektzahlungsbetrag passt nicht zu diesem Konto.",
     "d8a7700e1f88": "Betrag eingeben",
     "d8b5fc0e754c": "Beschreibung muss {{value1}} Zeichen oder weniger sein",
@@ -14555,7 +14988,7 @@
     "e6b09ed01f70": "Dieser Beitrag benötigt Tokens, du hast ihn nicht.",
     "e6c5c7ec5c6b": "Anfrage fehlgeschlagen.",
     "e6fa32486225": "Melde dich erneut an, um deine Stimme einzurichten.",
-    "e7028443a798": "{{value1}} besitzt nun diese Gemeinschaft",
+    "e7028443a798": "{{value1}} besitzt jetzt diese Community",
     "e71655704cae": "Ein Zufallsstil",
     "e7404303d92d": "Zero-Know-How-Chats",
     "e7c82bd74723": "Einladungslink konnte nicht zurückgezogen werden",
@@ -14651,7 +15084,7 @@
     "f56abda33b4f": "{{value1}} wurde gesendet. Die endgültige Zählung wird in der Vergangenheitsnutzung erscheinen.",
     "f5763184d69c": "Sprachnachricht ({{value1}})",
     "f57eccb1b137": "Deine Zahlung wird noch bestätigt. Öffne dieses Angebot in einer Minute erneut, um es abzuschließen (Transaktion {{value1}}).",
-    "f58e87f94f3e": "Live-Streaming veröffentlicht als Nostr-Ereignisse, bezahlt in sats",
+    "f58e87f94f3e": "Livestreaming, veröffentlicht als Nostr-Events, bezahlt in Sats",
     "f593a11d4a56": "Untertitel",
     "f5b187df66bf": "Beitrittsanfrage gesendet",
     "f5c65d387b57": "Zum Raum spielen · {{value1}} von {{value2}}",
@@ -15041,7 +15474,7 @@
     "b8e082c979d9": " Umfrage erstellen",
     "0249799121f4": "Freischalten für ",
     "5ec168a82232": "Muss halten ",
-    "48e072480fc5": "Pay-Per-View-Inhalte",
+    "48e072480fc5": "Pay-per-View-Inhalte",
     "109ddfc1cc4a": "Nur Abonnenten",
     "c2947d66723d": "Abonnieren von ",
     "ba3bbbe10d8b": "Wird geladen…",
@@ -15164,7 +15597,7 @@
     "b74733d38668": "Trinkgeld: ",
     "7e94d4b9a46b": "Nachricht gelöscht",
     "2345d3702d65": "Weitergeleitet",
-    "fba7f50dd3a0": "Benutzer sperren",
+    "fba7f50dd3a0": "Nutzer entsperren",
     "e761ae1549da": "Nutzer blockieren",
     "9ccd1fb969eb": "Konversation löschen",
     "764a5aa003f8": "Nachrichten durchsuchen...",
@@ -15257,7 +15690,7 @@
     "d544dcff425e": "KI-Administrator",
     "aeec090ec6e7": "KI-Administrator fragen (/admin)",
     "5a5c6c721e7a": "KI-Administrator fragen",
-    "7a9f7d429145": "Ereignis erstellen",
+    "7a9f7d429145": "Event erstellen",
     "de54ef8dc9c2": "Noch keine Veranstaltungen",
     "5f1a2542e4e4": "Bevorstehend",
     "ca1530e8d701": "Vergangene",
@@ -15403,10 +15836,10 @@
     "1c7cc7287ca8": "Live-Chat",
     "73d1216aba0a": "Das hören deine Zuschauer. Deine Untertitel nutzen weiter deine echte Stimme.",
     "08c35c8d1c2c": "Beende die Übertragung",
-    "194c91101778": "Warum meldest du dich?",
+    "194c91101778": "Warum meldest du das?",
     "d3eefb6a33d1": "Zusätzliche Details (optional)",
     "64115d5b9c79": "Einreichen...",
-    "0e4633fab693": "Hinzufügen einer Nachricht (optional)",
+    "0e4633fab693": "Nachricht hinzufügen (optional)",
     "73913e8faf3f": "Suche nach Personen…",
     "5460ee7363b2": "Andere Personen",
     "55e8d6528d42": " Gesendet",
@@ -15648,7 +16081,7 @@
     "8d94586d66f0": "ESC / STAND DOWN",
     "63f8013d7b5a": "Kampfzone",
     "c683270a539e": "EXTRACT / ESC",
-    "2e09e3d50ce9": "KANN NICHT DEPLOYEN",
+    "2e09e3d50ce9": "KANN NICHT STARTEN",
     "60b676c3ea06": "Riftoff",
     "f665ae14eeba": "ERSTELLEN VON KAMPFZONE",
     "74b886bd1df4": "Kampfzone wird erstellt",
@@ -16093,11 +16526,8 @@
     "002c7c68468b": "Direkt",
     "62f2ccfffcc5": "Sekundär",
     "bd9d153c3d65": "Insgesamt verdient",
-    "f53b52ad6d21": "/applikation",
-    "ae16d3d53b5c": "Bearbeiter",
     "1ed61b786730": "Dein Einladungslink",
     "fc036ea0e9f0": "Link zu einer bestimmten Seite",
-    "12a7c0529934": "/de/docs/getting-started",
     "9b44fb81d89e": "Zielseite",
     "085cd98e8e2e": " Link kopieren",
     "5887fc189c1b": " deine verbundenen Unternehmen",
@@ -16157,8 +16587,8 @@
     "a2dd3acadb1c": "Erika Mustermann",
     "93100fc44c0a": "@nutzername",
     "4001b1e9d20e": "dev@riftn.com",
-    "0db2b3bc48bc": "Gemeinschaften: Finde Deine Leute auf Riftn",
-    "26efe78a0c95": "Entdecke Riftn-Communities: Tritt öffentlichen Gruppen bei, folge den Themen, die dir wichtig sind, und baue deine eigene Community auf der dezentralen, nutzerorientierten sozialen Plattform auf.",
+    "0db2b3bc48bc": "Communitys: Finde deine Leute auf Riftn",
+    "26efe78a0c95": "Entdecke Riftn-Communitys: Tritt öffentlichen Gruppen bei, folge den Themen, die dir wichtig sind, und baue deine eigene Community auf der dezentralen, nutzerorientierten sozialen Plattform auf.",
     "0ec53894d032": "Angesagt",
     "87f6885f02a4": "Riftn Creator Flow: Visuelle KI-Pipelines",
     "88f1cc09ba80": "Kettenaufforderungen, Referenzen, Bild- und Videomodelle auf einer unendlichen Leinwand. Erstelle wiederverwendbare Erzeugungsflüsse, führe sie in einer Zahlung aus und teile sie mit einem Link.",
@@ -16418,7 +16848,7 @@
     "e745d68f7240": "@noble/hashes",
     "886e533d7364": "dev@riftn.com",
     "e8921bdee214": "@riftn_com",
-    "dbc2def4603a": "In der Rubrik",
+    "dbc2def4603a": "Empfohlen in",
     "ee1c1eecf1b6": "Riftn wurde von einigen der größten und vertrauenswürdigsten Veröffentlichungen der Welt behandelt. Hier sind die Artikel, die unsere Mission, die Medienlandschaft zu demokratisieren, in den Fokus rücken.",
     "6ccae4bbf68d": "Der Verleger hat das Original entfernt; dies öffnet die Wayback Machine-Kapazität.",
     "6cd2ed68db06": "Presse- und Medienanfragen",
@@ -16427,7 +16857,7 @@
     "5491b0ff70a2": "Markenassets",
     "c44e2f745b9a": "lastchadstanding.com",
     "d31dc978d07c": "Certik",
-    "3a78695388b3": "Heimat",
+    "3a78695388b3": "Startseite",
     "ab827e3fe17d": "Ein Fehler ist aufgetreten",
     "bfec166eea05": "Beiträge pro Tag im Home-Feed, nach Abzeichen",
     "23c4bdbfc9f8": "Kostenlos jeden Tag. Die Bar ist die Datenbegrenzung; der Preis rechts ist, was alles darüber hinaus kostet.",
@@ -16514,7 +16944,7 @@
     "67e396a51838": "Dieser Beitrag kann nicht repostet werden",
     "6a629ab80468": "Repost entfernt",
     "12124ce8fbf2": "Zitat nicht verfügbar für diesen Beitrag",
-    "c48cabf53e9c": "dieser Kreativ",
+    "c48cabf53e9c": "dieser Creator",
     "efece5dd1933": "Download gestartet",
     "d2bde7afd757": "Download fehlgeschlagen. Versuche es erneut.",
     "7527dc6722fc": "Repost fehlgeschlagen",
@@ -16786,7 +17216,7 @@
     "3e7ecd406fb4": "Ein Bildschirm wird geteilt. Erweitern, um zu sehen",
     "c1c8f6c1d828": "Bald startend",
     "2f7e24392d9c": "Bevorstehender Audioraum",
-    "ddb635c51e27": "Ein Sponsor finden…",
+    "ddb635c51e27": "Sponsor wird gesucht…",
     "44a9502a6691": "Ein Werbespot ansehen, um diesen Creator zu unterstützen",
     "c25c2d7af025": "Könnte keine Anhänge hochladen. Keine Gebühren wurden erhoben.",
     "ea577b10b85f": "Untertitel an",
@@ -16923,7 +17353,7 @@
     "b0ba7f49dd84": "Als Sprecher eingeladen",
     "a0c9cc42d54d": "Fehler beim Einladen des Sprechers",
     "6570c039b004": "Beitrag zitieren",
-    "2530702b87b0": "Ein Beitrag erstellen",
+    "2530702b87b0": "Beitrag erstellen",
     "e65120bcb2bb": "Audio konnte nicht zugeschnitten werden",
     "ac7a2d882664": "Kamera nicht zugreifen. Überprüfe die Berechtigungen.",
     "8771d9435aca": "Foto aufgenommen",
@@ -17039,10 +17469,10 @@
     "94dc5a91c82c": "Fehler beim Aktualisieren der Nachrichtengebühr",
     "66e4dac72b40": "Du bist der Event-Ersteller. Es ist keine Gebühr erforderlich",
     "0de0253da6f1": "Event erstellt",
-    "d980d2b4ac8b": "Ereignis konnte nicht erstellt werden",
+    "d980d2b4ac8b": "Event konnte nicht erstellt werden",
     "1603d5423679": "Event aktualisiert",
-    "ab77f2abb3ae": "Ereignis konnte nicht aktualisiert werden",
-    "5b7a1ac615bb": "Ereignis gelöscht",
+    "ab77f2abb3ae": "Event konnte nicht aktualisiert werden",
+    "5b7a1ac615bb": "Event gelöscht",
     "791ab06be905": "Kommentar konnte nicht gepostet werden",
     "78443791af16": "Kommentar konnte nicht gespeichert werden",
     "7199a134a339": "Kommentar gelöscht",
@@ -17166,7 +17596,7 @@
     "ab90c7fe1380": "Bridge-Adresse kopiert",
     "2dced6f368ad": "Zahlung storniert.",
     "307346d9e44b": "Kauf von Token mit Kreditkarte auf Riftn.",
-    "2eda69be1216": "Öffentliche Gemeinschaften auf der dezentralen sozialen Plattform Riftn.",
+    "2eda69be1216": "Öffentliche Communitys auf der dezentralen sozialen Plattform Riftn.",
     "8d14f6e72de8": "Veranstaltungen",
     "4214eb3d2a70": "Knoten-basiertes Canvas für das Erstellen von AI-basierten Bild- und Videogenerationpipelines auf Riftn.",
     "9bab7b8fd081": "Das Riftn-DAO-Tresor: live-Balance, Beiträge und ihre Entscheidungsbeteiligung.",
@@ -17199,7 +17629,7 @@
     "9bdd378d40d1": "direkter Peer-to-Peer",
     "08b041935798": "Du",
     "7c59e39a8ee3": "Sie",
-    "9f38e278209d": "Sage etwas",
+    "9f38e278209d": "Sag etwas",
     "4c4beb293287": "Warten auf eine Verbindung",
     "31169fe03ec0": "Profil auf Riftn",
     "f119e4acc42e": "dieses Profil",
@@ -17233,7 +17663,7 @@
     "2d240e231566": "Einzahlungen konnten nicht geprüft werden",
     "5735e3593d23": "Keine Reaktion noch",
     "bf74a035bfa2": "Du hast es nicht gemocht",
-    "9ee9a4e1de2e": "Entdecke Gemeinschaften",
+    "9ee9a4e1de2e": "Communitys entdecken",
     "7cdc804e6996": "Beendet",
     "668b01f4c6f1": "Beendet, du hast abgestimmt",
     "f57afb7d275a": "Mein",
@@ -17289,7 +17719,7 @@
     "a35abcd6dac9": "Symbol",
     "b6c1d862f9f7": "Beide",
     "dd05b3bca137": "Einheitlicher Feed",
-    "269ad0d90f5a": "Gemeinschaften",
+    "269ad0d90f5a": "Communitys",
     "50c8afc2eec1": "Stories",
     "365075d796de": "Shorts",
     "db9897e168fa": "Multi-Posting",
@@ -17671,15 +18101,15 @@
     "558192c9f69f": "{{value1}} ist live",
     "e90f7c8c03b8": "{{value1}} Aufrufe",
     "d4d4c7619589": "{{value1}} mag",
-    "73638ce2dea2": "Folie {{value1}}: {{value2}}{{value3}}anzeigen",
-    "6aad3f5a25b5": "@ {{value1}}erwähnen",
+    "73638ce2dea2": "Folie {{value1}} anzeigen: {{value2}} {{value3}}",
+    "6aad3f5a25b5": "@{{value1}} erwähnen",
     "5e0cb5ae157b": "Bild {{value1}}",
     "cd9939b6aa1a": "Bild ersetzen {{value1}}",
     "89fb9227db8c": "{{value1}} auf dem Shop-Board",
     "a17c49cfedad": "Post # {{value1}}",
     "95f9beb1ff4c": "${{value1}} untexturiert · ",
     "8047751a8b35": "${{value1}} Standard · ",
-    "667f90e3b6d3": "Eine Person wird dies lesen und sich erneut {{value1}}ansehen.",
+    "667f90e3b6d3": "Eine Person liest das und sieht sich {{value1}} noch einmal an.",
     "1c6c54160ae0": "{{value1}} weitere Zeichen",
     "87fb4c427986": " {{value1}} min Video",
     "9f8fb573515e": "Verifizierter ENS-Name: riftn.com/{{value1}}",
@@ -17834,13 +18264,13 @@
     "78e5da114e9a": "Formatierte Platzhalter benötigen einen Spaltennamen ohne Klammern, Rohre oder Zeilenumbrüche",
     "b93b4ca1fdc5": "Bis zu 500 Buchstaben, Ziffern und Zeichen",
     "be7577fd22a9": "Gib einen Veranstaltungstitel mit einem Standort von bis zu 200 Zeichen und Notizen von bis zu 500 Zeichen ein",
-    "7dabfacd8273": "Kontrollzeichen aus den Ereignisdetails entfernen",
+    "7dabfacd8273": "Entferne Steuerzeichen aus den Termindetails",
     "69ac464a4313": "Verwende echte Daten im Format JJJJ-MM-TT",
     "d839a1241abd": "UTC-Daten und -Zeiten im Format JJJJ-MM-TTTHH:mm verwenden",
-    "751d1192c7e6": "Wähle einen gültigen Kalenderdatum und -zeit",
+    "751d1192c7e6": "Wähle ein gültiges Datum und eine gültige Uhrzeit",
     "1f00ac137bbc": "Der letzte Tag muss nach dem ersten Tag liegen",
-    "58962f2b802f": "Das Ereignisende muss später als sein Start sein",
-    "12b23d3dcb3b": "Wähle ein Ereignis, das vor dem 31. Dezember 9999 endet",
+    "58962f2b802f": "Das Ende des Termins muss nach dem Beginn liegen",
+    "12b23d3dcb3b": "Wähle einen Termin, der vor dem 31. Dezember 9999 endet",
     "28addae444ca": "Konnte die Kalendererstellungzeit nicht bestimmen",
     "9d01d842886d": "Der Überschriften-Text ist zu lang",
     "94a2743059ba": "Die Überschriften wurden während der Bearbeitung geändert",
@@ -18114,7 +18544,7 @@
     "1ff76c54d10c": "Quelle geändert",
     "b7a218edc80a": "Verwende numerische Beobachtungen innerhalb einer Billion. Überspringe bei Bedarf eine Kopfzeile",
     "84f46f13c324": "Verwende höchstens 50 Beobachtungen",
-    "7d029f5d4dba": "1. Die Temperatur in der Stadt betrug 22°C.",
+    "7d029f5d4dba": "Füge mindestens eine Zahl ein",
     "9344a49b2b83": "Nicht unterstützte Datei: {{name}}",
     "d77ed09d4007": "{{name}} ist zu groß (max. 500 MB).",
     "f6b9549bd36a": "{{name}} konnte nicht in der Cloud gespeichert werden. Es liegt noch auf diesem Gerät.",
@@ -18356,11 +18786,11 @@
     "f04a65d80539": "Wähle ein komplettes SVG mit unterstützter statischer Geometrie",
     "f5d45a38565b": "Vereinfache die SVG, bevor du sie importierst",
     "427c89bc8838": "SVG-Pfaddaten bis zu 32.768 Zeichen einfügen",
-    "1c247d6607c3": "M 0 0 L 0 20 L 20 20 L 20 0 L 0 0",
+    "1c247d6607c3": "Füge nur den d-Wert des SVG-Pfads ein, beginnend mit M",
     "b05aa2d811b9": "Vereinfache diesen Pfad, bevor du ihn importierst",
     "9aa5e70a0d8c": "Importiere bis zu einhundert skizzierte Unterpfade gleichzeitig",
     "e1550d8ab5a6": "In diesem SVG-Pfad fehlen Koordinaten",
-    "142f74ef0fbb": "Die SVG-Pfad erstreckt sich über die unterstützten Koordinaten hinaus.",
+    "142f74ef0fbb": "Der SVG-Pfad reicht über die unterstützten Koordinaten hinaus",
     "780b8b89c54d": "Vereinfache diesen Weg oder wähle weniger Kurvenmuster",
     "e5f2b3253d82": "Beginne den SVG-Pfad mit einem Move-Befehl",
     "f5f5b28846cb": "SVG-Befehle Move, Line, Curve, Arc und Close verwenden",
@@ -18889,6 +19319,9 @@
   },
   "appTokens": {
     "title": "Deine Token",
+    "transferComplete": "Übertragung abgeschlossen",
+    "kindStaked": "Gestakt",
+    "kindEarned": "Auf Riftn verdient",
     "rowHint": "In-App-Guthaben",
     "history": "Verlauf",
     "noHistory": "Noch keine Aktivität",
@@ -18900,7 +19333,7 @@
     "kindDeposit": "Einzahlen",
     "kindAdjust": "Korrektur durch Riftn",
     "sendTitle": "Token senden",
-    "to": "Bis",
+    "to": "An",
     "toPlaceholder": "@nutzername oder 0x-Adresse",
     "looking": "Wird gesucht…",
     "amount": "Betrag",
@@ -18988,7 +19421,30 @@
     "failed": "Dein Foto konnte nicht gespeichert werden. Versuch es erneut."
   },
   "postStats": {
+    "source": {
+      "feed": "Home-Feed",
+      "profile": "Profile",
+      "search": "Suchen",
+      "notification": "Benachrichtigungen",
+      "chat": "Nachrichten",
+      "community": "Communitys"
+    },
     "aboutUsual": "etwa wie üblich",
+    "tabOverview": "Übersicht",
+    "tabEarnings": "Einnahmen",
+    "range7": "7 Tage",
+    "range30": "30 Tage",
+    "rangeAll": "Gesamte Zeit",
+    "range24hTitle": "Letzte 24 Stunden",
+    "new": "Neu",
+    "impressions": "Impressionen",
+    "viewsTracked": "Aufrufe",
+    "inThisRange": "in diesem Zeitraum",
+    "srcPpv": "Pay-Per-View",
+    "earnTotal": "Insgesamt verdient",
+    "earnSeeAll": "Alle anzeigen",
+    "totalViews": "Aufrufe insgesamt",
+    "totalEarned": "Insgesamt verdient",
     "afterWatching": "sind nach dem Ansehen gefolgt",
     "audience": "Branche",
     "avg": "Ø",
@@ -19006,7 +19462,7 @@
     "linkClicks": "Link-Klicks",
     "members": "Mitglieder",
     "membersLower": "Mitglieder",
-    "newFollowers": "Jemand folgt mir",
+    "newFollowers": "Neue Follower",
     "newToYou": "neu für dich",
     "noAccount": "kein Konto",
     "noBadge": "Kein Abzeichen",
@@ -19064,6 +19520,7 @@
   },
   "tokenLaunch": {
     "eyebrow": "Bald verfügbar",
+    "tickerBuy": "Kaufen",
     "title": "Token startet bald",
     "body": "Kauf ist geschlossen, während der neue Token vorbereitet wird. Erhalte eine E-Mail, sobald er online geht.",
     "notifyMe": "Benachrichtige mich",
@@ -19111,6 +19568,18 @@
   },
   "chatSearch": {
     "placeholder": "Nachrichten oder Personen suchen",
+    "messagesCount": "{{count}} Nachrichten",
+    "seeCount": "{{count}} Nachrichten von dieser Person anzeigen",
+    "results": "{{count}} Ergebnisse",
+    "nothing": "Noch keine Treffer für „{{q}}“. Starte etwas Neues.",
+    "noChats": "Noch keine Chats mit „{{q}}“. Das hier passt.",
+    "communities": "Communitys",
+    "members": "{{n}} Mitglieder",
+    "start": "Oder starte etwas",
+    "newChat": "Neuer Chat",
+    "newGroup": "Neue Gruppe",
+    "invite": "Einladen",
+    "searchAll": "Ganz Riftn nach „{{q}}“ durchsuchen",
     "placeholderPerson": "Nachrichten von {{name}} durchsuchen",
     "close": "Suche schließen",
     "removePerson": "Alle durchsuchen",
@@ -19203,10 +19672,29 @@
     "promptAbout": "Über {{handle}}: {{question}}"
   },
   "notes": {
-    "replyTo": "Antworte auf {{name}}…"
+    "replyTo": "Antworte auf {{name}}…",
+    "background": "Hintergrund",
+    "yourPhoto": "Dein Foto",
+    "postedAgo": "Vor {{time}}",
+    "like": "Gefällt mir",
+    "unlike": "Gefällt mir nicht mehr",
+    "edit": "Bearbeiten",
+    "deleteShort": "Löschen",
+    "charsLeft": "{{count}} übrig",
+    "hide": "Ausblenden",
+    "removeGif": "GIF entfernen",
+    "song": "Lied",
+    "send": "Senden",
+    "message": "Nachricht"
   },
   "chatBulk": {
     "toolbar": "Ausgewählte Chats",
+    "unreadShort": "Ungelesen",
+    "pickTouch": "Tippe auf Chats, um sie auszuwählen",
+    "replyTitle": "{{count}} Chats antworten",
+    "deleted": "{{count}} Chats gelöscht",
+    "sent": "An {{count}} Chats gesendet",
+    "selectShort": "Auswählen",
     "selected": "{{count}} ausgewählt",
     "cancel": "Abbrechen",
     "read": "Als gelesen markieren",
@@ -19221,6 +19709,7 @@
   },
   "chatTabs": {
     "addToTab": "Zu Tab hinzufügen",
+    "sTrading": "Trading",
     "saveFailed": "Tabs konnten nicht gespeichert werden, versuch es erneut",
     "newWith": "Neuer Tab…",
     "hide": "Tab ausblenden",
@@ -19262,6 +19751,12 @@
   },
   "msgSelect": {
     "partForwarded": "{{ok}} von {{total}} weitergeleitet",
+    "select": "Auswählen",
+    "forwarded": "{{count}} Nachrichten weitergeleitet",
+    "copied": "{{count}} Nachrichten kopiert",
+    "copyFailed": "Konnte nicht kopiert werden",
+    "deleted": "{{count}} Nachrichten gelöscht",
+    "pickTouch": "Tippe auf Nachrichten, um sie auszuwählen",
     "nothingToCopy": "In den ausgewählten Nachrichten gibt es nichts zu kopieren",
     "toolbar": "Ausgewählte Nachrichten",
     "selected": "{{count}} ausgewählt",
@@ -19274,8 +19769,20 @@
     "neverLink": "Das Riftn-Team schickt dir nie per DM einen Link, um dein Profil oder deine Wallet zu reparieren. Öffne keine Links, verbinde nicht deine Wallet und signiere nichts. Blockiere und melde dieses Konto."
   },
   "post": {
+    "suggest": {
+      "description": "Beschreibung",
+      "again": "Erneut versuchen"
+    },
+    "studio": {
+      "music": "Musik"
+    },
+    "edited": "Bearbeitet",
+    "enhanceText": "Text verbessern",
+    "insertEmoji": "Emoji einfügen",
+    "takePhotoOrVideo": "Foto aufnehmen oder Video drehen",
     "media": {
-      "editVideo": "Video bearbeiten"
+      "editVideo": "Video bearbeiten",
+      "replaceVideo": "Video ändern"
     },
     "destruct": {
       "offBody": "Der Beitrag bleibt online.",
@@ -19284,6 +19791,16 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Gesperrt · {{price}}",
+    "lockDhbNow": "≈ {{dhb}} heute. Andere zahlen immer {{price}}, egal was Token wert sind.",
+    "lockedStillConfirming": "Zahlung gesendet. Es öffnet sich, sobald sie bestätigt ist.",
+    "lockedPayFailed": "Freischalten fehlgeschlagen",
+    "lockedConfirming": "Zahlung wird bestätigt…",
+    "lockedUnlockFor": "Für {{price}} freischalten",
+    "lockedDhbNow": "{{dhb}} zum heutigen Kurs",
+    "sheetFrom": "Von {{name}}",
+    "lockedAlt": "Gesperrtes Foto",
+    "lockedNotYet": "Noch nicht freigeschaltet",
+    "sheetTitleVideo": "Video freischalten",
     "sheetPaying": "Zahlung an",
     "sheetConfirming": "Bestätigen",
     "lockVideo": "Video sperren",
@@ -19294,6 +19811,8 @@
   },
   "chatReactions": {
     "oneNamed": "{{name}} hat mit {{emoji}} auf deine Nachricht reagiert",
+    "many": "{{count}} Reaktionen auf deine Nachrichten",
+    "manySame": "{{emoji}} × {{count}} auf deine Nachrichten",
     "one": "Hat mit {{emoji}} auf deine Nachricht reagiert"
   },
   "hideReply": {
@@ -19401,6 +19920,12 @@
   },
   "assistantCards": {
     "straightAway": "Sofort",
+    "failed": "Das hat nicht funktioniert. Versuche es erneut.",
+    "confirmFollow": "Folgen",
+    "confirmUnfollow": "Entfolgen",
+    "confirmAllow": "Erlauben",
+    "pickReaction": "Wähle eine Reaktion",
+    "cancel": "Nicht jetzt",
     "planOne": "1 Beitrag planen",
     "planMany": "{{count}} Beiträge planen",
     "spacingOn": "Meine Beiträge im Abstand von {{gap}} planen",
@@ -19421,6 +19946,13 @@
   },
   "chatHold": {
     "link": "Verknüpfen",
+    "copied": "Kopiert",
+    "translate": "Übersetzen",
+    "copyMedia": "Medien kopieren",
+    "unban": "Entbannen",
+    "imageCopied": "Bild kopiert",
+    "mediaLinkCopied": "Link kopiert",
+    "copyFailed": "Kopieren fehlgeschlagen",
     "unpin": "Lösen",
     "report": "Melden"
   },
@@ -19447,6 +19979,7 @@
   },
   "spotify": {
     "seek": "Position",
+    "pause": "Pause",
     "play": "Abspielen",
     "backInPost": "Stattdessen hier abspielen",
     "popOut": "Auslagern",
@@ -19461,10 +19994,23 @@
   },
   "msgMenu": {
     "edited": "bearbeitet",
+    "reactions_one": "{{count}} Reaktion",
+    "reactions_other": "{{count}} Reaktionen",
+    "yesterday": "Gestern",
+    "saveMessage": "Nachricht speichern",
+    "copyText": "Text kopieren",
+    "copyMedia": "Medien kopieren",
+    "deleteFailed": "Die Nachricht konnte nicht gelöscht werden",
+    "unpinned": "Nachricht nicht mehr angeheftet",
+    "pinned": "Nachricht angeheftet",
     "today": "Heute"
   },
   "fullscreenChat": {
-    "today": "Heute"
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "home": "Riftn-Startseite",
+    "closeSearch": "Suche schließen",
+    "searchShort": "Suchen"
   },
   "anyCoin": {
     "copied": "Kopiert",
@@ -19500,6 +20046,7 @@
   },
   "costream": {
     "cancelRequest": "Anfrage abbrechen",
+    "joinLive": "Live beitreten",
     "you": "Du",
     "muteMe": "Mikrofon stummschalten",
     "unmuteMe": "Mikrofon einschalten",
@@ -19588,11 +20135,976 @@
     "doneTitle": "Dein Fernseher ist angemeldet"
   },
   "createPage": {
+    "metaTitle": "Beitrag erstellen",
+    "words": {
+      "video": "Beschreibung hinzufügen",
+      "short": "Bildunterschrift hinzufügen",
+      "live": "Worum geht es?"
+    },
+    "off": "Aus",
+    "article": {
+      "summary": "Zusammenfassung"
+    },
+    "status": {
+      "photo": "Profilbild"
+    },
+    "quiz": {
+      "place": "Frage {{n}} von {{total}}"
+    },
+    "poll": {
+      "day": "1 Tag",
+      "days": "{{n}} Tage"
+    },
+    "record": "Aufnehmen",
+    "signInCta": "Anmelden",
+    "song": {
+      "title": "Titel des Songs"
+    },
+    "pause": "Pausieren",
+    "add": "Hinzufügen",
+    "photos": {
+      "place": "{{n}} von {{total}}"
+    },
+    "edit": {
+      "alt": "Alternativtext",
+      "swap": "Tauschen",
+      "crop": "Zuschneiden",
+      "sound": "Ton"
+    },
+    "remove": "Entfernen",
+    "upload": "Hochladen",
+    "change": "Ändern",
+    "cover": {
+      "add": "Cover hinzufügen",
+      "title": "Titelbild"
+    },
     "type": {
-      "stage": "Audioraum"
+      "stage": "Audioraum",
+      "photos": "Fotos",
+      "song": "Lied",
+      "poll": "Umfrage",
+      "article": "Artikel"
     },
     "do": {
-      "stage": "Audioraum starten"
+      "stage": "Audioraum starten",
+      "live": "Live gehen",
+      "publish": "Veröffentlichen"
     }
+  },
+  "ageCheck": {
+    "tryAgain": "Erneut versuchen"
+  },
+  "groupGift": {
+    "send": "Geschenk senden"
+  },
+  "winterDefault": {
+    "turnOff": "Deaktivieren"
+  },
+  "callList": {
+    "add": "Hinzufügen",
+    "remove": "{{name}} entfernen"
+  },
+  "ringtone": {
+    "change": "Ändern",
+    "tones": {
+      "aurora": "Polarlicht"
+    }
+  },
+  "creatorTip": {
+    "group": {
+      "photos": "Fotos"
+    }
+  },
+  "show": {
+    "seeAll": "Alle anzeigen"
+  },
+  "year": {
+    "now": "Jetzt",
+    "cardPosts": "Beiträge",
+    "join": "Komm zu mir auf Riftn",
+    "asPhoto": "Foto",
+    "videoPage": "Seite {{page}}",
+    "videoMusic": "Musik hinzufügen",
+    "shareMore": "Mehr",
+    "copyLink": "Link kopieren",
+    "copyFailed": "Link konnte nicht kopiert werden",
+    "tokensSent": "Token gesendet",
+    "kindOwl": "Nachteule",
+    "likes": "Gefällt mir",
+    "comments": "Kommentare",
+    "newFollowers": "Neue Follower",
+    "onAir": "Auf Sendung"
+  },
+  "fractionHistory": {
+    "button": "Verlauf"
+  },
+  "ensCard": {
+    "copied": "Adresse kopiert",
+    "copyAddress": "Adresse kopieren",
+    "viewProfile": "Profil ansehen"
+  },
+  "postFile": {
+    "addCover": "Cover hinzufügen",
+    "balance": "Dein Guthaben",
+    "signIn": "Zum Kaufen anmelden",
+    "download": "Herunterladen",
+    "sold": "{{n}} verkauft"
+  },
+  "wholeSale": {
+    "statusPaid": "Verkauft",
+    "fixedLine": "Festpreis",
+    "topBid": "Höchstes Gebot",
+    "buyNow": "Jetzt kaufen",
+    "winner": "Gewinner",
+    "duration": "Wie lange",
+    "days": "{{count}} Tage"
+  },
+  "hq": {
+    "tvGone": "Gleich wieder da",
+    "votes": "Stimmen",
+    "waiting": "Warten",
+    "say": "Sag etwas",
+    "send": "Senden",
+    "signIn": "Zum Chatten anmelden",
+    "you": "Du",
+    "back": "Zurück",
+    "inProgress": "In Arbeit",
+    "inReview": "Wird überprüft",
+    "live": "Jetzt live",
+    "reconnecting": "Wiederverbinden",
+    "requests": "Anfragen",
+    "summary": "Übersicht",
+    "unavailable": "Nicht verfügbar"
+  },
+  "market": {
+    "bidCount": "{{n}} Gebote",
+    "bids": "Gebote",
+    "collect": "Sammeln",
+    "depth": "Gebotstiefe",
+    "item": "Objekt",
+    "items": "Objekte",
+    "low": "Niedrigster angezeigter Preis",
+    "max": "Höchstbetrag vor Netzwerkgebühren",
+    "network": "Netzwerk",
+    "noData": "Keine Daten verfügbar",
+    "noHistory": "Warten auf weitere Verkäufe",
+    "noMatches": "Keine passenden Orders",
+    "partial": "{{n}} von {{total}} Käufen bestätigt. Details findest du in den Aktivitäten.",
+    "price": "Preis",
+    "review": "Sammelkauf prüfen",
+    "sales": "Verkaufspreise",
+    "search": "Geladene Objekte und Kreative durchsuchen",
+    "topBid": "Höchstes Gebot",
+    "watch": "Merkliste",
+    "discovery": {
+      "change": "Ändern",
+      "checkAgain": "Erneut prüfen",
+      "minted": "{{n}} gemintet",
+      "saved": "Merkliste",
+      "networks": "Alle Ketten",
+      "listed": "Zu verkaufen",
+      "activity": "Aktivität",
+      "status": {
+        "none": "Nichts gefunden"
+      }
+    }
+  },
+  "moderationPage": {
+    "copied": "Link kopiert",
+    "retry": "Erneut versuchen",
+    "loadMore": "Mehr laden",
+    "reason": "Grund",
+    "noReason": "Keine Begründung angegeben",
+    "unban": "Entbannen",
+    "signInToVote": "Zum Abstimmen anmelden",
+    "voteRemoved": "Stimme entfernt",
+    "voteFailed": "Stimme konnte nicht aufgezeichnet werden",
+    "youAreBanned": "Dein Konto ist gesperrt",
+    "appealSend": "Einspruch senden",
+    "rulesTitle": "So funktioniert’s"
+  },
+  "botCheckPage": {
+    "copied": "Link kopiert",
+    "tryAgain": "Erneut versuchen",
+    "views": "{{views}} Aufrufe",
+    "gReplies": "Antworten",
+    "gAccount": "Konto",
+    "stLikes": "Gefällt mir",
+    "stViews": "Aufrufe",
+    "stReplies": "Antworten",
+    "stQuotes": "Zitate",
+    "stBookmarks": "Lesezeichen",
+    "stBlue": "Verifiziert",
+    "stFollowers": "Follower",
+    "stPostCount": "Beiträge"
+  },
+  "gpuPage": {
+    "signIn": "Anmelden",
+    "copied": "Kopiert",
+    "howTitle": "So funktioniert’s",
+    "connected": "Verbunden",
+    "connect": "Verbinden",
+    "key": "API-Schlüssel",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "disconnect": "Trennen",
+    "hours": "Stunden",
+    "tryAgain": "Erneut versuchen",
+    "ready": "Bereit",
+    "ended": "Gestoppt",
+    "taskBuild": "Bauen",
+    "taskPicture": "Bild",
+    "jobQueued": "Warten",
+    "jobStopped": "Gestoppt",
+    "download": "Herunterladen"
+  },
+  "podcastersPage": {
+    "howItWorks": "So funktioniert’s",
+    "inviteTitle": "Dein Einladungslink",
+    "signIn": "Anmelden",
+    "copied": "Kopiert"
+  },
+  "tvAppPage": {
+    "copied": "Kopiert",
+    "faqTitle": "Fragen",
+    "phoneButton": "Riftn-App holen"
+  },
+  "feedView": {
+    "list": "Breit",
+    "views": "{{views}} Aufrufe",
+    "more": "Weitere Optionen"
+  },
+  "debates": {
+    "you": "Du",
+    "ideas": {
+      "crypto": {
+        "a": "Geld"
+      },
+      "city": {
+        "b": "Land"
+      },
+      "films": {
+        "a": "Kino"
+      }
+    },
+    "liveNow": "Jetzt live",
+    "ended": "Beendet",
+    "moderate": "Moderieren",
+    "options": "Optionen",
+    "moderators": "Moderatoren",
+    "listen": "Anhören",
+    "linkCopied": "Link kopiert",
+    "seeAll": "Alle anzeigen",
+    "remove": "Entfernen",
+    "decline": "Ablehnen"
+  },
+  "autoSave": {
+    "saved": "Gespeichert"
+  },
+  "madeFilters": {
+    "copyLink": "Link kopieren",
+    "pageTitle": "Filter",
+    "more": "Mehr anzeigen",
+    "seeAll": "Alle anzeigen",
+    "reasons": {
+      "violent_content": "Gewalt"
+    },
+    "contrast": "Kontrast",
+    "colour": "Farbe",
+    "mono": "Schwarz-Weiß",
+    "hue": "Farbton"
+  },
+  "builderSpace": {
+    "remove": "Entfernen"
+  },
+  "chatBackground": {
+    "menu": "Hintergrund",
+    "pick": "Foto auswählen",
+    "save": "Speichern",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern"
+  },
+  "autoTranslate": {
+    "off": "Aus"
+  },
+  "readLanguages": {
+    "add": "Hinzufügen",
+    "remove": "{{name}} entfernen"
+  },
+  "painting": {
+    "close": "Schließen",
+    "redo": "Wiederholen",
+    "size": "Größe",
+    "colour": "Farbe",
+    "discard": "Verwerfen",
+    "tools": {
+      "rect": "Rechteck",
+      "pastel": "Pastell"
+    },
+    "aspect": {
+      "wide": "Breit"
+    },
+    "hue": "Farbton",
+    "saturation": "Sättigung",
+    "brightness": "Helligkeit"
+  },
+  "linkedWallets": {
+    "noBadge": "Noch kein Abzeichen"
+  },
+  "coldWallet": {
+    "addressCopied": "Adresse kopiert",
+    "copyAddress": "Adresse kopieren",
+    "recoveryOff": "Aus",
+    "manage": "Verwalten",
+    "setUp": "Einrichten",
+    "link": "Verknüpfen",
+    "noAccount": "Kein Konto mit diesem Benutzernamen.",
+    "linkCopied": "Link kopiert",
+    "copyLink": "Link kopieren",
+    "thisWallet": "Diese Wallet",
+    "messageCopied": "Nachricht kopiert",
+    "copyMessage": "Nachricht kopieren"
+  },
+  "savedFolders": {
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten",
+    "byDate": "Neueste zuerst",
+    "newFolder": "Neuer Ordner",
+    "folderName": "Ordnername",
+    "rename": "Umbenennen",
+    "delete": "Ordner löschen",
+    "options": "Ordneroptionen",
+    "savedTo": "In {{name}} gespeichert",
+    "you": "Du",
+    "voice": "Sprachnachricht",
+    "poll": "Umfrage",
+    "emptyFolder": "Dieser Ordner ist leer",
+    "copyText": "Text kopieren",
+    "folders": "Ordner",
+    "pinnedMessages": "Angeheftete Nachrichten"
+  },
+  "fractionEarnings": {
+    "signInAction": "Anmelden",
+    "tabReceived": "Erhalten",
+    "loadMore": "Mehr laden",
+    "sourcePpv": "Pay-Per-View"
+  },
+  "supporters": {
+    "seeAll": "Alle anzeigen"
+  },
+  "earningsInsights": {
+    "photo": "Fotos",
+    "music": "Musik",
+    "peopleSub": "Letzte 30 Tage",
+    "fractions": "Anteile",
+    "comments": "Kommentare",
+    "likes": "Gefällt mir"
+  },
+  "earnings": {
+    "unavailable": "Nicht verfügbar",
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "last7": "7 Tage",
+    "last30": "30 Tage",
+    "thisMonth": "Dieser Monat",
+    "thisYear": "Dieses Jahr",
+    "allTime": "Gesamte Zeit",
+    "srcPpv": "Pay-Per-View",
+    "srcAffiliate": "Partnerprogramm",
+    "srcFractions": "Anteile",
+    "colPayments": "Zahlungen",
+    "viewPost": "Beitrag ansehen",
+    "srcBounties": "Prämien",
+    "srcRewards": "Belohnungen",
+    "loadMore": "Mehr laden",
+    "tabOverview": "Übersicht",
+    "tabSources": "Quellen",
+    "tabPosts": "Beiträge",
+    "tabTransactions": "Transaktionen",
+    "title": "Einnahmen",
+    "downloadCsv": "CSV herunterladen"
+  },
+  "myWeek": {
+    "title": "Einnahmen",
+    "views": "Aufrufe",
+    "likes": "Gefällt mir",
+    "chartTitle": "Letzte 7 Tage",
+    "today": "Heute",
+    "tipAmount": "{{amount}} Tokens",
+    "signInAction": "Anmelden"
+  },
+  "packPay": {
+    "currencies": "Alle Währungen",
+    "card": "Per Karte bezahlen",
+    "useCrypto": "Mit Kryptowährung bezahlen"
+  },
+  "peerBuy": {
+    "back": "Zurück",
+    "available": "Verfügbar",
+    "cancel": "Abbrechen",
+    "currency": "Währung",
+    "until": "Läuft ab"
+  },
+  "mintStorage": {
+    "tokens": "{{amount}} Tokens"
+  },
+  "arena": {
+    "copied": "Kopiert",
+    "copyLink": "Link kopieren",
+    "back": "Zurück",
+    "join": "Beitreten",
+    "backToArcade": "Zurück zur Spielhalle"
+  },
+  "nftPro": {
+    "allChains": "Alle Ketten",
+    "buyNow": "Jetzt kaufen",
+    "colSales": "Verkäufe",
+    "confirming": "In deiner Wallet bestätigen",
+    "items": "Objekte",
+    "kindSale": "Verkauf",
+    "listed": "Zu verkaufen",
+    "liveTitle": "Live auf Riftn",
+    "offers": "Angebote",
+    "price": "Preis",
+    "size": "Größe",
+    "sort": "Sortieren",
+    "statSales": "Verkäufe",
+    "tabCollections": "Sammlungen",
+    "tapeOffers": "Angebote",
+    "tapeSales": "Verkäufe",
+    "title": "NFT-Markt",
+    "watchlist": "Merkliste"
+  },
+  "liveQuality": {
+    "source": "Höchste Qualität",
+    "saver": "Datensparmodus"
+  },
+  "premiumPlan": {
+    "privacy": "Datenschutz",
+    "failed": "Das hat nicht funktioniert. Versuche es erneut.",
+    "soon": "Demnächst verfügbar",
+    "stopBack": "Behalten",
+    "addPerson": "Hinzufügen",
+    "removePerson": "Entfernen"
+  },
+  "network": {
+    "listMessage": "Nachricht",
+    "listSelect": "Auswählen",
+    "selectedCount_one": "{{count}} ausgewählt",
+    "selectedCount_other": "{{count}} ausgewählt",
+    "broadcast": {
+      "change": "Ändern",
+      "addNote": "Nachricht hinzufügen (optional)",
+      "edit": "Bearbeiten",
+      "rowSelected": "Ausgewählt"
+    },
+    "titleOther": "Netzwerk",
+    "friends": "Freunde",
+    "sort": "Sortieren",
+    "searchPlaceholder": "Personen suchen",
+    "viewProfile": "Profil ansehen",
+    "message": "Nachricht senden",
+    "favorite": "Zu Favoriten hinzufügen",
+    "unfavorite": "Aus Favoriten entfernen",
+    "favorites": "Favoriten",
+    "mute": "Stummschalten",
+    "unfollow": "Entfolgen",
+    "unfollowed": "Du folgst {{name}} nicht mehr",
+    "removeFollower": "Follower entfernen",
+    "block": "Blockieren",
+    "blocked": "{{name}} blockiert",
+    "actionFailed": "Das hat nicht geklappt. Versuch es noch mal.",
+    "rename": "Umbenennen",
+    "moveUp": "Nach oben",
+    "moveDown": "Nach unten",
+    "deleteListTitle": "{{name}} löschen?"
+  },
+  "savedGifs": {
+    "tab": "Gespeichert"
+  },
+  "sharePage": {
+    "copied": "Link kopiert",
+    "dark": "Dunkel",
+    "howTitle": "So funktioniert’s",
+    "copyLink": "Link kopieren"
+  },
+  "shareIn": {
+    "title": "Teilen auf",
+    "newPost": "Neuer Post"
+  },
+  "downloads": {
+    "waiting": "Warten"
+  },
+  "postShot": {
+    "saveToPhotos": "In Fotos speichern"
+  },
+  "matureAge": {
+    "confirm": "Nicht jugendfreie Inhalte zeigen"
+  },
+  "bankTopup": {
+    "addTokens": "Token hinzufügen",
+    "title": "Token hinzufügen",
+    "bestValue": "Bestes Angebot"
+  },
+  "roomPreview": {
+    "you": "Du"
+  },
+  "coAuthors": {
+    "inviteButton": "Einladen",
+    "decline": "Ablehnen",
+    "remove": "Entfernen",
+    "cancelInvite": "Abbrechen"
+  },
+  "livePoints": {
+    "rewards": "Belohnungen",
+    "messageLabel": "Deine Nachricht",
+    "give": {
+      "howMany": "Wie viele",
+      "studio": {
+        "saved": "Gespeichert"
+      }
+    }
+  },
+  "comparison": {
+    "sortBy": "Sortieren nach",
+    "sortCategory": "Kategorie",
+    "f": {
+      "text": "Textbeiträge",
+      "bookmarks": "Lesezeichen",
+      "live-chat": "Live-Chat",
+      "gift-subs": "Abos verschenken",
+      "ppv": "Pay-per-View-Inhalte",
+      "dm": "Direktnachrichten",
+      "generate-image": "Bildgenerierung",
+      "generate-music": "Musikgenerierung",
+      "background": "Hintergrundentfernung",
+      "learning": "Creator-Lektionen",
+      "fraction-market": "Bruchteil-Börse",
+      "staking": "Staking-Abzeichen",
+      "treasury": "DAO-Schatzkammer",
+      "post-visibility": "Beitragssichtbarkeit",
+      "muted-words": "Stummgeschaltete Wörter",
+      "subathon-timer": "Subathon-Timer",
+      "table-search": "Tabellentext suchen und ersetzen",
+      "settings-search": "Einstellungen durchsuchen",
+      "content-default": "Standard-Sichtbarkeit",
+      "email-notifications": "E-Mail-Benachrichtigungen",
+      "background-play": "Hintergrundwiedergabe",
+      "scheduled-messages": "Geplante Nachrichten"
+    },
+    "c": {
+      "notifications": "Benachrichtigungen"
+    },
+    "reset": "Suche löschen"
+  },
+  "chatMenu": {
+    "select": "Auswählen",
+    "mute1h": "Für 1 Stunde",
+    "mute1d": "Für 1 Tag",
+    "mute7d": "Für 7 Tage",
+    "markRead": "Als gelesen markieren",
+    "encryptOff": "Verschlüsselung ausschalten",
+    "encrypt": "Chat verschlüsseln",
+    "unblock": "Nutzer entsperren",
+    "block": "Nutzer blockieren",
+    "clearHistory": "Verlauf löschen",
+    "archived": "Archiviert",
+    "archivedChats": "Archivierte Chats"
+  },
+  "games": {
+    "spend": {
+      "usernamePlaceholder": "@nutzername",
+      "days_one": "{{count}} Tag",
+      "days_other": "{{count}} Tage",
+      "seconds_one": "{{count}} Sekunde",
+      "seconds_other": "{{count}} Sekunden",
+      "minutes_one": "{{count}} Minute",
+      "minutes_other": "{{count}} Minuten",
+      "yourTurn": "Du bist dran",
+      "status_declined": "Abgelehnt",
+      "retry": "Erneut versuchen",
+      "you": "du",
+      "remove": "Entfernen",
+      "decline": "Ablehnen",
+      "buy": "Kaufen",
+      "history": "Kaufhistorie"
+    },
+    "chess": {
+      "decline": "Ablehnen",
+      "openChallenges": "Offene Herausforderungen",
+      "color": {
+        "random": "Zufällig",
+        "white": "Weiß",
+        "black": "Schwarz"
+      }
+    },
+    "linkCopied": "Link kopiert",
+    "back": "Zurück",
+    "signIn": "Anmelden",
+    "okey": {
+      "invite": "Einladen",
+      "leave": "Verlassen",
+      "discard": "Verwerfen",
+      "join": "Beitreten"
+    },
+    "playcoins": {
+      "sendTitle": "{{symbol}} senden",
+      "holdersTitle": "Top-Halter"
+    },
+    "sillycoin": {
+      "toPlaceholder": "@nutzername",
+      "amountPlaceholder": "Wie viele",
+      "sendButton": "Senden",
+      "fromLine": "Von {{name}}",
+      "numberStyle": "Zahlenstil"
+    },
+    "gratitude": {
+      "turn1m": "1 Min.",
+      "turn1d": "1 Tag",
+      "howItWorks": "So funktioniert’s",
+      "you": "Du",
+      "send": "Senden",
+      "decline": "Ablehnen",
+      "rowSent": "Einladung gesendet",
+      "sent": "Einladung gesendet",
+      "yourTurn": "Du bist dran",
+      "invites": "Einladungen",
+      "sendInvite": "Einladung senden"
+    },
+    "streamwich": {
+      "goLive": "Live gehen",
+      "petHatch": "Live Studio öffnen",
+      "toPlaceholder": "@nutzername",
+      "amountPlaceholder": "Wie viele",
+      "sendButton": "Senden",
+      "fromLine": "Von {{name}}",
+      "chipPaused": "Pausiert"
+    }
+  },
+  "streamPet": {
+    "invite": {
+      "notNow": "Nicht jetzt"
+    },
+    "errors": {
+      "failed": "Etwas ist schiefgelaufen. Versuche es erneut."
+    },
+    "studio": {
+      "color": "Farbe",
+      "save": "Speichern",
+      "saved": "Gespeichert"
+    }
+  },
+  "dmTranslateTo": {
+    "short": "Sprachen",
+    "title": "Übersetze nach",
+    "search": "Sprachen suchen",
+    "already": "Bereits in {{language}}"
+  },
+  "dmTranslateOut": {
+    "translated": "Übersetzt"
+  },
+  "quickReply": {
+    "send": "Senden",
+    "open": "Chat öffnen"
+  },
+  "fanBadge": {
+    "country": "Land",
+    "error": "Speichern fehlgeschlagen. Versuch es erneut.",
+    "remove": "Entfernen",
+    "saved": "Gespeichert",
+    "colour": {
+      "black": "Schwarz",
+      "white": "Weiß"
+    }
+  },
+  "badgeOrder": {
+    "reset": "Zurücksetzen"
+  },
+  "badgeMuseum": {
+    "saveFailed": "Speichern fehlgeschlagen. Versuche es erneut.",
+    "seeAll": "Alle anzeigen",
+    "name": {
+      "followers": "{{value}} Follower",
+      "likes": "{{value}} Likes"
+    },
+    "hint": {
+      "followers": "Follower"
+    }
+  },
+  "collect": {
+    "removeSplit": "Entfernen",
+    "auctionEnded": "Beendet",
+    "statusWaiting": "Warten",
+    "uploadFailed": "Upload fehlgeschlagen",
+    "download": "Herunterladen",
+    "nDays": "{{n}} Tage",
+    "topBid": "Höchstes Gebot",
+    "bidCount": "{{n}} Gebote",
+    "shelfCreated": "Erstellt"
+  },
+  "nftCreate": {
+    "back": "Zurück",
+    "notNow": "Nicht jetzt",
+    "removePicture": "Bild entfernen",
+    "addDescription": "Beschreibung hinzufügen",
+    "changeArt": "Ändern",
+    "name": "Titel",
+    "description": "Beschreibung (optional)",
+    "none": "Noch nichts zu sehen…",
+    "minting": "Wird gemintet…"
+  },
+  "listening": {
+    "paused": "Pausiert",
+    "live": "Live-Radio"
+  },
+  "profileSong": {
+    "remove": "Entfernen"
+  },
+  "binaryMetal": {
+    "howEyebrow": "So funktioniert’s",
+    "slower": "Langsamer",
+    "faster": "Schneller",
+    "pause": "Pausieren",
+    "linkCopied": "Link kopiert",
+    "saved": "Gespeichert"
+  },
+  "arcadeShare": {
+    "shareLink": "Link teilen"
+  },
+  "liveMini": {
+    "mute": "Stummschalten",
+    "soundOnly": "Nur Ton",
+    "pause": "Pausieren"
+  },
+  "teamAccess": {
+    "invite": "Einladen",
+    "invitedStatus": "Einladung gesendet",
+    "decline": "Ablehnen",
+    "leave": "Verlassen",
+    "noActivity": "Noch nichts zu sehen…",
+    "draftPosted": "Gepostet",
+    "perm": {
+      "dms": "Nachrichten",
+      "live": "Live gehen",
+      "profile": "Profil bearbeiten"
+    },
+    "role": {
+      "admin": "Verwaltung"
+    }
+  },
+  "experience": {
+    "save": "Speichern",
+    "failed": "Das wurde nicht gespeichert. Versuch es noch einmal.",
+    "jobTitle": "Titel",
+    "month": "Monat",
+    "year": "Jahr",
+    "addLogo": "Logo hinzufügen",
+    "removeLogo": "Entfernen",
+    "untag": "Markierung entfernen"
+  },
+  "cards": {
+    "youGet": "Du bekommst",
+    "statusDeclined": "Abgelehnt",
+    "statusExpired": "Abgelaufen",
+    "decline": "Ablehnen",
+    "listSaveFailed": "Das konnte nicht gespeichert werden. Versuche es erneut."
+  },
+  "chatMedia": {
+    "photos": "Fotos",
+    "more": "Mehr anzeigen"
+  },
+  "publicQuote": {
+    "sent": "Weitergeleitet"
+  },
+  "inviteClaim": {
+    "add": "Hinzufügen",
+    "hide": "Ausblenden"
+  },
+  "affiliateGuide": {
+    "copy": "Link kopieren",
+    "close": "Schließen"
+  },
+  "earnNft": {
+    "endedLabel": "Beendet",
+    "claimed": "Eingelöst"
+  },
+  "mutedPosts": {
+    "unmuted": "Stummschaltung für {{name}} aufgehoben"
+  },
+  "statsGrowth": {
+    "allMembers": "Alle Mitglieder",
+    "unavailable": "Nicht verfügbar",
+    "copied": "Kopiert",
+    "periods": {
+      "agents": "Letzte 30 Tage",
+      "activeMonthly": "Letzte 30 Tage"
+    }
+  },
+  "tokenPacks": {
+    "less": "Weniger anzeigen",
+    "none": "Noch kein Abzeichen",
+    "payWith": "Bezahlen mit",
+    "title": "Token kaufen",
+    "top": "Höchste Ebene erreicht"
+  },
+  "safety": {
+    "goBack": "Zurück",
+    "reasonChild": "Kindesmissbrauch",
+    "reasonSexual": "Sexueller Inhalt"
+  },
+  "myFiles": {
+    "selectAll": "Alle auswählen",
+    "deletedToast": "Gelöscht",
+    "cancel": "Abbrechen",
+    "checkedToday": "heute",
+    "colSize": "Größe",
+    "copied": "Kopiert",
+    "copyLink": "Link kopieren",
+    "delete": "Löschen",
+    "download": "Herunterladen",
+    "errGeneric": "Etwas ist schiefgelaufen. Versuche es erneut.",
+    "exp1d": "1 Tag",
+    "exp30d": "30 Tage",
+    "exp7d": "7 Tage",
+    "expNever": "Nie",
+    "filterShared": "Geteilt",
+    "filterTrash": "Papierkorb",
+    "folderName": "Ordnername",
+    "folders": "Ordner",
+    "hide": "Ausblenden",
+    "linkCopied": "Link kopiert",
+    "modeOnlyMe": "Nur ich",
+    "more": "Mehr",
+    "newFolder": "Neuer Ordner",
+    "nothingHere": "Hier ist noch nichts",
+    "opening": "Öffnen…",
+    "passwordPlaceholder": "Passwort",
+    "reasonChild": "Kindesmissbrauch",
+    "reasonSexual": "Sexueller Inhalt",
+    "rename": "Umbenennen",
+    "restore": "Wiederherstellen",
+    "save": "Speichern",
+    "select": "Auswählen",
+    "signIn": "Anmelden",
+    "size": "Größe",
+    "stateWaiting": "Warten",
+    "storage": "Speicher",
+    "today": "Heute",
+    "upload": "Hochladen",
+    "whoOnlyMe": "Nur ich",
+    "whoShared": "Geteilt",
+    "yesterday": "Gestern"
+  },
+  "books": {
+    "back": "Zurück",
+    "bookTitle": "Titel",
+    "cancel": "Abbrechen",
+    "comments": "Kommentare",
+    "copied": "Kopiert",
+    "cover": "Titelbild",
+    "daysN": "{{n}} Tage",
+    "delete": "Löschen",
+    "description": "Beschreibung",
+    "descriptionPlaceholder": "Worum geht es?",
+    "draft": "Entwurf",
+    "errGeneric": "Etwas ist schiefgelaufen. Versuche es erneut.",
+    "font": "Schrift",
+    "fractions": "Anteile",
+    "freshBooks": "Neu auf Riftn",
+    "getTokens": "Token erhalten",
+    "holdersShare": "Inhaber",
+    "justNow": "gerade eben",
+    "language": "Sprache",
+    "last30": "Letzte 30 Tage",
+    "linkCopied": "Link kopiert",
+    "lookDay": "Tag",
+    "moveDown": "Nach unten",
+    "moveUp": "Nach oben",
+    "never": "Nie",
+    "publishNow": "Veröffentlichen",
+    "quoteCard": "Zitatkarte",
+    "releaseNow": "Jetzt",
+    "remove": "Entfernen",
+    "removeFromLibrary": "Aus Bibliothek entfernen",
+    "rename": "Umbenennen",
+    "save": "Speichern",
+    "seeAll": "Alle anzeigen",
+    "signIn": "Anmelden",
+    "sortBy": "Sortieren",
+    "textSize": "Textgröße",
+    "thinking": "Wird überlegt…",
+    "tipAuthor": "Trinkgeld für den Autor",
+    "today": "heute",
+    "translate": "Übersetzen",
+    "unlock": "Entsperren",
+    "you": "Du",
+    "genre_war": "Krieg",
+    "genre_history": "Verlauf",
+    "genre_science": "Wissenschaft",
+    "genre_tech": "Technologie",
+    "genre_travel": "Reisen",
+    "readersAddPlaceholder": "@nutzername",
+    "readersAdd": "Hinzufügen",
+    "readersRemove": "{{name}} entfernen"
+  },
+  "hidePerson": {
+    "myPosts": "Deine Beiträge",
+    "change": "Ändern"
+  },
+  "jackpotPage": {
+    "copied": "Link kopiert",
+    "days": "Tage",
+    "hours": "Stunden",
+    "yourBalance": "Dein Guthaben",
+    "cancel": "Abbrechen",
+    "getTokens": "Token erhalten",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern",
+    "recentTitle": "Gerade beigetreten",
+    "showMore": "Mehr anzeigen",
+    "rulesTitle": "So funktioniert’s"
+  },
+  "reel": {
+    "readArticle": "Artikel lesen",
+    "openPost": "Beitrag öffnen"
+  },
+  "scrollerMenu": {
+    "more": "Mehr",
+    "getTokens": "Token erhalten"
+  },
+  "printShop": {
+    "update": "Aktualisieren",
+    "more": "Mehr anzeigen",
+    "disconnect": "Trennen",
+    "off": "Aus",
+    "apiKey": "API-Schlüssel"
+  },
+  "square": {
+    "copied": "Link kopiert",
+    "enter": "Hereinspaziert",
+    "flip": "Spiegeln",
+    "goLive": "Live gehen",
+    "mute": "Stummschalten",
+    "reconnecting": "Wiederverbinden",
+    "say": "Sag etwas",
+    "send": "Senden",
+    "soundOn": "Ton an",
+    "titleHint": "Worum geht es?",
+    "you": "Du"
+  },
+  "privateLive": {
+    "failed": "Das hat nicht funktioniert. Versuche es erneut.",
+    "ended": "Beendet",
+    "liveNow": "Jetzt live",
+    "decline": "Ablehnen",
+    "removeName": "{{name}} entfernen",
+    "remove": "Entfernen",
+    "people": "Personen",
+    "tabWaiting": "Warten",
+    "acceptAll": "Alle akzeptieren"
+  },
+  "plugIn": {
+    "connect": "Verbinden",
+    "nothingYet": "Noch nichts zu sehen…"
   }
 }

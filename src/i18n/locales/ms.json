@@ -367,7 +367,6 @@
     "faq": {
       "a2": "Tidak. Teruskan penstriman di mana khalayak anda berada hari ini dan bina Riftn di sampingnya. Siaran silang daripada penggubah Riftn supaya setiap platform yang anda gunakan mendapat mata kembali kepada khalayak yang anda miliki.",
       "a3": "Ya. Pilih OBS apabila anda bersiaran langsung dan Riftn memberi anda kunci strim kekal untuk OBS, Streamlabs atau mana-mana pengekod RTMP. Anda juga boleh bersiaran langsung terus dari telefon, pelayar atau kad tangkap anda.",
-      "a5": "Buka halaman gabungan untuk mendapatkan pautan anda. Sesiapa sahaja yang menyertainya dikaitkan dengan anda, dan anda mendapat 20% daripada aktiviti mereka serta 5% berulang daripada orang yang mereka jemput, dibayar dalam token Riftn.",
       "q2": "Adakah saya perlu menghentikan penstriman di TikTok atau Twitch?",
       "q3": "Bolehkah saya menstrim dengan OBS?",
       "q5": "Bagaimana pautan jemputan saya berfungsi?"
@@ -386,7 +385,6 @@
     },
     "reasons": {
       "body2": "Pengikut anda bukan satu baris dalam pangkalan data orang lain. Strim dan muat naik boleh dicetak pada rantai ke dompet anda, suapan adalah kronologi, dan kodnya adalah sumber terbuka, jadi tiada siapa yang menulis semula peraturan secara senyap-senyap.",
-      "body3": "Pautan jemputan anda membayar anda 20% daripada aktiviti semua orang yang menyertainya, ditambah 5% berulang daripada orang yang mereka jemput, dibayar dalam token Riftn.",
       "body4": "Hoskan audio secara langsung Peringkat untuk soalan, kolab dan parti menonton. Umumkan lebih awal dengan kad yang boleh dikongsi oleh khalayak anda, dan dengar semula yang dirakam.",
       "body5": "Sambungkan akaun lain-lain anda dan terbitkan ke X, Instagram, YouTube, TikTok, Farcaster dan lapan platform lain dari komposer Riftn. Tetapkan TikTok sebagai enjin penemuan anda sambil membina khalayak yang anda miliki.",
       "body6": "Import keseluruhan saluran YouTube, atau profil TikTok, Vimeo atau SoundCloud, dalam satu kelompok. Harga sebenar ditunjukkan dalam token Riftn sebelum anda membayar.",
@@ -918,7 +916,6 @@
       "flat": "Rata"
     },
     "arrivalLook": {
-      "title": "Selepas log masuk",
       "desc": "Apa yang dimainkan semasa akaun anda dimuatkan, sebelum gambar anda tiba di halaman. Pada peranti ini.",
       "trace": "Jejak",
       "tune": "Tala siaran",
@@ -1785,7 +1782,6 @@
     "transferComplete": "Pemindahan Selesai",
     "transferCancelled": "Pemindahan Dibatalkan",
     "hash": "Hash",
-    "pinSet": "Tetapkan PIN",
     "setPin": "Tetapkan PIN",
     "autoMode": "Mod Auto",
     "on": "Pada",
@@ -1918,7 +1914,6 @@
     "refundAddressHint": "Jika pertukaran tidak dapat diselesaikan, {{symbol}} anda dihantar kembali ke sini.",
     "sendFromWallet": "Hantar {{amount}} {{symbol}} dari dompet saya",
     "walletSendSubmitted": "Dihantar. ETH anda akan tiba di Base dalam beberapa minit.",
-    "earningsComparisonNote": "Angka pesaing adalah anggaran dari julat industri yang diterbitkan, bukan bayaran yang diukur — RPM sebenar berbeza-beza mengikut niche, negara penonton dan masa tontonan, jadi edit setiap kadar agar sepadan dengan apa yang anda peroleh sebenarnya. Angka Riftn ialah pendapatan tip sebenar anda ditukar pada harga token langsung, dan tidak termasuk langganan, PPV dan jualan kedai. Paparan dijumlahkan daripada 100 siaran anda yang paling baru.",
     "txGeneric": "{{type}} — {{amount}} token",
     "txAiPromptSpent": "Menghabiskan {{amount}} token untuk gesaan AI",
     "txReceivedFrom": "Menerima {{amount}} token daripada {{from}}",
@@ -2783,7 +2778,6 @@
       "examples": "Siarkan sekali sehari tentang: muzik indie\nGaya: ingin tahu, ringkas dan santai\nSukai sehingga 2 siaran terkini sehari tentang: muzik, persembahan langsung, piring hitam",
       "preparing": "Menyediakan tugas...",
       "run": "Jalankan prom",
-      "limits": "Satu hantaran harian dan sehingga 3 suka yang berkaitan bagi setiap tugas. Semua ejen berkongsi jurang pos selama 20 minit. Gambar menggunakan kapsyen yang disemak; video memerlukan imej muka depan. Hantaran kekal di bawah 500 aksara. Tiada gas kecuali mencetak; penulisan boleh menggunakan kredit.",
       "createFirst": "Cipta ejen di bawah untuk memberikannya tugas.",
       "list": "Tugasan",
       "refresh": "Muat semula",
@@ -2819,7 +2813,6 @@
         "author": "Penulis (opsional)",
         "category": "Kategori (opsional)",
         "authorPlaceholder": "@username atau dompet",
-        "categoryPlaceholder": "Nama kategori tepat",
         "filterHelp": "Biarkan filter kosong untuk semua pos.",
         "mode": "Jenis tugas",
         "write": "Tulis arahan",
@@ -3798,7 +3791,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Pautkan token dari pengepala kumpulan (sunting, kemudian Ticker) dan setiap belian akan muncul dalam sembang ini.",
-      "unsupported": "${{symbol}} berada pada rantaian atau jenis pool yang belum dipantau oleh bot beli. Disokong: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism dan Avalanche (pool gaya Uniswap v2/v3).",
       "enabled": "Hantar amaran belian",
       "minUsd": "Belian terkecil untuk dihantar"
     },
@@ -4076,9 +4068,7 @@
       "viewProfile": "Lihat profil",
       "editAdminRights": "Sunting hak pentadbir",
       "promoteToAdmin": "Tingkatkan kepada pentadbir",
-      "unmute": "Bebaskan",
       "mute": "Bisu",
-      "unban": "Bebaskan",
       "ban": "Bantai",
       "deleteAllMessages": "Hapus semua mesej",
       "removeFromCommunity": "Keluarkan dari komuniti",
@@ -4365,8 +4355,6 @@
         "tax": "Kewangan"
       },
       "title": "Kewangan & kos",
-      "loss": "Keuntungan net",
-      "profit": "Keuntungan net",
       "netHint": "pendapatan kurang kos",
       "covered": "Kos yang ditutup",
       "coveredHint": "daripada kos yang dibayar oleh pendapatan",
@@ -6170,7 +6158,6 @@
     "copy": "Salin",
     "speaker": "Pembicara",
     "readyToDownload": "Siap untuk dimuat turun",
-    "noPreviewForFormat": "Format ini tidak dapat dipratinjau di penjelajah. Muat turunnya dan buka di alat 3D Anda — atau hasilkan sebagai GLB lain kali untuk mempratinjau di sini.",
     "threeDModel": "Model 3D",
     "aspectGeneration": "Generasi {{aspect}}",
     "reconstructedFromImage": "Dibina semula dari imej rujukan.",
@@ -6535,7 +6522,6 @@
       "missing": "Hasil janaan ini tidak tersedia."
     },
     "avatarTitle": "Potret bercakap",
-    "avatarRequirements": "Potret PNG segi empat sama, 512–2048 piksel, sehingga 5 MB. WAV PCM mono 24 kHz 16-bit, 5–30 saat. Pecahan terakhir sesaat dipadankan dengan senyap.",
     "avatarPortrait": "Pilih potret PNG",
     "avatarAudio": "Pilih WAV pertuturan",
     "avatarPermission": "Saya mempunyai kebenaran untuk menganimasikan potret ini dan menggunakan audio ini.",
@@ -6557,7 +6543,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Lampirkan satu klip sumber untuk dipanjangkan.",
     "extensionSeconds": "+{{seconds}}s rakaman baharu",
-    "extensionHelp": "Mengembalikan klip sumber anda dengan kira-kira empat saat baharu. Output diubah saiz sehingga 720p pada 24 fps. Audio baharu dijana untuk sambungan.",
     "extensionForward": "Tambah kira-kira empat saat selepas klip sumber anda",
     "extensionBackward": "Tambah kira-kira empat saat sebelum klip sumber anda",
     "expandDescription": "Jana sempadan imej baharu. Gesaan bahasa Inggeris pilihan; satu imej sumber.",
@@ -6572,7 +6557,6 @@
       "progress": "{{completed}} daripada {{total}} semakan pengetahuan lulus",
       "check": "Semak jawapan",
       "correct": "Semakan pengetahuan lulus",
-      "retry": "Cuba lagi. Semak pelajaran di atas.",
       "exerciseTitle": "Latihan praktikal",
       "exerciseHint": "Buka contoh boleh sunting dalam ruang kerja studio anda sendiri. Membuka draf adalah percuma; penjanaan memerlukan semakan anda dan sebut harganya sendiri. Sunting contoh sebelum menjana.",
       "openExercise": "Buka draf latihan",
@@ -7641,7 +7625,7 @@
         "ba-dum-tish": "Ba dum tish",
         "spooky": "Seram",
         "magic-spell": "Sihir jampi",
-        "shhh": "- Shhh."
+        "shhh": "Shhh."
       }
     },
     "moderation": {
@@ -7869,7 +7853,6 @@
     "publishing": "Menerbitkan…",
     "youAreGoingLive": "Anda sedang siaran langsung",
     "streamIsReady": "Siaran langsung sudah sedia",
-    "web3AuthSlow": "Perkhidmatan Web3Auth sedang perlahan atau tamat masa. Sila semak sambungan internet anda atau cuba menyegarkan.",
     "signingFailed": "Penandatanganan blockchain gagal. Sila semak dompet anda atau segarkan halaman.",
     "createStreamFailed": "Gagal membuat siaran",
     "copied": "Disalin ke papan klip",
@@ -8385,7 +8368,6 @@
     "signInForAudioLibrary": "Log masuk untuk membuka pustaka audio tersimpan peribadi anda.",
     "audioLibraryFailed": "Audio tersimpan anda tidak dapat dimuatkan. Cuba lagi.",
     "audioSavePending": "Audio sudah sedia, tetapi penyimpanannya ke pustaka peribadi masih belum selesai. Sambung semula untuk mendapatkannya.",
-    "confirmInterruptedRetry": "Cuba semula tugasan audio atau pembantu yang terganggu. Hasil sebelumnya tidak diketahui dan cubaan semula mungkin mengulangi kerja masa jalan. Bayaran sedia ada dan ID kerja berbayar akan digunakan semula.",
     "resumeRun": "Sambung semula larian tersimpan",
     "recoveryHint": "Rujukan kerja dan bayaran disimpan pada peranti ini. Sambung semula kerja yang terganggu sebelum memulakan larian lain.",
     "newRun": "Mulakan larian lain",
@@ -8877,7 +8859,6 @@
       "magicRing": "Cincin mendarat di tengah dan berdering dalam kilauan.",
       "spartans": "Dinding perisai berarak melintasi strim.",
       "party": "Konfeti terbang dan bola disko jatuh.",
-      "gold10": "Skrin bertukar emas dan syiling hujan turun selama 10 saat.",
       "ultimate": "Setiap sambutan serentak — emas, konfeti, syiling dan trofi."
     },
     "ttsLabel": "Katakan sesuatu dengan kuat",
@@ -9314,7 +9295,6 @@
       "diffusion": "Resapan",
       "saving": "Menyediakan bingkai…",
       "useFrame": "Gunakan bingkai yang dipaparkan sebagai rujukan syot",
-      "frameHint": "Mencipta PNG 320 × 180 dan menambahkannya ke rujukan syot ini. Semak had rujukan dan sebut harga model sebelum menjana.",
       "frameName": "Bingkai pentas adegan"
     },
     "video": {
@@ -9361,7 +9341,6 @@
       "rangeHint": "Setiap fail menambah pengakhiran Riftn 2.2 saat.",
       "exportingClips": "Mengeksport klip {{current}} daripada {{total}}",
       "archiveTooLarge": "Muat turun melebihi 512 MiB. Eksport kurang klip atau pilih resolusi yang lebih rendah.",
-      "gifHint": "Animasi gelung tanpa bunyi. Sehingga 60 saat, 640 piksel dan 15 fps. Termasuk pengakhiran logo anda.",
       "gifTooLong": "Potong garis masa kepada 60 saat atau kurang, atau pilih MP4 atau WebM.",
       "title": "Muat turun",
       "stillDescription": "Simpan bingkai semasa sebagai imej.",
@@ -10213,7 +10192,6 @@
       "compact": "Nombor padat",
       "currency": "Mata wang",
       "dataOrder": "Susunan kategori",
-      "dateAxisHint": "Gunakan tarikh ISO (2026-01-31) atau setem masa UTC (2026-01-31T 14:30Z) dalam lajur data pertama. Kedudukan mencerminkan masa yang berlalu, termasuk jurang. Tarikh dan label masa menggunakan UTC pada setiap peranti. Sempadan memanjangkan skala sambil memastikan semua data dapat dilihat.",
       "dateFormat": "Tajuk tarikh format",
       "dateLocale": "Tarikh Tempatan",
       "decimals": "Kedudukan Desimal",
@@ -10987,7 +10965,6 @@
     "selectionShadows": {
       "apply": "Terapkan bayangan",
       "colour": "Warna bayangan",
-      "hint": "Menerapkan kepada seni latar depan yang dipilih dalam satu edit. Kabur dan offset menggunakan skala rujukan 1080p pengedit.",
       "mixed": "Lapisan yang dipilih mempunyai bayangan yang berbeza.",
       "remove": "Hapuskan bayangan",
       "title": "Bayangan untuk pilihan ({{count}})"
@@ -11327,8 +11304,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Huraikan objek 3D yang anda mahu",
-      "queued": "Membina objek 3D anda. Ia akan muncul dalam tab Hasil Janaan.",
-      "note": "Objek 3D masuk ke Media sebagai klip berputar pendek dengan latar belakang lutsinar."
+      "queued": "Membina objek 3D anda. Ia akan muncul dalam tab Hasil Janaan."
     },
     "behind": {
       "action": "Teks di belakang orang",
@@ -11681,7 +11657,7 @@
     "claudeFaqAccount": "Tidak. Membaca kandungan awam berfungsi tanpa akaun. Anda hanya memerlukan akaun Riftn untuk menyiarkan, memberi tip atau memegang token Riftn."
   },
   "badgeLadder": {
-    "intro": "Setiap peringkat memerlukan jumlah tetap dalam dolar. Angka token di sebelahnya ialah kos tersebut pada harga rujukan $0.001 — aplikasi meminta angka tersebut diskalakan kepada harga langsung, dan tidak pernah lebih daripadanya, jadi harga yang jatuh tidak boleh menaikkan bar atau mengambil semula lencana yang telah anda peroleh."
+    
   },
   "postingAllowance": {
     
@@ -12896,7 +12872,6 @@
     "0eb34f866630": "AT Protocol (rangkaian Bluesky)",
     "0ef9806c5055": "Gagal membatalkan mengikuti. Sila cuba lagi.",
     "0f047e3971bf": "Pelayar telah memblokkan pemutaran — tekan main semula",
-    "0f175a807a6f": "ID klien Web3Auth tidak dikonfigurasi",
     "0f7bb833f7ae": "Tidak dapat mencatat undian anda",
     "0f95141495c2": "Gagal membuka dompet",
     "0fa895900e3b": "Dinding melengkung dengan grafik lilin dan panel pasaran hidup mengelilingi lantai perdagangan gelap di Chartopia",
@@ -13768,7 +13743,6 @@
     "9523d9fbe79b": "Kemarin",
     "9564f9fff0cc": "menghapus pesanan daripada",
     "9596e412512f": "Masuk dengan langkah",
-    "95d655080861": "Pelayar ini melaporkan WebGL 1 sahaja. Permainan memerlukan WebGL 2. Pembaharuan pelayar atau pengarah grafik biasanya menyelesaikannya.",
     "95db6862cfec": "Transaksi telah dihantar tetapi belum disahkan. Semak dompet anda sebelum mencuba semula.",
     "960f33ba4751": "Transaksi tip dibatalkan. Tiada tip yang dihantar.",
     "961136f9207a": "Tiada tindak balas",
@@ -15126,8 +15100,6 @@
     "0e4633fab693": "Tambah pesanan (pilihan)",
     "73913e8faf3f": "Cari orang...",
     "5460ee7363b2": "Lain-lain orang",
-    "55e8d6528d42": " Kirim",
-    "72f38da4fe92": " Kirim",
     "a52ace420f21": "Semua",
     "7163983bca7f": "Buat model 3D",
     "e28411a3404d": "Tekstur",
@@ -15303,7 +15275,6 @@
     "dfa2817fb222": "Pilihan Lanjutan",
     "1f218e788605": "Gambar Rujukan",
     "30fd40fd22fd": "Tutup Frame",
-    "2cc3e03f4453": "AI menginterpolasi antara awal & akhir",
     "67763f91d586": "Tutup frame",
     "44d3ad658904": "Input Audio",
     "5152ac7a5f5b": "Lip-sync / reaksi muzik (hingga 3)",
@@ -15398,7 +15369,6 @@
     "94b3fa810269": "JustWatch",
     "7b4429f32dd9": "Tidak ada streaming, menyewa, atau dijual di negara ini. Coba negara lain — hak cipta berbeda oleh wilayah.",
     "cf3ad1573bd1": "Tentang penyunting",
-    "0d6178e3c2cf": "Timeline multi-track, tampilan langsung, transisi, efek per-clip, audio, dan eksport langsung MP4 / WebM — semua di sisi klien. Tidak ada yang keluar dari browser hingga Anda memposting.",
     "5abca84ba535": "Arsitektur penyunting dipengaruhi oleh",
     "b751c9aea6a3": "OpenCut",
     "6879405851e7": "(MIT). Semua kode rendering, muxing, dan UI adalah implementasi sendiri.",
@@ -17153,7 +17123,7 @@
     "d65768d34aa0": "Ba Dum Tss",
     "07339b14c9a0": "Seram",
     "d9bdbfaed8c9": "Ejaan Ajaib",
-    "f334cda47039": "- Shhh.",
+    "f334cda47039": "Shhh.",
     "4e12aed95e4c": "XS",
     "f365705bb061": "XL",
     "0a783b9b8a7d": "XXL",
@@ -18150,7 +18120,6 @@
     "49c11e509b8b": "Pilih lapisan vektor yang kurang untuk menjadikan SVG dalam dua megabait",
     "b419f000b796": "Pilih simbol perpustakaan, warna enam digit dan berat garis dari 1 hingga 40",
     "63adccf7113f": "Masa frame video tidak sah",
-    "92ac7691a5d0": "Rentang video tidak sah untuk penghapusan latar belakang",
     "01e570b1992f": "Rentang video terlalu pendek untuk penghapusan latar belakang",
     "90f8df8b72b1": "Potong klip ini ke 600 detik sumber sebelum menghapus latar belakangnya",
     "9d06a5614401": "Frame penghapusan latar belakang hilang untuk rentang ini. Muat semula latar belakang atau hapus semula sebelum mengexport.",

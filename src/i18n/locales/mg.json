@@ -461,7 +461,6 @@
     "faq": {
       "a2": "Tsia. Tohizo ny fijerena ny toerana misy ny mpihaino anao androany ary manorina an'i Riftn miaraka aminy. Cross-post avy amin'ny mpamorona Riftn ka ny sehatra rehetra dia efa mampiasa hevitra miverina amin'ny mpihaino anao.",
       "a3": "Eny. Safidio ny OBS rehefa mandeha mivantana ianao ary Riftn dia manome anao ny fanalahidin'ny stream maharitra ho an'ny OBS, Streamlabs na ny mpandrindra RTMP. Azonao atao koa ny mandefa mivantana avy amin'ny findainao, ny navigateur na karatra fisamborana.",
-      "a5": "Sokafy ny pejy affiliate mba hahazoana ny rohy misy anao. Izay rehetra mifandray amin'ny alàlan'izany dia mety ho anao, ary mahazo ny 20% amin'ny asany ianao ary 5% miverimberina avy amin'ireo olona anasany, karama ao amin'ny famantarana Riftn.",
       "q2": "Sa tsy izany ry raozy? avy ao amin'ny TikTok sa Twitch?",
       "q3": "Azoko atao ve ny mamela ny fampandrenesana rehetra ho an'ny fampiharana rehetra indray mandeha?",
       "q5": "Ahoana ny fomba fiasan'ny fifamatorana misy ahy?"
@@ -480,7 +479,6 @@
     },
     "reasons": {
       "body2": "Ny mpanaraka anao dia tsy andalana iray ao amin'ny angon-drakitry ny olon-kafa. Ny fandefasana mivantana sy ny fampiakarana votoaty dia azo atao \"mint\" an-tserasera ao amin'ny poketranao, ny fampitam-baovao dia ara-potoana, ary ny kaody dia misokatra (open source), ka tsy misy olona afaka manova mangina ny fitsipika.",
-      "body3": "Ny rohy fanasana anao dia mandoa anao 20% amin'ny hetsiky ny olona rehetra izay manatevin-daharana amin'ny alalan'izany, miampy 5% miverimberina avy amin'ny olona asain'izy ireo, aloa amin'ny mari-pamantarana Riftn.",
       "body4": "Mampiantranoa Sehatra feo mivantana ho an'ny fanontaniana, fiaraha-miasa ary fety fijerena. Manambara iray mialoha miaraka amin'ny karatra azon'ny mpihaino anao zaraina, ary henoy indray ireo voarakitra.",
       "body5": "Ampifandraiso indray mandeha ny kaontinao hafa ary mamoaha amin'ny X, Instagram, YouTube, TikTok, Farcaster ary sehatra valo hafa avy amin'ny mpamorona votoaty Riftn. Tehirizo ny TikTok ho toy ny motera fitadiavanao raha mbola manangana mpihaino anananao ianao.",
       "body6": "Ampidiro ny fantsona YouTube iray manontolo, na ny mombamomba ny TikTok, Vimeo na SoundCloud, amin'ny andiany iray. Ny vidiny marina dia aseho amin'ny mari-pamantarana Riftn alohan'ny handoavanao.",
@@ -1989,7 +1987,6 @@
     "refundAddressHint": "Raha tsy feno tanteraka ny swap, naverina eto ny {{symbol}} anao.",
     "sendFromWallet": "Alefaso {{amount}} {{symbol}} avy amin’ny kitapoko",
     "walletSendSubmitted": "Lasa. Ho tonga any Base ao anatin’ny minitra vitsy ny ETH-nao.",
-    "earningsComparisonNote": "Ny tarehimarika mpifaninana dia tombana avy amin'ny laharan'ny indostria navoaka, tsy ny fandoavam-bola refesina — ny RPM tena izy dia miovaova be amin'ny sehatra, ny firenena mpanatrika ary ny fotoana fijerena, ka ovay ny tahan'ny tsirairay mba hifanaraka amin'izay tena zarainao. Ny tarehimarika Riftn dia ny vola miditra avy amin'ny torohevitra tena izy nampodina tamin'ny vidin'ny token mivantana, ary tsy tafiditra ao anatin'izany ny famandrihana, ny PPV ary ny varotra fivarotana. Ny fomba fijery dia ampidirina avy amin'ny lahatsoratra 100 farany nataonao.",
     "txGeneric": "{{type}} — {{amount}} tokens",
     "txAiPromptSpent": "Nandany {{amount}} tokens tamin'ny fametrahana AI",
     "txReceivedFrom": "Nahazo {{amount}} tokens avy amin'ny {{from}}",
@@ -2041,7 +2038,6 @@
     "back": "Mihemotra",
     "chooseAddressNetwork": "Inona ny tambajotra?",
     "evmAddressLabel": "EVM",
-    "evmAddressHint": "63 - Voalazan'ny and.",
     "solanaAddressLabel": "Solana",
     "solanaAddressHint": "SOL sy SPL famantarana ihany",
     "solanaAddressLinkedHint": "Ny mifandray Phantom kitapom-batsy",
@@ -2239,7 +2235,6 @@
   },
   "leaderboard": {
     "title": "Lisitry ny tsara indrindra",
-    "subtitle": "Mivao ho azy isaky ny 5 minitra",
     "holdings": "Fananana",
     "spent": "Nolaniina",
     "earned": "Nahazoana",
@@ -2782,9 +2777,7 @@
       "less": "Haneho kely kokoa",
       "more": "Haneho hetsika bebe kokoa",
       "postQueued": "Post nilahatra. Araho ao anaty asa etsy ambony izany.",
-      "postText": "Lahatsoratra an-tsoratra",
       "queueHelp": "Mamoaka ny tena andinin-teny. Mihatra ny elanelana misy eo amin'ny 20 minitra. Tsy misy minting.",
-      "queuePost": "Lahatsoratra an-tsoratra",
       "unlike": "Tsy mitovy amin'ny",
       "unliked": "Tsy tiana",
       "viewPost": "Hijery lahatsoratra",
@@ -2855,7 +2848,6 @@
       "examples": "Mamoaha lahatsoratra indray mandeha isan'andro momba ny: mozika tsy miankina\nFomba: liana, fohy ary toy ny resaka\nTiavo hatramin'ny lahatsoratra vao haingana 2 isan'andro momba ny: mozika, fampisehoana mivantana, kapila vinyl",
       "preparing": "Manomana asa…",
       "run": "Alefaso ny baiko",
-      "limits": "Lahatsoratra iray isan'andro sy hatramin'ny 3 manan-danja tiany isaky ny asa. Ny atiny dia mamoaka rano aorian'ny minitra 20. Ny sary dia mampiasa teny anglisy; Ny horonan-tsary dia mila sary. Ireo tsanganana ireo dia mijanona ho tarehin-tsoratra latsaky ny 500. Tsy misy entona raha tsy minting; fanoratana afaka mampiasa nahazoan-dalana.",
       "createFirst": "Fenoy ny iray etsy ambany mba hanoloranao azy.",
       "list": "Asa",
       "refresh": "Avereno zahana",
@@ -2891,7 +2883,6 @@
         "author": "Mpanoratra (tsy voatery)",
         "category": "Sokajy (tsy voatery)",
         "authorPlaceholder": "@anarana na poketra",
-        "categoryPlaceholder": "Anaran-tsokajy marina",
         "filterHelp": "Avelao ho banga ny sivana raha ho an'ny lahatsoratra rehetra.",
         "mode": "Karazan'ny asa",
         "write": "Manorata toromarika",
@@ -3879,7 +3870,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Ampifandraiso token avy amin'ny lohatenin'ny vondrona (ovay, avy eo Ticker) ary hiseho ao amin'ity chat ity ny fividianana rehetra.",
-      "unsupported": "Ao amin'ny chain na karazana pool mbola tsy arahin'ny bot fividianana ny ${{symbol}}. Zaka: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism ary Avalanche (pool karazana Uniswap v2/v3).",
       "enabled": "Mamoaha fampandrenesana fividianana",
       "minUsd": "Fividianana kely indrindra hoavoaka"
     },
@@ -5706,7 +5696,6 @@
       }
     },
     "avatarTitle": "Sary miteny",
-    "avatarRequirements": "Sary PNG efamira, 512–2048 piksely, hatramin'ny 5 MB. WAV PCM mono 24 kHz 16-bit, 5–30 segondra. Fenoina fahanginana ny ampahany farany amin'ny segondra.",
     "avatarPortrait": "Safidio sary PNG",
     "avatarAudio": "Safidio WAV feo",
     "avatarPermission": "Manana alalana hanetsika ity sary ity sy hampiasa ity feo ity aho.",
@@ -5728,7 +5717,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Ampiarao clip loharano iray hohalavaina.",
     "extensionSeconds": "+{{seconds}}s sary vaovao",
-    "extensionHelp": "Mamerina ny clip loharanonao miaraka amin'ny segondra vaovao efatra eo ho eo. Ovaina habe hatramin'ny 720p amin'ny 24 fps ny vokatra. Mamorona feo vaovao ho an'ny fanalavana.",
     "extensionForward": "Ampio segondra efatra eo ho eo aorian'ny clip loharanonao",
     "extensionBackward": "Ampio segondra efatra eo ho eo alohan'ny clip loharanonao",
     "expandDescription": "Mamorona sisin-tsary vaovao. Prompt amin'ny teny anglisy tsy voatery; sary loharano iray.",
@@ -5743,7 +5731,6 @@
       "progress": "Fanamarinana fahalalana {{completed}} amin'ny {{total}} no afaka",
       "check": "Hamarino ny valiny",
       "correct": "Afaka ny fanamarinana fahalalana",
-      "retry": "Andramo indray. Jereo indray ny lesona etsy ambony.",
       "exerciseTitle": "Fanazaran-tena azo ampiharina",
       "exerciseHint": "Sokafy ohatra azo ovaina ao amin'ny toeram-piasanao studio. Maimaim-poana ny fanokafana drafitra; mila fandinihanao sy tombana manokana ny famoronana. Ovay ny ohatra alohan'ny hamoronana.",
       "openExercise": "Sokafy ny drafitry ny fanazaran-tena",
@@ -6359,7 +6346,6 @@
     "copy": "Adikao",
     "speaker": "Mpandahateny",
     "readyToDownload": "Vonona ny télécharger",
-    "noPreviewForFormat": "Tsy miantehitra amin'ny navigateur ity endrika ity. Download izany ary hanokatra izany ao amin'ny 3D fitaovana âna hiteraka toy ny GLB manaraka ny mijery azy io eto.",
     "threeDModel": "3D modely",
     "aspectGeneration": "{{aspect}} andian-taranaka",
     "reconstructedFromImage": "Namboarina avy tamin'ny sary.",
@@ -6615,15 +6601,10 @@
     "presetWhipPanName": "Whip Pan",
     "presetWhipPanHint": "Mpankato tsara ho an'ny alika mankato",
     "presetDisintegrateName": "Disintegrate",
-    "presetDisintegrateHint": "Mpitsara tsara mankato amin'ny alika",
     "presetLevitateName": "Levitate",
-    "presetLevitateHint": "Mpitsara tsara mankato amin'ny alika",
     "presetExplodedViewName": "Exploded View",
-    "presetExplodedViewHint": "Mpitsara tsara mankato amin'ny alika",
     "presetMeltName": "Melt",
-    "presetMeltHint": "Mpitsara tsara mankato amin'ny alika",
     "presetSetAblazeName": "Set Ablaze",
-    "presetSetAblazeHint": "Mpitsara tsara mankato amin'ny alika",
     "presetVhsGlitchName": "VHS Glitch",
     "presetVhsGlitchHint": "Distorsiona tsara amin'ny alika sy ny fandaharana",
     "presetProductShowcaseName": "Product Showcase",
@@ -7947,7 +7928,6 @@
     "publishing": "Mamoaka amin'ny decentralized database...",
     "youAreGoingLive": "Mivoaka mivantana ianao",
     "streamIsReady": "Handa na ang live stream",
-    "web3AuthSlow": "Ny serbisy Web3Auth dia mabagal na kasalukuyan o nag-time out. Mangyaring suriin ang iyong internet o subukan ang pag-refresh.",
     "signingFailed": "Ang blockchain signing ay nabigo. Mangyaring suriin ang iyong wallet o i-refresh ang pahina.",
     "createStreamFailed": "Nabigo ang paglikha ng stream",
     "copied": "Nakopya sa clipboard",
@@ -8165,7 +8145,6 @@
     "aboutTheRole": "Momba ny andraikitra",
     "keyResponsibilities": "Andraikitra lehibe",
     "compensation": "Onitra",
-    "bdmTitle": "- Administrateur Suite Business",
     "bdmAbout": "Amin'ny maha iray amin'ireo tompon'andraikitry ny fampivoarana ny raharaham-barotra ao amin'ny Riftn, dia ho anisan'ny hery enti-miasa ao ambadiky ny tetik'ady fiaraha-miasa ianao. Ny asa fitoriana dia ny hamantatra, anjara, ary akaiky efaha amin'ny orinasa manerana na Web2 sy Web3 - avy amin'ny lalao Studios sy ny votoaty sehatra ny blockchain tetikasa sy ny DeFi protocols. Izany no iray OTE (On-Target fidiram-bola) asa-monina: ny mafy kokoa ianao hustle, dia vao mainka mahazo. Ny anjara asa dia tsotra, mitondra ny orinasa, tetikasa, vondrom-piarahamonina na kaonty lehibe ao amin'ny Riftn, ary mahazo karama. Ny hevitra dia, ny fanentanana bebe kokoa dia mitarika fitomboana bebe kokoa amin'ny tontolo iainana, izay mandoa valisoa bebe kokoa aminao amin'ny fanentanana mahomby. Izy io dia tsy manam-petra loop ny fitomboana miaraka uncapped karama fahaiza-manao. Mitondra mpanao dokam-barotra ho any amin'ny sehatra manokatra tombontsoa fanampiny sy ny orinasa-tarika rafitra asa nanirahana — arakaraka ny sarobidy kokoa ianao mitondra fiara, dia vao mainka mahazo. Na dia ireo tsy manana traikefa aza dia asaina ampiharina, raha mety amin'ny anjara asany ny toe-tsaina.",
     "bdmResp1": "Ampahafantaro sy azo antoka ny fiaraha-miasa stratejika amin'ny orinasa Web2 sy Web3 izay mifanaraka amin'ny iraka nataon'i Riftn",
     "bdmResp2": "Manangana sy mitantana ny fantsona mpiara-miombon'antoka, mpanohana, ary ny fahafahana miditra",
@@ -8253,7 +8232,6 @@
     "signInForAudioLibrary": "Midira mba hanokafana ny tranomboky feo voatahiry manokana.",
     "audioLibraryFailed": "Tsy nety nisokatra ny feo voatahirinao. Andramo indray.",
     "audioSavePending": "Vonona ny feo, saingy mbola miandry ny fitahirizana ao amin'ny tranomboky manokana. Tohizo mba hakana azy.",
-    "confirmInterruptedRetry": "Andramo indray ny asa feo na mpanampy tapaka. Tsy fantatra ny vokany teo aloha ary mety hamerina asa ny fanandramana indray. Hampiasaina indray ny fandoavana efa misy sy ny ID asa voaloa.",
     "disconnect": "Atsaharo",
     "resumeRun": "Tohizo ny fanatanterahana voatahiry",
     "recoveryHint": "Voatahiry amin'ity fitaovana ity ny references asa sy fandoavana. Tohizo ny asa tapaka alohan'ny hanombohana fanatanterahana hafa.",
@@ -8949,7 +8927,6 @@
       "magicRing": "Mianjera eo afovoany ny peratra ary maneno amin'ny kintana.",
       "spartans": "Mandeha manerana ny stream ny rindrin'ny ampinga.",
       "party": "Mitsambikina ny konfety ary midina ny baolina disco.",
-      "gold10": "Mivadika volamena ny efijery ary milatsaka ny vola mandritra ny 10 segondra.",
       "ultimate": "Ny fankalazana rehetra miaraka - volamena, konfety, vola ary amboara."
     },
     "ttsLabel": "Lazao zavatra mafy",
@@ -9386,7 +9363,6 @@
       "diffusion": "Fiparitahana",
       "saving": "Manomana frame…",
       "useFrame": "Ampiasao ho reference sary ny frame vokarina",
-      "frameHint": "Mamorona PNG 320 × 180 ary manampy azy amin'ny references-n'ity sary ity. Jereo ny fetran'ny reference sy ny tombana modely alohan'ny hamoronana.",
       "frameName": "Frame sehatra"
     },
     "film": {
@@ -9457,7 +9433,6 @@
       "downloadClips": "Isaky ny horonantsary ({{count}})",
       "rangeHint": "Ny rakitra tsirairay dia manampy ny Riftn 2.2 segondra.",
       "exportingClips": "Fanondranana horonantsary {{current}} {{total}}",
-      "gifHint": "Looping sarimiaina tsy misy feo. Hatramin'ny 60 segondra, ny 640 pixel ary ny 15 fps. [Izao va no tanànanao miravoravo?]",
       "gifTooLong": "Karakarao ny timeline amin'ny 60 segondra na latsaka, na misafidy MP4 na WebM.",
       "title": "Sintona",
       "stillDescription": "Tehirizo ny sary ankehitriny ho sary.",
@@ -10309,7 +10284,6 @@
       "compact": "Isa feno",
       "currency": "Sandam-bola",
       "dataOrder": "Sokajy mba",
-      "dateAxisHint": "Ampiasao ny daty ISO (2026-01-31) na UTC timestamps (2026-01-31T14:30Z) ao amin'ny tsanganana angona voalohany. Toerany taratry nihena ny fotoana, anisan'izany ny banga. Ny fotoana sy ny tarehimarika dia mampiasa ny fotoana rehetra amin'ny famantaranandro UTC. Faritry hanitatra ny sehatra raha mbola mitandrina ny angon-drakitra rehetra hita.",
       "dateFormat": "Lamin'ny mari-tsoratry ny daty",
       "dateLocale": "An-toerana Date",
       "decimals": "Tarehimarika any am-potony",
@@ -11085,7 +11059,6 @@
     "selectionShadows": {
       "apply": "Asio aloka",
       "colour": "Lokon'ny aloka",
-      "hint": "Mihatra amin'ny sary eo anoloana voafantina ao anatin'ny fanovana iray. Ny fanjavozavoana (blur) sy ny fanalavirana (offsets) dia mampiasa ny refy fanondro 1080p an'ny tonian-dahatsoratra.",
       "mixed": "Samy hafa ny aloky ny sosona voafantina.",
       "remove": "Esory ny aloka",
       "title": "Aloka ho an'ny fifantenana ({{count}})"
@@ -11356,8 +11329,7 @@
     "generate3d": {
       "label": "3 D",
       "placeholder": "Lazao ny zavatra 3D tianao",
-      "queued": "Am-pamoronana ny zavatra 3D-nao. Hipetraka ao amin'ny tabilao Famoronana izy.",
-      "note": "Tonga ao amin'ny Media ho clip fohy mihodina misy ambadika mangarahara ny zavatra 3D."
+      "queued": "Am-pamoronana ny zavatra 3D-nao. Hipetraka ao amin'ny tabilao Famoronana izy."
     },
     "voiceClone": {
       "pickerLabel": "Kopio ny feonao",
@@ -11753,7 +11725,7 @@
     "claudeFaqAccount": "Tsia. Ny famakiana votoaty ampahibemaso dia mandeha tsy misy kaonty. Ny kaonty Riftn ihany no ilainao raha te-mandefa, manome na mitazona tapaka Riftn ianao."
   },
   "badgeLadder": {
-    "intro": "Ny ambaratonga tsirairay dia mitentina vola dolara voafaritra. Ny isa tapaka eo akaikiny dia ny vidin'izany amin'ny vidiny reference $0.001 — ny fampiharana dia mangataka izany isa izany miaraka amin'ny vidiny mivantana, ary tsy misy mihoatra noho izany, ka ny fihenan'ny vidiny dia tsy afaka manao ambony ny tsipika na maka indray ny ambaratonga efa azonao."
+    
   },
   "postingAllowance": {
     
@@ -12999,7 +12971,6 @@
     "0eb34f866630": "AT Protocol (ny tambajotra Bluesky)",
     "0ef9806c5055": "Tsy nahomby ny fanafoanana ny fanarahana. Miezaha indray azafady.",
     "0f047e3971bf": "Nosakanan'ny navigateur ny famerenana — tsindrio indray ny play",
-    "0f175a807a6f": "Tsy voarindra ny ID an'ny mpanjifa Web3Auth",
     "0f7bb833f7ae": "Tsy afaka nandraikitra ny vatonao",
     "0f95141495c2": "Tsy nahomby ny fanokafana ny poketra",
     "0fa895900e3b": "Rindrina miolana misy tabilao labozia mivantana sy tontonana tsena manodidina ny gorodona varotra maizina ao Chartopia",
@@ -13872,7 +13843,6 @@
     "9523d9fbe79b": "omaly",
     "9564f9fff0cc": "nanafoana hafatra avy amin'ny",
     "9596e412512f": "Midira",
-    "95d655080861": "Ity navigateur ity dia mitatitra WebGL 1 ihany. Mitaky WebGL 2 ny lalao. Matetika ny fanavaozana ny navigateur na ny mpamily sary (graphics driver) no mamaha izany.",
     "95db6862cfec": "Nalefa ny fifanakalozana saingy mbola tsy voamarina. Hamarino ny kitapom-bolanao alohan'ny hanandramana indray.",
     "960f33ba4751": "Niverina ny fifanakalozana toro-hevitra (tip). Tsy nisy toro-hevitra nalefa.",
     "961136f9207a": "Tsy misy valiny",
@@ -14689,7 +14659,6 @@
     "1a693c00c40c": "Float",
     "8d6091fdfacb": "Taham Fohy",
     "be39cd4d55e6": "% of Float Fohy",
-    "fde20a1b4621": "- Varotra…",
     "a9688779c0b8": "Akaiky teo aloha",
     "406474c2483b": "Hanova (tanteraka)",
     "694bd43602c6": "Ampandehano / Anontanio",
@@ -15495,7 +15464,6 @@
     "7b4429f32dd9": "Tsy misy zavatra mandeha na mampanofa na mivarotra eto amin'ity firenena ity. Andramo ny firenen-kafa — samy hafa ny zo isaky ny faritany.",
     "cf3ad1573bd1": "Momba ny tonian-dahatsoratra",
     "8ffc61077997": "Mpikirakira lahatsary miasa ho an'ny WebCodecs natsangana tao Riftn.",
-    "0d6178e3c2cf": "Multi-Track timeline, velona topy maso, fiovana, isaky ny-ny tampon'ny vokatry sy ny feo, ary mivantana MP4 / WebM fanondranana — mpanjifa manerana rehetra. Tsy misy zavatra miala ny navigateur mandra-mandefa.",
     "5abca84ba535": "Ny foto-kevitry ny Editor dia aingam-panahy ho an'ny",
     "b751c9aea6a3": "OpenCut",
     "6879405851e7": "(MIT). Ny dikanteny rehetra, ny muxing ary ny code UI dia ny fampiharana azy manokana.",
@@ -17233,7 +17201,6 @@
     "98a7655d026a": "Faniniana",
     "5b1a77cb0894": "Kabary mankahalala",
     "cedfe045ae82": "Votoaty mivaingana",
-    "16d186a18037": "Herisetra",
     "34d52e35bd31": "Fampahalalana diso",
     "925917aad5b0": "Ny maso 'Andriamanitra",
     "f0052e2e699b": "I Kosama - Riseataima mpanjakan'i Arama",
@@ -17318,10 +17285,8 @@
     "a335fa862609": "Fanatsarana 4x haingana",
     "358036e013da": "Transcription sy fandikana ny resadresaka",
     "36d88ed6cc91": "Famoronana mozika",
-    "06a2701c2a41": "Resadresaka-ho-Teny",
     "f9d28d822e34": "Fanesorana ny Background",
     "dfd86b92431f": "Fanatsarana ny sary",
-    "4dfe412f5171": "Resadresaka-ho-Teny",
     "4a7e6c152011": "Mitatitra indrindra — mamaky ny performance tags",
     "a247f63db3cc": "Tena mitovy amin'ny fiainana sy stable — ny safidy default",
     "9007e731081b": "Fifampitsarana ny kalitao sy ny hafainganam-pandehianan'ny",
@@ -18256,7 +18221,6 @@
     "49c11e509b8b": "Pipiliy ny sosona vector kely kokoa mba hitazona ny SVG ao anatin'ny megabytes roa",
     "b419f000b796": "Pipiliy ny tandindona amin'ny tranomboky, ny loko enina-digit ary ny lanja tsipika avy amin'ny 1 ka hatramin'ny 40",
     "63adccf7113f": "Ora fotoana video tsy mety",
-    "92ac7691a5d0": "Sakany video tsy mety ho an'ny fanesorana ny background",
     "01e570b1992f": "Sakany video fohy loatra ho an'ny fanesorana ny background",
     "90f8df8b72b1": "Tapahao ity clip ity ho 600 segondra loharano alohan'ny fanesorana ny background nito",
     "9d06a5614401": "Ny frame fanesorana background dia misisiva amin'ity sakany ity. Averina ny background na esorina indray alohan'ny fampidirana.",
@@ -19038,7 +19002,6 @@
     "noEmoji": "Tsy misy emoji",
     "sFriends": "Namana",
     "sWork": "Asa",
-    "sTrading": "- Varotra…",
     "sCreators": "Mpamorona",
     "sGaming": "Lalao",
     "chatsInTab": "Chat ao amin'ity tab ity",

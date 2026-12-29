@@ -360,7 +360,6 @@
     "faq": {
       "a2": "No. Mantingues la transmissió on està la teva audiència avui i aprofita Riftn al seu costat. Publicació creuada del compositor de Riftn perquè totes les plataformes que ja utilitzeu es dirigeixin a l'audiència que teniu.",
       "a3": "Sí. Tria OBS quan estiguis en directe i Riftn et donarà una clau de flux permanent per a OBS, Streamlabs o qualsevol codificador RTMP. També pots publicar-la directament des del telèfon, el navegador o una targeta de captura.",
-      "a5": "Obre la pàgina d'afiliat per obtenir l'enllaç. Tothom que s'uneix a través d'ella s'atribueix a tu, i guanyes el 20% de la seva activitat més el 5% recurrent de les persones que conviden, pagat en fitxes Riftn.",
       "q2": "No cal que deixis de fer streaming a TikTok o Twitch.",
       "q3": "Puc fer streaming amb OBS?",
       "q5": "Com funciona l'enllaç d'invitació?"
@@ -379,7 +378,6 @@
     },
     "reasons": {
       "body2": "Els teus seguidors no són una fila a la base de dades d'una altra persona. Els fluxos i les càrregues es poden encunyar en cadena al teu moneder, el canal és cronològic i el codi és de codi obert, de manera que ningú reescriu silenciosament les regles.",
-      "body3": "El teu enllaç d'invitació et paga el 20% de l'activitat de tots els que s'uneixen a través d'ell, més un 5% recurrent de les persones que van a convidar, pagat en fitxes Riftn.",
       "body4": "Ofereix etapes d'àudio en directe per fer preguntes, col·laborar i veure festes. Anuncia'n un amb antelació amb una targeta que el teu públic pugui compartir i escolta'n els enregistraments.",
       "body5": "Connecta els teus altres comptes una vegada i publica a X, Instagram, YouTube, TikTok, Farcaster i vuit plataformes més del compositor de Riftn. Mantingues TikTok com a motor de descobriment mentre construeixes una audiència pròpia.",
       "body6": "Importa tot un canal de YouTube, o un perfil de TikTok, Vimeo o SoundCloud, en un sol lot. El preu exacte es mostra a les fitxes Riftn abans de pagar.",
@@ -1891,7 +1889,6 @@
     "refundAddressHint": "Si l'intercanvi no es pot completar, el teu {{symbol}} s'enviarà de nou aquí.",
     "sendFromWallet": "Envia {{amount}} {{symbol}} des del meu moneder",
     "walletSendSubmitted": "Enviat. El teu ETH arribarà a Base d’aquí a uns minuts.",
-    "earningsComparisonNote": "Les xifres de la competència són estimacions de rangs publicats de la indústria, no pagaments mesurats; els RPM reals varien àmpliament segons la nínxol, el país de l'audiència i el temps de visualització, així que editeu cada tarifa per coincidir amb el que realment guanyeu. La xifra de Riftn és el vostre ingrés real de propines convertit al preu en viu de les fitxes, i exclou subscripcions, PPV i vendes de la botiga. Les visualitzacions se sumen de les vostres 100 publicacions més recents.",
     "txGeneric": "{{type}} — {{amount}} fitxes",
     "txAiPromptSpent": "S'han gastat {{amount}} fitxes en indicació d'IA",
     "txReceivedFrom": "S'han rebut {{amount}} fitxes de {{from}}",
@@ -2141,7 +2138,6 @@
   },
   "leaderboard": {
     "title": "Classificació",
-    "subtitle": "S'actualitza automàticament cada 5 minuts",
     "holdings": "Tinences",
     "spent": "Gastat",
     "earned": "Guanyat",
@@ -2757,7 +2753,6 @@
       "examples": "Publica un cop al dia sobre: música independent\nEstil: curiós, concís i conversacional\nFes m'agrada a fins a 2 publicacions recents al dia sobre: música, concerts en directe, vinil",
       "preparing": "Preparant tasca…",
       "run": "Executa prompt",
-      "limits": "Una publicació diària i fins a 3 likes rellevants per tasca. Tots els agents comparteixen un buit posterior de 20 minuts. Les fotos utilitzen peus de foto marcats; els vídeos necessiten una imatge de portada. Les publicacions no superen els 500 caràcters. No hi ha gas a menys que s'encunyi; l'escriptura pot utilitzar crèdits.",
       "createFirst": "Crea un agent a continuació per assignar-li una tasca.",
       "list": "Tasques",
       "refresh": "Actualitza",
@@ -2793,7 +2788,6 @@
         "author": "Autor (opcional)",
         "category": "Categoria (opcional)",
         "authorPlaceholder": "@nomd’usuari o butxaca",
-        "categoryPlaceholder": "Nom exacte de la categoria",
         "filterHelp": "Deixa els filtres buits per a tots els posts.",
         "mode": "Tipus de tasca",
         "write": "Escriu instruccions",
@@ -3761,7 +3755,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Vincula un token des de la capçalera del grup (edita i després Ticker) i cada compra apareixerà en aquest xat.",
-      "unsupported": "${{symbol}} és en una cadena o un tipus de pool que el bot de compres encara no vigila. Compatibles: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism i Avalanche (pools de tipus Uniswap v2/v3).",
       "enabled": "Publica alertes de compra",
       "minUsd": "Compra mínima per publicar"
     },
@@ -6145,7 +6138,6 @@
     "copy": "Copiar",
     "speaker": "Parlant",
     "readyToDownload": "Llest per descarregar",
-    "noPreviewForFormat": "Aquest format no es visualitza al navegador. Descarrega'l i obri'l a la teva eina 3D — o genera com a GLB la propera vegada per visualitzar-lo aquí.",
     "threeDModel": "Model 3D",
     "aspectGeneration": "Generació {{aspect}}",
     "reconstructedFromImage": "Reconstruït a partir d'una imatge de referència.",
@@ -6509,7 +6501,6 @@
       "missing": "Aquesta generació no està disponible."
     },
     "avatarTitle": "Retrat parlant",
-    "avatarRequirements": "Retrat PNG quadrat, de 512–2048 píxels, fins a 5 MB. WAV PCM mono de 24 kHz i 16 bits, de 5–30 segons. L'última fracció de segon s'omple amb silenci.",
     "avatarPortrait": "Tria el retrat PNG",
     "avatarAudio": "Tria el WAV de veu",
     "avatarPermission": "Tinc permís per animar aquest retrat i fer servir aquest àudio.",
@@ -6531,7 +6522,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Adjunta un clip d'origen per allargar-lo.",
     "extensionSeconds": "+{{seconds}} s de metratge nou",
-    "extensionHelp": "Retorna el teu clip d'origen amb uns quatre segons nous. La sortida es redimensiona fins a 720p a 24 fps. Es genera àudio nou per a l'extensió.",
     "extensionForward": "Afegeix uns quatre segons després del clip d'origen",
     "extensionBackward": "Afegeix uns quatre segons abans del clip d'origen",
     "expandDescription": "Genera noves vores de la imatge. Indicació en anglès opcional; una imatge d'origen.",
@@ -6546,7 +6536,6 @@
       "progress": "{{completed}} de {{total}} proves de coneixements superades",
       "check": "Comprova la resposta",
       "correct": "Prova de coneixements superada",
-      "retry": "Torna-ho a provar. Revisa la lliçó de dalt.",
       "exerciseTitle": "Exercici pràctic",
       "exerciseHint": "Obre un exemple editable al teu propi espai de l'estudi. Obrir un esborrany és gratuït; la generació necessita la teva revisió i el seu propi pressupost. Edita l'exemple abans de generar.",
       "openExercise": "Obre l'esborrany de l'exercici",
@@ -7844,7 +7833,6 @@
     "publishing": "Publicant…",
     "youAreGoingLive": "Estàs en directe",
     "streamIsReady": "La transmissió en directe està llista",
-    "web3AuthSlow": "El servei Web3Auth és actualment lent o està exhaurint el temps. Si us plau, comproveu la vostra connexió a Internet o intenteu actualitzar.",
     "signingFailed": "La signatura de blockchain ha fallat. Si us plau, comproveu la vostra cartera o actualitzeu la pàgina.",
     "createStreamFailed": "No s'ha pogut crear la transmissió",
     "copied": "Copiat al porta-retalls",
@@ -8360,7 +8348,6 @@
     "signInForAudioLibrary": "Inicia la sessió per obrir la teva biblioteca privada d'àudio desat.",
     "audioLibraryFailed": "No s'ha pogut carregar l'àudio desat. Torna-ho a provar.",
     "audioSavePending": "L'àudio és a punt, però el desament a la biblioteca privada està pendent. Reprèn per recollir-lo.",
-    "confirmInterruptedRetry": "Torna a provar la tasca d'àudio o d'assistent interrompuda. El resultat anterior és desconegut i tornar-ho a provar pot repetir el treball d'execució. Es reutilitzaran el pagament existent i els ID de les tasques pagades.",
     "resumeRun": "Reprèn l'execució desada",
     "recoveryHint": "Les referències de tasques i pagaments es desen en aquest dispositiu. Reprèn la feina interrompuda abans de començar una altra execució.",
     "newRun": "Comença una altra execució",
@@ -8852,7 +8839,6 @@
       "magicRing": "Un anell aterra al mig i sona amb centelleigs.",
       "spartans": "Una muralla d'escuts marxa per la transmissió.",
       "party": "El confeti vola i cau una bola de disc.",
-      "gold10": "La pantalla es torna daurada i plouen monedes durant 10 segons.",
       "ultimate": "Totes les celebracions alhora: or, confeti, monedes i un trofeu."
     },
     "ttsLabel": "Digues alguna cosa en veu alta",
@@ -9289,7 +9275,6 @@
       "diffusion": "Difusió",
       "saving": "S'està preparant el fotograma…",
       "useFrame": "Fes servir el fotograma renderitzat com a referència del pla",
-      "frameHint": "Crea un PNG de 320 × 180 i l'afegeix a les referències d'aquest pla. Revisa el límit de referències i el pressupost del model abans de generar.",
       "frameName": "Fotograma de l'escenari"
     },
     "video": {
@@ -9336,7 +9321,6 @@
       "rangeHint": "Cada fitxer afegeix una terminació Riftn de 2,2 segons.",
       "exportingClips": "S'està exportant el clip {{current}} de {{total}}",
       "archiveTooLarge": "La descàrrega supera els 512 MiB. Exporta menys clips o tria una resolució més baixa.",
-      "gifHint": "Animació en bucle sense so. Fins a 60 segons, 640 píxels i 15 fps. Inclou l'acabat del logotip.",
       "gifTooLong": "Retalla la línia de temps a 60 segons o menys, o tria MP4 o WebM.",
       "title": "Descarregar",
       "stillDescription": "Desa el fotograma actual com a imatge.",
@@ -10188,7 +10172,6 @@
       "compact": "Nombres compactats",
       "currency": "Moneda",
       "dataOrder": "Ordre de categoria",
-      "dateAxisHint": "Utilitzar dates ISO (2026-01-31) o timestamps UTC (2026-01-31T14:30Z) a la primera columna de dades. Les posicions reflecteixen el temps transcorregut, incloses les fases. Les etiquetes de dates i hora utilitzen UTC en tot dispositiu. Les fronteres extenen l'escala mentre mantenen totes les dades visibles.",
       "dateFormat": "Format de data de la etiqueta",
       "dateLocale": "Lloc de data",
       "decimals": "Places decimals",
@@ -10964,7 +10947,6 @@
     "selectionShadows": {
       "apply": "Aplicar ombra",
       "colour": "Color de l'ombra",
-      "hint": "S'aplica a l'art original de primer pla seleccionat en una edició. La difusió i els desplaçaments utilitzen l'escala de referència 1080p de l'editor.",
       "mixed": "Les capes seleccionades tenen ombres diferents.",
       "remove": "Esborrar ombres",
       "title": "Ombres per a la selecció ({{count}})"
@@ -11304,8 +11286,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Descriu l'objecte 3D que vols",
-      "queued": "S'està creant l'objecte 3D. Apareixerà a la pestanya Generacions.",
-      "note": "Els objectes 3D arriben a Multimèdia com un clip curt giratori amb fons transparent."
+      "queued": "S'està creant l'objecte 3D. Apareixerà a la pestanya Generacions."
     },
     "behind": {
       "action": "Text darrere la persona",
@@ -11658,7 +11639,7 @@
     "claudeFaqAccount": "No. La lectura de contingut públic funciona sense compte. Només necessites un compte Riftn per publicar, donar propines o tenir tokens Riftn."
   },
   "badgeLadder": {
-    "intro": "Cada nivell costa una quantitat fixa en dòlars. La xifra del token al costat és el que costa a un preu de referència de 0,001 $ — l'aplicació demana aquesta xifra escalada al preu en directe, i mai més que això, de manera que un preu a la baixa no pot elevar el llistó ni recuperar un nivell que ja hagis guanyat."
+    
   },
   "postingAllowance": {
     
@@ -12874,7 +12855,6 @@
     "0eb34f866630": "AT Protocol (la xarxa Bluesky)",
     "0ef9806c5055": "No s'ha pogut deixar de seguir. Si us plau, intenteu-ho novament.",
     "0f047e3971bf": "El navegador ha bloquejat la reproducció — premeu reproduir novament",
-    "0f175a807a6f": "No s'ha configurat el client ID de Web3Auth",
     "0f7bb833f7ae": "No s'ha pogut registrar el vot",
     "0f95141495c2": "No s'ha pogut desbloquejar el portemoni",
     "0fa895900e3b": "Una paret corba de gràfics de candles en directe i panells de mercat al voltant d'un saló de negociació fosc a Chartopia",
@@ -13745,7 +13725,6 @@
     "9523d9fbe79b": "Ahir",
     "9564f9fff0cc": "s’ha eliminat un missatge de",
     "9596e412512f": "Passa per aquí",
-    "95d655080861": "Aquest navegador només reporta WebGL 1. El joc requereix WebGL 2. Normalment, actualitzar el navegador o el controlador gràfic resoldrà el problema.",
     "95db6862cfec": "La transacció s’ha enviat però encara no s’ha confirmat. Revisa la teva bossa abans de tornar a intentar-ho.",
     "960f33ba4751": "La transacció de la propina s’ha revertit. No s’ha enviat cap propina.",
     "961136f9207a": "Sense resposta",
@@ -15281,7 +15260,6 @@
     "dfa2817fb222": "Opcions avançades",
     "1f218e788605": "Imatges de referència",
     "30fd40fd22fd": "Final Frame",
-    "2cc3e03f4453": "La IA interpola entre l'inici i el final",
     "67763f91d586": "Marc final",
     "44d3ad658904": "Entrada d'àudio",
     "5152ac7a5f5b": "Lip-sync / música reactiva (fins a 3)",
@@ -15376,7 +15354,6 @@
     "7b4429f32dd9": "No hi ha res que es transmeti, es llogui o estigui en venda en aquest país. Proveu amb un altre país — els drets difereixen per territori.",
     "cf3ad1573bd1": "Sobre l'editor",
     "8ffc61077997": "Un editor de vídeo en línia, construït amb WebCodecs, integrat a Riftn.",
-    "0d6178e3c2cf": "Línia de temps multi-tracte, previsualització en directe, transicions, efectes per a cada clip i àudio, i exportació directa a MP4 / WebM — tot a càrrega client. Res deixa el navegador fins que publiqueu.",
     "5abca84ba535": "L'arquitectura de l'editor inspirada en",
     "b751c9aea6a3": "OpenCut",
     "6879405851e7": "(MIT). Tots els codis de renderització, muxing i interfície són la nostra implementació pròpia.",
@@ -15784,11 +15761,9 @@
     "002c7c68468b": "Directe",
     "62f2ccfffcc5": "Secundària",
     "bd9d153c3d65": "Total guanyat",
-    "f53b52ad6d21": "/aplicació",
     "ae16d3d53b5c": "/editor",
     "1ed61b786730": "El teu enllaç d'invitació",
     "fc036ea0e9f0": "Enllaça a una pàgina específica",
-    "12a7c0529934": "/docs/inici",
     "9b44fb81d89e": "Pàgina de destinació",
     "085cd98e8e2e": " Copia l'enllaç",
     "5887fc189c1b": " Els teus afiliats",
@@ -18128,7 +18103,6 @@
     "49c11e509b8b": "Tria menys capes vectorials per mantenir l'SVG dins de dos megabytes",
     "b419f000b796": "Tria un símbol de biblioteca, un color de sis dígits i un gruix de línia d'1 a 40",
     "63adccf7113f": "Temps de fotograma de vídeo no vàlid",
-    "92ac7691a5d0": "Rang de vídeo no vàlid per a la supressió de fons",
     "01e570b1992f": "El rang de vídeo és massa curt per a la supressió de fons",
     "90f8df8b72b1": "Retalla aquest clip a 600 segons de font abans de suprimir-ne el fons",
     "9d06a5614401": "Falten fotogrames de supressió de fons per a aquest rang. Restaura el fons o suprimeix-lo de nou abans d'exportar.",

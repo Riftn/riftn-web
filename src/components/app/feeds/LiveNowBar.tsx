@@ -136,7 +136,7 @@ export function useLiveNowItems(canSeeMature: boolean) {
         wallet: stage.host_wallet_address,
         username: stage.host_username,
         avatar: stage.host_avatar,
-        count: formatViews(size).replace(' views', ''),
+        count: formatViews(size),
         followed: isFollowed(stage.host_wallet_address) || stagesWithFriends.has(stage.id),
         size,
       };

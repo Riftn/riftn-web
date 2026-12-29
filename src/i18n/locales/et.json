@@ -464,7 +464,6 @@
     "faq": {
       "a2": "Ei. Jätka voogesitust seal, kus sinu vaatajaskond praegu on, ja kasuta kõrvuti Riftni. Ristpostitus Riftni heliloojalt, nii et iga platvorm, mida juba kasutad, osutab sulle kuuluvale publikule.",
       "a3": "Jah. Valige reaalajas OBS ja Riftn annab teile püsiva vooluklahvi OBS-i, Streamlabsi või mis tahes RTMP-kodeerija jaoks. Otseülekande saad teha ka otse telefonist, brauserist või pildistamiskaardilt.",
-      "a5": "Linkide saamiseks ava sidusettevõtte leht. Igaüks, kes selle kaudu liitub, omistatakse sulle ja sa teenid 20% nende tegevusest pluss 5% korduvalt inimestelt, keda nad kutsuvad, makstakse Riftni žetoonides.",
       "q2": "Kas ma pean lõpetama voogesituse TikTokis või Twitchis?",
       "q3": "Kas ma saan OBS-iga voogesitada?",
       "q5": "Kuidas minu kutselink toimib?"
@@ -483,7 +482,6 @@
     },
     "reasons": {
       "body2": "Teie järgijad ei ole teise inimese andmebaasis rida. Voogud ja üleslaadimised võivad olla salvestatud teie kottidesse, voog on kronoloogiline, ja kood on avatud lähtekoodiga, seega keegi ei muuda vaikimisi reegleid.",
-      "body3": "Sinu kutselingi eest makstakse sulle 20% kõigi selle kaudu liituvate inimeste tegevusest, pluss 5% inimestelt, keda nad kutsuvad, makstakse Riftni tokenites.",
       "body4": "Korralda reaalajas audiofaase küsimuste esitamiseks, vestluste korraldamiseks ja pidude vaatamiseks. Teatage sellest eelnevalt kaardiga, mida teie vaatajaskond saab jagada, ja kuulake uuesti salvestatud kaarte.",
       "body5": "Ühendage oma teised kontod üks kord ja avaldage X-i, Instagrami, YouTube 'i, TikToki, Farcasteri ja veel kaheksa Riftni helilooja platvormi kaudu. Hoia TikTok oma avastamismootorina, kuni ehitad endale kuulajaskonna.",
       "body6": "Impordi kogu YouTube 'i kanal või TikToki, Vimeo või SoundCloudi profiil ühe partiina. Täpne hind kuvatakse Riftni märkides enne maksmist.",
@@ -1995,7 +1993,6 @@
     "refundAddressHint": "Kui vahetust ei saa lõpule viia, saadetakse teie {{symbol}} siia tagasi.",
     "sendFromWallet": "Saada {{amount}} {{symbol}} minu rahakotist",
     "walletSendSubmitted": "Saadetud. Sinu ETH jõuab Base’i mõne minuti pärast.",
-    "earningsComparisonNote": "Konkureerivate ettevõtete andmed on hinnangud avaldatud tööstusharu vahemikest, mitte mõõdetud väljamaksed — tegelik RPM varieerub olenevalt nišist, publiku riigist ja vaatamisajast, seega muutke iga määra, et see vastaks teie tegelikule teenistusele. Riftni andmed on teie tegelik näpunäidete sissetulek, mis on teisendatud vastavalt žetooni reaalajas hinnale, ja ei sisalda tellimusi, PPV-d ja poe müüki. Vaated on summeeritud teie 100 viimasest postitusest.",
     "txGeneric": "{{type}} — {{amount}} žetooni",
     "txAiPromptSpent": "Kulutati {{amount}} žetooni AI viipale",
     "txReceivedFrom": "Saadi {{amount}} žetooni {{from}} käest",
@@ -2245,7 +2242,6 @@
   },
   "leaderboard": {
     "title": "Edetabel",
-    "subtitle": "Automaatselt uuendatud iga 5 minuti järel",
     "holdings": "Omandused",
     "spent": "Kulutatud",
     "earned": "Teenitud",
@@ -2861,7 +2857,6 @@
       "examples": "Postita kord päevas teemal: sõltumatu muusika\nStiil: uudishimulik, lühike ja vestluslik\nMärgi meeldivaks kuni 2 hiljutist postitust päevas teemal: muusika, live-kontserdid, vinüül",
       "preparing": "Valmistan ülesannet…",
       "run": "Jooksuta käsku",
-      "limits": "Üks igapäevane postitus ja kuni 3 asjakohast meeldimist ülesande kohta. Kõik agendid jagavad 20-minutilist vaheaega. Fotodel on märgitud tiitrid, videodel peab olema kaanepilt. Postitused on alla 500 tähemärgi pikkused. Kütust ei tohi kasutada, välja arvatud vermimisel; kirjutamine võib kasutada krediiti.",
       "createFirst": "Looge allpool agent, et anda talle ülesanne.",
       "list": "Ülesanded",
       "refresh": "Värskenda",
@@ -2897,7 +2892,6 @@
         "author": "Autor (valikuline)",
         "category": "Kategooria (valikuline)",
         "authorPlaceholder": "@kasutajanimi või portfell",
-        "categoryPlaceholder": "Täpne kategooria nimi",
         "filterHelp": "Jäta filtreid tühjaks kõikidele postidele.",
         "mode": "Ülesande tüüp",
         "write": "Kirjuta juhendid",
@@ -3375,7 +3369,6 @@
     "comingSoon": "Peagi — piirkondlikud trendid on teel",
     "post": "Postita",
     "logOut": "Logi välja",
-    "logIn": "Logi sisse",
     "searchMenu": "Otsi menüüst",
     "clearSearch": "Tühjenda otsing",
     "noMenuMatches": "Menüüs ei vasta midagi",
@@ -3884,7 +3877,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Seo žetoon grupi päisest (muuda, siis Ticker) ja iga ost ilmub sellesse vestlusesse.",
-      "unsupported": "${{symbol}} on ahelas või pooli tüübis, mida ostubot veel ei jälgi. Toetatud: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism ja Avalanche (Uniswap v2/v3-tüüpi poolid).",
       "enabled": "Postita ostuteated",
       "minUsd": "Väikseim postitatav ost"
     },
@@ -5721,7 +5713,6 @@
       }
     },
     "avatarTitle": "Rääkiv portree",
-    "avatarRequirements": "Ruudukujuline PNG-portree, 512–2048 pikslit, kuni 5 MB. Mono 24 kHz 16-bitine PCM WAV, 5–30 sekundit. Viimane sekundi murdosa täidetakse vaikusega.",
     "avatarPortrait": "Vali portree PNG",
     "avatarAudio": "Vali kõne WAV",
     "avatarPermission": "Mul on luba seda portreed animeerida ja seda heli kasutada.",
@@ -5743,7 +5734,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Pikendamiseks lisa üks lähteklipp.",
     "extensionSeconds": "+{{seconds}} s uut materjali",
-    "extensionHelp": "Tagastab sinu lähteklipi umbes nelja uue sekundiga. Väljund skaleeritakse kuni 720p-ni 24 kaadriga sekundis. Pikenduse jaoks genereeritakse uus heli.",
     "extensionForward": "Lisa umbes neli sekundit pärast lähteklippi",
     "extensionBackward": "Lisa umbes neli sekundit enne lähteklippi",
     "expandDescription": "Genereeri pildile uued servad. Valikuline ingliskeelne viip; üks lähtepilt.",
@@ -5758,7 +5748,6 @@
       "progress": "{{completed}} / {{total}} teadmiste kontrollist läbitud",
       "check": "Kontrolli vastust",
       "correct": "Teadmiste kontroll läbitud",
-      "retry": "Proovi uuesti. Vaata ülaltoodud õppetund üle.",
       "exerciseTitle": "Praktiline harjutus",
       "exerciseHint": "Ava muudetav näide oma stuudio tööruumis. Mustandi avamine on tasuta; genereerimine vajab sinu ülevaatust ja oma hinnapakkumist. Muuda näidet enne genereerimist.",
       "openExercise": "Ava harjutuse mustand",
@@ -6377,7 +6366,6 @@
     "copy": "Kopeeri",
     "speaker": "Kõneleja",
     "readyToDownload": "Valmis allalaadimiseks",
-    "noPreviewForFormat": "See vorming ei kuva brauseris eelvaadet. Laadige see alla ja avage see oma 3D-tööriistas — või looge järgmisel korral GLB-vorming, et siin eelvaadet näha.",
     "threeDModel": "3D-mudel",
     "aspectGeneration": "{{aspect}} genereerimine",
     "reconstructedFromImage": "Rekonstrueeritud referentspildist.",
@@ -7970,7 +7958,6 @@
     "publishing": "Avaldamine…",
     "youAreGoingLive": "Olete otseülekandes",
     "streamIsReady": "Otseülekanne on valmis",
-    "web3AuthSlow": "Web3Auth teenus on praegu aeglane või ajakatse ületatud. Palun kontrollige oma internetiühendust või proovige lehte uuesti laadida.",
     "signingFailed": "Blockchainiga allkirjastamine ebaõnnestus. Palun kontrollige oma rahakotti või värskendage lehte.",
     "createStreamFailed": "Striimi loomine ebaõnnestus",
     "copied": "Kopeeritud lõikelauale",
@@ -8278,7 +8265,6 @@
     "signInForAudioLibrary": "Logi sisse, et avada oma privaatne salvestatud heliteek.",
     "audioLibraryFailed": "Sinu salvestatud heli ei õnnestunud laadida. Proovi uuesti.",
     "audioSavePending": "Heli on valmis, kuid selle salvestamine privaatsesse teeki on ootel. Jätka, et see kätte saada.",
-    "confirmInterruptedRetry": "Proovi katkestatud heli- või assistendiülesannet uuesti. Selle eelmine tulemus on teadmata ja uuesti proovimine võib tööd korrata. Olemasolevat makset ja tasutud tööde ID-sid kasutatakse uuesti.",
     "disconnect": "Katkesta",
     "resumeRun": "Jätka salvestatud käivitust",
     "recoveryHint": "Töö- ja makseviited salvestatakse selles seadmes. Jätka katkestatud tööd enne uue käivituse alustamist.",
@@ -8975,7 +8961,6 @@
       "magicRing": "Sõrmus maandub keskele ja heliseb sädemetes.",
       "spartans": "Kilbimüür marsib üle striimi.",
       "party": "Peopallid lendavad ja diskokuul kukub alla.",
-      "gold10": "Ekraan muutub kuldseks ja mündid sajavad 10 sekundi jooksul alla.",
       "ultimate": "Kõik tähistamised korraga – kuld, peopallid, mündid ja trofee."
     },
     "ttsLabel": "Ütle midagi valjusti",
@@ -9412,7 +9397,6 @@
       "diffusion": "Hajutus",
       "saving": "Kaadri ettevalmistamine…",
       "useFrame": "Kasuta renderdatud kaadrit kaadri viitena",
-      "frameHint": "Loob 320 × 180 PNG ja lisab selle selle kaadri viidetesse. Enne genereerimist vaata üle viidete piirang ja mudeli hinnapakkumine.",
       "frameName": "Stseenilava kaader"
     },
     "film": {
@@ -9484,7 +9468,6 @@
       "rangeHint": "Iga fail lisab 2,2-sekundilise Riftni lõpu.",
       "exportingClips": "Eksporditakse klippi {{current}}/{{total}}",
       "archiveTooLarge": "Allalaadimine ületab 512 MiB. Ekspordi vähem klippe või vali madalam eraldusvõime.",
-      "gifHint": "Looping animatsioon ilma helita. Kuni 60 sekundit, 640 pikslit ja 15 kaadrit sekundis. Sisaldab sinu logo lõppu.",
       "gifTooLong": "Kärpige ajajoon kuni 60 sekundini või valige MP4 või WebM.",
       "title": "Laadi alla",
       "stillDescription": "Salvesta praegune kaader pildina.",
@@ -10336,7 +10319,6 @@
       "compact": "Kompaktsed numbrid",
       "currency": "Valuuta",
       "dataOrder": "Kategooria järjekord",
-      "dateAxisHint": "Kasutage esimeses andmeveerus ISO kuupäevi (2026-01-31) või UTC ajatempleid (2026-01-31T 14:30Z). Asendid kajastavad möödunud aega, sealhulgas tühikuid. Kuupäevad ja kellaajasildid kasutavad UTC-d igas seadmes. Piirid laiendavad skaalat, hoides kõik andmed nähtaval.",
       "dateFormat": "Kuupäeva sildi vorming",
       "dateLocale": "Kohalik kuupäev",
       "decimals": "Kümnendkohad",
@@ -11112,7 +11094,6 @@
     "selectionShadows": {
       "apply": "Rakenda varju",
       "colour": "Varju värv",
-      "hint": "Rakendab valitud esiplaanipõhjalist joonistust ühes redaktsioonis. Hõõrdumine ja siirded kasutavad redaktsiooni 1080p viite skaala.",
       "mixed": "Valitud kihidel on erinevad varjud.",
       "remove": "Eemalda varjud",
       "title": "Varjud valikule ({{count}})"
@@ -11383,8 +11364,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Kirjelda soovitud 3D-objekti",
-      "queued": "Sinu 3D-objekti loomine. See ilmub vahekaardile Genereeringud.",
-      "note": "3D-objektid jõuavad meediasse lühikese pöörleva klipina läbipaistva taustaga."
+      "queued": "Sinu 3D-objekti loomine. See ilmub vahekaardile Genereeringud."
     },
     "voiceClone": {
       "pickerLabel": "Klooni oma hääl",
@@ -11781,7 +11761,7 @@
     "claudeFaqAccount": "Ei. Avaliku sisu lugemine töötab ilma kontota. Riftn konto on vajalik ainult postitamiseks, jootraha andmiseks või Riftn žetoonide hoidmiseks."
   },
   "badgeLadder": {
-    "intro": "Iga taseme hind on fikseeritud dollarites. Žetoonide arv selle kõrval näitab, kui palju see maksab 0,001 dollari viitehinnaga – rakendus küsib seda numbrit, mis on kohandatud reaalajas hinnaga, ja mitte kunagi rohkem kui seda, nii et langev hind ei saa lati kõrgemaks tõsta ega tagasi võtta taset, mille olete juba teeninud."
+    
   },
   "postingAllowance": {
     
@@ -11859,7 +11839,6 @@
     "singleHint": "PNG, GIF, WebP või JPEG kuni 2 MB.",
     "add": "Lisa emotikon",
     "addedName": "Lisatud {{name}}",
-    "packPlaceholder": "mastodon.social, miskey.io või JSON link",
     "packHint": "Impordib kõik emotikonid Mastodoni, Pleroma, Akkoma või Misskey serverist või mis tahes emotikonide JSON-loendist.",
     "importPack": "Impordi",
     "packAdded": "Lisatud {{count}} emoji ({{skipped}} vahele jäetud)",
@@ -13034,7 +13013,6 @@
     "0eb34f866630": "AT Protocol (Bluesky võrk)",
     "0ef9806c5055": "Ebaõnnestus lahutada järgimist. Palun proovige uuesti.",
     "0f047e3971bf": "Võtabruser blokeeris mängimist — vajuta mängimiseks uuesti",
-    "0f175a807a6f": "Web3Auth klienti ID ei ole konfigureeritud",
     "0f7bb833f7ae": "Võib ei salvestanud teie hääletust",
     "0f95141495c2": "Ebaõnnestus vaba saada raamatuga",
     "0fa895900e3b": "Küürisest kinniseid kandelaid ja turu paneele ümber tumeda kaubanduskoda Chartopias",
@@ -13906,7 +13884,6 @@
     "9523d9fbe79b": "eile",
     "9564f9fff0cc": "kustutasin sõnumit",
     "9596e412512f": "Sisse astu",
-    "95d655080861": "See selgutas, et WebGL 1 ainult. Mäng nõuab WebGL 2. Päevitus browseri või graafikakasutajaprogrammi tavaliselt lahendab selle.",
     "95db6862cfec": "Transaktsioon saadeti, kuid pole veel kinnitatud. Kontrolli kassa enne uuesti proovimist.",
     "960f33ba4751": "Nõuete transaktsioon kaotati. Ei ole saadetud midagi.",
     "961136f9207a": "Vastust ei ole",
@@ -14616,7 +14593,6 @@
     "2d8f9954cb33": "Vali Keele",
     "7858b9baa709": "Otsi keeli...",
     "d4719771b47b": "Pildi laadimine ebaõnnestus",
-    "a5554622c655": "Logi sisse",
     "c189840cf7e2": "Lendatud",
     "1ff57a29d7c9": "Tipp",
     "b10700f112ad": "üleminek",
@@ -15443,7 +15419,6 @@
     "dfa2817fb222": "Avatud võimalused",
     "1f218e788605": "Viited pildile",
     "30fd40fd22fd": "Lõppkraa",
-    "2cc3e03f4453": "AI süntetiseerib alg- ja lõppkraa vahel",
     "67763f91d586": "Lõppkraa",
     "44d3ad658904": "Audio sisend",
     "5152ac7a5f5b": "Süüdistus / muusikaaktiivne (kuni 3)",
@@ -15539,7 +15514,6 @@
     "7b4429f32dd9": "Pole veel ühtegi võimalust, kus seda saab vaadata, üürida või müüa. Proovige teist riiki – õigused on erinevad territooriumite järgi.",
     "cf3ad1573bd1": "Pealkiri toimetaja",
     "8ffc61077997": "Riftni ehitatud, WebCodecs-põhine videoeditor, mis on veebilehel.",
-    "0d6178e3c2cf": "Mitmejooneline ajalugu, elusva eelvaatega, üleminekute, per-klipmiitmärgid ja audio ning MP4 / WebM eksport – kõik klientpoolne. Midagi ei lähe välja sulgevast brauserist, kui sa ei postita.",
     "5abca84ba535": "Toimetaja arhitektuur on inspireeritud",
     "b751c9aea6a3": "OpenCut",
     "6879405851e7": "(MIT). Kõik renderimine, kombineerimine ja kasutajaliides on meie enda implementatsioon.",
@@ -15950,7 +15924,6 @@
     "62f2ccfffcc5": "Teisandastik",
     "bd9d153c3d65": "Teenitud kogusumma",
     "f53b52ad6d21": "/app",
-    "ae16d3d53b5c": "Toimetaja",
     "1ed61b786730": "Sinu kutselink",
     "fc036ea0e9f0": "Linki spetsiifilise lehele",
     "12a7c0529934": "/docs/getting-started",
@@ -16202,7 +16175,6 @@
     "13666ca7642b": "Jaotise pealkiri",
     "2a6ac5a48e62": "Süsteemtelefonide sektsioonid on ümarad lõuenditeemalised bentod ja soengujoonte vahel täislaiuses.",
     "c0ebb7d6b693": "Rahulik",
-    "616685a138d8": "/api/statistika/kasutajad",
     "1340eb7a333e": "Reaalajas Riftn külastajad ja liikmed",
     "e1110847f32e": "riftn.com reaalajas numbrid: külastajad mõõdetuna Cloudflare 'i servas, Riftni enda liige loeb ja mida platvorm teenib ja kulutab, tulu, kulud ja see, kuhu algne sümboolne maks läks, kusjuures iga ahela rida on selle tehinguga seotud.",
     "1cf3231bf634": "Kauplused | Riftn",
@@ -17127,7 +17099,7 @@
     "f8cfb761cc4d": "Vedel klaas",
     "83f29355454f": "Kosmiline skaala",
     "7151bc120e24": "Nike kampaania",
-    "878af03d5968": "- Luksusreklaam",
+    "878af03d5968": "Luksusreklaam",
     "16cc0ff62e43": "Rave Flyer",
     "4330842d94b7": "Brutalisti tüüp",
     "bf2f3ecac4d0": "Ajakirja kaas",
@@ -18299,7 +18271,6 @@
     "49c11e509b8b": "Vali vähem vektorikihti, et hoida SVG vektori kaardi kuni 2 MB suuruses",
     "b419f000b796": "Vali bibliotekisümbol, kuusnüüdiline värv ja liini paksus 1-40 vahel",
     "63adccf7113f": "Viga video klahvi aeg",
-    "92ac7691a5d0": "Viga video intervall video taustavahetuseks",
     "01e570b1992f": "Video intervall on liiga lühike taustavahetuseks",
     "90f8df8b72b1": "Kraanika lühenda 600 sekundini enne taustavahetust",
     "9d06a5614401": "Taustavahetuse klahve puuduvad sellele intervallile. Taasta taust või eemalda see uuesti enne eksportimist.",

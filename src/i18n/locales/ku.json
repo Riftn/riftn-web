@@ -1486,7 +1486,6 @@
     "faq": {
       "a2": "Na. Li cihê ku temaşevanên te îro lê ne weşanê bidomîne û li kêleka wê li ser Riftn ava bike. Ji edîtora Riftn li ser çend platforman bi hev re biweşîne, da ku her platforma ku tu niha bi kar tînî mirovan bişîne ba temaşevanên ku yên te bi xwe ne.",
       "a3": "Erê. Dema ku tu zindî dibî OBS hilbijêre û Riftn ji bo OBS, Streamlabs an her kodkerê RTMP mifteyeke weşanê ya daîmî dide te. Tu dikarî rasterast ji telefona xwe, geroka xwe an karta girtinê jî zindî bibî.",
-      "a5": "Rûpela hevkariyê veke da ku girêdana xwe bistînî. Her kesê ku bi rêya wê tevlî dibe bi te ve tê girêdan, û tu 20% ji çalakiya wan û 5% ya domdar ji kesên ku ew vedixwînin qezenc dikî, bi tokenên Riftn tê dayîn.",
       "q2": "Gelo divê ez dev ji weşana li ser TikTok an Twitch berdim?",
       "q3": "Ez dikarim bi OBS weşanê bikim?",
       "q5": "Girêdana min a vexwendinê çawa dixebite?"
@@ -1505,7 +1504,6 @@
     },
     "reasons": {
       "body2": "Şopînerên te ne rêzek in di danegeha kesekî din de. Weşan û barkirin dikarin li ser zincîrê ji berîka te re werin mintkirin, herik li gorî demê ye û kod çavkaniya vekirî ye, ji ber vê kes nikare bi dizî qaîdeyan ji nû ve binivîse.",
-      "body3": "Girêdana te ya vexwendinê ji çalakiya her kesê ku bi wê tevlî dibe 20% dide te, û 5% domdar ji kesên ku ew paşê vedixwînin, bi tokenên Riftn tê dayîn.",
       "body4": "Ji bo pirsan, hevkariyan û temaşekirina bi hev re sehneyên dengî yên zindî li dar bixe. Yekê berê bi kartekê ku temaşevanên te dikarin parve bikin ragihîne, û li yên tomarkirî dîsa guhdarî bike.",
       "body5": "Hesabên xwe yên din carekê girê bide û ji pencereya nivîsandinê ya Riftn li X, Instagram, YouTube, TikTok, Farcaster û heşt platformên din biweşîne. TikTok wekî motora keşfê ya xwe bihêle dema tu temaşevanên ku ya te ne ava dikî.",
       "body6": "Kanaleke YouTube a tevahî, an profîleke TikTok, Vimeo an SoundCloud, bi carekê têxe. Bihayê rast berî ku tu bidî bi tokenên Riftn tê nîşandan.",
@@ -2277,7 +2275,6 @@
       "flat": "Gunehkirî"
     },
     "arrivalLook": {
-      "title": "Piştî ku hûn têkevin hesabê xwe",
       "desc": "Dema ku hesabê we tê barkirin, berî ku wêneyê we li rûpelê xuya bibe, li ser vê cîhazê çi lê dixe.",
       "trace": "Şop",
       "tune": "Guhdarî bike",
@@ -3403,7 +3400,6 @@
     "refundAddressHint": "Ger guhertin temam nebe, {{symbol}} ya te dîsa tê şandin bo vê navnîşanê.",
     "sendFromWallet": "{{amount}} {{symbol}} ji berîka min bişîne",
     "walletSendSubmitted": "Hat şandin. ETH-ya te di çend xulekan de digihîje Base.",
-    "earningsComparisonNote": "Hejmarên hevrikan texmînên ji rêjeyên pîşesaziyê yên weşandî ne, ne dravdanên pîvandî — RPM-a rastîn li gorî qad, welatê temaşevanan û dema temaşekirinê pir diguhere, ji ber vê her rêjeyê biguherîne da ku bi dahata te ya rastîn re li hev bê. Hejmara Riftn dahata te ya rastîn a bexşîşan e ku bi bihaya zindî ya tokenê hatiye guhertin, û abonetî, PPV û firotinên firoşgehê nagire nav xwe. Temaşe ji 100 şandiyên te yên herî dawî tên berhevkirin.",
     "txGeneric": "{{type}} — {{amount}} token",
     "txAiPromptSpent": "{{amount}} token ji bo daxwaza AI hatin xerckirin",
     "txReceivedFrom": "{{amount}} token ji {{from}} hatin wergirtin",
@@ -4579,7 +4575,6 @@
       "examples": "Rojê carekê li ser vê biweşîne: muzîka serbixwe\nŞêwaz: meraqdar, kurt û sohbetî\nRojê heta 2 şandiyên nû yên li ser van biecibîne: muzîk, konserên zindî, vinyl",
       "preparing": "Peywir tê amadekirin…",
       "run": "Fermanê bixebitîne",
-      "limits": "Ji bo her peywirê rojê şandiyek û heta 3 ecibandinên têkildar. Hemû ajan navbereke 20 xulekî ya şandiyan parve dikin. Wêne jêrnivîsên kontrolkirî bi kar tînin; vîdyo wêneyekî bergê hewce dikin. Şandî di bin 500 tîpan de dimînin. Heta mint neyê kirin gaz tune; nivîsandin dikare krediyan bi kar bîne.",
       "createFirst": "Li jêr ajanekî biafirîne da ku erkekê bidî wî.",
       "list": "Peywir",
       "refresh": "Nû bike",
@@ -4615,7 +4610,6 @@
         "author": "Nivîskar (vebijarkî)",
         "category": "Kategorî (vebijarkî)",
         "authorPlaceholder": "@navêbikarhêner an berîk",
-        "categoryPlaceholder": "Navê rast ê kategoriyê",
         "filterHelp": "Ji bo hemû şandiyan parzûnan vala bihêle.",
         "mode": "Cureyê erkê",
         "write": "Rêwerzan binivîse",
@@ -5754,7 +5748,6 @@
   "communities": {
     "buyBot": {
       "noToken": "Ji sernavê komê tokenekê girê bide (biguherîne, paşê Ticker) û her kirîn di vê sohbetê de xuya dibe.",
-      "unsupported": "${{symbol}} li ser zincîr an cureyê poolê ye ku bota kirînê hêj naşopîne. Piştgirîkirî: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism û Avalanche (poolên bi şêweya Uniswap v2/v3).",
       "enabled": "Hişyariyên kirînê biweşîne",
       "minUsd": "Kirîna herî piçûk a ku tê weşandin"
     },
@@ -7968,7 +7961,6 @@
       }
     },
     "avatarTitle": "Portreya diaxive",
-    "avatarRequirements": "Portreya PNG ya çargoşe, 512–2048 pîksel, heta 5 MB. WAV ya mono 24 kHz 16-bit PCM, 5–30 çirke. Beşa dawî ya çirkeyê bi bêdengiyê tê dagirtin.",
     "avatarPortrait": "Portreya PNG hilbijêre",
     "avatarAudio": "WAV ya axaftinê hilbijêre",
     "avatarPermission": "Destûra min heye ku vê portreyê biliviyînim û vî dengî bikar bînim.",
@@ -7990,7 +7982,6 @@
     "audioExportWav": "WAV · 24 kHz · mono",
     "extensionNeedsClip": "Ji bo dirêjkirinê klîpeke çavkaniyê pê ve bike.",
     "extensionSeconds": "+{{seconds}}s dîmenên nû",
-    "extensionHelp": "Klîpa te ya çavkaniyê bi nêzîkî çar çirkeyên nû vedigerîne. Encam heta 720p bi 24 fps tê mezinkirin. Ji bo beşa zêdekirî dengê nû tê çêkirin.",
     "extensionForward": "Nêzîkî çar çirkeyan piştî klîpa xwe ya çavkaniyê zêde bike",
     "extensionBackward": "Nêzîkî çar çirkeyan berî klîpa xwe ya çavkaniyê zêde bike",
     "expandDescription": "Sînorên nû yên wêneyê çêke. Prompta bi Îngilîzî vebijarkî ye; yek wêneyê çavkaniyê.",
@@ -8005,7 +7996,6 @@
       "progress": "{{completed}} ji {{total}} testên zanînê derbas bûn",
       "check": "Bersivê kontrol bike",
       "correct": "Testa zanînê derbas bû",
-      "retry": "Dîsa biceribîne. Dersa li jor dîsa bixwîne.",
       "exerciseTitle": "Rahênana pratîk",
       "exerciseHint": "Di qada xebata xwe ya stûdyoyê de mînakeke guherbar veke. Vekirina reşnivîsê belaş e; çêkirin kontrola te û bihayê xwe yê taybet hewce dike. Berî çêkirinê mînakê biguherîne.",
       "openExercise": "Reşnivîsa rahênanê veke",
@@ -8625,7 +8615,6 @@
     "copy": "Kopî bike",
     "speaker": "Axêver",
     "readyToDownload": "Ji bo daxistinê amade ye",
-    "noPreviewForFormat": "Ev format di gerokê de pêşdîtin nade. Wê daxe û di amûra xwe ya 3D de veke — an jî cara din wekî GLB çêke da ku li vir pêşdîtina wê bikî.",
     "threeDModel": "Modelê 3D",
     "aspectGeneration": "Çêkirina {{aspect}}",
     "reconstructedFromImage": "Ji wêneyekî referansê ji nû ve hat avakirin.",
@@ -10496,7 +10485,6 @@
     "publishing": "Li danegeha nenavendî tê weşandin...",
     "youAreGoingLive": "Tu dikevî weşana zindî",
     "streamIsReady": "Weşana zindî amade ye",
-    "web3AuthSlow": "Servîsa Web3Auth niha hêdî ye an dema wê diqede. Ji kerema xwe înterneta xwe kontrol bike an nûkirinê biceribîne.",
     "signingFailed": "Îmzekirina blockchain bi ser neket. Ji kerema xwe berîka xwe kontrol bike an rûpelê nû bike.",
     "createStreamFailed": "Çêkirina weşanê bi ser neket",
     "copied": "Li panoyê hat kopîkirin",
@@ -10812,7 +10800,6 @@
     "signInForAudioLibrary": "Têkeve da ku pirtûkxaneya xwe ya dengî ya taybet a tomarkirî vekî.",
     "audioLibraryFailed": "Dengê te yê tomarkirî nehat barkirin. Dîsa biceribîne.",
     "audioSavePending": "Deng amade ye, lê tomarkirina wê li pirtûkxaneya taybet li bendê ye. Bidomîne da ku wê bigirî.",
-    "confirmInterruptedRetry": "Erka dengî an arîkarê ya qutbûyî dîsa biceribîne. Encama wê ya berê nayê zanîn û ceribandina dîsa dibe ku karê xebitandinê dubare bike. Dayîna heyî û nasnameyên karên bi pere dê ji nû ve bên bikaranîn.",
     "disconnect": "Girêdanê qut bike",
     "resumeRun": "Xebitandina tomarkirî bidomîne",
     "recoveryHint": "Referansên kar û dayînê li ser vê cîhazê tomarkirî ne. Berî destpêkirina xebitandineke din karê qutbûyî bidomîne.",
@@ -11729,7 +11716,6 @@
       "magicRing": "Gustîlek dikeve navîn û bi biriqan dibiriqe.",
       "spartans": "Dîwarekî mertalan di nav weşanê re dimeşe.",
       "party": "Konfetî difirin û topeke dîskoyê dikeve hundir.",
-      "gold10": "Ekran zêrîn dibe û 10 çirkeyan pere dibarin.",
       "ultimate": "Hemû pîrozbahî bi carekê — zêr, konfetî, pere û kûpayek."
     },
     "ttsLabel": "Tiştekî bi dengekî bilind bêje",
@@ -12170,7 +12156,6 @@
       "diffusion": "Belavbûn",
       "saving": "Wêne tê amadekirin…",
       "useFrame": "Wêneya renderkirî wek referansa dîmenê bi kar bîne",
-      "frameHint": "PNG ya 320 × 180 diafirîne û li referansên dîmenê zêde dike. Berî afirandinê sînorê referansan û bihayê kontrol bike.",
       "frameName": "Wêneya dîmenê"
     },
     "film": {
@@ -12242,7 +12227,6 @@
       "rangeHint": "Her pel dawiyeke Riftn a 2.2 saniyeyî zêde dike.",
       "exportingClips": "Klîpa {{current}} ji {{total}} tê derxistin",
       "archiveTooLarge": "Daxistin ji 512 MiB derbas dibe. Klîpên kêmtir derxe an çareseriyeke nizmtir hilbijêre.",
-      "gifHint": "Anîmasyoneke dubarebûyî bê deng. Heta 60 saniye, 640 pîksel û 15 fps. Dawiya logoya te jî tê de ye.",
       "gifTooLong": "Demxêzê heta 60 saniyeyan an kêmtir kurt bike, an MP4 an WebM hilbijêre.",
       "title": "Daxe",
       "stillDescription": "Çarçoveya niha wek wêne tomar bike.",
@@ -13094,7 +13078,6 @@
       "compact": "Hejmarên kurtkirî",
       "currency": "Dirav",
       "dataOrder": "Rêza kategoriyan",
-      "dateAxisHint": "Di stûna daneyan a yekem de dîrokên ISO (2026-01-31) an mohrên demê yên UTC (2026-01-31T14:30Z) bikar bîne. Cih dema derbasbûyî nîşan didin, valahî jî tê de. Dîrok û etîketên demê li ser her cîhazê UTC bikar tînin. Sînor pîvanê fireh dikin û hemû daneyan xuya dihêlin.",
       "dateFormat": "Formata etîketa dîrokê",
       "dateLocale": "Herêma dîrokê",
       "decimals": "Cihên desîmal",
@@ -13870,7 +13853,6 @@
     "selectionShadows": {
       "apply": "Siyê bicîh bîne",
       "colour": "Rengê siyê",
-      "hint": "Di yek guherandinê de li ser hunera pêşîn a bijartî tê sepandin. Şêlûbûn û guhastin pîvana referansê ya 1080p a edîtorê bikar tînin.",
       "mixed": "Siyên tebeqeyên bijartî cuda ne.",
       "remove": "Siyan rake",
       "title": "Siyên ji bo hilbijartinê ({{count}})"
@@ -14141,8 +14123,7 @@
     "generate3d": {
       "label": "3D",
       "placeholder": "Tiştê 3D yê ku tu dixwazî rave bike",
-      "queued": "Tiştê te yê 3D tê çêkirin. Ew dikeve taba Çêkirinan.",
-      "note": "Tiştên 3D wek klîpeke kurt a dizivire bi paşxaneyeke zelal dikevin Medyayê."
+      "queued": "Tiştê te yê 3D tê çêkirin. Ew dikeve taba Çêkirinan."
     },
     "voiceClone": {
       "pickerLabel": "Dengê xwe klon bike",
@@ -14618,7 +14599,7 @@
     "claudeFaqAccount": "Na. Xwendina naveroka giştî bê hesab dixebite. Tenê ji bo weşandin, dayîna bexşîşê an girtina tokenên Riftn hesabekî Riftn hewce ye."
   },
   "badgeLadder": {
-    "intro": "Her ast bi dolaran mîqdareke sabît e. Hejmara tokenan a li kêleka wê lêçûna wê bi bihaya referansê ya $0.001 e — sepan wê hejmarê li gorî bihaya zindî dixwaze, û qet ji wê zêdetir naxwaze, ji ber vê daketina bihayê nikare pîvanê bilind bike an asteke ku te berê bi dest xistiye paşve bistîne."
+    
   },
   "postingAllowance": {
     "mintsLabel": "Mînt",
@@ -16037,7 +16018,6 @@
     "0eb34f866630": "AT Protocol (tora Bluesky)",
     "0ef9806c5055": "Neşopandin bi ser neket. Ji kerema xwe dîsa biceribîne.",
     "0f047e3971bf": "Gerokê lêdan asteng kir — dîsa li lêdanê bitikîne",
-    "0f175a807a6f": "Nasnameya muşteriyê ya Web3Auth nehatiye sazkirin",
     "0f7bb833f7ae": "Dengê te nehat tomarkirin",
     "0f95141495c2": "Vekirina berîkê bi ser neket",
     "0fa895900e3b": "Dîwarekî kevanî yê ji grafîkên mûmê yên zindî û panelên bazarê li dora qadeke bazirganiyê ya tarî li Chartopia",
@@ -16913,7 +16893,6 @@
     "9523d9fbe79b": "duh",
     "9564f9fff0cc": "peyamek jê bir ji",
     "9596e412512f": "Bikeve hundir",
-    "95d655080861": "Ev gerok tenê WebGL 1 radigihîne. Lîstik hewceyî WebGL 2 ye. Nûkirina gerokê an ajokara grafîkê bi gelemperî vê çareser dike.",
     "95db6862cfec": "Danûstandin hat şandin lê hîn nehatiye piştrastkirin. Berî ku dîsa biceribînî berîka xwe kontrol bike.",
     "960f33ba4751": "Danûstandina bexşîşê hat paşvegerandin. Tu bexşîş nehat şandin.",
     "961136f9207a": "Bê bersiv",
@@ -18451,7 +18430,6 @@
     "dfa2817fb222": "Vebijarkên pêşketî",
     "1f218e788605": "Wêneyên referansê",
     "30fd40fd22fd": "Çarçoveya dawiyê",
-    "2cc3e03f4453": "AI di navbera destpêk û dawiyê de navberê tijî dike",
     "67763f91d586": "Kadra dawî",
     "44d3ad658904": "Têketina deng",
     "5152ac7a5f5b": "Hevdemkirina lêvan / bertekdar li muzîkê (heta 3)",
@@ -18547,7 +18525,6 @@
     "7b4429f32dd9": "Li vî welatî hîn tiştek ji bo weşanê, kirêkirinê an firotinê tune. Welatekî din biceribîne — maf li gorî herêmê cuda ne.",
     "cf3ad1573bd1": "Derbarê edîtorê de",
     "8ffc61077997": "Edîtoreke vîdyoyê ya di nav gerokê de, bi hêza WebCodecs, ku di Riftn de hatiye avakirin.",
-    "0d6178e3c2cf": "Demxêza pir-rêçik, pêşdîtina zindî, derbasbûn, efekt û deng ji bo her klîpê, û derxistina rasterast a MP4 / WebM — hemû li aliyê bikarhêner. Heta ku tu biweşînî, tiştek ji geroka te dernakeve.",
     "5abca84ba535": "Mîmariya edîtorê bi îlhama ji",
     "b751c9aea6a3": "OpenCut",
     "6879405851e7": "(MIT). Hemû koda renderkirin, muxing û navrûyê pêkanîna me bi xwe ye.",
@@ -21317,7 +21294,6 @@
     "49c11e509b8b": "Qatên vektorî yên kêmtir hilbijêre da ku SVG di nav du megabaytan de bimîne",
     "b419f000b796": "Sembolek ji pirtûkxaneyê, rengekî şeş-reqemî û stûriya xêzê ji 1 heta 40 hilbijêre",
     "63adccf7113f": "Dema çarçoveya vîdyoyê nederbasdar e",
-    "92ac7691a5d0": "Rêzeya vîdyoyê ji bo rakirina paşxaneyê nederbasdar e",
     "01e570b1992f": "Rêzeya vîdyoyê ji bo rakirina paşxaneyê pir kurt e",
     "90f8df8b72b1": "Berî rakirina paşxaneya vê klîpê wê heta 600 çirkeyên çavkaniyê kurt bike",
     "9d06a5614401": "Çarçoveyên rakirina paşxaneyê ji bo vê rêzeyê winda ne. Berî derxistinê paşxaneyê vegerîne an dîsa rake.",
@@ -23797,7 +23773,6 @@
       "drawPile": "Ji giravê çiniyekê bikişîne",
       "pile": "girav",
       "discard": "Bavêje",
-      "yourDiscard": "avêtin",
       "waitingForPlayers": "Li benda lîstikvanan e. Vexwendinê parve bike, an dest pê bike û botan cihên vala dagirin.",
       "yourTurnDraw": "Dora te ye: ji giravê çiniyekê bikişîne an çiniya li çepê bistîne.",
       "yourTurnPlay": "Heke dikarî, çiniyan datîne, paşê çiniyekê hilbijêre û bavêje.",

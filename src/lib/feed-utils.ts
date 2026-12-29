@@ -512,11 +512,9 @@ export function formatDuration(seconds?: number): string {
   return `${minutes}:${secs.toString().padStart(2, '0')}`;
 }
 
-/**
- * Format view count to human readable string
- */
+/** "1.2K". Only the number: the eye beside it, or a translated line, says what it counts. */
 export function formatViews(count?: number): string {
-  return `${formatShortCount(count || 0)} views`;
+  return formatShortCount(count || 0);
 }
 
 /**

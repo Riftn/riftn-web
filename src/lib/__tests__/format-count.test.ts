@@ -71,7 +71,7 @@ describe('formatCount', () => {
 
   it('is what the feed helpers use, and reads back', () => {
     expect(feedFormatCount(1200)).toBe('1.2K');
-    expect(formatViews(1200)).toBe('1.2K views');
+    expect(formatViews(1200)).toBe('1.2K');
     expect(parseFormattedCount(formatCount(2_500_000_000))).toBe(2_500_000_000);
   });
 
