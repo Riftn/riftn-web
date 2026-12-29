@@ -13,13 +13,19 @@ function log(message) {
   appendFileSync(process.env.GITHUB_STEP_SUMMARY, message + '\n\n');
 }
 
-// Count pixels in the middle of the portal, away from the sky, HUD and pointer.
-function changed(a, b) {
-  let count = 0;
-  for (let i = 0; i < a.length; i += 4) {
-    if (Math.abs(a[i] - b[i]) + Math.abs(a[i+1] - b[i+1]) + Math.abs(a[i+2] - b[i+2]) > 12) count++;
+// The wordmark stays still. Report it separately from the animated mist on both sides.
+function changed(a, b, start, end) {
+  assert.equal(a.width, b.width);
+  assert.equal(a.height, b.height);
+  let count = 0, total = 0;
+  for (let y = 0; y < a.height; y++) {
+    for (let x = start; x < end; x++) {
+      const i = (y * a.width + x) * 4;
+      if (Math.abs(a.data[i] - b.data[i]) + Math.abs(a.data[i+1] - b.data[i+1]) + Math.abs(a.data[i+2] - b.data[i+2]) > 12) count++;
+      total++;
+    }
   }
-  return Math.round(count * 4000 / a.length) / 10;
+  return Math.round(count * 1000 / total) / 10;
 }
 
 async function check(browser, width, height) {
@@ -87,28 +93,44 @@ async function check(browser, width, height) {
     await play.waitFor({ timeout: 120000 });
     assert.match(await play.innerText(), /home/i);
     await save('home');
-    const clip = { x: width / 2 - 60, y: height / 2 - 58, width: 120, height: 116 };
     async function motion(label, pointer) {
-      const deltas = [];
+      // Half-width 4.6 in world units. The walk covers 1.6 seconds at 5.6 units/sec.
+      // Stay inside the light boundary and exclude the centre and the pointer trail.
+      const phone = width === 390;
+      const distance = (phone ? 22 : 19) - (label.startsWith('near') ? 1.6 * 5.6 : 0);
+      const focal = height * (phone ? 1 : 1.38) / (2 * Math.tan((phone ? 66 : 54) * Math.PI / 360));
+      const radius = 4.6 * focal / distance;
+      const outer = Math.floor(Math.min(width / 2 - 10, .82 * radius));
+      const band = outer - Math.floor(.54 * radius);
+      const clip = { x: width / 2 - outer, y: height / 2 - 58, width: 2 * outer, height: 116 };
+      const left = [], right = [], centre = [];
       let prev;
       for (let i = 0; i < 4; i++) {
         let captured = false;
         const sweep = async () => {
           for (let step = 0; !captured || step < 16; step++) {
             const t = Math.abs((step % 30) - 15) / 15;
-            await page.mouse.move(width * (.28 + .44 * t), height * .45);
+            await page.mouse.move(width * (.28 + .44 * t), height * .38);
             await page.waitForTimeout(32);
           }
         };
         const moving = pointer ? sweep() : Promise.resolve();
         await page.waitForTimeout(320);
         const [shot] = await Promise.all([page.screenshot({ clip, path: out + '/' + width + '-' + label + i + '.png', timeout: 45000 }).finally(() => { captured = true; }), moving]);
-        const data = PNG.sync.read(shot).data;
-        if (prev) deltas.push(changed(prev, data));
+        const data = PNG.sync.read(shot);
+        assert.equal(data.width, clip.width);
+        if (prev) {
+          left.push(changed(prev, data, 0, band));
+          right.push(changed(prev, data, data.width - band, data.width));
+          centre.push(changed(prev, data, outer - 60, outer + 60));
+        }
         prev = data;
       }
-      log(label + ' changed pixels (%) ' + deltas.join(', '));
-      assert.ok(deltas.every(n => n > .5), 'Static portal during ' + label);
+      log(label + ' changed pixels (%) ' + JSON.stringify({ left, right, centre }));
+      if (![...left, ...right].every(n => n > .5)) {
+        log('Failed motion check during ' + label);
+        process.exitCode = 1;
+      }
     }
     await motion('idle', false);
     await motion('hover', true);
