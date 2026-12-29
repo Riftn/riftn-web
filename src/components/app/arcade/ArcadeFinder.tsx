@@ -249,7 +249,7 @@ export function NoGames({ finder }: { finder: Finder }) {
 }
 
 /** Over the street: pick a game and you are taken to its door. */
-export function FindOnStreet({ places, open, onOpen, onPick, onList }: { places: ArcadePlace[]; open: boolean; onOpen: (open: boolean) => void; onPick: (place: ArcadePlace) => void; onList: () => void }) {
+export function FindOnStreet({ places, open, onOpen, onPick, onList, onScores }: { places: ArcadePlace[]; open: boolean; onOpen: (open: boolean) => void; onPick: (place: ArcadePlace) => void; onList: () => void; onScores?: () => void }) {
   const { t } = useTranslation();
   const finder = useArcadeFinder(places);
   const wide = useMediaQuery('(min-width: 900px)');
@@ -289,7 +289,10 @@ export function FindOnStreet({ places, open, onOpen, onPick, onList }: { places:
               {finder.found.length ? (
                 <div className="-mx-2 min-h-0 flex-1 overflow-y-auto overscroll-contain">
                   <ul className={cn('grid', wide && 'grid-cols-3 gap-1')}>{finder.found.map(game)}</ul>
-                  <div className="p-2"><Button type="button" variant="secondary" className="min-h-11 w-full" onClick={() => { onOpen(false); onList(); }}>{t('arcade.allGames', 'All games')}</Button></div>
+                  <div className="flex flex-wrap gap-2 p-2">
+                    <Button type="button" variant="secondary" className="min-h-11 flex-1" onClick={() => { onOpen(false); onList(); }}>{t('arcade.allGames', 'All games')}</Button>
+                    {onScores && <Button type="button" variant="secondary" className="min-h-11 flex-1" onClick={() => { onOpen(false); onScores(); }}>{t('leaderboard.title')}</Button>}
+                  </div>
                 </div>
               ) : <NoGames finder={finder} />}
             </div>

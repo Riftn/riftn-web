@@ -94,7 +94,7 @@ export default function ArcadePage() {
       ) : active && (pending ? <ArcadeNight /> : (
         <ErrorBoundary compact label="ArcadeStreet" fallback={null} onError={() => setFlat(true)}>
           <Suspense fallback={<ArcadeNight />}>
-            <ArcadeStreet places={places.filter((place) => !place.listing?.hidden)} onList={() => show('list')} onHome={() => navigate('/app')} onFailed={() => setFlat(true)}>
+            <ArcadeStreet places={places.filter((place) => !place.listing?.hidden)} wallet={wallet} onList={() => show('list')} onHome={() => navigate('/app')} onFailed={() => setFlat(true)}>
               <MakeGame onSubmit={() => change('submit', '1')} />
             </ArcadeStreet>
           </Suspense>

@@ -1,0 +1,108 @@
+import { describe, expect, it, vi } from 'vitest';
+import * as THREE from 'three';
+import { gateFraming, homeGate } from '@/components/app/arcade/street/home-gate';
+import { ARCADE_GAMES } from '@/config/arcade-games';
+import type { ArcadePlace } from '@/components/app/arcade/arcade-places';
+import { scoreGames, holders } from '@/components/app/arcade/score-sources';
+import { pickedScore, panelWidth, panelHeight } from '@/components/app/arcade/street/marquee';
+
+vi.mock('@/lib/api/arcade-leaderboard', () => ({
+  fetchRunBoard: async () => [{ wallet: 'first', value: '81.8%' }, { wallet: 'second', value: '81.8%' }],
+  fetchChessLadder: async () => [{ wallet: 'rook', value: '1251', provisional: true }],
+}));
+vi.mock('@/lib/arena/arena-session', () => ({
+  fetchArenaBoard: async () => ({ top: [{ name: 'Sage', rank: 1, kills: 12, wins: 3 }] }),
+}));
+vi.mock('@/lib/api/dehub/games', () => {
+  const player = { username: 'ash', address: '0x1234abcd' };
+  return {
+    sillyState: async () => ({ leaderboard: [{ player, rank: 1, totalMined: 710 }] }),
+    streamWichState: async () => ({ leaderboard: [{ player, rank: 1, totalEarned: 509 }] }),
+    chestardState: async () => ({
+      leaderboard: [{ player, rank: 1, best: 410 }], daily: { leaderboard: [{ player, rank: 1, best: 270 }] },
+    }),
+    playCoinsOverview: async () => ({ leaderboard: [{ symbol: 'CAT', name: 'Cat', holders: 41 }] }),
+    playCoinState: async () => ({ leaderboard: [{ player, rank: 1, balance: 12 }] }),
+  };
+});
+
+const ids = ['street-slayer','kings-gambit','chestard','claude-of-duty','sillycoin','streamwich','playcoins'];
+const place = (id: string) => ({ id } as ArcadePlace);
+const games = scoreGames(ids.map(place));
+const read = (index: number) => games[index].read(new AbortController().signal);
+
+describe('The Home scoreboard', () => {
+  it.each([[360,800], [390,844], [844,390], [1440,900]])('keeps the board in frame at %i by %i', (width,height) => {
+    const aspect = width / height, tall = aspect <= .85, distance = tall ? 22 : 19;
+    const eye = new THREE.PerspectiveCamera(tall ? 66 : 54,aspect,.1,200);
+    eye.zoom = gateFraming(distance,aspect,eye.fov,tall ? 1 : 1.38).zoom;
+    eye.position.set(0,5.25,distance);
+    eye.lookAt(0,7.7,0);
+    eye.setViewOffset(width,height,0,height*(tall ? .065 : .01),width,height);
+    eye.updateMatrixWorld();
+    for (const x of [-10.35,10.35]) {
+      const top = new THREE.Vector3(x,15.44,.6).project(eye);
+      expect(Math.abs(top.x)).toBeLessThan(1);
+      expect(top.y).toBeLessThan(.84);
+      expect(new THREE.Vector3(x,0,0).project(eye).y).toBeGreaterThan(-1);
+    }
+  });
+
+  it('leaves the centre open and picks the sign independently of the masonry', () => {
+    const kept: { dispose: () => void }[] = [];
+    const keep = <T extends { dispose: () => void }>(item: T) => { kept.push(item); return item; };
+    const pen = {
+      canvas: { width: 768, height: 448 }, beginPath: vi.fn(), moveTo: vi.fn(), lineTo: vi.fn(), stroke: vi.fn(),
+      scale: vi.fn(), translate: vi.fn(), arc: vi.fn(), save: vi.fn(), restore: vi.fn(), fillRect: () => {},
+      createRadialGradient: () => ({ addColorStop: vi.fn() }), createLinearGradient: () => ({ addColorStop: vi.fn() }),
+    };
+    const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(pen as unknown as CanvasRenderingContext2D);
+    try {
+      const gate = homeGate(keep,4,true,vi.fn());
+      const root = new THREE.Group();
+      root.add(gate.group);
+      root.scale.setScalar(4);
+      root.updateMatrixWorld(true);
+      const hit = (x: number,y: number) => new THREE.Raycaster(new THREE.Vector3(x,y,18),new THREE.Vector3(0,0,-1))
+        .intersectObject(root,true)[0]?.object.userData.part;
+      expect(hit(0,5)).toBeUndefined();
+      expect(hit(0,10.3)).toBeUndefined();
+      expect(hit(6,5)).toBe('surround');
+      expect(hit(0,13)).toBe('scores');
+      gate.close();
+    } finally { context.mockRestore(); kept.forEach(item => item.dispose()); }
+  });
+
+  it('only includes open competitions on this street, in the same order on both clients', () => {
+    expect(scoreGames([...ids].reverse().map(place)).map(g => g.id)).toEqual(ids);
+    for (const game of ARCADE_GAMES.filter(g => g.leaderboard)) expect(ids).toContain(game.slug);
+    expect(scoreGames([place('hq'), place('square'), { ...place('chestard'), soon: true },
+      { ...place('sillycoin'), listing: { slug: 'sillycoin', hidden: true, editable: true } }])).toEqual([]);
+  });
+
+  it('keeps the game’s tie-break and provisional ratings intact', async () => {
+    expect((await read(0)).rows.map(r => [r.wallet, r.rank])).toEqual([['first', 1], ['second', 2]]);
+    expect((await read(1)).rows[0]).toMatchObject({ value: '1251', provisional: true });
+  });
+
+  it('keeps daily scores separate and uses the public figure for each game', async () => {
+    const chest = await read(2);
+    expect(chest.daily?.[0].value).toBe('270');
+    expect(chest.rows[0]).toMatchObject({ value: '410', name: 'ash' });
+    expect((await read(3)).rows[0].value).toBe('12');
+    expect((await read(4)).rows[0].value).toBe('710');
+    expect((await read(5)).rows[0].value).toBe('509');
+    expect((await read(6)).rows[0]).toEqual({ name: 'Cat', coin: 'CAT', rank: 1, value: '41' });
+    expect((await holders('CAT')).rows[0]).toMatchObject({ name: 'ash', value: '12' });
+  });
+
+  it('opens the painted game on both halves and the directory from the header and trim', () => {
+    const sign = { title: 'Leaderboards', rows: ids.map(id => ({ id, title: id, name: '', value: '', loading: true })) };
+    ids.slice(0,6).forEach((id,i) => {
+      expect(pickedScore(sign, i < 3 ? .25 : .75, 1 - (190 + i%3 * 80) / panelHeight)).toBe(id);
+    });
+    expect(pickedScore(sign, .5, .82)).toBe('');
+    expect(pickedScore(sign, 10/panelWidth, .4)).toBe('');
+    expect(pickedScore({ ...sign, rows: [] }, .25, .6)).toBe('');
+  });
+});

@@ -36,6 +36,12 @@ html:has([data-arcade-street]) :is([data-desktop-left-rail], [data-immersive-hea
 [dir='rtl'] [data-street-icon] svg { scale: -1 1; }
 [data-street-play] { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 22px; border-radius: 10px; background: #fff; color: #111114; font-size: 14px; font-weight: 600; transition: scale .12s; }
 [data-arcade-street][data-keep-dark] [data-street-play][type], [data-arcade-street][data-keep-dark] [data-street-play][type] * { color: #111114 !important; }
+@font-face {
+  font-family: 'Arcade score';
+  src: url('/fonts/PressStart2P-Regular.ttf') format('truetype');
+  font-display: swap;
+}
+
 [data-street-play] svg { width: 16px; height: 16px; }
 [data-arcade-street] button:active:not(:disabled) { scale: .97; }
 [data-arcade-street] button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

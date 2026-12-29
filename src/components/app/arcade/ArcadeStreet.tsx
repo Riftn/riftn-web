@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useReducedMotion } from 'framer-motion';
+import { Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Add from '@/components/ui/cut-icons/add';
 import Back from '@/components/ui/cut-icons/back';
@@ -26,6 +27,8 @@ import { carry } from './street/portal';
 import { openStreet, type Street, type Way } from './street/world';
 import './arcade-street.css';
 
+const ArcadeScores = lazy(() => import('./ArcadeScores'));
+
 /** The words over the town hall: how many are in there, and who is speaking. */
 function SquareLine({ line }: { line: string }) {
   const { t } = useTranslation();
@@ -36,6 +39,9 @@ function SquareLine({ line }: { line: string }) {
 
 interface ArcadeStreetProps {
   places: ArcadePlace[];
+  scorePlaces?: ArcadePlace[];
+  wallet?: string | null;
+  onPlayer?: (username: string) => void;
   /** 3D is not possible here after all. */
   onFailed: () => void;
   onList: () => void;
@@ -49,7 +55,7 @@ interface ArcadeStreetProps {
   children?: ReactNode;
 }
 
-export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome, onReady, open, children }: ArcadeStreetProps) {
+export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, onFailed, onList, onBack, onHome, onReady, open, children }: ArcadeStreetProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const calm = Boolean(useReducedMotion());
@@ -58,6 +64,9 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
   const host = useRef<HTMLDivElement>(null), street = useRef<Street | null>(null);
   const [ready, setReady] = useState(false);
   const [finding, setFinding] = useState(false);
+  const [scores, setScores] = useState<string | null>(null);
+  const [inSight, setInSight] = useState(false);
+  const scoreTitle = t('leaderboard.title');
   const [at, setAt] = useState<number | null>(null);
   const [focused, setFocused] = useState(false);
   const [moved, setMoved] = useState(false);
@@ -69,8 +78,8 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
   const nearby = useRef(-1);
   // Every visit starts at the entrance. Only a street built again under your feet, on a turned phone, puts you back where you stood.
   const stood = useRef('');
-  const latest = useRef({ places, onReady, onFailed });
-  latest.current = { places, onReady, onFailed };
+  const latest = useRef({ places, onReady, onFailed, scoreTitle });
+  latest.current = { places, onReady, onFailed, scoreTitle };
 
   const go = (place: ArcadePlace, href = place.href) => {
     if (place.soon) return;
@@ -99,6 +108,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
   useEffect(() => {
     let gone = false;
     setReady(false);
+    setInSight(false);
     const now = () => latest.current.places, began = performance.now();
     // Signs are painted, so their letters have to be here first.
     void soon(Promise.all(['600 40px Manrope', '700 40px Manrope', '400 40px Manrope'].map((face) => document.fonts?.load(face))), 1500).then(() => {
@@ -113,6 +123,9 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
             if (index !== null) stood.current = settled ? now()[index]?.id ?? '' : '';
           },
           moved: () => setMoved(true),
+          scoreTitle: latest.current.scoreTitle,
+          scores: setScores,
+          reading: setInSight,
           enter: (index, picture) => { if (picture) act.current.arrive(picture, index === HOME); if (index === HOME) act.current.onHome(); else act.current.go(now()[index]); },
           maker: (index) => act.current.visit(now()[index]),
           ready: (took) => { setReady(true); latest.current.onReady?.({ fonts_ms: Math.round(lettered - began), build_ms: Math.round(built - lettered), ...took }); },
@@ -259,6 +272,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
           ) : (
             <button type="button" data-street-play onClick={() => street.current ? street.current.enter(HOME) : onHome()}><Home aria-hidden /><span>{t('nav.home')}</span></button>
           )}
+          {shown === HOME && <button type="button" data-street-icon aria-label={scoreTitle} onClick={() => setScores('')}><Trophy aria-hidden /></button>}
           {more.length > 0 && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild><button type="button" data-street-icon aria-label={t('arcade.moreWays', 'More ways to play')}><More /></button></DropdownMenuTrigger>
@@ -269,7 +283,14 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
           )}
         </div>}
       </footer>
-      <FindOnStreet places={places} open={finding} onOpen={setFinding} onList={onList} onPick={(found) => street.current?.walkTo(places.indexOf(found))} />
+      <FindOnStreet places={places} open={finding} onOpen={setFinding} onList={onList} onScores={() => {
+        street.current?.walkTo(HOME);
+        setScores('');
+      }} onPick={(found) => street.current?.walkTo(places.indexOf(found))} />
+      {(inSight || scores !== null) && <Suspense fallback={null}>
+        <ArcadeScores places={scorePlaces ?? places} selected={scores} select={setScores} wallet={wallet} person={onPlayer}
+          inSight={inSight} paint={sign => street.current?.scores(sign)} />
+      </Suspense>}
     </section>,
     document.body,
   );

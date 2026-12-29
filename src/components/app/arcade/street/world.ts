@@ -12,6 +12,8 @@ import { heavens } from './sky';
 import { entranceLift, nightStart, skyWidth } from './moonlight';
 import { laid, wetLight, wetStones, type Lamp } from './wet';
 import { cabinets } from './cabinet';
+import { gateFraming, homeGate } from './home-gate';
+import type { Marquee } from './marquee';
 
 /** One building on the street. */
 export interface StreetPlace {
@@ -43,6 +45,9 @@ export interface StreetEvents {
   /** Gone in, with the game's picture as it fills the screen. */
   enter: (index: number, picture?: HTMLCanvasElement) => void;
   maker: (index: number) => void;
+  scoreTitle: string;
+  scores: (game: string) => void;
+  reading: (visible: boolean) => void;
   /** With how long its last steps took. */
   ready: (took: Record<string, number>) => void;
   failed: () => void;
@@ -64,6 +69,7 @@ export interface Street {
   outside: () => void;
   /** New names, faces or badges for the same buildings. */
   repaint: (places: readonly StreetPlace[]) => void;
+  scores: (sign: Marquee) => void;
   close: () => void;
 }
 
@@ -307,24 +313,32 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const buildings = places.map(raise);
   const mouth = { stand: new THREE.Vector3(0, narrow ? 4.2 : 4.4, narrow ? 24 : 37), look: new THREE.Vector3(0, narrow ? 6 : 8.4, -20) };
   const HOME_Z = mouth.stand.z + (narrow ? 21 : 18);
+  const marquee = homeGate(keep, BIG, narrow || lightMode, () => { dirty = true; });
+  marquee.update({ title: tell.scoreTitle, rows: [] });
   const home = (() => {
     const poster = homeward(narrow ? 640 : 1024), map = texture(poster);
     void picture('/brand/riftn-wordmark-white.svg').then((mark) => {
       if (!mark || closed) return;
-      const wide = poster.width * (narrow ? 0.21 : 0.28), tall = wide * mark.height / mark.width;
+      const wide = poster.width * .375, tall = wide * mark.height / mark.width;
       poster.getContext('2d')!.drawImage(mark, (poster.width - wide) / 2, (poster.height - tall) / 2, wide, tall);
       map.needsUpdate = dirty = true;
     });
     const portal = gates.raise(map, 1, true), group = new THREE.Group();
     portal.tint(145, 197, 255);
     group.add(portal.group);
-    group.traverse((part) => { if (part instanceof THREE.Mesh) Object.assign(part.userData, { index: HOME, part: 'door' }); });
+    // The light around the doorway overlaps the sign. Only the arched film takes you Home.
+    group.traverse(part => {
+      if (part instanceof THREE.Mesh && part.geometry instanceof THREE.ShapeGeometry) {
+        Object.assign(part.userData, { index: HOME, part: 'door' });
+      }
+    });
+    group.add(marquee.group);
     group.scale.setScalar(BIG);
     group.rotation.y = Math.PI;
     group.position.z = HOME_Z;
     street.add(group);
     group.updateMatrixWorld();
-    return { group, portal, poster, map, colour: portal.colour, stand: new THREE.Vector3(0, 5.25, mouth.stand.z - 1), look: new THREE.Vector3(0, 6, HOME_Z), door: new THREE.Vector3(0, 5.4, HOME_Z) };
+    return { group, portal, poster, map, colour: portal.colour, stand: new THREE.Vector3(0, 5.25, mouth.stand.z - 1), look: new THREE.Vector3(0, 7.7, HOME_Z), door: new THREE.Vector3(0, 5.4, HOME_Z) };
   })();
   /** What there is to walk into: a game, or the way home. */
   const gate = (index: number) => index === HOME ? home : buildings[index];
@@ -338,7 +352,9 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       : group.matrixWorld.clone().multiply(new THREE.Matrix4().makeTranslation(way * (WALL / 2 + PLANTER.width / 2 + 0.35), 0, -1.1));
     return [{ matrix, flip: way > 0, post: row > 0 }];
   });
-  for (const way of [-1, 1]) beds.push({ matrix: new THREE.Matrix4().makeRotationY(Math.PI).setPosition(way * 8.4, 0, HOME_Z - 1), flip: way < 0, post: false });
+  for (const way of [-1, 1]) for (const x of [8.4, 12.14, 15.88]) {
+    beds.push({ matrix: new THREE.Matrix4().makeRotationY(Math.PI).setPosition(way * x, 0, HOME_Z - 1), flip: way < 0, post: false });
+  }
   const green = planters(keep, beds, narrow || lightMode);
   street.add(green.group);
   const behind = backdrop(renderer, keep, narrow || lightMode, { sideAt, front: HOME_Z + 14, end: (square >= 0 ? buildings[square].group.position.z : -(rows - 1) * GAP - 46) - (narrow ? 22 : 28), gap: GAP });
@@ -370,6 +386,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     ? [-4.02, -3.22, -2.08, 0, 2.08, 3.22, 4.02].map((x) => ({ at: building.group.localToWorld(new THREE.Vector3(x, -1, 4.3)), colour: new THREE.Color(0xff8f2e).multiplyScalar(Math.abs(x) > 3 ? 1.5 : 1.15), bright: true }))
     : [{ at: building.door, colour: building.light.color }]);
   for (const x of [-3, 0, 3]) shines.push({ at: new THREE.Vector3(x, 0, HOME_Z), colour: home.colour.clone().multiplyScalar(0.6) });
+  for (const x of [-8.4, 8.4]) shines.push({ at: new THREE.Vector3(x, 0, HOME_Z - 1.18), colour: new THREE.Color(0xff9a32), bright: true });
   if (!narrow) for (const at of green.lamps) shines.push({ at, colour: new THREE.Color(0xff9a3c).multiplyScalar(0.42) });
   const paved = keep(wetStones());
   paved.anisotropy = sharp;
@@ -639,8 +656,15 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     const framing = (i: number) => i < 0 ? LENS : i === square || !buildings[i] ? 1 :
       Math.min(1, (buildings[i].stand.distanceTo(buildings[i].look) - 1.65) *
         Math.tan(camera.fov * Math.PI / 360) * camera.aspect / (WALL / 2 + .48));
-    let zoom = own ? camera.zoom + (LENS - camera.zoom) * 0.08 : THREE.MathUtils.lerp(framing(from), framing(from + 1), part);
-    if (own && Math.abs(LENS - zoom) < 0.002) zoom = LENS;
+    // Only broaden the view while looking back at the entrance. Leave room for both touch pads.
+    const distance = HOME_Z - eye.z;
+    const facingHome = smooth(.58, .98, (aim.z - eye.z) / Math.max(.01, aim.distanceTo(eye))) *
+      smooth(6, 15, distance) * smooth(42, 29, distance);
+    const { halfHeight, zoom: fitGate } = gateFraming(distance, camera.aspect, camera.fov, LENS);
+    const walkingLens = facingHome > 0 ? LENS : camera.zoom + (LENS - camera.zoom) * 0.08;
+    let zoom = own ? walkingLens : THREE.MathUtils.lerp(framing(from), framing(from + 1), part);
+    if (own && Math.abs(LENS - zoom) < .002) zoom = LENS;
+    zoom = THREE.MathUtils.lerp(zoom, fitGate, facingHome);
     zoom = THREE.MathUtils.lerp(zoom, LENS, long);
     if (into) {
       const t = smooth(0, 1, (now - into.since) / REACH), door = gate(into.index).door;
@@ -663,7 +687,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     // Ease back to the original framing for walking, reading a cabinet and entering a portal.
     const view = camera.view;
     const reveal = smooth(16, 0, camera.position.distanceTo(mouth.stand));
-    const offset = (view?.fullHeight ?? 0) * (inset - headroom * reveal);
+    const center = own ? Math.min(.19, (7.7 - eye.y) / (2 * halfHeight)) : 0;
+    const offset = (view?.fullHeight ?? 0) * THREE.MathUtils.lerp(inset - headroom * reveal, (narrow ? .065 : .01) - center, facingHome);
     if (camera.zoom !== zoom || (view && view.offsetY !== offset)) {
       if (view) view.offsetY = offset;
       camera.zoom = zoom;
@@ -699,11 +724,15 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const sphere = new THREE.Sphere(), sight = new THREE.Frustum(), seen = new THREE.Matrix4();
   const portalsInView = [...buildings, home];
   let focused = false, homeVisible = false;
+  const panelBounds = new THREE.Box3().setFromObject(marquee.panel);
+  let reading = false;
   let lit = -1, before = 0, loop = 0, slow = 0, frames = 0, drawn = 0, tired = still, alive = true, drying = 0;
   /** Portals stir as somebody comes near. Says whether one is in sight, so an empty view can rest. */
   const stir = (now: number, dt: number) => {
     gates.time.value = now / 1000 % 3600;
     sight.setFromProjectionMatrix(seen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    const seesPanel = !into && camera.position.z > HOME_Z - 48 && sight.intersectsBox(panelBounds);
+    if (seesPanel !== reading) { reading = seesPanel; tell.reading(reading); }
     let any = false;
     portalsInView.forEach(({ door, portal }, i) => {
       const index = i === buildings.length ? HOME : i;
@@ -826,13 +855,14 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   };
 
   const ray = new THREE.Raycaster(), point = new THREE.Vector2();
-  const under = (event: PointerEvent, homeOnly = false): { index: number; part: string; spot?: THREE.Vector3 } | null => {
+  const under = (event: PointerEvent, homeOnly = false): { index: number; part: string; spot?: THREE.Vector3; game?: string } | null => {
     const box = canvas.getBoundingClientRect();
     point.set((event.clientX - box.left) / box.width * 2 - 1, 1 - (event.clientY - box.top) / box.height * 2);
     ray.setFromCamera(point, camera);
     // Reflections and pools of light belong to the ground.
     for (const hit of ray.intersectObjects(homeOnly ? home.group.children : street.children, true)) {
       const { index, part } = hit.object.userData as { index?: number; part?: string };
+      if (hit.object === marquee.panel && hit.uv) return { index: HOME, part: 'scores', game: marquee.pick(hit.uv) };
       if (index !== undefined && part) return { index, part };
     }
     const spot = ray.intersectObject(floor, false)[0]?.point;
@@ -905,6 +935,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     if (hit?.spot) { stroll(hit.spot, event); return; }
     trip.forgetTap();
     if (!hit) return;
+    if (hit.part === 'scores') { halt(); held.clear(); stick.set(0,0); tell.scores(hit.game ?? ''); return; }
+    if (hit.part === 'surround') { guided(HOME); return; }
     if (glide && hit.index === goal) return;
     if (glide || hit.index !== told || (own && hit.part !== 'door')) guided(hit.index);
     else if (hit.part === 'maker') tell.maker(hit.index);
@@ -952,6 +984,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
 
   return {
     walkTo, step, enter,
+    scores: marquee.update,
     hold: (way, down) => {
       if (!down) { held.delete(way); return; }
       held.add(way);
@@ -976,6 +1009,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     },
     close: () => {
       closed = true;
+      marquee.close();
       cancelAnimationFrame(hoverFrame);
       cancelAnimationFrame(loop);
       watch.disconnect();
