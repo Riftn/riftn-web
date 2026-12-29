@@ -1,10 +1,9 @@
-import { useTranslation as _useCopy } from 'react-i18next';
 /**
  * "Repost & share" — the sheet behind the repost tile of the phone post page.
  *
  * One button now does what the share sheet, the repost button and the
  * quotes / reposts tabs used to: two big tiles (Repost or Undo repost, and
- * Quote), a "Share to" row (copy link, X, Telegram, WhatsApp, the system
+ * Quote), a row of targets (copy link, X, Telegram, the system
  * share sheet), then two rows that open the existing quotes list and the
  * reposters list. Those rows read the same queries the comments section's
  * lists use (`post-quotes`, `post-reposters`), so opening the list after the
@@ -13,13 +12,12 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import Link2 from "@/components/ui/cut-icons/link";
 import Camera from "@/components/ui/cut-icons/camera";
-import MoreHorizontal from "@/components/ui/cut-icons/more";
+import Share2 from "@/components/ui/cut-icons/postshare";
 import Quote from "@/components/ui/cut-icons/quote";
 
 import ChevronRight from "@/components/ui/cut-icons/next";
 import Repeat2 from "@/components/ui/cut-icons/repost";
 import Send from "@/components/ui/cut-icons/send";
-import MessageCircle from "@/components/ui/cut-icons/messages";
 
 import { useTranslation } from 'react-i18next';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
@@ -100,7 +98,6 @@ export function RepostShareSheet({
   onViewQuotes,
   onViewReposts,
 }: RepostShareSheetProps) {
-  const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const enabled = open && !!tokenId && /^\d+$/.test(tokenId);
 
@@ -141,10 +138,6 @@ export function RepostShareSheet({
   };
   const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
   const nativeShare = async () => {
-    if (!canNativeShare) {
-      onCopyLink();
-      return;
-    }
     try {
       await navigator.share({ title: shareTitle, url: shareUrl });
       trackShare('native', { kind: 'post' });
@@ -160,12 +153,13 @@ export function RepostShareSheet({
     ...(onScreenshot ? [{ key: 'screenshot', label: t('postShot.short', 'Screenshot'), icon: <Camera className="h-[18px] w-[18px]" />, onClick: onScreenshot }] : []),
     { key: 'x', label: 'X', icon: <XGlyph />, onClick: () => openExternal(`https://x.com/intent/post?url=${encoded}&text=${text}`, 'x') },
     { key: 'telegram', label: 'Telegram', icon: <Send className="h-[18px] w-[18px]" />, onClick: () => openExternal(`https://t.me/share/url?url=${encoded}&text=${text}`, 'telegram') },
-    { key: 'whatsapp', label: _copy("copy.6a40edf1fc87", { defaultValue: "WhatsApp" }), icon: <MessageCircle className="h-[18px] w-[18px]" />, onClick: () => openExternal(`https://wa.me/?text=${text}${text ? '%20' : ''}${encoded}`, 'whatsapp') },
+    ...(canNativeShare
+      ? [{ key: 'native', label: t('postStage.shareTo', 'Share to'), icon: <Share2 className="h-[18px] w-[18px]" />, onClick: nativeShare }]
+      : []),
     // An embed is a public page, so a followers-only or direct post has none.
     ...(canRepost && tokenId && /^\d+$/.test(tokenId)
       ? [{ key: 'embed', label: t('postOptions.embed'), icon: <Code className="h-[18px] w-[18px]" />, onClick: () => { copyPostEmbedCode(tokenId, t); onOpenChange(false); } }]
       : []),
-    { key: 'more', label: t('postStage.more', 'More'), icon: <MoreHorizontal className="h-[18px] w-[18px]" />, onClick: () => { void nativeShare(); } },
   ];
 
   return (
@@ -217,10 +211,7 @@ export function RepostShareSheet({
           </button>
         </div>
 
-        <p data-stage-muted className="mb-2 mt-4 text-xs font-bold">
-          {t('postStage.shareTo', 'Share to')}
-        </p>
-        <div className="grid grid-cols-5 gap-1">
+        <div className="mt-4 grid grid-cols-5 gap-1">
           {targets.map((tg) => (
             <button
               key={tg.key}
