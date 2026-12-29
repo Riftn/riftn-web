@@ -33,6 +33,8 @@ import { cn } from '@/lib/utils';
 import { BadgedName } from '@/components/app/BadgedName';
 import { StageRecordingPlayer } from '@/components/app/stages/StageRecordingPlayer';
 import type { AudioSpace } from '@/types/audio-spaces.types';
+import { usePostLooks } from '@/components/app/looks/post-looks';
+import { StageLook } from '@/components/app/looks/PostLook';
 
 import { formatCount } from '@/lib/format-count';
 import { PersonName } from '@/components/app/person/PersonName';
@@ -48,6 +50,7 @@ export function StageLinkEmbed({ stageId, stageShortId, fallback = null }: Stage
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const looks = usePostLooks();
 
   const { data: stage, isLoading } = useQuery({
     queryKey: ['stage-by-id', stageId ?? `short:${stageShortId}`],
@@ -82,6 +85,20 @@ export function StageLinkEmbed({ stageId, stageShortId, fallback = null }: Stage
   const avatar =
     buildAvatarUrl(stage.host_wallet_address || '', stage.host_avatar) ||
     buildAvatarCdnFallbackUrl(stage.host_wallet_address || '');
+
+  if (looks) {
+    return (
+      <div data-post-look className="space-y-2" data-no-navigate onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="block w-full text-left"
+          onClick={() => navigate(stage.short_id != null ? `/stages/${stage.short_id}` : `/stage/${stage.id}`)}>
+          <StageLook stage={stage} action={isLive ? <span className="look-go" data-keep-white data-keep-dark>{t('stages.join')}</span> : undefined} />
+        </button>
+        {isEnded && stage.recording_url && (
+          <StageRecordingPlayer spaceId={stage.id} recordingUrl={stage.recording_url} title={stage.title} startedAt={stage.started_at} endedAt={stage.ended_at} />
+        )}
+      </div>
+    );
+  }
 
   const hasCover = !!stage.cover_image_url;
 

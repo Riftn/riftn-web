@@ -706,11 +706,6 @@
               return sent ? sent.then(function (d) { return d || ask(); }) : ask();
             }
             var feedPath = "feed?page=1&limit=10&sortBy=createdAt&sortOrder=desc&status=all";
-            // Immersive's Home is videos only (videoHome in HomeFeed.tsx).
-            if (document.documentElement.dataset.theme === "immersive" && localStorage.getItem("dhb_kids_mode") !== "1") {
-              window.__DEHUB_FEED_TYPE__ = "video";
-              feedPath += "&postType=video";
-            }
             function askFeed() {
               var feedAbort = new AbortController();
               var feedTimer = setTimeout(function () { feedAbort.abort(); }, 6000);
@@ -736,8 +731,7 @@
               : fetchFirstFeed();
             // The boosted post stands on top of these, so the first cards wait
             // for this answer too (src/boot/first-posts.ts).
-            if (document.documentElement.dataset.homeIntro === "off" && document.documentElement.dataset.theme !== "scroller" &&
-                !(window.__DEHUB_FEED_TYPE__ && window.matchMedia("(min-width: 640px)").matches)) {
+            if (document.documentElement.dataset.homeIntro === "off" && document.documentElement.dataset.theme !== "scroller") {
               window.__DEHUB_SLOTS__ = first("superpowers/slots", function () {
                 return fetch("https://api.dehub.io/api/superpowers/slots", { headers: h })
                   .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); });

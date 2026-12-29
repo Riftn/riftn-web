@@ -11,7 +11,7 @@
  * words, so every post type reads in one list.
  */
 
-import { memo, type MouseEvent as ReactMouseEvent } from 'react';
+import { memo, useMemo, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react';
 import { LiveDot } from '@/components/app/live/LiveDot';
 import { initialOf } from '@/lib/person-name';
 import { Link, useNavigate } from 'react-router-dom';
@@ -34,6 +34,12 @@ import { useImmersiveDesktop } from '@/lib/feed-view-mode';
 import { isHoldGated, isSubscriberGated } from '@/lib/content-gate';
 import { KeywordFilterGate } from '../cards/KeywordFilterGate';
 import { useMatureGate } from '../cards/MatureContentGate';
+import { GridCardFace } from '@/components/app/profile/GridCardTile';
+import { ArticleLook, LiveChatLines, PhotosLook, SongLook, TallLook, WordsLook } from '@/components/app/looks/PostLook';
+import { PostLooksContext, type PostLooks } from '@/components/app/looks/post-looks';
+import { articleReadMinutes } from '@/lib/article-tile';
+import { textCardOf, wordsWithoutLinks } from '@/lib/grid-card';
+import { usePoll } from '@/hooks/use-polls';
 import './feed-view.css';
 
 export type FeedListEntry =
@@ -147,6 +153,44 @@ function faceOf(entry: FeedListEntry, fallbackTitle: string): Face {
   };
 }
 
+/**
+ * How this post fills its tile in Immersive, and whether the tile already says
+ * the post's words (then they are not repeated under it). Null = its picture.
+ */
+function useTileLook(entry: FeedListEntry, face: Face, on: boolean, eager: boolean): { look: ReactNode; said: boolean; title?: string } | null {
+  const post = on && entry.type === 'post' ? entry.data : null;
+  const card = post && !post.articleBody ? textCardOf(post) : null;
+  const tokenId = Number(String(face.id).replace(/^[a-z]+-/, '')) || 0;
+  const mayPoll = !!post && !card && !post.articleBody && tokenId > 0;
+  const { data: poll } = usePoll(mayPoll ? tokenId : 0, mayPoll);
+  if (!on) return null;
+  if (entry.type === 'image') {
+    const photos = entry.data.imageUrls ?? [];
+    return photos.length > 1 ? { look: <PhotosLook images={photos} eager={eager} />, said: false } : null;
+  }
+  if (entry.type === 'video') {
+    const video = entry.data;
+    if (video.isAudio) return { look: <SongLook id={face.id} title={face.title} cover={face.cover || face.avatar} />, said: true };
+    if ((video.isShort || (video.storedAspect ?? 1) < 1) && !face.live) return { look: <TallLook cover={face.cover} eager={eager} />, said: false };
+    return null;
+  }
+  if (!post) return null;
+  if (post.articleBody) {
+    return { look: <ArticleLook title={face.title} cover={post.articleImageUrl} minutes={articleReadMinutes(post.articleBody)} eager={eager} />, said: true };
+  }
+  const own = post.content || post.title || '';
+  const words = plainText(card ? wordsWithoutLinks(own) : own);
+  const shown = card ?? (poll ? { kind: 'poll' as const } : null);
+  const plain = <WordsLook words={words || face.title} />;
+  if (!shown) return { look: plain, said: true };
+  return {
+    look: <GridCardFace card={shown} tokenId={tokenId} quotedPost={post.quotedPost} words={words} fallback={plain} />,
+    // A link's or an event's own words are not on its picture.
+    title: words,
+    said: !words || shown.kind === 'poll' || shown.kind === 'quote' || shown.kind === 'sharedPost',
+  };
+}
+
 interface ListProps { entry: FeedListEntry; eager?: boolean }
 
 export const FeedListCard = memo(function FeedListCard(props: ListProps) {
@@ -183,6 +227,9 @@ function ListCard({ entry, eager = false, immersive, mature }: ListProps & { imm
     face.title = face.poster;
   }
   const avatar = face.avatar || undefined;
+  const tile = useTileLook(entry, face, !!immersive && !mature && !data.spoilerText?.trim() && !locked, eager);
+  const looks = useMemo<PostLooks | null>(() => (immersive ? { avatar } : null), [immersive, avatar]);
+  const streamId = immersive && face.live && entry.type === 'video' ? entry.data.liveStreamId : undefined;
 
   const open = () => {
     warmPostData(face.id);
@@ -201,7 +248,7 @@ function ListCard({ entry, eager = false, immersive, mature }: ListProps & { imm
   };
 
   const meta = [
-    immersive ? null : face.channel,
+    immersive ? face.handle && `@${face.handle}` : face.channel,
     face.views > 0 ? t('feedView.views', '{{views}} views', { views: formatCount(face.views) }) : null,
     face.age,
   ].filter(Boolean).join(' · ');
@@ -216,7 +263,9 @@ function ListCard({ entry, eager = false, immersive, mature }: ListProps & { imm
         onFocus={warmPostPage}
         aria-label={face.title}
       >
-        {face.cover ? (
+        {tile ? (
+          <PostLooksContext.Provider value={looks}>{tile.look}</PostLooksContext.Provider>
+        ) : face.cover ? (
           <img
             src={coverUrl(face.cover)}
             alt=""
@@ -229,13 +278,14 @@ function ListCard({ entry, eager = false, immersive, mature }: ListProps & { imm
         ) : (
           <span className="fvl-img fvl-img--empty" />
         )}
+        {streamId && !locked && !mature && <><span className="look-fade" /><LiveChatLines streamId={streamId} lines={2} /></>}
         <span data-on-media className="fvl-chips">
           {face.locked && <span className="fvl-chip"><Lock className="fvl-chip-icon" strokeWidth={2.2} /></span>}
           {face.live ? (
             <span className="fvl-chip fvl-chip--live"><LiveDot className="size-[0.5em]" />{t('feedView.live', 'LIVE')}</span>
-          ) : face.audio ? (
-            <span className="fvl-chip"><Music className="fvl-chip-icon" />{face.duration}</span>
-          ) : face.photos ? (
+          ) : face.audio && (!tile || face.duration) ? (
+            <span className="fvl-chip">{!tile && <Music className="fvl-chip-icon" />}{face.duration}</span>
+          ) : face.photos && !tile ? (
             <span className="fvl-chip"><ImagesIcon className="fvl-chip-icon" />{formatCount(face.photos)}</span>
           ) : face.duration ? (
             <span className="fvl-chip">{face.duration}</span>
@@ -251,7 +301,7 @@ function ListCard({ entry, eager = false, immersive, mature }: ListProps & { imm
         </button>
         {immersive ? (
           <div className="fvl-words">
-            <Link to={face.href} state={{ fromFeed: true, ...(face.live && { liveRoom: true }) }} onClick={() => warmPostData(face.id)} className="fvl-title">{face.title}</Link>
+            {!tile?.said && <Link to={face.href} state={{ fromFeed: true, ...(face.live && { liveRoom: true }) }} onClick={() => warmPostData(face.id)} className="fvl-title">{tile?.title || face.title}</Link>}
             <span className="fvl-byline">
               {face.handle
                 ? <Link className="fvl-channel" to={profilePath(face.handle)}>{face.channel}</Link>

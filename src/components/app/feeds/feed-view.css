@@ -104,6 +104,10 @@ html[data-theme='hazy'] [data-feed-list-card] { --fvl-poster: rgba(255, 255, 255
   border-radius: 20%;
   cursor: pointer;
 }
+/* People look the same everywhere: a rounded square, the name in ink, the handle quiet. */
+html[data-theme='immersive'] .fvl-avatar > * { border-radius: 28% !important; }
+html[data-theme='immersive'] .fvl-avatar { border-radius: 28%; }
+html[data-theme='immersive'] .fvl-byline .fvl-channel { color: var(--fvl-ink); font-weight: 600; }
 .fvl-words {
   display: flex;
   flex: 1 1 auto;

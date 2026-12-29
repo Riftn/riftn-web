@@ -6,11 +6,14 @@ import { Globe, Link2 } from 'lucide-react';
 
 import { getLinkPreviewFavicon, type LinkPreviewData } from '@/lib/api/link-preview';
 import { PredictionDetails } from './PredictionDetails';
+import { usePostLooks } from '@/components/app/looks/post-looks';
+import { LinkLook } from '@/components/app/looks/PostLook';
 
 /** Shared media and fallback layouts for outside links in posts and chats. */
 export function LinkPreviewContent({ preview, chat = false, composer = false }: { preview: LinkPreviewData; chat?: boolean; composer?: boolean }) {
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const [failedFavicon, setFailedFavicon] = useState<string | null>(null);
+  const looks = usePostLooks();
   const showImage = !!preview.image && preview.image !== failedImage;
   const favicon = getLinkPreviewFavicon(preview.url);
   // The tile stands there before its icon does, and without one: growing or
@@ -19,6 +22,10 @@ export function LinkPreviewContent({ preview, chat = false, composer = false }: 
   let domain = preview.url;
   try { domain = new URL(preview.url).hostname.replace(/^www\./, ''); } catch { /* retain the link label */ }
   const hasTitle = !!preview.title && preview.title !== domain;
+
+  if (looks && showImage && !chat && !composer && !preview.prediction) {
+    return <LinkLook image={outsideImage(preview.image!)!} host={domain} title={looks.own || !hasTitle ? undefined : preview.title} onError={() => setFailedImage(preview.image)} />;
+  }
 
   return <div className={composer && showImage ? 'flex' : undefined} data-link-preview-layout={showImage ? 'image' : sourceTile ? 'source-tile' : 'compact'}>
     {showImage && <div data-link-preview-media className={composer ? 'relative w-32 h-24 shrink-0 bg-white/5 overflow-hidden' : 'relative w-full aspect-[1.91/1] bg-white/5 overflow-hidden'}>

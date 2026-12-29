@@ -631,14 +631,20 @@ function drawFirst(w: BootWindow): void {
   if (/"home":"(?:list|grid)"/.test(store.getItem('feed-view-mode') || '')) return;
 
   const known = readFirstPosts(viewer);
-  const videosOnly = look.theme === 'immersive';
-  const saved = known && hasFreshRows(known) && !!known.videosOnly === videosOnly ? known : null;
+  const saved = known && hasFreshRows(known) && !known.videosOnly ? known : null;
   const hidden: string[] = JSON.parse(store.getItem('dehub-deleted-posts') || '[]').concat(known?.hidden || []);
   // Without a record, only a signed-out visitor on the normal feed is sure to
   // see exactly these posts.
   const usual = known || (!viewer && !store.getItem('dehub:feedToggles') && !sessionStorage.getItem('feed-filter-states'));
 
-  const ofHome = (rows: FeedRow[]) => (videosOnly ? rows.filter(row => row.postType === 'video') : rows);
+  // Immersive gives the other kinds of post a look of their own that this page
+  // can't draw: only the videos above the first of those stand here.
+  const ofHome = (rows: FeedRow[], boosted: FeedRow | null) => {
+    if (look.theme !== 'immersive') return rows;
+    if (boosted && boosted.postType !== 'video') return [];
+    const other = rows.findIndex(row => row.postType !== 'video');
+    return other < 0 ? rows : rows.slice(0, other);
+  };
   let shown = '';
   const grey = slots.slice();
   const draw = (cards: FirstPostCard[]) => {
@@ -682,7 +688,7 @@ function drawFirst(w: BootWindow): void {
   const stylesNext = holdStyles(w);
   const older: Home | null = saved ? { rows: saved.rows, boosted: null } : usual ? lastHome(w) : null;
   const showOlder = () => {
-    if (!shown && older) draw(firstPostCards(ofHome(older.rows), hidden, older.boosted, CARDS, w.__firstLinks || w.__lastAnswers?.links));
+    if (!shown && older) draw(firstPostCards(ofHome(older.rows, older.boosted), hidden, older.boosted, CARDS, w.__firstLinks || w.__lastAnswers?.links));
     if (shown) return;
     queue.release();
     stylesNext();
@@ -693,7 +699,7 @@ function drawFirst(w: BootWindow): void {
   const wait = older ? setTimeout(showOlder, FRESH_WAIT_MS) : undefined;
   const show = (rows: FeedRow[], boosted: FeedRow | null) => {
     clearTimeout(wait);
-    draw(firstPostCards(ofHome(rows), hidden, boosted, CARDS, w.__firstLinks));
+    draw(firstPostCards(ofHome(rows, boosted), hidden, look.theme === 'immersive' && boosted?.postType !== 'video' ? null : boosted, CARDS, w.__firstLinks));
     // The newest post is one that can't be drawn here: the code must not wait for it.
     if (!shown) {
       queue.release();

@@ -51,7 +51,7 @@ import type { DeHubNFT } from '@/lib/api/dehub/types';
 import { fetchLinkPreview, getLinkPreviewFavicon, peekLinkPreview, type LinkPreviewData } from '@/lib/api/link-preview';
 import { xPostParts } from '@/lib/x-preview';
 import { outsideImage } from '@/lib/outside-image';
-import { buildAvatarUrl, cdnImage, deviceWidth, storageImage } from '@/lib/media-url';
+import { buildAvatarUrl, cdnImage, deviceWidth, extractAvatarPath, storageImage } from '@/lib/media-url';
 import { useMatureCover } from '@/components/app/cards/MatureTileCover';
 import { resolveQuotedPostMedia } from '@/components/app/cards/QuotedPostEmbed';
 import { FormatMark } from './FormatMark';
@@ -68,6 +68,8 @@ import {
   useSpotifyItem,
 } from '@/components/app/cards/SpotifyCard';
 import type { AudioSpace } from '@/types/audio-spaces.types';
+import { CoverLook, EventLook, LinkLook, PollLook, SharedLook, SongLook, StageLook, WordsLook } from '@/components/app/looks/PostLook';
+import { usePostLooks } from '@/components/app/looks/post-looks';
 
 type IconT = ComponentType<{ className?: string }>;
 
@@ -114,6 +116,8 @@ interface FaceProps {
 
 /** The common face: picture on top, name and one line under it. */
 function CoverFace({ kind, live, cover, title, sub, chip }: { kind: GridCardKind; live?: boolean; cover: ReactNode; title: string; sub?: string; chip?: ReactNode }) {
+  const looks = usePostLooks();
+  if (looks) return <><CoverLook cover={cover} title={title} sub={sub} />{chip}</>;
   return (
     <span className={`pmg-mini pmg-mini--${kind}`}>
       <span className="pmg-mini-cover">{cover}</span>
@@ -128,6 +132,7 @@ function CoverFace({ kind, live, cover, title, sub, chip }: { kind: GridCardKind
 
 function StageFace({ stageId, shortId, chip, fallback }: FaceProps & { stageId?: string; shortId?: string }) {
   const { t } = useTranslation();
+  const looks = usePostLooks();
   // Same key and query as StageLinkEmbed, so the feed card and this tile share one read.
   const { data: stage } = useQuery({
     queryKey: ['stage-by-id', stageId ?? `short:${shortId}`],
@@ -141,6 +146,7 @@ function StageFace({ stageId, shortId, chip, fallback }: FaceProps & { stageId?:
     },
   });
   if (!stage) return <>{fallback}</>;
+  if (looks) return <><StageLook stage={stage} />{chip}</>;
   const live = stage.status === 'live';
   const ended = stage.status === 'ended';
   const startsAt = stage.scheduled_at ? new Date(stage.scheduled_at) : null;
@@ -165,6 +171,7 @@ function StageFace({ stageId, shortId, chip, fallback }: FaceProps & { stageId?:
 
 function EventFace({ eventNumber, chip, fallback }: FaceProps & { eventNumber: string }) {
   const num = parseInt(eventNumber, 10);
+  const looks = usePostLooks();
   // Same key and query as EventLinkEmbed.
   const { data: event } = useQuery({
     queryKey: ['event-by-number', num],
@@ -177,6 +184,16 @@ function EventFace({ eventNumber, chip, fallback }: FaceProps & { eventNumber: s
   });
   if (!event) return <>{fallback}</>;
   const start = new Date(event.starts_at);
+  if (looks) {
+    return (
+      <>
+        <EventLook event={event} cover={event.cover_image_url
+          ? <img src={cdnImage(event.cover_image_url, { width: deviceWidth(480) })} alt="" loading="lazy" decoding="async" />
+          : <GeneratedEventCover event={event} variant="day" />} />
+        {chip}
+      </>
+    );
+  }
   return (
     <CoverFace
       kind="event"
@@ -192,9 +209,11 @@ function EventFace({ eventNumber, chip, fallback }: FaceProps & { eventNumber: s
 
 function PollFace({ tokenId, words, chip, fallback }: FaceProps & { tokenId: number }) {
   const { t } = useTranslation();
+  const looks = usePostLooks();
   const { data: poll } = usePoll(tokenId);
   if (!poll) return <>{fallback}</>;
   const total = poll.totalVotes || poll.options.reduce((n, o) => n + (o.voteCount || 0), 0);
+  if (looks) return <><PollLook question={poll.question || words} votes={total} />{chip}</>;
   return (
     <span className="pmg-mini pmg-mini--poll">
       <span className="pmg-mini-poll">
@@ -220,9 +239,21 @@ function PollFace({ tokenId, words, chip, fallback }: FaceProps & { tokenId: num
 function PostInPost({ kind, post, words, chip }: { kind: GridCardKind; post: DeHubNFT; words: string; chip?: ReactNode }) {
   const { thumbnailUrl, gated, rating } = resolveQuotedPostMedia(post);
   const covered = useMatureCover()(rating);
+  const looks = usePostLooks();
   const picture = gated || covered ? undefined : thumbnailUrl;
   const name = post.minterDisplayName || post.mintername || post.minterUsername || '';
   const text = (post.name || post.description || '').replace(/\s+/g, ' ').trim();
+  if (looks) {
+    const user = post.minterUser;
+    return (
+      <>
+        <SharedLook words={words} image={picture} text={gated || covered ? '' : text}
+          name={user?.displayName || name || user?.username || ''}
+          avatar={buildAvatarUrl(post.minter || user?.address || '', extractAvatarPath(user) || extractAvatarPath(post))} />
+        {chip}
+      </>
+    );
+  }
   return (
     <span className={`pmg-mini pmg-mini--${kind}`}>
       <span className="pmg-mini-quote">
@@ -251,7 +282,7 @@ function SharedPostFace({ tokenId, words, chip, fallback }: FaceProps & { tokenI
   return <PostInPost kind="sharedPost" post={post} words={words} chip={chip} />;
 }
 
-function LinkFace({ url, chip, fallback }: FaceProps & { url: string }) {
+function LinkFace({ url, words, chip, fallback }: FaceProps & { url: string }) {
   const { data: preview } = useQuery({
     queryKey: ['grid-link-preview', url],
     queryFn: () => fetchLinkPreview(url),
@@ -260,7 +291,7 @@ function LinkFace({ url, chip, fallback }: FaceProps & { url: string }) {
     retry: false,
   });
   if (!preview?.title) return <>{fallback}</>;
-  return <LinkFaceBody key={preview.image ?? ''} url={url} preview={preview} chip={chip} />;
+  return <LinkFaceBody key={preview.image ?? ''} url={url} preview={preview} words={words} chip={chip} />;
 }
 
 const XLogo = ({ className }: { className?: string }) => (
@@ -274,12 +305,23 @@ const XLogo = ({ className }: { className?: string }) => (
  * over a dark fade. With no picture (every X post, or one that fails to load)
  * the words take the tile instead.
  */
-function LinkFaceBody({ url, preview, chip }: { url: string; preview: LinkPreviewData; chip?: ReactNode }) {
+function LinkFaceBody({ url, preview, words, chip }: { url: string; preview: LinkPreviewData; words: string; chip?: ReactNode }) {
+  const looks = usePostLooks();
   const [noPicture, setNoPicture] = useState(false);
   const [noIcon, setNoIcon] = useState(false);
   const image = noPicture ? undefined : outsideImage(preview.image);
   const xPost = xPostParts(preview);
   const icon = getLinkPreviewFavicon(url);
+  if (looks) {
+    return (
+      <>
+        {image
+          ? <LinkLook image={image} host={linkHost(url)} title={words ? undefined : preview.title} onError={() => setNoPicture(true)} />
+          : <WordsLook words={words || (xPost ? xPost.text : preview.title)} />}
+        {chip}
+      </>
+    );
+  }
   return (
     <span className="pmg-mini pmg-link" data-picture={image ? '' : undefined} data-chip={chip ? '' : undefined} data-on-media={image ? '' : undefined}>
       {image && (
@@ -344,25 +386,30 @@ function SpotifyFaceBody({ preview, link, chip }: { preview: LinkPreviewData; li
   const { isCurrent, isPlaying, isLoading, play } = useSpotifyControls(item);
   const ref = useRef<HTMLSpanElement>(null);
   useSpotifyOnScreen(ref, link.uri);
+  const looks = usePostLooks();
   const image = outsideImage(preview.image);
   const label = isPlaying ? t('spotify.pause', { defaultValue: 'Pause' }) : t('spotify.play', { defaultValue: 'Play' });
+  const playKey = (
+    <span
+      role="button"
+      tabIndex={0}
+      aria-label={`${label}: ${item.title}`}
+      data-keep-round
+      className="pmg-spotify-play"
+      onClick={play}
+      onPointerDown={(e) => e.stopPropagation()}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') play(e); }}
+    >
+      {isLoading ? <SpotifySpinner /> : isPlaying ? <PauseGlyph /> : <PlayGlyph />}
+    </span>
+  );
+  if (looks) return <span ref={ref} className="contents"><SongLook id={link.uri} title={item.title} cover={image} play={playKey} />{chip}</span>;
   return (
     <span ref={ref} data-on-media className="pmg-mini pmg-spotify" data-playing={isPlaying || undefined} data-spotify-tile>
       {image ? <span className="pmg-audio-blur" style={{ backgroundImage: `url(${image})` }} /> : <span className="pmg-audio-blur pmg-audio-blur--empty" />}
       <span className="pmg-audio-cover">
         {image ? <img src={image} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" /> : <SpotifyLogo />}
-        <span
-          role="button"
-          tabIndex={0}
-          aria-label={`${label}: ${item.title}`}
-          data-keep-round
-          className="pmg-spotify-play"
-          onClick={play}
-          onPointerDown={(e) => e.stopPropagation()}
-          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') play(e); }}
-        >
-          {isLoading ? <SpotifySpinner /> : isPlaying ? <PauseGlyph /> : <PlayGlyph />}
-        </span>
+        {playKey}
       </span>
       <span className="pmg-spotify-text">
         <span className="pmg-spotify-title">{isCurrent && <SpotifyEq playing={isPlaying} />}<b>{item.title}</b></span>

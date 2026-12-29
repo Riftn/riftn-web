@@ -25,7 +25,7 @@ export function ArticleFeedCover({ title, children, body, coverUrl, onOpen }: Ar
   const minutes = articleReadingMinutes(body);
   const label = t('articles.cardLabel', { count: minutes, defaultValue: 'Article · {{count}} min read' });
   return (
-    <div data-article className="space-y-3">
+    <div data-article={coverUrl ? 'cover' : ''} className="space-y-3">
       <button
         type="button"
         onClick={(e) => { e.stopPropagation(); onOpen(); }}

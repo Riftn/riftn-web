@@ -32,7 +32,7 @@ function seedRandom(str: string) {
 }
 
 /** Generate a smooth envelope for bar heights */
-function generateBars(seed: string, count: number): number[] {
+export function generateBars(seed: string, count: number): number[] {
   const rand = seedRandom(seed);
   const bars: number[] = [];
   for (let i = 0; i < count; i++) {

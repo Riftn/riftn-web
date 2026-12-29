@@ -118,6 +118,8 @@ import { viewerShareUrl, postSharePath } from '@/lib/share-url';
 import { KeywordFilterGate } from './KeywordFilterGate';
 import { noteProfileFeedOpen, useProfileFeedContext } from '@/lib/profile-feed-origin';
 import { GateSheetLoading } from './GateSheetLoading';
+import { useAppTheme } from '@/contexts/ThemeContext';
+import { PostLooksContext } from '@/components/app/looks/post-looks';
 
 /**
  * Lazy, and only mounted while open.
@@ -358,6 +360,18 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
   // contract address.
   const { refs: assetRefs, displayText: displayBody } = useAssetRefsInText(bodyWithoutLinks, undefined, post.hideAssetCards);
 
+  // Immersive: words, polls and cards take their own full-width looks.
+  const immersive = useAppTheme().theme === 'immersive';
+  const hasOwnWords = !!displayBody?.trim();
+  const looks = useMemo(() => (immersive ? { card: true, own: hasOwnWords } : null), [immersive, hasOwnWords]);
+  const onlyWords = immersive && !post.articleBody && !post.title && dehubLinks.length === 0 && assetRefs.length === 0
+    && !(post.isQuotePost && post.quotedPost) && !/https?:\/\//.test(displayBody ?? '');
+  const wordCount = displayBody?.trim().length ?? 0;
+  const [asked, setAsked] = useState('');
+  const onPollState = useCallback((_: boolean, question?: string) => setAsked(question?.trim() ?? ''), []);
+  // The poll's own question is the big line; the same words above it would say it twice.
+  const wordsAsked = immersive && !!asked && asked === (post.content ?? '').trim();
+
   const preparePost = useCallback(() => {
     if (accessKey) openArticleTranslation(post.id, account, accessKey, isTranslated && !isPostPage);
     cacheTextPostForNavigation(queryClient, post);
@@ -491,6 +505,10 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
     },
   });
   const onPostContextMenu = usePostMenuContext(buildMenuTarget);
+
+  const pollCard = !isLocked && !isSubGated && parseInt(post.id, 10) > 0
+    ? <PollCard tokenId={parseInt(post.id, 10)} postTranslated={isTranslated} glow={immersive ? post.author.avatarSeed : undefined} onPollState={immersive ? onPollState : undefined} />
+    : null;
 
   return (
     <div
@@ -750,7 +768,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
             tap and cast a like, and a triple-click to select a paragraph cast a
             love. Radix portals the phone comments drawer but React events still
             bubble through it, so the drawer was in range too. */}
-        <div className="space-y-2" {...tapGestures}>
+        <div className="space-y-2" data-big-words={!onlyWords || asked ? undefined : wordCount <= 40 ? 'xl' : wordCount <= 110 ? 'l' : wordCount <= 220 ? 'm' : undefined} {...tapGestures}>
         <TapReactionBurst postId={post.id} />
         {/* A text post's body is its content, so the warning covers the text
             and its embeds. Metadata and the action bar stay below it, so the
@@ -863,7 +881,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
             and `bodyWithoutLinks` is already its output. Left on, TranslatableText
             ran a second translation of the same body — and once the first one
             landed, a third of the translated text. */}
-        {displayBody?.trim() ? (
+        {displayBody?.trim() && !wordsAsked ? (
           !stage && !threadSlot ? (
             <FeedCaptionExpander lines={6} textKey={displayBody}>
               <TranslatableText publicContent text={displayBody} className="text-white/90 text-[15.25px] leading-[22.5px]" as="p" auto={false} flagged={post.communityAlertPending} />
@@ -890,14 +908,14 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
         {post.isQuotePost && post.quoteRevoked && <RemovedQuoteNotice className="mt-2" />}
 
         {/* Riftn entity cards — post, profile, community, invite, store, item, event */}
-        <DehubLinkEmbeds links={dehubLinks} />
+        <PostLooksContext.Provider value={looks}><DehubLinkEmbeds links={dehubLinks} /></PostLooksContext.Provider>
 
         {/* Market cards — a contract address somebody pasted, or a $TICKER */}
         <AssetRefCards refs={assetRefs} />
 
         {/* OG previews for outside links. Skipped when an entity card is already
             showing: two stacked cards for one line of text is noise. */}
-        {post.content && dehubLinks.length === 0 && <FeedLinkPreviews text={post.content} hidden={post.hiddenLinkPreviews} />}
+        {post.content && dehubLinks.length === 0 && <PostLooksContext.Provider value={looks}><FeedLinkPreviews text={post.content} hidden={post.hiddenLinkPreviews} /></PostLooksContext.Provider>}
         </>
         )}
         </div>
@@ -907,6 +925,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
           <LazyPostFile tokenId={post.id} file={post.postFile} isOwnPost={isOwnPost} />
         )}
 
+        {immersive && pollCard}
         {/* Metadata: timestamp and views */}
         <PostMetadata
           className="!mt-3"
@@ -926,7 +945,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
           }}
         />
 
-        {!isLocked && !isSubGated && parseInt(post.id, 10) > 0 && <PollCard tokenId={parseInt(post.id, 10)} postTranslated={isTranslated} />}
+        {!immersive && pollCard}
         {!isLocked && !isSubGated && post.hasQuiz && parseInt(post.id, 10) > 0 && <LazyQuizCard tokenId={parseInt(post.id, 10)} />}
 
         {/* The creator's Shop board — affiliate links, opened in place. */}

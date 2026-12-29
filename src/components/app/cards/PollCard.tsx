@@ -10,6 +10,7 @@ import X from "@/components/ui/cut-icons/close";
 import { cn } from '@/lib/utils';
 import { usePoll, useVoteOnPoll, useRemovePollVote, useClosePoll } from '@/hooks/use-polls';
 import { useAuth } from '@/contexts/AuthContext';
+import '@/components/app/looks/immersive-post.css';
 import { usePollTranslation } from './usePollTranslation';
 
 interface PollCardProps {
@@ -23,8 +24,10 @@ interface PollCardProps {
    * full-width vote button per answer that fills with its share once results show.
    */
   variant?: 'card' | 'shorts';
+  /** The author's picture: Immersive shows the question over its glow. */
+  glow?: string;
   /** Told once the probe knows whether the post has a poll. */
-  onPollState?: (hasPoll: boolean) => void;
+  onPollState?: (hasPoll: boolean, question?: string) => void;
 }
 
 export function PollCard(props: PollCardProps) {
@@ -33,7 +36,7 @@ export function PollCard(props: PollCardProps) {
   return <ViewerPollCard key={`${viewer}:${props.tokenId}`} {...props} viewer={viewer} />;
 }
 
-function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer, variant = 'card', onPollState }: PollCardProps & { viewer: string }) {
+function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer, variant = 'card', glow, onPollState }: PollCardProps & { viewer: string }) {
   const { t: _copy, i18n } = _useCopy();
   // Defer the poll probe until the card nears the viewport — the feed API has
   // no "has poll" flag, so without this every card fires a request on mount.
@@ -69,8 +72,8 @@ function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer,
   const [selectedIndexes, setSelectedIndexes] = useState<number[]>([]);
   const hasPoll = !isLoading && nearViewport ? !!poll : null;
   useEffect(() => {
-    if (hasPoll !== null) onPollState?.(hasPoll);
-  }, [hasPoll, onPollState]);
+    if (hasPoll !== null) onPollState?.(hasPoll, poll?.question);
+  }, [hasPoll, poll?.question, onPollState]);
   const shorts = variant === 'shorts';
   // Zero-height sentinel keeps the IntersectionObserver anchored while the
   // probe is deferred or the post simply has no poll. `absolute` takes it out
@@ -129,10 +132,11 @@ function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer,
   const endedByTime = !!poll.expiresAt && new Date(poll.expiresAt).getTime() <= Date.now();
 
   return (
-    <div data-poll-card data-poll-variant={variant} className={shorts ? 'space-y-2.5' : 'rounded-xl bg-white/5 border border-white/10 p-4 space-y-3 mt-2'} data-no-navigate onClick={e => e.stopPropagation()}>
+    <div data-poll-card data-poll-variant={variant} className={shorts ? 'space-y-2.5' : 'rounded-xl bg-white/5 border border-white/10 p-4 space-y-3 mt-2'} data-poll-big={(!shorts && !!glow) || undefined} data-poll-open={!showResults || undefined} data-no-navigate onClick={e => e.stopPropagation()}>
+      {!shorts && glow && <span data-poll-glow aria-hidden><img src={glow} alt="" loading="lazy" decoding="async" /></span>}
       {shorts && <p className="text-xs font-bold opacity-60">{_copy('shorts.pollKicker', { defaultValue: 'Poll' })}</p>}
-      <div className={cn('flex items-start justify-between gap-2', shorts && 'pb-1.5')}>
-        <p className={shorts ? 'text-[26px] font-extrabold leading-[1.18] tracking-[-0.02em] [text-wrap:balance]' : 'text-white font-medium text-sm leading-snug'}>
+      <div data-poll-head className={cn('flex items-start justify-between gap-2', shorts && 'pb-1.5')}>
+        <p data-poll-question className={shorts ? 'text-[26px] font-extrabold leading-[1.18] tracking-[-0.02em] [text-wrap:balance]' : 'text-white font-medium text-sm leading-snug'}>
           {translatedPoll?.question ?? poll.question}
           {/* Phones: the footer already says "Ended 1 day ago", so the title
               does not say it twice. Kept when the poll was closed early. */}
@@ -147,7 +151,7 @@ function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer,
         )}
       </div>
 
-      <div className={shorts ? 'space-y-2.5' : 'space-y-2'}>
+      <div data-poll-options className={shorts ? 'space-y-2.5' : 'space-y-2'}>
         {poll.options.map(option => {
           const pct = getBarWidth(option.index);
           const isVoted = votedIndexes.includes(option.index);
@@ -218,7 +222,7 @@ function ViewerPollCard({ tokenId, autoTranslate = true, postTranslated, viewer,
         </button>
       )}
 
-      <div className={cn('flex items-center justify-between', shorts ? 'pt-1 text-[13px] text-white/65' : 'text-xs text-zinc-500')}>
+      <div data-poll-foot className={cn('flex items-center justify-between', shorts ? 'pt-1 text-[13px] text-white/65' : 'text-xs text-zinc-500')}>
         <span>{_copy("copy.8ce57030b104", { defaultValue: "{{count}} votes", count: totalVotes })}</span>
         <div className="flex items-center gap-3">
           {expiresLabel && (
