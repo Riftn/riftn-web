@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
+import { streetFrame } from '@/components/app/arcade/street/frame';
 import { chooseMotion, wantsMotion } from '@/components/app/arcade/arcade-view';
 import { lightsDone, lightStreet, powerUp, uncoverStreet } from '@/components/app/arcade/street-lights';
 import { entranceLift, moonPosition, nightStart, skyWidth } from '@/components/app/arcade/street/moonlight';
@@ -16,6 +17,35 @@ it('moves on a computer and rests on a phone, until somebody says otherwise', ()
   expect(wantsMotion()).toBe(false);
   chooseMotion(true);
   expect(wantsMotion()).toBe(true);
+});
+
+it('waits for the first draw without blocking or stacking frames on a busy GPU', () => {
+  const sync = {};
+  const gl = {
+    SYNC_GPU_COMMANDS_COMPLETE: 1, TIMEOUT_EXPIRED: 2,
+    fenceSync: vi.fn(() => sync),
+    clientWaitSync: vi.fn().mockReturnValueOnce(2).mockReturnValueOnce(3),
+    deleteSync: vi.fn(),
+  };
+  const frame = streetFrame(gl as unknown as WebGL2RenderingContext);
+  expect(frame.painted()).toBe(true);
+  frame.sent();
+  expect(frame.painted()).toBe(false);
+  expect(gl.clientWaitSync).toHaveBeenCalledWith(sync, 0, 0);
+  frame.sent();
+  expect(gl.fenceSync).toHaveBeenCalledTimes(1);
+  expect(frame.painted()).toBe(true);
+  expect(gl.deleteSync).toHaveBeenCalledWith(sync);
+  frame.sent();
+  frame.clear();
+  expect(gl.deleteSync).toHaveBeenCalledTimes(2);
+  expect(frame.painted()).toBe(true);
+});
+
+it('can present the street if the browser supplies no fence', () => {
+  const frame = streetFrame({ fenceSync: () => null } as unknown as WebGL2RenderingContext);
+  frame.sent();
+  expect(frame.painted()).toBe(true);
 });
 
 it('lights both rows and every strand before the whole hall glows', () => {
