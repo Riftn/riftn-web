@@ -2,6 +2,8 @@ const { mkdirSync, appendFileSync } = require('node:fs');
 const assert = require('node:assert/strict');
 const { PNG } = require('pngjs');
 const engine = process.argv[2];
+const width = Number(process.argv[3]);
+assert.ok(width === 1280 || width === 390);
 const url = 'https://riftn.com/arcade';
 const out = 'arcade-preview';
 mkdirSync(out, { recursive: true });
@@ -22,29 +24,67 @@ function changed(a, b) {
 
 async function check(browser, width, height) {
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 600, locale: 'en-US', reducedMotion: 'no-preference' });
-  const save = name => page.screenshot({ path: out + '/' + width + '-' + name + '.png', timeout: 10000 });
+  const save = name => page.screenshot({ path: out + '/' + width + '-' + name + '.png', timeout: 45000 });
   const play = page.locator('[data-street-play]');
   const ready = page.locator('[data-street-world][data-ready][data-revealed] canvas');
-  const start = Date.now();
+  page.on('console', message => {
+    if (message.text().startsWith('Arcade timing ')) log(message.text());
+  });
+  page.on('pageerror', error => log('Page error: ' + error.name));
+  // Measure the live page independently of the test browser's screenshot queue.
+  await page.addInitScript(() => {
+    if (window !== window.top) return;
+    const times = {};
+    function note(phase) {
+      if (phase in times) return;
+      times[phase] = Math.round(performance.now());
+      console.info('Arcade timing ' + phase + ' ' + times[phase] + ' ms');
+    }
+    document.addEventListener('webglcontextlost', e => {
+      if (e.target.closest?.('[data-street-world]')) note('lost');
+    }, true);
+    const observer = new MutationObserver(() => {
+      const world = document.querySelector('[data-street-world]');
+      if (document.querySelector('[data-street-lights]')) note('loader');
+      if (document.querySelector('[data-game-card]') && !world) note('list');
+      if (!world?.querySelector('canvas')) return;
+      note('canvas');
+      if (world.hasAttribute('data-ready')) note('ready');
+      if (world.hasAttribute('data-revealed')) note('revealed');
+      if (times.ready && times.revealed && !document.querySelector('[data-street-lights]')) {
+        note('clear');
+        observer.disconnect();
+      }
+    });
+    observer.observe(document, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-ready', 'data-revealed'] });
+    window.arcadeCheckTimes = times;
+  });
   try {
+    log(engine + ' ' + width + '×' + height);
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
-    const gpu = await page.evaluate(() => {
-      const gl = document.createElement('canvas').getContext('webgl2');
+    // Keep measuring late loads so their motion checks can still run.
+    await ready.or(page.locator('[data-game-card]').first()).first().waitFor({ timeout: 120000 });
+    assert.ok(await ready.isVisible(), 'Fell back to list');
+    await page.waitForSelector('[data-street-lights]', { state: 'detached', timeout: 45000 });
+    const timings = await page.evaluate(() => window.arcadeCheckTimes);
+    assert.ok(timings.clear && !timings.list && !timings.lost, 'Street did not stay visible');
+    const visible = Math.max(timings.ready, timings.revealed);
+    if (visible > 65000 || timings.clear - visible > 10000) {
+      log('Failed loading time budget ' + JSON.stringify(timings));
+      process.exitCode = 1;
+    }
+    const gpu = await ready.evaluate(canvas => {
+      const gl = canvas.getContext('webgl2');
       if (!gl) return 'WebGL 2 unavailable';
       const ext = gl.getExtension('WEBGL_debug_renderer_info');
-      const name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'WebGL 2';
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
-      return name;
+      return (ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : 'WebGL 2') + ' ' + canvas.width + '×' + canvas.height;
     });
-    log(engine + ' ' + width + '×' + height + ' — ' + gpu);
-    await ready.or(page.locator('[data-game-card]').first()).first().waitFor({ timeout: 65000 });
-    assert.ok(await ready.isVisible(), 'Fell back to list');
-    await page.waitForSelector('[data-street-lights]', { state: 'detached', timeout: 10000 });
-    log('Ready in ' + (Date.now() - start) + ' ms');
+    log('Street renderer ' + gpu);
+    log('Ready in ' + timings.clear + ' ms');
     assert.equal(await play.count(), 0, 'Actions visible at entrance');
     await save('street');
     await page.keyboard.press('PageUp');
-    await play.waitFor({ timeout: 45000 });
+    await play.waitFor({ timeout: 120000 });
     assert.match(await play.innerText(), /home/i);
     await save('home');
     const clip = { x: width / 2 - 60, y: height / 2 - 58, width: 120, height: 116 };
@@ -52,16 +92,17 @@ async function check(browser, width, height) {
       const deltas = [];
       let prev;
       for (let i = 0; i < 4; i++) {
+        let captured = false;
         const sweep = async () => {
-          for (let step = 0; step < 16; step++) {
-            const t = (i % 2 ? step : 15 - step) / 15;
+          for (let step = 0; !captured || step < 16; step++) {
+            const t = Math.abs((step % 30) - 15) / 15;
             await page.mouse.move(width * (.28 + .44 * t), height * .45);
             await page.waitForTimeout(32);
           }
         };
         const moving = pointer ? sweep() : Promise.resolve();
         await page.waitForTimeout(320);
-        const [shot] = await Promise.all([page.screenshot({ clip, path: out + '/' + width + '-' + label + i + '.png', timeout: 10000 }), moving]);
+        const [shot] = await Promise.all([page.screenshot({ clip, path: out + '/' + width + '-' + label + i + '.png', timeout: 45000 }).finally(() => { captured = true; }), moving]);
         const data = PNG.sync.read(shot).data;
         if (prev) deltas.push(changed(prev, data));
         prev = data;
@@ -103,8 +144,7 @@ async function check(browser, width, height) {
   try {
     const info = await fetch('https://riftn.com/version.json').then(r => r.json());
     log('Production revision ' + info.revision);
-    await check(browser, 1280, 800);
-    await check(browser, 390, 844);
+    await check(browser, width, width === 1280 ? 800 : 844);
     assert.equal((await fetch('https://riftn.com/version.json').then(r => r.json())).revision, info.revision);
   } finally { await browser.close(); }
 })().catch(error => { console.error(error); process.exitCode = 1; });

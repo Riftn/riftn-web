@@ -18,7 +18,7 @@ env:
 jobs:
   arcade-preview:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/arcade/production-browsers'
-    name: Arcade production / ${{ matrix.engine }}
+    name: Arcade production / ${{ matrix.engine }} / ${{ matrix.width }}
     permissions:
       contents: read
     runs-on: ubuntu-24.04
@@ -27,6 +27,7 @@ jobs:
       fail-fast: false
       matrix:
         engine: [chromium, firefox, webkit]
+        width: [1280, 390]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,11 +40,11 @@ jobs:
         run: |
           npm install --prefix "$RUNNER_TEMP/arcade" --no-audit --no-fund --no-package-lock --ignore-scripts playwright@1.56.1 pngjs@7.0.0
           "$RUNNER_TEMP/arcade/node_modules/.bin/playwright" install --with-deps ${{ matrix.engine }}
-          NODE_PATH="$RUNNER_TEMP/arcade/node_modules" xvfb-run -a node tools/arcade-preview/production.cjs ${{ matrix.engine }}
+            NODE_PATH="$RUNNER_TEMP/arcade/node_modules" xvfb-run -a node tools/arcade-preview/production.cjs ${{ matrix.engine }} ${{ matrix.width }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: arcade-${{ matrix.engine }}
+          name: arcade-${{ matrix.engine }}-${{ matrix.width }}
           path: arcade-preview/
           retention-days: 1
           if-no-files-found: warn
