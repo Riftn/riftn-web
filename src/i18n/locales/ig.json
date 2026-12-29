@@ -75,7 +75,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "Dezie vidiyo"
+    "preview": {
+      "title": "Ịhụchalụ",
+      "phone": "Ekwentị"
+    },
+    "editVideo": "Dezie vidiyo",
+    "postOptions": "Nhọrọ ntinye"
   },
   "collected": {
     "removeShown": "Wepụ {{name}} na obere akpa gị",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "turnOn": "Gbanwuo",
+    "stackTop": "Otu nzọụkwụ ọzọ",
+    "stackAccent": "Tinye koodu ngwa gị.",
     "wrongCode": "Koodu ahụ adabaghị. Gbalịa nke kacha ọhụrụ n'ime ngwa gị.",
     "signingInAs": "Na-abanye dị ka",
     "signIn": "Banye",
@@ -287,7 +294,26 @@
     "tab": "Ederede"
   },
   "comic": {
-    "showAll": "Gosi ibe {{count}} niile"
+    "editor": {
+      "count": "{{count}} nke {{limit}} ihu",
+      "cover": "Kpuchie",
+      "caption": "Nkọwa maka peeji a",
+      "alt": "Alt text: ihe peeji ahụ na-egosi"
+    },
+    "showAll": "Gosi ibe {{count}} niile",
+    "converted": "Ọ na-egosi ugbu a dị ka komik",
+    "unconverted": "Ọ na-egosi ugbu a dị ka karọsel",
+    "convertFailed": "Enweghị ike ịgbanwe nhazi ahụ",
+    "toCarousel": "Gosi ya dị ka karọsel",
+    "toComic": "Mee ya ka ọ bụrụ komik",
+    "title": "Kọmik",
+    "cards": "Laghachi na kaadị",
+    "open": "Mepee komik, ibe {{page}} n'ime {{total}}",
+    "page": "Ibe {{page}}",
+    "alt": "Ederede alt",
+    "pages": "Peeji",
+    "goto": "Ibe {{page}}",
+    "tab": "Kọmik"
   },
   "comicBorder": {
     "title": "Ọnụ ọnụ",
@@ -660,6 +686,7 @@
   },
   "contentWarning": {
     "label": "Ịdọ aka ná ntị maka ọdịnaya",
+    "view": "Lelee post",
     "placeholder": "Dee ịdọ aka ná ntị gị ebe a",
     "add": "Tinye ịdọ aka ná ntị maka ọdịnaya",
     "remove": "Wepụ ịdọ aka ná ntị maka ọdịnaya",
@@ -1574,6 +1601,12 @@
   },
   "common": {
     "play": "Kpọọ",
+    "more": "Ọzọ",
+    "expand": "Gbasaa",
+    "seeAll": "Hụ ha niile",
+    "pause": "Kwụsị",
+    "optional": "Nhọrọ",
+    "saving": "Na-echekwa…",
     "copy": "Detuo",
     "confirm": "Gosi",
     "mute": "N 'ọnụ",
@@ -1703,6 +1736,7 @@
   },
   "filters": {
     "sort": "Hazie",
+    "audio": "Ụda",
     "category": "Ụdị",
     "searchCategories": "Chọọ ụdị...",
     "noMatches": "Ọ dịghị nke dakọtara",
@@ -2072,6 +2106,7 @@
   },
   "notifications": {
     "title": "Ọkwa",
+    "drawerClose": "Mechie ọkwa",
     "markAllRead": "Mee ka niile ka a gụrụ",
     "groupNew": "Ọhụrụ",
     "groupToday": "Taa",
@@ -2418,6 +2453,7 @@
   },
   "auth": {
     "accountDeleted": "Ehichapụla akaụntụ a. Ị nwere ike idebanye aha ọzọ dị ka akaụntụ ọhụrụ.",
+    "signIn": "Nbanye",
     "accountDeletedHours_one": "Ehichapụla akaụntụ a. Ị nwere ike idebanye aha ọzọ jiri otu email ma ọ bụ ekwentị n'ihe dị ka {{count}} awa.",
     "accountDeletedHours_other": "Ehichapụla akaụntụ a. Ị nwere ike idebanye aha ọzọ jiri otu email ma ọ bụ ekwentị n'ihe dị ka awa {{count}}.",
     "accountDeletedDays_one": "Ehichapụla akaụntụ a. Ị nwere ike idebanye aha ọzọ jiri otu email ma ọ bụ ekwentị n'ihe dị ka ụbọchị {{count}}.",
@@ -2437,6 +2473,7 @@
       "noOne": "Ahụghị onye ọ bụla"
     },
     "reply": "Zaghachi",
+    "searchInChat": "Chọọ na mkparịta ụka",
     "react": "Mee Mmeghachi",
     "edit": "Dezie",
     "forward": "Zigaa",
@@ -2482,6 +2519,11 @@
   },
   "music": {
     "listeningCount_one": "{{count}} na-ege ntị",
+    "searchStages": "Ọnụ ụlọ olu",
+    "searchUpcoming": "Na-abịa",
+    "searchRadioStations": "Ọdụ redio",
+    "searchRadio": "Redịo",
+    "searchMusic": "Egwu",
     "listeningCount_other": "{{count}} na-ege ntị",
     "all": "Niile",
     "tracks": "Egwu",
@@ -2555,6 +2597,13 @@
       "members_other": "{{value}} ndị otu"
     },
     "unavailable": "Profaịlụ adịghị",
+    "articleShort": "Edemede",
+    "follow": "Soro",
+    "articleMinRead": "{{count}} min agụ",
+    "articleViews": "Nlele {{views}}",
+    "sortBy": "Hazie site na",
+    "pinnedShort": "Akwụdoro",
+    "repostedShort": "ndepụta ọzọ",
     "viewGrid": "Ngosi grid",
     "viewList": "Ngosi ndesịta",
     "viewMode": "Ngosi",
@@ -2602,6 +2651,10 @@
     },
     "tabs": {
       "playlists": "Ndepụta egwu",
+      "videos": "Vidio",
+      "live": "Na ndụ",
+      "images": "Inyogo",
+      "posts": "Zipu",
       "dislikes": "Enweghị mmasị",
       "likes": "Ịhụnanya",
       "articles": "Edemede"
@@ -2770,6 +2823,11 @@
       "saved": "Echekwara profaịlụ."
     },
     "tasks": {
+      "pacing": {
+        "label": "Mgbe ime ihe",
+        "now": "Ozugbo",
+        "hours": "N 'elu {{count}} awa"
+      },
       "privateTitle": "Ndị nnọchi anya nọ na nlele nzuzo",
       "privateBody": "Njirimara a dị ugbu a maka @maldoteth.",
       "title": "Nye onye nnọchi anya ọrụ",
@@ -3240,6 +3298,12 @@
   },
   "governance": {
     "addMedia": "Tinye inyogo ma ọ bụ vidiyo",
+    "optionPlaceholder": "Azịza {{n}}",
+    "winner": "Onye mmeri",
+    "optionWinner": "Onye meriri: {{option}}",
+    "optionNoWinner": "Enweghị onye meriri n'ụzọ doro anya",
+    "optionTapToUndo": "Pịa azịza gị ọzọ ka ị weghachi votu gị",
+    "optionPickOne": "Họrọ otu azịza",
     "badgeHoldersOnly": "Baajị njide naanị",
     "draftSavedRetry": "Ederede gị ka echekwara — pịa Nyefee iji nwaa ọzọ.",
     "freeForBadgeHolders": "Free n 'ihi na baajị njide. Draft gị na-echekwa ka ị pịnyere.",
@@ -3825,7 +3889,56 @@
     "pendingSubmitted": "{{amount}} tokenịị ezigola. A ka na-enyocha nkwenye. Ezigola ya ọzọ."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Jikọọ token site n'isi otu (dezie, wee Ticker) ma ịzụta ọ bụla ga-apụta na nkata a.",
+      "unsupported": "${{symbol}} dị na chain ma ọ bụ ụdị pool bọọt ịzụta anaghị ele anya ugbu a. Ndị a na-akwado: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism na Avalanche (pool ụdị Uniswap v2/v3).",
+      "enabled": "Biputa ọkwa ịzụta",
+      "minUsd": "Ịzụta kacha nta a ga-ebiputa"
+    },
+    "automod": {
+      "saved": "Echekwara",
+      "noAccess": "Naanị onye nwe ya na ndị nchịkwa nwere ike ịgbanwe ntọala ndị a.",
+      "bannedWords": "Okwu a machibidoro iwu",
+      "saveWords": "Chekwaa okwu",
+      "blockLinks": "Gbochie njikọ",
+      "repeats": "Gbochie ugboro ugboro",
+      "flood": "Mgbochi ide mmiri",
+      "floodMax": "Ozi nke {{count}}",
+      "bannedWord": "Ozi ahụ nwere okwu otu a anaghị ekwe.",
+      "links": "A naghị ekwe njikọ n'otu a.",
+      "repeat": "Ị ka zitere nke ahụ. Nwaa ikwu ihe ọhụrụ.",
+      "floodError": "Ị na-eziga ngwa ngwa. Chere {{value1}}s wee nwaa ọzọ.",
+      "reserved": "Ụdị ozi ahụ nwere ike isi naanị n'aka bọọt otu ahụ.",
+      "saveFailed": "Enweghị ike ịchekwa. Nwaa ọzọ."
+    },
+    "entry": {
+      "chip": "{{amount}} isonye",
+      "failed": "Anyị enwebeghị ike ịkwado ịkwụ ụgwọ gị. Ọ bụrụ na token esila n'akpa ego gị pụọ, pịa Sonye ọzọ n'otu nkeji."
+    },
+    "holderGate": {
+      "chip": "Naanị ndị jidere · {{amount}}+",
+      "topHolders": "Ndị jidere kacha elu",
+      "tab": "Ndị nwe ya",
+      "cleared": "Onye ọ bụla nwere ike isonye ọzọ",
+      "saved": "Echekwala iwu ndị jidere",
+      "title": "Naanị ndị jidere",
+      "chain": "Agbụ",
+      "which": "Akara",
+      "dehubTokens": "Token Riftn",
+      "otherToken": "Token ọzọ",
+      "token": "Nkwekọrịta token",
+      "reading": "Na-agụ token…",
+      "badAddress": "Nke ahụ abụghị adreesị token",
+      "minimum": "Opekempe a ga-ejide",
+      "save": "Chekwaa iwu ndị jidere",
+      "required": "Naanị ndị jidere: akpa ego gị ejidetụbeghị token obodo a nke ga-ezu iji kparịta ụka.",
+      "failed": "Enweghị ike ịgụ ego gị ugbu a. Nwaa ọzọ n'oge na-adịghị anya.",
+      "short": "Naanị ndị jidere: ịchọrọ {{need}}. Ị jidere {{have}}.",
+      "saveFailed": "Enweghị ike ịchekwa iwu ndị jidere"
+    },
     "sortTop": "Kacha elu",
+    "inMessages": "Nọ na Ozi",
+    "addToMessages": "Tinye na Ozi",
     "shareLink": "Share njikọ",
     "pinnedMore": "Ọzọ",
     "showFirst": "Gosi nke mbụ",
@@ -3891,6 +4004,12 @@
     "posts": "Post",
     "chat": {
       "intervalHour": "1 awa",
+      "imageSize": "Onyonyo ga-adị obere karịa 10MB",
+      "jumpToReply": "Wụga n'ozi a zara",
+      "photo": "Foto",
+      "pinsText": "Ederede",
+      "pinsMedia": "Mgbasa ozi",
+      "pinsLinks": "Njikọ",
       "intervalHours": "{{count}} awa",
       "intervalMinute": "1 nkeji",
       "intervalMinutes": "{{count}} nkeji",
@@ -3957,6 +4076,7 @@
     "showMore": "Gosi ndị ọzọ",
     "manage": {
       "rightNotHeld": "Ị nweghị ikike a n'onwe gị",
+      "tabAutoMod": "Auto-mod na bọọt",
       "customTitle": "Aha ọrụ omenala",
       "adminBadge": "Onye nchịkwa",
       "saveChanges": "Chekwa mgbanwe",
@@ -4127,6 +4247,9 @@
     "bannedFromCommunity": "A machibidoro gị ịbanye n'obodo a",
     "newChat": {
       "newChannel": "Ọwa ọhụrụ",
+      "adminsOnly": "Naanị ndị nchịkwa na-ebiputa n'ọwa a.",
+      "groupCreated": "Emepụtala otu",
+      "channelCreated": "Emepụtala ọwa",
       "newGroup": "Otu ọhụrụ",
       "channelName": "Aha ọwa",
       "groupName": "Aha otu",
@@ -5448,7 +5571,6 @@
     "createFailed": "Ọdịda n 'ikewapụta"
   },
   "fractions": {
-    "seoTitle": "N 'ihi ya, ọ",
     "seoDescription": "Zụta ma ree òkè nke post Riftn. Post a mintịrị bụ òkè 1000 na on-chain, nwee otu akụkụ nke vidiyo, egwu, ma ọ bụ onyonyo ma zụọ ahịa ya na tokens.",
     "title": "Òkè",
     "tabBrowse": "Chọgharịa",
@@ -6677,7 +6799,7 @@
     "triggerPhrases": "Okwu mmalite",
     "triggerPhrasesComma": "Trigger nkebi ahịrịokwu (kọma-nkewapụrụ)",
     "triggerPhrasesHint": "(Nkewa nkewa, ejiri ya /)",
-    "triggerPhrasesPlaceholder": "onye na-ebipụta dehub, dehub social, dehub banner",
+    "triggerPhrasesPlaceholder": "onye na-ebipụta riftn, riftn social, riftn banner",
     "hubTriggersPlaceholder": "dịka ọmụmaatụ, nbudata, isi okwu, onye edemede",
     "autoActivateHint": "Mgbe ozi njirimara nwere otu n 'ime ihe ndị a, nkà a na-arụ ọrụ na-akpaghị aka.",
     "systemPrompt": "Usoro nchịkọta",
@@ -7183,6 +7305,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Oge apụ maka 1 nkeji",
+    "title": "Agafeghị oke",
     "timeout10m": "Ihe dị ka nkeji 10.",
     "timeout1h": "Oge apụ maka 1 hour",
     "ban": "Mmachibido site na iyi ndị a",
@@ -7664,6 +7787,7 @@
   },
   "live": {
     "chatJoined": "sonyere",
+    "liveBadge": "NA-EBI EBI",
     "chatSentGift": "zigara",
     "shop": "Ụlọ ahịa",
     "shopThisStream": "Chekwaa iyi a",
@@ -8377,6 +8501,12 @@
   },
   "videoPlayer": {
     "volume": "Olu ụda",
+    "seek": "Chọọ",
+    "play": "Gwuo",
+    "pause": "Kwụsị",
+    "unmute": "Gbanyụọ",
+    "mute": "Mechie ụda",
+    "restore": "Weghachi",
     "processing": "Na-edozi vidiyo...",
     "processingFailed": "Nhazi vidiyo dara ada",
     "retryHint": "Onweghị ihe ị ga-ebughachi — anyị debere faịlụ gị.",
@@ -8568,6 +8698,7 @@
   },
   "converter": {
     "seoTitle": "Converter: webụ vidio na Riftn",
+    "stopped": "Akwụsịla",
     "seoDescription": "Tinye njikọ sitere YouTube, TikTok, Instagram, X na ọtụtụ ndị ọzọ, wee bipụta ya dị ka Riftn post.",
     "title": "Webụ vidio",
     "migrateAll": "Gbanwee ihe niile",
@@ -11147,6 +11278,8 @@
     },
     "textSelection": {
       "applyBox": "Bido ụhara igbe ngwe",
+      "italic": "Ederede ndina",
+      "underline": "Dọọ ahịrị n'okpuru",
       "applySpacing": "Tinye",
       "bold": "Nwa",
       "boxHint": "Igbo:  Ihe ndị dị n'elu na ndị dị n'elu bụ otu puku puku nke ukwuu nke oge na-erule site na ịdị n'elu.  Ọnye ndị dị n'elu na ndị dị n'elu na-eme ka ịdị n'elu na ịdị n'elu.",
@@ -11649,6 +11782,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Nke a post dị ndụ na profaịlụ gị na na Nsochi, mana ọ gaghị apụta na nri ụlọ. Jidekwuo token Riftn iji mepee akara ngosi dị elu na iru nri ụlọ kwa ụbọchị karịa.",
+    "cut": "Bee",
+    "copy": "Detuo",
+    "paste": "Tinye",
+    "selectAll": "Họrọ niile",
     "postCostShortfall": "Nke a post na-eri {{amount}} token na ị ji {{held}}.",
     "paymentConfirmingDescription": "E bugara token gị. Anyị ga-emecha nkwenye ịkwụ ụgwọ n'oge na-adịghị anya.",
     "transferIncomplete": "Mbufe token ahụ emezughị. A ga-ajụ gị ọzọ tupu post akwụ ụgwọ gị na-esote.",
@@ -12387,6 +12524,8 @@
   },
   "dm": {
     "shareGroups": "Otu",
+    "sendMessage": "Zipụ ozi",
+    "photo": "Foto",
     "shareKindChannel": "Channel",
     "shareKindCommunity": "Ụmụmụba",
     "reportMessage": "Kọọ ozi a",
@@ -12718,7 +12857,43 @@
     "reminderLater": "Ọ bụghị ugbu a"
   },
   "copy": {
+    "studio": {
+      "draw": "See ihe",
+      "cancel": "Kagbuo",
+      "prev": "Foto gara aga",
+      "next": "Foto ọzọ",
+      "done": "Emere",
+      "original": "Nke mbụ",
+      "typeHere": "Dee ebe a",
+      "straighten": "Mee ka ọ kwụ ọtọ",
+      "resetDial": "Tọgharịa",
+      "text": "Ederede",
+      "stickers": "Akwụkwọ mmado",
+      "deleteLayer": "Hichapụ",
+      "undo": "Wepụtagharịa",
+      "mention": "Kpọọ aha",
+      "textBg": "Ndabere",
+      "layerHint": "Dọrọ okwu na sticker iji kwaga ha. Pịa ugboro abụọ iji gbanwee okwu."
+    },
+    "peoplesearch": {
+      "label": "Ndị mmadụ",
+      "none": "Enweghị mmadụ a chọtara"
+    },
     "9db7b5ba03bb": "Ebugharala azụ na Arịrịọ",
+    "d4b1ea5708dd": "Nchịkọta",
+    "ce5655253a4c": "Banye na Riftn",
+    "caac88c81c38": "Dịlarị n'asụsụ gị",
+    "4b3c1e0a7d21": "Play olu dee",
+    "3ac575dcce24": "Budata onyonyo",
+    "7a4ebea4b617": "Kwụsịtụ {{value1}}",
+    "f2598220db3e": "Kpọọ {{value1}}",
+    "fea4b5ceffa8": "Abụ",
+    "4bf9a522a0de": "Ụda vidio",
+    "5405fb40dded": "Abụ naanị",
+    "dce6eb4447ef": "Ngwakọta",
+    "0f8fed0dc99b": "Vidio naanị",
+    "e51c5f7d0545": "Mmelite profaịlụ adaala",
+    "5c2e8a1f0b74": "Voice ndetu",
     "bb2be752e079": "Enweghị ike ịgbanwe ọnọdụ",
     "ae6a0ffbe609": "Akara ya N'ahịrị",
     "ad389aa4c08e": "Ihe kpatara:",
@@ -16061,7 +16236,6 @@
     "3ee01181e096": "Onyinye ọ bụla ị biputere ma ọ bụ rụọ ọrụ na Riftn, ya na azụmahịa escrow na payout ha.",
     "a88b006c29d6": "Bounties: Post & ịchụ nta akwụ ụgwọ ọrụ | Riftn",
     "835ec433c90c": "Chọgharịa na-emeghe bounties na Riftn: na-elekọta mmadụ media aga-eme, clipping bounties na ofu-ahịa contracts. Na-azọrọ a mmesapụ dị ka a dinta na-akwụ ụgwọ na tokens ma ọ bụ USDC.",
-    "c7be7197af61": "Maka echichi na-etinye ihe keikuku dobe waya USB na mwekota nke shei.",
     "69cdce44d541": "Post a mmesapụ on Riftn: na-elekọta mmadụ media aga-eme, clipping mmesapụ, ma ọ bụ ofu-ahịa contracts ugwo na tokens ma ọ bụ USDC.",
     "082e89f805da": "Riftn AI interface egosi ngwaọrụ na chat bot arụmọrụ",
     "bd22e7a24198": "POVR Mgbasa ozi Manager bụ ndụ",
@@ -18281,6 +18455,11 @@
     "6e71ae3669b1": "Mmepụta echekwara adịghị"
   },
   "articles": {
+    "format": {
+      "image": "Tinye ihe foto",
+      "bold": "Gbaa ọkpụrụkpụ",
+      "italic": "Italik"
+    },
     "cardLabel": "Nkeji edemede · {{count}} min agụ",
     "readTitle": "{{title}}",
     "read": "Gụọ isiokwu",
@@ -18888,6 +19067,7 @@
   },
   "chatTabs": {
     "addToTab": "Tinye na taabụ",
+    "saveFailed": "Enweghị ike ịchekwa taabụ gị, nwaa ọzọ",
     "newWith": "Taabụ ọhụrụ…",
     "hide": "Zoo taabụ",
     "edit": "Dezie taabụ",
@@ -18942,6 +19122,9 @@
     "neverLink": "Ndị otu Riftn agaghị ezitere gị njikọ na DM iji dozie profaịlụ ma ọ bụ akpa ego gị. Emepela njikọ, ejikọla akpa ego gị ma ọ bụ binye aka n'ihe ọ bụla. Gbochie ma kọọ akaụntụ a."
   },
   "post": {
+    "media": {
+      "editVideo": "Dezie vidiyo"
+    },
     "destruct": {
       "offBody": "Post ahụ ga-anọgide.",
       "onBody": "Post ahụ ga-ehichapụ onwe ya {{value1}} ka e biputasịrị ya."
@@ -18949,6 +19132,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Akpọchiri · {{price}}",
+    "sheetPaying": "Ịkwụ ụgwọ",
+    "sheetConfirming": "Na-akwado",
     "lockVideo": "Kpọchie vidiyo",
     "lockPhoto": "Kpọchie foto",
     "lockCustom": "Ndị ọzọ",
@@ -19061,5 +19246,200 @@
     "notInterestedHint": "Ị na-ahụ obere ozi site n'aka ndị a. A naghị agwa ha mgbe ọ bụla.",
     "notInterestedEmpty": "Ọ dịbeghị onye nọ ebe a.",
     "showAgain": "Gosi ọzọ"
+  },
+  "assistantCards": {
+    "straightAway": "Ozugbo",
+    "photoOnly": "Foto, enweghị ederede",
+    "planOne": "Hazie post 1",
+    "planMany": "Hazie{{count}} akwụkwọ ozi",
+    "spacingOn": "Hapụ oghere {{gap}} n’etiti akwụkwọ ozi m",
+    "spacingOff": "Gbanyụọ Hapụ oghere n’etiti akwụkwọ ozi m?",
+    "confirmPlan": "Hazie ha",
+    "confirmSpacingOn": "Gbanye",
+    "confirmSpacingOff": "Gbanyụọ",
+    "planWhy": "Akwụkwọ ozi nke ọ bụla ga-anọ na Nke e haziri, ebe ị nwere ike ibugharị ya ma ọ bụ kagbuo ya.",
+    "spacingWhy": "Akwụkwọ ozi ọ bụla i mere n’enweghị oge a kara aka ga-echere {{gap}} ka nke ikpeazụ i mere gachara.",
+    "spacingOffWhy": "A ga-ezipụ akwụkwọ ozi ozugbo i zitere ha ọzọ.",
+    "donePlanSome": "E mere atụmatụ {{count}}, enweghị ike ime {{failed}}. Lee Nke e haziri",
+    "donePlan": "E mere atụmatụ {{count}}. Lee Nke e haziri",
+    "doneSpacingOn": "Hapụ oghere n’etiti akwụkwọ ozi m agbanyere",
+    "doneSpacingOff": "Hapụ oghere n’etiti akwụkwọ ozi m agbanyụrụ"
+  },
+  "liveChat": {
+    "reply": "Zaghachi"
+  },
+  "chatHold": {
+    "link": "Banye",
+    "unpin": "Wepu",
+    "report": "Kpesa"
+  },
+  "liveClips": {
+    "button": "Mee klip oge a",
+    "failed": "Enweghị ike ime klip a.",
+    "title": "Klipụ",
+    "posted": "Ebipụtala klip na Shorts",
+    "linkCopied": "Edebata ụzọ njikọ",
+    "copyFailed": "Agaghị edebata ụzọ njikọ ahụ",
+    "starting": "Na-amalite klip gị…",
+    "capturing": "Na-ewere nkeji ikpeazụ nke mgbasa…",
+    "rendering": "Na-ebe klip gị. O nwere ike were nkeji ole na ole…",
+    "length": "Klip {{seconds}}s",
+    "titlePlaceholder": "Nye klip gị aha",
+    "titleLabel": "Aha klip",
+    "make": "Mee klip",
+    "postToShorts": "Biputa na Shorts",
+    "postedBody": "Klip gị dị na Shorts. Kesaa ya ka ọtụtụ mmadụ chọta mgbasa ahụ.",
+    "copyLink": "Detuo njikọ",
+    "highlightTitle": "Isi ihe",
+    "post": "Zipu",
+    "review": "Nyocha",
+    "dismiss": "Gbanyụọ",
+    "browseShorts": "Lelee Shorts"
+  },
+  "spotify": {
+    "seek": "Chọọ",
+    "pause": "Kwụsị",
+    "play": "Gwuo",
+    "backInPost": "Gwuo ebe a kama",
+    "popOut": "Pop pụta",
+    "openInSpotify": "Mepee na Spotify",
+    "tapToStart": "Kpatụ play na Spotify player",
+    "inCorner": "Na-egwu n 'akuku",
+    "playingNow": "Na-egwu ugbu a",
+    "loading": "Na-edebata...",
+    "paused": "Akwụsịla",
+    "preview": "Ịhụchalụ",
+    "stopAndClose": "Kwụsị ma mechie"
+  },
+  "msgMenu": {
+    "edited": "edezi",
+    "today": "Taa"
+  },
+  "fullscreenChat": {
+    "today": "Taa"
+  },
+  "anyCoin": {
+    "copied": "E depụtaghachiri",
+    "back": "Azụ",
+    "sendTitle": "Zipu {{symbol}}"
+  },
+  "coinPay": {
+    "title": "Ezuola akara",
+    "best": "Ọkachamma",
+    "unknownBalance": "BALANCE adịghị",
+    "confirmInWallet": "Gosi na obere akpa gị..."
+  },
+  "feedFilters": {
+    "count": "Nzacha {{count}} na-arụ",
+    "show": "Gosi nzacha",
+    "collapse": "Zoo nzacha",
+    "savePreset": "Chekwaa dị ka ntọala",
+    "clearAll": "Hichapụ nzacha niile",
+    "remove": "Wepụ {{label}}",
+    "presetName": "Aha ntọala",
+    "save": "Chekwaa",
+    "clearAllShort": "Hichapụ ihe niile",
+    "updatePreset": "Gbanwee aha ntọala",
+    "myPresets": "Ntọala m echekwara",
+    "done": "Emela",
+    "edit": "Dezie",
+    "deletePreset": "Hichapụ {{name}}",
+    "saveCurrent": "+ Chekwaa nke ugbu a",
+    "groupType": "Ụdị",
+    "groupTag": "Mkpado",
+    "groupDate": "Ụbọchị",
+    "groupSort": "Hazie",
+    "groupAccess": "Ohere"
+  },
+  "costream": {
+    "cancelRequest": "Kagbuo arịrịọ",
+    "you": "Gị",
+    "muteMe": "Mee microphone ka ọ dị jụụ",
+    "unmuteMe": "Mee microphone ka ọ nụ olu",
+    "cameraOff": "Gbanyụ kamera",
+    "cameraOn": "Bulie kamera",
+    "leaveScreen": "Hapụ",
+    "cancel": "Kagbuo",
+    "battleMinutes": "{{count}} nkeji",
+    "linkCopied": "Kpọọ njikọ depụtaghachiri",
+    "join": "Sonye",
+    "decline": "Jụ",
+    "title": "Ndị ọbịa",
+    "copyLink": "Debata ụzọ mbata",
+    "invite": "Kpọrọ oku",
+    "unmute": "Gbanyụọ",
+    "mute": "Mechie ụda",
+    "remove": "Wepụ",
+    "notNow": "Ọ bụghị ugbu a",
+    "home": "Gaa na Riftn",
+    "liveNow": "Live ugbu a",
+    "signInToJoin": "Jikọọ ka ị banye"
+  },
+  "search": {
+    "close": "Mechie nchọcha",
+    "open": "Ịgụ na"
+  },
+  "articleTile": {
+    "title": "Taịlụ edemede",
+    "cover": "Mkpuchi",
+    "dropcap": "Mkpụrụedemede ukwu",
+    "saveFailed": "Enweghị ike ịchekwa. Nwaa ọzọ."
+  },
+  "profileImage": {
+    "coverSaved": "Emelitela banner",
+    "avatar": "Foto Profaịlụ",
+    "cover": "Ọkọlọtọ",
+    "copied": "Edetuola onyonyo na clipboard",
+    "copyFailed": "Enweghị ike idetuo onyonyo ahụ",
+    "change": "Gbanwee",
+    "paste": "Tinye",
+    "copy": "Detuo",
+    "delete": "Hichapụ"
+  },
+  "wideVideo": {
+    "translatedFrom": "Enyere ya site na {{lang}}",
+    "translate": "Sụgharịa",
+    "comments": "Okwu",
+    "noComments": "Ọ dịghị okwu ọ bụla"
+  },
+  "lyricSongs": {
+    "label": "Okwu abụ"
+  },
+  "postSpacing": {
+    "dripChip": "Posts {{count}}, nkeji {{gap}} n’etiti ha",
+    "chipAt": "Kewara · {{time}}",
+    "chipNow": "Kewara · ugbu a",
+    "todayAt": "taa n’elekere {{time}}",
+    "tomorrowAt": "echi n’elekere {{time}}",
+    "saveFailed": "Enweghị ike ichekwa nke ahụ. Gbalịa ọzọ.",
+    "title": "Kewaa oge posts m",
+    "hintNext": "A ga-eziga post ọ bụla {{gap}} mgbe nke ikpeazụ gị gasịrị. A ga-eziga post nke ọzọ gị {{when}}.",
+    "hintNow": "A ga-eziga post nke ọzọ gị ozugbo, ndị nke ọ bụla sochiri ya echee {{gap}} mgbe nke bu ya ụzọ gasịrị.",
+    "waiting": "{{count}} na-echere na Planned.",
+    "dripTitle": "{{count}} foto",
+    "dripOne": "Otu post nwere ha {{count}} niile",
+    "dripEach": "Otu post nke ọ bụla, kewaa ha n’oge",
+    "onceADay": "Otu ugboro n’ụbọchị",
+    "everyHour": "Otu ugboro n’awa",
+    "every": "Otu ugboro kwa {{gap}}",
+    "dripHint": "Nke mbụ {{first}}, nke ikpeazụ {{last}}. Nke ọ bụla ga-apụta na Planned, ebe ị nwere ike ịkwaga ya ma ọ bụ kagbuo ya.",
+    "now": "ugbu a",
+    "planFrom": "Hazie posts {{count}} site na {{when}}",
+    "startNow": "Malite ugbu a",
+    "dripDone": "E haziela posts {{count}}. Nke ikpeazụ {{when}}",
+    "minutes": "{{n}} nkeji",
+    "oneDay": "ụbọchị 1",
+    "days": "{{n}} ụbọchị",
+    "oneHour": "otu awa",
+    "hours": "{{n}} awa"
+  },
+  "liveTiming": {
+    "startNow": "Malite ugbu a"
+  },
+  "linkTv": {
+    "openApp": "Mepee Riftn",
+    "title": "Banye na TV",
+    "signIn": "Nbanye",
+    "doneTitle": "TV gị abanyela n 'ime"
   }
 }

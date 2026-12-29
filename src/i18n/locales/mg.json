@@ -74,7 +74,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "Ovay ny horonan-tsary"
+    "preview": {
+      "title": "Topi-maso",
+      "phone": "Telefaonina"
+    },
+    "editVideo": "Ovay ny horonan-tsary",
+    "postOptions": "Safidy momba ny fandefasana"
   },
   "collected": {
     "removeShown": "Esory ao amin’ny poketrao ny {{name}}",
@@ -139,6 +144,8 @@
   },
   "twoFactor": {
     "turnOn": "Alefaso",
+    "stackTop": "Dingana iray hafa",
+    "stackAccent": "Ampidiro ny kaody app-nao.",
     "wrongCode": "Tsy mifanaraka io kaody io. Andramo ny farany indrindra ao amin'ny app-nao.",
     "signingInAs": "Miditra amin'ny maha",
     "signIn": "Miditra",
@@ -288,7 +295,24 @@
     "tab": "Lahatsoratra"
   },
   "comic": {
-    "showAll": "Asehoy ny pejy {{count}} rehetra"
+    "editor": {
+      "count": "{{count}} amin'ny {{limit}} taona",
+      "cover": "Fonony",
+      "caption": "Misy ny loantsoinao amin'ny fotoana hafa",
+      "alt": "Misy fampahalalana: ny an'ny fanekena ny lanitra"
+    },
+    "showAll": "Asehoy ny pejy {{count}} rehetra",
+    "converted": "Aseho ho tantara an-tsary izao",
+    "unconverted": "Aseho ho carousel izao",
+    "convertFailed": "Tsy voaova ny fandaharana",
+    "toCarousel": "Asehoy ho carousel",
+    "toComic": "Ataovy tantara an-tsary",
+    "title": "Komika",
+    "cards": "Ny amin’ny katsaka",
+    "open": "Manga voalohany, taona {{page}} amin’ny {{total}}.",
+    "alt": "Ny alahazina ny ankapobeny",
+    "pages": "Pejy",
+    "tab": "Komika"
   },
   "comicBorder": {
     "title": "Sisiny",
@@ -564,11 +588,7 @@
     "placeholderCashtag": "$cashtag",
     "presets": {
       "website": "Tranonkala",
-      "blog": "Fa-facebook",
-      "portfolio": "Fa-facebook",
-      "shop": "Fa-facebook",
       "podcast": "Rakipeo",
-      "newsletter": "Fa-instagram",
       "pronouns": "Définition malgache",
       "location": "Toerana",
       "custom": "Safidy:",
@@ -661,6 +681,7 @@
   },
   "contentWarning": {
     "label": "Fampitandremana momba ny votoaty",
+    "view": "Hijery lahatsoratra",
     "placeholder": "Soraty eto ny fampitandremanao",
     "add": "Hanampy fampitandremana momba ny votoaty",
     "remove": "Esory ny fampitandremana momba ny votoaty",
@@ -1579,6 +1600,12 @@
   },
   "common": {
     "play": "Alefaso",
+    "more": "BEBE KOKOA",
+    "expand": "Manitatra",
+    "seeAll": "Hijery ny rehetra",
+    "pause": "Miato",
+    "optional": "Azo atao",
+    "saving": "Mitehiry…",
     "copy": "Adikao",
     "confirm": "Hanamafy",
     "mute": "Tsisy feo",
@@ -1708,6 +1735,7 @@
   },
   "filters": {
     "sort": "Alamino",
+    "audio": "Feo",
     "category": "Sokajy",
     "searchCategories": "Hikaroka sokajy...",
     "noMatches": "Tsy misy mifanaraka",
@@ -2077,6 +2105,7 @@
   },
   "notifications": {
     "title": "Fampandrenesana",
+    "drawerClose": "Hidio ny fampahafantarana",
     "markAllRead": "Mariho fa voavaky daholo",
     "groupNew": "Vaovao",
     "groupToday": "Androany",
@@ -2424,6 +2453,7 @@
   },
   "auth": {
     "accountDeleted": "Voafafa ity kaonty ity. Afaka misoratra anarana indray ho kaonty vaovao ianao.",
+    "signIn": "Hiditra",
     "accountDeletedHours_one": "Voafafa ity kaonty ity. Afaka misoratra anarana indray amin'ny mailaka na finday mitovy ianao afaka eo amin'ny {{count}} ora eo ho eo.",
     "accountDeletedHours_other": "Voafafa ity kaonty ity. Afaka misoratra anarana indray amin'ny mailaka na finday mitovy ianao afaka eo amin'ny {{count}} ora eo ho eo.",
     "accountDeletedDays_one": "Voafafa ity kaonty ity. Afaka misoratra anarana indray amin'ny mailaka na finday mitovy ianao afaka eo amin'ny {{count}} andro eo ho eo.",
@@ -2443,6 +2473,7 @@
       "noOne": "Tsy nisy olona hita"
     },
     "reply": "Valio",
+    "searchInChat": "Mitady ao anaty resaka",
     "react": "Aneho fihetsika",
     "edit": "Ovay",
     "forward": "Alefaso",
@@ -2488,6 +2519,10 @@
   },
   "music": {
     "listeningCount_one": "{{count}} mihaino",
+    "searchStages": "Efitrano feo",
+    "searchUpcoming": "Ho avy",
+    "searchRadioStations": "Onjam-peo radio",
+    "searchMusic": "Mozika",
     "listeningCount_other": "{{count}} mihaino",
     "all": "Rehetra",
     "tracks": "Hira",
@@ -2561,6 +2596,13 @@
       "members_other": "{{value}} mpikambana"
     },
     "unavailable": "Tsy misy ny mombamomba",
+    "articleShort": "Lahatsoratra",
+    "follow": "Araho",
+    "articleMinRead": "{{count}} minitra ny famakiana",
+    "articleViews": "Fijery {{views}}",
+    "sortBy": "Alaharo araka ny",
+    "pinnedShort": "Napetraka",
+    "repostedShort": "Fametrahana indray",
     "viewGrid": "Seho an-kavia",
     "viewList": "Fijerin'ny lisitra",
     "viewMode": "Seho",
@@ -2608,6 +2650,10 @@
     },
     "tabs": {
       "playlists": "Lisitra filalao",
+      "videos": "Horonan-tsary",
+      "live": "Mivantana",
+      "images": "Sary",
+      "posts": "Lahatsoratra",
       "dislikes": "Tsy tiany",
       "likes": "Tia",
       "articles": "Lahatsoratra"
@@ -2776,6 +2822,11 @@
       "saved": "Nakatipitipika ny profily."
     },
     "tasks": {
+      "pacing": {
+        "label": "Rahoviana no tokony hanao zavatra",
+        "now": "Avy hatrany",
+        "hours": "Mpitondra {{count}} oratra"
+      },
       "privateTitle": "Ny agents dia amin'ny private preview",
       "privateBody": "Ity feature ity dia azo ampiasaina amin'ny @maldoteth.",
       "title": "Omeo asa ny agent",
@@ -3247,6 +3298,11 @@
   },
   "governance": {
     "addMedia": "Ampio sary na horonan-tsary",
+    "winner": "Mpandresy",
+    "optionWinner": "Mpandresy: {{option}}",
+    "optionNoWinner": "Tsy misy mpandresy mazava",
+    "optionTapToUndo": "Tsindrio indray ny valinao mba hanesorana ny latsa-bato",
+    "optionPickOne": "Misafidiana valiny iray",
     "badgeHoldersOnly": "Ho an'ny mitondra badge ihany",
     "draftSavedRetry": "Ny volavolan-dalàna dia voavonjy — tsindrio hanolotra ny hanandrana indray.",
     "freeForBadgeHolders": "Maimaim-poana ho an'ny mitondra badge. Voatahiry ny drafitrao rehefa manoratra ianao.",
@@ -3834,7 +3890,56 @@
     "pendingSubmitted": "{{amount}} tapaho nalefa. Mbola hojerena ny fanamafisana. Aza alefa indray."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Ampifandraiso token avy amin'ny lohatenin'ny vondrona (ovay, avy eo Ticker) ary hiseho ao amin'ity chat ity ny fividianana rehetra.",
+      "unsupported": "Ao amin'ny chain na karazana pool mbola tsy arahin'ny bot fividianana ny ${{symbol}}. Zaka: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism ary Avalanche (pool karazana Uniswap v2/v3).",
+      "enabled": "Mamoaha fampandrenesana fividianana",
+      "minUsd": "Fividianana kely indrindra hoavoaka"
+    },
+    "automod": {
+      "saved": "Voavonjy",
+      "noAccess": "Ny tompony sy ny mpitantana ihany no afaka manova ireo fikirana ireo.",
+      "bannedWords": "Teny voarara",
+      "bannedWordsPlaceholder": "hosoka\nrug pull",
+      "saveWords": "Tehirizo ny teny",
+      "blockLinks": "Sakano ny rohy",
+      "repeats": "Sakano ny famerenana",
+      "flood": "Anti-flood",
+      "floodMax": "Hafatra {{count}}",
+      "bannedWord": "Misy teny tsy avelan'ity vondrona ity io hafatra io.",
+      "links": "Tsy avela ao amin'ity vondrona ity ny rohy.",
+      "repeat": "Vao nandefa izany ianao. Andramo milaza zavatra vaovao.",
+      "floodError": "Haingana loatra ny fandefasanao. Miandrasa {{value1}}s ary andramo indray.",
+      "reserved": "Ny bots-n'ny vondrona ihany no afaka mandefa io karazana hafatra io.",
+      "saveFailed": "Tsy voatahiry. Andramo indray."
+    },
+    "entry": {
+      "chip": "{{amount}} hidirana",
+      "failed": "Mbola tsy voamarinay ny fandoavanao. Raha nivoaka ny kitapom-bolanao ny token, tsindrio indray ny Midira afaka iray minitra."
+    },
+    "holderGate": {
+      "chip": "Mpitazona ihany · {{amount}}+",
+      "topHolders": "Mpitazona ambony",
+      "tab": "Mpitazona",
+      "cleared": "Afaka miditra indray ny rehetra",
+      "saved": "Voatahiry ny fitsipiky ny mpitazona",
+      "title": "Mpitazona ihany",
+      "chain": "Rojo",
+      "dehubTokens": "Token Riftn",
+      "otherToken": "Token hafa",
+      "token": "Fifanarahana token",
+      "reading": "Mamaky token…",
+      "badAddress": "Tsy adiresy token izany",
+      "minimum": "Farafahakeliny tazonina",
+      "save": "Tehirizo ny fitsipiky ny mpitazona",
+      "required": "Mpitazona ihany: tsy mitazona ampy amin'ny token-n'ity vondrom-piarahamonina ity ny kitapom-bolanao mba hiresaka.",
+      "failed": "Tsy voavaky ny fitambaram-bolanao amin'izao. Andramo indray afaka kelikely.",
+      "short": "Mpitazona ihany: mila {{need}} ianao. {{have}} no tazoninao.",
+      "saveFailed": "Tsy voatahiry ny fitsipiky ny mpitazona"
+    },
     "sortTop": "Ambony",
+    "inMessages": "Ao amin'ny Hafatra",
+    "addToMessages": "Ampio ao amin'ny Hafatra",
     "shareLink": "SHARE Rohy",
     "pinnedMore": "BEBE KOKOA",
     "showFirst": "Asehoy voalohany",
@@ -3900,6 +4005,12 @@
     "posts": "Lahatsoratra",
     "chat": {
       "intervalHour": "ora 1",
+      "imageSize": "Ny sary dia tokony ho latsaky ny 10MB",
+      "jumpToReply": "Mankany amin'ny hafatra novaliana",
+      "photo": "Sary",
+      "pinsText": "Lahatsoratra",
+      "pinsMedia": "Haino aman-jery",
+      "pinsLinks": "Rohy",
       "intervalHours": "{{count}} hours",
       "intervalMinute": "minitra",
       "intervalMinutes": "{{count}} minitra",
@@ -3966,6 +4077,7 @@
     "showMore": "Asehoy bebe kokoa",
     "manage": {
       "rightNotHeld": "Tsy manana ity fahaizan-dàlana ity ianao",
+      "tabAutoMod": "Auto-mod sy bots",
       "customTitle": "Lohateny manokana",
       "adminBadge": "Mpitantana",
       "saveChanges": "Takataho ny fanovana",
@@ -4136,6 +4248,9 @@
     "bannedFromCommunity": "Voasasaka amin'ity fiaraha-monina ity ianao",
     "newChat": {
       "newChannel": "Fantsona vaovao",
+      "adminsOnly": "Ny mpitantana ihany no mamoaka ao amin'ity fantsona ity.",
+      "groupCreated": "Voaforona ny vondrona",
+      "channelCreated": "Voaforona ny fantsona",
       "newGroup": "Vondrona vaovao",
       "channelName": "Anaran'ny fantsona",
       "groupName": "Anaran'ny vondrona",
@@ -6678,7 +6793,7 @@
     "triggerPhrases": "Andian-teny ·",
     "triggerPhrasesComma": "Andian-teny (comma-sepa separated)",
     "triggerPhrasesHint": "(comma-separated, ampiasaina amin'ny /)",
-    "triggerPhrasesPlaceholder": "afisy dehub, piarahamonina dehub, sora-baventy dehub",
+    "triggerPhrasesPlaceholder": "afisy riftn, piarahamonina riftn, sora-baventy riftn",
     "hubTriggersPlaceholder": "ohatra fipetrahana, lohateny, mpanoratra",
     "autoActivateHint": "Rehefa misy ireo hafatra avy amin'ny mpampiasa, dia misy ny iray amin'ireo, ity fahaiza-manao ity auto-activates.",
     "systemPrompt": "Mpanafaingana ny rafitra",
@@ -7184,6 +7299,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Miverena amin'ny hadisoana iray minitra",
+    "title": "Eo ho eo ihany",
     "timeout10m": "Ho vonona ny handeha amin'ny minitra 10 ianao",
     "timeout1h": "Ora iray no nanaovana azy.",
     "ban": "Fandraràna tsy hivoaka ireo renirano ireo",
@@ -7665,8 +7781,8 @@
   },
   "live": {
     "chatJoined": "niditra",
+    "liveBadge": "Mivantana",
     "chatSentGift": "nandefa",
-    "shop": "Fa-facebook",
     "shopThisStream": "Mivarotra ity tosaka ity",
     "streamShop": "Stream fivarotana",
     "closeShop": "Akatony ny toeram-pivarotana",
@@ -8134,7 +8250,6 @@
     "transcode": "Transcode",
     "transcodeBody": "Milina mendrika mamadika ny lahatsary ho adapta dikantsoratra. Ny vokatra rehetra dia hodinihina alohan'ny hanatanterahana izany.",
     "host": "Mpampiantrano",
-    "hostBody": "Ny Nodes foana mari-pamantarana na votoatyaddressed fizarana ao amin'ny Tsikirity an-toerana. Ny fikolokoloana ny vorona dia mazava ho azy fa loharanon'ny fahamarinana.",
     "deliver": "Vonjeo",
     "deliverBody": "Ireo mpiara-mianatra akaiky dia mizara fizarana video raha ny lalam-pamindrana ara-dalàna dia vonona ho toy ny fialana tampoka.",
     "noFixedRate": "Tsy misy tahan'ny vidiny raikitra, tombony farany ambany, APY na vinavina ho avy. Ny firaketana ny fandraisana anjara dia fidirana amin'ny kaonty ihany, tsy fanekena handoa. Ny famahana ny token ho avy dia hatao ao amin'ny Base ary mbola iharan'ny fepetra momba ny fahazoan-dalana, ny fitsipiky ny tambajotra ary ny lalàna mifehy.",
@@ -8378,6 +8493,12 @@
   },
   "videoPlayer": {
     "volume": "Hamafin'ny feo",
+    "seek": "Mikaroka",
+    "play": "Mamaky",
+    "pause": "Miato",
+    "unmute": "Esory ny fampanginana",
+    "mute": "Ampanginina",
+    "restore": "Avereno",
     "processing": "Hikirakira ny lahatsary...",
     "processingFailed": "Tsy nahomby ny fikirakirana sary",
     "retryHint": "Tsy Maninona Ka — namaha izany fotsiny.",
@@ -8570,6 +8691,7 @@
   },
   "converter": {
     "seoTitle": "Converter: mamindra video ao Riftn",
+    "stopped": "Najanona",
     "seoDescription": "Apidiro ny rohy avy amin'ny YouTube, TikTok, Instagram, X ary marobe hafa, ary alefaso azy ho post Riftn.",
     "title": "Mamindra video",
     "migrateAll": "Miova ny rehetra",
@@ -11151,6 +11273,8 @@
     },
     "textSelection": {
       "applyBox": "Ampiharo ny haben'ny boaty lahatsoratra",
+      "italic": "Mandry",
+      "underline": "Tsipika ambany",
       "applySpacing": "Ampiharo",
       "bold": "Sora-matevina",
       "boxHint": "Ny refin'ny boaty dia isan-jaton'ny pejy alohan'ny fanovana sosona. Ny fampiharana ireo refy roa ireo dia mampandeha ny famonosana sy ny fampifanarahana ny lahatsoratra.",
@@ -11608,7 +11732,6 @@
       "public": "Ny",
       "publicHint": "Izay rehetra manana fifandraisana dia afaka manokatra azy ireo.",
       "privateHint": "Azonao atao fotsiny ny manokatra azy.",
-      "store": "Ny INSEE dia mampiasa ny kaodim",
       "publishHint": "Tanisao ao amin'ny fivarotana app Riftn io fampiharana io mba hahafahan'ny olona mahita sy mametraka izany.",
       "publish": "Alefaso any amin'ny fivarotana APP",
       "publishedToast": "Nalefa tany amin'ny fivarotana app",
@@ -11655,6 +11778,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Ity lahatsoratra ity dia mbola hita eo amin'ny mombamomba anao sy ao amin'ny Manaraka, fa tsy hiseho eo amin'ny pejy Fandraisana. Tazony bebe kokoa ny tapaka Riftn mba hahazoana ambaratonga ambony kokoa sy fampitomboana ny fahasalaman'ny pejy Fandraisana isan'andro.",
+    "cut": "Tapaho",
+    "copy": "Adikao",
+    "paste": "Apidiro",
+    "selectAll": "Farito izy_rehetra",
     "postCostShortfall": "Ity lahatsoratra ity dia mitentina {{amount}} tapaka ary manana {{held}} ianao.",
     "paymentConfirmingDescription": "Nifindra ny tapakao. Hamafisinay ny fandoavam-bola tsy ho ela.",
     "transferIncomplete": "Tsy nahomby ny fifindran'ny tapaka. Hangatahina indray ianao alohan'ny lahatsoratrao andoavam-bola manaraka.",
@@ -12393,6 +12520,8 @@
   },
   "dm": {
     "shareGroups": "Vondrona",
+    "sendMessage": "Alefaso ny hafatra",
+    "photo": "Sary",
     "shareKindChannel": "Fantsona",
     "shareKindCommunity": "Fiaraha-monina",
     "reportMessage": "Tatero ny hafatra",
@@ -12710,7 +12839,6 @@
     "showAgain": "Asehoy indray ny teniko",
     "skipCheck": "Dingano jereo",
     "warnOwns": "Izay rehetra manana ireo teny ireo no manana ny kitaponao.",
-    "warnNeverAsk": "Tsy ho takatr'izy ireo mihitsy i Joba.",
     "warnPaper": "Soraty amin'ny taratasy izany, fa tsy ao anaty pikantsary na fampiharana fanamarihana.",
     "hideWords": "Afeno ireo teny",
     "revealWords": "Tsindrimandry hanao hita",
@@ -12723,7 +12851,42 @@
     "reminderLater": "Tsy ankehitriny"
   },
   "copy": {
+    "studio": {
+      "draw": "Hanao sary",
+      "cancel": "Ajanona",
+      "prev": "Sary teo aloha",
+      "next": "Sary manaraka",
+      "done": "Vita",
+      "original": "Tany am-boalohany",
+      "typeHere": "Soraty eto",
+      "straighten": "Ahitsio",
+      "resetDial": "Averina",
+      "text": "Lahatsoratra",
+      "stickers": "Takelaka",
+      "deleteLayer": "Hamafa",
+      "undo": "Foano",
+      "mention": "Fanononana",
+      "textBg": "Ambadika",
+      "layerHint": "Sintony ny teny sy sticker mba hamindrana azy. Tsindrio indroa mba hanovana ny teny."
+    },
+    "peoplesearch": {
+      "label": "Olona",
+      "none": "Tsy hita ny olona"
+    },
     "9db7b5ba03bb": "Nafindra niverina tany amin’ny Fangatahana",
+    "d4b1ea5708dd": "Indray mitopimaso",
+    "ce5655253a4c": "Midira amin'ny Riftn",
+    "caac88c81c38": "Efa amin'ny fiteninao",
+    "4b3c1e0a7d21": "Mamaky raki-peo",
+    "3ac575dcce24": "Sintomy ny sary",
+    "7a4ebea4b617": "Ajanony {{value1}}",
+    "f2598220db3e": "Alefaso {{value1}}",
+    "fea4b5ceffa8": "Hira",
+    "4bf9a522a0de": "Feon-tsary",
+    "5405fb40dded": "Hira ihany",
+    "0f8fed0dc99b": "Video ihany",
+    "e51c5f7d0545": "Tsy nahomby ny fanavaozana ny mombamomba",
+    "5c2e8a1f0b74": "Hafatra Feo",
     "bb2be752e079": "Tsy voaova ny sata",
     "ae6a0ffbe609": "Voamarika ho Miandry",
     "ad389aa4c08e": "Antony:",
@@ -14244,7 +14407,6 @@
     "e534338e293d": "Niverina ny famindrana. Tsy nisy fandoavana voarakitra; azonao atao ny manandrana mandoa indray.",
     "e56c8547b460": "Nalefa ny vola fa tsy mbola voamarina.",
     "e5fd266c0b5e": "Teo aloha: {{value1}}",
-    "e602fff0b674": "Misy button tsara tsara tsy voasambatra amin'ny teny sy toerana amin'ny /",
     "e61b27acb2aa": "mandraisa anjara hamelona ny anao. Arovy ny hoavinao.",
     "e645a7fb7891": "Namerina clip foana ilay tolotra feo",
     "e66b354a3e12": "manafoana ny rohy fanasana",
@@ -14476,10 +14638,8 @@
     "c78ffe195710": "Sehatra",
     "d582e0b1b245": "CMC Listed",
     "4efca0d10c5f": "Mombamomba",
-    "1331275bc537": "Fa-instagram",
     "226ba18bbcdb": " bebe kokoa",
     "bec40f794f44": " Tranonkala",
-    "6c7c173673f8": " SNS: Facebook",
     "b880e0bc6395": " Reddit",
     "bf414f4980a4": " LOHARANO",
     "184745d2a368": " Mpanoratra",
@@ -15122,7 +15282,6 @@
     "546ebb8eb993": "Sivana",
     "b40b3713b43d": "Sokafy ny karazan-tsafidy",
     "99af6606ff9d": "Karazan-tsafidy",
-    "8ee0cba52fcd": "fa-instagram",
     "d696a35bdd18": "Profil",
     "3c7e8ac23a6f": "Avela amin'ny fieritreretanao io",
     "ebfe8c93e18f": "Inona araka ny eritreritrao no tsy hita? Ny fampiharana ny endrika dia manampy betsaka kokoa noho ny zavatra hafa.",
@@ -15217,7 +15376,6 @@
     "bedf102cf459": " manaraka vondrona sy ny fikasanao amin'ny fampilalao",
     "c3ad9fa615e4": "Ny manaraka sy ny sakana dia mitranga amin'ny anao, amin'ity kaonty ity. Tsy misy esorina.",
     "53e6cdc30765": "you@example.com",
-    "419f1a83fab2": "fa-instagram",
     "58d29fba0046": "Tsy misy fiteny hita",
     "ef9ec257e675": "Ampiana ny valahadinao",
     "50e88d341eaa": "Mandroso: asehoy ny lakile manokana",
@@ -15538,7 +15696,6 @@
     "d1c9a01d57e9": "Valizy",
     "a039dfb9628b": "Fapaynazaiky",
     "9d4e6fe6676d": "Livestream",
-    "bf640b85d499": "zombain.io ",
     "d978a5522ce4": "Fanamafisana",
     "6fdc83d79136": "Karakarao tsara Audio",
     "31e392d1c037": "Ampiharo",
@@ -16034,7 +16191,6 @@
     "2a6ac5a48e62": "Ny fizarana dia bentos boribory amin'ny lohahevitra canvas ary lavitra feno eo anelanelan'ny firavaka amin'ny telefaona System.",
     "c0ebb7d6b693": "Mahitsizana",
     "616685a138d8": "/api/stats/users",
-    "1340eb7a333e": "Live Site Stats: mpitsidika sy mpikambana amin'ny fotoana tena izy",
     "e1110847f32e": "Isa velona ho an'ny riftn.com: mpitsidika refesina amin'ny sisin'ny Cloudflare, ny isan'ny mpikambana Riftn, ary ny azo sy ny gastan'ny platform, revenue, costs ary aiza nandositra ny tax token tany am-boalohany, miaraka amin'ny andalana on-chain rehetra mifandraika amin'ny transaction.",
     "1cf3231bf634": "Stores | Riftn",
     "1b2b527551e9": "Miangatra sy mivarotra zavatra amin'ny marketplace peer-to-peer Riftn. Mivarotra entana nomerika, merchandise, sining, ary serivisy amin'ny alalan'ny tokens.",
@@ -17011,7 +17167,6 @@
     "226d010f636d": "SDK Mpanorava",
     "4f97987243b4": "Stack amin'ny Advertising",
     "748d190d59af": "App Store Apple",
-    "104272ba3fd3": "Fa-facebook",
     "58114cd29d10": "Fitampiana",
     "c6db0784ded4": "Profile V/AR",
     "f72504445c27": "Gemini 2.5 Flash (chaty fanao)",
@@ -17240,7 +17395,6 @@
     "58801e6907f0": "Hongariana",
     "ecd986094baf": "Bulgariana",
     "754787c2f88c": "Kroasiana",
-    "e2922f6751d4": "Slovakiana",
     "4a9fd15a895c": "Modely Riftn voazotra",
     "98f96a4d8578": "Haingana & maimaim-poana",
     "6157bb4bd99f": "Fisainana tsara indrindra $$",
@@ -18290,6 +18444,11 @@
     "6e71ae3669b1": "Tsy misy ny vokatra voatahiry"
   },
   "articles": {
+    "format": {
+      "image": "Manampy sary",
+      "bold": "Matevina",
+      "italic": "Mandry"
+    },
     "cardLabel": "Lahatsoratra · {{count}} minitra ny famakiana",
     "readTitle": "Mamaky \"{{title}}\"",
     "read": "Mamaky lahatsoratra",
@@ -18898,6 +19057,7 @@
   },
   "chatTabs": {
     "addToTab": "Ampio amin'ny tab",
+    "saveFailed": "Tsy voatahiry ny tab-nao, andramo indray",
     "newWith": "Tab vaovao…",
     "hide": "Afeno ny tab",
     "edit": "Ovay ny tab",
@@ -18953,6 +19113,9 @@
     "neverLink": "Tsy handefa DM misy rohy hanamboarana ny mombamombanao na ny kitapom-bolanao mihitsy ny ekipa Riftn. Aza manokatra rohy, mampifandray ny kitapom-bolanao na manao sonia na inona na inona. Sakano ary tatero ity kaonty ity."
   },
   "post": {
+    "media": {
+      "editVideo": "Ovay ny horonan-tsary"
+    },
     "destruct": {
       "offBody": "Mijanona ny lahatsoratra.",
       "onBody": "Mamafa ny tenany {{value1}} aorian'ny famoahana azy ny lahatsoratra."
@@ -18960,6 +19123,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Mihidy · {{price}}",
+    "sheetPaying": "Mandoa vola",
+    "sheetConfirming": "Fanamafisana",
     "lockVideo": "Hidio ny horonan-tsary",
     "lockPhoto": "Hidio ny sary",
     "lockCustom": "Hafa",
@@ -18983,5 +19148,151 @@
     "notInterestedHint": "Vitsy kokoa ny lahatsoratra hitanao avy amin'ireo olona ireo. Tsy lazaina amin'izy ireo mihitsy izany.",
     "notInterestedEmpty": "Mbola tsy misy olona eto.",
     "showAgain": "Asehoy indray"
+  },
+  "liveChat": {
+    "reply": "Fanehoan-kevitra"
+  },
+  "chatHold": {
+    "link": "Rohy",
+    "unpin": "Esory ny fanapetraka",
+    "report": "Tatitra"
+  },
+  "liveClips": {
+    "button": "Raiso clip ity fotoana ity",
+    "failed": "Tsy vita ity clip ity.",
+    "posted": "Voavoaka ao amin'ny Fohy ny clip",
+    "linkCopied": "Adikao io rohy io",
+    "copyFailed": "Tsy afaka nokopiana ny rohy",
+    "starting": "Manomboka ny clip-nao…",
+    "capturing": "Maka ny minitra farany amin'ny stream…",
+    "rendering": "Manapaka ny clip-nao. Mety haharitra minitra vitsivitsy izany…",
+    "length": "Clip {{seconds}}s",
+    "titlePlaceholder": "Omeo lohateny ny clip-nao",
+    "titleLabel": "Lohatenin'ny clip",
+    "make": "Manaova clip",
+    "postToShorts": "Avoahy ao amin'ny Fohy",
+    "postedBody": "Ao amin'ny Fohy ny clip-nao. Zarao mba hahitan'olona maro kokoa ny stream.",
+    "copyLink": "Kopia ny rohy",
+    "highlightTitle": "Fotoana manan-danja",
+    "post": "Lahatsoratra",
+    "review": "Topy maso",
+    "dismiss": "Ario",
+    "browseShorts": "Jereo ny Fohy"
+  },
+  "spotify": {
+    "seek": "Mikaroka",
+    "pause": "Miato",
+    "play": "Mamaky",
+    "backInPost": "Milalao eto fa tsy",
+    "popOut": "Pop avy",
+    "openInSpotify": "Sokafy ao amin'ny Spotify",
+    "tapToStart": "Tapety milalao ao amin'ny Spotify mpilalao",
+    "inCorner": "Mandeha eo an-jorony",
+    "playingNow": "Milalao izao",
+    "loading": "Mangala...",
+    "paused": "Tapaka",
+    "preview": "Topimaso",
+    "stopAndClose": "Ajanony sy Akaiky"
+  },
+  "msgMenu": {
+    "edited": "navoakan'ny",
+    "today": "Androany"
+  },
+  "fullscreenChat": {
+    "today": "Androany"
+  },
+  "anyCoin": {
+    "copied": "Voadika",
+    "back": "Mihemotra",
+    "sendTitle": "Alefaso {{symbol}}"
+  },
+  "coinPay": {
+    "title": "Tsy ampy ny mari-tsoratra",
+    "best": "Tsara indrindra",
+    "unknownBalance": "Tsy misy fandanjalanjana",
+    "confirmInWallet": "Confirmez dans votre portefeuille…"
+  },
+  "feedFilters": {
+    "count": "Sivana {{count}} mandeha",
+    "show": "Asehoy ny sivana",
+    "collapse": "Afeno ny sivana",
+    "savePreset": "Tehirizo ho preset",
+    "clearAll": "Fafao ny sivana rehetra",
+    "remove": "Esory {{label}}",
+    "presetName": "Anaran'ny preset",
+    "save": "Tehirizo",
+    "clearAllShort": "Esory daholo",
+    "updatePreset": "Ovay anarana ny preset",
+    "myPresets": "Ny preset-ko",
+    "done": "Vita",
+    "edit": "Ovay",
+    "deletePreset": "Fafao {{name}}",
+    "saveCurrent": "+ Tehirizo ny ankehitriny",
+    "groupType": "Karazana",
+    "groupDate": "Daty",
+    "groupSort": "Alamino",
+    "groupAccess": "Fidirana"
+  },
+  "costream": {
+    "cancelRequest": "Atsaharo ny fangatahana",
+    "you": "Ianao",
+    "muteMe": "Mamelatra mikrofonina",
+    "unmuteMe": "Mamerina mikrofonina",
+    "cameraOff": "Akatona ny fakantsary",
+    "cameraOn": "Alefa ny fakantsary",
+    "leaveScreen": "Miala",
+    "cancel": "Ajanona",
+    "linkCopied": "Voadika ny rohy fanasana",
+    "join": "Hiditra",
+    "decline": "Atsipazo",
+    "title": "NOSY KOMBA",
+    "copyLink": "Adikao ny rohy fanasàna",
+    "invite": "Manasa",
+    "unmute": "Esory ny fampanginana",
+    "mute": "Ampanginina",
+    "remove": "Esory",
+    "notNow": "Tsy izao",
+    "home": "Mandehana any Riftn",
+    "liveNow": "Mivantana izao",
+    "signInToJoin": "Mifandray mba hiditra"
+  },
+  "search": {
+    "close": "Akaro ny fikarohana",
+    "open": "Mitady"
+  },
+  "articleTile": {
+    "title": "Karatry ny lahatsoratra",
+    "cover": "Fonony",
+    "dropcap": "Litera voalohany lehibe",
+    "saveFailed": "Tsy voatahiry. Andramo indray."
+  },
+  "profileImage": {
+    "coverSaved": "Voavao ny banner",
+    "avatar": "Sarin'ny mombamomba",
+    "cover": "Sora-baventy",
+    "copied": "Sary voatahiry",
+    "copyFailed": "Tsy afaka nandika io sary io",
+    "change": "Ovay",
+    "paste": "Apidiro",
+    "copy": "Adikao",
+    "delete": "Hamafa"
+  },
+  "wideVideo": {
+    "translatedFrom": "Nalaina avy amin'ny {{lang}}",
+    "translate": "Dikao",
+    "comments": "Fanehoan-kevitra",
+    "noComments": "Tsy mbola misy fanehoan-kevitra"
+  },
+  "lyricSongs": {
+    "label": "Tononkira"
+  },
+  "liveTiming": {
+    "startNow": "Atombohy izao"
+  },
+  "linkTv": {
+    "openApp": "Sokafy ny Riftn",
+    "title": "Hiditra amin'ny fahitalavitra",
+    "signIn": "Hiditra",
+    "doneTitle": "Hiditra ny TV"
   }
 }

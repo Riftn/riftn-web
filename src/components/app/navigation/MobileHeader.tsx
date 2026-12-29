@@ -49,7 +49,7 @@ const HeaderLogo = memo(function HeaderLogo({ onClick, onPointerDown, isAuthenti
   const { t: _copy } = _useCopy();
   const { theme, themeChoice } = useAppTheme();
   return (
-    <button data-entry-logo onClick={onClick} onPointerDown={onPointerDown} className="flex h-11 min-w-11 shrink-0 items-center justify-center cursor-pointer" aria-label={isAuthenticated ? _copy("copy.8ee0cba52fcd", { defaultValue: "dehub home" }) : _copy("copy.c189840cf7e2", { defaultValue: "Log in" })}>
+    <button data-entry-logo onClick={onClick} onPointerDown={onPointerDown} className="flex h-11 min-w-11 shrink-0 items-center justify-center cursor-pointer" aria-label={isAuthenticated ? _copy("copy.8ee0cba52fcd", { defaultValue: "Riftn home" }) : _copy("copy.c189840cf7e2", { defaultValue: "Log in" })}>
       <FeedRefreshLogo>
       <ElectricLogo still={theme === 'war' ? <img src={dehubMark} alt="Riftn" className="block h-[36px] w-[42px] object-contain" decoding="async" /> : undefined}>{theme === 'war' ? (
         // Fixed width here rather than w-auto: the hologram is a canvas, which

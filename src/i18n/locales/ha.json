@@ -75,7 +75,12 @@
     "backToBuild": "Gina"
   },
   "upload": {
-    "editVideo": "Gyara bidiyo"
+    "preview": {
+      "title": "Gabatarwa",
+      "phone": "Wayar waya"
+    },
+    "editVideo": "Gyara bidiyo",
+    "postOptions": "Zaɓuɓɓukan Post"
   },
   "collected": {
     "removeShown": "Cire {{name}} daga walat ɗinka",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "turnOn": "Kunna",
+    "stackTop": "Mataki daya kuma",
+    "stackAccent": "Shigar da lambar manhajarka.",
     "wrongCode": "Wannan lambar ba ta yi daidai ba. Gwada sabuwa a cikin manhajarka.",
     "signingInAs": "Ana shiga a matsayin",
     "signIn": "Shiga",
@@ -285,7 +292,23 @@
     "tab": "Rubutu"
   },
   "comic": {
-    "showAll": "Nuna dukkan shafuka {{count}}"
+    "editor": {
+      "count": "{{count}} na {{limit}} page",
+      "cover": "Kafada",
+      "caption": "Bayani don wannan shafi",
+      "alt": "Rubutun alt: abin da shafin ke nunawa"
+    },
+    "showAll": "Nuna dukkan shafuka {{count}}",
+    "converted": "Yanzu ana nuna shi a matsayin kwamik",
+    "unconverted": "Yanzu ana nuna shi a matsayin carousel",
+    "convertFailed": "Ba a iya canza tsarin ba",
+    "toCarousel": "Nuna a matsayin carousel",
+    "toComic": "Mai da shi kwamik",
+    "cards": "Koma zuwa katuna",
+    "open": "Buɗe kwamik, shafi {{page}} na {{total}}",
+    "page": "Shafi {{page}}",
+    "pages": "Shafuka",
+    "goto": "Shafi {{page}}"
   },
   "comicBorder": {
     "title": "Iyaka",
@@ -658,6 +681,7 @@
   },
   "contentWarning": {
     "label": "Gargaɗin abun ciki",
+    "view": "Duba rubutu",
     "placeholder": "Rubuta gargaɗinka a nan",
     "add": "Ƙara gargaɗin abun ciki",
     "remove": "Cire gargaɗin abun ciki",
@@ -1576,6 +1600,12 @@
   },
   "common": {
     "play": "Kunna",
+    "more": "Ƙari",
+    "expand": "Fadada",
+    "seeAll": "Duba duka",
+    "pause": "Dakatar",
+    "optional": "Zabi",
+    "saving": "Ajiye…",
     "copy": "Kwafi",
     "confirm": "Tabbatar",
     "mute": "Kashe sauti",
@@ -1705,6 +1735,7 @@
   },
   "filters": {
     "sort": "Tsara",
+    "audio": "Sauti",
     "category": "Rukuni",
     "searchCategories": "Bincika rukunoni...",
     "noMatches": "Babu wanda ya dace",
@@ -1751,7 +1782,6 @@
     "madeForKids": "An yi shi don yara",
     "madeForKidsHint": "Aka nuna shi a Kids Mode",
     "madeForKidsConfirmTitle": "Buga wannan don yara?",
-    "madeForKidsConfirmAudience": "Yara da ke amfani da Kids Mode za su ga wannan post. Babu wani abu da Kids Mode ya isa.",
     "madeForKidsConfirmReach": "Har ila yau, ya fita daga jerin abubuwa na yau da kullun — mutane har yanzu suna samun shi a profayil ɗinka, a cikin bincike da ta hanyar linki da ka raba.",
     "madeForKidsConfirmComments": "Kids Mode ne kawai zai iya sharewa akan shi. Kana iya amsa musu kanka.",
     "madeForKidsConfirmYes": "Eh, shi ne don yara",
@@ -2074,6 +2104,7 @@
   },
   "notifications": {
     "title": "Sanarwa",
+    "drawerClose": "Rufe sanarwar",
     "markAllRead": "Yi wa duka alama an karanta",
     "groupNew": "Sabo",
     "groupToday": "Yau",
@@ -2421,6 +2452,7 @@
   },
   "auth": {
     "accountDeleted": "An share wannan asusun. Kana iya sake yin rajista a matsayin sabon asusu.",
+    "signIn": "Shiga ciki",
     "accountDeletedHours_one": "An share wannan asusun. Kana iya sake yin rajista da imel ko waya ɗaya cikin kusan awa {{count}}.",
     "accountDeletedHours_other": "An share wannan asusun. Kana iya sake yin rajista da imel ko waya ɗaya cikin kusan awanni {{count}}.",
     "accountDeletedDays_one": "An share wannan asusun. Kana iya sake yin rajista da imel ko waya ɗaya cikin kusan kwana {{count}}.",
@@ -2440,6 +2472,7 @@
       "noOne": "Ba a sami kowa ba"
     },
     "reply": "Amsa",
+    "searchInChat": "Bincika a cikin hira",
     "react": "Martani",
     "edit": "Gyara",
     "forward": "Tura gaba",
@@ -2485,6 +2518,11 @@
   },
   "music": {
     "listeningCount_one": "{{count}} sauraron",
+    "searchStages": "Dakunan sauti",
+    "searchUpcoming": "Sabuntawa",
+    "searchRadioStations": "Tashoshin rediyo",
+    "searchRadio": "Rediyo",
+    "searchMusic": "Kiɗa",
     "listeningCount_other": "{{count}} sauraron",
     "all": "Duka",
     "tracks": "Waƙoƙi",
@@ -2558,6 +2596,13 @@
       "members_other": "{{value}} mambobi"
     },
     "unavailable": "Bayanan martaba ba ya samuwa",
+    "articleShort": "Labari",
+    "follow": "Bi",
+    "articleMinRead": "Minti {{count}} karatu",
+    "articleViews": "Kallo {{views}}",
+    "sortBy": "Tsara bisa",
+    "pinnedShort": "An manne",
+    "repostedShort": "Sake bugawa",
     "viewGrid": "Ra'ayin Grid",
     "viewList": "Lissafin Lissafi",
     "viewMode": "Duba",
@@ -2605,6 +2650,10 @@
     },
     "tabs": {
       "playlists": "Jerin-bidiyoyi",
+      "videos": "Bidiyo",
+      "live": "Kai tsaye",
+      "images": "Hoto",
+      "posts": "Buga",
       "dislikes": "Rashin so",
       "likes": "So",
       "articles": "Maƙaloli"
@@ -2773,6 +2822,11 @@
       "saved": "Profile ceci."
     },
     "tasks": {
+      "pacing": {
+        "label": "Lokacin da za a yi aiki",
+        "now": "Nan da nan",
+        "hours": "Sama da {{count}} awanni"
+      },
       "privateTitle": "Wakilai suna cikin samfoti na sirri",
       "privateBody": "Wannan fasalin a halin yanzu yana samuwa ga @maldoteth.",
       "mode": "Yanayin aiki",
@@ -3243,6 +3297,12 @@
   },
   "governance": {
     "addMedia": "Ƙara hoto ko bidiyo",
+    "optionPlaceholder": "Amsa {{n}}",
+    "winner": "Wanda ya yi nasara",
+    "optionWinner": "Wanda ya ci: {{option}}",
+    "optionNoWinner": "Babu wanda ya ci a fili",
+    "optionTapToUndo": "Sake taɓa amsarka don janye ƙuri'arka",
+    "optionPickOne": "Zaɓi amsa ɗaya",
     "badgeHoldersOnly": "Masu riƙe da tambari kawai",
     "draftSavedRetry": "An adana takaddunku — latsa Submit don sake dawowa.",
     "freeForBadgeHolders": "Kyauta ga masu riƙe da tambari. Ana adana daftarin ka yayin da kake rubutawa.",
@@ -3829,7 +3889,57 @@
     "pendingSubmitted": "{{amount}} tokens an aiko su. Ana ci gaba da duba tabbaci. Kada ka sake aiko shi."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Haɗa alama daga kan ƙungiyar (gyara, sannan Ticker) kuma kowane saye zai bayyana a wannan hirar.",
+      "unsupported": "${{symbol}} yana kan sarka ko nau'in pool da bot na saye bai fara kallo ba tukuna. Ana goyon baya: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism da Avalanche (pools irin na Uniswap v2/v3).",
+      "enabled": "Buga faɗakarwar saye",
+      "minUsd": "Mafi ƙarancin saye da za a buga"
+    },
+    "automod": {
+      "saved": "An adana",
+      "noAccess": "Mai mallaka da masu gudanarwa ne kawai za su iya canza waɗannan saitunan.",
+      "bannedWords": "Kalmomin da aka haramta",
+      "bannedWordsPlaceholder": "zamba\nrug pull",
+      "saveWords": "Ajiye kalmomi",
+      "blockLinks": "Toshe hanyoyin haɗi",
+      "repeats": "Toshe maimaitawa",
+      "flood": "Hana ambaliya",
+      "floodMax": "Sakon {{count}}",
+      "bannedWord": "Wannan saƙon yana da kalmar da wannan ƙungiyar ba ta yarda da ita ba.",
+      "links": "Ba a yarda da hanyoyin haɗi a wannan ƙungiyar ba.",
+      "repeat": "Yanzu ka aika wannan. Gwada faɗin wani sabon abu.",
+      "floodError": "Kana aikawa da sauri sosai. Jira {{value1}}s kuma sake gwadawa.",
+      "reserved": "Irin wannan saƙon na iya fitowa ne kawai daga bots na ƙungiyar.",
+      "saveFailed": "Ba a iya ajiyewa ba. Sake gwadawa."
+    },
+    "entry": {
+      "chip": "{{amount}} don shiga",
+      "failed": "Ba mu iya tabbatar da biyanka ba tukuna. Idan alamu sun bar walat ɗinka, sake taɓa Shiga nan da minti ɗaya."
+    },
+    "holderGate": {
+      "chip": "Masu riƙewa kawai · {{amount}}+",
+      "topHolders": "Manyan masu riƙewa",
+      "tab": "Masu Mallaka",
+      "cleared": "Kowa zai iya sake shiga",
+      "saved": "An ajiye dokar mai riƙewa",
+      "title": "Masu riƙewa kawai",
+      "chain": "Sarkar",
+      "which": "Alama",
+      "dehubTokens": "Alamun Riftn",
+      "otherToken": "Wata alama",
+      "token": "Kwangilar alama",
+      "reading": "Ana karanta alama…",
+      "badAddress": "Wannan ba adireshin alama ba ne",
+      "minimum": "Mafi ƙaranci da za a riƙe",
+      "save": "Ajiye dokar mai riƙewa",
+      "required": "Masu riƙewa kawai: walat ɗinka ba ya riƙe isasshen alamar wannan al'umma don yin hira.",
+      "failed": "Ba a iya karanta ma'auninka yanzu ba. Sake gwadawa nan da ɗan lokaci.",
+      "short": "Masu riƙewa kawai: kana buƙatar {{need}}. Kana riƙe da {{have}}.",
+      "saveFailed": "Ba a iya ajiye dokar mai riƙewa ba"
+    },
     "sortTop": "Na sama",
+    "inMessages": "A cikin Saƙonni",
+    "addToMessages": "Ƙara zuwa Saƙonni",
     "shareLink": "Raba mahada",
     "pinnedMore": "Ƙari",
     "showFirst": "Nuna farko",
@@ -3895,6 +4005,12 @@
     "posts": "Wallafe-wallafe",
     "chat": {
       "intervalHour": "1 awa",
+      "imageSize": "Hoto dole ya kasance ƙasa da 10MB",
+      "jumpToReply": "Tsallaka zuwa saƙon da aka amsa",
+      "photo": "Hoto",
+      "pinsText": "Rubutu",
+      "pinsMedia": "Kafofin watsa labarai",
+      "pinsLinks": "Hanyoyin haɗi",
       "intervalHours": "{{count}} awanni",
       "intervalMinute": "Dakika 1",
       "intervalMinutes": "{{count}} mintuna",
@@ -3961,6 +4077,7 @@
     "showMore": "Nuna karin",
     "manage": {
       "rightNotHeld": "Ba ka da wannan damar da kanka",
+      "tabAutoMod": "Auto-mod da bots",
       "customTitle": "Taken al'ada",
       "adminBadge": "Mai gudanarwa",
       "saveChanges": "Ajiye canje-canje",
@@ -4131,6 +4248,9 @@
     "bannedFromCommunity": "An hana ku daga wannan al'umma",
     "newChat": {
       "newChannel": "Sabuwar tasha",
+      "adminsOnly": "Masu gudanarwa ne kawai ke bugawa a wannan tashar.",
+      "groupCreated": "An ƙirƙiri ƙungiya",
+      "channelCreated": "An ƙirƙiri tasha",
       "newGroup": "Sabuwar ƙungiya",
       "channelName": "Sunan tasha",
       "groupName": "Sunan ƙungiya",
@@ -6687,7 +6807,7 @@
     "triggerPhrases": "Kalmomin Trigger",
     "triggerPhrasesComma": "Trigger jimloli (comma raba)",
     "triggerPhrasesHint": "(an raba comma, ana amfani dashi tare da /)",
-    "triggerPhrasesPlaceholder": "dehub poster, dehub zamantakewa, dehub banner",
+    "triggerPhrasesPlaceholder": "riftn poster, riftn zamantakewa, riftn banner",
     "hubTriggersPlaceholder": "misali saukowa, kanun labarai, copywriter",
     "autoActivateHint": "Lokacin da saƙonnin mai amfani ya ƙunshi ɗayan waɗannan, wannan ƙwarewar auto-activates.",
     "systemPrompt": "Tsarin sauri",
@@ -7194,6 +7314,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Lokaci don minti 1",
+    "title": "Matsakaici",
     "timeout10m": "Lokaci na minti 10",
     "timeout1h": "Lokaci na awa 1",
     "ban": "Hana daga waɗannan raƙuman ruwa",
@@ -7675,6 +7796,7 @@
   },
   "live": {
     "chatJoined": "ya shiga",
+    "liveBadge": "RAYE",
     "chatSentGift": "ya aika",
     "shop": "Shago",
     "shopThisStream": "Siyayya wannan rafi",
@@ -8390,6 +8512,11 @@
   },
   "videoPlayer": {
     "volume": "Ƙarar sauti",
+    "play": "Yi wasa",
+    "pause": "Dakatar",
+    "unmute": "Kunna sauti",
+    "mute": "Bakin baki",
+    "restore": "Mayar da",
     "processing": "Bidiyo mai sarrafawa...",
     "processingFailed": "Bidiyo aiki bai yi nasara ba",
     "retryHint": "Babu wani abu da za a sake sakawa — mun adana fayil ɗinka.",
@@ -11162,6 +11289,8 @@
     },
     "textSelection": {
       "applyBox": "Aiwatar da girman akwatin rubutu",
+      "italic": "Karkatacce",
+      "underline": "Ƙarƙashin layi",
       "applySpacing": "Aiwatar",
       "bold": "Rubutu mai kauri",
       "boxHint": "Girman akwatin shine kashi na shafin kafin Layer ya canza. Aiwatar da ma'auni biyu yana juyawa a kan kunsawa da rubutu mai dacewa.",
@@ -11665,6 +11794,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Wannan sakon yana nan a bayanan martabarka da kuma a cikin Following, amma ba za ta bayyana a shafin gida ba. Riƙe ƙarin token na Riftn don buɗe manyan lambobi da ƙarin isa ga shafin gida na yau da kullun.",
+    "cut": "Yanke",
+    "copy": "Kwafi",
+    "paste": "Jajjada",
+    "selectAll": "Zaɓi duk",
     "postCostShortfall": "Wannan sakon yana kashe dalar kuɗi {{amount}} kuma kana da dalar kuɗi {{held}}.",
     "paymentConfirmingDescription": "An canja wurin token ɗinka. Zamu gama tabbatar da biyan kuɗi nan da wani lokaci.",
     "transferIncomplete": "Canjin token bai kammala ba. Za a tambaye ka sake kafin sakonka na gaba da aka biya.",
@@ -12403,6 +12536,8 @@
   },
   "dm": {
     "shareGroups": "Ƙungiyoyi",
+    "sendMessage": "Aika saƙo",
+    "photo": "Hoto",
     "shareKindChannel": "Tasha",
     "shareKindCommunity": "Al'umma",
     "reportMessage": "Bayar da rahoton saƙo",
@@ -12734,7 +12869,42 @@
     "reminderLater": "Ba yanzu ba"
   },
   "copy": {
+    "studio": {
+      "draw": "Zana",
+      "cancel": "Soke",
+      "prev": "Hoton baya",
+      "next": "Hoto na gaba",
+      "done": "An yi",
+      "original": "Na asali",
+      "typeHere": "Rubuta a nan",
+      "straighten": "Daidaita karkata",
+      "resetDial": "Sake saitawa",
+      "text": "Rubutu",
+      "stickers": "Lambobi",
+      "deleteLayer": "Share",
+      "undo": "Soke",
+      "mention": "Ambato",
+      "textBg": "Bango",
+      "layerHint": "Ja kalmomi da sitika don motsa su. Taɓa sau biyu don canza kalmomin."
+    },
+    "peoplesearch": {
+      "label": "Mutane",
+      "none": "Ba a sami kowa ba"
+    },
     "9db7b5ba03bb": "An mayar da shi zuwa Buƙatu",
+    "d4b1ea5708dd": "Takaitawa",
+    "ce5655253a4c": "Shiga da Riftn",
+    "caac88c81c38": "Tuni a cikin harshenku",
+    "4b3c1e0a7d21": "Kunna saƙon murya",
+    "3ac575dcce24": "Zazzage hoto",
+    "7a4ebea4b617": "Tsaida {{value1}}",
+    "f2598220db3e": "Yi wasa {{value1}}",
+    "fea4b5ceffa8": "Waƙa",
+    "4bf9a522a0de": "Sautin bidiyo",
+    "5405fb40dded": "Waƙa kawai",
+    "0f8fed0dc99b": "Bidiyo kawai",
+    "e51c5f7d0545": "Sabunta bayanan martaba bai yi nasara ba",
+    "5c2e8a1f0b74": "Fasfo na Fasfo",
     "bb2be752e079": "Ba a iya canza matsayin ba",
     "ae6a0ffbe609": "An yi alama A layi",
     "ad389aa4c08e": "Dalili:",
@@ -15139,7 +15309,7 @@
     "546ebb8eb993": "Makamashi",
     "b40b3713b43d": "Bude menu",
     "99af6606ff9d": "Menu",
-    "8ee0cba52fcd": "dehub gida",
+    "8ee0cba52fcd": "Riftn gida",
     "d696a35bdd18": "Bayanin martaba",
     "3c7e8ac23a6f": "Ku daukaka wannan shawarar",
     "ebfe8c93e18f": "Me kuke tsammani ya ɓace? Context game da abun ciki yana taimakawa fiye da kowane abu.",
@@ -18306,6 +18476,11 @@
     "6e71ae3669b1": "Fitarwar da aka ajiye ba ta samuwa"
   },
   "articles": {
+    "format": {
+      "image": "Ƙara hotuna",
+      "bold": "Mai kauri",
+      "italic": "Rubutun mai lankwasa"
+    },
     "cardLabel": "Labari · karanta na minti {{count}}",
     "readTitle": "Karanta \"{{title}}\"",
     "read": "Karanta labari",
@@ -18914,6 +19089,7 @@
   },
   "chatTabs": {
     "addToTab": "Ƙara zuwa shafi",
+    "saveFailed": "Ba a iya ajiye shafukanka ba, sake gwadawa",
     "newWith": "Sabon shafi…",
     "hide": "Ɓoye shafi",
     "edit": "Gyara shafuka",
@@ -18969,6 +19145,9 @@
     "neverLink": "Ƙungiyar Riftn ba za ta taɓa aiko maka da hanyar haɗi ta saƙon kai tsaye don gyara bayanin martabarka ko walat ɗinka ba. Kada ka buɗe hanyoyin haɗi, haɗa walat ɗinka ko sa hannu a komai. Toshe kuma ka bayar da rahoton wannan asusu."
   },
   "post": {
+    "media": {
+      "editVideo": "Gyara bidiyo"
+    },
     "destruct": {
       "offBody": "Rubutun yana nan.",
       "onBody": "Rubutun yana share kansa {{value1}} bayan an buga shi."
@@ -18976,6 +19155,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "An kulle · {{price}}",
+    "sheetPaying": "Biyan kuɗi",
+    "sheetConfirming": "Tabbatarwa",
     "lockVideo": "Kulle bidiyo",
     "lockPhoto": "Kulle hoto",
     "lockCustom": "Wani",
@@ -19088,5 +19269,197 @@
     "notInterestedHint": "Kana ganin ƙananan rubuce-rubuce daga waɗannan mutane. Ba a taɓa gaya musu ba.",
     "notInterestedEmpty": "Babu kowa a nan tukuna.",
     "showAgain": "Sake nunawa"
+  },
+  "assistantCards": {
+    "straightAway": "Nan take",
+    "photoOnly": "Hoto, babu rubutu",
+    "planOne": "Tsara saƙo 1",
+    "planMany": "Tsara saƙonnin {{count}}",
+    "spacingOn": "A raba saƙonnina da tazarar: {{gap}}",
+    "spacingOff": "A kashe raba saƙonnina da tazara?",
+    "confirmPlan": "A tsara su",
+    "confirmSpacingOn": "Kunna",
+    "confirmSpacingOff": "Kashe",
+    "planWhy": "Kowane ɗaya zai jira a cikin waɗanda aka tsara, inda za ka iya matsar da shi ko soke shi.",
+    "spacingWhy": "Kowane saƙo da ka aika ba tare da saita lokaci ba zai jira {{gap}} bayan na ƙarshe da ka aika.",
+    "spacingOffWhy": "Za a aika saƙonni da zarar ka sake aika su.",
+    "donePlanSome": "Ba a iya ƙirƙirar saƙonnin da aka tsara {{count}}, {{failed}}. Duba waɗanda aka tsara",
+    "donePlan": "An tsara saƙonnin {{count}}. Duba waɗanda aka tsara",
+    "doneSpacingOn": "An kunna raba saƙonnina da tazara",
+    "doneSpacingOff": "An kashe raba saƙonnina da tazara"
+  },
+  "liveChat": {
+    "reply": "Amsa"
+  },
+  "chatHold": {
+    "link": "Haɗa",
+    "unpin": "Cire",
+    "report": "Rahoto"
+  },
+  "liveClips": {
+    "button": "Ɗauki clip na wannan lokacin",
+    "failed": "Ba a iya yin wannan clip ba.",
+    "posted": "An buga clip zuwa Shorts",
+    "linkCopied": "An kwafi hanyar sadarwa",
+    "copyFailed": "Ba za a iya kwafa mahaɗin ba",
+    "starting": "Ana fara clip ɗinka…",
+    "capturing": "Ana ɗaukar minti na ƙarshe na rafin…",
+    "rendering": "Ana yanke clip ɗinka. Wannan na iya ɗaukar ƴan mintuna…",
+    "length": "Clip na {{seconds}}s",
+    "titlePlaceholder": "Ba clip ɗinka take",
+    "titleLabel": "Taken clip",
+    "make": "Yi clip",
+    "postToShorts": "Buga zuwa Shorts",
+    "postedBody": "Clip ɗinka yana kan Shorts. Raba shi don ƙarin mutane su sami rafin.",
+    "copyLink": "Kwafin hanyar haɗi",
+    "highlightTitle": "Fitaccen lokaci",
+    "post": "Buga",
+    "review": "Binciken",
+    "dismiss": "Rushewa",
+    "browseShorts": "Duba Shorts"
+  },
+  "spotify": {
+    "seek": "Nema",
+    "pause": "Dakatar da",
+    "play": "Yi wasa",
+    "backInPost": "Kunna a nan maimakon haka",
+    "popOut": "Fitar da shi",
+    "openInSpotify": "Bude a Spotify",
+    "tapToStart": "Taɓa kunna a cikin na'urar kunnawa ta Spotify",
+    "inCorner": "Ana kunnawa a kusurwa",
+    "playingNow": "Playing yanzu",
+    "loading": "Loading...",
+    "paused": "An dakatar",
+    "preview": "Gabatarwa",
+    "stopAndClose": "Dakatar da rufewa"
+  },
+  "msgMenu": {
+    "edited": "An gyara",
+    "today": "Yau"
+  },
+  "fullscreenChat": {
+    "today": "Yau"
+  },
+  "anyCoin": {
+    "copied": "An kwafa",
+    "back": "Komawa",
+    "sendTitle": "Aika {{symbol}}"
+  },
+  "coinPay": {
+    "title": "Ba isassun alamun",
+    "best": "Mafi kyau",
+    "unknownBalance": "Babu kuɗi",
+    "confirmInWallet": "Tabbatar a cikin walat ɗin ku..."
+  },
+  "feedFilters": {
+    "count": "Matatun {{count}} a kunne",
+    "show": "Nuna matatun",
+    "collapse": "Ɓoye matatun",
+    "savePreset": "Ajiye a matsayin saiti",
+    "clearAll": "Share duk matatun",
+    "remove": "Cire {{label}}",
+    "presetName": "Sunan saiti",
+    "save": "Ajiye",
+    "clearAllShort": "Share duka",
+    "updatePreset": "Sake sunan saiti",
+    "myPresets": "Saitunana",
+    "done": "An yi",
+    "edit": "Gyara",
+    "deletePreset": "Share {{name}}",
+    "saveCurrent": "+ Ajiye na yanzu",
+    "groupType": "Nau'i",
+    "groupDate": "Kwanan wata",
+    "groupSort": "Tsara",
+    "groupAccess": "Dama"
+  },
+  "costream": {
+    "cancelRequest": "Janye buƙata",
+    "you": "Kai",
+    "muteMe": "Kashe makirufo",
+    "unmuteMe": "Kunna makirufo",
+    "cameraOff": "Kashe kyamara",
+    "cameraOn": "Kunna kyamara",
+    "leaveScreen": "Fita",
+    "cancel": "Soke",
+    "battleMinutes": "Minti {{count}}",
+    "linkCopied": "Gayyatar mahada kwafe",
+    "join": "Shiga",
+    "decline": "Karyatawa",
+    "title": "Maraba",
+    "copyLink": "Kwafi gayyatar mahada",
+    "invite": "Gayyata",
+    "unmute": "Kunna sauti",
+    "mute": "Bakin baki",
+    "remove": "Cire",
+    "notNow": "Ba yanzu ba",
+    "home": "Je zuwa Riftn",
+    "liveNow": "Ku rayu yanzu",
+    "signInToJoin": "Haɗa don shiga"
+  },
+  "search": {
+    "close": "Kada ake katsawa",
+    "open": "Nema"
+  },
+  "articleTile": {
+    "title": "Fale-falen labarai",
+    "cover": "Murfi",
+    "dropcap": "Babban harafin farko",
+    "saveFailed": "Ba a iya ajiyewa ba. Sake gwadawa."
+  },
+  "profileImage": {
+    "coverSaved": "An sabunta banner",
+    "avatar": "Hoton Bayanan Kai",
+    "cover": "Tuta",
+    "copied": "An kwafi hoto zuwa clipboard",
+    "copyFailed": "Bai ga yiwu kiran bayanai.",
+    "change": "Canza",
+    "paste": "Jajjada",
+    "copy": "Kwafi",
+    "delete": "Share"
+  },
+  "wideVideo": {
+    "translatedFrom": "An fassara daga {{lang}}",
+    "translate": "Fassara",
+    "comments": "Sharhi",
+    "noComments": "Babu sharhi tukuna"
+  },
+  "lyricSongs": {
+    "label": "Kalmomin waƙa"
+  },
+  "postSpacing": {
+    "dripChip": "Saƙonni {{count}}, tsakanin kowanne akwai {{gap}}",
+    "chipAt": "A tazara · {{time}}",
+    "chipNow": "A tazara · yanzu",
+    "todayAt": "yau da {{time}}",
+    "tomorrowAt": "gobe da {{time}}",
+    "saveFailed": "An kasa adana wannan. Sake gwadawa.",
+    "title": "Tazara tsakanin saƙonnina",
+    "hintNext": "Ana aika kowane saƙo bayan {{gap}} da na ƙarshe. Za a aika saƙonka na gaba a {{when}}.",
+    "hintNow": "Za a aika saƙonka na gaba nan take, sannan kowane saƙo zai jira {{gap}} bayan na ƙarshe.",
+    "waiting": "{{count}} na jira a cikin Tsararru.",
+    "dripTitle": "hotuna {{count}}",
+    "dripOne": "Saƙo ɗaya mai duk {{count}}",
+    "dripEach": "Saƙo ɗaya kowanne, a tazara",
+    "onceADay": "Sau ɗaya a rana",
+    "everyHour": "Kowane awa",
+    "every": "Kowane {{gap}}",
+    "dripHint": "Na farko a {{first}}, na ƙarshe a {{last}}. Kowannensu zai shiga Tsararru, inda za ka iya motsa shi ko soke shi.",
+    "now": "yanzu",
+    "planFrom": "Tsara saƙonni {{count}} daga {{when}}",
+    "startNow": "Fara yanzu",
+    "dripDone": "An tsara saƙonni {{count}}. Na ƙarshe a {{when}}",
+    "oneDay": "kwana 1",
+    "days": "kwana {{n}}",
+    "oneHour": "awa 1",
+    "hours": "awanni {{n}}"
+  },
+  "liveTiming": {
+    "startNow": "Fara yanzu"
+  },
+  "linkTv": {
+    "openApp": "Bude Riftn",
+    "title": "Shiga a TV",
+    "signIn": "Shiga ciki",
+    "doneTitle": "An sanya hannu a cikin talabijin ɗinku"
   }
 }

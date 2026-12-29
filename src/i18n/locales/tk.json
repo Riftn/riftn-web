@@ -75,7 +75,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "Wideony üýtget"
+    "preview": {
+      "title": "Öwren",
+      "phone": "Telefon"
+    },
+    "editVideo": "Wideony üýtget",
+    "postOptions": "Poşta saýlamalary"
   },
   "collected": {
     "removeShown": "{{name}}-y gapjygyňyzdan aýryň",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "turnOn": "Açyň",
+    "stackTop": "Ýene bir ädim",
+    "stackAccent": "Goşundy kodyňyzy giriziň.",
     "wrongCode": "Bu kod gabat gelmedi. Goşundňyzdaky iň täze kody synanyşyp görüň.",
     "signingInAs": "Hasaba girilýär:",
     "signIn": "Hasaba giriň",
@@ -286,7 +293,24 @@
     "tab": "Tekst"
   },
   "comic": {
-    "showAll": "Ähli {{count}} sahypany görkez"
+    "editor": {
+      "count": "{{count}} / {{limit}} sahypa",
+      "cover": "Muňa",
+      "caption": "Bu sahypa üçin başlyk",
+      "alt": "Alt teksti: sahypa näme görkezýän"
+    },
+    "showAll": "Ähli {{count}} sahypany görkez",
+    "converted": "Indi komiks görnüşinde görkezilýär",
+    "unconverted": "Indi karusel görnüşinde görkezilýär",
+    "convertFailed": "Tertibi üýtgedip bolmady",
+    "toCarousel": "Karusel görnüşinde görkez",
+    "toComic": "Komikse öwür",
+    "cards": "Kartlara dön",
+    "open": "Komiksini aç, sahypa {{page}} / {{total}}",
+    "page": "Sahypa {{page}}",
+    "alt": "Alt teksti",
+    "pages": "Sahypalar",
+    "goto": "Sahypa {{page}}"
   },
   "comicBorder": {
     "title": "Serhet",
@@ -659,6 +683,7 @@
   },
   "contentWarning": {
     "label": "Mazmun barada duýduryş",
+    "view": "Posty Gör",
     "placeholder": "Duýduryşyňyzy şu ýere ýazyň",
     "add": "Mazmun barada duýduryş goş",
     "remove": "Mazmun barada duýduryşy aýyr",
@@ -1573,6 +1598,12 @@
   },
   "common": {
     "play": "Oýnat",
+    "more": "Mundan artyk",
+    "expand": "Gaýd et",
+    "seeAll": "Hemmesini gör",
+    "pause": "Galanlar",
+    "optional": "Istegli",
+    "saving": "Ýazylýar…",
     "copy": "Göçür",
     "confirm": "Tassykla",
     "mute": "Sessizlik",
@@ -1702,6 +1733,7 @@
   },
   "filters": {
     "sort": "Tertiple",
+    "audio": "Ses",
     "category": "Kategoriýa",
     "searchCategories": "Kategoriýalary gözle...",
     "noMatches": "Netije ýok",
@@ -2055,6 +2087,7 @@
     "loginDescription": "Ýatda saklanan bellikleriňizi görmek we dolandyrmak üçin giriň.",
     "playlist": {
       "makePublic": "Halkara oýunlar listasy",
+      "saveFailed": "Ses ýazgysy paýlaşyldy. Ony sanaw sanawyna goşmak üçin ýazgydaky Ýatda sakla düwmesini ulanyň.",
       "makePublicHint": "Bu faýly siziň profilyňyzda her kes görüp biler.",
       "publicBadge": "Halk",
       "copyLink": "Playlist baglaýyşyny nusgala",
@@ -2071,6 +2104,7 @@
   },
   "notifications": {
     "title": "Bildirişler",
+    "drawerClose": "Öwrenmeleri ýap",
     "markAllRead": "Ählisini okaldy diýip bellemek",
     "groupNew": "Täze",
     "groupToday": "Bu gün",
@@ -2280,7 +2314,6 @@
     "datePosted": "Ýazgylan senesi",
     "engagement": "Aragatnaşyk",
     "follow": "Yzarla",
-    "loginDescription": "Gözlemek we tapmak üçin giriň.",
     "noResults": "Netije tapylmady",
     "searchHistory": "Gözleg taryhy",
     "clearHistory": "Taryhy arassala",
@@ -2418,6 +2451,7 @@
   },
   "auth": {
     "accountDeleted": "Bu hasap pozuldy. Täze hasap hökmünde gaýtadan hasaba alnyp bilersiňiz.",
+    "signIn": "Saýlan",
     "accountDeletedHours_one": "Bu hasap pozuldy. Takmynan {{count}} sagatdan şol bir e-poçta ýa-da telefon bilen gaýtadan hasaba alnyp bilersiňiz.",
     "accountDeletedHours_other": "Bu hasap pozuldy. Takmynan {{count}} sagatdan şol bir e-poçta ýa-da telefon bilen gaýtadan hasaba alnyp bilersiňiz.",
     "accountDeletedDays_one": "Bu hasap pozuldy. Takmynan {{count}} günden şol bir e-poçta ýa-da telefon bilen gaýtadan hasaba alnyp bilersiňiz.",
@@ -2437,6 +2471,7 @@
       "noOne": "Hiç kim tapylmady"
     },
     "reply": "Jogap ber",
+    "searchInChat": "Gepleşikde gözle",
     "react": "Reaksiýa bildir",
     "edit": "Üýtget",
     "forward": "Ugrat",
@@ -2482,6 +2517,11 @@
   },
   "music": {
     "listeningCount_one": "{{count}} dinleýär",
+    "searchStages": "Ses otaglary",
+    "searchUpcoming": "Gelejek",
+    "searchRadioStations": "Radiostansiýalar",
+    "searchRadio": "Radyo",
+    "searchMusic": "Aýdym-saz",
     "listeningCount_other": "{{count}} dinleýär",
     "all": "Ählisi",
     "tracks": "Aýdymlar",
@@ -2555,6 +2595,13 @@
       "members_other": "{{value}} agza"
     },
     "unavailable": "Profil elýeterli däl",
+    "articleShort": "Makala",
+    "follow": "Oňa eýer",
+    "articleMinRead": "{{count}} minut okamak",
+    "articleViews": "{{views}} görüş",
+    "sortBy": "Tertiple",
+    "pinnedShort": "Berkidilen",
+    "repostedShort": "Gaýtalaň",
     "viewGrid": "Şekil Görnüşi",
     "viewList": "Sarygyň görünüşi",
     "viewMode": "Görnüş",
@@ -2602,6 +2649,10 @@
     },
     "tabs": {
       "playlists": "Çykyşlar",
+      "videos": "Wideo",
+      "live": "Göni",
+      "images": "Resim",
+      "posts": "Ýazgy",
       "dislikes": "Gowy görme",
       "likes": "Halanlar",
       "articles": "Makalalar"
@@ -2768,6 +2819,11 @@
       "saved": "Profil halas boldy."
     },
     "tasks": {
+      "pacing": {
+        "label": "Biz haçan hereket etmeli",
+        "now": "Dessine",
+        "hours": "{{count}}Saatyň üstünde"
+      },
       "privateTitle": "Esgerler özbaşdak seredilýär",
       "privateBody": "Bu häsiýet şu wagt @ maldoteth üçin ulanylýar.",
       "title": "Agentiň üstüne bir tabşyryk goýuň",
@@ -3238,6 +3294,11 @@
   },
   "governance": {
     "addMedia": "Resim ýa-da video goş",
+    "winner": "Ýagşy",
+    "optionWinner": "Ýeňiji: {{option}}",
+    "optionNoWinner": "Anyk ýeňiji ýok",
+    "optionTapToUndo": "Sesiňizi yzyna almak üçin jogabyňyza ýene basyň",
+    "optionPickOne": "Bir jogap saýlaň",
     "badgeHoldersOnly": "Diňe belge eýeleri",
     "draftSavedRetry": "Siziň proyektiňiz halas boldy — gaýtargylamaga ibermek üçin basyň.",
     "freeForBadgeHolders": "Garawul diňi we Garawul diňi. Sen nähili bagtly bolsaň-da, men hem seniň ýaly bagtly bolaryn.",
@@ -3825,7 +3886,56 @@
     "pendingSubmitted": "{{amount}} sanly wagt tabşyryldy. Tassyklaýyş heniz barlanýar. Ony gaýtadan ibermäň."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Topar sözbaşysyndan token baglaň (üýtget, soňra Ticker) we her satyn alyş bu çatda görüner.",
+      "unsupported": "${{symbol}} satyn alyş botunyň entek yzarlamaýan zynjyrynda ýa-da howuz görnüşinde. Goldanylýanlar: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism we Avalanche (Uniswap v2/v3 görnüşli howuzlar).",
+      "enabled": "Satyn alyş duýduryşlaryny goý",
+      "minUsd": "Goýmak üçin iň kiçi satyn alyş"
+    },
+    "automod": {
+      "saved": "Saklanan",
+      "noAccess": "Bu sazlamalary diňe eýe we administratorlar üýtgedip bilýär.",
+      "title": "Awto-moderasiýa",
+      "bannedWords": "Yasaklı sözcükler",
+      "saveWords": "Sözleri ýatda sakla",
+      "blockLinks": "Baglanyşyklary blokla",
+      "repeats": "Gaýtalamalary blokla",
+      "flood": "Anti-flud",
+      "floodMax": "{{count}} habarları",
+      "bannedWord": "Bu habarda bu toparyň rugsat bermeýän sözi bar.",
+      "links": "Bu toparda baglanyşyklara rugsat ýok.",
+      "repeat": "Siz muny ýaňy iberdiňiz. Täze bir zat aýdyp görüň.",
+      "floodError": "Gaty çalt iberýärsiňiz. {{value1}}s garaşyň we gaýtadan synanyşyň.",
+      "reserved": "Bu görnüşdäki habar diňe toparyň botlaryndan gelip biler.",
+      "saveFailed": "Ýatda saklap bolmady. Gaýtadan synanyşyň."
+    },
+    "entry": {
+      "chip": "Goşulmak üçin {{amount}}",
+      "failed": "Tölegiňizi entek tassyklap bilmedik. Tokenler gapjygyňyzdan çykan bolsa, bir minutdan Goşul düwmesine ýene basyň."
+    },
+    "holderGate": {
+      "chip": "Diňe eýeler · {{amount}}+",
+      "topHolders": "Iň uly eýeler",
+      "tab": "Eýeler",
+      "cleared": "Her kes ýene goşulyp biler",
+      "saved": "Eýe düzgüni ýatda saklandy",
+      "title": "Diňe eýeler",
+      "chain": "Zynjyr",
+      "dehubTokens": "Riftn tokenleri",
+      "otherToken": "Başga token",
+      "token": "Token şertnamasy",
+      "reading": "Token okalýar…",
+      "badAddress": "Bu token salgysy däl",
+      "minimum": "Iň az saklamaly mukdar",
+      "save": "Eýe düzgünini ýatda sakla",
+      "required": "Diňe eýeler: gapjygyňyzda çatlaşmak üçin bu jemgyýetiň tokeninden ýeterlik ýok.",
+      "failed": "Häzir balansyňyzy okap bolmady. Biraz soňra gaýtadan synanyşyň.",
+      "short": "Diňe eýeler: size {{need}} gerek. Sizde {{have}} bar.",
+      "saveFailed": "Eýe düzgünini ýatda saklap bolmady"
+    },
     "sortTop": "Ýokary",
+    "inMessages": "Habarlarda",
+    "addToMessages": "Habarlara goş",
     "shareLink": "Baglaýyş paýla",
     "pinnedMore": "Mundan artyk",
     "showFirst": "Ilki bilen görkez",
@@ -3891,6 +4001,12 @@
     "posts": "Postlar",
     "chat": {
       "intervalHour": "1 sagat",
+      "imageSize": "Surat 10MB-dan kiçi bolmaly",
+      "jumpToReply": "Jogap berlen habara geç",
+      "photo": "Surat",
+      "pinsText": "Tekst",
+      "pinsMedia": "Medya",
+      "pinsLinks": "Baglanyşyklar",
       "intervalHours": "{{count}} Saat",
       "intervalMinute": "1 minut",
       "intervalMinutes": "{{count}} minutlar",
@@ -3957,6 +4073,7 @@
     "showMore": "Has köpräk görkez",
     "manage": {
       "rightNotHeld": "Sen bu hakyňy özüňe bermeýärsiň",
+      "tabAutoMod": "Awto-moderasiýa we botlar",
       "customTitle": "Adat ady",
       "adminBadge": "Admin",
       "saveChanges": "Özgertmeleri Gaýd Et",
@@ -4126,6 +4243,9 @@
     "bannedFromCommunity": "Siz bu toplumdan banlanýýp berýýýz.",
     "newChat": {
       "newChannel": "Täze kanal",
+      "adminsOnly": "Bu kanalda diňe administratorlar ýazgy goýýar.",
+      "groupCreated": "Topar döredildi",
+      "channelCreated": "Kanal döredildi",
       "newGroup": "Täze topar",
       "channelName": "Kanalyň ady",
       "groupName": "Toparyň ady",
@@ -6426,7 +6546,6 @@
     "insideChatgpt": "ÇatGPT içindäki Riftn-i ulan",
     "insideChatgptCopy": "Riftn ýerli ChatGPT ulagydyr. Konektory nädip açyp başlap bolýandygyny görüň.",
     "readChatgptGuide": "ÇatGPT görkezmesini okamak",
-    "insideClaude": "Klaudyň içindäki guşlar",
     "readClaudeGuide": "Klodyň görkezmesini okap görüň",
     "communityFeed": "Içki iýmit",
     "userCreations": "Ulyjalaryň ýaradylyşy",
@@ -6653,7 +6772,7 @@
     "creator": "Ýaradyjy",
     "triggerPhrasesComma": "Trigger jümleleri (koma aýrylyşdyryldy)",
     "triggerPhrasesHint": "(koma aýrylyşdyryldy, ulanyldy)",
-    "triggerPhrasesPlaceholder": "dehub poster, dehub sosial, dehub banner",
+    "triggerPhrasesPlaceholder": "riftn poster, riftn sosial, riftn banner",
     "hubTriggersPlaceholder": "meselem, ýere düşmek, baştutanlyk, nusgaçy",
     "autoActivateHint": "Eger ulanýan habarlaryň biri bar bolsa, bu ukyp özara hereket edýär.",
     "systemPrompt": "Sistem tiz",
@@ -7158,6 +7277,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Bir minutdan soň",
+    "title": "Moderat",
     "timeout10m": "Gotdibz 10",
     "timeout1h": "Bir sagatdan soň,",
     "ban": "Bu stream'lerden ban edildi",
@@ -7636,6 +7756,7 @@
   },
   "live": {
     "chatJoined": "goşuldy",
+    "liveBadge": "Göni",
     "chatSentGift": "iberdi",
     "shop": "Dükan",
     "shopThisStream": "Men bu derýany satyn alýaryn",
@@ -7925,7 +8046,6 @@
     "youveBeenInvitedToDehub": "Sen Riftn çagyryldy",
     "joinWithCode": "Kodlara goşulmak",
     "inviterInvitedYou": "{{inviter}} sizi Riftn’a davet etti",
-    "dehubInvite": "Çakylyk",
     "continueToDehub": "Riftn-da gal",
     "copyInviteLink": "Baglaýyşy nusgala",
     "share": "Paylaş",
@@ -8349,6 +8469,12 @@
   },
   "videoPlayer": {
     "volume": "Ses",
+    "seek": "Arama",
+    "play": "Oýnat",
+    "pause": "Galanlar",
+    "unmute": "Sesini aç",
+    "mute": "Sesini öçür",
+    "restore": "Gaýd Et",
     "processing": "Videolary işlemek...",
     "processingFailed": "Video işlemesi başarnyksyz",
     "retryHint": "Hiç zat gaýtarylmaýar — biz seniň faýlyňy sakladyk.",
@@ -8541,6 +8667,7 @@
   },
   "converter": {
     "seoTitle": "Konwerter: Riftn-a wideo import et",
+    "stopped": "Dur",
     "seoDescription": "YouTube, TikTok, Instagram, X we başga ýerlerden link goýup, ony Riftn postu hökmünde neşir et.",
     "title": "Wideony import et",
     "migrateAll": "Hemmesini göçür",
@@ -11114,6 +11241,8 @@
     },
     "textSelection": {
       "applyBox": "Metin sandygy ululygyny ulgamla",
+      "italic": "Kursiw",
+      "underline": "Aşagy çyzykly",
       "applySpacing": "Arza",
       "bold": "Batyr",
       "boxHint": "Saýlama ölçegleri sahypaň ýüzleridir. Bu iki ölçegiň hem ulanyşy ýapyşmaga we metin düzgüne öwrülýär.",
@@ -11618,6 +11747,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Bu post siziň profilyňyzda we \"Follow\" da diridir, ýöne öýde görünmez. Riftn tokenlerini saklaň we her gün öýden-öýe iýmitlenmek üçin ýokary tagtlary açyň.",
+    "cut": "Kesmek",
+    "copy": "Göçür",
+    "paste": "Goý",
+    "selectAll": "Ehlisini Saýla",
     "postCostShortfall": "Bu post {{amount}}tokens we siz {{held}}saklaň.",
     "paymentConfirmingDescription": "Seniň göwreliligiň üýtgedildi. Biz tizden tölegini tassyklarys.",
     "transferIncomplete": "Öwrenme tamamlanmady. Siz indiki tölenýän ýeriňizden öň ýene-de soralarsyňyz.",
@@ -12356,6 +12489,8 @@
   },
   "dm": {
     "shareGroups": "Toparlar",
+    "sendMessage": "Habar iber",
+    "photo": "Surat",
     "shareKindChannel": "Kanal",
     "shareKindCommunity": "Jemgyýet",
     "reportMessage": "Habary şikaýat et",
@@ -12687,7 +12822,44 @@
     "reminderLater": "Häzir däl"
   },
   "copy": {
+    "studio": {
+      "draw": "Çyz",
+      "cancel": "Gaýd Et",
+      "prev": "Öňki surat",
+      "next": "Indiki surat",
+      "done": "Ýapyldy",
+      "original": "Asly",
+      "typeHere": "Şu ýere ýazyň",
+      "straighten": "Göniläň",
+      "resetDial": "Gaýd Et",
+      "text": "Tekst",
+      "stickers": "Stickerlar",
+      "deleteLayer": "Poz",
+      "undo": "Gaýd Et",
+      "mention": "Agzama",
+      "textBg": "Fon",
+      "layerHint": "Sözleri we stikerleri süýşürmek üçin olary çekiň. Sözleri üýtgetmek üçin iki gezek basyň."
+    },
+    "peoplesearch": {
+      "label": "Adamlar",
+      "none": "Hiç kim tapylmady"
+    },
     "9db7b5ba03bb": "Ýene-de Requests bölümine geçirildi",
+    "d4b1ea5708dd": "Umumy syn",
+    "ce5655253a4c": "Riftn bilen gir",
+    "caac88c81c38": "Artýk sizin dilinizde",
+    "4b3c1e0a7d21": "Ses notasyny oýna",
+    "3ac575dcce24": "Surat göçürip alyň",
+    "7a4ebea4b617": "{{value1}}",
+    "f2598220db3e": "Oynat {{value1}}",
+    "removeTickerCard": "Tiker karty aýyr",
+    "fea4b5ceffa8": "Aýdym",
+    "4bf9a522a0de": "Wideo sesi",
+    "5405fb40dded": "Diňe aýdym",
+    "dce6eb4447ef": "Gatyşyk",
+    "0f8fed0dc99b": "Diňe wideo",
+    "e51c5f7d0545": "Profil täzelenmesi başarmady",
+    "5c2e8a1f0b74": "Səs Notları",
     "bb2be752e079": "Ýagdaýy üýtgedip bolmady",
     "ae6a0ffbe609": "Nobatda diýip bellendi",
     "ad389aa4c08e": "Sebäbi:",
@@ -12771,7 +12943,6 @@
     "05dbf9aabdc7_other": "{{count}} post",
     "060dd8c409d3": "Men täze ägirt akylly çuwal bilen baglanyşykly bolup bilmedim. Täzeleşdirilmegi tamamlaň.",
     "0640fb78b7cf": "Səhifələrin ölçüsü 5 MB-dan böyük ola bilməz",
-    "066d1daed191": "Sənə qeydiyyatdan keçin.",
     "067c3e938fe0": "Email ýa-da sosial ulgam arkaly girmek — gapjyk hökmany däl, päsgelçilik däl",
     "067dd84ab978": "Ähli esasy platformalar bir ýerde",
     "06929641f3ed": "Bu siklda hiç hili güýçlendiriji galmady",
@@ -15300,7 +15471,6 @@
     "74b886bd1df4": "Sowuş zolagy döredilýär",
     "689b1ac5db50": "ÝALŇYŞLYK: ",
     "9b318c8642ba": "MAGLUMATY GIZLE",
-    "f40c6616855d": "Blog RSS Feed",
     "2bd873d6c734": "Köçürük çizgi",
     "bddb629fc59a": "Baglanyşykly postlar",
     "db704af914e9": "Twitterde ýaýratmak",
@@ -15697,7 +15867,6 @@
     "c104151457b7": "Üç ädimden ybarat",
     "7887eb17f548": "Ony synamak üçin çalt",
     "31aa434fa5e5": "Riftn for Claude: Riftn-i Claude (MCP Connector) içinde ulan",
-    "88be8e79a171": "Klaudyň içindäki guşlar",
     "dae9ea33bcbd": "ChatGPT-i saýlaň? ChatGPT görkezmesini açyň",
     "c06f5e64b9e2": "Riftn-i AI kömekçisine baglaň",
     "e29b171b4ecf": "MCP Server URL-i",
@@ -16818,7 +16987,6 @@
     "0e6ebb58c64c": "Riftn nyşanlary, funksiýalary we Web3 adalgalary boýunça doly gollanma.",
     "88d759ea02ce": "Asyl nusga",
     "af3d83f09598": "Merkezleşdirilmedik dolandyryş — Riftn-y şekillendirmek üçin teklipleri iberiň we ses beriň.",
-    "2f33a51e3171": "Ýolbaşçylyk maslahatynyň (Ýolbaşçylyk maslahatynyň) çykaran kararyna görä,",
     "34c445f7d739": "Lenta dolanmak",
     "a9868171ff61": "Riftn-daky iň ýokary token eýelerini, baýrak berýänleri we döredijileri yzarlaň.",
     "1b13ff986443": "Surat",
@@ -18243,6 +18411,11 @@
     "6e71ae3669b1": "Ýatda saklanan netije elýeterli däl"
   },
   "articles": {
+    "format": {
+      "image": "Resimleri Ekle",
+      "bold": "Galyň",
+      "italic": "Italik"
+    },
     "cardLabel": "Makal — {{count}} minut okamak",
     "readTitle": "\"{{title}}\"-i okamak",
     "read": "Makal okamak",
@@ -18850,6 +19023,7 @@
   },
   "chatTabs": {
     "addToTab": "Taba goş",
+    "saveFailed": "Tablaryňyzy ýatda saklap bolmady, gaýtadan synanyşyň",
     "newWith": "Täze tab…",
     "hide": "Taby gizle",
     "edit": "Tablary üýtget",
@@ -18905,6 +19079,9 @@
     "neverLink": "Riftn topary profiliňizi ýa-da gapjygyňyzy düzetmek üçin size hiç haçan baglanyşyk ibermez. Baglanyşyklary açmaň, gapjygyňyzy birikdirmäň ýa-da hiç zada gol çekmäň. Bu hasaby bloklaň we şikaýat ediň."
   },
   "post": {
+    "media": {
+      "editVideo": "Wideony üýtget"
+    },
     "destruct": {
       "offBody": "Ýazgy galýar.",
       "onBody": "Ýazgy goýulandan {{value1}} soň özi pozulýar."
@@ -18912,6 +19089,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Gulply · {{price}}",
+    "sheetPaying": "Ödeme",
+    "sheetConfirming": "Tassykla",
     "lockVideo": "Wideony gulpla",
     "lockPhoto": "Suraty gulpla",
     "lockCustom": "Beýleki",
@@ -18929,5 +19108,157 @@
     "notInterestedHint": "Bu adamlaryň ýazgylaryny azrak görýärsiňiz. Olara hiç haçan habar berilmeýär.",
     "notInterestedEmpty": "Bu ýerde entek hiç kim ýok.",
     "showAgain": "Ýene görkez"
+  },
+  "liveChat": {
+    "reply": "Jawap"
+  },
+  "chatHold": {
+    "link": "Baglaýyş",
+    "unpin": "Berkitmäni aýyr",
+    "report": "Şikaýat"
+  },
+  "liveClips": {
+    "button": "Bu pursaty klip et",
+    "failed": "Bu klipi döredip bolmady.",
+    "title": "Klip",
+    "posted": "Klip Shorts-a goýuldy",
+    "linkCopied": "Baglaýyş nusgalandy",
+    "copyFailed": "Linkýa kopýarýlmaz",
+    "starting": "Klipiňiz başlanýar…",
+    "capturing": "Ýaýlymyň soňky minudy alynýar…",
+    "rendering": "Klipiňiz kesilýär. Bu birnäçe minut alyp biler…",
+    "length": "{{seconds}}s klip",
+    "titlePlaceholder": "Klipiňize at beriň",
+    "titleLabel": "Klipiň ady",
+    "make": "Klip döret",
+    "postToShorts": "Shorts-a goý",
+    "postedBody": "Klipiňiz Shorts-da. Has köp adam ýaýlymy tapar ýaly ony paýlaşyň.",
+    "copyLink": "Salgyny göçüriň",
+    "highlightTitle": "Iň gowy pursat",
+    "post": "Ýazgy",
+    "review": "Seret",
+    "dismiss": "Çykyş",
+    "browseShorts": "Shorts-a göz aýla"
+  },
+  "spotify": {
+    "seek": "Arama",
+    "pause": "Galanlar",
+    "play": "Oynat",
+    "backInPost": "Muňa derek şu ýerde oýnat",
+    "popOut": "Aýratyn penjirede aç",
+    "openInSpotify": "Spotify-da açyl",
+    "tapToStart": "Spotify pleýerinde oýnat düwmesine basyň",
+    "inCorner": "Burçda oýnaýar",
+    "playingNow": "Häzir oýnaň",
+    "loading": "Ýüklemek...",
+    "paused": "Wagtlaýynça duruzyldy",
+    "preview": "Öwren",
+    "stopAndClose": "Durmak"
+  },
+  "msgMenu": {
+    "edited": "redaktirlendi",
+    "today": "Bu gün"
+  },
+  "fullscreenChat": {
+    "today": "Bu gün"
+  },
+  "anyCoin": {
+    "copied": "Göçürildi",
+    "back": "Geri",
+    "sendTitle": "{{symbol}} ibermek"
+  },
+  "coinPay": {
+    "title": "Token ýeterlik däl",
+    "best": "Iň gowy",
+    "unknownBalance": "Ähli zadyň ýokdugy",
+    "confirmInWallet": "Çantalaryňyza girip görüň..."
+  },
+  "feedFilters": {
+    "count": "{{count}} süzgüç açyk",
+    "show": "Süzgüçleri görkez",
+    "collapse": "Süzgüçleri gizle",
+    "savePreset": "Şablon hökmünde ýatda sakla",
+    "clearAll": "Ähli süzgüçleri arassala",
+    "remove": "{{label}} aýyr",
+    "presetName": "Şablonyň ady",
+    "save": "Sakla",
+    "clearAllShort": "Ählisini arassala",
+    "updatePreset": "Şablonyň adyny üýtget",
+    "myPresets": "Meniň şablonlarym",
+    "done": "Ýapyldy",
+    "edit": "Üýtget",
+    "deletePreset": "{{name}} poz",
+    "saveCurrent": "+ Häzirkini ýatda sakla",
+    "groupType": "Görnüş",
+    "groupTag": "Teg",
+    "groupDate": "Sene",
+    "groupSort": "Tertiple",
+    "groupAccess": "Elýeterlilik"
+  },
+  "costream": {
+    "cancelRequest": "Haýyşy ýatyrmak",
+    "you": "Siz",
+    "muteMe": "Mikrofon",
+    "unmuteMe": "Mikrofon",
+    "cameraOff": "Kamerany söndür",
+    "cameraOn": "Kamera açylýar",
+    "leaveScreen": "Terk et",
+    "cancel": "Gaýd Et",
+    "battleMinutes": "{{count}} dakika",
+    "linkCopied": "Kopyalan baglaýyş çagyryň",
+    "join": "Gir",
+    "decline": "Ýatyrmak",
+    "title": "Mekemler",
+    "copyLink": "Baglaýyşy nusgala",
+    "invite": "Çakylyk",
+    "unmute": "Sesini aç",
+    "mute": "Sesini öçür",
+    "remove": "Aýyr",
+    "notNow": "Häzir däl",
+    "home": "Riftn-a baryň",
+    "liveNow": "Häzir ýaşamak",
+    "signInToJoin": "Öýleşmek üçin"
+  },
+  "search": {
+    "close": "Gözlegi ýap",
+    "open": "Aýryş"
+  },
+  "articleTile": {
+    "title": "Makala plitkalary",
+    "cover": "Örtük",
+    "dropcap": "Uly baş harp",
+    "saveFailed": "Ýatda saklap bolmady. Gaýtadan synanyşyň."
+  },
+  "profileImage": {
+    "coverSaved": "Banner täzelendi",
+    "avatar": "Profil suraty",
+    "cover": "Baner",
+    "copied": "Surat göçürildi",
+    "copyFailed": "Ol suraty göçürip bolmady",
+    "change": "Üýtget",
+    "paste": "Goý",
+    "copy": "Göçür",
+    "delete": "Poz"
+  },
+  "wideVideo": {
+    "translatedFrom": "{{lang}} -dan terjime edildi",
+    "translate": "Terjime et",
+    "comments": "Teswirler",
+    "noComments": "Entek teswir ýok"
+  },
+  "lyricSongs": {
+    "label": "Aýdymyň sözleri",
+    "allow": "Başgalara bu sözleri ulanyp, size salgylanyp, AI aýdymlaryny döretmäge we paýlaşmaga rugsat beriň.",
+    "unavailable": "Bu sözler indi elýeterli däl.",
+    "credit": "Sözleriň awtory: @{{author}}"
+  },
+  "liveTiming": {
+    "startNow": "Häzir başla"
+  },
+  "linkTv": {
+    "openApp": "Riftny Aç",
+    "title": "Telewizorda giriň",
+    "signIn": "Saýlan",
+    "doneTitle": "Telewizýa açylýar"
   }
 }

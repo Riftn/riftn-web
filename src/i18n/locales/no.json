@@ -75,7 +75,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "Rediger video"
+    "preview": {
+      "title": "Forhåndsvisning",
+      "phone": "Telefon"
+    },
+    "editVideo": "Rediger video",
+    "postOptions": "Valgmuligheter"
   },
   "collected": {
     "removeShown": "Fjern {{name}} fra lommeboken din",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "turnOn": "Slå på",
+    "stackTop": "Ett steg til",
+    "stackAccent": "Skriv inn app-koden din.",
     "wrongCode": "Den koden stemte ikke. Prøv den nyeste i appen din.",
     "signingInAs": "Logger inn som",
     "signIn": "Logg inn",
@@ -288,7 +295,24 @@
     "tab": "Tekst"
   },
   "comic": {
-    "showAll": "Vis alle {{count}} sidene"
+    "editor": {
+      "count": "{{count}} av {{limit}} sider",
+      "cover": "Omslag",
+      "caption": "Caption for denne siden",
+      "alt": "Alternativ tekst: hva siden viser"
+    },
+    "showAll": "Vis alle {{count}} sidene",
+    "converted": "Vises nå som tegneserie",
+    "unconverted": "Vises nå som karusell",
+    "convertFailed": "Kunne ikke endre oppsettet",
+    "toCarousel": "Vis som karusell",
+    "toComic": "Gjør til tegneserie",
+    "cards": "Tilbake til kortene",
+    "open": "Åpen comic, side {{page}} av {{total}}",
+    "page": "Side {{page}}",
+    "alt": "Alternativ tekst",
+    "pages": "Sider",
+    "goto": "Side {{page}}"
   },
   "comicBorder": {
     "title": "Kant",
@@ -661,6 +685,7 @@
   },
   "contentWarning": {
     "label": "Innholdsadvarsel",
+    "view": "Vis innlegg",
     "placeholder": "Skriv advarselen din her",
     "add": "Legg til innholdsadvarsel",
     "remove": "Fjern innholdsadvarsel",
@@ -1579,6 +1604,12 @@
   },
   "common": {
     "play": "Spill av",
+    "more": "Flere",
+    "expand": "Utvid",
+    "seeAll": "Se alle",
+    "pause": "Sett på pause",
+    "optional": "Valgfritt",
+    "saving": "Lagrer…",
     "copy": "Kopier",
     "confirm": "Bekrefte",
     "mute": "Munn",
@@ -1708,6 +1739,7 @@
   },
   "filters": {
     "sort": "Sorter",
+    "audio": "Lyd",
     "category": "Kategori",
     "searchCategories": "Søk i kategorier...",
     "noMatches": "Ingen treff",
@@ -2061,6 +2093,7 @@
     "loginDescription": "Logg inn for å se og administrere de lagrede bokmerkene dine.",
     "playlist": {
       "makePublic": "Offentlig spilleliste",
+      "saveFailed": "Lyd lagt ut. Bruk Lagre på innlegget for å legge den til i spillelisten.",
       "makePublicHint": "Alle kan se denne mappen på profilen din.",
       "publicBadge": "Offentlig",
       "copyLink": "Kopier spillelistelenke",
@@ -2077,6 +2110,7 @@
   },
   "notifications": {
     "title": "Varsler",
+    "drawerClose": "Lukk varslinger",
     "markAllRead": "Merk alle som lest",
     "groupNew": "Nytt",
     "groupToday": "I dag",
@@ -2424,6 +2458,7 @@
   },
   "auth": {
     "accountDeleted": "Denne kontoen ble slettet. Du kan registrere deg på nytt som en ny konto.",
+    "signIn": "Logg inn",
     "accountDeletedHours_one": "Denne kontoen ble slettet. Du kan registrere deg på nytt med samme e-post eller telefon om omtrent {{count}} time.",
     "accountDeletedHours_other": "Denne kontoen ble slettet. Du kan registrere deg på nytt med samme e-post eller telefon om omtrent {{count}} timer.",
     "accountDeletedDays_one": "Denne kontoen ble slettet. Du kan registrere deg på nytt med samme e-post eller telefon om omtrent {{count}} dag.",
@@ -2443,6 +2478,7 @@
       "noOne": "Fant ingen"
     },
     "reply": "Svar",
+    "searchInChat": "Søk i chat",
     "react": "Reager",
     "edit": "Rediger",
     "forward": "Videresend",
@@ -2488,6 +2524,10 @@
   },
   "music": {
     "listeningCount_one": "{{count}} lytting",
+    "searchStages": "Lydrom",
+    "searchUpcoming": "Kommende",
+    "searchRadioStations": "Radiostasjoner",
+    "searchMusic": "Musikk",
     "listeningCount_other": "{{count}} lytting",
     "all": "Alle",
     "tracks": "Spor",
@@ -2561,6 +2601,12 @@
       "members_other": "{{value}} medlemmer"
     },
     "unavailable": "Profilen er ikke tilgjengelig",
+    "articleShort": "Artikkel",
+    "follow": "Følg",
+    "articleMinRead": "{{count}} min lesing",
+    "articleViews": "{{views}} visninger",
+    "sortBy": "Sorter etter",
+    "pinnedShort": "Festet",
     "viewGrid": "Rutenettvisning",
     "viewList": "Listevisning",
     "viewMode": "Utsikt",
@@ -2608,6 +2654,9 @@
     },
     "tabs": {
       "playlists": "Spillelister",
+      "live": "Direkte",
+      "images": "Bilde",
+      "posts": "Publiser",
       "dislikes": "Misliker",
       "likes": "Liker",
       "articles": "Artikler"
@@ -2776,6 +2825,11 @@
       "saved": "Profilen er lagret."
     },
     "tasks": {
+      "pacing": {
+        "label": "Når man skal handle",
+        "now": "Umiddelbart",
+        "hours": "Over {{count}} timer"
+      },
       "privateTitle": "Agenter er i privat forhåndsvisning",
       "privateBody": "Denne funksjonen er for øyeblikket tilgjengelig for @maldoteth.",
       "title": "Gi en agent en oppgave",
@@ -3247,6 +3301,11 @@
   },
   "governance": {
     "addMedia": "Legg til bilde eller video",
+    "winner": "Vinner",
+    "optionWinner": "Vinner: {{option}}",
+    "optionNoWinner": "Ingen klar vinner",
+    "optionTapToUndo": "Trykk på svaret ditt igjen for å trekke tilbake stemmen",
+    "optionPickOne": "Velg ett svar",
     "badgeHoldersOnly": "Badegholdere bare",
     "draftSavedRetry": "Din utkast er lagret — trykk Send inn for å prøve på nytt.",
     "freeForBadgeHolders": "Kostnadsfritt for badegholdere. Din utkast lagres mens du skriver.",
@@ -3834,7 +3893,58 @@
     "pendingSubmitted": "{{amount}} tokens innsendt. Bekreftelse blir fortsatt sjekket. Ikke send den igjen."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Koble et token fra gruppeoverskriften (rediger, deretter Ticker), så vises hvert kjøp i denne chatten.",
+      "unsupported": "${{symbol}} er på en kjede eller pooltype kjøpsboten ikke følger ennå. Støttet: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism og Avalanche (pooler i Uniswap v2/v3-stil).",
+      "enabled": "Publiser kjøpsvarsler",
+      "minUsd": "Minste kjøp som publiseres"
+    },
+    "automod": {
+      "saved": "Lagret",
+      "noAccess": "Bare eieren og administratorer kan endre disse innstillingene.",
+      "title": "Automoderering",
+      "bannedWords": "Bannede ord",
+      "bannedWordsPlaceholder": "svindel\nrug pull",
+      "saveWords": "Lagre ord",
+      "blockLinks": "Blokker lenker",
+      "repeats": "Blokker gjentakelser",
+      "flood": "Anti-flood",
+      "floodMax": "{{count}} meldinger",
+      "bannedWord": "Meldingen inneholder et ord denne gruppen ikke tillater.",
+      "links": "Lenker er ikke tillatt i denne gruppen.",
+      "repeat": "Du sendte nettopp det. Prøv å si noe nytt.",
+      "floodError": "Du sender for fort. Vent {{value1}} s og prøv igjen.",
+      "reserved": "Den typen melding kan bare komme fra gruppens boter.",
+      "saveFailed": "Kunne ikke lagre. Prøv igjen."
+    },
+    "entry": {
+      "chip": "{{amount}} for å bli med",
+      "failed": "Vi kunne ikke bekrefte betalingen ennå. Hvis tokens har forlatt lommeboken din, trykk Bli med igjen om et minutt."
+    },
+    "holderGate": {
+      "chip": "Kun for holdere · {{amount}}+",
+      "topHolders": "Største holdere",
+      "tab": "Holdere",
+      "cleared": "Alle kan bli med igjen",
+      "saved": "Holderregel lagret",
+      "title": "Kun for holdere",
+      "chain": "Kjede",
+      "which": "Tegn",
+      "dehubTokens": "Riftn-tokens",
+      "otherToken": "Et annet token",
+      "token": "Tokenkontrakt",
+      "reading": "Leser token…",
+      "badAddress": "Det er ikke en tokenadresse",
+      "minimum": "Minimum å holde",
+      "save": "Lagre holderregel",
+      "required": "Kun for holdere: lommeboken din har ikke nok av dette fellesskapets token til å chatte.",
+      "failed": "Kunne ikke lese saldoen din akkurat nå. Prøv igjen om litt.",
+      "short": "Kun for holdere: du trenger {{need}}. Du har {{have}}.",
+      "saveFailed": "Kunne ikke lagre holderregelen"
+    },
     "sortTop": "Topp",
+    "inMessages": "I Meldinger",
+    "addToMessages": "Legg til i Meldinger",
     "shareLink": "Del lenke",
     "pinnedMore": "Flere",
     "showFirst": "Vis først",
@@ -3900,6 +4010,12 @@
     "posts": "Innlegg",
     "chat": {
       "intervalHour": "1 time",
+      "imageSize": "Bildet må være under 10 MB",
+      "jumpToReply": "Gå til besvart melding",
+      "photo": "Foto",
+      "pinsText": "Tekst",
+      "pinsMedia": "Medier",
+      "pinsLinks": "Lenker",
       "intervalHours": "{{count}} timer",
       "intervalMinute": "1 minutt",
       "intervalMinutes": "{{count}} minutter",
@@ -3966,6 +4082,7 @@
     "showMore": "Vis mer",
     "manage": {
       "rightNotHeld": "Du har ikke denne retten selv",
+      "tabAutoMod": "Automoderering og boter",
       "customTitle": "Tilpasset tittel",
       "adminBadge": "Admin",
       "saveChanges": "Lagre endringer",
@@ -4136,6 +4253,9 @@
     "bannedFromCommunity": "Du er fratatt tilgang til dette samfunnet",
     "newChat": {
       "newChannel": "Ny kanal",
+      "adminsOnly": "Bare administratorer publiserer i denne kanalen.",
+      "groupCreated": "Gruppe opprettet",
+      "channelCreated": "Kanal opprettet",
       "newGroup": "Ny gruppe",
       "channelName": "Kanalnavn",
       "groupName": "Gruppenavn",
@@ -6682,7 +6802,7 @@
     "triggerPhrases": "Triggerfraser",
     "triggerPhrasesComma": "Utløserfraser (kommaseparert)",
     "triggerPhrasesHint": "(komma-adskilt, brukt med /)",
-    "triggerPhrasesPlaceholder": "dehub-poster, dehub-sosiale, dehub-banner",
+    "triggerPhrasesPlaceholder": "riftn-poster, riftn-sosiale, riftn-banner",
     "hubTriggersPlaceholder": "eks. landing, overskrift, tekstforfatter",
     "autoActivateHint": "Når brukerens meldinger inneholder en av disse, aktiveres denne ferdigheten automatisk.",
     "systemPrompt": "Systemspørsmål",
@@ -6852,7 +6972,6 @@
     "signInToTradeCta": "Logg inn for å handle"
   },
   "usernames": {
-    "seoTitle": "Raw",
     "title": "Brukernavn",
     "tabBrowse": "Bla gjennom",
     "tabSell": "Browse",
@@ -7188,6 +7307,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Tidsutløp i 1 minutt",
+    "title": "Moderer",
     "timeout10m": "Tidsutløp i 10 minutter",
     "timeout1h": "Tidsutløp i 1 time",
     "ban": "Bann fra disse strømmene",
@@ -7669,6 +7789,7 @@
   },
   "live": {
     "chatJoined": "ble med",
+    "liveBadge": "DIREKTE",
     "chatSentGift": "sendte",
     "shop": "Butikk",
     "shopThisStream": "Kjøp denne strømmen",
@@ -8384,6 +8505,12 @@
   },
   "videoPlayer": {
     "volume": "Lydstyrke",
+    "seek": "Søk",
+    "play": "Spille",
+    "pause": "Sett på pause",
+    "unmute": "Opphev demping",
+    "mute": "Demp",
+    "restore": "Restaurere",
     "processing": "Behandler video",
     "processingFailed": "Videobehandlingen mislyktes",
     "retryHint": "Ingenting å laste opp på nytt – vi beholdt filen din.",
@@ -8576,6 +8703,7 @@
   },
   "converter": {
     "seoTitle": "Konverter: importer en video til Riftn",
+    "stopped": "Stoppet",
     "seoDescription": "Lim inn en lenke fra YouTube, TikTok, Instagram, X og mer, og publiser den som et Riftn-innlegg.",
     "title": "Importer en video",
     "migrateAll": "Migrer alt",
@@ -11158,6 +11286,8 @@
     },
     "textSelection": {
       "applyBox": "Bruk tekstboksstørrelse",
+      "italic": "Kursiv",
+      "underline": "Understrek",
       "applySpacing": "Søke",
       "bold": "Fet",
       "boxHint": "Boksdimensjoner er prosentandeler av siden før lagtransformasjoner. Bruk av begge dimensjonene aktiverer bryting og teksttilpasning.",
@@ -11662,6 +11792,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Dette innlegget er publisert på profilen din og i Følgere, men det vil ikke vises i startfeeden. Hold flere Riftn-tokens for å låse opp flere merker og større daglig rekkevidde i startfeeden.",
+    "cut": "Klipp ut",
+    "copy": "Kopier",
+    "paste": "Lim inn",
+    "selectAll": "Velg alle",
     "postCostShortfall": "Dette innlegget koster {{amount}} tokens og du har {{held}}.",
     "paymentConfirmingDescription": "Tokenene dine er overført. Vi bekrefter betalingen snart.",
     "transferIncomplete": "Tokenoverføringen ble ikke fullført. Du vil bli spurt på nytt før ditt neste betalte innlegg.",
@@ -12400,6 +12534,8 @@
   },
   "dm": {
     "shareGroups": "Grupper",
+    "sendMessage": "Send melding",
+    "photo": "Bilde",
     "shareKindChannel": "Kanal",
     "shareKindCommunity": "Fellesskap",
     "reportMessage": "Rapporter melding",
@@ -12731,7 +12867,42 @@
     "reminderLater": "Ikke nå"
   },
   "copy": {
+    "studio": {
+      "draw": "Tegn",
+      "cancel": "Avbryt",
+      "prev": "Forrige bilde",
+      "next": "Neste bilde",
+      "done": "Ferdig",
+      "typeHere": "Skriv her",
+      "straighten": "Rett opp",
+      "resetDial": "Tilbakestill",
+      "text": "Tekst",
+      "stickers": "Klistremerker",
+      "deleteLayer": "Slett",
+      "undo": "Angre",
+      "mention": "Omtale",
+      "textBg": "Bakgrunn",
+      "layerHint": "Dra ord og klistremerker for å flytte dem. Trykk to ganger for å endre ordene."
+    },
+    "peoplesearch": {
+      "label": "Folk",
+      "none": "Ingen personer funnet"
+    },
     "9db7b5ba03bb": "Flyttet tilbake til forespørsler",
+    "d4b1ea5708dd": "Oversikt",
+    "ce5655253a4c": "Logg inn med Riftn",
+    "caac88c81c38": "Allerede på din språk",
+    "4b3c1e0a7d21": "Spill av talenotat",
+    "3ac575dcce24": "Last ned bilde",
+    "f2598220db3e": "Spill {{value1}}",
+    "removeTickerCard": "Fjern tickerkort",
+    "fea4b5ceffa8": "Sang",
+    "4bf9a522a0de": "Videolyd",
+    "5405fb40dded": "Kun sang",
+    "dce6eb4447ef": "Miks",
+    "0f8fed0dc99b": "Kun video",
+    "e51c5f7d0545": "Profiloppdatering feilet",
+    "5c2e8a1f0b74": "Stemme Notes",
     "bb2be752e079": "Kunne ikke endre statusen",
     "ae6a0ffbe609": "Merket som I kø",
     "ad389aa4c08e": "Hvorfor:",
@@ -15134,7 +15305,7 @@
     "546ebb8eb993": "Filtre",
     "b40b3713b43d": "Åpne meny",
     "99af6606ff9d": "Meny",
-    "8ee0cba52fcd": "dehub hjem",
+    "8ee0cba52fcd": "Riftn hjem",
     "d696a35bdd18": "Profil",
     "3c7e8ac23a6f": "Vedtak",
     "13f597e9b138": "Send inn et vedtak",
@@ -18305,6 +18476,11 @@
     "6e71ae3669b1": "Lagret resultat er ikke tilgjengelig"
   },
   "articles": {
+    "format": {
+      "image": "Legg til bilder",
+      "bold": "Fet tekst",
+      "italic": "Kursiv tekst"
+    },
     "cardLabel": "Artikkel · {{count}} min lesing",
     "readTitle": "Les \"{{title}}\"",
     "read": "Les artikkel",
@@ -18913,6 +19089,7 @@
   },
   "chatTabs": {
     "addToTab": "Legg til i fane",
+    "saveFailed": "Kunne ikke lagre fanene dine, prøv igjen",
     "newWith": "Ny fane…",
     "hide": "Skjul fane",
     "edit": "Rediger faner",
@@ -18968,6 +19145,9 @@
     "neverLink": "Riftn-teamet vil aldri sende deg en DM med en lenke for å fikse profilen eller lommeboken din. Ikke åpne lenker, koble til lommeboken eller signer noe. Blokker og rapporter denne kontoen."
   },
   "post": {
+    "media": {
+      "editVideo": "Rediger video"
+    },
     "destruct": {
       "offBody": "Innlegget blir liggende.",
       "onBody": "Innlegget sletter seg selv {{value1}} etter at det publiseres."
@@ -18975,6 +19155,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Låst · {{price}}",
+    "sheetPaying": "Betaling",
+    "sheetConfirming": "Bekrefter",
     "lockVideo": "Lås video",
     "lockPhoto": "Lås bilde",
     "lockCustom": "Annet",
@@ -18992,5 +19174,152 @@
     "notInterestedHint": "Du ser færre innlegg fra disse personene. De får aldri vite det.",
     "notInterestedEmpty": "Ingen her ennå.",
     "showAgain": "Vis igjen"
+  },
+  "liveChat": {
+    "reply": "Svar"
+  },
+  "chatHold": {
+    "link": "Lenke",
+    "unpin": "Løsne",
+    "report": "Rapporter"
+  },
+  "liveClips": {
+    "button": "Klipp dette øyeblikket",
+    "failed": "Dette klippet kunne ikke lages.",
+    "title": "Klipp",
+    "posted": "Klipp publisert til Kortfilmer",
+    "linkCopied": "Link kopiert",
+    "copyFailed": "Kunne ikke kopiere lenken",
+    "starting": "Starter klippet ditt…",
+    "capturing": "Henter siste minutt av sendingen…",
+    "rendering": "Klipper klippet ditt. Dette kan ta noen minutter…",
+    "length": "{{seconds}} s klipp",
+    "titlePlaceholder": "Gi klippet ditt en tittel",
+    "titleLabel": "Klipptittel",
+    "make": "Lag klipp",
+    "postToShorts": "Publiser til Kortfilmer",
+    "postedBody": "Klippet ditt er på Kortfilmer. Del det så flere finner sendingen.",
+    "copyLink": "Kopier lenke",
+    "highlightTitle": "Høydepunkt",
+    "post": "Publiser",
+    "review": "Gjennomgå",
+    "dismiss": "Avskjedige",
+    "browseShorts": "Bla i Shorts"
+  },
+  "spotify": {
+    "seek": "Søk",
+    "play": "Spille",
+    "backInPost": "Spill av her i stedet",
+    "popOut": "Løsne",
+    "openInSpotify": "Åpne i Spotify",
+    "tapToStart": "Trykk på spill av i Spotify-spilleren",
+    "inCorner": "Spilles av i hjørnet",
+    "playingNow": "Spiller nå",
+    "loading": "Laster…",
+    "paused": "Pausert",
+    "preview": "Forhåndsvisning",
+    "stopAndClose": "Stopp og lukk"
+  },
+  "msgMenu": {
+    "edited": "redigert",
+    "today": "I dag"
+  },
+  "fullscreenChat": {
+    "today": "I dag"
+  },
+  "anyCoin": {
+    "copied": "Kopiert",
+    "back": "Tilbake"
+  },
+  "coinPay": {
+    "title": "Ikke nok tokens",
+    "best": "Beste",
+    "unknownBalance": "Saldo utilgjengelig",
+    "confirmInWallet": "Bekreft i lommeboken din…"
+  },
+  "feedFilters": {
+    "count": "{{count}} filtre på",
+    "show": "Vis filtre",
+    "collapse": "Skjul filtre",
+    "savePreset": "Lagre som forhåndsinnstilling",
+    "clearAll": "Fjern alle filtre",
+    "remove": "Fjern {{label}}",
+    "presetName": "Navn på forhåndsinnstilling",
+    "save": "Lagre",
+    "clearAllShort": "Fjern alle",
+    "updatePreset": "Gi nytt navn til forhåndsinnstilling",
+    "myPresets": "Mine forhåndsinnstillinger",
+    "done": "Ferdig",
+    "edit": "Rediger",
+    "deletePreset": "Slett {{name}}",
+    "saveCurrent": "+ Lagre gjeldende",
+    "groupTag": "Tagg",
+    "groupDate": "Dato",
+    "groupSort": "Sorter",
+    "groupAccess": "Tilgang"
+  },
+  "costream": {
+    "cancelRequest": "Avbryt forespørsel",
+    "you": "Du",
+    "muteMe": "Stemme på mikrofon",
+    "unmuteMe": "Slå av mikrofon",
+    "cameraOff": "Slå av kamera",
+    "cameraOn": "Slå på kamera",
+    "leaveScreen": "Forlat",
+    "cancel": "Avbryt",
+    "linkCopied": "Invitasjonslenke kopiert",
+    "join": "Bli med",
+    "decline": "Avslå",
+    "title": "Gjester",
+    "copyLink": "Kopier invitasjonslenken",
+    "invite": "Invitere",
+    "unmute": "Opphev demping",
+    "mute": "Demp",
+    "remove": "Fjern",
+    "notNow": "Ikke nå",
+    "home": "Gå til Riftn",
+    "liveNow": "Lev nå",
+    "signInToJoin": "Koble til for å bli medlem"
+  },
+  "search": {
+    "close": "Lukk søket",
+    "open": "Søk"
+  },
+  "articleTile": {
+    "title": "Artikkelfliser",
+    "cover": "Forsidebilde",
+    "dropcap": "Initial",
+    "saveFailed": "Kunne ikke lagre. Prøv igjen."
+  },
+  "profileImage": {
+    "coverSaved": "Banner oppdatert",
+    "avatar": "Profilbilde",
+    "copied": "Bilde kopiert til utklippstavle",
+    "copyFailed": "Kunne ikke kopiere det bildet",
+    "change": "Endre",
+    "paste": "Lim inn",
+    "copy": "Kopier",
+    "delete": "Slett"
+  },
+  "wideVideo": {
+    "translatedFrom": "Oversett fra {{lang}}",
+    "translate": "Oversett",
+    "comments": "Kommentarer",
+    "noComments": "Ingen kommentarer ennå"
+  },
+  "lyricSongs": {
+    "label": "Sangtekst",
+    "allow": "La andre lage og legge ut AI-sanger med disse ordene, med kreditering til deg.",
+    "unavailable": "Disse sangtekstene er ikke lenger tilgjengelige.",
+    "credit": "Sangtekst av @{{author}}"
+  },
+  "liveTiming": {
+    "startNow": "Start nå"
+  },
+  "linkTv": {
+    "openApp": "Åpne Riftn",
+    "title": "Logg inn på en TV",
+    "signIn": "Logg inn",
+    "doneTitle": "TV-en din er logget på"
   }
 }

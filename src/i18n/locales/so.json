@@ -75,7 +75,12 @@
     "backToBuild": "Dhisme"
   },
   "upload": {
-    "editVideo": "Wax ka beddel muuqaalka"
+    "preview": {
+      "title": "Horudhac",
+      "phone": "Telefoon"
+    },
+    "editVideo": "Wax ka beddel muuqaalka",
+    "postOptions": "Ikhtiyaarrada qoraalka"
   },
   "collected": {
     "removeShown": "{{name}} ka saar boorsadaada lacagta",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "turnOn": "Daar",
+    "stackTop": "Tallaabo kale",
+    "stackAccent": "Geli koodhka abkaaga.",
     "wrongCode": "Koodhkaasi ma waafaqsana. Isku day kan ugu cusub ee ku jira abkaaga.",
     "signingInAs": "Waxaad u soo galaysaa sidii",
     "signIn": "Soo gal",
@@ -288,7 +295,24 @@
     "tab": "Qoraal"
   },
   "comic": {
-    "showAll": "Muuji dhammaan {{count}} bog"
+    "editor": {
+      "count": "{{count}} diyaaradood oo {{limit}} dibedda",
+      "cover": "Dabool",
+      "caption": "Qoraalka sawirka boggan",
+      "alt": "Alt text: waxa boggu muujinayo"
+    },
+    "showAll": "Muuji dhammaan {{count}} bog",
+    "converted": "Hadda waxaa loo muujinayaa kartuun",
+    "unconverted": "Hadda waxaa loo muujinayaa carousel",
+    "convertFailed": "Qaabka lama beddeli karin",
+    "toCarousel": "U muuji sidii carousel",
+    "toComic": "Ka dhig kartuun",
+    "title": "Qiso sawir leh",
+    "cards": "Kuwaaga ka dib ah karti",
+    "open": "Fur kartuunka, bogga {{page}} ee {{total}}",
+    "alt": "Mawduuc aad u ah",
+    "pages": "Bogag",
+    "tab": "Qiso sawir leh"
   },
   "comicBorder": {
     "title": "Xuduud",
@@ -661,6 +685,7 @@
   },
   "contentWarning": {
     "label": "Digniinta waxa ku jira",
+    "view": "Fiiri boostada",
     "placeholder": "Halkan ku qor digniintaada",
     "add": "Ku dar digniinta waxa ku jira",
     "remove": "Ka saar digniinta waxa ku jira",
@@ -1579,6 +1604,12 @@
   },
   "common": {
     "play": "Daar",
+    "more": "Dheeraad ah",
+    "expand": "Ballaarinta",
+    "seeAll": "Dhammaan eeg",
+    "pause": "Jooji",
+    "optional": "Ikhtiyaar",
+    "saving": "Kaydinaya…",
     "copy": "Koobi",
     "confirm": "Xaqiiji",
     "mute": "Afka",
@@ -1708,6 +1739,7 @@
   },
   "filters": {
     "sort": "Kala sooc",
+    "audio": "Cod",
     "category": "Qaybta",
     "searchCategories": "Raadi qaybaha...",
     "noMatches": "Wax u dhigma ma jiro",
@@ -2061,6 +2093,7 @@
     "loginDescription": "Soo gal si aad u aragto oo aad u maamusho calaamadahaaga la keydiyay.",
     "playlist": {
       "makePublic": "Liiska Ciyaarta Dadweynaha",
+      "saveFailed": "Maqalka waa la soo dhejiyey. Isticmaal Kaydi oo ku yaal qoraalka si aad ugu darto liiska heesaha.",
       "makePublicHint": "Qof kastaa wuxuu ku arki karaa faylkan astaantaada.",
       "publicBadge": "Dadweynaha",
       "copyLink": "Nuqul Liiska Ciyaarta",
@@ -2077,6 +2110,7 @@
   },
   "notifications": {
     "title": "Ogeysiisyo",
+    "drawerClose": "Xidh ogeysiisyada",
     "markAllRead": "Ka dhig dhammaan la akhristahy",
     "groupNew": "Cusub",
     "groupToday": "Maanta",
@@ -2424,6 +2458,7 @@
   },
   "auth": {
     "accountDeleted": "Akoonkan waa la tirtiray. Waxaad mar kale isu diiwaangelin kartaa akoon cusub ahaan.",
+    "signIn": "Gal",
     "accountDeletedHours_one": "Akoonkan waa la tirtiray. Waxaad mar kale isku diiwaangelin kartaa isla iimaylka ama taleefanka qiyaastii {{count}} saac kadib.",
     "accountDeletedHours_other": "Akoonkan waa la tirtiray. Waxaad mar kale isku diiwaangelin kartaa isla iimaylka ama taleefanka qiyaastii {{count}} saacadood kadib.",
     "accountDeletedDays_one": "Akoonkan waa la tirtiray. Waxaad mar kale isku diiwaangelin kartaa isla iimaylka ama taleefanka qiyaastii {{count}} maalin kadib.",
@@ -2443,6 +2478,7 @@
       "noOne": "Qofna lama helin"
     },
     "reply": "Jawaab",
+    "searchInChat": "Ka raadi wada-hadalka",
     "react": "Falceli",
     "edit": "Wax ka beddel",
     "forward": "U gudbi",
@@ -2488,6 +2524,11 @@
   },
   "music": {
     "listeningCount_one": "{{count}} maqsood",
+    "searchStages": "Qolalka codka",
+    "searchUpcoming": "Soo socda",
+    "searchRadioStations": "Idaacadaha",
+    "searchRadio": "Raadiyaha",
+    "searchMusic": "Muusig",
     "listeningCount_other": "{{count}} maqsood",
     "all": "Dhammaan",
     "tracks": "Heesaha",
@@ -2561,6 +2602,13 @@
       "members_other": "{{value}} xubnood"
     },
     "unavailable": "Bogga lama heli karo",
+    "articleShort": "Maqaal",
+    "follow": "Raac",
+    "articleMinRead": "{{count}} daqiiqo oo akhris ah",
+    "articleViews": "{{views}} daawasho",
+    "sortBy": "U kala saar",
+    "pinnedShort": "La dhejiyay",
+    "repostedShort": "Dib u soo celinta",
     "viewGrid": "Muuqaalka Grid",
     "viewList": "Muuqaalka Liiska",
     "viewMode": "Eeg",
@@ -2608,6 +2656,10 @@
     },
     "tabs": {
       "playlists": "Liisaska ciyaarta",
+      "videos": "Fiidiyowga",
+      "live": "Toos",
+      "images": "Sawirka",
+      "posts": "Qoraal",
       "dislikes": "Aan la jeclaysan",
       "likes": "Jeclaansho",
       "articles": "Maqaallo"
@@ -2676,7 +2728,6 @@
     "sortAZ": "A ilaa Z",
     "filterCountry": "Dalka",
     "seoTitle": "Telefishanka tooska ah: Khaanadaha bilaashka ah ee ka imanaya adduunka oo dhan",
-    "seoDescription": "Halkan Ka Daawo Idaacadaha Tv-ga Tooska Ah Ee Bilaashka Ah Ee Dunida Oo Dhan | Dhaymoole News Wararka, isboortiga, madadaalada iyo in ka badan, ayaa ku qulqulaya biraawsarka, looma baahna is-diiwaangelin.",
     "srHeading": "Riftn Live TV — Baraha Bulshada ee Aan Dhexe Ahayn, Ka Adkaysta Faafreebka & Xorriyadda Hadalka",
     "searchPlaceholder": "Raadi kanaallada",
     "filterAll": "Dhammaan",
@@ -2776,6 +2827,11 @@
       "saved": "Bogga shakhsiga waa la kaydiyay."
     },
     "tasks": {
+      "pacing": {
+        "label": "Goorma la dhaqaaqayo",
+        "now": "Isla markiiba",
+        "hours": "In ka badan {{count}} saacadaha"
+      },
       "privateTitle": "Wakiiladu waxay ku jiraan horudhaca gaarka ah",
       "privateBody": "Muuqaalkan hadda waxaa laga heli karaa @maldoteth.",
       "title": "Hawl u qoondee wakiil",
@@ -3247,6 +3303,11 @@
   },
   "governance": {
     "addMedia": "Ku dar sawir ama muuqaal",
+    "winner": "Guuleyste",
+    "optionWinner": "Guuleyste: {{option}}",
+    "optionNoWinner": "Guuleyste cad ma jiro",
+    "optionTapToUndo": "Mar kale taabo jawaabtaada si aad codkaaga dib ugu qaadato",
+    "optionPickOne": "Dooro hal jawaab",
     "badgeHoldersOnly": "Haysashada calaamadda (badge) oo keliya",
     "draftSavedRetry": "Qorshahaaga waa la keydiyay — riix Soo gudbi si aad dib ugu soo celiso.",
     "freeForBadgeHolders": "Bilaash u ah kuwa haysta calaamadda. Qabyo-qoraalkaagu wuu kaydsamaa intaad qorayso.",
@@ -3834,7 +3895,57 @@
     "pendingSubmitted": "{{amount}} token oo la soo gudbiyay. Xaqiijintu weli waa la hubinayaa. Ha u soo dirin mar kale."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Ku xir token madaxa kooxda (wax ka beddel, kadib Ticker) oo iib kastaa wuxuu ka muuqanayaa sheekadan.",
+      "unsupported": "${{symbol}} wuxuu ku jiraa chain ama nooc pool ah oo bot-ka iibku weli daawan. La taageeray: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism iyo Avalanche (pools qaabka Uniswap v2/v3).",
+      "enabled": "Soo dhig digniinaha iibka",
+      "minUsd": "Iibka ugu yar ee la soo dhigayo"
+    },
+    "automod": {
+      "saved": "La keydiyay",
+      "noAccess": "Milkiilaha iyo maamulayaasha oo keliya ayaa beddeli kara dejintan.",
+      "bannedWords": "Ereyada la mamnuucay",
+      "bannedWordsPlaceholder": "khiyaano\nrug pull",
+      "saveWords": "Kaydi erayada",
+      "blockLinks": "Xanni linkiyada",
+      "repeats": "Xanni ku celcelinta",
+      "flood": "Ka-hortag daadka",
+      "floodMax": "Farriimaha {{count}}",
+      "bannedWord": "Fariintaas waxaa ku jira eray aan kooxdan loo oggolayn.",
+      "links": "Linkiyada laguma oggola kooxdan.",
+      "repeat": "Hadda ayaad taas dirtay. Isku day inaad wax cusub dhahdo.",
+      "floodError": "Aad ayaad u degdegaysaa. Sug {{value1}}s oo isku day mar kale.",
+      "reserved": "Fariintaas oo kale waxay ka iman kartaa oo keliya bots-ka kooxda.",
+      "saveFailed": "Lama kaydin karin. Isku day mar kale."
+    },
+    "entry": {
+      "chip": "{{amount}} si aad ugu biirto",
+      "failed": "Weli ma xaqiijin karno lacag-bixintaada. Haddii tokens ay ka baxeen boorsadaada, mar kale taabo Ku biir daqiiqad kadib."
+    },
+    "holderGate": {
+      "chip": "Milkiilayaasha oo keliya · {{amount}}+",
+      "topHolders": "Milkiilayaasha ugu sarreeya",
+      "tab": "Haystayaasha",
+      "cleared": "Qof kasta mar kale wuu ku biiri karaa",
+      "saved": "Xeerka milkiilayaasha waa la kaydiyay",
+      "title": "Milkiilayaasha oo keliya",
+      "chain": "Silsiladda",
+      "which": "Calaamad",
+      "dehubTokens": "Tokens-ka Riftn",
+      "otherToken": "Token kale",
+      "token": "Qandaraaska token-ka",
+      "reading": "Token-ka waa la akhrinayaa…",
+      "badAddress": "Taasi ma aha cinwaan token",
+      "minimum": "Ugu yaraan in la haysto",
+      "save": "Kaydi xeerka milkiilayaasha",
+      "required": "Milkiilayaasha oo keliya: boorsadaadu kuma hayso token-ka bulshadan inta ku filan si aad u sheekeyso.",
+      "failed": "Haraagaaga hadda lama akhrin karin. Isku day mar kale wax yar kadib.",
+      "short": "Milkiilayaasha oo keliya: waxaad u baahan tahay {{need}}. Waxaad haysaa {{have}}.",
+      "saveFailed": "Xeerka milkiilayaasha lama kaydin karin"
+    },
     "sortTop": "Sare",
+    "inMessages": "Waxay ku jirtaa Fariimaha",
+    "addToMessages": "Ku dar Fariimaha",
     "shareLink": "La wadaag xiriirka",
     "pinnedMore": "Dheeraad ah",
     "showFirst": "Marka hore tus",
@@ -3899,6 +4010,12 @@
     "posts": "Qoraallada",
     "chat": {
       "intervalHour": "1 saac",
+      "imageSize": "Sawirku waa inuu ka yar yahay 10MB",
+      "jumpToReply": "U bood fariinta loo jawaabay",
+      "photo": "Sawir",
+      "pinsText": "Qoraal",
+      "pinsMedia": "Warbaahinta",
+      "pinsLinks": "Xiriirro",
       "intervalHours": "{{count}} Saacadaha",
       "intervalMinute": "1 daqiiqo",
       "intervalMinutes": "{{count}} Daqiiqadaha",
@@ -3965,6 +4082,7 @@
     "showMore": "Muuji wax badan",
     "manage": {
       "rightNotHeld": "Adiga qudhaadu xaq uma lihid.",
+      "tabAutoMod": "Auto-mod iyo bots",
       "customTitle": "Cinwaanka Gaarka ah",
       "adminBadge": "Maareeyaha",
       "saveChanges": "Keydso isbeddellada",
@@ -4135,6 +4253,9 @@
     "bannedFromCommunity": "Waxaa lagaa mamnuucay bulshadaas.",
     "newChat": {
       "newChannel": "Kanaal cusub",
+      "adminsOnly": "Maamulayaasha oo keliya ayaa wax ku soo dhiga kanaalkan.",
+      "groupCreated": "Kooxda waa la sameeyay",
+      "channelCreated": "Kanaalka waa la sameeyay",
       "newGroup": "Koox cusub",
       "channelName": "Magaca kanaalka",
       "groupName": "Magaca kooxda",
@@ -6681,7 +6802,7 @@
     "triggerPhrases": "Jumladaha Trigger",
     "triggerPhrasesComma": "Weedho Trigger (comma qaybsan)",
     "triggerPhrasesHint": "(Isticmaale Diiwaangashan, Isticmaal/Isticmaal)",
-    "triggerPhrasesPlaceholder": "dehub poster, dehub social, dehub banner",
+    "triggerPhrasesPlaceholder": "riftn poster, riftn social, riftn banner",
     "hubTriggersPlaceholder": "f. soo dejinta, cinwaanka, copywriter",
     "autoActivateHint": "Marka farriimaha isticmaalaha ay ka kooban yihiin mid ka mid ah kuwan, xirfaddan auto-activates.",
     "systemPrompt": "Nidaamka degdega ah",
@@ -7187,6 +7308,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Waqtiga 1-daqiiqo",
+    "title": "Dhig",
     "timeout10m": "Waqtiga ka bax 10 daqiiqo",
     "timeout1h": "Waqtiga ka bax 1 saac",
     "ban": "Laga mamnuuco durdurradan",
@@ -7668,6 +7790,7 @@
   },
   "live": {
     "chatJoined": "ayaa ku biiray",
+    "liveBadge": "Ku noolow",
     "chatSentGift": "ayaa diray",
     "shop": "Dukaan",
     "shopThisStream": "Dukaanka qulqulkan",
@@ -8383,6 +8506,11 @@
   },
   "videoPlayer": {
     "volume": "Codka",
+    "play": "Ciyaar",
+    "pause": "Jooji",
+    "unmute": "Ka qaad aamusinta",
+    "mute": "Aamus",
+    "restore": "Dib u soo celi",
     "processing": "Fiidiyowga ka baaraandegida...",
     "processingFailed": "Ka baaraandegista fiidiyowga ayaa fashilantay",
     "retryHint": "Wax dib-upload ah — waxaan haynay faylkaaga.",
@@ -8575,6 +8703,7 @@
   },
   "converter": {
     "seoTitle": "Converter: soo dejiso video in Riftn",
+    "stopped": "Joojiyay",
     "seoDescription": "Ku dheji xiriiriye YouTube, TikTok, Instagram, X iyo in ka badan, kuna daabac boostada Riftn.",
     "title": "Soo dhig video",
     "migrateAll": "U haajiraan dhammaan",
@@ -11156,6 +11285,8 @@
     },
     "textSelection": {
       "applyBox": "Codso cabbirka sanduuqa qoraalka",
+      "italic": "Far jiifa",
+      "underline": "Hoosta ka xarriiq",
       "applySpacing": "Codso",
       "bold": "Geesinimo",
       "boxHint": "Cabbirrada sanduuqu waa boqolleyda bogga ka hor isbeddellada lakabka. Codsashada labada cabbirba waxay shidaysaa duubista iyo ku habboonaanta qoraalka.",
@@ -11406,7 +11537,6 @@
     "paused": "Wareejinta Token waxaa la joojiyay on-chain hadda, sidaa darteed furitaankan ma socon karo ilaa hadda. Isku day mar kale goor dhow.",
     "otherChain": "Boostadani waxay ku degtaa silsilad kale, sidaa darteed waxay u baahan tahay calaamadaha Riftn ee boorsadaada halkaas.",
     "buyCard": "Ku iibso calaamadaha kaararka",
-    "buyCardHint": "Visa, Mastercard, Apple Pay, Google Pay",
     "moveFunds": "Soo wareeji lacag",
     "moveFundsHint": "Ka beddel ama ka dhig chain kale",
     "notNow": "Hadda maaha"
@@ -11660,6 +11790,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Qoraalkan waxa lagu arki karaa profile-kaaga iyo qaybta Following, laakiin kuma soo muuqan doonto bogga Home. Hayso lacag badan oo Riftn ah si aad u hesho darajooyin sare iyo gaadhsiin badan oo maalinle ah oo bogga Home ah.",
+    "cut": "Jar",
+    "copy": "Koobbi",
+    "paste": "Ku dheji",
+    "selectAll": "Xulo dhammaan",
     "postCostShortfall": "Qoraalkan waxa ku kacaya {{amount}} lacag oo waxaad haysataa {{held}}.",
     "paymentConfirmingDescription": "Lacagtaada waa la wareejiyay. Waxaan dhammaystiri doonaa xaqiijinta lacag bixinta dhawaan.",
     "transferIncomplete": "Xidhiidhka lacagta ma dhammaystirmin. Waxaa lagugu weydiin doonaa mar kale ka hor qoraalkaaga xiga ee lacagta leh.",
@@ -12398,6 +12532,8 @@
   },
   "dm": {
     "shareGroups": "Kooxo",
+    "sendMessage": "Dir fariinta",
+    "photo": "Sawir",
     "shareKindChannel": "Kanaal",
     "shareKindCommunity": "Bulsho",
     "reportMessage": "Soo sheeg fariinta",
@@ -12729,7 +12865,44 @@
     "reminderLater": "Hadda ma aha"
   },
   "copy": {
+    "studio": {
+      "draw": "Sawir",
+      "cancel": "Jooji",
+      "prev": "Sawirkii hore",
+      "next": "Sawirka xiga",
+      "done": "Waxaa la sameeyay",
+      "original": "Asal",
+      "typeHere": "Halkan ku qor",
+      "straighten": "Toosi",
+      "resetDial": "Dib u deji",
+      "text": "Qoraal",
+      "stickers": "Istiikaro",
+      "deleteLayer": "Tirtir",
+      "undo": "Dib u noqo",
+      "mention": "Xus",
+      "textBg": "Asalka",
+      "layerHint": "Jiid erayada iyo istiikarrada si aad u dhaqaajiso. Laba jeer taabo si aad u beddesho erayada."
+    },
+    "peoplesearch": {
+      "label": "Dadka",
+      "none": "Lama helin dad"
+    },
     "9db7b5ba03bb": "Dib loogu celiyey Codsiyada",
+    "d4b1ea5708dd": "Dulmar",
+    "ce5655253a4c": "Ku gal Riftn",
+    "caac88c81c38": "Horeba luqaddaada",
+    "4b3c1e0a7d21": "Ciyaar qoraalka codka",
+    "3ac575dcce24": "Soo dejiso sawirka",
+    "7a4ebea4b617": "Hakiso {{value1}}",
+    "f2598220db3e": "Ciyaar {{value1}}",
+    "removeTickerCard": "Ka saar kaarka calaamadeeyaha",
+    "fea4b5ceffa8": "Hees",
+    "4bf9a522a0de": "Codka muuqaalka",
+    "5405fb40dded": "Hees oo kaliya",
+    "dce6eb4447ef": "Isku-dar",
+    "0f8fed0dc99b": "Muuqaal oo kaliya",
+    "e51c5f7d0545": "Cusbooneysiinta Profile-ka oo fashilantay",
+    "5c2e8a1f0b74": "Qoraallada Codka",
     "bb2be752e079": "Xaaladda lama beddeli karin",
     "ae6a0ffbe609": "Loo calaamadeeyay Safka",
     "ad389aa4c08e": "Sababta:",
@@ -15129,7 +15302,7 @@
     "546ebb8eb993": "Isku shaandhaynta",
     "b40b3713b43d": "Muunad furan",
     "99af6606ff9d": "Muunad",
-    "8ee0cba52fcd": "dehub guriga",
+    "8ee0cba52fcd": "Riftn guriga",
     "d696a35bdd18": "Astaanta",
     "3c7e8ac23a6f": "Racfaan ka qaad go 'aankan",
     "ebfe8c93e18f": "Maxaad u malaynaysaa in la waayay? Mawduuca ku saabsan mawduuca wuxuu caawiyaa wax ka badan wax kasta oo kale.",
@@ -15750,7 +15923,6 @@
     "31aa434fa5e5": "Riftn loogu talagalay Claude: Isticmaal Riftn gudaha Claude (MCP Connector)",
     "88be8e79a171": "Use Riftn inside Claude",
     "dae9ea33bcbd": "Doorbidaya ChatGPT? Fur hagaha ChatGPT",
-    "c06f5e64b9e2": "Wixiyaasha Hubka De ayaa la xiriiraa asistanta AI ee bixinta.",
     "e29b171b4ecf": "MCP Server URL",
     "04a077f349f8": "Create an agent",
     "ed077f3d8125": "Furan",
@@ -18295,6 +18467,11 @@
     "6e71ae3669b1": "Natiijada la kaydiyay lama heli karo"
   },
   "articles": {
+    "format": {
+      "image": "Ku dar sawirro",
+      "bold": "Xarfaha adag",
+      "italic": "Xarfaha qalooca"
+    },
     "cardLabel": "Maqaal · {{count}} daqiiqo oo akhris ah",
     "readTitle": "Akhriso \"{{title}}\"",
     "read": "Akhriso maqaalka",
@@ -18900,6 +19077,7 @@
   },
   "chatTabs": {
     "addToTab": "Ku dar tab",
+    "saveFailed": "Tabs-kaaga lama kaydin karin, isku day mar kale",
     "newWith": "Tab cusub…",
     "hide": "Qari tab-ka",
     "edit": "Wax ka beddel tabs-ka",
@@ -18955,6 +19133,9 @@
     "neverLink": "Kooxda Riftn weligeed kuuma soo diri doonto link DM ah si aad u hagaajiso boggaaga ama boorsadaada. Ha furin linkiyada, ha ku xirin boorsadaada hana saxiixin waxba. Xanni oo ka warbixi akoonkan."
   },
   "post": {
+    "media": {
+      "editVideo": "Wax ka beddel muuqaalka"
+    },
     "destruct": {
       "offBody": "Qoraalku wuu sii jirayaa.",
       "onBody": "Qoraalku wuu is tirtirayaa {{value1}} kadib markii la soo dhigo."
@@ -18962,6 +19143,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Waa la quful · {{price}}",
+    "sheetPaying": "Bixinta",
+    "sheetConfirming": "Xaqiijinta",
     "lockVideo": "Quful muuqaalka",
     "lockPhoto": "Quful sawirka",
     "lockCustom": "Kale",
@@ -18979,5 +19162,156 @@
     "notInterestedHint": "Waxaad arkaysaa qoraallo yar oo dadkan ka yimid. Weligood looma sheego.",
     "notInterestedEmpty": "Weli cidna halkan ma joogto.",
     "showAgain": "Mar kale tus"
+  },
+  "liveChat": {
+    "reply": "Jawaab"
+  },
+  "chatHold": {
+    "link": "Xiriiriye",
+    "unpin": "Ka saar dhejinta",
+    "report": "War-bixin"
+  },
+  "liveClips": {
+    "button": "Clip ka samee daqiiqaddan",
+    "failed": "Clip-kan lama samayn karin.",
+    "title": "Qayb",
+    "posted": "Clip-ka waxaa lagu soo dhigay Shorts",
+    "linkCopied": "Xiriiriyaha waa la koobiyay",
+    "copyFailed": "Ma koobi karo xiriiriyaha",
+    "starting": "Clip-kaaga waa la bilaabayaa…",
+    "capturing": "Waxaa la qabanayaa daqiiqaddii ugu dambeysay ee baahinta…",
+    "rendering": "Clip-kaaga waa la jarayaa. Tani waxay qaadan kartaa daqiiqado yar…",
+    "length": "Clip {{seconds}}s ah",
+    "titlePlaceholder": "Sii clip-kaaga cinwaan",
+    "titleLabel": "Cinwaanka clip-ka",
+    "make": "Samee clip",
+    "postToShorts": "Ku soo dhig Shorts",
+    "postedBody": "Clip-kaagu wuxuu ku jiraa Shorts. Wadaag si dad badan u helaan baahinta.",
+    "copyLink": "Koobi linkiga",
+    "highlightTitle": "Muhiim",
+    "post": "Qoraal",
+    "review": "Dib u eegis",
+    "dismiss": "Joojinta",
+    "browseShorts": "Daawo Shorts"
+  },
+  "spotify": {
+    "seek": "Raadi",
+    "pause": "Jooji",
+    "play": "Ciyaar",
+    "backInPost": "Halkan ka shid",
+    "popOut": "Kala bax",
+    "openInSpotify": "Ka fur Spotify",
+    "tapToStart": "Ku taabo shid ciyaaraha Spotify",
+    "inCorner": "Geeska ayuu ka socdaa",
+    "playingNow": "Ciyaarta hadda",
+    "loading": "Waa soo rarayaa…",
+    "paused": "La hakiyay",
+    "preview": "Horudhac",
+    "stopAndClose": "Jooji oo xir"
+  },
+  "msgMenu": {
+    "edited": "la bedelay",
+    "today": "Maanta"
+  },
+  "fullscreenChat": {
+    "today": "Maanta"
+  },
+  "anyCoin": {
+    "copied": "La koobiyay",
+    "back": "Dib u noqoshada",
+    "sendTitle": "Dir {{symbol}}"
+  },
+  "coinPay": {
+    "title": "Calaamado kuma filna",
+    "best": "Ugu fiican",
+    "unknownBalance": "Miisaan aan la heli karin",
+    "confirmInWallet": "Xaqiiji boorsadaada..."
+  },
+  "feedFilters": {
+    "count": "{{count}} shaandhe ayaa shidan",
+    "show": "Muuji shaandheyaasha",
+    "collapse": "Qari shaandheyaasha",
+    "savePreset": "U kaydi sidii kayd",
+    "clearAll": "Nadiifi dhammaan shaandheyaasha",
+    "remove": "Ka saar {{label}}",
+    "presetName": "Magaca kaydka",
+    "save": "Keydi",
+    "clearAllShort": "Nadiifi dhammaan",
+    "updatePreset": "Magac cusub sii kaydka",
+    "myPresets": "Kaydkayga",
+    "done": "La dhammeeyay",
+    "edit": "Wax ka beddel",
+    "deletePreset": "Tirtir {{name}}",
+    "saveCurrent": "+ Kaydi kan hadda",
+    "groupType": "Nooca",
+    "groupTag": "Summad",
+    "groupDate": "Taariikh",
+    "groupSort": "Kala sooc",
+    "groupAccess": "Gelitaan"
+  },
+  "costream": {
+    "cancelRequest": "Jooji codsiga",
+    "you": "Adiga",
+    "muteMe": "Aamus makarafoonka",
+    "unmuteMe": "Daar makarafoonka",
+    "cameraOff": "Dami kaamirada",
+    "cameraOn": "Daar kaamirada",
+    "leaveScreen": "Ka bax",
+    "cancel": "Jooji",
+    "battleMinutes": "{{count}} daq",
+    "linkCopied": "Ku martiqaad isku xirka la nuqulay",
+    "join": "Ku soo biir",
+    "decline": "Diid",
+    "title": "Martida",
+    "copyLink": "Koobi xiriirka martiqaadka",
+    "invite": "Casuun",
+    "unmute": "Ka qaad aamusinta",
+    "mute": "Aamus",
+    "remove": "Ka saar",
+    "notNow": "Maya hadda",
+    "liveNow": "Noolow hadda",
+    "signInToJoin": "Isku xir si aad ugu biirto"
+  },
+  "search": {
+    "close": "Xir raadinta",
+    "open": "Raadi"
+  },
+  "articleTile": {
+    "title": "Tiles-ka maqaallada",
+    "cover": "Dabool",
+    "dropcap": "Xaraf weyn bilow",
+    "saveFailed": "Lama kaydin karin. Isku day mar kale."
+  },
+  "profileImage": {
+    "coverSaved": "Banner-ka waa la cusboonaysiiyay",
+    "avatar": "Sawirka Bogga Shaqsiga",
+    "cover": "Calan",
+    "copied": "Sawirka waa lagu nuqulay clipboard-ka",
+    "copyFailed": "Sawirkaas lama koobi karin",
+    "change": "Beddel",
+    "paste": "Ku dheji",
+    "copy": "Koobbi",
+    "delete": "Tirtir"
+  },
+  "wideVideo": {
+    "translatedFrom": "Waxaa laga turjumay {{lang}}",
+    "translate": "Turjun",
+    "comments": "Faallooyinka",
+    "noComments": "Wali faallo ma jirto"
+  },
+  "lyricSongs": {
+    "label": "Erayada heesta",
+    "allow": "U oggolow dadka kale inay erayadan ku abuuraan oo ku soo dhejiyaan heeso AI ah, iyagoo magacaaga xusaya.",
+    "unavailable": "Erayadan heestu hadda lama heli karo.",
+    "credit": "Erayada heesta waxaa qoray @{{author}}"
+  },
+  "liveTiming": {
+    "startNow": "Hadda bilaw"
+  },
+  "linkTv": {
+    "openApp": "Fur Riftn",
+    "title": "Ku gal TV",
+    "signIn": "Gal",
+    "doneTitle": "Telefishankaaga ayaa ku saxiixan"
   }
 }

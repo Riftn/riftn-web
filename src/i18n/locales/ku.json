@@ -395,6 +395,11 @@
   },
   "linkTv": {
     "nowOn": "Niha li ser {{device}}",
+    "openApp": "Riftn veke",
+    "title": "Li TV-yê têkeve",
+    "signIn": "Têkeve",
+    "doneTitle": "Televîzyona te têketî ye",
+    "approve": "Vê televîzyonê têkeve",
     "tipNow": "Bexşîş"
   },
   "composerKit": {
@@ -405,7 +410,12 @@
   "whySeeing": {"menu": "Ez çima vê dibînim?", "title": "Ez çima vê dibînim?", "subtitle": "Sedemên sereke yên ku ev şandî di feeda te de ye.", "reasonBoosted": "Ew hatiye pêşxistin: kesekî pere da ku ji bêtir kesan re were nîşandan.", "reasonFollowing": "Tu {{name}} dişopînî.", "reasonFollowedTag": "Tu {{topic}} dişopînî.", "reasonTopic": "Ew li ser {{topic}} e.", "reasonPopular": "Gelek kes jê hez dikin û şîrove lê dikin.", "reasonNewCreator": "Ew ji afirînerekî nû ye ku em alîkariya mirovan dikin ku wî kifş bikin.", "reasonRecent": "Ew di roja dawî de hate weşandin.", "reasonDiscover": "Ew li vir e da ku alîkariya te bike afirînerên ji yên ku tu dişopînî wêdetir bibînî.", "tuneTitle": "Feeda xwe eyar bike", "more": "Bêtir ên wiha", "moreTopicHint": "{{topic}} bişopîne da ku şandiyên wê bigihîjin feeda Şopandinê", "moreCreatorHint": "{{name}} bişopîne", "moreDone": "Baş e. Tu yê bêtir şandiyan li ser {{topic}} bibînî.", "fewer": "Kêmtir ên wiha", "fewerHint": "Vê şandiyê veşêre û kêmtir ên wekî wê bibîne", "mute": "{{topic}} bêdeng bike", "muteHint": "Şandiyên bi vê etîketê ji feedên xwe veşêre. Her dem di Peyvên bêdengkirî de vegerîne.", "muteDone": "{{topic}} hate bêdengkirin. Şandiyên pê re ji feedên te hatin veşartin."},
   "audienceWeeks": { "empty": "Hîn di van hefteyan de temaşevanên têketî tune ne.", "soonBody": "Temaşevanên nû, vegerok û birêkûpêk û şopîner dê li vir hefte bi hefte xuya bibin.", "soonTitle": "Temaşevan li gorî hefteyê di demek nêzîk de tê", "howCounted": "Nû: cara yekem şandiyên te dibînin. Vegerok: berê dîtine. Birêkûpêk: di 3 ji 4 hefteyên dawî de temaşe kirine. Şopîner: temaşevanên ku te dişopînin. Tenê temaşevanên têketî.", "perWeek": "Temaşevan her hefte", "followersShare": "{{pct}}% ji temaşevanan", "followers": "Şopîner", "regular": "Birêkûpêk", "returning": "Vegerok", "new": "Nû", "last7": "7 rojên dawî", "title": "Temaşevan li gorî hefteyê"},
   "charts": {"noPrevious": "Dîrok têrê nake ku vê navberê bide ber hev", "total": "Tevahî", "previous": "Heyama berê", "change": "{{abs}} ({{pct}}%) li gorî heyama berê", "compare": "Bide ber hev"},
-  "upload": {"editVideo": "Vîdyoyê biguherîne"},
+  "upload": {
+    "preview": {
+      "title": "Pêşdîtin",
+      "phone": "Telefon"
+    },"editVideo": "Vîdyoyê biguherîne",
+  "postOptions": "Vebijarkên şandiyê"},
   "moderationPage": {
     "title": "Moderatoriya nenavendî",
     "menuLabel": "Çavdêriya Naverokê",
@@ -784,6 +794,9 @@
   },
   "builderSpace": {
     "open": "Çêker",
+    "unlist": "Ji lîsteyê derxîne",
+    "deleteFailed": "Jêbirin nehat piştrastkirin.",
+    "deleted": "Projeyê hate jêbirin",
     "title": "Çêker",
     "signIn": "Ji bo dîtina avakiriyên xwe têkeve.",
     "loading": "Avakiriyên te tên barkirin…",
@@ -969,6 +982,8 @@
   },
   "twoFactor": {
     "rowTitle": "Têketina bi du gavan",
+    "stackTop": "Yekîtiya din",
+    "stackAccent": "Kodê sepanê xwe binivîse.",
     "statusOn": "On",
     "rowOnDesc": "Ji bo têketinên nû, ji sepana xwe ya pejirandinê kodek hewce ye. {{count}} kodên paşta mayî.",
     "rowOffDesc": "Di dema têketinê de ji sepana xwe ya piştrastkirinê kodek bixwaze.",
@@ -1068,6 +1083,9 @@
   },
   "msgMenu": {
     "markUnreadFromHere": "Ji vir ve wekî nexwendî nîşan bide",
+    "edited": "guhertî",
+    "today": "Îro",
+    "yesterday": "Duh",
     "saveMessage": "Peyamê tomar bike",
     "markedUnread": "Ji vir ve wekî nexwendî hat nîşankirin",
     "copyText": "Nivîsê kopî bike",
@@ -1079,6 +1097,9 @@
   },
   "chatHold": {
     "copied": "Hat kopîkirin",
+    "link": "Girêdan",
+    "unpin": "Pînê rake",
+    "report": "Ragihîne",
     "showOriginal": "Orîjînal",
     "translate": "Wergerîne",
     "title": "Vebijarkên peyamê",
@@ -1177,6 +1198,22 @@
   },
   "assistantCards": {
     "requestDraft": "Pêşnûmeya daxwaza giştî",
+    "straightAway": "Rastî",
+    "photoOnly": "Wêne, bê nivîs",
+    "planOne": "1 postê plan bike",
+    "planMany": "{{count}} postan plan bike",
+    "spacingOn": "Navbera postên min: {{gap}}",
+    "spacingOff": "Cihkirina postên min vemirîne?",
+    "confirmPlan": "Wan plan bike",
+    "confirmSpacingOn": "Veke",
+    "confirmSpacingOff": "Veke",
+    "planWhy": "Her yek di Plankirî de disekine, ku tu dikarî wê veguhezînî an betal bikî.",
+    "spacingWhy": "Her posta ku bêdemê çêdikî, piştî ya te ya dawî {{gap}} disekine.",
+    "spacingOffWhy": "Dema ku ew careke din bişînin, post tên şandin.",
+    "donePlanSome": "{{count}} ya Plankirî, {{failed}} nehatin çêkirin. Li Plankirî binêre",
+    "donePlan": "{{count}} ya Plankirî. Li Plankirî binêre",
+    "doneSpacingOn": "Cihkirina di navbera postên min de çalak e",
+    "doneSpacingOff": "Cihkirina di navbera postên min de neçalak e",
     "postRequest": "Biweşîne ser Build",
     "possibleDuplicates": "Dubareyên gengaz",
     "viewPostedRequest": "Daxwaza hatî weşandin bibîne",
@@ -1276,7 +1313,26 @@
     "tab": "Nivîs"
   },
   "comic": {
-    "showAll": "Hemû {{count}} rûpelan nîşan bide"
+    "editor": {
+      "count": "{{count}} ji {{limit}} rûpelan",
+      "cover": "Berg",
+      "caption": "Binnivîs ji bo vê rûpelê",
+      "alt": "Nivîsa alternatîf: rûpel çi nîşan dide"
+    },
+    "showAll": "Hemû {{count}} rûpelan nîşan bide",
+    "converted": "Niha wek komîk tê nîşandan",
+    "unconverted": "Niha wek karûsel tê nîşandan",
+    "convertFailed": "Rêzkirin nehat guhertin",
+    "toCarousel": "Wek karûsel nîşan bide",
+    "toComic": "Bike komîk",
+    "title": "Komîk",
+    "cards": "Vegere kartan",
+    "open": "Komîkê veke, rûpel {{page}} ji {{total}}",
+    "page": "Rûpel {{page}}",
+    "alt": "Nivîsa alternatîf",
+    "pages": "Rûpel",
+    "goto": "Rûpel {{page}}",
+    "tab": "Komîk"
   },
   "comicBorder": {
     "title": "Çarçove",
@@ -1664,6 +1720,7 @@
   },
   "contentWarning": {
     "label": "Hişyariya naverokê",
+    "view": "Şandiyê bibîne",
     "placeholder": "Hişyariya xwe li vir binivîse",
     "add": "Hişyariya naverokê zêde bike",
     "remove": "Hişyariya naverokê rake",
@@ -2899,6 +2956,15 @@
   },
   "common": {
     "play": "Lîstik",
+    "more": "Zêdetir",
+    "expand": "Mezin bike",
+    "all": "Hemû",
+    "seeAll": "Hemûyan bibîne",
+    "darkMode": "Moda tarî",
+    "lightMode": "Moda ronahî",
+    "pause": "Rawestîne",
+    "optional": "Bijarte",
+    "saving": "Tê tomarkirin…",
     "changesConfirmed": "Guhertin hatin pejirandin",
     "showMore": "Zêdetir nîşan bide",
     "send": "Bişîne",
@@ -2990,6 +3056,8 @@
   },
   "postOptions": {
     "copyImage": "Kopiyek wêneyê bistîne",
+    "listenError": "Ev post bi dengê bilind nehat xwendin.",
+    "listen": "Guhdarî bike",
     "copyGif": "GIF’ê kopî bike",
     "copyVideo": "Vîdyoyê kopî bike",
     "videoLinkCopied": "Girêdana vîdyoyê hate kopîkirin",
@@ -3048,6 +3116,7 @@
   },
   "filters": {
     "forYou": "Ji bo te",
+    "audio": "Deng",
     "sort": "Rêz bike",
     "category": "Kategorî",
     "searchCategories": "Li kategoriyan bigere...",
@@ -3448,6 +3517,12 @@
     "loginDescription": "Ji bo dîtin û birêvebirina nîşankiriyên xwe yên tomarkirî têkeve.",
     "playlist": {
       "makePublic": "Lîsteya lêdanê ya giştî",
+      "new": "Lîsteya nû ya stranê",
+      "name": "Navê lîsteya stranê",
+      "create": "Lîsteya stranê çêke",
+      "addSongs": "Stranan lê zêde bike",
+      "saveFailed": "Deng hate parvekirin. Li ser postê Save bikar bîne da wê li lîsteya playlistê zêde bike.",
+      "audioRequired": "Ji bo vê lîsteya stranê posteke dengî ya giştî hilbijêre.",
       "makePublicHint": "Her kes dikare vê peldankê li ser profîla te bibîne.",
       "remove": "Ji lîsteya stranê derxe",
       "removeShort": "Derxe",
@@ -3481,6 +3556,7 @@
   },
   "notifications": {
     "moreOptions": "Vebijêrkên agahdariyan",
+    "drawerClose": "Agahdariyan bigire",
     "muteThisAccount": "ev hesab",
     "muteTypeAction": "Agahdariyên {{type}} bêdeng bike",
     "muteActorAction": "Agahdariyên ji {{name}} bêdeng bike",
@@ -3944,6 +4020,7 @@
   },
   "auth": {
     "accountDeleted": "Ev hesab hat jêbirin. Tu dikarî dîsa wek hesabekî nû tomar bibî.",
+    "signIn": "Têkeve",
     "accountDeletedHours_one": "Ev hesab hat jêbirin. Tu dikarî bi heman e-name an telefonê di nêzîkî {{count}} saetê de dîsa tomar bibî.",
     "accountDeletedHours_other": "Ev hesab hat jêbirin. Tu dikarî bi heman e-name an telefonê di nêzîkî {{count}} saetan de dîsa tomar bibî.",
     "accountDeletedDays_one": "Ev hesab hat jêbirin. Tu dikarî bi heman e-name an telefonê di nêzîkî {{count}} rojê de dîsa tomar bibî.",
@@ -3952,6 +4029,7 @@
   },
   "messages": {
     "typeMessage": "Peyamekê binivîse...",
+    "searchInChat": "Lêgerîn di sohbetê de",
     "newDrawer": {
       "to": "Heta",
       "placeholder": "Nav an @navêbikarhêner",
@@ -4013,6 +4091,11 @@
   },
   "music": {
     "radioFavorites": "Bijare",
+    "searchStages": "Sehne",
+    "searchUpcoming": "Pêşeroj",
+    "searchRadioStations": "Îstgehên radyoyê",
+    "searchRadio": "Radyo",
+    "searchMusic": "Muzîk",
     "radioFavoriteAdded": "Li bijareyan hate zêdekirin",
     "radioFavoriteRemoved": "Ji bijareyan hate rakirin",
     "radioAddFavorite": "{{name}} li bijareyan zêde bike",
@@ -4075,6 +4158,13 @@
       "onlyYou": "Tenê tu dikarî vê bibînî"
     },
     "videoOptions": "Vebijarkên vîdyoyê",
+    "articleShort": "Gotar",
+    "follow": "Bişopîne",
+    "articleMinRead": "{{count}} xulek xwendin",
+    "articleViews": "{{views}} dîtin",
+    "sortBy": "Rêz bike li gorî",
+    "pinnedShort": "Pînkirî",
+    "repostedShort": "Ji nû ve biweşîne",
     "localTime": "Saeta herêmî {{time}}",
     "lastSeen": "Dawî car {{when}} hat dîtin",
     "lastSeenJustNow": "Dawî car niha hat dîtin",
@@ -4157,6 +4247,10 @@
     },
     "tabs": {
       "scheduled": "Hat plan kirin",
+      "videos": "Vîdyo",
+      "live": "Zindî",
+      "images": "Wêne",
+      "posts": "Biweşîne",
       "drafts": "Pêşnivîs",
       "playlists": "Lîsteyên lêdanê",
       "dislikes": "Neecibandin",
@@ -4448,6 +4542,11 @@
       "saved": "Profîl hat tomarkirin."
     },
     "tasks": {
+      "pacing": {
+        "label": "Kengî tevbigere",
+        "now": "Yekser",
+        "hours": "Di nav {{count}} saetan de"
+      },
       "privateTitle": "Ajan di pêşdîtina taybet de ne",
       "privateBody": "Ev taybetmendî niha ji bo @maldoteth peyda dibe.",
       "title": "Karekî bide ajanekî",
@@ -5044,6 +5143,12 @@
   },
   "governance": {
     "addMedia": "Wêne an vîdyo zêde bike",
+    "optionPlaceholder": "Bersivê bide {{n}}",
+    "winner": "Serketî",
+    "optionWinner": "Serketî: {{option}}",
+    "optionNoWinner": "Serketiyekî zelal tune",
+    "optionTapToUndo": "Ji bo vegerandina dengê xwe dîsa li bersiva xwe bitikîne",
+    "optionPickOne": "Bersivekê hilbijêre",
     "badgeHoldersOnly": "Tenê xwediyên nîşanan",
     "draftSavedRetry": "Reşnivîsa te hat tomarkirin — ji bo ku dîsa biceribînî Bişîne bitikîne.",
     "freeForBadgeHolders": "Ji bo xwediyên nîşanan belaş e. Reşnivîsa te dema tu dinivîsî tê tomarkirin.",
@@ -5655,7 +5760,57 @@
     "pendingSubmitted": "{{amount}} token hatin şandin. Piştrastkirin hîn tê kontrolkirin. Dîsa neşîne."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Ji sernavê komê tokenekê girê bide (biguherîne, paşê Ticker) û her kirîn di vê sohbetê de xuya dibe.",
+      "unsupported": "${{symbol}} li ser zincîr an cureyê poolê ye ku bota kirînê hêj naşopîne. Piştgirîkirî: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism û Avalanche (poolên bi şêweya Uniswap v2/v3).",
+      "enabled": "Hişyariyên kirînê biweşîne",
+      "minUsd": "Kirîna herî piçûk a ku tê weşandin"
+    },
+    "automod": {
+      "saved": "Hat tomarkirin",
+      "noAccess": "Tenê xwedî û rêveber dikarin van mîhengan biguherînin.",
+      "title": "Moderasyona otomatîk",
+      "bannedWords": "Peyvên qedexekirî",
+      "bannedWordsPlaceholder": "xapandin\nrug pull",
+      "saveWords": "Peyvan tomar bike",
+      "blockLinks": "Girêdanan asteng bike",
+      "repeats": "Dubarekirinan asteng bike",
+      "flood": "Dijî-lehiyê",
+      "floodMax": "Peyamên {{count}}",
+      "bannedWord": "Di wê peyamê de peyveke ku ev kom destûrê nade heye.",
+      "links": "Di vê komê de girêdan nayên destûrdan.",
+      "repeat": "Te ev nû şand. Hewl bide tiştekî nû bibêjî.",
+      "floodError": "Tu pir bilez dişînî. {{value1}} çirkeyan li bendê be û dîsa biceribîne.",
+      "reserved": "Ew cure peyam tenê dikare ji botên komê bê.",
+      "saveFailed": "Nehat tomarkirin. Dîsa biceribîne."
+    },
+    "entry": {
+      "chip": "{{amount}} ji bo tevlîbûnê",
+      "failed": "Me hêj nikarî dayîna te piştrast bikin. Heke token ji berîka te derketin, piştî xulekekê dîsa li Tevlî bibe bitikîne."
+    },
+    "holderGate": {
+      "chip": "Tenê xwedî · {{amount}}+",
+      "topHolders": "Xwediyên herî mezin",
+      "tab": "Xwedî",
+      "cleared": "Her kes dikare dîsa tevlî bibe",
+      "saved": "Qaîdeya xwediyan hat tomarkirin",
+      "title": "Tenê xwedî",
+      "chain": "Zincîr",
+      "dehubTokens": "Tokenên Riftn",
+      "otherToken": "Tokeneke din",
+      "token": "Peymana tokenê",
+      "reading": "Token tê xwendin…",
+      "badAddress": "Ew ne navnîşaneke tokenê ye",
+      "minimum": "Kêmtirîn ji bo girtinê",
+      "save": "Qaîdeya xwediyan tomar bike",
+      "required": "Tenê xwedî: di berîka te de têra sohbetê tokena vê civakê tune.",
+      "failed": "Niha bermayiya te nehat xwendin. Piştî kêliyekê dîsa biceribîne.",
+      "short": "Tenê xwedî: {{need}} hewce ye. Di destê te de {{have}} heye.",
+      "saveFailed": "Qaîdeya xwediyan nehat tomarkirin"
+    },
     "muteChat": "Bêdeng bike",
+    "inMessages": "Di Peyaman de",
+    "addToMessages": "Li Peyaman zêde bike",
     "mutedChat": "Bêdengkirî",
     "muteChatHint": "Hişyariyan ji sohbetên vê civakê rawestîne. Tu dikarî hîn jî wan bixwînî",
     "unmuteChatHint": "Dîsa hişyariyan ji sohbetên vê civakê bistîne",
@@ -5725,6 +5880,13 @@
     "posts": "Şandî",
     "chat": {
       "intervalHour": "1 saet",
+      "imageSize": "Divê wêne ji 10MB kêmtir be",
+      "jumpToReply": "Here peyama ku bersiv lê hatiye dayîn",
+      "photo": "Wêne",
+      "pinnedMessages": "Peyamên pêqandî",
+      "pinsText": "Nivîs",
+      "pinsMedia": "Medya",
+      "pinsLinks": "Girêdan",
       "intervalHours": "{{count}} saet",
       "intervalMinute": "1 xulek",
       "intervalMinutes": "{{count}} xulek",
@@ -5792,6 +5954,7 @@
     "showMore": "Zêdetir nîşan bide",
     "manage": {
       "startCalls": "Dest bi bangên komê bike",
+      "tabAutoMod": "Moderasyona otomatîk û bot",
       "rightNotHeld": "Tu bi xwe ne xwediyê vî mafî yî",
       "customTitle": "Sernavê taybet",
       "adminBadge": "Rêveber",
@@ -5963,6 +6126,9 @@
     "bannedFromCommunity": "Tu ji vê civakê hatî qedexekirin",
     "newChat": {
       "communityRow": "Civak · {{formattedCount}} endam",
+      "adminsOnly": "Di vê kanalê de tenê rêveber diweşînin.",
+      "groupCreated": "Kom hat çêkirin",
+      "channelCreated": "Kanal hat çêkirin",
       "newChannel": "Kanala nû",
       "newGroup": "Koma nû",
       "channelName": "Navê kanalê",
@@ -8888,7 +9054,7 @@
     "triggerPhrases": "Hevokên destpêker",
     "triggerPhrasesComma": "Hevokên destpêker (bi bêhnokê veqetandî)",
     "triggerPhrasesHint": "(bi bêhnokê veqetandî, bi / tê bikaranîn)",
-    "triggerPhrasesPlaceholder": "dehub poster, dehub civakî, dehub baner",
+    "triggerPhrasesPlaceholder": "riftn poster, riftn civakî, riftn baner",
     "hubTriggersPlaceholder": "mînak: rûpela destpêkê, sernav, nivîskar",
     "autoActivateHint": "Gava peyamên bikarhêner yek ji van bihewînin, ev jêhatîbûn bixweber çalak dibe.",
     "systemPrompt": "Prompta pergalê",
@@ -9267,6 +9433,7 @@
       "live": "ZINDÎ"
     },
     "couldNotPrepare": "Çîroka te amade nehat kirin. Dîsa biceribîne.",
+    "tooLarge": "Ew pel pir mezin e.",
     "newMoment": "Çîroka nû",
     "pickPhotoOrVideo": "Wêneyek an vîdyoyek hilbijêre.",
     "noCamera": "Kamera girtî ye",
@@ -9323,6 +9490,9 @@
     "deleteBody": "Ew ji roja te û arşîva te tê derxistin.",
     "noViewersYet": "Hê tu kes wê nedîtiye.",
     "activity": {
+      "spot": {
+        "views": "{{n}} dîtin"
+      },
       "replay": "Dîsa bileyze",
       "hideBar": "Darikê çalakiyê veşêre",
       "hideStory": "Çîrokê veşêre",
@@ -9601,6 +9771,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Ji bo 1 xulekê bêdeng bike",
+    "title": "Moderasyon",
     "timeout10m": "Ji bo 10 xulekan bêdeng bike",
     "timeout1h": "Ji bo 1 saetê bêdeng bike",
     "ban": "Ji van weşanan qedexe bike",
@@ -10137,6 +10308,7 @@
   },
   "live": {
     "swipeHint": "Ji bo weşana zindî ya din ber bi jor ve bikişîne",
+    "liveBadge": "ZINDÎ",
     "chatJoined": "tevlî bû",
     "chatSentGift": "şand",
     "shop": "Firoşgeh",
@@ -10873,6 +11045,12 @@
   },
   "videoPlayer": {
     "transcoding": "Veguhastina formatê",
+    "seek": "Bazde",
+    "play": "Lê bide",
+    "pause": "Rawestîne",
+    "unmute": "Dengê veke",
+    "mute": "Bêdeng bike",
+    "restore": "Nûvdekirin",
     "transcodingOnlyYou": "Heta amade bibe, tenê tu dikarî vê bibînî",
     "volume": "Qebare",
     "processing": "Vîdyo tê pêvajokirin…",
@@ -11216,6 +11394,7 @@
   },
   "converter": {
     "previousAttempt": "Hewla berê",
+    "stopped": "Rawestiya",
     "seoTitle": "Veguherîner: vîdyoyekê têxe Riftn",
     "seoDescription": "Girêdanekê ji YouTube, TikTok, Instagram, X û yên din pêve bike, û wek şandiyeke Riftn biweşîne.",
     "title": "Vîdyoyekê têxe",
@@ -11366,6 +11545,8 @@
   },
   "calls": {
     "reconnecting": "Ji nû ve tê girêdan...",
+    "videoRoom": "Odeya vîdyoyê",
+    "openVideoRoom": "Odeya vîdyoyê vekirî bike",
     "ringing": "Lê dixe...",
     "removedByMod": "Moderator te ji vê telefonê derxist",
     "removedFor": "Tu dikarî di nav {{count}} de dîsan beşdar bibî.",
@@ -13868,6 +14049,8 @@
     },
     "textSelection": {
       "applyBox": "Mezinahiya qutiya nivîsê bicîh bîne",
+      "italic": "Xwar",
+      "underline": "Binxêzkirî",
       "applySpacing": "Bicîh bîne",
       "bold": "Qalind",
       "boxHint": "Pîvanên qutiyê, berî veguherînên tebeqeyê, ji sedî yên rûpelê ne. Bicîhkirina her du pîvanan pêçandina rêzan û bicihkirina nivîsê çalak dike.",
@@ -14453,6 +14636,14 @@
   },
   "postComposer": {
     "descriptionOptional": "Danasîn (ne mecbûrî)",
+    "acronymMeaning": "Wateya wê",
+    "linkAddress": "Girêdanekê pêve bike",
+    "addAcronym": "Kurtepe",
+    "addLink": "Girêdanê lê zêde bike",
+    "cut": "Birrîn",
+    "copy": "Kopî bike",
+    "paste": "Bizeliqîne",
+    "selectAll": "Hemûyan hilbijêre",
     "whatsHappening": "Çi diqewime?",
     "homeFeedRestrictedDescription": "Ev şandî li ser profîla te û di Dişopîne de zindî ye, lê di herika Malê de xuya nabe. Ji bo vekirina nîşanên bilindtir û gihîştina rojane ya zêdetir a herika Malê, bêtir tokenên Riftn bigire.",
     "postCostShortfall": "Ev şandî {{amount}} token e û di destê te de {{held}} hene.",
@@ -15225,6 +15416,14 @@
   },
   "dm": {
     "savedMessages": "Peyamên Tomarkirî",
+    "trayGif": "GIF û emoji",
+    "trayVoice": "Dengname",
+    "sendMessage": "Peyamê bişîne",
+    "trayTip": "Serşîrîn",
+    "trayPoll": "Dengdan",
+    "traySchedule": "Demsaz bike",
+    "screenshotReceived": "Amûra din ragihand ku wêneyek ji ekranê di vê axaftinê de hatiye girtin.",
+    "photo": "Wêne",
     "noSavedMessages": "Hîn peyamên tomarkirî tune ne",
     "conversation": "Gotûbêj",
     "messageSaved": "Peyam hat tomarkirin",
@@ -15254,6 +15453,9 @@
     },
     "opened": {
       "photoA11y": "Wêne, vebû {{time}}",
+      "replyMedia": "Bi wêneke an vîdyoyekê bersivê bidin",
+      "camera": "Kamera",
+      "gallery": "Galerî",
       "videoA11y": "Vîdyo, vebû {{time}}",
       "seenAt": "Dîtin {{time}}",
       "quoteVoice": "Nota dengî · Vebû",
@@ -15690,7 +15892,25 @@
     "reminderLater": "Ne niha"
   },
   "copy": {
+    "peoplesearch": {
+      "label": "Kes",
+      "none": "Kes nehat dîtin"
+    },
     "9db7b5ba03bb": "Vegeriya daxwazan",
+    "d4b1ea5708dd": "Nêrîna giştî",
+    "ce5655253a4c": "Bi Riftn têkeve",
+    "caac88c81c38": "Jixwe bi zimanê te ye",
+    "4b3c1e0a7d21": "Nota dengî lê bide",
+    "3ac575dcce24": "Wêneyê daxe",
+    "7a4ebea4b617": "{{value1}} rawestîne",
+    "f2598220db3e": "{{value1}} bilîze",
+    "removeTickerCard": "Karta tickerê rake",
+    "fea4b5ceffa8": "Stran",
+    "4bf9a522a0de": "Dengê vîdyoyê",
+    "5405fb40dded": "Tenê stran",
+    "0f8fed0dc99b": "Tenê vîdyo",
+    "e51c5f7d0545": "Nûvekirina profîlê bi ser neket",
+    "5c2e8a1f0b74": "Notên dengî",
     "bb2be752e079": "Rewş nehat guhertin",
     "ae6a0ffbe609": "Wek Di rêzê de hat nîşankirin",
     "ad389aa4c08e": "Çima:",
@@ -18101,7 +18321,7 @@
     "546ebb8eb993": "Parzûn",
     "b40b3713b43d": "Menûyê veke",
     "99af6606ff9d": "Menû",
-    "8ee0cba52fcd": "serûpela dehub",
+    "8ee0cba52fcd": "serûpela Riftn",
     "d696a35bdd18": "Profîl",
     "3c7e8ac23a6f": "Li dijî vê biryarê îtiraz bike",
     "ebfe8c93e18f": "Li gorî te çi hate paşguhkirin? Agahiyên li ser naverokê ji her tiştî bêtir alîkar in.",
@@ -21275,6 +21495,25 @@
     "d6eafe823591": "Daxe",
     "studio": {
       "crop": "Bibirrîne",
+      "draw": "Xêzkirin",
+      "title": "Wêneyê biguherîne",
+      "cancel": "Betal bike",
+      "prev": "Wêneya berê",
+      "next": "Wêneya din",
+      "done": "Qediya",
+      "original": "Orîjînal",
+      "typeHere": "Li vir binivîse",
+      "straighten": "Rast bike",
+      "resetDial": "Ji nû ve saz bike",
+      "eraser": "Jêbir",
+      "text": "Nivîs",
+      "stickers": "Stîker",
+      "deleteLayer": "Jê bibe",
+      "undo": "Vegerîne",
+      "mention": "Behs bike",
+      "textBg": "Paşxane",
+      "eraserHint": "Li ser xêzkirina xwe bixe da ku wê jê bibe. Wêne wekî xwe dimîne.",
+      "layerHint": "Peyv û stîkeran bikişîne da ku wan bilivînî. Du caran bitikîne da ku peyvan biguherînî.",
       "looks": "Dîmen",
       "adjust": "Rast bike",
       "light": "Ronahî",
@@ -21292,7 +21531,13 @@
     }
   },
   "articles": {
+    "format": {
+      "image": "Wêneyan lê zêde bike",
+      "bold": "Qalind",
+      "italic": "Xwar"
+    },
     "cardLabel": "Gotar · {{count}} xulek xwendin",
+    "writeBody": "Hin nivîsa gotarê binivîse",
     "readTitle": "\"{{title}}\" bixwîne",
     "read": "Gotarê bixwîne",
     "minRead": "{{count}} xulek xwendin",
@@ -21343,6 +21588,11 @@
   },
   "liveAudience": {
     "whosHere": "Kî li vir e",
+    "wasHere": "Li vir bû",
+    "noViewersSharing": "Tu temaşevan tune ne ku bên nîşandan.",
+    "unnamedViewer": "Temaşevanê Riftn",
+    "presencePrivacy": "Tenê temaşevanên ku amadebûna xwe parve dikin li vir xuya dibin.",
+    "pastViewers": "Temaşevanên berê",
     "viewers": "Temaşevan",
     "watchingCount": "{{formatted}} temaşe dikin",
     "hereCount": "{{formatted}} li vir",
@@ -23213,6 +23463,7 @@
   },
   "chatTabs": {
     "groupChats": "Sohbetên komê",
+    "saveFailed": "Tabên te nehatin tomarkirin, dîsa biceribîne",
     "groupsHideHint": "Sohbetên komê ji vê lîsteyê veşêre",
     "groupsShowHint": "Sohbetên komê di vê lîsteyê de nîşan bide",
     "groupsShown": "Sohbetên komê têne nîşandan",
@@ -23263,6 +23514,8 @@
   },
   "fullscreenChat": {
     "search": "Li sohbetan bigere",
+    "today": "Îro",
+    "yesterday": "Duh",
     "home": "Malpera ya Riftn",
     "closeSearch": "Lêgerînê bigire",
     "searchShort": "Lêgerîn",
@@ -23310,6 +23563,7 @@
     },
     "media": {
       "soundOff": "Deng girtî",
+      "editVideo": "Vîdyoyê biguherîne",
       "soundRemove": "Bê deng parve bike",
       "soundBack": "Dengî vegerîne",
       "soundOffFailed": "Dengê vê vîdyoyê nehat rakirin",
@@ -23341,6 +23595,9 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Kilîtkirî · {{price}}",
+    "sheetUnlocked": "Hat vekirin",
+    "sheetPaying": "Tê dayîn",
+    "sheetConfirming": "Tê piştrastkirin",
     "lockVideo": "Vîdyoyê kilît bike",
     "lockPhoto": "Wêneyê kilît bike",
     "lockCustom": "Yên din",
@@ -23838,6 +24095,7 @@
     },
     "chestard": {
       "title": "Sîng",
+      "dailyTitle": "Pêşbaziya rojane",
       "cardBlurb": "Zarê bavêje, pêçeyê bavêje xwarê, rêza jêrîn paqij bike. Lîstika arkadê ya retro bi 10 yên herî baş.",
       "seoTitle": "Lîstika avêtina zaran a Chestard | Riftn Arcade",
       "seoDescription": "Zarê bivilîne, damê bavêje, rêza jêrîn paqij bike. Lîstikeke arkeyda ya retro a belaş li ser Riftn, bi top 10.",
@@ -24385,6 +24643,14 @@
   },
   "profileImage": {
     "view": "Wêneyê bibîne",
+    "coverSaved": "Banner hat nûkirin",
+    "avatar": "Wêneyê profîlê",
+    "copied": "Wêne hat kopîkirin",
+    "copyFailed": "Ew wêne nehat kopîkirin",
+    "change": "Biguherîne",
+    "paste": "Bizeliqîne",
+    "copy": "Kopî bike",
+    "delete": "Jê bibe",
     "viewMoment": "Kêliyê bibîne"
   },
   "listening": {
@@ -24872,5 +25138,175 @@
     "notInterestedEmpty": "Hêj kes li vir nîne.",
     "showAgain": "Dîsa nîşan bide"
   },
-  "livingFaq": {"all": "Hemû"}
+  "livingFaq": {"all": "Hemû"},
+  "liveChat": {
+    "reply": "Bersiv bide"
+  },
+  "liveClips": {
+    "button": "Vê kêliyê bike klîp",
+    "failed": "Ev klîp nehat çêkirin.",
+    "title": "Klîp",
+    "posted": "Klîp li Kurte vîdyoyan hat weşandin",
+    "linkCopied": "Girêdan hat kopîkirin",
+    "copyFailed": "Girêdan nehat kopîkirin",
+    "starting": "Klîpa te dest pê dike…",
+    "capturing": "Xuleka dawî ya weşanê tê girtin…",
+    "rendering": "Klîpa te tê birîn. Dibe ku çend xulek bidome…",
+    "length": "Klîpa {{seconds}} çirkeyî",
+    "titlePlaceholder": "Sernavekî bide klîpa xwe",
+    "titleLabel": "Sernavê klîpê",
+    "make": "Klîpê çêke",
+    "postToShorts": "Li Kurte vîdyoyan biweşîne",
+    "postedBody": "Klîpa te li Kurte vîdyoyan e. Parve bike da ku bêtir kes weşanê bibînin.",
+    "copyLink": "Girêdanê kopî bike",
+    "highlightTitle": "Kêliya girîng",
+    "post": "Biweşîne",
+    "review": "Nirxandin",
+    "dismiss": "Paşguh bike",
+    "browseShorts": "Li kurte vîdyoyan bigere"
+  },
+  "lyricSongs": {
+    "make": "Stranekê çêke",
+    "row": "Stranên ji van gotinan",
+    "retry": "Stranan ji nû ve biceribîne",
+    "more": "Stranên din bibîne",
+    "label": "Gotinên stranê",
+    "allow": "Bihêle kesên din bi van peyvan stranên AI çêkin û parve bikin, û navê te binivîsin.",
+    "unavailable": "Ev gotinên stranê êdî tune ne.",
+    "credit": "Gotinên stranê ji @{{author}}"
+  },
+  "ppvPreview": {
+    "watch": "Pêşdîtina belaş temaşe bike",
+    "title": "Pêşdîtina vîdyoya belaş",
+    "seconds": "Pêşdîtina belaş (çirke)",
+    "secondsHint": "1–30 çirke hilbijêre. 0 binivîse da ku pêşdîtinê derbas bikî."
+  },
+  "spotify": {
+    "seek": "Bazde",
+    "backInPost": "Li şûna wê li vir lê bide",
+    "popOut": "Derxe derve",
+    "tapToStart": "Di lêderê Spotify de li lêdanê bitikîne",
+    "inCorner": "Li quncikê tê lêdan",
+    "loading": "Tê barkirin…",
+    "paused": "Rawestandî",
+    "preview": "Pêşdîtin",
+    "stopAndClose": "Stop û girtin"
+  },
+  "anyCoin": {
+    "copied": "Hat kopîkirin",
+    "back": "Vegere",
+    "sendTitle": "{{symbol}} bişîne",
+    "onChain": "li ser {{chain}}"
+  },
+  "coinPay": {
+    "failed": "Pere negihîşt.",
+    "title": "Token têr nakin",
+    "best": "Çêtirîn",
+    "unknownBalance": "Bermayî ne berdest e",
+    "confirmInWallet": "Di berîka xwe de piştrast bike…"
+  },
+  "feedFilters": {
+    "count": "{{count}} parzûn vekirî ne",
+    "show": "Parzûnan nîşan bide",
+    "collapse": "Parzûnan veşêre",
+    "savePreset": "Wek pêşmîheng tomar bike",
+    "clearAll": "Hemû parzûnan paqij bike",
+    "remove": "{{label}} rake",
+    "presetName": "Navê pêşmîhengê",
+    "save": "Tomar bike",
+    "clearAllShort": "Hemûyan paqij bike",
+    "updatePreset": "Navê pêşmîhengê biguherîne",
+    "myPresets": "Pêşmîhengên min",
+    "done": "Qediya",
+    "edit": "Biguherîne",
+    "deletePreset": "{{name}} jê bibe",
+    "saveCurrent": "+ Ya heyî tomar bike",
+    "groupType": "Cure",
+    "groupTag": "Etîket",
+    "groupDate": "Dîrok",
+    "groupSort": "Rêz bike",
+    "groupAccess": "Gihîştin"
+  },
+  "costream": {
+    "cancelRequest": "Daxwazê betal bike",
+    "you": "Tu",
+    "muteMe": "Mîkrofonê bêdeng bike",
+    "unmuteMe": "Dengê mîkrofonê veke",
+    "cameraOff": "Kamerayê vemirîne",
+    "cameraOn": "Kamerayê veke",
+    "leaveScreen": "Derkeve",
+    "cancel": "Betal bike",
+    "battleMinutes": "{{count}} xulek",
+    "linkCopied": "Girêdana vexwendinê hat kopîkirin",
+    "join": "Tevlî bibe",
+    "decline": "Red bike",
+    "title": "Mêvan",
+    "copyLink": "Girêdana vexwendinê kopî bike",
+    "invite": "Vexwîne",
+    "waiting": "Hatiye vexwendin",
+    "cancelInvite": "Vexwendinê betal bike",
+    "unmute": "Dengê veke",
+    "mute": "Bêdeng bike",
+    "remove": "Rake",
+    "joinLive": "Tevlî weşana zindî bibe",
+    "notNow": "Ne niha",
+    "linkEnded": "Ev dîrekt qediya",
+    "home": "Here Riftn",
+    "liveNow": "Niha zindî",
+    "signInToJoin": "Girêde da ku tevlî bibî"
+  },
+  "search": {
+    "close": "Lêgerînê bigire",
+    "open": "Çalak kirin"
+  },
+  "articleTile": {
+    "title": "Kaşiyên gotaran",
+    "cover": "Berg",
+    "dropcap": "Tîpa mezin a destpêkê",
+    "saveFailed": "Nehat tomarkirin. Dîsa biceribîne."
+  },
+  "wideVideo": {
+    "translatedFrom": "Ji {{lang}} hatiye wergerandin",
+    "translate": "Wergerîne",
+    "comments": "Şîrove",
+    "noComments": "Hîn tu şîrove tune"
+  },
+  "riftTipCredits": {
+    "title": "Krediyên bexşê",
+    "received": "{{amount}} kredî wekî bexş hatin wergirtin",
+    "terms": "Krediyên bexşê di Riftn de dimînin. Krediyên hatine kirîn bi dawî nabin û nayên vekişandin an jî veguherandin tokenan."
+  },
+  "postSpacing": {
+    "dripChip": "{{count}} post, bi navbera {{gap}}",
+    "chipAt": "Bi navber · {{time}}",
+    "chipNow": "Bi navber · niha",
+    "todayAt": "îro di saet {{time}} de",
+    "tomorrowAt": "sibe di saet {{time}} de",
+    "saveFailed": "Nehat hilanîn. Dîsa biceribîne.",
+    "title": "Postên min li gorî demê rêz bike",
+    "hintNext": "Her post {{gap}} piştî ya te ya dawî tê parvekirin. Posta te ya din di {{when}} de tê parvekirin.",
+    "hintNow": "Posta te ya din tavilê tê parvekirin, paşê her yek {{gap}} piştî ya berê li bendê dimîne.",
+    "waiting": "{{count}} li benda Plankirî ne.",
+    "dripTitle": "{{count}} wêne",
+    "dripOne": "Yek post bi hemû {{count}} re",
+    "dripEach": "Ji bo her yekê postek, bi navber",
+    "onceADay": "Rojê carekê",
+    "everyHour": "Her saetê",
+    "every": "Her {{gap}}",
+    "dripHint": "Ya yekem {{first}}, ya dawî {{last}}. Her yek dikeve beşa Plankirî, li wir tu dikarî wan biguherînî an betal bikî.",
+    "now": "niha",
+    "planFrom": "{{count}} post ji {{when}} plan bike",
+    "startNow": "Niha dest pê bike",
+    "dripDone": "{{count}} post hatin plankirin. Ya dawî {{when}}",
+    "minutes": "{{n}} deqe",
+    "oneDay": "1 roj",
+    "days": "{{n}} roj",
+    "oneHour": "1 saet",
+    "hours": "{{n}} saet"
+  },
+  "liveTiming": {
+    "startNow": "Niha dest pê bike",
+    "later": "Paşê saz bike",
+    "nowHint": "Gava ku tu li Bixweşîne bitikînî, kamera te yekser vedibe."
+  }
 }

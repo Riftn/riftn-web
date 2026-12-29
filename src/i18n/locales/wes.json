@@ -135,6 +135,7 @@
   },
   "twoFactor": {
     "wrongCode": "Dat code no match. Try di new one wey de for your app.",
+    "stackAccent": "Put your app code.",
     "trustDevice": "No ask me again for this device for 30 days",
     "useBackupShort": "Use backup code",
     "lostEverything": "You don lose your phone and your backup code dem? Contact support",
@@ -262,7 +263,19 @@
     "tab": "Rait"
   },
   "comic": {
-    "showAll": "Show all {{count}} pages"
+    "editor": {
+      "count": "{{count}} for {{limit}} pages",
+      "caption": "Dis na caption for dis page.",
+      "alt": "I no see wetin page dey show."
+    },
+    "showAll": "Show all {{count}} pages",
+    "converted": "E don turn comic now",
+    "unconverted": "E don turn carousel now",
+    "convertFailed": "We no fit change the layout",
+    "toCarousel": "Show am as carousel",
+    "toComic": "Make am comic",
+    "open": "Open comic, page {{page}} for {{total}}",
+    "pages": "Page dem"
   },
   "comicBorder": {
     "title": "Border",
@@ -632,6 +645,7 @@
   },
   "contentWarning": {
     "label": "Content warning",
+    "view": "Look di post",
     "placeholder": "Write your warning for here",
     "add": "Add content warning",
     "remove": "Comot content warning",
@@ -1549,6 +1563,10 @@
   },
   "common": {
     "play": "Play",
+    "expand": "Mek am big",
+    "seeAll": "Si dem ol",
+    "pause": "Paus.",
+    "saving": "E dey sev…",
     "copy": "Kopi",
     "confirm": "Confam",
     "mute": "Off di sound",
@@ -1677,6 +1695,7 @@
   },
   "filters": {
     "sort": "Arenj",
+    "audio": "Sawnd",
     "category": "Kategori",
     "searchCategories": "Find category dem...",
     "noMatches": "No match",
@@ -2029,6 +2048,7 @@
     "loginDescription": "Log in for see and manage your saved bookmarks.",
     "playlist": {
       "makePublic": "Playlist fo ol pipul",
+      "saveFailed": "Dem don post audio. Use Save for the post to add am to the playlist.",
       "makePublicHint": "Everybody fit see dis folder for your profile.",
       "publicBadge": "Fo ol pipul",
       "copyLink": "Copy link fo playlist",
@@ -2392,6 +2412,7 @@
   },
   "auth": {
     "accountDeleted": "Dem don delete dis account. Yu fit sign up again as new account.",
+    "signIn": "Enta",
     "accountDeletedHours_one": "Dem don delete dis account. Yu fit sign up again wit di same email or phone afta like {{count}} hour.",
     "accountDeletedHours_other": "Dem don delete dis account. Yu fit sign up again wit di same email or phone afta like {{count}} hours.",
     "accountDeletedDays_one": "Dem don delete dis account. Yu fit sign up again wit di same email or phone afta like {{count}} day.",
@@ -2411,6 +2432,7 @@
       "noOne": "No person dey"
     },
     "reply": "Ansa",
+    "searchInChat": "Fain fo insai chat",
     "react": "Show feeling",
     "edit": "Change am",
     "forward": "Forward am",
@@ -2456,6 +2478,10 @@
   },
   "music": {
     "listeningCount_one": "{{count}} pesin di hia",
+    "searchStages": "Audio room dem",
+    "searchUpcoming": "Event go dey come",
+    "searchRadioStations": "Redio station dem",
+    "searchMusic": "Myuzik",
     "listeningCount_other": "{{count}} pesin di hia",
     "all": "Ol",
     "tracks": "Tracks",
@@ -2529,6 +2555,9 @@
       "members_other": "{{value}} members"
     },
     "unavailable": "Profile no dey",
+    "articleShort": "Atikul",
+    "pinnedShort": "E dey pinned",
+    "repostedShort": "Na so dem dey do.",
     "viewGrid": "Grid view",
     "viewList": "Lis view",
     "viewMode": "Yu go see am.",
@@ -2576,6 +2605,8 @@
     },
     "tabs": {
       "playlists": "Playlists",
+      "videos": "Vidio",
+      "posts": "Post am",
       "dislikes": "Dislike",
       "likes": "Like dem",
       "articles": "Articles"
@@ -2743,6 +2774,11 @@
       "saved": "Profile save."
     },
     "tasks": {
+      "pacing": {
+        "label": "Wen e go act",
+        "now": "Mek am fast",
+        "hours": "Inside {{count}} hours"
+      },
       "privateTitle": "Agent dem dey fo private preview",
       "privateBody": "Dis feature na now dey use by @maldoteth.",
       "title": "Give agent one work",
@@ -3206,6 +3242,7 @@
   },
   "governance": {
     "addMedia": "Add picture or video",
+    "optionTapToUndo": "Tap your answer again for take back your vote",
     "badgeHoldersOnly": "Badge holders only",
     "draftSavedRetry": "Your draft don save — press Submit fo try again.",
     "freeForBadgeHolders": "E free fo people weh dem get badge. Your draft di save as you di type.",
@@ -3792,7 +3829,46 @@
     "pendingSubmitted": "{{amount}} token submit. Confirmation still check. No send again."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Link one token from the group header (edit, then Ticker) and every buy go show for this chat.",
+      "unsupported": "${{symbol}} dey for chain or pool type wey buy bot never dey watch. E dey support: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism and Avalanche (Uniswap v2/v3-style pools).",
+      "enabled": "Post buy alert",
+      "minUsd": "Small buy wey e go post"
+    },
+    "automod": {
+      "saved": "Don sev",
+      "noAccess": "Na only owner and admin dem fit change these settings.",
+      "bannedWords": "Word dem wey dem ban",
+      "blockLinks": "Block link dem",
+      "repeats": "Block repeat",
+      "flood": "Anti-flood",
+      "bannedWord": "That message get one word wey this group no allow.",
+      "links": "Link no dey allowed for this group.",
+      "repeat": "You just send that one. Try talk something new.",
+      "floodError": "You dey send too fast. Wait {{value1}}s and try again.",
+      "reserved": "That kind message fit only come from the group bot dem.",
+      "saveFailed": "We no fit save. Try again."
+    },
+    "entry": {
+      "chip": "{{amount}} for join",
+      "failed": "We never fit confirm your payment yet. If token don comot your wallet, tap Join again after one minute."
+    },
+    "holderGate": {
+      "chip": "Na only holders · {{amount}}+",
+      "cleared": "Anybody fit join again",
+      "saved": "Holder rule don save",
+      "title": "Na only holders",
+      "reading": "We dey read token…",
+      "badAddress": "That one no be token address",
+      "minimum": "Minimum for hold",
+      "required": "Na only holders: your wallet no get enough of this community token for chat.",
+      "failed": "We no fit read your balance now. Try again small time.",
+      "short": "Na only holders: you need {{need}}. You get {{have}}.",
+      "saveFailed": "We no fit save the holder rule"
+    },
     "sortTop": "Top",
+    "inMessages": "E dey for Messages",
+    "addToMessages": "Add for Messages",
     "shareLink": "Share di link",
     "pinnedMore": "More",
     "showFirst": "Show am fus",
@@ -3858,6 +3934,11 @@
     "posts": "Post",
     "chat": {
       "intervalHour": "1 hour time",
+      "imageSize": "Image no fit pass 10MB",
+      "jumpToReply": "Jump go message wey dem reply",
+      "pinsText": "Rait",
+      "pinsMedia": "Picture or video",
+      "pinsLinks": "Link dem",
       "intervalHours": "{{count}} hours",
       "intervalMinute": "1 minute",
       "intervalMinutes": "{{count}} minit",
@@ -4094,6 +4175,9 @@
     "bannedFromCommunity": "Yu no fit join dis community again.",
     "newChat": {
       "description": "Na weti e be about? (if you want)",
+      "adminsOnly": "Na only admin dem dey post for this channel.",
+      "groupCreated": "Group don ready",
+      "channelCreated": "Channel don ready",
       "whoCanJoin": "Who fit join",
       "public": "Fo ol pipo",
       "publicDetail": "Anybody fit find am and join",
@@ -6619,7 +6703,7 @@
     "triggerPhrases": "Trigger phrases",
     "triggerPhrasesComma": "Trigger phrases (comma-separated)",
     "triggerPhrasesHint": "(,separate, use wi /)",
-    "triggerPhrasesPlaceholder": "dehub poster, dehub social, dehub banner",
+    "triggerPhrasesPlaceholder": "riftn poster, riftn social, riftn banner",
     "hubTriggersPlaceholder": "e.g. landing, headline, copywriter",
     "autoActivateHint": "Wetin user send na anye a dem, skill dis go auto-activate.",
     "systemPrompt": "System prompt",
@@ -8009,7 +8093,6 @@
     "compensation": "Compensation",
     "bdmTitle": "Manager dem fo Business Development",
     "bdmAbout": "As one fo we Business Development Manager fo Riftn, you go be part fo di force wey di push we partnership strategy. Ya mission na fo find, engage and close deal wit company dem fo both Web2 and Web3 — from gaming studio and content platform reach blockchain project and DeFi protocol. Dis na OTE (On-Target Earnings) commission-based position: di more you hustle, di more you earn. Di role simple, bring company, project, community or any big profile account dem enter Riftn, and get pay. Di idea na say, more awareness di bring more growth fo we ecosystem, and dat one di pay you more bonus fo campaign wey succeed. Na loop fo growth wey no get end and earning wey no get limit. If you bring advertiser dem fo di platform, you go open extra bonus and commission structure wey lead di industry — di more value you bring, di more you earn. Even pipo wey no get experience fit apply, if dia attitude correct fo di role.",
-    "bdmResp1": "Find and secure strategic partnerships with Web2 and Web3 companies",
     "bdmResp2": "Build and manage pipeline of potential partners",
     "bdmResp3": "Represent Riftn for industry events",
     "bdmResp4": "Potaa wey wey go dey for partnership, how wey go share money, and how wey go do co-marketing, go dey for talk-talk sef.",
@@ -8318,6 +8401,11 @@
   },
   "videoPlayer": {
     "volume": "Volume",
+    "play": "Pley",
+    "pause": "Paus.",
+    "unmute": "On sawnd",
+    "mute": "Of sawnd",
+    "restore": "Bring am back",
     "processing": "I di process vidio…",
     "processingFailed": "Vidio processing no wok",
     "retryHint": "Wetin no go wei upload again — we keep your file for you.",
@@ -11421,7 +11509,6 @@
     "fractionMarketplace": "Fraction Marketplace",
     "fractionMarketplaceDesc": "Market tab wey dey Post Info paje, wey fraction holders fit list dema fractions for sale and buyers fit make offer. Dis one dey make trading of content ownership possible.",
     "makeOffer": "Make offer",
-    "makeOfferDesc": "M chapa 1/4 post fo post fo Facebook, na 5000 naira. M chapa 1/2 post fo 8000 naira, 3/4 post fo 12000 naira, na full post fo 15000 naira.",
     "wallet": "Wallet",
     "swap": "Na swap.",
     "swapDesc": "Excheyn wan tokn for anoda direkt insaid app. Swaps hapen on-chain usin dezentralizd excheynz.",
@@ -11577,6 +11664,9 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Dis post dey live fo ya profile an fo Following, but e no go show fo Home feed. Hold more Riftn tokens fo unlock higher badges an more daily Home-feed reach.",
+    "copy": "Kopi",
+    "paste": "Paste-am",
+    "selectAll": "Choose all",
     "postCostShortfall": "Dis post dey cost {{amount}} tokens and you get {{held}}.",
     "paymentConfirmingDescription": "Your tokens don transfer. We go finish confirm payment soon.",
     "transferIncomplete": "Di token transfer no finish. Dem go ask you again before your next paid post.",
@@ -12310,6 +12400,8 @@
   },
   "dm": {
     "shareGroups": "Group dem",
+    "sendMessage": "Sen message",
+    "photo": "Foto",
     "shareKindChannel": "Channel",
     "shareKindCommunity": "Community",
     "reportMessage": "Report message",
@@ -12640,7 +12732,25 @@
     "reminderLater": "No be now"
   },
   "copy": {
+    "studio": {
+      "cancel": "Kansel",
+      "prev": "Photo before",
+      "done": "E don finish",
+      "typeHere": "Rait for hia",
+      "text": "Rait",
+      "deleteLayer": "Dilit",
+      "undo": "Undu-am",
+      "layerHint": "Drag word and sticker dem for move dem. Tap two time for change the word dem."
+    },
+    "peoplesearch": {
+      "label": "Pipo"
+    },
     "9db7b5ba03bb": "Don move back for Requests",
+    "ce5655253a4c": "Sign in wit Riftn",
+    "caac88c81c38": "Already in Pidgin, Cameroon.",
+    "4b3c1e0a7d21": "Plez play voice note",
+    "3ac575dcce24": "Download foto",
+    "5c2e8a1f0b74": "Voice Notes",
     "bb2be752e079": "We no fit change the status",
     "ae6a0ffbe609": "Dem mark am Queued",
     "ad389aa4c08e": "Why:",
@@ -12798,7 +12908,6 @@
     "1202a152d5a7": "Strongest pipo wey dey here — start am for dis one",
     "12077ff20db4": "{{value1}} no dey available for PPV for Solana.",
     "127f76178911": "slow mode",
-    "128034cc629d": "Yon dey unlock wallet yu dey use dey pay for Solana.",
     "128cd05c1f6d": "Browser yeh report WebGL 1 only, na {{value1}} yeh require WebGL 2. Updatin browser or graphics driver yeh go resolve am.",
     "12d3032e240b": "Uploading audio...",
     "12e4a9a87c73": "Member muted",
@@ -13347,7 +13456,6 @@
     "69752f2313b2": "Njuz",
     "6991865c05c9": "{{value1}}",
     "69f509bb1116": "Transfer fee no confirm.",
-    "69f6ce417f90": "M go dey open. M go dey happy to do am.",
     "6a6d12191ed6": "Matai a di position, na only di matai dey fit withdraw.",
     "6aa460e0875d": "Failed to resolve",
     "6ad19c18988e": "2:3 · storai / flai",
@@ -13822,7 +13930,6 @@
     "b278b8ea1c8c": "Sending tip...",
     "b2f5a6c7518a": "Rangpuri",
     "b2f9daafb41e": "Blọked {{value1}} — dem no fit see yu again",
-    "b31b23496638": "Mi like am because e dey give me opportunity to learn new tins, meet new pipo, and get update on tins wey happen for di world.",
     "b31ff2d0eb1a": "You no have permission go stay anonymous",
     "b34f17f02ecf": "Heading",
     "b362c76d5af4": "Dat video no allow frame capture (no CORS). Upload am as file instead.",
@@ -15015,7 +15122,7 @@
     "546ebb8eb993": "Filters",
     "b40b3713b43d": "Open di menu",
     "99af6606ff9d": "Menu",
-    "8ee0cba52fcd": "dehub home",
+    "8ee0cba52fcd": "Riftn home",
     "d696a35bdd18": "Profile",
     "3c7e8ac23a6f": "Appeal dis decision",
     "ebfe8c93e18f": "Wetyn you tink dem miss? Wetin dey happen for inside dey help pass anything.",
@@ -15959,7 +16066,6 @@
     "3ee01181e096": "Every bounty weh you don post or work on fo Riftn, wit dia on-chain escrow an payout transaction dem.",
     "a88b006c29d6": "Bounties: Post & Hunt Paid Tasks | Riftn",
     "835ec433c90c": "Look open bounty dem fo Riftn: social media task, clipping bounty an fixed-price contract. Claim bounty as hunter an get pay fo token or USDC.",
-    "c7be7197af61": "Bosi go pay pesin wey dey help am solve problem.",
     "69cdce44d541": "Post am bounty for Riftn: task wey you go dey do for social media, clippin' bounties, or fixed-price contract wey go dey pay for tokens or USDC.",
     "082e89f805da": "Riftn AI interface show tool wey dey show chat bot functionality.",
     "bd22e7a24198": "POVR Ads Manager don dey live",
@@ -16741,7 +16847,6 @@
     "2eda69be1216": "Public community dem fo Riftn decentralized social platform.",
     "8d14f6e72de8": "Ivent dem",
     "4214eb3d2a70": "Kanva node-based wey dey help yu build pipeline wey go generate pikin-imaj an video for Riftn.",
-    "9bab7b8fd081": "Trezi DAO trezori — balans la live, kontributor dem na share dem dey make decision.",
     "68f66b1f5bba": "Diffrantia kontent, kreator, na topik wey dey trend for Riftn.",
     "d2c76d7df46f": "Build Riftn by di tok wit am. Post ideas and bug reports as prompts and vote for wetin dem go build next.",
     "90d6f4c823a9": "M no fit copy address.",
@@ -17806,7 +17911,6 @@
     "3251efa8c7e3": "Choose element file weh small pass 800 KB",
     "014b9375d2c3": "Dis file no dey contain valid element wey save.",
     "ded80ad9df7f": "Yu go chuz exportim element file from Riftn.",
-    "b615a951f02e": "You fit choose any element wey you like, but make sure say you dey choose one wey dey support.",
     "df063128b629": "Na me dey choose \"Element\" to \"Element\" for Pidgin, Cameroon.",
     "7f67a04c9ac8": "Yu go select foto or video wey dey rectangular, make dem round corner.",
     "341fc681b1b1": "Chose piks or vids wey dey for dis paje.",
@@ -18116,6 +18220,9 @@
     "6e71ae3669b1": "Output weh you save no dey"
   },
   "articles": {
+    "format": {
+      "image": "Ad foto dem"
+    },
     "cardLabel": "Article · {{count}} min read",
     "readTitle": "Read \"{{title}}\"",
     "read": "Rid atikul",
@@ -18720,6 +18827,7 @@
   },
   "chatTabs": {
     "addToTab": "Add for tab",
+    "saveFailed": "We no fit save your tab dem, try again",
     "renameEdit": "Change name and edit",
     "moveLeft": "Move go left",
     "moveRight": "Move go right",
@@ -18760,6 +18868,7 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "E don lock · {{price}}",
+    "sheetPaying": "Di pay",
     "lockCustom": "Oda one",
     "lockCustomUsdLabel": "Your own price for dollar",
     "lockHint": "Dem go see am blur until dem pay you. Locked file dem no get end-to-end encryption."
@@ -18775,5 +18884,124 @@
     "notInterestedHint": "You go di see small post from these people. Dem no go ever know.",
     "notInterestedEmpty": "Nobody dey here yet.",
     "showAgain": "Show am again"
+  },
+  "liveChat": {
+    "reply": "Ansa"
+  },
+  "chatHold": {
+    "link": "Link-am",
+    "unpin": "Comot pin",
+    "report": "Report am"
+  },
+  "spotify": {
+    "backInPost": "Play am for here",
+    "popOut": "Komot am",
+    "tapToStart": "Tap play for Spotify player",
+    "inCorner": "E dey play for corner",
+    "loading": "E di load…",
+    "paused": "Pause"
+  },
+  "msgMenu": {
+    "edited": "dem don edit am"
+  },
+  "anyCoin": {
+    "copied": "E don copy",
+    "back": "Go back"
+  },
+  "coinPay": {
+    "title": "Na dey no go fit yu token, yu must go buy more.",
+    "best": "Di best",
+    "unknownBalance": "Balance no dey show",
+    "confirmInWallet": "Kam confirm wey you de wallet..."
+  },
+  "feedFilters": {
+    "count": "{{count}} filter dey on",
+    "show": "Show filter dem",
+    "collapse": "Hide filter dem",
+    "savePreset": "Save am as preset",
+    "clearAll": "Clear all filter dem",
+    "save": "Sev",
+    "clearAllShort": "Clean ol",
+    "updatePreset": "Change preset name",
+    "done": "Don finish",
+    "edit": "Chenj",
+    "saveCurrent": "+ Save this one",
+    "groupType": "Tipe",
+    "groupDate": "Dey dey",
+    "groupSort": "Arenj"
+  },
+  "liveClips": {
+    "failed": "We no fit make this clip.",
+    "posted": "Clip don post for Shorts",
+    "linkCopied": "Link kopi",
+    "copyFailed": "E no fit copy di link",
+    "starting": "We dey start your clip…",
+    "capturing": "We dey grab the last minute for the stream…",
+    "rendering": "We dey cut your clip. E fit take few minute…",
+    "titlePlaceholder": "Give your clip one title",
+    "postToShorts": "Post for Shorts",
+    "postedBody": "Your clip dey for Shorts. Share am make more people find the stream.",
+    "copyLink": "Kopi link",
+    "post": "Post am",
+    "review": "Rivyu",
+    "dismiss": "Komot",
+    "browseShorts": "Look Shorts dem"
+  },
+  "costream": {
+    "cancelRequest": "Cancel di request",
+    "you": "Yu",
+    "muteMe": "Off di mic",
+    "unmuteMe": "On di mic",
+    "cameraOff": "Off camera",
+    "cameraOn": "On di camera",
+    "leaveScreen": "Komot",
+    "cancel": "Kansel",
+    "linkCopied": "Dem don kopi link fo invait",
+    "join": "Join am",
+    "decline": "Rifuz",
+    "copyLink": "Kopi link fo invait",
+    "unmute": "On sawnd",
+    "mute": "Of sawnd",
+    "remove": "Comot am",
+    "notNow": "No be now",
+    "liveNow": "Dey live nao",
+    "signInToJoin": "Connect to join"
+  },
+  "search": {
+    "close": "Kap Ya Search",
+    "open": "Sori, search no dey."
+  },
+  "profileImage": {
+    "coverSaved": "Banner don update",
+    "avatar": "Profile Foto",
+    "cover": "Banna",
+    "copied": "Image don copy for clipboard",
+    "copyFailed": "Yu no fit copy di image.",
+    "paste": "Paste-am",
+    "copy": "Kopi",
+    "delete": "Dilit"
+  },
+  "wideVideo": {
+    "translatedFrom": "We translate am from {{lang}}",
+    "translate": "Tanslet",
+    "comments": "Comment dem",
+    "noComments": "No comment dey yet"
+  },
+  "lyricSongs": {
+    "label": "Song words",
+    "allow": "Allow oda people to make and post AI songs with these words, and give you credit.",
+    "unavailable": "These lyrics no dey available again.",
+    "credit": "Lyrics na for @{{author}}"
+  },
+  "liveTiming": {
+    "startNow": "Start nao"
+  },
+  "linkTv": {
+    "title": "Sign in for TV",
+    "signIn": "Enta",
+    "doneTitle": "Ya TV don sign in"
+  },
+  "articleTile": {
+    "saveFailed": "We no fit save. Try again."
   }
 }

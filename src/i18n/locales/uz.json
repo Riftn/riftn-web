@@ -75,7 +75,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "Videoni tahrirlash"
+    "preview": {
+      "title": "Kuzatish",
+      "phone": "Telefon"
+    },
+    "editVideo": "Videoni tahrirlash",
+    "postOptions": "Post sozlamalari"
   },
   "collected": {
     "removeShown": "Hamyoningizdan {{name}} ni olib tashlang",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "turnOn": "Yoqish",
+    "stackTop": "Yana bir qadam",
+    "stackAccent": "Ilova kodingizni kiriting.",
     "wrongCode": "Bu kod mos kelmadi. Ilovangizdagi eng yangisini sinab ko‘ring.",
     "signingInAs": "Kirish",
     "signIn": "Kirish",
@@ -289,7 +296,26 @@
     "tab": "Matn"
   },
   "comic": {
-    "showAll": "Barcha {{count}} sahifani ko‘rsatish"
+    "editor": {
+      "count": "{{count}}/{{limit}} sahifa",
+      "cover": "Qopqoq",
+      "caption": "Bu sahifaning yozuvi",
+      "alt": "Alt matni: sahifada nima ko‘rinadi"
+    },
+    "showAll": "Barcha {{count}} sahifani ko‘rsatish",
+    "converted": "Endi komiks sifatida ko'rsatilmoqda",
+    "unconverted": "Endi karusel sifatida ko'rsatilmoqda",
+    "convertFailed": "Ko'rinishni o'zgartirib bo'lmadi",
+    "toCarousel": "Karusel sifatida ko'rsatish",
+    "toComic": "Komiksga aylantirish",
+    "title": "Komik",
+    "cards": "Kartalarga qaytish",
+    "open": "Ochiq komiks, {{page}} sahifasi {{total}}dan.",
+    "page": "{{page}}-sahifa",
+    "alt": "Alt matni",
+    "pages": "Sahifalar",
+    "goto": "{{page}}-sahifa",
+    "tab": "Komik"
   },
   "comicBorder": {
     "title": "Hoshiya",
@@ -662,6 +688,7 @@
   },
   "contentWarning": {
     "label": "Kontent haqida ogohlantirish",
+    "view": "Postni ko'rish",
     "placeholder": "Ogohlantirishingizni shu yerga yozing",
     "add": "Kontent haqida ogohlantirish qoʻshish",
     "remove": "Kontent haqidagi ogohlantirishni olib tashlash",
@@ -1580,6 +1607,12 @@
   },
   "common": {
     "play": "Ijro etish",
+    "more": "Ko'proq",
+    "expand": "Kengaytirish",
+    "seeAll": "Barchasini ko'rish",
+    "pause": "Pauza",
+    "optional": "Ixtiyoriy",
+    "saving": "Saqlanmoqda…",
     "copy": "Nusxalash",
     "confirm": "Tasdiqlash",
     "mute": "Og'iz",
@@ -2061,6 +2094,7 @@
     "loginDescription": "Saqlangan xatcho'plaringizni ko'rish va boshqarish uchun tizimga kiring.",
     "playlist": {
       "makePublic": "Ommaviy pleylist",
+      "saveFailed": "Audio joylandi. Uni pleylistga qo‘shish uchun postdagi Saqlash tugmasidan foydalaning.",
       "makePublicHint": "Profilingizdagi ushbu papkani istalgan kishi ko'rishi mumkin.",
       "publicBadge": "Ommaviy",
       "copyLink": "Pleylist havolasini nusxalash",
@@ -2077,6 +2111,7 @@
   },
   "notifications": {
     "title": "Bildirishnomalar",
+    "drawerClose": "Bildirishnomalarni yopish",
     "markAllRead": "Hammasini oʻqilgan deb belgilash",
     "groupNew": "Yangi",
     "groupToday": "Bugun",
@@ -2286,7 +2321,6 @@
     "datePosted": "Nashr sanasi",
     "engagement": "Ishtirok",
     "follow": "Obuna boʻlish",
-    "loginDescription": "Trendli postlar, mualliflar va mavzularni kashf qilish uchun kiring.",
     "noResults": "Natija topilmadi",
     "searchHistory": "Qidiruv tarixi",
     "clearHistory": "Tarixni tozalash",
@@ -2424,6 +2458,7 @@
   },
   "auth": {
     "accountDeleted": "Bu hisob o'chirilgan. Yangi hisob sifatida qayta ro'yxatdan o'tishingiz mumkin.",
+    "signIn": "tizimga kirish",
     "accountDeletedHours_one": "Bu hisob o'chirilgan. Taxminan {{count}} soatdan keyin xuddi shu email yoki telefon bilan qayta ro'yxatdan o'tishingiz mumkin.",
     "accountDeletedHours_other": "Bu hisob o'chirilgan. Taxminan {{count}} soatdan keyin xuddi shu email yoki telefon bilan qayta ro'yxatdan o'tishingiz mumkin.",
     "accountDeletedDays_one": "Bu hisob o'chirilgan. Taxminan {{count}} kundan keyin xuddi shu email yoki telefon bilan qayta ro'yxatdan o'tishingiz mumkin.",
@@ -2443,6 +2478,7 @@
       "noOne": "Hech kim topilmadi"
     },
     "reply": "Javob berish",
+    "searchInChat": "Chatda qidiring",
     "react": "Reaksiya",
     "edit": "Tahrirlash",
     "forward": "Uzatish",
@@ -2488,6 +2524,10 @@
   },
   "music": {
     "listeningCount_one": "{{count}} tinglash",
+    "searchStages": "Audio xonalar",
+    "searchUpcoming": "Yaqinlashib kelayotgan",
+    "searchRadioStations": "Radiostansiyalar",
+    "searchMusic": "Musiqa",
     "listeningCount_other": "{{count}} tinglash",
     "all": "Hammasi",
     "tracks": "Treklar",
@@ -2561,6 +2601,13 @@
       "members_other": "{{value}} a’zo"
     },
     "unavailable": "Profil mavjud emas",
+    "articleShort": "Maqola",
+    "follow": "Kuzatib boring",
+    "articleMinRead": "{{count}} min o'qish",
+    "articleViews": "{{views}} marta ko'rilgan",
+    "sortBy": "Saralash",
+    "pinnedShort": "Qadoqlangan",
+    "repostedShort": "Qayta joylashtirish",
     "viewGrid": "Panjara ko'rinishi",
     "viewList": "Ro'yxat ko'rinishi",
     "viewMode": "Ko'rish",
@@ -2608,6 +2655,9 @@
     },
     "tabs": {
       "playlists": "Qoʻshiq roʻyxatlari",
+      "live": "Jonli",
+      "images": "Rasm",
+      "posts": "Joylash",
       "dislikes": "Yoqtirmaganlar",
       "likes": "Yoqtirishlar",
       "articles": "Maqolalar"
@@ -2776,6 +2826,11 @@
       "saved": "Profil saqlandi."
     },
     "tasks": {
+      "pacing": {
+        "label": "Qachon harakat qilish kerak",
+        "now": "Darhol",
+        "hours": "{{count}} soat davomida"
+      },
       "privateTitle": "Agentlar maxfiy oldindan ko'rish rejimida",
       "privateBody": "Bu funksiya hozirda @maldoteth uchun mavjud.",
       "title": "Agentga vazifa bering",
@@ -3247,6 +3302,11 @@
   },
   "governance": {
     "addMedia": "Rasm yoki video qo'shish",
+    "winner": "G'olib",
+    "optionWinner": "G'olib: {{option}}",
+    "optionNoWinner": "Aniq g'olib yo'q",
+    "optionTapToUndo": "Ovozingizni qaytarib olish uchun javobingizni yana bosing",
+    "optionPickOne": "Bitta javobni tanlang",
     "badgeHoldersOnly": "Faqat nishon egalari",
     "draftSavedRetry": "Tayyor taklifing saqlangan — qayta yuborish uchun Submit tugmasini bosing.",
     "freeForBadgeHolders": "Nishon egalari uchun bepul. Siz yozayotganingizda qoralamangiz saqlanadi.",
@@ -3834,7 +3894,57 @@
     "pendingSubmitted": "{{amount}} ta token yuborildi. Tasdiqlash hali tekshirilmoqda. Uni qayta yubormang."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Guruh sarlavhasidan token ulang (tahrirlash, so'ng Tiker) va har bir xarid shu chatda ko'rinadi.",
+      "unsupported": "${{symbol}} xarid boti hali kuzatmaydigan zanjir yoki hovuz turida. Qo'llab-quvvatlanadi: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism va Avalanche (Uniswap v2/v3 uslubidagi hovuzlar).",
+      "enabled": "Xarid xabarlarini joylash",
+      "minUsd": "Joylanadigan eng kichik xarid"
+    },
+    "automod": {
+      "saved": "Saqlandi",
+      "noAccess": "Bu sozlamalarni faqat ega va adminlar o'zgartira oladi.",
+      "title": "Avto-moderatsiya",
+      "bannedWords": "Cheklangan so‘zlar",
+      "bannedWordsPlaceholder": "firibgarlik\nrug pull",
+      "saveWords": "So'zlarni saqlash",
+      "blockLinks": "Havolalarni bloklash",
+      "repeats": "Takrorlarni bloklash",
+      "flood": "Floodga qarshi",
+      "floodMax": "{{count}} xabarlar",
+      "bannedWord": "Bu xabarda guruhda taqiqlangan so'z bor.",
+      "links": "Bu guruhda havolalar taqiqlangan.",
+      "repeat": "Buni hozirgina yubordingiz. Yangi narsa yozib ko'ring.",
+      "floodError": "Juda tez yuboryapsiz. {{value1}} soniya kutib, qayta urinib ko'ring.",
+      "reserved": "Bunday xabarni faqat guruh botlari yubora oladi.",
+      "saveFailed": "Saqlab bo'lmadi. Qayta urinib ko'ring."
+    },
+    "entry": {
+      "chip": "Qo'shilish {{amount}}",
+      "failed": "To'lovingizni hali tasdiqlay olmadik. Agar tokenlar hamyoningizdan chiqqan bo'lsa, bir daqiqadan so'ng yana Qo'shilishni bosing."
+    },
+    "holderGate": {
+      "chip": "Faqat egalar · {{amount}}+",
+      "topHolders": "Eng yirik egalar",
+      "tab": "Egalari",
+      "cleared": "Endi yana har kim qo'shila oladi",
+      "saved": "Egalik qoidasi saqlandi",
+      "title": "Faqat egalar uchun",
+      "chain": "Zanjir",
+      "dehubTokens": "Riftn tokenlari",
+      "otherToken": "Boshqa token",
+      "token": "Token kontrakti",
+      "reading": "Token o'qilmoqda…",
+      "badAddress": "Bu token manzili emas",
+      "minimum": "Kamida qancha bo'lishi kerak",
+      "save": "Egalik qoidasini saqlash",
+      "required": "Faqat egalar uchun: chat qilish uchun hamyoningizda bu hamjamiyat tokeni yetarli emas.",
+      "failed": "Hozir balansingizni o'qib bo'lmadi. Birozdan so'ng qayta urinib ko'ring.",
+      "short": "Faqat egalar uchun: sizga {{need}} kerak. Sizda {{have}} bor.",
+      "saveFailed": "Egalik qoidasini saqlab bo'lmadi"
+    },
     "sortTop": "Eng yaxshi",
+    "inMessages": "Xabarlarda",
+    "addToMessages": "Xabarlarga qo'shish",
     "shareLink": "Havolani ulashish",
     "pinnedMore": "Ko'proq",
     "showFirst": "Birinchi ko'rsatish",
@@ -3900,6 +4010,11 @@
     "posts": "Postlar",
     "chat": {
       "intervalHour": "1 soat",
+      "imageSize": "Rasm 10MB dan kichik boʻlishi kerak",
+      "jumpToReply": "Javob berilgan xabarga o'tish",
+      "photo": "Foto",
+      "pinsText": "Matn",
+      "pinsLinks": "Havolalar",
       "intervalHours": "{{count}} soat",
       "intervalMinute": "1 daqiqa",
       "intervalMinutes": "{{count}} daqiqa",
@@ -3966,6 +4081,7 @@
     "showMore": "Batafsil ma'lumot",
     "manage": {
       "rightNotHeld": "Sizda bunga o'zingiz haqqingiz yo'q",
+      "tabAutoMod": "Avto-moderatsiya va botlar",
       "customTitle": "Kundalik Sarlavha",
       "adminBadge": "Administrator",
       "saveChanges": "O'zgarishlarni saqlash",
@@ -4136,6 +4252,9 @@
     "bannedFromCommunity": "Siz ushbu hamjamiyatdan bloklangansiz",
     "newChat": {
       "newChannel": "Yangi kanal",
+      "adminsOnly": "Bu kanalda faqat adminlar post joylaydi.",
+      "groupCreated": "Guruh yaratildi",
+      "channelCreated": "Kanal yaratildi",
       "newGroup": "Yangi guruh",
       "channelName": "Kanal nomi",
       "groupName": "Guruh nomi",
@@ -6682,7 +6801,7 @@
     "triggerPhrases": "Tugma so’zlar",
     "triggerPhrasesComma": "Tugma so’zlar (bir-biriga bog’langan komma bilan)",
     "triggerPhrasesHint": "(komma bilan ajratilgan, / bilan ishlatiladi)",
-    "triggerPhrasesPlaceholder": "dehub poster, dehub social, dehub banner",
+    "triggerPhrasesPlaceholder": "riftn poster, riftn social, riftn banner",
     "hubTriggersPlaceholder": "Masalan, landing, headline, copywriter",
     "autoActivateHint": "Foydalanuvchi xabarlarida bu so’zlardan biri bo’lsa, bu mahorat avtomatik ravishda faollashadi.",
     "systemPrompt": "Tizim so’rovlari",
@@ -6833,7 +6952,6 @@
     "quantity": "Nechta (sizda {{n}} bor)",
     "lasts": "Sozlandi",
     "days": "{{n}} kun",
-    "dehubFee": "Oʻzgartirish toʻlovi ({{pct}}%)",
     "creatorRoyalty": "Yaratuvchi royalti",
     "youGet": "Siz olasiz",
     "holderGets": "Egasi oladi",
@@ -7189,6 +7307,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "1 daqiqaga vaqt ajratildi",
+    "title": "O'rtacha",
     "timeout10m": "10 daqiqaga vaqt ajrating",
     "timeout1h": "1 soatlik tanaffus",
     "ban": "Ushbu oqimlardan taqiqlash",
@@ -7670,6 +7789,7 @@
   },
   "live": {
     "chatJoined": "qoʻshildi",
+    "liveBadge": "ONALINE",
     "chatSentGift": "yubordi",
     "shop": "Eng qadimgi",
     "shopThisStream": "Doʻkon",
@@ -7957,7 +8077,6 @@
     "copyFailed": "Copied",
     "badge": "Nishon",
     "invitedYouToDehub": "Siz Riftnga taklif qilingan",
-    "youveBeenInvitedToDehub": "Belgi",
     "joinWithCode": "Sizni Riftnga taklif qildi",
     "inviterInvitedYou": "Riftnga {{inviter}} bilan kirishingiz mumkin",
     "dehubInvite": "Riftn taklifi",
@@ -8385,6 +8504,12 @@
   },
   "videoPlayer": {
     "volume": "Ovoz balandligi",
+    "seek": "Izlash",
+    "play": "Ijro etish",
+    "pause": "Pauza",
+    "unmute": "Ovozni yoqish",
+    "mute": "Og'iz",
+    "restore": "Qayta tiklash",
     "processing": "Video qayta ishlanmoqda…",
     "processingFailed": "Videoni qayta ishlashda xatolik yuz berdi",
     "retryHint": "Qayta yuklash uchun hech narsa yo'q — biz sizning faylingizni saqlab qoldik.",
@@ -8577,6 +8702,7 @@
   },
   "converter": {
     "seoTitle": "Konvertor: Riftn-ga video import qiling",
+    "stopped": "Toʻxtatildi",
     "seoDescription": "YouTube, TikTok, Instagram, X va boshqalardan havola qo'ying va uni Riftn postasi sifatida nashr qiling.",
     "title": "Videoni import qiling",
     "migrateAll": "Hammasini ko'chirish",
@@ -11156,6 +11282,8 @@
     },
     "textSelection": {
       "applyBox": "Matn qutisi o‘lchamini qo‘llash",
+      "italic": "Yotiq",
+      "underline": "Tagiga chizish",
       "applySpacing": "Qo‘llash",
       "bold": "Qalin",
       "boxHint": "Quti o‘lchamlari qatlam transformatsiyalaridan oldingi sahifa foizlarida berilgan. Ikkala o‘lchamni ham qo‘llash matnni o‘rash va sig‘dirishni yoqadi.",
@@ -11660,6 +11788,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Ushbu post profilingizda va \"Kuzatuvdagilar\"da jonli efirda, lekin \"Bosh sahifa\" lentasida ko'rinmaydi. Yuqori darajadagi nishonlarni va kunlik \"Bosh sahifa\" lentasi ko'rinishini oshirish uchun ko'proq Riftn tokenlarini saqlang.",
+    "cut": "Kesish",
+    "copy": "Nusxalash",
+    "paste": "Qo'ying",
+    "selectAll": "Hammasini tanlang",
     "postCostShortfall": "Ushbu post {{amount}} token turadi va sizda {{held}} bor.",
     "paymentConfirmingDescription": "Tokenlaringiz o'tkazildi. To'lovni tasdiqlashni tez orada yakunlaymiz.",
     "transferIncomplete": "Token o'tkazmasi yakunlanmadi. Keyingi to'langan postdan oldin sizdan yana so'raladi.",
@@ -12398,6 +12530,8 @@
   },
   "dm": {
     "shareGroups": "Guruhlar",
+    "sendMessage": "Xabar yuborish",
+    "photo": "Foto",
     "shareKindChannel": "Kanal",
     "shareKindCommunity": "Hamjamiyat",
     "reportMessage": "Xabar ustidan shikoyat qilish",
@@ -12728,7 +12862,44 @@
     "reminderLater": "Hozir qarzni saqlamayman"
   },
   "copy": {
+    "studio": {
+      "draw": "Chizish",
+      "cancel": "Bekor qilish",
+      "prev": "Oldingi rasm",
+      "next": "Keyingi rasm",
+      "done": "Bajarildi",
+      "original": "Asl",
+      "typeHere": "Shu yerga yozing",
+      "straighten": "To'g'rilash",
+      "resetDial": "Qayta tiklash",
+      "text": "Matn",
+      "stickers": "Stikerlar",
+      "deleteLayer": "Oʻchirish",
+      "undo": "Bekor qilish",
+      "mention": "Belgilash",
+      "textBg": "Fon",
+      "layerHint": "So'z va stikerlarni siljitish uchun torting. So'zlarni o'zgartirish uchun ikki marta bosing."
+    },
+    "peoplesearch": {
+      "label": "Odamlar",
+      "none": "Hech kim topilmadi"
+    },
     "9db7b5ba03bb": "So'rovlarga qaytarildi",
+    "d4b1ea5708dd": "Umumiy koʻrinish",
+    "ce5655253a4c": "Riftn orqali kirish",
+    "caac88c81c38": "Uyincha",
+    "4b3c1e0a7d21": "Ovozli xabarni ijro etish",
+    "3ac575dcce24": "Tasvirni yuklab olish",
+    "7a4ebea4b617": "Pauza qilish {{value1}}",
+    "f2598220db3e": "{{value1}} ni ijro eting",
+    "removeTickerCard": "Tiker kartasini olib tashlash",
+    "fea4b5ceffa8": "Qo‘shiq",
+    "4bf9a522a0de": "Video ovozi",
+    "5405fb40dded": "Faqat qo‘shiq",
+    "dce6eb4447ef": "Miksh",
+    "0f8fed0dc99b": "Faqat video",
+    "e51c5f7d0545": "Profil yangilanmadi",
+    "5c2e8a1f0b74": "Ovozli yozishlar",
     "bb2be752e079": "Holatni o'zgartirib bo'lmadi",
     "ae6a0ffbe609": "Navbatda deb belgilandi",
     "ad389aa4c08e": "Sababi:",
@@ -12833,7 +13004,6 @@
     "084504165b07": "Malayziya",
     "086e0a73e924": "Xitoy (Tradițional)",
     "088dd2c25014": "Premium darajalar bilan qayta to'lov",
-    "0898cae94805": "Muvaffaqiyatsizlik bilan tugagan transaction: {{value1}}",
     "08a41a32cf73": "Iltimos, sizning pulkasizni imzolab ko'ring...",
     "08d72ec6a16a": "Kambodja",
     "08f271887ce9": "M",
@@ -15131,7 +15301,7 @@
     "546ebb8eb993": "Filtrlar",
     "b40b3713b43d": "Menyuni ochish",
     "99af6606ff9d": "Menyu",
-    "8ee0cba52fcd": "dehub uyi",
+    "8ee0cba52fcd": "Riftn uyi",
     "d696a35bdd18": "profillar",
     "3c7e8ac23a6f": "Ushbu qarorga shikoyat qilish",
     "ebfe8c93e18f": "Sizningcha, nima o'tkazib yuborildi? Kontent haqidagi kontekst boshqa har qanday narsadan ko'ra ko'proq yordam beradi.",
@@ -18235,7 +18405,6 @@
     "bc5f076fdd14": "Faylning kichikroq versiyasi tanlang, uning oʻlchami 32 KB dan kichik boʻlishi kerak.",
     "bd9ddcfbc87d": "Fotoni ko'ra olmaslik",
     "2823ddee82d9": "Fotosni eksport qilishda muammolarni keldi.",
-    "ca1d8a063770": "Kiritish uchun ro'yxatdan o'ting. Sizingizdan keyin video sizning uchun qayta ishlab chiqiladi.",
     "b704deeb5e68": "Render muvaffaqiyatsiz",
     "9b2eddba56b6": "Repetitsiya vaqtlarini saqlab bo'lmadi",
     "d316858e9356": "Teskari sanoqni o'rnatib bo'lmadi",
@@ -18290,6 +18459,11 @@
     "6e71ae3669b1": "Saqlangan natija mavjud emas"
   },
   "articles": {
+    "format": {
+      "image": "Rasmlar qo'shish",
+      "bold": "Qalin",
+      "italic": "Italik"
+    },
     "cardLabel": "Maqola · {{count}} min o'qish",
     "readTitle": "\"{{title}}\" ni o'qing",
     "read": "Maqolani o'qing",
@@ -18898,6 +19072,7 @@
   },
   "chatTabs": {
     "addToTab": "Tabga qo'shish",
+    "saveFailed": "Tablaringizni saqlab bo'lmadi, qayta urinib ko'ring",
     "newWith": "Yangi tab…",
     "hide": "Tabni yashirish",
     "edit": "Tablarni tahrirlash",
@@ -18953,6 +19128,9 @@
     "neverLink": "Riftn jamoasi profilingiz yoki hamyoningizni tuzatish uchun sizga hech qachon shaxsiy xabarda havola yubormaydi. Havolalarni ochmang, hamyoningizni ulamang va hech narsani imzolamang. Bu hisobni bloklang va shikoyat qiling."
   },
   "post": {
+    "media": {
+      "editVideo": "Videoni tahrirlash"
+    },
     "destruct": {
       "offBody": "Post saqlanib qoladi.",
       "onBody": "Post joylangandan {{value1}} o'tib o'zini o'chiradi."
@@ -18960,6 +19138,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Qulflangan · {{price}}",
+    "sheetPaying": "To'lov",
+    "sheetConfirming": "Tasdiqlash",
     "lockVideo": "Videoni qulflash",
     "lockPhoto": "Rasmni qulflash",
     "lockCustom": "Boshqa",
@@ -18983,5 +19163,156 @@
     "notInterestedHint": "Bu odamlarning postlarini kamroq ko‘rasiz. Ularga hech qachon aytilmaydi.",
     "notInterestedEmpty": "Hozircha bu yerda hech kim yo‘q.",
     "showAgain": "Yana ko‘rsatish"
+  },
+  "liveChat": {
+    "reply": "Javob"
+  },
+  "chatHold": {
+    "link": "Havola",
+    "unpin": "Olib tashlash",
+    "report": "Shikoyat"
+  },
+  "liveClips": {
+    "button": "Bu lahzani kliplash",
+    "failed": "Bu klipni yaratib bo'lmadi.",
+    "title": "Klip",
+    "posted": "Klip Shortilarga joylandi",
+    "linkCopied": "Havola nusxalandi",
+    "copyFailed": "Linkni kopiya qilish qila olmadim",
+    "starting": "Klipingiz boshlanmoqda…",
+    "capturing": "Efirning oxirgi daqiqasi olinmoqda…",
+    "rendering": "Klipingiz qirqilmoqda. Bu bir necha daqiqa olishi mumkin…",
+    "length": "{{seconds}} soniyalik klip",
+    "titlePlaceholder": "Klipingizga sarlavha bering",
+    "titleLabel": "Klip sarlavhasi",
+    "make": "Klip yaratish",
+    "postToShorts": "Shortilarga joylash",
+    "postedBody": "Klipingiz Shortilarda. Ko'proq odam efirni topishi uchun uni ulashing.",
+    "copyLink": "Havolani nusxalash",
+    "highlightTitle": "Eng yaxshi lahza",
+    "post": "Joylash",
+    "review": "Sharh",
+    "dismiss": "Bekor qilish",
+    "browseShorts": "Shorts'ni ko'rish"
+  },
+  "spotify": {
+    "seek": "Izlash",
+    "pause": "To'xtatib turish",
+    "play": "O'yin",
+    "backInPost": "Shu yerda ijro etish",
+    "popOut": "Alohida oynada",
+    "openInSpotify": "Spotify’da ochish",
+    "tapToStart": "Spotify pleerida ijro tugmasini bosing",
+    "inCorner": "Burchakda ijro etilmoqda",
+    "playingNow": "Hozir ijro etilmoqda",
+    "loading": "Yuklab olinmoqda...",
+    "paused": "To'xtatildi",
+    "preview": "Kuzatish",
+    "stopAndClose": "To'xtating va yoping"
+  },
+  "msgMenu": {
+    "edited": "tahrirlangan",
+    "today": "Bugun"
+  },
+  "fullscreenChat": {
+    "today": "Bugun"
+  },
+  "anyCoin": {
+    "copied": "Nusxalandi",
+    "back": "Orqaga",
+    "sendTitle": "{{symbol}} yuborish"
+  },
+  "coinPay": {
+    "title": "Tokenlar yetarli emas",
+    "best": "Matn",
+    "unknownBalance": "Balans mavjud emas",
+    "confirmInWallet": "Hamyoningizda tasdiqlang…"
+  },
+  "feedFilters": {
+    "count": "{{count}} ta filtr yoqilgan",
+    "show": "Filtrlarni ko'rsatish",
+    "collapse": "Filtrlarni yashirish",
+    "savePreset": "Shablon sifatida saqlash",
+    "clearAll": "Barcha filtrlarni tozalash",
+    "remove": "{{label}}ni olib tashlash",
+    "presetName": "Shablon nomi",
+    "save": "Saqlash",
+    "clearAllShort": "Hammasini tozalash",
+    "updatePreset": "Shablon nomini o'zgartirish",
+    "myPresets": "Mening shablonlarim",
+    "done": "Bajarildi",
+    "edit": "Tahrirlash",
+    "deletePreset": "{{name}}ni o'chirish",
+    "saveCurrent": "+ Joriysini saqlash",
+    "groupType": "Turi",
+    "groupTag": "Teg",
+    "groupDate": "Sana",
+    "groupSort": "Saralash",
+    "groupAccess": "Kirish"
+  },
+  "costream": {
+    "cancelRequest": "So'rovni bekor qilish",
+    "you": "Siz",
+    "muteMe": "Mikrofonni o'chirish",
+    "unmuteMe": "Mikrofonni yoqish",
+    "cameraOff": "Kamerani o'chirish",
+    "cameraOn": "Kamerani yoqish",
+    "leaveScreen": "Chiqish",
+    "cancel": "Bekor qilish",
+    "battleMinutes": "{{count}} daqika",
+    "linkCopied": "Tashqariga taklif havolasi koʻchirildi",
+    "join": "Qo'shiling",
+    "decline": "Rad etish",
+    "title": "Mehmonlar",
+    "copyLink": "Taklif linkini kopirovka qiling",
+    "invite": "Taklif qiling",
+    "unmute": "Ovozni yoqish",
+    "mute": "Og'iz",
+    "remove": "Olib tashlash",
+    "notNow": "Hozir emas",
+    "home": "Riftnga boring",
+    "liveNow": "Hozir jonli efirda",
+    "signInToJoin": "Qo'shish uchun ulanish qiling"
+  },
+  "search": {
+    "close": "Yopish",
+    "open": "Qidirish"
+  },
+  "articleTile": {
+    "title": "Maqola plitkalari",
+    "cover": "Muqova",
+    "dropcap": "Bosh harf",
+    "saveFailed": "Saqlab bo'lmadi. Qayta urinib ko'ring."
+  },
+  "profileImage": {
+    "coverSaved": "Banner yangilandi",
+    "avatar": "Profil rasmi",
+    "copied": "Rasm nusxalandi",
+    "copyFailed": "Bu rasmni nusxalab bo'lmadi",
+    "change": "O'zgartirish",
+    "paste": "Qo'ying",
+    "copy": "Nusxalash",
+    "delete": "Oʻchirish"
+  },
+  "wideVideo": {
+    "translatedFrom": "{{lang}} dan tarjima qilindi",
+    "translate": "Tarjima qilish",
+    "comments": "Izohlar",
+    "noComments": "Hali izohlar yoʻq"
+  },
+  "lyricSongs": {
+    "label": "Qoʻshiq matni",
+    "allow": "Boshqalarga sizni muallif sifatida ko‘rsatgan holda, bu so‘zlardan foydalanib, AI qo‘shiqlar yaratish va joylashga ruxsat bering.",
+    "unavailable": "Bu qo‘shiq matni endi mavjud emas.",
+    "credit": "Qo‘shiq matni muallifi: @{{author}}"
+  },
+  "liveTiming": {
+    "startNow": "Hozir boshlang"
+  },
+  "linkTv": {
+    "openApp": "Riftn-ni oching",
+    "title": "Televizorda kirish",
+    "signIn": "tizimga kirish",
+    "doneTitle": "Televizoringiz tizimga kirildi"
   }
 }

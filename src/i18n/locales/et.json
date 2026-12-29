@@ -75,7 +75,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "Muuda videot"
+    "preview": {
+      "title": "Eelvaade",
+      "phone": "Telefon"
+    },
+    "editVideo": "Muuda videot",
+    "postOptions": "Posti võimalused"
   },
   "collected": {
     "removeShown": "Eemalda {{name}} oma rahakotist",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "turnOn": "Lülita sisse",
+    "stackTop": "Veel üks samm",
+    "stackAccent": "Sisesta oma rakenduse kood.",
     "wrongCode": "See kood ei sobi. Proovi uusimat oma rakenduses.",
     "signingInAs": "Sisselogimine kui",
     "signIn": "Logi sisse",
@@ -288,7 +295,26 @@
     "tab": "Tekst"
   },
   "comic": {
-    "showAll": "Näita kõiki {{count}} lehekülge"
+    "editor": {
+      "count": "{{count}} {{limit}}st leheküljest",
+      "cover": "Kate",
+      "caption": "Pealkiri selle leheküljele",
+      "alt": "Alternatiivtekst: mis leheküljel näha on"
+    },
+    "showAll": "Näita kõiki {{count}} lehekülge",
+    "converted": "Kuvatakse nüüd koomiksina",
+    "unconverted": "Kuvatakse nüüd karussellina",
+    "convertFailed": "Paigutust ei õnnestunud muuta",
+    "toCarousel": "Näita karussellina",
+    "toComic": "Tee sellest koomiks",
+    "title": "Koomik",
+    "cards": "Tagasi kaartidele",
+    "open": "Ava komeet, lehekülg {{page}} {{total}}-st",
+    "page": "Lehekülg {{page}}",
+    "alt": "Alternatiivtekst",
+    "pages": "Lehed",
+    "goto": "Lehekülg {{page}}",
+    "tab": "Koomik"
   },
   "comicBorder": {
     "title": "Ääris",
@@ -661,6 +687,7 @@
   },
   "contentWarning": {
     "label": "Sisuhoiatus",
+    "view": "Vaata postitust",
     "placeholder": "Kirjuta oma hoiatus siia",
     "add": "Lisa sisuhoiatus",
     "remove": "Eemalda sisuhoiatus",
@@ -1579,6 +1606,12 @@
   },
   "common": {
     "play": "Esita",
+    "more": "Veel",
+    "expand": "Laienda",
+    "seeAll": "Vaata kõiki",
+    "pause": "Paus",
+    "optional": "Valikuline",
+    "saving": "Salvestan…",
     "copy": "Kopeeri",
     "confirm": "Kinnita",
     "mute": "Vaigista",
@@ -1708,6 +1741,7 @@
   },
   "filters": {
     "sort": "Sorteeri",
+    "audio": "Heli",
     "category": "Kategooria",
     "searchCategories": "Otsi kategooriaid...",
     "noMatches": "Vasteid ei leitud",
@@ -2077,6 +2111,7 @@
   },
   "notifications": {
     "title": "Teated",
+    "drawerClose": "Sulge teated",
     "markAllRead": "Märgi kõik loetuks",
     "groupNew": "Uus",
     "groupToday": "Täna",
@@ -2424,6 +2459,7 @@
   },
   "auth": {
     "accountDeleted": "See konto kustutati. Saad uuesti registreeruda uue kontona.",
+    "signIn": "Logi sisse",
     "accountDeletedHours_one": "See konto kustutati. Saad sama e-posti või telefoniga uuesti registreeruda umbes {{count}} tunni pärast.",
     "accountDeletedHours_other": "See konto kustutati. Saad sama e-posti või telefoniga uuesti registreeruda umbes {{count}} tunni pärast.",
     "accountDeletedDays_one": "See konto kustutati. Saad sama e-posti või telefoniga uuesti registreeruda umbes {{count}} päeva pärast.",
@@ -2443,6 +2479,7 @@
       "noOne": "Kedagi ei leitud"
     },
     "reply": "Vasta",
+    "searchInChat": "Otsi vestlusest",
     "react": "Reageeri",
     "edit": "Muuda",
     "forward": "Edasta",
@@ -2488,6 +2525,11 @@
   },
   "music": {
     "listeningCount_one": "{{count}} kuulamine",
+    "searchStages": "Helitoad",
+    "searchUpcoming": "Eelseisev",
+    "searchRadioStations": "Raadiojaamad",
+    "searchRadio": "Raadio",
+    "searchMusic": "Muusika",
     "listeningCount_other": "{{count}} kuulamine",
     "all": "Kõik",
     "tracks": "Lood",
@@ -2561,6 +2603,13 @@
       "members_other": "{{value}} liikmed"
     },
     "unavailable": "Profiil pole saadaval",
+    "articleShort": "Artikkel",
+    "follow": "Jälgi",
+    "articleMinRead": "{{count}} min lugemine",
+    "articleViews": "{{views}} vaatamist",
+    "sortBy": "Sorteeri",
+    "pinnedShort": "Kinnitatud",
+    "repostedShort": "Postita uuesti",
     "viewGrid": "Ruudustiku vaade",
     "viewList": "Loendivaade",
     "viewMode": "Kuva",
@@ -2608,6 +2657,9 @@
     },
     "tabs": {
       "playlists": "Esitusloendid",
+      "live": "Otse",
+      "images": "Pilt",
+      "posts": "Postitus",
       "dislikes": "Häälestused",
       "likes": "Meeldimised",
       "articles": "Artiklid"
@@ -2776,6 +2828,11 @@
       "saved": "Profiil on salvestatud."
     },
     "tasks": {
+      "pacing": {
+        "label": "Millal tegutseda",
+        "now": "Kohe",
+        "hours": "Üle {{count}} tunni"
+      },
       "privateTitle": "Esindajad on privaatses eelvaates",
       "privateBody": "See funktsioon on praegu saadaval kasutajale @maldoteth.",
       "title": "Anna agendile ülesanne",
@@ -3246,6 +3303,12 @@
   },
   "governance": {
     "addMedia": "Lisa pildi või videot",
+    "optionPlaceholder": "Vastus {{n}}",
+    "winner": "Võitja",
+    "optionWinner": "Võitja: {{option}}",
+    "optionNoWinner": "Selget võitjat pole",
+    "optionTapToUndo": "Hääle tagasivõtmiseks puuduta oma vastust uuesti",
+    "optionPickOne": "Vali üks vastus",
     "badgeHoldersOnly": "Võistlusmärkide omanikud ainult",
     "draftSavedRetry": "Teie mustand on salvestatud — vajutage uuesti proovimiseks nuppu Esita.",
     "freeForBadgeHolders": "Vaba võistlusmärkide omanikutele. Sinu lühikiri salvestub kui sa kirjutad.",
@@ -3833,7 +3896,58 @@
     "pendingSubmitted": "{{amount}} märk on esitatud. Kinnitust kontrollitakse endiselt. Ärge saatke seda uuesti."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Seo žetoon grupi päisest (muuda, siis Ticker) ja iga ost ilmub sellesse vestlusesse.",
+      "unsupported": "${{symbol}} on ahelas või pooli tüübis, mida ostubot veel ei jälgi. Toetatud: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism ja Avalanche (Uniswap v2/v3-tüüpi poolid).",
+      "enabled": "Postita ostuteated",
+      "minUsd": "Väikseim postitatav ost"
+    },
+    "automod": {
+      "saved": "Salvestatud",
+      "noAccess": "Neid seadeid saavad muuta ainult omanik ja adminid.",
+      "title": "Automoderaator",
+      "bannedWords": "Keelatud sõnad",
+      "bannedWordsPlaceholder": "pettus\nrug pull",
+      "saveWords": "Salvesta sõnad",
+      "blockLinks": "Blokeeri lingid",
+      "repeats": "Blokeeri kordused",
+      "flood": "Üleujutuse kaitse",
+      "floodMax": "{{count}} sõnumit",
+      "bannedWord": "Selles sõnumis on sõna, mida see grupp ei luba.",
+      "links": "Linke selles grupis ei lubata.",
+      "repeat": "Sa just saatsid selle. Proovi öelda midagi uut.",
+      "floodError": "Saadad liiga kiiresti. Oota {{value1}} s ja proovi uuesti.",
+      "reserved": "Sellist sõnumit saavad saata ainult grupi botid.",
+      "saveFailed": "Salvestamine ebaõnnestus. Proovi uuesti."
+    },
+    "entry": {
+      "chip": "Liitumiseks {{amount}}",
+      "failed": "Me ei saanud sinu makset veel kinnitada. Kui žetoonid lahkusid rahakotist, puuduta minuti pärast uuesti Liitu."
+    },
+    "holderGate": {
+      "chip": "Ainult omanikele · {{amount}}+",
+      "topHolders": "Suurimad omanikud",
+      "tab": "Hoidikud",
+      "cleared": "Igaüks saab jälle liituda",
+      "saved": "Omaniku reegel salvestatud",
+      "title": "Ainult omanikele",
+      "chain": "Ahel",
+      "which": "Žetoon",
+      "dehubTokens": "Riftni žetoonid",
+      "otherToken": "Muu žetoon",
+      "token": "Žetooni leping",
+      "reading": "Žetooni lugemine…",
+      "badAddress": "See pole žetooni aadress",
+      "minimum": "Miinimum, mida hoida",
+      "save": "Salvesta omaniku reegel",
+      "required": "Ainult omanikele: sinu rahakotis pole vestlemiseks piisavalt selle kogukonna žetooni.",
+      "failed": "Saldot ei õnnestunud praegu lugeda. Proovi hetke pärast uuesti.",
+      "short": "Ainult omanikele: sul on vaja {{need}}. Sul on {{have}}.",
+      "saveFailed": "Omaniku reeglit ei õnnestunud salvestada"
+    },
     "sortTop": "Top",
+    "inMessages": "Sõnumites",
+    "addToMessages": "Lisa sõnumitesse",
     "shareLink": "Jaga linki",
     "pinnedMore": "Veel",
     "showFirst": "Näita esimesena",
@@ -3860,7 +3974,6 @@
       "remove": "Eemalda kogukonnast",
       "more": "Laadi veel postitusi",
       "failed": "Kogukonna postitusi ei saanud värskendada. Proovige uuesti.",
-      "invalidLink": "Ma ei saa vastata.",
       "unavailable": "See postitus pole saadaval.",
       "signIn": "Kogukonna postituste haldamiseks logi uuesti sisse."
     },
@@ -3899,6 +4012,12 @@
     "posts": "Postitused",
     "chat": {
       "intervalHour": "1 tund",
+      "imageSize": "Pilt peab olema väiksem kui 10MB",
+      "jumpToReply": "Mine vastatud sõnumi juurde",
+      "photo": "Foto",
+      "pinsText": "Tekst",
+      "pinsMedia": "Meedia",
+      "pinsLinks": "Lingid",
       "intervalHours": "{{count}} tundi",
       "intervalMinute": "1 minut",
       "intervalMinutes": "{{count}} minutit",
@@ -3965,6 +4084,7 @@
     "showMore": "Näita rohkem",
     "manage": {
       "rightNotHeld": "Sul pole seda õigust ise",
+      "tabAutoMod": "Automoderaator ja botid",
       "customTitle": "Müüdav nimi",
       "adminBadge": "Administraator",
       "saveChanges": "Salvesta muudatused",
@@ -4135,6 +4255,9 @@
     "bannedFromCommunity": "Sul on keelatud sellest kogukonnast lahkuda",
     "newChat": {
       "newChannel": "Uus kanal",
+      "adminsOnly": "Selles kanalis postitavad ainult adminid.",
+      "groupCreated": "Grupp loodud",
+      "channelCreated": "Kanal loodud",
       "newGroup": "Uus grupp",
       "channelName": "Kanali nimi",
       "groupName": "Grupi nimi",
@@ -6690,7 +6813,7 @@
     "triggerPhrases": "Käivitusfraaside",
     "triggerPhrasesComma": "Käivitusfraaside (komadega eraldatud)",
     "triggerPhrasesHint": "(komadega eraldatud, kasutatakse koos /)",
-    "triggerPhrasesPlaceholder": "dehub plakat, dehub sotsiaalmeedia, dehub bänner",
+    "triggerPhrasesPlaceholder": "riftn plakat, riftn sotsiaalmeedia, riftn bänner",
     "hubTriggersPlaceholder": "nt. landing, pealkiri, copywriter",
     "autoActivateHint": "Kui kasutaja sõnumid sisaldavad ühte neist, aktiveerub see oskus automaatselt.",
     "systemPrompt": "Süsteemi viip",
@@ -7197,6 +7320,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Aegumine 1 minutiks",
+    "title": "Modereerida",
     "timeout10m": "Aeglustub 10 minutiks",
     "timeout1h": "Aeglustub 1 tunniks",
     "ban": "Keela nende voogude kasutamine",
@@ -7678,6 +7802,7 @@
   },
   "live": {
     "chatJoined": "liitus",
+    "liveBadge": "OTSE",
     "chatSentGift": "saatis",
     "shop": "Osta",
     "shopThisStream": "Osta see voog",
@@ -8393,6 +8518,12 @@
   },
   "videoPlayer": {
     "volume": "Helitugevus",
+    "seek": "Otsi",
+    "play": "Esita",
+    "pause": "Paus",
+    "unmute": "Tühista vaigistus",
+    "mute": "Vaigista",
+    "restore": "Taasta",
     "processing": "Video töötlemine...",
     "processingFailed": "Videotöötlus ebaõnnestus",
     "retryHint": "Pole midagi uuesti üles laadida — säilitasime sinu faili.",
@@ -8585,6 +8716,7 @@
   },
   "converter": {
     "seoTitle": "Teisendaja: video importimine Riftni",
+    "stopped": "Peatatud",
     "seoDescription": "Kleebi link YouTube 'ist, TikTokist, Instagramist, X-st ja mujalt ning avalda see Riftni postitusena.",
     "title": "Impordi video",
     "migrateAll": "Migreeri kõik",
@@ -11167,6 +11299,8 @@
     },
     "textSelection": {
       "applyBox": "Rakenda tekstikasti suurus",
+      "italic": "Kaldkiri",
+      "underline": "Allakriipsutus",
       "applySpacing": "Rakenda",
       "bold": "Paks",
       "boxHint": "Kasti mõõtmed on lehe protsendid enne kihtide teisendamist. Mõlema mõõtme rakendamine lülitab sisse pakkimise ja teksti sobitamise.",
@@ -11671,6 +11805,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "See postitus on teie profiilis ja Jälgitavate jaotises otse-eetris, kuid see ei ilmu Kodulehel. Hoidke rohkem Riftn žetoone, et avada kõrgemad märgid ja suurem igapäevane Kodulehe ulatus.",
+    "cut": "Lõika",
+    "copy": "Kopeeri",
+    "paste": "Kleebi",
+    "selectAll": "Vali kõik",
     "postCostShortfall": "See postitus maksab {{amount}} žetooni ja teil on {{held}}.",
     "paymentConfirmingDescription": "Teie žetoonid on üle kantud. Kinnitame makse peagi.",
     "transferIncomplete": "Žetooni ülekanne ei õnnestunud. Teilt küsitakse uuesti enne järgmist tasulist postitust.",
@@ -12409,6 +12547,8 @@
   },
   "dm": {
     "shareGroups": "Grupid",
+    "sendMessage": "Saada sõnum",
+    "photo": "Foto",
     "shareKindChannel": "Kanal",
     "shareKindCommunity": "Kogukond",
     "reportMessage": "Teata sõnumist",
@@ -12740,7 +12880,43 @@
     "reminderLater": "Ei praegu"
   },
   "copy": {
+    "studio": {
+      "draw": "Joonista",
+      "cancel": "Tühista",
+      "prev": "Eelmine foto",
+      "next": "Järgmine foto",
+      "done": "Valmis",
+      "original": "Originaal",
+      "typeHere": "Sisesta siia",
+      "straighten": "Sirgenda",
+      "resetDial": "Lähtesta",
+      "text": "Tekst",
+      "stickers": "Kleebised",
+      "deleteLayer": "Kustuta",
+      "undo": "Võta tagasi",
+      "mention": "Maini",
+      "textBg": "Taust",
+      "layerHint": "Lohista sõnu ja kleebiseid nende liigutamiseks. Sõnade muutmiseks puuduta kaks korda."
+    },
+    "peoplesearch": {
+      "label": "Inimesed",
+      "none": "Inimesi ei leitud"
+    },
     "9db7b5ba03bb": "Tõsteti tagasi jaotisse „Taotlused“",
+    "d4b1ea5708dd": "Ülevaade",
+    "ce5655253a4c": "Logi sisse Riftniga",
+    "caac88c81c38": "Juba teies keeles",
+    "4b3c1e0a7d21": "Esita häälmärkus",
+    "3ac575dcce24": "Laadi pilt alla",
+    "7a4ebea4b617": "Peata {{value1}}",
+    "f2598220db3e": "Mängi {{value1}}",
+    "fea4b5ceffa8": "Laul",
+    "4bf9a522a0de": "Video heli",
+    "5405fb40dded": "Ainult laul",
+    "dce6eb4447ef": "Segamine",
+    "0f8fed0dc99b": "Ainult video",
+    "e51c5f7d0545": "Profiili uuendamine ebaõnnestus",
+    "5c2e8a1f0b74": "Häälefonid",
     "bb2be752e079": "Olekut ei õnnestunud muuta",
     "ae6a0ffbe609": "Märgitud järjekorda",
     "ad389aa4c08e": "Põhjus:",
@@ -15145,7 +15321,7 @@
     "546ebb8eb993": "Filtrid",
     "b40b3713b43d": "Ava menüü",
     "99af6606ff9d": "Menüü",
-    "8ee0cba52fcd": "dehubi majutuskoht",
+    "8ee0cba52fcd": "Riftni majutuskoht",
     "d696a35bdd18": "Profiil",
     "3c7e8ac23a6f": "Kaeba see otsus edasi",
     "ebfe8c93e18f": "Millest sinu arvates ilma jäid? Sisu kontekst aitab rohkem kui miski muu.",
@@ -16060,7 +16236,7 @@
     "c0ebb7d6b693": "Rahulik",
     "616685a138d8": "/api/statistika/kasutajad",
     "1340eb7a333e": "Reaalajas Riftn külastajad ja liikmed",
-    "e1110847f32e": "Riftn.io reaalajas numbrid: külastajad mõõdetuna Cloudflare 'i servas, Riftni enda liige loeb ja mida platvorm teenib ja kulutab, tulu, kulud ja see, kuhu algne sümboolne maks läks, kusjuures iga ahela rida on selle tehinguga seotud.",
+    "e1110847f32e": "riftn.com reaalajas numbrid: külastajad mõõdetuna Cloudflare 'i servas, Riftni enda liige loeb ja mida platvorm teenib ja kulutab, tulu, kulud ja see, kuhu algne sümboolne maks läks, kusjuures iga ahela rida on selle tehinguga seotud.",
     "1cf3231bf634": "Kauplused | Riftn",
     "1b2b527551e9": "Sirvi ja müü tooteid Riftni partneritevahelisel turul. Kauple digitaalkaupade, -kaupade, -kunsti ja -teenustega, kasutades žetoone.",
     "f57d7f82c107": "SuperPowers: kuluta oma Riftni märk REACH-ile",
@@ -18311,6 +18487,11 @@
     "6e71ae3669b1": "Salvestatud väljund pole saadaval"
   },
   "articles": {
+    "format": {
+      "image": "Lisa pildid",
+      "bold": "Tugev",
+      "italic": "Kursiiv"
+    },
     "cardLabel": "Artikkel · {{count}} min lugemine",
     "readTitle": "Loe \"{{title}}\"",
     "read": "Loe artiklit",
@@ -18919,6 +19100,7 @@
   },
   "chatTabs": {
     "addToTab": "Lisa vahekaardile",
+    "saveFailed": "Vahekaarte ei õnnestunud salvestada, proovi uuesti",
     "newWith": "Uus vahekaart…",
     "hide": "Peida vahekaart",
     "edit": "Muuda vahekaarte",
@@ -18974,6 +19156,9 @@
     "neverLink": "Riftni meeskond ei saada sulle kunagi otsesõnumis linki profiili või rahakoti parandamiseks. Ära ava linke, ära ühenda rahakotti ega allkirjasta midagi. Blokeeri see konto ja teata sellest."
   },
   "post": {
+    "media": {
+      "editVideo": "Muuda videot"
+    },
     "destruct": {
       "offBody": "Postitus jääb üles.",
       "onBody": "Postitus kustutab end {{value1}} pärast avaldamist."
@@ -18981,6 +19166,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Lukustatud · {{price}}",
+    "sheetPaying": "Maksmine",
+    "sheetConfirming": "Kinnitamine",
     "lockVideo": "Lukusta video",
     "lockPhoto": "Lukusta foto",
     "lockCustom": "Muu",
@@ -19093,5 +19280,199 @@
     "notInterestedHint": "Näed nende inimeste postitusi vähem. Neile ei öelda seda kunagi.",
     "notInterestedEmpty": "Siin pole veel kedagi.",
     "showAgain": "Näita uuesti"
+  },
+  "assistantCards": {
+    "straightAway": "Kohe",
+    "photoOnly": "Pilt, mitte tekst",
+    "planOne": "Planeeri 1 postitust",
+    "planMany": "Planeeri {{count}} postitust",
+    "spacingOn": "Jäta mu postituste vahele: {{gap}}",
+    "spacingOff": "Lülitada mu postituste vahele ruumi jätmine välja?",
+    "confirmPlan": "Planeeri need",
+    "confirmSpacingOn": "Lülita sisse",
+    "confirmSpacingOff": "Lülita välja",
+    "planWhy": "Iga postitus jääb jaotisesse „Planeeritud”, kus saad seda edasi lükata või tühistada.",
+    "spacingWhy": "Iga postitus, mille teed ilma kellaaega määramata, ootab pärast su viimast postitust {{gap}}.",
+    "spacingOffWhy": "Postitused avaldatakse uuesti kohe pärast nende saatmist.",
+    "donePlanSome": "Planeeritud {{count}}, {{failed}} loomine ebaõnnestus. Vaata jaotist „Planeeritud”",
+    "donePlan": "Planeeritud {{count}}. Vaata jaotist „Planeeritud”",
+    "doneSpacingOn": "Mu postituste vahele ruumi jätmine on sisse lülitatud",
+    "doneSpacingOff": "Mu postituste vahele ruumi jätmine on välja lülitatud"
+  },
+  "liveChat": {
+    "reply": "Vasta"
+  },
+  "chatHold": {
+    "link": "Lingi",
+    "unpin": "Eemalda kinnitamine",
+    "report": "Teata"
+  },
+  "liveClips": {
+    "button": "Lõika see hetk klipiks",
+    "failed": "Seda klippi ei õnnestunud teha.",
+    "title": "Klipp",
+    "posted": "Klipp postitati lühivideotesse",
+    "linkCopied": "Link kopitud",
+    "copyFailed": "Linki ei saanud kopeerida",
+    "starting": "Klipi alustamine…",
+    "capturing": "Ülekande viimase minuti haaramine…",
+    "rendering": "Klipi lõikamine. See võib võtta mõne minuti…",
+    "length": "{{seconds}} s klipp",
+    "titlePlaceholder": "Anna klipile pealkiri",
+    "titleLabel": "Klipi pealkiri",
+    "make": "Tee klipp",
+    "postToShorts": "Postita lühivideotesse",
+    "postedBody": "Sinu klipp on lühivideotes. Jaga seda, et rohkem inimesi ülekande leiaks.",
+    "copyLink": "Kopeeri link",
+    "highlightTitle": "Esiletõste",
+    "post": "Postitus",
+    "review": "Vaata üle",
+    "dismiss": "Sulge",
+    "browseShorts": "Sirvi lühivideoid"
+  },
+  "spotify": {
+    "seek": "Otsi",
+    "pause": "Peata",
+    "play": "Esita",
+    "backInPost": "Mängi selle asemel siin",
+    "popOut": "Hüppa välja",
+    "openInSpotify": "Ava Spotifys",
+    "tapToStart": "Puuduta Spotify mängijas nuppu „Esita“",
+    "inCorner": "Nurga taga mängimine",
+    "playingNow": "Praegu mängitakse",
+    "loading": "Laadimine…",
+    "paused": "Peatatud",
+    "preview": "Eelvaade",
+    "stopAndClose": "Peata ja sulge"
+  },
+  "msgMenu": {
+    "edited": "toimetatud",
+    "today": "Täna"
+  },
+  "fullscreenChat": {
+    "today": "Täna"
+  },
+  "anyCoin": {
+    "copied": "Kopeeritud",
+    "back": "Tagasi",
+    "sendTitle": "Saada {{symbol}}"
+  },
+  "coinPay": {
+    "title": "Märke pole piisavalt",
+    "best": "Parim",
+    "unknownBalance": "Saldo pole saadaval",
+    "confirmInWallet": "Kinnita oma rahakotis…"
+  },
+  "feedFilters": {
+    "count": "{{count}} filtrit sees",
+    "show": "Näita filtreid",
+    "collapse": "Peida filtrid",
+    "savePreset": "Salvesta eelseadistusena",
+    "clearAll": "Tühjenda kõik filtrid",
+    "remove": "Eemalda {{label}}",
+    "presetName": "Eelseadistuse nimi",
+    "save": "Salvesta",
+    "clearAllShort": "Tühjenda kõik",
+    "updatePreset": "Nimeta eelseadistus ümber",
+    "myPresets": "Minu eelseadistused",
+    "done": "Tehtud",
+    "edit": "Muuda",
+    "deletePreset": "Kustuta {{name}}",
+    "saveCurrent": "+ Salvesta praegune",
+    "groupType": "Tüüp",
+    "groupTag": "Silt",
+    "groupDate": "Kuupäev",
+    "groupSort": "Sorteeri",
+    "groupAccess": "Juurdepääs"
+  },
+  "costream": {
+    "cancelRequest": "Tühista palve",
+    "you": "Sina",
+    "muteMe": "Vaigista mikrofon",
+    "unmuteMe": "Mikrofoni keelatuse tühistamine",
+    "cameraOff": "Lülita kaamera välja",
+    "cameraOn": "Lülita kaamera sisse",
+    "leaveScreen": "Lahku",
+    "cancel": "Tühista",
+    "linkCopied": "Kutselink kopeeritud",
+    "join": "Liitu",
+    "decline": "Keeldu",
+    "title": "Külalised",
+    "copyLink": "Kopeeri kutselink",
+    "invite": "Kutsu",
+    "unmute": "Tühista vaigistus",
+    "mute": "Vaigista",
+    "remove": "Eemalda",
+    "notNow": "Mitte praegu",
+    "home": "Mine Riftni",
+    "liveNow": "Reaalajas kohe",
+    "signInToJoin": "Liitumiseks loo ühendus"
+  },
+  "search": {
+    "close": "Sulge otsing",
+    "open": "Otsi"
+  },
+  "articleTile": {
+    "title": "Artiklite paanid",
+    "cover": "Kaanepilt",
+    "dropcap": "Algustäht",
+    "saveFailed": "Salvestamine ebaõnnestus. Proovi uuesti."
+  },
+  "profileImage": {
+    "coverSaved": "Bänner uuendatud",
+    "avatar": "Profiilipilt",
+    "cover": "Bänner",
+    "copied": "Pilt kopeeritud lõikelauale",
+    "copyFailed": "Pildi ei suudnud kopeerida",
+    "change": "Muuda",
+    "paste": "Kleebi",
+    "copy": "Kopeeri",
+    "delete": "Kustuta"
+  },
+  "wideVideo": {
+    "translatedFrom": "Tõlgitud {{lang}}-st",
+    "translate": "Tõlgi",
+    "comments": "Kommentaarid",
+    "noComments": "Kommentaare veel pole"
+  },
+  "lyricSongs": {
+    "label": "Laulusõnad"
+  },
+  "postSpacing": {
+    "dripChip": "{{count}} postitust, {{gap}} vahele",
+    "chipAt": "Jagatud · {{time}}",
+    "chipNow": "Jagatud · hetkel",
+    "todayAt": "täna {{time}}",
+    "tomorrowAt": "hommikul {{time}}",
+    "saveFailed": "Salvestada ei õnnestunud. Proovige uuesti.",
+    "title": "Jagake postitusi vahele",
+    "hintNext": "Iga post läheb välja {{gap}} pärast teie viimast. Teie järgmine post läheb välja {{when}}.",
+    "hintNow": "Teie järgmine post läheb välja kohe, siis odab iga järgmine {{gap}} pärast viimast.",
+    "waiting": "{{count}} odab Planeeritudes.",
+    "dripTitle": "{{count}} pildit",
+    "dripOne": "Üks post kõigiga {{count}}",
+    "dripEach": "Iga post eraldi, jagatud vahele",
+    "onceADay": "Üks päevas",
+    "everyHour": "Iga tundi",
+    "every": "Iga {{gap}}",
+    "dripHint": "Esimene {{first}}, viimane {{last}}. Kõik asuvad Planeeritudes, kus saad neid liikuda või tühistada.",
+    "now": "hetkel",
+    "planFrom": "Planeeri {{count}} postitust {{when}}",
+    "startNow": "Alusta hetkel",
+    "dripDone": "Planeeritud on {{count}} postitust, viimane {{when}}",
+    "minutes": "{{n}} minutit",
+    "oneDay": "1 päev",
+    "days": "{{n}} päeva",
+    "oneHour": "1 tundi",
+    "hours": "{{n}} tundi"
+  },
+  "liveTiming": {
+    "startNow": "Alusta kohe"
+  },
+  "linkTv": {
+    "openApp": "Ava Riftn",
+    "title": "Logi teleris sisse",
+    "signIn": "Logi sisse",
+    "doneTitle": "Sinu teler on sisse logitud"
   }
 }

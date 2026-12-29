@@ -75,7 +75,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "Edita el vídeo"
+    "preview": {
+      "title": "Previsualització",
+      "phone": "Telèfon"
+    },
+    "editVideo": "Edita el vídeo",
+    "postOptions": "Post opcions"
   },
   "collected": {
     "removeShown": "Treu {{name}} de la cartera",
@@ -199,7 +204,24 @@
     "videoSize": "Aquest vídeo fa més de {{n}} MB. Tria'n un de més petit."
   },
   "comic": {
-    "showAll": "Mostra les {{count}} pàgines"
+    "editor": {
+      "count": "{{count}} de {{limit}} pàgines",
+      "cover": "Portada",
+      "caption": "Títol per a aquesta pàgina",
+      "alt": "Text alternatiu: què mostra la pàgina"
+    },
+    "showAll": "Mostra les {{count}} pàgines",
+    "converted": "Ara es mostra com a còmic",
+    "unconverted": "Ara es mostra com a carrusel",
+    "convertFailed": "No s'ha pogut canviar la disposició",
+    "toCarousel": "Mostra com a carrusel",
+    "toComic": "Converteix-ho en còmic",
+    "cards": "Torna a les cartes",
+    "open": "Còmic obert, pàgina {{page}} de {{total}}",
+    "page": "Pàgina {{page}}",
+    "alt": "Text alternatiu",
+    "pages": "Pàgines",
+    "goto": "Pàgina {{page}}"
   },
   "comicBorder": {
     "title": "Vora",
@@ -561,6 +583,7 @@
   },
   "contentWarning": {
     "label": "Avís de contingut",
+    "view": "Veure el post",
     "placeholder": "Escriu l'avís aquí",
     "add": "Afegeix un avís de contingut",
     "remove": "Treu l'avís de contingut",
@@ -1478,6 +1501,12 @@
   },
   "common": {
     "play": "Reprodueix",
+    "more": "Més",
+    "expand": "Amplia",
+    "seeAll": "Veure tot",
+    "pause": "Pausa",
+    "optional": "Opcional",
+    "saving": "Desant…",
     "confirm": "Confirma",
     "mute": "Silenciar",
     "unmute": "Activa el silenci",
@@ -1607,6 +1636,7 @@
   },
   "filters": {
     "sort": "Ordenar",
+    "audio": "Àudio",
     "category": "Categoria",
     "searchCategories": "Cercar categories...",
     "noMatches": "Sense coincidències",
@@ -1976,6 +2006,7 @@
   },
   "notifications": {
     "title": "Notificacions",
+    "drawerClose": "Tanca les notificacions",
     "markAllRead": "Marcar tot com a llegit",
     "groupNew": "Nou",
     "groupToday": "Avui",
@@ -2323,6 +2354,7 @@
   },
   "auth": {
     "loginRequired": "Cal iniciar sessió",
+    "signIn": "Inicia sessió",
     "accountDeleted": "Aquest compte s'ha eliminat. Pots tornar a registrar-te com a compte nou.",
     "accountDeletedHours_one": "Aquest compte s'ha eliminat. Pots tornar a registrar-te amb el mateix correu o telèfon d'aquí a uns {{count}} hora.",
     "accountDeletedHours_other": "Aquest compte s'ha eliminat. Pots tornar a registrar-te amb el mateix correu o telèfon d'aquí a unes {{count}} hores.",
@@ -2342,6 +2374,7 @@
       "noOne": "No s'ha trobat ningú"
     },
     "reply": "Respon",
+    "searchInChat": "Cerca al xat",
     "react": "Reacciona",
     "edit": "Editar",
     "forward": "Reenvia",
@@ -2387,6 +2420,11 @@
   },
   "music": {
     "listeningCount_one": "{{count}} escoltant",
+    "searchStages": "Sales d'àudio",
+    "searchUpcoming": "Properes",
+    "searchRadioStations": "Estacions de ràdio",
+    "searchRadio": "Ràdio",
+    "searchMusic": "Música",
     "listeningCount_other": "{{count}} escoltant",
     "all": "Tot",
     "tracks": "Pistes",
@@ -2460,6 +2498,12 @@
       "members_other": "{{value}} membres"
     },
     "viewGrid": "Vista de graella",
+    "follow": "Seguir",
+    "articleMinRead": "{{count}} min llegeix",
+    "articleViews": "{{views}} visualitzacions",
+    "sortBy": "Ordena per",
+    "pinnedShort": "Fixat",
+    "repostedShort": "Torna a publicar",
     "viewList": "Visualització de la llista",
     "viewMode": "Visualitza",
     "back": "Enrere",
@@ -2504,6 +2548,10 @@
     },
     "tabs": {
       "playlists": "Llista de reproducció",
+      "videos": "Vídeo",
+      "live": "En directe",
+      "images": "Imatge",
+      "posts": "Publicació",
       "dislikes": "No m'agrada",
       "likes": "M'agrada",
       "articles": "Articles"
@@ -2675,6 +2723,11 @@
       "saved": "Perfil guardat."
     },
     "tasks": {
+      "pacing": {
+        "label": "Quan actuar",
+        "now": "Immediatament",
+        "hours": "Més de {{count}} hores"
+      },
       "privateTitle": "Els agents estan en vista privada",
       "privateBody": "Aquesta funció està actualment disponible per a @maldoteth.",
       "title": "Donar-li un agent una tasca",
@@ -3146,6 +3199,12 @@
   },
   "governance": {
     "addMedia": "Afegeix imatge o vídeo",
+    "optionPlaceholder": "Resposta {{n}}",
+    "winner": "Guanyador",
+    "optionWinner": "Guanyador: {{option}}",
+    "optionNoWinner": "No hi ha un guanyador clar",
+    "optionTapToUndo": "Torna a tocar la teva resposta per retirar el vot",
+    "optionPickOne": "Tria una resposta",
     "badgeHoldersOnly": "Només titulars de distintius",
     "draftSavedRetry": "El teu esborrany està guardat — premeteu Enviar per tornar a intentar-ho.",
     "freeForBadgeHolders": "Gratuït per als titulars de distintius. El teu esborrany es guarda mentre escris.",
@@ -3712,7 +3771,57 @@
     "pendingSubmitted": "{{amount}} testimonis enviats. La confirmació encara s'està comprovant. No l'enviïs de nou."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Vincula un token des de la capçalera del grup (edita i després Ticker) i cada compra apareixerà en aquest xat.",
+      "unsupported": "${{symbol}} és en una cadena o un tipus de pool que el bot de compres encara no vigila. Compatibles: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism i Avalanche (pools de tipus Uniswap v2/v3).",
+      "enabled": "Publica alertes de compra",
+      "minUsd": "Compra mínima per publicar"
+    },
+    "automod": {
+      "saved": "Desat",
+      "noAccess": "Només el propietari i els administradors poden canviar aquesta configuració.",
+      "title": "Automoderació",
+      "bannedWords": "Paraules bandejades",
+      "bannedWordsPlaceholder": "estafa\nrug pull",
+      "saveWords": "Desa les paraules",
+      "blockLinks": "Bloqueja els enllaços",
+      "repeats": "Bloqueja les repeticions",
+      "flood": "Antiinundació",
+      "floodMax": "{{count}} missatges",
+      "bannedWord": "Aquest missatge té una paraula que aquest grup no permet.",
+      "links": "En aquest grup no es permeten enllaços.",
+      "repeat": "Acabes d'enviar això. Prova de dir alguna cosa nova.",
+      "floodError": "Envies massa ràpid. Espera {{value1}} s i torna-ho a provar.",
+      "reserved": "Aquest tipus de missatge només pot venir dels bots del grup.",
+      "saveFailed": "No s'ha pogut desar. Torna-ho a provar."
+    },
+    "entry": {
+      "chip": "{{amount}} per unir-s'hi",
+      "failed": "Encara no hem pogut confirmar el pagament. Si els tokens han sortit de la cartera, torna a tocar Uneix-t'hi d'aquí a un minut."
+    },
+    "holderGate": {
+      "chip": "Només titulars · {{amount}}+",
+      "topHolders": "Principals titulars",
+      "tab": "Titulars",
+      "cleared": "Tothom s'hi pot tornar a unir",
+      "saved": "S'ha desat la regla de titulars",
+      "title": "Només titulars",
+      "chain": "Cadena",
+      "dehubTokens": "Tokens de Riftn",
+      "otherToken": "Un altre token",
+      "token": "Contracte del token",
+      "reading": "S'està llegint el token…",
+      "badAddress": "Aquesta no és una adreça de token",
+      "minimum": "Mínim que cal tenir",
+      "save": "Desa la regla de titulars",
+      "required": "Només titulars: la teva cartera no té prou token d'aquesta comunitat per xatejar.",
+      "failed": "Ara mateix no s'ha pogut llegir el saldo. Torna-ho a provar d'aquí a un moment.",
+      "short": "Només titulars: necessites {{need}}. En tens {{have}}.",
+      "saveFailed": "No s'ha pogut desar la regla de titulars"
+    },
     "sortTop": "Top",
+    "inMessages": "A Missatges",
+    "addToMessages": "Afegeix a Missatges",
     "shareLink": "Comparteix l'enllaç",
     "pinnedMore": "Més",
     "showFirst": "Mostra primer",
@@ -3778,6 +3887,11 @@
     "posts": "Publicacions",
     "chat": {
       "intervalHour": "1 hora",
+      "imageSize": "La imatge ha de ser inferior a 10MB",
+      "jumpToReply": "Ves al missatge respost",
+      "photo": "Foto",
+      "pinsMedia": "Multimèdia",
+      "pinsLinks": "Enllaços",
       "intervalHours": "{{count}} hores",
       "intervalMinute": "1 minut",
       "intervalMinutes": "{{count}} minuts",
@@ -3844,6 +3958,7 @@
     "showMore": "Mostra més",
     "manage": {
       "rightNotHeld": "No tens aquest dret tu mateix",
+      "tabAutoMod": "Automoderació i bots",
       "customTitle": "Títol personalitzat",
       "adminBadge": "Administrador",
       "saveChanges": "Desa canvis",
@@ -4014,6 +4129,9 @@
     "bannedFromCommunity": "Tens prohibit entrar a aquesta comunitat",
     "newChat": {
       "newChannel": "Canal nou",
+      "adminsOnly": "En aquest canal només publiquen els administradors.",
+      "groupCreated": "S'ha creat el grup",
+      "channelCreated": "S'ha creat el canal",
       "newGroup": "Grup nou",
       "channelName": "Nom del canal",
       "groupName": "Nom del grup",
@@ -6570,7 +6688,7 @@
     "triggerPhrases": "Frases desencadenants",
     "triggerPhrasesComma": "Frases desencadenants (separades per coma)",
     "triggerPhrasesHint": "(separades per coma, utilitzades amb /)",
-    "triggerPhrasesPlaceholder": "cartell dehub, xarxa social dehub, pancarta dehub",
+    "triggerPhrasesPlaceholder": "cartell riftn, xarxa social riftn, pancarta riftn",
     "hubTriggersPlaceholder": "p. ex. landing, titular, redactor de textos publicitaris",
     "autoActivateHint": "Quan els missatges de l'usuari contenen una d'aquestes, aquesta habilitat s'activa automàticament.",
     "systemPrompt": "Indicació del sistema",
@@ -7077,6 +7195,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Temps límit d'1 minut",
+    "title": "Modera",
     "timeout10m": "Temps límit de 10 minuts",
     "timeout1h": "Temps límit d'1 hora",
     "ban": "Bandejar d'aquestes transmissions",
@@ -7558,6 +7677,7 @@
   },
   "live": {
     "chatJoined": "s'ha unit",
+    "liveBadge": "EN DIRECTE",
     "chatSentGift": "ha enviat",
     "shop": "Botiga",
     "shopThisStream": "Compra aquest flux",
@@ -8273,6 +8393,12 @@
   },
   "videoPlayer": {
     "volume": "Volum",
+    "seek": "Cerca",
+    "play": "Jugar",
+    "pause": "Pausa",
+    "unmute": "Activa el silenci",
+    "mute": "Silenciar",
+    "restore": "Restaura",
     "processing": "S'està processant el vídeo...",
     "processingFailed": "Ha fallat el processament del vídeo",
     "retryHint": "No has de tornar a pujar res. Hem guardat el teu fitxer.",
@@ -8465,6 +8591,7 @@
   },
   "converter": {
     "seoTitle": "Convertidor: importa un vídeo a Riftn",
+    "stopped": "Aturat",
     "seoDescription": "Enganxa un enllaç de YouTube, TikTok, Instagram, X i més, i publica'l com a publicació de Riftn.",
     "title": "Importa un vídeo",
     "migrateAll": "Migra tot",
@@ -11022,6 +11149,8 @@
     },
     "textSelection": {
       "applyBox": "Aplica grandària del text box",
+      "italic": "Cursiva",
+      "underline": "Subratllat",
       "applySpacing": "Aplica",
       "bold": "Negrita",
       "boxHint": "Les dimensions de la caixa són percentatges de la pàgina abans de la transformació de la capa. L'aplicació d'ambdues dimensions activa l'ajustament i l'encaix del text.",
@@ -11551,6 +11680,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Aquesta publicació és activa al teu perfil i a Seguint, però no apareixerà al feed d'Inici. Teniu més tokens Riftn per desbloquejar insígnies superiors i més abast diari al feed d'Inici.",
+    "cut": "Retalla",
+    "copy": "Copia",
+    "paste": "Enganxa",
+    "selectAll": "Selecciona-ho tot",
     "postCostShortfall": "Aquesta publicació costa {{amount}} tokens i tens {{held}}.",
     "paymentConfirmingDescription": "Els teus tokens han estat transferits. Acabarem de confirmar el pagament aviat.",
     "transferIncomplete": "La transferència de tokens no s'ha completat. Se't demanarà de nou abans de la teva propera publicació de pagament.",
@@ -12289,6 +12422,8 @@
   },
   "dm": {
     "planRestricted": "Aquest usuari requereix una subscripció per rebre missatges.",
+    "sendMessage": "Envia el missatge",
+    "photo": "Foto",
     "planTypeNotAllowed": "El pla d'aquest creador no permet aquest tipus de missatge.",
     "planMinTip": "La propina ha de ser d'almenys {{amount}} fitxes per a aquest creador.",
     "shareKindCommunity": "Comunitat",
@@ -12607,7 +12742,41 @@
     "reminderLater": "No ara"
   },
   "copy": {
+    "studio": {
+      "draw": "Dibuixa",
+      "cancel": "Cancel·lar",
+      "prev": "Foto anterior",
+      "next": "Foto següent",
+      "done": "Fet",
+      "typeHere": "Escriu aquí",
+      "straighten": "Redreça",
+      "resetDial": "Restableix",
+      "stickers": "Adhesius",
+      "deleteLayer": "Eliminar",
+      "undo": "Desfés",
+      "mention": "Menció",
+      "textBg": "Fons",
+      "layerHint": "Arrossega paraules i adhesius per moure'ls. Toca dues vegades per canviar el text."
+    },
+    "peoplesearch": {
+      "label": "Persones",
+      "none": "No s'han trobat persones"
+    },
     "9db7b5ba03bb": "Tornat a Sol·licituds",
+    "d4b1ea5708dd": "Resum",
+    "ce5655253a4c": "Inicia la sessió amb Riftn",
+    "caac88c81c38": "Ja està en la vostra llengua",
+    "4b3c1e0a7d21": "Reprodueix la nota de veu",
+    "3ac575dcce24": "Descarregar imatge",
+    "7a4ebea4b617": "Pausa {{value1}}",
+    "f2598220db3e": "Juga a {{value1}}",
+    "fea4b5ceffa8": "Cançó",
+    "4bf9a522a0de": "So del vídeo",
+    "5405fb40dded": "Només la cançó",
+    "dce6eb4447ef": "Barreja",
+    "0f8fed0dc99b": "Només vídeo",
+    "e51c5f7d0545": "Ha fallat l'actualització del perfil",
+    "5c2e8a1f0b74": "Notes de veu",
     "bb2be752e079": "No s'ha pogut canviar l'estat",
     "ae6a0ffbe609": "Marcat com a A la cua",
     "ad389aa4c08e": "Per què:",
@@ -14987,7 +15156,7 @@
     "546ebb8eb993": "Filtres",
     "b40b3713b43d": "Obre menú",
     "99af6606ff9d": "Menú",
-    "8ee0cba52fcd": "dehub home",
+    "8ee0cba52fcd": "Riftn home",
     "d696a35bdd18": "Perfil",
     "3c7e8ac23a6f": "Apel·la aquesta decisió",
     "ebfe8c93e18f": "Què creus que s'ha deixat de banda? El context sobre el contingut ajuda més que res altre.",
@@ -18182,6 +18351,11 @@
     "6e71ae3669b1": "Resultat desat no disponible"
   },
   "articles": {
+    "format": {
+      "image": "Afegir imatges",
+      "bold": "Negreta",
+      "italic": "Cursiva"
+    },
     "cardLabel": "Article · {{count}} min llegeix",
     "readTitle": "Llegeix \"{{title}}\"",
     "read": "Llegeix l'article",
@@ -18964,6 +19138,8 @@
   },
   "twoFactor": {
     "turnOn": "Activa",
+    "stackTop": "Un pas més",
+    "stackAccent": "Introdueix el codi de la teva app.",
     "wrongCode": "Això codi no coincidia. Prova el més nou a la teva app.",
     "signingInAs": "Iniciant sessió com a",
     "signIn": "Inicia sessió",
@@ -19008,6 +19184,7 @@
   },
   "chatTabs": {
     "addToTab": "Afegeix a la pestanya",
+    "saveFailed": "No s'han pogut desar les pestanyes, torna-ho a provar",
     "newWith": "Pestanya nova…",
     "hide": "Amaga la pestanya",
     "edit": "Edita les pestanyes",
@@ -19063,6 +19240,9 @@
     "neverLink": "L'equip de Riftn mai no t'enviarà un missatge directe amb un enllaç per arreglar el perfil o la cartera. No obris enllaços, no connectis la cartera ni signis res. Bloqueja i denuncia aquest compte."
   },
   "post": {
+    "media": {
+      "editVideo": "Edita el vídeo"
+    },
     "destruct": {
       "offBody": "La publicació es manté.",
       "onBody": "La publicació s'elimina sola {{value1}} després de publicar-se."
@@ -19070,6 +19250,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Bloquejat · {{price}}",
+    "sheetPaying": "Pagant",
+    "sheetConfirming": "Confirmació",
     "lockVideo": "Bloqueja el vídeo",
     "lockPhoto": "Bloqueja la foto",
     "lockCustom": "Altre",
@@ -19087,5 +19269,197 @@
     "notInterestedHint": "Veus menys publicacions d'aquestes persones. Mai no se'ls avisa.",
     "notInterestedEmpty": "Encara no hi ha ningú.",
     "showAgain": "Torna a mostrar"
+  },
+  "assistantCards": {
+    "straightAway": "De seguida",
+    "photoOnly": "Foto, sense text",
+    "planOne": "Programa 1 publicació",
+    "planMany": "Planeja {{count}} publicacions",
+    "spacingOn": "Espaiar les meves publicacions: {{gap}} apart",
+    "spacingOff": "Desactiva Espaiar les meves publicacions?",
+    "confirmPlan": "Planeja-les",
+    "confirmSpacingOn": "Activa",
+    "confirmSpacingOff": "Desactiva",
+    "planWhy": "Cada una espera a la secció Planejat, on pots moure-la o cancel·lar-la.",
+    "spacingWhy": "Totes les publicacions que facis sense hora esperaran {{gap}} després de la teva última.",
+    "spacingOffWhy": "Les publicacions surten tan aviat com les envies de nou.",
+    "donePlanSome": "Planejat {{count}}, {{failed}} no es va poder fer. Veure Planejat",
+    "donePlan": "Planejat {{count}}. Veure Planejat",
+    "doneSpacingOn": "Espaiar les meves publicacions està activat",
+    "doneSpacingOff": "Espaiar les meves publicacions està desactivat"
+  },
+  "liveChat": {
+    "reply": "Respon"
+  },
+  "chatHold": {
+    "link": "Enllaç",
+    "unpin": "Desafixar",
+    "report": "Reportar"
+  },
+  "liveClips": {
+    "button": "Retalla aquest moment",
+    "failed": "No s'ha pogut crear aquest clip.",
+    "posted": "Clip publicat a Shorts",
+    "linkCopied": "Enllaç copiat",
+    "copyFailed": "No s'ha pogut copiar l'enllaç",
+    "starting": "S'està començant el clip…",
+    "capturing": "S'està capturant l'últim minut de la transmissió…",
+    "rendering": "S'està retallant el clip. Pot trigar uns minuts…",
+    "length": "Clip de {{seconds}} s",
+    "titlePlaceholder": "Posa un títol al clip",
+    "titleLabel": "Títol del clip",
+    "make": "Crea el clip",
+    "postToShorts": "Publica a Shorts",
+    "postedBody": "El teu clip és a Shorts. Comparteix-lo perquè més gent trobi la transmissió.",
+    "copyLink": "Copia l'enllaç",
+    "highlightTitle": "Moment destacat",
+    "post": "Publicació",
+    "review": "Revisió",
+    "dismiss": "Descartar",
+    "browseShorts": "Explora els curts"
+  },
+  "spotify": {
+    "seek": "Cerca",
+    "pause": "Pausa",
+    "play": "Jugar",
+    "backInPost": "En lloc d'això, juga aquí",
+    "popOut": "Sortida emergent",
+    "openInSpotify": "Obre a Spotify",
+    "tapToStart": "Toca Reproduir al reproductor d'Spotify.",
+    "inCorner": "Jugar a la cantonada",
+    "playingNow": "S'està jugant ara",
+    "loading": "S'està carregant...",
+    "paused": "En pausa",
+    "preview": "Previsualització",
+    "stopAndClose": "Atura i tanca"
+  },
+  "msgMenu": {
+    "edited": "editat",
+    "today": "Avui"
+  },
+  "fullscreenChat": {
+    "today": "Avui"
+  },
+  "anyCoin": {
+    "copied": "Copiat",
+    "back": "Enrere",
+    "sendTitle": "Enviar {{symbol}}"
+  },
+  "coinPay": {
+    "title": "No hi ha prou tokens",
+    "best": "Òptim",
+    "unknownBalance": "Saldo no disponible",
+    "confirmInWallet": "Confirma a la teva cartera…"
+  },
+  "feedFilters": {
+    "count": "{{count}} filtres actius",
+    "show": "Mostra els filtres",
+    "collapse": "Amaga els filtres",
+    "savePreset": "Desa com a filtre",
+    "clearAll": "Esborra tots els filtres",
+    "remove": "Treu {{label}}",
+    "presetName": "Nom del filtre desat",
+    "save": "Desa",
+    "clearAllShort": "Esborrar tot",
+    "updatePreset": "Canvia el nom del filtre desat",
+    "myPresets": "Els meus filtres desats",
+    "done": "Fet",
+    "edit": "Editar",
+    "deletePreset": "Elimina {{name}}",
+    "saveCurrent": "+ Desa l'actual",
+    "groupType": "Tipus",
+    "groupTag": "Etiqueta",
+    "groupDate": "Data",
+    "groupSort": "Ordenar",
+    "groupAccess": "Accés"
+  },
+  "costream": {
+    "cancelRequest": "Cancel·lar sol·licitud",
+    "you": "Tu",
+    "muteMe": "Mutar micròfon",
+    "unmuteMe": "Desmutar micròfon",
+    "cameraOff": "Tornar a encendre la càmera",
+    "cameraOn": "Encendre la càmera",
+    "leaveScreen": "Surt",
+    "cancel": "Cancel·lar",
+    "linkCopied": "Enllaç d'invitació copiat",
+    "join": "Uneix-te",
+    "decline": "Rebutja",
+    "title": "Convidats",
+    "copyLink": "Copia l'enllaç de convidada",
+    "invite": "Convida",
+    "unmute": "Activa el silenci",
+    "mute": "Silenciar",
+    "remove": "Treu",
+    "notNow": "Ara no",
+    "home": "Vés a Riftn",
+    "liveNow": "En directe ara",
+    "signInToJoin": "Connecta't per unir-te"
+  },
+  "search": {
+    "close": "Tanca la cerca",
+    "open": "Cerca"
+  },
+  "articleTile": {
+    "title": "Mosaics d'articles",
+    "cover": "Portada",
+    "dropcap": "Caplletra",
+    "saveFailed": "No s'ha pogut desar. Torna-ho a provar."
+  },
+  "profileImage": {
+    "coverSaved": "S'ha actualitzat el bàner",
+    "avatar": "Foto de perfil",
+    "cover": "Bandera",
+    "copied": "Imatge copiada al porta-retalls",
+    "copyFailed": "No s'ha pogut copiar aquesta imatge",
+    "change": "Canvia",
+    "paste": "Enganxa",
+    "copy": "Copia",
+    "delete": "Eliminar"
+  },
+  "wideVideo": {
+    "translatedFrom": "Traduït de {{lang}}",
+    "translate": "Tradueix",
+    "comments": "Comentaris",
+    "noComments": "Encara no hi ha comentaris"
+  },
+  "lyricSongs": {
+    "label": "Lletra"
+  },
+  "postSpacing": {
+    "dripChip": "{{count}} publicacions, separades per {{gap}}",
+    "chipAt": "Espaiades · {{time}}",
+    "chipNow": "Espaiades · ara",
+    "todayAt": "avui a les {{time}}",
+    "tomorrowAt": "demà a les {{time}}",
+    "saveFailed": "No s'ha pogut desar. Torna-ho a provar.",
+    "title": "Espacia les meves publicacions",
+    "hintNext": "Cada publicació es publica {{gap}} després de l'última. La propera publicació es publicarà {{when}}.",
+    "hintNow": "La propera publicació es publica de seguida; després, cada una espera {{gap}} després de l'anterior.",
+    "waiting": "{{count}} en espera a Programades.",
+    "dripTitle": "{{count}} fotos",
+    "dripOne": "Una publicació amb totes les {{count}}",
+    "dripEach": "Una publicació per foto, espaiades",
+    "onceADay": "Un cop al dia",
+    "everyHour": "Cada hora",
+    "every": "Cada {{gap}}",
+    "dripHint": "La primera, {{first}}; l'última, {{last}}. Cadascuna queda a Programades, on la pots moure o cancel·lar.",
+    "now": "ara",
+    "planFrom": "Programa {{count}} publicacions a partir de {{when}}",
+    "startNow": "Comença ara",
+    "dripDone": "{{count}} publicacions programades. L'última, {{when}}",
+    "oneDay": "1 dia",
+    "days": "{{n}} dies",
+    "oneHour": "1 hora",
+    "hours": "{{n}} hores"
+  },
+  "liveTiming": {
+    "startNow": "Comença ara"
+  },
+  "linkTv": {
+    "openApp": "Obrir Riftn",
+    "title": "Inicia sessió en un televisor",
+    "signIn": "Inicia sessió",
+    "doneTitle": "El teu televisor ha iniciat la sessió"
   }
 }

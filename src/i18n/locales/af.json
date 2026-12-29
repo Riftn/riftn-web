@@ -75,7 +75,12 @@
     "backToBuild": "Bou"
   },
   "upload": {
-    "editVideo": "Wysig video"
+    "preview": {
+      "title": "Voorskou",
+      "phone": "Foon"
+    },
+    "editVideo": "Wysig video",
+    "postOptions": "Plaas opsies"
   },
   "collected": {
     "removeShown": "Haal {{name}} uit jou beursie",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "turnOn": "Skakel aan",
+    "stackTop": "Nog ’n stap",
+    "stackAccent": "Voer jou app-kode in.",
     "wrongCode": "Daardie kode het nie gepas nie. Probeer die nuutste een in jou app.",
     "signingInAs": "Aanteken as",
     "signIn": "Meld aan",
@@ -287,7 +294,26 @@
     "tab": "Teks"
   },
   "comic": {
-    "showAll": "Wys al {{count}} bladsye"
+    "editor": {
+      "count": "{{count}} van {{limit}} bladsye",
+      "cover": "Voorblad",
+      "caption": "Onderskrif vir hierdie bladsy",
+      "alt": "Alt-teks: wat die bladsy wys"
+    },
+    "showAll": "Wys al {{count}} bladsye",
+    "converted": "Wys nou as 'n strokiesprent",
+    "unconverted": "Wys nou as 'n karrousel",
+    "convertFailed": "Kon nie die uitleg verander nie",
+    "toCarousel": "Wys as karrousel",
+    "toComic": "Maak dit 'n strokiesprent",
+    "title": "Komiks",
+    "cards": "Terug na kaarte",
+    "open": "Open komiks, bladsy {{page}} van {{total}}",
+    "page": "Bladsy {{page}}",
+    "alt": "Alt-teks",
+    "pages": "Bladsye",
+    "goto": "Bladsy {{page}}",
+    "tab": "Komiks"
   },
   "comicBorder": {
     "title": "Rand",
@@ -660,6 +686,7 @@
   },
   "contentWarning": {
     "label": "Inhoudwaarskuwing",
+    "view": "Kyk na berig",
     "placeholder": "Skryf jou waarskuwing hier",
     "add": "Voeg inhoudwaarskuwing by",
     "remove": "Verwyder inhoudwaarskuwing",
@@ -1580,6 +1607,12 @@
   },
   "common": {
     "play": "Speel",
+    "more": "Meer",
+    "expand": "Brei uit",
+    "seeAll": "Sien alles",
+    "pause": "Pouseer",
+    "optional": "Opsioneel",
+    "saving": "Besig om te stoor…",
     "copy": "Kopieer",
     "confirm": "Bevestig",
     "mute": "Stilte",
@@ -1709,6 +1742,7 @@
   },
   "filters": {
     "sort": "Sorteer",
+    "audio": "Oudio",
     "category": "Kategorie",
     "searchCategories": "Soek kategorieë...",
     "noMatches": "Geen resultate nie",
@@ -2078,6 +2112,7 @@
   },
   "notifications": {
     "title": "Kennisgewings",
+    "drawerClose": "Sluit kennisgewings",
     "markAllRead": "Merk alles gelees",
     "groupNew": "Nuut",
     "groupToday": "Vandag",
@@ -2431,6 +2466,7 @@
   },
   "auth": {
     "accountDeleted": "Hierdie rekening is uitgevee. Jy kan weer as 'n nuwe rekening registreer.",
+    "signIn": "Teken in",
     "accountDeletedHours_one": "Hierdie rekening is uitgevee. Jy kan oor ongeveer {{count}} uur weer met dieselfde e-pos of foon registreer.",
     "accountDeletedHours_other": "Hierdie rekening is uitgevee. Jy kan oor ongeveer {{count}} uur weer met dieselfde e-pos of foon registreer.",
     "accountDeletedDays_one": "Hierdie rekening is uitgevee. Jy kan oor ongeveer {{count}} dag weer met dieselfde e-pos of foon registreer.",
@@ -2450,6 +2486,7 @@
       "noOne": "Niemand gevind nie"
     },
     "reply": "Antwoord",
+    "searchInChat": "Soek in klets",
     "react": "Reageer",
     "edit": "Wysig",
     "forward": "Aanstuur",
@@ -2495,6 +2532,10 @@
   },
   "music": {
     "listeningCount_one": "{{count}} luister",
+    "searchStages": "Oudiokamers",
+    "searchUpcoming": "Komende",
+    "searchRadioStations": "Radiostasies",
+    "searchMusic": "Musiek",
     "listeningCount_other": "{{count}} luister",
     "all": "Alle",
     "tracks": "Snitte",
@@ -2568,6 +2609,13 @@
       "members_other": "{{value}} lede"
     },
     "unavailable": "Profiel nie beskikbaar nie",
+    "articleShort": "Artikel",
+    "follow": "Volg",
+    "articleMinRead": "{{count}} min lees",
+    "articleViews": "{{views}} kyke",
+    "sortBy": "Sorteer volgens",
+    "pinnedShort": "Vasgespeld",
+    "repostedShort": "Herpos",
     "viewGrid": "Roosteraansig",
     "viewList": "Lysaansig",
     "viewMode": "Besigtig",
@@ -2615,6 +2663,10 @@
     },
     "tabs": {
       "playlists": "Speellyste",
+      "videos": "Agterground",
+      "live": "Regstreeks",
+      "images": "Beeld",
+      "posts": "Plaas",
       "dislikes": "Dinge wat nie hou nie",
       "likes": "Laaiks",
       "articles": "Artikels"
@@ -2783,6 +2835,11 @@
       "saved": "Profiel gestoor."
     },
     "tasks": {
+      "pacing": {
+        "label": "Wanneer om op te tree",
+        "now": "Onmiddellik",
+        "hours": "Meer oor {{count}} ure"
+      },
       "privateTitle": "Agente is in privaat voorskou",
       "privateBody": "Hierdie funksie is tans beskikbaar by @maldoteth.",
       "title": "Gee 'n agent 'n taak",
@@ -3147,7 +3204,6 @@
     "tryAnyway": "Probeer in elk geval"
   },
   "careers": {
-    "title": "Loopbane",
     "intro": "Ons is op soek na passievolle individue wat deel wil wees van die volgende golf van sosiale media — een wat skeppers en gemeenskappe eerste stel. Alle rolle is ten volle afgeleë met buigsame ure.",
     "open": "Oop",
     "bdmTitle": "Besigheidsontwikkelingsbestuurders",
@@ -3255,6 +3311,12 @@
   },
   "governance": {
     "addMedia": "Voeg beeld of video by",
+    "optionPlaceholder": "Antwoord {{n}}",
+    "winner": "Wenner",
+    "optionWinner": "Wenner: {{option}}",
+    "optionNoWinner": "Geen duidelike wenner nie",
+    "optionTapToUndo": "Tik jou antwoord weer om jou stem terug te neem",
+    "optionPickOne": "Kies een antwoord",
     "badgeHoldersOnly": "Slegs kentekenshouers",
     "draftSavedRetry": "Jou konsep is gestoor — druk Dien in om weer te probeer.",
     "freeForBadgeHolders": "Gratis vir badge houers. Jou ontwerp spaar as jy tik.",
@@ -3842,7 +3904,57 @@
     "pendingSubmitted": "{{amount}} tokens ingedien. Bevestiging word nog nagegaan. Moenie dit weer stuur nie."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Koppel 'n token vanaf die groepopskrif (wysig, dan Ticker) en elke aankoop verskyn in hierdie klets.",
+      "unsupported": "${{symbol}} is op 'n ketting of poeltipe wat die koopbot nog nie dophou nie. Ondersteun: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism en Avalanche (Uniswap v2/v3-styl poele).",
+      "enabled": "Plaas koopwaarskuwings",
+      "minUsd": "Kleinste aankoop om te plaas"
+    },
+    "automod": {
+      "saved": "Gered",
+      "noAccess": "Net die eienaar en administrateurs kan hierdie instellings verander.",
+      "title": "Outo-moderering",
+      "bannedWords": "Gebane woorde",
+      "bannedWordsPlaceholder": "bedrog\nrug pull",
+      "saveWords": "Stoor woorde",
+      "blockLinks": "Blokkeer skakels",
+      "repeats": "Blokkeer herhalings",
+      "flood": "Teen-oorstroming",
+      "floodMax": "{{count}} boodskappe",
+      "bannedWord": "Daardie boodskap het 'n woord wat hierdie groep nie toelaat nie.",
+      "links": "Skakels word nie in hierdie groep toegelaat nie.",
+      "repeat": "Jy het dit pas gestuur. Probeer iets nuuts sê.",
+      "floodError": "Jy stuur te vinnig. Wag {{value1}}s en probeer weer.",
+      "reserved": "Daardie soort boodskap kan net van die groep se bots kom.",
+      "saveFailed": "Kon nie stoor nie. Probeer weer."
+    },
+    "entry": {
+      "chip": "{{amount}} om aan te sluit",
+      "failed": "Ons kon nog nie jou betaling bevestig nie. As tokens jou beursie verlaat het, tik oor 'n minuut weer Sluit aan."
+    },
+    "holderGate": {
+      "chip": "Slegs houers · {{amount}}+",
+      "topHolders": "Tophouers",
+      "tab": "Houers",
+      "cleared": "Enigiemand kan weer aansluit",
+      "saved": "Houerreël gestoor",
+      "title": "Slegs houers",
+      "chain": "Ketting",
+      "dehubTokens": "Riftn-tokens",
+      "otherToken": "'n Ander token",
+      "token": "Tokenkontrak",
+      "reading": "Lees token…",
+      "badAddress": "Dit is nie 'n tokenadres nie",
+      "minimum": "Minimum om te hou",
+      "save": "Stoor houerreël",
+      "required": "Slegs houers: jou beursie hou nie genoeg van hierdie gemeenskap se token om te klets nie.",
+      "failed": "Kon nie nou jou saldo lees nie. Probeer oor 'n oomblik weer.",
+      "short": "Slegs houers: jy het {{need}} nodig. Jy hou {{have}}.",
+      "saveFailed": "Kon nie die houerreël stoor nie"
+    },
     "sortTop": "Top",
+    "inMessages": "In Boodskappe",
+    "addToMessages": "Voeg by Boodskappe",
     "shareLink": "Deel skakel",
     "pinnedMore": "Meer",
     "showFirst": "Wys eerste",
@@ -3908,6 +4020,11 @@
     "posts": "Plasings",
     "chat": {
       "intervalHour": "1 uur",
+      "imageSize": "Prent moet kleiner as 10MB wees",
+      "jumpToReply": "Spring na beantwoorde boodskap",
+      "photo": "Foto",
+      "pinsText": "Teks",
+      "pinsLinks": "Skakels",
       "intervalHours": "{{count}} ure",
       "intervalMinute": "1 minuut",
       "intervalMinutes": "{{count}} minute",
@@ -3974,6 +4091,7 @@
     "showMore": "Toon meer",
     "manage": {
       "rightNotHeld": "Jy het hierdie reg self nie",
+      "tabAutoMod": "Outo-moderering en bots",
       "customTitle": "Aangepaste titel",
       "adminBadge": "Administrateur",
       "saveChanges": "Opslaan van wysigings",
@@ -4144,6 +4262,9 @@
     "bannedFromCommunity": "Jy word van hierdie gemeenskap uitgesluit",
     "newChat": {
       "newChannel": "Nuwe kanaal",
+      "adminsOnly": "Net administrateurs plaas in hierdie kanaal.",
+      "groupCreated": "Groep geskep",
+      "channelCreated": "Kanaal geskep",
       "newGroup": "Nuwe groep",
       "channelName": "Kanaalnaam",
       "groupName": "Groepnaam",
@@ -6700,7 +6821,7 @@
     "triggerPhrases": "Aktiveringsfrases",
     "triggerPhrasesComma": "Aktiveringsfrases (komma-geskei)",
     "triggerPhrasesHint": "(komma-geskei, gebruik met /)",
-    "triggerPhrasesPlaceholder": "dehub poster, dehub social, dehub banner",
+    "triggerPhrasesPlaceholder": "riftn poster, riftn social, riftn banner",
     "hubTriggersPlaceholder": "bv. landing, opskrif, kopiewriter",
     "autoActivateHint": "Wanneer gebruikersberichte een van hierdie bevat, aktiveer hierdie vaardigheid outomaties.",
     "systemPrompt": "Stelselherinnering",
@@ -7207,6 +7328,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Tyd uit vir 1 minuut",
+    "title": "Modereer",
     "timeout10m": "Tyd uit vir 10 minute",
     "timeout1h": "Tyd uit vir 1 uur",
     "ban": "Geban van hierdie streams",
@@ -7688,6 +7810,7 @@
   },
   "live": {
     "chatJoined": "het aangesluit",
+    "liveBadge": "LEWENDIG",
     "chatSentGift": "het gestuur",
     "shop": "Winkel",
     "shopThisStream": "Winkel hierdie stroom",
@@ -8403,6 +8526,12 @@
   },
   "videoPlayer": {
     "volume": "Volume",
+    "seek": "Soek",
+    "play": "Speel",
+    "pause": "Pouseer",
+    "unmute": "Ontdemp",
+    "mute": "Demp",
+    "restore": "Herstel",
     "processing": "Verwerking van video...",
     "processingFailed": "Videoverwerking het misluk",
     "retryHint": "Niks om weer op te laai nie — ons het u lêer gehou.",
@@ -8595,6 +8724,7 @@
   },
   "converter": {
     "seoTitle": "Omskakelaar: voer 'n video in Riftn in",
+    "stopped": "Gestop",
     "seoDescription": "Plak 'n skakel van YouTube, TikTok, Instagram, X en meer, en publiseer dit as 'n Riftn-pos.",
     "title": "Voer 'n video in",
     "migrateAll": "Migreer alles",
@@ -11176,6 +11306,8 @@
     },
     "textSelection": {
       "applyBox": "Pas teks boks grootte toe",
+      "italic": "Kursief",
+      "underline": "Onderstreep",
       "applySpacing": "Pas toe",
       "bold": "Vetdruk",
       "boxHint": "Boks dimensies is persentasies van die bladsy voordat laag transformeer. Die toepassing van beide dimensies draai op wikkel en teks pas.",
@@ -11686,6 +11818,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Hierdie plasing is regstreeks op jou profiel en in Volgende, maar sal nie op die Tuis-feed verskyn nie. Hou meer Riftn-tokens om hoër kentekens en meer daaglikse Tuis-feed bereik te ontsluit.",
+    "cut": "Knip",
+    "copy": "Kopieer",
+    "paste": "Plak",
+    "selectAll": "Kies almal",
     "postCostShortfall": "Hierdie plasing kos {{amount}} tokens en jy hou {{held}}.",
     "paymentConfirmingDescription": "Jou tokens is oorgedra. Ons sal binnekort die betaling voltooi.",
     "transferIncomplete": "Die tokenoordrag het nie voltooi nie. Jy sal weer gevra word voor jou volgende betaalde plasing.",
@@ -12424,6 +12560,8 @@
   },
   "dm": {
     "shareGroups": "Groepe",
+    "sendMessage": "Stuur boodskap",
+    "photo": "Foto",
     "shareKindChannel": "Kanaal",
     "shareKindCommunity": "Gemeenskap",
     "reportMessage": "Rapporteer boodskap",
@@ -12742,7 +12880,6 @@
     "showAgain": "Wys my woorde weer",
     "skipCheck": "Slaan tjek oor",
     "warnOwns": "Enigiemand met hierdie woorde besit jou beursie.",
-    "warnNeverAsk": "Dewald het hulle nooit gevra nie.",
     "warnPaper": "Skryf dit op papier, nie in 'n skermkiekie of notas-app nie.",
     "hideWords": "Versteek woorde",
     "revealWords": "Klik om te onthul",
@@ -12755,7 +12892,43 @@
     "reminderLater": "Nie nou nie"
   },
   "copy": {
+    "studio": {
+      "draw": "Teken",
+      "cancel": "Kanselleer",
+      "prev": "Vorige foto",
+      "next": "Volgende foto",
+      "done": "Klaar",
+      "original": "Oorspronklik",
+      "typeHere": "Tik hier",
+      "straighten": "Maak reguit",
+      "resetDial": "Herstel",
+      "text": "Teks",
+      "stickers": "Plakkers",
+      "deleteLayer": "Vee uit",
+      "undo": "Ontdoen",
+      "mention": "Vermeld",
+      "textBg": "Agtergrond",
+      "layerHint": "Sleep woorde en plakkers om hulle te skuif. Tik twee keer om die woorde te verander."
+    },
+    "peoplesearch": {
+      "label": "Mense",
+      "none": "Geen persone gevind"
+    },
     "9db7b5ba03bb": "Teruggeskuif na versoeke",
+    "d4b1ea5708dd": "Oorsig",
+    "ce5655253a4c": "Meld aan met Riftn",
+    "caac88c81c38": "Reeds in jou taal",
+    "4b3c1e0a7d21": "Speel stemnote",
+    "3ac575dcce24": "Laai beeld af",
+    "7a4ebea4b617": "Paus {{value1}}",
+    "f2598220db3e": "Speel {{value1}}",
+    "fea4b5ceffa8": "Liedjie",
+    "4bf9a522a0de": "Videoklank",
+    "5405fb40dded": "Slegs liedjie",
+    "dce6eb4447ef": "Mengsel",
+    "0f8fed0dc99b": "Slegs video",
+    "e51c5f7d0545": "Profiel update misluk",
+    "5c2e8a1f0b74": "Stem-Notas",
     "bb2be752e079": "Kon nie die status verander nie",
     "ae6a0ffbe609": "As In tou gemerk",
     "ad389aa4c08e": "Hoekom:",
@@ -15162,7 +15335,7 @@
     "546ebb8eb993": "Filter",
     "b40b3713b43d": "Open kieslys",
     "99af6606ff9d": "Kieslys",
-    "8ee0cba52fcd": "dehub huis",
+    "8ee0cba52fcd": "Riftn huis",
     "d696a35bdd18": "Profiel",
     "3c7e8ac23a6f": "Appèl teen die besluit",
     "ebfe8c93e18f": "Wat is volgens jou gemist? Konteks oor die inhoud help meer as enigiets anders.",
@@ -15693,7 +15866,6 @@
     "626282c72046": "Open 'n uitdaging",
     "d8548d6fc0b9": "Open die uitdaging",
     "ed0a60f493af": "Lees die notulebord…",
-    "034c667c0011": "Daar is geen spel genaamd",
     "956273c1f906": "speel nie ",
     "3a0d0a6ad5c4": "As jy 'n groot hoeveelheid munisie of bly in 'n onveilige gebied, versteek jou bors en balans voor jy hierdie funksie gebruik. Ondergrondse transaksies onthul steeds jou adres.",
     "592314529223": "Verander privaatheidstettings",
@@ -18329,6 +18501,11 @@
     "6e71ae3669b1": "Gestoorde uitvoer nie beskikbaar nie"
   },
   "articles": {
+    "format": {
+      "image": "Voeg afbeeldings by",
+      "bold": "Vetdruk",
+      "italic": "Kursief"
+    },
     "cardLabel": "Artikel · {{count}} min lees",
     "readTitle": "Lees \"{{title}}\"",
     "read": "Lees artikel",
@@ -18937,6 +19114,7 @@
   },
   "chatTabs": {
     "addToTab": "Voeg by oortjie",
+    "saveFailed": "Kon nie jou oortjies stoor nie, probeer weer",
     "newWith": "Nuwe oortjie…",
     "hide": "Versteek oortjie",
     "edit": "Wysig oortjies",
@@ -18992,6 +19170,9 @@
     "neverLink": "Die Riftn-span sal jou nooit 'n skakel DM om jou profiel of beursie reg te maak nie. Moenie skakels oopmaak, jou beursie koppel of enigiets teken nie. Blokkeer en rapporteer hierdie rekening."
   },
   "post": {
+    "media": {
+      "editVideo": "Wysig video"
+    },
     "destruct": {
       "offBody": "Die plasing bly staan.",
       "onBody": "Die plasing vee homself {{value1}} nadat dit geplaas is uit."
@@ -18999,6 +19180,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Gesluit · {{price}}",
+    "sheetPaying": "Betaal",
+    "sheetConfirming": "Bevestig",
     "lockVideo": "Sluit video",
     "lockPhoto": "Sluit foto",
     "lockCustom": "Ander",
@@ -19127,5 +19310,196 @@
     "notInterestedHint": "Jy sien minder plasings van hierdie mense. Hulle word nooit vertel nie.",
     "notInterestedEmpty": "Nog niemand hier nie.",
     "showAgain": "Wys weer"
+  },
+  "assistantCards": {
+    "straightAway": "Dadelik",
+    "photoOnly": "Foto, geen teks",
+    "planOne": "Beplan 1 plasing",
+    "planMany": "Beplan {{count}} plasings",
+    "spacingOn": "Spasieer my plasings: {{gap}} uitmekaar",
+    "spacingOff": "Skakel “Spasieer my plasings” af?",
+    "confirmPlan": "Beplan hulle",
+    "confirmSpacingOn": "Skakel aan",
+    "confirmSpacingOff": "Skakel af",
+    "planWhy": "Elkeen wag in Beplan, waar jy dit kan skuif of kanselleer.",
+    "spacingWhy": "Elke plasing wat jy maak sonder ’n tyd, wag {{gap}} ná jou laaste een.",
+    "spacingOffWhy": "Plasings word weer uitgestuur sodra jy hulle stuur.",
+    "donePlanSome": "{{count}} is beplan; {{failed}} kon nie gemaak word nie. Sien Beplan",
+    "donePlan": "{{count}} beplan. Sien Beplan",
+    "doneSpacingOn": "“Spasieer my plasings” is aan",
+    "doneSpacingOff": "“Spasieer my plasings” is af"
+  },
+  "liveChat": {
+    "reply": "Antwoord"
+  },
+  "chatHold": {
+    "link": "Skakel",
+    "unpin": "Onspeld",
+    "report": "Rapporteer"
+  },
+  "liveClips": {
+    "button": "Knip hierdie oomblik",
+    "failed": "Hierdie greep kon nie gemaak word nie.",
+    "title": "Greep",
+    "posted": "Greep op Kortvideo's geplaas",
+    "linkCopied": "Link gekopieer",
+    "copyFailed": "Kon nie die skakel kopieer nie",
+    "starting": "Begin jou greep…",
+    "capturing": "Gryp die laaste minuut van die stroom…",
+    "rendering": "Sny jou greep. Dit kan 'n paar minute neem…",
+    "length": "{{seconds}}s-greep",
+    "titlePlaceholder": "Gee jou greep 'n titel",
+    "titleLabel": "Greeptitel",
+    "make": "Maak greep",
+    "postToShorts": "Plaas op Kortvideo's",
+    "postedBody": "Jou greep is op Kortvideo's. Deel dit sodat meer mense die stroom vind.",
+    "copyLink": "Kopieer skakel",
+    "highlightTitle": "Hoogtepunt",
+    "post": "Plaas",
+    "review": "Oorsig",
+    "dismiss": "Verwerp",
+    "browseShorts": "Blaai deur Shorts"
+  },
+  "spotify": {
+    "seek": "Soek",
+    "pause": "Pouseer",
+    "play": "Speel",
+    "backInPost": "Speel eerder hier",
+    "popOut": "Spring uit",
+    "tapToStart": "Tik speel in die Spotify-speler",
+    "inCorner": "Speel in die hoek",
+    "playingNow": "Speel nou",
+    "loading": "Laai...",
+    "paused": "Pouseer",
+    "preview": "Voorskou",
+    "stopAndClose": "Stop en sluit"
+  },
+  "msgMenu": {
+    "edited": "redigeer",
+    "today": "Vandag"
+  },
+  "fullscreenChat": {
+    "today": "Vandag"
+  },
+  "anyCoin": {
+    "copied": "Gekopieer",
+    "back": "Terug",
+    "sendTitle": "Stuur {{symbol}}"
+  },
+  "coinPay": {
+    "title": "Nie genoeg tokens nie",
+    "best": "Beste",
+    "unknownBalance": "Saldo nie beskikbaar nie",
+    "confirmInWallet": "Bevestig in jou beursie…"
+  },
+  "feedFilters": {
+    "count": "{{count}} filters aan",
+    "show": "Wys filters",
+    "collapse": "Versteek filters",
+    "savePreset": "Stoor as voorinstelling",
+    "clearAll": "Vee alle filters uit",
+    "remove": "Verwyder {{label}}",
+    "presetName": "Voorinstellingnaam",
+    "save": "Stoor",
+    "clearAllShort": "Vee alles uit",
+    "updatePreset": "Hernoem voorinstelling",
+    "myPresets": "My voorinstellings",
+    "done": "Gedoen",
+    "edit": "Wysig",
+    "deletePreset": "Vee {{name}} uit",
+    "saveCurrent": "+ Stoor huidige",
+    "groupType": "Tipe",
+    "groupTag": "Etiket",
+    "groupDate": "Datum",
+    "groupSort": "Sorteer",
+    "groupAccess": "Toegang"
+  },
+  "costream": {
+    "cancelRequest": "Kanselleer versoek",
+    "you": "Jy",
+    "muteMe": "Mikrofoon stil maak",
+    "unmuteMe": "Onstil mikrofoon",
+    "cameraOff": "Kamera afkyk",
+    "cameraOn": "Kamera aan",
+    "leaveScreen": "Verlaat",
+    "cancel": "Kanselleer",
+    "linkCopied": "Uitnodigingskakel gekopieer",
+    "join": "Sluit aan",
+    "decline": "Weier",
+    "title": "Gaste",
+    "copyLink": "Kopeer uitnodigingskakel",
+    "invite": "Genooi",
+    "unmute": "Ontdemp",
+    "mute": "Demp",
+    "remove": "Verwyder",
+    "notNow": "Nie nou nie",
+    "home": "Gaan na Riftn",
+    "liveNow": "Regstreeks nou",
+    "signInToJoin": "Verbind om aan te sluit"
+  },
+  "search": {
+    "close": "Maak soektog toe",
+    "open": "Soek"
+  },
+  "articleTile": {
+    "title": "Artikelteëls",
+    "cover": "Voorblad",
+    "dropcap": "Groot beginletter",
+    "saveFailed": "Kon nie stoor nie. Probeer weer."
+  },
+  "profileImage": {
+    "coverSaved": "Banier bygewerk",
+    "avatar": "Profielfoto",
+    "cover": "Banier",
+    "copied": "Beeld na knipbord gekopieer",
+    "copyFailed": "Kon nie daardie beeld kopieer nie",
+    "change": "Verander",
+    "paste": "Plak",
+    "copy": "Kopieer",
+    "delete": "Vee uit"
+  },
+  "wideVideo": {
+    "translatedFrom": "Vertaal vanaf {{lang}}",
+    "translate": "Vertaal",
+    "comments": "Kommentaar",
+    "noComments": "Geen kommentaar nog nie"
+  },
+  "lyricSongs": {
+    "label": "Lirieke"
+  },
+  "postSpacing": {
+    "dripChip": "{{count}} plasings, {{gap}} uitmekaar",
+    "chipAt": "Met tussenposes · {{time}}",
+    "chipNow": "Met tussenposes · nou",
+    "todayAt": "vandag om {{time}}",
+    "tomorrowAt": "môre om {{time}}",
+    "saveFailed": "Kon dit nie stoor nie. Probeer weer.",
+    "title": "Spasieer my plasings",
+    "hintNext": "Elke plasing word {{gap}} ná jou laaste een gepubliseer. Jou volgende plasing word {{when}} gepubliseer.",
+    "hintNow": "Jou volgende plasing word dadelik gepubliseer, en daarna wag elkeen {{gap}} ná die vorige een.",
+    "waiting": "{{count}} wag in Beplan.",
+    "dripTitle": "{{count}} foto's",
+    "dripOne": "Een plasing met al {{count}}",
+    "dripEach": "Een plasing elk, met tussenposes",
+    "onceADay": "Een keer per dag",
+    "everyHour": "Elke uur",
+    "every": "Elke {{gap}}",
+    "dripHint": "Die eerste een {{first}}, die laaste een {{last}}. Elke plasing kom in Beplan, waar jy dit kan skuif of kanselleer.",
+    "now": "nou",
+    "planFrom": "Beplan {{count}} plasings vanaf {{when}}",
+    "startNow": "Begin nou",
+    "dripDone": "{{count}} plasings beplan. Die laaste een {{when}}",
+    "oneDay": "1 dag",
+    "days": "{{n}} dae",
+    "oneHour": "1 uur",
+    "hours": "{{n}} uur"
+  },
+  "liveTiming": {
+    "startNow": "Begin nou"
+  },
+  "linkTv": {
+    "title": "Meld 'n TV aan",
+    "signIn": "Teken in",
+    "doneTitle": "Televisie is ondertekend"
   }
 }

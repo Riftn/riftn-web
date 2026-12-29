@@ -75,7 +75,12 @@
     "backToBuild": "Build"
   },
   "upload": {
-    "editVideo": "Hlela ividiyo"
+    "preview": {
+      "title": "Buka kuqala",
+      "phone": "Simu"
+    },
+    "editVideo": "Hlela ividiyo",
+    "postOptions": "Inketho yokupost"
   },
   "collected": {
     "removeShown": "Susa u-{{name}} esikhwameni sakho semali",
@@ -140,6 +145,8 @@
   },
   "twoFactor": {
     "turnOn": "Vula",
+    "stackTop": "Isinyathelo esisodwa futhi",
+    "stackAccent": "Faka ikhodi yakho yohlelo lokusebenza.",
     "wrongCode": "Leyo khodi ayihambisani. Zama entsha kuhlelo lwakho lokusebenza.",
     "signingInAs": "Ungena njengo",
     "signIn": "Ngena ngemvume",
@@ -289,7 +296,26 @@
     "tab": "Umbhalo"
   },
   "comic": {
-    "showAll": "Bonisa wonke amakhasi angu-{{count}}"
+    "editor": {
+      "count": "{{count}} of {{limit}} iphakathi",
+      "cover": "Ikhava",
+      "caption": "Isihloko saleli khasi",
+      "alt": "Alt text: okuthiwa ikhasi libonisa"
+    },
+    "showAll": "Bonisa wonke amakhasi angu-{{count}}",
+    "converted": "Manje kuboniswa njengekhomikhi",
+    "unconverted": "Manje kuboniswa njengekharosela",
+    "convertFailed": "Ayikwazanga ukushintsha ukwakheka",
+    "toCarousel": "Bonisa njengekharosela",
+    "toComic": "Kwenze ibe yikhomikhi",
+    "title": "i-comic",
+    "cards": "Kuqala kwamabhunu",
+    "open": "Vula ikhomiki, ikhasi {{page}} kuka-{{total}}",
+    "page": "Igama lamapage {{page}}",
+    "alt": "Ukubhala ukuthetho",
+    "pages": "Amakhasi",
+    "goto": "Igama lamapage {{page}}",
+    "tab": "i-comic"
   },
   "comicBorder": {
     "title": "Umngcele",
@@ -367,7 +393,6 @@
     "android": "Android",
     "appStore": "Dawuniloda ku-App Store",
     "downloadApk": "Dawuniloda i-APK (i-Android ngaphandle kwe-Google Play)",
-    "downloadTitle": "Ungqongqoshe wokuhlala ukhuluma",
     "faq": {
       "a1": "Yebo. I-Riftn ikhululekile ukudawuniloda ku-Google Play naku-App Store, futhi ikhululekile ukuyisebenzisa kubhrawuza ku-riftn.com.",
       "a2": "Izingcingo ze-Android nge-Google Play noma ukudawuniloda okuqondile kwe-APK, i-iPhone nge-App Store, nanoma iyiphi ideskithophu yesimanje noma ibhrawuza yeselula ku-riftn.com.",
@@ -662,6 +687,7 @@
   },
   "contentWarning": {
     "label": "Isexwayiso sokuqukethwe",
+    "view": "Buka iphosti",
     "placeholder": "Bhala isexwayiso sakho lapha",
     "add": "Engeza isexwayiso sokuqukethwe",
     "remove": "Susa isexwayiso sokuqukethwe",
@@ -742,7 +768,7 @@
     "failed": "Ayikwazanga ukubuyekeza isibuko se-Twitch. Sicela uzame futhi."
   },
   "maintenance": {
-    "brand": "I-Riftn",
+    "brand": "Riftn",
     "mode": "Imodi yokulungisa",
     "description": "Senza ukulungiswa. Sicela uphinde uhlole maduzane.",
     "retry": "Zama futhi",
@@ -887,7 +913,7 @@
       "create": "Dala",
       "discover": "Thola",
       "money": "Imali",
-      "riftn": "I-Riftn"
+      "riftn": "Riftn"
     },
     "reorderHint": "Bamba bese uhudula noma iyiphi i-ayikhoni ukuze uhlele kabusha",
     "moveGroupHint": "Yehla kwelinye ithebhu ukuze uyihambise lapho",
@@ -1580,6 +1606,12 @@
   },
   "common": {
     "play": "Dlala",
+    "more": "Okwengeziwe",
+    "expand": "Nweba",
+    "seeAll": "Buka konke",
+    "pause": "Misa okwesikhashana",
+    "optional": "Okukhethekile",
+    "saving": "Kugcinwa…",
     "copy": "Kopisha",
     "confirm": "Qinisekisa",
     "mute": "Thulisa",
@@ -1709,6 +1741,7 @@
   },
   "filters": {
     "sort": "Hlela",
+    "audio": "Umsindo",
     "category": "Isigaba",
     "searchCategories": "Sesha izigaba...",
     "noMatches": "Akukho okuhambelanayo",
@@ -2078,6 +2111,7 @@
   },
   "notifications": {
     "title": "Zaziso",
+    "drawerClose": "Vala izaziso",
     "markAllRead": "Phawula konke njengokufundiwe",
     "groupNew": "Okusha",
     "groupToday": "Namhlanje",
@@ -2425,6 +2459,7 @@
   },
   "auth": {
     "accountDeleted": "Le akhawunti isusiwe. Ungabhalisa futhi njenge-akhawunti entsha.",
+    "signIn": "Ngena ngemvume ku-akhawunti",
     "accountDeletedHours_one": "Le akhawunti isusiwe. Ungabhalisa futhi nge-imeyili noma ifoni efanayo cishe ngemuva kwehora elingu-{{count}}.",
     "accountDeletedHours_other": "Le akhawunti isusiwe. Ungabhalisa futhi nge-imeyili noma ifoni efanayo cishe ngemuva kwamahora angu-{{count}}.",
     "accountDeletedDays_one": "Le akhawunti isusiwe. Ungabhalisa futhi nge-imeyili noma ifoni efanayo cishe ngemuva kosuku olu-{{count}}.",
@@ -2444,6 +2479,7 @@
       "noOne": "Akekho otholakele"
     },
     "reply": "Phendula",
+    "searchInChat": "Sesha engxoxweni",
     "react": "Sabela",
     "edit": "Hlela",
     "forward": "Dlulisela",
@@ -2489,6 +2525,11 @@
   },
   "music": {
     "listeningCount_one": "{{count}} ukulalela",
+    "searchStages": "Amagumbi omsindo",
+    "searchUpcoming": "Okuzayo",
+    "searchRadioStations": "Iziteshi zomsakazo",
+    "searchRadio": "Umsakazo",
+    "searchMusic": "Umculo",
     "listeningCount_other": "{{count}} ukulalela",
     "all": "Konke",
     "tracks": "Amaculo",
@@ -2562,6 +2603,13 @@
       "members_other": "{{value}} amalungu"
     },
     "unavailable": "Iphrofayela ayitholakali",
+    "articleShort": "Isihloko",
+    "follow": "Landela",
+    "articleMinRead": "{{count}} min ugesi",
+    "articleViews": "Ukubuka okungu-{{views}}",
+    "sortBy": "Hlunga ngokuthi",
+    "pinnedShort": "Kuphiniwe",
+    "repostedShort": "Ukuphinda uphoste",
     "viewGrid": "Ukubuka igridi",
     "viewList": "Ukubukwa kohlu",
     "viewMode": "Buka",
@@ -2609,6 +2657,10 @@
     },
     "tabs": {
       "playlists": "Uhlu lokudlalwayo",
+      "videos": "Ividiyo",
+      "live": "Bukhoma",
+      "images": "Isithombe",
+      "posts": "Thumela",
       "dislikes": "Okungathandiwe",
       "likes": "Okuthandwayo",
       "articles": "Izihloko"
@@ -2777,6 +2829,11 @@
       "saved": "Iphrofayili igciniwe."
     },
     "tasks": {
+      "pacing": {
+        "label": "Isikhathi sokuthatha isinyathelo",
+        "now": "Ngokushesha",
+        "hours": "Amahora angaphezu kuka- {{count}}"
+      },
       "privateTitle": "Izinhlabathi zazo zinabuyekezwa kwenye ubuye wasekela",
       "privateBody": "Lesi sici sitholakala ku- @ maldotethokwamanje.",
       "title": "Nikeza i-ejenti umsebenzi",
@@ -3246,6 +3303,11 @@
   },
   "governance": {
     "addMedia": "Engeza isithombe noma ividiyo",
+    "winner": "Umwanzi",
+    "optionWinner": "Owinile: {{option}}",
+    "optionNoWinner": "Akekho owinile ngokucacile",
+    "optionTapToUndo": "Thepha impendulo yakho futhi ukuze uhoxise ivoti lakho",
+    "optionPickOne": "Khetha impendulo eyodwa",
     "badgeHoldersOnly": "Abaphethe ibheji kuphela",
     "draftSavedRetry": "Okusalungiswa kwakho kulondoloziwe — cindezela u-Submit ukuze uzame futhi.",
     "freeForBadgeHolders": "Kumahhala kwabaphethe ibheji. Okusalungiswa kwakho kuyagcinwa njengoba uthayipha.",
@@ -3833,7 +3895,58 @@
     "pendingSubmitted": "{{amount}} amathuluzi athunyelwe. Ukuqinisekiswa kusahlolwa. Ungawuthumeli futhi."
   },
   "communities": {
+    "buyBot": {
+      "noToken": "Xhumanisa ithokheni kusuka kunhloko yeqembu (hlela, bese u-Ticker) futhi konke ukuthenga kuzovela kule ngxoxo.",
+      "unsupported": "I-${{symbol}} iku-chain noma kuhlobo lwe-pool i-bot yokuthenga engakaluqapheli. Okusekelwayo: Base, Ethereum, BNB Chain, Arbitrum, Polygon, Optimism ne-Avalanche (ama-pool esitayela se-Uniswap v2/v3).",
+      "enabled": "Thumela izexwayiso zokuthenga",
+      "minUsd": "Ukuthenga okuncane okuzothunyelwa"
+    },
+    "automod": {
+      "saved": "Kugciniwe",
+      "noAccess": "Ngumnikazi nabaphathi kuphela abangashintsha lezi zilungiselelo.",
+      "title": "I-Auto-mod",
+      "bannedWords": "Amagama avinjelwe",
+      "bannedWordsPlaceholder": "inkohliso\nrug pull",
+      "saveWords": "Londoloza amagama",
+      "blockLinks": "Vimba izixhumanisi",
+      "repeats": "Vimba ukuphindaphinda",
+      "flood": "Ukuvimbela isikhukhula",
+      "floodMax": "Imilayezo ka{{count}}",
+      "bannedWord": "Lowo mlayezo unegama leli qembu elingalivumeli.",
+      "links": "Izixhumanisi azivunyelwe kuleli qembu.",
+      "repeat": "Usanda kukuthumela lokho. Zama ukusho okuthile okusha.",
+      "floodError": "Uthumela ngokushesha kakhulu. Linda imizuzwana engu-{{value1}} bese uzama futhi.",
+      "reserved": "Lolo hlobo lomlayezo lungavela kuphela kuma-bot eqembu.",
+      "saveFailed": "Ayikwazanga ukulondoloza. Zama futhi."
+    },
+    "entry": {
+      "chip": "{{amount}} ukujoyina",
+      "failed": "Asikakwazi ukuqinisekisa inkokhelo yakho. Uma amathokheni ephumile esikhwameni sakho, thepha u-Joyina futhi ngemuva komzuzu."
+    },
+    "holderGate": {
+      "chip": "Abanikazi kuphela · {{amount}}+",
+      "topHolders": "Abanikazi abaphezulu",
+      "tab": "Abanikazi",
+      "cleared": "Noma ubani angajoyina futhi",
+      "saved": "Umthetho wabanikazi ulondoloziwe",
+      "title": "Abanikazi kuphela",
+      "chain": "Uchungechunge",
+      "which": "Ithokheni",
+      "dehubTokens": "Amathokheni e-Riftn",
+      "otherToken": "Elinye ithokheni",
+      "token": "Inkontileka yethokheni",
+      "reading": "Ifunda ithokheni…",
+      "badAddress": "Lelo akulona ikheli lethokheni",
+      "minimum": "Okuncane okufanele ukubambe",
+      "save": "Londoloza umthetho wabanikazi",
+      "required": "Abanikazi kuphela: isikhwama sakho asinalo ithokheni elanele lalo mphakathi ukuze uxoxe.",
+      "failed": "Ayikwazanga ukufunda ibhalansi yakho manje. Zama futhi emzuzwini.",
+      "short": "Abanikazi kuphela: udinga u-{{need}}. Unawo u-{{have}}.",
+      "saveFailed": "Ayikwazanga ukulondoloza umthetho wabanikazi"
+    },
     "sortTop": "Okuphezulu",
+    "inMessages": "Ku-Layezo",
+    "addToMessages": "Engeza ku-Layezo",
     "shareLink": "Yabelana ngesixhumanisi",
     "pinnedMore": "Okwengeziwe",
     "showFirst": "Bonisa kuqala",
@@ -3899,6 +4012,12 @@
     "posts": "Okuthunyelwe",
     "chat": {
       "intervalHour": "Ihora elilodwa",
+      "imageSize": "Isithombe kufanele sibe ngaphansi kuka-10MB",
+      "jumpToReply": "Yeqela kumlayezo ophenduliwe",
+      "photo": "Isithombe",
+      "pinsText": "Umbhalo",
+      "pinsMedia": "Imidiya",
+      "pinsLinks": "Izixhumanisi",
       "intervalHours": "{{count}} amahora",
       "intervalMinute": "Umzuzu ongu-1",
       "intervalMinutes": "{{count}} imizuzu",
@@ -3965,6 +4084,7 @@
     "showMore": "Bonisa okwengeziwe",
     "manage": {
       "rightNotHeld": "Uyaphila ukuthetha kwakho kwenziwe ngaphandle kwenye njalo.",
+      "tabAutoMod": "I-Auto-mod nama-bot",
       "customTitle": "Isihloko esiqokiwe",
       "adminBadge": "Abaqondisi",
       "saveChanges": "Gcina izinguquko",
@@ -4135,6 +4255,9 @@
     "bannedFromCommunity": "Uvaliwe kuleli ndawo yomphakathi",
     "newChat": {
       "newChannel": "Isiteshi esisha",
+      "adminsOnly": "Abaphathi kuphela abathumela kulesi siteshi.",
+      "groupCreated": "Iqembu lidaliwe",
+      "channelCreated": "Isiteshi sidaliwe",
       "newGroup": "Iqembu elisha",
       "channelName": "Igama lesiteshi",
       "groupName": "Igama leqembu",
@@ -6681,7 +6804,7 @@
     "triggerPhrases": "Imishwana eshukumisayo",
     "triggerPhrasesComma": "Imishwana eshukumisayo (ehlukaniswe ngokhefana)",
     "triggerPhrasesHint": "(ihlukaniswe ngokhefana, isetshenziswe ne /)",
-    "triggerPhrasesPlaceholder": "iphosta ye-dehub, i-dehub social, i-dehub banner",
+    "triggerPhrasesPlaceholder": "iphosta ye-riftn, i-riftn social, i-riftn banner",
     "hubTriggersPlaceholder": "isib. ukufika, isihloko, umbhali wekhophi",
     "autoActivateHint": "Uma imilayezo yomsebenzisi iqukethe enye yalezi, leli khono lisebenza ngokuzenzakalelayo.",
     "systemPrompt": "Isikhashana sesistimu",
@@ -6775,7 +6898,6 @@
     "latestMints": "Latest mints",
     "tapToOffer": "Ukubuyekeza ukhuluma ukuthi ukhuluma",
     "emptyTitle": "Nothing listed yet",
-    "emptyBody": "Ukubuyekeza NFT yethu yokuqala kwenye wallet yethu, kwaye yena yokuqala wena uyabuyela.",
     "sellOne": "Sell an NFT",
     "listPicked": "List {{n}} as a bundle",
     "cancel": "Cancel",
@@ -7188,6 +7310,7 @@
   },
   "liveChatModeration": {
     "timeout1m": "Isikhathi sokuphuma ngomzuzu ongu-1",
+    "title": "Okulinganiselwe",
     "timeout10m": "Isikhathi sokuphumula imizuzu engu-10",
     "timeout1h": "Isikhathi sokuphumula sehora elilodwa",
     "ban": "Vimbela kulezi zindawo zokusakaza",
@@ -7669,6 +7792,7 @@
   },
   "live": {
     "chatJoined": "ujoyinile",
+    "liveBadge": "BUKHOMA",
     "chatSentGift": "uthumele",
     "shop": "Thenga",
     "shopThisStream": "Thenga lokhu kusakazwa",
@@ -8383,6 +8507,11 @@
   },
   "videoPlayer": {
     "volume": "Umsindo",
+    "play": "Dlala",
+    "pause": "Misa okwesikhashana",
+    "unmute": "Susa ukuthulisa",
+    "mute": "Thulisa",
+    "restore": "Buyisela",
     "processing": "Iphrosesa ividiyo...",
     "processingFailed": "Ukuphrosesa ividiyo kwehlulekile",
     "retryHint": "Ayikho into ongayilayisha kabusha — siligcinile ifayela lakho.",
@@ -11157,6 +11286,8 @@
     },
     "textSelection": {
       "applyBox": "Sebenzisa usayizi webhokisi lombhalo",
+      "italic": "Okutshekile",
+      "underline": "Dwebela ngaphansi",
       "applySpacing": "Bhalisa",
       "bold": "Inesibindi",
       "boxHint": "Ubukhulu bebhokisi ngamaphesenti ekhasi ngaphambi kokuguqulwa kwesendlalelo. Ukusebenzisa zombili izilinganiso kuvula ukugoqa nokufakwa kombhalo.",
@@ -11661,6 +11792,10 @@
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Le phosti ibukhoma kuphrofayili yakho naku-Landela, kodwa ngeke ivele ku-feed Yasekhaya. Bamba amathokheni engeziwe e-Riftn ukuze uvule amabheji aphezulu nokufinyelela okwengeziwe kwansuku zonke kwe-Home-feed.",
+    "cut": "Sika",
+    "copy": "Kopisha",
+    "paste": "Nameka",
+    "selectAll": "Khetha konke",
     "postCostShortfall": "Le phosti ibiza {{amount}} amathokheni futhi ubamba {{held}}.",
     "paymentConfirmingDescription": "Amathokheni akho adlulisiwe. Sizoqedela ukuqinisekisa ukukhokha maduzane.",
     "transferIncomplete": "Ukudluliselwa kwethokheni akuzange kuqedwe. Uzocelwa futhi ngaphambi kwephosti yakho elandelayo ekhokhelwayo.",
@@ -12399,6 +12534,8 @@
   },
   "dm": {
     "shareGroups": "Amaqembu",
+    "sendMessage": "Thumela umlayezo",
+    "photo": "Isithombe",
     "shareKindChannel": "Isiteshi",
     "shareKindCommunity": "Umphakathi",
     "reportMessage": "Bika umlayezo",
@@ -12730,7 +12867,43 @@
     "reminderLater": "Hhayi manje"
   },
   "copy": {
+    "studio": {
+      "draw": "Dweba",
+      "cancel": "Khansela",
+      "prev": "Isithombe esedlule",
+      "next": "Isithombe esilandelayo",
+      "done": "Kwenziwe",
+      "original": "Okokuqala",
+      "typeHere": "Bhala lapha",
+      "straighten": "Qondisa",
+      "resetDial": "Setha kabusha",
+      "text": "Umbhalo",
+      "stickers": "Izitika",
+      "deleteLayer": "Susa",
+      "undo": "Lungisa",
+      "mention": "Khuluma ngomuntu",
+      "textBg": "Ingemuva",
+      "layerHint": "Hudula amagama nezitikha ukuze uzihambise. Thepha kabili ukuze ushintshe amagama."
+    },
+    "peoplesearch": {
+      "label": "Abantu",
+      "none": "Hakuna watu waliyopatikana"
+    },
     "9db7b5ba03bb": "Kubuyiselwe ku-Izicelo",
+    "d4b1ea5708dd": "Ukubuka Konke",
+    "ce5655253a4c": "Ngena nge-Riftn",
+    "caac88c81c38": "Kakade kuselimini lakho",
+    "4b3c1e0a7d21": "Dlala umlayezo wezwi",
+    "3ac575dcce24": "Landa isithombe",
+    "7a4ebea4b617": "Misa isikhashana {{value1}}",
+    "f2598220db3e": "Dlala {{value1}}",
+    "fea4b5ceffa8": "Ingoma",
+    "4bf9a522a0de": "Umsindo wevidiyo",
+    "5405fb40dded": "Ingoma kuphela",
+    "dce6eb4447ef": "Ingxube",
+    "0f8fed0dc99b": "Ividiyo kuphela",
+    "e51c5f7d0545": "Ukubuyekezwa kwephrofayili kwehlulekile",
+    "5c2e8a1f0b74": "Amaphunga Ezwi",
     "bb2be752e079": "Ayikwazanga ukushintsha isimo",
     "ae6a0ffbe609": "Kumakwe njengokusemugqeni",
     "ad389aa4c08e": "Kungani:",
@@ -14005,7 +14178,6 @@
     "bf206a215a1f": "Kuphila ukuthethwa ukuthethwa",
     "bf38732f4aad": "Ukubuyekeza linkwe kwenziwe kakhulu",
     "bf4009809984": "Ukhothwa kwezinsuku zethu kwenye Hive",
-    "bf754664571e": "Nikwazi ukuthethwa ngena ngo Claude?",
     "bfb11ed80e67": "Ukubhala kakhulu kwenye inthanethi esikhulu",
     "bfc160483cb0": "LOCKED",
     "bfd0987df65b": "Ungena kwenye izinsuku zethu",
@@ -14446,7 +14618,6 @@
     "6883cefe9094": "Alikho Ibheji",
     "b93ceb710a1d": "Kuqhuba $10",
     "40df4f441d1b": " · ×1 ukhawulezwe",
-    "148ca13e91cd": "iHub Logo",
     "2d8f9954cb33": "Khetha Ulimi",
     "7858b9baa709": "Sesha izilimi...",
     "d4719771b47b": "Uyaphila image yaphela.",
@@ -15126,7 +15297,7 @@
     "546ebb8eb993": "Izihlungi",
     "b40b3713b43d": "Vula imenyu",
     "99af6606ff9d": "Imenyu",
-    "8ee0cba52fcd": "dehub home",
+    "8ee0cba52fcd": "Riftn home",
     "d696a35bdd18": "Umprofayili",
     "3c7e8ac23a6f": "Phikisela lo mqiniselo",
     "ebfe8c93e18f": "Ucabanga ukuthi yini eyalihluleka? Inzuzo yomqondo ngomxholo iyasiza kunakho konke.",
@@ -17916,7 +18087,6 @@
     "fb52206f6163": "Uyisithethi lokhu kwenkosikazi/umnumzana",
     "945dd062b7f2": "Faka ikheli le-imeyili lokuxhumana elivumelekile",
     "661d0c646ea6": "Ungaphandlela kwenkosikazi yezithombezo.",
-    "8ea573fa71a8": "https://www.google.com",
     "29d4c91aa6c2": "Sebenzisa iwebhusayithi yokuxhumana ye-http noma ye-https ngaphandle kwemininingwane yokungena ku-akhawunti",
     "26544be97b56": "Sebenzisa igama lenethiwekhi eliqukethe ama-byte angu-1-32 UTF-8",
     "cac45b5a0be3": "Ukubuyekeza ukhulu lwesifunda na kuveza inketha yethu",
@@ -18289,6 +18459,11 @@
     "6e71ae3669b1": "Okukhiphile okulondoloziwe akutholakali"
   },
   "articles": {
+    "format": {
+      "image": "Engeza izithombe",
+      "bold": "Inesibindi",
+      "italic": "I-Italic"
+    },
     "cardLabel": "Tukio · {{count}} min read",
     "readTitle": "Ongeza \"{{title}}\"",
     "read": "Ongeza makala",
@@ -18897,6 +19072,7 @@
   },
   "chatTabs": {
     "addToTab": "Engeza kuthebhu",
+    "saveFailed": "Ayikwazanga ukulondoloza amathebhu akho, zama futhi",
     "newWith": "Ithebhu entsha…",
     "hide": "Fihla ithebhu",
     "edit": "Hlela amathebhu",
@@ -18952,6 +19128,9 @@
     "neverLink": "Ithimba le-Riftn alisoze likuthumelela isixhumanisi ku-DM ukuze ulungise iphrofayela noma isikhwama sakho. Ungavuli izixhumanisi, ungaxhumi isikhwama sakho noma usayine noma yini. Vimba futhi ubike le akhawunti."
   },
   "post": {
+    "media": {
+      "editVideo": "Hlela ividiyo"
+    },
     "destruct": {
       "offBody": "Okuthunyelwe kuhlala kukhona.",
       "onBody": "Okuthunyelwe kuyazisusa ngemuva kuka-{{value1}} kufakiwe."
@@ -18959,6 +19138,8 @@
   },
   "dmPaidLock": {
     "lockOnUsd": "Kukhiyiwe · {{price}}",
+    "sheetPaying": "Ukukhokha",
+    "sheetConfirming": "Kuyaqinisekisa",
     "lockVideo": "Khiya ividiyo",
     "lockPhoto": "Khiya isithombe",
     "lockCustom": "Okunye",
@@ -18976,5 +19157,154 @@
     "notInterestedHint": "Ubona okuthunyelwe okumbalwa kwalaba bantu. Abatshelwa nanini.",
     "notInterestedEmpty": "Akekho okwamanje.",
     "showAgain": "Bonisa futhi"
+  },
+  "liveChat": {
+    "reply": "Phendula"
+  },
+  "chatHold": {
+    "link": "Isixhumanisi",
+    "unpin": "Susa ukuphina",
+    "report": "Bika"
+  },
+  "liveClips": {
+    "button": "Sika lo mzuzu",
+    "failed": "Lesi siqeshana asikwazanga ukwenziwa.",
+    "title": "Isiqeshana",
+    "posted": "Isiqeshana sithunyelwe ku-Shorts",
+    "linkCopied": "Isixhumanisi sikopishiwe",
+    "copyFailed": "Ayikwazanga ukukopisha ihubhulelo",
+    "starting": "Kuqalwa isiqeshana sakho…",
+    "capturing": "Kuthathwa umzuzu wokugcina wokusakaza…",
+    "rendering": "Kusikwa isiqeshana sakho. Lokhu kungathatha imizuzu embalwa…",
+    "length": "Isiqeshana semizuzwana engu-{{seconds}}",
+    "titlePlaceholder": "Nika isiqeshana sakho isihloko",
+    "titleLabel": "Isihloko sesiqeshana",
+    "make": "Yenza isiqeshana",
+    "postToShorts": "Thumela ku-Shorts",
+    "postedBody": "Isiqeshana sakho siku-Shorts. Yabelana ngaso ukuze abantu abaningi bathole ukusakaza.",
+    "copyLink": "Kopisha isixhumanisi",
+    "highlightTitle": "Okugqamile",
+    "post": "Thumela",
+    "review": "Buyekeza",
+    "dismiss": "Susa",
+    "browseShorts": "Phequlula Okufushane"
+  },
+  "spotify": {
+    "seek": "Funa",
+    "pause": "Misa okwesikhashana",
+    "play": "Dlala",
+    "backInPost": "Dlala lapha esikhundleni salokho",
+    "popOut": "Khipha",
+    "openInSpotify": "Vula ku-Spotify",
+    "tapToStart": "Thepha u-play kusidlali se-Spotify",
+    "inCorner": "Kudlala ekhoneni",
+    "playingNow": "Iyadlala manje",
+    "loading": "Ilayisha…",
+    "paused": "Kumisiwe",
+    "preview": "Buka kuqala",
+    "stopAndClose": "Yima bese uyavala"
+  },
+  "msgMenu": {
+    "edited": "kuhlelwe",
+    "today": "Namhlanje"
+  },
+  "fullscreenChat": {
+    "today": "Namhlanje"
+  },
+  "anyCoin": {
+    "copied": "Kukopishiwe",
+    "back": "Emuva",
+    "sendTitle": "Thumela {{symbol}}"
+  },
+  "coinPay": {
+    "title": "Awekho amathokheni anele",
+    "best": "Okuhle kakhulu",
+    "unknownBalance": "Ibhalansi ayatholakali",
+    "confirmInWallet": "Qinisekisa esikhwameni sakho semali..."
+  },
+  "feedFilters": {
+    "count": "Izihlungi ezingu-{{count}} zivuliwe",
+    "show": "Bonisa izihlungi",
+    "collapse": "Fihla izihlungi",
+    "savePreset": "Londoloza njengokusethiwe",
+    "clearAll": "Sula zonke izihlungi",
+    "remove": "Susa i-{{label}}",
+    "presetName": "Igama lokusethiwe",
+    "save": "Londoloza",
+    "clearAllShort": "Sula konke",
+    "updatePreset": "Qamba kabusha okusethiwe",
+    "myPresets": "Okusethiwe kwami",
+    "done": "Kwenziwe",
+    "edit": "Hlela",
+    "deletePreset": "Susa i-{{name}}",
+    "saveCurrent": "+ Londoloza okwamanje",
+    "groupType": "Uhlobo",
+    "groupTag": "Ithegi",
+    "groupDate": "Usuku",
+    "groupSort": "Hlela",
+    "groupAccess": "Ukufinyelela"
+  },
+  "costream": {
+    "cancelRequest": "Khansela isicelo",
+    "you": "Wena",
+    "muteMe": "Muta i-microphone",
+    "unmuteMe": "Vula i-microphone",
+    "cameraOff": "Vala ikamera",
+    "cameraOn": "Vula ikamera",
+    "leaveScreen": "Phuma",
+    "cancel": "Khansela",
+    "battleMinutes": "{{count}} imiz",
+    "linkCopied": "Ilinki yesimemo ikopishiwe",
+    "join": "Joyina",
+    "decline": "Yenqaba",
+    "title": "Izivakashi",
+    "copyLink": "Kopisha ilinki yesimemo",
+    "invite": "Menyeza",
+    "unmute": "Susa ukuthulisa",
+    "mute": "Thulisa",
+    "remove": "Susa",
+    "notNow": "Hhayi manje",
+    "home": "Iya ku-Riftn",
+    "liveNow": "Phila manje",
+    "signInToJoin": "Xhumana ukuze ujoyine"
+  },
+  "search": {
+    "close": "Vala ukusesha",
+    "open": "Sesha"
+  },
+  "articleTile": {
+    "title": "Amathayela ama-athikili",
+    "cover": "Ikhava",
+    "dropcap": "Uhlamvu olukhulu lokuqala",
+    "saveFailed": "Ayikwazanga ukulondoloza. Zama futhi."
+  },
+  "profileImage": {
+    "coverSaved": "Isibhengezo sibuyekeziwe",
+    "avatar": "Isithombe Sephrofayela",
+    "cover": "Ibhanela",
+    "copied": "Isithombe sikopishiwe",
+    "copyFailed": "Kuhlulekile ukukopisha leso sithombe",
+    "change": "Shintsha",
+    "paste": "Nameka",
+    "copy": "Kopisha",
+    "delete": "Susa"
+  },
+  "wideVideo": {
+    "translatedFrom": "Kuhunyushwe kusuka ku- {{lang}}",
+    "translate": "Humusha",
+    "comments": "Amazwana",
+    "noComments": "Awekho amazwana okwamanje"
+  },
+  "lyricSongs": {
+    "label": "Amazwi engoma"
+  },
+  "liveTiming": {
+    "startNow": "Qala manje"
+  },
+  "linkTv": {
+    "openApp": "Vula i-Riftn",
+    "title": "Ngena ku-TV",
+    "signIn": "Ngena ngemvume ku-akhawunti",
+    "doneTitle": "I-TV yakho ingene ngemvume"
   }
 }
