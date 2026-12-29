@@ -51,9 +51,9 @@ const tall: View = {
 };
 
 export const powerUp = {
-  cabinet: (row: number, right: boolean) => [500, 1170, 1420, 1610, 1760][row] + (right ? [355, 130, 100, 80, 65][row] : 0),
-  strand: (row: number, fraction: number) => 1260 + row * 216 + (1 - Math.abs(2 * fraction - 1)) * 235,
-  clock: 2200, windows: 2330, door: 2450, reflection: 2530, end: 2800,
+  cabinet: (row: number, right: boolean) => [500, 960, 1160, 1320, 1450][row] + (right ? [245, 105, 85, 70, 60][row] : 0),
+  strand: (row: number, fraction: number) => 1620 + row * 144 + (1 - Math.abs(2 * fraction - 1)) * 110,
+  clock: 2230, windows: 2330, door: 2450, reflection: 2530, end: 2800,
 };
 
 export function remainingLightTime() {
@@ -122,16 +122,26 @@ export function lightStreet(box: HTMLElement, app = false): void {
     image();
   } else {
     image('opacity:.085;filter:grayscale(1) contrast(1.3)');
-    const silver = layer(street, fill + `background:radial-gradient(ellipse 4% 32% at 50% ${paving / height * 100}%,#a7cfff6b,transparent),repeating-linear-gradient(178deg,#b9dbff24 0 1px,transparent 1px 5px);mask-image:radial-gradient(ellipse 9% 47% at 50% 84%,black,transparent);-webkit-mask-image:radial-gradient(ellipse 9% 47% at 50% 84%,black,transparent)`);
-    play(silver, [{ opacity: 1 }, { opacity: 0 }], powerUp.reflection, 260);
-    play(silver, [{ transform: 'translateY(-.22%)' }, { transform: 'translateY(.22%)' }], 0, 1600, { direction: 'alternate', iterations: 2 });
+    // Moonlight picks up the paving's real highlights, with a soft edge where the neon reaches it.
+    const pool = `radial-gradient(ellipse ${portrait ? 14 : 9}% 44% at 50% ${paving / height * 100 + 24}%,black 12%,transparent 75%)`;
+    const silver = image(`filter:grayscale(1) contrast(1.3) sepia(.34) hue-rotate(175deg);mask-image:${pool};-webkit-mask-image:${pool}`);
+    play(silver, [{ opacity: .58 }, { opacity: 0 }], powerUp.reflection, 260);
     for (const sign of [-1, 1]) {
       const side = (points: Outline) => polygon(points.map(([x, y]) => [sign * x, y]));
       machines.forEach((shape, row) => {
         const on = powerUp.cabinet(row, sign > 0);
         const part = cabinet(shape, sign);
         part.dataset.cabinet = String(row * 2 + (sign > 0 ? 1 : 0));
-        play(part, row ? fade : [{ opacity: 0 }, { opacity: .16, offset: .35 }, { opacity: 1 }], on, row ? 165 : 315);
+        // The cutout follows hard cabinet edges above the ground. Below them, fade each side towards the centre.
+        const near = Math.min(...shape.map(([x]) => x)), far = Math.max(...shape.map(([x]) => x));
+        const top = Math.min(...shape.map(([, y]) => y));
+        const floor = 100 * (paving - top) / (height - top);
+        const across = (distance: number) => 100 * (distance - near) / (far - near);
+        const mask = `linear-gradient(black ${floor - 1}%, transparent ${floor + 4}%),
+          linear-gradient(to ${sign > 0 ? 'right' : 'left'}, transparent ${across(portrait ? 31 : 70)}%, black ${across(portrait ? 106 : 240)}%)`;
+        part.style.maskImage = mask;
+        part.style.webkitMaskImage = mask;
+        play(part, row ? fade : [{ opacity: 0 }, { opacity: .16, offset: .35 }, { opacity: 1 }], on, row ? 110 : 250);
         if (row) return;
         // A thin CRT line opens into the nearest two pictures.
         const panel = layer(street, fill + `clip-path:${side(screen)}`);
@@ -168,7 +178,7 @@ export function lightStreet(box: HTMLElement, app = false): void {
       }
       const bulb = layer(strand, at + `height:${(portrait ? 4.2 : 6) / (1 + row * .54)}%;aspect-ratio:1;translate:-50% -45%;background:radial-gradient(closest-side,#fff9dc 12%,#ffc473b8 21%,#ffa55040 43%,transparent)`);
       bulb.dataset.bulb = String(i);
-      if (!calm && since < powerUp.end) play(bulb, fade, powerUp.strand(row, f), 90);
+      if (!calm && since < powerUp.end) play(bulb, fade, powerUp.strand(row, f), 65);
     }
   });
 }
