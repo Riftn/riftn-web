@@ -975,8 +975,8 @@ const MessageBubble = memo(walledRow(function MessageBubble({
   // Entity shares translate their caption (link stripped) — feeding the raw URL to the
   // translator garbles it and previously the translate control was hidden entirely.
   const shareCaption = useMemo(
-    () => (sharedLink ? stripDehubLinkMatches(message.content || '', [sharedLink]) : ''),
-    [sharedLink, message.content],
+    () => (sharedLink ? stripDehubLinkMatches(bodyContent, [sharedLink]) : ''),
+    [sharedLink, bodyContent],
   );
   const textContent = momentReply?.text ?? (isPostShare ? shareCaption : (bodyContent || ''));
   // Back to the original twice: this person's lines stay as they wrote them.
@@ -1019,6 +1019,9 @@ const MessageBubble = memo(walledRow(function MessageBubble({
   const translatedText = transTo.isTranslated
     ? transTo.translatedText
     : sentPair ? (isOwnMessage ? message.content : sentPair.content) : ownLine ? ownTranslatedText : autoTranslatedText;
+  const shownShareCaption = sharedLink && shareCaption && isTranslated
+    ? stripDehubLinkMatches(translatedText, [sharedLink]) || shareCaption
+    : shareCaption;
   const isTranslating = transTo.isLoading || (ownLine ? ownTranslating : autoTranslating);
   const handleTranslate = useCallback(
     () => (sentPair ? setPairFlipped(true) : ownLine ? void ownTranslate() : autoTranslate()),
@@ -1519,26 +1522,26 @@ const MessageBubble = memo(walledRow(function MessageBubble({
                   <MomentReplyPreview id={momentReply.id} mention={'mention' in momentReply} />
                   {textContent && <p dir="auto" className="whitespace-pre-wrap break-words text-sm">{renderChatTextWithLinks(isTranslated ? translatedText : textContent)}</p>}
                 </div>
-              ) : isPostShare && sharedLink!.kind !== 'post' ? (
+              ) : sharedLink && sharedLink.kind !== 'post' ? (
                 <div className="flex w-[288px] max-w-full flex-col text-left">
-                  <div className="[&>*]:!mt-0 [&>*]:!rounded-lg [&>*]:!shadow-none">
-                    <DehubLinkEmbed link={sharedLink!} compact />
-                  </div>
-                  {shareCaption ? (
+                  {shownShareCaption ? (
                     <p dir="auto" className="text-sm break-words whitespace-pre-wrap px-3 pt-2 pb-1.5">
-                      {renderChatTextWithLinks(isTranslated ? translatedText : shareCaption)}
+                      {renderChatTextWithLinks(shownShareCaption)}
                     </p>
                   ) : null}
+                  <div className="[&>*]:!mt-0 [&>*]:!rounded-lg [&>*]:!shadow-none">
+                    <DehubLinkEmbed link={sharedLink} compact />
+                  </div>
                 </div>
-              ) : isPostShare ? (
+              ) : sharedLink ? (
                 <div className={`flex flex-col gap-1.5 ${isOwnMessage ? 'items-end' : 'items-start'}`}>
-                  {shareCaption ? (
+                  {shownShareCaption ? (
                     <p dir="auto" className={`text-sm break-words whitespace-pre-wrap text-left rounded-xl px-4 py-2 ${
                       isOwnMessage
                         ? 'bg-white/[0.11] text-white'
                         : 'border border-white/[0.16] text-zinc-100'
                     }`}>
-                      {renderChatTextWithLinks(isTranslated ? translatedText : shareCaption)}
+                      {renderChatTextWithLinks(shownShareCaption)}
                     </p>
                   ) : null}
                   {/* The bubble is inline-block, so it has no definite width for
@@ -1546,7 +1549,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
                       collapse to their content. Give them the same 280px the
                       post card already pins itself to. */}
                   <div className="w-[280px] max-w-full text-left">
-                    <DehubLinkEmbed link={sharedLink!} compact />
+                    <DehubLinkEmbed link={sharedLink} compact />
                   </div>
                 </div>
               ) : (
