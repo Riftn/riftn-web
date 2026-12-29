@@ -58,6 +58,47 @@ function spray() {
   return canvas;
 }
 
+/** Paint the small branches together once. From the path each crown needs
+ * only three intersecting slices, even when the trees fill the view. */
+export function canopy(keep: Keep, lamp = false) {
+  const image = document.createElement('canvas'), ctx = image.getContext('2d')!;
+  image.width = 512; image.height = 384;
+  const leaf = spray(), next = roll(905);
+  for (let i = 0; i < 180; i++) {
+    const angle = next() * Math.PI * 2, radius = Math.sqrt(next());
+    const x = 256 + Math.cos(angle) * radius * 189, y = 207 + Math.sin(angle) * radius * 112 - 33 * Math.cos((x - 256) / 108);
+    const size = 84 + 81 * next();
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(angle);
+    ctx.drawImage(leaf, -size / 2, -size / 2, size, size);
+    ctx.restore();
+  }
+  const shade = ctx.createLinearGradient(0, 0, 0, image.height);
+  shade.addColorStop(0, lamp ? '#568135' : '#2c5226');
+  shade.addColorStop(.58, lamp ? '#3d641b' : '#122b13');
+  shade.addColorStop(1, lamp ? '#d48922' : '#060e0e');
+  const cut = document.createElement('canvas');
+  cut.width = image.width; cut.height = image.height;
+  cut.getContext('2d')!.drawImage(image, 0, 0);
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.fillStyle = shade; ctx.fillRect(0, 0, image.width, image.height);
+  ctx.globalCompositeOperation = 'destination-in';
+  ctx.drawImage(cut, 0, 0);
+  const at: number[] = [], uv: number[] = [];
+  for (const turn of [0, Math.PI / 3, -Math.PI / 3]) {
+    for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) {
+      at.push(2.48 * x * Math.cos(turn), .54 + y * 1.62, 1.45 * x * Math.sin(turn));
+      uv.push((x + 1) / 2, (y + 1) / 2);
+    }
+  }
+  const shape = keep(new THREE.BufferGeometry());
+  shape.setAttribute('position', new THREE.Float32BufferAttribute(at, 3));
+  shape.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  const map = keep(new THREE.CanvasTexture(image));
+  map.colorSpace = THREE.SRGBColorSpace;
+  return { shape, look: keep(new THREE.MeshBasicMaterial({ map, side: THREE.DoubleSide, alphaTest: .42 })) };
+}
+
 /** A dense shrub: sprays of leaves all over a few round heads, lit from the lamps below and dark above. */
 export function foliage(keep: Keep, count: number, lamp: boolean, layers = [0.62, 0.84, 1]) {
   const at: number[] = [], uv: number[] = [], tone: number[] = [], next = roll(4211);
@@ -122,7 +163,7 @@ function post(keep: Keep, small: boolean) {
 }
 
 /** `spots`: the middle of each planter's foot, turned the way its front looks, and whether a lamp post stands in it. */
-export function planters(keep: Keep, spots: { matrix: THREE.Matrix4; flip: boolean; post?: boolean }[], small: boolean) {
+export function planters(keep: Keep, spots: { matrix: THREE.Matrix4; flip: boolean; post?: boolean }[], small: boolean, lightMode = false) {
   const group = new THREE.Group(), { width, height, depth } = PLANTER, lampAt = 560;
   const map = (from: HTMLCanvasElement) => { const made = keep(new THREE.CanvasTexture(from)); made.colorSpace = THREE.SRGBColorSpace; made.anisotropy = 8; return made; };
   const look = (texture: THREE.Texture, color: number) => keep(new THREE.MeshBasicMaterial({ map: texture, color, side: THREE.DoubleSide }));
@@ -131,7 +172,7 @@ export function planters(keep: Keep, spots: { matrix: THREE.Matrix4; flip: boole
   const body = keep(new THREE.BoxGeometry(width, height, depth).translate(0, height / 2, 0));
   const lid = keep(new THREE.BoxGeometry(width + 0.24, 0.2, depth + 0.24).translate(0, height + 0.1, 0));
   const cap = keep(new THREE.MeshBasicMaterial({ color: 0x74686a, side: THREE.DoubleSide })), brow = keep(new THREE.MeshBasicMaterial({ color: 0x4d464c, side: THREE.DoubleSide }));
-  const leaves = foliage(keep, small ? 420 : 700, true);
+  const leaves = lightMode ? canopy(keep, true) : foliage(keep, small ? 420 : 700, true);
   const warm = keep(new THREE.MeshBasicMaterial({ map: map(glow('#ffd58a', 'rgba(255,140,40,.4)')), transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
   const make = (shape: THREE.BufferGeometry, material: THREE.Material | THREE.Material[], count = spots.length) => { const mesh = new THREE.InstancedMesh(shape, material, count); keep(mesh); mesh.raycast = () => undefined; group.add(mesh); return mesh; };
   const parts = [make(body, faces), make(lid, [brow, brow, cap, brow, brow, brow])];

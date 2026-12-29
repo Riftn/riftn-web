@@ -17,7 +17,7 @@ export const NOISE = /* glsl */`
 export function heavens(renderer: THREE.WebGLRenderer, keep: Keep, small: boolean, entrance: THREE.Matrix4, time: { value: number }, lightMode = false) {
   // Only the distant colour behind the stars needs this texture. The entrance
   // sky, moon, drifting clouds and individual stars retain their full detail.
-  const wide = lightMode ? 512 : small || window.innerWidth * window.devicePixelRatio <= 1440 ? 2048 : 4096;
+  const wide = lightMode ? 512 : small ? 1024 : 2048;
   const target = keep(new THREE.WebGLRenderTarget(wide, wide / 4, { depthBuffer: false, wrapS: THREE.RepeatWrapping }));
   const paint = new THREE.ShaderMaterial({
     depthTest: false, depthWrite: false,

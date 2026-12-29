@@ -74,7 +74,7 @@ export function lightStreet(box: HTMLElement, app = false): void {
   const portrait = window.matchMedia('(max-aspect-ratio: 17/20)').matches;
   const start = win.__streetLights ??= performance.now();
   box.style.background = NIGHT;
-  const { view, stage } = layout(box, portrait);
+  const { view, stage, machines, polygon } = layout(box, portrait);
   const { night, clouds } = moonlight(portrait);
   for (const image of [night, clouds]) {
     const canvas = document.createElement('canvas');
@@ -90,10 +90,23 @@ export function lightStreet(box: HTMLElement, app = false): void {
   }
   if (app) requestAnimationFrame(() => { if (box.isConnected) win.ReactNativeWebView?.postMessage('arcade:lights'); });
   if (!still) return;
-  stage.style.background = '#030918';
+  // The games change order. Only the clock tower and the wet centre of the
+  // street can come from the still, never yesterday's screens or marquees.
+  stage.style.background = 'radial-gradient(ellipse at 50% 30%, #10172a, #030918 60%)';
+  for (const side of [-1, 1]) {
+    machines.forEach((shape, row) => {
+      const points: Outline = shape.map(([x, y]) => [side * x, y]);
+      const shade = layer(stage, fill);
+      shade.style.clipPath = polygon(points);
+      shade.style.background = `linear-gradient(${side > 0 ? 105 : 255}deg, #172038, #070c1b ${54 + row}%, #020513 92%)`;
+    });
+  }
   const dim = new Image();
   dim.alt = '';
   dim.style.cssText = fill + 'max-width:none;opacity:.075;filter:grayscale(1)';
+  const span = portrait ? 3.8 : 3.2;
+  dim.style.maskImage = dim.style.webkitMaskImage =
+    `linear-gradient(90deg, transparent ${50 - span}%, black 49%, black 51%, transparent ${50 + span}%)`;
   dim.src = still.src;
   stage.append(dim);
 }
