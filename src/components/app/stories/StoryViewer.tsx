@@ -53,7 +53,7 @@ import { useRefreshStoryShelf } from '@/hooks/use-story-shelf';
 import { ageDays, ageLabel, localAge, nameOf, startIndex } from './story-utils';
 import { rowFace, StoryLoading } from './StoryLoading';
 import { sendStoryReply } from './story-reply';
-import { muteUser } from '@/lib/api/dehub/mutes';
+import { HidePersonPanel } from '@/components/app/hide/HidePersonPanel';
 import { unfollowUser } from '@/lib/api/dehub/social';
 import { StoryComments } from './StoryComments';
 import { MomentCaption } from './MomentCaption';
@@ -175,7 +175,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
   const [typing, setTyping] = useState(false);
   // What the reader is doing with an activity's own controls at the foot.
   const [focus, setFocus] = useState<ActivityFocus>(null);
-  const [sheet, setSheet] = useState<null | 'viewers' | 'comments' | 'more' | 'report' | 'delete' | 'share' | 'share-dm' | 'translate' | 'tip' | 'year'>(openComments ? 'comments' : null);
+  const [sheet, setSheet] = useState<null | 'viewers' | 'comments' | 'more' | 'report' | 'delete' | 'share' | 'share-dm' | 'translate' | 'tip' | 'year' | 'hide'>(openComments ? 'comments' : null);
   const { language } = useUserLanguage();
   const [translation, setTranslation] = useState<{ id: string; loading: boolean; error: string | null; result: MomentTranslation | null } | null>(null);
   // The same sound switch as feed and post videos: a viewer who turned video
@@ -765,19 +765,14 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
     send();
   };
 
-  // Mute hides this person's Moments and posts (the shelf already leaves out
-  // muted accounts); they are never told. Moves on to the next person.
   const { blockAuthor } = useBlockAuthor();
-  const muteAuthor = (address: string) => {
-    setSheet(null);
-    void muteUser(address)
-      .then(result => {
-        if (!result?.status) throw new Error('mute failed');
-        changedRef.current = true;
-        toast.success(t('stories.mutedToast', { defaultValue: "Muted. You won't see their Stories or posts." }));
-        goAuthor(1);
-      })
-      .catch(() => toast.error(t('common.tryAgain', { defaultValue: 'Try again' })));
+  // The Hide sheet hid their stories or posts: closing it moves on to the next person.
+  const hidAuthorRef = useRef(false);
+  const closeSheet = () => {
+    dismissSheet();
+    if (!hidAuthorRef.current) return;
+    hidAuthorRef.current = false;
+    goAuthor(1);
   };
 
   const unfollowAuthor = (address: string) => {
@@ -1326,7 +1321,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             creatorAddress={a.address} creatorName={nameOf(a)} gemSpot={gemId} aboveMoment />
         )}
         {sheet && sheet !== 'share-dm' && sheet !== 'translate' && sheet !== 'tip' && (
-          <div data-sv-sheet-backdrop data-inline-comments={sheet === 'comments' || undefined} onClick={dismissSheet}>
+          <div data-sv-sheet-backdrop data-inline-comments={sheet === 'comments' || undefined} onClick={closeSheet}>
             <div ref={sheetRef} data-sv-sheet onClick={e => e.stopPropagation()}>
               {sheet === 'viewers' && own && <ViewersList item={item} audience={audience} viewsLabel={viewsLabel} onOpen={openProfile} onClose={dismissSheet} />}
               {sheet === 'comments' && (
@@ -1357,7 +1352,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                   <SheetButton onClick={() => hideCurrent(item.activity!.hideIds)}><EyeOff className="w-[18px] h-[18px]" />{hideLabel(item.activity.kind, t, item.activity.show)}</SheetButton>
                   <SheetButton onClick={() => { setActivityBarHidden(true); close(); }}><EyeOff className="w-[18px] h-[18px]" />{t('stories.activity.hideBar', { defaultValue: 'Hide activity bar' })}</SheetButton>
                   {!own && !entry.own && !house && <SheetButton onClick={() => openProfile(a.address)}><UserRound className="size-[18px]" />{t('stories.viewProfile', { defaultValue: 'View profile' })}</SheetButton>}
-                  {!own && !entry.own && !house && isAuthenticated && <SheetButton onClick={() => muteAuthor(a.address)}><VolumeX className="size-[18px]" />{t('stories.play.muteCreator', { defaultValue: 'Mute creator' })}</SheetButton>}
+                  {!own && !entry.own && !house && isAuthenticated && <SheetButton onClick={() => setSheet('hide')}><VolumeX className="size-[18px]" />{t('hidePerson.menu', 'Hide or mute')}</SheetButton>}
                   {!own && !entry.own && !house && isAuthenticated && <SheetButton danger onClick={() => { setSheet(null); void blockAuthor(a.address, nameOf(a), () => hideCurrent(item.activity!.hideIds)); }}><Ban className="size-[18px]" />{t('stories.play.blockCreator', { defaultValue: 'Block creator' })}</SheetButton>}
                 </div>
               )}
@@ -1384,7 +1379,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                         <SheetButton onClick={() => unfollowAuthor(a.address)}><UserMinus className="size-[18px]" />{t('stories.unfollow', { defaultValue: 'Unfollow' })}</SheetButton>
                       )}
                       {isAuthenticated && (
-                        <SheetButton onClick={() => muteAuthor(a.address)}><VolumeX className="size-[18px]" />{t('stories.mute', { defaultValue: 'Mute' })}</SheetButton>
+                        <SheetButton onClick={() => setSheet('hide')}><VolumeX className="size-[18px]" />{t('hidePerson.menu', 'Hide or mute')}</SheetButton>
                       )}
                       <SheetButton danger onClick={() => setSheet('report')}><Flag className="size-[18px]" />{t('stories.report', { defaultValue: 'Report' })}</SheetButton>
                       {isAuthenticated && isContentModerator(walletAddress) && (
@@ -1394,6 +1389,10 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                   )}
                 </div>
               )}
+              {sheet === 'hide' && <HidePersonPanel address={a.address} name={nameOf(a)} onChange={change => {
+                changedRef.current = true;
+                if (change.theirStories !== undefined) hidAuthorRef.current = !change.theirStories;
+              }} />}
               {sheet === 'report' && (
                 <div className="flex flex-col">
                   <p className="text-[15px] font-semibold mb-2">{t('stories.whyReport', { defaultValue: "What's wrong with this story?" })}</p>

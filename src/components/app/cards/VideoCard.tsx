@@ -201,7 +201,7 @@ import { DuetCredit } from './DuetCredit';
 import { ReactionOfChip, ReactionsLink } from '../remix/LazyReactionChips';
 import { StitchAttribution } from './StitchAttribution';
 import { useBlockAuthor } from '@/hooks/use-block-author';
-import { useMuteAuthor } from '@/hooks/use-mute-author';
+import { openHidePerson } from '@/lib/hide-person';
 import { useBlankPoster, BLANK_PROBE_WIDTH } from '@/hooks/use-blank-poster';
 import { useMediaAspect, getMeasuredMediaAspect, knownLiveAspect, rememberPosterAspect, rememberVideoAspect, isWideVideoPost, fitReplayPoster, DEFAULT_ASPECT, THIN_MIN_RATIO } from '@/hooks/use-media-aspect';
 import { afterFeedRests, isFeedScrolling } from '@/lib/feed-scroll-activity';
@@ -905,7 +905,6 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
   );
   useOwnPostForAcronyms(video.id, isOwnPost, video.title ?? '', video.description ?? '');
   const { blockAuthor } = useBlockAuthor();
-  const { muteAuthor } = useMuteAuthor();
   const handleBlockCreator = useCallback(() => {
     if (!walletAddress) { openLoginModal(); return; }
     if (!video.creatorId) return;
@@ -916,8 +915,8 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
     if (!walletAddress) { openLoginModal(); return; }
     if (!video.creatorId) return;
     setShowOptionsDrawer(false);
-    muteAuthor(video.creatorId, video.channel || undefined);
-  }, [walletAddress, openLoginModal, video.creatorId, video.channel, muteAuthor]);
+    openHidePerson({ address: video.creatorId, name: video.channel });
+  }, [walletAddress, openLoginModal, video.creatorId, video.channel]);
   const momentEligible = !!video.videoUrl && !video.isAudio && canShareToMoment(video);
   const videoTokenId = parseInt(video.id, 10) || undefined;
   const isPhone = useIsMobile();
@@ -4234,7 +4233,7 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
             )}
             {!isOwnPost && (
               <button onClick={handleMuteCreator} className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left">
-                <VolumeX className="w-5 h-5" /> {t('postOptions.muteCreator')}
+                <VolumeX className="w-5 h-5" /> {t('hidePerson.menu', 'Hide or mute')}
               </button>
             )}
             {!isOwnPost && (

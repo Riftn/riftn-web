@@ -8,7 +8,7 @@ import Mute from '@/components/ui/cut-icons/mute';
 import Mic from '@/components/ui/cut-icons/mic';
 import { useAuth } from '@/contexts/AuthContext';
 import { useBlockAuthor } from '@/hooks/use-block-author';
-import { useMuteAuthor } from '@/hooks/use-mute-author';
+import { openHidePerson } from '@/lib/hide-person';
 import { setActivityBarHidden, setActivityItemsHidden, setActivityTagsHidden, setActivityView, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
 
 export type ActivityTarget = {
@@ -38,7 +38,6 @@ export function ActivityShelfMenu({ request, onClose, bar = 'activity', compact 
   const restoring = bar === 'status' && statusesHidden;
   const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
   const { blockAuthor } = useBlockAuthor();
-  const { muteAuthor } = useMuteAuthor();
   const target = request?.target;
   const creator = target?.creator;
   const actions: MessageMenuAction[] = [{
@@ -93,16 +92,13 @@ export function ActivityShelfMenu({ request, onClose, bar = 'activity', compact 
   }
 
   if (creator?.address && creator.address.toLowerCase() !== walletAddress?.toLowerCase()) {
-    const moderate = (action: typeof muteAuthor) => {
-      if (!isAuthenticated) { openLoginModal(); return; }
-      void action(creator.address, creator.name ?? undefined, onModerated);
-    };
+    const signedIn = (run: () => void) => () => { if (isAuthenticated) run(); else openLoginModal(); };
     actions.push({
-      key: 'mute', label: t('postOptions.muteCreator', 'Mute account'), icon: <Mute />,
-      divided: true, onSelect: () => moderate(muteAuthor),
+      key: 'mute', label: t('hidePerson.menu', 'Hide or mute'), icon: <Mute />,
+      divided: true, onSelect: signedIn(() => openHidePerson({ address: creator.address, name: creator.name, onChange: change => { if (change.theirStories === false || change.theirPosts === false) onModerated?.(); } })),
     }, {
       key: 'block', label: t('postOptions.blockCreator', 'Block creator'), icon: <Blocked />,
-      destructive: true, onSelect: () => moderate(blockAuthor),
+      destructive: true, onSelect: signedIn(() => { void blockAuthor(creator.address, creator.name ?? undefined, onModerated); }),
     });
   }
 

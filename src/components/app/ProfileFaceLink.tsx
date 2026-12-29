@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { isAssistantHandle, profilePath } from '@/lib/profile-path';
+import { personPath } from '@/lib/profile-path';
 
 interface FacePerson {
   address?: string | null;
@@ -19,12 +19,8 @@ export function ProfileFaceLink({ person, name, className = '', children }: {
   className?: string;
   children: ReactNode;
 }) {
-  const username = person?.username?.trim().replace(/^@+/, '');
-  const address = person?.address?.trim();
-  if (!username && !address) return <>{children}</>;
-  const to = username
-    ? profilePath(username)
-    : isAssistantHandle(address) ? profilePath(address) : `/app/profile?id=${address}`;
+  const to = personPath(person);
+  if (!to) return <>{children}</>;
   return (
     <Link to={to} aria-label={name} className={`shrink-0 rounded-avatar ${className}`}>
       {children}

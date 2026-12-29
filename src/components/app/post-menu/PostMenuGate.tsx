@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { usePostMenuState, useWhySeeingState } from '@/lib/post-menu';
+import { useHidePersonState } from '@/lib/hide-person';
 import { usePostShotRequest } from '@/lib/post-shot';
 import { useItemMenuState, watchItemMenus } from '@/lib/item-menu';
 import { BUBBLE_PICKER_EVENT } from '@/lib/chat-bubble-color';
@@ -7,6 +8,7 @@ import { BUBBLE_PICKER_EVENT } from '@/lib/chat-bubble-color';
 const PostMenuHost = lazy(() => import('./PostMenuHost'));
 const ChatBubbleColorHost = lazy(() => import('@/components/app/chat/ChatBubbleColorHost'));
 const ItemMenuHost = lazy(() => import('./ItemMenuHost'));
+const HidePersonSheet = lazy(() => import('@/components/app/hide/HidePersonSheet'));
 const WhySeeingHost = lazy(() => import('./WhySeeingSheet'));
 const PostShotSheet = lazy(() => import('@/components/app/post-shot/PostShotSheet'));
 
@@ -21,6 +23,8 @@ export function PostMenuGate() {
   const [itemLoaded, setItemLoaded] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [whyLoaded, setWhyLoaded] = useState(false);
+  const hide = useHidePersonState();
+  const [hideLoaded, setHideLoaded] = useState(false);
   const shot = usePostShotRequest();
   const [shotLoaded, setShotLoaded] = useState(false);
   // The colour picker a message menu opens; the host takes over from its first call on.
@@ -34,6 +38,7 @@ export function PostMenuGate() {
   useEffect(() => { if (item) setItemLoaded(true); }, [item]);
   useEffect(() => { if (open) setLoaded(true); }, [open]);
   useEffect(() => { if (why) setWhyLoaded(true); }, [why]);
+  useEffect(() => { if (hide) setHideLoaded(true); }, [hide]);
   useEffect(() => { if (shot) setShotLoaded(true); }, [shot]);
   return (
     <>
@@ -55,6 +60,11 @@ export function PostMenuGate() {
       {(whyLoaded || why) && (
         <Suspense fallback={null}>
           <WhySeeingHost />
+        </Suspense>
+      )}
+      {(hideLoaded || hide) && (
+        <Suspense fallback={null}>
+          <HidePersonSheet />
         </Suspense>
       )}
       {(shotLoaded || shot) && (

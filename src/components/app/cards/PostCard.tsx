@@ -95,7 +95,7 @@ import { LazyPostFile } from '@/components/app/post-file/LazyPostFile';
 import { PostUtilityMenuItems } from './PostUtilityMenuItems';
 import { openWhySeeing, usePostMenuContext, type PostMenuTarget } from '@/lib/post-menu';
 import { useBlockAuthor } from '@/hooks/use-block-author';
-import { useMuteAuthor } from '@/hooks/use-mute-author';
+import { openHidePerson } from '@/lib/hide-person';
 import { useTapGestures } from '@/hooks/use-tap-gestures';
 import { TapReactionBurst } from '@/components/app/cards/TapReactionBurst';
 import { isHoldGated, isSubscriberGated, cheapestSubscriberQuote } from '@/lib/content-gate';
@@ -220,7 +220,6 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
   // from the header, and the options menu closes on click rather than
   // disabling itself.
   const { blockAuthor } = useBlockAuthor();
-  const { muteAuthor } = useMuteAuthor();
 
   const handleBlockAuthor = useCallback(() => {
     if (!walletAddress) { openLoginModal(); return; }
@@ -231,8 +230,8 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
   const handleMuteAuthor = useCallback(() => {
     if (!walletAddress) { openLoginModal(); return; }
     if (!post.author.id) return;
-    muteAuthor(post.author.id, post.author.name || post.author.handle || undefined);
-  }, [walletAddress, openLoginModal, post.author.id, post.author.name, post.author.handle, muteAuthor]);
+    openHidePerson({ address: post.author.id, name: post.author.name || post.author.handle });
+  }, [walletAddress, openLoginModal, post.author.id, post.author.name, post.author.handle]);
 
   const isOwnPost = !!post.isOwner || !!(
     walletAddress && post.author.id?.toLowerCase() === walletAddress.toLowerCase()
@@ -640,7 +639,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                   onClick={() => { setShowOptionsDrawer(false); handleMuteAuthor(); }}
                   className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
                 >
-                  <VolumeX className="w-5 h-5" /> {t('postOptions.muteCreator')}
+                  <VolumeX className="w-5 h-5" /> {t('hidePerson.menu', 'Hide or mute')}
                 </button>
               )}
               {!isOwnPost && (
