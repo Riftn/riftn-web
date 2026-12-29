@@ -5,15 +5,22 @@ export interface Marquee {
 }
 
 export const panelWidth = 2048, panelHeight = 464;
-const top = 150, rowHeight = 80, edge = 86;
+const top = 150, rowsHeight = 240, edge = 86;
+const capacity = 6;
 const amber = '#ffaa34', cream = '#fff0d6';
 type Pen = CanvasRenderingContext2D;
 
+function layout(sign: Marquee) {
+  const perColumn = Math.max(1, Math.ceil(Math.min(sign.rows.length, capacity) / 2));
+  return { perColumn, rowHeight: rowsHeight / perColumn };
+}
+
 export function pickedScore(sign: Marquee, u: number, v: number) {
   const x = u * panelWidth, y = (1 - v) * panelHeight;
-  if (x < edge || x > panelWidth - edge || y < top || y >= top + 3 * rowHeight) return '';
+  if (x < edge || x > panelWidth - edge || y < top || y >= top + rowsHeight) return '';
+  const { perColumn, rowHeight } = layout(sign);
   const column = x < panelWidth / 2 ? 0 : 1;
-  return sign.rows[3 * column + Math.floor((y - top) / rowHeight)]?.id ?? '';
+  return sign.rows[perColumn * column + Math.floor((y - top) / rowHeight)]?.id ?? '';
 }
 
 function tube(p: Pen, x: number, y: number, w: number, h: number) {
@@ -27,7 +34,7 @@ function tube(p: Pen, x: number, y: number, w: number, h: number) {
   p.restore();
 }
 
-function casing(p: Pen) {
+function casing(p: Pen, rowHeight: number) {
   const outline = new Path2D('M92 88 H309 L385 12 H1663 L1739 88 H1956 L2040 160 V376 L1960 456 H88 L8 376 V160 Z');
   const steel = p.createLinearGradient(0, 0, 0, panelHeight);
   ['#ffd4ae','#50515f','#181827','#8b6246','#292333','#100e15','#be8551'].forEach((colour, i) => steel.addColorStop(i / 6, colour));
@@ -38,11 +45,11 @@ function casing(p: Pen) {
     p.strokeStyle = ink; p.lineWidth = width; p.stroke(outline);
   }
   p.fillStyle = '#08070b';
-  p.fillRect(76, top, panelWidth - 152, rowHeight * 3);
+  p.fillRect(76, top, panelWidth - 152, rowsHeight);
   p.fillStyle = '#b688652a';
-  for (let y = top; y <= top + 3 * rowHeight; y += rowHeight) p.fillRect(76, y, panelWidth - 152, 2);
+  for (let y = top; y <= top + rowsHeight; y += rowHeight) p.fillRect(76, y, panelWidth - 152, 2);
   p.fillStyle = '#ce9866';
-  p.fillRect(1023, top + 5, 2, rowHeight * 3 - 10);
+  p.fillRect(1023, top + 5, 2, rowsHeight - 10);
   tube(p, 96, 423, 1856, 6);
   for (const right of [false, true]) {
     p.save();
@@ -106,8 +113,9 @@ function emblem(p: Pen, id: string, x: number, y: number) {
 }
 
 export function paintMarquee(p: Pen, sign: Marquee) {
+  const { perColumn, rowHeight } = layout(sign);
   p.clearRect(0, 0, panelWidth, panelHeight);
-  casing(p);
+  casing(p, rowHeight);
   trophy(p);
   p.fillStyle = cream;
   p.textBaseline = 'middle';
@@ -115,9 +123,9 @@ export function paintMarquee(p: Pen, sign: Marquee) {
   p.font = '82px "Arcade score", Manrope, monospace';
   p.fillText(sign.title.toUpperCase(), 1084, 87, 906);
   p.font = '39px "Arcade score", Manrope, monospace';
-  sign.rows.slice(0,6).forEach((row,i) => {
-    const x = i < 3 ? edge : panelWidth/2 + 25;
-    const y = top + rowHeight * (i%3 + .5);
+  sign.rows.slice(0,capacity).forEach((row,i) => {
+    const x = i < perColumn ? edge : panelWidth/2 + 25;
+    const y = top + rowHeight * (i%perColumn + .5);
     emblem(p,row.id,x,y);
     p.textAlign = 'left';
     p.fillStyle = cream;
@@ -136,5 +144,5 @@ export function paintMarquee(p: Pen, sign: Marquee) {
     p.fillText(row.value || '—',x+896,y+4,145);
   });
   p.fillStyle = 'rgba(0,0,0,.14)';
-  for (let y=top; y<top+rowHeight*3; y+=4) p.fillRect(78,y,panelWidth-156,1);
+  for (let y=top; y<top+rowsHeight; y+=4) p.fillRect(78,y,panelWidth-156,1);
 }

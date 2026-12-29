@@ -56,7 +56,8 @@ describe('The Home scoreboard', () => {
       scale: vi.fn(), translate: vi.fn(), arc: vi.fn(), save: vi.fn(), restore: vi.fn(), fillRect: () => {},
       createRadialGradient: () => ({ addColorStop: vi.fn() }), createLinearGradient: () => ({ addColorStop: vi.fn() }),
     };
-    const context = vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(pen as unknown as CanvasRenderingContext2D);
+    const canvas: { getContext(kind: '2d'): CanvasRenderingContext2D | null } = HTMLCanvasElement.prototype;
+    const context = vi.spyOn(canvas, 'getContext').mockReturnValue(pen as unknown as CanvasRenderingContext2D);
     try {
       const gate = homeGate(keep,4,true,vi.fn());
       const root = new THREE.Group();
@@ -101,6 +102,12 @@ describe('The Home scoreboard', () => {
     ids.slice(0,6).forEach((id,i) => {
       expect(pickedScore(sign, i < 3 ? .25 : .75, 1 - (190 + i%3 * 80) / panelHeight)).toBe(id);
     });
+    const four = { ...sign, rows: sign.rows.slice(0,4) };
+    four.rows.forEach(({ id },i) => {
+      expect(pickedScore(four, i < 2 ? .25 : .75, 1 - (210 + i%2 * 120) / panelHeight)).toBe(id);
+    });
+    expect(pickedScore(four, .25, 1 - 265 / panelHeight)).toBe('street-slayer');
+    expect(pickedScore(four, .75, 1 - 275 / panelHeight)).toBe('claude-of-duty');
     expect(pickedScore(sign, .5, .82)).toBe('');
     expect(pickedScore(sign, 10/panelWidth, .4)).toBe('');
     expect(pickedScore({ ...sign, rows: [] }, .25, .6)).toBe('');
