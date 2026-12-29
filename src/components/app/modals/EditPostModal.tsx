@@ -100,6 +100,8 @@ interface EditPostModalProps {
   onSuccess?: (edited: EditPostResult) => void;
 }
 
+const isMusic = (category: string) => category.toLowerCase() === 'music';
+
 /** One setting per row: tap anywhere on it. The name never changes with the state, the switch says that. */
 function EditSwitch({ label, hint, checked, disabled, onChange }: {
   label: string;
@@ -580,7 +582,11 @@ export function EditPostModal({
           </div>
         )}
       </div>
-
+      {canReplaceVideo && (
+        <EditSwitch label={t('converter.musicVideo', 'Music video')} checked={categories.some(isMusic)}
+          disabled={categories.length >= 5 && !categories.some(isMusic)}
+          onChange={(on) => setCategories(prev => [...prev.filter(c => !isMusic(c)), ...(on ? ['music'] : [])])} />
+      )}
     </>
   );
   const kidsHint = isMature
