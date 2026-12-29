@@ -1,0 +1,15 @@
+// Snow coming down a mountain: a front of heavy powder that climbs its own face, curls over the top and is swallowed by the next.
+// Every head is a lit ball of cloud. They are laid down far to near, so the front is solid and only its edges are soft.
+import { THREE, V3, U, GL_LIGHT, clamp, lerp, smooth } from './gfx.js';
+export class Billow {
+  constructor(n) {
+    this.n = n; const q = this.g = new THREE.InstancedBufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]), 3)); q.setIndex([0, 1, 2, 2, 1, 3]);
+    const mk = k => { const b = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); b.setUsage(THREE.DynamicDrawUsage); q.setAttribute(k, b); return b; }; this.a = mk('a'); this.b = mk('b'); q.instanceCount = n;
+    this.m = new THREE.Mesh(q, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { ...U }, vertexShader: 'uniform vec3 uCam;attribute vec4 a,b;varying vec2 vU;varying vec3 vW,vS,vQ,vV;varying vec4 vB;void main(){vec3 o=a.xyz,V=normalize(uCam-o),S=normalize(cross(vec3(0.,0.,1.),V)),Q=cross(V,S);vU=position.xy;vS=S;vQ=Q;vV=V;vB=b;vB.y*=smoothstep(a.w*.55,a.w*1.9,distance(uCam,o));vec3 w=o+(S*vU.x*1.12+Q*vU.y)*a.w;vW=w;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);if(vB.y<.01)gl_Position=vec4(0.,0.,-9.,1.);}',
+      // b: seed, how solid, how far it has turned, how much sky it sees
+      fragmentShader: '#define KEEP\n' + GL_LIGHT + 'uniform sampler2D uNoiT;varying vec2 vU;varying vec3 vW,vS,vQ,vV;varying vec4 vB;float hh(vec2 q){return texture2D(uNoiT,q*.15).r*.66+texture2D(uNoiT,q*.37+.37).r*.26+texture2D(uNoiT,q*.95+.11).r*.08;}void main(){float r=length(vU);if(r>1.)discard;float z=sqrt(1.-r*r);vec2 q=vU*(1.25-.45*z)+vec2(vB.x*7.3,vB.x*3.1-vB.z);float h=hh(q),e=.09;vec2 d=vec2(hh(q+vec2(e,0.)),hh(q+vec2(0.,e)))-h;float al=smoothstep(1.03,.66,r+(.5-h)*1.1)*smoothstep(1.,.86,r)*vB.y;if(al<.01)discard;vec3 N=normalize(vS*vU.x+vQ*vU.y+vV*(z*.75+.12)-(vS*d.x+vQ*d.y)*4.2);float ao=clamp(.30+vB.w*.50+(h-.45)*1.15+.26*N.z,0.,1.);vec3 V=normalize(uCam-vW);float m=max(0.,dot(N,uMoonD)*.60+.40);vec3 c=vec3(.80,.87,.98)*(ambient(N)*(.42+.95*ao)+uMoonC*(.10+.95*m*m)*(.30+.80*ao)+lamps(vW,N,.7)*.6);c+=uMoonC*pow(max(0.,dot(-V,uMoonD)),5.)*(1.-z)*.8;gl_FragColor=vec4(fog(c,vW),al);}' }));
+    this.m.material.keep = 1; this.m.frustumCulled = false; this.m.renderOrder = 7; this.m.visible = false; this.L = Array.from({ length: n }, () => ({ p: new V3(), r: 1, k: 0, sd: Math.random(), t: 0, o: 0, d: 0 }));
+  }
+  // L[i]: where, how big, how solid, how far turned, how open to the sky. written far to near from the lens
+  lay(cam) { const L = this.L; for (const l of L) l.d = l.p.distanceToSquared(cam) + l.r * l.r * 0; L.sort((x, y) => y.d - x.d); const a = this.a.array, b = this.b.array; for (let i = 0, j = 0; i < this.n; i++, j += 4) { const l = L[i]; a[j] = l.p.x; a[j + 1] = l.p.y; a[j + 2] = l.p.z; a[j + 3] = l.r; b[j] = l.sd; b[j + 1] = l.k; b[j + 2] = l.t; b[j + 3] = l.o; } this.a.needsUpdate = this.b.needsUpdate = true; }
+}

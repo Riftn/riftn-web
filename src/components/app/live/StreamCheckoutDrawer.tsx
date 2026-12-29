@@ -1,0 +1,201 @@
+import { StatusNote } from '@/components/app/StatusNote';
+import { useSurfaceDraft } from '@/hooks/use-surface-draft';
+/**
+ * Stream Checkout Drawer
+ * ======================
+ * Buying without leaving the stream.
+ *
+ * The quote is fetched from the server when the drawer opens and is the only
+ * price shown — the browser never divides a USD price by a token price to get
+ * an amount. That division is what makes the marketplace drawer send 0 DHB when
+ * the price feed hiccups; here a missing price is a 503 and the drawer says so
+ * instead of quietly offering the item for nothing.
+ */
+
+import { useTranslation } from 'react-i18next';
+import { useEffect, useState } from 'react';
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import type { ShopRecipient } from '@/lib/api/dehub/app-tokens';
+import { ShippingAddressForm } from './ShippingAddressForm';
+import { Loader2, ShoppingCart, ImageIcon, Truck, PauseCircle } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { type StreamProduct } from '@/hooks/use-stream-shopping';
+import { useProductCheckout, type ProductQuote } from '@/hooks/use-product-checkout';
+import { TokenAmount } from '@/components/app/DhbAmount';
+import { TokenBalanceLine, TokensSoonNote, useTokenShortfall } from '@/components/app/stores/TokenCheckout';
+import { errorLine } from '@/lib/error-line';
+
+interface Props {
+  tokenId: string | null;
+  product: StreamProduct;
+  open: boolean;
+  onClose: () => void;
+}
+
+export function StreamCheckoutDrawer({ tokenId, product, open, onClose }: Props) {
+  const { t } = useTranslation();
+  const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
+  const { getQuote, buy } = useProductCheckout(tokenId);
+  const [quote, setQuote] = useState<ProductQuote | null>(null);
+  const [quoteError, setQuoteError] = useState<string | null>(null);
+  const [shippingAddress, setShippingAddress] = useState('');
+  const [recipient, setRecipient] = useState<ShopRecipient>();
+  const [notes, setNotes] = useSurfaceDraft("components/app/live/StreamCheckoutDrawer.tsx:notes", '');
+
+  const listing = product.store_listings;
+  const image = listing?.images?.[0];
+  const isSelf = walletAddress?.toLowerCase() === listing?.wallet_address?.toLowerCase();
+
+  // Re-quote every time the drawer opens. A stream can run for hours and the
+  // host can re-price or sell out mid-broadcast, so a quote from the last time
+  // this drawer was open is not one to charge against.
+  useEffect(() => {
+    if (!open || !tokenId || !listing) return;
+    let cancelled = false;
+    setQuote(null);
+    setQuoteError(null);
+    getQuote
+      .mutateAsync(listing.id)
+      .then(q => { if (!cancelled) setQuote(q); })
+      .catch((err: Error) => { if (!cancelled) setQuoteError(errorLine(err)); });
+    return () => { cancelled = true; };
+    // getQuote is a fresh mutation object each render; keying on the ids is
+    // what stops this from re-firing forever.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open, tokenId, listing?.id]);
+
+  const { short: tokensShort } = useTokenShortfall(quote);
+  const needsShipping = listing ? !listing.is_digital : false;
+  const canBuy =
+    !!quote &&
+    !quote.paymentsFrozen &&
+    tokensShort === 0 &&
+    !isSelf &&
+    (!needsShipping || shippingAddress.trim().length > 0) &&
+    !buy.isPending;
+
+  const handleBuy = async () => {
+    if (!isAuthenticated) { openLoginModal(); return; }
+    if (!quote) return;
+    try {
+      await buy.mutateAsync({
+        quote,
+        shippingAddress: shippingAddress.trim() || undefined,
+        recipient: needsShipping ? recipient : undefined,
+        notes: notes.trim() || undefined,
+      });
+      onClose();
+    } catch {
+      // useProductCheckout toasts the reason; the drawer stays open so the buyer
+      // can read it and retry without losing the shipping address they typed.
+    }
+  };
+
+  if (!listing) return null;
+
+  return (
+    <Drawer open={open} onOpenChange={v => !v && onClose()}>
+      <DrawerContent column glass>
+        <DrawerHeader>
+          <DrawerTitle className="truncate">{listing.title}</DrawerTitle>
+        </DrawerHeader>
+
+        <div className="px-4 pb-6 space-y-4 max-h-[75vh] overflow-y-auto">
+          <div className="flex gap-3">
+            <div className="w-20 h-20 rounded-xl bg-white/5 overflow-hidden shrink-0 flex items-center justify-center">
+              {image ? (
+                <img src={image} alt="" className="w-full h-full object-cover" />
+              ) : (
+                <ImageIcon className="w-6 h-6 text-zinc-600" />
+              )}
+            </div>
+
+            <div className="min-w-0 flex-1">
+              {quote ? (
+                <>
+                  <div className="flex items-center gap-1.5 text-xl font-bold text-white">
+                    <TokenAmount amount={quote.dhbAmount.toLocaleString()} coinClassName="w-5 h-5" />
+                  </div>
+                  <p className="text-xs text-zinc-500">
+                    ${quote.priceUsd.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD
+                  </p>
+                </>
+              ) : quoteError ? (
+                <p className="text-sm text-red-400">{quoteError}</p>
+              ) : (
+                <div className="flex items-center gap-2 text-sm text-zinc-400">
+                  <Loader2 className="w-4 h-4 animate-spin" /> {t('live.gettingPrice')}
+                </div>
+              )}
+
+              {product.live_price != null && product.live_price < Number(listing.price) && (
+                <span className="mt-1 block text-xs font-medium text-zinc-400">
+                  {t('live.livePrice')}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {listing.description && (
+            <p className="text-sm text-zinc-300 whitespace-pre-wrap line-clamp-4">{listing.description}</p>
+          )}
+
+          {needsShipping && listing.shipping_info && (
+            <div className="flex items-center gap-2 text-xs text-zinc-400">
+              <Truck className="w-3.5 h-3.5" />
+              {listing.shipping_info}
+            </div>
+          )}
+
+          {/* DHB is ERC20Pausable and paused right now. Saying so beats letting
+              the wallet open, charge gas, and revert. Recomputed per quote, so
+              this disappears on its own once the token is unpaused. */}
+          {quote?.tokensSoon && <TokensSoonNote />}
+
+          {quote?.paymentsFrozen && !quote.tokensSoon && (
+            <StatusNote icon={PauseCircle} title={t('live.transfersPaused')}>
+              {t('live.transfersPausedHint')}
+            </StatusNote>
+          )}
+
+          {isSelf && (
+            <p className="text-sm text-zinc-300">{t('live.ownListing')}</p>
+          )}
+
+          {!isSelf && quote && !quote.paymentsFrozen && (
+            <>
+              {needsShipping && <ShippingAddressForm onChange={(line, fields) => { setShippingAddress(line); setRecipient(fields); }} />}
+              <div>
+                <Label>{t('live.noteToSeller')}</Label>
+                <Input
+                  value={notes}
+                  onChange={e => setNotes(e.target.value)}
+                  placeholder={t('live.notePlaceholder')}
+                  className="bg-white/5 border-white/10"
+                />
+              </div>
+              <TokenBalanceLine quote={quote} className="text-white" />
+            </>
+          )}
+
+          <Button onClick={handleBuy} disabled={!canBuy} className="w-full">
+            {buy.isPending ? (
+              <><Loader2 className="w-4 h-4 animate-spin mr-2" /> {t('live.confirmingPayment')}</>
+            ) : (
+              <><ShoppingCart className="w-4 h-4 mr-2" /> {quote?.payWithTokens ? t('stores.payWithTokens', { defaultValue: 'Pay with tokens' }) : t('live.buyNow')}</>
+            )}
+          </Button>
+
+          {buy.isPending && !quote?.payWithTokens && (
+            <p className="text-[11px] text-center text-zinc-500">
+              {t('live.dontCloseHint')}
+            </p>
+          )}
+        </div>
+      </DrawerContent>
+    </Drawer>
+  );
+}

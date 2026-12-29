@@ -1,0 +1,153 @@
+import { useRouteVisible } from '@/hooks/use-route-visible';
+import { Link, useLocation } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { TrendingUp } from 'lucide-react';
+import { PageSection } from '@/components/app/page-kit/PageKit';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { getLaunchpadBase } from '@/lib/launchpad/base-path';
+import { useRef, useEffect, useCallback } from 'react';
+import type { LaunchpadToken } from '@/hooks/use-launchpad-tokens';
+
+function fmtUsd(n: number) {
+  if (n >= 1_000_000) return `$${(n / 1_000_000).toFixed(2)}M`;
+  if (n >= 1_000) return `$${(n / 1_000).toFixed(2)}K`;
+  return `$${n.toFixed(2)}`;
+}
+
+function CoinCard({
+  t,
+  i,
+  base,
+}: {
+  t: LaunchpadToken;
+  i: number;
+  base: string;
+}) {
+  return (
+    <Link
+      to={`${base}/${t.id}`}
+      className="group flex shrink-0 items-center gap-2 py-1.5 pr-4 transition-opacity [@media(hover:hover)]:hover:opacity-80"
+    >
+      <span className="w-4 text-[11px] tabular-nums text-white/50">{i + 1}</span>
+      <div className="h-7 w-7 rounded-lg overflow-hidden bg-zinc-800 shrink-0">
+        {t.image_url ? (
+          <img
+            src={t.image_url}
+            alt={t.symbol}
+            className="h-full w-full object-cover"
+            loading="lazy"
+          />
+        ) : (
+          <div className="h-full w-full flex items-center justify-center text-white/55 text-[11px] font-bold">
+            {t.symbol.slice(0, 2)}
+          </div>
+        )}
+      </div>
+      <div className="flex flex-col">
+        <span className="text-white text-xs font-semibold leading-tight">
+          {`$${t.symbol}`}
+        </span>
+        <span className="text-white/50 text-[11px] tabular-nums flex items-center gap-1 leading-tight">
+          <TrendingUp className="h-2.5 w-2.5" />
+          {fmtUsd(t.volume_24h)}
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+export function TrendingBar() {
+  const active = useRouteVisible('launchpad');
+  const { t } = useTranslation();
+  const base = getLaunchpadBase(useLocation().pathname);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const isPaused = useRef(false);
+  const touchStartX = useRef(0);
+
+  const { data: tokens = [] } = useQuery({
+    enabled: active,
+    queryKey: ['launchpad-trending-bar'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('launchpad_tokens')
+        .select('*')
+        .order('volume_24h', { ascending: false })
+        .limit(20);
+      if (error) throw error;
+      return (data ?? []) as unknown as LaunchpadToken[];
+    },
+    staleTime: 30_000,
+    refetchInterval: active ? 30_000 : false,
+  });
+
+  const hasTokens = tokens.length > 0;
+
+  const pause = useCallback(() => {
+    isPaused.current = true;
+    if (trackRef.current) {
+      trackRef.current.style.animationPlayState = 'paused';
+    }
+  }, []);
+
+  const resume = useCallback(() => {
+    // Resume only if not manually scrolling (we leave paused after touch)
+    if (!trackRef.current) return;
+    // If user isn't touching, resume
+    trackRef.current.style.animationPlayState = 'running';
+    isPaused.current = false;
+  }, []);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+
+    const onTouchStart = (e: TouchEvent) => {
+      touchStartX.current = e.touches[0].clientX;
+      pause();
+    };
+
+    const onTouchEnd = () => {
+      // Resume after a short delay to avoid snapping back while momentum scrolls
+      setTimeout(() => resume(), 500);
+    };
+
+    track.addEventListener('touchstart', onTouchStart, { passive: true });
+    track.addEventListener('touchend', onTouchEnd, { passive: true });
+
+    return () => {
+      track.removeEventListener('touchstart', onTouchStart);
+      track.removeEventListener('touchend', onTouchEnd);
+    };
+  }, [pause, resume, hasTokens]);
+
+  if (!tokens.length) return null;
+
+  // Repeat a short list so half the track always fills the row, then double it for a seamless loop.
+  const items = Array.from({ length: Math.max(1, Math.ceil(12 / tokens.length)) }, () => tokens).flat();
+  const allItems = [...items, ...items];
+
+  return (
+    <PageSection title={t('launchpad.trending')} className="overflow-hidden">
+      <div
+        className="overflow-hidden relative"
+        onMouseEnter={pause}
+        onMouseLeave={resume}
+      >
+        <div
+          ref={trackRef}
+          className="flex gap-2 trending-marquee"
+          style={{
+            width: 'max-content',
+            willChange: 'transform',
+          }}
+        >
+          {allItems.map((t, i) => (
+            <CoinCard key={i} t={t} i={i % tokens.length} base={base} />
+          ))}
+        </div>
+      </div>
+    </PageSection>
+  );
+}
+
