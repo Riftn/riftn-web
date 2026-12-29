@@ -18,7 +18,9 @@ import { openDmDock } from '@/hooks/use-dm-dock';
 import { useTranslation } from 'react-i18next';
 import type { ProfileData } from '@/hooks/use-dehub-profile';
 import { LendBadgeRows } from './LendBadgeRows';
-import { ProfileMuteButton } from './ProfileMuteButton';
+import { openHidePerson } from '@/lib/hide-person';
+import { useAuth } from '@/contexts/AuthContext';
+import Mute from '@/components/ui/cut-icons/mute';
 import { BioTagRemoveRow } from './BioTagRemoveRow';
 import { AskAiMenuRow, ProfileAskAiRows } from './ProfileAskAiRows';
 import { viewerShareUrl } from '@/lib/share-url';
@@ -58,6 +60,7 @@ export function ProfileOptionsContent({
   onPostBackground,
 }: ProfileOptionsDrawerProps) {
   const { t: _copy } = _useCopy();
+  const { isAuthenticated } = useAuth();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [reportModalOpen, setReportModalOpen] = useState(false);
@@ -238,7 +241,17 @@ export function ProfileOptionsContent({
                   <span className="text-red-400 font-medium">{t('profileOptions.unfollow')}</span>
                 </button>
               )}
-              {profile.walletAddress && <ProfileMuteButton address={profile.walletAddress} />}
+              {isAuthenticated && profile.walletAddress && (
+                <button
+                  onClick={() => { setShareSheetOpen(false); openHidePerson({ address: profile.walletAddress!, name: profile.name }); }}
+                  className="w-full flex items-center gap-3 px-1 py-2.5 rounded-xl hover:bg-white/10 transition-colors text-left"
+                >
+                  <div className="w-8 h-8 flex items-center justify-center">
+                    <Mute className="w-4 h-4 text-white" />
+                  </div>
+                  <span className="text-white font-medium">{t('hidePerson.menu', 'Hide or mute')}</span>
+                </button>
+              )}
               <BioTagRemoveRow ownerAddress={profile.walletAddress} bio={profile.bio} onDone={() => setShareSheetOpen(false)} />
               {/* Report User */}
               <button

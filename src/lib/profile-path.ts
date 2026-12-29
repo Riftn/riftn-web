@@ -22,3 +22,12 @@ export function profilePath(handleOrAddress?: string | null): string {
   if (isAssistantHandle(handleOrAddress)) return ASSISTANT_PROFILE_PATH;
   return `/${handleOrAddress}`;
 }
+
+/** Someone known by name, by address or both. Null when there is nobody to open. */
+export function personPath(person?: { address?: string | null; username?: string | null } | null): string | null {
+  const username = person?.username?.trim().replace(/^@+/, '');
+  if (username) return profilePath(username);
+  const address = person?.address?.trim();
+  if (!address) return null;
+  return isAssistantHandle(address) ? profilePath(address) : `/app/profile?id=${address}`;
+}

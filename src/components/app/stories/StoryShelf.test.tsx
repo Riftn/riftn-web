@@ -13,8 +13,7 @@ import { setActivityBarHidden, setActivityItemsHidden, setActivityView } from '@
 vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => ({ rows: prefs.rows, tv: prefs.tv, openTv: vi.fn(), loading: false }) }));
 vi.mock('@/hooks/use-game-lobbies', () => ({ useGameLobbies: () => [], useGameLobbiesLoading: () => false }));
 const prefs = vi.hoisted(() => ({ guest: false, storiesEnabled: true, fetching: false, hiddenBadge: false, extra: 0, rows: [] as unknown[], tv: null as unknown, ownStory: false, onAir: false }));
-const actions = vi.hoisted(() => ({ openLive: vi.fn(), mute: vi.fn(), block: vi.fn() }));
-vi.mock('@/hooks/use-mute-author', () => ({ useMuteAuthor: () => ({ muteAuthor: actions.mute }) }));
+const actions = vi.hoisted(() => ({ openLive: vi.fn(), block: vi.fn() }));
 vi.mock('@/hooks/use-block-author', () => ({ useBlockAuthor: () => ({ blockAuthor: actions.block }) }));
 vi.mock('@/hooks/use-badge-balance', () => ({
   useBadgeBalance: (address: string) => ({
@@ -201,7 +200,7 @@ it('hides a story without hiding live activity and can restore the full bar', as
   try {
     fireEvent.contextMenu(screen.getByRole('button', { name: '@creator' }));
     expect(await screen.findByRole('menuitem', { name: 'Watch' })).toBeTruthy();
-    expect(screen.getByRole('menuitem', { name: 'Mute Account' })).toBeTruthy();
+    expect(screen.getByRole('menuitem', { name: 'Hide or mute' })).toBeTruthy();
     expect(screen.getByRole('menuitem', { name: 'Block Creator' })).toBeTruthy();
     fireEvent.click(screen.getByRole('menuitem', { name: 'Hide story' }));
     expect(screen.queryByRole('button', { name: '@creator' })).toBeNull();

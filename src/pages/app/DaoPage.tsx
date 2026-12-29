@@ -12,7 +12,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 
 import { useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2, HeartHandshake, FilePenLine } from "lucide-react";
@@ -27,6 +27,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { UserAvatar } from '@/components/app/UserAvatar';
+import { personPath } from '@/lib/profile-path';
 import { IslandAction, PageBody, PageIsland } from '@/components/app/page-kit/PageKit';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { DaoProposalExperience } from '@/components/app/dao/DaoProposals';
@@ -39,7 +40,6 @@ import { IN_APP_CHAIN_ID, daoTxUrl, type DaoContributor, type DaoContribution } 
 import { toastTokensShort } from '@/lib/riftn-pay';
 import { toastTxError } from '@/lib/tx-error-toast';
 import { personName, personHandle } from '@/lib/person-name';
-import { ProfileFaceLink } from '@/components/app/ProfileFaceLink';
 import { LoadFailed } from '@/components/app/LoadFailed';
 
 const QUICK_AMOUNTS = [100, 1_000, 10_000];
@@ -77,11 +77,9 @@ function ContributorRow({ row, rank, isSelf }: { row: DaoContributor; rank: numb
   const { t } = useTranslation();
   const profile = useContributorProfile(row.address);
   return (
-    <div className="flex items-center gap-3 py-3">
+    <Link to={personPath({ address: row.address }) ?? ''} className="flex items-center gap-3 py-3">
       <span className="w-5 shrink-0 text-xs font-semibold text-zinc-500 tabular-nums">{rank}</span>
-      <ProfileFaceLink person={{ address: row.address }} name={profile.name}>
-        <UserAvatar name={profile.name} handle={profile.handle} avatarUrl={profile.avatar} size="sm" />
-      </ProfileFaceLink>
+      <UserAvatar name={profile.name} handle={profile.handle} avatarUrl={profile.avatar} size="sm" />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-sm font-semibold text-white truncate">{profile.name}</span>
@@ -98,7 +96,7 @@ function ContributorRow({ row, rank, isSelf }: { row: DaoContributor; rank: numb
         <div className="text-sm font-semibold text-white tabular-nums"><DhbAmount amount={formatDhb(row.amount)} /></div>
         <div className="text-xs text-zinc-400 tabular-nums">{formatShare(row.share)} {t('dao.power')}</div>
       </div>
-    </div>
+    </Link>
   );
 }
 

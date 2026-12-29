@@ -17,7 +17,6 @@ vi.mock('@/hooks/use-post-tip-count', () => ({ usePostTipCount: () => ({ data: 0
 vi.mock('@/hooks/use-link-copy-count', () => ({ usePostLinkCopyCount: () => ({ data: 0 }), useTrackPostLinkCopy: () => vi.fn() }));
 vi.mock('@/hooks/use-mint-existing-post', () => ({ useMintExistingPost: () => ({ mint: vi.fn(), isMinting: false }) }));
 vi.mock('@/hooks/use-block-author', () => ({ useBlockAuthor: () => ({ blockAuthor: vi.fn() }) }));
-vi.mock('@/hooks/use-mute-author', () => ({ useMuteAuthor: () => ({ muteAuthor: vi.fn() }) }));
 vi.mock('@/hooks/use-follow', () => ({ useFollow: () => ({ isFollowing: false, toggleFollow: vi.fn() }) }));
 vi.mock('@/hooks/use-view-tracking', () => ({ useFeedViewTracking: () => ({ current: null }) }));
 vi.mock('@/hooks/use-polls', () => ({ useCreatePoll: () => ({ mutateAsync: vi.fn() }) }));

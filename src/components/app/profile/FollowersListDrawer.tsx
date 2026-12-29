@@ -47,7 +47,7 @@ import {
   type FollowListItem,
   type FollowBatchResult,
 } from '@/lib/api/dehub';
-import { muteUser, unmuteUser } from '@/lib/api/dehub/mutes';
+import { openHidePerson } from '@/lib/hide-person';
 import { useFollowOverrides, toggleFollowFor, markFollowedFor } from '@/hooks/use-follow';
 import { useAuth } from '@/contexts/AuthContext';
 import { useReauthHandler } from '@/hooks/use-reauth-handler';
@@ -757,9 +757,9 @@ export function FollowersListDrawer({
     }
     if (isAuthenticated) {
       actions.push({
-        key: 'mute', label: t('network.mute', 'Mute'), icon: MuteIcon, onSelect: () => {
+        key: 'mute', label: t('hidePerson.menu', 'Hide or mute'), icon: MuteIcon, onSelect: () => {
           close();
-          void runAction(() => muteUser(user.address), t('network.muted', { name, defaultValue: 'Muted {{name}}. Their posts are hidden from your feeds.' }), () => unmuteUser(user.address));
+          openHidePerson({ address: user.address, name });
         },
       });
     }

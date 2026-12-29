@@ -64,6 +64,9 @@ const KIND_LABEL: Record<PackKind, string> = {
   gif: 'creatorPacks.kind.gif',
 };
 
+/** The packs list, open on this kind's tab. */
+const packsOf = (kind: PackKind) => kind === 'emoji' ? '/packs' : `/packs?kind=${kind}`;
+
 export default function PackPage() {
   const { slug = '' } = useParams<{ slug: string }>();
   const { t } = useTranslation();
@@ -94,7 +97,7 @@ export default function PackPage() {
     return (
       <div className="min-h-screen">
         <SEOHead title={t('creatorPacks.notFound')} noindex />
-        <PageIsland className="max-w-2xl mx-auto" back onBack={() => navigate('/packs')} title={t('creatorPacks.title')} />
+        <PageIsland className="max-w-2xl mx-auto" back backFallback="/packs" title={t('creatorPacks.title')} />
         <PageBody measure className="mx-auto">
           {isLoadingError ? <LoadFailed icon="images" onRetry={refetch} size="section" /> : <PageEmpty
             icon="images"
@@ -226,7 +229,7 @@ export default function PackPage() {
       <PageIsland
         className="max-w-2xl mx-auto"
         back
-        onBack={() => navigate('/packs')}
+        backFallback={packsOf(pack.kind)}
         icon={
           <span className="block h-8 w-8 rounded-md bg-white/5 overflow-hidden p-0.5">
             <PackCover pack={pack} className="w-full h-full" />
@@ -298,7 +301,7 @@ export default function PackPage() {
               void run(async () => {
                 await deletePack(pack.id);
                 await refresh();
-                navigate('/packs');
+                navigate(packsOf(pack.kind), { replace: true });
               });
             }}
             className="!text-red-400"

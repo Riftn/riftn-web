@@ -90,7 +90,7 @@ export function ReviewSection({ listingId, sellerAddress }: ReviewSectionProps) 
                 <div className="flex flex-col items-center justify-center min-w-[72px]">
                   <span className="text-3xl font-bold text-foreground">{avgRating.toFixed(1)}</span>
                   <StarRating value={avgRating} readonly size="sm" />
-                  <span className="text-[11px] text-muted-foreground mt-0.5">{reviews.length}{_copy("copy.68338686d5cd", { defaultValue: " review" })}{reviews.length !== 1 ? 's' : ''}</span>
+                  <span className="text-[11px] text-muted-foreground mt-0.5">{_copy("copy.7cc1cd3adf40", { count: reviews.length, defaultValue_one: "{{count}} review", defaultValue_other: "{{count}} reviews", defaultValue: "{{count}} reviews" })}</span>
                 </div>
                 {/* Distribution bars */}
                 <div className="flex-1 flex flex-col justify-center gap-1">

@@ -26,7 +26,7 @@ import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useDeHubProfile } from '@/hooks/use-dehub-profile';
 import { openDmDock } from '@/hooks/use-dm-dock';
 import { useFollow } from '@/hooks/use-follow';
-import { useMuteAuthor } from '@/hooks/use-mute-author';
+import { openHidePerson } from '@/lib/hide-person';
 import { LIVE_ORIGIN, parseDehubLink, shareOrigin } from '@/lib/dehub-links';
 import { closeItemMenu, useItemMenuState, type ItemMenuOpen } from '@/lib/item-menu';
 import { personName } from '@/lib/person-name';
@@ -89,7 +89,6 @@ function ItemMenuBody({ open, item }: { open: ItemMenuOpen | null; item: ItemMen
   const isOwn = !!address && address.toLowerCase() === walletAddress?.toLowerCase();
   const { isFollowing: override, toggleFollow } = useFollow(address);
   const following = override ?? profile?.isFollowing ?? false;
-  const { muteAuthor } = useMuteAuthor();
   const { blockAuthor } = useBlockAuthor();
 
   const copy = useCallback((value: string, done: string) => {
@@ -138,11 +137,11 @@ function ItemMenuBody({ open, item }: { open: ItemMenuOpen | null; item: ItemMen
     if (canShare) list.push({ key: 'share', label: t('postOptions.share', 'Share'), icon: <Share />, onSelect: () => { navigator.share({ url: viewerShareUrl(url) }).catch(() => {}); } });
 
     if (person && address && !isOwn) {
-      list.push({ key: 'mute', label: t('network.mute', 'Mute'), icon: <VolumeX />, divided: true, onSelect: member(() => { void muteAuthor(address, name); }) });
+      list.push({ key: 'mute', label: t('hidePerson.menu', 'Hide or mute'), icon: <VolumeX />, divided: true, onSelect: member(() => openHidePerson({ address, name })) });
       list.push({ key: 'block', label: t('profileOptions.block', 'Block'), icon: <Ban />, destructive: true, onSelect: member(() => { void blockAuthor(address, name); }) });
     }
     return list;
-  }, [path, text, person, address, isOwn, handle, name, profile?.avatarUrl, following, phone, signedIn, item.el, t, navigate, copy, openLoginModal, toggleFollow, muteAuthor, blockAuthor]);
+  }, [path, text, person, address, isOwn, handle, name, profile?.avatarUrl, following, phone, signedIn, item.el, t, navigate, copy, openLoginModal, toggleFollow, blockAuthor]);
 
   const title = person ? (handle ? `@${handle}` : name) : '';
   return (

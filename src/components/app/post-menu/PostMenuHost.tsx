@@ -49,7 +49,7 @@ import { useIsMobile } from '@/hooks/use-mobile';
 import { useBookmarkPost } from '@/hooks/use-bookmarks';
 import { useTogglePin, useIsPostPinned } from '@/hooks/use-pins';
 import { useFollow } from '@/hooks/use-follow';
-import { useMuteAuthor } from '@/hooks/use-mute-author';
+import { openHidePerson } from '@/lib/hide-person';
 import { useNotInterested, type NotInterestedChoice } from '@/hooks/use-not-interested';
 import { useBlockAuthor } from '@/hooks/use-block-author';
 import { useSuperpowers } from '@/hooks/use-superpowers';
@@ -148,7 +148,6 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
     return () => { cancelled = true; };
   }, [showing, signedIn, isOwn, target.authorId, followOverride, serverFollowing]);
   const following = followOverride ?? serverFollowing;
-  const { muteAuthor } = useMuteAuthor();
   const notInterested = useNotInterested();
   // After "Not interested": a small pop-up where the menu was, asking what it
   // meant. Closing it without a pick = just this post.
@@ -356,8 +355,8 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
         onSelect: () => { if (needLogin()) return; markNotInterested(open?.point ?? null); },
       });
       add({
-        key: 'mute', label: t('postOptions.muteCreator', 'Mute account'), icon: <VolumeX />,
-        onSelect: () => { if (needLogin()) return; muteAuthor(target.authorId!, authorName); },
+        key: 'mute', label: t('hidePerson.menu', 'Hide or mute'), icon: <VolumeX />,
+        onSelect: () => { if (needLogin()) return; openHidePerson({ address: target.authorId!, name: authorName }); },
       });
       add({
         key: 'block', label: t('postOptions.blockCreator', 'Block creator'), icon: <Ban />,
@@ -380,7 +379,7 @@ function PostMenuBody({ open, target, sheet, setSheet }: {
     }
     return list;
   }, [phone, target, tokenId, isPublic, isOwn, canModerate, reposted, isBookmarked, isPinned, words, canShare, canGiftBoost, following, authorLabel, authorName, linkCopyCount, walletAddress,
-    t, navigate, sendInDm, repost, quote, needLogin, setSheet, toggleBookmark, togglePin, copy, copyPostMedia, trackLinkCopy, toggleFollow, muteAuthor, blockAuthor, markNotInterested, open?.point]);
+    t, navigate, sendInDm, repost, quote, needLogin, setSheet, toggleBookmark, togglePin, copy, copyPostMedia, trackLinkCopy, toggleFollow, blockAuthor, markNotInterested, open?.point]);
 
   const narrowActions = useMemo<MessageMenuAction[]>(() => {
     if (!narrow) return [];

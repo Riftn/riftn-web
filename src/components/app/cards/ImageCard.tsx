@@ -119,7 +119,7 @@ import { usePostLinkCopyCount, useTrackPostLinkCopy } from '@/hooks/use-link-cop
 import { updateTokenVisibility, repostPost, editPost, type TokenVisibility } from '@/lib/api/dehub';
 import { PostUtilityMenuItems } from './PostUtilityMenuItems';
 import { useBlockAuthor } from '@/hooks/use-block-author';
-import { useMuteAuthor } from '@/hooks/use-mute-author';
+import { openHidePerson } from '@/lib/hide-person';
 import { HandoffImage } from './HandoffImage';
 import { galleryIndex, rememberGalleryIndex, subscribeGallery } from '@/lib/media-presentation';
 import { warmPostPage } from '@/lib/preload-post-page';
@@ -1017,7 +1017,6 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
   );
   useOwnPostForAcronyms(post.id, isOwnPost, post.title ?? '', editDescription);
   const { blockAuthor } = useBlockAuthor();
-  const { muteAuthor } = useMuteAuthor();
   const handleBlockCreator = useCallback(() => {
     if (!walletAddress) { openLoginModal(); return; }
     if (!post.creatorId) return;
@@ -1028,8 +1027,8 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
     if (!walletAddress) { openLoginModal(); return; }
     if (!post.creatorId) return;
     setShowOptionsDrawer(false);
-    muteAuthor(post.creatorId, post.username || undefined);
-  }, [walletAddress, openLoginModal, post.creatorId, post.username, muteAuthor]);
+    openHidePerson({ address: post.creatorId, name: post.username });
+  }, [walletAddress, openLoginModal, post.creatorId, post.username]);
   const momentEligible = canShareToMoment(post);
   const postTokenId = parseInt(post.id, 10) || undefined;
 
@@ -1434,7 +1433,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
               </button>
               {!isOwnPost && (
                 <button onClick={handleMuteCreator} className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left">
-                  <VolumeX className="w-5 h-5" /> {t('postOptions.muteCreator')}
+                  <VolumeX className="w-5 h-5" /> {t('hidePerson.menu', 'Hide or mute')}
                 </button>
               )}
               {!isOwnPost && (

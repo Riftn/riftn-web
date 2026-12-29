@@ -5,7 +5,6 @@ const getNotes = vi.fn();
 vi.mock('@/lib/api/dehub/notes', async (orig) => ({ ...(await orig<object>()), getNotes: () => getNotes() }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: true, walletAddress: '0xdef' }) }));
 vi.mock('@/hooks/use-block-author', () => ({ useBlockAuthor: () => ({ blockAuthor: vi.fn() }) }));
-vi.mock('@/hooks/use-mute-author', () => ({ useMuteAuthor: () => ({ muteAuthor: vi.fn() }) }));
 
 const author = { address: '0xabc', username: 'araf', displayName: 'Araf', avatarImageUrl: null };
 const note = { id: 'n1', text: 'hello', createdAt: new Date().toISOString(), expiresAt: new Date(Date.now() + 3600_000).toISOString() };
@@ -43,7 +42,7 @@ describe('StatusRow', () => {
     try {
       fireEvent.contextMenu(await screen.findByRole('button', { name: /araf/i }));
       expect(await screen.findByRole('menuitem', { name: 'View status' }, { timeout: 5000 })).toBeTruthy();
-      expect(screen.getByRole('menuitem', { name: /mute (account|creator)/i })).toBeTruthy();
+      expect(screen.getByRole('menuitem', { name: /hide or mute/i })).toBeTruthy();
       expect(screen.getByRole('menuitem', { name: /block creator/i })).toBeTruthy();
       fireEvent.click(screen.getByRole('menuitem', { name: 'Hide status' }));
       expect(screen.queryByRole('button', { name: /araf/i })).toBeNull();
