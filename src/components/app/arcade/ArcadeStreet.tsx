@@ -69,8 +69,8 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
   const nearby = useRef(-1);
   // Every visit starts at the entrance. Only a street built again under your feet, on a turned phone, puts you back where you stood.
   const stood = useRef('');
-  const latest = useRef({ places, onReady, onFailed, home: t('nav.home') });
-  latest.current = { places, onReady, onFailed, home: t('nav.home') };
+  const latest = useRef({ places, onReady, onFailed });
+  latest.current = { places, onReady, onFailed };
 
   const go = (place: ArcadePlace, href = place.href) => {
     if (place.external) window.open(href, '_blank', 'noopener,noreferrer');
@@ -123,7 +123,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
             document.addEventListener('visibilitychange', rebuild);
             rebuild();
           },
-        }, latest.current.home);
+        });
         built = performance.now();
       } catch { latest.current.onFailed(); }
     });
