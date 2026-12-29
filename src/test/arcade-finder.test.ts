@@ -1,5 +1,11 @@
 import { expect, it } from 'vitest';
 import { ARCADE_GAMES } from '@/config/arcade-games';
+import ar from '@/i18n/locales/ar.json';
+import en from '@/i18n/locales/en.json';
+import es from '@/i18n/locales/es.json';
+import fr from '@/i18n/locales/fr.json';
+import nl from '@/i18n/locales/nl.json';
+import tr from '@/i18n/locales/tr.json';
 import { ANY, findGames, GAME_FACTS, type Findable } from '@/config/arcade-finder';
 
 const game = (id: string, title: string, creator: string, words = ''): Findable => ({ id, title, line: '', creator, words });
@@ -10,6 +16,17 @@ it('knows the kind of every game that is listed', () => {
   expect(ARCADE_GAMES.filter((one) => !one.unlisted && !GAME_FACTS[one.slug]).map((one) => one.slug)).toEqual([]);
   // A game with an online mode of its own says so.
   for (const one of ARCADE_GAMES) if (one.online || one.onlineHref) expect(GAME_FACTS[one.slug].ways, one.slug).toContain('online');
+});
+
+it('says what every game is and the memory it needs, short enough for one line on its machine', () => {
+  for (const [lang, { arcade }] of Object.entries({ en, ar, es, fr, nl, tr })) {
+    const about: Record<string, string> = arcade.about;
+    for (const id of [...Object.keys(GAME_FACTS), ...ARCADE_GAMES.filter((one) => !one.unlisted).map((one) => one.slug)]) {
+      expect(about[id]?.length, `${lang} ${id}`).toBeGreaterThan(0);
+      expect(about[id].length, `${lang} ${id}`).toBeLessThanOrEqual(42);
+    }
+  }
+  for (const [id, { ram }] of Object.entries(GAME_FACTS)) expect([4, 8, 16, 32], id).toContain(ram);
 });
 
 it('finds by title, creator and kind, whatever the accents', () => {

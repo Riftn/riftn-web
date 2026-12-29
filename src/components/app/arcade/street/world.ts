@@ -4,7 +4,7 @@ import { HOME, smallArt, soon } from '../arcade-view';
 import { floorSpeed, sameFloorTap, type FloorTap } from '../pad-ways';
 import { backdrop } from './backdrop';
 import { PLANTER, planters } from './green';
-import { glow, ground, hallDoors, homeward, sign, spill, title, type Plate, type Tint } from './paint';
+import { glow, ground, hallDoors, homeward, memory, sign, spill, title, type Plate, type Tint } from './paint';
 import { plinth, townHall } from './hall';
 import { ARCH, portals, type Portal } from './portal';
 import { signs } from './signs';
@@ -30,6 +30,10 @@ export interface StreetPlace {
   by: string;
   cost?: string;
   ways: Plate['ways'];
+  /** The game in a few words. */
+  about: string;
+  /** The memory a computer needs for it, and whether that is a lot. */
+  memory?: { words: string; heavy: boolean };
 }
 
 export interface StreetEvents {
@@ -214,6 +218,11 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       const bezel = board(WALL - .48, wide + .78, frame, 0, sill + wide / 2, -.294);
       screen.rotation.x = bezel.rotation.x = -.108;
       screen.position.z = -.26;
+      if (place.memory) {
+        const tag = memory(place.memory.words, place.memory.heavy), metre = SCREEN / 1024, inset = 26 * metre;
+        const label = board(tag.width * metre, tag.height * metre, flat(tag, { transparent: true, depthWrite: false }), (SCREEN - tag.width * metre) / 2 - inset, (wide - tag.height * metre) / 2 - inset, 0.03);
+        screen.add(label);
+      }
       roof.group.scale.y = .555;
       roof.group.position.set(0, sill + wide + .58, .77);
       letters.position.set(0, sill + wide + 1.33, .78);
@@ -964,7 +973,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     },
     repaint: (next) => {
       next.forEach((one, index) => {
-        if (JSON.stringify([one.title, one.maker, one.by, one.cost, one.ways]) !== JSON.stringify([places[index]?.title, places[index]?.maker, places[index]?.by, places[index]?.cost, places[index]?.ways])) buildings[index]?.paint(one);
+        if (JSON.stringify([one.title, one.maker, one.by, one.about, one.cost, one.ways]) !== JSON.stringify([places[index]?.title, places[index]?.maker, places[index]?.by, places[index]?.about, places[index]?.cost, places[index]?.ways])) buildings[index]?.paint(one);
       });
       places = next;
     },

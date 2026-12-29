@@ -8,6 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import Back from '@/components/ui/cut-icons/back';
 import Close from '@/components/ui/cut-icons/close';
+import Cpu from '@/components/ui/cut-icons/cpu';
 import Filter from '@/components/ui/cut-icons/filter';
 import Profile from '@/components/ui/cut-icons/profile';
 import Search from '@/components/ui/cut-icons/search';
@@ -16,7 +17,7 @@ import World from '@/components/ui/cut-icons/world';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
-import { ANY, factsOf, findGames, GENRES, SORTS, WAYS, type Genre, type Look, type Sort as Order, type Way } from '@/config/arcade-finder';
+import { ANY, factsOf, findGames, GENRES, HEAVY, SORTS, WAYS, type Genre, type Look, type Sort as Order, type Way } from '@/config/arcade-finder';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
@@ -80,16 +81,18 @@ const Name = ({ maker, className }: { maker: ArcadeMaker; className: string }) =
   <BadgedName className={cn('font-semibold', className)} address={maker.address} username={maker.username} badgeBalance={maker.badgeBalance} badgeLock={maker.badgeLock}>{maker.name}</BadgedName>
 );
 
-/** Single player, multiplayer, online: all that a game has. */
+/** Single player, multiplayer, online: all that a game has. Then the memory it needs. */
 export function Ways({ id, className }: { id: string; className?: string }) {
   const words = useWords();
-  const { ways } = factsOf(id);
+  const { t } = useTranslation();
+  const { ways, ram } = factsOf(id);
   return (
     <span className={cn('flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs leading-[18px] text-zinc-300', className)}>
       {WAYS.filter((way) => ways.includes(way)).map((way) => {
         const Icon = WAY_ICON[way];
         return <span key={way} className="flex items-center gap-1 whitespace-nowrap"><Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />{words.way[way]}</span>;
       })}
+      {ram > 0 && <span className={cn('flex items-center gap-1 whitespace-nowrap', ram > HEAVY && 'font-semibold text-amber-300')}><Cpu className="h-3.5 w-3.5 shrink-0" aria-hidden />{t('arcade.memory', { defaultValue: '{{amount}} GB RAM', amount: ram })}</span>}
     </span>
   );
 }

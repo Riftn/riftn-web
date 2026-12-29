@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ARCADE_GAMES } from '@/config/arcade-games';
-import { factsOf, WAYS, type Way } from '@/config/arcade-finder';
+import { factsOf, HEAVY, WAYS, type Way } from '@/config/arcade-finder';
 import { COCHRANIZ3R, groupArcadeGames } from '@/config/arcade-creators';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { getArcadeListings, setArcadeListing, type ArcadeListingState } from '@/lib/api/dehub/games';
@@ -116,6 +116,10 @@ export interface ArcadePlace {
   id: string;
   title: string;
   line: string;
+  /** The game in a few words, for the machines. */
+  about: string;
+  /** "16 GB RAM": the memory a computer needs for it. */
+  memory?: { words: string; heavy: boolean };
   action: string;
   href: string;
   external?: boolean;
@@ -179,7 +183,7 @@ export function useArcadePlaces(wallet: string | null) {
   });
 
   const places = useMemo(() => {
-    const made: ArcadePlace[] = [];
+    const made: Omit<ArcadePlace, 'about' | 'memory'>[] = [];
     const by = t('arcade.createdBy', 'Created by');
     const words = { single: t('arcade.waySingle', 'Single player'), multi: t('arcade.wayMulti', 'Multiplayer'), online: t('arcade.wayOnline', 'Online') };
     const waysOf = (id: string) => WAYS.filter((way) => factsOf(id).ways.includes(way)).map((way): WayWords => [way, words[way]]);
@@ -244,7 +248,10 @@ export function useArcadePlaces(wallet: string | null) {
         }
       }
     }
-    return made.sort((a, b) => rank(a.id) - rank(b.id));
+    return made.sort((a, b) => rank(a.id) - rank(b.id)).map((place): ArcadePlace => {
+      const { ram } = factsOf(place.id);
+      return { ...place, about: t(`arcade.about.${place.id}`, { defaultValue: place.line }), memory: ram ? { words: t('arcade.memory', { defaultValue: '{{amount}} GB RAM', amount: ram }), heavy: ram > HEAVY } : undefined };
+    });
   }, [t, kids, listings.data, people]);
 
   return { places, pending: listings.isPending, failed: listings.isError && !listings.data };
