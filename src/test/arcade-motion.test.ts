@@ -84,6 +84,8 @@ it('keeps the boot sky on one clock while a slow renderer prepares the first fra
   expect(nightStart()).toBe(200);
   expect(early.querySelectorAll('img')).toHaveLength(1);
   expect(Number(early.querySelector('img')?.style.opacity)).toBe(.075);
+  expect(early.querySelector('img')?.style.maskImage).toContain('transparent');
+  expect(early.querySelectorAll('div[style*="clip-path"]')).toHaveLength(11);
   expect(early.querySelector('[data-cabinet]')).toBeNull();
   media.mockImplementation((query) => ({ matches: query.includes('reduced-motion'), media: query }) as MediaQueryList);
   expect(uncoverStreet(early)).toBe(0);
