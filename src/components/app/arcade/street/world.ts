@@ -104,7 +104,7 @@ interface Building {
   hole: number;
 }
 
-export function openStreet(host: HTMLElement, first: readonly StreetPlace[], start: number, still: boolean, tell: StreetEvents, homeName: string): Street {
+export function openStreet(host: HTMLElement, first: readonly StreetPlace[], start: number, still: boolean, tell: StreetEvents): Street {
   let places = first;
   const narrow = host.clientWidth / host.clientHeight <= 0.85;
   // Edge and embedded browsers can expose WebGL 2 through a CPU renderer.
@@ -305,10 +305,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       map.needsUpdate = dirty = true;
     });
     const portal = gates.raise(map, 1, true), group = new THREE.Group();
-    const name = document.createElement('canvas'), tint: Tint = [196, 196, 196];
-    title(name, homeName, tint);
-    portal.tint(...tint);
-    group.add(portal.group, board(5.2 / BIG, 1.1 / BIG, dark, 0, 3.1, 0.06), board(6.4 / BIG, 0.8 / BIG, flat(name, { transparent: true, depthWrite: false }), 0, 3.1, 0.1));
+    portal.tint(145, 197, 255);
+    group.add(portal.group);
     group.traverse((part) => { if (part instanceof THREE.Mesh) Object.assign(part.userData, { index: HOME, part: 'door' }); });
     group.scale.setScalar(BIG);
     group.rotation.y = Math.PI;
