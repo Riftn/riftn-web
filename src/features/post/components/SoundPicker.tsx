@@ -578,7 +578,7 @@ export function SoundPicker({ isOpen, onClose, onSelect, currentSound, clipSecon
                 <Input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  placeholder={_copy("copy.db66c92fd9e0", { defaultValue: "Search sounds..." })}
+                  placeholder={_copy("copy.db66c92fd9e0", { defaultValue: "Search sounds" })}
                   className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-white/30"
                 />
               </div>

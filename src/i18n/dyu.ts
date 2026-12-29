@@ -46,8 +46,8 @@ export const dyu = {
     lightMode: 'Yeelen mode',
     darkMode: 'Dibi mode',
     theme: 'Teemu',
-    loading: 'A bɛ donna...',
-    search: 'Sɛbɛnw ɲini...',
+    loading: 'A bɛ donna…',
+    search: 'Sɛbɛnw ɲini',
     visitSite: 'Site lajɛ',
     learnMore: 'Ka dɔ wɛrɛ lɔn',
     readArticle: 'Sɛbɛn kalan',
@@ -2330,7 +2330,7 @@ export const dyu = {
   blog: {
     communityBlog: 'Jɛkulu blog',
     blogSubtitle: 'Ka kunnafoni kura sɔrɔ, miirili ani masala Riftn ekosistɛmu fɛ.',
-    searchPlaceholder: 'Blog sɛbɛnw ɲini...',
+    searchPlaceholder: 'Blog sɛbɛnw ɲini',
     allTags: 'Tag bɛɛ',
     clearFilters: 'Filter bɔ',
     featuredPost: 'Sɛbɛn sugandilen',
@@ -2458,7 +2458,7 @@ export const dyu = {
     keyboardHint: '↑↓ Ka taga yɔrɔ dɔ la, ↵ ka taga yɔrɔ dɔ la, ka taga yɔrɔ dɔ la',
     resultOne: '1 O kɛra sababu ye',
     resultMany: '{count} results',
-    placeholder: 'Search docs & blog...',
+    placeholder: 'Search docs & blog',
     popularDepin: 'DePIN',
   },
   tokenOverview: {

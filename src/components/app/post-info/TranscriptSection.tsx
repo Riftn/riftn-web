@@ -40,6 +40,7 @@ import { formatTimestamp, formatSrt, downloadFile } from '@/lib/transcript-forma
 import { toast } from 'sonner';
 import { PageSection } from '@/components/app/page-kit/PageKit';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { countWord } from '@/lib/count-word';
 
 /** The speech service rejects videos with no usable sound track. That is not
  * worth a retry, and its raw reply must never reach the screen. */
@@ -303,7 +304,7 @@ export function TranscriptSection({ tokenId, durationSeconds, onSeek }: Props) {
       >
         <span className="flex items-center gap-2 font-medium">
           <FileText className="w-4 h-4 text-white/70" />{_copy("copy.721164f0dc70", { defaultValue: "Transcript" })}{status === 'ready' && (
-            <span className="text-xs text-white/50">· {segments.length}{_copy("copy.d91fca0e24bb", { defaultValue: " lines" })}</span>
+            <span className="text-xs text-white/50">· {segments.length}{countWord(_copy("copy.d91fca0e24bb", { defaultValue: " lines" }), segments.length)}</span>
           )}
           {inFlight && (
             <span className="text-xs text-white/60 flex items-center gap-1">
@@ -369,7 +370,7 @@ export function TranscriptSection({ tokenId, durationSeconds, onSeek }: Props) {
                 <Input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
-                  placeholder={_copy("copy.2baeddfdc699", { defaultValue: "Search transcript…" })}
+                  placeholder={_copy("copy.2baeddfdc699", { defaultValue: "Search transcript" })}
                   className="pl-9 pr-9 h-9 rounded-xl bg-white/5 border-white/10 text-white placeholder:text-white/40"
                 />
                 {query && (

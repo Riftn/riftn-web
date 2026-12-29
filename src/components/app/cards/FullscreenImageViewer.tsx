@@ -163,7 +163,7 @@ export function FullscreenImageViewer({
     if (!downloadable || !source || isDownloading) return;
     setIsDownloading(true);
     const toastId = postId ? `image-download-${postId}` : 'chat-image-download';
-    toast.loading(_copy("copy.757726036c1c", { defaultValue: "Preparing download..." }), { id: toastId });
+    toast.loading(_copy("copy.757726036c1c", { defaultValue: "Preparing download…" }), { id: toastId });
     try {
       await downloadMedia(source, postId ? imageDownloadName(source, postId, currentIndex) : messageImageDownloadName(source));
       if (postId) reportPostDownload(postId);

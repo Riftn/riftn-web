@@ -91,7 +91,7 @@ export function ImagePaywallModal({
     try {
       toast.loading(t('tokenPaywall.paying', { amount: formatDhb(costDhb) }), { id: 'image-gen-payment' });
       const txHash = await payForJob(costDhb);
-      toast.success(_copy("copy.0b8e8c184964", { defaultValue: "Payment confirmed. Generating..." }), { id: 'image-gen-payment' });
+      toast.success(_copy("copy.0b8e8c184964", { defaultValue: "Payment confirmed. Generating…" }), { id: 'image-gen-payment' });
       onConfirm(txHash);
     } catch (err) {
       toast.dismiss('image-gen-payment');
@@ -205,10 +205,10 @@ export function ImagePaywallModal({
           >
             {isPaying ? (
               <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />{_copy("copy.6f1c75a574dc", { defaultValue: "Paying..." })}</>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />{_copy("copy.6f1c75a574dc", { defaultValue: "Paying…" })}</>
             ) : isGenerating ? (
               <>
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />{_copy("copy.49286f33b674", { defaultValue: "Generating..." })}</>
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />{_copy("copy.49286f33b674", { defaultValue: "Generating…" })}</>
             ) : needsTokens ? (
               t('coinPay.open', { defaultValue: 'Pay with another coin' })
             ) : (

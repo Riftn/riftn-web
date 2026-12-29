@@ -47,8 +47,8 @@ export function PollWork({ poll, onChange }: { poll: PollData; onChange: (poll: 
         maxLength={200}
         max={456}
         onValue={(words) => onChange({ ...poll, question: words.replace(/\n/g, ' ') })}
-        placeholder={t('copy.cbc976c32215', { defaultValue: 'Ask a question...' })}
-        aria-label={t('copy.cbc976c32215', { defaultValue: 'Ask a question...' })}
+        placeholder={t('copy.cbc976c32215', { defaultValue: 'Ask a question' })}
+        aria-label={t('copy.cbc976c32215', { defaultValue: 'Ask a question' })}
       />
       <div className="cp-options">
         {poll.options.map((option, i) => (

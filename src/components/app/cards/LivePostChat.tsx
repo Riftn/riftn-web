@@ -1146,7 +1146,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       return;
     }
     const toastId = 'livechat-voice-upload';
-    toast.loading(_copy("copy.97a0afff525e", { defaultValue: "Uploading voice note..." }), { id: toastId });
+    toast.loading(_copy("copy.97a0afff525e", { defaultValue: "Uploading voice note…" }), { id: toastId });
     try {
       const { url, duration } = await uploadLiveChatVoice(blob);
       await send('', 'audio', undefined, undefined, url, duration);

@@ -104,8 +104,8 @@ const GroupCallModal: React.FC = () => {
       ? t('calls.isCalling', { name: caller.name, defaultValue: '{{name}} is calling' })
       : isRinging
         ? currentCall.group_id === PUBLIC_CHAT_CALL_ID
-          ? t('calls.waitingForPeople', 'Waiting for people to join...')
-          : t('calls.callingGroup', 'Ringing the group...')
+          ? t('calls.waitingForPeople', 'Waiting for people to join…')
+          : t('calls.callingGroup', 'Ringing the group…')
         : t('calls.connecting');
     return (
       <CallStage peer={stagePeer} onMinimize={isIncoming ? undefined : minimizeCall} minimizeLabel={t('calls.minimize')}>

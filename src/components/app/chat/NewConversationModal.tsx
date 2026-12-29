@@ -154,7 +154,7 @@ function UserSearchResult({
         )}
         {isLoading && (
           <p className="text-xs text-zinc-400 mt-1 flex items-center gap-1">
-            <Loader2 className="w-3 h-3 animate-spin" />{_copy("copy.36387a86fa81", { defaultValue: "Sending invite..." })}</p>
+            <Loader2 className="w-3 h-3 animate-spin" />{_copy("copy.36387a86fa81", { defaultValue: "Sending invite…" })}</p>
         )}
       </div>
     </button>
@@ -236,7 +236,7 @@ function FeePaymentStep({
     setIsSending(true);
     if (inApp.enabled) {
       try {
-        toast.loading(_copy("copy.aa3489b23c1c", { defaultValue: "Sending tip to unlock DMs..." }), { id: 'dm-fee-gate' });
+        toast.loading(_copy("copy.aa3489b23c1c", { defaultValue: "Sending tip to unlock DMs…" }), { id: 'dm-fee-gate' });
         const receipt = await inApp.pay({ ref: startRef(user.address), to: user.address!, amount });
         toast.success(dhbText(_copy("copy.a247af008271", { defaultValue: "Paid {{value1}} tokens. Opening chat.", value1: amount.toLocaleString() })), { id: 'dm-fee-gate' });
         try {
@@ -268,7 +268,7 @@ function FeePaymentStep({
         return;
       }
 
-      toast.loading(_copy("copy.aa3489b23c1c", { defaultValue: "Sending tip to unlock DMs..." }), { id: 'dm-fee-gate' });
+      toast.loading(_copy("copy.aa3489b23c1c", { defaultValue: "Sending tip to unlock DMs…" }), { id: 'dm-fee-gate' });
 
       const tipResult = await sendTip({
         tokenId: 0,
@@ -369,7 +369,7 @@ function FeePaymentStep({
       <div>
         <p className="text-white/60 text-xs mb-1.5">{_copy("copy.7a057bd996a3", { defaultValue: "Your message" })}</p>
         <MessageField
-          placeholder={_copy("copy.75e4e6c299c4", { defaultValue: "Type your first message..." })}
+          placeholder={_copy("copy.75e4e6c299c4", { defaultValue: "Type your first message" })}
           value={messageText}
           onValue={setMessageText}
           disabled={isSending}
@@ -387,7 +387,7 @@ function FeePaymentStep({
       >
         {isSending && !customAmount ? (
           <>
-            <Loader2 className="w-4 h-4 mr-2 animate-spin" />{_copy("copy.f40a853e58a1", { defaultValue: "Processing..." })}</>
+            <Loader2 className="w-4 h-4 mr-2 animate-spin" />{_copy("copy.f40a853e58a1", { defaultValue: "Processing…" })}</>
         ) : (
           <>
             <img src={dehubCoin} alt={tokenLabel()} className="w-4 h-4 mr-2" />{_copy("copy.052503ac5a38", { defaultValue: "Pay {{value1}} & start chat", value1: fee.toLocaleString() })}</>
@@ -567,7 +567,7 @@ export function NewConversationModal({
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-500" />
               <Input
                 type="search"
-                placeholder={_copy("copy.c45e9566dc3b", { defaultValue: "Search by username..." })}
+                placeholder={_copy("copy.c45e9566dc3b", { defaultValue: "Search by username" })}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10 bg-white/5 border-white/10 text-white placeholder:text-zinc-500 rounded-xl"

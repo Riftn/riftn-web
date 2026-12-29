@@ -64,6 +64,7 @@ const PostModal = React.lazy(() =>
 import { useAuth } from '@/contexts/AuthContext';
 import { useAccountSignOut } from './AccountSignOut';
 import { canManageAgents } from '@/lib/agent-access';
+import { countWord } from '@/lib/count-word';
 
 // Loaded on first empty search: it pulls in the Requests board's submit code.
 // The phone menu's tiles and tab row: only drawn once the menu opens, so they
@@ -339,7 +340,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
               <p data-testid="menu-follow-counts" className="flex min-w-0 flex-wrap items-center gap-x-3 text-[13px] font-semibold text-zinc-400 tabular-nums">
                 <button type="button" data-testid="menu-followers" onClick={() => openFollowList('followers')} className="flex min-w-0 items-center gap-1 py-1 -my-1 text-left">
                   <span className="flex-shrink-0 font-bold text-zinc-200">{compactCount(menuFollowers ?? 0)}</span>
-                  <span className="min-w-0 truncate">{t('profile.followers')}</span>
+                  <span className="min-w-0 truncate">{countWord(t('profile.followers'), menuFollowers)}</span>
                 </button>
                 {/* No dot between: on a narrow phone Following drops to its own
                     line instead of running under the balance chip. */}

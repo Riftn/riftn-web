@@ -149,7 +149,7 @@ export default function PostJobPage() {
                 <Field label={t('careers.workEmail', 'Work email')} hint={t('careers.workEmailHint', "On your company's own domain. We send a code there. Gmail and other free emails can't post jobs.")}>
                   <input type="email" value={company.email} maxLength={254} autoComplete="email" autoCapitalize="none" placeholder={t('careers.workEmailExample', 'info@yourcompany.com')} onChange={(event) => setCompany({ ...company, email: event.target.value })} />
                 </Field>
-                <KitButton type="submit" disabled={!readyToSend || send.isPending}>{send.isPending ? t('careers.sending', 'Sending...') : t('careers.sendCode', 'Send code')}</KitButton>
+                <KitButton type="submit" disabled={!readyToSend || send.isPending}>{send.isPending ? t('careers.sending', 'Sending…') : t('careers.sendCode', 'Send code')}</KitButton>
               </form>
             </PageSection>
             <InterviewNote />
@@ -169,7 +169,7 @@ export default function PostJobPage() {
                 </Field>
                 <div className="careers-actions">
                   <KitButton variant="quiet" onClick={() => setSent(null)}>{t('careers.changeEmail', 'Change email')}</KitButton>
-                  <KitButton type="submit" disabled={code.length !== 6 || confirm.isPending}>{confirm.isPending ? t('careers.checking', 'Checking...') : t('careers.next', 'Next')}</KitButton>
+                  <KitButton type="submit" disabled={code.length !== 6 || confirm.isPending}>{confirm.isPending ? t('careers.checking', 'Checking…') : t('careers.next', 'Next')}</KitButton>
                 </div>
               </form>
             </PageSection>

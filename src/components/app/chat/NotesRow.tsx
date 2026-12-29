@@ -403,8 +403,8 @@ function NotePage({ entry, onSend, onTyping }: { entry: NoteEntry; onSend: (text
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           maxLength={1000}
-          placeholder={t('notes.replyTo', { defaultValue: 'Reply to {{name}}…', name })}
-          aria-label={t('notes.replyTo', { defaultValue: 'Reply to {{name}}…', name })}
+          placeholder={t('notes.replyTo', { defaultValue: 'Reply to {{name}}', name })}
+          aria-label={t('notes.replyTo', { defaultValue: 'Reply to {{name}}', name })}
           className="h-12 min-w-0 flex-1 rounded-[14px] border border-white/25 bg-black/20 px-4 text-[15px] text-white outline-none backdrop-blur-md"
         />
         {text.trim() ? (
@@ -591,8 +591,8 @@ function NoteWriter({ me, mine, onClose }: { me: StoryAuthor; mine: Note | null;
               rows={1}
               onChange={e => setText(e.target.value.replace(/\n/g, ' '))}
               onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); share(); } }}
-              placeholder={t('notes.placeholder', { defaultValue: 'Share a thought…' })}
-              aria-label={t('notes.placeholder', { defaultValue: 'Share a thought…' })}
+              placeholder={t('notes.placeholder', { defaultValue: 'Share a thought' })}
+              aria-label={t('notes.placeholder', { defaultValue: 'Share a thought' })}
               style={{ fontSize: size, ['--note-size' as string]: `${size}px`, caretColor: '#fff', textShadow: WORD_SHADOW }}
               className="-mb-1 block w-full resize-none overflow-hidden bg-transparent pb-1 text-center font-extrabold leading-[1.18] text-white outline-none"
             />

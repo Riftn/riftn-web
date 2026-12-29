@@ -247,7 +247,7 @@ function ImageGenerationLoader() {
   return (
     <div className="flex justify-start">
       <div role="status" className="theme-skeleton shimmer-skeleton flex aspect-square w-[85%] max-w-[320px] items-end rounded-lg p-3">
-        <span className="text-sm text-white/70">{_copy("copy.ed9620daafe8", { defaultValue: "Generating image..." })}</span>
+        <span className="text-sm text-white/70">{_copy("copy.ed9620daafe8", { defaultValue: "Generating image…" })}</span>
       </div>
     </div>
   );
@@ -1019,7 +1019,7 @@ function AssistantPageForAccount() {
       const restoredMessage: Message = {
         id: pending.messageId,
         role: 'assistant',
-        content: pending.content || _translateCopy("copy.ca1c93c8986f", { defaultValue: "Resuming processing..." }),
+        content: pending.content || _translateCopy("copy.ca1c93c8986f", { defaultValue: "Resuming processing…" }),
         isToolProcessing: true,
         toolRequestId: pending.requestId,
         toolAppId: pending.appId,
@@ -1055,7 +1055,7 @@ function AssistantPageForAccount() {
         const restoredMsg: Message = {
           id: pending.messageId,
           role: 'assistant',
-          content: pending.content || _translateCopy("copy.e30bd852819d", { defaultValue: "Resuming video generation..." }),
+          content: pending.content || _translateCopy("copy.e30bd852819d", { defaultValue: "Resuming video generation…" }),
           isVideoGenerating: true,
           videoPredictionId: pending.predictionId,
         };
@@ -1244,7 +1244,7 @@ function AssistantPageForAccount() {
       const assistantMessage: Message = {
         id: messageId,
         role: 'assistant',
-        content: `${_translateCopy("copy.acce6b5b88e4", { defaultValue: "Generating video with **{{value1}}**...", value1: videoModel.name })}\n\n_${_translateCopy("copy.6945e5fa7a6a", { defaultValue: "This may take 1-3 minutes" })}_`,
+        content: `${_translateCopy("copy.acce6b5b88e4", { defaultValue: "Generating video with **{{value1}}**…", value1: videoModel.name })}\n\n_${_translateCopy("copy.6945e5fa7a6a", { defaultValue: "This may take 1-3 minutes" })}_`,
         isVideoGenerating: true,
         videoPredictionId: data.predictionId
       };
@@ -1264,7 +1264,7 @@ function AssistantPageForAccount() {
         messageId,
         provider: data.provider,
         falAppId: data.falAppId,
-        content: `${_translateCopy("copy.acce6b5b88e4", { defaultValue: "Generating video with **{{value1}}**...", value1: videoModel.name })}\n\n_${_translateCopy("copy.6945e5fa7a6a", { defaultValue: "This may take 1-3 minutes" })}_`,
+        content: `${_translateCopy("copy.acce6b5b88e4", { defaultValue: "Generating video with **{{value1}}**…", value1: videoModel.name })}\n\n_${_translateCopy("copy.6945e5fa7a6a", { defaultValue: "This may take 1-3 minutes" })}_`,
       });
 
       finishDraft();
@@ -1529,7 +1529,7 @@ function AssistantPageForAccount() {
         const assistantMessage: Message = {
           id: messageId,
           role: 'assistant',
-          content: `${_translateCopy("copy.e5010bd7c215", { defaultValue: "Processing with **{{value1}}**...", value1: label })}\n\n_${desc}_`,
+          content: `${_translateCopy("copy.e5010bd7c215", { defaultValue: "Processing with **{{value1}}**…", value1: label })}\n\n_${desc}_`,
           isToolProcessing: true,
           toolRequestId: data.requestId,
           toolAppId: data.appId,
@@ -2321,9 +2321,9 @@ function AssistantPageForAccount() {
     : 'thinking';
   const voiceStatusLine: Record<LiquidOrbMode, string> = {
     idle: _copy("copy.1607715e45ed", { defaultValue: "Tap the ball to talk, or type below" }),
-    listening: _copy("copy.c9f2a4e7d1b5", { defaultValue: "Listening... tap the ball to send" }),
-    thinking: _copy("copy.b4739a4f0865", { defaultValue: "Thinking..." }),
-    speaking: _copy("copy.f2ef1cac7f88", { defaultValue: "Speaking..." }),
+    listening: _copy("copy.c9f2a4e7d1b5", { defaultValue: "Listening… tap the ball to send" }),
+    thinking: _copy("copy.b4739a4f0865", { defaultValue: "Thinking…" }),
+    speaking: _copy("copy.f2ef1cac7f88", { defaultValue: "Speaking…" }),
   };
   const greetings = [
     _copy("copy.d1a0c7e2f301", { defaultValue: "What's on your mind today?" }),
@@ -2743,7 +2743,7 @@ function AssistantPageForAccount() {
                 disabled={isLoading && !voiceAssistant.isVoiceMode}
                 label={orbMode === 'listening' ? _copy("copy.b3e8d1c6f0a2", { defaultValue: "Tap to send" })
                   : orbMode === 'speaking' ? _copy("copy.28d03596d24e", { defaultValue: "Skip" })
-                  : orbMode === 'thinking' ? _copy("copy.b4739a4f0865", { defaultValue: "Thinking..." })
+                  : orbMode === 'thinking' ? _copy("copy.b4739a4f0865", { defaultValue: "Thinking…" })
                   : _copy("copy.a7c1e0f4b2d9", { defaultValue: "Tap to talk" })}
               />
               {voiceAssistant.isVoiceMode ? (

@@ -313,23 +313,23 @@ const [modelSearch, setModelSearch] = useState('');
         setIsUploading(true);
         try {
           if (referenceImages.length > 0) {
-            toast.loading(_copy("copy.89e6858f1b9a", { defaultValue: "Uploading reference images..." }), { id: 'video-gen-payment' });
+            toast.loading(_copy("copy.89e6858f1b9a", { defaultValue: "Uploading reference images…" }), { id: 'video-gen-payment' });
             options.referenceImageUrls = await Promise.all(
               referenceImages.map((r) => uploadToStorage(r.file, 'video-ref-images')),
             );
           }
           if (endFrameFile) {
-            toast.loading(_copy("copy.ed6c51709397", { defaultValue: "Uploading end frame..." }), { id: 'video-gen-payment' });
+            toast.loading(_copy("copy.ed6c51709397", { defaultValue: "Uploading end frame…" }), { id: 'video-gen-payment' });
             options.endFrameUrl = await uploadToStorage(endFrameFile.file, 'video-end-frames');
           }
           if (audioFiles.length > 0) {
-            toast.loading(_copy("copy.12d3032e240b", { defaultValue: "Uploading audio..." }), { id: 'video-gen-payment' });
+            toast.loading(_copy("copy.12d3032e240b", { defaultValue: "Uploading audio…" }), { id: 'video-gen-payment' });
             options.audioUrls = await Promise.all(
               audioFiles.map((f) => uploadToStorage(f, 'video-audio')),
             );
           }
           if (videoFiles.length > 0) {
-            toast.loading(_copy("copy.5392a62fda9b", { defaultValue: "Uploading video references..." }), { id: 'video-gen-payment' });
+            toast.loading(_copy("copy.5392a62fda9b", { defaultValue: "Uploading video references…" }), { id: 'video-gen-payment' });
             options.videoUrls = await Promise.all(
               videoFiles.map((f) => uploadToStorage(f, 'video-refs')),
             );
@@ -574,7 +574,7 @@ setModelSearch('');
                 <textarea
                   value={negativePrompt}
                   onChange={(e) => setNegativePrompt(e.target.value)}
-                  placeholder={_copy("copy.d5e3a72caf7e", { defaultValue: "Elements to exclude, e.g. blur, watermark, low quality..." })}
+                  placeholder={_copy("copy.d5e3a72caf7e", { defaultValue: "Elements to exclude, e.g. blur, watermark, low quality…" })}
                   className="w-full bg-zinc-900/60 border border-zinc-700/50 rounded-lg p-2 text-sm text-white placeholder:text-zinc-600 resize-none focus:outline-none focus:border-white/40"
                   rows={2}
                   maxLength={500}
@@ -823,13 +823,13 @@ setModelSearch('');
           >
             {isUploading ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.72cb29c90ccd", { defaultValue: "Uploading..." })}</>
+                <Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.72cb29c90ccd", { defaultValue: "Uploading…" })}</>
             ) : isPaying ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.6f1c75a574dc", { defaultValue: "Paying..." })}</>
+                <Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.6f1c75a574dc", { defaultValue: "Paying…" })}</>
             ) : isGenerating ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.49286f33b674", { defaultValue: "Generating..." })}</>
+                <Loader2 className="w-4 h-4 animate-spin" />{_copy("copy.49286f33b674", { defaultValue: "Generating…" })}</>
             ) : needsTokens ? (
               t('coinPay.open', { defaultValue: 'Pay with another coin' })
             ) : (

@@ -39,6 +39,7 @@ import { resolveViewCount } from '@/lib/engagement';
 import { formatCount } from '@/lib/format-count';
 import { formatCount as formatShortCount } from '@/lib/format-count';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { countWord } from '@/lib/count-word';
 /**
  * Per-1000-view creator payout, in USD, before tax.
  *
@@ -179,7 +180,7 @@ export function EarningsComparison() {
             <div className="py-1">
               <p className="text-zinc-500 text-[11px]">{_copy("copy.ddcfdfe02311", { defaultValue: "Total views" })}</p>
               <p className="text-white text-lg font-bold mt-0.5">{compact(totalViews)}</p>
-              <p className="text-zinc-500 text-[11px] mt-0.5">{_copy("copy.29aa7a49aa25", { defaultValue: "across " })}{formatCount(postCount)}{_copy("copy.e8468d49b505", { defaultValue: " posts" })}</p>
+              <p className="text-zinc-500 text-[11px] mt-0.5">{_copy("copy.29aa7a49aa25", { defaultValue: "across " })}{formatCount(postCount)}{countWord(_copy("copy.e8468d49b505", { defaultValue: " posts" }), postCount)}</p>
             </div>
             <div className="py-1">
               <p className="text-zinc-500 text-[11px]">{_copy("copy.9f9c6f0d0963", { defaultValue: "Your Riftn RPM" })}</p>

@@ -1282,7 +1282,7 @@ function AuthorThreadGallery() {
 // into it to check long text uses the whole width and the buttons drop below.
 function ThreadedComposerGallery() {
   const labels = useMemo<ThreadedCommentsLabels>(() => ({
-    addComment: 'Add a comment...', writeReply: 'Write a reply...', reply: 'Reply',
+    addComment: 'Add a comment', writeReply: 'Write a reply', reply: 'Reply',
     replyingTo: (name) => `Replying to ${name}`, edited: 'edited', empty: 'No comments yet',
     showMoreReplies: (count) => `Show ${formatCount(count)} more replies`,
   }), []);

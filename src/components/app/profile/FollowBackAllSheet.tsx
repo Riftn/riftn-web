@@ -135,7 +135,7 @@ export function FollowBackAllButton({ onClick, finding, working, completed, tota
           <Loader2 className="w-4 h-4 mr-2 animate-spin" />
           {working && total > 0
             ? t('follow.followingBackProgress', { defaultValue: 'Following back {{completed}} of {{total}}', completed, total })
-            : t('follow.findingFollowers', 'Finding followers...')}
+            : t('follow.findingFollowers', 'Finding followers…')}
         </>
       ) : (
         <>

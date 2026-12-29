@@ -260,7 +260,7 @@ function WalletSurvey({ walletAddress }: { walletAddress: string }) {
 
         <KitButton className="mt-4 w-full" onClick={() => void handleNext()} disabled={!hasAnswer || submitting}>
           {submitting
-            ? _copy("copy.64115d5b9c79", { defaultValue: "Submitting..." })
+            ? _copy("copy.64115d5b9c79", { defaultValue: "Submitting…" })
             : isLastStep
               ? _copy("copy.1d5c2a48642c", { defaultValue: "Submit " })
               : _copy("copy.cd447acb4270", { defaultValue: "Next " })}

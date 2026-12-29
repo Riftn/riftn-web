@@ -341,7 +341,7 @@ export function PosterConfigDialog({ open, onOpenChange, userPrompt, onConfirm }
                 aria-label={_copy("copy.e12e4ed58e74", { defaultValue: "Style" })}
                 className="h-11 w-full rounded-xl border border-white/10 bg-white/5 px-3 text-sm text-white focus:ring-0 focus:ring-offset-0"
               >
-                <SelectValue placeholder={_copy("copy.cba3a8fc4421", { defaultValue: "Select style…" })} />
+                <SelectValue placeholder={_copy("copy.cba3a8fc4421", { defaultValue: "Select style" })} />
               </SelectTrigger>
               <SelectContent position="popper" side="bottom" sideOffset={6} align="start" className="max-h-[50vh] w-[var(--radix-select-trigger-width)]">
                 {STYLES.map(s => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}

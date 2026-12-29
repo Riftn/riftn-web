@@ -72,7 +72,7 @@ export function JobForm({ company, slug, job, onChange, onSubmit, onCancel, savi
       <div className="careers-actions">
         {onCancel && <KitButton variant="quiet" onClick={onCancel}>{t('common.cancel', 'Cancel')}</KitButton>}
         <KitButton type="submit" disabled={!!problem || saving}>
-          {saving ? t('careers.saving', 'Saving...') : editing ? t('careers.saveJob', 'Save job') : t('careers.publishJob', 'Post job')}
+          {saving ? t('careers.saving', 'Saving…') : editing ? t('careers.saveJob', 'Save job') : t('careers.publishJob', 'Post job')}
         </KitButton>
       </div>
     </form>

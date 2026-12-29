@@ -45,7 +45,7 @@ describe('PostCommentsPeek', () => {
 
   it('asks for the first comment when there is none, and goes away when comments are off', async () => {
     const { view, again } = await show({ knownCount: 0 });
-    expect(screen.getByRole('button')).toHaveTextContent('Add a comment...');
+    expect(screen.getByRole('button')).toHaveTextContent('Add a comment');
     expect(screen.getByRole('button')).not.toHaveTextContent('0');
     again({ disabled: true });
     expect(view.container).toBeEmptyDOMElement();

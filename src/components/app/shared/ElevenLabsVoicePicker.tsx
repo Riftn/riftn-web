@@ -133,7 +133,7 @@ export function ElevenLabsVoicePicker({
         <Input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder={_copy("copy.7a5608f9e9c9", { defaultValue: "Search voices..." })}
+          placeholder={_copy("copy.7a5608f9e9c9", { defaultValue: "Search voices" })}
           className="h-9 pl-9"
         />
       </div>

@@ -64,7 +64,7 @@ function RailTranslateButton({ control }: { control: RailTranslate }) {
     >
       {control.isLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Languages className="h-4 w-4" />}
       {control.isLoading
-        ? t('common.translating', 'Translating...')
+        ? t('common.translating', 'Translating…')
         : control.error
           ? control.error
           : lang

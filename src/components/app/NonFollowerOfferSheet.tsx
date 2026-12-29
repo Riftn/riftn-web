@@ -40,7 +40,7 @@ export function NonFollowerOfferSheet({ open, onOpenChange, stage, count, done =
       ? t('follow.nonFollowers.doneSome', 'Unfollowed {{done}} accounts. {{failed}} could not be unfollowed.', { done, failed })
       : t('follow.nonFollowers.doneAll', 'Unfollowed {{done}} accounts that were not following you back.', { done }))
     : stage === 'working'
-      ? t('follow.nonFollowers.working', 'Unfollowing {{done}} of {{total}}...', { done, total: count })
+      ? t('follow.nonFollowers.working', 'Unfollowing {{done}} of {{total}}…', { done, total: count })
       : stage === 'error'
         ? t('follow.nonFollowers.failed', 'Could not start. Try again in a minute.')
         : stage === 'confirm'

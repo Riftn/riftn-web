@@ -173,7 +173,7 @@ export function ProfileSelectSheet({ open, onOpenChange, address, preview }: Pro
         </button>
       </div>
       <div data-vaul-no-drag className="pa-scroll">
-        {state === 'loading' && rows.length === 0 && <PageRowsLoading rows={5} label={t('common.loading', 'Loading...')} className="py-3" />}
+        {state === 'loading' && rows.length === 0 && <PageRowsLoading rows={5} label={t('common.loading', 'Loading…')} className="py-3" />}
         {state === 'failed' && <LoadFailed onRetry={() => setAttempt((n) => n + 1)} />}
         {state === 'ready' && rows.length === 0 && <p className="pa-note">{t('profile.select.empty', 'You have no posts yet.')}</p>}
         {rows.length > 0 && (

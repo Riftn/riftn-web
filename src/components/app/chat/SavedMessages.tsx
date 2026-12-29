@@ -280,7 +280,7 @@ export function SavedMessagesView({ address, chats, onBack, onOpenChat, initialT
           {!folderId && !naming && (
             <form className="mb-2 flex items-end gap-2 rounded-2xl border border-white/10 bg-white/5 p-2" onSubmit={event => { event.preventDefault(); void send(); }}>
               <GrowingTextarea rows={2} maxLength={4000} value={draft} readOnly={sending}
-                aria-label={title} placeholder={t('messages.typeMessage', { defaultValue: 'Type a message...' })}
+                aria-label={title} placeholder={t('messages.typeMessage', { defaultValue: 'Type a message' })}
                 className="max-h-32 min-h-11 min-w-0 flex-1 resize-none [field-sizing:content] bg-transparent px-2 py-1 text-base text-white placeholder:text-zinc-400"
                 max={128}
                 onValue={setDraft}

@@ -244,7 +244,7 @@ interface CommentsSectionProps {
    *  page layout skip the loading header when the post has no comments, so
    *  nothing appears and then vanishes under the post. */
   knownCount?: number;
-  /** Composer hint for a new comment; Shorts says "Say something...". */
+  /** Composer hint for a new comment; Shorts says "Say something". */
   placeholder?: string;
 }
 

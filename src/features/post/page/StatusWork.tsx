@@ -85,8 +85,8 @@ export default function StatusWork({ me, onDone }: { me: StoryAuthor; onDone: ()
                 style={{ fontSize: size }}
                 onChange={(e) => setText(e.target.value.replace(/\n/g, ' '))}
                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); share(); } }}
-                placeholder={t('notes.placeholder', { defaultValue: 'Share a thought…' })}
-                aria-label={t('notes.placeholder', { defaultValue: 'Share a thought…' })}
+                placeholder={t('notes.placeholder', { defaultValue: 'Share a thought' })}
+                aria-label={t('notes.placeholder', { defaultValue: 'Share a thought' })}
               />
             </div>
             <i className="cp-status-dot" /><i className="cp-status-dot" />

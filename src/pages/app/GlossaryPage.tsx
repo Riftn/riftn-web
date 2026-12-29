@@ -308,7 +308,7 @@ export default function GlossaryPage({ embedded = false }: { embedded?: boolean 
       <Input
         value={searchQuery}
         onChange={(e) => setSearchQuery(e.target.value)}
-        placeholder={_copy("copy.06b670994b28", { defaultValue: "Search glossary..." })}
+        placeholder={_copy("copy.06b670994b28", { defaultValue: "Search glossary" })}
         className="pl-9 bg-white/[0.04] border-white/[0.08] text-white placeholder:text-zinc-500 h-9 text-sm rounded-xl"
       />
     </div>

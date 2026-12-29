@@ -51,7 +51,7 @@ function TranslatedPicture({ page, at }: { page: ImageTranslationPage; at: numbe
       <img src={page.url} alt={String(at + 1)} loading="lazy" draggable={false} className="h-16 w-12 shrink-0 rounded-lg object-cover" />
       <div className="min-w-0 flex-1">
         {page.loading ? (
-          <div className="space-y-2 pt-1" role="status" aria-label={_copy("copy.698275f4f03b", { defaultValue: "Extracting and translating text..." })}>
+          <div className="space-y-2 pt-1" role="status" aria-label={_copy("copy.698275f4f03b", { defaultValue: "Extracting and translating text…" })}>
             <Skeleton className="h-3 w-11/12" />
             <Skeleton className="h-3 w-3/4" />
           </div>
@@ -112,7 +112,7 @@ export function ImageTranslationSheet({
           {isLoading && (
             <div className="flex flex-col items-center justify-center py-12 gap-3">
               <Loader2 className="w-8 h-8 text-white animate-spin" />
-              <p className="text-zinc-400 text-sm">{_copy("copy.698275f4f03b", { defaultValue: "Extracting and translating text..." })}</p>
+              <p className="text-zinc-400 text-sm">{_copy("copy.698275f4f03b", { defaultValue: "Extracting and translating text…" })}</p>
             </div>
           )}
 

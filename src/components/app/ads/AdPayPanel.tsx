@@ -106,7 +106,7 @@ export function AdPayPanel({ suggestedUsd, onCredited, onCancel, cancelLabel, on
     return (
       <div className="ads-form text-white" role="status">
         <p className="ads-strong">
-          {landed ? t('ads.paidLanded', { defaultValue: 'Paid. Adding {{amount}} to your ads...', amount: `$${landed / TOKENS_PER_USD}` })
+          {landed ? t('ads.paidLanded', { defaultValue: 'Paid. Adding {{amount}} to your ads…', amount: `$${landed / TOKENS_PER_USD}` })
             : waiting ? t('packPay.pending') : t('packPay.cancelled')}
         </p>
         {landed ? <KitButton disabled={isPending} onClick={finish}>{t('ads.retry')}</KitButton>
@@ -138,7 +138,7 @@ export function AdPayPanel({ suggestedUsd, onCredited, onCancel, cancelLabel, on
           {short > 0 && <p className="ads-muted">{t('stores.needMoreTokens', { defaultValue: 'You need {{amount}} more tokens', amount: whole(short) })}</p>}
           {short > 0 ? <KitButton disabled={busy} onClick={() => setPayWith('usd')}>{t('ads.payAnotherWay', 'Pay another way')}</KitButton> : (
             <KitButton disabled={busy || have === null} onClick={payTokens}>
-              {isPending ? t('ads.paying', 'Paying...') : t('ads.payAmountTokens', { defaultValue: 'Pay {{amount}} tokens', amount: whole(need) })}
+              {isPending ? t('ads.paying', 'Paying…') : t('ads.payAmountTokens', { defaultValue: 'Pay {{amount}} tokens', amount: whole(need) })}
             </KitButton>
           )}
         </>

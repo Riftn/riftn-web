@@ -116,7 +116,7 @@ export function usePPVPayment({
     if (appTokens && !isSolanaChain(postChainId) && isDhbSymbol(currency)) {
       setIsPaying(true);
       try {
-        toast.loading(_copy("copy.46d0718fb64a", { defaultValue: "Unlocking content..." }), { id: 'ppv-payment' });
+        toast.loading(_copy("copy.46d0718fb64a", { defaultValue: "Unlocking content…" }), { id: 'ppv-payment' });
         const res = await payPpvWithAppTokens(String(tokenId));
         const balanceKey = [APP_TOKENS_QUERY_KEY, walletAddress.toLowerCase()];
         queryClient.setQueryData(balanceKey, (old: any) => (old ? { ...old, balance: res.balance } : old));
@@ -255,7 +255,7 @@ export function usePPVPayment({
         return;
       }
 
-      toast.loading(_copy("copy.46d0718fb64a", { defaultValue: "Unlocking content..." }), { id: 'ppv-payment' });
+      toast.loading(_copy("copy.46d0718fb64a", { defaultValue: "Unlocking content…" }), { id: 'ppv-payment' });
       const ppvResult = await sendFundsForPPV({
         tokenId,
         amount: price,

@@ -325,7 +325,7 @@ function VoiceMessagePlayer({
     return (
       <div className="flex items-center gap-2 min-w-[120px] py-2 px-3 rounded-lg bg-zinc-700/50">
         <Loader2 className="w-4 h-4 animate-spin text-zinc-400 flex-shrink-0" />
-        <span className="text-sm text-zinc-400">{_copy("copy.1d6631af3074", { defaultValue: "Uploading voice..." })}</span>
+        <span className="text-sm text-zinc-400">{_copy("copy.1d6631af3074", { defaultValue: "Uploading voice…" })}</span>
       </div>
     );
   }
@@ -539,7 +539,7 @@ function EncryptedMediaBody({
             {fileFailed
               ? _copy("copy.ca1844969742", { defaultValue: "Unavailable" })
               : uploading
-                ? _copy("copy.c62cd2cb247c", { defaultValue: "Uploading file..." })
+                ? _copy("copy.c62cd2cb247c", { defaultValue: "Uploading file…" })
                 : <>{getAttachmentLabel(media.name || '')}{media.size ? ` · ${formatAttachmentSize(media.size)}` : ''}</>}
           </span>
         </span>
@@ -868,7 +868,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
   const saveDownload = useCallback(async () => {
     if (!downloadTarget) return;
     const toastId = `dm-download-${message._id}`;
-    toast.loading(_copy("copy.757726036c1c", { defaultValue: "Preparing download..." }), { id: toastId });
+    toast.loading(_copy("copy.757726036c1c", { defaultValue: "Preparing download…" }), { id: toastId });
     try {
       await downloadMedia(downloadTarget.url, downloadTarget.name);
       toast.success(_copy("copy.efece5dd1933", { defaultValue: "Download started" }), { id: toastId });
@@ -1789,7 +1789,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
                   <div className="flex items-center gap-2 min-w-[120px] py-4 px-3 rounded-lg bg-zinc-700/50">
                     <Loader2 className="w-5 h-5 animate-spin text-zinc-400 flex-shrink-0" />
                     <span className="text-sm text-zinc-400">
-                      {isFileMedia ? _copy("copy.c62cd2cb247c", { defaultValue: "Uploading file..." }) : _copy("copy.1b7dbc58638c", { defaultValue: "Uploading image..." })}
+                      {isFileMedia ? _copy("copy.c62cd2cb247c", { defaultValue: "Uploading file…" }) : _copy("copy.1b7dbc58638c", { defaultValue: "Uploading image…" })}
                     </span>
                   </div>
                 )}
@@ -3485,7 +3485,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         }
 
         console.log('[DM Fee] Paying', activeFee, 'DHB to recipient:', recipientAddress, '| chain:', chainId);
-        toast.loading(_copy("copy.c03dae247d6d", { defaultValue: "Processing payment..." }), { id: 'dm-fee-send' });
+        toast.loading(_copy("copy.c03dae247d6d", { defaultValue: "Processing payment…" }), { id: 'dm-fee-send' });
 
         if (inApp.enabled) {
           const ref = `fee:${recipientAddress.toLowerCase()}:${content.trim()}`;
@@ -4120,7 +4120,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
             type="text"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            placeholder={_copy("copy.764a5aa003f8", { defaultValue: "Search messages..." })}
+            placeholder={_copy("copy.764a5aa003f8", { defaultValue: "Search messages" })}
             className="flex-1 bg-transparent text-base md:text-sm text-white placeholder:text-zinc-500 outline-none"
           />
           {searchQuery && (

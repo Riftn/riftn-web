@@ -109,7 +109,7 @@ export function useEventGatePayment({
           await switchChain(chainId);
           const signerAddress = await getWalletAddress();
           if (signerAddress.toLowerCase() !== walletAddress.toLowerCase()) throw new Error('Select your signed-in wallet.');
-          toast.loading(_copy("copy.c03dae247d6d", { defaultValue: "Processing payment..." }), { id: 'gate-payment' });
+          toast.loading(_copy("copy.c03dae247d6d", { defaultValue: "Processing payment…" }), { id: 'gate-payment' });
           const sent = await sendTip({
             tokenId: quote.reference, amount, to: quote.recipient, chainId, signerAddress,
             beforeSubmit: async () => {

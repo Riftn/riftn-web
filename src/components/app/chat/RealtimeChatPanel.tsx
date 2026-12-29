@@ -238,7 +238,7 @@ export function RealtimeChatPanel({
   const { t: _copy } = _useCopy();
   const title = titleProp ?? _copy("copy.1c7cc7287ca8", { defaultValue: "Live chat" });
   const emptyHint = emptyHintProp ?? _copy("publicChat.noMessages", { defaultValue: "No messages yet" });
-  const placeholder = placeholderProp ?? _copy("copy.8cbff9ea966c", { defaultValue: "Type here..." });
+  const placeholder = placeholderProp ?? _copy("copy.8cbff9ea966c", { defaultValue: "Type here" });
   const signInLabel = signInLabelProp ?? _copy("copy.048ff525a56b", { defaultValue: "Sign in to chat" });
   const [newMessage, setNewMessage] = useDraft(draftKey);
   const [replyTo, setReplyTo] = useDraftState<RealtimeChatMessage | null>(draftKey ? `${draftKey}:reply` : null, null);

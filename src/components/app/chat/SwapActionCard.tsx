@@ -219,7 +219,7 @@ function SwapActionCardMarket({ action, autoQuote = false }: SwapActionCardProps
 
         {status === 'quoting' && (
           <Button disabled className="w-full text-sm" size="sm">
-            <Loader2 className="w-3.5 h-3.5 animate-spin mr-2" />{_copy("copy.2eef6c9af0ae", { defaultValue: "Getting quote..." })}</Button>
+            <Loader2 className="w-3.5 h-3.5 animate-spin mr-2" />{_copy("copy.2eef6c9af0ae", { defaultValue: "Getting quote…" })}</Button>
         )}
 
         {status === 'quoted' && (
@@ -240,7 +240,7 @@ function SwapActionCardMarket({ action, autoQuote = false }: SwapActionCardProps
 
         {status === 'swapping' && (
           <Button disabled className="w-full text-sm" size="sm">
-            <Loader2 className="w-3.5 h-3.5 animate-spin mr-2" />{_copy("copy.24df132b16d3", { defaultValue: "Swapping..." })}</Button>
+            <Loader2 className="w-3.5 h-3.5 animate-spin mr-2" />{_copy("copy.24df132b16d3", { defaultValue: "Swapping…" })}</Button>
         )}
 
         {(status === 'error') && (

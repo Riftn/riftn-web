@@ -78,8 +78,8 @@ export function BuildPersonPicker({ person, onPick, onOpen, rows, loading = fals
           autoFocus
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder={t('features.findPerson', 'Find a person…')}
-          aria-label={t('features.findPerson', 'Find a person…')}
+          placeholder={t('features.findPerson', 'Find a person')}
+          aria-label={t('features.findPerson', 'Find a person')}
           className="mb-2 h-9 rounded-xl text-foreground"
         />
         <ul className="max-h-72 overflow-y-auto">

@@ -81,7 +81,7 @@ export function PostCommentsPeek({ tokenId, knownCount, authorAddress, openNow, 
           )}
         </span>
       ) : (
-        <span className="mt-1 block text-[13px] text-zinc-400">{t('features.addComment', 'Add a comment...')}</span>
+        <span className="mt-1 block text-[13px] text-zinc-400">{t('features.addComment', 'Add a comment')}</span>
       )}
     </button>
   );

@@ -46,8 +46,8 @@ export const bho = {
     lightMode: 'लाइट मोड',
     darkMode: 'डार्क मोड',
     theme: 'थीम',
-    loading: 'लोड हो रहल बा...',
-    search: 'दस्तावेज खोजीं...',
+    loading: 'लोड हो रहल बा…',
+    search: 'दस्तावेज खोजीं',
     visitSite: 'साइट पर जाईं',
     learnMore: 'अउर जानीं',
     readArticle: 'लेख पढ़ीं',
@@ -2219,7 +2219,7 @@ export const bho = {
   blog: {
     communityBlog: 'समुदाय ब्लॉग',
     blogSubtitle: 'Riftn इकोसिस्टम से नवीनतम समाचार, अंतर्दृष्टि आ कहानी से अपडेट रहीं।',
-    searchPlaceholder: 'ब्लॉग पोस्ट खोजीं...',
+    searchPlaceholder: 'ब्लॉग पोस्ट खोजीं',
     allTags: 'सभ टैग',
     clearFilters: 'फिल्टर साफ करीं',
     featuredPost: 'फीचर्ड पोस्ट',
@@ -2331,7 +2331,7 @@ export const bho = {
   },
   docsSearch: {
     title: 'खोजें प्रेसिडेंशियल डॉक्यूमेंट',
-    placeholder: 'खोजें docs & blog पे क्लिक करें...',
+    placeholder: 'खोजें docs & blog पे क्लिक करें',
     placeholderShort: 'खोज करे गणतंत्र आपन!',
     recent: 'हालिया खोज भइल',
     clearRecent: 'हाल में खोजल गइल लेखसंपादन',

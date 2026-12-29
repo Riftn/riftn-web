@@ -59,6 +59,7 @@ import { stillOwed } from '@/lib/ads/manager';
 import { AdSizes } from '@/components/app/ads/AdSizes';
 import { rememberPendingAd } from '@/lib/ads/pending-ad';
 import { StatusNote } from '@/components/app/StatusNote';
+import { countWord } from '@/lib/count-word';
 
 interface CampaignWizardProps {
   open: boolean;
@@ -510,7 +511,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
             </div>
 
             <div>
-              <Label className="text-white">{_copy("copy.43d4682b1f68", { defaultValue: "Duration: " })}{durationDays}{_copy("copy.b1c503166f16", { defaultValue: " days" })}</Label>
+              <Label className="text-white">{_copy("copy.43d4682b1f68", { defaultValue: "Duration: " })}{durationDays}{countWord(_copy("copy.b1c503166f16", { defaultValue: " days" }), durationDays)}</Label>
               <Slider value={[durationDays]} onValueChange={(v) => setDurationDays(v[0])} min={1} max={60} step={1} className="mt-2" />
             </div>
 
@@ -551,7 +552,7 @@ export function CampaignWizard({ open, onOpenChange, onCreated }: CampaignWizard
                 <p className="text-white font-semibold">{name || t('ads.untitledCampaign')}</p>
                 <p className="text-zinc-400">{t('ads.reviewObjective')}<span className="text-white capitalize">{objective}</span></p>
                 <p className="text-zinc-400">{t('ads.reviewBudget')}<span className="text-white">{formatUsd(dailyBudget)}{_copy("copy.09140fcc0a62", { defaultValue: "/day · " })}{formatUsd(totalBudget)}{_copy("copy.88c4fa961179", { defaultValue: " total" })}</span></p>
-                <p className="text-zinc-400">{t('ads.reviewDuration')}<span className="text-white">{durationDays}{_copy("copy.b1c503166f16", { defaultValue: " days" })}</span>{_copy("copy.fdc25d412a87", { defaultValue: " · Cap: " })}<span className="text-white">{frequencyCap}{_copy("copy.ea30d1c554b8", { defaultValue: "/day" })}</span></p>
+                <p className="text-zinc-400">{t('ads.reviewDuration')}<span className="text-white">{durationDays}{countWord(_copy("copy.b1c503166f16", { defaultValue: " days" }), durationDays)}</span>{_copy("copy.fdc25d412a87", { defaultValue: " · Cap: " })}<span className="text-white">{frequencyCap}{_copy("copy.ea30d1c554b8", { defaultValue: "/day" })}</span></p>
                 <p className="text-zinc-400">{t('ads.reviewAudience')}<span className="text-white">{formatCompact(estimate?.audience ?? 0)}{_copy("copy.1e08aa05d39d", { defaultValue: " tracked wallets" })}</span></p>
                 <p className="text-zinc-400">{t('ads.reviewTiers')}<span className="text-white">{(targeting.tiers ?? []).length ? (targeting.tiers ?? []).join(', ') : _copy("copy.a52ace420f21", { defaultValue: "All" })}</span></p>
                 <p className="text-zinc-400">{_copy("copy.9a7d4f0d2827", { defaultValue: "Ads balance:" })}{' '}

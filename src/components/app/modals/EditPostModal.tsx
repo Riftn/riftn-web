@@ -840,7 +840,7 @@ export function EditPostModal({
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin mr-2" />{_copy("copy.dc85af8f2b1d", { defaultValue: "Saving..." })}</>
+                  <Loader2 className="w-4 h-4 animate-spin mr-2" />{_copy("copy.dc85af8f2b1d", { defaultValue: "Saving…" })}</>
               ) : (
                 _copy("copy.35322b5bb5a2", { defaultValue: "Save changes" })
               )}

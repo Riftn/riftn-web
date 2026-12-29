@@ -44,6 +44,7 @@ import {
   planImport,
   type ImportPlan,
 } from '@/lib/data-portability';
+import { countWord } from '@/lib/count-word';
 
 export function DataPortability() {
   const { t: _copy } = _useCopy();
@@ -222,10 +223,10 @@ export function DataPortability() {
                   <span className="block">{_copy("copy.e484a95dcc85", { defaultValue: "From " })}{plan.data.account.username || plan.data.account.address.slice(0, 10)}
                     {plan.data.exportedAt ? _copy("copy.9289b1a64ba0", { defaultValue: ", exported {{value1}}", value1: plan.data.exportedAt.slice(0, 10) }) : ''}.
                   </span>
-                  <span className="block">{_copy("copy.25b7f7cd02a2", { defaultValue: "· Follow " })}{plan.toFollow.length}{_copy("copy.efa83732e983", { defaultValue: " accounts" })}{plan.alreadyFollowing > 0 ? _copy("copy.d2d020a0e675", { defaultValue: " ({{value1}} already followed)", value1: plan.alreadyFollowing }) : ''}</span>
-                  <span className="block">{_copy("copy.473f53afcf1b", { defaultValue: "· Block " })}{plan.toBlock.length}{_copy("copy.efa83732e983", { defaultValue: " accounts" })}</span>
-                  <span className="block">{_copy("copy.3f646d78c3e2", { defaultValue: "· Create " })}{plan.foldersToCreate.length}{_copy("copy.b39b442f1fbc", { defaultValue: " bookmark folders, fill " })}{plan.foldersToFill}</span>
-                  <span className="block">{_copy("copy.70cf128f75cd", { defaultValue: "· Restore " })}{plan.groups}{_copy("copy.bedf102cf459", { defaultValue: " follow groups and your playback settings" })}</span>
+                  {plan.toFollow.length + plan.alreadyFollowing > 0 && <span className="block">{_copy("copy.25b7f7cd02a2", { defaultValue: "· Follow " })}{plan.toFollow.length}{countWord(_copy("copy.efa83732e983", { defaultValue: " accounts" }), plan.toFollow.length)}{plan.alreadyFollowing > 0 ? _copy("copy.d2d020a0e675", { defaultValue: " ({{value1}} already followed)", value1: plan.alreadyFollowing }) : ''}</span>}
+                  {plan.toBlock.length > 0 && <span className="block">{_copy("copy.473f53afcf1b", { defaultValue: "· Block " })}{plan.toBlock.length}{countWord(_copy("copy.efa83732e983", { defaultValue: " accounts" }), plan.toBlock.length)}</span>}
+                  {plan.foldersToCreate.length + plan.foldersToFill > 0 && <span className="block">{_copy("copy.3f646d78c3e2", { defaultValue: "· Create " })}{plan.foldersToCreate.length}{countWord(_copy("copy.b39b442f1fbc", { defaultValue: " bookmark folders, fill " }), plan.foldersToCreate.length)}{plan.foldersToFill}</span>}
+                  <span className="block">{_copy("copy.70cf128f75cd", { defaultValue: "· Restore " })}{plan.groups}{countWord(_copy("copy.bedf102cf459", { defaultValue: " follow groups and your playback settings" }), plan.groups)}</span>
                   <span className="block pt-1 text-zinc-500">{_copy("copy.c3ad9fa615e4", { defaultValue: "Following and blocking happen as you, on this account. Nothing is removed." })}</span>
                 </span>
               )}

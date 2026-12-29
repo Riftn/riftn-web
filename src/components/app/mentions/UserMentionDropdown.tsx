@@ -36,6 +36,7 @@ import {
   warmMentionPeople,
 } from '@/lib/mention-people';
 import type { NavItem } from '@/types/app.types';
+import { countWord } from '@/lib/count-word';
 
 export interface MentionUser {
   id: string;
@@ -287,7 +288,7 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
                           <>
                             <span className="text-zinc-500">·</span>
                             <span className="flex-shrink-0">
-                              <span className="font-medium">{formatCount(user.followerCount)}</span>{_copy("copy.916a8b871759", { defaultValue: " followers" })}</span>
+                              <span className="font-medium">{formatCount(user.followerCount)}</span>{countWord(_copy("copy.916a8b871759", { defaultValue: " followers" }), user.followerCount)}</span>
                           </>
                         )}
                         {user.isFollowing && (
@@ -530,8 +531,8 @@ export function UserMentionDropdown({
                 }
               }}
               placeholder={includeLinks
-                ? _copy('mentionLinks.placeholder', { defaultValue: 'Search people, communities, pages...' })
-                : _copy("copy.c45e9566dc3b", { defaultValue: "Search by username..." })}
+                ? _copy('mentionLinks.placeholder', { defaultValue: 'Search people, communities, pages' })
+                : _copy("copy.c45e9566dc3b", { defaultValue: "Search by username" })}
               className="px-10"
               autoComplete="off"
               autoCapitalize="off"

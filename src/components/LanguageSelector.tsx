@@ -86,7 +86,7 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-white/50" />
             <input
               type="text"
-              placeholder={_copy("copy.7858b9baa709", { defaultValue: "Search languages..." })}
+              placeholder={_copy("copy.7858b9baa709", { defaultValue: "Search languages" })}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm text-white placeholder:text-white/40 border border-white/10 bg-white/5 focus:outline-none"

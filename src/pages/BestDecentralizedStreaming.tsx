@@ -232,7 +232,7 @@ export default function BestDecentralizedStreaming() {
       <main data-glass-page className="min-h-screen bg-black text-white">
         <div className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-16">
           {localized.data ? <article data-scene-pane="roomy" className="prose prose-invert max-w-none" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(localized.data.body) }} />
-            : <div data-scene-pane="roomy"><div className="theme-skeleton mb-8 h-9 w-3/4 rounded" /><PageRowsLoading rows={8} bare noTail label={_copy('common.loading', { defaultValue: 'Loading...' })} /></div>}
+            : <div data-scene-pane="roomy"><div className="theme-skeleton mb-8 h-9 w-3/4 rounded" /><PageRowsLoading rows={8} bare noTail label={_copy('common.loading', { defaultValue: 'Loading…' })} /></div>}
         </div>
       </main>
     </>;

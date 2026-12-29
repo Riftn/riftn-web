@@ -280,7 +280,7 @@ export function NotificationRequestCard({ notification, onEngaged }: Props) {
             }}
             placeholder={replyTo
               ? t('features.replyingTo', { name: `@${replyTo}`, defaultValue: 'Replying to {{name}}' })
-              : t('features.writeReply', { defaultValue: 'Write a reply...' })}
+              : t('features.writeReply', { defaultValue: 'Write a reply' })}
             className="min-h-[32px] min-w-0 flex-1 resize-none bg-transparent px-0 py-[6px] text-[14.5px] leading-[1.4] outline-none placeholder:opacity-60"
           />
           <button

@@ -225,7 +225,7 @@ export function ChartDesk<S extends string>({
           </div>
         </div>
       ) : query && !selected && isSearchingMore ? (
-        <div data-listening-desk-searching className="py-6 text-center text-sm opacity-70">{t('explorePage.searching', { defaultValue: 'Searching...' })}</div>
+        <div data-listening-desk-searching className="py-6 text-center text-sm opacity-70">{t('explorePage.searching', { defaultValue: 'Searching…' })}</div>
       ) : rows.length === 0 && !query && onRetry ? (
         <LoadFailed onRetry={onRetry} />
       ) : (rows.length === 0 && !query) || !selected ? (

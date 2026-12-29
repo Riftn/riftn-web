@@ -367,7 +367,7 @@ export function ImageAnnotator({ isOpen, onClose, imageUrl, fileName, fileType, 
                   e.stopPropagation();
                 }}
                 onBlur={commitText}
-                placeholder={_copy("copy.71cbad2cda40", { defaultValue: "Type…" })}
+                placeholder={_copy("copy.71cbad2cda40", { defaultValue: "Type" })}
                 maxLength={120}
                 className="absolute -translate-y-1/2 min-w-[120px] max-w-[80%] bg-black/70 backdrop-blur-xl border border-white/30 rounded-lg px-2 py-1 text-sm outline-none"
                 style={{
