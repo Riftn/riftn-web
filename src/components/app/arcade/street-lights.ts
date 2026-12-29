@@ -1,91 +1,178 @@
-/**
- * The street while it loads: its own entrance in the dark, where the bulbs come on one by one, then the town hall,
- * then the machines. The lit street fades in over the same view. Only opacity moves, so the browser keeps it going
- * while the page is busy building the street.
- */
-import { NIGHT, streetStill, type Still } from './arcade-view';
+/** The entrance while the street is being built. All three hosts share one clock. */
+import { NIGHT, streetStill } from './arcade-view';
+import { entranceLift, forgetMoonlight, horizon, moonlight, nightStart, skyWidth } from './street/moonlight';
 
-/** When the lights began, so every screen that shows them carries on from the one before. */
 type LitWindow = Window & { __streetLights?: number; ReactNativeWebView?: { postMessage: (message: string) => void } };
+type Point = readonly [number, number];
+type Outline = readonly Point[];
 
-type Spot = readonly [number, number];
-interface Lights { left: Spot[]; right: Spot[]; far: [Spot[], Spot[]]; string: { from: number; gap: number; count: number; top: number; sag: number; reach: number } }
-/** Outlines on the two pictures. Everything counts from the middle of the top, in heights of the screen. */
-const LIGHTS: Record<Still['view'], Lights> = {
-  wide: {
-    left: [[-2, 0.09], [-0.778, 0.153], [-0.349, 0.254], [-0.351, 0.335], [-0.397, 0.36], [-0.397, 0.54], [-0.334, 0.577], [-0.379, 0.625], [-0.379, 0.73], [0, 0.73], [0, 1], [-2, 1]],
-    right: [[2, 0.09], [0.778, 0.153], [0.349, 0.254], [0.351, 0.335], [0.397, 0.36], [0.397, 0.54], [0.334, 0.577], [0.379, 0.625], [0.379, 0.73], [0, 0.73], [0, 1], [2, 1]],
-    far: [
-      [[-0.397, 0.33], [-0.172, 0.355], [-0.12, 0.42], [-0.092, 0.48], [-0.09, 0.61], [-0.07, 0.9], [-0.379, 0.9], [-0.379, 0.625], [-0.334, 0.577], [-0.397, 0.54]],
-      [[0.397, 0.33], [0.172, 0.355], [0.12, 0.42], [0.092, 0.48], [0.09, 0.61], [0.07, 0.9], [0.379, 0.9], [0.379, 0.625], [0.334, 0.577], [0.397, 0.54]],
-    ],
-    string: { from: -20, gap: 0.0371, count: 41, top: 0.234, sag: 0.0596, reach: 0.7416 },
-  },
-  tall: {
-    left: [[-2, 0], [-0.408, 0.071], [-0.105, 0.169], [-0.107, 0.229], [-0.129, 0.238], [-0.122, 0.375], [-0.087, 0.402], [-0.12, 0.43], [-0.122, 0.515], [0.05, 0.515], [0.05, 1], [-2, 1]],
-    right: [[2, 0], [0.408, 0.071], [0.105, 0.169], [0.107, 0.229], [0.129, 0.238], [0.122, 0.375], [0.087, 0.402], [0.12, 0.43], [0.122, 0.515], [-0.05, 0.515], [-0.05, 1], [2, 1]],
-    far: [
-      [[-0.129, 0.262], [-0.056, 0.262], [-0.045, 0.33], [-0.045, 0.424], [-0.04, 0.7], [-0.122, 0.7], [-0.12, 0.43], [-0.087, 0.402], [-0.122, 0.375]],
-      [[0.129, 0.262], [0.056, 0.262], [0.045, 0.33], [0.045, 0.424], [0.04, 0.7], [0.122, 0.7], [0.12, 0.43], [0.087, 0.402], [0.122, 0.375]],
-    ],
-    string: { from: -11.5, gap: 0.0339, count: 24, top: 0.1394, sag: 0.0522, reach: 0.3885 },
-  },
-};
-
-/** Milliseconds from the start. */
-const HALL = 1050, FAR = 1450, LEFT = 1850, RIGHT = 2250, WHOLE = 2700, CHASE = 2700, STRING = 950;
-/** A tube that has to try twice. */
-const FLICKER: Keyframe[] = [[0, 0], [0.04, 0.8], [0.14, 0.12], [0.2, 0.9], [0.36, 0.3], [0.5, 0.3], [1, 1]].map(([offset, opacity]) => ({ offset, opacity }));
-
-const COVER = 'position:absolute;inset:0;width:100%;height:100%;max-width:none;';
-
-/** Puts the lights in an empty, dark box that fills the screen. */
-export function lightStreet(box: HTMLElement, app = false): void {
-  const still = streetStill(), win = window as LitWindow;
-  if (!still || box.childElementCount) return;
-  const { left, right, far, string } = LIGHTS[still.view], since = performance.now() - (win.__streetLights ??= performance.now());
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  box.style.background = NIGHT;
-  const view = document.createElement('div');
-  view.style.cssText = `position:absolute;top:0;left:50%;height:100%;aspect-ratio:${still.wide};transform:translateX(-50%)`;
-  const add = (style: string) => {
-    const image = Object.assign(new Image(), { alt: '', decoding: 'sync', fetchPriority: 'high' });
-    image.style.cssText = COVER + style;
-    view.append(image);
-    return image;
-  };
-  const play = (part: HTMLElement, frames: Keyframe[], delay: number, duration: number, more: KeyframeAnimationOptions = {}) => { part.animate?.(frames, { delay: delay - since, duration, fill: 'both', ...more }); };
-  const cut = (spots: Spot[]) => `clip-path:polygon(${spots.map(([x, y]) => `${(50 + x / still.wide * 100).toFixed(2)}% ${(y * 100).toFixed(1)}%`).join()});`;
-
-  const dark = add(calm ? 'opacity:.45' : 'opacity:.17;filter:saturate(.4)');
-  // The app keeps its own screen up until there is something to see here.
-  if (app) dark.onload = () => win.ReactNativeWebView?.postMessage('arcade:lights');
-  if (!calm) {
-    const wide = still.view === 'wide', mask = (shape: string) => `-webkit-mask-image:${shape};mask-image:${shape};`;
-    /** Light on the wet ground has no edge: it runs out towards the middle, or towards you. */
-    const inward = (to: string) => mask(`linear-gradient(to ${to},#000 ${50 - (wide ? 33 : 8.7) / still.wide}%,transparent ${50 + (wide ? -8 : 5) / still.wide}%)`);
-    const nearer = mask(`linear-gradient(#000 ${wide ? 64 : 45}%,transparent ${wide ? 88 : 68}%)`);
-    const round = `radial-gradient(${wide ? `${20 / still.wide}% 60%` : `${15 / still.wide}% 45%`} at 50% ${wide ? 58 : 42}%,#000 62%,transparent)`;
-    play(add(mask(round)), FLICKER, HALL, 600);
-    for (const side of far) play(add(cut(side) + nearer), FLICKER, FAR, 600);
-    play(add(cut(left) + inward('right')), FLICKER, LEFT, 600);
-    play(add(cut(right) + inward('left')), FLICKER, RIGHT, 600);
-    // The sky and the rest of the ground.
-    play(add(''), [{ opacity: 0 }, { opacity: 1 }], WHOLE, 700);
-    const middle = (string.count - 1) / 2;
-    for (let i = 0; i < string.count; i++) {
-      const x = (string.from + i) * string.gap, y = string.top - string.sag * (x / string.reach) ** 2, on = 100 + Math.abs(i - middle) / middle * STRING;
-      const bulb = document.createElement('i');
-      bulb.style.cssText = `position:absolute;left:${50 + x / still.wide * 100}%;top:${y * 100}%;height:${wide ? 7 : 4.2}%;aspect-ratio:1;translate:-50% -50%;background:radial-gradient(closest-side,#fff3d6 13%,rgb(255 205 135/.75) 19%,rgb(255 165 80/.28) 45%,transparent)`;
-      play(bulb, [{ opacity: 0 }, { opacity: 1 }], on, 130);
-      // While it takes longer, the light runs along the string.
-      play(bulb, [{ opacity: 1 }, { opacity: 0.45 }, { opacity: 1 }], CHASE + i * 65, 1100, { iterations: Infinity, fill: 'none', easing: 'ease-in-out' });
-      view.append(bulb);
-    }
-  }
-  for (const image of view.querySelectorAll('img')) image.src = still.src;
-  box.append(view);
+/** Pixels from the centre line and top of each production still. Mirror the outlines for the left row. */
+interface View {
+  width: number;
+  height: number;
+  roof: Outline;
+  machines: Outline[];
+  screen: Outline;
+  strings: [reach: number, y: number, sag: number, count: number][];
+  clock: number;
+  windows: number;
+  paving: number;
 }
 
-/** The street stands there, or nobody waits for it any more: next time the lights start again. */
-export const lightsDone = () => { delete (window as LitWindow).__streetLights; };
+const wide: View = {
+  width: 2160, height: 900, clock: 287, windows: 450, paving: 535,
+  roof: [[1080, 0], [990, 0], [884, 76], [704, 141], [317, 230], [315, 298], [329, 309],
+    [160, 328], [156, 374], [140, 374], [140, 339], [46, 303], [46, 207], [32, 207],
+    [32, 177], [24, 156], [4, 146], [1, 120]],
+  machines: [
+    [[1080, 0], [308, 208], [315, 300], [352, 324], [364, 482], [309, 506], [344, 560], [337, 663], [280, 900], [1080, 900]],
+    [[315, 301], [154, 315], [158, 370], [182, 386], [182, 495], [148, 509], [177, 530], [147, 602], [129, 900], [280, 900], [337, 663], [344, 560], [309, 506], [364, 482], [352, 324]],
+    [[183, 368], [122, 368], [122, 402], [136, 412], [136, 498], [112, 511], [130, 527], [105, 900], [129, 900], [147, 602], [177, 530], [148, 509], [182, 495]],
+    [[136, 399], [102, 399], [102, 421], [111, 430], [89, 900], [105, 900], [130, 527], [112, 511], [136, 498]],
+    [[110, 415], [88, 415], [88, 441], [76, 441], [76, 506], [63, 524], [67, 557], [45, 900], [89, 900]],
+  ],
+  screen: [[358, 325], [677, 269], [698, 477], [366, 478]],
+  strings: [[668, 210, 54, 41], [318, 336, 31, 25], [159, 369, 10, 17]],
+};
+
+const tall: View = {
+  width: 816, height: 960, clock: 309, windows: 365, paving: 400,
+  roof: [[408, 61], [101, 162], [98, 216], [122, 237], [121, 253], [54, 262], [54, 289],
+    [46, 295], [46, 321], [16, 311], [16, 281], [9, 278], [7, 265], [1, 247]],
+  machines: [
+    [[408, 0], [96, 153], [97, 218], [131, 238], [123, 357], [84, 388], [122, 413], [115, 494], [48, 960], [408, 960]],
+    [[123, 245], [51, 257], [51, 289], [68, 301], [65, 366], [44, 384], [58, 401], [53, 444], [25, 960], [48, 960], [115, 494], [122, 413], [84, 388], [123, 357]],
+    [[66, 293], [44, 293], [43, 315], [51, 324], [39, 384], [47, 398], [44, 425], [16, 960], [25, 960], [53, 444], [58, 401], [44, 384], [65, 366]],
+    [[48, 316], [38, 316], [37, 339], [33, 381], [39, 406], [10, 960], [16, 960], [44, 425], [47, 398], [39, 384]],
+    [[40, 335], [32, 335], [32, 365], [28, 381], [30, 400], [4, 960], [10, 960], [39, 406]],
+  ],
+  screen: [[140, 236], [408, 176], [408, 372], [141, 370]],
+  strings: [[374, 134, 50, 24], [124, 267, 13, 14], [59, 296, 4, 11], [43, 327, 2, 9]],
+};
+
+export const powerUp = {
+  cabinet: (row: number, right: boolean) => [500, 1170, 1420, 1610, 1760][row] + (right ? [355, 130, 100, 80, 65][row] : 0),
+  strand: (row: number, fraction: number) => 1260 + row * 216 + (1 - Math.abs(2 * fraction - 1)) * 235,
+  clock: 2200, windows: 2330, door: 2450, reflection: 2530, end: 2800,
+};
+
+export function remainingLightTime() {
+  const start = nightStart();
+  if (start === undefined || !streetStill() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 0;
+  return Math.max(0, start + powerUp.end - performance.now());
+}
+
+const fill = 'position:absolute;inset:0;width:100%;height:100%;';
+const fade = [{ opacity: 0 }, { opacity: 1 }];
+
+/** The moving parts only need compositor animations, even during shader compilation. */
+export function lightStreet(box: HTMLElement, app = false): void {
+  if (box.childElementCount) return;
+  const still = streetStill(), win = window as LitWindow;
+  const portrait = still ? still.view === 'tall' : window.matchMedia('(max-aspect-ratio: 17/20)').matches;
+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const start = win.__streetLights ??= performance.now();
+  const since = performance.now() - start;
+  const play = (part: HTMLElement, frames: Keyframe[], delay: number, duration: number, more: KeyframeAnimationOptions = {}) =>
+    part.animate?.(frames, { delay: delay - since, duration, fill: 'both', easing: 'ease-out', ...more });
+  const layer = (parent: HTMLElement, css: string) => {
+    const node = document.createElement('div');
+    node.style.cssText = 'position:absolute;' + css;
+    parent.append(node);
+    return node;
+  };
+  box.style.background = NIGHT;
+  const view = layer(box, `top:0;left:50%;height:100%;aspect-ratio:${skyWidth(portrait)};transform:translateX(-50%);pointer-events:none`);
+  const { night, clouds } = moonlight(portrait);
+  for (const image of [night, clouds]) {
+    const canvas = document.createElement('canvas');
+    canvas.width = image.width;
+    canvas.height = image.height;
+    canvas.style.cssText = `position:absolute;width:100%;height:${horizon * 100}%;top:0;left:0`;
+    canvas.getContext('2d')?.drawImage(image, 0, 0);
+    view.append(canvas);
+    if (!calm && image === clouds) play(canvas, [{ transform: 'translateX(0)' }, { transform: 'translateX(3.6%)' }], 0, 11635, { direction: 'alternate', iterations: Infinity });
+  }
+  // Release the phone's cover as soon as the moon is painted, even on a slow picture request.
+  if (app) requestAnimationFrame(() => { if (box.isConnected) win.ReactNativeWebView?.postMessage('arcade:lights'); });
+  if (!still) return; // A street without the square must never display it, even in silhouette.
+
+  const { width, height, roof, machines, strings, screen, clock, windows, paving } = portrait ? tall : wide;
+  const stage = layer(view, fill + `top:${entranceLift(portrait) * 100}%;`);
+  const half = width / 2;
+  const polygon = (points: Outline) => `polygon(${points.map(([x, y]) => `${(half + x) / width * 100}% ${y / height * 100}%`).join(',')})`;
+  const skyline = [...roof, ...roof.slice().reverse().map(([x, y]): Point => [-x, y]), [-half, height], [half, height]] as Outline;
+  const street = layer(stage, fill + `background:#030918;clip-path:${polygon(skyline)};`);
+  const image = (css = '') => {
+    const picture = Object.assign(new Image(), { alt: '', decoding: 'sync', fetchPriority: 'high' });
+    picture.style.cssText = fill + 'max-width:none;' + css;
+    picture.src = still.src;
+    street.append(picture);
+    return picture;
+  };
+  // Only allocate the cabinet's own rectangle for each animated layer.
+  const cabinet = (shape: Outline, sign: number) => {
+    const xs = shape.map(([x]) => half + sign * x), ys = shape.map(([, y]) => y);
+    const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+    const points = xs.map((u, i) => `${100 * (u - x) / w}% ${100 * (ys[i] - y) / h}%`);
+    return layer(street, `left:${100 * x / width}%;top:${100 * y / height}%;width:${100 * w / width}%;height:${100 * h / height}%;`
+      + `background:url("${still.src}") ${100 * x / (width - w)}% ${100 * y / (height - h || 1)}%/${100 * width / w}% ${100 * height / h}% no-repeat;clip-path:polygon(${points.join(',')})`);
+  };
+  if (calm || !stage.animate || since >= powerUp.end) {
+    image();
+  } else {
+    image('opacity:.085;filter:grayscale(1) contrast(1.3)');
+    const silver = layer(street, fill + `background:radial-gradient(ellipse 4% 32% at 50% ${paving / height * 100}%,#a7cfff6b,transparent),repeating-linear-gradient(178deg,#b9dbff24 0 1px,transparent 1px 5px);mask-image:radial-gradient(ellipse 9% 47% at 50% 84%,black,transparent);-webkit-mask-image:radial-gradient(ellipse 9% 47% at 50% 84%,black,transparent)`);
+    play(silver, [{ opacity: 1 }, { opacity: 0 }], powerUp.reflection, 260);
+    play(silver, [{ transform: 'translateY(-.22%)' }, { transform: 'translateY(.22%)' }], 0, 1600, { direction: 'alternate', iterations: 2 });
+    for (const sign of [-1, 1]) {
+      const side = (points: Outline) => polygon(points.map(([x, y]) => [sign * x, y]));
+      machines.forEach((shape, row) => {
+        const on = powerUp.cabinet(row, sign > 0);
+        const part = cabinet(shape, sign);
+        part.dataset.cabinet = String(row * 2 + (sign > 0 ? 1 : 0));
+        play(part, row ? fade : [{ opacity: 0 }, { opacity: .16, offset: .35 }, { opacity: 1 }], on, row ? 165 : 315);
+        if (row) return;
+        // A thin CRT line opens into the nearest two pictures.
+        const panel = layer(street, fill + `clip-path:${side(screen)}`);
+        const middle = portrait ? 30 : 43, neon = sign < 0 ? '#3dfff4' : '#ff39cf';
+        const beam = layer(panel, `top:${middle}%;left:0;width:100%;height:2px;background:white;box-shadow:0 0 4px 2px ${neon},0 0 17px 4px ${neon}`);
+        play(beam, [{ opacity: 0 }, { opacity: 1, offset: .24 }, { opacity: 0, transform: 'scaleY(5)' }], on, 280);
+      });
+    }
+    const band = (top: number, bottom: number) => {
+      const edge = portrait ? 46 : 155;
+      return cabinet([[-edge, top], [edge, top], [edge, bottom], [-edge, bottom]], 1);
+    };
+    play(band(0, clock), fade, powerUp.clock, 190);
+    play(band(clock, windows), fade, powerUp.windows, 200);
+    play(band(windows, paving), fade, powerUp.door, 170);
+    const gold = image();
+    const cut = (at: number) => `inset(${100 * paving / height}% 0 ${100 - 100 * at / height}%)`;
+    play(gold, [{ clipPath: cut(paving), opacity: 0 }, { clipPath: cut(height), opacity: 1 }], powerUp.reflection, 270);
+    // Close the seams and bring up the garden lamps.
+    play(image(), fade, 2680, 120);
+  }
+
+  // Draw the strings separately so the new sky is visible between the bulbs.
+  strings.forEach(([reach, y, sag, count], row) => {
+    const arc = (u: number) => y - sag * u * u;
+    const strand = layer(stage, fill);
+    strand.dataset.strand = String(row);
+    for (let i = 0; i < count; i++) {
+      const f = i / (count - 1), u = 2 * f - 1, x = half + u * reach;
+      const at = `left:${100 * x / width}%;top:${100 * arc(u) / height}%;`;
+      if (i + 1 < count) {
+        const dx = 2 * reach / (count - 1), dy = arc(u + 2 / (count - 1)) - arc(u);
+        layer(strand, at + `width:${100 * Math.hypot(dx, dy) / width}%;height:1px;background:#060813;transform-origin:left;transform:rotate(${Math.atan2(dy, dx)}rad)`);
+      }
+      const bulb = layer(strand, at + `height:${(portrait ? 4.2 : 6) / (1 + row * .54)}%;aspect-ratio:1;translate:-50% -45%;background:radial-gradient(closest-side,#fff9dc 12%,#ffc473b8 21%,#ffa55040 43%,transparent)`);
+      bulb.dataset.bulb = String(i);
+      if (!calm && since < powerUp.end) play(bulb, fade, powerUp.strand(row, f), 90);
+    }
+  });
+}
+
+export function lightsDone() {
+  forgetMoonlight();
+}
