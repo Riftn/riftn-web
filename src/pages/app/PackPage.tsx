@@ -47,6 +47,7 @@ import {
   type NewPackItem,
   type PackKind,
 } from '@/lib/creator-packs/api';
+import { packName } from '@/lib/creator-packs/name';
 import { normaliseShortcode, parseEmojiSource, probeImage } from '@/lib/emoji/custom-emoji-import';
 import { PackCover } from '@/components/app/packs/PackPickerParts';
 import { packErrorMessage } from '@/components/app/packs/PackGate';
@@ -116,7 +117,8 @@ export default function PackPage() {
   const room = cap === undefined ? Infinity : Math.max(0, cap - list.length);
   const shareUrl = `https://riftn.com/packs/${pack.slug}`;
   const kindLabel = t(KIND_LABEL[pack.kind]);
-  const description = t('creatorPacks.seoPackDescription', { name: pack.name, kind: kindLabel, count: pack.item_count });
+  const shownName = packName(t, pack);
+  const description = t('creatorPacks.seoPackDescription', { name: shownName, kind: kindLabel, count: pack.item_count });
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -211,14 +213,14 @@ export default function PackPage() {
   return (
     <div className="min-h-screen">
       <SEOHead
-        title={`${pack.name}: ${kindLabel} | Riftn`}
+        title={`${shownName}: ${kindLabel} | Riftn`}
         description={description}
         image={pack.cover_url ?? undefined}
         url={shareUrl}
         jsonLd={{
           '@context': 'https://schema.org',
           '@type': 'ImageGallery',
-          name: pack.name,
+          name: shownName,
           description,
           url: shareUrl,
           ...(pack.cover_url ? { image: pack.cover_url } : {}),
@@ -235,7 +237,7 @@ export default function PackPage() {
             <PackCover pack={pack} className="w-full h-full" />
           </span>
         }
-        title={pack.name}
+        title={shownName}
         subtitle={
           <>
             {kindLabel} · {t('creatorPacks.itemCount', { count: pack.item_count })} {pack.save_count > 0 ? <>· {t('creatorPacks.saveCount', { count: pack.save_count })} </> : null}{ownerName && !/^0x/i.test(ownerName) ? <>· {t('creatorPacks.by', { owner: ownerName })}</> : null}
