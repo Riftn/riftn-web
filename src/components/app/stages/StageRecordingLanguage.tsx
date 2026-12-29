@@ -17,7 +17,7 @@ export function StageRecordingLanguage({ space, className }: { space: StagePlaya
       else if (!getStagePlaybackState().loading) resumeStageRecording();
     }}>
       <SelectTrigger aria-label={t('dub.audio')} className="h-11 w-full gap-2 text-white">
-        <Globe2 className="h-4 w-4 shrink-0" /><SelectValue />
+        <Globe2 className="h-4 w-4 shrink-0" /><span className="min-w-0 flex-1 truncate text-start"><SelectValue /></span>
       </SelectTrigger>
       <SelectContent className="max-h-72 bg-black/90 backdrop-blur-xl text-white border-white/15">
         <SelectItem value="original">{t('dub.original')}</SelectItem>

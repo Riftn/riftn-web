@@ -46,7 +46,7 @@ export function StorageBillRow({ bill: preview }: { bill?: StorageBill }) {
       <p className="min-w-0 flex-1 text-sm font-medium text-white">
         {bill.paused
           ? t('mintStorage.paused', { defaultValue: 'Posting is paused until you renew your storage' })
-          : t('mintStorage.ends', { defaultValue: 'Storage ends {{date}}', date: new Date(bill.dueAt).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' }) })}
+          : t('mintStorage.ends', { defaultValue: 'Storage ends {{date}}', date: new Date(bill.dueAt).toLocaleDateString(i18n.language, { day: 'numeric', month: 'short' }).replace(/ /g, '\u00a0') })}
       </p>
       {bill.premium ? (
         <Button size="sm" className="shrink-0" loading={paying} onClick={renew}>{t('mintStorage.renew', { defaultValue: 'Renew for {{amount}} tokens', amount })}</Button>

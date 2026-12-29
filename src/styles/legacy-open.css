@@ -453,6 +453,7 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
       white-space: nowrap;
       color: #fff;
     }
+    & [data-kit-pill] > .h-9 > h1[data-long]:is([data-kit-title], .sr-only:has(~ [data-kit-pill-tabs-slot])) { font-size: 20px; }
     & [data-kit-pill] > .h-9 > :not(h1) h1[data-kit-title] { font-size: 24px; line-height: 44px; font-weight: 700; letter-spacing: -0.02em; }
     & [data-kit-pill] > .h-9 > div > button:has(> h1[data-kit-title]) { padding-inline-start: 0; gap: 6px; }
     & [data-kit-pill-actions] { margin-inline-end: -10px; }

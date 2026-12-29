@@ -28,7 +28,7 @@ interface Props {
 
 function handleClass(length: number): string {
   if (length <= 12) return 'text-base sm:text-2xl';
-  if (length <= 20) return 'text-base sm:text-xl';
+  if (length <= 20) return 'text-base max-[380px]:text-sm sm:text-xl';
   return 'text-sm sm:text-lg';
 }
 
@@ -83,7 +83,7 @@ export const AccountCard = memo(function AccountCard({ listing, onClick, isOwn }
           <NameBadge address={listing.seller.address} badgeBalance={listing.seller.badgeBalance} />
         </p>
 
-        <p className="mt-1 text-xs text-zinc-300">{facts.join(' · ')}</p>
+        <p className="mt-1 text-xs text-zinc-300">{facts.map((fact) => String(fact).replace(/ /g, '\u00a0')).join(' · ')}</p>
 
         {listing.description && (
           <p className="text-xs text-zinc-400 mt-1.5 line-clamp-1">{listing.description}</p>

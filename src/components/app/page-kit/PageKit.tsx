@@ -62,6 +62,8 @@ const PillContext = createContext(false);
 export const PILL_ROW = 'h-9 shrink-0';
 export const PILL_LEAD_ICON = 'h-[18px] w-[18px]';
 export const PILL_TEXT = 'text-[14px] font-semibold leading-tight';
+/** A name too long for a phone at the big size stands a step smaller instead of being cut. */
+const longTitle = (title: ReactNode) => (typeof title === 'string' && title.length > 20 ? '' : undefined);
 /** A plain icon button in the pill (IslandAction's look), for triggers that
  *  need their own element, like a dropdown. */
 export const PILL_ACTION_CLASS =
@@ -265,11 +267,11 @@ export function PageIsland({
                 </>
               ) : tabs ? (
                 <>
-                  <h1 className="sr-only">{title}</h1>
+                  <h1 data-long={longTitle(title)} className="sr-only">{title}</h1>
                   <div data-kit-pill-tabs-slot className="min-w-0 flex-1">{tabs}</div>
                 </>
               ) : (
-                <h1 data-kit-title className={cn('min-w-0 flex-1 truncate px-1 text-white', PILL_TEXT)}>{title}</h1>
+                <h1 data-kit-title data-long={longTitle(title)} className={cn('min-w-0 flex-1 truncate px-1 text-white', PILL_TEXT)}>{title}</h1>
               )}
               {actions || (children && !drawerControlled) ? (
                 <div data-kit-pill-actions className="flex shrink-0 items-center">
