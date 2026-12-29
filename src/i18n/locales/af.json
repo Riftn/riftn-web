@@ -461,15 +461,11 @@
   "streamPage": {
     "eyebrow": "//VIR_STREEMERS",
     "faq": {
-      "a1": "Ja. Riftn is vry om aan te sluit en vry om te plaas, en die ontginning van 'n stroom op die ketting is opsioneel. Die invoer van 'n kanaal word betaal, en die prys daarvan word getoon voordat u betaal.",
       "a2": "Nee. Hou stroom waar jou gehoor vandag is en bou op Riftn langs dit. Kruis-pos van die Riftn komponis so elke platform wat jy reeds gebruik punte terug na die gehoor wat jy besit.",
       "a3": "Ja. Kies OBS wanneer jy gaan woon en Riftn gee jou 'n permanente stroom sleutel vir OBS, Streamlabs of enige RTMP encoder. U kan ook direk vanaf u telefoon, u blaaier of 'n vangkaart gaan.",
-      "a4": "Kykers tip en stuur geskenke tydens jou stroom, en diegene vestig op-ketting in Riftn tekens reguit na jou beursie. Uploads kan ook gratis, betaal-per-view of token-gated wees.",
       "a5": "Maak die geaffilieerde bladsy oop om jou skakel te kry. Enigiemand wat daarby aansluit, word aan jou toegeskryf, en jy verdien 20% van hul aktiwiteit plus 5% herhalend van die mense wat hulle nooi, betaal in Riftn-tokens.",
-      "q1": "Is dit gratis om op Riftn te stroom?",
       "q2": "Moet ek ophou om op TikTok of Twitch te stroom?",
       "q3": "Kan ek met OBS stroom?",
-      "q4": "Hoe word ek betaal?",
       "q5": "Hoe werk my uitnodiging skakel?"
     },
     "faqTitle": "Vrae & antwoorde",
@@ -485,7 +481,6 @@
       "value3": "Sub-200ms"
     },
     "reasons": {
-      "body1": "Kykers wenk en stuur geskenke terwyl jy lewendig is, met gelaagde geskenkanimasies en wenkboodskappe wat hardop op stroom gelees word. Wenke te vestig op-ketting in Riftn tekens en land direk in jou beursie eerder as om geknip op die pad deur.",
       "body2": "U volgers is nie ’n rye in iemand se databasis nie. Streams en uploads kan opkrag op die ketting na jou portemonnee, die voed is kronologies, en die kode is open source, dus niemand skryf stil die reëls herskryf nie.",
       "body3": "Jy ontvang 20% van die aktiwiteit van elke persoon wat deur jou uitnodigingskoppellyn bykom, plus 5% herhalende betaling van die mense wat hulle weer uitnodig, betaal in Riftn-tokens.",
       "body4": "Host live klank stadiums vir vrae, collabs en kyk partytjies. Kondig een voor die tyd aan met 'n kaart wat u gehoor kan deel, en luister terug na opgeneemde.",
@@ -498,7 +493,6 @@
       "title5": "Post dit op almal op een keer",
       "title6": "Bring jou kanaal saam met jou"
     },
-    "seoDescription": "Gaan woon op Riftn: on-ketting wenke wat in jou beursie beland, 'n gehoor wat jy besit, in een stap na jou ander platforms en 20% van almal wat jy nooi.",
     "seoTitle": "Stroom op Riftn: Regstreekse streaming vir TikTok & Twitch-skeppers",
     "startStreaming": "Begin stroom",
     "whyTitle": "Waarom stroom op Riftn"
@@ -1530,7 +1524,6 @@
     "ensLink": "Skakel",
     "ensExpires": "Dit verstryk in 15 minute. Sien die naam weer om 'n nuwe een te kry.",
     "exportPkCopy": "Kopieer privaat sleutel",
-    "messageFee": "Boodskap fee",
     "searchPlaceholder": "Soekinstellings",
     "noSearchResults": "Geen ooreenstemmende instellings nie",
     "ensSection": "ESA",
@@ -1542,7 +1535,6 @@
     "deleteAccountData": "Skrap rekening of data",
     "deleteAccountDataDesc": "Versoek om jou rekening of jou data te verwyder",
     "doNotDisturb": "Moenie steur nie",
-    "doNotDisturbDesc": "Stop alle boodskapkennisgewings",
     "tipsOffNote": "Fooitjies en stuurtjies aan jou is af terwyl dit aan is. Skakel dit af om weer fooitjies te kry.",
     "walletUnlockInterval": "Beursie ontsluit vinnig",
     "walletUnlockIntervalDesc": "Hoe lank bly jou beursie oopgesluit vir plasing, tipping en oordragte voordat ons weer vir jou wagwoord vra. Oorleef verversings; uit te teken altyd sluit dit.",
@@ -2971,7 +2963,6 @@
     "connectorUrlHelp": "Voeg dit as 'n eie MCP-verbinder in Claude of ChatGPT by. Dit verifieer as hierdie agent, so hanteer dit soos die API-sleutel.",
     "agentWallet": "Agent se beursie (Base)",
     "walletCopied": "Beursie-adres gekopieer",
-    "agentWalletHelp": "Stuur 'n klein bedrag ETH op Base hierheen voordat die agent plaas — publiseer mint op die ketting en die agent betaal sy eie gas. Kommentaar, stemme en volg kos geen gas nie.",
     "keyHidden": "Versteek. Bevestig dis jy om hierdie sleutel te sien.",
     "revealKey": "Wys sleutel",
     "revealSignIn": "Meld weer aan om hierdie sleutel te sien",
@@ -3884,13 +3875,11 @@
     "trendingBoosts": "Gewildheidshupstote — jou inhoud rangskik hoër",
     "timelineExposure": "Tydlynblootstelling — meer sigbaarheid in strome",
     "increasedLimits": "Verhoogde Limiete en Beter Funksies",
-    "increasedLimitsDesc": "Hoër deposito-vlakke ontsluit verhoogde transaksielimiete, prioriteitsondersteuning, eksklusiewe funksies en sterker bestuurstemkrag.",
     "earlyAccess": "Vroeë Toegang tot Funksies",
     "earlyAccessDesc": "Wees die eerste om nuwe platformfunksies te probeer voordat almal dit kry. Deponeerders kry prioriteitstoegang tot beta-vrystellings en komende gereedskap.",
     "enhancedExperience": "Verbeterde Ervaring",
     "enhancedExperienceDesc": "Geniet 'n premium ervaring met hoër oplaailimiete en eksklusiewe UI-aanpassings.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Deponeerders kwalifiseer vir eksklusiewe token-airdrops en bonusbeloningsuitkerings. Hoe meer jy deponeer, hoe meer ontvang jy.",
     "justNow": "so pas",
     "minutesAgo": "{{count}}m gelede",
     "hoursAgo": "{{count}}u gelede",
@@ -4563,7 +4552,6 @@
       "flareCooldown": "Jy kan elke 24 uur een Signal Flare stuur"
     },
     "title": "SuperPowers",
-    "intro": "'n Kenteken koop meer as net die kunswerk langs jou naam. Elke twee weke ken dit boosts toe — elkeen plaas 'n plasing in die gleuf bo-aan die tuisstroom. Dertien vlakke, dertien kragte, een ontsluiting per sport.",
     "boost": "Boost",
     "shareOfVoice": "Die boost-gleuf roteer. Wanneer verskeie boosts loop, kry kykers een toegeken geweeg volgens kentekenvlak — 'n hoër vlak word meer gereeld gewys, en almal kry die tydvenster wat aan hulle toegeken is.",
     "needBadge": "SuperPowers benodig 'n staking-kenteken. Plaas Riftn-tokens om dit te ontsluit.",
@@ -8112,7 +8100,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Premium-lidmaatskap",
-    "seoDescription": "Gaan sonder advertensies, ontsluit agtergrondafspeel, pasgemaakte temas, profielinsigte en meer KI. Extra $4.99/mnd, Familie $11.99/mnd, Extra Groot $50/mnd met 100% token-terugbetaling vir eerste 50.",
     "connectWalletToSubscribe": "Koppel jou beursie om in te teken",
     "bestValue": "Beste waarde",
     "openApp": "Open app →",
@@ -11814,7 +11801,7 @@
     "intro": "Elke vlak kos 'n vaste bedrag in dollars. Die tokenbedrag langs dit is wat dit kos teen die $0.001 verwysingsprys — die toepassing vra vir daardie bedrag geskaal na die lewendige prys, en nooit vir meer as dit nie, so 'n dalende prys kan nie die lat verhoog of 'n vlak wat jy reeds verdien het, terugneem nie."
   },
   "postingAllowance": {
-    "footnote": "Kenteken vlak is jou Riftn-tokens wat gehou en gestel is op BNB Chain en Base — dieselfde balans waaruit jou kenteken getrek word. Die leer is geprys in dollars, so die tokenbedrae hierbo is wat elke vlak kos teen die $0.001 verkoopprys en die vereiste val soos die tokenprys styg; 'n vlak wat jy reeds verdien het, word nooit deur die prys teruggeneem nie. 'n Kenteken wat aan jou geleen is deur 'n beskermheer verskyn op jou profiel, maar verhoog nie jou plasings toelae nie — dit kom van wat jy self hou. Toelaes word om 00:00 UTC teruggestel, en 'n gigabyte hier is 1,024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Hierdie plasing is regstreeks op jou profiel en in Volgende, maar sal nie op die Tuis-feed verskyn nie. Hou meer Riftn-tokens om hoër kentekens en meer daaglikse Tuis-feed bereik te ontsluit.",
@@ -12184,20 +12171,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Jou daaglikse poslimiet",
-        "intro": "Pos is elke dag gratis tot 'n limiet wat skaal met jou staking-kenteken. Almal begin met tien teksplasings en een gigagreep video, beelde en oudio per dag. Gaan verby enige van die twee en die res van daardie dag word betaal in Riftn-tokens — slegs op die deel wat oorloop.",
         "steps": {
-          "1": "Plaas soos normaal. Binne die limiet word niks gehef nie en niks word van jou gevra nie.",
-          "2": "Teksplasings en media is aparte poele, so 'n dag wat spandeer word om video op te laai, laat steeds al tien teksplasings gratis.",
-          "4": "Die pos publiseer presies soos dit binne die limiet sou wees — publikasie wag nooit op 'n betaling nie.",
-          "5": "Dan keur jy een oordrag goed vir daardie pos alleen, vereffen op watter van Base of BNB Chain genoeg Riftn-tokens hou.",
-          "6": "Beide poele word om middernag UTC teruggestel."
+          
         },
         "tips": {
-          "1": "Oorloop is pro rata: 200 MB verby jou limiet kos 200 MB, nie 'n hele gigagreep nie.",
-          "2": "Herplasings, kommentaar, reaksies, wenke en boodskappe kos niks en raak nooit die limiet aan nie.",
-          "3": "Weier die betaling en die pos bly op — die bedrag blokkeer net jou volgende betaalde pos totdat dit vereffen is. Môre se gratis limiet is altyd joune.",
-          "4": "'n Staking-kenteken verhoog die gratis limiet en verlaag die prys van enigiets verby dit."
+          
         }
       },
       "reactions-and-safety": {
@@ -13677,7 +13655,6 @@
     "6d4890f47d49": "Gekopieer is @{{value1}}",
     "6d5c9edde482": "Aanbod aanvaar – @{{value1}} word vir hulle gehou totdat hulle betaal",
     "6d8a60ec4ad9": "Tip bevestig op-chain maar het nie geslaag om te spaar nie. Kontak ondersteuning met tx: {{value1}}...",
-    "6e0921c6c48a": "Verbied gebruikers",
     "6e154f84f8e5": "Is jy in orde as ons jou naam en antwoorde bo in promosionele materiaal, tweets, ens. deel? Geen druk as nie.",
     "6e49e65081b2": "Thailand",
     "6e540fa3b850_one": "{{count}} taal",
@@ -15201,7 +15178,6 @@
     "80d298c9f240": "Bate",
     "454d03911271": "Ontvangeradres",
     "9e6d88cbe11c": "0x... of Solana-adres",
-    "b8cfe281c012": "'N Aanvaarde besteding is in tou vir handmatige DAO of multisig uitvoering. Hierdie voorstel beweeg nooit fondse self nie.",
     "2e9242e6ef08": "Betaal aanvaarde koopaanbod",
     "455d86c3047b": "Ooreengekome waarde",
     "21f4c696f93f": "vir ",
@@ -15882,7 +15858,6 @@
     "c80b0b85e6aa": "Beste gedesentraliseerde stroomprogramme",
     "f16b04db6570": "Gids · Geüpdate September 2026",
     "181e94e04115": "Beste gedesentraliseerde stroomprogramme in 2026",
-    "16e0c145ae0e": "Ses gedesentraliseerde en Web3-stroomprogramme waarna u eintlik kan kyk — in vergelyking met gehoor, monetisering en wat u werklik besit. Geen infrastruktuurprotokolle vul die lys nie, en niks wat reeds gesluit is nie.",
     "3667f1577d37": "Eerstens, die ding wat die meeste lyste verkeerd kry",
     "c8b9101006aa": "Soek vir gedesentraliseerde streaming en byna elke resultaat open met",
     "e5828dae4735": "Theta",
@@ -18812,7 +18787,6 @@
     "reactingTo": "Reageer op",
     "count_one": "{{count}} reaksie",
     "count_other": "{{count}} reaksies",
-    "allow": "Laat reaksies toe",
     "policy": {
       "everyone": "Almal",
       "followers": "Volgers",

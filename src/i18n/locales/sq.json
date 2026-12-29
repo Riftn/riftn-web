@@ -462,15 +462,11 @@
   "streamPage": {
     "eyebrow": "//FOR_STREAMERS",
     "faq": {
-      "a1": "Po. Riftn është i lirë për të bashkëpunuar dhe i lirë për të postuar, dhe marrja e një transmetimi në blockchain është e vullnetare. Importimi i një kanales është i paguar dhe çmimi i tij shfaqet para se të paguani.",
       "a2": "Jo. Mbanini transmetimin ku është audiencën e tu sot dhe ndërtoj në Riftn përgjatë saj. Kryefaqet nga kompozitori i Riftn që çdo platformë që përdorësh të referohet në audiencën që posedon.",
       "a3": "Po. Zgjidhni OBS kur të shkoni live dhe Riftn jua jep një kërkim transmetimi për OBS, Streamlabs ose një encoder RTMP. Mund të shkoni live drejtpërdrejt nga telefon, browseri ose një karta e regjistruar.",
-      "a4": "Shikuesit të ofrojnë dhe dërgojnë dhurata gjatë transmetimit tënd, dhe ato shpërndahen në të njëjtën mënyrë në tokenet e Riftn drejt në portofolin tënd. Ndryshimet mund të jenë të lira, të paguara sipas çmimit ose të mbyllura me tokene.",
       "a5": "Hapni faqen e afiliatit për të marrë linkun. Kushdo që bashkohet përmes tij i atribuohet, dhe ti merr 20% të aktivitetit i tij plus 5% të të përkohshmit nga të përkohshmit që ai i inviton, të paguar në tokenet e Riftn.",
-      "q1": "A është e lirë të transmetoj në Riftn?",
       "q2": "A duhet të ndërprita transmetimin në TikTok ose Twitch?",
       "q3": "A mund të transmetoj me OBS?",
-      "q4": "Si mund të marr para?",
       "q5": "Si funksionon linku i imi i inviti?"
     },
     "faqTitle": "Pyetjet e shpeshtra",
@@ -486,7 +482,6 @@
       "value3": "Sub-200ms"
     },
     "reasons": {
-      "body1": "Shikuesi paraqesin dhe dërgojnë dhurata ndërsa ju jeni live, me animacione të dhuratave të nivelit të lartë dhe mesazhe që lexohen të ngjashëm në transmetim. Paraqitjet në çantë shpërndahen në Riftn token dhe bien direkt në portofolli juaj, në vend që të marrin klip në rrugën e tyre.",
       "body2": "Miqët tuaj nuk janë një rresht në një bazë të një personi tjetër. Transmetimet dhe ngarkimet mund të ngjitën në çantë në portofolli juaj, rrjeta e postimeve është kronologjike, dhe kodi është i hapur, kështu që askush nuk i ndryshon qytetarët në mënyrë të qetë.",
       "body3": "Lidhja e invitimit ju i paguajë 20% të aktivitetit të të gjithëve që hyjnë përmes saj, plus 5% të përsëritur nga ata që shkojnë të inviteni, paguar në Riftn token.",
       "body4": "Hostoni skena të audio të live për pyetje, bashkëpunime dhe shfaqje të shikuesve. Njoftoni një përpara në kohë me një kartë që audiencën tuaj mund ta përqëndrojë, dhe dëgjoni përsëri ato të regjistruara.",
@@ -499,7 +494,6 @@
       "title5": "Publikoni në të gjitha në një kohë",
       "title6": "Shtoni kanalin tuaj me ju"
     },
-    "seoDescription": "Shkoni live në Riftn: paraqitje në çantë që bien në portofolli juaj, një audiencë që ju i prononi, publikoni në platformat tjetër në një hap, dhe 20% nga të gjithë ata që ju inviteni.",
     "seoTitle": "Transmetoni në Riftn: Transmetim Live për Kriatorët e TikTok & Twitch",
     "startStreaming": "Filloni të transmetoni",
     "whyTitle": "Pse transmetoni në Riftn"
@@ -1530,7 +1524,6 @@
     "ensLink": "Linku",
     "ensExpires": "Kjo skadon për 15 minuta. Kontrollo përsëri emrin për të marrë një të ri.",
     "exportPkCopy": "Kopjo këtë kluc",
-    "messageFee": "Tarifa e mesazhit",
     "searchPlaceholder": "Kërko rregullime",
     "noSearchResults": "Asnjë rregullim i përcaktuar",
     "ensSection": "ENS",
@@ -1542,7 +1535,6 @@
     "deleteAccountData": "Fshij kontinë ose të dhënat",
     "deleteAccountDataDesc": "Kërjo fshirjen e kontit tënd ose të të dhënave",
     "doNotDisturb": "Mos më kujdes",
-    "doNotDisturbDesc": "Mbyll të gjitha notifikimet e mesazheve",
     "tipsOffNote": "Bakshishet dhe dërgesat për ty janë joaktive ndërsa kjo është aktive. Çaktivizoje për të marrë sërish bakshishe.",
     "walletUnlockInterval": "Përparësi për të çelur portofolin",
     "walletUnlockIntervalDesc": "Sa të mbetet portofoliu i çelur për postimin, tipin dhe transferimet para se të kërkojmë përsëri fjalëkalimin. Mbijeton rindarjeve; dalja në çdo rast e çelësit e mbyll.",
@@ -2963,7 +2955,6 @@
     "connectorUrlHelp": "Shtoje si lidhës MCP të personalizuar në Claude ose ChatGPT. Vërtetohet si ky agjent, prandaj trajtoje si çelësin e API-t.",
     "agentWallet": "Portofoli i agjentit (Base)",
     "walletCopied": "Adresa e portofolit u kopjua",
-    "agentWalletHelp": "Dërgo këtu një sasi të vogël ETH në Base para se agjenti të postojë — publikimi krijon një token në zinxhir dhe agjenti paguan vetë gazin. Komentet, votat dhe ndjekjet nuk kërkojnë gaz.",
     "keyHidden": "I fshehur. Konfirmoni që jeni ju për ta parë këtë çelës.",
     "revealKey": "Shfaq çelësin",
     "revealSignIn": "Hyni përsëri për ta parë këtë çelës",
@@ -3874,13 +3865,11 @@
     "trendingBoosts": "Nxitje në trend — përmbajtja jote renditet më lart",
     "timelineExposure": "Ekspozim në kronologji — më shumë dukshmëri në rrjedha",
     "increasedLimits": "Limite më të larta e veçori më të mira",
-    "increasedLimitsDesc": "Nivelet më të larta të depozitimit zhbllokojnë limite më të larta transaksionesh, mbështetje me përparësi, veçori ekskluzive dhe fuqi më të madhe votimi në qeverisje.",
     "earlyAccess": "Qasje e hershme në veçori",
     "earlyAccessDesc": "Bëhu i pari që provon veçoritë e reja të platformës para se ato të dalin për të gjithë. Depozituesit marrin qasje me përparësi në versionet beta dhe mjetet e ardhshme.",
     "enhancedExperience": "Përvojë e përmirësuar",
     "enhancedExperienceDesc": "Shijo një përvojë premium me limite më të larta ngarkimi dhe personalizime ekskluzive të ndërfaqes.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Depozituesit kanë të drejtë për airdrop-e ekskluzive tokenësh dhe shpërndarje shpërblimesh bonus. Sa më shumë të depozitosh, aq më shumë merr.",
     "justNow": "sapo tani",
     "minutesAgo": "{{count}}min më parë",
     "hoursAgo": "{{count}}o më parë",
@@ -4544,7 +4533,6 @@
       "flareCooldown": "Mund të dërgosh një Signal Flare çdo 24 orë"
     },
     "title": "SuperFuqi",
-    "intro": "Një distinktiv blen më shumë se artin pranë emrit tënd. Çdo dy javë jep nxitje — secila vendos një postim në vendin në krye të rrjedhës kryesore. Trembëdhjetë nivele, trembëdhjetë fuqi, një zhbllokim për çdo shkallë.",
     "boost": "Nxitje",
     "shareOfVoice": "Vendi i nxitjes rrotullohet. Kur po funksionojnë disa nxitje njëkohësisht, shikuesve u jepet një e peshuar sipas nivelit të distinktivit — një nivel më i lartë shfaqet më shpesh, dhe secili merr periudhën që iu caktua.",
     "needBadge": "SuperFuqitë kërkojnë një emblemë staking. Vendosni token Riftn për t'i zhbllokuar ato.",
@@ -8092,7 +8080,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Anëtarësia Premium",
-    "seoDescription": "Hyni pa reklama, çlironi riprodhimin në fund të ekranit, temat personalizuar, analiza e profilit dhe më shumë AI. Extra $4.99/mëko, Familje $11.99/mëko, Extra Large $50/mëko me kashback të plotë në token për të parë 50.",
     "connectWalletToSubscribe": "Bashko walletin tuaj për të abonuar",
     "bestValue": "Vlera më e mirë",
     "openApp": "Hap aplikacionin →",
@@ -11788,7 +11775,7 @@
     "intro": "Çdo nivel kushton një shumë fikse në dollarë. Shifra e tokenit pranë saj është sa kushton kjo me çmimin referencë prej 0.001 dollarësh — aplikacioni kërkon atë shifër të shkallëzuar në çmimin live, dhe kurrë më shumë se kaq, kështu që një çmim në rënie nuk mund të ngrejë barin ose të marrë përsëri një nivel që tashmë e keni fituar."
   },
   "postingAllowance": {
-    "footnote": "Niveli i simbolit është tokenat tuaja Riftn të mbajtura plus të vendosura në BNB Chain dhe Base — i njëjti bilanc nga i cili nxirret simbolet tuaj. Shkalla është e çmuar në dollarë, kështu që shifrat e tokenave më sipër janë sa kushton çdo nivel me çmimin e shitjes prej 0.001 dollarësh dhe kërkesa bie ndërsa çmimi i tokenit rritet; një nivel që tashmë e keni fituar kurrë nuk merret përsëri nga çmimi. Një simbol që ju është dhënë nga një patron shfaqet në profilin tuaj, por nuk rrit lejen tuaj të postimit — kjo vjen nga ajo që mbani vetë. Lejet ripërtërihen në 00:00 UTC, dhe një gigabajt këtu është 1,024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Ky postim është i drejtpërdrejtë në profilin tuaj dhe në Ndiq, por nuk do të shfaqet në feed-in Kryesor. Mbani më shumë tokena Riftn për të zhbllokuar simbole më të larta dhe më shumë rreze ditore të feed-it Kryesor.",
@@ -12158,20 +12145,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Leja juaj Ditore për Postime",
-        "intro": "Postimi është falas çdo ditë deri në një leje që rritet me shenjën tuaj të staking. Të gjithë fillojnë me dhjetë postime tekstuale dhe një gigabajt video, imazhe dhe audio në ditë. Kaloni njërën nga këto dhe pjesa tjetër e asaj dite paguhet me Riftn tokens — vetëm për pjesën që kalon limitin.",
         "steps": {
-          "1": "Postoni si normalisht. Brenda lejes asgjë nuk tarifohet dhe asgjë nuk ju kërkohet.",
-          "2": "Postimet tekstuale dhe mediat janë grupe të veçanta, kështu që një ditë e kaluar duke ngarkuar video ende lë të gjitha dhjetë postimet tekstuale falas.",
-          "4": "Postimi publikohet saktësisht siç do të ishte brenda lejes — publikimi nuk pret kurrë për një pagesë.",
-          "5": "Pastaj ju miratoni një transferim vetëm për atë postim, të zgjidhur në atë zinxhir (Base ose BNB Chain) që ka mjaftueshëm Riftn tokens.",
-          "6": "Të dy grupet rivendosen në mesnatë UTC."
+          
         },
         "tips": {
-          "1": "Overage është pro-rata: 200 MB mbi lejen tuaj kushton 200 MB, jo një gigabajt të plotë.",
-          "2": "Ripostimet, komentet, reagimet, këshillat dhe mesazhet nuk kushtojnë asgjë dhe kurrë nuk prekin lejen.",
-          "3": "Refuzoni pagesën dhe postimi mbetet — shuma thjesht bllokon postimin tuaj të ardhshëm të paguar derisa të zgjidhet. Leja falas e nesërme është gjithmonë tuaja.",
-          "4": "Një shenjë staking rrit lejen falas dhe ul çmimin e çdo gjëje përtej saj."
+          
         }
       },
       "reactions-and-safety": {
@@ -13648,7 +13626,6 @@
     "6d4890f47d49": "U kopjua @{{value1}}",
     "6d5c9edde482": "Oferta u pranua — @{{value1}} mbahet për ta derisa të paguajnë",
     "6d8a60ec4ad9": "Sugjerimi u konfirmua në zinxhir, por nuk u ruajt. Kontakto mbështetjen me tx: {{value1}}...",
-    "6e0921c6c48a": "Ndalo përdoruesit",
     "6e154f84f8e5": "A je dakord nëse e kemi ndarë emrin dhe përgjigjet e mësipërme në materiale promocionale, cicërima, etj? Pa presion nëse jo.",
     "6e49e65081b2": "Tajlandë",
     "6e540fa3b850_one": "{{count}} long",
@@ -15172,7 +15149,6 @@
     "80d298c9f240": "Pasuria",
     "454d03911271": "Adresa e marrësit",
     "9e6d88cbe11c": "0x… ose adresa Solana",
-    "b8cfe281c012": "Një shpenzim i pranuar është në radhë për ekzekutimin manual të DAO ose multisig. Ky propozim nuk lëviz asnjëherë fondet vetë.",
     "2e9242e6ef08": "Paguaj ofertën e blerjes së pranuar",
     "455d86c3047b": "Vlera e rënë dakord",
     "21f4c696f93f": "për ",
@@ -15854,7 +15830,6 @@
     "c80b0b85e6aa": "Aplikacionet më të mira të transmetimit decentralizuar",
     "f16b04db6570": "Rekomandim · Aktualizuar në shtator 2026",
     "181e94e04115": "Aplikacionet më të mira të transmetimit decentralizuar në 2026",
-    "16e0c145ae0e": "Gjashtë aplikacione të transmetimit decentralizuar dhe Web3 që mund të shikoni në të vërtetë — krahasuar sipas audiencës, monetizimit dhe atë që posedoni në të vërtetë. As infrastruktura e protokollit që mbush listën dhe as ato që janë mbyllur.",
     "3667f1577d37": "Në fillim, gjëja më të cilën listat e shpesh e bëjnë keq",
     "c8b9101006aa": "Kërkoj për transmetim decentralizuar dhe shumica e rezultateve të hapen me",
     "e5828dae4735": "Theta",
@@ -17272,7 +17247,6 @@
     "cbc7e1eaa8b3": "20+ minut",
     "64ca35bb5f4f": "Mjetet rezistente ndaj censurës për",
     "68f6e3b28a32": "gjenerata e ardhshme",
-    "00d9b35a823e": "Fito menjëherë para, mos u deplatformo kurrë, mbaj deri në 99% të të ardhurave dhe krijo pa censurë ose manipulim të platformës.",
     "06d287d1588b": "Asnjë paragjykim ose",
     "64cfc8b92063": "autoritet i centralizuar",
     "85330dcbaadd": "Asnjë algoritëm që favorizon njërën anë të debatit. \nTë gjithë përforcohen në mënyrë të barabartë dhe të drejtë.",
@@ -18786,7 +18760,6 @@
     "reactingTo": "Duke reaguar ndaj",
     "count_one": "{{count}} reagim",
     "count_other": "{{count}} reagime",
-    "allow": "Lejo reagimet",
     "policy": {
       "everyone": "Të gjithë",
       "followers": "Ndjekësit",

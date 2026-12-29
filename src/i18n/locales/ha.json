@@ -456,15 +456,11 @@
   "streamPage": {
     "eyebrow": "//don_STREAMERS",
     "faq": {
-      "a1": "Ee. Riftn kyauta ne don shiga kuma kyauta don aikawa, kuma minting rafi a kan-chain zaɓi ne. Ana biyan kuɗin shigo da tashar, kuma ana nuna farashinsa kafin ku biya.",
       "a2": "A'a. Ci gaba da yawo inda masu sauraron ku suke a yau kuma ku gina Riftn tare da shi. Cross-post daga Riftn mawallafin don haka kowane dandamali da kuka riga kuka yi amfani da maki baya ga masu sauraro da kuka mallaka.",
       "a3": "Ee. Pick OBS lokacin da kuka tafi rayuwa kuma Riftn yana ba ku maɓallin gudana na dindindin don OBS, Streamlabs ko kowane RTMP encoder. Hakanan zaka iya tafiya kai tsaye daga wayarka, mai bincikenka ko katin kamawa.",
-      "a4": "Masu kallo suna tip da aika kyauta a lokacin rafi, kuma waɗanda ke zaune a kan-chain a cikin alamun Riftn kai tsaye zuwa walat ɗin ku. Uploads kuma iya zama free, biya-per-view ko token-gated.",
       "a5": "Bude shafin haɗin gwiwa don samun hanyar haɗin ku. Duk wanda ya shiga ta hanyar shi an danganta ku, kuma kuna samun 20% na ayyukansu tare da 5% maimaitawa daga mutanen da suke gayyata, an biya su a cikin alamun Riftn.",
-      "q1": "Shin kyauta ne don yawo akan Riftn?",
       "q2": "Shin dole ne in dakatar da yawo akan TikTok ko Twitch?",
       "q3": "Zan iya gudana tare da OBS?",
-      "q4": "Ta yaya zan sami albashi?",
       "q5": "Ta yaya gayyata link aiki?"
     },
     "faqTitle": "Tambayoyi akai-akai",
@@ -480,7 +476,6 @@
       "value3": "Ƙasa da 200ms"
     },
     "reasons": {
-      "body1": "Masu kallo tip da aika kyaututtuka yayin da kake rayuwa, tare da tayered kyauta animations da tip saƙonni karanta sauti a kan rafi. Tips zauna a kan-chain a Riftn alamomi da kuma sauka kai tsaye a cikin walat maimakon a clipped a kan hanya ta hanyar.",
       "body2": "Mabiyanku ba jere ba ne a cikin bayanan wani. Streams da uploads za a iya minted a kan-chain to your walat, da ciyar ne chronological, da kuma code ne bude tushen, don haka babu wanda a hankali rewrites dokoki.",
       "body3": "Haɗin gayyatarku yana biyan ku 20% na aikin duk wanda ya shiga ta hanyarsa, ƙari 5% yana maimaitawa daga mutanen da suke ci gaba da gayyata, an biya su a cikin alamun Riftn.",
       "body4": "Mai watsa shiri live audio Stages for tambayoyi, nakasa da kuma watch jam'iyyun. Sanar da ɗaya a gaba tare da katin da masu sauraron ku zasu iya rabawa, kuma ku saurari waɗanda aka rubuta.",
@@ -493,7 +488,6 @@
       "title5": "Post a ko'ina a lokaci guda",
       "title6": "Ku zo da tashar ku tare da ku"
     },
-    "seoDescription": "Je kai tsaye a kan Riftn: a kan-chain tips cewa saukowa a cikin walat, wani sauraro ka mallaka, posting zuwa ga sauran dandamali a mataki daya, da kuma 20% daga duk wanda ka gayyata.",
     "seoTitle": "Stream a kan Riftn: Live Streaming don TikTok & Masu kirkirar Twitch",
     "startStreaming": "Fara yawo",
     "whyTitle": "Me ya sa yawo a kan Riftn"
@@ -1525,7 +1519,6 @@
     "ensLink": "Haɗa",
     "ensExpires": "Wannan ya ƙare a cikin minti 15. Bincika sunan sake don samun sabo.",
     "exportPkCopy": "Kwafin maɓalli na sirri",
-    "messageFee": "Kudin saƙo",
     "searchPlaceholder": "Saitunan bincike",
     "noSearchResults": "Babu saitunan da suka dace",
     "ensSection": "ENS",
@@ -1537,7 +1530,6 @@
     "deleteAccountData": "Share Asusu / Bayanai",
     "deleteAccountDataDesc": "Nemi a cire asusunka ko bayananka",
     "doNotDisturb": "Kada ku dame",
-    "doNotDisturbDesc": "Yanke duk sanarwar saƙo",
     "tipsOffNote": "Tip da aika maka a kashe suke yayin da wannan ke kunne. Kashe shi don a sake ba ka tip.",
     "walletUnlockInterval": "Kwanta ya Wallet ya Fatawa",
     "walletUnlockIntervalDesc": "Har yaushe ka walat tsaya unlocked ga posting, tipping da kuma canja wurin kafin mu tambaye ka kalmar sirri sake. Survives refreshes; logging fita ko da yaushe kulle shi.",
@@ -2957,7 +2949,6 @@
     "connectorUrlHelp": "Ƙara wannan a matsayin haɗin MCP na musamman a Claude ko ChatGPT. Yana tantancewa a matsayin wannan wakilin, don haka ka kula da shi kamar makullin API.",
     "agentWallet": "Walat na wakili (Base)",
     "walletCopied": "An kwafi adireshin walat",
-    "agentWalletHelp": "Aika ɗan kuɗin ETH kaɗan a kan Base nan kafin wakilin ya wallafa — wallafawa yana yin mint a kan sarkar kuma wakilin yana biyan gas ɗin kansa. Sharhi, kuri'a da bibiya ba sa buƙatar gas.",
     "keyHidden": "A ɓoye. Tabbatar cewa kai ne don ganin wannan makulli.",
     "revealKey": "Nuna makulli",
     "revealSignIn": "Sake shiga don ganin wannan makulli",
@@ -3869,13 +3860,11 @@
     "trendingBoosts": "Ƙarfafawar trending — abun cikinka na samun matsayi mafi girma",
     "timelineExposure": "Bayyanawa a timeline — ƙarin gani a cikin feeds",
     "increasedLimits": "Ƙarin Iyaka da Ingantattun Fasaloli",
-    "increasedLimitsDesc": "Manyan matakan ajiya na buɗe ƙarin iyakar ma'amaloli, fifikon tallafi, keɓaɓɓun fasaloli, da ƙarfin jefa ƙuri'ar mulki mafi girma.",
     "earlyAccess": "Samun Fasaloli da Wuri",
     "earlyAccessDesc": "Kasance na farko da zai gwada sabbin fasalolin dandali kafin a fitar da su ga kowa. Masu ajiya na samun fifikon shiga gwajin beta da kayan aikin masu zuwa.",
     "enhancedExperience": "Ingantaccen Amfani",
     "enhancedExperienceDesc": "Ji daɗin amfani na musamman tare da ƙarin iyakar ɗorawa da keɓaɓɓun gyare-gyaren UI.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Masu ajiya sun cancanci samun keɓaɓɓun airdrops na token da ƙarin rabon lada. Yawan ajiyarka, yawan abin da za ka samu.",
     "justNow": "yanzu-yanzu",
     "minutesAgo": "minti {{count}} baya",
     "hoursAgo": "awa {{count}} baya",
@@ -4549,7 +4538,6 @@
       "flareCooldown": "Za ka iya aika Signal Flare guda ɗaya duk bayan awa 24"
     },
     "title": "SuperPowers",
-    "intro": "Lamba tana saya fiye da zanen da ke gefen sunanka. Kowane makonni biyu tana bayar da ƙarfafawa — kowace tana sanya sako a wurin da ke saman shafin gida. Matakai goma sha uku, ƙarfi goma sha uku, buɗewa ɗaya a kowane mataki.",
     "boost": "Ƙarfafa",
     "shareOfVoice": "Wurin ƙarfafawar yana juyawa. Idan ana gudanar da ƙarfafawa da yawa a lokaci guda, ana rarraba wa masu kallo bisa nauyin matakin lamba — mafi girman mataki yana bayyana sau da yawa, kuma kowa yana samun lokacin da aka baka.",
     "needBadge": "SuperPowers na buƙatar badge na saka. Saka Riftn tokens don buɗe su.",
@@ -8098,7 +8086,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Ƙarin Ƙari: Premium Membobin",
-    "seoDescription": "Je talla-free, buše baya sake kunnawa, al'ada jigogi, bayanin martaba fahimta da kuma mafi AI. Ƙarin $ 4.99/mo, Family $ 11.99/mo, Ƙarin Large $ 50/mo tare da 100% token cashback don farko 50.",
     "connectWalletToSubscribe": "Haɗa walat ɗinku don biyan kuɗi",
     "bestValue": "Mafi kyawun darajar",
     "openApp": "Bude app →",
@@ -11790,7 +11777,7 @@
     "intro": "Kowace matsayi tana da adadin kuɗi na dalar Amurka. Adadin token da ke gefenta shine abin da wannan ke kashewa a farashin tunani na $0.001 — aikace-aikacen yana neman wannan adadi da aka daidaita zuwa farashin rayuwa, kuma ba fiye da shi ba, don haka faɗuwar farashi ba zai iya ƙara mashaya ko dawo da matsayi da ka riga ka samu ba."
   },
   "postingAllowance": {
-    "footnote": "Maturin lambar yabo shine adadin token na Riftn ɗinka da aka riƙe da kuma saka a kan BNB Chain da Base — daidai balan-balan da aka cire lambar yabonka daga gare ta. Ana farashin tsani a cikin dalar Amurka, don haka adadin token da ke sama shine abin da kowace matsayi ke kashewa a farashin siyarwa na $0.001 kuma buƙatar tana faɗuwa yayin da farashin token ke tashi; matsayi da ka riga ka samu ba a taɓa ɗauke ta ba saboda farashin. Lambar yabo da abokin hulɗa ya ba ka tana bayyana a bayanan martabarka amma ba ta ƙara izinin aika sakonka ba — wannan yana fitowa daga abin da ka riƙe da kanka. Izini suna sake saitawa a 00:00 UTC, kuma gigabyte anan shine 1,024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Wannan sakon yana nan a bayanan martabarka da kuma a cikin Following, amma ba za ta bayyana a shafin gida ba. Riƙe ƙarin token na Riftn don buɗe manyan lambobi da ƙarin isa ga shafin gida na yau da kullun.",
@@ -12160,20 +12147,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Yawan Bayanan Ku na Rana",
-        "intro": "Bayarwa kyauta ce kowace rana har zuwa iyaka wanda ke girma tare da lambar yabo ta staking ɗin ku. Kowace mutum yana farawa da bayanan rubutu goma da gigabyte ɗaya na bidiyo, hotuna da odiyo kowace rana. Wuce ɗaya daga cikin waɗannan kuma sauran wannan ranar ana biyan su da kuɗin Riftn — kawai akan ɓangaren da ya wuce iyaka.",
         "steps": {
-          "1": "Yi bayani kamar yadda aka saba. A cikin iyaka babu abin da ake caji kuma babu abin da ake tambaya daga gare ku.",
-          "2": "Bayanan rubutu da kafofin watsa labarai rukunin raba ne, don haka yinin da aka ciyar da loda bidiyo har yanzu yana barin duk bayanan rubutu goma kyauta.",
-          "4": "Bayanan yana bugawa kamar yadda yake a cikin iyaka — bugawa ba ta jira biya ba.",
-          "5": "Sannan kuna amincewa da canja wuri ɗaya don wannan bayanin kawai, wanda aka tsai da shi akan wanne daga cikin Base ko BNB Chain ke da isassun kuɗin Riftn.",
-          "6": "Duk rukunin suna sake saitawa da tsakar dare UTC."
+          
         },
         "tips": {
-          "1": "Wucewa yana daidai da yawa: 200 MB da ya wuce iyaka yana kashe 200 MB, ba duka gigabyte ɗaya ba.",
-          "2": "Sake bugawa, sharhi, martani, ba da kuɗi da saƙonni ba su da tsada kuma ba sa taɓa iyaka.",
-          "3": "Karyata biyan kuɗin kuma bayanin ya kasance — adadin yana toshe bayanin ku na gaba da za a biya har sai an tsai da shi. Iyakacin kyauta na gobe koyaushe naku ne.",
-          "4": "Alamar staking tana haɓaka iyaka kyauta kuma tana rage farashin duk abin da ya wuce shi."
+          
         }
       },
       "reactions-and-safety": {
@@ -13653,7 +13631,6 @@
     "6d4890f47d49": "An kwafi @{{value1}}",
     "6d5c9edde482": "An karɓi tayin — ana riƙe @{{value1}} don su har sai sun biya",
     "6d8a60ec4ad9": "An tabbatar da bayar da kyauta a kan sarkar amma ya gaza adanawa. Tuntuɓi tallafi tare da tx: {{value1}}...",
-    "6e0921c6c48a": "Dakatar da masu amfani",
     "6e154f84f8e5": "Shin kana lafiya idan muka raba sunanka da amsoshinka a sama a cikin kayan talla, tweets, da sauransu? Babu matsin lamba idan ba haka ba.",
     "6e49e65081b2": "Thailand",
     "6e540fa3b850_one": "{{count}} harshe",
@@ -15175,7 +15152,6 @@
     "80d298c9f240": "Kadara",
     "454d03911271": "Adireshin mai karɓa",
     "9e6d88cbe11c": "0x… ko adireshin Solana",
-    "b8cfe281c012": "Ana jera kashe kuɗin da aka amince da shi don aiwatarwa ta hannu ta DAO ko multisig. Wannan shawarar ba ta taɓa motsa kuɗi da kanta ba.",
     "2e9242e6ef08": "Biya tayin siyan da aka amince da shi",
     "455d86c3047b": "Ƙimar da aka amince da ita",
     "21f4c696f93f": "don ",
@@ -15857,7 +15833,6 @@
     "c80b0b85e6aa": "Mafi Kyawun Ayyukan Watsa Shirye-shirye na Decentralized",
     "f16b04db6570": "Jagora · An sabunta Satumba 2026",
     "181e94e04115": "Mafi Kyawun Ayyukan Watsa Shirye-shirye na Decentralized a 2026",
-    "16e0c145ae0e": "Ayyuka shida na decentralized da Web3 na watsa shirye-shirye da za ka iya kallo a zahiri — an kwatanta su dangane da masu sauraro, samun kudi da kuma abin da kake mallaka da gaske. Babu ka'idojin kayayyakin more rayuwa da ke kara jerin, kuma babu abin da ya riga ya rufe.",
     "3667f1577d37": "Da farko, abin da yawancin jerin abubuwa suke kuskure akai",
     "c8b9101006aa": "Bincika watsa shirye-shirye na decentralized kuma kusan kowane sakamako yana budewa da",
     "e5828dae4735": "Theta",
@@ -17273,7 +17248,6 @@
     "cbc7e1eaa8b3": "20+ min",
     "64ca35bb5f4f": "Censorship resistant kafofin watsa labarai ga da",
     "68f6e3b28a32": "Al'ummar gaba da gaba",
-    "00d9b35a823e": "Gama kudi da kanta, kada a yi kanta kasa, kada kuke samu kasa, kada kuke kasa kudi 99% na kudi, kuma kada kuke kasa kanta ko kasa kanta.",
     "06d287d1588b": "Ko baƙa ko",
     "64cfc8b92063": "hukuma ta tsakiya",
     "85330dcbaadd": "Babu algorithms da ke fifita gefe ɗaya na muhawara. \nAna ɗaukaka kowa daidai da adalci.",
@@ -18787,7 +18761,6 @@
     "reactingTo": "Ana mayar da martani ga",
     "count_one": "Martani {{count}}",
     "count_other": "Martani {{count}}",
-    "allow": "Bada izinin martani",
     "policy": {
       "everyone": "Kowa",
       "followers": "Mabiya",

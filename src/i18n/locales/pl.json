@@ -462,15 +462,11 @@
   "streamPage": {
     "eyebrow": "//DLA_STREAMERÓW",
     "faq": {
-      "a1": "Tak. Riftn może bezpłatnie dołączać i publikować, a tworzenie strumienia w łańcuchu jest opcjonalne. Importowanie kanału jest opłacane, a jego cena jest wyświetlana przed dokonaniem płatności.",
       "a2": "Nie. Kontynuuj transmisję strumieniową tam, gdzie są dziś Twoi odbiorcy, i korzystaj z Riftn obok niej. Cross-post od kompozytora Riftn, więc każda platforma, z której już korzystasz, wskazuje z powrotem na odbiorców, których posiadasz.",
       "a3": "Tak. Wybierz obs, gdy wchodzisz na żywo, a Riftn da Ci stały klucz strumieniowy dla obs, Streamlabs lub dowolnego kodera RTMP. Możesz również przejść na transmisję na żywo bezpośrednio z telefonu, przeglądarki lub karty przechwytywania.",
-      "a4": "Widzowie dają napiwki i wysyłają prezenty podczas transmisji, a ci osiedlają się na łańcuchu w tokenach Riftn bezpośrednio do Twojego portfela. Przesyłanie może być również bezpłatne, pay-per-view lub token-gated.",
       "a5": "Otwórz stronę partnera, aby uzyskać link. Każdy, kto dołączy, jest przypisywany Tobie, a Ty zarabiasz 20% jego aktywności plus 5% cyklicznie od osób, które zaprosi, płacąc tokenami Riftn.",
-      "q1": "Czy strumieniowanie na Riftn jest bezpłatne?",
       "q2": "Czy muszę przestać streamować na TikToku lub Twitchu?",
       "q3": "Czy mogę streamować z obs?",
-      "q4": "Jak otrzymam wypłatę?",
       "q5": "Jak działa mój link z zaproszeniem?"
     },
     "faqTitle": "Często zadawane pytania",
@@ -486,7 +482,6 @@
       "value3": "Sub-200 ms"
     },
     "reasons": {
-      "body1": "Widzowie dają napiwki i wysyłają prezenty, gdy jesteś na żywo, z wielopoziomowymi animacjami prezentów i wiadomościami z napiwkami czytanymi na głos w strumieniu. Napiwki osiadają na łańcuchu w tokenach Riftn i lądują bezpośrednio w Twoim portfelu, zamiast być przypinane po drodze.",
       "body2": "Twoi obserwujący nie są wierszem w cudzej bazie danych. Strumienie i przesyłanie mogą być bite na łańcuchu do Twojego portfela, kanał jest chronologiczny, a kod jest open source, więc nikt po cichu nie przepisuje zasad.",
       "body3": "Twój link z zaproszeniem płaci Ci 20% aktywności wszystkich, którzy dołączają za jego pośrednictwem, plus 5% cyklicznie od osób, które zapraszają, opłaconych tokenami Riftn.",
       "body4": "Gospodarz żywo transmisje na scenach dla pytań, współpracy i imprez oglądanych wspólnie. Zgłoś jeden z wyprzedzeniem za pomocą karty, którą widzowie mogą udostępnić, i słuchaj zapisanych transmisji.",
@@ -499,7 +494,6 @@
       "title5": "Publikuj wszędzie jednocześnie",
       "title6": "Zabierz ze sobą swój kanał"
     },
-    "seoDescription": "Nadawaj na żywo w Riftn: napiwki on-chain trafiające prosto do Twojego portfela, widownia, która należy do Ciebie, publikowanie na innych platformach jednym krokiem i 20% od każdego, kogo zaprosisz.",
     "seoTitle": "Strumienie na Riftn: Live Streaming dla Twórców TikTok & Twitch",
     "startStreaming": "Rozpocznij streaming",
     "whyTitle": "Dlaczego warto streamować na Riftn"
@@ -1552,7 +1546,6 @@
     "ensLink": "Powiąż",
     "ensExpires": "To wygasa za 15 minut. Sprawdź nazwę ponownie, aby uzyskać nową.",
     "exportPkCopy": "Kopiuj klucz prywatny",
-    "messageFee": "Opłata za wiadomość",
     "searchPlaceholder": "Ustawienia wyszukiwania",
     "noSearchResults": "Brak dopasowanych ustawień",
     "ensSection": "ENS",
@@ -1564,7 +1557,6 @@
     "deleteAccountData": "Usuń konto lub dane",
     "deleteAccountDataDesc": "Zaproś usunięcie konta lub danych",
     "doNotDisturb": "Nie przerywaj",
-    "doNotDisturbDesc": "Wyciszyć wszystkie powiadomienia o wiadomościach",
     "tipsOffNote": "Napiwki i przelewy do Ciebie są wyłączone, gdy to jest włączone. Wyłącz to, aby znów otrzymywać napiwki.",
     "walletUnlockInterval": "Promt do rozładowania portfela",
     "walletUnlockIntervalDesc": "Ile czasu portfel pozostaje otwarty do publikowania, wysyłania gratyfikacji i transferów, zanim poprosimy o hasło ponownie. Wytrzymuje odświeżania; wylogowanie zawsze go zablokuje.",
@@ -2987,7 +2979,6 @@
     "connectorUrlHelp": "Dodaj to jako własny konektor MCP w Claude lub ChatGPT. Uwierzytelnia się jako ten agent, więc traktuj go jak klucz API.",
     "agentWallet": "Portfel agenta (Base)",
     "walletCopied": "Skopiowano adres portfela",
-    "agentWalletHelp": "Wyślij tu niewielką ilość ETH na Base, zanim agent opublikuje post, publikowanie mintuje on-chain, a agent płaci własny gaz. Komentowanie, głosowanie i obserwowanie nie wymagają gazu.",
     "keyHidden": "Ukryty. Potwierdź, że to Ty, aby zobaczyć ten klucz.",
     "revealKey": "Pokaż klucz",
     "revealSignIn": "Zaloguj się ponownie, aby zobaczyć ten klucz",
@@ -3900,13 +3891,11 @@
     "trendingBoosts": "Wzmocnienia trendów, Twoje treści rankują wyżej",
     "timelineExposure": "Ekspozycja w osi czasu: większa widoczność w kanałach",
     "increasedLimits": "Wyższe limity i lepsze funkcje",
-    "increasedLimitsDesc": "Wyższe poziomy wpłat odblokowują większe limity transakcji, priorytetowe wsparcie, ekskluzywne funkcje i silniejszą siłę głosu w zarządzaniu.",
     "earlyAccess": "Wczesny dostęp do funkcji",
     "earlyAccessDesc": "Wypróbuj nowe funkcje platformy jako pierwszy, zanim trafią do wszystkich. Wpłacający otrzymują priorytetowy dostęp do wersji beta i nadchodzących narzędzi.",
     "enhancedExperience": "Ulepszone doświadczenie",
     "enhancedExperienceDesc": "Ciesz się doświadczeniem premium z wyższymi limitami przesyłania i ekskluzywnymi personalizacjami interfejsu.",
     "airdrops": "Airdropy",
-    "airdropsDesc": "Wpłacający kwalifikują się do ekskluzywnych airdropów tokenów i bonusowych nagród. Im więcej wpłacisz, tym więcej otrzymasz.",
     "justNow": "przed chwilą",
     "minutesAgo": "{{count}} min temu",
     "hoursAgo": "{{count}} godz. temu",
@@ -4571,7 +4560,6 @@
       "flareCooldown": "Możesz wysłać jeden Signal Flare co 24 godziny"
     },
     "title": "SuperMoce",
-    "intro": "Odznaka kupuje więcej niż rysunek obok Twojej nazwy. Co dwa tygodnie przyznaje promocje, każda umieszcza post w miejscu na górze głównego kanału. Trzynaście poziomów, trzynaście mocy, jedno odblokowanie na szczebel.",
     "boost": "Wypromuj",
     "shareOfVoice": "Miejsce promocji rotuje. Gdy działa kilka promocji, każdemu widzowi przydzielana jest jedna, ważona poziomem odznaki, wyższy poziom pokazuje się częściej, a każdy dostaje przyznane mu okno.",
     "needBadge": "SuperMoce wymagają odznaki stakingu. Stakuj tokeny Riftn, aby je odblokować.",
@@ -8127,7 +8115,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Członkostwo Premium",
-    "seoDescription": "Bez reklam, odblokuj odtwarzanie w tle, niestandardowe motywy, statystyki profilu i więcej AI. Extra 4,99 USD/mies., Family 11,99 USD/mies., Extra Large 50 USD/mies. ze 100% zwrotem tokenów za pierwsze 50.",
     "connectWalletToSubscribe": "Połącz swój portfel, aby się zasubskrybować",
     "bestValue": "Najlepsza wartość",
     "openApp": "Otwórz aplikację →",
@@ -11889,7 +11876,7 @@
     "intro": "Każdy poziom kosztuje określoną kwotę w dolarach. Liczba tokenów obok niego to koszt przy cenie referencyjnej 0,001 USD, aplikacja prosi o tę kwotę przeskalowaną do aktualnej ceny i nigdy więcej, więc spadająca cena nie może podnieść poprzeczki ani odebrać poziomu, który już zdobyłeś."
   },
   "postingAllowance": {
-    "footnote": "Poziom odznaki to Twoje posiadane i stakowane tokeny Riftn na BNB Chain i Base, ten sam bilans, z którego pobierana jest Twoja odznaka. Drabinka jest wyceniana w dolarach, więc podane liczby tokenów to koszt każdego poziomu przy cenie sprzedaży 0,001 USD, a wymaganie spada wraz ze wzrostem ceny tokena; poziom, który już zdobyłeś, nigdy nie zostanie cofnięty przez cenę. Odznaka pożyczona od patrona jest widoczna w Twoim profilu, ale nie zwiększa Twojego limitu publikowania, ten pochodzi z tego, co posiadasz sam. Limity są resetowane o 00:00 UTC, a gigabajt tutaj to 1024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Ten post jest widoczny w Twoim profilu i w sekcji Obserwowani, ale nie pojawi się na stronie głównej. Posiadaj więcej tokenów Riftn, aby odblokować wyższe odznaki i większy zasięg na stronie głównej.",
@@ -12259,20 +12246,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Twój dzienny limit publikowania",
-        "intro": "Publikowanie jest bezpłatne każdego dnia do limitu, który skaluje się wraz z Twoją odznaką stakingową. Każdy zaczyna z dziesięcioma postami tekstowymi i jednym gigabajtem wideo, obrazów i audio dziennie. Przekrocz jedno z nich, a reszta tego dnia będzie płatna w tokenach Riftn, tylko za część, która przekracza limit.",
         "steps": {
-          "1": "Publikuj normalnie. W ramach limitu nic nie jest pobierane i nic od Ciebie nie jest wymagane.",
-          "2": "Posty tekstowe i media to oddzielne pule, więc dzień spędzony na przesyłaniu wideo nadal pozostawia wszystkie dziesięć postów tekstowych bezpłatnych.",
-          "4": "Post publikuje się dokładnie tak, jakby był w ramach limitu, publikacja nigdy nie czeka na płatność.",
-          "5": "Następnie zatwierdzasz jeden przelew tylko dla tego posta, rozliczany na podstawie tego, czy Base, czy BNB Chain posiada wystarczającą ilość tokenów Riftn.",
-          "6": "Obie pule resetują się o północy UTC."
+          
         },
         "tips": {
-          "1": "Nadwyżka jest proporcjonalna: 200 MB ponad limit kosztuje 200 MB, a nie cały gigabajt.",
-          "2": "Reposty, komentarze, reakcje, napiwki i wiadomości nic nie kosztują i nigdy nie zużywają limitu.",
-          "3": "Odrzuć płatność, a post pozostanie opublikowany, kwota po prostu blokuje Twój następny płatny post, dopóki nie zostanie rozliczona. Jutrzejszy darmowy limit jest zawsze Twój.",
-          "4": "Odznaka stakingowa zwiększa darmowy limit i obniża cenę wszystkiego, co go przekracza."
+          
         }
       },
       "reactions-and-safety": {
@@ -13759,7 +13737,6 @@
     "6d4890f47d49": "Skopiowano @{{value1}}",
     "6d5c9edde482": "Oferta przyjęta. @{{value1}} jest zablokowana dla nich do zapłaty",
     "6d8a60ec4ad9": "Tip potwierdzony na łańcuchu, ale nie udało się go zapisać. Skontaktuj się z wsparciem z transakcją: {{value1}}...",
-    "6e0921c6c48a": "Zablokuj użytkowników",
     "6e154f84f8e5": "Czy jesteś pewien/a, że możemy udostępnić Twoje imię i odpowiedzi powyżej w materiałach promocyjnych, tweetach itp.? Nie ma presji, jeśli nie.",
     "6e49e65081b2": "Tajlandia",
     "6e540fa3b850_one": "{{count}} język",
@@ -15291,7 +15268,6 @@
     "80d298c9f240": "Aktywa",
     "454d03911271": "Adres odbiorcy",
     "9e6d88cbe11c": "0x… lub adres Solana",
-    "b8cfe281c012": "Zaakceptowane wydatki są kolejkowane do ręcznego wykonania DAO lub multisig. Ta propozycja nigdy sama nie przenosi środków.",
     "2e9242e6ef08": "Zapłać zaakceptowaną ofertę kupna",
     "455d86c3047b": "Uzgodniona wartość",
     "21f4c696f93f": "dla ",
@@ -15975,7 +15951,6 @@
     "c80b0b85e6aa": "Najlepsze zdecentralizowane aplikacje do przesyłania strumieniowego",
     "f16b04db6570": "Przewodnik · Aktualizacja września 2026",
     "181e94e04115": "Najlepsze zdecentralizowane aplikacje do streamingu w 2026 roku",
-    "16e0c145ae0e": "Sześć zdecentralizowanych aplikacji streamingowych i Web3, które możesz oglądać. W porównaniu z odbiorcami, zarabianiem i tym, co naprawdę posiadasz. Brak protokołów infrastruktury dopełniających listę i nic, co już zostało zamknięte.",
     "3667f1577d37": "Po pierwsze, większość list się myli",
     "c8b9101006aa": "Szukaj w sieci o decentralizowanym strumieniowaniu i prawie każdy wynik rozpoczyna się od",
     "e5828dae4735": "Theta",
@@ -17395,7 +17370,6 @@
     "cbc7e1eaa8b3": "Ponad 20 minut",
     "64ca35bb5f4f": "Nośniki odporne na cenzurę dla",
     "68f6e3b28a32": "następna generacja",
-    "00d9b35a823e": "Natychmiast zarabiaj, nigdy nie daj się deplatformować, utrzymuj do 99% przychodów i twórz wolne od cenzury lub manipulacji na platformie.",
     "06d287d1588b": "Bez uprzedzeń lub",
     "64cfc8b92063": "władza centralna",
     "85330dcbaadd": "Żadnych algorytmów faworyzujących jedną stronę sporu. \nKażdy jest wzmacniany równo i uczciwie.",
@@ -18909,7 +18883,6 @@
     "reactingTo": "Reakcja na",
     "count_one": "{{count}} reakcja",
     "count_other": "{{count}} reakcji",
-    "allow": "Zezwalaj na reakcje",
     "policy": {
       "everyone": "Wszyscy",
       "followers": "Obserwujący",

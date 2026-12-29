@@ -460,15 +460,11 @@
   "streamPage": {
     "eyebrow": "//FOR_STREAMERS",
     "faq": {
-      "a1": "Arí. Riftn mana qullqiyuq hukllanakuypaq chaymanta mana qullqiyuq qillqanapaq, chaymanta huk mayu cadena kaqpi minting munasqa. Huk canal hawamanta apamuyqa qullqita qun, chaymanta chaninnin rikuchikun manaraq qullqita quchkaspa.",
       "a2": "Manan, kunan p’unchay uyariqniykikuna maypi kasqankupi purichiy hinallataq Riftn nisqapi chaywan kuska ruway. Riftn compositormanta cruzada-post chaymanta sapa plataforma llamk'achisqaykiña kutimun audiencia kaqman qampaq.",
       "a3": "Arí. OBS akllay mayk'aq kawsaq rinki chaymanta Riftn huk wiñaypaq mayu llaveta qusunki OBS kaqpaq, Streamlabs kaqpaq utaq mayqin RTMP codificador kaqpaq. Chantapas telefonoykimanta, navegadorniykimanta utaq tarjeta hap'inamanta chiqalla kawsaq riyta atikunki.",
-      "a4": "Qhawaqkuna yuyaychanku chaymanta regalokunata apachinku mayuykipi, chaymanta chaykuna cadena kaqpi tiyakunku Riftn tokenkunapi chiqan billeteraykiman. Kargakuna mana qullqiyuq, sapa qhawaypaq qullqipaq utaq token-gated kaqpas kanman.",
       "a5": "Kichay afiliado p'anqata t'inkiykita chaskinaykipaq. Pipas chayninta hukllanakuq qamman atribuido, chaymanta 20% ruwayninkumanta gananki chaymanta 5% kuti kuti runakunamanta mink'asqankumanta, Riftn tokenkunapi qullqita qusqa.",
-      "q1": "¿Riftn nisqapi mana qullqiyuqchu streaming?",
       "q2": "¿TikTok utaq Twitch nisqapi streaming nisqataqa saqinaychu?",
       "q3": "¿OBS nisqawanchu stream nisqapi puriyta atiyman?",
-      "q4": "¿Imaynatataq pagasqa kani?",
       "q5": "¿Imaynatataq invitacionpa linkniy llamkan?"
     },
     "faqTitle": "Sapa kuti tapusqa tapukuykuna",
@@ -484,7 +480,6 @@
       "value3": "Sub-200ms"
     },
     "reasons": {
-      "body1": "Qawaqkunam propinakunata qonku chaymanta regalokunata kachamunku kawsaypi kachkasqaykipi, regalokuna animacionniyuq chaymanta propina willakuykuna stream nisqapi ñawiriykuq. Propinakunaqa on-chain Riftn tokenkunapi chayan chaymanta walletniykimanmi chayan, manan ñanpi k'utuchisqachu.",
       "body2": "Qatiqninkunaqa manan huk runap base de datosninpi huk fila kanchu. Streamkuna chaymanta cargakuna on-chain walletniykiman mint ruwayta atikun, feed nisqaqa cronológicon, chaymanta códigoqa open source nisqan, chayrayku manan pipas upallalla kamachikuykunata tikranmanchu.",
       "body3": "Wajyariyniyki linkqa 20% ganachisunki llapa chay linkwan yaykuqkunapa ruwayninkumanta, chaymanta 5% yapayta paykunapa wajyarisqankumanta, Riftn tokenkunapi pagasqa.",
       "body4": "Kawsaypi audio Stage nisqakunata ruway tapuykunapaq, yanapanakuykunapaq chaymanta qaway huñunakuykunapaq. Hukta ñawpaqta willay huk cartawan mayqintachus qawaqniykikuna rakinakuyta atinku, chaymanta grabasqakunata uyarikuy.",
@@ -497,7 +492,6 @@
       "title5": "Llapa maypipas huk kutillapi qillqay",
       "title6": "Canalniykita apamuy"
     },
-    "seoDescription": "Riftn nisqapi kawsaypi qaway: walletniykipi chayaq on-chain propinakuna, kikinpa qatiqninkuna, huk plataformaykikunaman huk kutillapi qillqay, chaymanta 20% llapa wajyarisqaykimanta.",
     "seoTitle": "Riftn nisqapi stream ruway: TikTok & Twitch ruwaqkunapaq kawsaypi qaway (Live Streaming)",
     "startStreaming": "Stream ruwayta qallariy",
     "whyTitle": "Imaraykutaq Riftn nisqapi stream ruway"
@@ -1529,7 +1523,6 @@
     "ensLink": "T'inkiy",
     "ensExpires": "Kayqa 15 minutopi tukukun. Sutita yapamanta qhaway, musuqta hap'inaykipaq.",
     "exportPkCopy": "Clave privada Copiar",
-    "messageFee": "Willakuy qullqi",
     "searchPlaceholder": "Configuracionkunata maskay",
     "noSearchResults": "Mana tupaq configuracionkuna kanchu",
     "ensSection": "EN",
@@ -1541,7 +1534,6 @@
     "deleteAccountData": "Cuenta utaq datos nisqakunata qulluy",
     "deleteAccountDataDesc": "Yupayniykimanta utaq datokunaykimanta hurquyta mañakuy",
     "doNotDisturb": "Ama llakichiychu",
-    "doNotDisturbDesc": "Tukuy willakuykunata pakay",
     "tipsOffNote": "Kay kichasqa kachkaptinqa, propinakuna, apachiykunapas qamman wisq'asqa kanku. Wisq'ay hukmanta propinata chaskinaykipaq.",
     "walletUnlockInterval": "Wallet kicharinapaq tapukuy",
     "walletUnlockIntervalDesc": "Manachu watukuq ñawpaqman saqllaña, propina quyuq, transferencia ruruq, ama hina kaychu password ama eskamusun. Refresh ñawpaqman kawsaq; logout ñawpaqman simikunchu.",
@@ -2963,7 +2955,6 @@
     "connectorUrlHelp": "Kayta Claude icha ChatGPT ukhupi kikinchasqa MCP t'inkiq hina yapay. Kay agente hina riqsichikun, chayrayku API llavehina qhawariy.",
     "agentWallet": "Agente qullqi wayaqa (Base)",
     "walletCopied": "Qullqi wayaqa dirección k'askachisqa",
-    "agentWalletHelp": "Agente willakuyta ruwananpaq, kaypi pisi Base ETH-ta apachiy ñawpaqta — willakuyqa chaka patapi ruwakun, chaymi agente kikin gas-ninta pagan. Rimay, akllay, qatiytaq mana gas-ta munanchu.",
     "keyHidden": "Pakasqa. Kay llaveta rikunaykipaq qanmi kasqaykita takyachiy.",
     "revealKey": "Llaveta rikuchiy",
     "revealSignIn": "Kay llaveta rikunaykipaq wakmanta yaykuy",
@@ -3870,13 +3861,11 @@
     "trendingBoosts": "Trending kallpachaykuna — contenidoyki aswan hanaqpi rikhurin",
     "timelineExposure": "Timeline rikhuriy — aswan rikuna feedkunapi",
     "increasedLimits": "Aswan Hatun Limitekuna Allin Ruwanakunapas",
-    "increasedLimitsDesc": "Aswan hatun churay nivelkunaqa aswan hatun transaccion limitekunata, ñawpaq yanapayta, sapaq ruwanakunata, aswan kallpayuq kamachiy akllaytapas kichanku.",
     "earlyAccess": "Musuq Ruwanakunaman Ñawpaq Yaykuy",
     "earlyAccessDesc": "Llapanman chayananmanta ñawpaqta musuq ruwanakunata yanay. Churaqkunaqa beta lanzamientokunaman musuq herramientakunamanpas ñawpaqta yaykunku.",
     "enhancedExperience": "Aswan Allin Experiencia",
     "enhancedExperienceDesc": "Premium experienciata kusikuy, aswan hatun cargana limitekunawan sapaq UI allichaykunawanpas.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Churaqkunaqa sapaq token airdropkunata yapa premiokunatapas chaskiyta atinku. Aswan churaptiyki, aswan chaskinki.",
     "justNow": "kunallan",
     "minutesAgo": "{{count}}m ñawpaq",
     "hoursAgo": "{{count}}h ñawpaq",
@@ -4541,7 +4530,6 @@
       "flareCooldown": "Sapa 24 horas huk Signal Flare-ta kachayta atinki"
     },
     "title": "SuperPoderes nisqakuna",
-    "intro": "Huk unanchaqa sutiyki patapi rikchaymantaqa aswantam rantin. Sapa iskay simanamanta kallpachaykunata qun — sapa hukmi willakuyta wasi mikhuypa patanman churan. Chunka kimsayuq hawakuna, chunka kimsayuq kallpakuna, sapa hawapi hukta kichan.",
     "boost": "Kallpachay",
     "shareOfVoice": "Kallpachay lugarqa muyun. Askha kallpachaykuna purichkaptin, qhawaqkunaman unancha hawanman hina hukta qunku — aswan hanaq hawaqa askhata rikhurin, llapanmi mañasqan pachallanta hap'in.",
     "needBadge": "SuperPowers nisqakunaqa huk insignia de apuesta nisqatam necesitanku. Riftn tokenkunata estacay chaykunata kicharinaykipaq.",
@@ -8089,7 +8077,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Premium Miembron kay",
-    "seoDescription": "Riy mana willakuyniyuq, kichay qhipa pukllayta, ruwasqa temakuna, perfil qhawaykunata chaymanta aswan AI. Yapa $4.99/mo, Ayllu $11.99/mo, Yapa Hatun $50/mo 100% token cashback kaqwan ñawpaq 50 kaqpaq.",
     "connectWalletToSubscribe": "Billeteraykita t’inkiy suscribikunaykipaq",
     "bestValue": "Aswan allin chaninchasqa",
     "openApp": "App kichay →",
@@ -11785,7 +11772,7 @@
     "intro": "Tukuy tierqa kanmi huk fijos prezio dollarpi. Token kaqqa chayqa $0.001 reference pricepi imachus chayqa — appqa chay kaqta mañakun live pricepi, chaynataq mana astawanqa, chaymi mana falling priceqa astawan hatun tierta hap'iyta atikun manataqmi tierta kutichiyta atikun."
   },
   "postingAllowance": {
-    "footnote": "Badge tierqa kikin Riftn tokens hap'isqa chaynataq staked BNB Chainpi chaynataq Basepi — chaymi kaq balance kaqwanmi badgekikipi tarikun. Escaleraqa dollarpi prezio kachkan, chaymi token kaqkunaqa chaymi tierkunaqa $0.001 sale pricepi chaynataq reqsinqaqa urqun token priceqa astawan hatun; tierkunaqa mana kutichikunñachu pricewan. Patronmanta hap'isqa badgeqa kikinpi kachkan ichataq mana astawan qelqayta atikunki — chayqa kikin hap'isqamanta jamun. Allowancesqa 00:00 UTCpi kutimun, chaynataq gigabyteqa 1,024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Kay qelqa kachkan kikinpi kachkan chaynataq Followingpi, ichataq mana rikchkanchu Home feedpi. Astawan Riftn tokens hap'iyta atikanki astawan hatun badges chaynataq astawan urqu Home-feed reach.",
@@ -12155,20 +12142,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Sapa punchaw qillqanaykipaq qullqi qusqayki",
-        "intro": "Sapa punchawmi qillqayqa mana qullqillapaqchu, huk qullqi quykama, chaymi insignia de apuesta nisqaykiwan balanzakun. Llapa runa chunka qillqa qillqakunawan qallarinku chaymanta huk gigabyte video, siq'ikuna chaymanta uyariy sapa p'unchaw. Riy mayqintapas pasaspa chaymanta chay p'unchawpa puchuqnin Riftn tokenkunapi qullqita qun — chaylla chay partepi mayqinchus phawaykachan.",
         "steps": {
-          "1": "Normal hina churay. Subsidio ukhupiqa manan imatapas cobrankuchu nitaqmi imatapas mañakusunkichu.",
-          "2": "Texto qillqakuna chaymanta willay mast'ariqkuna sapaq piscinakuna kanku, chayrayku huk p'unchaw videota churanapaq saqillanraq tukuy chunka qillqa qillqakunata mana qullqiyuq.",
-          "4": "Chay qillqasqaqa imaynachus qullqi quy ukhupi ruwanman hinapuni lluqsichin — qillqa lluqsichiyqa mana hayk'aqpas huk qullqi quyta suyanchu.",
-          "5": "Chaymanta huk transferenciata chay postllapaq aprobanki, mayqinpipas Base utaq BNB Chain suficiente Riftn tokenkuna hap'in chaypi tiyasqa.",
-          "6": "Iskaynin piscinakuna chawpi tuta UTC kaqpi kutichipunku."
+          
         },
         "tips": {
-          "1": "Overage pro-rata kaq: 200 MB pasasqa subsidioyki 200 MB qullqita qun, mana huk tukuy gigabytechu.",
-          "2": "Reposts, comentarios, reacciones, consejos chaymanta mensajes mana ima qullqipaqchu chanta mana jayk’aq llamiychu chay subsidiota.",
-          "3": "Pagayta mana munay chaymanta qillqa qhipakun — qullqiqa qatiq qullqi qusqa qillqaykita hark'anlla allichasqa kanankama. Paqarin punchawpaq mana qullqiyuq qullqi quyqa qampaqpunim.",
-          "4": "Insignia de apuesta nisqa gratis asignacionta hoqarin, chaymanta imapas pasasqanpa precionta uraykachin."
+          
         }
       },
       "reactions-and-safety": {
@@ -13644,7 +13622,6 @@
     "6d4890f47d49": "Copied @{{value1}}",
     "6d5c9edde482": "Qullqi qusqayki chaskisqam — @{{value1}} paykunapaq waqaychasqa kachkan manaraq qullqita quptinku",
     "6d8a60ec4ad9": "Tip nisqaqa on-chain nisqapi chiqanchasqam ichaqa manam waqaychasqachu. Yanapakuqkunaman willay kay tx nisqawan: {{value1}}...",
-    "6e0921c6c48a": "Usuariokunata hark'ay",
     "6e154f84f8e5": "Allillanchu qamta sutiykita chaymanta kay tapuykunaman kutichisqaykikunata qhatuy qillqakunapi, tweet nisqakunapi, hukkunapipas riqsichinayku? Manam imapas kanchu mana munaptikiqa.",
     "6e49e65081b2": "Thailand",
     "6e540fa3b850_one": "{{count}} simi",
@@ -15165,7 +15142,6 @@
     "80d298c9f240": "Asset",
     "454d03911271": "Chaskiqpa direccionnin",
     "9e6d88cbe11c": "0x… utaq Solana direccion",
-    "b8cfe281c012": "Huk chaskisqa qullqi quyqa DAO utaq multisig ruwaypaqmi suyachkan. Kay mañakuyqa kikinmanta manam qullqita kuyuchinchu.",
     "2e9242e6ef08": "Pagado oferta de compra aceptada",
     "455d86c3047b": "Valor acordado",
     "21f4c696f93f": "para ",
@@ -15849,7 +15825,6 @@
     "c80b0b85e6aa": "Allinkamasqa Desentralisadukuna Streaming Apps",
     "f16b04db6570": "Guide · Actualizado Setiembre 2026",
     "181e94e04115": "Allinkamasqa Desentralisadukuna Streaming Apps 2026 piwanpi",
-    "16e0c145ae0e": "Suqta desentralisadukuna chayna Web3 streaming apps kaykunata rikuy atinki — comparasqa audiencia, monetizacion chayna imayna llapa kaykunata allinlla posesinki. Mana infraestructura protokolokuna listaman yapasqa, chayna mana wañusqa kaykunapas.",
     "3667f1577d37": "Sulpayki, imayna llapa listakuna pantasqa",
     "c8b9101006aa": "Maskay desentralisadukuna streaming chayna casi llapa resultadokuna abriy",
     "e5828dae4735": "Theta",
@@ -17266,7 +17241,6 @@
     "cbc7e1eaa8b3": "20+ minutukuna",
     "64ca35bb5f4f": "Censura hark’aq medios de comunicación nisqapaq",
     "68f6e3b28a32": "Qhipaq ñawpaq",
-    "00d9b35a823e": "Kikillan qullqichay, ama hayk'aqpas qarqusqa kay, qullqiykipa 99%-nkamata hap'iy, hinallataq mana imawanpas hark'asqa utaq pantachisqa kachkaspa ruway.",
     "06d287d1588b": "No bias or",
     "64cfc8b92063": "centralizada nisqa kamachiy",
     "85330dcbaadd": "Mana algoritmokuna huk ladota yanapaq. \nLlapankum kaqlla, chaninpi hatunyachisqa kanku.",
@@ -18777,7 +18751,6 @@
     "reactingTo": "Kutichichkan kayman",
     "count_one": "{{count}} reacción",
     "count_other": "{{count}} reaccionkuna",
-    "allow": "Reaccionkunata saqiy",
     "policy": {
       "everyone": "Llapanku",
       "followers": "Qatiqkuna",

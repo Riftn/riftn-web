@@ -459,15 +459,11 @@
   "streamPage": {
     "eyebrow": "//PENTRU_STREAMERI",
     "faq": {
-      "a1": "Da. Riftn este gratuit pentru a te înregistra și gratuit pentru a posta, și mintarea unui stream în blockchain este opțională. Importarea unui canal este plătită, și prețul este afișat înainte de a plăti.",
       "a2": "Nu. Păstrează streaming-ul unde este audiența ta astăzi și construiește pe Riftn alături de el. Repostez din compozitorul Riftn, astfel ca toate platformele pe care le folosești deja să se întoarcă la publicul pe care îl posed.",
       "a3": "Da. Alege OBS atunci când ești live și Riftn îți dă o cheie de stream permanentă pentru OBS, Streamlabs sau orice encoder RTMP. Poți să te înregistrezi direct din telefonul tău, browserul tău sau o card de captură.",
-      "a4": "Vizanții tăi îți trimit și îți trimite cadouri în timp ce ești live, și acestea se sting în Riftn și ajung direct în portofelul tău. Încărcările pot fi gratuite, pe bază de plată sau închise cu token-uri.",
       "a5": "Deschide pagina de afiliere pentru a obține link-ul tău. Fiecare utilizator care se înregistrează prin el este atribuit tău, și îți câștigi 20% din activitatea lor plus 5% din cei pe care îi invită ei, plătit în token-uri Riftn.",
-      "q1": "Este gratuit să streamui pe Riftn?",
       "q2": "Trebuie să îmi opresc streaming-ul pe TikTok sau Twitch?",
       "q3": "Poate să streamui cu OBS?",
-      "q4": "Cum îmi primesc plata?",
       "q5": "Cum funcționează link-ul meu de invitație?"
     },
     "faqTitle": "Întrebări frecvente",
@@ -483,7 +479,6 @@
       "value3": "Sub 200 ms"
     },
     "reasons": {
-      "body1": "Vizanții tăi îți trimit și îți trimite cadouri în timp ce ești live, cu animații de cadouri și mesaje de tip pe stream. Sfaturile se sting în Riftn și ajung direct în portofelul tău, fără a fi tăiate pe drum.",
       "body2": "Follower-ii tăi nu sunt o linie într-un tabel al cuiva. Stream-urile și încărcările pot fi mintate în blockchain-ul tău, feed-ul este cronologic și codul este deschis, astfel nimeni nu poate reface regulile în secret.",
       "body3": "Link-ul de invitație îți plătește 20% din activitatea fiecărui utilizator care se înregistrează prin el, plus 5% din cei pe care îi invită ei, plătit în token-uri Riftn.",
       "body4": "Găzduiești stadii audio live pentru întrebări, colaborări și party-uri de vizionare. Anunță-le înainte de timp cu o carte pe care audiența ta o poate împărtăși, și ascultă înapoi la cele înregistrate.",
@@ -496,7 +491,6 @@
       "title5": "Publică în toate locurile în același timp",
       "title6": "Adaugă canalul tău cu tine"
     },
-    "seoDescription": "Intră în direct pe Riftn: sugestii din lanț care ajung în portofelul tău, un public pe care îl deții, postând pe celelalte platforme ale tale într-un singur pas și 20% de la toți cei pe care îi inviți.",
     "seoTitle": "Stream pe Riftn: Live Streaming pentru creatorii de TikTok și Twitch",
     "startStreaming": "Începe redarea în flux",
     "whyTitle": "De ce să streamui pe Riftn"
@@ -1548,7 +1542,6 @@
     "ensLink": "Leagă",
     "ensExpires": "Aceasta expiră în 15 minute. Verifică din nou numele pentru a obține unul nou.",
     "exportPkCopy": "Copie cheia privată",
-    "messageFee": "Taxă de mesaj",
     "searchPlaceholder": "Setări de căutare",
     "noSearchResults": "Nu există setări corespunzătoare",
     "ensSection": "ENS",
@@ -1560,7 +1553,6 @@
     "deleteAccountData": "Șterge cont sau date",
     "deleteAccountDataDesc": "Cere ștergerea contului sau a datelor tale",
     "doNotDisturb": "Nu deranja",
-    "doNotDisturbDesc": "Tăie toate notificările de mesaj",
     "tipsOffNote": "Bacșișurile și trimiterile către tine sunt oprite cât timp asta e activă. Dezactiveaz-o ca să primești din nou bacșișuri.",
     "walletUnlockInterval": "Prompt de deschidere a portofelului",
     "walletUnlockIntervalDesc": "Cât timp rămâne portofelul deschis pentru postări, donații și transferuri, până când ne cerem parola din nou. Rămâne deschis și după refresh-uri; ieșirea din cont îl închide.",
@@ -2980,7 +2972,6 @@
     "connectorUrlHelp": "Adaugă-l ca conector MCP personalizat în Claude sau ChatGPT. Se autentifică drept acest agent, deci tratează-l ca pe cheia API.",
     "agentWallet": "Portofelul agentului (Base)",
     "walletCopied": "Adresa portofelului a fost copiată",
-    "agentWalletHelp": "Trimite aici o sumă mică de ETH pe Base înainte ca agentul să publice — publicarea creează un token on-chain, iar agentul își plătește singur gazul. Comentariile, voturile și urmăririle nu costă gaz.",
     "keyHidden": "Ascunsă. Confirmă că ești tu pentru a vedea această cheie.",
     "revealKey": "Afișează cheia",
     "revealSignIn": "Autentifică-te din nou pentru a vedea această cheie",
@@ -3892,13 +3883,11 @@
     "trendingBoosts": "Impulsuri de trending — conținutul tău urcă în clasament",
     "timelineExposure": "Expunere în cronologie — vizibilitate mai mare în fluxuri",
     "increasedLimits": "Limite mai mari și funcții mai bune",
-    "increasedLimitsDesc": "Nivelurile superioare de depunere deblochează limite de tranzacție mai mari, suport prioritar, funcții exclusive și o putere de vot mai mare în guvernanță.",
     "earlyAccess": "Acces timpuriu la funcții",
     "earlyAccessDesc": "Fii primul care încearcă noile funcții ale platformei înainte de lansarea generală. Deponenții au acces prioritar la versiunile beta și la instrumentele viitoare.",
     "enhancedExperience": "Experiență îmbunătățită",
     "enhancedExperienceDesc": "Bucură-te de o experiență premium cu limite de încărcare mai mari și personalizări exclusive ale interfeței.",
     "airdrops": "Airdropuri",
-    "airdropsDesc": "Deponenții sunt eligibili pentru airdropuri exclusive de tokenuri și distribuiri de recompense bonus. Cu cât depui mai mult, cu atât primești mai mult.",
     "justNow": "chiar acum",
     "minutesAgo": "acum {{count}} min",
     "hoursAgo": "acum {{count}} h",
@@ -4559,7 +4548,6 @@
       "flareCooldown": "Poți trimite un Signal Flare la fiecare 24 de ore"
     },
     "title": "SuperPuteri",
-    "intro": "O insignă cumpără mai mult decât desenul de lângă numele tău. La fiecare două săptămâni acordă promovări — fiecare pune o postare în locul din vârful fluxului principal. Treisprezece niveluri, treisprezece puteri, o deblocare pe treaptă.",
     "boost": "Promovează",
     "shareOfVoice": "Locul de promovare se rotește. Când rulează mai multe promovări, fiecărui vizitator i se servește una ponderată după nivelul insignei — un nivel mai înalt apare mai des, iar fiecare primește fereastra care i-a fost acordată.",
     "needBadge": "SuperPuteri necesită o insignă de miză. Mizați token-uri Riftn pentru a le debloca.",
@@ -8107,7 +8095,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Abonament Premium",
-    "seoDescription": "Fără reclame, deblochează redarea în fundal, teme personalizate, statistici de profil și mai mult AI. Extra 4,99 USD/lună, Familie 11,99 USD/lună, Extra Large 50 USD/lună cu 100% rambursare în token pentru primii 50.",
     "connectWalletToSubscribe": "Conectează-ți portofelul pentru a te abona",
     "bestValue": "Cea mai bună valoare",
     "openApp": "Deschide aplicația →",
@@ -11805,7 +11792,7 @@
     "intro": "Fiecare nivel costă o sumă fixă în dolari. Numărul de tokenuri de lângă el reprezintă cât costă la prețul de referință de 0,001 USD — aplicația solicită acea cifră scalată la prețul live și niciodată mai mult decât atât, astfel încât un preț în scădere nu poate ridica bara sau retrage un nivel pe care l-ai câștigat deja."
   },
   "postingAllowance": {
-    "footnote": "Nivelul insignei este suma tokenurilor tale Riftn deținute plus cele mizate pe BNB Chain și Base — același sold din care este extrasă insigna ta. Scara este prețuită în dolari, deci cifrele tokenurilor de mai sus reprezintă cât costă fiecare nivel la prețul de vânzare de 0,001 USD, iar cerința scade pe măsură ce prețul tokenului crește; un nivel pe care l-ai câștigat deja nu este niciodată retras din cauza prețului. O insignă împrumutată de tine de către un patron apare pe profilul tău, dar nu îți crește alocația de postare — aceasta provine din ceea ce deții tu însuți. Alocațiile se resetează la 00:00 UTC, iar un gigabyte aici este 1.024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Acest post este live pe profilul tău și în Urmărire, dar nu va apărea în fluxul Acasă. Deține mai multe tokenuri Riftn pentru a debloca insigne mai înalte și o mai mare acoperire zilnică în fluxul Acasă.",
@@ -12175,20 +12162,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Alocația ta zilnică de postări",
-        "intro": "Postarea este gratuită în fiecare zi până la o alocație care crește odată cu insigna ta de staking. Toată lumea începe cu zece postări text și un gigabyte de video, imagini și audio pe zi. Depășește oricare dintre acestea și restul zilei va fi plătit în tokenuri Riftn — doar pentru partea care depășește.",
         "steps": {
-          "1": "Postează normal. În cadrul alocației, nimic nu este taxat și nimic nu ți se cere.",
-          "2": "Postările text și media sunt grupuri separate, deci o zi petrecută încărcând video lasă încă libere toate cele zece postări text.",
-          "4": "Postarea se publică exact așa cum ar fi în cadrul alocației — publicarea nu așteaptă niciodată o plată.",
-          "5": "Apoi aprobi un transfer pentru acea postare, soluționat pe oricare dintre Base sau BNB Chain deține suficiente tokenuri Riftn.",
-          "6": "Ambele grupuri se resetează la miezul nopții UTC."
+          
         },
         "tips": {
-          "1": "Depășirea este proporțională: 200 MB peste alocația ta costă 200 MB, nu un gigabyte întreg.",
-          "2": "Repostările, comentariile, reacțiile, bacșișurile și mesajele nu costă nimic și nu ating niciodată alocația.",
-          "3": "Refuzi plata și postarea rămâne activă — suma îți blochează doar următoarea postare plătită până când este soluționată. Alocația gratuită de mâine îți aparține întotdeauna.",
-          "4": "O insignă de staking mărește alocația gratuită și scade prețul oricărui lucru dincolo de ea."
+          
         }
       },
       "reactions-and-safety": {
@@ -13663,7 +13641,6 @@
     "6d4890f47d49": "Copiat @{{value1}}",
     "6d5c9edde482": "Oferta acceptată — @{{value1}} este ținută pentru ei până când plătesc",
     "6d8a60ec4ad9": "Sfaturi confirmate pe lanț, dar nu s-a putut salva. Contactați suportul cu tranzacția: {{value1}}...",
-    "6e0921c6c48a": "Interziceți utilizatorii",
     "6e154f84f8e5": "Ești de acord dacă împărtășim numele și răspunsurile de mai sus în materiale promoționale, tweet-uri etc? Nu este o problemă dacă nu.",
     "6e49e65081b2": "Thailanda",
     "6e540fa3b850_one": "{{count}} limbă",
@@ -15187,7 +15164,6 @@
     "80d298c9f240": "Activ",
     "454d03911271": "Adresa destinatarului",
     "9e6d88cbe11c": "0x... sau adresa Solana",
-    "b8cfe281c012": "O cheltuială acceptată este pusă în coadă pentru executarea manuală DAO sau multisig. Această propunere nu mută niciodată fondurile în sine.",
     "2e9242e6ef08": "Plătește oferta de cumpărare acceptată",
     "455d86c3047b": "Valoare convenită",
     "21f4c696f93f": "pentru ",
@@ -15871,7 +15847,6 @@
     "c80b0b85e6aa": "Cele mai bune aplicații de streaming descentralizat",
     "f16b04db6570": "Ghid · Actualizat septembrie 2026",
     "181e94e04115": "Cele mai bune aplicații de streaming descentralizat din 2026",
-    "16e0c145ae0e": "Șase aplicații de streaming descentralizat și Web3 pe care le puteți urmări efectiv — comparate pe baza audienței, monetizării și ceea ce de fapt dețineți. Fără protocoale de infrastructură care să completeze lista și nimic care a fost deja închis.",
     "3667f1577d37": "În primul rând, cea mai mare greșeală pe care o fac majoritatea listelor",
     "c8b9101006aa": "Căutați aplicații de streaming descentralizat și aproape fiecare rezultat începe cu",
     "e5828dae4735": "Theta",
@@ -17289,7 +17264,6 @@
     "cbc7e1eaa8b3": "20+ minute",
     "64ca35bb5f4f": "Suporturi rezistente la cenzură pentru",
     "68f6e3b28a32": "generația următoare",
-    "00d9b35a823e": "Generați bani instantaneu, nu vă debranșați niciodată, păstrați până la 99% din venituri și creați fără cenzură sau manipulare a platformei.",
     "06d287d1588b": "Fără prejudecăți sau",
     "64cfc8b92063": "autoritate centralizată",
     "85330dcbaadd": "Fără algoritmi care favorizează o parte a discuției. \nToată lumea este amplificată în mod egal și corect.",
@@ -18804,7 +18778,6 @@
     "reactingTo": "Reacționezi la",
     "count_one": "{{count}} reacție",
     "count_other": "{{count}} reacții",
-    "allow": "Permite reacții",
     "policy": {
       "everyone": "Toată lumea",
       "followers": "Urmăritori",

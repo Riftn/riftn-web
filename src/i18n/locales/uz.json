@@ -463,15 +463,11 @@
   "streamPage": {
     "eyebrow": "//FOR_STREAMERS",
     "faq": {
-      "a1": "Ha. Riftnga qo'shilish va post joylashtirish bepul, zanjirda oqim yaratish esa ixtiyoriy. Kanalni import qilish pullik va uning narxi siz to'lashdan oldin ko'rsatiladi.",
       "a2": "Yo'q. Bugungi auditoriyangiz qayerda bo'lsa, shu yerda strimingni davom ettiring va Riftn’ni ham shunga mos ravishda rivojlantiring. Riftn bastakoridan kross-post qiling, shunda siz allaqachon foydalangan har bir platforma sizga tegishli auditoriyaga yo'naltiriladi.",
       "a3": "Ha. Jonli efirga chiqqaningizda OBS ni tanlang va Riftn sizga OBS, Streamlabs yoki har qanday RTMP kodlovchi uchun doimiy oqim kalitini beradi. Shuningdek, siz to'g'ridan-to'g'ri telefoningiz, brauzeringiz yoki suratga olish kartangizdan jonli efirga chiqishingiz mumkin.",
-      "a4": "Tomoshabinlar sizning strimingiz davomida choychaqa berishadi va sovg'alar yuborishadi, ular esa Riftn tokenlarida to'g'ridan-to'g'ri hamyoningizga o'rnatiladi. Yuklashlar bepul, pullik yoki tokenli bo'lishi mumkin.",
       "a5": "Havolangizni olish uchun hamkorlik sahifasini oching. U orqali qo'shilgan har bir kishi sizga tegishli bo'ladi va siz ularning faolligining 20% ​​ni, shuningdek, ular taklif qilgan odamlardan 5% takroriy daromad olasiz, bu Riftn tokenlarida to'lanadi.",
-      "q1": "Riftn’da bepul translyatsiya qilish mumkinmi?",
       "q2": "TikTok yoki Twitchda strimingni to'xtatishim kerakmi?",
       "q3": "OBS bilan translyatsiya qila olamanmi?",
-      "q4": "Qanday qilib to'lovni olaman?",
       "q5": "Taklifnoma havolam qanday ishlaydi?"
     },
     "faqTitle": "Ko‘p so‘raladigan savollar",
@@ -487,7 +483,6 @@
       "value3": "200ms dan kam"
     },
     "reasons": {
-      "body1": "Siz jonli efirda bo‘lganingizda tomoshabinlar bahshish beradi va sovg‘alar yuboradi, bunda darajali sovg‘a animatsiyalari va bahshish xabarlari efirda ovozli o‘qib eshittiriladi. Bahshishlar Riftn tokenlarida on-chain tarzda hisoblanadi va yo‘l-yo‘lakay ushlab qolinmasdan, to‘g‘ridan-to‘g‘ri hamyoningizga tushadi.",
       "body2": "Obunachilaringiz boshqa birovning ma’lumotlar bazasidagi shunchaki bir qator emas. Strimlar va yuklangan kontentlar hamyoningizga on-chain tarzda mint qilinishi mumkin, tasma xronologik tartibda va kod ochiq manbali, shuning uchun hech kim qoidalarni yashirincha o‘zgartira olmaydi.",
       "body3": "Sizning taklif havolangiz orqali qo‘shilgan har bir kishining faoliyatidan 20%, shuningdek, ular taklif qilgan odamlardan 5% takrorlanuvchi daromad olasiz, to‘lovlar Riftn tokenlarida amalga oshiriladi.",
       "body4": "Savol-javoblar, hamkorliklar va birgalikda tomosha qilish uchun jonli audio sahnalarni tashkil qiling. Auditoriyangiz ulashishi mumkin bo‘lgan karta yordamida oldindan e’lon qiling va yozib olinganlarini qayta tinglang.",
@@ -500,7 +495,6 @@
       "title5": "Bir vaqtning o‘zida hamma joyga post joylang",
       "title6": "Kanalingizni o‘zingiz bilan olib keling"
     },
-    "seoDescription": "Riftn'da jonli efirga chiqing: hamyoningizga tushadigan on-chain bahshishlar, o‘zingizga tegishli auditoriya, boshqa platformalaringizga bir qadamda post joylash va taklif qilgan har bir kishidan 20% daromad.",
     "seoTitle": "Riftn'da strim qiling: TikTok va Twitch ijodkorlari uchun jonli efir",
     "startStreaming": "Strimingni boshlang",
     "whyTitle": "Nima uchun Riftn'da strim qilish kerak"
@@ -1532,7 +1526,6 @@
     "ensLink": "Havola",
     "ensExpires": "15 daqiqa davom etadi. Ismni yana tekshirib koʻring.",
     "exportPkCopy": "Shaxsiy kalitni nusxalash",
-    "messageFee": "Xabar narxi",
     "searchPlaceholder": "Qidiruv sozlamalari",
     "noSearchResults": "Mos keladigan sozlamalar yo'q",
     "ensSection": "EN",
@@ -1544,7 +1537,6 @@
     "deleteAccountData": "Hisobni yoki ma'lumotlarni o'chirish",
     "deleteAccountDataDesc": "Hisobingizni yoki ma'lumotlaringizni olib tashlashni so'rang",
     "doNotDisturb": "Bezovta qilmang",
-    "doNotDisturbDesc": "Barcha xabar bildirishnomalarini ovozsiz qilish",
     "tipsOffNote": "Bu yoqilganda sizga tiplar va o'tkazmalar o'chiq bo'ladi. Yana tip olish uchun buni o'chiring.",
     "walletUnlockInterval": "Hamyonni ochish so'rovi",
     "walletUnlockIntervalDesc": "Parolingizni qayta so'rashimizdan oldin hamyoningiz qancha vaqt davomida pochta jo'natish, xayriya qilish va pul o'tkazish uchun qulflanmagan holda qoladi. Yangilanishlar saqlanib qoladi; tizimdan chiqish har doim qulflanadi.",
@@ -2962,7 +2954,6 @@
     "connectorUrlHelp": "Buni Claude yoki ChatGPT'ga maxsus MCP konnektori sifatida qo'shing. U shu agent sifatida autentifikatsiyadan o'tadi, shuning uchun unga API kaliti kabi munosabatda bo'ling.",
     "agentWallet": "Agent hamyoni (Base)",
     "walletCopied": "Hamyon manzili nusxalandi",
-    "agentWalletHelp": "Agent post joylashdan oldin bu yerga Base tarmog'ida ozgina ETH yuboring — nashr qilish zanjirda mint qiladi va agent o'z gazini o'zi to'laydi. Izoh, ovoz va obuna gaz talab qilmaydi.",
     "keyHidden": "Yashirilgan. Bu kalitni koʻrish uchun bu siz ekanligingizni tasdiqlang.",
     "revealKey": "Kalitni koʻrsatish",
     "revealSignIn": "Bu kalitni koʻrish uchun qayta kiring",
@@ -3874,13 +3865,11 @@
     "trendingBoosts": "Trend kuchaytirgichlari — kontentingiz yuqoriroq o'rin oladi",
     "timelineExposure": "Lentada ko'rinish — tasmalarda ko'proq ko'rinasiz",
     "increasedLimits": "Oshirilgan limitlar va yaxshiroq imkoniyatlar",
-    "increasedLimitsDesc": "Yuqori depozit darajalari oshirilgan tranzaksiya limitlari, ustuvor qo'llab-quvvatlash, eksklyuziv funksiyalar va kuchliroq boshqaruv ovoz huquqini ochadi.",
     "earlyAccess": "Funksiyalarga erta kirish",
     "earlyAccessDesc": "Yangi platforma funksiyalarini hammadan oldin sinab ko'ring. Depozit qo'yganlar beta versiyalar va yangi vositalarga ustuvor kirish huquqiga ega.",
     "enhancedExperience": "Kengaytirilgan tajriba",
     "enhancedExperienceDesc": "Yuqori yuklash limitlari va eksklyuziv interfeys sozlamalari bilan premium tajribadan bahramand bo'ling.",
     "airdrops": "Airdroplar",
-    "airdropsDesc": "Depozit qo'yganlar eksklyuziv token airdroplari va bonusli mukofot taqsimotlariga haqli. Qancha ko'p depozit qo'ysangiz, shuncha ko'p olasiz.",
     "justNow": "hozirgina",
     "minutesAgo": "{{count}} daqiqa oldin",
     "hoursAgo": "{{count}} soat oldin",
@@ -4543,7 +4532,6 @@
       "flareCooldown": "Har 24 soatda bitta Signal Flare yuborishingiz mumkin"
     },
     "title": "Super Kuchlar",
-    "intro": "Nishon ismingiz yonidagi rasmdan ko'proq narsani sotib oladi. Har ikki haftada u ko'tarishlar beradi — har biri postni bosh lentaning eng yuqori joyiga qo'yadi. O'n uch daraja, o'n uch kuch, har pog'onada bitta ochilish.",
     "boost": "Ko'tarish",
     "shareOfVoice": "Ko'tarish o'rni aylanadi. Bir nechta ko'tarish ishlayotganda, tomoshabinlarga nishon darajasiga qarab og'irlik berilgan bittasi taqsimlanadi — yuqori daraja tez-tez ko'rsatiladi, va hamma o'ziga berilgan vaqtni oladi.",
     "needBadge": "SuperPowers uchun stavka qilish belgisi kerak. Ularni faollashtirish uchun Riftn tokenlarini stavka qiling.",
@@ -8090,7 +8078,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Premium a’zoligi",
-    "seoDescription": "Reklamasiz, fon o’ynashini oching, individual temalar, profil ko’rsatkichlari va ko’proq AI. Extra $4.99/oy, Oilali $11.99/oy, Extra Large $50/oy, birinchi 50 ta a’zolarga 100% token cashback beriladi.",
     "connectWalletToSubscribe": "A’zoligini tanlash uchun walletingizni ulaning",
     "bestValue": "Eng yaxshi qiymat",
     "openApp": "Ilova oching →",
@@ -11784,7 +11771,7 @@
     "intro": "Har bir daraja dollarda belgilangan miqdorni tashkil qiladi. Yonidagi token miqdori $0.001 ma'lumot narxida uning narxini bildiradi — ilova bu miqdorni jonli narxga moslashtirib so'raydi va undan ortiq so'ramaydi, shuning uchun narxning pasayishi to'siqni ko'tara olmaydi yoki siz allaqachon olgan darajani qaytarib ololmaydi."
   },
   "postingAllowance": {
-    "footnote": "Nishon darajasi sizning BNB Chain va Base da saqlangan va stavka qilingan Riftn tokenlaringizdir — bu sizning nishoningiz olinadigan balans bilan bir xil. Narxlar zinapoyasi dollarda baholanadi, shuning uchun yuqoridagi token miqdorlari har bir darajaning $0.001 sotuv narxida qancha turishini bildiradi va talab token narxi ko'tarilganda kamayadi; siz allaqachon olgan daraja narx tomonidan hech qachon qaytarib olinmaydi. Patron tomonidan sizga berilgan nishon profilingizda ko'rinadi, lekin joylashtirish imkoniyatingizni oshirmaydi — bu o'zingiz saqlagan narsadan keladi. Imkoniyatlar 00:00 UTC da qayta tiklanadi va bu yerda gigabayt 1024 MB ni tashkil qiladi."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Ushbu post profilingizda va \"Kuzatuvdagilar\"da jonli efirda, lekin \"Bosh sahifa\" lentasida ko'rinmaydi. Yuqori darajadagi nishonlarni va kunlik \"Bosh sahifa\" lentasi ko'rinishini oshirish uchun ko'proq Riftn tokenlarini saqlang.",
@@ -12154,20 +12141,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Sizning kundalik post yaratish kvotangiz",
-        "intro": "Post yaratish har kuni staking belgisi bilan o'zgarib turadigan kvotagacha bepul. Har bir kishi kuniga o'n tagina matnli post va bir gigabayt video, rasmlar va audio bilan boshlaydi. Ulardan birortasidan oshib ketsangiz, o'sha kunning qolgan qismi Riftn tokenlarida to'lanadi — faqat oshib ketgan qismi uchun.",
         "steps": {
-          "1": "Oddiydek post yarating. Kvota ichida hech narsa o'chirilmaydi va sizdan hech narsa talab qilinmaydi.",
-          "2": "Matnli postlar va media alohida havuzlardir, shuning uchun video yuklash bilan o'tgan kun ham o'nta matnli postni bepul qoldiradi.",
-          "4": "Post kvota ichidagidek chop etiladi — chop etish hech qachon to'lovni kutmaydi.",
-          "5": "Keyin siz faqat o'sha post uchun bir marta o'tkazmani tasdiqlaysiz, bu Base yoki BNB Chaindan qaysi birida yetarli Riftn tokenlari borligiga qarab hal qilinadi.",
-          "6": "Ikkala havuz ham UTC yarim tungi vaqtida yangilanadi."
+          
         },
         "tips": {
-          "1": "Oshib ketish pro-rata hisoblanadi: kvotangizdan 200 MB oshib ketish 200 MBni tashkil qiladi, butun gigabaytni emas.",
-          "2": "Qayta postlar, sharhlar, reaksiyalar, maslahatlar va xabarlar bepul va hech qachon kvotaga tegmaydi.",
-          "3": "To'lovni rad etsangiz, post qoladi — miqdor faqat keyingi to'langan postingizni hal qilinmaguncha bloklaydi. Ertangi bepul kvota har doim sizniki.",
-          "4": "Staking belgisi bepul kvotani oshiradi va undan oshib ketgan har qanday narsaning narxini pasaytiradi."
+          
         }
       },
       "reactions-and-safety": {
@@ -13643,7 +13621,6 @@
     "6d4890f47d49": "@{{value1}} ni kopiya qilindi",
     "6d5c9edde482": "Taklif qabul qilindi — @{{value1}} ularga qarz qoldiriladi, ular toʻlashguncha",
     "6d8a60ec4ad9": "Tip on-chain tasdiqlandi, lekin saqlanmadi. Support bilan aloqa qilish uchun tx: {{value1}}...",
-    "6e0921c6c48a": "Foydalanuvchilarni band qilish",
     "6e154f84f8e5": "Sizning ismingiz va yuqoridagi javoblaringizni targʻibot materiallarida, tweetlarda kabi sharhlab olishimizga raxmat qilingizmi? Agar emmashak, bosim yoʻq.",
     "6e49e65081b2": "Tailand",
     "6e540fa3b850_one": "{{count}} til",
@@ -15167,7 +15144,6 @@
     "80d298c9f240": "Aktiv",
     "454d03911271": "Qabul qiluvchining manzili",
     "9e6d88cbe11c": "0x… yoki Solana manzili",
-    "b8cfe281c012": "Qabul qilingan xarajatlar qo'lda DAO yoki multisign ijrosi uchun navbatga qo'yiladi. Bu taklif hech qachon mablag'larni o'zi harakatga keltirmaydi.",
     "2e9242e6ef08": "To'lov qabul qilingan xarid taklifi",
     "455d86c3047b": "Mutloq qiymat",
     "21f4c696f93f": "uchun ",
@@ -15851,7 +15827,6 @@
     "c80b0b85e6aa": "Eng yaxshi markazlashtirilmagan oqim ilovalari",
     "f16b04db6570": "Qo'llanma · 2026-yil sentyabr oyida yangilandi",
     "181e94e04115": "2026-yildagi eng yaxshi markazlashtirilmagan striming ilovalari",
-    "16e0c145ae0e": "Tomosha qilishingiz mumkin bo'lgan oltita markazlashtirilmagan va Web3 striming ilovalari — auditoriya, monetizatsiya va sizga tegishli bo'lgan narsalar bo'yicha taqqoslaganda. Ro'yxatni to'ldiruvchi infratuzilma protokollari yo'q va allaqachon yopilgan hech narsa yo'q.",
     "3667f1577d37": "Birinchidan, aksariyat ro'yxatlar noto'g'ri ketadigan narsa",
     "c8b9101006aa": "Markazlashmagan striming deb qidirsangiz, deyarli har bir natija shunday boshlanadi:",
     "e5828dae4735": "Teta",
@@ -17268,7 +17243,6 @@
     "cbc7e1eaa8b3": "20+ daqiqa",
     "64ca35bb5f4f": "Tsenzuraga chidamli ommaviy axborot vositalari uchun",
     "68f6e3b28a32": "keyingi avlod",
-    "00d9b35a823e": "Birozda daromad olish, deplatform qilinmang, 99% dan ko'proq daromadni saqlab, shuningdek, sensorlik yoki platform manipulyatsiyasidan ozod qiling.",
     "06d287d1588b": "Hech qarashni yoki",
     "64cfc8b92063": "markazlashgan hokimiyat",
     "85330dcbaadd": "Argumentning bir tomonini qo'llab-quvvatlaydigan algoritmlar yo'q.\n Hamma teng va adolatli ravishda kuchaytiriladi.",
@@ -18770,7 +18744,6 @@
     "reactingTo": "Reaksiya bildirilmoqda:",
     "count_one": "{{count}} ta reaksiya",
     "count_other": "{{count}} ta reaksiya",
-    "allow": "Reaksiyalarga ruxsat berish",
     "policy": {
       "everyone": "Hamma",
       "followers": "Obunachilar",

@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import VolumeX from '@/components/ui/cut-icons/mute';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -12,7 +13,7 @@ import { getHiddenPeople } from '@/lib/api/dehub/person-view';
 import { openHidePerson } from '@/lib/hide-person';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { personName } from '@/lib/person-name';
-import { SETTINGS_HEADING_CLASS, SettingsButton } from './SettingsRow';
+import { SETTINGS_HEADING_CLASS } from './SettingsRow';
 
 /**
  * Settings > Privacy: everyone you hide something of, or something from, muted
@@ -46,22 +47,26 @@ export function MutedUsersSection() {
         <div className="divide-y divide-white/10">
           {people.map((person) => {
             const name = personName(person);
-            const change = t('hidePerson.change', { defaultValue: 'Change' });
             return (
-              <div key={person.address} className="flex items-center justify-between gap-3 py-3">
-                <div className="flex min-w-0 items-center gap-3">
-                  <ProfileFaceLink person={person} name={name}>
-                    <Avatar className="size-9">
-                      <AvatarImage src={person.avatarImageUrl ? buildAvatarUrl(person.address, person.avatarImageUrl, 80) : undefined} />
-                      <AvatarFallback className="bg-zinc-700 text-xs text-white">{name[0]?.toUpperCase() || '?'}</AvatarFallback>
-                    </Avatar>
-                  </ProfileFaceLink>
-                  <div className="min-w-0">
+              <div key={person.address} className="flex items-center">
+                <ProfileFaceLink person={person} name={name}>
+                  <Avatar className="size-9">
+                    <AvatarImage src={person.avatarImageUrl ? buildAvatarUrl(person.address, person.avatarImageUrl, 80) : undefined} />
+                    <AvatarFallback className="bg-zinc-700 text-xs text-white">{name[0]?.toUpperCase() || '?'}</AvatarFallback>
+                  </Avatar>
+                </ProfileFaceLink>
+                <button
+                  type="button"
+                  aria-label={`${t('hidePerson.change', { defaultValue: 'Change' })} ${name}`}
+                  onClick={() => openHidePerson({ address: person.address, name })}
+                  className="flex min-w-0 flex-1 items-center gap-3 py-3 pl-3 text-left"
+                >
+                  <div className="min-w-0 flex-1">
                     <BadgedName address={person.address} lookupId={person.address} username={person.username} className="text-sm font-medium text-white">{name}</BadgedName>
                     {person.username && <p className="truncate text-xs text-zinc-500">@{person.username.replace(/^@+/, '')}</p>}
                   </div>
-                </div>
-                <SettingsButton aria-label={`${change} ${name}`} onClick={() => openHidePerson({ address: person.address, name })}>{change}</SettingsButton>
+                  <ChevronRight className="size-4 shrink-0 text-zinc-500 rtl:rotate-180" />
+                </button>
               </div>
             );
           })}

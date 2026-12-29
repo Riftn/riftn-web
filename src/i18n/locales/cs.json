@@ -462,15 +462,11 @@
   "streamPage": {
     "eyebrow": "//FOR_STREAMERS",
     "faq": {
-      "a1": "Ano. Společnost Riftn se může zdarma připojit a zdarma publikovat a ražba streamu na řetězci je volitelná. Import kanálu je zaplacen a jeho cena se zobrazí před zaplacením.",
       "a2": "Ne. Nepřestávejte streamovat, kde je vaše publikum dnes, a stavět na službě Riftn. Cross-post od skladatele Riftn, takže každá platforma, kterou již používáte, ukazuje zpět na publikum, které vlastníte.",
       "a3": "Ano. Po spuštění vyberte OBS a Riftn vám poskytne klíč trvalého streamu pro OBS, Streamlabs nebo jakýkoli kodér RTMP. Můžete také spustit přímo ze svého telefonu, prohlížeče nebo karty pro zachycení.",
-      "a4": "Diváci během streamu tipují a posílají dárky a ti se usazují na řetězci v žetonech Riftn přímo do vaší peněženky. Nahrávání může být také bezplatné, placené za zhlédnutí nebo řízené tokenem.",
       "a5": "Otevřete partnerskou stránku a získejte svůj odkaz. Každý, kdo se prostřednictvím něj připojí, je připsán vám a vy získáte 20% jeho aktivity plus 5% opakujících se z lidí, které pozve, zaplacených v žetonech Riftn.",
-      "q1": "Je streamování na Riftnu zdarma?",
       "q2": "Musím přestat streamovat na TikToku nebo Twitchi?",
       "q3": "Mohu streamovat s OBS?",
-      "q4": "Jak dostanu zaplaceno?",
       "q5": "Jak funguje můj zvací odkaz?"
     },
     "faqTitle": "Často kladené otázky",
@@ -486,7 +482,6 @@
       "value3": "Sub-200ms"
     },
     "reasons": {
-      "body1": "Zhlédněte živý přenos a poskytněte tipy a dary, s animovanými dárcovskými úrovněmi a čtením zpráv o dárku na streamu.  Tipy se uskuteční v síti Riftn a přímo se uloží do vašeho peněženky, aniž by byly zkráceny cestou.",
       "body2": "Vaši sledující nejsou řádek v databázi někoho jiného. Streamy a nahrávky lze vytěžit z řetězce do vaší peněženky, zdroj je chronologický a kód je open source, takže nikdo tiše nepřepisuje pravidla.",
       "body3": "Tvé pozvánkové odkazy ti přinášejí 20 % z aktivity každého, kdo se přihlásí přes ně, plus 5 % opakující se z lidí, které oni následně pozvou, vyplacené v Riftn tokenech.",
       "body4": "Pořádejte živé audio pódia pro dotazy, kolaborace a večírky se sledováním. Oznamte jednu předem s kartou, kterou může vaše publikum sdílet, a poslechněte si nahrané.",
@@ -499,7 +494,6 @@
       "title5": "Zveřejňovat všude najednou",
       "title6": "Vezměte si svůj kanál s sebou"
     },
-    "seoDescription": "Jděte naživo na Riftn: tipy na blockchainu, které se dostanou do vaší peněženky, publikum, které vlastníte, publikování na vaše ostatní platformy v jednom kroku a 20% z každého, koho pozvete.",
     "seoTitle": "Streamujte na Riftn: Živé přenosy pro tvůrce TikTok & Twitch",
     "startStreaming": "Začněte streamovat",
     "whyTitle": "Proč streamovat na Riftn."
@@ -1551,7 +1545,6 @@
     "ensLink": "Odkaz",
     "ensExpires": "Toto vyprší za 15 minut. Zkontrolujte jméno znovu, abyste získali nové.",
     "exportPkCopy": "Kopírovat soukromý klíč",
-    "messageFee": "Poplatek za zprávu",
     "searchPlaceholder": "Hledat nastavení",
     "noSearchResults": "Žádná shodná nastavení",
     "ensSection": "ENS",
@@ -1563,7 +1556,6 @@
     "deleteAccountData": "Smazat účet nebo data",
     "deleteAccountDataDesc": "Požádat o odstranění svého účtu nebo vašich dat",
     "doNotDisturb": "Nezrušovat",
-    "doNotDisturbDesc": "Ztlumit všechny notifikace o zprávách",
     "tipsOffNote": "Spropitné a platby pro vás jsou vypnuté, dokud je toto zapnuté. Vypněte to, abyste mohli znovu dostávat spropitné.",
     "walletUnlockInterval": "Oznámení o odemknutí peněženky",
     "walletUnlockIntervalDesc": "Jak dlouho bude vaše peněženka odemknutá pro publikování, tipování a převody, než vás znovu požádáme o heslo. Přetrvává po obnově; odhlášení vždy zamkne.",
@@ -2985,7 +2977,6 @@
     "connectorUrlHelp": "Přidej to jako vlastní MCP konektor v Claude nebo ChatGPT. Ověřuje se jako tento agent, takže s ním zacházej jako s API klíčem.",
     "agentWallet": "Peněženka agenta (Base)",
     "walletCopied": "Adresa peněženky zkopírována",
-    "agentWalletHelp": "Pošli sem malé množství ETH na síti Base, než agent zveřejní příspěvek — publikování mintuje on-chain a agent si platí vlastní gas. Komentování, hlasování a sledování gas nepotřebují.",
     "keyHidden": "Skryto. Potvrďte, že jste to vy, a klíč se zobrazí.",
     "revealKey": "Zobrazit klíč",
     "revealSignIn": "Pro zobrazení klíče se znovu přihlaste",
@@ -3899,13 +3890,11 @@
     "trendingBoosts": "Trendující boost — tvůj obsah je výš",
     "timelineExposure": "Viditelnost na časové ose — víc vidět v kanálech",
     "increasedLimits": "Vyšší limity a lepší funkce",
-    "increasedLimitsDesc": "Vyšší úrovně vkladu odemykají vyšší transakční limity, přednostní podporu, exkluzivní funkce a silnější hlas ve správě.",
     "earlyAccess": "Předčasný přístup k funkcím",
     "earlyAccessDesc": "Vyzkoušej nové funkce dřív než ostatní. Vkladatelé mají přednostní přístup k beta verzím a chystaným nástrojům.",
     "enhancedExperience": "Lepší zážitek",
     "enhancedExperienceDesc": "Užij si prémiový zážitek s vyššími limity nahrávání a exkluzivními úpravami rozhraní.",
     "airdrops": "Airdropy",
-    "airdropsDesc": "Vkladatelé mají nárok na exkluzivní token airdropy a bonusové odměny. Čím víc vložíš, tím víc dostaneš.",
     "justNow": "právě teď",
     "minutesAgo": "před {{count}} min",
     "hoursAgo": "před {{count}} h",
@@ -4578,7 +4567,6 @@
       "flareCooldown": "Signal Flare můžete poslat jednou za 24 hodin"
     },
     "title": "Supervelmoci",
-    "intro": "Odznak kupuje víc než obrázek vedle tvého jména. Každých čtrnáct dní uděluje zvýraznění — každé umístí příspěvek na místo úplně nahoře v hlavním kanálu. Třináct úrovní, třináct schopností, jedno odemčení na příčku.",
     "boost": "Zvýraznit",
     "shareOfVoice": "Místo pro zvýraznění rotuje. Když běží několik zvýraznění, každému divákovi se přidělí jedno vážené podle úrovně odznaku — vyšší úroveň se zobrazuje častěji a každý dostane okno, které mu bylo uděleno.",
     "needBadge": "SuperSchopnosti potřebují sázecí odznak. Vsaďte Riftn tokeny a odemkněte je.",
@@ -8134,7 +8122,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Prémiové členství",
-    "seoDescription": "Bez reklam, odemkněte přehrávání na pozadí, vlastní motivy, přehledy profilu a další AI. Extra 4,99 $/měsíc, Rodina 11,99 $/měsíc, Extra Large 50 $/měsíc se 100% vrácením tokenů za prvních 50.",
     "connectWalletToSubscribe": "Připojte svou peněženku k odběru",
     "bestValue": "Nejlepší hodnota",
     "openApp": "Otevřít aplikaci →",
@@ -11836,7 +11823,7 @@
     "intro": "Každá úroveň stojí pevnou částku v dolarech. Číslo tokenu vedle ní je to, co to stojí při referenční ceně 0,001 $ — aplikace požaduje tuto částku škálovanou na aktuální cenu a nikdy ne více, takže klesající cena nemůže zvýšit laťku ani vzít zpět úroveň, kterou jste již získali."
   },
   "postingAllowance": {
-    "footnote": "Úroveň odznaku je váš držený a vsazený počet tokenů Riftn na BNB Chain a Base — stejný zůstatek, ze kterého je čerpán váš odznak. Žebříček je oceněn v dolarech, takže výše uvedená čísla tokenů představují náklady každé úrovně při prodejní ceně 0,001 $ a požadavek klesá s rostoucí cenou tokenu; úroveň, kterou jste již získali, vám nikdy nebude odebrána kvůli ceně. Odznak, který vám půjčil patron, se zobrazí na vašem profilu, ale nezvýší vaše povolené množství pro publikování — to pochází z toho, co držíte sami. Povolená množství se resetují ve 00:00 UTC a gigabyte zde je 1024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Tento příspěvek je aktivní na vašem profilu a ve Sledovaných, ale nezobrazí se na domovské stránce. Držte více tokenů Riftn, abyste odemkli vyšší odznaky a větší denní dosah na domovské stránce.",
@@ -12206,20 +12193,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Vaše denní povolenka pro příspěvky",
-        "intro": "Publikování je každý den zdarma až do povolenky, která se škáluje s vaší odměnou za stakování. Každý začíná s deseti textovými příspěvky a jedním gigabajtem videa, obrázků a zvuku denně. Pokud překročíte jedno z nich, zbytek dne se platí v tokenech Riftn — pouze za část, která přesahuje.",
         "steps": {
-          "1": "Publikujte jako obvykle. V rámci povolenky se nic neúčtuje a nic se po vás nechce.",
-          "2": "Textové příspěvky a média jsou oddělené fondy, takže den strávený nahráváním videa stále ponechává všech deset textových příspěvků zdarma.",
-          "4": "Příspěvek se publikuje přesně tak, jak by se publikoval v rámci povolenky — publikování nikdy nečeká na platbu.",
-          "5": "Poté schválíte jeden převod pouze pro tento příspěvek, vypořádaný na kterémkoli z řetězců Base nebo BNB Chain, který drží dostatek tokenů Riftn.",
-          "6": "Oba fondy se resetují o půlnoci UTC."
+          
         },
         "tips": {
-          "1": "Překročení je poměrné: 200 MB nad vaši povolenku stojí 200 MB, ne celý gigabajt.",
-          "2": "Opětovné publikování, komentáře, reakce, tipy a zprávy nic nestojí a nikdy se nedotýkají povolenky.",
-          "3": "Odmítněte platbu a příspěvek zůstane — částka jednoduše zablokuje váš další placený příspěvek, dokud nebude vypořádána. Zítřejší bezplatná povolenka je vždy vaše.",
-          "4": "Odznak za stakování zvyšuje bezplatnou povolenku a snižuje cenu čehokoli nad ní."
+          
         }
       },
       "reactions-and-safety": {
@@ -13707,7 +13685,6 @@
     "6d4890f47d49": "Zkopírováno @{{value1}}",
     "6d5c9edde482": "Nabídka přijata — @{{value1}} je pro ně držena, dokud neplatí",
     "6d8a60ec4ad9": "Tip potvrzený na řetězci, ale selhal při uložení. Kontaktujte podporu s transakcí: {{value1}}...",
-    "6e0921c6c48a": "Zakázat uživatele",
     "6e154f84f8e5": "Jste ok, když sdílíme vaše jméno a odpovědi výše v propagačních materiálech, tweetech atd.? Žádný tlak, pokud ne.",
     "6e49e65081b2": "Thajsko",
     "6e540fa3b850_one": "{{count}} jazyk",
@@ -15238,7 +15215,6 @@
     "80d298c9f240": "Aktivum",
     "454d03911271": "Adresa příjemce",
     "9e6d88cbe11c": "0x… nebo adresa Solana",
-    "b8cfe281c012": "Přijatá útrata je ve frontě pro ruční DAO nebo multisig provedení. Tento návrh nikdy nepřesouvá prostředky sám.",
     "2e9242e6ef08": "Zaplatit přijatou nabídku ke koupi",
     "455d86c3047b": "Dohodnutá hodnota",
     "21f4c696f93f": "pro ",
@@ -15921,7 +15897,6 @@
     "c80b0b85e6aa": "Nejlepší aplikace pro dezentrované streamování",
     "f16b04db6570": "Průvodce · Aktualizováno září 2026",
     "181e94e04115": "Nejlepší aplikace pro dezentrované streamování v roce 2026",
-    "16e0c145ae0e": "Šest dezentrovaných a Web3 aplikací pro streamování, které můžete skutečně sledovat — porovnány podle publika, monetizace a toho, co skutečně vlastníte. Žádná infrastruktura protokolu, která by se přidávala do seznamu, a nic, co již zaniklo.",
     "3667f1577d37": "První věc, kterou většina seznamů udělá špatně",
     "c8b9101006aa": "Hledejte dezentrované streamování a téměř každý výsledek otevře se s",
     "e5828dae4735": "Theta",
@@ -18855,7 +18830,6 @@
     "reactingTo": "Reaguje na",
     "count_one": "{{count}} reakce",
     "count_other": "{{count}} reakcí",
-    "allow": "Povolit reakce",
     "policy": {
       "everyone": "Všichni",
       "followers": "Sledující",

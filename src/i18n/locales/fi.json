@@ -460,15 +460,11 @@
   "streamPage": {
     "eyebrow": "//_STREAMEREILLE",
     "faq": {
-      "a1": "Kyllä. Riftn voi liittyä ja julkaista vapaasti, ja ketjussa olevan suoratoiston lyöminen on vapaaehtoista. Kanavan tuonti maksetaan, ja sen hinta näytetään ennen kuin maksat.",
       "a2": "Ei. Jatka suoratoistoa siellä, missä yleisösi on tänään, ja rakenna Riftnin rinnalle. Ristipostitus Riftn-säveltäjältä, joten jokainen jo käyttämäsi alusta osoittaa takaisin omistamaasi yleisöön.",
       "a3": "Kyllä. Valitse OBS, kun siirryt lähetykseen, ja Riftn antaa sinulle pysyvän stream-avaimen OBS: lle, Streamlabsille tai mille tahansa RTMP-kooderille. Voit myös aloittaa suoratoiston suoraan puhelimestasi, selaimestasi tai tallennuskortista.",
-      "a4": "Katsojat antavat tippiä ja lähettävät lahjoja suoratoistosi aikana, ja Riftn-poletit siirtyvät ketjussa suoraan lompakkoosi. Lataukset voivat olla myös ilmaisia, maksullisia tai token-suljettuja.",
       "a5": "Avaa kumppanisivu saadaksesi linkkisi. Jokainen, joka liittyy sen kautta, johtuu sinusta, ja ansaitset 20% heidän toiminnastaan sekä 5% toistuvasti heidän kutsumiltaan ihmisiltä, jotka maksavat Riftn-poletteina.",
-      "q1": "Onko Riftnissa suoratoisto ilmaista?",
       "q2": "Pitääkö minun lopettaa suoratoisto TikTokissa tai Twitchissä?",
       "q3": "Voinko suoratoistaa OBS: llä?",
-      "q4": "Miten saan maksun?",
       "q5": "Miten kutsulinkkini toimii?"
     },
     "faqTitle": "Usein kysytyt kysymykset",
@@ -484,7 +480,6 @@
       "value3": "Sub-200 ms"
     },
     "reasons": {
-      "body1": "Katsojat antavat vihjeitä ja lähettävät lahjoja, kun olet suorassa lähetyksessä, ja vaiheittaiset lahjaanimaatiot ja vihjeviestit luetaan ääneen suoratoistossa. Tipit asettuvat ketjussa Riftn-poletteihin ja laskeutuvat suoraan lompakkoosi sen sijaan, että ne leikattaisiin matkalla läpi.",
       "body2": "Seuraajasi eivät ole rivinä jonkun toisen tietokannassa. Suoratoistot ja lataukset voidaan lyödä ketjussa lompakkoosi, syöte on kronologinen ja koodi on avoimen lähdekoodin, joten kukaan ei hiljaisesti kirjoita sääntöjä uudelleen.",
       "body3": "Kutsulinkistäsi maksetaan sinulle 20% kaikkien sen kautta liittyneiden toiminnasta, ja 5% toistuu henkilöiltä, jotka he jatkavat kutsumista. Maksu suoritetaan Riftn-poletteina.",
       "body4": "Järjestä live-äänitilaisuuksia kysymyksille, keskustelutilaisuuksille ja katso juhlia. Julkaise yksi etukäteen kortilla, jonka yleisösi voi jakaa, ja kuuntele nauhoitettuja.",
@@ -497,7 +492,6 @@
       "title5": "Julkaise kaikkialla kerralla",
       "title6": "Ota kanavasi mukaasi"
     },
-    "seoDescription": "Siirry Riftniin: ketjussa olevat vinkit, jotka päätyvät lompakkoosi, omistamasi yleisö, julkaiseminen muilla alustoillasi yhdessä vaiheessa ja 20% kaikilta kutsumiltasi henkilöiltä.",
     "seoTitle": "Suoratoisto Riftnissa: Live-suoratoisto TikTok- ja Twitch-sisällöntuottajille",
     "startStreaming": "Aloita suoratoisto",
     "whyTitle": "Miksi suoratoistaa Riftnissa"
@@ -1529,7 +1523,6 @@
     "ensLink": "Linkki",
     "ensExpires": "Tämä vanhenee 15 minuutissa. Tarkista nimi uudelleen saadaksesi uuden.",
     "exportPkCopy": "Kopioi yksityinen avain",
-    "messageFee": "Viestimaksu",
     "searchPlaceholder": "Etsintäasetukset",
     "noSearchResults": "Ei vastaavia asetuksia",
     "ensSection": "Ei ole saatavilla",
@@ -1541,7 +1534,6 @@
     "deleteAccountData": "Poista tili tai tiedot",
     "deleteAccountDataDesc": "Pyydä tilisi tai tietojesi poistamista",
     "doNotDisturb": "Älä häiritse.",
-    "doNotDisturbDesc": "Mukauta kaikki viestinilmoitukset pois päältä.",
     "tipsOffNote": "Tipit ja lähetykset sinulle ovat pois päältä, kun tämä on käytössä. Poista se käytöstä, jotta voit taas saada tippejä.",
     "walletUnlockInterval": "Lompakon lukituksen avauskehote",
     "walletUnlockIntervalDesc": "Kuinka kauan lompakkosi pysyy lukitsemattomana julkaisemista, tippien antamista ja siirtoja varten, ennen kuin pyydämme salasanaasi uudelleen. Selviää virkistyksestä; uloskirjautuminen lukitsee sen aina.",
@@ -2960,7 +2952,6 @@
     "connectorUrlHelp": "Lisää tämä mukautettuna MCP-liittimenä Claudeen tai ChatGPT:hen. Se tunnistautuu tänä agenttina, joten käsittele sitä kuin API-avainta.",
     "agentWallet": "Agentin lompakko (Base)",
     "walletCopied": "Lompakko-osoite kopioitu",
-    "agentWalletHelp": "Lähetä tänne pieni määrä Base-ETH:ta ennen kuin agentti julkaisee — julkaisu mintataan ketjuun ja agentti maksaa oman kaasunsa. Kommentointi, äänestäminen ja seuraaminen eivät vaadi kaasua.",
     "keyHidden": "Piilotettu. Vahvista henkilöllisyytesi nähdäksesi tämän avaimen.",
     "revealKey": "Näytä avain",
     "revealSignIn": "Kirjaudu uudelleen nähdäksesi tämän avaimen",
@@ -3872,13 +3863,11 @@
     "trendingBoosts": "Trendiboostit — sisältösi sijoittuu korkeammalle",
     "timelineExposure": "Aikajananäkyvyys — enemmän näkyvyyttä syötteissä",
     "increasedLimits": "Korotetut rajat ja paremmat ominaisuudet",
-    "increasedLimitsDesc": "Korkeammat talletustasot avaavat korotetut transaktiorajat, priorisoidun tuen, eksklusiiviset ominaisuudet ja vahvemman äänivallan hallinnossa.",
     "earlyAccess": "Ennakkopääsy ominaisuuksiin",
     "earlyAccessDesc": "Kokeile alustan uusia ominaisuuksia ensimmäisten joukossa ennen kuin ne julkaistaan kaikille. Tallettajat saavat etusijan betaversioihin ja tuleviin työkaluihin.",
     "enhancedExperience": "Parannettu kokemus",
     "enhancedExperienceDesc": "Nauti premium-kokemuksesta korkeammilla latausrajoilla ja eksklusiivisilla käyttöliittymän mukautuksilla.",
     "airdrops": "Airdropit",
-    "airdropsDesc": "Tallettajat ovat oikeutettuja eksklusiivisiin token-airdropeihin ja bonuspalkkiojakoihin. Mitä enemmän talletat, sitä enemmän saat.",
     "justNow": "juuri nyt",
     "minutesAgo": "{{count}} min sitten",
     "hoursAgo": "{{count}} t sitten",
@@ -4551,7 +4540,6 @@
       "flareCooldown": "Voit lähettää yhden Signal Flaren 24 tunnin välein"
     },
     "title": "Supervoimat",
-    "intro": "Merkki ostaa muutakin kuin kuvakkeen nimesi vierestä. Se myöntää joka toinen viikko nostoja — jokainen nostaa yhden postauksen kotisyötteen kärkipaikalle. Kolmetoista tasoa, kolmetoista voimaa — yksi avautuu jokaisella portaalla.",
     "boost": "Nosta",
     "shareOfVoice": "Kärkipaikka kiertää. Kun useita nostoja on käynnissä, katsojille arvotaan yksi merkkitason painottamana — korkeampi taso näkyy useammin, ja jokainen saa sen ajan, joka hänelle myönnettiin.",
     "needBadge": "SuperVoimat tarvitsevat panostusmerkin. Panosta Riftn-tokeneita avataksesi ne.",
@@ -8100,7 +8088,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Premium-jäsenyys",
-    "seoDescription": "Poista mainokset, avaa taustalla toistaminen, mukautetut teemat, profiilin tilastot ja lisää tekoälyä. Extra 4,99 $/kk, Family 11,99 $/kk, Extra Large 50 $/kk 100 % token-palautuksella ensimmäisille 50:lle.",
     "connectWalletToSubscribe": "Yhdistä lompakkosi tilataksesi",
     "bestValue": "Paras arvo",
     "openApp": "Avaa sovellus →",
@@ -11796,7 +11783,7 @@
     "intro": "Jokainen taso maksaa kiinteän dollarimäärän. Sen vieressä oleva tokenimäärä on se, mitä se maksaa 0,001 dollarin viitehinnalla – sovellus pyytää tätä määrää skaalattuna reaaliaikaiseen hintaan, eikä koskaan enempää kuin sitä, joten laskeva hinta ei voi nostaa rimaa tai ottaa takaisin jo ansaittua tasoa."
   },
   "postingAllowance": {
-    "footnote": "Merkkitaso on Riftn-tokenisi, jotka on pidetty ja stakattu BNB Chain- ja Base-verkoissa – sama saldo, josta merkkisi arvotaan. Tikkaat hinnoitellaan dollareissa, joten yllä olevat tokenimäärät ovat se, mitä kukin taso maksaa 0,001 dollarin myyntihinnalla, ja vaatimus laskee tokenin hinnan noustessa; jo ansaittua tasoa ei koskaan oteta takaisin hinnan vuoksi. Patronin sinulle lainaama merkki näkyy profiilissasi, mutta ei lisää julkaisuvaltuuttasi – se tulee siitä, mitä pidät itse. Valtuudet nollautuvat klo 00:00 UTC, ja gigatavu tässä on 1 024 Mt."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Tämä julkaisu on julkaistu profiilissasi ja Seuraajat-osiossa, mutta se ei ilmesty Etusivulle. Pidä enemmän Riftn-tokeneita saadaksesi korkeampia merkkejä ja laajemman päivittäisen ulottuvuuden Etusivulla.",
@@ -12166,20 +12153,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Päivittäinen julkaisukiintiösi",
-        "intro": "Julkaiseminen on ilmaista joka päivä kiintiöön asti, joka skaalautuu panostusmerkkisi mukaan. Kaikki aloittavat kymmenellä tekstijulkaisulla ja yhdellä gigatavulla videoita, kuvia ja ääntä päivässä. Jos ylität jommankumman, loppupäivä maksetaan Riftn-tokeneilla – vain ylittyneestä osasta.",
         "steps": {
-          "1": "Julkaise normaalisti. Kiintiön sisällä mitään ei veloiteta eikä sinulta kysytä mitään.",
-          "2": "Tekstijulkaisut ja media ovat erillisiä potteja, joten videon lataamiseen käytetty päivä jättää silti kaikki kymmenen tekstijulkaisua vapaaksi.",
-          "4": "Julkaisu julkaistaan täsmälleen samalla tavalla kuin kiintiön sisällä – julkaiseminen ei koskaan odota maksua.",
-          "5": "Sitten hyväksyt yhden siirron vain kyseiselle julkaisulle, joka suoritetaan joko Base- tai BNB Chain -verkossa, jossa on riittävästi Riftn-tokeneita.",
-          "6": "Molemmat potit nollautuvat keskiyöllä UTC."
+          
         },
         "tips": {
-          "1": "Ylitys on suhteellista: 200 Mt kiintiösi ylittävästä osasta maksaa 200 Mt, ei kokonaista gigatavua.",
-          "2": "Uudelleenjulkaisut, kommentit, reaktiot, vinkit ja viestit eivät maksa mitään eivätkä koskaan kosketa kiintiötä.",
-          "3": "Hylkää maksu ja julkaisu pysyy verkossa – summa vain estää seuraavan maksetun julkaisusi, kunnes se on maksettu. Huomisen ilmainen kiintiö on aina sinun.",
-          "4": "Panostusmerkki nostaa ilmaista kiintiötä ja laskee sen ylittävän sisällön hintaa."
+          
         }
       },
       "reactions-and-safety": {
@@ -13656,7 +13634,6 @@
     "6d4890f47d49": "Kopioitu @{{value1}}",
     "6d5c9edde482": "Tarjous hyväksytty — @{{value1}} on varattu heille, kunnes he maksavat",
     "6d8a60ec4ad9": "Vihje vahvistettu ketjussa, mutta tallentaminen epäonnistui. Ota yhteyttä tukeen transaktiokohdalla: {{value1}}...",
-    "6e0921c6c48a": "Kielletä käyttäjiä",
     "6e154f84f8e5": "Onko sinulla mitään vasten, jos jaamme yllä olevat vastauksesi ja nimesi mainosmateriaaleissa, twiiteissä jne.? Ei pakkoa, jos ei.",
     "6e49e65081b2": "Thaimaa",
     "6e540fa3b850_one": "{{count}} kieli",
@@ -15179,7 +15156,6 @@
     "80d298c9f240": "Omaisuus",
     "454d03911271": "Vastaanottajan osoite",
     "9e6d88cbe11c": "0x… tai Solana-osoite",
-    "b8cfe281c012": "Hyväksytty rahoitus on laitettu manuaalisen DAO- tai multisig-toiminnan odottamaan. Tässä ehdotus ei liikuta rahoitusta itseään.",
     "2e9242e6ef08": "Maksa hyväksytty ostotarjous",
     "455d86c3047b": "Sovittu arvo",
     "fbccc2394f7f": "Maksa maksutavalla",
@@ -15860,7 +15836,6 @@
     "c80b0b85e6aa": "Parhaat Decentralized Streaming -sovellukset",
     "f16b04db6570": "Opas · Päivitetty syyskuu 2026",
     "181e94e04115": "Parhaat Decentralized Streaming -sovellukset 2026",
-    "16e0c145ae0e": "Kuusi hajautettua ja Web3-suoratoistosovellusta, joita voit todella katsella — verrattuna yleisöön, kaupallistamiseen ja siihen, mitä todella omistat. Ei luetteloa täyttäviä infrastruktuuriprotokollia eikä mitään, mikä on jo suljettu.",
     "3667f1577d37": "Ensinnäkin useimmat listat menevät pieleen",
     "c8b9101006aa": "Hae hajautettua suoratoistoa, ja lähes jokainen tulos avautuu",
     "e5828dae4735": "Teta",
@@ -17278,7 +17253,6 @@
     "cbc7e1eaa8b3": "20+ minuuttia",
     "64ca35bb5f4f": "Sensuurinkestävä materiaali",
     "68f6e3b28a32": "seuraava sukupolvi",
-    "00d9b35a823e": "Ansaitse rahaa välittömästi, älä koskaan menetä alustaa, pidä jopa 99% liikevaihdosta ja luo vapaa sensuurista tai alustan manipuloinnista.",
     "06d287d1588b": "Ei puolueellisuutta tai",
     "64cfc8b92063": "keskitetty viranomainen",
     "85330dcbaadd": "Ei algoritmeja, jotka suosivat väittelyn toista osapuolta. \nJokaisen ääni kuuluu yhtä paljon ja reilusti.",
@@ -18789,7 +18763,6 @@
     "reactingTo": "Reagoidaan kohteeseen",
     "count_one": "{{count}} reaktio",
     "count_other": "{{count}} reaktiota",
-    "allow": "Salli reaktiot",
     "policy": {
       "everyone": "Kaikki",
       "followers": "Seuraajat",

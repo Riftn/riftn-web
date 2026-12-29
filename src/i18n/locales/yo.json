@@ -461,15 +461,11 @@
   "streamPage": {
     "eyebrow": "//FÚN_ÀWỌN_ONÍGBÓHÙNSÁFẸ́FẸ́",
     "faq": {
-      "a1": "Bẹ́ẹ̀ni. Riftn ní òmìnira láti darapọ̀ mọ́, ó sì ní òmìnira láti fi ránṣẹ́, àti wíwo àtẹ̀jáde lórí pq jẹ́ àṣàyàn. Gbigba ikanni kan ni a san, a sì fi iye rẹ̀ hàn kí o tó san án.",
       "a2": "Rárá. Máa lọ sí ibi tí àwọn olùgbọ́ rẹ wà lónìí kí o sì kọ́ Riftn lẹ́gbẹ̀ẹ́ rẹ̀. Àgbélébùú láti ọ̀dọ̀ adarí Riftn kí gbogbo pẹpẹ tí o ti ń lò tẹ́lẹ̀ lè tọ́ka sí àwọn olùgbọ́ tí o ní.",
       "a3": "Bẹ́ẹ̀ni. Yan OBS nígbà tí o bá lọ sí ayé àti pé Riftn fún ọ ní kọ́kọ́rọ́ sánmà fún OBS, Streamlabs tàbí kọ̀ǹpútà RTMP èyíkéyìí. O tún lè lọ tààrà láti orí ẹ̀rọ ìbánisọ̀rọ̀ rẹ, aṣàwákiri rẹ tàbí káàdì ìṣàkóso.",
-      "a4": "Àwọn olùwò máa ń gbóríyìn kí wọ́n sì fi ẹ̀bùn ránṣẹ́ lásìkò tí o bá ń ṣàn, àwọn tí wọ́n sì máa ń dúró lórí pq ní àwọn àmì Riftn ní tààrà sí àpamọ́ rẹ. Àwọn àkójọpọ̀ náà lè jẹ́ ọ̀fẹ́, sanwó fún wíwo tàbí àfihàn.",
       "a5": "Ṣí ojú-ewé alábàáṣiṣẹpọ̀ (affiliate page) láti rí ọ̀nà-ìjápọ̀ (link) rẹ. Ẹnikẹ́ni tí ó bá darapọ̀ nípasẹ̀ rẹ̀ yóò wà lábẹ́ rẹ, ìwọ yóò sì gba 20% nínú iṣẹ́ wọn pẹ̀lú 5% tí ń bọ̀ wá léraléra láti ọ̀dọ̀ àwọn tí wọ́n pè, tí a ó sì san fún ọ ní Riftn tokens.",
-      "q1": "Ṣé ó jẹ́ ọ̀fẹ́ láti máa ṣàn lórí Riftn?",
       "q2": "Ṣé mo ní láti jáwọ́ lórí TikTok tàbí Twitch?",
       "q3": "Ṣé mo lè máa ṣàn pẹ̀lú OBS?",
-      "q4": "Báwo ni wọ́n ṣe máa san mí?",
       "q5": "Báwo ni ìjápọ ìkésíni mi ṣe ń ṣiṣẹ́?"
     },
     "faqTitle": "Àwọn ìbéèrè tí wọ́n sábà máa ń béèrè",
@@ -485,7 +481,6 @@
       "value3": "Ó kéré ju 200ms"
     },
     "reasons": {
-      "body1": "Àwọn olùwò máa ń fún ọ ní ẹ̀bùn nígbà tí o bá wà lórí ìgbóhùnsáfẹ́fẹ́ láàyè, pẹ̀lú àwọn àwòrán ẹ̀bùn àti àwọn ìránṣẹ́ ẹ̀bùn tí a máa ń kà jáde lórí ìgbóhùnsáfẹ́fẹ́. Àwọn ẹ̀bùn náà máa ń wọ àpò owó rẹ nípa lílo àwọn owó àmì Riftn (Riftn tokens) dípò kí wọ́n dín kù ní ọ̀nà.",
       "body2": "Àwọn ọmọlẹ́yìn rẹ kì í ṣe nọ́mbà lásán nínú ìwé-ìpamọ́ ẹlòmíràn. Àwọn ìgbóhùnsáfẹ́fẹ́ àti àwọn nǹkan tó o gbé sórí pèpéle náà lè di àwọn nǹkan oní-ṣẹ́ńsì nínú àpò owó rẹ, ìkànnì náà tẹ̀ lé ìtẹ̀lé-tẹ̀lé, àti pé kòódù náà wà fún gbogbo ènìyàn láti rí, nítorí náà kò sí ẹni tó lè yí àwọn òfin náà padà láìsí ẹnìkankan mọ̀.",
       "body3": "Ọ̀nà ìsopọ̀ ìpè rẹ yóò san 20% ti iṣẹ́ ẹnikẹ́ni tó bá darapọ̀ nípasẹ̀ rẹ̀ fún ọ, pẹ̀lú 5% àfikún láti ọ̀dọ̀ àwọn tí wọ́n bá pè wọ́n náà, tí a ó san fún ọ ní àwọn owó àmì Riftn.",
       "body4": "Ṣe àjọṣe pẹ̀lú àwọn pèpéle ohùn láàyè fún àwọn ìbéèrè, ìfọwọ́sowọ́pọ̀ àti àwọn àpèjọ wíwo. Kéde ọ̀kan ṣáájú àkókò pẹ̀lú káàdì kan tí àwọn olùwò rẹ lè pín, kí o sì tún gbọ́ àwọn èyí tí o ti gba sílẹ̀.",
@@ -498,7 +493,6 @@
       "title5": "Fi ránṣẹ́ sí gbogbo ibi ní ẹ̀ẹ̀kan",
       "title6": "Mú ikanni rẹ wá pẹ̀lú rẹ"
     },
-    "seoDescription": "Bẹ̀rẹ̀ ìgbóhùnsáfẹ́fẹ́ láàyè lórí Riftn: àwọn ẹ̀bùn oní-ṣẹ́ńsì tó ń wọ àpò owó rẹ, àwọn olùwò tó jẹ́ tirẹ̀, fífiránsẹ́ sí àwọn pèpéle mìíràn rẹ ní ìgbésẹ̀ kan ṣoṣo, àti 20% láti ọ̀dọ̀ ẹnikẹ́ni tí o bá pè.",
     "seoTitle": "Ṣe ìgbóhùnsáfẹ́fẹ́ lórí Riftn: Ìgbóhùnsáfẹ́fẹ́ Láàyè fún àwọn tó ń ṣẹ̀dá nǹkan lórí TikTok & Twitch",
     "startStreaming": "Bẹ̀rẹ̀ ìgbóhùnsáfẹ́fẹ́",
     "whyTitle": "Kí ló dé tí o fi gbọ́dọ̀ ṣe ìgbóhùnsáfẹ́fẹ́ lórí Riftn"
@@ -1528,7 +1522,6 @@
     "ensLink": "Ọna asopọ",
     "ensExpires": "Èyí yóò parí ní ìṣẹ́jú 15. Ṣàyẹ̀wò orúkọ náà lẹ́ẹ̀kan síi láti rí èyí tí ó tuntun.",
     "exportPkCopy": "Ṣàdàkọ kọ́kọ́rọ́ àṣírí",
-    "messageFee": "Owó iṣẹ́ ìránṣẹ́",
     "searchPlaceholder": "Àwọn ètò ìwádìí",
     "noSearchResults": "Kò sí ètò tó bá a mu",
     "ensSection": "ENS",
@@ -1540,7 +1533,6 @@
     "deleteAccountData": "Pa àkọọ́lẹ̀ tàbí data rẹ rẹ́",
     "deleteAccountDataDesc": "Béèrè fún yíyọ àkọọ́lẹ̀ tàbí data rẹ kúrò",
     "doNotDisturb": "Má ṣe dá mi láàmú",
-    "doNotDisturbDesc": "Pa gbogbo ìfitónilétí ìránṣẹ́ lẹ́nu mọ́",
     "tipsOffNote": "Ẹ̀bùn àti owó tí a fi ránṣẹ́ sí ọ wà ní pípa nígbà tí èyí bá wà ní títàn. Pa á láti tún gba ẹ̀bùn.",
     "walletUnlockInterval": "Ìránnilétí fún ṣíṣí àpò owó",
     "walletUnlockIntervalDesc": "Bí àpò owó rẹ yóò ṣe wà ní ṣíṣí fún fífi àwọn nǹkan ránṣẹ́, fífúnni ní ẹ̀bùn, àti ṣíṣe àwọn ìṣípòpadà owó kí a tó tún béèrè fún ọ̀rọ̀ àṣírí rẹ. Ó máa ń wà ní ṣíṣí bí o bá sọ ojú-ìwé náà dọ̀tun; ṣíṣe ìwọ́jáde yóò tì í pa nígbà gbogbo.",
@@ -2963,7 +2955,6 @@
     "connectorUrlHelp": "Fi èyí kún gẹ́gẹ́ bí asopọ̀ MCP àkànṣe nínú Claude tàbí ChatGPT. Ó máa ń fọwọ́sí gẹ́gẹ́ bí aṣojú yìí, nítorí náà tọ́jú rẹ̀ bí kọ́kọ́rọ́ API.",
     "agentWallet": "Àpò owó aṣojú (Base)",
     "walletCopied": "A ti ṣe ẹ̀dà àdírẹ́sì àpò owó",
-    "agentWalletHelp": "Fi ETH díẹ̀ ránṣẹ́ sí ibí lórí Base kí aṣojú tó fi ìfìwéránṣẹ́ sílẹ̀ — ìtẹ̀jáde máa ń mint lórí ẹ̀wọ̀n, aṣojú sì máa ń san gas tirẹ̀. Ọ̀rọ̀ àsọyé, ìdìbò àti títẹ̀lé kò nílò gas.",
     "keyHidden": "Ó farapamọ́. Jẹ́rìí pé ìwọ ni láti rí kọ́kọ́rọ́ yìí.",
     "revealKey": "Fi kọ́kọ́rọ́ hàn",
     "revealSignIn": "Wọlé padà láti rí kọ́kọ́rọ́ yìí",
@@ -3873,13 +3864,11 @@
     "trendingBoosts": "Ìgbéga gbajúmọ̀ — àkóónú rẹ ní ipò gíga jù",
     "timelineExposure": "Ìfihàn lórí ìlà-àkókò — o máa hàn sí i nínú àwọn feed",
     "increasedLimits": "Ààlà Tó Pọ̀ Sí i àti Àwọn Ẹ̀yà Tó Dára Jù",
-    "increasedLimitsDesc": "Àwọn ìpele ìfipamọ́ tó ga ṣí ààlà ìdúnàdúrà tó pọ̀ sí i, àtìlẹ́yìn àkọ́kọ́, àwọn ẹ̀yà àkànṣe, àti agbára ìdìbò ìṣàkóso tó lágbára sílẹ̀.",
     "earlyAccess": "Àǹfààní Kùtùkùtù sí Àwọn Ẹ̀yà",
     "earlyAccessDesc": "Jẹ́ ẹni àkọ́kọ́ láti dán àwọn ẹ̀yà tuntun pílátífọ́ọ̀mù wò kí wọ́n tó dé ọ̀dọ̀ gbogbo ènìyàn. Àwọn afipamọ́ ní àǹfààní àkọ́kọ́ sí àwọn ìtújáde beta àti àwọn irinṣẹ́ tó ń bọ̀.",
     "enhancedExperience": "Ìrírí Tó Gbayì",
     "enhancedExperienceDesc": "Gbádùn ìrírí ọlọ́lá pẹ̀lú ààlà ìgbésókè tó ga àti àwọn àtúnṣe UI àkànṣe.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "Àwọn afipamọ́ ní ẹ̀tọ́ sí àwọn airdrop token àkànṣe àti pínpín èrè àfikún. Bí o bá ṣe fi pamọ́ tó, bẹ́ẹ̀ ni wàá ṣe gbà tó.",
     "justNow": "nísinsìnyí",
     "minutesAgo": "ìṣẹ́jú {{count}} sẹ́yìn",
     "hoursAgo": "wákàtí {{count}} sẹ́yìn",
@@ -4543,7 +4532,6 @@
       "flareCooldown": "O le fi Signal Flare kan ránṣẹ́ ní gbogbo wákàtí 24"
     },
     "title": "Agbára Àkànṣe",
-    "intro": "Àmì kan ń rà ju àwòrán tí ó wà lẹ́gbẹ̀ẹ́ orúkọ rẹ lọ. Ní gbogbo ọ̀sẹ̀ méjì, ó ń fúnni ní ìgbésókè — ọ̀kọ̀ọ̀kan a máa fi ìfìwéránṣẹ́ kan sí ipò tí ó wà ní òkè féènì ilé. Ìpele mẹ́tàlá, agbára mẹ́tàlá, ìṣí-sílẹ̀ kan fún ìpele kọ̀ọ̀kan.",
     "boost": "Gbé sókè",
     "shareOfVoice": "Ipò ìgbésókè ń yí padà. Nígbà tí ọ̀pọ̀ ìgbésókè bá ń ṣiṣẹ́ ní àkókò kan náà, a máa fi ọ̀kan hàn àwọn olùwo, tí ó dá lórí ìwọ̀n ipele àmì — ipele tí ó ga jù ni a óò máa fi hàn ní ọ̀pọ̀ ìgbà, gbogbo ènìyàn sì máa ń rí àkókò tí a fi fún wọn.",
     "needBadge": "SuperPowers nílò àmì ìfowópamọ́. Fi àwọn tókeni Riftn sílẹ̀ láti ṣí wọn sílẹ̀.",
@@ -8089,7 +8077,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Afikun: Ẹgbẹ Ere",
-    "seoDescription": "Lọ láìní ìpolówó ọjà, tú àtẹ̀yìnwá, àwọn àkòrí tí ó ṣe é ṣe, àlàyé àkójọpọ̀ àti AI púpọ̀ sí i. Àfikún $ 4.99/mo, Ìdílé $ 11.99/mo, Àfikún $ 50/mo pẹ̀lú 100% ìfipamọ́ owó padà fún 50 àkọ́kọ́.",
     "connectWalletToSubscribe": "So apamọwọ rẹ pọ lati ṣe alabapin",
     "bestValue": "Iye tí ó dára jùlọ",
     "openApp": "Ṣí ohun èlò →",
@@ -11784,7 +11771,7 @@
     "intro": "Ojú méjì kọ̀ọ̀kan ní iye tí ó gbọ́dún ní dọ́là. Iye tóka tí ó wà ní ẹ̀gbẹ́ rẹ̀ ni ohun tí iye náà jẹ́ ní $0.001 tí a fi ń ṣàtọ́ka — ohun èlò náà béèrè fún iye náà tí a fi kún sí iye tí ó wà láàyè, kì í sì í béèrè fún iye tí ó ju bẹ́ẹ̀ lọ, nítorí náà ìrẹ̀lẹ̀ iye kì í lè mú ìpele náà ga tàbí kó mú ìpele tí o ti ní tẹ́lẹ̀ padà."
   },
   "postingAllowance": {
-    "footnote": "Ìpele àmì jẹ́ tóka Riftn rẹ tí a fi pamọ́ àti tí a fi pamọ́ lórí BNB Chain àti Base — ìwọ̀ntúnwọnsì kan náà tí a fi ń yọ àmì rẹ. Àtẹ̀gùn náà ní iye tí a fi ń ṣàtọ́ka ní dọ́là, nítorí náà àwọn iye tóka tí ó wà lókè ni ohun tí ojú méjì kọ̀ọ̀kan jẹ́ ní $0.001 tí a fi ń tà àti ìbéèrè náà a máa rẹ̀lẹ̀ bí iye tóka ṣe ń ga; ìpele tí o ti ní tẹ́lẹ̀ kì í padà nítorí iye náà. Àmì tí alàbòṣe kan fi fún ọ a máa hàn lórí àkọsílẹ̀ rẹ ṣùgbọ́n kì í mú ìyọ̀ọ̀da ìgbóòkún rẹ ga — ìyẹn máa ń wá láti inú ohun tí o ní fúnra rẹ. Àwọn ìyọ̀ọ̀da máa ń tún bẹ̀rẹ̀ ní 00:00 UTC, àti gigabyte kan níbí jẹ́ 1,024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Ìgbóòkún yìí wà láàyè lórí àkọsílẹ̀ rẹ àti nínú Ìtẹ̀lé, ṣùgbọ́n kì yóò farahàn nínú ilé-ìwòye Àkọ́kọ́. Di tóka Riftn pọ̀ sí i láti ṣí àwọn àmì gíga àti àkópọ̀ ilé-ìwòye ojoojúmọ́ sí i.",
@@ -12153,20 +12140,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Ojoojumọ Ifiweranṣẹ Ifiweranṣẹ Rẹ",
-        "intro": "Ifiweranṣẹ jẹ ọfẹ ni gbogbo ọjọ titi di iyọọda ti o ṣe iwọn pẹlu badge staking rẹ. Gbogbo ènìyàn bẹ̀rẹ̀ pẹ̀lú àwọn àtẹ̀jíṣẹ́ àtẹ̀jíṣẹ́ mẹ́wàá àti gigabyte kan ti fídíò, àwòrán àti ohùn ní ojoojúmọ́. Lọ kọjá ọ̀kan àti gbogbo ọjọ́ yẹn ni wọ́n sanwó fún nínú àwọn àfihàn Riftn — ní apá tí ó kọjá nìkan.",
         "steps": {
-          "1": "Ìfìwéránṣẹ́ gẹ́gẹ́ bí ohun tí ó ṣe déédéé. Láàrin owó ìfẹ̀yìntì náà, kò sí ohun tí a máa san àti pé kò sí ohun tí a máa béèrè lọ́wọ́ rẹ",
-          "2": "Àwọn àtẹ̀jíṣẹ́ àtẹ̀jíṣẹ́ àti àwọn ẹ̀rọ-ayélujára yàtọ̀, nítorí náà ọjọ́ kan tí wọ́n lò láti gbé fídíò jáde ṣì ń fi gbogbo àtẹ̀jíṣẹ́ àtẹ̀jíṣẹ́ mẹ́wàá sílẹ̀ lọ́fẹ̀ẹ́.",
-          "4": "Ifiweranṣẹ naa ṣe atẹjade gangan bi yoo ṣe wa laarin ifunni — atẹjade ko duro de isanwo kan.",
-          "5": "Lẹ́yìn náà o fọwọ́ sí àtúntò kan fún iṣẹ́ yẹn nìkan, tí a gbé kalẹ̀ lórí èyí tí Base tàbí BNB Chain ní àwọn àmì Riftn tó tó.",
-          "6": "Àwọn adágún méjèèjì padà sí ààrin òru UTC."
+          
         },
         "tips": {
-          "1": "Ìwọ̀n-òṣùwọ̀n jẹ́ pro-rata: 200 MB kọjá owó ìfẹ̀yìntì rẹ ná 200 MB, kì í ṣe gbogbo gigabyte.",
-          "2": "Àwọn àtúntò, àlàyé, èsì, àwọn àbá àti àwọn àtẹ̀jísẹ́ kò ná nǹkankan, wọn kò sì fọwọ́ kan owó ìfẹ̀yìntì náà.",
-          "3": "Yí owó ìsanwó náà sílẹ̀ àti pé iṣẹ́ náà dúró — iye náà kàn ń dènà iṣẹ́ ìsanwó rẹ tó kàn títí tí ó fi parí. Ẹ̀bùn ọ̀fẹ́ ọ̀la jẹ́ tìrẹ nígbà gbogbo.",
-          "4": "Àmì ọ̀pá àṣẹ ilẹ̀ ń gbé owó ìfẹ̀yìntì sókè, ó sì ń dín iye ohun tí ó ti kọjá lọ kù."
+          
         }
       },
       "reactions-and-safety": {
@@ -13640,7 +13618,6 @@
     "6d4890f47d49": "Wọ́n ti daakọ @{{value1}}",
     "6d5c9edde482": "Wọ́n ti gba ìfilọ́lẹ̀ náà — a ti pa @{{value1}} mọ́ fún wọn títí tí wọ́n yóò fi san owó",
     "6d8a60ec4ad9": "Ìfìdí ẹ̀bùn múlẹ̀ lórí ẹ̀wọ̀n (on-chain) ṣùgbọ́n ó kùnà láti fipamọ́. Kàn sí ìrànwọ́ pẹ̀lú tx: {{value1}}...",
-    "6e0921c6c48a": "Dínà àwọn olùlo",
     "6e154f84f8e5": "Ṣé ó wà lára rẹ bí a bá pín orúkọ rẹ àti àwọn ìdáhùn rẹ lókè nínú àwọn ohun èlò ìpolówó, àwọn tweet, àti bẹ́ẹ̀ bẹ́ẹ̀ lọ? Kò sí ìfipá múni bí kò bá rí bẹ́ẹ̀.",
     "6e49e65081b2": "Thailand",
     "6e540fa3b850_one": "{{count}} èdè",
@@ -15161,7 +15138,6 @@
     "80d298c9f240": "Ohun ìní",
     "454d03911271": "Àdírẹ́sì olùgbà",
     "9e6d88cbe11c": "0x… tabi adirẹsi Solana",
-    "b8cfe281c012": "Ìnáwó tí a gbà ni a fi pamọ́ fún ìwé DAO tàbí ìgbẹ́jọ́ oríṣìíríṣìíríṣìí. Èrò yìí kò gbé owó fúnra rẹ̀.",
     "2e9242e6ef08": "San owo rira ti a gba",
     "455d86c3047b": "Iye ti a gba",
     "21f4c696f93f": "fun ",
@@ -15845,7 +15821,6 @@
     "c80b0b85e6aa": "Àwọn Ohun Èlò Ìṣàn-omi Tí Kò Ní Àárín Gbùngbùn Tó Dára Jù Lọ",
     "f16b04db6570": "Ìtọ́sọ́nà · Ìmúdójúìwọ̀n ní Oṣù Kẹsàn-án 2026",
     "181e94e04115": "Àwọn Ohun Èlò Ìṣàn-omi Tí Kò Ní Àárín Gbùngbùn Tó Dára Jù Lọ ní 2026",
-    "16e0c145ae0e": "Àwọn ohun èlò ìṣàn-omi mẹ́fà tí kò ní àárín gbùngbùn àti ti Web3 tí o lè wò ní ti gidi — tí a fi wé ara wọn lórí àwọn olùwòran, bí a ṣe ń rówó wọlé, àti ohun tí o ní ní ti gidi. Kò sí àwọn ìlànà amíìlò ìpìlẹ̀ tí ó kún inú àtòjọ náà, kò sì sí èyí tí ó ti sé ilẹ̀kùn.",
     "3667f1577d37": "Ní àkọ́kọ́, ohun tí ọ̀pọ̀ àtòjọ máa ń ṣe àṣìṣe nípa rẹ̀",
     "c8b9101006aa": "Wá ìṣàn-omi tí kò ní àárín gbùngbùn, ó sì fẹ́rẹ̀ẹ́ jẹ́ pé gbogbo àbájáde ni ó bẹ̀rẹ̀ pẹ̀lú",
     "e5828dae4735": "Theta",
@@ -17258,7 +17233,6 @@
     "cbc7e1eaa8b3": "20+ iṣẹju",
     "64ca35bb5f4f": "Àwọn amóhùnmáwòrán tí kò ní àtakò fún",
     "68f6e3b28a32": "ìran tó ń bọ̀",
-    "00d9b35a823e": "Ṣíṣe owó lẹ́sẹ̀kẹsẹ̀, má ṣe jẹ́ kí wọ́n dẹ́rù bà ọ́, pa ìdá mọ́ ìdá mọ́kàndínlọ́gọ́rùn-ún nínú ọgọ́rùn-ún owó tó ń wọlé wá, kí o sì dá sílẹ̀ láìní àtakò tàbí ìṣàkóso pẹpẹ.",
     "06d287d1588b": "Kò sí ẹ̀tanú tàbí",
     "64cfc8b92063": "aṣẹ ti o wa ni aarin",
     "85330dcbaadd": "Ko si awọn algoridimu ti o fẹran ẹgbẹ kan ninu ọrọ. Gbogbo eniyan ni a mu pọ ni deede ati ni ododo.",
@@ -18746,7 +18720,6 @@
     "reactingTo": "Ó ń hùwà sí",
     "count_one": "Ìhùwàsí {{count}}",
     "count_other": "Àwọn ìhùwàsí {{count}}",
-    "allow": "Gba ìhùwàsí láàyè",
     "policy": {
       "everyone": "Gbogbo ènìyàn",
       "followers": "Àwọn olùtẹ̀lé",

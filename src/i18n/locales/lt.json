@@ -456,15 +456,11 @@
   "streamPage": {
     "eyebrow": "//FOR_STREAMERS",
     "faq": {
-      "a1": "Taip. „Riftn“ gali laisvai prisijungti ir skelbti, o srautų kaldinimas grandinėje yra neprivalomas. Kanalo importavimas apmokamas, o jo kaina rodoma prieš mokant.",
       "a2": "Ne. Toliau transliuokite ten, kur šiandien yra jūsų auditorija, ir remkitės „Riftn“. Kryžminis skelbimas iš „Riftn“ kūrėjo, kad kiekviena platforma, kurią jau naudojate, grąžintų jums priklausančiai auditorijai.",
       "a3": "Taip. Pasirinkite OBS, kai pradėsite veikti, o „Riftn“ suteiks jums nuolatinį OBS, „Streamlabs“ ar bet kurio RTMP kodavimo įrenginio srauto raktą. Taip pat galite tiesiogiai transliuoti iš telefono, naršyklės arba fotografavimo kortelės.",
-      "a4": "Srauto metu žiūrovai duoda arbatpinigių ir siunčia dovanas, o žetonus „Riftn“ siunčia tiesiai į jūsų piniginę. Įkėlimai taip pat gali būti nemokami, mokami arba susieti su atpažinimo ženklu.",
       "a5": "Atidarykite partnerių puslapį, kad gautumėte nuorodą. Kiekvienas, kuris prisijungia prie jo, yra priskiriamas jums, ir jūs uždirbate 20% jų veiklos ir 5% pasikartojančių iš jų pakviestų žmonių, mokate Riftn žetonais.",
-      "q1": "Ar galima transliuoti per „Riftn“?",
       "q2": "Ar turiu sustabdyti transliaciją „TikTok“ ar „Twitch“?",
       "q3": "Ar galiu transliuoti naudodamas OBS?",
-      "q4": "Kaip man bus sumokėta?",
       "q5": "Kaip veikia mano pakvietimo nuoroda?"
     },
     "faqTitle": "Dažniausiai užduodami klausimai",
@@ -480,7 +476,6 @@
       "value3": "Mažiau nei 200 ms"
     },
     "reasons": {
-      "body1": "Kol esate gyvi, žiūrovai pataria ir siunčia dovanas, o sraute garsiai skaitomos pakopinės dovanų animacijos ir patarimų žinutės. Patarimai išdėstomi grandinėje naudojant „Riftn“ žetonus ir nusileidžia tiesiai į piniginę, o ne nukerpami kelyje.",
       "body2": "Tavo sekėjai nėra eilutė kito asmens duomenų bazėje. Srautai ir įkėlimai gali būti nukaldinti grandinėje į jūsų piniginę, sklaidos kanalas yra chronologinis, o kodas yra atviro kodo, todėl niekas tyliai neperrašo taisyklių.",
       "body3": "Jūsų pakvietimo nuoroda jums sumoka 20% visų, kurie prisijungia prie jos, veiklos, taip pat 5% pasikartojančių žmonių, kuriuos jie pakviečia, mokama „Riftn“ žetonais.",
       "body4": "Organizuokite tiesiogines garso transliacijas klausymams, renginiams ir vakarėliams. Iš anksto praneškite apie tai kortele, kuria galės pasidalyti jūsų auditorija, ir išklausykite įrašytas korteles.",
@@ -493,7 +488,6 @@
       "title5": "Skelbti visur vienu metu",
       "title6": "Pasiimkite savo kanalą su savimi"
     },
-    "seoDescription": "Tiesioginė transliacija „Riftn“: patarimai tinkle, kurie pasiekia jūsų piniginę, jūsų turimą auditoriją, skelbimą kitose platformose vienu veiksmu ir 20% visų pakviestųjų.",
     "seoTitle": "Transliacija per „Riftn“: tiesioginė transliacija „TikTok“ ir „Twitch“ kūrėjams",
     "startStreaming": "Pradėti transliaciją",
     "whyTitle": "Kodėl verta transliuoti per „Riftn“"
@@ -1524,7 +1518,6 @@
     "ensLink": "Nuoroda",
     "ensExpires": "Tai baigiasi per 15 minučių. Patikrinkite vardą dar kartą, kad gautumėte naują.",
     "exportPkCopy": "Kopijuoti privačią raktą",
-    "messageFee": "Žinutės mokestis",
     "searchPlaceholder": "Paieškos nustatymai",
     "noSearchResults": "Nėra atitinkančių nustatymų",
     "ensSection": "ENS",
@@ -1536,7 +1529,6 @@
     "deleteAccountData": "Ištrinti paskyrą arba duomenis",
     "deleteAccountDataDesc": "Prašyti jūsų paskyros arba duomenų pašalinimo",
     "doNotDisturb": "Netrukdyti",
-    "doNotDisturbDesc": "Nutildyti visus žinučių pranešimus",
     "tipsOffNote": "Kol tai įjungta, arbatpinigiai ir pervedimai jums išjungti. Išjunkite, kad vėl gautumėte arbatpinigių.",
     "walletUnlockInterval": "Piniginės atrakdinimo raginimas",
     "walletUnlockIntervalDesc": "Kiek laiko jūsų piniginė lieka atrakinta skelbimams, arbatpinigams ir pervedimams, kol iš naujo paprašysime jūsų slaptažodžio. Išlieka atnaujinus; atsijungimas visada ją užrakina.",
@@ -2959,7 +2951,6 @@
     "connectorUrlHelp": "Pridėkite tai kaip pasirinktinę MCP jungtį Claude arba ChatGPT. Ji autentifikuojasi kaip šis agentas, tad elkitės su ja kaip su API raktu.",
     "agentWallet": "Agento piniginė (Base)",
     "walletCopied": "Piniginės adresas nukopijuotas",
-    "agentWalletHelp": "Prieš agentui paskelbiant įrašą, atsiųskite čia šiek tiek ETH Base tinkle — paskelbimas nukaldinamas grandinėje, o agentas pats moka dujas. Komentarams, balsavimui ir sekimui dujų nereikia.",
     "keyHidden": "Paslėpta. Patvirtinkite, kad tai jūs, ir pamatysite šį raktą.",
     "revealKey": "Rodyti raktą",
     "revealSignIn": "Prisijunkite iš naujo, kad pamatytumėte šį raktą",
@@ -3870,13 +3861,11 @@
     "trendingBoosts": "Tendencijų pastiprinimai — jūsų turinys reitinguojamas aukščiau",
     "timelineExposure": "Matomumas laiko juostoje — daugiau matomumo sklaidos kanaluose",
     "increasedLimits": "Didesni limitai ir geresnės funkcijos",
-    "increasedLimitsDesc": "Aukštesni įnašų lygiai atrakina didesnius operacijų limitus, pirmenybinį palaikymą, išskirtines funkcijas ir stipresnę balsavimo galią valdyme.",
     "earlyAccess": "Ankstyva prieiga prie funkcijų",
     "earlyAccessDesc": "Išbandykite naujas platformos funkcijas pirmieji, dar prieš joms pasiekiant visus. Įnešusieji gauna pirmenybę prie beta versijų ir būsimų įrankių.",
     "enhancedExperience": "Pagerinta patirtis",
     "enhancedExperienceDesc": "Mėgaukitės aukščiausios klasės patirtimi su didesniais įkėlimo limitais ir išskirtiniais sąsajos pritaikymais.",
     "airdrops": "Airdropai",
-    "airdropsDesc": "Įnešusieji gali gauti išskirtinius žetonų airdropus ir papildomus atlygių paskirstymus. Kuo daugiau įnešate, tuo daugiau gaunate.",
     "justNow": "ką tik",
     "minutesAgo": "prieš {{count}} min.",
     "hoursAgo": "prieš {{count}} val.",
@@ -4541,7 +4530,6 @@
       "flareCooldown": "Vieną Signal Flare galite siųsti kas 24 valandas"
     },
     "title": "Supergalios",
-    "intro": "Ženklelis duoda daugiau nei tik paveikslėlį šalia tavo vardo. Kas dvi savaites jis suteikia pakėlimų — kiekvienas jų iškelia įrašą į pagrindinio srauto viršuje esančią vietą. Trylika lygių, trylika galių, po vieną atrakinimą kiekvienam laipteliui.",
     "boost": "Pakėlimas",
     "shareOfVoice": "Pakėlimo vieta kaitaliojasi. Kai vienu metu veikia keli pakėlimai, kiekvienam žiūrovui parodomas vienas iš jų pagal ženklelio lygį — aukštesnis lygis rodomas dažniau, o kiekvienas gauna jam skirtą laiką.",
     "needBadge": "\"SuperPowers\" reikia stakingo ženkliuko. Statykite Riftn žetonus, kad juos atrakintumėte.",
@@ -8089,7 +8077,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Premium narystė",
-    "seoDescription": "Be reklamų, leiskite foninį atkūrimą, pasirinktines temas, profilio įžvalgas ir daugiau DI. Extra 4,99 USD/mėn., Šeimos 11,99 USD/mėn., Extra Large 50 USD/mėn. su 100 % žetonų grąžinimu pirmiesiems 50.",
     "connectWalletToSubscribe": "Prijunkite savo piniginę, kad užsiprenumeruotumėte",
     "bestValue": "Geriausia vertė",
     "openApp": "Atidaryti programėlę",
@@ -11781,7 +11768,7 @@
     "intro": "Kiekvienas lygis kainuoja fiksuotą dolerių sumą. Šalia esantis žetonų skaičius rodo, kiek tai kainuoja pagal 0,001 USD referencinę kainą – programėlė prašo šios sumos, pritaikytos pagal gyvą kainą, ir niekada ne daugiau nei tiek, todėl krentanti kaina negali pakelti kartelės ar atimti jau uždirbto lygio."
   },
   "postingAllowance": {
-    "footnote": "Ženklelio lygis yra jūsų laikomi ir „BNB Chain“ bei „Base“ statyti „Riftn“ žetonai – tas pats likutis, iš kurio imamas jūsų ženklelis. Kopėčios kainuoja doleriais, todėl aukščiau pateikti žetonų skaičiai rodo, kiek kainuoja kiekvienas lygis pagal 0,001 USD pardavimo kainą, o reikalavimas mažėja, kai kyla žetonų kaina; jau uždirbtas lygis niekada nėra atimamas dėl kainos. Jums patrono paskolintas ženklelis rodomas jūsų profilyje, bet nepadidina jūsų skelbimo limito – tai priklauso nuo to, ką laikote patys. Limitas atstatomas 00:00 UTC, o čia gigabaitas yra 1024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Šis įrašas rodomas jūsų profilyje ir „Sekamų“ skiltyje, bet neatsiras pagrindiniame puslapyje. Turėkite daugiau „Riftn“ žetonų, kad atrakintumėte aukštesnius ženklelius ir didesnį kasdienį pasiekiamumą pagrindiniame puslapyje.",
@@ -12151,20 +12138,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Jūsų dienos įrašų kvota",
-        "intro": "Įrašai nemokamai kasdien iki kvotos, kuri didėja kartu su jūsų „staking“ ženkleliu. Kiekvienas pradeda su dešimčia teksto įrašų ir vienu gigabaitu vaizdo, vaizdų ir garso per dieną. Viršijus bet kurį iš jų, likusią tos dienos dalį apmokėsite „Riftn“ žetonais – tik už viršytą dalį.",
         "steps": {
-          "1": "Rašykite kaip įprastai. Kvotos ribose niekas neapmokestinama ir nieko iš jūsų nereikalaujama.",
-          "2": "Teksto įrašai ir medija yra atskiri fondai, todėl diena, praleista įkeliant vaizdo įrašus, vis tiek palieka nemokamus visus dešimt teksto įrašų.",
-          "4": "Įrašas skelbiamas lygiai taip pat, kaip ir kvotos ribose – skelbimas niekada nelaukia apmokėjimo.",
-          "5": "Tada patvirtinate vieną pervedimą tik tam įrašui, atliktą „Base“ arba „BNB Chain“, kuriame yra pakankamai „Riftn“ žetonų.",
-          "6": "Abu fondai atstatomi vidurnaktį UTC."
+          
         },
         "tips": {
-          "1": "Viršijimas yra proporcingas: 200 MB viršijus kvotą kainuoja 200 MB, o ne visą gigabaitą.",
-          "2": "Pakartotiniai įrašai, komentarai, reakcijos, arbatpinigiai ir pranešimai nieko nekainuoja ir niekada nenaudoja kvotos.",
-          "3": "Atmesti mokėjimą ir įrašas lieka – suma tiesiog blokuoja jūsų kitą apmokėtą įrašą, kol jis bus apmokėtas. Rytojaus nemokama kvota visada jūsų.",
-          "4": "„Staking“ ženklelis padidina nemokamą kvotą ir sumažina bet ko, kas ją viršija, kainą."
+          
         }
       },
       "reactions-and-safety": {
@@ -13641,7 +13619,6 @@
     "6d4890f47d49": "Kopijuotas @{{value1}}",
     "6d5c9edde482": "Priimta pasiūlymas — @{{value1}} saugoma iki jų mokėjimo",
     "6d8a60ec4ad9": "Tipas patvirtintas į sąrašą, bet nepavyko išsaugoti. Prisijunkite prie mūsų pagalbos su tx: {{value1}}...",
-    "6e0921c6c48a": "Priblokšti vartotojus",
     "6e154f84f8e5": "Ar gerai, jei mes pateiksime jūsų vardą ir atsakymus viršuje pristatymo medžiagose, tweetuose, ir kt.? Be jokių spaudimų, jei ne.",
     "6e49e65081b2": "Tailandas",
     "6e540fa3b850_one": "{{count}} kalba",
@@ -15163,7 +15140,6 @@
     "80d298c9f240": "Turinys",
     "454d03911271": "Gavėjo adresas",
     "9e6d88cbe11c": "0x… arba Solana adresas",
-    "b8cfe281c012": "Priimta išlaidų priimta išankstinėje eisėje manualų DAO arba multisig vykdymui. Šis pasiūlymas niekada nesukelia pinigų judėjimą.",
     "2e9242e6ef08": "Parduoti priimtą pasiūlymą",
     "455d86c3047b": "Susitarę vertė",
     "21f4c696f93f": "dla ",
@@ -15846,7 +15822,6 @@
     "c80b0b85e6aa": "Geriausios decentralizuotos transliacijos programos",
     "f16b04db6570": "Vadovas · Atnaujintas rugsėjo 2026 m.",
     "181e94e04115": "Geriausios decentralizuotos transliacijos programos 2026 m.",
-    "16e0c145ae0e": "Šešios decentralizuotos ir „Web3“ srautinio perdavimo programos, kurias iš tikrųjų galite žiūrėti — palyginti su auditorija, pajamų gavimu ir tuo, kas jums tikrai priklauso. Nėra infrastruktūros protokolų, papildančių sąrašą, ir nieko, kas jau išjungta.",
     "3667f1577d37": "Pirma, tai, kas dažniausiai būna klaidinga",
     "c8b9101006aa": "Ieškokite decentralizuoto srautinio perdavimo ir beveik kiekvienas rezultatas atsiveria su",
     "e5828dae4735": "Teta",
@@ -18770,7 +18745,6 @@
     "reactingTo": "Reaguojama į",
     "count_one": "{{count}} reakcija",
     "count_other": "Reakcijų: {{count}}",
-    "allow": "Leisti reakcijas",
     "policy": {
       "everyone": "Visi",
       "followers": "Sekėjai",

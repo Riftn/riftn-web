@@ -461,15 +461,11 @@
   "streamPage": {
     "eyebrow": "//PRE_STREAMEROV",
     "faq": {
-      "a1": "Áno. Spoločnosť Riftn sa môže bezplatne pripojiť a bezplatne uverejňovať príspevky a razenie streamu cez reťazec je voliteľné. Import kanála sa zaplatí a jeho cena sa zobrazí pred zaplatením.",
       "a2": "Nie. Pokračujte v streamovaní, kde je vaše publikum dnes, a stavajte na službe Riftn spolu s ním. Cross-post od skladateľa Riftn, takže každá platforma, ktorú už používate, ukazuje späť na publikum, ktoré vlastníte.",
       "a3": "Áno. Keď spustíte vysielanie, vyberte OBS a Riftn vám poskytne kľúč trvalého prúdu pre OBS, Streamlabs alebo akýkoľvek kodér RTMP. Môžete tiež vysielať priamo zo svojho telefónu, prehliadača alebo vizitky.",
-      "a4": "Diváci počas streamu dávajú tipy a posielajú darčeky a tí, ktorí sa usadia v reťazci v žetónoch Riftn, sa dostanú priamo do vašej peňaženky. Nahraté súbory môžu byť tiež bezplatné, platené za zobrazenie alebo zabezpečené tokenmi.",
       "a5": "Otvorte partnerskú stránku a získajte svoj odkaz. Každý, kto sa prostredníctvom neho pripojí, je pripísaný vám a vy zarobíte 20% svojej aktivity plus 5% opakujúcich sa z ľudí, ktorých pozvú, zaplatených v tokenoch Riftn.",
-      "q1": "Je streamovanie na Riftn zadarmo?",
       "q2": "Musím prestať streamovať na TikToku alebo Twitchi?",
       "q3": "Môžem streamovať cez OBS?",
-      "q4": "Ako dostanem zaplatené?",
       "q5": "Ako funguje môj pozývací odkaz?"
     },
     "faqTitle": "Často kladené otázky",
@@ -485,7 +481,6 @@
       "value3": "Pod-200ms"
     },
     "reasons": {
-      "body1": "Diváci dávajú divákom tipy a posielajú darčeky, kým ste naživo, s odstupňovanými animáciami darčekov a správami s tipmi, ktoré sa čítajú nahlas v streame. Prepitné sa vyrovná na reťazci v žetónoch Riftn a pristane priamo vo vašej peňaženke, namiesto toho, aby ste boli počas prechádzania orezaní.",
       "body2": "Vaši sledovatelia nie sú riadkom v databáze niekoho iného. Streamy a nahrávky môžu byť vyťažené na reťaze do vašej peňaženky, informačný kanál je chronologický a kód je open source, takže nikto ticho neprepisuje pravidlá.",
       "body3": "Váš pozývací odkaz vám zaplatí 20% aktivity každého, kto sa prostredníctvom neho pripojí, plus 5% opakujúcich sa od ľudí, ktorých pozývajú, zaplatených v tokenoch Riftn.",
       "body4": "Hostite živé zvukové fázy pre otázky, kolaborácie a večierky so sledovaním. Oznámte to vopred pomocou karty, ktorú môže vaše publikum zdieľať, a vypočujte si nahraté nahrávky.",
@@ -498,7 +493,6 @@
       "title5": "Zverejniť všade naraz",
       "title6": "Vezmite si svoj kanál so sebou"
     },
-    "seoDescription": "Choďte naživo na Riftn: tipy na reťazci, ktoré sa vám dostanú do peňaženky, publikum, ktoré vlastníte, zverejníte na svojich ostatných platformách v jednom kroku a 20% od každého, koho pozvete.",
     "seoTitle": "Streamujte na Riftn: živé vysielanie pre tvorcov TikTok a Twitch",
     "startStreaming": "Spustiť streamovanie",
     "whyTitle": "Prečo streamovať cez Riftn"
@@ -1532,7 +1526,6 @@
     "ensLink": "Odkaz",
     "ensExpires": "Platnosť vyprší o 15 minút. Znova skontrolujte názov a získajte nový.",
     "exportPkCopy": "Kopírovanie privátneho kľúča",
-    "messageFee": "Cena správy",
     "searchPlaceholder": "Hľadanie nastavení",
     "noSearchResults": "Žiadne zodpovedajúce nastavenia",
     "ensSection": "ENS",
@@ -1544,7 +1537,6 @@
     "deleteAccountData": "Vymazať účet alebo údaje",
     "deleteAccountDataDesc": "Žiadať odstránenie vášho účtu alebo vášich údajov",
     "doNotDisturb": "Nezabúdaj",
-    "doNotDisturbDesc": "Zamknúť všetky notifikačné správy",
     "tipsOffNote": "Kým je toto zapnuté, prepitné a platby pre vás sú vypnuté. Vypnite to, ak chcete znova dostávať prepitné.",
     "walletUnlockInterval": "Zobrazovať zľaviny",
     "walletUnlockIntervalDesc": "Ako dlho zostane váš peňaženka otvorená na ukladanie, tipovanie a prenosy, kým nás nepožiada na heslo znovu. Pretrváva aj po obnovení; odhlásenie vždy zameriava.",
@@ -2967,7 +2959,6 @@
     "connectorUrlHelp": "Pridaj to ako vlastný MCP konektor v Claude alebo ChatGPT. Autentifikuje sa ako tento agent, takže s ním zaobchádzaj ako s API kľúčom.",
     "agentWallet": "Peňaženka agenta (Base)",
     "walletCopied": "Adresa peňaženky skopírovaná",
-    "agentWalletHelp": "Pošli sem malé množstvo ETH na sieti Base skôr, než agent zverejní príspevok — publikovanie mintuje on-chain a agent si platí vlastný gas. Komentovanie, hlasovanie a sledovanie gas nepotrebujú.",
     "keyHidden": "Skrytý. Potvrďte, že ste to vy, a kľúč sa zobrazí.",
     "revealKey": "Zobraziť kľúč",
     "revealSignIn": "Na zobrazenie kľúča sa znova prihláste",
@@ -3884,13 +3875,11 @@
     "trendingBoosts": "Trending boosty — váš obsah sa umiestni vyššie",
     "timelineExposure": "Expozícia na časovej osi — väčšia viditeľnosť vo feedoch",
     "increasedLimits": "Vyššie limity a lepšie funkcie",
-    "increasedLimitsDesc": "Vyššie úrovne vkladov odomknú vyššie transakčné limity, prioritnú podporu, exkluzívne funkcie a silnejšiu hlasovaciu moc v správe platformy.",
     "earlyAccess": "Skorý prístup k funkciám",
     "earlyAccessDesc": "Vyskúšajte nové funkcie platformy ako prví, ešte pred ich sprístupnením všetkým. Vkladatelia získavajú prednostný prístup k beta verziám a pripravovaným nástrojom.",
     "enhancedExperience": "Vylepšený zážitok",
     "enhancedExperienceDesc": "Užite si prémiový zážitok s vyššími limitmi nahrávania a exkluzívnymi úpravami rozhrania.",
     "airdrops": "Airdropy",
-    "airdropsDesc": "Vkladatelia majú nárok na exkluzívne airdropy tokenov a bonusové odmeny. Čím viac vložíte, tým viac dostanete.",
     "justNow": "práve teraz",
     "minutesAgo": "pred {{count}} min",
     "hoursAgo": "pred {{count}} h",
@@ -4553,7 +4542,6 @@
       "flareCooldown": "Signal Flare môžete poslať raz za 24 hodín"
     },
     "title": "SuperSchopnosti",
-    "intro": "Odznak ti kúpi viac než len grafiku vedľa tvojho mena. Každé dva týždne udeľuje boosty — každý z nich umiestni príspevok na vrchol domovského feedu. Trinásť úrovní, trinásť schopností, po jednom odomknutí na každom stupni.",
     "boost": "Boost",
     "shareOfVoice": "Miesto pre boost sa strieda. Keď beží viac boostov naraz, divákom sa zobrazí jeden vážený podľa úrovne odznaku — vyššia úroveň sa zobrazuje častejšie a každý dostane okno, ktoré mu bolo pridelené.",
     "needBadge": "SuperSchopnosti potrebujú stakingový odznak. Stakujte Riftn tokeny na ich odomknutie.",
@@ -8096,7 +8084,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Prémiové členstvo",
-    "seoDescription": "Choďte bez reklám, odomknite prehrávanie na pozadí, vlastné motívy, informácie o profile a ďalšie umelé inteligencie. Extra 4,99 $ mesačne, Family 11,99 $ mesačne, Extra Large 50 $ mesačne so 100% token cashbackom za prvých 50.",
     "connectWalletToSubscribe": "Pripojte svoju peňaženku a prihláste sa na odber",
     "bestValue": "Najlepšia hodnota",
     "openApp": "Otvoriť aplikáciu →",
@@ -11791,7 +11778,7 @@
     "intro": "Každá úroveň stojí fixnú sumu v dolároch. Počet tokenov vedľa nej predstavuje, koľko to stojí pri referenčnej cene 0,001 USD – aplikácia si vyžiada túto sumu upravenú podľa aktuálnej ceny a nikdy nie viac ako to, takže klesajúca cena nemôže zvýšiť latku ani vziať späť úroveň, ktorú ste už získali."
   },
   "postingAllowance": {
-    "footnote": "Úroveň odznaku je počet vašich tokenov Riftn držaných a stavených na BNB Chain a Base – rovnaký zostatok, z ktorého sa čerpá váš odznak. Rebríček je ocenený v dolároch, takže vyššie uvedené počty tokenov predstavujú, koľko každá úroveň stojí pri predajnej cene 0,001 USD a požiadavka klesá, ako rastie cena tokenu; úroveň, ktorú ste už získali, vám cena nikdy neodoberie. Odznak požičaný od patróna sa zobrazí na vašom profile, ale nezvýši vaše povolenie na publikovanie – to pochádza z toho, čo držíte sami. Povolenia sa resetujú o 00:00 UTC a gigabyte tu je 1 024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "Tento príspevok je zverejnený na vašom profile a v sekcii Sledujem, ale nezobrazí sa na domovskej stránke. Držte viac tokenov Riftn, aby ste odomkli vyššie odznaky a väčší denný dosah na domovskej stránke.",
@@ -12161,20 +12148,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Vaše denné povolené množstvo príspevkov",
-        "intro": "Zverejňovanie je každý deň bezplatné až do výšky povoleného množstva, ktoré sa škáluje podľa vášho odznaku stávkovania. Každý začína s desiatimi textovými príspevkami a jedným gigabajtom videa, obrázkov a zvuku denne. Ak prekročíte jedno z nich, zvyšok toho dňa sa platí v tokenoch Riftn — iba za časť, ktorá presahuje.",
         "steps": {
-          "1": "Zverejňujte ako obvykle. V rámci povoleného množstva sa nič neúčtuje a nič sa od vás nevyžaduje.",
-          "2": "Textové príspevky a médiá sú oddelené, takže deň strávený nahrávaním videa stále ponecháva všetkých desať textových príspevkov bezplatných.",
-          "4": "Príspevok sa zverejní presne tak, ako by sa zverejnil v rámci povoleného množstva — zverejňovanie nikdy nečaká na platbu.",
-          "5": "Potom schválite jeden prevod iba pre daný príspevok, ktorý sa vyrovná na sieti Base alebo BNB Chain, ktorá má dostatok tokenov Riftn.",
-          "6": "Obe množstvá sa resetujú o polnoci UTC."
+          
         },
         "tips": {
-          "1": "Prekročenie je pomerné: 200 MB nad vaše povolené množstvo stojí 200 MB, nie celý gigabajt.",
-          "2": "Opätovné zverejnenia, komentáre, reakcie, tipy a správy nestoja nič a nikdy sa nedotýkajú povoleného množstva.",
-          "3": "Odmietnite platbu a príspevok zostane zverejnený — suma len zablokuje váš ďalší platený príspevok, kým nebude vyrovnaná. Zajtrajšie bezplatné povolené množstvo je vždy vaše.",
-          "4": "Odznak stávkovania zvyšuje bezplatné povolené množstvo a znižuje cenu čohokoľvek nad ním."
+          
         }
       },
       "reactions-and-safety": {
@@ -13647,7 +13625,6 @@
     "6d4890f47d49": "Skopírované @{{value1}}",
     "6d5c9edde482": "Ponuka prijatá — @{{value1}} je pre nich rezervované, kým nezaplatia",
     "6d8a60ec4ad9": "Prepitné potvrdené v reťazci, ale nepodarilo sa ho uložiť. Kontaktujte podporu s tx: {{value1}}...",
-    "6e0921c6c48a": "Zablokovať používateľov",
     "6e154f84f8e5": "Súhlasíte s tým, aby sme zdieľali vaše meno a odpovede vyššie v propagačných materiáloch, tweetoch atď.? Žiadny tlak, ak nie.",
     "6e49e65081b2": "Thajsko",
     "6e540fa3b850_one": "{{count}} jazyk",
@@ -15168,7 +15145,6 @@
     "80d298c9f240": "Aktívum",
     "454d03911271": "Adresa príjemcu",
     "9e6d88cbe11c": "0x… alebo adresa Solana",
-    "b8cfe281c012": "Prijaté výdavky sú v čakacom rade na manuálne vykonanie DAO alebo multisig. Tento návrh nikdy nepresúva finančné prostriedky sám.",
     "2e9242e6ef08": "Zaplatiť prijatú ponuku na kúpu",
     "455d86c3047b": "Dohodnutá hodnota",
     "21f4c696f93f": "pre ",
@@ -15851,7 +15827,6 @@
     "c80b0b85e6aa": "Najlepšie decentralizované aplikácie pre streamovanie",
     "f16b04db6570": "Príručka · Aktualizovaná september 2026",
     "181e94e04115": "Najlepšie decentralizované aplikácie pre streamovanie v roku 2026",
-    "16e0c145ae0e": "Šesť decentralizovaných a Web3 aplikácií pre streamovanie, ktoré môžeš skutočne sledovať — porovnané podľa publiky, monetizácie a toho, čo skutočne vlastníš. Nie infraštruktúra, ktorá dopĺňa zoznam, a nič, čo už sa už uzavrelo.",
     "3667f1577d37": "Po prvé, väčšina zoznamov sa mýli",
     "c8b9101006aa": "Vyhľadajte decentralizované streamovanie a takmer každý výsledok sa otvorí pomocou",
     "e5828dae4735": "Téta",
@@ -18757,7 +18732,6 @@
     "reactingTo": "Reaguje na",
     "count_one": "{{count}} reakcia",
     "count_other": "Reakcie: {{count}}",
-    "allow": "Povoliť reakcie",
     "policy": {
       "everyone": "Všetci",
       "followers": "Sledovatelia",

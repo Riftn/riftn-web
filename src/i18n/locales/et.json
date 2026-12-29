@@ -462,15 +462,11 @@
   "streamPage": {
     "eyebrow": "//_VOOGEDASTUSELE",
     "faq": {
-      "a1": "Jah. Riftniga liitumine ja postitamine on tasuta ning voo vermimine ahelas on vabatahtlik. Kanali importimise eest makstakse ja selle hind kuvatakse enne maksmist.",
       "a2": "Ei. Jätka voogesitust seal, kus sinu vaatajaskond praegu on, ja kasuta kõrvuti Riftni. Ristpostitus Riftni heliloojalt, nii et iga platvorm, mida juba kasutad, osutab sulle kuuluvale publikule.",
       "a3": "Jah. Valige reaalajas OBS ja Riftn annab teile püsiva vooluklahvi OBS-i, Streamlabsi või mis tahes RTMP-kodeerija jaoks. Otseülekande saad teha ka otse telefonist, brauserist või pildistamiskaardilt.",
-      "a4": "Vaatajad annavad jootraha ja saadavad kingitusi voo ajal ning Riftni tokenid jõuavad otse sinu rahakotti. Üleslaadimised võivad olla ka tasuta, tasulised või märgistatud.",
       "a5": "Linkide saamiseks ava sidusettevõtte leht. Igaüks, kes selle kaudu liitub, omistatakse sulle ja sa teenid 20% nende tegevusest pluss 5% korduvalt inimestelt, keda nad kutsuvad, makstakse Riftni žetoonides.",
-      "q1": "Kas Riftnis voogesitamine on tasuta?",
       "q2": "Kas ma pean lõpetama voogesituse TikTokis või Twitchis?",
       "q3": "Kas ma saan OBS-iga voogesitada?",
-      "q4": "Kas saan ka töötasu?",
       "q5": "Kuidas minu kutselink toimib?"
     },
     "faqTitle": "Korduma kippuvad küsimused",
@@ -486,7 +482,6 @@
       "value3": "Alla 200 ms"
     },
     "reasons": {
-      "body1": "Vaatajad annavad reaalajas jootraha ja saadavad kingitusi, kasutades mitmetasandilisi kingitusanimatsioone ja jootraha sõnumeid. Jootraha arveldatakse Riftni žetoonides ja maandutakse otse rahakotti, mitte ei lõigata teel läbi.",
       "body2": "Teie järgijad ei ole teise inimese andmebaasis rida. Voogud ja üleslaadimised võivad olla salvestatud teie kottidesse, voog on kronoloogiline, ja kood on avatud lähtekoodiga, seega keegi ei muuda vaikimisi reegleid.",
       "body3": "Sinu kutselingi eest makstakse sulle 20% kõigi selle kaudu liituvate inimeste tegevusest, pluss 5% inimestelt, keda nad kutsuvad, makstakse Riftni tokenites.",
       "body4": "Korralda reaalajas audiofaase küsimuste esitamiseks, vestluste korraldamiseks ja pidude vaatamiseks. Teatage sellest eelnevalt kaardiga, mida teie vaatajaskond saab jagada, ja kuulake uuesti salvestatud kaarte.",
@@ -499,7 +494,6 @@
       "title5": "Postita kõikjale korraga",
       "title6": "Võta oma kanal endaga kaasa"
     },
-    "seoDescription": "Mine Riftni otseülekandesse: ahelas olevad nõuanded, mis jõuavad sinu rahakotti, sulle kuuluv vaatajaskond, postitamine teistele platvormidele ühe sammuga ja 20% kõigilt, keda kutsud.",
     "seoTitle": "Voogesitus Riftnis: reaalajas voogesitus TikToki ja Twitchi loojatele",
     "startStreaming": "Alusta voogesitust",
     "whyTitle": "Miks streamida Riftn'is?"
@@ -1531,7 +1525,6 @@
     "ensLink": "Lingi",
     "ensExpires": "See, see uus nimi uuesti, et see ei ole aegunud 15 minutiga.",
     "exportPkCopy": "Kopeeri privaatvõti",
-    "messageFee": "Sõnumitasu",
     "searchPlaceholder": "Otsingu seaded",
     "noSearchResults": "Sobivad seaded puuduvad",
     "ensSection": "ESA",
@@ -1543,7 +1536,6 @@
     "deleteAccountData": "Kustuta konto või andmed",
     "deleteAccountDataDesc": "Taotle oma konto või andmete eemaldamist",
     "doNotDisturb": "Mitte segada",
-    "doNotDisturbDesc": "Vaigista kõik sõnumite teavitused",
     "tipsOffNote": "Jootrahad ja saatmised sulle on välja lülitatud, kuni see on sees. Lülita see välja, et taas jootraha saada.",
     "walletUnlockInterval": "Rahakoti avamise viip",
     "walletUnlockIntervalDesc": "Kui kaua jääb Sinu rahakott postitamiseks, jootraha andmiseks ja ülekandmiseks lukustamata, enne kui Sinu parooli uuesti küsime. Jääb värskendatuks; väljalogimine lukustab selle alati.",
@@ -2964,7 +2956,6 @@
     "connectorUrlHelp": "Lisa see Claude'is või ChatGPT-s kohandatud MCP-konnektorina. See autendib selle agendina, seega kohtle seda nagu API-võtit.",
     "agentWallet": "Agendi rahakott (Base)",
     "walletCopied": "Rahakoti aadress kopeeritud",
-    "agentWalletHelp": "Saada siia väike kogus Base'i ETH-d, enne kui agent postitab — avaldamine mintib ahelas ja agent maksab ise gaasi. Kommenteerimine, hääletamine ja jälgimine gaasi ei nõua.",
     "keyHidden": "Peidetud. Kinnita, et see oled sina, et seda võtit näha.",
     "revealKey": "Näita võtit",
     "revealSignIn": "Logi uuesti sisse, et seda võtit näha",
@@ -3876,13 +3867,11 @@
     "trendingBoosts": "Trendivõimendused — sinu sisu asetub kõrgemale",
     "timelineExposure": "Ajajoone nähtavus — suurem nähtavus voogudes",
     "increasedLimits": "Suuremad limiidid ja paremad funktsioonid",
-    "increasedLimitsDesc": "Kõrgemad sissemaksetasemed avavad suuremad tehingulimiidid, eelisjärjekorras toe, eksklusiivsed funktsioonid ja tugevama hääleõiguse valitsemises.",
     "earlyAccess": "Varajane ligipääs funktsioonidele",
     "earlyAccessDesc": "Proovi uusi platvormi funktsioone esimesena, enne kui need kõigini jõuavad. Sissemaksjad saavad eelisjärjekorras ligipääsu beetaversioonidele ja tulevastele tööriistadele.",
     "enhancedExperience": "Täiustatud kogemus",
     "enhancedExperienceDesc": "Naudi premium-kogemust kõrgemate üleslaadimislimiitide ja eksklusiivsete UI kohandustega.",
     "airdrops": "Airdropid",
-    "airdropsDesc": "Sissemaksjatel on õigus eksklusiivsetele tokeni-airdropidele ja boonuspreemiate jagamistele. Mida rohkem sissemaksad, seda rohkem saad.",
     "justNow": "äsja",
     "minutesAgo": "{{count}} min tagasi",
     "hoursAgo": "{{count}} t tagasi",
@@ -4555,7 +4544,6 @@
       "flareCooldown": "Saad saata ühe Signal Flare'i iga 24 tunni järel"
     },
     "title": "SuperVõimed",
-    "intro": "Märk annab enamat kui pilt sinu nime kõrval. Iga kahe nädala tagant annab see võimendusi — igaüks paigutab postituse avavoo ülaossa. Kolmteist taset, kolmteist võimet, üks avanemine astme kohta.",
     "boost": "Võimenda",
     "shareOfVoice": "Võimenduskoht vaheldub. Kui mitu võimendust on samal ajal aktiivsed, näidatakse vaatajatele üht, mis on kaalutud märgitaseme järgi — kõrgem tase kuvatakse sagedamini ja igaüks saab talle antud ajaakna.",
     "needBadge": "SuperVõimed vajavad panustamise märki. Pange Riftn märgid, et need avada.",
@@ -8104,7 +8092,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Premium'i liikmestaatus",
-    "seoDescription": "Eemalda reklaamid, avaa taustamängitamine, kohandatud teemad, profiili ülevaated ja rohkem tehisintellekti. Extra 4,99 $/kuu, Perekond 11,99 $/kuu, Extra Large 50 $/kuu 100% märgitega tagasimaksega esimese 50 jaoks.",
     "connectWalletToSubscribe": "Ühenda oma rahakott, et tellida",
     "bestValue": "Parim väärtus",
     "openApp": "Ava rakendus →",
@@ -11801,7 +11788,7 @@
     "intro": "Iga taseme hind on fikseeritud dollarites. Žetoonide arv selle kõrval näitab, kui palju see maksab 0,001 dollari viitehinnaga – rakendus küsib seda numbrit, mis on kohandatud reaalajas hinnaga, ja mitte kunagi rohkem kui seda, nii et langev hind ei saa lati kõrgemaks tõsta ega tagasi võtta taset, mille olete juba teeninud."
   },
   "postingAllowance": {
-    "footnote": "Märgi tase on teie Riftn žetoonid, mida hoitakse ja panustatakse BNB Chainis ja Base'is – sama saldo, millest teie märki võetakse. Redel on hinnastatud dollarites, nii et ülaltoodud žetoonide arv näitab, kui palju iga tase maksab 0,001 dollari müügihinnaga ja nõue langeb žetooni hinna tõustes; taset, mille olete juba teeninud, ei võeta kunagi hinna tõttu tagasi. Teie patroni poolt teile laenatud märge kuvatakse teie profiilil, kuid see ei suurenda teie postitusluba – see tuleb sellest, mida te ise hoiate. Lubadused lähtestatakse kell 00:00 UTC ja gigabaidi siin on 1024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "See postitus on teie profiilis ja Jälgitavate jaotises otse-eetris, kuid see ei ilmu Kodulehel. Hoidke rohkem Riftn žetoone, et avada kõrgemad märgid ja suurem igapäevane Kodulehe ulatus.",
@@ -12171,20 +12158,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Sinu igapäevane postituse limiit",
-        "intro": "Postitamine on iga päev tasuta kuni limiidini, mis suureneb koos sinu panustamisastmega. Igaüks alustab kümne tekstipostituse ja ühe gigabaidi video, piltide ja heli mahuga päevas. Kui ületad kumbagi, siis ülejäänud osa sellest päevast tasutakse Riftni žetoonidega – ainult ületatud osa eest.",
         "steps": {
-          "1": "Postita nagu tavaliselt. Limiidi sees ei võeta midagi tasu ja sinult ei küsita midagi.",
-          "2": "Tekstipostitused ja meedia on eraldi kogumid, nii et video üleslaadimisele kulutatud päev jätab ikkagi kõik kümme tekstipostitust tasuta.",
-          "4": "Postitus avaldatakse täpselt nii, nagu see oleks limiidi sees – avaldamine ei oota kunagi makset.",
-          "5": "Seejärel kinnitad ühe ülekande ainult selle postituse jaoks, mis arveldatakse kas Base või BNB Chainis, kus on piisavalt Riftni žetoone.",
-          "6": "Mõlemad kogumid lähtestatakse keskööl UTC järgi."
+          
         },
         "tips": {
-          "1": "Ületamine on proportsionaalne: 200 MB sinu limiidist ületamine maksab 200 MB, mitte terve gigabaidi.",
-          "2": "Uuesti postitamised, kommentaarid, reaktsioonid, näpunäited ja sõnumid ei maksa midagi ja ei puuduta kunagi limiiti.",
-          "3": "Keeldu maksmisest ja postitus jääb alles – summa blokeerib lihtsalt sinu järgmise tasulise postituse, kuni see on arveldatud. Homne tasuta limiit on alati sinu oma.",
-          "4": "Panustamisaste tõstab tasuta limiiti ja alandab selle ületava sisu hinda."
+          
         }
       },
       "reactions-and-safety": {
@@ -13665,7 +13643,6 @@
     "6d4890f47d49": "Kopitud @{{value1}}",
     "6d5c9edde482": "Pakkumine võetud vastu — @{{value1}} peab neid hoidma, kuni nad maksavad",
     "6d8a60ec4ad9": "Tipp kinnitatud ketlusel, kuid ei õnnestunud salvestada. Kontakti toeta tx: {{value1}}...",
-    "6e0921c6c48a": "Bane kasutajaid",
     "6e154f84f8e5": "Kas te olete nõus, kui jagame teie nime ja vastuseid üles mainimismaterjalides, tweetides jms? Ei ole probleemi, kui ei ole.",
     "6e49e65081b2": "Tailandi",
     "6e540fa3b850_one": "{{count}} keele",
@@ -15187,7 +15164,6 @@
     "80d298c9f240": "Asjadeks",
     "454d03911271": "Saadja aadress",
     "9e6d88cbe11c": "0x... või Solana aadress",
-    "b8cfe281c012": "Kui võetud kulutus on manuaalne DAO või multisig täitmine, siis see ettepanek ei liigu rahapooli ise.",
     "2e9242e6ef08": "Maksa võetud ostu pakkumine",
     "455d86c3047b": "Nõustunud väärtus",
     "21f4c696f93f": "maks ",
@@ -15871,7 +15847,6 @@
     "c80b0b85e6aa": "Parimad decentraliseeritud streamimise rakendused",
     "f16b04db6570": "Juhtum · Värskendatud september 2026",
     "181e94e04115": "Parimad decentraliseeritud streamimise rakendused 2026",
-    "16e0c145ae0e": "Kuus decentraliseeritud ja Web3 streamimise rakendust, mida saab tegelikult vaadata — võrreldes publiku, monetiseerimise ja see, mida saad õigupoolest omandada. Mitte infrastruktuuri protokolle, mis paksutavad loetelu, ning midagi, mis on juba sulgenud.",
     "3667f1577d37": "Esimene asjaolu, mida enamik loetelusid valesti teevad",
     "c8b9101006aa": "Otsige decentraliseeritud streamimise ja peaaegu iga tulemus avab",
     "e5828dae4735": "Theta",
@@ -18798,7 +18773,6 @@
     "reactingTo": "Reageerib videole",
     "count_one": "{{count}} reaktsioon",
     "count_other": "{{count}} reaktsiooni",
-    "allow": "Luba reaktsioonid",
     "policy": {
       "everyone": "Kõik",
       "followers": "Jälgijad",

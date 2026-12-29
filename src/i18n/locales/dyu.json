@@ -351,15 +351,11 @@
   "streamPage": {
     "eyebrow": "//FOR_STREAMERS",
     "faq": {
-      "a1": "Riftn ye siginiden ye ani a tɛ se ka bila mɔgɔ la. O kama, a ka ɲi ka tɛmɛ fɛɛrɛ dɔw fɛ k'a yira ko a ka di mɔgɔ ye ka tɛmɛ fɛɛrɛ wɛrɛw fɛ.",
       "a2": "Ayi. I ka kɛnɛ kan jirali to i ka lajɛbagaw bɛ yɔrɔ min bi, ka Riftn jɔ a kɛrɛfɛ. Post bila yɔrɔ caman na ka bɔ Riftn sɛbɛnyɔrɔ la walasa platform bɛɛ i bɛ baara kɛ ni minnu ye, olu ka mɔgɔw lasegin i yɛrɛ ka lajɛbagaw ma.",
       "a3": "N'i tagara, i ka OBS sugandi ani Riftn b'i dɛmɛ ka OBS, Streamlabs wala RTMP coder ka baara kɛ tuma bɛɛ. I be se ka to niin na i ka telefɔni, i ka porogaramu wala i ka kariti fɛ.",
-      "a4": "Aw ka kan ka ne kanu, aw ka yɛlɛnyɔrɔw ye filɛli ye. Ni u y'aw minɛ, u b'a fɛ k'aw ye tugu. Uploadw fana be se ka kɛ bilali ye, u be wari di mɔgɔ ma, u be wari di mɔgɔ ma, u be wari di mɔgɔ ma, u be wari di mɔgɔ ma.",
       "a5": "N'i b'a fɛ ka tɛmɛ o kan, i ka tɛmɛ o kan. Mɔgɔ o mɔgɔ be don o baara la, o tigi ka kan ka kɛ i ta ye. I be baara kɛ ni 20% ye ani i be tɛmɛ mɔgɔ minw fɛ ka baara kɛ, i be tɛmɛ olu fɛ ka baara kɛ ni 5% ye.",
-      "q1": "Kɛnɛ kan jirali ye fu ye Riftn kan wa?",
       "q2": "Yala ne ka kan ka ban ka baara kɛ TikTok wala Twitch kan wa?",
       "q3": "Yala n be se ka WLB ta kɛ wa?",
-      "q4": "I be se ka wari sɔrɔ cogo di?",
       "q5": "I be se k'a fɔ n' ye n' ka kaan be baara kɛ cogo di?"
     },
     "faqTitle": "Ɲininkali minnu bɛ kɛ tuma caman",
@@ -374,7 +370,6 @@
       "label3": "diɲɛ bɛɛ latency Riftn yɛrɛ ka CDN kan"
     },
     "reasons": {
-      "body1": "Mɔgɔ minw b'i filɛ, i ka ladili di u ma ani ka nilifɛnw ci u ma i sii bɛɛ la. I ka ladiliw be sɔrɔ Riftn ka tagamasiɲɛw kɔnɔ ani ka dugukolo don i ka wari la sanni i ka tɛmɛ sira kan.",
       "body2": "I ka kalandenw tɛ mɔgɔ wɛrɛ ka datanɔsi kɔnɔ. O la, mɔgɔ si tɛ se k'o sariyaw sɛbɛ kokura.",
       "body3": "I ka weleli link be mɔgɔ minw bɛɛ weele ka na, u ka baara 20 lo sara i ye. U be mɔgɔ minw weele ka na, u ka baara 5 lo sara i ye.",
       "body4": "Ɲiningaliw, lajɛnbaw ani ɲanagwɛw kama, u be to ka to ka lamɛnni kɛ. I ka kan ka sɛbɛ dɔ ci ka kɔn o ɲɛ ni karti dɔ ye min be se ka di i lamɛnbagaw ma ani k'u lamɛn.",
@@ -387,7 +382,6 @@
       "title5": "O kɔ, a ye sɛbɛ dɔ ci yɔrɔ bɛɛ",
       "title6": "I ka kan ka na ni ne ye"
     },
-    "seoDescription": "Riftn ka site web kan: ladili minw be sɔrɔ i ka site web kan, i ka mɔgɔ dɔw ka site web kan, i ka site web wɛrɛw kan, i ka site web wɛrɛw kan, ani i ka mɔgɔ minw bɛɛ weele ka na i ka site web kan, u bɛɛ la 20 lo.",
     "seoTitle": "Riftn kan: TikTok & Twitch Creators ka ɲanamanya",
     "startStreaming": "Ka to ka to ka fili"
   },
@@ -1360,7 +1354,6 @@
     "ensLink": "Jɛnsɛn",
     "ensExpires": "O be kɛ miniti 15 kɔnɔ. I tɔgɔ lajɛ tugun walisa ka dɔ wɛrɛ sɔrɔ.",
     "exportPkCopy": "Gundo kile ladege",
-    "messageFee": "Message fee",
     "searchPlaceholder": "Setinw ɲini",
     "noSearchResults": "Setin bɛnnen si tɛ",
     "ensSection": "ENS",
@@ -1371,7 +1364,6 @@
     "privacyPolicy": "Gundo marali sariya",
     "deleteAccountDataDesc": "I ka kunnafoniw wala i ka kunnafoniw bɛɛ bɔ",
     "doNotDisturb": "Kana dimi mara",
-    "doNotDisturbDesc": "Ka kunnafoniw bɛɛ bɔ",
     "walletUnlockInterval": "Wallet unlock prompt",
     "walletUnlockNever": "I ka kan ka min kɛ, o ye tiɲɛ ye.",
     "walletUnlock15m": "Miniti 15 kɔnɔ",
@@ -2808,7 +2800,6 @@
     "connectorUrlHelp": "Nin fara Claude walima ChatGPT kan i ka MCP jɛnsɛnnan ye. A bɛ i tɔgɔ sɛbɛn nin ejɛn cogo la, o la a minɛ i n'a fɔ API key.",
     "agentWallet": "Ejɛn waribon (Base)",
     "walletCopied": "Waribon ladɛrɛsi kopiyala",
-    "agentWalletHelp": "Ejɛn ka sɛbɛn bilali ɲɛ, Base ETH dɔɔnin ci yan — o bilali bɛ minti sirasira kan wa ejɛn yɛrɛ b'a ka gaz sara. Kuma bilali, kalata ni tugulili tɛ gaz wajibiya.",
     "keyHidden": "A dogoyara. A sɛmɛntiya ko e don, walisa ka nin kile ye.",
     "revealKey": "Kile yira",
     "revealSignIn": "I ka don tuguni walisa ka nin kile ye",
@@ -3698,13 +3689,11 @@
     "trendingBoosts": "Boost taamancogo — i ka kunnafoni bɛ yɛlɛn ka sanfɛ",
     "timelineExposure": "Waatibolo jirali — jira caman lisi kɔnɔ",
     "increasedLimits": "Dan bonyalenw ni Fɛɛrɛ ɲuman caman",
-    "increasedLimitsDesc": "Bilali hakɛ bonyalen bɛ cidenya danw bonya, dɛmɛ fɔlɔ, fɛɛrɛ danfaralen ani kalata fanga barikama dayɛlɛ.",
     "earlyAccess": "Fɛɛrɛw dɔnna joona",
     "earlyAccessDesc": "Ka kɛ fɔlɔ min bɛ platform fɛɛrɛ kuraw kɔrɔbɔ sani u ka se bɛɛ ma. Bilalibagaw bɛ fɔlɔya sɔrɔ beta bɔsira ni minɛn nataw la.",
     "enhancedExperience": "Kɛcogo ɲɛtaa",
     "enhancedExperienceDesc": "Kɛcogo premiyɔmu diyabɔ, ni yɛlɛnni dan bonyalen ni UI danfaralen yɛlɛmaw ye.",
     "airdrops": "Airdrop",
-    "airdropsDesc": "Bilalibagaw bɛ se ka token Airdrop danfaralenw ni sara wɛrɛw sɔrɔ. I bilali ka bon cogo min na, i bɛna sɔrɔ ten cogo la.",
     "justNow": "sisan yɛrɛ",
     "minutesAgo": "a bɛ miniti {{count}} bɔ",
     "hoursAgo": "a bɛ lɛrɛ {{count}} bɔ",
@@ -4373,7 +4362,6 @@
       "flareCooldown": "I bɛ se ka Signal Flare kelen ci lɛrɛ 24 o lɛrɛ 24"
     },
     "title": "SuperPowers",
-    "intro": "Taamasiyɛn bɛ fɛn caman san ka tɛmɛ ja min bɛ i tɔgɔ kɛrɛfɛ kan. Dɔgɔkun fila o dɔgɔkun fila a bɛ boost di — kelen-kelen bɛ sɛbɛn bila so lisi sanfɛ yɔrɔ la. Hakɛ tan ni saba, fanga tan ni saba, kelen bɛ dayɛlɛ dan kelen-kelen na.",
     "boost": "Boost",
     "shareOfVoice": "Boost yɔrɔ bɛ yɛlɛma. Ni boost caman bɛ ka taama, filɛlibagaw bɛ kelen di u ma taamasiyɛn hakɛ fɛ — hakɛ bɔnyalen bɛ jira siɲɛ caman, bɛɛ fana bɛ waati min dilen a ma, o sɔrɔ.",
     "stakeDhb": "O ye tulogwerenw ye.",
@@ -7763,7 +7751,6 @@
     "moreDestinations": "Daminɛyɔrɔ wɛrɛw"
   },
   "premium": {
-    "seoDescription": "Ad yɔrɔ kɛ, background playback yɔrɔ, custom themes, profile insights ani AI kɛ. Extra $4.99/mo, Family $11.99/mo, Extra Large $50/mo token cashback 100% ye 50 tile kɔnɔ.",
     "connectWalletToSubscribe": "I ka kan ka i ka sɛbɛri kɛ walisa ka se ka sɛbɛri kɛ",
     "bestValue": "Fɛɛn min ka fisa",
     "openApp": "O la, an bena a ɲini ka baara →",
@@ -11653,20 +11640,12 @@
         }
       },
       "posting-allowance": {
-        "title": "I ka loon o loon wari hakɛ",
         "steps": {
-          "2": "O kama, n'i ye tile kelen kɛ ka videwo bila, i be se ka sɛbɛ tan bɛɛ bila a la.",
-          "4": "O la, a ka ɲi ka wari caaman sɔrɔ ka sɔrɔ ka wari caaman sɔrɔ.",
-          "5": "O kɔ, i be sɔn ka yɛlɛmani kelen kɛ o baara la dɔrɔn, i be se k'o kɛ basigilan wala BnB ka jɔrɔkɔ dɔ kan min be se ka kɛ Riftn ka tagamasiyɛnw ye.",
-          "6": "O kɔ, u ye dɔ fara u ka baara kan."
+          
         },
         "tips": {
-          "1": "O kɔ, aw ka wari be se ka kɛ MB 200 ye, a tɛ se ka kɛ gigabyte kelen ye.",
-          "2": "Repost, kɔmɛntili, reaction, sariya ani layidu tɛ fɛn fɛɛrɛ, ani u tɛ i ka allowance dɔgɔya.",
-          "3": "I ka wari be dɔgɔya ani i ka baara be to ka to — o wari be i ka baara nata bali fɔɔ a ka dafa. O la, i bena se ka baara kɛ n'i ka denbaya ye.",
-          "4": "O la, a tun be se ka kɛ ko a tun ye fɛɛn min di, a tun b'o di a ma."
-        },
-        "intro": "Post kɛ i b'a fɛ cogo o cogo, don o don, fu. I ka staking badge bɛ sɛbɛn post joli ani videyo, ja ani kumakan hakɛ min bɛ se foroba feed kunba ma don o don, o latigɛ. Min bɛ tɛmɛ o kan, o bɛ bɔ hali bi, a bɛ yira i ka profil kan ani i ka tugubagaw ye dɔrɔn feed kunba nɔ na."
+          
+        }
       },
       "reactions-and-safety": {
         "title": "Mɔgɔkɔrɔbaw ka miiriya, u ka miiriya ani u ka miiriya",
@@ -13036,7 +13015,6 @@
     "6d2138c6f2f6": "Ne ye Laos ye",
     "6d4890f47d49": "Copies @{{value1}}",
     "6d5c9edde482": "Ka sɔn — {{value1}} be to u fɛ fɔɔ u ka wari sara",
-    "6e0921c6c48a": "Mɔgɔ minw ma sɔn ka baara kɛ n'u ye",
     "6e154f84f8e5": "Yala i be se k'i tɔgɔ n'i ka jaabiliw fɔ an ye kunnafoniw, tweetw ani a ɲɔgɔnnaw kɔnɔ wa? Ni mɔgɔ tɛ se ka fanga sɔrɔ, a tɛ se ka fanga sɔrɔ.",
     "6e49e65081b2": "Tayilandi",
     "6e540fa3b850_other": "{{count}} along",
@@ -14453,7 +14431,6 @@
     "80d298c9f240": "Fɛn",
     "454d03911271": "Adresɛ min be sɔrɔ o yɔrɔ la",
     "9e6d88cbe11c": "0x… walima Solana adirɛsi",
-    "b8cfe281c012": "O kama, a ka ɲi ka wari caaman bɔ walisa k'a yira ko a ka ɲi ka wari caaman bɔ. O kama, an ka ɲi k'an seko bɛɛ kɛ ka dɛmɛ don o baara la.",
     "2e9242e6ef08": "- A ka di mɔgɔ ye",
     "455d86c3047b": "Ka sɔn a ma",
     "fbccc2394f7f": "O sara ye",
@@ -15089,7 +15066,6 @@
     "c80b0b85e6aa": "O kama, an ka ɲi ka to ka miiri koɲuman o koo la.",
     "f16b04db6570": "Guide · Updated September 2026",
     "181e94e04115": "San 2026 la, u ye baara kɛ ka tɛmɛ sanga ni wagati bɛɛ kan",
-    "16e0c145ae0e": "I be se ka baara kɛ ni web3 ka porogramu wɔɔrɔ ye minw tɛ dan na. I be se k'u filɛ i ka lamɛnbagaw, i ka wari sɔrɔli ani i yɛrɛ ka nafolo kan. O kama, an ka ɲi k'a ɲini k'a lɔn ko an ka ɲi ka mun lo kɛ walisa k'an ka laɲinitaw dafa.",
     "3667f1577d37": "A fɔlɔ, a ka ca a la, a ka ca a la ko a ka ɲi ka fili",
     "c8b9101006aa": "O kama, a ka ɲi ka tɛmɛ fɛɛrɛ dɔw fɛ k'a yira ko a ka di mɔgɔ ye ka baara kɛ n'a ye.",
     "e5828dae4735": "Theta ka koo",
@@ -16380,7 +16356,6 @@
     "4650f53f370a": "1 ka se 5 ma",
     "64ca35bb5f4f": "O kama, a tun man nɔgɔ ka mɔgɔ si ka jatiminɛ kɛ.",
     "68f6e3b28a32": "o la, an bena to ka miiri o",
-    "00d9b35a823e": "O yɔrɔnin bɛɛ, i ka wari sɔrɔ, i kana a to mɔgɔ si k'i bali ka baara kɛ n'i ye. I ka wari sɔrɔ fɔɔ ka se 99%. I kana a to mɔgɔ si k'i bali ka baara kɛ n'i ka site web ye.",
     "06d287d1588b": "O tɛ foyi ye, o tɛ foyi ye",
     "753adbd945cf": "I bena fɛɛn bɛɛ sɔrɔ",
     "6c6b4f33bb99": "Fɛɛrɛko kɔnɔko kɔrɔ ko i ka dɔnniw, nafolow ani i ka mɔgɔw bɛ i ta ye fo abada. Hali Riftn ka kɔnɛksiɔn bɛ a ka baarakɛlaw ta ye, i yɛrɛ.",
@@ -17956,7 +17931,6 @@
     "reactingTo": "A bɛ ka jaabi",
     "count_one": "jaabi {{count}}",
     "count_other": "jaabi {{count}}",
-    "allow": "Jaabiw yamaruya",
     "pageTitle": "{{title}} jaabiw | Riftn",
     "pageDescription": "Dabɔbagaw lajɛ u bɛ “{{title}}” jaabi min ye {{creator}} ta ye Riftn kan, a talen ani live la.",
     "empty": "Jaabi si tɛ yen fɔlɔ.",
@@ -18205,7 +18179,7 @@
     "title": "Tɔgɔ fɔ walima siri"
   },
   "postingAllowance": {
-    "footnote": "Badiji dakun ye i ka Riftn tokens minɛlenw ye ani minnu stakelen bɛ BNB Chain ni Base kan — i ka badiji bɛ bɔ wari to kelen min na. Dakunw sɔngɔ sigira dolari la, o la token hakɛ minnu bɛ sanfɛ, olu ye dakun kelen kelen sɔngɔ ye feereli sɔngɔ $0.001 la, wajibi bɛ jigin ni token sɔngɔ yɛlɛla; dakun min sɔrɔla i fɛ kaban, sɔngɔ tɛ o ta i la abada. Badiji min dɛmɛbaga dɔ ye juru di i ma, o bɛ jira i ka porofili kan nka a tɛ i ka sɛbɛn hakɛ yɛlɛ — o bɛ bɔ i yɛrɛ ka minɛlenw na. Hakɛw bɛ daminɛ kura la 00:00 UTC, gigabyte kelen ye 1,024 MB ye yan."
+    
   },
   "accountDeactivation": {
     "acknowledge": "Ne y'a faamu ko ne ka profil bɛna dogo ani ne bɛna bɔ yɔrɔ bɛɛ.",

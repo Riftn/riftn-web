@@ -412,15 +412,11 @@
   "streamPage": {
     "eyebrow": "//FOR_STREAMERS",
     "faq": {
-      "a1": "Yes. Riftn free for join, free for post, and mint stream on-chain no go be compulsory. Import channel go be paid, and price go show for you before you pay.",
       "a2": "No. Continue to stream where your audience dey today and build for Riftn join am. Cross-post from di Riftn composer so dat every platform wey you dey use go point back to di audience wey be your own.",
       "a3": "Yes. Pick OBS when you wan go live and Riftn go give you permanent stream key for OBS, Streamlabs or any RTMP encoder. You fit also go live straight from your phone, your browser or capture card.",
-      "a4": "Viewers dey tip and send gifts as you dey stream, and all of dem dey settle on-chain for Riftn tokens straight enter your wallet. Uploads fit also be free, pay-per-view or token-gated.",
       "a5": "Open di affiliate page make you get your link. Anybody wey join through am na your own, and you go collect 20% of wetin dem do plus 5% every time from di people wey dem invite, dem go pay you for Riftn tokens.",
-      "q1": "No go free for stream on Riftn, you go pay naira for dat.",
       "q2": "You no dey need stop stream for TikTok or Twitch. But make sure say you follow di rules wey dem dey apply for each platform.",
       "q3": "You fit go stream with OBS.",
-      "q4": "How I go take collect my money?",
       "q5": "How my invite link dey work?"
     },
     "faqTitle": "Frequently asked questions",
@@ -436,7 +432,6 @@
       "value3": "Sub-200ms"
     },
     "reasons": {
-      "body1": "Watcha see, viewers can send tip and gift you while you dey stream, na different level of gift animation and tip messages dey read out loud on stream. Tips dey settle on-chain in Riftn coins and dey go straight to your wallet instead of dey cut off on the way.",
       "body2": "Your followers no be one line for another person database. Streams and uploads fit dey minted on-chain enter your wallet, di feed dey arrange by time, and di code na open source, so nobody fit quietly change di rules.",
       "body3": "Your invite link pay you 20% of di activity of every person wey join through am, plus 5% recurring from di people dem go invite, pay for Riftn tokens.",
       "body4": "Host live audio Stages for questions, collabs and watch parties. Announce one before time with card wey your audience fit share, and listen back to di ones wey dem don record.",
@@ -449,7 +444,6 @@
       "title5": "Post for everywhere one time",
       "title6": "Carry your channel come"
     },
-    "seoDescription": "Go live for Riftn: on-chain tips wey dey land for your wallet, audience wey be your own, post for your other platforms one time, and 20% from everybody wey you invite.",
     "seoTitle": "Stream for Riftn: Live Streaming for TikTok & Twitch Creators",
     "startStreaming": "Start streaming",
     "whyTitle": "Why you go stream for Riftn"
@@ -1475,7 +1469,6 @@
     "ensLink": "Link",
     "ensExpires": "Dis expire for 15 minutes. Check amain to get fresh name.",
     "exportPkCopy": "Copy di private key",
-    "messageFee": "Message fee",
     "searchPlaceholder": "Search settings",
     "noSearchResults": "No setting match",
     "ensSection": "ENS",
@@ -1487,7 +1480,6 @@
     "deleteAccountData": "Delete account / data",
     "deleteAccountDataDesc": "Waist for you account remove or your data delete.",
     "doNotDisturb": "No disturb",
-    "doNotDisturbDesc": "Mute all di message notifications",
     "tipsOffNote": "Tips and sends to you dey off while dis one dey on. Off am make people fit tip you again.",
     "walletUnlockInterval": "Wallet unlock prompt",
     "walletUnlockIntervalDesc": "How long your wallet stay open for post, tip, and send money before we ask for password again. Still open after refresh; log out always lock it.",
@@ -2888,7 +2880,6 @@
     "connectorUrlHelp": "Add dis as custom MCP connector for Claude or ChatGPT. E dey authenticate as dis agent, so treat am like di API key.",
     "agentWallet": "Agent wallet (Base)",
     "walletCopied": "Wallet address don copy",
-    "agentWalletHelp": "Send small Base ETH come here before di agent post — publishing dey mint on-chain and di agent go pay im own gas. Comment, vote and follow no need gas.",
     "keyHidden": "E dey hide. Confirm say na you to see dis key.",
     "revealKey": "Show key",
     "revealSignIn": "Sign in again to see dis key",
@@ -3794,13 +3785,11 @@
     "trendingBoosts": "Trending boosts — your content go rank higher",
     "timelineExposure": "Timeline exposure — more visibility for feeds",
     "increasedLimits": "Higher Limits & Better Features",
-    "increasedLimitsDesc": "Higher deposit tiers dey unlock more transaction limits, priority support, special features, and stronger governance voting power.",
     "earlyAccess": "Early Access for Features",
     "earlyAccessDesc": "Be di first to try new platform features before dem roll out give everybody. People wey deposit dey get priority access to beta releases and tools wey dey come.",
     "enhancedExperience": "Better Experience",
     "enhancedExperienceDesc": "Enjoy premium experience wit higher upload limit and special UI customizations.",
     "airdrops": "Airdrops",
-    "airdropsDesc": "People wey deposit fit collect special token airdrops and bonus reward wey dem dey share. Di more you deposit, na di more you go receive.",
     "justNow": "just now",
     "minutesAgo": "{{count}} minutes ago",
     "hoursAgo": "{{count}} hours ago",
@@ -4430,7 +4419,6 @@
       "flareCooldown": "You fit send one Signal Flare every 24 hours"
     },
     "title": "SuperPowers",
-    "intro": "Badge dey buy pass di art wey dey beside your name. Every two weeks e dey grant boosts — each one dey put post for di slot for top of di home feed. Thirteen tiers, thirteen powers, one unlock per rung.",
     "boost": "Boost",
     "shareOfVoice": "Di boost slot dey rotate. If plenty boosts dey run, dem go give viewers one wey weighted by badge tier — higher tier go show pass, and everybody go get di time wey dem grant dem.",
     "needBadge": "SuperPowers need staking badge. Stake Riftn tokens to unlock dem.",
@@ -7968,7 +7956,6 @@
   },
   "premium": {
     "seoTitle": "Riftn Extra: Premium Membership",
-    "seoDescription": "Comot ads, unlock background playback, custom themes, profile insights and more AI. Extra $4.99/mo, Family $11.99/mo, Extra Large $50/mo with 100% token cashback for the first 50.",
     "connectWalletToSubscribe": "Connect your wallet before you fit subscribe",
     "bestValue": "Best value",
     "openApp": "Open app →",
@@ -11643,7 +11630,7 @@
     "intro": "Each level cost a fixed dollar amount. The number wey dey write beside it be what dat cost at $0.001 price—app dey ask for dat number but dey adjust it to fit de current price, no go ask for more than dat. So, if price go fall, no go make dem increase de requirement or take back any level you already earn."
   },
   "postingAllowance": {
-    "footnote": "Badge tier na your Riftn tokens wey you hold plus wetin you stake for BNB Chain and Base — the same balance wey dem take draw your badge. The ladder price dey for dollars, so the token figures for up na wetin each tier cost for the $0.001 sale price, and wetin you need go reduce as token price dey rise; tier wey you don already earn, price no go ever collect am back. Badge wey patron borrow you go show for your profile but e no go raise your posting allowance — na wetin you hold by yourself dey give am. Allowances dey reset for 00:00 UTC, and one gigabyte here na 1,024 MB."
+    
   },
   "postComposer": {
     "homeFeedRestrictedDescription": "This post dey live for your profile and for Following, but e no go show for Home feed. Hold more Riftn tokens to unlock higher badges and more daily Home-feed reach.",
@@ -12003,20 +11990,11 @@
         }
       },
       "posting-allowance": {
-        "title": "Na 1000 naira be your daily posting allowance.",
-        "intro": "To post dey free every day up to one allowance wey dey grow with your staking badge. Everybody dey start with ten text posts and one gigabyte of video, images and audio every day. If you pass any of dem, you go pay for di rest of dat day with Riftn tokens — only for di part wey pass.",
         "steps": {
-          "1": "Wen yu dey post as normal, for inside allowance, noting dey charge yu and noting dey ask yu.",
-          "2": "Text post na separate pool, so one day wey you dey upload video, all ten text post go still dey free.",
-          "4": "Post go publish exactly as e dey inside di allowance — publishing no dey wait for payment.",
-          "5": "Den you go approve one transfer for dat post only, and e go settle for whichever one between Base and BNB Chain wey get enough Riftn tokens.",
-          "6": "Both pools dey reset for midnight UTC."
+          
         },
         "tips": {
-          "1": "Oversize na pro-rata: 200 MB pass your allowance dey cost 200 MB, no be whole gigabyte.",
-          "2": "Repost, comment, reaction, tip, message—all dem no cost na no go dey touch allowance.",
-          "3": "Decline payment na, post go still dey up — amount just block your next paid post until e dey settle. Tomorrow free allowance go still dey yours.",
-          "4": "Badgi staking raise free allowance and lower price of anything wey you see am."
+          
         }
       },
       "reactions-and-safety": {
@@ -13454,7 +13432,6 @@
     "6d4890f47d49": "Copied @{{value1}}",
     "6d5c9edde482": "Offer don accept — {{value1}} dey hold for dem until dem pay",
     "6d8a60ec4ad9": "Tip confirm wey dey on-chain but fail save. Call support wey for tx: {{value1}}...",
-    "6e0921c6c48a": "Ban user",
     "6e154f84f8e5": "Wetin you dey say if we go share your name and dem answers wey you dey give for us for promo materials, tweets, etc? No stress if you no go like.",
     "6e49e65081b2": "Thailand",
     "6e540fa3b850_one": "{{count}} lang",
@@ -14957,7 +14934,6 @@
     "80d298c9f240": "Asset",
     "454d03911271": "Adres na gbona",
     "9e6d88cbe11c": "Adres 0x... wey dey Solana",
-    "b8cfe281c012": "Spend wey dem accept go enter line make DAO or multisig run am by hand. Dis proposal no dey move money by itself.",
     "2e9242e6ef08": "Pay accept offer",
     "455d86c3047b": "Agreed value",
     "21f4c696f93f": "for ",
@@ -15633,7 +15609,6 @@
     "c80b0b85e6aa": "Best Decentralized Streaming Apps",
     "f16b04db6570": "Guide · Updated September 2026",
     "181e94e04115": "Best Decentralized Streaming Apps for 2026",
-    "16e0c145ae0e": "Six decentralized and Web3 streaming apps wey you fit really watch — compared on audience, monetization and wetin you really own. No infrastructure protocols wey dem take fill the list, and nothing wey don already close.",
     "3667f1577d37": "First, di tin wey most list dey get wrong",
     "c8b9101006aa": "Search for decentralized streaming and almost every result go start with",
     "e5828dae4735": "Theta",
@@ -17035,7 +17010,6 @@
     "cbc7e1eaa8b3": "20+ min",
     "64ca35bb5f4f": "Media wey censorship no fit stop for di",
     "68f6e3b28a32": "next generation",
-    "00d9b35a823e": "Start to make money sharp sharp, nobody go ever pursue you comot for platform, keep reach 99% of di revenue and create free, no censorship or platform manipulation.",
     "06d287d1588b": "No bias or",
     "64cfc8b92063": "Autoriti sentralizd.",
     "85330dcbaadd": "No algorithm wey favor one side of argument. Everyone dey get equal voice and fair treatment.",
@@ -18467,7 +18441,6 @@
     "reactingTo": "Dey react to",
     "count_one": "{{count}} reaction",
     "count_other": "{{count}} reactions",
-    "allow": "Allow reactions",
     "policy": {
       "everyone": "Everybody",
       "followers": "Follower Dem",
