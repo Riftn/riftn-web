@@ -4516,6 +4516,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} {{count}} nəfərə bildiriş göndərdi",
+    "notified": "{{count}} nəfərə bildiriş getdi",
     "flareNotified_one": "{{label}} {{count}} nəfərə bildiriş göndərdi",
     "errors": {
       "flareFailed": "Bu Signal Flare göndərilə bilmədi",
@@ -5525,7 +5526,6 @@
     "createSeoDescription": "Riftn təqdimat panelində sikkə yaradın.",
     "createTitle": "Sikkə yaradın",
     "stepOf": "Addım {{step}} 3",
-    "close": "Bağla",
     "fieldName": "Ad",
     "namePlaceholder": "məs., Pepe Sikkəsi",
     "tickerHint": "2–8 vaqon, A–Z, 0–9",
@@ -16178,7 +16178,6 @@
     "eb510e32623c": "Badge ilə gücləndiriciləri istifadə edin, və ya yeddi ilə birlikdə yaxınlaşın və daha yüksək paydaşılmış badgenizi açın.",
     "504282c0611d": "Keçən istifadə",
     "54ead07b0a79": " istifadə",
-    "90c3fd22b403": "Bu dövrdə və hələ də aktiv olan hər şey.",
     "a7a3e94141c9": "Bu gücə keçən istifadə yoxdur.",
     "d8d91b2e06df": "NG",
     "f223faa96f22": "Apple",

@@ -4506,6 +4506,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} njoftoi {{count}} persona",
+    "notified": "{{count}} u njoftuan",
     "flareNotified_one": "{{label}} njoftoi {{count}} person",
     "errors": {
       "flareFailed": "Nuk u dërgua dot ai Signal Flare",
@@ -5515,7 +5516,6 @@
     "createSeoDescription": "Krijo një monedhë në platformën Riftn të lansimit.",
     "createTitle": "Krijo një monedhë",
     "stepOf": "Hapet {{step}} i 3",
-    "close": "Mbyll",
     "fieldName": "Emri",
     "namePlaceholder": "p.sh. Pepe Coin",
     "tickerHint": "2–8 shkronja, A–Z, 0–9",
@@ -16164,7 +16164,6 @@
     "eb510e32623c": "Përdorni përforcime të mundësuar nga insignja, ose Bashkohuni me deri në shtatë të tjerë për të shkyçur një insignje më të lartë të ndarë.",
     "504282c0611d": "Përdorimi i kaluar",
     "54ead07b0a79": " përdorimi",
-    "90c3fd22b403": "Ky cikël dhe çdo gjë që është ende aktive.",
     "a7a3e94141c9": "Nuk ka përdorim të kaluar për këtë fuqi ende.",
     "468415f0e112": "Ag",
     "b62c681738d1": "Cu",

@@ -4328,6 +4328,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} ye mɔgɔ {{count}} kibaroya",
+    "notified": "{{count}} kunnafonina",
     "flareNotified_one": "{{label}} ye mɔgɔ {{count}} kibaroya",
     "errors": {
       "flareFailed": "O Signal Flare ma se ka ci",
@@ -5286,7 +5287,6 @@
     "createSeoDescription": "Aw ka wari dɔ dilan Riftn ka baara daminɛyɔrɔ la.",
     "createTitle": "Ka wari yɛlɛma",
     "stepOf": "Sɛbɛn {{step}} 3 kɔnɔ",
-    "close": "O kɔ, a ye dɔ fara a ka",
     "fieldName": "Tɔgɔ",
     "tickerHint": "2–8 chars, A–Z, 0–9",
     "fieldDescription": "Kalanfaw (manfa ye)",
@@ -15338,7 +15338,6 @@
     "eb510e32623c": "Faga badge-powered boosts, walima ka kɛɲɛ ni mɔgɔ wolonfila ye walasa ka badge kɔrɔtɔlen dɔ sɔrɔ.",
     "504282c0611d": "Kɔfɛ baara",
     "54ead07b0a79": " baara",
-    "90c3fd22b403": "Nin cogo ni fɛn o fɛn bɛ baara kɔnɔ sisan.",
     "a7a3e94141c9": "Baara tɛ kɔfɛ nin fanga kɔnɔ sisan.",
     "468415f0e112": "Ag",
     "b62c681738d1": "Cu",

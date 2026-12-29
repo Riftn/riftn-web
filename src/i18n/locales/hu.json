@@ -4519,6 +4519,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} {{count}} embert értesített",
+    "notified": "{{count}} értesítve",
     "flareNotified_one": "{{label}} {{count}} embert értesített",
     "errors": {
       "flareFailed": "Nem sikerült elküldeni ezt a Signal Flare-t",
@@ -5528,7 +5529,6 @@
     "createSeoDescription": "Hozzon létre egy érmét a Riftn indítópultján.",
     "createTitle": "Érme létrehozása",
     "stepOf": "3/{{step}}. lépés",
-    "close": "Bezárás",
     "fieldName": "Név",
     "namePlaceholder": "pl. Pepe Coin",
     "tickerHint": "2–8 karakter, A–Z, 0–9",
@@ -16180,7 +16180,6 @@
     "eb510e32623c": "Használj jelvényes erősítést, vagy csatlakozz akár hét másikhoz, hogy magasabb szintű megosztott jelvényt kaphass.",
     "504282c0611d": "Korábbi használat",
     "54ead07b0a79": " használat",
-    "90c3fd22b403": "Ez a ciklus és bármi, ami még aktív.",
     "a7a3e94141c9": "Ehhez a képességhez még nincs korábbi használat.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

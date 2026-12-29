@@ -923,7 +923,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
       items.push({
         key: 'type',
         group: t('feedFilters.groupType', 'Type'),
-        label: optimisticPostType === 'article' ? t('articles.label', 'Articles') : optimisticPostType === 'feed-audio' ? t('filters.audio', 'Audio') : optimisticPostType === 'feed-simple' ? t('filters.text', 'Text') : (o?.label ?? optimisticPostType),
+        label: optimisticPostType === 'article' ? t('profile.tabs.articles', 'Articles') : optimisticPostType === 'feed-audio' ? t('filters.audio', 'Audio') : optimisticPostType === 'feed-simple' ? t('filters.text', 'Text') : (o?.label ?? optimisticPostType),
         onRemove: () => setSelectedPostType('all'),
       });
     }

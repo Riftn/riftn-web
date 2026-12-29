@@ -14,7 +14,7 @@ import Upload from "@/components/ui/cut-icons/upload";
 import X from "@/components/ui/cut-icons/close";
 
 import { getLaunchpadBase } from '@/lib/launchpad/base-path';
-import { Drawer, DrawerContent } from '@/components/ui/drawer';
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
 import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
 
@@ -122,22 +122,17 @@ export default function LaunchpadCreatePage() {
       <Drawer open onOpenChange={(o) => { if (!o) close(); }}>
         <DrawerContent
           glass
-          hideHandle={false}
           column
           className="max-h-[92dvh]"
         >
-          <div className="flex items-center justify-between px-5 pt-3 pb-2">
-            <div>
-              <div className="text-white text-lg font-bold leading-tight">{t('launchpad.createTitle')}</div>
-              <div className="text-white/60 text-xs mt-0.5">{t('launchpad.stepOf', { step })}</div>
-            </div>
-            <button onClick={close} aria-label={t('launchpad.close')}
-              className="rounded-lg p-1.5 text-white/60 hover:text-white hover:bg-white/5">
-              <X className="h-5 w-5" />
-            </button>
-          </div>
+          <DrawerHeader className="pb-3">
+            <DrawerTitle className="flex items-baseline gap-2 text-white">
+              {t('launchpad.createTitle')}
+              <span className="text-xs font-normal tracking-normal text-white/60">{t('launchpad.stepOf', { step })}</span>
+            </DrawerTitle>
+          </DrawerHeader>
 
-          <div className="px-5 pb-5 space-y-4 overflow-y-auto">
+          <div className="px-4 pb-5 space-y-4 overflow-y-auto">
             {step === 1 && (
               <>
                 <Field label={t('launchpad.fieldName')}>
@@ -166,7 +161,7 @@ export default function LaunchpadCreatePage() {
                       <div className="text-xs text-white/60">{t('launchpad.imageHint')}</div>
                     </div>
                     {imageUrl && (
-                      <button type="button" onClick={(e) => { e.preventDefault(); setImageUrl(''); }}
+                      <button aria-label={t('common.remove')} type="button" onClick={(e) => { e.preventDefault(); setImageUrl(''); }}
                         className="rounded-md p-1 text-white/60 hover:text-white hover:bg-white/10">
                         <X className="h-4 w-4" />
                       </button>
@@ -288,13 +283,13 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   return (
     <div>
       <div className="flex items-center justify-between mb-1">
-        <label className="text-xs text-white/50">{label}</label>
-        {hint && <span className="text-[11px] text-white/55">{hint}</span>}
+        <label className="text-xs text-white/60">{label}</label>
+        {hint && <span className="text-xs text-white/60">{hint}</span>}
       </div>
       {children}
     </div>
   );
 }
 function Row({ k, v }: { k: string; v: string }) {
-  return <div className="flex justify-between"><span className="text-white/50">{k}</span><span className="text-white capitalize">{v}</span></div>;
+  return <div className="flex justify-between"><span className="text-white/60">{k}</span><span className="text-white capitalize">{v}</span></div>;
 }

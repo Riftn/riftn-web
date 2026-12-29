@@ -487,7 +487,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
     const e164Regex = /^\+[1-9]\d{6,14}$/;
     const number = toE164Phone(phone);
     if (!e164Regex.test(number)) {
-      setPhoneError(t('loginModal.invalidPhone', 'Enter your number with country code, e.g. +14155552671'));
+      setPhoneError(t('loginModal.invalidPhone', 'Enter a valid phone number with country code'));
       return;
     }
 
@@ -514,7 +514,7 @@ export function LoginModalBody({ open, step, setStep, layout = 'default', signin
   const submitPhoneCode = async (code: string) => {
     setPhoneError('');
     if (!/^\d{6}$/.test(code)) {
-      setPhoneError(t('loginModal.invalidCode', 'Enter the 6-digit code we texted you'));
+      setPhoneError(t('twoFactor.confirmTitle', 'Enter the 6-digit code'));
       return;
     }
     setActiveProvider('phone');

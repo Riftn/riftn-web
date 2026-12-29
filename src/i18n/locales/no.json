@@ -4505,6 +4505,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} varslet {{count}} personer",
+    "notified": "{{count}} varslet",
     "flareNotified_one": "{{label}} varslet {{count}} person",
     "errors": {
       "flareFailed": "Kunne ikke sende den Signal Flare",
@@ -5514,7 +5515,6 @@
     "createSeoDescription": "Lag en mynt på Riftn-lanseringsplattformen.",
     "createTitle": "Lag en mynt",
     "stepOf": "Trinn {{step}} av 3",
-    "close": "Lukke",
     "fieldName": "navn",
     "namePlaceholder": "f.eks. Pepe Coin",
     "tickerHint": "2–8 tegn, A–Å, 0–9",
@@ -16167,7 +16167,6 @@
     "eb510e32623c": "Bruk badge-drevne forsterkninger, eller samarbeid med så mange som syv andre for å låse opp en høyere delt badge.",
     "504282c0611d": "Tidligere bruk",
     "54ead07b0a79": " Bruk",
-    "90c3fd22b403": "Dette cyklus og alt som fortsatt er aktivt.",
     "a7a3e94141c9": "Ingen tidligere bruk for denne makten ennå.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

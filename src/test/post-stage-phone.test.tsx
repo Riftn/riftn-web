@@ -154,7 +154,7 @@ describe('feed and desktop bars', () => {
     window.innerWidth = 1280;
     render(wrap(<ActionBar postId="1234" tokenId={1234} canShareToMoment {...props} />));
     fireEvent.click(screen.getByRole('button', { name: 'Share' }));
-    await screen.findByText('Copy Link');
+    await screen.findByText('Copy link');
   }
 
   it('opens the Moment editor for an eligible post', async () => {

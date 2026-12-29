@@ -220,8 +220,8 @@ export function ProfileArrangeSheet({ open, onOpenChange, address, hasCustomOrde
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent glass hideHandle={false} data-profile-arrange className="flex max-h-[88dvh] flex-col px-3 text-white pb-[calc(12px_+_env(safe-area-inset-bottom))]">
-          <DrawerHeader className="px-0 pb-2 pt-1">
+        <DrawerContent glass data-profile-arrange className="flex max-h-[88dvh] flex-col px-4 text-white pb-[calc(12px_+_env(safe-area-inset-bottom))]">
+          <DrawerHeader className="px-0 pb-2">
             <DrawerTitle className="text-white">{title}</DrawerTitle>
             <DrawerDescription className="pa-hint">{hint}</DrawerDescription>
           </DrawerHeader>

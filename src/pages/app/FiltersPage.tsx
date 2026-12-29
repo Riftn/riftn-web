@@ -58,7 +58,7 @@ export default function FiltersPage() {
         <PageSection>
           <KitButton onClick={make}>{t('madeFilters.make', { defaultValue: 'Make a filter' })}</KitButton>
           <p className="mt-2 text-[13px] leading-snug opacity-80">
-            {t('madeFilters.listHow', { defaultValue: 'In your Story, tap Effects, then Make a filter.' })}
+            {t('madeFilters.listHow', { defaultValue: 'In your story, tap Effects, then Make a filter.' })}
           </p>
         </PageSection>
         {!bare && <PageSection>

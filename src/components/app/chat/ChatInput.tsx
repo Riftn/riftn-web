@@ -1005,7 +1005,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
             <span className="text-xs font-medium text-white">{replyTo.userName}</span>
             <p className="text-xs text-zinc-400 truncate">{replyTo.content || (replyTo.type === 'gif' ? 'GIF' : _copy("copy.1aa4cb0bcca7", { defaultValue: "Image" }))}</p>
           </div>
-          <button
+          <button aria-label={t('common.cancel')}
             onClick={onCancelReply}
             className="flex-shrink-0 p-0.5 text-zinc-500 hover:text-white transition-colors rounded"
           >
@@ -1132,7 +1132,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
         <div data-attach-preview="audio" className="mb-2 relative flex items-center gap-2 px-3 py-2 bg-zinc-800 rounded-lg max-w-[320px]">
           <SoundBar src={imagePreviewUrl} preload="metadata" className="w-[200px] shrink-0" />
           <span className="min-w-0 text-xs text-zinc-400 truncate" title={imageFile?.name}>{imageFile?.name}</span>
-          <button
+          <button aria-label={t('common.remove')}
             onClick={clearImage}
             className="absolute -top-2 -right-2 w-5 h-5 bg-zinc-800 border border-white/20 rounded-md flex items-center justify-center hover:bg-zinc-700 transition-colors"
           >
@@ -1181,7 +1181,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
           <div className="w-2 h-2 rounded-full bg-white" />
           <span className="text-sm text-white">{_copy("copy.f5763184d69c", { defaultValue: "Voice message ({{value1}})", value1: formatDuration(audioPreview.duration) })}
           </span>
-          <button
+          <button aria-label={t('common.remove')}
             onClick={removeAudioPreview}
             className="ml-2 w-5 h-5 bg-zinc-800 border border-white/20 rounded-md flex items-center justify-center hover:bg-zinc-700 transition-colors"
           >
@@ -1448,7 +1448,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
           {onTipClick && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button
+                <Button aria-label={t('comments.tip')}
                   type="button"
                   variant="ghost"
                   size="icon"

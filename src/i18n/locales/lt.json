@@ -4503,6 +4503,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} pranešė {{count}} žmonėms",
+    "notified": "Pranešta {{count}}",
     "flareNotified_one": "{{label}} pranešė {{count}} žmogui",
     "errors": {
       "flareFailed": "Nepavyko išsiųsti šio Signal Flare",
@@ -5512,7 +5513,6 @@
     "createSeoDescription": "Sukurkite monetą ant „Riftn“ paleidimo platformos.",
     "createTitle": "Sukurti monetą",
     "stepOf": "Žingsnis {{step}} iš 3",
-    "close": "Uždaryti",
     "fieldName": "Pavadinimas",
     "namePlaceholder": "pvz., Pepe Coin",
     "tickerHint": "2–8 simboliai, A–Z, 0–9",
@@ -16157,7 +16157,6 @@
     "eb510e32623c": "Naudokitės ženkleliais valdomomis priemokomis arba bendraukite su net septyniais kitais, kad gautumėte aukštesnį bendrą ženklelį.",
     "504282c0611d": "Ankstesnis naudojimas",
     "54ead07b0a79": " naudojimas",
-    "90c3fd22b403": "Šis ciklas ir viskas, kas vis dar aktyvu.",
     "a7a3e94141c9": "Praeityje ši galia dar nebuvo naudojama.",
     "468415f0e112": "Ag",
     "f223faa96f22": "Apple",

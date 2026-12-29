@@ -4398,6 +4398,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} 已通知 {{count}} 人",
+    "notified": "已通知 {{count}} 人",
     "flareNotified_one": "{{label}} 已通知 {{count}} 人",
     "errors": {
       "flareFailed": "无法发送该 Signal Flare",
@@ -5405,7 +5406,6 @@
     "createSeoDescription": "在Riftn的Launchpad上創建一個幣。",
     "createTitle": "創建幣",
     "stepOf": "第{{step}}步 / 3步",
-    "close": "關閉",
     "fieldName": "名稱",
     "namePlaceholder": "例如：Pepe幣",
     "fieldTicker": "代号",
@@ -15891,7 +15891,6 @@
     "e1110847f32e": "实时数字：riftn.com 的访问者在 Cloudflare 边缘测量，Riftn 的成员数量，以及平台的收入、成本和原始令牌税的去向，所有链上线条都链接到其交易。",
     "f57d7f82c107": "SuperPowers: 你的Riftn徽章花在「達到」上喔",
     "504282c0611d": "以前个用法",
-    "90c3fd22b403": "本轮和仍在进行的任何事务。",
     "a7a3e94141c9": "无过去的使用记录。",
     "f223faa96f22": "Apple",
     "c7bac46904be": "微软",

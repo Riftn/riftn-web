@@ -40,14 +40,14 @@ export default function ApprovePayment({ paymentId, preview }: { paymentId: stri
       ) : (
         <>
           <p className="mt-2 text-sm text-white/70">{payment.status === 'needs_approval'
-            ? t('accountConnect.payAsks', { defaultValue: '{{app}} wants to pay with your Tokens. This is above the daily limit you gave it.', app })
+            ? t('accountConnect.payAsks', { defaultValue: '{{app}} wants to pay with your tokens. This is above the daily limit you gave it.', app })
             : payment.error || t('accountConnect.goBack', { defaultValue: 'Go back to {{app}}. You can close this page.', app })}</p>
           <dl className="mt-4 divide-y divide-white/10 border-y border-white/10 text-sm">
             <div className="py-3"><dt className="text-[13px] text-white/70">{t('accountConnect.payFor', { defaultValue: 'For' })}</dt><dd dir="auto" className="mt-0.5 break-words font-semibold">{payment.what}</dd></div>
             <div className="py-3"><dt className="text-[13px] text-white/70">{t('accountConnect.payTo', { defaultValue: 'To' })}</dt><dd dir="auto" className="mt-0.5 break-words font-semibold">{payment.to}</dd></div>
             <div className="py-3"><dt className="text-[13px] text-white/70">{t('accountConnect.payPrice', { defaultValue: 'Price' })}</dt>
               <dd className="mt-0.5 text-lg font-semibold tabular-nums">
-                {t('accountConnect.payTokens', { defaultValue: '{{tokens}} Tokens', tokens: payment.tokens.toLocaleString(locale) })}
+                {t('accountConnect.payTokens', { defaultValue: '{{tokens}} tokens', tokens: payment.tokens.toLocaleString(locale) })}
                 <span className="ms-2 text-sm font-normal text-white/70">{new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD' }).format(payment.tokens / 1000)}</span>
               </dd>
             </div>

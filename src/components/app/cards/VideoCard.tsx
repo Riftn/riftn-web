@@ -4114,7 +4114,7 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
           <DrawerHeader className="pl-0 pb-2">
             <DrawerTitle className="text-white">{t('postOptions.options')}</DrawerTitle>
           </DrawerHeader>
-          <div className="flex flex-col gap-1">
+          <div data-menu-rows className="flex flex-col gap-1">
             {/* Bookmark / pin / post info. Also on the action bar as icons on
                 desktop — both surfaces read the same state, so the menu is a
                 reliable place to find them at every width. */}

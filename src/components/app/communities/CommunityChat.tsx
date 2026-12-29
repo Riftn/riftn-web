@@ -1650,13 +1650,13 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                               className="flex-1 text-xs text-white bg-white/5 border border-white/10 rounded px-1.5 py-0.5 outline-none"
                               maxLength={CHAT_LIMIT}
                             />
-                            <button
+                            <button aria-label={t('common.save')}
                               onClick={() => { void act.current.commitDraftEdit(msg.id); }}
                               className="p-0.5 text-emerald-400 hover:text-emerald-300"
                             >
                               <Check className="w-3.5 h-3.5" />
                             </button>
-                            <button
+                            <button aria-label={t('common.cancel')}
                               onClick={() => setEditingId(null)}
                               className="p-0.5 text-zinc-500 hover:text-white"
                             >
@@ -1872,7 +1872,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
               textareaRef.current?.focus({ preventScroll: true });
             }}>{roomLabels(i18n.language).quote}</button>
           )}
-          <button onClick={() => setReplyTo.complete(replyTo, null)} className="flex-shrink-0 p-0.5 text-zinc-500 hover:text-white">
+          <button aria-label={t('common.cancel')} onClick={() => setReplyTo.complete(replyTo, null)} className="flex-shrink-0 p-0.5 text-zinc-500 hover:text-white">
             <X className="w-3.5 h-3.5" />
           </button>
         </div>

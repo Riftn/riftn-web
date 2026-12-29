@@ -4526,6 +4526,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} 已通知 {{count}} 人",
+    "notified": "已通知 {{count}} 人",
     "flareNotified_one": "{{label}} 已通知 {{count}} 人",
     "errors": {
       "flareFailed": "無法發送這個 Signal Flare",
@@ -5536,7 +5537,6 @@
     "createSeoDescription": "在 Riftn Launchpad 建立代幣。",
     "createTitle": "建立代幣",
     "stepOf": "第 {{step}} 步，共 3 步",
-    "close": "關閉",
     "fieldName": "名稱",
     "namePlaceholder": "例如 Pepe Coin",
     "fieldTicker": "代號",
@@ -16222,7 +16222,6 @@
     "eb510e32623c": "使用徽章提升，或與多達七個其他人合作以解鎖更高的共享徽章。",
     "504282c0611d": "過去的使用情況",
     "54ead07b0a79": " 用法",
-    "90c3fd22b403": "這個週期和任何仍然有效的東西。",
     "a7a3e94141c9": "此功能尚未過往使用。",
     "d8d91b2e06df": "NG",
     "f223faa96f22": "Apple",

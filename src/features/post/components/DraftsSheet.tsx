@@ -166,7 +166,7 @@ export function DraftsSheet({
                       </div>
 
                       {/* Delete button */}
-                      <button
+                      <button aria-label={t('common.delete')}
                         onClick={(e) => {
                           e.stopPropagation();
                           handleDelete(draft.id);

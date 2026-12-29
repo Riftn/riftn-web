@@ -4494,6 +4494,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} {{count}} runaman willarqan",
+    "notified": "{{count}} willasqa",
     "flareNotified_one": "{{label}} {{count}} runaman willarqan",
     "errors": {
       "flareFailed": "Manam chay Signal Flare-ta kachayta atikurqanchu",
@@ -5500,7 +5501,6 @@
     "createSeoDescription": "Riftn qallariypi huk qullqita ruway.",
     "createTitle": "Huk qullqita paqarichiy",
     "stepOf": "Paso {{step}} de 3",
-    "close": "Wichqay",
     "fieldName": "suti",
     "namePlaceholder": "p.h. Pepe Qullqi",
     "tickerHint": "2–8 qillqakuna, A–Z, 0–9",
@@ -16143,7 +16143,6 @@
     "eb510e32623c": "Insigniawan kallpachasqa kallpachaykunata llamk'achiy, utaq qanchis hukkunawan kuska llamk'ay aswan hatun rakisqa insignia kichaypaq.",
     "504282c0611d": "Ñawpa llamk'apuy",
     "54ead07b0a79": " usage",
-    "90c3fd22b403": "Kay muyuy hinaspa tukuy hinaraq purichkaq.",
     "a7a3e94141c9": "Kay atiyta manaraq llamk'achinkichu.",
     "b62c681738d1": "Cu",
     "b602b7029be6": "Pt",

@@ -120,7 +120,7 @@ export function FilterEditor({
         
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-800 shrink-0">
-          <button
+          <button aria-label={_copy('common.close')}
             onClick={onClose}
             className="p-2 -ml-2 hover:bg-white/10 rounded-full transition-colors"
           >
@@ -208,7 +208,7 @@ export function FilterEditor({
             <div className="flex items-center gap-2">
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button
+                  <button aria-label={_copy('settings.reset')}
                     onClick={(e) => {
                       e.stopPropagation();
                       handleReset();

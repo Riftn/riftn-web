@@ -4517,6 +4517,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} แจ้งเตือน {{count}} คนแล้ว",
+    "notified": "แจ้งแล้ว {{count}} คน",
     "flareNotified_one": "{{label}} แจ้งเตือน {{count}} คนแล้ว",
     "errors": {
       "flareFailed": "ส่ง Signal Flare นี้ไม่สำเร็จ",
@@ -5523,7 +5524,6 @@
     "createSeoDescription": "สร้างเหรียญบน Launchpad ของ Riftn",
     "createTitle": "สร้างเหรียญ",
     "stepOf": "ขั้นตอนที่ {{step}} จาก 3",
-    "close": "ปิด",
     "fieldName": "ชื่อ",
     "namePlaceholder": "เช่น Pepe Coin",
     "tickerHint": "2 -8 ตัวอักษร, A–Z, 0 -9",
@@ -16152,7 +16152,6 @@
     "eb510e32623c": "ใช้การเพิ่มที่มีพลัง, หรือร่วมมือกับคนอื่นๆ ได้สูงสุดเจ็ดคนเพื่อเปิดใช้งาน Badge ที่มีพลังที่สูงขึ้น",
     "504282c0611d": "การใช้งานในอดีต",
     "54ead07b0a79": " การใช้งาน",
-    "90c3fd22b403": "ในรอบนี้และทุกอย่างที่ยังใช้งานอยู่",
     "a7a3e94141c9": "ไม่มีการใช้งานในอดีตสำหรับพลังนี้เลย",
     "d8d91b2e06df": "NG",
     "f223faa96f22": "Apple",

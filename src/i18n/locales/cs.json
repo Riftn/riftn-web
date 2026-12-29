@@ -4540,6 +4540,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} upozornil {{count}} lidí",
+    "notified": "Upozorněno {{count}}",
     "flareNotified_one": "{{label}} upozornil {{count}} osobu",
     "errors": {
       "flareFailed": "Tento Signal Flare se nepodařilo odeslat",
@@ -5551,7 +5552,6 @@
     "createSeoDescription": "Vytvořte minci na Riftn launchpadu.",
     "createTitle": "Vytvořit minci",
     "stepOf": "Krok {{step}} ze 3",
-    "close": "Zavřít",
     "fieldName": "Jméno",
     "namePlaceholder": "např. Pepe Coin",
     "fieldTicker": "Ticker",
@@ -16235,7 +16235,6 @@
     "eb510e32623c": "K odemknutí vyššího sdíleného odznaku využij bonusy s odznakem nebo se spojte až se sedmi dalšími hráči.",
     "504282c0611d": "Minulé použití",
     "54ead07b0a79": " použití",
-    "90c3fd22b403": "Tento cyklus a vše, co je stále aktivní.",
     "a7a3e94141c9": "Zatím žádné minulé využití této síly.",
     "468415f0e112": "Ag",
     "f223faa96f22": "Apple",

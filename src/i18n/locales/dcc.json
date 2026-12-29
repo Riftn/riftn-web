@@ -4405,6 +4405,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} نے {{count}} لوگوں کو مطلع کیا",
+    "notified": "{{count}} کو اطلاع دی گئی",
     "flareNotified_one": "{{label}} نے {{count}} شخص کو مطلع کیا",
     "errors": {
       "flareFailed": "یہ Signal Flare نہیں بھیجا جا سکا",
@@ -5414,7 +5415,6 @@
     "createSeoDescription": "Riftn لانسپڈ پر ایک کوین بنائے۔",
     "createTitle": "کوئن بنائے",
     "stepOf": "3 میں سے {{step}} قدم",
-    "close": "بند",
     "fieldName": "نام",
     "namePlaceholder": "مثال کے لیے: پیپے کوین",
     "tickerHint": "2–8 کارکٹرز، اے–زے، 0–9",
@@ -15749,7 +15749,6 @@
     "1cf3231bf634": "دُکّاں | Riftn",
     "504282c0611d": "پیشین استعمال",
     "54ead07b0a79": " استعمال",
-    "90c3fd22b403": "یہ سائیکل اور ابھی تک اِکٹیو کچھ بھی",
     "a7a3e94141c9": "اس پاور کے لیے اب تک کوئی پیشین استعمال نہیں",
     "b62c681738d1": "Cu",
     "b602b7029be6": "Pt",

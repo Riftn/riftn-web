@@ -4779,6 +4779,7 @@
       "twelve": "12 poteri"
     },
     "flareNotified_other": "{{label}} ha avvisato {{count}} persone",
+    "notified": "{{count}} notificati",
     "flareNotified_one": "{{label}} ha avvisato {{count}} persona",
     "errors": {
       "flareFailed": "Impossibile inviare quel Signal Flare",
@@ -5825,7 +5826,6 @@
     "createSeoDescription": "Crea una moneta sul launchpad di Riftn.",
     "createTitle": "Crea una moneta",
     "stepOf": "Passaggio {{step}} di 3",
-    "close": "Chiudi",
     "fieldName": "Nome",
     "namePlaceholder": "ad es. Pepe Coin",
     "fieldTicker": "Testo scorrevole",
@@ -16743,7 +16743,6 @@
     "eb510e32623c": "Usa i boost potenziati da badge, o unisciti a fino a sette altri per sbloccare un badge condiviso più alto.",
     "504282c0611d": "Utilizzo passato",
     "54ead07b0a79": " utilizzo",
-    "90c3fd22b403": "Questa ciclo e qualsiasi cosa ancora attiva.",
     "a7a3e94141c9": "Nessun utilizzo passato per questo potere ancora.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

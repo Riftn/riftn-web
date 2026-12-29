@@ -4512,6 +4512,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} gwara mmadụ {{count}}",
+    "notified": "{{count}} a gwara",
     "flareNotified_one": "{{label}} gwara mmadụ {{count}}",
     "errors": {
       "flareFailed": "Enweghị ike iziga Signal Flare ahụ",
@@ -5517,7 +5518,6 @@
     "createSeoDescription": "Mepụta mkpụrụ ego na Riftn launchingpad.",
     "createTitle": "Mepụta mkpụrụ ego",
     "stepOf": "Nzọụkwụ {{step}} nke 3",
-    "close": "Mechie",
     "fieldName": "Aha",
     "namePlaceholder": "eg Pepe Mkpụrụ ego",
     "tickerHint": "2–8 chars, A–Z, 0–9",
@@ -16146,7 +16146,6 @@
     "eb510e32623c": "Jiri ihe ọ chọrọ nke badge, ma ọ bụ Sọọ na ndị ọzọ ruo asaa iji mepụta ọnọdụ njikọ dị elu.",
     "504282c0611d": "Ojiji gara aga",
     "54ead07b0a79": " ojiji",
-    "90c3fd22b403": "Ọgbọ a na ihe ọ bụla ka na-arụ ọrụ.",
     "a7a3e94141c9": "Enweghị ojiji gara aga maka ike a.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

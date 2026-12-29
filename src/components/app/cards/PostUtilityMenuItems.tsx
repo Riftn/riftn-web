@@ -134,7 +134,7 @@ export function PostUtilityMenuItems({
           data-share-to-moment
         >
           <MomentAdd className="w-5 h-5" />
-          {t('stories.shareToMoment', 'Share to Story')}
+          {t('stories.shareToMoment', 'Share to story')}
         </button>
       )}
       {afterShareToMoment}

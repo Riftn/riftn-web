@@ -4527,6 +4527,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} أبلغ {{count}} أشخاص",
+    "notified": "{{count}} وصلهم إشعار",
     "flareNotified_one": "{{label}} أبلغ {{count}} شخص",
     "errors": {
       "flareFailed": "تعذر إرسال Signal Flare",
@@ -5536,7 +5537,6 @@
     "createSeoDescription": "إنشاء عملة على منصة Riftn لانس",
     "createTitle": "إنشاء عملة",
     "stepOf": "خطوة {{step}} من 3",
-    "close": "قفل",
     "fieldName": "اسمك",
     "namePlaceholder": "مثل: عملة بيبي",
     "fieldTicker": "الرمز",
@@ -16251,7 +16251,6 @@
     "eb510e32623c": "استخدم زيادات مدعومة بالشعارات، أو انضم إلى ما يصل إلى سبعة أشخاص آخرين لفتح شعار مشترك أعلى.",
     "504282c0611d": "الماضي",
     "54ead07b0a79": " استخدام",
-    "90c3fd22b403": "هذا الدورة وكل ما هو نشط.",
     "a7a3e94141c9": "لا استخدام سابق لهذا القدرة.",
     "d8d91b2e06df": "NG",
     "f223faa96f22": "Apple",

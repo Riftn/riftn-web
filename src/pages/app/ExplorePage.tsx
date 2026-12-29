@@ -1304,7 +1304,7 @@ export default function ExplorePage() {
                                 >
                                   {term}
                                 </button>
-                                <button
+                                <button aria-label={t('common.remove')}
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     removeFromHistory(term);

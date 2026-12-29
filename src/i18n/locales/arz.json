@@ -4526,6 +4526,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} أبلغ {{count}} أشخاص",
+    "notified": "{{count}} وصلهم اشعار",
     "flareNotified_one": "{{label}} أبلغ {{count}} شخص",
     "errors": {
       "flareFailed": "تعذر إرسال Signal Flare",
@@ -5535,7 +5536,6 @@
     "createSeoDescription": "إنشاء عملة على لانسباد Riftn.",
     "createTitle": "إنشاء عملة",
     "stepOf": "خطوة {{step}} من 3",
-    "close": "إغلاق",
     "fieldName": "اسم",
     "namePlaceholder": "مثال: عملة بيبي",
     "fieldTicker": "الرمز",
@@ -16243,7 +16243,6 @@
     "eb510e32623c": "استخدم التعزيزات التي تعمل بالشارات، أو تعاون مع ما يصل إلى سبعة آخرين لفتح شارة مشتركة أعلى.",
     "504282c0611d": "الاستخدام السابق",
     "54ead07b0a79": " استخدام",
-    "90c3fd22b403": "هذه الدورة وأي شيء لا يزال نشطًا.",
     "a7a3e94141c9": "لا يوجد استخدام سابق لهذه الطاقة حتى الآن.",
     "f223faa96f22": "Apple",
     "c7bac46904be": "مايكروسوفت",

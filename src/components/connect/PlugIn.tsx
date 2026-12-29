@@ -99,7 +99,7 @@ export default function PlugIn({ preview }: { preview?: Connection[] }) {
     messages: t('accountConnect.canMessages', { defaultValue: 'Read and send messages' }),
     agents: t('accountConnect.canAgents', { defaultValue: 'Act as your agents' }),
     gpu: t('accountConnect.canGpu', { defaultValue: 'Rent GPUs on your network account' }),
-    pay: t('accountConnect.canSpend', { defaultValue: 'Pay with your Tokens' }),
+    pay: t('accountConnect.canSpend', { defaultValue: 'Pay with your tokens' }),
   };
   const day = (ms: number) => new Date(ms).toLocaleDateString(i18n.language.replace('_', '-'), { month: 'short', day: 'numeric' });
   const { connection } = row, app = CONNECT_APPS.find(item => item.id === row.app);

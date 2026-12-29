@@ -156,7 +156,7 @@ function DmDockPanel({ dm }: { dm: DockedDm }) {
 
   const windowControls = (
     <>
-      <Button
+      <Button aria-label={t('stages.minimize')}
         variant="ghost"
         size="icon"
         onClick={minimize}
@@ -164,7 +164,7 @@ function DmDockPanel({ dm }: { dm: DockedDm }) {
       >
         <Minus className="w-4 h-4" />
       </Button>
-      <Button
+      <Button aria-label={t('common.close')}
         variant="ghost"
         size="icon"
         onClick={close}

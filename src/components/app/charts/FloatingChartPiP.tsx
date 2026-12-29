@@ -185,7 +185,7 @@ export function FloatingChartPiP({ item, index, onClose, onUpdate }: FloatingCha
             </span>
           )}
         </div>
-        <button
+        <button aria-label={_copy('common.close')}
           onClick={() => onClose(item.id)}
           className="text-zinc-500 hover:text-white transition-colors p-0.5 shrink-0"
           onMouseDown={e => e.stopPropagation()}

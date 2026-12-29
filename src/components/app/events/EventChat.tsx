@@ -299,8 +299,8 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                               }}
                               className="flex-1 text-xs text-white bg-white/5 border border-white/10 rounded px-1.5 py-0.5 outline-none" maxLength={500}
                             />
-                            <button onClick={() => { void commitDraftEdit(msg.id); }} className="p-0.5 text-emerald-400 hover:text-emerald-300"><Check className="w-3.5 h-3.5" /></button>
-                            <button onClick={() => setEditingId(null)} className="p-0.5 text-zinc-500 hover:text-white"><X className="w-3.5 h-3.5" /></button>
+                            <button aria-label={t('common.save')} onClick={() => { void commitDraftEdit(msg.id); }} className="p-0.5 text-emerald-400 hover:text-emerald-300"><Check className="w-3.5 h-3.5" /></button>
+                            <button aria-label={t('common.cancel')} onClick={() => setEditingId(null)} className="p-0.5 text-zinc-500 hover:text-white"><X className="w-3.5 h-3.5" /></button>
                           </div>
                         ) : (
                           <TranslatableText text={msg.content} className="text-xs text-zinc-300 break-words" as="p" />
@@ -314,7 +314,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                           {walletAddress && msg.wallet_address.toLowerCase() === walletAddress.toLowerCase() && msg.message_type !== 'gif' && (
                             <Tooltip>
                               <TooltipTrigger asChild>
-                                <button onClick={() => { setEditingId(msg.id); setEditInitial(msg.content); }} className="p-0.5 text-zinc-500 hover:text-white transition-colors rounded">
+                                <button aria-label={t('common.edit')} onClick={() => { setEditingId(msg.id); setEditInitial(msg.content); }} className="p-0.5 text-zinc-500 hover:text-white transition-colors rounded">
                                   <Pencil className="w-3.5 h-3.5" />
                                 </button>
                               </TooltipTrigger>
@@ -333,7 +333,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                           )}
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <button onClick={() => setReplyTo(msg)} className="p-0.5 text-zinc-500 hover:text-white transition-colors rounded">
+                              <button aria-label={t('messages.reply')} onClick={() => setReplyTo(msg)} className="p-0.5 text-zinc-500 hover:text-white transition-colors rounded">
                                 <Reply className="w-3.5 h-3.5" />
                               </button>
                             </TooltipTrigger>
@@ -343,7 +343,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <PopoverTrigger asChild>
-                                  <button className="p-0.5 text-zinc-500 hover:text-white transition-colors rounded">
+                                  <button aria-label={t('messages.react')} className="p-0.5 text-zinc-500 hover:text-white transition-colors rounded">
                                     <SmilePlus className="w-3.5 h-3.5" />
                                   </button>
                                 </PopoverTrigger>
@@ -389,7 +389,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
             <span className="text-[11px] font-medium text-white">{replyTo.display_name || replyTo.username || _copy("copy.b512d97e7cbf", { defaultValue: "User" })}</span>
             <p className="text-[11px] text-zinc-400 truncate">{replyTo.content || _copy("copy.d357175cfe89", { defaultValue: "Media" })}</p>
           </div>
-          <button onClick={() => setReplyTo.complete(replyTo, null)} className="flex-shrink-0 p-0.5 text-zinc-500 hover:text-white">
+          <button aria-label={t('common.cancel')} onClick={() => setReplyTo.complete(replyTo, null)} className="flex-shrink-0 p-0.5 text-zinc-500 hover:text-white">
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -433,7 +433,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                   onRecordingComplete={handleVoiceRecordingComplete}
                   disabled={!isAuthenticated}
                 />
-                <Button variant="ghost" size="icon" onClick={handleSend} disabled={!newMessage.trim() && !gifUrl} className="h-8 w-8 text-zinc-400 hover:text-white hover:bg-zinc-700">
+                <Button aria-label={t('common.send')} variant="ghost" size="icon" onClick={handleSend} disabled={!newMessage.trim() && !gifUrl} className="h-8 w-8 text-zinc-400 hover:text-white hover:bg-zinc-700">
                   <Send className="w-5 h-5" />
                 </Button>
               </div>

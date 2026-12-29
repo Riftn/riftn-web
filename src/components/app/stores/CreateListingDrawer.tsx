@@ -248,7 +248,7 @@ export function CreateListingDrawer({ open, onClose, storeId }: Props) {
               {images.map((url, i) => (
                 <div key={i} className="relative w-16 h-16 rounded-lg overflow-hidden border border-white/10">
                   <img src={url} className="w-full h-full object-cover" alt="" />
-                  <button onClick={() => setImages(prev => prev.filter((_, j) => j !== i))} className="absolute top-0 right-0 bg-black/60 p-0.5 rounded-bl">
+                  <button aria-label={t('common.remove')} onClick={() => setImages(prev => prev.filter((_, j) => j !== i))} className="absolute top-0 right-0 bg-black/60 p-0.5 rounded-bl">
                     <X className="w-3 h-3 text-white" />
                   </button>
                 </div>
@@ -269,7 +269,7 @@ export function CreateListingDrawer({ open, onClose, storeId }: Props) {
               {videos.map((url, i) => (
                 <div key={i} className="relative w-24 h-16 rounded-lg overflow-hidden border border-white/10">
                   <video src={url} className="w-full h-full object-cover" muted />
-                  <button onClick={() => setVideos(prev => prev.filter((_, j) => j !== i))} className="absolute top-0 right-0 bg-black/60 p-0.5 rounded-bl">
+                  <button aria-label={t('common.remove')} onClick={() => setVideos(prev => prev.filter((_, j) => j !== i))} className="absolute top-0 right-0 bg-black/60 p-0.5 rounded-bl">
                     <X className="w-3 h-3 text-white" />
                   </button>
                 </div>

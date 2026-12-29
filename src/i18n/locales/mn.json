@@ -4495,6 +4495,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} {{count}} хүнд мэдэгдлээ",
+    "notified": "{{count}} хүнд мэдэгдсэн",
     "flareNotified_one": "{{label}} {{count}} хүнд мэдэгдлээ",
     "errors": {
       "flareFailed": "Энэ Signal Flare-ийг илгээж чадсангүй",
@@ -5500,7 +5501,6 @@
     "createSeoDescription": "Riftn launchpad дээр зоос үүсгэх.",
     "createTitle": "Зоос үүсгэх",
     "stepOf": "Алхам {{step}} / 3",
-    "close": "Хаах",
     "fieldName": "Нэр",
     "namePlaceholder": "ж .нь: Pepe Coin",
     "tickerHint": "2–8 дуу, A–Z, 0–9",
@@ -16055,7 +16055,6 @@
     "eb510e32623c": "Бэйж-ээр ажилладаг өсөлтийг ашигла, эсвэл долоо хүнтэй хүртэл баг үүсгэн илүү өндөр хуваалцсан бэйжийг нээ.",
     "504282c0611d": "Өмнөх хэрэглээ",
     "54ead07b0a79": " хэрэглээ",
-    "90c3fd22b403": "Энэ мөчлөг болон идэвхтэй байгаа бүх зүйл.",
     "a7a3e94141c9": "Энэ хүчний өмнөх хэрэглээ байхгүй байна.",
     "d8d91b2e06df": "NG",
     "f223faa96f22": "Apple",

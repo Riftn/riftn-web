@@ -4502,6 +4502,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} ን{{count}} ሰባት ሓቢሩ",
+    "notified": "{{count}} ተሓቢሮም",
     "flareNotified_one": "{{label}} ን{{count}} ሰብ ሓቢሩ",
     "errors": {
       "flareFailed": "እቲ Signal Flare ክለኣኽ ኣይከኣለን",
@@ -5502,7 +5503,6 @@
     "createSeoDescription": "ኣብ Riftn launchpad ሳንቲም ፍጠር ።",
     "createTitle": "ሳንቲም ፍጠር",
     "stepOf": "ስጕምቲ {{step}} of 3",
-    "close": "ምዕጻው",
     "fieldName": "ስም",
     "namePlaceholder": "ንኣብነት ፡ Pepe Coin",
     "tickerHint": "2–8 ካርታታት ፣ A–Z ፣ 0–9",
@@ -16094,7 +16094,6 @@
     "eb510e32623c": "ናይ ባጅ ሓይሊ ምትብባዕ ተጠቐም ፡ ወይ ድማ ዝለዓለ ናይ ሓባር ባጅ ንምኽፋት ምስ ሸውዓተ ካልኦት ጉጅለ ተጠቐም ።",
     "504282c0611d": "ዝሓለፈ ኣጠቓቕማ",
     "54ead07b0a79": " ኣጠቓቕማ",
-    "90c3fd22b403": "እዚ ዑደት እዚን ክሳብ ሕጂ ንጡፍ ዘሎን።",
     "a7a3e94141c9": "እዚ ሓይሊ እዚ ክሳብ ሕጂ ኣይተጠቕመን።",
     "468415f0e112": "Ag",
     "b62c681738d1": "Cu",

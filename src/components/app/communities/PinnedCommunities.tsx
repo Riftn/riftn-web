@@ -174,6 +174,7 @@ function PinnedCommunityCard({ community, onClick, isOwnProfile, onManagePins, a
       ) : isOwnProfile && onManagePins && (
         <button
           onClick={(e) => { e.stopPropagation(); onManagePins(); }}
+          aria-label={t('publicChat.pinned')}
           className="absolute top-2 right-2 w-7 h-7 rounded-lg bg-black/60 backdrop-blur-sm border border-white/[0.1] flex items-center justify-center text-zinc-400 hover:text-white hover:bg-white/10 transition-colors"
         >
           <Pin className="w-3.5 h-3.5" />

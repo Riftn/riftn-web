@@ -4506,6 +4506,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} ለ{{count}} ሰዎች አሳውቋል",
+    "notified": "{{count}} ተነግሯቸዋል",
     "flareNotified_one": "{{label}} ለ{{count}} ሰው አሳውቋል",
     "errors": {
       "flareFailed": "ያንን Signal Flare መላክ አልተቻለም",
@@ -5512,7 +5513,6 @@
     "createSeoDescription": "በ Riftn ማስጀመሪያpad ላይ ሳንቲም ይፍጠሩ ።",
     "createTitle": "ሳንቲም ፍጠር",
     "stepOf": "ደረጃ {{step}} የ 3",
-    "close": "ዝጋ",
     "fieldName": "ስም",
     "namePlaceholder": "ለምሳሌ ፔፔ ሳንቲም",
     "tickerHint": "2–8 ሰንጠረዦች, A–Z, 0–9",
@@ -16146,7 +16146,6 @@
     "eb510e32623c": "የባጅ ኃይል ማጎልመሻዎችን ይጠቀሙ ፣ ወይም ከፍ ያለ የተጋራ ባጅ ለመክፈት እስከ ሰባት ሌሎች ጋር ቡድን ይጠቀሙ ።",
     "504282c0611d": "ያለፈ አጠቃቀም",
     "54ead07b0a79": " አጠቃቀም",
-    "90c3fd22b403": "ይህ ዙር እና አሁንም ንቁ የሆነው ሁሉ።",
     "a7a3e94141c9": "እስካሁን ለዚህ ኃይል ያለፈ አጠቃቀም የለም።",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

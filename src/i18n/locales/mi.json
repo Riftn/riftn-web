@@ -4508,6 +4508,7 @@
   },
   "superpowers": {
     "flareNotified_other": "I whakamōhio a {{label}} ki ngā tāngata {{count}}",
+    "notified": "{{count}} kua whakamōhiotia",
     "flareNotified_one": "I whakamōhio a {{label}} ki te tangata {{count}}",
     "errors": {
       "flareFailed": "Kāore i taea te tuku i taua Signal Flare",
@@ -5514,7 +5515,6 @@
     "createSeoDescription": "Hangaia he moni i runga i te Riftn launchpad.",
     "createTitle": "Hangaia he moni",
     "stepOf": "Hipanga {{step}} o 3",
-    "close": "Tata",
     "fieldName": "Ingoa",
     "namePlaceholder": "e. Pepe Coin",
     "tickerHint": "2–8 nga waka, A–Z, 0–9",
@@ -16152,7 +16152,6 @@
     "eb510e32623c": "Whakamahia nga boosts e whakahaerehia ana e te badge, te Rōpū ranei ki te maha o etahi atu e whitu ki te whakatuwhera i te pātene e tohaina ana i runga ake.",
     "504282c0611d": "Whakamahinga o mua",
     "54ead07b0a79": " whakamahinga",
-    "90c3fd22b403": "Tenei huringa me nga mea e harikoa tonu ana.",
     "a7a3e94141c9": "Kaore he whakamahinga o mua mo tenei mana.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

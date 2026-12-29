@@ -4501,6 +4501,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} ti sọ fún ènìyàn {{count}}",
+    "notified": "{{count}} ni a sọ fún",
     "flareNotified_one": "{{label}} ti sọ fún ènìyàn {{count}}",
     "errors": {
       "flareFailed": "A kò lè fi Signal Flare yẹn ránṣẹ́",
@@ -5508,7 +5509,6 @@
     "createSeoDescription": "Ṣẹ̀dá owó kan lórí Riftn launchpad.",
     "createTitle": "Ṣẹ̀dá owó kan",
     "stepOf": "Igbese {{step}} ti 3",
-    "close": "Pa",
     "fieldName": "Orukọ",
     "namePlaceholder": "fun apẹẹrẹ Pepe Coin",
     "tickerHint": "2–8 chars, A–Z, 0–9",
@@ -16152,7 +16152,6 @@
     "eb510e32623c": "Lo àwọn ìgbéga tí àmì-ìdánimọ̀ ń fún ní agbára, tàbí Darapọ̀ mọ́ bíi méje mìíràn láti ṣí àmì-ìdánimọ̀ pínpín tí ó ga jù.",
     "504282c0611d": "Ìlò tẹ́lẹ̀",
     "54ead07b0a79": " usage",
-    "90c3fd22b403": "Ìyípo yìí àti ohunkóhun tí ó ṣì ń ṣiṣẹ́.",
     "a7a3e94141c9": "Kò sí ìlò tí ó ti kọjá fún agbára yìí.",
     "d8d91b2e06df": "NG",
     "f223faa96f22": "Apple",

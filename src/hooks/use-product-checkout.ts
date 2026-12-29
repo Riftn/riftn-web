@@ -154,7 +154,7 @@ export function useProductCheckout(tokenId: string | null) {
           success: true,
           order: paid.orderId ? { id: paid.orderId } : null,
           warning: paid.state === 'pending'
-            ? i18n.t('stores.orderPending', "Your order is being placed. Your tokens are held and come back if it can't go through.")
+            ? i18n.t('stores.orderBeingPlaced', "Your order is being placed. Your tokens are held and come back if it can't go through.")
             : undefined,
         };
       }

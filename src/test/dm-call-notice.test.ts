@@ -46,13 +46,13 @@ describe('localized ended-call previews', () => {
       resources: { en: { translation: { calls: en.calls, copy: en.copy } }, es: { translation: { calls: es.calls, copy: es.copy } } },
     });
     const notice = { content: '📞 Voice call ended · 00:07' };
-    expect(localizeDmCallPreview(notice, i18n.t)).toBe('📞 Llamada de voz · Llamada terminada · 00:07');
-    expect(localizeDmCallPreview({ content: '📞 Voice call' }, i18n.t)).toBe('📞 Llamada de voz');
-    expect(localizeDmCallPreview({ content: '📵 Missed voice call' }, i18n.t)).toBe('📵 Llamada de voz · ' + es.calls.missed);
-    expect(localizeDmCallPreview({ content: '📵 Video call declined' }, i18n.t)).toBe('📵 Videollamada · ' + es.calls.declined);
+    expect(localizeDmCallPreview(notice, i18n.t)).toBe('Llamada de voz · Llamada terminada · 00:07');
+    expect(localizeDmCallPreview({ content: '📞 Voice call' }, i18n.t)).toBe('Llamada de voz');
+    expect(localizeDmCallPreview({ content: '📵 Missed voice call' }, i18n.t)).toBe('Llamada de voz · ' + es.calls.missed);
+    expect(localizeDmCallPreview({ content: '📵 Video call declined' }, i18n.t)).toBe('Videollamada · ' + es.calls.declined);
     expect(localizeDmCallPreview({ content: '📞 See you soon' }, i18n.t)).toBeUndefined();
     await i18n.changeLanguage('en');
-    expect(localizeDmCallPreview(notice, i18n.t)).toBe('📞 Voice call · Call ended · 00:07');
+    expect(localizeDmCallPreview(notice, i18n.t)).toBe('Voice call · Call ended · 00:07');
   });
 
   it('handles legacy notices without a call emoji or duration', async () => {
@@ -60,9 +60,9 @@ describe('localized ended-call previews', () => {
     await i18n.init({ lng: 'es', resources: { es: { translation: { calls: es.calls, copy: es.copy } } } });
     expect(isDmCallNotice('Voice call ended')).toBe(true);
     expect(describeCallNote('Voice call ended')).toEqual({ kind: 'ended', video: false, duration: null });
-    expect(localizeDmCallPreview({ content: 'Voice call ended' }, i18n.t)).toBe('📞 Llamada de voz · Llamada terminada');
+    expect(localizeDmCallPreview({ content: 'Voice call ended' }, i18n.t)).toBe('Llamada de voz · Llamada terminada');
     expect(localizeDmCallPreview({ content: '📞 Video call ended · 1:02:03' }, i18n.t))
-      .toBe('📹 Videollamada · Llamada terminada · 1:02:03');
+      .toBe('Videollamada · Llamada terminada · 1:02:03');
   });
 
   it('leaves ordinary, non-text and unreadable messages to the caller', () => {
@@ -109,16 +109,16 @@ it('localizes unanswered call previews without rewriting the message or translat
   const i18n = createInstance();
   await i18n.init({ lng: 'tr-TR', resources: { tr: { translation: tr }, en: { translation: en } } });
   const notice = Object.freeze({ content: '📵 Missed voice call' });
-  expect(localizeDmCallPreview(notice, i18n.t)).toBe('📵 Sesli arama · Cevapsız arama');
-  expect(localizeDmCallPreview({ content: '📵 Missed video call' }, i18n.t)).toBe('📵 Görüntülü arama · Cevapsız arama');
-  expect(localizeDmCallPreview({ content: '📵 Voice call declined' }, i18n.t)).toBe('📵 Sesli arama · Arama reddedildi');
-  expect(localizeDmCallPreview({ content: '📵 Video call declined' }, i18n.t)).toBe('📵 Görüntülü arama · Arama reddedildi');
-  expect(localizeDmCallPreview({ content: '📞 Voice call ended · 00:07' }, i18n.t)).toBe('📞 Sesli arama · Arama sona erdi · 00:07');
+  expect(localizeDmCallPreview(notice, i18n.t)).toBe('Sesli arama · Cevapsız arama');
+  expect(localizeDmCallPreview({ content: '📵 Missed video call' }, i18n.t)).toBe('Görüntülü arama · Cevapsız arama');
+  expect(localizeDmCallPreview({ content: '📵 Voice call declined' }, i18n.t)).toBe('Sesli arama · Arama reddedildi');
+  expect(localizeDmCallPreview({ content: '📵 Video call declined' }, i18n.t)).toBe('Görüntülü arama · Arama reddedildi');
+  expect(localizeDmCallPreview({ content: '📞 Voice call ended · 00:07' }, i18n.t)).toBe('Sesli arama · Arama sona erdi · 00:07');
   expect(localizeDmCallPreview({ content: '📵 Missed voice call yesterday' }, i18n.t)).toBeUndefined();
   expect(localizeDmCallPreview({ ...notice, undecryptable: true }, i18n.t)).toBeUndefined();
   expect(localizeDmCallPreview({ ...notice, msgType: 'media' }, i18n.t)).toBeUndefined();
   await i18n.changeLanguage('en');
-  expect(localizeDmCallPreview(notice, i18n.t)).toBe('📵 Voice call · Missed call');
+  expect(localizeDmCallPreview(notice, i18n.t)).toBe('Voice call · Missed call');
 });
 
 it('translates both emitted start labels and excludes ordinary text and private previews', () => {
@@ -126,7 +126,7 @@ it('translates both emitted start labels and excludes ordinary text and private 
     expect(shouldShowCallCard({ content, msgType: 'msg' })).toBe(true);
     expect(describeCallNote(content)).toMatchObject({ kind: 'started', video: content.includes('Video') });
     const t = ((_key: string, options: { defaultValue: string }) => options.defaultValue) as never;
-    expect(localizeDmCallPreview({ content }, t)).toBe(content);
+    expect(localizeDmCallPreview({ content }, t)).toBe(content.replace(/^\S+ /u, ''));
   }
   expect(shouldShowCallCard({ content: '📵 Missed voice call yesterday' })).toBe(false);
   const content = '📵 Video call declined';

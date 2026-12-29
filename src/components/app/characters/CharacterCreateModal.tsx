@@ -158,7 +158,7 @@ export function CharacterCreateModal({ open, onOpenChange, editing }: Props) {
                   >
                     <Star className="w-3 h-3" fill={primaryUrl === url ? 'currentColor' : 'none'} />
                   </button>
-                  <button
+                  <button aria-label={_copy('common.remove')}
                     type="button"
                     onClick={() => removeRef(url)}
                     className="absolute top-1 right-1 w-7 h-7 rounded-lg bg-black/80 flex items-center justify-center"

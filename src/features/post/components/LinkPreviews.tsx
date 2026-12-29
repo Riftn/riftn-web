@@ -182,7 +182,7 @@ export function LinkPreviews({ text: liveText, onRemoveCommunityLink, hideAssetC
       {dehubLinks.map((link) => (
         <div className="relative" key={`${link.kind}-${link.path}`}>
           <DehubLinkEmbed link={link} />
-          <button
+          <button aria-label={_copy('common.remove')}
             type="button"
             onClick={(e) => {
               e.stopPropagation();

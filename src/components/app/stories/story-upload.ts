@@ -69,7 +69,7 @@ export function shareMoment(moment: MomentToShare, onDone: () => void) {
       }
       setPending(p => (p && p.key === key ? null : p));
       onDone();
-      toast.success(translateCopy('stories.momentPublished', { defaultValue: 'Your Story is up' }));
+      toast.success(translateCopy('stories.momentPublished', { defaultValue: 'Your story is up' }));
     } catch (err) {
       const e = err as { status?: number; message?: string } | null;
       const message = e?.status === 413 || /413|too large/i.test(String(e?.message))

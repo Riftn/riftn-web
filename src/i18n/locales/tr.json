@@ -7476,6 +7476,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}}, {{count}} kişiye bildirim gönderdi",
+    "notified": "{{count}} kişiye bildirildi",
     "flareNotified_one": "{{label}}, {{count}} kişiye bildirim gönderdi",
     "errors": {"flareFailed": "Bu Signal Flare gönderilemedi", "tooManyRunning": "Aynı anda en fazla {{max}} öne çıkarma çalışıyor veya sırada olabilir", "matureBlocked": "Yetişkin içerikli gönderiler herkese açık akışta öne çıkarılamaz", "ownPostsOnly": "Yalnızca kendi gönderilerini öne çıkarabilirsin", "publicOnly": "Yalnızca herkese açık gönderiler öne çıkarılabilir", "postUnavailable": "Bu gönderi kullanılamıyor", "notAvailable": "Bu süper güç henüz kullanılamıyor", "unlocksAt": "{{power}}, {{tier}} seviyesinde açılır", "needsBadge": "SuperPowers için bir staking rozeti gerekir. Kilidi açmak için token stake et.", "notificationNoSchedule": "Bildirim güçleri anında gönderilir ve zamanlanamaz", "boostsUsedUp": "Bu döngüdeki {{total}} öne çıkarma hakkının hepsini kullandın. Yenileri {{date}} tarihinde.", "flaresUsedUp": "Bu döngüdeki {{total}} Signal Flare hakkının hepsini kullandın. Yenileri {{date}} tarihinde.", "flareAlreadySent": "Bu gönderi için zaten bir flare gönderdin", "flareCooldown": "Her 24 saatte bir Signal Flare gönderebilirsin"},
     "title": "Süper Güçler",
@@ -7818,7 +7819,7 @@
     "tokensSoonHint": "Hiçbir ücret alınmadı. Biraz sonra tekrar dene.",
     "yourBalance": "Bakiyen",
     "needMoreTokens": "{{amount}} token daha gerekiyor",
-    "orderPending": "Siparişin oluşturuluyor. Token'ların ayrıldı; sipariş tamamlanamazsa geri gelir.",
+    "orderBeingPlaced": "Siparişin oluşturuluyor. Token'ların ayrıldı; sipariş tamamlanamazsa geri gelir.",
     "optionsLabel": "Seçenekler (beden, renk…)",
     "optionsHint": "Her seçeneğin kendi fiyatı ve stoğu olabilir. Ana fiyatı kullanmak için fiyatı boş bırak.",
     "optionNamePlaceholder": "ör. M / Kırmızı",
@@ -8702,7 +8703,6 @@
     "createSeoDescription": "Riftn launchpad'inde bir coin oluştur.",
     "createTitle": "Coin oluştur",
     "stepOf": "Adım {{step}} / 3",
-    "close": "Kapat",
     "fieldName": "Ad",
     "namePlaceholder": "örn. Pepe Coin",
     "fieldTicker": "Sembol",
@@ -21044,7 +21044,6 @@
     "eb510e32623c": "Rozet destekli takviyeleri kullan veya daha yüksek bir paylaşılan rozetin kilidini açmak için yedi kişiyle birlikte çalış.",
     "504282c0611d": "Geçmiş kullanım",
     "54ead07b0a79": " kullanım",
-    "90c3fd22b403": "Bu döngü ve hâlâ etkin olan her şey.",
     "a7a3e94141c9": "Bu güç henüz kullanılmadı.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",
@@ -24153,7 +24152,7 @@
   },
   "roomPreview": {
     "you": "Sen",
-    "voice": "🎤 Sesli mesaj"
+    "voice": "Sesli mesaj"
   },
   "coAuthors": {
     "invite": "Ortak yazar davet et",

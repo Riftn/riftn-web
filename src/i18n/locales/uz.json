@@ -4502,6 +4502,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} {{count}} kishiga xabar berdi",
+    "notified": "{{count}} kishi xabardor qilindi",
     "flareNotified_one": "{{label}} {{count}} kishiga xabar berdi",
     "errors": {
       "flareFailed": "Bu Signal Flare yuborilmadi",
@@ -5511,7 +5512,6 @@
     "createSeoDescription": "Riftn ishga tushirish panelida tanga yarating.",
     "createTitle": "Tanga yarating",
     "stepOf": "3 tadan {{step}} qadam",
-    "close": "Yopish",
     "fieldName": "ism",
     "namePlaceholder": "masalan, Pepe Coin",
     "tickerHint": "2–8 ta belgi, A–Z, 0–9",
@@ -16150,7 +16150,6 @@
     "eb510e32623c": "Nishon bilan ishlaydigan kuchaytirgichlardan foydalaning yoki yuqori umumiy nishonni ochish uchun yetti kishigacha jamoa tuzing.",
     "504282c0611d": "Tarixiy foydalanish",
     "54ead07b0a79": " foydalanish",
-    "90c3fd22b403": "Bu sikl va hozirgi davom etayotgan barchasi.",
     "a7a3e94141c9": "Bu kuchning hozirgi davom etayotgan foydalanishlari yo'q.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

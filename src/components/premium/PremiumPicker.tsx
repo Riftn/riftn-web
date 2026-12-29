@@ -93,7 +93,7 @@ export function PremiumPicker({ initial, onDone }: { initial?: PremiumPlanId; on
           ? t('tokenPacks.have', { defaultValue: 'You have {{amount}}', amount: number(balance ?? 0) })
           : t('premiumPlan.left', { defaultValue: 'Left from your {{amount}}', amount: number(balance ?? 0) })}</span>
         <strong>{short
-          ? t('topUp.short', { defaultValue: '{{amount}} Tokens short', amount: number(Math.ceil(cost - (balance ?? 0))) })
+          ? t('topUp.short', { defaultValue: '{{amount}} tokens short', amount: number(Math.ceil(cost - (balance ?? 0))) })
           : <>{number(Math.floor((balance ?? 0) - cost))} <DhbCoin /></>}</strong>
       </div>
       <button type="button" className="token-dial-buy" onClick={confirm}

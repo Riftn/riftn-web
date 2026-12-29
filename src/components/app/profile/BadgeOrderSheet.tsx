@@ -254,8 +254,8 @@ export function BadgeOrderSheet({ open, onOpenChange, address, username, badgeUr
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent glass hideHandle={false} data-badge-order className="flex max-h-[88dvh] flex-col px-3 text-white pb-[calc(12px_+_env(safe-area-inset-bottom))]">
-          <DrawerHeader className="px-1 pb-2 pt-1">
+        <DrawerContent glass data-badge-order className="flex max-h-[88dvh] flex-col px-3 text-white pb-[calc(12px_+_env(safe-area-inset-bottom))]">
+          <DrawerHeader className="px-1 pb-2">
             <DrawerTitle className="text-white">{title}</DrawerTitle>
             <DrawerDescription className="bo-hint">{hint}</DrawerDescription>
           </DrawerHeader>

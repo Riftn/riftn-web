@@ -4274,6 +4274,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} {{count}} كىشىگە ئۇقتۇردى",
+    "notified": "{{count}} كىشىگە ئۇقتۇرۇلدى",
     "flareNotified_one": "{{label}} {{count}} كىشىگە ئۇقتۇردى",
     "errors": {
       "flareFailed": "بۇ Signal Flare نى ئەۋەتكىلى بولمىدى",
@@ -5117,7 +5118,6 @@
     "createSeoDescription": "Riftn قوزغىتىش تاختىسىدا بىر تەڭگە قۇرۇڭ.",
     "createTitle": "تەڭگە ياساش پروگراممىسى",
     "stepOf": "Step {{step}} of 3",
-    "close": "قۇلۇپلاش",
     "fieldName": "ئىسمى",
     "namePlaceholder": "g. Pepe Coin",
     "tickerHint": "2–8 تال، A - Z، 0–9",

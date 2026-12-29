@@ -4488,6 +4488,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} {{count}} adama habar berdi",
+    "notified": "{{count}} habardar edildi",
     "flareNotified_one": "{{label}} {{count}} adama habar berdi",
     "errors": {
       "flareFailed": "Bu Signal Flare iberilmedi",
@@ -5485,7 +5486,6 @@
     "createSeoDescription": "Riftn başlatma panelinde bir kümüş pul ýarat.",
     "createTitle": "Bir kümüş pul gazanmak",
     "stepOf": "Adym {{step}} 3",
-    "close": "Ýap",
     "fieldName": "Ad",
     "namePlaceholder": "meselem, Pepe Coin",
     "tickerHint": "2–8 çaryş, A–Z, 0–9",
@@ -16088,7 +16088,6 @@
     "eb510e32623c": "Nyşan bilen işleýän güýçlendirijileri ulanyň ýa-da has ýokary bilelikdäki nyşany açmak üçin ýedi adam bilen bileleşiň.",
     "504282c0611d": "Öňki ulanylyşy",
     "54ead07b0a79": " ulanyş",
-    "90c3fd22b403": "Bu sikl we heniz işjeň bolan islendik zat.",
     "a7a3e94141c9": "Bu güýç üçin entek öňki ulanyş ýok.",
     "f223faa96f22": "Apple",
     "c7bac46904be": "Microsoft",

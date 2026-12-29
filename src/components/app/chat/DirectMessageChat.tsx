@@ -3849,7 +3849,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
   const headerMenu = (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className={`text-zinc-400 hover:text-white hover:bg-zinc-800 ${dock ? 'h-8 w-8' : ''}`}>
+        <Button aria-label={_copy('postOptions.options')} variant="ghost" size="icon" className={`text-zinc-400 hover:text-white hover:bg-zinc-800 ${dock ? 'h-8 w-8' : ''}`}>
           <MoreVertical className={dock ? 'w-4 h-4' : 'w-5 h-5'} />
         </Button>
       </DropdownMenuTrigger>
@@ -4067,7 +4067,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
 
         <div className="flex items-center gap-1 shrink-0">
           {!dock && (
-            <Button
+            <Button aria-label={_copy('common.search')}
               variant="ghost"
               size="icon"
               className="text-zinc-400 hover:text-white hover:bg-zinc-800"
@@ -4124,7 +4124,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
             className="flex-1 bg-transparent text-base md:text-sm text-white placeholder:text-zinc-500 outline-none"
           />
           {searchQuery && (
-            <button onClick={() => setSearchQuery.complete(searchQuery, '')} className="text-zinc-500 hover:text-white">
+            <button aria-label={_copy('sidebar.clearSearch')} onClick={() => setSearchQuery.complete(searchQuery, '')} className="text-zinc-500 hover:text-white">
               <X className="w-4 h-4" />
             </button>
           )}

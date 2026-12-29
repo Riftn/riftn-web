@@ -204,10 +204,10 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
                   if (e.key === 'Escape') { setNameInput(community.name); setEditingName(false); }
                 }}
               />
-              <button onClick={() => {
+              <button aria-label={t('common.save')} onClick={() => {
                 if (nameInput.trim()) updateMutation.mutate({ id: community.id, name: nameInput.trim() } as any, { onSuccess: () => { setNameInput.complete(nameInput, nameInput); setEditingName(false); } });
               }} className="text-white hover:text-green-400"><Check className="w-4 h-4" /></button>
-              <button onClick={() => { setNameInput(community.name); setEditingName(false); }} className="text-zinc-500 hover:text-white"><X className="w-3.5 h-3.5" /></button>
+              <button aria-label={t('common.cancel')} onClick={() => { setNameInput(community.name); setEditingName(false); }} className="text-zinc-500 hover:text-white"><X className="w-3.5 h-3.5" /></button>
             </div>
           ) : (
             <div className="flex items-center gap-1.5 group/name">
@@ -219,7 +219,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
                 ) : community.name}
               </h1>
               {canEdit && (
-                <button onClick={() => setEditingName(true)} className="opacity-0 group-hover/name:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 text-zinc-500 hover:text-white transition-all">
+                <button aria-label={t('common.edit')} onClick={() => setEditingName(true)} className="opacity-0 group-hover/name:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 text-zinc-500 hover:text-white transition-all">
                   <Pencil className="w-3.5 h-3.5" />
                 </button>
               )}
@@ -262,10 +262,10 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
               placeholder={t('communities.communityDescription')}
               autoFocus
             />
-            <button onClick={() => {
+            <button aria-label={t('common.save')} onClick={() => {
               updateMutation.mutate({ id: community.id, description: descInput.trim() || null } as any, { onSuccess: () => { setDescInput.complete(descInput, descInput); setEditingDesc(false); } });
             }} className="text-white hover:text-green-400 mt-1"><Check className="w-4 h-4" /></button>
-            <button onClick={() => { setDescInput(community.description || ''); setEditingDesc(false); }} className="text-zinc-500 hover:text-white mt-1"><X className="w-3.5 h-3.5" /></button>
+            <button aria-label={t('common.cancel')} onClick={() => { setDescInput(community.description || ''); setEditingDesc(false); }} className="text-zinc-500 hover:text-white mt-1"><X className="w-3.5 h-3.5" /></button>
           </div>
         ) : (community.description || canEdit) ? (
           <div className="mt-2.5 max-w-full group/desc flex items-start gap-1.5">
@@ -275,7 +275,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
               <button type="button" onClick={() => setEditingDesc(true)} className="text-sm text-zinc-400 hover:text-white">{t('communities.addDescription')}</button>
             )}
             {canEdit && (
-              <button onClick={() => setEditingDesc(true)} className="opacity-0 group-hover/desc:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 text-zinc-500 hover:text-white transition-all flex-shrink-0 mt-0.5">
+              <button aria-label={t('common.edit')} onClick={() => setEditingDesc(true)} className="opacity-0 group-hover/desc:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 text-zinc-500 hover:text-white transition-all flex-shrink-0 mt-0.5">
                 <Pencil className="w-3 h-3" />
               </button>
             )}
@@ -297,7 +297,7 @@ export function CommunityHeader({ community, canEdit, onOpenAbout }: CommunityHe
                 <TrendingUp className="w-3 h-3" />
                 {t('communities.ticker')}: <span className="text-white font-medium">${community.ticker_symbol}</span>
               </span>
-              <button
+              <button aria-label={t('common.remove')}
                 onClick={() => updateMutation.mutate({
                   id: community.id,
                   ticker_symbol: null,

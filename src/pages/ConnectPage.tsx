@@ -59,8 +59,8 @@ export default function ConnectPage() {
     t('connectGuide.try2', { defaultValue: 'Write a post about my week. Show me two versions and publish the one I pick.' }),
     t('connectGuide.try3', { defaultValue: 'How did my posts do this month, and what should I post next?' }),
     t('connectGuide.try5', { defaultValue: 'Find an event this weekend and save me a place.' }),
-    t('connectGuide.try4', { defaultValue: 'Tip @friend 500 Tokens for their last video.' }),
-    t('connectGuide.try6', { defaultValue: 'Turn my best post into an ad for up to 15K Tokens.' }),
+    t('connectGuide.try4', { defaultValue: 'Tip @friend 500 tokens for their last video.' }),
+    t('connectGuide.try6', { defaultValue: 'Turn my best post into an ad for up to 15K tokens.' }),
   ];
 
   return (

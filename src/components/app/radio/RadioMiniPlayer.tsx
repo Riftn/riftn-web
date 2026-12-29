@@ -221,7 +221,7 @@ export function RadioMiniPlayer() {
           </button>
           
           {/* Expand Button */}
-          <button
+          <button aria-label={_copy('common.expand')}
             onClick={() => { if (!isDragging.current) setIsMinimized(false); }}
             className="absolute -top-2 -right-2 w-6 h-6 rounded-lg bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/10 flex items-center justify-center shadow-lg"
           >
@@ -329,7 +329,7 @@ export function RadioMiniPlayer() {
               {/* Fullscreen Visualizer Button */}
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button
+                  <button aria-label={_copy('common.expand')}
                     onClick={() => setShowVisualizer(true)}
                     className="w-8 h-8 rounded-xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/10 flex items-center justify-center hover:bg-white/10 transition-colors"
                   >
@@ -342,7 +342,7 @@ export function RadioMiniPlayer() {
               {/* Minimize Button */}
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <button
+                  <button aria-label={_copy('stages.minimize')}
                     onClick={() => setIsMinimized(true)}
                     className="w-8 h-8 rounded-xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/10 flex items-center justify-center hover:bg-white/10 transition-colors"
                   >
@@ -353,7 +353,7 @@ export function RadioMiniPlayer() {
               </Tooltip>
               
               {/* Close Button */}
-              <button
+              <button aria-label={_copy('common.close')}
                 onClick={stop}
                 className="w-8 h-8 rounded-xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] border border-white/10 flex items-center justify-center hover:bg-white/10 transition-colors"
               >

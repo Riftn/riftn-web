@@ -4394,6 +4394,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} don tell {{count}} people",
+    "notified": "{{count}} don get notification",
     "flareNotified_one": "{{label}} don tell {{count}} person",
     "errors": {
       "flareFailed": "E no fit send that Signal Flare",
@@ -5402,7 +5403,6 @@
     "createSeoDescription": "Make coin for Riftn launchpad.",
     "createTitle": "Create a coin",
     "stepOf": "Step {{step}} of 3",
-    "close": "Close",
     "fieldName": "Name",
     "namePlaceholder": "e.g. Pepe Coin",
     "tickerHint": "2–8 chars, A–Z, 0–9",
@@ -15949,7 +15949,6 @@
     "eb510e32623c": "Use boosts wey badge dey power, or Team up with reach seven oda people to unlock higher badge wey una go share.",
     "504282c0611d": "Wetin you don use",
     "54ead07b0a79": " usage",
-    "90c3fd22b403": "Dis cycle and anytin wey still dey active.",
     "a7a3e94141c9": "You never use dis power before.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

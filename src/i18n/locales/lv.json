@@ -4498,6 +4498,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} paziņoja {{count}} personām",
+    "notified": "Paziņots {{count}}",
     "flareNotified_one": "{{label}} paziņoja {{count}} personai",
     "errors": {
       "flareFailed": "Neizdevās nosūtīt šo Signal Flare",
@@ -5507,7 +5508,6 @@
     "createSeoDescription": "Izveidojiet monētu uz Riftn starta laukuma.",
     "createTitle": "Izveidot monētu",
     "stepOf": "Solis {{step}} no 3",
-    "close": "Aizvērt",
     "fieldName": "Nosaukums",
     "namePlaceholder": "piem., Pepe Coin",
     "tickerHint": "2–8 rakstzīmes, A–Z, 0–9",
@@ -16152,7 +16152,6 @@
     "eb510e32623c": "Izmantojiet ar žetoniem nodrošinātus paaugstinājumus vai sadarbojieties ar septiņiem citiem, lai iegūtu augstāku kopīgotu žetonu.",
     "504282c0611d": "Iepriekšējais lietojums",
     "54ead07b0a79": " Lietošana",
-    "90c3fd22b403": "Šis cikls un viss, kas joprojām ir aktīvs.",
     "a7a3e94141c9": "Pagaidām nav lietota šī jauda.",
     "d8d91b2e06df": "NG",
     "f223faa96f22": "Apple",

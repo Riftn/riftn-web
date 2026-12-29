@@ -4499,6 +4499,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} {{count}} ماڻهن کي اطلاع ڏنو",
+    "notified": "{{count}} کي اطلاع ڏني وئي",
     "flareNotified_one": "{{label}} {{count}} ماڻهوءَ کي اطلاع ڏنو",
     "errors": {
       "flareFailed": "اهو Signal Flare موڪلي نه سگهيو",
@@ -5505,7 +5506,6 @@
     "createSeoDescription": "Riftn لانچ پيڊ تي سڪا ٺاهيو.",
     "createTitle": "سڪا ٺاهيو",
     "stepOf": "3 جو مرحلو {{step}}",
-    "close": "بند ڪريو",
     "fieldName": "نالو",
     "namePlaceholder": "e. g. Pepe سڪو",
     "tickerHint": "2–8 چارس، اي- زيڊ، 0–9",
@@ -16119,7 +16119,6 @@
     "eb510e32623c": "بيج-طاقت بوسٽس استعمال ڪريو، يا سات ٻين سان گڏ ٽيم بنائو ته جيئن اعليٰ شيئر ڪيل بيج کي کوليو۔",
     "504282c0611d": "اڳوڻو استعمال",
     "54ead07b0a79": " استعمال",
-    "90c3fd22b403": "هي چڪر ۽ جيڪو اڃا فعال آهي.",
     "a7a3e94141c9": "هن طاقت جو اڃا ڪو به استعمال ناهي.",
     "d8d91b2e06df": "NG",
     "f223faa96f22": "Apple",

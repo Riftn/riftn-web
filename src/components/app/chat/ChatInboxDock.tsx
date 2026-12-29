@@ -103,10 +103,10 @@ function ChatInboxPanel() {
 
   const controls = (
     <>
-      <Button variant="ghost" size="icon" onClick={minimize} className="h-8 w-8 shrink-0 text-[color-mix(in_srgb,currentColor_60%,transparent)] hover:bg-[color-mix(in_srgb,currentColor_10%,transparent)]">
+      <Button aria-label={t('stages.minimize')} variant="ghost" size="icon" onClick={minimize} className="h-8 w-8 shrink-0 text-[color-mix(in_srgb,currentColor_60%,transparent)] hover:bg-[color-mix(in_srgb,currentColor_10%,transparent)]">
         <Minus className="h-4 w-4" />
       </Button>
-      <Button variant="ghost" size="icon" onClick={close} className="h-8 w-8 shrink-0 text-[color-mix(in_srgb,currentColor_60%,transparent)] hover:bg-[color-mix(in_srgb,currentColor_10%,transparent)]">
+      <Button aria-label={t('common.close')} variant="ghost" size="icon" onClick={close} className="h-8 w-8 shrink-0 text-[color-mix(in_srgb,currentColor_60%,transparent)] hover:bg-[color-mix(in_srgb,currentColor_10%,transparent)]">
         <X className="h-4 w-4" />
       </Button>
     </>

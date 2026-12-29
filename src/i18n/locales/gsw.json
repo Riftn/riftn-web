@@ -4520,6 +4520,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} het {{count}} Persone benachrichtigt",
+    "notified": "{{count}} benachrichtigt",
     "flareNotified_one": "{{label}} het {{count}} Person benachrichtigt",
     "errors": {
       "flareFailed": "Dä Signal Flare het nöd chöne gschickt wärde",
@@ -5531,7 +5532,6 @@
     "createSeoDescription": "Einen Coin auf dem Riftn-Launchpad erstellen.",
     "createTitle": "Coin erstellen",
     "stepOf": "Schritt {{step}} von 3",
-    "close": "Schliess",
     "fieldName": "Name",
     "namePlaceholder": "z. B. Pepe Coin",
     "fieldTicker": "Laufschrift",
@@ -16239,7 +16239,6 @@
     "eb510e32623c": "Verwende Badge-basierte Boosts oder schließe dich mit bis zu sieben anderen zusammen, um einen höheren geteilten Badge zu freischalten.",
     "504282c0611d": "Vergangene Nutzung",
     "54ead07b0a79": " Benutzig",
-    "90c3fd22b403": "Käi nüt und alles, was aktiv isch.",
     "a7a3e94141c9": "Noi Verwendung für dä Power bis jetz.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

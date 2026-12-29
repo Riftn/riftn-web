@@ -4533,6 +4533,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} הודיע ל-{{count}} אנשים",
+    "notified": "{{count}} קיבלו התראה",
     "flareNotified_one": "{{label}} הודיע ל-{{count}} אדם",
     "errors": {
       "flareFailed": "לא ניתן לשלוח את ה-Signal Flare הזה",
@@ -5540,7 +5541,6 @@
     "createSeoDescription": "צור מטבע על משטח ההשקה של Riftn.",
     "createTitle": "יצירת מטבע",
     "stepOf": "שלב {{step}} מתוך 3",
-    "close": "סגירה",
     "fieldName": "שם",
     "namePlaceholder": "לדוגמה, Pepe Coin",
     "tickerHint": "2 -8 תווים, א - ת, 0 -9",
@@ -16179,7 +16179,6 @@
     "eb510e32623c": "אפשר להשתמש בתמריצים המופעלים באמצעות תג, או לחבור לשבעה אחרים כדי לקבל תג משותף גבוה יותר.",
     "504282c0611d": "שימוש בעבר",
     "54ead07b0a79": " שימוש",
-    "90c3fd22b403": "המחזור וכל הפעילות הנוכחית.",
     "a7a3e94141c9": "אין שימוש קודם לכן לכוח זה.",
     "b62c681738d1": "Cu",
     "b602b7029be6": "Pt",

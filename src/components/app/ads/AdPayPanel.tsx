@@ -144,7 +144,7 @@ export function AdPayPanel({ suggestedUsd, onCredited, onCancel, cancelLabel, on
         </>
       ) : (
         <>
-          <p className="ads-muted">{t('ads.payNote', 'This buys Tokens, and they pay for your ads by themselves.')}</p>
+          <p className="ads-muted">{t('ads.payNote', 'This buys tokens, and they pay for your ads by themselves.')}</p>
           {cryptoReady
             ? <NearIntentBuy key={usd} fixedAmount active from="ads" deliverAs="app_tokens" tokensToReceive={need}
               onStarted={(id) => { coin.current = { id, usd }; }} onDelivered={coinLanded} />

@@ -4520,6 +4520,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} je obavijestio {{count}} osoba",
+    "notified": "Obaviješteno {{count}}",
     "flareNotified_one": "{{label}} je obavijestio {{count}} osobu",
     "errors": {
       "flareFailed": "Slanje tog Signal Flarea nije uspjelo",
@@ -5529,7 +5530,6 @@
     "createSeoDescription": "Izradite novčić na lansirnoj ploči Riftn.",
     "createTitle": "Kreirajte kovanicu",
     "stepOf": "Korak {{step}} od 3",
-    "close": "Zatvori",
     "fieldName": "Ime",
     "namePlaceholder": "npr. Pepe Coin",
     "tickerHint": "2–8 znakova, A–Z, 0–9",
@@ -16187,7 +16187,6 @@
     "eb510e32623c": "Upotrijebite pojačanja pomoću značke ili se udružite s čak sedam drugih korisnika kako biste otključali višu zajedničku značku.",
     "504282c0611d": "Prošla uporaba",
     "54ead07b0a79": " uporaba",
-    "90c3fd22b403": "Ovaj ciklus i sve što je još aktivno.",
     "a7a3e94141c9": "Još nema prethodne uporabe za ovo napajanje.",
     "468415f0e112": "Ag",
     "b62c681738d1": "Cu",

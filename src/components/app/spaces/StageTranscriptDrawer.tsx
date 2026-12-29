@@ -636,7 +636,7 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
                   </DropdownMenuContent>
                 </DropdownMenu>
               )}
-              <Button
+              <Button aria-label={t('common.close')}
                 variant="ghost"
                 size="icon"
                 onClick={() => onOpenChange(false)}
@@ -754,7 +754,7 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
                 </Select>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg text-white hover:bg-white/10">
+                    <Button aria-label={t('postOptions.options')} size="icon" variant="ghost" className="h-8 w-8 rounded-lg text-white hover:bg-white/10">
                       <MoreHorizontal className="w-4 h-4" />
                     </Button>
                   </DropdownMenuTrigger>

@@ -420,7 +420,7 @@ export function CropRotateEditor({
         
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-800 shrink-0">
-          <button
+          <button aria-label={_copy('common.close')}
             onClick={onClose}
             className="p-2 -ml-2 hover:bg-white/10 rounded-full transition-colors"
           >

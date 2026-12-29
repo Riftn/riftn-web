@@ -4515,6 +4515,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} ने {{count}} लोगों को सूचित किया",
+    "notified": "{{count}} के सूचना गइल",
     "flareNotified_one": "{{label}} ने {{count}} व्यक्ति को सूचित किया",
     "errors": {
       "flareFailed": "यह Signal Flare नहीं भेजा जा सका",
@@ -5521,7 +5522,6 @@
     "createSeoDescription": "Riftn लॉन्चपैड पर एक कोइन बनाएं।",
     "createTitle": "कोइन बनाएं",
     "stepOf": "3 में से {{step}} चरण",
-    "close": "बंद",
     "fieldName": "नाम",
     "namePlaceholder": "उदाहरण के लिए: Pepe Coin",
     "tickerHint": "2–8 अक्षर, A–Z, 0–9",
@@ -16139,7 +16139,6 @@
     "eb510e32623c": "बैज-शक्ति से लाभ उठाएँ, या सात लोगों के साथ टीम बनाकर एक उच्च साझा बैज को अनलॉक करें।",
     "504282c0611d": "पिछला उपयोग",
     "54ead07b0a79": " उपयोग",
-    "90c3fd22b403": "इस चक्र और कुछ भी जो अभी सक्रिय है।",
     "a7a3e94141c9": "कोई भी पिछला उपयोग नहीं है इस शक्ति के लिए।",
     "d8d91b2e06df": "NG",
     "f223faa96f22": "Apple",

@@ -4509,6 +4509,7 @@
   },
   "superpowers": {
     "flareNotified_other": "Naabisuhan ng {{label}} ang {{count}} tao",
+    "notified": "{{count}} ang naabisuhan",
     "flareNotified_one": "Naabisuhan ng {{label}} ang {{count}} tao",
     "errors": {
       "flareFailed": "Hindi maipadala ang Signal Flare na iyon",
@@ -5512,7 +5513,6 @@
     "createSeoDescription": "Lumikha ng barya sa launchpad ng Riftn.",
     "createTitle": "Gumawa ng barya",
     "stepOf": "Hakbang {{step}} ng 3",
-    "close": "Isara",
     "fieldName": "Pangalan",
     "namePlaceholder": "hal. Pepe Coin",
     "tickerHint": "2 -8 chars, A - Z, 0 -9",
@@ -16198,7 +16198,6 @@
     "eb510e32623c": "Gumamit ng mga pagtaas na may mga badge, o Magtulong sa marami sa loob ng pitong iba upang magbukas ng isang mas mataas na shared na badge.",
     "504282c0611d": "Pangyarihan ng nakaraan",
     "54ead07b0a79": " Pangyarihan ng nakaraan",
-    "90c3fd22b403": "Ang pangyaring ito at ang anumang nasa aktibo pa.",
     "a7a3e94141c9": "Walang pangyarihan ng nakaraan para sa kapangyarihan na ito.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

@@ -322,7 +322,7 @@ export function ExperienceFormSheet({
 
   return (
     <Drawer open={open} onOpenChange={(next) => (next ? setOpen(true) : close())}>
-      <DrawerContent column glass hideHandle={false} scrollable className="px-4 pt-1 pb-[calc(env(safe-area-inset-bottom)+16px)]">
+      <DrawerContent column glass scrollable className="px-4 pb-[calc(env(safe-area-inset-bottom)+16px)]">
         <DrawerHeader className="px-1">
           <div className="flex items-center justify-between gap-3">
             <DrawerTitle className="text-left text-white">
