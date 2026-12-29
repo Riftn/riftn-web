@@ -1,0 +1,29 @@
+.photo-bars {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: 40px; height: 40px; border-radius: 50%; gap: 2px;
+  background: #101013bc; backdrop-filter: blur(12px); box-shadow: 0 0 0 1px #ffffff42;
+}
+.photo-bars svg { position: absolute; inset: -2px; }
+.photo-bars b { width: 3px; border-radius: 3px; background: white; }
+.photo-bars em {
+  position: absolute; bottom: -3px; right: -3px; width: 15px; height: 15px;
+  background: white; border-radius: 50%; display: grid; place-items: center;
+}
+.photo-bars em::after { content: ''; border-left: 5px solid #111; border-block: 4px solid transparent; margin-left: 1px; }
+.photo-bars[data-active=true] em { opacity: 0; }
+.photo-bars[data-active=true] em::after { border: 0; border-inline: 2px solid #111; width: 6px; height: 7px; margin: 0; }
+button:is(:hover,:focus-visible) .photo-bars em { opacity: 1; }
+.photo-bars[data-rail=true] { background: var(--scroller-accent,#c1ff39); border-radius: 13px; box-shadow: none; padding-bottom: 3px; }
+.photo-bars[data-rail=true] b { background: #111; }
+.photo-bars i { position: absolute; bottom: 4px; width: 22px; height: 2px; border-radius: 2px; background: #111; transform-origin: left; }
+@keyframes photo-beat { from { transform: scaleY(.32); } to { transform: scaleY(1.05); } }
+@media (prefers-reduced-motion:no-preference) {
+  .photo-bars[data-active=true] b { animation: photo-beat .39s ease-in-out infinite alternate; }
+  .photo-bars[data-active=true] b:nth-of-type(even) { animation-duration: .28s; }
+}
+@media (prefers-reduced-motion:reduce) { .photo-bars[data-active=true] em { opacity: 1; } }
+.photo-song { display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 6px; }
+.photo-song-details { max-width: 260px; background: #08080bbd; border-radius: 10px; padding: 6px 10px; }
+.photo-song-details { visibility: hidden; }
+.photo-song:is(:has(:focus-visible),[data-reveal]) .photo-song-details { visibility: visible; }
+@media (hover:hover) { .photo-song:hover .photo-song-details { visibility: visible; } }
