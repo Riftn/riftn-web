@@ -7,6 +7,7 @@ import { plinth, townHall } from './hall';
 import { ARCH, portals, type Portal } from './portal';
 import { signs } from './signs';
 import { heavens } from './sky';
+import { entranceLift, nightStart, skyWidth } from './moonlight';
 import { laid, wetLight, wetStones, type Lamp } from './wet';
 import { cabinets } from './cabinet';
 
@@ -101,7 +102,7 @@ interface Building {
 
 export function openStreet(host: HTMLElement, first: readonly StreetPlace[], start: number, still: boolean, tell: StreetEvents, homeName: string): Street {
   let places = first;
-  const narrow = host.clientWidth / host.clientHeight < 0.85;
+  const narrow = host.clientWidth / host.clientHeight <= 0.85;
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   const canvas = renderer.domElement;
   canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none';
@@ -353,7 +354,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   if (!narrow) for (const at of green.lamps) shines.push({ at, colour: new THREE.Color(0xff9a3c).multiplyScalar(0.42) });
   const paved = keep(wetStones());
   paved.anisotropy = sharp;
-  const wet = wetLight(keep, shines, paved), glare = new THREE.Color();
+  const skyTime = { value: 0 }, started = nightStart() ?? performance.now();
+  const wet = wetLight(keep, shines, paved, skyTime), glare = new THREE.Color();
   shine = (index) => {
     const one = shines.findIndex(({ at }) => at === buildings[index].door);
     if (one < 0 || index === square) return;
@@ -383,7 +385,16 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     hidden.forEach((one) => { one.visible = true; });
   };
 
-  const { sky, dots } = heavens(renderer, keep, narrow);
+  // Match the still's camera, including the extra headroom for the moon. A direction has w=0,
+  // so walking never moves the sky. Only the player's viewing direction changes what is visible.
+  const inset = narrow ? .135 : .03, headroom = entranceLift(narrow);
+  const lens = camera.clone(), span = skyWidth(narrow);
+  lens.zoom = LENS;
+  lens.position.copy(mouth.stand);
+  lens.lookAt(mouth.look);
+  lens.setViewOffset(span, 1, 0, inset - headroom, span, 1);
+  lens.updateMatrixWorld();
+  const { sky, dots } = heavens(renderer, keep, narrow, lens.projectionMatrix.clone().multiply(lens.matrixWorldInverse), skyTime);
   sky.add(behind.far);
   scene.add(sky);
   street.traverse((one) => { one.renderOrder = 2; });
@@ -618,7 +629,15 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       zoom = THREE.MathUtils.lerp(glide.zoom, zoom, t);
       if (t >= 1) glide = null;
     }
-    if (camera.zoom !== zoom) { camera.zoom = zoom; camera.updateProjectionMatrix(); }
+    // Ease back to the original framing for walking, reading a cabinet and entering a portal.
+    const view = camera.view;
+    const reveal = smooth(16, 0, camera.position.distanceTo(mouth.stand));
+    const offset = (view?.fullHeight ?? 0) * (inset - headroom * reveal);
+    if (camera.zoom !== zoom || (view && view.offsetY !== offset)) {
+      if (view) view.offsetY = offset;
+      camera.zoom = zoom;
+      camera.updateProjectionMatrix();
+    }
   };
 
   let ratio = Math.min(window.devicePixelRatio || 1, narrow ? 2 : 1.75);
@@ -634,7 +653,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       stand.z = group.position.z + distance * group.scale.z;
     }
     // Leave room for the words along the bottom.
-    camera.setViewOffset(width, height, 0, height * (narrow ? 0.135 : 0.03), width, height);
+    camera.setViewOffset(width, height, 0, height * inset, width, height);
     camera.updateProjectionMatrix();
     gates.tall.value = height * ratio;
     dots.value = ratio;
@@ -708,6 +727,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     }
     place_(now);
     sky.position.copy(camera.position);
+    skyTime.value = still ? 0 : (now - started) * .001;
     camera.updateMatrixWorld();
     alive = stir(now, Math.min((now - drawn) / 1000, 0.1));
     drawn = now;

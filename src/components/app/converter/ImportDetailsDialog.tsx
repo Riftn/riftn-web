@@ -59,6 +59,8 @@ export interface ImportDetails {
   removeAudio: boolean;
   /** Posted as a music video. */
   isMusic: boolean;
+  /** Minted once it is posted. Off for every import until turned on. */
+  mint: boolean;
 }
 
 interface Props {
@@ -82,6 +84,7 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
   const [rotation, setRotation] = useState<0 | 90 | 180 | 270>(0);
   const [removeAudio, setRemoveAudio] = useState(false);
   const [isMusic, setIsMusic] = useState(false);
+  const [mint, setMint] = useState(false);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
 
   // Keyed on the URL rather than on `open`: reopening the dialog for a
@@ -97,6 +100,7 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
     setRotation(0);
     setRemoveAudio(false);
     setIsMusic(isYouTubeMusicLink(url));
+    setMint(false);
 
     previewImport(url)
       .then(result => {
@@ -122,7 +126,7 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
     // Sent, so importing this link again starts from its own words.
     setName.clear();
     setDescription.clear();
-    onConfirm({ name: name.trim(), description: description.trim(), rotation: mediaKind === 'video' ? rotation : 0, removeAudio: mediaKind === 'video' && removeAudio, isMusic: mediaKind === 'video' && isMusic });
+    onConfirm({ name: name.trim(), description: description.trim(), rotation: mediaKind === 'video' ? rotation : 0, removeAudio: mediaKind === 'video' && removeAudio, isMusic: mediaKind === 'video' && isMusic, mint });
   };
 
   const kindLabel = t(`converter.kind${mediaKind[0].toUpperCase()}${mediaKind.slice(1)}`);
@@ -185,18 +189,24 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
             </div>
           )}
 
-          {mediaKind === 'video' && (
-            <div className="flex flex-col">
-              <label data-import-sound={removeAudio ? 'off' : 'on'} className={SWITCH_ROW}>
-                {t('converter.keepSound')}
-                <Switch checked={!removeAudio} onCheckedChange={on => setRemoveAudio(!on)} />
-              </label>
-              <label className={SWITCH_ROW}>
-                {t('converter.musicVideo')}
-                <Switch checked={isMusic} onCheckedChange={setIsMusic} />
-              </label>
-            </div>
-          )}
+          <div className="flex flex-col">
+            {mediaKind === 'video' && (
+              <>
+                <label data-import-sound={removeAudio ? 'off' : 'on'} className={SWITCH_ROW}>
+                  {t('converter.keepSound')}
+                  <Switch checked={!removeAudio} onCheckedChange={on => setRemoveAudio(!on)} />
+                </label>
+                <label className={SWITCH_ROW}>
+                  {t('converter.musicVideo')}
+                  <Switch checked={isMusic} onCheckedChange={setIsMusic} />
+                </label>
+              </>
+            )}
+            <label className={SWITCH_ROW}>
+              {t('postInfo.mintPost')}
+              <Switch checked={mint} onCheckedChange={setMint} />
+            </label>
+          </div>
 
           {/* Only shown when the preview came back and said so. A live stream
               cannot be imported at all, and finding that out after queueing is

@@ -7,7 +7,7 @@ html:has([data-arcade-street]) { scrollbar-gutter: auto; }
 /* It fills the window: the menus and bars wait underneath. */
 html:has([data-arcade-street]) :is([data-desktop-left-rail], [data-immersive-header], [data-bottom-nav], [data-chat-dock-pills]) { visibility: hidden !important; }
 [data-street-world] { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease-out; }
-[data-street-world][data-ready] { opacity: 1; }
+[data-street-world][data-ready][data-revealed] { opacity: 1; }
 [data-arcade-street]::before, [data-arcade-street]::after { content: ''; position: absolute; inset-inline: 0; z-index: 1; pointer-events: none; }
 /* The app has its own Back and name up until the street is there. */
 [data-arcade-street][data-app] > [data-street-world]:not([data-ready]) ~ [data-street-top] { visibility: hidden; }

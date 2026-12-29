@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { startPage, type PageStart, type PageStartWindow } from '@/boot/page-start';
+import { lightsDone } from '@/components/app/arcade/street-lights';
 import { PAGE_CODE } from '@/build/page-list';
 import { pictureIn, wordsIn } from '@/build/page-words';
 import { listShapes } from '@/data/list-bones';
@@ -294,7 +295,7 @@ describe('the Arcade street before the app is there', () => {
     upright(() => true);
     history.replaceState(null, '', '/arcade');
   });
-  afterEach(() => { vi.unstubAllGlobals(); sessionStorage.clear(); delete (window as { ReactNativeWebView?: unknown }).ReactNativeWebView; });
+  afterEach(() => { lightsDone(); vi.unstubAllGlobals(); sessionStorage.clear(); delete (window as { ReactNativeWebView?: unknown }).ReactNativeWebView; });
   const night = () => document.querySelector<HTMLElement>('#root [data-early]');
 
   it('stands there unlit, with its code and first pictures on their way', () => {
@@ -313,12 +314,20 @@ describe('the Arcade street before the app is there', () => {
 
   it('has a wide picture for a wide screen, with every light to come on', () => {
     upright((query) => query.includes('pointer'));
-    startPage(street);
-    const pictures = [...night()!.querySelectorAll('img')];
-    expect(new Set(pictures.map((one) => one.getAttribute('src')))).toEqual(new Set(['/arcade/street-wide.webp']));
-    // The dark, the hall, two far rows, two machines and the whole.
-    expect(pictures).toHaveLength(7);
-    expect(night()!.querySelectorAll('i').length).toBeGreaterThan(20);
+    const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'animate');
+    Object.defineProperty(HTMLElement.prototype, 'animate', { configurable: true, value: vi.fn() });
+    try {
+      startPage(street);
+      const pictures = [...night()!.querySelectorAll('img')];
+      expect(new Set(pictures.map((one) => one.getAttribute('src')))).toEqual(new Set(['/arcade/street-wide.webp']));
+      expect(night()!.querySelectorAll('[data-cabinet]')).toHaveLength(10);
+      expect(night()!.querySelectorAll('[data-strand]')).toHaveLength(3);
+      expect(night()!.querySelectorAll('[data-bulb]')).toHaveLength(41 + 25 + 17);
+      expect(night()!.querySelectorAll('canvas')).toHaveLength(2);
+    } finally {
+      if (original) Object.defineProperty(HTMLElement.prototype, 'animate', original);
+      else Reflect.deleteProperty(HTMLElement.prototype, 'animate');
+    }
   });
 
   it('tells the phone app when there is something to see, and leaves the name to it', () => {
@@ -327,7 +336,9 @@ describe('the Arcade street before the app is there', () => {
     startPage(street);
     expect(night()?.textContent).toBe('');
     expect(postMessage).not.toHaveBeenCalled();
-    night()!.querySelector('img')!.dispatchEvent(new Event('load'));
+    // The moon is ready before the still has come over the network.
+    expect(night()!.querySelector('canvas')).not.toBeNull();
+    vi.advanceTimersByTime(32);
     expect(postMessage).toHaveBeenCalledWith('arcade:lights');
   });
 
