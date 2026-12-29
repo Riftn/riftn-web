@@ -683,7 +683,7 @@ function ExpandableDescription({ description: rawDescription, isImmersive, clamp
           </FeedCaptionExpander>
         ) : null}
         <DehubLinkEmbeds links={dehubLinks} />
-        <FeedLinkPreviews text={normalized} hidden={hiddenLinkPreviews} />
+        <FeedLinkPreviews text={normalized} hidden={hiddenLinkPreviews} small />
         <AssetRefCards refs={assetRefs} />
       </div>
     );
@@ -701,7 +701,7 @@ function ExpandableDescription({ description: rawDescription, isImmersive, clamp
           />
         ) : null}
         <DehubLinkEmbeds links={dehubLinks} />
-        <FeedLinkPreviews text={normalized} hidden={hiddenLinkPreviews} />
+        <FeedLinkPreviews text={normalized} hidden={hiddenLinkPreviews} small />
         <AssetRefCards refs={assetRefs} />
       </>
     );
@@ -723,7 +723,7 @@ function ExpandableDescription({ description: rawDescription, isImmersive, clamp
         ) : null}
       </div>
       <DehubLinkEmbeds links={dehubLinks} />
-      <FeedLinkPreviews text={normalized} hidden={hiddenLinkPreviews} />
+      <FeedLinkPreviews text={normalized} hidden={hiddenLinkPreviews} small />
       <AssetRefCards refs={assetRefs} />
       {needsExpansion && !isExpanded && (
         <button

@@ -18,6 +18,7 @@ import { LinkPreviewContent } from './LinkPreviewContent';
 import { parsePredictionLink } from '@/lib/predictions';
 import { parseRichLink } from '@/lib/rich-links';
 import { RichLinkCard } from './RichLinkCardLazy';
+import { SmallLinkRow } from './SmallLinkRow';
 import { SpotifyCard } from './SpotifyCard';
 import { parseSpotifyLink } from '@/lib/spotify';
 
@@ -25,6 +26,8 @@ interface FeedLinkPreviewsProps {
   text: string;
   /** The post's `hiddenLinkPreviews`: links whose card the poster closed. */
   hidden?: string[];
+  /** The post already shows a video or photo: the link is one small row. */
+  small?: boolean;
 }
 
 /**
@@ -48,7 +51,7 @@ function knownPreviews(url: string | undefined): Map<string, LinkPreviewData> {
   return known ? new Map([[url!, known]]) : new Map();
 }
 
-export function FeedLinkPreviews({ text, hidden }: FeedLinkPreviewsProps) {
+export function FeedLinkPreviews({ text, hidden, small = false }: FeedLinkPreviewsProps) {
   const url = firstExternalUrl(text, hidden);
   // A link this session already read comes back at full size on the first
   // paint, with no entrance animation: feed cards unmount far off screen and
@@ -114,6 +117,13 @@ export function FeedLinkPreviews({ text, hidden }: FeedLinkPreviewsProps) {
               e.stopPropagation();
               navigate(`/apps/${app.slug}?from=feed&url=${encodeURIComponent(preview.url)}`);
             };
+            if (small) {
+              return (
+                <div key={preview.url} role="button" tabIndex={0} className="block cursor-pointer" onClick={open} onKeyDown={(e) => { if (e.key === 'Enter') open(e); }}>
+                  <SmallLinkRow preview={preview} title={app.name} site={domain} />
+                </div>
+              );
+            }
             return (
               <motion.div
                 data-glass-embed
@@ -143,6 +153,14 @@ export function FeedLinkPreviews({ text, hidden }: FeedLinkPreviewsProps) {
               </motion.div>
             );
           }
+          // Live odds need their own room.
+          if (small && !preview.prediction) {
+            return (
+              <a key={preview.url} href={preview.url} target="_blank" rel="noopener noreferrer" className="block" onClick={(e) => e.stopPropagation()}>
+                <SmallLinkRow preview={preview} title={preview.title} site={domain} />
+              </a>
+            );
+          }
           return (
             <motion.a
               data-glass-embed
@@ -162,7 +180,8 @@ export function FeedLinkPreviews({ text, hidden }: FeedLinkPreviewsProps) {
         })}
       </AnimatePresence>
 
-      {loading && (
+      {loading && small && <SmallLinkRow />}
+      {loading && !small && (
         <div data-glass-embed className="bg-white/5 border border-white/10 rounded-xl overflow-hidden">
           {/* Shaped like the card most links become, so the swap barely moves anything. */}
           <div className="aspect-[1.91/1] w-full bg-white/5" />

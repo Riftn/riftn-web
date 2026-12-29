@@ -928,7 +928,7 @@ function FeedDescription({
         </div>
       )}
       <DehubLinkEmbeds links={dehubLinks} />
-      <FeedLinkPreviews text={linkSource} hidden={hiddenLinkPreviews} />
+      <FeedLinkPreviews text={linkSource} hidden={hiddenLinkPreviews} small />
       <AssetRefCards refs={assetRefs} />
     </div>
   );
