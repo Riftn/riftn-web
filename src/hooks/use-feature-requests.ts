@@ -496,6 +496,8 @@ export function useNotFeasibleFeatures(authorWallet?: string) {
   });
 }
 
+const VOTE_PAGE = 1000;
+
 export function useUserVotes() {
   const { walletAddress } = useAuth();
 
@@ -503,18 +505,19 @@ export function useUserVotes() {
     queryKey: ['feature-request-votes', walletAddress],
     queryFn: async () => {
       if (!walletAddress) return {};
-      const { data, error } = await supabase
-        .from('feature_request_votes')
-        .select('feature_request_id, vote_type')
-        .eq('wallet_address', walletAddress.toLowerCase());
-
-      if (error) throw error;
-
       const voteMap: Record<string, number> = {};
-      for (const vote of data || []) {
-        voteMap[vote.feature_request_id] = vote.vote_type;
+      // One answer holds 1,000 rows at most, so the likes past that looked gone.
+      for (let from = 0; ; from += VOTE_PAGE) {
+        const { data, error } = await supabase
+          .from('feature_request_votes')
+          .select('feature_request_id, vote_type')
+          .eq('wallet_address', walletAddress.toLowerCase())
+          .order('feature_request_id')
+          .range(from, from + VOTE_PAGE - 1);
+        if (error) throw error;
+        for (const vote of data ?? []) voteMap[vote.feature_request_id] = vote.vote_type;
+        if ((data?.length ?? 0) < VOTE_PAGE) return voteMap;
       }
-      return voteMap;
     },
     enabled: !!walletAddress,
     staleTime: 60_000,

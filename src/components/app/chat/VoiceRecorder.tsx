@@ -1,7 +1,8 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useState, useRef, useCallback, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
-import { Square } from "lucide-react";
+import { Square, Trash2 } from "lucide-react";
+import Send from "@/components/ui/cut-icons/send";
 import Mic from "@/components/ui/cut-icons/mic";
 
 import { toast } from 'sonner';
@@ -37,6 +38,9 @@ export function VoiceRecorder({ onRecordingComplete, disabled, triggerLabel, tri
     return () => recordingChange.current?.(false);
   }, [isRecording]);
   const [recordingDuration, setRecordingDuration] = useState(0);
+  /** A take that ran to the limit waits here: nothing sends by itself. */
+  const [full, setFull] = useState<{ blob: Blob; duration: number } | null>(null);
+  const atLimitRef = useRef(false);
   const [liveStream, setLiveStream] = useState<MediaStream | null>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
@@ -80,6 +84,7 @@ export function VoiceRecorder({ onRecordingComplete, disabled, triggerLabel, tri
       mediaRecorderRef.current = mediaRecorder;
       chunksRef.current = [];
       startTimeRef.current = Date.now();
+      atLimitRef.current = false;
       
       mediaRecorder.ondataavailable = (e) => {
         if (e.data.size > 0) {
@@ -88,7 +93,7 @@ export function VoiceRecorder({ onRecordingComplete, disabled, triggerLabel, tri
       };
       
       mediaRecorder.onstop = () => {
-        const duration = (Date.now() - startTimeRef.current) / 1000;
+        const duration = Math.min((Date.now() - startTimeRef.current) / 1000, maxDuration);
         const blob = voiceRecordingBlob(chunksRef.current, mediaRecorder.mimeType);
         
         // Stop all tracks
@@ -96,7 +101,9 @@ export function VoiceRecorder({ onRecordingComplete, disabled, triggerLabel, tri
         mediaRecorderRef.current = null;
         
         if (blob.size > 0 && duration > 0.5 && mountedRef.current) {
-          completeRef.current(blob, Math.round(duration * 10) / 10);
+          const take = { blob, duration: Math.round(duration * 10) / 10 };
+          if (atLimitRef.current) setFull(take);
+          else completeRef.current(take.blob, take.duration);
         }
         
         // Clear timer
@@ -130,7 +137,10 @@ export function VoiceRecorder({ onRecordingComplete, disabled, triggerLabel, tri
       timerRef.current = setInterval(() => {
         const elapsed = (Date.now() - startTimeRef.current) / 1000;
         setRecordingDuration(Math.floor(elapsed));
-        if (elapsed >= maxDuration && mediaRecorder.state === 'recording') mediaRecorder.stop();
+        if (elapsed >= maxDuration && mediaRecorder.state === 'recording') {
+          atLimitRef.current = true;
+          mediaRecorder.stop();
+        }
       }, 100);
       
     } catch (error) {
@@ -173,6 +183,20 @@ export function VoiceRecorder({ onRecordingComplete, disabled, triggerLabel, tri
           onClick={stopRecording}
         >
           <Square className="w-4 h-4 fill-current" />
+        </Button>
+      </div>
+    );
+  }
+
+  if (full) {
+    return (
+      <div data-voice-ready className="flex items-center gap-1 rounded-xl border border-white/[0.08] bg-white/[0.06] pl-2.5 pr-0.5 h-9">
+        <span className="pr-1 text-xs text-white tabular-nums">{formatDuration(Math.floor(full.duration))}</span>
+        <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-zinc-300 hover:text-white" aria-label={_copy('common.cancel', { defaultValue: 'Cancel' })} onClick={() => setFull(null)}>
+          <Trash2 className="w-4 h-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="icon" className="h-8 w-8 text-white" aria-label={_copy('dm.send', { defaultValue: 'Send' })} onClick={() => { setFull(null); completeRef.current(full.blob, full.duration); }}>
+          <Send className="w-4 h-4" />
         </Button>
       </div>
     );

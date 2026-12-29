@@ -9,7 +9,9 @@ import { useDoubleTap } from '@/hooks/use-double-tap';
 import { chatDoubleTapEmoji } from '@/lib/double-tap-reaction';
 import { dblClickReact } from '@/lib/dblclick-reply';
 import { useTranslation as _useCopy, Trans } from 'react-i18next';
+import { CozyDayPill, cozyDayKey } from './CozyDayPill';
 import { useDraftState } from '@/hooks/use-draft-state';
+import { useDmVoiceLimit } from '@/hooks/use-voice-reply-limit';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
  * DirectMessageChat Component
@@ -209,7 +211,6 @@ import { AssistantActionCard } from '@/components/app/assistant/AssistantActionC
 import { AssistantDmMenu } from './AssistantDmMenu';
 import { BuilderSpaceButton } from './BuilderSpaceSheet';
 import { personName } from '@/lib/person-name';
-import { shortDay } from '@/lib/short-date';
 import { sentAt } from '@/lib/sent-at';
 
 // Picking messages: only the ticked rows are shaded, the rest stay clear and
@@ -278,23 +279,6 @@ const COZY_POS: Record<string, CozyGroupPos> = {
 /** Shared objects, so a bubble's memo sees the same `cozy` prop each render. */
 function cozyPosFor(first: boolean, last: boolean): CozyGroupPos {
   return COZY_POS[`${first ? 't' : 'f'}${last ? 't' : 'f'}`];
-}
-
-function cozyDayKey(iso: string) {
-  const d = new Date(iso);
-  return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
-}
-
-/** "Today", "Yesterday", "Nov 5", or "Nov 5, 2025" for another year. */
-function cozyDayLabel(iso: string, copy: (key: string, opts: Record<string, unknown>) => string) {
-  const d = new Date(iso);
-  const now = new Date();
-  const key = cozyDayKey(iso);
-  if (key === cozyDayKey(now.toISOString())) return copy('fullscreenChat.today', { defaultValue: 'Today' });
-  const y = new Date(now);
-  y.setDate(now.getDate() - 1);
-  if (key === cozyDayKey(y.toISOString())) return copy('fullscreenChat.yesterday', { defaultValue: 'Yesterday' });
-  return shortDay(d);
 }
 
 /** A fee or tip paid with a message that just arrived plays its diamond swirl; history stays still. */
@@ -665,18 +649,6 @@ function SettledImg({ src, ...rest }: React.ImgHTMLAttributes<HTMLImageElement> 
     return () => { live = false; };
   }, [src, shown]);
   return <img src={shown} {...rest} />;
-}
-
-/** The day marker between days in the cozy thread; sticks to the top while scrolling. */
-export function CozyDayPill({ iso }: { iso: string }) {
-  const { t: _copy } = _useCopy();
-  return (
-    <div data-chat-day-pill className="sticky top-2 z-10 flex justify-center py-2 pointer-events-none">
-      <span className="rounded-lg bg-black/55 px-3 py-1 text-xs font-medium text-white/85 backdrop-blur-md">
-        {cozyDayLabel(iso, _copy)}
-      </span>
-    </div>
-  );
 }
 
 /** What moderators see with a reported chat message. Same lines as the app sends. */
@@ -2073,6 +2045,7 @@ const UNREAD_MARKER_TOP_GAP = 48;
 export function DirectMessageChat({ conversation, onBack, fullscreen = false, initialComposerText, dock = false, headerActions, dockBack = false, focusComposer = false, cozy = false, phoneB = false, options }: DirectMessageChatProps) {
   const { t: _copy } = _useCopy();
   const { user, walletAddress, openLoginModal, connectionSource } = useAuth();
+  const voiceLimit = useDmVoiceLimit(true, walletAddress);
   const isChatActive = useContext(CachedPageActiveContext);
   // The note button shows only where the Notes sheet can open (Messages).
   const notesAvailable = useNotesSheetAvailable() && !dock;
@@ -4343,6 +4316,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         onTypingActivity={onTypingActivity}
         onRecordingActivity={onRecordingActivity}
         allowLock
+        voiceMaxDuration={voiceLimit}
         videoNotes
         playOnceNotes={!isGroupChat}
         replyTo={composerReplyTo}

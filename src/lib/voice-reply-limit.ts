@@ -7,9 +7,17 @@
 import type { PostQuotaStatus } from '@/lib/api/dehub';
 import { VOICE_RECORDING_SECONDS } from '@/lib/voice-recording';
 
+/** A second under the older API's 60, so rounding never gets a note refused. */
+export const DM_VOICE_SECONDS = 59;
+
 export function voiceReplySeconds(quota: Pick<PostQuotaStatus, 'voiceReplySeconds'> | null | undefined): number {
   const n = quota?.voiceReplySeconds;
   return typeof n === 'number' && n > VOICE_RECORDING_SECONDS ? n : VOICE_RECORDING_SECONDS;
+}
+
+/** Longest voice note in a private message; an older API sends nothing and stops at one minute. */
+export function dmVoiceSeconds(quota: Pick<PostQuotaStatus, 'dmVoiceSeconds'> | null | undefined): number {
+  return Math.max(DM_VOICE_SECONDS, quota?.dmVoiceSeconds ?? 0);
 }
 
 /** Largest voice upload the API takes for a given length: 2 MB per 30 seconds. */

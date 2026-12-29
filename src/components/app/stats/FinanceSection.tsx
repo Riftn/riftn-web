@@ -18,6 +18,7 @@
  * leaves out, for the same reason the traffic half publishes its query.
  */
 
+import { namedSources } from './source-names';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
@@ -482,7 +483,9 @@ function FinanceDefinitions({ stats }: { stats: FinanceStats }) {
 
 export function FinanceSection({ range }: { range: Range }) {
   const { t, i18n } = useTranslation();
-  const { data: stats } = useFinanceStats();
+  const { data: read } = useFinanceStats();
+  // The server names its lines in English; packs may carry their own words.
+  const stats = useMemo(() => read && { ...read, sources: namedSources(read.sources, t) }, [read, t]);
   const span = windowDays(range);
   const ledgerParams = new URLSearchParams(window.location.search);
   const incomingSource = ledgerParams.get('finance-source');

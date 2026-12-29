@@ -46,6 +46,8 @@ import {
   isRuleQuestion,
   plainBoardText,
   stripLeadingMentions,
+  echoReply,
+  repeatsItself,
   teamHandoffReply,
   undecidedReply,
   unrecordedDecision,
@@ -282,10 +284,18 @@ serve(async (req) => {
       reply = undecidedReply(mention.content);
     }
 
+    // Told "I mean the NFT, not fractions", it once sent the fractions answer
+    // three times. The same answer again helps nobody: hand it to the team.
+    const echoed = !invented && !decision && repeatsItself(reply, thread.filter((line) => line.isTeam).map((line) => line.content));
+    if (echoed) {
+      console.warn("[feature-request-assistant] replaced a reply that repeated an earlier one");
+      reply = echoReply(mention.content);
+    }
+
     // A question the assistant could not fully answer goes back on the open
     // list, which is what the hourly Requests sweep works through. Moving to
     // open sends no notification.
-    const needsTeam = Boolean(invented) || brain?.needsTeam === true;
+    const needsTeam = Boolean(invented) || echoed || brain?.needsTeam === true;
     if (needsTeam && request && request.status !== "open") {
       const { error: reopenError } = await sb
         .from("feature_requests")

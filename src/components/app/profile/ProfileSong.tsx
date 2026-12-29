@@ -5,13 +5,15 @@ import { getAudioPostPlaybackState, pauseAudioPost, useAudioPostPlayback } from 
 import {
   profileSongAutoplayAllowed,
   readProfileSong,
+  SELF_STARTED_LEVEL,
+  SELF_STARTED_RISE_MS,
+  selfStartedLevel,
   setProfileSongAutoplayAllowed,
   type ProfileSong as Song,
 } from '@/lib/profile-song';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
 import './profile-song.css';
 
-const FADE_IN_MS = 2000;
 const FADE_OUT_S = 1.2;
 
 /** Something on the page is already making sound (a video with sound, a voice note). */
@@ -87,7 +89,7 @@ export function ProfileSongRow({ song, isOwn, autoStart = true }: { song: Song; 
     stopFade();
     let canFade = false;
     if (byItself) {
-      try { el.volume = 0; canFade = el.volume === 0; } catch { canFade = false; }
+      try { el.volume = selfStartedLevel(0); canFade = el.volume < 1; } catch { canFade = false; }
     }
     el.play().then(() => {
       if (ref.current !== el || el.paused) return;
@@ -95,9 +97,9 @@ export function ProfileSongRow({ song, isOwn, autoStart = true }: { song: Song; 
       if (!canFade) return;
       const began = performance.now();
       const step = () => {
-        const k = Math.min(1, (performance.now() - began) / FADE_IN_MS);
-        try { el.volume = k * k; } catch { /* released */ }
-        fade.current = k < 1 ? requestAnimationFrame(step) : null;
+        const ms = performance.now() - began;
+        try { el.volume = selfStartedLevel(ms); } catch { /* released */ }
+        fade.current = ms < SELF_STARTED_RISE_MS ? requestAnimationFrame(step) : null;
       };
       fade.current = requestAnimationFrame(step);
     }).catch(() => {
@@ -151,7 +153,7 @@ export function ProfileSongRow({ song, isOwn, autoStart = true }: { song: Song; 
     // Soft ending at the end of the part.
     const left = song.end - at;
     if (left < FADE_OUT_S && left > 0 && fade.current == null) {
-      try { el.volume = Math.max(0, left / FADE_OUT_S); } catch { /* iPhone */ }
+      try { el.volume = Math.max(0, left / FADE_OUT_S) * (auto.current ? SELF_STARTED_LEVEL : 1); } catch { /* iPhone */ }
     }
     if (at >= song.end) {
       pause(false);
