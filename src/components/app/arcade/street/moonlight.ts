@@ -21,7 +21,7 @@ function paint(tall: boolean) {
     pen.setTransform(density, 0, 0, density, canvas.width / 2, 0);
     return pen;
   };
-  const night = surface(scale), clouds = surface(scale / 2);
+  const night = surface(scale), clouds = surface(tall ? 1000 : 800);
   if (!night || !clouds) return { night: document.createElement('canvas'), clouds: document.createElement('canvas') };
   const air = night.createLinearGradient(0, 0, 0, horizon);
   air.addColorStop(0, '#020513');
@@ -50,21 +50,27 @@ function paint(tall: boolean) {
   const indigo = brush('#5662b9'), lilac = brush('#caa0ce'), mist = brush('#bcdbff'), dust = brush('#050718');
   const bend = (x: number) => .32 - x * (tall ? 1.36 : .53) + .014 * Math.sin(22 * x) + .004 * Math.cos(61 * x);
   const across = () => random() * (tall ? .52 : 1.05) - .16;
+  // A broken silver core on both sides of the dark rift.
+  const ridge = (x: number) => bend(x) + .009 * Math.sin(83 * x) + .004 * Math.cos(201 * x);
+  const knots = (x: number) => .58 + .24 * Math.sin(x * 53) + .18 * Math.sin(x * 132);
   for (let i = 0; i < 1450; i++) {
     const x = across(), y = bend(x) + spread() * .094;
-    const size = .003 + random() ** 3 * .084;
-    (i % 3 ? indigo : lilac)(x, y, size, .065);
-    dust(x, bend(x) + spread() * .024, size * .5, .15);
+    const size = .002 + random() ** 3 * .064;
+    (i % 3 ? indigo : lilac)(x, y, size, .08);
+    const spine = ridge(x), side = i % 4 ? -1 : 1;
+    (side < 0 ? lilac : indigo)(x, spine + side * (.025 + .018 * spread()), size * .52, .22 * knots(x));
+    dust(x, spine + spread() * .016, size * .45, .24);
   }
   for (let i = 0; i < 6400; i++) {
-    const x = across(), y = bend(x) + spread() * .092;
-    night.fillStyle = i % 3 ? '#c1ceff' : '#f9d5ea';
-    night.globalAlpha = random() ** 3 * .67;
-    night.fillRect(x, y, .00095, .00095);
+    const x = across(), edge = ridge(x), y = i % 3 ? edge + spread() * .105 : edge - .024 + spread() * .028;
+    night.fillStyle = i % 3 ? '#c1ceff' : '#ffe0ed';
+    night.globalAlpha = random() ** 2 * (.38 + knots(x) * .52) * Math.min(1, Math.abs(y - edge) * 80);
+    const dot = i % 17 ? .001 : .00165;
+    night.fillRect(x, y, dot, dot);
   }
   for (let i = 0; i < (tall ? 950 : 2700); i++) {
     const x = (random() - .5) * span, y = random() * .54, bright = random() ** 9;
-    if (bright > .68) mist(x, y, .002 + bright * .004, .36);
+    if (bright > .8) mist(x, y, .002 + bright * .003, .26);
     night.globalAlpha = .24 + random() * .74;
     night.fillStyle = i % 5 ? '#d2e3ff' : '#ffe3ce';
     const radius = .00035 + .00105 * bright;
@@ -83,7 +89,7 @@ function paint(tall: boolean) {
   night.clip();
   const rock = night.createRadialGradient(x + .35 * r, y + .24 * r, 0, x, y, r);
   rock.addColorStop(0, '#ffffff');
-  rock.addColorStop(.82, '#c2d0e7');
+  rock.addColorStop(.82, '#d7e3f7');
   rock.addColorStop(1, '#f4f9ff');
   night.fillStyle = rock;
   night.fill();
@@ -91,16 +97,20 @@ function paint(tall: boolean) {
     const u = random() * 2 - 1, v = random() * 2 - 1;
     const sea = Math.sin(u * 7) + Math.cos(v * 9) + Math.sin((u + v) * 5);
     const radius = r * (.015 + random() ** 3 * .19);
-    (sea > .1 ? mist : dust)(x + u * r, y + v * r, radius, sea > .1 ? .35 : .23);
+    (sea > .1 ? mist : dust)(x + u * r, y + v * r, radius, sea > .1 ? .3 : .18);
   }
   night.restore();
 
-  const lining = brush('#c2dcff', clouds), shade = brush('#0a142a', clouds);
-  for (let i = 0; i < 650; i++) {
-    const u = spread() * (tall ? .21 : .41), width = .008 + random() ** 2 * .064;
-    const crest = y + r * 1.65 + .019 * Math.sin(24 * u) + .008 * Math.cos(71 * u) + spread() * .018;
-    lining(x + u, crest, width, .13, width * .23);
-    shade(x + u, crest + .006, width * 1.2, .28, width * .35);
+  // Keep the entire rolling edge beneath the disc, including at the extremes of its drift.
+  const lining = brush('#d9e8ff', clouds), shade = brush('#091023', clouds);
+  for (let i = 0; i < 690; i++) {
+    const u = spread() * (tall ? .15 : .32), width = .002 + random() ** 2 * .019;
+    const fold = .009 * Math.cos(u * 32) + .004 * Math.sin(107 * u) + .002 * Math.cos(311 * u);
+    const crest = y + r + .031 + fold + spread() * .005;
+    const silver = .14 + .32 * Math.exp(-Math.abs(u) * 18);
+    lining(x + u, crest, width, silver, width * .52);
+    shade(x + u, crest + .004, width * 1.35, .72, width * .75);
+    shade(x + u, crest + .011, width * 2.4, .44, width * .92);
   }
   return { night: night.canvas, clouds: clouds.canvas };
 }

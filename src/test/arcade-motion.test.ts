@@ -24,11 +24,13 @@ it('starts on the left, lights both rows towards the square, then brings the gol
   const sequence = [...cabinets, clock, windows, door, reflection, end];
   expect(cabinets[0]).toBe(500);
   expect(sequence.every((at, i) => !i || at > sequence[i - 1])).toBe(true);
+  expect(powerUp.strand(0, 0)).toBeGreaterThanOrEqual(powerUp.cabinet(4, true) + 110);
   for (const row of [0, 1, 2, 3]) {
+    if (row) expect(powerUp.strand(row, 0)).toBeGreaterThan(powerUp.strand(row - 1, .5));
     expect(powerUp.strand(row, 0)).toBe(powerUp.strand(row, 1));
     expect(powerUp.strand(row, 0)).toBeGreaterThan(powerUp.cabinet(row, true));
     expect(powerUp.strand(row, .5)).toBeGreaterThan(powerUp.strand(row, 0));
-    expect(powerUp.strand(row, .5)).toBeLessThan(clock);
+    expect(powerUp.strand(row, .5) + 65).toBeLessThan(clock);
   }
   expect(end).toBe(2800);
 });
