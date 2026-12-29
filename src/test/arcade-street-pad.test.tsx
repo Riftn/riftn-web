@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { StreetLook, StreetPad } from '@/components/app/arcade/StreetPad';
-import { lookAt, waysAt } from '@/components/app/arcade/pad-ways';
+import { floorSpeed, lookAt, sameFloorTap, waysAt } from '@/components/app/arcade/pad-ways';
 
 beforeEach(() => { vi.useFakeTimers(); HTMLElement.prototype.setPointerCapture = vi.fn(); });
 afterEach(() => vi.useRealTimers());
@@ -94,4 +94,17 @@ it('keeps walking while the right thumb turns, changes pitch, and lifts independ
   touch(turn, 'pointerdown', 5, 70, 1);
   unmount();
   expect(look).toHaveBeenLastCalledWith(0, 0);
+});
+
+it('doubles travel speed on a quick second floor click or tap, with the same slowdown near the target', () => {
+  const click = { pointerType: 'mouse', timeStamp: 100, clientX: 75, clientY: 210 };
+  const again = { ...click, timeStamp: 350, clientX: 79 };
+  expect(sameFloorTap(click, again)).toBe(true);
+  expect(sameFloorTap(click, { ...again, timeStamp: 520 })).toBe(false);
+  expect(sameFloorTap(click, { ...again, clientX: 95 })).toBe(false);
+  expect(sameFloorTap(click, { ...again, pointerType: 'touch' })).toBe(false);
+  expect(sameFloorTap({ ...click, pointerType: 'touch' }, { ...again, pointerType: 'touch', clientX: 95 })).toBe(true);
+  expect(floorSpeed(40, false)).toBe(15);
+  expect(floorSpeed(40, true)).toBe(30);
+  expect(floorSpeed(1, true)).toBeCloseTo(4.8);
 });
