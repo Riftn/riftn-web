@@ -4,7 +4,7 @@ import { hasUnexpectedHan } from '../../../supabase/functions/_shared/translatio
 import { stripTranslatorNote } from '../../../supabase/functions/_shared/translator-note';
 import { reportPostEvent } from '@/lib/api/dehub/post-stats';
 import { useTranslation as _useCopy } from 'react-i18next';
-import { TranslationCooldown } from '@/lib/translation-cooldown';
+import { awaitPrepared, TranslationCooldown } from '@/lib/translation-cooldown';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 /**
  * Translatable Text Component
@@ -884,9 +884,9 @@ function requestTranslation(text: string, targetLang: string, isPublic: boolean,
 
   const request = (async () => {
     translationCooldown.assertReady(key);
-    const { data, error } = await supabase.functions.invoke('translate-text', {
+    const { data, error } = await awaitPrepared(() => supabase.functions.invoke('translate-text', {
       body: { text, targetLang, ...(isPublic && { public: true }), ...(isChat && { purpose: 'chat' }) },
-    });
+    }));
     if (error) {
       await translationCooldown.observe(key, error);
       throw error;

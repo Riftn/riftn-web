@@ -305,6 +305,9 @@ export function useFeatureRequest(id: string | null) {
       return normalizeRows([data as FeatureRequest])[0] ?? null;
     },
     enabled: !!id,
+    // One card is all a link asks for: keep trying through a weak connection.
+    retry: (failures) => failures < 4 && navigator.onLine,
+    retryDelay: (failures) => Math.min(500 * 2 ** failures, 4000),
     ...BOARD_FRESHNESS,
   });
 }

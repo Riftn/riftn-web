@@ -1364,7 +1364,7 @@ function BuildBoard() {
     (row: FeatureRequest) => mayShow(row) && (isFeatureStatusEditor(wallet) || !muted.has(row.author_wallet_address.toLowerCase())),
     [mayShow, muted, wallet],
   );
-  const { data: linkedRequest } = useFeatureRequest(authorWallet || savedOnly ? null : focusedRequestId);
+  const { data: linkedRequest, isLoading: isLinkLoading, isLoadingError: isLinkError, refetch: refetchLink } = useFeatureRequest(authorWallet || savedOnly ? null : focusedRequestId);
   const focusedRequest = linkedRequest && mayShow(linkedRequest) ? linkedRequest : null;
   const focusedCommentId = searchParams.get('comment');
   const scrollToComment = useRequestCommentScroll(locationKey, focusedCommentId);
@@ -1793,7 +1793,7 @@ function BuildBoard() {
       <div data-feed-swallow-bounds>
 <div ref={contentRef} className="px-2 sm:px-3 pt-2 pb-3">
 <FeedSwallowMotion>
-      <div hidden={activeTab !== 'requests' || showNotFeasible || savedOnly}>
+      <div hidden={activeTab !== 'requests' || showNotFeasible || savedOnly || isLinkLoading || isLinkError}>
         <PromptComposer receiveDraft={receiveDraft} initialCategory={initialCategory} focusRequest={composerFocus} onPosted={() => { setPerson(null); setSavedOnly(false); setCategory('all'); setSearchInput(''); setSort('newest'); }} />
         {!isFiltering && <TopBuildersCard compact />}
         {!isFiltering && <BuildActivity preview />}
@@ -1849,6 +1849,9 @@ function BuildBoard() {
           ))}
         </section>
       )}
+      {/* A link shows its place from the first moment, and says so when it could not load. */}
+      {isLinkLoading && <div data-link-pending className="mb-3"><FeatureSkeletons count={1} /></div>}
+      {isLinkError && <div className="mb-3"><RequestLoadError retry={() => refetchLink()} /></div>}
       {/* Keep the linked request and its comment in the matching status section. */}
       {focusedRequest && showFocusedRequest && (
         <div className="mb-3">
