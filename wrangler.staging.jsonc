@@ -73,7 +73,8 @@
       "!/love-lock-bridge-game/*",
       "!/faultline-game/*",
       "!/tide-crown-game/*",
-      "!/home-for-christmas-game/*"
+      "!/home-for-christmas-game/*",
+      "!/tv-play/*"
     ]
   }
 }

@@ -388,3 +388,38 @@ https://riftn.com/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=0, must-revalidate
   X-Robots-Tag: noindex
+
+# Playing on a TV. The Samsung and Vega TV apps are packages with no web
+# address, so SAMEORIGIN refuses them and there is no origin to allow by name.
+# These pages drop the header and play.js does the check instead: unless the
+# page around it is ours, the page blanks itself. Chartopia (wallets) and
+# God's Eye keep the header and are not offered in those two apps.
+/tv-play/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=0, must-revalidate
+  ! X-Frame-Options
+/tv-play/moves/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+/war-game/
+  ! X-Frame-Options
+/war-game/index.html
+  ! X-Frame-Options
+/jungle-game/
+  ! X-Frame-Options
+/jungle-game/index.html
+  ! X-Frame-Options
+/faultline-game/*
+  ! X-Frame-Options
+/tide-crown-game/*
+  ! X-Frame-Options
+/home-for-christmas-game/*
+  ! X-Frame-Options
+/chess-game/crown
+  ! X-Frame-Options
+/chess-game/crown.html
+  ! X-Frame-Options
+/street-slayer-game/play
+  ! X-Frame-Options
+/street-slayer-game/play.html
+  ! X-Frame-Options
