@@ -32,6 +32,7 @@ vi.mock('hls.js', () => ({ default: FakeHls }));
 import {
   clearVideoSource,
   isLadderPlayback,
+  playsSmall,
   reloadVideoSource,
   setVideoSource,
   syncVideoLoad,
@@ -97,6 +98,35 @@ describe('hls-vod', () => {
     setVideoSource(el, { src: MP4, hls: freshLadder() });
     await flush();
     expect(instances[0].config.startLevel).toBe(-1);
+  });
+
+  describe('with Data saver on', () => {
+    beforeEach(() => localStorage.setItem('dehub_lite_mode', 'on'));
+    afterEach(() => localStorage.removeItem('dehub_lite_mode'));
+
+    it('stays on the lowest rung in hls.js', async () => {
+      setVideoSource(video(), { src: MP4, hls: freshLadder() });
+      await flush();
+      expect(instances[0].config).toMatchObject({ startLevel: 0, capLevelToPlayerSize: false });
+      expect((instances[0] as any).autoLevelCapping).toBe(0);
+    });
+
+    it('asks for the one-quality ladder where the browser plays HLS itself, once', () => {
+      setVendor('Apple Computer, Inc.');
+      const el = video({ nativeHls: true });
+      const hls = 'https://cdn.test/videos/42/hls/small1/master.m3u8';
+      setVideoSource(el, { src: MP4, hls });
+      expect(el.getAttribute('src')).toMatch(/\/api\/media\/low\/42\/small1\/master\.m3u8$/);
+      const set = vi.spyOn(el, 'src', 'set');
+      setVideoSource(el, { src: MP4, hls });
+      expect(set).not.toHaveBeenCalled();
+    });
+
+    it('lets a video play by itself only when it has a ladder', () => {
+      expect(playsSmall(freshLadder())).toBe(true);
+      expect(playsSmall(undefined)).toBe(false);
+      expect(playsSmall(MP4)).toBe(false);
+    });
   });
 
   it('keeps to the preload rules: nothing for none, one segment for metadata, a buffer once playing', async () => {

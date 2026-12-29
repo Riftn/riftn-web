@@ -248,7 +248,7 @@ const DubMenuItem = lazy(() =>
 );
 import { VideoGlitchLoader } from '@/components/app/video/VideoGlitchLoaderLazy';
 import { cancelVideoPlayback, requestVideoPlayback } from '@/lib/video-start';
-import { isLadderPlayback, setVideoSource, syncVideoLoad, videoSourceOf } from '@/lib/hls-vod';
+import { isLadderPlayback, setVideoSource, syncVideoLoad, videoSourceOf, playsSmall } from '@/lib/hls-vod';
 import { usePlaybackRecovery } from '@/hooks/use-playback-recovery';
 import { usePostStage } from '@/components/app/post-stage/post-stage-context';
 import { StageCreatorRow } from '@/components/app/post-stage/StageCreatorRow';
@@ -900,6 +900,8 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
   // Slow-network / Data-Saver mode: suppress autoplay and video preloading so a
   // metered connection isn't spent fetching 50MB clips the user hasn't asked for.
   const { liteMode } = useConnectionQuality();
+  const liteModeRef = useRef(liteMode);
+  liteModeRef.current = liteMode;
   const isOwnPost = !!video.isOwner || !!(
     walletAddress && video.creatorId?.toLowerCase() === walletAddress.toLowerCase()
   );
@@ -1133,8 +1135,6 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
   // Phone feed preview (set further down): silent until the feed's sound is turned on.
   const feedPreviewRef = useRef(false);
   autoplayMutedRef.current = autoplayMuted;
-  const liteModeRef = useRef(liteMode);
-  liteModeRef.current = liteMode;
 
   // Video load gate: only videos at/near the viewport are allowed to pull bytes.
   // Off-screen cards render preload="none" (poster only) so the initial feed
@@ -2142,7 +2142,7 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
           if (!entry.isIntersecting && isPlayingRef.current && !audioToCornerRef.current) {
             pauseVideo();
             videoPlaybackManager.stop(instanceId);
-          } else if (entry.isIntersecting && homeMediaReady && surfaceActiveRef.current && isRendered(containerRef.current) && autoplayEnabledRef.current && !liteModeRef.current && !disableAutoplay && !isPlayingRef.current && videoRef.current?.dataset.userPaused !== 'true' && !video.isPPV && !isContentGated && !video.isAudio && playableVideoUrl && !hasErrorRef.current && !isVideoNotReady) {
+          } else if (entry.isIntersecting && homeMediaReady && surfaceActiveRef.current && isRendered(containerRef.current) && autoplayEnabledRef.current && !(liteModeRef.current && !playsSmall(ladderUrl)) && !disableAutoplay && !isPlayingRef.current && videoRef.current?.dataset.userPaused !== 'true' && !video.isPPV && !isContentGated && !video.isAudio && playableVideoUrl && !hasErrorRef.current && !isVideoNotReady) {
             let vid = videoRef.current;
             // Another copy of this post holds the element. Take it back unless
             // that copy is on screen — the post page open over the feed.

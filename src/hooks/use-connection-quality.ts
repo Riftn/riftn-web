@@ -65,6 +65,12 @@ export function getLiteMode(): boolean {
   return compute().liteMode;
 }
 
+/** A 2g link carries no video at all, however small. */
+export function isTooSlowForVideo(): boolean {
+  const type = getConnection()?.effectiveType;
+  return type === '2g' || type === 'slow-2g';
+}
+
 /** Set (or clear) the manual Data-Saver override and notify all consumers. */
 export function setLiteModePref(pref: LitePref): void {
   if (typeof localStorage === 'undefined') return;

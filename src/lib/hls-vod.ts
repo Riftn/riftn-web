@@ -29,6 +29,8 @@
  */
 import type Hls from 'hls.js';
 import type { HlsConfig } from 'hls.js';
+import { getLiteMode, isTooSlowForVideo } from '@/hooks/use-connection-quality';
+import { API_ORIGIN } from './api/api-origin';
 import { cdnMediaUrl } from './media-cdn';
 
 type Engine = 'hlsjs' | 'native' | 'file';
@@ -141,6 +143,23 @@ export function isHlsUrl(url: string | null | undefined): url is string {
   return !!url && /\.m3u8(?:[?#]|$)/i.test(url);
 }
 
+const POST_LADDER = /\/videos\/(\d+)\/hls\/([a-z0-9]+)\/master\.m3u8$/i;
+
+/**
+ * Data saver's copy of a ladder: only its smallest quality. For browsers that
+ * play HLS themselves, which can't be told which quality to stay on; hls.js
+ * is capped instead. Anything that is not a post's ladder is left as it is.
+ */
+function smallLadder(ladder: string): string {
+  const match = POST_LADDER.exec(ladder);
+  return match ? `${API_ORIGIN}/api/media/low/${match[1]}/${match[2]}/master.m3u8` : ladder;
+}
+
+/** With Data saver on, a feed video may still play by itself when it has a ladder to stay small on. */
+export function playsSmall(hls: string | null | undefined): boolean {
+  return isHlsUrl(hls) && !failedLadders.has(cdnMediaUrl(hls)) && !isTooSlowForVideo();
+}
+
 /**
  * What the element is playing, as the card asked for it: the MP4 URL, even
  * while hls.js has it on a `blob:` MediaSource. Use this, never
@@ -221,6 +240,10 @@ export function setVideoSource(el: HTMLVideoElement, options: VideoSourceOptions
   };
   sessions.set(el, session);
 
+  // The whole view stays on one quality; switching Data saver counts from the next video.
+  const small = getLiteMode();
+  const nativeLadder = small ? smallLadder(ladder) : ladder;
+
   // Capture phase on the element itself runs ahead of every listener the card
   // and the playback recovery added, so a ladder error is handled here and
   // never reaches them as a failed post.
@@ -250,7 +273,7 @@ export function setVideoSource(el: HTMLVideoElement, options: VideoSourceOptions
   };
 
   if (session.engine === 'native') {
-    el.src = ladder;
+    el.src = nativeLadder;
     return;
   }
 
@@ -262,7 +285,7 @@ export function setVideoSource(el: HTMLVideoElement, options: VideoSourceOptions
       if (!HlsCtor.isSupported()) {
         if (el.canPlayType(HLS_TYPE)) {
           session.engine = 'native';
-          el.src = ladder;
+          el.src = nativeLadder;
         } else {
           session.engine = 'file';
           el.src = src;
@@ -273,9 +296,9 @@ export function setVideoSource(el: HTMLVideoElement, options: VideoSourceOptions
         enableWorker: true,
         // Loading waits for the element's own preload rules (applyLoadPolicy).
         autoStartLoad: false,
-        startLevel: startLow ? 0 : -1,
+        startLevel: startLow || small ? 0 : -1,
         // A 400 px card never needs the 1080p rung, whatever the bandwidth.
-        capLevelToPlayerSize: true,
+        capLevelToPlayerSize: !small,
         maxBufferLength: METADATA_BUFFER_SECONDS,
         maxMaxBufferLength: METADATA_BUFFER_SECONDS,
         backBufferLength: 30,
@@ -283,6 +306,7 @@ export function setVideoSource(el: HTMLVideoElement, options: VideoSourceOptions
       const knownSpeed = measuredBitsPerSecond ?? connectionBitsPerSecond();
       if (knownSpeed) config.abrEwmaDefaultEstimate = knownSpeed;
       const player = new HlsCtor(config);
+      if (small) player.autoLevelCapping = 0;
       session.player = player;
       player.on(HlsCtor.Events.MANIFEST_PARSED, () => {
         session.parsed = true;
