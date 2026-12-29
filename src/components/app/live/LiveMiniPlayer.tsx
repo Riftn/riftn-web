@@ -43,6 +43,7 @@ import {
   useLiveMini,
   type LiveMini,
 } from '@/lib/live-mini';
+import { isLightCopyUrl, keepLightCopy } from '@/lib/live/light-copy';
 import { LIVE_HLS_CONFIG, playsNativeHls, takeWarmLiveHls } from '@/lib/live/hls-standby';
 import { startOnKeyframe } from '@/lib/live/keyframe-start';
 import { hasStreamEnded } from '@/lib/live-status';
@@ -203,6 +204,10 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
     catchUpToLiveEdge(video, hlsRef.current);
     play();
   }, [play]);
+
+  // The server makes the light copy only while someone asks for it.
+  const lightUrl = mini.urls.find(isLightCopyUrl);
+  useEffect(() => (lightUrl && !waitingForHost ? keepLightCopy(lightUrl) : undefined), [lightUrl, waitingForHost]);
 
   // Playback: the page's WebRTC session when it handed one over, else HLS.
   useEffect(() => {

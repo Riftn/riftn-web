@@ -29,6 +29,8 @@ describe('games on a TV', () => {
     expect(tv.source).toBe(game.exitSource);
     expect(!!tv.saves).toBe(!!game.saves);
     expect(existsSync(resolve(process.cwd(), `public${tv.art}`))).toBe(true);
+    // TVs draw a vector picture anew on every frame, and some newer ones stop responding on it.
+    expect(tv.art).not.toMatch(/\.svg$/);
     const page = read(`public${path}`);
     const tag = page.indexOf(`<script src="/tv-play/play.js" data-game="${slug}"></script>`);
     expect(tag).toBeGreaterThan(-1);

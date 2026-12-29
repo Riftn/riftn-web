@@ -21,9 +21,9 @@ import { cn } from '@/lib/utils';
 import { FadeRow } from '@/components/ui/fade-row';
 import { Switch } from '@/components/ui/switch';
 import { booksApi, bookErrorText, type Book, type BookInput, type BookMode, type BookPerson, type ImportResult, type SplitChapter } from '@/lib/api/dehub/books';
-import { getAccountByUsername } from '@/lib/api/dehub/users';
 import { FICTION_GENRES, MAX_BOOK_GENRES, NONFICTION_GENRES } from '@/lib/book-genres';
 import { personName } from '@/lib/person-name';
+import { FreeReaderSearch } from '@/components/app/books/FreeReaderSearch';
 import { BookChip, BookCover, COVER_PALETTES, genreLabel, useBookFonts, useBooksCopy } from '@/components/app/books/BookParts';
 import { manuscriptFromBytes, manuscriptFromMarkdown, manuscriptKind, type Manuscript } from '@/lib/manuscript-text';
 import { singleChapterManuscript, splitManuscriptText } from '@/lib/manuscript-split';
@@ -95,8 +95,6 @@ export default function BookPublishPage() {
   const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
   const [step, setStep] = useState<Step>(1);
   const [draft, setDraft] = useState<Draft>(EMPTY);
-  const [readerName, setReaderName] = useState('');
-  const [addingReader, setAddingReader] = useState(false);
   const [chapters, setChapters] = useState<SplitChapter[]>([]);
   const [fileName, setFileName] = useState('');
   const [found, setFound] = useState<{ words: number; skipped: string[] } | null>(null);
@@ -320,24 +318,6 @@ export default function BookPublishPage() {
     <Switch checked={on} onCheckedChange={onChange} aria-label={label} />
   );
 
-  const addReader = async () => {
-    const name = readerName.trim().replace(/^@/, '');
-    if (!name || addingReader) return;
-    if (draft.freeReaders.some((p) => p.username?.toLowerCase() === name.toLowerCase())) { setReaderName(''); return; }
-    if (draft.freeReaders.length >= MAX_FREE_READERS) { toast.error(tx('readersFull', { n: MAX_FREE_READERS })); return; }
-    setAddingReader(true);
-    try {
-      const u = await getAccountByUsername(name).catch(() => null);
-      const address = (u?.address || u?.wallet_address || '').toLowerCase();
-      if (!address) { toast.error(tx('readerNotFound', { name })); return; }
-      if (address === walletAddress?.toLowerCase() || draft.freeReaders.some((p) => p.address === address)) { setReaderName(''); return; }
-      set('freeReaders', [...draft.freeReaders, { address, username: u?.username ?? name, displayName: u?.displayName ?? null, avatar: u?.avatarImageUrl ?? null }]);
-      setReaderName('');
-    } finally {
-      setAddingReader(false);
-    }
-  };
-
   const genreChips = (list: readonly string[]) => (
     <div className="mt-1 flex flex-wrap gap-1.5">
       {list.map((g) => (
@@ -502,11 +482,12 @@ export default function BookPublishPage() {
           <div className="border-b py-2" style={HAIRLINE}>
             <span className="block text-[14px] text-zinc-300">{tx('readersByName')}</span>
             <span className="mt-0.5 block text-[12px] leading-snug text-zinc-500">{tx('readersByNameHint')}</span>
-            <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); void addReader(); }}>
-              <input value={readerName} onChange={(e) => setReaderName(e.target.value.slice(0, 40))} placeholder={tx('readersAddPlaceholder')} autoCapitalize="none" autoCorrect="off" spellCheck={false}
-                className="h-10 min-w-0 flex-1 rounded-xl bg-transparent px-3 text-[16px] text-white outline-none" style={CHIP} />
-              <button type="submit" data-kit-button="secondary" disabled={!readerName.trim() || addingReader} className="h-10 shrink-0 px-4 disabled:opacity-40">{tx('readersAdd')}</button>
-            </form>
+            <FreeReaderSearch label={tx('readersByName')} placeholder={tx('readersAddPlaceholder')} fieldStyle={CHIP}
+              exclude={new Set([walletAddress?.toLowerCase() ?? '', ...draft.freeReaders.map((p) => p.address)])}
+              onPick={(person) => {
+                if (draft.freeReaders.length >= MAX_FREE_READERS) { toast.error(tx('readersFull', { n: MAX_FREE_READERS })); return; }
+                set('freeReaders', [...draft.freeReaders, person]);
+              }} />
             {draft.freeReaders.length ? (
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {draft.freeReaders.map((p) => {

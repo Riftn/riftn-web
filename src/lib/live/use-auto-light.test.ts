@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { qualitySession, useAutoLight } from './use-auto-light';
+import { qualitySession, useAutoLight, useLightRetry } from './use-auto-light';
 
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { vi.useRealTimers(); });
@@ -56,4 +56,30 @@ it('asks for the lighter picture when a live will not start, and right away on t
   await act(async () => { vi.advanceTimersByTime(11 * 60_000); });
   const later = renderHook(() => useAutoLight(live('e'), false, () => false, () => true));
   expect(later.result.current.wanted).toBe(false);
+});
+
+it('tries a broken light copy again, further apart each time, and starts over on another live', async () => {
+  const { result, rerender } = renderHook(({ url }) => useLightRetry(url), { initialProps: { url: live('f') } });
+  const wait = (ms: number) => act(async () => { vi.advanceTimersByTime(ms); });
+  await act(async () => result.current.failed());
+  expect(result.current.blocked()).toBe(true);
+  await wait(8_000);
+  expect(result.current.blocked()).toBe(false);
+  expect(result.current.attempt).toBe(1);
+  await act(async () => result.current.failed());
+  await wait(8_000);
+  expect(result.current.blocked()).toBe(true);
+  await wait(7_000);
+  expect(result.current.attempt).toBe(2);
+  // A copy that played for over a minute has earned a quick return.
+  result.current.started();
+  await wait(61_000);
+  await act(async () => result.current.failed());
+  await wait(8_000);
+  expect(result.current.attempt).toBe(3);
+  await act(async () => result.current.failed());
+  rerender({ url: live('g') });
+  expect(result.current.blocked()).toBe(false);
+  await wait(60_000);
+  expect(result.current.attempt).toBe(3);
 });
