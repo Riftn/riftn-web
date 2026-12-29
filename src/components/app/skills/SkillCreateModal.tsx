@@ -139,7 +139,7 @@ export function SkillCreateModal({ open, onOpenChange, editing }: Props) {
               {assets.map((url, i) => (
                 <div key={url} className="relative w-16 h-16 rounded-lg overflow-hidden border border-white/10">
                   <img src={url} alt="" className="w-full h-full object-cover" />
-                  <button
+                  <button aria-label={t('common.remove')}
                     type="button"
                     onClick={() => setAssets((p) => p.filter((_, j) => j !== i))}
                     className="absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-black/80 flex items-center justify-center"

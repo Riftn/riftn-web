@@ -4524,6 +4524,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} أبلغ {{count}} أشخاص",
+    "notified": "{{count}} وصلهم إشعار",
     "flareNotified_one": "{{label}} أبلغ {{count}} شخص",
     "errors": {
       "flareFailed": "تعذر إرسال Signal Flare",
@@ -5535,7 +5536,6 @@
     "createSeoDescription": "اعمل عملة على منصة إطلاق Riftn.",
     "createTitle": "إنشاء عملة",
     "stepOf": "خطوة {{step}} من 3",
-    "close": "قفل",
     "fieldName": "اسمك كده",
     "namePlaceholder": "على سبيل المثال، عملة بيبي",
     "fieldTicker": "الرمز",
@@ -16247,7 +16247,6 @@
     "eb510e32623c": "استعمل تعزيزات بقوة البادج، أو اعمل تيم مع لحد سبعة تانيين عشان تفتحوا بادج مشترك أعلى.",
     "504282c0611d": "الاستخدام السابق",
     "54ead07b0a79": " استهلاك",
-    "90c3fd22b403": "هذي الدورة وأي شي لسه شغال.",
     "a7a3e94141c9": "لا حاجه من قبل مع هدا القوه.",
     "468415f0e112": "Ag",
     "b602b7029be6": "Pt",

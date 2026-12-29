@@ -237,29 +237,29 @@ export function RepostShareSheet({
           ))}
         </div>
 
-        <div data-stage-sheet-list className="mt-4 overflow-hidden rounded-xl">
+        <div data-stage-sheet-list className="mt-3">
           <button
             type="button"
             data-stage-view="quotes"
             onClick={onViewQuotes}
-            className="flex w-full items-center gap-3 px-3.5 py-3 text-left"
+            className="flex min-h-12 w-full items-center gap-3 py-3 text-left"
           >
             <Quote className="h-5 w-5 shrink-0" />
             <span className="flex-1 text-[15px] font-semibold">{t('postStage.viewQuotes', 'View quotes')}</span>
             <FaceStack faces={quoteFaces} />
-            <span data-stage-muted className="min-w-[1.5rem] text-right text-sm font-semibold tabular-nums">{formatCount(quoteCount)}</span>
+            {quoteCount > 0 && <span data-stage-muted className="min-w-[1.5rem] text-right text-sm font-semibold tabular-nums">{formatCount(quoteCount)}</span>}
             <ChevronRight data-stage-muted className="h-4 w-4 shrink-0" />
           </button>
           <button
             type="button"
             data-stage-view="reposts"
             onClick={onViewReposts}
-            className="flex w-full items-center gap-3 px-3.5 py-3 text-left"
+            className="flex min-h-12 w-full items-center gap-3 py-3 text-left"
           >
             <Repeat2 className="h-5 w-5 shrink-0" />
             <span className="flex-1 text-[15px] font-semibold">{t('postStage.viewReposts', 'View reposts')}</span>
             <FaceStack faces={repostFaces} />
-            <span data-stage-muted className="min-w-[1.5rem] text-right text-sm font-semibold tabular-nums">{formatCount(repostCount)}</span>
+            {repostCount > 0 && <span data-stage-muted className="min-w-[1.5rem] text-right text-sm font-semibold tabular-nums">{formatCount(repostCount)}</span>}
             <ChevronRight data-stage-muted className="h-4 w-4 shrink-0" />
           </button>
         </div>

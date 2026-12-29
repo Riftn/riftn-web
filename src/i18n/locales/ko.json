@@ -4744,6 +4744,7 @@
       "twelve": "열두 가지 파워"
     },
     "flareNotified_other": "{{label}}이(가) {{count}}명에게 알렸어요",
+    "notified": "{{count}}명에게 알림",
     "flareNotified_one": "{{label}}이(가) {{count}}명에게 알렸어요",
     "errors": {
       "flareFailed": "Signal Flare를 보내지 못했어요",
@@ -5793,7 +5794,6 @@
     "createSeoDescription": "Riftn 런치패드에서 코인을 생성합니다.",
     "createTitle": "동전 만들기",
     "stepOf": "{{step}}/3단계",
-    "close": "닫기",
     "fieldName": "이름",
     "namePlaceholder": "예: 페페 코인",
     "fieldTicker": "티커",
@@ -16691,7 +16691,6 @@
     "eb510e32623c": "배지 강화 부스트를 사용하거나 다른 7명과 팀을 이루어 더 높은 공유 배지를 잠금 해제하세요.",
     "504282c0611d": "과거 사용 내역",
     "54ead07b0a79": " 사용량",
-    "90c3fd22b403": "이 사이클과 모든 것이 여전히 활성화되어 있습니다.",
     "a7a3e94141c9": "이 파워는 아직 쓴 적이 없습니다.",
     "b62c681738d1": "Cu",
     "f223faa96f22": "Apple",

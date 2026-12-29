@@ -4498,6 +4498,7 @@
   },
   "superpowers": {
     "flareNotified_other": "Nampandre olona {{count}} i {{label}}",
+    "notified": "{{count}} nampahafantarina",
     "flareNotified_one": "Nampandre olona {{count}} i {{label}}",
     "errors": {
       "flareFailed": "Tsy afaka nandefa io Signal Flare io",
@@ -5507,7 +5508,6 @@
     "createSeoDescription": "Mamoròna vola madinika amin'ny fandefasana Riftn.",
     "createTitle": "Mamoròna vola madinika",
     "stepOf": "Dingana {{step}} tamin'ny 3",
-    "close": "AKAIKY",
     "fieldName": "Anarana",
     "namePlaceholder": "e.g. Pepe Coin",
     "tickerHint": "2–8 caractères, de A à Z, de 0 à 9",
@@ -16133,7 +16133,6 @@
     "eb510e32623c": "Ampiasao ny boost mifehy badge, na miara-miasa amin'ny fito hafa mba hahafaka ny badge iombonana avo kokoa.",
     "504282c0611d": "Fampiasana taloha",
     "54ead07b0a79": " usage",
-    "90c3fd22b403": "Ity tsiklin'ity sy izay mbola miasa.",
     "a7a3e94141c9": "Tsy misy past usage ho an'ity hery ity.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

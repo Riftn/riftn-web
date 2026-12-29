@@ -566,7 +566,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
             <DrawerHeader className="pl-0 pb-2">
               <DrawerTitle className="text-white">{t('postOptions.options')}</DrawerTitle>
             </DrawerHeader>
-            <div className="flex flex-col gap-1">
+            <div data-menu-rows className="flex flex-col gap-1">
               {/* Bookmark / pin / post info. Also on the action bar as icons
                   on desktop — both surfaces read the same state, so the menu is
                   a reliable place to find them at every width. */}
@@ -1028,7 +1028,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                     maxLength={100}
                   />
                   {pollOptions.length > 2 && (
-                    <button
+                    <button aria-label={t('common.remove')}
                       onClick={() => setPollOptions(pollOptions.filter((_, j) => j !== i))}
                       className="text-zinc-400 hover:text-white transition-colors"
                     >

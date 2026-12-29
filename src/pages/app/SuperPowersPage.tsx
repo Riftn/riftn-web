@@ -24,11 +24,11 @@ import { useBadgeTierLabel } from '@/i18n/badge-tier-label';
 import { localizeSuperPower } from '@/i18n/superpower-copy';
 import { Link, useSearchParams } from 'react-router-dom';
 import { TEAM_UP_PARAM } from '@/lib/team-up-link';
-import { Clock } from "lucide-react";
 import Lock from "@/components/ui/cut-icons/privacy";
 
 import ChevronRight from "@/components/ui/cut-icons/next";
 
+import { formatCount } from '@/lib/format-count';
 import { SuperPowerIcon } from '@/components/app/SuperPowerIcon';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
@@ -402,12 +402,7 @@ export default function SuperPowersPage() {
       <Drawer open={!!historyPower} onOpenChange={open => !open && setHistoryPower(null)}>
         <DrawerContent scrollable column glass className="px-4 pb-6">
           <DrawerHeader className="pl-0 pb-3">
-              <DrawerTitle className="text-white flex items-center gap-2">
-                {historyPower && (
-                  <SuperPowerIcon power={historyPower.key} alt="" className="w-8 h-8 shrink-0 object-contain" />
-                )}
-                {historyPower?.label}{_copy("copy.54ead07b0a79", { defaultValue: " usage" })}</DrawerTitle>
-              <p className="text-xs text-zinc-400">{_copy("copy.90c3fd22b403", { defaultValue: "This cycle and anything still active." })}</p>
+              <DrawerTitle className="text-white">{historyPower?.label}{_copy("copy.54ead07b0a79", { defaultValue: " usage" })}</DrawerTitle>
           </DrawerHeader>
 
           <div className="flex flex-col">
@@ -418,16 +413,16 @@ export default function SuperPowersPage() {
                 const notificationPower = booking.power === 'signal_flare' || booking.power === 'harpoon';
                 const result = notificationPower
                   ? booking.signalDeliveryStatus === 'sent'
-                    ? `${booking.signalRecipients ?? 0} notified`
+                    ? t('superpowers.notified', { count: formatCount(booking.signalRecipients ?? 0), defaultValue: '{{count}} notified' })
                     : booking.signalDeliveryStatus === 'failed'
                       ? _copy("copy.ed2c694616cc", { defaultValue: "Delivery retrying" })
                       : booking.power === 'harpoon' ? _copy("copy.9cae0c163a3b", { defaultValue: "Notifying badge holders" }) : _copy("copy.67bd3636b2de", { defaultValue: "Notifying followers" })
                   : t('superpowers.seenCount', {
-                      count: booking.served,
-                      defaultValue: `${booking.served} seen`,
+                      count: formatCount(booking.served),
+                      defaultValue: `${formatCount(booking.served)} seen`,
                     });
                 const subject = booking.tokenId != null
-                  ? `Post #${booking.tokenId}`
+                  ? t('fractions.postNumber', { id: booking.tokenId })
                   : booking.category || historyPower?.label || booking.power;
 
                 return (
@@ -435,7 +430,6 @@ export default function SuperPowersPage() {
                     key={booking.id}
                     className="border-b border-white/10 py-3 flex items-center gap-3 last:border-b-0"
                   >
-                    <Clock className="w-4 h-4 text-zinc-500 shrink-0" aria-hidden="true" />
                     <div className="min-w-0 flex-1">
                       {booking.tokenId != null ? (
                         <Link to={`/app/post/${booking.tokenId}`} className="text-sm text-white hover:underline truncate block">
@@ -449,7 +443,7 @@ export default function SuperPowersPage() {
                       </p>
                     </div>
                     <div className="text-right shrink-0">
-                      <p className="text-[12px] font-medium text-zinc-200 tabular-nums">{result}</p>
+                      <p className="text-xs font-medium text-zinc-200 tabular-nums">{result}</p>
                       {!notificationPower && (
                         <p className="text-xs text-zinc-400 mt-0.5">
                           {booking.live

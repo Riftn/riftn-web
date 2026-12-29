@@ -180,7 +180,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   // Content
   { tab: 'content', anchor: 'posting-chain', label: 'Posting chain', labelKey: 'settings.postingChain', keywords: 'post mint blockchain network base bnb ethereum solana database' },
   { tab: 'content', anchor: 'mature-content', label: 'Show Mature Content', labelKey: 'settings.matureContent', keywords: 'nsfw adult sensitive explicit filter' },
-  { tab: 'content', anchor: 'show-stories', label: 'Show Stories on Home', labelKey: 'settings.showStories', keywords: 'moments stories hide shelf hikaye hikâyeler' },
+  { tab: 'content', anchor: 'show-stories', label: 'Show stories on Home', labelKey: 'settings.showStories', keywords: 'moments stories hide shelf hikaye hikâyeler' },
   { tab: 'content', anchor: 'today-bar', label: "Show What’s on today?", labelKey: 'settings.todayBar', keywords: "what's on today whats bar background show restore hide home composer" },
   { tab: 'content', anchor: 'shorts-whole', label: 'Show the whole video in Shorts', labelKey: 'settings.shortsWhole', keywords: 'shorts crop cut sides full picture fit zoom' },
   { tab: 'content', anchor: 'hide-watched', label: 'Hide watched videos', labelKey: 'settings.hideWatched', keywords: 'seen history feed' },

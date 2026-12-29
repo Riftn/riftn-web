@@ -2108,7 +2108,7 @@ function AssistantPageForAccount() {
             alt={_copy("copy.ac6d9b76a141", { defaultValue: "Attached" })}
             className="max-h-20 rounded-lg object-contain"
           />
-          <button
+          <button aria-label={t('common.remove')}
             onClick={() => setAttachedImage(null)}
             className="absolute -top-1.5 -right-1.5 w-5 h-5 bg-red-500/90 rounded-full flex items-center justify-center"
           >

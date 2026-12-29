@@ -228,7 +228,7 @@ export function SwapToTokenDrawer({
   return (
     <>
     <Drawer open={open} onOpenChange={handleClose}>
-      <DrawerContent column glass hideHandle={false}>
+      <DrawerContent column glass>
         <DrawerHeader>
           <DrawerTitle className="text-white">{_copy("copy.9b5f8d89fc43", { defaultValue: "Buy {{value1}}", value1: tokenLabel(targetSymbol) })}</DrawerTitle>
         </DrawerHeader>
@@ -362,7 +362,7 @@ export function SwapToTokenDrawer({
 
     {/* Token Picker Drawer */}
     <Drawer open={tokenPickerOpen} onOpenChange={setTokenPickerOpen}>
-      <DrawerContent column glass hideHandle={false}>
+      <DrawerContent column glass>
         <DrawerHeader>
           <DrawerTitle className="text-white">{_copy("copy.cd2a7fc0fddf", { defaultValue: "Select token to pay with" })}</DrawerTitle>
         </DrawerHeader>

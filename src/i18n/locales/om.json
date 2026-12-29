@@ -4502,6 +4502,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} nama {{count}} beeksise",
+    "notified": "{{count}} beeksifame",
     "flareNotified_one": "{{label}} nama {{count}} beeksise",
     "errors": {
       "flareFailed": "Signal Flare sana erguun hin danda'amne",
@@ -5510,7 +5511,6 @@
     "createSeoDescription": "Riftn launchpad irratti saantima uumi.",
     "createTitle": "Saantima uumuu",
     "stepOf": "Tarkaanfii {{step}} kan 3",
-    "close": "Cufuu",
     "fieldName": "maqaa",
     "namePlaceholder": "fkn Pepe Coin",
     "tickerHint": "2–8 chaarkii, A–Z, 0–9",
@@ -16148,7 +16148,6 @@
     "eb510e32623c": "Boosts baajii-powered fayyadami, ykn Baajii qooddame ol'aanaa ta'e banuuf hanga torbaa biroo waliin Team up.",
     "504282c0611d": "Itti fayyadama darbe",
     "54ead07b0a79": " usage",
-    "90c3fd22b403": "Marsaa kanaa fi wanti hanga ammaatti hojjetu hundi.",
     "a7a3e94141c9": "Humni kun hanga ammaatti hin fayyadamne.",
     "b62c681738d1": "Cu",
     "b602b7029be6": "Pt",

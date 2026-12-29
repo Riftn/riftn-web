@@ -81,7 +81,7 @@ export function GroupGiftCard({ id, communityId, walletAddress, canTake, compact
         <div className="h-full rounded-full transition-[width] duration-300" style={{ width: `${(gift.taken / gift.people) * 100}%`, background: 'var(--tint-accent, #fff)' }} />
       </div>
       {gift.mine ? (
-        <p data-group-gift-state className="mt-3 text-sm font-semibold text-white">{t('groupGift.youGot', { share: count(gift.share), defaultValue: 'You got {{share}} Tokens' })}</p>
+        <p data-group-gift-state className="mt-3 text-sm font-semibold text-white">{t('groupGift.youGot', { share: count(gift.share), defaultValue: 'You got {{share}} tokens' })}</p>
       ) : !gift.open ? (
         <p data-group-gift-state className="mt-3 text-sm text-zinc-400">
           {gift.taken >= gift.people ? t('groupGift.allTaken', { defaultValue: 'Every share is taken' }) : t('groupGift.ended', { defaultValue: 'This gift has ended' })}

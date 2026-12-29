@@ -823,19 +823,19 @@ export function PostAccessToggles({
             {postCategories.length > 0 && (
             <div className="flex flex-wrap items-center gap-1.5 pl-6">
               {selectedCategoriesArray.length < MAX_CATEGORIES && (
-                <button type="button" onClick={() => { setCategoryDrawerOpen(true); }} className="text-xs text-white/50 hover:text-white">
+                <button aria-label={t('createPage.add')} type="button" onClick={() => { setCategoryDrawerOpen(true); }} className="text-xs text-white/50 hover:text-white">
                   <Plus className="w-3.5 h-3.5" />
                 </button>
               )}
               {postCategories.map((cat) => (
                 <span key={cat} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] bg-white/10 text-white/80 border border-white/10">
                   {cat}
-                  <button type="button" onClick={() => removeCategory(cat)} className="hover:text-red-400 transition-colors">
+                  <button aria-label={t('common.remove')} type="button" onClick={() => removeCategory(cat)} className="hover:text-red-400 transition-colors">
                     <X className="w-2.5 h-2.5" />
                   </button>
                 </span>
               ))}
-              <button
+              <button aria-label={t('common.save')}
                 type="button"
                 onClick={() => {
                   localStorage.setItem('post_default_categories', selectedCategory);
@@ -888,14 +888,14 @@ export function PostAccessToggles({
                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] bg-white/10 text-white/80 border border-white/10">
                   <Users className="w-2.5 h-2.5" />
                   {userCommunities.find(m => m.communities.slug === selectedCommunitySlug)?.communities.name || selectedCommunitySlug}
-                  <button type="button" onClick={() => {
+                  <button aria-label={t('common.remove')} type="button" onClick={() => {
                     const next = selectedCategoriesArray.filter(c => !communitySlugs.has(c)).join('|||');
                     setSelectedCategory(next);
                   }} className="hover:text-red-400 transition-colors">
                     <X className="w-2.5 h-2.5" />
                   </button>
                 </span>
-                <button
+                <button aria-label={t('common.save')}
                   type="button"
                   onClick={() => {
                     localStorage.setItem('post_default_categories', selectedCategory);
@@ -1229,7 +1229,7 @@ export function PostAccessToggles({
                 {selectedCategoriesArray.map((cat) => (
                   <span key={cat} className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs bg-white/15 text-white border border-white/20">
                     {cat}
-                    <button type="button" onClick={() => removeCategory(cat)} className="hover:text-red-400 transition-colors">
+                    <button aria-label={t('common.remove')} type="button" onClick={() => removeCategory(cat)} className="hover:text-red-400 transition-colors">
                       <X className="w-3 h-3" />
                     </button>
                   </span>
@@ -1260,7 +1260,7 @@ export function PostAccessToggles({
                 autoFocus
               />
               {categorySearch && (
-                <button
+                <button aria-label={t('sidebar.clearSearch')}
                   type="button"
                   onClick={() => setCategorySearch.complete(categorySearch, '')}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"

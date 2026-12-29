@@ -96,7 +96,7 @@ export function ImageTranslationSheet({
           <div className="flex items-center justify-between">
             <DrawerTitle className="text-white font-semibold flex items-center gap-2">
               <Languages className="w-5 h-5 text-white" />{_copy("copy.374c72f1af45", { defaultValue: "Image translation" })}</DrawerTitle>
-            <button
+            <button aria-label={_copy('common.close')}
               onClick={onClose}
               className="w-8 h-8 rounded-xl flex items-center justify-center text-zinc-400 hover:text-white hover:bg-zinc-800 transition-colors"
             >

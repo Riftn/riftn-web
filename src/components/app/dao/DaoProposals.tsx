@@ -248,7 +248,7 @@ function ProposeDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (o
 
   return (
     <Drawer open={open} onOpenChange={(next) => { if (!create.isPending) onOpenChange(next); }}>
-      <DrawerContent column glass hideHandle={false}>
+      <DrawerContent column glass>
         <div className="mx-auto w-full max-w-lg overflow-y-auto p-4 pb-8 max-h-[88vh]">
           <DrawerHeader className="p-0 mb-4">
             <DrawerTitle className="text-white">{_copy("copy.3d08de9152fe", { defaultValue: "Propose to the DAO" })}</DrawerTitle>
@@ -417,7 +417,7 @@ function PaymentDrawer({ proposal, onOpenChange }: { proposal: DaoProposal | nul
 
   return (
     <Drawer open={!!proposal && !hiddenForUnlock} onOpenChange={(open) => { if (!sending && !submitting) onOpenChange(open); }}>
-      <DrawerContent column glass hideHandle={false}>
+      <DrawerContent column glass>
         <div className="mx-auto w-full max-w-lg overflow-y-auto p-4 pb-8 max-h-[88vh]">
           <DrawerHeader className="p-0 mb-4"><DrawerTitle className="text-white">{_copy("copy.2e9242e6ef08", { defaultValue: "Pay accepted buy offer" })}</DrawerTitle></DrawerHeader>
           <div className="space-y-4">

@@ -7476,6 +7476,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} notificó a {{count}} personas",
+    "notified": "{{count}} notificados",
     "flareNotified_one": "{{label}} notificó a {{count}} persona",
     "errors": {"flareFailed": "No se pudo enviar esa Signal Flare", "tooManyRunning": "Puedes tener {{max}} impulsos activos o en cola a la vez", "matureBlocked": "Las publicaciones para adultos no se pueden impulsar al feed público", "ownPostsOnly": "Solo puedes impulsar tus propias publicaciones", "publicOnly": "Solo se pueden impulsar publicaciones públicas", "postUnavailable": "Esa publicación no está disponible", "notAvailable": "Ese superpoder aún no está disponible", "unlocksAt": "{{power}} se desbloquea en {{tier}}", "needsBadge": "Los SuperPowers necesitan una insignia de staking. Haz staking de tokens para desbloquearlos.", "notificationNoSchedule": "Los poderes de notificación se envían al instante y no se pueden programar", "boostsUsedUp": "Has usado tus {{total}} impulsos de este ciclo. Más el {{date}}.", "flaresUsedUp": "Has usado tus {{total}} Signal Flares de este ciclo. Más el {{date}}.", "flareAlreadySent": "Ya enviaste una flare para esa publicación", "flareCooldown": "Puedes enviar una Signal Flare cada 24 horas"},
     "title": "SuperPoderes",
@@ -7818,7 +7819,7 @@
     "tokensSoonHint": "No se ha cobrado nada. Vuelve a intentarlo dentro de un rato.",
     "yourBalance": "Tu saldo",
     "needMoreTokens": "Necesitas {{amount}} tokens más",
-    "orderPending": "Estamos registrando tu pedido. Tus tokens quedan reservados y vuelven a ti si no se completa.",
+    "orderBeingPlaced": "Estamos registrando tu pedido. Tus tokens quedan reservados y vuelven a ti si no se completa.",
     "optionsLabel": "Opciones (talla, color…)",
     "optionsHint": "Cada opción puede tener su propio precio y existencias. Deja el precio vacío para usar el precio principal.",
     "optionNamePlaceholder": "p. ej. M / Rojo",
@@ -8702,7 +8703,6 @@
     "createSeoDescription": "Crea una moneda en el launchpad de Riftn.",
     "createTitle": "Crear una moneda",
     "stepOf": "Paso {{step}} de 3",
-    "close": "Cerrar",
     "fieldName": "Nombre",
     "namePlaceholder": "p. ej. Pepe Coin",
     "fieldTicker": "Símbolo",
@@ -21040,7 +21040,6 @@
     "eb510e32623c": "Usa impulsos impulsados por insignias, o forma equipo con hasta siete personas más para desbloquear una insignia compartida más alta.",
     "504282c0611d": "Historial",
     "54ead07b0a79": " uso",
-    "90c3fd22b403": "Este ciclo y todo lo que sigue activo.",
     "a7a3e94141c9": "Aún no hay usos de este poder.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",
@@ -24149,7 +24148,7 @@
   },
   "roomPreview": {
     "you": "Tú",
-    "voice": "🎤 Mensaje de voz"
+    "voice": "Mensaje de voz"
   },
   "coAuthors": {
     "invite": "Invitar a un coautor",

@@ -3645,14 +3645,14 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
               <button type="button" data-drawer-close onClick={closeOptions} aria-label={t('common.close')}><X /></button>
             </DrawerHeader>
           ) : (
-          <DrawerHeader className="relative shrink-0 pb-2">
+          <DrawerHeader className="relative shrink-0 pl-0 pb-2">
             <DrawerTitle className="text-white">{_copy("copy.d0db8b5e364b", { defaultValue: "Options" })}</DrawerTitle>
           </DrawerHeader>
           )}
           {/* The list scrolls under its header, so the header always pulls the drawer. */}
           <div data-drawer-scroll className="min-h-0 flex-auto overflow-y-auto [touch-action:pan-y]">
           {filtersOpen || isLiveSlide ? feedOptions : (
-          <div className="flex flex-col gap-1">
+          <div data-menu-rows className="flex flex-col gap-1">
             {onBrowse && <button type="button" className="flex items-center gap-3 p-3" onClick={() => { closeOptions(); onBrowse(); }}>
               <ReelFilter className="size-5" />{t('explorePage.filters')}
             </button>}
@@ -3885,10 +3885,10 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
           else stays in the ⋯ options, so no action is in both. */}
       <Drawer open={sharePanelOpen} onOpenChange={setSharePanelOpen}>
         <DrawerContent scrollable glass className="px-4 pb-6 md:left-[calc(50%_-_15rem)] md:right-auto md:w-[30rem]">
-          <DrawerHeader className="relative pb-2">
+          <DrawerHeader className="relative pl-0 pb-2">
             <DrawerTitle className="text-white">{t('postOptions.share')}</DrawerTitle>
           </DrawerHeader>
-          <div data-shorts-share-panel className="flex flex-col gap-1">
+          <div data-menu-rows data-shorts-share-panel className="flex flex-col gap-1">
             {isReposted || shortIsPublic ? (
               <button data-shorts-repost={isReposted ? 'undo' : 'repost'} onClick={() => { setSharePanelOpen(false); if (!walletAddress) { openLoginModal(); return; } void handleRepost(); }} className={SHARE_ROW}>
                 <Repeat2 className="w-5 h-5" />{isReposted ? t('postStage.undoRepost') : t('copy.f4fd9adb8f2d')}

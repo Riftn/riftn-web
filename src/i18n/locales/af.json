@@ -4521,6 +4521,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} het {{count}} mense in kennis gestel",
+    "notified": "{{count}} in kennis gestel",
     "flareNotified_one": "{{label}} het {{count}} persoon in kennis gestel",
     "errors": {
       "flareFailed": "Kon nie daardie Signal Flare stuur nie",
@@ -5530,7 +5531,6 @@
     "createSeoDescription": "Skep 'n muntstuk op die Riftn-launchpad.",
     "createTitle": "Skep 'n muntstuk",
     "stepOf": "Stap {{step}} van 3",
-    "close": "Sluit",
     "fieldName": "Naam",
     "namePlaceholder": "e.G. Pepe Muntstuk",
     "tickerHint": "2–8 karakters, A–Z, 0–9",
@@ -16189,7 +16189,6 @@
     "eb510e32623c": "Gebruik badge-verhoogde verhoogings, of saamwerk met soveel as sewe ander om 'n hoër gedeelde badge te ontsluit.",
     "504282c0611d": "Verlede gebruik",
     "54ead07b0a79": " gebruik",
-    "90c3fd22b403": "Hierdie siklus en enige aktiewe nog.",
     "a7a3e94141c9": "Geen verlede gebruik vir hierdie krag nog.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

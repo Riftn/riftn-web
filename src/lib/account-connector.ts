@@ -59,11 +59,11 @@ export const PERMISSIONS = [
   { scope: 'dehub:generate', key: 'Generate', title: 'Use your Creator Studio balance' },
   { scope: 'dehub:moderation', key: 'Moderation', title: 'Block, mute and report' },
   { scope: 'dehub:agents', key: 'Agents', title: 'Act as your agents' },
-  { scope: 'dehub:money', key: 'Money', title: 'See your Tokens and earnings' },
+  { scope: 'dehub:money', key: 'Money', title: 'See your tokens and earnings' },
   { scope: 'dehub:messages', key: 'Messages', title: 'Read and send messages' },
   { scope: 'dehub:gpu', key: 'Gpu', title: 'Rent GPUs on your network account' },
-  { scope: 'dehub:spend', key: 'Spend', title: 'Pay with your Tokens' },
-  { scope: 'dehub:ads', key: 'Ads', title: 'Run ads with your Tokens' },
+  { scope: 'dehub:spend', key: 'Spend', title: 'Pay with your tokens' },
+  { scope: 'dehub:ads', key: 'Ads', title: 'Run ads with your tokens' },
 ] as const;
 /** The ones worth naming next to a linked app: acting for others, private chats and paying. */
 const NAMED = ['dehub:agents', 'dehub:messages', 'dehub:gpu', ...SPENDING];

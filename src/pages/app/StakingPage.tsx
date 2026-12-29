@@ -1023,7 +1023,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
                 <RefreshCw className={cn("w-3.5 h-3.5", syncingDeposits && "animate-spin")} />
               </button>
             </div>
-            <button onClick={() => setShowDeposits(false)} className="text-white/40 hover:text-white transition-colors">
+            <button aria-label={t('common.close')} onClick={() => setShowDeposits(false)} className="text-white/40 hover:text-white transition-colors">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -1076,7 +1076,7 @@ function LegacyStakingPage({ withdrawalsOnly = false, embedded = false }: { with
               <h2 className="text-sm font-semibold text-white/70">{_copy("copy.a7b7e36d6fdf", { defaultValue: "Your withdrawals" })}</h2>
               <p className="text-xs text-white/30 mt-0.5">{_copy("copy.31a3711c4ab5", { defaultValue: "All your withdrawal transactions" })}</p>
             </div>
-            <button onClick={() => setShowWithdrawals(false)} className="text-white/40 hover:text-white transition-colors">
+            <button aria-label={t('common.close')} onClick={() => setShowWithdrawals(false)} className="text-white/40 hover:text-white transition-colors">
               <X className="w-4 h-4" />
             </button>
           </div>

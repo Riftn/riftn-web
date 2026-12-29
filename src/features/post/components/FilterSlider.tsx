@@ -36,7 +36,7 @@ export function FilterSlider({
           {isModified && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <button
+                <button aria-label={_copy('settings.reset')}
                   onClick={() => onChange(defaultValue)}
                   className="p-1 hover:bg-white/10 rounded transition-colors"
                 >

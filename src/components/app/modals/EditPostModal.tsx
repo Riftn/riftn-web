@@ -574,7 +574,7 @@ export function EditPostModal({
                 className="flex items-center gap-1 px-3 py-1 bg-white/10 text-white text-xs rounded-lg border border-white/10"
               >
                 {cat}
-                <button onClick={() => handleRemoveCategory(cat)} className="hover:text-red-400">
+                <button aria-label={t('common.remove')} onClick={() => handleRemoveCategory(cat)} className="hover:text-red-400">
                   <X className="w-3 h-3" />
                 </button>
               </span>

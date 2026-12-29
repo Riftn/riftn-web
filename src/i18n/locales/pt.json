@@ -4776,6 +4776,7 @@
       "twelve": "12 poderes"
     },
     "flareNotified_other": "{{label}} notificou {{count}} pessoas",
+    "notified": "{{count}} notificados",
     "flareNotified_one": "{{label}} notificou {{count}} pessoa",
     "errors": {
       "flareFailed": "Não foi possível enviar esse Signal Flare",
@@ -5828,7 +5829,6 @@
     "createSeoDescription": "Crie uma moeda na plataforma de lançamento do Riftn.",
     "createTitle": "Criar uma moeda",
     "stepOf": "Passo {{step}} de 3",
-    "close": "Fechar",
     "fieldName": "Nome",
     "namePlaceholder": "por exemplo, Pepe Coin",
     "fieldTicker": "Faixa de texto",
@@ -16754,7 +16754,6 @@
     "eb510e32623c": "Use os boosts do seu distintivo ou junte-se a até sete pessoas para desbloquear um distintivo compartilhado mais alto.",
     "504282c0611d": "Uso passado",
     "54ead07b0a79": " uso",
-    "90c3fd22b403": "Este ciclo e qualquer coisa ainda ativa.",
     "a7a3e94141c9": "Nenhum uso passado para esse poder ainda.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

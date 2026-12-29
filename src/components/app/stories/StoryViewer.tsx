@@ -1343,7 +1343,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
                   {isAuthenticated && <SheetButton onClick={() => setSheet('share-dm')}><Send className="size-[18px]" />{t('copy.20e392c29da3', { defaultValue: 'Send in a message' })}</SheetButton>}
                   <SheetButton onClick={() => void copyLink()}><Link2 className="size-[18px]" />{t('postOptions.copyLink', { defaultValue: 'Copy link' })}</SheetButton>
                   {typeof navigator.share === 'function' && <SheetButton onClick={() => void shareLink()}><ShareIcon className="size-[18px]" />{t('stories.share', { defaultValue: 'Share' })}</SheetButton>}
-                  <SheetButton onClick={remix}><Repeat2 className="size-[18px]" />{t('stories.addToMoment', { defaultValue: 'Add to your Story' })}</SheetButton>
+                  <SheetButton onClick={remix}><Repeat2 className="size-[18px]" />{t('stories.addToMoment', { defaultValue: 'Add to your story' })}</SheetButton>
                 </div>
               )}
               {sheet === 'more' && item.activity && (

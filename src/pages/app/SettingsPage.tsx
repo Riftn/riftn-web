@@ -3266,7 +3266,7 @@ function ContentSettings() {
           <SettingToggle
             icon={Eye}
             anchor="show-stories"
-            title={t('settings.showStories', 'Show Stories on Home')}
+            title={t('settings.showStories', 'Show stories on Home')}
             defaultChecked={storiesEnabled}
             onCheckedChange={setStoriesEnabled}
             disabled={!canChange}
@@ -4146,7 +4146,7 @@ function AssetsSettings() {
           marketplace tab — two screens disagreeing about what you own is
           exactly the bug this feature cannot afford. */}
       <Drawer open={usernamesDrawerOpen} onOpenChange={setUsernamesDrawerOpen}>
-        <DrawerContent column glass hideHandle={false} className="px-4 pt-1 pb-8">
+        <DrawerContent column glass className="px-4 pb-8">
           <DrawerHeader className="px-0">
             <DrawerTitle>{t('settings.usernames')}</DrawerTitle>
           </DrawerHeader>

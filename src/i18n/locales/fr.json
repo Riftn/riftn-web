@@ -7476,6 +7476,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} a notifié {{count}} personnes",
+    "notified": "{{count}} notifiés",
     "flareNotified_one": "{{label}} a notifié {{count}} personne",
     "errors": {"flareFailed": "Impossible d'envoyer ce Signal Flare", "tooManyRunning": "Vous pouvez avoir {{max}} boosts actifs ou en file d'attente à la fois", "matureBlocked": "Les publications pour adultes ne peuvent pas être boostées dans le fil public", "ownPostsOnly": "Vous ne pouvez booster que vos propres publications", "publicOnly": "Seules les publications publiques peuvent être boostées", "postUnavailable": "Cette publication n'est pas disponible", "notAvailable": "Ce superpouvoir n'est pas encore disponible", "unlocksAt": "{{power}} se débloque au niveau {{tier}}", "needsBadge": "Les SuperPowers nécessitent un badge de staking. Stakez des tokens pour les débloquer.", "notificationNoSchedule": "Les pouvoirs de notification sont envoyés immédiatement et ne peuvent pas être programmés", "boostsUsedUp": "Vous avez utilisé vos {{total}} boosts de ce cycle. Prochains le {{date}}.", "flaresUsedUp": "Vous avez utilisé vos {{total}} Signal Flares de ce cycle. Prochains le {{date}}.", "flareAlreadySent": "Vous avez déjà envoyé un flare pour cette publication", "flareCooldown": "Vous pouvez envoyer un Signal Flare toutes les 24 heures"},
     "title": "SuperPouvoirs",
@@ -7818,7 +7819,7 @@
     "tokensSoonHint": "Rien n'a été débité. Réessayez dans un petit moment.",
     "yourBalance": "Votre solde",
     "needMoreTokens": "Il vous manque {{amount}} tokens",
-    "orderPending": "Ta commande est en cours. Tes tokens sont réservés et te reviennent si elle n'aboutit pas.",
+    "orderBeingPlaced": "Votre commande est en cours. Vos tokens sont réservés et vous reviennent si elle n'aboutit pas.",
     "optionsLabel": "Options (taille, couleur…)",
     "optionsHint": "Chaque option peut avoir son propre prix et son stock. Laissez le prix vide pour utiliser le prix principal.",
     "optionNamePlaceholder": "ex. M / Rouge",
@@ -8702,7 +8703,6 @@
     "createSeoDescription": "Créez une pièce sur la rampe de lancement Riftn.",
     "createTitle": "Créer une pièce",
     "stepOf": "Étape {{step}} sur 3",
-    "close": "Fermer",
     "fieldName": "Nom",
     "namePlaceholder": "par exemple Pepe Coin",
     "fieldTicker": "Symbole",
@@ -21040,7 +21040,6 @@
     "eb510e32623c": "Utilisez des bonus alimentés par badge ou faites équipe avec jusqu'à sept autres personnes pour débloquer un badge partagé plus élevé.",
     "504282c0611d": "Historique",
     "54ead07b0a79": " utilisation",
-    "90c3fd22b403": "Ce cycle et tout ce qui est encore actif.",
     "a7a3e94141c9": "Aucune utilisation de ce pouvoir pour l'instant.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",
@@ -24149,7 +24148,7 @@
   },
   "roomPreview": {
     "you": "Vous",
-    "voice": "🎤 Message vocal"
+    "voice": "Message vocal"
   },
   "coAuthors": {
     "invite": "Inviter un co-auteur",

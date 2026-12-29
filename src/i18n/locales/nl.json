@@ -7477,6 +7477,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} heeft {{count}} mensen op de hoogte gebracht",
+    "notified": "{{count}} op de hoogte gebracht",
     "flareNotified_one": "{{label}} heeft {{count}} persoon op de hoogte gebracht",
     "errors": {"flareFailed": "Kan die Signal Flare niet versturen", "tooManyRunning": "Je kunt {{max}} boosts tegelijk actief of in de wachtrij hebben", "matureBlocked": "Posts voor volwassenen kunnen niet naar de openbare feed worden geboost", "ownPostsOnly": "Je kunt alleen je eigen posts boosten", "publicOnly": "Alleen openbare posts kunnen worden geboost", "postUnavailable": "Die post is niet beschikbaar", "notAvailable": "Die superkracht is nog niet beschikbaar", "unlocksAt": "{{power}} wordt ontgrendeld bij {{tier}}", "needsBadge": "SuperPowers vereisen een staking-badge. Stake tokens om ze te ontgrendelen.", "notificationNoSchedule": "Meldingskrachten worden direct verstuurd en kunnen niet worden ingepland", "boostsUsedUp": "Je hebt alle {{total}} boosts van deze cyclus gebruikt. Nieuwe op {{date}}.", "flaresUsedUp": "Je hebt alle {{total}} Signal Flares van deze cyclus gebruikt. Nieuwe op {{date}}.", "flareAlreadySent": "Je hebt al een flare voor die post verstuurd", "flareCooldown": "Je kunt elke 24 uur één Signal Flare versturen"},
     "title": "Superkrachten",
@@ -7819,7 +7820,7 @@
     "tokensSoonHint": "Er is niets afgeschreven. Probeer het over een poosje opnieuw.",
     "yourBalance": "Je saldo",
     "needMoreTokens": "Je hebt nog {{amount}} tokens nodig",
-    "orderPending": "Je bestelling wordt geplaatst. Je tokens staan apart en komen terug als het niet lukt.",
+    "orderBeingPlaced": "Je bestelling wordt geplaatst. Je tokens staan apart en komen terug als het niet lukt.",
     "optionsLabel": "Opties (maat, kleur…)",
     "optionsHint": "Elke optie kan een eigen prijs en voorraad hebben. Laat de prijs leeg voor de hoofdprijs.",
     "optionNamePlaceholder": "bijv. M / Rood",
@@ -8703,7 +8704,6 @@
     "createSeoDescription": "Maak een munt aan op het Riftn lanceerplatform.",
     "createTitle": "Maak een munt aan",
     "stepOf": "Stap {{step}} van 3",
-    "close": "Sluiten",
     "fieldName": "Naam",
     "namePlaceholder": "bijv. Pepe Coin",
     "fieldTicker": "Symbool",
@@ -21082,7 +21082,6 @@
     "eb510e32623c": "Gebruik badge-aangedreven boosts, of Team op met tot zeven anderen om een hoger gedeeld badge te ontgrendelen.",
     "504282c0611d": "Eerder gebruik",
     "54ead07b0a79": " gebruik",
-    "90c3fd22b403": "Deze cyclus en alles wat nog actief is.",
     "a7a3e94141c9": "Nog geen gebruik van deze kracht.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",
@@ -24191,7 +24190,7 @@
   },
   "roomPreview": {
     "you": "Jij",
-    "voice": "🎤 Spraakbericht"
+    "voice": "Spraakbericht"
   },
   "coAuthors": {
     "invite": "Co-auteur uitnodigen",

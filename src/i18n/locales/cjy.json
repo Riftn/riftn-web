@@ -4417,6 +4417,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} 已通知 {{count}} 人",
+    "notified": "已通知 {{count}} 人",
     "flareNotified_one": "{{label}} 已通知 {{count}} 人",
     "errors": {
       "flareFailed": "无法发送该 Signal Flare",
@@ -5423,7 +5424,6 @@
     "createSeoDescription": "在 Riftn 發射台上創建一個幣。",
     "createTitle": "創建幣",
     "stepOf": "步驟 {{step}} / 3",
-    "close": "關閉",
     "fieldName": "名稱",
     "namePlaceholder": "例如：Pepe Coin",
     "fieldTicker": "代号",
@@ -15994,7 +15994,6 @@
     "eb510e32623c": "使用徽章增强功能，或者与最多七个其他人团队合作，解锁更高的共享徽章。",
     "504282c0611d": "過去使用記錄",
     "54ead07b0a79": " 使用記錄",
-    "90c3fd22b403": "本週內的所有活動以及仍在進行中的活動。",
     "a7a3e94141c9": "目前尚未有過此功能的使用記錄。",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

@@ -4513,6 +4513,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} gav besked til {{count}} personer",
+    "notified": "{{count}} underrettet",
     "flareNotified_one": "{{label}} gav besked til {{count}} person",
     "errors": {
       "flareFailed": "Kunne ikke sende den Signal Flare",
@@ -5522,7 +5523,6 @@
     "createSeoDescription": "Opret en mønt på Riftn launchpad.",
     "createTitle": "Opret en mønt",
     "stepOf": "Trin {{step}} af 3",
-    "close": "Luk",
     "fieldName": "Navn",
     "namePlaceholder": "f.eks. Pepe-mønt",
     "tickerHint": "2–8 tegn, A–Z, 0–9",
@@ -16184,7 +16184,6 @@
     "eb510e32623c": "Brug badge-drevne boosts, eller slå dig sammen med op til syv andre for at låse op for et højere delt badge.",
     "504282c0611d": "Tidligere brug",
     "54ead07b0a79": " brug",
-    "90c3fd22b403": "Denne cyklus og alt, der stadig er aktivt.",
     "a7a3e94141c9": "Ingen tidligere brug af denne strøm endnu.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

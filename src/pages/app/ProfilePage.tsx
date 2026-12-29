@@ -1155,7 +1155,7 @@ return () => rail.removeEventListener('wheel', onWheel);
 
       {/* Make Offer Drawer */}
       <Drawer open={offerDrawerOpen} onOpenChange={setOfferDrawerOpen}>
-        <DrawerContent column glass hideHandle={false} className="px-4 pb-8">
+        <DrawerContent column glass className="px-4 pb-8">
           <DrawerHeader className="pl-0">
             <DrawerTitle className="text-white">{t('profile.makeOffer', { handle: data.profile.handle })}</DrawerTitle>
           </DrawerHeader>

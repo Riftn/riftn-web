@@ -257,9 +257,9 @@ function TradeSheetMarket({ open, onOpenChange, tokens }: TradeSheetProps) {
 
   const guard = (next: boolean) => { if (!busy) onOpenChange(next); };
   return <Drawer open={open} onOpenChange={guard}>
-    <DrawerContent column glass scrollable hideHandle={false} data-wallet-page className="max-h-[92dvh] md:max-h-[min(88dvh,760px)]">
+    <DrawerContent column glass scrollable data-wallet-page className="max-h-[92dvh] md:max-h-[min(88dvh,760px)]">
       <DrawerTitle className="sr-only">{title}</DrawerTitle>
-      <div className="w-full max-w-xl mx-auto px-4 pb-6 pt-2 space-y-4">
+      <div className="w-full max-w-xl mx-auto px-4 pb-6 pt-3 space-y-4">
         <div className="flex items-center gap-2 min-h-8">
           {step !== 'choose' && step !== 'done' && <button type="button" data-swipe-back onClick={back} disabled={busy} aria-label={t('easyTrade.back')} className="p-1.5 -ml-1.5 rounded-lg hover:bg-white/10 text-zinc-300"><ArrowLeft className="w-5 h-5" /></button>}
           <span className="text-lg font-semibold text-white flex-1">{title}</span>

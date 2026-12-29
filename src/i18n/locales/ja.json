@@ -4753,6 +4753,7 @@
       "twelve": "12 のパワー"
     },
     "flareNotified_other": "{{label}} が {{count}} 人に通知しました",
+    "notified": "{{count}} 人に通知",
     "flareNotified_one": "{{label}} が {{count}} 人に通知しました",
     "errors": {
       "flareFailed": "Signal Flare を送信できませんでした",
@@ -5804,7 +5805,6 @@
     "createSeoDescription": "Riftnランチパッドでコインを作成します。",
     "createTitle": "コインを作成する",
     "stepOf": "ステップ{{step}}/ 3",
-    "close": "閉じる",
     "fieldName": "名前",
     "namePlaceholder": "例）ペペコイン",
     "fieldTicker": "ティッカー",
@@ -16694,7 +16694,6 @@
     "eb510e32623c": "バッジを使ったブーストを使用するか、他の7人とチームを組んでより高い共有バッジをアンロックしましょう。",
     "504282c0611d": "過去の使用状況",
     "54ead07b0a79": " 使用状況",
-    "90c3fd22b403": "このサイクルとまだアクティブなもの。",
     "a7a3e94141c9": "このパワーの過去の使用状況はまだありません。",
     "b602b7029be6": "Pt",
     "f223faa96f22": "Apple",

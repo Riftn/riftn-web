@@ -4742,6 +4742,7 @@
       "twelve": "12 mocy"
     },
     "flareNotified_other": "{{label}} powiadomił {{count}} osób",
+    "notified": "Powiadomiono {{count}}",
     "flareNotified_one": "{{label}} powiadomił {{count}} osobę",
     "errors": {
       "flareFailed": "Nie udało się wysłać tego Signal Flare",
@@ -5787,7 +5788,6 @@
     "createSeoDescription": "Utwórz monetę na platformie startowej Riftn.",
     "createTitle": "Utwórz monetę",
     "stepOf": "Krok {{step}} z 3",
-    "close": "Zamknij",
     "fieldName": "Imię i nazwisko",
     "namePlaceholder": "np. moneta Pepe",
     "fieldTicker": "Ticker",
@@ -16743,7 +16743,6 @@
     "eb510e32623c": "Użyj wzmocnień opartych na odznakach lub połącz siły z aż siedmioma innymi, aby odblokować wyższą wspólną odznakę.",
     "504282c0611d": "Poprzednie użycie",
     "54ead07b0a79": " użycie",
-    "90c3fd22b403": "Ten cykl i wszystko, co jest nadal aktywne.",
     "a7a3e94141c9": "Nie ma poprzedniego użycia tej mocy jeszcze.",
     "468415f0e112": "Ag",
     "d8d91b2e06df": "NG",

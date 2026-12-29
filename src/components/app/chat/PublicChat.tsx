@@ -1014,7 +1014,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
       <div data-chat-header data-wide-tools={phoneB ? undefined : ''} className="flex items-center justify-between gap-2 p-4 border-b border-white/[0.07]">
         <div className="flex min-w-0 flex-1 items-center gap-3">
           {!embedded && (
-          <Button
+          <Button aria-label={t('common.back')}
             variant="ghost"
             size="icon"
             className="h-8 w-8 text-zinc-400 hover:text-white"
@@ -1162,7 +1162,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           {/* Search toggle */}
           <Tooltip>
             <TooltipTrigger asChild>
-              <Button
+              <Button aria-label={t('common.search')}
                 variant="ghost"
                 size="icon"
                 className="h-8 w-8 text-zinc-400 hover:bg-transparent"
@@ -1182,6 +1182,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
                   size="icon"
                   className="h-8 w-8 text-zinc-400 hover:bg-transparent"
                   onClick={() => setCreateRoomOpen(true)}
+                  aria-label={_copy("copy.3f855ba1babc", { defaultValue: "Create room" })}
                 >
                   <MessageSquarePlus className="w-4 h-4" />
                 </Button>
@@ -1192,7 +1193,7 @@ export function PublicChat({ onBack, embedded = false, phoneB = false, headerAct
           {ROOM_MANAGEMENT_ENABLED && isRoomModerator && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button
+                <Button aria-label={t('nav.settings')}
                   variant="ghost"
                   size="icon"
                   className="h-8 w-8 text-zinc-400 hover:bg-transparent"

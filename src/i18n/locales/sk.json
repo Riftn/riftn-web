@@ -4516,6 +4516,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} upozornil {{count}} ľudí",
+    "notified": "Upozornených {{count}}",
     "flareNotified_one": "{{label}} upozornil {{count}} osobu",
     "errors": {
       "flareFailed": "Tento Signal Flare sa nepodarilo odoslať",
@@ -5523,7 +5524,6 @@
     "createSeoDescription": "Vytvorte mincu na Riftn launchpade.",
     "createTitle": "Vytvoriť mincu",
     "stepOf": "Krok {{step}} z 3",
-    "close": "Zatvoriť",
     "fieldName": "Názov",
     "namePlaceholder": "napr. Pepe Coin",
     "tickerHint": "2–8 znakov, A–Z, 0–9",
@@ -16165,7 +16165,6 @@
     "eb510e32623c": "Použite vylepšenia na základe odznaku alebo sa spojte s až siedmimi ďalšími a odomknite vyšší zdieľaný odznak.",
     "504282c0611d": "Minulé použitie",
     "54ead07b0a79": " použitie",
-    "90c3fd22b403": "Tento cyklus a všetko, čo je stále aktívne.",
     "a7a3e94141c9": "Zatiaľ žiadne predchádzajúce použitie tohto výkonu.",
     "468415f0e112": "Ag",
     "b602b7029be6": "Pt",

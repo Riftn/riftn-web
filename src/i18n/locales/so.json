@@ -4504,6 +4504,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} wuxuu ogeysiiyay {{count}} qof",
+    "notified": "{{count}} ayaa la ogeysiiyay",
     "flareNotified_one": "{{label}} wuxuu ogeysiiyay {{count}} qof",
     "errors": {
       "flareFailed": "Lama diri karin Signal Flare-kaas",
@@ -5512,7 +5513,6 @@
     "createSeoDescription": "Samee qadaadiic ku saabsan daahfurka Riftn.",
     "createTitle": "Samee qadaadiic",
     "stepOf": "Tallaabada {{step}} ee 3",
-    "close": "Xir",
     "fieldName": "Magaca",
     "namePlaceholder": "tusaale ahaan Pepe Coin",
     "tickerHint": "2–8 chars, A–Z, 0–9",
@@ -16164,7 +16164,6 @@
     "eb510e32623c": "Isticmaal kor u qaadista calaamadaha, ama la midoow ilaa toddobo qof oo kale si aad u furto calaamad wadaag ah oo sarreeya.",
     "504282c0611d": "Isticmaalkii hore",
     "54ead07b0a79": " isticmaalka",
-    "90c3fd22b403": "Wareeggan iyo wax kasta oo weli firfircoon.",
     "a7a3e94141c9": "Ma jiro isticmaalkii hore ee awooddan weli.",
     "d8d91b2e06df": "NG",
     "f223faa96f22": "Apple",

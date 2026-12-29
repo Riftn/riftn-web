@@ -4513,6 +4513,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} ilmoitti {{count}} henkilölle",
+    "notified": "{{count}} sai ilmoituksen",
     "flareNotified_one": "{{label}} ilmoitti {{count}} henkilölle",
     "errors": {
       "flareFailed": "Signal Flarea ei voitu lähettää",
@@ -5522,7 +5523,6 @@
     "createSeoDescription": "Luo kolikko Riftn-laukaisualustalla.",
     "createTitle": "Luo kolikko",
     "stepOf": "Vaihe {{step}}/3",
-    "close": "Sulje",
     "fieldName": "Nimi",
     "namePlaceholder": "esim. Pepe-kolikko",
     "tickerHint": "2–8 merkkiä, A–Z, 0–9",
@@ -16171,7 +16171,6 @@
     "eb510e32623c": "Käytä merkkiä voimistavien lisäksi, tai Liity yhteen kuudella muulla, jotta voit avata yhteinen korkeampi merkki.",
     "504282c0611d": "Menneet käyttö",
     "54ead07b0a79": " käyttö",
-    "90c3fd22b403": "Tämä sykle ja mitä edelleen aktiivisia.",
     "a7a3e94141c9": "Ei menneitä käyttöjä tälle voimalle vielä.",
     "3325c2b56f2b": "Au",
     "d8d91b2e06df": "NG",

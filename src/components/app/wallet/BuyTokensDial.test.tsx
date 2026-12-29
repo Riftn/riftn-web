@@ -31,7 +31,7 @@ describe('BuyTokensDial', () => {
     expect(screen.getByText('14,480 more for Ghost Lobster')).toBeTruthy();
     fireEvent.change(screen.getByRole('slider'), { target: { value: '4' } });
     expect(on.change).toHaveBeenCalledWith(50000);
-    fireEvent.click(screen.getByText('Buy 10,000 Tokens for $10'));
+    fireEvent.click(screen.getByText('Buy 10,000 tokens for $10'));
     expect(on.buy).toHaveBeenCalled();
     fireEvent.click(screen.getByText('PayPal'));
     expect(on.pay).toHaveBeenCalled();

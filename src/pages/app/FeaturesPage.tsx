@@ -525,7 +525,7 @@ const FeatureCard = walledRow(function FeatureCard({
         <SaveRequestButton id={feature.id} />
         {(isAuthor || canSetStatus) && (
           <div className="relative shrink-0" ref={menuRef}>
-            <button
+            <button aria-label={t('postOptions.options')}
               type="button"
               onClick={() => setShowMenu(prev => !prev)}
               className="w-8 h-8 flex items-center justify-center rounded-lg text-zinc-500 hover:text-white hover:bg-white/10 transition-colors"

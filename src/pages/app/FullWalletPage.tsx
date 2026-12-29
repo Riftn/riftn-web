@@ -339,7 +339,7 @@ export default function FullWalletPage() {
                 {held === null ? '—' : Math.floor(held).toLocaleString('en-US')}
               </p>
               {!appTokensOn && (
-                <button
+                <button aria-label={t('common.more')}
                   onClick={() => setShowBalanceBreakdown(!showBalanceBreakdown)}
                   className="text-zinc-500 hover:text-white transition-colors ml-1"
                 >
@@ -810,9 +810,9 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
 
       {/* Buy Method Sub-Drawer */}
       <Drawer open={buyMethodOpen} onOpenChange={setBuyMethodOpen}>
-        <DrawerContent column glass hideHandle={false} data-wallet-page>
+        <DrawerContent column glass data-wallet-page>
           <div className="p-4 pb-8 space-y-2">
-            <h3 className="text-white font-semibold text-base mb-4">{_copy("copy.e8c84f1c82bf", { defaultValue: "Buy " })}{tokenLabel(grouped?.symbol)}</h3>
+            <DrawerTitle className="mb-4 text-white">{_copy("copy.e8c84f1c82bf", { defaultValue: "Buy " })}{tokenLabel(grouped?.symbol)}</DrawerTitle>
             {grouped?.symbol !== 'DHB' && (
               <>
                 {cardBuy ? (
@@ -946,7 +946,7 @@ function ImportTokenDialog({ open, onOpenChange, chainId: initialChainId, onImpo
 
   return (
     <Drawer open={open} onOpenChange={v => { onOpenChange(v); if (!v) { setTokenInfo(null); } }}>
-      <DrawerContent column glass hideHandle={false} data-wallet-page>
+      <DrawerContent column glass data-wallet-page>
         <div className="p-4 pb-8 max-h-[85vh] overflow-y-auto">
           <DrawerHeader className="p-0 mb-4">
             <DrawerTitle className="text-white">{t('wallet.importCustomToken')}</DrawerTitle>

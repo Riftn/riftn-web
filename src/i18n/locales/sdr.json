@@ -4503,6 +4503,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} ने {{count}} लोगों को सूचित किया",
+    "notified": "{{count}} के बतावल गेलक",
     "flareNotified_one": "{{label}} ने {{count}} व्यक्ति को सूचित किया",
     "errors": {
       "flareFailed": "यह Signal Flare नहीं भेजा जा सका",
@@ -5512,7 +5513,6 @@
     "createSeoDescription": "Riftn लॉन्चपैड में कॉइन बनावा।",
     "createTitle": "एगो कॉइन बनावा",
     "stepOf": "कदम {{step}} / 3",
-    "close": "बंद कर",
     "fieldName": "नाम",
     "namePlaceholder": "जइसे Pepe Coin",
     "tickerHint": "2–8 अक्सर, A–Z, 0–9",
@@ -16168,7 +16168,6 @@
     "eb510e32623c": "बैज-संचालित बूस्ट का उपयोग करो, या सात तक दूसरों के साथ टीम बनाओ उच्च साझा बैज अनलॉक करने के लिए।",
     "504282c0611d": "पिछला उपयोग",
     "54ead07b0a79": " उपयोग।",
-    "90c3fd22b403": "ई चक्र आउर जे अभी भी चालू हय।",
     "a7a3e94141c9": "ई पावर कर अभी कोनो पिछला उपयोग नाय।",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

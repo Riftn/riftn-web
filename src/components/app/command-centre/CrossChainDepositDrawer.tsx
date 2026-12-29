@@ -12,7 +12,7 @@ import ChevronRight from "@/components/ui/cut-icons/next";
 import Search from "@/components/ui/cut-icons/search";
 
 import { useTranslation } from 'react-i18next';
-import { Drawer, DrawerContent } from '@/components/ui/drawer';
+import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
@@ -297,8 +297,8 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column glass hideHandle={false} data-wallet-page>
-        <div className="p-5 pb-8 space-y-4 max-h-[80vh] overflow-y-auto">
+      <DrawerContent column glass data-wallet-page>
+        <div className="p-4 pb-8 space-y-4 max-h-[80vh] overflow-y-auto">
           {/* Header */}
           <div className="flex items-center gap-3">
             {step !== 'chains' && step !== 'success' && (
@@ -315,13 +315,13 @@ export function CrossChainDepositDrawer({ open, onOpenChange, destinationSymbol,
               </button>
             )}
             <div>
-              <h3 className="text-white font-semibold text-lg">
+              <DrawerTitle className="text-white">
                 {step === 'chains' && t('commandCentre.depositFromAnyChain')}
                 {step === 'amount' && t('commandCentre.send') + ' ' + selectedToken?.symbol}
                 {step === 'deposit' && t('commandCentre.sendToDepositAddress')}
                 {step === 'success' && t('commandCentre.depositComplete')}
                 {step === 'error' && t('commandCentre.depositFailed')}
-              </h3>
+              </DrawerTitle>
               {step === 'chains' && (
                 <p className="text-xs text-white/70">{t('commandCentre.youllReceive')} <span className="text-white">{destLabel}</span></p>
               )}

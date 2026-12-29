@@ -71,8 +71,8 @@ export function ProfileExperience({ experience, className }: { experience?: unkn
       </button>
 
       <Drawer open={open} onOpenChange={setOpen}>
-        <DrawerContent column glass hideHandle={false} className="px-4 pt-1 pb-8">
-          <DrawerHeader className="px-1">
+        <DrawerContent column glass className="px-4 pb-8">
+          <DrawerHeader className="px-0">
             <DrawerTitle className="text-white">{t('experience.title', { defaultValue: 'Experience' })}</DrawerTitle>
           </DrawerHeader>
           <ul className="flex flex-col">

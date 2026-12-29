@@ -105,8 +105,8 @@ export default function TopUpAndCreate({ open, onClose, cost, held, job, onFunde
         className="z-[120] block max-h-[90vh] max-w-md overflow-y-auto border-zinc-800 bg-zinc-950 p-5">
         <DialogTitle className="pe-10 text-xl font-bold leading-7 text-white">
           {view === 'models'
-            ? t('topUp.smallerTitle', { defaultValue: 'Make it with {{amount}} Tokens', amount: amount(held) })
-            : t('topUp.short', { defaultValue: '{{amount}} Tokens short', amount: missing.toLocaleString() })}
+            ? t('topUp.smallerTitle', { defaultValue: 'Make it with {{amount}} tokens', amount: amount(held) })
+            : t('topUp.short', { defaultValue: '{{amount}} tokens short', amount: missing.toLocaleString() })}
         </DialogTitle>
         <DialogDescription className="sr-only">{job.name}</DialogDescription>
         <div className="token-dial">
@@ -120,7 +120,7 @@ export default function TopUpAndCreate({ open, onClose, cost, held, job, onFunde
               </button>)}
             </div>
             <button type="button" className="top-up-link mt-1" onClick={() => setView('packs')}>
-              {t('topUp.keep', { defaultValue: 'Add Tokens and keep {{model}}', model: job.name })}
+              {t('topUp.keep', { defaultValue: 'Add tokens and keep {{model}}', model: job.name })}
             </button>
           </> : preview ? packView({ buy: () => undefined })
             : <NearIntentBuy tokensToReceive={pack} active={open} deliverAs="app_tokens" onDelivered={funded} renderPacks={packView} />}

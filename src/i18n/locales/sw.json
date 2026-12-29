@@ -4521,6 +4521,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} amewajulisha watu {{count}}",
+    "notified": "{{count}} wamearifiwa",
     "flareNotified_one": "{{label}} amemjulisha mtu {{count}}",
     "errors": {
       "flareFailed": "Imeshindwa kutuma Signal Flare hiyo",
@@ -5530,7 +5531,6 @@
     "createSeoDescription": "Unda sarafu kwenye kipadi ya uzinduzi ya Riftn.",
     "createTitle": "Unda sarafu",
     "stepOf": "Hatua ya {{step}} kati ya 3",
-    "close": "Funga",
     "fieldName": "Jina",
     "namePlaceholder": "mfano Pepe Coin",
     "tickerHint": "Chari 2–8, A–Z, 0–9",
@@ -16168,7 +16168,6 @@
     "eb510e32623c": "Kuweka badili ya nguvu, au Uingizaji pamoja na watu wengine wapatao saba ili kupata badili la nguvu zaidi la kushirikiana.",
     "504282c0611d": "Inaposhirikiwa",
     "54ead07b0a79": " Kutumika hapo awali",
-    "90c3fd22b403": "Kutumika kwa muda huu na yote linalofuata.",
     "a7a3e94141c9": "Hakuna kutumika hapo awali kwa nguvu hii.",
     "d8d91b2e06df": "NG",
     "f223faa96f22": "Apple",

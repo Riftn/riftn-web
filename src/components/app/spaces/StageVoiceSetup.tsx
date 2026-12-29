@@ -247,7 +247,7 @@ export function StageVoiceSetup({ wallet, displayName, onReady, onCancel }: Stag
                 onChange={handleUpload}
                 className="hidden"
               />
-              <Button
+              <Button aria-label={t('createPage.upload')}
                 variant="ghost"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={recording || submitting}

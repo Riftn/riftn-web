@@ -4523,6 +4523,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} أبلغ {{count}} أشخاص",
+    "notified": "{{count}} وصلهم إشعار",
     "flareNotified_one": "{{label}} أبلغ {{count}} شخص",
     "errors": {
       "flareFailed": "تعذر إرسال Signal Flare",
@@ -5533,7 +5534,6 @@
     "createSeoDescription": "سوّي عملة على منصة إطلاق Riftn.",
     "createTitle": "إنشاء عملة",
     "stepOf": "ستة {{step}} من ثلاث",
-    "close": "قفل",
     "fieldName": "اسمك",
     "namePlaceholder": "مثال: Pepe Coin",
     "fieldTicker": "الرمز",
@@ -16250,7 +16250,6 @@
     "eb510e32623c": "استخدم زيّات البادج أو teamwork مع ما يصل إلى سبعة أشخاص آخرين لفتح بادج مشترك أعلى.",
     "504282c0611d": "الماضي",
     "54ead07b0a79": " استخدام",
-    "90c3fd22b403": "هذا الدورة وكل ما بيعمل.",
     "a7a3e94141c9": "لا استخدام سابق لهذا القدرة.",
     "f223faa96f22": "Apple",
     "c7bac46904be": "مايكروسوفت",

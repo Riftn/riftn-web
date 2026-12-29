@@ -165,7 +165,7 @@ export function VoiceRecorder({ onRecordingComplete, disabled, triggerLabel, tri
           </span>
         </div>
         <LiveMicBars stream={liveStream} className="w-24 h-[22px]" />
-        <Button
+        <Button aria-label={_copy('assistant.stopRecording')}
           type="button"
           variant="ghost"
           size="icon"

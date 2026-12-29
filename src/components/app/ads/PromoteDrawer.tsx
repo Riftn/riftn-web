@@ -224,7 +224,7 @@ export function PromoteDrawer({ onClose, onLaunched, draft, budget }: {
           <DrawerHeader>
             <DrawerTitle className="text-white">{owed ? t('ads.payTitle', 'Pay for your ad') : t('ads.newAd', 'New ad')}</DrawerTitle>
             <DrawerDescription className="text-white/80">
-              {owed ? t('ads.payHint', 'Pay in Tokens or $. Only views use it up, the rest stays in your ads balance.')
+              {owed ? t('ads.payHint', 'Pay in tokens or $. Only views use it up, the rest stays in your ads balance.')
                 : art ? t('ads.buildHint', { defaultValue: 'This is how people see it between posts. {{amount}} for every 1,000 views.', amount: `$${AD_CPM_USD}` })
                   : t('ads.startHint', 'Start with a picture or a video. That is all your ad needs.')}
             </DrawerDescription>

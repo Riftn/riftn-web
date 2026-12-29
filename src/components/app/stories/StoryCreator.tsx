@@ -83,9 +83,9 @@ export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex
         if (!alive) return;
         const reason = err instanceof PostMomentError ? err.reason : 'load';
         toast.error(reason === 'gated'
-          ? t('stories.postNotPublic', { defaultValue: 'Only public posts can be shared to a Story.' })
+          ? t('stories.postNotPublic', { defaultValue: 'Only public posts can be shared to a story.' })
           : reason === 'kind'
-            ? t('stories.postNotMedia', { defaultValue: 'Only photo and video posts can be shared to a Story.' })
+            ? t('stories.postNotMedia', { defaultValue: 'Only photo and video posts can be shared to a story.' })
             : t('stories.couldNotPrepare', { defaultValue: "Couldn't get your story ready. Try again." }));
         onClose();
       });
@@ -99,7 +99,7 @@ export function StoryCreator({ onClose, remixSource, postTokenId, postImageIndex
   }, [page]);
 
   const body = (
-    <div data-stories data-story-creator data-sc-page={page ? (media ? 'edit' : 'pick') : undefined} data-keep-dark={page ? undefined : ''} role={page ? 'group' : 'dialog'} aria-modal={page ? undefined : true} aria-label={remixLabel ?? (postTokenId != null ? t('stories.shareToMoment', { defaultValue: 'Share to Story' }) : t('stories.newMoment', { defaultValue: 'New story' }))}>
+    <div data-stories data-story-creator data-sc-page={page ? (media ? 'edit' : 'pick') : undefined} data-keep-dark={page ? undefined : ''} role={page ? 'group' : 'dialog'} aria-modal={page ? undefined : true} aria-label={remixLabel ?? (postTokenId != null ? t('stories.shareToMoment', { defaultValue: 'Share to story' }) : t('stories.newMoment', { defaultValue: 'New story' }))}>
       {media ? (
         <Editor
           media={media}

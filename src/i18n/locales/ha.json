@@ -4508,6 +4508,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} ya sanar da mutane {{count}}",
+    "notified": "An sanar da {{count}}",
     "flareNotified_one": "{{label}} ya sanar da mutum {{count}}",
     "errors": {
       "flareFailed": "Ba a iya aika wannan Signal Flare ba",
@@ -5517,7 +5518,6 @@
     "createSeoDescription": "Ƙirƙiri tsabar kudi a kan ƙaddamar da Riftn.",
     "createTitle": "Ƙirƙiri tsabar kudi",
     "stepOf": "Mataki {{step}} na 3",
-    "close": "Kusa",
     "fieldName": "Suna",
     "namePlaceholder": "misali Pepe Coin",
     "tickerHint": "2–8 ginshiƙi, A–Z, 0–9",
@@ -16169,7 +16169,6 @@
     "eb510e32623c": "Yi amfani da ƙarin ƙarfi da aka ba da damar ta alama, ko haɗa kai da wasu har mutum bakwai don buɗe ƙarin alamar da aka raba.",
     "504282c0611d": "Amfanin da ya gabata",
     "54ead07b0a79": " amfani",
-    "90c3fd22b403": "Wannan zagayowar da duk abin da ke aiki har yanzu.",
     "a7a3e94141c9": "Babu amfanin da ya gabata don wannan ƙarfin tukuna.",
     "468415f0e112": "Ag",
     "b62c681738d1": "Cu",

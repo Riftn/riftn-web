@@ -4526,6 +4526,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} meddelade {{count}} personer",
+    "notified": "{{count}} aviserade",
     "flareNotified_one": "{{label}} meddelade {{count}} person",
     "errors": {
       "flareFailed": "Kunde inte skicka den Signal Flare",
@@ -5537,7 +5538,6 @@
     "createSeoDescription": "Skapa ett mynt på Riftn-startplattan.",
     "createTitle": "Skapa ett mynt",
     "stepOf": "Steg {{step}} av 3",
-    "close": "Stäng",
     "fieldName": "Namn",
     "namePlaceholder": "t.ex. Pepe Coin",
     "fieldTicker": "Ticker",
@@ -16246,7 +16246,6 @@
     "eb510e32623c": "Använd emblem-stödda boostar, eller samarbeta med så många som sju andra för att låsa upp ett högre gemensamt emblem.",
     "504282c0611d": "Föregående användning",
     "54ead07b0a79": " användning",
-    "90c3fd22b403": "Detta cykel och allt som fortfarande är aktivt.",
     "a7a3e94141c9": "Inga föregående användningar för denna kraft ännu.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

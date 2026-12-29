@@ -21,6 +21,8 @@
   --nf-field: rgba(255, 255, 255, 0.06);
 }
 html:not([data-theme="system"]):not([data-theme="light"]):not([data-theme="minimal"]) [data-notifications-page] {
+  /* Picture themes: the settings drawer is the same clear glass as every other drawer. */
+  --nf-surface: var(--float-glass);
   --nf-accent: color-mix(in srgb, var(--tint-accent) 70%, white);
   --nf-accent-ink: #120a1c;
   --nf-badge: color-mix(in srgb, var(--tint-accent) 22%, #121014);

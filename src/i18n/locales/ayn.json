@@ -4519,6 +4519,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} أبلغ {{count}} أشخاص",
+    "notified": "{{count}} وصلهم إشعار",
     "flareNotified_one": "{{label}} أبلغ {{count}} شخص",
     "errors": {
       "flareFailed": "تعذر إرسال Signal Flare",
@@ -5530,7 +5531,6 @@
     "createSeoDescription": "سوي عملة في منصة إطلاق Riftn.",
     "createTitle": "خَلَقِ سِكَّة",
     "stepOf": "طَرِيقَة {{step}} مِن 3",
-    "close": "قفل",
     "fieldName": "إغلاق",
     "namePlaceholder": "مثال: عملة \"Pepe Coin\"",
     "fieldTicker": "الرمز",
@@ -16240,7 +16240,6 @@
     "eb510e32623c": "استخدم قوة البادج المفعلة، أو انضم مع سبعة آخرين لفتح بادج مشترك أعلى.",
     "504282c0611d": "استخدام الماضي",
     "54ead07b0a79": " استخدام الماضي",
-    "90c3fd22b403": "في هذا الدورة وأي شيء ما زال نشطًا.",
     "a7a3e94141c9": "لا استخدام ماضي لهذه القوة بعد.",
     "3325c2b56f2b": "Au",
     "d8d91b2e06df": "NG",

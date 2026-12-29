@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { openOutside } from '@/lib/outside-links';
 import X from "@/components/ui/cut-icons/close";
 
@@ -12,6 +13,7 @@ interface LinkPreviewCardProps {
 }
 
 export function LinkPreviewCard({ preview, onRemove }: LinkPreviewCardProps) {
+  const { t } = useTranslation();
   if (preview.rich) return <RichLinkCard preview={{ ...preview, rich: preview.rich }} onRemove={onRemove} />;
 
   return (
@@ -26,6 +28,7 @@ export function LinkPreviewCard({ preview, onRemove }: LinkPreviewCardProps) {
 
       {/* Remove button */}
       <button
+        aria-label={t('common.remove')}
         onClick={(e) => {
           e.stopPropagation();
           onRemove();

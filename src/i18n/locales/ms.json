@@ -4412,6 +4412,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} memaklumkan {{count}} orang",
+    "notified": "{{count}} dimaklumkan",
     "flareNotified_one": "{{label}} memaklumkan {{count}} orang",
     "errors": {
       "flareFailed": "Tidak dapat menghantar Signal Flare itu",
@@ -5421,7 +5422,6 @@
     "createSeoDescription": "Cipta syiling pada pad pelancaran Riftn.",
     "createTitle": "Cipta syiling",
     "stepOf": "Langkah {{step}} daripada 3",
-    "close": "Tutup",
     "fieldName": "Nama",
     "namePlaceholder": "cth. Syiling Pepe",
     "tickerHint": "2–8 aksara, A–Z, 0–9",
@@ -16040,7 +16040,6 @@
     "eb510e32623c": "Gunakan penguatkan yang dipimpin oleh badan, atau Bersekutu dengan hingga tujuh orang lain untuk membuka badan yang lebih tinggi bersama.",
     "504282c0611d": "Penggunaan lampau",
     "54ead07b0a79": " penggunaan",
-    "90c3fd22b403": "Dalam siklus ini dan apa yang masih aktif.",
     "a7a3e94141c9": "Tiada penggunaan lampau untuk kuasa ini.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

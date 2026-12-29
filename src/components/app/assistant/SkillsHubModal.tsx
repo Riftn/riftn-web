@@ -127,7 +127,7 @@ export function SkillsHubModal({ open, onOpenChange, onUseSkill }: SkillsHubModa
         <DialogHeader className="p-4 pb-3">
           <DialogTitle className="text-white flex items-center gap-2">
             {tab === 'create' && (
-              <button onClick={() => setTab('browse')} className="text-white/60 hover:text-white">
+              <button aria-label={t('common.back')} onClick={() => setTab('browse')} className="text-white/60 hover:text-white">
                 <ArrowLeft className="w-4 h-4" />
               </button>
             )}

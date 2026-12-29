@@ -6520,6 +6520,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} {{count}} kes agahdar kir",
+    "notified": "{{count}} hatin agahdarkirin",
     "flareNotified_one": "{{label}} {{count}} kes agahdar kir",
     "errors": {"flareFailed": "Ev Signal Flare nehat şandin", "tooManyRunning": "Di heman demê de herî zêde {{max}} boost dikarin çalak an li rêzê bin", "matureBlocked": "Şandiyên mezinan nikarin li ser feeda giştî bên boostkirin", "ownPostsOnly": "Tu tenê dikarî şandiyên xwe boost bikî", "publicOnly": "Tenê şandiyên giştî dikarin bên boostkirin", "postUnavailable": "Ev şandî ne berdest e", "notAvailable": "Ev superhêz hîn ne berdest e", "unlocksAt": "{{power}} di {{tier}} de vedibe", "needsBadge": "SuperPowers nîşaneke staking hewce dikin. Ji bo vekirina wan tokenan stake bike.", "notificationNoSchedule": "Hêzên agahdariyê yekser têne şandin û nayên plankirin", "boostsUsedUp": "Te hemû {{total}} boostên xwe di vê çerxê de bi kar anîn. Yên din di {{date}} de.", "flaresUsedUp": "Te hemû {{total}} Signal Flareyên xwe di vê çerxê de bi kar anîn. Yên din di {{date}} de.", "flareAlreadySent": "Te berê ji bo vê şandiyê flare şandiye", "flareCooldown": "Tu dikarî her 24 saetan carekê Signal Flare bişînî"},
     "title": "Hêzên Super",
@@ -7572,7 +7573,6 @@
     "createSeoDescription": "Li launchpad-a Riftn coinekê biafirîne.",
     "createTitle": "Pereyekê biafirîne",
     "stepOf": "Gava {{step}} ji 3",
-    "close": "Bigire",
     "fieldName": "Nav",
     "namePlaceholder": "mînak Pepe Coin",
     "tickerHint": "2–8 tîp, A–Z, 0–9",
@@ -19197,7 +19197,6 @@
     "eb510e32623c": "Boostên bi hêza nîşanan bi kar bîne, an jî bi heta heft kesên din re bibe tîm da ku nîşaneke hevpar a bilindtir vekî.",
     "504282c0611d": "Bikaranîna berê",
     "54ead07b0a79": " bikaranîn",
-    "90c3fd22b403": "Ev çerx û her tiştê ku hîn çalak e.",
     "a7a3e94141c9": "Hîn karanîna vê hêzê tune.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",
@@ -22244,7 +22243,7 @@
   },
   "roomPreview": {
     "you": "Tu",
-    "voice": "🎤 Peyama dengî"
+    "voice": "Peyama dengî"
   },
   "coAuthors": {
     "invite": "Hev-nivîskarekî vexwîne",

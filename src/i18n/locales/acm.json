@@ -4521,6 +4521,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} أبلغ {{count}} أشخاص",
+    "notified": "{{count}} وصلهم إشعار",
     "flareNotified_one": "{{label}} أبلغ {{count}} شخص",
     "errors": {
       "flareFailed": "تعذر إرسال Signal Flare",
@@ -5532,7 +5533,6 @@
     "createSeoDescription": "إنشاء معدن على منصة Riftn لإطلاقه.",
     "createTitle": "إنشاء معدن",
     "stepOf": "خطوة {{step}} من 3",
-    "close": "إغلاق",
     "fieldName": "اسمك",
     "namePlaceholder": "مثال: معدن بيب",
     "fieldTicker": "الرمز",
@@ -16246,7 +16246,6 @@
     "eb510e32623c": "استخدم التعزيزات اللي تعتمد على الشارة، أو اتحد وية سبعة غيرك حتى تفتح شارة مشتركة أعلى.",
     "504282c0611d": "الاستخدام السابق",
     "54ead07b0a79": " استخدام",
-    "90c3fd22b403": "هذه الدورة وأي شي بعده فعال.",
     "a7a3e94141c9": "ماكو استخدام سابق لهذه القوة لحد الآن.",
     "d8d91b2e06df": "NG",
     "f223faa96f22": "Apple",

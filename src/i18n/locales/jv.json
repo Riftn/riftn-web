@@ -4514,6 +4514,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} ngabari {{count}} wong",
+    "notified": "{{count}} diwenehi kabar",
     "flareNotified_one": "{{label}} ngabari {{count}} wong",
     "errors": {
       "flareFailed": "Ora bisa ngirim Signal Flare kuwi",
@@ -5522,7 +5523,6 @@
     "createSeoDescription": "Buat koin di Riftn launchpad.",
     "createTitle": "Gawe dhuwit receh",
     "stepOf": "Langkah {{step}} dari 3",
-    "close": "Nutup",
     "fieldName": "Jeneng",
     "namePlaceholder": "Contoh: Pepe Coin",
     "tickerHint": "2–8 karakter, A–Z, 0–9",
@@ -16153,7 +16153,6 @@
     "eb510e32623c": "Gunungin boost yang dipaké badge, atau gabungin sampai tujuh orang lain guna kunci badge yang lebih tinggi.",
     "504282c0611d": "Panggunaan sadurunge",
     "54ead07b0a79": " panggunaan",
-    "90c3fd22b403": "Siklus iki lan kabeh sing isih aktif.",
     "a7a3e94141c9": "Gak ada pakean lan pasti buat kuasa ini saking dhuwur.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

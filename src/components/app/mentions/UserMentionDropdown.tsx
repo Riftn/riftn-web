@@ -7,9 +7,10 @@ import { useTranslation as _useCopy } from 'react-i18next';
  */
 
 import { memo, useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react';
-import { Drawer, DrawerContent } from '@/components/ui/drawer';
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
+import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Loader2, AtSign } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import Search from "@/components/ui/cut-icons/search";
 import CommunitiesIcon from "@/components/ui/cut-icons/communities";
 import Link2 from "@/components/ui/cut-icons/link";
@@ -204,7 +205,7 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
   return (
               <div>
               {showHeading && (
-                <p data-mention-group={kind} className="px-3 pt-3 pb-1 text-xs font-semibold text-white/55">
+                <p data-mention-group={kind} className="px-3 pt-3 pb-1 text-xs font-semibold text-zinc-400">
                   {heading}
                 </p>
               )}
@@ -244,7 +245,7 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
                 }}
                 onMouseEnter={() => onHover(index)}
                 className={cn(
-                  "w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-left transition-all duration-100",
+                  "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors duration-100",
                   selected
                     ? "bg-white/[0.08]"
                     : "bg-transparent active:bg-white/[0.06]"
@@ -254,7 +255,7 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
                   <>
                     <Avatar className="w-10 h-10 flex-shrink-0 ring-1 ring-white/[0.06]">
                       <AvatarImage src={user.avatarUrl || undefined} className="object-cover" />
-                      <AvatarFallback className="bg-white/[0.06] text-white/50 text-sm">
+                      <AvatarFallback className="bg-white/[0.06] text-zinc-400 text-sm">
                         {(user.username || 'U').charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
@@ -267,7 +268,7 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
                           badgeBalance={user.badgeBalance}
                           badgeLock={user.badgeLock}
                           username={user.username}
-                          className="text-[17px] font-medium text-white truncate"
+                          className="text-[15px] font-medium text-white truncate"
                         >
                           {user.displayName || user.username}
                         </BadgedName>
@@ -280,19 +281,19 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
                           <span className="text-xs text-zinc-400 flex-shrink-0">{_copy("copy.3457098e7042", { defaultValue: "Follows you" })}</span>
                         )}
                       </div>
-                      <div className="flex items-center gap-2 text-[15px] text-white/35 truncate">
+                      <div className="flex items-center gap-2 text-[13px] text-zinc-400 truncate">
                         <span className="truncate">@{user.username}</span>
                         {typeof user.followerCount === 'number' && (
                           <>
-                            <span className="text-white/20">·</span>
+                            <span className="text-zinc-500">·</span>
                             <span className="flex-shrink-0">
-                              <span className="text-white/55 font-medium">{formatCount(user.followerCount)}</span>{_copy("copy.916a8b871759", { defaultValue: " followers" })}</span>
+                              <span className="font-medium">{formatCount(user.followerCount)}</span>{_copy("copy.916a8b871759", { defaultValue: " followers" })}</span>
                           </>
                         )}
                         {user.isFollowing && (
                           <>
-                            <span className="text-white/20">·</span>
-                            <span className="flex-shrink-0 text-white/55">{_copy("copy.344b4271ca01", { defaultValue: "Following" })}</span>
+                            <span className="text-zinc-500">·</span>
+                            <span className="flex-shrink-0">{_copy("copy.344b4271ca01", { defaultValue: "Following" })}</span>
                           </>
                         )}
                       </div>
@@ -302,17 +303,17 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
                   <>
                     <Avatar className="w-10 h-10 flex-shrink-0 ring-1 ring-white/[0.06]">
                       <AvatarImage src={user.avatarUrl || undefined} className="object-cover" />
-                      <AvatarFallback className="bg-white/[0.06] text-white/50">
+                      <AvatarFallback className="bg-white/[0.06] text-zinc-400">
                         <CommunitiesIcon className="w-5 h-5" />
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-                      <span className="text-[17px] font-medium text-white truncate">{user.displayName || user.username}</span>
-                      <div className="flex items-center gap-2 text-[15px] text-white/35 truncate">
+                      <span className="text-[15px] font-medium text-white truncate">{user.displayName || user.username}</span>
+                      <div className="flex items-center gap-2 text-[13px] text-zinc-400 truncate">
                         <span className="truncate">/{user.username}</span>
                         {typeof user.memberCount === 'number' && (
                           <>
-                            <span className="text-white/20">·</span>
+                            <span className="text-zinc-500">·</span>
                             <span className="flex-shrink-0">
                               {memberCountLabel(_copy, user.memberCount)}
                             </span>
@@ -327,8 +328,8 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
                       {PageIcon ? <PageIcon className="w-5 h-5 text-white/80" /> : <Link2 className="w-5 h-5 text-white/60" />}
                     </div>
                     <div className="flex-1 min-w-0 flex flex-col gap-0.5">
-                      <span className="text-[17px] font-medium text-white truncate">{user.displayName}</span>
-                      <span className="text-[15px] text-white/35 truncate">riftn.com{user.username}</span>
+                      <span className="text-[15px] font-medium text-white truncate">{user.displayName}</span>
+                      <span className="text-[13px] text-zinc-400 truncate">riftn.com{user.username}</span>
                     </div>
                   </>
                 )}
@@ -485,34 +486,24 @@ export function UserMentionDropdown({
         if (!open) onClose();
       }}
     >
-      <DrawerContent column
-        className="bg-black/95 border-t border-white/[0.08] max-h-[70dvh] rounded-t-3xl"
-        style={{
-          backdropFilter: 'blur(40px)',
-          WebkitBackdropFilter: 'blur(40px)',
-        }}
+      <DrawerContent column glass
+        className="max-h-[70dvh]"
+        aria-describedby={undefined}
         onPointerDown={(e) => e.stopPropagation()}
         onMouseDown={(e) => e.stopPropagation()}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Drag handle */}
-        <div className="flex justify-center pt-3 pb-1">
-          <div className="w-10 h-1 rounded-full bg-white/15" />
-        </div>
-
-        {/* Header + Search */}
-        <div className="px-4 pb-3 space-y-3">
-          <div className="flex items-center gap-2">
-            <AtSign className="w-4 h-4 text-white/40" />
-            <span className="text-sm font-semibold text-white/70 tracking-wide">{includeLinks
+        <div className="px-4 pb-3">
+          <DrawerHeader className="px-0 pb-3">
+            <DrawerTitle>{includeLinks
               ? _copy('mentionLinks.title', { defaultValue: 'Mention or link' })
-              : _copy("copy.bcbaa814d3ca", { defaultValue: "Mention a user" })}</span>
-          </div>
+              : _copy("copy.bcbaa814d3ca", { defaultValue: "Mention a user" })}</DrawerTitle>
+          </DrawerHeader>
 
           {/* Search bar */}
           <div className="relative">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30" />
-            <input
+            <Search className="absolute left-3 top-1/2 z-10 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+            <Input
               ref={searchInputRef}
               type="text"
               value={searchQuery}
@@ -541,19 +532,19 @@ export function UserMentionDropdown({
               placeholder={includeLinks
                 ? _copy('mentionLinks.placeholder', { defaultValue: 'Search people, communities, pages...' })
                 : _copy("copy.c45e9566dc3b", { defaultValue: "Search by username..." })}
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.08] text-sm text-white placeholder:text-white/25 outline-none focus:bg-white/[0.08] transition-all"
+              className="px-10"
               autoComplete="off"
               autoCapitalize="off"
               spellCheck={false}
             />
             {loading && (
-              <Loader2 className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30 animate-spin" />
+              <Loader2 className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 animate-spin" />
             )}
           </div>
         </div>
 
         {/* Results */}
-        <div className="overflow-y-auto px-2 pb-6" style={{ maxHeight: 'calc(70vh - 140px)' }}>
+        <div className="overflow-y-auto px-1 pb-6" style={{ maxHeight: 'calc(70vh - 140px)' }}>
           {/* Empty state */}
           {showEmpty && (
             <AppState icon="search" title={includeLinks ? _copy('mentionLinks.empty', { defaultValue: 'Nothing found' }) : _copy("copy.bf1e104fb3c8", { defaultValue: "No users found" })} kind="search-empty" size="compact" className="py-10" />

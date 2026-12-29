@@ -4505,6 +4505,7 @@
   },
   "superpowers": {
     "flareNotified_other": "I-{{label}} yazise abantu abangu-{{count}}",
+    "notified": "{{count}} baziswe",
     "flareNotified_one": "I-{{label}} yazise umuntu ongu-{{count}}",
     "errors": {
       "flareFailed": "Ayikwazanga ukuthunyelwa leyo Signal Flare",
@@ -5514,7 +5515,6 @@
     "createSeoDescription": "Sungula uhlamvu lwemali ku-Riftn launchpad.",
     "createTitle": "Sungula uhlamvu lwemali",
     "stepOf": "Isinyathelo {{step}} kwezingu-3",
-    "close": "Vala",
     "fieldName": "Igama",
     "namePlaceholder": "isib. Pepe Coin",
     "tickerHint": "Ama-chars angu-2-8, A–Z, 0–9",
@@ -16150,7 +16150,6 @@
     "eb510e32623c": "Sebenzisa i-badge-powered boosts, noma Hlanganyela nabantu abangaphansi kwesikhombisa ukuze kuvuleke ibhaji eliphakeme elabelanayo.",
     "504282c0611d": "Ukusetshenziswa okwedlulile",
     "54ead07b0a79": " ukusetshenziswa",
-    "90c3fd22b403": "Lesi siklo kanye noma yini esisadlulele.",
     "a7a3e94141c9": "Akukho ukusetshenziswa okwedlulile kule mpansi kamandla.",
     "b62c681738d1": "Cu",
     "b602b7029be6": "Pt",

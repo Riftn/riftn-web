@@ -4393,6 +4393,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} ha notificat {{count}} persones",
+    "notified": "{{count}} notificats",
     "flareNotified_one": "{{label}} ha notificat {{count}} persona",
     "errors": {
       "flareFailed": "No s'ha pogut enviar aquest Signal Flare",
@@ -5402,7 +5403,6 @@
     "createSeoDescription": "Crea una moneda a la plataforma de llançament de Riftn.",
     "createTitle": "Crea una moneda",
     "stepOf": "Pas {{step}} de 3",
-    "close": "Tanca",
     "fieldName": "Nom",
     "namePlaceholder": "p. ex., Pepe Coin",
     "tickerHint": "2–8 caràcters, A–Z, 0–9",
@@ -16021,7 +16021,6 @@
     "eb510e32623c": "Fes servir potenciadors amb distintiu o forma un equip amb fins a set persones més per desbloquejar un distintiu compartit més alt.",
     "504282c0611d": "Ús anterior",
     "54ead07b0a79": " ús",
-    "90c3fd22b403": "Aquest cicle i tot el que encara estigui actiu.",
     "a7a3e94141c9": "Encara no s'ha fet cap ús anterior d'aquest poder.",
     "f223faa96f22": "Apple",
     "c7bac46904be": "Microsoft",

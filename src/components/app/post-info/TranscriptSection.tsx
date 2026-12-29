@@ -373,7 +373,7 @@ export function TranscriptSection({ tokenId, durationSeconds, onSeek }: Props) {
                   className="pl-9 pr-9 h-9 rounded-xl bg-white/5 border-white/10 text-white placeholder:text-white/40"
                 />
                 {query && (
-                  <button
+                  <button aria-label={_copy('sidebar.clearSearch')}
                     type="button"
                     onClick={() => setQuery.complete(query, '')}
                     className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-white/50 hover:text-white"

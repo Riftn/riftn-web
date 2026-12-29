@@ -253,8 +253,8 @@ export function ProfileSelectSheet({ open, onOpenChange, address, preview }: Pro
   if (isMobile) {
     return (
       <Drawer open={open} onOpenChange={setOpen} dismissible={!busy}>
-        <DrawerContent glass hideHandle={false} data-profile-arrange data-profile-select className="flex h-[88dvh] max-h-[88dvh] flex-col px-3 text-white pb-[calc(12px_+_env(safe-area-inset-bottom))]">
-          <DrawerHeader className="px-0 pb-1 pt-1">
+        <DrawerContent glass data-profile-arrange data-profile-select className="flex h-[88dvh] max-h-[88dvh] flex-col px-4 text-white pb-[calc(12px_+_env(safe-area-inset-bottom))]">
+          <DrawerHeader className="px-0 pb-1">
             <DrawerTitle className="text-white">{title}</DrawerTitle>
             <DrawerDescription className="pa-hint">{hint}</DrawerDescription>
           </DrawerHeader>

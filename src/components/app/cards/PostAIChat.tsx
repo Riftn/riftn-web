@@ -438,7 +438,7 @@ export function PostAIChat({ isOpen, onClose, postContext }: PostAIChatProps) {
           {isSpeaking && (
             <Tooltip>
               <TooltipTrigger asChild>
-                <button
+                <button aria-label={t('prompt.stop')}
                   type="button"
                   onClick={stopSpeaking}
                   className="text-white hover:text-white/80 transition-colors p-1 animate-pulse shrink-0 mb-0.5"
@@ -451,7 +451,7 @@ export function PostAIChat({ isOpen, onClose, postContext }: PostAIChatProps) {
           )}
           
           {/* Send button */}
-          <button
+          <button aria-label={t('common.send')}
             type="button"
             onClick={handleSend}
             disabled={(!input.trim() && !isRecording) || isLoading}

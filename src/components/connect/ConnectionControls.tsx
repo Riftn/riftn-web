@@ -30,7 +30,7 @@ export function PermissionSwitches({ offered, on, onChange, disabled }: { offere
 /** The name of the limit, with what happens above it behind the "i": this one is about money. */
 export function TokenLimitTitle({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
-  const title = t('accountConnect.limitTitle', { defaultValue: 'Daily Token limit' });
+  const title = t('accountConnect.limitTitle', { defaultValue: 'Daily token limit' });
   return <div className="mb-2 flex items-center gap-1.5"><h2 className="text-sm font-semibold">{title}</h2><SettingInfo label={title}>{children}</SettingInfo></div>;
 }
 
@@ -40,7 +40,7 @@ export function TokenLimit({ value, limits = TOKEN_LIMITS, onChange, disabled, l
   const dollars = (tokens: number) => new Intl.NumberFormat(i18n.language.replace('_', '-'), { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(tokens / 1000);
   return (
     <Select value={String(value)} disabled={disabled} onValueChange={next => onChange(Number(next))}>
-      <SelectTrigger className="h-11 text-white" aria-label={label ?? t('accountConnect.limitTitle', { defaultValue: 'Daily Token limit' })}>
+      <SelectTrigger className="h-11 text-white" aria-label={label ?? t('accountConnect.limitTitle', { defaultValue: 'Daily token limit' })}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -48,7 +48,7 @@ export function TokenLimit({ value, limits = TOKEN_LIMITS, onChange, disabled, l
           <SelectItem key={tokens} value={String(tokens)} className="min-h-10">
             {tokens === 0
               ? t('accountConnect.limitAsk', { defaultValue: 'Ask me every time' })
-              : t('accountConnect.limitUpTo', { defaultValue: 'Up to {{tokens}} Tokens a day ({{dollars}})', tokens: formatCount(tokens), dollars: dollars(tokens) })}
+              : t('accountConnect.limitUpTo', { defaultValue: 'Up to {{tokens}} tokens a day ({{dollars}})', tokens: formatCount(tokens), dollars: dollars(tokens) })}
           </SelectItem>
         ))}
       </SelectContent>

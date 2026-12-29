@@ -105,7 +105,7 @@ export function ForwardMessageDialog({
             className="flex-1 bg-transparent text-sm text-white placeholder:text-zinc-500 outline-none"
           />
           {search && (
-            <button onClick={() => setSearch.complete(search, '')} className="text-zinc-500 hover:text-white">
+            <button aria-label={_copy('sidebar.clearSearch')} onClick={() => setSearch.complete(search, '')} className="text-zinc-500 hover:text-white">
               <X className="w-4 h-4" />
             </button>
           )}

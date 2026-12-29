@@ -7506,6 +7506,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} أبلغ {{count}} أشخاص",
+    "notified": "تم إشعار {{count}}",
     "flareNotified_one": "{{label}} أبلغ {{count}} شخص",
     "errors": {"flareFailed": "تعذر إرسال Signal Flare", "tooManyRunning": "يمكنك تشغيل أو جدولة {{max}} تعزيزات في وقت واحد", "matureBlocked": "لا يمكن تعزيز منشورات البالغين إلى الخلاصة العامة", "ownPostsOnly": "يمكنك تعزيز منشوراتك فقط", "publicOnly": "يمكن تعزيز المنشورات العامة فقط", "postUnavailable": "هذا المنشور غير متاح", "notAvailable": "هذه القدرة الخارقة غير متاحة بعد", "unlocksAt": "يُفتح {{power}} عند {{tier}}", "needsBadge": "تحتاج SuperPowers إلى شارة تخزين. قم بتخزين الرموز لفتحها.", "notificationNoSchedule": "تُرسل قدرات الإشعارات فورًا ولا يمكن جدولتها", "boostsUsedUp": "لقد استخدمت كل التعزيزات الخاصة بك ({{total}}) في هذه الدورة. المزيد في {{date}}.", "flaresUsedUp": "لقد استخدمت كل Signal Flares الخاصة بك ({{total}}) في هذه الدورة. المزيد في {{date}}.", "flareAlreadySent": "لقد أرسلت بالفعل flare لهذا المنشور", "flareCooldown": "يمكنك إرسال Signal Flare واحد كل 24 ساعة"},
     "title": "القدرات الخارقة",
@@ -7848,7 +7849,7 @@
     "tokensSoonHint": "لم يتم خصم أي شيء. يُرجى المحاولة مرة أخرى بعد قليل.",
     "yourBalance": "رصيدك",
     "needMoreTokens": "تحتاج إلى {{amount}} رمزًا إضافيًا",
-    "orderPending": "جارٍ تقديم طلبك. رموزك محجوزة وتعود إليك إذا تعذّر إتمامه.",
+    "orderBeingPlaced": "جارٍ تقديم طلبك. رموزك محجوزة وتعود إليك إذا تعذّر إتمامه.",
     "optionsLabel": "الخيارات (المقاس، اللون…)",
     "optionsHint": "لكل خيار سعره ومخزونه الخاص. اترك السعر فارغًا لاستخدام السعر الأساسي.",
     "optionNamePlaceholder": "مثال: M / أحمر",
@@ -8732,7 +8733,6 @@
     "createSeoDescription": "أنشئ عملة على منصة إطلاق Riftn.",
     "createTitle": "إنشاء عملة",
     "stepOf": "الخطوة {{step}} من 3",
-    "close": "إغلاق",
     "fieldName": "الاسم",
     "namePlaceholder": "مثل Pepe Coin",
     "fieldTicker": "الرمز",
@@ -21099,7 +21099,6 @@
     "eb510e32623c": "استخدم التعزيزات المدعومة بالشارة، أو تشكّل فريقًا مع ما يصل إلى سبعة آخرين لفتح شارة مشتركة أعلى.",
     "504282c0611d": "الاستخدام السابق",
     "54ead07b0a79": " الاستخدام",
-    "90c3fd22b403": "هذه الدورة وكل ما لا يزال نشطًا.",
     "a7a3e94141c9": "لا يوجد استخدام سابق لهذه القوة بعد.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",
@@ -24208,7 +24207,7 @@
   },
   "roomPreview": {
     "you": "أنت",
-    "voice": "🎤 رسالة صوتية"
+    "voice": "رسالة صوتية"
   },
   "coAuthors": {
     "invite": "دعوة مؤلف مشارك",

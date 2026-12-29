@@ -4786,6 +4786,7 @@
       "twelve": "12 kekuatan"
     },
     "flareNotified_other": "{{label}} memberi tahu {{count}} orang",
+    "notified": "{{count}} diberi tahu",
     "flareNotified_one": "{{label}} memberi tahu {{count}} orang",
     "errors": {
       "flareFailed": "Tidak bisa mengirim Signal Flare itu",
@@ -5836,7 +5837,6 @@
     "createSeoDescription": "Buat koin di launchpad Riftn.",
     "createTitle": "Buat koin",
     "stepOf": "Langkah {{step}} dari 3",
-    "close": "Tutup",
     "fieldName": "Nama",
     "namePlaceholder": "mis. Pepe Coin",
     "fieldTicker": "Ticker",
@@ -16733,7 +16733,6 @@
     "eb510e32623c": "Gunakan peningkatan berdasarkan badan, atau Bergabunglah dengan hingga tujuh orang lain untuk mengaktifkan badan yang lebih tinggi bersama.",
     "504282c0611d": "Penggunaan lalu",
     "54ead07b0a79": " pemakaian",
-    "90c3fd22b403": "Dalam siklus ini dan apa pun yang masih aktif.",
     "a7a3e94141c9": "Tidak ada penggunaan lalu untuk kekuatan ini.",
     "b62c681738d1": "Cu",
     "b602b7029be6": "Pt",

@@ -324,7 +324,7 @@ export function RadioFullscreenVisualizer({
                   </div>
                 </div>
 
-                <button
+                <button aria-label={_copy('common.close')}
                   onClick={onClose}
                   className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] flex items-center justify-center border border-white/10 hover:bg-black/60 transition-colors"
                 >
@@ -335,7 +335,7 @@ export function RadioFullscreenVisualizer({
 
             <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-6 bg-gradient-to-t from-black/80 to-transparent">
               <div className="flex items-center justify-center gap-4 mb-4">
-                <button
+                <button aria-label={_copy('common.previous')}
                   onClick={prevStyle}
                   className="w-10 h-10 rounded-xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] flex items-center justify-center border border-white/10 hover:bg-black/60 transition-colors"
                 >
@@ -347,7 +347,7 @@ export function RadioFullscreenVisualizer({
                   <p className="text-zinc-500 text-xs">{_copy("copy.f6ec7f0c995b", { defaultValue: "Visualization" })}</p>
                 </div>
                 
-                <button
+                <button aria-label={_copy('common.next')}
                   onClick={nextStyle}
                   className="w-10 h-10 rounded-xl bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] flex items-center justify-center border border-white/10 hover:bg-black/60 transition-colors"
                 >
@@ -359,6 +359,7 @@ export function RadioFullscreenVisualizer({
                 {/* Lava mode toggle */}
                 <button
                   aria-pressed={lavaMode}
+                  aria-label={_copy("copy.99ad7da8e9da", { defaultValue: "Lava mode" })}
                   onClick={() => setLavaMode(!lavaMode)}
                   className={cn(
                     "w-9 h-9 rounded-xl flex items-center justify-center border transition-colors",

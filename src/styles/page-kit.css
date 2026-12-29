@@ -387,6 +387,14 @@ html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-
   background: color-mix(in srgb, var(--tint-accent) 14%, rgb(var(--glass-tint, 9 9 11)));
 }
 
+/* A menu in a drawer: its icons stand under the first letter of the title, and the wash
+   under the mouse runs 8px past them. The Scroller drawer has its own rows. */
+[data-vaul-drawer]:not(.scroller-drawer) {
+  & [data-drawer-scroll]:has([data-menu-rows]) { margin-inline: -8px; padding-inline: 8px; }
+  & [data-menu-rows] { margin-inline: -8px; }
+  & :is([data-menu-rows], [data-shorts-player-rows]) > :is(button, a, p, .cursor-default) { padding-inline: 8px; }
+  & [data-menu-rows] > .border-t { margin-inline: 8px; }
+}
 /* On the plain themes those cells are the page's own colour, or its head shows as a slab. */
 html[data-theme='light'] [data-compare-matrix] { --background: 48 31% 96.7%; }
 html:is([data-theme='minimal'], [data-theme='system']:not([data-system-tone='light'])) [data-compare-matrix] { --background: 0 0% 0%; }

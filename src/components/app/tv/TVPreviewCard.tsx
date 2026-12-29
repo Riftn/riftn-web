@@ -424,7 +424,7 @@ export function TVPreviewCard({ channel }: TVPreviewCardProps) {
                 <Volume2 className="w-4 h-4 text-white" />
               )}
             </button>
-            <button
+            <button aria-label={t('tv.pip')}
               onClick={(e) => {
                 e.stopPropagation();
                 if (isPiP(channel.id)) {

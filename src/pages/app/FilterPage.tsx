@@ -130,14 +130,14 @@ export default function FilterPage() {
               )}
               <p className="text-[14px]">{t('madeFilters.byAndUses', { by, count: formatCount(filter.uses), defaultValue: 'By {{by}} · Used by {{count}}' })}</p>
               <p className="text-[14px] leading-snug opacity-80">
-                {t('madeFilters.pageBody', { defaultValue: 'Use it on a photo or video Story. Photos get the whole look; videos get the wash, edges and frame.' })}
+                {t('madeFilters.pageBody', { defaultValue: 'Use it on a photo or video story. Photos get the whole look; videos get the wash, edges and frame.' })}
               </p>
               {face && (
                 <p className="text-[14px] leading-snug opacity-80">
                   {t('madeFilters.facePropNote', { prop: t(face.labelKey, face.label), defaultValue: 'Comes with a face prop ({{prop}}) that follows your face on video calls.' })}
                 </p>
               )}
-              <KitButton onClick={useInMoment}>{t('madeFilters.useInMoment', { defaultValue: 'Use in a Story' })}</KitButton>
+              <KitButton onClick={useInMoment}>{t('madeFilters.useInMoment', { defaultValue: 'Use in a story' })}</KitButton>
               <KitButton variant="quiet" onClick={() => void copyFilterLink(filter, t)}>{t('madeFilters.share', { defaultValue: 'Share' })}</KitButton>
               {filter.mine ? (
                 <button type="button" data-kit-button="quiet" className="text-red-400" disabled={busy} onClick={() => void remove()}>

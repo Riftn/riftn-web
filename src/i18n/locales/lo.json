@@ -4500,6 +4500,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} ໄດ້ແຈ້ງເຕືອນ {{count}} ຄົນ",
+    "notified": "ແຈ້ງແລ້ວ {{count}} ຄົນ",
     "flareNotified_one": "{{label}} ໄດ້ແຈ້ງເຕືອນ {{count}} ຄົນ",
     "errors": {
       "flareFailed": "ບໍ່ສາມາດສົ່ງ Signal Flare ນີ້ໄດ້",
@@ -5505,7 +5506,6 @@
     "createSeoDescription": "ສ້າງສະກຸນເງິນໃນ Riftn launchpad.",
     "createTitle": "ສ້າງຫຼຽນ",
     "stepOf": "ຂັ້ນຕອນ {{step}} ຂອງ 3",
-    "close": "ປິດ",
     "fieldName": "ຊື່",
     "namePlaceholder": "ຕົວຢ່າງ Pepe Coin",
     "tickerHint": "2–8 ຕົວອັກສອນ, A–Z, 0–9",
@@ -16113,7 +16113,6 @@
     "eb510e32623c": "ໃຊ້ badge-powered boosts, ຫຼື Team up ກັບຜູ້ອື່ນໄດ້ເຖິງເຈັດຄົນເພື່ອປົດລັອກ badge ທີ່ແບ່ງປັນສູງກວ່າ.",
     "504282c0611d": "ການໃຊ້ທີ່ຜ່ານມາ",
     "54ead07b0a79": " ການນຳໃຊ້",
-    "90c3fd22b403": "ຮອບນີ້ ແລະ ທຸກຢ່າງທີ່ຍັງເຮັດວຽກຢູ່.",
     "a7a3e94141c9": "ຍັງບໍ່ມີການໃຊ້ພະລັງນີ້ເທື່ອ.",
     "b62c681738d1": "Cu",
     "b602b7029be6": "Pt",

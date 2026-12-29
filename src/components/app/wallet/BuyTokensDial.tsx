@@ -128,10 +128,10 @@ export function BuyTokensDial({ packs, value, onChange, owned, balance, price, p
         <strong>{payLabel}<ChevronRight size={16} className="rtl:rotate-180" aria-hidden /></strong>
       </button>
       <button type="button" className="token-dial-buy" onClick={onBuy}>
-        {t('tokenPacks.buy', { defaultValue: 'Buy {{amount}} Tokens for {{price}}', amount: value.toLocaleString(), price })}
+        {t('tokenPacks.buy', { defaultValue: 'Buy {{amount}} tokens for {{price}}', amount: value.toLocaleString(), price })}
       </button>
       <p className="token-dial-foot token-dial-soft">{known && after.tier && !after.grandfathered
-        ? t('tokenPacks.wear', { defaultValue: 'You wear the badge while you hold {{amount}} Tokens.', amount: after.currentThreshold >= 1e6 ? formatCount(after.currentThreshold) : after.currentThreshold.toLocaleString() })
+        ? t('tokenPacks.wear', { defaultValue: 'You wear the badge while you hold {{amount}} tokens.', amount: after.currentThreshold >= 1e6 ? formatCount(after.currentThreshold) : after.currentThreshold.toLocaleString() })
         : t('tokenPacks.once', { defaultValue: 'One payment. It never renews.' })}</p>
     </div>
   );

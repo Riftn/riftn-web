@@ -1095,6 +1095,7 @@ export function PostContentArea({
           {onOpenCategories && (
             <button
               type="button"
+              aria-label={_copy("copy.b8b1d894c683", { defaultValue: "Categories" })}
               onClick={onOpenCategories}
               className="text-zinc-500 hover:text-zinc-300 transition-colors"
             >

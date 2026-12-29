@@ -4766,6 +4766,7 @@
       "twelve": "12 sức mạnh"
     },
     "flareNotified_other": "{{label}} đã thông báo cho {{count}} người",
+    "notified": "Đã báo {{count}} người",
     "flareNotified_one": "{{label}} đã thông báo cho {{count}} người",
     "errors": {
       "flareFailed": "Không thể gửi Signal Flare đó",
@@ -5815,7 +5816,6 @@
     "createSeoDescription": "Tạo một đồng xu trên bệ phóng Riftn.",
     "createTitle": "Tạo một đồng xu",
     "stepOf": "Bước {{step}} trên 3",
-    "close": "Đóng",
     "fieldName": "Tên",
     "namePlaceholder": "ví dụ: Pepe Coin",
     "tickerHint": "2–8 ký tự, A–Z, 0–9",
@@ -16746,7 +16746,6 @@
     "eb510e32623c": "Sử dụng các phần tăng cường hỗ trợ huy hiệu hoặc Lập nhóm với tối đa bảy người khác để mở khóa huy hiệu dùng chung cao hơn.",
     "504282c0611d": "Sử dụng trước đây",
     "54ead07b0a79": " mức dùng",
-    "90c3fd22b403": "Chu kỳ này và bất cứ điều gì vẫn hoạt động.",
     "a7a3e94141c9": "Chưa sử dụng trước đây cho sức mạnh này.",
     "468415f0e112": "Ag",
     "b62c681738d1": "Cu",

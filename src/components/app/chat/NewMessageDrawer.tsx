@@ -230,7 +230,6 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
         <DrawerContent
           column
           glass
-          hideHandle={false}
           data-new-message-drawer
           className="h-[calc(88dvh_-_env(safe-area-inset-top))]"
           onOpenAutoFocus={(e) => {
@@ -239,7 +238,7 @@ export const NewMessageDrawer = forwardRef<NewMessageDrawerHandle, NewMessageDra
           }}
           onCloseAutoFocus={(e) => e.preventDefault()}
         >
-          <DrawerHeader className="pb-3 pt-2">
+          <DrawerHeader className="pb-3">
             <DrawerTitle className="text-white">
               {t('communities.newChat.message', { defaultValue: 'New message' })}
             </DrawerTitle>

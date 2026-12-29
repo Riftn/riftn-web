@@ -978,7 +978,7 @@ export function PostMediaPreview({
                               {playingIndex === index ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                             </button>
                             <span className="text-white text-xs">{spanText({ second: m.audio.duration })}</span>
-                            <button
+                            <button aria-label={_copy('common.delete')}
                               onClick={(e) => { e.stopPropagation(); onRemoveAudio(index); }}
                               className="w-5 h-5 flex items-center justify-center text-red-400 hover:text-red-300"
                             >
@@ -989,7 +989,7 @@ export function PostMediaPreview({
                           <>
                             <Tooltip delayDuration={300}>
                               <TooltipTrigger asChild>
-                                <button
+                                <button aria-label={_copy('createPage.upload')}
                                   type="button"
                                   onClick={(e) => { e.stopPropagation(); triggerAudioUpload(index); }}
                                   className="flex items-center justify-center w-7 h-7 rounded-xl text-white transition-colors duration-150
@@ -1003,7 +1003,7 @@ export function PostMediaPreview({
                             </Tooltip>
                             <Tooltip delayDuration={300}>
                               <TooltipTrigger asChild>
-                                <button
+                                <button aria-label={_copy('createPage.record')}
                                   type="button"
                                   onClick={(e) => { e.stopPropagation(); handleStartRecording(index); }}
                                   className="flex items-center justify-center w-7 h-7 rounded-xl text-white transition-colors duration-150
@@ -1017,7 +1017,7 @@ export function PostMediaPreview({
                             </Tooltip>
                             <Tooltip delayDuration={300}>
                               <TooltipTrigger asChild>
-                                <button
+                                <button aria-label={_copy('common.close')}
                                   type="button"
                                   onClick={(e) => { e.stopPropagation(); setShowAudioOptions(null); }}
                                   className="flex items-center justify-center w-7 h-7 rounded-xl text-white transition-colors duration-150
@@ -1033,7 +1033,7 @@ export function PostMediaPreview({
                         ) : (
                           <Tooltip delayDuration={300}>
                             <TooltipTrigger asChild>
-                              <button
+                              <button aria-label={_copy('filters.audio')}
                                 type="button"
                                 onClick={(e) => { e.stopPropagation(); setShowAudioOptions(index); }}
                                 data-keep-dark
@@ -1050,7 +1050,7 @@ export function PostMediaPreview({
                       </div>
                       
                       {/* Remove button */}
-                      <button
+                      <button aria-label={_copy('common.remove')}
                         onClick={() => onRemove(index)}
                         data-keep-dark
                         className="absolute top-2 right-2 p-1.5 bg-black/70 hover:bg-black rounded-xl transition-colors"
@@ -1087,7 +1087,7 @@ export function PostMediaPreview({
                           </div>
                         </div>
                         
-                        <button
+                        <button aria-label={_copy('common.remove')}
                           onClick={() => onRemove(index)}
                           data-keep-dark
                           className="absolute top-2 right-2 p-1.5 bg-black/70 hover:bg-black rounded-xl transition-colors"
@@ -1108,7 +1108,7 @@ export function PostMediaPreview({
                           <div className="absolute top-2 left-2 px-2 py-0.5 bg-black/60 backdrop-blur-sm rounded-lg">
                             <span className="text-white text-xs font-medium">{_copy("copy.3b35bbf626b5", { defaultValue: "Cover art" })}</span>
                           </div>
-                          <button
+                          <button aria-label={_copy('common.remove')}
                             type="button"
                             onClick={() => onRemoveThumbnail(index)}
                             data-keep-dark
@@ -1393,7 +1393,7 @@ export function PostMediaPreview({
             <div className="absolute inset-0 bg-black/80 backdrop-blur-xl" />
             
             {/* Close button */}
-            <button
+            <button aria-label={_copy('common.close')}
               className="absolute top-4 right-4 z-10 w-10 h-10 flex items-center justify-center rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 text-white hover:bg-white/20 transition-colors"
               onClick={() => setFullscreenPreview(null)}
             >

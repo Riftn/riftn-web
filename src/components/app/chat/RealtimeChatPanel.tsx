@@ -494,13 +494,13 @@ export function RealtimeChatPanel({
                               className="flex-1 text-xs text-white bg-white/5 border border-white/10 rounded px-1.5 py-0.5 outline-none"
                               maxLength={maxLength}
                             />
-                            <button
+                            <button aria-label={_copy('common.save')}
                               onClick={() => { void commitDraftEdit(msg.id); }}
                               className="p-0.5 text-emerald-400 hover:text-emerald-300"
                             >
                               <Check className="w-3.5 h-3.5" />
                             </button>
-                            <button
+                            <button aria-label={_copy('common.cancel')}
                               onClick={() => setEditingId(null)}
                               className="p-0.5 text-zinc-500 hover:text-white"
                             >
@@ -582,7 +582,7 @@ export function RealtimeChatPanel({
             </span>
             <p className="text-[11px] text-zinc-400 truncate">{replyTo.content || _copy("copy.d357175cfe89", { defaultValue: "Media" })}</p>
           </div>
-          <button onClick={() => setReplyTo.complete(replyTo, null)} className="flex-shrink-0 p-0.5 text-zinc-500 hover:text-white">
+          <button aria-label={_copy('common.cancel')} onClick={() => setReplyTo.complete(replyTo, null)} className="flex-shrink-0 p-0.5 text-zinc-500 hover:text-white">
             <X className="w-3.5 h-3.5" />
           </button>
         </div>

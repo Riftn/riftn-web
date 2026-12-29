@@ -4526,6 +4526,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} 通知咗 {{count}} 個人",
+    "notified": "已通知 {{count}} 人",
     "flareNotified_one": "{{label}} 通知咗 {{count}} 個人",
     "errors": {
       "flareFailed": "發唔到呢個 Signal Flare",
@@ -5537,7 +5538,6 @@
     "createSeoDescription": "在 Riftn 發射台創建一個幣。",
     "createTitle": "創建幣",
     "stepOf": "步驟 {{step}} 共 3",
-    "close": "關閉",
     "fieldName": "名稱",
     "namePlaceholder": "例如：Pepe Coin",
     "fieldTicker": "代號",
@@ -16213,7 +16213,6 @@
     "eb510e32623c": "使用徽章驅動嘅增強功能，或者同多達七個其他人合作，解鎖更高嘅共用徽章。",
     "504282c0611d": "過去嘅用法",
     "54ead07b0a79": " 用法",
-    "90c3fd22b403": "呢個週期同埋任何仲活躍嘅嘢。",
     "a7a3e94141c9": "呢個權力仲未有過去嘅使用情況。",
     "b602b7029be6": "Pt",
     "f223faa96f22": "Apple",

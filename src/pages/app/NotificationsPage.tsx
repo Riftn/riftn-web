@@ -106,7 +106,7 @@ import { SEOHead } from '@/components/SEOHead';
 import { DEHUB_CDN_BASE, getNFTInfo, getFollowRequests, approveFollowRequest, rejectFollowRequest, getInAppPref, type NotificationKey } from '@/lib/api/dehub';
 import { mapNFTToFeedItem } from '@/lib/nft-to-feed-item';
 
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { Switch } from '@/components/ui/switch';
@@ -2254,7 +2254,7 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
         if (!open) { drawerJustClosed.current = true; setTimeout(() => { drawerJustClosed.current = false; }, 300); }
         setShowActorsDrawer(open);
       }}>
-        <DrawerContent column glass hideHandle={false} handleClassName="lg:hidden" data-notifications-page data-notification-surface className="max-h-[70dvh]">
+        <DrawerContent column glass data-notifications-page data-notification-surface className="max-h-[70dvh]">
           <DrawerHeader className="pb-2">
             <DrawerTitle className="text-white">
               {(notification.type as string) === 'like' ? _copy("copy.0cd09d44006a", { defaultValue: "Reacted by" }) : (notification.type as string) === 'repost' ? _copy("copy.5b79c5daab9d", { defaultValue: "Reposted by" }) : (notification.type as string) === 'comment' ? _copy("copy.03a8c852177a", { defaultValue: "Commented by" }) : _copy("copy.6b0cc904d081", { defaultValue: "Users" })}
@@ -2293,7 +2293,7 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
         if (!open) { drawerJustClosed.current = true; setTimeout(() => { drawerJustClosed.current = false; }, 300); }
         setShowPostsDrawer(open);
       }}>
-        <DrawerContent column glass hideHandle={false} handleClassName="lg:hidden" data-notifications-page data-notification-surface className="max-h-[80dvh]">
+        <DrawerContent column glass data-notifications-page data-notification-surface className="max-h-[80dvh]">
           <DrawerHeader className="pb-2">
             <DrawerTitle className="text-white">
               {notification.type === 'like' ? _copy("copy.376bde01356c", { defaultValue: "Reacted posts" }) : notification.type === 'comment' ? _copy("copy.25eee375e3f4", { defaultValue: "Commented posts" }) : (notification.type as string) === 'repost' ? _copy("copy.1318b0271dac", { defaultValue: "Reposted posts" }) : _copy("copy.a80811cf6889", { defaultValue: "Posts" })}
@@ -2872,34 +2872,21 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
       </div>
     </div>
   );
-  // Desktop keeps its side-less bottom Sheet. On a phone it is a glass drawer
-  // like the notifications sheet it opens from: a handle, swipe down to close,
-  // and no close button.
-  const settingsTitle = (
-    <>
-      <Settings className="w-5 h-5 text-white" />
-      {t('notifications.settings')}
-    </>
-  );
+  // A window on a computer, so no switch sits a whole screen away from its name.
+  // On a phone it is a glass drawer: swipe down or the cross closes it.
+  const settingsTitle = t('notifications.settings');
   const settingsControl = isDesktopViewport ? (
-    <Sheet open={settingsOpen} onOpenChange={setSettingsOpen}>
-      <SheetTrigger asChild>
+    <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+      <DialogTrigger asChild>
         {settingsTrigger}
-      </SheetTrigger>
-      <SheetContent
-        side="bottom"
-        data-notifications-page
-        data-notification-surface
-        className="border-t border-white/10 rounded-t-3xl max-h-[85vh] overflow-y-auto"
-      >
-        <SheetHeader className="pb-4">
-          <SheetTitle className="text-white text-lg font-bold flex items-center gap-2">
-            {settingsTitle}
-          </SheetTitle>
-        </SheetHeader>
+      </DialogTrigger>
+      <DialogContent data-notifications-page data-notification-surface className="gap-0 sm:max-w-md" aria-describedby={undefined}>
+        <DialogHeader className="pb-4">
+          <DialogTitle>{settingsTitle}</DialogTitle>
+        </DialogHeader>
         {settingsBody}
-      </SheetContent>
-    </Sheet>
+      </DialogContent>
+    </Dialog>
   ) : (
     // handleOnly: vaul's own drag lost the finger to the list's native scroll,
     // so only a tap off closed it. The pull-close gesture drags it instead.
@@ -2907,9 +2894,9 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
       <DrawerTrigger asChild>
         {settingsTrigger}
       </DrawerTrigger>
-      <DrawerContent ref={settingsSheetRef} glass hideHandle={false} scrollable data-notifications-page data-notification-surface className="max-h-[85dvh]" aria-describedby={undefined}>
-        <div className="px-4 pt-1 pb-[calc(1.5rem_+_env(safe-area-inset-bottom,0px))]">
-          <DrawerTitle className="text-white flex items-center gap-2 pb-4">
+      <DrawerContent ref={settingsSheetRef} glass scrollable data-notifications-page data-notification-surface className="max-h-[85dvh]" aria-describedby={undefined}>
+        <div className="px-4 pt-4 pb-[calc(1.5rem_+_env(safe-area-inset-bottom,0px))]">
+          <DrawerTitle className="pb-4 text-white">
             {settingsTitle}
           </DrawerTitle>
           {settingsBody}

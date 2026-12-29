@@ -33,7 +33,6 @@ import Share2 from "@/components/ui/cut-icons/postshare";
 import Repeat2 from "@/components/ui/cut-icons/repost";
 import Send from "@/components/ui/cut-icons/send";
 import PublicChatIcon from "@/components/ui/cut-icons/chat";
-import { Button } from '@/components/ui/button';
 import { MomentAdd } from '@/components/app/stories/moment-icons';
 import { useStoriesStore } from '@/store/storiesStore';
 
@@ -121,7 +120,7 @@ interface ActionBarProps {
   /** An article's readable slug — shares as /app/post/<slug>, ahead of every other shape. */
   articleSlug?: string | null;
   /**
-   * The link Copy Link and the share targets hand out, for surfaces whose
+   * The link Copy link and the share targets hand out, for surfaces whose
    * items are not posts (a governance proposal lives at its own route, not
    * /app/post/<id>). Omitted → the post's own link. Null disables sharing.
    */
@@ -1110,7 +1109,7 @@ export function ActionBar({
           className="flex items-center gap-3 w-full p-4 text-red-400 hover:text-red-300 hover:bg-white/10 rounded-xl transition-all duration-200"
         >
           <Repeat2 className="w-5 h-5" />
-          <span className="font-medium"><TranslationText name="copy.aed838e7efff" fallback={"Undo Repost"} /></span>
+          <span className="font-medium"><TranslationText name="copy.aed838e7efff" fallback={"Undo repost"} /></span>
         </button>
       ) : !isPublicPost ? (
         <p className="px-4 py-3 text-sm text-zinc-400">{_copy('postVisibility.noRepost')}</p>
@@ -1133,10 +1132,8 @@ export function ActionBar({
       </button>
       )}
       {momentTokenId != null && (
-        <Button
-          type="button"
-          variant="ghost"
-          className="h-auto min-h-11 w-full justify-start gap-3 p-4 text-base text-zinc-200 hover:text-white focus-visible:ring-current focus-visible:ring-offset-0 [&_svg]:size-5"
+        <button
+          className="flex items-center gap-3 w-full p-4 text-zinc-200 hover:text-white hover:bg-white/10 rounded-xl transition-all duration-200"
           onClick={(e) => {
             e.stopPropagation();
             setSheetOpen(false);
@@ -1145,9 +1142,9 @@ export function ActionBar({
             else openLoginModal({ then: open });
           }}
         >
-          <MomentAdd />
-          {_copy('stories.shareToMoment', 'Share to Story')}
-        </Button>
+          <MomentAdd className="h-5 w-5" />
+          <span className="font-medium">{_copy('stories.shareToMoment', 'Share to story')}</span>
+        </button>
       )}
       {onSeeEngagements && (
         <button
@@ -1155,7 +1152,7 @@ export function ActionBar({
           className="flex items-center gap-3 w-full p-4 text-zinc-200 hover:text-white hover:bg-white/10 rounded-xl transition-all duration-200"
         >
           <Repeat2 className="w-5 h-5" />
-          <span className="font-medium"><TranslationText name="copy.f5ab429b0727" fallback={"See Engagements"} /></span>
+          <span className="font-medium"><TranslationText name="copy.f5ab429b0727" fallback={"See engagements"} /></span>
         </button>
       )}
       {canSendInDm && (
@@ -1168,27 +1165,25 @@ export function ActionBar({
         </button>
       )}
       {isPublicPost && onShareToPublicChat && (
-        <Button
-          type="button"
-          variant="ghost"
+        <button
           onClick={(e) => {
             e.stopPropagation();
             setSheetOpen(false);
             if (isAuthenticated) onShareToPublicChat();
             else openLoginModal();
           }}
-          className="h-auto min-h-14 w-full justify-start gap-3 whitespace-normal p-4 text-left text-base text-zinc-200 hover:bg-white/10 hover:text-white focus-visible:ring-current focus-visible:ring-offset-0 [&_svg]:size-5"
+          className="flex items-center gap-3 w-full p-4 text-zinc-200 hover:text-white hover:bg-white/10 rounded-xl transition-all duration-200"
         >
-          <PublicChatIcon />
-          {_copy('publicChat.title')}
-        </Button>
+          <PublicChatIcon className="h-5 w-5" />
+          <span className="font-medium">{_copy('publicChat.title')}</span>
+        </button>
       )}
       <button
         onClick={(e) => { e.stopPropagation(); handleCopyLink(); }}
         className="flex items-center gap-3 w-full p-4 text-zinc-200 hover:text-white hover:bg-white/10 rounded-xl transition-all duration-200"
       >
         <Link className="w-5 h-5" />
-        <span className="font-medium"><TranslationText name="copy.724e78a3254c" fallback={"Copy Link"} /></span>
+        <span className="font-medium"><TranslationText name="copy.724e78a3254c" fallback={"Copy link"} /></span>
       </button>
       {screenshotTokenId != null && (
         <button
@@ -1467,10 +1462,10 @@ export function ActionBar({
       ) : (
         <Drawer open={sheetOpen} onOpenChange={setSheetOpen}>
           <DrawerContent scrollable column glass className="px-4 pb-6" data-no-navigate onClick={(e: React.MouseEvent) => e.stopPropagation()} onPointerDown={(e: React.PointerEvent) => e.stopPropagation()}>
-            <DrawerHeader className="relative">
-              <DrawerTitle className="text-white/90 font-semibold">{_copy("copy.29887a5ff984", { defaultValue: "Share" })}</DrawerTitle>
+            <DrawerHeader className="pl-0 pb-3">
+              <DrawerTitle>{_copy("copy.29887a5ff984", { defaultValue: "Share" })}</DrawerTitle>
             </DrawerHeader>
-            <div className="flex flex-col gap-1 mt-2 relative">
+            <div data-menu-rows className="flex flex-col gap-1">
               <ShareOptions />
             </div>
           </DrawerContent>

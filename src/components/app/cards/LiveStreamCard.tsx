@@ -2405,7 +2405,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     }
     if (appTokens) {
       if (appGiftBalance != null && amount > appGiftBalance) {
-        toast.error(t('liveGift.notEnoughTokens', 'Not enough Tokens for this gift'));
+        toast.error(t('liveGift.notEnoughTokens', 'Not enough tokens for this gift'));
         return;
       }
       setShowGiftDrawer(false);

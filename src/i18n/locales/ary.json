@@ -4524,6 +4524,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} أبلغ {{count}} أشخاص",
+    "notified": "{{count}} توصلو بإشعار",
     "flareNotified_one": "{{label}} أبلغ {{count}} شخص",
     "errors": {
       "flareFailed": "تعذر إرسال Signal Flare",
@@ -5532,7 +5533,6 @@
     "createSeoDescription": "أنشئ عملة معدنية على منصة إطلاق Riftn.",
     "createTitle": "إنشاء عملة معدنية",
     "stepOf": "الخطوة {{step}} من 3",
-    "close": "إغلاق",
     "fieldName": "الاسم",
     "namePlaceholder": "على سبيل المثال، عملة بيبي",
     "fieldTicker": "الرمز",
@@ -16238,7 +16238,6 @@
     "eb510e32623c": "استخدم زيادات قوية بفضل الشعار، أو انضم مع سبعة آخرين لفتح شعار مشترك أعلى.",
     "504282c0611d": "استخدام الماضي",
     "54ead07b0a79": " استخدام الماضي",
-    "90c3fd22b403": "هذا الدورة والكل ما هو نشط.",
     "a7a3e94141c9": "لا استخدام سابق لهذا القوة بعد.",
     "f223faa96f22": "Apple",
     "c7bac46904be": "مايكروسوفت",

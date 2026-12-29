@@ -12,7 +12,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  */
 
 import { useEffect, useState } from 'react';
-import { Loader2, Scale } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Drawer,
@@ -82,10 +82,10 @@ export function AppealDrawer({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column glass hideHandle={false} handleClassName="lg:hidden" className="max-h-[85dvh]">
+      <DrawerContent column glass className="max-h-[85dvh]">
         <DrawerHeader>
-          <DrawerTitle className="flex items-center gap-2 text-white">
-            <Scale className="w-5 h-5" />{_copy("copy.3c7e8ac23a6f", { defaultValue: "Appeal this decision" })}</DrawerTitle>
+          <DrawerTitle className="text-white">
+            {_copy("copy.3c7e8ac23a6f", { defaultValue: "Appeal this decision" })}</DrawerTitle>
           <DrawerDescription className="text-zinc-400">
             {subject
               ? _copy("copy.667f90e3b6d3", { defaultValue: "A person will read this and look again at {{value1}}.", value1: subject })

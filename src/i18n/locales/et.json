@@ -4515,6 +4515,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} teavitas {{count}} inimest",
+    "notified": "Teavitatud {{count}}",
     "flareNotified_one": "{{label}} teavitas {{count}} inimest",
     "errors": {
       "flareFailed": "Seda Signal Flare'i ei õnnestunud saata",
@@ -5524,7 +5525,6 @@
     "createSeoDescription": "Loo Riftni stardiplatvormil münt.",
     "createTitle": "Loo münt",
     "stepOf": "Samm {{step}}/3",
-    "close": "Sulge",
     "fieldName": "Nimi",
     "namePlaceholder": "nt Pepe münt",
     "tickerHint": "2–8 tähemärki, A–Z, 0–9",
@@ -16183,7 +16183,6 @@
     "eb510e32623c": "Kasuta kõrgema taseme jagatud märgi avamiseks märgipõhiseid võimendusi või tee koostööd kuni seitsme teise inimesega.",
     "504282c0611d": "Varasem kasutamine",
     "54ead07b0a79": " kasutamine",
-    "90c3fd22b403": "See tsükkel ja kõik, mis on veel aktiivne.",
     "a7a3e94141c9": "Seda võimsust pole varem kasutatud.",
     "b62c681738d1": "Cu",
     "b602b7029be6": "Pt",

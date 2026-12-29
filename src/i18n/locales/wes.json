@@ -4420,6 +4420,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} don tell {{count}} people",
+    "notified": "{{count}} don get notification",
     "flareNotified_one": "{{label}} don tell {{count}} person",
     "errors": {
       "flareFailed": "E no fit send that Signal Flare",
@@ -5423,7 +5424,6 @@
     "createSeoDescription": "Create coin fo Riftn launchpad.",
     "createTitle": "Create a coin",
     "stepOf": "Step {{step}} of 3",
-    "close": "Klos",
     "fieldName": "Nem",
     "namePlaceholder": "e.g. Pepe Coin",
     "tickerHint": "2–8 chars, A–Z, 0–9",
@@ -15991,7 +15991,6 @@
     "eb510e32623c": "Use boost weh badge di power, or Team up wit reach seven other pipo fo open higher badge weh una go share.",
     "504282c0611d": "Wetin you don yus",
     "54ead07b0a79": " usage",
-    "90c3fd22b403": "Den cycle na anyin still active.",
     "a7a3e94141c9": "No wey for dis power yet.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

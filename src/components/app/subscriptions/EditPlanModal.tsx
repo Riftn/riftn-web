@@ -236,7 +236,7 @@ export function EditPlanModal({ open, onOpenChange, plan }: EditPlanModalProps) 
                     className="bg-white/5 border-white/10 text-white placeholder:text-zinc-500 flex-1"
                   />
                   {benefits.length > 1 && (
-                    <Button
+                    <Button aria-label={t('common.remove')}
                       variant="ghost"
                       size="icon"
                       onClick={() => handleRemoveBenefit(index)}

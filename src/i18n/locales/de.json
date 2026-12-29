@@ -4789,6 +4789,7 @@
       "twelve": "12 Kräfte"
     },
     "flareNotified_other": "{{label}} hat {{count}} Personen benachrichtigt",
+    "notified": "{{count}} benachrichtigt",
     "flareNotified_one": "{{label}} hat {{count}} Person benachrichtigt",
     "errors": {
       "flareFailed": "Dieser Signal Flare konnte nicht gesendet werden",
@@ -5837,7 +5838,6 @@
     "createSeoDescription": "Erstelle eine Münze auf der Riftn-Startrampe.",
     "createTitle": "Erstelle eine Münze",
     "stepOf": "Schritt {{step}} von 3",
-    "close": "Schließen",
     "fieldName": "Name",
     "namePlaceholder": "z. B. Pepe-Münze",
     "fieldTicker": "Laufschrift",
@@ -16787,7 +16787,6 @@
     "eb510e32623c": "Nutze Boosts mit deinem Abzeichen oder tu dich mit bis zu sieben anderen zusammen, um ein höheres gemeinsames Abzeichen zu bekommen.",
     "504282c0611d": "Bisherige Nutzung",
     "54ead07b0a79": " Verwendung",
-    "90c3fd22b403": "In diesem Zyklus und alles, was noch aktiv ist.",
     "a7a3e94141c9": "Keine vergangene Verwendung für diese Fähigkeit.",
     "3325c2b56f2b": "Au",
     "468415f0e112": "Ag",

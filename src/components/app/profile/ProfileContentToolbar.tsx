@@ -424,8 +424,8 @@ className="relative flex h-9 flex-shrink-0 items-center gap-1.5 px-3 text-xs fon
 
       {isMobile && (
         <Drawer open={filtersOpen} onOpenChange={onFiltersOpenChange}>
-          <DrawerContent glass hideHandle={false} className="max-h-[85dvh] px-3 pb-[calc(12px_+_env(safe-area-inset-bottom))]">
-            <DrawerHeader className="px-0 pb-3 pt-1">
+          <DrawerContent glass className="max-h-[85dvh] px-4 pb-[calc(12px_+_env(safe-area-inset-bottom))]">
+            <DrawerHeader className="px-0 pb-3">
               <DrawerTitle className="text-white">{t('explorePage.filters', 'Filters')}</DrawerTitle>
             </DrawerHeader>
             <div className="min-h-0 overflow-y-auto overscroll-contain">

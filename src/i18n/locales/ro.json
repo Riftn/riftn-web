@@ -4519,6 +4519,7 @@
   },
   "superpowers": {
     "flareNotified_other": "{{label}} a notificat {{count}} persoane",
+    "notified": "{{count}} notificați",
     "flareNotified_one": "{{label}} a notificat {{count}} persoană",
     "errors": {
       "flareFailed": "Nu s-a putut trimite acest Signal Flare",
@@ -5528,7 +5529,6 @@
     "createSeoDescription": "Creați o monedă pe platforma de lansare Riftn.",
     "createTitle": "Creează o monedă",
     "stepOf": "Pasul {{step}} din 3",
-    "close": "Închide",
     "fieldName": "Nume",
     "namePlaceholder": "de exemplu, moneda Pepe",
     "tickerHint": "2–8 caractere, A–Z, 0–9",
@@ -16183,7 +16183,6 @@
     "eb510e32623c": "Utilizați îmbunătățiri cu ajutorul badge-urilor, sau Uniti-vă cu cât mai mulți alții pentru a deschide un badge comun mai mare.",
     "504282c0611d": "Utilizări trecute",
     "54ead07b0a79": " utilizări",
-    "90c3fd22b403": "În acest ciclu și orice este activ încă.",
     "a7a3e94141c9": "Nu există utilizări trecute pentru această putere.",
     "468415f0e112": "Ag",
     "b62c681738d1": "Cu",

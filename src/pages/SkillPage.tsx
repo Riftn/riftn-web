@@ -39,7 +39,7 @@ export default function SkillPage() {
       <header className="sticky top-0 z-50 bg-black border-b border-white/10 px-4 py-3">
         <div className="max-w-4xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Button 
+            <Button aria-label={t('common.back')} 
               variant="ghost" 
               size="icon"
               onClick={() => navigate(-1)}

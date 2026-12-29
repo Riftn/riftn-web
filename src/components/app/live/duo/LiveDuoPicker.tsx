@@ -14,8 +14,8 @@ export default function LiveDuoPicker({ current, open, onOpenChange }: { current
   useEffect(() => { if (open) void warmDuoRoom().catch(() => undefined); }, [open]);
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column glass hideHandle={false} className="px-4 pb-6">
-        <DrawerHeader className="shrink-0 px-0 pb-3 pt-2">
+      <DrawerContent column glass className="px-4 pb-6">
+        <DrawerHeader className="shrink-0 px-0 pb-3">
           <DrawerTitle className="text-white">{t('live.duoPick', { defaultValue: 'Pick a second live' })}</DrawerTitle>
         </DrawerHeader>
         <div data-drawer-scroll className="grid min-h-0 flex-auto grid-cols-2 gap-3 overflow-y-auto [touch-action:pan-y] md:grid-cols-3">

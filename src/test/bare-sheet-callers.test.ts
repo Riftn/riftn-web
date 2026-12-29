@@ -8,7 +8,6 @@ const FILLED_BY_THEIR_OWN_STYLES = [
   'src/components/app/NotificationsDrawer.tsx',
   'src/components/app/navigation/ScrollerMoreMenu.tsx',
   'src/components/app/profile/ScrollerProfileMenu.tsx',
-  'src/pages/app/NotificationsPage.tsx',
 ];
 
 describe('bare sheets', () => {

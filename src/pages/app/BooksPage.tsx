@@ -127,7 +127,7 @@ export default function BooksPage() {
     <section data-books-hero className="mt-4">
       <p className="mb-2 text-[13px] font-semibold text-zinc-400">{current ? tx('continueReading') : tx('startReading')}</p>
       <div className="flex gap-4 lg:gap-5">
-        <button type="button" data-item-menu={`/app/book/${heroBook.slug}`} onClick={() => openBook(heroBook)} className="shrink-0">
+        <button type="button" data-item-menu={`/app/book/${heroBook.slug}`} onClick={() => openBook(heroBook)} aria-label={heroBook.title} className="shrink-0">
           <BookCover book={heroBook} width={phone ? 100 : 132} />
         </button>
         <div className="flex min-w-0 flex-1 flex-col justify-center">

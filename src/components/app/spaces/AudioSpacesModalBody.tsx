@@ -25,7 +25,6 @@ import { spanText } from '@/lib/short-span';
  * - Minimize to floating StageMiniPlayer
  */
 
-import { BrandIcon } from '@/components/app/war/WarHudIcon';
 import { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -59,7 +58,6 @@ import { cn } from '@/lib/utils';
 import { useLiveSpacesFailed, useSpacesLoading, useStage, useStageSpeaking } from '@/contexts/StageContext';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { useAuth } from '@/contexts/AuthContext';
-import stagesMicIcon from '@/assets/icons/stages-mic-icon.webp';
 import { StageSoundboard } from './StageSoundboard';
 import { ListenerTimer } from '@/lib/listener-timer';
 import { StageRadioPanel } from './StageRadioPanel';
@@ -402,18 +400,8 @@ export function AudioSpacesModalBody() {
           branch below renders on, so the width can never disagree with the view. */}
       <DrawerContent column={!currentSpace} data-keep-dark={currentSpace ? '' : undefined} data-on-media={currentSpace ? '' : undefined} className="bg-black/60 backdrop-blur-[24px] backdrop-saturate-[180%] border-white/10 max-h-[90dvh] flex flex-col">
         {!currentSpace ? (
-          <DrawerHeader className="p-3 pb-1">
-            <div className="flex items-center justify-between">
-              <DrawerTitle className="text-white flex items-center gap-2">
-                <>
-                  <BrandIcon src={stagesMicIcon} alt="" className="w-7 h-7 object-contain" />{_copy("copy.3a17aa4e4abb", { defaultValue: "Stages" })}</>
-              </DrawerTitle>
-              <div className="flex items-center gap-1">
-                <Button variant="ghost" size="icon" onClick={handleClose} className="rounded-xl text-white hover:bg-white/10">
-                  <X className="w-5 h-5" />
-                </Button>
-              </div>
-            </div>
+          <DrawerHeader className="px-4 pb-3">
+            <DrawerTitle>{_copy("copy.3a17aa4e4abb", { defaultValue: "Stages" })}</DrawerTitle>
           </DrawerHeader>
         ) : (
           <div className="shrink-0 flex items-center justify-between gap-2 px-3 pt-3 pb-1">
@@ -477,7 +465,7 @@ export function AudioSpacesModalBody() {
             >
               <Minimize2 className="w-4 h-4" />
             </Button>
-            <Button variant="ghost" size="icon" onClick={handleClose} className="rounded-xl text-white hover:bg-white/10">
+            <Button aria-label={t('common.close')} variant="ghost" size="icon" onClick={handleClose} className="rounded-xl text-white hover:bg-white/10">
               <X className="w-5 h-5" />
             </Button>
             </div>

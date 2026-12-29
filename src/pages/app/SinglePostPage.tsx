@@ -1986,7 +1986,7 @@ function SinglePostPageContent({ inOverlay = false, overrideId, detailsOnly = fa
             <DrawerHeader className="pl-0 pb-2">
               <DrawerTitle className="text-white">{t('postOptions.options')}</DrawerTitle>
             </DrawerHeader>
-            <div className="flex flex-col gap-1">
+            <div data-menu-rows className="flex flex-col gap-1">
               {/* Bookmark / pin / post info — the same three rows the feed
                   card's menu carries, which this page's menu was missing. */}
               <PostUtilityMenuItems

@@ -474,7 +474,7 @@ export default function AgentsPage() {
                               <Eye className="w-3 h-3" />
                             )}
                           </Button>
-                          <Button
+                          <Button aria-label={t('common.copy')}
                             size="sm"
                             variant="ghost"
                             className="h-6 w-6 p-0 text-white/40 hover:text-white"
@@ -498,7 +498,7 @@ export default function AgentsPage() {
                         {t('agents.connectorUrl', 'Connector URL')}
                       </span>
                       {agent.api_key && (
-                        <Button
+                        <Button aria-label={t('common.copy')}
                           size="sm"
                           variant="ghost"
                           className="h-6 w-6 p-0 text-white/40 hover:text-white"
@@ -535,7 +535,7 @@ export default function AgentsPage() {
                         <Wallet className="w-3 h-3" />
                         {t('agents.agentWallet', 'Agent wallet (Base)')}
                       </span>
-                      <Button
+                      <Button aria-label={t('common.copy')}
                         size="sm"
                         variant="ghost"
                         className="h-6 w-6 p-0 text-white/40 hover:text-white"
