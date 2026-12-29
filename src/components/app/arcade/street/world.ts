@@ -121,7 +121,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const lightMode = gpu.software || !gpu.webgl2;
   const renderer = new THREE.WebGLRenderer({ antialias: !lightMode, powerPreference: lightMode ? 'default' : 'high-performance' });
   const canvas = renderer.domElement;
-  const frame = streetFrame(renderer.getContext());
+  const pendingDraw = streetFrame(renderer.getContext());
   let firstPaint: (() => void) | undefined;
   canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none';
   host.append(canvas);
@@ -755,7 +755,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   };
   const draw = (now: number) => {
     loop = requestAnimationFrame(draw);
-    if (into?.gone || !frame.painted()) return;
+    if (into?.gone || !pendingDraw.painted()) return;
     const gone = now - before, dt = Math.min(gone / 1000, 0.05);
     before = now;
     if (firstPaint) {
@@ -811,7 +811,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     renderer.render(scene, camera);
     // Let the browser present the entrance before exposing it. Keep the
     // software renderer one frame deep even when artwork arrives in a burst.
-    if (lightMode || !host.dataset.revealed || !host.dataset.ready) frame.sent();
+    if (lightMode || !host.dataset.revealed || !host.dataset.ready) pendingDraw.sent();
     // Once through the door you stay there until the street hears you are outside again.
     if (into && (still || now - into.since > REACH * 0.72 + CROSS)) { into.gone = away = true; tell.enter(into.index, still ? undefined : gate(into.index).poster); return; }
     // A device that cannot keep up gets fewer dots first, then loses the reflections.
@@ -1018,7 +1018,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       watch.disconnect();
       canvas.removeEventListener('webglcontextlost', lost);
       kept.forEach((one) => one.dispose());
-      frame.clear();
+      pendingDraw.clear();
       renderer.dispose();
       renderer.forceContextLoss();
       canvas.remove();
