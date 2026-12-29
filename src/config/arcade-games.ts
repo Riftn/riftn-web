@@ -440,8 +440,8 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     tagline: 'Armed cars. Last one running wins.',
     description: 'Race with rockets, mines and flamethrowers, and shove your rivals off the road. Ten cars, sixteen weapons and five tracks, for one to four players.',
     action: 'Play',
-    art: '/arcade/smashed.webp',
-    artAlt: 'Three armed cars racing towards an explosion on a mountain road',
+    art: '/arcade/smashed-race.webp',
+    artAlt: 'A red coupe and a yellow muscle car race around a mountain bend with a blue bus close behind',
     credit: { name: 'Smashed', author: 'Riftn', licence: 'Proprietary', licenceFile: 'LICENSE-Smashed' },
     // It draws its own loading bar and shows the controls in its menu.
     bootTauMs: 9000,
