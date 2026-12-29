@@ -1,20 +1,95 @@
-// The loading screen is a snowflake rolling along a bar, growing as it goes. It fades into the start screen once the game is ready and running smoothly.
-export function dawn(G, lo) {
-  const bar = document.getElementById('br'), fill = bar.querySelector('#tk i'), roll = bar.querySelector('#rl'), flake = roll.firstElementChild, num = bar.querySelector('#pc span'); let top = 0, seen = 0, last = 0, run = 1;
-  document.getElementById('sn').innerHTML = Array.from({ length: 26 }, () => { const z = .35 + Math.random() * .9, t = 14 / z; return `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${(3 * z).toFixed(1)}px;height:${(3 * z).toFixed(1)}px;opacity:${(.1 + .26 * z * z).toFixed(2)};animation-duration:${t.toFixed(1)}s;animation-delay:-${(Math.random() * t).toFixed(1)}s"></i>`; }).join('');
-  // how much has really arrived. between two arrivals it creeps on a little, so it never looks stuck, and it only says 100 when the game is there
-  const at = p => { top = Math.max(top, Math.min(1, p)); };
-  const step = t => {
-    if (!run) return; const dt = Math.min(.25, (t - last) / 1000 || 0); last = t; const to = top >= 1 ? 1 : Math.min(.99, top * .97 + .03);
-    seen = Math.max(seen, seen + (to - seen) * (1 - Math.exp(-dt * (top >= 1 ? 9 : 3)))); if (top >= 1 && seen > .995) seen = 1; const k = (seen * 100).toFixed(1);
-    fill.style.transform = `translateX(${k - 100}%)`; roll.style.transform = `translateX(${k}%)`; flake.style.transform = `scale(${(.7 + .65 * seen).toFixed(3)})`; const n = Math.floor(seen * 100); num.textContent = n; bar.setAttribute('aria-valuenow', n); setTimeout(() => requestAnimationFrame(step), 90);
-  }; requestAnimationFrame(step);
+// Start before the game modules finish loading. The browser moves the bar, flake
+// and digits together, including during synchronous scene and shader work.
+const bar = document.getElementById('br');
+const fill = bar.querySelector('#tk i'), roll = bar.querySelector('#rl');
+const digits = bar.querySelector('#pc span');
+digits.innerHTML = Array.from({ length: 101 }, (_, n) => `<b>${n}<small>%</small></b>`).join('');
+document.getElementById('sn').innerHTML = Array.from({ length: 26 }, () => { const z = .35 + Math.random() * .9, t = 14 / z; return `<i style="left:${(Math.random() * 100).toFixed(1)}%;width:${(3 * z).toFixed(1)}px;height:${(3 * z).toFixed(1)}px;opacity:${(.1 + .26 * z * z).toFixed(2)};animation-duration:${t.toFixed(1)}s;animation-delay:-${(Math.random() * t).toFixed(1)}s"></i>`; }).join('');
 
+let tracks = [], lastGoal = 0, read = () => 0;
+function advance(goal, done = false) {
+  const from = read();
+  if (!done && (goal <= lastGoal || goal < from + 1)) return;
+  lastGoal = goal;
+  // Ease toward reported work, then keep travelling between milestones.
+  // Reserve the last stretch for the first playable frames.
+  const catchUp = done ? Math.max(360, (goal - from) * 14) : Math.max(450, (goal - from) * 24);
+  const end = done ? 100 : 99.9;
+  const duration = done ? catchUp : catchUp + 180000;
+  const path = [[0, from], [catchUp, goal]];
+  if (!done) {
+    for (const [ms, fraction] of [[2500, .14], [9000, .42], [22000, .78], [45000, .94], [180000, 1]]) {
+      path.push([catchUp + ms, goal + (end - goal) * fraction]);
+    }
+  }
+  const timeAt = value => {
+    const i = path.findIndex(([, n]) => n >= value);
+    const [t, a] = path[i - 1], [next, b] = path[i];
+    return value === b ? next : t + (next - t) * (value - a) / (b - a);
+  };
+  // Each number is one row. Switch rows exactly when the moving edge passes it.
+  const frames = [[0, Math.floor(from)]];
+  for (let n = Math.floor(from) + 1; n <= end; n++) frames.push([timeAt(n), n]);
+  if (!done) frames.push([duration, 99]);
+  const animate = (element, transform, steps = false) => element.animate(
+    (steps ? frames : path).map(([time, value]) => ({
+      offset: time / duration, transform: transform(value), easing: steps ? 'steps(1,end)' : 'linear',
+    })), { duration, fill: 'both' });
+  for (const track of tracks) track.cancel();
+  tracks = [
+    animate(fill, n => `translateX(${n - 100}%)`),
+    animate(roll, n => `translateX(${n}%)`),
+    animate(roll.firstElementChild, n => `scale(${.7 + .0065 * n})`),
+    animate(digits, n => `translateY(${-50 * n}px)`, true),
+  ];
+  read = () => {
+    const elapsed = tracks[0].currentTime ?? 0;
+    for (let i = 1; i < path.length; i++) {
+      const [t, a] = path[i - 1], [next, b] = path[i];
+      if (elapsed <= next) return a + (b - a) * (elapsed - t) / (next - t);
+    }
+    return end;
+  };
+}
+
+advance(4);
+
+export function dawn(G, lo) {
+  let goal = 0, queued = 0, next = 0;
+  const at = p => {
+    goal = Math.max(goal, Math.min(93, Math.floor(p * 94)));
+    if (!queued) queued = requestAnimationFrame(function follow(t) {
+      if (t < next) { queued = requestAnimationFrame(follow); return; }
+      queued = 0;
+      next = t + 180;
+      advance(goal);
+      bar.setAttribute('aria-valuenow', String(goal));
+    });
+  };
   const up = () => {
-    at(1); const t0 = performance.now(); let last = t0, calm = 0;
-    // the first live frames are slow ones: wait for a few good ones behind the bar before showing them
-    const wait = t => { calm = t - last < 90 ? calm + 1 : 0; last = t; if ((calm > 5 && t - t0 > 900) || t - t0 > 2600) reveal(); else requestAnimationFrame(wait); }; requestAnimationFrame(wait);
-    const reveal = () => { G.gfx.fx.fade = 1; lo.style.pointerEvents = 'none'; lo.style.opacity = 0; document.body.className = ''; setTimeout(() => { run = 0; lo.remove(); }, 620); };
+    cancelAnimationFrame(queued);
+    advance(97);
+    bar.setAttribute('aria-valuenow', '97');
+    const start = performance.now();
+    let last = start, calm = 0;
+    const wait = t => {
+      calm = t - last < 90 ? calm + 1 : 0;
+      last = t;
+      if ((calm <= 5 || t - start < 540) && t - start < 2240) {
+        requestAnimationFrame(wait);
+        return;
+      }
+      advance(100, true);
+      tracks[0].finished.then(() => {
+        bar.setAttribute('aria-valuenow', '100');
+        G.gfx.fx.fade = 1;
+        lo.style.pointerEvents = 'none';
+        lo.style.opacity = 0;
+        document.body.className = '';
+        setTimeout(() => lo.remove(), 620);
+      });
+    };
+    requestAnimationFrame(wait);
   };
   return { at, up };
 }

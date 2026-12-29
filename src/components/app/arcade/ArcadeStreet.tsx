@@ -248,7 +248,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
         ) : !open && (
           <p data-for="mouse">{shown === HOME
             ? t('arcade.homePortal', 'Step through the portal to go back to Home.')
-            : t('arcade.walkMouse', 'Walk with WASD or the arrow keys, or click the ground to go there. Drag to look around.')}</p>
+            : t('arcade.walkMouse', 'Double-click the ground to move, or use WASD or the arrow keys. Drag to look around.')}</p>
         )}
         <StreetLook look={(x, y) => street.current?.look(x, y)} />
         {actions && <div data-street-actions>

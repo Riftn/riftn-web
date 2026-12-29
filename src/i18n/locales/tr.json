@@ -7172,7 +7172,7 @@
     "priceAfterFree": "Günde {{free}} ücretsiz, sonra {{tokens}}",
     "motionOff": "Animasyonları durdur",
     "motionOn": "Animasyonları oynat",
-    "walkMouse": "WASD veya ok tuşlarıyla yürü ya da gitmek için yere tıkla. Etrafa bakmak için sürükle.",
+    "walkMouse": "Hareket etmek için yere çift tıkla veya WASD ya da ok tuşlarını kullan. Etrafa bakmak için sürükle.",
     "startWalking": "Yürümeye başla",
     "walkStreet": "Sokakta yürü",
     "previousGame": "Önceki oyun",
