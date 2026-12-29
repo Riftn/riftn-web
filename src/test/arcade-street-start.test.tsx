@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { STREET_FRONT } from '@/build/page-list';
+import { racePosters } from '@/build/arcade-posters.mjs';
 import { useArcadePlaces } from '@/components/app/arcade/arcade-places';
 import { smallArt } from '@/components/app/arcade/arcade-view';
 
@@ -20,8 +21,16 @@ it('asks early for the pictures the street waits for', async () => {
 });
 
 it('has a phone-sized copy (640 px wide) of every picture that lies with the games', async () => {
+  const covers = await racePosters('public/arcade/smashed-action.png');
   for (const { art } of await street()) {
     const small = smallArt(art);
+    if (art === '/arcade/smashed-race.webp') {
+      expect(small).toBe('/arcade/smashed-race.w640.webp');
+      const cover = covers.get(small);
+      expect(cover?.toString('ascii', 8, 12)).toBe('WEBP');
+      expect(cover).toBe(covers.get('/arcade/smashed.w640.webp'));
+      continue;
+    }
     if (small) expect(existsSync(`public${small}`), small).toBe(true);
   }
 });

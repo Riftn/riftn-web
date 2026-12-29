@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { startPage, type PageStart, type PageStartWindow } from '@/boot/page-start';
 import { lightsDone } from '@/components/app/arcade/street-lights';
 import { PAGE_CODE } from '@/build/page-list';
+import { racePosters } from '@/build/arcade-posters.mjs';
 import { pictureIn, wordsIn } from '@/build/page-words';
 import { listShapes } from '@/data/list-bones';
 import phone from '@/data/page-bones/phone.json';
@@ -200,10 +201,13 @@ describe('a page that opens over the whole screen for a member', () => {
 });
 
 describe('the list of pages', () => {
-  it('names files that are there', () => {
+  it('names files that are there', async () => {
+    const covers = await racePosters('public/arcade/smashed-action.png');
     for (const { code, opens, night, picture } of Object.values(PAGE_CODE)) {
       for (const file of [code, ...opens?.code ?? [], ...night?.code ?? []]) expect(existsSync(`src/${file}`), file).toBe(true);
-      for (const file of [...opens?.fonts ?? [], ...night?.pictures ?? [], ...picture ? [picture] : []]) expect(existsSync(`public${file}`), file).toBe(true);
+      for (const file of [...opens?.fonts ?? [], ...night?.pictures ?? [], ...picture ? [picture] : []]) {
+        expect(covers.has(file) || existsSync(`public${file}`), file).toBe(true);
+      }
     }
   });
 
