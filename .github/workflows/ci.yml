@@ -21,7 +21,7 @@ jobs:
     name: Arcade production / ${{ matrix.engine }}
     permissions:
       contents: read
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     strategy:
       fail-fast: false

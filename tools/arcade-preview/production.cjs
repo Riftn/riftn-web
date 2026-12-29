@@ -52,9 +52,16 @@ async function check(browser, width, height) {
       const deltas = [];
       let prev;
       for (let i = 0; i < 4; i++) {
-        if (pointer) await page.mouse.move(width * (i % 2 ? .72 : .28), height * .45, { steps: 8 });
-        await page.waitForTimeout(360);
-        const shot = await page.screenshot({ clip, path: out + '/' + width + '-' + label + i + '.png', timeout: 10000 });
+        const sweep = async () => {
+          for (let step = 0; step < 16; step++) {
+            const t = (i % 2 ? step : 15 - step) / 15;
+            await page.mouse.move(width * (.28 + .44 * t), height * .45);
+            await page.waitForTimeout(32);
+          }
+        };
+        const moving = pointer ? sweep() : Promise.resolve();
+        await page.waitForTimeout(320);
+        const [shot] = await Promise.all([page.screenshot({ clip, path: out + '/' + width + '-' + label + i + '.png', timeout: 10000 }), moving]);
         const data = PNG.sync.read(shot).data;
         if (prev) deltas.push(changed(prev, data));
         prev = data;
@@ -65,7 +72,17 @@ async function check(browser, width, height) {
     await motion('idle', false);
     await motion('hover', true);
     await page.keyboard.down('w');
-    await page.waitForTimeout(1250);
+    // The street limits walking to 50 ms per frame on slower renderers.
+    await page.evaluate(() => new Promise(resolve => {
+      let total = 0, last = performance.now();
+      function advance(now) {
+        total += Math.min(50, Math.max(0, now - last));
+        last = now;
+        if (total >= 1600) resolve();
+        else requestAnimationFrame(advance);
+      }
+      requestAnimationFrame(advance);
+    }));
     await page.keyboard.up('w');
     await play.waitFor({ state: 'detached', timeout: 12000 });
     await page.waitForTimeout(1500);
