@@ -7222,8 +7222,6 @@
     "expired": "Lany fetr'andro.",
     "active": "Miasa",
     "inactive": "Tsy miasa",
-    "daysLeft_one": "{{count}}d havia",
-    "daysLeft_other": "{{count}}d havia",
     "legacyPlanMigrates": "Ny fitahirizana dia mamindra ity drafitra taloha ity voalohany amin'ny tapaho ho amin'ny fandoavam-bola dolara amin'ny tahan'ny alohan'ny lisitra.",
     "tokenAmount": "{{amount}} tapaho",
     "preListingTokenAmount": "Habetsaky ny tapaho alohan'ny lisitra",

@@ -4175,7 +4175,6 @@
       "members": "Чланови",
       "noMatchingMembers": "Нема чланова који одговарају тој претрази",
       "noMembers": "Још увек нема никога",
-      "showMore": "Прикажи више ({{remaining}} лево)",
       "permissionsUpdated": "Дозволе су ажуриране",
       "slowModeUpdated": "Спори режим је ажуриран",
       "permissionsNoAccess": "Немате дозволу за промену ових подешавања.",

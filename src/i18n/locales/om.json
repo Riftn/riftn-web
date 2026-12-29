@@ -2728,8 +2728,6 @@
     "noChannelsAvailable": "Chaanaaliin hin jiru",
     "live": "KALLATTII",
     "geoBlocked": "Stream geo-blocked ykn hin argamne",
-    "retryCount_one": "Irra deebi'ii yaali ({{count}} bitaa)",
-    "retryCount_other": "Irra deebi'ii yaali ({{count}} bitaa)",
     "liveChat": "Gargaarsaaf dubbii",
     "title": "TV"
   },

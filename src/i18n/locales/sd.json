@@ -2730,8 +2730,6 @@
     "noChannelsAvailable": "ڪوبه چينل دستياب ناهي",
     "live": "لائيو",
     "geoBlocked": "وهڪرو جيو بلاڪ ٿيل يا غير موجود",
-    "retryCount_one": "ٻيهر ڪوشش ڪريو({{count}} کاٻي پاسي)",
-    "retryCount_other": "ٻيهر ڪوشش ڪريو({{count}} کاٻي پاسي)",
     "liveChat": "لائيو چيٽ",
     "title": "TV"
   },
@@ -3360,9 +3358,7 @@
       "joinOnProposal": "بحث ۾ شامل ٿيو"
     },
     "voteFailedHoldTokens": "وٽنگ ناڪام ٿي. وٽ ڪرڻ لاءِ توهان کي Riftn ٽوڪن رکڻ لازمي آهي.",
-    "closesInDays": "{{count}}d کاٻي",
-    "closesInHours": "{{count}} ڪلاڪ باقي",
-    "closesInMinutes": "{{count}}ايم کاٻي پاسي"
+    "closesInHours": "{{count}} ڪلاڪ باقي"
   },
   "sidebar": {
     "posts": "عنوان",
@@ -6566,7 +6562,6 @@
     "close": "بند ڪريو",
     "toolFlow": "خلقيندڙ وهڪرو",
     "toolFlowDesc": "هڪ ڪئنوس تي زنجير متن، حوالا، تصوير ۽ وڊيو ماڊل، ان کي هڪ ادائيگي ۾ هلائڻ، ان کي لنڪ سان حصيداري ڪريو.",
-    "freeImagesLeft_one": "آزاد · {{count}} مفت تصوير کاٻي پاسي",
     "freeImagesLeft_other": "آزاد · {{count}} مفت تصويرون ڇڏي",
     "priceFreeRateLimited": "مفت · شرح جون حدون لاڳو آهن",
     "priceChecking": "قيمت چيڪ ڪندي...",
@@ -7492,7 +7487,6 @@
       "notLive": "پهرين لائيو وڃو هڪ پول نشر تي هلندو آهي جيڪو توهان هن وقت اسٽريم ڪري رهيا آهيو.",
       "startFailed": "پول شروع نه ٿيو ٻيهر ڪوشش ڪريو.",
       "closeFailed": "ووٽ ختم نه ٿيو ٻيهر ڪوشش ڪريو.",
-      "live": "ووٽ ڏيڻ وارو کليل ·{{time}} کاٻي پاسي",
       "ended": "ووٽنگ بند ٿي وئي",
       "votes_one": "{{count}} ووٽ",
       "votes_other": "{{count}} ووٽن",

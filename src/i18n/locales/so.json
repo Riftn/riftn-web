@@ -2729,8 +2729,6 @@
     "noChannelsAvailable": "Ma jiro kanaal la heli karo",
     "live": "Ku noolow",
     "geoBlocked": "Stream geo-blocked ama aan la heli karin",
-    "retryCount_one": "Dib u noqosho ({{count}} bidix)",
-    "retryCount_other": "Dib u noqosho ({{count}} bidix)",
     "liveChat": "Wada sheekaysiga tooska ah",
     "title": "TV"
   },

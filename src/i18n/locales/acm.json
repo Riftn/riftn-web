@@ -3365,7 +3365,6 @@
       "joinOnProposal": "انضم إلى المناقشة"
     },
     "voteFailedHoldTokens": "فشل التصويت. لازم عندك Riftn توكنز حتى تصوّت.",
-    "closesInDays": "{{count}}د يسار",
     "closesInHours": "{{count}}h بقى",
     "closesInMinutes": "{{count}}م اليسار"
   },
@@ -7260,8 +7259,6 @@
     "expired": "انتهى",
     "active": "نشط",
     "inactive": "ما شغّال",
-    "daysLeft_one": "{{count}}د يسار",
-    "daysLeft_other": "{{count}}د يسار",
     "legacyPlanMigrates": "الهجرة التوفيرية لهذا الخطة المسعرة بالتوكنات القديمة إلى تسعير الدولار بالسعر قبل الإدراج.",
     "tokenAmount": "{{amount}} توكن",
     "preListingTokenAmount": "مبلغ التوكن قبل الإدراج",

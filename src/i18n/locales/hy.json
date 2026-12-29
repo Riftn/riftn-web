@@ -2801,7 +2801,6 @@
       "joinOnProposal": "Միանալ քննարկմանը"
     },
     "voteFailedHoldTokens": "Քվեարկությունը ձախողվեց։ Դուք պետք է ունենաք Riftn թոքեններ քվեարկելու համար։",
-    "closesInDays": "{{count}} d ձախ",
     "closesInHours": "{{count}}ժ մնաց",
     "closesInMinutes": "{{count}} մ մնացել է"
   },
@@ -6601,8 +6600,6 @@
     "expired": "Ժամկետանց է",
     "active": "Ակտիվ",
     "inactive": "Ոչ ակտիվ",
-    "daysLeft_one": "{{count}} d ձախ",
-    "daysLeft_other": "{{count}} d ձախ",
     "legacyPlanMigrates": "Պահպանումը այս հին թոքենով գնագոյացված պլանը փոխանցում է դոլարային գնագոյացման՝ նախապես սահմանված գնով։",
     "tokenAmount": "{{amount}} թոքեններ",
     "preListingTokenAmount": "Նախապես սահմանված թոքենի գումար",

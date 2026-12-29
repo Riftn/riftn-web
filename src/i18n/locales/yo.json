@@ -7498,7 +7498,6 @@
       "notLive": "Lọ sí ìtàkùn kíákíá. Ìbò ń lọ lórí ìtàgé tí ò ń gbé jáde báyìí.",
       "startFailed": "Ìbò náà kò bẹ̀rẹ̀. Gbìyànjú lẹ́ẹ̀kan síi.",
       "closeFailed": "Ìbò kò parí. Gbìyànjú lẹ́ẹ̀kan síi.",
-      "live": "Ìbò ṣí sílẹ̀ · {{time}} òsì",
       "ended": "Ìbò ti di títì",
       "votes_one": "{{count}} dìbò",
       "votes_other": "{{count}} àwọn àbò",

@@ -3356,10 +3356,7 @@
       "empty": "ఇంకా ప్రశ్నలు లేవు. చర్చను ప్రారంభించండి.",
       "joinOnProposal": "చర్చలో చేరండి"
     },
-    "voteFailedHoldTokens": "ఓటు విఫలమైంది. ఓటు వేయడానికి మీరు Riftn టోకెన్లను కలిగి ఉండాలి.",
-    "closesInDays": "{{count}}d ఎడమ",
-    "closesInHours": "{{count}}h ఎడమ",
-    "closesInMinutes": "{{count}}m ఎడమ"
+    "voteFailedHoldTokens": "ఓటు విఫలమైంది. ఓటు వేయడానికి మీరు Riftn టోకెన్లను కలిగి ఉండాలి."
   },
   "sidebar": {
     "posts": "అంశాలు",
@@ -4180,7 +4177,6 @@
       "members": "సభ్యులు",
       "noMatchingMembers": "సభ్యులు ఎవరూ ఆ శోధనకు సరిపోలలేదు",
       "noMembers": "ఇంకా ఇక్కడ ఎవరూ లేరు",
-      "showMore": "మరిన్ని చూపించు ({{remaining}} ఎడమ)",
       "permissionsUpdated": "స్లో మోడ్ పునర్నిర్మించబడింది",
       "slowModeUpdated": "సభ్యులు సమయ వ్యవధి లేకుండా సందేశాలు పంపవచ్చు.",
       "permissionsNoAccess": "ఈ సెట్టింగ్ ‌ లను మార్చడానికి మీకు అనుమతి లేదు.",
@@ -7224,8 +7220,6 @@
     "expired": "గడువు ముగిసిన",
     "active": "క్రియాశీల",
     "inactive": "నిష్క్రియ",
-    "daysLeft_one": "{{count}}d ఎడమ",
-    "daysLeft_other": "{{count}}d ఎడమ",
     "legacyPlanMigrates": "సేవింగ్ ప్రీ-లిస్టింగ్ రేటు వద్ద ఈ లెగసీ టోకెన్-ధర ప్లాన్‌ను డాలర్ ధరలకు మారుస్తుంది.",
     "tokenAmount": "{{amount}} టోకెన్లు",
     "preListingTokenAmount": "ప్రీ-లిస్టింగ్ టోకెన్ మొత్తం",
@@ -7491,7 +7485,6 @@
       "notLive": "మొదట ప్రత్యక్ష ప్రసారం చేయండి. మీరు ప్రస్తుతం ప్రసారం చేస్తున్న ప్రసారంలో పోల్ నడుస్తుంది.",
       "startFailed": "పోల్ ప్రారంభం కాలేదు. మళ్లీ ప్రయత్నించండి.",
       "closeFailed": "ఓటింగ్ ముగియలేదు. మళ్లీ ప్రయత్నించండి.",
-      "live": "ఓటింగ్ తెరిచి ఉంది · {{time}} ఎడమ",
       "ended": "ఓటింగ్ ముగిసింది",
       "votes_one": "{{count}} ఓటు",
       "votes_other": "{{count}} ఓట్లు",
@@ -7777,8 +7770,6 @@
     "buy": "కొనండి",
     "buyNow": "ఇప్పుడు కొనండి",
     "lastOne": "చివరిది",
-    "stockLeft_one": "{{count}} ఎడమ",
-    "stockLeft_other": "{{count}} ఎడమ",
     "onAir": "ప్రసారంలో",
     "air": "ప్రసారం",
     "putOnAir": "ప్రసారంలో ఉంచండి",

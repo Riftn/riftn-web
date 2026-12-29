@@ -3261,7 +3261,6 @@
     },
     "voteFailedHoldTokens": "La votació ha fallat. Has de tenir fitxes Riftn per votar.",
     "closesInDays": "{{count}}d queda",
-    "closesInHours": "{{count}}h esquerra",
     "closesInMinutes": "{{count}}m restant"
   },
   "sidebar": {
@@ -6349,7 +6348,6 @@
     "close": "Tancar",
     "toolFlow": "Flux de creadors",
     "toolFlowDesc": "Cadena de text, referències, imatges i models de vídeo en un llenç, executar-lo en un pagament, compartir-lo amb un enllaç.",
-    "freeImagesLeft_one": "Gratis · {{count}} imatge gratuïta a l'esquerra",
     "freeImagesLeft_other": "Queden {{count}} imatges gratuïtes",
     "priceFreeRateLimited": "S'apliquen límits de tarifa gratuïta",
     "priceChecking": "S'està comprovant el preu...",

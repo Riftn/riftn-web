@@ -3359,10 +3359,7 @@
       "empty": "Hali savollar yo'q. Muhokamani boshlang.",
       "joinOnProposal": "Muhokamaga qo'shiling"
     },
-    "voteFailedHoldTokens": "Ovoz berish muvaffaqiyatsiz tugadi. Ovoz berish uchun siz Riftn tokenlariga ega bo'lishingiz kerak.",
-    "closesInDays": "{{count}}d chapga",
-    "closesInHours": "{{count}}h chapga",
-    "closesInMinutes": "{{count}}m chapga"
+    "voteFailedHoldTokens": "Ovoz berish muvaffaqiyatsiz tugadi. Ovoz berish uchun siz Riftn tokenlariga ega bo'lishingiz kerak."
   },
   "sidebar": {
     "posts": "Mavzular",
@@ -5676,7 +5673,6 @@
     "listedToast_one": "{{count}} fraktsiya {{price}} ta token narxida ro'yxatga olindi",
     "listedToast_other": "{{count}} ta fraktsiya, har biri {{price}} token",
     "overdueBy": "{{span}} tomonidan muddati o'tgan",
-    "timeLeft": "{{span}} chapga",
     "postCounterparty": "Post #{{id}} · {{address}}",
     "openTrades": "Ochiq savdolar",
     "sendFractions": "Kasrlarni yuborish",
@@ -7783,7 +7779,6 @@
     "buy": "Doʻkonni yopish",
     "buyNow": "Sotib olish",
     "lastOne": "Hozir sotib olish",
-    "stockLeft_one": "{{count}} chapga",
     "stockLeft_other": "{{count}} qoldi",
     "onAir": "Efirda",
     "air": "Efirda",
@@ -17569,7 +17564,6 @@
     "9776bafbaa83": "Nusxalash {{value1}}",
     "65bc4474f7ea": "{{value1}} bilan jangingiz boshlandi",
     "988dcc0d7e92": "Yuklanmoqda {{value1}}",
-    "6261ebf7f093": "{{value1}} HP chapga",
     "5636cc5a29b8": " · #{{value1}} reytingida",
     "87a58776c5e4": "{{value1}}{{value2}} — Kunda Ko'rish | Riftn",
     "9f731f9393a8": "{{value2}} va boshqa 140 dan ortiq mamlakatlarda {{value1}} ni qayerdan striming qilish, ijaraga olish yoki sotib olish mumkin.",
