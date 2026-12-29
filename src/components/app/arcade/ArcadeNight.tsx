@@ -8,9 +8,20 @@ import { lightsDone, lightStreet } from './street-lights';
 export function StreetLights() {
   const box = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
-    if (box.current) lightStreet(box.current, 'ReactNativeWebView' in window);
-    // The next screen may take over in the same breath.
-    return () => { setTimeout(() => { if (!document.querySelector('[data-street-lights]')) lightsDone(); }); };
+    const host = box.current;
+    if (!host) return;
+    const shape = window.matchMedia('(max-aspect-ratio: 17/20)');
+    const paint = () => {
+      host.replaceChildren();
+      lightStreet(host, 'ReactNativeWebView' in window);
+    };
+    paint();
+    shape.addEventListener?.('change', paint);
+    return () => {
+      shape.removeEventListener?.('change', paint);
+      // The next screen may take over in the same breath.
+      setTimeout(() => { if (!document.querySelector('[data-street-lights]')) lightsDone(); });
+    };
   }, []);
   return <div ref={box} data-street-lights aria-hidden="true" className="absolute inset-0 overflow-hidden bg-[#070912]" />;
 }
