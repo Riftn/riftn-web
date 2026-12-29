@@ -1,6 +1,6 @@
-// Both clients request these same two URLs. Encode the original once per
-// hosted build, before the site snapshot, and keep it out of the download.
-import { unlink } from 'node:fs/promises';
+// Use a fresh URL for the new artwork. Older app versions still request
+// the original filenames, so keep a copy for those clients.
+import { copyFile, unlink } from 'node:fs/promises';
 import sharp from 'sharp';
 
 const source = 'dist/arcade/smashed-action.png';
@@ -17,6 +17,8 @@ for (const [file, width, quality, maxBytes] of [
   if (result.format !== 'webp' || result.width !== width || result.height !== width * 9 / 16 || result.size > maxBytes) {
     throw Error('Check poster dimensions and size for ' + file);
   }
-  console.log(file, result.width, result.height, result.size);
+  const race = file.replace('smashed.', 'smashed-race.');
+  await copyFile('dist/arcade/' + file, 'dist/arcade/' + race);
+  console.log(race, result.width, result.height, result.size);
 }
 await unlink(source);
