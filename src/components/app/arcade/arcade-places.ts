@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ARCADE_GAMES } from '@/config/arcade-games';
-import { factsOf, WAYS, type Way } from '@/config/arcade-finder';
+import { factsOf, newestFirst, WAYS, type Way } from '@/config/arcade-finder';
 import { COCHRANIZ3R, groupArcadeGames } from '@/config/arcade-creators';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { getArcadeListings, setArcadeListing, type ArcadeListingState } from '@/lib/api/dehub/games';
@@ -77,10 +77,6 @@ export const SQUARE = { slug: 'square', creator: 'riftn' } as const;
 
 const GROUPS = groupArcadeGames([SQUARE, ...LINK_GAMES, ...SOON_GAMES, ...ARCADE_GAMES]);
 const USERNAMES = ['riftn', ...GROUPS.flatMap((group) => group.username ?? [])];
-
-/** The order the buildings stand in. A game that is not named here comes after these. */
-const ORDER = ['tide-crown', 'street-slayer', 'smashed', 'last-chad-standing', 'faultline', 'claude-of-duty', 'home-for-christmas', 'kings-gambit', 'jungle-trail', 'okey', 'trenchstar', 'chestard', 'gods-eye'];
-const rank = (id: string) => id === SQUARE.slug ? Infinity : ORDER.indexOf(id) < 0 ? ORDER.length : ORDER.indexOf(id);
 
 /** A picture without words on it, for the games whose card art carries their name. */
 const CLEAN_ART: Record<string, string> = { faultline: '/arcade/faultline.webp', 'claude-of-duty': '/arcade/claude-of-duty-3.webp' };
@@ -236,7 +232,7 @@ export function useArcadePlaces(wallet: string | null) {
         }
       }
     }
-    return made.sort((a, b) => rank(a.id) - rank(b.id));
+    return made.sort((a, b) => newestFirst(a.id, b.id));
   }, [t, kids, listings.data, people]);
 
   return { places, pending: listings.isPending, failed: listings.isError && !listings.data };

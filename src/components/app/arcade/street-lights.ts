@@ -1,5 +1,5 @@
 /** The entrance while the street is being built. All three hosts share one clock. */
-import { NIGHT, streetStill, wantsMotion } from './arcade-view';
+import { NIGHT, smallArt, streetStill, wantsMotion } from './arcade-view';
 import { entranceLift, forgetMoonlight, horizon, moonlight, nightStart, skyWidth } from './street/moonlight';
 
 type LitWindow = Window & { __streetLights?: number; ReactNativeWebView?: { postMessage: (message: string) => void } };
@@ -68,8 +68,10 @@ export function remainingLightTime() {
 const fill = 'position:absolute;inset:0;width:100%;height:100%;';
 const fade = [{ opacity: 0 }, { opacity: 1 }];
 
+export interface EntranceGame { title: string; art: string; end?: boolean }
+
 /** The moving parts only need compositor animations, even during shader compilation. */
-export function lightStreet(box: HTMLElement, app = false): void {
+export function lightStreet(box: HTMLElement, app = false, places: readonly EntranceGame[] = []): void {
   if (box.childElementCount) return;
   const still = streetStill(), win = window as LitWindow;
   const portrait = still ? still.view === 'tall' : window.matchMedia('(max-aspect-ratio: 17/20)').matches;
@@ -121,7 +123,8 @@ export function lightStreet(box: HTMLElement, app = false): void {
     return layer(street, `left:${100 * x / width}%;top:${100 * y / height}%;width:${100 * w / width}%;height:${100 * h / height}%;`
       + `background:url("${still.src}") ${100 * x / (width - w)}% ${100 * y / (height - h || 1)}%/${100 * width / w}% ${100 * height / h}% no-repeat;clip-path:polygon(${points.join(',')})`);
   };
-  if (calm || !stage.animate || since >= powerUp.end) {
+  const animate = !calm && typeof stage.animate === 'function' && since < powerUp.end;
+  if (!animate) {
     image();
   } else {
     image('opacity:.085;filter:grayscale(1) contrast(1.3)');
@@ -147,7 +150,7 @@ export function lightStreet(box: HTMLElement, app = false): void {
         play(part, row ? fade : [{ opacity: 0 }, { opacity: .16, offset: .35 }, { opacity: 1 }], on, row ? 110 : 250);
         if (row) return;
         // A thin CRT line opens into the nearest two pictures.
-        const panel = layer(street, fill + `clip-path:${side(screen)}`);
+        const panel = layer(street, fill + `z-index:1;clip-path:${side(screen)}`);
         const middle = portrait ? 30 : 43, neon = sign < 0 ? '#3dfff4' : '#ff39cf';
         const beam = layer(panel, `top:${middle}%;left:0;width:100%;height:2px;background:white;box-shadow:0 0 4px 2px ${neon},0 0 17px 4px ${neon}`);
         play(beam, [{ opacity: 0 }, { opacity: 1, offset: .24 }, { opacity: 0, transform: 'scaleY(5)' }], on, 280);
@@ -165,6 +168,57 @@ export function lightStreet(box: HTMLElement, app = false): void {
     play(gold, [{ clipPath: cut(paving), opacity: 0 }, { clipPath: cut(height), opacity: 1 }], powerUp.reflection, 270);
     // Close the seams and bring up the garden lamps.
     play(image(), fade, 2680, 120);
+  }
+
+  // The still supplies the hardware. Its old posters and nameplates must never
+  // flash before the current street. Keep the glass dark until listings arrive.
+  const fronts = portrait ? [
+    { sign: [[107, 171], [388, 83], [391, 151], [108, 217]],
+      glass: [[142, 230], [399, 177], [395, 365], [318, 364], [318, 345], [338, 334], [335, 318], [321, 311], [307, 318], [304, 334], [316, 345], [315, 364], [134, 368]],
+      plate: [[206, 400], [408, 402], [408, 533], [206, 504]],
+      rightPlate: [[114, 400], [291, 402], [291, 511], [114, 491]],
+      rightGlass: [[142, 230], [399, 177], [395, 365], [158, 369], [158, 353], [171, 342], [168, 331], [156, 325], [143, 332], [142, 343], [154, 354], [154, 369], [133, 369]] },
+    { sign: [[57, 263], [119, 252], [119, 281], [56, 289]],
+      glass: [[76, 295], [122, 287], [114, 356], [95, 373], [72, 372]] },
+  ] : [
+    { sign: [[327, 235], [681, 163], [683, 238], [329, 296]],
+      glass: [[367, 313], [694, 264], [692, 478], [610, 478], [609, 460], [628, 448], [625, 429], [605, 418], [584, 430], [581, 450], [603, 461], [602, 478], [361, 482]],
+      plate: [[457, 523], [687, 521], [709, 557], [709, 671], [457, 650]],
+      rightPlate: [[346, 523], [566, 521], [566, 656], [346, 641]],
+      rightGlass: [[367, 313], [694, 264], [692, 478], [397, 483], [397, 465], [413, 455], [410, 439], [393, 430], [378, 440], [376, 454], [391, 466], [391, 483], [361, 483]] },
+    { sign: [[164, 330], [337, 307], [339, 348], [167, 370]],
+      glass: [[187, 380], [339, 364], [332, 472], [308, 490], [186, 490]] },
+  ];
+  for (const [row, face] of fronts.entries()) for (const side of [-1, 1]) {
+    const index = row * 2 + (side > 0 ? 1 : 0), game = places[index];
+    const accent = side < 0 ? '#78eaff' : '#f392ff';
+    // Give each animated face only its own rectangle in the compositor.
+    const panel = (points: number[][]) => {
+      const xs = points.map(([x]) => half + side * x), ys = points.map(([, y]) => y);
+      const x = Math.min(...xs), y = Math.min(...ys), w = Math.max(...xs) - x, h = Math.max(...ys) - y;
+      const shape = xs.map((u, i) => `${100 * (u - x) / w}% ${100 * (ys[i] - y) / h}%`);
+      const box = layer(street, `left:${100 * x / width}%;top:${100 * y / height}%;width:${100 * w / width}%;height:${100 * h / height}%;background:#030918;clip-path:polygon(${shape.join(',')})`);
+      return layer(box, fill);
+    };
+    const lit = panel(face.sign), screenArt = panel(side > 0 && face.rightGlass ? face.rightGlass : face.glass);
+    lit.style.cssText += 'container-type:inline-size;background:linear-gradient(135deg,#060718,#231639,#050919)';
+    screenArt.style.background = `radial-gradient(ellipse at center,${accent}66,#101637 60%,#050619)`;
+    if (face.plate) {
+      const shine = panel(side > 0 && face.rightPlate ? face.rightPlate : face.plate);
+      shine.style.background = `radial-gradient(ellipse at bottom,${accent}40,#090919 85%)`;
+      if (animate) play(shine, fade, powerUp.cabinet(row, side > 0), 250);
+    }
+    if (game && !game.end) {
+      const size = Math.min(11, 124 / game.title.length);
+      const name = layer(lit, fill + `display:grid;place-items:center;white-space:nowrap;transform:skewY(${-side * (portrait ? 15 : 10)}deg);font:900 ${size}cqw/1 Manrope,sans-serif;text-transform:uppercase;color:#fff;text-shadow:0 0 .25em ${accent},0 0 .55em ${accent}`);
+      name.textContent = game.title;
+      const cover = layer(screenArt, fill + 'background-position:center;background-size:cover');
+      cover.style.backgroundImage = `url("${(portrait && smallArt(game.art)) || game.art}")`;
+    } else {
+      layer(lit, 'top:46%;left:18%;width:64%;height:4%;background:' + accent + ';box-shadow:0 0 8px ' + accent);
+    }
+    layer(screenArt, fill + 'background:repeating-linear-gradient(#03112824 0 1px,transparent 1px 3px)');
+    if (animate) for (const part of [lit, screenArt]) play(part, fade, powerUp.cabinet(row, side > 0), row ? 110 : 250);
   }
 
   // Draw the strings separately so the new sky is visible between the bulbs.
