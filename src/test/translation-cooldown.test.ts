@@ -1,5 +1,5 @@
 import { describe, beforeEach, afterEach, expect, it, vi } from 'vitest';
-import { TranslationCooldown } from '../lib/translation-cooldown';
+import { awaitPrepared, TranslationCooldown } from '../lib/translation-cooldown';
 describe('translation backpressure', () => {
   let now = 100000;
   beforeEach(() => { now = 100000; vi.spyOn(Date, 'now').mockImplementation(() => now); });
@@ -25,5 +25,23 @@ describe('translation backpressure', () => {
     await cooldown.observe('one', failure('TRANSLATION_PROVIDER_UNAVAILABLE', '30'));
     expect(() => cooldown.assertReady('one')).toThrow();
     expect(() => cooldown.assertReady('two')).not.toThrow();
+  });
+});
+
+describe('a line someone else is already translating', () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+  const busy = (code: string) => ({ data: null, error: { context: { status: 503, clone: () => ({ json: async () => ({ code }) }) } } });
+  it('waits for that answer', async () => {
+    const ask = vi.fn().mockResolvedValueOnce(busy('TRANSLATION_IN_PROGRESS')).mockResolvedValue({ data: 'hola', error: null });
+    const answer = awaitPrepared(ask);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(await answer).toEqual({ data: 'hola', error: null });
+    expect(ask).toHaveBeenCalledTimes(2);
+  });
+  it('gives any other failure straight back', async () => {
+    const ask = vi.fn().mockResolvedValue(busy('TRANSLATION_PROVIDER_UNAVAILABLE'));
+    expect((await awaitPrepared(ask)).error).toBeTruthy();
+    expect(ask).toHaveBeenCalledTimes(1);
   });
 });
