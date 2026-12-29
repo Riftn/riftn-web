@@ -4022,7 +4022,7 @@ function CommentsSectionForAccount({ tokenId, onClose, initialTab, onSelectionCh
                     </>
                   )}
                   <Drawer open={aiMenu !== 'closed'} onOpenChange={(open) => { if (!open) setAiMenu('closed'); }}>
-                    <DrawerContent column glass className="border-t border-white/10 max-h-[90dvh]">
+                    <DrawerContent column glass className="max-h-[90dvh]">
                       <DrawerHeader className="border-b border-white/10">
                         <DrawerTitle className="text-white flex items-center gap-2">
                           {aiMenu === 'vibes' ? (

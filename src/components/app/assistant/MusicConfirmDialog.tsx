@@ -124,7 +124,7 @@ export function MusicConfirmDialog({ open, onOpenChange, userPrompt, sourceLyric
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column glass className="border-t border-white/10">
+      <DrawerContent column glass>
         <DrawerHeader className="pb-3">
           <DrawerTitle className="text-white flex items-center gap-2">{_copy("copy.c9f2f9f8a5ab", { defaultValue: "Create a song" })}</DrawerTitle>
           

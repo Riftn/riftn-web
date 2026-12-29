@@ -105,7 +105,7 @@ export function TotalReachPill({ wallet, followers, customs, className }: TotalR
           <span className="text-zinc-300">{t('profile.reach.total')}</span>
           <span className="font-bold tabular-nums text-white">{total}</span>
         </div>
-        <p className="mt-2 text-[11px] leading-snug text-zinc-500">
+        <p className="mt-2 text-xs leading-snug text-zinc-400">
           {reach.socials.every((entry) => entry.verified) ? t('profile.reach.verified') : t('profile.reach.selfReported')}
         </p>
       </PopoverContent>

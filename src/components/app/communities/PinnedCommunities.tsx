@@ -207,7 +207,7 @@ function PinPickerDrawer({ open, onOpenChange, walletAddress, pinnedIds, nextOrd
         </div>
         <div className="px-4 pb-6 space-y-1 max-h-[50vh] overflow-y-auto">
           {communities.length === 0 ? (
-            <p className="text-zinc-500 text-sm py-4 text-center">{t('communities.joinFirst')}</p>
+            <p className="text-zinc-400 text-sm py-4 text-center">{t('communities.joinFirst')}</p>
           ) : (
             communities.map(c => {
               const isPinned = pinnedIds.has(c.id);

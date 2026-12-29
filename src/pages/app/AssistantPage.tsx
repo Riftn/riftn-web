@@ -2500,7 +2500,7 @@ function AssistantPageForAccount() {
 
         {/* Style Drawer */}
         <Drawer open={styleSheetOpen} onOpenChange={setStyleSheetOpen}>
-          <DrawerContent column glass className="border-t border-white/10">
+          <DrawerContent column glass>
             <DrawerHeader>
               <DrawerTitle className="text-white flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-white" />
@@ -2513,7 +2513,7 @@ function AssistantPageForAccount() {
 
         {/* Unified Settings Drawer */}
         <Drawer open={settingsSheetOpen} onOpenChange={setSettingsSheetOpen}>
-          <DrawerContent column glass className="border-t border-white/10">
+          <DrawerContent column glass>
             <DrawerHeader>
               <DrawerTitle className="text-white flex items-center gap-2">
                 <Settings className="w-5 h-5 text-white" />

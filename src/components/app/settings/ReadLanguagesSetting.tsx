@@ -44,6 +44,7 @@ export function ReadLanguagesSetting() {
   return (
     <div data-setting-anchor="read-languages" data-read-languages className="space-y-3">
       <SettingsRow
+        as="label"
         icon={<Languages />}
         title={t('readLanguages.title', 'Don\'t translate these languages')}
         action={full ? undefined : (

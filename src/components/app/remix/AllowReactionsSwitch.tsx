@@ -83,6 +83,7 @@ export function AccountAllowReactions() {
   if (!walletAddress) return null;
   return (
     <SettingsRow
+      as="label"
       icon={<MonitorPlay />}
       title={t('reactions.allow', 'Allow reaction videos')}
       action={

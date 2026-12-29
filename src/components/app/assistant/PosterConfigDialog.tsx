@@ -321,7 +321,7 @@ export function PosterConfigDialog({ open, onOpenChange, userPrompt, onConfirm }
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column glass className="border-t border-white/10">
+      <DrawerContent column glass>
         <DrawerHeader className="pb-2">
           <DrawerTitle className="text-white">{_copy("copy.6decaedff6c1", { defaultValue: "Make a poster" })}</DrawerTitle>
         </DrawerHeader>

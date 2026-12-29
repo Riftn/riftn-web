@@ -3818,7 +3818,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
             {!isOwnShort && currentShort?.creatorId && isCreatorFollowed(currentShort.creatorId) && (
               <button
                 disabled
-                className="flex items-center gap-3 px-4 py-3 text-zinc-500 rounded-xl text-left cursor-default"
+                className="flex items-center gap-3 px-4 py-3 text-zinc-400 rounded-xl text-left cursor-default"
               >
                 <UserCheck className="w-5 h-5" />{_copy("copy.56a12e72f40d", { defaultValue: " Following" })}</button>
             )}

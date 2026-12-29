@@ -15,6 +15,7 @@ export function TapVibrationSetting() {
 
   return (
     <SettingsRow
+      as="label"
       icon={<Smartphone />}
       anchor="tap-vibration"
       title={t('settings.tapVibration')}

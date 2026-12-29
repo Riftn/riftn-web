@@ -1170,12 +1170,12 @@ return () => rail.removeEventListener('wheel', onWheel);
                 onChange={(e) => setOfferAmount(e.target.value)}
                 className="pl-8 pr-14 bg-zinc-800 border-zinc-700 text-white"
               />
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 text-sm font-medium">
+              <span className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 text-sm font-medium">
                 USD
               </span>
             </div>
             {offerDhb !== null && (
-              <p className="text-[11px] text-zinc-500 flex items-center gap-1.5">
+              <p className="text-xs text-zinc-400 flex items-center gap-1.5">
                 <img src={dehubCoin} alt={tokenLabel()} className="w-3.5 h-3.5" />
                 {t('profile.offerWorthNow', { amount: offerDhb.toLocaleString(undefined, { maximumFractionDigits: 0 }) })}
               </p>
@@ -1190,7 +1190,7 @@ return () => rail.removeEventListener('wheel', onWheel);
             {/* The single most important line in the drawer. Nothing is spent
                 here, and the previous version of this screen said nothing at
                 all — which read as though the money had gone. */}
-            <p className="text-[11px] text-zinc-400 rounded-lg border border-white/10 bg-white/5 p-2">
+            <p className="text-xs text-zinc-400 rounded-lg border border-white/10 bg-white/5 p-2">
               {t('profile.offerCommitsNothing')}
             </p>
             <Button 

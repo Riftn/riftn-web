@@ -558,7 +558,7 @@ export function AudioSpacesModalBody() {
                           </button>
                           <div className="flex-1 min-w-0">
                             <h4 className="font-medium text-white text-sm truncate">{space.title}</h4>
-                            <div className="flex items-center gap-3 mt-1 text-xs text-white/40 whitespace-nowrap">
+                            <div className="flex items-center gap-3 mt-1 text-xs text-white/60 whitespace-nowrap">
                               <span className="flex items-center gap-1">
                                 <StageAvatar
                                   address={space.host_wallet_address}
@@ -609,7 +609,7 @@ export function AudioSpacesModalBody() {
                             onSeek={space.recording_url ? (pos) => seekPastStage(space, pos) : undefined}
                           />
                           {playingStageId === space.id && playbackTimeLeft && (
-                            <span className="text-[11px] text-white/70 tabular-nums shrink-0 w-10 text-right">{playbackTimeLeft}</span>
+                            <span className="text-xs text-white/70 tabular-nums shrink-0 w-10 text-right">{playbackTimeLeft}</span>
                           )}
                         </div>
                         <div className={cn(
@@ -628,7 +628,7 @@ export function AudioSpacesModalBody() {
                             />
                           </div>
                           {playingStageId === space.id && playbackTimeLeft && (
-                            <span className="block text-[11px] text-white/50 tabular-nums text-right mt-0.5">{playbackTimeLeft}</span>
+                            <span className="block text-xs text-white/60 tabular-nums text-right mt-0.5">{playbackTimeLeft}</span>
                           )}
                         </div>
                         {/* Playback speed — persisted, shared with every other
@@ -669,7 +669,7 @@ export function AudioSpacesModalBody() {
                               e.stopPropagation();
                               setTranscriptStage(space);
                             }}
-                            className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-white/40 hover:text-white hover:bg-white/10 transition-all"
+                            className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-white/60 hover:text-white hover:bg-white/10 transition-all"
                             title={t('stages.viewTranscript')}
                           >
                             <FileText className="w-4 h-4" />
@@ -712,7 +712,7 @@ export function AudioSpacesModalBody() {
                                 },
                               });
                             }}
-                            className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-white/30 hover:text-red-400 hover:bg-red-500/10 transition-all"
+                            className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-white/60 hover:text-red-400 hover:bg-red-500/10 transition-all"
                             title={t('stages.deleteStage')}
                           >
                             <Trash2 className="w-4 h-4" />
@@ -807,7 +807,7 @@ export function AudioSpacesModalBody() {
                 />
                 <span className="min-w-0">
                   <span className="block text-sm text-white">{t('stages.radioShow.toggle')}</span>
-                  <span className="block text-xs text-white/50 mt-0.5">{t('stages.radioShow.hint')}</span>
+                  <span className="block text-xs text-white/60 mt-0.5">{t('stages.radioShow.hint')}</span>
                 </span>
               </label>
 
@@ -844,7 +844,7 @@ export function AudioSpacesModalBody() {
                 />
                 <span className="min-w-0">
                   <span className="block text-sm text-white">{t('stages.dubMeInMyVoice')}</span>
-                  {!dubVoice && <span className="block text-xs text-white/50 mt-0.5">{t('stages.dubOffHint')}</span>}
+                  {!dubVoice && <span className="block text-xs text-white/60 mt-0.5">{t('stages.dubOffHint')}</span>}
                 </span>
               </label>
 
@@ -1063,7 +1063,7 @@ export function AudioSpacesModalBody() {
                     {overflow > 0 && (
                       <div className="flex flex-col items-center gap-1">
                         <div
-                          className="w-8 h-8 rounded-lg bg-white/[0.06] flex items-center justify-center text-xs text-white/40"
+                          className="w-8 h-8 rounded-lg bg-white/[0.06] flex items-center justify-center text-xs text-white/60"
                           title={_copy("copy.909c3c953757", { defaultValue: "{{value1}} more set a reminder", value1: overflow })}
                         >
                           +{overflow}

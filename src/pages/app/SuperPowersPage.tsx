@@ -407,7 +407,7 @@ export default function SuperPowersPage() {
                   <SuperPowerIcon power={historyPower.key} alt="" className="w-8 h-8 shrink-0 object-contain" />
                 )}
                 {historyPower?.label}{_copy("copy.54ead07b0a79", { defaultValue: " usage" })}</DrawerTitle>
-              <p className="text-[12px] text-zinc-500">{_copy("copy.90c3fd22b403", { defaultValue: "This cycle and anything still active." })}</p>
+              <p className="text-xs text-zinc-400">{_copy("copy.90c3fd22b403", { defaultValue: "This cycle and anything still active." })}</p>
           </DrawerHeader>
 
           <div className="flex flex-col">
@@ -444,14 +444,14 @@ export default function SuperPowersPage() {
                       ) : (
                         <p className="text-sm text-white truncate">{subject}</p>
                       )}
-                      <p className="text-[11px] text-zinc-500 mt-0.5">
+                      <p className="text-xs text-zinc-400 mt-0.5">
                         {shortDayTime(booking.startsAt)}
                       </p>
                     </div>
                     <div className="text-right shrink-0">
                       <p className="text-[12px] font-medium text-zinc-200 tabular-nums">{result}</p>
                       {!notificationPower && (
-                        <p className="text-[11px] text-zinc-500 mt-0.5">
+                        <p className="text-xs text-zinc-400 mt-0.5">
                           {booking.live
                             ? _copy("copy.b64ac05f17e6", { defaultValue: "Live" })
                             : booking.status === 'active'

@@ -17,6 +17,7 @@ export function ChatReactionStyleSetting() {
 
   return (
     <SettingsRow
+      as="label"
       icon={<SmilePlus />}
       anchor="chat-reaction-style"
       title={title}

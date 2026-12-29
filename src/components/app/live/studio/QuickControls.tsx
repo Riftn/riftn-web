@@ -63,14 +63,16 @@ export function QuickControls({ overlay, queryKey }: { overlay: CreatorOverlay; 
     <PageSection title={t('liveStudio.controls.title')}>
       <ul className="space-y-3">
         {SWITCHES.map((key) => (
-          <li key={key} className="flex items-center justify-between gap-4">
-            <p className="min-w-0 text-sm font-medium text-white">{t(`liveStudio.controls.${key}`)}</p>
-            <Switch
-              checked={!!controls[key]}
-              disabled={flip.isPending}
-              onCheckedChange={(on) => flip.mutate({ [key]: on })}
-              aria-label={t(`liveStudio.controls.${key}`)}
-            />
+          <li key={key}>
+            <label className="flex cursor-pointer items-center justify-between gap-4">
+              <span className="min-w-0 text-sm font-medium text-white">{t(`liveStudio.controls.${key}`)}</span>
+              <Switch
+                checked={!!controls[key]}
+                disabled={flip.isPending}
+                onCheckedChange={(on) => flip.mutate({ [key]: on })}
+                aria-label={t(`liveStudio.controls.${key}`)}
+              />
+            </label>
           </li>
         ))}
       </ul>

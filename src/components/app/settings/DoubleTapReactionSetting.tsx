@@ -21,6 +21,7 @@ export function DoubleTapReactionSetting() {
 
   return (
     <SettingsRow
+      as="label"
       icon={<Heart />}
       anchor="double-tap-reaction"
       title={title}

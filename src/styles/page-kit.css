@@ -387,6 +387,9 @@ html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-
   background: color-mix(in srgb, var(--tint-accent) 14%, rgb(var(--glass-tint, 9 9 11)));
 }
 
+/* On the plain themes those cells are the page's own colour, or its head shows as a slab. */
+html[data-theme='light'] [data-compare-matrix] { --background: 48 31% 96.7%; }
+html:is([data-theme='minimal'], [data-theme='system']:not([data-system-tone='light'])) [data-compare-matrix] { --background: 0 0% 0%; }
 /* The compare table needs solid cells (its first column stays put while the rest
    slides under it), so over a scene they take the theme's own dark, not plain black. */
 html:is([data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='jungle'], [data-theme='island'], [data-theme='hacker'], [data-theme='horror']) [data-compare-matrix] { --matrix-fill: color-mix(in srgb, rgb(var(--glass-tint, 9 9 11)) 88%, var(--tint-accent)); }

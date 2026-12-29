@@ -546,7 +546,7 @@ export function PostActionBar({
         );
   const optionsDrawer = (
       <Drawer open={postOptionsOpen} onOpenChange={setPostOptionsOpen}>
-          <DrawerContent column glass className="border-t border-white/10 max-h-[80dvh]">
+          <DrawerContent column glass className="max-h-[80dvh]">
             <DrawerHeader>
               <DrawerTitle>{t('upload.postOptions', { defaultValue: 'Post options' })}</DrawerTitle>
             </DrawerHeader>
@@ -651,7 +651,7 @@ export function PostActionBar({
   );
   const enhanceDrawer = (
       <Drawer open={enhanceSheetOpen} onOpenChange={handleCloseEnhance}>
-          <DrawerContent column glass className="border-t border-white/10 max-h-[90dvh]">
+          <DrawerContent column glass className="max-h-[90dvh]">
             <DrawerHeader>
               {(styleView || langView || suggestView) && (
                 <button
@@ -972,7 +972,7 @@ export function PostActionBar({
                     <ScreenShare className="w-4 h-4 text-white shrink-0" />
                     <span className="flex flex-col">
                       <span className="text-sm text-white">{t('goLive.sourceScreen')}</span>
-                      <span className="text-[11px] text-zinc-400">{t('goLive.screenInAppHint')}</span>
+                      <span className="text-xs text-zinc-400">{t('goLive.screenInAppHint')}</span>
                     </span>
                   </button>
                 )}

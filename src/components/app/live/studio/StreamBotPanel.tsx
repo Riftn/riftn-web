@@ -35,12 +35,12 @@ const CHATTINESS: StreamBotChattiness[] = ['quiet', 'normal', 'lots'];
 function Toggle({ label, checked, onChange, disabled }: { label: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean }) {
   const id = useId();
   return (
-    <div className={cn('flex items-center justify-between gap-4', disabled && 'opacity-50')}>
-      <label htmlFor={id} className="min-w-0 text-sm font-medium text-white">
+    <label htmlFor={id} className={cn('flex cursor-pointer items-center justify-between gap-4', disabled && 'opacity-50')}>
+      <span className="min-w-0 text-sm font-medium text-white">
         {label}
-      </label>
+      </span>
       <Switch id={id} checked={checked} onCheckedChange={onChange} disabled={disabled} />
-    </div>
+    </label>
   );
 }
 

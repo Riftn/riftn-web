@@ -108,12 +108,12 @@ export function HoldersTab({ community }: HoldersTabProps) {
   return (
     <div className="divide-y divide-white/10 [&>*]:py-5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0" data-holders-tab>
       <section>
-        <div className="flex items-center justify-between gap-3">
+        <label className="flex cursor-pointer items-center justify-between gap-3">
           <h3 className="min-w-0 text-white font-medium text-sm">
             {t('communities.holderGate.title', { defaultValue: 'Holders only' })}
           </h3>
           <Switch checked={enabled} onCheckedChange={toggle} disabled={setGate.isPending} aria-label={t('communities.holderGate.title', { defaultValue: 'Holders only' })} />
-        </div>
+        </label>
 
         {enabled && (
           <div className="mt-3.5 space-y-2.5">

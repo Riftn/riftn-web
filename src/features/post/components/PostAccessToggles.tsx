@@ -1263,7 +1263,7 @@ export function PostAccessToggles({
                 <button
                   type="button"
                   onClick={() => setCategorySearch.complete(categorySearch, '')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -1450,7 +1450,7 @@ export function PostAccessToggles({
               </div>
             )}
             {!riftOnlyPpv && (
-            <p className="text-[13px] text-white/50">{tempPpvCurrency === 'DHB' ? t('drawers.ppvDhbInfo') : t('drawers.ppvStableInfo', { symbol: tempPpvCurrency })}</p>
+            <p className="text-[13px] text-white/60">{tempPpvCurrency === 'DHB' ? t('drawers.ppvDhbInfo') : t('drawers.ppvStableInfo', { symbol: tempPpvCurrency })}</p>
             )}
           </div>
           <DrawerFooter className="flex-row gap-2 shrink-0 border-t border-white/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))]">
@@ -1598,7 +1598,7 @@ export function PostAccessToggles({
             </div>
             )}
             {validBounty && (
-              <p className="text-[13px] text-white/50">{t('drawers.totalLocked', { amount: totalBounty.toLocaleString(undefined, { maximumFractionDigits: 8 }) })}</p>
+              <p className="text-[13px] text-white/60">{t('drawers.totalLocked', { amount: totalBounty.toLocaleString(undefined, { maximumFractionDigits: 8 }) })}</p>
             )}
           </div>
           <DrawerFooter className="flex-row gap-2 shrink-0 border-t border-white/10 p-4 pb-[max(1rem,env(safe-area-inset-bottom,0px))]">
@@ -1653,7 +1653,7 @@ export function PostAccessToggles({
 
             {gateKind === 'nft' ? (
               <>
-                <p className="text-[13px] text-white/50">{_copy("copy.6abe6e978b53", { defaultValue: "Only people who hold this NFT, or enough of its fractions, can see this. It's checked every time, so selling or sending it removes access." })}</p>
+                <p className="text-[13px] text-white/60">{_copy("copy.6abe6e978b53", { defaultValue: "Only people who hold this NFT, or enough of its fractions, can see this. It's checked every time, so selling or sending it removes access." })}</p>
                 <div className="space-y-2">
                   <label className="text-sm text-white/70">{_copy("copy.c949271b11e4", { defaultValue: "NFT post link or number" })}</label>
                   <input
@@ -1676,7 +1676,7 @@ export function PostAccessToggles({
                       <p className="text-sm text-white truncate">
                         {nftLookup.isLoading ? _copy("copy.99f5118fdeef", { defaultValue: "Looking it up…" }) : nftPicked ? nftPicked.name : _copy("copy.85a0861a7075", { defaultValue: "We couldn't find that post" })}
                       </p>
-                      <p className="text-xs text-white/50 truncate">
+                      <p className="text-xs text-white/60 truncate">
                         {nftPicked && !nftPicked.minted
                           ? _copy("copy.75f65d2210fe", { defaultValue: "That post isn't minted as an NFT yet" })
                           : nftGateLabel(nftId)}
@@ -1699,7 +1699,7 @@ export function PostAccessToggles({
               </>
             ) : (
             <>
-            <p className="text-[13px] text-white/50">{_copy("copy.c39e7a48904a", { defaultValue: "Viewers need this balance on " })}{chainLabel}.</p>
+            <p className="text-[13px] text-white/60">{_copy("copy.c39e7a48904a", { defaultValue: "Viewers need this balance on " })}{chainLabel}.</p>
 
             {!useCustomToken && (
               <div className="space-y-2">

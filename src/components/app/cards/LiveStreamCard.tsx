@@ -3813,7 +3813,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
                         : activity.message || activity.type}
                     </span>
                   </div>
-                  <span className="text-xs text-zinc-500 flex-shrink-0">
+                  <span className="text-xs text-zinc-400 flex-shrink-0">
                     {activity.timestamp && !Number.isNaN(new Date(activity.timestamp).getTime())
                       ? timeAgo(activity.timestamp)
                       : ''}

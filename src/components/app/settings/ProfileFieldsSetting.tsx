@@ -347,7 +347,7 @@ function PresetChooser({
     <>
       {cloneElement(trigger, { onClick: () => setOpen(true) })}
       <Drawer open={open} onOpenChange={setOpen}>
-        <DrawerContent column glass className="border-t border-white/10 pb-[env(safe-area-inset-bottom)]">
+        <DrawerContent column glass className="pb-[env(safe-area-inset-bottom)]">
           <DrawerHeader>
             <DrawerTitle>{t('profileFields.type', 'Field type')}</DrawerTitle>
           </DrawerHeader>

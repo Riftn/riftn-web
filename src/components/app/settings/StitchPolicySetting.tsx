@@ -38,6 +38,7 @@ export function StitchPolicySetting() {
 
   return (
     <SettingsRow
+      as="label"
       icon={<Scissors />}
       anchor="allow-stitches"
       title={title}

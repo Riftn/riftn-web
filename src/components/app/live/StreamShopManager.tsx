@@ -98,10 +98,10 @@ function AddProductSheet({ tokenId, attachedIds }: { tokenId: string | null; att
                 <Thumb src={listing.images?.[0]} className="w-12 h-12 rounded-lg" />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm text-white truncate">{listing.title}</p>
-                  <p className="text-xs text-zinc-500">${Number(listing.price).toLocaleString()}</p>
+                  <p className="text-xs text-zinc-400">${Number(listing.price).toLocaleString()}</p>
                 </div>
                 <div className="w-24">
-                  <Label className="text-[11px] text-zinc-400">{t('live.livePrice')}</Label>
+                  <Label className="text-xs text-zinc-400">{t('live.livePrice')}</Label>
                   <Input
                     value={livePrices[listing.id] ?? ''}
                     onChange={e => setLivePrices(p => ({ ...p, [listing.id]: e.target.value }))}

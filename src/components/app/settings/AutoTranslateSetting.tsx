@@ -15,6 +15,7 @@ export function AutoTranslateSetting() {
 
   return (
     <SettingsRow
+      as="label"
       icon={<Languages />}
       anchor="auto-translate"
       title={t('autoTranslate.title', 'Auto-translate')}

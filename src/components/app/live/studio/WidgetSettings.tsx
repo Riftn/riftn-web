@@ -33,15 +33,13 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 function Toggle({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
   const id = useId();
   return (
-    <div className="flex items-start justify-between gap-4">
-      <div className="min-w-0">
-        <label htmlFor={id} className="block text-sm font-medium text-white">
-          {label}
-        </label>
-        {hint && <p className="mt-1 text-xs text-zinc-500">{hint}</p>}
-      </div>
+    <label htmlFor={id} className="flex cursor-pointer items-start justify-between gap-4">
+      <span className="min-w-0">
+        <span className="block text-sm font-medium text-white">{label}</span>
+        {hint && <span className="mt-1 block text-xs text-zinc-400">{hint}</span>}
+      </span>
       <Switch id={id} checked={checked} onCheckedChange={onChange} />
-    </div>
+    </label>
   );
 }
 

@@ -482,7 +482,7 @@ export function ConversationHistoryDrawer({
       */}
       <span ref={pageAnchorRef} hidden aria-hidden="true" />
       <Drawer open={open && !playing} onOpenChange={onOpenChange}>
-        <DrawerContent column glass hideHandle className="h-[85dvh] overflow-hidden border-t border-white/10">
+        <DrawerContent column glass hideHandle className="h-[85dvh] overflow-hidden">
           <DrawerHeader className="shrink-0 border-b border-white/10">
             <div className="flex items-center justify-between">
               <DrawerTitle className="text-white flex items-center gap-2">

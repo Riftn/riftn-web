@@ -15,7 +15,7 @@ import { useAuth } from '@/contexts/AuthContext';
 export function HidePersonPanel({ address: who, name: known, onChange }: { address: string; name?: string | null; onChange?: (change: Partial<PersonView>) => void }) {
   const { t } = useTranslation();
   const { walletAddress } = useAuth();
-  const { data: profile } = useDeHubProfile({ userId: who, address: walletAddress || undefined });
+  const { data: profile, isLoadingError: unknown, refetch } = useDeHubProfile({ userId: who, address: walletAddress || undefined });
   // Some menus only know the handle.
   const address = /^0x[0-9a-f]{40}$/i.test(who) ? who : profile?.walletAddress ?? '';
   const { view, failed, retry, change, saving } = usePersonView(address, onChange);
@@ -42,7 +42,7 @@ export function HidePersonPanel({ address: who, name: known, onChange }: { addre
           <p className="h-5 truncate text-sm opacity-70">{handle ? `@${handle}` : ''}</p>
         </div>
       </div>
-      {failed ? <LoadFailed onRetry={retry} className="py-6" /> : (
+      {failed || (!address && unknown) ? <LoadFailed onRetry={address ? retry : () => void refetch()} className="py-6" /> : (
         <>
           <h3 className="mt-5 text-sm opacity-70">{t('hidePerson.youSee', { defaultValue: 'What you see' })}</h3>
           {row('theirStories', t('hidePerson.theirStories', { defaultValue: 'Their stories' }))}

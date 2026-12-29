@@ -155,15 +155,15 @@ export function BadgeDelegationSection() {
       {/* The standing no. First in the panel because it governs everything
           below it, and because somebody arriving here from a notification about
           a badge they did not ask for is looking for exactly this. */}
-      <div className="flex min-h-9 items-center justify-between gap-3">
-        <label htmlFor="settings-accept-badges" className="min-w-0 text-sm text-white">{t('settings.badgeDelegationAccept')}</label>
+      <label htmlFor="settings-accept-badges" className="flex min-h-9 cursor-pointer items-center justify-between gap-3">
+        <span className="min-w-0 text-sm text-white">{t('settings.badgeDelegationAccept')}</span>
         <Switch
           id="settings-accept-badges"
           checked={data.acceptsDelegations}
           onCheckedChange={(next) => acceptance.mutate(next)}
           disabled={acceptance.isPending}
         />
-      </div>
+      </label>
 
       {data.grantableTier && grantableTiers.length > 1 ? (
         <div className="space-y-2">

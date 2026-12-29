@@ -26,6 +26,7 @@ export function NavBarColourSetting() {
   const title = t('settings.navBarColour', 'Bottom bar colour');
   return (
     <SettingsRow
+      as="label"
       icon={<Palette />}
       anchor="bottom-bar-colour"
       title={title}
@@ -51,6 +52,7 @@ export function NavShrinkSetting() {
   const title = t('settings.navShrink', 'Shrink bottom bar on scroll');
   return (
     <SettingsRow
+      as="label"
       icon={<House />}
       anchor="bottom-bar-shrink"
       title={title}
@@ -68,6 +70,7 @@ export function NavFivesSetting() {
   const title = t('settings.navFives', 'Bottom bar moves five buttons per swipe');
   return (
     <SettingsRow
+      as="label"
       icon={<ArrowLeftRight />}
       anchor="bottom-bar-fives"
       title={title}
@@ -82,6 +85,7 @@ export function NavCentreSetting() {
   const title = t('settings.navCentre', 'Middle button');
   return (
     <SettingsRow
+      as="label"
       icon={value === 'riftn' ? <img src={riftnMark} alt="" className="size-5 object-contain" /> : value === 'camera' ? <Camera /> : <Plus />}
       anchor="bottom-bar-middle"
       title={title}

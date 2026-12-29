@@ -96,7 +96,7 @@ function BackUpWalletDialog({ open, onOpenChange, onBackedUp }: { open: boolean;
               <button
                 type="button"
                 onClick={() => setShowKey(true)}
-                className="w-full py-1 text-xs text-white/40 hover:text-white/70 transition-colors"
+                className="w-full py-1 text-xs text-white/60 hover:text-white/70 transition-colors"
               >{_copy("copy.50e88d341eaa", { defaultValue: "Advanced: show private key instead" })}</button>
             </>
           ) : revealedKey ? (

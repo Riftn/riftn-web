@@ -467,7 +467,7 @@ function SubmitProposalDrawer({
             )}
           </div>
 
-          <p className="text-zinc-500 text-[11px] text-center">
+          <p className="text-zinc-400 text-xs text-center">
             {selfWeight > 0
               ? t('governance.freeForBadgeHolders', 'Free for badge holders. Your draft saves as you type.')
               : t('governance.proposalFeeNote', 'Proposals cost 10,000 tokens without a staking badge. Your draft saves as you type.')}

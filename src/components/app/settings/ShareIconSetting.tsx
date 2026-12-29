@@ -23,6 +23,7 @@ export function ShareIconSetting() {
 
   return (
     <SettingsRow
+      as="label"
       icon={<PostShareIcon />}
       anchor="share-icon"
       title={title}

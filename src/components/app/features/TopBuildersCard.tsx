@@ -121,7 +121,7 @@ function PointsInfo() {
             </li>
           ))}
         </ul>
-        <p className="mt-2 text-[11px] text-zinc-500">{t('features.topBuilders.commentCap', 'Comments earn up to {{n}} points per period. Build replies count on top, up to {{r}} points per Build.', { n: COMMENT_CAP * COMMENT_POINTS, r: REPLY_CAP * REPLY_POINTS })}</p>
+        <p className="mt-2 text-xs text-zinc-400">{t('features.topBuilders.commentCap', 'Comments earn up to {{n}} points per period. Build replies count on top, up to {{r}} points per Build.', { n: COMMENT_CAP * COMMENT_POINTS, r: REPLY_CAP * REPLY_POINTS })}</p>
       </PopoverContent>
     </Popover>
   );

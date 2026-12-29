@@ -58,7 +58,7 @@ export function SubscriptionTokensRow() {
             <div>
               <p className="text-2xl font-bold text-white">{t('credits.tokenAmount', { amount: tokens })}</p>
               <p className="mt-1 text-sm text-zinc-400">{t('credits.earningsWorth', { amount: usd })}</p>
-              <p className="mt-3 text-xs leading-relaxed text-zinc-500">{t('credits.subscriptionTokensValueNote')}</p>
+              <p className="mt-3 text-xs leading-relaxed text-zinc-400">{t('credits.subscriptionTokensValueNote')}</p>
             </div>
             <div className="grid grid-cols-3 gap-2">
               <Button variant="glass" className="flex-col h-auto py-3 gap-1.5" onClick={refuse}>

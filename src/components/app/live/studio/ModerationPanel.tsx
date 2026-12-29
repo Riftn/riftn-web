@@ -54,12 +54,12 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
 function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   const id = useId();
   return (
-    <div className="flex items-center justify-between gap-4">
-      <label htmlFor={id} className="min-w-0 text-sm font-medium text-white">
+    <label htmlFor={id} className="flex cursor-pointer items-center justify-between gap-4">
+      <span className="min-w-0 text-sm font-medium text-white">
         {label}
-      </label>
+      </span>
       <Switch id={id} checked={checked} onCheckedChange={onChange} />
-    </div>
+    </label>
   );
 }
 

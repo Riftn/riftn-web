@@ -180,7 +180,7 @@ export function MenuAccountSwitcher({ onNavigate, trigger, side, align = 'end' }
         collisionPadding={12}
         className="w-[min(288px,calc(100vw-32px))] rounded-2xl p-1.5"
       >
-        <p className="px-2.5 pb-1 pt-1.5 text-xs text-zinc-500">
+        <p className="px-2.5 pb-1 pt-1.5 text-xs text-zinc-400">
           {t('sidebar.switchAccount', 'Switch account')}
         </p>
         {rows.map((profile) => {
@@ -200,7 +200,7 @@ export function MenuAccountSwitcher({ onNavigate, trigger, side, align = 'end' }
                 <span className="min-w-0 flex-1">
                   <SavedProfileName profile={profile} rows={rows} className="font-medium text-white" />
                   {(profile.username || profile.team || alertsOff || (!profile.session && !isActive)) && (
-                    <span className="block truncate text-[12px] text-zinc-500">
+                    <span className="block truncate text-xs text-zinc-400">
                       {[
                         profile.username && `@${profile.username}`,
                         profile.team && t('teamAccess.switcherTeam', 'Team'),
@@ -240,7 +240,7 @@ export function MenuAccountSwitcher({ onNavigate, trigger, side, align = 'end' }
             <Face address={membership.owner.address} path={membership.owner.avatarImageUrl} name={membership.owner.displayName || membership.owner.username || ''} className="h-8 w-8 flex-shrink-0 rounded-full" />
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium text-white">{membership.owner.displayName || membership.owner.username}</span>
-              <span className="block truncate text-[12px] text-zinc-500">
+              <span className="block truncate text-xs text-zinc-400">
                 {[membership.owner.username && `@${membership.owner.username}`, t('teamAccess.switcherTeam', 'Team')].filter(Boolean).join(' · ')}
               </span>
             </span>
