@@ -1,5 +1,5 @@
 /** The entrance while the street is being built. All three hosts share one clock. */
-import { NIGHT, streetStill } from './arcade-view';
+import { NIGHT, streetStill, wantsMotion } from './arcade-view';
 import { entranceLift, forgetMoonlight, horizon, moonlight, nightStart, skyWidth } from './street/moonlight';
 
 type LitWindow = Window & { __streetLights?: number; ReactNativeWebView?: { postMessage: (message: string) => void } };
@@ -56,9 +56,12 @@ export const powerUp = {
   clock: 2230, windows: 2330, door: 2450, reflection: 2530, end: 2800,
 };
 
+// Match ArcadeStreet on the first paint, before the controls have mounted.
+const stillEntrance = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches && !wantsMotion();
+
 export function remainingLightTime() {
   const start = nightStart();
-  if (start === undefined || !streetStill() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return 0;
+  if (start === undefined || !streetStill() || stillEntrance()) return 0;
   return Math.max(0, start + powerUp.end - performance.now());
 }
 
@@ -70,7 +73,7 @@ export function lightStreet(box: HTMLElement, app = false): void {
   if (box.childElementCount) return;
   const still = streetStill(), win = window as LitWindow;
   const portrait = still ? still.view === 'tall' : window.matchMedia('(max-aspect-ratio: 17/20)').matches;
-  const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const calm = stillEntrance();
   const start = win.__streetLights ??= performance.now();
   const since = performance.now() - start;
   const play = (part: HTMLElement, frames: Keyframe[], delay: number, duration: number, more: KeyframeAnimationOptions = {}) =>
