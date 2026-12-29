@@ -85,17 +85,17 @@ export function ProfileSongSetting({ previewSong }: { /** State gallery: show th
         <div className="space-y-3 ps-8">
           <ProfileSongRow song={song} isOwn autoStart={false} />
           <p className="text-sm text-zinc-500">{t('profileSong.part', { defaultValue: 'Plays {{part}}', part: profileSongPartLabel(song) })}</p>
-          <div className="flex min-h-9 items-center justify-between gap-4">
-            <label htmlFor="settings-profile-song-autoplay" className="min-w-0 text-sm text-white">
+          <label htmlFor="settings-profile-song-autoplay" className="flex min-h-9 cursor-pointer items-center justify-between gap-4">
+            <span className="min-w-0 text-sm text-white">
               {t('profileSong.autoplay', 'Play when people visit')}
-            </label>
+            </span>
             <Switch
               id="settings-profile-song-autoplay"
               checked={song.autoplay}
               disabled={saving}
               onCheckedChange={(on) => void save({ ...song, autoplay: on })}
             />
-          </div>
+          </label>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
             <SettingsButton disabled={saving} onClick={() => setPickerOpen(true)}>
               {t('profileSong.change', 'Change song')}

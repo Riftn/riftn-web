@@ -5,7 +5,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { useSessionText } from '@/hooks/use-session-text';
 import { tokenLabel } from '@/lib/token-label';
-import { useState, useRef, useEffect, useCallback, useMemo, useDeferredValue, type CSSProperties } from 'react';
+import { useState, useRef, useEffect, useCallback, useId, useMemo, useDeferredValue, type CSSProperties } from 'react';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { cn } from '@/lib/utils';
 import { useDragTabIndicator } from '@/hooks/use-drag-tab-indicator';
@@ -2109,7 +2109,7 @@ function PrivacySettings() {
               {t('settings.tipsOffNote', 'Tips and sends to you are off while this is on. Turn it off to get tipped again.')}
             </div>
           )}
-          <div className="px-3 text-xs leading-relaxed text-zinc-400">{_copy("copy.660711e7d4af", { defaultValue: "On-chain transactions are public. Sending tokens or tips can reveal your wallet address, including transactions made before private balance mode was enabled." })}</div>
+          <div className="text-xs leading-relaxed text-zinc-400">{_copy("copy.660711e7d4af", { defaultValue: "On-chain transactions are public. Sending tokens or tips can reveal your wallet address, including transactions made before private balance mode was enabled." })}</div>
           {isPrivate && (
             <div className="pl-8">
               <Button
@@ -2278,6 +2278,7 @@ function PrivacySettings() {
         <h3 className="font-medium text-zinc-400 text-sm mb-4">{t('settings.postVisibility')}</h3>
         <div className="space-y-4">
           <SettingsRow
+            as="label"
             icon={<Eye />}
             anchor="default-post-visibility"
             title={t('settings.defaultPostVisibility')}
@@ -2293,6 +2294,7 @@ function PrivacySettings() {
             />}
           />
           <SettingsRow
+            as="label"
             icon={<CreativeCommons />}
             anchor="default-license"
             title={t('postLicense.default', 'Default license')}
@@ -2319,7 +2321,7 @@ function PrivacySettings() {
             icon={Bot}
             anchor="ai-scraping"
             title={t('settings.aiScraping.label')}
-            description={aiScraping === 'allow' ? t('settings.aiScraping.hintAllow') : t('settings.aiScraping.hintDeny')}
+            info={aiScraping === 'allow' ? t('settings.aiScraping.hintAllow') : t('settings.aiScraping.hintDeny')}
             defaultChecked={aiScraping === 'allow'}
             onCheckedChange={(checked) => updateSettings({ ai_scraping: checked ? 'allow' : 'deny' })}
             disabled={isLoading}
@@ -2346,6 +2348,7 @@ function PrivacySettings() {
         <div className="space-y-4">
           <TwoFactorSettings />
           <SettingsRow
+            as="label"
             icon={<Shield />}
             anchor="wallet-unlock"
             wrapAction
@@ -3026,6 +3029,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
         <h3 className="font-medium text-zinc-400 text-sm mb-4">{t('settings.layout')}</h3>
         <div className="space-y-4">
           <SettingsRow
+            as="label"
             icon={<LayoutGrid />}
             anchor="feed-layout"
             title={t('settings.feedLayout')}
@@ -3061,6 +3065,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
           <ChatDeleteChoiceSetting />
           <ChatReactionStyleSetting />
           <SettingsRow
+            as="label"
             icon={<LayoutGrid />}
             anchor="default-profile-tab"
             title={t('settings.defaultProfileTab', 'Default profile tab')}
@@ -3076,6 +3081,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
             />}
           />
           <SettingsRow
+            as="label"
             icon={<LayoutGrid />}
             anchor="default-profile-view"
             title={t('settings.defaultProfileView', 'Profile posts layout')}
@@ -3091,6 +3097,7 @@ function AppearanceSettings({ theme, themeChoice, setTheme }: { theme: string; t
             />}
           />
           <SettingsRow
+            as="label"
             icon={<LayoutGrid />}
             anchor="reader-profile-view"
             title={t('settings.readerProfileView', 'Open other profiles as')}
@@ -3134,6 +3141,7 @@ function DefaultFeedSetting() {
   const [tab, setTab] = useState<FeedTabValue>(() => readDefaultFeedTab());
   return (
     <SettingsRow
+      as="label"
       icon={<HomeCutIcon />}
       anchor="default-feed"
       title={t('settings.defaultFeed', 'Default feed')}
@@ -3224,6 +3232,7 @@ function ContentSettings() {
         <h3 className="font-medium text-zinc-400 text-sm mb-4">{t('settings.postSettings')}</h3>
         <div className="space-y-4">
           <SettingsRow
+            as="label"
             anchor="posting-chain"
             icon={<Globe />}
             title={t('settings.postingChain')}
@@ -3478,17 +3487,19 @@ function SettingToggle({
   /** Search anchor — see src/lib/settings-search.ts. */
   anchor?: string;
 }) {
+  const switchId = useId();
   return (
     <SettingsRow
-      as="label"
+      // By id, not by nesting: the first button inside a label is the "i".
+      htmlFor={switchId}
       anchor={anchor}
       icon={<Icon />}
       title={title}
       description={description}
       info={info}
-      className={disabled ? undefined : 'cursor-pointer'}
       disabled={disabled}
       action={<Switch
+        id={switchId}
         defaultChecked={defaultChecked}
         checked={onCheckedChange ? defaultChecked : undefined}
         onCheckedChange={onCheckedChange}
@@ -3805,6 +3816,7 @@ function WideVideoModeRow() {
   const title = t('settings.wideMediaMode', 'Beside tall videos and photos');
   return (
     <SettingsRow
+      as="label"
       icon={<RectangleHorizontal />}
       anchor="wide-video-mode"
       title={title}
@@ -3832,6 +3844,7 @@ function MenuLayoutRow() {
 
   return (
     <SettingsRow
+      as="label"
       icon={<LayoutGrid />}
       anchor="menu-layout"
       title={t('settings.menuLayout', 'Menu layout')}
@@ -3860,6 +3873,7 @@ function FeedVideoShapeRow() {
 
   return (
     <SettingsRow
+      as="label"
       icon={<RectangleHorizontal />}
       anchor="feed-video-shape"
       title={t('settings.feedVideoShape', 'Video size in your feed')}
@@ -3890,6 +3904,7 @@ function AdLoadRow() {
 
   return (
     <SettingsRow
+      as="label"
       icon={<Megaphone />}
       anchor="ad-load"
       title={t('settings.adLoad', 'Ads in your feed')}
@@ -4110,6 +4125,7 @@ function AssetsSettings() {
             nobody needs it, and asking on the way to sending money made the
             choice look consequential when Automatic is right for them. */}
         <SettingsRow
+          as="label"
           anchor="tip-network"
           icon={<Gem />}
           title={_copy("copy.39ea78d27b31", { defaultValue: "Tip network" })}
@@ -4252,6 +4268,7 @@ function MessagesSettings() {
         <h3 className="font-medium text-zinc-400 text-sm mb-4">{t('settings.directMessageAccess')}</h3>
         <div className="space-y-4">
           <SettingsRow
+            as="label"
             icon={<MessageCircle />}
             anchor="allow-dms"
             title={t('settings.allowDirectMessages', 'Allow direct messages')}

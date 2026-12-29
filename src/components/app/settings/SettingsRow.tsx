@@ -1,4 +1,4 @@
-import { createContext, forwardRef, useContext, useId, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { createContext, forwardRef, useContext, useId, useState, type ButtonHTMLAttributes, type MouseEvent, type ReactNode } from 'react';
 import { ChevronDown } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -121,7 +121,7 @@ interface SettingsRowProps {
    * name needs explaining, fix the name.
    */
   info?: ReactNode;
-  /** The control this row names: the title becomes its label. */
+  /** The control this row names. The whole row works it, and an "i" on the row keeps its own click. */
   htmlFor?: string;
   /** Set on a row that opens something below itself. */
   expanded?: boolean;
@@ -140,6 +140,13 @@ interface SettingsRowProps {
   disabled?: boolean;
   /** Search anchor — see src/lib/settings-search.ts. */
   anchor?: string;
+}
+
+/** A tap beside the control works it too. The title is its label already, and an "i" keeps its own tap. */
+function workControl(event: MouseEvent<HTMLElement>, id: string) {
+  const row = event.currentTarget;
+  if (!row.contains(event.target as Node) || (event.target as Element).closest('button, a, input, label')) return;
+  document.getElementById(id)?.click();
 }
 
 /** The "i" after a title. The hard space keeps it on the line of the title's last word. */
@@ -218,7 +225,7 @@ export function SettingsRow({
       type={interactive ? 'button' : undefined}
       aria-expanded={interactive ? expanded : undefined}
       data-setting-fold={interactive && expanded !== undefined ? '' : undefined}
-      onClick={onClick}
+      onClick={onClick ?? (htmlFor ? (event: MouseEvent<HTMLElement>) => workControl(event, htmlFor) : undefined)}
       disabled={interactive ? disabled : undefined}
       className={cn(
         'w-full min-w-0 gap-x-3 text-left',
@@ -231,6 +238,7 @@ export function SettingsRow({
         interactive &&
           '-mx-2 w-[calc(100%+1rem)] rounded-xl px-2 transition-colors hover:bg-white/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40',
         interactive && (compact ? 'py-1' : 'py-2'),
+        (Component === 'label' || htmlFor) && 'cursor-pointer',
         // A row that is only locked while it saves does not fade: see Switch.
         !interactive && '[transition:opacity_150ms]',
         disabled ? cn('cursor-default', FADED, !interactive && '[transition-delay:700ms]') : undefined,
@@ -245,7 +253,7 @@ export function SettingsRow({
       </span>
       <span className={cn('min-w-0', wrapAction && 'flex-[1_1_12rem]')}>
         <span className="block break-words font-medium leading-5 text-white">
-          {htmlFor ? <label htmlFor={htmlFor}>{title}</label> : title}
+          {htmlFor ? <label htmlFor={htmlFor} className="cursor-pointer">{title}</label> : title}
           {info ? <TitleInfo name={name}>{info}</TitleInfo> : null}
         </span>
         {description ? (

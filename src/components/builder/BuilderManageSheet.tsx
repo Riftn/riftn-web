@@ -122,19 +122,19 @@ export function BuilderManageSheet({ open, onOpenChange, project, listing, onCha
           </div>
         </section>
 
-        <section className="mt-6 flex items-center justify-between gap-4">
-          <div>
-            <h3 className="text-sm font-medium">{t('builder.manage.public')}</h3>
-            <p className="text-xs text-muted-foreground">
+        <label className="mt-6 flex cursor-pointer items-center justify-between gap-4">
+          <span>
+            <span className="block text-sm font-medium">{t('builder.manage.public')}</span>
+            <span className="block text-xs text-muted-foreground">
               {project.is_public ? t('builder.manage.publicHint') : t('builder.manage.privateHint')}
-            </p>
-          </div>
+            </span>
+          </span>
           <Switch
             checked={project.is_public}
             disabled={busy !== null}
             onCheckedChange={(v) => run('visibility', () => builderApi.setVisibility(project.id, v))}
           />
-        </section>
+        </label>
 
         <section data-builder-arcade className="mt-6 space-y-2">
           <h3 className="text-sm font-medium">{t('builderSpace.arcadeTitle', 'Arcade')}</h3>

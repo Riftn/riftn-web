@@ -573,7 +573,7 @@ export function DmMediaStudio({
                 aria-label={_copy('dmVideo.scrub', { defaultValue: 'Scrub through the video' })}
                 className="h-1 min-w-0 flex-1 cursor-pointer accent-white"
               />
-              <span className="w-[72px] shrink-0 text-right text-[11px] tabular-nums text-zinc-400">
+              <span className="w-[72px] shrink-0 text-right text-xs tabular-nums text-zinc-400">
                 {formatClock(Math.max(0, now - start))} / {formatClock(kept)}
               </span>
             </div>
@@ -684,7 +684,7 @@ export function DmMediaStudio({
                     )
                   )}
                 </div>
-                <div className="flex justify-between text-[11px] tabular-nums text-zinc-400">
+                <div className="flex justify-between text-xs tabular-nums text-zinc-400">
                   {tab === 'trim' ? (
                     <>
                       <span>{formatClock(start)}</span>
@@ -733,7 +733,7 @@ export function DmMediaStudio({
                       </button>
                     )}
                     {pieces.length <= 1 && (
-                      <span className="text-[11px] text-zinc-400">{_copy('dmVideo.splitHint', { defaultValue: 'Split at the yellow line, then tap a piece to delete it' })}</span>
+                      <span className="text-xs text-zinc-400">{_copy('dmVideo.splitHint', { defaultValue: 'Split at the yellow line, then tap a piece to delete it' })}</span>
                     )}
                   </div>
                 )}
@@ -826,7 +826,7 @@ export function DmMediaStudio({
                     </div>
                   </>
                 ) : (
-                  <span className="text-[11px] text-zinc-400">{_copy('dmVideo.textHint', { defaultValue: 'Add words that stay on the whole video. Drag to move, pinch to size.' })}</span>
+                  <span className="text-xs text-zinc-400">{_copy('dmVideo.textHint', { defaultValue: 'Add words that stay on the whole video. Drag to move, pinch to size.' })}</span>
                 )}
                 <button
                   type="button"
@@ -1024,7 +1024,7 @@ export function DmMediaStudio({
                     </button>
                   ))}
                 </div>
-                <p className="text-[11px] leading-snug text-zinc-400">
+                <p className="text-xs leading-snug text-zinc-400">
                   {postTimer.value != null && _copy('post.destruct.onBody', { defaultValue: 'The post deletes itself {{value1}} after it goes up.', value1: postDestructLabel(postTimer.value) })}
                 </p>
               </div>
@@ -1044,7 +1044,7 @@ export function DmMediaStudio({
                     </button>
                   ))}
                 </div>
-                <p className="text-[11px] text-zinc-400">{_copy('post.studio.musicBody', { defaultValue: 'Mark it as a music video so it is listed with music.' })}</p>
+                <p className="text-xs text-zinc-400">{_copy('post.studio.musicBody', { defaultValue: 'Mark it as a music video so it is listed with music.' })}</p>
               </div>
             )}
             {tab === 'alt' && (
@@ -1079,7 +1079,7 @@ export function DmMediaStudio({
                 </div>
                 {/* Countdown that starts when they first open it, so it can't
                     run out before they have seen it. */}
-                <p className="pt-1 text-xs font-semibold text-zinc-500">
+                <p className="pt-1 text-xs font-semibold text-zinc-400">
                   {_copy('dmVideo.timerOnOpen', { defaultValue: 'Once they open it' })}
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -1110,14 +1110,14 @@ export function DmMediaStudio({
                     <RotateCcw className="h-4 w-4 shrink-0 text-zinc-300" />
                     <span className="min-w-0 flex-1">
                       <span className="block text-xs font-semibold text-white">{_copy('dmVideo.timerReplay', { defaultValue: 'Allow one replay' })}</span>
-                      <span className="block text-[11px] leading-snug text-zinc-400">{_copy('dmVideo.timerReplayBody', { defaultValue: 'They can open it one more time. The countdown starts again.' })}</span>
+                      <span className="block text-xs leading-snug text-zinc-400">{_copy('dmVideo.timerReplayBody', { defaultValue: 'They can open it one more time. The countdown starts again.' })}</span>
                     </span>
                     <span className={cn('relative h-5 w-9 shrink-0 rounded-full transition-colors', destructReplay ? 'bg-white' : 'bg-white/20')}>
                       <span className={cn('absolute top-0.5 h-4 w-4 rounded-full transition-transform', destructReplay ? 'translate-x-[18px] bg-black' : 'translate-x-0.5 bg-white')} />
                     </span>
                   </button>
                 )}
-                <p className="text-[11px] leading-snug text-zinc-400">
+                <p className="text-xs leading-snug text-zinc-400">
                   {destruct == null
                     ? null
                     : isOpenChoice(destruct)

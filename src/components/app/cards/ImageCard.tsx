@@ -2223,7 +2223,7 @@ const ImageCardBody = memo(function ImageCard({ post, aboveFold = false, onOpenC
                   onChange={e => { const next = [...pollOptions]; next[i] = e.target.value; setPollOptions(next); }}
                 />
                 {pollOptions.length > 2 && (
-                  <button onClick={() => setPollOptions(pollOptions.filter((_, j) => j !== i))} className="text-zinc-500 hover:text-white">
+                  <button onClick={() => setPollOptions(pollOptions.filter((_, j) => j !== i))} className="text-zinc-400 hover:text-white">
                     <X className="w-4 h-4" />
                   </button>
                 )}

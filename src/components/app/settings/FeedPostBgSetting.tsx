@@ -12,6 +12,7 @@ export function FeedPostBgSetting() {
 
   return (
     <SettingsRow
+      as="label"
       icon={<Images />}
       anchor="feed-post-backgrounds"
       title={t('feedPostBg.title', 'Post backgrounds in feeds')}

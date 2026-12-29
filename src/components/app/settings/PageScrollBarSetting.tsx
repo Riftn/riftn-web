@@ -16,6 +16,7 @@ export function PageScrollBarSetting() {
   const title = t('settings.pageScrollBar', 'Page scroll bar');
   return (
     <SettingsRow
+      as="label"
       icon={<MoveVertical />}
       anchor="page-scroll-bar"
       title={title}

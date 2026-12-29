@@ -111,7 +111,7 @@ export function LanguageSelector({ compact = false }: { compact?: boolean }) {
               >
                 <div className="flex flex-col">
                   <span className="text-sm font-medium">{lang.nativeLabel}</span>
-                  <span className="text-xs text-white/40">{nameOf(lang)}</span>
+                  <span className="text-xs text-white/60">{nameOf(lang)}</span>
                 </div>
                 {lang.code === language && (
                   <Check className="w-4 h-4 text-white" />

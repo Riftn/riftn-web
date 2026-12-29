@@ -43,7 +43,7 @@ export function ReplyThreadSettings({ tokenId, commentId, onClose }: {
             {t('notifications.threadSettingsDescription', 'Mute new reply notifications from this comment thread.')}
           </DialogDescription>
         </DialogHeader>
-        <div className="flex min-h-8 items-center justify-between gap-4 text-sm text-foreground">
+        <label className="flex min-h-8 cursor-pointer items-center justify-between gap-4 text-sm text-foreground">
           <span>{t('notifications.muteThread', 'Mute replies')}</span>
           {status.isLoadingError ? (
             <Button size="sm" variant="secondary" disabled={status.isFetching} onClick={() => void status.refetch()}>{t('common.retry', 'Retry')}</Button>
@@ -57,7 +57,7 @@ export function ReplyThreadSettings({ tokenId, commentId, onClose }: {
               aria-label={t('notifications.muteThread', 'Mute replies')}
             />
           )}
-        </div>
+        </label>
         {(status.isLoadingError || update.isError) && (
           <p role="alert" className="text-sm text-muted-foreground">
             {t('notifications.threadSettingsError', 'Couldn’t update thread notifications. Try again.')}

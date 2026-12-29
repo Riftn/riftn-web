@@ -56,6 +56,7 @@ export function DesktopSaveAsSetting() {
 
   return (
     <SettingsRow
+      as="label"
       icon={<FolderDown />}
       anchor="desktop-downloads"
       title={t('settings.desktopAskSave', 'Ask where to save downloads')}

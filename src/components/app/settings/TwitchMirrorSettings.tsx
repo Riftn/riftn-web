@@ -94,12 +94,13 @@ export function TwitchMirrorSettings() {
   return (
     <div>
       <SettingsRow
+        htmlFor={data?.connected ? 'settings-twitch-mirror' : undefined}
         icon={<TwitchMark />}
         title={t('twitchMirror.title')}
         info={<><p>{t('twitchMirror.intro')}</p><p>{t('twitchMirror.consent')}</p></>}
         description={description}
         action={status.isPending ? null : data?.connected ? (
-          <Switch aria-label={t('twitchMirror.auto')} checked={!!data.enabled} disabled={busy || (!data.available && !data.enabled)}
+          <Switch id="settings-twitch-mirror" aria-label={t('twitchMirror.auto')} checked={!!data.enabled} disabled={busy || (!data.available && !data.enabled)}
             onCheckedChange={enabled => void action(() => twitchMirror.enable(enabled))} />
         ) : status.isError ? (
           <SettingsButton disabled={status.isFetching} onClick={() => void status.refetch()}>{t('twitchMirror.refresh')}</SettingsButton>

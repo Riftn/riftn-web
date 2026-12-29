@@ -186,7 +186,7 @@ export function StreamerLevelCard({ address, className }: StreamerLevelCardProps
         <DialogContent className="max-w-3xl max-h-[85dvh] overflow-y-auto bg-black/70 backdrop-blur-[24px] border border-white/10 text-white">
           <DialogHeader>
             <DialogTitle className="text-white">{t('live.progress.cardsTitle')}</DialogTitle>
-            <DialogDescription className="text-white/50">{t('live.progress.rule')}</DialogDescription>
+            <DialogDescription className="text-white/60">{t('live.progress.rule')}</DialogDescription>
           </DialogHeader>
           <p className="text-xs text-white/70" role="status">{selection.isPending ? t('live.progress.savingBadge') : t('live.progress.chooseBadge')}</p>
           {selection.isError && <p className="text-sm text-white" role="alert">{t('live.progress.saveBadgeError')}</p>}

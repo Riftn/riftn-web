@@ -17,6 +17,7 @@ export function ChatDeleteChoiceSetting() {
 
   return (
     <SettingsRow
+      as="label"
       icon={<Trash2 />}
       anchor="chat-delete-choice"
       title={title}

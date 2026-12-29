@@ -623,7 +623,7 @@ export default function FullWalletPage() {
                 )}
               </div>
             </div>
-            <p className="text-xs text-white/40 text-center">
+            <p className="text-xs text-white/60 text-center">
               {receiveNetwork === 'solana'
                 ? t('wallet.receiveSolanaDescription')
                 : t('wallet.receiveDescription')}
@@ -762,7 +762,7 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
             )}
             <div>
               <span className="block">{tokenLabel(grouped.symbol)}</span>
-              <span className="text-xs text-zinc-500 font-normal">
+              <span className="text-xs text-zinc-400 font-normal">
                 {fmtBal(grouped.totalFormattedBalance)} {tokenLabel(grouped.symbol)}
               </span>
             </div>
@@ -845,7 +845,7 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
                   <Wallet className="w-5 h-5 text-white/70" />
                   <div className="text-left">
                     <span className="text-sm font-medium text-white">{_copy("copy.69cda82c3af5", { defaultValue: "Buy with crypto" })}</span>
-                    <p className="text-xs text-white/40">{_copy("copy.4be8f5f56303", { defaultValue: "BTC, SOL, ETH, USDC & more from any chain" })}</p>
+                    <p className="text-xs text-white/60">{_copy("copy.4be8f5f56303", { defaultValue: "BTC, SOL, ETH, USDC & more from any chain" })}</p>
                   </div>
                 </button>
               </>
@@ -1029,7 +1029,7 @@ function ImportTokenDialog({ open, onOpenChange, chainId: initialChainId, onImpo
                         )}
                         <div className="min-w-0">
                           <p className="text-sm text-white font-medium truncate">{tokenLabel(token.symbol)}</p>
-                          <p className="text-[11px] text-zinc-500 truncate">{token.name}</p>
+                          <p className="text-xs text-zinc-400 truncate">{token.name}</p>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">

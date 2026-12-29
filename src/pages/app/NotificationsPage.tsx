@@ -2282,7 +2282,7 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
               );
             })}
             {aggregatedCount > canonicalActors.length && (
-              <p className="text-center text-zinc-500 text-xs py-2">{_copy("copy.427a379ae3e6", { defaultValue: "and " })}{aggregatedCount - canonicalActors.length}{_copy("copy.226ba18bbcdb", { defaultValue: " more" })}</p>
+              <p className="text-center text-zinc-400 text-xs py-2">{_copy("copy.427a379ae3e6", { defaultValue: "and " })}{aggregatedCount - canonicalActors.length}{_copy("copy.226ba18bbcdb", { defaultValue: " more" })}</p>
             )}
           </div>
         </DrawerContent>

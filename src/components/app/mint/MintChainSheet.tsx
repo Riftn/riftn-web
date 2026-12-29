@@ -139,7 +139,7 @@ export function MintChainSheet({ open, onOpenChange, defaultChainId, isMinting, 
 
   return (
     <Drawer open={open} onOpenChange={(next) => { if (!isMinting) onOpenChange(next); }}>
-      <DrawerContent column glass className="border-t border-white/10" hideHandle data-mint-chain-sheet>
+      <DrawerContent column glass hideHandle data-mint-chain-sheet>
         <DrawerHeader>
           <DrawerTitle className="text-white">{title ?? t('mintChain.title', { defaultValue: 'Mint post' })}</DrawerTitle>
           <p className="text-white/50 text-sm">{sponsored ? '' : `${t('mintChain.paidFromWalletPlain', { defaultValue: 'Paid from your wallet' })}. `}{t('mintChain.subtitle', { defaultValue: 'Prices are live and update every minute.' })}</p>

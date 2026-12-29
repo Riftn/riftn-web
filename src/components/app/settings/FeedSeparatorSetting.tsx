@@ -23,6 +23,7 @@ export function FeedSeparatorSetting() {
 
   return (
     <SettingsRow
+      as="label"
       icon={<Minus />}
       anchor="feed-separator"
       title={title}

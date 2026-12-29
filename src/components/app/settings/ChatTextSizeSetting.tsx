@@ -18,6 +18,7 @@ export function ChatTextSizeSetting() {
 
   return (
     <SettingsRow
+      as="label"
       icon={<Chat />}
       anchor="chat-text-size"
       title={title}

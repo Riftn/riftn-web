@@ -142,7 +142,7 @@ export function ChainSelector({
         </TooltipTrigger>
         <TooltipContent>{selectedChain.name}</TooltipContent>
       </Tooltip>
-      <DrawerContent column glass className="border-t border-white/10" hideHandle>
+      <DrawerContent column glass hideHandle>
         <DrawerHeader>
           <DrawerTitle className="text-white">{_copy("copy.684d9ca53616", { defaultValue: "Choose decentralized database" })}</DrawerTitle>
         </DrawerHeader>

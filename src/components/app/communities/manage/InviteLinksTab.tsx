@@ -354,19 +354,17 @@ export function InviteLinksTab({ community, membership }: InviteLinksTabProps) {
           </div>
         </div>
 
-        <div className="flex items-center justify-between gap-3">
-          <div className="min-w-0">
-            <span className="text-white text-sm block">
-              {t('communities.manage.invites.approvalLabel', { defaultValue: 'Require admin approval' })}
-            </span>
-          </div>
+        <label className="flex cursor-pointer items-center justify-between gap-3">
+          <span className="min-w-0 text-white text-sm">
+            {t('communities.manage.invites.approvalLabel', { defaultValue: 'Require admin approval' })}
+          </span>
           <Switch
             checked={requiresApproval}
             onCheckedChange={setRequiresApproval}
             aria-label={t('communities.manage.invites.approvalLabel', { defaultValue: 'Require admin approval' })}
             className="data-[state=checked]:bg-white flex-shrink-0"
           />
-        </div>
+        </label>
 
         <Button
           size="sm"

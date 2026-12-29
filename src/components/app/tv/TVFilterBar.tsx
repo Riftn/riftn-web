@@ -288,7 +288,7 @@ export function TVFilterBar({ filter, onFilterChange, currentId, onPick, onActiv
                   {cat.id === TV_FILTER_STARRED && <Star className="h-3.5 w-3.5 shrink-0 fill-current" aria-hidden />}
                   {cat.kind === 'country' && <span aria-hidden>{getCountryFlag(cat.id)}</span>}
                   <span className="min-w-0 flex-1 truncate">{optionLabel(cat)}</span>
-                  <span className="shrink-0 text-[12px] tabular-nums text-zinc-400">{formatCount(cat.count)}</span>
+                  <span className="shrink-0 text-xs tabular-nums text-zinc-400">{formatCount(cat.count)}</span>
                   <span className="flex h-4 w-4 shrink-0 items-center justify-center">{on && <Check className="h-4 w-4" />}</span>
                 </button>
                 </div>

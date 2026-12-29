@@ -85,7 +85,7 @@ export default function StoresPage() {
       </ShowPage>
 
       <Drawer open={plusOpen} onOpenChange={setPlusOpen}>
-        <DrawerContent column glass className="border-t border-white/10">
+        <DrawerContent column glass>
           <DrawerHeader>
             <DrawerTitle className="text-white">{t('stores.create', { defaultValue: 'Create' })}</DrawerTitle>
           </DrawerHeader>

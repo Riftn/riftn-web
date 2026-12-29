@@ -627,7 +627,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
               {!isOwnPost && effectiveFollowingAuthor === true && (
                 <button
                   disabled
-                  className="flex items-center gap-3 px-4 py-3 text-zinc-500 rounded-xl text-left cursor-default"
+                  className="flex items-center gap-3 px-4 py-3 text-zinc-400 rounded-xl text-left cursor-default"
                 >
                   <UserCheck className="w-5 h-5" />{_copy("copy.56a12e72f40d", { defaultValue: " Following" })}</button>
               )}
@@ -1030,7 +1030,7 @@ const PostCardBody = memo(function PostCard({ post, postPage, threadSlot, onOpen
                   {pollOptions.length > 2 && (
                     <button
                       onClick={() => setPollOptions(pollOptions.filter((_, j) => j !== i))}
-                      className="text-zinc-500 hover:text-white transition-colors"
+                      className="text-zinc-400 hover:text-white transition-colors"
                     >
                       <X className="w-4 h-4" />
                     </button>

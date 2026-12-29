@@ -258,12 +258,12 @@ function ProposeDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (o
             <button aria-pressed={kind === 'buy'} type="button" onClick={() => setKind('buy')} className={`rounded-xl border p-3 text-left ${kind === 'buy' ? 'border-white/30 bg-white/10' : 'border-white/10 bg-white/[0.03]'}`}>
               <ShoppingCart className="w-4 h-4 mb-2 text-zinc-300" />
               <div className="text-sm font-medium text-white">{t('dao.offerToBuyTokens')}</div>
-              <div className="text-xs text-zinc-500">{_copy("copy.6cf2865295e4", { defaultValue: "Name your quantity and price" })}</div>
+              <div className="text-xs text-zinc-400">{_copy("copy.6cf2865295e4", { defaultValue: "Name your quantity and price" })}</div>
             </button>
             <button aria-pressed={kind === 'spend'} type="button" onClick={() => setKind('spend')} className={`rounded-xl border p-3 text-left ${kind === 'spend' ? 'border-white/30 bg-white/10' : 'border-white/10 bg-white/[0.03]'}`}>
               <Send className="w-4 h-4 mb-2 text-zinc-300" />
               <div className="text-sm font-medium text-white">{_copy("copy.7ba3d14233b1", { defaultValue: "Request a spend" })}</div>
-              <div className="text-xs text-zinc-500">{_copy("copy.52c6b1284570", { defaultValue: "Ask the DAO to send an asset" })}</div>
+              <div className="text-xs text-zinc-400">{_copy("copy.52c6b1284570", { defaultValue: "Ask the DAO to send an asset" })}</div>
             </button>
           </div>
 
@@ -294,7 +294,7 @@ function ProposeDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (o
                     <span className="text-sm text-zinc-400">{_copy("copy.700f18a93687", { defaultValue: "Offer value" })}</span>
                     <span className="text-lg font-semibold tabular-nums text-white">{Number.isFinite(total) ? money.format(total) : money.format(0)}</span>
                   </div>
-                  <p className="mt-1 text-xs text-zinc-500">{_copy("copy.4be2a5e0d00a", { defaultValue: "No escrow. If accepted, you have 72 hours to transfer payment for manual DAO verification." })}</p>
+                  <p className="mt-1 text-xs text-zinc-400">{_copy("copy.4be2a5e0d00a", { defaultValue: "No escrow. If accepted, you have 72 hours to transfer payment for manual DAO verification." })}</p>
                 </div>
               </>
             ) : (
@@ -313,7 +313,7 @@ function ProposeDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (o
                   <label className="mb-1.5 block text-xs text-zinc-400">{_copy("copy.454d03911271", { defaultValue: "Recipient address" })}</label>
                   <Input value={recipient} onChange={(event) => setRecipient(event.target.value)} placeholder={_copy("copy.9e6d88cbe11c", { defaultValue: "0x… or Solana address" })} className="bg-white/5 border-white/10 text-white font-mono" />
                 </div>
-                <p className="text-xs text-zinc-500">{_copy("copy.b8cfe281c012", { defaultValue: "If people vote yes, the team pays it out from the DAO wallet by hand. The vote never moves money itself." })}</p>
+                <p className="text-xs text-zinc-400">{_copy("copy.b8cfe281c012", { defaultValue: "If people vote yes, the team pays it out from the DAO wallet by hand. The vote never moves money itself." })}</p>
               </>
             )}
 
@@ -422,7 +422,7 @@ function PaymentDrawer({ proposal, onOpenChange }: { proposal: DaoProposal | nul
           <DrawerHeader className="p-0 mb-4"><DrawerTitle className="text-white">{_copy("copy.2e9242e6ef08", { defaultValue: "Pay accepted buy offer" })}</DrawerTitle></DrawerHeader>
           <div className="space-y-4">
             <div>
-              <div className="text-xs text-zinc-500">{_copy("copy.455d86c3047b", { defaultValue: "Agreed value" })}</div>
+              <div className="text-xs text-zinc-400">{_copy("copy.455d86c3047b", { defaultValue: "Agreed value" })}</div>
               <div className="text-2xl font-semibold text-white">{money.format(totalUsd)}</div>
               <div className="text-xs text-zinc-400">{_copy("copy.21f4c696f93f", { defaultValue: "for " })}<DhbAmount amount={number.format(proposal?.dhb_amount ?? 0)} /></div>
             </div>
@@ -441,7 +441,7 @@ function PaymentDrawer({ proposal, onOpenChange }: { proposal: DaoProposal | nul
             <div>
               <label className="mb-1.5 block text-xs text-zinc-400">{_copy("copy.49e96d7cdf58", { defaultValue: "Amount" })}</label>
               <Input type="number" min="0" step="any" value={manualAmount || (calculatedAmount ? String(Number(calculatedAmount.toPrecision(8))) : '')} onChange={(event) => setManualAmount(event.target.value)} className="bg-white/5 border-white/10 text-white" />
-              <p className="mt-1 text-xs text-zinc-500">{_copy("copy.54f8a0ff8d67", { defaultValue: "Live-price estimate. The DAO manually checks the USD value at payment time." })}</p>
+              <p className="mt-1 text-xs text-zinc-400">{_copy("copy.54f8a0ff8d67", { defaultValue: "Live-price estimate. The DAO manually checks the USD value at payment time." })}</p>
             </div>
 
             <div className="text-xs text-zinc-400">{_copy("copy.1a29582cbc85", { defaultValue: "Direct to DAO · no escrow" })}<br />
@@ -455,7 +455,7 @@ function PaymentDrawer({ proposal, onOpenChange }: { proposal: DaoProposal | nul
 
             <div className="border-t border-white/10 pt-4">
               <div className="text-xs font-medium text-zinc-300">{_copy("copy.755d1f5b8f6d", { defaultValue: "Already transferred?" })}</div>
-              <p className="mt-1 text-xs text-zinc-500">{_copy("copy.bd323c362903", { defaultValue: "Paste the transaction hash to send it for the same manual review." })}</p>
+              <p className="mt-1 text-xs text-zinc-400">{_copy("copy.bd323c362903", { defaultValue: "Paste the transaction hash to send it for the same manual review." })}</p>
               <div className="mt-3 space-y-2">
                 <Input value={manualHash} onChange={(event) => setManualHash(event.target.value)} placeholder={_copy("copy.a876093b4a78", { defaultValue: "Transaction hash" })} className="bg-white/5 border-white/10 text-white font-mono" />
                 <Button variant="outline" className="w-full" disabled={!manualHash.trim() || !amount || submitting} onClick={() => record(manualHash.trim(), amount)}>{_copy("copy.5ff972f864a2", { defaultValue: "Submit payment proof" })}</Button>

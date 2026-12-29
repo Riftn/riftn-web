@@ -101,7 +101,7 @@ export function RingtoneSetting() {
           <ChevronDown className="size-4 shrink-0 text-zinc-500" aria-hidden="true" />
         </button>
       </DrawerTrigger>
-      <DrawerContent column glass className="max-h-[90dvh] border-t border-white/10">
+      <DrawerContent column glass className="max-h-[90dvh]">
         <DrawerHeader className="pb-2">
           <DrawerTitle className="flex items-center gap-2 text-white">
             {making && (

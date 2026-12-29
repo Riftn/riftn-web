@@ -223,7 +223,7 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
               </div>
             </div>
             
-            <div className="p-2 text-xs text-zinc-500 font-medium">
+            <div className="p-2 text-xs text-zinc-400 font-medium">
               {gifSearchQuery ? t('emojiPicker.searchResults') : t('emojiPicker.trending')}
             </div>
             
@@ -258,7 +258,7 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
             </div>
             
             <div className="p-2 border-t border-white/10 text-center">
-              <span className="text-[11px] text-zinc-500">{t('emojiPicker.poweredByGiphy')}</span>
+              <span className="text-xs text-zinc-400">{t('emojiPicker.poweredByGiphy')}</span>
             </div>
             </>
             )}

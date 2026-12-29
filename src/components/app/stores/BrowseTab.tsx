@@ -175,7 +175,7 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
             {/* Custom inputs */}
             <div className="flex items-center gap-2">
               <div className="flex-1">
-                <Label className="text-[11px] text-zinc-400">{t('stores.min')}</Label>
+                <Label className="text-xs text-zinc-400">{t('stores.min')}</Label>
                 <Input
                   type="number"
                   placeholder="0"
@@ -184,9 +184,9 @@ export function BrowseTab({ searching, onOpenStore }: { searching: boolean; onOp
                   className="h-8 text-xs bg-white/5 border-white/10"
                 />
               </div>
-              <span className="text-zinc-500 mt-4">–</span>
+              <span className="text-zinc-400 mt-4">–</span>
               <div className="flex-1">
-                <Label className="text-[11px] text-zinc-400">{t('stores.max')}</Label>
+                <Label className="text-xs text-zinc-400">{t('stores.max')}</Label>
                 <Input
                   type="number"
                   placeholder={t('stores.anyPlaceholder')}

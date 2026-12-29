@@ -29,6 +29,7 @@ export function PostLandingSetting() {
 
   return (
     <SettingsRow
+      as="label"
       icon={<Send />}
       anchor="post-landing"
       title={title}

@@ -219,7 +219,7 @@ function ChatMeMenu({ onOpenSettings }: { onOpenSettings?: () => void }) {
               {name}
             </BadgedName>
           </span>
-          {user.username && <span className="truncate text-[12px] leading-tight text-zinc-400">@{user.username}</span>}
+          {user.username && <span className="truncate text-xs leading-tight text-zinc-400">@{user.username}</span>}
         </div>
         <div aria-hidden="true" className="mx-1 mb-1 h-px bg-white/10" />
         {menu.map((row) => (

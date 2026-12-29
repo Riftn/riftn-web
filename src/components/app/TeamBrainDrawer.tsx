@@ -55,13 +55,13 @@ export default function TeamBrainDrawer({ close }: { close: () => void }) {
             : <PageRowsLoading rows={4} bare label={t('common.loading')} />)}
           {data && (
             <>
-              <div className="flex min-h-11 items-center justify-between gap-4">
-                <Label htmlFor="team-brain-on" className="text-sm font-semibold text-white">{data.page.switch}</Label>
+              <label htmlFor="team-brain-on" className="flex min-h-11 cursor-pointer items-center justify-between gap-4">
+                <span className="text-sm font-semibold text-white">{data.page.switch}</span>
                 <Switch
                   id="team-brain-on" checked={data.on} disabled={change.isPending}
                   onCheckedChange={(on) => change.mutate({ path: '/switch', method: 'POST', body: { on } })}
                 />
-              </div>
+              </label>
               <table className="w-full text-sm text-white tabular-nums">
                 <thead className="text-xs text-zinc-300">
                   <tr>

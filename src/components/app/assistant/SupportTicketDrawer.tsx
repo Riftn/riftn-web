@@ -195,7 +195,7 @@ export function SupportTicketDrawer({ open, onOpenChange, enabled = true }: Supp
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent column glass className="h-[85dvh] overflow-hidden border-t border-white/10">
+      <DrawerContent column glass className="h-[85dvh] overflow-hidden">
         <DrawerHeader className="shrink-0 border-b border-white/10">
           <DrawerTitle className="text-white flex items-center gap-2">
             {composing ? (

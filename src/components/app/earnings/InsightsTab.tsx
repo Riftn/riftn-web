@@ -187,12 +187,14 @@ function Alerts({ alerts, tz, queryKey }: { alerts: EarningsInsights['alerts']; 
             />
           );
         }) : <li className="pb-2.5 text-[13px] text-zinc-400">{t('earningsInsights.calm', 'No spikes or dips this week.')}</li>}
-        <li className="flex min-h-[44px] items-center justify-between gap-3 border-t border-white/10 pt-2.5">
+        <li className="border-t border-white/10">
+          <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 pt-2.5">
           <span className="min-w-0">
             <span id="earnings-alerts" className={cn('block', TITLE)}>{t('earningsInsights.tellMe', 'Tell me when it happens')}</span>
             <span className={cn('mt-0.5 block', SUB)}>{t('earningsInsights.tellMeSub', 'One alert a day at most')}</span>
           </span>
           <Switch checked={alerts.on} disabled={save.isPending} onCheckedChange={(on) => save.mutate(on)} aria-labelledby="earnings-alerts" />
+          </label>
         </li>
       </ul>
     </PageSection>

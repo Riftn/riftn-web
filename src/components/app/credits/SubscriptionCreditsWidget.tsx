@@ -126,7 +126,7 @@ export function SubscriptionCreditsPill() {
           </span>
         </PopoverTrigger>
         <PopoverContent align="end" sideOffset={8} collisionPadding={12} className="w-64 p-3">
-          <p className="mb-3 text-[11px] leading-snug text-zinc-400">
+          <p className="mb-3 text-xs leading-snug text-zinc-400">
             {t('credits.canSpendHint', { defaultValue: 'What you can spend in Creator: your Studio balance plus tokens, USDT and USDC in your wallet.' })}
           </p>
           <UsageCard

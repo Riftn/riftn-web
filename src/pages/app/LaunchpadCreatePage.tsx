@@ -129,7 +129,7 @@ export default function LaunchpadCreatePage() {
           <div className="flex items-center justify-between px-5 pt-3 pb-2">
             <div>
               <div className="text-white text-lg font-bold leading-tight">{t('launchpad.createTitle')}</div>
-              <div className="text-white/50 text-xs mt-0.5">{t('launchpad.stepOf', { step })}</div>
+              <div className="text-white/60 text-xs mt-0.5">{t('launchpad.stepOf', { step })}</div>
             </div>
             <button onClick={close} aria-label={t('launchpad.close')}
               className="rounded-lg p-1.5 text-white/60 hover:text-white hover:bg-white/5">
@@ -163,11 +163,11 @@ export default function LaunchpadCreatePage() {
                     )}
                     <div className="flex-1 min-w-0">
                       <div className="text-sm text-white">{t(imageUrl ? 'launchpad.replaceImage' : 'launchpad.uploadImage')}</div>
-                      <div className="text-[11px] text-white/40">{t('launchpad.imageHint')}</div>
+                      <div className="text-xs text-white/60">{t('launchpad.imageHint')}</div>
                     </div>
                     {imageUrl && (
                       <button type="button" onClick={(e) => { e.preventDefault(); setImageUrl(''); }}
-                        className="rounded-md p-1 text-white/50 hover:text-white hover:bg-white/10">
+                        className="rounded-md p-1 text-white/60 hover:text-white hover:bg-white/10">
                         <X className="h-4 w-4" />
                       </button>
                     )}
@@ -240,7 +240,7 @@ export default function LaunchpadCreatePage() {
                   <Row k={t('launchpad.pair')} v={tokenLabel()} />
                   <Row k={t('launchpad.graduatesAt')} v={t('launchpad.graduatesAtValue')} />
                 </div>
-                <p className="text-[11px] text-white/40">{t('launchpad.mockNote')}</p>
+                <p className="text-xs text-white/60">{t('launchpad.mockNote')}</p>
               </>
             )}
 

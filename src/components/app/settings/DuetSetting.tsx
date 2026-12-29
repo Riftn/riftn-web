@@ -37,6 +37,7 @@ export function DuetSetting({ address }: { address?: string | null }) {
 
   return (
     <SettingsRow
+      as="label"
       icon={<Columns2 />}
       title={t('duet.allowLabel', 'Allow duets')}
       action={<SettingDrawerSelect

@@ -77,7 +77,7 @@ export function CloseFriendsSetting() {
             {loading ? (
               <PageRowsLoading rows={4} />
             ) : people.length === 0 && searching ? (
-              <p className="py-2 text-sm text-zinc-500">{t('follow.noResults', { defaultValue: 'No results found' })}</p>
+              <p className="py-2 text-sm text-zinc-400">{t('follow.noResults', { defaultValue: 'No results found' })}</p>
             ) : people.map((person) => {
               const name = personName(person);
               const added = friends.some((friend) => sameWallet(friend, person));
@@ -93,7 +93,7 @@ export function CloseFriendsSetting() {
                     </ProfileFaceLink>
                     <div className="min-w-0">
                       <BadgedName address={person.address} username={person.username} className="text-sm font-medium text-white">{name}</BadgedName>
-                      <p className="truncate text-xs text-zinc-500">@{person.username}</p>
+                      <p className="truncate text-xs text-zinc-400">@{person.username}</p>
                     </div>
                   </div>
                   <SettingsButton
