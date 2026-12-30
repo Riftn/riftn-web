@@ -11,6 +11,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { cn } from '@/lib/utils';
 import { FadeRow } from '@/components/ui/fade-row';
 import { formatCount } from '@/lib/format-count';
+import { getCommunityOwnership } from '@/lib/api/dehub/fraction-history';
 import {
   PULSE_PERIODS, marketPulse, type PulseListing, type PulsePeriod, type PulseTrade,
 } from '@/lib/market-pulse';
@@ -37,6 +38,29 @@ function useMarketPulseData() {
     },
     staleTime: 60_000,
   });
+}
+
+/** What fans hold today. It has no period, so it sits under the sales numbers. */
+function CommunityOwned() {
+  const { t } = useTranslation();
+  const { data } = useQuery({ queryKey: ['community-ownership'], queryFn: getCommunityOwnership, staleTime: 10 * 60_000 });
+  if (!data) return null;
+  const stats = [
+    { key: 'community', value: `${data.percent}%` },
+    { key: 'communityFractions', value: formatCount(data.fractions) },
+    { key: 'communityOwners', value: formatCount(data.owners) },
+    { key: 'communityCreators', value: formatCount(data.creators) },
+  ];
+  return (
+    <div className="grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/[0.06] pt-3 sm:grid-cols-4" data-community-owned>
+      {stats.map((s) => (
+        <div key={s.key} className="min-w-0">
+          <span className="block truncate text-xs text-white/70">{t(`fractions.pulse.${s.key}`)}</span>
+          <span className="mt-1 block text-lg font-semibold text-white tabular-nums">{s.value}</span>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export function MarketPulse() {
@@ -95,6 +119,7 @@ export function MarketPulse() {
           </div>
         ))}
       </div>
+      <CommunityOwned />
     </section>
   );
 }

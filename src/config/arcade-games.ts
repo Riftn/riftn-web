@@ -394,7 +394,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     tagline: 'Rise to the top, one way or another.',
     description: 'Ride a bike, drive a car, walk or fly as a pigeon through all of Barcelona, street by street. An open city in 3D, for a strong gaming computer.',
     action: 'Play',
-    art: '/arcade/barca-2.webp',
+    art: '/arcade/barca-3.webp',
     artAlt: 'Comic book panels of Barcelona: a woman in a red gown and leather jacket, two gangsters, a couple on the beach, friends in an open-top car and a red supercar chased by police',
     credit: {
       name: 'Volta',

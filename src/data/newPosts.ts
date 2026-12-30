@@ -17,6 +17,7 @@ import { mostSecureBlockchainsPost } from './posts/mostSecureBlockchainsPost';
 import { gifPacksPost } from './posts/gifPacksPost';
 import { whoOwnsYourPostsPost } from './posts/whoOwnsYourPostsPost';
 import { socialMediaProtocolPost } from './posts/socialMediaProtocolPost';
+import { fediversePost } from './posts/fediversePost';
 import { firstUserOwnedSocialNetworkPost } from './posts/firstUserOwnedSocialNetworkPost';
 import { firstUserBuiltSocialNetworkPost } from './posts/firstUserBuiltSocialNetworkPost';
 import { githubTrendingDecember2026Post } from './posts/githubTrendingDecember2026Post';
@@ -1367,6 +1368,7 @@ export const newPosts: BlogPostType[] = [
   mostSecureBlockchainsPost,
   gifPacksPost,
   whoOwnsYourPostsPost,
+  fediversePost,
   socialMediaProtocolPost,
   githubTrendingDecember2026Post,
   boomAirdropPost,

@@ -50,7 +50,7 @@ export const SECTION_GUIDES = {
   '/glossary': [EXPLAINED, PROTOCOL, 'decentralization-spectrum-social-media'],
   '/docs': [EXPLAINED, PROTOCOL, PLATFORMS],
   '/docs/overview': [PROTOCOL, USER_OWNED, PLATFORMS],
-  '/docs/dapps': [USER_BUILT, ALTERNATIVES],
+  '/docs/dapps': [USER_BUILT, ALTERNATIVES, 'what-is-the-fediverse'],
   '/docs/faq': ['is-riftn-legit', 'is-riftn-the-same-as-dehub', EXPLAINED],
   '/docs/roadmap': [USER_BUILT, PLATFORMS],
   '/docs/team': [USER_BUILT, 'what-is-dehub'],
