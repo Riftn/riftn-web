@@ -188,9 +188,11 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
   useLayoutEffect(() => {
     const world = host.current;
     if (!world || !ready || revealed) return;
-    const duration = uncoverStreet(world);
-    if (!duration) { setRevealed(true); return; }
-    const timer = setTimeout(() => setRevealed(true), duration);
+    const finish = () => setRevealed(true);
+    const duration = uncoverStreet(world, finish);
+    if (!duration) { finish(); return; }
+    // A missing frame or animation event must never trap the player.
+    const timer = setTimeout(finish, duration + 1800);
     return () => {
       clearTimeout(timer);
       world.querySelector('[data-street-shadows]')?.remove();
