@@ -307,6 +307,7 @@ const LinkTvPage = React.lazy(() => import("./pages/app/LinkTvPage"));
 const TvAppPage = React.lazy(() => import("./pages/app/TvAppPage"));
 const GpuPage = React.lazy(() => import("./pages/app/GpuPage"));
 const PodcastersPage = React.lazy(() => import("./pages/app/PodcastersPage"));
+const MeetPeoplePage = React.lazy(() => import("./pages/app/MeetPeoplePage"));
 const BotCheckPage = React.lazy(() => import("./pages/app/BotCheckPage"));
 const SharePage = React.lazy(() => import("./pages/app/SharePage"));
 const MyFilesPage = React.lazy(() => import("./pages/app/MyFilesPage"));
@@ -1201,6 +1202,7 @@ function OpenApp() {
               <Route path="tv-app" element={<HeldPage><TvAppPage /></HeldPage>} />
               <Route path="gpu" element={<HeldPage><GpuPage /></HeldPage>} />
               <Route path="podcasters" element={<HeldPage><PodcastersPage /></HeldPage>} />
+              <Route path="meet" element={<HeldPage><MeetPeoplePage /></HeldPage>} />
               <Route path="botcheck" element={<HeldPage><BotCheckPage /></HeldPage>} />
               <Route path="share" element={<HeldPage><SharePage /></HeldPage>} />
               <Route path="files" element={<HeldPage><MyFilesPage /></HeldPage>} />
@@ -1417,6 +1419,7 @@ function OpenApp() {
             <Route path="/podcasters" element={<HeldPage><PodcastersPage /></HeldPage>} />
             {/* Rent a GPU and make Unreal Engine games on it. */}
             <Route path="/gpu" element={<HeldPage><GpuPage /></HeldPage>} />
+            <Route path="/meet" element={<HeldPage><MeetPeoplePage /></HeldPage>} />
             <Route path="/botcheck" element={<HeldPage><BotCheckPage /></HeldPage>} />
             {/* "Share to Riftn" links from other websites, and the page that hands out the button. */}
             <Route path="/share" element={<HeldPage><SharePage /></HeldPage>} />

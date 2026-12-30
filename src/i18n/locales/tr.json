@@ -2787,6 +2787,7 @@
     "activity": "Hareketler",
     "launchpad": "Launchpad",
     "findWords": {
+      "meetPeople": "tanış, yeni insanlar, yeni üyeler, insan bul, kimi takip etmeli, kaydır",
       "botCheck": "bot, botlar, sahte beğeni, sahte takipçi, satın alınan beğeni, etkileşim, twitter, hesap kontrolü",
       "shareButton": "paylaş, paylaş düğmesi, paylaşım bağlantısı, siteye ekle, web sitesi düğmesi",
       "jackpot": "ikramiye, noel, piyango, çekiliş, ödül, kazan",
@@ -28386,5 +28387,16 @@
     "busy": "Altyazılar şu an dolu. Daha sonra tekrar dene.",
     "over": "Altyazı süren bitti.",
     "payFailed": "Ödeme alınamadı. Tekrar dene."
+  },
+  "meetPeople": {
+    "title": "İnsanlarla tanış",
+    "seoTitle": "Riftn’de insanlarla tanış",
+    "seoDescription": "Yeni üyelere merhaba de ve seninle aynı şeyleri beğenen insanları bul. Takip etmek için sağa, geçmek için sola kaydır.",
+    "joined": "Katılım: {{when}}",
+    "sameTaste": "Seninle aynı gönderileri beğeniyor",
+    "follow": "Takip et",
+    "skip": "Geç",
+    "done": "Şimdilik herkesle tanıştın",
+    "again": "Geçtiklerimi göster"
   }
 }

@@ -9,7 +9,7 @@ interface Destination {
 }
 
 const destinations: Destination[] = [
-  { layout: 'people', parent: '/communities', paths: ['/friends'] },
+  { layout: 'people', parent: '/communities', paths: ['/friends', '/meet'] },
   { layout: 'list', parent: '/app/earnings', paths: ['/week'] },
   { layout: 'table', parent: '/arcade', paths: ['/playcoins'] },
   { layout: 'table', parent: '/profile', paths: ['/earnings'] },

@@ -629,9 +629,9 @@ function CommunitySection({ range, custom, section }: { range: Range; custom: Da
       <GroupHeading
         icon={UserPlus}
         title={newMembersLabel}
-        titleHref="/app/explore#new-members"
+        titleHref="/app/meet"
         titleLabel={t('stats.community.openNewMembers', 'Open the new members list')}
-        actionHref="/app/explore#new-members"
+        actionHref="/app/meet"
         actionLabel={t('stats.community.viewMembers', 'View members')}
       />
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3">

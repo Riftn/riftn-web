@@ -83,6 +83,7 @@ export const APP_PAGE_PATHS: readonly string[] = [
   '/podcasters',
   '/gpu',
   '/botcheck',
+  '/meet',
   '/share',
   '/moderation',
   '/christmasjackpot',

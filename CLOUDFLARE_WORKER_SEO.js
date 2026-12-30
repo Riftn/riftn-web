@@ -235,7 +235,7 @@ const OG_CARD_ROUTES = new Set([
   'connect', 'connect/chatgpt', 'connect/claude', 'communities',
   'stages', 'guide', 'build', 'pricing', 'depin',
   'builder', 'creator', 'editor', 'feedbuilder', 'work',
-  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'gpu', 'moderation', 'botcheck', 'share', 'jackpot',
+  'affiliate', 'premium', 'governance', 'leaderboard', 'dao', 'packs', 'filters', 'debates', 'nftmarket', 'tv-app', 'podcasters', 'gpu', 'moderation', 'botcheck', 'meet', 'share', 'jackpot',
   'top-100', 'music', 'tv', 'cinema',
   'glossary', 'agents', 'assistant',
   'creators', 'jobs', 'apk', 'download', 'square', 'admin-manual',
@@ -1295,6 +1295,7 @@ const SECTION_PAGES = {
 <li><a href="${APP_URL}/podcasters">Bring your podcast to Riftn</a></li>
 <li><a href="${APP_URL}/gpu">Make Unreal games without installing anything</a></li>
 <li><a href="${APP_URL}/moderation">Decentralized moderation</a></li>
+<li><a href="${APP_URL}/meet">Meet people and new members on Riftn</a></li>
 <li><a href="${APP_URL}/botcheck">Engagement checker for X accounts</a></li>
 <li><a href="${APP_URL}/share">Share to Riftn button for websites</a></li>
 <li><a href="${APP_URL}/christmasjackpot">The Christmas Jackpot</a></li>
@@ -2152,6 +2153,16 @@ ${DEHUB_APP_PAGE.faq.map(({ q, a }) => `<h3>${q}</h3>\n<p>${a}</p>`).join('\n')}
 <li>Likes per view doesn't count against an account. A high number there just means strong engagement.</li></ul>
 <p>This shows how the numbers compare, not why. X hides who liked a post, and accounts with a lot of critics can score high too.</p>
 <p><a href="${APP_URL}/botcheck">Check an account</a></p>`,
+  },
+  // Meet people. Copy mirrors en.json meetPeople, which MeetPeoplePage.tsx renders.
+  'meet': {
+    title: 'Meet people and new members on Riftn',
+    description: 'Say hello to new members and find people who like what you like. Swipe right to follow, left to skip.',
+    heading: 'Meet people',
+    bodyHtml: `<p>New members and people who like the same posts as you, one card at a time.</p>
+<ul><li>Swipe right to follow.</li>
+<li>Swipe left to skip.</li>
+<li>Tap a card to open the profile.</li></ul>`,
   },
   // The Share to Riftn button. Copy mirrors en.json sharePage, which
   // SharePage.tsx renders.

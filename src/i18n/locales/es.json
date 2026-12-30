@@ -2787,6 +2787,7 @@
     "activity": "Actividad",
     "launchpad": "Launchpad",
     "findWords": {
+      "meetPeople": "conocer, gente nueva, nuevos miembros, buscar gente, a quién seguir, deslizar",
       "botCheck": "bot, bots, me gusta falsos, seguidores falsos, me gusta comprados, interacción, twitter, auditar cuenta",
       "shareButton": "compartir, botón de compartir, enlace para compartir, añadir a la web, botón para web",
       "jackpot": "bote, navidad, lotería, sorteo, premio, ganar",
@@ -28382,5 +28383,16 @@
     "busy": "Los subtítulos están ocupados ahora. Inténtalo más tarde.",
     "over": "Se acabó tu tiempo de subtítulos.",
     "payFailed": "No se pudo cobrar. Inténtalo de nuevo."
+  },
+  "meetPeople": {
+    "title": "Conocer gente",
+    "seoTitle": "Conoce gente en Riftn",
+    "seoDescription": "Saluda a los nuevos miembros y encuentra gente con tus mismos gustos. Desliza a la derecha para seguir y a la izquierda para saltar.",
+    "joined": "Se unió {{when}}",
+    "sameTaste": "Le gustan las mismas publicaciones que a ti",
+    "follow": "Seguir",
+    "skip": "Saltar",
+    "done": "Ya has visto a todos por ahora",
+    "again": "Mostrar a quienes saltaste"
   }
 }

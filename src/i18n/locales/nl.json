@@ -2787,6 +2787,7 @@
     "activity": "Activiteit",
     "launchpad": "Launchpad",
     "findWords": {
+      "meetPeople": "ontmoeten, nieuwe mensen, nieuwe leden, mensen vinden, wie volgen, vegen",
       "botCheck": "bot, bots, nep-likes, nepvolgers, gekochte likes, betrokkenheid, twitter, account checken",
       "shareButton": "delen, deelknop, deellink, op website zetten, knop voor website",
       "jackpot": "jackpot, kerst, loterij, trekking, prijs, winnen",
@@ -28424,5 +28425,16 @@
     "busy": "Ondertiteling is nu bezet. Probeer het later opnieuw.",
     "over": "Je ondertiteltijd is op.",
     "payFailed": "Betalen lukte niet. Probeer het opnieuw."
+  },
+  "meetPeople": {
+    "title": "Mensen ontmoeten",
+    "seoTitle": "Ontmoet mensen op Riftn",
+    "seoDescription": "Zeg hallo tegen nieuwe leden en vind mensen die hetzelfde leuk vinden als jij. Veeg naar rechts om te volgen, naar links om over te slaan.",
+    "joined": "Lid geworden: {{when}}",
+    "sameTaste": "Vindt dezelfde posts leuk als jij",
+    "follow": "Volgen",
+    "skip": "Overslaan",
+    "done": "Je hebt voorlopig iedereen gezien",
+    "again": "Toon overgeslagen mensen"
   }
 }
