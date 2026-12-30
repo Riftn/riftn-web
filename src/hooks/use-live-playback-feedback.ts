@@ -8,16 +8,18 @@ const PAUSED_RECHECK_MS = 10_000;
 export function useLivePlaybackFeedback(streamId: string | undefined, loading: boolean, enabled = true, initialStatus?: string) {
   const [broadcastPaused, setBroadcastPaused] = useState(initialStatus?.toUpperCase() === 'PAUSED');
   const [broadcastEnded, setBroadcastEnded] = useState(false);
+  const [refreshingPlayback, setRefreshingPlayback] = useState(false);
   const [waitingTooLong, setWaitingTooLong] = useState(false);
   useEffect(() => setBroadcastPaused(initialStatus?.toUpperCase() === 'PAUSED'), [streamId, initialStatus]);
   useEffect(() => setBroadcastEnded(false), [streamId]);
   useEffect(() => {
+    setRefreshingPlayback(false);
     if (!streamId || !enabled) return;
     let cancelled = false;
     let subscription: { leave: () => void } | undefined;
     const ended = () => { setBroadcastPaused(false); setBroadcastEnded(true); };
     void import('@/lib/api/dehub/stream-presence').then(({ watchStreamPlayback }) => {
-      if (!cancelled) subscription = watchStreamPlayback(streamId, setBroadcastPaused, ended);
+      if (!cancelled) subscription = watchStreamPlayback(streamId, setBroadcastPaused, ended, setRefreshingPlayback);
     }).catch(() => undefined);
     return () => { cancelled = true; subscription?.leave(); };
   }, [streamId, enabled]);
@@ -43,5 +45,5 @@ export function useLivePlaybackFeedback(streamId: string | undefined, loading: b
     const timer = setTimeout(() => setWaitingTooLong(true), 12_000);
     return () => clearTimeout(timer);
   }, [enabled, loading, broadcastPaused, broadcastEnded, streamId]);
-  return { broadcastPaused, broadcastEnded, waitingTooLong };
+  return { broadcastPaused, broadcastEnded, waitingTooLong, refreshingPlayback };
 }

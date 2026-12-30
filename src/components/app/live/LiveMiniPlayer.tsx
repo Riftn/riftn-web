@@ -120,6 +120,7 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
   const streamId = mini.streamId;
   const broadcastPaused = useRef(false);
   const [waitingForHost, setWaitingForHost] = useState(false);
+  const [refreshingPlayback, setRefreshingPlayback] = useState(false);
 
   // Signing out or switching account closes it: the seat belongs to whoever
   // minimised it.
@@ -211,7 +212,7 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
 
   // Playback: the page's WebRTC session when it handed one over, else HLS.
   useEffect(() => {
-    if (waitingForHost) return;
+    if (waitingForHost || refreshingPlayback) return;
     const video = videoRef.current;
     if (!video) return;
     setLiveMiniVideo(video);
@@ -371,7 +372,7 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
     };
     // One stream per session (keyed on streamId).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [waitingForHost]);
+  }, [waitingForHost, refreshingPlayback]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -425,6 +426,7 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
 
   // Ended on air: the room says so before the playlist does.
   useEffect(() => {
+    setRefreshingPlayback(false);
     let watch: { leave: () => void } | null = null;
     let cancelled = false;
     void import('@/lib/api/dehub/stream-presence').then(({ watchStreamPlayback }) => {
@@ -436,6 +438,9 @@ function LiveMiniSession({ mini }: { mini: LiveMini }) {
       }, () => {
         toast(t('liveMini.ended', 'This live has ended'));
         closeLiveMini();
+      }, active => {
+        if (active && getLiveMini()?.streamId === streamId) dropLiveMiniSession();
+        setRefreshingPlayback(active);
       });
     });
     return () => { cancelled = true; watch?.leave(); };
