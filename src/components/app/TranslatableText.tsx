@@ -776,8 +776,12 @@ function looksLikeTranslationGarbage(translated: string): boolean {
 // ============================================================================
 
 const AUTO_TRANSLATE_CONCURRENCY = 3;
+/** A chat is read as it arrives, so its lines may use two more. */
+const CHAT_TRANSLATE_CONCURRENCY = 5;
+/** Waits before a line that failed is asked for again; after these it stays as written. */
+const AUTO_RETRY_WAITS = [4000, 20000, 60000];
 
-type QueuedJob = { run: () => Promise<unknown>; cancelled: boolean };
+type QueuedJob = { run: () => Promise<unknown>; cancelled: boolean; chat: boolean };
 
 const autoQueue: QueuedJob[] = [];
 let inFlightAuto = 0;
@@ -791,23 +795,25 @@ if (!pageLoaded) {
   }, { once: true });
 }
 
-function whenIdle(cb: () => void): void {
+const autoRoom = () => inFlightAuto < (autoQueue[0]?.chat ? CHAT_TRANSLATE_CONCURRENCY : AUTO_TRANSLATE_CONCURRENCY);
+
+function whenIdle(cb: () => void, timeout: number): void {
   const ric = (window as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void })
     .requestIdleCallback;
   // The timeout matters: on a page that never goes idle, translations should
   // still land rather than wait forever.
-  if (typeof ric === 'function') ric(cb, { timeout: 2000 });
+  if (typeof ric === 'function') ric(cb, { timeout });
   else setTimeout(cb, 200);
 }
 
 function drainAutoQueue(): void {
   if (!pageLoaded || drainScheduled) return;
-  if (inFlightAuto >= AUTO_TRANSLATE_CONCURRENCY || autoQueue.length === 0) return;
+  if (autoQueue.length === 0 || !autoRoom()) return;
 
   drainScheduled = true;
   whenIdle(() => {
     drainScheduled = false;
-    while (inFlightAuto < AUTO_TRANSLATE_CONCURRENCY) {
+    while (autoRoom()) {
       const job = autoQueue.shift();
       if (!job) break;
       // Cards scroll out of an infinite feed faster than a queue drains; a job
@@ -822,13 +828,17 @@ function drainAutoQueue(): void {
         });
     }
     if (autoQueue.length > 0) drainAutoQueue();
-  });
+  }, autoQueue[0].chat ? 300 : 2000);
 }
 
-/** Queue an auto-translation. Returns a cancel function for unmount. */
-function queueAutoTranslate(run: () => Promise<unknown>): () => void {
-  const job: QueuedJob = { run, cancelled: false };
-  autoQueue.push(job);
+/**
+ * Queue an auto-translation. Returns a cancel function for unmount. Chat lines
+ * go first, the newest before the older ones: that is the line being read.
+ */
+function queueAutoTranslate(run: () => Promise<unknown>, chat = false): () => void {
+  const job: QueuedJob = { run, cancelled: false, chat };
+  if (chat) autoQueue.unshift(job);
+  else autoQueue.push(job);
   drainAutoQueue();
   return () => { job.cancelled = true; };
 }
@@ -1204,14 +1214,15 @@ export function useTranslation(
   const isTooShort = !hasTranslatableText(text);
 
   const isChat = auto === 'chat';
-  const runTranslate = useCallback(async (silent: boolean) => {
+  const cacheKey = `${text}-${userLang}${articleKey}${isChat ? (publicContent ? '-chat-public' : '-chat-private') : ''}`;
+  /** Resolves to false when the request failed and may be tried again. */
+  const runTranslate = useCallback(async (silent: boolean): Promise<void | false> => {
     if ((article && silent) || !hasTranslatableText(text) || inFlightRef.current) return;
     shownByAutoRef.current = silent;
 
     const generation = generationRef.current;
     const current = () => generation === generationRef.current;
     const targetLang = userLang;
-    const cacheKey = `${text}-${targetLang}${articleKey}${isChat ? (publicContent ? '-chat-public' : '-chat-private') : ''}`;
     const languageCode = (lang: string) => {
       const code = lang.toLowerCase().replace(/_/g, '-');
       return /^zh-(hant|tw|hk|mo)(-|$)/.test(code) ? 'zh-tw' : code.split('-')[0];
@@ -1292,7 +1303,7 @@ export function useTranslation(
 
       if (!data.translatedText) {
         // Nobody asked for this one: the post simply stays as written.
-        if (silent || !current()) return;
+        if (silent || !current()) return false;
         setError(_copy("copy.81cb3cf414b1", { defaultValue: "Translation unavailable" }));
         setTimeout(() => { if (current()) setError(null); }, 3000);
         return;
@@ -1347,7 +1358,7 @@ export function useTranslation(
       setIsTranslated(true);
     } catch (err) {
       console.error('[Translate] Translation failed:', err);
-      if (silent || !current()) return;
+      if (silent || !current()) return false;
       setError(_copy("copy.81cb3cf414b1", { defaultValue: "Translation unavailable" }));
       setTimeout(() => { if (current()) setError(null); }, 3000);
     } finally {
@@ -1356,7 +1367,7 @@ export function useTranslation(
         setIsLoading(false);
       }
     }
-  }, [text, userLang, publicContent, isChat, speaker, article, articleKey, preview, _copy]);
+  }, [text, userLang, publicContent, isChat, speaker, article, articleKey, cacheKey, preview, _copy]);
 
   const handleTranslate = useCallback(() => {
     resetAutoOriginalStreak();
@@ -1395,6 +1406,10 @@ export function useTranslation(
   //
   // Private messages require a deliberate tap before sending text to a provider.
   const [nearScreen, setNearScreen] = useState(false);
+  const [retry, setRetry] = useState(0);
+  const failsRef = useRef({ key: '', count: 0 });
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(retryTimerRef.current), [text, userLang]);
   const translateRef = useRef(runTranslate);
   useEffect(() => { translateRef.current = runTranslate; }, [runTranslate]);
 
@@ -1454,7 +1469,7 @@ export function useTranslation(
     // Already known — the cache survives a reload, so this is the common case on
     // a refresh. No request to schedule, and waiting for idle would only show
     // the reader a paragraph they cannot read before swapping it out.
-    if (translationCache.has(key)) {
+    if (translationCache.has(cacheKey)) {
       autoDoneRef.current = key;
       void translateRef.current(true);
       return;
@@ -1470,11 +1485,24 @@ export function useTranslation(
       // Each device gets a set number of unasked-for translations an hour
       // (lib/auto-translate-budget). Past it, the text stays as written and the
       // Translate control still works.
-      if (!takeAutoTranslateSlot()) return Promise.resolve();
+      if (failsRef.current.key !== key) failsRef.current = { key, count: 0 };
+      if (!failsRef.current.count && !takeAutoTranslateSlot(Date.now(), isChat)) return Promise.resolve();
       autoDoneRef.current = key;
-      return translateRef.current(true);
-    });
-  }, [text, userLang, isTooShort, auto, autoEnabled, nearScreen, nearRef, readLanguages, guessedLang, speakerLang, article, keepOriginal]);
+      return translateRef.current(true).then((done) => {
+        // One failed request used to leave the line as written for good.
+        if (done !== false || autoDoneRef.current !== key || failsRef.current.key !== key) return;
+        const wait = AUTO_RETRY_WAITS[failsRef.current.count];
+        if (!wait) return;
+        failsRef.current.count += 1;
+        clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = setTimeout(() => {
+          if (autoDoneRef.current !== key) return;
+          autoDoneRef.current = null;
+          setRetry((n) => n + 1);
+        }, wait);
+      });
+    }, isChat);
+  }, [text, userLang, isTooShort, auto, isChat, cacheKey, retry, autoEnabled, nearScreen, nearRef, readLanguages, guessedLang, speakerLang, article, keepOriginal]);
 
   // "Don't translate <language>" (or the settings list) took this line's
   // language: every line on screen in it goes back to the original at once.

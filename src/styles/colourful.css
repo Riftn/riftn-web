@@ -610,3 +610,31 @@ html[data-colourful] [data-group-row][data-favourite] {
 html[data-colourful] [data-community-card] [data-community-art] {
   box-shadow: 0 0 0 1px #c79aff52, 0 3px 9px #09052166;
 }
+
+/* Colourful is built on System, whose sections run edge to edge with no box and
+   no side padding. Here every section is a box, so its words need room inside
+   it, and it keeps the corners of the other panels. */
+@media (min-width: 1024px) {
+  html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-kit-body] [data-kit-section] {
+    margin-inline: 0 !important;
+    padding: 16px !important;
+    border-radius: 16px !important;
+  }
+  /* Not in a wrapper, a section still runs past the page's title box. */
+  html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-kit-body], [data-kit-body] [data-feed-swallow-content]) > [data-kit-section] { margin-inline: 12px !important; }
+}
+
+/* One text box everywhere: the same indigo glass and violet line for a comment,
+   a message and a search. */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-comment-composer-pin]::before { background: rgb(24 18 58 / 0.94); }
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-comment-field] {
+  border-color: var(--cf-line-strong) !important;
+  background: rgb(30 24 74 / 0.7) !important;
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-comment-composer-pin] [data-comment-field] { background: rgb(35 28 84 / 0.96) !important; }
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-sidebar-chat-composer] textarea {
+  padding: 8px 12px !important;
+  border: 1px solid var(--cf-line-strong) !important;
+  border-radius: 12px !important;
+  background: rgb(30 24 74 / 0.7) !important;
+}

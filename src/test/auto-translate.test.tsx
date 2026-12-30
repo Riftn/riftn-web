@@ -339,6 +339,28 @@ describe('auto-translate', () => {
     expect(invoke).toHaveBeenCalledTimes(2);
   });
 
+  it('asks again when a chat line fails once', async () => {
+    const LINE = 'всем доброе утро';
+    invoke.mockResolvedValueOnce({ data: null, error: new Error('down') });
+    const { useTranslation } = await import('@/components/app/TranslatableText');
+    const { result } = renderHook(() => useTranslation(LINE, 'chat', undefined, true, '0xretry'));
+    await waitFor(() => expect(result.current.isTranslated).toBe(true), { timeout: 8000 });
+    expect(invoke).toHaveBeenCalledTimes(2);
+  }, 12000);
+
+  it('shows a chat line it already knows without waiting or using a turn', async () => {
+    const LINE = 'спокойной ночи всем';
+    const { useTranslation } = await import('@/components/app/TranslatableText');
+    const first = renderHook(() => useTranslation(LINE, 'chat', undefined, true, '0xknown'));
+    await waitFor(() => expect(first.result.current.isTranslated).toBe(true));
+    first.unmount();
+    const { CHAT_TRANSLATE_HOURLY_BUDGET, takeAutoTranslateSlot } = await import('@/lib/auto-translate-budget');
+    for (let i = 0; i < CHAT_TRANSLATE_HOURLY_BUDGET; i++) takeAutoTranslateSlot(Date.now(), true);
+    const again = renderHook(() => useTranslation(LINE, 'chat', undefined, true, '0xknown'));
+    await waitFor(() => expect(again.result.current.isTranslated).toBe(true), { timeout: 150 });
+    expect(invoke).toHaveBeenCalledTimes(1);
+  });
+
   it("does not follow a sender's language into a line plainly in the reader's own", async () => {
     localStorage.setItem('user-preferred-language', 'en');
     const { followsSpeakerLanguage } = await import('@/components/app/TranslatableText');
