@@ -266,8 +266,8 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                           {isMine ? (
                             <Button
                               size="sm"
-                              variant="ghost"
-                              className="text-red-400 hover:text-red-300 text-xs mt-1 h-7 px-2"
+                              variant="secondary"
+                              className="text-xs mt-1 h-7 px-3"
                               onClick={() => handleCancelListing(listing)}
                               disabled={cancelListing.isPending}
                             >
@@ -375,8 +375,8 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                           {isBuyer ? (
                             <Button
                               size="sm"
-                              variant="ghost"
-                              className="text-red-400 hover:text-red-300 text-xs mt-1 h-7 px-2"
+                              variant="secondary"
+                              className="text-xs mt-1 h-7 px-3"
                               onClick={() => handleCancelOffer(offer)}
                               disabled={cancelOffer.isPending}
                             >
@@ -398,8 +398,8 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                               </Button>
                               <Button
                                 size="sm"
-                                variant="ghost"
-                                className="text-red-400 hover:text-red-300 text-xs h-7 px-2"
+                                variant="secondary"
+                                className="text-xs h-7 px-3"
                                 onClick={() =>
                                   reject.mutate({ offerId: offer.id, tokenId: offer.token_id })
                                 }
@@ -417,8 +417,8 @@ export function FractionMarketPanel({ tokenId, chainId = 8453, post, fromOffer, 
                               ) : null}
                               <Button
                                 size="sm"
-                                variant="ghost"
-                                className="text-red-400 hover:text-red-300 text-xs h-7 px-2"
+                                variant="secondary"
+                                className="text-xs h-7 px-3"
                                 onClick={() => reject.mutate({ offerId: offer.id, tokenId: offer.token_id })}
                                 disabled={reject.isPending}
                                 data-decline-offer

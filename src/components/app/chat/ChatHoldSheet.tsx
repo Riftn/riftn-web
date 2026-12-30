@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import Plus from '@/components/ui/cut-icons/add';
 import { EmojiPanel } from '@/components/app/emoji/EmojiPanel';
+import { pushRecent, recentFirst } from '@/lib/emoji';
 import { ChevronRight, MoreHorizontal, X } from 'lucide-react';
 import { InlineEmoji } from '@/components/app/emoji/EmojiText';
 import { cn } from '@/lib/utils';
@@ -79,6 +80,7 @@ export function ChatHoldSheet({ open, onOpenChange, preview, quickReactions, min
   const [expanded, setExpanded] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const pressedOff = useRef(false);
+  const wasOpen = useRef(false);
 
   useEffect(() => {
     if (!open) { setMoreOpen(false); setExpanded(false); }
@@ -101,7 +103,15 @@ export function ChatHoldSheet({ open, onOpenChange, preview, quickReactions, min
   const others = actions.filter((a) => a !== reply);
   const mainActions = others.filter((a) => !a.secondary);
   const sideActions = others.filter((a) => a.secondary);
+  // Their recent ones first, read on every open. A fixed set (comments) stays as it is.
+  const [recentQuick, setRecentQuick] = useState<string[]>([]);
+  if (open !== wasOpen.current) {
+    wasOpen.current = open;
+    if (open && allowMore && quickReactions) setRecentQuick(recentFirst(quickReactions));
+  }
+  const quick = !quickReactions ? null : allowMore && recentQuick.length ? recentQuick : quickReactions;
   const pick = (emoji: string) => {
+    if (allowMore && !/^:.*:$/.test(emoji)) pushRecent(emoji);
     onReact?.(emoji);
     close();
   };
@@ -152,30 +162,32 @@ export function ChatHoldSheet({ open, onOpenChange, preview, quickReactions, min
               </div>
               <button type="button" className="grid h-11 w-11 place-items-center" aria-label={t('common.close', 'Close')} onClick={close}><X size={19} /></button>
             </div>
-            {quickReactions && onReact && (
+            {quick && onReact && (
               moreOpen ? (
                 <div className="-mx-1.5 mb-1 overflow-hidden rounded-2xl">
                   <EmojiPanel selected={[...mine]} onSelect={(emoji) => pick(emoji)} />
                 </div>
               ) : (
                 <div className="flex items-center justify-between gap-1 border-b pb-3.5" data-chat-hold-divider>
-                  {quickReactions.map((emoji) => (
+                  <div className={allowMore ? 'flex min-w-0 flex-1 items-center gap-2 overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden' : 'contents'}>
+                  {quick.map((emoji) => (
                     <button
                       key={emoji}
                       type="button"
                       onClick={() => pick(emoji)}
                       aria-pressed={mine.includes(emoji)}
-                      className="grid h-11 w-11 place-items-center rounded-full text-[24px] leading-none transition-transform active:scale-90"
+                      className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[24px] leading-none transition-transform active:scale-90"
                       data-chat-hold-chip={mine.includes(emoji) ? 'on' : ''}
                     >
                       {emoji}
                     </button>
                   ))}
+                  </div>
                   {allowMore && <button
                     type="button"
                     onClick={() => setMoreOpen(true)}
                     aria-label={t('emojiPicker.moreReactions')}
-                    className="grid h-11 w-11 place-items-center rounded-full transition-transform active:scale-90"
+                    className="ml-1 grid h-11 w-11 shrink-0 place-items-center rounded-full transition-transform active:scale-90"
                     data-chat-hold-chip
                   >
                     <Plus className="h-5 w-5" />

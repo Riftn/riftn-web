@@ -18,7 +18,8 @@ import { Eye, EyeOff } from 'lucide-react';
 import MoreVertical from '@/components/ui/cut-icons/morevertical';
 import { ChipRow, MarketChip } from '@/components/app/market/MarketChips';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import Diamond from '@/components/ui/cut-icons/diamond';
+import PieChart from '@/components/ui/cut-icons/fractions';
 import { KitButton, PageEmpty, PageRowsLoading, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { PageTilesLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { NftCard } from '@/components/app/nft-market/NftCard';
@@ -81,7 +82,7 @@ function KindTab({ kind, label, total, active, onClick }: { kind: Kind; label: s
           style={{ background: 'color-mix(in srgb, currentColor 11%, transparent)', boxShadow: 'inset 0 0 0 1px color-mix(in srgb, currentColor 45%, transparent)' }}
         />
       ) : null}
-      <ThemedIcon icon={kind} alt="" className="h-6 w-6 shrink-0 object-contain" />
+      {kind === 'nfts' ? <Diamond className="size-[18px] shrink-0" /> : <PieChart className="size-[18px] shrink-0" />}
       <span className="truncate">{label}</span>
       {total ? <span className="text-[12px] font-medium tabular-nums text-zinc-400">{total}</span> : null}
     </button>
