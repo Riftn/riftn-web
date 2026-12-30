@@ -1618,7 +1618,7 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                         {groupGiftId(msg) ? (
                           <GroupGiftCard id={groupGiftId(msg)!} communityId={communityId} walletAddress={walletAddress} canTake={isAuthenticated && isMember} />
                         ) : msg.message_type === 'gif' && (msg.image_url || msg.content) ? (
-                          <img src={outsideImage(msg.image_url || msg.content)} alt="GIF" className="max-w-full w-auto max-h-32 rounded mt-0.5" loading="lazy" />
+                          <img src={outsideImage(msg.image_url || msg.content)} alt="GIF" className="max-w-full w-auto max-h-48 rounded mt-0.5" loading="lazy" />
                         ) : msg.message_type === 'image' && msg.image_url ? (
                           <div className="mt-1" data-community-chat-image>
                             <a href={msg.image_url} target="_blank" rel="noopener noreferrer" className="block w-fit max-w-full">

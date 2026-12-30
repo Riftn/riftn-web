@@ -823,7 +823,7 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
                           {msg.content?.trim() && <SidebarMessageBody content={msg.content} />}
                         </>
                       ) : msg.message_type === 'gif' && (msg.image_url || msg.content) ? (
-                        <img src={outsideImage(msg.image_url || msg.content)} alt="GIF" className="max-w-full max-h-20 rounded mt-0.5" />
+                        <img src={outsideImage(msg.image_url || msg.content)} alt="GIF" className="max-w-full max-h-44 rounded mt-0.5" />
                       ) : (msg.message_type === 'audio' || msg.message_type === 'voice') && (msg.audio_url || msg.image_url) ? (
                         <div className="mt-1">
                           <VoiceWaveformPlayer src={msg.audio_url || msg.image_url || ''} />
