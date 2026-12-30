@@ -23,3 +23,8 @@ it('copies the words of a gift, not its mark', () => {
 it('draws a gift as its card', () => {
   expect(src).toContain('<GroupGiftCard compact id={groupGiftId(msg)!} communityId="global"');
 });
+
+it('can send a gift, like the full chat', () => {
+  expect(src).toContain('data-group-gift-open');
+  expect(src).toContain('send(line, GROUP_GIFT_MESSAGE_TYPE)');
+});
