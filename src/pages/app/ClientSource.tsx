@@ -43,7 +43,7 @@ export function ClientSource({ close }: { close: () => void }) {
           onClick={() => tree.select(name)}
           className="border-b-2 border-transparent px-3 py-3 text-sm text-zinc-400 aria-pressed:border-white aria-pressed:text-white">{name}</button>)}
       </div>
-      {client === 'Xbox' && <p className="mb-4 text-sm text-zinc-400">{t('buildActivity.docsOnly')}</p>}
+      {tree.docsOnly && <p className="mb-4 text-sm text-zinc-400">{t('buildActivity.docsOnly')}</p>}
       <div className="mb-3 flex items-center gap-3 break-all font-mono text-sm">
         {path.length > 0 && <button type="button" aria-label={t('buildActivity.parentFolder')} onClick={tree.up}><CornerLeftUp className="h-4 w-4" aria-hidden /></button>}
         {[client, ...path.map(item => item.name)].join(' / ')}
