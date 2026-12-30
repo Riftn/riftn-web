@@ -1,0 +1,300 @@
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router-dom';
+import { useReducedMotion } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
+import Add from '@/components/ui/cut-icons/add';
+import Back from '@/components/ui/cut-icons/back';
+import More from '@/components/ui/cut-icons/more';
+import ExitFullscreen from '@/components/ui/cut-icons/exit-fullscreen';
+import Fullscreen from '@/components/ui/cut-icons/fullscreen';
+import Home from '@/components/ui/cut-icons/home';
+import Pause from '@/components/ui/cut-icons/pause';
+import Play from '@/components/ui/cut-icons/play';
+import Search from '@/components/ui/cut-icons/search';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { useSquareNow } from '@/hooks/use-square-now';
+import { formatCount } from '@/lib/format-count';
+import { profilePath } from '@/lib/profile-path';
+import { FindOnStreet } from './ArcadeFinder';
+import { StreetLights } from './ArcadeNight';
+import { uncoverStreet } from './street-lights';
+import { StreetLook, StreetPad } from './StreetPad';
+import { SQUARE, type ArcadePlace } from './arcade-places';
+import { chooseMotion, HOME, soon, wantsMotion } from './arcade-view';
+import { carry } from './street/portal';
+import { openStreet, type Street, type Way } from './street/world';
+import './arcade-street.css';
+
+/** The words over the town hall: how many are in there, and who is speaking. */
+function SquareLine({ line }: { line: string }) {
+  const { t } = useTranslation();
+  const { now } = useSquareNow();
+  const hall = now?.halls[0];
+  return <>{now?.people ? [t('square.here', { defaultValue: '{{people}} here', people: formatCount(now.people) }), hall && `${hall.name}: ${hall.title}`].filter(Boolean).join(' · ') : line}</>;
+}
+
+interface ArcadeStreetProps {
+  places: ArcadePlace[];
+  /** 3D is not possible here after all. */
+  onFailed: () => void;
+  onList: () => void;
+  onBack?: () => void;
+  /** Through the big portal at the start of the street. */
+  onHome: () => void;
+  onReady?: (took: Record<string, number>) => void;
+  /** Set inside the app, which opens games and people on its own screens. */
+  open?: (what: 'game' | 'person', place: ArcadePlace, href: string) => void;
+  /** "Make a game" and its menu. */
+  children?: ReactNode;
+}
+
+export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome, onReady, open, children }: ArcadeStreetProps) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const calm = Boolean(useReducedMotion());
+  const [moves, setMoves] = useState(wantsMotion);
+  const still = calm && !moves;
+  const host = useRef<HTMLDivElement>(null), street = useRef<Street | null>(null);
+  const [ready, setReady] = useState(false);
+  const [finding, setFinding] = useState(false);
+  const [at, setAt] = useState<number | null>(null);
+  const [focused, setFocused] = useState(false);
+  const [moved, setMoved] = useState(false);
+  const [narrow, setNarrow] = useState(() => window.innerWidth / window.innerHeight <= 0.85);
+  // A phone may take the graphics card away from a page in the background: the street is built again on the way back.
+  const [built, setBuilt] = useState(0);
+  const lostAt = useRef(-Infinity);
+  const ids = places.map((place) => place.id).join();
+  const nearby = useRef(-1);
+  // Every visit starts at the entrance. Only a street built again under your feet, on a turned phone, puts you back where you stood.
+  const stood = useRef('');
+  const latest = useRef({ places, onReady, onFailed });
+  latest.current = { places, onReady, onFailed };
+
+  const go = (place: ArcadePlace, href = place.href) => {
+    if (place.soon) return;
+    if (place.external) window.open(href, '_blank', 'noopener,noreferrer');
+    else if (open) open('game', place, href);
+    else navigate(href, { state: { from: 'arcade' } });
+  };
+  const visit = (place: ArcadePlace) => {
+    const { username, profileUrl } = place.maker;
+    if (open) open('person', place, username ? profilePath(username) : profileUrl ?? '');
+    else if (username) navigate(profilePath(username));
+    else if (profileUrl) window.open(profileUrl, '_blank', 'noopener,noreferrer');
+  };
+  // The app opens the game on its own screen, over this one.
+  const arrive = (picture: HTMLCanvasElement, home: boolean) => { if (!open) carry(picture, home); };
+  const act = useRef({ go, visit, arrive, onHome });
+  act.current = { go, visit, arrive, onHome };
+
+  useEffect(() => {
+    const turned = () => setNarrow(window.innerWidth / window.innerHeight <= 0.85);
+    window.addEventListener('resize', turned);
+    return () => window.removeEventListener('resize', turned);
+  }, []);
+
+  // The street is built once for the games that are on it, and again only when those change or the phone is turned.
+  useEffect(() => {
+    let gone = false;
+    setReady(false);
+    const now = () => latest.current.places, began = performance.now();
+    // Signs are painted, so their letters have to be here first.
+    void soon(Promise.all(['600 40px Manrope', '700 40px Manrope', '400 40px Manrope'].map((face) => document.fonts?.load(face))), 1500).then(() => {
+      if (gone || !host.current) return;
+      const lettered = performance.now();
+      let built = 0;
+      try {
+        street.current = openStreet(host.current, now(), now().findIndex((place) => place.id === stood.current), still, {
+          at: (index, settled) => {
+            setAt(index);
+            setFocused(settled);
+            if (index !== null) stood.current = settled ? now()[index]?.id ?? '' : '';
+          },
+          moved: () => setMoved(true),
+          enter: (index, picture) => { if (picture) act.current.arrive(picture, index === HOME); if (index === HOME) act.current.onHome(); else act.current.go(now()[index]); },
+          maker: (index) => act.current.visit(now()[index]),
+          ready: (took) => { setReady(true); latest.current.onReady?.({ fonts_ms: Math.round(lettered - began), build_ms: Math.round(built - lettered), ...took }); },
+          failed: () => {
+            const now = performance.now(), again = now - lostAt.current > 10_000;
+            lostAt.current = now;
+            if (!again) { latest.current.onFailed(); return; }
+            const rebuild = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', rebuild); if (!gone) setBuilt((times) => times + 1); };
+            document.addEventListener('visibilitychange', rebuild);
+            rebuild();
+          },
+        });
+        built = performance.now();
+      } catch { latest.current.onFailed(); }
+    });
+    return () => { gone = true; street.current?.close(); street.current = null; };
+  }, [built, ids, narrow, still]);
+  useEffect(() => { street.current?.repaint(places); }, [places]);
+  // Back again: from a page that had not opened yet, or from the app's own game screen.
+  useEffect(() => {
+    const outside = () => street.current?.outside();
+    window.addEventListener('arcade:outside', outside);
+    window.addEventListener('popstate', outside);
+    return () => { window.removeEventListener('arcade:outside', outside); window.removeEventListener('popstate', outside); };
+  }, []);
+
+  // W A S D by where the keys are, so other keyboards walk with the same fingers.
+  useEffect(() => {
+    const ways: Record<string, Way> = {
+      KeyW: 'on', ArrowUp: 'on', KeyS: 'back', ArrowDown: 'back', KeyA: 'left', KeyD: 'right',
+      ArrowLeft: 'turnLeft', ArrowRight: 'turnRight', ShiftLeft: 'run', ShiftRight: 'run',
+    };
+    const busy = (event: KeyboardEvent) => event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || Boolean(document.querySelector('[role="dialog"], [role="menu"]'))
+      || Boolean((event.target as HTMLElement | null)?.closest?.('input, textarea, select, [contenteditable="true"]'));
+    const down = (event: KeyboardEvent) => {
+      if (busy(event)) return;
+      const walk = ways[event.code], jump: Record<string, () => void> = {
+        PageDown: () => street.current?.step(1), PageUp: () => street.current?.step(-1),
+        Home: () => street.current?.walkTo(-1), End: () => street.current?.walkTo(latest.current.places.length - 1),
+        Escape: () => street.current?.free(),
+      };
+      if (walk) street.current?.hold(walk, true);
+      else if (event.code === 'KeyE' && !event.repeat && nearby.current !== -1) street.current?.enter(nearby.current);
+      else if (jump[event.key]) jump[event.key]();
+      else return;
+      if (walk !== 'run' && event.key !== 'Escape') event.preventDefault();
+    };
+    const up = (event: KeyboardEvent) => { if (ways[event.code]) street.current?.hold(ways[event.code], false); };
+    const drop = () => (Object.values(ways)).forEach((way) => street.current?.hold(way, false));
+    window.addEventListener('keydown', down);
+    window.addEventListener('keyup', up);
+    window.addEventListener('blur', drop);
+    return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', drop); };
+  }, []);
+
+  const [full, setFull] = useState(() => Boolean(document.fullscreenElement));
+  useEffect(() => {
+    const changed = () => setFull(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', changed);
+    return () => document.removeEventListener('fullscreenchange', changed);
+  }, []);
+
+  // Paint the first real frame in shadow before the cover fades. Until then,
+  // keep input live so a visitor can walk straight through the sequence.
+  const [revealed, setRevealed] = useState(false);
+  useEffect(() => {
+    if (revealed) return;
+    const enter = () => setRevealed(true);
+    const events = ['pointerdown', 'keydown', 'wheel'];
+    events.forEach((name) => window.addEventListener(name, enter, true));
+    return () => events.forEach((name) => window.removeEventListener(name, enter, true));
+  }, [revealed]);
+  useLayoutEffect(() => {
+    const world = host.current;
+    if (!world || !ready || revealed) return;
+    const finish = () => setRevealed(true);
+    const duration = uncoverStreet(world, finish);
+    if (!duration) { finish(); return; }
+    // A missing frame or animation event must never trap the player.
+    const timer = setTimeout(finish, duration + 1800);
+    return () => {
+      clearTimeout(timer);
+      world.querySelector('[data-street-shadows]')?.remove();
+    };
+  }, [ready, revealed]);
+
+  // The portal behind you opens onto Home, so Home gets ready once the street has settled.
+  useEffect(() => {
+    if (!ready || open) return;
+    const warm = () => window.dispatchEvent(new Event('riftn:warm-home'));
+    let idle = 0;
+    const timer = setTimeout(() => { if ('requestIdleCallback' in window) idle = requestIdleCallback(warm, { timeout: 4000 }); else warm(); }, 1200);
+    return () => { clearTimeout(timer); if (idle) cancelIdleCallback(idle); };
+  }, [ready, open]);
+
+  // The words stay put while the next ones are on their way.
+  const [shown, setShown] = useState(-1);
+  useEffect(() => { if (at !== null) setShown(at); }, [at]);
+  nearby.current = at ?? -1;
+  const place: ArcadePlace | undefined = places[shown];
+  const actions = ready && focused && at === shown && (!!place || shown === HOME);
+  const more = useMemo(() => place ? ([
+    [place.manualHref, t('games.chestard.howTitle', { defaultValue: 'How to play' })],
+    // The app has an online chess screen of its own.
+    [open && place.id === 'kings-gambit' && '/arcade/kings-gambit/online', t('arcade.playOnline', 'Play online')],
+    [!open && place.onlineHref, t('copy.339071395687', { defaultValue: 'Wager' })],
+    [place.slowHref, t('games.chess.slowButton', { defaultValue: 'Days per move, vs a friend' })],
+    [place.slowHref && `${place.slowHref}?play=computer`, t('games.chess.pickButton', { defaultValue: 'Pick your move, vs computer' })],
+  ] as const).filter((entry): entry is readonly [string, string] => Boolean(entry[0])) : [], [open, place, t]);
+
+  return createPortal(
+    <section data-arcade-street data-keep-dark data-app={open ? '' : undefined} aria-label={t('arcade.title')}>
+      {(!ready || !revealed) && <StreetLights />}
+      <div ref={host} data-street-world data-ready={ready || undefined} data-revealed={revealed || undefined} aria-hidden="true" />
+      <div data-street-top>
+        {onBack && <button type="button" data-street-icon onClick={onBack} aria-label={t('common.back', 'Back')}><Back /></button>}
+        {!onBack && <button type="button" data-street-word data-home onClick={() => navigate('/app')} aria-label={t('nav.home')}><Home aria-hidden /><span>{t('nav.home')}</span></button>}
+        <h1 className="sr-only">{t('arcade.title')}</h1>
+        <button type="button" data-street-word data-search onClick={() => setFinding(true)} aria-label={t('arcade.find', 'Find a game')}><Search aria-hidden /><span>{t('arcade.find', 'Find a game')}</span></button>
+        {children}
+        {calm && (
+          <button type="button" data-street-icon onClick={() => { chooseMotion(!moves); setMoves(!moves); }} aria-label={moves ? t('arcade.motionOff', 'Stop animations') : t('arcade.motionOn', 'Play animations')} title={moves ? t('arcade.motionOff', 'Stop animations') : t('arcade.motionOn', 'Play animations')}>
+            {moves ? <Pause /> : <Play />}
+          </button>
+        )}
+        {!open && document.fullscreenEnabled && (
+          <button type="button" data-street-icon data-full onClick={() => void (full ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => undefined)} aria-label={full ? t('calls.roomExitFullScreen', 'Exit full screen') : t('calls.roomFullScreen', 'Full screen')}>
+            {full ? <ExitFullscreen /> : <Fullscreen />}
+          </button>
+        )}
+      </div>
+      <footer data-ready={ready && revealed || undefined} data-shown={ready && revealed && (actions || !moved) ? '' : undefined}>
+        <StreetPad hold={(way, down) => street.current?.hold(way, down)} />
+        {place ? (
+          <p aria-live="polite">
+            <span className="sr-only">{`${place.title}. ${place.by} ${place.maker.name}. ${place.price ? `${place.price}. ` : ''}`}</span>
+            {place.id === SQUARE.slug ? <SquareLine line={place.line} /> : place.line}
+          </p>
+        ) : !open && (
+          <p data-for="mouse">{shown === HOME
+            ? t('arcade.homePortal', 'Step through the portal to go back to Home.')
+            : t('arcade.walkMouse', 'Double-click the ground to move, or use WASD or the arrow keys. Drag to look around.')}</p>
+        )}
+        <StreetLook look={(x, y) => street.current?.look(x, y)} />
+        {actions && <div data-street-actions>
+          {place ? (
+            <button type="button" data-street-play disabled={place.soon} onClick={() => street.current ? street.current.enter(shown) : go(place)}>
+              {!place.soon && <Play aria-hidden />}<span>{place.action}</span>
+            </button>
+          ) : (
+            <button type="button" data-street-play onClick={() => street.current ? street.current.enter(HOME) : onHome()}><Home aria-hidden /><span>{t('nav.home')}</span></button>
+          )}
+          {more.length > 0 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild><button type="button" data-street-icon aria-label={t('arcade.moreWays', 'More ways to play')}><More /></button></DropdownMenuTrigger>
+              <DropdownMenuContent align="end" side="top">
+                {more.map(([href, words]) => <DropdownMenuItem key={href} onSelect={() => go(place!, href)}>{words}</DropdownMenuItem>)}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>}
+      </footer>
+      <FindOnStreet places={places} open={finding} onOpen={setFinding} onList={onList} onPick={(found) => street.current?.walkTo(places.indexOf(found))} />
+    </section>,
+    document.body,
+  );
+}
+
+/** "Make a game": a new prompt or a playable game somebody already has. */
+export function MakeGame({ onSubmit, onBuild }: { onSubmit: () => void; onBuild?: () => void }) {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const words = t('arcade.makeGame', 'Make a game');
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button type="button" data-street-word data-make aria-label={words}><Add aria-hidden /><span>{words}</span></button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={onBuild ?? (() => navigate('/build?compose=request'))}>{t('arcade.buildGame', 'Build game')}</DropdownMenuItem>
+        <DropdownMenuItem onSelect={onSubmit}>{t('copy.3bb8f2fe14a5', { defaultValue: 'Submit a game' })}</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
