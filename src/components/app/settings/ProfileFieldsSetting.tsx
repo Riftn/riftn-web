@@ -195,7 +195,8 @@ export function ProfileFieldsEditor({
   const remove = (key: number) => onChange((prev) => prev.filter((row) => row.key !== key));
 
   const showHint = rows.some((r) => r.preset !== 'cashapp' && !r.verifiedAt && fieldLink(normalizeFieldValue(r.preset, r.value)));
-  const snippet = `<a rel="me" href="https://riftn.com/${username}">Riftn</a>`;
+  // A <link> draws nothing on the page; the server takes an <a> as well.
+  const snippet = `<link rel="me" href="https://riftn.com/${username}">`;
 
   const addButton = rows.length < MAX_PROFILE_FIELDS ? (
     <PresetChooser

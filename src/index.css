@@ -4213,16 +4213,16 @@ html[data-system-tone="light"] [data-vaul-drawer] {
   border-color: var(--hairline) !important;
   color: var(--ink) !important;
 }
-html[data-theme="light"] [data-vaul-drawer] .text-white,
-html[data-theme="light"] [data-vaul-drawer] .text-zinc-100,
-html[data-theme="light"] [data-vaul-drawer] .text-zinc-200,
-html[data-theme="light"] [data-vaul-drawer] .text-zinc-300 {
+html[data-theme="light"] [data-vaul-drawer] .text-white:not(:where([data-vaul-drawer] [data-keep-dark], [data-vaul-drawer] [data-keep-dark] *)),
+html[data-theme="light"] [data-vaul-drawer] .text-zinc-100:not(:where([data-vaul-drawer] [data-keep-dark], [data-vaul-drawer] [data-keep-dark] *)),
+html[data-theme="light"] [data-vaul-drawer] .text-zinc-200:not(:where([data-vaul-drawer] [data-keep-dark], [data-vaul-drawer] [data-keep-dark] *)),
+html[data-theme="light"] [data-vaul-drawer] .text-zinc-300:not(:where([data-vaul-drawer] [data-keep-dark], [data-vaul-drawer] [data-keep-dark] *)) {
   color: var(--ink) !important;
 }
-html[data-system-tone="light"] [data-vaul-drawer] .text-white,
-html[data-system-tone="light"] [data-vaul-drawer] .text-zinc-100,
-html[data-system-tone="light"] [data-vaul-drawer] .text-zinc-200,
-html[data-system-tone="light"] [data-vaul-drawer] .text-zinc-300 {
+html[data-system-tone="light"] [data-vaul-drawer] .text-white:not(:where([data-vaul-drawer] [data-keep-dark], [data-vaul-drawer] [data-keep-dark] *)),
+html[data-system-tone="light"] [data-vaul-drawer] .text-zinc-100:not(:where([data-vaul-drawer] [data-keep-dark], [data-vaul-drawer] [data-keep-dark] *)),
+html[data-system-tone="light"] [data-vaul-drawer] .text-zinc-200:not(:where([data-vaul-drawer] [data-keep-dark], [data-vaul-drawer] [data-keep-dark] *)),
+html[data-system-tone="light"] [data-vaul-drawer] .text-zinc-300:not(:where([data-vaul-drawer] [data-keep-dark], [data-vaul-drawer] [data-keep-dark] *)) {
   color: var(--ink) !important;
 }
 
