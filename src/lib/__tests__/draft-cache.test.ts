@@ -65,6 +65,24 @@ describe('draft-cache', () => {
     __resetDraftCacheForTests();
   });
 
+  it('retries a flush without dropping messages from other threads after a read error', () => {
+    writeDraft('dm:a', 'older');
+    flushDrafts();
+    writeDraft('dm:b', 'newer');
+    const read = vi.spyOn(Storage.prototype, 'getItem').mockImplementationOnce(() => {
+      throw new Error('unavailable');
+    });
+    try {
+      flushDrafts();
+    } finally {
+      read.mockRestore();
+    }
+    flushDrafts();
+    __resetDraftCacheForTests();
+    expect(readDraft('dm:a')).toBe('older');
+    expect(readDraft('dm:b')).toBe('newer');
+  });
+
   it('reads back what it wrote, in the same tick', () => {
     writeDraft('dm:0xabc', 'half a sentence');
     expect(readDraft('dm:0xabc')).toBe('half a sentence');

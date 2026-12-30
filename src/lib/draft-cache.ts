@@ -80,12 +80,12 @@ export function subscribeDrafts(listener: () => void): () => void {
   return () => { listeners.delete(listener); };
 }
 
-function parse(raw: string | null): { entries: DraftStore; writtenAt: number } {
-  if (!raw) return { entries: {}, writtenAt: 0 };
+function parse(raw: string | null): { entries: DraftStore } {
+  if (!raw) return { entries: {} };
   try {
-    const parsed = JSON.parse(raw) as { v?: number; w?: number; d?: unknown };
+    const parsed = JSON.parse(raw) as { v?: number; d?: unknown };
     if (!parsed || parsed.v !== 1 || typeof parsed.d !== 'object' || parsed.d === null) {
-      return { entries: {}, writtenAt: 0 };
+      return { entries: {} };
     }
     const cutoff = Date.now() - MAX_AGE;
     const entries: DraftStore = {};
@@ -95,9 +95,9 @@ function parse(raw: string | null): { entries: DraftStore; writtenAt: number } {
       if (entry.u < cutoff) continue;
       entries[key] = { t: entry.t, u: entry.u };
     }
-    return { entries, writtenAt: typeof parsed.w === 'number' ? parsed.w : 0 };
+    return { entries };
   } catch {
-    return { entries: {}, writtenAt: 0 };
+    return { entries: {} };
   }
 }
 
@@ -139,35 +139,38 @@ function serialize(entries: DraftStore): string {
 function writeNow(): void {
   writeQueued = false;
   if (typeof window === 'undefined' || !store || !dirty.size) return;
+  let latest: DraftStore;
   try {
-    const latest = parse(localStorage.getItem(STORAGE_KEY)).entries;
-    for (const key of dirty) {
-      if (store[key]) latest[key] = store[key];
-      else delete latest[key];
-    }
-    store = trim(latest);
-    if (Object.keys(store).length === 0) {
-      localStorage.removeItem(STORAGE_KEY);
-      dirty.clear();
-      return;
-    }
-    localStorage.setItem(STORAGE_KEY, serialize(store));
-    dirty.clear();
+    latest = parse(localStorage.getItem(STORAGE_KEY)).entries;
   } catch {
-    // Quota exceeded — drop the oldest half and try once. Losing an old draft
-    // beats losing the one being typed right now.
-    try {
-      const snapshot = store;
-      const keys = Object.keys(snapshot).sort((a, b) => snapshot[b].u - snapshot[a].u);
-      const kept: DraftStore = {};
-      for (const key of keys.slice(0, Math.ceil(keys.length / 2))) kept[key] = snapshot[key];
-      store = kept;
-      localStorage.setItem(STORAGE_KEY, serialize(kept));
-      dirty.clear();
-    } catch {
-      // Storage unusable (private mode, disabled). The in-memory mirror still
-      // carries the draft for this page's lifetime — never throw at a keystroke.
+    // A failed read is not an empty store. Retry on the next flush.
+    return;
+  }
+  for (const key of dirty) {
+    if (store[key]) latest[key] = store[key];
+    else delete latest[key];
+  }
+  const next = trim(latest);
+  try {
+    if (Object.keys(next).length) localStorage.setItem(STORAGE_KEY, serialize(next));
+    else localStorage.removeItem(STORAGE_KEY);
+    store = next;
+    dirty.clear();
+  } catch (error) {
+    // Only quota pressure justifies eviction. Preserve every pending edit
+    // and leave the in-memory copy untouched if the smaller write fails too.
+    if (!(error instanceof Error) || error.name !== 'QuotaExceededError') return;
+    const keys = Object.keys(next).sort((a, b) => next[b].u - next[a].u);
+    if (!keys.length) return;
+    const kept: DraftStore = {};
+    for (const [i, key] of keys.entries()) {
+      if (i < Math.ceil(keys.length / 2) || dirty.has(key)) kept[key] = next[key];
     }
+    try {
+      localStorage.setItem(STORAGE_KEY, serialize(kept));
+      store = kept;
+      dirty.clear();
+    } catch { /* Retry pending changes on the next flush. */ }
   }
 }
 
@@ -189,7 +192,7 @@ function scheduleWrite(): void {
 
 /** Force any queued write out immediately. Called on tab-hide and on unmount. */
 export function flushDrafts(): void {
-  if (writeQueued) writeNow();
+  if (writeQueued || dirty.size) writeNow();
 }
 
 /** Read the saved draft for a scope. Returns '' when there is none. */
