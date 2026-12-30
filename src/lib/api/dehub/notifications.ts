@@ -217,6 +217,7 @@ interface RawNotification {
 
 interface NotificationsApiResponse {
   result: RawNotification[];
+  nextCursor?: string | null;
 }
 
 interface UnreadCountApiResponse {
@@ -297,13 +298,15 @@ export async function getNotifications(
   types?: string[],
   /** The notifications the reader's filters held back, instead of the main list. */
   filtered = false,
-): Promise<{ items: DeHubNotification[]; totalCount: number; hasMore: boolean }> {
+  cursor?: string,
+): Promise<{ items: DeHubNotification[]; totalCount: number; hasMore: boolean; nextCursor?: string | null }> {
   const params: Record<string, string | number> = {
     page,
     limit,
     unreadOnly: unreadOnly.toString(),
   };
 
+  if (cursor) params.cursor = cursor;
   if (category) {
     params.category = category;
   }
@@ -331,20 +334,19 @@ export async function getNotifications(
   if (response && typeof response === 'object' && 'result' in response) {
     const result = response.result;
     if (Array.isArray(result)) {
-      console.log('[Notifications] raw types from API:', result.map((n: any) => n?.type));
       const items = result
         .filter(item => item && item._id)
         .map(normalizeNotification);
       return {
         items,
         totalCount: items.length,
-        hasMore: items.length >= limit
+        hasMore: response.nextCursor === undefined ? result.length >= limit : Boolean(response.nextCursor),
+        ...(response.nextCursor !== undefined && { nextCursor: response.nextCursor }),
       };
     }
   }
 
   if (Array.isArray(response)) {
-    console.log('[Notifications] raw types from API:', response.map((n: any) => n?.type));
     const items = response
       .filter(item => item && item._id)
       .map(normalizeNotification);
