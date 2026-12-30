@@ -9,7 +9,7 @@
  * @module components/app/features/FeatureRequestComments
  */
 
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useTranslation as useI18n } from 'react-i18next';
 import { ThreadedComments, type ThreadedCommentsLabels } from '@/components/app/comments/ThreadedComments';
 import {
@@ -24,6 +24,10 @@ import {
   type FeatureRequestThread,
 } from '@/hooks/use-feature-request-comments';
 import { useAuth } from '@/contexts/AuthContext';
+import { useRequestCommentTips } from '@/hooks/use-request-comment-tips';
+import { TipModalLazy } from '@/components/app/modals/TipModalLazy';
+import { personName } from '@/lib/person-name';
+import { toast } from 'sonner';
 import { useBlockedPeople } from '@/hooks/use-blocked-people';
 import { isFeatureStatusEditor } from '@/hooks/use-feature-requests';
 import { ASSISTANT_MENTION, isAssistantAddress } from '@/lib/assistant';
@@ -73,7 +77,20 @@ export function FeatureRequestComments({
   isPrivate = false,
 }: FeatureRequestCommentsProps) {
   const { t } = useI18n();
-  const { walletAddress } = useAuth();
+  const { walletAddress, isAuthenticated, openLoginModal } = useAuth();
+  const { tips, addTip } = useRequestCommentTips(featureRequestId, isPrivate);
+  const [tipping, setTipping] = useState<FeatureRequestComment | null>(null);
+  const [tipOpen, setTipOpen] = useState(false);
+  const handleTip = (comment: FeatureRequestComment) => {
+    if (!isAuthenticated) { openLoginModal(); return; }
+    // Your own shows what came in; it has nobody to pay.
+    if (comment.wallet_address.toLowerCase() === walletAddress?.toLowerCase()) {
+      toast.info(t('tip.cannotTipSelf', "You can't tip yourself"));
+      return;
+    }
+    setTipping(comment);
+    setTipOpen(true);
+  };
 
   const { data: allThreads, isLoading, isLoadingError, isFetching, refetch } = useFeatureRequestComments(featureRequestId, isPrivate);
   // Nobody reads a comment across a block. The team still sees every one.
@@ -116,7 +133,10 @@ export function FeatureRequestComments({
   );
 
   return (
+    <>
     <ThreadedComments<FeatureRequestComment>
+      tips={tips}
+      onTip={handleTip}
       translateDraft
       dictate
       draftScope={`thread:featureRequestId:${featureRequestId}`}
@@ -154,5 +174,14 @@ export function FeatureRequestComments({
         reactToComment.mutate({ commentId: comment.id, reaction, current: comment.myReaction, featureRequestId })
       }
     />
+    <TipModalLazy
+      open={tipOpen}
+      onOpenChange={setTipOpen}
+      requestCommentId={tipping?.id}
+      creatorAddress={tipping?.wallet_address}
+      creatorName={tipping ? personName({ username: tipping.username }) : undefined}
+      onTipped={(amount) => { if (tipping) addTip(tipping.id, amount); }}
+    />
+    </>
   );
 }

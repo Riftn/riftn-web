@@ -52,8 +52,11 @@ export default function EncoderLiveHost() {
     if (!live || busy) return;
     setBusy(true);
     try {
-      const { result } = await getStreamKey(live.streamId);
-      setHandoff({ ...live, streamKey: result.streamKey, ingestUrl: result.ingestUrl, playbackUrl: '', encoder: { isPrivate: !!live.isPrivate } });
+      const [{ result }, started] = await Promise.all([
+        getStreamKey(live.streamId),
+        getLiveStream(live.streamId).then(({ result }) => Date.parse(String((result as unknown as { startedAt?: string }).startedAt)) || undefined, () => undefined),
+      ]);
+      setHandoff({ ...live, streamKey: result.streamKey, ingestUrl: result.ingestUrl, playbackUrl: '', encoder: { isPrivate: !!live.isPrivate, startedAt: started } });
     } catch {
       toast.error(t('goLive.connectionFailed'));
     } finally {

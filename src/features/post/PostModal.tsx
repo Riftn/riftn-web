@@ -522,7 +522,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   clearTypeRef.current = clearType;
 
   const homeWarning = !state.liveMode && state.visibility === 'public'
-    ? <HomePostsWarning quota={computed.postQuota} className="px-4" /> : null;
+    ? <HomePostsWarning quota={computed.postQuota} text={!computed.hasImage && !computed.hasVideo && !computed.hasAudio} className="px-4" /> : null;
   const accessToggles = (
       <PostAccessToggles
         // While typing, the options shrink so the post itself (title and

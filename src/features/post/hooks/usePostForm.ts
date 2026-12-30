@@ -3039,6 +3039,7 @@ export function usePostForm(
           streamId: String(provisioned._id),
           playbackId: provisioned.playbackId,
           provider: provisioned.provider,
+          whole: effectiveShouldMint,
         });
         return;
       }

@@ -2215,6 +2215,7 @@ export function GoLiveBroadcaster({
         camera: videoOn && captureMode === 'camera',
         mic: micOn && hasMic,
         startedAt: Date.now() - elapsed * 1000,
+        whole: keepsWhole,
       }
     : null;
   useEffect(() => {
