@@ -100,17 +100,17 @@ function getStore(): DraftStore {
     const raw = localStorage.getItem(STORAGE_KEY) ?? null;
     readable = true;
     if (mirror && raw === previousRaw) return mirror;
-    previousRaw = raw;
-    if (raw) {
+    if (raw !== null) {
       const parsed = JSON.parse(raw) as unknown;
-      if (parsed && typeof parsed === 'object') {
-        Object.entries(parsed as Record<string, unknown>).forEach(([key, value]) => {
-          if (isDraft(value)) store[key] = value;
-        });
-      }
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Invalid draft store');
+      Object.entries(parsed).forEach(([key, value]) => {
+        if (isDraft(value)) store[key] = value;
+      });
     } else {
       store = migrateLegacy();
     }
+    // Only a validated snapshot can be reused on the next keystroke.
+    previousRaw = raw;
   } catch {
     readable = false;
     return mirror ?? (mirror = {});
