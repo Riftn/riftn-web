@@ -6,6 +6,7 @@ import { KitButton, PageSection } from '@/components/app/page-kit/PageKit';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { PersonName } from '@/components/app/person/PersonName';
 import { LoadFailed } from '@/components/app/LoadFailed';
+import { SendFractionsDrawer } from '@/components/app/fractions/SendFractionsDrawer';
 import { useAuth } from '@/contexts/AuthContext';
 import { fetchMarketConfig, fetchNft, isBuyable, offerCurrency, type MarketOrder } from '@/lib/market/market';
 import { priceNow } from '@/lib/market/seaport';
@@ -25,6 +26,7 @@ export function PostNftOffers({ tokenId, chainId, contract, name, image }: Props
   const { t } = useTranslation();
   const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
   const [target, setTarget] = useState<NftSheetTarget | null>(null);
+  const [sending, setSending] = useState(false);
   const me = (walletAddress ?? '').toLowerCase();
   const nft: NftSheetTarget = { chainId, contract: contract ?? '', tokenId, standard: 'erc1155', name, image, postTokenId: tokenId };
   // Same keys as the sheet, so it opens on what is already here.
@@ -82,11 +84,15 @@ export function PostNftOffers({ tokenId, chainId, contract, name, image }: Props
             </div>
           ) : listing ? null : <p className="text-[14px] text-white/70">{t('fractions.noOffersYet')}</p>}
           <div className="flex flex-wrap gap-2">
-            {holds ? (
+            {holds ? <>
               <KitButton onClick={() => open(mine ? undefined : 'list')}>
                 {mine ? t('nftMarket.yourListings', { defaultValue: 'Your listings' }) : t('nftMarket.listForSale', { defaultValue: 'List for sale' })}
               </KitButton>
-            ) : <>
+              {/* One on sale has to come off sale first. */}
+              {mine ? null : (
+                <KitButton variant="quiet" onClick={() => setSending(true)}>{t('commandCentre.transfer', 'Transfer')}</KitButton>
+              )}
+            </> : <>
               {listing ? <KitButton onClick={() => open()}>{t('nftMarket.buy', { defaultValue: 'Buy' })}</KitButton> : null}
               {canOffer ? (
                 <KitButton variant={listing ? 'quiet' : 'primary'} onClick={() => open('offer')}>
@@ -98,6 +104,13 @@ export function PostNftOffers({ tokenId, chainId, contract, name, image }: Props
         </div>
       )}
       <NftSheet target={target} onClose={() => setTarget(null)} />
+      <SendFractionsDrawer
+        tokenId={tokenId}
+        chainId={chainId}
+        post={{ title: name ?? undefined, imageUrl: image ?? undefined }}
+        open={sending}
+        onOpenChange={setSending}
+      />
     </PageSection>
   );
 }
