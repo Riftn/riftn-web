@@ -31,7 +31,7 @@ import { ShowAction, ShowPage } from '@/components/app/page-kit/Showroom';
 import { useAdRevenue, useUpdateCampaign } from '@/hooks/use-ads';
 import { formatUsd } from '@/lib/ads/povr';
 import { useAdsMode } from '@/lib/ads/pay-with';
-import { pendingAd, rememberPendingAd } from '@/lib/ads/pending-ad';
+import { adCheckout, forgetAdCheckout } from '@/lib/ads/pending-ad';
 import { useAdsData } from '@/lib/ads/use-ads-data';
 import '@/components/app/ads/ads-manager.css';
 
@@ -49,14 +49,20 @@ export default function AdsPage() {
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   const data = useAdsData();
   // Back from the card shop: finish paying, then send off the ad that waited.
-  const [returned, setReturned] = useState(() => new URLSearchParams(window.location.search).has('packReceipt'));
-  const updateCampaign = useUpdateCampaign();
-  const sendWaiting = () => {
-    const ad = pendingAd();
-    rememberPendingAd(null);
-    if (ad) updateCampaign.mutate({ id: ad.id, status: ad.status }, { onSuccess: () => toast.success(t('ads.launched', 'Your ad is in. It starts once we have checked it.')) });
+  const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
+  const [receipt, setReceipt] = useState(() => new URLSearchParams(window.location.search).get('packReceipt') ?? '');
+  const returned = adCheckout(receipt, walletAddress);
+  const closeReturn = () => {
+    forgetAdCheckout(receipt);
+    setReceipt('');
   };
-  const { isAuthenticated, openLoginModal } = useAuth();
+  const updateCampaign = useUpdateCampaign();
+  const sendWaiting = (credited: number) => {
+    const ad = returned?.ad;
+    if (ad && credited >= ad.usd && (ad.status === 'active' || ad.status === 'pending_review')) {
+      updateCampaign.mutate({ id: ad.id, status: ad.status }, { onSuccess: () => toast.success(t('ads.launched', 'Your ad is in. It starts once we have checked it.')) });
+    }
+  };
   const location = useLocation();
   const navigate = useNavigate();
   // A budget picked on /advertise opens the ad maker with it filled in.
@@ -132,7 +138,7 @@ export default function AdsPage() {
       <CampaignWizard open={wizardOpen} onOpenChange={setWizardOpen} onCreated={setOpenId} />
       {promoting && <PromoteDrawer draft={promoting === true ? undefined : promoting} budget={budget}
         onClose={() => { setPromoting(false); setBudget(undefined); }} onLaunched={() => setOpenId(null)} />}
-      {isAuthenticated && <AdTopUpModal open={returned} onOpenChange={setReturned} suggestedUsd={pendingAd()?.usd} onCredited={sendWaiting} />}
+      {isAuthenticated && <AdTopUpModal open={!!returned} onOpenChange={closeReturn} suggestedUsd={returned?.ad?.usd} onCredited={sendWaiting} />}
     </div>
   );
 }
