@@ -85,6 +85,7 @@
   var remote = blank('Riftn TV remote (STANDARD GAMEPAD)');
   var remoteUsed = false;
   var phones = [];
+  var consolePads = null;
   var realPads = navigator.getGamepads ? navigator.getGamepads.bind(navigator) : function () { return []; };
   /* What a game reads while a menu is open, or until the button that closed
      the menu is let go. */
@@ -92,6 +93,7 @@
   var hush = false;
 
   function plugged() {
+    if (consolePads !== null) return consolePads.slice();
     var list = [], real = [];
     try { real = realPads() || []; } catch (e) { /* switched off in this frame */ }
     for (var i = 0; i < real.length; i++) if (real[i] && real[i].connected) list.push(real[i]);
@@ -101,6 +103,33 @@
     var list = plugged();
     for (var i = 0; i < phones.length; i++) if (phones[i]) list.push(phones[i]);
     return list;
+  }
+
+  /* The host sends standard button bits, both sticks and analog triggers.
+     Once it takes over, ignore duplicate gamepads from the browser. */
+  function setControllers(list) {
+    if (!Array.isArray(list) || list.length > 4) return;
+    var next = [], before = consolePads ? consolePads.length : 0;
+    for (var i = 0; i < list.length; i++) {
+      var row = list[i];
+      if (!Array.isArray(row) || row.length !== 7) return;
+      for (var j = 0; j < 7; j++) {
+        if (!Number.isFinite(row[j])) return;
+        if (j && (row[j] > 1 || row[j] < (j < 5 ? -1 : 0))) return;
+      }
+      if (!Number.isInteger(row[0]) || row[0] < 0 || row[0] > 65535) return;
+      var pad = blank('Riftn controller ' + (i + 1) + ' (STANDARD GAMEPAD)');
+      pad.index = i;
+      pad.axes = row.slice(1, 5);
+      pad.timestamp = performance.now();
+      for (var b = 0; b < BUTTONS; b++) {
+        var value = b === LT ? row[5] : b === RT ? row[6] : (row[0] >> b) & 1;
+        pad.buttons[b] = { pressed: value >= 0.5, touched: value > 0, value: value };
+      }
+      next.push(pad);
+    }
+    consolePads = next;
+    if (next.length > before) announce();
   }
 
   function phoneButton(pad, key, b, on) {
@@ -844,6 +873,7 @@
     setup: function (more) { for (var k in more) game[k] = more[k]; },
     say: say,
     pads: setPhones,
+    controllers: setControllers,
     back: goBack,
     here: function () { return here; },
   };
@@ -865,6 +895,13 @@
     });
     var begin = function () {
       run(); announce(); tell('hello');
+      /* Give the shell a channel bound to this document. Most game frames
+         have opaque origins, so a URL alone cannot target them safely. */
+      if (slug && framed && window.MessageChannel && location.hostname === 'riftn.com') {
+        var channel = new MessageChannel();
+        channel.port1.onmessage = function (e) { setControllers(e.data); };
+        window.parent.postMessage({ source: 'tv-play', type: 'controllers', version: 1 }, 'https://riftn.com', [channel.port2]);
+      }
       var h = game.help && game.help.remote;
       if (h) hint = h.slice(0, 3).map(function (r) { return r[0] + ': ' + r[1].split('.')[0].toLowerCase(); }).join('\u2002|\u2002') + '\u2002|\u2002Back: menu';
     };
