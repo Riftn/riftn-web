@@ -72,7 +72,8 @@ function tabPlaceholder(queryClient: QueryClient, walletAddress: string | null |
   const wanted = new Set(types);
   const items = all.pages.flatMap((p) => p?.items ?? []).filter((n) => n && wanted.has(n.type));
   if (!items.length) return undefined;
-  return { pages: [{ items, totalCount: items.length, hasMore: false }], pageParams: [1] } satisfies InfiniteData<ListPage>;
+  const placeholder: ListPage = { items, totalCount: items.length, hasMore: false };
+  return { pages: [placeholder], pageParams: [1] } satisfies InfiniteData<ListPage>;
 }
 
 /**
