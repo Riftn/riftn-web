@@ -1,0 +1,95 @@
+/* Immersive post looks (PostLook.tsx). Sizes are shares of the look's own
+   width (cqw), with a floor so a profile tile stays readable and a ceiling so
+   a desktop post doesn't shout. */
+.look { position:absolute; inset:0; display:block; overflow:hidden; container-type:size; background:#1b1b1e; color:#fff; text-align:left; line-height:1.25; }
+/* The look is the container its sizes are measured in, so what has a size sits one step in. */
+.look-in { position:absolute; inset:0; display:block; }
+.look[data-look-card] { position:relative; inset:auto; width:100%; border-radius:12px; }
+.look .look-fill, .look .look-cover, .look .look-cover > *, .look .look-cover img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:0; }
+.look-fade { position:absolute; inset:35% 0 0; background:linear-gradient(to top, rgb(0 0 0 / .9), rgb(0 0 0 / .5) 45%, transparent); pointer-events:none; }
+.look-glow { position:absolute; inset:0; overflow:hidden; background:#17171b; }
+.look-glow img { position:absolute; inset:-18%; width:136%; height:136%; max-width:none; object-fit:cover; filter:blur(clamp(12px, 9cqw, 40px)) saturate(1.35) brightness(.5); }
+.look-foot { position:absolute; left:5cqw; right:5cqw; bottom:4.5cqw; display:flex; align-items:flex-end; gap:3.5cqw; }
+.look-main { flex:1; min-width:0; display:block; }
+.look-title { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; font-size:clamp(11px, 6cqw, 32px); font-weight:700; line-height:1.18; letter-spacing:-.01em; overflow-wrap:anywhere; text-wrap:pretty; }
+.look-sub { display:block; margin-top:1.2cqw; font-size:clamp(10px, 3.6cqw, 17px); font-weight:500; color:rgb(255 255 255 / .78); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.look-sub svg { width:1.15em; height:1.15em; flex:none; }
+.look-site, .look-count { display:flex; align-items:center; gap:.4em; margin:0; }
+
+/* Photos: a film strip. */
+.look[data-look='photos'] { background:#000; }
+.look[data-look='photos'] > .look-in { display:flex; gap:max(2px, 1cqw); }
+.look[data-look='photos'] img { flex:none; height:100%; width:auto; min-width:34cqw; max-width:76cqw; object-fit:cover; border-radius:clamp(3px, 2cqw, 10px); }
+
+/* Words: as big as they fit. */
+.look[data-look='words'] > .look-in { display:flex; align-items:center; padding:6.5cqw; }
+.look-words { width:100%; display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden; font-weight:700; letter-spacing:-.01em; line-height:1.22; overflow-wrap:anywhere; text-wrap:pretty; white-space:pre-line; }
+.look-words[data-size='xl'] { font-size:clamp(13px, 10cqw, 58px); -webkit-line-clamp:3; }
+.look-words[data-size='l'] { font-size:clamp(12px, 7cqw, 40px); -webkit-line-clamp:5; }
+.look-words[data-size='m'] { font-size:clamp(11px, 5.3cqw, 30px); -webkit-line-clamp:6; }
+.look-words[data-size='s'] { font-size:clamp(10px, 4.6cqw, 26px); font-weight:600; -webkit-line-clamp:7; }
+
+/* A song: its cover, its name and its wave. */
+.look-wave { display:flex; align-items:center; gap:max(1px, .5cqw); height:min(11cqw, 56px); margin-top:1.4cqw; }
+.look-wave i { flex:1; max-width:5px; border-radius:9px; background:#fff; opacity:.75; }
+
+/* A tall video in its glow. */
+.look-window { position:absolute; left:50%; top:4%; height:92%; aspect-ratio:9/16; transform:translateX(-50%); object-fit:cover; border-radius:clamp(5px, 2.6cqw, 14px); }
+
+/* People: rounded squares, like everywhere else. */
+.look-face { position:relative; flex:none; display:grid; place-items:center; width:var(--face); height:var(--face); border-radius:28%; background:#3a3a42; overflow:hidden; font-size:calc(var(--face) * .42); font-weight:700; }
+.look-face i { font-style:normal; }
+.look-face img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.look-face[data-lead] { overflow:visible; box-shadow:0 0 0 max(1.5px, .6cqw) #fff, 0 0 7cqw rgb(255 255 255 / .5); }
+.look-face[data-lead] img { border-radius:inherit; }
+.look-people { --face:19cqw; position:absolute; inset:4cqw 4cqw 15cqw; display:flex; flex-wrap:wrap; align-items:center; align-content:center; justify-content:center; gap:4cqw; }
+.look-people[data-count='1'] { --face:min(30cqw, 52cqh); }
+.look-live { position:absolute; left:3cqw; top:3cqw; display:inline-flex; align-items:center; gap:.35em; padding:.25em .55em; border-radius:clamp(3px, 1.6cqw, 7px); background:#d11f36; font-size:clamp(9px, 3.2cqw, 13px); font-weight:700; }
+
+/* A poll: one question. */
+.look-ask { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1cqw; padding:6cqw; text-align:center; }
+.look-ask b { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:5; overflow:hidden; font-size:clamp(12px, 6cqw, 36px); line-height:1.16; letter-spacing:-.01em; overflow-wrap:anywhere; text-wrap:balance; }
+.look-ask b[data-size='xl'] { font-size:clamp(13px, 8.6cqw, 52px); }
+.look-ask b[data-size='l'] { font-size:clamp(12px, 7cqw, 42px); }
+
+/* An event: the poster and its day. */
+.look-date { position:absolute; left:4cqw; top:4cqw; min-width:clamp(30px, 15cqw, 78px); padding:1.4cqw .3em; border-radius:clamp(6px, 3cqw, 14px); background:#fff; color:#111; text-align:center; line-height:1.05; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_) :is(.look-date, .look-date *, .look-go) { color:#111 !important; }
+.look-date small { display:block; font-size:clamp(9px, 3.4cqw, 17px); font-weight:700; }
+.look-date b { display:block; font-size:clamp(14px, 7cqw, 38px); font-weight:700; }
+
+/* An article reads in the article's own letters. */
+.look[data-look='article'] .look-title { font-family:Georgia, 'Times New Roman', serif; font-size:clamp(11px, 7cqw, 40px); -webkit-line-clamp:3; line-height:1.14; }
+
+/* A post inside a post. */
+.look[data-look='shared'] > .look-in { display:flex; flex-direction:column; gap:3cqw; padding:4.4cqw; }
+.look-own { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; flex:none; font-size:clamp(10px, 4.6cqw, 25px); font-weight:600; overflow-wrap:anywhere; }
+.look-inside { position:relative; flex:1; min-height:0; overflow:hidden; border:1px solid rgb(255 255 255 / .18); border-radius:clamp(5px, 3cqw, 14px); }
+.look-whole { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+.look-inside-words { position:absolute; inset:3.4cqw 3.4cqw 11cqw; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; font-size:clamp(9px, 4.2cqw, 22px); line-height:1.3; overflow-wrap:anywhere; }
+.look-by { --face:clamp(16px, 7cqw, 34px); position:absolute; left:3cqw; right:3cqw; bottom:2.6cqw; display:flex; align-items:center; gap:2cqw; font-size:clamp(9px, 3.9cqw, 19px); font-weight:600; white-space:nowrap; overflow:hidden; }
+
+/* Live chat over the picture. */
+.look-chat { position:absolute; left:12px; right:22%; bottom:12px; z-index:5; display:flex; flex-direction:column; gap:6px; pointer-events:none; color:#fff; font-size:13px; line-height:1.3; text-align:left; text-shadow:0 1px 3px rgb(0 0 0 / .85); }
+.look-chat > span { --face:22px; display:flex; align-items:flex-start; gap:7px; }
+.look-chat > span > span:last-child { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; padding-top:2px; }
+.look-chat b { font-weight:600; opacity:.78; }
+
+/* A three-across tile has room for the main thing only. */
+.look[data-look-small] :is(.look-sub, .look-face + .look-face + .look-face + .look-face) { display:none; }
+.look[data-look-small] .look-site { display:flex; font-size:9px; }
+.look[data-look-small] .look-title { font-size:11px; }
+.look[data-look-small] .look-words[data-size='xl'] { font-size:15px; -webkit-line-clamp:5; }
+.look[data-look-small] .look-words[data-size='l'] { font-size:12.5px; -webkit-line-clamp:7; }
+.look[data-look-small] .look-words:is([data-size='m'], [data-size='s']) { font-size:11px; -webkit-line-clamp:8; }
+.look[data-look-small] .look-ask b { font-size:13px; }
+.look[data-look-small] .look-people { --face:30cqw; }
+.look[data-look-small] .look-wave { height:14cqw; }
+.look[data-look-small] .look-wave i:nth-child(even) { display:none; }
+
+/* Inside a post the look has a shape of its own. */
+.look[data-look-card][data-look='event'] { aspect-ratio:1; }
+.look[data-look-card][data-look='stage'] { aspect-ratio:5/4; }
+.look[data-look-card][data-look='link'] { aspect-ratio:1.91; }
+@media (min-width:640px) { .look[data-look-card]:is([data-look='event'], [data-look='stage']) { aspect-ratio:16/10; } }
+.look-go { flex:none; padding:9px 18px; border-radius:10px; background:#fff; color:#0c0c0e; font-size:14px; font-weight:700; line-height:1.3; }

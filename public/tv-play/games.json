@@ -1,0 +1,39 @@
+{
+  "games": [
+    {
+      "slug": "street-slayer", "title": "Street Slayer", "line": "All-out brawls on neon streets.",
+      "art": "/arcade/street-slayer.w640.webp", "url": "/street-slayer-game/play.html", "source": "street-slayer", "chrome": 80, "ram": 1,
+      "pad": { "sticks": ["walk"], "buttons": [[2, "Punch", "punch"], [3, "Kick", "kick"], [0, "Jump", "jump"], [1, "Heavy", "heavy"], [5, "Special", "special"]] }
+    },
+    {
+      "slug": "tide-crown", "title": "Tide Crown", "line": "Raise an island empire, rule the seas.",
+      "art": "/arcade/tide-crown-2.w640.webp", "url": "/tide-crown-game/index.html", "source": "tide-crown-game", "saves": true, "chrome": 80, "ram": 1,
+      "pad": { "sticks": ["move"], "buttons": [[0, "Select", "pick"], [1, "Back"], [2, "Next unit", "next"], [3, "End turn", "end"]] }
+    },
+    {
+      "slug": "faultline", "title": "Faultline", "line": "Drop crystals, set off chain reactions.",
+      "art": "/arcade/faultline.w640.webp", "url": "/faultline-game/index.html", "source": "faultline-game", "chrome": 80, "ram": 1,
+      "pad": { "sticks": ["move"], "buttons": [[0, "Drop", "drop"], [1, "Rotate", "rotate"]] }
+    },
+    {
+      "slug": "gods-eye", "title": "God's Eye", "line": "Fly a living 3D Earth and find people.",
+      "art": "/arcade/gods-eye.w640.webp", "url": "/gods-eye-game/index.html?v=yPIb7IAb", "source": "gods-eye-view", "heavy": true, "siteOnly": true, "chrome": 94, "ram": 4,
+      "pad": { "look": true, "stick": "Pointer", "lookName": "Turn", "sticks": ["point", "turn"], "buttons": [[0, "Click", "click"], [7, "Zoom in", "in"], [6, "Zoom out", "out"]] }
+    },
+    {
+      "slug": "trenchstar", "title": "Chartopia", "line": "Step inside the live markets in 3D.",
+      "art": "/arcade/trenchstar.w640.webp", "url": "/trenchstar-game/index.html?v=20261213-atelier", "source": "trenchstar", "heavy": true, "firstParty": true, "siteOnly": true, "chrome": 94, "ram": 4,
+      "pad": { "look": true, "stick": "Pointer", "sticks": ["point", "look"], "buttons": [[0, "Click", "click"], [7, "Closer", "closer"], [6, "Back up", "back"], [1, "Close", "close"]] }
+    },
+    {
+      "slug": "claude-of-duty", "title": "Riftoff", "line": "Stalk a ruined city, hunt the machines.",
+      "art": "/arcade/riftoff-3.w640.webp", "url": "/war-game/index.html?q=low", "source": "war-game", "saves": true, "heavy": true, "chrome": 94, "ram": 4,
+      "pad": { "look": true, "sticks": ["move", "look"], "buttons": [[7, "Fire", "fire"], [6, "Aim", "aim"], [0, "Jump", "jump"], [2, "Reload", "reload"], [3, "Swap gun", "swap"], [4, "Dodge", "dodge"], [5, "Bomb", "bomb"], [1, "Crouch", "crouch"]] }
+    },
+    {
+      "slug": "last-chad-standing", "title": "Last Chad Standing", "line": "A one of a kind fighting game.",
+      "art": "https://lastchadstanding.com/island/share.jpg", "url": "https://lastchadstanding.com/play", "source": "last-chad-standing", "own": true, "heavy": true, "chrome": 94, "ram": 8,
+      "pad": { "sticks": ["move"], "buttons": [[2, "Punch", "punch"], [3, "Kick", "kick"], [1, "Grab", "grab"], [0, "Dodge", "dodge"], [4, "Guard", "guard"], [5, "Special", "special"]] }
+    }
+  ]
+}
