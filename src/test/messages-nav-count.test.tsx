@@ -6,14 +6,16 @@ import { setShowMessagesCount, setShowNotificationCount } from '@/lib/notificati
 describe('Messages number setting', () => {
   beforeEach(() => localStorage.clear());
 
-  it('shows only the glow by default', () => {
-    render(<MessagesNavGlyph unread={4} />);
+  it('shows the dot by default', () => {
+    const { container } = render(<MessagesNavGlyph unread={4} />);
+    expect(container.querySelector('.nav-unread-dot')).not.toBeNull();
     expect(screen.queryByTestId('messages-nav-count')).toBeNull();
   });
 
   it('shows the number once turned on, and hides it again', () => {
     render(<MessagesNavGlyph unread={4} />);
     act(() => setShowMessagesCount(true));
+    expect(document.querySelector('.nav-unread-dot')).toBeNull();
     expect(screen.getByTestId('messages-nav-count').textContent).toBe('4');
     act(() => setShowMessagesCount(false));
     expect(screen.queryByTestId('messages-nav-count')).toBeNull();

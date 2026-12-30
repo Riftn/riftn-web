@@ -180,7 +180,7 @@ function SidebarNavItemInner({
 
   const showAvatar = avatarUrl !== undefined;
   const isNotifications = item.path === '/app/notifications' || item.path === '/notifications';
-  // Desktop Messages rings the envelope like the bell instead of showing a count chip.
+  // The envelope handles its own dot or optional count, like the bell.
   const isDesktopMessages = isDesktop && item.path === '/app/messages';
   // Colourful swaps the desktop rail's line glyphs for its glossy group-coloured pack.
   const colourfulKey = isDesktop && themeChoice === 'colourful' ? menuIconKey(item, themeChoice) : undefined;
