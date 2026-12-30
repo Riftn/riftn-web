@@ -19,6 +19,7 @@ import { dress } from './scenery.js';
 import { ledge } from './ledge.js';
 import { Fates } from './fates.js';
 import { Wing } from './wing.js';
+import { collectAcorn, resetTrails, lightTrail, celebrateTrail } from './trails.js';
 const Q = new URLSearchParams(location.search), PH = matchMedia('(pointer:coarse)').matches || Q.get('q') === 'low';
 const q = PH ? { keep: .38, shadow: 1024, msaa: 2, dpr: 1.35, bloom: 5, snow: 900, ao: 5 } : { keep: .8, shadow: 2048, msaa: 4, dpr: 1.5, bloom: 6, snow: 2400 }; if (Q.get('test')) { q.keep2 = 1; q.dpr = 1; }
 const HEAD = ['hed', 'jaw', 'earL', 'earR'], NECK = ['nek', ...HEAD], JV = 14.6, GR = 40, up3 = new V3(0, 0, 1);
@@ -56,6 +57,7 @@ export class Game {
   }
   // ---------------------------------------------------------------- levels
   open(i, s = 0) {
+    resetTrails(this);
     const G = this; G.fates.clean(1); G.away = null; G.owl.show(false); G.hunt.stop(); G.ex.clear(); G.hold = 0; G.prints.clear(); G.wks = -9; G.level = i; G.done = 0; const S = G.S = G.stages[i] ||= LEVELS[i](G); light(G, S);
     G.pl = { s, x: 0, h: 0, v: 0, vx: 0, vh: 0, on: true, coy: 0, duck: 0, inv: 0, glide: 0, ph: 0, yaw: 0, sl: 0, cr: 0, air: 0, V: S.v, land: 0 }; G.kids.forEach(k => { k.st = k.gone ? 'lost' : 'on'; k.t = 0; k.pose = null; }); G.all.forEach(a => { a.pp = null; a.td = null; a.show(true); }); G.mum.sc?.forEach(e => e.x = null); G.cam.init = 0; G.check = s; G.scr = null; G.vw = null; G.rev = 1; S.pick = S.pick.filter(p => !p.tmp); S.pick.forEach(p => { p.got = 0; if (p.o) { [p.s, p.x, p.h] = p.o; p.o = null; } }); G.gift.clear(); S.rearm(s); S.begin?.(s); G.mum.play(S.clip || 'run', 0); G.kids.forEach(k => k.a.play(S.clip || 'run', 0)); G.lvT = 0; G.far = s; if (S.leap) S.leap.done = s > S.leap.s ? 1 : 0; G.map.open();
   }
@@ -92,7 +94,16 @@ export class Game {
   after(t, f) { (this.q2 ||= []).push([t, f]); }
   shake(k, s) { if (s !== undefined) k *= smooth(60, 6, Math.abs(s - this.pl.s)); this.shk = Math.max(this.shk, k * .8); }
   // ---------------------------------------------------------------- input
-  jumpKey(d) { const I = this.inp; if (d && !I.u) I.buf = .16; I.u = d ? 1 : 0; } duckKey(d) { const I = this.inp; if (d) I.dk = .2; I.d = d ? 1 : 0; }
+  jumpKey(d) {
+    const I = this.inp;
+    if (d && !I.u) { I.buf = .16; I.dk = 0; }
+    I.u = d ? 1 : 0;
+  }
+  duckKey(d) {
+    const I = this.inp;
+    if (d) { I.dk = .2; I.buf = 0; }
+    I.d = d ? 1 : 0;
+  }
   // ---------------------------------------------------------------- her
   jump(v = JV) { const p = this.pl; p.vh = v; p.v0 = v; p.on = false; p.coy = 0; p.air = 0; p.duck = 0; this.sfx('jump', .5); this.feet(9, 3.2, .5); }
   feet(n, sp, size, back = 0) { const p = this.pl, S = this.S, w = S.at(p.s - .3 - back, p.x, .1), t = S.track.t(p.s); if (S.dust !== false) this.puffs.burst(w, n, sp, size, .55, 0, [t.x * p.v * .28, t.y * p.v * .28, .4], .7, .35); }
@@ -124,7 +135,13 @@ export class Game {
   wake(dt) { const G = this, p = G.pl, S = G.S; if (S.dust === false) return; if (!S.slip && p.s - (G.wks ?? -9) > .5 || p.s < G.wks) { G.wks = p.s; G.prints.add(S, p.s - .3, p.x, .62, .5, 1, p.yaw); } G.wk = (G.wk || 0) + dt * 34; while (G.wk > 1) { G.wk--; const q = Math.random() < .5 ? 1 : -1, w = S.at(p.s - .4 - Math.random(), p.x + q * .5, .10), t = S.track.t(p.s), l = S.track.l(p.s); G.puffs.burst(w, 1, .8, .75, .7, 0, [t.x * p.v * .10 + l.x * q * 4.6, t.y * p.v * .10 + l.y * q * 4.6, 1.5], .34, .3); } }
   take(dt) {      // what lies on the way: acorns, moments, the end of the level
     const G = this, p = G.pl, S = G.S;
-    for (const a of S.pick) { if (a.got || Math.abs(a.s - p.s - .4) > 1.5) continue; const wd = G.air ? 1 : 0; if (Math.abs(a.x - p.x) < 1.5 + .9 * wd && a.h > p.h - .9 - .8 * wd && a.h < p.h + 2.9 + .4 * wd) { a.got = 1; G.nuts(a.gold ? 3 : 1); G.combo = (G.comboT > 0 ? G.combo : 0) + 1; G.comboT = .9; G.sfx('acorn', .5, Math.pow(2, [0, 2, 4, 7, 9, 12, 14, 16][Math.min(7, G.combo - 1)] / 12)); G.puffs.burst(S.at(a.s, a.x, a.h), a.gold ? 12 : 7, 3.4, a.gold ? .17 : .12, .45, 2, [0, 0, 0], 1, .1); } }
+    const wd = G.air ? 1 : 0;
+    for (const a of S.pick) {
+      if (a.got || Math.abs(a.s - p.s - .4) > 1.5) continue;
+      if (Math.abs(a.x - p.x) < 1.5 + .9 * wd && a.h > p.h - .9 - .8 * wd && a.h < p.h + 2.9 + .4 * wd) {
+        collectAcorn(G, a);
+      }
+    }
     G.gift.run(dt); if (G.S !== S || G.mode !== 'play') return;
     G.comboT -= dt; if (G.scr?.arr) return; for (const e of S.ev) if (!e.done && p.s > e.s) { e.done = 1; e.f(G); } if (p.s > S.end && !G.done) { G.done = 1; G.finish(); }
   }
@@ -146,6 +163,7 @@ export class Game {
     const G = this, p = G.pl, S = G.S; if (G.gift.t.fly > 0) return; if (G.gift.globe) { p.inv = 1.5; G.hits++; G.gift.pop(); o.bump?.(G); if (o.kind === 'log' || o.kind === 'low') { p.on = false; p.vh = 9.5; p.v0 = 9.5; p.h = Math.max(p.h, .4); p.air = 0; } else if (o.kind === 'over') p.duck = .7; return; }
     // a wheel, the water and the owl are always the end of her. anything else is when it comes twice in a row, or when nobody is left on her back to lose
     const how = o.die || HOW[o.kind] || 'splat'; if (o.sure || SURE[o.kind] || !G.kids.some(k => k.st === 'on' || k.st === 'back') || (G.rt - (G.hitT ?? -99) < 3.6 + .6 * G.night && !G.easy)) { G.die(how === 'plant' && S.slip ? 'spin' : how, o); return; } G.hitT = G.rt;
+    resetTrails(G);
     G.chain = 0; G.hud.count(); p.inv = 2.4; p.slow = .8; G.shake(.38); G.gfx.fx.hurt = .8; G.hits++; G.sfx('hit', .9); G.puffs.burst(S.at(p.s + .8, p.x, .9), 22, 6, .7, .9); G.puffs.burst(S.at(p.s + .8, p.x, 1), 16, 8, .06, .8, 1); o.bump?.(G); p.v *= .5;
     if (o.kind === 'stub' || o.kind === 'spear' || o.kind === 'car' || o.kind === 'hole') { const d = Math.sign(p.x - o.x) || (Math.random() < .5 ? 1 : -1); p.vx = d * 13; p.x = o.x + d * Math.max(Math.abs(p.x - o.x), o.r * .8); if (Math.abs(p.x) > S.half(p.s)) p.x = o.x - d * o.r; } else if (o.kind === 'log' || o.kind === 'low') { p.on = false; p.vh = 9.5; p.v0 = 9.5; p.h = Math.max(p.h, .4); p.air = 0; } else if (o.kind === 'over') p.duck = .7;
     G.toss();
@@ -172,7 +190,9 @@ export class Game {
   // the same spot twice: she gets a little help there
   oops() { const G = this, k = G.level + Math.round(G.pl.s / 110) * 10; const near = G.oL === G.level && Math.abs(G.pl.s - (G.oS ?? -999)) < 130; G.oN = near ? G.oN + 1 : 1; G.oS = G.pl.s; G.oL = G.level; G.easy = G.oN; }
   watch(dt) { const G = this, p = G.pl; if (G.mode !== 'play' || G.done) return; if (G.wL !== G.level || p.s > G.wS + 1.5 || p.s < G.wS - 260) { G.wL = G.level; G.wS = p.s; G.wT = 0; if (G.easy && p.s > G.oS + 60) G.easy = 0; return; } G.wT += dt; if (G.wT > (G.scr ? 26 : 11)) { G.wT = 0; G.easy = 3; G.retry(Math.min(G.wS + 14, G.S.end - 30), 1); } }
-  retry(s, fwd, still) { const G = this, S = G.S; G.fates.clean(1); G.away = null; G.grief = 0; const run = (s, L) => { for (let q = 0; q <= L; q += 4) if (!S.solid(s + q, 0)) return 0; return 1; }, back = (s, L, M) => { const a = s; while (s > 0 && (!run(s, L) || S.ob.some(o => o.s > s - 3 && o.s < s + L - 4))) { s -= 1; if (a - s > M) return -1; } return s; }; if (!fwd) { const q = back(s, 50, 170); s = q >= 0 ? q : back(s, 32, 1e4); } const p = G.pl; Object.assign(p, { s: Math.max(4, s), x: 0, h: 0, v: 18, vx: 0, vh: 0, on: true, coy: 0, duck: 0, inv: 1.5, glide: 0, slow: 0, dive: 0 }); G.kids.forEach(k => { k.st = k.gone ? 'lost' : 'on'; k.pose = null; k.a.play(S.clip || 'run', 0); k.a.pp = null; k.a.td = null; }); G.mum.pp = null; G.mum.td = null; G.mum.sc?.forEach(e => e.x = null); G.cam.init = 0; G.scr = null; G.vw = null; G.rev = 1; G.hunt.stop(); G.tsT = G.ts = 1; G.mode = 'play'; G.hold = 0; G.ex.clear(); G.gift.clear(); G.far = Math.max(G.far, p.s); if (S.leap) S.leap.done = p.s > S.leap.s ? 1 : 0; S.rearm(p.s); if (still) { S.sky && p.s > S.sky && (p.s = S.sky - 60); G.hud.kids(); return; } S.retry?.(p.s); G.hud.kids(); G.snd.slow(0); if (!G.scr) G.arrive(8, 1.0, 0); }
+  retry(s, fwd, still) {
+    resetTrails(this);
+    const G = this, S = G.S; G.fates.clean(1); G.away = null; G.grief = 0; const run = (s, L) => { for (let q = 0; q <= L; q += 4) if (!S.solid(s + q, 0)) return 0; return 1; }, back = (s, L, M) => { const a = s; while (s > 0 && (!run(s, L) || S.ob.some(o => o.s > s - 3 && o.s < s + L - 4))) { s -= 1; if (a - s > M) return -1; } return s; }; if (!fwd) { const q = back(s, 50, 170); s = q >= 0 ? q : back(s, 32, 1e4); } const p = G.pl; Object.assign(p, { s: Math.max(4, s), x: 0, h: 0, v: 18, vx: 0, vh: 0, on: true, coy: 0, duck: 0, inv: 1.5, glide: 0, slow: 0, dive: 0 }); G.kids.forEach(k => { k.st = k.gone ? 'lost' : 'on'; k.pose = null; k.a.play(S.clip || 'run', 0); k.a.pp = null; k.a.td = null; }); G.mum.pp = null; G.mum.td = null; G.mum.sc?.forEach(e => e.x = null); G.cam.init = 0; G.scr = null; G.vw = null; G.rev = 1; G.hunt.stop(); G.tsT = G.ts = 1; G.mode = 'play'; G.hold = 0; G.ex.clear(); G.gift.clear(); G.far = Math.max(G.far, p.s); if (S.leap) S.leap.done = p.s > S.leap.s ? 1 : 0; S.rearm(p.s); if (still) { S.sky && p.s > S.sky && (p.s = S.sky - 60); G.hud.kids(); return; } S.retry?.(p.s); G.hud.kids(); G.snd.slow(0); if (!G.scr) G.arrive(8, 1.0, 0); }
   fell() { const G = this; if (G.mode !== 'play') return; if (G.gift.globe) { G.gift.pop(); G.hits++; G.mode = 'lost'; G.sfx('fall', .8); G.veil(.06, .36, .7); G.after(.42, () => { let s = G.pl.s; for (let q = 0; q < 160 && (!G.S.solid(s, 0) || !G.S.solid(s - 3, 0)); q++) s += 1; if (!G.S.solid(s, 0)) s = G.check; G.retry(s + 2, 1); G.pl.inv = 2.6; }); return; } G.die('fall'); }
   finish() { const G = this; if (G.S.finale) { G.S.finale(G); return; } G.hunt.stop(); G.ex.clear(); G.kids.forEach(k => { if (k.st === 'loose') { k.st = 'back'; k.t = 0; } }); G.hud.kids(); G.map.leave(); }      // the rest of the way is on the map
   // round again: the same wood, another night, and all of it quicker
@@ -232,9 +252,39 @@ export class Game {
     { const q = G.pl.s; if (G.mode === 'play' && q > G.far) { if (q - G.far < 12) G.dist += (q - G.far) * .5; G.far = q; } }
     { const u = G.snow.u, h = G.mp || G.cam.t; u.uAl.value = (S.snowK ?? 1) * .8 * (G.storm ? 1.25 : 1); U.uHer.value.set(h.x, h.y, h.z + .9, G.rest || G.scr?.solid || G.solid || 0 ? 0 : 1); }
     S.update(dt); G.pose(dt); G.scr?.late?.(dt); G.hunt.step(dt); G.fates.tick(dt); G.ex.step(dt); G.gift.step(dt); G.camera(rdt); { const m = G.mz ||= { k: 0, n: 0, w: 1, on: 0 }, f = G.ft; if (!m.on) m.k = Math.max(0, m.k - rdt * 1.6); m.on = 0; let k = m.k, n = m.n, w = m.w; if (f) { f.t += rdt; const q = f.t < 0 ? 0 : f.t < f.a ? smooth(0, f.a, f.t) : 1 - smooth(0, f.b, f.t - f.a), e = smooth(f.a, f.a + f.b, f.t); if (q > k) { k = q; n = lerp(.2, 20, e); w = lerp(2, 120, e); } if (f.t > f.a + f.b) G.ft = null; } U.uMist.value.set(k, n, w); } G.items(dt); G.glow.end(); G.puffs.step(dt); G.snow.step(dt, S.wind.map((w, i) => w * (G.wk2 || 1) + (i === 2 ? G.gust || 0 : 0)), G.cam.v || new V3());
-    for (let i = 0; i < 8; i++) { const l = S.lights[i]; if (l) { U.uLP.value[i].set(l.p.x, l.p.y, l.p.z, l.r); U.uLC.value[i].set(...l.c); } else U.uLP.value[i].set(0, 0, -9999, 1); } U.uBlob.value.set(G.mp.x, G.mp.y, G.mp.z - Math.max(0, p.h), 1.25 + p.h * .3);
+    for (let i = 0; i < U.uLP.value.length; i++) {
+      const l = S.lights[i] || G.trailLights[i - S.lights.length];
+      if (l) {
+        U.uLP.value[i].set(l.p.x, l.p.y, l.p.z, l.r);
+        U.uLC.value[i].set(...l.c);
+      } else U.uLP.value[i].set(0, 0, -9999, 1);
+    }
+    U.uBlob.value.set(G.mp.x, G.mp.y, G.mp.z - Math.max(0, p.h), 1.25 + p.h * .3);
     fx.speed = damp(fx.speed, (clamp((p.v - 24) / 26) + .12 * (G.cam.sk || 0)) * (p.glide ? 1.4 : 1) * (G.rest ? 0 : 1), 3, rdt); fx.hurt = damp(fx.hurt, 0, 2.6, rdt); fx.slow = damp(fx.slow, clamp((.85 - G.tsT) * 1.6), 6, rdt); fx.bars = 0; fx.flash = damp(fx.flash, 0, 6, rdt); fx.vig = 1; fx.beams = (S.beams ?? 1) * .55 * (1 - .85 * U.uMist.value.x); fx.expo = S.expo ?? 1.04; fx.fade = Math.min(G.lit, fx.fade + rdt * 1.2);
     G.snd.step(rdt, G); G.hud.step(rdt); G.gfx.render(S.focus?.(p) || S.at(p.s + 5, p.x * .5, 0), S.shSize || 17);
   }
-  items(dt) { const big = this.air, G = this, S = G.S, p = G.pl, M = new THREE.Matrix4(); let n = 0; for (const a of S.pick) { if (a.got || (G.scr && a.s < p.s + 9) || a.s < p.s - 6 || a.s > p.s + 85 || n >= 200) continue; const w = S.at(a.s, a.x, a.h + .10 * Math.sin(G.t * 3 + a.ph)); M.makeRotationZ(G.t * 2.4 + a.ph); { const k = (a.gold ? 1.45 : 1) * (big ? 1.6 : 1) * smooth(-5.4, -1.4, a.s - p.s); if (k < .02) continue; M.scale(new V3(k, k, k)); } M.setPosition(w); G.ac.setMatrixAt(n++, M); if (a.s < p.s + 70) { const f = a.gold ? smooth(-1, 5, a.s - p.s) : smooth(-.5, 4, a.s - p.s); if (f > .01) G.glow.add(w, a.gold ? 1.35 : .85, a.gold ? [.70 * f, .38 * f, .08 * f] : [.55 * f, .27 * f, .05 * f]); } } G.ac.count = n; G.ac.instanceMatrix.needsUpdate = true; }
+  items(dt) {
+    const big = this.air, G = this, S = G.S, p = G.pl, M = new THREE.Matrix4();
+    const lights = G.trailLights ||= [];
+    lights.length = 0;
+    celebrateTrail(G);
+    let n = 0;
+    for (const a of S.pick) {
+      const d = a.s - p.s;
+      if (a.got || (G.scr && d < 9) || d < -6 || d > 85 || n >= 200) continue;
+      const k = (a.gold ? 1.45 : 1) * (big ? 1.6 : 1) * smooth(-5.4, -1.4, d);
+      if (k < .02) continue;
+      const w = S.at(a.s, a.x, a.h + .1 * Math.sin(G.t * 3 + a.ph), a.point ||= new V3());
+      M.makeRotationZ(G.t * 2.4 + a.ph);
+      M.scale(new V3(k, k, k));
+      M.setPosition(w);
+      G.ac.setMatrixAt(n++, M);
+      if (d >= 70) continue;
+      const f = a.gold ? smooth(-1, 5, d) : smooth(-.5, 4, d);
+      if (f > .01) G.glow.add(w, a.gold ? 1.35 : .85, a.gold ? [.70 * f, .38 * f, .08 * f] : [.55 * f, .27 * f, .05 * f]);
+      if (G.mode === 'play') lightTrail(G, a, w, lights);
+    }
+    G.ac.count = n;
+    G.ac.instanceMatrix.needsUpdate = true;
+  }
 }

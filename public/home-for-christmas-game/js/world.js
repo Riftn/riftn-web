@@ -196,8 +196,57 @@ c=c*uSkyK;c=mix(c,mistc(d),uMist.x);gl_FragColor=vec4(c,1.);}` })); m.frustumCul
 // ------------------------------------------------------------ snow in the air
 export class Snow {
   constructor(n) { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, 0, 1, 0, 0, -1, 1, 0, 1, 1, 0]), 3)); g.setIndex([0, 1, 2, 2, 1, 3]); const a = new Float32Array(n * 4), r = rng(5); for (let i = 0; i < n * 4; i++) a[i] = r(); g.setAttribute('a', new THREE.InstancedBufferAttribute(a, 4)); this.max = n; g.instanceCount = n; this.u = { uBox: { value: 34 }, uWind: { value: new V3() }, uV: { value: new V3() }, uOff: { value: new V3() }, uExp: { value: .012 }, uSz: { value: 1 }, uAl: { value: 1 } };
-    this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: uni(this.u), vertexShader: GL_V + `attribute vec4 a;uniform vec2 uSkyA;uniform float uBox,uExp,uSz;uniform vec3 uV,uOff;varying vec2 vU;varying vec3 vW;varying float vA;void main(){vec3 cl=vec3(uSkyA.x*uCam.x-uSkyA.y*uCam.y,uSkyA.y*uCam.x+uSkyA.x*uCam.y,uCam.z),p=(fract(a.xyz+(uOff-cl)/uBox)-.5)*uBox;p.xy=vec2(uSkyA.x*p.x+uSkyA.y*p.y,uSkyA.x*p.y-uSkyA.y*p.x);p+=vec3(sin(uTime*1.3+a.w*40.),cos(uTime*1.1+a.w*70.),0.)*.25;vec3 w=uCam+p;vec3 V=normalize(-p);float dist=length(p);vec3 st=uV*uExp;float r=(.010+.026*a.w*a.w)*uSz;r=max(r,dist*.0011);vec3 al=st-V*dot(st,V);float L=length(al);vec3 T=L>1e-4?al/L:vec3(0.,0.,1.);if(L<.001)T=normalize(cross(V,vec3(.3,1.,.2)));vec3 S=normalize(cross(T,V));float len=L+2.*r;w+=S*position.x*r+T*(position.y-.5)*len;vU=vec2(position.x,(position.y*2.-1.));vW=w;vA=min(1.,2.2*r/len+.12)*smoothstep(uBox*.5,uBox*.36,dist)*smoothstep(1.8,5.5,dist);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
-      fragmentShader: GL_LIGHT + `uniform float uAl;varying vec2 vU;varying vec3 vW;varying float vA;void main(){float a=(1.-smoothstep(.2,1.,abs(vU.x)))*(1.-smoothstep(.55,1.,abs(vU.y)));vec3 V=normalize(uCam-vW);vec3 c=vec3(.8,.88,1.)*(uAmbU*1.6+uMoonC*(.7+2.2*pow(max(0.,dot(-V,uMoonD)),3.)))+lamps(vW,V,.9)*.8;gl_FragColor=vec4(c,a*vA*uAl);}` })); this.m.frustumCulled = false; this.m.renderOrder = 20; this.off = this.u.uOff.value; }
+    this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: uni(this.u), vertexShader: GL_V + `
+        attribute vec4 a;
+        uniform vec2 uSkyA;
+        uniform float uBox, uExp, uSz;
+        uniform vec3 uV, uOff;
+        varying vec2 vU;
+        varying vec3 vW;
+        varying float vA, vSoft, vStretch;
+        void main() {
+          vec3 cl = vec3(uSkyA.x*uCam.x-uSkyA.y*uCam.y, uSkyA.y*uCam.x+uSkyA.x*uCam.y, uCam.z);
+          vec3 p = (fract(a.xyz + (uOff - cl) / uBox) - .5) * uBox;
+          p.xy = vec2(uSkyA.x*p.x+uSkyA.y*p.y, uSkyA.x*p.y-uSkyA.y*p.x);
+
+          // Broad flakes flutter slowly. Fine powder changes direction more often.
+          float size = a.w * a.w;
+          float phase = uTime * mix(1.85, .72, size) + 40. * a.x;
+          p += vec3(sin(phase), cos(phase * .81 + a.y * 28.), .42 * sin(phase * 1.4 + a.z * 16.))
+              * mix(.16, .48, size);
+          vec3 w = uCam + p, V = normalize(-p);
+          float dist = length(p);
+          vSoft = (1. - smoothstep(2., 6., dist)) * size;
+          float r = max((.010 + .032 * size) * uSz, dist * .0011) * (1. + vSoft);
+          vec3 motion = uV * uExp;
+          vec3 along = motion - V * dot(motion, V);
+          float L = length(along);
+          vec3 T = L > .001 ? along / L : normalize(cross(V, vec3(.3, 1., .2)));
+          vec3 S = normalize(cross(T, V));
+          float len = L + 2. * r;
+          w += S * position.x * r + T * (position.y - .5) * len;
+          vU = vec2(position.x, position.y * 2. - 1.);
+          vStretch = len / (2. * r);
+          vW = w;
+          vA = min(1., 2.2 * r / len + .12) * (1. - smoothstep(uBox*.36, uBox*.5, dist))
+              * smoothstep(1.8, 5.5, dist) * (1. - .45 * vSoft);
+          gl_Position = projectionMatrix * viewMatrix * vec4(w, 1.);
+        }`,
+      fragmentShader: GL_LIGHT + `
+        uniform float uAl;
+        varying vec2 vU;
+        varying vec3 vW;
+        varying float vA, vSoft, vStretch;
+        void main() {
+          // Round caps on the motion streaks leave a soft disc at rest.
+          vec2 q = vec2(vU.x, max(0., 1. - (1. - abs(vU.y)) * vStretch));
+          float a = 1. - smoothstep(.04, 1., dot(q, q));
+          a *= (1. - .30 * vSoft) * (1. - .28 * vU.y * vU.y);
+          vec3 V = normalize(uCam - vW);
+          vec3 c = vec3(.8,.88,1.) * (uAmbU*1.6 + uMoonC*(.7+2.2*pow(max(0.,dot(-V,uMoonD)),3.)))
+              + lamps(vW,V,.9)*.8;
+          gl_FragColor = vec4(c, a * vA * uAl);
+        }` })); this.m.frustumCulled = false; this.m.renderOrder = 20; this.off = this.u.uOff.value; }
   // the flakes stay where they are in the picture when the ground is counted anew
   tu(v) { const a = U.uSkyA.value; return new V3(a.x * v.x - a.y * v.y, a.y * v.x + a.x * v.y, v.z); }
   warp(cam, M) { this.w0 = this.tu(cam); this.w1 = cam.clone().applyMatrix4(M); }
@@ -221,7 +270,25 @@ export function land(f, x0, x1, y0, y1, nx, ny, warp = 1) {
 }
 // ------------------------------------------------------------ soft glows (lamps, stars, pick-ups)
 export class Glows {
-  constructor(n = 256) { this.n = n; const g = this.g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]), 3)); g.setIndex([0, 1, 2, 2, 1, 3]); this.a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); this.b = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); g.setAttribute('a', this.a); g.setAttribute('b', this.b); g.instanceCount = 0; this.k = 0; this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: uni({}), vertexShader: GL_V + 'attribute vec4 a,b;varying vec2 vU;varying vec4 vB;varying float vF;uniform float uFogD,uGu;uniform vec3 uMist;void main(){vec3 V=uCam-a.xyz;float d=length(V);V/=d;vec3 S=normalize(cross(vec3(0.,0.,1.),V)),Q=cross(V,S);vU=position.xy;vB=b;vF=exp(-d*uFogD*.8)*(1.-.92*min(1.,uGu*1.5))*(1.-uMist.x*smoothstep(uMist.y,uMist.y+uMist.z,d));vec3 w=a.xyz+V*min(1.,d*.2)+(S*vU.x+Q*vU.y)*a.w;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}', fragmentShader: 'varying vec2 vU;varying vec4 vB;varying float vF;void main(){float r=length(vU);if(r>1.)discard;float a=vB.w>.5?.9*exp(-r*r*4.2)*smoothstep(1.,.7,r):pow(1.-r,3.)+.35*pow(1.-r,14.);gl_FragColor=vec4(vB.rgb*a*vF,1.);}' })); this.m.frustumCulled = false; this.m.renderOrder = 22; }
+  constructor(n = 256) { this.n = n; const g = this.g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0]), 3)); g.setIndex([0, 1, 2, 2, 1, 3]); this.a = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); this.b = new THREE.InstancedBufferAttribute(new Float32Array(n * 4), 4); g.setAttribute('a', this.a); g.setAttribute('b', this.b); g.instanceCount = 0; this.k = 0; this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: uni({}), vertexShader: GL_V + 'attribute vec4 a,b;varying vec2 vU;varying vec4 vB;varying float vF;uniform float uFogD,uGu;uniform vec3 uMist;void main(){vec3 V=uCam-a.xyz;float d=length(V);V/=d;vec3 S=normalize(cross(vec3(0.,0.,1.),V)),Q=cross(V,S);vU=position.xy;vB=b;vF=exp(-d*uFogD*.8)*(1.-.92*min(1.,uGu*1.5))*(1.-uMist.x*smoothstep(uMist.y,uMist.y+uMist.z,d));vec3 w=a.xyz+V*min(1.,d*.2)+(S*vU.x+Q*vU.y)*a.w;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}', fragmentShader: `
+      varying vec2 vU;
+      varying vec4 vB;
+      varying float vF;
+      void main() {
+        float r = length(vU);
+        if (r > 1.) discard;
+        float a;
+        if (vB.w > 1.5) {
+          vec2 q = abs(vU);
+          float ray = min(q.x, q.y) * (5. + 10. * r);
+          a = (1. - smoothstep(0., 1., ray)) * (1. - r) + .4 * exp(-16. * r * r);
+        } else if (vB.w > .5) {
+          a = .9 * exp(-r * r * 4.2) * (1. - smoothstep(.7, 1., r));
+        } else {
+          a = pow(1. - r, 3.) + .35 * pow(1. - r, 14.);
+        }
+        gl_FragColor = vec4(vB.rgb * a * vF, 1.);
+      }` })); this.m.frustumCulled = false; this.m.renderOrder = 22; }
   begin() { this.k = 0; } add(p, r, c, ring = 0) { if (this.k >= this.n) return; const o = this.k++ * 4; this.a.array.set([p.x, p.y, p.z, r], o); this.b.array.set([c[0], c[1], c[2], ring], o); } end() { this.g.instanceCount = this.k; this.a.needsUpdate = this.b.needsUpdate = true; }
 }
 
