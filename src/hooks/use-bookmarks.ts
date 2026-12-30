@@ -1,5 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getSavedPosts, getLikedPosts, getWatchHistory, clearWatchHistory, toggleSavePost, DeHubNFT, getNFTInfo } from '@/lib/api/dehub';
 import { useAuth } from '@/contexts/AuthContext';
@@ -8,7 +8,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { mapToImagePost, mapToTextPost, mapToVideoItem, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
 import { isReelVideo } from '@/lib/profile-reel';
 import type { FeedItem } from '@/types/feed.types';
-import { bumpSaveCount } from '@/hooks/use-post-save-count';
+import { bumpSaveCount, saveCountKey } from '@/hooks/use-post-save-count';
 
 export type BookmarkType = 'all' | 'liked' | 'history' | 'folders' | 'ppv' | 'images' | 'videos' | 'music' | 'text';
 
@@ -19,6 +19,9 @@ function isMusicNFT(nft: DeHubNFT): boolean {
 }
 
 const PAGE_SIZE = 20;
+
+const savedPostsKey = (wallet: string | null, sort = 'all') =>
+  ['bookmarks', 'saved', wallet, sort] as const;
 
 /**
  * A saved post is drawn from the same mappers as Home, so it looks the way it
@@ -51,12 +54,14 @@ export function bookmarkFeedItem(nft: DeHubNFT, index = 0): FeedItem {
 // ============================================================================
 
 export function useBookmarks(type: BookmarkType = 'all', searchQuery: string = '', sort?: 'oldest' | 'newest') {
-  const { isAuthenticated, walletAddress } = useAuth();
+  const { isAuthenticated, walletAddress: address } = useAuth();
+  const walletAddress = isAuthenticated ? address : null;
+  const wallet = walletAddress?.toLowerCase() ?? null;
   const queryClient = useQueryClient();
 
   // Saved posts query with infinite scroll
   const savedQuery = useInfiniteQuery({
-    queryKey: ['bookmarks', 'saved', sort ?? 'all'],
+    queryKey: savedPostsKey(wallet, sort),
     queryFn: async ({ pageParam = 1 }) => {
       const response = await getSavedPosts(pageParam, PAGE_SIZE, sort);
       const data = response.result || [];
@@ -71,13 +76,13 @@ export function useBookmarks(type: BookmarkType = 'all', searchQuery: string = '
     initialPageParam: 1,
     // 'folders' is served by BookmarkFoldersPanel off its own endpoint — this
     // query would otherwise fetch the whole saved list behind an unused tab.
-    enabled: isAuthenticated && type !== 'liked' && type !== 'history' && type !== 'ppv' && type !== 'folders',
+    enabled: !!walletAddress && type !== 'liked' && type !== 'history' && type !== 'ppv' && type !== 'folders',
     staleTime: 2 * 60 * 1000,
   });
 
   // Watch history query with infinite scroll
   const historyQuery = useInfiniteQuery({
-    queryKey: ['bookmarks', 'history'],
+    queryKey: ['bookmarks', 'history', wallet],
     queryFn: async ({ pageParam = 0 }) => {
       const response = await getWatchHistory(pageParam, PAGE_SIZE, walletAddress || undefined);
       const data = response.result || [];
@@ -88,13 +93,13 @@ export function useBookmarks(type: BookmarkType = 'all', searchQuery: string = '
     },
     getNextPageParam: (lastPage) => lastPage.nextPage,
     initialPageParam: 0,
-    enabled: isAuthenticated && type === 'history',
+    enabled: !!walletAddress && type === 'history',
     staleTime: 2 * 60 * 1000,
   });
 
   // Liked posts query with infinite scroll
   const likedQuery = useInfiniteQuery({
-    queryKey: ['bookmarks', 'liked'],
+    queryKey: ['bookmarks', 'liked', wallet],
     queryFn: async ({ pageParam = 1 }) => {
       const response = await getLikedPosts(pageParam, PAGE_SIZE);
       const items = response.result || [];
@@ -108,7 +113,7 @@ export function useBookmarks(type: BookmarkType = 'all', searchQuery: string = '
     },
     getNextPageParam: (lastPage) => lastPage.nextPage,
     initialPageParam: 1,
-    enabled: isAuthenticated && type === 'liked',
+    enabled: !!walletAddress && type === 'liked',
     staleTime: 2 * 60 * 1000,
   });
 
@@ -267,7 +272,8 @@ export function useClearWatchHistory() {
  */
 export function useBookmarkPost(tokenId: string | number) {
   const { t: _copy } = _useCopy();
-  const { isAuthenticated, openLoginModal } = useAuth();
+  const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
+  const wallet = isAuthenticated ? walletAddress?.toLowerCase() ?? null : null;
   const queryClient = useQueryClient();
   
   // Check if this post is in the bookmarks. Every card in every mounted feed
@@ -275,7 +281,7 @@ export function useBookmarkPost(tokenId: string | number) {
   // bookmark toggle only re-renders the cards whose boolean actually flipped
   // instead of every card in the app.
   const { data: derivedBookmarked = false } = useInfiniteQuery({
-    queryKey: ['bookmarks', 'saved', 'all'],
+    queryKey: savedPostsKey(wallet),
     queryFn: async ({ pageParam = 1 }) => {
       const response = await getSavedPosts(pageParam, PAGE_SIZE);
       return {
@@ -285,7 +291,7 @@ export function useBookmarkPost(tokenId: string | number) {
     },
     getNextPageParam: (lastPage) => lastPage.nextPage,
     initialPageParam: 1,
-    enabled: isAuthenticated,
+    enabled: !!wallet,
     staleTime: 2 * 60 * 1000,
     select: (data) =>
       data.pages.some(page =>
@@ -296,25 +302,44 @@ export function useBookmarkPost(tokenId: string | number) {
   // Optimistic override: the icon flips the instant the user taps, while the
   // server call + background list refresh happen behind it. Cleared once the
   // refetched list agrees with the override.
-  const [override, setOverride] = useState<boolean | null>(null);
+  const target = useMemo(() => ({ wallet, tokenId }), [wallet, tokenId]);
+  const active = useRef<typeof target | null>(target);
+  const pending = useRef(new Set<typeof target>());
+  useLayoutEffect(() => {
+    active.current = target;
+    return () => { active.current = null; };
+  }, [target]);
+  const [choice, setChoice] = useState<{ target: typeof target; saved: boolean } | null>(null);
+  const override = choice?.target === target ? choice.saved : null;
   useEffect(() => {
-    if (override !== null && derivedBookmarked === override) setOverride(null);
-  }, [derivedBookmarked, override]);
+    if (choice && (choice.target !== target || derivedBookmarked === choice.saved)) setChoice(null);
+  }, [choice, derivedBookmarked, target]);
   const isBookmarked = override ?? derivedBookmarked;
 
   const toggleMutation = useMutation({
-    mutationFn: (_vars: { next: boolean; onSaved?: () => void }) => toggleSavePost(tokenId),
-    onSuccess: (_data, { next, onSaved }) => {
+    scope: { id: 'bookmark:' + wallet + ':' + tokenId },
+    mutationFn: (vars: { target: typeof target; next: boolean; onSaved?: () => void }) => {
+      if (vars.target !== active.current) throw new Error('Bookmark target changed');
+      return toggleSavePost(vars.target.tokenId, vars.next);
+    },
+    onSettled: (_data, _error, vars) => { pending.current.delete(vars.target); },
+    onSuccess: (_data, { target: submitted, next, onSaved }) => {
       // Background refresh of the saved lists only — liked/history/ppv are
       // untouched by a save toggle, so don't tear those down.
-      queryClient.invalidateQueries({ queryKey: ['bookmarks', 'saved'] });
+      queryClient.invalidateQueries({ queryKey: ['bookmarks', 'saved', submitted.wallet] });
+      if (submitted !== active.current) return;
+      toast.success(next ? _copy("copy.037df3bbbaee", { defaultValue: "Saved to bookmarks" }) : _copy("copy.e4d2fa5b248e", { defaultValue: "Removed from bookmarks" }));
       // Only on the save half of the toggle — un-bookmarking shouldn't offer to
       // file the post anywhere.
       if (next) onSaved?.();
     },
-    onError: (_err, { next }) => {
-      setOverride(!next);
-      bumpSaveCount(queryClient, tokenId, next ? -1 : 1);
+    onError: (_err, { target: submitted, next }) => {
+      if (submitted !== active.current) {
+        queryClient.invalidateQueries({ queryKey: saveCountKey(submitted.tokenId) });
+        return;
+      }
+      setChoice({ target: submitted, saved: !next });
+      bumpSaveCount(queryClient, submitted.tokenId, next ? -1 : 1);
       toast.error(_copy("copy.eb59ee20e10b", { defaultValue: "Couldn't update bookmark" }));
     },
   });
@@ -324,16 +349,17 @@ export function useBookmarkPost(tokenId: string | number) {
    *   used to offer folder selection after saving.
    */
   const toggleBookmark = (onSaved?: () => void) => {
-    if (!isAuthenticated) {
+    if (!wallet) {
       openLoginModal();
       return;
     }
 
+    if (pending.current.has(target)) return;
+    pending.current.add(target);
     const next = !isBookmarked;
-    setOverride(next);
+    setChoice({ target, saved: next });
     bumpSaveCount(queryClient, tokenId, next ? 1 : -1);
-    toast.success(next ? _copy("copy.037df3bbbaee", { defaultValue: "Saved to bookmarks" }) : _copy("copy.e4d2fa5b248e", { defaultValue: "Removed from bookmarks" }));
-    toggleMutation.mutate({ next, onSaved });
+    toggleMutation.mutate({ target, next, onSaved });
   };
 
   return {

@@ -85,6 +85,8 @@ describe('comment draft cache', () => {
     expect(reply?.text).toBe('a reply nobody could see');
     expect(reply?.parentId).toBe('c9');
     expect(localStorage.getItem('dehub-comment-drafts')).toBeNull();
+    __resetDraftCacheForTests();
+    expect(loadDraft('8')).toMatchObject({ text: 'a reply nobody could see', parentId: 'c9' });
   });
 
   it('forgets a draft nobody came back to', () => {

@@ -42,7 +42,7 @@ export function useDuoPlayer(stream: LiveStream, videoRef: RefObject<HTMLVideoEl
   const [waiting, setWaiting] = useState(true);
   const [ratio, setRatio] = useState<number>();
   const allowed = useLivePlaybackAllowed();
-  const { broadcastPaused, broadcastEnded } = useLivePlaybackFeedback(streamId, waiting, true, stream.liveStatus);
+  const { broadcastPaused, broadcastEnded, refreshingPlayback } = useLivePlaybackFeedback(streamId, waiting, true, stream.liveStatus);
   const hlsRef = useRef<Hls | null>(null);
   const sessionRef = useRef<WhepSubscription | null>(null);
   const keepSession = useRef(false);
@@ -65,7 +65,7 @@ export function useDuoPlayer(stream: LiveStream, videoRef: RefObject<HTMLVideoEl
   useEffect(() => {
     const video = videoRef.current;
     const urls = urlsKey.split('\n').filter(Boolean);
-    if (!video || !urls.length || broadcastPaused) return;
+    if (!video || !urls.length || broadcastPaused || refreshingPlayback) return;
     let gone = false;
     let retry: ReturnType<typeof setTimeout> | undefined;
     let urlIndex = 0;
@@ -210,7 +210,7 @@ export function useDuoPlayer(stream: LiveStream, videoRef: RefObject<HTMLVideoEl
       video.removeAttribute('src');
       video.load();
     };
-  }, [urlsKey, broadcastPaused, videoRef]);
+  }, [urlsKey, broadcastPaused, refreshingPlayback, videoRef]);
 
   useEffect(() => { if (allowed && videoRef.current?.paused) playRef.current(); }, [allowed, videoRef]);
 

@@ -535,10 +535,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const timeshiftControlRef = useRef<TimeshiftControl | null>(null);
   // If stream.isLive is false, treat as ended immediately — don't try to play a dead HLS URL
   const [streamEnded, setStreamEnded] = useState(!liveNow);
-  const { broadcastPaused, broadcastEnded, waitingTooLong } = useLivePlaybackFeedback(stream.streamId, isBuffering, liveNow && !streamEnded, stream.liveStatus);
+  const { broadcastPaused, broadcastEnded, waitingTooLong, refreshingPlayback } = useLivePlaybackFeedback(stream.streamId, isBuffering, liveNow && !streamEnded, stream.liveStatus);
   const broadcastPausedRef = useRef(broadcastPaused);
   broadcastPausedRef.current = broadcastPaused;
-  const mediaUnavailable = broadcastPaused || broadcastEnded || streamEnded;
+  const mediaUnavailable = refreshingPlayback || broadcastPaused || broadcastEnded || streamEnded;
   const mediaUnavailableRef = useRef(mediaUnavailable);
   mediaUnavailableRef.current = mediaUnavailable;
   // The room says it is over: show the ended state now, not on the next refetch.

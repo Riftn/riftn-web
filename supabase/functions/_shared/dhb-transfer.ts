@@ -147,20 +147,9 @@ export async function readTokenReceipt(txHash: string, wallet: string, purpose: 
 /**
  * Verify a transfer AND claim it, so it cannot pay for something else.
  *
- * `verifyDhbPayment` on its own answers "did this wallet send N DHB in the last
- * hour" and writes nothing down. Every feature that asked kept its own private
- * ledger of spent hashes, and none could see the others — so one transfer was
- * redeemable once per feature. Send a governance fee, then present the same
- * hash for an AI receipt, a stage voice and a dubbing tab, all inside the hour.
- *
- * The claim is keyed on the hash and records the purpose. Re-presenting the
- * same hash for the SAME purpose is a retry and passes through: the feature's
- * own table already decides whether that retry is legitimate, at the
- * granularity it cares about. A different purpose is a replay and is refused.
- *
- * Falls back to verify-only if the table is not there yet — the migration is
- * applied by hand, and taking every payment offline until it runs would be a
- * worse failure than the one being fixed.
+ * Only a confirmed insert or a matching stored claim can proceed. A retry
+ * uses the original receipt. Each feature still handles repeated requests
+ * for its own recorded payment.
  */
 export async function claimDhbPayment(
   txHash: string,
@@ -183,35 +172,40 @@ export async function claimDhbPayment(
   const hash = payment.hash.toLowerCase();
   const holder = wallet.toLowerCase();
 
-  const { error } = await admin.from('dhb_payment_claims').insert({
+  const claim = {
     tx_hash: hash,
     purpose,
     wallet_address: holder,
     dhb: Math.floor(payment.dhb),
     chain: payment.chain,
-  });
+  };
+  const pending = (): DhbPaymentResult => {
+    console.warn('[dhb-transfer] payment claim unconfirmed');
+    return { ok: false, reason: 'That payment could not be recorded.' };
+  };
 
-  if (!error) return payment;
-
-  // Already claimed. Whose, and for what?
-  const { data: existing, error: readError } = await admin
-    .from('dhb_payment_claims')
-    .select('purpose, wallet_address')
-    .eq('tx_hash', hash)
-    .maybeSingle();
-
-  if (readError || !existing) {
-    // The table is missing (migration not yet applied) or unreadable. Say so
-    // once and behave as before rather than refusing a real payment.
-    console.warn('[dhb-transfer] claim ledger unavailable, falling back to verify-only', error.message);
-    return payment;
+  try {
+    const result = await admin.from('dhb_payment_claims').insert(claim);
+    if (result?.error === null && result.status >= 200 && result.status < 300) return payment;
+  } catch {
+    // The write may have committed even if the response was lost.
   }
 
-  if (existing.purpose === purpose && String(existing.wallet_address).toLowerCase() === holder) {
-    return payment; // same wallet, same feature — a retry, not a replay
+  try {
+    const { data: existing, error } = await admin
+      .from('dhb_payment_claims')
+      .select('purpose, wallet_address, dhb, chain')
+      .eq('tx_hash', hash)
+      .maybeSingle();
+    if (error || !existing) return pending();
+    if (existing.purpose === purpose && String(existing.wallet_address).toLowerCase() === holder) {
+      if (existing.chain !== claim.chain || existing.dhb !== claim.dhb) return pending();
+      return payment;
+    }
+  } catch {
+    return pending();
   }
 
-  console.warn(`[dhb-transfer] replay refused: ${hash} claimed for ${existing.purpose}, presented for ${purpose}`);
   return {
     ok: false,
     reason: 'That transfer has already paid for something else. Send a new one.',

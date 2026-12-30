@@ -40,6 +40,7 @@ import { StreamBotPanel } from './StreamBotPanel';
 import { PollPanel } from './PollPanel';
 import { RecapPanel } from './RecapPanel';
 import { HighlightsPanel } from './HighlightsPanel';
+import { RunningStream } from './RunningStream';
 import { QuickControls } from './QuickControls';
 import { SubathonPanel } from './SubathonPanel';
 import { PointsPanel } from './PointsPanel';
@@ -272,6 +273,7 @@ export function LiveStudio() {
       {justEnded && <RecapPanel address={walletAddress} streamId={justEnded} />}
 
       <StudioGroup id="stream" title={t('liveStudio.groups.stream')}>
+        <RunningStream address={walletAddress} />
         <QuickControls overlay={data} queryKey={myOverlayKey} />
         <DestinationsPanel address={walletAddress} />
         <ObsPanel

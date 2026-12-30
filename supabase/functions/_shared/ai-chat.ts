@@ -13,6 +13,7 @@
 import { tryFree } from './free-models.ts';
 import { createUsageMeter, type UsageMeter } from './ai-usage.ts';
 import { openAiKey, openAiMessages } from './openai-chat.ts';
+import { controlRpc } from './provider-control.ts';
 
 const OPENAI_URL = 'https://api.openai.com/v1/chat/completions';
 
@@ -115,6 +116,25 @@ const deadDirectModels = new Set<string>();
  */
 const QUOTA_BACKOFF_MS = 5 * 60 * 1000;
 let directQuotaUntil = 0;
+const CHAT_QUOTA = 'chat:google:project';
+
+// Only the shared project key uses this lease. An isolate's one-hour timer
+// alone cannot stop cold starts from repeatedly probing an exhausted key.
+async function claimChatQuota() {
+  const token = crypto.randomUUID();
+  const args = { p_provider: CHAT_QUOTA, p_token: token };
+  const claim = await controlRpc<{ allowed: boolean; probe?: boolean }>('claim_provider_attempt', args)
+    .catch(() => undefined);
+  // Preserve direct routing during a control-plane outage. Local limits
+  // still apply and no request data is sent to the control service.
+  if (claim?.allowed === false) return null;
+  return async (status: number) => {
+    if (status !== 402 && !claim?.probe) return;
+    await controlRpc('finish_provider_attempt', {
+      ...args, p_probe: claim?.probe === true, p_cooldown_seconds: status === 402 ? 3600 : 0,
+    }).catch(() => console.warn('provider_control_write_failed', CHAT_QUOTA));
+  };
+}
 
 export interface AiChatOptions {
   /**
@@ -176,6 +196,13 @@ async function tryDirect(
   const candidates = [...new Set(DIRECT_MODELS[requested] ?? [])].filter((m) => !deadDirectModels.has(m));
   if (candidates.length === 0) return { reason: DIRECT_MODELS[requested] ? 'direct_models_unavailable' : 'direct_model_unsupported' };
 
+  const finishQuota = await claimChatQuota();
+  if (!finishQuota) {
+    directQuotaUntil = Date.now() + 15_000;
+    return { reason: 'direct_quota_backoff' };
+  }
+  opts.signal?.throwIfAborted();
+
   const tag = opts.label ? `[${opts.label}]` : '[ai-chat]';
 
   for (const model of candidates) {
@@ -194,6 +221,13 @@ async function tryDirect(
         signal: opts.signal,
       });
 
+      // A missing model does not indicate whether the account has quota.
+      // Keep the probe until the next candidate or the bounded lease expiry.
+      if (res.status !== 404) {
+        if (res.status === 402) directQuotaUntil = Date.now() + 60 * 60 * 1000;
+        await finishQuota(res.status);
+      }
+
       // Only a 404 is about the model id, and it will stay true for this
       // isolate's lifetime — so retire that id and try the next one. A 401,
       // 429 or 5xx says nothing about the id, and walking the whole ladder on
@@ -210,7 +244,6 @@ async function tryDirect(
         meter.record(attempt(res.status, 'http_error'));
         // 402 is a key with no paid quota at all; it will not recover in minutes.
         if (res.status === 429) directQuotaUntil = Date.now() + QUOTA_BACKOFF_MS;
-        if (res.status === 402) directQuotaUntil = Date.now() + 60 * 60 * 1000;
         console.log(`${tag} gemini direct ${res.status} on ${model}, falling back to openai`);
         await res.body?.cancel().catch(() => {});
         return { reason: `direct_http_${res.status}` };

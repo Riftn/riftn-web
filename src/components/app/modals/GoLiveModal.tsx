@@ -24,6 +24,7 @@ import { RecordingOffSwitch } from '@/components/app/live/studio/QuickControls';
 
 import X from "@/components/ui/cut-icons/close";
 
+import StudioIcon from '@/components/ui/cut-icons/command';
 import { EndStreamConfirmDialog } from '@/components/app/modals/EndStreamConfirmDialog';
 import { EncoderPrivateList } from '@/components/app/live/private/PrivateLiveRequests';
 import { BroadcasterViewersSheet } from '@/components/app/live/BroadcasterViewersSheet';
@@ -1951,7 +1952,14 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
               height="56px"
             />
           ) : (
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              {/* Goals, polls and alerts. A new tab: this window keeps the chat. */}
+              <button
+                onClick={() => window.open('/live-studio', '_blank', 'noopener')}
+                className="flex h-14 basis-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 text-sm font-medium text-white transition-colors hover:bg-white/10 sm:flex-1 sm:basis-0"
+              >
+                <StudioIcon className="h-4 w-4" /> {t('liveStudio.title')}
+              </button>
               <button
                 onClick={() => setConfirmEnd(true)}
                 className="flex-1 h-14 flex items-center justify-center gap-2 rounded-xl bg-white/5 border border-white/10 text-white text-sm font-medium hover:bg-white/10 transition-colors"

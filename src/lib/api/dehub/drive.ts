@@ -208,6 +208,8 @@ const HASH_LIMIT = 96 * 1024 * 1024;
 type Listener = (jobs: UploadJob[]) => void;
 const listeners = new Set<Listener>();
 const sources = new Map<string, File>();
+const active = new Map<string, AbortController>();
+let watching = false;
 let jobs: UploadJob[] = [];
 let onSaved: ((job: UploadJob) => void) | null = null;
 
@@ -233,7 +235,7 @@ export function onUploadSaved(cb: ((job: UploadJob) => void) | null) {
 }
 
 export function clearFinishedUploads() {
-  jobs = jobs.filter((j) => j.state === 'uploading' || j.state === 'waiting');
+  jobs = jobs.filter((j) => j.state !== 'saved');
   emit();
 }
 
@@ -243,6 +245,7 @@ export function dismissUpload(key: string) {
     void apiCall(`/api/drive/uploads/${job.uploadId}`, { method: 'DELETE', requiresAuth: true }).catch(() => undefined);
   }
   sources.delete(key);
+  active.get(key)?.abort();
   jobs = jobs.filter((j) => j.key !== key);
   emit();
 }
@@ -271,13 +274,19 @@ export function queueUploads(files: File[], folderId: string | null, maxBytes = 
 
 export function retryUpload(key: string) {
   const job = jobs.find((j) => j.key === key);
-  if (!job || !sources.has(key)) return;
+  if (!job || !sources.has(key) || active.has(key)) return;
   patch(key, { state: 'waiting', error: undefined });
   pump();
 }
 
 function pump() {
-  const running = jobs.filter((j) => j.state === 'uploading').length;
+  if (!watching && typeof window !== 'undefined') {
+    watching = true;
+    window.addEventListener('online', () => {
+      for (const job of jobs) if (job.state === 'offline' && job.uploadId) retryUpload(job.key);
+    });
+  }
+  const running = active.size;
   const next = jobs.filter((j) => j.state === 'waiting').slice(0, Math.max(0, MAX_FILES_AT_ONCE - running));
   for (const job of next) void run(job.key);
 }
@@ -292,7 +301,7 @@ async function sha256Hint(file: File): Promise<string | undefined> {
   }
 }
 
-function putPiece(url: string, body: Blob, onProgress: (loaded: number) => void): Promise<string | null> {
+function putPiece(signal: AbortSignal, url: string, body: Blob, onProgress: (loaded: number) => void): Promise<string | null> {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('PUT', url);
@@ -304,6 +313,10 @@ function putPiece(url: string, body: Blob, onProgress: (loaded: number) => void)
     xhr.onerror = () => reject(new Error('network'));
     xhr.ontimeout = () => reject(new Error('network'));
     xhr.timeout = 10 * 60 * 1000;
+    const abort = () => xhr.abort();
+    xhr.onabort = () => reject(new Error('cancelled'));
+    xhr.onloadend = () => signal.removeEventListener('abort', abort);
+    signal.addEventListener('abort', abort, { once: true });
     xhr.send(body);
   });
 }
@@ -313,7 +326,10 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 async function run(key: string) {
   const file = sources.get(key);
   const job = jobs.find((j) => j.key === key);
-  if (!file || !job) return;
+  if (!file || !job || active.has(key)) return;
+  const controller = new AbortController();
+  const { signal } = controller;
+  active.set(key, controller);
   patch(key, { state: 'uploading', progress: Math.max(job.progress, 0.001) });
   try {
     let uploadId = job.uploadId;
@@ -329,17 +345,26 @@ async function run(key: string) {
       partCount = state.partCount;
       for (const p of state.parts) done.set(p.partNumber, p.etag);
     } else {
+      const sha256 = await sha256Hint(file);
+      if (signal.aborted) return;
       const started = unwrap<{ deduped: boolean; uploadId?: string; partSize?: number; partCount?: number; file: DriveFile }>(
         await apiCall('/api/drive/uploads', {
           method: 'POST',
           requiresAuth: true,
-          body: { name: file.name, size: file.size, mime: file.type || 'application/octet-stream', folderId: job.folderId || undefined, sha256: await sha256Hint(file) },
+          body: { name: file.name, size: file.size, mime: file.type || 'application/octet-stream', folderId: job.folderId || undefined, sha256 },
         }),
       );
+      if (signal.aborted) {
+        if (started.uploadId && !started.deduped) {
+          void apiCall(`/api/drive/uploads/${started.uploadId}`, { method: 'DELETE', requiresAuth: true }).catch(() => undefined);
+        }
+        return;
+      }
       if (started.deduped) {
         patch(key, { state: 'saved', progress: 1, file: started.file });
         sources.delete(key);
-        onSaved?.(jobs.find((j) => j.key === key)!);
+        const saved = jobs.find((j) => j.key === key);
+        if (saved) onSaved?.(saved);
         return;
       }
       uploadId = started.uploadId!;
@@ -357,7 +382,7 @@ async function run(key: string) {
     };
     report();
 
-    const todo = Array.from({ length: partCount }, (_, i) => i + 1).filter((n) => !done.has(n));
+    const queue = Array.from({ length: partCount }, (_, i) => i + 1).filter((n) => !done.has(n));
     let urls: Record<number, string> = {};
     const urlFor = async (n: number) => {
       if (!urls[n]) {
@@ -370,19 +395,18 @@ async function run(key: string) {
       return urls[n];
     };
 
-    const queue = [...todo];
     const worker = async () => {
       while (queue.length) {
         const n = queue.shift()!;
         const blob = file.slice((n - 1) * partSize, Math.min(file.size, n * partSize));
         for (let attempt = 0; ; attempt++) {
+          if (signal.aborted) return;
+          // Release the slot while offline. Resume from confirmed parts on reconnect.
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) throw new Error('offline');
           try {
-            if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-              patch(key, { state: 'offline' });
-              await new Promise<void>((r) => window.addEventListener('online', () => r(), { once: true }));
-              patch(key, { state: 'uploading' });
-            }
-            const etag = await putPiece(await urlFor(n), blob, (l) => {
+            const url = await urlFor(n);
+            if (signal.aborted) return;
+            const etag = await putPiece(signal, url, blob, (l) => {
               loaded.set(n, l);
               report();
             });
@@ -391,7 +415,7 @@ async function run(key: string) {
             report();
             break;
           } catch (err) {
-            if (attempt >= 4) throw err;
+            if (signal.aborted || attempt >= 4) throw err;
             // An expired signature: ask for a fresh one.
             delete urls[n];
             await sleep(1000 * 2 ** attempt);
@@ -399,22 +423,29 @@ async function run(key: string) {
         }
       }
     };
-    await Promise.all(Array.from({ length: Math.min(MAX_PARALLEL_PIECES, Math.max(1, queue.length)) }, worker));
+    const results = await Promise.allSettled(Array.from({ length: Math.min(MAX_PARALLEL_PIECES, Math.max(1, queue.length)) }, worker));
 
+    if (signal.aborted) return;
+    const failure = results.find(result => result.status === 'rejected');
+    if (failure?.status === 'rejected') throw failure.reason;
     const parts = [...done.entries()].filter(([, etag]) => !!etag).map(([partNumber, etag]) => ({ partNumber, etag }));
     const completed = unwrap<{ file: DriveFile }>(
       await apiCall(`/api/drive/uploads/${uploadId}/complete`, { method: 'POST', requiresAuth: true, body: { parts } }),
     );
+    if (signal.aborted) return;
     patch(key, { state: 'saved', progress: 1, file: completed.file });
     sources.delete(key);
-    onSaved?.(jobs.find((j) => j.key === key)!);
+    const saved = jobs.find((j) => j.key === key);
+    if (saved) onSaved?.(saved);
   } catch (err) {
+    if (signal.aborted) return;
     const code = driveErrorCode(err);
     patch(key, {
       state: code === 'storage_full' ? 'full' : code === 'file_too_big' ? 'too_big' : typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'failed',
       error: code,
     });
   } finally {
+    active.delete(key);
     pump();
   }
 }
