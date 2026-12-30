@@ -46,9 +46,9 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
   const [bulkProcessing, setBulkProcessing] = useState<'accept' | 'reject' | null>(null);
 
   const { data: requests = [], isLoading, isLoadingError, refetch } = useQuery({
-    queryKey: ['follow-requests'],
+    queryKey: ['follow-requests', walletAddress],
     queryFn: getFollowRequests,
-    enabled: open,
+    enabled: open && !!walletAddress,
     staleTime: 1000 * 30,
   });
 
@@ -64,7 +64,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
   });
   // Answered: the row goes at once, the list is read again behind it.
   const answered = (requestId: string) => {
-    queryClient.setQueryData<FollowRequestItem[]>(['follow-requests'], (rows) => rows?.filter((row) => (row.id || row.address) !== requestId));
+    queryClient.setQueryData<FollowRequestItem[]>(['follow-requests', walletAddress], (rows) => rows?.filter(row => row.id !== requestId));
     invalidateRequests();
     settle(requestId);
   };
@@ -98,7 +98,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
   });
 
   const acceptAllMutation = useMutation({
-    mutationFn: acceptAllFollowRequests,
+    mutationFn: () => acceptAllFollowRequests(requests.map(row => row.id)),
     onMutate: () => setBulkProcessing('accept'),
     onSuccess: () => {
       invalidateRequests();
@@ -112,7 +112,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
   });
 
   const rejectAllMutation = useMutation({
-    mutationFn: rejectAllFollowRequests,
+    mutationFn: () => rejectAllFollowRequests(requests.map(row => row.id)),
     onMutate: () => setBulkProcessing('reject'),
     onSuccess: () => {
       invalidateRequests();
@@ -194,7 +194,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
             />
           ) : (
             requests.map((request) => {
-              const requestId = request.id || request.address;
+              const requestId = request.id;
               const isProcessing = processingIds.has(requestId) || isBulkProcessing;
               const avatarUrl = buildAvatarUrl(request.address, request.avatarImageUrl || request.avatarUrl);
               const displayName = personName(request);

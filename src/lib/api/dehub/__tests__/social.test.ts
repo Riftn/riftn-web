@@ -248,6 +248,24 @@ describe('getFollowList', () => {
 // ──────────────────────────────────────────────
 
 describe('follow request management', () => {
+  it('keeps request IDs across pages and drops repeated rows', async () => {
+    const row = (requestId: string) => ({ requestId, user: { address: '0x' + requestId } });
+    const fetch = mockFetch({ items: [row('a'), row('b')], pagination: { hasMore: false } });
+    fetch.mockResolvedValueOnce(new Response(JSON.stringify({
+      items: [row('a')], pagination: { hasMore: true, totalPages: 2 },
+    })));
+    const { getFollowRequests } = await import('@/lib/api/dehub/social');
+    expect((await getFollowRequests()).map(row => row.id)).toEqual(['a', 'b']);
+    expect(String(fetch.mock.calls[1][0])).toContain('page=2');
+  });
+
+  it('rejects a bookmark error sent with HTTP success', async () => {
+    mockFetch({ status: 'error', message: 'No user' });
+    const { toggleSavePost } = await import('@/lib/api/dehub/feed');
+    await expect(toggleSavePost(123, true)).rejects.toThrow();
+    expect(JSON.parse(String(fetchOpts()?.body))).toEqual({ tokenId: 123, saved: true });
+  });
+
   it('getFollowRequests unwraps result array', async () => {
     const items = [{ id: 'r1', address: '0x1' }];
     mockFetch({ result: items });
@@ -257,14 +275,27 @@ describe('follow request management', () => {
     expect(result).toEqual(items);
   });
 
-  it('approveFollowRequest calls correct endpoint', async () => {
-    mockFetch({ result: true });
+  it('normalizes the server acknowledgement before notifying the caller', async () => {
+    mockFetch({ status: true, message: 'Follow request accepted' });
     const { approveFollowRequest } = await import('@/lib/api/dehub/social');
 
-    await approveFollowRequest('req-123');
+    await expect(approveFollowRequest('req-123')).resolves.toEqual({ result: true });
     
     expect(fetchUrl()).toContain('/api/follow-requests/req-123/accept');
     expect(fetchOpts()?.method).toBe('POST');
+  });
+
+  it.each([{}, { status: false }, { status: true, result: false }])('rejects uncertain acknowledgements %o', async body => {
+    mockFetch(body);
+    const { approveFollowRequest } = await import('@/lib/api/dehub/social');
+    await expect(approveFollowRequest('req-123')).rejects.toThrow();
+  });
+
+  it('keeps the selection fixed when submitting a bulk decision', async () => {
+    mockFetch({ status: true, accepted: 1 });
+    const { acceptAllFollowRequests } = await import('@/lib/api/dehub/social');
+    await acceptAllFollowRequests(['selected']);
+    expect(JSON.parse(String(fetchOpts()?.body))).toEqual({ requestIds: ['selected'] });
   });
 
   it('rejectFollowRequest calls correct endpoint', async () => {

@@ -104,7 +104,7 @@ import { ClearNotificationsControl } from '@/components/app/notifications/ClearN
 import { readyProfile } from '@/lib/open-profile';
 import { warmNotificationTarget } from '@/lib/notification-prefetch';
 import { SEOHead } from '@/components/SEOHead';
-import { DEHUB_CDN_BASE, getNFTInfo, getFollowRequests, approveFollowRequest, rejectFollowRequest, getInAppPref, type NotificationKey } from '@/lib/api/dehub';
+import { DEHUB_CDN_BASE, getNFTInfo, approveFollowRequest, rejectFollowRequest, getInAppPref, type NotificationKey } from '@/lib/api/dehub';
 import { mapNFTToFeedItem } from '@/lib/nft-to-feed-item';
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -1509,24 +1509,13 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
     ((notification.type as string) === 'following' && notification.content?.toLowerCase().includes('requested'));
 
   const handleFollowRequestAction = async (action: 'accept' | 'reject') => {
-    if (!notification.actorAddress) return;
+    if (followRequestLoading) return;
     setFollowRequestLoading(action);
     try {
-      // Fetch follow requests to find the matching request ID
-      const requests = await getFollowRequests();
-      console.log('[FollowRequest] fetched requests:', requests.map(r => ({ id: r.id, _id: (r as any)._id, address: r.address })));
-      const match = requests.find(
-        r => r.address?.toLowerCase() === notification.actorAddress?.toLowerCase()
-      );
-      const requestId = match?.id || match?._id;
-      console.log('[FollowRequest] matched:', { match: !!match, requestId, actorAddress: notification.actorAddress });
-      
-      const followId = notification.metadata?.followId;
-      if (!requestId || (action === 'accept' && followId && followId !== requestId)) {
-        // No pending request found — it was likely already handled
-        if (action === 'reject') setFollowRequestRejected(true);
-        toast.info(_copy("copy.2a14c0b8505d", { defaultValue: "Request already handled" }));
-        return;
+      // A newer request from this person must never replace the one tapped.
+      const requestId = notification.metadata?.followId;
+      if (typeof requestId !== 'string' || !requestId) {
+        throw new Error('Missing follow request ID');
       }
       
       if (action === 'accept') {
@@ -1550,7 +1539,7 @@ export const NotificationItem = memo(walledRow(function NotificationItem({
     } catch (err: any) {
       console.error('[FollowRequest] Error:', err);
       const msg = err?.message?.toLowerCase() || '';
-      if (msg.includes('not found') || msg.includes('already')) {
+      if (err?.httpStatus === 404 || msg.includes('not found') || msg.includes('already')) {
         if (action === 'reject') setFollowRequestRejected(true);
         toast.info(_copy("copy.2a14c0b8505d", { defaultValue: "Request already handled" }));
       } else {
