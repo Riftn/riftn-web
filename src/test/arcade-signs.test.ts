@@ -61,6 +61,12 @@ it('puts the real Last Chad Standing logo on its sign', () => {
   expect(picture!.width / width).toBeGreaterThan(0.95);
 });
 
+it('puts the real Chartopia logo on its sign', () => {
+  const { picture, width } = readSign(readFileSync(`${FOLDER}/trenchstar.svg`, 'utf8'))!;
+  expect(picture!.width / picture!.height).toBeCloseTo(1400 / 280, 2);
+  expect(picture!.width / width).toBeGreaterThan(0.95);
+});
+
 it('carries nothing but the picture inside a sign', () => {
   for (const file of readdirSync(FOLDER).filter((name) => name.endsWith('.svg'))) {
     const src = readSign(readFileSync(`${FOLDER}/${file}`, 'utf8'))?.picture?.src;

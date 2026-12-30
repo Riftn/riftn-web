@@ -155,16 +155,13 @@ const SIGNS = {
     s.lamps(along([[-394, 10], [394, 10]], 26, false), { colour: '#ffe2a0' });
     return s;
   },
-  /** The maker's own mark. */
+  /** The game's own mark and name, side by side so both read on a wide machine, on dark steel with a green edge. */
   trenchstar() {
-    const s = new Sign(), name = mid(word('oxanium', 'Chartopia', 102, { track: 4 })), both = (ring) => [ring, ring.map(([x, y]) => [-x, y]).reverse()], up = (ring) => ring.map(([x, y]) => [x * 0.44, y * 0.44 - 124]);
-    const half = up([[0, -290], [36, -168], [0, 0]]), wing = up([[190, -210], [176, -176], [102, -120], [40, -34], [6, 0], [6, -10], [44, -150], [56, -174]]), red = up([[160, -164], [90, -52], [44, -30], [106, -116]]);
-    const mark = join(both(half), both(wing), both(red));
-    s.metal(join(grow(mark, 9, true), grow(name, 12, true), rect(-60, -130, 120, 50)), { top: '#1c2428', foot: '#0c1013' });
-    s.lit([both(half)[0]], { deep: 20, top: '#7dffd0', foot: '#12a271' }).lit([both(half)[1]], { deep: 20, top: '#25c78f', foot: '#0a6f4e' });
-    s.lit(both(wing), { deep: 14, top: '#36e3a5', foot: '#0c8a60' }).lit(both(red), { z: 10, deep: 8, top: '#ff5a5a', foot: '#d0101f', stir: 3 });
-    s.lit(name, { top: '#ffffff', foot: '#a9bcc9', deep: 14 });
-    return s;
+    const logo = `data:image/webp;base64,${readFileSync(new URL('./chartopia-logo.webp', import.meta.url)).toString('base64')}`;
+    const plate = scale(outline('M40 0L1326 0L1400 74L1400 240L1360 280L74 280L0 206L0 40Z'), 0.7), s = new Sign();
+    s.metal(join(grow(plate, 3.5), rect(340, 160, 300, 30)), { top: '#26302e', foot: '#0a1110' });
+    s.lit(plate, { z: 10, deep: 10, top: '#3cf0b0', foot: '#0c8a60' });
+    return s.picture(logo, 0, 0, 980, 196);
   },
   /** Straight off the machine: pixels, a die and the checkers. */
   chestard() {
