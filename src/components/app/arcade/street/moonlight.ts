@@ -21,8 +21,8 @@ function paint(tall: boolean) {
     pen.setTransform(density, 0, 0, density, canvas.width / 2, 0);
     return pen;
   };
-  const night = surface(scale), clouds = surface(tall ? 1000 : 800);
-  if (!night || !clouds) return { night: document.createElement('canvas'), clouds: document.createElement('canvas') };
+  const night = surface(scale);
+  if (!night) return { night: document.createElement('canvas') };
   const air = night.createLinearGradient(0, 0, 0, horizon);
   air.addColorStop(0, '#020513');
   air.addColorStop(.42, '#070f26');
@@ -31,8 +31,8 @@ function paint(tall: boolean) {
   night.fillStyle = air;
   night.fillRect(-span / 2, 0, span, horizon);
 
-  // Reuse a handful of soft brushes for the dust lanes, lunar seas and cloud banks.
-  const brush = (colour: string, pen = night) => {
+  // Reuse a handful of soft brushes for the dust lanes and lunar seas.
+  const brush = (colour: string) => {
     const stamp = document.createElement('canvas');
     stamp.width = stamp.height = 96;
     const ink = stamp.getContext('2d')!;
@@ -43,8 +43,8 @@ function paint(tall: boolean) {
     ink.fillStyle = falloff;
     ink.fillRect(0, 0, 96, 96);
     return (x: number, y: number, r: number, opacity: number, height = r) => {
-      pen.globalAlpha = opacity;
-      pen.drawImage(stamp, x - r, y - height, 2 * r, 2 * height);
+      night.globalAlpha = opacity;
+      night.drawImage(stamp, x - r, y - height, 2 * r, 2 * height);
     };
   };
   const indigo = brush('#5662b9'), lilac = brush('#caa0ce'), mist = brush('#bcdbff'), dust = brush('#050718');
@@ -101,25 +101,14 @@ function paint(tall: boolean) {
   }
   night.restore();
 
-  // Keep the entire rolling edge beneath the disc, including at the extremes of its drift.
-  const lining = brush('#d9e8ff', clouds), shade = brush('#091023', clouds);
-  for (let i = 0; i < 690; i++) {
-    const u = spread() * (tall ? .15 : .32), width = .002 + random() ** 2 * .019;
-    const fold = .009 * Math.cos(u * 32) + .004 * Math.sin(107 * u) + .002 * Math.cos(311 * u);
-    const crest = y + r + .031 + fold + spread() * .005;
-    const silver = .14 + .32 * Math.exp(-Math.abs(u) * 18);
-    lining(x + u, crest, width, silver, width * .52);
-    shade(x + u, crest + .004, width * 1.35, .72, width * .75);
-    shade(x + u, crest + .011, width * 2.4, .44, width * .92);
-  }
-  return { night: night.canvas, clouds: clouds.canvas };
+  return { night: night.canvas };
 }
 
 type NightWindow = Window & { __streetLights?: number; __streetMoon?: { tall: boolean; art: ReturnType<typeof paint> } };
 
 export const nightStart = () => (window as NightWindow).__streetLights;
 
-/** The boot page and the application can be separate bundles. Keep one pair of textures per visit. */
+/** The boot page and the application share one sky even when bundled separately. */
 export function moonlight(tall: boolean) {
   const page = window as NightWindow;
   if (page.__streetMoon?.tall !== tall) page.__streetMoon = { tall, art: paint(tall) };

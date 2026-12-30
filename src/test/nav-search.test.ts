@@ -23,6 +23,7 @@ import { NAV_ITEMS } from '@/constants/app.constants';
 import { menuIconKey } from '@/components/app/navigation/nav-icon-keys';
 import { NAV_LABEL_KEYS } from '@/components/app/navigation/SidebarNavItem';
 import {
+  exploreDestinations,
   filterNavItems,
   NAV_FIND_WORDS,
   NAV_KEYWORDS,
@@ -312,5 +313,31 @@ describe('menu search: Turkish and other-language Live TV', () => {
   it.each(['canlı tv', 'canli tv', 'Canlı TV', 'televizyon', 'tv en vivo'])('"%s" finds Live TV in an English menu', (q) => {
     const rows = filterNavItems(NAV_ITEMS, q, english);
     expect(rows.map(r => r.label)).toContain('Live TV');
+  });
+});
+
+describe('Explore destinations', () => {
+  const paths = (query: string) => exploreDestinations(query, t, false).map(item => item.path);
+
+  it.each(['arcade', ' GAMES ', 'arcade games'])('opens %s with Arcade and each listed game once', query => {
+    const results = paths(query);
+    expect(results[0]).toBe('/arcade');
+    expect(results.filter(path => path.startsWith('/arcade/')).sort())
+      .toEqual(ARCADE_GAMES.map(game => `/arcade/${game.slug}`).sort());
+    expect(new Set(results).size).toBe(results.length);
+  });
+
+  it('uses ranked page names, aliases and access rules', () => {
+    expect(paths('video')).toEqual(expect.arrayContaining(['/editor', '/creator']));
+    expect(paths('creator')[0]).toBe('/creator');
+    expect(paths('editor')[0]).toBe('/editor');
+    expect(paths('chess')).toContain('/arcade/kings-gambit');
+    expect(paths('chess')).not.toContain('/arcade/smashed');
+    expect(paths('agents')).not.toContain('/app/agents');
+    expect(paths('explore')).not.toContain('/app/explore');
+  });
+
+  it.each(['', '...', '@creator', '@name games', '#arcade', '$games', 'zzxxqqxx'])('omits the row for "%s"', query => {
+    expect(paths(query)).toEqual([]);
   });
 });
