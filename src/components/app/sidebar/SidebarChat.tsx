@@ -82,9 +82,12 @@ import { useHiddenLines } from '@/lib/public-chat-hidden';
 import { stripBold } from '@/lib/bold-markup';
 import { personName } from '@/lib/person-name';
 import { canLinkMessage, copyChatMessageLink, copyLinkLabel } from '@/lib/chat-message-link';
-import { groupGiftId, lineWords } from '@/lib/group-gift';
+import { GROUP_GIFT_MESSAGE_TYPE, groupGiftId, lineWords } from '@/lib/group-gift';
+import GiftIcon from '@/components/ui/cut-icons/gifts';
+import { useAppTokensEnabled } from '@/hooks/use-app-tokens';
 
 // Opened or drawn only when needed, so the panel stays light on Home.
+const GroupGiftSheet = lazy(() => import('../chat/GroupGiftSheet'));
 const GroupGiftCard = lazy(() => import('../chat/GroupGiftCard').then((m) => ({ default: m.GroupGiftCard })));
 const ForwardMessageDialog = lazy(() => import('../chat/ForwardMessageDialog').then((m) => ({ default: m.ForwardMessageDialog })));
 
@@ -282,6 +285,8 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
     hasOlder, loadingOlder, loadOlder: loadOlderPage, signInWall,
   } = useLiveChatMessages(roomId, { pageSize: SIDE_CHAT_PAGE });
   const { onlineCount } = useLiveChatPresence(roomId);
+  const giftsOn = useAppTokensEnabled();
+  const [giftOpen, setGiftOpen] = useState(false);
   const messageLimit = roomId === 'global' && isModerator ? 5000 : 169;
   const wasActive = useRef(isActive);
   useEffect(() => {
@@ -1035,6 +1040,21 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
               }} className="inline-flex h-8 w-8 items-center justify-center disabled:opacity-50">
                 <Attach className="h-5 w-5" />
               </button>
+              {giftsOn && roomId === 'global' && (
+                <button
+                  type="button"
+                  data-group-gift-open
+                  aria-label={_copy('groupGift.titleChat', { defaultValue: 'Gift for the chat' })}
+                  title={_copy('groupGift.titleChat', { defaultValue: 'Gift for the chat' })}
+                  onClick={() => {
+                    if (!isAuthenticated) { openLoginModal(); return; }
+                    setGiftOpen(true);
+                  }}
+                  className="inline-flex h-8 w-8 items-center justify-center"
+                >
+                  <GiftIcon className="h-5 w-5" />
+                </button>
+              )}
               <VoiceRecorder
                 onRecordingComplete={handleVoiceRecordingComplete}
                 disabled={isSending || uploadingImage}
@@ -1049,6 +1069,12 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
           </div>
         </div>
       </div>
+      )}
+      {giftOpen && walletAddress && (
+        <Suspense fallback={null}>
+          <GroupGiftSheet communityId="global" walletAddress={walletAddress} onClose={() => setGiftOpen(false)}
+            post={(line) => send(line, GROUP_GIFT_MESSAGE_TYPE)} />
+        </Suspense>
       )}
       <FullscreenImageViewerLazy
         images={viewingImage ? [viewingImage] : []}
