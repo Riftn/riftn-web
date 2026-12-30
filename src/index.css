@@ -7618,6 +7618,14 @@ html[data-text-dir="rtl"] [data-settings-row] {
 html[data-text-dir="rtl"] [data-settings-row] > [data-settings-action] {
   direction: ltr;
 }
+/* The headings over them: small grey Arabic letters read like the line below,
+   so there they are real titles, with their icon on the right too. */
+html[data-text-dir="rtl"] :is([data-setting-anchor] h3, h3:has(+ div [data-settings-row])) {
+  direction: rtl;
+  text-align: right;
+  font-size: 1rem;
+  font-weight: 700;
+}
 
 /* A column whose Arabic label lines up on the right takes its number and
    notes there too, so a number never sits under the next column's label

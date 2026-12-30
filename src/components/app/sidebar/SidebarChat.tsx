@@ -897,9 +897,6 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
         </div>
       )}
 
-      {typingText && (
-        <p role="status" aria-live="polite" data-public-typing className="truncate px-3 pt-1 text-xs text-zinc-400">{typingText}</p>
-      )}
 
       {/* Input */}
       {/* One 12px inset on every side. The 32px buttons keep their hit area but
@@ -975,8 +972,13 @@ export function SidebarChat({ isActive }: SidebarChatProps) {
             onClose={mention.handleClose}
           />
           <div data-live-chat-toolbar data-sidebar-composer-toolbar className="-mb-1.5 flex flex-wrap items-center gap-1 pt-1">
-            <div className="mr-auto">
+            {/* Beside the count: on a line of its own it moved the box each
+                time somebody started or stopped typing. */}
+            <div className="mr-auto flex min-w-0 flex-1 basis-0 items-center gap-2">
               {roomId && <LiveChatOnlineCount count={onlineCount} />}
+              {typingText && (
+                <p role="status" aria-live="polite" data-public-typing className="min-w-0 truncate text-xs text-zinc-400">{typingText}</p>
+              )}
             </div>
             <button
               type="button"

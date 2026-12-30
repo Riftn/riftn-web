@@ -2355,6 +2355,7 @@ export function FilteredNotificationsSection() {
   return (
     <div data-notifications-page data-filtered-notifications className="mt-3">
       <button
+        data-settings-row=""
         type="button"
         onClick={() => setOpen(v => !v)}
         aria-expanded={open}
