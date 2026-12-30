@@ -14,7 +14,8 @@ bangers, audiowide, black-ops-one, luckiest-guy, lilita-one, oxanium (800), pres
 titan-one, rammetto-one, vt323, pacifico, mountains-of-christmas (700), big-shoulders-display (900). All are under the SIL Open Font License or Apache 2.0; only outlines are used.
 
 - A new game: add a drawing named after its slug to `SIGNS` in `make.mjs`. Until then its name stands there in plain lit letters.
-- Tide Crown, Chartopia, SPEND!, Riftoff and Crownfall follow the logo their maker already uses.
+- Tide Crown, SPEND!, Riftoff and Crownfall follow the logo their maker already uses.
+- Chartopia is its own brand picture (`chartopia-logo.webp`, cut from `public/arcade/chartopia-brand-v1.webp`), mark beside the name.
 - Barca is the lettering of its cover (`barca-logo.webp`, here), laid on a plate the same way.
 - Last Chad Standing is the logo from its title screen (`last-chad-standing-logo.webp`, here) on a hot plate, because black letters vanish on a black machine.
 - Smashed is the game's own logo picture, fetched from its site and laid on a plate of the same outline (`picture`). A maker with a finished
