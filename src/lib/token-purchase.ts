@@ -18,7 +18,7 @@ const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 /** The server said no, as opposed to not being reached or falling over. */
 function refused(err: unknown): boolean {
   const status = (err as { httpStatus?: number } | null)?.httpStatus;
-  if (typeof status === 'number') return status >= 400 && status < 500;
+  if (typeof status === 'number') return status >= 400 && status < 500 && ![408, 425, 429].includes(status);
   return ['AuthenticationError', 'PaymentRequiredError'].includes((err as Error | null)?.name ?? '');
 }
 
@@ -33,12 +33,14 @@ export async function buyWithTokens<T extends { pending: boolean }>(
     if (attempt) await wait(WAIT_MS);
     try {
       const result = await send(key);
-      if (result.pending) continue;
-      keys.delete(item);
+      if (result?.pending !== false) continue;
+      if (keys.get(item) === key) keys.delete(item);
       return result as Extract<T, { pending: false }>;
     } catch (err) {
+      // Respect rate limiting and retain the key for the next manual attempt.
+      if ((err as { httpStatus?: number } | null)?.httpStatus === 429) throw err;
       if (!refused(err)) continue;
-      keys.delete(item);
+      if (keys.get(item) === key) keys.delete(item);
       throw err;
     }
   }
