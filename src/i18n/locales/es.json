@@ -10393,6 +10393,7 @@
     "raw": "Original"
   },
   "nftMarket": {
+    "pastOwners": "Dueños anteriores",
     "actAll": "Todo",
     "createNft": "NFT",
     "actCollectionOffer": "Oferta de colección",

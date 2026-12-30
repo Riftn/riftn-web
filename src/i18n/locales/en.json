@@ -10393,6 +10393,7 @@
     "raw": "Raw"
   },
   "nftMarket": {
+    "pastOwners": "Past owners",
     "actAll": "All",
     "createNft": "NFT",
     "actCollectionOffer": "Collection offer",

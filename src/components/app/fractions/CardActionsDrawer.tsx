@@ -17,6 +17,7 @@ import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } f
 import { formatCount } from '@/lib/format-count';
 import type { TradingCardData } from '@/lib/cards/card-data';
 import { TOTAL_FRACTIONS } from '@/hooks/use-fraction-marketplace';
+import { OwnersSection } from './OwnersSection';
 import { FractionThumb } from './FractionThumb';
 
 interface CardActionsDrawerProps {
@@ -88,7 +89,7 @@ export function CardActionsDrawer({ card, onClose, onList, onTransfer, onOpenPos
               </div>
             </DrawerHeader>
 
-            <div className="flex flex-col gap-2">
+            <div className="flex min-h-0 flex-col gap-2 overflow-y-auto">
               <ActionRow
                 data-card-action="list"
                 icon={<Tag className="h-5 w-5" />}
@@ -122,6 +123,7 @@ export function CardActionsDrawer({ card, onClose, onList, onTransfer, onOpenPos
                 <ExternalLink className="h-4 w-4" />
                 {t('copy.fe9715bcd31d', { defaultValue: 'View post' })}
               </button>
+              <OwnersSection tokenId={card.tokenId} className="px-1" />
             </div>
           </>
         )}

@@ -10393,6 +10393,7 @@
     "raw": "Ham hâli"
   },
   "nftMarket": {
+    "pastOwners": "Eski sahipler",
     "actAll": "Tümü",
     "createNft": "NFT",
     "actCollectionOffer": "Koleksiyon teklifi",

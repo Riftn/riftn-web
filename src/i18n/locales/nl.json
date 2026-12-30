@@ -10394,6 +10394,7 @@
     "raw": "Ruw"
   },
   "nftMarket": {
+    "pastOwners": "Vorige eigenaren",
     "actAll": "Alles",
     "createNft": "NFT",
     "actCollectionOffer": "Collectiebod",

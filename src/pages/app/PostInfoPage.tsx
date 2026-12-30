@@ -61,6 +61,7 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { fractionDistribution, fractionOwnership } from '@/lib/fractionOwnership';
 import { FractionHistoryDrawer } from '@/components/app/fractions/FractionHistoryDrawer';
 import { getTokenHolders, TOTAL_FRACTIONS } from '@/lib/api/token-holders';
+import { OwnersSection } from '@/components/app/fractions/OwnersSection';
 import { useNamedRows } from '@/hooks/use-person-name';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/contexts/AuthContext';
@@ -735,6 +736,7 @@ export default function PostInfoPage() {
               chainId={nftInfo.chainId || 8453}
               contract={collectionFor(nftInfo.chainId || 8453)}
             />
+            <OwnersSection tokenId={nftInfo.tokenId} page />
           </> : null}
 
           {ownership === 'unverified' && <p className="text-sm text-white/60">{t('postInfo.ownersUnavailable')}</p>}
