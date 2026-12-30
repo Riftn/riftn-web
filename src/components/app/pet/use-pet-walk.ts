@@ -59,7 +59,7 @@ export function usePetWalk({ look, stage, asleep, hold }: { look: PetLook; stage
   const place = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const shadow = useRef<HTMLSpanElement>(null);
-  const legs = useRef<PetLegs>({ stride: 0, going: 0 });
+  const legs = useRef<PetLegs>({ stride: 0, going: 0, turned: 1 });
   const reduceMotion = useReducedMotion();
   const held = useRef(hold);
   held.current = hold;
@@ -101,8 +101,8 @@ export function usePetWalk({ look, stage, asleep, hold }: { look: PetLook; stage
       s.y = Math.max(p.y, -room.up) * away;
       const turned = (-p.dir * side - 1) * away + 1;
       placeEl.style.transform = `translate3d(${s.x.toFixed(1)}px, 0, 0)`;
-      bodyEl.style.transform = `translate3d(0, ${s.y.toFixed(1)}px, 0) rotate(${(p.tilt * side * away).toFixed(2)}deg) scale(${turned.toFixed(3)}, 1)`;
-      legs.current = { stride: p.stride, going: p.going * away };
+      bodyEl.style.transform = `translate3d(0, ${s.y.toFixed(1)}px, 0) rotate(${(p.tilt * side * away).toFixed(2)}deg) scale(${legs.current.painted ? 1 : turned.toFixed(3)}, 1)`;
+      Object.assign(legs.current, { stride: p.stride, going: p.going * away, turned });
       if (shadow.current) {
         const lift = Math.min(1, -s.y / 70);
         shadow.current.style.transform = `scale(${(1 - lift * 0.45).toFixed(3)})`;
@@ -116,7 +116,7 @@ export function usePetWalk({ look, stage, asleep, hold }: { look: PetLook; stage
       cancelAnimationFrame(frame);
       window.clearInterval(rounds);
       for (const el of [placeEl, bodyEl]) el.style.transform = '';
-      legs.current = { stride: 0, going: 0 };
+      Object.assign(legs.current, { stride: 0, going: 0, turned: 1 });
       Object.assign(s, { clock: 0, x: 0, y: 0 });
     };
   }, [look, stage, asleep, reduceMotion]);
