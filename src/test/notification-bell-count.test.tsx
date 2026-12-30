@@ -6,14 +6,16 @@ import { formatNotificationCount, setShowNotificationCount } from '@/lib/notific
 describe('bell number setting', () => {
   beforeEach(() => localStorage.clear());
 
-  it('shows only the glow by default', () => {
-    render(<NotificationBell unread={7} />);
+  it('shows the dot by default', () => {
+    const { container } = render(<NotificationBell unread={7} />);
+    expect(container.querySelector('.nav-unread-dot')).not.toBeNull();
     expect(screen.queryByTestId('notification-bell-count')).toBeNull();
   });
 
   it('shows the number once the reader turns it on, and hides it again', () => {
     render(<NotificationBell unread={7} />);
     act(() => setShowNotificationCount(true));
+    expect(document.querySelector('.nav-unread-dot')).toBeNull();
     expect(screen.getByTestId('notification-bell-count').textContent).toBe('7');
     act(() => setShowNotificationCount(false));
     expect(screen.queryByTestId('notification-bell-count')).toBeNull();
