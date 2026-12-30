@@ -30,11 +30,14 @@ export const loadDraftsLocal = (key: string | null): Draft[] => {
 };
 
 // Save drafts to localStorage (backup)
-export const saveDraftsLocal = (key: string | null, drafts: Draft[]) => {
+export const saveDraftsLocal = (key: string | null, drafts: Draft[]): boolean => {
+  if (!key) return false;
   try {
-    if (key) localStorage.setItem(key, JSON.stringify(drafts));
+    localStorage.setItem(key, JSON.stringify(drafts));
+    return true;
   } catch (e) {
     console.error('Failed to save drafts:', e);
+    return false;
   }
 };
 
