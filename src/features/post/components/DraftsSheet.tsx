@@ -1,0 +1,191 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Save, Clock, CalendarClock } from "lucide-react";
+import Trash2 from "@/components/ui/cut-icons/delete";
+import Image from "@/components/ui/cut-icons/images";
+import Video from "@/components/ui/cut-icons/video";
+import BarChart3 from "@/components/ui/cut-icons/stats";
+
+import Mic from "@/components/ui/cut-icons/mic";
+
+import { motion, AnimatePresence } from 'framer-motion';
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
+import { cn } from '@/lib/utils';
+import { toast } from 'sonner';
+import { AppState } from '@/components/app/AppState';
+import type { DraftPayload } from '../types';
+import { shortDayTime } from '@/lib/short-date';
+
+export interface Draft {
+  id: string;
+  text: string;
+  createdAt: Date;
+  hasImage: boolean;
+  hasVideo: boolean;
+  hasAudio: boolean;
+  articleBody?: string;
+  articleTitle?: string;
+  articleImageData?: string;
+  socialImageData?: string;
+  /** Poll, schedule, pricing, category — everything that is neither text nor media. */
+  payload?: DraftPayload;
+}
+
+interface DraftsSheetProps {
+  isOpen: boolean;
+  onClose: () => void;
+  drafts: Draft[];
+  onSaveDraft: () => void;
+  onLoadDraft: (draft: Draft) => void;
+  onDeleteDraft: (id: string) => void;
+  canSave: boolean;
+}
+
+export function DraftsSheet({ 
+  isOpen, 
+  onClose, 
+  drafts, 
+  onSaveDraft, 
+  onLoadDraft, 
+  onDeleteDraft,
+  canSave 
+}: DraftsSheetProps) {
+  const { t } = useTranslation();
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const handleDelete = (id: string) => {
+    setDeletingId(id);
+    setTimeout(() => {
+      onDeleteDraft(id);
+      setDeletingId(null);
+      toast.success(t('drafts.deleted'));
+    }, 300);
+  };
+
+  const handleLoad = (draft: Draft) => {
+    onLoadDraft(draft);
+    onClose();
+    toast.success(t('drafts.loaded'));
+  };
+
+  const handleSave = () => {
+    onSaveDraft();
+    toast.success(t('drafts.saved'));
+    // Saving is the end of the composing session, not a checkpoint in it: the
+    // sheet closes here and the composer behind it is cleared by the handler.
+    onClose();
+  };
+
+  return (
+    <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
+      <DrawerContent
+        glass
+        hideHandle
+        column
+        className="max-h-[90dvh] overflow-hidden flex flex-col px-4 pb-6"
+      >
+        <DrawerHeader className="shrink-0 px-0 pb-4">
+          {/* The sheet draws its own close cross in the corner, so Save stops before it. */}
+          <div className="flex items-center justify-between gap-3 pr-8">
+            <DrawerTitle className="text-white">{t('drafts.title')}</DrawerTitle>
+            <button
+              onClick={handleSave}
+              disabled={!canSave}
+              className={cn(
+                "flex h-8 items-center gap-1.5 px-3 rounded-xl text-xs font-medium transition-all",
+                canSave
+                  ? "bg-white/10 text-white border border-white/20 hover:bg-white/20"
+                  : "bg-white/5 text-zinc-500 border border-white/10 cursor-not-allowed"
+              )}
+            >
+              <Save className="w-4 h-4" />
+              {t('drafts.saveCurrent')}
+            </button>
+          </div>
+        </DrawerHeader>
+
+        <div className="relative flex-1 overflow-y-auto pt-4">
+          {drafts.length === 0 ? (
+            <AppState
+              icon="posts"
+              title={t('drafts.emptyTitle')}
+              size="drawer"
+            />
+          ) : (
+            <div>
+              <AnimatePresence mode="popLayout">
+                {drafts.map((draft) => (
+                  <motion.div
+                    key={draft.id}
+                    layout
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: deletingId === draft.id ? 0 : 1, y: 0, scale: deletingId === draft.id ? 0.9 : 1 }}
+                    exit={{ opacity: 0, scale: 0.9 }}
+                    className="group relative border-b border-white/[0.08] py-3 last:border-b-0 cursor-pointer"
+                    onClick={() => handleLoad(draft)}
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-white text-sm line-clamp-2">
+                          {draft.articleTitle || draft.text || <span className="text-zinc-500">{t('drafts.noText')}</span>}
+                        </p>
+                        
+                        {/* Media indicators */}
+                        <div className="flex items-center gap-2 mt-2">
+                          {draft.hasImage && (
+                            <span className="flex items-center gap-1 text-xs text-zinc-400">
+                              <Image className="w-3 h-3" /> {t('drafts.image')}
+                            </span>
+                          )}
+                          {draft.hasVideo && (
+                            <span className="flex items-center gap-1 text-xs text-zinc-400">
+                              <Video className="w-3 h-3" /> {t('drafts.video')}
+                            </span>
+                          )}
+                          {draft.hasAudio && (
+                            <span className="flex items-center gap-1 text-xs text-zinc-400">
+                              <Mic className="w-3 h-3" /> {t('drafts.audio')}
+                            </span>
+                          )}
+                          {draft.payload?.poll && (
+                            <span className="flex items-center gap-1 text-xs text-zinc-400">
+                              <BarChart3 className="w-3 h-3" /> {t('drafts.poll')}
+                            </span>
+                          )}
+                          {draft.payload?.scheduledDate && (
+                            <span className="flex items-center gap-1 text-xs text-zinc-400">
+                              <CalendarClock className="w-3 h-3" /> {t('drafts.scheduled')}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-1.5 mt-2 text-xs text-zinc-500">
+                          <Clock className="w-3 h-3" />
+                          {shortDayTime(draft.createdAt)}
+                        </div>
+                      </div>
+
+                      {/* Delete button */}
+                      <button aria-label={t('common.delete')}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDelete(draft.id);
+                        }}
+                        className="p-2 rounded-xl text-zinc-500 hover:text-red-400 hover:bg-red-500/10 transition-all [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </div>
+          )}
+
+          {/* Safe area padding */}
+          <div className="h-[env(safe-area-inset-bottom,16px)]" />
+        </div>
+      </DrawerContent>
+    </Drawer>
+  );
+}
