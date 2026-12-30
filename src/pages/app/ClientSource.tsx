@@ -43,7 +43,7 @@ export function ClientSource({ close }: { close: () => void }) {
           onClick={() => tree.select(name)}
           className="border-b-2 border-transparent px-3 py-3 text-sm text-zinc-400 aria-pressed:border-white aria-pressed:text-white">{name}</button>)}
       </div>
-      {client === 'Xbox' && <p className="mb-4 text-sm text-zinc-400">{t('buildActivity.docsOnly')}</p>}
+      {tree.docsOnly && <p className="mb-4 text-sm text-zinc-400">{t('buildActivity.docsOnly')}</p>}
       <div className="mb-3 flex items-center gap-3 break-all font-mono text-sm">
         {path.length > 0 && <button type="button" aria-label={t('buildActivity.parentFolder')} onClick={tree.up}><CornerLeftUp className="h-4 w-4" aria-hidden /></button>}
         {[client, ...path.map(item => item.name)].join(' / ')}
@@ -54,8 +54,9 @@ export function ClientSource({ close }: { close: () => void }) {
             <button type="button" key={row.name} onClick={() => tree.open(row)}
               className="flex w-full items-center justify-between gap-4 px-4 py-3 text-left text-sm hover:bg-white/5">
               <span className="break-all">{row.name}</span>
-              <span className="shrink-0 text-xs text-zinc-400">{row.type === 'dir' ? <ChevronRight className="h-4 w-4" aria-hidden /> : Math.ceil(row.size / 1024) + ' KB'}</span>
+              <span className="shrink-0 text-xs text-zinc-400">{row.type === 'dir' ? <ChevronRight className="h-4 w-4" aria-hidden /> : row.size > 0 ? Math.ceil(row.size / 1024) + ' KB' : null}</span>
             </button>))
+          : view.notice ? <p className="p-4 text-sm text-zinc-400 [overflow-wrap:anywhere]">{view.notice}</p>
           : view.text !== undefined ? <pre dir="ltr" className="overflow-auto p-4 text-xs leading-5">{view.text}</pre>
           : <PageRowsLoading rows={6} bare oneLine label={t('buildActivity.loadingSource')} className="p-4" />}
       </div>
