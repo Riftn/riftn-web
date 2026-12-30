@@ -111,9 +111,21 @@ export function lightStreet(box: HTMLElement, app = false): void {
   stage.append(dim);
 }
 
+const waitingForRows = new WeakMap<HTMLElement, () => void>();
+
+/** Called after the draw with every bulb lit has cleared the graphics queue. */
+export function rowsPainted(host: HTMLElement) {
+  const veil = host.querySelector<HTMLElement>('[data-street-shadows]');
+  if (!veil) return;
+  const start = waitingForRows.get(veil);
+  if (!start) return;
+  waitingForRows.delete(veil);
+  start();
+}
+
 /** Hold only the dark silhouettes while shaders and images arrive. The visible
  * cabinets, signs, reflections and hall always belong to the playable canvas. */
-export function uncoverStreet(host: HTMLElement): number {
+export function uncoverStreet(host: HTMLElement, finished?: () => void): number {
   if (quiet() || !streetStill() || typeof host.animate !== 'function') return 0;
   const portrait = host.clientWidth / host.clientHeight <= .85;
   const veil = layer(host, fill + 'overflow:hidden');
@@ -124,7 +136,7 @@ export function uncoverStreet(host: HTMLElement): number {
   const lead = 320;
   veil.dataset.litAt = String(performance.now() - lead);
   const lift = (part: HTMLElement, delay: number, duration: number) => {
-    part.animate([{ opacity: .94 }, { opacity: 0 }], {
+    return part.animate([{ opacity: .94 }, { opacity: 0 }], {
       delay: delay - lead, duration, easing: 'ease-in-out', fill: 'both',
     });
   };
@@ -152,7 +164,18 @@ export function uncoverStreet(host: HTMLElement): number {
   const spill = `linear-gradient(black 0 ${portrait ? 41 : 60}%, transparent ${portrait ? 50 : 69}%), ${pool}`;
   hall.style.maskImage = hall.style.webkitMaskImage = spill;
   hall.dataset.hall = '';
-  lift(hall, powerUp.hall, powerUp.end - powerUp.hall);
+  const glow = lift(hall, powerUp.hall, powerUp.end - powerUp.hall);
+  // The compositor can outrun the canvas. Catch up on the delay only, so a
+  // late draw still gets the entire glow and an early one keeps the rhythm.
+  if (finished && glow) {
+    const began = performance.now();
+    glow.pause();
+    glow.onfinish = () => { if (host.contains(veil)) finished(); };
+    waitingForRows.set(veil, () => {
+      glow.currentTime = Math.min(powerUp.hall - lead, performance.now() - began);
+      glow.play();
+    });
+  }
   return powerUp.end - lead;
 }
 
