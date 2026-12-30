@@ -27,6 +27,7 @@ async function setup() {
 const sentHeaders = (call = 0) => new Headers((mocks.base.mock.calls[call] as unknown[])[1] ? ((mocks.base.mock.calls[call] as unknown[])[1] as RequestInit).headers : undefined);
 
 beforeEach(() => {
+  sessionStorage.clear();
   vi.clearAllMocks();
   mocks.ensureFreshToken.mockResolvedValue('dehub-token');
   mocks.invoke.mockResolvedValue({
@@ -36,6 +37,27 @@ beforeEach(() => {
 });
 
 describe('wallet session fetch', () => {
+  it('backs off repeated empty replies across reloads while an explicit retry can recover', async () => {
+    vi.useFakeTimers();
+    try {
+      mocks.invoke.mockResolvedValueOnce({ data: {}, error: null }).mockResolvedValueOnce({ data: {}, error: null });
+      const first = await setup();
+      expect(await first.ensureWalletSession(WALLET)).toBeNull();
+      vi.advanceTimersByTime(60_001);
+      expect(await first.ensureWalletSession(WALLET)).toBeNull();
+      vi.advanceTimersByTime(60_001);
+      expect(await first.ensureWalletSession(WALLET)).toBeNull();
+      const next = await setup();
+      expect(await next.ensureWalletSession(WALLET)).toBeNull();
+      expect(mocks.invoke).toHaveBeenCalledTimes(2);
+      expect(await next.retryWalletSession(WALLET)).toBeNull();
+      expect(await next.ensureWalletSession(WALLET)).toMatchObject({ token: `${WALLET}.9999999999.sig` });
+      expect(mocks.invoke).toHaveBeenCalledTimes(3);
+    } finally {
+      sessionStorage.clear();
+      vi.useRealTimers();
+    }
+  });
   it('lets a call ring with the signed insert session while refresh stalls', async () => {
     vi.useFakeTimers();
     try {
