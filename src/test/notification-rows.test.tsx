@@ -1,7 +1,7 @@
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 import { expect, it } from 'vitest';
 import type { DeHubNotification } from '@/lib/api/dehub';
-import { useNotificationRows } from '@/pages/app/NotificationsPage';
+import { useDrawnRows, useNotificationRows } from '@/pages/app/NotificationsPage';
 
 type Actors = Parameters<typeof useNotificationRows>[1];
 const row = (id: number, actor: string, type = 'following') => ({
@@ -50,4 +50,19 @@ it('gives a grouped row everyone it names', () => {
   const grouped = { ...row(1, 'ana'), aggregatedCount: 3, latestActorNames: ['ana', '@Bo'] } as DeHubNotification;
   const { result } = renderHook(() => useNotificationRows([grouped], people(person('ana'), person('bo'), person('cy'))));
   expect([...result.current[0].actors.keys()].sort()).toEqual(['0xana', '0xbo', 'username:ana', 'username:bo']);
+});
+
+it('draws one screen of a long list, then more each time the end comes near', () => {
+  const { result, rerender } = renderHook(({ tab, loaded }) => useDrawnRows(tab, loaded), { initialProps: { tab: 'all', loaded: 165 } });
+  const seen = [result.current.drawnRows];
+  while (result.current.moreToDraw) {
+    act(() => result.current.drawMore());
+    seen.push(result.current.drawnRows);
+  }
+  expect(seen).toEqual([12, 24, 48, 96, 156, 216]);
+
+  rerender({ tab: 'all', loaded: 300 });
+  expect(result.current).toMatchObject({ drawnRows: 216, moreToDraw: true });
+  rerender({ tab: 'likes', loaded: 40 });
+  expect(result.current).toMatchObject({ drawnRows: 12, moreToDraw: true });
 });
