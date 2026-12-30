@@ -1478,9 +1478,11 @@ export function usePostForm(
     saveDraftsLocal(draftsKey, updatedDrafts);
     // Persist to DB
     if (user?.address) {
-      if (replaceId) deleteDraftFromDb(replaceId, user.address);
-      saveDraftToDb(user.address, newDraft).then((dbId) => {
+      const address = user.address;
+      saveDraftToDb(address, newDraft).then((dbId) => {
         if (!dbId) return;
+        // Keep the previous remote copy until the replacement exists.
+        if (replaceId && replaceId !== dbId) void deleteDraftFromDb(replaceId, address);
         const useSavedId = (list: Draft[]) => list.some(draft => draft.id === dbId)
           ? list.filter(draft => draft.id !== newDraft.id)
           : list.map(draft => draft.id === newDraft.id ? { ...draft, id: dbId } : draft);
