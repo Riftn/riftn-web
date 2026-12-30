@@ -14,7 +14,7 @@ import { recordAcceptedFollow } from '@/lib/accepted-follow-requests';
 import { fractionSaleContent, groupedPostCount, likedPostTokenIds, notificationCelebration, notificationDisplayText, localizedNotificationContent } from "@/lib/notification-content";
 import appI18n from '@/i18n';
 import { SettingsRow } from '@/components/app/settings/SettingsRow';
-import { lazy, memo, Suspense, useContext, useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
+import { lazy, memo, startTransition, Suspense, useContext, useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo } from 'react';
 import { walledRow } from '@/components/ErrorBoundary';
 import { LoadsAhead } from '@/components/app/LoadsAhead';
 import { CachedPageActiveContext } from '@/contexts/CachedPageActiveContext';
@@ -356,6 +356,19 @@ export function useNotificationRows(notifications: DeHubNotification[], actors: 
   }, [notifications, actors]);
 }
 
+/**
+ * Only the first screen of rows is drawn with the tap that opens a list, the
+ * rest as the reader nears them. Reading ahead loads some 165 rows, and drawing
+ * them all in that tap froze a phone for most of a second. Another tab or
+ * search starts again at the first screen.
+ */
+export function useDrawnRows(listKey: string, loaded: number) {
+  const [drawn, setDrawn] = useState({ listKey, rows: FIRST_ROWS });
+  const drawnRows = drawn.listKey === listKey ? drawn.rows : FIRST_ROWS;
+  const drawMore = () => startTransition(() => setDrawn({ listKey, rows: drawnRows + Math.min(drawnRows, MOST_MORE_ROWS) }));
+  return { drawnRows, moreToDraw: drawnRows < loaded, drawMore };
+}
+
 // Bundled notification: wraps one or more raw notifications into a display group
 export interface BundledNotification {
   /** The primary notification (most recent in the bundle) */
@@ -476,6 +489,8 @@ const tabs: { value: NotificationTypeFilter; icon: React.ElementType }[] = [
 
 /** About a tall phone's worth of rows. */
 const FIRST_ROWS = 12;
+/** Near the end of the drawn rows as many again are drawn, up to this many. */
+const MOST_MORE_ROWS = 60;
 /** The longest they wait for each other. */
 const ROWS_HOLD_MS = 2000;
 const NO_KEEPS: KeptNotification[] = [];
@@ -2692,7 +2707,28 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
     ),
     combine: results => results.some(result => result.isLoading),
   });
-  const holdingRows = useBoostHold(isNotificationListActive && !loadingRows && listRows.length > 0, customLoading || keepsLoading || loadingCards, ROWS_HOLD_MS);
+  const waitingForCards = useBoostHold(isNotificationListActive && !loadingRows && listRows.length > 0, customLoading || keepsLoading || loadingCards, ROWS_HOLD_MS);
+  // The sheet comes up with the tap and its rows a frame later. Drawn in the
+  // same frame, they kept the sheet itself from showing.
+  const [sheetUp, setSheetUp] = useState(!inDrawer);
+  useEffect(() => {
+    if (sheetUp) return;
+    const frame = requestAnimationFrame(() => startTransition(() => setSheetUp(true)));
+    return () => cancelAnimationFrame(frame);
+  }, [sheetUp]);
+  const holdingRows = waitingForCards || !sheetUp;
+
+  const { drawnRows, moreToDraw, drawMore } = useDrawnRows(`${activeTab}:${searchQuery}`, listRows.length);
+  const pageBusy = loadingNextPage || (isRequestsTab && (requestHistory.isFetchNextPageError || !!searchQuery));
+  const readOn = () => {
+    // Build rows come 150 at a time and reach further back than the paged ones,
+    // so the next page lands in among them. It is read well before the reader
+    // gets to its place, or rows would come in above them.
+    const settledRows = isRequestsTab ? listRows.length : listRows.reduce((end, row, i) => (row.bundle.primary.id.startsWith('custom_') ? end : i + 1), 0);
+    const page = showLoadMore && !pageBusy && settledRows < drawnRows * 3 ? loadNextPage() : undefined;
+    if (!moreToDraw) return page;
+    drawMore();
+  };
 
   const selectableIds = listRows.flatMap(row => row.bundle.allIds);
   const selectedIds = selection ? selectableIds.filter(id => selection.has(id)) : [];
@@ -3121,7 +3157,7 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
             <div key={activeTab} data-notification-feed className="pb-2">
               {/* Keep rows in normal flow so scroll anchoring can follow the
                   visible row when a refresh inserts or reorders notifications. */}
-              {listRows.map(({ bundle, actors }, index) => {
+              {listRows.slice(0, drawnRows).map(({ bundle, actors }, index) => {
                 const group = feedGroupOf(bundle);
                 // Unread rows lead with no heading: anything at the top is new.
                 const showLabel = group !== 'new' && (index === 0 || feedGroupOf(listRows[index - 1].bundle) !== group);
@@ -3153,19 +3189,21 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
               })}
             </div>
           )}
-          {showLoadMore && (notifications.length > 0 || isRequestsTab) && (
+          {/* Not under the placeholders: it sat on screen there, then jumped away as the rows came in. */}
+          {!holdingRows && (moreToDraw || showLoadMore) && (notifications.length > 0 || isRequestsTab) && (
             <LoadsAhead
               className="p-4 flex justify-center"
-              onReach={() => loadNextPage()}
-              busy={loadingNextPage || (isRequestsTab && (requestHistory.isFetchNextPageError || !!searchQuery))}
+              onReach={readOn}
+              busy={!moreToDraw && pageBusy}
+              shown={drawnRows}
             >
               <Button
                 variant="ghost"
-                onClick={() => loadNextPage()}
-                disabled={loadingNextPage}
+                onClick={() => (moreToDraw ? drawMore() : loadNextPage())}
+                disabled={!moreToDraw && loadingNextPage}
                 className="text-zinc-400 hover:text-white"
               >
-                {loadingNextPage && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
+                {!moreToDraw && loadingNextPage && <Loader2 className="w-4 h-4 animate-spin mr-2" />}
                 {t('notifications.loadMore')}
               </Button>
             </LoadsAhead>
