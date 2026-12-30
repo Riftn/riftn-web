@@ -2016,7 +2016,9 @@ function PrivacySettings() {
   const [followRequestsOpen, setFollowRequestsOpen] = useState(false);
   const [goPublicModalOpen, setGoPublicModalOpen] = useState(false);
   const [goPublicBusy, setGoPublicBusy] = useState<'accept' | 'decline' | null>(null);
-  const [pendingRequestCount, setPendingRequestCount] = useState(0);
+  const [pendingRequestIds, setPendingRequestIds] = useState<string[]>([]);
+  const pendingRequestCount = pendingRequestIds.length;
+  const checkingRequests = useRef(false);
   const {
     isNewMember,
     optedOut: newMemberOptedOut,
@@ -2034,28 +2036,33 @@ function PrivacySettings() {
   }, [setNewMemberOptedOut, _copy]);
 
   const handlePrivateToggle = useCallback(async (checked: boolean) => {
+    if (checkingRequests.current) return;
     if (!checked && isPrivate) {
+      checkingRequests.current = true;
       // Going from private → public: check pending requests first
       try {
         const { getFollowRequests } = await import('@/lib/api/dehub/social');
         const requests = await getFollowRequests();
         if (requests.length > 0) {
-          setPendingRequestCount(requests.length);
+          setPendingRequestIds(requests.map(request => request.id));
           setGoPublicModalOpen(true);
           return;
         }
       } catch {
-        // If we can't fetch, proceed anyway
+        toast.error(_copy("copy.8eb4917bbe54", { defaultValue: "Couldn't update" }));
+        return;
+      } finally {
+        checkingRequests.current = false;
       }
     }
     updateSettings({ is_private: checked });
-  }, [isPrivate, updateSettings]);
+  }, [isPrivate, updateSettings, _copy]);
 
   const handleAcceptAllAndGoPublic = useCallback(async () => {
     setGoPublicBusy('accept');
     try {
       const { acceptAllFollowRequests } = await import('@/lib/api/dehub/social');
-      await acceptAllFollowRequests();
+      await acceptAllFollowRequests(pendingRequestIds);
       updateSettings({ is_private: false });
       setGoPublicModalOpen(false);
       toast.success(_copy("copy.b7380bf75280", { defaultValue: "All requests accepted. Account is now public." }));
@@ -2064,13 +2071,13 @@ function PrivacySettings() {
     } finally {
       setGoPublicBusy(null);
     }
-  }, [updateSettings, _copy]);
+  }, [updateSettings, _copy, pendingRequestIds]);
 
   const handleDeclineAllAndGoPublic = useCallback(async () => {
     setGoPublicBusy('decline');
     try {
       const { rejectAllFollowRequests } = await import('@/lib/api/dehub/social');
-      await rejectAllFollowRequests();
+      await rejectAllFollowRequests(pendingRequestIds);
       updateSettings({ is_private: false });
       setGoPublicModalOpen(false);
       toast.success(_copy("copy.dd2a6b92f9c0", { defaultValue: "All requests declined. Account is now public." }));
@@ -2079,7 +2086,7 @@ function PrivacySettings() {
     } finally {
       setGoPublicBusy(null);
     }
-  }, [updateSettings, _copy]);
+  }, [updateSettings, _copy, pendingRequestIds]);
   
   // Only new posts start with this. A post's audience is fixed once it is out.
   const handlePostVisibilityChange = (newVisibility: 'public' | 'private') => {

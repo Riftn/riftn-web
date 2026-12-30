@@ -153,7 +153,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
             <Button
               size="sm"
               onClick={() => acceptAllMutation.mutate()}
-              disabled={isBulkProcessing}
+              disabled={isBulkProcessing || processingIds.size > 0}
               className="h-8 px-3 gap-1.5 flex-1"
               variant="glass"
             >
@@ -168,7 +168,7 @@ export function FollowRequestsDrawer({ open, onOpenChange }: FollowRequestsDrawe
               size="sm"
               variant="outline"
               onClick={() => rejectAllMutation.mutate()}
-              disabled={isBulkProcessing}
+              disabled={isBulkProcessing || processingIds.size > 0}
               className="border-zinc-700 text-white hover:bg-zinc-800 bg-transparent h-8 px-3 gap-1.5 flex-1"
             >
               {bulkProcessing === 'reject' ? (

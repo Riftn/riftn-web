@@ -178,7 +178,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
   const [failed, setFailed] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { broadcastPaused, broadcastEnded, waitingTooLong } = useLivePlaybackFeedback(streamId, loading, visible && !postOpen, streamStatus);
+  const { broadcastPaused, broadcastEnded, waitingTooLong, refreshingPlayback } = useLivePlaybackFeedback(streamId, loading, visible && !postOpen, streamStatus);
   // Gifts play on this picture once it has been watched: the layer stays after that, so a gift
   // sent from this card finds it while the tip sheet is still closing over the video.
   const [giftsWanted, setGiftsWanted] = useState(false);
@@ -189,7 +189,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
   const statusText = Boolean(broadcastPaused || (paused && playing) || waitingTooLong || failed);
   const statusUp = Boolean(loading || statusText);
   const broadcastPausedRef = useRef(broadcastPaused);
-  broadcastPausedRef.current = broadcastPaused || broadcastEnded;
+  broadcastPausedRef.current = broadcastPaused || broadcastEnded || refreshingPlayback;
   const wasBroadcastPaused = useRef(broadcastPaused);
   useEffect(() => {
     if (wasBroadcastPaused.current && !broadcastPaused) setFailed(false);
@@ -273,7 +273,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
 
   // ── WebRTC ────────────────────────────────────────────────────────────────
   useEffect(() => {
-    if (transport !== 'whep' || !visible || postOpen || failed || !source || broadcastEnded || broadcastPaused) return;
+    if (transport !== 'whep' || !visible || postOpen || failed || !source || broadcastEnded || broadcastPaused || refreshingPlayback) return;
     const el = videoRef.current;
     if (!el) return;
     if (whepSessionsOpen >= MAX_CONCURRENT_WHEP) {
@@ -419,12 +419,12 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
     };
     // src and selfHosted follow `source`; listing them would only restart a playing session.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [transport, visible, postOpen, failed, source, broadcastEnded, broadcastPaused]);
+  }, [transport, visible, postOpen, failed, source, broadcastEnded, broadcastPaused, refreshingPlayback]);
 
   // ── HLS ───────────────────────────────────────────────────────────────────
   useEffect(() => {
     const el = videoRef.current;
-    if (transport !== 'hls' || !el || !src || !visible || postOpen || failed || broadcastEnded || broadcastPaused) return;
+    if (transport !== 'hls' || !el || !src || !visible || postOpen || failed || broadcastEnded || broadcastPaused || refreshingPlayback) return;
     let cancelled = false;
     let stopWatch: (() => void) | undefined;
     let stopSteady: (() => void) | undefined;
@@ -540,7 +540,7 @@ export function LiveFeedPreview({ eager = false, urls, thumbnail, live, coverVar
       if (broadcastPausedRef.current) detach();
       else releaseAfterPictureInPicture(el, detach);
     };
-  }, [transport, src, visible, postOpen, failed, selfHosted, bigEvent, broadcastEnded, broadcastPaused]);
+  }, [transport, src, visible, postOpen, failed, selfHosted, bigEvent, broadcastEnded, broadcastPaused, refreshingPlayback]);
 
   const liveCover = live && { id: streamId, ...live };
   if (broadcastEnded) return <LiveEndedMedia thumbnail={thumbnail} live={liveCover} coverVariant={coverVariant} />;
