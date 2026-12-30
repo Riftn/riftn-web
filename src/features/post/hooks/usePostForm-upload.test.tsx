@@ -104,7 +104,7 @@ it('keeps one copy of a synced draft after reopening and clears it when deleted'
   try {
     const composer = renderHook(() => usePostForm(() => {}));
     act(() => composer.result.current.actions.setText(saved.text));
-    act(() => composer.result.current.actions.saveDraft());
+    await act(async () => { await composer.result.current.actions.saveDraft(); });
     await waitFor(() => expect(composer.result.current.state.drafts.map(draft => draft.id)).toEqual([saved.id]));
     composer.unmount();
 
@@ -162,10 +162,10 @@ it.each([null, 'new', 'old'])('waits for a replacement draft before deleting the
   const insert = vi.spyOn(savedDrafts, 'saveDraftToDb').mockReturnValue(pending);
   const remove = vi.spyOn(savedDrafts, 'deleteDraftFromDb').mockResolvedValue(undefined);
   const load = vi.spyOn(savedDrafts, 'loadDraftsFromDb').mockResolvedValue([]);
-  const backup = vi.spyOn(savedDrafts, 'saveDraftsLocal').mockImplementation(() => {});
+  const backup = vi.spyOn(savedDrafts, 'saveDraftsLocal').mockReturnValue(true);
   try {
     const { result } = renderHook(() => usePostForm(() => {}));
-    act(() => result.current.actions.saveDraft(undefined, 'old'));
+    await act(async () => { expect(await result.current.actions.saveDraft(undefined, 'old')).toBe(true); });
     expect(insert).toHaveBeenCalledOnce();
     expect(remove).not.toHaveBeenCalled();
     await act(async () => { finish(id); await pending; });
@@ -173,5 +173,65 @@ it.each([null, 'new', 'old'])('waits for a replacement draft before deleting the
     else expect(remove).not.toHaveBeenCalled();
   } finally {
     for (const mock of [insert, remove, load, backup]) mock.mockRestore();
+  }
+});
+
+it('keeps both offline drafts when two saves finish in the same tick', async () => {
+  const key = 'guest|post_drafts';
+  const original = localStorage.getItem(key);
+  localStorage.removeItem(key);
+  vi.spyOn(savedDrafts, 'loadDraftsFromDb').mockResolvedValue([]);
+  vi.spyOn(savedDrafts, 'saveDraftToDb').mockResolvedValue(null);
+  vi.spyOn(Date, 'now').mockReturnValue(1730000000000);
+  try {
+    const { result } = renderHook(() => usePostForm(() => {}));
+    await act(async () => {
+      result.current.actions.saveDraft({ body: 'first', title: 'A' });
+      result.current.actions.saveDraft({ body: 'second', title: 'B' });
+    });
+    const drafts = result.current.state.drafts;
+    expect(drafts.map(draft => draft.articleBody)).toEqual(['second', 'first']);
+    expect(new Set(drafts.map(draft => draft.id)).size).toBe(2);
+    expect(savedDrafts.loadDraftsLocal(key).map(draft => draft.id)).toEqual(drafts.map(draft => draft.id));
+  } finally {
+    vi.restoreAllMocks();
+    if (original === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, original);
+  }
+});
+
+it.each([null, 'replacement'])('waits for a durable copy when storage refuses the article (%s)', async id => {
+  const key = 'guest|post_drafts';
+  const original = localStorage.getItem(key);
+  localStorage.setItem(key, JSON.stringify([{ id: 'old', text: 'original', createdAt: new Date() }]));
+  const write = Storage.prototype.setItem;
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, k, v) {
+    if (k === key) throw new DOMException('full', 'QuotaExceededError');
+    write.call(this, k, v);
+  });
+  vi.spyOn(savedDrafts, 'loadDraftsFromDb').mockResolvedValue([]);
+  const remove = vi.spyOn(savedDrafts, 'deleteDraftFromDb').mockResolvedValue(undefined);
+  let finish!: (value: string | null) => void;
+  const insert = vi.spyOn(savedDrafts, 'saveDraftToDb').mockReturnValue(new Promise(resolve => { finish = resolve; }));
+  try {
+    const { result } = renderHook(() => usePostForm(() => {}));
+    const article = { body: 'unsent', title: 'edited', imageData: 'data:image/jpeg;base64,AQ==' };
+    let pending!: Promise<boolean>;
+    act(() => { pending = result.current.actions.saveDraft(article, 'old'); });
+    expect(result.current.state.drafts.map(d => d.id)).toEqual(['old']);
+    expect(insert.mock.calls[0][1].articleImageData).toBe(article.imageData);
+    expect(remove).not.toHaveBeenCalled();
+    await act(async () => { finish(id); expect(await pending).toBe(Boolean(id)); });
+    expect(result.current.state.drafts.map(d => d.id)).toEqual([id ?? 'old']);
+    expect(remove).toHaveBeenCalledTimes(id ? 1 : 0);
+    if (!id) {
+      vi.mocked(Storage.prototype.setItem).mockRestore();
+      await act(async () => { expect(await result.current.actions.saveDraft(article, 'old')).toBe(true); });
+      expect(savedDrafts.loadDraftsLocal(key)[0].articleImageData).toBe(article.imageData);
+    }
+  } finally {
+    vi.restoreAllMocks();
+    if (original === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, original);
   }
 });

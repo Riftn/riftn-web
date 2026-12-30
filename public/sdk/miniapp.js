@@ -1,12 +1,12 @@
 /*!
- * dehub mini app SDK v1
+ * Riftn mini app SDK v1
  * https://riftn.com/apps/dev
  *
  *   <script src="https://riftn.com/sdk/miniapp.js"></script>
  *   <script>
- *     dehub.ready();
- *     const { user } = await dehub.context;
- *     const { token } = await dehub.auth.getToken(); // send to your server
+ *     riftn.ready();
+ *     const { user } = await riftn.context;
+ *     const { token } = await riftn.auth.getToken(); // send to your server
  *   </script>
  *
  * Talks to the dehub host over postMessage (web) or the React Native WebView
@@ -34,12 +34,12 @@
   }
 
   function request(method, params, timeoutMs) {
-    if (!inHost) return Promise.reject(new Error('Not running inside dehub.'));
+    if (!inHost) return Promise.reject(new Error('Not running inside Riftn.'));
     return new Promise(function (resolve, reject) {
       var id = nextId++;
       var timer = setTimeout(function () {
         delete pending[id];
-        reject(new Error('dehub did not answer ' + method + '.'));
+        reject(new Error('Riftn did not answer ' + method + '.'));
       }, timeoutMs || 15000);
       pending[id] = { resolve: resolve, reject: reject, timer: timer };
       send({ id: id, method: method, params: params || {} });
@@ -73,7 +73,7 @@
     delete pending[data.id];
     clearTimeout(slot.timer);
     if (data.error) {
-      var err = new Error(data.error.message || 'dehub refused the request.');
+      var err = new Error(data.error.message || 'Riftn refused the request.');
       err.code = data.error.code;
       slot.reject(err);
     } else {
@@ -87,7 +87,8 @@
   var contextPromise = null;
   var tokenCache = null;
 
-  window.dehub = {
+  // `dehub` is the first name of this object: apps already out there use it.
+  window.riftn = window.dehub = {
     version: VERSION,
 
     /** True when the page is running inside dehub (web or app). */

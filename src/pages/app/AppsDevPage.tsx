@@ -3,7 +3,7 @@ import { askConfirm } from '@/lib/ask';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { tokenLabel } from '@/lib/token-label';
 /**
- * `/apps/dev` — build a dehub mini app.
+ * `/apps/dev` — build a Riftn mini app.
  *
  * One page that answers the three questions every other mini app platform
  * makes developers dig for: is my manifest right (a field-by-field check,
@@ -11,7 +11,7 @@ import { tokenLabel } from '@/lib/token-label';
  * in the feed, and does it run (launch any URL — localhost included — in the
  * real host, marked as a developer preview).
  *
- * It also signs the ownership block for you with your dehub wallet, so there
+ * It also signs the ownership block for you with your Riftn wallet, so there
  * is no key or signature format to get wrong.
  */
 import { useRef, useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
@@ -45,16 +45,16 @@ import { StatusNote } from '@/components/app/StatusNote';
 const QUICKSTART = `<script src="https://riftn.com/sdk/miniapp.js"></script>
 <script>
   // Hide the splash screen once your first screen is on.
-  dehub.ready();
+  riftn.ready();
 
   // Who is using the app (null when signed out).
-  const { user } = await dehub.context;
+  const { user } = await riftn.context;
 
-  // Sign in with dehub: a JWT for YOUR server to verify.
-  const { token } = await dehub.auth.getToken();
+  // Sign in with Riftn: a JWT for YOUR server to verify.
+  const { token } = await riftn.auth.getToken();
 
   // Share back into the feed.
-  dehub.actions.composePost({ text: 'I just scored 42', embedUrl: location.href });
+  riftn.actions.composePost({ text: 'I just scored 42', embedUrl: location.href });
 </script>`;
 
 const VERIFY = `import { createRemoteJWKSet, jwtVerify } from 'jose';
@@ -86,18 +86,18 @@ const MANIFEST = `// https://app.example.com/.well-known/dehub.json
 }`;
 
 const PAY = `// In your app. Riftn shows the amount, your app and your wallet;
-// the DHB goes straight to the wallet that signed your dehub.json.
-const { txHash, receipt } = await dehub.actions.pay({ amount: 50, memo: 'Extra life' });
+// the tokens go straight to the wallet that signed your dehub.json.
+const { txHash, receipt } = await riftn.actions.pay({ amount: 50, memo: 'Extra life' });
 
 // On your server: the receipt is a JWT, checked against the same JWKS.
 const { payload } = await jwtVerify(receipt, JWKS, {
   issuer: 'https://riftn.com',
   audience: 'app.example.com',
 });
-// payload.typ === 'payment', payload.amount, payload.token === 'DHB', payload.txHash`;
+// payload.typ === 'payment', payload.amount (in tokens), payload.txHash`;
 
 const NOTIFY = `// In your app: ask once. Only people who add your app can be notified.
-await dehub.actions.addApp();
+await riftn.actions.addApp();
 
 // On your server, with the notify key from "Your apps" above.
 await fetch('https://aigxuutjaqsywioxjefr.supabase.co/functions/v1/miniapp-notify', {

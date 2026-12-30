@@ -128,6 +128,14 @@ export function effectiveDaoProposalStatus(proposal: DaoProposal, now = Date.now
     : 'rejected';
 }
 
+/** Which tab a proposal belongs to: still voting, voted in (paid or not), or anything that ended without a yes. */
+export type DaoProposalTab = 'open' | 'accepted' | 'rejected';
+export function daoProposalTab(proposal: DaoProposal, now = Date.now()): DaoProposalTab {
+  const status = effectiveDaoProposalStatus(proposal, now);
+  if (status === 'open') return 'open';
+  return status === 'accepted' || status === 'payment_submitted' || status === 'completed' ? 'accepted' : 'rejected';
+}
+
 export function useDaoProposals() {
   const active = useRouteVisible('dao');
   const queryClient = useQueryClient();
