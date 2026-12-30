@@ -7,43 +7,47 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
  * =================
  * Lets a user send anything in Riftn into a direct message — a post, a shop
  * item, a store, a community, an event, a profile. Opened from that thing's
- * Share drawer ("Send in a message"). Lists existing conversations + user
- * search, and sends the link over the DM socket (emitSendMessage), which
- * renders as a rich card on the recipient's side (see DehubLinkEmbed).
+ * Share drawer ("Send in a message"), and as "Share to" for something shared
+ * in from another app. Lists existing conversations, groups + user search.
+ *
+ * A tap picks a person or a group (another tap lets go), several can be
+ * picked, and the button at the bottom sends to all of them at once (see
+ * lib/share-send). The link renders as a rich card on the recipient's side.
  *
  * It takes a URL rather than a post id. The sheet is identical for every kind
  * of thing being shared and only the link and the preview above it vary;
  * hard-coding a tokenId is the reason "send in a message" existed on posts and
  * nowhere else.
  *
- * Recipients who charge a per-message DM fee are routed into the conversation
- * (openDmWith + autoSendBody) so the existing fee-payment flow handles it.
+ * Rows with an arrow are not picked, they open: a new post, Public chat (sent
+ * from its own box), and people who charge per message, whose chat holds the
+ * payment. They rest while others are picked, so a pick is never lost.
  *
  * Groups, channels the viewer runs and communities shown in Chats are listed
  * too: there the link goes in as a normal line in the room, which shows its
  * card, the same as the app's share sheet.
  */
 
-import { useState, useEffect, useMemo, type ReactNode } from 'react';
+import { useState, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { openDmDock } from '@/hooks/use-dm-dock';
-import { ChevronDown, ChevronRight, Globe, Loader2, SquarePen } from "lucide-react";
-import Check from "@/components/ui/cut-icons/check";
+import { ChevronDown, ChevronRight, Globe, SquarePen } from "lucide-react";
 
 import Search from "@/components/ui/cut-icons/search";
-import Send from "@/components/ui/cut-icons/send";
 
 import { toast } from 'sonner';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { Input, INPUT_CLASS } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DehubLinkEmbed } from '@/components/app/cards/DehubLinkEmbed';
-import { useConversations, useUserSearchForDM } from '@/hooks/use-messages';
+import { MessagePickTick } from '@/components/app/chat/MessageSelectBar';
+import { KitButton } from '@/components/app/page-kit/PageKit';
+import { ButtonLoader } from '@/components/app/DeHubLoader';
+import { messagesKeys, useConversations, useUserSearchForDM } from '@/hooks/use-messages';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
-import { emitCreateAndStart, emitSendMessage } from '@/lib/api/dehub/dm-socket';
-import { prepareOutgoing } from '@/lib/dm-e2ee/keys';
-import { getAccountInfo, type DeHubUser, type DeHubConversation } from '@/lib/api/dehub';
+import { type DeHubUser, type DeHubConversation } from '@/lib/api/dehub';
 import { buildAvatarUrl, extractAvatarPath } from '@/lib/media-url';
 import { parseDehubLink, dehubLinkLabel } from '@/lib/dehub-links';
 import { AppState } from '@/components/app/AppState';
@@ -53,8 +57,7 @@ import { useUserCommunities, type Community } from '@/hooks/use-communities';
 import { useChatPrefs } from '@/hooks/use-chat-prefs';
 import { roomChatId } from '@/lib/api/dehub/chat-prefs';
 import { chatsFromMemberships, communityKindOf } from '@/lib/community-kinds';
-import { insertCommunityChatMessage } from '@/lib/community-chat-send';
-import { reportCommunityChatMessage } from '@/lib/community-chat-notify';
+import { prepareShareFiles, sendShare, shareTargetKey, ShareFileError, ShareProgress, type ShareTarget } from '@/lib/share-send';
 import { storageImage, deviceWidth } from '@/lib/media-url';
 import { groupCanTake, postCanTake, type SharedIn } from '@/lib/shared-in';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
@@ -74,7 +77,7 @@ type ShareToDmModalProps = {
 } & (
   /** Absolute URL of the thing being shared — build it with `dehubLinkFor`. */
   | { url: string; incoming?: never; onPick?: never }
-  /** Shared from another app: a row only chooses the place, nothing is sent here. */
+  /** Shared from another app: `onPick` opens a place with everything waiting in its box. */
   | { url?: never; incoming: SharedIn; onPick: (pick: SharePick) => void }
 );
 
@@ -90,13 +93,14 @@ function perMessageFeeOf(user: DeHubUser | undefined): number {
   return Number(settings?.perMessageFee) || 0;
 }
 
+/** A chosen row, and the person behind it when it is one. */
+type Picked = { to: ShareTarget; user?: DeHubUser };
+
 function conversationFeeOf(conv: DeHubConversation): number {
   // The server's access decision takes precedence over the creator's public fee.
   if (conv.dmFee) return conv.dmFee.required && !conv.dmFee.hasFreeAccess ? conv.dmFee.fee : 0;
   return perMessageFeeOf(conv.otherUser);
 }
-
-type RowStatus = 'idle' | 'sending' | 'sent';
 
 export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, incoming, onPick }: ShareToDmModalProps) {
   const { t: _copy } = _useCopy();
@@ -105,7 +109,10 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
   const captionLabel = _copy("copy.0e4633fab693", { defaultValue: "Add a message (optional)" });
   const [searchInput, setSearchInput] = useSurfaceDraft("components/app/modals/ShareToDmModal.tsx:searchInput", '', url);
   const search = useDebouncedValue(searchInput, 300);
-  const [rowStatus, setRowStatus] = useState<Record<string, RowStatus>>({});
+  const [picked, setPicked] = useState<Map<string, Picked>>(() => new Map());
+  const [sending, setSending] = useState(false);
+  const progress = useRef(new ShareProgress());
+  const queryClient = useQueryClient();
 
   const { conversations, isLoading: convosLoading, isError: convosFailed, refetch: refetchConvos } = useConversations('', open);
   const { data: userSearchResults, isLoading: isSearchingUsers } = useUserSearchForDM(search, open);
@@ -120,7 +127,8 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
       setCaptionOpen(false);
       setCaption.initialize('');
       setSearchInput.initialize('');
-      setRowStatus({});
+      setPicked(new Map());
+      progress.current = new ShareProgress();
     }
   }, [open, setCaption, setSearchInput]);
 
@@ -155,11 +163,14 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
     [conversations]
   );
   const newUserResults: DeHubUser[] = useMemo(() => {
-    if (search.trim().length < 2) return [];
+    // Someone picked from a search stays in reach once the search is cleared.
+    if (search.trim().length < 2) {
+      return [...picked.values()].flatMap(({ user: u }) => (u?.address && !existingAddresses.has(u.address.toLowerCase()) ? [u] : []));
+    }
     return (userSearchResults?.items || []).filter(
       (u: DeHubUser) => u.address && !existingAddresses.has(u.address.toLowerCase())
     );
-  }, [userSearchResults, existingAddresses, search]);
+  }, [userSearchResults, existingAddresses, search, picked]);
 
   // Rooms the viewer can post in: every group, channels they own or admin,
   // and communities they chose to show in Chats.
@@ -175,99 +186,87 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
       .filter(c => canPost.has(c.id) && (!q || c.name.toLowerCase().includes(q)));
   }, [memberships, chatPrefs, search, incoming]);
 
-  const sendToGroup = async (group: Community) => {
-    if (onPick) return onPick({ to: 'group', id: group.id, slug: group.slug });
-    const key = `group:${group.id}`;
-    if (!walletAddress) return;
-    setRowStatus(s => ({ ...s, [key]: 'sending' }));
-    try {
-      const me = user as { username?: string; displayName?: string; avatarImageUrl?: string; avatarUrl?: string } | null;
-      const { data, error } = await insertCommunityChatMessage<{ id: string }>({
-        communityId: group.id, walletAddress, content: buildContent(),
-        sender: { username: me?.username, displayName: me?.displayName, avatarUrl: me?.avatarImageUrl ?? me?.avatarUrl },
-      });
-      if (error) throw error;
-      if (data?.id) void reportCommunityChatMessage(group.id, data.id, walletAddress);
-      setRowStatus(s => ({ ...s, [key]: 'sent' }));
-      toast.success(_copy('dehubLinks.sentTo', { item: sentLabel, name: group.name }));
-    } catch (err) {
-      console.error('[ShareToDm] send to group failed:', err);
-      setRowStatus(s => ({ ...s, [key]: 'idle' }));
-      toast.error(_copy('dehubLinks.sendFailed', { item: noun }));
-    }
+  const toggle = (to: ShareTarget, person?: DeHubUser) => {
+    if (sending) return;
+    const key = shareTargetKey(to);
+    setPicked((now) => {
+      const next = new Map(now);
+      if (!next.delete(key)) next.set(key, { to, user: person });
+      return next;
+    });
   };
+  const isPicked = (to: ShareTarget) => picked.has(shareTargetKey(to));
 
-  const pickPerson = (person: DeHubUser | undefined) => {
+  const openWithShare = (person: DeHubUser | undefined) => {
     if (person?.address) onPick?.({ to: 'chat', address: person.address, username: person.username?.replace('@', '') });
   };
 
   /** Route fee-gated recipients into the chat where the payment flow lives. */
-  const routeToChat = (address: string, username: string | undefined) => {
-    openDmDock({ address, username: username?.replace('@', ''), autoSendBody: buildContent() });
+  const openPaidChat = (person: DeHubUser | undefined) => {
+    if (!person?.address) return;
+    if (onPick) return openWithShare(person);
+    openDmDock({ address: person.address, username: person.username?.replace('@', ''), autoSendBody: buildContent() });
     onOpenChange(false);
   };
 
-  const sendToConversation = async (conv: DeHubConversation) => {
-    if (onPick) return pickPerson(conv.otherUser);
-    const key = `conv:${conv.id}`;
-    const fee = conversationFeeOf(conv);
-    if (fee > 0) {
-      if (conv.otherUser?.address) routeToChat(conv.otherUser.address, conv.otherUser.username);
-      return;
-    }
+  const conversationTarget = (conv: DeHubConversation): ShareTarget => {
+    const u = conv.otherUser!;
+    // A row for someone never written to has no chat behind it yet.
     const isVirtual = conv.id.startsWith('new_') || /^0x[0-9a-fA-F]{40}$/i.test(conv.id);
-    if (isVirtual) {
-      // One-tap for virtual rows too: create the real conversation over the
-      // socket and send immediately. Routing to the chat instead used to queue
-      // the message behind a dmId that never materialised — the user landed on
-      // an empty composer and the share was silently lost.
-      if (conv.otherUser) { await sendToUser(conv.otherUser, key); return; }
-      toast.error(_copy('dehubLinks.sendFailed', { item: noun }));
-      return;
-    }
-    setRowStatus(s => ({ ...s, [key]: 'sending' }));
-    try {
-      const wire = await prepareOutgoing(conv.otherUser?.address, buildContent());
-      await emitSendMessage({ dmId: conv.id, content: wire.content, type: 'msg' });
-      setRowStatus(s => ({ ...s, [key]: 'sent' }));
-      toast.success(_copy('dehubLinks.sentTo', { item: sentLabel, name: conv.otherUser?.displayName || conv.otherUser?.username || _copy('dehubLinks.recipientChat') }));
-    } catch (err) {
-      console.error('[ShareToDm] send to conversation failed:', err);
-      setRowStatus(s => ({ ...s, [key]: 'idle' }));
-      toast.error(_copy('dehubLinks.sendFailed', { item: noun }));
-    }
+    return { ...userTarget(u), ...(isVirtual ? {} : { conversationId: conv.id }) };
   };
+  const userTarget = (u: DeHubUser) => ({
+    kind: 'person' as const,
+    address: u.address!,
+    name: u.displayName || u.display_name || u.username || _copy('dehubLinks.recipientUser'),
+    username: u.username ?? undefined,
+    userId: u._id || u.id || undefined,
+  });
 
-  const sendToUser = async (user: DeHubUser, statusKey?: string) => {
-    if (onPick) return pickPerson(user);
-    const key = statusKey ?? `user:${user.address || user._id}`;
-    setRowStatus(s => ({ ...s, [key]: 'sending' }));
+  const sendToPicked = async () => {
+    if (sending || !walletAddress || !picked.size) return;
+    const chosen = [...picked.values()];
+    const targets = chosen.map(({ to }) => to);
+    const me = user as { _id?: string; username?: string; displayName?: string; avatarImageUrl?: string; avatarUrl?: string } | null;
+    setSending(true);
+    // Closed and opened again for something else meanwhile: say how it went, leave the new one alone.
+    const run = progress.current;
+    const here = () => progress.current === run;
     try {
-      let userId = user._id || user.id;
-      if (!userId && user.address) {
-        try {
-          const info = await getAccountInfo(user.address);
-          userId = info._id || user.address;
-        } catch {
-          userId = user.address;
-        }
-      }
-      if (!userId) throw new Error('Missing recipient id');
-      const conv = await emitCreateAndStart(userId);
-      if (!conv?._id) throw new Error('Could not open conversation');
-      if (conv.dmFee?.required && !conv.dmFee.hasFreeAccess && conv.dmFee.fee > 0) {
-        if (user.address) routeToChat(user.address, user.username);
-        setRowStatus(s => ({ ...s, [key]: 'idle' }));
+      const { outcomes, chatIds } = await sendShare({
+        words: incoming ? incoming.text : buildContent(),
+        files: incoming ? await prepareShareFiles(incoming.files) : [],
+        targets,
+        me: {
+          wallet: walletAddress,
+          userId: me?._id || walletAddress,
+          profile: { username: me?.username, displayName: me?.displayName, avatarUrl: me?.avatarImageUrl ?? me?.avatarUrl },
+        },
+        progress: run,
+      });
+      for (const id of chatIds) void queryClient.invalidateQueries({ queryKey: messagesKeys.messages(id) });
+      if (chatIds.length) void queryClient.invalidateQueries({ queryKey: messagesKeys.conversations() });
+
+      const left = chosen.filter(({ to }) => outcomes.get(shareTargetKey(to)) !== 'sent');
+      const ok = chosen.length - left.length;
+      if (!left.length) {
+        toast.success(ok > 1
+          ? _copy('chatBulk.sent', { defaultValue: 'Sent to {{count}} chats', count: ok })
+          : _copy('tip.sentTo', { defaultValue: 'Sent to {{name}}', name: targets[0].name }));
+        if (here()) onOpenChange(false);
         return;
       }
-      const wire = await prepareOutgoing(user.address, buildContent());
-      await emitSendMessage({ dmId: conv._id, content: wire.content, type: 'msg' });
-      setRowStatus(s => ({ ...s, [key]: 'sent' }));
-      toast.success(_copy('dehubLinks.sentTo', { item: sentLabel, name: user.displayName || user.username || _copy('dehubLinks.recipientUser') }));
+      // Whoever it did not reach stays picked, so the same button tries again.
+      if (here()) setPicked(new Map(left.map((one) => [shareTargetKey(one.to), one])));
+      if (ok > 0) toast.error(_copy('chatBulk.partSent', { defaultValue: 'Sent to {{ok}} of {{total}} chats', ok, total: chosen.length }));
+      const [only] = left;
+      if (here() && left.length === 1 && only.user && outcomes.get(shareTargetKey(only.to)) === 'paid') openPaidChat(only.user);
+      else if (!ok) toast.error(_copy('chatBulk.notSent', { defaultValue: 'Could not send. Try again.' }));
     } catch (err) {
-      console.error('[ShareToDm] send to user failed:', err);
-      setRowStatus(s => ({ ...s, [key]: 'idle' }));
-      toast.error(_copy('dehubLinks.sendFailed', { item: noun }));
+      console.error('[ShareToDm] send failed:', err);
+      toast.error(err instanceof ShareFileError ? err.message : _copy('chatBulk.notSent', { defaultValue: 'Could not send. Try again.' }));
+    } finally {
+      setSending(false);
     }
   };
 
@@ -303,7 +302,7 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
           <DrawerTitle className="text-white/90 font-semibold">{incoming ? _copy('shareIn.title', { defaultValue: 'Share to' }) : _copy("copy.20e392c29da3", { defaultValue: "Send in a message" })}</DrawerTitle>
         </DrawerHeader>
 
-        <div className="px-4 pb-6 space-y-3 overflow-y-auto overscroll-contain flex-1">
+        <div className="px-4 pb-2 space-y-3 overflow-y-auto overscroll-contain flex-1">
           {/* What's being shared */}
           {sharedLink && <DehubLinkEmbed link={sharedLink} compact />}
           {incoming && <IncomingPreview share={incoming} />}
@@ -355,31 +354,27 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
               <RecipientRow
                 icon={<SquarePen className="h-5 w-5" />}
                 name={newPostName}
-                fee={0}
-                status="idle"
-                opens
-                onSend={() => onPick?.({ to: 'post' })}
+                resting={picked.size > 0}
+                onOpen={() => onPick?.({ to: 'post' })}
               />
             )}
             {showPublicChat && (
               <RecipientRow
                 icon={<Globe className="h-5 w-5" />}
                 name={publicChatName}
-                fee={0}
-                status="idle"
-                opens
-                onSend={sendToPublicChat}
+                resting={picked.size > 0}
+                onOpen={sendToPublicChat}
               />
             )}
             {groups.length > 0 && (
               <p className="text-zinc-500 text-xs font-medium px-1 pb-1 pt-2">{_copy('dm.shareGroups', { defaultValue: 'Groups' })}</p>
             )}
             {groups.map((group) => {
-              const key = `group:${group.id}`;
+              const to: ShareTarget = { kind: 'group', id: group.id, name: group.name };
               const kind = communityKindOf(group);
               return (
                 <RecipientRow
-                  key={key}
+                  key={shareTargetKey(to)}
                   avatarUrl={group.avatar_url ? storageImage(group.avatar_url, deviceWidth(40)) : undefined}
                   name={group.name}
                   subtitle={kind === 'channel'
@@ -387,10 +382,8 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
                     : kind === 'group'
                       ? undefined
                       : _copy('dm.shareKindCommunity', { defaultValue: 'Community' })}
-                  fee={0}
-                  status={rowStatus[key] || 'idle'}
-                  opens={!!incoming}
-                  onSend={() => sendToGroup(group)}
+                  picked={isPicked(to)}
+                  onToggle={() => toggle(to)}
                 />
               );
             })}
@@ -400,15 +393,14 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
 
             {filteredConversations.map((conv) => {
               const u = conv.otherUser;
-              const key = `conv:${conv.id}`;
-              const status = rowStatus[key] || "idle";
               const avatarUrl = buildAvatarUrl(u?.address || '', u?.avatarImageUrl || u?.avatarUrl);
               const name = u?.displayName || u?.username ||
                 _copy("copy.b512d97e7cbf", { defaultValue: "User" });
               const fee = conversationFeeOf(conv);
+              const to = conversationTarget(conv);
               return (
                 <RecipientRow
-                  key={key}
+                  key={conv.id}
                   avatarUrl={avatarUrl}
                   name={name}
                   username={u?.username ?? undefined}
@@ -416,9 +408,10 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
                   badgeLookupId={u?.hideBadgeAndBalance ? null : (u?.username || u?.address)}
                   verified={u?.isVerified || u?.is_verified}
                   fee={fee}
-                  status={status}
-                  opens={!!incoming}
-                  onSend={() => sendToConversation(conv)}
+                  resting={picked.size > 0}
+                  picked={isPicked(to)}
+                  onToggle={() => toggle(to, u)}
+                  onOpen={fee > 0 ? () => openPaidChat(u) : undefined}
                 />
               );
             })}
@@ -428,24 +421,25 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
               <p className="text-zinc-500 text-xs font-medium px-1 pt-3 pb-1">{_copy("copy.5460ee7363b2", { defaultValue: "Other people" })}</p>
             )}
             {newUserResults.map((user) => {
-              const key = `user:${user.address || user._id}`;
-              const status = rowStatus[key] || "idle";
+              const to = userTarget(user);
+              const fee = perMessageFeeOf(user);
               const avatarPath = extractAvatarPath(user);
               const avatarUrl = user.address ? buildAvatarUrl(user.address, avatarPath) : undefined;
               const name = user.displayName || user.display_name || user.username || _copy("copy.b512d97e7cbf", { defaultValue: "User" });
               return (
                 <RecipientRow
-                  key={key}
+                  key={shareTargetKey(to)}
                   avatarUrl={avatarUrl}
                   name={name}
                   username={user.username ?? undefined}
                   badgeBalance={user.hideBadgeAndBalance ? 0 : user.badgeBalance}
                   badgeLookupId={user.hideBadgeAndBalance ? null : (user.username || user.address)}
                   verified={user.isVerified || user.is_verified}
-                  fee={perMessageFeeOf(user)}
-                  status={status}
-                  opens={!!incoming}
-                  onSend={() => sendToUser(user)}
+                  fee={fee}
+                  resting={picked.size > 0}
+                  picked={isPicked(to)}
+                  onToggle={() => toggle(to, user)}
+                  onOpen={fee > 0 ? () => openPaidChat(user) : undefined}
                 />
               );
             })}
@@ -460,6 +454,14 @@ export function ShareToDmModal({ open, onOpenChange, url = '', aboveMoment, inco
               <AppState icon={search.trim() ? 'search' : 'messages'} title={search.trim() ? _copy("copy.ea574034aa5a", { defaultValue: "No people found" }) : _copy("copy.0d60084f056e", { defaultValue: "No conversations yet" })} kind={search.trim() ? 'search-empty' : 'empty'} size="compact" />
             )}
           </div>
+        </div>
+        <div data-share-send className="shrink-0 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] [&>button]:w-full">
+          <KitButton disabled={!picked.size || sending} onClick={() => void sendToPicked()}>
+            {sending && <ButtonLoader />}
+            {picked.size > 1
+              ? _copy('chatBulk.sendAll', { defaultValue: 'Send to {{count}}', count: picked.size })
+              : _copy('dm.send', { defaultValue: 'Send' })}
+          </KitButton>
         </div>
       </DrawerContent>
     </Drawer>
@@ -485,7 +487,7 @@ function IncomingPreview({ share }: { share: SharedIn }) {
   );
 }
 
-const ROW = 'flex w-full items-center gap-3 rounded-xl p-2.5 transition-colors hover:bg-white/[0.04]';
+const ROW = 'flex w-full items-center gap-3 rounded-xl p-2.5 text-left transition-colors hover:bg-white/[0.04] aria-checked:bg-foreground/[0.07] disabled:pointer-events-none [&:disabled>*]:opacity-45';
 
 function RecipientRow({
   icon,
@@ -496,13 +498,12 @@ function RecipientRow({
   badgeBalance,
   badgeLookupId,
   verified,
-  fee,
-  status,
-  opens = false,
-  onSend,
+  fee = 0,
+  picked = false,
+  resting = false,
+  onToggle,
+  onOpen,
 }: {
-  /** The row only opens a chat or a new post: all of it is the button, and nothing is sent. */
-  opens?: boolean;
   /** Stands in for the picture on rows that are a place, not a person. */
   icon?: ReactNode;
   avatarUrl?: string;
@@ -514,13 +515,25 @@ function RecipientRow({
   badgeBalance?: number;
   badgeLookupId?: string | null;
   verified?: boolean;
-  fee: number;
-  status: RowStatus;
-  onSend: () => void;
+  fee?: number;
+  picked?: boolean;
+  /** Others are picked: a row that would leave the sheet waits. */
+  resting?: boolean;
+  onToggle?: () => void;
+  /** Set when a tap opens a chat or a new post instead of picking the row. */
+  onOpen?: () => void;
 }) {
   const { t: _copy } = _useCopy();
-  const who = (
-    <>
+  return (
+    <button
+      type="button"
+      data-share-row
+      role={onOpen ? undefined : 'checkbox'}
+      aria-checked={onOpen ? undefined : picked}
+      disabled={!!onOpen && resting}
+      onClick={onOpen ?? onToggle}
+      className={ROW}
+    >
       <Avatar className="w-10 h-10">
         {avatarUrl && <AvatarImage src={avatarUrl} />}
         <AvatarFallback className="bg-zinc-700 text-white font-medium">
@@ -547,38 +560,11 @@ function RecipientRow({
             {fee.toLocaleString()} <DhbCoin />{_copy("copy.cf92bc9b461f", { defaultValue: " to message" })}</p>
         )}
       </div>
-    </>
-  );
-  // A chat that costs tokens to write in opens too: the price is said there.
-  if (opens || fee > 0) {
-    return (
-      <button type="button" onClick={onSend} className={cn(ROW, 'text-left')}>
-        {who}
+      {onOpen ? (
         <ChevronRight aria-hidden className="h-4 w-4 shrink-0 text-zinc-500" />
-      </button>
-    );
-  }
-  return (
-    <div className={ROW}>
-      {who}
-      <button
-        type="button"
-        onClick={onSend}
-        disabled={status !== 'idle'}
-        className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm font-medium transition-colors ${
-          status === 'sent'
-            ? 'bg-white/10 text-white/70'
-            : 'bg-gradient-to-br from-white/20 via-white/10 to-white/5 backdrop-blur-xl border border-white/30 text-white hover:from-white/25 disabled:opacity-60'
-        }`}
-      >
-        {status === 'sending' ? (
-          <Loader2 className="w-3.5 h-3.5 animate-spin" />
-        ) : status === 'sent' ? (
-          <><Check className="w-3.5 h-3.5" />{_copy("copy.55e8d6528d42", { defaultValue: " Sent" })}</>
-        ) : (
-          <><Send className="w-3.5 h-3.5" />{_copy("copy.72f38da4fe92", { defaultValue: " Send" })}</>
-        )}
-      </button>
-    </div>
+      ) : (
+        <MessagePickTick checked={picked} />
+      )}
+    </button>
   );
 }

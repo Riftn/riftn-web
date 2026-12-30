@@ -19,3 +19,15 @@ if (typeof window !== "undefined") {
     }),
   });
 }
+
+// The error log is the live one, so a test run that logs an error would file
+// it next to the ones real people hit. Tests that check the sending itself
+// put their own fetch here.
+const realFetch = globalThis.fetch;
+if (realFetch) {
+  globalThis.fetch = (input, init) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (url.includes("/functions/v1/client-logs")) return Promise.resolve(new Response("{}", { status: 200 }));
+    return realFetch(input, init);
+  };
+}
