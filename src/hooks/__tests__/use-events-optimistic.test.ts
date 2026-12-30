@@ -14,6 +14,38 @@ vi.mock('@/lib/supabase-wallet-client', () => ({ withWalletHeader: (query: any) 
 vi.mock('@/i18n/copy', () => ({ translateCopy: (_key: string, options: any) => options.defaultValue }));
 
 beforeEach(() => { state.client = new QueryClient(); });
+it('keeps refreshed counts and restores each untouched list to its own baseline', async () => {
+  const first = ['events', 'first'];
+  const second = ['events', 'second'];
+  const answer = ['event-rsvp', 'one', 'viewer'];
+  const event = { id: 'one', going_count: 2, interested_count: 0, is_private: false, gate_fee: 0 };
+  state.client.setQueryData(first, [event]);
+  state.client.setQueryData(second, [{ ...event, going_count: 8 }]);
+  state.client.setQueryData(answer, { status: 'going' });
+  const mutation = useToggleRsvp() as any;
+  const variables = { eventId: 'one', status: 'remove' };
+  const undo = await mutation.onMutate(variables);
+  expect(state.client.getQueryData(second)[0].going_count).toBe(7);
+  state.client.setQueryData(first, [{ ...event, going_count: 20 }]);
+  state.client.setQueryData(answer, { status: 'interested' });
+  mutation.onError(new Error('offline'), variables, undo);
+  expect(state.client.getQueryData(first)[0].going_count).toBe(20);
+  expect(state.client.getQueryData(second)[0].going_count).toBe(8);
+  expect(state.client.getQueryData(answer).status).toBe('interested');
+});
+
+it('leaves a new session alone if a previous removal fails', async () => {
+  const key = ['event-rsvp', 'one', 'viewer'];
+  state.client.setQueryData(key, { status: 'going' });
+  const mutation = useToggleRsvp() as any;
+  const variables = { eventId: 'one', status: 'remove', open: true };
+  const undo = await mutation.onMutate(variables);
+  state.client.clear();
+  state.client.setQueryData(key, null);
+  mutation.onError(new Error('offline'), variables, undo);
+  expect(state.client.getQueryData(key)).toBeNull();
+});
+
 it('moves the RSVP immediately and rolls back only that event after failure', async () => {
   const event = { id: 'one', going_count: 5, interested_count: 2, is_private: false, gate_fee: 0 };
   const key = ['events', 'global', 'upcoming', 'viewer'];

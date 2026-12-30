@@ -142,35 +142,61 @@ export function useToggleRsvp() {
       const previous = own === undefined && guests ? guest ?? null : own;
       // Unknown prior status cannot safely determine the count delta.
       if (previous === undefined) return;
-      const counts = event && {
-        going_count: Math.max(0, event.going_count + Number(status === 'going') - Number(previous?.status === 'going' || previous?.status === 'approved')),
-        interested_count: Math.max(0, event.interested_count + Number(status === 'interested') - Number(previous?.status === 'interested')),
-      };
+      const going = Number(status === 'going') - Number(previous?.status === 'going' || previous?.status === 'approved');
+      const interested = Number(status === 'interested') - Number(previous?.status === 'interested');
+      const move = (row: CommunityEvent) => ({
+        ...row,
+        going_count: Math.max(0, row.going_count + going),
+        interested_count: Math.max(0, row.interested_count + interested),
+      });
       queryClient.setQueryData(key, status === 'remove' ? null : { ...previous, event_id: eventId, wallet_address: me, status });
       queryClient.setQueryData<EventRsvp[]>(guestsKey, rows => rows && (status === 'remove'
         ? rows.filter(row => row.wallet_address.toLowerCase() !== me)
         : guest
           ? rows.map(row => row.wallet_address.toLowerCase() === me ? { ...row, status } : row)
           : [...rows, { id: `mine-${eventId}`, event_id: eventId, wallet_address: me, status, created_at: new Date().toISOString() }]));
-      if (counts) {
-        queryClient.setQueriesData<CommunityEvent[]>({ queryKey: ['events'] }, rows => rows?.map(row => row.id === eventId ? { ...row, ...counts } : row));
-        queryClient.setQueryData<CommunityEvent>(['event', eventId], row => row ? { ...row, ...counts } : row);
+      // Capture the actual cached objects after structural sharing. Only undo
+      // our own rows, never a later refresh or a list loaded after this write.
+      const cache = queryClient.getQueryCache();
+      const answerQuery = cache.find({ queryKey: key, exact: true });
+      const guestQuery = cache.find({ queryKey: guestsKey, exact: true });
+      const answer = queryClient.getQueryData(key);
+      const mine = (rows?: EventRsvp[]) => rows?.find(row => row.wallet_address.toLowerCase() === me);
+      const optimisticGuest = mine(queryClient.getQueryData<EventRsvp[]>(guestsKey));
+      const detailKey = ['event', eventId];
+      const detail = queryClient.getQueryData<CommunityEvent>(detailKey);
+      const nextDetail = detail && queryClient.setQueryData<CommunityEvent>(detailKey, move(detail));
+      const lists = queryClient.getQueriesData<CommunityEvent[]>({ queryKey: ['events'] });
+      const undoLists: Array<() => void> = [];
+      for (const [listKey, rows] of lists) {
+        const original = rows?.find(row => row.id === eventId);
+        if (!original || !rows) continue;
+        const updated = queryClient.setQueryData<CommunityEvent[]>(listKey,
+          rows.map(row => row === original ? move(row) : row));
+        const optimistic = updated?.find(row => row.id === eventId);
+        undoLists.push(() => {
+          const current = queryClient.getQueryData<CommunityEvent[]>(listKey);
+          if (optimistic && current?.includes(optimistic)) {
+            queryClient.setQueryData(listKey, current.map(row => row === optimistic ? original : row));
+          }
+        });
       }
-      return { key, previous, event, guestsKey, guest, me };
+      return () => {
+        if (cache.find({ queryKey: key, exact: true }) === answerQuery && queryClient.getQueryData(key) === answer) {
+          queryClient.setQueryData(key, previous);
+        }
+        const rows = queryClient.getQueryData<EventRsvp[]>(guestsKey);
+        if (guests && rows && cache.find({ queryKey: guestsKey, exact: true }) === guestQuery && mine(rows) === optimisticGuest) {
+          const others = rows.filter(row => row.wallet_address.toLowerCase() !== me);
+          queryClient.setQueryData(guestsKey, guest ? [...others, guest].sort((a, b) => a.created_at.localeCompare(b.created_at)) : others);
+        }
+        if (detail && queryClient.getQueryData(detailKey) === nextDetail) queryClient.setQueryData(detailKey, detail);
+        undoLists.forEach(undo => undo());
+      };
     },
-    onError: (_error, { eventId }, context) => {
+    onError: (_error, _variables, undo) => {
       toast.error(_translateCopy('events.rsvpFailed', { defaultValue: 'Could not save your answer' }));
-      if (!context) return;
-      queryClient.setQueryData(context.key, context.previous);
-      queryClient.setQueryData<EventRsvp[]>(context.guestsKey, rows => {
-        const others = rows?.filter(row => row.wallet_address.toLowerCase() !== context.me);
-        return others && context.guest ? [...others, context.guest].sort((a, b) => a.created_at.localeCompare(b.created_at)) : others;
-      });
-      const { event } = context;
-      if (!event) return;
-      const counts = { going_count: event.going_count, interested_count: event.interested_count };
-      queryClient.setQueriesData<CommunityEvent[]>({ queryKey: ['events'] }, rows => rows?.map(row => row.id === eventId ? { ...row, ...counts } : row));
-      queryClient.setQueryData<CommunityEvent>(['event', eventId], row => row ? { ...row, ...counts } : row);
+      undo?.();
     },
     mutationFn: async ({ eventId, status }: {
       eventId: string;
