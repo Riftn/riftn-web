@@ -51,17 +51,20 @@ const mul3 = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
 /** One tuft of grass, a metre high; instances scale it down. */
 export function makeBlades(rng, { blades = 9, seg = 3, spread = 0.3, width = 0.011, seeds = 0 } = {}) {
   const S = new Soup();
-  const root = [0.012, 0.03, 0.008];
-  const mid = [0.07, 0.15, 0.022];
-  const tip = [0.25, 0.33, 0.055];
+  const root = [0.016, 0.032, 0.009];
+  const mid = [0.066, 0.128, 0.022];
+  const tip = [0.15, 0.225, 0.055];
   for (let b = 0; b < blades; b++) {
     const a = rng.float() * 6.283;
     const r = Math.sqrt(rng.float()) * spread;
     const x0 = Math.cos(a) * r;
     const z0 = Math.sin(a) * r;
-    const h = rng.range(0.55, 1.05);
+    // Mostly short, a few long ones that stand out.
+    const h = 0.42 + 0.66 * rng.float() ** 1.7;
     const la = rng.float() * 6.283;
-    const lean = rng.range(0.1, 0.55) * h;
+    const lean = rng.range(0.14, 0.68) * h;
+    // Some tips fold right over, where there are enough joints to do it softly.
+    const droop = rng.range(0.08, 0.5) * lean * (seg > 3 ? 1 : 0.4);
     const lx = Math.cos(la);
     const lz = Math.sin(la);
     const fa = la + 1.57 + rng.range(-0.7, 0.7);
@@ -72,18 +75,21 @@ export function makeBlades(rng, { blades = 9, seg = 3, spread = 0.3, width = 0.0
     let pb = -1;
     for (let k = 0; k <= seg; k++) {
       const t = k / seg;
-      const cx = x0 + lx * lean * t * t;
-      const cz = z0 + lz * lean * t * t;
-      const cy = h * (t - 0.16 * t * t * (lean / h));
+      // A cubic Bezier: straight up from the root, bent over near the tip.
+      const u = 1 - t;
+      const out = 3 * u * u * t * 0.1 * lean + 3 * u * t * t * 0.5 * lean + t * t * t * lean;
+      const cx = x0 + lx * out;
+      const cz = z0 + lz * out;
+      const cy = 3 * u * u * t * 0.42 * h + 3 * u * t * t * 0.86 * h + t * t * t * (h - droop);
       const c = mul3(t < 0.45 ? mix3(root, mid, t / 0.45) : mix3(mid, tip, (t - 0.45) / 0.55), v);
-      const n = [lx * 0.35 * t, 1, lz * 0.35 * t];
+      const n = [lx * 0.55 * t, 1, lz * 0.55 * t];
       const w = k === seg ? 0 : 1 - 0.55 * t * t;
       if (k === seg) {
         const q = S.v(cx, cy, cz, n, c);
         S.tri(pa, pb, q);
       } else {
-        const q0 = S.v(cx - sx * w, cy, cz - sz * w, n, c, -sx * w, -sz * w);
-        const q1 = S.v(cx + sx * w, cy, cz + sz * w, n, c, sx * w, sz * w);
+        const q0 = S.v(cx - sx * w, cy, cz - sz * w, [n[0] - (sx / width) * 0.4, 1, n[2] - (sz / width) * 0.4], c, -sx * w, -sz * w);
+        const q1 = S.v(cx + sx * w, cy, cz + sz * w, [n[0] + (sx / width) * 0.4, 1, n[2] + (sz / width) * 0.4], c, sx * w, sz * w);
         if (k) {
           S.tri(pa, pb, q1);
           S.tri(pa, q1, q0);
@@ -97,7 +103,7 @@ export function makeBlades(rng, { blades = 9, seg = 3, spread = 0.3, width = 0.0
       const c = [0.42, 0.34, 0.14];
       const cx = x0 + lx * lean;
       const cz = z0 + lz * lean;
-      const top = h * (1 - 0.16 * (lean / h));
+      const top = h - droop;
       // Grains in pairs, each pointing up and out, smaller towards the tip.
       for (let k = 0; k < 5; k++) {
         const y = top - 0.05 + k * 0.024;
@@ -118,13 +124,13 @@ export function makeBlades(rng, { blades = 9, seg = 3, spread = 0.3, width = 0.0
 function leaf(S, o, dir, side, nrm, len, wid, c, shadeN) {
   const n = shadeN ?? nrm;
   const at = (l, w, d) => [o[0] + dir[0] * l + side[0] * w + nrm[0] * d, o[1] + dir[1] * l + side[1] * w + nrm[1] * d, o[2] + dir[2] * l + side[2] * w + nrm[2] * d];
-  const a = S.v(...at(0, 0, 0), n, mul3(c, 0.72));
-  const l = S.v(...at(len * 0.3, -wid, wid * 0.35), n, mul3(c, 0.96));
-  const r = S.v(...at(len * 0.3, wid, wid * 0.35), n, mul3(c, 0.88));
-  const t = S.v(...at(len, 0, -len * 0.12), n, mul3(c, 1.12));
+  const a = S.v(...at(0, 0, 0), n, mul3(c, 0.72), 0, 0.01);
+  const l = S.v(...at(len * 0.3, -wid, wid * 0.35), n, mul3(c, 0.96), -1, 0.3);
+  const r = S.v(...at(len * 0.3, wid, wid * 0.35), n, mul3(c, 0.88), 1, 0.3);
+  const t = S.v(...at(len, 0, -len * 0.12), n, mul3(c, 1.12), 0, 1);
   if (S.round) {
-    const l2 = S.v(...at(len * 0.68, -wid * 0.72, wid * 0.2 - len * 0.05), n, mul3(c, 1.06));
-    const r2 = S.v(...at(len * 0.68, wid * 0.72, wid * 0.2 - len * 0.05), n, mul3(c, 0.98));
+    const l2 = S.v(...at(len * 0.68, -wid * 0.72, wid * 0.2 - len * 0.05), n, mul3(c, 1.06), -0.72, 0.68);
+    const r2 = S.v(...at(len * 0.68, wid * 0.72, wid * 0.2 - len * 0.05), n, mul3(c, 0.98), 0.72, 0.68);
     S.tri(a, r, l);
     S.tri(l, r, r2);
     S.tri(l, r2, l2);
@@ -293,6 +299,35 @@ export function floraMaterial(name, { grass = 0, leaf: lf = 0, through = 1, roug
         );
     }
     bendShader(sh, grass, lf);
+    if (!widen) {
+      // Leaves up close: a lobed edge cut out of the plain shape, a pale rib with
+      // side veins, and patches where the green is not even. uv holds how far
+      // across (-1 to 1) and how far along the leaf (0 to 1) a point is.
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vLeaf;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLeaf = vec3( uv, 0.0 );\n#ifdef USE_INSTANCING\nvLeaf.z = instanceMatrix[ 3 ].x + instanceMatrix[ 3 ].z;\n#endif');
+      sh.fragmentShader = sh.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vLeaf;')
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+          if ( vLeaf.y > 0.005 ) {
+            float across = abs( vLeaf.x ), along = vLeaf.y, px = fwidth( vLeaf.y ) + fwidth( vLeaf.x );
+            float close = 1.0 - smoothstep( 0.04, 0.16, px );
+            if ( close > 0.0 ) {
+              float full = along < 0.3 ? along / 0.3 : ( along < 0.68 ? mix( 1.0, 0.86, ( along - 0.3 ) / 0.38 ) : ( 1.0 - along ) / 0.32 * 0.86 );
+              float lobes = 0.74 + 0.26 * cos( ( along - 0.36 ) * 17.0 ) - 0.05 * sin( along * 41.0 + vLeaf.z * 7.0 );
+              if ( across > full * lobes + 0.02 && close > 0.25 ) discard;
+              float rib = 1.0 - smoothstep( 0.02, 0.05 + px, across );
+              float side = abs( fract( along * 5.0 - across * 1.5 ) - 0.5 );
+              float vein = ( 1.0 - smoothstep( 0.03, 0.08 + px * 3.0, side ) ) * ( 1.0 - smoothstep( 0.5, 0.95, across ) );
+              float even = sin( vLeaf.x * 5.0 + vLeaf.z * 9.0 ) * sin( along * 8.0 + vLeaf.z * 5.0 );
+              diffuseColor.rgb *= 1.0 + close * ( 0.16 * even - 0.14 * across );
+              diffuseColor.rgb = mix( diffuseColor.rgb, diffuseColor.rgb * vec3( 1.7, 1.45, 1.5 ), close * max( rib * 0.8, vein * 0.4 ) );
+            }
+          }`
+        );
+    }
     sh.fragmentShader = sh.fragmentShader
       .replace(
         '#include <normal_fragment_begin>',
@@ -306,12 +341,14 @@ export function floraMaterial(name, { grass = 0, leaf: lf = 0, through = 1, roug
         #if ( NUM_DIR_LIGHTS > 0 ) && defined( RE_Direct )
         {
           float back = pow( clamp( dot( geometryViewDir, - directLight.direction ) * 0.5 + 0.5, 0.0, 1.0 ), 3.0 );
-          reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * vec3( 1.25, 1.1, 0.45 ) * ( ( 0.06 + 0.5 * back ) * ${through.toFixed(2)} );
+          reflectedLight.directDiffuse += directLight.color * diffuseColor.rgb * vec3( ${widen ? '0.92, 1.12, 0.45' : '1.25, 1.1, 0.45'} ) * ( ( 0.06 + ${widen ? '0.34' : '0.5'} * back ) * ${through.toFixed(2)} );
         }
-        #endif`
+        #endif
+        // A low sun turned whole leaves white: keep the shine, lose the glare.
+        reflectedLight.directSpecular *= 0.3;`
       );
   };
-  m.customProgramCacheKey = () => `flora${grass},${lf},${through},${widen}`;
+  m.customProgramCacheKey = () => `flora2${grass},${lf},${through},${widen}`;
   return m;
 }
 
@@ -330,7 +367,7 @@ export class Garden {
     this.low = density < 0.5;
     const plain = density < 1;
     this.mat = floraMaterial('grass', { grass: 0.34, leaf: 0, through: 1, rough: 0.7, widen: true });
-    this.geo = plain ? [makeBlades(rng, { blades: 9, seg, seeds: 1 })] : [makeBlades(rng, { blades: 9, seg }), makeBlades(rng, { blades: 8, seg, seeds: 2, spread: 0.24 })];
+    this.geo = plain ? [makeBlades(rng, { blades: seg > 3 ? 9 : 8, seg, seeds: 1 })] : [makeBlades(rng, { blades: 9, seg }), makeBlades(rng, { blades: 8, seg, seeds: 2, spread: 0.24 })];
     const N = plain ? 6 : 8;
     const T = (HALF * 2) / N;
     const g = { d: 0, h: 0, tall: 0 };
@@ -344,10 +381,15 @@ export class Garden {
           Object.assign(g, growth(x, z));
           if (g.d < 0.05 || rng.float() > g.d * (0.35 + 0.65 * Math.min(1, g.h * 1.8))) continue;
           const which = !plain && g.tall > 0.5 && rng.float() < 0.3 ? 1 : 0;
-          const dry = noise(x * 0.17 + 70, z * 0.17) * 0.8 + rng.range(-0.1, 0.25);
-          const s = g.h * rng.range(0.75, 1.2);
+          // Tufts close together share a clump: how high it grows, which way it
+          // leans and how dry it is, so the field looks combed and not sown.
+          const cx = Math.round(x / 1.3 + 0.7 * noise(z * 0.9, x * 0.9 + 9));
+          const cz = Math.round(z / 1.3 + 0.7 * noise(x * 0.9 + 31, z * 0.9));
+          const clump = Math.abs(Math.sin(cx * 127.1 + cz * 311.7) * 43758.5453) % 1;
+          const dry = noise(x * 0.17 + 70, z * 0.17) * 0.55 + 0.42 * clump + rng.range(-0.22, 0.2);
+          const s = g.h * (0.62 + 0.5 * clump) * rng.range(0.8, 1.22);
           const wide = Math.min(1.25, 0.55 + s * 0.75);
-          lists[which].push([x, groundY(x, z) - 0.015, z, rng.float() * 6.283, wide, s, dry]);
+          lists[which].push([x, groundY(x, z) - 0.015, z, clump * 40 + rng.range(-1.1, 1.1), wide, s, dry]);
         }
         lists.forEach((list, w) => {
           if (!list.length) return;
@@ -357,9 +399,9 @@ export class Garden {
             trs(_m, x, y, z, ry, wide, s, wide);
             im.setMatrixAt(k, _m);
             const t = Math.min(1, Math.max(0, dry));
-            col[k * 3] = 0.72 + 0.75 * t;
-            col[k * 3 + 1] = 0.92 + 0.12 * t;
-            col[k * 3 + 2] = 0.9 - 0.35 * t;
+            col[k * 3] = 0.7 + 0.85 * t * t;
+            col[k * 3 + 1] = 0.98 + 0.04 * t;
+            col[k * 3 + 2] = 0.95 + 0.25 * t;
           });
           im.instanceColor = new THREE.InstancedBufferAttribute(col, 3);
           im.name = `grass_${w}`;

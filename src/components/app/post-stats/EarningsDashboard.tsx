@@ -119,7 +119,7 @@ export function EarningsDashboard({ earnings, range, people }: { earnings: PostE
         {totals.gross > 0 ? (
           <div className="h-2 rounded-full overflow-hidden flex gap-0.5 mb-3 bg-white/10">
             {sources.map((s, i) => (s.value > 0 ? (
-              <div key={s.key} className={cn('h-full', SHADES[i])} style={{ width: `${(s.value / totals.gross) * 100}%` }} />
+              <div key={s.key} data-mark={i} className={cn('h-full', SHADES[i])} style={{ width: `${(s.value / totals.gross) * 100}%` }} />
             ) : null))}
           </div>
         ) : null}
@@ -127,7 +127,7 @@ export function EarningsDashboard({ earnings, range, people }: { earnings: PostE
           {sources.map((s, i) => (
             <li key={s.key} className="flex items-center justify-between gap-3">
               <span className="flex items-center gap-2 text-white min-w-0">
-                <i className={cn('block w-2 h-2 rounded-full shrink-0', SHADES[i])} />
+                <i data-mark={i} className={cn('block w-2 h-2 rounded-full shrink-0', SHADES[i])} />
                 <span className="truncate">{s.label}</span>
               </span>
               <span className="font-semibold text-white tabular-nums">{fmtTokens(s.value)}</span>

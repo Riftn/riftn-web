@@ -2791,6 +2791,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
         <motion.div
           ref={attachVideoContainer}
           data-shorts-player
+          data-shorts-wide={(wideStage && !isFullscreen) || undefined}
           data-media-full
           data-keep-dark
           className={cn(

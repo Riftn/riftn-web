@@ -33,6 +33,7 @@ import { savePostLyrics } from '@/lib/api/dehub/post-lyrics';
 import { createQuiz, isQuizDraftValid, type QuizDraft } from '@/lib/api/dehub/quiz';
 import { setPhotoTags as savePhotoTags, type PhotoTag } from '@/lib/api/dehub/photo-tags';
 import { mintPost, createPoll, getMintFee, getPostQuota, quotePostCharge, keepPostOffChain, AuthenticationError, PaymentRequiredError, UploadHttpError, type MintFeeQuoteResponse, type MintResponse, type PostQuotaStatus, type ShopLink } from '@/lib/api/dehub';
+import { mintTakesCoins } from '@/lib/chains/own-gas';
 import { videoEditsPayload, hasVideoEdits } from '../lib/video-edits';
 import { renderVideoTextOverlay } from '../lib/video-text';
 import { startDraftVideo, isDraftUsable, type DraftVideoUpload, type DraftVideoSnapshot } from '../lib/draft-video';
@@ -498,7 +499,9 @@ export function usePostForm(
   );
 
   const mintFeeLabel = [
-    mintFee?.chargeable && mintFee.amount > 0 ? `${formatFeeAmount(mintFee.amount)} ${mintFee.symbol}` : null,
+    !mintTakesCoins(mintFee) ? null : mintFee.ownGas
+      ? t('mintChain.networkFee', { defaultValue: '{{amount}} network fee', amount: `${formatFeeAmount(mintFee.amount)} ${mintFee.symbol}` })
+      : `${formatFeeAmount(mintFee.amount)} ${mintFee.symbol}`,
     mintStorage ? t('mintStorage.forYear', { defaultValue: '{{amount}} tokens for 1 year', amount: mintStorage.tokens.toLocaleString() }) : null,
   ].filter(Boolean).join(' + ') || null;
 
@@ -1478,9 +1481,11 @@ export function usePostForm(
     saveDraftsLocal(draftsKey, updatedDrafts);
     // Persist to DB
     if (user?.address) {
-      if (replaceId) deleteDraftFromDb(replaceId, user.address);
-      saveDraftToDb(user.address, newDraft).then((dbId) => {
+      const address = user.address;
+      saveDraftToDb(address, newDraft).then((dbId) => {
         if (!dbId) return;
+        // Keep the previous remote copy until the replacement exists.
+        if (replaceId && replaceId !== dbId) void deleteDraftFromDb(replaceId, address);
         const useSavedId = (list: Draft[]) => list.some(draft => draft.id === dbId)
           ? list.filter(draft => draft.id !== newDraft.id)
           : list.map(draft => draft.id === newDraft.id ? { ...draft, id: dbId } : draft);
@@ -2071,7 +2076,7 @@ export function usePostForm(
 
       if (mintingThisPost && !postingOnSolana && isSmartWalletSession()) {
         feeForMint = mintFee ?? (await getMintFee(chainId));
-        if (feeForMint?.chargeable && feeForMint.amount > 0) {
+        if (mintTakesCoins(feeForMint)) {
           // The quote's own coin: BNB / ETH by default, DHB if switched back.
           // A balance that could not be read must not decide the post's fate;
           // let the transfer itself be the judge.

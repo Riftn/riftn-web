@@ -11,6 +11,7 @@ import { SUPPORTED_CHAINS, type ChainId } from '@/components/app/ChainSelector';
 import { SOLANA_MAINNET_CHAIN_ID } from '@/lib/chains/constants';
 import { getMintFee, type MintFeeQuoteResponse } from '@/lib/api/dehub';
 import { isSmartWalletSession } from '@/lib/connection-source';
+import { mintTakesCoins, ownGasChain } from '@/lib/chains/own-gas';
 import { cn } from '@/lib/utils';
 import { MintHomeAllowance, MintHomeAllowanceLine } from './MintHomeAllowance';
 import type { PostQuotaStatus } from '@/lib/api/dehub';
@@ -42,11 +43,11 @@ const once = (line: string) => line.replace(/≈\s*(?=<)/, '');
 
 /**
  * What the reader pays on one chain. A smart wallet session is sponsored, so
- * it pays the quoted fee (gas is in it); an external wallet sends the mint
- * itself, so it pays the gas and nothing else.
+ * it pays the quoted fee (gas is in it); an external wallet, or any wallet on
+ * a network Riftn does not cover, pays the gas and nothing else.
  */
 export function describeCost(quote: MintFeeQuoteResponse, sponsored: boolean, t: TFunction): Cost | null {
-  if (sponsored) {
+  if (sponsored && !quote.ownGas) {
     if (!quote.chargeable || !(quote.amount > 0)) {
       return { primary: t('mintChain.free', { defaultValue: 'Free' }), secondary: t('mintChain.gasCovered', { defaultValue: 'Gas covered by Riftn' }) };
     }
@@ -67,6 +68,18 @@ export function describeCost(quote: MintFeeQuoteResponse, sponsored: boolean, t:
       ? t('mintChain.paidFromWallet', { defaultValue: '{{amount}} from your wallet', amount: tokens(quote.gasCost, quote.gasSymbol) })
       : t('mintChain.paidFromWalletPlain', { defaultValue: 'Paid from your wallet' }),
   };
+}
+
+/** Said before the button, on networks where Riftn does not pay the fee. */
+export function OwnFeeLine({ chainId, className }: { chainId: number | null; className?: string }) {
+  const { t } = useTranslation();
+  const chain = ownGasChain(chainId);
+  if (!chain) return null;
+  return (
+    <p data-own-fee className={cn('text-sm leading-snug text-white', className)}>
+      {t('mintChain.ownFee', { defaultValue: 'You pay the network fee on {{chain}}.', chain: chain.name })}
+    </p>
+  );
 }
 
 interface MintChainSheetProps {
@@ -207,6 +220,7 @@ export function MintChainSheet({ open, onOpenChange, defaultChainId, isMinting, 
           ) : (
             <MintHomeAllowance enabled={open} className="mb-3 text-center" />
           )}
+          <OwnFeeLine chainId={sponsored ? (selected as number) : null} className="mb-3 text-center" />
           <button
             type="button"
             disabled={isMinting || storage.loading || (!short && !storage.failed && !hideEdition && !edition.valid)}
@@ -215,7 +229,7 @@ export function MintChainSheet({ open, onOpenChange, defaultChainId, isMinting, 
           >
             {isMinting && <Loader2 className="w-4 h-4 animate-spin" />}
             {short ? t('postComposer.getTokens') : storage.failed ? t('common.retry', { defaultValue: 'Retry' }) : selectedCost
-              ? t('mintChain.confirmWithCost', { defaultValue: 'Mint on {{chain}} · {{cost}}', chain: selectedChain?.name, cost: storagePrice && sponsored && !(selectedQuote?.chargeable && selectedQuote.amount > 0) ? storagePrice : [selectedCost.primary, storagePrice].filter(Boolean).join(' + ') })
+              ? t('mintChain.confirmWithCost', { defaultValue: 'Mint on {{chain}} · {{cost}}', chain: selectedChain?.name, cost: storagePrice && sponsored && !selectedQuote?.ownGas && !mintTakesCoins(selectedQuote) ? storagePrice : [selectedCost.primary, storagePrice].filter(Boolean).join(' + ') })
               : t('mintChain.confirm', { defaultValue: 'Mint on {{chain}}', chain: selectedChain?.name })}
           </button>
         </div>

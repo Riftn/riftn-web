@@ -85,6 +85,8 @@ const AA_CHAIN_CONFIGS: Record<number, {
     blockExplorerUrl: "https://etherscan.io",
     ticker: "ETH",
     tickerName: "Ethereum",
+    // Riftn does not cover Ethereum fees (see lib/chains/own-gas).
+    selfFunded: true,
   },
   // Robinhood Chain. Safe 1.4.1, its proxy factory and both EntryPoints are
   // deployed there, so the account side needs nothing — this entry is what

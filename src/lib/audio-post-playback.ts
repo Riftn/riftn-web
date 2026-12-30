@@ -26,6 +26,7 @@
 import { observeDetachedPlayback } from './tab-playback';
 import { useEffect, useState } from 'react';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
+import { isSongOn, stopSong } from '@/lib/one-song';
 import { getMediaVolume, openedVideoMuted, subscribeMedia } from '@/lib/video-preferences';
 import { setAudioPostPoppedOut } from '@/lib/audio-post-popout';
 import {
@@ -162,6 +163,7 @@ function attach(el: HTMLAudioElement) {
     }
   };
   const onPlay = () => {
+    stopSong();
     publish({ isPlaying: true });
     setMediaSessionPlaying(OWNER_ID, true);
   };
@@ -407,7 +409,7 @@ export function getAudioPostPlaybackState(): AudioPostPlaybackState {
   return state;
 }
 // A feed clip never starts its sound over a song.
-videoPlaybackManager.songPlaying = () => state.isPlaying;
+videoPlaybackManager.songPlaying = () => state.isPlaying || isSongOn();
 
 // ── Playlists ───────────────────────────────────────────────────────
 // A playlist plays through the corner player, one track after another, in

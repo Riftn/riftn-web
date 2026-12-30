@@ -19,7 +19,7 @@ import { ChoiceTile, Tile } from '@/features/post/page/Tile';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { NftArt, NftCard } from '@/components/app/nft-market/NftCard';
 import type { NftSheetTarget } from '@/components/app/nft-market/NftSheet';
-import { MINT_LATER_CHAINS, describeCost } from '@/components/app/mint/MintChainSheet';
+import { MINT_LATER_CHAINS, OwnFeeLine, describeCost } from '@/components/app/mint/MintChainSheet';
 import { useMintExistingPost } from '@/hooks/use-mint-existing-post';
 import { getMintFee, type MintFeeQuoteResponse } from '@/lib/api/dehub';
 import { mintPost } from '@/lib/api/dehub/content';
@@ -817,6 +817,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
               </div>
             ))}
           </div>
+          <OwnFeeLine chainId={preview || sponsored ? chainId : null} className="mt-2.5 px-1" />
           <p data-nft-create-note className="mt-2.5 px-1 text-[12px] text-white/80">
             {cost?.secondary ? `${cost.secondary}. ` : ''}{t('nftCreate.showsSoon', { defaultValue: 'Shows on the market about a minute after minting.' })}
           </p>
