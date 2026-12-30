@@ -27090,6 +27090,7 @@
     "seoDescription": "Koop Riftn Tokens met ETH, USDC, BTC, SOL en meer. Tokens staan binnen enkele minuten op je Riftn-saldo."
   },
   "statsGrowth": {
+    "peopleToday": "Mensen die vandaag meedoen: {{value}}",
     "boardTitle": "Communitymissies",
     "stage": "Doel {{n}} van {{total}}",
     "timeLeft": {
@@ -27135,12 +27136,14 @@
     "json": "Community (JSON)",
     "footer": "Community-momentopname · {{time}} · Wordt elke minuut vernieuwd. Vandaag is nog niet compleet. Actieve doelen tellen alleen ingelogde gebruikers. Oudere momentopnamen kunnen vóór middernacht zijn gemaakt. CSV-activiteitskolommen bevatten externe schattingen.",
     "goals": {
+      "interactions": "Betekenisvolle interacties",
       "agents": "Actieve AI-agents",
       "activeDaily": "Dagelijks actieve gebruikers",
       "registered": "Geregistreerde leden",
       "activeMonthly": "Maandelijks actieve gebruikers"
     },
     "periods": {
+      "interactions": "Deze maand",
       "agents": "Laatste 30 dagen",
       "activeDaily": "Vandaag tot nu toe",
       "registered": "Huidige accounts zonder de oude basislijn",

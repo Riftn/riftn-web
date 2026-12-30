@@ -27052,6 +27052,7 @@
     "seoDescription": "ETH, USDC, BTC, SOL ve daha fazlasıyla Riftn Token satın al. Tokenler dakikalar içinde Riftn bakiyene geçer."
   },
   "statsGrowth": {
+    "peopleToday": "Bugün katılan kişi: {{value}}",
     "boardTitle": "Topluluk görevleri",
     "stage": "Hedef {{n}}/{{total}}",
     "timeLeft": {
@@ -27097,12 +27098,14 @@
     "json": "Topluluk (JSON)",
     "footer": "Topluluk anlık görüntüsü · {{time}} · Her dakika yenilenir. Bugünün verisi henüz eksik. Aktif hedefler yalnızca giriş yapmış kullanıcıları sayar. Geçmiş anlık görüntüler gece yarısından önce alınmış olabilir. CSV etkinlik sütunları dış tahminler içerir.",
     "goals": {
+      "interactions": "Anlamlı etkileşimler",
       "agents": "Aktif yapay zekâ ajanları",
       "activeDaily": "Günlük aktif kullanıcı",
       "registered": "Kayıtlı üye",
       "activeMonthly": "Aylık aktif kullanıcı"
     },
     "periods": {
+      "interactions": "Bu ay",
       "agents": "Son 30 gün",
       "activeDaily": "Bugün şu ana kadar",
       "registered": "Eski temel sayı hariç mevcut hesaplar",

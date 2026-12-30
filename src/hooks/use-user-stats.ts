@@ -24,6 +24,7 @@ export interface UserStatsHistoryDay {
   activeDaily: number | null;
   activeWeekly: number | null;
   activeMonthly: number | null;
+  interactions?: { people: number; count: number; comments: number; month: number };
 }
 
 export interface UserStats {
@@ -32,6 +33,8 @@ export interface UserStats {
   totals: { total: number; registered: number; legacy: number; banned: number };
   recorded?: { daily: number; weekly: number; monthly: number };
   active: { daily: number; weekly: number; monthly: number };
+  /** Comments and replies that count this month. Null when they could not be read. */
+  interactions?: { peopleToday: number; month: number; monthComments: number; target: number } | null;
   newUsers: { today: number; thisWeek: number; thisMonth: number; thisYear: number; allTime: number };
   /** Percent growth on the registered base. `null` where it is not measurable. */
   growth: {

@@ -27048,6 +27048,7 @@
     "seoDescription": "Achetez des Tokens Riftn avec ETH, USDC, BTC, SOL et plus. Les Tokens arrivent sur votre solde Riftn en quelques minutes."
   },
   "statsGrowth": {
+    "peopleToday": "Participants aujourd'hui : {{value}}",
     "boardTitle": "Missions de la communauté",
     "stage": "Objectif {{n}} sur {{total}}",
     "timeLeft": {
@@ -27093,12 +27094,14 @@
     "json": "Communauté (JSON)",
     "footer": "Instantané de la communauté · {{time}} · Actualisé chaque minute. La journée en cours est partielle. Les objectifs d'activité ne comptent que les utilisateurs connectés. Les instantanés historiques peuvent précéder minuit. Les colonnes d'activité du CSV incluent des estimations externes.",
     "goals": {
+      "interactions": "Échanges de qualité",
       "agents": "Agents IA actifs",
       "activeDaily": "Utilisateurs actifs par jour",
       "registered": "Membres inscrits",
       "activeMonthly": "Utilisateurs actifs par mois"
     },
     "periods": {
+      "interactions": "Ce mois-ci",
       "agents": "30 derniers jours",
       "activeDaily": "Aujourd'hui",
       "registered": "Comptes actuels hors base historique",

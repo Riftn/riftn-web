@@ -27046,6 +27046,7 @@
     "seoDescription": "Buy Riftn Tokens with ETH, USDC, BTC, SOL and other supported currencies. Tokens go directly to your Riftn balance."
   },
   "statsGrowth": {
+    "peopleToday": "People taking part today: {{value}}",
     "boardTitle": "Community missions",
     "stage": "Goal {{n}} of {{total}}",
     "timeLeft": {
@@ -27091,12 +27092,14 @@
     "json": "Community JSON",
     "footer": "Community snapshot · {{time}} · Refreshes every minute. Today is partial. Active goals count logged users only. Historical snapshots can precede midnight. CSV activity columns include external estimates.",
     "goals": {
+      "interactions": "Meaningful interactions",
       "agents": "Active AI agents",
       "activeDaily": "Daily active users",
       "registered": "Registered members",
       "activeMonthly": "Monthly active users"
     },
     "periods": {
+      "interactions": "This month",
       "agents": "Last 30 days",
       "activeDaily": "Today so far",
       "registered": "Current accounts excluding the legacy baseline",
