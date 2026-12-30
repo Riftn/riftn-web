@@ -190,7 +190,6 @@ const ExploreSearchInput = memo(function ExploreSearchInput({
 
   return (
     <div className="relative flex-1">
-      <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500" />
       <Input
         data-explore-input
         data-search-surface
@@ -200,7 +199,7 @@ const ExploreSearchInput = memo(function ExploreSearchInput({
         placeholder={placeholder}
         aria-label={placeholder}
         className={cn(
-          'w-full pl-12 h-[48px] text-ellipsis bg-zinc-800 border-zinc-700 rounded-xl text-white placeholder:text-zinc-500 text-sm sm:text-base',
+          'w-full pl-4 h-[48px] text-ellipsis bg-zinc-800 border-zinc-700 rounded-xl text-white placeholder:text-zinc-500 text-sm sm:text-base',
           trailing ? (local ? 'pr-20' : 'pr-12') : (local ? 'pr-12' : 'pr-4'),
         )}
       />
