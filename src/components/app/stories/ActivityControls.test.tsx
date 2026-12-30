@@ -18,6 +18,7 @@ vi.mock('@/hooks/use-notify-when-live', () => ({ useNotifyWhenLive: () => vi.fn(
 vi.mock('@/lib/api/dehub/comments', () => ({ postComment: h.comment }));
 vi.mock('@/lib/api/dehub/social', () => ({ voteOnPost: vi.fn(async () => ({})), reactToPost: h.react, getPostReactions: async () => ({ myReaction: null }) }));
 vi.mock('@/lib/market/market-data', async (real) => ({ ...(await real<object>()), fetchNft: h.nft }));
+vi.mock('@/components/app/events/EventDetailDrawer', () => ({ EventDetailDrawer: ({ event }: { event: { id: string } }) => <p>event sheet {event.id}</p> }));
 vi.mock('@/components/app/nft-market/NftSheet', () => ({ NftSheet: ({ target }: { target: unknown }) => { h.sheet(target); return null; } }));
 vi.mock('@/components/app/modals/TipModalLazy', () => ({ TipModalLazy: () => null }));
 
@@ -89,9 +90,32 @@ describe('the foot of an activity page', () => {
     await waitFor(() => expect(h.stage.raiseHand).toHaveBeenCalledTimes(1));
   });
 
+  it('joins a stage without leaving the story, then the key opens it', () => {
+    h.stage.joinSpace.mockResolvedValue(true);
+    const stage = { kind: 'stage' as const, show: { type: 'stage' as const, spaceId: 's1' } };
+    const view = draw(stage);
+    fireEvent.click(screen.getByRole('button', { name: 'Join' }));
+    expect(h.stage.joinSpace).toHaveBeenCalledWith('s1');
+    expect(run).not.toHaveBeenCalled();
+    view.unmount();
+    h.stage.currentSpace = { id: 's1' };
+    h.stage.myRole = 'listener';
+    draw(stage);
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows an entry fee and opens the event over the story', async () => {
+    draw({ kind: 'event', show: { type: 'event', eventId: 'e', event: { id: 'e', gate_fee: 250 } as never } });
+    expect(screen.getByText(/250/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Open' }));
+    expect(await screen.findByText('event sheet e')).toBeTruthy();
+    expect(run).not.toHaveBeenCalled();
+  });
+
   it('opens the full page from the same white key on every kind', () => {
     const kinds: [Partial<ActivityPlay>, string][] = [
-      [live, 'Join'], [{ kind: 'stage', show: { type: 'stage', spaceId: 's1' } }, 'Join'], [{ kind: 'replay', show: { type: 'replay', url: 'x' }, heart: '9' }, 'Watch'],
+      [live, 'Join'], [{ kind: 'replay', show: { type: 'replay', url: 'x' }, heart: '9' }, 'Watch'],
       [{ kind: 'mint', show: { type: 'mint', postId: '1', price: '0.02 ETH' } }, 'Collect'], [{ kind: 'event', toggle: { type: 'rsvp', eventId: 'e' } }, 'Open'],
       [{ show: { type: 'post' }, heart: '9' }, 'Open'], [{ kind: 'scheduledStage', toggle: { type: 'stageReminder', spaceId: 's1' } }, 'Open'],
       [{ kind: 'scheduledLive', toggle: { type: 'notifyLive', creator: '0xa' } }, 'Open'],
