@@ -1,4 +1,8 @@
 {
+  "coHost": {
+    "title": "Invitados",
+    "pending": "Hay solicitudes o invitaciones pendientes"
+  },
   "dailyAllowance": {
     "title": "Límite diario",
     "posts": "Publicaciones en Inicio",

@@ -1,4 +1,8 @@
 {
+  "coHost": {
+    "title": "Co-host",
+    "pending": "Co-host, openstaande verzoeken of uitnodigingen"
+  },
   "dailyAllowance": {
     "title": "Dagtegoed",
     "posts": "Posts op Home",

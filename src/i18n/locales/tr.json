@@ -1,4 +1,8 @@
 {
+  "coHost": {
+    "title": "Konuklar",
+    "pending": "Bekleyen istekler veya davetler var"
+  },
   "dailyAllowance": {
     "title": "Günlük hak",
     "posts": "Ana sayfadaki gönderiler",

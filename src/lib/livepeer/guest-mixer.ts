@@ -169,7 +169,17 @@ function drawPlaceholder(ctx: CanvasRenderingContext2D, r: TileRect, text: strin
   ctx.textAlign = 'start';
 }
 
-export function createGuestMixer(): GuestMixer {
+interface PhoneMix {
+  width: number;
+  height: number;
+  fps: number;
+  onFrame?: (hostReady: boolean, guestVideoReady: boolean) => void;
+}
+
+export function createGuestMixer(phone?: PhoneMix): GuestMixer & {
+  output: () => MediaStream | null;
+  audioRunning: () => boolean;
+} {
   let inner: WhipSession | null = null;
   let hostVideo: MediaStreamTrack | null = null;
   let hostAudio: MediaStreamTrack | null = null;
@@ -189,6 +199,7 @@ export function createGuestMixer(): GuestMixer {
   let audioCtx: AudioContext | null = null;
   let mixOut: MediaStreamAudioDestinationNode | null = null;
   let hostNode: MediaStreamAudioSourceNode | null = null;
+  let hostPlayback: HTMLAudioElement | null = null;
   const guestAudio = new Map<string, { track: MediaStreamTrack; node: MediaStreamAudioSourceNode; gain: GainNode; el: HTMLAudioElement }>();
 
   const notify = () => listeners.forEach((l) => { try { l(); } catch { /* listener's problem */ } });
@@ -204,9 +215,18 @@ export function createGuestMixer(): GuestMixer {
     tuneDisplayAudio(mixOut.stream.getAudioTracks()[0], hostAudio?.contentHint === 'music');
     try { hostNode?.disconnect(); } catch { /* already gone */ }
     hostNode = null;
+    if (hostPlayback) hostPlayback.srcObject = null;
+    hostPlayback = null;
     if (hostAudio && hostAudio.readyState === 'live') {
       hostNode = audioCtx.createMediaStreamSource(new MediaStream([hostAudio]));
       hostNode.connect(mixOut);
+      if (phone) {
+        // A looped-back microphone is a remote track too. Never monitor it.
+        hostPlayback = new Audio();
+        hostPlayback.muted = true;
+        hostPlayback.srcObject = new MediaStream([hostAudio]);
+        void hostPlayback.play().catch(() => undefined);
+      }
     }
   };
 
@@ -243,6 +263,8 @@ export function createGuestMixer(): GuestMixer {
         const node = audioCtx.createMediaStreamSource(new MediaStream([g.audio]));
         const gain = audioCtx.createGain();
         node.connect(gain).connect(mixOut);
+        // Only the guests go to the host's ear. Desktop monitors through Agora.
+        if (phone) gain.connect(audioCtx.destination);
         entry = { track: g.audio, node, gain, el };
         guestAudio.set(g.id, entry);
       }
@@ -261,6 +283,8 @@ export function createGuestMixer(): GuestMixer {
       ...guests.slice(0, 3).map((g) => ({ id: g.id, el: guestEls.get(g.id)?.el ?? null, label: g.label, muted: g.muted })),
     ];
     const rects = layoutTiles(tiles.length, canvas.width, canvas.height);
+    let hostReady = !tiles[0].el;
+    let guestVideoReady = false;
     tiles.forEach((tile, i) => {
       const r = rects[i];
       if (!r) return;
@@ -269,10 +293,13 @@ export function createGuestMixer(): GuestMixer {
       ctx.rect(r.x, r.y, r.w, r.h);
       ctx.clip();
       const drawn = tile.el && tile.el.readyState >= 2 ? drawCover(ctx, tile.el, r) : false;
+      if (drawn && i === 0) hostReady = true;
+      if (drawn && i > 0) guestVideoReady = true;
       if (!drawn) drawPlaceholder(ctx, r, tile.label);
       if (tile.label && tiles.length > 1) drawLabel(ctx, r, tile.label, tile.muted);
       ctx.restore();
     });
+    phone?.onFrame?.(hostReady, guestVideoReady);
   };
 
   const send = async (session: WhipSession | null) => {
@@ -325,14 +352,15 @@ export function createGuestMixer(): GuestMixer {
       const settings = hostVideo?.getSettings?.() ?? {};
       const portrait = (settings.height || 720) > (settings.width || 1280);
       canvas = document.createElement('canvas');
-      canvas.width = portrait ? 720 : 1280;
-      canvas.height = portrait ? 1280 : 720;
-      canvasTrack = canvas.captureStream(FRAME_RATE).getVideoTracks()[0] ?? null;
+      canvas.width = phone?.width ?? (portrait ? 720 : 1280);
+      canvas.height = phone?.height ?? (portrait ? 1280 : 720);
+      canvasTrack = canvas.captureStream(phone?.fps ?? FRAME_RATE).getVideoTracks()[0] ?? null;
       previewStream = canvasTrack ? new MediaStream([canvasTrack]) : null;
 
       const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       audioCtx = new Ctx();
-      void audioCtx.resume().catch(() => undefined);
+      if (phone) await audioCtx.resume();
+      else void audioCtx.resume().catch(() => undefined);
       mixOut = audioCtx.createMediaStreamDestination();
 
       active = true;
@@ -341,7 +369,7 @@ export function createGuestMixer(): GuestMixer {
       syncGuestMedia();
       draw();
       // Worker clock: keeps the mix at full rate while the host is on another tab.
-      stopClock = startFrameClock(FRAME_RATE, draw);
+      stopClock = startFrameClock(phone?.fps ?? FRAME_RATE, draw);
       try {
         await send(inner);
       } catch (error) {
@@ -357,7 +385,7 @@ export function createGuestMixer(): GuestMixer {
     },
 
     async stop() {
-      if (!active) return;
+      if (!active && !canvas && !audioCtx) return;
       active = false;
       stopClock?.();
       stopClock = null;
@@ -381,6 +409,9 @@ export function createGuestMixer(): GuestMixer {
       guestAudio.clear();
       try { hostNode?.disconnect(); } catch { /* gone */ }
       hostNode = null;
+      if (hostPlayback) hostPlayback.srcObject = null;
+      hostPlayback = null;
+      mixOut?.stream.getTracks().forEach((track) => track.stop());
       mixOut = null;
       void audioCtx?.close().catch(() => undefined);
       audioCtx = null;
@@ -388,6 +419,11 @@ export function createGuestMixer(): GuestMixer {
 
     isActive: () => active,
     preview: () => previewStream,
+    output: () => {
+      const sound = mixOut?.stream.getAudioTracks()[0];
+      return active && canvasTrack && sound ? new MediaStream([canvasTrack, sound]) : null;
+    },
+    audioRunning: () => audioCtx?.state === 'running',
     hostTracks: () => ({ video: hostVideo, audio: hostAudio }),
     onHostTracksChange(listener) {
       listeners.add(listener);

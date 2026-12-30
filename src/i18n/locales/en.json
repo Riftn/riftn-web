@@ -1,4 +1,8 @@
 {
+  "coHost": {
+    "title": "Co-host",
+    "pending": "Co-host, requests or invites waiting"
+  },
   "dailyAllowance": {
     "title": "Daily allowance",
     "posts": "Posts on Home",
