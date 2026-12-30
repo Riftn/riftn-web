@@ -10,7 +10,7 @@ import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft, draftIdentity } from '@/hooks/use-surface-draft';
 import { BrandIcon, ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { AppState } from '@/components/app/AppState';
-import { useContext, useState, useMemo, useEffect, useCallback, useRef, useLayoutEffect, memo, startTransition, type CSSProperties } from 'react';
+import { useContext, useState, useMemo, useEffect, useCallback, useRef, useLayoutEffect, memo, startTransition, type CSSProperties, type ReactNode } from 'react';
 import { getDocumentScrollTop } from '@/lib/document-scroll';
 import { SEOHead } from '@/components/SEOHead';
 import { HUB_ROUTE_META } from '@/lib/seo/route-meta';
@@ -25,7 +25,11 @@ import { useTranslation } from 'react-i18next';
 import searchIcon from '@/assets/icons/search-icon.png';
 import search3dIcon from '@/assets/icons/search-3d-icon.webp';
 import trendingFireIcon from '@/assets/icons/trending-fire-icon.png';
-import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
+import { useKidsModeLock } from '@/hooks/use-kids-mode';
+import { canManageAgents } from '@/lib/agent-access';
+import { exploreDestinations } from '@/components/app/navigation/nav-search';
+import { NAV_LABEL_KEYS } from '@/components/app/navigation/SidebarNavItem';
+import { Link, useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { canGoBackInApp } from '@/lib/swipe-back';
 import { useQuery, useInfiniteQuery } from '@tanstack/react-query';
 import { Loader2 } from "lucide-react";
@@ -75,11 +79,21 @@ const OFFSCREEN_RESULT_STYLE: CSSProperties = {
 };
 // A card that is still to be drawn (see useStagedCount) holds its place.
 const PENDING_RESULT_STYLE: CSSProperties = { minHeight: 320 };
+/** One post in a list here, in the same frame as on Home. */
+function ResultCard({ type, style, children }: { type: 'video' | 'image'; style?: CSSProperties; children: ReactNode }) {
+  return (
+    <div data-feed-item data-cinematic={type} className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3" style={style}>
+      <CardFrost />
+      {children}
+    </div>
+  );
+}
 /** Cards drawn with the results themselves; the rest follow without holding the page. */
 const FIRST_RESULT_CARDS = 3;
 const FIRST_PEOPLE_CARDS = 15;
 import { buildAvatarUrl } from '@/lib/media-url';
 import { getMediaUrl, getCategories, searchNFTs, type DeHubNFT, type DeHubCategory } from '@/lib/api/dehub';
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { VideoCard } from '@/components/app/cards/VideoCard';
 import { ImageCard } from '@/components/app/cards/ImageCard';
 import { PostCard } from '@/components/app/cards/PostCard';
@@ -190,7 +204,6 @@ const ExploreSearchInput = memo(function ExploreSearchInput({
 
   return (
     <div className="relative flex-1">
-      <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-zinc-500" />
       <Input
         data-explore-input
         data-search-surface
@@ -200,7 +213,7 @@ const ExploreSearchInput = memo(function ExploreSearchInput({
         placeholder={placeholder}
         aria-label={placeholder}
         className={cn(
-          'w-full pl-12 h-[48px] text-ellipsis bg-zinc-800 border-zinc-700 rounded-xl text-white placeholder:text-zinc-500 text-sm sm:text-base',
+          'w-full pl-4 h-[48px] text-ellipsis bg-zinc-800 border-zinc-700 rounded-xl text-white placeholder:text-zinc-500 text-sm sm:text-base',
           trailing ? (local ? 'pr-20' : 'pr-12') : (local ? 'pr-12' : 'pr-4'),
         )}
       />
@@ -427,6 +440,13 @@ export default function ExplorePage() {
   const isShortSearch = !isCashtagQuery && trimmedQuery.length >= 1 && trimmedQuery.length <= 2 && debouncedShortQuery.trim().length >= 1;
   const isFullSearch = trimmedQuery.length >= minSearchLength;
   const isSearching = isFullSearch || isShortSearch;
+  const kidsMode = useKidsModeLock();
+  const destinations = useMemo(
+    () => isSearching && activeTab === 'all' && !kidsMode
+      ? exploreDestinations(trimmedQuery, t, canManageAgents(walletAddress))
+      : [],
+    [activeTab, isSearching, kidsMode, trimmedQuery, t, walletAddress],
+  );
   
   // For short queries (1-2 chars), only search people
   const effectiveSearchType = isShortSearch ? 'accounts' : getTypeForTab(activeTab);
@@ -736,6 +756,10 @@ export default function ExplorePage() {
 
   const showResults = isSearching && !showLoading && (searchResults.users.length > 0 || searchResults.posts.length > 0);
   const hasPriceResult = !!stockData?.found || dexPairs.length > 0;
+  // Posts stand in frames of their own, so with nothing above them the pane is left out.
+  const postsOnly = showResults && activeTab !== 'people' && mappedFeedItems.length > 0
+    && !(activeTab === 'all' && searchResults.users.length > 0)
+    && !hasPriceResult && !isDhbQuery && !resolvedTicker && !isResolvingContract && !video.notice && !searchError;
   // Supplemental lookups can settle after the main search. Wait for them
   // before declaring the results empty.
   const isWaitingForSearch = isResolvingContract
@@ -744,7 +768,7 @@ export default function ExplorePage() {
     || isBrandUserLoading
     || isDexLoading
     || isStockLoading;
-  const canShowEmptySearch = isSearching && !showLoading && !searchError
+  const canShowEmptySearch = isSearching && !showLoading && !searchError && !destinations.length
     && !(authorSearch && hasNextPage) && !isDhbQuery && !hasPriceResult
     && searchResults.users.length === 0 && searchResults.posts.length === 0;
 
@@ -961,9 +985,28 @@ export default function ExplorePage() {
               exit={{ opacity: 0, y: -10 }}
               className="space-y-2"
             >
-              <div data-page-bento={scrollerWall ? undefined : true} className={scrollerWall ? 'pt-2' : 'bg-zinc-900 rounded-2xl p-4 sm:p-6'}>
+              <div data-page-bento={scrollerWall || postsOnly ? undefined : true} className={scrollerWall ? 'pt-2' : postsOnly ? undefined : 'bg-zinc-900 rounded-2xl p-4 sm:p-6'}>
                 {/* The box above already shows the words searched for. */}
                 <h2 className="sr-only">{t('explorePage.resultsFor', { query: searchQuery })}</h2>
+
+                {destinations.length > 0 && (
+                  <SwipeableCarousel
+                    key={trimmedQuery}
+                    fadeEdges
+                    className="mb-3 flex max-w-full gap-2 overflow-x-auto overscroll-x-contain scrollbar-hide"
+                  >
+                    {destinations.map(({ icon: Icon, label, path }) => (
+                      <Link
+                        key={path}
+                        to={path}
+                        className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-[22px] border border-border bg-foreground/5 px-3.5 text-sm font-semibold text-foreground hover:bg-foreground/10 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
+                      >
+                        <Icon aria-hidden="true" className="size-[18px] shrink-0" />
+                        {t(NAV_LABEL_KEYS[label] || label, label)}
+                      </Link>
+                    ))}
+                  </SwipeableCarousel>
+                )}
 
                 {/* Contract address resolving indicator */}
                 {!isDebouncingSearch && isResolvingContract && (
@@ -1015,7 +1058,7 @@ export default function ExplorePage() {
 
                 {/* People Results */}
                 {showResults && (activeTab === 'all' || activeTab === 'people') && searchResults.users.length > 0 && (
-                  <div className="mb-6">
+                  <div className={scrollerWall ? 'mb-6' : undefined}>
                     {activeTab === 'all' && (
                       <header className="mb-3 flex items-center gap-2.5">
                         <ThemedIcon icon="accounts" className="h-6 w-6 shrink-0 object-contain" />
@@ -1048,55 +1091,6 @@ export default function ExplorePage() {
                   </div>
                 )}
 
-                {/* Content Results - Using Feed Cards */}
-                {showResults && activeTab !== 'people' && mappedFeedItems.length > 0 && (
-                  <div className="space-y-4">
-                    {/* Feed Cards */}
-                    {scrollerWall ? <ScrollerTiles items={mappedFeedItems} /> : <div className="space-y-4">
-                      {mappedFeedItems.map((feedItem, index) => {
-                        // Off-screen results skip layout/paint until scrolled
-                        // near (same technique as the home feed).
-                        const drawn = index < resultCardsDrawn;
-                        const cvStyle = !drawn ? PENDING_RESULT_STYLE : index < 3 ? undefined : OFFSCREEN_RESULT_STYLE;
-                        if (feedItem.type === 'video') {
-                          const video = feedItem.item as VideoItem;
-                          return (
-                            <div key={video.id} style={cvStyle}>
-                              {drawn && <VideoCard video={video} />}
-                            </div>
-                          );
-                        } else {
-                          const image = feedItem.item as ImagePost;
-                          return (
-                            <div key={image.id} style={cvStyle}>
-                              {drawn && <ImageCard post={image} />}
-                            </div>
-                          );
-                        }
-                      })}
-                    </div>}
-
-                    {/* Infinite scroll trigger */}
-                    <div ref={loadMoreRef} className="min-h-10">
-                      {isFetchingNextPage && (
-                        <PageRowsLoading rows={2} label={t('explorePage.loadingMore')} className="px-3 py-3" />
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {/* A keyword page can contain no posts by this author. Keep the
-                    next page reachable without auto-fetching an unbounded list. */}
-                {authorSearch && hasNextPage && !showLoading && (
-                  <button
-                    className="block mx-auto py-3 px-5 text-sm text-primary"
-                    disabled={isFetchingNextPage}
-                    onClick={() => void fetchNextPage()}
-                  >
-                    {isFetchingNextPage ? t('explorePage.loadingMore') : t('common.loadMore', { defaultValue: 'Load more' })}
-                  </button>
-                )}
-
                 {/* No Results */}
                 {canShowEmptySearch && !isWaitingForSearch && (
                   <div data-empty-panes>
@@ -1108,6 +1102,55 @@ export default function ExplorePage() {
                   </div>
                 )}
               </div>
+
+              {/* Content Results - Using Feed Cards */}
+              {showResults && activeTab !== 'people' && mappedFeedItems.length > 0 && (
+                <div className={cn('space-y-3', postsOnly && '!mt-0')}>
+                  {/* Feed Cards */}
+                  {scrollerWall ? <ScrollerTiles items={mappedFeedItems} /> : <div className="space-y-3">
+                    {mappedFeedItems.map((feedItem, index) => {
+                      // Off-screen results skip layout/paint until scrolled
+                      // near (same technique as the home feed).
+                      const drawn = index < resultCardsDrawn;
+                      const cvStyle = !drawn ? PENDING_RESULT_STYLE : index < 3 ? undefined : OFFSCREEN_RESULT_STYLE;
+                      if (feedItem.type === 'video') {
+                        const video = feedItem.item as VideoItem;
+                        return (
+                          <ResultCard key={video.id} type="video" style={cvStyle}>
+                            {drawn && <VideoCard video={video} />}
+                          </ResultCard>
+                        );
+                      } else {
+                        const image = feedItem.item as ImagePost;
+                        return (
+                          <ResultCard key={image.id} type="image" style={cvStyle}>
+                            {drawn && <ImageCard post={image} />}
+                          </ResultCard>
+                        );
+                      }
+                    })}
+                  </div>}
+
+                  {/* Infinite scroll trigger */}
+                  <div ref={loadMoreRef} className="min-h-10">
+                    {isFetchingNextPage && (
+                      <PageRowsLoading rows={2} label={t('explorePage.loadingMore')} className="px-3 py-3" />
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* A keyword page can contain no posts by this author. Keep the
+                  next page reachable without auto-fetching an unbounded list. */}
+              {authorSearch && hasNextPage && !showLoading && (
+                <button
+                  className="block mx-auto py-3 px-5 text-sm text-primary"
+                  disabled={isFetchingNextPage}
+                  onClick={() => void fetchNextPage()}
+                >
+                  {isFetchingNextPage ? t('explorePage.loadingMore') : t('common.loadMore', { defaultValue: 'Load more' })}
+                </button>
+              )}
             </motion.div>
           ) : (
             <motion.div
@@ -1197,15 +1240,12 @@ export default function ExplorePage() {
               )}
               {/* Category Browse Feed */}
               {exploreCategoryId && !scrollerWall && (
-                <div
-                  data-page-bento={phonePill ? undefined : true}
-                  className={phonePill ? 'pt-2' : 'bg-zinc-900 rounded-2xl p-4 sm:p-6'}
-                >
+                <div className={phonePill ? 'pt-2' : 'space-y-2'}>
                   {/* Phones name the category in the lit word above already. */}
                   {/* The picked topic replaces the suggestions below with its
                       newest posts; the heading says so and X goes back. */}
                   {!phonePill && (
-                  <div className="mb-4 flex items-center justify-between gap-3">
+                  <div data-page-bento className="flex items-center justify-between gap-3 rounded-2xl bg-zinc-900 px-4 py-3 sm:px-6">
                     <h2 className="text-lg sm:text-xl font-bold text-white">
                       {topicLabel(exploreCategories.find(c => c.id === exploreCategoryId)?.name || exploreCategoryId, _copy)}
                     </h2>
@@ -1232,16 +1272,16 @@ export default function ExplorePage() {
                       size="section"
                     />
                   ) : (
-                    <div className="space-y-4">
+                    <div className={cn('space-y-3', phonePill && '-mx-3')}>
                       {categoryFeedItems.map((feedItem, index) => {
                         const drawn = index < categoryCardsDrawn;
                         const cvStyle = !drawn ? PENDING_RESULT_STYLE : index < 3 ? undefined : OFFSCREEN_RESULT_STYLE;
                         if (feedItem.type === 'video') {
                           const video = feedItem.item as VideoItem;
-                          return <div key={video.id} style={cvStyle}>{drawn && <VideoCard video={video} />}</div>;
+                          return <ResultCard key={video.id} type="video" style={cvStyle}>{drawn && <VideoCard video={video} />}</ResultCard>;
                         } else {
                           const image = feedItem.item as ImagePost;
-                          return <div key={image.id} style={cvStyle}>{drawn && <ImageCard post={image} />}</div>;
+                          return <ResultCard key={image.id} type="image" style={cvStyle}>{drawn && <ImageCard post={image} />}</ResultCard>;
                         }
                       })}
                       <div ref={categoryLoaderRef} className="min-h-10">

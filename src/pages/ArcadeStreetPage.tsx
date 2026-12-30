@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { useArcadePlaces, type ArcadePlace } from '@/components/app/arcade/arcade-places';
 import ArcadeStreet, { MakeGame } from '@/components/app/arcade/ArcadeStreet';
@@ -12,6 +12,14 @@ const WAIT_MS = 1500;
 const LATE_MS = 12_000;
 
 type Bridge = { postMessage: (message: string) => void };
+const ArcadeScores = lazy(() => import('@/components/app/arcade/ArcadeScores'));
+
+function ListScores({ places, say, person }: { places: ArcadePlace[]; say: (message: string) => void; person: (username: string) => void }) {
+  const [selected, select] = useState<string | null>('');
+  useEffect(() => { say('arcade:boards:ready'); }, [say]);
+  return <ArcadeScores places={places} selected={selected} person={person}
+    select={id => { if (id === null) say('arcade:back'); else select(id); }} />;
+}
 
 /** Games older apps have no screen for: tapping one there would say it doesn't exist. An app that can open one names it in `?opens=`. */
 const WEB_ONLY = new Set(['smashed', 'barca', 'love-lock-bridge']);
@@ -30,7 +38,11 @@ export default function ArcadeStreetPage() {
   const { places, pending } = useArcadePlaces(null);
   const without = params.get('without')?.split(',') ?? [];
   const opens = params.get('opens')?.split(',') ?? [];
-  const able = can3D();
+  const boardsOnly = params.get('boards') === '1';
+  const able = boardsOnly || can3D();
+  const person = (username: string) => {
+    if (username && !/[:/\\]/.test(username)) say('arcade:person:' + username);
+  };
   const top = Number(params.get('top')) || 0, bottom = Number(params.get('bottom')) || 0;
   useEffect(() => {
     const { style } = document.documentElement;
@@ -57,14 +69,18 @@ export default function ArcadeStreetPage() {
     trackEvent('arcade_speed', { outcome, stage: stage.current, games_ms: games.current, total_ms: Math.round(performance.now()), ...took });
   }, [bridge]);
   useEffect(() => {
+    if (boardsOnly) return;
     const timer = setTimeout(() => report('late'), LATE_MS);
     return () => clearTimeout(timer);
-  }, [report]);
+  }, [report, boardsOnly]);
 
   if (!bridge) return <Navigate to="/arcade" replace />;
   if (!open || !able) return <ArcadeNight />;
+  if (boardsOnly) return <Suspense fallback={null}><ListScores places={shown} say={say} person={person} /></Suspense>;
   return (
     <ArcadeStreet
+      scorePlaces={shown}
+      onPlayer={person}
       // The native bridge only accepts game slugs installed in the app.
       places={shown.filter((place) => standing.current?.includes(place.id))}
       onList={() => say('arcade:list')}

@@ -97,6 +97,7 @@ import { landOnUnread } from '@/lib/land-on-unread';
 import { DmUploadVeil } from './DmUploadVeil';
 import { isUploadAbort } from '@/lib/dm-upload-progress';
 import { SendStatus, SentMark } from './SendStatus';
+import { isConnectionSendError } from '@/lib/dm-send-confirmation';
 import { UnreadMarker, UnreadJumpButton } from './UnreadJump';
 import { findUnreadAnchor, type UnreadAnchor } from '@/lib/chat-unread-anchor';
 import { anchorFromReadSpot, countFromLine, spotBefore, newestLineOnScreen } from '@/lib/chat-read-position';
@@ -949,8 +950,8 @@ const MessageBubble = memo(walledRow(function MessageBubble({
   // Entity shares translate their caption (link stripped) — feeding the raw URL to the
   // translator garbles it and previously the translate control was hidden entirely.
   const shareCaption = useMemo(
-    () => (sharedLink ? stripDehubLinkMatches(message.content || '', [sharedLink]) : ''),
-    [sharedLink, message.content],
+    () => (sharedLink ? stripDehubLinkMatches(bodyContent, [sharedLink]) : ''),
+    [sharedLink, bodyContent],
   );
   const textContent = momentReply?.text ?? (isPostShare ? shareCaption : (bodyContent || ''));
   // Back to the original twice: this person's lines stay as they wrote them.
@@ -993,6 +994,9 @@ const MessageBubble = memo(walledRow(function MessageBubble({
   const translatedText = transTo.isTranslated
     ? transTo.translatedText
     : sentPair ? (isOwnMessage ? message.content : sentPair.content) : ownLine ? ownTranslatedText : autoTranslatedText;
+  const shownShareCaption = sharedLink && shareCaption && isTranslated
+    ? stripDehubLinkMatches(translatedText, [sharedLink]) || shareCaption
+    : shareCaption;
   const isTranslating = transTo.isLoading || (ownLine ? ownTranslating : autoTranslating);
   const handleTranslate = useCallback(
     () => (sentPair ? setPairFlipped(true) : ownLine ? void ownTranslate() : autoTranslate()),
@@ -1085,6 +1089,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
     && !isPostShare && !momentReply && !isTranslated && !isEditing && !/https?:\/\//i.test(message.content || '') && !isCallMessage;
   // Cozy layout: the other person's avatar and time belong to the run, so only
   // its last bubble carries them. Your own lines all show their time and ticks.
+  const sendFailed = isOwnMessage && !showPaymentPending && message.sendState === 'failed';
   const cozyShowMeta = !ticksInline && (!cozy || cozy.last || isOwnMessage);
   // Translate also translates every message above this one that still needs it.
   // Your own lines never join that, and a Translate on one only does that one.
@@ -1497,26 +1502,26 @@ const MessageBubble = memo(walledRow(function MessageBubble({
                   <MomentReplyPreview id={momentReply.id} mention={'mention' in momentReply} />
                   {textContent && <p dir="auto" className="whitespace-pre-wrap break-words text-sm">{renderChatTextWithLinks(isTranslated ? translatedText : textContent)}</p>}
                 </div>
-              ) : isPostShare && sharedLink!.kind !== 'post' ? (
+              ) : sharedLink && sharedLink.kind !== 'post' ? (
                 <div className="flex w-[288px] max-w-full flex-col text-left">
-                  <div className="[&>*]:!mt-0 [&>*]:!rounded-lg [&>*]:!shadow-none">
-                    <DehubLinkEmbed link={sharedLink!} compact />
-                  </div>
-                  {shareCaption ? (
+                  {shownShareCaption ? (
                     <p dir="auto" className="text-sm break-words whitespace-pre-wrap px-3 pt-2 pb-1.5">
-                      {renderChatTextWithLinks(isTranslated ? translatedText : shareCaption)}
+                      {renderChatTextWithLinks(shownShareCaption)}
                     </p>
                   ) : null}
+                  <div className="[&>*]:!mt-0 [&>*]:!rounded-lg [&>*]:!shadow-none">
+                    <DehubLinkEmbed link={sharedLink} compact />
+                  </div>
                 </div>
-              ) : isPostShare ? (
+              ) : sharedLink ? (
                 <div className={`flex flex-col gap-1.5 ${isOwnMessage ? 'items-end' : 'items-start'}`}>
-                  {shareCaption ? (
+                  {shownShareCaption ? (
                     <p dir="auto" className={`text-sm break-words whitespace-pre-wrap text-left rounded-xl px-4 py-2 ${
                       isOwnMessage
                         ? 'bg-white/[0.11] text-white'
                         : 'border border-white/[0.16] text-zinc-100'
                     }`}>
-                      {renderChatTextWithLinks(isTranslated ? translatedText : shareCaption)}
+                      {renderChatTextWithLinks(shownShareCaption)}
                     </p>
                   ) : null}
                   {/* The bubble is inline-block, so it has no definite width for
@@ -1524,7 +1529,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
                       collapse to their content. Give them the same 280px the
                       post card already pins itself to. */}
                   <div className="w-[280px] max-w-full text-left">
-                    <DehubLinkEmbed link={sharedLink!} compact />
+                    <DehubLinkEmbed link={sharedLink} compact />
                   </div>
                 </div>
               ) : (
@@ -1877,7 +1882,17 @@ const MessageBubble = memo(walledRow(function MessageBubble({
           <div className={`text-xs text-zinc-500 mb-0.5 ${isOwnMessage ? 'text-right' : ''}`}>{_copy("copy.2345d3702d65", { defaultValue: "Forwarded" })}</div>
         )}
 
-        {cozyShowMeta && (
+        {/* Didn't go out: that is all this line says, and what to do about it. */}
+        {sendFailed && (
+          <div data-cozy-meta={cozy ? '' : undefined} className="mt-1 flex justify-end">
+            <SendStatus
+              state="failed"
+              onRetry={onRetrySend && (() => onRetrySend(message.clientKey ?? message._id))}
+              onDiscard={onDiscardSend && (() => onDiscardSend(message.clientKey ?? message._id))}
+            />
+          </div>
+        )}
+        {cozyShowMeta && !sendFailed && (
         <div data-cozy-meta={cozy ? '' : undefined} className={`text-xs text-zinc-500 mt-1 flex items-center gap-1 ${isOwnMessage ? 'justify-end' : ''}`}>
           <span>{cozy ? formatMessageTime(new Date(message.createdAt)) : sentAt(message.createdAt)}</span>
           {(message as { isEdited?: boolean }).isEdited && !message.isDeleted && (
@@ -1925,14 +1940,7 @@ const MessageBubble = memo(walledRow(function MessageBubble({
           {showPaymentPending && (
             <Loader2 className="w-3 h-3 animate-spin text-zinc-400" />
           )}
-          {isOwnMessage && !showPaymentPending && message.sendState === 'failed' && (
-            <SendStatus
-              state="failed"
-              onRetry={onRetrySend && (() => onRetrySend(message.clientKey ?? message._id))}
-              onDiscard={onDiscardSend && (() => onDiscardSend(message.clientKey ?? message._id))}
-            />
-          )}
-          {isOwnMessage && !showPaymentPending && message.sendState !== 'failed' && (
+          {isOwnMessage && !showPaymentPending && (
             // One fixed slot: a spinning ring while the send is out, the tick
             // once it lands. Same box either way, so nothing on the line moves.
             <span className={`relative inline-flex items-center justify-end gap-0.5 min-w-[14px] ${message.isRead ? "text-white" : "text-zinc-500"}`}>
@@ -3603,6 +3611,8 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
             : err instanceof Error && err.message ? err.message : '';
           // Cancelled with the X on the photo: nothing went wrong.
           if (isUploadAbort(err)) return true;
+          // No connection: the line itself says "Not sent". Only a real reason gets a toast.
+          if (isConnectionSendError(err)) return true;
           toast.error(reason || _copy("copy.66b8e077d85f", { defaultValue: "Couldn't send message" }), { id: 'dm-send-failed' });
           // The composer already let go of the text; it lives on the bubble now.
           return true;

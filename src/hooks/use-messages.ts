@@ -1188,6 +1188,7 @@ export function useSendMessage(conversationId: string) {
         txHash,
         voiceDuration,
         forwardedFrom,
+        ...(retryKey ? { clientId: retryKey } : {}),
         ...(whenOnline ? { whenOnline: true } : {}),
         ...(translated ? { original: translated.original, translatedTo: translated.lang } : {}),
       };

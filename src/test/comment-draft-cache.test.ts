@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   __resetDraftCacheForTests,
   clearDraft,
@@ -97,5 +97,85 @@ describe('comment draft cache', () => {
     );
 
     expect(loadDraft('5')).toBeNull();
+  });
+
+  it('keeps other posts and accounts after a storage read fails', () => {
+    const a = commentDraftKey('alice', 7);
+    const b = commentDraftKey('bob', 9);
+    saveDraft(a, { text: 'first' });
+    __resetDraftCacheForTests();
+    const read = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
+    try {
+      saveDraft(b, { text: 'second' });
+      expect(loadDraft(b)?.text).toBe('second');
+    } finally {
+      read.mockRestore();
+    }
+    saveDraft(b, { text: 'second edit' });
+    __resetDraftCacheForTests();
+    expect(loadDraft(a)?.text).toBe('first');
+    expect(loadDraft(b)?.text).toBe('second edit');
+  });
+
+  it('merges a newer disk entry before saving a different draft', () => {
+    saveDraft('7', { text: 'first' });
+    const key = 'dehub-comment-drafts-v2';
+    localStorage.setItem(key, JSON.stringify({ '9': { text: 'elsewhere', updatedAt: Date.now() } }));
+    saveDraft('8', { text: 'second' });
+    __resetDraftCacheForTests();
+    expect(loadDraft('7')).toBeNull();
+    expect(loadDraft('9')?.text).toBe('elsewhere');
+  });
+
+  it('keeps the legacy copy until the migrated drafts are durable', () => {
+    localStorage.setItem('dehub-comment-drafts', JSON.stringify({ '7': 'unsent' }));
+    const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('full'); });
+    try {
+      expect(loadDraft('7')?.text).toBe('unsent');
+    } finally {
+      write.mockRestore();
+    }
+    __resetDraftCacheForTests();
+    expect(loadDraft('7')?.text).toBe('unsent');
+    __resetDraftCacheForTests();
+    expect(loadDraft('7')?.text).toBe('unsent');
+  });
+
+  it('replays a failed clear without losing another writer’s draft', () => {
+    saveDraft('1', { text: 'sent' });
+    saveDraft('2', { text: 'keep' });
+    const write = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('full'); });
+    try {
+      clearDraft('1');
+    } finally {
+      write.mockRestore();
+    }
+    const key = 'dehub-comment-drafts-v2';
+    const disk = JSON.parse(localStorage.getItem(key) ?? '{}');
+    disk['3'] = { text: 'elsewhere', updatedAt: Date.now() };
+    localStorage.setItem(key, JSON.stringify(disk));
+    saveDraft('4', { text: 'new' });
+    __resetDraftCacheForTests();
+    expect(loadDraft('1')).toBeNull();
+    expect(loadDraft('2')?.text).toBe('keep');
+    expect(loadDraft('3')?.text).toBe('elsewhere');
+    expect(loadDraft('4')?.text).toBe('new');
+  });
+
+  it('keeps unreadable data untouched across repeated edits until storage recovers', () => {
+    const key = 'dehub-comment-drafts-v2';
+    for (const raw of ['{', '[]', 'null', 'false', '']) {
+      localStorage.setItem(key, raw);
+      saveDraft('8', { text: 'edit' });
+      saveDraft('8', { text: 'latest' });
+      expect(localStorage.getItem(key)).toBe(raw);
+      expect(loadDraft('8')?.text).toBe('latest');
+    }
+    localStorage.setItem(key, JSON.stringify({ '7': { text: 'keep', updatedAt: Date.now() } }));
+    saveDraft('9', { text: 'new' });
+    __resetDraftCacheForTests();
+    expect(loadDraft('7')?.text).toBe('keep');
+    expect(loadDraft('8')?.text).toBe('latest');
+    expect(loadDraft('9')?.text).toBe('new');
   });
 });

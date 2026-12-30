@@ -72,6 +72,7 @@ function LineBody({ message }: { message: DmMessage }) {
   const media = message.mediaUrls || [];
   let text = message.content?.trim();
   let body: React.ReactNode = null;
+  let linkCard: React.ReactNode = null;
   if (message.undecryptable) {
     body = note(<Lock className="h-4 w-4 shrink-0" />, t('savedFolders.encrypted', { defaultValue: 'Encrypted message. Open the chat to read it' }));
   } else if (message.lock && !message.lock.unlocked && !message.lock.mine) {
@@ -110,13 +111,14 @@ function LineBody({ message }: { message: DmMessage }) {
   } else if (text && !media.length && message.msgType === 'msg' && !message.isDeleted) {
     const link = findDehubLinks(text)[0];
     if (link?.kind === 'post') {
-      body = <DehubLinkEmbed link={link} compact />;
+      linkCard = <DehubLinkEmbed link={link} compact />;
       text = stripDehubLinkMatches(text, [link]).trim();
     }
   }
   return <>
     {body}
-    {text && !message.undecryptable && <p dir="auto" className={cn('whitespace-pre-wrap break-words text-[14px] leading-snug', body && 'mt-1.5')}>{text}</p>}
+    {text && !message.undecryptable && <p dir="auto" className={cn('whitespace-pre-wrap break-words text-[14px] leading-snug', body && 'mt-1.5', linkCard && 'mb-1.5')}>{text}</p>}
+    {linkCard}
   </>;
 }
 

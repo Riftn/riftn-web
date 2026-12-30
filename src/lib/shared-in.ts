@@ -26,6 +26,10 @@ interface Meta {
   files: { key: string; name: string; type: string }[];
 }
 
+export function isBareShareUrl(text: string): boolean {
+  return /^https?:\/\/\S+$/i.test(text);
+}
+
 /** Android sends the page title and its link in whichever fields the other app filled in. */
 export function sharedWords({ title = '', text = '', url = '' }: { title?: string; text?: string; url?: string }): string {
   const body = text.trim();
@@ -33,7 +37,7 @@ export function sharedWords({ title = '', text = '', url = '' }: { title?: strin
   const words = !link || body.includes(link) ? body : [body, link].filter(Boolean).join('\n');
   const head = title.trim();
   // A title only says something next to a bare link.
-  if (head && /^https?:\/\/\S+$/i.test(words)) return `${head}\n${words}`;
+  if (head && isBareShareUrl(words)) return `${head}\n${words}`;
   return words || head;
 }
 

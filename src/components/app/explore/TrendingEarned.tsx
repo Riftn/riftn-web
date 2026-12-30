@@ -19,6 +19,7 @@ import { motion } from 'framer-motion';
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { ExploreListSection } from '@/components/app/explore/ExploreListSection';
 import { WindowedFeedItem } from '@/components/app/feeds/WindowedFeedItem';
+import { CardFrost } from '@/components/app/feeds/CardFrost';
 import { VideoCard } from '@/components/app/cards/VideoCard';
 import { DhbAmount } from '@/components/app/DhbAmount';
 import { mapToVideoItem, useUnifiedFeed, type UnifiedFeedItem } from '@/hooks/use-unified-feed';
@@ -152,14 +153,34 @@ export const TrendingEarned = memo(function TrendingEarned({ phone }: { phone: b
         <LoadFailed onRetry={feed.refetch} />
       ) : rows.length === 0 ? (
         <p data-trending-empty className="px-1 py-4 text-sm text-zinc-400">{empty}</p>
-      ) : (
-        <div className="space-y-4 pt-1">
+      ) : null}
+    </>
+  );
+
+  // The videos stand below the heading, each in the frame it has on Home.
+  return (
+    <>
+      <ExploreListSection
+        icon="videos"
+        title={t('explorePage.trendingWeekTitle')}
+        data-explore-trending-videos
+        boxed={!phone}
+        className={phone ? 'border-t border-zinc-800/60' : undefined}
+      >
+        {body}
+      </ExploreListSection>
+      {rows.length > 0 && (
+        <div data-explore-trending-posts className={phone ? '-mx-3 space-y-3' : 'space-y-3'}>
           {rows.map((item, index) => (
             <WindowedFeedItem
               key={String(item.tokenId)}
               eager={index === 0}
               estimatedHeight={phone ? 480 : 660}
+              data-feed-item
+              data-cinematic="video"
+              className="rounded-xl border border-white/[0.12] bg-white/[0.03] p-3"
             >
+              <CardFrost />
               <EarnedLine item={item} sort={sort} rank={index + 1} />
               <VideoCard video={videos[index]} />
             </WindowedFeedItem>
@@ -167,18 +188,6 @@ export const TrendingEarned = memo(function TrendingEarned({ phone }: { phone: b
         </div>
       )}
     </>
-  );
-
-  return (
-    <ExploreListSection
-      icon="videos"
-      title={t('explorePage.trendingWeekTitle')}
-      data-explore-trending-videos
-      boxed={!phone}
-      className={phone ? 'border-t border-zinc-800/60' : undefined}
-    >
-      {body}
-    </ExploreListSection>
   );
 });
 

@@ -24,7 +24,7 @@ import Growing from "@/components/ui/cut-icons/growing";
 
 import type { NavItem } from '@/types/app.types';
 import { NAV_LABEL_KEYS } from './SidebarNavItem';
-import { isKidsModePath } from '@/constants/app.constants';
+import { isKidsModePath, NAV_ITEMS } from '@/constants/app.constants';
 import { isKidsModeLocked } from '@/lib/kids-mode-lock';
 
 /** Just the shape we need from react-i18next's `t`, so no version-pinned type. */
@@ -607,4 +607,23 @@ export function filterNavItems(items: NavItem[], query: string, t: TranslateFn, 
   return ranked
     .sort((a, b) => a.tier - b.tier || a.order - b.order)
     .map((entry) => entry.item);
+}
+
+/** Explore links to destinations. An empty menu search would return every row. */
+export function exploreDestinations(query: string, t: TranslateFn, agentsAllowed: boolean): NavItem[] {
+  const term = fold(query);
+  if (term.length < 2 || /^\s*[@#$]/.test(query) || isKidsModeLocked()) return [];
+
+  const matches = filterNavItems(NAV_ITEMS, query, t, agentsAllowed).filter(
+    item => !item.external && !item.action && item.path !== '/app/explore',
+  );
+  // A category search includes the playable titles even when their names
+  // don't contain "game". Keep the menu's ordering for more specific searches.
+  if (!/^(?:arcade|games?|gaming|arcade games?)$/.test(term) && term !== fold(t('nav.arcade', 'Arcade'))) {
+    return matches;
+  }
+  const arcade = matches.find(item => item.path === '/arcade');
+  if (!arcade) return matches;
+  const games = SEARCH_ONLY_ITEMS.filter(item => item.path.startsWith('/arcade/'));
+  return [arcade, ...games, ...matches.filter(item => item !== arcade && !item.path.startsWith('/arcade/'))];
 }
