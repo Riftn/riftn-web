@@ -433,7 +433,7 @@ const PeoplePane = memo(function PeoplePane({ active, view: current, viewer, pro
   const empty = (): PeopleRowsProps['empty'] => {
     if (view.search) return { search: view.search };
     if (view.filter) {
-      return { title: t('network.noFiltered', 'No one here'), description: view.filter === 'inactive' ? t('network.noInactive', 'Everyone you follow has posted in the last 90 days.') : view.tab === 'following' ? t('network.noNotFollowingBack', 'Everyone you follow follows you back.') : t('network.noNotFollowedBack', 'You follow back everyone who follows you.') };
+      return { title: t('network.noFiltered', 'No one here'), description: view.filter === 'inactive' ? t('network.noInactive', 'Everyone you follow has posted in the last 60 days.') : view.tab === 'following' ? t('network.noNotFollowingBack', 'Everyone you follow follows you back.') : t('network.noNotFollowedBack', 'You follow back everyone who follows you.') };
     }
     if (view.tab === 'friends') return { title: t('network.noFriends', 'No friends yet') };
     return view.tab === 'followers'

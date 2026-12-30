@@ -33,12 +33,15 @@ const TelegramMark = () => (
  * Phone, email and Telegram in one list: link once, sign in with any of them.
  *
  * Phone and Telegram join the login this browser is signed in with. A wallet
- * session has none, so those rows say to add an email and sign in with it.
+ * session has none, so those rows say to add an email, and once there is one
+ * to sign in with it.
  */
 export function SignInMethods() {
   const { t } = useTranslation();
   const [available, setAvailable] = useState(false);
   const [methods, setMethods] = useState<LoginMethods | null>(null);
+  const [unread, setUnread] = useState(false);
+  const [hasEmail, setHasEmail] = useState<boolean | null>(null);
   const [phoneOpen, setPhoneOpen] = useState(false);
   const [phone, setPhone] = useState('');
   const [codeSent, setCodeSent] = useState(false);
@@ -50,9 +53,10 @@ export function SignInMethods() {
     let alive = true;
     void (async () => {
       if (!(await loginMethodsEnabled())) return;
-      const found = await getLoginMethods().catch(() => null);
+      const found = await getLoginMethods().catch(() => undefined);
       if (!alive) return;
-      setMethods(found);
+      setUnread(found === undefined);
+      setMethods(found ?? null);
       setAvailable(true);
     })();
     return () => { alive = false; };
@@ -102,6 +106,8 @@ export function SignInMethods() {
   if (!available) return <EmailSignInSettings />;
 
   const active = <span className="text-sm text-white/60">{t('settings.signInWays.active')}</span>;
+  // Nothing until both answers are in, and nothing when they could not be read.
+  const first = methods || unread || hasEmail === null ? null : t(hasEmail ? 'settings.signInWays.useEmail' : 'settings.signInWays.emailFirst');
   const spinner = <Loader2 className="size-4 animate-spin" />;
   const phoneReady = /^\+[1-9]\d{6,14}$/.test(toE164Phone(phone));
 
@@ -111,7 +117,7 @@ export function SignInMethods() {
         <SettingsRow
           icon={<Phone className="size-5" />}
           title={t('settings.signInWays.phone')}
-          description={methods?.phone ?? (methods ? null : t('settings.signInWays.emailFirst'))}
+          description={methods?.phone ?? first}
           action={methods?.phone ? active : methods && !phoneOpen ? (
             <SettingsButton onClick={() => setPhoneOpen(true)}>{t('settings.signInWays.add')}</SettingsButton>
           ) : null}
@@ -157,14 +163,14 @@ export function SignInMethods() {
         )}
       </div>
 
-      <EmailSignInSettings />
+      <EmailSignInSettings onEmail={setHasEmail} />
 
       <SettingsRow
         icon={<TelegramMark />}
         title="Telegram"
         description={methods?.telegram?.name
           ? `@${methods.telegram.name}`
-          : methods ? null : t('settings.signInWays.emailFirst')}
+          : first}
         action={!methods ? null : methods.telegram && !methods.telegram.removable ? active : (
           <SettingsButton disabled={busy !== null} onClick={methods.telegram ? removeTelegram : addTelegram}>
             {busy === 'telegram' ? spinner : t(methods.telegram ? 'settings.emailSignInRemove' : 'settings.signInWays.link')}

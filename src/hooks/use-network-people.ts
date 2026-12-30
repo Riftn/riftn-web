@@ -155,13 +155,29 @@ export function useNetworkPeople(viewer: string | null | undefined, profile: str
   };
 }
 
+/** Long lists meet the server's per-minute limit: a busy answer is waited out, not shown. */
+const BUSY_WAITS_MS = [5_000, 10_000, 20_000, 30_000];
+
+export async function waitOutBusy<T>(work: () => Promise<T>): Promise<T> {
+  for (const wait of BUSY_WAITS_MS) {
+    try {
+      return await work();
+    } catch (err) {
+      const { httpStatus, isTimeout } = err as { httpStatus?: number; isTimeout?: boolean };
+      if (!(httpStatus === 429 || (httpStatus ?? 0) >= 500 || isTimeout)) throw err;
+      await new Promise(resolve => setTimeout(resolve, wait));
+    }
+  }
+  return work();
+}
+
 /** Everyone behind a view, not only the pages scrolled to so far. */
 export async function readWholeView(profile: string, view: PeopleView): Promise<string[]> {
   const found = new Set<string>();
   for (let page = 1; ; page += 1) {
-    const { items, pagination } = await getFollowList(profile, view.tab, {
+    const { items, pagination } = await waitOutBusy(() => getFollowList(profile, view.tab, {
       page, limit: 100, ...SORT_API[view.sort], ...(view.search ? { search: view.search } : {}), ...(view.filter ? { filter: view.filter } : {}),
-    });
+    }));
     items.forEach(item => found.add(lower(item.address)));
     if (!items.length || !pagination?.hasMore) return [...found];
   }

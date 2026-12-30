@@ -194,6 +194,7 @@ export function ProfileFieldsEditor({
 
   const remove = (key: number) => onChange((prev) => prev.filter((row) => row.key !== key));
 
+  const [hintOpen, setHintOpen] = useState(false);
   const showHint = rows.some((r) => r.preset !== 'cashapp' && !r.verifiedAt && fieldLink(normalizeFieldValue(r.preset, r.value)));
   // A <link> draws nothing on the page; the server takes an <a> as well.
   const snippet = `<link rel="me" href="https://riftn.com/${username}">`;
@@ -270,7 +271,14 @@ export function ProfileFieldsEditor({
         </ul>
       )}
       {header ? null : addButton}
-      {showHint && <p className="mt-3 break-all text-xs text-zinc-500">{t('profileFields.verifyHint', { snippet })}</p>}
+      {/* Any link saves and opens as it is. The check mark is an extra, so its steps wait for a tap. */}
+      {showHint && !hintOpen && (
+        <button type="button" onClick={() => setHintOpen(true)} className="mt-1 flex min-h-11 items-center gap-1.5 text-xs text-zinc-400 hover:text-white">
+          <BadgeCheck className="size-4" aria-hidden />
+          {t('profileFields.getCheck')}
+        </button>
+      )}
+      {showHint && hintOpen && <p className="mt-3 break-all text-xs text-zinc-500">{t('profileFields.verifyHint', { snippet })}</p>}
     </div>
   );
 }
