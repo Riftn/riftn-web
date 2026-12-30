@@ -25,7 +25,11 @@ import { useTranslation } from 'react-i18next';
 import searchIcon from '@/assets/icons/search-icon.png';
 import search3dIcon from '@/assets/icons/search-3d-icon.webp';
 import trendingFireIcon from '@/assets/icons/trending-fire-icon.png';
-import { useSearchParams, useNavigate, useLocation } from 'react-router-dom';
+import { useKidsModeLock } from '@/hooks/use-kids-mode';
+import { canManageAgents } from '@/lib/agent-access';
+import { exploreDestinations } from '@/components/app/navigation/nav-search';
+import { NAV_LABEL_KEYS } from '@/components/app/navigation/SidebarNavItem';
+import { Link, useSearchParams, useNavigate, useLocation } from 'react-router-dom';
 import { canGoBackInApp } from '@/lib/swipe-back';
 import { useQuery, useInfiniteQuery } from '@tanstack/react-query';
 import { Loader2 } from "lucide-react";
@@ -427,6 +431,13 @@ export default function ExplorePage() {
   const isShortSearch = !isCashtagQuery && trimmedQuery.length >= 1 && trimmedQuery.length <= 2 && debouncedShortQuery.trim().length >= 1;
   const isFullSearch = trimmedQuery.length >= minSearchLength;
   const isSearching = isFullSearch || isShortSearch;
+  const kidsMode = useKidsModeLock();
+  const destinations = useMemo(
+    () => isSearching && activeTab === 'all' && !kidsMode
+      ? exploreDestinations(trimmedQuery, t, canManageAgents(walletAddress))
+      : [],
+    [activeTab, isSearching, kidsMode, trimmedQuery, t, walletAddress],
+  );
   
   // For short queries (1-2 chars), only search people
   const effectiveSearchType = isShortSearch ? 'accounts' : getTypeForTab(activeTab);
@@ -744,7 +755,7 @@ export default function ExplorePage() {
     || isBrandUserLoading
     || isDexLoading
     || isStockLoading;
-  const canShowEmptySearch = isSearching && !showLoading && !searchError
+  const canShowEmptySearch = isSearching && !showLoading && !searchError && !destinations.length
     && !(authorSearch && hasNextPage) && !isDhbQuery && !hasPriceResult
     && searchResults.users.length === 0 && searchResults.posts.length === 0;
 
@@ -964,6 +975,25 @@ export default function ExplorePage() {
               <div data-page-bento={scrollerWall ? undefined : true} className={scrollerWall ? 'pt-2' : 'bg-zinc-900 rounded-2xl p-4 sm:p-6'}>
                 {/* The box above already shows the words searched for. */}
                 <h2 className="sr-only">{t('explorePage.resultsFor', { query: searchQuery })}</h2>
+
+                {destinations.length > 0 && (
+                  <SwipeableCarousel
+                    key={trimmedQuery}
+                    fadeEdges
+                    className="mb-3 flex max-w-full gap-2 overflow-x-auto overscroll-x-contain scrollbar-hide"
+                  >
+                    {destinations.map(({ icon: Icon, label, path }) => (
+                      <Link
+                        key={path}
+                        to={path}
+                        className="inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-[22px] border border-border bg-foreground/5 px-3.5 text-sm font-semibold text-foreground hover:bg-foreground/10 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
+                      >
+                        <Icon aria-hidden="true" className="size-[18px] shrink-0" />
+                        {t(NAV_LABEL_KEYS[label] || label, label)}
+                      </Link>
+                    ))}
+                  </SwipeableCarousel>
+                )}
 
                 {/* Contract address resolving indicator */}
                 {!isDebouncingSearch && isResolvingContract && (
