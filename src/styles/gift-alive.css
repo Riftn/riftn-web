@@ -1,0 +1,148 @@
+/*
+ * Gift pictures that move, in the tip picker on a fast computer.
+ * Everything here is a transform or a stepped sheet, so it costs next to nothing
+ * to draw, and nothing runs for a picture that is off screen.
+ */
+.gift-alive {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  transform-origin: 50% 85%;
+  transform: perspective(520px) rotateX(var(--gift-lean-x, 0deg)) rotateY(var(--gift-lean-y, 0deg)) scale(var(--gift-lift, 1));
+  transition: transform 180ms cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.gift-alive-body {
+  position: absolute;
+  inset: 0;
+  animation: gift-sway 3.2s ease-in-out var(--gift-delay, 0s) infinite alternate paused;
+}
+.gift-alive-body > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.gift-alive[data-move='beat'] .gift-alive-body { animation-name: gift-beat; animation-duration: 1.7s; animation-direction: normal; }
+.gift-alive[data-move='bob'] .gift-alive-body { animation-name: gift-bob; animation-duration: 2.4s; }
+.gift-alive[data-move='drift'] .gift-alive-body { animation-name: gift-drift; animation-duration: 3s; }
+.gift-alive[data-live] .gift-alive-body { animation-play-state: running; will-change: transform; }
+
+@keyframes gift-sway {
+  from { transform: perspective(480px) rotateY(-16deg) rotateZ(1.5deg) translateY(2%); }
+  to { transform: perspective(480px) rotateY(16deg) rotateZ(-1.5deg) translateY(-2%); }
+}
+@keyframes gift-beat {
+  0%, 50%, 100% { transform: scale(1); }
+  12% { transform: scale(1.1); }
+  24% { transform: scale(1); }
+  36% { transform: scale(1.06); }
+}
+@keyframes gift-bob {
+  from { transform: translateY(4%) rotateZ(-3deg); }
+  to { transform: translateY(-4%) rotateZ(3deg); }
+}
+@keyframes gift-drift {
+  from { transform: rotateZ(-9deg) translateX(-2%); }
+  to { transform: rotateZ(9deg) translateX(2%); }
+}
+
+/* A light that crosses the picture now and then, and only where the picture is. */
+.gift-alive-shine { display: none; }
+@supports (mask-image: url('')) {
+  .gift-alive-shine {
+    display: block;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    mask: var(--gift-art) center / contain no-repeat;
+  }
+  .gift-alive-shine::before {
+    content: '';
+    position: absolute;
+    top: -30%;
+    bottom: -30%;
+    left: 0;
+    width: 42%;
+    background: linear-gradient(100deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
+    transform: translateX(-150%) skewX(-18deg);
+    animation: gift-shine 5.4s cubic-bezier(0.45, 0, 0.1, 1) var(--gift-delay, 0s) infinite paused;
+  }
+  .gift-alive[data-live] .gift-alive-shine::before { animation-play-state: running; }
+}
+@keyframes gift-shine {
+  0%, 74% { transform: translateX(-150%) skewX(-18deg); }
+  100% { transform: translateX(340%) skewX(-18deg); }
+}
+
+/* The ones with a sheet of real views, eight across: they turn or flap for real. */
+.gift-alive-turn {
+  position: absolute;
+  inset: calc((1 - var(--gift-grow, 1)) * 50%);
+  background: var(--gift-sheet) 0 0 / 800% calc(var(--gift-rows, 1) * 100%) no-repeat;
+}
+.gift-alive[data-turn='earth'] .gift-alive-turn {
+  animation: gift-turn-across 1.2s steps(8, jump-none) infinite paused, gift-turn-down 3.6s steps(3, jump-none) infinite paused;
+}
+.gift-alive[data-turn='star'] .gift-alive-turn { animation: gift-turn-star 3.4s step-end var(--gift-delay, 0s) infinite paused; }
+.gift-alive[data-turn='posy'] .gift-alive-turn { animation: gift-turn-posy 1.4s step-end var(--gift-delay, 0s) infinite paused; }
+.gift-alive[data-live][data-turn] .gift-alive-turn { animation-play-state: running; }
+@keyframes gift-turn-across { from { background-position-x: 0%; } to { background-position-x: 100%; } }
+@keyframes gift-turn-down { from { background-position-y: 0%; } to { background-position-y: 100%; } }
+@keyframes gift-turn-star {
+  0.000% { background-position: 0.000% 0%; }
+  3.125% { background-position: 14.286% 0%; }
+  6.250% { background-position: 28.571% 0%; }
+  9.375% { background-position: 42.857% 0%; }
+  12.500% { background-position: 42.857% 0%; }
+  15.625% { background-position: 57.143% 0%; }
+  18.750% { background-position: 57.143% 0%; }
+  21.875% { background-position: 57.143% 0%; }
+  25.000% { background-position: 57.143% 0%; }
+  28.125% { background-position: 57.143% 0%; }
+  31.250% { background-position: 57.143% 0%; }
+  34.375% { background-position: 57.143% 0%; }
+  37.500% { background-position: 42.857% 0%; }
+  40.625% { background-position: 42.857% 0%; }
+  43.750% { background-position: 28.571% 0%; }
+  46.875% { background-position: 14.286% 0%; }
+  50.000% { background-position: 0.000% 0%; }
+  53.125% { background-position: 100.000% 100%; }
+  56.250% { background-position: 85.714% 100%; }
+  59.375% { background-position: 71.429% 100%; }
+  62.500% { background-position: 71.429% 100%; }
+  65.625% { background-position: 57.143% 100%; }
+  68.750% { background-position: 57.143% 100%; }
+  71.875% { background-position: 57.143% 100%; }
+  75.000% { background-position: 57.143% 100%; }
+  78.125% { background-position: 57.143% 100%; }
+  81.250% { background-position: 57.143% 100%; }
+  84.375% { background-position: 57.143% 100%; }
+  87.500% { background-position: 71.429% 100%; }
+  90.625% { background-position: 71.429% 100%; }
+  93.750% { background-position: 85.714% 100%; }
+  96.875% { background-position: 100.000% 100%; }
+}
+@keyframes gift-turn-posy {
+  0.000% { background-position: 0.000% 0%; }
+  4.167% { background-position: 28.571% 0%; }
+  8.333% { background-position: 42.857% 0%; }
+  12.500% { background-position: 57.143% 0%; }
+  16.667% { background-position: 71.429% 0%; }
+  20.833% { background-position: 85.714% 0%; }
+  25.000% { background-position: 85.714% 0%; }
+  29.167% { background-position: 85.714% 0%; }
+  33.333% { background-position: 71.429% 0%; }
+  37.500% { background-position: 57.143% 0%; }
+  41.667% { background-position: 42.857% 0%; }
+  45.833% { background-position: 28.571% 0%; }
+  50.000% { background-position: 0.000% 0%; }
+  54.167% { background-position: 85.714% 100%; }
+  58.333% { background-position: 71.429% 100%; }
+  62.500% { background-position: 57.143% 100%; }
+  66.667% { background-position: 42.857% 100%; }
+  70.833% { background-position: 28.571% 100%; }
+  75.000% { background-position: 28.571% 100%; }
+  79.167% { background-position: 28.571% 100%; }
+  83.333% { background-position: 42.857% 100%; }
+  87.500% { background-position: 57.143% 100%; }
+  91.667% { background-position: 71.429% 100%; }
+  95.833% { background-position: 85.714% 100%; }
+}
