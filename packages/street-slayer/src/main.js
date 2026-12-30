@@ -8,6 +8,7 @@ import { Sound } from './audio.js';
 import { Fx, SLOT_COLOURS } from './fx.js';
 import { Input, touchLayout } from './input.js';
 import { Net } from './net.js';
+import { ORIGINALS } from './originals.js';
 import { Renderer, roundRect } from './render.js';
 import { Mirror, adopt, encode, viewOf } from './snap.js';
 import { FIGHTERS, PLAYER, STREET } from './tuning.js';
@@ -407,6 +408,13 @@ function title(menu, taps, dt) {
     ctx.drawImage(img, W / 2 - w / 2, 150 - h / 2 + bob, w, h);
     ctx.restore();
   }
+  // Whose game it is, over its name and clear of the Exit chip.
+  ctx.save();
+  ctx.translate(W / 2 - 50, 44);
+  ctx.scale(100 / 660, 100 / 660);
+  ctx.fillStyle = '#fff';
+  ctx.fill(ORIGINALS, 'evenodd');
+  ctx.restore();
   // The four of them, lined up under the logo.
   const names = ['stopped_00', 'stopped_01', 'stopped_02', 'stopped_03'];
   names.forEach((n, i) => {

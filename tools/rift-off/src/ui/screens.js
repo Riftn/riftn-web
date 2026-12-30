@@ -1,6 +1,7 @@
 import { keep } from '../core/keep.js';
 import { el, setText } from './util.js';
 import { icon } from './icons.js';
+import { ORIGINALS } from './originals.js';
 import { GAME_NAME } from '../core/brand.js';
 import { MODES, MODE_ORDER } from '../game/modes.js';
 
@@ -136,6 +137,7 @@ export class Screens {
     const p = this._page('title', parent);
     el('div', 'shade', p);
     const w = el('h1', 'word hv', p);
+    w.insertAdjacentHTML('afterbegin', ORIGINALS);
     w.append(GAME_NAME);
     el('small', null, w, 'Overgrown');
     const c = el('div', 'corner', p);

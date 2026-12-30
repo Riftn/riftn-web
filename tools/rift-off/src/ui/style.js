@@ -143,6 +143,7 @@ ${face('Field', 400, text)}${face('Field', 600, strong)}${face('Stencil', 700, s
 .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,16,7,.82) 0,rgba(12,16,7,.56) 34%,rgba(12,16,7,0) 66%)}
 .shade.full{background:rgba(14,18,9,.86)}
 .word{position:absolute;left:calc(64px*var(--k));top:calc(46px*var(--k));font-size:calc(148px*var(--k));line-height:.86;letter-spacing:-.01em;text-shadow:0 0 calc(40px*var(--k)) rgba(12,16,7,.5)}
+.word .orig{display:block;width:calc(150px*var(--k));margin:0 0 calc(30px*var(--k)) calc(4px*var(--k))}
 .word small{display:block;font:400 calc(28px*var(--k))/1.2 var(--ff);letter-spacing:0;color:var(--ink-2);margin:calc(12px*var(--k)) 0 0 calc(6px*var(--k))}
 .corner{position:absolute;right:calc(64px*var(--k) + var(--exit));top:calc(52px*var(--k));display:flex;gap:calc(28px*var(--k));font-size:calc(23px*var(--k))}
 .corner button{padding:calc(9px*var(--k)) 0;color:var(--ink)}
