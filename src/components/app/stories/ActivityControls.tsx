@@ -30,6 +30,7 @@ import { fetchNft, isBuyable } from '@/lib/market/market-data';
 import { priceNow } from '@/lib/market/seaport';
 import { ppvTokenLabel } from '@/lib/token-label';
 
+const EventDetailDrawer = lazy(() => import('@/components/app/events/EventDetailDrawer').then(m => ({ default: m.EventDetailDrawer })));
 const NftSheet = lazy(() => import('@/components/app/nft-market/NftSheet').then(m => ({ default: m.NftSheet })));
 
 /**
@@ -60,11 +61,12 @@ export function ActivityControls(props: Props) {
     case 'stage': return <StageControl spaceId={show.spaceId} play={play} onFocus={onFocus} />;
     case 'lobby': return <LobbyControl show={show} play={play} face={face} />;
     case 'replay': if (play.heart) return <PostControl play={play} tokenId={play.heart} giftTo={own ? undefined : author} onFocus={onFocus} />; break;
+    case 'event': return <EventControl show={show} play={play} onFocus={onFocus} />;
     case 'mint': return <MintControl show={show} play={play} own={own} onFocus={onFocus} />;
     case 'post': if (play.heart) return <PostControl play={play} tokenId={play.heart} onFocus={onFocus} />;
   }
   switch (play.toggle?.type) {
-    case 'rsvp': return <EventControl play={play} eventId={play.toggle.eventId} onFocus={onFocus} />;
+    case 'rsvp': return <EventAnswers eventId={play.toggle.eventId} onFocus={onFocus} open={<OpenKey play={play} />} />;
     case 'stageReminder': return <StageReminder play={play} spaceId={play.toggle.spaceId} />;
     case 'notifyLive': return <LiveReminder play={play} toggle={play.toggle} following={following} />;
   }
@@ -280,7 +282,7 @@ function OverViewer({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Joins the stage in place, then puts the hand up. */
+/** Listens in on the stage in place, or joins and puts the hand up. */
 function StageControl({ spaceId, play, onFocus }: { spaceId: string; play: ActivityPlay; onFocus: Props['onFocus'] }) {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
@@ -300,6 +302,12 @@ function StageControl({ spaceId, play, onFocus }: { spaceId: string; play: Activ
   focus.current = onFocus;
   useEffect(() => { focus.current(asking || here ? 'hold' : null); }, [asking, here]);
 
+  const [joining, setJoining] = useState(false);
+  const join = async () => {
+    if (!isAuthenticated) return openLoginModal();
+    setJoining(true);
+    try { await joinSpace(spaceId); } finally { setJoining(false); }
+  };
   const press = async () => {
     if (!isAuthenticated) return openLoginModal();
     if (speaking) return play.main.run();
@@ -315,7 +323,8 @@ function StageControl({ spaceId, play, onFocus }: { spaceId: string; play: Activ
           : up ? t('stories.do.handUp', { defaultValue: 'Hand is up' })
           : t('stories.do.askToSpeak', { defaultValue: 'Ask to speak' })}</b>
       </button>
-      <OpenKey play={play} />
+      {here ? <OpenKey play={play} word={t('stories.do.open', { defaultValue: 'Open' })} />
+        : <OpenKey play={play} disabled={joining || asking} onClick={() => void join()} />}
     </>
   );
 }
@@ -386,7 +395,34 @@ const RSVP = { going: 'going', maybe: 'interested', no: 'remove' } as const;
 /** How long the page waits after Going, so the tick and the new number are seen. */
 const CHEER_MS = 1600;
 
-function EventControl({ play, eventId, onFocus }: { play: ActivityPlay; eventId: string; onFocus: Props['onFocus'] }) {
+/** Answer in the bar, or the entry fee when there is one; Open shows the whole event over the page. */
+function EventControl({ show, play, onFocus }: { show: Extract<ActivityShow, { type: 'event' }>; play: ActivityPlay; onFocus: Props['onFocus'] }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const [opened, setOpened] = useState(false);
+  const { event } = show;
+  const view = event ? () => { setOpened(true); setOpen(true); onFocus('sheet'); } : undefined;
+  const key = <OpenKey play={play} onClick={view} />;
+  return (
+    <>
+      {play.toggle?.type === 'rsvp' ? <EventAnswers eventId={show.eventId} onFocus={onFocus} open={key} /> : (
+        <>
+          <div data-sv-bar><b>{event && event.gate_fee > 0 ? `${t('tokenEntry.fee')} · ${event.gate_fee.toLocaleString(undefined, { maximumFractionDigits: 3 })}` : tagWord('event', t)}</b></div>
+          {key}
+        </>
+      )}
+      {opened && event && (
+        <OverViewer>
+          <Suspense fallback={null}>
+            <EventDetailDrawer event={event} open={open} onOpenChange={next => { setOpen(next); onFocus(next ? 'sheet' : null); }} />
+          </Suspense>
+        </OverViewer>
+      )}
+    </>
+  );
+}
+
+function EventAnswers({ eventId, onFocus, open }: { eventId: string; onFocus: Props['onFocus']; /** The key beside the bar. */ open: React.ReactNode }) {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
   const rsvp = useEventRsvp(eventId);
@@ -433,7 +469,7 @@ function EventControl({ play, eventId, onFocus }: { play: ActivityPlay; eventId:
           </button>
         ))}
       </div>
-      <OpenKey play={play} />
+      {open}
     </>
   );
 }
