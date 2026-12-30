@@ -172,6 +172,11 @@ export interface ArcadeGame {
    */
   saves?: boolean;
   /**
+   * The game runs the weekly community Cup and asks this page to speak to
+   * Riftn for it, under its `exitSource` name. See lib/tide-cup-bridge.
+   */
+  cup?: boolean;
+  /**
    * The game has its own manual, which its page opens on `#manual`. The card
    * grows a quiet "How to play" button that goes straight there.
    */
@@ -488,6 +493,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     buildUrl: () => '/tide-crown-game/index.html',
     exitSource: 'tide-crown-game',
     saves: true,
+    cup: true,
     manual: true,
     allow: 'fullscreen',
     checkCapability: () => ({ ok: true, reason: '', detail: '' }),

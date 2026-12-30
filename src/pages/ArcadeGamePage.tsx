@@ -42,6 +42,7 @@ import { useBootProgress } from '@/lib/game-boot-progress';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { useGameExitRequest } from '@/lib/game-exit-request';
 import { useGameSaves } from '@/lib/game-save-bridge';
+import { useTideCup } from '@/lib/tide-cup-bridge';
 import { useGameHostBridge } from '@/lib/game-host-bridge';
 import { useGameRun } from '@/lib/game-run-report';
 import { formatProgress } from '@/lib/api/arcade-leaderboard';
@@ -336,6 +337,7 @@ export default function ArcadeGamePage() {
   );
 
   useGameSaves(game?.saves ? game.exitSource : undefined, game?.slug ?? '', frameRef);
+  useTideCup(game?.cup ? game.exitSource : undefined, frameRef);
 
   // "Take me to this post", "give me the feed", "here is what I typed" —
   // Trenchstar's desk monitors are Riftn, and neither the data nor the click

@@ -119,7 +119,8 @@ export function mapNFTToVideoItem(nft: DeHubNFT, index: number): VideoItem {
     getMediaUrl(nft.imageUrl) ||
     getMediaUrl(nft.thumbnail_url) ||
     getMediaUrl(nft.media_url) ||
-    FALLBACK_THUMBNAILS[index % FALLBACK_THUMBNAILS.length];
+    // A song without a cover gets a record in its row, never a stock photo.
+    (/audio$/.test(String(nft.postType)) ? '' : FALLBACK_THUMBNAILS[index % FALLBACK_THUMBNAILS.length]);
 
   // Live posts can't be played natively — skip videoUrl so VideoCard shows thumbnail
   // and the user clicks through to single post page (which uses HLS via LiveStreamCard).

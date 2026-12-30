@@ -39,7 +39,7 @@ import {
  */
 
 /** Tufts of grass per tier, and how many joints a blade has. */
-const GRASS = { phone: [0.22, 2], low: [0.36, 2], medium: [0.7, 3], high: [1, 3], ultra: [1.25, 3] };
+const GRASS = { phone: [0.22, 2], low: [0.36, 3], medium: [0.7, 3], high: [1, 3], ultra: [1.25, 4] };
 
 /**
  * Black "ballast" lights keep the number of visible point lights constant, so

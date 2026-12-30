@@ -487,7 +487,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
             <div className="flex flex-col gap-1.5">
               <span className="text-xs text-white/60">{t('postStats.devices', 'Device (members)')}</span>
               <div className="h-2 bg-white/10 rounded-full overflow-hidden flex gap-0.5">
-                <div className="h-full bg-white" style={{ width: `${(data.devices.ios / devicesTotal) * 100}%` }} />
+                <div data-mark className="h-full bg-white" style={{ width: `${(data.devices.ios / devicesTotal) * 100}%` }} />
                 <div className="h-full bg-white/60" style={{ width: `${(data.devices.android / devicesTotal) * 100}%` }} />
                 <div className="h-full bg-white/30" style={{ width: `${(data.devices.web / devicesTotal) * 100}%` }} />
               </div>
@@ -537,6 +537,7 @@ export function PostStatsPanel({ tokenId, views, post, part = 'all', range = '30
                 {blocks[d].map((v, b) => (
                   <i
                     key={b}
+                    data-mark
                     className="block h-4 rounded-[4px] bg-white"
                     style={{ opacity: 0.08 + (v / blockMax) * 0.92, outline: bestCell && bestCell[0] === d && bestCell[1] === b ? '1.5px solid currentColor' : undefined, outlineOffset: 1 }}
                     title={String(v)}

@@ -39,6 +39,7 @@ describe('amounts and fees', () => {
     expect(networkFeeCovered(8453, true)).toBe(true);
     expect(networkFeeCovered(8453, false)).toBe(false);
     expect(networkFeeCovered(5042, true)).toBe(false);
+    expect(networkFeeCovered(1, true)).toBe(false);
     expect(await maxSendable(coin({}), false)).toBe('1.5');
     expect(await maxSendable(native(8453, 10n ** 18n), true)).toBe('1');
     expect(await maxSendable(native(8453, 10n ** 18n), false)).toBe('0.999937');

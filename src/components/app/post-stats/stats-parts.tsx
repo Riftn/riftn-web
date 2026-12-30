@@ -85,7 +85,7 @@ export function SplitBar({ left, right, leftLabel, rightLabel, percent = false }
   return (
     <div className="flex flex-col gap-1.5">
       <div className="h-2 bg-white/10 rounded-full overflow-hidden flex">
-        <div className="h-full bg-white rounded-full" style={{ width: `${pct}%` }} />
+        <div data-mark className="h-full bg-white rounded-full" style={{ width: `${pct}%` }} />
       </div>
       <div className="flex justify-between text-xs text-white/60 tabular-nums gap-2">
         <span><b className="text-white">{leftText}</b> {leftLabel}</span>
@@ -175,7 +175,7 @@ export function ChartLegend({ items }: { items: { label: string; faint?: boolean
     <div className="flex gap-3 text-[11px] text-white/60">
       {items.map((it) => (
         <span key={it.label} className="flex items-center gap-1.5">
-          <span className={cn('inline-block w-3 h-0.5 rounded bg-white', it.faint && 'opacity-40')} />
+          <span data-mark className={cn('inline-block w-3 h-0.5 rounded bg-white', it.faint && 'opacity-40')} />
           {it.label}
         </span>
       ))}

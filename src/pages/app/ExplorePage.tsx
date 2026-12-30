@@ -514,6 +514,11 @@ export default function ExplorePage() {
     settledHashKey.current = location.key;
     let attempts = 0;
     let timer: number | undefined;
+    const MOVES = ['wheel', 'touchstart', 'pointerdown', 'keydown'] as const;
+    const release = () => {
+      window.clearTimeout(timer);
+      for (const name of MOVES) window.removeEventListener(name, release);
+    };
     const settle = () => {
       const el = document.getElementById('new-members');
       if (!el) {
@@ -523,10 +528,23 @@ export default function ExplorePage() {
       const nav = document.querySelector<HTMLElement>('[data-explore-page] [data-feed-nav-outer]');
       const stuckTop = nav ? parseFloat(getComputedStyle(nav).top) || 0 : 0;
       el.style.scrollMarginTop = `${nav ? stuckTop + nav.offsetHeight + 8 : 0}px`;
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      // It can be the last section: give it the room to reach the top.
+      el.style.minHeight = `calc(100vh - ${el.style.scrollMarginTop})`;
+      el.scrollIntoView({ block: 'start' });
+      // The rows above are still filling in and push it down: hold it in place
+      // until they are done or the person moves the page.
+      const started = Date.now();
+      const hold = () => {
+        if (Date.now() - started > 5000) return release();
+        const off = el.getBoundingClientRect().top - (parseFloat(el.style.scrollMarginTop) || 0);
+        if (Math.abs(off) > 4) el.scrollIntoView({ block: 'start' });
+        timer = window.setTimeout(hold, 120);
+      };
+      for (const name of MOVES) window.addEventListener(name, release, { passive: true, once: true });
+      timer = window.setTimeout(hold, 120);
     };
     settle();
-    return () => window.clearTimeout(timer);
+    return release;
   }, [location.hash, location.key, location.pathname, isSearching]);
 
   const authorSearch = useMemo(

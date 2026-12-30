@@ -39,8 +39,11 @@ describe('what an operation costs', () => {
 
 describe('what is covered', () => {
   // Fee quotes read from each chain on an ordinary afternoon, tripled.
-  it.each([[8453, 0.03], [56, 0.2], [1, 1.4], [4663, 0.09], [5042, 100], [137, 1200]])('ordinary operations on chain %i', (chainId, gwei) => {
+  it.each([[8453, 0.03], [56, 0.2], [4663, 0.09], [5042, 100], [137, 1200]])('ordinary operations on chain %i', (chainId, gwei) => {
     expect(judgeSponsorship(chainId, params(chainId, operation(gwei)))).toMatchObject({ ok: true, wallet: SENDER.toLowerCase() });
+  });
+  it('never pays on Ethereum, however cheap the operation', () => {
+    expect(judgeSponsorship(1, params(1, operation(0.0001)))).toMatchObject({ ok: false });
   });
   it('gives dearer operations fewer turns', () => {
     const band = (gwei: number, chainId = 8453) => {
@@ -49,9 +52,7 @@ describe('what is covered', () => {
     };
     expect(band(0.05)).toBe('small');
     expect(band(0.5)).toBe('medium');
-    expect(band(5, 1)).toBe('large');
     expect(band(5)).toBe('Operation costs more than we cover');
-    expect(band(50, 1)).toBe('Operation costs more than we cover');
     for (let i = 1; i < BANDS.length; i++) {
       expect(BANDS[i].perWallet).toBeLessThan(BANDS[i - 1].perWallet);
       expect(BANDS[i].everyone).toBeLessThan(BANDS[i - 1].everyone);

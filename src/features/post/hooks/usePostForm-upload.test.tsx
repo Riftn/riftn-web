@@ -2,6 +2,7 @@ import type { ChangeEvent } from 'react';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { expect, it, vi } from 'vitest';
 import { supabase } from '@/integrations/supabase/client';
+import * as savedDrafts from '../lib/saved-drafts';
 import { usePostForm } from './usePostForm';
 
 const { account, getPostQuota, error } = vi.hoisted(() => ({
@@ -151,5 +152,26 @@ it('previews embedded MP3 art and lets a custom cover replace both preview and u
     expect(result.current.state.media[0].thumbnailBlob).toBe(custom);
   } finally {
     vi.unstubAllGlobals();
+  }
+});
+
+it.each([null, 'new', 'old'])('waits for a replacement draft before deleting the original (%s)', async id => {
+  getPostQuota.mockImplementationOnce(() => new Promise(() => {}));
+  let finish!: (value: string | null) => void;
+  const pending = new Promise<string | null>(resolve => { finish = resolve; });
+  const insert = vi.spyOn(savedDrafts, 'saveDraftToDb').mockReturnValue(pending);
+  const remove = vi.spyOn(savedDrafts, 'deleteDraftFromDb').mockResolvedValue(undefined);
+  const load = vi.spyOn(savedDrafts, 'loadDraftsFromDb').mockResolvedValue([]);
+  const backup = vi.spyOn(savedDrafts, 'saveDraftsLocal').mockImplementation(() => {});
+  try {
+    const { result } = renderHook(() => usePostForm(() => {}));
+    act(() => result.current.actions.saveDraft(undefined, 'old'));
+    expect(insert).toHaveBeenCalledOnce();
+    expect(remove).not.toHaveBeenCalled();
+    await act(async () => { finish(id); await pending; });
+    if (id === 'new') expect(remove).toHaveBeenCalledWith('old', account.address);
+    else expect(remove).not.toHaveBeenCalled();
+  } finally {
+    for (const mock of [insert, remove, load, backup]) mock.mockRestore();
   }
 });

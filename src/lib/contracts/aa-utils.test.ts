@@ -90,6 +90,18 @@ describe('chain-aware wallet actions', () => {
     await expect(action).rejects.toThrow(SELF_FUNDED_GAS_INSUFFICIENT);
   });
 
+  it('says the wallet is short of ETH when a plain Ethereum send cannot pay its own fee', async () => {
+    const signer = provider(1);
+    signer.request.mockImplementation(async ({ method }) => {
+      if (method === 'eth_chainId') return '0x1';
+      if (method === 'eth_accounts') return [safe];
+      throw new Error("AA21 didn't pay prefund");
+    });
+    mocks.chain.mockResolvedValue(signer);
+    await expect(writeContractAA(recipient, abi, 'transfer', [recipient, 12n], { chainId: 1 }))
+      .rejects.toThrow('Not enough ETH for the network fee on Ethereum');
+  });
+
   it('does not retry with sponsorship after an operation was already submitted', async () => {
     mocks.chain.mockResolvedValue({ ...provider(1), smartAccount: {}, bundlerClient: {
       sendUserOperation: vi.fn().mockResolvedValue('0xoperation'),

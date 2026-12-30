@@ -218,6 +218,7 @@ import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { WideAmbientFill } from '@/components/app/video/WideAmbientFill';
 import { WideVideoPanel } from '@/components/app/video/WideVideoRails';
 import { useResolvedThumbnail } from '@/lib/thumbnail-fallback';
+import { stopSong } from '@/lib/one-song';
 import { firstPictureDecoding } from '@/lib/first-picture';
 import { GatePreview } from './GatePreview';
 import { PpvFreePreview } from './PpvFreePreview';
@@ -1369,6 +1370,7 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
       videoPlaybackManager.claimAudio(instanceId);
       const resumed = videoRef.current;
       const shouldMute = resumed && restoredDock.current === resumed ? resumed.muted : openedVideoMuted();
+      if (!shouldMute) stopSong();
       setIsMuted(shouldMute);
       if (videoRef.current) {
         videoRef.current.muted = shouldMute;
@@ -2729,7 +2731,23 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
       if (el) el.currentTime = seconds;
     },
   };
-  const audioRow = !!video.isAudio && !!video.audioUrl && !postPage && !stage && !isImmersive && !isFullscreen && !audioDeck && !isContentGated && !video.isW2E;
+  const audioRow = !!video.isAudio && !!video.audioUrl && !postPage && !stage && !isImmersive && !isFullscreen && !audioDeck && !isContentGated;
+  const bountyChip = video.isW2E ? (
+    <button
+      type="button"
+      aria-label={t('drawers.bountyTitle')}
+      data-audio-row-chip={audioRow ? '' : undefined}
+      className={audioRow ? undefined : cn("absolute left-2 z-10 flex items-center gap-1 bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] px-2 py-1 rounded-lg border border-white/10 hover:bg-black/60 transition-colors", onBack ? "top-11" : "top-2")}
+      onClick={(e) => { e.stopPropagation(); setShowBountyDrawer(true); }}
+    >
+      <Gift className={audioRow ? 'h-3.5 w-3.5' : 'w-3 h-3 text-white'} />
+      <span className={audioRow ? undefined : 'text-white text-xs font-medium'}>
+        {video.bountyAmount && video.bountyAmount > 0
+          ? <DhbAmount amount={formatCompact(video.bountyAmount)} currency={video.bountyCurrency} />
+          : t('drawers.bountyTitle')}
+      </span>
+    </button>
+  ) : null;
   // Right-click anywhere on the card: every action for the post at the pointer.
   const buildMenuTarget = (): PostMenuTarget => ({
     id: video.id,
@@ -3226,6 +3244,8 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
                       artworkUrl={thumbnail || undefined}
                       deck={audioDeck}
                       row={audioRow}
+                      artistPicture={video.channelAvatar || undefined}
+                      rowBadge={video.isW2E && audioRow ? bountyChip : undefined}
                       displayTitle={audioRow ? railTitle || undefined : undefined}
                       isPlaying={isPlaying}
                       onPlayPause={handlePlayClick}
@@ -3437,21 +3457,7 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
           </button>
         )}
 
-        {video.isW2E && !stage && (
-          <button
-            type="button"
-            aria-label={t('drawers.bountyTitle')}
-            className={cn("absolute left-2 z-10 flex items-center gap-1 bg-black/40 backdrop-blur-[24px] backdrop-saturate-[180%] px-2 py-1 rounded-lg border border-white/10 hover:bg-black/60 transition-colors", onBack ? "top-11" : "top-2")}
-            onClick={(e) => { e.stopPropagation(); setShowBountyDrawer(true); }}
-          >
-            <Gift className="w-3 h-3 text-white" />
-            <span className="text-white text-xs font-medium">
-              {video.bountyAmount && video.bountyAmount > 0
-                ? <DhbAmount amount={formatCompact(video.bountyAmount)} currency={video.bountyCurrency} />
-                : t('drawers.bountyTitle')}
-            </span>
-          </button>
-        )}
+        {video.isW2E && !stage && !audioRow && bountyChip}
 
         {/* Top-left lock badge removed — centered Holdings Required overlay covers this */}
 

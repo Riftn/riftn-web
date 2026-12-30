@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { getMintFee, getPostQuota } from '@/lib/api/dehub';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { getMintStorage } from '@/lib/api/dehub/content';
+import { mintTakesCoins } from '@/lib/chains/own-gas';
 import type { YoutubeImportStatusResponse } from '@/lib/api/dehub/youtube-import';
 import { getDefaultChainId } from '@/lib/chains/default-chain';
 import { isSmartWalletSession } from '@/lib/connection-source';
@@ -50,7 +51,7 @@ export async function isFreeMint(chainId: number, postType: string): Promise<boo
     paysMintStorage(postType) ? getMintStorage(postType) : null,
     getPostQuota().catch(() => null),
   ]);
-  if (!fee || (fee.chargeable && fee.amount > 0)) return false;
+  if (!fee || fee.ownGas || mintTakesCoins(fee)) return false;
   if (paysMintStorage(postType) && (!storage || storage.chargeable)) return false;
   return !(quota && Number(quota.mintsPerDay) > 0 && quota.homeMintsRemaining === 0);
 }

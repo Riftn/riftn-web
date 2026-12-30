@@ -85,8 +85,8 @@ function Works({ works }: { works: EarningsInsights['works'] }) {
                   <Icon className="h-5 w-5 shrink-0" />
                   <span className="w-[76px] truncate text-[13px] font-semibold">{kindLabel(t, r.kind)}</span>
                   <span aria-hidden className="relative h-2.5 min-w-0 flex-1 overflow-hidden rounded-[3px]">
-                    <span className="absolute inset-0 bg-white opacity-5" />
-                    <span className={cn('absolute inset-y-0 start-0 rounded-[3px] bg-white', i > 0 && 'opacity-45')} style={{ width: `${Math.max(1, r.share * 100)}%` }} />
+                    <span data-mark className="absolute inset-0 bg-white opacity-5" />
+                    <span data-mark className={cn('absolute inset-y-0 start-0 rounded-[3px] bg-white', i > 0 && 'opacity-45')} style={{ width: `${Math.max(1, r.share * 100)}%` }} />
                   </span>
                   <span className="w-11 shrink-0 text-end text-[13px] font-bold tabular-nums">{timesText((r.times - 1) * 100)}</span>
                 </li>
@@ -117,7 +117,7 @@ function BestTime({ slots }: { slots: EarningsInsights['slots'] }) {
             <span key={day} className={cn('pe-1', SUB)}>{weekdayName(day, locale, 'short')}</span>,
             ...row.map((n, block) => (
               <span key={`${day}-${block}`} className="relative h-5 rounded-[4px] text-white sm:h-6">
-                <span className="absolute inset-0 rounded-[4px] bg-white" style={{ opacity: 0.05 + 0.9 * (n / max) }} />
+                <span data-mark className="absolute inset-0 rounded-[4px] bg-white" style={{ opacity: 0.05 + 0.9 * (n / max) }} />
                 {slots.best?.day === day && slots.best.hour === block * 3 ? <span className="absolute -inset-[3px] rounded-[7px] border-2 border-current" /> : null}
               </span>
             )),

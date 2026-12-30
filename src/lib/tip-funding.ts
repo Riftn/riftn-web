@@ -67,8 +67,8 @@ const DPAY_DELIVERED_SHARE = 0.995;
 /** DPay's smallest sale is $0.50 (500 DHB at the peg). A smaller gap is rounded
  *  up to it — the spare DHB stays in the wallet — rather than skipping DPay. */
 const DPAY_MIN_TOKENS = 501;
-/** Native kept back where the Safe pays its own gas in the native coin (Arc: USDC). */
-const NATIVE_GAS_RESERVE: Record<number, bigint> = { [ARC_CHAIN_ID]: 10n ** 17n };
+/** Native kept back where the Safe pays its own gas in the native coin (Arc: USDC, Ethereum: ETH). */
+const NATIVE_GAS_RESERVE: Record<number, bigint> = { [ARC_CHAIN_ID]: 10n ** 17n, [ETH_CHAIN_ID]: 5n * 10n ** 14n };
 const FILL_TIMEOUT_MS = 15 * 60_000;
 const DPAY_DELIVERY_TIMEOUT_MS = 5 * 60_000;
 const POLL_MS = 2_000;
