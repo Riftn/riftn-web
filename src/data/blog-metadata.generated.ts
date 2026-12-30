@@ -4573,6 +4573,33 @@ export const newPostsMetadata: BlogPost[] = [
     "seoDescription": "Who owns your posts on social media? We read the Instagram, TikTok, YouTube and X terms in December 2026 and compared the licence each one takes from you."
   },
   {
+    "id": "what-is-the-fediverse",
+    "slug": "what-is-the-fediverse",
+    "title": "What Is the Fediverse? ActivityPub and Federated Social Media Explained",
+    "excerpt": "What the Fediverse is, how ActivityPub connects social media apps, and a practical guide to finding a public Riftn profile from Mastodon.",
+    "content": "",
+    "bannerImage": "/media/what-is-the-fediverse-card.jpg",
+    "bannerImageAlt": "What is the Fediverse? A chrome network of connected nodes on black.",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2026-12-30T12:06:00.000Z",
+    "updatedAt": "2026-12-30T12:06:00.000Z",
+    "tags": [
+      "Fediverse",
+      "ActivityPub",
+      "Mastodon",
+      "Federated Social Media",
+      "Decentralized Social Media",
+      "Riftn"
+    ],
+    "readingTime": 5,
+    "featured": false,
+    "status": "published",
+    "seoTitle": "What Is the Fediverse? ActivityPub Apps Explained | Riftn",
+    "seoDescription": "Learn how the Fediverse connects social media apps, what ActivityPub does, how Mastodon and Riftn interact, and how to join the open social web."
+  },
+  {
     "id": "what-is-a-social-media-protocol",
     "slug": "what-is-a-social-media-protocol",
     "title": "What Is a Social Media Protocol? AT Protocol, ActivityPub, Nostr and Riftn Explained",

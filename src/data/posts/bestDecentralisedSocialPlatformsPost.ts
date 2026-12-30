@@ -134,7 +134,9 @@ No. Bluesky and Mastodon don't use it at all. On Riftn you can sign up, post and
 
 It is as safe as the server and the app you choose. Check who runs it, whether private messages are encrypted, and how to report abuse. Never share a recovery phrase or a private key. We compared [privacy on Bluesky, Mastodon, Farcaster and Riftn](/guides/bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy).
 
-For the whole field, see the [top 50 decentralized social apps](/guides/top-50-decentralized-social-apps-2026). To see how far each design goes, read [the decentralization spectrum](/guides/decentralization-spectrum-social-media). To try ours, [open Riftn](https://riftn.com).`,
+For the whole field, see the [top 50 decentralized social apps](/guides/top-50-decentralized-social-apps-2026). To see how far each design goes, read [the decentralization spectrum](/guides/decentralization-spectrum-social-media). To try ours, [open Riftn](https://riftn.com).
+
+See [what the Fediverse is and how to find a Riftn profile from Mastodon](/guides/what-is-the-fediverse) for a practical guide.`,
   bannerImage: '/media/best-decentralised-social-media-platforms-2026-card.jpg',
   bannerImageAlt: 'Comparison of the best decentralised social media platforms in 2026 including Riftn, Bluesky, Farcaster, Lens and Mastodon',
   author: { name: 'Riftn Team' },

@@ -38,3 +38,17 @@ export async function getFractionHistory(tokenId: number | string): Promise<Frac
   const res = await apiCall<{ result: FractionHistory }>(`/api/fractions/${encodeURIComponent(String(tokenId))}/history`, {});
   return res.result;
 }
+
+export interface CommunityOwnership {
+  /** Average share held by people other than the creator, 0 to 100. */
+  percent: number;
+  fractions: number;
+  owners: number;
+  creators: number;
+}
+
+/** Null while the chain could not be read yet. */
+export async function getCommunityOwnership(): Promise<CommunityOwnership | null> {
+  const res = await apiCall<{ result: CommunityOwnership | null }>('/api/fractions/community-ownership', {});
+  return res.result ?? null;
+}

@@ -30,6 +30,8 @@ import { useTranslation } from 'react-i18next';
 import Plus from "@/components/ui/cut-icons/add";
 import Diamond from "@/components/ui/cut-icons/diamond";
 import PieChart from "@/components/ui/cut-icons/fractions";
+import Wallet from "@/components/ui/cut-icons/wallet";
+import Stats from "@/components/ui/cut-icons/stats";
 import ChevronRight from "@/components/ui/cut-icons/next";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 
@@ -248,12 +250,12 @@ export default function FractionsPage() {
             onChange={onTab}
             followSelection
             tabs={[
-              { id: 'nfts', label: t('nftMarket.shortTitle', { defaultValue: 'NFTs' }), icon: 'nfts' },
-              { id: 'fractions', label: t('fractions.title', { defaultValue: 'Fractions' }), icon: 'fractions' },
+              { id: 'nfts', label: t('nftMarket.shortTitle', { defaultValue: 'NFTs' }), icon: <Diamond className="size-4" /> },
+              { id: 'fractions', label: t('fractions.title', { defaultValue: 'Fractions' }), icon: <PieChart className="size-4" /> },
               // Anything with a clock on it gets a count, so a delivery window
               // cannot quietly run out while the user is on another tab.
-              { id: 'mine', label: t('fractions.tabCollection', { defaultValue: 'My collection' }), icon: 'wallet', count: needsAction > 0 ? needsAction : undefined },
-              { id: 'activity', label: t('fractions.tabActivity'), icon: 'stats' },
+              { id: 'mine', label: t('fractions.tabCollection', { defaultValue: 'My collection' }), icon: <Wallet className="size-4" />, count: needsAction > 0 ? needsAction : undefined },
+              { id: 'activity', label: t('fractions.tabActivity'), icon: <Stats className="size-4" /> },
             ]}
           />
         }

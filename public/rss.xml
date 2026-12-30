@@ -9,7 +9,15 @@
     <copyright>Copyright 2026 Riftn</copyright>
     <managingEditor>dev@riftn.com (Riftn Team)</managingEditor>
     <webMaster>dev@riftn.com (Riftn Team)</webMaster>
-    <lastBuildDate>Fri, 25 Dec 2026 14:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 30 Dec 2026 12:06:00 GMT</lastBuildDate>
+    <item>
+      <title>What Is the Fediverse? ActivityPub and Federated Social Media Explained</title>
+      <description>Learn how the Fediverse connects social media apps, what ActivityPub does, how Mastodon and Riftn interact, and how to join the open social web.</description>
+      <link>https://riftn.com/guides/what-is-the-fediverse</link>
+      <guid>https://riftn.com/guides/what-is-the-fediverse</guid>
+      <pubDate>Wed, 30 Dec 2026 12:06:00 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
     <item>
       <title>Riftn: The First User-Built Social Network, Owned by the Public</title>
       <description>Riftn users have shipped 2,699 features and fixes, half within 4.8 hours. See how it compares with Mastodon, Bluesky and other decentralized social networks.</description>
@@ -160,14 +168,6 @@
       <link>https://riftn.com/guides/why-creator-earnings-can-vanish-after-a-policy-change</link>
       <guid>https://riftn.com/guides/why-creator-earnings-can-vanish-after-a-policy-change</guid>
       <pubDate>Sun, 13 Dec 2026 05:32:54 GMT</pubDate>
-      <dc:creator>Mal Jan</dc:creator>
-    </item>
-    <item>
-      <title>Creator revenue sharing without monthly fees or upfront costs</title>
-      <description>Try a creator business without a monthly plan. Compare tips, replay purchases, subscriptions and advertising in a month with only two buyers.</description>
-      <link>https://riftn.com/guides/creator-revenue-sharing-without-monthly-fees-or-upfront-costs</link>
-      <guid>https://riftn.com/guides/creator-revenue-sharing-without-monthly-fees-or-upfront-costs</guid>
-      <pubDate>Sun, 13 Dec 2026 05:32:53 GMT</pubDate>
       <dc:creator>Mal Jan</dc:creator>
     </item>
   </channel>

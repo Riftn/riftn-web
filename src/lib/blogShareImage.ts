@@ -25,8 +25,8 @@ export function getBlogShareImageUrl(
   height = 630,
   format: "png" | "svg" = "png",
 ): string {
-  if (input.slug === 'riftn-vs-rift-chat' && width === 1200 && height === 630 && format === 'png') {
-    return 'https://riftn.com/_og/blog-card/riftn-vs-rift-chat.jpg?v=2';
+  if (['riftn-vs-rift-chat', 'what-is-the-fediverse'].includes(input.slug) && width === 1200 && height === 630 && format === 'png') {
+    return 'https://riftn.com/_og/blog-card/' + input.slug + '.jpg?v=2';
   }
   const params = new URLSearchParams();
   params.set("slug", input.slug);

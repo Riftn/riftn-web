@@ -95,6 +95,27 @@ describe('blog share cards', () => {
     expect(meta(response.body, 'og:image:alt')).toBe(post.bannerImageAlt);
   });
 
+  it('serves the Fediverse guide from its canonical URL with the same share image in the app and crawler', async () => {
+    const slug = 'what-is-the-fediverse';
+    const post = manifest.find((p) => p.slug === slug)!;
+    expect([post.bannerWidth, post.bannerHeight]).toEqual([1200, 630]);
+    expect(post.bannerImage).toBe('/media/what-is-the-fediverse-card.jpg');
+    expect(existsSync(resolve(ROOT, 'public', post.bannerImage!.slice(1)))).toBe(true);
+    const response = await get('/guides/' + slug);
+    expect(response.status).toBe(200);
+    const jpeg = 'https://riftn.com/_og/blog-card/' + slug + '.jpg?v=2';
+    expect(getBlogShareImageUrl(post)).toBe(jpeg);
+    expect(meta(response.body, 'og:image')).toBe(jpeg);
+    expect(meta(response.body, 'twitter:image')).toBe(jpeg);
+    expect(meta(response.body, 'og:image:alt')).toBe(post.bannerImageAlt);
+    expect(response.body).toContain('WebFinger');
+    expect(response.body).toContain('ActivityPub');
+    for (const path of ['public/sitemap-guides.xml', 'public/sitemap-static.xml']) {
+      const sitemap = readFileSync(resolve(ROOT, path), 'utf8');
+      expect(sitemap.split('<loc>https://riftn.com/guides/what-is-the-fediverse</loc>')).toHaveLength(2);
+    }
+  });
+
   it('publishes five distinct translations with the article body and source links', () => {
     const { version } = JSON.parse(readFileSync(resolve(ROOT, 'src/i18n/public-locales.json'), 'utf8'));
     const titles = new Set<string>();

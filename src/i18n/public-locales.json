@@ -1,5 +1,5 @@
 {
-  "version": "a7613a13470465e0",
+  "version": "d2d1f7dbdff82f6c",
   "routes": {
     "/": [
       "ar",
@@ -2255,6 +2255,13 @@
       "tr"
     ],
     "/guides/what-is-dehub": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/what-is-the-fediverse": [
       "ar",
       "es",
       "fr",
