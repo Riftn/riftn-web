@@ -72,9 +72,9 @@ export function SavedGifsPanel({ onSelect }: { onSelect: (url: string) => void }
             type="button"
             aria-label={editing ? t('savedGifs.remove', { defaultValue: 'Remove saved GIF' }) : t('emojiPicker.tabGif', 'GIF')}
             onClick={() => (editing ? write(gifs.filter((item) => item !== url)) : onSelect(url))}
-            className="relative aspect-video overflow-hidden rounded-lg transition-all [@media(hover:hover)]:hover:ring-2 [@media(hover:hover)]:hover:ring-white"
+            className="relative aspect-[4/3] overflow-hidden rounded-lg transition-all [@media(hover:hover)]:hover:ring-2 [@media(hover:hover)]:hover:ring-white"
           >
-            <img src={outsideImage(url)} alt="" loading="lazy" className="h-full w-full object-cover" />
+            <img src={outsideImage(url)} alt="" loading="lazy" className="h-full w-full object-contain" />
             {editing && (
               <span data-keep-dark className="absolute inset-0 flex items-start justify-end bg-black/40 p-1.5 text-white">
                 <X className="h-5 w-5" />

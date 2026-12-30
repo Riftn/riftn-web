@@ -450,7 +450,7 @@ const LiveChatLine = memo(walledRow(function LiveChatLine({ msg, moment, land, o
             {msg.content && <span className="block break-words">{msg.content}</span>}
             </>
           ) : msg.message_type === 'gif' && (msg.image_url || msg.content) ? (
-            <img src={outsideImage(msg.image_url || msg.content)} alt="GIF" className="max-w-full max-h-20 rounded mt-0.5" />
+            <img src={outsideImage(msg.image_url || msg.content)} alt="GIF" className="max-w-full max-h-44 rounded mt-0.5" />
           ) : (
             <TranslatableChatMsg
               content={msg.content}

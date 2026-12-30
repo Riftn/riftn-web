@@ -22,30 +22,49 @@ const GIPHY_API_KEY = 'GlVGYHkr3WSBnllca54iNt0yFbjz7L65';
 interface GiphyGif {
   id: string;
   images: {
-    fixed_width: { url: string };
+    fixed_width: { url: string; width?: string; height?: string };
     original: { url: string };
   };
   title: string;
 }
 
+interface PickerGif { url: string; ratio: number }
+
+const toPickerGif = ({ images: { fixed_width: { url, width, height } } }: GiphyGif): PickerGif => {
+  const ratio = Number(width) / Number(height);
+  return { url, ratio: Number.isFinite(ratio) && ratio > 0 ? ratio : 16 / 9 };
+};
+
+/** Two columns of whole GIFs: each one goes under the shorter column. */
+function inTwoColumns(gifs: PickerGif[]): [PickerGif[], PickerGif[]] {
+  const columns: [PickerGif[], PickerGif[]] = [[], []];
+  const heights = [0, 0];
+  for (const gif of gifs) {
+    const at = heights[1] < heights[0] ? 1 : 0;
+    columns[at].push(gif);
+    heights[at] += 1 / gif.ratio;
+  }
+  return columns;
+}
+
 /** Null when they could not load, which is not the same as none. */
-async function fetchTrendingGifs(): Promise<string[] | null> {
+async function fetchTrendingGifs(): Promise<PickerGif[] | null> {
   try {
     const res = await fetch(`https://api.giphy.com/v1/gifs/trending?api_key=${GIPHY_API_KEY}&limit=20&rating=pg-13`);
     if (!res.ok) return null;
     const data = await res.json();
-    return (data.data || []).map((g: GiphyGif) => g.images.fixed_width.url);
+    return (data.data || []).map(toPickerGif);
   } catch {
     return null;
   }
 }
 
-async function searchGifs(query: string): Promise<string[] | null> {
+async function searchGifs(query: string): Promise<PickerGif[] | null> {
   try {
     const res = await fetch(`https://api.giphy.com/v1/gifs/search?api_key=${GIPHY_API_KEY}&q=${encodeURIComponent(query)}&limit=20&rating=pg-13`);
     if (!res.ok) return null;
     const data = await res.json();
-    return (data.data || []).map((g: GiphyGif) => g.images.fixed_width.url);
+    return (data.data || []).map(toPickerGif);
   } catch {
     return null;
   }
@@ -92,10 +111,10 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
   // emoji are hidden there — no Stickers tab and no GIF packs, GIPHY only.
   const kids = useKidsModeLock();
   const [gifSearchQuery, setGifSearchQuery] = useSurfaceDraft("components/app/chat/EmojiGifPicker.tsx:gifSearchQuery", '');
-  const [gifs, setGifs] = useState<string[]>([]);
+  const [gifs, setGifs] = useState<PickerGif[]>([]);
   const [loadingGifs, setLoadingGifs] = useState(false);
   const [gifsFailed, setGifsFailed] = useState(false);
-  const showGifs = (results: string[] | null) => {
+  const showGifs = (results: PickerGif[] | null) => {
     setGifs(results ?? []);
     setGifsFailed(results === null);
     setLoadingGifs(false);
@@ -229,7 +248,7 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
             </div>
             
             {/* GIF grid */}
-            <div className="p-2 pt-0 max-h-64 overflow-y-auto">
+            <div className="p-2 pt-0 max-h-[max(8rem,min(16rem,calc(var(--radix-popover-content-available-height)-13rem)))] overflow-y-auto">
               {loadingGifs ? (
                 <div aria-hidden className="grid grid-cols-2 gap-2">
                   {[0, 1, 2, 3, 4, 5].map((i) => <div key={i} className="theme-skeleton aspect-video rounded-lg" />)}
@@ -239,20 +258,25 @@ export function EmojiGifPicker({ onEmojiSelect, onGifSelect, triggerClassName, t
               ) : gifs.length === 0 ? (
                 <AppState icon="search" title={t('emojiPicker.noGifs')} kind="search-empty" size="compact" />
               ) : (
-                <div className="grid grid-cols-2 gap-2">
-                  {gifs.map((gif, index) => (
-                    <button
-                      key={index}
-                      onClick={() => handleGifClick(gif)}
-                      className="aspect-video rounded-lg overflow-hidden hover:ring-2 hover:ring-white transition-all"
-                    >
-                      <img 
-                        src={gif} 
-                        alt={t('emojiPicker.tabGif', 'GIF')}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                      />
-                    </button>
+                <div className="grid grid-cols-2 items-start gap-2">
+                  {inTwoColumns(gifs).map((column, side) => (
+                    <div key={side} className="flex flex-col gap-2">
+                      {column.map(({ url, ratio }) => (
+                        <button
+                          key={url}
+                          onClick={() => handleGifClick(url)}
+                          style={{ aspectRatio: ratio }}
+                          className="w-full rounded-lg overflow-hidden hover:ring-2 hover:ring-white transition-all"
+                        >
+                          <img
+                            src={url}
+                            alt={t('emojiPicker.tabGif', 'GIF')}
+                            className="w-full h-full object-cover"
+                            loading="lazy"
+                          />
+                        </button>
+                      ))}
+                    </div>
                   ))}
                 </div>
               )}

@@ -285,7 +285,7 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                           <span className="text-zinc-400 text-[11px]">{formatTimeAgo(msg.created_at)}</span>
                         </span>
                         {msg.message_type === 'gif' && msg.image_url ? (
-                          <img src={outsideImage(msg.image_url)} alt="GIF" className="max-w-[280px] max-h-32 rounded mt-0.5" loading="lazy" />
+                          <img src={outsideImage(msg.image_url)} alt="GIF" className="max-w-[min(280px,100%)] max-h-48 rounded mt-0.5" loading="lazy" />
                         ) : msg.message_type === 'voice' && msg.image_url ? (
                           <div className="mt-1">
                             <VoiceWaveformPlayer src={msg.image_url} />
