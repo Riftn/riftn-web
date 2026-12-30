@@ -1265,6 +1265,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
       if (cancelled) return;
       if (hasRealPicture(video) && playbackRequestedRef.current && !broadcastPausedRef.current) {
         incidents.interrupt({ transport: 'webrtc', reason: reason === 'frozen picture' ? reason : 'connection lost' });
+        if (!bigEventRef.current) frozenToLightRef.current();
       }
       stopWatch?.();
       // Whatever this attempt still has on the way is no longer wanted.

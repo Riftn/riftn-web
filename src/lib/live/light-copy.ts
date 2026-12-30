@@ -27,7 +27,7 @@ const ASK_EVERY_MS = 20_000;
 const READY_WAIT_MS = 30_000;
 const READY_POLL_MS = 2_000;
 /** Two stalls this close together mean the connection cannot carry the stream. */
-export const STALL_WINDOW_MS = 30_000;
+export const STALL_WINDOW_MS = 3 * 60_000;
 export const STALLS_TO_SWITCH = 2;
 
 export type LightChoice = 'auto' | 'light' | 'source';

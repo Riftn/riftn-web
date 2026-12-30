@@ -7,8 +7,8 @@
  * multi-image posts were saved without one, a post can be deleted, and text
  * and audio posts never had a picture. So: show the snapshot; if it is
  * missing or fails to load, ask the post itself once; and if the post has no
- * picture either, draw a text card from its title and opening lines. A tile
- * never shows an empty grey box.
+ * picture either, draw a card with its opening lines, or its kind when it has
+ * no words. The title is written beside every tile, so the card leaves it out.
  */
 
 import { memo, useState } from 'react';
@@ -17,6 +17,8 @@ import { cdnImage } from '@/lib/media-url';
 import { DEHUB_CDN_BASE } from '@/lib/api/dehub';
 import { fractionImageFor } from '@/lib/fraction-thumb';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
+import { fractionCardWords } from '@/lib/fraction-words';
+import File from '@/components/ui/cut-icons/file';
 import Music from '@/components/ui/cut-icons/music';
 
 interface FractionThumbProps {
@@ -49,7 +51,6 @@ function useFractionPostPreview(tokenId: string, postType: string | null | undef
           postType: (post as { postType?: string })?.postType || null,
         };
       } catch {
-        // Deleted or hidden post: the text card still has the listing title.
         return { imageUrl: firstFeedImage(tokenId, postType), title: null, text: null, postType: null };
       }
     },
@@ -67,7 +68,7 @@ export const FractionThumb = memo(function FractionThumb({
   const [failed, setFailed] = useState<string | null>(null);
   const snapshot = imageUrl ? cdnImage(imageUrl, { width }) : '';
   const needsPost = !snapshot || failed === snapshot;
-  const { data: post } = useFractionPostPreview(tokenId, postType, needsPost);
+  const { data: post, isLoading } = useFractionPostPreview(tokenId, postType, needsPost);
 
   const fallback = post?.imageUrl ? cdnImage(post.imageUrl, { width }) : '';
   const src = !needsPost ? snapshot : fallback && failed !== fallback ? fallback : '';
@@ -84,23 +85,25 @@ export const FractionThumb = memo(function FractionThumb({
     );
   }
 
-  const heading = (title || '').trim() || post?.title || '';
-  const body = post?.text || '';
+  const words = fractionCardWords(title, post);
   const kind = postType || post?.postType || '';
   const isAudio = /audio/.test(kind);
+  const small = width <= 160;
 
   // A small tile (activity rows) can't fit the card's top gap and two lines:
   // the words fell below its edge and the tile read as an empty picture.
-  if (width <= 160) {
+  // A post without words shows its kind.
+  if (small || !words) {
+    const Kind = isAudio ? Music : File;
     return (
       <div
         data-fraction-text-card
         className={`w-full h-full flex items-center justify-center overflow-hidden p-1.5 text-center bg-gradient-to-br from-white/[0.12] to-white/[0.04] ${className}`}
       >
-        {isAudio ? (
-          <Music className="w-5 h-5 text-white/60" />
-        ) : (
-          <p className="font-serif text-[11px] leading-tight font-semibold text-white/85 line-clamp-3 break-words">{heading || body || '#' + tokenId}</p>
+        {words && !isAudio ? (
+          <p className="font-serif text-[11px] leading-tight font-semibold text-white line-clamp-3 break-words">{words}</p>
+        ) : isLoading && !isAudio ? null : (
+          <Kind className={`${small ? 'w-5 h-5' : 'w-8 h-8'} text-white/60`} />
         )}
       </div>
     );
@@ -111,20 +114,10 @@ export const FractionThumb = memo(function FractionThumb({
       data-fraction-text-card
       className="w-full h-full relative overflow-hidden flex flex-col gap-1.5 px-3.5 pt-10 pb-3 bg-gradient-to-br from-white/[0.09] to-white/[0.02]"
     >
-      {isAudio && <Music className="w-6 h-6 text-white/30 mb-1" />}
-      {heading && (
-        <p className="relative font-serif text-[15px] leading-snug font-semibold text-white/90 line-clamp-2">
-          {heading}
-        </p>
-      )}
-      {body && (
-        <p className="relative font-serif text-[11px] leading-relaxed text-white/55 whitespace-pre-line line-clamp-4">
-          {body}
-        </p>
-      )}
-      {!heading && !body && (
-        <p className="relative font-serif text-sm text-white/40">#{tokenId}</p>
-      )}
+      {isAudio && <Music className="w-6 h-6 text-white/60 mb-1" />}
+      <p className="relative font-serif text-[13px] leading-snug text-white whitespace-pre-line break-words line-clamp-5">
+        {words}
+      </p>
     </div>
   );
 });
