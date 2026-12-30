@@ -3,7 +3,7 @@ import { probeGpu } from '@/lib/game-gpu';
 import { HOME, smallArt, soon } from '../arcade-view';
 import { floorSpeed, floorTravel } from '../pad-ways';
 import { backdrop } from './backdrop';
-import { streetFrame } from './frame';
+import { streetFrame, waitForStreetPrograms } from './frame';
 import { PLANTER, planters } from './green';
 import { glow, ground, hallDoors, homeward, memory, sign, spill, title, type Plate, type Tint } from './paint';
 import { plinth, townHall } from './hall';
@@ -974,9 +974,12 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     // The poster textures already exist. Warm the shaders while their pictures load.
     const pictures = soon(Promise.all(order.slice(0, 4).map((index) => buildings[index].art())), 1500);
     place_(began);
+    // Start compilation here. A material can disappear between the renderer's
+    // asynchronous checks if the page closes or a new street takes its place.
+    renderer.compile(scene, camera);
     const [art] = await Promise.all([
       pictures.then(() => performance.now()),
-      soon(renderer.compileAsync(scene, camera), 4000),
+      waitForStreetPrograms(renderer.info.programs, () => closed || failed),
     ]);
     if (closed || failed) return;
     reflect();
