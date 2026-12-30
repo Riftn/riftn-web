@@ -5,6 +5,7 @@
  * @module components/app/explore/NewMemberRows
  */
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router-dom';
 import ExploreFollowRows from '@/components/app/explore/ExploreFollowRows';
 import { toAccount } from '@/components/app/NewMembersCarousel';
 import { joinedAgoLabel, type NewMember } from '@/hooks/use-new-members';
@@ -30,6 +31,7 @@ export default function NewMemberRows({
   loadingMore?: boolean;
 }) {
   const { t } = useTranslation();
+  const navigate = useNavigate();
   const items = members.map((member) => {
     const requested = isRequested(member);
     return {
@@ -49,6 +51,7 @@ export default function NewMemberRows({
       onFollow={onFollow}
       onLoadMore={onLoadMore}
       loadingMore={loadingMore}
+      footer={{ label: t('meetPeople.title', { defaultValue: 'Meet people' }), onClick: () => navigate('/app/meet') }}
       data-new-members
     />
   );
