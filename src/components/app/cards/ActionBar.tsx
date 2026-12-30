@@ -278,7 +278,7 @@ interface ActionBarProps {
    */
   compact?: boolean;
   /**
-   * Enables "Share link" even without a public post ID, where
+   * Enables "Share to" even without a public post ID, where
    * the browser has one. The live viewer sets it: its Share button is the only
    * way out of a broadcast to another app.
    */
@@ -1195,27 +1195,13 @@ export function ActionBar({
           <span className="font-medium">{_copy('postShot.post', 'Screenshot post')}</span>
         </button>
       )}
-      {publicTokenId != null && (
-        <button
-          onClick={(e) => {
-            e.stopPropagation();
-            setSheetOpen(false);
-            trackShare('whatsapp', { kind: 'post' });
-            window.open(`https://wa.me/?text=${encodeURIComponent(getShareUrl())}`, '_blank', 'noopener,noreferrer');
-          }}
-          className="flex items-center gap-3 w-full p-4 text-zinc-200 hover:text-white hover:bg-white/10 rounded-xl transition-all duration-200"
-        >
-          <MessageSquare className="w-5 h-5" />
-          <span className="font-medium">{_copy('copy.6a40edf1fc87', 'WhatsApp')}</span>
-        </button>
-      )}
       {canNativeShare && (
         <button
           onClick={(e) => { e.stopPropagation(); handleNativeShare(); }}
           className="flex items-center gap-3 w-full p-4 text-zinc-200 hover:text-white hover:bg-white/10 rounded-xl transition-all duration-200"
         >
           <Share2 className="w-5 h-5" />
-          <span className="font-medium">{_copy('communities.shareLink', 'Share link')}</span>
+          <span className="font-medium">{_copy('postStage.shareTo', 'Share to')}</span>
         </button>
       )}
       {isPublicPost && postId && /^\d+$/.test(postId) && (

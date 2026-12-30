@@ -323,7 +323,8 @@ describe('the Arcade street before the app is there', () => {
     expect(pictures.map((one) => one.getAttribute('src'))).toEqual(['/arcade/street-wide.webp']);
     expect(Number(pictures[0].style.opacity)).toBe(.075);
     expect(night()!.querySelectorAll('[data-hall], [data-cabinet], [data-bulb]')).toHaveLength(0);
-    expect(night()!.querySelectorAll('canvas')).toHaveLength(2);
+    // The moon and stars share one canvas. No separate moving cloud layer.
+    expect(night()!.querySelectorAll('canvas')).toHaveLength(1);
   });
 
   it('tells the phone app when there is something to see, and leaves the name to it', () => {
@@ -333,7 +334,7 @@ describe('the Arcade street before the app is there', () => {
     expect(night()?.textContent).toBe('');
     expect(postMessage).not.toHaveBeenCalled();
     // The moon is ready before the still has come over the network.
-    expect(night()!.querySelector('canvas')).not.toBeNull();
+    expect(night()!.querySelectorAll('canvas')).toHaveLength(1);
     vi.advanceTimersByTime(32);
     expect(postMessage).toHaveBeenCalledWith('arcade:lights');
   });

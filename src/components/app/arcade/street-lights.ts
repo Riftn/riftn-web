@@ -72,22 +72,16 @@ export function lightStreet(box: HTMLElement, app = false): void {
   if (box.childElementCount) return;
   const still = streetStill(), win = window as LitWindow;
   const portrait = window.matchMedia('(max-aspect-ratio: 17/20)').matches;
-  const start = win.__streetLights ??= performance.now();
+  win.__streetLights ??= performance.now();
   box.style.background = NIGHT;
   const { view, stage, machines, polygon } = layout(box, portrait);
-  const { night, clouds } = moonlight(portrait);
-  for (const image of [night, clouds]) {
-    const canvas = document.createElement('canvas');
-    canvas.width = image.width;
-    canvas.height = image.height;
-    canvas.style.cssText = fill + `height:${horizon * 100}%`;
-    canvas.getContext('2d')?.drawImage(image, 0, 0);
-    view.insertBefore(canvas, stage);
-    if (!quiet() && image === clouds) {
-      canvas.animate?.([{ transform: 'translateX(0)' }, { transform: 'translateX(3.6%)' }],
-        { delay: start - performance.now(), duration: 11635, direction: 'alternate', iterations: Infinity, easing: 'ease-out' });
-    }
-  }
+  const { night } = moonlight(portrait);
+  const canvas = document.createElement('canvas');
+  canvas.width = night.width;
+  canvas.height = night.height;
+  canvas.style.cssText = fill + `height:${horizon * 100}%`;
+  canvas.getContext('2d')?.drawImage(night, 0, 0);
+  view.insertBefore(canvas, stage);
   if (app) requestAnimationFrame(() => { if (box.isConnected) win.ReactNativeWebView?.postMessage('arcade:lights'); });
   if (!still) return;
   // The games change order. Only the clock tower and the wet centre of the

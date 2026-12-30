@@ -29,7 +29,7 @@ class FakeSocket {
     this.handlers.get(event)?.delete(cb);
     return this;
   }
-  emit() { return this; }
+  emit(..._args: unknown[]) { return this; }
   onAny() { return this; }
   disconnect() { this.connected = false; return this; }
   connect() {
@@ -140,4 +140,21 @@ it('does not emit a queued reply after a wallet switch', async () => {
     if (previous === null) localStorage.removeItem('dehub_wallet');
     else localStorage.setItem('dehub_wallet', previous);
   }
+});
+
+describe('a send whose confirmation is lost', () => {
+  const payload = { dmId: 'd1', content: 'hi', type: 'msg' as const };
+  const run = async (clientId?: string) => {
+    socket.connected = true;
+    const emit = vi.spyOn(socket, 'emit');
+    const { emitSendMessage } = await import('@/lib/api/dehub/dm-socket');
+    const pending = emitSendMessage({ ...payload, clientId }).catch(error => error);
+    await vi.advanceTimersByTimeAsync(80_000);
+    await pending;
+    const sends = emit.mock.calls.filter(([event]) => (event as string) === 'sendMessage').length;
+    emit.mockRestore();
+    return sends;
+  };
+  it('goes out again when it carries its own id', async () => { expect(await run('temp-1')).toBe(3); });
+  it('goes out once when it has none, so nothing is ever sent twice', async () => { expect(await run()).toBe(1); });
 });

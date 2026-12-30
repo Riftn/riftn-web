@@ -1,4 +1,4 @@
-import { Check, CheckCheck, RotateCw, X } from 'lucide-react';
+import { Check, CheckCheck, CircleAlert, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import '@/styles/send-status.css';
 
@@ -25,15 +25,13 @@ export function SendStatus({
   const { t } = useTranslation();
   if (state === 'failed') {
     return (
-      <span className={`inline-flex items-center gap-1.5 text-[11px] text-red-400 ${className}`} role="alert">
-        <span>{t('messages.notSent', { defaultValue: 'Not sent' })}</span>
+      <span className={`dh-send-failed ${className}`} role="alert">
+        <span className="inline-flex items-center gap-1 text-red-400">
+          <CircleAlert aria-hidden className="h-3.5 w-3.5 shrink-0" />
+          {t('messages.notSent', { defaultValue: 'Not sent' })}
+        </span>
         {onRetry && (
-          <button
-            type="button"
-            onClick={onRetry}
-            className="inline-flex items-center gap-0.5 font-medium text-red-300 hover:text-white underline-offset-2 hover:underline"
-          >
-            <RotateCw className="w-3 h-3" />
+          <button type="button" onClick={onRetry} className="font-semibold text-white">
             {t('messages.retrySend', { defaultValue: 'Retry' })}
           </button>
         )}
@@ -42,9 +40,9 @@ export function SendStatus({
             type="button"
             onClick={onDiscard}
             aria-label={t('messages.discardSend', { defaultValue: 'Remove' })}
-            className="inline-flex items-center text-zinc-500 hover:text-white"
+            className="text-zinc-400"
           >
-            <X className="w-3 h-3" />
+            <X aria-hidden className="h-4 w-4" />
           </button>
         )}
       </span>

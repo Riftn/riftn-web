@@ -14,7 +14,7 @@ import { io, Socket } from 'socket.io-client';
 import { DEHUB_API_BASE, getAuthToken } from './core';
 import type { DmMessage, DmConversation, DmMsgType } from './dm';
 import type { DmDestruct } from '@/lib/dm-destruct';
-import { confirmDmSend } from '@/lib/dm-send-confirmation';
+import { confirmDmSend, DmConnectionError, isUnconfirmedSend } from '@/lib/dm-send-confirmation';
 import type { TipBadgeAccount } from '@/lib/tip-badges';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 
@@ -45,6 +45,8 @@ export interface SendMessagePayload {
   original?: string;
   /** The language `content` was translated into. */
   translatedTo?: string;
+  /** This line's own id. With it a lost confirmation is resent safely: the server never stores it twice. */
+  clientId?: string;
 }
 
 export interface EditedMessage {
@@ -346,7 +348,7 @@ export function waitForDmSocket(timeoutMs = 8000): Promise<void> {
     const onConnect = () => { cleanup(); resolve(); };
     const timer = setTimeout(() => {
       cleanup();
-      reject(new Error(_translateCopy("copy.d2de8a1bb283", { defaultValue: "Not connected to chat. Check your connection and try again." })));
+      reject(new DmConnectionError(_translateCopy("copy.d2de8a1bb283", { defaultValue: "Not connected to chat. Check your connection and try again." })));
     }, timeoutMs);
 
     socket.on('connect', onConnect);
@@ -359,9 +361,11 @@ export function waitForDmSocket(timeoutMs = 8000): Promise<void> {
 // Server errors have no request id. Keep sends serial so each error belongs to
 // the one message awaiting confirmation, including sends from different docks.
 let sendQueue: Promise<unknown> = Promise.resolve();
+/** Extra tries when the server never confirmed a line (weak signal, dropped socket). */
+const UNCONFIRMED_RESENDS = 2;
 
 export function emitSendMessage(payload: SendMessagePayload, expectedWallet?: string): Promise<DmMessage> {
-  const send = sendQueue.then(async () => {
+  const attempt = async () => {
     await waitForDmSocket();
     const socket = getDmSocket();
     // The queued reply may have waited through an account switch or reconnect.
@@ -378,6 +382,16 @@ export function emitSendMessage(payload: SendMessagePayload, expectedWallet?: st
       },
       emit: () => { socket.emit('sendMessage', payload); },
     }, payload);
+  };
+  const send = sendQueue.then(async () => {
+    for (let resends = 0; ; resends++) {
+      try {
+        return await attempt();
+      } catch (error) {
+        if (!payload.clientId || !isUnconfirmedSend(error) || resends >= UNCONFIRMED_RESENDS) throw error;
+        await new Promise(resolve => setTimeout(resolve, 1500 * (resends + 1)));
+      }
+    }
   });
   sendQueue = send.catch(() => {});
   return send;

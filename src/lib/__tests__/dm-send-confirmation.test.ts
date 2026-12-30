@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { confirmDmSend, type DmSendPayload, type DmSendTransport } from '../dm-send-confirmation';
+import { confirmDmSend, isConnectionSendError, type DmSendPayload, type DmSendTransport } from '../dm-send-confirmation';
 
 class ChatTransport implements DmSendTransport {
   senderAddress = '0xAlice';
@@ -113,5 +113,36 @@ describe('persisted DM confirmation', () => {
     const saved = { ...echo, msgType: 'gif', mediaUrls: [{ url: gif }] };
     transport.receive('sendMessage', saved);
     await expect(pending).resolves.toEqual(saved);
+  });
+
+  it('confirms by its own id, and leaves an echo carrying another id alone', async () => {
+    const transport = new ChatTransport();
+    let saved = false;
+    const pending = confirmDmSend(transport, { ...payload, clientId: 'temp-1' }).then(() => { saved = true; });
+    transport.receive('sendMessage', { ...echo, clientId: 'temp-2' });
+    await vi.advanceTimersByTimeAsync(1);
+    expect(saved).toBe(false);
+    transport.receive('sendMessage', { ...echo, content: 'trimmed by the server', clientId: 'temp-1' });
+    await pending;
+  });
+
+  it('does not fail the send over an error from another action or another line', async () => {
+    const transport = new ChatTransport();
+    const pending = confirmDmSend(transport, { ...payload, clientId: 'temp-1' });
+    transport.receive('error', { event: 'readMessage', msg: 'nope' });
+    transport.receive('error', { event: 'sendMessage', clientId: 'temp-2', msg: 'nope' });
+    transport.receive('sendMessage', { ...echo, clientId: 'temp-1' });
+    await expect(pending).resolves.toMatchObject({ _id: 'saved-1' });
+  });
+
+  it('tells a lost connection apart from a refusal', async () => {
+    const lost = new ChatTransport();
+    const dropped = confirmDmSend(lost, payload).catch(error => error);
+    lost.receive('disconnect', undefined);
+    expect(isConnectionSendError(await dropped)).toBe(true);
+    const refusing = new ChatTransport();
+    const refused = confirmDmSend(refusing, payload).catch(error => error);
+    refusing.receive('error', { event: 'sendMessage', msg: 'Blocked' });
+    expect(isConnectionSendError(await refused)).toBe(false);
   });
 });

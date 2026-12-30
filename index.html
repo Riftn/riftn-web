@@ -994,7 +994,10 @@
          The script before #root picks it. */
       .bprof { display: none; padding: 1px 8px 8px; }
       /* Only System starts at the very top on a phone (ProfilePage). */
-      @media (max-width: 639px) { html:not([data-theme="system"]) .bprof { padding-top: 9px; } }
+      @media (max-width: 639px) {
+        html:not([data-theme="system"]) .bprof { padding-top: 9px; }
+        html[data-theme="system"]:not([data-colourful]) .bprof i.bprof-cover { border-top-left-radius: 0; border-top-right-radius: 0; }
+      }
       .bprof i { display: block; background: var(--bprof, rgba(255,255,255,.08)); border-radius: 6px; }
       .bprof-card { margin: 0 -7px; overflow: hidden; background: var(--bskel-card, rgba(255,255,255,.03)); border-radius: 16px; }
       .bprof-cover { aspect-ratio: 3 / 1; }

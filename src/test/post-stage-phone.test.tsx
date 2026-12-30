@@ -12,6 +12,7 @@ const getPostQuotes = vi.fn();
 const getPostReposters = vi.fn();
 
 vi.mock('@/lib/api/dehub', () => ({
+  reportPostEvent: vi.fn(),
   voteOnPost: (...args: unknown[]) => voteOnPost(...args),
   reactToPost: (...args: unknown[]) => reactToPost(...args),
   getPostQuotes: (...args: unknown[]) => getPostQuotes(...args),
@@ -129,7 +130,9 @@ describe('the phone post page bar', () => {
     expect(quotes).toHaveTextContent('12');
     expect(reposts).toHaveTextContent('View reposts');
     expect(reposts).toHaveTextContent('34');
-    for (const target of ['copy', 'x', 'telegram', 'whatsapp', 'more']) {
+    expect(screen.queryByText('WhatsApp')).toBeNull();
+    expect(screen.queryByText('Share to')).toBeNull();
+    for (const target of ['copy', 'x', 'telegram']) {
       expect(document.querySelector(`[data-stage-share-target="${target}"]`)).not.toBeNull();
     }
     fireEvent.click(quotes);
@@ -163,19 +166,20 @@ describe('feed and desktop bars', () => {
     expect(useStoriesStore.getState().creator?.postTokenId).toBe(1234);
   });
 
-  it('can send a public link to WhatsApp without native share', async () => {
-    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+  it('keeps Copy link without a system share sheet', async () => {
     await openShare();
-    expect(screen.queryByText('Share link')).toBeNull();
-    fireEvent.click(screen.getByText('WhatsApp'));
-    expect(open).toHaveBeenCalledWith(expect.stringMatching(/^https:\/\/wa\.me\//), '_blank', 'noopener,noreferrer');
-    expect(new URL(String(open.mock.calls[0][0])).searchParams.get('text')).toContain('/app/post/1234');
+    expect(screen.queryByText('Share to')).toBeNull();
+    expect(screen.queryByText('WhatsApp')).toBeNull();
   });
 
-  it('offers native sharing when available', async () => {
+  it.each(['feed', 'post'])('opens one system picker from the %s menu', async (menu) => {
     const share = enableNativeShare();
-    await openShare();
-    fireEvent.click(screen.getByText('Share link'));
+    await openShare(menu === 'post' ? { stage: stageValue() } : {});
+    expect(screen.queryByText('WhatsApp')).toBeNull();
+    expect(screen.queryByText('Share link')).toBeNull();
+    expect(document.querySelector('[data-stage-share-target="more"]')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Share to' }));
+    expect(share).toHaveBeenCalledOnce();
     expect(share).toHaveBeenCalledWith(expect.objectContaining({ url: expect.stringContaining('/app/post/1234') }));
   });
 
@@ -185,7 +189,7 @@ describe('feed and desktop bars', () => {
       await openShare(props);
       expect(screen.queryByText('Share to Moment')).toBeNull();
       expect(screen.queryByText('WhatsApp')).toBeNull();
-      expect(screen.queryByText('Share link')).toBeNull();
+      expect(screen.queryByText('Share to')).toBeNull();
     },
   );
 

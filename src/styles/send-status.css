@@ -41,3 +41,30 @@
     50% { opacity: 0.25; }
   }
 }
+
+/* A line that didn't go out: what happened, then the two things to do about it. */
+.dh-send-failed {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.dh-send-failed button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+/* 44px to tap, without pushing the lines around it apart. */
+.dh-send-failed button::before {
+  content: "";
+  position: absolute;
+  inset: -12px -7px;
+}
+.dh-send-failed button:last-child::before {
+  right: -14px;
+}
+.dh-send-failed button:active {
+  opacity: 0.6;
+}
