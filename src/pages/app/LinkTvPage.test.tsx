@@ -61,10 +61,27 @@ it('keeps the device after an interrupted refusal and waits for a new decision',
   state.request.mockResolvedValueOnce({ deviceName: 'Xbox' }).mockRejectedValueOnce({ httpStatus: 429 });
   const page = render(<LinkTvPage />);
   fireEvent.click(await page.findByText('linkTv.refuse'));
-  await page.findByText('linkTv.network');
+  await page.findByText('linkTv.checkTv');
   expect(page.getByText('Xbox')).toBeTruthy();
   expect(page.queryByText('linkTv.failed')).toBeNull();
   expect(state.request).toHaveBeenCalledTimes(2);
+});
+
+it.each([400, 404, 410, 422])('clears a rejected %s decision and accepts a fresh code', async (httpStatus) => {
+  state.code = 'abcd1234';
+  state.request.mockResolvedValueOnce({ deviceName: 'Xbox' }).mockRejectedValueOnce({ httpStatus })
+    .mockResolvedValueOnce({ deviceName: 'Next TV' });
+  const page = render(<LinkTvPage />);
+  fireEvent.click(await page.findByText('linkTv.approve'));
+  await page.findByText('linkTv.notFound');
+  expect(page.queryByText('Xbox')).toBeNull();
+  expect(page.queryByText('linkTv.refuse')).toBeNull();
+  const input = page.getByRole('textbox') as HTMLInputElement;
+  expect(input.value).toBe('');
+  expect(state.request).toHaveBeenCalledTimes(2);
+  fireEvent.change(input, { target: { value: 'wxyz5678' } });
+  await page.findByText('Next TV');
+  expect(state.request).toHaveBeenCalledTimes(3);
 });
 
 it.each([401, 403, 408, 429, 502])('keeps the code after a %s and lets the viewer retry', async (httpStatus) => {

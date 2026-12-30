@@ -68,7 +68,7 @@ function PairTv({ linked }: { linked: string }) {
   const [checking, setChecking] = useState(false);
   const [decision, setDecision] = useState<boolean | null>(null);
   const busy = decision !== null;
-  const [problem, setProblem] = useState<'not-found' | 'network' | 'failed' | null>(null);
+  const [problem, setProblem] = useState<'not-found' | 'network' | 'unknown' | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [retryKey, setRetryKey] = useState(0);
   const answering = useRef(false);
@@ -113,7 +113,14 @@ function PairTv({ linked }: { linked: string }) {
         setPhase(approve ? 'approved' : 'refused');
       } catch (error) {
         const status = (error as { httpStatus?: number } | null)?.httpStatus;
-        setProblem(status && [400, 404, 410, 422].includes(status) ? 'failed' : 'network');
+        if (status && [400, 404, 410, 422].includes(status)) {
+          setTarget(null);
+          setCode('');
+          setPhase('entry');
+          setProblem('not-found');
+        } else {
+          setProblem('unknown');
+        }
       } finally {
         answering.current = false;
         setDecision(null);
@@ -131,7 +138,7 @@ function PairTv({ linked }: { linked: string }) {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen [&_[data-swipe-back]]:!min-w-11 [&_[data-swipe-back]]:!min-h-11 [&_[data-kit-button]]:!min-h-11 [&_[data-kit-button]]:!min-w-11 [&_[data-im-button]]:!min-h-11 [&_[data-im-button]]:!min-w-11">
       <SEOHead
         title={t('linkTv.seoTitle', { defaultValue: 'Sign in to Riftn on your TV | Riftn' })}
         description={t('linkTv.seoDescription', {
@@ -191,13 +198,8 @@ function PairTv({ linked }: { linked: string }) {
                   'Only approve a code that is on a TV in front of you. If someone sent you this code, refuse it: approving gives them your account on their screen.',
               })}
             </StatusNote>
-            {problem === 'network' && (
-              <p role="alert" className="mt-3 text-sm">{t('linkTv.network')}</p>
-            )}
-            {problem === 'failed' && (
-              <p className="mt-3 text-[13px] text-red-400">
-                {t('linkTv.failed', { defaultValue: 'That did not go through. The code may have expired; get a new one on the TV.' })}
-              </p>
+            {problem === 'unknown' && (
+              <p role="alert" className="mt-3 text-sm">{t('linkTv.checkTv')}</p>
             )}
             <div className="mt-5 flex flex-col gap-2 sm:flex-row">
               <KitButton onClick={() => void decide(true)} disabled={busy} className="sm:flex-1">

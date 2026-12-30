@@ -1,4 +1,7 @@
 {
+  "savedFolders": {
+    "emptyFolder": "یہ فولڈر خالی ہے"
+  },
   "chatBubble": {
     "title": "ببل کا رنگ",
     "allTitle": "تمام چیٹس کے لیے ببل کا رنگ",
@@ -678,7 +681,7 @@
     "featured": "واپس ہو گئے ہیں فیچرڈ",
     "useNamed": "{{name}} استعمال کریں",
     "preview": "پلے {{name}} پریویو",
-    "previewUnavailable": "ہم نے اپنے ہی گھر میں ایک نئی کہانی کی کہانی سنائی ہے۔",
+    "previewUnavailable": "پریویو دستیاب نہیں ہے",
     "search": "مکمل نتائج، کاراکٹر اور رقص",
     "all": "سب",
     "effects": "مصنوعات",
