@@ -109,6 +109,8 @@ export interface PostFormState {
   postFile: import('@/lib/api/dehub/post-files').PostFileDraft | null;
   /** Create Post > Quiz (riftn-backend src/quiz). */
   quiz: import('@/lib/api/dehub').QuizDraft | null;
+  /** The song's own words (riftn-backend src/post-lyrics). */
+  lyrics: string;
   /** People tagged on the photos. */
   photoTags: import('@/lib/api/dehub').PhotoTag[];
   /** The content warning being written; null when the post has none. */
@@ -163,6 +165,7 @@ export interface PostFormActions {
   setPoll: import('@/hooks/use-draft-state').DraftSetter<PollData | null>;
   setPostFile: import('@/hooks/use-draft-state').DraftSetter<import('@/lib/api/dehub/post-files').PostFileDraft | null>;
   setQuiz: (quiz: import('@/lib/api/dehub').QuizDraft | null) => void;
+  setLyrics: (lyrics: string) => void;
   setPhotoTags: (tags: import('@/lib/api/dehub').PhotoTag[]) => void;
   setContentWarning: (value: string | null) => void;
   setComicBorder: (border: ComicBorder | null) => void;
@@ -224,6 +227,8 @@ export interface PostFormComputed {
   hasVideo: boolean;
   hasImage: boolean;
   hasAudio: boolean;
+  /** Music or a music video: its words can be added. */
+  takesLyrics: boolean;
   isShort: boolean;
   destinations: string[];
   canPost: boolean;

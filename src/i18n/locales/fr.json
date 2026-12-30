@@ -12907,6 +12907,7 @@
     "unlike": "Je n'aime plus"
   },
   "audioPost": {
+    "lyricsNotAdded": "Votre publication est en ligne, mais les paroles n'ont pas été enregistrées. Ajoutez-les depuis Modifier la publication.",
     "back15": "Reculer de 15 secondes",
     "forward15": "Avancer de 15 secondes",
     "popOut": "Détacher",

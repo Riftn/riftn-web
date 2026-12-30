@@ -36,6 +36,7 @@ import { CoverCard, LiveWork, StageWork } from './LiveWork';
 import { PollWork, QuizWork } from './QuestionWork';
 import { Section, useTypeLabels } from './PageParts';
 import { SlotHost } from './slots';
+import { LyricsField } from '@/components/app/audio/LyricsField';
 import { CREATE_TYPES, OWN_MAKER, QUOTE_TYPES, WORDS_LABEL, type CreateType } from './types';
 import './create-page.css';
 
@@ -215,6 +216,7 @@ function Work({ type, onType, quoting, form, drafts, onOpenDrafts, onLoadDraft, 
   const { pickFiles, addFile, authorName } = useComposerActions();
   const { user, walletAddress } = useAuth();
   const quoted = quoting && <SlotHost name="quoted" className="cp-quoted" />;
+  const lyrics = form.computed.takesLyrics && <div className="cp-field"><LyricsField value={state.lyrics} onChange={actions.setLyrics} /></div>;
   const extras = <><SlotHost name="links" /><SlotHost name="notes" /></>;
   const cover = state.media.find((m) => m.type === 'image');
 
@@ -252,13 +254,13 @@ function Work({ type, onType, quoting, form, drafts, onOpenDrafts, onLoadDraft, 
       );
     case 'video':
     case 'short':
-      return <>{state.media.length ? <SlotHost name="media" className="cp-stack" /> : <DropZone type={type} />}{quoted}{extras}</>;
+      return <>{state.media.length ? <SlotHost name="media" className="cp-stack" /> : <DropZone type={type} />}{lyrics}{quoted}{extras}</>;
     case 'song':
       return (
         <>
           {state.media.length ? <SlotHost name="media" className="cp-stack" /> : <DropZone type={type} />}
           <div className="cp-write" data-size="m"><SlotHost name="words" /><SlotHost name="tools" /></div>
-          {quoted}{extras}
+          {lyrics}{quoted}{extras}
         </>
       );
     default: {

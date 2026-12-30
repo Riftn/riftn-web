@@ -124,6 +124,8 @@ import { useLiveReaction } from '@/hooks/use-live-reaction';
 import { ShopBoardLazy } from '../live/ShopBoardLazy';
 import { PollCard } from './PollCard';
 import { LazyQuizCard } from '@/components/app/quiz/LazyQuizCard';
+import { getAudioPostPlaybackState, seekAudioPost } from '@/lib/audio-post-playback';
+import { handoffAudioFor } from '@/lib/audio-handoff';
 import { PostMetadata } from './PostMetadata';
 import { PPVDrawerContent } from './LazyPPVDrawerContent';
 import { TranslatableText, SharedTranslationProvider, useTranslation, splitTranslatedTitleAndBody } from '../TranslatableText';
@@ -179,6 +181,7 @@ import { useAutoplayPausePrompt } from '@/hooks/use-autoplay-pause-prompt';
 import { useConnectionQuality } from '@/hooks/use-connection-quality';
 /** Lazy: nine canvas painters and a decoder, ~50 KB, for a minority post type
  *  — none of it belongs in the bytes parsed before first paint. */
+const OwnLyrics = lazy(() => import('../audio/OwnLyrics').then((m) => ({ default: m.OwnLyrics })));
 const AudioVisualizer = lazy(() =>
   import('../audio/ProtectedAudioVisualizer').then((m) => ({ default: m.ProtectedAudioVisualizer }))
 );
@@ -186,7 +189,6 @@ import { cacheVideoForNavigation } from '@/lib/post-cache';
 import { warmPostPage } from '@/lib/preload-post-page';
 import { repostPost } from '@/lib/api/dehub';
 import { useSyncedAudio } from '@/hooks/use-synced-audio';
-import { handoffAudioFor } from '@/lib/audio-handoff';
 import { isHoldGated, isSubscriberGated, cheapestSubscriberQuote } from '@/lib/content-gate';
 import { SubscribeFromPrice } from './SubscribeFromPrice';
 import { isVideoAccessExpiring, useResumeAcrossRefresh, useVideoAccess, videoNeedsAccess } from '@/lib/api/dehub/video-access';
@@ -2714,6 +2716,19 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
   // Same fix, same reason, as [data-post-overlay-backdrop] in index.css.
   // A song in the feed is one row on the post itself; the opened post has the
   // big cover and the record player.
+  const songPlayer = {
+    time: () => {
+      const shared = video.isAudio ? getAudioPostPlaybackState() : null;
+      if (shared?.tokenId === video.id) return shared.currentTime;
+      return (video.isAudio ? handoffAudioFor(video.id) : videoRef.current)?.currentTime ?? null;
+    },
+    seek: (seconds: number) => {
+      const shared = video.isAudio ? getAudioPostPlaybackState() : null;
+      if (shared?.tokenId === video.id) { if (shared.duration > 0) seekAudioPost(seconds / shared.duration); return; }
+      const el = video.isAudio ? handoffAudioFor(video.id) : videoRef.current;
+      if (el) el.currentTime = seconds;
+    },
+  };
   const audioRow = !!video.isAudio && !!video.audioUrl && !postPage && !stage && !isImmersive && !isFullscreen && !audioDeck && !isContentGated && !video.isW2E;
   // Right-click anywhere on the card: every action for the post at the pointer.
   const buildMenuTarget = (): PostMenuTarget => ({
@@ -3957,6 +3972,9 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
           <QuotedPostEmbed quotedPost={video.quotedPost} quoteTokenId={video.id} className="mt-2" />
         )}
         {video.isQuotePost && video.quoteRevoked && <RemovedQuoteNotice className="mt-2" />}
+        {postPage && !stage && video.hasLyrics && !isContentGated && (
+          <Suspense fallback={null}><OwnLyrics tokenId={video.id} kind={video.isAudio ? 'audio' : 'video'} player={songPlayer} /></Suspense>
+        )}
         <div data-video-metadata className="mb-3">
           <PostMetadata 
             className="!mt-3"

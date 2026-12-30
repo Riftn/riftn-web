@@ -12907,6 +12907,7 @@
     "unlike": "Ya no me gusta"
   },
   "audioPost": {
+    "lyricsNotAdded": "Tu publicación está lista, pero la letra no se guardó. Añádela desde Editar publicación.",
     "back15": "Retroceder 15 segundos",
     "forward15": "Avanzar 15 segundos",
     "popOut": "Ventana flotante",

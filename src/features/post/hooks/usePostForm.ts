@@ -29,6 +29,7 @@ import { createLogger } from '@/lib/logger';
 
 const mintLogger = createLogger('PostForm.handlePost');
 import { useCreatorPlansLite } from '@/hooks/use-creator-plans';
+import { savePostLyrics } from '@/lib/api/dehub/post-lyrics';
 import { createQuiz, isQuizDraftValid, type QuizDraft } from '@/lib/api/dehub/quiz';
 import { setPhotoTags as savePhotoTags, type PhotoTag } from '@/lib/api/dehub/photo-tags';
 import { mintPost, createPoll, getMintFee, getPostQuota, quotePostCharge, keepPostOffChain, AuthenticationError, PaymentRequiredError, UploadHttpError, type MintFeeQuoteResponse, type MintResponse, type PostQuotaStatus, type ShopLink } from '@/lib/api/dehub';
@@ -294,6 +295,8 @@ export function usePostForm(
   const [postFile, setPostFile] = useDraftState<PostFileDraft | null>(draftScope + ":postFile", d?.postFile ?? null);
   /** Create Post > Quiz: questions attached to the post once it is out. */
   const [quiz, setQuiz] = useState<QuizDraft | null>(null);
+  /** The song's own words, for music and music videos. */
+  const [lyrics, setLyrics] = useDraftState(draftScope + ":lyrics", '');
   /** People tagged on the photos, by photo index; saved once the post is out. */
   const [photoTags, setPhotoTags] = useState<PhotoTag[]>([]);
   // The content warning being written: null is "none", '' is "toggled on, still empty".
@@ -649,6 +652,7 @@ export function usePostForm(
   const isShort = hasVideo && media.some(m => m.type === 'video' && m.duration && m.duration < 90);
   const hasMusicVideo = media.some(m => m.type === 'video' && m.isMusicVideo);
   const isLive = liveMode !== null;
+  const takesLyrics = !isLive && (hasAudio || hasMusicVideo || (hasVideo && selectedCategory?.toLowerCase() === 'music'));
   const canConfigurePpvPreview = hasVideo && !isLive && !isQuoting && visibility === 'public'
     && !user?.isPrivate && !isMature && !isTokenGated && !isSubscribersOnly && !isWatch2Earn
     && !contentWarning?.trim() && !media.some(item => item.type === 'video' && item.destructSeconds);
@@ -1377,6 +1381,7 @@ export function usePostForm(
     setPoll.complete(poll, null);
     setPostFile.complete(postFile, null);
     setQuiz(null);
+    setLyrics.complete(lyrics, '');
     setPhotoTags([]);
     setContentWarning(null);
     setHideAssetCards(false);
@@ -2508,6 +2513,12 @@ export function usePostForm(
             toast.error(_copy('quiz.attachFailed', { defaultValue: 'Your post is up, but the quiz could not be added' }));
           });
         }
+        if (takesLyrics && lyrics.trim() && createdTokenId) {
+          await savePostLyrics(createdTokenId, lyrics).catch((lyricsErr) => {
+            console.warn('[Mint] Lyrics failed:', lyricsErr);
+            toast.error(_copy('audioPost.lyricsNotAdded', { defaultValue: 'Your post is up, but the lyrics were not saved. Add them from Edit post.' }));
+          });
+        }
         const imageCount = media.filter((m) => m.type === 'image').length;
         const tags = photoTags.filter((tag) => tag.i < imageCount);
         if (tags.length && createdTokenId) {
@@ -3181,7 +3192,7 @@ export function usePostForm(
     isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal,
     isTokenGated, tokenContract, tokenSymbol, tokenAmount, liveMode, scheduledDate, dripGap,
     hasVideo, hasImage, hasAudio, isPosting, resetForm, onClose, navigate, addOptimisticPost, user,
-    showTitle, titleText, connectionSource, poll, postFile, pollIsValid, quiz, quizIsValid, photoTags, chainId,
+    showTitle, titleText, connectionSource, poll, postFile, pollIsValid, quiz, quizIsValid, lyrics, takesLyrics, photoTags, chainId,
     refreshSession, openLoginModal, requestWalletUnlock,
     effectiveShouldMint, appBounty, queryClient, t, mintFee, mintStorage, isMature, isForKids,
     selectedCategory, shopLinks, shopListingIds, myPlanIds,
@@ -3226,6 +3237,7 @@ export function usePostForm(
       poll,
       postFile,
       quiz,
+      lyrics,
       photoTags,
       contentWarning,
       hideAssetCards,
@@ -3282,6 +3294,7 @@ export function usePostForm(
       setLiveMode,
       setPoll,
       setQuiz,
+      setLyrics,
       setPostFile,
       setPhotoTags,
       setContentWarning,
@@ -3363,6 +3376,7 @@ export function usePostForm(
       hasVideo,
       hasImage,
       hasAudio,
+      takesLyrics,
       isShort,
       destinations,
       canPost,

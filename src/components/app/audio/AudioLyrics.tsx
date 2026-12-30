@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useTranscript } from '@/hooks/use-transcript';
 import { lyricAt, lyricLines } from '@/lib/lyrics-lines';
+import { usePostLyrics } from '@/hooks/use-post-lyrics';
 
 /**
  * Lyrics over an audio post's animation, timed to the track.
@@ -25,7 +26,13 @@ export function AudioLyrics({ tokenId, currentTime }: { tokenId: string; current
     start.mutate();
   }, [status, inFlight, canRetry, start]);
 
-  const lines = useMemo(() => lyricLines(transcript?.segments), [transcript?.segments]);
+  // Words the creator wrote win over the ones heard, once they are lined up with the song.
+  const own = usePostLyrics(tokenId, 'audio');
+  const lines = useMemo(() => {
+    const written = own.filter((line): line is { text: string; start: number } => line.start !== null && !!line.text);
+    if (!written.length) return lyricLines(transcript?.segments);
+    return lyricLines(written.map((line, i) => ({ text: line.text, start: line.start, end: Math.min(written[i + 1]?.start ?? line.start + 6, line.start + 12) })));
+  }, [own, transcript?.segments]);
   const { current, next } = lyricAt(lines, currentTime);
 
   const waiting = status === 'absent' || inFlight || (status === 'failed' && canRetry);

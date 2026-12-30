@@ -12,8 +12,11 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 
 import { useState, useEffect, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { loadPostData } from '@/lib/post-warm';
+import { savePostLyrics } from '@/lib/api/dehub/post-lyrics';
+import { postLyricsKey, usePostLyricsText } from '@/hooks/use-post-lyrics';
+import { LyricsField } from '@/components/app/audio/LyricsField';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { PostTextContextMenu, postStyleShortcut } from '@/features/post/components/PostTextContextMenu';
 import { postTextRuns, togglePostTextStyle, type PostTextStyle } from '@/lib/post-text-format';
@@ -250,6 +253,24 @@ export function EditPostModal({
   // Null until the attached rows land, so an opening modal cannot momentarily
   // read as "the creator deselected everything" and detach a live rail.
   const pickedListingIds = shopListingIds ?? attachedIds;
+  // The song's own words: music and music videos only.
+  const queryClient = useQueryClient();
+  const { data: openPost } = useQuery({
+    queryKey: ['nft-info', String(tokenId)],
+    queryFn: () => loadPostData(String(tokenId)),
+    staleTime: 5 * 60 * 1000,
+    enabled: open,
+  });
+  const isSong = canReplaceVideo ? categories.some(isMusic) : ['audio', 'feed-audio'].includes(String(openPost?.postType));
+  const { data: savedLyrics } = usePostLyricsText(String(tokenId), open && isSong);
+  const [lyrics, setLyrics] = useState<string | null>(null);
+  const lyricsChanged = isSong && lyrics !== null && savedLyrics !== undefined && lyrics.trim() !== savedLyrics;
+  const saveLyrics = async () => {
+    if (!lyricsChanged) return;
+    const { text } = await savePostLyrics(Number(tokenId), lyrics ?? '');
+    queryClient.setQueryData(postLyricsKey(String(tokenId)), text);
+    void queryClient.invalidateQueries({ queryKey: ['nft-info', String(tokenId)] });
+  };
   const [isSubmitting, setIsSubmitting] = useState(false);
   const videoInputRef = useRef<HTMLInputElement>(null);
   const [isReplacing, setIsReplacing] = useState(false);
@@ -287,6 +308,7 @@ export function EditPostModal({
       setIsForKids(currentForKids === true);
       setCategoryInput.initialize('');
       setCommonGround(null);
+      setLyrics(null);
     }
   }, [open, tokenId, currentTitle, currentDescription, currentArticleBody, currentCategories, currentCommentsDisabled, currentContentRating, currentForKids, setCategoryInput, setArticleBody, setCategories, setDescription, setName]);
 
@@ -347,6 +369,7 @@ export function EditPostModal({
       setIsSubmitting(true);
       try {
         if (commonGroundChanged) await setCommonGroundMutation.mutateAsync(commonGround === true);
+        await saveLyrics();
         toast.success(confirmation);
         onOpenChange(false);
       } catch (error: any) {
@@ -382,6 +405,7 @@ export function EditPostModal({
       for (const id of toDetach) await detach.mutateAsync(id);
       for (const id of toAttach) await attach.mutateAsync({ listingId: id });
       if (commonGroundChanged) await setCommonGroundMutation.mutateAsync(commonGround === true);
+      await saveLyrics();
 
       const result = await editPost(tokenId, params as any);
       if (result.result) {
@@ -573,6 +597,12 @@ export function EditPostModal({
 
     </>
   );
+  const lyricsPiece = isSong && savedLyrics !== undefined && (
+    <div data-ep-field className="space-y-2">
+      <Label htmlFor="edit-lyrics" className="text-sm font-medium text-zinc-300">{t('audioPost.lyrics')}</Label>
+      <LyricsField id="edit-lyrics" value={lyrics ?? savedLyrics} onChange={setLyrics} className="rounded-xl border border-white/10 bg-white/5 px-3 py-2" />
+    </div>
+  );
   const categoriesPiece = (
     <>
       {/* Categories */}
@@ -761,6 +791,7 @@ export function EditPostModal({
       {replyPiece}
       {textPiece}
       {categoriesPiece}
+      {lyricsPiece}
       {kidsPiece}
       {commentsPiece}
       {commonGroundPiece}
@@ -814,7 +845,7 @@ export function EditPostModal({
     label: id === 'all-rights-reserved' ? t('postLicense.allRightsReserved', 'All rights reserved') : CC_LICENSE_NAMES[id],
   })), setLicense);
   const phoneTabs = [
-    { id: 'post', label: t('sidebar.post', { defaultValue: 'Post' }), content: <>{mediaPiece}{titlePiece}{textPiece}{categoriesPiece}</> },
+    { id: 'post', label: t('sidebar.post', { defaultValue: 'Post' }), content: <>{mediaPiece}{titlePiece}{textPiece}{categoriesPiece}{lyricsPiece}</> },
     { id: 'audience', label: t('postStats.audience', { defaultValue: 'Audience' }), content: <>{visibilityChoices}{replyChoices}{quoteChoices}{licenseChoices}{reactionsPiece}{commentsPiece}{kidsPiece}{maturePiece}</> },
     { id: 'settings', label: t('settings.title', { defaultValue: 'Settings' }), content: <>{cwPiece}{commonGroundPiece}{shopPiece}{replacePiece}{mintPiece}</> },
   ];
