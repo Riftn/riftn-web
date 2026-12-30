@@ -15,9 +15,10 @@ const listed = (JSON.parse(read('public/tv-play/games.json')) as { games: TvGame
 const games = listed.filter((g) => g.url.startsWith('/'));
 /**
  * Not on the TV yet: two are hosted on sites of their own, and Home for
- * Christmas stopped a test TV responding while it loaded.
+ * Christmas stopped a test TV responding while it loaded, and Jungle Trail
+ * stayed black there for eight minutes and then did the same.
  */
-const NOT_YET = new Set(['smashed', 'barca', 'home-for-christmas']);
+const NOT_YET = new Set(['smashed', 'barca', 'home-for-christmas', 'jungle-trail']);
 const player = read('public/tv-play/play.js');
 const headers = read('public/_headers');
 

@@ -21,18 +21,13 @@
       "pad": { "sticks": ["move"], "buttons": [[0, "Drop", "drop"], [1, "Rotate", "rotate"]] }
     },
     {
-      "slug": "jungle-trail", "title": "Jungle Trail", "line": "Walk a rainforest that grows as you arrive.",
-      "art": "/arcade/jungle-trail.w640.webp", "url": "/jungle-game/index.html#tier=low", "source": "jungle-game", "heavy": true, "chrome": 89, "ram": 2,
-      "pad": { "look": true, "sticks": ["walk", "look"], "buttons": [[0, "Jump", "jump"], [1, "Jog", "jog"]] }
-    },
-    {
       "slug": "gods-eye", "title": "God's Eye", "line": "Spin a living 3D Earth.",
-      "art": "/arcade/gods-eye.w640.webp", "url": "/gods-eye-game/index.html?v=yPIb7IAb", "source": "gods-eye-view", "heavy": true, "siteOnly": true, "chrome": 94, "ram": 2,
+      "art": "/arcade/gods-eye.w640.webp", "url": "/gods-eye-game/index.html?v=yPIb7IAb", "source": "gods-eye-view", "heavy": true, "siteOnly": true, "chrome": 94, "ram": 4,
       "pad": { "look": true, "stick": "Pointer", "lookName": "Turn", "sticks": ["point", "turn"], "buttons": [[0, "Click", "click"], [7, "Zoom in", "in"], [6, "Zoom out", "out"]] }
     },
     {
       "slug": "trenchstar", "title": "Chartopia", "line": "Stand in a trading floor built out of live markets.",
-      "art": "/arcade/trenchstar.w640.webp", "url": "/trenchstar-game/index.html?v=20261213-atelier", "source": "trenchstar", "heavy": true, "firstParty": true, "siteOnly": true, "chrome": 94, "ram": 2,
+      "art": "/arcade/trenchstar.w640.webp", "url": "/trenchstar-game/index.html?v=20261213-atelier", "source": "trenchstar", "heavy": true, "firstParty": true, "siteOnly": true, "chrome": 94, "ram": 4,
       "pad": { "look": true, "stick": "Pointer", "sticks": ["point", "look"], "buttons": [[0, "Click", "click"], [7, "Closer", "closer"], [6, "Back up", "back"], [1, "Close", "close"]] }
     },
     {
