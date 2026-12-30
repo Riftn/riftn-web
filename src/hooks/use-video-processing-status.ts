@@ -24,10 +24,13 @@ export function useVideoProcessingProgress(tokenId: number | string, initial?: n
 const isPending = (status: VideoProcessingStatus | undefined) => status === 'pending' || status === 'on';
 
 export function markVideoProcessing(client: QueryClient, tokenId: number | string) {
-  client.setQueryData(processingKey(tokenId), 'pending');
+  setVideoProcessingStatus(client, tokenId, 'pending');
 }
 
 export function setVideoProcessingStatus(client: QueryClient, tokenId: number | string, status: VideoProcessingStatus) {
+  // A poll started before a socket event or retry cannot settle this attempt.
+  void client.cancelQueries({ queryKey: processingKey(tokenId), exact: true });
+  if (status === 'pending') client.setQueryData(progressKey(tokenId), 0);
   client.setQueryData(processingKey(tokenId), status);
 }
 
@@ -62,12 +65,13 @@ export function useVideoProcessingStatus(
   const active = enabled && visible && foreground && canFollow && isPending(cached ?? initialStatus);
   const query = useQuery<VideoProcessingStatus>({
     queryKey: key,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const post = await getNFTInfo(String(tokenId));
       const status = post.transcodingStatus;
+      if (!status || !['pending', 'on', 'done', 'failed'].includes(status)) throw new Error('Missing video processing status');
+      if (signal.aborted) throw new Error('Cancelled poll');
       const progress = Number((post as { progress?: unknown }).progress);
       if (Number.isFinite(progress) && progress > 0) client.setQueryData(progressKey(tokenId), progress);
-      if (!status || !['pending', 'on', 'done', 'failed'].includes(status)) throw new Error('Missing video processing status');
       return status;
     },
     enabled: active,
@@ -88,11 +92,13 @@ export function useVideoProcessingStatus(
     void import('@/lib/api/dehub/job-socket').then(({ subscribeJobChannel }) => {
       if (cancelled) return;
       unsubscribe = subscribeJobChannel(String(tokenId), (event) => {
+        const latest = client.getQueryData<VideoProcessingStatus>(processingKey(tokenId));
+        if (latest && !isPending(latest)) return;
         if (typeof event.progress === 'number' && event.stage === 'transcoding' && event.progress > 0) {
           client.setQueryData(progressKey(tokenId), event.progress);
         }
-        if (event.stage === 'done') client.setQueryData(processingKey(tokenId), 'done');
-        else if (event.stage === 'failed') client.setQueryData(processingKey(tokenId), 'failed');
+        if (event.stage === 'done') setVideoProcessingStatus(client, tokenId, 'done');
+        else if (event.stage === 'failed') setVideoProcessingStatus(client, tokenId, 'failed');
       });
     });
     return () => {

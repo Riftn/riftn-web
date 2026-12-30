@@ -263,11 +263,18 @@ export function useUnreadNotificationCount() {
 export function useMarkNotificationAsRead() {
   const { walletAddress } = useAuth();
   const queryClient = useQueryClient();
+  const currentWallet = useRef(walletAddress);
+  currentWallet.current = walletAddress;
 
   return useMutation({
     mutationFn: (notificationId: string) => markNotificationAsRead(notificationId),
     onMutate: async (notificationId) => {
-      await queryClient.cancelQueries({ queryKey: notificationKeys.all });
+      const countKey = notificationKeys.unreadCount(walletAddress);
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: notificationKeys.lists(walletAddress) }),
+        queryClient.cancelQueries({ queryKey: countKey }),
+      ]);
+      if (currentWallet.current !== walletAddress) throw new Error('Account changed');
 
       const previousLists = queryClient.getQueriesData<{ pages: { items: DeHubNotification[] }[] }>(
         { queryKey: notificationKeys.lists(walletAddress) },
@@ -282,7 +289,7 @@ export function useMarkNotificationAsRead() {
       }
 
       // Optimistically flag the row as read in every cached list (all category filters)
-      queryClient.setQueriesData<{ pages: { items: DeHubNotification[] }[] }>(
+      const patched = queryClient.setQueriesData<{ pages: { items: DeHubNotification[] }[] }>(
         { queryKey: notificationKeys.lists(walletAddress) },
         (old) => old ? {
           ...old,
@@ -294,8 +301,9 @@ export function useMarkNotificationAsRead() {
       );
 
       // Optimistically decrement the unread count for that notification's category
+      let optimisticCount: UnreadNotificationCount | undefined;
       if (target && !target.read && previousCount) {
-        queryClient.setQueryData<UnreadNotificationCount>(notificationKeys.unreadCount(walletAddress), {
+        optimisticCount = queryClient.setQueryData<UnreadNotificationCount>(countKey, {
           total: Math.max(0, previousCount.total - 1),
           byCategory: {
             ...previousCount.byCategory,
@@ -304,22 +312,43 @@ export function useMarkNotificationAsRead() {
         });
       }
 
-      return { previousLists, previousCount, walletAddress };
+      // Query may structurally share rows. Track the objects it actually
+      // stored, so a failed read cannot replace a later refresh or another row.
+      const changed = new Set<DeHubNotification>();
+      for (const [key, data] of patched) {
+        const before = previousLists.find(([oldKey]) => oldKey === key)?.[1];
+        data?.pages.forEach((page, i) => page?.items?.forEach((row, j) => {
+          if (row?.id === notificationId && !before?.pages[i]?.items[j]?.read) changed.add(row);
+        }));
+      }
+      return { changed, previousCount, optimisticCount, walletAddress };
     },
     onError: (_err, _notificationId, context) => {
-      // Rollback on error
-      context?.previousLists?.forEach(([key, data]) => queryClient.setQueryData(key, data));
-      if (context?.previousCount !== undefined) {
-        queryClient.setQueryData(notificationKeys.unreadCount(context.walletAddress), context.previousCount);
+      if (!context) return;
+      queryClient.setQueriesData<InfiniteData<ListPage>>(
+        { queryKey: notificationKeys.lists(context.walletAddress) },
+        old => old && ({
+          ...old,
+          pages: old.pages.map(page => page && ({
+            ...page,
+            items: page.items.map(row => context.changed.has(row) ? { ...row, read: false } : row),
+          })),
+        }),
+      );
+      const key = notificationKeys.unreadCount(context.walletAddress);
+      if (context.optimisticCount && queryClient.getQueryData(key) === context.optimisticCount) {
+        queryClient.setQueryData(key, context.previousCount);
       }
     },
-    onSettled: () => {
-      // Lists are already patched optimistically — mark them stale without
-      // refetching. The unread count is refetched: the optimistic decrement only
-      // covers the one row, and a server-aggregated row stands for several
-      // notifications, so without this the nav badge kept its old number.
-      queryClient.invalidateQueries({ queryKey: notificationKeys.all, refetchType: 'none' });
-      queryClient.invalidateQueries({ queryKey: notificationKeys.unreadCount(walletAddress) });
+    onSettled: (_data, error, _id, context) => {
+      if (!context) return;
+      // Reconcile ambiguous failures with the server. A successful read
+      // only needs a count refresh because grouped rows can represent many events.
+      queryClient.invalidateQueries({
+        queryKey: notificationKeys.lists(context.walletAddress),
+        refetchType: error ? 'active' : 'none',
+      });
+      queryClient.invalidateQueries({ queryKey: notificationKeys.unreadCount(context.walletAddress) });
     },
   });
 }

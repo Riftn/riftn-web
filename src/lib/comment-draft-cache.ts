@@ -52,6 +52,10 @@ type DraftStore = Record<string, CommentDraft>;
  * just the copy this page load reads.
  */
 let mirror: DraftStore | null = null;
+let previousRaw: string | null | undefined;
+let readable = false;
+// Keep failed saves and deletions until a later write succeeds.
+const pending = new Set<string>();
 
 function isDraft(value: unknown): value is CommentDraft {
   return (
@@ -81,18 +85,22 @@ function migrateLegacy(): DraftStore {
       if (existing && !existing.parentId) return;
       migrated[tokenId] = { text, parentId: parentId || undefined, updatedAt: now };
     });
+    // Never discard the only durable copy on a read-only visit or quota failure.
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
     localStorage.removeItem(LEGACY_STORAGE_KEY);
   } catch {
-    /* unreadable legacy store — nothing to carry over */
+    // The old key remains available if migration was interrupted.
   }
   return migrated;
 }
 
 function getStore(): DraftStore {
-  if (mirror) return mirror;
   let store: DraftStore = {};
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(STORAGE_KEY) ?? null;
+    readable = true;
+    if (mirror && raw === previousRaw) return mirror;
+    previousRaw = raw;
     if (raw) {
       const parsed = JSON.parse(raw) as unknown;
       if (parsed && typeof parsed === 'object') {
@@ -104,17 +112,26 @@ function getStore(): DraftStore {
       store = migrateLegacy();
     }
   } catch {
-    /* private mode, quota, corrupt JSON — an empty store is a valid answer */
+    readable = false;
+    return mirror ?? (mirror = {});
   }
   const cutoff = Date.now() - MAX_AGE_MS;
   Object.entries(store).forEach(([key, draft]) => {
     if ((draft.updatedAt ?? 0) < cutoff) delete store[key];
   });
+  if (mirror) {
+    for (const key of pending) {
+      if (mirror[key]) store[key] = mirror[key];
+      else delete store[key];
+    }
+  }
   mirror = store;
   return store;
 }
 
-function persist(store: DraftStore): void {
+function persist(store: DraftStore, changed: string): void {
+  pending.add(changed);
+  if (!readable) return;
   const keys = Object.keys(store);
   if (keys.length > MAX_DRAFTS) {
     keys
@@ -123,7 +140,10 @@ function persist(store: DraftStore): void {
       .forEach(key => delete store[key]);
   }
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    const raw = JSON.stringify(store);
+    localStorage.setItem(STORAGE_KEY, raw);
+    previousRaw = raw;
+    pending.clear();
   } catch {
     /* storage full or blocked — the mirror still carries this page load */
   }
@@ -148,7 +168,7 @@ export function saveDraft(tokenId: string, draft: Omit<CommentDraft, 'updatedAt'
   } else {
     delete store[tokenId];
   }
-  persist(store);
+  persist(store, tokenId);
 }
 
 /** The unsent comment for this post, if there is one. */
@@ -161,12 +181,15 @@ export function loadDraft(tokenId: string): CommentDraft | null {
 export function clearDraft(tokenId: string): void {
   if (!tokenId) return;
   const store = getStore();
-  if (!store[tokenId]) return;
+  if (!store[tokenId] && readable) return;
   delete store[tokenId];
-  persist(store);
+  persist(store, tokenId);
 }
 
 /** Tests only: forget the in-memory mirror so a fresh read hits storage. */
 export function __resetDraftCacheForTests(): void {
   mirror = null;
+  previousRaw = undefined;
+  readable = false;
+  pending.clear();
 }
