@@ -11,6 +11,7 @@ import { Switch } from '@/components/ui/switch';
 import { SETTINGS_FIELD_CLASS, SETTINGS_LABEL_CLASS } from '@/components/app/settings/SettingsRow';
 import { setting, type OverlayKind } from '@/lib/live-overlay/registry';
 import type { OverlayWidget } from '@/lib/live-overlay/types';
+import { NumberInput } from './NumberInput';
 
 interface Props {
   widget: OverlayWidget;
@@ -49,10 +50,6 @@ export function WidgetSettings({ widget, onChange }: Props) {
   const { t } = useTranslation();
   const s = widget.settings || {};
   const set = (key: string, value: unknown) => onChange({ ...s, [key]: value });
-  const num = (key: string, raw: string, min: number, max: number) => {
-    const n = Number(raw);
-    if (Number.isFinite(n)) set(key, Math.min(max, Math.max(min, n)));
-  };
 
   const accentField = (
     <Field label={t('liveStudio.fields.accent')}>
@@ -85,13 +82,12 @@ export function WidgetSettings({ widget, onChange }: Props) {
           </Field>
           <Field label={t('liveStudio.fields.minAmount')}>
             {(id) => (
-              <Input
+              <NumberInput
                 id={id}
-                type="number"
-                inputMode="numeric"
                 min={0}
+                max={1_000_000_000}
                 value={setting(s, 'minAmount', 0)}
-                onChange={(e) => num('minAmount', e.target.value, 0, 1_000_000_000)}
+                onValue={(v) => set('minAmount', v)}
                 className={SETTINGS_FIELD_CLASS}
               />
             )}
@@ -114,14 +110,12 @@ export function WidgetSettings({ widget, onChange }: Props) {
       body = (
         <Field label={t('liveStudio.fields.duration')}>
           {(id) => (
-            <Input
+            <NumberInput
               id={id}
-              type="number"
-              inputMode="numeric"
               min={2}
               max={20}
               value={Math.round(setting(s, 'durationMs', 5000) / 1000)}
-              onChange={(e) => num('durationMs', String(Number(e.target.value) * 1000), 2000, 20000)}
+              onValue={(v) => set('durationMs', v * 1000)}
               className={SETTINGS_FIELD_CLASS}
             />
           )}
@@ -142,13 +136,12 @@ export function WidgetSettings({ widget, onChange }: Props) {
           </Field>
           <Field label={t('liveStudio.fields.target')}>
             {(id) => (
-              <Input
+              <NumberInput
                 id={id}
-                type="number"
-                inputMode="numeric"
                 min={1}
+                max={1_000_000_000_000}
                 value={setting(s, 'target', 1_000_000)}
-                onChange={(e) => num('target', e.target.value, 1, 1_000_000_000_000)}
+                onValue={(v) => set('target', v)}
                 className={SETTINGS_FIELD_CLASS}
               />
             )}
@@ -168,14 +161,12 @@ export function WidgetSettings({ widget, onChange }: Props) {
         <>
           <Field label={t('liveStudio.fields.count')}>
             {(id) => (
-              <Input
+              <NumberInput
                 id={id}
-                type="number"
-                inputMode="numeric"
                 min={1}
                 max={10}
                 value={setting(s, 'count', 3)}
-                onChange={(e) => num('count', e.target.value, 1, 10)}
+                onValue={(v) => set('count', v)}
                 className={SETTINGS_FIELD_CLASS}
               />
             )}
@@ -235,28 +226,24 @@ export function WidgetSettings({ widget, onChange }: Props) {
           </Field>
           <Field label={t('liveStudio.fields.thickness')}>
             {(id) => (
-              <Input
+              <NumberInput
                 id={id}
-                type="number"
-                inputMode="numeric"
                 min={1}
                 max={80}
                 value={setting(s, 'thickness', 6)}
-                onChange={(e) => num('thickness', e.target.value, 1, 80)}
+                onValue={(v) => set('thickness', v)}
                 className={SETTINGS_FIELD_CLASS}
               />
             )}
           </Field>
           <Field label={t('liveStudio.fields.radius')}>
             {(id) => (
-              <Input
+              <NumberInput
                 id={id}
-                type="number"
-                inputMode="numeric"
                 min={0}
                 max={300}
                 value={setting(s, 'radius', 0)}
-                onChange={(e) => num('radius', e.target.value, 0, 300)}
+                onValue={(v) => set('radius', v)}
                 className={SETTINGS_FIELD_CLASS}
               />
             )}
@@ -280,13 +267,12 @@ export function WidgetSettings({ widget, onChange }: Props) {
         <>
           <Field label={t('liveStudio.fields.target')}>
             {(id) => (
-              <Input
+              <NumberInput
                 id={id}
-                type="number"
-                inputMode="numeric"
                 min={1}
+                max={1_000_000_000_000}
                 value={setting(s, 'target', 100_000)}
-                onChange={(e) => num('target', e.target.value, 1, 1_000_000_000_000)}
+                onValue={(v) => set('target', v)}
                 className={SETTINGS_FIELD_CLASS}
               />
             )}
@@ -334,14 +320,12 @@ export function WidgetSettings({ widget, onChange }: Props) {
         <>
           <Field label={t('liveStudio.fields.count')}>
             {(id) => (
-              <Input
+              <NumberInput
                 id={id}
-                type="number"
-                inputMode="numeric"
                 min={1}
                 max={10}
                 value={setting(s, 'count', 5)}
-                onChange={(e) => num('count', e.target.value, 1, 10)}
+                onValue={(v) => set('count', v)}
                 className={SETTINGS_FIELD_CLASS}
               />
             )}
@@ -386,14 +370,12 @@ export function WidgetSettings({ widget, onChange }: Props) {
         <>
           <Field label={t('liveStudio.fields.lines')}>
             {(id) => (
-              <Input
+              <NumberInput
                 id={id}
-                type="number"
-                inputMode="numeric"
                 min={1}
                 max={kind === 'chat_box' ? 12 : 8}
                 value={setting(s, 'count', kind === 'chat_box' ? 6 : 4)}
-                onChange={(e) => num('count', e.target.value, 1, kind === 'chat_box' ? 12 : 8)}
+                onValue={(v) => set('count', v)}
                 className={SETTINGS_FIELD_CLASS}
               />
             )}

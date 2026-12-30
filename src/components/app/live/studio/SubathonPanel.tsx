@@ -8,7 +8,6 @@ import { useTranslation } from 'react-i18next';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { PageSection } from '@/components/app/page-kit/PageKit';
 import { SETTINGS_FIELD_CLASS, SETTINGS_LABEL_CLASS } from '@/components/app/settings/SettingsRow';
 import {
@@ -20,6 +19,7 @@ import {
   type SubathonSettings,
 } from '@/lib/api/dehub/live-subathon';
 import { clockOf } from '../overlay/subathon';
+import { NumberInput } from './NumberInput';
 
 function Field({ label, children }: { label: string; children: (id: string) => ReactNode }) {
   const id = useId();
@@ -99,14 +99,12 @@ export function SubathonPanel({ subathon, onChange }: Props) {
         {FIELDS.map(({ key, max }) => (
           <Field key={key} label={t(`liveStudio.subathon.${key}`)}>
             {(id) => (
-              <Input
+              <NumberInput
                 id={id}
-                type="number"
-                inputMode="numeric"
                 min={0}
                 max={max}
                 value={settings[key]}
-                onChange={(e) => setDraft({ ...settings, [key]: Math.min(max, Math.max(0, Number(e.target.value) || 0)) })}
+                onValue={(v) => setDraft({ ...settings, [key]: v })}
                 className={SETTINGS_FIELD_CLASS}
               />
             )}
@@ -121,14 +119,12 @@ export function SubathonPanel({ subathon, onChange }: Props) {
           <>
             <Field label={t('liveStudio.subathon.startMinutes')}>
               {(id) => (
-                <Input
+                <NumberInput
                   id={id}
-                  type="number"
-                  inputMode="numeric"
                   min={1}
-                  max={settings.capHours * 60}
+                  max={Math.max(1, settings.capHours * 60)}
                   value={minutes}
-                  onChange={(e) => setMinutes(Math.max(1, Number(e.target.value) || 1))}
+                  onValue={setMinutes}
                   className={`${SETTINGS_FIELD_CLASS} w-28`}
                 />
               )}

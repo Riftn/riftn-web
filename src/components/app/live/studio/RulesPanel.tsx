@@ -41,6 +41,7 @@ import {
 } from '@/lib/live-overlay/rules';
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { StatusNote } from '@/components/app/StatusNote';
+import { NumberInput } from './NumberInput';
 
 export const myRulesKey = ['my-overlay-rules'] as const;
 
@@ -263,13 +264,12 @@ function RuleEditor({ rule, onChange }: { rule: LiveRule; onChange: (change: Par
         {trig.type === 'tip' && (
           <Field label={t('liveStudio.rules.minAmount')}>
             {(id) => (
-              <Input
+              <NumberInput
                 id={id}
-                type="number"
-                inputMode="numeric"
                 min={0}
+                max={1_000_000_000_000}
                 value={trig.minAmount ?? 0}
-                onChange={(e) => onChange({ trigger: { ...trig, minAmount: Math.max(0, Number(e.target.value) || 0) } })}
+                onValue={(minAmount) => onChange({ trigger: { ...trig, minAmount } })}
                 className={SETTINGS_FIELD_CLASS}
               />
             )}
@@ -328,14 +328,12 @@ function RuleEditor({ rule, onChange }: { rule: LiveRule; onChange: (change: Par
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t('liveStudio.rules.cooldown')}>
           {(id) => (
-            <Input
+            <NumberInput
               id={id}
-              type="number"
-              inputMode="numeric"
               min={0}
               max={3600}
               value={rule.cooldownSec}
-              onChange={(e) => onChange({ cooldownSec: Math.min(3600, Math.max(0, Number(e.target.value) || 0)) })}
+              onValue={(cooldownSec) => onChange({ cooldownSec })}
               className={SETTINGS_FIELD_CLASS}
             />
           )}
@@ -343,14 +341,12 @@ function RuleEditor({ rule, onChange }: { rule: LiveRule; onChange: (change: Par
         {chatTrigger && (
           <Field label={t('liveStudio.rules.userCooldown')}>
             {(id) => (
-              <Input
+              <NumberInput
                 id={id}
-                type="number"
-                inputMode="numeric"
                 min={0}
                 max={3600}
                 value={rule.userCooldownSec}
-                onChange={(e) => onChange({ userCooldownSec: Math.min(3600, Math.max(0, Number(e.target.value) || 0)) })}
+                onValue={(userCooldownSec) => onChange({ userCooldownSec })}
                 className={SETTINGS_FIELD_CLASS}
               />
             )}
@@ -419,14 +415,12 @@ function ActionFields({ action, onChange }: { action: RuleAction; onChange: (nex
           {textField(t('liveStudio.rules.alertText'), action.text, (text) => onChange({ ...action, text }))}
           <Field label={t('liveStudio.fields.duration')}>
             {(id) => (
-              <Input
+              <NumberInput
                 id={id}
-                type="number"
-                inputMode="numeric"
                 min={2}
                 max={20}
                 value={Math.round(action.durationMs / 1000)}
-                onChange={(e) => onChange({ ...action, durationMs: Math.min(20, Math.max(2, Number(e.target.value) || 5)) * 1000 })}
+                onValue={(v) => onChange({ ...action, durationMs: v * 1000 })}
                 className={SETTINGS_FIELD_CLASS}
               />
             )}
