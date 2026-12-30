@@ -30,7 +30,22 @@ describe('pet looks', () => {
 
   it('sends the shader the same number of values for every pet', () => {
     const count = (look: (typeof PET_LOOKS)[number], stage: number) => Object.values(petUniforms(look, stage, 420, 380, 1.9, false)).map((v) => v.length);
-    for (const look of PET_LOOKS) for (const stage of stages) expect(count(look, stage)).toEqual([2, 20, 20, 20, 28, 28, 28, 4, 3, 28, 3, 2]);
+    for (const look of PET_LOOKS) for (const stage of stages) expect(count(look, stage)).toEqual([2, 20, 20, 20, 28, 28, 28, 4, 3, 28, 3, 2, 4, 3, 3]);
+  });
+
+  it('turns round smoothly: as painted at one end, the other side at the other, and never folded over', () => {
+    for (const look of PET_LOOKS)
+      for (const stage of stages) {
+        const at = (turned: number) => petUniforms(look, stage, 420, 380, 1, false, 0, 0, turned);
+        expect(at(1).uTurn[2]).toBeLessThan(-1);
+        expect(at(-1).uTurn[2]).toBeGreaterThan(1);
+        // Untouched when it stands: nothing moved, nothing narrower.
+        for (const side of [at(1).uOld, at(-1).uNew]) expect(side).toEqual([at(1).uTurn[0], 1, 1]);
+        // Half of each side meets in the front view.
+        expect(at(0).uTurn[2]).toBeCloseTo(0);
+        expect(at(0).uOld).toEqual(at(0).uNew);
+        for (let turned = -1; turned <= 1; turned += 0.1) for (const side of [at(turned).uOld, at(turned).uNew]) expect(Math.min(side[1], side[2])).toBeGreaterThan(0);
+      }
   });
 });
 

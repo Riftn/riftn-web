@@ -1,6 +1,6 @@
 /**
- * FeedDefaultsSync — carries the default feed tab and the saved feed toggles
- * between this browser and the account.
+ * FeedDefaultsSync — carries the default feed tab, the saved feed toggles and
+ * the place of the "mark all read" button between this browser and the account.
  *
  * Renders nothing. The feeds read and write the localStorage copy
  * (lib/feed-defaults) synchronously; this owns the round trip: the account's
@@ -24,6 +24,7 @@ import {
   moveToAccountDefaultTab,
 } from '@/lib/feed-defaults';
 import { adoptAccountFeedPresets, feedPresetsCustoms } from '@/lib/feed-presets';
+import { READ_BUTTON_CHANGED_EVENT, adoptAccountReadButton, readButtonCustoms } from '@/lib/read-button';
 
 const SAVE_DELAY_MS = 1500;
 
@@ -48,6 +49,7 @@ export function FeedDefaultsSync() {
     adoptedFor.current = walletAddress;
     const { hasTab, hasToggles, tabChanged, togglesChanged } = adoptAccountFeedDefaults(customsRef.current);
     const presets = adoptAccountFeedPresets(customsRef.current);
+    const newReadButton = adoptAccountReadButton(customsRef.current);
     if (tabChanged) moveToAccountDefaultTab();
     if (togglesChanged) {
       // Only feeds without a choice made this session pick the account's up.
@@ -59,7 +61,7 @@ export function FeedDefaultsSync() {
       }
     }
     // Defaults set on this device before the account had any: send them up.
-    if (!hasTab || !hasToggles || !presets.has) window.dispatchEvent(new CustomEvent(FEED_DEFAULTS_CHANGED_EVENT));
+    if (!hasTab || !hasToggles || !presets.has || newReadButton) window.dispatchEvent(new CustomEvent(FEED_DEFAULTS_CHANGED_EVENT));
   }, [signedIn, walletAddress, isFetched, profile]);
 
   // Changes out: debounced, merged over the latest customs.
@@ -69,7 +71,7 @@ export function FeedDefaultsSync() {
     const save = async () => {
       timer = null;
       const existing = (customsRef.current ?? {}) as Record<string, string | number | boolean>;
-      const next = { ...feedDefaultsCustoms(), ...feedPresetsCustoms() };
+      const next = { ...feedDefaultsCustoms(), ...feedPresetsCustoms(), ...readButtonCustoms() };
       if (Object.entries(next).every(([k, v]) => existing[k] === v)) return;
       savingRef.current = true;
       try {
@@ -87,8 +89,10 @@ export function FeedDefaultsSync() {
       timer = setTimeout(save, SAVE_DELAY_MS);
     };
     window.addEventListener(FEED_DEFAULTS_CHANGED_EVENT, onChange);
+    window.addEventListener(READ_BUTTON_CHANGED_EVENT, onChange);
     return () => {
       window.removeEventListener(FEED_DEFAULTS_CHANGED_EVENT, onChange);
+      window.removeEventListener(READ_BUTTON_CHANGED_EVENT, onChange);
       if (timer) { clearTimeout(timer); void save(); }
     };
   }, [signedIn, queryClient]);

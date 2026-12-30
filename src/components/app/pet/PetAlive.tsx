@@ -13,6 +13,10 @@ const MAX_PIXELS = 640;
 export interface PetLegs {
   stride: number;
   going: number;
+  /** 1 as painted, -1 looking the other way, in between while it turns round. */
+  turned: number;
+  /** The painter turns it round, so nothing else should flip it. */
+  painted?: boolean;
 }
 
 interface Props {
@@ -50,7 +54,8 @@ export default function PetAlive({ look, color, stage, asleep, size, legs, onPai
       canvas.width = canvas.height = pixels;
     };
     const paint = (now: number) => {
-      const ok = paintPet(target, pixels, { look, color, stage, asleep }, now / 1000, legs?.current?.stride, legs?.current?.going);
+      const ok = paintPet(target, pixels, { look, color, stage, asleep }, now / 1000, legs?.current?.stride, legs?.current?.going, legs?.current?.turned);
+      if (legs?.current) legs.current.painted = ok;
       if (ok !== painted) {
         painted = ok;
         tell.current(ok);
@@ -76,6 +81,7 @@ export default function PetAlive({ look, color, stage, asleep, size, legs, onPai
     watcher?.observe(canvas);
     return () => {
       cancelAnimationFrame(frame);
+      if (legs?.current) legs.current.painted = false;
       leave();
       watcher?.disconnect();
     };

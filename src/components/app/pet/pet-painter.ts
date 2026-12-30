@@ -34,6 +34,8 @@ ${PET_SHADER}
 void main() {
   vec2 side = vec2((1. - uSize.x) * .5, 1. - uSize.y);
   vec2 box = vec2(gl_FragCoord.x, uPixels - gl_FragCoord.y) / uPixels * ${PET_FRAME.toFixed(2)} - vec2(${PET_PAD.x.toFixed(2)}, ${PET_PAD.y.toFixed(2)});
+  vec2 loose = box;
+  box = turnBack(box);
   vec2 at = unbend(box - side);
   vec4 c = painting(uOpen, at / uSize);
   if (uFace.x > 0.) c = mix(c, painting(uShut, at / uSize), uFace.x);
@@ -45,7 +47,7 @@ void main() {
   }
   c.rgb += c.rgb * uFace.y * smoothstep(.55, .95, dot(c.rgb, vec3(.3, .6, .1)));
   c.rgb = min(c.rgb, vec3(c.a));
-  vec4 m = motes(box);
+  vec4 m = motes(loose);
   color = m + c * (1. - m.a);
 }`;
 
@@ -101,7 +103,7 @@ function start(): Painter | null {
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
     const at = {} as Painter['at'];
-    for (const name of ['uOpen', 'uShut', 'uPixels', 'uBlur', 'uSize', 'uA', 'uB', 'uC', 'uBody', 'uKeep', 'uHip', 'uLeg', 'uStep', 'uM', 'uGlint', 'uFace'] as const) {
+    for (const name of ['uOpen', 'uShut', 'uPixels', 'uBlur', 'uSize', 'uA', 'uB', 'uC', 'uBody', 'uKeep', 'uHip', 'uLeg', 'uStep', 'uM', 'uGlint', 'uFace', 'uTurn', 'uOld', 'uNew'] as const) {
       at[name] = gl.getUniformLocation(program, name);
     }
     canvas.addEventListener('webglcontextlost', () => {
@@ -163,14 +165,14 @@ export function onPainterChange(tell: () => void): () => void {
 }
 
 /** Paint a pet onto a square canvas `pixels` wide. False when it can't be painted (yet). */
-export function paintPet(target: CanvasRenderingContext2D, pixels: number, pet: PaintedPet, seconds: number, stride = 0, going = 0): boolean {
+export function paintPet(target: CanvasRenderingContext2D, pixels: number, pet: PaintedPet, seconds: number, stride = 0, going = 0, turned = 1): boolean {
   const p = start();
   if (!p) return false;
   const art = paintingOf(`${pet.look}-${pet.color}-${pet.stage}`, pet);
   if (!art) return false;
   const { canvas, gl, at } = p;
   if (canvas.width < pixels) canvas.width = canvas.height = pixels;
-  const u = petUniforms(pet.look, pet.stage, art.width, art.height, seconds, pet.asleep, stride, going);
+  const u = petUniforms(pet.look, pet.stage, art.width, art.height, seconds, pet.asleep, stride, going, turned);
   gl.viewport(0, 0, pixels, pixels);
   gl.clear(gl.COLOR_BUFFER_BIT);
   gl.activeTexture(gl.TEXTURE1);
@@ -194,6 +196,9 @@ export function paintPet(target: CanvasRenderingContext2D, pixels: number, pet: 
   gl.uniform4fv(at.uM, u.uM);
   gl.uniform3fv(at.uGlint, u.uGlint);
   gl.uniform2fv(at.uFace, u.uFace);
+  gl.uniform4fv(at.uTurn, u.uTurn);
+  gl.uniform3fv(at.uOld, u.uOld);
+  gl.uniform3fv(at.uNew, u.uNew);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   target.clearRect(0, 0, pixels, pixels);
   target.drawImage(canvas, 0, canvas.height - pixels, pixels, pixels, 0, 0, pixels, pixels);

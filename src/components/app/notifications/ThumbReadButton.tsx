@@ -1,26 +1,13 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import CheckCheck from 'lucide-react/dist/esm/icons/check-check';
 import { SettingDrawerSelect } from '@/components/app/settings/SettingDrawerSelect';
 import { SettingsRow } from '@/components/app/settings/SettingsRow';
+import { READ_BUTTON_PLACES, setReadButtonPlace, useReadButtonPlace, type ReadButtonPlace } from '@/lib/read-button';
 
-/** Where the extra "mark all read" button sits. Kept on this device: it is about the hand that holds it. */
-type Place = 'off' | 'left' | 'right' | 'move';
-const PLACE_KEY = 'riftn.readButton';
 const SPOT_KEY = 'riftn.readButtonSpot';
-const PLACES: Place[] = ['off', 'left', 'right', 'move'];
 const SIZE = 52;
 const EDGE = 16;
-
-const listeners = new Set<() => void>();
-const readPlace = (): Place => {
-  try {
-    const saved = localStorage.getItem(PLACE_KEY) as Place | null;
-    return saved && PLACES.includes(saved) ? saved : 'off';
-  } catch { return 'off'; }
-};
-const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
-const usePlace = () => useSyncExternalStore(subscribe, readPlace, () => 'off' as Place);
 
 /** The spot as a share of the free room, so it survives a turned phone or a resized window. */
 type Spot = { x: number; y: number };
@@ -35,8 +22,8 @@ const share = (value: number) => Math.min(1, Math.max(0, value));
 
 export function ThumbReadSetting({ anchor }: { anchor?: string }) {
   const { t } = useTranslation();
-  const place = usePlace();
-  const labels: Record<Place, string> = {
+  const place = useReadButtonPlace();
+  const labels: Record<ReadButtonPlace, string> = {
     off: t('autoTranslate.off'), left: t('notifications.readButtonLeft'), right: t('notifications.readButtonRight'), move: t('notifications.readButtonMove'),
   };
   return (
@@ -48,11 +35,8 @@ export function ThumbReadSetting({ anchor }: { anchor?: string }) {
         <SettingDrawerSelect
           value={place}
           title={t('notifications.readButton')}
-          options={PLACES.map((value) => ({ value, label: labels[value] }))}
-          onValueChange={(value) => {
-            try { localStorage.setItem(PLACE_KEY, value); } catch { /* Private window: nothing to keep it in. */ }
-            listeners.forEach((listener) => listener());
-          }}
+          options={READ_BUTTON_PLACES.map((value) => ({ value, label: labels[value] }))}
+          onValueChange={setReadButtonPlace}
         />
       )}
     />
@@ -61,7 +45,7 @@ export function ThumbReadSetting({ anchor }: { anchor?: string }) {
 
 export function ThumbReadButton({ show, onPress }: { show: boolean; onPress: () => void }) {
   const { t } = useTranslation();
-  const place = usePlace();
+  const place = useReadButtonPlace();
   const [spot, setSpot] = useState(readSpot);
   const drag = useRef<{ id: number; dx: number; dy: number; x: number; y: number; moved: boolean } | null>(null);
   const skipClick = useRef(false);
