@@ -15,6 +15,7 @@ titan-one, rammetto-one, vt323, pacifico, mountains-of-christmas (700), big-shou
 
 - A new game: add a drawing named after its slug to `SIGNS` in `make.mjs`. Until then its name stands there in plain lit letters.
 - Tide Crown, Chartopia, SPEND!, Riftoff and Crownfall follow the logo their maker already uses.
+- Barca is the lettering of its cover (`barca-logo.webp`, here), laid on a plate the same way.
 - Smashed is the game's own logo picture, fetched from its site and laid on a plate of the same outline (`picture`). A maker with a finished
   logo gets the same: don't redraw it.
 - `data-look` on a path: top colour, foot colour, how far forward it starts, its depth (cm), lamp (0 is metal), how it stirs

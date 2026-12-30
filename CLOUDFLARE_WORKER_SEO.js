@@ -263,7 +263,7 @@ const OG_CARD_ROUTES = new Set([
 /** Bump when the cards in public/og are re-rendered: X, Facebook, LinkedIn and
  *  Telegram cache a share image by its URL, so new art under the old URL keeps
  *  showing the old picture until their cache expires. */
-const OG_CARD_REV = '10';
+const OG_CARD_REV = '11';
 
 /** A route's own share card, or the shared one when it has none. */
 function shareImage(key) {
@@ -1751,7 +1751,7 @@ const MARKETING_PAGES = {
     title: 'Barca, Ride All of Barcelona | Riftn Arcade',
     heading: 'Barca',
     description: 'Ride a bike, drive a car, walk or fly as a pigeon through all of Barcelona in 3D. A free open city game in your browser on Riftn.',
-    ...arcadeGameLd('/arcade/barca.webp'),
+    ...arcadeGameLd('/arcade/barca-2.webp'),
     bodyHtml: `<p>Barca puts the whole of Barcelona in your browser: its streets, squares and landmarks, with people, traffic and weather. Pull a wheelie by the Arc de Triomf, drive down to the beach, or see the city from above as a pigeon.</p>
 <p>It needs a strong gaming computer with a keyboard or a gamepad. The first load can take a few minutes, and the menu has a switch for a lighter city. Nothing to install. Built on Volta by Joan Cabezas and contributors, with map data © OpenStreetMap contributors.</p>`,
   },

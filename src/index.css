@@ -2966,7 +2966,9 @@ html[data-theme="minimal"] [data-feed-nav] {
 
 /* One continuous white baseline across the whole nav bar */
 /* Baseline sits under the tabs row only, not under expanded filter menu */
-html[data-theme="minimal"] [data-feed-nav] > div:first-child::after {
+/* Never on the new-posts drawer that hangs under the bar: it reaches 48px
+   further down and out, so the line ran through the stories. */
+html[data-theme="minimal"] [data-feed-nav] > div:first-child:not([data-feed-new-posts-slot])::after {
   content: "";
   position: absolute;
   left: 0;
@@ -4867,7 +4869,7 @@ html[data-theme="light"] [data-feed-nav] {
 html[data-system-tone="light"] [data-feed-nav] {
   background-color: var(--paper) !important;
 }
-html[data-theme="light"] [data-feed-nav] > div:first-child::after {
+html[data-theme="light"] [data-feed-nav] > div:first-child:not([data-feed-new-posts-slot])::after {
   content: "";
   position: absolute;
   left: 0;
@@ -4878,7 +4880,7 @@ html[data-theme="light"] [data-feed-nav] > div:first-child::after {
   pointer-events: none;
   z-index: 1;
 }
-html[data-system-tone="light"] [data-feed-nav] > div:first-child::after {
+html[data-system-tone="light"] [data-feed-nav] > div:first-child:not([data-feed-new-posts-slot])::after {
   background-color: var(--hairline-strong);
 }
 html[data-theme="light"] [data-feed-nav] [data-glass-indicator] {

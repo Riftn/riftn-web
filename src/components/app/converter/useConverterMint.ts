@@ -55,6 +55,16 @@ export async function isFreeMint(chainId: number, postType: string): Promise<boo
   return !(quota && Number(quota.mintsPerDay) > 0 && quota.homeMintsRemaining === 0);
 }
 
+/** Posts minted from this page since it was opened, or being minted now. */
+const mintedHere = new Set<string>();
+
+/** Whether a finished import still has something to mint. */
+export function canMint(job: YoutubeImportStatusResponse): boolean {
+  const tokenId = job.result?.createdTokenId;
+  return job.state === 'completed' && !!tokenId && (job.postStatus ?? 'signed') === 'signed'
+    && !mintedHere.has(String(tokenId)) && !wantsMint(job.jobId);
+}
+
 export interface MintAsk { tokenId: string; postType: string }
 
 /**
@@ -63,7 +73,7 @@ export interface MintAsk { tokenId: string; postType: string }
  * `paused` holds it back while another dialog is open.
  */
 export function useConverterMint(imports: YoutubeImportStatusResponse[], paused = false) {
-  const { mint, isMinting } = useMintExistingPost();
+  const { mint: mintPost, isMinting } = useMintExistingPost();
   const [ask, setAsk] = useState<MintAsk | null>(null);
   const [turn, setTurn] = useState(0);
   const busy = useRef(false);
@@ -72,6 +82,15 @@ export function useConverterMint(imports: YoutubeImportStatusResponse[], paused 
     alive.current = true;
     return () => { alive.current = false; };
   }, []);
+
+  const mint = useCallback(async (...args: Parameters<typeof mintPost>) => {
+    const id = String(args[0]);
+    mintedHere.add(id);
+    const ok = await mintPost(...args);
+    if (!ok) mintedHere.delete(id);
+    if (alive.current) setTurn(n => n + 1);
+    return ok;
+  }, [mintPost]);
 
   useEffect(() => {
     if (paused || busy.current || ask || isMinting) return;

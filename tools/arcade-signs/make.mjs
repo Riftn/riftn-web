@@ -109,17 +109,13 @@ const SIGNS = {
     s.lit(high, { top: '#fff3cd', foot: '#ffbe4a', deep: 13 }).lit(low, { top: '#ffffff', foot: '#8fd0ff', deep: 15 });
     return s;
   },
-  /** A bicycle under the name, its wheels turning into the city's sun. */
+  /** The lettering of the cover, laid on a plate of its own outline. */
   barca() {
-    const s = new Sign(), name = slant(mid(word('bangers', 'BARCA', 150, { track: 9 })), 0.12), q = box(name);
-    const wheel = (x) => cut(disc(x, -178, 40), disc(x, -178, 32)), hub = (x) => disc(x, -178, 6);
-    const frame = join(line([[-66, -178], [-32, -232], [34, -232], [-6, -178], [-66, -178]], 8), line([[-6, -178], [-38, -246]], 8), line([[66, -178], [34, -232], [28, -256], [50, -262]], 8), line([[-56, -250], [-24, -250]], 11));
-    const road = rect(q.l, 16, q.w, 9), speed = [line([[-130, -214], [-230, -214]], 6), line([[-126, -186], [-270, -186]], 6), line([[-130, -158], [-210, -158]], 6)].flat();
-    s.metal(join(grow(name, 13), grow(join(disc(-66, -178, 40), disc(66, -178, 40), frame), 9), grow(speed, 6), rect(q.l - 8, -20, q.w + 16, 54), rect(-18, -150, 36, 60)), { top: '#3a1a22', foot: '#160a12' });
-    s.lit(join(wheel(-66), wheel(66)), { top: '#fff3cd', foot: '#ffc23d', deep: 11, stir: 3 }).lit(join(hub(-66), hub(66)), { top: '#ffffff' }).lit(frame, { z: 14, top: '#ff6a52', foot: '#e8283c', deep: 13 });
-    s.lit(speed, { top: '#ffd34a', stir: 1, beat: 0.3 });
-    s.lit(name, { top: '#fff6d8', foot: '#ff8a3d', deep: 14 }).lit(road, { top: '#ffd34a', deep: 10 });
-    return s;
+    const logo = `data:image/webp;base64,${readFileSync(new URL('./barca-logo.webp', import.meta.url)).toString('base64')}`;
+    const plate = scale(outline('M11 27L8 57L14 80L21 92L50 119L57 132L58 239L39 247L29 255L18 268L11 282L3 309L3 352L11 380L28 408L47 426L78 444L97 451L106 451L110 446L108 429L116 417L162 394L191 373L198 385L287 384L291 374L292 359L279 343L277 329L285 294L290 292L315 292L319 298L322 318L321 335L317 344L304 359L307 380L311 385L482 385L486 379L488 358L475 344L468 328L468 265L489 340L499 361L520 385L537 395L551 399L578 399L602 390L614 377L634 384L653 384L665 381L677 374L683 385L773 384L781 361L779 356L765 342L760 330L762 300L766 292L794 292L800 306L812 362L823 391L844 417L855 425L878 436L885 443L887 448L886 467L891 472L903 470L916 461L933 442L947 417L955 392L957 375L956 345L949 321L935 303L921 296L903 297L895 302L889 311L887 310L823 119L824 112L830 104L831 83L811 70L794 54L788 54L770 70L752 80L749 85L745 104L752 112L755 123L718 273L715 273L711 253L701 250L696 254L687 282L679 292L667 298L658 298L649 294L640 284L630 261L624 220L625 186L629 166L640 142L652 133L662 132L672 135L682 145L695 173L706 174L709 172L713 161L718 112L727 70L727 60L722 54L715 54L699 65L688 65L667 60L651 60L621 68L606 77L590 91L576 109L563 133L558 108L550 91L534 75L516 66L493 62L383 62L379 64L374 81L374 91L394 113L398 128L398 301L396 302L346 122L346 114L354 103L352 86L347 79L331 70L316 55L311 53L306 55L296 66L273 80L269 86L268 106L277 116L278 125L246 239L233 204L227 195L205 176L221 157L230 130L230 111L226 94L217 78L206 67L192 59L171 53L94 50L60 43L45 31L41 8L35 2L29 2L21 9ZM62 313L67 324L76 333L75 335L68 333L61 325ZM139 215L148 219L157 229L161 250L154 278L147 291L134 306L132 292L133 216ZM545 200L547 201L547 262L535 236L526 223ZM469 118L481 125L488 142L488 153L484 168L478 178L470 185L467 184L467 120ZM139 106L151 114L154 126L148 141L134 152L133 108Z'), 0.625), s = new Sign();
+    s.metal(grow(plate, 7), { top: '#3a1a22', foot: '#160a12' });
+    s.lit(plate, { z: 10, deep: 10, top: '#ffd34a', foot: '#e8283c', lamp: 0.8 });
+    return s.picture(logo, 0, 0, 600, 296.9);
   },
   /** Leaves, and a path that winds through the word. */
   'jungle-trail'() {

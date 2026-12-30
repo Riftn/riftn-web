@@ -394,8 +394,8 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     tagline: 'The whole of Barcelona, yours to ride.',
     description: 'Ride a bike, drive a car, walk or fly as a pigeon through all of Barcelona, street by street. An open city in 3D, for a strong gaming computer.',
     action: 'Play',
-    art: '/arcade/barca.webp',
-    artAlt: 'A rider in an orange jacket pulling a wheelie on a red bike in front of the Arc de Triomf in Barcelona',
+    art: '/arcade/barca-2.webp',
+    artAlt: 'Comic book panels of Barcelona: a woman in a red gown and leather jacket, two gangsters, a couple on the beach, friends in an open-top car and a red supercar chased by police',
     credit: {
       name: 'Volta',
       author: 'Joan Cabezas and contributors',
