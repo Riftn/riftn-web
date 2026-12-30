@@ -1,11 +1,17 @@
+/* Both Legacy tones use the panel corners above the cover, including while
+   it loads. One step above the card resets below. The divider stays flat. */
+html[data-theme='system']:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.bprof-card, [data-profile-loading], [data-profile-header]) {
+  border-top-left-radius: var(--dk-panel, 12px) !important;
+  border-top-right-radius: var(--dk-panel, 12px) !important;
+}
+
 /* Legacy dark, every page but Home: no boxes.
    A plain page title, underlined tabs, bare icons and open rows on black.
 
    Only `system` in its dark tone (Colourful is built on it, with its own
    cards and filled tabs, so it is left out). Legacy light and the canvas themes keep
    their panes, because those have a live background to show through. Home,
-   the side panels, the phone bottom bar and the desktop profile card are not
-   matched here on purpose.
+   the side panels and the phone bottom bar are not matched here on purpose.
 
    The run of :not(#_) sits one step above desktop-kit.css (ten) and
    system-rim.css, which this sheet has to replace. */
@@ -408,7 +414,7 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   & [data-msg-cards-select] { background: transparent !important; }
   & [data-msg-cards] [data-kit-island] > .min-h-9 { padding-left: 0; }
 
-  /* ── Profile tabs (the header card above keeps its box) ──────────────── */
+  /* ── Profile tabs ───────────────────────────────────────────────────── */
   & [data-profile-tabs] > [data-feed-nav] {
     border-radius: 0 !important;
     background: #000 !important;
