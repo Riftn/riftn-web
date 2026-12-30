@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import sharp from 'sharp';
 import { canonicalPath, versionedShareImage, OG_CARD_REV } from '@/lib/seo/route-meta';
 import { commissionArtwork, commissionUrl } from '../../scripts/commission-artwork.mjs';
-import { filterCases, type Case } from '@/lib/use-commission';
+import { filterCases, reportInput, reportOptions, type Case } from '@/lib/use-commission';
 import { commissionCopy } from '@/lib/commission-copy';
 
 const example: Case = {
@@ -13,6 +13,24 @@ const example: Case = {
 };
 
 describe('Arcade case board', () => {
+  it('uses a credential-free request for evidence and status receipts', () => {
+    const options = reportOptions({ receipt: 'receipt' });
+    expect(options.credentials).toBe('omit');
+    expect(options.referrerPolicy).toBe('no-referrer');
+    expect(options.headers).toEqual({ 'Content-Type': 'application/json' });
+  });
+
+  it('omits contact unless the reporter opts in, even with a stale value', () => {
+    const draft = { subject: 'Demo store', category: 'other' as const, details: 'Description of the incident',
+      evidence: 'Example receipt', target: '', correction: false, anonymous: true, contact: '@private' };
+    for (const correction of [true, false]) {
+      const input = reportInput({ ...draft, correction }, 'receipt');
+      expect(input).not.toHaveProperty('contact');
+      expect(input).not.toHaveProperty('shareContact');
+    }
+    expect(reportInput({ ...draft, anonymous: false }, 'receipt')).toMatchObject({ contact: '@private', shareContact: true });
+  });
+
   it('keeps global rank across aliases, filters and recent order', () => {
     const list = [example, { ...example, id: 'b', aliases: 'Amber', latest: '2026-03-08', reports: 2 }];
     expect(filterCases(list, ' AMBER ', false).map(row => row.rank)).toEqual([2]);

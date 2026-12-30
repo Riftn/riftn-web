@@ -6,16 +6,17 @@ import { ArcadeHead } from '@/components/app/arcade/ArcadeHead';
 import { PageEmpty, PageRowsLoading, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { Button } from '@/components/ui/button';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
-import { apiCall } from '@/lib/api/dehub/core';
+import { apiCall, apiRelayBase } from '@/lib/api/dehub/core';
+import { isKidsModeLocked } from '@/lib/kids-mode-lock';
 import { getAffiliateRef, getAffiliateSubRef } from '@/lib/affiliateRef';
 import { withAffiliateRef } from '@/lib/affiliate';
 import { commissionCopy } from '@/lib/commission-copy';
-import { canonical, categories, useCommission, type CommissionApi, type Tab } from '@/lib/use-commission';
+import { canonical, categories, privateRequest, useCommission, type CommissionApi, type Tab } from '@/lib/use-commission';
 
 const api: CommissionApi = {
   list: () => apiCall('/api/games/sec'),
-  file: body => apiCall('/api/games/sec/reports', { method: 'POST', body }),
-  status: receipt => apiCall('/api/games/sec/status', { method: 'POST', body: { receipt } }),
+  file: body => privateRequest(apiRelayBase() + '/api', 'reports', body, isKidsModeLocked()),
+  status: receipt => privateRequest(apiRelayBase() + '/api', 'status', { receipt }, isKidsModeLocked()),
   uuid: () => crypto.randomUUID(),
 };
 const field = 'block w-full min-h-11 rounded-[10px] border border-current/20 bg-transparent px-3 py-2 text-base font-normal focus-visible:outline focus-visible:outline-2';
@@ -116,6 +117,14 @@ function Registry() {
         <textarea className={field + ' mt-2'} required minLength={24} maxLength={2000} rows={4} value={d.details} onChange={e => c.change({ details: e.target.value })} /></label>
       <label>{w.proof} <span className="text-xs font-normal">({w.minimum} 8)</span>
         <input className={field + ' mt-2'} required minLength={8} maxLength={600} autoComplete="off" value={d.evidence} onChange={e => c.change({ evidence: e.target.value })} /></label>
+      <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3">
+        {w.anonymous}
+        <input type="checkbox" className="size-5" checked={d.anonymous} disabled={c.busy}
+          onChange={event => c.change({ anonymous: event.target.checked })} />
+      </label>
+      {!d.anonymous && <label>{w.contact}
+        <input className={field + ' mt-2'} value={d.contact} autoComplete="off" required minLength={2} maxLength={80}
+          onChange={event => c.change({ contact: event.target.value })} /></label>}
       <p className="text-sm font-normal text-muted-foreground">{w.privacy}</p>
       {c.problem && <p role="alert">{w.error}</p>}{submit(w.send, c.valid)}
     </form>)}
