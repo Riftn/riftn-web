@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { arabicAge, isArabic } from './arabic-age';
 import { formatRelativeTime } from './date-locale';
 
 const ageUnits = [
@@ -22,6 +23,7 @@ export function formatPostAge(date: Date | null, language: string, t: TFunction,
   const locale = language.replace(/_/g, '-');
   const compactAge = `${count}${age.suffix}`;
   if (/^en(?:-|$)/i.test(locale)) return `${compactAge} ago`;
+  if (isArabic(locale)) return arabicAge(count, age.unit);
 
   if (!relativeFormats.has(locale)) {
     try {

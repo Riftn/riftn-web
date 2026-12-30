@@ -1,3 +1,4 @@
+import { isArabic } from './arabic-age';
 import './intl-language-codes';
 import { applyDateLocale } from './date-locale';
 import manifest from './locale-manifest.json';
@@ -143,6 +144,10 @@ export const SUPPORTED_LANGUAGES = [
   { code: 'hy', name: 'Armenian', nativeName: 'Հայերեն' },
   { code: 'ky', name: 'Kyrgyz', nativeName: 'Кыргызча' },
 ];
+
+/** The language list shows one Arabic; the spoken ones stay for whoever already picked one. */
+export const languageChoices = (current?: string) =>
+  SUPPORTED_LANGUAGES.filter((l) => l.code === 'ar' || l.code === current || !isArabic(l.code));
 
 // ?hl=<code> is the URL a localised search result (or a shared link) lands on:
 // the crawler is served that page in that language with an hreflang cluster

@@ -195,7 +195,7 @@ import { useAppTokens, useAppTokensEnabled } from '@/hooks/use-app-tokens';
 import { FollowRequestsDrawer } from '@/components/app/profile/FollowRequestsDrawer';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { useUserLanguage } from '@/hooks/use-user-language';
-import { SUPPORTED_LANGUAGES } from '@/i18n';
+import { languageChoices } from '@/i18n';
 import { ReadLanguagesSetting } from '@/components/app/settings/ReadLanguagesSetting';
 import { AutoTranslateSetting } from '@/components/app/settings/AutoTranslateSetting';
 import { TapVibrationSetting } from '@/components/app/settings/TapVibrationSetting';
@@ -3225,7 +3225,7 @@ function LanguageSelector() {
       onValueChange={setPreferredLanguage}
       title={t('settings.language')}
       searchable
-      options={SUPPORTED_LANGUAGES.map(l => ({
+      options={languageChoices(language).map(l => ({
         value: l.code,
         label: l.nativeName,
         description: l.name === l.nativeName ? undefined : l.name,
