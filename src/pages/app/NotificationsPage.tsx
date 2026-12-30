@@ -1097,8 +1097,9 @@ function getNotificationContent(
       return tr('notifications.custom.commentMention', { name: actorName });
     }
     case 'tip':
+      const grouped = Number(notification.amount).toLocaleString();
       const tipAmount = notification.amount
-        ? ` ${isDhb(notification.currency) ? tr('notifications.tipTokens', { amount: notification.amount }) : `${notification.amount} ${notification.currency}`}`
+        ? ` ${isDhb(notification.currency) ? tr('notifications.tipTokens', { amount: grouped }) : `${grouped} ${notification.currency}`}`
         : '';
       return tr('notifications.tippedYou', { name: actorName }) + tipAmount;
     case 'subscription':

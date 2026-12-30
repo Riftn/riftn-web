@@ -16,6 +16,7 @@ import { PageSection } from '@/components/app/page-kit/PageKit';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { SETTINGS_FIELD_CLASS, SETTINGS_LABEL_CLASS } from '@/components/app/settings/SettingsRow';
 import { createEventBadge, endEventBadge, getMyEventBadges, type BadgeAudience } from '@/lib/api/dehub/live-hype';
+import { NumberInput } from './NumberInput';
 
 const AUDIENCES: BadgeAudience[] = ['both', 'subscribers', 'gifters'];
 const EMOJI = ['⭐', '🔥', '💎', '🎉', '👑', '🚀', '🎁', '🏆'];
@@ -105,13 +106,12 @@ export function BadgesPanel() {
               </Field>
               <Field label={t('liveHype.badges.days')}>
                 {(id) => (
-                  <Input
+                  <NumberInput
                     id={id}
-                    type="number"
                     min={1}
                     max={30}
                     value={days}
-                    onChange={(e) => setDays(Math.min(30, Math.max(1, Math.round(Number(e.target.value) || 1))))}
+                    onValue={setDays}
                     className={SETTINGS_FIELD_CLASS}
                   />
                 )}
