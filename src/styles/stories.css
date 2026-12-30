@@ -149,6 +149,7 @@ html [data-story-shelf]:not([data-avatars-only]) > [data-story-tile][data-activi
   --st-ring-width: 2px;
   --st-ring-spread: calc(var(--st-ring-gap-width) + var(--st-ring-width));
   --st-ring: rgb(255 255 255 / 0.5);
+  --st-ring-seen: rgb(255 255 255 / 0.38);
   --st-pill-ink: #fff;
   --st-pill-sub: rgb(255 255 255 / 0.6);
   --st-pill-line: rgb(255 255 255 / 0.09);
@@ -172,6 +173,7 @@ html [data-story-shelf]:not([data-avatars-only]) > [data-story-tile][data-activi
 }
 html:is([data-theme='light'], [data-system-tone='light']) [data-story-tile] {
   --st-ring: rgb(17 17 20 / 0.45);
+  --st-ring-seen: rgb(17 17 20 / 0.3);
   --st-pill-ink: #111114;
   --st-pill-sub: rgb(11 11 13 / 0.56);
   --st-pill-line: rgb(11 11 13 / 0.08);
@@ -212,7 +214,9 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-tile] {
 }
 /* Already viewed: the ring goes and the picture grows into its place, so every
    tile keeps the same outer size. The word tag stays. */
-[data-story-tile][data-seen='true'] [data-st-avatar] { padding: 0; border-width: 0; }
+[data-story-tile][data-seen='true']:not([data-kind='me']) [data-st-avatar] { padding: 0; border-width: 0; }
+/* Your own story keeps a faint ring, so you see it is still up. */
+[data-story-tile][data-kind='me'][data-seen='true'] [data-st-avatar] { border-color: var(--st-ring-seen); }
 /* Close Friends: a green ring until it's watched. */
 [data-story-tile][data-close-friends][data-seen='false'] [data-st-avatar] { border-color: #22c55e; }
 [data-st-text] { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
@@ -380,8 +384,9 @@ html [data-story-shelf] > [data-story-tile][data-activity][data-paint] { animati
 html:is([data-theme='minimal'], [data-theme='light'], [data-theme='war']) [data-story-tile][data-paint]::after { display: none; }
 [data-story-tile][data-paint][data-close-friends][data-seen='false']::before { border-color: #22c55e; }
 [data-story-tile][data-paint][data-close-friends][data-seen='false']::after { background: #22c55e; box-shadow: 0 0 3px #22c55e; }
-[data-story-tile][data-paint][data-seen='true']::before,
+[data-story-tile][data-paint][data-seen='true']:not([data-kind='me'])::before,
 [data-story-tile][data-paint][data-seen='true']::after { display: none; }
+[data-story-tile][data-paint][data-kind='me'][data-seen='true']::before { border-color: var(--st-ring-seen); }
 html [data-story-shelf] [data-story-tile][data-activity][data-paint][data-paint] [data-st-avatar] {
   border-color: transparent;
   animation: st-face 460ms cubic-bezier(0.25, 0.8, 0.25, 1) calc(var(--st-at) + 170ms) both;
