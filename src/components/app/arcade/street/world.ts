@@ -10,7 +10,7 @@ import { plinth, townHall } from './hall';
 import { ARCH, portals, type Portal } from './portal';
 import { PRESSED, signs } from './signs';
 import { heavens } from './sky';
-import { powerUp } from '../street-lights';
+import { powerUp, rowsPainted } from '../street-lights';
 import { entranceLift, nightStart, skyWidth } from './moonlight';
 import { laid, wetLight, wetStones, type Lamp } from './wet';
 import { cabinets } from './cabinet';
@@ -764,6 +764,9 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       firstPaint = undefined;
       return;
     }
+    // lightRows clears when the last strand is submitted. The fence above
+    // makes the following frame the first one that can open the hall.
+    if (!lightRows && host.dataset.ready && !host.dataset.revealed) rowsPainted(host);
     const walking = own && !into && walk(dt), along = !own && (Math.abs(goal - here) > 0.0008 || Math.abs(speed) > 0.002);
     const moving = walking || along || glide !== null;
     if (moving) moved();

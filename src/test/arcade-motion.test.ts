@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { streetFrame } from '@/components/app/arcade/street/frame';
 import { chooseMotion, wantsMotion } from '@/components/app/arcade/arcade-view';
-import { lightsDone, lightStreet, powerUp, uncoverStreet } from '@/components/app/arcade/street-lights';
+import { lightsDone, lightStreet, powerUp, rowsPainted, uncoverStreet } from '@/components/app/arcade/street-lights';
 import { entranceLift, moonPosition, nightStart, skyWidth } from '@/components/app/arcade/street/moonlight';
 
 const device = (mouse: boolean) => vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({ matches: mouse, media: query }) as MediaQueryList);
@@ -100,7 +100,11 @@ it.each([false, true])('uncovers the playable canvas once, with one continuous h
   }) as MediaQueryList);
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   const original = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'animate');
+  const glow = { pause: vi.fn(), play: vi.fn(), currentTime: 0, onfinish: null as (() => void) | null };
   const animate = vi.fn();
+  animate.mockImplementation(function (this: HTMLElement) {
+    return this.hasAttribute('data-hall') ? glow : undefined;
+  });
   Object.defineProperty(HTMLElement.prototype, 'animate', { configurable: true, value: animate });
   try {
     const world = document.createElement('div');
@@ -109,7 +113,8 @@ it.each([false, true])('uncovers the playable canvas once, with one continuous h
     const now = vi.spyOn(performance, 'now').mockReturnValue(100);
     lightStreet(document.createElement('div'));
     now.mockReturnValue(6100);
-    const duration = uncoverStreet(world);
+    const finished = vi.fn();
+    const duration = uncoverStreet(world, finished);
     expect(duration).toBeGreaterThan(0);
     expect(world.firstChild).toBe(canvas);
     expect(world.querySelectorAll('img, [data-bulb], [data-strand]')).toHaveLength(0);
@@ -124,6 +129,17 @@ it.each([false, true])('uncovers the playable canvas once, with one continuous h
     const first = animate.mock.calls[animate.mock.contexts.indexOf(world.querySelector('[data-cabinet="0"]'))];
     expect(first[1].delay).toBeGreaterThan(0);
     expect(first[1].delay).toBeLessThan(call[1].delay);
+    expect(glow.pause).toHaveBeenCalledOnce();
+    const wait = portrait ? duration + 300 : 500;
+    now.mockReturnValue(6100 + wait);
+    expect(glow.play).not.toHaveBeenCalled();
+    rowsPainted(world);
+    rowsPainted(world);
+    expect(glow.play).toHaveBeenCalledOnce();
+    expect(glow.currentTime).toBe(Math.min(wait, Number(call[1].delay)));
+    expect(finished).not.toHaveBeenCalled();
+    glow.onfinish?.();
+    expect(finished).toHaveBeenCalledOnce();
     chooseMotion(false);
     if (!portrait) expect(uncoverStreet(document.createElement('div'))).toBe(0);
   } finally {
