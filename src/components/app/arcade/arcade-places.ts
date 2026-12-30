@@ -124,6 +124,8 @@ export interface ArcadePlace {
   art: string;
   focus?: readonly [number, number];
   end?: boolean;
+  /** A game we made ourselves: it carries the Riftn Originals logo. */
+  original?: boolean;
   maker: ArcadeMaker;
   /** "Created by", over the maker. */
   by: string;
@@ -211,6 +213,7 @@ export function useArcadePlaces(wallet: string | null) {
         badgeBalance: person?.badgeBalance,
         badgeLock: lock,
       };
+      const original = group.id === 'riftn';
       for (const game of group.games) {
         if (game === SQUARE) {
           if (!kids) made.push({
@@ -226,7 +229,7 @@ export function useArcadePlaces(wallet: string | null) {
           const soon = t('copy.4f7d64017689', { defaultValue: 'Coming soon' });
           made.push({
             id: game.soon, title: game.title, line: t(game.lineKey, { defaultValue: game.line }), action: soon, href: '', soon: true,
-            art: game.art, focus: FOCUS[game.soon], maker, by, price: soon, cost: soon, ways: waysOf(game.soon),
+            art: game.art, focus: FOCUS[game.soon], original, maker, by, price: soon, cost: soon, ways: waysOf(game.soon),
           });
         } else if ('listingSlug' in game) {
           const external = game.href.startsWith('https://');
@@ -238,7 +241,7 @@ export function useArcadePlaces(wallet: string | null) {
           });
         } else if ('tagline' in game) {
           made.push({
-            id: game.slug, title: game.title, line: game.tagline, action: game.action, href: `/arcade/${game.slug}`, art: CLEAN_ART[game.slug] ?? game.art, focus: FOCUS[game.slug], maker, by, ...priced(game.slug), ways: waysOf(game.slug),
+            id: game.slug, title: game.title, line: game.tagline, action: game.action, href: `/arcade/${game.slug}`, art: CLEAN_ART[game.slug] ?? game.art, focus: FOCUS[game.slug], original, maker, by, ...priced(game.slug), ways: waysOf(game.slug),
             manualHref: game.manual ? `/arcade/${game.slug}?manual=1` : undefined, onlineHref: game.onlineHref, slowHref: game.slowHref,
           });
         }

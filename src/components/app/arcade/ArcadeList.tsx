@@ -21,6 +21,7 @@ import { ArcadePricing } from '@/pages/app/ArcadePricing';
 import ArcadeScores from './ArcadeScores';
 import { ArcadeFilters, ArcadeFilterSheet, ArcadeFinderBar, NoGames, useArcadeFinder, Ways } from './ArcadeFinder';
 import { useArcadeListing, type ArcadeMaker, type ArcadePlace } from './arcade-places';
+import { ORIGINALS } from './originals';
 import './arcade-list.css';
 
 /** The maker, the way a post shows its author. */
@@ -43,6 +44,17 @@ function Maker({ maker }: { maker: ArcadeMaker }) {
   return <span className={look}>{who}</span>;
 }
 
+/** The Riftn Originals logo in the corner of a picture, on a soft shade so it reads on a bright one. */
+function OriginalsLogo() {
+  return (
+    <span data-originals aria-hidden className="absolute left-0 top-0 w-[58%] bg-[radial-gradient(farthest-side_at_0_0,rgba(0,0,0,.62),transparent)] pb-[14%] pl-3 pt-3">
+      <svg viewBox={`0 0 ${ORIGINALS.width} ${ORIGINALS.height}`} className="w-1/2">
+        <path fill="#fff" fillRule="evenodd" d={ORIGINALS.path} />
+      </svg>
+    </span>
+  );
+}
+
 function Game({ place, first }: { place: ArcadePlace; first: boolean }) {
   const { t } = useTranslation();
   const change = useArcadeListing();
@@ -57,9 +69,10 @@ function Game({ place, first }: { place: ArcadePlace; first: boolean }) {
   );
   const face = (
     <>
-      <span className="block aspect-video overflow-hidden rounded-lg bg-black">
+      <span className="relative block aspect-video overflow-hidden rounded-lg bg-black">
         <img src={place.art} alt="" width={1280} height={720} loading={first ? 'eager' : 'lazy'} decoding="async" style={place.focus && { objectPosition: `${place.focus[0] * 100}% ${place.focus[1] * 100}%` }}
           className="h-full w-full object-cover transition-transform duration-500 [@media(hover:hover)]:group-hover:scale-[1.03]" />
+        {place.original && <OriginalsLogo />}
       </span>
       <span data-on-scene className="flex flex-col gap-0.5">
         <span className="text-base font-semibold leading-tight text-white">{place.title}</span>
