@@ -336,7 +336,7 @@ html[data-theme='immersive'] {
     background: #181818; z-index: 30;
   }
   .im-reel-thread > header { display: flex; justify-content: space-between; padding: 16px; }
-  /* One 48px circle and a separate count. Keep the existing action target
+  /* On a computer: one 48px circle and a separate count. Keep the existing action target
      and reaction anchor intact. Compact the gap before scrolling the rail. */
   [data-im-reel] [data-shorts-actions][data-scroller-rail] {
     display: flex; flex-direction: column; align-items: center;
@@ -368,8 +368,18 @@ html[data-theme='immersive'] {
   [data-im-reel] [data-scroller-rail] > [data-scroller-save] { order: 0; }
   [data-im-reel] [data-scroller-rail] > [data-scroller-tip] { order: 1; }
   [data-im-reel] [data-scroller-rail] > [data-shorts-info] { order: 2; }
+  /* Over the picture on a phone: bare icons, 44px targets, 60px apart. */
   [data-im-reel=phone] [data-shorts-actions][data-scroller-rail] {
     right: max(12px, env(safe-area-inset-right)); width: 52px;
+    gap: clamp(2px, calc(10dvh - 54px), 16px);
+  }
+  [data-im-reel=phone] [data-scroller-rail] > :is(button,[data-scroller-views]),
+  [data-im-reel=phone] [data-scroller-rail] > span > button { min-height: 44px; }
+  [data-im-reel=phone] [data-scroller-rail] > :is(button,[data-scroller-views]) > :is(svg,[data-engaged-glyph]),
+  [data-im-reel=phone] [data-scroller-rail] > span > button > :first-child,
+  [data-im-reel=phone] [data-scroller-rail] button:hover > :first-child {
+    width: 26px; height: 26px; padding: 0; background: none; border-radius: 0;
+    filter: drop-shadow(0 1px 2px rgb(0 0 0 / 60%));
   }
   [data-im-reel=phone] div:has(> [data-shorts-seek-slot]) { padding-bottom: max(4px, env(safe-area-inset-bottom)); }
   [data-im-reel=phone] div:has(> [data-shorts-seek-slot]) [data-scroller-rail] { bottom: 56px; max-height: calc(100dvh - 220px); }
