@@ -37,14 +37,16 @@ export function useCreateStore() {
   const { walletAddress } = useAuth();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (params: { name: string; description?: string; avatar_url?: string }) => {
+    mutationFn: async (params: { id?: string; name: string; description?: string; avatar_url?: string; banner_url?: string }) => {
       if (!walletAddress) throw new Error(_translateCopy("copy.76d1efbeed2d", { defaultValue: "Sign in first" }));
       const { data, error } = await withWalletHeader(
         supabase.from('stores').insert({
+          ...(params.id ? { id: params.id } : {}),
           wallet_address: walletAddress.toLowerCase(),
           name: params.name,
           description: params.description || '',
           avatar_url: params.avatar_url || null,
+          banner_url: params.banner_url || null,
         } as any).select().single(),
         walletAddress
       );

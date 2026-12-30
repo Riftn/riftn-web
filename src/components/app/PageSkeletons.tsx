@@ -338,7 +338,7 @@ export function ProfileSkeleton({ seed: given }: { seed?: ProfileSkeletonSeed | 
       {/* Profile Card Bento. Seated like the real header (8px down on phones, at the very top in System,
           12px down on wider screens, 8px in System on desktop, inside its 1px border), so the photo lands
           in exactly the spot the placeholder held instead of 4-8px higher. */}
-      <div data-page-bento data-glass-loading-surface className="max-sm:-mx-[7px] sm:p-px bg-zinc-900 rounded-2xl overflow-hidden">
+      <div data-profile-loading data-page-bento data-glass-loading-surface className="max-sm:-mx-[7px] sm:p-px bg-zinc-900 rounded-2xl overflow-hidden">
         {cover ? (
           <img
             src={cover}

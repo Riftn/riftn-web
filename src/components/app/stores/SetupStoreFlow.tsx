@@ -1,146 +1,66 @@
-import { useTranslation as _useCopy } from 'react-i18next';
-import { useSurfaceDraft } from '@/hooks/use-surface-draft';
-/**
- * Setup Store Flow
- * ================
- * Store creation form — supports creating additional stores with avatar.
- */
-
-import { useState, useRef } from 'react';
+/** Opening a store: the real store, filled in on the picture, with what it can sell under it. */
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
-import { Loader2 } from "lucide-react";
-import Camera from "@/components/ui/cut-icons/camera";
-
-import ArrowLeft from "@/components/ui/cut-icons/back";
-
-import { LiquidGlassBubble2 } from '@/components/ui/liquid-glass-bubble-2';
-import { useCreateStore, uploadStoreMedia } from '@/hooks/use-stores';
-import { useAuth } from '@/contexts/AuthContext';
-import { toast } from 'sonner';
-import { ThemedIcon } from '@/components/app/war/WarHudIcon';
+import { KitButton } from '@/components/app/page-kit/PageKit';
+import ArrowLeft from '@/components/ui/cut-icons/back';
+import { useCreateStore } from '@/hooks/use-stores';
+import { useSurfaceDraft } from '@/hooks/use-surface-draft';
+import { StoreLook } from './StoreLook';
 
 interface SetupStoreFlowProps {
   onComplete?: (id: string) => void;
   onCancel?: () => void;
 }
 
+const SHELF = [
+  { icon: 'gift', label: 'stores.catMerch' },
+  { icon: 'camera', label: 'stores.catArt' },
+  { icon: 'gamepad', label: 'stores.catDigital' },
+  { icon: 'suitcase', label: 'stores.catServices' },
+];
+
 export function SetupStoreFlow({ onComplete, onCancel }: SetupStoreFlowProps) {
-  const { t: _copy } = _useCopy();
   const { t } = useTranslation();
-  const { walletAddress } = useAuth();
-  const [name, setName] = useSurfaceDraft("components/app/stores/SetupStoreFlow.tsx:name", '');
-  const [description, setDescription] = useSurfaceDraft("components/app/stores/SetupStoreFlow.tsx:description", '');
-  const [avatarUrl, setAvatarUrl] = useState('');
-  const [bannerUrl, setBannerUrl] = useState('');
-  const [uploading, setUploading] = useState(false);
-  const [uploadingBanner, setUploadingBanner] = useState(false);
-  const fileRef = useRef<HTMLInputElement>(null);
-  const bannerRef = useRef<HTMLInputElement>(null);
+  // Known before the store exists, so the link shown while typing is the real one.
+  const [id] = useState(() => crypto.randomUUID());
+  const [name, setName] = useSurfaceDraft('components/app/stores/SetupStoreFlow.tsx:name', '');
+  const [description, setDescription] = useSurfaceDraft('components/app/stores/SetupStoreFlow.tsx:description', '');
+  const [pictures, setPictures] = useState({ avatarUrl: '', bannerUrl: '' });
+  const [busy, setBusy] = useState(false);
   const createStore = useCreateStore();
 
-  const handleAvatarUpload = async (file: File) => {
-    if (!walletAddress) return;
-    setUploading(true);
-    try {
-      const url = await uploadStoreMedia(file, walletAddress);
-      setAvatarUrl(url);
-    } catch (err: any) {
-      toast.error(err.message || t('stores.uploadFailed'));
-    } finally {
-      setUploading(false);
-    }
-  };
-
-  const handleBannerUpload = async (file: File) => {
-    if (!walletAddress) return;
-    setUploadingBanner(true);
-    try {
-      const url = await uploadStoreMedia(file, walletAddress);
-      setBannerUrl(url);
-    } catch (err: any) {
-      toast.error(err.message || t('stores.uploadFailed'));
-    } finally {
-      setUploadingBanner(false);
-    }
-  };
-
-  const handleCreate = () => {
+  const open = () => {
     if (!name.trim()) return;
     createStore.mutate(
-      { name: name.trim(), description: description.trim(), avatar_url: avatarUrl || undefined, banner_url: bannerUrl || undefined } as any,
-      { onSuccess: store => onComplete?.(store.id) }
+      { id, name: name.trim(), description: description.trim(), avatar_url: pictures.avatarUrl || undefined, banner_url: pictures.bannerUrl || undefined },
+      { onSuccess: (store) => onComplete?.(store.id) },
     );
   };
 
   return (
-    <div className="flex flex-col items-center justify-center py-16 px-4 max-w-md mx-auto space-y-6">
+    <div className="mx-auto grid w-full max-w-2xl grid-cols-1 gap-5 pt-1">
       {onCancel && (
-        <button onClick={onCancel} className="self-start flex items-center gap-1 text-sm text-zinc-400 hover:text-white transition-colors">
-          <ArrowLeft className="w-4 h-4" />{_copy("copy.709d9085c264", { defaultValue: " Back" })}</button>
+        <button type="button" onClick={onCancel} aria-label={t('stores.goBack')} title={t('stores.goBack')} className="grid h-11 w-11 place-items-center justify-self-start">
+          <ArrowLeft className="h-5 w-5" />
+        </button>
       )}
-
-      {/* Banner upload */}
-      <div className="w-full">
-        <Label className="text-zinc-300 text-xs mb-1.5 block">{t('stores.bannerImage')}</Label>
-        <div
-          onClick={() => bannerRef.current?.click()}
-          className="relative w-full aspect-[3/1] rounded-xl overflow-hidden bg-white/5 border border-white/10 cursor-pointer group"
-        >
-          {bannerUrl ? (
-            <img src={bannerUrl} className="w-full h-full object-cover" alt="" />
-          ) : (
-            <div className="w-full h-full bg-gradient-to-br from-white/5 to-white/[0.02] flex items-center justify-center">
-              <Camera className="w-6 h-6 text-zinc-500" />
-            </div>
-          )}
-          <div data-keep-dark className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:bg-black/20 transition-opacity flex items-center justify-center">
-            {uploadingBanner ? <Loader2 className="w-5 h-5 animate-spin text-primary-foreground" /> : <Camera className="w-5 h-5 text-primary-foreground" />}
+      <StoreLook
+        store={{ id, name, description, ...pictures }}
+        onName={setName}
+        onDescription={setDescription}
+        onPicture={(which, url) => setPictures((now) => ({ ...now, [which]: url }))}
+        onBusy={setBusy}
+      />
+      <KitButton className="w-full" disabled={!name.trim() || busy || createStore.isPending} onClick={open}>
+        {createStore.isPending ? t('stores.creating') : t('stores.openStore')}
+      </KitButton>
+      <div className="store-shelf pt-3">
+        {SHELF.map(({ icon, label }) => (
+          <div key={icon}>
+            <div className="store-shelf-art"><img src={`/brand-kit/icons/${icon}-480.webp`} alt="" loading="lazy" /></div>
+            <p>{t(label)}</p>
           </div>
-        </div>
-        <input ref={bannerRef} type="file" accept="image/*" className="hidden" onChange={e => e.target.files?.[0] && handleBannerUpload(e.target.files[0])} />
-      </div>
-
-      {/* Avatar upload */}
-      <div
-        onClick={() => fileRef.current?.click()}
-        className="relative w-20 h-20 rounded-lg overflow-hidden bg-white/10 border border-white/10 cursor-pointer group"
-      >
-        {avatarUrl ? (
-          <img src={avatarUrl} className="w-full h-full object-cover" alt="" />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <ThemedIcon icon="stores" alt="" className="w-12 h-12 object-contain opacity-75" />
-          </div>
-        )}
-        <div data-keep-dark className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 [@media(hover:none)]:bg-black/20 transition-opacity flex items-center justify-center rounded-lg">
-          {uploading ? <Loader2 className="w-5 h-5 animate-spin text-primary-foreground" /> : <Camera className="w-5 h-5 text-primary-foreground" />}
-        </div>
-      </div>
-      <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={e => e.target.files?.[0] && handleAvatarUpload(e.target.files[0])} />
-
-      <h2 className="text-center text-xl font-bold text-white">{onCancel ? t('stores.createNewStore') : t('stores.setUpYourStore')}</h2>
-      <div className="w-full space-y-3">
-        <div>
-          <Label className="text-zinc-300">{t('stores.storeNameLabel')}</Label>
-          <Input value={name} onChange={e => setName(e.target.value)} placeholder={t('stores.storeNamePlaceholder')} className="bg-white/5 border-white/10 text-white placeholder:text-zinc-400" />
-        </div>
-        <div>
-          <Label className="text-zinc-300">{t('stores.descriptionLabel')}</Label>
-          <Textarea value={description} onChange={e => setDescription(e.target.value)} placeholder={t('stores.sellPlaceholder')} className="bg-white/5 border-white/10 text-white placeholder:text-zinc-400" />
-        </div>
-        <LiquidGlassBubble2
-          label={t('stores.createStore')}
-          icon={<ThemedIcon icon="stores" alt="" className="w-5 h-5 object-contain" />}
-          loading={createStore.isPending}
-          loadingLabel={t('stores.creating')}
-          disabled={!name.trim() || uploading || uploadingBanner}
-          onClick={handleCreate}
-          width="100%"
-          height="42px"
-        />
+        ))}
       </div>
     </div>
   );
