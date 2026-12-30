@@ -68,7 +68,7 @@ const LINK_GAMES = [
 const SOON_GAMES = [
   {
     soon: 'last-chad-standing', creator: 'riftn', art: '/arcade/last-chad-standing.webp', title: 'Last Chad Standing',
-    lineKey: 'arcade.lastChadLine', line: 'Ten fighters, one island, no referee.',
+    lineKey: 'arcade.lastChadLine', line: 'A one of a kind fighting game.',
   },
 ] as const;
 
