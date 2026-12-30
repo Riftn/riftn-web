@@ -2,6 +2,7 @@ import { useEffect, useMemo, useSyncExternalStore, type RefObject } from 'react'
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import { getChatReadPosition } from '@/lib/api/dehub/read-position';
+import { usePublicChatAlertsEnabled } from '@/lib/public-chat-alerts';
 import { createPublicChatUnreadStore, type PublicChatUnreadMessage } from '@/lib/public-chat-unread-store';
 
 export const publicChatUnread = createPublicChatUnreadStore({
@@ -61,6 +62,12 @@ export function usePublicChatUnreadCount() {
     () => publicChatUnread.hasSynced(account) ? publicChatUnread.count(account) : 0,
     () => 0,
   );
+}
+
+/** The number shown outside Messages: menus, side panel, minimised chats. With Public Chat alerts switched off the room stays out of it. */
+export function usePublicChatMenuCount() {
+  const count = usePublicChatUnreadCount();
+  return usePublicChatAlertsEnabled() ? count : 0;
 }
 
 /** Hidden cached pages and responsive sidebars must never acknowledge a room. */

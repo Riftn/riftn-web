@@ -10,7 +10,7 @@ import { SidebarLeaderboard, type SidebarLeaderboardHandle } from './SidebarLead
 import { SidebarChat } from './SidebarChat';
 import { SidebarNewMembers } from './SidebarNewMembers';
 import { useAuth } from '@/contexts/AuthContext';
-import { usePublicChatUnreadCount } from '@/hooks/use-public-chat-unread';
+import { usePublicChatMenuCount } from '@/hooks/use-public-chat-unread';
 
 type TabType = 'leaderboard' | 'follow' | 'newMembers' | 'chat';
 
@@ -20,7 +20,7 @@ let persistedTab: TabType = 'chat';
 export const TabbedSidePanel = memo(function TabbedSidePanel() {
   const { t: _copy } = _useCopy();
   const { isAuthenticated } = useAuth();
-  const publicUnread = usePublicChatUnreadCount();
+  const publicUnread = usePublicChatMenuCount();
   const [activeTab, setActiveTab] = useState<TabType>(persistedTab);
   const leaderboardRef = useRef<SidebarLeaderboardHandle>(null);
   // Chat opens on the first desktop visit. After switching panels, keep it

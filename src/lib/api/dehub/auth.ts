@@ -380,6 +380,8 @@ export interface EmailLinkStatusResponse {
    * platform came from a social login instead. Absent on older servers.
    */
   notifyEmail?: string | null;
+  /** The email login this account belongs to. Absent on older servers. */
+  identityId?: string | null;
   /**
    * Whether attaching an email can succeed at all. False for an account whose
    * Supabase identity came from a social signup: it already signs in without a

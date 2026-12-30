@@ -28364,5 +28364,13 @@
     "later": "Programar para más tarde",
     "laterHint": "Tus seguidores pueden activar un recordatorio. Tú empiezas cuando llegue la hora.",
     "nowHint": "Tu cámara se enciende en cuanto tocas Go Live."
+  },
+  "liveCaptions": {
+    "title": "Subtítulos durante {{minutes}} minutos",
+    "note": "El tiempo solo corre con los subtítulos activados. Lo que sobre vale en cualquier directo.",
+    "left": "Quedan {{count}} min",
+    "busy": "Los subtítulos están ocupados ahora. Inténtalo más tarde.",
+    "over": "Se acabó tu tiempo de subtítulos.",
+    "payFailed": "No se pudo cobrar. Inténtalo de nuevo."
   }
 }

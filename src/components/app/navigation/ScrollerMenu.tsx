@@ -22,7 +22,7 @@ import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { useCustomUnreadCount } from '@/hooks/use-custom-notifications';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { useUnreadNotificationCount } from '@/hooks/use-notifications';
-import { usePublicChatUnreadCount } from '@/hooks/use-public-chat-unread';
+import { usePublicChatMenuCount } from '@/hooks/use-public-chat-unread';
 import { getFollowList } from '@/lib/api/dehub/social';
 import { useDmUnreadCount } from '@/lib/dm-unread-store';
 import { formatCount } from '@/lib/format-count';
@@ -80,7 +80,7 @@ export function ScrollerMenu({ feed, onCreate }: {
   const compact = isCollapsed || narrow;
   const { data: unread } = useUnreadNotificationCount();
   const { data: custom } = useCustomUnreadCount();
-  const messages = useDmUnreadCount() + usePublicChatUnreadCount();
+  const messages = useDmUnreadCount() + usePublicChatMenuCount();
   const [more, setMore] = useState(false);
   const [moreLoaded, setMoreLoaded] = useState(false);
   const follows = useQuery({

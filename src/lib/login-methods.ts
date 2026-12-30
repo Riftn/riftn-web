@@ -5,6 +5,7 @@
  */
 import { supabase } from '@/integrations/supabase/client';
 import { readLastSession } from '@/lib/connection-source';
+import { getEmailLinkStatus } from '@/lib/api/dehub/auth';
 import type { PhoneProof } from '@/components/app/login/usePhoneCheck';
 import type { TelegramUser } from '@/lib/telegram-login';
 
@@ -36,7 +37,10 @@ async function sessionIsThisProfile(): Promise<boolean> {
   const { data } = await supabase.auth.getSession();
   const uid = data?.session?.user?.id;
   const current = localStorage.getItem('dehub_supabase_uid') ?? readLastSession()?.uid;
-  return !!uid && uid === current;
+  if (!uid) return false;
+  if (current) return uid === current;
+  // Connecting a wallet leaves no note of the email login behind: ask the account whose it is.
+  return uid === (await getEmailLinkStatus().catch(() => null))?.identityId;
 }
 
 async function call(body: Record<string, unknown>): Promise<LoginMethods> {

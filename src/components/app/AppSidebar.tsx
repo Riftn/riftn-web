@@ -36,7 +36,7 @@ import { BadgedName } from '@/components/app/BadgedName';
 import { useUnreadNotificationCount } from '@/hooks/use-notifications';
 import { useCustomUnreadCount } from '@/hooks/use-custom-notifications';
 import { useDmUnreadCount as useTotalUnreadCount } from '@/lib/dm-unread-store';
-import { usePublicChatUnreadCount } from '@/hooks/use-public-chat-unread';
+import { usePublicChatMenuCount } from '@/hooks/use-public-chat-unread';
 import { usePublicChatOnBar } from '@/lib/public-chat-on-bar';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { filterNavItems, exploreSearchHref } from './navigation/nav-search';
@@ -121,7 +121,7 @@ function ImmersiveSidebar() {
   const { data: customUnread } = useCustomUnreadCount();
   const notificationCount = (unreadCount?.total ?? 0) + (customUnread ?? 0);
   const dmUnread = useTotalUnreadCount();
-  const publicChatUnread = usePublicChatUnreadCount();
+  const publicChatUnread = usePublicChatMenuCount();
   // Creating a post is a page here (features/post/page), opened from AppLayout.
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -157,7 +157,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
   const { isCollapsed } = useSidebarCollapse();
   const { theme } = useAppTheme();
   const dmUnread = useTotalUnreadCount();
-  const publicChatUnread = usePublicChatUnreadCount();
+  const publicChatUnread = usePublicChatMenuCount();
   const publicChatOnBar = usePublicChatOnBar();
   const messagesUnread = dmUnread + (publicChatOnBar && !isDesktop ? 0 : publicChatUnread);
 

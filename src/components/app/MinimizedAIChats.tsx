@@ -13,7 +13,7 @@ import { ASSISTANT_AVATAR as assistantAvatar } from '@/lib/assistant';
 import { useOpenChatsCount } from '@/hooks/use-open-chats-registry';
 import { CHAT_INBOX_DOCK_ID } from '@/hooks/use-chat-inbox-dock';
 import { useDmUnreadCount } from '@/lib/dm-unread-store';
-import { usePublicChatUnreadCount } from '@/hooks/use-public-chat-unread';
+import { usePublicChatMenuCount } from '@/hooks/use-public-chat-unread';
 
 /** Matches the open chat window, so a pill parks just left of any open ones. */
 const WINDOW_STEP = 380 + 12;
@@ -24,7 +24,7 @@ const WINDOW_STEP = 380 + 12;
  */
 function DockPills({ chats, onRestore }: { chats: MinimizedChat[]; onRestore: (chat: MinimizedChat) => void }) {
   const open = useOpenChatsCount();
-  const unread = useDmUnreadCount() + usePublicChatUnreadCount();
+  const unread = useDmUnreadCount() + usePublicChatMenuCount();
   if (chats.length === 0) return null;
   return (
     <div data-chat-dock-pills className="fixed bottom-4 z-50 flex flex-row-reverse items-end gap-2" style={{ right: 16 + open * WINDOW_STEP }}>

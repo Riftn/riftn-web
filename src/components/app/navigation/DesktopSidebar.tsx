@@ -54,7 +54,7 @@ import { useUnreadNotificationCount } from '@/hooks/use-notifications';
 import { useSelfBadge } from '@/hooks/use-self-badge-balance';
 import { useCustomUnreadCount } from '@/hooks/use-custom-notifications';
 import { useDmUnreadCount as useTotalUnreadCount } from '@/lib/dm-unread-store';
-import { usePublicChatUnreadCount } from '@/hooks/use-public-chat-unread';
+import { usePublicChatMenuCount } from '@/hooks/use-public-chat-unread';
 import scrollerMark from '@/assets/dehub-mark-tight.png';
 import dehubLogoCompact from '@/assets/dehub-logo-compact.png';
 // Derived from public/brand/mark-black.png, which stays full-resolution because
@@ -146,7 +146,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   const { data: customUnread } = useCustomUnreadCount();
   const totalNotifUnread = (unreadCount?.total ?? 0) + (customUnread ?? 0);
   const dmUnread = useTotalUnreadCount();
-  const messagesUnread = dmUnread + usePublicChatUnreadCount();
+  const messagesUnread = dmUnread + usePublicChatMenuCount();
 
   // Desktop sidebar active item overlay indicator refs/state
   const sidePanelRef = useRef<HTMLDivElement>(null);

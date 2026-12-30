@@ -16,9 +16,10 @@ const games = listed.filter((g) => g.url.startsWith('/'));
 /**
  * Not on the TV yet: two are hosted on sites of their own, and Home for
  * Christmas stopped a test TV responding while it loaded, and Jungle Trail
- * stayed black there for eight minutes and then did the same.
+ * stayed black there for eight minutes and then did the same. Crownfall shut the test TV down
+ * within a minute, five times out of five.
  */
-const NOT_YET = new Set(['smashed', 'barca', 'home-for-christmas', 'jungle-trail']);
+const NOT_YET = new Set(['smashed', 'barca', 'home-for-christmas', 'jungle-trail', 'kings-gambit']);
 const player = read('public/tv-play/play.js');
 const headers = read('public/_headers');
 

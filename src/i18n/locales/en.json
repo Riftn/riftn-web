@@ -28362,5 +28362,13 @@
     "later": "Schedule for later",
     "laterHint": "Followers can set a reminder. You start it yourself when it's time.",
     "nowHint": "Your camera comes on as soon as you tap Go Live."
+  },
+  "liveCaptions": {
+    "title": "Subtitles for {{minutes}} minutes",
+    "note": "Time only runs while subtitles are on. What's left works on any live.",
+    "left": "{{count}} min left",
+    "busy": "Subtitles are busy right now. Try again later.",
+    "over": "Your subtitle time is used up.",
+    "payFailed": "Couldn't take the payment. Try again."
   }
 }

@@ -20,7 +20,7 @@ vi.mock('@/features/post/PostModal', () => ({ PostModal: () => <div role="dialog
 vi.mock('@/hooks/use-nav-order', () => ({ useNavOrderEditor: () => ({ order: [] }) }));
 vi.mock('@/hooks/use-drag-reorder', () => ({ useDragReorder: () => ({ order: prefs.order, itemProps: () => ({ style: {} }) }) }));
 vi.mock('@/lib/dm-unread-store', () => ({ useDmUnreadCount: () => 0 }));
-vi.mock('@/hooks/use-public-chat-unread', () => ({ usePublicChatUnreadCount: () => 0 }));
+vi.mock('@/hooks/use-public-chat-unread', () => ({ usePublicChatMenuCount: () => 0 }));
 vi.mock('@/hooks/use-notifications', () => ({ useUnreadNotificationCount: () => ({}) }));
 vi.mock('@/hooks/use-custom-notifications', () => ({ useCustomUnreadCount: () => ({}) }));
 vi.mock('@/lib/route-preload', () => ({ preloadRoute: vi.fn() }));
