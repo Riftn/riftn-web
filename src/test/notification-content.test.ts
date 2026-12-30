@@ -73,6 +73,8 @@ describe('notification content', () => {
   it('preserves comment previews and payment amounts', () => {
     expect(localizedNotificationContent({ type: 'comment_like', actorUsername: 'Araf', commentPreview: 'hello' }, translate('en'))).toContain('"hello"');
     expect(localizedNotificationContent({ type: 'tip', actorUsername: 'Araf', amount: 20, currency: 'DHB' }, translate('en'))).toContain('20 tokens');
+    expect(localizedNotificationContent({ type: 'tip', actorUsername: 'Araf', amount: 500000, currency: 'DHB' }, translate('en'))).toContain('500,000 tokens');
+    expect(localizedNotificationContent({ type: 'tip', actorUsername: 'Araf', amount: 0.0004, currency: 'ETH' }, translate('en'))).toContain('0.0004 ETH');
   });
   it('localizes only the payment unit in a fraction sale', () => {
     const content = 'DHB bought fractions for 1,250.50 DHB';
