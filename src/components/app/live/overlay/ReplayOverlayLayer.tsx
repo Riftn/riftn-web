@@ -22,9 +22,12 @@ import { isKnownKind, type OverlayKind } from '@/lib/live-overlay/registry';
 import type { OverlayWidget, PublicOverlay } from '@/lib/live-overlay/types';
 import { createOverlayEventBus, OverlayEventContext } from './overlay-events';
 import { OverlayWidgetView } from './overlay-widgets';
+import { useFxLayer } from './fx/use-fx-layer';
 
 /** Widgets the log can drive. Live-only ones (polls, rules, chat, viewer counts, timers) stay off a replay. */
 const REPLAYABLE = new Set(['tip_alert', 'join_alert', 'goal_bar', 'top_supporters', 'text', 'frame', 'reaction_counter', 'event_feed', 'ticker']);
+/** What a pack can also draw from the log. Without one these stay off a replay, as they always have. */
+const DRESSED_REPLAYABLE = new Set([...REPLAYABLE, 'media', 'tip_jar']);
 const PAGE = 200;
 const MAX_PAGES = 5;
 /** A jump in the replay clock bigger than this is a seek, not playback: skip what lies between. */
@@ -36,6 +39,8 @@ interface Timed {
 }
 
 interface Props {
+  /** The viewer's own switch for effects over the picture. */
+  effects?: boolean;
   streamId: string;
   overlay: PublicOverlay;
   videoRef: RefObject<HTMLVideoElement | null>;
@@ -93,11 +98,13 @@ async function loadTimeline(streamId: string): Promise<{ startedAt: number; mome
   return { startedAt: t0, moments: out };
 }
 
-export default function ReplayOverlayLayer({ streamId, overlay, videoRef }: Props) {
+export default function ReplayOverlayLayer({ streamId, overlay, videoRef, effects = true }: Props) {
   const layerRef = useRef<HTMLDivElement>(null);
   const picture = useVideoPictureRect(layerRef, videoRef);
   const volume = useCallback(() => (videoRef.current && !videoRef.current.muted ? videoRef.current.volume : 0), [videoRef]);
   const bus = useMemo(() => createOverlayEventBus(), []);
+  const fx = useFxLayer(overlay.widgets);
+  const widgetsRef = useRef<HTMLDivElement>(null);
   const { data: log } = useQuery({
     queryKey: ['replay-timeline', streamId],
     queryFn: () => loadTimeline(streamId),
@@ -108,11 +115,17 @@ export default function ReplayOverlayLayer({ streamId, overlay, videoRef }: Prop
   const startedAt = log?.startedAt ?? 0;
 
   const visible = useMemo(
-    () => drawOrder(overlay.widgets.filter((w) => w.enabled && isKnownKind(w.kind) && REPLAYABLE.has(w.kind) && addedToReplay(overlay, w, startedAt))),
-    [overlay, startedAt],
+    () => drawOrder(overlay.widgets.filter((w) => w.enabled && isKnownKind(w.kind) && REPLAYABLE.has(w.kind) && addedToReplay(overlay, w, startedAt) && !fx.takes(w))),
+    [overlay, startedAt, fx],
   );
   // A replay starts from nothing: the goal bar and reaction counter count up as it plays.
   const stats = useMemo(() => ({ ...overlay.stats, totalTips: 0, reactions: 0, startedAt: null }), [overlay.stats]);
+
+  const replayed = useMemo(() => ({ widgets: overlay.widgets, stats, controls: null }), [overlay.widgets, stats]);
+  const order = useMemo(() => drawOrder(overlay.widgets), [overlay.widgets]);
+  const place = useCallback((w: OverlayWidget) => placeWidget(rectFor(w, picture.portrait), picture), [picture]);
+  const inApp = overlay.renderIn === 'app';
+  const shows = useCallback((w: OverlayWidget) => inApp && DRESSED_REPLAYABLE.has(w.kind), [inApp]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -146,12 +159,34 @@ export default function ReplayOverlayLayer({ streamId, overlay, videoRef }: Prop
   return (
     <OverlayEventContext.Provider value={bus}>
       <div ref={layerRef} data-live-overlay data-overlay-layer aria-hidden>
+        <div ref={widgetsRef} style={{ position: 'absolute', inset: 0 }}>
+        {fx.Layer && (
+          <fx.Layer
+            replay
+            overlay={replayed}
+            picture={picture}
+            place={place}
+            shows={shows}
+            full={inApp}
+            streamId={streamId}
+            creator=""
+            poll={null}
+            subathon={null}
+            hype={null}
+            viewers={0}
+            sound={volume}
+            effects={effects}
+            shakes={widgetsRef}
+            onState={fx.onState}
+          />
+        )}
         {picture.width > 0 &&
           visible.map((widget) => (
-            <div key={widget.id} data-overlay-widget={widget.kind} data-ow-spill={spillsOverPicture(widget) || undefined} style={boxStyle(widget, picture)}>
+            <div key={widget.id} data-overlay-widget={widget.kind} data-ow-spill={spillsOverPicture(widget) || undefined} style={fx.Layer ? { ...boxStyle(widget, picture), zIndex: 1 + order.indexOf(widget) } : boxStyle(widget, picture)}>
               <OverlayWidgetView kind={widget.kind as OverlayKind} settings={widget.settings || {}} streamId={streamId} stats={stats} initialViewers={0} rect={rectFor(widget, picture.portrait)} sound={volume} />
             </div>
           ))}
+        </div>
       </div>
     </OverlayEventContext.Provider>
   );

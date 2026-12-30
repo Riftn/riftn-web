@@ -12,8 +12,10 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { Trash2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
 import Plus from "@/components/ui/cut-icons/add";
+import Redo from "@/components/ui/cut-icons/redo";
+import Undo from "@/components/ui/cut-icons/undo";
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -27,14 +29,14 @@ import { PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { StudioGroup } from './studio-groups';
 import { cn } from '@/lib/utils';
-import { getMyOverlay, saveMyOverlay, sendOverlayTest, type OverlayTestKind } from '@/lib/api/dehub/live-overlay';
-import { tipGoalSizes } from '@/lib/live-overlay/layout';
+import { getMyOverlay, getMyRules, saveMyOverlay, type MyRules, sendOverlayTest, type OverlayTestKind } from '@/lib/api/dehub/live-overlay';
+import { drawOrder, tipGoalSizes } from '@/lib/live-overlay/layout';
 import { MAX_WIDGETS, OVERLAY_KINDS, isKnownKind, newWidget, type OverlayKind } from '@/lib/live-overlay/registry';
 import type { CreatorOverlay, OverlayRect, OverlayRenderIn, OverlayWidget } from '@/lib/live-overlay/types';
 import { ObsPanel } from './ObsPanel';
 import { createOverlayEventBus, OverlayEventContext } from '../overlay/overlay-events';
 import { createRuleBus, RuleAudio, RuleBusContext } from '../overlay/rule-bus';
-import { RulesPanel } from './RulesPanel';
+import { RulesPanel, myRulesKey } from './RulesPanel';
 import { ModerationPanel } from './ModerationPanel';
 import { StreamBotPanel } from './StreamBotPanel';
 import { PollPanel } from './PollPanel';
@@ -57,6 +59,16 @@ import { getMyPoll } from '@/lib/api/dehub/live-polls';
 import { samplePoll, type LivePoll } from '@/lib/live-overlay/polls';
 import { StudioStage } from './StudioStage';
 import { WidgetSettings } from './WidgetSettings';
+import { History, inSafeZone, reorder } from '@/lib/live-overlay/fx/canvas';
+import { FX_KIND, emptyFx, fxFits, packFx, survived, unpackFx, withLive, type LayoutPreset, type SceneId, type StudioFx } from '@/lib/live-overlay/fx/config';
+import type { Stage } from '@/lib/live-overlay/fx/stage';
+import type { FxSamples } from '../overlay/fx/FxLayer';
+import { PackPanel } from './fx/PackPanel';
+import { LookEditor } from './fx/LookEditor';
+import { ShowPanel } from './fx/ShowPanel';
+import { GamePanel } from './fx/GamePanel';
+import { PresetPanel } from './fx/PresetPanel';
+import { playSample } from './fx/play-sample';
 import { VerticalCropPanel } from './VerticalCropPanel';
 import type { VerticalCrop } from '@/lib/live-overlay/vertical-crop';
 import { LoadFailed } from '@/components/app/LoadFailed';
@@ -84,12 +96,19 @@ export function LiveStudio() {
   });
 
   const [widgets, setWidgets] = useState<OverlayWidget[]>([]);
+  const [fx, setFx] = useState<StudioFx>(emptyFx);
+  // Extras saved by a newer Riftn than this page. They are kept as they are, and not edited here.
+  const [ahead, setAhead] = useState<OverlayWidget | null>(null);
   const [renderIn, setRenderIn] = useState<OverlayRenderIn>('app');
   const [verticalCrop, setVerticalCrop] = useState<VerticalCrop | null>(null);
   const [dirty, setDirty] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [portrait, setPortrait] = useState(false);
   const loadedVersion = useRef<number | null>(null);
+  const [history] = useState(() => new History<{ widgets: OverlayWidget[]; fx: StudioFx }>());
+  const [safe, setSafe] = useState(false);
+  const [trying, setTrying] = useState<{ id: SceneId; since: number } | null>(null);
+  const stage = useRef<Stage | null>(null);
 
   // Take the saved overlay as the draft — once, and again whenever a newer
   // version arrives while there is nothing unsaved to lose.
@@ -98,7 +117,10 @@ export function LiveStudio() {
     if (loadedVersion.current === data.version) return;
     if (dirty && loadedVersion.current !== null) return;
     loadedVersion.current = data.version;
-    setWidgets(data.widgets);
+    const read = unpackFx(data.widgets);
+    setWidgets(data.widgets.filter((w) => w.kind !== FX_KIND));
+    setFx(read.fx);
+    setAhead(read.state === 'newer' ? data.widgets.find((w) => w.kind === FX_KIND) ?? null : null);
     setRenderIn(data.renderIn);
     setVerticalCrop(data.verticalCrop ?? null);
   }, [data, dirty]);
@@ -113,18 +135,39 @@ export function LiveStudio() {
     setDirty(true);
   };
 
-  const edit = (next: OverlayWidget[]) => {
-    setWidgets(next);
+  // Every change goes through here, so every change can be undone. One drag, or
+  // one slider being pulled, is one step. Read from a ref: a panel may change
+  // the widgets and the extras in the same tap.
+  const draft = useRef({ widgets, fx });
+  draft.current = { widgets, fx };
+  const change = (next: Partial<{ widgets: OverlayWidget[]; fx: StudioFx }>, tag = '') => {
+    history.note(draft.current, tag);
+    draft.current = { ...draft.current, ...next };
+    setWidgets(draft.current.widgets);
+    setFx(draft.current.fx);
     setDirty(true);
   };
-  const update = (id: string, change: Partial<OverlayWidget>) =>
-    edit(widgets.map((w) => (w.id === id ? { ...w, ...change } : w)));
+  const edit = (next: OverlayWidget[], tag?: string) => change({ widgets: next }, tag);
+  const editFx = (next: StudioFx) => change({ fx: next }, 'fx');
+  const step = (way: 'undo' | 'redo') => {
+    const to = history[way](draft.current);
+    if (!to) return;
+    draft.current = to;
+    setWidgets(to.widgets);
+    setFx(to.fx);
+    setDirty(true);
+  };
+  const update = (id: string, patch: Partial<OverlayWidget>, tag?: string) =>
+    edit(draft.current.widgets.map((w) => (w.id === id ? { ...w, ...patch } : w)), tag);
 
   const selected = widgets.find((w) => w.id === selectedId) ?? null;
   const sizes = tipGoalSizes(selected, portrait);
 
+  /** What a save sends: the widgets, with the extras riding along. */
+  const sending = (list: OverlayWidget[], extras = fx) => (ahead ? [...list, ahead] : packFx(list, extras));
+
   const add = (kind: OverlayKind) => {
-    if (widgets.length >= MAX_WIDGETS) {
+    if (sending([...widgets, newWidget(kind, widgets)]).length > MAX_WIDGETS) {
       toast.error(t('liveStudio.limit'));
       return;
     }
@@ -138,18 +181,72 @@ export function LiveStudio() {
     if (selectedId === id) setSelectedId(null);
   };
 
-  const move = (id: string, rect: OverlayRect) => update(id, portrait ? { portrait: rect } : { landscape: rect });
+  const move = (id: string, rect: OverlayRect) => update(id, portrait ? { portrait: rect } : { landscape: rect }, `move:${id}`);
 
   const save = useMutation({
-    mutationFn: () => saveMyOverlay({ renderIn, widgets, verticalCrop }),
-    onSuccess: (saved) => {
+    mutationFn: async () => {
+      if (!fxFits(fx)) throw new Error('too much');
+      const now = unpackFx(queryClient.getQueryData<CreatorOverlay>(myOverlayKey)?.widgets);
+      const sent = sending(widgets, now.state === 'ok' ? withLive(fx, now.fx) : fx);
+      return { sent, saved: await saveMyOverlay({ renderIn, widgets: sent, verticalCrop }) };
+    },
+    onSuccess: ({ sent, saved }) => {
       loadedVersion.current = saved.version;
       queryClient.setQueryData(myOverlayKey, saved);
       setDirty(false);
-      toast.success(t('liveStudio.saved'));
+      if (survived(sent, saved.widgets)) toast.success(t('liveStudio.saved'));
+      else toast.error(t('liveStudio.fx.notKept'));
     },
-    onError: () => toast.error(t('liveStudio.saveFailed')),
+    onError: (err) => toast.error(t(err instanceof Error && err.message === 'too much' ? 'liveStudio.fx.tooMuch' : 'liveStudio.saveFailed')),
   });
+
+  // Switching a scene, firing an effect or starting a game happens now, on top
+  // of the overlay the stream has. The draft is not sent with it.
+  const onAir = useMutation({
+    mutationFn: async (alter: (fx: StudioFx) => StudioFx) => {
+      const base = await getMyOverlay();
+      const read = unpackFx(base.widgets);
+      if (read.state === 'newer') throw new Error('newer');
+      const next = alter(read.fx);
+      const sent = packFx(base.widgets, next);
+      if (sent.length > MAX_WIDGETS || !fxFits(next)) throw new Error('too much');
+      const saved = await saveMyOverlay({ renderIn: base.renderIn, widgets: sent, verticalCrop: base.verticalCrop ?? null });
+      if (!survived(sent, saved.widgets)) throw new Error('not kept');
+      return { saved, next };
+    },
+    onSuccess: ({ saved, next }) => {
+      loadedVersion.current = saved.version;
+      queryClient.setQueryData(myOverlayKey, saved);
+      // With nothing unsaved the draft is simply what was saved.
+      setFx((mine) => (dirty ? withLive(mine, next) : next));
+    },
+    onError: (err) => {
+      const why = err instanceof Error ? err.message : '';
+      toast.error(t(why === 'not kept' ? 'liveStudio.fx.notKept' : why === 'too much' ? 'liveStudio.fx.tooMuch' : 'liveStudio.saveFailed'));
+    },
+  });
+  const liveNow = useMemo(() => unpackFx(data?.widgets).fx, [data]);
+  const goLive = (alter: (fx: StudioFx) => StudioFx) => onAir.mutateAsync(alter).then(() => true, () => false);
+  const { data: myRules } = useQuery<MyRules>({ queryKey: myRulesKey, queryFn: getMyRules, staleTime: 15_000 });
+
+  // The preview shows a scene only while the creator is trying it: one that is
+  // on air would otherwise sit over the layout being arranged.
+  const previewFx = useMemo<StudioFx>(
+    () => ({ ...fx, scenes: { ...fx.scenes, active: trying?.id ?? null, since: trying?.since ?? 0 } }),
+    [fx, trying],
+  );
+  const samples = useMemo<FxSamples>(() => {
+    const people = ['a', 'b', 'c'].map((k, i) => ({ address: `sample-${i}`, displayName: t(`liveStudio.fx.sample.${k}`) }));
+    return {
+      supporters: people.map((p, i) => ({ ...p, total: [48_000, 21_500, 9_000][i] })),
+      points: people.map((p, i) => ({ ...p, points: [1_240, 860, 410][i] })),
+      level: { level: 7, progressToNext: 0.62, currentStreakWeeks: 3 },
+    };
+  }, [t]);
+  const applyLayout = (p: LayoutPreset) => {
+    change({ widgets: p.widgets.map((w) => ({ ...w })) });
+    setSelectedId(null);
+  };
 
   // The creator's live poll, kept current by the control room below. The
   // preview shows it, or a stand-in so the poll widget can be placed offline.
@@ -238,6 +335,8 @@ export function LiveStudio() {
     };
   }, [token, bus, ruleBus]);
 
+  const covered = !!selected?.enabled && inSafeZone(portrait ? selected.portrait : selected.landscape, portrait);
+
   const test = useMutation({
     mutationFn: (kind: OverlayTestKind) =>
       sendOverlayTest(kind, kind === 'tip' ? { amount: 250_000, message: t('liveStudio.testMessage') } : {}),
@@ -255,6 +354,9 @@ export function LiveStudio() {
   if (!data) {
     return <LoadFailed icon="live" size="section" onRetry={refetch} />;
   }
+
+  // The one in front comes first, as it does on the picture.
+  const layers = drawOrder(widgets).slice().reverse();
 
   const previewTabs = (
     <PageTabs
@@ -296,11 +398,20 @@ export function LiveStudio() {
               <OverlayCreatorContext.Provider value={walletAddress ?? ''}>
                 <StudioStage
                   widgets={widgets}
+                  fx={previewFx}
                   portrait={portrait}
                   selectedId={selectedId}
                   stats={PREVIEW_STATS}
+                  poll={previewPoll}
+                  subathon={previewSubathon}
+                  hype={previewHype}
+                  samples={samples}
+                  creator={walletAddress ?? ''}
+                  safe={safe}
                   onSelect={setSelectedId}
                   onMove={move}
+                  onProtect={(rect) => change({ fx: { ...draft.current.fx, protect: { ...draft.current.fx.protect, [portrait ? 'portrait' : 'landscape']: rect } } }, 'protect')}
+                  onStage={(s) => (stage.current = s)}
                 />
               </OverlayCreatorContext.Provider>
               </HypeContext.Provider>
@@ -308,6 +419,34 @@ export function LiveStudio() {
               </PollContext.Provider>
             </RuleBusContext.Provider>
           </OverlayEventContext.Provider>
+          <div data-studio-tools className="mt-3 flex items-center gap-1">
+            {(['undo', 'redo'] as const).map((way) => {
+              const Icon = way === 'undo' ? Undo : Redo;
+              return (
+                <button
+                  key={way}
+                  type="button"
+                  aria-label={t(`liveStudio.fx.${way}`)}
+                  title={t(`liveStudio.fx.${way}`)}
+                  disabled={way === 'undo' ? !history.canUndo : !history.canRedo}
+                  onClick={() => step(way)}
+                  className="flex h-11 w-11 items-center justify-center rounded-lg text-white disabled:opacity-45 [@media(hover:hover)]:hover:bg-white/10"
+                >
+                  <Icon className="h-4 w-4" />
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              aria-pressed={safe}
+              onClick={() => setSafe((v) => !v)}
+              className="min-h-11 rounded-lg px-3 text-sm font-medium text-white aria-pressed:bg-white/15 [@media(hover:hover)]:hover:bg-white/10"
+            >
+              {t('liveStudio.fx.safeAreas')}
+            </button>
+          </div>
+          {covered && <p role="status" className="mt-1 text-sm text-zinc-300">{t('liveStudio.fx.covered')}</p>}
+          {ahead && <p role="status" className="mt-1 text-sm text-zinc-300">{t('liveStudio.fx.newer')}</p>}
         </PageSection>
 
         <PageSection
@@ -334,7 +473,7 @@ export function LiveStudio() {
             <p className="text-sm text-zinc-400">{t('liveStudio.empty')}</p>
           ) : (
             <ul className="-mx-2 space-y-1">
-              {widgets.map((w) => (
+              {layers.map((w, i) => (
                 <li
                   key={w.id}
                   data-active={w.id === selectedId ? 'true' : undefined}
@@ -343,9 +482,19 @@ export function LiveStudio() {
                     w.id === selectedId ? 'bg-white/10' : '[@media(hover:hover)]:hover:bg-white/5',
                   )}
                 >
-                  <button onClick={() => setSelectedId(w.id)} className="min-w-0 flex-1 truncate py-1 text-left text-sm text-white">
+                  <button type="button" aria-pressed={w.id === selectedId} onClick={() => setSelectedId(w.id)} className="min-h-11 min-w-0 flex-1 truncate py-1 text-left text-sm text-white">
                     {isKnownKind(w.kind) ? t(`liveStudio.kinds.${w.kind}`) : w.kind}
                   </button>
+                  {w.id === selectedId && layers.length > 1 && (
+                    <span className="flex flex-none">
+                      <button type="button" disabled={i === 0} aria-label={t('liveStudio.fx.forward')} title={t('liveStudio.fx.forward')} onClick={() => edit(reorder(widgets, w.id, 1))} className="flex h-11 w-9 items-center justify-center rounded-md text-zinc-300 disabled:opacity-45 [@media(hover:hover)]:hover:text-white">
+                        <ChevronUp className="h-4 w-4" />
+                      </button>
+                      <button type="button" disabled={i === layers.length - 1} aria-label={t('liveStudio.fx.back')} title={t('liveStudio.fx.back')} onClick={() => edit(reorder(widgets, w.id, -1))} className="flex h-11 w-9 items-center justify-center rounded-md text-zinc-300 disabled:opacity-45 [@media(hover:hover)]:hover:text-white">
+                        <ChevronDown className="h-4 w-4" />
+                      </button>
+                    </span>
+                  )}
                   <Switch
                     checked={w.enabled}
                     onCheckedChange={(v) => update(w.id, { enabled: v })}
@@ -383,10 +532,42 @@ export function LiveStudio() {
                     </div>
                   </fieldset>
                 )}
-                <WidgetSettings widget={selected} onChange={(settings) => update(selected.id, { settings })} />
+                <WidgetSettings widget={selected} onChange={(settings) => update(selected.id, { settings }, `set:${selected.id}`)} />
+                {!ahead && (
+                  <LookEditor
+                    key={selected.id}
+                    widget={selected}
+                    packs={fx.packs}
+                    wallet={walletAddress}
+                    onChange={(settings) => update(selected.id, { settings }, `look:${selected.id}`)}
+                    onPlay={() => playSample(selected, { bus, ruleBus, stage: stage.current, t })}
+                  />
+                )}
             </div>
           )}
         </PageSection>
+
+        {!ahead && (
+          <>
+            <PackPanel widgets={widgets} fx={fx} selected={selected} onWidgets={(next) => change({ widgets: next })} onFx={(next) => change({ fx: next })} />
+            <ShowPanel
+              fx={fx}
+              widgets={widgets}
+              rules={myRules?.rules ?? []}
+              wallet={walletAddress}
+              onFx={editFx}
+              onTryEffect={(effect) => stage.current?.effect(effect, `try-${Date.now()}`)}
+              onTrySequence={(s) => stage.current?.playSequence(s)}
+              onTryArrival={() => stage.current?.arrive(samples.supporters.slice(), 'vip')}
+              onTryScene={(id) => setTrying(id && { id, since: Date.now() })}
+              tryingScene={trying?.id ?? null}
+              onLive={(alter) => void goLive(alter)}
+              liveScene={liveNow.scenes.active}
+              busy={onAir.isPending}
+            />
+            <PresetPanel fx={fx} widgets={widgets} onFx={(next) => change({ fx: next })} onUse={applyLayout} />
+          </>
+        )}
 
         <PageSection title={t('liveStudio.test')}>
           <p className="mb-3 text-xs text-zinc-400">{t('liveStudio.testHint')}</p>
@@ -412,6 +593,7 @@ export function LiveStudio() {
 
       <StudioGroup id="viewers" title={t('liveStudio.groups.viewers')}>
         <PollPanel poll={poll} onPoll={setPoll} />
+        {!ahead && <GamePanel poll={poll} onPoll={setPoll} game={liveNow.game} onLive={goLive} />}
         <SubathonPanel subathon={subathon} onChange={setSubathon} />
         <RewardsPanel />
         <PointsPanel address={walletAddress} />
@@ -435,7 +617,8 @@ export function LiveStudio() {
         data-studio-save
         aria-hidden={!dirty && !save.isPending}
         className={cn(
-          'sticky bottom-4 z-10 flex justify-end transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.25,0.8,0.25,1)] motion-reduce:transition-none',
+          // Clear of the dock on phones, which would lie over the button.
+          'sticky bottom-24 z-10 flex justify-end lg:bottom-4 transition-[transform,visibility] duration-300 ease-[cubic-bezier(0.25,0.8,0.25,1)] motion-reduce:transition-none',
           dirty || save.isPending ? 'translate-y-0' : 'invisible translate-y-[calc(100%+2rem)]',
         )}
       >

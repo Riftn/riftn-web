@@ -55,6 +55,10 @@ import Volume2 from "@/components/ui/cut-icons/volume";
 import VolumeX from "@/components/ui/cut-icons/mute";
 import Maximize from "@/components/ui/cut-icons/fullscreen";
 import MessageSquare from "@/components/ui/cut-icons/messages";
+import EffectsIcon from "@/components/ui/cut-icons/superpowers";
+import { personPath } from '@/lib/profile-path';
+import { usesFx } from '@/lib/live-overlay/fx/kinds';
+import { setStreamEffects, useStreamEffects } from '@/lib/live-overlay/stream-effects';
 import PictureInPicture2 from "@/components/ui/cut-icons/picture-in-picture";
 import Gift from "@/components/ui/cut-icons/gifts";
 import Info from "@/components/ui/cut-icons/information";
@@ -982,6 +986,10 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const canToggleChatOverlay = chatOnPicture && !!stream.isLive && !streamEnded && !!stream.streamId && !!streamOverlay &&
     streamOverlay.version > 0 &&
     streamOverlay.widgets.some((widget) => widget.enabled && widget.kind === 'chat_box');
+  const streamEffects = useStreamEffects();
+  // Drawn into the video they are part of the picture, and there is nothing here to switch off.
+  const canToggleEffects = !!stream.streamId && !!streamOverlay && streamOverlay.version > 0 && streamOverlay.renderIn === 'app' &&
+    usesFx(streamOverlay.widgets) && (streamEnded ? !!stream.replayUrl : !!stream.isLive);
   const overlayRef = useRef(streamOverlay);
   overlayRef.current = streamOverlay;
   const queryClient = useQueryClient();
@@ -2099,6 +2107,11 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
   const openAudienceProfile = useCallback((path: string) => {
     void minimiseLive('video', path);
   }, [minimiseLive]);
+  // Someone in a ranking on the picture: their profile, with the stream kept playing.
+  const openRanked = useCallback((user: { username?: string; address?: string }) => {
+    const path = personPath(user);
+    if (path) void minimiseLive('video', path);
+  }, [minimiseLive]);
 
   /**
    * Hold the OS media session while this stream is audible, keyed on the
@@ -2560,8 +2573,21 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
     </Item>
   ) : null;
 
+  const effectsRow = (Item: typeof DropdownMenuItem | typeof LiveHoldRow) => canToggleEffects ? (
+    <Item
+      role="menuitemcheckbox"
+      aria-checked={streamEffects}
+      onSelect={(e) => { e.preventDefault(); setStreamEffects(!streamEffects); }}
+      className="text-white hover:bg-zinc-700 focus:bg-zinc-700 focus:text-white cursor-pointer gap-2"
+    >
+      <EffectsIcon className="w-4 h-4" />
+      <span className="flex-1">{t('liveOverlay.fx.streamEffects', 'Stream effects')}</span>
+      {streamEffects && <CheckIcon className="w-4 h-4" />}
+    </Item>
+  ) : null;
+
   const onOptionsClick = (event: React.MouseEvent<HTMLButtonElement>) => {
-    if (!walletAddress && !canToggleChatOverlay && !lightOption && !phoneRoom) {
+    if (!walletAddress && !canToggleChatOverlay && !canToggleEffects && !lightOption && !phoneRoom) {
       event.preventDefault();
       event.stopPropagation();
       openLoginModal();
@@ -2718,8 +2744,9 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
         {clearScreenRow(DropdownMenuItem)}
         {secondLiveRow(DropdownMenuItem)}
         {chatOverlayRow(DropdownMenuItem)}
+        {effectsRow(DropdownMenuItem)}
         {lightOption}
-        {!walletAddress && (canToggleChatOverlay || lightOption || phoneRoom) ? signInRow(DropdownMenuItem) : optionRows(DropdownMenuItem)}
+        {!walletAddress && (canToggleChatOverlay || canToggleEffects || lightOption || phoneRoom) ? signInRow(DropdownMenuItem) : optionRows(DropdownMenuItem)}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -3310,12 +3337,14 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
               videoRef={videoRef}
               initialViewers={Number(livePresence) || 0}
               creator={stream.creatorId}
+              effects={streamEffects}
+              onPerson={openRanked}
             />
           </Suspense>
         )}
         {streamOverlay && streamOverlay.version > 0 && streamEnded && stream.replayUrl && stream.streamId && (
           <Suspense fallback={null}>
-            <ReplayOverlayLayer streamId={stream.streamId} overlay={streamOverlay} videoRef={replayRef} />
+            <ReplayOverlayLayer streamId={stream.streamId} overlay={streamOverlay} videoRef={replayRef} effects={streamEffects} />
           </Suspense>
         )}
         {/* A hype train is the room's, whatever overlay the creator has: drawn
@@ -3642,6 +3671,7 @@ export function LiveStreamCard({ stream: streamProp, postPage, chatSlot, immersi
             </LiveHoldRow>
           )}
           {chatOverlayRow(LiveHoldRow)}
+          {effectsRow(LiveHoldRow)}
           {lightUrl && !streamEnded && (['auto', 'light', 'source'] as const).map((quality) => (
             <LiveHoldRow key={quality} role="menuitemradio" aria-checked={lightPick === quality} onSelect={() => setLightChoice(quality)}>
               <VideoIcon className="w-4 h-4" />

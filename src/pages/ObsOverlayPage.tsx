@@ -14,7 +14,7 @@
  *   ?w=<widgetId>   one widget, filling the whole source (one source per widget)
  *   ?diag=1         connection state on screen, for when something is not showing
  */
-import { lazy, Suspense, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -23,6 +23,7 @@ import { SEOHead } from '@/components/SEOHead';
 import { getOverlayByToken, OverlayNotFoundError, type TokenOverlay } from '@/lib/api/dehub/live-overlay';
 import { drawOrder, placeWidget, rectFor, spillsOverPicture } from '@/lib/live-overlay/layout';
 import { isAlertKind, isKnownKind, newWidget, type OverlayKind } from '@/lib/live-overlay/registry';
+import type { OverlayWidget } from '@/lib/live-overlay/types';
 import { createOverlayEventBus, OverlayEventContext } from '@/components/app/live/overlay/overlay-events';
 import { OverlayWidgetView } from '@/components/app/live/overlay/overlay-widgets';
 import { useOverlayChat } from '@/hooks/use-overlay-chat';
@@ -30,6 +31,11 @@ import { createRuleBus, RuleAudio, RuleBusContext } from '@/components/app/live/
 import { PollContext, useStreamPoll } from '@/components/app/live/overlay/poll';
 import { OverlayCreatorContext, SubathonContext, useStreamSubathon } from '@/components/app/live/overlay/subathon';
 import { HypeContext, useStreamHype } from '@/components/app/live/overlay/hype-train';
+import { useFxLayer } from '@/components/app/live/overlay/fx/use-fx-layer';
+import { isTipTtsEnabled } from '@/lib/live/tip-tts';
+
+/** Nothing on it yet, or a link that was replaced: draw nothing. */
+const EMPTY = { widgets: [], stats: { totalTips: 0, followers: 0 }, controls: null };
 
 const ObsPet = lazy(() => import('@/components/app/pet/ObsPet'));
 
@@ -154,13 +160,29 @@ export default function ObsOverlayPage() {
     };
   }, [streamId, rules]);
 
-  const picture = { left: 0, top: 0, width: size.w, height: size.h };
+  const picture = useMemo(() => ({ left: 0, top: 0, width: size.w, height: size.h }), [size]);
   const portrait = size.h > size.w;
   // The poll is burned in for people watching the video somewhere the app's
   // buttons are not: they vote with `!vote 2` in chat.
   const polls = useStreamPoll(streamId, false);
   const subathon = useStreamSubathon(streamId, data?.subathon);
   const hype = useStreamHype(streamId);
+  const fx = useFxLayer(data && !notFound ? data.widgets : undefined);
+  const layerRef = useRef<HTMLDivElement>(null);
+  const place = useCallback(
+    (w: OverlayWidget) => {
+      if (!onlyWidget) return placeWidget(rectFor(w, portrait), picture);
+      // One widget fills its source, less the room its halo and sparks need.
+      const edge = Math.min(picture.width, picture.height) * 0.07;
+      return w.kind === 'frame' || w.kind === 'media' ? picture : { left: edge, top: edge, width: picture.width - edge * 2, height: picture.height - edge * 2 };
+    },
+    [onlyWidget, portrait, picture],
+  );
+  const chatScene = fx.state?.stage.activeScene === 'chat';
+  const shows = useCallback((w: OverlayWidget) => (onlyWidget ? w.id === onlyWidget : w.kind !== 'chat_box'), [onlyWidget]);
+  // The rule RuleAudio follows: the whole scene is heard, and only where the overlay is shown.
+  const inVideo = data?.renderIn === 'video';
+  const loudness = useCallback(() => (inVideo && !onlyWidget && isTipTtsEnabled() ? 1 : 0), [inVideo, onlyWidget]);
   const placed =
     data && !notFound
       ? drawOrder(
@@ -170,17 +192,20 @@ export default function ObsOverlayPage() {
               isKnownKind(w.kind) &&
               // Viewers' players draw the chat. A source made for the chat alone still shows it.
               (onlyWidget ? w.id === onlyWidget : w.kind !== 'chat_box') &&
-              !(data.controls?.alertsPaused && isAlertKind(w.kind)),
+              !(data.controls?.alertsPaused && isAlertKind(w.kind)) &&
+              !fx.takes(w),
           ),
         )
       : [];
+  const pollTaken = !!data && fx.takes(data.widgets.find((w) => w.enabled && w.kind === 'poll') ?? newWidget('poll', []));
   // A poll shows in the whole scene even if the creator never placed one: they started it to be seen.
   const widgets =
-    !onlyWidget && polls.poll && data && !notFound && !placed.some((w) => w.kind === 'poll')
+    !onlyWidget && polls.poll && data && !notFound && !pollTaken && !placed.some((w) => w.kind === 'poll')
       ? [...placed, newWidget('poll', placed)]
       : placed;
+  const order = data ? drawOrder(data.widgets) : [];
   // A chat box hears the stream's chat room, which is keyed by the post's token id.
-  useOverlayChat(data?.live?.tokenId ?? null, widgets.some((w) => w.kind === 'chat_box'), bus.publish);
+  useOverlayChat(data?.live?.tokenId ?? null, widgets.some((w) => w.kind === 'chat_box') || (!onlyWidget && chatScene) || (!!onlyWidget && !!fx.state?.wantsChat && !!data?.widgets.some((w) => w.id === onlyWidget && w.kind === 'chat_box')), bus.publish);
 
   return (
     <OverlayEventContext.Provider value={bus}>
@@ -193,7 +218,26 @@ export default function ObsOverlayPage() {
               where the overlay is shown, or viewers' apps would play them too. */}
           {!onlyWidget && <RuleAudio playLive={data?.renderIn === 'video'} />}
           <SEOHead title={t('liveStudio.obs.pageTitle')} noindex noCanonical />
-          <div data-live-overlay data-overlay-layer data-obs-page style={{ position: 'fixed' }} aria-hidden>
+          <div ref={layerRef} data-live-overlay data-overlay-layer data-obs-page style={{ position: 'fixed' }} aria-hidden>
+            {fx.Layer && (
+              <fx.Layer
+                overlay={data ?? EMPTY}
+                picture={picture}
+                place={place}
+                shows={shows}
+                full={!onlyWidget}
+                alone={!!onlyWidget}
+                streamId={streamId ?? ''}
+                creator={data?.creator?.address ?? ''}
+                poll={polls.poll}
+                subathon={subathon}
+                hype={hype}
+                viewers={0}
+                sound={loudness}
+                shakes={onlyWidget ? undefined : layerRef}
+                onState={fx.onState}
+              />
+            )}
             {widgets.map((widget) => {
               // One widget per source: it takes the whole source and OBS places it.
               const rect = rectFor(widget, portrait);
@@ -205,6 +249,7 @@ export default function ObsOverlayPage() {
                 height: box.height,
                 '--ow-h': `${box.height}px`,
                 '--ow-w': `${box.width}px`,
+                ...(fx.Layer ? { zIndex: 1 + order.indexOf(widget) } : null),
               } as CSSProperties;
               return (
                 <div key={widget.id} data-overlay-widget={widget.kind} data-ow-spill={(!onlyWidget && spillsOverPicture(widget)) || undefined} style={style}>
@@ -247,7 +292,7 @@ export default function ObsOverlayPage() {
                 `${t('liveStudio.obs.diagLink')}: ${notFound ? t('liveStudio.obs.diagDead') : data ? t('liveStudio.obs.diagOk') : '…'}`,
                 `${t('liveStudio.obs.diagControl')}: ${joined === null ? '…' : joined ? t('liveStudio.obs.diagOk') : t('liveStudio.obs.diagDead')}`,
                 `${t('liveStudio.obs.diagStream')}: ${streamId ?? t('liveStudio.obs.diagOffline')}`,
-                `${t('liveStudio.obs.diagWidgets')}: ${widgets.length}`,
+                `${t('liveStudio.obs.diagWidgets')}: ${widgets.length + (data && !notFound ? data.widgets.filter((w) => w.enabled && isKnownKind(w.kind) && shows(w) && fx.takes(w)).length : 0)}`,
                 `${t('liveStudio.obs.diagLastEvent')}: ${lastEventAt ? `${Math.round((Date.now() - lastEventAt) / 1000)}s` : '—'}`,
               ].join('\n')}
             </pre>

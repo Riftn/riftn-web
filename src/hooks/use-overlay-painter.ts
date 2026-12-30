@@ -18,6 +18,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useLiveAudience } from '@/hooks/use-live-audience';
+import { useOverlayChat } from '@/hooks/use-overlay-chat';
 import { useLiveRoomEvents } from '@/hooks/use-live-room-events';
 import { streamOverlayKey, useStreamOverlay } from '@/hooks/use-stream-overlay';
 import { useStreamPoll } from '@/components/app/live/overlay/poll';
@@ -25,6 +26,8 @@ import { useStreamSubathon } from '@/components/app/live/overlay/subathon';
 import { useStreamHype } from '@/components/app/live/overlay/hype-train';
 import { getPointsBoard } from '@/lib/api/dehub/live-subathon';
 import { getStreamerProgress } from '@/lib/api/dehub/livestream';
+import { unpackFx } from '@/lib/live-overlay/fx/config';
+import { usesFx } from '@/lib/live-overlay/fx/kinds';
 import { setting } from '@/lib/live-overlay/registry';
 import { createOverlayPainter, visibleWidgets, type OverlayPainter } from '@/lib/studio/overlay-painter';
 
@@ -75,7 +78,19 @@ export function useOverlayPainter({ streamId, tokenId, creator, enabled, initial
     painter?.setOverlay(overlay ?? null);
   }, [painter, overlay]);
 
-  const kinds = useMemo(() => new Set(visibleWidgets(overlay, false).map((w) => w.kind)), [overlay]);
+  // What the creator switched on beside their widgets needs feeding too.
+  const kinds = useMemo(() => {
+    const out = new Set(visibleWidgets(overlay, false).map((w) => w.kind));
+    if (!usesFx(overlay?.widgets)) return out;
+    const { fx } = unpackFx(overlay?.widgets);
+    const on = (m: string) => fx.effects.triggers.some((x) => x.on === m) || fx.sequences.some((x) => x.enabled && x.on === m);
+    if (fx.game?.id === 'king' || (fx.arrivals.on && fx.arrivals.tiers.level)) out.add('points_board');
+    if (fx.scenes.active === 'ending' || (fx.arrivals.on && fx.arrivals.tiers.supporter)) out.add('top_supporters');
+    if (fx.scenes.active === 'chat') out.add('chat_box');
+    if (on('hype')) out.add('hype_train');
+    if (on('rule')) out.add('rule_alert');
+    return out;
+  }, [overlay]);
   const settingsOf = (kind: string) => overlay?.widgets.find((w) => w.enabled && w.kind === kind)?.settings;
 
   useEffect(() => {
@@ -106,6 +121,9 @@ export function useOverlayPainter({ streamId, tokenId, creator, enabled, initial
       }, 1500);
     }
   });
+
+  // The chat scene is a picture of the chat, so it is the one time chat goes into the video.
+  useOverlayChat(tokenId, live && kinds.has('chat_box'), (event) => painterRef.current?.publish(event), true);
 
   // Fired stream rules: alerts and wheels. Sounds and read-aloud are the
   // studio's to play into the broadcast's audio, not the painter's.
@@ -148,7 +166,7 @@ export function useOverlayPainter({ streamId, tokenId, creator, enabled, initial
   }, [painter, audience]);
 
   // Same keys as the DOM widgets' queries, so a studio preview and the painter share one fetch.
-  const pointsCount = Math.min(10, Math.max(1, setting(settingsOf('points_board'), 'count', 5)));
+  const pointsCount = Math.min(10, Math.max(1, setting(settingsOf('points_board'), 'count', kinds.has('points_board') && !settingsOf('points_board') ? 10 : 5)));
   const { data: points } = useQuery({
     queryKey: ['points-board', creator ?? '', pointsCount],
     queryFn: () => getPointsBoard(creator ?? '', pointsCount),

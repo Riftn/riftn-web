@@ -26,6 +26,10 @@ import type { LivePoll } from '@/lib/live-overlay/polls';
 import { isAlertKind, isKnownKind, newWidget, type OverlayKind } from '@/lib/live-overlay/registry';
 import type { RuleFired } from '@/lib/live-overlay/rules';
 import type { CreatorOverlay, OverlayStats, OverlayWidget, PublicOverlay } from '@/lib/live-overlay/types';
+import { PictureStore, loadOverlayFonts, webHost } from '@/lib/live-overlay/fx-web';
+import type { Pen } from '@/lib/live-overlay/fx/pen';
+import { usesFx } from '@/lib/live-overlay/fx/kinds';
+import { KING_ID, Stage, bleedOf } from '@/lib/live-overlay/fx/stage';
 import { COIN_URL, EmojiSprites, ImageStore } from './overlay-paint/draw';
 import { defaultTranslate, type Translate } from './overlay-paint/strings';
 import { FONT_FAMILY, TextKit } from './overlay-paint/text';
@@ -167,6 +171,12 @@ export function createOverlayPainter(options: OverlayPainterOptions = {}): Overl
   let placed: Placed[] = [];
   let disposed = false;
 
+  // Widgets wearing a pack, scenes and effects: the engine viewers' players and
+  // OBS use, painting onto the outgoing picture instead.
+  const pictures = new PictureStore();
+  const stage = new Stage(webHost({ t: (key, o) => sh.t(key, o), pictures, reduced: () => false }), { clock, wall: wallClock });
+  let dressed = false;
+
   // Widths measured before Manrope finished loading are the fallback font's.
   // Ask for the weights the widgets use, and re-measure once fonts land.
   const fonts = typeof document !== 'undefined' ? document.fonts : undefined;
@@ -188,7 +198,10 @@ export function createOverlayPainter(options: OverlayPainterOptions = {}): Overl
    */
   const reconcile = () => {
     const before = new Map(placed.map((p) => [p.widget.id, p]));
-    placed = visibleWidgets(overlay, !!sh.poll).map((widget) => {
+    dressed = usesFx(overlay?.widgets);
+    const shown = visibleWidgets(overlay, !!sh.poll);
+    if (dressed && stage.needsKing) shown.push({ ...newWidget('points_board', shown), id: KING_ID });
+    placed = shown.map((widget) => {
       const kept = before.get(widget.id);
       const settings = widget.settings || {};
       if (kept && kept.widget.kind === widget.kind) {
@@ -205,6 +218,8 @@ export function createOverlayPainter(options: OverlayPainterOptions = {}): Overl
       if (disposed) return;
       overlay = next;
       sh.stats = next && 'stats' in next && next.stats ? next.stats : NO_STATS;
+      stage.setOverlay(next ? { widgets: next.widgets, stats: sh.stats, controls: next.controls } : null);
+      loadOverlayFonts(stage.fonts);
       reconcile();
     },
 
@@ -212,6 +227,7 @@ export function createOverlayPainter(options: OverlayPainterOptions = {}): Overl
       if (disposed || !raw || typeof raw !== 'object') return;
       const event = raw as LiveRoomEvent;
       if (typeof event.type !== 'string' || !EVENT_TYPES.has(event.type)) return;
+      stage.publish(event);
       if (event.type === 'viewers') {
         if (Number.isFinite(event.count)) sh.viewers = event.count;
         return;
@@ -222,6 +238,7 @@ export function createOverlayPainter(options: OverlayPainterOptions = {}): Overl
 
     fireRule(fired) {
       if (disposed || !fired) return;
+      stage.fireRule(fired);
       const now = clock();
       for (const p of placed) p.painter.onRule?.(fired, now);
     },
@@ -229,33 +246,40 @@ export function createOverlayPainter(options: OverlayPainterOptions = {}): Overl
     setPoll(poll) {
       const had = !!sh.poll;
       sh.poll = poll;
+      stage.setPoll(poll);
       if (had !== !!poll) reconcile();
     },
 
     setSubathon(subathon) {
       sh.subathon = subathon;
+      stage.setSubathon(subathon);
     },
 
     setHype(train) {
       sh.hype = train;
+      stage.setHype(train);
     },
 
     setTopSupporters(rows) {
       sh.supporters = [...rows];
       sh.supportersVersion += 1;
+      stage.setTopSupporters(rows);
     },
 
     setPointsBoard(rows) {
       sh.points = [...rows];
       sh.pointsVersion += 1;
+      stage.setPointsBoard(rows);
     },
 
     setStreamerLevel(level) {
       sh.level = level;
+      stage.setStreamerLevel(level);
     },
 
     setViewerCount(count) {
       if (Number.isFinite(count)) sh.viewers = count;
+      stage.setViewerCount(count);
     },
 
     setTranslator(translate) {
@@ -264,7 +288,7 @@ export function createOverlayPainter(options: OverlayPainterOptions = {}): Overl
     },
 
     paint(ctx, width, height, now) {
-      if (disposed || !placed.length || !(width > 0) || !(height > 0)) return;
+      if (disposed || !(placed.length || dressed) || !(width > 0) || !(height > 0)) return;
       sh.ctx = ctx;
       sh.now = now;
       sh.wall = wallClock();
@@ -272,10 +296,36 @@ export function createOverlayPainter(options: OverlayPainterOptions = {}): Overl
       sh.unit = Math.min(width, height) / 720;
       sh.hair = Math.max(1, sh.unit);
 
+      const pen = ctx as unknown as Pen;
+      const guard = (paint: () => void) => {
+        ctx.save();
+        try {
+          paint();
+        } catch (error) {
+          options.onError?.(error, placed[0]?.widget);
+        }
+        ctx.restore();
+      };
       ctx.save();
+      if (dressed) {
+        guard(() => stage.paintBack(pen, width, height, now));
+        const { dx, dy } = stage.shake(now);
+        if (dx || dy) ctx.translate(dx * width, dy * height);
+      }
       for (const p of placed) {
+        if (dressed && stage.hidden(p.widget)) continue;
         const box = widgetBox(p.widget, width, height, p.box);
         if (!(box.w > 0) || !(box.h > 0)) continue;
+        if (dressed && (p.widget.id === KING_ID || stage.draws(p.widget))) {
+          const bleed = p.widget.kind === 'frame' ? 0 : bleedOf(box.w, box.h);
+          guard(() => {
+            ctx.beginPath();
+            ctx.rect(box.x - bleed, box.y - bleed, box.w + bleed * 2, box.h + bleed * 2);
+            ctx.clip();
+            stage.paintWidget(p.widget, pen, box, now);
+          });
+          continue;
+        }
         ctx.save();
         // Each widget is clipped to its box, as `[data-overlay-widget]` is.
         ctx.beginPath();
@@ -293,11 +343,14 @@ export function createOverlayPainter(options: OverlayPainterOptions = {}): Overl
         }
         ctx.restore();
       }
+      if (dressed) guard(() => stage.paintFront(pen, width, height, now));
       ctx.restore();
     },
 
     dispose() {
       disposed = true;
+      stage.dispose();
+      pictures.close();
       fonts?.removeEventListener?.('loadingdone', onFontsLoaded);
       placed = [];
       overlay = null;

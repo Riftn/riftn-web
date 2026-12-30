@@ -18,7 +18,7 @@ interface Props {
   onChange: (settings: Record<string, unknown>) => void;
 }
 
-function Field({ label, hint, children }: { label: string; hint?: string; children: (id: string) => ReactNode }) {
+export function Field({ label, hint, children }: { label: string; hint?: string; children: (id: string) => ReactNode }) {
   const id = useId();
   return (
     <div>
@@ -31,7 +31,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   );
 }
 
-function Toggle({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
+export function Toggle({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
   const id = useId();
   return (
     <label htmlFor={id} className="flex cursor-pointer items-start justify-between gap-4">
@@ -44,7 +44,7 @@ function Toggle({ label, hint, checked, onChange }: { label: string; hint?: stri
   );
 }
 
-const selectClass = `${SETTINGS_FIELD_CLASS} w-full border px-3 text-sm`;
+export const selectClass = `${SETTINGS_FIELD_CLASS} w-full border px-3 text-sm`;
 
 export function WidgetSettings({ widget, onChange }: Props) {
   const { t } = useTranslation();

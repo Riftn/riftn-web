@@ -1887,5 +1887,8 @@ export function createWidget(kind: OverlayKind, sh: Shared, settings: Record<str
       return new TipJar(sh, settings);
     case 'hype_train':
       return new HypeTrainWidget(sh, settings);
+    case 'media':
+      // The overlay engine's to draw.
+      return { settings, paint: () => undefined };
   }
 }

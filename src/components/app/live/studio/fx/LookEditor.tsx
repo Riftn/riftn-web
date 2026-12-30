@@ -1,0 +1,73 @@
+/** One widget's look and motion, on top of its pack. */
+import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/button';
+import { SETTINGS_LABEL_CLASS } from '@/components/app/settings/SettingsRow';
+import { lookOf, styleOf, withLook, type CreatorPack, type Look } from '@/lib/live-overlay/fx/config';
+import { EASES, MOVES, PARTICLES } from '@/lib/live-overlay/fx/motion';
+import { FONT_IDS, FONT_NAMES } from '@/lib/live-overlay/fx/pen';
+import { isAlertKind } from '@/lib/live-overlay/registry';
+import type { OverlayWidget } from '@/lib/live-overlay/types';
+import { PictureField, Pick, Range, SoundField, TextButton, percent } from './controls';
+
+interface Props {
+  widget: OverlayWidget;
+  packs: readonly CreatorPack[];
+  wallet?: string | null;
+  onChange: (settings: Record<string, unknown>) => void;
+  onPlay: () => void;
+}
+
+export function LookEditor({ widget, packs, wallet, onChange, onPlay }: Props) {
+  const { t } = useTranslation();
+  const s = widget.settings ?? {};
+  const look = lookOf(s);
+  const set = (change: Look) => onChange(withLook(s, { ...look, ...change }));
+  if (widget.kind === 'media') return <PictureField wallet={wallet} value={look.image} label={t('liveStudio.kinds.media')} onChange={(image) => set({ image })} />;
+  const style = styleOf(s, packs);
+  if (!style) return null;
+  const seconds = (ms: number) => t('liveStudio.fx.look.seconds', { n: (ms / 1000).toFixed(1) });
+  const alert = isAlertKind(widget.kind) && widget.kind !== 'spin_wheel';
+
+  return (
+    <div data-look-editor className="mt-4 space-y-4 border-t border-white/10 pt-4">
+      <div className="flex items-center justify-between gap-3">
+        <h4 className="text-sm font-semibold text-white">{t('liveStudio.fx.look.title')}</h4>
+        <Button size="sm" variant="outline" onClick={onPlay}>
+          {t('liveStudio.fx.look.play')}
+        </Button>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Pick label={t('liveStudio.fx.look.enter')} value={style.enter} options={MOVES.map((m) => [m, t(`liveStudio.fx.moves.${m}`)] as const)} onChange={(enter) => set({ enter })} />
+        <Range label={t('liveStudio.fx.look.enterMs')} value={style.enterMs} min={120} max={3000} step={20} show={seconds} onChange={(enterMs) => set({ enterMs })} />
+        {alert && (
+          <>
+            <Pick label={t('liveStudio.fx.look.exit')} value={style.exit} options={MOVES.map((m) => [m, t(`liveStudio.fx.moves.${m}`)] as const)} onChange={(exit) => set({ exit })} />
+            <Range label={t('liveStudio.fx.look.exitMs')} value={style.exitMs} min={100} max={2000} step={20} show={seconds} onChange={(exitMs) => set({ exitMs })} />
+          </>
+        )}
+        <Pick label={t('liveStudio.fx.look.ease')} value={style.ease} options={EASES.map((m) => [m, t(`liveStudio.fx.eases.${m}`)] as const)} onChange={(ease) => set({ ease })} />
+        <Range label={t('liveStudio.fx.look.power')} value={style.power} min={0} max={1.5} step={0.05} show={percent} onChange={(power) => set({ power })} />
+        <Pick label={t('liveStudio.fx.look.particles')} value={style.particles} options={PARTICLES.map((m) => [m, t(`liveStudio.fx.particles.${m}`)] as const)} onChange={(particles) => set({ particles })} />
+        {style.particles !== 'none' && <Range label={t('liveStudio.fx.look.density')} value={style.density} min={0} max={1} step={0.05} show={percent} onChange={(density) => set({ density })} />}
+        <Pick label={t('liveStudio.fx.look.font')} value={style.skin.display} options={FONT_IDS.map((f) => [f, FONT_NAMES[f]] as const)} onChange={(font) => set({ font })} />
+        <label className="block">
+          <span className={SETTINGS_LABEL_CLASS}>{t('liveStudio.fields.accent')}</span>
+          <input type="color" value={look.accent ?? style.skin.accent} onChange={(e) => set({ accent: e.target.value })} className="h-11 w-16 cursor-pointer rounded-xl border border-zinc-700 bg-zinc-800 p-1" />
+        </label>
+        <Range label={t('liveStudio.fx.look.plate')} value={style.plate} min={0} max={1} step={0.05} show={percent} onChange={(plate) => set({ plate })} />
+        <Range label={t('liveStudio.fx.look.opacity')} value={style.opacity} min={0.2} max={1} step={0.05} show={percent} onChange={(opacity) => set({ opacity })} />
+        <Range label={t('liveStudio.fx.look.scale')} value={style.scale} min={0.5} max={1.5} step={0.05} show={percent} onChange={(scale) => set({ scale })} />
+        <Range label={t('liveStudio.fx.look.shiftX')} value={style.shiftX} min={-0.5} max={0.5} step={0.01} show={percent} onChange={(shiftX) => set({ shiftX })} />
+        <Range label={t('liveStudio.fx.look.shiftY')} value={style.shiftY} min={-0.5} max={0.5} step={0.01} show={percent} onChange={(shiftY) => set({ shiftY })} />
+      </div>
+      {alert && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <SoundField wallet={wallet} value={look.sound} onChange={(sound) => set({ sound })} />
+          {look.sound && <Range label={t('liveStudio.fx.look.volume')} value={style.volume} min={0} max={1} step={0.05} show={percent} onChange={(volume) => set({ volume })} />}
+          <PictureField wallet={wallet} value={look.image} label={t('liveStudio.fx.look.picture')} onChange={(image) => set({ image })} />
+        </div>
+      )}
+      {Object.keys(look).length > 0 && <TextButton onClick={() => onChange(withLook(s, {}))}>{t('liveStudio.fx.look.reset')}</TextButton>}
+    </div>
+  );
+}
