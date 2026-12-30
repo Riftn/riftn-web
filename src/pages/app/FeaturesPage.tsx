@@ -1472,7 +1472,7 @@ function BuildBoard() {
     () => sortRows(withoutFocused(notFeasibleFeatures).filter(matchesFilters)),
     [notFeasibleFeatures, withoutFocused, matchesFilters, sortRows],
   );
-  const notFeasibleCount = (notFeasibleFeatures?.length ?? 0) + privateByStatus.declined.length;
+  const notFeasibleCount = (notFeasibleFeatures ?? []).filter(mayList).length + privateByStatus.declined.length;
   const visibleShipped = useMemo(
     () => sortRows(withoutFocused(shippedFeatures).filter(matchesFilters)),
     [shippedFeatures, withoutFocused, matchesFilters, sortRows],
@@ -1524,9 +1524,10 @@ function BuildBoard() {
   const { data: counts } = useFeatureCounts(authorWallet);
 
   const remainingCount = (counts?.open ?? features.length) + privateByStatus.requests.length;
+  // Only what the list below shows: rows of people you muted or blocked don't count.
   const tabCount = (rows: FeatureRequest[] | undefined, privateRows: FeatureRequest[]) => countsFollowFilters
-    ? (rows ?? []).filter(matchesFilters).length + privateRows.filter(matchesFilters).length
-    : (rows?.length ?? 0) + privateRows.length;
+    ? (rows ?? []).filter(row => mayList(row) && matchesFilters(row)).length + privateRows.filter(matchesFilters).length
+    : (rows ?? []).filter(mayList).length + privateRows.length;
   // The newest rows alone say nothing about how many there are.
   const shippedCount = countsFollowFilters
     ? tabCount(shippedFeatures, privateByStatus.shipped)
