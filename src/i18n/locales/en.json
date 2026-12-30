@@ -12907,6 +12907,7 @@
     "unlike": "Unlike"
   },
   "audioPost": {
+    "lyricsNotAdded": "Your post is up, but the lyrics were not saved. Add them from Edit post.",
     "back15": "Back 15 seconds",
     "forward15": "Forward 15 seconds",
     "popOut": "Pop out",

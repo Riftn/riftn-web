@@ -732,6 +732,8 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         onPollChange={actions.setPoll}
         quiz={state.quiz}
         onQuizChange={actions.setQuiz}
+        lyrics={state.lyrics}
+        onLyricsChange={computed.takesLyrics && !comicMode ? actions.setLyrics : undefined}
         onMediaFullscreenChange={setMediaFullscreenOpen}
         onMediaEditorChange={setMediaEditorOpen}
         draftVideo={state.draftVideo}

@@ -62,6 +62,8 @@ export interface BaseFeedItem {
   imageTags?: { address?: string; username: string; i: number; x: number; y: number }[];
   /** A quiz hangs off this post (GET /quiz/:tokenId). */
   hasQuiz?: boolean;
+  /** The creator wrote this song's lyrics (GET /post-lyrics/:tokenId). */
+  hasLyrics?: boolean;
   /** The file this post hands out: free, or for a price in tokens (POST /post-files/:tokenId/buy). */
   postFile?: import('@/lib/api/dehub/post-files').PostFile;
   /** Content warning: the post opens collapsed behind this one line. */

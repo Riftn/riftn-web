@@ -1,3 +1,4 @@
+import { LyricsField } from '@/components/app/audio/LyricsField';
 import { openOutside } from '@/lib/outside-links';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { ExtraVideosStrip } from './ExtraVideosStrip';
@@ -133,6 +134,9 @@ interface PostContentAreaProps {
   /** Create Post > Quiz. */
   quiz?: QuizDraft | null;
   onQuizChange?: (quiz: QuizDraft | null) => void;
+  /** Music only: the song's own words. */
+  lyrics?: string;
+  onLyricsChange?: (lyrics: string) => void;
   onMediaFullscreenChange?: (open: boolean) => void;
   onMediaEditorChange?: (open: boolean) => void;
   /** The attached video's early upload. */
@@ -282,6 +286,8 @@ export function PostContentArea({
   onPollChange,
   quiz,
   onQuizChange,
+  lyrics,
+  onLyricsChange,
   onMediaFullscreenChange,
   onMediaEditorChange,
   draftVideo,
@@ -1087,6 +1093,9 @@ export function PostContentArea({
             onChange={onPollChange}
             onRemove={() => onPollChange(null)}
           />
+        )}
+        {onLyricsChange && (
+          <LyricsField value={lyrics ?? ''} onChange={onLyricsChange} className="mt-3 rounded-xl border border-white/10 bg-white/5 px-3 py-2" />
         )}
         {quiz && onQuizChange && (
           <QuizEditor quiz={quiz} onChange={onQuizChange} onRemove={() => onQuizChange(null)} />

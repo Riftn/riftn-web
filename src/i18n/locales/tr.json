@@ -12907,6 +12907,7 @@
     "unlike": "Beğeniyi kaldır"
   },
   "audioPost": {
+    "lyricsNotAdded": "Gönderin yayında ama şarkı sözleri kaydedilmedi. Gönderiyi düzenle bölümünden ekle.",
     "back15": "15 saniye geri",
     "forward15": "15 saniye ileri",
     "popOut": "Ayrı pencere",

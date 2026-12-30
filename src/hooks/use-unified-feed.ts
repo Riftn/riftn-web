@@ -132,6 +132,8 @@ export interface UnifiedFeedItem {
   imageTags?: { address?: string; username: string; i: number; x: number; y: number }[];
   /** A quiz hangs off this post (GET /quiz/:tokenId). */
   hasQuiz?: boolean;
+  /** The creator wrote this song's lyrics (GET /post-lyrics/:tokenId). */
+  hasLyrics?: boolean;
   /** The file this post hands out: free, or for a price in tokens (POST /post-files/:tokenId/buy). */
   postFile?: import('@/lib/api/dehub/post-files').PostFile;
   /** Content warning: the post opens collapsed behind this one line. */
@@ -403,6 +405,7 @@ function mapVideoItem(item: UnifiedFeedItem, index: number): VideoItem {
     hiddenLinkPreviews: item.hiddenLinkPreviews,
     imageTags: item.imageTags,
     hasQuiz: item.hasQuiz,
+    hasLyrics: item.hasLyrics,
     postFile: item.postFile,
     spoilerText: item.spoilerText,
     quotePolicy: item.quotePolicy,
@@ -519,6 +522,7 @@ function mapImagePost(item: UnifiedFeedItem, index: number): ImagePost {
     hiddenLinkPreviews: item.hiddenLinkPreviews,
     imageTags: item.imageTags,
     hasQuiz: item.hasQuiz,
+    hasLyrics: item.hasLyrics,
     postFile: item.postFile,
     spoilerText: item.spoilerText,
     quotePolicy: item.quotePolicy,
@@ -602,6 +606,7 @@ function mapTextPost(item: UnifiedFeedItem, index: number): TextPost {
     hiddenLinkPreviews: item.hiddenLinkPreviews,
     imageTags: item.imageTags,
     hasQuiz: item.hasQuiz,
+    hasLyrics: item.hasLyrics,
     postFile: item.postFile,
     spoilerText: item.spoilerText,
     allowLyricSongs: item.streamInfo?.allowLyricSongs === true,
