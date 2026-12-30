@@ -56,6 +56,17 @@ it('looks up the new Xbox code before allowing a decision', async () => {
   expect(state.request).toHaveBeenLastCalledWith('/api/tv/pair/approve', expect.objectContaining({ body: { code: 'WXYZ-5678' } }));
 });
 
+it('keeps the device after an interrupted refusal and waits for a new decision', async () => {
+  state.code = 'abcd1234';
+  state.request.mockResolvedValueOnce({ deviceName: 'Xbox' }).mockRejectedValueOnce({ httpStatus: 429 });
+  const page = render(<LinkTvPage />);
+  fireEvent.click(await page.findByText('linkTv.refuse'));
+  await page.findByText('linkTv.network');
+  expect(page.getByText('Xbox')).toBeTruthy();
+  expect(page.queryByText('linkTv.failed')).toBeNull();
+  expect(state.request).toHaveBeenCalledTimes(2);
+});
+
 it.each([401, 403, 408, 429, 502])('keeps the code after a %s and lets the viewer retry', async (httpStatus) => {
   state.code = 'abcd1234';
   state.request.mockRejectedValueOnce({ httpStatus }).mockResolvedValueOnce({ deviceName: 'Riftn TV (Xbox)' });

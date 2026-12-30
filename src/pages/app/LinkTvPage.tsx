@@ -66,7 +66,8 @@ function PairTv({ linked }: { linked: string }) {
   const [phase, setPhase] = useState<Phase>('entry');
   const [target, setTarget] = useState<TvPairingTarget | null>(null);
   const [checking, setChecking] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [decision, setDecision] = useState<boolean | null>(null);
+  const busy = decision !== null;
   const [problem, setProblem] = useState<'not-found' | 'network' | 'failed' | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [retryKey, setRetryKey] = useState(0);
@@ -105,16 +106,17 @@ function PairTv({ linked }: { linked: string }) {
     async (approve: boolean) => {
       if (answering.current) return;
       answering.current = true;
-      setBusy(true);
+      setDecision(approve);
       setProblem(null);
       try {
         await resolveTvPairing(code, approve);
         setPhase(approve ? 'approved' : 'refused');
-      } catch {
-        setProblem('failed');
+      } catch (error) {
+        const status = (error as { httpStatus?: number } | null)?.httpStatus;
+        setProblem(status && [400, 404, 410, 422].includes(status) ? 'failed' : 'network');
       } finally {
         answering.current = false;
-        setBusy(false);
+        setDecision(null);
       }
     },
     [code],
@@ -189,6 +191,9 @@ function PairTv({ linked }: { linked: string }) {
                   'Only approve a code that is on a TV in front of you. If someone sent you this code, refuse it: approving gives them your account on their screen.',
               })}
             </StatusNote>
+            {problem === 'network' && (
+              <p role="alert" className="mt-3 text-sm">{t('linkTv.network')}</p>
+            )}
             {problem === 'failed' && (
               <p className="mt-3 text-[13px] text-red-400">
                 {t('linkTv.failed', { defaultValue: 'That did not go through. The code may have expired; get a new one on the TV.' })}
@@ -196,9 +201,11 @@ function PairTv({ linked }: { linked: string }) {
             )}
             <div className="mt-5 flex flex-col gap-2 sm:flex-row">
               <KitButton onClick={() => void decide(true)} disabled={busy} className="sm:flex-1">
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : t('linkTv.approve', { defaultValue: 'Sign in this TV' })}
+                {decision === true && <Loader2 aria-hidden className="h-4 w-4 animate-spin" />}
+                {t('linkTv.approve', { defaultValue: 'Sign in this TV' })}
               </KitButton>
               <KitButton variant="quiet" onClick={() => void decide(false)} disabled={busy} className="sm:flex-1">
+                {decision === false && <Loader2 aria-hidden className="h-4 w-4 animate-spin" />}
                 {t('linkTv.refuse', { defaultValue: "That's not my TV" })}
               </KitButton>
             </div>
