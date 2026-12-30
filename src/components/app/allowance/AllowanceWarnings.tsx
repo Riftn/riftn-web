@@ -10,10 +10,10 @@ import { cn } from '@/lib/utils';
 /** Opens beside the page: a post being written or a live must not be left for it. */
 const ALLOWANCE = '/app/settings?highlight=daily-allowance';
 
-/** While writing a public post: Home is nearly or fully used up for today. */
-export function HomePostsWarning({ quota, className }: { quota: PostQuotaStatus | null | undefined; className?: string }) {
+/** While writing a public post: Home is nearly or fully used up for today. With a badge only text posts are counted. */
+export function HomePostsWarning({ quota, text, className }: { quota: PostQuotaStatus | null | undefined; text: boolean; className?: string }) {
   const { t } = useTranslation();
-  if (!quota || quota.textPostsPerDay <= 0) return null;
+  if (!quota || quota.textPostsPerDay <= 0 || (quota.tier && !text)) return null;
   const left = Math.max(0, quota.homePostsRemaining ?? quota.textPostsPerDay - quota.textPostsUsed);
   const state = homePostsLeft(left, quota.textPostsPerDay);
   if (state === 'plenty') return null;

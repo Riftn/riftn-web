@@ -85,6 +85,7 @@ export default function LiveResumeHost() {
         playbackUrl: '',
         playbackId: stream.playbackId,
         provider: stream.provider,
+        whole: live.whole,
         devices: { camera: live.camera, mic: live.mic },
         resume: { screen, capture: live.source === 'capture', startedAt: live.startedAt },
       });

@@ -264,6 +264,8 @@ export interface LiveStreamHandoff {
   devices?: LiveDevices;
   /** The screen picked when Go live was pressed: the browser only opens its picker from that press. */
   screen?: MediaStream | null;
+  /** A minted live: its replay is kept whole. */
+  whole?: boolean;
 }
 
 export type CameraSide = 'front' | 'back';
