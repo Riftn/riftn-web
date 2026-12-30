@@ -24,6 +24,7 @@ import { ENTRY_RECOVERY } from "./src/build/entry-recovery";
 import { builtInWordsPlugin } from "./src/build/built-in-words-plugin";
 import { sharedTranslationPlugin } from "./src/build/shared-translation-plugin";
 import { releaseNote } from "./src/lib/release-note";
+import { arcadePictures } from './src/build/arcade-pictures';
 import { pageFileLists } from "./src/build/page-file-lists";
 import { steadyNamesPlugin } from "./src/build/steady-names-plugin";
 
@@ -1047,6 +1048,7 @@ export default defineConfig(({ mode, command }) => ({
   },
   define: {
     global: 'globalThis',
+    __ARCADE_PICTURES__: JSON.stringify(arcadePictures(path.resolve(__dirname, 'public/arcade'))),
     ...(command === 'build' && {
       __EN_CORE_FALLBACKS__: JSON.stringify(englishCoreFallbacks(
         JSON.parse(readFileSync(path.resolve(__dirname, 'src/i18n/core-en.json'), 'utf8')),

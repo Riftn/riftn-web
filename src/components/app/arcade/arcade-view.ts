@@ -26,12 +26,21 @@ export const likelyStreet = () => {
   const view = new URLSearchParams(window.location.search).get('view');
   return can3D() && (view === 'street' || (view !== 'list' && !prefersList()));
 };
+declare const __ARCADE_PICTURES__: Record<string, string> | undefined;
+/**
+ * The address of a sign or a picture of the entrance, with a mark of its contents behind it. A browser may keep the old
+ * one for a year without asking, so a changed picture under the same address never reaches anybody who has been here.
+ */
+export const fresh = (path: string) => {
+  const mark = typeof __ARCADE_PICTURES__ === 'undefined' ? undefined : __ARCADE_PICTURES__[path];
+  return mark ? `${path}?v=${mark}` : path;
+};
 export const NIGHT = '#070912';
 export interface Still { src: string; view: 'wide' | 'tall'; /** Its width for a height of 1. */ wide: number }
 /** The entrance as a picture, for the view this screen gets. None where the street ends without its square. */
 export const streetStill = (): Still | undefined => {
   if (new URLSearchParams(window.location.search).get('without')?.split(',').includes('square')) return undefined;
-  return window.matchMedia('(max-aspect-ratio: 17/20)').matches ? { src: '/arcade/street-tall.webp', view: 'tall', wide: 0.85 } : { src: '/arcade/street-wide.webp', view: 'wide', wide: 2.4 };
+  return window.matchMedia('(max-aspect-ratio: 17/20)').matches ? { src: fresh('/arcade/street-tall.webp'), view: 'tall', wide: 0.85 } : { src: fresh('/arcade/street-wide.webp'), view: 'wide', wide: 2.4 };
 };
 
 /** The copy 640 px wide that lies beside a game's picture. */

@@ -1,5 +1,9 @@
-import { readdirSync, readFileSync } from 'node:fs';
-import { expect, it } from 'vitest';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { expect, it, vi } from 'vitest';
+import { arcadePictures } from '@/build/arcade-pictures';
+import { fresh } from '@/components/app/arcade/arcade-view';
 import { readSign } from '@/components/app/arcade/street/signs';
 import { GAME_FACTS } from '@/config/arcade-finder';
 
@@ -29,4 +33,24 @@ it('puts the real Smashed logo on its sign, not a redrawn one', () => {
   expect(picture!.width / picture!.height).toBeCloseTo(1200 / 303, 2);
   expect(picture!.width / width).toBeGreaterThan(0.95);
   expect(picture!.height / height).toBeGreaterThan(0.9);
+});
+
+it('gives a changed sign a new address, so nobody keeps the old one', () => {
+  const marks = arcadePictures('public/arcade');
+  for (const name of drawings) expect(marks[`/arcade/signs/${name}`], name).toMatch(/^[0-9a-f]{8}$/);
+  vi.stubGlobal('__ARCADE_PICTURES__', marks);
+  expect(fresh('/arcade/signs/smashed.svg')).toBe(`/arcade/signs/smashed.svg?v=${marks['/arcade/signs/smashed.svg']}`);
+  expect(fresh('/arcade/signs/made-by-somebody.svg')).toBe('/arcade/signs/made-by-somebody.svg');
+  vi.unstubAllGlobals();
+
+  const folder = mkdtempSync(join(tmpdir(), 'signs-'));
+  mkdirSync(join(folder, 'signs'));
+  for (const name of ['street-wide.webp', 'street-tall.webp', 'signs/one.svg']) writeFileSync(join(folder, name), 'before');
+  const before = arcadePictures(folder)['/arcade/signs/one.svg'];
+  writeFileSync(join(folder, 'signs/one.svg'), 'after');
+  expect(arcadePictures(folder)['/arcade/signs/one.svg']).not.toBe(before);
+  rmSync(folder, { recursive: true });
+
+  // Pictures under a fixed address may not be kept for good either.
+  expect(readFileSync('public/_headers', 'utf8').split('\n/arcade/*\n')[1].split('\n')[0]).not.toContain('immutable');
 });
