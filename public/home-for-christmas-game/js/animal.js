@@ -4,6 +4,8 @@ import { f32 } from './pack.js';
 const NB = 30, R9 = 12;
 const SKIN = /* glsl */`uniform vec4 uB[${NB * 3}];
 void bones(vec4 b,vec4 w,out vec4 r0,out vec4 r1,out vec4 r2){ivec4 i=ivec4(b+.5)*3;w/=dot(w,vec4(1.));r0=uB[i.x]*w.x+uB[i.y]*w.y+uB[i.z]*w.z+uB[i.w]*w.w;r1=uB[i.x+1]*w.x+uB[i.y+1]*w.y+uB[i.z+1]*w.z+uB[i.w+1]*w.w;r2=uB[i.x+2]*w.x+uB[i.y+2]*w.y+uB[i.z+2]*w.z+uB[i.w+2]*w.w;}
+// the coat of a real squirrel: tan and cream, not orange
+vec3 coat(vec3 c){float l=dot(c,vec3(.3,.6,.1));return mix(c,l*vec3(1.50,.94,.52),.66*(1.-smoothstep(.34,.62,l)))*1.06;}
 #define SK(p) vec3(dot(r0,vec4(p,1.)),dot(r1,vec4(p,1.)),dot(r2,vec4(p,1.)))
 #define SKN(n) vec3(dot(r0.xyz,n),dot(r1.xyz,n),dot(r2.xyz,n))
 `;
@@ -76,9 +78,9 @@ vU=vec2((position.x*.5+.5+floor(d.y*3.999))*.25,u);vW=w;vN=N;vT=T;
 #ifdef WHITE
 vC=vec3(.86,.85,.82)*(.8+.3*d.y);
 #else
-vC=pow(col,vec3(2.2))*uTint*d.z;
+vC=coat(pow(col,vec3(2.2))*uTint*d.z);
 #ifdef TAIL
-float lm=dot(vC,vec3(.3,.6,.1));vC=mix(vC,vec3(.37,.175,.062)*uTint*mix(.55,1.25,smoothstep(.02,.34,lm)),.72);vC*=mix(.62,1.12,u);
+float lm=dot(vC,vec3(.3,.6,.1));vC=mix(vC,vec3(.44,.285,.160)*uTint*mix(.55,1.25,smoothstep(.02,.34,lm)),.78);vC*=mix(.62,1.12,u);
 #endif
 #endif
 vA=mix(uRoot,1.,pow(u,.7));vS=1.;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
@@ -118,7 +120,7 @@ export class Animal {
     const sz = { uPs: { value: A.v.k }, uNs: { value: 1 } }, sm = depthMat(SKIN + `attribute vec4 bi,bw;uniform float uPs,uFat;void main(){vec4 r0,r1,r2;bones(bi,bw,r0,r1,r2);vec3 p=position*uPs+normal*uFat;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(SK(p),1.);}`, { ...u, ...sz, uFat: { value: .055 } });
     this.body = add(kind.body, new THREE.ShaderMaterial({ uniforms: uni({ ...u, ...sz }), vertexShader: vsBody('position*uPs', 'normal', 'vC=vec4(pow(col.rgb,vec3(2.2)),col.a);', 'attribute vec4 col;varying vec4 vC;'), fragmentShader: '#define KEEP\n' + GL_LIGHT + lit + `uniform vec3 uTint;varying vec4 vC;void main(){vec3 N=normalize(vN);vec3 c=skin(vC.rgb*mix(uTint,vec3(1.),step(.2,vC.a)),N,.80+.20*step(.2,vC.a),smoothstep(.3,1.,vC.a));gl_FragColor=vec4(fog(c,vW),1.);}` }), sm);
     this.coat = add(kind.coat, new THREE.ShaderMaterial({ side: THREE.DoubleSide, alphaToCoverage: true, uniforms: uni({ ...u, ...sz, uHairs: { value: hairTex() }, uHf: { value: o.mum ? 5.6 : 3.5 } }), vertexShader: SKIN + GL_V + `attribute vec4 bi,bw;attribute vec3 fd,fc;attribute float ly;uniform float uPs;uniform vec3 uTint,uWind;varying vec3 vW,vN,vT,vC,vP;varying float vL;
-void main(){vec4 r0,r1,r2;bones(bi,bw,r0,r1,r2);vec3 p=position*uPs;float L=length(fd);vec3 n=normalize(normal),d=L>1e-4?fd/L:n;d=normalize(d+n*max(0.,.34-dot(d,n)));vec3 o=mix(n*.80,d,.15+.65*ly)*L*ly*.80;mat3 M=mat3(modelMatrix);vec3 w=(modelMatrix*vec4(SK(p+o),1.)).xyz;w+=uWind*ly*ly*L*(.55+.45*sin(uTime*7.+dot(w,vec3(1.9,1.3,.7))));vW=w;vN=M*SKN(n);vT=M*SKN(normalize(mix(n,d,.35+.65*ly)));vC=pow(fc,vec3(1.16,1.20,1.22))*1.04*uTint;vP=p;vL=ly+step(L,.004)*9.;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
+void main(){vec4 r0,r1,r2;bones(bi,bw,r0,r1,r2);vec3 p=position*uPs;float L=length(fd);vec3 n=normalize(normal),d=L>1e-4?fd/L:n;d=normalize(d+n*max(0.,.34-dot(d,n)));vec3 o=mix(n*.80,d,.15+.65*ly)*L*ly*.80;mat3 M=mat3(modelMatrix);vec3 w=(modelMatrix*vec4(SK(p+o),1.)).xyz;w+=uWind*ly*ly*L*(.55+.45*sin(uTime*7.+dot(w,vec3(1.9,1.3,.7))));vW=w;vN=M*SKN(n);vT=M*SKN(normalize(mix(n,d,.35+.65*ly)));vC=pow(fc,vec3(1.16,1.20,1.22))*1.04*uTint;vC=coat(vC);vP=p;vL=ly+step(L,.004)*9.;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`,
       fragmentShader: '#define KEEP\n' + GL_LIGHT + `uniform float uKey,uRim,uRim2,uHf;uniform highp sampler3D uHairs;varying vec3 vW,vN,vT,vC,vP;varying float vL;` + FURLIGHT + `
 void main(){vec2 s=texture(uHairs,vP*uHf).rg;float big=texture(uHairs,vP*uHf*.21+.37).r;float h=s.r*(.80+.42*big);float a=(h-vL*.86)/max(fwidth(h)*1.2,.05)+.5;if(a<.06)discard;float st=texture(uHairs,vP*uHf*.055+.7).g;vec3 c=vC*(.80+.40*s.g)*(.88+.24*st)*mix(.76,1.14,vL);c=furlit(vW,normalize(vN),normalize(vT),c,mix(.55,1.,vL),sshadow(vW,.0016));gl_FragColor=vec4(fog(c,vW),clamp(a,0.,1.));}` }), null, false);
     this.hair = add(kind.hair, cardMat(A, 'h', { w: 1.0, root: .55, fine: 1 }, u, 1)); this.tailM = add(kind.tail, cardMat(A, 'l', { w: 1.05, root: .26, tail: 1 }, u, kind.keep)); this.tailM.renderOrder = 1;

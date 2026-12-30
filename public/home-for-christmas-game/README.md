@@ -2,7 +2,8 @@ Home for Christmas is Riftn's own game: a squirrel mum carries three babies thro
 
 Plain files, no build step. `index.html` loads `js/main.js`; `a/` holds the models, pictures and sound; `vendor/three.module.js` is three.js 0.160.0 (minified build).
 
-- `js/arcade.js` is the only part that knows about the Arcade: Leave game, and the best distance, which the page around the frame keeps.
+- `js/teach.js` is the first run: the game stops at each new move, shows it, and goes on once it is made. It also holds the tips.
+- `js/arcade.js` is the only part that knows about the Arcade: Leave game, and the best distance, which the page around the frame keeps. It is the best of one run, saved as `run <metres>;was <older total>`.
 - Change `V` in `js/sound.js` when a sound file changes.
 - `#fps` on the address shows the frame rate. `?test=1` stops the clock so frames can be stepped with `run(n)`.
 - Picture sharpness lowers itself on slow machines; the contact shadows (half size, see `gfx.js`) switch off first.
