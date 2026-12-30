@@ -71,7 +71,7 @@ export function UsualKey() {
   const { t } = useTranslation();
   return (
     <p className="mt-1.5 flex items-center gap-1.5 text-[12px] text-zinc-400">
-      <span aria-hidden className="h-2.5 w-4 rounded-[2px] bg-white opacity-15" />
+      <span aria-hidden data-mark className="h-2.5 w-4 rounded-[2px] bg-white opacity-15" />
       {t('earningsInsights.usualRange', 'Your usual range')}
     </p>
   );
@@ -82,7 +82,7 @@ function Bars({ values, hot }: { values: number[]; hot: number[] }) {
   return (
     <span aria-hidden className="flex h-9 w-[84px] shrink-0 items-end gap-[3px]">
       {values.map((v, i) => (
-        <span key={i} className={cn('flex-1 rounded-[2px] bg-white', !hot.includes(i) && 'opacity-30')} style={{ height: `${Math.max(8, (v / max) * 100)}%` }} />
+        <span key={i} data-mark className={cn('flex-1 rounded-[2px] bg-white', !hot.includes(i) && 'opacity-30')} style={{ height: `${Math.max(8, (v / max) * 100)}%` }} />
       ))}
     </span>
   );
@@ -232,7 +232,7 @@ export function EarningsCalendar({ month, onMonth, today, firstMonth = '2023-01'
                     <span aria-hidden className="absolute inset-0" style={{ background: 'rgba(0,0,0,.5)' }} />
                   </>
                 ) : (
-                  <span aria-hidden className="absolute inset-0 bg-white" style={{ opacity: value > 0 ? 0.08 + 0.26 * (value / max) : 0.04 }} />
+                  <span aria-hidden data-mark className="absolute inset-0 bg-white" style={{ opacity: value > 0 ? 0.08 + 0.26 * (value / max) : 0.04 }} />
                 )}
                 <span data-on-media={photo ? '' : undefined}>
                   <span className={cn('absolute start-1.5 top-0.5 text-[11px] leading-4 text-white', future && 'opacity-40')}>{i + 1}</span>

@@ -4,7 +4,7 @@ import * as W from './world.js';
 import { Stage } from './stage.js';
 import { Billow } from './billow.js';
 export function slope(G) {
-  const S = new Stage(G), M = G.M, g = rng(71); S.name = 'The mountain'; S.tw = []; S.v = 34; S.v1 = 40; S.music = 'road'; S.steer = 14; S.fog = [.040, .062, .128]; S.fogM = [.075, .125, .235]; S.fogD = .0030; S.moon = [.62, .52, .40]; S.moonK = 1.05; S.wind = [-10, 2, 0]; S.half = () => 7.2; S.shSize = 24; S.cx = .9; S.haz = []; S.snowK = 1.1;
+  const S = new Stage(G), M = G.M, g = rng(71); S.name = 'The mountain'; S.haze = [.105, .145, .205]; S.tw = []; S.v = 34; S.v1 = 40; S.music = 'road'; S.steer = 14; S.fog = [.040, .062, .128]; S.fogM = [.075, .125, .235]; S.fogD = .0030; S.moon = [.62, .52, .40]; S.moonK = 1.05; S.wind = [-10, 2, 0]; S.half = () => 7.2; S.shSize = 24; S.cx = .9; S.haz = []; S.snowK = 1.1;
   const pts = []; for (let i = 0; i <= 28; i++) pts.push([i * 43 - 40, 58 * Math.sin(i * .30) + 10 * Math.sin(i * .83 + 1), -i * 12.5 - 5 * Math.sin(i * .9)]); const tr = S.track = new W.Track(pts); S.len = tr.len; S.end = 1080;
   // rollers under the snow, and walls that climb away on both sides
   const bump = (s, x) => 1.5 * W.vn(s * .036, x * .045) + .55 * W.vn(s * .085 + 9, x * .10 + 4); S.top = (s, x) => bump(s, x);

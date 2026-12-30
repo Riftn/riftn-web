@@ -1,6 +1,8 @@
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { scratchBy, stopScratch } from '@/lib/vinyl-scratch-sound';
+import { fitImage } from '@/lib/media-url';
+import { songEnded, songStarted } from '@/lib/one-song';
 import { useMediaVolume, useMediaMuted, setVolume, setMediaMuted as setSelfMuted } from '@/lib/video-preferences';
 import { useCardHold } from '@/hooks/use-card-hold';
 import { videoPlaybackManager } from '@/lib/video-playback-manager';
@@ -128,6 +130,10 @@ interface AudioVisualizerProps {
   deck?: AudioDeck;
   /** Feed posts: cover, title, waveform and play in one row, with no animation. */
   row?: boolean;
+  /** Row: the artist's picture, on the record drawn for a song without a cover. */
+  artistPicture?: string;
+  /** Row: a small chip above the time. */
+  rowBadge?: React.ReactNode;
   /** When true the audio output is muted (visualizer still animates). */
   muted?: boolean;
   /** Seed for the static waveform style (e.g. post id). */
@@ -340,6 +346,13 @@ function outOfView(el: HTMLElement | null): boolean {
 const coverOf = (url?: string | null) => (url && !url.split('?')[0].endsWith('/placeholder.svg') ? url : undefined);
 
 /** Loads the picture for the record's label. Null until it is ready, or if it fails. */
+/** A song's cover, or a small record with the artist's picture on its label. */
+function RowCover({ cover, artist }: { cover?: string; artist?: string }) {
+  const [failed, setFailed] = useState<string>();
+  if (cover && failed !== cover) return <img data-audio-row-cover src={cover} alt="" loading="lazy" onError={() => setFailed(cover)} />;
+  return <span data-audio-row-record aria-hidden="true"><span>{artist && failed !== artist && <img src={fitImage(artist, 32)} alt="" loading="lazy" onError={() => setFailed(artist)} />}</span></span>;
+}
+
 function useLabelArt(url?: string): HTMLImageElement | null {
   const [art, setArt] = useState<{ url: string; image: HTMLImageElement } | null>(null);
   useEffect(() => {
@@ -388,6 +401,8 @@ export function AudioVisualizer({
   initialShowLyrics = false,
   deck,
   row = false,
+  artistPicture,
+  rowBadge,
 }: AudioVisualizerProps) {
   const { t: _copy } = _useCopy();
   const surfaceActive = useContext(CachedPageActiveContext);
@@ -713,6 +728,8 @@ export function AudioVisualizer({
      listener's profile, like the corner player (which reports through the
      media session). Popped out, the corner player has it instead. */
   const listenOwner = useMemo(() => `audio-card:${Math.random().toString(36).slice(2)}`, []);
+  // Two cards of one post share a player, so they are one song.
+  const songId = handoffKey ?? listenOwner;
   const listenTokenId = popoutTrack?.tokenId;
   const listenTitle = popoutTrack?.title;
   const listenArtist = popoutTrack?.artist;
@@ -1131,6 +1148,7 @@ export function AudioVisualizer({
       if (isFullscreen && onFullscreen && e) onFullscreen(e);
       const el = audioRef.current;
       const wasPlaying = isPlayingRef.current;
+      songEnded(songId);
       handedOverRef.current = !!el;
       // The corner player survives navigation on purpose — hand the page's
       // claim over with the element, or the next route change would pause it.
@@ -1152,7 +1170,7 @@ export function AudioVisualizer({
     },
     [
       popoutTrack, isFullscreen, onFullscreen, onPopOutChange, duration, currentTime, t,
-      adoptAudioElement, releaseOffDocument, handoffKey,
+      adoptAudioElement, releaseOffDocument, handoffKey, songId,
     ],
   );
   popOutRef.current = popOutNow;
@@ -1233,6 +1251,9 @@ export function AudioVisualizer({
       // before starting audio, including playback initiated by the Music feed.
       const corner = getAudioPostPlaybackState();
       if (corner.tokenId && corner.tokenId !== listenTokenId) stopAudioPost();
+      songStarted(songId, () => {
+        if (isPlayingRef.current && !isPoppedOutRef.current) onPlayPauseRef.current();
+      });
       audioRef.current.play().catch((err) => {
         console.error(err);
         // Refused or unplayable (iPhone rejects some formats): show the play
@@ -1240,10 +1261,10 @@ export function AudioVisualizer({
         // is just a pause landing first, which already put the button back.
         if (err?.name !== 'AbortError' && isPlayingRef.current) onPlayPauseRef.current();
       });
-    } else {
-      audioRef.current.pause();
+      return () => songEnded(songId);
     }
-  }, [isPlaying, isPoppedOut, isActiveClaim, audioElVersion, listenTokenId]);
+    audioRef.current.pause();
+  }, [isPlaying, isPoppedOut, isActiveClaim, audioElVersion, listenTokenId, songId]);
 
   // Sync muted + volume. The caller's `muted` and the visualizer's own control
   // are OR'd rather than one overwriting the other: VideoCard mutes for its own
@@ -1517,13 +1538,13 @@ export function AudioVisualizer({
   const stopBubble = (e: React.SyntheticEvent) => e.stopPropagation();
 
   if (row) {
-    const cover = coverOf(artworkUrl) || popoutTrack?.artworkUrl;
+    const cover = coverOf(artworkUrl);
     const label = isPlaying ? t('audioPost.pause') : t('audioPost.play');
     return (
       <div data-audio-row data-audio-player className={className}>
         {/* Never drawn on: it is how the page finds this player's sound and place on screen. */}
         <canvas ref={canvasRef} width={1} height={1} aria-hidden="true" />
-        {cover && <img data-audio-row-cover src={cover} alt="" loading="lazy" onError={event => { event.currentTarget.hidden = true; }} />}
+        <RowCover cover={cover} artist={artistPicture} />
         <div data-audio-row-song>
           <strong data-audio-row-title>{displayTitle || popoutTrack?.title || t('audioPost.untitled')}</strong>
           <div data-audio-row-wave data-no-swipe data-no-navigate onClick={stopBubble}>
@@ -1533,7 +1554,10 @@ export function AudioVisualizer({
               onChange={e => seekTo(Number(e.target.value) / 1000)} />
           </div>
         </div>
-        <span data-audio-row-time>{formatTime(isPlaying || displayTime > 0 ? displayTime : duration)}</span>
+        <div data-audio-row-side>
+          {rowBadge}
+          <span data-audio-row-time>{formatTime(isPlaying || displayTime > 0 ? displayTime : duration)}</span>
+        </div>
         <button type="button" data-audio-row-play data-no-navigate aria-label={label} onClick={e => { stopBubble(e); handlePlayPause(); }}>
           {isPlaying ? <GlassPause fill="currentColor" /> : <GlassPlay fill="currentColor" />}
         </button>

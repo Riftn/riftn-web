@@ -225,14 +225,14 @@ function SourceMix({ data, onPick }: { data: EarningsSummary; onPick: (s: Earnin
   return (
     <div>
       <div className="mb-3 flex h-2 gap-0.5 overflow-hidden rounded-full bg-white/10">
-        {shown.map((s, i) => <div key={s.source} className={cn('h-full', SHADES[Math.min(i, SHADES.length - 1)])} style={{ width: `${(fraction(s.gross)) * 100}%` }} />)}
+        {shown.map((s, i) => <div key={s.source} data-mark={Math.min(i, 4)} className={cn('h-full', SHADES[Math.min(i, SHADES.length - 1)])} style={{ width: `${(fraction(s.gross)) * 100}%` }} />)}
       </div>
       <ul className="flex flex-col">
         {shown.map((s, i) => (
           <li key={s.source}>
             <button type="button" onClick={() => onPick(s.source)} className="flex min-h-[44px] w-full items-center justify-between gap-3 text-left text-[14px]">
               <span className="flex min-w-0 items-center gap-2 text-white">
-                <i className={cn('block h-2 w-2 shrink-0 rounded-full', SHADES[Math.min(i, SHADES.length - 1)])} />
+                <i data-mark={Math.min(i, 4)} className={cn('block h-2 w-2 shrink-0 rounded-full', SHADES[Math.min(i, SHADES.length - 1)])} />
                 <span className="truncate">{sourceLabel(t, s.source)}</span>
                 <span className="shrink-0 text-[12px] text-zinc-400">{Math.round((fraction(s.gross)) * 100)}%</span>
               </span>

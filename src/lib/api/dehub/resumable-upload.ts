@@ -167,7 +167,7 @@ function waitToRetry(failures: number, baseMs: number, signal?: AbortSignal): Pr
 function errorFrom(reply: Reply): UploadHttpError {
   let body: Record<string, unknown> = {};
   try {
-    body = JSON.parse(reply.text);
+    body = JSON.parse(reply.text) ?? {};
   } catch {
     /* not JSON */
   }

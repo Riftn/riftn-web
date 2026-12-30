@@ -20,6 +20,7 @@ import { prepareWalletRelay } from '@/lib/wallet-relay';
 import type { ChainId } from '@/components/app/ChainSelector';
 import { CHAIN_CONFIGS, BASE_CHAIN_ID, initChainRpcUrls } from './dhb-token';
 import { createLogger } from '@/lib/logger';
+import { isGasShortage, ownGasChain } from '@/lib/chains/own-gas';
 import { userOperationErrorDetail, userOperationValidationMessage } from '@/lib/user-operation-error';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import {
@@ -39,6 +40,15 @@ export {
   looksLikePausedRevert,
   parseTxError,
 };
+
+/** A built-in wallet that is short of the network fee it pays itself. */
+function ownGasShortage(error: unknown, chainId: number | undefined): string | null {
+  const chain = isSmartWalletSession() ? ownGasChain(chainId) : null;
+  if (!chain || !isGasShortage(userOperationErrorDetail(error))) return null;
+  return _translateCopy('copy.ee980688bc72', {
+    defaultValue: 'Not enough {{value1}} for the network fee on {{value2}}', value1: chain.coin, value2: chain.name,
+  });
+}
 
 // Hex type for AA transactions
 type Hex = `0x${string}`;
@@ -466,7 +476,7 @@ export async function writeContractAA(
     };
   } catch (sendError) {
     console.error('[AA] Transaction failed:', sendError);
-    throw Object.assign(new Error(parseTxError(sendError, context)), { cause: sendError });
+    throw Object.assign(new Error(ownGasShortage(sendError, options?.chainId) ?? parseTxError(sendError, context)), { cause: sendError });
   }
 }
 
@@ -557,18 +567,11 @@ export async function writeBatchAA(
       phase, detail: userOperationErrorDetail(sendError),
     });
     if (options?.sponsored === false && phase === 'submission') {
-      const lower = userOperationErrorDetail(sendError).toLowerCase();
-      if (
-        lower.includes('aa21') ||
-        lower.includes('prefund') ||
-        lower.includes('insufficient funds') ||
-        lower.includes('insufficient balance')
-      ) {
-        throw new Error(SELF_FUNDED_GAS_INSUFFICIENT);
-      }
+      const detail = userOperationErrorDetail(sendError);
+      if (isGasShortage(detail) || /insufficient balance/i.test(detail)) throw new Error(SELF_FUNDED_GAS_INSUFFICIENT);
     }
     console.error('[AA] Batched user operation failed:', sendError);
-    throw new Error(parseTxError(sendError, context));
+    throw new Error((phase === 'submission' && ownGasShortage(sendError, options?.chainId)) || parseTxError(sendError, context));
   }
 }
 

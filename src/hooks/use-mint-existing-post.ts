@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { mintExistingPost, getMintFee, type MintFeeQuoteResponse } from '@/lib/api/dehub';
 import type { EditionChoice } from '@/lib/api/dehub/content';
+import { mintTakesCoins, ownGasChain } from '@/lib/chains/own-gas';
 import { confirmEvmMint } from '@/lib/api/dehub/solana';
 import { isSmartWalletSession } from '@/lib/connection-source';
 import { formatMintFee, mintFeeShortfall, mintFeeTopUpPath } from '@/lib/mint-fee-balance';
@@ -63,14 +64,17 @@ export function useMintExistingPost() {
       let fee: MintFeeQuoteResponse | null = null;
       if (!hasBounty && isSmartWalletSession()) {
         fee = await getMintFee(targetChain);
-        if (fee?.chargeable && fee.amount > 0) {
+        if (mintTakesCoins(fee)) {
           // Paid in the quote's own coin: BNB / ETH by default, DHB if the
           // server is switched back. An unreadable balance decides nothing.
           const { getWeb3AuthSigner } = await import('@/lib/contracts/stream-collection');
           const address = await getWeb3AuthSigner();
           if (await mintFeeShortfall(fee, address, targetChain)) {
             const topUp = mintFeeTopUpPath(fee);
-            toast.error(t('postComposer.notEnoughTokensToMint'), {
+            const own = ownGasChain(fee.ownGas ? targetChain : null);
+            toast.error(own
+              ? _copy("copy.ee980688bc72", { defaultValue: "Not enough {{value1}} for the network fee on {{value2}}", value1: own.coin, value2: own.name })
+              : t('postComposer.notEnoughTokensToMint'), {
               description: _copy("copy.ec486a9f842c", { defaultValue: "Minting this post costs {{value1}} {{value2}}.", value1: formatMintFee(fee.amount), value2: fee.symbol }),
               action: {
                 label: fee.isNative

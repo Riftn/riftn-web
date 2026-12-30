@@ -112,7 +112,7 @@ export function BadgeBreakdown({
       <ul className="flex-1 min-w-0 flex flex-col gap-1.5" aria-label={label}>
         {rows.map((r, i) => (
           <li key={r.key} className="flex items-center gap-2 min-w-0">
-            <span className="w-2.5 h-2.5 rounded-full bg-white shrink-0" style={{ opacity: shade(i) }} aria-hidden="true" />
+            <span data-mark className="w-2.5 h-2.5 rounded-full bg-white shrink-0" style={{ opacity: shade(i) }} aria-hidden="true" />
             {r.image ? <img src={r.image} alt="" className="w-[18px] h-[18px] object-contain shrink-0" /> : null}
             <span className="flex-1 min-w-0 text-xs text-white truncate">{r.name}</span>
             <span className="text-xs font-semibold text-white tabular-nums">{pct[i]}%</span>

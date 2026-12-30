@@ -29,6 +29,8 @@ export interface StreetPlace {
   focus?: readonly [number, number];
   /** Stands across the far end of the street instead of along it. */
   end?: boolean;
+  /** A game we made ourselves. */
+  original?: boolean;
   maker: { name: string; handle?: string; avatar?: string; badge?: string };
   /** "Created by", what a game costs and how it is played, in the reader's language. */
   by: string;

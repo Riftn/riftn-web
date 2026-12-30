@@ -10,7 +10,7 @@
 export interface SponsorChain {
   /** Rough price of the coin fees are paid in. It only has to be in the right range. */
   coinUsd: number;
-  /** The most one operation may cost. */
+  /** The most one operation may cost. 0 where the wallet pays its own fee. */
   maxUsd: number;
 }
 
@@ -19,7 +19,8 @@ export interface SponsorChain {
 export const CHAINS: Record<number, SponsorChain> = {
   8453: { coinUsd: 4000, maxUsd: 2.5 },
   56: { coinUsd: 900, maxUsd: 2.5 },
-  1: { coinUsd: 4000, maxUsd: 25 },
+  // Ethereum: the wallet pays its own fee. Listed so its operations still get relayed.
+  1: { coinUsd: 4000, maxUsd: 0 },
   4663: { coinUsd: 4000, maxUsd: 2.5 },
   5042: { coinUsd: 1, maxUsd: 2.5 },
   137: { coinUsd: 0.3, maxUsd: 2.5 },
@@ -45,7 +46,7 @@ export const SIGNING_METHOD = "pm_getPaymasterData";
 export const isAllowed = (method: unknown): boolean => typeof method === "string" && METHODS.has(method);
 
 export interface Band {
-  name: "small" | "medium" | "large";
+  name: "small" | "medium";
   upToUsd: number;
   /** Operations a day. */
   perWallet: number;
@@ -55,7 +56,6 @@ export interface Band {
 export const BANDS: Band[] = [
   { name: "small", upToUsd: 0.25, perWallet: 80, everyone: 1500 },
   { name: "medium", upToUsd: 2.5, perWallet: 10, everyone: 100 },
-  { name: "large", upToUsd: 25, perWallet: 2, everyone: 10 },
 ];
 
 /** Gas the paymaster itself uses, when the operation does not name it yet. */
@@ -91,6 +91,7 @@ export function judgeSponsorship(chainId: number, params: unknown): Sponsorship 
   if (forChain !== undefined && Number(forChain) !== chainId) return { ok: false, reason: "Operation is for another chain" };
   const sender = (operation as Record<string, unknown>).sender;
   if (typeof sender !== "string" || !/^0x[0-9a-f]{40}$/i.test(sender)) return { ok: false, reason: "Unreadable operation" };
+  if (!chain.maxUsd) return { ok: false, reason: "The wallet pays the fee on this chain" };
   const cost = operationCostUsd(chain, operation as Record<string, unknown>);
   if (cost === null) return { ok: false, reason: "Operation has no gas limits" };
   const band = cost > chain.maxUsd ? undefined : BANDS.find((b) => cost <= b.upToUsd);

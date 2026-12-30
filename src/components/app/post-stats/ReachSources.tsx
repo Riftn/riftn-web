@@ -230,13 +230,13 @@ export function ReachSources({ stats, range, custom: shared, onCustom }: {
           <div className="flex flex-col gap-3" data-reach-sources>
             <div className="h-2 rounded-full overflow-hidden flex gap-0.5 bg-white/10" aria-hidden>
               {rows.filter(row => row.n > 0).map((row, i) => (
-                <div key={row.key} className="h-full bg-white" style={{ width: `${Math.max(row.pct, 1)}%`, opacity: Math.max(0.25, 1 - i * 0.2) }} />
+                <div key={row.key} data-mark={Math.min(i, 4)} className="h-full bg-white" style={{ width: `${Math.max(row.pct, 1)}%`, opacity: Math.max(0.25, 1 - i * 0.2) }} />
               ))}
             </div>
             <ul className="flex flex-col gap-2">
               {rows.map((row, i) => (
                 <li key={row.key} className="flex items-center gap-2 text-sm">
-                  <i className="block h-2 w-2 shrink-0 rounded-full bg-white" style={{ opacity: Math.max(0.25, 1 - i * 0.2) }} aria-hidden />
+                  <i data-mark={Math.min(i, 4)} className="block h-2 w-2 shrink-0 rounded-full bg-white" style={{ opacity: Math.max(0.25, 1 - i * 0.2) }} aria-hidden />
                   <span className="flex-1 min-w-0 truncate text-white/80">{t(`postStats.source.${row.key}`, SOURCE_DEFAULTS[row.key] ?? SOURCE_DEFAULTS.other)}</span>
                   <span className="text-xs text-white/50 tabular-nums">{fmt(row.n)}</span>
                   <span className="w-10 text-end font-semibold text-white tabular-nums">{row.pct}%</span>

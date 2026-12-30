@@ -9,6 +9,7 @@
  * Posts you deleted while holding all their fractions get a chip of their own,
  * where the fractions can be deleted too.
  */
+import { toast } from 'sonner';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -27,7 +28,7 @@ import { useRowLongPress } from '@/hooks/use-row-long-press';
 import { getEarningPosts } from '@/lib/api/dehub/earnings';
 import { formatCount } from '@/lib/format-count';
 import { cardKey } from '@/lib/hidden-cards';
-import { fractionAsks, type NftAsk } from '@/lib/market/my-asks';
+import { fractionAsks, fractionsListed, type NftAsk } from '@/lib/market/my-asks';
 import { filterOwned, type OwnedFilter } from '@/lib/owned-fractions';
 import { cn } from '@/lib/utils';
 import { BulkDeleteDrawer } from './BulkDeleteDrawer';
@@ -51,6 +52,7 @@ function PositionCard({
   onSelect,
   hidden,
   onHide,
+  listed,
 }: {
   position: PortfolioPosition;
   /** Asking price when it is for sale: of one fraction, or of the post on the NFT market. */
@@ -65,9 +67,12 @@ function PositionCard({
   onSelect: () => void;
   hidden: boolean;
   onHide: (hide: boolean) => void;
+  /** How many of them are for sale. */
+  listed: number;
 }) {
   const { t } = useTranslation();
   const hold = useRowLongPress(selecting ? undefined : onSelect);
+  const stuck = listed >= position.balance ? t('fractions.giftListedNote', { count: listed }) : undefined;
   const name = position.title?.trim() || t('fractions.postNumber', { id: position.tokenId });
   return (
     <div
@@ -124,7 +129,7 @@ function PositionCard({
         <button type="button" disabled={selecting} onClick={onSell} className={positionActionClass}>
           {t('fractions.sell')}
         </button>
-        <button type="button" disabled={selecting} onClick={onSend} data-send-fraction className={positionActionClass}>
+        <button type="button" disabled={selecting} onClick={() => (stuck ? toast.message(stuck) : onSend())} aria-disabled={!!stuck || undefined} title={stuck} data-send-fraction className={cn(positionActionClass, stuck && 'opacity-40')}>
           {t('fractions.giftSend', 'Send')}
         </button>
         {!selecting && (
@@ -205,6 +210,7 @@ export function OwnedFractions({ wallet, positions, deletedPosts = [], listings,
   const [deleting, setDeleting] = useState<PortfolioPosition | null>(null);
   const { hidden, setHidden, saving } = useHiddenCards(wallet);
   const asks = useMemo(() => new Map<string, number | NftAsk>([...(nftPrices ?? []), ...fractionAsks(listings)]), [nftPrices, listings]);
+  const listed = useMemo(() => fractionsListed(listings), [listings]);
   const visible = positions.filter((p) => !hidden.has(cardKey(p)));
   const onSale = visible.filter((p) => asks.has(cardKey(p))).length;
   // A chip goes away with the last deleted post, or the last one for sale.
@@ -284,6 +290,7 @@ export function OwnedFractions({ wallet, positions, deletedPosts = [], listings,
                 selected={!!picked?.has(key)}
                 onToggle={() => toggle(key)}
                 onSelect={() => setPicked(new Set([key]))}
+                listed={listed.get(key) ?? 0}
                 hidden={hidden.has(key)}
                 onHide={(hide) => void setHidden(position, hide)}
               />

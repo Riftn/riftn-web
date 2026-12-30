@@ -4,6 +4,7 @@ import { ResumableUnsupportedError, resumableUpload } from './resumable-upload';
 import type { ContentRating, PostVisibility, QuotePolicy, ReplyPolicy, ShopLink } from './types';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { isMissing } from '@/lib/missing';
+import { paysOwnGas } from '@/lib/chains/own-gas';
 
 export interface StreamInfo {
   /** A live only the people its streamer lets in can watch. */
@@ -461,6 +462,17 @@ export interface MintFeeQuoteResponse {
   gasCostUsd?: number;
   gasCost?: number;
   gasSymbol?: string;
+  /** The wallet pays the network fee itself, and nothing goes to Riftn: `amount` is that fee. */
+  ownGas?: boolean;
+}
+
+/** On a network Riftn does not cover, the only cost is the wallet's own network fee. */
+function asOwnGas(quote: MintFeeQuoteResponse): MintFeeQuoteResponse {
+  if (!paysOwnGas(quote.chainId)) return quote;
+  return {
+    ...quote, ownGas: true, chargeable: false, recipient: undefined, isNative: true, decimals: 18,
+    amount: quote.gasCost ?? 0, symbol: quote.gasSymbol ?? quote.symbol,
+  };
 }
 
 /**
@@ -475,7 +487,7 @@ export interface MintFeeQuoteResponse {
 export async function getMintFee(chainId: number): Promise<MintFeeQuoteResponse | null> {
   try {
     const res = await apiCall<any>('/api/mint_fee', { params: { chainId } });
-    return res && typeof res.amount === 'number' ? (res as MintFeeQuoteResponse) : null;
+    return res && typeof res.amount === 'number' ? asOwnGas({ ...res, chainId }) : null;
   } catch (err) {
     console.warn('[MintFee] Could not price a mint:', err);
     return null;

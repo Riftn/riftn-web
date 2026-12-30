@@ -5,7 +5,7 @@
  *
  *   POST { action: 'validate', url }
  *
- * Fetches `/.well-known/dehub.json` from the app's origin, falling back to a
+ * Fetches `/.well-known/riftn.json` (or the older `dehub.json`) from the app's origin, falling back to a
  * Farcaster `/.well-known/farcaster.json`, so an app built for Farcaster runs
  * here without a rewrite. Answers with the normalised manifest, the share card
  * found on the home page, and every problem as { field, message } — one
@@ -213,7 +213,7 @@ async function readEmbed(homeUrl: string | undefined) {
   const res = await safeFetch(homeUrl);
   if (!res || !res.ok) return null;
   const html = await readText(res);
-  for (const name of ["dehub:miniapp", "fc:miniapp", "fc:frame"]) {
+  for (const name of ["riftn:miniapp", "dehub:miniapp", "fc:miniapp", "fc:frame"]) {
     const raw = metaContent(html, name);
     if (!raw) continue;
     try {
@@ -255,7 +255,7 @@ async function inspect(raw: string): Promise<Inspection> {
 
   let source: "dehub" | "farcaster" | null = null;
   let json: Record<string, unknown> | null = null;
-  for (const [path, kind] of [["/.well-known/dehub.json", "dehub"], ["/.well-known/farcaster.json", "farcaster"]] as const) {
+  for (const [path, kind] of [["/.well-known/riftn.json", "dehub"], ["/.well-known/dehub.json", "dehub"], ["/.well-known/farcaster.json", "farcaster"]] as const) {
     const res = await safeFetch(`https://${domain}${path}`);
     if (!res?.ok) continue;
     try {
@@ -275,7 +275,7 @@ async function inspect(raw: string): Promise<Inspection> {
     return { body: {
       ok: false,
       domain,
-      errors: [{ field: "/.well-known/dehub.json", message: `Not found at https://${domain}/.well-known/dehub.json (and no farcaster.json either).` }],
+      errors: [{ field: "/.well-known/riftn.json", message: `Not found at https://${domain}/.well-known/riftn.json (and no farcaster.json either).` }],
       warnings: [],
     }, status: 200 };
   }
@@ -290,7 +290,7 @@ async function inspect(raw: string): Promise<Inspection> {
     const signature = str(own?.signature, 200);
     const signedDomain = str(own?.domain, 253)?.toLowerCase();
     if (!address || !signature) {
-      errors.push({ field: "ownership", message: "Required: { address, domain, signature } signed by your dehub wallet." });
+      errors.push({ field: "ownership", message: "Required: { address, domain, signature } signed by your Riftn wallet." });
     } else if (signedDomain !== domain) {
       errors.push({ field: "ownership.domain", message: `Must be ${domain}.` });
     } else {
@@ -305,14 +305,14 @@ async function inspect(raw: string): Promise<Inspection> {
   } else {
     warnings.push({
       field: "ownership",
-      message: "Imported from farcaster.json. Add a dehub.json signed by your dehub wallet to link the app to your account and receive payouts.",
+      message: "Imported from farcaster.json. Add a riftn.json signed by your Riftn wallet to link the app to your account and receive payouts.",
     });
   }
 
   const [iconOk, embed] = await Promise.all([isImage(manifest.iconUrl), readEmbed(manifest.homeUrl)]);
   if (manifest.iconUrl && !iconOk) errors.push({ field: "iconUrl", message: "Did not answer as an image." });
   if (!embed) {
-    warnings.push({ field: "embed", message: 'No share card found. Add <meta name="dehub:miniapp"> to your home page so links unfurl in the feed.' });
+    warnings.push({ field: "embed", message: 'No share card found. Add <meta name="riftn:miniapp"> to your home page so links unfurl in the feed.' });
   } else if ("invalid" in embed) {
     errors.push({ field: "embed", message: `${embed.tag} is present but its content is not valid JSON.` });
   } else if (!embed.imageUrl) {
@@ -402,7 +402,7 @@ async function submit(req: Request, raw: string): Promise<Response> {
       (owner && (existing.owner_wallet === owner || !existing.owner_wallet)) ||
       (!existing.owner_wallet && existing.submitted_by === auth.wallet);
     if (!mayUpdate) {
-      return jsonResponse({ error: `${domain} is already registered by its owner. Sign a dehub.json with the owning wallet to update it.` }, 409);
+      return jsonResponse({ error: `${domain} is already registered by its owner. Sign a riftn.json with the owning wallet to update it.` }, 409);
     }
     if (existing.status === "suspended") return jsonResponse({ error: "This app is suspended. Contact Riftn support." }, 403);
     const { data, error } = await db
@@ -446,7 +446,7 @@ async function notifyKey(req: Request, slug: unknown): Promise<Response> {
   const db = serviceClient();
   const { data: app } = await db.from("miniapp_apps").select("id, owner_wallet, submitted_by").eq("slug", slug).maybeSingle();
   if (!app) return jsonResponse({ error: "No such app." }, 404);
-  if (!app.owner_wallet) return jsonResponse({ error: "Verify ownership with a signed dehub.json first." }, 403);
+  if (!app.owner_wallet) return jsonResponse({ error: "Verify ownership with a signed riftn.json first." }, 403);
   if (app.owner_wallet !== auth.wallet && app.submitted_by !== auth.wallet) return jsonResponse({ error: "Only the app's owner can do that." }, 403);
   const raw = new Uint8Array(24);
   crypto.getRandomValues(raw);

@@ -27,8 +27,11 @@ uniform vec4 owPush[ ${PUSHERS} ];
 uniform vec2 owSway;
 vec3 owBend( vec3 w, float h ) {
   float t = owWind.x;
-  float g = 0.5 + 0.5 * sin( w.x * 0.13 + w.z * 0.09 - t * 0.9 );
-  g *= 0.62 + 0.38 * sin( w.x * 0.37 - w.z * 0.29 - t * 1.6 );
+  // Fronts that travel over the field, broken up across the wind.
+  float along = dot( w.xz, owWind.zw ), across = dot( w.xz, vec2( - owWind.w, owWind.z ) );
+  float g = 0.5 + 0.5 * sin( along * 0.21 - t * 1.05 + 1.3 * sin( across * 0.11 + t * 0.13 ) );
+  g *= g * ( 0.75 + 0.45 * sin( along * 0.53 - t * 1.9 + 1.7 * sin( across * 0.31 ) ) );
+  g += 0.12;
   float f = sin( t * 4.6 + w.x * 3.1 + w.z * 2.7 + w.y * 2.3 );
   float hh = clamp( h, 0.0, 1.6 );
   float a = owSway.x * hh * hh + owSway.y;

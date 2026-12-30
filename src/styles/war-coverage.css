@@ -149,6 +149,18 @@ html[data-theme='war']
   box-shadow: inset 0 0 0 1px rgb(var(--war-hud) / 0.55);
 }
 
+/* CHART MARKS are bars, squares and dots, not chips: solid, so their steps read.
+   A numbered one is a part of a whole and takes the colours of fraction ownership. */
+html[data-theme='war'] [data-mark]:not([data-keep-white]) { background-color: rgb(var(--war-hud)) !important; box-shadow: none; }
+html[data-theme='war'] [data-mark='0']:not([data-keep-white]) { background-color: hsl(194 76% 64%) !important; opacity: 1 !important; }
+html[data-theme='war'] [data-mark='1']:not([data-keep-white]) { background-color: hsl(332 76% 64%) !important; opacity: 1 !important; }
+html[data-theme='war'] [data-mark='2']:not([data-keep-white]) { background-color: hsl(109 76% 64%) !important; opacity: 1 !important; }
+html[data-theme='war'] [data-mark='3']:not([data-keep-white]) { background-color: hsl(247 76% 64%) !important; opacity: 1 !important; }
+html[data-theme='war'] [data-mark='4']:not([data-keep-white]) { background-color: hsl(24 76% 64%) !important; opacity: 1 !important; }
+
+/* The play sign of a song: dark on its silver key, not silver on silver. */
+html[data-theme='war'] :is([data-audio-studio-transport] [data-audio-studio-play], [data-audio-row] [data-audio-row-play]):not(#_) > svg { color: #101214 !important; filter: none !important; }
+
 /* METALLIC CHIPS. A hand-rolled silver gradient applied through an inline
    `style` attribute, paired with dark text. Inline styles cannot be beaten by
    specificity at all, only by `!important`, and there is no hook to target, so

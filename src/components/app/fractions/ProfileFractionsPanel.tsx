@@ -25,6 +25,10 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowLeftRight, Award, Tag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { AuthContext } from '@/contexts/AuthContext';
+import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
+import { useMyListings } from '@/hooks/use-fraction-marketplace';
+import { fractionsListed } from '@/lib/market/my-asks';
 import { useCardBinder } from '@/hooks/use-card-binder';
 import { useHiddenCards } from '@/hooks/use-hidden-cards';
 import { cardKey } from '@/lib/hidden-cards';
@@ -122,6 +126,12 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
   // can show them again (and bring each back from its menu).
   const { hidden, setHidden } = useHiddenCards(preview ? null : profileAddress);
   const [showHidden, setShowHidden] = useState(false);
+  const { data: listings = [] } = useMyListings(isOwnProfile && !preview ? walletAddress : null);
+  const listed = useMemo(() => fractionsListed(listings), [listings]);
+  const stuckNote = (card: TradingCardData) => {
+    const count = listed.get(cardKey(card)) ?? 0;
+    return count > 0 && count >= (card.balance ?? 0) ? t('fractions.giftListedNote', { count }) : undefined;
+  };
   // The server sends the rarest first; newest is by post.
   const [sort, setSort] = useState<CardSort>(readSort);
   const flipSort = () => {
@@ -317,7 +327,7 @@ export function ProfileFractionsPanel({ profileAddress, profileName, preview }: 
                   <Tag className="w-3.5 h-3.5 mr-1.5 shrink-0" />
                   <span className="truncate">{t('nftMarket.list', { defaultValue: 'List' })}</span>
                 </Button>
-                <Button size="sm" variant="secondary" onClick={() => setSending(card)} className="h-8 min-w-0 flex-1 rounded-lg px-2 text-xs" data-card-transfer-button>
+                <Button size="sm" variant="secondary" onClick={() => { const note = stuckNote(card); if (note) toast.message(note); else setSending(card); }} aria-disabled={!!stuckNote(card) || undefined} title={stuckNote(card)} className={cn('h-8 min-w-0 flex-1 rounded-lg px-2 text-xs', stuckNote(card) && 'opacity-40')} data-card-transfer-button>
                   <Send className="w-3.5 h-3.5 mr-1.5 shrink-0" />
                   <span className="truncate">{t('copy.dde8bef78cbb', { defaultValue: 'Transfer' })}</span>
                 </Button>

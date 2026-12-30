@@ -348,7 +348,11 @@ export default function DaoPage() {
         {/* How power works */}
         <section data-kit-section className="bg-zinc-900 p-4 sm:p-6">
           <h2 className="text-lg font-semibold text-white mb-1">{t('dao.howItWorksTitle')}</h2>
-          <p className="text-sm text-zinc-400">{t('dao.howItWorksBody')}</p>
+          <div className="space-y-2 text-sm text-zinc-400">
+            <p>{t('dao.howItWorksBody')}</p>
+            <p>{_copy("copy.37bd766fa812", { defaultValue: "Anyone can propose. Contributors accept or reject with their recorded contribution weight." })}</p>
+            <p>{t('dao.votingPowerNote')}</p>
+          </div>
         </section>
 
         {/* Contributors */}

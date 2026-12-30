@@ -7,6 +7,7 @@
  */
 import { isAddress, parseUnits, formatUnits, ZeroAddress } from 'ethers';
 import { ARC_CHAIN_ID } from '@/lib/chains/arc';
+import { paysOwnGas } from '@/lib/chains/own-gas';
 import { isSolanaChainId } from '@/lib/chains/solana';
 import { isValidSolanaAddress } from '@/lib/solana/wallet';
 import { SOL_TRANSFER_FEE } from '@/lib/solana/send';
@@ -47,7 +48,7 @@ export function recipientProblem(to: string, coin: Pick<WalletToken, 'chainId' |
 
 /** Whether Riftn's gas sponsor pays the network for this send. */
 export function networkFeeCovered(chainId: number, builtInWallet: boolean): boolean {
-  return builtInWallet && chainId !== ARC_CHAIN_ID && !isSolanaChainId(chainId);
+  return builtInWallet && chainId !== ARC_CHAIN_ID && !paysOwnGas(chainId) && !isSolanaChainId(chainId);
 }
 
 /** The coin a network charges its fee in. */

@@ -199,6 +199,9 @@ html[data-theme] body [data-video-card] [data-video-control-strip] [data-video-g
   [data-video-control-strip] [data-video-time] { display: none; }
 }
 
+/* A wide clip on desktop stops above the row of views, tips, share and likes. */
+[data-shorts-wide] [data-shorts-media-slot] { bottom: 56px; }
+
 /* Viewer actions float over the picture in every theme. */
 [data-shorts-actions]:not(#_),
 [data-shorts-actions]:not(#_) > button,

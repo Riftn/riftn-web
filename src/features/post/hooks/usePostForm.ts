@@ -10,7 +10,7 @@ import { draftIdentity } from '@/hooks/use-surface-draft';
 import { useAccountDraftKey } from '@/hooks/use-draft-state';
 import { readCurrentDraft, readDraft, writeDraft, clearDraft, flushDrafts } from '@/lib/draft-cache';
 import { beginPostLanding, preparePostLanding } from '@/lib/post-landing';
-import { useState, useRef, useCallback, useEffect, useContext } from 'react';
+import { useState, useRef, useCallback, useEffect, useLayoutEffect, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18next from 'i18next';
 import { useNavigate } from 'react-router-dom';
@@ -33,6 +33,7 @@ import { savePostLyrics } from '@/lib/api/dehub/post-lyrics';
 import { createQuiz, isQuizDraftValid, type QuizDraft } from '@/lib/api/dehub/quiz';
 import { setPhotoTags as savePhotoTags, type PhotoTag } from '@/lib/api/dehub/photo-tags';
 import { mintPost, createPoll, getMintFee, getPostQuota, quotePostCharge, keepPostOffChain, AuthenticationError, PaymentRequiredError, UploadHttpError, type MintFeeQuoteResponse, type MintResponse, type PostQuotaStatus, type ShopLink } from '@/lib/api/dehub';
+import { mintTakesCoins } from '@/lib/chains/own-gas';
 import { videoEditsPayload, hasVideoEdits } from '../lib/video-edits';
 import { renderVideoTextOverlay } from '../lib/video-text';
 import { startDraftVideo, isDraftUsable, type DraftVideoUpload, type DraftVideoSnapshot } from '../lib/draft-video';
@@ -196,7 +197,7 @@ interface UsePostFormReturn {
   actions: PostFormActions & {
     setScheduledDate: (date: Date | null) => void;
     setDripGap: (gap: number | null) => void;
-    saveDraft: (article?: { body: string; title: string; imageData?: string; socialData?: string }, replaceId?: string) => void;
+    saveDraft: (article?: { body: string; title: string; imageData?: string; socialData?: string }, replaceId?: string) => Promise<boolean>;
     loadDraft: (draft: Draft) => void;
     deleteDraft: (id: string) => void;
     startRecording: () => void;
@@ -498,7 +499,9 @@ export function usePostForm(
   );
 
   const mintFeeLabel = [
-    mintFee?.chargeable && mintFee.amount > 0 ? `${formatFeeAmount(mintFee.amount)} ${mintFee.symbol}` : null,
+    !mintTakesCoins(mintFee) ? null : mintFee.ownGas
+      ? t('mintChain.networkFee', { defaultValue: '{{amount}} network fee', amount: `${formatFeeAmount(mintFee.amount)} ${mintFee.symbol}` })
+      : `${formatFeeAmount(mintFee.amount)} ${mintFee.symbol}`,
     mintStorage ? t('mintStorage.forYear', { defaultValue: '{{amount}} tokens for 1 year', amount: mintStorage.tokens.toLocaleString() }) : null,
   ].filter(Boolean).join(' + ') || null;
 
@@ -1440,11 +1443,19 @@ export function usePostForm(
     });
   }, [user?.address]);
 
+  // A second save can run before React commits the first. Keep the
+  // synchronous backup and the next update on the same list.
+  const latestDrafts = useRef(drafts);
+  useLayoutEffect(() => { latestDrafts.current = drafts; }, [drafts]);
+
   // Drafts actions
   // replaceId swaps an opened draft for its edited copy instead of keeping both.
-  const saveDraft = useCallback((article?: { body: string; title: string; imageData?: string; socialData?: string }, replaceId?: string) => {
+  const saveDraft = useCallback(async (article?: { body: string; title: string; imageData?: string; socialData?: string }, replaceId?: string) => {
+    const current = latestDrafts.current;
+    let id = Date.now();
+    while (current.some(draft => draft.id === String(id))) id++;
     const newDraft: Draft = {
-      id: Date.now().toString(),
+      id: String(id),
       text,
       createdAt: new Date(),
       hasImage: hasImage,
@@ -1473,28 +1484,42 @@ export function usePostForm(
         license: licenseChoice ?? undefined,
       },
     };
-    const updatedDrafts = [newDraft, ...drafts.filter(d => d.id !== replaceId)].slice(0, 10);
-    setDrafts(updatedDrafts);
-    saveDraftsLocal(draftsKey, updatedDrafts);
-    // Persist to DB
-    if (user?.address) {
-      if (replaceId) deleteDraftFromDb(replaceId, user.address);
-      saveDraftToDb(user.address, newDraft).then((dbId) => {
-        if (!dbId) return;
-        const useSavedId = (list: Draft[]) => list.some(draft => draft.id === dbId)
-          ? list.filter(draft => draft.id !== newDraft.id)
-          : list.map(draft => draft.id === newDraft.id ? { ...draft, id: dbId } : draft);
-
-        // The next composer merges this backup with the server list. Leaving
-        // the temporary id on disk makes one saved draft look like two.
-        const stored = loadDraftsLocal(draftsKey);
-        if (stored.some(draft => draft.id === newDraft.id)) {
-          saveDraftsLocal(draftsKey, useSavedId(stored));
-        }
-        setDrafts(useSavedId);
-      });
+    const updatedDrafts = [newDraft, ...current.filter(d => d.id !== replaceId)].slice(0, 10);
+    const local = saveDraftsLocal(draftsKey, updatedDrafts);
+    if (local) {
+      latestDrafts.current = updatedDrafts;
+      setDrafts(updatedDrafts);
     }
-  }, [text, hasImage, hasVideo, hasAudio, drafts, draftsKey, user?.address,
+    const address = user?.address;
+    if (!address) return local;
+    const remote = saveDraftToDb(address, newDraft).then((dbId) => {
+      if (!dbId || dbId === replaceId) return false;
+      if (replaceId) void deleteDraftFromDb(replaceId, address);
+      if (!local) {
+        // Other saves may have completed while storage was unavailable.
+        const confirmed = [{ ...newDraft, id: dbId }, ...latestDrafts.current.filter(
+          draft => draft.id !== replaceId && draft.id !== dbId,
+        )].slice(0, 10);
+        latestDrafts.current = confirmed;
+        setDrafts(confirmed);
+        return true;
+      }
+      const useSavedId = (list: Draft[]) => list.some(draft => draft.id === dbId)
+        ? list.filter(draft => draft.id !== newDraft.id)
+        : list.map(draft => draft.id === newDraft.id ? { ...draft, id: dbId } : draft);
+
+      // The next composer merges this backup with the server list. Leaving
+      // the temporary id on disk makes one saved draft look like two.
+      const stored = loadDraftsLocal(draftsKey);
+      if (stored.some(draft => draft.id === newDraft.id)) {
+        saveDraftsLocal(draftsKey, useSavedId(stored));
+      }
+      setDrafts(useSavedId);
+      return true;
+    });
+    // The local copy is already durable. Only a failed write needs to wait.
+    return local || remote;
+  }, [text, hasImage, hasVideo, hasAudio, draftsKey, user?.address,
     titleText, showTitle, selectedCategory, isMature, isForKids, isSubscribersOnly,
     isPPV, ppvAmount, ppvPreviewSeconds, ppvCurrency, isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal,
     w2eCurrency, isTokenGated, tokenContract, tokenSymbol, tokenAmount, poll, postFile,
@@ -1551,11 +1576,12 @@ export function usePostForm(
   }, [setPoll, setPostFile, setPpvAmount, setPpvPreviewSeconds, setSelectedCategory, setShopLinks, setText, setTitleText, setTokenAmount, setTokenContract, setTokenSymbol, setW2eComments, setW2eLikes, setW2eFollows, setW2eTotal, setW2eViews]);
 
   const deleteDraft = useCallback((id: string) => {
-    const updatedDrafts = drafts.filter(d => d.id !== id);
+    const updatedDrafts = latestDrafts.current.filter(d => d.id !== id);
+    latestDrafts.current = updatedDrafts;
     setDrafts(updatedDrafts);
     saveDraftsLocal(draftsKey, updatedDrafts);
     if (user?.address) deleteDraftFromDb(id, user.address); // Remove from DB
-  }, [drafts, user?.address]);
+  }, [draftsKey, user?.address]);
 
   // Audio recording functions
   useEffect(() => {
@@ -2071,7 +2097,7 @@ export function usePostForm(
 
       if (mintingThisPost && !postingOnSolana && isSmartWalletSession()) {
         feeForMint = mintFee ?? (await getMintFee(chainId));
-        if (feeForMint?.chargeable && feeForMint.amount > 0) {
+        if (mintTakesCoins(feeForMint)) {
           // The quote's own coin: BNB / ETH by default, DHB if switched back.
           // A balance that could not be read must not decide the post's fate;
           // let the transfer itself be the judge.

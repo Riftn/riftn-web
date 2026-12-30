@@ -829,6 +829,7 @@ export default function PostInfoPage() {
                 </div>
                 <div className="h-2 bg-white/10 rounded-full overflow-hidden">
                   <div 
+                    data-mark
                     className="h-full bg-white rounded-full"
                     style={{ width: `${likeRatio}%` }}
                   />
