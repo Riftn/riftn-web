@@ -16,6 +16,19 @@ const outline = (d) => {
   return join(rings);
 };
 
+/** A webp with only its picture in it, none of the extra data a file carries along. */
+function bare(file) {
+  const kept = [];
+  for (let at = 12; at < file.length;) {
+    const end = at + 8 + file.readUInt32LE(at + 4), next = end + (end & 1);
+    if (['VP8X', 'ALPH', 'VP8 ', 'VP8L'].includes(file.toString('latin1', at, at + 4))) kept.push(file.subarray(at, next));
+    at = next;
+  }
+  const head = Buffer.from(file.subarray(0, 12)), body = Buffer.concat(kept);
+  head.writeUInt32LE(body.length + 4, 4);
+  return Buffer.concat([head, body]);
+}
+
 const SIGNS = {
   /** The maker's own lettering and crowned shield. */
   'tide-crown'() {
@@ -83,19 +96,19 @@ const SIGNS = {
   async smashed() {
     const answer = await fetch('https://smashed-game.pages.dev/art/logo.webp');
     if (!answer.ok) throw new Error(`The Smashed logo answered ${answer.status}`);
-    const logo = `data:image/webp;base64,${Buffer.from(await answer.arrayBuffer()).toString('base64')}`;
+    const logo = `data:image/webp;base64,${bare(Buffer.from(await answer.arrayBuffer())).toString('base64')}`;
     const plate = scale(outline('M1199 11L1197 6L1191 2L1182 0L1174 0L1124 10L1086 16L1080 18L1075 18L1038 25L1032 25L1025 27L998 30L997 31L956 35L955 36L946 36L945 37L934 37L933 38L875 39L874 40L850 40L849 39L802 40L795 38L787 38L786 37L771 36L755 33L746 33L745 32L665 32L664 31L662 32L661 31L660 32L626 32L625 33L579 33L578 32L493 30L492 29L472 29L471 28L455 28L454 27L394 25L393 24L370 24L369 23L342 23L341 22L239 20L238 19L197 19L196 18L35 16L28 18L23 21L18 26L14 35L12 207L11 208L11 220L10 221L9 236L0 284L1 288L6 296L13 300L21 302L137 300L138 299L843 299L844 298L920 298L921 299L943 299L944 298L957 298L958 299L959 298L964 299L965 298L970 298L971 299L972 298L1011 298L1016 299L1018 298L1019 299L1020 298L1098 298L1107 293L1111 288L1113 283L1112 256L1111 255L1112 212L1113 211L1113 204L1114 203L1114 197L1118 176L1126 149L1137 122L1148 99L1175 53L1195 24L1198 18ZM452 241L455 241L462 247L460 252L461 254L458 257L449 257L445 250L445 247L448 244L450 244ZM933 217L942 223L941 233L940 234L938 233L934 234L929 229L927 225L927 222ZM205 62L210 66L212 66L214 69L212 77L208 80L207 79L200 79L198 77L198 74L196 70L197 67ZM613 62L618 58L623 58L627 60L629 63L627 68L618 68Z'), 0.8), s = new Sign();
     s.metal(join(grow(plate, 3.5), rect(330, 200, 240, 40)), { top: '#1b1d21', foot: '#0c0d0f' });
     s.lit(plate, { z: 10, deep: 8, top: '#fffdf2', foot: '#dfe3e6', lamp: 0.8 });
     return s.picture(logo, 0, 0, 960, 242.4);
   },
-  /** Two slanted lines in white tubes over a red bar, like the fight cards. */
+  /** The game's own logo on a hot steel plate, in the light of its cover. */
   'last-chad-standing'() {
-    const s = new Sign(), low = slant(mid(word('audiowide', 'STANDING', 108, { track: 4 })), 0.2), b = box(low), high = move(slant(mid(word('audiowide', 'LAST CHAD', 80, { track: 4 })), 0.2), 0, -112);
-    const bar = slant(rect(b.l, 16, b.w, 12), 0.2), all = join(low, high);
-    s.metal(join(grow(all, 13), grow(bar, 7), rect(-150, -118, 300, 60), rect(b.l + 20, -20, b.w - 40, 46)), { top: '#26282e', foot: '#0c0d10' });
-    s.lit(high, { top: '#ffffff', foot: '#cfd8e2', deep: 13 }).lit(low, { top: '#ffffff', foot: '#ff5a4a', deep: 15 }).lit(bar, { top: '#ff3a30', foot: '#c8101a', deep: 11, stir: 1, beat: 0.4 });
-    return s;
+    const logo = `data:image/webp;base64,${readFileSync(new URL('./last-chad-standing-logo.webp', import.meta.url)).toString('base64')}`;
+    const plate = scale(outline('M74 0L1364 0L1400 36L1336 276L36 276L0 240Z'), 0.7), s = new Sign();
+    s.metal(join(grow(plate, 3.5), rect(340, 160, 300, 30)), { top: '#26282e', foot: '#0c0d10' });
+    s.lit(plate, { z: 10, deep: 10, top: '#ff6a2a', foot: '#d3161c' });
+    return s.picture(logo, 0, 0, 980, 193.2);
   },
   /** Snow on the letters, a lit tree, and the mother's red and white scarf along the foot. */
   'home-for-christmas'() {
