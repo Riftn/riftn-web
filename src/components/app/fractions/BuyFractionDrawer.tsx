@@ -40,6 +40,7 @@ import { useFractionPurchase } from '@/hooks/use-fraction-checkout';
 import { useSellerStats, TOTAL_FRACTIONS, type FractionListing } from '@/hooks/use-fraction-marketplace';
 import { useTokenPrices } from '@/hooks/use-token-prices';
 import { useAuth } from '@/contexts/AuthContext';
+import { OwnersSection } from './OwnersSection';
 import { SellerTrustBadge } from './SellerTrustBadge';
 import dehubCoin from '@/assets/dehub-coin.png';
 import { PersonName } from '@/components/app/person/PersonName';
@@ -279,6 +280,7 @@ export function BuyFractionDrawer({ listing, open, onOpenChange, onSuccess }: Bu
               </>
             )}
           </Button>
+          <OwnersSection tokenId={listing.token_id} />
         </div>
       </DrawerContent>
     </Drawer>

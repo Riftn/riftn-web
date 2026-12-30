@@ -46,6 +46,7 @@ import { AuctionBox } from './AuctionBox';
 import { BurnNftDialog } from './BurnNftDialog';
 import { burnNft } from '@/lib/market/burn';
 import { CollectorPanel } from '@/components/app/collect/CollectorPanel';
+import { OwnersSection } from '@/components/app/fractions/OwnersSection';
 import { useEdition } from '@/hooks/use-edition';
 import { fetchAuctionForNft, type Auction } from '@/lib/api/dehub/collect';
 import { PersonName } from '@/components/app/person/PersonName';
@@ -93,6 +94,13 @@ export async function heldAmount(t: NftSheetTarget, me: string): Promise<{ held:
   }
   const bal = await readContract<bigint>(t.contract, HOLD_IFACE, 'balanceOf', [me, t.tokenId], t.chainId as ChainId).catch(() => 0n);
   return { held: BigInt(bal), standard: 'erc1155' };
+}
+
+/** The one owner of an NFT outside Riftn; null for ones with many copies, which no single read can list. */
+async function singleOwner(t: NftSheetTarget): Promise<string | null> {
+  if (t.standard === 'erc1155') return null;
+  const owner = await readContract<string>(t.contract, HOLD_IFACE, 'ownerOf', [t.tokenId], t.chainId as ChainId).catch(() => '');
+  return /^0x0*$/.test(owner) ? null : owner.toLowerCase() || null;
 }
 
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
@@ -498,6 +506,12 @@ export function NftSheet({
                     ))}
                   </dl>
                 </section>
+              ) : null}
+
+              {!isBundle && target && !auctionPreview ? (
+                detail.data?.isDehub
+                  ? <OwnersSection tokenId={target.tokenId} />
+                  : <OwnersSection readKey={`${target.chainId}:${target.contract.toLowerCase()}:${target.tokenId}`} readOwner={() => singleOwner(target)} />
               ) : null}
 
               {offers.length ? (

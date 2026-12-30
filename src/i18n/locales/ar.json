@@ -10425,6 +10425,7 @@
     "raw": "النص الخام"
   },
   "nftMarket": {
+    "pastOwners": "المالكون السابقون",
     "actAll": "الكل",
     "createNft": "NFT",
     "actCollectionOffer": "عرض على المجموعة",
