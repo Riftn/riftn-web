@@ -23,6 +23,22 @@ describe('buying from the Tokens balance', () => {
     expect(new Set(send.mock.calls.map(([key]) => key)).size).toBe(1);
   });
 
+  it('keeps one key until an explicit settlement across incomplete replies and timeouts', async () => {
+    const send = vi.fn().mockResolvedValueOnce({}).mockRejectedValueOnce(refusal(408))
+      .mockRejectedValueOnce(refusal(425)).mockResolvedValueOnce({ pending: false });
+    await expect(buyWithTokens('uncertain', send, now)).resolves.toEqual({ pending: false });
+    expect(send).toHaveBeenCalledTimes(4);
+    expect(new Set(send.mock.calls.map(([key]) => key)).size).toBe(1);
+  });
+
+  it('stops at a rate limit and retains the original payment key', async () => {
+    const send = vi.fn().mockRejectedValueOnce(refusal(429)).mockResolvedValue({ pending: false });
+    await expect(buyWithTokens('limited', send, now)).rejects.toThrow('no');
+    expect(send).toHaveBeenCalledTimes(1);
+    await buyWithTokens('limited', send, now);
+    expect(send.mock.calls[0][0]).toBe(send.mock.calls[1][0]);
+  });
+
   it('a clear no is final, and the next try is a new purchase', async () => {
     const send = vi.fn().mockRejectedValue(refusal(402));
     await expect(buyWithTokens('two', send, now)).rejects.toThrow('no');
