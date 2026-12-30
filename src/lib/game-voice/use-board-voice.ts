@@ -20,7 +20,7 @@ export function useBoardVoice(match: string | null) {
       if (gone) return;
       socket = io(DEHUB_API_BASE + '/board', { auth: give => give({ token: getAuthToken() }), transports: ['websocket', 'polling'] });
       socket.on('connect', () => { clearTimeout(timer); void sit(TRIES); });
-      socket.on('voice', (roster: VoiceRoster) => gameVoice.roster(roster));
+      socket.on('voice', (roster: VoiceRoster) => gameVoice.roster(roster, true));
       socket.on('vol', (volumes: VoiceVolumes) => gameVoice.volumes(volumes));
     }).catch(() => undefined);
     return () => { gone = true; clearTimeout(timer); socket?.disconnect(); gameVoice.roster(null); };

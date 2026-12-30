@@ -12,14 +12,18 @@
  * Listening starts on its own once you are in a room; the mic is off until you
  * ask for it, so nobody is put on air by walking into a lobby.
  *
+ * A two-player board tries Cloudflare first (board-line.ts), which costs a
+ * fraction as much, and moves to Agora when either side cannot get through.
+ *
  * One controller per page. The room feed arrives from wherever the game's
  * socket lives (this page for Riftoff and Street Slayer, the Chartopia frame
  * for Chartopia) through `gameVoice.roster()` / `gameVoice.volumes()`.
  */
-import type { IAgoraRTCClient, IAgoraRTCRemoteUser, IMicrophoneAudioTrack } from 'agora-rtc-sdk-ng';
+import type { IAgoraRTCClient, IAgoraRTCRemoteUser } from 'agora-rtc-sdk-ng';
 import { supabase } from '@/integrations/supabase/client';
 import { getAuthToken } from '@/lib/api/dehub/core';
 import { isKidsModeLocked, onKidsModeChange } from '@/lib/kids-mode-lock';
+import { openBoardLine, type BoardLine, type Microphone, type Sound } from './board-line';
 
 export interface VoiceRoster {
   ch: string | null;
@@ -101,8 +105,11 @@ class GameVoice {
   private gains = new Map<number, number>();
   private mutes = readMutes();
   private client: IAgoraRTCClient | null = null;
-  private mic: IMicrophoneAudioTrack | null = null;
-  private remotes = new Map<number, IAgoraRTCRemoteUser>();
+  private line: BoardLine | null = null;
+  /** The line has handed over to Agora. It is kept so that the other player is told too. */
+  private handedOver = false;
+  private mic: Microphone | null = null;
+  private remotes = new Map<number, { audioTrack?: Sound }>();
   private speaking = new Set<number>();
   private poll: number | null = null;
   private retry: number | null = null;
@@ -158,7 +165,7 @@ class GameVoice {
   // ---------------------------------------------------------------- feed
 
   /** Who is in the room. `null` when the page left the room. */
-  roster(r: VoiceRoster | null) {
+  roster(r: VoiceRoster | null, board = false) {
     if (!r || (!r.ch && !r.guest) || isKidsModeLocked()) {
       this.leave();
       this.names.clear();
@@ -178,8 +185,10 @@ class GameVoice {
       this.leave();
       this.ch = r.ch;
       this.me = r.me ?? 0;
-      void this.join();
+      if (board) this.joinBoard();
+      else void this.join();
     }
+    this.line?.expect([...this.names.keys()].filter((uid) => uid !== this.me));
     this.paintPeople();
   }
 
@@ -199,6 +208,50 @@ class GameVoice {
   }
 
   // ---------------------------------------------------------------- channel
+
+  /** A board's line. The token is the same one Agora's channel is asked for with. */
+  private joinBoard() {
+    const ch = this.ch;
+    const token = getAuthToken() || this.lent;
+    if (!ch || !token || typeof RTCPeerConnection === 'undefined' || typeof WebSocket === 'undefined') {
+      void this.join();
+      return;
+    }
+    const gen = ++this.gen;
+    const mine = () => gen === this.gen && !this.handedOver;
+    this.handedOver = false;
+    this.set({ phase: 'connecting' });
+    this.line = openBoardLine(ch, token, {
+      ready: () => {
+        if (!mine() || this.state.phase === 'on') return;
+        this.set({ phase: 'on' });
+        this.startPoll();
+        if (this.state.open) void this.openMic(true);
+      },
+      voice: (uid, sound) => {
+        if (!mine()) return;
+        if (sound) {
+          this.remotes.set(uid, { audioTrack: sound });
+          this.applyVolume(uid);
+          sound.play();
+        } else {
+          this.remotes.delete(uid);
+          this.speaking.delete(uid);
+        }
+        this.paintPeople();
+      },
+      held: () => { if (mine()) this.set({ needsTap: true }); },
+      replaced: () => { if (mine()) this.set({ phase: 'failed' }); },
+      agora: () => {
+        if (!mine()) return;
+        this.handedOver = true;
+        this.mic?.close();
+        this.mic = null;
+        this.set({ live: false, speaking: false, needsTap: false });
+        void this.join();
+      },
+    });
+  }
 
   private async join() {
     const gen = ++this.gen;
@@ -292,10 +345,13 @@ class GameVoice {
     if (!this.ch) return;
     const ch = this.ch;
     const me = this.me;
+    const board = !!this.line;
     this.leave();
     this.ch = ch;
     this.me = me;
-    void this.join();
+    if (board) this.joinBoard();
+    else void this.join();
+    this.line?.expect([...this.names.keys()].filter((uid) => uid !== me));
   }
 
   private leave() {
@@ -306,6 +362,9 @@ class GameVoice {
     this.poll = null;
     const client = this.client;
     const mic = this.mic;
+    this.line?.stop();
+    this.line = null;
+    this.handedOver = false;
     this.client = null;
     this.mic = null;
     this.remotes.clear();
@@ -378,9 +437,18 @@ class GameVoice {
 
   private async openMic(keepOpen: boolean): Promise<boolean> {
     const client = this.client;
-    if (!client || this.state.phase !== 'on') return false;
+    const line = this.handedOver ? null : this.line;
+    if ((!client && !line) || this.state.phase !== 'on') return false;
     try {
-      if (!this.mic) {
+      if (!this.mic && line) {
+        const gen = this.gen;
+        const mic = await line.openMic();
+        if (gen !== this.gen) {
+          mic.close();
+          return false;
+        }
+        this.mic = mic;
+      } else if (!this.mic && client) {
         const AgoraRTC = (await import('agora-rtc-sdk-ng')).default;
         const mic = await AgoraRTC.createMicrophoneAudioTrack({
           encoderConfig: 'speech_standard',
@@ -395,7 +463,7 @@ class GameVoice {
         this.mic = mic;
         await client.publish([mic]);
       }
-      await this.mic.setMuted(false);
+      await this.mic?.setMuted(false);
       this.set({ live: true, open: keepOpen, micBlocked: false });
       return true;
     } catch (e) {

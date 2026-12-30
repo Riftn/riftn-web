@@ -15,7 +15,7 @@ import { PageSearch, useImmersivePage } from '@/components/app/navigation/Immers
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTabIndicator } from '@/hooks/use-tab-indicator';
 import { GlassIndicator } from '@/components/app/feeds/GlassIndicator';
-import { Shield, Palette, Clock, Globe, Sun, Wand2, Save, FileText, AtSign, Handshake, Loader2, Lamp, Bug, Bot, Film, Hand, Paintbrush, Gauge, FastForward, LifeBuoy, ChevronRight } from "lucide-react";
+import { Shield, Palette, Clock, Globe, Sun, Wand2, Save, FileText, AtSign, Handshake, Loader2, Lamp, Bug, Bot, Film, Hand, Paintbrush, Gauge, FastForward, LifeBuoy, ChevronRight, Star } from "lucide-react";
 import Eye from "@/components/ui/cut-icons/visibility";
 import ReplyIcon from "@/components/ui/cut-icons/reply";
 import SettingsCog from "@/components/ui/cut-icons/settings-cog";
@@ -1494,6 +1494,16 @@ function ProfileSettings() {
           icon={<CreatorIcon />}
           title={t('commandCentre.creator', 'Creator')}
           onClick={() => navigate('/creator')}
+          action={<ChevronRight aria-hidden className="size-4 text-zinc-400" />}
+        />
+
+        {/* Plans are made on the profile's Subs tab, which people could not find. */}
+        <SettingsRow
+          as="button"
+          anchor="subscription-plans"
+          icon={<Star />}
+          title={t('copy.f04dca8697ae', 'Your subscription plans')}
+          onClick={() => navigate('/app/profile?tab=subscribers')}
           action={<ChevronRight aria-hidden className="size-4 text-zinc-400" />}
         />
 

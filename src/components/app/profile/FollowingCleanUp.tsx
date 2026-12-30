@@ -7,12 +7,13 @@ import { Button } from '@/components/ui/button';
 import { PanelSheet } from '@/components/app/page-kit/PanelSheet';
 import { useReauthHandler } from '@/hooks/use-reauth-handler';
 import { markUnfollowedFor } from '@/hooks/use-follow';
-import { dropFromLists, dropPerson, readWholeView, refreshNetwork, type PeopleView, type UserListItem } from '@/hooks/use-network-people';
+import { dropFromLists, dropPerson, readWholeView, refreshNetwork, waitOutBusy, type PeopleView, type UserListItem } from '@/hooks/use-network-people';
 import { unfollowUsersBatch } from '@/lib/api/dehub';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 
-const BATCH = 25;
+// 50 at a time: a list of thousands stays under the server's limit of 30 calls a minute.
+const BATCH = 50;
 
 interface CleanUp {
   picked: ReadonlySet<string>;
@@ -68,7 +69,7 @@ export function useFollowingCleanUp(viewer: string | null | undefined, profile: 
     try {
       for (let i = 0; i < people.length; i += BATCH) {
         const some = people.slice(i, i + BATCH);
-        const answer = await unfollowUsersBatch(some);
+        const answer = await waitOutBusy(() => unfollowUsersBatch(some));
         const kept = new Set(answer.failed);
         const gone = some.filter(address => !kept.has(address));
         gone.forEach(address => {

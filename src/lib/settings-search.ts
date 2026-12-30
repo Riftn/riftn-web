@@ -72,6 +72,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'profile', anchor: 'badge-delegation', label: 'Badge delegation', labelKey: 'settings.badgeDelegation', keywords: 'badge lend borrow tier delegate' },
   { tab: 'profile', anchor: 'profiles', label: 'Profiles', labelKey: 'settings.profiles', keywords: 'accounts switch add account multiple' },
   { tab: 'profile', anchor: 'creator', label: 'Creator', labelKey: 'commandCentre.creator', keywords: 'creator studio create image video song music 3d generate' },
+  { tab: 'profile', anchor: 'subscription-plans', label: 'Your subscription plans', labelKey: 'copy.f04dca8697ae', keywords: 'subscriptions subs create plan members paid monthly price fans earn' },
   { tab: 'profile', anchor: 'connect-ai', label: 'Connect AI', labelKey: 'nav.connectAi', keywords: 'mcp ai assistant chatgpt claude cursor connector api key token agents bot automation' },
 
   // Appearance

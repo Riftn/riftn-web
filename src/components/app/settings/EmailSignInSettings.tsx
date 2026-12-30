@@ -32,7 +32,7 @@ import {
  * plus a button does not fit beside the label on a phone, and the settings
  * row grid does not wrap.
  */
-export function EmailSignInSettings() {
+export function EmailSignInSettings({ onEmail }: { onEmail?: (has: boolean) => void } = {}) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [status, setStatus] = useState<EmailLinkStatusResponse | null>(null);
@@ -41,6 +41,9 @@ export function EmailSignInSettings() {
   const [awaitingCode, setAwaitingCode] = useState(false);
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Said only once the server has answered: a failed read is not "no email".
+  const has = status?.status ? status.linked || !!status.email : null;
+  useEffect(() => { if (has !== null) onEmail?.(has); }, [has, onEmail]);
 
   useEffect(() => {
     let alive = true;
