@@ -305,7 +305,7 @@ describe('the Arcade street before the app is there', () => {
   it('stands there unlit, with its code and first pictures on their way', () => {
     expect(startPage(street)).toEqual(['/assets/ArcadeStreet.js']);
     expect(night()?.querySelector('img')?.getAttribute('src')).toBe('/arcade/street-tall.webp');
-    expect(night()?.textContent).toBe('Arcade');
+    expect(night()?.textContent).toBe('');
     expect(asked().at(-1)).toContain('/arcade/a.w640.webp');
     expect(document.querySelector('.page-bones')).toBeNull();
   });

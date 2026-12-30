@@ -57,20 +57,14 @@ function readsWords(theme: string | undefined): boolean {
   return readsEnglish() && (theme === 'system' || (theme !== 'war' && isCanvasTheme(theme)));
 }
 
-/** What ArcadeNight draws once the app is there. The phone app has its own words over it. */
+/** What ArcadeNight draws once the app is there. The phone app has its own Back over it. */
 function drawNight(root: HTMLElement): void {
   const dark = document.createElement('div');
   dark.dataset.early = '';
   dark.dataset.arcadeNight = '';
   dark.setAttribute('aria-hidden', 'true');
   dark.style.cssText = `position:fixed;inset:0;z-index:100;overflow:hidden;background:${NIGHT}`;
-  const app = 'ReactNativeWebView' in window;
-  lightStreet(dark, app);
-  if (!app && readsEnglish() && matchMedia('(max-width: 767px)').matches) {
-    const title = dark.appendChild(document.createElement('b'));
-    title.textContent = 'Arcade';
-    title.style.cssText = "position:absolute;left:62px;top:calc(6px + env(safe-area-inset-top));font:600 18px/44px Manrope,'Manrope Fallback',sans-serif;color:#fff";
-  }
+  lightStreet(dark, 'ReactNativeWebView' in window);
   root.appendChild(dark);
 }
 
