@@ -153,11 +153,6 @@ const VIDEO_TRIM_SUPPORTED = true;
 /** The old cover strip beside the video; the cover is picked in the editor now. */
 const SHOW_FRAME_STRIP = false;
 
-/** "1h", "12h", "1d", "7d", "30d" for the post timer chip. */
-function postDestructShort(s: number): string {
-  return s % 86400 === 0 ? spanText({ day: s / 86400 }) : spanText({ hour: Math.round(s / 3600) });
-}
-
 // Helper to check if crop is applied
 function hasCropApplied(settings?: CropSettings): boolean {
   if (!settings) return false;
