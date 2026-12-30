@@ -1,11 +1,23 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { streetFrame, waitForStreetPrograms } from '@/components/app/arcade/street/frame';
+import { portalFrame, REACH, streetFrame, waitForStreetPrograms } from '@/components/app/arcade/street/frame';
 import { chooseMotion, wantsMotion } from '@/components/app/arcade/arcade-view';
 import { lightsDone, lightStreet, powerUp, rowsPainted, uncoverStreet } from '@/components/app/arcade/street-lights';
 import { entranceLift, moonPosition, nightStart, skyWidth } from '@/components/app/arcade/street/moonlight';
 
 const device = (mouse: boolean) => vi.spyOn(window, 'matchMedia').mockImplementation((query) => ({ matches: mouse, media: query }) as MediaQueryList);
 afterEach(() => { lightsDone(); vi.restoreAllMocks(); localStorage.clear(); });
+
+it('reaches Home in one camera move without crossing into a poster', () => {
+  for (const ms of [0, REACH * .8, REACH - 1]) {
+    expect(portalFrame(ms, true)).toEqual({ rush: null, done: false });
+  }
+  for (const ms of [REACH, REACH + 1200]) {
+    expect(portalFrame(ms, true)).toEqual({ rush: null, done: true });
+  }
+  expect(portalFrame(REACH, false).rush).toBeGreaterThan(0);
+  expect(portalFrame(REACH, false).done).toBe(false);
+  expect(portalFrame(REACH * .72 + 780, false)).toEqual({ rush: 1, done: true });
+});
 
 it('moves on a computer and rests on a phone, until somebody says otherwise', () => {
   device(true);

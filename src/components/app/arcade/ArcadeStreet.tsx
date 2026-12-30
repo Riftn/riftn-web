@@ -85,7 +85,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
     else if (profileUrl) window.open(profileUrl, '_blank', 'noopener,noreferrer');
   };
   // The app opens the game on its own screen, over this one.
-  const arrive = (picture: HTMLCanvasElement, home: boolean) => { if (!open) carry(picture, home); };
+  const arrive = (picture: HTMLCanvasElement) => { if (!open) carry(picture); };
   const act = useRef({ go, visit, arrive, onHome });
   act.current = { go, visit, arrive, onHome };
 
@@ -113,7 +113,11 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
             if (index !== null) stood.current = settled ? now()[index]?.id ?? '' : '';
           },
           moved: () => setMoved(true),
-          enter: (index, picture) => { if (picture) act.current.arrive(picture, index === HOME); if (index === HOME) act.current.onHome(); else act.current.go(now()[index]); },
+          enter: (index, picture) => {
+            if (index === HOME) { act.current.onHome(); return; }
+            if (picture) act.current.arrive(picture);
+            act.current.go(now()[index]);
+          },
           maker: (index) => act.current.visit(now()[index]),
           ready: (took) => { setReady(true); latest.current.onReady?.({ fonts_ms: Math.round(lettered - began), build_ms: Math.round(built - lettered), ...took }); },
           failed: () => {

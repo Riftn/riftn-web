@@ -1,3 +1,13 @@
+/** The camera reaches the arch in milliseconds. Only games continue into a poster. */
+export const REACH = 560;
+const RUSH_START = REACH * .72, CROSS = 780;
+
+export function portalFrame(elapsed: number, home: boolean) {
+  if (home) return { rush: null, done: elapsed >= REACH };
+  const rush = elapsed > RUSH_START ? Math.min(1, (elapsed - RUSH_START) / CROSS) : null;
+  return { rush, done: rush === 1 };
+}
+
 /** A route change can dispose the street while shaders are still linking.
  * Check the live programs once per frame and leave no timer behind. */
 export async function waitForStreetPrograms(programs: readonly object[] | null, stopped: () => boolean) {

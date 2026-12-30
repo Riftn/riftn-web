@@ -3,7 +3,7 @@ import { probeGpu } from '@/lib/game-gpu';
 import { HOME, smallArt, soon } from '../arcade-view';
 import { floorSpeed, floorTravel } from '../pad-ways';
 import { backdrop } from './backdrop';
-import { streetFrame, waitForStreetPrograms } from './frame';
+import { portalFrame, REACH, streetFrame, waitForStreetPrograms } from './frame';
 import { PLANTER, planters } from './green';
 import { glow, ground, hallDoors, homeward, memory, sign, spill, title, type Plate, type Tint } from './paint';
 import { plinth, townHall } from './hall';
@@ -71,8 +71,6 @@ export interface Street {
 
 /** Metres. */
 const WALL = 11, SCREEN = 9.4, GAP = 22, DOOR = { width: ARCH.width, height: ARCH.height };
-/** Up to the portal, then through it. Milliseconds. */
-const REACH = 560, CROSS = 780;
 /** How high you look from while walking: near enough to where you stand before a machine that the ground does not swing up. */
 const EYE = 3.6;
 const BIG = 4;
@@ -312,15 +310,9 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const mouth = { stand: new THREE.Vector3(0, narrow ? 4.2 : 4.4, narrow ? 24 : 37), look: new THREE.Vector3(0, narrow ? 6 : 8.4, -20) };
   const HOME_Z = mouth.stand.z + (narrow ? 21 : 18);
   const home = (() => {
-    const poster = homeward(narrow ? 640 : 1024), map = texture(poster);
-    void picture('/brand/riftn-wordmark-white.svg').then((mark) => {
-      if (!mark || closed) return;
-      const wide = poster.width * (narrow ? 0.21 : 0.28), tall = wide * mark.height / mark.width;
-      poster.getContext('2d')!.drawImage(mark, (poster.width - wide) / 2, (poster.height - tall) / 2, wide, tall);
-      map.needsUpdate = dirty = true;
-    });
+    const map = texture(homeward(narrow ? 640 : 1024));
     const portal = gates.raise(map, 1, true), group = new THREE.Group();
-    portal.tint(145, 197, 255);
+    portal.tint(212, 212, 212);
     group.add(portal.group);
     group.traverse((part) => { if (part instanceof THREE.Mesh) Object.assign(part.userData, { index: HOME, part: 'door' }); });
     group.scale.setScalar(BIG);
@@ -328,7 +320,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     group.position.z = HOME_Z;
     street.add(group);
     group.updateMatrixWorld();
-    return { group, portal, poster, map, colour: portal.colour, stand: new THREE.Vector3(0, 5.25, mouth.stand.z - 1), look: new THREE.Vector3(0, 6, HOME_Z), door: new THREE.Vector3(0, 5.4, HOME_Z) };
+    return { group, portal, colour: portal.colour, stand: new THREE.Vector3(0, 5.25, mouth.stand.z - 1), look: new THREE.Vector3(0, 6, HOME_Z), door: new THREE.Vector3(0, 5.4, HOME_Z) };
   })();
   /** What there is to walk into: a game, or the way home. */
   const gate = (index: number) => index === HOME ? home : buildings[index];
@@ -672,7 +664,9 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     if (into) {
       const t = smooth(0, 1, (now - into.since) / REACH), door = gate(into.index).door;
       zoom = THREE.MathUtils.lerp(zoom, 1, t);
-      eye.lerp(door, t * 0.985);
+      // Even walking in from close range, keep the Home surface ahead of the near plane.
+      const reach = into.index === HOME ? 1 - .35 / Math.max(.35, door.z - eye.z) : .985;
+      eye.lerp(door, t * reach);
       const { group } = gate(into.index);
       aim.lerp(down.set(0, 0, -3).applyQuaternion(group.quaternion).add(door), t);
     }
@@ -728,7 +722,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   let focused = false, homeVisible = false;
   let lit = -1, before = 0, loop = 0, slow = 0, frames = 0, drawn = 0, tired = still, alive = true, drying = 0;
   /** Portals stir as somebody comes near. Says whether one is in sight, so an empty view can rest. */
-  const stir = (now: number, dt: number) => {
+  const stir = (now: number, dt: number, rushProgress: number | null) => {
     gates.time.value = now / 1000 % 3600;
     sight.setFromProjectionMatrix(seen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     let any = false;
@@ -744,11 +738,11 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       any ||= visible;
     });
     const { rush, going } = gates;
-    rush.visible = into !== null && !still && now - into.since > REACH * 0.72;
-    if (into && rush.visible) {
-      const { portal, map } = gate(into.index);
+    rush.visible = rushProgress !== null;
+    if (into && rushProgress !== null) {
+      const { portal, map } = buildings[into.index];
       going.art.value = map;
-      going.t.value = Math.min(1, (now - into.since - REACH * 0.72) / CROSS);
+      going.t.value = rushProgress;
       going.tint.value.copy(portal.colour);
     }
     return any;
@@ -809,14 +803,19 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     sky.position.copy(camera.position);
     skyTime.value = still ? 0 : (now - started) * .001;
     camera.updateMatrixWorld();
-    alive = stir(now, Math.min((now - drawn) / 1000, 0.1));
+    const crossing = into && !still ? portalFrame(now - into.since, into.index === HOME) : null;
+    alive = stir(now, Math.min((now - drawn) / 1000, 0.1), crossing?.rush ?? null);
     drawn = now;
     renderer.render(scene, camera);
     // Let the browser present the entrance before exposing it. Keep the
     // software renderer one frame deep even when artwork arrives in a burst.
     if (lightMode || !host.dataset.revealed || !host.dataset.ready) pendingDraw.sent();
     // Once through the door you stay there until the street hears you are outside again.
-    if (into && (still || now - into.since > REACH * 0.72 + CROSS)) { into.gone = away = true; tell.enter(into.index, still ? undefined : gate(into.index).poster); return; }
+    if (into && (still || crossing?.done)) {
+      into.gone = away = true;
+      tell.enter(into.index, still || into.index === HOME ? undefined : buildings[into.index].poster);
+      return;
+    }
     // A device that cannot keep up gets fewer dots first, then loses the reflections.
     if (moving && gone < 250 && ++frames > 4) {
       slow += gone;

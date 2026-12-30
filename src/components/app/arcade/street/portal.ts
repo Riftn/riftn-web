@@ -173,20 +173,21 @@ const HOME_FILM = /* glsl */`
     vec2 drift = vec2(time * .012, -time * .026);
     vec2 cloud = texture2D(noise, p * .22 + drift).rg;
     float veil = texture2D(noise, p * .48 + cloud * .36 + drift.yx).b;
-    // Keep the wordmark steady and let the colour drift in from the sides.
     vec2 uv = (p - vec2(0., 1.31)) / vec2(4.8, 2.7) + .5;
     vec3 sky = texture2D(art, clamp(uv, .001, .999)).rgb;
     float air = smoothstep(-.86, 0., d) * smoothstep(.23, .86, cloud.r * .5 + veil * .5);
-    float light = .85 + wake * .4 + dive * 1.3;
-    vec3 mist = mix(vec3(.25, .12, .78), tint, cloud.g);
+    float light = .85 + wake * .4 + dive * .45;
     // A soft current rises along the arch even in a quiet patch of cloud.
     // Fade it out before it reaches the centre of the opening.
     float flow = p.y * 6. - time * 2.2 + p.x * 2.8 + veil * 2.;
     float ripple = .5 + .32 * sin(flow) + .18 * sin(flow * 1.7 + cloud.g);
     float edgeLight = smoothstep(-.72, -.27, d) * (.04 + .14 * ripple);
-    vec3 color = sky + mist * (.27 * air + glow * (.42 + air) + edgeLight) * light;
-    color += mix(tint, vec3(1.), .8) * (1.3 * core + dive * dive);
-    gl_FragColor = vec4(mix(vec3(.003, .004, .009), color, haze(far)), 1. - smoothstep(.025, .11, d));
+    // A narrow moving highlight and a dark inner edge keep the chrome legible.
+    float glint = exp(-abs(d + .068 + .018 * ripple) * 95.);
+    vec3 color = sky + tint * (.18 * air + glow * (.23 + .55 * air) + edgeLight) * light;
+    color *= 1. - .74 * exp(-abs(d + .039) * 130.);
+    color += vec3(core + glint * (.25 + .6 * ripple));
+    gl_FragColor = vec4(mix(vec3(.004), color, haze(far)), 1. - smoothstep(.025, .11, d));
     #include <colorspace_fragment>
   }
 `;
@@ -300,8 +301,8 @@ export function portals(keep: <T extends { dispose: () => void }>(thing: T) => T
   return { raise, time, tall, rush, going };
 }
 
-/** Holds the last picture of the street over the page that opens, and lets it go. */
-export function carry(picture: HTMLCanvasElement, home = false) {
+/** Hold a game's poster until its page replaces the street. */
+export function carry(picture: HTMLCanvasElement) {
   const copy = document.createElement('canvas');
   copy.width = picture.width;
   copy.height = picture.height;
@@ -313,11 +314,8 @@ export function carry(picture: HTMLCanvasElement, home = false) {
   const since = performance.now();
   const look = () => {
     const street = document.querySelector<HTMLElement>('[data-arcade-street]');
-    // Home was ready behind the street, so it is there before the street has cleared itself away.
-    const shown = home && document.querySelector('[data-cached-page="home"][data-page-visible]');
-    if (street && !shown && performance.now() - since < 3000) { requestAnimationFrame(look); return; }
-    if (street && shown) street.style.display = 'none';
-    const duration = shown ? 380 : 650, delay = shown ? 0 : 120;
+    if (street && performance.now() - since < 3000) { requestAnimationFrame(look); return; }
+    const duration = 650, delay = 120;
     copy.animate?.([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(1.06)' }], { duration, delay, easing: 'ease-out', fill: 'both' });
     setTimeout(() => copy.remove(), duration + delay + 30);
   };

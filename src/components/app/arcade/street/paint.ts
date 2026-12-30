@@ -230,24 +230,26 @@ export function hallDoors() {
   return canvas;
 }
 
-/** What lies behind the portal home: the mark in a blue evening. */
+/** The same night sky reflected in a band of polished silver. */
 export function homeward(width: number) {
   const height = width * 9 / 16, canvas = document.createElement('canvas'), x = pen(canvas, width, height);
   const sky = x.createLinearGradient(0, 0, 0, height);
-  sky.addColorStop(0, '#070b28'); sky.addColorStop(.44, '#18215b');
-  sky.addColorStop(.72, '#494ca6'); sky.addColorStop(.87, '#87c9ff'); sky.addColorStop(1, '#283767');
+  sky.addColorStop(0, '#090909'); sky.addColorStop(.44, '#242424');
+  sky.addColorStop(.7, '#646464'); sky.addColorStop(.83, '#d6d6d6');
+  sky.addColorStop(.86, '#f4f4f4'); sky.addColorStop(.89, '#484848'); sky.addColorStop(1, '#151515');
   x.fillStyle = sky;
   x.fillRect(0, 0, width, height);
   const horizon = x.createRadialGradient(width / 2, height * .84, 0, width / 2, height * .84, height * .58);
-  horizon.addColorStop(0, 'rgba(217,245,255,.82)'); horizon.addColorStop(1, 'rgba(102,146,255,0)');
+  horizon.addColorStop(0, 'rgba(255,255,255,.55)'); horizon.addColorStop(1, 'rgba(255,255,255,0)');
   x.fillStyle = horizon;
   x.fillRect(0, 0, width, height);
   let seed = 391;
   const next = () => (seed = seed * 16807 % 2147483647) / 2147483647;
-  x.fillStyle = '#e6f4ff';
+  x.fillStyle = '#fff';
   for (let i = 0; i < 360; i++) {
     const u = next(), v = next() * .81;
-    if (Math.abs(u - .5) < .15 && Math.abs(v - .5) < .09) continue;
+    // Keep individual stars out of the last close-up.
+    if (Math.abs(u - .5) < .035 && Math.abs(v - .49) < .055) continue;
     const size = width * (.0007 + .0023 * next() ** 5);
     x.globalAlpha = (.4 + .6 * next()) * (1 - v);
     x.fillRect(u * width, v * height, size, size);
