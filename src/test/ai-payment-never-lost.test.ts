@@ -23,6 +23,7 @@ const mocks = vi.hoisted(() => ({
   writeContractAA: vi.fn(),
   getWalletAddress: vi.fn(),
   getERC20Balance: vi.fn(),
+  checkDHBPaused: vi.fn(),
   switchChain: vi.fn(),
   getAuthToken: vi.fn(),
   apiCall: vi.fn(),
@@ -39,6 +40,7 @@ vi.mock('@/lib/api/dehub', () => ({ getAuthToken: mocks.getAuthToken }));
 vi.mock('@/lib/contracts/aa-utils', () => ({
   writeContractAA: mocks.writeContractAA,
   getERC20Balance: mocks.getERC20Balance,
+  checkDHBPaused: mocks.checkDHBPaused,
   getWalletAddress: mocks.getWalletAddress,
   switchChain: mocks.switchChain,
   parseTxError: (err: unknown) => (err instanceof Error ? err.message : ''),
@@ -66,7 +68,15 @@ describe('a paid transfer is never lost', () => {
     mocks.switchChain.mockResolvedValue(undefined);
     // Enough DHB on Base to pay for anything these tests ask for.
     mocks.getERC20Balance.mockResolvedValue(BigInt('1000000000000000000000000'));
+    mocks.checkDHBPaused.mockResolvedValue(false);
     mocks.invoke.mockResolvedValue({ data: { payments: [] }, error: null });
+  });
+
+  it('does not send coins of a paused contract', { timeout: 30000 }, async () => {
+    const { payForJob } = await import('@/lib/ai-payment');
+    mocks.checkDHBPaused.mockResolvedValue(true);
+    await expect(payForJob(100)).rejects.toThrow();
+    expect(mocks.writeContractAA).not.toHaveBeenCalled();
   });
 
   it('does not transfer funds when the session cannot be verified', { timeout: 30000 }, async () => {
