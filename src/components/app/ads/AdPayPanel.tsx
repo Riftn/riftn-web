@@ -22,6 +22,9 @@ import { APP_TOKENS_QUERY_KEY, useAppTokens } from '@/hooks/use-app-tokens';
 import { topUpAdsWithAppTokens } from '@/lib/api/dehub/app-tokens';
 import { MIN_PAY_USD, TOKENS_PER_USD } from '@/lib/ads/manager';
 import { useAdPayWith } from '@/lib/ads/pay-with';
+import { useAuth } from '@/contexts/AuthContext';
+import { adCheckout, rememberPendingAd } from '@/lib/ads/pending-ad';
+import { adTransfer, forgetTransfer, paidForAds, type AdTransfer } from '@/lib/ads/payment';
 import type { AdTopUpPanelProps } from './AdTopUpPanel';
 import { AdSegment } from './AdSegment';
 import './ads-manager.css';
@@ -32,6 +35,10 @@ const whole = (value: number) => value.toLocaleString(undefined, { maximumFracti
 export function AdPayPanel({ suggestedUsd, onCredited, onCancel, cancelLabel, onBusyChange, adsTopup }: AdTopUpPanelProps & { adsTopup: boolean }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const { walletAddress } = useAuth();
+  const wallet = walletAddress?.toLowerCase();
+  const currentWallet = useRef(wallet);
+  currentWallet.current = wallet;
   const [payWith, setPayWith] = useAdPayWith();
   const card = usePackCheckout(MIN_PAY_USD * TOKENS_PER_USD, 'ads');
   const least = Math.max(MIN_PAY_USD, Math.ceil(suggestedUsd ?? 25));
@@ -42,29 +49,39 @@ export function AdPayPanel({ suggestedUsd, onCredited, onCancel, cancelLabel, on
   const have = balance ? Number(balance.balance) : null;
   const need = usd * TOKENS_PER_USD;
   const short = have === null ? 0 : Math.max(0, Math.ceil(need - have));
-  // One key per amount, so a retry after a lost answer never pays twice.
-  const key = useRef<{ usd: number; key: string } | null>(null);
+  const sending = useRef(false);
+  const { receipt, status, dismiss } = card;
+  useEffect(() => {
+    if (!suggestedUsd && !receipt) rememberPendingAd(null);
+  }, [suggestedUsd, receipt]);
 
   const pay = useMutation({
-    mutationFn: (input: { usd: number; key: string }) => topUpAdsWithAppTokens(input),
-    onSuccess: (done) => {
-      key.current = null;
+    mutationFn: ({ usd, key }: AdTransfer) => topUpAdsWithAppTokens({ usd, key }),
+    onSuccess: (done, input) => {
       void queryClient.invalidateQueries({ queryKey: ['ads'] });
       void queryClient.invalidateQueries({ queryKey: [APP_TOKENS_QUERY_KEY] });
-      if (done.state === 'pending') toast(t('ads.payPending', 'Your payment is being added. This takes a minute.'));
-      else toast.success(t('ads.payAdded', { defaultValue: '{{amount}} added to your ads', amount: `$${done.usd}` }));
+      if (input.wallet !== currentWallet.current) return;
+      if (!paidForAds(input, done)) {
+        if (done.state === 'pending') toast(t('ads.payPending', 'Your payment is being added. This takes a minute.'));
+        else toast.error(t('ads.topUpFailed'));
+        return;
+      }
+      forgetTransfer(input);
+      if (receipt && input.key === `card-${receipt}`) dismiss();
+      toast.success(t('ads.payAdded', { defaultValue: '{{amount}} added to your ads', amount: `$${done.usd}` }));
       onCredited?.(done.usd);
     },
-    onError: (error: Error & { errorCode?: string }) => {
-      // A firm answer frees the key. No answer keeps it for the next try.
-      if (error.errorCode) key.current = null;
+    onError: (error: Error & { errorCode?: string }, input) => {
+      if (error.errorCode === 'REFUSED' || error.errorCode === 'INSUFFICIENT') forgetTransfer(input);
       toast.error(error.message || t('ads.topUpFailed'));
     },
+    onSettled: () => { sending.current = false; },
   });
   const { mutate, isPending } = pay;
   const payTokens = () => {
-    if (key.current?.usd !== usd) key.current = { usd, key: crypto.randomUUID() };
-    mutate({ usd, key: key.current.key });
+    if (!wallet || sending.current) return;
+    sending.current = true;
+    mutate(adTransfer(wallet, usd, () => crypto.randomUUID()));
   };
 
   const busy = isPending;
@@ -72,11 +89,13 @@ export function AdPayPanel({ suggestedUsd, onCredited, onCancel, cancelLabel, on
 
   // Back from the card shop with the Tokens in: finish what was started. The
   // receipt is the key, so a reload can't pay again.
-  const { receipt, status, dismiss } = card;
-  const landed = status.data?.state === 'credited' ? status.data.tokens : 0;
+  const landed = status.data?.state === 'credited' && status.data.tokens === adCheckout(receipt, wallet)?.tokens
+    ? status.data.tokens : 0;
   const finish = useCallback(() => {
-    mutate({ usd: landed / TOKENS_PER_USD, key: `card-${receipt}` }, { onSuccess: dismiss });
-  }, [mutate, landed, receipt, dismiss]);
+    if (!wallet || !landed || sending.current || adCheckout(receipt, wallet)?.tokens !== landed) return;
+    sending.current = true;
+    mutate({ wallet, usd: landed / TOKENS_PER_USD, key: `card-${receipt}` });
+  }, [mutate, landed, receipt, wallet]);
   const finished = useRef('');
   useEffect(() => {
     if (!landed || !adsTopup || finished.current === receipt) return;
@@ -86,10 +105,13 @@ export function AdPayPanel({ suggestedUsd, onCredited, onCancel, cancelLabel, on
 
   // A coin payment opened here pays for the ads when it lands. One opened on
   // the Buy page only ever tops up the balance.
-  const coin = useRef<{ id: string; usd: number } | null>(null);
+  const coin = useRef<{ id: string; usd: number; wallet?: string } | null>(null);
   const coinLanded = (id: string) => {
-    if (coin.current?.id !== id) return setPayWith('tokens');
-    mutate({ usd: coin.current.usd, key: `coin-${id}`.replace(/[^\w-]/g, '').slice(0, 80) }, { onError: () => setPayWith('tokens') });
+    if (!wallet || sending.current || coin.current?.id !== id || coin.current.wallet !== wallet || coin.current.usd !== usd) return;
+    const key = `coin-${id}`.replace(/[^\w-]/g, '').slice(0, 80);
+    coin.current = null;
+    sending.current = true;
+    mutate(adTransfer(wallet, usd, () => key), { onError: () => setPayWith('tokens') });
   };
 
   if (!adsTopup) {
@@ -147,7 +169,7 @@ export function AdPayPanel({ suggestedUsd, onCredited, onCancel, cancelLabel, on
           <p className="ads-muted">{t('ads.payNote', 'This buys tokens, and they pay for your ads by themselves.')}</p>
           {cryptoReady
             ? <NearIntentBuy key={usd} fixedAmount active from="ads" deliverAs="app_tokens" tokensToReceive={need}
-              onStarted={(id) => { coin.current = { id, usd }; }} onDelivered={coinLanded} />
+              onStarted={(id) => { coin.current = { id, usd, wallet }; }} onDelivered={coinLanded} />
             : <PeerEstimate key={usd} usd={usd} from="ads" />}
         </>
       )}
