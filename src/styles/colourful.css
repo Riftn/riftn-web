@@ -650,3 +650,13 @@ html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not
   html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-kit-body], [data-kit-body] [data-feed-swallow-content]) > [data-kit-section] + [data-kit-section],
   html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-kit-body] [data-kit-section].mt-3 { margin-top: 12px !important; }
 }
+/* Insights' pinned section row was a black strip: only blur what passes under. */
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-stats-sections] {
+  background: transparent !important;
+  border-color: transparent !important;
+  backdrop-filter: blur(18px);
+}
+html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-stats-sections] ~ * { margin-top: 12px !important; }
+@media (min-width: 1024px) {
+  html[data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-stats-sections] ~ div[data-kit-flat-skip] { margin-inline: 12px !important; }
+}
