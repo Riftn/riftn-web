@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Del opslag, videoer, links og citater fra hvor som helst til Riftn, og se dine notifikationer."
+  },
+  "riftIt": {
+    "message": "Til Riftn"
+  },
+  "shareToRiftn": {
+    "message": "Del på Riftn"
+  },
+  "riftThisPage": {
+    "message": "Del denne side"
+  },
+  "openRiftn": {
+    "message": "Åbn Riftn"
+  },
+  "unread": {
+    "message": "$COUNT$ ulæste notifikationer",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Log ind på riftn.com for at se dine notifikationer."
+  }
+}
