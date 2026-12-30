@@ -25,6 +25,10 @@ import { personName } from '@/lib/person-name';
 import { tagWord } from './activity';
 import { openWord, type ActivityPlay, type ActivityShow, type ActivityToggle } from './activity-play';
 import { MomentHeart } from './moment-icons';
+import { formatPrice } from '@/components/app/nft-market/NftCard';
+import { fetchNft, isBuyable } from '@/lib/market/market-data';
+import { priceNow } from '@/lib/market/seaport';
+import { ppvTokenLabel } from '@/lib/token-label';
 
 const NftSheet = lazy(() => import('@/components/app/nft-market/NftSheet').then(m => ({ default: m.NftSheet })));
 
@@ -56,7 +60,7 @@ export function ActivityControls(props: Props) {
     case 'stage': return <StageControl spaceId={show.spaceId} play={play} onFocus={onFocus} />;
     case 'lobby': return <LobbyControl show={show} play={play} face={face} />;
     case 'replay': if (play.heart) return <PostControl play={play} tokenId={play.heart} giftTo={own ? undefined : author} onFocus={onFocus} />; break;
-    case 'mint': return <MintControl show={show} play={play} onFocus={onFocus} />;
+    case 'mint': return <MintControl show={show} play={play} own={own} onFocus={onFocus} />;
     case 'post': if (play.heart) return <PostControl play={play} tokenId={play.heart} onFocus={onFocus} />;
   }
   switch (play.toggle?.type) {
@@ -68,12 +72,12 @@ export function ActivityControls(props: Props) {
   return <button type="button" data-sv-open data-wide onClick={play.main.run}>{play.main.label}</button>;
 }
 
-/** The white key: one short word, the same size and place on every kind. */
-export function OpenKey({ play, onClick, disabled }: { play: ActivityPlay; onClick?: () => void; disabled?: boolean }) {
+/** The white key: a word or two, the same size and place on every kind. */
+export function OpenKey({ play, onClick, disabled, word }: { play: ActivityPlay; onClick?: () => void; disabled?: boolean; word?: string }) {
   const { t } = useTranslation();
   return (
-    <button type="button" data-sv-open disabled={disabled} onClick={onClick ?? play.main.run} title={play.main.label}>
-      {openWord(play.kind, t)}
+    <button type="button" data-sv-open disabled={disabled} onClick={onClick ?? play.main.run} title={word ?? play.main.label}>
+      {word ?? openWord(play.kind, t)}
     </button>
   );
 }
@@ -336,23 +340,35 @@ function LobbyControl({ show, play, face }: { show: Extract<ActivityShow, { type
   );
 }
 
-/** The price beside Collect; the sheet that opens asks before anything is paid. */
-function MintControl({ show, play, onFocus }: { show: Extract<ActivityShow, { type: 'mint' }>; play: ActivityPlay; onFocus: Props['onFocus'] }) {
+/** For sale: the price beside Collect. Not for sale: the key says what you can do instead, make an offer. */
+function MintControl({ show, play, own, onFocus }: { show: Extract<ActivityShow, { type: 'mint' }>; play: ActivityPlay; own: boolean; onFocus: Props['onFocus'] }) {
   const { t } = useTranslation();
   const [target, setTarget] = useState<NftSheetTarget | null>(null);
   const [opened, setOpened] = useState(false);
+  const { nft } = show;
+  // Same key as the sheet, so it opens on what is already here.
+  const detail = useQuery({
+    queryKey: ['nft-market', 'nft', nft?.chainId, nft?.contract, nft?.tokenId],
+    queryFn: () => fetchNft(nft!.chainId, nft!.contract, nft!.tokenId),
+    enabled: !!nft,
+    staleTime: 15_000,
+  });
+  const listing = detail.data?.listings.find(isBuyable);
+  const price = listing ? `${formatPrice(priceNow(listing), listing.currencyDecimals)} ${ppvTokenLabel(listing.currencySymbol)}` : show.price;
+  const word = own ? t('stories.do.open', { defaultValue: 'Open' })
+    : nft && !listing && !detail.isError ? t('nftMarket.makeOffer', { defaultValue: 'Make an offer' }) : undefined;
   const collect = () => {
     if (!show.nft) { onFocus(null); return play.main.run(); }
     setOpened(true);
-    setTarget({ ...show.nft, name: play.title, image: show.image, postTokenId: show.postId });
+    setTarget({ ...show.nft, name: play.title, image: show.image, postTokenId: show.postId, start: 'offerUnlisted' });
     onFocus('sheet');
   };
   return (
     <>
-      {show.price || !play.second
-        ? <div data-sv-bar><b>{show.price ?? tagWord('mint', t)}</b></div>
+      {price || !play.second
+        ? <div data-sv-bar><b>{price ?? tagWord('mint', t)}</b></div>
         : <button type="button" data-sv-bar onClick={play.second.run}><b>{play.second.label}</b></button>}
-      <OpenKey play={play} onClick={collect} />
+      <OpenKey play={play} onClick={collect} word={word} />
       {opened && (
         <OverViewer>
           <Suspense fallback={null}>

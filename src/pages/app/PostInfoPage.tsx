@@ -43,6 +43,7 @@ import { useMintExistingPost } from '@/hooks/use-mint-existing-post';
 import { MintChainSheet } from '@/components/app/mint/MintChainSheet';
 import type { EditionChoice } from '@/lib/api/dehub/content';
 import { CollectorPanel } from '@/components/app/collect/CollectorPanel';
+import { PostNftOffers } from '@/components/app/nft-market/PostNftOffers';
 import { useEdition } from '@/hooks/use-edition';
 import { fractionPostPath } from '@/lib/fraction-post-path';
 import { ownershipKind } from '@/lib/ownership-kind';
@@ -721,13 +722,20 @@ export default function PostInfoPage() {
           <>
           {/* Copies, royalties and owner extras belong to NFTs made in the
               market's Create tab; a post's mint is its 1,000 fractions. */}
-          {collectible ? (
+          {collectible ? <>
+            <PostNftOffers
+              tokenId={String(nftInfo.tokenId)}
+              chainId={nftInfo.chainId || 8453}
+              contract={collectionFor(nftInfo.chainId || 8453)}
+              name={nftInfo.name || nftInfo.title}
+              image={fractionImageFor(nftInfo, 400)}
+            />
             <CollectorPanel
               tokenId={nftInfo.tokenId}
               chainId={nftInfo.chainId || 8453}
               contract={collectionFor(nftInfo.chainId || 8453)}
             />
-          ) : null}
+          </> : null}
 
           {ownership === 'unverified' && <p className="text-sm text-white/60">{t('postInfo.ownersUnavailable')}</p>}
           {postFractions && <>

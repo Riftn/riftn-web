@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { onWeakConnection, stallCounter } from './light-copy';
+import { carriesFullPicture } from './line-test';
 
 /** No picture after this long: the link is too slow for the full stream. */
 const SLOW_START_MS = 4_000;
@@ -7,18 +8,24 @@ const SLOW_START_MS = 4_000;
 const SLOW_LINK_MS = 10 * 60_000;
 let slowStartAt = -Infinity;
 
+/** Changing the picture is a short wait of its own, not a slow line. */
+const SETTLE_MS = 5_000;
+
 /** Only count distinct interruptions. A settling seek can emit a second wait. */
 export function qualitySession(now = Date.now) {
   const stalls = stallCounter(now);
   let last = -Infinity;
   let stable = 0;
   let triedSource = false;
+  let slowTests = 0;
+  let upgradedAt = Infinity;
   return {
     stall() {
       stable = 0;
       if (now() - last < 2000) return false;
       last = now();
-      return stalls.note();
+      // Back on the full picture and it stopped again: that line cannot carry it.
+      return stalls.note() || last - upgradedAt > SETTLE_MS;
     },
     sample(playing: boolean) {
       stable = playing ? stable + 1 : 0;
@@ -26,14 +33,22 @@ export function qualitySession(now = Date.now) {
     },
     upgraded() {
       triedSource = true;
+      upgradedAt = now();
       stalls.reset();
+    },
+    /** The line was too slow for the full picture. Two looks a visit, they cost data. */
+    tooSlow() {
+      stable = 0;
+      slowTests += 1;
+      if (slowTests >= 2) triedSource = true;
     },
   };
 }
 
 /**
  * Keep the original playing during the readiness check. Allow one upgrade
- * after 90 seconds of uninterrupted playback to avoid quality oscillation.
+ * after 90 seconds of uninterrupted playback, and only once a piece of the
+ * full stream came in fast enough, to avoid quality oscillation.
  * `waiting` is true while the viewer wants this live and has no picture yet.
  */
 export function useAutoLight(url: string | null | undefined, onLight: boolean, playing: () => boolean, waiting: () => boolean) {
@@ -78,12 +93,14 @@ export function useAutoLight(url: string | null | undefined, onLight: boolean, p
     const timer = setInterval(async () => {
       if (checking || !session.current.sample(isPlaying.current())) return;
       checking = true;
+      const visit = session.current;
       const weak = await onWeakConnection();
-      if (!cancelled && !weak && isPlaying.current()) {
-        session.current.upgraded();
+      const fits = !weak && !cancelled && await carriesFullPicture(url);
+      if (!cancelled && fits && isPlaying.current()) {
+        visit.upgraded();
         slowStartAt = -Infinity;
         setRequested(null);
-      }
+      } else if (!weak && !fits && !cancelled) visit.tooSlow();
       checking = false;
     }, 5000);
     return () => { cancelled = true; clearInterval(timer); };

@@ -5,10 +5,10 @@ import { ActivityControls } from './ActivityControls';
 import type { ActivityPlay } from './activity-play';
 
 const h = vi.hoisted(() => ({
-  signedIn: true, login: vi.fn(), send: vi.fn(), comment: vi.fn(), react: vi.fn(), rsvp: vi.fn(), room: vi.fn(),
+  signedIn: true, login: vi.fn(), nft: vi.fn(), sheet: vi.fn(), send: vi.fn(), comment: vi.fn(), react: vi.fn(), rsvp: vi.fn(), room: vi.fn(),
   stage: { currentSpace: null as null | { id: string }, myRole: null as null | string, hasRaisedHand: false, joinSpace: vi.fn(), raiseHand: vi.fn(), lowerHand: vi.fn() },
 }));
-vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (_k: string, o: Record<string, string>) => String(o?.defaultValue ?? _k).replace(/\{\{(\w+)\}\}/g, (_m, k) => String(o[k])) }) }));
+vi.mock('react-i18next', () => ({ initReactI18next: { type: '3rdParty', init: () => {} }, useTranslation: () => ({ t: (_k: string, o: Record<string, string>) => String(o?.defaultValue ?? _k).replace(/\{\{(\w+)\}\}/g, (_m, k) => String(o[k])) }) }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: h.signedIn, openLoginModal: h.login, walletAddress: '0xme', user: { username: 'me' } }) }));
 vi.mock('@/contexts/StageContext', () => ({ useStage: () => h.stage }));
 vi.mock('@/hooks/use-livechat', () => ({ useLiveChatMessages: (room: string) => { h.room(room); return { send: h.send }; } }));
@@ -17,6 +17,8 @@ vi.mock('@/hooks/use-stage-reminders', () => ({ useStageReminder: () => ({ hasRe
 vi.mock('@/hooks/use-notify-when-live', () => ({ useNotifyWhenLive: () => vi.fn() }));
 vi.mock('@/lib/api/dehub/comments', () => ({ postComment: h.comment }));
 vi.mock('@/lib/api/dehub/social', () => ({ voteOnPost: vi.fn(async () => ({})), reactToPost: h.react, getPostReactions: async () => ({ myReaction: null }) }));
+vi.mock('@/lib/market/market-data', async (real) => ({ ...(await real<object>()), fetchNft: h.nft }));
+vi.mock('@/components/app/nft-market/NftSheet', () => ({ NftSheet: ({ target }: { target: unknown }) => { h.sheet(target); return null; } }));
 vi.mock('@/components/app/modals/TipModalLazy', () => ({ TipModalLazy: () => null }));
 
 const run = vi.fn();
@@ -110,6 +112,26 @@ describe('the foot of an activity page', () => {
     draw({ kind: 'mint', show: { type: 'mint', postId: '1' }, second: { label: 'Go to post', icon: 'go', run: post } });
     fireEvent.click(screen.getByText('Go to post'));
     expect(post).toHaveBeenCalled();
+  });
+
+  const nftMint = { kind: 'mint' as const, title: 'Froge', show: { type: 'mint' as const, postId: '7', nft: { chainId: 56, contract: '0xc', tokenId: '7', standard: 'erc1155' as const } } };
+  const ask = { price: '20000000000000000', currencyDecimals: 18, currencySymbol: 'BNB', status: 'active', endTime: 4e9, startTime: 0, components: {} };
+
+  it('collects a mint that is for sale right in the story, with its price showing', async () => {
+    h.nft.mockResolvedValue({ listings: [ask], offers: [] });
+    draw(nftMint);
+    expect(await screen.findByText('0.02 BNB')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Collect' }));
+    await waitFor(() => expect(h.sheet).toHaveBeenLastCalledWith(expect.objectContaining({ tokenId: '7', start: 'offerUnlisted' })));
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it('offers on a mint that is not for sale', async () => {
+    h.nft.mockResolvedValue({ listings: [], offers: [] });
+    draw(nftMint);
+    fireEvent.click(screen.getByRole('button', { name: 'Make an offer' }));
+    await waitFor(() => expect(h.sheet).toHaveBeenLastCalledWith(expect.objectContaining({ tokenId: '7', start: 'offerUnlisted' })));
+    expect(run).not.toHaveBeenCalled();
   });
 
   it('ticks Going when it is tapped, and takes it back on a second tap', () => {

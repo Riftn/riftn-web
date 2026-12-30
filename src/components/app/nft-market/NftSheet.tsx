@@ -39,7 +39,7 @@ import {
   type MarketCurrency,
   type MarketOrder,
 } from '@/lib/market/market';
-import { NATIVE, buildListing, buildOffer, currentPrice, type RoyaltyTerm } from '@/lib/market/seaport';
+import { NATIVE, buildListing, buildOffer, priceNow, type RoyaltyTerm } from '@/lib/market/seaport';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { NftArt, formatPrice } from './NftCard';
 import { AuctionBox } from './AuctionBox';
@@ -47,7 +47,7 @@ import { BurnNftDialog } from './BurnNftDialog';
 import { burnNft } from '@/lib/market/burn';
 import { CollectorPanel } from '@/components/app/collect/CollectorPanel';
 import { useEdition } from '@/hooks/use-edition';
-import type { Auction } from '@/lib/api/dehub/collect';
+import { fetchAuctionForNft, type Auction } from '@/lib/api/dehub/collect';
 import { PersonName } from '@/components/app/person/PersonName';
 import { formatCount } from '@/lib/format-count';
 import { deviceWidth, fitImage } from '@/lib/media-url';
@@ -64,6 +64,8 @@ export interface NftSheetTarget {
   collectionName?: string | null;
   /** Opened from "Burn" in an NFT's menu: ask to burn it as soon as the wallet is seen to hold it. */
   burn?: boolean;
+  /** Opens on a form: `offerUnlisted` only when there is nothing to buy or bid on instead. */
+  start?: 'offer' | 'offerUnlisted' | 'list';
 }
 
 const HOLD_IFACE = new Interface([
@@ -81,7 +83,7 @@ export function errorText(e: unknown): string {
   return msg.length > 160 ? `${msg.slice(0, 157)}…` : msg;
 }
 
-async function heldAmount(t: NftSheetTarget, me: string): Promise<{ held: bigint; standard: 'erc721' | 'erc1155' }> {
+export async function heldAmount(t: NftSheetTarget, me: string): Promise<{ held: bigint; standard: 'erc721' | 'erc1155' }> {
   const is721 = t.standard
     ? t.standard === 'erc721'
     : await readContract<boolean>(t.contract, HOLD_IFACE, 'supportsInterface', ['0x80ac58cd'], t.chainId as ChainId).catch(() => false);
@@ -158,6 +160,8 @@ export function NftSheet({
   const open = !!target;
   const [busy, setBusy] = useState<string | null>(null);
   const [mode, setMode] = useState<'view' | 'list' | 'offer' | 'alert'>('view');
+  // Deciding which part to open on; the loading shape shows until then.
+  const [starting, setStarting] = useState(!!target?.start);
   const [burnOpen, setBurnOpen] = useState(false);
   const [dropping, setDropping] = useState(false);
   const [endText, setEndText] = useState('');
@@ -177,7 +181,8 @@ export function NftSheet({
     setAnyInCollection(!!collectionOffer);
     setQty('1');
     setBusy(null);
-  }, [target?.chainId, target?.contract, target?.tokenId, isBundle, collectionOffer]);
+    setStarting(!!target?.start);
+  }, [target?.chainId, target?.contract, target?.tokenId, target?.start, isBundle, collectionOffer]);
 
   const me: string = String(authWallet ?? '').toLowerCase();
 
@@ -245,6 +250,23 @@ export function NftSheet({
   const burnAsked = !!target?.burn && !isBundle && held > 0n;
   useEffect(() => { if (burnAsked) setBurnOpen(true); }, [burnAsked, target]);
   const cheapest = listings.find((l) => l.maker !== me && isBuyable(l)) ?? null;
+  const auction = useQuery({
+    queryKey: ['nft-market', 'auction', target?.chainId, target?.contract.toLowerCase(), target?.tokenId],
+    queryFn: () => fetchAuctionForNft(target!.chainId, target!.contract, target!.tokenId),
+    enabled: starting && open && target?.start === 'offerUnlisted',
+    staleTime: 15_000,
+  });
+  const startKnown = !detail.isLoading && !config.isLoading && !holding.isLoading && !auction.isLoading;
+  useEffect(() => {
+    if (!starting || !startKnown) return;
+    setStarting(false);
+    if (!isAuthenticated || detail.isError) return;
+    if (target?.start === 'list') {
+      if (held > 0n) setMode('list');
+    } else if (held === 0n && offerCur && (target?.start === 'offer' || (!cheapest && auction.data?.auction?.status !== 'live'))) {
+      setMode('offer');
+    }
+  }, [starting, startKnown, isAuthenticated, detail.isError, target?.start, held, offerCur, cheapest, auction.data]);
   const mine = [...listings, ...offers].filter((o) => o.maker === me);
 
   const refresh = () => {
@@ -348,7 +370,6 @@ export function NftSheet({
   const proceeds = terms.data && priceWei > 0n ? priceWei - fee - royalty : 0n;
   const fmt = (v: bigint) => (cur ? `${formatPrice(v.toString(), cur.decimals)} ${cur.symbol}` : '');
   const ready = isAuthenticated && priceWei > 0n && endValid && !!terms.data?.feeRecipient && !terms.isFetching;
-  const priceNow = (o: MarketOrder) => (o.endPrice && o.endPrice !== o.price ? currentPrice(o.components).toString() : o.price);
 
   // Where it lives, whose set it is from, and how many you have: one line.
   const facts = [
@@ -367,7 +388,7 @@ export function NftSheet({
         </DrawerHeader>
         <div className="mx-auto w-full max-w-xl overflow-y-auto px-4 pb-8">
           {/* The art leads, big, with its own colours glowing behind it. Forms put it away so the fields fit. */}
-          {mode === 'view' ? <div className="relative mt-12 overflow-hidden rounded-2xl" style={{ background: '#09090b' }}>
+          {mode === 'view' && !starting ? <div className="relative mt-12 overflow-hidden rounded-2xl" style={{ background: '#09090b' }}>
             {!isBundle && image ? (
               <img src={fitImage(image, 60)} alt="" aria-hidden className="pointer-events-none absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-2xl" />
             ) : null}
@@ -379,12 +400,12 @@ export function NftSheet({
               <NftArt key={`${target?.contract}:${target?.tokenId}`} width={deviceWidth(352)} src={image} fallback={nft?.image ?? null} postTokenId={target?.postTokenId} alt={name} className="relative mx-auto aspect-square max-h-[42vh] w-full max-w-[22rem] !object-contain animate-in zoom-in-95 duration-500" />
             )}
           </div> : null}
-          <div className={cn('flex min-w-0 flex-col gap-1', mode === 'view' ? 'mt-3' : 'mt-12')}>
+          <div className={cn('flex min-w-0 flex-col gap-1', mode === 'view' && !starting ? 'mt-3' : 'mt-12')}>
             <p className="line-clamp-2 text-[20px] font-extrabold leading-tight text-white">{name}</p>
             <p className="truncate text-[13px] text-zinc-500">{facts}</p>
           </div>
 
-          {detail.isLoading ? (
+          {detail.isLoading || starting ? (
             <div aria-busy="true" className="mt-4 flex flex-col gap-4">
               <div className="h-[66px] rounded-xl theme-skeleton" />
               <div className="flex gap-2"><div className="h-[42px] w-32 rounded-[10px] theme-skeleton" /><div className="h-[42px] w-24 rounded-[10px] theme-skeleton" /></div>
