@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { streetFrame } from '@/components/app/arcade/street/frame';
+import { streetFrame, waitForStreetPrograms } from '@/components/app/arcade/street/frame';
 import { chooseMotion, wantsMotion } from '@/components/app/arcade/arcade-view';
 import { lightsDone, lightStreet, powerUp, rowsPainted, uncoverStreet } from '@/components/app/arcade/street-lights';
 import { entranceLift, moonPosition, nightStart, skyWidth } from '@/components/app/arcade/street/moonlight';
@@ -17,6 +17,26 @@ it('moves on a computer and rests on a phone, until somebody says otherwise', ()
   expect(wantsMotion()).toBe(false);
   chooseMotion(true);
   expect(wantsMotion()).toBe(true);
+});
+
+it('stops checking a compiling program when its street closes between frames', async () => {
+  const isReady = vi.fn().mockReturnValueOnce(false).mockImplementation(() => { throw new Error('disposed'); });
+  let closed = false;
+  const frame = vi.spyOn(window, 'requestAnimationFrame').mockImplementationOnce(callback => {
+    closed = true;
+    callback(10);
+    return 1;
+  });
+  await waitForStreetPrograms([{ isReady }], () => closed);
+  expect(isReady).toHaveBeenCalledOnce();
+  expect(frame).toHaveBeenCalledOnce();
+});
+
+it('waits for a late shader without requiring a readiness method on every program', async () => {
+  const isReady = vi.fn().mockReturnValueOnce(false).mockReturnValue(true);
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementationOnce(callback => { callback(10); return 1; });
+  await waitForStreetPrograms([{}, { isReady }], () => false);
+  expect(isReady).toHaveBeenCalledTimes(2);
 });
 
 it('waits for the first draw without blocking or stacking frames on a busy GPU', () => {
