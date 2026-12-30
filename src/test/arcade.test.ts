@@ -11,6 +11,7 @@
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { runInNewContext } from 'node:vm';
 import { racePosters } from '@/build/arcade-posters.mjs';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { ARCADE_GAMES, ARCADE_SANDBOX, OWN_SITE_SANDBOX, getArcadeGame } from '@/config/arcade-games';
@@ -441,6 +442,78 @@ describe('arcade run bridge', () => {
 });
 
 describe('arcade readiness bridge', () => {
+  it('counts all bytes received for each Home for Christmas file', async () => {
+    const source = readFileSync(repo('public/home-for-christmas-game/js/pack.js'), 'utf8');
+    const stream = runInNewContext(source.replace(/^export /gm, '') + '\nstream');
+    const chunks = [new Uint8Array(30), new Uint8Array(5), new Uint8Array(12)].values();
+    const totals: number[] = [];
+    await stream({ body: { getReader: () => ({ read: () => chunks.next() }) } }, (n: number) => totals.push(n));
+    expect(totals).toEqual([30, 35, 47]);
+  });
+
+  it('keeps one forward Home for Christmas timeline through bursts, stalls and the reveal', async () => {
+    expect(getArcadeGame('home-for-christmas')?.hasOwnBootScreen).toBe(true);
+    const dir = repo('public/home-for-christmas-game');
+    const html = readFileSync(resolve(dir, 'index.html'), 'utf8');
+    const doc = document.implementation.createHTMLDocument();
+    doc.body.innerHTML = html.slice(html.indexOf('<div id="load">'), html.indexOf('<script type="module"'));
+    const bar = doc.getElementById('br')!;
+    let time = 0, rate = 1, now = 0, frame: FrameRequestCallback;
+    const animate = vi.fn((keys: Keyframe[], timing: KeyframeAnimationOptions) => ({
+      get currentTime() { return time; },
+      get playbackRate() { return rate; },
+      updatePlaybackRate(speed: number) { rate = speed; },
+      effect: { setKeyframes: vi.fn(), updateTiming: vi.fn() },
+      finished: Promise.resolve(),
+    }));
+    for (const part of bar.querySelectorAll('#tk i, #rl, #rl span, #pc span')) {
+      Object.assign(part, { animate });
+    }
+    const source = readFileSync(resolve(dir, 'js/wake.js'), 'utf8');
+    const dawn = runInNewContext(source.replace('export function dawn', 'function dawn') + '\ndawn', {
+      document: doc, performance: { now: () => now }, setTimeout: vi.fn(),
+      requestAnimationFrame: (fn: FrameRequestCallback) => { frame = fn; },
+    });
+    const wake = dawn({ gfx: { fx: {} } }, doc.getElementById('load'));
+    const tick = (ms: number) => {
+      time += ms * rate;
+      now += ms;
+      frame(now);
+    };
+    let previous = 0;
+    for (const progress of [.08, .73, .24, .24, .99, 1]) {
+      wake.at(progress);
+      tick(800);
+      const current = Number(bar.getAttribute('aria-valuenow'));
+      expect(current).toBeGreaterThan(previous);
+      expect(current).toBeLessThan(100);
+      previous = current;
+    }
+    tick(120_000);
+    expect(Number(bar.getAttribute('aria-valuenow'))).toBeGreaterThan(previous);
+    expect(animate).toHaveBeenCalledTimes(4);
+    const [marks, timing] = animate.mock.calls[1];
+    const edge = (key: Keyframe) => parseFloat(String(key.transform).slice('translateX('.length));
+    expect(edge(marks[marks.length - 1])).toBeLessThan(100);
+    for (let i = 1; i < marks.length; i++) {
+      expect(marks[i].offset).toBeGreaterThan(marks[i - 1].offset!);
+      expect(edge(marks[i])).toBeGreaterThan(edge(marks[i - 1]));
+    }
+    const roll = animate.mock.results[1].value;
+    expect(roll.effect.setKeyframes).not.toHaveBeenCalled();
+    wake.up();
+    for (let i = 0; i < 7; i++) tick(80);
+    const final = roll.effect.setKeyframes.mock.calls[0][0];
+    const offset = time / Number(timing.duration);
+    const i = marks.findIndex(mark => mark.offset! >= offset);
+    const a = marks[i - 1], b = marks[i];
+    const before = edge(a) + (edge(b) - edge(a)) * (offset - a.offset!) / (b.offset! - a.offset!);
+    expect(edge(final[0])).toBeCloseTo(before, 6);
+    expect(edge(final[final.length - 1])).toBe(100);
+    await Promise.resolve();
+    expect(bar.getAttribute('aria-valuenow')).toBe('100');
+  });
+
   it('keeps the bridge in the entry document of every game that declares one', () => {
     // Regression guard, and it has already earned its place. Two of the
     // vendored games carry a hand-written readiness script in their own
