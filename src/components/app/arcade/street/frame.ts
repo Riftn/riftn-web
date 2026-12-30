@@ -1,3 +1,17 @@
+/** A route change can dispose the street while shaders are still linking.
+ * Check the live programs once per frame and leave no timer behind. */
+export async function waitForStreetPrograms(programs: readonly object[] | null, stopped: () => boolean) {
+  if (!programs?.length) return;
+  const until = performance.now() + 4000;
+  while (!stopped() && performance.now() < until) {
+    const pending = programs.some(program =>
+      'isReady' in program && typeof program.isReady === 'function' && !program.isReady()
+    );
+    if (!pending) return;
+    await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+  }
+}
+
 /** A submitted WebGL draw may still be waiting on the graphics card. Never
  * block the UI thread waiting for it, or build up a queue of stale frames. */
 export function streetFrame(gl: WebGLRenderingContext | WebGL2RenderingContext) {
