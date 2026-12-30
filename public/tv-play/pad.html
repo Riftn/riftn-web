@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Phone controller | Riftn</title>
+<meta name="description" content="Turn your phone into the controller for Riftn games on your TV.">
+<link rel="canonical" href="https://riftn.com/tv-play/pad">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Riftn">
+<meta property="og:title" content="Your phone is the controller">
+<meta property="og:description" content="Play Riftn games on your TV with your phone. Up to four players.">
+<meta property="og:url" content="https://riftn.com/tv-play/pad">
+<meta property="og:image" content="https://riftn.com/og/arcade-home-for-christmas.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#010305">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="tv.css">
+</head>
+<body>
+<div class="phone nolook" id="phone">
+  <header><div><b id="title">Riftn</b><span id="state" role="status">Connecting</span></div><button type="button" id="menu">Menu</button></header>
+  <div id="sticks">
+    <div class="stick left" data-axis="0"><i><u></u></i><em id="stick-name">Move</em></div>
+    <div class="stick right" data-axis="2"><i><u></u></i><em id="look-name">Look</em></div>
+    <div id="keys"></div>
+  </div>
+  <div id="ask" hidden>
+    <form>
+      <h1>Your phone is the controller</h1>
+      <p id="ask-text">Open a game on your TV, press Back, choose “Use a phone as the controller”, then type the code you see.</p>
+      <input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Code on the TV">
+      <button>Connect</button>
+    </form>
+  </div>
+</div>
+<script src="link.js"></script>
+<script src="pad.js"></script>
+</body>
+</html>
