@@ -222,22 +222,30 @@ export async function getBulkFollowStatus(): Promise<BulkFollowJob | null> {
 }
 
 export async function getFollowRequests(): Promise<FollowRequestItem[]> {
-  const response = await apiCall<{ status: boolean; items: any[]; result?: any[] } | any[]>(
-    "/api/follow-requests",
-    { requiresAuth: true }
-  );
-
-  let rawItems: any[];
-  if (response && typeof response === 'object' && 'items' in response) {
-    rawItems = (response as { items: any[] }).items;
-  } else if (response && typeof response === 'object' && 'result' in response) {
-    rawItems = (response as { result: any[] }).result;
-  } else {
-    rawItems = response as any[];
+  const rows = new Map<string, FollowRequestItem>();
+  for (let page = 1; ; page++) {
+    const response = await apiCall<{ status?: boolean; items?: any[]; result?: any[]; pagination?: { hasMore?: boolean; totalPages?: number } } | any[]>(
+      "/api/follow-requests", { requiresAuth: true, params: { page, limit: 50 } },
+    );
+    const items = Array.isArray(response) ? response : response?.items ?? response?.result;
+    if (!Array.isArray(items) || (!Array.isArray(response) && response?.status === false)) {
+      throw new Error('Could not read follow requests');
+    }
+    const previous = rows.size;
+    for (const item of items) {
+      const row = followRequestItem(item);
+      if (!row?.id) throw new Error('Missing follow request ID');
+      rows.set(row.id, row);
+    }
+    if (Array.isArray(response) || !response.pagination?.hasMore) break;
+    if (rows.size === previous || page >= (response.pagination.totalPages ?? 1000)) {
+      throw new Error('Follow request list changed');
+    }
   }
+  return [...rows.values()];
+}
 
-  // API returns { requestId, requestedAt, user: { _id, address, ... } }
-  return (rawItems || []).map((item: any) => {
+function followRequestItem(item: any): FollowRequestItem {
     if (item.requestId && item.user) {
       return {
         id: item.requestId,
@@ -250,35 +258,32 @@ export async function getFollowRequests(): Promise<FollowRequestItem[]> {
     }
     // Fallback for flat structure
     return { ...item, id: item.id || item._id };
-  });
 }
 
-export async function approveFollowRequest(requestId: string): Promise<{ result: boolean }> {
-  return apiCall<{ result: boolean }>(`/api/follow-requests/${requestId}/accept`, {
-    method: "POST",
-    requiresAuth: true,
-  });
+async function decideFollowRequest(path: string, requestIds?: string[]): Promise<{ result: boolean }> {
+  const reply = await apiCall<{ result?: boolean; status?: boolean; success?: boolean; error?: string }>(
+    '/api/follow-requests/' + path,
+    { method: 'POST', requiresAuth: true, ...(requestIds ? { body: { requestIds } } : {}) },
+  );
+  const flags = [reply?.status, reply?.result, reply?.success];
+  if (reply?.error || flags.includes(false) || !flags.includes(true)) throw new Error('Follow decision was not confirmed');
+  return { result: true };
 }
 
-export async function rejectFollowRequest(requestId: string): Promise<{ result: boolean }> {
-  return apiCall<{ result: boolean }>(`/api/follow-requests/${requestId}/reject`, {
-    method: "POST",
-    requiresAuth: true,
-  });
+export function approveFollowRequest(requestId: string) {
+  return decideFollowRequest(encodeURIComponent(requestId) + '/accept');
 }
 
-export async function acceptAllFollowRequests(): Promise<{ result: boolean }> {
-  return apiCall<{ result: boolean }>("/api/follow-requests/accept-all", {
-    method: "POST",
-    requiresAuth: true,
-  });
+export function rejectFollowRequest(requestId: string) {
+  return decideFollowRequest(encodeURIComponent(requestId) + '/reject');
 }
 
-export async function rejectAllFollowRequests(): Promise<{ result: boolean }> {
-  return apiCall<{ result: boolean }>("/api/follow-requests/reject-all", {
-    method: "POST",
-    requiresAuth: true,
-  });
+export function acceptAllFollowRequests(requestIds?: string[]) {
+  return decideFollowRequest('accept-all', requestIds);
+}
+
+export function rejectAllFollowRequests(requestIds?: string[]) {
+  return decideFollowRequest('reject-all', requestIds);
 }
 
 export async function getFollowList(

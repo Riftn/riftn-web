@@ -1,5 +1,5 @@
 import { useTranslation as _useCopy } from 'react-i18next';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getSavedPosts, getLikedPosts, getWatchHistory, clearWatchHistory, toggleSavePost, DeHubNFT, getNFTInfo } from '@/lib/api/dehub';
 import { useAuth } from '@/contexts/AuthContext';
@@ -267,7 +267,7 @@ export function useClearWatchHistory() {
  */
 export function useBookmarkPost(tokenId: string | number) {
   const { t: _copy } = _useCopy();
-  const { isAuthenticated, openLoginModal } = useAuth();
+  const { isAuthenticated, openLoginModal, walletAddress } = useAuth();
   const queryClient = useQueryClient();
   
   // Check if this post is in the bookmarks. Every card in every mounted feed
@@ -296,25 +296,38 @@ export function useBookmarkPost(tokenId: string | number) {
   // Optimistic override: the icon flips the instant the user taps, while the
   // server call + background list refresh happen behind it. Cleared once the
   // refetched list agrees with the override.
-  const [override, setOverride] = useState<boolean | null>(null);
+  const key = String(walletAddress) + ':' + tokenId;
+  const current = useRef(key);
+  current.current = key;
+  const pending = useRef(new Set<string>());
+  const [choice, setChoice] = useState<{ key: string; saved: boolean } | null>(null);
+  const override = choice?.key === key ? choice.saved : null;
   useEffect(() => {
-    if (override !== null && derivedBookmarked === override) setOverride(null);
+    if (override !== null && derivedBookmarked === override) setChoice(null);
   }, [derivedBookmarked, override]);
   const isBookmarked = override ?? derivedBookmarked;
 
   const toggleMutation = useMutation({
-    mutationFn: (_vars: { next: boolean; onSaved?: () => void }) => toggleSavePost(tokenId),
-    onSuccess: (_data, { next, onSaved }) => {
+    scope: { id: 'bookmark:' + key },
+    mutationFn: (vars: { next: boolean; onSaved?: () => void; key: string; post: string | number }) => {
+      if (current.current !== vars.key) throw new Error('Bookmark target changed');
+      return toggleSavePost(vars.post, vars.next);
+    },
+    onSettled: (_data, _error, vars) => { pending.current.delete(vars.key); },
+    onSuccess: (_data, { next, onSaved, key: target }) => {
       // Background refresh of the saved lists only — liked/history/ppv are
       // untouched by a save toggle, so don't tear those down.
       queryClient.invalidateQueries({ queryKey: ['bookmarks', 'saved'] });
+      if (current.current !== target) return;
+      toast.success(next ? _copy("copy.037df3bbbaee", { defaultValue: "Saved to bookmarks" }) : _copy("copy.e4d2fa5b248e", { defaultValue: "Removed from bookmarks" }));
       // Only on the save half of the toggle — un-bookmarking shouldn't offer to
       // file the post anywhere.
       if (next) onSaved?.();
     },
-    onError: (_err, { next }) => {
-      setOverride(!next);
-      bumpSaveCount(queryClient, tokenId, next ? -1 : 1);
+    onError: (_err, { next, key: target, post }) => {
+      bumpSaveCount(queryClient, post, next ? -1 : 1);
+      if (current.current !== target) return;
+      setChoice({ key: target, saved: !next });
       toast.error(_copy("copy.eb59ee20e10b", { defaultValue: "Couldn't update bookmark" }));
     },
   });
@@ -329,11 +342,12 @@ export function useBookmarkPost(tokenId: string | number) {
       return;
     }
 
+    if (pending.current.has(key)) return;
+    pending.current.add(key);
     const next = !isBookmarked;
-    setOverride(next);
+    setChoice({ key, saved: next });
     bumpSaveCount(queryClient, tokenId, next ? 1 : -1);
-    toast.success(next ? _copy("copy.037df3bbbaee", { defaultValue: "Saved to bookmarks" }) : _copy("copy.e4d2fa5b248e", { defaultValue: "Removed from bookmarks" }));
-    toggleMutation.mutate({ next, onSaved });
+    toggleMutation.mutate({ next, onSaved, key, post: tokenId });
   };
 
   return {

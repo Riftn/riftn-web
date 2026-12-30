@@ -45,7 +45,7 @@ export function prefetchNotificationsList(queryClient: QueryClient, walletAddres
     queryKey: notificationKeys.list(undefined, types, walletAddress),
     queryFn: ({ pageParam = 1 }) => {
       const { page, limit } = notificationPage(pageParam as number);
-      return getNotifications(page, limit, undefined, false, types, false);
+      return getNotifications(page, limit, undefined, false, types, false, 'start');
     },
     initialPageParam: 1,
     staleTime: LIST_STALE_MS,
@@ -104,18 +104,21 @@ export function useNotifications(
   const queryClient = useQueryClient();
   const query = useInfiniteQuery({
     queryKey: options?.filtered ? [...notificationKeys.list(category, types, walletAddress), 'filtered'] : notificationKeys.list(category, types, walletAddress),
-    queryFn: async ({ pageParam = 1 }) => {
-      const { page, limit } = notificationPage(pageParam);
-      return getNotifications(page, limit, category, false, types, !!options?.filtered);
+    queryFn: async ({ pageParam }) => {
+      const index = typeof pageParam === 'number' ? pageParam : pageParam.index;
+      const cursor = typeof pageParam === 'number' ? (index === 1 ? 'start' : undefined) : pageParam.cursor;
+      const { page, limit } = notificationPage(index);
+      return getNotifications(page, limit, category, false, types, !!options?.filtered, cursor);
     },
     placeholderData: types?.length && !options?.filtered ? () => tabPlaceholder(queryClient, walletAddress, category, types) : undefined,
     getNextPageParam: (lastPage, allPages) => {
       if (lastPage.hasMore) {
-        return allPages.length + 1;
+        const index = allPages.length + 1;
+        return lastPage.nextCursor ? { index, cursor: lastPage.nextCursor } : index;
       }
       return undefined;
     },
-    initialPageParam: 1,
+    initialPageParam: 1 as number | { index: number; cursor: string },
     enabled: isAuthenticated && (options?.enabled ?? true),
     staleTime: LIST_STALE_MS,
     gcTime: LIST_KEEP_MS,

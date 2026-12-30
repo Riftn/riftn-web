@@ -1019,6 +1019,26 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
 
   useImmersiveViewer(theme === 'immersive' && !scrollerHeader && !mini.minimized && !!shorts.length);
   const currentShort = shorts[currentIndex];
+  const [queuedAction, queueAction] = useState<{ post: string | number; kind: 'boost' | 'delete' | 'report' } | null>(null);
+  const openAfterOptions = (kind: 'boost' | 'delete' | 'report') => {
+    if (!currentShort?.id) return;
+    queueAction({ post: currentShort.id, kind });
+    setShareSheetOpen(false);
+  };
+  useEffect(() => {
+    if (!queuedAction) return;
+    if (queuedAction.post !== currentShort?.id || menuOpen) {
+      queueAction(null);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      queueAction(null);
+      if (queuedAction.kind === 'delete') setShowDeleteModal(true);
+      else if (queuedAction.kind === 'report') setShowReportModal(true);
+      else setShowBoostModal(true);
+    }, 300);
+    return () => window.clearTimeout(timer);
+  }, [queuedAction, currentShort?.id, menuOpen]);
   // A stream that is live right now, mixed in among the shorts. It draws its
   // own chrome, and none of the post machinery below (votes, tips, comments,
   // views) applies to it, so those get no id while it is on screen.
@@ -3804,7 +3824,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
               onBeforeNavigate={() => { setShareSheetOpen(false); onClose(); }}
             />
             <button
-              onClick={() => { setShareSheetOpen(false); setTimeout(() => setShowReportModal(true), 300); }}
+              onClick={() => openAfterOptions('report')}
               className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
             >
               <Flag className="w-5 h-5" />{_copy("copy.5d0faf6c887c", { defaultValue: " Report" })}</button>
@@ -3840,13 +3860,13 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
             )}
             {!isOwnShort && canGiftBoost && canBoostCurrent && (
               <button
-                onClick={() => { setShareSheetOpen(false); setTimeout(() => setShowBoostModal(true), 300); }}
+                onClick={() => openAfterOptions('boost')}
                 className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
               >
                 <Gift className="w-5 h-5" /> {t('postOptions.giftBoost', { defaultValue: 'Gift a boost' })}
               </button>
             )}
-            <ModeratorDeleteRow isOwn={isOwnShort} tokenId={currentShort?.id} onSelect={() => { setShareSheetOpen(false); setTimeout(() => setShowDeleteModal(true), 300); }} />
+            <ModeratorDeleteRow isOwn={isOwnShort} tokenId={currentShort?.id} onSelect={() => openAfterOptions('delete')} />
             {isOwnShort && (
               <>
                 <div className="border-t border-white/10 my-1" />
@@ -3859,7 +3879,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                 </button>
                 {canBoostCurrent && (
                   <button
-                    onClick={() => { setShareSheetOpen(false); setTimeout(() => setShowBoostModal(true), 300); }}
+                    onClick={() => openAfterOptions('boost')}
                     className="flex items-center gap-3 px-4 py-3 text-white hover:bg-white/10 rounded-xl transition-colors text-left"
                   >
                     <ThemedIcon icon="superpowers" alt="" className="w-5 h-5 object-contain" /> {t('postOptions.boostPost')}
@@ -3880,7 +3900,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                   {visibility === 'public' ? _copy("copy.ffab73178509", { defaultValue: "Make private" }) : _copy("copy.24139936d627", { defaultValue: "Make public" })}
                 </button>
                 <button
-                  onClick={() => { setShareSheetOpen(false); setTimeout(() => setShowDeleteModal(true), 300); }}
+                  onClick={() => openAfterOptions('delete')}
                   className="flex items-center gap-3 px-4 py-3 text-red-400 hover:bg-white/10 rounded-xl transition-colors text-left"
                 >
                   <Trash2 className="w-5 h-5" />{_copy("copy.3534d686f23a", { defaultValue: " Delete" })}</button>
