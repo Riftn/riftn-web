@@ -31,7 +31,7 @@ import { getMyOverlay, saveMyOverlay, sendOverlayTest, type OverlayTestKind } fr
 import { tipGoalSizes } from '@/lib/live-overlay/layout';
 import { MAX_WIDGETS, OVERLAY_KINDS, isKnownKind, newWidget, type OverlayKind } from '@/lib/live-overlay/registry';
 import type { CreatorOverlay, OverlayRect, OverlayRenderIn, OverlayWidget } from '@/lib/live-overlay/types';
-import { ObsPanel } from './ObsPanel';
+import { ObsPanel, WidgetLink } from './ObsPanel';
 import { createOverlayEventBus, OverlayEventContext } from '../overlay/overlay-events';
 import { createRuleBus, RuleAudio, RuleBusContext } from '../overlay/rule-bus';
 import { RulesPanel } from './RulesPanel';
@@ -280,36 +280,11 @@ export function LiveStudio() {
           token={data.token}
           renderIn={renderIn}
           obsConnected={data.obsConnected}
-          selectedWidgetId={selectedId}
           onRenderIn={chooseRenderIn}
         />
       </StudioGroup>
 
       <StudioGroup id="overlay" title={t('liveStudio.groups.overlay')}>
-        <PageSection title={t('liveStudio.preview')} action={previewTabs}>
-          <OverlayEventContext.Provider value={bus}>
-            <RuleBusContext.Provider value={ruleBus}>
-              <RuleAudio playLive={false} />
-              <PollContext.Provider value={{ poll: previewPoll, myVote: null, interactive: false }}>
-              <SubathonContext.Provider value={previewSubathon}>
-              <HypeContext.Provider value={previewHype}>
-              <OverlayCreatorContext.Provider value={walletAddress ?? ''}>
-                <StudioStage
-                  widgets={widgets}
-                  portrait={portrait}
-                  selectedId={selectedId}
-                  stats={PREVIEW_STATS}
-                  onSelect={setSelectedId}
-                  onMove={move}
-                />
-              </OverlayCreatorContext.Provider>
-              </HypeContext.Provider>
-              </SubathonContext.Provider>
-              </PollContext.Provider>
-            </RuleBusContext.Provider>
-          </OverlayEventContext.Provider>
-        </PageSection>
-
         <PageSection
           title={t('liveStudio.widgets')}
           action={
@@ -365,6 +340,7 @@ export function LiveStudio() {
           {selected && (
             <div className="mt-4 border-t border-white/10 pt-4">
                 <h3 className="mb-3 text-sm font-semibold text-white">{t(`liveStudio.kinds.${selected.kind}`)}</h3>
+                <WidgetLink token={data.token} widgetId={selected.id} />
                 {sizes.length > 0 && (
                   <fieldset className="mb-4">
                     <legend className="mb-1.5 text-sm font-medium text-white">{t('editor.motion.size')}</legend>
@@ -386,6 +362,30 @@ export function LiveStudio() {
                 <WidgetSettings widget={selected} onChange={(settings) => update(selected.id, { settings })} />
             </div>
           )}
+        </PageSection>
+
+        <PageSection title={t('liveStudio.preview')} action={previewTabs}>
+          <OverlayEventContext.Provider value={bus}>
+            <RuleBusContext.Provider value={ruleBus}>
+              <RuleAudio playLive={false} />
+              <PollContext.Provider value={{ poll: previewPoll, myVote: null, interactive: false }}>
+              <SubathonContext.Provider value={previewSubathon}>
+              <HypeContext.Provider value={previewHype}>
+              <OverlayCreatorContext.Provider value={walletAddress ?? ''}>
+                <StudioStage
+                  widgets={widgets}
+                  portrait={portrait}
+                  selectedId={selectedId}
+                  stats={PREVIEW_STATS}
+                  onSelect={setSelectedId}
+                  onMove={move}
+                />
+              </OverlayCreatorContext.Provider>
+              </HypeContext.Provider>
+              </SubathonContext.Provider>
+              </PollContext.Provider>
+            </RuleBusContext.Provider>
+          </OverlayEventContext.Provider>
         </PageSection>
 
         <PageSection title={t('liveStudio.test')}>

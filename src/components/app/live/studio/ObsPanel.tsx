@@ -28,7 +28,6 @@ interface Props {
   token: string;
   renderIn: OverlayRenderIn;
   obsConnected: boolean;
-  selectedWidgetId: string | null;
   onRenderIn: (next: OverlayRenderIn) => void;
 }
 
@@ -58,7 +57,18 @@ function CopyField({ value, label }: { value: string; label: string }) {
   );
 }
 
-export function ObsPanel({ token, renderIn, obsConnected, selectedWidgetId, onRenderIn }: Props) {
+/** The link that shows only this widget, right above its settings. */
+export function WidgetLink({ token, widgetId }: { token: string; widgetId: string }) {
+  const { t } = useTranslation();
+  return (
+    <div className="mb-4 space-y-1.5">
+      <p className="text-sm font-medium text-white">{t('liveStudio.obs.oneWidget')}</p>
+      <CopyField value={`${window.location.origin}/overlay/${token}?w=${encodeURIComponent(widgetId)}`} label={t('liveStudio.obs.oneWidget')} />
+    </div>
+  );
+}
+
+export function ObsPanel({ token, renderIn, obsConnected, onRenderIn }: Props) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const url = `${window.location.origin}/overlay/${token}`;
@@ -131,13 +141,6 @@ export function ObsPanel({ token, renderIn, obsConnected, selectedWidgetId, onRe
             <li>{t('liveStudio.obs.step3')}</li>
           </ol>
         </div>
-
-        {selectedWidgetId && (
-          <div className="space-y-2">
-            <p className="text-sm font-medium text-white">{t('liveStudio.obs.oneWidget')}</p>
-            <CopyField value={`${url}?w=${encodeURIComponent(selectedWidgetId)}`} label={t('liveStudio.obs.oneWidget')} />
-          </div>
-        )}
 
         <Button variant="outline" size="sm" onClick={confirmRotate} disabled={rotate.isPending}>
           <RefreshCw className="mr-1.5 h-4 w-4" />
