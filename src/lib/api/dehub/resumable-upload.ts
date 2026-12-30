@@ -167,7 +167,7 @@ function waitToRetry(failures: number, baseMs: number, signal?: AbortSignal): Pr
 function errorFrom(reply: Reply): UploadHttpError {
   let body: Record<string, unknown> = {};
   try {
-    body = JSON.parse(reply.text);
+    body = JSON.parse(reply.text) ?? {};
   } catch {
     /* not JSON */
   }
@@ -397,6 +397,8 @@ export async function resumableUpload<T>(
         continue;
       }
       if (!(err instanceof TransientError)) {
+        // The server retains the bytes for a later retry after throttling.
+        if (err instanceof UploadHttpError && err.status === 429) throw err;
         if (!(err instanceof ResumableUnsupportedError)) cancel();
         throw err;
       }

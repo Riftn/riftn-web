@@ -27,6 +27,7 @@ const server = {
   sessions: 0,
   createStatus: 201,
   finishStatus: 200,
+  finishError: null as string | null,
   /** Applied to the next chunk PUTs (not probes), in order. */
   faults: [] as Fault[],
   /** After this many accepted chunks the access token is rotated, as a 15-minute JWT expiring mid-upload would be. */
@@ -115,7 +116,7 @@ class MockXhr {
     const done = () =>
       server.finishStatus === 200
         ? this.reply(200, '{"draftId":"draft-1","status":"processing"}')
-        : this.reply(server.finishStatus, '{"message":"\\"clip.mp4\\" doesn\'t look like a readable video file."}');
+        : this.reply(server.finishStatus, server.finishError ?? '{"message":"\\"clip.mp4\\" doesn\'t look like a readable video file."}');
     const partial = () => this.reply(308, '', { Range: `bytes=0-${server.held - 1}` });
 
     if (probe) return server.held >= server.size ? done() : partial();
@@ -154,6 +155,7 @@ describe('resumableUpload', () => {
     setTokenExpiresAt(900);
     setRefreshToken('rt-valid');
     Object.assign(server, {
+      finishError: null,
       token: 'tok-valid', size: 0, held: 0, sessions: 0, createStatus: 201, finishStatus: 200, faults: [], accepted: [], rotateAfter: 0,
     });
     MockXhr.sent = [];
@@ -274,6 +276,15 @@ describe('resumableUpload', () => {
     await expect(resumableUpload('/api/draft_video/resumable', file(1000))).rejects.toBeInstanceOf(
       ResumableUnsupportedError,
     );
+  });
+
+  it.each(['null', '{"message":"busy"}'])('keeps uploaded bytes when a temporary 429 returns %s', async (body) => {
+    const remove = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
+    server.finishStatus = 429;
+    server.finishError = body;
+    await expect(resumableUpload('/api/draft_video/resumable', file(1000))).rejects.toMatchObject({ status: 429 });
+    expect(server.held).toBe(1000);
+    expect(remove).not.toHaveBeenCalled();
   });
 
   it('passes the tier limit refusal through untouched', async () => {
