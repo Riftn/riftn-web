@@ -54,15 +54,47 @@ float tn=texture2D(uNoiT,vL.xy*.031+vL.z*.017).g;vec3 b=uBarkC*mix(vec3(.80,.94,
 gl_FragColor=vec4(fog(c,vW),1.);}` });
 }
 // painted, polished or glowing things: colour and gloss live in the mesh
+// a room behind every window: no walls are built, the glass works out what the eye would meet in there, so it shifts as she runs past. some have their lamp out, some a tree, a telly or somebody home
+const GL_ROOM = /* glsl */`
+varying vec4 vQ;
+vec3 room(vec2 q,float sd,float w,vec3 d){
+  float a=hash12(vec2(sd,1.7)),b=hash12(vec2(sd,9.1)),c=hash12(vec2(sd,4.3)),e=hash12(vec2(sd,6.6));d+=vec3(1e-4);d.z=max(d.z,.06);
+  float h=w*1.28;vec3 R=vec3(w*1.5,h*1.2,w*2.4),p=vec3(q.x*w,q.y*h,0.),k=vec3((sign(d.x)*R.x-p.x)/d.x,(sign(d.y)*R.y-p.y)/d.y,R.z/d.z);float s=min(k.x,min(k.y,k.z));vec3 g=p+d*s;
+  float px=fwidth(q.x)+fwidth(q.y),fine=1.-smoothstep(.05,.35,px);
+  vec3 pa=a<.3?vec3(.62,.30,.22):a<.55?vec3(.66,.56,.40):a<.8?vec3(.34,.44,.36):vec3(.60,.42,.46),al;
+  if(s==k.y)al=d.y<0.?vec3(.30,.17,.09)*(.75+.35*step(.5,fract(g.x*1.6/w*2.)))*(length((g.xz-vec2(0.,R.z*.5))/vec2(R.x*.6,R.z*.3))<1.?vec3(1.5,.6,.5):vec3(1.)):vec3(.72,.66,.58);
+  else{vec2 u=s==k.z?g.xy:g.zy;al=pa*(.92+.10*step(.5,fract(u.x*3.2/w))*fine);al=mix(vec3(.30,.18,.11),al,step(-R.y*.45,u.y));
+    if(s==k.z){vec2 f=abs(g.xy-vec2(R.x*(c-.5)*.9,R.y*.22))/vec2(w*.36,h*.26);float m=max(f.x,f.y);al=m<.8?mix(vec3(.12,.20,.28),vec3(.6,.5,.3),step(0.,sin(g.x*4./w+a*9.)*.1*h-g.y+R.y*.22)):m<1.?vec3(.45,.30,.10):al;}}
+  float tv=step(.88,b),out_=step(e,.17);vec3 L=vec3(R.x*(a>.5?.55:-.55),R.y*.30,R.z*.55),D=g-L;vec3 lc=mix(vec3(1.,.52,.19),vec3(1.,.72,.40),c);lc=mix(lc,vec3(.34,.56,1.)*(.75+.35*sin(uTime*2.3+sd)*sin(uTime*5.1+a*9.)),tv);
+  vec3 o=al*lc*(.55+3.9/(1.+dot(D,D)*.55/(w*w)));
+  // what stands in the room, half way back
+  float z=R.z*.60/d.z;if(z<s){vec2 f=(p+d*z).xy;float y=f.y+R.y,x=f.x-R.x*(a>.5?-.38:.38);
+    if(b<.22){float H=h*1.75,ed=(H-y)*.36*(.80+.20*abs(fract(y*2.4/h)*2.-1.));if(y<H&&abs(x)<ed){vec2 n=vec2(x,y)*5.2/w,i=floor(n),v=fract(n)-.5;float r=hash12(i+sd);o=vec3(.030,.085,.035)*(1.+1.2*lc);o+=smoothstep(.34,.10,length(v))*step(.60,r)*(r<.72?vec3(1.6,.12,.06):r<.84?vec3(1.7,1.0,.25):vec3(.20,.75,1.5))*(.75+.35*sin(uTime*2.+r*40.))*fine;}if(length(vec2(x,y-H)/w)<.11)o=vec3(2.2,1.5,.5);}
+    else if(b<.42){x+=.10*w*sin(uTime*.5+sd);float t=length(vec2(x,(y-h*1.52)*.86)/w),bo=length(vec2(x/(w*.40),max(0.,y-h*.95)/(h*.42)));if(t<.21||(bo<1.&&y<h*1.36))o*=vec3(.13,.09,.08);}
+    else if(tv<.5){if(y<h*.72&&abs(x)<w*.62)o=al*0.+vec3(.30,.10,.07)*lc*(.5+.9*smoothstep(0.,h*.7,y));}}
+  {float zl=L.z/d.z;if(zl<s&&tv<.5){vec2 f=(p+d*zl).xy-L.xy;f/=w;if(abs(f.y)<.17&&abs(f.x)<.20-.45*f.y*.5)o=lc*3.4;else if(f.y<0.&&abs(f.x)<.022)o*=.35;}}
+  o=mix(o,vec3(.020,.030,.055)*(al+.4),out_);
+  // curtains hang against the glass, and the light comes through them
+  float cw=.60+.16*c+.05*sin(q.y*2.2),cu=step(.30,fract(a*7.3))*smoothstep(cw-px,cw+px,abs(q.x));vec3 cc=c<.4?vec3(.70,.10,.06):c<.7?vec3(.85,.66,.42):vec3(.22,.40,.24);o=mix(o,cc*mix(lc*1.15,vec3(.05,.07,.12),out_)*(.62+.38*sin(q.x*34.)*fine),cu);
+  // breath and frost in the corners
+  float fr=smoothstep(.72,1.05,max(abs(q.x),abs(q.y))+.22*(1.-q.y)*.5*abs(q.x));o=mix(o,vec3(.45,.47,.50)*(.3+.7*lc)*mix(1.,.2,out_),fr*.42);
+  return mix(mix(pa*lc*1.5,vec3(.02,.03,.055),out_),o,1.-smoothstep(.5,1.4,px));
+}`;
 export const paint = (o = {}) => new THREE.ShaderMaterial({ side: o.side ?? THREE.FrontSide, transparent: !!o.alpha, uniforms: uni({ uGlow: { value: o.glow ?? 1 } }), defines: { ...(o.inst ? { INST: 1 } : {}), ...(o.ice ? { ICE: 1 } : {}), ...(o.edge ? { EDGE: 1 } : {}), ...(o.house ? { HOUSE: 1 } : {}) }, vertexShader: `attribute vec4 col;attribute float em;varying vec3 vW,vN;varying vec4 vC;varying float vE;
+#ifdef HOUSE
+attribute vec4 q;varying vec4 vQ;
+#endif
 #ifdef INST
 attribute vec3 ic;
 #endif
 void main(){vec4 p=vec4(position,1.);vec3 n=normal;vC=col;vE=em;
+#ifdef HOUSE
+vQ=q;
+#endif
 #ifdef INST
 p=instanceMatrix*p;n=mat3(instanceMatrix)*n;vC.rgb*=ic;
 #endif
-vec4 w=modelMatrix*p;vW=w.xyz;vN=mat3(modelMatrix)*n;gl_Position=projectionMatrix*viewMatrix*w;}`, fragmentShader: GL_LIGHT + GL_GROUND + `uniform float uGlow;uniform sampler2D uWoodT,uRockT;varying vec3 vW,vN;varying vec4 vC;varying float vE;void main(){vec3 N=normalize(vN),V=normalize(uCam-vW);if(dot(N,V)<0.)N=-N;float sh=sshadow(vW,.0016);vec3 vL=loc(vW);
+vec4 w=modelMatrix*p;vW=w.xyz;vN=mat3(modelMatrix)*n;gl_Position=projectionMatrix*viewMatrix*w;}`, fragmentShader: GL_LIGHT + GL_GROUND + (o.house ? GL_ROOM : '') + `uniform float uGlow;uniform sampler2D uWoodT,uRockT;varying vec3 vW,vN;varying vec4 vC;varying float vE;void main(){vec3 N=normalize(vN),V=normalize(uCam-vW);if(dot(N,V)<0.)N=-N;float sh=sshadow(vW,.0016);vec3 vL=loc(vW);
 #ifdef ICE
 float h1,h3;vec3 Ni=tnor(uSnowT,vL*.16,N,.30,h1);Ni=tnor(uSnowT,vL*.55+.4,Ni,.16,h3);float nv=max(0.,dot(Ni,V));vec3 dp=vL-mat3(uLoc)*V*(.55/(.35+nv));float a1=texture2D(uNoiT,dp.xy*.10+dp.z*.13).r,a2=texture2D(uNoiT,dp.yz*.31+dp.x*.21).g,a3=texture2D(uNoiT,vL.xz*.9+vL.y*.7).r;
 float fr=smoothstep(.52,.80,a1*.6+a2*.5),bb=smoothstep(.66,.74,a2)*smoothstep(.45,.6,a1);vec3 deep=mix(vec3(.030,.090,.125),vec3(.095,.200,.250),nv*(.45+.9*a1));float ve=1.-smoothstep(.0,.030,abs(a2-.5))*(.55+.45*smoothstep(.0,.05,abs(a1-.52)));vec3 ci=mix(deep,vec3(.50,.60,.67),clamp(fr*.75+bb*.35+ve*.45+vC.a*.80*(.45+.55*a3),0.,1.));
@@ -76,6 +108,7 @@ oi=mix(oi,snowlit(vW,Ni,N,.95,sh),up);oi+=vC.rgb*vE*uGlow;gl_FragColor=vec4(fog(
 vec4 C=vC;float E=vE;
 #ifdef HOUSE
 {vec3 NL=mat3(uLoc)*N;vec3 t=abs(NL.z)>.8?vec3(1.,0.,0.):normalize(vec3(-NL.y,NL.x,0.)),b=cross(NL,t);vec2 p=vec2(dot(vL,t),dot(vL,b));float far=distance(uCam,vW);
+if(vQ.z>.5){vec3 d=-(mat3(uLoc)*V),ry=reflect(-V,N);vec3 wr=room(vQ.xy,floor(vQ.z+.5),vQ.w,vec3(dot(d,t),dot(d,b),-dot(d,NL)))*E*uGlow;wr+=(ambient(ry)*1.3+uMoonC*2.*pow(max(0.,dot(ry,uMoonD)),200.)*sh)*(.05+.95*pow(1.-max(0.,dot(N,V)),5.));gl_FragColor=vec4(fog(wr,vW),1.);return;}
 if(E<.01&&C.b>.9&&C.r>.6&&C.a<.25){float h;vec3 n=grain(vL,N,.8,.62,h);gl_FragColor=vec4(fog(snowlit(vW,n,N,.62+.40*h,sh),vW),1.);return;}
 if(E>.5&&C.r>.9&&C.b<.4){float a=texture2D(uNoiT,p*.055+floor(p.x*.09)).r,c=texture2D(uNoiT,p*.31).g;E*=.45+1.25*a*(.6+.8*c);C.rgb*=mix(vec3(1.,.80,.62),vec3(1.,1.12,1.25),c);}
 else if(E<.01&&C.r>C.g*2.5&&C.a<.11){vec2 q=p/vec2(1.5,.62);q.x+=.5*mod(floor(q.y),2.);vec2 f=fract(q),w=fwidth(q)*1.2+vec2(.05,.10);float m=min(smoothstep(0.,w.x,min(f.x,1.-f.x)),smoothstep(0.,w.y,min(f.y,1.-f.y))),k=hash12(floor(q));vec3 r=texture2D(uRockT,p*.11).rgb;C.rgb=mix(vec3(.10,.095,.09),C.rgb*(.55+.9*k),m)*(.5+r.b);N=normalize(N+transpose(mat3(uLoc))*(t*(r.r-.5)+b*(r.g-.5))*.9);}
@@ -97,10 +130,12 @@ export class Build {      // piles many shapes into one mesh
   plate(g, c, X, Y, Z, w, h, th) { const n = 7 + (g() * 3 | 0), P = [], cut = .25 + .5 * g(); for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + (g() - .5) * .5, r = .80 + .34 * g(); let x = Math.cos(a) * r * w * .5, y = h * .5 + Math.sin(a) * r * h * .5; if (y > h * .6) y *= .72 + .42 * (g() < cut ? 1 : .35); P.push([x, y]); } const at = (p, z, k = 1, m = [0, h * .5]) => new V3(...c).addScaledVector(X, m[0] + (p[0] - m[0]) * k).addScaledVector(Y, m[1] + (p[1] - m[1]) * k).addScaledVector(Z, z); const tri = (a, b, d, e) => { const q = new V3().subVectors(b, a).cross(new V3().subVectors(d, a)).normalize(); this.add([...a, ...b, ...d], [...q, ...q, ...q], [0, 1, 2], 0, [.5, .7, .8, e], 0); }; for (const s of [1, -1]) { const m = at([0, h * .5], s * th * .5); for (let i = 0; i < n; i++) { const j = (i + 1) % n, a = at(P[i], s * th * .5, .93), b = at(P[j], s * th * .5, .93), e = at(P[i], s * th * .28), f = at(P[j], s * th * .28), o = at(P[i], 0, 1.03), p = at(P[j], 0, 1.03); if (s > 0) { tri(m, a, b, 0); tri(a, e, b, .5); tri(b, e, f, .5); tri(e, o, f, 1); tri(f, o, p, 1); } else { tri(m, b, a, 0); tri(a, b, e, .5); tri(b, f, e, .5); tri(e, f, o, 1); tri(f, p, o, 1); } } } return this; }
   add(v, n, t, k = 0, c = [1, 1, 1, 0], e = 0) { const L = this, m = v.length / 3, o = L.v.length / 3, one = typeof k === 'number'; L.v.room(v.length).set(v, L.v.length); L.v.length += v.length; L.n.room(n.length).set(n, L.n.length); L.n.length += n.length; const K = L.k.room(m), C = L.c.room(m * 4), E = L.e.room(m), T = L.t.room(t.length); let a = L.k.length, b = L.c.length, d = L.t.length; for (let i = 0; i < m; i++, a++) { K[a] = one ? k : k[i]; E[a] = e; C[b++] = c[0]; C[b++] = c[1]; C[b++] = c[2]; C[b++] = c[3]; } for (let i = 0, l = t.length; i < l; i++) T[d++] = t[i] + o; L.k.length = L.e.length = a; L.c.length = b; L.t.length = d; return this; }
   geo(g, M, c, e = 0, k = 0) { const p = g.attributes.position.clone(), n = g.attributes.normal.clone(); if (M) { p.applyMatrix4(M); n.applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(M)); } const ix = g.index ? Array.from(g.index.array) : Array.from({ length: p.count }, (_, i) => i); if (M && M.determinant() < 0) for (let i = 0; i < ix.length; i += 3) { const a = ix[i]; ix[i] = ix[i + 1]; ix[i + 1] = a; } return this.add(p.array, n.array, ix, k, c, e); }
+  // one pane of a window with a room behind it. c its middle, a the way it faces, w and h half its size
+  pane(c, a, w, h, col, e) { const n = [Math.cos(a), Math.sin(a), 0], t = [-n[1], n[0]], v = [], o = this.v.length / 3, q = this.q ||= [], sd = 1 + (this.wn = (this.wn || 0) + 1) * 389 % 997; for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { v.push(c[0] + t[0] * x * w, c[1] + t[1] * x * w, c[2] + y * h); q.push([o + q.length % 4, x, y, sd, w]); } return this.add(v, [...n, ...n, ...n, ...n], [0, 1, 2, 0, 2, 3], 0, col, e); }
   box(c, h, col, e = 0, R = null, bev = .06) { const b = Math.min(bev, ...h.map(x => x * .5)), g = roundBox(h[0], h[1], h[2], b), M = new THREE.Matrix4(); if (R) M.copy(R); M.setPosition(...c); return this.geo(g, M, col, e); }
   cyl(a, b, r0, r1, col, e = 0, n = 14, k = 0) { const A = new V3(...a), B = new V3(...b), d = B.clone().sub(A), L = d.length(), g = new THREE.CylinderGeometry(r1, r0, L, n, 1); const M = new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(new V3(0, 1, 0), d.normalize())); M.setPosition(A.add(B).multiplyScalar(.5)); return this.geo(g, M, col, e, k); }
   ball(c, r, col, e = 0, n = 16) { const g = new THREE.SphereGeometry(1, n, Math.max(6, n * .7 | 0)); const M = new THREE.Matrix4().makeScale(...(typeof r === 'number' ? [r, r, r] : r)); M.setPosition(...c); return this.geo(g, M, col, e); }
-  mesh() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(this.v.all(), 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.n.all(), 3)); g.setAttribute('k', new THREE.BufferAttribute(this.k.all(), 1)); g.setAttribute('col', new THREE.BufferAttribute(this.c.all(), 4)); g.setAttribute('em', new THREE.BufferAttribute(this.e.all(), 1)); g.setIndex(this.v.length / 3 > 65535 ? new THREE.BufferAttribute(this.t.all(), 1) : new THREE.BufferAttribute(new Uint16Array(this.t.all()), 1)); g.computeBoundingSphere(); return g; }
+  mesh() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(this.v.all(), 3)); g.setAttribute('normal', new THREE.BufferAttribute(this.n.all(), 3)); g.setAttribute('k', new THREE.BufferAttribute(this.k.all(), 1)); g.setAttribute('col', new THREE.BufferAttribute(this.c.all(), 4)); g.setAttribute('em', new THREE.BufferAttribute(this.e.all(), 1)); if (this.q) { const a = new Float32Array(this.v.length / 3 * 4); for (const [i, ...x] of this.q) a.set(x, i * 4); g.setAttribute('q', new THREE.BufferAttribute(a, 4)); } g.setIndex(this.v.length / 3 > 65535 ? new THREE.BufferAttribute(this.t.all(), 1) : new THREE.BufferAttribute(new Uint16Array(this.t.all()), 1)); g.computeBoundingSphere(); return g; }
 }
 const RB = {}; function roundBox(x, y, z, b) { const key = [x, y, z, b].map(q => q.toFixed(3)).join(); if (RB[key]) return RB[key]; const g = new THREE.BoxGeometry(2, 2, 2, 3, 3, 3), p = g.attributes.position, n = g.attributes.normal, h = [x, y, z], v = new V3(), i3 = [-1, -1, 1, 1]; for (let i = 0; i < p.count; i++) { const o = p.array, q = i * 3, a = []; const d = new V3(); for (let k = 0; k < 3; k++) { const s = o[q + k], m = Math.abs(s) > .9; a[k] = m ? Math.sign(s) * (h[k] - b) : Math.sign(s) * (h[k] - b); d.setComponent(k, m ? Math.sign(s) : 0); } d.normalize(); for (let k = 0; k < 3; k++) { o[q + k] = a[k] + d.getComponent(k) * b; n.array[q + k] = d.getComponent(k); } } return RB[key] = g; }
 export function geomOf(v, n, k, t) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.BufferAttribute(n, 3)); if (k) g.setAttribute('k', new THREE.BufferAttribute(k, 1)); g.setIndex(new THREE.BufferAttribute(t, 1)); g.computeBoundingSphere(); return g; }
