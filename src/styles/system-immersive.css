@@ -128,7 +128,7 @@ html[data-theme='system'] :is([data-kit-body], [data-kit-body] [data-feed-swallo
 /* Build has no page body of its own: with its boxes gone the words need the same
    side margin as every other page. */
 @media (max-width: 1023px) {
-  html[data-theme='system']:not([data-system-tone='light']) [data-requests-page] [data-feed-swallow-driver] { padding-inline: 16px; }
+  html[data-theme='system'] [data-requests-page] [data-feed-swallow-driver] { padding-inline: 16px; }
 }
 html[data-theme='system'] [data-kit-section] [data-page-bento]:not(#_):not(#_) {
   border-bottom: 0 !important;
@@ -147,13 +147,13 @@ html[data-theme='system'][data-system-tone='light']:not(#_):not(#_):not(#_):not(
   color: var(--post-meta-grey, #71717a) !important;
 }
 
-/* Apps on dark System only: the header is plain text on the page, like Messages, not a glass pill. */
-html[data-theme='system']:not([data-system-tone='light']):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-apps-page] [data-kit-pill] {
+/* Legacy uses the shared page header. Keep Colourful's existing Apps treatment. */
+html[data-theme='system'][data-colourful]:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-apps-page] [data-kit-pill] {
   background: #000 !important;
   border: 0 !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
 }
-html[data-theme='system']:not([data-system-tone='light']):not(#_):not(#_) [data-apps-page] [data-kit-pill]:is(::before, ::after) {
+html[data-theme='system'][data-colourful]:not(#_):not(#_) [data-apps-page] [data-kit-pill]:is(::before, ::after) {
   display: none !important;
 }

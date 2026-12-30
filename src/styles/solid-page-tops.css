@@ -32,8 +32,10 @@
     height: auto !important;
     background: var(--page-top) !important;
   }
+  /* Only the feed keeps the grey pill. Page titles, search and pinned tabs
+     use the solid page colour from legacy-open.css. */
   html[data-theme='system'][data-system-tone='light']:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_)
-    :is([data-feed-nav], [data-kit-island], [data-feed-nav-outer] > [data-page-bento], [data-feed-new-posts-chip]) {
+    :is([data-feed-nav]:not([data-kit-pill], [data-profile-tabs] > *), [data-feed-new-posts-chip]:not([data-kit-search-drawer])) {
     background: var(--page-top-pill) !important;
     backdrop-filter: none !important;
   }

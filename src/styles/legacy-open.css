@@ -5,32 +5,65 @@ html[data-theme='system']:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):
   border-top-right-radius: var(--dk-panel, 12px) !important;
 }
 
-/* Legacy dark, every page but Home: no boxes.
-   A plain page title, underlined tabs, bare icons and open rows on black.
-
-   Only `system` in its dark tone (Colourful is built on it, with its own
-   cards and filled tabs, so it is left out). Legacy light and the canvas themes keep
-   their panes, because those have a live background to show through. Home,
-   the side panels and the phone bottom bar are not matched here on purpose.
-
-   The run of :not(#_) sits one step above desktop-kit.css (ten) and
-   system-rim.css, which this sheet has to replace. */
-html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
-  --lo-line: rgb(255 255 255 / 0.08);
+/* Legacy uses the same page layout in both tones. Colourful shares the
+   System base but keeps its own panels. Home and the main bars keep theirs.
+   The selector outranks desktop-kit.css and system-rim.css. */
+html[data-theme='system']:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) {
+  --lo-page: #000;
+  --lo-ink: #fff;
   --lo-mute: #a1a1aa;
+  --lo-danger: #f87171;
+  --lo-line: rgb(255 255 255 / 0.08);
+  --lo-rim: rgb(255 255 255 / 0.12);
+
+  &[data-system-tone='light'] {
+    --lo-page: var(--sl-page);
+    --lo-ink: var(--sl-ink);
+    --lo-mute: #52525b;
+    --lo-danger: #b91c1c;
+    --lo-line: var(--sl-line);
+    --lo-rim: var(--hairline-strong);
+
+    /* The light navigation styles also target page headers and search drawers. */
+    & :is([data-kit-island], [data-kit-pill], [data-kit-search-drawer], [data-profile-tabs] > [data-feed-nav]) {
+      border: 0 !important;
+      backdrop-filter: none !important;
+    }
+    & [data-kit-pill-tabs] > [role='tab'] {
+      border: 0 !important;
+      box-shadow: none !important;
+    }
+  }
 
   /* ── Page header ─────────────────────────────────────────────────────── */
-  & [data-kit-island-outer] { padding: 0 !important; background: #000 !important; }
+  & [data-kit-island-outer] { padding: 0 !important; background: var(--lo-page) !important; }
   & [data-kit-island] {
     padding: 14px 16px 0 !important;
     border-radius: 0 !important;
-    background: #000 !important;
+    background: var(--lo-page) !important;
     box-shadow: none !important;
   }
   & :is([data-kit-island], [data-kit-pill], [data-profile-tabs] > [data-feed-nav])::before,
   & :is([data-kit-island], [data-kit-pill], [data-profile-tabs] > [data-feed-nav])::after,
   & :is([data-kit-island], [data-kit-pill], [data-profile-tabs] > [data-feed-nav], [data-kit-search-drawer]) > [data-nav-glass-backdrop] { display: none !important; }
   & [data-kit-island-icon] { display: none; }
+  /* Guide has its own toolbar outside the main app column. */
+  & [data-guide-toolbar] {
+    background: var(--lo-page) !important;
+    backdrop-filter: none !important;
+    & > [data-page-bento], & :is(input, button, kbd span) {
+      background: transparent !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+    }
+    & > [data-page-bento]::before, & > [data-page-bento]::after {
+      display: none !important;
+    }
+    & input::placeholder, & [data-guide-search-icon] { color: var(--lo-mute) !important; }
+    & input:focus { box-shadow: inset 0 -2px currentColor !important; }
+  }
   /* The assistant keeps its mark; its title starts where every title does. */
   @media (min-width: 1024px) {
     /* Beside the side panels a page's rows stand 12 in, so its title does too. */
@@ -61,10 +94,10 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     border: 0 !important;
     color: var(--lo-mute) !important;
   }
-  & [data-kit-square][data-active='true'] { color: #fff !important; }
+  & [data-kit-square][data-active='true'] { color: var(--lo-ink) !important; }
   & [data-kit-island] > .min-h-9 > .shrink-0:last-child { margin-right: -8px; }
   @media (hover: hover) {
-    & [data-kit-square]:hover { color: #fff !important; }
+    & [data-kit-square]:hover { color: var(--lo-ink) !important; }
   }
 
   /* ── Tabs ────────────────────────────────────────────────────────────── */
@@ -85,21 +118,21 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     font-size: 15px;
   }
   & [data-kit-chip]:not(:is([role='dialog'], [role='alertdialog'], [data-tip-sheet]) :not([data-kit-tabs] *))[data-size='sm'] { height: 34px; font-size: 13px; }
-  & [data-kit-chip]:not(:is([role='dialog'], [role='alertdialog'], [data-tip-sheet]) :not([data-kit-tabs] *))[data-active='true'] { color: #fff !important; }
+  & [data-kit-chip]:not(:is([role='dialog'], [role='alertdialog'], [data-tip-sheet]) :not([data-kit-tabs] *))[data-active='true'] { color: var(--lo-ink) !important; }
   & [data-kit-chip]:not(:is([role='dialog'], [role='alertdialog'], [data-tip-sheet]) :not([data-kit-tabs] *))[data-active='true']:not([data-size='sm'])::after {
     content: '';
     position: absolute;
     inset: auto 0 0;
     height: 2px;
     border-radius: 2px;
-    background: #fff;
+    background: var(--lo-ink);
   }
   /* The word is the tab; a glyph stays only where there is no visible word.
      A mark on the chip, not :has() with a tag after it: that made the browser
      redo every icon and picture on the page each time a post was added. */
   & [data-kit-chip][data-kit-worded] > :is(svg, img) { display: none; }
   @media (hover: hover) {
-    & [data-kit-chip]:hover { color: #fff !important; }
+    & [data-kit-chip]:hover { color: var(--lo-ink) !important; }
   }
   & :is([data-glow-tabs], [data-chat-tabs]) [data-chat-tab][aria-selected='true']::after,
   & [data-profile-tab-beam] { box-shadow: none !important; }
@@ -118,14 +151,14 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     color: var(--lo-mute) !important;
     font-size: 14px;
   }
-  & :is([data-market-chip][aria-pressed='true'], [data-book-chip][aria-pressed='true'], [data-files-filters] > button[data-selected='true'], [data-market-pulse] > [role='tablist'] > button[aria-selected='true']) { color: #fff !important; }
+  & :is([data-market-chip][aria-pressed='true'], [data-book-chip][aria-pressed='true'], [data-files-filters] > button[data-selected='true'], [data-market-pulse] > [role='tablist'] > button[aria-selected='true']) { color: var(--lo-ink) !important; }
   & :is([data-market-chip][aria-pressed='true'], [data-book-chip][aria-pressed='true'], [data-files-filters] > button[data-selected='true'], [data-market-pulse] > [role='tablist'] > button[aria-selected='true'])::before {
     content: '';
     position: absolute;
     inset: auto 0 0;
     height: 2px;
     border-radius: 2px;
-    background: #fff;
+    background: var(--lo-ink);
   }
 
   /* Files on desktop: the chosen folder starts where the others do. */
@@ -135,7 +168,7 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   & .show-words > [data-kit-button] { padding-inline: 0; }
   & .show-page .careers-note[data-kit-section] { padding-bottom: 14px !important; }
 
-  & .show-hero:not([data-waiting]) { background: #000; }
+  & .show-hero:not([data-waiting]) { background: var(--lo-page); }
 
   /* An NFT card is its picture with the words under it, on one edge. */
   & [data-main-panel] [data-nft-card] > .p-2\.5 { padding-inline: 0; }
@@ -148,14 +181,14 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   & [data-follow-surface^='explore'] [data-fc-follow] { padding-inline: 0; border: 0; background: transparent !important; box-shadow: none !important; backdrop-filter: none; text-shadow: none; }
   & [data-main-panel] [data-fade-edges]:not(:where([data-cached-page='home'], [data-home-tabs]) *) > [data-no-swipe]:has(> button[aria-pressed]) { gap: 22px; }
   &:not(#_) [data-main-panel] [data-fade-edges]:not(:where([data-cached-page='home'], [data-home-tabs]) *) > [data-no-swipe] > button[aria-pressed] { position: relative; padding-inline: 0 !important; border: 0 !important; color: var(--lo-mute); }
-  &:not(#_) [data-main-panel] [data-fade-edges]:not(:where([data-cached-page='home'], [data-home-tabs]) *) > [data-no-swipe] > button[aria-pressed='true'] { color: #fff; }
+  &:not(#_) [data-main-panel] [data-fade-edges]:not(:where([data-cached-page='home'], [data-home-tabs]) *) > [data-no-swipe] > button[aria-pressed='true'] { color: var(--lo-ink); }
   & [data-main-panel] [data-fade-edges]:not(:where([data-cached-page='home'], [data-home-tabs]) *) > [data-no-swipe] > button[aria-pressed='true']::after {
     content: '';
     position: absolute;
     inset: auto 0 0;
     height: 2px;
     border-radius: 2px;
-    background: #fff;
+    background: var(--lo-ink);
   }
   & [data-main-panel] [data-discovery-surface]:not(:where([data-cached-page='home']) *) [data-tab-btn].text-zinc-500 { color: var(--lo-mute) !important; }
 
@@ -164,26 +197,26 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     padding-inline: 4px;
     background: transparent !important;
     box-shadow: none !important;
-    color: #fff !important;
+    color: var(--lo-ink) !important;
   }
   & [data-kit-button='quiet'] { color: var(--lo-mute) !important; }
-  & [data-kit-button='quiet'].text-red-400 { color: #f87171 !important; }
+  & [data-kit-button='quiet'].text-red-400 { color: var(--lo-danger) !important; }
   & [data-all-stages-link] { padding-inline: 0; }
   /* A row of them starts and ends on the text's own line. */
   & [data-kit-button='quiet']:not([aria-pressed='true'], [data-kit-button] + *) { padding-inline-start: 0; }
   & [data-kit-button='quiet']:not([aria-pressed='true'], :has(+ [data-kit-button])) { padding-inline-end: 0; }
-  /* A settings row's action is the row's point: white, ending on the row's edge. */
-  & [data-settings-button] { padding-inline: 0 !important; color: #fff !important; }
+  /* A settings row's action is the row's point: full contrast, ending on the row's edge. */
+  & [data-settings-button] { padding-inline: 0 !important; color: var(--lo-ink) !important; }
   @media (hover: hover) {
-    & [data-kit-button='quiet']:hover { color: #fff !important; }
+    & [data-kit-button='quiet']:hover { color: var(--lo-ink) !important; }
   }
 
   /* A pop-up, a page that asks one question, or a page outside the app that a stranger lands on: its side
      buttons are soft keys, never bare words that read like text. */
   & :is([role='dialog'], [role='alertdialog'], [data-tip-sheet], [data-one-task], [data-glass-page]:not(#app-root *, [data-creator-page], [data-builder-surface])) [data-kit-button] {
     padding-inline: 16px;
-    background: rgb(255 255 255 / 0.08) !important;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12) !important;
+    background: var(--lo-line) !important;
+    box-shadow: inset 0 0 0 1px var(--lo-rim) !important;
     &[data-settings-button] { padding-inline: 12px !important; }
   }
 
@@ -207,10 +240,10 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     box-shadow: none !important;
     backdrop-filter: none !important;
   }
-  /* The chosen one keeps a white line. (:not(#_): the card rule above names more
+  /* The chosen one keeps a strong line. (:not(#_): the card rule above names more
      classes and won, so a chosen chip looked like the others.) */
   &:not(#_) [data-main-panel] :is(button, a, [role='radio'], [role='option']).border[class*='rounded']:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [data-state='on']):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
-    border-bottom-color: #fff !important;
+    border-bottom-color: var(--lo-ink) !important;
   }
 
   /* A small tag: icon and word, no pill. */
@@ -234,7 +267,7 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     backdrop-filter: none !important;
   }
   & [data-main-panel] :is(button, a):is([data-theme-button]:not([data-button-variant='destructive'], [data-button-variant='ghost'], [data-button-variant='link']), .bg-white):not([role='switch'], [data-switch-track]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
-    color: #fff !important;
+    color: var(--lo-ink) !important;
   }
   @media (hover: hover) {
     & [data-main-panel] :is(button, a):is([data-theme-button], .bg-white, [class*='from-white/20']):hover:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) { opacity: 0.75; }
@@ -267,12 +300,12 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   }
   & [data-main-panel] [data-discovery-surface]::before,
   & [data-main-panel] [data-discovery-surface]::after { display: none !important; }
-  & [data-main-panel] .pack-card[aria-pressed='true'] { box-shadow: inset 0 -2px 0 #fff !important; }
+  & [data-main-panel] .pack-card[aria-pressed='true'] { box-shadow: inset 0 -2px 0 var(--lo-ink) !important; }
   & [data-build-tabs] { border-radius: 0 !important; background: transparent !important; }
   /* A header that stays put has lost its box above, so the page has to be
      solid behind it or the list scrolls through its words. */
-  & [data-main-panel] [data-feed-nav-outer]:has(> [data-page-bento]:not([data-kit-island], [data-feed-nav])) { background: #000 !important; }
-  & [data-stats-sections] { padding-inline: 4px; background: #000 !important; }
+  & [data-main-panel] [data-feed-nav-outer]:has(> [data-page-bento]:not([data-kit-island], [data-feed-nav])) { background: var(--lo-page) !important; }
+  & [data-stats-sections] { padding-inline: 4px; background: var(--lo-page) !important; }
   /* The strip's own retry, shown when the community read fails. */
   & [data-stats-sections] ~ button[data-kit-button] { margin: 12px; }
   & [data-main-panel] [data-discovery-surface] :is([data-active-tab-indicator], [data-side-panel-tabs]) { background: transparent !important; box-shadow: none !important; }
@@ -296,7 +329,7 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   & .notification-tabs { gap: 8px; }
   & .notification-tabs > [data-active='true'] {
     border-radius: 0 !important;
-    background: linear-gradient(#fff, #fff) 50% 100% / calc(100% - 16px) 2px no-repeat !important;
+    background: linear-gradient(var(--lo-ink), var(--lo-ink)) 50% 100% / calc(100% - 16px) 2px no-repeat !important;
     box-shadow: none !important;
   }
 
@@ -319,7 +352,7 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     justify-content: flex-start;
     padding: 4px 0;
     background: transparent !important;
-    color: #fff !important;
+    color: var(--lo-ink) !important;
     font-size: 13px;
   }
   & [data-arcade-card] :is(a, button).bg-zinc-800 { color: var(--lo-mute) !important; }
@@ -329,7 +362,7 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     border: 0 !important;
     border-radius: 0 !important;
     /* The box measures the whole tab; the line is only as wide as its word. */
-    background: linear-gradient(#fff, #fff) 50% 100% / calc(100% - 2 * var(--lo-tab-pad, 12px)) 2px no-repeat !important;
+    background: linear-gradient(var(--lo-ink), var(--lo-ink)) 50% 100% / calc(100% - 2 * var(--lo-tab-pad, 12px)) 2px no-repeat !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
   }
@@ -351,7 +384,7 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   & [data-main-panel] [data-settings-tabs] > [aria-selected='true'],
   & [data-main-panel] [data-glass-indicator] ~ button[role='tab'][aria-selected='true'] {
     border-radius: 0;
-    background: linear-gradient(#fff, #fff) content-box 0 calc(100% + 6px) / 100% 2px no-repeat;
+    background: linear-gradient(var(--lo-ink), var(--lo-ink)) content-box 0 calc(100% + 6px) / 100% 2px no-repeat;
     background-clip: border-box;
   }
   & [data-main-panel] [data-filter-indicator]:not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *) > [data-glass-indicator],
@@ -374,11 +407,11 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     color: var(--lo-mute);
   }
   & [data-main-panel] [role='group'].rounded-full:has(> [aria-pressed]) { background: transparent !important; box-shadow: none !important; }
-  & [data-main-panel] [role='group'] > button[aria-pressed='true'] { color: #fff !important; }
+  & [data-main-panel] [role='group'] > button[aria-pressed='true'] { color: var(--lo-ink) !important; }
   /* Only here does the chosen one lose its fill, so only here does it get a line. */
   & [data-pill-line] { display: block; }
   /* A sliding key under the words becomes that line and slides on. */
-  & [data-main-panel] [data-pill-thumb] { top: auto; bottom: -1px; height: 2px; border-radius: 2px; background: #fff !important; box-shadow: none !important; }
+  & [data-main-panel] [data-pill-thumb] { top: auto; bottom: -1px; height: 2px; border-radius: 2px; background: var(--lo-ink) !important; box-shadow: none !important; }
   /* Words with a line under the chosen one need no box behind them. */
   & [data-pill-row]:not(#_):not(#_) { background: none; }
 
@@ -393,9 +426,9 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
     color: var(--lo-mute) !important;
   }
   & [data-main-panel] button[aria-pressed='true']:is(.px-3, .py-2):is(.rounded-lg, .rounded-full):not([data-search-bento]):not(:where([data-feed-item], [data-cached-page='home'], [data-home-tabs], [data-profile-header], [data-side-panel]:not([data-discovery-surface]), [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox'], [data-vaul-drawer], [data-on-media], [data-keep-bento]) *):not([data-on-media], [data-feed-item], [data-home-tabs], [data-keep-bento], [role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']) {
-    background: linear-gradient(#fff, #fff) content-box 0 calc(100% + 6px) / 100% 2px no-repeat !important;
+    background: linear-gradient(var(--lo-ink), var(--lo-ink)) content-box 0 calc(100% + 6px) / 100% 2px no-repeat !important;
     background-clip: border-box !important;
-    color: #fff !important;
+    color: var(--lo-ink) !important;
   }
 
   & [data-network-follow='following'] { color: var(--lo-mute) !important; }
@@ -417,7 +450,7 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
   /* ── Profile tabs ───────────────────────────────────────────────────── */
   & [data-profile-tabs] > [data-feed-nav] {
     border-radius: 0 !important;
-    background: #000 !important;
+    background: var(--lo-page) !important;
     box-shadow: none !important;
   }
 
@@ -428,12 +461,12 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
      The floating pill becomes the page's title row, with its tabs as words on
      the row below. The app bar above and the bottom bar are not touched. */
   @media (max-width: 1023px) {
-    & [data-kit-pill-outer] { padding: 0 16px 4px !important; background: #000 !important; }
+    & [data-kit-pill-outer] { padding: 0 16px 4px !important; background: var(--lo-page) !important; }
     & [data-leaderboard-phone-head] { padding-inline: 16px; }
     & [data-requests-page] > [data-feed-nav-outer] { padding-inline: 12px; }
     & [data-kit-pill] {
       border-radius: 0 !important;
-      background: #000 !important;
+      background: var(--lo-page) !important;
       box-shadow: none !important;
       backdrop-filter: none !important;
     }
@@ -457,7 +490,7 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
       letter-spacing: -0.02em;
       text-overflow: ellipsis;
       white-space: nowrap;
-      color: #fff;
+      color: var(--lo-ink);
     }
     & [data-kit-pill] > .h-9 > h1[data-long]:is([data-kit-title], .sr-only:has(~ [data-kit-pill-tabs-slot])) { font-size: 20px; }
     & [data-kit-pill] > .h-9 > :not(h1) h1[data-kit-title] { font-size: 24px; line-height: 44px; font-weight: 700; letter-spacing: -0.02em; }
@@ -491,9 +524,9 @@ html[data-theme='system']:not([data-system-tone='light'], [data-colourful]):not(
       inset: auto 0 0;
       height: 2px;
       border-radius: 2px;
-      background: #fff;
+      background: var(--lo-ink);
     }
-    & [data-kit-search-drawer] { padding-inline: 0 !important; background: #000 !important; box-shadow: none !important; }
+    & [data-kit-search-drawer] { padding-inline: 0 !important; background: var(--lo-page) !important; box-shadow: none !important; }
     & [data-kit-search-drawer] > [data-feed-new-posts-shade] { display: none; }
   }
 }

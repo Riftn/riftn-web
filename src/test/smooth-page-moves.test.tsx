@@ -63,7 +63,14 @@ describe('theme sheets', () => {
     expect(rule).toContain('background-color: transparent');
   });
 
-  it('Colourful keeps its own cards and tabs', () => {
-    expect(css('legacy-open')).toMatch(/^html\[data-theme='system'\]:not\(\[data-system-tone='light'\], \[data-colourful\]\)/m);
+  it('shares open pages between Legacy tones and leaves Colourful its cards and tabs', () => {
+    const sheet = css('legacy-open');
+    const layout = sheet.split('--lo-page: #000;')[0].trim().split('\n').at(-1);
+    expect(layout).toMatch(/^html\[data-theme='system'\]:not\(\[data-colourful\]\)(?::not\(#_\))+ \{$/);
+    expect(sheet).toContain("&[data-system-tone='light']");
+    expect(sheet).toContain('--lo-page: var(--sl-page)');
+    expect(sheet).toContain('--lo-ink: var(--sl-ink)');
+    expect(sheet).toContain('[data-kit-pill-tabs-slot] { flex: 1 0 100%; order: 3; }');
+    expect(sheet).not.toMatch(/(?:background|color): #(?:fff|000)\b/i);
   });
 });

@@ -45,7 +45,7 @@ html:is([data-theme="light"], [data-system-tone="light"], .light):not(#_):not(#_
    none either. It stands here because this file is in the page from its first
    moment: from there the boxes showed and went away again. `k`: a box that page
    does draw. */
-html[data-theme="system"]:not([data-system-tone="light"], [data-colourful]) .page-bones > i:is(.p, .s):not(.k) { background: transparent; box-shadow: none; }
+html[data-theme="system"]:not([data-colourful]) .page-bones > i:is(.p, .s):not(.k) { background: transparent; box-shadow: none; }
 /* Section cards: System, Minimal and Scroller draw the page without them. */
 html:not(:is([data-theme="system"]:not([data-colourful]), [data-theme="minimal"], [data-theme="light"], [data-theme="scroller"], [data-theme="immersive"])) .page-bones > i.c { display: block; }
 /* Themes with a picture behind the page: the boxes stand there from the first

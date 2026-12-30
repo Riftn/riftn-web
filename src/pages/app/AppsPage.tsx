@@ -21,7 +21,7 @@ import { IslandAction, KitButton, PageBody, PageIsland, usePhonePill } from '@/c
 import { useImmersivePage } from '@/components/app/navigation/ImmersiveSearch';
 import { fetchAddedApps, fetchLatestScores, fetchListedApps, removeApp, type AddedApp, type MiniAppListing, type AppScore } from '@/lib/miniapp/registry';
 import { useAuth } from '@/contexts/AuthContext';
-import { SYSTEM_LIGHT, useAppTheme } from '@/contexts/ThemeContext';
+import { useAppTheme } from '@/contexts/ThemeContext';
 import { toast } from 'sonner';
 import { ARCADE_GAMES } from '@/config/arcade-games';
 import { smallArt } from '@/components/app/arcade/arcade-view';
@@ -183,10 +183,9 @@ export default function AppsPage() {
   const navigate = useNavigate();
   const phone = usePhonePill();
   const immersive = useImmersivePage();
-  const { theme, themeChoice } = useAppTheme();
-  // Only dark System drops the page pill, and only the flat themes drop the cards:
-  // everywhere else words sit on a moving background and need the glass behind them.
-  const pill = phone || theme !== 'system' || themeChoice === SYSTEM_LIGHT;
+  const { theme } = useAppTheme();
+  // Both Legacy tones share the inline desktop title and search controls.
+  const pill = phone || theme !== 'system';
   const boxed = theme !== 'system' && !immersive;
   const [searchOpen, setSearchOpen] = useState(Boolean(query));
   const pickCategory = (next: string, tab: HTMLElement) => {

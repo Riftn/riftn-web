@@ -396,8 +396,8 @@ export function ProfileSkeleton({ seed: given }: { seed?: ProfileSkeletonSeed | 
         </div>
       </div>
 
-      {/* The tab row in the real row's own glass, seat and size (ProfilePage). */}
-      <div data-feed-nav-outer className="-mx-2 sm:-mx-3 -mb-2 sm:-mb-3 px-2 sm:px-3 pt-1 pb-1">
+      {/* Match the profile tabs before the page finishes loading. */}
+      <div data-feed-nav-outer data-profile-tabs className="-mx-2 sm:-mx-3 -mb-2 sm:-mb-3 px-2 sm:px-3 pt-1 pb-1">
         <div data-page-bento data-feed-nav className="relative p-1 bg-zinc-900 rounded-xl">
           <div data-nav-glass-backdrop aria-hidden />
           <div className="relative z-20 flex overflow-hidden">
