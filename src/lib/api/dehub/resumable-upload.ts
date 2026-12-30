@@ -397,6 +397,8 @@ export async function resumableUpload<T>(
         continue;
       }
       if (!(err instanceof TransientError)) {
+        // The server retains the bytes for a later retry after throttling.
+        if (err instanceof UploadHttpError && err.status === 429) throw err;
         if (!(err instanceof ResumableUnsupportedError)) cancel();
         throw err;
       }

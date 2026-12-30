@@ -276,6 +276,14 @@ describe('resumableUpload', () => {
     );
   });
 
+  it('preserves the uploaded bytes on a temporary 429 at completion', async () => {
+    const remove = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 204 }));
+    server.finishStatus = 429;
+    await expect(resumableUpload('/api/draft_video/resumable', file(1000))).rejects.toMatchObject({ status: 429 });
+    expect(server.held).toBe(1000);
+    expect(remove).not.toHaveBeenCalled();
+  });
+
   it('passes the tier limit refusal through untouched', async () => {
     server.createStatus = 413;
     const error = (await resumableUpload('/api/draft_video/resumable', file(1000)).catch((e) => e)) as UploadHttpError;
