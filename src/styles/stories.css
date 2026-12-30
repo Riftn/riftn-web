@@ -213,8 +213,9 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-tile] {
   background: rgb(127 127 135 / 0.25) content-box;
 }
 /* Already viewed: the ring goes and the picture grows into its place, so every
-   tile keeps the same outer size. The word tag stays. */
-[data-story-tile][data-seen='true']:not([data-kind='me']) [data-st-avatar] { padding: 0; border-width: 0; }
+   tile keeps the same outer size. The word tag stays. Your own picture with the
+   plus has no story behind it, so no ring either. */
+[data-story-tile]:is([data-own-face], [data-seen='true']:not([data-kind='me'])) [data-st-avatar] { padding: 0; border-width: 0; }
 /* Your own story keeps a faint ring, so you see it is still up. */
 [data-story-tile][data-kind='me'][data-seen='true'] [data-st-avatar] { border-color: var(--st-ring-seen); }
 /* Close Friends: a green ring until it's watched. */
