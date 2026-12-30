@@ -1,6 +1,12 @@
 import i18n from 'i18next';
 import { timesText } from '@/lib/earnings-insights';
 
+/** 500000 reads 500,000, and a small coin amount keeps its decimals. Text that is not a plain number stays as it came. */
+function groupedAmount(amount: number | string): string {
+  const value = Number(amount);
+  return Number.isFinite(value) ? value.toLocaleString(undefined, { maximumFractionDigits: 8 }) : String(amount);
+}
+
 // Older language packs include a party popper. Remove it from the template
 // before inserting a title or tier, which may contain the same character.
 export function notificationCelebration(
@@ -64,7 +70,7 @@ export function fractionSaleContent(
     ? /(\b)(\d+(?:[.,]\d+)*)\s+\$?DHB\b/g
     : /(\b(?:paid|pay|for|offer of|offered|at)\s+)(\d+(?:[.,]\d+)*)\s+\$?DHB\b/gi;
   const text = item.content.replace(pattern, (_, prefix, amount) =>
-    prefix + t('notifications.tokenAmount', { amount }),
+    prefix + t('notifications.tokenAmount', { amount: groupedAmount(amount) }),
   );
   return text === item.content ? null : text;
 }
@@ -187,7 +193,7 @@ export function localizedNotificationContent(
   if (item.type === 'tip') {
     const currency = item.currency && item.currency.toUpperCase() !== 'DHB' ? item.currency : null;
     const amount = item.amount
-      ? ` ${currency ? `${item.amount} ${currency}` : t('notifications.tokenAmount', { amount: item.amount })}`
+      ? ` ${currency ? `${groupedAmount(item.amount)} ${currency}` : t('notifications.tokenAmount', { amount: groupedAmount(item.amount) })}`
       : '';
     return t('notifications.tippedYou', { name: actor }) + amount;
   }
