@@ -55,27 +55,33 @@ export default function LinkTvPage() {
       </div>
     );
   }
-  return <PairTv />;
+  const linked = normalisePairingCode(params.get('code') ?? '');
+  return <PairTv key={linked} linked={linked} />;
 }
 
-function PairTv() {
+function PairTv({ linked }: { linked: string }) {
   const { t } = useTranslation();
   const { isAuthenticated, openLoginModal } = useAuth();
-  const [params] = useSearchParams();
-  const [code, setCode] = useState(() => normalisePairingCode(params.get('code') ?? ''));
+  const [code, setCode] = useState(linked);
   const [phase, setPhase] = useState<Phase>('entry');
   const [target, setTarget] = useState<TvPairingTarget | null>(null);
   const [checking, setChecking] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [problem, setProblem] = useState<'not-found' | 'network' | 'failed' | null>(null);
+  const [decision, setDecision] = useState<boolean | null>(null);
+  const busy = decision !== null;
+  const [problem, setProblem] = useState<'not-found' | 'network' | 'unknown' | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const [retryKey, setRetryKey] = useState(0);
+  const answering = useRef(false);
 
   const complete = isCompletePairingCode(code);
 
   // Look the code up the moment it is complete: it saves a press, and it puts
   // the device's name on screen before anyone has decided anything.
   useEffect(() => {
-    if (!isAuthenticated || phase !== 'entry' || !complete) return;
+    if (!isAuthenticated || phase !== 'entry' || !complete) {
+      setChecking(false);
+      return;
+    }
     let cancelled = false;
     setChecking(true);
     setProblem(null);
@@ -94,19 +100,30 @@ function PairTv() {
     return () => {
       cancelled = true;
     };
-  }, [code, complete, isAuthenticated, phase]);
+  }, [code, complete, isAuthenticated, phase, retryKey]);
 
   const decide = useCallback(
     async (approve: boolean) => {
-      setBusy(true);
+      if (answering.current) return;
+      answering.current = true;
+      setDecision(approve);
       setProblem(null);
       try {
         await resolveTvPairing(code, approve);
         setPhase(approve ? 'approved' : 'refused');
-      } catch {
-        setProblem('failed');
+      } catch (error) {
+        const status = (error as { httpStatus?: number } | null)?.httpStatus;
+        if (status && [400, 404, 410, 422].includes(status)) {
+          setTarget(null);
+          setCode('');
+          setPhase('entry');
+          setProblem('not-found');
+        } else {
+          setProblem('unknown');
+        }
       } finally {
-        setBusy(false);
+        answering.current = false;
+        setDecision(null);
       }
     },
     [code],
@@ -121,7 +138,7 @@ function PairTv() {
   };
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen [&_[data-swipe-back]]:!min-w-11 [&_[data-swipe-back]]:!min-h-11 [&_[data-kit-button]]:!min-h-11 [&_[data-kit-button]]:!min-w-11 [&_[data-im-button]]:!min-h-11 [&_[data-im-button]]:!min-w-11">
       <SEOHead
         title={t('linkTv.seoTitle', { defaultValue: 'Sign in to Riftn on your TV | Riftn' })}
         description={t('linkTv.seoDescription', {
@@ -174,26 +191,26 @@ function PairTv() {
         ) : phase === 'confirm' && target ? (
           <PageSection>
             <p className="text-[13px] text-zinc-400">{t('linkTv.confirmEyebrow', { defaultValue: 'Code {{code}} belongs to', code })}</p>
-            <p className="mt-1 text-xl font-semibold text-white">{target.deviceName}</p>
+            <p dir="auto" className="mt-1 min-w-0 max-w-full text-xl font-semibold text-white [overflow-wrap:anywhere]">{target.deviceName}</p>
             <StatusNote icon={ShieldAlert} className="mt-4">
               {t('linkTv.warning', {
                 defaultValue:
                   'Only approve a code that is on a TV in front of you. If someone sent you this code, refuse it: approving gives them your account on their screen.',
               })}
             </StatusNote>
-            {problem === 'failed' && (
-              <p className="mt-3 text-[13px] text-red-400">
-                {t('linkTv.failed', { defaultValue: 'That did not go through. The code may have expired; get a new one on the TV.' })}
-              </p>
-            )}
             <div className="mt-5 flex flex-col gap-2 sm:flex-row">
               <KitButton onClick={() => void decide(true)} disabled={busy} className="sm:flex-1">
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : t('linkTv.approve', { defaultValue: 'Sign in this TV' })}
+                {decision === true && <Loader2 aria-hidden className="h-4 w-4 animate-spin" />}
+                {t('linkTv.approve', { defaultValue: 'Sign in this TV' })}
               </KitButton>
               <KitButton variant="quiet" onClick={() => void decide(false)} disabled={busy} className="sm:flex-1">
+                {decision === false && <Loader2 aria-hidden className="h-4 w-4 animate-spin" />}
                 {t('linkTv.refuse', { defaultValue: "That's not my TV" })}
               </KitButton>
             </div>
+            {problem === 'unknown' && (
+              <p role="alert" className="mt-3 text-sm">{t('linkTv.checkTv')}</p>
+            )}
           </PageSection>
         ) : (
           <PageSection>
@@ -233,9 +250,12 @@ function PairTv() {
                   {t('linkTv.notFound', { defaultValue: 'That code is wrong or has expired. Check the TV for a fresh one.' })}
                 </span>
               ) : problem === 'network' ? (
-                <span className="text-red-400">
-                  {t('linkTv.network', { defaultValue: 'Could not reach Riftn. Check your connection and try again.' })}
-                </span>
+                <div role="alert" className="flex flex-col items-start gap-2">
+                  <span>{t('linkTv.network', { defaultValue: 'Could not reach Riftn. Check your connection and try again.' })}</span>
+                  <KitButton variant="quiet" onClick={() => setRetryKey((n) => n + 1)}>
+                    {t('common.retry', { defaultValue: 'Retry' })}
+                  </KitButton>
+                </div>
               ) : null}
             </div>
           </PageSection>
