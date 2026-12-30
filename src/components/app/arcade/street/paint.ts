@@ -1,5 +1,6 @@
 /** The pictures the street is made of, painted once each. */
 import { placeNameBadge } from '@/lib/name-badge-layout';
+import { ORIGINALS } from '../originals';
 
 export type Tint = readonly [number, number, number];
 type Pen = CanvasRenderingContext2D;
@@ -30,7 +31,7 @@ export function title(canvas: HTMLCanvasElement, words: string, tint: Tint, civi
 }
 
 /** What a machine says about its game. */
-export interface Plate { maker: { name: string; handle?: string }; by: string; about: string; cost?: string; ways: readonly (readonly ['single' | 'multi' | 'online', string])[] }
+export interface Plate { original?: boolean; maker: { name: string; handle?: string }; by: string; about: string; cost?: string; ways: readonly (readonly ['single' | 'multi' | 'online', string])[] }
 
 /** One person, two, or the world, round a middle and one across. */
 const WAY_MARK: Record<Plate['ways'][number][0], (x: Pen) => void> = {
@@ -53,9 +54,11 @@ const person = (x: Pen, at: number, size: number) => {
 };
 
 /** Printed on the machine: who made it, the way a post says it, over a line in the game's light. What the game is, how it is played and what it costs go under that. */
-export function sign(canvas: HTMLCanvasElement, { maker: { name, handle }, by, about, cost, ways }: Plate, tint: Tint, avatar: HTMLImageElement | null, badge: HTMLImageElement | null) {
+export function sign(canvas: HTMLCanvasElement, { original, maker: { name, handle }, by, about, cost, ways }: Plate, tint: Tint, avatar: HTMLImageElement | null, badge: HTMLImageElement | null) {
   // Metres on the machine. The arch of the portal begins where the words end.
   const scale = 176, x = pen(canvas, 6.8 * scale, 2.86 * scale), left = 0.2, right = 6.1, side = 0.94, top = 0.14, start = left + side + 0.26;
+  // The Riftn Originals logo stands at the end of the maker's lines, as tall as the picture at their start.
+  const logo = side / ORIGINALS.height, room = right - start - (original ? ORIGINALS.width * logo + 0.24 : 0);
   const px = (metres: number) => metres * scale;
   const pale = tint.map((one) => Math.round(one + (255 - one) * 0.35)) as unknown as Tint;
   const set = (weight: number, size: number) => { x.font = `${weight} ${px(size)}px ${FACE}`; };
@@ -94,13 +97,21 @@ export function sign(canvas: HTMLCanvasElement, { maker: { name, handle }, by, a
   x.restore();
 
   x.fillStyle = 'rgba(255,255,255,.76)';
-  write(by, start, handle ? 0.36 : 0.5, 500, 0.28, right - start);
-  if (handle) write(`@${handle}`, start, 1.2, 500, 0.33, right - start);
+  write(by, start, handle ? 0.36 : 0.5, 500, 0.28, room);
+  if (handle) write(`@${handle}`, start, 1.2, 500, 0.33, room);
   x.fillStyle = '#fff';
-  const line = handle ? 0.84 : 0.98, letters = write(name, start, line, 600, 0.5, right - start - (badge ? 0.64 : 0));
+  const line = handle ? 0.84 : 0.98, letters = write(name, start, line, 600, 0.5, room - (badge ? 0.64 : 0));
   if (badge) {
     const spot = placeNameBadge({ canvas: 128, bounds: [10, 13, 118, 120] }, px(letters.size * 0.72), px(start + letters.width + letters.size * 0.26), px(line));
     x.drawImage(badge, spot.x, spot.y, spot.size, spot.size);
+  }
+
+  if (original) {
+    x.save();
+    x.translate(px(right - ORIGINALS.width * logo), px(top));
+    x.scale(px(logo), px(logo));
+    x.fill(new Path2D(ORIGINALS.path), 'evenodd');
+    x.restore();
   }
 
   const fade = x.createLinearGradient(px(left), 0, px(right), 0);
