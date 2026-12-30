@@ -21,12 +21,12 @@
     --pb-them: rgb(255 255 255 / 0.1);
     --pb-them-ink: #fff;
   }
-  html[data-theme='system'] [data-msg-phone-b] {
+  html:is([data-theme='system'], [data-theme='minimal']) [data-msg-phone-b] {
     --pb-accent: #fff;
     --pb-me: #46464d;
     --pb-them: #1f1f23;
   }
-  html:is([data-system-tone='light'], [data-theme='light'], [data-theme='minimal']) [data-msg-phone-b] {
+  html:is([data-system-tone='light'], [data-theme='light']) [data-msg-phone-b] {
     --pb-accent: #0b0b0c;
     --pb-accent-ink: #fff;
     --pb-tile: #efeff1;
@@ -38,10 +38,6 @@
     --pb-me-ink: #fff;
     --pb-them: #efeff1;
     --pb-them-ink: #0b0b0c;
-  }
-  /* Minimal is a black page: the + drawer's icons and names stay white. */
-  html[data-theme='minimal']:not([data-system-tone='light']) [data-msg-phone-b] {
-    --pb-tile-ink: #fff;
   }
   html[data-theme='hazy'] [data-msg-phone-b] {
     --pb-accent: #b9abff;

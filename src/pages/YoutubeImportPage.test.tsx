@@ -24,7 +24,7 @@ vi.mock('@/components/app/converter/ImportDetailsDialog', () => ({ ImportDetails
 vi.mock('@/components/app/converter/PodcastImportSection', () => ({ PodcastImportSection: () => null }));
 vi.mock('@/components/app/mint/MintChainSheet', () => ({ MintChainSheet: () => null }));
 vi.mock('@/components/app/converter/useConverterMint', () => ({
-  markForMint: vi.fn(), wantsMint: () => false, useConverterMint: () => ({ ask: null, isMinting: false }),
+  canMint: () => true, markForMint: vi.fn(), wantsMint: () => false, useConverterMint: () => ({ ask: null, isMinting: false }),
 }));
 vi.mock('@/components/SEOHead', () => ({ SEOHead: () => null }));
 vi.mock('@/components/ui/button', () => ({ Button: () => null }));

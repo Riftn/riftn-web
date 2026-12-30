@@ -104,7 +104,7 @@ arcade-correspondence-chess | Chess by post | Take up to a week for every move |
 arcade-faultline | Faultline | Join four crystals and set off a chain | arcade/faultline | tools/share-cards/art/arcade-faultline.jpg#
 arcade-gods-eye | God's Eye | Explore a live 3D map of the world | arcade/gods-eye | public/arcade/gods-eye.jpg@50,50
 arcade-gratitude | Gratitude Pen Pals | Take turns. No repeats. Don't miss yours. | arcade/gratitude | tools/share-cards/art/arcade-gratitude.jpg#
-arcade-barca | Barca | The whole of Barcelona, yours to ride | arcade/barca | public/arcade/barca.webp@66,45
+# arcade-barca.jpg is the game's own cover at 1200x630, no logo or address on it: made by hand, not drawn from here.
 arcade-home-for-christmas | Home for Christmas | Get three baby squirrels home through the snow | arcade/home-for-christmas | public/arcade/home-for-christmas.webp@72,50
 arcade-jungle-trail | Jungle Trail | Walk through a rainforest. No score, no timer. | arcade/jungle-trail | public/arcade/jungle-trail.webp@60,50
 arcade-love-lock-bridge | Love Lock Bridge | Write a message and leave your lock | arcade/love-lock-bridge | public/arcade/love-lock-bridge.webp#420,60,604,520

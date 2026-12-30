@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import type { YoutubeImportStatusResponse } from '@/lib/api/dehub/youtube-import';
-import { markForMint, useConverterMint, wantsMint } from './useConverterMint';
+import { canMint, markForMint, useConverterMint, wantsMint } from './useConverterMint';
 
 const api = vi.hoisted(() => ({
   fee: vi.fn(), quota: vi.fn(), storage: vi.fn(), post: vi.fn(), mint: vi.fn(), sponsored: true,
@@ -49,4 +49,19 @@ it.each([
   expect(api.mint).not.toHaveBeenCalled();
   act(() => result.current.close());
   expect(result.current.ask).toBeNull();
+});
+
+it('offers Mint only while there is something to mint', async () => {
+  const minted = { ...done(71), postStatus: 'minted' };
+  expect([canMint(done(70)), canMint(minted), canMint({ ...done(72), postStatus: 'checking' })]).toEqual([true, false, false]);
+  // Its Mint switch is on: that mint is on its way.
+  markForMint([73]);
+  expect(canMint(done(73))).toBe(false);
+  const { result } = renderHook(({ jobs }) => useConverterMint(jobs), { initialProps: { jobs: [done(73)] } });
+  await waitFor(() => expect(api.mint).toHaveBeenCalledTimes(1));
+  expect(canMint(done(73))).toBe(false);
+  // One that failed can be tried again.
+  api.mint.mockResolvedValue(false);
+  await act(async () => { await result.current.mint('9070', 8453); });
+  expect(canMint(done(70))).toBe(true);
 });

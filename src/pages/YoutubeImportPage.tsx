@@ -45,7 +45,7 @@ import { Input } from '@/components/ui/input';
 import { useAuth } from '@/contexts/AuthContext';
 import { MintChainSheet } from '@/components/app/mint/MintChainSheet';
 import { getDefaultChainId } from '@/lib/chains/default-chain';
-import { markForMint, useConverterMint, wantsMint } from '@/components/app/converter/useConverterMint';
+import { canMint, markForMint, useConverterMint, wantsMint } from '@/components/app/converter/useConverterMint';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { useAuthPrompt } from '@/components/app/AuthPrompt';
 import {
@@ -717,7 +717,7 @@ const ImportQueue = memo(function ImportQueue({
                         {t('converter.viewPost')}
                       </Link>
                     )}
-                    {job.state === 'completed' && tokenId && (
+                    {canMint(job) && (
                       <Link to={`/app/post/${tokenId}/info?tab=ownership&mint=1`} className="text-xs text-white underline">
                         {t('postInfo.mintPost')}
                       </Link>

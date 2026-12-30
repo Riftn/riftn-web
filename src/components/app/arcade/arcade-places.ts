@@ -86,7 +86,7 @@ const CLEAN_ART: Record<string, string> = { faultline: '/arcade/faultline.webp',
 /** What stays in view when the picture is cropped. */
 const FOCUS: Record<string, readonly [number, number]> = {
   'tide-crown': [0.3, 0.5], 'street-slayer': [0.6, 0.6], 'claude-of-duty': [0.5, 0.5], 'kings-gambit': [0.5, 0.4], 'gods-eye': [0.6, 0.5],
-  'home-for-christmas': [0.4, 0.55], smashed: [0.55, 0.5], 'last-chad-standing': [0.52, 0.4], barca: [0.66, 0.45], hq: [0.5, 0.45],
+  'home-for-christmas': [0.4, 0.55], smashed: [0.55, 0.5], 'last-chad-standing': [0.52, 0.4], hq: [0.5, 0.45],
 };
 
 /** The games whose maker can ask tokens for a start. */

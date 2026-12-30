@@ -10,7 +10,7 @@ html[data-msg-pills] [data-chat-tabs] {
   --cp-soft-hover: rgb(255 255 255 / 0.14);
   gap: 8px;
 }
-html[data-msg-pills]:is([data-system-tone='light'], [data-theme='light'], [data-theme='minimal']) [data-chat-tabs] {
+html[data-msg-pills]:is([data-system-tone='light'], [data-theme='light']) [data-chat-tabs] {
   --cp-ink: #0b0b0c;
   --cp-inverse: #fff;
   --cp-soft: rgb(11 11 13 / 0.06);
