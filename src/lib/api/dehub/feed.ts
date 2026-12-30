@@ -240,14 +240,21 @@ export async function recordListen(tokenId: string): Promise<void> {
 export interface SavePostResponse {
   status: string;
   message: string;
+  saved?: boolean;
+  error?: string;
 }
 
-export async function toggleSavePost(tokenId: string | number): Promise<SavePostResponse> {
-  return apiCall<SavePostResponse>("/api/savePost", {
+export async function toggleSavePost(tokenId: string | number, saved?: boolean): Promise<SavePostResponse> {
+  const response = await apiCall<SavePostResponse>("/api/savePost", {
     method: "POST",
-    body: { tokenId: Number(tokenId) },
+    body: { tokenId: Number(tokenId), saved },
     requiresAuth: true,
   });
+  if (response?.status !== 'success' || response.error ||
+      (saved !== undefined && response.saved !== undefined && response.saved !== saved)) {
+    throw new Error('Bookmark change was not confirmed');
+  }
+  return response;
 }
 
 export async function getSavedPosts(page: number = 1, limit: number = 20, postOrder?: 'oldest' | 'newest'): Promise<{ result: DeHubNFT[]; pagination?: { page: number; limit: number; totalCount: number; totalPages: number; hasMore: boolean } }> {
