@@ -49,6 +49,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { SuperPowerIcon } from '@/components/app/SuperPowerIcon';
+import { UserMentionDropdown } from '@/components/app/mentions';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
 import { getCategories, getNFTInfo, searchNFTs, getUserComments } from '@/lib/api/dehub';
@@ -88,6 +89,8 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
   const [pickedStage, setPickedStage] = useState<string | null>(null);
   const [category, setCategory] = useState('');
   const [targetAccount, setTargetAccount] = useSurfaceDraft("components/app/modals/SpendPowerDrawer.tsx:targetAccount", '');
+  const [findingAccount, setFindingAccount] = useState(false);
+  const [accountIndex, setAccountIndex] = useState(0);
   const [targetTiers, setTargetTiers] = useState<string[]>([]);
 
   const open = !!power;
@@ -104,6 +107,7 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
     setPickedStage(null);
     setCategory('');
     setTargetAccount.initialize('');
+    setFindingAccount(false);
     setTargetTiers([]);
   }, [open, setQuery, setTargetAccount]);
 
@@ -523,9 +527,32 @@ export function SpendPowerDrawer({ power, onOpenChange }: SpendPowerDrawerProps)
               </label>
               <Input
                 value={targetAccount}
-                onChange={e => setTargetAccount(e.target.value)}
+                onChange={e => {
+                  const typed = e.target.value;
+                  setTargetAccount(typed);
+                  // A name opens the people list, like an @ anywhere else. A wallet address is typed or pasted as it is.
+                  if (typed.trim() && !/^0(x|$)/i.test(typed.trim())) {
+                    setAccountIndex(0);
+                    setFindingAccount(true);
+                  }
+                }}
+                autoCapitalize="none"
+                autoCorrect="off"
                 placeholder={t('superpowers.aimPlaceholder')}
                 className="bg-white/5 border-white/10"
+              />
+              <UserMentionDropdown
+                query={targetAccount.trim().replace(/^@/, '')}
+                isOpen={findingAccount}
+                position={{ top: 0, left: 0 }}
+                selectedIndex={accountIndex}
+                onSelectedIndexChange={setAccountIndex}
+                onSelect={person => {
+                  setTargetAccount(person.username);
+                  setFindingAccount(false);
+                }}
+                onClose={() => setFindingAccount(false)}
+                includeLinks={false}
               />
             </div>
           )}

@@ -11,11 +11,6 @@
       "pad": { "sticks": ["move"], "buttons": [[0, "Select", "pick"], [1, "Back"], [2, "Next unit", "next"], [3, "End turn", "end"]] }
     },
     {
-      "slug": "kings-gambit", "title": "Crownfall", "line": "3D chess beneath an eclipse.",
-      "art": "/arcade/crownfall.w640.webp", "url": "/chess-game/crown.html", "source": "chess-game", "chrome": 94, "ram": 1,
-      "pad": { "sticks": ["move"], "buttons": [[0, "Select", "pick"], [1, "Back", "back"]] }
-    },
-    {
       "slug": "faultline", "title": "Faultline", "line": "Drop crystal pairs and set off chain reactions.",
       "art": "/arcade/faultline.w640.webp", "url": "/faultline-game/index.html", "source": "faultline-game", "chrome": 80, "ram": 1,
       "pad": { "sticks": ["move"], "buttons": [[0, "Drop", "drop"], [1, "Rotate", "rotate"]] }

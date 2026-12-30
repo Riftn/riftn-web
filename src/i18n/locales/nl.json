@@ -28406,5 +28406,13 @@
     "later": "Plannen voor later",
     "laterHint": "Volgers kunnen een herinnering instellen. Je start zelf als het zover is.",
     "nowHint": "Je camera gaat aan zodra je op Go Live tikt."
+  },
+  "liveCaptions": {
+    "title": "{{minutes}} minuten ondertiteling",
+    "note": "De tijd loopt alleen als de ondertiteling aan staat. Wat overblijft werkt bij elke live.",
+    "left": "Nog {{count}} min",
+    "busy": "Ondertiteling is nu bezet. Probeer het later opnieuw.",
+    "over": "Je ondertiteltijd is op.",
+    "payFailed": "Betalen lukte niet. Probeer het opnieuw."
   }
 }

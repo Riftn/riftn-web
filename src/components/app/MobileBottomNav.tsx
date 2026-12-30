@@ -86,7 +86,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { isOwnProfilePath } from '@/lib/own-profile-path';
 import { openStageModal } from '@/contexts/StageContext';
 import { useDmUnreadCount as useTotalUnreadCount } from '@/lib/dm-unread-store';
-import { usePublicChatUnreadCount } from '@/hooks/use-public-chat-unread';
+import { usePublicChatMenuCount } from '@/hooks/use-public-chat-unread';
 import { useUnreadNotificationCount } from '@/hooks/use-notifications';
 import { useCustomUnreadCount } from '@/hooks/use-custom-notifications';
 import { useTranslation } from 'react-i18next';
@@ -348,7 +348,7 @@ export function MobileBottomNav() {
   );
 
   const dmUnread = useTotalUnreadCount();
-  const publicChatUnread = usePublicChatUnreadCount();
+  const publicChatUnread = usePublicChatMenuCount();
   // Public Chat unread shows on the envelope only while Public Chat has no icon
   // of its own in the visible part of the pill; once it does, it carries its own count.
   const publicChatOnBar = useMemo(() => {
