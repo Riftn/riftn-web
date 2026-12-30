@@ -1,0 +1,13 @@
+/* A song's own words, on the open post. */
+[data-own-lyrics] { margin-top: 12px; }
+[data-own-lyrics] [data-kit-button] > svg, [data-own-lyrics] [data-im-button] > svg { flex: none; }
+.own-lyrics-now { display: none; }
+@media (min-width: 1024px) {
+  .own-lyrics-now { display: grid; width: 100%; gap: 4px; padding: 4px 12px 16px; text-align: center; font-size: 17px; line-height: 1.4; color: inherit; }
+  .own-lyrics-now > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.6; transition: opacity 200ms ease-out; }
+  .own-lyrics-now > [data-now] { font-weight: 700; opacity: 1; }
+}
+.own-lyrics-all { min-height: 0; flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 0 16px calc(24px + env(safe-area-inset-bottom)); font-size: 18px; font-weight: 600; line-height: 1.45; }
+.own-lyrics-all > :is(p, button) { display: block; width: 100%; padding: 6px 0; text-align: start; overflow-wrap: anywhere; }
+.own-lyrics-all[data-timed] > :is(p, button) { opacity: 0.62; transition: opacity 200ms ease-out; }
+.own-lyrics-all > [data-now] { opacity: 1 !important; }
