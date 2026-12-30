@@ -114,6 +114,20 @@ try {
       });
       await page.addInitScript(() => localStorage.setItem('riftn.arcade.listings',
         JSON.stringify({ hidden: [], editable: [] })));
+      // Local examples exercise population, missing pictures, long names and
+      // empty boards. The first run already covered a connection error.
+      const people = ['Sky', 'Nova with a very long display name', 'Finch'].map((displayName, i) => ({
+        displayName, address: '0x' + String(i + 1).repeat(40), username: 'example' + i,
+      }));
+      const reply = (route, json) => route.fulfill({ json, headers: {
+        'access-control-allow-origin': base, 'access-control-allow-credentials': 'true',
+        'access-control-allow-headers': route.request().headers()['access-control-request-headers'] || '*',
+        'access-control-allow-methods': 'GET, POST, OPTIONS',
+      } });
+      await page.route(/\/rest\/v1\/arcade_scores(?:\?|$)/, route => reply(route,
+        people.map(({ address }, i) => ({ wallet: address, score: 950 - 50 * i, runs: 1, detail: { progress: 950 - 50 * i } }))));
+      await page.route(/\/rest\/v1\/rpc\/chess_ladder(?:\?|$)/, route => reply(route, []));
+      await page.route(/\/api\/account_info\/batch(?:\?|$)/, route => reply(route, { result: people }));
     }
     await page.addInitScript(sampler);
     const cdp = await context.newCDPSession(page);
@@ -168,6 +182,21 @@ try {
           }
           await page.locator('a[href="/arcade"]').first().waitFor({ state: 'visible', timeout: 5000 });
           await capture('destinations');
+          const sample = async (id, delay) => {
+            await page.locator('#case-' + id).dispatchEvent('click', {}, { timeout: 3000 });
+            await page.waitForTimeout(delay);
+            if (id !== 'reset') await capture(id);
+          };
+          await sample('share', 650);
+          await sample('reset', 400);
+          await sample('incoming', 650);
+          const preview = page.locator('[data-share-in-preview] .truncate').first();
+          if (await preview.count() && !await preview.evaluate(e => e.scrollWidth > e.clientWidth &&
+              getComputedStyle(e).textOverflow === 'ellipsis')) failures.push(run.name + ': missing URL ellipsis');
+          await sample('reset', 400);
+          await sample('saved', 900);
+          await sample('unread', 1700);
+          await sample('reset', 200);
         }
         if (run.boards || run.street) {
           if (run.street) {
@@ -177,6 +206,16 @@ try {
           }
           const button = page.getByRole('button', { name: /leaderboards?/i }).last();
           await button.scrollIntoViewIfNeeded({ timeout: 8000 });
+          await page.waitForTimeout(500);
+          if (run.boards) {
+            const style = await button.evaluate(el => {
+              const s = getComputedStyle(el);
+              return [s.backgroundColor, s.backgroundImage, el.getBoundingClientRect().height];
+            });
+            console.log(run.name, 'button', JSON.stringify(style));
+            if ((style[0] === 'rgba(0, 0, 0, 0)' && style[1] === 'none') || style[2] < 44)
+              failures.push(run.name + ': missing button surface or short target');
+          }
           await capture('shortcut');
           await button.click({ timeout: 4000 });
           await page.waitForTimeout(500);
@@ -189,6 +228,13 @@ try {
           await game.click({ timeout: 3000 });
           await page.waitForTimeout(600);
           await capture('standings');
+          if (run.boards) {
+            const back = dialog.getByRole('button', { name: /back/i }).first();
+            await back.click({ timeout: 3000 });
+            await dialog.getByRole('button', { name: /crownfall/i }).first().click({ timeout: 3000 });
+            await page.waitForTimeout(550);
+            await capture('empty');
+          }
           if (run.street) {
             await page.keyboard.press('Escape');
             await page.waitForTimeout(2600);

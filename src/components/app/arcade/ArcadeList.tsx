@@ -171,7 +171,7 @@ export default function ArcadeList({ places, pending, failed, wallet }: { places
       {!wide && <ArcadeFilterSheet finder={finder} open={filtering} onOpen={setFiltering} />}
       <BuilderShelf />
 
-      <Button type="button" className="min-h-11 w-full" variant="secondary" onClick={() => setBoard('')}>{t('leaderboard.title')}</Button>
+      <Button type="button" data-keep-bento className="min-h-11 w-full" variant="secondary" onClick={() => setBoard('')}>{t('leaderboard.title')}</Button>
       {board !== null && <ArcadeScores places={places} selected={board} select={setBoard} wallet={wallet} />}
     </div>
   );
