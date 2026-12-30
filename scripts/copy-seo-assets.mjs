@@ -1,11 +1,13 @@
 // Vite's public/ copy may run before buildStart generators finish. Publish the
 // sitemap and table generated during this build, regardless of hook timing.
 import { copyFileSync, cpSync, rmSync, writeFileSync } from 'node:fs';
+import { commissionArtwork } from './commission-artwork.mjs';
 import { inviteArtwork } from './invite-artwork.mjs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+writeFileSync(resolve(root, 'dist/og/arcade-sec.jpg'), await commissionArtwork());
 for (const [path, bytes] of await inviteArtwork()) {
   writeFileSync(resolve(root, 'dist', '.' + path), bytes);
 }

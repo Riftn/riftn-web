@@ -418,6 +418,7 @@ const ArcadeChestardPage = React.lazy(() => import("./pages/ArcadeChestardPage")
 // The Arcade street alone, for the phone app's own Arcade screen.
 const ArcadeStreetPage = lazyWithRetry(() => import("./pages/ArcadeStreetPage"));
 export const preloadArcadeStreet = () => ArcadeStreetPage.preload();
+const ArcadeCommissionPage = React.lazy(() => import("./pages/ArcadeCommissionPage"));
 const ArcadeSplurgePage = React.lazy(() => import("./pages/ArcadeSplurgePage"));
 // Mini app player: standalone like the arcade player, because the app owns the
 // viewport and dehub draws only its own header above it.
@@ -1106,6 +1107,7 @@ function OpenApp() {
           <Route path="/arcade/gratitude" element={<Suspense fallback={<PageLoader />}><ArcadeGratitudePage /></Suspense>} />
           <Route path="/arcade/spend" element={<HeldPage><ArcadeSpendPage /></HeldPage>} />
           <Route path="/arcade/chestard" element={<Suspense fallback={<PageLoader />}><ArcadeChestardPage /></Suspense>} />
+          <Route path="/arcade/sec" element={<HeldPage><ArcadeCommissionPage /></HeldPage>} />
           <Route path="/arcade/splurge" element={<HeldPage><ArcadeSplurgePage /></HeldPage>} />
           <Route path="/arcade/:slug" element={<Suspense fallback={<PageLoader />}><ArcadeGamePage /></Suspense>} />
 

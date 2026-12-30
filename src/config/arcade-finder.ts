@@ -13,6 +13,7 @@ export interface GameFacts { genre: Genre; ways: readonly Way[]; added: string; 
 export const HEAVY = 8;
 
 export const GAME_FACTS: Record<string, GameFacts> = {
+  sec: { genre: 'social', ways: ['online'], added: '2026-12-30', ram: 4 },
   smashed: { genre: 'action', ways: ['single', 'multi'], added: '2026-12-29', ram: 8 },
   'last-chad-standing': { genre: 'action', ways: ['single', 'multi', 'online'], added: '2026-12-29', ram: 8 },
   'barca': { genre: 'explore', ways: ['single'], added: '2026-12-29', ram: 16 },

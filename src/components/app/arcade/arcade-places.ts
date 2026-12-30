@@ -1,3 +1,4 @@
+import { commissionCopy } from '@/lib/commission-copy';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -17,6 +18,11 @@ import { scene } from '@/pages/square/season';
 
 /** Arcade entries with their own routes outside the embedded-game registry. */
 const LINK_GAMES = [
+  {
+    href: '/arcade/sec', listingSlug: 'sec', creator: 'riftn', art: '/og/arcade-sec.jpg',
+    titleKey: 'games.sec.title', title: 'Scams and E-Crimes Commission',
+    blurbKey: 'games.sec.cardBlurb', blurb: 'Check the case board or report a scam with evidence.',
+  },
   {
     href: '/arcade/okey', listingSlug: 'okey', creator: { username: 'galatasaray' }, art: '/arcade/okey.webp',
     titleKey: 'games.okey.title', title: 'Okey 101',
@@ -153,7 +159,7 @@ const lastListings = (): ArcadeListingState | undefined => {
 
 /** Everything there is to play, in street order, with its maker as the feed shows them. */
 export function useArcadePlaces(wallet: string | null) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const kids = useKidsModeLock();
   const listings = useQuery({
     queryKey: [...LISTINGS, wallet],
@@ -229,12 +235,13 @@ export function useArcadePlaces(wallet: string | null) {
             art: game.art, focus: FOCUS[game.soon], maker, by, price: soon, cost: soon, ways: waysOf(game.soon),
           });
         } else if ('listingSlug' in game) {
+          const sec = game.listingSlug === 'sec' ? commissionCopy(i18n?.language) : null;
           const external = game.href.startsWith('https://');
-          if (external && kids) continue;
+          if (kids && (external || game.listingSlug === 'sec')) continue;
           const editable = Boolean(listings.data?.editable.includes(game.listingSlug)), hidden = Boolean(listings.data?.hidden.includes(game.listingSlug));
           if (listings.data && (!hidden || editable)) made.push({
-            id: game.listingSlug, title: t(game.titleKey, { defaultValue: game.title }), line: t(game.blurbKey, { defaultValue: game.blurb }),
-            action: t('arcade.play', 'Play'), href: game.href, external, art: game.art, maker, by, ...priced(game.listingSlug), ways: waysOf(game.listingSlug), listing: { slug: game.listingSlug, hidden, editable },
+            id: game.listingSlug, title: sec ? 'SEC · ' + sec.title : t(game.titleKey, { defaultValue: game.title }), line: sec?.blurb ?? t(game.blurbKey, { defaultValue: game.blurb }),
+            action: sec?.open ?? t('arcade.play', 'Play'), href: game.href, external, art: game.art, maker, by, ...priced(game.listingSlug), ways: waysOf(game.listingSlug), listing: { slug: game.listingSlug, hidden, editable },
           });
         } else if ('tagline' in game) {
           made.push({
@@ -248,7 +255,7 @@ export function useArcadePlaces(wallet: string | null) {
       const { ram } = factsOf(place.id);
       return { ...place, about: t(`arcade.about.${place.id}`, { defaultValue: place.line }), memory: ram ? { words: t('arcade.memory', { defaultValue: '{{amount}} GB RAM', amount: ram }), heavy: ram > HEAVY } : undefined };
     });
-  }, [t, kids, listings.data, people]);
+  }, [t, i18n?.language, kids, listings.data, people]);
 
   return { places, pending: listings.isPending, failed: listings.isError && !listings.data };
 }

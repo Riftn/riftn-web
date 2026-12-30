@@ -243,7 +243,7 @@ const OG_CARD_ROUTES = new Set([
   'arcade', 'arcade/kings-gambit', 'arcade/claude-of-duty', 'arcade/jungle-trail',
   'arcade/street-slayer',
   'arcade/trenchstar', 'arcade/love-lock-bridge',
-  'arcade/correspondence-chess', 'arcade/okey', 'arcade/sillycoin', 'arcade/streamwich', 'arcade/playcoins', 'arcade/gratitude', 'arcade/chestard', 'arcade/splurge', 'arcade/spend',
+  'arcade/correspondence-chess', 'arcade/okey', 'arcade/sillycoin', 'arcade/streamwich', 'arcade/playcoins', 'arcade/gratitude', 'arcade/chestard', 'arcade/sec', 'arcade/splurge', 'arcade/spend',
   'music/binary-metal',
   'apps', 'apps/dev',
   // App surfaces that had no card of their own and unfurled as the homepage.
@@ -1582,6 +1582,7 @@ const MARKETING_PAGES = {
 <li><a href="${APP_URL}/arcade/sillycoin">SillyCoin: Tap To Mine, Send To Friends</a></li>
 <li><a href="${APP_URL}/arcade/playcoins">PlayCoins: Make Your Own Play Coin</a></li>
 <li><a href="${APP_URL}/arcade/streamwich">StreamWich: Stream To Earn Arcade Coins</a></li>
+<li><a href="${APP_URL}/arcade/sec">Scams and E-Crimes Commission</a></li>
 <li><a href="${APP_URL}/arcade/splurge">Splurge</a></li>
 <li><a href="${APP_URL}/arcade/spend">SPEND!</a></li>
 </ul>`,
@@ -1779,6 +1780,14 @@ const MARKETING_PAGES = {
     bodyHtml: `<p>Six columns, nine rows and one die. Every roll drops a checker into the column the die shows. When the bottom row is full it clears, everything above falls one row and you score a line bonus. Every cleared line also raises your points per drop.</p>
 <p>If any column fills to the top, the game is over. Every die is rolled fairly by the server, so the top 10 is real games. Play in your browser or the Riftn app, with chip-tune sound effects you can switch off.</p>
 <p><a href="${APP_URL}/arcade/chestard">Play Chestard</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
+  },
+  'arcade/sec': {
+    title: 'Scams and E-Crimes Commission | Riftn Arcade',
+    description: 'Check the case board or report a scam with evidence.',
+    heading: 'Scams and E-Crimes Commission',
+    image: '/og/arcade-sec.jpg',
+    bodyHtml: `<p>Search reviewed reports by name or alias. Submit evidence privately or request a correction on a case.</p>
+<p><a href="${APP_URL}/arcade">Back to the Arcade</a></p>`,
   },
   'arcade/splurge': {
     title: 'Splurge | Riftn Arcade',
