@@ -1,6 +1,9 @@
 *{box-sizing:border-box}
+/* Browsers before Chrome 108, on many TVs, do not know dvh and would drop these sizes. */
+:root{--vh:1vh}
+@supports (height:1dvh){:root{--vh:1dvh}}
 body{margin:0;background:#040811;color:#fff3d9;font:15px/1.35 Manrope,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
-main{height:100dvh;overflow:clip;position:relative;display:grid;place-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{height:calc(100*var(--vh));overflow:clip;position:relative;display:grid;place-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 #sky,main:before{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 main:before{content:"";z-index:-1;background:linear-gradient(#03091688,transparent 32%,#040a16ed 90%)}
 .playing main:before{background:#040a16c4}
@@ -18,7 +21,7 @@ button:not(.cell):not(.main):not(:disabled):hover,a:hover{background:#1b3150}
 #exit{position:absolute;top:calc(8px + env(safe-area-inset-top));left:calc(12px + env(safe-area-inset-left));width:44px;height:44px;display:grid;place-items:center;z-index:3}
 
 /* Menu */
-#menu{align-self:end;width:min(100% - 40px,340px);text-align:center;padding-bottom:max(28px,9dvh);text-shadow:0 2px 12px #000}
+#menu{align-self:end;width:min(100% - 40px,340px);text-align:center;padding-bottom:max(28px,calc(9*var(--vh)));text-shadow:0 2px 12px #000}
 h1{font:normal clamp(44px,13.500vw,84px)/1 Georgia,serif;letter-spacing:.02em;margin:0 -40px;color:#fff2cb}
 .by{margin:10px 0 24px;color:#f0dcb8;font-size:14px}
 nav,dialog div{display:grid;gap:10px}
@@ -29,7 +32,7 @@ nav button.plain{background:none;border-color:transparent;min-height:44px;color:
 #arena{display:none}
 .playing #arena{display:grid}
 .playing #menu,[hidden]{display:none!important}
-#arena{--ratio:1.02;--board:min(100vw - 16px,(100dvh - 292px)*var(--ratio),760px);width:var(--board);gap:4px;padding-top:52px;grid-template-columns:minmax(0,1fr)}
+#arena{--ratio:1.02;--board:min(100vw - 16px,(calc(100*var(--vh)) - 292px)*var(--ratio),760px);width:var(--board);gap:4px;padding-top:52px;grid-template-columns:minmax(0,1fr)}
 #table{width:100%;aspect-ratio:var(--ratio);position:relative}
 canvas{position:absolute;inset:0;width:100%;height:100%}
 #grid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);z-index:1}
@@ -79,10 +82,10 @@ dialog p:empty{display:none}
 
 /* Wide screens: the board on the left, everything about the game beside it. */
 @media(min-width:900px) and (min-height:541px){
-#menu{padding-bottom:max(28px,7dvh)}
-#arena{--ratio:1.1;--board:min((100dvh - 150px)*var(--ratio),100vw - 400px,980px);width:auto;grid-template-columns:var(--board) 290px;grid-template-rows:auto auto auto;column-gap:24px;padding-top:0}
+#menu{padding-bottom:max(28px,calc(7*var(--vh)))}
+#arena{--ratio:1.1;--board:min((calc(100*var(--vh)) - 150px)*var(--ratio),100vw - 400px,980px);width:auto;grid-template-columns:var(--board) 290px;grid-template-rows:auto auto auto;column-gap:24px;padding-top:0}
 .player{grid-column:1}
-aside{grid-column:2;grid-row:1/4;align-self:center;height:min(520px,70dvh);grid-template-rows:auto 1fr auto;gap:16px;padding:18px;background:#0b182af2;border:1px solid #b3ddf026;border-radius:16px}
+aside{grid-column:2;grid-row:1/4;align-self:center;height:min(520px,calc(70*var(--vh)));grid-template-rows:auto 1fr auto;gap:16px;padding:18px;background:#0b182af2;border:1px solid #b3ddf026;border-radius:16px}
 ol{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:8px 12px;overflow:hidden auto;padding:0;font-size:14px}
 footer{flex-wrap:wrap}
 footer button{flex:1 0 30%}
@@ -92,7 +95,7 @@ footer button{flex:1 0 30%}
 #menu{align-self:center;display:grid;grid-template-columns:1fr 1fr;align-items:center;width:min(100% - 140px,640px);column-gap:28px;padding:0}
 h1{font-size:46px;margin:0;align-self:end}.by{align-self:start;margin:8px 0 0}
 nav{grid-column:2;grid-row:1/3;gap:6px}nav button,nav a,nav button.plain{min-height:44px;padding:6px 12px}
-#arena{--ratio:1.14;--board:min((100dvh - 12px)*var(--ratio),100vw - 370px);width:auto;padding:0;column-gap:14px;grid-template-columns:240px var(--board);grid-template-rows:auto auto 1fr;margin-right:0}
+#arena{--ratio:1.14;--board:min((calc(100*var(--vh)) - 12px)*var(--ratio),100vw - 370px);width:auto;padding:0;column-gap:14px;grid-template-columns:240px var(--board);grid-template-rows:auto auto 1fr;margin-right:0}
 #table{grid-column:2;grid-row:1/4}
 .player{grid-column:1}#rival{grid-row:1;margin-top:60px}#self{grid-row:2}
 aside{grid-column:1;grid-row:3;align-content:end;gap:6px}
