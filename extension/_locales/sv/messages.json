@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Dela inlägg, videor, länkar och citat från var som helst till Riftn och se dina aviseringar."
+  },
+  "riftIt": {
+    "message": "Till Riftn"
+  },
+  "shareToRiftn": {
+    "message": "Dela på Riftn"
+  },
+  "riftThisPage": {
+    "message": "Dela den här sidan"
+  },
+  "openRiftn": {
+    "message": "Öppna Riftn"
+  },
+  "unread": {
+    "message": "$COUNT$ olästa aviseringar",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Logga in på riftn.com för att se dina aviseringar."
+  }
+}
