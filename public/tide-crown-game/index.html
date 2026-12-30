@@ -940,10 +940,11 @@ function cupLeave(){
  if(kept.match?.b?.length===236){S=kept.match;sel=cities(S.a)[0]??0}else begin(1,2)
  events.length=0
 }
+// Riftn works out the score on an end turn, so a match won by taking the last city is closed with one.
 function rec(m,fn){
  if(!cup.on||cup.practice||cup.quiet||cup.depth||S.over)return fn()
  cup.depth++
- try{const out=fn();cup.moves.push(m);clearTimeout(cup.timer);if(m[0]==='e'||S.over)cupSend();else cup.timer=setTimeout(cupSend,600);return out}
+ try{const out=fn();cup.moves.push(m);if(S.over&&m[0]!=='e')cup.moves.push(['e']);clearTimeout(cup.timer);if(m[0]==='e'||S.over)cupSend();else cup.timer=setTimeout(cupSend,600);return out}
  finally{cup.depth--}
 }
 async function cupSend(){

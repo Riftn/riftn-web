@@ -1127,7 +1127,7 @@ html[data-theme='war'] #app-root
   color: rgb(var(--war-hud)) !important;
 }
 html[data-theme='war'] #app-root
-  :is([class*="bg-emerald-"], [class*="bg-green-"], [class*="bg-teal-"]):not([data-keep-dark]) {
+  :is([class*="bg-emerald-"], [class*="bg-green-"], [class*="bg-teal-"]):not([data-keep-dark]):not([data-vote-yes]) {
   background-color: rgb(var(--war-hud) / 0.16) !important;
 }
 html[data-theme='war'] #app-root
@@ -1169,7 +1169,7 @@ html[data-theme='war'] #app-root
   color: rgb(255 138 122) !important;
 }
 html[data-theme='war'] #app-root
-  :is([class*="bg-red-"], [class*="bg-rose-"]):not([data-keep-dark]) {
+  :is([class*="bg-red-"], [class*="bg-rose-"]):not([data-keep-dark]):not([data-vote-bar]) {
   background-color: rgb(var(--war-alert) / 0.85) !important;
 }
 html[data-theme='war'] #app-root

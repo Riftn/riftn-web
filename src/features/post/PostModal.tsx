@@ -1,6 +1,6 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useAccountDraftKey, useDraftState } from '@/hooks/use-draft-state';
-import { lazy, Suspense, useEffect, useState, useCallback, useRef } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useState, useCallback, useRef } from 'react';
 import { postTextLimit } from '@/lib/post-text-limit';
 import { HomePostsWarning } from '@/components/app/allowance/AllowanceWarnings';
 import X from '@/components/ui/cut-icons/close';
@@ -197,16 +197,9 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     if (credit) body = body.trim() ? `${body.trimEnd()}\n\n${credit}` : credit;
     if (body !== articleBody) setArticleBody(body);
   };
-  const saveArticleDraft = (replaceId?: string) => {
-    const done = () => { actions.resetForm(); finishPost(); };
-    draftImageData(articleImage)
-      .then(imageData => actions.saveDraft({ body: articleBody, title: state.titleText, imageData, socialData: imageData }, replaceId))
-      .catch(() => actions.saveDraft({ body: articleBody, title: state.titleText }, replaceId))
-      .finally(done);
-  };
   // The draft this composer was filled from, so closing it again updates that
   // draft rather than stacking a copy beside it.
-  const openedDraftRef = useRef<{ id: string; text: string; body: string } | null>(null);
+  const openedDraftRef = useRef<{ id: string; text: string; body: string; title: string; cover?: string } | null>(null);
   const loadDraftIntoComposer = (draft: Draft) => {
     // Restored quotes use their own source and draft scope. Never load the
     // author's words into a plain post when the source cannot be resolved.
@@ -216,7 +209,8 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
       return;
     }
     setAllowLyricSongs(false);
-    const opened = { id: draft.id, text: draft.text, body: draft.articleBody || '' };
+    const opened = { id: draft.id, text: draft.text, body: draft.articleBody || '',
+      title: draft.articleTitle ?? draft.payload?.titleText ?? '', cover: draft.socialImageData || draft.articleImageData };
     openedDraftRef.current = opened;
     articleCoverEdited.current = false;
     actions.loadDraft(draft);
@@ -260,9 +254,16 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     const canvas = document.createElement('canvas');
     canvas.width = Math.max(1, Math.round(bitmap.width * scale));
     canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    return canvas.toDataURL('image/jpeg', 0.78);
+    try {
+      const context = canvas.getContext('2d');
+      if (!context) throw new Error();
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const data = canvas.toDataURL('image/jpeg', 0.78);
+      if (!data.startsWith('data:image/jpeg;base64,')) throw new Error();
+      return data;
+    } finally {
+      bitmap.close();
+    }
   };
   const restoreDraftImage = async (data: string | undefined, name: string, setter: (file: File | null) => void) => {
     if (!data?.startsWith('data:image/jpeg;base64,')) { setter(null); return; }
@@ -364,32 +365,71 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     onClose();
   };
 
-  // Closing a post that was being written keeps it: anything over three words
-  // goes into Drafts and the composer opens empty next time. A live setup stays open for its broadcast.
-  const closeKeepingDraft = () => {
-    const opened = openedDraftRef.current;
+  const savingDraft = useRef(false);
+  const saveRevision = useRef(0);
+  // A slow cover conversion or remote fallback must not dismiss a new edit.
+  useLayoutEffect(() => () => { saveRevision.current++; }, [
+    actions.saveDraft, articleMode, articleBody, articleImage, state.media, state.isPosting, state.liveMode, state.quiz, isOpen,
+  ]);
+
+  const finishDraft = () => {
     openedDraftRef.current = null;
+    actions.resetForm();
+    clearTypeRef.current();
+    if (articleMode) {
+      setArticleBody.complete(articleBody, '');
+      setArticleMode.complete(true, false);
+      setArticleImage(null);
+    }
+    handleClose();
+  };
+
+  const saveAndClose = async () => {
+    if (savingDraft.current) return;
+    savingDraft.current = true;
+    const revision = saveRevision.current;
+    const opened = openedDraftRef.current;
+    const current = () => revision === saveRevision.current && opened === openedDraftRef.current;
+    try {
+      // Draft metadata cannot restore a local attachment.
+      if (state.media.length) throw new Error();
+      const originalCover = articleCoverEdited.current ? undefined : opened?.cover;
+      const imageData = articleMode ? originalCover ?? await draftImageData(articleImage) : undefined;
+      if (!current()) return;
+      const saved = await actions.saveDraft(
+        articleMode ? { body: articleBody, title: state.titleText, imageData, socialData: imageData } : undefined,
+        opened?.id ?? initialQuoteDraft?.id,
+      );
+      if (!current()) return;
+      if (!saved) throw new Error();
+    } catch {
+      if (current()) toast.error(_copy('articleTile.saveFailed'));
+      return;
+    } finally {
+      savingDraft.current = false;
+    }
+    toast.success(_copy('drafts.saved', { defaultValue: 'Draft saved' }));
+    setDraftsOpen(false);
+    finishDraft();
+  };
+
+  const closeKeepingDraft = () => {
+    if (savingDraft.current) return;
+    const opened = openedDraftRef.current;
     const words = countWords(articleMode ? `${state.titleText} ${stripTags(articleBody)}` : `${state.titleText} ${state.text}`);
-    // Attached photos, video and audio (and their alt text) cannot go into a
-    // draft, so a post carrying them stays in the composer as it was.
     const hasMedia = computed.hasImage || computed.hasVideo || computed.hasAudio;
-    if (liveStream || state.liveMode !== null || state.isPosting || hasMedia || words <= AUTO_DRAFT_MIN_WORDS) {
+    const keepCover = articleMode && articleCoverEdited.current;
+    if (liveStream || state.liveMode !== null || state.isPosting || hasMedia || (!keepCover && words <= AUTO_DRAFT_MIN_WORDS)) {
       handleClose();
       return;
     }
-    const unchanged = opened && opened.text === state.text && opened.body === (articleMode ? articleBody : '')
-      && (!articleMode || !articleCoverEdited.current);
+    const unchanged = opened && opened.text === state.text && opened.title === state.titleText
+      && opened.body === (articleMode ? articleBody : '') && (!articleMode || !articleCoverEdited.current);
     if (!unchanged) {
-      if (articleMode) saveArticleDraft(opened?.id);
-      else actions.saveDraft(undefined, opened?.id);
-      toast.success(_copy('drafts.saved', { defaultValue: 'Draft saved' }));
+      void saveAndClose();
+      return;
     }
-    if (!articleMode || unchanged) {
-      actions.resetForm();
-      clearTypeRef.current();
-      if (articleMode) finishPost();
-    }
-    handleClose();
+    finishDraft();
   };
 
   const comicMode = !articleMode && state.liveMode === null && state.postLayout === 'comic';
@@ -647,7 +687,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
             articleFreeImagesButton.current = event.currentTarget;
             setFreeImagesTarget('article-cover');
           }}
-          onSaveDraft={() => saveArticleDraft()}
+          onSaveDraft={saveAndClose}
           onPublish={() => actions.handlePost({ articleBody: articleBody.trim(), articleImage: articleImage || undefined, socialImage: articleImage || undefined })}
           formReady={computed.canPost && !computed.hasVideo && !computed.hasImage && !computed.hasAudio}
           isPosting={state.isPosting}
@@ -708,16 +748,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         dripGap={state.dripGap}
         onDripChange={actions.setDripGap}
         drafts={quotedPost ? state.drafts.filter(d => Number(d.payload?.quotedTokenId) === Number(quotedPost.tokenId)) : state.drafts}
-        onSaveDraft={() => {
-          // The draft is the copy of record from here on, so the composer is
-          // emptied and closed behind it. It used to stay open holding the same
-          // content — and because the composer is mounted behind a one-way
-          // latch, that content was still sitting there on the next open,
-          // one Post away from being published or saved twice.
-          actions.saveDraft(undefined, openedDraftRef.current?.id ?? initialQuoteDraft?.id);
-          actions.resetForm();
-          handleClose();
-        }}
+        onSaveDraft={saveAndClose}
         onLoadDraft={loadDraftIntoComposer}
         onDeleteDraft={actions.deleteDraft}
         canSaveDraft={computed.hasContent && (!isQuoting || (!state.isPosting && !state.media.length && !lyricSongFile))}

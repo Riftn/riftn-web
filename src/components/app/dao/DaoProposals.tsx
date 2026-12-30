@@ -1,5 +1,5 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { PageEmpty } from '@/components/app/page-kit/PageKit';
+import { PageEmpty, PageTabs } from '@/components/app/page-kit/PageKit';
 import { walledRow } from '@/components/ErrorBoundary';
 import { ConfirmTick } from '@/components/ui/confirm-tick';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -26,7 +26,9 @@ import { useAuth, useLoginSheet } from '@/contexts/AuthContext';
 import {
   effectiveDaoProposalStatus,
   useCreateDaoProposal,
+  daoProposalTab,
   useDaoProposals,
+  type DaoProposalTab,
   useSubmitDaoPayment,
   useVoteDaoProposal,
   type DaoProposal,
@@ -114,7 +116,8 @@ const ProposalCard = walledRow(function ProposalCard({ proposal, focused, onPay,
             <span className="text-xs text-zinc-400">
               {proposal.kind === 'buy' ? _copy("copy.07070fb32c93", { defaultValue: "Buy offer" }) : _copy("copy.52a9fac889f1", { defaultValue: "Spend request" })}
             </span>
-            <StatusWord tone={statusTone(proposal)}>{statusLabel(proposal)}</StatusWord>
+            {/* The tab already says Open or Rejected. */}
+            {effectiveStatus !== 'open' && effectiveStatus !== 'rejected' && <StatusWord tone={statusTone(proposal)}>{statusLabel(proposal)}</StatusWord>}
             {isOpen && (
               <span className="inline-flex items-center gap-1 text-[11px] text-zinc-500">
                 <Clock3 className="w-3 h-3" /> {deadlineLabel(proposal.voting_ends_at)}
@@ -145,8 +148,8 @@ const ProposalCard = walledRow(function ProposalCard({ proposal, focused, onPay,
       <p className="mt-3 text-sm text-zinc-300 whitespace-pre-wrap">{proposal.description}</p>
 
       <div className="mt-4">
-        <div className="h-2 overflow-hidden rounded-full bg-rose-400/20">
-          <div className="h-full bg-emerald-400 transition-[width] duration-300" style={{ width: `${acceptPct}%` }} />
+        <div data-vote-bar className="h-2 overflow-hidden rounded-full bg-rose-400/20">
+          <div data-vote-yes className="h-full bg-emerald-400 transition-[width] duration-300" style={{ width: `${acceptPct}%` }} />
         </div>
         <div className="mt-2 flex items-center justify-between text-xs">
           <span className="text-emerald-300">{_copy("copy.e1245cea2208", { defaultValue: "Accept " })}<DhbAmount amount={number.format(proposal.accept_dhb)} /></span>
@@ -478,20 +481,36 @@ export function DaoProposalExperience({ proposeOpen, onProposeOpenChange }: {
   const [searchParams] = useSearchParams();
   const focusedId = searchParams.get('proposal');
   const [paymentProposal, setPaymentProposal] = useState<DaoProposal | null>(null);
-  const ordered = useMemo(() => focusedId
-    ? [...proposals].sort((a, b) => Number(b.id === focusedId) - Number(a.id === focusedId))
-    : proposals, [focusedId, proposals]);
+  const [pickedTab, setPickedTab] = useState<DaoProposalTab | null>(null);
+  // A link to one proposal opens the tab it is in.
+  const linked = proposals.find((proposal) => proposal.id === focusedId);
+  const tab = pickedTab ?? (linked ? daoProposalTab(linked) : 'open');
+  const byTab = useMemo(() => {
+    const groups: Record<DaoProposalTab, DaoProposal[]> = { open: [], accepted: [], rejected: [] };
+    for (const proposal of proposals) {
+      const group = groups[daoProposalTab(proposal)];
+      if (proposal.id === focusedId) group.unshift(proposal); else group.push(proposal);
+    }
+    return groups;
+  }, [focusedId, proposals]);
+  const shown = byTab[tab];
 
   return (
     <>
       <section data-kit-section className="bg-zinc-900 rounded-2xl p-4 sm:p-6">
-        <div className="flex items-end justify-between gap-3 mb-4">
-          <div>
-            <h2 className="text-lg font-semibold text-white">{_copy("copy.554f86eedd6d", { defaultValue: "DAO proposals" })}</h2>
-            <p className="text-xs text-zinc-500">{_copy("copy.37bd766fa812", { defaultValue: "Anyone can propose. Contributors accept or reject with their recorded contribution weight." })}</p>
-          </div>
-          <span className="shrink-0 whitespace-nowrap text-xs text-zinc-500">{isLoading || isLoadingError || proposals.length === 0 ? '\u00a0' : <>{proposals.length}{_copy("copy.88c4fa961179", { defaultValue: " total" })}</>}</span>
-        </div>
+        <h2 className="mb-3 text-lg font-semibold text-white">{_copy("copy.554f86eedd6d", { defaultValue: "DAO proposals" })}</h2>
+        {proposals.length > 0 && (
+          <PageTabs
+            className="mb-2"
+            value={tab}
+            onChange={setPickedTab}
+            tabs={(['open', 'accepted', 'rejected'] as const).map((id) => ({
+              id,
+              label: _copy(`dao.status.${id}`),
+              count: byTab[id].length || undefined,
+            }))}
+          />
+        )}
         {isLoading ? (
           placeholderCards === 0 ? (
             <div className="py-10" aria-hidden><Skeleton className="mx-auto h-[76px] w-48 rounded-xl" /></div>
@@ -502,11 +521,13 @@ export function DaoProposalExperience({ proposeOpen, onProposeOpenChange }: {
           )
         ) : isLoadingError ? (
           <LoadFailed onRetry={refetch} />
-        ) : ordered.length === 0 ? (
+        ) : proposals.length === 0 ? (
           <PageEmpty icon="dao" title={_copy("copy.1f5440e72187", { defaultValue: "No proposals yet" })} />
+        ) : shown.length === 0 ? (
+          <PageEmpty icon="dao" title={_copy(tab === 'open' ? 'governance.noOpenProposals' : tab === 'accepted' ? 'governance.noPassedYet' : 'governance.noRejectedYet')} />
         ) : (
           <div className="divide-y divide-white/10">
-            {ordered.map((proposal) => (
+            {shown.map((proposal) => (
               <ProposalCard
                 key={proposal.id}
                 proposal={proposal}

@@ -68,14 +68,6 @@ export function DraftsSheet({
     toast.success(t('drafts.loaded'));
   };
 
-  const handleSave = () => {
-    onSaveDraft();
-    toast.success(t('drafts.saved'));
-    // Saving is the end of the composing session, not a checkpoint in it: the
-    // sheet closes here and the composer behind it is cleared by the handler.
-    onClose();
-  };
-
   return (
     <Drawer open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DrawerContent
@@ -89,7 +81,7 @@ export function DraftsSheet({
           <div className="flex items-center justify-between gap-3 pr-8">
             <DrawerTitle className="text-white">{t('drafts.title')}</DrawerTitle>
             <button
-              onClick={handleSave}
+              onClick={onSaveDraft}
               disabled={!canSave}
               className={cn(
                 "flex h-8 items-center gap-1.5 px-3 rounded-xl text-xs font-medium transition-all",
