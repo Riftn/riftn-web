@@ -54,3 +54,16 @@ it('gives a changed sign a new address, so nobody keeps the old one', () => {
   // Pictures under a fixed address may not be kept for good either.
   expect(readFileSync('public/_headers', 'utf8').split('\n/arcade/*\n')[1].split('\n')[0]).not.toContain('immutable');
 });
+
+it('puts the real Last Chad Standing logo on its sign', () => {
+  const { picture, width } = readSign(readFileSync(`${FOLDER}/last-chad-standing.svg`, 'utf8'))!;
+  expect(picture!.width / picture!.height).toBeCloseTo(1400 / 276, 2);
+  expect(picture!.width / width).toBeGreaterThan(0.95);
+});
+
+it('carries nothing but the picture inside a sign', () => {
+  for (const file of readdirSync(FOLDER).filter((name) => name.endsWith('.svg'))) {
+    const src = readSign(readFileSync(`${FOLDER}/${file}`, 'utf8'))?.picture?.src;
+    if (src?.startsWith('data:image/webp')) expect(atob(src.split(',')[1]), file).not.toMatch(/C2PA|EXIF|XMP /);
+  }
+});
