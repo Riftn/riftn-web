@@ -242,7 +242,7 @@ export function GrowthOverview({ stats }: { stats: UserStats }) {
 
       <div data-on-scene data-scene-pane="bar" className="space-y-2">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-1 text-sm text-zinc-300">
-        <Link className="underline" to="/app/explore#new-members">{t('statsGrowth.meetNew')}</Link>
+        <Link className="underline" to="/app/meet">{t('statsGrowth.meetNew')}</Link>
         <Link className="underline" to="/app/explore">{t('statsGrowth.discover')}</Link>
         <a className="underline" href={USER_STATS_ENDPOINT}>{t('statsGrowth.source')}</a>
         <button type="button" className="underline" onClick={() => download(stats, true)}>{t('statsGrowth.csv')}</button>

@@ -2787,6 +2787,7 @@
     "activity": "Activité",
     "launchpad": "Launchpad",
     "findWords": {
+      "meetPeople": "rencontrer, nouvelles personnes, nouveaux membres, trouver des gens, qui suivre, glisser",
       "botCheck": "bot, bots, faux j'aime, faux abonnés, j'aime achetés, engagement, twitter, vérifier un compte",
       "shareButton": "partager, bouton de partage, lien de partage, ajouter au site, bouton pour site",
       "jackpot": "jackpot, noël, loterie, tirage au sort, cagnotte, gagner",
@@ -28382,5 +28383,16 @@
     "busy": "Les sous-titres sont saturés. Réessayez plus tard.",
     "over": "Votre temps de sous-titres est épuisé.",
     "payFailed": "Le paiement n’a pas abouti. Réessayez."
+  },
+  "meetPeople": {
+    "title": "Rencontrer du monde",
+    "seoTitle": "Rencontrez du monde sur Riftn",
+    "seoDescription": "Saluez les nouveaux membres et trouvez des personnes qui aiment les mêmes choses que vous. Glissez à droite pour suivre, à gauche pour passer.",
+    "joined": "Inscription : {{when}}",
+    "sameTaste": "Aime les mêmes posts que vous",
+    "follow": "Suivre",
+    "skip": "Passer",
+    "done": "Vous avez vu tout le monde pour l’instant",
+    "again": "Revoir les personnes passées"
   }
 }

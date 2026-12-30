@@ -2100,6 +2100,7 @@
     "activity": "Çalakî",
     "launchpad": "Launchpad",
     "findWords": {
+      "meetPeople": "nas kirin, kesên nû, endamên nû, dîtina mirovan, kê bişopînim, kişandin",
       "earnings": "dahat, dahat, hefteya min, bexşîşên wergirtî, hezderketinên wergirtî, temaşekirinên min, nêrînên kûr, analîtîk",
       "activity": "çalakî, çi diqewime, bazirganîyên dawî, firotin, mint, daxistin, çalakîya sûkê",
       "playcoins": "lîstik coin, coin çêbike, sillycoin, streamwich, coinên lîstikê, cüzdanê coinan, clicker",
@@ -25612,5 +25613,16 @@
     "busy": "Jêrnivîs niha mijûl in. Paşê dîsa biceribîne.",
     "over": "Dema te ya jêrnivîsan qediya.",
     "payFailed": "Dravdan pêk nehat. Dîsa biceribîne."
+  },
+  "meetPeople": {
+    "title": "Mirovan nas bike",
+    "seoTitle": "Li Riftn mirovan nas bike",
+    "seoDescription": "Silavê li endamên nû bike û kesên ku ji heman tiştan hez dikin bibîne. Ji bo şopandinê ber bi rastê, ji bo derbaskirinê ber bi çepê bikişîne.",
+    "joined": "Tevlî bû: {{when}}",
+    "sameTaste": "Ji heman postan hez dike",
+    "follow": "Bişopîne",
+    "skip": "Derbas bike",
+    "done": "Te niha her kes nas kir",
+    "again": "Kesên derbaskirî nîşan bide"
   }
 }

@@ -338,5 +338,12 @@
   "Identity documents, unless you choose to send one for the age check. Nobody needs one to use Riftn.": "Kimlik belgeleri; yaş kontrolü için kendin göndermeyi seçmedikçe. Riftn kullanmak için kimseden istenmez.",
   "What Is the Fediverse? ActivityPub and Federated Social Media Explained": "Fediverse nedir? ActivityPub ve federe sosyal medya anlatıldı",
   "What the Fediverse is, how ActivityPub connects social media apps, and a practical guide to finding a public Riftn profile from Mastodon.": "Fediverse nedir, ActivityPub sosyal uygulamaları nasıl bağlar ve Mastodon'dan herkese açık bir Riftn profili bulmak için pratik bir rehber.",
-  "See [what the Fediverse is and how to find a Riftn profile from Mastodon](/guides/what-is-the-fediverse) for a practical guide.": "Pratik bir rehber için [Fediverse'ün ne olduğunu ve Mastodon'dan bir Riftn profilinin nasıl bulunacağını](/guides/what-is-the-fediverse) oku."
+  "See [what the Fediverse is and how to find a Riftn profile from Mastodon](/guides/what-is-the-fediverse) for a practical guide.": "Pratik bir rehber için [Fediverse'ün ne olduğunu ve Mastodon'dan bir Riftn profilinin nasıl bulunacağını](/guides/what-is-the-fediverse) oku.",
+  "New members and people who like the same posts as you, one card at a time.": "Yeni üyeler ve seninle aynı gönderileri beğenen insanlar, birer birer kartlarda.",
+  "Swipe right to follow.": "Takip etmek için sağa kaydır.",
+  "Swipe left to skip.": "Geçmek için sola kaydır.",
+  "Tap a card to open the profile.": "Profili açmak için karta dokun.",
+  "Meet people and new members on Riftn": "Riftn’de insanlarla tanış",
+  "Meet people": "İnsanlarla tanış",
+  "Say hello to new members and find people who like what you like. Swipe right to follow, left to skip.": "Yeni üyelere merhaba de ve seninle aynı şeyleri beğenen insanları bul. Takip etmek için sağa, geçmek için sola kaydır."
 }
