@@ -35,6 +35,15 @@
     var v = /Chrom(?:e|ium)\/(\d+)/.exec(navigator.userAgent);
     return !!(v && +v[1] < g.chrome);
   }
+  /* Most cheap TVs and sticks have 1 or 2 GB of memory, and a game that needs
+     more takes the whole app down with it. `ram` is the TV size, in GB, that a
+     game is meant for. A TV that does not say what it has counts as 2 GB, and
+     a computer that does not say is let through. */
+  function tooSmall(g) {
+    var tv = inApp || /TV|Tizen|Web0S|AFT/.test(navigator.userAgent);
+    var has = navigator.deviceMemory || (tv ? 2 : 0);
+    return !!has && has < g.ram;
+  }
 
   /* ------------------------------------------------------------- list ---- */
 
@@ -60,6 +69,10 @@
   function open(g) {
     if (tooOld(g)) {
       message(g.title + ' needs a newer TV', 'This TV’s browser is too old for this game. The simpler games, like Faultline and Tide Crown, should work.', leave);
+      return;
+    }
+    if (tooSmall(g)) {
+      message(g.title + ' needs more memory', 'This TV does not have enough memory for this game. Play it on your computer at riftn.com, or try Street Slayer or Tide Crown here.', leave);
       return;
     }
     game = g; menu = true;

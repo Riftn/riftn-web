@@ -9,12 +9,15 @@ import { ARCADE_GAMES } from '@/config/arcade-games';
  * lists, and the one line each game page carries, from drifting apart.
  */
 const read = (path: string) => readFileSync(resolve(process.cwd(), path), 'utf8');
-type TvGame = { slug: string; art: string; url: string; source: string; saves?: boolean; own?: boolean; siteOnly?: boolean; firstParty?: boolean; pad: { look?: boolean; sticks: string[]; buttons: [number, string, string?][] } };
+type TvGame = { slug: string; art: string; url: string; source: string; saves?: boolean; own?: boolean; ram: number; siteOnly?: boolean; firstParty?: boolean; pad: { look?: boolean; sticks: string[]; buttons: [number, string, string?][] } };
 const listed = (JSON.parse(read('public/tv-play/games.json')) as { games: TvGame[] }).games;
 // Last Chad Standing has its own site and is not in the Arcade list.
 const games = listed.filter((g) => g.url.startsWith('/'));
-/** Hosted on a site of its own, and not on the TV yet. */
-const NOT_YET = new Set(['smashed', 'barca']);
+/**
+ * Not on the TV yet: two are hosted on sites of their own, and Home for
+ * Christmas stopped a test TV responding while it loaded.
+ */
+const NOT_YET = new Set(['smashed', 'barca', 'home-for-christmas']);
 const player = read('public/tv-play/play.js');
 const headers = read('public/_headers');
 
@@ -52,6 +55,12 @@ describe('games on a TV', () => {
     const rows = [...help.split('help: {')[1].split('\n      },')[0].matchAll(/\['[^']*', '[^']*'(?:, '([^']*)')?\]/g)];
     expect(rows.length).toBeGreaterThan(3);
     for (const row of rows) expect(has(row[1] ?? ''), `${slug}: ${row[0]}`).toBe(true);
+  });
+
+  it('says how much memory a TV needs, with the light games first', () => {
+    const ram = listed.map((g) => g.ram);
+    for (const gb of ram) expect([1, 2, 4, 8]).toContain(gb);
+    expect(ram).toEqual([...ram].sort((a, b) => a - b));
   });
 
   it('gives storage only to a game on another address', () => {

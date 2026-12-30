@@ -39,12 +39,10 @@ const inside = ([x, y]: Point, ring: Point[]) => {
 const ROOM = { width: 9.6, height: 2.7 };
 /** How far the machines press their signs down. Lettering is drawn for it. */
 export const PRESSED = 0.555;
-/** Metres to a centimetre of the drawing, across and up, and how far its foot sinks. A logo picture keeps its own proportions once pressed, so it may stand a little taller. */
+/** Metres to a centimetre of the drawing, across and up, and how far its foot sinks. A logo picture keeps its own proportions once pressed, and hangs clear of the metal edge above and below. */
 const fitting = ({ width, height, picture }: Drawing): [number, number, number] => {
-  const plain = Math.min(ROOM.width / width, ROOM.height / height);
-  if (!picture) return [plain, plain, 0];
-  const tall = ROOM.height * 1.25, k = Math.min(ROOM.width / width / PRESSED, tall / height);
-  return [k * PRESSED, k, Math.max(0, k * height - ROOM.height) / 2];
+  const squeeze = picture ? PRESSED : 1, k = Math.min(ROOM.width / width / squeeze, ROOM.height * (picture ? 1.1 : 1) / height);
+  return [k * squeeze, k, picture ? 0.29 : 0];
 };
 
 /** Every part with its own depth, its foot at 0. Standing on two legs. */
@@ -157,8 +155,11 @@ export function signs(keep: <T extends { dispose: () => void }>(thing: T) => T, 
     fragmentShader: /* glsl */`
       uniform sampler2D map; varying vec2 at; varying float far;
       void main() {
-        vec4 seen = texture2D(map, at);
-        gl_FragColor = vec4(mix(seen.rgb, vec3(.003, .0037, .0095), smoothstep(22., 78., far) * .45), 1.);
+        vec3 seen = texture2D(map, at).rgb;
+        // The lamp shines through the pale parts and leaves the dark letters dark.
+        float pale = dot(seen, vec3(.2126, .7152, .0722));
+        seen = min(seen * mix(1., 3.6 / (1. + 2.6 * pale), smoothstep(.03, .3, pale)), 1.);
+        gl_FragColor = vec4(mix(seen, vec3(.003, .0037, .0095), smoothstep(22., 78., far) * .45), 1.);
         #include <colorspace_fragment>
       }
     `,
