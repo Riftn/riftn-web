@@ -700,6 +700,7 @@ const CommentItemBody = memo(function CommentItem({ comment, tokenId, onLike, on
     <ChatHoldSheet
       open={holdOpen}
       onOpenChange={setHoldOpen}
+      showAllActions
       preview={{ sender: shownName, text: commentBody }}
       // Your own comment takes no reactions (the server refuses them).
       quickReactions={isOwnComment ? null : holdEmoji}

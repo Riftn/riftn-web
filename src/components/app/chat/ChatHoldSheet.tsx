@@ -39,6 +39,8 @@ interface ChatHoldSheetProps {
   /** Show the "+" for the full emoji panel. Off where only a fixed set exists (comment reactions). */
   allowMore?: boolean;
   actions: ChatHoldAction[];
+  /** Show the complete grid on first hold, including Reply. */
+  showAllActions?: boolean;
   /** Keep the main actions in one swipeable row. */
   scrollActions?: boolean;
   /** Who reacted: a row above the tiles that opens the people sheet. */
@@ -65,7 +67,7 @@ const KEEP = {
   onContextMenu: keep, onWheel: keep, onKeyDown: keep,
 };
 
-export function ChatHoldSheet({ open, onOpenChange, preview, quickReactions, mine = [], onReact, allowMore = true, actions, scrollActions = false, reactors, meta }: ChatHoldSheetProps) {
+export function ChatHoldSheet({ open, onOpenChange, preview, quickReactions, mine = [], onReact, allowMore = true, actions, showAllActions = false, scrollActions = false, reactors, meta }: ChatHoldSheetProps) {
   const { t } = useTranslation();
   // The people sheet outlives the hold sheet: a tap on the reactions row
   // closes this one and opens that one.
@@ -94,7 +96,8 @@ export function ChatHoldSheet({ open, onOpenChange, preview, quickReactions, min
   }, [open, onOpenChange]);
 
   const close = () => onOpenChange(false);
-  const reply = actions.find((a) => a.key === 'reply');
+  // Only compact chat menus pull Reply out of the action grid.
+  const reply = showAllActions ? undefined : actions.find((a) => a.key === 'reply');
   const others = actions.filter((a) => a !== reply);
   const mainActions = others.filter((a) => !a.secondary);
   const sideActions = others.filter((a) => a.secondary);
@@ -120,7 +123,7 @@ export function ChatHoldSheet({ open, onOpenChange, preview, quickReactions, min
               never also replies to, or opens, what was under the finger. */}
           <div
             aria-hidden
-            className="fixed inset-0 z-[200]"
+            className={cn('fixed inset-0 z-[200]', showAllActions && 'bg-black/45')}
             onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); pressedOff.current = true; }}
             // Only a tap that also started here: the finger lifting from the
             // hold that opened the sheet must not shut it again.
@@ -133,7 +136,10 @@ export function ChatHoldSheet({ open, onOpenChange, preview, quickReactions, min
             animate={{ y: 0 }}
             exit={{ y: '110%' }}
             transition={SLIDE}
-            className="fixed inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-[201] mx-auto max-h-[80dvh] max-w-lg overflow-y-auto overscroll-contain rounded-[20px] px-3.5 pb-4 pt-2.5"
+            className={cn(
+              'fixed inset-x-2 z-[201] mx-auto max-h-[80dvh] max-w-lg overflow-y-auto overscroll-contain rounded-[20px] px-3.5 pb-4 pt-2.5',
+              showAllActions ? 'bottom-[calc(env(safe-area-inset-bottom,0px)+0.5rem)]' : 'bottom-[max(0.5rem,env(safe-area-inset-bottom))]',
+            )}
             data-chat-hold-sheet
           >
             <div className="mx-auto mb-3 h-1 w-9 shrink-0 rounded-full" data-chat-hold-grab />
@@ -213,8 +219,8 @@ export function ChatHoldSheet({ open, onOpenChange, preview, quickReactions, min
 
             {mainActions.length > 0 && !moreOpen && (
               <div
-                className={cn('gap-2', scrollActions ? 'flex overflow-x-auto overscroll-x-contain' : 'grid', reactors && reactorTotal > 0 ? 'pt-2' : quickReactions && onReact ? 'pt-3.5' : 'pt-1')}
-                style={scrollActions ? undefined : { gridTemplateColumns: `repeat(${columns(mainActions.length)}, minmax(0, 1fr))` }}
+                className={cn('gap-2', showAllActions ? 'flex flex-wrap' : scrollActions ? 'flex overflow-x-auto overscroll-x-contain' : 'grid', reactors && reactorTotal > 0 ? 'pt-2' : quickReactions && onReact ? 'pt-3.5' : 'pt-1')}
+                style={showAllActions || scrollActions ? undefined : { gridTemplateColumns: `repeat(${columns(mainActions.length)}, minmax(0, 1fr))` }}
               >
                 {mainActions.map((a) => (
                   <button
@@ -224,11 +230,16 @@ export function ChatHoldSheet({ open, onOpenChange, preview, quickReactions, min
                     // Act first, inside the tap, so Reply can still raise the
                     // keyboard (phones only open it from a user gesture).
                     onClick={() => { a.onSelect(); close(); }}
-                    className={cn('flex flex-col items-center gap-1.5 rounded-2xl pb-2.5 pt-3 text-[12px] font-bold transition-transform active:scale-95', scrollActions ? 'min-w-[68px] shrink-0 px-2' : 'min-w-0 px-1')}
+                    className={cn(
+                      'flex flex-col items-center gap-1.5 rounded-2xl pb-2.5 pt-3 text-[12px] font-bold transition-transform active:scale-95',
+                      scrollActions ? 'min-w-[68px] shrink-0 px-2' : 'min-w-0 px-1',
+                      showAllActions && 'grow justify-center',
+                      showAllActions && (mainActions.length === 4 ? 'basis-[45%]' : 'basis-[30%]'),
+                    )}
                     data-chat-hold-tile={a.prime ? 'prime' : a.destructive ? 'danger' : ''}
                   >
                     <span className="grid h-5 w-5 place-items-center [&>svg]:h-5 [&>svg]:w-5">{a.icon}</span>
-                    <span className="w-full truncate text-center">{a.label}</span>
+                    <span className={cn('w-full text-center', showAllActions ? 'break-words' : 'truncate')}>{a.label}</span>
                   </button>
                 ))}
               </div>

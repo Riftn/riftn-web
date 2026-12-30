@@ -56,7 +56,7 @@ import { chatsFromMemberships, communityKindOf } from '@/lib/community-kinds';
 import { insertCommunityChatMessage } from '@/lib/community-chat-send';
 import { reportCommunityChatMessage } from '@/lib/community-chat-notify';
 import { storageImage, deviceWidth } from '@/lib/media-url';
-import { groupCanTake, postCanTake, type SharedIn } from '@/lib/shared-in';
+import { groupCanTake, isBareShareUrl, postCanTake, type SharedIn } from '@/lib/shared-in';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { LoadFailed } from '@/components/app/LoadFailed';
 
@@ -479,7 +479,14 @@ function IncomingPreview({ share }: { share: SharedIn }) {
   return (
     <div className="flex min-h-12 items-center gap-2" data-share-in-preview>
       {pictures.map((src) => <img key={src} src={src} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />)}
-      {label && <p className="min-w-0 flex-1 whitespace-pre-line break-words text-sm text-zinc-300 line-clamp-2">{label}</p>}
+      {label && (
+        <p className={cn(
+          'min-w-0 flex-1 text-sm text-zinc-300',
+          isBareShareUrl(share.text) ? 'truncate' : 'whitespace-pre-line break-words line-clamp-2',
+        )}>
+          {label}
+        </p>
+      )}
       {more > 0 && <span className="text-sm text-zinc-400">{`+${more}`}</span>}
     </div>
   );

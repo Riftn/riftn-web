@@ -1,8 +1,15 @@
-/* Both Legacy tones use the panel corners above the cover, including while
-   it loads. One step above the card resets below. The divider stays flat. */
+/* Legacy covers reach both edges on phones. Only inset cards get panel
+   corners. Keep the first paint, loading card and header in sync. */
 html[data-theme='system']:not([data-colourful]):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) :is(.bprof-card, [data-profile-loading], [data-profile-header]) {
   border-top-left-radius: var(--dk-panel, 12px) !important;
   border-top-right-radius: var(--dk-panel, 12px) !important;
+
+  @media (max-width: 639px) {
+    &, &[data-profile-loading] > [data-skeleton]:first-child {
+      border-top-left-radius: 0 !important;
+      border-top-right-radius: 0 !important;
+    }
+  }
 }
 
 /* Legacy dark, every page but Home: no boxes.

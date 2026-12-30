@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  forgetSharedIn, groupCanTake, handOverShare, keepShareLink, onShareHandedOver, postCanTake, readSharedIn, sharedWords, shareLinkWords, takeShareFor,
+  forgetSharedIn, groupCanTake, handOverShare, isBareShareUrl, keepShareLink, onShareHandedOver, postCanTake, readSharedIn, sharedWords, shareLinkWords, takeShareFor,
 } from './shared-in';
 
 /** Just enough of the browser's Cache Storage for a put on one side and a match on the other. */
@@ -83,6 +83,15 @@ describe('something shared from the phone into the installed site', () => {
     expect(target).toMatchObject({ action: '/app/share-in', method: 'POST', enctype: 'multipart/form-data' });
     expect(target.params.files[0].name).toBe('files');
   });
+});
+
+it('uses a single preview line only for a bare share URL', () => {
+  const url = 'https://x.com/example/status/1234567890123456789?s=09';
+  expect(isBareShareUrl(sharedWords({ url }))).toBe(true);
+  expect(sharedWords({ url })).toBe(url);
+  expect(isBareShareUrl(sharedWords({ url, title: 'Page title' }))).toBe(false);
+  expect(isBareShareUrl(`${url} with a caption`)).toBe(false);
+  expect(isBareShareUrl('')).toBe(false);
 });
 
 it('joins a title, words and a link without repeating the link', () => {

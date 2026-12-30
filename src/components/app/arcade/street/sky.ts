@@ -16,7 +16,7 @@ export const NOISE = /* glsl */`
 /** Painted once by the card into a picture of the whole sky, so it costs nothing while you walk. */
 export function heavens(renderer: THREE.WebGLRenderer, keep: Keep, small: boolean, entrance: THREE.Matrix4, time: { value: number }, lightMode = false) {
   // Only the distant colour behind the stars needs this texture. The entrance
-  // sky, moon, drifting clouds and individual stars retain their full detail.
+  // sky, moon and individual stars retain their full detail.
   const wide = lightMode ? 512 : small ? 1024 : 2048;
   const target = keep(new THREE.WebGLRenderTarget(wide, wide / 4, { depthBuffer: false, wrapS: THREE.RepeatWrapping }));
   const paint = new THREE.ShaderMaterial({
@@ -53,7 +53,7 @@ export function heavens(renderer: THREE.WebGLRenderer, keep: Keep, small: boolea
   paint.dispose(); sheet.dispose();
 
   const sky = new THREE.Group();
-  const { night, clouds } = moonlight(small);
+  const { night } = moonlight(small);
   const moon = moonPosition(small), span = skyWidth(small);
   const texture = (canvas: HTMLCanvasElement) => {
     const map = keep(new THREE.CanvasTexture(canvas));
@@ -61,7 +61,7 @@ export function heavens(renderer: THREE.WebGLRenderer, keep: Keep, small: boolea
     return map;
   };
   const uniforms = {
-    art: { value: target.texture }, starscape: { value: texture(night) }, veil: { value: texture(clouds) },
+    art: { value: target.texture }, starscape: { value: texture(night) },
     entrance: { value: entrance }, time,
   };
   // Below the ground it is the same sky, lying in the puddles.
@@ -69,7 +69,7 @@ export function heavens(renderer: THREE.WebGLRenderer, keep: Keep, small: boolea
     side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms,
     vertexShader: 'varying vec3 way; void main() { way = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
     fragmentShader: /* glsl */`
-      uniform sampler2D art, starscape, veil;
+      uniform sampler2D art, starscape;
       uniform mat4 entrance;
       uniform float time;
       varying vec3 way;
@@ -82,8 +82,6 @@ export function heavens(renderer: THREE.WebGLRenderer, keep: Keep, small: boolea
         float edge = min(min(uv.x, 1. - uv.x), min(uv.y, 1. - uv.y));
         float front = smoothstep(0., .095, edge) * step(.01, clip.w);
         vec3 night = texture2D(starscape, uv).rgb;
-        vec4 cloud = texture2D(veil, uv - vec2(.036 * sin(time * .135), 0.));
-        night = mix(night, cloud.rgb, cloud.a);
         // A brief, fine trail high above the roofs, once or twice a minute.
         float t = mod(time + 21., 29.);
         vec2 p = uv - vec2(.74 - t * .23, .86 - t * .34);

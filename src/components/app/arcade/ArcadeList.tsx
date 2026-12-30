@@ -12,20 +12,16 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import Hidden from '@/components/ui/cut-icons/hidden';
 import Visibility from '@/components/ui/cut-icons/visibility';
-import { ARCADE_GAMES } from '@/config/arcade-games';
 import { useWalletProfiles } from '@/hooks/use-wallet-profiles';
 import { fetchArcadeBuilds } from '@/lib/builder/arcade';
 import { profilePath } from '@/lib/profile-path';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
 import { ArcadePricing } from '@/pages/app/ArcadePricing';
-import { ArcadeLeaderboard } from './ArcadeLeaderboard';
+import ArcadeScores from './ArcadeScores';
 import { ArcadeFilters, ArcadeFilterSheet, ArcadeFinderBar, NoGames, useArcadeFinder, Ways } from './ArcadeFinder';
 import { useArcadeListing, type ArcadeMaker, type ArcadePlace } from './arcade-places';
 import './arcade-list.css';
-
-/** The games that are a competition, in registry order. */
-const RANKED_GAMES = ARCADE_GAMES.filter((game) => game.leaderboard);
 
 /** The maker, the way a post shows its author. */
 function Maker({ maker }: { maker: ArcadeMaker }) {
@@ -155,7 +151,7 @@ export default function ArcadeList({ places, pending, failed, wallet }: { places
   const finder = useArcadeFinder(places);
   const wide = useMediaQuery('(min-width: 1280px)');
   const [filtering, setFiltering] = useState(false);
-  const [board, setBoard] = useState(RANKED_GAMES[0]?.slug ?? '');
+  const [board, setBoard] = useState<string | null>(null);
   // Which games are listed decides the rows: without the answer one came in late and pushed the rest down.
   if (pending) return <ArcadeListLoading />;
   return (
@@ -175,30 +171,8 @@ export default function ArcadeList({ places, pending, failed, wallet }: { places
       {!wide && <ArcadeFilterSheet finder={finder} open={filtering} onOpen={setFiltering} />}
       <BuilderShelf />
 
-      {RANKED_GAMES.length > 0 ? (
-        <section data-feed-item data-kit-section className="bg-zinc-900/60 p-4 ring-1 ring-white/[0.06]">
-          <div className="mb-3 flex flex-wrap gap-1.5">
-            {RANKED_GAMES.map((game) => (
-              <button
-                key={game.slug}
-                type="button"
-                onClick={() => setBoard(game.slug)}
-                aria-pressed={board === game.slug}
-                data-filter-chip
-                data-active={board === game.slug ? 'true' : 'false'}
-                className={
-                  board === game.slug
-                    ? 'rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-black'
-                    : 'rounded-lg bg-zinc-800 px-3 py-1.5 text-xs font-semibold text-zinc-300 transition-colors hover:bg-zinc-700'
-                }
-              >
-                {game.title}
-              </button>
-            ))}
-          </div>
-          <ArcadeLeaderboard slug={board} wallet={wallet} limit={10} />
-        </section>
-      ) : null}
+      <Button type="button" className="min-h-11 w-full" variant="secondary" onClick={() => setBoard('')}>{t('leaderboard.title')}</Button>
+      {board !== null && <ArcadeScores places={places} selected={board} select={setBoard} wallet={wallet} />}
     </div>
   );
 }
