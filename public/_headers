@@ -291,9 +291,11 @@ https://riftn.com/*
   Cache-Control: public, max-age=31536000, immutable
 
 # Arcade card art. Unhashed, so the convention for everything else in /public
-# applies: CHANGE THE FILENAME when the capture changes.
+# applies: CHANGE THE FILENAME when the capture changes. Signs carry a mark of
+# their contents in the address instead (src/build/arcade-pictures.ts). Not
+# immutable: a picture changed in place, against the rule, still gets through.
 /arcade/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
 
 # The shared touch controls, loaded by the war and jungle entry documents. They
 # sit outside both vendored directories so that re-vendoring a game — which for

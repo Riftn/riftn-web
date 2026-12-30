@@ -1,5 +1,6 @@
 /** The lit signs on the roofs. Each is a drawing in public/arcade/signs (tools/arcade-signs) that is built here in metal and light. */
 import * as THREE from 'three';
+import { fresh } from '../arcade-view';
 import type { Tint } from './paint';
 
 type Point = [number, number];
@@ -183,7 +184,7 @@ export function signs(keep: <T extends { dispose: () => void }>(thing: T) => T, 
         group,
         /** Puts the sign up. Answers with the colour of its light, or null when there is none. */
         light: async (id: string): Promise<Tint | null> => {
-          const svg = await fetch(`/arcade/signs/${id}.svg`).then((answer) => answer.ok ? answer.text() : '', () => '');
+          const svg = await fetch(fresh(`/arcade/signs/${id}.svg`)).then((answer) => answer.ok ? answer.text() : '', () => '');
           const drawing = readSign(svg);
           if (!drawing) return null;
           if (drawing.picture) {
