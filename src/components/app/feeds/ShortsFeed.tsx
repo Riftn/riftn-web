@@ -115,32 +115,6 @@ function useActiveFilterClass() {
 const INACTIVE_FILTER_CLASS = 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700';
 
 // ============================================================================
-// HELPERS
-// ============================================================================
-
-// Parse timeAgo string to approximate Date
-function parseTimeAgoToDate(timeAgo: string): Date {
-  const now = new Date();
-  if (!timeAgo) return now;
-  
-  const match = timeAgo.match(/(\d+)\s*(m|h|d|w|mo|y)/i);
-  if (!match) return now;
-  
-  const value = parseInt(match[1], 10);
-  const unit = match[2].toLowerCase();
-  
-  switch (unit) {
-    case 'm': return new Date(now.getTime() - value * 60 * 1000);
-    case 'h': return new Date(now.getTime() - value * 60 * 60 * 1000);
-    case 'd': return new Date(now.getTime() - value * 24 * 60 * 60 * 1000);
-    case 'w': return new Date(now.getTime() - value * 7 * 24 * 60 * 60 * 1000);
-    case 'mo': return new Date(now.getTime() - value * 30 * 24 * 60 * 60 * 1000);
-    case 'y': return new Date(now.getTime() - value * 365 * 24 * 60 * 60 * 1000);
-    default: return now;
-  }
-}
-
-// ============================================================================
 // FILTER SECTION COMPONENTS
 // ============================================================================
 
