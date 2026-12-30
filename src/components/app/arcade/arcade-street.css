@@ -13,7 +13,7 @@ html:has([data-arcade-street], [data-arcade-night]) :is([data-desktop-left-rail]
 [data-street-world][data-ready] { opacity: 1; }
 [data-street-world][data-ready][data-revealed] { transition: none; }
 [data-arcade-street]::before, [data-arcade-street]::after { content: ''; position: absolute; inset-inline: 0; z-index: 1; pointer-events: none; }
-/* The app has its own Back and name up until the street is there. */
+/* The app has its own Back up until the street is there. */
 [data-arcade-street][data-app] > [data-street-world]:not([data-ready]) ~ [data-street-top] { visibility: hidden; }
 [data-arcade-street]::before { top: 0; height: 96px; background: linear-gradient(rgb(0 0 0 / .62), transparent); }
 [data-arcade-street]::after { bottom: 0; height: 210px; background: linear-gradient(transparent, rgb(0 0 0 / .8) 68%); }
@@ -23,7 +23,7 @@ html:has([data-arcade-street], [data-arcade-night]) :is([data-desktop-left-rail]
 [data-arcade-street] > [data-street-top] { display: flex; transition: opacity .22s ease-out; }
 [data-arcade-street] > [data-street-world][data-going] ~ :is([data-street-top], footer) { opacity: 0; }
 [data-arcade-street] > [data-street-top] { top: 0; align-items: center; gap: 4px; padding: calc(14px + var(--street-top, env(safe-area-inset-top))) 16px 0 16px; }
-[data-arcade-street] h1 { margin: 0; margin-inline-end: auto; font-size: 18px; font-weight: 600; line-height: 44px; color: #fff; }
+[data-street-top] > [data-search] { margin-inline-start: auto; }
 [data-arcade-street] > footer { display: flex; bottom: 0; align-items: center; justify-content: space-between; gap: 24px; padding: 0 28px 28px 36px; transition: opacity .22s ease-out; }
 /* The words change on the way to the next game. The pad stays under the thumb. */
 [data-arcade-street] > footer > * { transition: opacity .22s ease-out; }
@@ -88,8 +88,6 @@ html:has([data-arcade-street], [data-arcade-night]) :is([data-desktop-left-rail]
 
 @media (max-width: 767px) {
   [data-arcade-street] > [data-street-top] { padding: calc(6px + var(--street-top, env(safe-area-inset-top))) 6px 0 6px; }
-  /* Match the title at 62px in the first paint and the night sky. */
-  [data-arcade-street]:not([data-app]) [data-street-top] h1 { margin-inline-start: 8px; }
   [data-street-word][data-home] { width: 44px; justify-content: center; padding: 0; }
   [data-street-word][data-home] svg { width: 22px; height: 22px; }
   [data-street-word][data-home] span, [data-street-icon][data-full] { display: none; }

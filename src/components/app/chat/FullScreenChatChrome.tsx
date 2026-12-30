@@ -20,8 +20,8 @@ import { Plus } from 'lucide-react';
  * page pill.
  *
  * One glass pill: home, search, refresh, new chat, text size and who is
- * signed in (their menu has Profile, Settings and Leave full screen). Nothing
- * floats over the list. Pressing search turns the whole pill into the search
+ * signed in (their menu has Profile and Settings), with Leave full screen beside
+ * them. Nothing floats over the list. Pressing search turns the whole pill into the search
  * field; Escape or the cross puts the buttons back.
  */
 
@@ -80,6 +80,7 @@ export function ChatListTop({
   // A query that is already there (a restored draft) keeps the field showing.
   const searching = searchOpen || searchValue.trim().length > 0;
   const homeLabel = _copy('fullscreenChat.home', { defaultValue: 'Riftn home' });
+  const exitLabel = _copy('fullscreenChat.exit', { defaultValue: 'Leave full screen' });
   const closeLabel = _copy('fullscreenChat.closeSearch', { defaultValue: 'Close search' });
 
   useEffect(() => {
@@ -128,7 +129,8 @@ export function ChatListTop({
           </>
         ) : (
           <>
-            <ChatIconButton label={homeLabel} onClick={() => navigate('/app')} className="relative z-10 text-zinc-200" data-fsc-home="">
+            {/* A narrow list has no room for it; Leave full screen also leads back. */}
+            <ChatIconButton label={homeLabel} onClick={() => navigate('/app')} className="relative z-10 text-zinc-200 max-[1360px]:hidden" data-fsc-home="">
               <HomeIcon />
             </ChatIconButton>
             <button
@@ -139,12 +141,15 @@ export function ChatListTop({
               className="relative z-10 flex h-8 min-w-0 flex-1 items-center gap-2 rounded-full px-2 text-left text-zinc-400 transition-colors hover:text-white"
             >
               <Search className="h-[17px] w-[17px] shrink-0" />
-              <span className="min-w-0 truncate text-[15px] text-zinc-500">{_copy('fullscreenChat.searchShort', { defaultValue: 'Search' })}</span>
+              <span className="min-w-0 truncate text-[15px] text-zinc-500 max-[1200px]:hidden">{_copy('fullscreenChat.searchShort', { defaultValue: 'Search' })}</span>
             </button>
             <div className="relative z-10 flex shrink-0 items-center">
               {searchActions}
               <span aria-hidden="true" className="mx-1 h-5 w-px bg-white/10" />
               {actions}
+              <ChatIconButton label={exitLabel} onClick={() => navigate('/app/messages')} data-fsc-exit="">
+                <ExitFullscreen />
+              </ChatIconButton>
               <ChatMeMenu onOpenSettings={onOpenSettings} />
             </div>
           </>
@@ -154,7 +159,7 @@ export function ChatListTop({
   );
 }
 
-/** Your picture at the end of the pill: opens Profile, Settings and Leave full screen. */
+/** Your picture at the end of the pill: opens Profile and Settings. */
 function ChatMeMenu({ onOpenSettings }: { onOpenSettings?: () => void }) {
   const { t: _copy } = _useCopy();
   const navigate = useNavigate();
@@ -186,11 +191,9 @@ function ChatMeMenu({ onOpenSettings }: { onOpenSettings?: () => void }) {
   const avatarSrc = user.address && user.avatarImageUrl ? buildAvatarUrl(user.address, user.avatarImageUrl) : undefined;
   const profileLabel = _copy('fullscreenChat.profile', { defaultValue: 'Your profile' });
   const settingsLabel = _copy('fullscreenChat.settings', { defaultValue: 'Settings' });
-  const exitLabel = _copy('fullscreenChat.exit', { defaultValue: 'Leave full screen' });
   const menu = [
     { key: 'profile', label: profileLabel, icon: <ProfileIcon className="h-[18px] w-[18px] text-zinc-300" />, onSelect: () => navigate('/app/profile') },
     { key: 'settings', label: settingsLabel, icon: <SettingsIcon className="h-[18px] w-[18px] text-zinc-300" />, onSelect: () => (onOpenSettings ? onOpenSettings() : navigate('/app/settings?tab=messages')) },
-    { key: 'exit', label: exitLabel, icon: <ExitFullscreen className="h-[18px] w-[18px] text-zinc-300" />, onSelect: () => navigate('/app/messages') },
   ];
 
   return (

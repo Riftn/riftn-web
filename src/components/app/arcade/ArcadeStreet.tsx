@@ -230,7 +230,7 @@ export default function ArcadeStreet({ places, onFailed, onList, onBack, onHome,
       <div data-street-top>
         {onBack && <button type="button" data-street-icon onClick={onBack} aria-label={t('common.back', 'Back')}><Back /></button>}
         {!onBack && <button type="button" data-street-word data-home onClick={() => navigate('/app')} aria-label={t('nav.home')}><Home aria-hidden /><span>{t('nav.home')}</span></button>}
-        <h1>{t('arcade.title')}</h1>
+        <h1 className="sr-only">{t('arcade.title')}</h1>
         <button type="button" data-street-word data-search onClick={() => setFinding(true)} aria-label={t('arcade.find', 'Find a game')}><Search aria-hidden /><span>{t('arcade.find', 'Find a game')}</span></button>
         {children}
         {calm && (
