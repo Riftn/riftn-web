@@ -56,7 +56,7 @@ export function useBookmarks(type: BookmarkType = 'all', searchQuery: string = '
 
   // Saved posts query with infinite scroll
   const savedQuery = useInfiniteQuery({
-    queryKey: ['bookmarks', 'saved', sort ?? 'all'],
+    queryKey: ['bookmarks', 'saved', sort ?? 'all', walletAddress?.toLowerCase() ?? null],
     queryFn: async ({ pageParam = 1 }) => {
       const response = await getSavedPosts(pageParam, PAGE_SIZE, sort);
       const data = response.result || [];
@@ -77,7 +77,7 @@ export function useBookmarks(type: BookmarkType = 'all', searchQuery: string = '
 
   // Watch history query with infinite scroll
   const historyQuery = useInfiniteQuery({
-    queryKey: ['bookmarks', 'history'],
+    queryKey: ['bookmarks', 'history', walletAddress?.toLowerCase() ?? null],
     queryFn: async ({ pageParam = 0 }) => {
       const response = await getWatchHistory(pageParam, PAGE_SIZE, walletAddress || undefined);
       const data = response.result || [];
@@ -94,7 +94,7 @@ export function useBookmarks(type: BookmarkType = 'all', searchQuery: string = '
 
   // Liked posts query with infinite scroll
   const likedQuery = useInfiniteQuery({
-    queryKey: ['bookmarks', 'liked'],
+    queryKey: ['bookmarks', 'liked', walletAddress?.toLowerCase() ?? null],
     queryFn: async ({ pageParam = 1 }) => {
       const response = await getLikedPosts(pageParam, PAGE_SIZE);
       const items = response.result || [];
@@ -275,7 +275,7 @@ export function useBookmarkPost(tokenId: string | number) {
   // bookmark toggle only re-renders the cards whose boolean actually flipped
   // instead of every card in the app.
   const { data: derivedBookmarked = false } = useInfiniteQuery({
-    queryKey: ['bookmarks', 'saved', 'all'],
+    queryKey: ['bookmarks', 'saved', 'all', walletAddress?.toLowerCase() ?? null],
     queryFn: async ({ pageParam = 1 }) => {
       const response = await getSavedPosts(pageParam, PAGE_SIZE);
       return {
