@@ -25245,6 +25245,7 @@
     "seoDescription": "Bi ETH, USDC, BTC, SOL û pereyên din ên piştgirîkirî Tokenên Riftn bikirin. Token rasterast di balansa we ya Riftn de tên tomar kirin."
   },
   "statsGrowth": {
+    "peopleToday": "Kesên ku îro beşdar bûne: {{value}}",
     "boardTitle": "Mîsyonên civakê",
     "stage": "Armanc {{n}} ji {{total}}",
     "timeLeft": {
@@ -25290,12 +25291,14 @@
     "json": "JSONa Civakê",
     "footer": "Dîmena civakê · {{time}} · Her hûrdemê nû dibe. Îro qismî ye. Hejmara armancên çalak tenê bikarhênerên tomarkirî dihesibîne. Dibe ku dîmenên dîrokî ji nîvê şevê pêşdetir bin. Stûnên çalakiya CSV texmînên derveyî jî dihewînin.",
     "goals": {
+      "interactions": "Têkiliyên watedar",
       "agents": "Ajantên AI yên çalak",
       "activeDaily": "Bikarhênerên çalak ên rojane",
       "registered": "Endamên qeydkirî",
       "activeMonthly": "Bikarhênerên mehane yên çalak"
     },
     "periods": {
+      "interactions": "Ev meh",
       "agents": "30 rojên dawî",
       "activeDaily": "Heta niha îro",
       "registered": "Hesabên heyî, ji bilî bingeha kevnar",
