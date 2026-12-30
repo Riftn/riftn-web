@@ -36,6 +36,13 @@ const RUNS = [
   { name: 'home-phone-slow-css', path: '/', phone: true, cpu: 4, intro: true, cssDelay: 1500 },
   { name: 'explore-phone', path: '/explore', phone: true, cpu: 4 },
   { name: 'leaderboard-phone', path: '/leaderboard', phone: true, cpu: 4 },
+  ...[360, 390].flatMap(width => ['system', 'system-light', 'light', 'winter'].flatMap(theme => [
+    { name: `explore-${theme}-${width}`, path: '/explore?q=arcade', phone: true, cpu: 1, width, theme, search: true },
+    { name: `boards-${theme}-${width}`, path: '/arcade?view=list', phone: true, cpu: 1, width, theme, boards: true },
+  ])),
+  ...[360, 390, 1366].map(width => ({
+    name: `street-${width}`, path: '/arcade?view=street', phone: width < 600, cpu: 1, width, street: true,
+  })),
 ];
 
 /** Runs in the page: samples every frame from the very first one. */
@@ -90,7 +97,7 @@ try {
   for (const run of RUNS) {
     const context = await browser.newContext({
       ...(run.phone ? devices['Moto G4'] : {}),
-      viewport: run.phone ? { width: 412, height: 823 } : { width: 1366, height: 860 },
+      viewport: run.phone ? { width: run.width ?? 412, height: run.width === 390 ? 844 : 823 } : { width: 1366, height: 860 },
       deviceScaleFactor: 1,
       serviceWorkers: 'block',
     });
@@ -99,6 +106,7 @@ try {
       await context.route(/\/assets\/index-[^/]+\.css$/, async (r) => { await new Promise((done) => setTimeout(done, run.cssDelay)); await r.continue(); });
     }
     const page = await context.newPage();
+    if (run.theme) await page.addInitScript(theme => localStorage.setItem('dehub.theme', theme), run.theme);
     await page.addInitScript(sampler);
     const cdp = await context.newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: run.cpu });
@@ -112,6 +120,52 @@ try {
     await page.waitForTimeout(RUN_MS);
     await cdp.send('Page.stopScreencast').catch(() => {});
     const { frames, keys } = await page.evaluate(() => window.__firstPaint);
+    if (run.width) {
+      const capture = async step => {
+        await page.screenshot({ path: resolve(output, `${run.name}-${step}.png`) });
+        const layout = await page.evaluate(() => ({
+          width: innerWidth, theme: document.documentElement.dataset.theme, tone: document.documentElement.dataset.systemTone,
+          overflow: document.documentElement.scrollWidth - innerWidth,
+          dialogs: document.querySelectorAll('[role=dialog][data-state=open]').length,
+        }));
+        console.log(run.name, step, JSON.stringify(layout));
+        if (layout.overflow > 1 || layout.dialogs > 1) failures.push(`${run.name} ${step}: ${JSON.stringify(layout)}`);
+      };
+      try {
+        await capture('initial');
+        if (run.search) {
+          await page.locator('a[href="/arcade"]').first().waitFor({ state: 'visible', timeout: 5000 });
+          await capture('destinations');
+        }
+        if (run.boards || run.street) {
+          if (run.street) {
+            await page.locator('[data-street-world][data-revealed]').waitFor({ timeout: 30000 });
+            await capture('lit');
+            await page.locator('[data-street-top] [data-search]').click({ timeout: 4000 });
+          }
+          const button = page.getByRole('button', { name: 'Leaderboards', exact: true }).last();
+          await button.scrollIntoViewIfNeeded({ timeout: 8000 });
+          await capture('shortcut');
+          await button.click({ timeout: 4000 });
+          const dialog = page.getByRole('dialog');
+          const game = dialog.locator('button').filter({ hasText: /street slayer|chestard|crownfall/i }).first();
+          await game.waitFor({ timeout: 6000 });
+          await page.waitForTimeout(450);
+          await capture('directory');
+          await game.click({ timeout: 3000 });
+          await page.waitForTimeout(600);
+          await capture('standings');
+          if (run.street) {
+            await page.keyboard.press('Escape');
+            await page.waitForTimeout(2600);
+            await capture('gate');
+          }
+        }
+      } catch (error) {
+        await capture('interrupted');
+        failures.push(`${run.name}: ${error.message.slice(0, 250)}`);
+      }
+    }
     await context.close();
 
     const dir = resolve(output, run.name);
