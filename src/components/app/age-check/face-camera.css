@@ -1,0 +1,39 @@
+/* The ring round the age check camera, and the soft light that passes over it. */
+.face-camera circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.face-camera-track { opacity: 0.16; }
+.face-camera-fill { opacity: 0; transition: stroke-dashoffset 420ms cubic-bezier(0.25, 0.8, 0.25, 1); }
+/* An empty part would still show its round end as a dot. */
+.face-camera-fill[data-on] { opacity: 1; }
+
+.face-camera-scan::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(to bottom, transparent 30%, rgb(255 255 255 / 0.22) 50%, transparent 70%);
+  transition: opacity 200ms ease-out;
+}
+.face-camera-scan[data-on]::after {
+  opacity: 1;
+  animation: face-camera-scan 2.6s cubic-bezier(0.45, 0, 0.1, 1) infinite alternate;
+}
+@keyframes face-camera-scan {
+  from { transform: translateY(-60%); }
+  to { transform: translateY(60%); }
+}
+
+.face-camera-line { animation: face-camera-line 220ms cubic-bezier(0.25, 0.8, 0.25, 1); }
+@keyframes face-camera-line {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .face-camera-fill { transition: none; }
+  .face-camera-scan::after, .face-camera-line { animation: none; }
+  .face-camera-scan[data-on]::after { opacity: 0; }
+}
