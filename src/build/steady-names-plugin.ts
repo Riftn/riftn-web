@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Plugin } from 'vite';
 import { bundleBoot } from './first-posts-plugin';
+import { phoneMixerAsset } from './phone-mixer-asset';
 import { hashOf, listScript, nameByText, REFERENCE, shortNames, type Chunk } from './steady-names';
 
 /** Files a page starts with (src/build/page-code.ts). They carry one name part together. */
@@ -16,6 +17,10 @@ export function steadyNamesPlugin(root: string): Plugin {
     name: 'steady-names',
     apply: 'build',
     enforce: 'post',
+    // The app opens its own document without the site's list of chunk names.
+    async buildStart() {
+      this.emitFile(await phoneMixerAsset(root));
+    },
     // The bundler's own helper asks for a page's files before the page needs
     // them, by link, and a link does not go through the browser's list.
     transform(code, id) {

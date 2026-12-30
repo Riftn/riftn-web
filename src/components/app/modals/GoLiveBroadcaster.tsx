@@ -24,6 +24,8 @@ import { visualActivity } from '@/lib/visual-activity';
 import { useState, useRef, useEffect, useLayoutEffect, useCallback, lazy, memo, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SwitchCamera, Cable, ScreenShare, ScreenShareOff, PictureInPicture2, Move, Wand2, Palette, Heart, Loader2, AlertTriangle, SignalLow, LayoutTemplate, Layers, SlidersHorizontal, ChevronLeft } from "lucide-react";
+import More from "@/components/ui/cut-icons/more";
+import { LiveViewerActionsProvider } from '@/components/app/live/live-viewer-actions';
 import UserPlus from "@/components/ui/cut-icons/add-account";
 import MicOff from "@/components/ui/cut-icons/mic-off";
 import Video from "@/components/ui/cut-icons/video";
@@ -578,13 +580,13 @@ export function GoLiveBroadcaster({
   // of this panel and two open boards would push it off a laptop screen.
   // A tool temporarily covers chat. Restore the host's choice when it closes.
   const [chatVisible, setChatVisible] = useState(true);
-  type BroadcastTool = 'voice' | 'looks' | 'sounds' | 'guests' | 'scenes' | 'sources' | 'audio';
+  type BroadcastTool = 'more' | 'voice' | 'looks' | 'sounds' | 'guests' | 'scenes' | 'sources' | 'audio';
   const [tool, setTool] = useState<BroadcastTool | null>(null);
   const toggleTool = (next: BroadcastTool) => setTool((current) => current === next ? null : next);
   const openPanel = tool ?? (chatVisible ? 'chat' : 'none');
   const toggleChat = () => {
     setTool(null);
-    setChatVisible(openPanel !== 'chat');
+    setChatVisible(openPanel === 'more' ? !chatVisible : openPanel !== 'chat');
   };
   const [effect, setEffect] = useState<VoiceEffectId>('none');
   const [switchingEffect, setSwitchingEffect] = useState(false);
@@ -796,7 +798,7 @@ export function GoLiveBroadcaster({
    * people icon — the platform-wide chat online count — and a host reading the
    * two together had no way to tell which one was their audience.
    */
-  const watching = useStreamAudience(streamId, phase === 'live' || phase === 'reconnecting') ?? 0;
+  const watching = useStreamAudience(streamId, phase === 'live' || phase === 'reconnecting');
   const [viewersOpen, setViewersOpen] = useState(false);
   const isPrivateLive = useIsMyPrivateLive(streamId ?? undefined);
 
@@ -2572,6 +2574,10 @@ export function GoLiveBroadcaster({
 
   const { walletAddress, user } = useAuth();
   const onAir = phase === 'live' || phase === 'reconnecting';
+  const compactLive = phone && onAir;
+  useEffect(() => {
+    if (!compactLive && tool === 'more') setTool(null);
+  }, [compactLive, tool]);
   const coStream = useCoStreamHost({
     wallet: walletAddress,
     username: user?.username,
@@ -2825,6 +2831,35 @@ export function GoLiveBroadcaster({
   const frameAspect =
     baseSettings?.width && baseSettings?.height ? baseSettings.width / baseSettings.height : 16 / 9;
 
+  const closeTools = () => setTool(null);
+  const closeRow = compactLive ? closeTools : undefined;
+  const showMore = compactLive && tool === 'more';
+  const moreLabel = t('common.more', { defaultValue: 'More' });
+  const closeLabel = t('common.close', { defaultValue: 'Close' });
+  const liveLikes = postLikes ?? room?.likes;
+  const phoneActions = compactLive && (
+    <div className="flex w-max items-center text-white [filter:drop-shadow(0_1px_3px_rgb(0_0_0/0.85))]">
+      {streamId && (
+        <button type="button" className="relative flex h-11 items-center gap-1 px-1 text-[13px] font-semibold"
+          aria-label={guestNudge > 0 ? t('coHost.pending', { defaultValue: 'Co-host, requests or invites waiting' }) : undefined}
+          onClick={() => toggleTool('guests')}>
+          <UserPlus className="size-[21px]" />
+          <span className="max-w-[4.5rem] truncate">{t('coHost.title', { defaultValue: 'Co-host' })}</span>
+          {guestNudge > 0 && <span aria-hidden className="absolute right-0 top-1 size-2 rounded-full bg-red-500" />}
+        </button>
+      )}
+      {hasMultipleCameras && !isWide && videoOn && (
+        <button type="button" className="grid size-11 place-items-center" onClick={flipCamera}
+          aria-label={_copy("copy.43f019ea1334", { defaultValue: "Switch camera" })}>
+          <SwitchCamera className="size-[22px]" />
+        </button>
+      )}
+      <button type="button" className="grid size-11 place-items-center" aria-label={moreLabel} onClick={() => toggleTool('more')}>
+        <More className="size-6" />
+      </button>
+    </div>
+  );
+
   return (
     // A computer gets two columns that never change size: the picture and its
     // controls on the left, and on the right whichever board is open (the chat
@@ -2931,7 +2966,7 @@ export function GoLiveBroadcaster({
              belongs on that edge is now h-8 and shares TOP_CHROME_Y, which also
              clears the notch — a phone's status bar was landing on the chip. */
           <div className={cn('absolute left-3 z-20 flex h-9 items-center gap-2', TOP_CHROME_Y)}>
-            <span
+            {(!compactLive || phase === 'reconnecting') && <span
               data-keep-dark
               className={cn(
                 'flex h-8 items-center gap-1.5 rounded-xl px-3 text-[11px] font-semibold tracking-wide',
@@ -2940,22 +2975,28 @@ export function GoLiveBroadcaster({
             >
               {phase === 'live' ? <LiveDot /> : <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />}
               {statusLabel}
-            </span>
+            </span>}
+            {compactLive && !micOn && hasMic && (
+              <button type="button" className="grid size-11 place-items-center text-white" onClick={toggleMic}
+                aria-label={_copy("copy.a22cb32b0734", { defaultValue: "Unmute microphone" })}>
+                <MicOff className="size-5" />
+              </button>
+            )}
 
             {/* The audience rides beside the live chip rather than on its own
                 line below it — it is the number a host looks for first, and a
                 second row of floating text over a moving picture is noise. */}
             {streamId && (
-              <button type="button" className={cn(GLASS_PILL, 'gap-1.5 text-[11px] text-white')}
+              <button type="button" className={cn(compactLive ? 'inline-flex h-11 min-w-11 items-center justify-center text-sm font-semibold [filter:drop-shadow(0_1px_3px_black)]' : GLASS_PILL, 'gap-1.5 text-white', !compactLive && 'text-[11px]')}
                 aria-label={t('liveStudio.groups.viewers', 'Viewers')} aria-haspopup="dialog" onClick={() => setViewersOpen(true)}>
                 <Eye className="h-3.5 w-3.5" />
-                {watching}
+                {compactLive ? watching != null && watching > 0 && formatCount(watching) : watching ?? 0}
               </button>
             )}
 
-            <span className={cn(GLASS_PILL, 'tabular-nums text-[11px] text-white')}>
+            {!compactLive && <span className={cn(GLASS_PILL, 'tabular-nums text-[11px] text-white')}>
               {formatElapsed(elapsed)}
-            </span>
+            </span>}
             {streamId && fullBleed && isPrivateLive && <PrivateLiveRequestsButton streamId={streamId} className="h-8" />}
           </div>
         )}
@@ -2976,8 +3017,29 @@ export function GoLiveBroadcaster({
         )}
       </div>
 
+      {compactLive && !tool && !(chatVisible && tokenId) && (
+        <div className="absolute inset-x-0 bottom-0 z-20 flex justify-end bg-gradient-to-t from-black/60 to-transparent px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-8">
+          {phoneActions}
+        </div>
+      )}
+      {compactLive && tool && tool !== 'more' && tool !== 'sounds' && (
+        <button type="button" onClick={closeTools}
+          className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] right-3 z-20 h-11 min-w-11 px-2 text-sm font-semibold text-white [text-shadow:0_1px_4px_black]">
+          {t('common.done', { defaultValue: 'Done' })}
+        </button>
+      )}
+      {showMore && (
+        <button type="button" tabIndex={-1} aria-label={closeLabel} onClick={closeTools}
+          className="absolute inset-0 z-30 bg-black/30" />
+      )}
+
       <div
-        className={cn(
+        role={showMore ? 'group' : undefined}
+        aria-label={showMore ? moreLabel : undefined}
+        hidden={compactLive && !showMore}
+        className={compactLive ? (showMore
+          ? 'absolute inset-x-0 bottom-0 z-40 flex max-h-[75dvh] flex-col overflow-y-auto overscroll-contain rounded-t-2xl bg-[#111113] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-white'
+          : 'hidden') : cn(
           'flex items-center gap-2',
           // Wraps on a computer, so the first button is never cut off.
           !fullBleed && 'flex-wrap justify-center',
@@ -2994,7 +3056,23 @@ export function GoLiveBroadcaster({
           beside && 'left-80'
         )}
       >
+        {showMore && (
+          <div className="sticky top-0 z-10 flex min-h-14 shrink-0 items-center gap-3 bg-[#111113]">
+            <h2 className="mr-auto text-base font-semibold">{moreLabel}</h2>
+            <span className="text-xs tabular-nums">{formatElapsed(elapsed)}</span>
+            {liveLikes != null && liveLikes > 0 && (
+              <span className="flex items-center gap-1 text-xs"><Heart className="size-4" />{formatCount(liveLikes)}</span>
+            )}
+            {room?.totalTips != null && room.totalTips > 0 && (
+              <DhbAmount amount={<span>{formatCount(room.totalTips)}</span>} iconClassName="size-4" className="gap-1 text-xs" />
+            )}
+            <button type="button" className="grid size-11 place-items-center" onClick={closeTools} aria-label={closeLabel}>
+              <X className="size-5" />
+            </button>
+          </div>
+        )}
         <ControlButton
+          onSelectRow={closeRow}
           floating={fullBleed}
           active={micOn}
           onClick={toggleMic}
@@ -3011,6 +3089,7 @@ export function GoLiveBroadcaster({
         </ControlButton>
 
         <ControlButton
+          onSelectRow={closeRow}
           floating={fullBleed}
           active={videoOn}
           onClick={toggleVideo}
@@ -3034,6 +3113,7 @@ export function GoLiveBroadcaster({
 
         {canShareScreen && !isCard && (
           <ControlButton
+            onSelectRow={closeRow}
             floating={fullBleed}
             active={!isScreen}
             onClick={isScreen ? requestStopScreenShare : startScreenShare}
@@ -3050,6 +3130,7 @@ export function GoLiveBroadcaster({
 
         {isWide && (
           <ControlButton
+            onSelectRow={closeRow}
             floating={fullBleed}
             // Same convention as the share button: the tinted state is the
             // one you click to switch off, not an error.
@@ -3064,6 +3145,7 @@ export function GoLiveBroadcaster({
 
         {isWide && bubbleOn && (
           <ControlButton
+            onSelectRow={closeRow}
             floating={fullBleed}
             active
             onClick={cycleBubbleCorner}
@@ -3074,7 +3156,7 @@ export function GoLiveBroadcaster({
           </ControlButton>
         )}
 
-        {hasMultipleCameras && !isWide && (
+        {!compactLive && hasMultipleCameras && !isWide && (
           <ControlButton
             floating={fullBleed}
             active
@@ -3090,6 +3172,7 @@ export function GoLiveBroadcaster({
             are and leaves with them when a share takes the frame. */}
         {hasVideo && !isWide && (
           <ControlButton
+            onSelectRow={closeRow}
             floating={fullBleed}
             active pressed={openPanel === 'looks'}
             onClick={() => toggleTool('looks')}
@@ -3101,6 +3184,7 @@ export function GoLiveBroadcaster({
         )}
 
         <ControlButton
+          onSelectRow={closeRow}
           floating={fullBleed}
           active pressed={openPanel === 'voice'}
           onClick={() => toggleTool('voice')}
@@ -3111,6 +3195,7 @@ export function GoLiveBroadcaster({
         </ControlButton>
 
         <ControlButton
+          onSelectRow={closeRow}
           floating={fullBleed}
           active pressed={openPanel === 'sounds'}
           onClick={() => toggleTool('sounds')}
@@ -3121,6 +3206,7 @@ export function GoLiveBroadcaster({
         </ControlButton>
 
         <ControlButton
+          onSelectRow={closeRow}
           floating={fullBleed}
           active pressed={openPanel === 'scenes'}
           onClick={() => toggleTool('scenes')}
@@ -3131,6 +3217,7 @@ export function GoLiveBroadcaster({
         </ControlButton>
 
         <ControlButton
+          onSelectRow={closeRow}
           floating={fullBleed}
           active pressed={openPanel === 'sources'}
           onClick={() => toggleTool('sources')}
@@ -3141,6 +3228,7 @@ export function GoLiveBroadcaster({
         </ControlButton>
 
         <ControlButton
+          onSelectRow={closeRow}
           floating={fullBleed}
           active pressed={openPanel === 'audio'}
           onClick={() => toggleTool('audio')}
@@ -3153,17 +3241,20 @@ export function GoLiveBroadcaster({
         {/* A computer always shows the chat in its own column. */}
         {streamId && fullBleed && (
           <ControlButton
+            onSelectRow={closeRow}
             floating={fullBleed}
-            active pressed={openPanel === 'chat'}
+            active pressed={compactLive ? chatVisible : openPanel === 'chat'}
             onClick={toggleChat}
             disabled={phase === 'error'}
-            label={_copy("copy.1c7cc7287ca8", { defaultValue: "Live chat" })}
+            label={compactLive
+              ? chatVisible ? t('stages.hideChat') : t('stages.showChat')
+              : _copy("copy.1c7cc7287ca8", { defaultValue: "Live chat" })}
           >
             <MessageSquare className="h-5 w-5" />
           </ControlButton>
         )}
 
-        {streamId && (
+        {!compactLive && streamId && (
           <span className="relative inline-flex shrink-0">
             <ControlButton
               floating={fullBleed}
@@ -3184,6 +3275,7 @@ export function GoLiveBroadcaster({
 
         {/* A new tab: leaving this page would end the broadcast. */}
         <ControlButton
+          onSelectRow={closeRow}
           floating={fullBleed}
           active
           onClick={() => window.open('/live-studio', '_blank', 'noopener')}
@@ -3198,7 +3290,7 @@ export function GoLiveBroadcaster({
           Full-bleed drops `watching` from this row: it has moved up beside the
           live chip, where a host looks first, and printing it twice on one
           screen is how the two numbers came to disagree in the first place. */}
-      {streamId && (phase === 'live' || phase === 'reconnecting') && (
+      {!compactLive && streamId && onAir && (
         <div
           className={cn(
             'flex items-center justify-center gap-4 text-[11px] text-zinc-400',
@@ -3215,7 +3307,7 @@ export function GoLiveBroadcaster({
               disabled={!streamId} title={t('liveStudio.groups.viewers', 'Viewers')}
               aria-label={t('liveStudio.groups.viewers', 'Viewers')} aria-haspopup="dialog" onClick={() => setViewersOpen(true)}>
               <Eye className="h-3.5 w-3.5" />
-              {formatCount(watching)}
+              {formatCount(watching ?? 0)}
             </button>
           )}
           {streamId && !fullBleed && isPrivateLive && (
@@ -3308,12 +3400,13 @@ export function GoLiveBroadcaster({
           // it even when the first viewer has yet to join.
           className={cn(
             'absolute left-3 z-20 flex max-h-[70dvh] flex-col justify-end',
-            beside ? 'bottom-4 w-[18.5rem]' : 'right-3 bottom-24 max-w-lg',
+            compactLive ? 'right-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))]' :
+              beside ? 'bottom-4 w-[18.5rem]' : 'right-3 bottom-24 max-w-lg',
           )}
         >
           <Suspense
             fallback={
-              <ChatLinesLoading size="live" count={5} />
+              <><ChatLinesLoading size="live" count={5} />{compactLive && <div className="self-end">{phoneActions}</div>}</>
             }
           >
             {/* isHost: the same panel viewers see on the post page, plus the
@@ -3322,7 +3415,13 @@ export function GoLiveBroadcaster({
                 ObjectId, so host and audience named different rooms and only
                 shared a conversation because the backend ignored the room and
                 put everyone in the platform chat. */}
-            <LivePostChat tokenId={tokenId} streamId={streamId ?? undefined} isHost overlay />
+            {compactLive ? (
+              <LiveViewerActionsProvider value={phoneActions}>
+                <LivePostChat tokenId={tokenId} streamId={streamId ?? undefined} isHost overlay />
+              </LiveViewerActionsProvider>
+            ) : (
+              <LivePostChat tokenId={tokenId} streamId={streamId ?? undefined} isHost overlay />
+            )}
           </Suspense>
         </div>
       )}
@@ -3424,7 +3523,8 @@ export function GoLiveBroadcaster({
         <div
           className={cn(
             'rounded-xl border border-white/10 bg-white/5 p-3',
-            fullBleed && 'absolute inset-x-3 bottom-24 z-20 max-h-[60vh] overflow-y-auto bg-black/80 backdrop-blur-xl'
+            fullBleed && 'absolute inset-x-3 bottom-24 z-20 max-h-[60vh] overflow-y-auto bg-black/80 backdrop-blur-xl',
+            compactLive && 'border-0 bg-[#111113] backdrop-blur-none'
           )}
         >
           <CoStreamHostPanel co={coStream} />
@@ -3463,7 +3563,8 @@ export function GoLiveBroadcaster({
           fullBleed
             ? cn(
                 'absolute right-3 z-20 h-9 w-9 rounded-xl border border-white/20 bg-white/10 text-white backdrop-blur-xl active:bg-white/20',
-                TOP_CHROME_Y
+                TOP_CHROME_Y,
+                compactLive && 'size-11 border-0 bg-transparent backdrop-blur-none [filter:drop-shadow(0_1px_3px_black)]'
               )
             : 'col-start-1 row-start-2 h-12 w-full gap-2 rounded-xl border border-red-500/40 bg-red-500/15 text-sm text-red-300 hover:bg-red-500/25'
         )}
@@ -3489,6 +3590,7 @@ export function GoLiveBroadcaster({
 }
 
 function ControlButton({
+  onSelectRow,
   active,
   pressed,
   onClick,
@@ -3497,6 +3599,7 @@ function ControlButton({
   floating,
   children,
 }: {
+  onSelectRow?: () => void;
   active: boolean;
   /** Its board is open. White, not red: red on this row means "off". */
   pressed?: boolean;
@@ -3512,6 +3615,16 @@ function ControlButton({
   floating?: boolean;
   children: React.ReactNode;
 }) {
+  if (onSelectRow) {
+    return (
+      <button type="button" disabled={disabled}
+        onClick={() => { onSelectRow(); onClick(); }}
+        className="flex min-h-12 w-full shrink-0 items-center gap-3 py-2 text-left text-sm font-medium disabled:opacity-50 [&_svg]:shrink-0">
+        {children}
+        {label}
+      </button>
+    );
+  }
   return (
     <button
       type="button"
