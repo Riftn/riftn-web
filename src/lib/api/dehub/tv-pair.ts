@@ -35,7 +35,8 @@ export async function lookupTvPairing(code: string): Promise<TvPairingTarget | n
     return res?.deviceName ? { deviceName: res.deviceName, expiresAt: res.expiresAt } : null;
   } catch (error) {
     const status = (error as { httpStatus?: number })?.httpStatus;
-    if (status && status < 500) return null;
+    // A timeout, sign-in problem or rate limit says nothing about the code.
+    if (status && [400, 404, 410, 422].includes(status)) return null;
     throw error;
   }
 }
