@@ -107,3 +107,25 @@ it('clears "paused" for a viewer who missed the live coming back', async () => {
   expect(result.current.broadcastPaused).toBe(false);
   expect(result.current.broadcastEnded).toBe(false);
 });
+
+it.each([
+  ['finished', () => calls.getLiveStream.mockResolvedValue({ status: 'ENDED' })],
+  ['deleted', () => calls.getLiveStream.mockRejectedValue(Object.assign(new Error('Stream not found'), { httpStatus: 404 }))],
+])('stops waiting for a live that was %s without a word', async (_what, answer) => {
+  vi.useFakeTimers();
+  answer();
+  const { result } = renderHook(() => useLivePlaybackFeedback('s7', true, true, 'LIVE'));
+  await act(async () => { await vi.advanceTimersByTimeAsync(12_500); });
+  expect(result.current.waitingTooLong).toBe(true);
+  expect(result.current.broadcastEnded).toBe(false);
+  await act(async () => { await vi.advanceTimersByTimeAsync(20_500); });
+  expect(result.current.broadcastEnded).toBe(true);
+});
+
+it('keeps waiting when the status could not be read', async () => {
+  vi.useFakeTimers();
+  calls.getLiveStream.mockRejectedValue(Object.assign(new Error('busy'), { httpStatus: 503 }));
+  const { result } = renderHook(() => useLivePlaybackFeedback('s7', true, true, 'LIVE'));
+  await act(async () => { await vi.advanceTimersByTimeAsync(60_000); });
+  expect(result.current.broadcastEnded).toBe(false);
+});

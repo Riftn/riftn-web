@@ -71,7 +71,7 @@ export function LayersPanel() {
     if (c.kind === 'shape' && c.qr) return t('editor.qr.title', { defaultValue: 'QR code' });
     if (c.kind === 'shape' && c.chart) return t('editor.dataVisual.chart', { defaultValue: 'Chart' });
     if (c.kind === 'shape' && c.table) return t('editor.dataVisual.table', { defaultValue: 'Table' });
-    if (c.kind === 'text') return c.text.split('\n')[0] || t('editor.layers.text');
+    if (c.kind === 'text') return c.text?.split('\n')[0] || t('editor.layers.text');
     if (c.kind === 'shape') return t(`editor.shape.${c.shape}`, { defaultValue: SHAPE_NAMES[c.shape] });
     if ('mediaId' in c) return media.find((m) => m.id === c.mediaId)?.name ?? t('editor.layers.media');
     return '';

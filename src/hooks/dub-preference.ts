@@ -91,6 +91,18 @@ export function synth(): SpeechSynthesis | null {
   return typeof window !== 'undefined' && 'speechSynthesis' in window ? window.speechSynthesis : null;
 }
 
+/**
+ * The device's voices, or none. Privacy browsers (Brave on iPhone) swap in
+ * their own `getVoices` to stop fingerprinting, and that one can throw.
+ */
+export function safeVoices(): SpeechSynthesisVoice[] {
+  try {
+    return synth()?.getVoices() ?? [];
+  } catch {
+    return [];
+  }
+}
+
 /** Best voice for a BCP-47 tag: exact tag first, then same base language,
  *  preferring voices that run on the device over network ones. */
 /** App codes whose device voices are filed under another code. */
@@ -111,13 +123,13 @@ export function pickVoice(voices: SpeechSynthesisVoice[], lang: string | null): 
 export function loadVoices(timeoutMs = 1500): Promise<SpeechSynthesisVoice[]> {
   const s = synth();
   if (!s) return Promise.resolve([]);
-  const now = s.getVoices();
+  const now = safeVoices();
   if (now.length) return Promise.resolve(now);
   return new Promise((resolve) => {
     const done = () => {
       window.clearTimeout(timer);
       s.removeEventListener('voiceschanged', done);
-      resolve(s.getVoices());
+      resolve(safeVoices());
     };
     const timer = window.setTimeout(done, timeoutMs);
     s.addEventListener('voiceschanged', done);
@@ -125,11 +137,11 @@ export function loadVoices(timeoutMs = 1500): Promise<SpeechSynthesisVoice[]> {
 }
 
 export function useSpeechVoices(): SpeechSynthesisVoice[] {
-  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(() => synth()?.getVoices() ?? []);
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(safeVoices);
   useEffect(() => {
     const s = synth();
     if (!s) return;
-    const update = () => setVoices(s.getVoices());
+    const update = () => setVoices(safeVoices());
     update();
     s.addEventListener('voiceschanged', update);
     return () => s.removeEventListener('voiceschanged', update);

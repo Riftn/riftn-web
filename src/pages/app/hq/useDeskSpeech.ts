@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { safeVoices } from '@/hooks/dub-preference';
 import { away } from './away';
 
 export function useDeskSpeech(desk: number, language: string) {
@@ -12,7 +13,7 @@ export function useDeskSpeech(desk: number, language: string) {
     setSpeaking(false);
   }, []);
   useEffect(() => {
-    window.speechSynthesis?.getVoices();
+    safeVoices();
     const hide = () => { if (away()) stop(); };
     document.addEventListener('visibilitychange', hide);
     return () => {
@@ -27,7 +28,7 @@ export function useDeskSpeech(desk: number, language: string) {
       setUnavailable(true);
       return;
     }
-    const voices = engine.getVoices().filter(v => v.localService &&
+    const voices = safeVoices().filter(v => v.localService &&
       v.lang.toLowerCase().split(/[-_]/)[0] === language.toLowerCase().split(/[-_]/)[0]);
     if (!voices.length) { setUnavailable(true); return; }
     const line = new SpeechSynthesisUtterance(text.slice(0,420));

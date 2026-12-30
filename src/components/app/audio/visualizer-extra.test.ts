@@ -26,6 +26,18 @@ describe('audio animation catalogue', () => {
       }
     }
   });
+  it.each([[0, 0], [640, 1]])('draws the cover on the record only when it was decoded (%i px wide)', (naturalWidth, times) => {
+    const drawn: unknown[] = [];
+    const ctx = new Proxy({} as Ctx2D, {
+      get: (_, key) => String(key).startsWith('create') ? () => ({ addColorStop: () => {} })
+        : (...values: unknown[]) => { if (key === 'drawImage') drawn.push(values[0]); },
+      set: () => true,
+    });
+    const listener = new AudioListener();
+    listener.fromSynth(0, .35, [.1, .6, .4, .9]);
+    drawExtra('vinyl', ctx, 280, 280, listener.frame, makePalette(0, false, 'system'), { art: { naturalWidth, naturalHeight: naturalWidth } } as never);
+    expect(drawn).toHaveLength(times);
+  });
   it('keeps all existing styles selectable', () => {
     const keys = EXTRA_STYLES.map(style => style.value);
     expect(new Set(keys).size).toBe(keys.length);

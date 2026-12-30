@@ -76,7 +76,7 @@ export function MessagePickTick({ checked }: { checked: boolean }) {
       data-msg-pick-tick
       aria-hidden="true"
       style={checked ? { background: 'hsl(var(--foreground))', borderColor: 'hsl(var(--foreground))' } : { borderColor: 'hsl(var(--foreground) / 0.35)' }}
-      className={cn('flex h-5 w-5 shrink-0 items-center justify-center self-center rounded-full border transition-colors', checked ? '' : 'border-white/30')}
+      className="flex h-5 w-5 shrink-0 items-center justify-center self-center rounded-full border transition-colors"
     >
       {checked && <span className="block h-[6px] w-[10px] -translate-y-px -rotate-45 border-b-2 border-l-2" style={{ borderColor: 'hsl(var(--background))' }} />}
     </span>
