@@ -72,7 +72,6 @@ import { CONSOLIDATED_GUIDES } from "@/lib/blog-redirects.js";
 // Asks before a tap leaves Riftn or saves a stranger's file; loads after first paint.
 const SafetyGate = React.lazy(() => import("@/components/app/safety/SafetyGate"));
 const DexPage = React.lazy(() => import("@/pages/app/DexPage"));
-const PaintFixture = React.lazy(() => import("../tests/first-paint-fixture"));
 // DM unread total for the nav badges; keeps the messaging stack out of the boot file.
 const BannedApp = lazyWithRetry(() => import("@/components/app/banned/BannedApp"));
 const DesktopNotificationPrompts = lazyWithRetry(() => import("@/components/app/DesktopNotificationPrompts"));
@@ -911,8 +910,6 @@ function OpenApp() {
           {(loc) => (
         <>
         <ImmersiveStandalone pathname={loc.pathname} />
-        {window.location.hostname === '127.0.0.1' && loc.search.includes('paintCase=') &&
-          <Suspense fallback={null}><PaintFixture /></Suspense>}
         <RoutesHere location={loc}>
           {/* On Home the exact root always wins. Skip creating and ranking
               the other routes on each auth update. Use the transition's

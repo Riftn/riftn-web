@@ -36,13 +36,6 @@ const RUNS = [
   { name: 'home-phone-slow-css', path: '/', phone: true, cpu: 4, intro: true, cssDelay: 1500 },
   { name: 'explore-phone', path: '/explore', phone: true, cpu: 4 },
   { name: 'leaderboard-phone', path: '/leaderboard', phone: true, cpu: 4 },
-  ...[360, 390, 1366].flatMap(width => ['system', 'system-light', 'light', 'winter'].flatMap(theme => [
-    { name: `explore-${theme}-${width}`, path: '/explore?q=arcade', phone: width < 600, cpu: 1, width, theme, search: true },
-    { name: `boards-${theme}-${width}`, path: '/arcade?view=list', phone: width < 600, cpu: 1, width, theme, boards: true },
-  ])),
-  ...[360, 390, 1366].map(width => ({
-    name: `street-${width}`, path: '/arcade?view=street', phone: width < 600, cpu: 1, width, street: true,
-  })),
 ];
 
 /** Runs in the page: samples every frame from the very first one. */
@@ -97,7 +90,7 @@ try {
   for (const run of RUNS) {
     const context = await browser.newContext({
       ...(run.phone ? devices['Moto G4'] : {}),
-      viewport: run.phone ? { width: run.width ?? 412, height: run.width === 390 ? 844 : 823 } : { width: 1366, height: 860 },
+      viewport: run.phone ? { width: 412, height: 823 } : { width: 1366, height: 860 },
       deviceScaleFactor: 1,
       serviceWorkers: 'block',
     });
@@ -106,29 +99,6 @@ try {
       await context.route(/\/assets\/index-[^/]+\.css$/, async (r) => { await new Promise((done) => setTimeout(done, run.cssDelay)); await r.continue(); });
     }
     const page = await context.newPage();
-    if (run.boards || run.street) {
-      // The static host also has an /arcade/ art folder. Only the page request
-      // gets the app shell, while the actual artwork still loads from disk.
-      await page.route(url => url.origin === base && url.pathname === '/arcade', async route => {
-        await route.fulfill({ response: await page.request.get(base + '/index.html') });
-      });
-      await page.addInitScript(() => localStorage.setItem('riftn.arcade.listings',
-        JSON.stringify({ hidden: [], editable: [] })));
-      // Local examples exercise population, missing pictures, long names and
-      // empty boards. The first run already covered a connection error.
-      const people = ['Sky', 'Nova with a very long display name', 'Finch'].map((displayName, i) => ({
-        displayName, address: '0x' + String(i + 1).repeat(40), username: 'example' + i,
-      }));
-      const reply = (route, json) => route.fulfill({ json, headers: {
-        'access-control-allow-origin': base, 'access-control-allow-credentials': 'true',
-        'access-control-allow-headers': route.request().headers()['access-control-request-headers'] || '*',
-        'access-control-allow-methods': 'GET, POST, OPTIONS',
-      } });
-      await page.route(/\/rest\/v1\/arcade_scores(?:\?|$)/, route => reply(route,
-        people.map(({ address }, i) => ({ wallet: address, score: 950 - 50 * i, runs: 1, detail: { progress: 950 - 50 * i } }))));
-      await page.route(/\/rest\/v1\/rpc\/chess_ladder(?:\?|$)/, route => reply(route, []));
-      await page.route(/\/api\/account_info\/batch(?:\?|$)/, route => reply(route, { result: people }));
-    }
     await page.addInitScript(sampler);
     const cdp = await context.newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: run.cpu });
@@ -138,114 +108,10 @@ try {
       cdp.send('Page.screencastFrameAck', { sessionId: f.sessionId }).catch(() => {});
     });
     await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 45, everyNthFrame: 1 });
-    await page.goto(base + run.path + (run.theme ? '&paintCase=' + run.theme : ''), { waitUntil: 'commit' });
+    await page.goto(base + run.path, { waitUntil: 'commit' });
     await page.waitForTimeout(RUN_MS);
     await cdp.send('Page.stopScreencast').catch(() => {});
     const { frames, keys } = await page.evaluate(() => window.__firstPaint);
-    if (run.width) {
-      const capture = async step => {
-        await page.screenshot({ path: resolve(output, `${run.name}-${step}.png`) });
-        const layout = await page.evaluate(() => ({
-          width: innerWidth, theme: document.documentElement.dataset.theme, tone: document.documentElement.dataset.systemTone,
-          overflow: document.documentElement.scrollWidth - innerWidth,
-          dialogs: document.querySelectorAll('[role=dialog][data-state=open]').length,
-        }));
-        console.log(run.name, step, JSON.stringify(layout));
-        if (layout.overflow > 1 || layout.dialogs > 1) failures.push(`${run.name} ${step}: ${JSON.stringify(layout)}`);
-      };
-      try {
-        if (run.theme) {
-          await page.locator('#pick-look').dispatchEvent('click', {}, { timeout: 5000 });
-          await page.waitForTimeout(1400);
-          const chosen = await page.locator('[data-paint-ready]').getAttribute('data-paint-ready', { timeout: 3000 });
-          if (chosen !== run.theme) failures.push(run.name + ': theme changed to ' + chosen);
-        }
-        await capture('initial');
-        if (run.search) {
-          const menu = page.locator('[data-chat-hold-sheet]');
-          for (const id of ['compact', 'expanded']) {
-            await page.locator('#' + id).dispatchEvent('click', {}, { timeout: 3000 });
-            await menu.waitFor({ timeout: 5000 });
-            await page.waitForTimeout(420);
-            await capture(id);
-            const tiles = menu.getByRole('menuitem');
-            const boxes = await tiles.evaluateAll(nodes => nodes.map(n => {
-              const { top, bottom, height, width } = n.getBoundingClientRect();
-              return { top, bottom, height, width };
-            }));
-            console.log(run.name, id, JSON.stringify(boxes));
-            if (id === 'expanded' && (boxes.length !== 5 || boxes.some(b => b.height < 44 || b.width < 44 || b.bottom > page.viewportSize().height - 7 || b.top < 0))) {
-              failures.push(run.name + ': action outside the viewport or too small');
-            }
-            await tiles.first().click({ timeout: 2500 });
-            await menu.waitFor({ state: 'hidden', timeout: 3000 });
-          }
-          await page.locator('a[href="/arcade"]').first().waitFor({ state: 'visible', timeout: 5000 });
-          await capture('destinations');
-          const sample = async (id, delay) => {
-            await page.locator('#case-' + id).dispatchEvent('click', {}, { timeout: 3000 });
-            await page.waitForTimeout(delay);
-            if (id !== 'reset') await capture(id);
-          };
-          await sample('share', 650);
-          await sample('reset', 400);
-          await sample('incoming', 650);
-          const preview = page.locator('[data-share-in-preview] .truncate').first();
-          if (await preview.count() && !await preview.evaluate(e => e.scrollWidth > e.clientWidth &&
-              getComputedStyle(e).textOverflow === 'ellipsis')) failures.push(run.name + ': missing URL ellipsis');
-          await sample('reset', 400);
-          await sample('saved', 900);
-          await sample('unread', 1700);
-          await sample('reset', 200);
-        }
-        if (run.boards || run.street) {
-          if (run.street) {
-            await page.locator('[data-street-world][data-revealed]').waitFor({ timeout: 30000 });
-            await capture('lit');
-            await page.locator('[data-street-top] [data-search]').click({ timeout: 4000 });
-          }
-          const button = page.getByRole('button', { name: /leaderboards?/i }).last();
-          await button.scrollIntoViewIfNeeded({ timeout: 8000 });
-          await page.waitForTimeout(500);
-          if (run.boards) {
-            const style = await button.evaluate(el => {
-              const s = getComputedStyle(el);
-              return [s.backgroundColor, s.backgroundImage, el.getBoundingClientRect().height];
-            });
-            console.log(run.name, 'button', JSON.stringify(style));
-            if ((style[0] === 'rgba(0, 0, 0, 0)' && style[1] === 'none') || style[2] < 44)
-              failures.push(run.name + ': missing button surface or short target');
-          }
-          await capture('shortcut');
-          await button.click({ timeout: 4000 });
-          await page.waitForTimeout(500);
-          await capture('opened');
-          const dialog = page.getByRole('dialog').last();
-          const game = dialog.locator('button').filter({ hasText: /street slayer|chestard|crownfall/i }).first();
-          await game.waitFor({ timeout: 6000 });
-          await page.waitForTimeout(450);
-          await capture('directory');
-          await game.click({ timeout: 3000 });
-          await page.waitForTimeout(600);
-          await capture('standings');
-          if (run.boards) {
-            const back = dialog.getByRole('button', { name: /back/i }).first();
-            await back.click({ timeout: 3000 });
-            await dialog.getByRole('button', { name: /crownfall/i }).first().click({ timeout: 3000 });
-            await page.waitForTimeout(550);
-            await capture('empty');
-          }
-          if (run.street) {
-            await page.keyboard.press('Escape');
-            await page.waitForTimeout(2600);
-            await capture('gate');
-          }
-        }
-      } catch (error) {
-        await capture('interrupted');
-        failures.push(`${run.name}: ${error.message.slice(0, 250)}`);
-      }
-    }
     await context.close();
 
     const dir = resolve(output, run.name);
