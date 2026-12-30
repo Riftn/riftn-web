@@ -47,6 +47,7 @@ import { getAuthToken } from '@/lib/api/dehub';
 import { toast } from 'sonner';
 
 import { QUICK_CHAT_REACTIONS } from '@/components/app/chat/reaction-options';
+import { pushRecent, recentFirst } from '@/lib/emoji';
 import { MoreReactionsButton } from '@/components/app/chat/MoreReactionsButton';
 import { profilePath } from '@/lib/profile-path';
 import { stripBold } from '@/lib/bold-markup';
@@ -352,10 +353,10 @@ export function EventChat({ eventId, restricted }: EventChatProps) {
                             </Tooltip>
                             <PopoverContent side="top" align="end" className="w-auto p-1 bg-zinc-800 border-zinc-700 rounded-xl">
                               <div className="flex gap-0.5">
-                                {QUICK_CHAT_REACTIONS.map((emoji) => {
+                                {recentFirst(QUICK_CHAT_REACTIONS, 9).map((emoji) => {
                                   const isActive = walletAddress && msg.reactions?.[emoji]?.some(a => a.toLowerCase() === walletAddress.toLowerCase());
                                   return (
-                                    <button aria-pressed={!!isActive} key={emoji} onClick={() => handleReact(msg.id, emoji)}
+                                    <button aria-pressed={!!isActive} key={emoji} onClick={() => { pushRecent(emoji); handleReact(msg.id, emoji); }}
                                       className={`w-8 h-8 flex items-center justify-center text-sm rounded-lg transition-colors ${isActive ? 'bg-white/15 ring-1 ring-white/30' : 'hover:bg-zinc-700'}`}>
                                       {emoji}
                                     </button>
