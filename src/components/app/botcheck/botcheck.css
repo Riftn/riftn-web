@@ -1,0 +1,26 @@
+/* Verdict colours for /botcheck. Words use the ink, shapes use the fill: on light
+   pages the inks go dark enough to read and the fills stay bright. */
+[data-botcheck] {
+  --bc-good: #5fd694;
+  --bc-fair: #e8cf62;
+  --bc-warn: #ffb454;
+  --bc-bad: #ff8a6b;
+  --bc-good-fill: #5fd694;
+  --bc-fair-fill: #e8cf62;
+  --bc-warn-fill: #ffb454;
+  --bc-bad-fill: #ff7a5c;
+  --bc-plain: hsla(0, 0%, 100%, 0.88);
+  --bc-soft: hsla(0, 0%, 100%, 0.5);
+}
+html:is([data-theme='light'], [data-system-tone='light'], [data-scroller-tone='light']) [data-botcheck] {
+  --bc-good: #0a5c33;
+  --bc-fair: #6b5200;
+  --bc-warn: #7d4300;
+  --bc-bad: #9b1c10;
+  --bc-good-fill: #1f9d5b;
+  --bc-fair-fill: #e0b61a;
+  --bc-warn-fill: #f08a1d;
+  --bc-bad-fill: #d8402b;
+  --bc-plain: #111114;
+  --bc-soft: hsla(240, 4%, 20%, 0.5);
+}

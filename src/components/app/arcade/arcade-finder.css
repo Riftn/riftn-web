@@ -1,0 +1,12 @@
+/* The filter keys keep one quiet fill in every theme. A `bg-white` class would turn each into a glass key of its own. */
+[data-find-key] { --find: 255 255 255; }
+html:is([data-system-tone='light'], [data-theme='light']) [data-find-key] { --find: 17 17 20; }
+[data-find-key='soft'] { background-color: rgb(var(--find) / .07); }
+[data-find-key][aria-pressed='true'] { background-color: rgb(var(--find) / .16); }
+[data-find-key='chip'] { background-color: rgb(var(--find) / .07); }
+html [data-find-key='chip'][aria-pressed='true'], html [data-find-key='solid'] { background-color: rgb(var(--find)); }
+html [data-find-key='chip'][aria-pressed='true']:not(#_), html [data-find-key='solid']:not(#_) { color: #111114 !important; }
+html:is([data-system-tone='light'], [data-theme='light']) :is([data-find-key='chip'][aria-pressed='true'], [data-find-key='solid']):not(#_) { color: #fff !important; }
+@media (hover: hover) {
+  [data-find-key]:is([data-find-key='row'], [data-find-key='soft'], [data-find-key='chip']):not([aria-pressed='true'], :disabled):hover { background-color: rgb(var(--find) / .12); }
+}
