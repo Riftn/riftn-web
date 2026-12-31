@@ -21,7 +21,7 @@ describe('menu groups', () => {
     const groups = groupMenuItems(NAV_ITEMS);
     const labels = (id: string) => groups.find((group) => group.id === id)!.items.map((item) => item.label);
     expect(labels('discover').slice(0, 4)).toEqual(['Live TV', 'Music', 'Stages', 'Books']);
-    expect(labels('create')).toEqual(['My Files', 'Creator', 'Editor', 'Converter', 'Migrate', 'Packs']);
+    expect(labels('create')).toEqual(['My Files', 'Creator', 'Editor', 'Import', 'Packs']);
   });
 
   it('keeps Main to one 3x3 screen', () => {

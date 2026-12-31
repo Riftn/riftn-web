@@ -7,7 +7,6 @@ import AtSign from "@/components/ui/cut-icons/usernames";
 import Tv from "@/components/ui/cut-icons/live-tv";
 import Music2 from "@/components/ui/cut-icons/music";
 import ArrowDownToLine from "@/components/ui/cut-icons/converter";
-import FolderInput from "@/components/ui/cut-icons/migrate";
 import Blog from "@/components/ui/cut-icons/blog";
 import Target from "@/components/ui/cut-icons/target";
 import Shorts from "@/components/ui/cut-icons/shorts";
@@ -110,9 +109,7 @@ export const NAV_ITEMS: NavItem[] = [
   // Music videos, tracks and radio stations, next to Live TV.
   { icon: Music2, label: 'Music', path: '/music' },
   { icon: Blocks, label: 'Apps', path: '/apps' },
-  { icon: ArrowDownToLine, label: 'Converter', path: '/converter' },
-  // The converter's batch twin: one link there, a whole channel here.
-  { icon: FolderInput, label: 'Migrate', path: '/migrate-youtube' },
+  { icon: ArrowDownToLine, label: 'Import', path: '/converter' },
   { icon: Packs, label: 'Packs', path: '/packs' },
   { icon: BarChart3, label: 'Compare Riftn', path: '/compare' },
   { icon: Map, label: 'Guide', path: '/guide' },

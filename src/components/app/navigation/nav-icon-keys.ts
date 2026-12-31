@@ -12,7 +12,7 @@ export const NAV_ICON_KEYS: Record<string, ThemeIconKey> = {
   Careers: 'careers', Stores: 'stores', Fractions: 'market', 'NFT Market': 'nfts', Usernames: 'usernames',
   Accounts: 'accounts', 'Advertise on Riftn': 'ads', Advertising: 'ads', 'Live TV': 'tv', Prompt: 'wand',
   Glossary: 'glossary', 'Compare Riftn': 'glossary', Stats: 'stats', 'Buy Tokens': 'buy',
-  Wallet: 'buy', Affiliate: 'subscriptions', Converter: 'videos', Migrate: 'bridge',
+  Wallet: 'buy', Affiliate: 'subscriptions', 'Import': 'videos',
   Guide: 'pinned', Docs: 'posts', Blog: 'email',
   // Search-only rows (nav-search.ts): only shown once something is typed.
   Videos: 'videos', Shorts: 'videos', Music: 'audio', 'Top 100': 'trophy', 'AI Agents': 'assistant',
