@@ -16,7 +16,8 @@ export const emotes = ['wave', 'clap', 'heart', 'laugh', 'fire', 'dance'] as con
 /** The same, as people see them. */
 export const reactions = [['wave', '👋'], ['clap', '👏'], ['heart', '❤️'], ['laugh', '😂'], ['fire', '🔥'], ['dance', '💃']] as const;
 
-const KEEP = 60;
+/** A week of reading back is kept up to here, so that the page stays light. */
+export const KEEP = 1000;
 /** The newest line under what is there. */
 export const added = (lines: Line[], said: Line) => [...lines, said].slice(-KEEP);
 /** What was written before you came goes in among what you heard yourself, each line once and in order. */
