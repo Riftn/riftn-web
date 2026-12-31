@@ -131,6 +131,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'notifications', anchor: 'notify-new-followers', label: 'New Followers', labelKey: 'settings.newFollowers', keywords: 'follows' },
   { tab: 'notifications', anchor: 'notify-comment-replies', label: 'Comment Replies', labelKey: 'copy.68be60ea70c8', keywords: 'replies' },
   { tab: 'notifications', anchor: 'notify-mentions', label: 'Mentions', labelKey: 'copy.6f32e692ede0', keywords: 'tagged @' },
+  { tab: 'notifications', anchor: 'notify-event-reminders', label: 'Event reminders', labelKey: 'settings.eventReminders', keywords: 'events calendar remind' },
   { tab: 'notifications', anchor: 'notify-tips', label: 'Tips Received', labelKey: 'copy.b9c1fb1d8de8', keywords: 'tips dhb earnings' },
   { tab: 'notifications', anchor: 'notify-subscribers', label: 'New Subscribers', labelKey: 'copy.a0ce07fbc726', keywords: 'subscriptions plan' },
   { tab: 'notifications', anchor: 'notify-ppv', label: 'PPV Purchases', labelKey: 'copy.dbc6e9280cb5', keywords: 'pay per view purchases sales' },
@@ -201,8 +202,10 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'messages', anchor: 'ringtone', label: 'Call ringtone', labelKey: 'ringtone.title', keywords: 'call sound ring tone music upload song' },
   { tab: 'messages', anchor: 'message-fee', label: 'Minimum tip to message me', labelKey: 'settings.messageFee', keywords: 'message fee paid dm price dhb' },
   { tab: 'messages', anchor: 'free-dm-access', label: 'Free DM Access List', labelKey: 'settings.freeAccessList', keywords: 'free list bypass fee add remove username' },
+  { tab: 'messages', anchor: 'list-messages', label: 'Messages sent to a list', labelKey: 'settings.listMessages', keywords: 'broadcast mass message spam group list everyone' },
   { tab: 'messages', anchor: 'do-not-disturb', label: 'Do not disturb', labelKey: 'settings.doNotDisturb', keywords: 'dnd mute silence' },
   { tab: 'messages', anchor: 'messages-status-bar', label: 'Show status bar', labelKey: 'notes.showStatusBar', keywords: 'restore hidden statuses' },
+  { tab: 'messages', anchor: 'chat-bubble-colour', label: 'Bubble colour for all chats', labelKey: 'chatBubble.allTitle', keywords: 'chat bubble colour color message private dm violet blue teal green pink orange' },
   { tab: 'messages', anchor: 'smart-replies', label: 'Suggested replies', labelKey: 'settings.smartReplies', keywords: 'ai smart reply drafts orb suggestions' },
   { tab: 'messages', anchor: 'e2e-encryption', label: 'End-to-End Encryption', labelKey: 'settings.e2eEncryption', keywords: 'encrypted secure' },
 

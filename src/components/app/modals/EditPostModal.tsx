@@ -193,7 +193,7 @@ export function EditPostModal({
   // Who can see it, changeable after posting: Everyone, Followers only, or
   // Only me (hides it without deleting it). Mentioned-only stays a choice for
   // new posts, so it is only listed for a post that already has it.
-  const startVisibility: PostVisibility = currentVisibility === 'followers' || currentVisibility === 'direct' || currentVisibility === 'self' ? currentVisibility : 'public';
+  const startVisibility: PostVisibility = currentVisibility === 'followers' || currentVisibility === 'direct' || currentVisibility === 'self' || currentVisibility === 'lists' ? currentVisibility : 'public';
   const [visibility, setVisibility] = useState<PostVisibility>(startVisibility);
   // Text cap scales with the badge tier; only read once the modal opens,
   // because every feed card mounts this component.
@@ -336,7 +336,7 @@ export function EditPostModal({
     if (replyPolicy !== currentReplyPolicy) params.replyPolicy = replyPolicy;
     const licenseChanged = license !== startLicense;
     if (licenseChanged) params.license = license;
-    const audienceChanged = visibility !== startVisibility && visibility !== 'direct';
+    const audienceChanged = visibility !== startVisibility && visibility !== 'direct' && visibility !== 'lists';
     if (audienceChanged) params.visibility = visibility;
     const nextRating: ContentRating = isMature ? 'mature' : 'safe';
     // The API stores nothing for a safe post, so an unrated one arrives as
@@ -487,6 +487,7 @@ export function EditPostModal({
             <option value="public">{t('postVisibility.public')}</option>
             <option value="followers">{t('postVisibility.followers')}</option>
             {startVisibility === 'direct' && <option value="direct">{t('postVisibility.direct')}</option>}
+            {startVisibility === 'lists' && <option value="lists">{t('postVisibility.selected', 'Selected people only')}</option>}
             <option value="self">{t('postVisibility.self', 'Only me')}</option>
           </select>
         </div>
@@ -827,6 +828,7 @@ export function EditPostModal({
     { value: 'public', label: t('postVisibility.public') },
     { value: 'followers', label: t('postVisibility.followers') },
     ...(startVisibility === 'direct' ? [{ value: 'direct' as PostVisibility, label: t('postVisibility.direct') }] : []),
+    ...(startVisibility === 'lists' ? [{ value: 'lists' as PostVisibility, label: t('postVisibility.selected', 'Selected people only') }] : []),
     { value: 'self', label: t('postVisibility.self', 'Only me') },
   ], setVisibility);
   const replyChoices = choices<ReplyPolicy>(t('replyPolicy.label'), replyPolicy, [

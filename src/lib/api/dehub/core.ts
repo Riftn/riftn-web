@@ -3,6 +3,7 @@ import { ACCOUNT_BANNED_EVENT } from '@/lib/account-banned';
 import { isKidsModeLocked } from "@/lib/kids-mode-lock";
 import { MAX_ATTACHMENT_SIZE } from '@/lib/attachments';
 import { noteImageSizes } from '@/lib/image-size-hints';
+import { showTestVersions } from '@/lib/post-test';
 import { noteCoAuthors } from '@/lib/co-author-store';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { API_ORIGIN, backupRelayBase } from '@/lib/api/api-origin';
@@ -681,6 +682,7 @@ export async function apiCall<T>(
   const data = await response.json();
   noteImageSizes(data);
   noteCoAuthors(data);
+  showTestVersions(data);
   return data;
 }
 

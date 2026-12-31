@@ -15,6 +15,7 @@
  */
 
 import { sendPostStatsBeacon } from '@/lib/api/dehub/post-stats';
+import { shownTestVersion } from '@/lib/post-test';
 
 const REPORT_EVERY_MS = 15_000;
 
@@ -52,7 +53,7 @@ function report(el: HTMLMediaElement, s: Session): void {
   s.sentMaxPos = position;
   s.lastSentAt = Date.now();
   const duration = Number.isFinite(el.duration) ? Math.floor(el.duration) : 0;
-  sendPostStatsBeacon('watch-time', { tokenId: Number(s.tokenId), sessionId: s.sessionId, seconds: played, position, duration });
+  sendPostStatsBeacon('watch-time', { tokenId: Number(s.tokenId), sessionId: s.sessionId, seconds: played, position, duration, ...shownTestVersion(s.tokenId) });
 }
 
 function onTime(this: HTMLMediaElement) {

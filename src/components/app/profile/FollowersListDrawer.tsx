@@ -22,14 +22,21 @@ import UnfollowIcon from '@/components/ui/cut-icons/unfollow';
 import BlockedIcon from '@/components/ui/cut-icons/blocked';
 import ReportIcon from '@/components/ui/cut-icons/report';
 import DeleteIcon from '@/components/ui/cut-icons/delete';
+import CopyIcon from '@/components/ui/cut-icons/copy';
+import LookIcon from '@/components/ui/cut-icons/appearance';
+import MergeIcon from '@/components/ui/cut-icons/migrate';
+import PeopleIcon from '@/components/ui/cut-icons/add-account';
 import MinusIcon from '@/components/ui/cut-icons/minus';
+import LinkIcon from '@/components/ui/cut-icons/link';
 import ShareIcon from '@/components/ui/cut-icons/share';
+import PostIcon from '@/components/ui/cut-icons/edit';
 import { AnimatePresence } from 'framer-motion';
 import { PanelOnPage, PanelSheet } from '@/components/app/page-kit/PanelSheet';
 import { CleanUpBar, useFollowingCleanUp } from '@/components/app/profile/FollowingCleanUp';
 import { formatRelativeTime } from '@/i18n/date-locale';
-import { ListBroadcastSheet } from '@/components/app/profile/ListBroadcastSheet';
-import type { BroadcastKind } from '@/lib/list-broadcast';
+import { ListBroadcastSheet, WaitingBroadcasts } from '@/components/app/profile/ListBroadcastSheet';
+import { ListInviteSheet } from '@/components/app/profile/ListInviteSheet';
+import { ListLookSheet, ListPeopleSheet, ListTile, MergeListsSheet } from '@/components/app/profile/ListManageSheets';
 
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -52,7 +59,11 @@ import { openHidePerson } from '@/lib/hide-person';
 import { useFollowOverrides, toggleFollowFor, markFollowedFor } from '@/hooks/use-follow';
 import { useAuth } from '@/contexts/AuthContext';
 import { useReauthHandler } from '@/hooks/use-reauth-handler';
+import { useListInvites } from '@/hooks/use-list-invites';
+import { closeListInvite } from '@/lib/api/dehub/list-invites';
 import { useFollowGroups, MAX_GROUPS, MAX_GROUP_NAME, FAVORITES_GROUP_ID, type FollowGroup } from '@/hooks/use-follow-groups';
+import { useListLooks } from '@/lib/follow-group-looks';
+import { storageImage } from '@/lib/media-url';
 import {
   dropFromLists,
   dropPerson,
@@ -74,7 +85,7 @@ import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 import { openDmDock } from '@/hooks/use-dm-dock';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
-import { AppState } from '@/components/app/AppState';
+import { AppState, type AppStateAction } from '@/components/app/AppState';
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { FollowBackAllButton, FollowBackAllSheet, type FollowBackAllStage } from '@/components/app/profile/FollowBackAllSheet';
 import { ReportModal } from '@/components/app/modals/ReportModal';
@@ -295,6 +306,9 @@ interface SheetAction {
   onSelect: () => void;
 }
 
+const UpIcon = ({ className }: { className?: string }) => <Back className={cn(className, 'rotate-90')} />;
+const DownIcon = ({ className }: { className?: string }) => <Back className={cn(className, '-rotate-90')} />;
+
 const listActionClass = 'flex h-9 min-w-0 flex-1 items-center justify-center gap-1.5 rounded-[10px] border border-white/10 bg-white/[0.05] px-2 text-[13px] font-semibold text-zinc-100 transition-colors [@media(hover:hover)]:hover:bg-white/[0.1] [@media(hover:hover)]:hover:text-white';
 
 function SheetRows({ actions }: { actions: SheetAction[] }) {
@@ -326,7 +340,7 @@ type SheetState =
   | { kind: 'confirm'; action: 'block' | 'removeFollower'; user: UserListItem }
   | { kind: 'sort' }
   | { kind: 'bulkAddToList' }
-  | { kind: 'list'; group: FollowGroup }
+  | { kind: 'list' | 'listLook' | 'listMerge' | 'listPeople' | 'listInvite'; group: FollowGroup }
   | { kind: 'deleteList'; group: FollowGroup };
 
 /** Each tab scrolls in a box of its own, laid over the others: only the picked one shows. */
@@ -340,7 +354,7 @@ interface PeopleRowsProps extends Pick<NetworkRowProps, 'onUserClick' | 'onFollo
   /** Why this list is not for you to see, when that is the answer. */
   closed?: string;
   onRetry: () => void;
-  empty: { search: string } | { title: string; description?: string };
+  empty: { search: string } | { title: string; description?: string; action?: AppStateAction };
   viewer?: string | null;
   isNew?: (user: UserListItem, index: number) => boolean;
   /** Set while people are being picked. */
@@ -372,7 +386,7 @@ function PeopleRows({ users, loading, failed, closed, onRetry, empty, viewer, is
   if (users.length === 0) {
     return 'search' in empty
       ? <AppState icon="search" kind="search-empty" size="drawer" title={t('follow.noResults')} description={t('follow.noMatches', { query: empty.search })} />
-      : <AppState icon="accounts" kind="empty" size="drawer" title={empty.title} description={empty.description} />;
+      : <AppState icon="accounts" kind="empty" size="drawer" title={empty.title} description={empty.description} primaryAction={empty.action} />;
   }
   return (
     <div role="list" className="flex flex-col">
@@ -525,11 +539,15 @@ export function FollowersListDrawer({
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [sheet, setSheet] = useState<SheetState | null>(null);
   const [reportUser, setReportUser] = useState<string | null>(null);
-  const { groups, createGroup, renameGroup, deleteGroup, toggleMember, addMembers, removeMembers, toggleFavorite, moveGroup } = useFollowGroups();
+  const { groups, createGroup, renameGroup, deleteGroup, duplicateGroup, mergeGroups, setLook, toggleMember, addMembers, removeMembers, toggleFavorite, moveGroup } = useFollowGroups();
+  const looks = useListLooks();
+  const invites = useListInvites(open && isOwn && tab === 'lists').data;
+  /** A link to a list that is gone would let people join nothing. */
+  const closeInvites = (ids: string[]) => invites?.links.filter(l => ids.includes(l.listId)).forEach(l => { closeListInvite(l.listId).catch(() => undefined); });
   // Select and act (on a list): pick people, then message, share, add or remove them together.
   const [selectMode, setSelectMode] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
-  const [broadcast, setBroadcast] = useState<{ kind: BroadcastKind; recipients: string[]; audience: string } | null>(null);
+  const [broadcast, setBroadcast] = useState<{ kind: 'message' | 'share'; recipients: string[] } | null>(null);
   const [activeListId, setActiveListId] = useState<string | null>(null);
   const activeList = groups.find(g => g.id === activeListId) || null;
   useEffect(() => { setSelectMode(false); setSelected([]); setBroadcast(null); }, [activeListId, tab]);
@@ -734,6 +752,13 @@ export function FollowersListDrawer({
   const favorites = groups.find(g => g.id === FAVORITES_GROUP_ID);
   const listName = useCallback((group: FollowGroup) =>
     group.id === FAVORITES_GROUP_ID ? t('network.favorites', 'Favorites') : group.name, [t]);
+
+  const duplicateList = (group: FollowGroup) => {
+    const copied = (name: string) => t('network.copyName', { name });
+    // The word for "copy" stays readable on a list with a long name.
+    const room = MAX_GROUP_NAME - copied('').length;
+    duplicateGroup(group.id, copied(listName(group).slice(0, room)));
+  };
 
   const rowActions = (user: UserListItem): SheetAction[] => {
     const name = nameOf(user);
@@ -1208,20 +1233,65 @@ export function FollowersListDrawer({
             </div>
           )}
           <SheetRows actions={[
-            ...(index > 0 ? [{ key: 'up', label: t('network.moveUp', 'Move up'), icon: Back, onSelect: () => moveGroup(group.id, -1) }] : []),
-            ...(index < groups.length - 1 ? [{ key: 'down', label: t('network.moveDown', 'Move down'), icon: Next, onSelect: () => moveGroup(group.id, 1) }] : []),
+            { key: 'people', label: t('network.editPeople'), icon: PeopleIcon, onSelect: () => setSheet({ kind: 'listPeople', group }) },
+            { key: 'invite', label: t('network.invite.menu'), icon: LinkIcon, onSelect: () => setSheet({ kind: 'listInvite', group }) },
+            { key: 'look', label: t('network.listLook'), icon: LookIcon, onSelect: () => setSheet({ kind: 'listLook', group }) },
+            ...(groups.length < MAX_GROUPS ? [{ key: 'duplicate', label: t('network.duplicateList'), icon: CopyIcon, onSelect: () => { duplicateList(group); close(); } }] : []),
+            ...(groups.length > 1 ? [{ key: 'merge', label: t('network.mergeLists'), icon: MergeIcon, onSelect: () => setSheet({ kind: 'listMerge', group }) }] : []),
+            ...(index > 0 ? [{ key: 'up', label: t('network.moveUp', 'Move up'), icon: UpIcon, onSelect: () => moveGroup(group.id, -1) }] : []),
+            ...(index < groups.length - 1 ? [{ key: 'down', label: t('network.moveDown', 'Move down'), icon: DownIcon, onSelect: () => moveGroup(group.id, 1) }] : []),
             { key: 'delete', label: t('network.deleteList', 'Delete list'), icon: DeleteIcon, danger: true, onSelect: () => setSheet({ kind: 'deleteList', group }) },
           ]} />
         </PanelSheet>
       );
     }
-    const group = sheet.group;
+    // The list as it is now, not as it was when its menu opened.
+    const group = groups.find(g => g.id === sheet.group.id) ?? sheet.group;
+    if (sheet.kind === 'listLook') {
+      return <ListLookSheet key="sheet" group={group} name={listName(group)} look={looks[group.id]} onChange={(patch) => setLook(group.id, patch)} onClose={close} />;
+    }
+    if (sheet.kind === 'listInvite') {
+      return <ListInviteSheet key="sheet" group={group} name={listName(group)} me={currentUserAddress || ''} look={looks[group.id]} onClose={close} />;
+    }
+    if (sheet.kind === 'listMerge') {
+      return (
+        <MergeListsSheet
+          key="sheet"
+          group={group}
+          groups={groups}
+          nameOf={listName}
+          onMerge={(others, removeOthers) => {
+            const undo = mergeGroups(group.id, others, removeOthers);
+            if (removeOthers) closeInvites(others);
+            close();
+            toast.success(t('network.mergedInto', { count: others.length, list: listName(group) }), { action: { label: t('common.undo', 'Undo'), onClick: undo } });
+          }}
+          onClose={close}
+        />
+      );
+    }
+    if (sheet.kind === 'listPeople') {
+      return (
+        <ListPeopleSheet
+          key="sheet"
+          group={group}
+          name={t('network.peopleOn', { name: listName(group) })}
+          me={currentUserAddress || ''}
+          onSave={(add, remove) => {
+            if (add.length) addMembers(group.id, add);
+            if (remove.length) removeMembers(group.id, remove);
+            close();
+          }}
+          onClose={close}
+        />
+      );
+    }
     return (
       <PanelSheet key="sheet" data-network-sheet="" title={t('network.deleteListTitle', { name: listName(group), defaultValue: 'Delete {{name}}?' })} onClose={close}>
         <p className="px-3 pb-3 text-[14px] leading-5 text-zinc-400">{t('network.deleteListBody', 'You keep following everyone in it. Only the list goes.')}</p>
         <div className="flex flex-col gap-1.5 px-1 pb-2">
           <Button
-            onClick={() => { deleteGroup(group.id); if (activeListId === group.id) setActiveListId(null); close(); }}
+            onClick={() => { deleteGroup(group.id); closeInvites([group.id]); if (activeListId === group.id) setActiveListId(null); close(); }}
             className="h-[42px] w-full bg-red-500/15 text-[14px] text-red-400 [@media(hover:hover)]:hover:bg-red-500/25"
           >
             {t('network.deleteList', 'Delete list')}
@@ -1251,6 +1321,7 @@ export function FollowersListDrawer({
         </Button>
       </div>
       <p className="text-[12px] leading-4 text-zinc-400">{t('network.listsHint', 'Only you can see your lists. Each one is also a filter on your Following feed.')}</p>
+      <WaitingBroadcasts />
       {listsPending ? (
         <PageRowsLoading rows={3} />
       ) : groups.length === 0 ? (
@@ -1264,9 +1335,7 @@ export function FollowersListDrawer({
                 onClick={() => { setActiveListId(group.id); setSearchQuery.initialize(''); setDebouncedSearch(''); }}
                 className="flex min-h-[52px] min-w-0 flex-1 items-center gap-3 text-left"
               >
-                <span className="flex h-6 w-6 shrink-0 items-center justify-center text-white">
-                  {group.id === FAVORITES_GROUP_ID ? <LikeIcon className="h-5 w-5" /> : <SaveIcon className="h-5 w-5" />}
-                </span>
+                <ListTile id={group.id} look={looks[group.id]} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[14px] font-semibold leading-5 text-white">{listName(group)}</span>
                   <span className="block text-[13px] leading-5 text-zinc-400">
@@ -1317,6 +1386,7 @@ export function FollowersListDrawer({
 
         {inListView && activeList && (
           <div data-list-hub className="px-4 pb-2">
+            {looks[activeList.id]?.cover && <img src={storageImage(looks[activeList.id].cover, 960)} alt="" className="mb-2 h-24 w-full rounded-2xl object-cover md:h-32" />}
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -1326,6 +1396,7 @@ export function FollowersListDrawer({
               >
                 <Back className="h-4 w-4" />
               </button>
+              {!looks[activeList.id]?.cover && looks[activeList.id] && <ListTile id={activeList.id} look={looks[activeList.id]} />}
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[15px] font-semibold leading-5 text-white">{listName(activeList)}</p>
                 <p className="truncate text-[12px] leading-4 text-zinc-400">
@@ -1333,36 +1404,55 @@ export function FollowersListDrawer({
                   {' · '}{t('network.privateList', 'Private list')}
                 </p>
               </div>
+              <button
+                type="button"
+                data-list-action="people"
+                onClick={() => setSheet({ kind: 'listPeople', group: activeList })}
+                aria-label={t('network.editPeople')}
+                title={t('network.editPeople')}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-300 [@media(hover:hover)]:hover:bg-white/[0.06] [@media(hover:hover)]:hover:text-white"
+              >
+                <PeopleIcon className="h-[18px] w-[18px]" />
+              </button>
+              <button
+                type="button"
+                onClick={() => { setRenameDraft(activeList.id === FAVORITES_GROUP_ID ? '' : activeList.name); setSheet({ kind: 'list', group: activeList }); }}
+                aria-label={t('network.listOptions', { name: listName(activeList), defaultValue: 'Options for {{name}}' })}
+                title={t('network.listOptions', { name: listName(activeList), defaultValue: 'Options for {{name}}' })}
+                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-zinc-400 [@media(hover:hover)]:hover:bg-white/[0.08] [@media(hover:hover)]:hover:text-white"
+              >
+                <MoreVertical className="h-4 w-4" />
+              </button>
             </div>
             {isOwn && activeList.members.length > 0 && (
               <div role="toolbar" aria-label={listName(activeList)} className="mt-2 flex gap-2">
                 <button
                   type="button"
                   data-list-action="message"
-                  onClick={() => setBroadcast({ kind: 'message', recipients: activeList.members, audience: listName(activeList) })}
+                  onClick={() => setBroadcast({ kind: 'message', recipients: activeList.members })}
                   className={listActionClass}
                 >
-                  <MessagesIcon className="h-4 w-4" />
-                  {t('network.listMessage', 'Message')}
+                  <MessagesIcon className="h-4 w-4 shrink-0 max-[380px]:hidden" />
+                  <span className="truncate">{t('network.sendToEach')}</span>
                 </button>
                 <button
                   type="button"
-                  data-list-action="share"
-                  onClick={() => setBroadcast({ kind: 'share', recipients: activeList.members, audience: listName(activeList) })}
+                  data-list-action="post"
+                  onClick={() => navigate(`/app/upload?list=${encodeURIComponent(activeList.id)}`)}
                   className={listActionClass}
                 >
-                  <ShareIcon className="h-4 w-4" />
-                  {t('network.listShare', 'Share')}
+                  <PostIcon className="h-4 w-4 shrink-0 max-[380px]:hidden" />
+                  <span className="truncate">{t('network.postToList')}</span>
                 </button>
                 <button
                   type="button"
                   data-list-action="select"
                   aria-pressed={selectMode}
+                  aria-label={selectMode ? t('common.cancel', 'Cancel') : t('network.listSelect', 'Select')}
                   onClick={() => { setSelectMode(v => !v); setSelected([]); }}
-                  className={cn(listActionClass, selectMode && 'bg-white/[0.14] text-white')}
+                  className={cn(listActionClass, 'w-11 flex-none px-0', selectMode && 'bg-white/[0.14] text-white')}
                 >
-                  <Check className="h-4 w-4" />
-                  {selectMode ? t('common.cancel', 'Cancel') : t('network.listSelect', 'Select')}
+                  {selectMode ? <X className="h-4 w-4" /> : <Check className="h-4 w-4" />}
                 </button>
               </div>
             )}
@@ -1472,7 +1562,7 @@ export function FollowersListDrawer({
                 onRetry={() => void listMembers.retry()}
                 empty={debouncedSearch
                   ? { search: debouncedSearch }
-                  : { title: t('network.listEmpty', 'No one in this list yet'), description: t('network.listEmptyDesc', 'Open the menu next to anyone you follow and pick Add to list.') }}
+                  : { title: t('network.listEmpty', 'No one in this list yet'), description: t('network.listEmptyAdd'), action: { label: t('network.editPeople'), onClick: () => setSheet({ kind: 'listPeople', group: activeList }) } }}
                 viewer={currentUserAddress}
                 showFollowsYou
                 onUserClick={onUserClickStable}
@@ -1500,8 +1590,8 @@ export function FollowersListDrawer({
             </button>
             <span className="flex-1" />
             {([
-              ['message', MessagesIcon, t('network.listMessage', 'Message'), () => setBroadcast({ kind: 'message', recipients: selected, audience: t('network.selectedPeople', { count: selected.length, defaultValue: '{{count}} people' }) })],
-              ['share', ShareIcon, t('network.listShare', 'Share'), () => setBroadcast({ kind: 'share', recipients: selected, audience: t('network.selectedPeople', { count: selected.length, defaultValue: '{{count}} people' }) })],
+              ['message', MessagesIcon, t('network.listMessage', 'Message'), () => setBroadcast({ kind: 'message', recipients: selected })],
+              ['share', ShareIcon, t('network.listShare', 'Share'), () => setBroadcast({ kind: 'share', recipients: selected })],
               ['add', SaveIcon, t('network.addToList', 'Add to list'), () => setSheet({ kind: 'bulkAddToList' })],
               ['remove', MinusIcon, t('network.removeSelected', 'Remove from list'), () => {
                 const group = activeList;
@@ -1535,8 +1625,8 @@ export function FollowersListDrawer({
             <ListBroadcastSheet
               key="broadcast"
               kind={broadcast.kind}
-              audience={broadcast.audience}
               recipients={broadcast.recipients}
+              people={listMembers.users}
               me={currentUserAddress}
               onClose={() => setBroadcast(null)}
             />

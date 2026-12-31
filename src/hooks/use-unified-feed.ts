@@ -1,3 +1,5 @@
+import { shownVisibility } from '@/lib/post-visibility';
+import type { PostVisibility } from '@/lib/api/dehub/types';
 import { isStreamLive } from '@/lib/live-status';
 import { shortWallet } from '@/lib/person-name';
 import { articleRestrictions } from '@/lib/article-translation';
@@ -11,6 +13,7 @@ import { articleRestrictions } from '@/lib/article-translation';
  */
 
 import { noteCoAuthors } from '@/lib/co-author-store';
+import { showTestVersions } from '@/lib/post-test';
 import { homeRecoveryDelay } from '@/lib/homeRecoveryDelay';
 import { isSignInWall, noteSignInWall } from '@/lib/sign-in-wall';
 import { useEffect, useMemo, useState } from 'react';
@@ -151,7 +154,9 @@ export interface UnifiedFeedItem {
   /** Who may reply; absent means anyone. */
   replyPolicy?: 'public' | 'followers' | 'following' | 'mentioned';
   /** Who may see it; absent means everyone. */
-  visibility?: 'public' | 'followers' | 'direct';
+  visibility?: PostVisibility;
+  justMe?: boolean;
+  toLists?: boolean;
   /** Published for children — see the field on BaseFeedItem. */
   forKids?: boolean;
   /** Signed-in viewers only — read totalViews via resolveViewCount instead. */
@@ -411,7 +416,7 @@ function mapVideoItem(item: UnifiedFeedItem, index: number): VideoItem {
     quotePolicy: item.quotePolicy,
     license: item.license,
     downloads: item.downloads,
-    visibility: item.visibility,
+    visibility: shownVisibility(item),
     quoteRevoked: item.quoteRevoked,
     isQuotePost: !!item.isQuotePost,
     quotedPost: item.quoteRevoked ? null : item.quotedPost ?? null,
@@ -528,7 +533,7 @@ function mapImagePost(item: UnifiedFeedItem, index: number): ImagePost {
     quotePolicy: item.quotePolicy,
     license: item.license,
     downloads: item.downloads,
-    visibility: item.visibility,
+    visibility: shownVisibility(item),
     quoteRevoked: item.quoteRevoked,
     isQuotePost: !!item.isQuotePost,
     quotedPost: item.quoteRevoked ? null : item.quotedPost ?? null,
@@ -613,7 +618,7 @@ function mapTextPost(item: UnifiedFeedItem, index: number): TextPost {
     quotePolicy: item.quotePolicy,
     license: item.license,
     downloads: item.downloads,
-    visibility: item.visibility,
+    visibility: shownVisibility(item),
     quoteRevoked: item.quoteRevoked,
     isQuotePost: !!item.isQuotePost,
     quotedPost: item.quoteRevoked ? null : item.quotedPost ?? null,
@@ -850,6 +855,7 @@ async function loadUnifiedFeedPage(args: {
   }, viewer);
   if (!sideRow) noteSignInWall(response);
   noteCoAuthors(response);
+  showTestVersions(response);
 
   // Store the shuffleSeed from the first page for subsequent pages
   if (params.sortBy === 'random' && response.shuffleSeed && pageParam === 1 && shuffleSeedRef) {

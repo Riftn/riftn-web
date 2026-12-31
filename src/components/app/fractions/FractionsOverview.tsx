@@ -34,7 +34,6 @@ import { cn } from '@/lib/utils';
 import { ppvTokenLabel, tokenLabel } from '@/lib/token-label';
 import { useMarketActivity } from '@/hooks/use-market-activity';
 import { ActivityRow as ActivityFeedRow, ActivityRowSkeleton } from './ActivityFeed';
-import { UsernameExamples } from '@/components/app/usernames/UsernameExamples';
 import { useBrowseUsernames } from '@/hooks/use-username-market';
 import type { UsernameListing } from '@/lib/api/dehub/username-market';
 import { lazyWithRetry } from '@/lib/lazy-with-retry';
@@ -460,7 +459,6 @@ function UsernamesRow() {
           ))}
         </div>
       )}
-      <UsernameExamples query={query} />
     </>
   );
 }

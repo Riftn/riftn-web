@@ -1,3 +1,4 @@
+import { shownVisibility } from '@/lib/post-visibility';
 import { articleRestrictions } from '@/lib/article-translation';
 /**
  * Shared NFT → FeedItem mapper
@@ -47,7 +48,7 @@ function mapNFTToVideoItem(nft: DeHubNFT): VideoItem {
     license: nft.license,
     downloads: nft.downloads,
     duetOf: duetOfPost(nft as any),
-    visibility: nft.visibility,
+    visibility: shownVisibility(nft),
     isQuotePost: nft.isQuotePost,
     quotedPost: nft.quoteRevoked ? null : nft.quotedPost,
     quoteRevoked: nft.quoteRevoked,
@@ -120,7 +121,7 @@ function mapNFTToImagePost(nft: DeHubNFT): ImagePost {
     quotePolicy: nft.quotePolicy,
     license: nft.license,
     downloads: nft.downloads,
-    visibility: nft.visibility,
+    visibility: shownVisibility(nft),
     isQuotePost: nft.isQuotePost,
     quotedPost: nft.quoteRevoked ? null : nft.quotedPost,
     quoteRevoked: nft.quoteRevoked,
@@ -194,7 +195,7 @@ function mapNFTToTextPost(nft: DeHubNFT): TextPost {
     quotePolicy: nft.quotePolicy,
     license: nft.license,
     downloads: nft.downloads,
-    visibility: nft.visibility,
+    visibility: shownVisibility(nft),
     isQuotePost: nft.isQuotePost,
     quotedPost: nft.quoteRevoked ? null : nft.quotedPost,
     quoteRevoked: nft.quoteRevoked,

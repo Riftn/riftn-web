@@ -48,6 +48,7 @@ import dehubCoin from '@/assets/dehub-coin.png';
 import { GeneratedEventCover } from './GeneratedEventCover';
 import { FriendsAtEvent } from './FriendsAtEvent';
 import { EditEventDrawer } from './EditEventDrawer';
+import { SendReminder } from './SendReminder';
 import { EventTranslateControl, useEventTranslation } from './EventTranslation';
 import { ShareEntityDrawer } from '@/components/app/ShareEntityDrawer';
 import { dehubLinkFor } from '@/lib/dehub-links';
@@ -189,6 +190,8 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
   const startDate = new Date(event.starts_at);
   const goingList = allRsvps.filter(r => r.status === 'going' || r.status === 'approved');
   const interestedList = allRsvps.filter(r => r.status === 'interested');
+  const notMe = (r: EventRsvp) => r.wallet_address.toLowerCase() !== walletAddress?.toLowerCase();
+  const isOver = (event.ends_at ? new Date(event.ends_at).getTime() : startDate.getTime() + 3 * 3_600_000) < Date.now();
   const pendingList = allRsvps.filter(r => r.status === 'pending');
 
   const handleRsvp = (status: 'going' | 'interested') => {
@@ -454,6 +457,11 @@ export function EventDetailDrawer({ event, open, onOpenChange }: EventDetailDraw
                     </button>}
                   </div>
                 </div>
+              )}
+
+              {canModerateEvent && open && !isOver && (
+                <SendReminder eventId={event.id} hasCommunity={!!event.community_id}
+                  going={goingList.filter(notMe).length} maybe={interestedList.filter(notMe).length} />
               )}
 
               {/* Inline Chat — hidden behind gate or private block */}

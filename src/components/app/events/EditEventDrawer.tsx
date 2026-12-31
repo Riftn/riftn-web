@@ -26,6 +26,12 @@ import type { CommunityEvent } from '@/hooks/use-events';
 import { toast } from 'sonner';
 import { EventCoverPicker } from './EventCoverPicker';
 import { uploadEventCover } from './event-cover';
+import { EventReminderFields } from './EventReminderFields';
+import { useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/contexts/AuthContext';
+import { datedTime } from '@/lib/event-presets';
+import { eventRemindersKey, useEventReminders } from '@/hooks/use-event-reminders';
+import { inTime, saveReminders, type ReminderAudience } from '@/lib/event-reminders';
 
 interface EditEventDrawerProps {
   event: CommunityEvent;
@@ -36,6 +42,12 @@ interface EditEventDrawerProps {
 export function EditEventDrawer({ event, open, onOpenChange }: EditEventDrawerProps) {
   const { t } = useTranslation();
   const updateEvent = useUpdateEvent();
+  const { walletAddress } = useAuth();
+  const queryClient = useQueryClient();
+  const reminders = useEventReminders(event.id, open);
+  // null = as saved.
+  const [remind, setRemind] = useState<{ minutes: number[]; who: ReminderAudience } | null>(null);
+  const reminding = remind ?? (reminders.data ? { minutes: reminders.data.minutes, who: reminders.data.who } : null);
 
   const [title, setTitle] = useDraftState(`form:src/components/app/events/EditEventDrawer.tsx:title:${event.id}`, event.title);
   const [description, setDescription] = useDraftState(`form:src/components/app/events/EditEventDrawer.tsx:description:${event.id}`, event.description || '');
@@ -110,7 +122,13 @@ export function EditEventDrawer({ event, open, onOpenChange }: EditEventDrawerPr
         },
       },
       {
-        onSuccess: () => { setTitle.complete(title, title); setDescription.complete(description, description); setLocation.complete(location, location); setStartTime.complete(startTime, startTime); setEndTime.complete(endTime, endTime); onOpenChange(false); },
+        onSuccess: () => {
+          if (remind && walletAddress) {
+            saveReminders(event.id, walletAddress, remind.minutes.filter((m) => inTime(startsAt, m)), remind.who)
+              .then((next) => queryClient.setQueryData(eventRemindersKey(event.id), next))
+              .catch(() => toast.error(t('events.remindersNotSaved', 'The reminders were not saved. Set them again under Edit.')));
+          }
+          setTitle.complete(title, title); setDescription.complete(description, description); setLocation.complete(location, location); setStartTime.complete(startTime, startTime); setEndTime.complete(endTime, endTime); onOpenChange(false); },
       }
     );
   };
@@ -242,6 +260,12 @@ export function EditEventDrawer({ event, open, onOpenChange }: EditEventDrawerPr
               maxLength={2000}
             />
           </div>
+
+          {reminding && (
+            <EventReminderFields minutes={reminding.minutes} who={reminding.who} startsAt={datedTime(startDate, startTime)}
+              hasCommunity={!!event.community_id}
+              onMinutes={(minutes) => setRemind({ ...reminding, minutes })} onWho={(who) => setRemind({ ...reminding, who })} />
+          )}
 
           <div className="flex gap-3">
             <KitButton variant="quiet" className="flex-1" onClick={() => onOpenChange(false)}>

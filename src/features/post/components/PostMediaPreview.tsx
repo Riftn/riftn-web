@@ -40,6 +40,7 @@ import { VideoTextLayer } from './VideoTextLayer';
 import { hasVideoEdits, svgMatrixValues, videoEditsMatrix, vignetteBackground, type PostVideoEdits } from '../lib/video-edits';
 import { isPaintingFile } from '@/lib/painting/engine';
 import { grabVideoFrame } from '../lib/video-frames';
+import { CoverTitleTest } from './CoverTitleTest';
 import { SuggestedCovers } from './SuggestedCovers';
 import { VideoSoundButton } from './VideoSoundButton';
 import { spanText } from '@/lib/short-span';
@@ -119,6 +120,7 @@ export interface MediaPageApi {
   setLook: (index: number, look: string) => void;
   setTrim: (index: number, start: number, end: number) => void;
   toggleSound: (item: MediaFile) => void;
+  setCoverTest?: (index: number, test: MediaFile['coverTest']) => void;
   editAlt: (index: number) => void;
   move: (from: number, to: number) => void;
   remove: (index: number) => void;
@@ -819,6 +821,7 @@ export function PostMediaPreview({
     editAlt: setAltEditorIndex,
     move: onMove,
     remove: onRemove,
+    setCoverTest: onUpdateMedia && ((index, coverTest) => onUpdateMedia(index, { coverTest })),
     draftVideo,
   });
 
@@ -882,7 +885,7 @@ export function PostMediaPreview({
             style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
           >
             {media.map((m, index) => (
-              <div key={m.preview} data-audio-preview-item={m.type === 'audio' || undefined} data-photo-index={m.type === 'image' ? index : undefined} className={`relative flex-shrink-0 snap-center ${m.type === 'video' ? 'max-w-full' : ''} ${dropIndex === index && draggingIndex !== index ? 'ring-2 ring-white rounded-2xl' : ''}`}>
+              <div key={m.preview} data-audio-preview-item={m.type === 'audio' || undefined} data-photo-index={m.type === 'image' ? index : undefined} className={`relative flex-shrink-0 snap-center ${m.type === 'video' ? 'w-full' : ''} ${dropIndex === index && draggingIndex !== index ? 'ring-2 ring-white rounded-2xl' : ''}`}>
                 {m.type === 'image' ? (
                   /* ==================== IMAGE PREVIEW ==================== */
                   <div className="relative h-[160px] sm:h-[200px] md:h-[240px] rounded-2xl overflow-hidden bg-zinc-900">
@@ -1211,6 +1214,12 @@ export function PostMediaPreview({
                           onAddThumbnail(index, cover);
                         }}
                       />
+                    )}
+
+                    {onUpdateMedia && !!m.duration && (
+                      <div className="text-white">
+                        <CoverTitleTest item={m} onChange={(coverTest) => onUpdateMedia(index, { coverTest })} aspect={videoTileGeometry(videoRatios[m.preview] ?? 1, m.videoEdits).aspect} />
+                      </div>
                     )}
 
                     <DraftVideoProgress draft={draftVideo} />

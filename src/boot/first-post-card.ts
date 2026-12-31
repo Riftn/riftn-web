@@ -18,6 +18,7 @@ import { compactPreview, linkCard, type LinkCard } from '@/lib/link-card';
 import { extractReplayUrl } from '@/lib/live-replay';
 import { hasStreamEnded, isStreamLive } from '@/lib/live-status';
 import { displayPostTitle } from '@/lib/post-caption';
+import { showTestVersion } from '@/lib/post-test';
 import { storedPostAspect } from '@/lib/video-aspect';
 
 /** On a computer a photo less wide than this runs to its card's edges over a blurred copy (WIDE_RAILS_MAX_ASPECT). */
@@ -97,6 +98,7 @@ export function firstPostCard(row: FeedRow, whole = false, links: FirstLinks = {
   const song = type === 'audio' || type === 'feed-audio';
   const kind = type === 'feed-images' ? 'image' : type === 'feed-simple' ? 'text' : type === 'video' || type === 'live' || song ? 'video' : null;
   if (!kind || !row.tokenId || !row.minter) return null;
+  showTestVersion(row);
   const path = extractAvatarPath(row);
   const card: FirstPostCard = {
     id: String(row.tokenId),

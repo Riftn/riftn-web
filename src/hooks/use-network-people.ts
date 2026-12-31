@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import {
   useInfiniteQuery,
+  useQueries,
   useQuery,
   type InfiniteData,
   type QueryClient,
@@ -242,6 +243,27 @@ export function useListMembers(viewer: string | null | undefined, list: { id: st
     isLoading: on && !data && !query.isLoadingError,
     failed: on && query.isLoadingError,
     retry: query.refetch,
+  };
+}
+
+/** The rows of several lists together, each person once. Someone you no longer follow has none. */
+export function useListPeople(viewer: string | null | undefined, lists: { id: string; members: string[] }[]) {
+  const queries = useQueries({
+    queries: lists.map(list => ({ ...membersQuery(viewer, list.id, list.members), enabled: !!viewer && list.members.length > 0 })),
+  });
+  const users = new Map<string, UserListItem>();
+  queries.forEach((query, i) => {
+    const on = new Set(lists[i].members);
+    query.data?.users.forEach(u => { if (on.has(lower(u.address))) users.set(lower(u.address), u); });
+  });
+  users.delete(lower(viewer));
+  return {
+    users: [...users.values()],
+    /** Every list has answered for everyone on it. */
+    complete: queries.every((query, i) => !lists[i].members.length || coversAll(query.data, lists[i].members)),
+    isLoading: queries.some(query => query.isLoading),
+    failed: queries.some(query => query.isLoadingError),
+    retry: () => queries.forEach(query => { if (query.isLoadingError) void query.refetch(); }),
   };
 }
 

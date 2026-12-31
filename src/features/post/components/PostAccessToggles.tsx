@@ -20,6 +20,8 @@ import EyeOff from "@/components/ui/cut-icons/hidden";
 import Check from "@/components/ui/cut-icons/check";
 import Users from "@/components/ui/cut-icons/communities";
 import { MintPostToggle } from './MintPostToggle';
+import { ListAudiencePicker, useListReach } from './ListAudiencePicker';
+import { NO_LISTS, type ListAudience } from '@/lib/post-lists';
 
 import MessageCircle from "@/components/ui/cut-icons/messages";
 import Search from "@/components/ui/cut-icons/search";
@@ -133,6 +135,9 @@ interface PostAccessTogglesProps {
   /** Who may see the post. Left out for a quote or a livestream, which are always public. */
   visibility?: PostVisibility;
   setVisibility?: (value: PostVisibility) => void;
+  /** Which lists a post for lists goes to. Lists are only offered where this is passed. */
+  listAudience?: ListAudience;
+  setListAudience?: (value: ListAudience) => void;
   isForKids: boolean;
   setIsForKids: (value: boolean) => void;
   /**
@@ -243,6 +248,8 @@ export function PostAccessToggles({
   setReplyPolicy,
   visibility = 'public',
   setVisibility,
+  listAudience = NO_LISTS,
+  setListAudience,
   isForKids,
   setIsForKids,
   shopLinks,
@@ -620,6 +627,7 @@ export function PostAccessToggles({
     setShopListingIds?.(value.listingIds);
   };
 
+  const reach = useListReach(listAudience);
   const off = t('createPage.off', { defaultValue: 'Off' });
   const on = t('createPage.on', { defaultValue: 'On' });
   const none = t('createPage.none', { defaultValue: 'None' });
@@ -664,10 +672,15 @@ export function PostAccessToggles({
             { value: 'followers', label: t('postVisibility.followers') },
             { value: 'direct', label: t('postVisibility.direct') },
             { value: 'self', label: t('quotePolicy.nobody') },
+            ...(setListAudience ? [{ value: 'lists', label: t('network.lists', 'Lists') }] : []),
           ]}
           onChange={(v) => setVisibility(v as PostVisibility)}
           title={visibility === 'direct' ? t('postVisibility.directHint') : undefined}
+          shown={visibility === 'lists' && listAudience.lists.length ? reach : undefined}
         />
+      )}
+      {setVisibility && setListAudience && visibility === 'lists' && (
+        <div className="cp-tile-more"><ListAudiencePicker value={listAudience} onChange={setListAudience} /></div>
       )}
       {setReplyPolicy && (
         <ChoiceTile icon={<MessageSquareReply />} label={t('replyPolicy.label')} value={replyPolicy} offValue="public"
@@ -1070,10 +1083,14 @@ export function PostAccessToggles({
               { value: 'direct', label: t('postVisibility.direct') },
               // Only the author can read it. Same words as the quote setting's "Only me".
               { value: 'self', label: t('quotePolicy.nobody') },
+              ...(setListAudience ? [{ value: 'lists', label: t('network.lists', 'Lists') }] : []),
             ]}
             onChange={(v) => setVisibility(v as PostVisibility)}
             hint={visibility === 'direct' ? t('postVisibility.directHint') : undefined}
-          />
+            note={visibility === 'lists' && listAudience.lists.length ? reach : undefined}
+          >
+            {setListAudience && visibility === 'lists' && <ListAudiencePicker value={listAudience} onChange={setListAudience} />}
+          </ChoiceRow>
         )}
 
         {setAllowLyricSongs && (
@@ -1798,6 +1815,8 @@ export function ChoiceRow({
   options,
   onChange,
   hint,
+  note,
+  children,
 }: {
   icon: ReactNode;
   label: string;
@@ -1807,6 +1826,10 @@ export function ChoiceRow({
   options: { value: string; label: string }[];
   onChange: (value: string) => void;
   hint?: string;
+  /** What the pick comes to, before the switch: "247 people". */
+  note?: string;
+  /** More to pick, under the choices. */
+  children?: ReactNode;
 }) {
   const on = value !== offValue;
   // Once the switch is on, the open default is listed beside the narrower
@@ -1822,6 +1845,7 @@ export function ChoiceRow({
           <span className="text-sm text-white">{label}</span>
           {!on && <span className="text-xs text-white/50 truncate">({offLabel})</span>}
         </div>
+        {note && <span className="ml-auto shrink-0 text-xs tabular-nums text-white/70">{note}</span>}
         <Switch
           checked={on}
           onCheckedChange={(next) => onChange(next ? options[0].value : offValue)}
@@ -1851,6 +1875,7 @@ export function ChoiceRow({
         </div>
       )}
       {on && hint && <p className="mb-1 pl-6 text-xs text-white/60">{hint}</p>}
+      {on && children && <div className="mb-1 mt-2 pl-6">{children}</div>}
     </div>
   );
 }

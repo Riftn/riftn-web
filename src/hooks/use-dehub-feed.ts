@@ -7,6 +7,7 @@
  * @module hooks/use-dehub-feed
  */
 
+import { shownVisibility } from '@/lib/post-visibility';
 import { useMemo } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { grownPage } from '@/lib/grown-page';
@@ -248,7 +249,7 @@ export function mapNFTToVideoItem(nft: DeHubNFT, index: number): VideoItem {
     subscriberPlans: (nft as any).plansDetails,
     isQuotePost: nft.isQuotePost,
     quotedPost: nft.quoteRevoked ? null : nft.quotedPost,
-    visibility: nft.visibility,
+    visibility: shownVisibility(nft),
     quotePolicy: nft.quotePolicy,
     quoteRevoked: nft.quoteRevoked,
     isOwner: nft.isOwner ?? false,
@@ -375,7 +376,7 @@ export function mapNFTToImagePost(nft: DeHubNFT, index: number): ImagePost {
     bountyCurrency: nft.streamInfo?.addBountyTokenSymbol || 'DHB',
     isQuotePost: nft.isQuotePost,
     quotedPost: nft.quoteRevoked ? null : nft.quotedPost,
-    visibility: nft.visibility,
+    visibility: shownVisibility(nft),
     quotePolicy: nft.quotePolicy,
     quoteRevoked: nft.quoteRevoked,
     isOwner: nft.isOwner ?? false,
@@ -474,7 +475,7 @@ export function mapNFTToLiveStream(nft: DeHubNFT, index: number): LiveStream {
     spoilerText: nft.spoilerText,
     quotePolicy: nft.quotePolicy,
     license: nft.license,
-    visibility: nft.visibility,
+    visibility: shownVisibility(nft),
     quoteRevoked: nft.quoteRevoked,
     isQuotePost: nft.isQuotePost,
     quotedPost: nft.quoteRevoked ? null : nft.quotedPost,

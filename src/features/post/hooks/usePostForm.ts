@@ -77,6 +77,8 @@ import type { TextPost, ImagePost, VideoItem } from '@/types/feed.types';
 import type { DeHubNFT, PostVisibility, QuotePolicy, ReplyPolicy } from '@/lib/api/dehub/types';
 import { getDefaultLicense, type PostLicense } from '@/lib/post-license';
 import { getDefaultVisibility } from '@/lib/post-visibility';
+import { readGroups } from '@/lib/follow-groups';
+import { listReach, NO_LISTS, type ListAudience } from '@/lib/post-lists';
 import { addedAsIs, type PostFileDraft } from '@/lib/api/dehub/post-files';
 import type { PostChainId } from '@/components/app/ChainSelector';
 import { normalizeCategoryList } from '@/lib/category-names';
@@ -325,6 +327,8 @@ export function usePostForm(
   // (Settings > Privacy), read fresh so a change there reaches an open composer.
   const [visibilityChoice, setVisibility] = useState<PostVisibility | null>(null);
   const visibility: PostVisibility = visibilityChoice ?? getDefaultVisibility(user?.customs as Record<string, unknown> | undefined);
+  // With 'lists': which ones, and who is left out.
+  const [listAudience, setListAudience] = useState<ListAudience>(NO_LISTS);
   const [isEnhancing, setIsEnhancing] = useState(false);
   // AI menu > Translate: what the draft said before, kept so it can be undone
   // until the post goes out or the writer types over the translation.
@@ -1396,6 +1400,7 @@ export function usePostForm(
     setLicense(null);
     setStitchPolicy(null);
     setVisibility(null);
+    setListAudience(NO_LISTS);
     setScheduledDate(null);
     setDripGap(null);
     setTitleText.complete(titleText, '');
@@ -1478,6 +1483,7 @@ export function usePostForm(
         shopLinks,
         shopListingIds,
         visibility,
+        listAudience: visibility === 'lists' ? listAudience : undefined,
         contentWarning,
         quotePolicy,
         replyPolicy,
@@ -1524,7 +1530,7 @@ export function usePostForm(
     isPPV, ppvAmount, ppvPreviewSeconds, ppvCurrency, isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal,
     w2eCurrency, isTokenGated, tokenContract, tokenSymbol, tokenAmount, poll, postFile,
     scheduledDate, chainId, shopLinks, shopListingIds,
-    visibility, contentWarning, quotePolicy, replyPolicy, licenseChoice, quotedPost]);
+    visibility, listAudience, contentWarning, quotePolicy, replyPolicy, licenseChoice, quotedPost]);
 
   const loadDraft = useCallback((draft: Draft) => {
     setText(draft.text);
@@ -1562,7 +1568,10 @@ export function usePostForm(
     if (p.postFile !== undefined) setPostFile(p.postFile ?? null);
     if (p.shopLinks !== undefined) setShopLinks(p.shopLinks as ShopLink[]);
     if (p.shopListingIds !== undefined) setShopListingIds(p.shopListingIds);
-    if (p.visibility !== undefined) setVisibility(p.visibility);
+    if (p.visibility !== undefined) {
+      setVisibility(p.visibility);
+      setListAudience(p.listAudience ?? NO_LISTS);
+    }
     if (p.contentWarning !== undefined) setContentWarning(p.contentWarning);
     if (p.quotePolicy !== undefined) setQuotePolicy(p.quotePolicy);
     if (p.replyPolicy !== undefined) setReplyPolicy(p.replyPolicy);
@@ -1713,6 +1722,11 @@ export function usePostForm(
     // refuses one without (VISIBILITY_NEEDS_MENTION); say so before uploading.
     if (visibility === 'direct' && !liveMode && !/@[a-zA-Z0-9_]{1,30}\b/.test(text)) {
       toast.error(t('postVisibility.needsMention'));
+      return;
+    }
+    const listPeople = visibility === 'lists' && !liveMode ? listReach(listAudience, readGroups(), user?.address) : undefined;
+    if (listPeople && !listPeople.length) {
+      toast.error(t('postVisibility.needsPeople', 'Pick a list with someone on it'));
       return;
     }
 
@@ -2283,6 +2297,7 @@ export function usePostForm(
         license: liveMode ? undefined : license,
         postFile: sentFile,
         visibility: liveMode ? undefined : visibility,
+        audience: listPeople,
       };
       const uploadWithFile = (percent: number) => setUploadProgress(Math.round(percent * 0.6)); // XHR bytes map to 0-60%
 
@@ -2454,6 +2469,14 @@ export function usePostForm(
       if (stitchPolicy && postType === 'video' && !mintResponse.duplicate) {
         void saveRemixSettings({ tokenId: String(mintResponse.createdTokenId), allowStitch: stitchPolicy }).catch(() => {
           toast.error(_copy("remixLinks.stitch.settingFailed", { defaultValue: "Your post is up, but its stitch setting was not saved. Change it from Edit post." }));
+        });
+      }
+
+      // The other covers and title go up once there is a post to try them on.
+      const coverTest = postType === 'video' && !mintResponse.duplicate ? media.find(m => m.type === 'video')?.coverTest : undefined;
+      if (coverTest) {
+        void import('../lib/cover-test').then(m => m.sendCoverTest(mintResponse.createdTokenId, coverTest, submittedTitle)).catch(() => {
+          toast.error(_copy('postTest.notStarted', { defaultValue: 'Your post is up, but the cover and title test did not start.' }));
         });
       }
 
@@ -3224,7 +3247,7 @@ export function usePostForm(
     effectiveShouldMint, appBounty, queryClient, t, mintFee, mintStorage, isMature, isForKids,
     selectedCategory, shopLinks, shopListingIds, myPlanIds,
     postQuota?.outstandingDhb, refreshPostQuota, onLiveStreamReady,
-    isQuoting, quotedPost, playlistUpload, onPosted, contentWarning, hideAssetCards, hiddenLinkPreviews, postLayout, comicBorder, quotePolicy, replyPolicy, license, visibility, stitchPolicy,
+    isQuoting, quotedPost, playlistUpload, onPosted, contentWarning, hideAssetCards, hiddenLinkPreviews, postLayout, comicBorder, quotePolicy, replyPolicy, license, visibility, listAudience, stitchPolicy,
     _copy,
   ]);
 
@@ -3276,6 +3299,7 @@ export function usePostForm(
       license,
       stitchPolicy,
       visibility,
+      listAudience,
       isEnhancing,
       translatedDraft,
       isPosting,
@@ -3332,6 +3356,7 @@ export function usePostForm(
       setStitchPolicy,
       setReplyPolicy,
       setVisibility,
+      setListAudience,
       handleImageSelect,
       addImageFiles: processImageFiles,
       handleVideoSelect,
