@@ -14,9 +14,11 @@ const Buy = lazy(() => import('@/components/app/live/LiveGiftBuyDrawer').then(({
  * busker all use this one.
  */
 export function TipHat({ to, square, embedded, signIn }: { to: string; square: SquareLine; embedded: boolean; signIn: () => void }) {
-  const { t } = useTranslation(), { tips, me, purse, tip } = square;
+  const { t, i18n } = useTranslation(), { tips, me, purse, tip } = square;
   const [open, setOpen] = useState(false);
   const [pick, setPick] = useState(0);
+  /** What they typed, where they would rather not take a quick pick. */
+  const [typed, setTyped] = useState('');
   const [has, setHas] = useState<number | null>(null);
   const [state, setState] = useState<'pick' | 'sending' | 'thanks'>('pick');
   const [trouble, setTrouble] = useState<TipTrouble>();
@@ -27,7 +29,7 @@ export function TipHat({ to, square, embedded, signIn }: { to: string; square: S
   useEffect(() => { if (open) { look(); panel.current?.focus(); } }, [open, look]);
   useEffect(() => {
     if (state !== 'thanks') return;
-    const timer = setTimeout(() => { setState('pick'); setPick(0); setOpen(false); }, 2600);
+    const timer = setTimeout(() => { setState('pick'); setPick(0); setTyped(''); setOpen(false); }, 2600);
     return () => clearTimeout(timer);
   }, [state]);
 
@@ -52,13 +54,17 @@ export function TipHat({ to, square, embedded, signIn }: { to: string; square: S
     <header><h2>{t('square.tip', 'Leave a tip')}</h2><button className="square-icon" aria-label={t('common.close', 'Close')} onClick={() => setOpen(false)}><Close /></button></header>
     {state === 'thanks' ? <p role="status" className="square-thanks">{t('square.tipThanks', 'Thank you! Watch what happens')}</p> : <>
       <div className="square-row" role="group" aria-label={t('square.tipAmount', 'How many tokens')}>
-        {tips.amounts.map(amount => <button key={amount} aria-pressed={pick === amount} disabled={state === 'sending'} onClick={() => choose(amount)}><Coins />{formatCount(amount)}</button>)}
+        {tips.amounts.map(amount => <button key={amount} aria-pressed={!typed && pick === amount} disabled={state === 'sending'} onClick={() => { setTyped(''); choose(amount); }}><Coins />{formatCount(amount)}</button>)}
       </div>
+      {!!tips.least && <form className="square-own" onSubmit={event => { event.preventDefault(); if (!short) void pay(); }}>
+        <input inputMode="numeric" enterKeyHint="done" autoComplete="off" value={typed} disabled={state === 'sending'} aria-label={t('square.tipOwn', 'Or type an amount')} placeholder={t('square.tipOwn', 'Or type an amount')}
+          onChange={event => { const digits = event.target.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 9); setTyped(digits); choose(Number(digits)); }} />
+      </form>}
       <p>{has === null ? t('square.tipWhere', 'Tips are in tokens and go to Riftn.') : t('square.tipHave', { defaultValue: 'You have {{tokens}} tokens. Tips go to Riftn.', tokens: formatCount(has) })}</p>
       {short && <p role="alert">{t('square.tipShort', 'Not enough tokens for this tip')}</p>}
       {why && <p role="alert">{why}</p>}
       {short && !embedded ? <button className="square-main" onClick={() => setBuying(true)}>{t('square.tipBuy', 'Get tokens')}</button>
-        : <button className="square-main" disabled={!pick || short || state === 'sending'} onClick={() => void pay()}>{state === 'sending' ? t('square.tipSending', 'Sending…') : pick ? t('square.tipPay', { defaultValue: 'Tip {{tokens}} tokens', tokens: formatCount(pick) }) : t('square.tipPick', 'Pick an amount')}</button>}
+        : <button className="square-main" disabled={!pick || short || state === 'sending'} onClick={() => void pay()}>{state === 'sending' ? t('square.tipSending', 'Sending…') : pick ? t('square.tipPay', { defaultValue: 'Tip {{tokens}} tokens', tokens: pick.toLocaleString(i18n.language) }) : t('square.tipPick', 'Pick an amount')}</button>}
     </>}
     {buying && <Suspense fallback={null}><Buy open onOpenChange={setBuying} returnTo={t('square.title', 'Town Hall Square')} onFunded={() => { setTrouble(undefined); look(); }} /></Suspense>}
   </section>;

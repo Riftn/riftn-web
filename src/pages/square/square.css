@@ -100,6 +100,7 @@ html:has(.square){scrollbar-gutter:auto}
 .square-tip{left:50%;bottom:calc(var(--base) + 64px);transform:translateX(-50%);width:min(360px,calc(100% - 24px));z-index:3;outline:0}
 .square-tip .square-row{flex-wrap:nowrap}
 .square-tip .square-row button{font-variant-numeric:tabular-nums}
+.square-tip .square-own{display:flex;margin-top:8px}
 .square-tip .square-thanks{padding:10px 0 14px;font-size:15px;color:#fff}
 /* The canvas is the person on its left half and their shape on its right: only the left shows. */
 .square-mirror canvas{position:absolute;top:0;left:50%;height:100%;width:auto;aspect-ratio:4/3;margin-left:-90px;mask:linear-gradient(90deg,#0000,#000 5% 45%,#0000 50%);mix-blend-mode:screen}

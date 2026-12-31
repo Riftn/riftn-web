@@ -1,5 +1,5 @@
 import type { crowd } from './crowd';
-import { ACTS, out, settle, STAND } from './ground';
+import { ACTS, BUSKER, out, settle, STAND } from './ground';
 import { near } from './newyear';
 import type { Play } from './troupe';
 import type { Corner } from './wire';
@@ -52,7 +52,7 @@ export function folk(people: People, corners: Corner[], winter: boolean, dice = 
   };
   const all = REGULARS.map((who, i) => ({ ...who, n: FOLK + i, at: settle(...who.from, corners), to: settle(...who.from, corners), face: 0, wait: 1 + i * 2, met: -1e3, next: 0, line: '', until: 0, begun: 0, hands: 0, stuck: 0 }));
   type One = typeof all[number];
-  const solid = [STAND, ...Object.values(ACTS)];
+  const solid = [STAND, BUSKER, ...Object.values(ACTS)];
   /** One step towards a place, round whatever stands in between. */
   const go = (one: One, x: number, z: number, dt: number) => {
     const dx = x - one.at[0], dz = z - one.at[1], away = Math.hypot(dx, dz); if (away < 0.06) return true;
