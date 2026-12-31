@@ -40,6 +40,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { EditionOptions } from '@/components/app/collect/EditionOptions';
+import type { EditionChoice } from '@/lib/api/dehub/content';
 import { previewImport, type ImportPreview } from '@/lib/api/dehub/youtube-import';
 import { isYouTubeMusicLink, type MediaKind } from '@/lib/converter-sources';
 import { cn } from '@/lib/utils';
@@ -61,6 +63,7 @@ export interface ImportDetails {
   isMusic: boolean;
   /** Minted once it is posted. Off for every import until turned on. */
   mint: boolean;
+  edition?: EditionChoice;
 }
 
 interface Props {
@@ -85,6 +88,7 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
   const [removeAudio, setRemoveAudio] = useState(false);
   const [isMusic, setIsMusic] = useState(false);
   const [mint, setMint] = useState(false);
+  const [edition, setEdition] = useState<{ value: EditionChoice; valid: boolean }>({ value: {}, valid: true });
   const [preview, setPreview] = useState<ImportPreview | null>(null);
 
   // Keyed on the URL rather than on `open`: reopening the dialog for a
@@ -101,6 +105,7 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
     setRemoveAudio(false);
     setIsMusic(isYouTubeMusicLink(url));
     setMint(false);
+    setEdition({ value: {}, valid: true });
 
     previewImport(url)
       .then(result => {
@@ -126,7 +131,7 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
     // Sent, so importing this link again starts from its own words.
     setName.clear();
     setDescription.clear();
-    onConfirm({ name: name.trim(), description: description.trim(), rotation: mediaKind === 'video' ? rotation : 0, removeAudio: mediaKind === 'video' && removeAudio, isMusic: mediaKind === 'video' && isMusic, mint });
+    onConfirm({ name: name.trim(), description: description.trim(), rotation: mediaKind === 'video' ? rotation : 0, removeAudio: mediaKind === 'video' && removeAudio, isMusic: mediaKind === 'video' && isMusic, mint, edition: mint ? edition.value : undefined });
   };
 
   const kindLabel = t(`converter.kind${mediaKind[0].toUpperCase()}${mediaKind.slice(1)}`);
@@ -207,6 +212,7 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
               <Switch checked={mint} onCheckedChange={setMint} />
             </label>
           </div>
+          {mint && <EditionOptions value={edition.value} onChange={(value, valid) => setEdition({ value, valid })} />}
 
           {/* Only shown when the preview came back and said so. A live stream
               cannot be imported at all, and finding that out after queueing is
@@ -223,6 +229,7 @@ export function ImportDetailsDialog({ open, url, mediaKind, onCancel, onConfirm 
           <Button
             variant="glass"
             onClick={confirm}
+            disabled={mint && !edition.valid}
           >
             {t('converter.reviewConfirm')}
           </Button>

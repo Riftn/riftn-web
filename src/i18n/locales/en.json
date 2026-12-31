@@ -26580,6 +26580,7 @@
     }
   },
   "collect": {
+    "fullNft": "Full NFT",
     "editionSummary": "{{copies}} copies · {{royalty}} on resales",
     "removeFileAsk": "Remove this file?",
     "editionTitle": "Copies and royalties",

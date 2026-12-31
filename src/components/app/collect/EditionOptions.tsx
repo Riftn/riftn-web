@@ -6,7 +6,6 @@ import { AuthContext } from '@/contexts/AuthContext';
 import { searchUsers } from '@/lib/api/dehub/users';
 import { DEFAULT_EDITION_SUPPLY, MAX_ROYALTY_TOTAL_BPS, bpsLabel } from '@/lib/api/dehub/collect';
 import type { EditionChoice } from '@/lib/api/dehub/content';
-import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 
 const MAX_SUPPLY = 1_000_000_000;
@@ -29,25 +28,27 @@ interface EditionOptionsProps {
   value: EditionChoice;
   onChange: (next: EditionChoice, valid: boolean) => void;
   disabled?: boolean;
-  /** Start opened (state gallery). */
+  /** Start with the people split open (state gallery). */
   defaultOpen?: boolean;
 }
 
 /**
- * How many copies a post mints and who earns when they are sold again. The
- * creator types any number of copies; resale royalties are their own share
+ * One full NFT or any number of fractions, and who earns when they are sold
+ * again. Resale royalties are their own share
  * plus anyone they split with, 10% at most in total.
  */
 export function EditionOptions({ value, onChange, disabled, defaultOpen }: EditionOptionsProps) {
   const { t } = useTranslation();
   const me = useContext(AuthContext)?.walletAddress?.toLowerCase() ?? null;
   const [open, setOpen] = useState(!!defaultOpen);
-  const [copies, setCopies] = useState(String(value.supply ?? DEFAULT_EDITION_SUPPLY));
-  const [ownBps, setOwnBps] = useState(() => value.royalties?.find((r) => r.address.toLowerCase() === me)?.bps ?? 500);
-  const [splits, setSplits] = useState<Split[]>([]);
+  const [full, setFull] = useState(value.supply === 1);
+  const [copies, setCopies] = useState(String(value.supply && value.supply > 1 ? value.supply : DEFAULT_EDITION_SUPPLY));
+  const [ownBps, setOwnBps] = useState(() => (me && value.royalties ? value.royalties.find((r) => r.address.toLowerCase() === me)?.bps ?? 0 : 500));
+  const [splits, setSplits] = useState<Split[]>(() =>
+    (value.royalties ?? []).filter((r) => r.address.toLowerCase() !== me).map((r) => ({ ...r, label: `${r.address.slice(0, 6)}…${r.address.slice(-4)}` })));
   const [query, setQuery] = useState('');
 
-  const supply = parseCopies(copies);
+  const supply = full ? 1 : parseCopies(copies);
   const total = ownBps + splits.reduce((sum, s) => sum + s.bps, 0);
   const valid = supply != null && total <= MAX_ROYALTY_TOTAL_BPS;
 
@@ -81,70 +82,71 @@ export function EditionOptions({ value, onChange, disabled, defaultOpen }: Editi
     setQuery('');
   };
 
-  const summary = t('collect.editionSummary', {
-    defaultValue: '{{copies}} copies · {{royalty}} on resales',
-    copies: supply ? formatCount(supply) : '-',
-    royalty: bpsLabel(total),
-  });
-
   return (
-    <div className="rounded-xl border border-white/10 bg-white/5" data-edition-options>
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        className="w-full flex items-center gap-3 px-4 py-3 text-left"
-        aria-expanded={open}
-      >
-        <span className="flex-1 min-w-0">
-          <span className="block text-white text-sm font-medium">{t('collect.editionTitle', { defaultValue: 'Copies and royalties' })}</span>
-          <span className={cn('block text-xs', valid ? 'text-white/50' : 'text-red-300')}>{summary}</span>
-        </span>
-        <ChevronDown className={cn('w-4 h-4 text-white/60 transition-transform', open && 'rotate-180')} />
-      </button>
-      {open && (
-        <div className="px-4 pb-4 space-y-4">
-          <label className="block">
-            <span className="block text-white/70 text-xs mb-1.5">{t('collect.copiesLabel', { defaultValue: 'How many copies' })}</span>
+    <div className="space-y-4" data-edition-options>
+      <div>
+        <div className="flex gap-2">
+          {[true, false].map((one) => (
+            <button
+              key={String(one)}
+              type="button"
+              disabled={disabled}
+              onClick={() => setFull(one)}
+              data-kit-chip
+              data-active={full === one ? 'true' : undefined}
+              aria-pressed={full === one}
+            >
+              <span>{one ? t('collect.fullNft', { defaultValue: 'Full NFT' }) : t('fractions.title', { defaultValue: 'Fractions' })}</span>
+            </button>
+          ))}
+          {!full && (
             <input
               type="text"
               inputMode="numeric"
               disabled={disabled}
               value={copies}
               onChange={(e) => setCopies(e.target.value.replace(/[^\d]/g, ''))}
-              className="w-full box-border rounded-xl bg-white/5 border border-white/10 px-3 py-2 text-white text-sm tabular-nums focus:outline-none"
+              className="w-0 min-w-0 flex-1 box-border rounded-xl bg-white/5 border border-white/10 px-3 text-white text-base sm:text-sm tabular-nums focus:outline-none"
+              aria-label={t('fractions.title', { defaultValue: 'Fractions' })}
               aria-invalid={supply == null}
             />
-            <span className={cn('block text-xs mt-1', supply == null ? 'text-red-300' : 'text-white/40')}>
-              {supply == null
-                ? t('collect.copiesInvalid', { defaultValue: 'Type a whole number, 1 or more.' })
-                : supply === 1
-                  ? t('collect.copiesOne', { defaultValue: 'One of one. Only a single person can own it.' })
-                  : t('collect.copiesHint', { defaultValue: 'Any number you like. Each copy can be bought and sold on its own.' })}
-            </span>
-          </label>
+          )}
+        </div>
+        {supply == null && <span className="block text-xs mt-1.5 text-red-300">{t('collect.copiesInvalid', { defaultValue: 'Type a whole number, 1 or more.' })}</span>}
+      </div>
 
-          <div>
-            <span className="block text-white/70 text-xs mb-1.5">{t('collect.yourRoyalty', { defaultValue: 'You earn on every resale' })}</span>
-            <div className="flex gap-2 flex-wrap">
-              {OWN_SHARES.map((bps) => (
-                <button
-                  key={bps}
-                  type="button"
-                  disabled={disabled}
-                  onClick={() => setOwnBps(bps)}
-                  data-kit-chip
-                  data-size="sm"
-                  data-active={ownBps === bps ? 'true' : undefined}
-                  aria-pressed={ownBps === bps}
-                >
-                  <span>{bps === 0 ? t('collect.noRoyalty', { defaultValue: 'Nothing' }) : bpsLabel(bps)}</span>
-                </button>
-              ))}
-            </div>
-          </div>
+      <div>
+        <span className="block text-white/70 text-xs mb-1.5">{t('collect.yourRoyalty', { defaultValue: 'You earn on every resale' })}</span>
+        <div className="flex gap-2 flex-wrap">
+          {OWN_SHARES.map((bps) => (
+            <button
+              key={bps}
+              type="button"
+              disabled={disabled}
+              onClick={() => setOwnBps(bps)}
+              data-kit-chip
+              data-size="sm"
+              data-active={ownBps === bps ? 'true' : undefined}
+              aria-pressed={ownBps === bps}
+            >
+              <span>{bps === 0 ? t('collect.noRoyalty', { defaultValue: 'Nothing' }) : bpsLabel(bps)}</span>
+            </button>
+          ))}
+        </div>
+      </div>
 
-          <div>
-            <span className="block text-white/70 text-xs mb-1.5">{t('collect.splitWith', { defaultValue: 'Split royalties with people' })}</span>
+      <div>
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          className="w-full min-h-8 flex items-center justify-between gap-3 text-left text-white/70 text-xs"
+          aria-expanded={open}
+        >
+          {t('collect.splitWith', { defaultValue: 'Split royalties with people' })}
+          <ChevronDown className={cn('w-4 h-4 shrink-0 transition-transform', open && 'rotate-180')} />
+        </button>
+        {open && (
+          <div className="pt-1.5">
             {splits.map((s) => (
               <div key={s.address} className="flex items-center gap-2 mb-2">
                 <span className="flex-1 min-w-0 truncate text-white text-sm">{s.label}</span>
@@ -202,14 +204,14 @@ export function EditionOptions({ value, onChange, disabled, defaultOpen }: Editi
                 )}
               </div>
             )}
-            <span className={cn('block text-xs mt-1.5', total > MAX_ROYALTY_TOTAL_BPS ? 'text-red-300' : 'text-white/40')}>
-              {total > MAX_ROYALTY_TOTAL_BPS
-                ? t('collect.royaltyTooHigh', { defaultValue: 'All shares together can be 10% at most. Now {{total}}.', total: bpsLabel(total) })
-                : t('collect.royaltyHint', { defaultValue: 'Paid automatically each time a copy sells on Riftn. 10% at most in total.' })}
-            </span>
           </div>
-        </div>
-      )}
+        )}
+        {total > MAX_ROYALTY_TOTAL_BPS && (
+          <span className="block text-xs mt-1.5 text-red-300">
+            {t('collect.royaltyTooHigh', { defaultValue: 'All shares together can be 10% at most. Now {{total}}.', total: bpsLabel(total) })}
+          </span>
+        )}
+      </div>
     </div>
   );
 }

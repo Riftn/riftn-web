@@ -47,6 +47,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { MintChainSheet } from '@/components/app/mint/MintChainSheet';
 import { getDefaultChainId } from '@/lib/chains/default-chain';
 import { canMint, markForMint, useConverterMint, wantsMint } from '@/components/app/converter/useConverterMint';
+import type { EditionChoice } from '@/lib/api/dehub/content';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { useAuthPrompt } from '@/components/app/AuthPrompt';
 import {
@@ -270,7 +271,7 @@ function ConverterSession() {
   /** Sends one link. `ownershipConfirmed` is sent as true: there is no rights
    * tick any more, and imports fall under the copyright policy shown below. */
   const queueImport = useCallback(
-    (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270; removeAudio?: boolean; isMusic?: boolean; mint?: boolean }, retryId?: string) => {
+    (rawUrl: string, kind?: MediaKind, details?: { name: string; description: string; rotation?: 0 | 90 | 180 | 270; removeAudio?: boolean; isMusic?: boolean; mint?: boolean; edition?: EditionChoice }, retryId?: string) => {
       requireAuth(async () => {
         if (!mounted.current || submittingRef.current) return;
         submittingRef.current = true;
@@ -292,7 +293,7 @@ function ConverterSession() {
             removeAudio: details?.removeAudio,
             category: details?.isMusic ? MUSIC_CATEGORY : undefined,
           });
-          if (details?.mint) markForMint([jobId]);
+          if (details?.mint) markForMint([jobId], details.edition);
           if (!mounted.current) return;
           if (retryId !== undefined && String(jobId) !== retryId) {
             setPrevious(current => new Set(current).add(retryId));
@@ -496,6 +497,7 @@ function ConverterSession() {
         onOpenChange={open => { if (!open) lateMint.close(); }}
         defaultChainId={Number(getDefaultChainId())}
         postType={lateMint.ask?.postType}
+        initialEdition={lateMint.ask?.edition}
         isMinting={lateMint.isMinting}
         onConfirm={(chainId, edition) => {
           const { tokenId } = lateMint.ask!;
