@@ -1,22 +1,23 @@
 import * as T from 'three';
-import { crowd, hangCrowd, loadCrowd } from './crowd';
+import { acts, crowd, hangCrowd, loadCrowd } from './crowd';
 import { director, IDLE } from './director';
 import { breath, taken } from './files';
 import { RUN, snowy, stamina, WALK } from './gait';
-import { ground, heading, nearest, out, settle, STAND, type Seat } from './ground';
+import { ACTS, ground, heading, nearest, out, settle, STAND, type Seat } from './ground';
 import { arrived, clock as hour, since, TOAST, turning as midnight } from './newyear';
 import { looks, pace } from './pace';
 import { winter } from './season';
-import { FIRST, stroller } from './visitors';
+import { FIRST as VISITORS, stroller } from './visitors';
 import { evening } from './sound';
+import { FIRST, troupe } from './troupe';
 import { hangWorld, loadWorld, world, type Quality } from './world';
 import { PAD_LOOK, type PadLook } from '@/lib/pad-look';
 import type { Card, Corner, Hall, Look, Pose, Step } from './wire';
 
 /** How well the square ran for a visit: pictures a second, how sharp, with everything on or not. */
 export type Speed = { fps: number; sharp: number; full: boolean; touch: boolean; people: number };
-type Report = { speed?: (speed: Speed) => void; near: (corner: number, away: number, stand: boolean) => void; tags: (tags: Tag[]) => void; failed: () => void; named: (n: number) => boolean };
-export type Tag = { n: number; x: number; y: number; size: number };
+type Report = { speed?: (speed: Speed) => void; near: (corner: number, away: number, stand: boolean, act: string) => void; tags: (tags: Tag[]) => void; failed: () => void; named: (n: number) => boolean };
+export type Tag = { n: number; x: number; y: number; size: number; /** What a street performer is saying. */ line?: string };
 type Words = Parameters<typeof world>[4];
 const touch = () => matchMedia('(pointer: coarse)').matches;
 type Files = [Awaited<ReturnType<typeof loadWorld>>, Awaited<ReturnType<typeof loadCrowd>>];
@@ -73,6 +74,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const hung = await hangWorld(renderer, stuff, strong ? 8 : 4, one), dressed = await hangCrowd(renderer, crowdData, one);
   const place = await world(scene, renderer, corners, quality, words, hung); await taken(renderer);
   const people = await crowd(scene, dressed, place.light, { seats: place.seats, voice: place.said, ...fine ? { reach: [8, 20, 44], shadows: 30 } : weak ? { reach: [3.5, 9, 22], shadows: 11 } : { reach: [5, 13, 30], shadows: 16 } });
+  const acting = troupe(scene, people, place.light, place.high, place.twice, fine);
   let me = 0, stage = -1, close = -1, dead = false, paused = false;
   const spot = { x: 0, z: 9, face: Math.PI, move: 0 }, look = { yaw: 0, pitch: 0.12 }, eye = new T.Vector3(), aim = new T.Vector3(), wish = new T.Vector2(), keys = new Set<string>();
   const stop = new AbortController(), on = { signal: stop.signal };
@@ -220,12 +222,13 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   /** Names float over the people closest to you, except guests, who have none worth reading. */
   const names = () => {
     const tags: (Tag & { away: number })[] = [];
-    for (const [n, { x: x_, z: z_, asideX, asideZ, hidden, now }] of people.people) {
+    for (const [n, { x: x_, z: z_, asideX, asideZ, hidden, now, part }] of people.people) {
       const x = x_ + asideX, z = z_ + asideZ;
       const away = Math.hypot(x - camera.position.x, z - camera.position.z);
-      if (hidden || away > 16 || away < 1.6 || n === me || n >= FIRST || !report.named(n)) continue;
-      head.set(x, now === 'sit' || now === 'lean' ? 1.78 : 2.16, z).project(camera);
-      if (head.z < 1 && Math.abs(head.x) < 1 && Math.abs(head.y) < 1) tags.push({ n, x: (head.x + 1) / 2 * across, y: (1 - head.y) / 2 * down, size: T.MathUtils.clamp(8 / away, 0.62, 1), away });
+      if (hidden || away > 16 || away < 1.6 || n === me || n >= VISITORS && n < FIRST) continue;
+      const line = n >= FIRST ? acting.says(n) : undefined; if (line === '' || !line && !report.named(n)) continue;
+      head.set(x, part ? 2.2 + part.high : now === 'sit' || now === 'lean' ? 1.78 : 2.16, z).project(camera);
+      if (head.z < 1 && Math.abs(head.x) < 1 && Math.abs(head.y) < 1) tags.push({ n, x: (head.x + 1) / 2 * across, y: (1 - head.y) / 2 * down, size: T.MathUtils.clamp(8 / away, 0.62, 1), line, away });
     }
     // The nearest name wins where two would sit on top of each other.
     const shown: Tag[] = [];
@@ -237,6 +240,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
 
   const react = (n: number, emote: number) => {
     const someone = people.people.get(n); people.emote(n, emote);
+    if (someone && !someone.hidden) acting.copy(someone.x, someone.z, acts[emote - 1] ?? 'wave');
     if (someone && !someone.hidden && Math.hypot(someone.x - camera.position.x, someone.z - camera.position.z) < 45) place.burst(someone.x, someone.z, emote);
   };
 
@@ -248,17 +252,19 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     if (!me || !all && clock < strolled + 0.2) return; strolled = clock;
     const seconds = Date.now() / 1000;
     for (let k = 0; k < Math.max(strollers, guests.length); k++) {
-      const n = FIRST + k, here = people.people.get(n), pose = guest(k).at(seconds);
+      const n = VISITORS + k, here = people.people.get(n), pose = guest(k).at(seconds);
       if (k < strollers) { if (here) { if (pose[3] || here.move) people.move(n, pose); } else if (all || unseen(pose[0], pose[1])) people.add(n, guest(k).look, pose); }
       else if (here && (all || unseen(here.x, here.z))) people.remove(n);
     }
   };
 
+  /** The performer whose hat you could reach from here. */
+  const beside = () => { let best = '', close = 2.6; for (const [act, { x, z, room }] of Object.entries(ACTS)) { const away = Math.hypot(spot.x - x, spot.z - z) - room; if (away < close) { best = act; close = away; } } return best; };
   let before = 0, clock = 0;
   const frame = (dt: number) => {
     clock += dt; step(dt); film(dt);
     if (me) people.move(me, [spot.x, spot.z, spot.face, spot.move], true, seat);
-    stroll(); people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.landed, camera.position);
+    acting.step(hour(), sound?.act); stroll(); people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.landed, camera.position);
     place.tick(clock, dt, camera, canvas.height);
     renderer.info.reset(); place.draw(camera, clock); names();
     if (sound) {
@@ -266,7 +272,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       const { elements } = camera.matrixWorld; sound.step({ eye: camera.position, right: [elements[0], elements[2]], crowd: company, landed: people.landed, me, at: spot }, hour()); sound.show(place.show.into, since(hour()) < TOAST ? -1 : place.show.which, hour());
     }
     const { index, away } = nearest(spot.x, spot.z, corners);
-    report.near(index, away, Math.hypot(spot.x - STAND.x, spot.z - STAND.z) < 6.5);
+    report.near(index, away, Math.hypot(spot.x - STAND.x, spot.z - STAND.z) < 6.5, beside());
     if (index !== close) close = index;
   };
   const keep = pace(looks(Math.min(ratio, Math.sqrt(most / (across * down || 1))), finger), 0, way => { ratio = way.ratio; full = way.mirror && way.glow; size(); place.shine(way.mirror, way.glow); }, finger);
@@ -309,6 +315,8 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     far: (rough: { n: number; x: number; z: number }[]) => { for (const { n, x, z } of rough) if (n !== me) people.drift(n, x, z); },
     emote: (emote: number) => { idle = 0; react(me, emote); },
     talk: people.talk,
+    /** Somebody has tipped a street performer. */
+    tipped(n: number, to: string, big: boolean) { const from = people.people.get(n); acting.tip(to, from ? { x: from.x, z: from.z } : null, big, sound?.act); },
     halls(halls: (Hall | null)[]) {
       const hosts = new Set(halls.flatMap(hall => hall ? [hall.host] : [])); live = halls.flatMap((hall, i) => hall ? [i] : []);
       for (const n of people.people.keys()) people.hide(n, hosts.has(n));
@@ -348,7 +356,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     face(own: boolean) { showing = own ? 1 : 0; look.yaw = look.pitch = 0; },
     pause: (next: boolean) => { paused = next; if (next) keys.clear(); },
     /** One picture at a time, for tests that step the clock themselves. */
-    film: { frame, camera, renderer, scene, spot, look, seats: place.seats, people: people.people, landed: people.landed, hold: () => renderer.setAnimationLoop(null) },
+    film: { frame, camera, renderer, scene, spot, look, seats: place.seats, crowd: people, people: people.people, landed: people.landed, hold: () => renderer.setAnimationLoop(null) },
     get dead() { return dead; },
     dispose() {
       dead = true; stop.abort(); watch.disconnect(); renderer.setAnimationLoop(null);

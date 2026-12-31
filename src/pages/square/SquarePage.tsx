@@ -23,6 +23,7 @@ import { loudness, REACH } from './ground';
 import { HostPanel } from './HostPanel';
 import { randomLook, wear } from './look';
 import { SquareChat } from './SquareChat';
+import { TipHat } from './TipHat';
 import { stillUrl, useSquare, type Refusal } from './useSquare';
 import { strollers } from './visitors';
 import { overheads } from './tags';
@@ -42,7 +43,7 @@ export default function SquarePage() {
   const [inside, setInside] = useState(embedded), [passed, setPassed] = useState(embedded), [film, setFilm] = useState(filmed);
   /** Where they said they were going at the door, until they are there. */
   const bound = useRef<Bound>('in');
-  const [near, setNear] = useState({ corner: -1, close: false, reach: false, stand: false });
+  const [near, setNear] = useState({ corner: -1, close: false, reach: false, stand: false, act: '' });
   const [hosting, setHosting] = useState(-1);
   const [copied, setCopied] = useState(false);
   const [lost, setLost] = useState(false);
@@ -61,10 +62,10 @@ export default function SquarePage() {
     const made = await walkIn(place.current!, {
       corners, words, load: loadSquare(setArrived),
       report: {
-        near: (corner, distance, stand) => {
+        near: (corner, distance, stand, act) => {
           away.current = distance;
-          const next = { corner, close: distance < 8, reach: distance < REACH, stand };
-          setNear(old => old.corner === next.corner && old.close === next.close && old.reach === next.reach && old.stand === next.stand ? old : next);
+          const next = { corner, close: distance < 8, reach: distance < REACH, stand, act };
+          setNear(old => old.corner === next.corner && old.close === next.close && old.reach === next.reach && old.stand === next.stand && old.act === next.act ? old : next);
         },
         tags: tags => label(over.current, tags), failed: () => setLost(true), speed: speed => trackEvent('square_speed', speed), named: n => !/^Guest [0-9A-F]{4}$/.test(names.current.get(n) ?? ''),
       },
@@ -185,6 +186,7 @@ export default function SquarePage() {
       {state === 'in' && !broken && <>
         {hosting >= 0 ? <HostPanel key={hosting} corner={hosting} square={square} refused={refused} close={() => setHosting(-1)} />
           : near.close && !hall && corners[near.corner] ? <button className="square-main square-offer" onClick={() => me.signedIn ? setHosting(near.corner) : signIn()}>{t('square.hostHere', 'Host a town hall here')}</button>
+            : near.act && square.tips?.to.includes(near.act) ? <TipHat key={near.act} to={near.act} square={square} embedded={embedded} signIn={signIn} />
             : near.stand && !quiet ? <button className="square-main square-offer" onClick={tune}>{music ? t('square.musicOff', 'Turn the music off') : t('square.musicOn', 'Turn the music on')}</button>
               : null}
         <SquareChat square={square} refused={refused} signIn={signIn} />

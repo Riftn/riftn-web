@@ -14,6 +14,7 @@ const EARSHOT = 9, STEPS = 8;
 
 type Session = { type: string };
 const session = () => (navigator as Navigator & { audioSession?: Session }).audioSession;
+const finger = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
 const apple = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
 
 /**
@@ -111,6 +112,18 @@ export function evening(snowy: (x: number, z: number) => number) {
     else { listener.setPosition(eye.x, eye.y, eye.z); listener.setOrientation(z / long, 0, -x / long, 0, 1, 0); }
     air_.frequency.setTargetAtTime(1500 + 9500 * Math.exp(-away / 16), now, 0.2); around.gain.setTargetAtTime(0.3 / (1 + away / 14), now, 0.2);
   };
+  /** Recordings of the street performers, fetched the first time somebody is near enough to hear them. */
+  const acts = new Map<string, Promise<AudioBuffer | null>>();
+  const act = (name: string, x: number, y: number, z: number, into: number) => {
+    if (!live() || !ear || Math.hypot(x - ear.eye.x, z - ear.eye.z) > 24) return;
+    const asked = air.currentTime; let file = acts.get(name);
+    if (!file) acts.set(name, file = fetch(`/square/acts/${name}.mp3`, { signal: stop.signal }).then(reply => reply.ok ? reply.arrayBuffer() : Promise.reject(reply.status)).then(data => air.decodeAudioData(data)).catch(() => null));
+    void file.then(buffer => {
+      const late = into + air.currentTime - asked; if (!buffer || late > buffer.duration - 0.2 || !live()) return;
+      const node = air.createBufferSource(), from = air.createPanner(), echo = gain(0.16); node.buffer = buffer; from.panningModel = finger ? 'equalpower' : 'HRTF'; from.refDistance = 4; from.rolloffFactor = 1.5; from.positionX.value = x; from.positionY.value = y; from.positionZ.value = z;
+      node.connect(from).connect(all); node.connect(echo).connect(room); node.start(air.currentTime + Math.max(0, -late), Math.max(0, late)); node.onended = () => { from.disconnect(); echo.disconnect(); };
+    });
+  };
   let ear: Heard | null = null; const live = () => ready && !quiet && air.state === 'running';
   level(); wake();
   return {
@@ -133,6 +146,7 @@ export function evening(snowy: (x: number, z: number) => number) {
     },
     /** The speakers of the music stand, for somebody who performs there: connect to `into`, and say so with `busk`. Its own songs are quiet meanwhile, but for New Year. */
     speakers: { air, into: guest, busk(yes: boolean) { busker = yes; } },
+    act,
     /** The music stand alone, off or on. */
     music(yes: boolean) { muted = !yes; },
     step(now: Heard, clock: number) {

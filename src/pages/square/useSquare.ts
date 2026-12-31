@@ -11,7 +11,10 @@ import type { Walk } from './walk';
 
 export type Line = { id: number; n: number; name: string; text: string };
 export type Refusal = 'signin' | 'slow' | 'refused' | 'banned' | 'away' | 'empty' | 'taken' | 'full';
-type Entry = { ok?: true; error?: Refusal; you: number; name: string; code: string; signedIn: boolean; staff: boolean; corners: (Corner & { hall: Hall | null })[]; people: Card[]; hall?: Pass };
+/** What the hats of the street performers take, or nothing while tips are off. */
+export type Tips = { to: string[]; amounts: number[] };
+export type TipTrouble = 'signin' | 'kids' | 'short' | 'slow' | 'refused' | 'away';
+type Entry = { tips?: Tips;  ok?: true; error?: Refusal; you: number; name: string; code: string; signedIn: boolean; staff: boolean; corners: (Corner & { hall: Hall | null })[]; people: Card[]; hall?: Pass };
 const KEEP = 60;
 
 export const stillUrl = (id: string) => `${API_ORIGIN}/api/square/still/${id}.jpg`;
@@ -29,6 +32,7 @@ export function useSquare({ on, embedded, account, code, build }: {
   const [count, setCount] = useState(0);
   const [lines, setLines] = useState<Line[]>([]);
   const [pass, setPass] = useState<Pass | null>(null);
+  const [tips, setTips] = useState<Tips | null>(null);
   const [failed, setFailed] = useState(false);
   const socket = useRef<Socket | null>(null), walk = useRef<Walk | null>(null), names = useRef(new Map<number, string>());
   const maker = useRef(build); maker.current = build;
@@ -56,7 +60,7 @@ export function useSquare({ on, embedded, account, code, build }: {
       const now = entry.corners.map(({ hall }) => hall);
       setCorners(entry.corners); setHalls(now); walk.current.halls(now);
       setMe({ n: mine, name: entry.name, code: entry.code, signedIn: entry.signedIn, staff: entry.staff });
-      setPass(entry.hall ?? null); setCount(known.size + 1); setState('in');
+      setTips(entry.tips ?? null); setPass(entry.hall ?? null); setCount(known.size + 1); setState('in');
     });
     const hear = {
       in: (cards: Card[]) => {
@@ -82,6 +86,7 @@ export function useSquare({ on, embedded, account, code, build }: {
       line.on('f', (packed: string) => walk.current?.far(far(packed)));
       line.on('halls', (next: (Hall | null)[]) => { setHalls(next); walk.current?.halls(next); });
       line.on('chat', (said: Line) => setLines(old => [...old, said].slice(-KEEP)));
+      line.on('tipped', ({ n, to, amount }: { n: number; to: string; amount: number }) => walk.current?.tipped(n, to, amount >= 500));
       line.on('ended', () => setPass(null));
       if (embedded) gameVoice.lend(token);
       line.on('voice', (roster: VoiceRoster) => gameVoice.roster(roster));
@@ -111,11 +116,14 @@ export function useSquare({ on, embedded, account, code, build }: {
     return { error: reply.error as Refusal };
   }, [ask]);
   return {
-    state, failed, me, halls, corners, count, lines, pass, walk, names,
+    state, failed, tips, me, halls, corners, count, lines, pass, walk, names,
     host,
     say: useCallback(async (text: string) => (await ask<{ error?: Refusal }>('chat', { text })).error, [ask]),
     end: useCallback((corner: number) => ask('end', { corner }), [ask]),
     watch: useCallback((corner: number) => ask<{ path?: string; picture?: boolean; error?: string }>('watch', { corner }), [ask]),
+    /** How many tokens you have, and putting some of them into a hat. */
+    purse: useCallback(() => ask<{ balance?: number; error?: TipTrouble }>('purse', {}) as Promise<{ balance?: number; error?: TipTrouble }>, [ask]),
+    tip: useCallback((body: { to: string; amount: number; key: string }) => ask<{ balance?: number; error?: TipTrouble }>('tip', body) as Promise<{ balance?: number; error?: TipTrouble }>, [ask]),
     unwatch: useCallback(() => { socket.current?.emit('unwatch'); }, []),
     still: useCallback((jpeg: ArrayBuffer) => { socket.current?.emit('still', jpeg); }, []),
     dress: useCallback((look: Look) => { walk.current?.dress(look); socket.current?.emit('look', look); }, []),

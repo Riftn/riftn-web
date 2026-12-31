@@ -3,12 +3,13 @@ import { mouths, raise, sip } from './arms';
 import { describe, expect, it, vi } from 'vitest';
 import { carols, syne } from './carols';
 import { coated, dyed, HOODED } from './coats';
-import { ground, heading, lawn, loudness, nearest, REACH, seated, seats, settle, STAND } from './ground';
+import { ACTS, ground, heading, lawn, loudness, nearest, REACH, seated, seats, settle, STAND } from './ground';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
 import { lights, type Lights } from './light';
 import { lightshow } from './lightshow';
 import { wait } from './beat';
 import { looks, pace, type Way } from './pace';
+import { climbing, ROUND as CLIMB } from './climb';
 import { fading } from './fading';
 import { cadence, gait, GRACE, HOLD, landing, matched, snowy, stamina } from './gait';
 import { left, lines, near as dressed, scene, sign, since, turning, until } from './newyear';
@@ -18,6 +19,7 @@ import { drifts, tracks } from './snow';
 import { bars } from './music';
 import { snowmen } from './snowmen';
 import { BAR, part, queue, ROUND } from './songs';
+import { BACK, conjuring, GONE, LINES, SHOW, thanks } from './troupe';
 import { speaking } from './voice';
 import { stroller, strollers, VISITORS } from './visitors';
 import { far, near } from './wire';
@@ -361,4 +363,37 @@ describe('a woolly hat', () => {
     expect(inside).toBe(0); expect(front).toBeGreaterThan(1.6);
   });
   it('stays off big hair', () => { const shape = head(0.17); expect(hats(shape, [shape.attributes.spot.count], 2).fits).toEqual([false]); });
+});
+
+describe('the street performers', () => {
+  it('have room of their own, that nobody walks through', () => {
+    for (const { x, z, room } of Object.values(ACTS)) {
+      const [ax, az] = settle(x + 0.1, z, corners);
+      expect(Math.hypot(ax - x, az - z)).toBeGreaterThanOrEqual(room - 0.001);
+      for (const other of [...corners, STAND]) expect(Math.hypot(other.x - x, other.z - z)).toBeGreaterThan(room + 1.5);
+    }
+  });
+  it('give everybody the same show, over and over', () => {
+    const early = conjuring(SHOW * 4 + 20), late = conjuring(SHOW * 6 + 20);
+    expect(early.move).toBe('cards'); expect(late.move).toBe('cards'); expect(late.at).toBeCloseTo(early.at);
+    expect(conjuring(SHOW * 4 + GONE + 1).away).toBe(true);
+    expect(conjuring(SHOW * 4 + BACK + 1)).toMatchObject({ away: false, where: 1 });
+    expect(conjuring(SHOW * 5 - 0.1).where).toBe(0);
+  });
+  it('only say what is written down', () => {
+    for (const round of [0, 1]) for (const [, name] of conjuring(SHOW * round).cues) expect(name.startsWith('fx-') || name in LINES).toBe(true);
+  });
+  it('bring the statue to life for a tip, longer for a big one, and back again', () => {
+    const lasts = (big: boolean) => { let t = 0; while (thanks(t, big)) t += 0.1; return t; };
+    expect(thanks(1, false)?.move).toBe('wave'); expect(thanks(6, true)?.move).toBe('dance');
+    expect(lasts(true)).toBeGreaterThan(lasts(false) + 5); expect(lasts(true)).toBeLessThan(20);
+  });
+  it('climb on the spot, with a foot near the ground all the time', () => {
+    const poses = new Float32Array(CLIMB.poses * 28 * 8); climbing(poses, 2, 0);
+    for (let i = 0; i < CLIMB.poses; i++) {
+      const point = (joint: number, spot: [number, number, number]) => { const o = (i * 28 + joint) * 8; return new Vector3(...spot).applyQuaternion(new Quaternion().fromArray(poses, o)).add(new Vector3().fromArray(poses, o + 4).multiplyScalar(2)); };
+      const hips = point(0, [0, 0.98, 0]), low = Math.min(point(16, [0.16, 0, 0.14]).y, point(27, [-0.16, 0, 0.14]).y);
+      expect(Math.hypot(hips.x, hips.z)).toBeLessThan(0.3); expect(low).toBeGreaterThan(-0.02); expect(low).toBeLessThan(0.12);
+    }
+  });
 });

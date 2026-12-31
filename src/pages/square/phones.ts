@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { HAND, held } from './arms';
+import { JOINTS, told } from './moves';
 import { haze, thin } from './light';
 
 /** Phones, held low to read a message or held up to film whoever is speaking. */
@@ -19,11 +20,11 @@ export function phones(scene: T.Scene, shared: Record<string, T.IUniform>, most:
   const material = new T.ShaderMaterial({
     uniforms: { ...shared, spots: { value: held.map(({ wrist, along, palm }) => wrist.clone().addScaledVector(along, 0.1).addScaledVector(palm, 0.034)) }, ways: { value: held.map(({ along, palm, side }) => new T.Matrix3().setFromMatrix4(new T.Matrix4().makeBasis(side, along, palm))) } },
     vertexShader: `uniform vec3 spots[2]; uniform mat3 ways[2]; attribute vec3 hold;
-      uniform sampler2D moves, rows; uniform float tall, time;
+      ${told(JOINTS)} uniform sampler2D rows; uniform float tall, time;
       vec4 cell(int i) { return texelFetch(rows, ivec2(i, int(hold.x)), 0); } ${pose}
       vec3 grip(vec3 pose, vec3 from) {
-        ivec2 a = ivec2(${HAND * 2}, int(pose.x)), b = ivec2(${HAND * 2}, int(pose.y)), next = ivec2(1, 0); vec4 q = texelFetch(moves, a, 0), r = texelFetch(moves, b, 0);
-        q = normalize(mix(q, dot(q, r) < 0. ? -r : r, pose.z)); return from + 2. * cross(q.xyz, cross(q.xyz, from) + q.w * from) + mix(texelFetch(moves, a + next, 0).xyz, texelFetch(moves, b + next, 0).xyz, pose.z) * tall;
+        vec4 q = told(${HAND * 2}, pose.x), r = told(${HAND * 2}, pose.y);
+        q = normalize(mix(q, dot(q, r) < 0. ? -r : r, pose.z)); return from + 2. * cross(q.xyz, cross(q.xyz, from) + q.w * from) + mix(told(${HAND * 2 + 1}, pose.x).xyz, told(${HAND * 2 + 1}, pose.y).xyz, pose.z) * tall;
       }
       varying vec2 vUv; varying vec3 vAt, vHolo, vOwner; varying float vFace, vKind, vSeed;
       void main() {
