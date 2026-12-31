@@ -1,3 +1,4 @@
+import type { BadgeLock } from '@/lib/staking-badges';
 import { tipSender } from '@/lib/live/tip-sender';
 /**
  * Live stream presence
@@ -363,6 +364,8 @@ export interface StreamJoinUser {
   displayName?: string;
   /** Stored path (`avatars/<address>.jpg`), resolved by `buildAvatarUrl`. */
   avatarImageUrl?: string;
+  badgeBalance?: number;
+  badgeLock?: BadgeLock;
 }
 
 /** Observe arrivals without registering another viewer. */
@@ -376,7 +379,7 @@ export function watchStreamJoins(
   let left = false;
   const join = () => socket.emit(EVENT.joinRoom, { streamId });
   const handleJoin = (data: { streamId?: string; user?: StreamJoinUser }) => {
-    if (data?.streamId === streamId && data.user) onJoin(data.user);
+    if (data?.streamId === streamId && data.user) onJoin(roomUser(data.user));
   };
   const handleAnonJoin = (data: { streamId?: string }) => {
     if (data?.streamId === streamId) onJoin({ username: _translateCopy("copy.cf9f5896322a", { defaultValue: "Visitor" }) });
@@ -681,6 +684,7 @@ export function roomUser(raw: any): StreamJoinUser {
     username: user.username || undefined,
     displayName: user.displayName || undefined,
     avatarImageUrl: user.avatarImageUrl || undefined,
+    ...(user.hideBadgeAndBalance ? null : { badgeBalance: user.badgeBalance ?? undefined, badgeLock: user.badgeLock ?? undefined }),
   };
 }
 
