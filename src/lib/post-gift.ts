@@ -60,6 +60,9 @@ export function usePostGift(postId?: string | number | null): GiftTierKey | unde
   return useSyncExternalStore(subscribe, () => gifts().get(id), () => undefined);
 }
 
+/** A person's picture on their profile, where a gift sent from the profile lands. */
+export const profileGem = (address: string): string => `profile:${address.toLowerCase()}`;
+
 /** A private tip's place, kept apart the same way. */
 export const dmTipGem = (messageId: string): string => `dm:${messageId}`;
 

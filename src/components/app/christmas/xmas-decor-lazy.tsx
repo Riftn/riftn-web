@@ -7,6 +7,7 @@
 import { lazy, Suspense, type ComponentProps, type ReactNode } from 'react';
 import type { LucideProps } from 'lucide-react';
 import { useChristmasDecor } from '@/lib/christmas-decor';
+import { useNewYear } from '@/lib/new-year';
 import type { XmasFaceSnow, XmasPillDecor } from './XmasDecor';
 import type { XmasFlakes } from './XmasSnow';
 
@@ -27,9 +28,10 @@ export function LazyXmasFaceSnow(props: FaceProps) {
   return <Suspense fallback={null}><FaceSnow {...props} /></Suspense>;
 }
 
-/** Snow on the page: posts, stories, side panels and the empty sides. */
+/** Snow on the page: posts, stories, side panels and the empty sides. New Year's fireworks take its place. */
 export function XmasSnowGate() {
-  return useChristmasDecor() ? <Suspense fallback={null}><Snow /></Suspense> : null;
+  const on = useChristmasDecor();
+  return !useNewYear() && on ? <Suspense fallback={null}><Snow /></Suspense> : null;
 }
 
 export function LazyXmasFlakes(props: ComponentProps<typeof XmasFlakes>) {

@@ -58,6 +58,7 @@ const HeaderLogo = memo(function HeaderLogo({ onClick, onPointerDown, isAuthenti
       ) : (
         <img
           src={themeChoice === 'colourful' ? compactMark : dehubMark}
+          data-riftn-logo={themeChoice === 'colourful' ? 'mark-tight' : 'mark'}
           alt="Riftn"
           className={themeChoice === 'colourful' ? 'block h-7 w-6 object-contain' : 'block h-[36px] w-[42px] object-contain'}
           loading="eager"
