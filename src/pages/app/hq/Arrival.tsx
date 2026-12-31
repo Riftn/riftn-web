@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { buildAvatarUrl } from '@/lib/media-url';
 import './arrival.css';
+import { dropCurtain } from '@/components/app/arcade/loaders/curtain';
 import { artwork, nextWay, type Way, type Words } from './arrival';
 import { view, type Heard, type Tell } from './arrival-view';
 import skyline from './night.webp';
@@ -58,9 +59,9 @@ export function Arrival({ loaded, leave, opening, done }: { loaded: number; leav
     showing++;
     const now = trip ??= depart();
     box.prepend(now.canvas); delete box.dataset.open;
-    if (now.drawn) box.dataset.drawn = '';
+    if (now.drawn) { box.dataset.drawn = ''; dropCurtain(); }
     now.heard = what => {
-      if (what === 'drawn') { now.drawn = true; box.dataset.drawn = ''; }
+      if (what === 'drawn') { now.drawn = true; box.dataset.drawn = ''; dropCurtain(); }
       // The room is yours as soon as the way in starts to open.
       if (what === 'opening') { box.dataset.open = ''; latest.current.opening?.(); }
       if (what === 'open') { now.stop(); if (trip === now) trip = null; latest.current.opening?.(); latest.current.done?.(); }

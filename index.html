@@ -951,13 +951,8 @@
          the feed and rails behind a full-screen frame. */
       html[data-boot-night] #root > .bskel { display: none; }
       html[data-boot-night] #root:has(> .bskel) { background: #070912; }
-      html[data-boot-globe] #root > .bskel { display: none; }
-      html[data-boot-globe] #root:has(> .bskel) { background: #000; }
-      html[data-boot-globe] #root:has(> .bskel)::before {
-        content: ""; position: fixed; top: 50%; left: 50%; width: 14rem; height: 4px;
-        transform: translate(-50%, -50%); border-radius: 9999px;
-        background: linear-gradient(to right, white 2%, #1a1a1a 2%);
-      }
+      html[data-boot-game] #root > .bskel { display: none; }
+      html[data-boot-game] #root:has(> .bskel) { background: #05070c; }
       html[data-boot-chat] .bskel-chat { display: flex; }
       .bskel-docs { display: none; }
       /* Keep the navigation and creator row while the post shape is unknown. */
@@ -1634,7 +1629,8 @@
           var bootView = new URLSearchParams(location.search).get('view');
           if (bootView === 'street' || (bootView !== 'list' && localStorage.getItem('riftn.arcade.list') !== '1')) document.documentElement.setAttribute('data-boot-night', '');
         }
-        if (bootPath.toLowerCase() === '/arcade/gods-eye') document.documentElement.setAttribute('data-boot-globe', '');
+        // The dark a game's loading screen starts from (arcade/loaders/curtain.ts), never the grey page.
+        if (/^\/arcade\/(?!street$)[^/]+(?:\/[^/]+)?$/i.test(bootPath)) document.documentElement.setAttribute('data-boot-game', '');
         if (/^\/(?:docs|guides)(?:\/|$)/.test(bootPath)) {
           document.documentElement.setAttribute('data-boot-docs', /^\/(?:guides|docs\/blog)\/[^/]+$/.test(bootPath) ? 'article' : 'page');
         }

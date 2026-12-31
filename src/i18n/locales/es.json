@@ -391,6 +391,7 @@
   },
   "postActivity": {"reposted": "republicó esto", "reported": "Alguien denunció esta publicación", "leftLikes": "dejó {{amount}} me gusta", "liked": "le gustó esto", "reactedWeighted": "reaccionó {{emoji}} x{{amount}}", "reacted": "reaccionó {{emoji}}"},
   "fractionHistory": {
+    "untrackedCopies": "Movidas fuera de Riftn: {{formatted}}",
     "button": "Historial",
     "title": "Historial de propiedad",
     "hint": "Todas las manos por las que pasaron estas fracciones. En gris, quienes ya vendieron todo.",
@@ -26790,6 +26791,7 @@
     "auctionChip": "Subasta",
     "floor": "Desde {{price}}",
     "oneOfOne": "1 de 1",
+    "noBuyersYet": "Nadie lo ha comprado todavía",
     "copiesPill": "{{copies}} copias",
     "endsInShort": "Quedan {{time}}",
     "auctionEnded": "Terminada",

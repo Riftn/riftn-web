@@ -27,6 +27,7 @@ import { StreetLook, StreetPad } from './StreetPad';
 import { SQUARE, type ArcadePlace } from './arcade-places';
 import { chooseMotion, HOME, soon, wantsMotion } from './arcade-view';
 import { carry } from './street/portal';
+import { openCurtain, prepareCurtain } from './loaders/curtain';
 import { parkStreet, roomFor, streetParked, takeStreet } from './street/parked';
 import { PAD_LOOK, type PadLook } from '@/lib/pad-look';
 import { nightStart } from './street/moonlight';
@@ -99,6 +100,7 @@ export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, on
   const latest = useRef({ places, onReady, onFailed, scoreTitle });
   latest.current = { places, onReady, onFailed, scoreTitle };
 
+  useEffect(prepareCurtain, []);
   /** The game somebody has just gone into. */
   const playing = useRef<string | null>(null);
   const go = (place: ArcadePlace, href = place.href) => {
@@ -106,7 +108,10 @@ export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, on
     playing.current = place.external || open ? null : place.id;
     if (place.external) window.open(href, '_blank', 'noopener,noreferrer');
     else if (open) open('game', place, href);
-    else navigate(href, { state: { from: 'arcade' } });
+    else {
+      openCurtain(place, href);
+      navigate(href, { state: { from: 'arcade' } });
+    }
   };
   const visit = (place: ArcadePlace) => {
     const { username, profileUrl } = place.maker;

@@ -736,8 +736,10 @@ export default function PostInfoPage() {
               contract={collectionFor(nftInfo.chainId || 8453)}
               name={nftInfo.name || nftInfo.title}
               image={fractionImageFor(nftInfo, 400)}
+              supply={edition?.supply}
             />
             <CollectorPanel
+              page
               tokenId={nftInfo.tokenId}
               chainId={nftInfo.chainId || 8453}
               contract={collectionFor(nftInfo.chainId || 8453)}

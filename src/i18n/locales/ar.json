@@ -395,6 +395,7 @@
   },
   "postActivity": {"reposted": "أعاد نشر هذا", "reported": "أبلغ أحدهم عن هذا المنشور", "leftLikes": "ترك {{amount}} إعجاب", "liked": "أعجبه هذا", "reactedWeighted": "تفاعل بـ {{emoji}} ×{{amount}}", "reacted": "تفاعل بـ {{emoji}}"},
   "fractionHistory": {
+    "untrackedCopies": "نُقلت خارج Riftn: {{formatted}}",
     "button": "السجل",
     "title": "سجل الملكية",
     "hint": "كل الأيدي التي مرت بها هذه الحصص. الرمادي يعني أنه باع كل شيء.",
@@ -26897,6 +26898,7 @@
     "auctionChip": "مزاد",
     "floor": "من {{price}}",
     "oneOfOne": "1 من 1",
+    "noBuyersYet": "لم يشترِه أحد بعد",
     "copiesPill": "{{copies}} نسخة",
     "endsInShort": "متبقٍ {{time}}",
     "auctionEnded": "انتهى",

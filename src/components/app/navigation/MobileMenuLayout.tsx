@@ -693,6 +693,34 @@ export function MenuTabs({ groups, activeTab, onTabChange, onReorder, className 
     return () => ro.disconnect();
   }, [index, groups, rearranging, iconTabs]);
 
+  // Mouse wheel over the row: one notch, one tab.
+  const wheelRef = useRef({ index, last: groups.length - 1, onTabChange });
+  wheelRef.current = { index, last: groups.length - 1, onTabChange };
+  useEffect(() => {
+    const row = rowRef.current;
+    if (!row) return;
+    let turned = 0;
+    let at = 0;
+    const onWheel = (event: WheelEvent) => {
+      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      if (event.ctrlKey || !delta) return;
+      event.preventDefault();
+      // The tail of a trackpad swipe belongs to the step it already made.
+      if (event.timeStamp - at < 160) return;
+      turned = Math.sign(turned) === Math.sign(delta) ? turned + delta * (event.deltaMode ? 30 : 1) : delta * (event.deltaMode ? 30 : 1);
+      if (Math.abs(turned) < 40) return;
+      const now = wheelRef.current;
+      const next = Math.max(0, Math.min(now.last, now.index + Math.sign(turned)));
+      turned = 0;
+      at = event.timeStamp;
+      if (next === now.index) return;
+      setGlide(true);
+      now.onTabChange(next);
+    };
+    row.addEventListener('wheel', onWheel, { passive: false });
+    return () => row.removeEventListener('wheel', onWheel);
+  }, []);
+
   return (
     <div
       ref={rowRef}
