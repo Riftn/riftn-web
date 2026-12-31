@@ -1,5 +1,5 @@
 import { BEAT } from './beat';
-import { carols, type Bar } from './carols';
+import { carols, syne, type Bar } from './carols';
 import { festive } from './season';
 
 /** Four beats to a bar, four bars to every part of the show. */
@@ -86,11 +86,11 @@ export function music(air: BaseAudioContext, out: AudioNode, room: AudioNode, hi
   };
   const due = bars(); let carol: Bar[] | null = null;
   return {
-    /** Called over and over. into: seconds into the show, or null when there is none to hear. show: which one it is, as each has another carol. */
+    /** Called over and over. into: seconds into the show, or null when there is none to hear. show: which one it is, as each has another carol, or less than nought for midnight on New Year's Eve. */
     play(into: number | null, show = 0) {
       const now = air.currentTime, { fresh, over, list } = due(into);
       if (over) all.gain.setTargetAtTime(0, now, 0.4);
-      if (fresh) { carol = festive ? carols[show % carols.length] : null; all.gain.cancelScheduledValues(now); all.gain.setTargetAtTime(1, now, 0.05); }
+      if (fresh) { carol = show < 0 ? syne : festive ? carols[show % carols.length] : null; all.gain.cancelScheduledValues(now); all.gain.setTargetAtTime(1, now, 0.05); }
       for (const n of list) { const at = Math.max(now, now + n * BAR - into!); if (carol) sung(carol, n, at); else bar(n, at); }
     },
   };

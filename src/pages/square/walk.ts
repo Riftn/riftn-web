@@ -4,6 +4,7 @@ import { director, IDLE } from './director';
 import { breath, taken } from './files';
 import { RUN, snowy, stamina, WALK } from './gait';
 import { ground, heading, nearest, out, settle, type Seat } from './ground';
+import { arrived, clock as hour, since, TOAST, turning as midnight } from './newyear';
 import { looks, pace } from './pace';
 import { winter } from './season';
 import { evening } from './sound';
@@ -174,7 +175,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     const over = out(at.x, at.z) / room;
     if (over > 1) { at.x /= over; at.z = ground.z + (at.z - ground.z) / over; }
   };
-  const crew = director(() => ({ me, people: people.people, corners, live, seats: place.seats, lamps: place.light.lamps, showing: place.show.on, portrait: camera.aspect < 1 }), clear, calm);
+  const crew = director(() => ({ me, people: people.people, corners, live, seats: place.seats, lamps: place.light.lamps, showing: place.show.on, portrait: camera.aspect < 1, toast: midnight(hour()) }), clear, calm);
   const film = (dt: number) => {
     // Whoever stands and watches gets to see it filmed. Anything they do brings their own view back.
     idle = stage >= 0 || paused || spot.move || glide > 0 || wish.lengthSq() ? 0 : idle + dt; const rolling = idle > patience, usual = camera.aspect < 1 ? 70 : 62;
@@ -247,7 +248,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     renderer.info.reset(); place.draw(camera, clock); names();
     if (sound) {
       if (clock > counted) { counted = clock + 0.5; company = 0; for (const [n, { x, z }] of people.people) if (n !== me && (x - spot.x) ** 2 + (z - spot.z) ** 2 < 100) company++; }
-      const { elements } = camera.matrixWorld; sound.step({ eye: camera.position, right: [elements[0], elements[2]], crowd: company, landed: people.landed, me, at: spot }, Date.now()); sound.show(place.show.into, place.show.which);
+      const { elements } = camera.matrixWorld; sound.step({ eye: camera.position, right: [elements[0], elements[2]], crowd: company, landed: people.landed, me, at: spot }, hour()); sound.show(place.show.into, since(hour()) < TOAST ? -1 : place.show.which);
     }
     const { index, away } = nearest(spot.x, spot.z, corners);
     report.near(index, away);
@@ -278,6 +279,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       people.notice(n, 7, 6);
     },
     start(x: number, z: number) {
+      arrived();
       Object.assign(spot, { x, z, face: Math.PI });
       look.yaw = Math.atan2(x - corners[0].x, z - corners[0].z) * 0.8; spot.face = look.yaw + Math.PI;
       glide = calm ? 0 : 1; flight = 1; film(0); if (!glide) { camera.position.copy(eye); gaze.copy(aim); }

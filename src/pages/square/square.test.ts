@@ -1,7 +1,7 @@
 import { BufferGeometry, Color, Float32BufferAttribute, Quaternion, SphereGeometry, Vector3 } from 'three';
 import { mouths, raise, sip } from './arms';
 import { describe, expect, it, vi } from 'vitest';
-import { carols } from './carols';
+import { carols, syne } from './carols';
 import { coated, dyed, HOODED } from './coats';
 import { ground, heading, lawn, loudness, nearest, REACH, seated, seats, settle } from './ground';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
@@ -11,6 +11,7 @@ import { wait } from './beat';
 import { looks, pace, type Way } from './pace';
 import { fading } from './fading';
 import { cadence, gait, GRACE, HOLD, landing, matched, snowy, stamina } from './gait';
+import { left, near as dressed, sign, since, turning, until } from './newyear';
 import { overheads } from './tags';
 import { HATS, hats } from './hats';
 import { drifts, tracks } from './snow';
@@ -161,6 +162,24 @@ describe('the light show', () => {
   });
 });
 
+describe('New Year in the square', () => {
+  const at = (...when: [number, number, number, number?, number?, number?, number?]) => new Date(...when).getTime();
+  it('counts down to midnight on the clock of whoever looks', () => {
+    expect(left(at(2026, 11, 30, 23, 59, 59))).toBe('');
+    expect(left(at(2026, 11, 31, 14, 32, 10))).toBe('9:27:50'); expect(left(at(2026, 11, 31, 23, 9, 55))).toBe('50:05');
+    expect(left(at(2026, 11, 31, 23, 59, 0))).toBe('1:00'); expect(left(at(2026, 11, 31, 23, 59, 1))).toBe('59');
+    expect(left(at(2026, 11, 31, 23, 59, 59, 500))).toBe('1');
+  });
+  it('shows the new year from the stroke of midnight, for a day', () => {
+    expect(sign(at(2027, 0, 1))).toBe('2027'); expect(since(at(2027, 0, 1))).toBe(0); expect(sign(at(2027, 0, 1, 23, 59))).toBe('2027'); expect(sign(at(2027, 0, 2))).toBe('');
+  });
+  it('dresses the square only around the day, and holds the camera on it only around midnight', () => {
+    expect([at(2026, 11, 29, 12), at(2026, 11, 30, 1), at(2026, 11, 31), at(2027, 0, 1, 12), at(2027, 0, 2, 1)].map(dressed)).toEqual([false, true, true, true, false]);
+    expect([at(2026, 11, 31, 23, 58), at(2026, 11, 31, 23, 59, 30), at(2027, 0, 1, 0, 2), at(2027, 0, 1, 0, 4)].map(turning)).toEqual([false, true, true, false]);
+    expect(until(at(2026, 11, 31, 23, 59, 50))).toBe(10);
+  });
+});
+
 describe('winter coats', () => {
   it('come in colours the graphics card can read back exactly, and never over a headscarf', () => {
     for (let roll = 0; roll < 1; roll += 0.01) { const colour = dyed(roll); expect(colour).toBeGreaterThan(0); expect(Math.fround(colour)).toBe(colour); expect(colour).toBeLessThan(2 ** 24); expect(coated(HOODED[0], roll)).toBe(false); }
@@ -182,7 +201,7 @@ describe('the tune of the light show', () => {
 
 describe('the carols of the light show', () => {
   it('are whole bars of four beats that fit in the show, with chords the tune agrees with', () => {
-    for (const carol of carols) {
+    for (const carol of [...carols, syne]) {
       expect(carol.length).toBeLessThanOrEqual(20);
       for (const { notes, chords } of carol) {
         const { at, long } = notes.at(-1)!; expect(at + long).toBe(4); expect(chords).toHaveLength(2);

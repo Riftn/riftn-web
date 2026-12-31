@@ -10,6 +10,7 @@ import { finish } from './finish';
 import { fireworks } from './fireworks';
 import { drawn, ground, heading, lawn, seats } from './ground';
 import { lightshow } from './lightshow';
+import { clock, near, newYear } from './newyear';
 import { hologram, signals } from './hologram';
 import { HAZE, lights, nowhere, type Lamp } from './light';
 import { grass } from './grass';
@@ -62,19 +63,19 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   const light = lights(lamps, corners); scene.background = HAZE;
 
   // ---------------------------------------------------------------- sky
-  const art = { sky: { value: sky }, time: shared.time };
+  const art = { sky: { value: sky }, time: shared.time, deep: { value: 0 } };
   /** rough: for the wet ground, which shows it blurred anyway. */
   const above = (rough: boolean) => new T.Mesh(new T.SphereGeometry(400, 48, 24), new T.ShaderMaterial({
     side: T.BackSide, depthWrite: false, uniforms: art,
     vertexShader: 'varying vec3 p; void main() { p = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-    fragmentShader: `uniform sampler2D sky; uniform float time; varying vec3 p; float h(vec2 q) { q = fract(q * vec2(123.34, 456.21)); q += dot(q, q + 45.32); return fract(q.x * q.y); }
+    fragmentShader: `uniform sampler2D sky; uniform float time, deep; varying vec3 p; float h(vec2 q) { q = fract(q * vec2(123.34, 456.21)); q += dot(q, q + 45.32); return fract(q.x * q.y); }
       float crown(float x) { float i = floor(x), f = fract(x); return mix(h(vec2(i, 3.)), h(vec2(i + 1., 3.)), f * f * (3. - 2. * f)); }
       void main() {
         vec3 d = normalize(p); float up = asin(clamp(d.y, -1., 1.)) / 1.5708; vec2 uv = vec2(atan(d.x, -d.z) / 6.28319 + .5, 1. - max(up, .004)); vec3 c = textureLod(sky, uv, 0.).rgb;
         ${rough ? '' : `// Dark sky comes out of a picture file in squares, so it is smoothed there. Bright cloud keeps its edges.
         float soft = 9. * smoothstep(.34, .1, max(c.r, c.g)); if (soft > 0.) { soft += .8; float spin = h(gl_FragCoord.xy * .0137) * 1.571; vec3 sum = c;
         for (int i = 0; i < 8; i++) { float a = spin + float(i) * .7854, r = i % 2 == 0 ? soft : soft * .5; sum += textureLod(sky, uv + vec2(cos(a) / 4096., sin(a) / 1024.) * r, 0.).rgb; } c = sum / 9.; }
-        c += (h(gl_FragCoord.xy * .0071 + 3.) - .5) / 200.;`} c *= c * 2.;
+        c += (h(gl_FragCoord.xy * .0071 + 3.) - .5) / 200.;`} c *= c * 2.; c = mix(c, c * vec3(.2, .24, .5) + vec3(.004, .006, .02), deep);
         // More trees behind the ones that are really there, so no bright sky shows between their trunks.
         float round_ = atan(d.x, -d.z), hills = .034 + .009 * sin(round_ * 7. + 1.) + .006 * sin(round_ * 17.), tops = crown(round_ * 46.) * .011 + crown(round_ * 131. + 7.) * .006 + crown(round_ * 420.) * .0025;
         float near_ = smoothstep(.0016, -.0016, up - hills - tops), far_ = smoothstep(.002, -.002, up - hills * 1.3 - crown(round_ * 38. + 40.) * .009 - crown(round_ * 190.) * .004);
@@ -156,7 +157,8 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   const flights = birds(scene, corners, light, { fine, hall: plan.hall }); if (!winter) scene.add(drifting(shared.time, fine ? 90 : 45));
   const prints = winter ? tracks(shared.time, light, fine ? 1400 : 600) : null; if (prints) scene.add(prints.mesh, snowfall(shared.time, halo.uniforms.high, light, { fallen: { value: fallen }, field: where }, fine ? 6000 : 2200));
   scene.add(twice(lanterns(shared.time, halo.uniforms.high, fine ? 150 : 90)));
-  const show = fireworks(shared.time, halo.uniforms.high, light, { fine, hall: plan.hall }); scene.add(twice(show.points));
+  const show = fireworks(shared.time, halo.uniforms.high, light, { fine, hall: plan.hall, now: clock() }); scene.add(twice(show.points));
+  const eve = near(clock()) ? newYear(shared.time, halo.uniforms.high, { fine, hall: plan.hall }) : null; if (eve) { art.deep.value = 1; scene.add(twice(eve.group)); }
   await breath();
   const cheers = bursts(scene, shared.time, halo.uniforms.high);
   // Fireflies over the grass, and dust that catches the lamps.
@@ -226,7 +228,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
       stages.forEach((stage, i) => { const fresh = met && !stage.hall && halls[i]; stage.hall = halls[i] ?? null; stage.holo.on = !!stage.hall; write(i); if (fresh) show.greet(stage.corner.tint); }); met = true;
     },
     tick(time: number, dt: number, camera: T.PerspectiveCamera, pixels: number) {
-      shared.time.value = time; cheers.step(); voice.step(dt); const now = new Date(); show.step(now.getTime()); mapped.step(now.getTime(), dt, stages.some(stage => stage.hall)); const minutes = now.getMinutes() + now.getSeconds() / 60;
+      shared.time.value = time; cheers.step(); voice.step(dt); const now = new Date(clock()); eve?.step(now.getTime(), camera.aspect < 1); show.step(now.getTime()); mapped.step(now.getTime(), dt, stages.some(stage => stage.hall), eve?.dark); const minutes = now.getMinutes() + now.getSeconds() / 60;
       shared.clock.value.set((now.getHours() % 12 + minutes / 60) * Math.PI / 6, minutes * Math.PI / 30);
       wood.pixels(pixels); halo.uniforms.high.value = pixels; eye.setFromMatrixPosition(camera.matrixWorld); wood.see(camera, eye); blades.see(eye); flowers.see(eye);
       if (Math.hypot(eye.x - sorted.x, eye.z - sorted.y) > 1.5) { sorted.set(eye.x, eye.z); sorts.forEach(sort => sort(eye.x, eye.z)); }
@@ -234,7 +236,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
         stage.open += ((stage.hall ? 0 : 1) - stage.open) * (1 - Math.exp(-3 * dt));
         const { open: free, corner, board } = stage;
         board.position.set(corner.x, T.MathUtils.lerp(7.9, 5.5 + Math.sin(time * 0.7 + corner.x) * 0.06, free) * corner.s, corner.z); board.rotation.y = Math.atan2(eye.x - corner.x, eye.z - corner.z);
-        board.material.opacity = T.MathUtils.smoothstep(eye.distanceTo(board.position), 4, 9) * (1 - 0.85 * free * T.MathUtils.smoothstep(Math.hypot(eye.x - corner.x, eye.z - corner.z), 16, 34));
+        board.material.opacity = T.MathUtils.smoothstep(eye.distanceTo(board.position), 4, 9) * (1 - free * (eve?.alone ?? 0)) * (1 - 0.85 * free * T.MathUtils.smoothstep(Math.hypot(eye.x - corner.x, eye.z - corner.z), 16, 34));
         const loud = stage.corner === corners[voice.corner] ? voice.loud : 0;
         stage.lamp.w = T.MathUtils.lerp(1, 0.16, free) * (1 + 0.18 * loud); stage.holo.tick(time, dt, pixels, free, loud);
       }

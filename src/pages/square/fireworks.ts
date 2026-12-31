@@ -1,5 +1,6 @@
 import * as T from 'three';
 import type { Lights } from './light';
+import { near, since, TOAST } from './newyear';
 
 const COLORS = ['#58d8ff', '#ffab5e', '#63f0ae', '#b796ff', '#ff86b4', '#ffd36b', '#ff5a4a'].map(color => new T.Color(color)), GOLD = new T.Color('#ffb84d'), RISE = 1.5;
 /** Where a shell opens, whether it crackles, and how many seconds from now. */
@@ -13,8 +14,9 @@ const LONG = 60, SHORT = 20, QUARTER = 900_000;
  * up whenever somebody starts to speak. Every spark finds its own way from the
  * time alone, and each shell lights the square for a moment.
  */
-export function fireworks(time: { value: number }, high: { value: number }, light: Lights, { fine, hall }: { fine: boolean; hall: number }) {
-  const many = fine ? 14 : 9, each = fine ? 170 : 110, count = many * each * 4, ways = new Float32Array(count * 3), sparks = new Float32Array(count * 4), index: number[] = []; let at = 0;
+export function fireworks(time: { value: number }, high: { value: number }, light: Lights, { fine, hall, now = 0 }: { fine: boolean; hall: number; now?: number }) {
+  // New Year fills the sky, so there is room for more.
+  const many = Math.ceil((fine ? 14 : 9) * (near(now) ? 2.5 : 1)), GAP = 0.62, RUSH = fine ? 0.4 : 0.55, each = fine ? 170 : 110, count = many * each * 4, ways = new Float32Array(count * 3), sparks = new Float32Array(count * 4), index: number[] = []; let at = 0;
   for (let k = 0; k < many; k++) for (let i = 0; i < each; i++) {
     const y = 1 - (i + 0.5) / each * 2, r = Math.sqrt(1 - y * y), a = i * 2.39996, seed = Math.random(); index.push(at, at + 1, at + 2, at + 2, at + 1, at + 3);
     for (const [end, side] of [[0, -1], [0, 1], [1, -1], [1, 1]]) { ways.set([Math.cos(a) * r, y, Math.sin(a) * r], at * 3); sparks.set([k, end, seed, side], at * 4); at++; }
@@ -24,12 +26,12 @@ export function fireworks(time: { value: number }, high: { value: number }, ligh
   const points = new T.Mesh(shape, new T.ShaderMaterial({
     uniforms: { time, high, shells: { value: shells }, looks: { value: looks }, ends: { value: ends } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide,
     vertexShader: `uniform float time, high; uniform vec4 shells[${many}], looks[${many}]; uniform vec3 ends[${many}]; attribute vec4 spark; varying vec3 c; varying vec2 u;
-      vec4 shell, look; vec3 way; float big; bool willow;
+      vec4 shell, look; vec3 way; float big; bool willow, roof;
       /** Where a spark is so long after its shell burst: fast at first, then the air holds it and it falls. */
       vec3 flown(float a) { return shell.xyz + way * big * (1. - exp(-a * (willow ? 1.5 : 2.6))) - vec3(0., a * .4 + a * a * (willow ? 1.15 : .75), 0.); }
-      vec3 climb(float a) { float e = clamp(a / ${RISE.toFixed(1)}, 0., 1.); return vec3(shell.x + sin(e * 11. + shell.x) * .3, shell.y * (1. - (1. - e) * (1. - e)), shell.z); }
+      vec3 climb(float a) { float e = clamp(a / ${RISE.toFixed(1)}, 0., 1.), up = 1. - (1. - e) * (1. - e); vec3 end = vec3(shell.x + sin(e * 11. + shell.x) * .3, shell.y, shell.z); return mix(roof ? vec3(shell.x * .24, 14., ${(hall - 6).toFixed(1)}) : vec3(end.x, 0., end.z), end, up); }
       void main() {
-        int k = int(spark.x + .5); shell = shells[k]; look = looks[k]; float t = time - shell.w, seed = spark.z; gl_Position = vec4(2., 2., 2., 1.); c = vec3(0.); u = vec2(spark.w, spark.y); vec3 head, tail;
+        int k = int(spark.x + .5); shell = shells[k]; look = looks[k]; roof = look.w > 3.5; if (roof) look.w -= 4.; float t = time - shell.w, seed = spark.z; gl_Position = vec4(2., 2., 2., 1.); c = vec3(0.); u = vec2(spark.w, spark.y); vec3 head, tail;
         if (t < 0. || t > ${RISE.toFixed(1)} + 4.) return;
         if (t < ${RISE.toFixed(1)}) {
           // On the way up: one bright streak, and a few sparks that drop off it.
@@ -52,10 +54,10 @@ export function fireworks(time: { value: number }, high: { value: number }, ligh
   points.frustumCulled = false; points.renderOrder = 1; points.visible = false;
   // For whoever asked for less motion there are half as many, and they light the square half as much.
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let next = 0, sent = -1, show = -1, last = -99, heard: Bang | null = null;
-  /** some: any number, always the same shell for the same one. late: how long ago it went up. */
-  const send = (some: number, late: number, tint?: T.Color) => {
+  /** some: any number, always the same shell for the same one. late: how long ago it went up. roof: from the roof of the town hall, to the left (-1) or the right (1). */
+  const send = (some: number, late: number, tint?: T.Color, roof = 0) => {
     const roll = (n: number) => { const s = Math.sin(some * 127.1 + n * 311.7) * 43758.5453; return s - Math.floor(s); }, kind = Math.floor(roll(1) * 4), first = tint ?? (kind === 1 ? GOLD : COLORS[Math.floor(roll(2) * COLORS.length)]);
-    shells[next].set((roll(3) - 0.5) * 104, 21 + roll(4) * 14, hall - 12 - roll(5) * 20, time.value - late); looks[next].set(first.r, first.g, first.b, kind); ends[next].copy(kind === 1 ? GOLD : tint ?? COLORS[Math.floor(roll(6) * COLORS.length)]);
+    shells[next].set(roof ? roof * (7 + roll(3) * 38) : (roll(3) - 0.5) * 104, 21 + roll(4) * 14, hall - 12 - roll(5) * 20, time.value - late); looks[next].set(first.r, first.g, first.b, kind + (roof ? 4 : 0)); ends[next].copy(kind === 1 ? GOLD : tint ?? COLORS[Math.floor(roll(6) * COLORS.length)]);
     last = Math.max(last, time.value - late); next = (next + 1) % many;
     if (late < RISE) heard?.(shells[(next + many - 1) % many], kind === 3, RISE - late);
   };
@@ -67,11 +69,14 @@ export function fireworks(time: { value: number }, high: { value: number }, ligh
     greet(tint: string) { const color = new T.Color(tint), some = Math.random() * 1e4; for (let i = 0; i < (calm ? 1 : 3); i++) send(some + i, -0.2 - i * 0.55, color); },
     step(now: number) {
       const quarter = Math.floor(now / QUARTER), into = (now % QUARTER) / 1000, long = quarter % 4 ? SHORT : LONG;
-      if (quarter !== show) { show = quarter; sent = Math.floor(into / 0.62) - 1; }
+      // The first minutes of the year are the visitor's own. They come off the roof of the town hall, one to each side: a rush, a breather and a finale.
+      const year = since(now), toast = year < TOAST, turn = toast ? -2 : quarter, gone = toast ? year : into, gap = toast ? RUSH : GAP;
+      if (turn !== show) { show = turn; sent = Math.floor(gone / gap) - 1; }
+      if (toast) for (let i = sent + 1; i <= gone / gap; i++) { sent = i; const at = i * gap; if (calm ? i % 3 : at > 50 && at < TOAST - 35 && i % 3) continue; for (const side of [-1, 1]) send(i * 0.618 + 77, gone - at, undefined, side); }
       // One shell after another, and half as many again for the end.
-      if (into < long) for (let i = sent + 1; i <= into / 0.62; i++) { sent = i; if (calm && i % 2) continue; const late = into - i * 0.62; send(quarter % 9973 + i * 0.618, late); if (fine && i % 2 && i * 0.62 > long * 0.6) send(quarter % 9973 + i * 0.618 + 500, late - 0.3); }
+      else if (into < long) for (let i = sent + 1; i <= into / GAP; i++) { sent = i; if (calm && i % 2) continue; const late = into - i * GAP; send(quarter % 9973 + i * 0.618, late); if (fine && i % 2 && i * GAP > long * 0.6) send(quarter % 9973 + i * 0.618 + 500, late - 0.3); }
       points.visible = time.value - last < RISE + 4; const { value: flash } = light.flash; flash.setRGB(0, 0, 0);
-      if (points.visible) shells.forEach((shell, i) => { const a = time.value - shell.w - RISE; if (a > 0 && a < 2.4) { const power = (calm ? 0.17 : 0.34) * Math.min(1, a * 9) * Math.exp(-a * 2.1), { x, y, z } = looks[i]; flash.r += x * power; flash.g += y * power; flash.b += z * power; } });
+      if (points.visible) shells.forEach((shell, i) => { const a = time.value - shell.w - RISE; if (a > 0 && a < 2.4) { const power = (calm ? 0.17 : toast ? 0.2 : 0.34) * Math.min(1, a * 9) * Math.exp(-a * 2.1), { x, y, z } = looks[i]; flash.r += x * power; flash.g += y * power; flash.b += z * power; } });
     },
     dispose() { shape.dispose(); },
   };
