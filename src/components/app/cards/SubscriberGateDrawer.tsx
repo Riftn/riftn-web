@@ -61,7 +61,9 @@ export function SubscriberGateDrawer({
   const { plans, isLoading, failed, refetch } = useCreatorPlans(creatorAddress);
   // PlanCard's buy flow invalidates this key when a purchase lands, so the
   // gate opens on its own without the sheet having to know it happened.
-  const { isSubscribed } = useIsSubscribed(creatorAddress);
+  // Only this post's plans count: the creator's other plan does not open it.
+  const wantedPlans = useMemo(() => (previewPlans || []).flatMap(planKeys).sort(), [previewPlans]);
+  const { isSubscribed } = useIsSubscribed(creatorAddress, true, wantedPlans);
 
   const gatingPlans = useMemo(() => {
     const all = (plans || []) as SubscriptionPlan[];

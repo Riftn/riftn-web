@@ -3849,6 +3849,11 @@ export function publicReplayFile(record) {
  */
 function enrichVideoPost(html, record, pageUrl) {
   if (postKind(record, html)[0] !== 'video') return html;
+  // A paid or subscriber-only file answers 403 to everyone without access, so
+  // naming it gives a shared link a player that never starts. The cover stays.
+  if (record?.streamInfo?.isPayPerView || record?.plansDetails?.some((plan) => plan?.chains?.some((chain) => chain?.isPublished))) {
+    return html.replace(/[ \t]*<meta (?:property|name)="(?:og:video|twitter:player)[^"]*" content="[^"]*"[^>]*>\n?/gi, '');
+  }
   const media = postVideoUrl(html, record);
   if (!media) return html;
   const image = (html.match(/<meta property="og:image" content="([^"]*)">/) || [])[1] || '';

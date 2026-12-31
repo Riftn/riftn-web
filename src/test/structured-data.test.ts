@@ -521,6 +521,21 @@ describe('proxied pages', () => {
     expect(body).not.toMatch(/<meta [^>]*6127\.jpg/);
   });
 
+  it('names no file for a subscriber-only video: it answers 403 to everyone without the plan', async () => {
+    const poster = `${CDN}/images/6128.jpg`;
+    const page = `<!DOCTYPE html><html><head><title>Members clip</title>
+<link rel="canonical" href="https://riftn.com/app/post/6128">
+<meta property="og:image" content="${poster}">
+<meta property="og:video" content="${CDN}/videos/6128.mp4">
+<meta property="og:video:secure_url" content="${CDN}/videos/6128.mp4">
+</head><body><h1>Members clip</h1></body></html>`;
+    const record = { tokenId: 6128, mintername: 'camp', postType: 'video', videoUrl: 'videos/6128.mp4', plansDetails: [{ id: '39', chains: [{ isPublished: true }] }] };
+    network({ [FN]: html(page), 'https://api.dehub.io/api/nft_info/6128': json({ result: record }) });
+    const { body } = await crawl('/app/post/6128');
+    expect(body).not.toContain('videos/6128.mp4');
+    expect(body).toContain('Members clip');
+  });
+
   it('keeps the public byline URL without adding gated text or replies', async () => {
     network({
       [FN]: html('<html><head><title>Post</title><link rel="canonical" href="https://riftn.com/app/post/6128">' +

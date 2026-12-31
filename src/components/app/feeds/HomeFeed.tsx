@@ -542,9 +542,10 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
     const nftPostType = pinnedPost.postType || 'video';
 
   // The feed mapper can play audio and build a video URL from the token
-  // when the refreshed post only has a video extension and a cover.
+  // when the refreshed post only has a video extension and a cover. A live
+  // keeps its picture on the nested stream, which only that mapper reads.
   const needsVideoUrl = !pinnedPost.videoUrl && !pinnedPost.media_url && isReelVideo(pinnedPost);
-  if (nftPostType === 'audio' || nftPostType === 'feed-audio' || needsVideoUrl) {
+  if (nftPostType === 'live' || nftPostType === 'audio' || nftPostType === 'feed-audio' || needsVideoUrl) {
     return { type: 'video', data: mapToVideoItem(pinnedPost, 0) };
   }
     

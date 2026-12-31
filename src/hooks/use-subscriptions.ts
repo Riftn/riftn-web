@@ -111,12 +111,12 @@ export function useMySubscriptions() {
 /**
  * Hook to check if subscribed to a specific creator
  */
-export function useIsSubscribed(creatorAddress?: string, enabled: boolean = true) {
+export function useIsSubscribed(creatorAddress?: string, enabled: boolean = true, planIds?: string[]) {
   const { isAuthenticated } = useAuth();
 
   const query = useQuery({
-    queryKey: ['subscription-check', creatorAddress?.toLowerCase()],
-    queryFn: () => isSubscribedToCreator(creatorAddress!),
+    queryKey: ['subscription-check', creatorAddress?.toLowerCase(), ...(planIds?.length ? [planIds.join(',')] : [])],
+    queryFn: () => isSubscribedToCreator(creatorAddress!, planIds),
     enabled: enabled && isAuthenticated && !!creatorAddress,
     staleTime: 30000,
   });
@@ -146,6 +146,11 @@ function useSubscriptionInvalidation() {
     queryClient.invalidateQueries({ queryKey: ['subscriptions'] });
     queryClient.invalidateQueries({ queryKey: ['subscription-check'] });
     queryClient.invalidateQueries({ queryKey: ['subscription-earnings'] });
+    // The posts this plan opens were loaded blurred or cut short. Read them
+    // again, or the new subscriber keeps looking at the locked copy.
+    queryClient.invalidateQueries({ queryKey: ['single-post'] });
+    queryClient.invalidateQueries({ queryKey: ['unified-feed'] });
+    queryClient.invalidateQueries({ queryKey: ['dehub-feed'] });
     queryClient.refetchQueries({ queryKey: ['plans', walletAddress?.toLowerCase() || 'self'] });
   }, [queryClient, walletAddress]);
 }
