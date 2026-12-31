@@ -10,7 +10,7 @@ import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { isBackgroundPaused } from '@/lib/background-gate';
-import { isNewYearFinale } from '@/lib/new-year';
+import { isNewYearFinale, lessMotion } from '@/lib/new-year';
 import { DEHUB_MARK_PATH } from '../halloween/dehub-mark-path';
 import { WORDMARK_PARTS, WORDMARK_ROCKET } from './new-year-artwork';
 import { drawLogo, drawSky, lookFor, LOGO_SECONDS, type LogoArt } from './fireworks';
@@ -26,9 +26,6 @@ const BARS = { phone: 100, wide: 60, immersive: 116 };
 const PAD = 56;
 /** Pages filled edge to edge by video or a game: nobody would see the sky. */
 const COVERED = /^\/(?:app\/)?(?:shorts|arcade|live|square|stream|stage)(?:\/|$)/;
-
-const lessMotion = () => document.documentElement.classList.contains('reduce-motion')
-  || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function sizeCanvas(canvas: HTMLCanvasElement, w: number, h: number, dpr: number) {
   canvas.width = Math.round(w * dpr);

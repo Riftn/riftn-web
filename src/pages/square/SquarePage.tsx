@@ -24,6 +24,7 @@ import { HostPanel } from './HostPanel';
 import { randomLook, wear } from './look';
 import { SquareChat } from './SquareChat';
 import { stillUrl, useSquare, type Refusal } from './useSquare';
+import { strollers } from './visitors';
 import { overheads } from './tags';
 import type { Walk } from './walk';
 import { reactions, type Corner } from './wire';
@@ -53,7 +54,7 @@ export default function SquarePage() {
 
   hush.current = quiet;
 
-  const words = { free: t('square.free', 'Free corner'), host: t('square.stepUp', 'Step up and host'), here: (count: number) => t('square.here', { defaultValue: '{{people}} here', people: formatCount(count) }) };
+  const words = { happy: t('square.happyNewYear', 'Happy New Year'), free: t('square.free', 'Free corner'), host: t('square.stepUp', 'Step up and host'), here: (count: number) => t('square.here', { defaultValue: '{{people}} here', people: formatCount(count) }) };
   const build = useCallback(async (corners: Corner[]): Promise<Walk> => {
     const { walkIn, loadSquare } = await import('./walk');
     const label = overheads(n => names.current.get(n) ?? '', n => { const line = said.current.get(n); return line && line.until > performance.now() ? line.text : ''; });
@@ -76,6 +77,10 @@ export default function SquarePage() {
   const square = useSquare({ on: inside && !kids, embedded, account: isAuthenticated ? walletAddress ?? '' : '', code: params.get('in'), build });
   const { state, halls, corners, walk, lines, pass, watch, unwatch, names, me } = square;
   const now = useQuery({ queryKey: ['square-now'], enabled: !inside, refetchInterval: 20_000, queryFn: async (): Promise<Now> => (await fetch(`${API_ORIGIN}/api/square`)).json() });
+  // People who are on Riftn right now stroll about in here too.
+  const online = useQuery({ queryKey: ['square-online'], enabled: state === 'in', refetchInterval: 30_000, queryFn: async (): Promise<number> => { const { observedVisitors, count } = await (await fetch(`${API_ORIGIN}/api/livechat/online`)).json(); return Number(observedVisitors ?? count) || 0; } });
+  const strolling = strollers(online.data ?? 0, square.count);
+  useEffect(() => { walk.current?.visitors(strolling); }, [strolling, walk, state]);
   const hall = near.corner >= 0 ? halls[near.corner] : null, broken = lost || square.failed;
 
   // Someone reading the door for a moment is probably coming in, so the square starts loading behind it.

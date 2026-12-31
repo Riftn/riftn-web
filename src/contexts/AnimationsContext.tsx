@@ -12,6 +12,8 @@ import { useSyncedPreference } from '@/contexts/UserPreferencesContext';
 
 const STORAGE_KEY = 'show-animations';
 const DEFAULT_ANIMATIONS = true;
+/** Set once the person has used the switch themselves, on this device or another. */
+const CHOSEN_KEY = 'show-animations-chosen';
 
 interface AnimationsContextType {
   animationsEnabled: boolean;
@@ -33,19 +35,34 @@ export function AnimationsProvider({ children }: { children: ReactNode }) {
     }
   });
 
-  // Reconcile inbound synced value (server → local) for the signed-in account.
-  const applyAnimations = useCallback((v: unknown) => {
-    const val = typeof v === 'boolean' ? v : v === 'true' ? true : v === 'false' ? false : DEFAULT_ANIMATIONS;
-    setAnimationsState(val);
-    try { localStorage.setItem(STORAGE_KEY, String(val)); } catch { /* ignore */ }
+  const [chosen, setChosenState] = useState(() => {
+    try { return localStorage.getItem(CHOSEN_KEY) === 'true'; } catch { return false; }
+  });
+  const setChosen = useCallback((value: boolean) => {
+    setChosenState(value);
+    try {
+      if (value) localStorage.setItem(CHOSEN_KEY, 'true');
+      else localStorage.removeItem(CHOSEN_KEY);
+    } catch { /* ignore */ }
   }, []);
-  const { push: pushAnimations } = useSyncedPreference('animations', animationsEnabled, applyAnimations, DEFAULT_ANIMATIONS);
+
+  // Reconcile inbound synced value (server → local) for the signed-in account.
+  // An account that never used the switch resets to undefined: on, but not chosen.
+  const applyAnimations = useCallback((v: unknown) => {
+    const saved = typeof v === 'boolean' ? v : v === 'true' ? true : v === 'false' ? false : undefined;
+    const val = saved ?? DEFAULT_ANIMATIONS;
+    setAnimationsState(val);
+    setChosen(saved !== undefined);
+    try { localStorage.setItem(STORAGE_KEY, String(val)); } catch { /* ignore */ }
+  }, [setChosen]);
+  const { push: pushAnimations } = useSyncedPreference<boolean | undefined>('animations', animationsEnabled, applyAnimations, undefined);
 
   const setAnimationsEnabled = useCallback((value: boolean) => {
     setAnimationsState(value);
+    setChosen(true);
     try { localStorage.setItem(STORAGE_KEY, String(value)); } catch { /* ignore */ }
     pushAnimations(value);
-  }, [pushAnimations]);
+  }, [pushAnimations, setChosen]);
 
   // Sync class on <html> element
   useEffect(() => {
@@ -54,7 +71,9 @@ export function AnimationsProvider({ children }: { children: ReactNode }) {
     } else {
       document.documentElement.classList.add('reduce-motion');
     }
-  }, [animationsEnabled]);
+    // Read by lib/new-year.ts, where the person's own "on" outranks the computer's.
+    document.documentElement.classList.toggle('motion-chosen', animationsEnabled && chosen);
+  }, [animationsEnabled, chosen]);
 
   const value = useMemo(
     () => ({ animationsEnabled, setAnimationsEnabled }),

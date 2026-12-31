@@ -17,6 +17,16 @@ export function isNewYearFinale(now: Date = new Date()): boolean {
   return now.getTime() - start < FINALE_MS;
 }
 
+/**
+ * Whether the show holds still. Riftn's own Animations switch decides once the
+ * person has used it; until then the computer's "less motion" setting does.
+ */
+export function lessMotion(): boolean {
+  const { classList } = document.documentElement;
+  if (classList.contains('reduce-motion')) return true;
+  return !classList.contains('motion-chosen') && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 /** Starts and ends at local midnight, also in a tab that was asleep. */
 export function useNewYear(): boolean {
   const [active, setActive] = useState(() => isNewYear());
