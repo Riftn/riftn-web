@@ -109,6 +109,10 @@ html[data-theme="immersive"][data-system-tone="light"]:not([data-im-standalone])
     [data-im-guide] > button, [data-im-guide] a[aria-current],
     [data-immersive-header] form button, [data-im-directory] button[aria-pressed=true],
     [data-fsc-list] [data-chat-list-row][data-selected] { background: var(--sl-card) !important; }
+    [data-im-guide] > button[data-im-group] {
+      --im-group-ink: rgba(11, 11, 13, .76); --im-group-line: var(--sl-line);
+      &:not(:hover) { background: transparent !important; }
+    }
     :is([data-im-guide], [data-im-directory]) :is(button, a):hover,
     [data-fsc-list] [data-chat-list-row]:hover, [data-im-layout] tbody tr:hover {
       background: var(--kit-chip-bg) !important;
