@@ -24,7 +24,7 @@ import { fading } from './fading';
 import { fitting, FOLK, folk, spoken, WORDS } from './folk';
 import { cadence, gait, GRACE, HOLD, landing, matched, snowy, stamina } from './gait';
 import { left, lines, near as dressed, scene, sign, since, turning, until } from './newyear';
-import { overheads } from './tags';
+import { overheads, settled } from './tags';
 import { pointed } from './tap';
 import { HATS, hats } from './hats';
 import { drifts, tracks } from './snow';
@@ -320,15 +320,26 @@ describe('the carols of the light show', () => {
 
 describe('names over people', () => {
   it('follow them about, say what was just said, and leave with them', () => {
-    const over = document.createElement('div'), words = new Map([[1, 'Hello there']]), label = overheads(n => ['', 'Ava', 'Noor'][n], n => words.get(n) ?? '');
+    const over = document.createElement('div'), label = overheads(n => ['', 'Ava', 'Noor'][n]);
     const ava = { n: 1, x: 10, y: 20, size: 1 }, noor = { n: 2, x: 60, y: 20, size: 0.8 };
-    label(over, [ava, noor]);
+    label(over, [{ ...ava, line: 'Hello there' }, noor]);
     expect([...over.children].map(({ textContent }) => textContent)).toEqual(['Hello thereAva', 'Noor']);
-    const first = over.firstElementChild as HTMLElement; words.clear();
+    const first = over.firstElementChild as HTMLElement;
     label(over, [{ ...ava, x: 14 }]);
     expect(over.children).toHaveLength(1); expect(over.firstElementChild).toBe(first);
     expect(first.textContent).toBe('Ava'); expect(first.style.transform).toContain('translate(14.0px, 20.0px)');
     label(over, []); expect(over.children).toHaveLength(0);
+  });
+  it('keep every word on the screen, off the panels and off each other', () => {
+    const wide = 390, high = 844, bar = { left: 20, top: 12, right: 370, bottom: 58 }, chat = { left: 12, top: 480, right: 378, bottom: 764 };
+    const boxes = [{ x: 4, y: 300, w: 260, h: 110 }, { x: 386, y: 310, w: 260, h: 90 }, { x: 200, y: 40, w: 200, h: 40 }, { x: 200, y: 600, w: 180, h: 40 }];
+    const placed = settled(boxes, wide, high, [bar, chat]), rects = placed.map(({ x, y }, i) => ({ left: x - boxes[i].w / 2, right: x + boxes[i].w / 2, top: y - boxes[i].h, bottom: y }));
+    const over = (a: typeof bar, b: typeof bar) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
+    rects.forEach((one, i) => {
+      expect(one.left).toBeGreaterThanOrEqual(0); expect(one.right).toBeLessThanOrEqual(wide); expect(one.top).toBeGreaterThanOrEqual(0); expect(one.bottom).toBeLessThanOrEqual(high);
+      for (const other of [bar, chat, ...rects.slice(i + 1)]) expect(over(one, other)).toBe(false);
+    });
+    expect(settled([{ x: 200, y: 400, w: 200, h: 60 }], wide, high, [bar, chat])).toEqual([{ x: 200, y: 400 }]);
   });
 });
 
