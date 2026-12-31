@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>NSCameraUsageDescription</key>
+  <string>Riftn uses the camera when you go live, call someone or take a photo.</string>
+  <key>NSMicrophoneUsageDescription</key>
+  <string>Riftn uses the microphone when you go live, call someone or record a voice note.</string>
+</dict>
+</plist>
