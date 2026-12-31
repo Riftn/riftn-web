@@ -105,6 +105,7 @@ scripts/*
 !scripts/theme-gated-rules.mjs
 !scripts/theme-gated-rules.test.mjs
 !scripts/generate-blog-manifest.mjs
+!scripts/guides-out-of-google.json
 !scripts/generate-guide-content.mjs
 !scripts/build-home-intro-html.mjs
 !scripts/page-bones.mjs

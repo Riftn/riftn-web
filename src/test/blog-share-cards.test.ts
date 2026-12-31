@@ -253,15 +253,43 @@ describe('blog post crawler markup', () => {
     }
   }, 20000);
 
-  it('lists each current guide once with the same revision in both sitemaps', () => {
+  it('lists each guide offered to Google once with the same revision in both sitemaps', () => {
     const guides = readFileSync(resolve(ROOT, 'public/sitemap-guides.xml'), 'utf8');
     const all = readFileSync(resolve(ROOT, 'public/sitemap-static.xml'), 'utf8');
-    expect(guides.match(/<loc>/g)).toHaveLength(manifest.length);
-    for (const post of JSON.parse(MANIFEST_TEXT)) {
+    const posts = JSON.parse(MANIFEST_TEXT);
+    const offered = posts.filter((post: { outOfGoogle?: boolean }) => !post.outOfGoogle);
+    expect(guides.match(/<loc>/g)).toHaveLength(offered.length);
+    for (const { slug } of posts.filter((post: { outOfGoogle?: boolean }) => post.outOfGoogle)) {
+      expect(guides).not.toContain(`/guides/${slug}</loc>`);
+      expect(all).not.toContain(`/guides/${slug}</loc>`);
+    }
+    for (const post of offered) {
       const entry = '<loc>https://riftn.com/guides/' + post.slug + '</loc>\n    <lastmod>' +
         (post.updatedAt || post.publishedAt) + '</lastmod>';
       expect(guides).toContain(entry);
       expect(all).toContain(entry);
+    }
+  });
+
+  it('keeps a short guide out of Google only, and off the lists of the guides it is offered', async () => {
+    const posts = JSON.parse(MANIFEST_TEXT) as { slug: string; outOfGoogle?: boolean }[];
+    const short = new Set(posts.filter(post => post.outOfGoogle).map(post => post.slug));
+    expect(short.size).toBeGreaterThan(100);
+    const page = async (slug: string) => (await worker.fetch(new Request('https://riftn.com/guides/' + slug, {
+      headers: { 'User-Agent': 'Googlebot', Accept: 'text/html' },
+    }), makeEnv(), { waitUntil() {} })).text();
+    const TAG = '<meta name="googlebot" content="noindex, follow">';
+    const hidden = await page('farcaster-vs-nostr-for-creator-payments-and-audience-portability');
+    expect(hidden).toContain(TAG);
+    // Bing and the AI assistants still read it.
+    expect(hidden).toContain('<meta name="robots" content="index, follow');
+    for (const slug of ['best-decentralised-social-media-platforms-2026', 'what-is-a-social-media-protocol']) {
+      const html = await page(slug);
+      expect(html, slug).not.toContain(TAG);
+      const nav = html.match(/<nav aria-label="More from the Riftn blog">([\s\S]*?)<\/nav>/)?.[1] ?? '';
+      const linked = [...nav.matchAll(/\/guides\/([a-z0-9-]+)"/g)].map(match => match[1]);
+      expect(linked.length, slug).toBe(5);
+      expect(linked.filter(other => short.has(other)), slug).toEqual([]);
     }
   });
 
