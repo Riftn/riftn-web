@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { heading, settle, type Seat } from './ground';
+import { FOUNTAIN, heading, settle, type Seat } from './ground';
 import type { Corner } from './wire';
 
 /** Somebody who could be in the picture. */
@@ -75,7 +75,9 @@ export function director(look: () => View, clear: (at: T.Vector3, room: number) 
   };
   /** The giant over everybody's heads, with the hall behind. */
   const above = ({ x, z, s }: Corner, { portrait }: View): Shot => ({ eye: [at(x - 5, 6.4, z + (portrait ? 19 : 16) * s), at(x + 4, 9, z + (portrait ? 21 : 18) * s)], aim: [at(x + (portrait ? 0 : 2), 4, z - 6), at(x + (portrait ? 0 : 1), 4.4, z - 6)], fov: portrait ? 62 : 50, long: 12 });
-  const hall = (view: View) => free({ ...view, lamps: [...view.lamps, ...view.corners] }, ...[-7, 7, -4, 4, 0, -10, 10].map((x): Shot => ({ eye: [at(x, 1.1, -17), at(x * 0.6, 1.5, -20)], aim: [at(0, 8.5, -56), at(0, 9.5, -56)], fov: view.portrait ? 62 : view.showing ? 56 : 46, long: 12 })));
+  const hall = (view: View) => free({ ...view, lamps: [...view.lamps, ...view.corners] }, ...[-7, 7, -4, 4, 0, -10, 10].map((x): Shot => ({ eye: [at(x, 1.1, -25.6), at(x * 0.6, 1.5, -28)], aim: [at(0, 8.5, -56), at(0, 9.5, -56)], fov: view.portrait ? 62 : view.showing ? 56 : 46, long: 12 })));
+  /** Round the fountain, low over the water and up to the figure on top. */
+  const wishing = ({ portrait }: View): Shot => { const side = turn % 2 ? 1 : -1, round = (turned: number, away: number, high: number) => at(FOUNTAIN.x + Math.sin(turned * side) * away, high, FOUNTAIN.z + Math.cos(turned * side) * away); return { eye: [round(0.95, portrait ? 11.5 : 9, 1.7), round(0.35, portrait ? 11 : 8.4, 2.5)], aim: [at(FOUNTAIN.x, 2.1, FOUNTAIN.z), at(FOUNTAIN.x, 2.7, FOUNTAIN.z)], fov: portrait ? 62 : 48, long: 13 }; };
   const wide = ({ portrait }: View, on?: Corner): Shot => ({ eye: [at(9, 6.2, 12), at(-3, 10, 14.5)], aim: portrait && on ? [at(on.x, 5, on.z), at(on.x, 5.5, on.z)] : [at(0, 6, -40), at(0, 6.5, -40)], fov: portrait ? 64 : 54, long: 14 });
   /** Midnight on New Year's Eve: the whole number and the sky over it, from one side to the other. */
   const midnight = ({ portrait }: View, way: number): Shot => ({ eye: [at(-5 * way, 3.4, 9), at(5 * way, 5, 6)], aim: [at(0, portrait ? 19 : 17, -44), at(0, portrait ? 20 : 18, -44)], fov: portrait ? 72 : 60, long: 24 });
@@ -94,7 +96,7 @@ export function director(look: () => View, clear: (at: T.Vector3, room: number) 
     // The host is on screen for three quarters of the time.
     const plan: (() => Shot | null)[] = view.showing ? on ? [() => hall(view), () => giant(on, view, 0.35), () => wide(view, on), () => crowd(on, view)] : [() => hall(view), () => wide(view), () => you(view)]
       : on ? [() => giant(on, view, 0.35), () => crowd(on, view), () => above(on, view), () => giant(on, view, -0.5), () => you(view), () => giant(on, view, 0.6), () => crowd(on, view), () => wide(view, on)]
-      : [() => wide(view), () => you(view), () => hall(view), () => bench(view)];
+      : [() => wide(view), () => wishing(view), () => you(view), () => hall(view), () => bench(view)];
     for (let i = 0; i < plan.length; i++) { const next = plan[turn++ % plan.length](); if (next) return next; }
     return wide(view);
   };

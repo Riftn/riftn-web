@@ -1,9 +1,15 @@
-import { BufferGeometry, Color, Float32BufferAttribute, Quaternion, SphereGeometry, Vector3 } from 'three';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { BufferGeometry, Color, Float32BufferAttribute, PerspectiveCamera, Quaternion, SphereGeometry, Vector3 } from 'three';
 import { mouths, raise, sip } from './arms';
 import { describe, expect, it, vi } from 'vitest';
 import { carols, syne } from './carols';
 import { coated, dyed, HOODED } from './coats';
-import { ACTS, BUSKER, ground, heading, lawn, loudness, nearest, REACH, seated, seats, settle, STAND } from './ground';
+import { landing as drop, LEVEL, REACH as SPAN, WATER } from './fountain';
+import { EARSHOT, loud } from './rushing';
+import { dancing, FIRST as DANCERS, ROUND, SET } from './dancers';
+import { DANCES, lessons } from './dances';
+import { ACTS, BUSKER, FLOOR, FOUNTAIN, ground, heading, lampsRound, lawn, loudness, nearest, REACH, restful, resting, seated, seats, settle, SOLID, STAND } from './ground';
 import { FRAME, PIECE, piece, SECONDS, SPARE } from './gig';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
 import { lights, type Lights } from './light';
@@ -17,6 +23,7 @@ import { fitting, FOLK, folk, spoken, WORDS } from './folk';
 import { cadence, gait, GRACE, HOLD, landing, matched, snowy, stamina } from './gait';
 import { left, lines, near as dressed, scene, sign, since, turning, until } from './newyear';
 import { overheads } from './tags';
+import { pointed } from './tap';
 import { HATS, hats } from './hats';
 import { drifts, tracks } from './snow';
 import { rows } from './mark';
@@ -70,6 +77,21 @@ describe('the ground', () => {
     expect(seated(all, 0, 9, Math.PI)).toBeNull();
   });
   it('turns every corner to the middle', () => { expect(heading({ x: 2.5, z: 0 })).toBe(0); });
+});
+
+describe('tapping a microphone', () => {
+  const camera = new PerspectiveCamera(62, 1000 / 600, 0.1, 900); camera.position.set(5, 2.2, 14); camera.lookAt(5, 2.5, -10); camera.updateMatrixWorld();
+  const at = (i: number, high = 2.95) => { const { x, y } = new Vector3(corners[i].x, high * corners[i].s, corners[i].z).project(camera); return [(x + 1) * 500, (1 - y) * 300] as const; };
+  const tap = (x: number, y: number, free = (_: number) => true) => pointed(x, y, 1000, 600, camera, corners, free);
+  it('finds the one under the finger, by its sign too, and nothing beside it', () => {
+    for (const i of [0, 1]) { expect(tap(...at(i))).toBe(i); expect(tap(...at(i, 5.5))).toBe(i); }
+    expect(tap(at(1)[0] + 20, at(1)[1])).toBe(1); expect(tap((at(0)[0] + at(1)[0]) / 2, at(0)[1])).toBe(-1); expect(tap(at(0)[0], 590)).toBe(-1);
+  });
+  it('leaves a corner alone that has a host, or that is behind you', () => {
+    expect(tap(...at(0), i => i !== 0)).toBe(-1);
+    const away = camera.clone(); away.rotateY(Math.PI); away.updateMatrixWorld();
+    for (let x = 0; x <= 1000; x += 50) for (let y = 0; y <= 600; y += 50) expect(pointed(x, y, 1000, 600, away, corners, () => true)).toBe(-1);
+  });
 });
 
 describe('what you wear', () => {
@@ -419,7 +441,7 @@ describe('the busker', () => {
 
 describe('the street performers', () => {
   it('have room of their own, that nobody walks through', () => {
-    for (const { x, z, room } of Object.values(ACTS)) {
+    for (const { x, z, room } of [...Object.values(ACTS), FLOOR]) {
       const [ax, az] = settle(x + 0.1, z, corners);
       expect(Math.hypot(ax - x, az - z)).toBeGreaterThanOrEqual(room - 0.001);
       for (const other of [...corners, STAND]) expect(Math.hypot(other.x - x, other.z - z)).toBeGreaterThan(room + 1.5);
@@ -469,7 +491,7 @@ describe('the regulars', () => {
   it('keep off the stages and stay on the square, also with nobody there', () => {
     const { told, where } = walk(() => null, 300); expect(told).toEqual([]);
     for (const [x, z] of where) {
-      for (const { x: ax, z: az, room } of [STAND, ...Object.values(ACTS)]) expect(Math.hypot(x - ax, z - az)).toBeGreaterThan(room - 0.01);
+      for (const { x: ax, z: az, room } of [STAND, FOUNTAIN, ...Object.values(ACTS)]) expect(Math.hypot(x - ax, z - az)).toBeGreaterThan(room - 0.01);
       expect(Math.hypot(x / ground.rx, (z - ground.z) / ground.rz)).toBeLessThan(1);
     }
     // They get about.
@@ -479,5 +501,53 @@ describe('the regulars', () => {
     const day = (month: number, date: number) => fitting(Object.keys(WORDS), new Date(2027, month, date, 12).getTime(), true);
     expect(day(11, 31)).toContain('r1'); expect(day(11, 31)).toContain('c4'); expect(day(0, 1)).toContain('r1'); expect(day(0, 1)).not.toContain('c4'); expect(day(5, 5)).not.toContain('r1'); expect(day(5, 5)).toContain('r5');
     expect(fitting(['r2', 'r5'], new Date(2027, 5, 5).getTime(), false)).toEqual(['r5']); expect(Object.keys(WORDS).every(line => spoken(line) < 9)).toBe(true); expect(FOLK).toBeGreaterThan(71003);
+  });
+});
+
+describe('the wishing fountain', () => {
+  // The corners as they stand in the square, and the busker's rug.
+  const stages = [[-2.6, -6, 1.42], [15, -11, 1.05], [-18.5, -13, 1.05], [7, -26, 1], [-10.5, -29, 1], [27, -25, 1], [-31, -27, 1], [21, 5, 0.95]];
+  it('leaves room to walk past on every side', () => {
+    for (const [x, z, s] of stages) expect(Math.hypot(x - FOUNTAIN.x, z - FOUNTAIN.z) - 3.5 * s - FOUNTAIN.room).toBeGreaterThan(1.4);
+    for (const { x, z, room } of [STAND, BUSKER, ...Object.values(ACTS)]) expect(Math.hypot(x - FOUNTAIN.x, z - FOUNTAIN.z) - room - FOUNTAIN.room).toBeGreaterThan(3);
+    const [x, z] = settle(FOUNTAIN.x + 1, FOUNTAIN.z, []); expect(Math.hypot(x - FOUNTAIN.x, z - FOUNTAIN.z)).toBeCloseTo(FOUNTAIN.room);
+  });
+  it('has no street lamp in the water', () => {
+    const lamps = lampsRound([[-5.2, -19.4], [9.6, -17.2]]); expect(lamps[1]).toEqual([9.6, -17.2]);
+    for (const [x, z] of lamps) { expect(Math.hypot(x - FOUNTAIN.x, z - FOUNTAIN.z)).toBeGreaterThan(FOUNTAIN.room + 2); for (const [cx, cz, s] of stages) expect(Math.hypot(x - cx, z - cz)).toBeGreaterThan(3.5 * s); }
+  });
+  it('takes every coin into the water, on the side it was thrown from', () => {
+    for (let i = 0; i < 200; i++) {
+      const turn = i * 0.7, x = FOUNTAIN.x + Math.sin(turn) * 7, z = FOUNTAIN.z + Math.cos(turn) * 7, [cx, cz] = drop(x, z), out = Math.hypot(cx - FOUNTAIN.x, cz - FOUNTAIN.z);
+      expect(out).toBeLessThan(WATER - 0.2); expect(out).toBeGreaterThan(4.3); expect(Math.hypot(cx - x, cz - z)).toBeLessThan(2.8);
+    }
+    expect(LEVEL).toBeLessThan(0.6); expect(SPAN).toBeLessThan(5.4);
+  });
+  it('is only heard close by', () => { expect(loud(FOUNTAIN.room)).toBe(1); expect(loud(10)).toBeLessThan(0.35); expect(loud(EARSHOT)).toBe(0); expect(loud(40)).toBe(0); });
+});
+
+describe('the dancers', () => {
+  const file = gunzipSync(readFileSync('public/square/moves.bin.gz')), data = file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer;
+  it('do every dance once a round, together and by the clock', () => {
+    expect(new Set(SET.map(([move]) => move))).toEqual(new Set(DANCES)); const seen = new Set<string>(); for (let t = 0; t < ROUND; t += 0.5) seen.add(dancing(ROUND * 9 + t).move);
+    for (const move of DANCES) expect(seen).toContain(move); expect(dancing(ROUND * 3 + 1)).toEqual(expect.objectContaining({ move: 'ymca' })); expect(DANCERS).toBeGreaterThan(FOLK + 4);
+  });
+  it('have poses in which feet reach the ground, and hips the bench or the stones', () => {
+    const { rows, learn } = lessons(data), poses = new Float32Array(rows * 28 * 8), spans = learn(poses, 2, 0);
+    expect(poses.every(Number.isFinite)).toBe(true);
+    // Where the ankles are: what a joint does to its own point at rest.
+    const ankle = (row: number, joint: number) => { const o = (row * 28 + joint) * 8, [x, y, z, w, , ty] = poses.subarray(o, o + 8), v = [joint === 15 ? 0.1185 : -0.1185, 0.0995, -0.063]; const a = 2 * (y * v[2] - z * v[1]), b = 2 * (z * v[0] - x * v[2]), c = 2 * (x * v[1] - y * v[0]); return v[1] + w * b + (z * a - x * c) + ty * 2; };
+    for (const sex of [0, 1]) for (const move of DANCES) { const [from, count, rate] = spans[sex][move]; expect(count / rate).toBeGreaterThan(2);
+      const lows = Array.from({ length: count }, (_, i) => Math.min(ankle(from + i, 15), ankle(from + i, 26))); expect(Math.min(...lows)).toBeGreaterThan(0.02); expect(lows.sort((a, b) => a - b)[count >> 1]).toBeLessThan(0.2); }
+    expect(spans[1].ymca[0] - spans[0].ymca[0]).toBe(rows / 2);
+  });
+});
+
+describe('sitting on the ground', () => {
+  it('is told by the spot, and survives the way over', () => {
+    const [x, z] = restful(3.21, -7.4); expect([x, z]).toEqual([3, -7.5]); expect(resting(x, z, 1)).toBe(1); expect(resting(x, z, 2)).toBe(2); expect(resting(x, z, 0)).toBe(0); expect(resting(3.21, -7.4, 1)).toBe(0);
+  });
+  it('is something some visitors do', () => {
+    const rests = new Set<number>(); for (let k = 0; k < 60; k++) for (let t = 0; t < 900; t += 6) { const [px, pz, , move] = stroller(k, corners).at(t); if (resting(px, pz, move)) rests.add(move); } expect(rests).toEqual(new Set([1, 2])); expect(SOLID).toContain(FLOOR);
   });
 });

@@ -1,5 +1,5 @@
 import type { crowd } from './crowd';
-import { ACTS, BUSKER, out, settle, STAND } from './ground';
+import { out, settle, SOLID } from './ground';
 import { near } from './newyear';
 import type { Play } from './troupe';
 import type { Corner } from './wire';
@@ -25,7 +25,7 @@ const PARTY = new Set(['r1', 'd1', 'd4', 'c1', 'a1', 'a4']), BEFORE = new Set(['
 const REGULARS: Who[] = [
   { body: 14, from: [6, 2], quick: 1.15, lines: ['r1', 'r3', 'r4', 'r5', 'r2'] },
   { body: 2, from: [-6, -8], quick: 1.05, lines: ['d1', 'd2', 'd3', 'd6', 'd5', 'd4'] },
-  { body: 23, from: [15, -12], quick: 0.95, lines: ['c1', 'c3', 'c4', 'c2', 'c6'] },
+  { body: 18, from: [15, -12], quick: 0.95, lines: ['c1', 'c3', 'c4', 'c2', 'c6'] },
   { body: 3, from: [-14, -16], quick: 1.25, lines: ['a1', 'a2', 'a4', 'a3', 'a5', 'a6'] },
 ];
 /** How near they notice you, how near they come, how long they leave you be between two of them, and before the same one comes again. */
@@ -52,12 +52,11 @@ export function folk(people: People, corners: Corner[], winter: boolean, dice = 
   };
   const all = REGULARS.map((who, i) => ({ ...who, n: FOLK + i, at: settle(...who.from, corners), to: settle(...who.from, corners), face: 0, wait: 1 + i * 2, met: -1e3, next: 0, line: '', until: 0, begun: 0, hands: 0, stuck: 0 }));
   type One = typeof all[number];
-  const solid = [STAND, BUSKER, ...Object.values(ACTS)];
   /** One step towards a place, round whatever stands in between. */
   const go = (one: One, x: number, z: number, dt: number) => {
     const dx = x - one.at[0], dz = z - one.at[1], away = Math.hypot(dx, dz); if (away < 0.06) return true;
     const pace = Math.min(away, one.quick * dt); let [nx, nz] = [one.at[0] + dx / away * pace, one.at[1] + dz / away * pace];
-    for (const { x: sx, z: sz, room } of solid) {
+    for (const { x: sx, z: sz, room } of SOLID) {
       const rx = nx - sx, rz = nz - sz, off = Math.hypot(rx, rz); if (off >= room + 0.35 || !off) continue;
       // They go past on the side they are already on.
       const side = rx * dz - rz * dx > 0 ? -1 : 1; nx += -rz / off * side * pace * -1; nz += rx / off * side * pace * -1;

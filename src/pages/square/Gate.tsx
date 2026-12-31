@@ -11,8 +11,8 @@ import { wait } from './beat';
 import { left as yearLeft } from './newyear';
 
 export type Now = { people: number; halls: { name: string; title: string; here: number }[] };
-/** Where somebody wants to go: just in, to a corner of their own, or to a hall that is on. */
-export type Bound = 'in' | 'free' | { name: string; title: string };
+/** Where somebody wants to go: just in, or to a hall that is on. */
+export type Bound = 'in' | { name: string; title: string };
 type Props = { kids: boolean; now?: Now; going: boolean; film: boolean; copied: boolean; onFilm: () => void; onEnter: (to: Bound) => void; onLeave: () => void; onShare: () => void };
 
 /** How long until the light show, second by second. On New Year's Eve: until midnight. */
@@ -36,10 +36,9 @@ export function Gate({ kids, now, going, film, copied, onFilm, onEnter, onLeave,
     <div className="square-words">
       {!kids && <p className="square-open"><i />{(now?.people ?? 0) > 1 ? here(now!.people) : t('square.always', 'Open day and night')}</p>}
       <h1>{t('square.title', 'Town Hall Square')}</h1>
-      <p>{kids ? t('square.kids', 'The square is closed in Kids Mode.') : t('square.intro', 'Walk in, stand with other people, and listen to whoever is talking. Any free corner is yours to host.')}</p>
+      <p>{kids ? t('square.kids', 'The square is closed in Kids Mode.') : t('square.intro', 'Walk in, stand with other people, and listen to whoever is talking. Tap any microphone to host.')}</p>
       {!kids && <div className="square-ways">
         <button className="square-main" onClick={() => onEnter('in')} onPointerEnter={() => void import('./walk')}>{t('square.enter', 'Walk in')}</button>
-        <button className="square-quiet" onClick={() => onEnter('free')}>{t('square.hostOne', 'Host a town hall')}</button>
       </div>}
       {!!halls.length && <ul aria-label={t('square.now', 'Town halls on now')}>{halls.map(one => <li key={one.name + one.title}><button onClick={() => onEnter(one)}><i /><span><b><bdi>{one.title}</bdi></b><span><bdi>{one.name}</bdi> · {here(one.here)}</span></span><Next /></button></li>)}</ul>}
     </div>

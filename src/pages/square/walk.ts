@@ -1,12 +1,14 @@
 import * as T from 'three';
 import { busker, SPOT, WHO } from './busker';
 import { BODY } from './jaw';
-import { acts, crowd, hangCrowd, loadCrowd, MIRROR } from './crowd';
+import { acts, crowd, hangCrowd, loadCrowd, LOW, MIRROR } from './crowd';
+import { dancers } from './dancers';
 import { director, IDLE } from './director';
 import { breath, taken } from './files';
 import { RUN, snowy, stamina, WALK } from './gait';
 import { folk } from './folk';
-import { ACTS, ground, heading, nearest, out, settle, STAND, type Seat } from './ground';
+import { fountain, landing, loadFountain, type Fountain } from './fountain';
+import { ACTS, BUSKER, FOUNTAIN, ground, heading, nearest, out, restful, settle, STAND, type Rest, type Seat } from './ground';
 import { arrived, clock as hour, since, TOAST, turning as midnight, until } from './newyear';
 import { looks, pace, remember, suits } from './pace';
 import { winter } from './season';
@@ -15,6 +17,7 @@ import { BEAT, LONG } from './beat';
 import { beats, gig, SONGS } from './setlist';
 import { FIRST, stroller } from './visitors';
 import { evening } from './sound';
+import { pointed } from './tap';
 import { FIRST as CAST, troupe } from './troupe';
 import { hangWorld, loadWorld, world, type Quality } from './world';
 import { PAD_LOOK, type PadLook } from '@/lib/pad-look';
@@ -22,7 +25,7 @@ import type { Card, Corner, Hall, Look, Pose, Step } from './wire';
 
 /** How well the square ran for a visit: pictures a second, how sharp, with everything on or not. */
 export type Speed = { fps: number; sharp: number; full: boolean; touch: boolean; people: number };
-type Report = { speed?: (speed: Speed) => void; near: (corner: number, away: number, stand: boolean, act: string) => void; tags: (tags: Tag[]) => void; failed: () => void; named: (n: number) => boolean };
+type Report = { speed?: (speed: Speed) => void; near: (corner: number, away: number, stand: boolean, act: string, rest: Rest) => void; tags: (tags: Tag[]) => void; /** Somebody tapped the microphone of a free corner. */ mic?: (corner: number) => void; failed: () => void; named: (n: number) => boolean };
 export type Tag = { n: number; x: number; y: number; size: number; /** What a street performer is saying. */ line?: string };
 type Words = Parameters<typeof world>[4];
 const touch = () => matchMedia('(pointer: coarse)').matches;
@@ -83,17 +86,19 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const singer = busker(people.shared, place.light, fine), STRUMS = 120; scene.add(singer.group); singer.group.traverse(each => each.layers.enable(MIRROR));
   /** He was here before you, and stays when you go. */
   const sing = () => { singer.row.value = people.cast(WHO, BODY, 0, singer.place, 1, SPOT.high); }; sing();
+  /** When he last got a tip, how many there were, and whether he says thanks out loud. */
+  const paid = { at: -9, count: 0, aloud: false };
   /** Sings, talks or plays along, by the clock, so that everybody sees and hears the same. */
   const performs = () => {
     const now = hour(), { into, turn } = gig(now), party = until(now) < 120 || since(now) < TOAST, set = into >= LONG && !party, open = sound?.mouth();
     // Without sound to go by his lips still move, a syllable at a time.
-    const mouth = set && turn ? open ?? Math.max(0, Math.sin(into * 17) * Math.sin(into * 5.3 + 1)) : 0;
+    const mouth = set && turn ? open ?? Math.max(0, Math.sin(into * 17) * Math.sin(into * 5.3 + 1)) : paid.aloud && clock - paid.at > 0.9 && clock - paid.at < 3 ? Math.max(0, Math.sin(clock * 17)) : 0;
     if (set && turn && turn.song >= 0) { const pace = SONGS[turn.song][2] / STRUMS; people.direct(WHO, 'strum', beats(turn, into) * 60 / STRUMS + 28, 0.8, pace); }
     else if (!set && place.show.into === null) { const pace = 60 / BEAT / STRUMS; people.direct(WHO, 'strum', now / 1000 % 3600 * pace, 0.8, pace); }
     else people.direct(WHO, 'banter', now / 1000 % 3600, 0.8);
     people.speak(WHO, mouth);
   };
-  const acting = troupe(scene, people, place.light, place.high, place.twice, fine), regulars = folk(people, corners, winter);
+  const acting = troupe(scene, people, place.light, place.high, place.twice, fine), regulars = folk(people, corners, winter), troop = dancers(people);
   let me = 0, stage = -1, close = -1, dead = false, paused = false;
   const spot = { x: 0, z: 9, face: Math.PI, move: 0 }, look = { yaw: 0, pitch: 0.12 }, eye = new T.Vector3(), aim = new T.Vector3(), wish = new T.Vector2(), keys = new Set<string>();
   const stop = new AbortController(), on = { signal: stop.signal };
@@ -110,16 +115,22 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   // The right stick of a controller.
   const turning = new T.Vector2(); addEventListener(PAD_LOOK, event => { const { x, y } = (event as PadLook).detail; turning.set(x, y); }, on);
   let px = 0, py = 0, apart = 0;
+  /** The microphone that was pressed, until it turns out to be a drag, and where the mouse is. */
+  let pressed = -1, slid = 0, mouse: { x: number; y: number } | null = null;
+  const at = (x: number, y: number) => { if (stage >= 0 || paused) return -1; const box = canvas.getBoundingClientRect(); return pointed(x - box.left, y - box.top, across, down, camera, corners, i => !place.stages[i].hall); };
   const touches = new Map<number, { x: number; y: number }>(), spread = () => { const [a, b] = touches.values(); return b ? Math.hypot(a.x - b.x, a.y - b.y) : 0; };
   /** How far the camera hangs back, as a share of the usual. The wheel and two fingers change it. */
   let zoom = 1, zoomed = 1;
   const draw = (by: number) => { idle = 0; zoomed = T.MathUtils.clamp(zoomed * by, 0.55, 2.4); };
   canvas.addEventListener('wheel', event => { event.preventDefault(); if (!paused) draw(Math.exp(T.MathUtils.clamp(event.deltaY * (event.deltaMode ? 30 : 1), -120, 120) * (event.ctrlKey ? 0.008 : 0.0015))); }, { ...on, passive: false });
-  canvas.addEventListener('pointerdown', event => { idle = 0; canvas.setPointerCapture(event.pointerId); px = event.clientX; py = event.clientY; touches.set(event.pointerId, { x: px, y: py }); apart = spread(); }, on);
-  for (const end of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(end, event => { touches.delete(event.pointerId); apart = 0; for (const { x, y } of touches.values()) { px = x; py = y; } }, on);
+  canvas.addEventListener('pointerdown', event => { idle = 0; canvas.setPointerCapture(event.pointerId); px = event.clientX; py = event.clientY; touches.set(event.pointerId, { x: px, y: py }); apart = spread(); pressed = touches.size > 1 || event.button ? -1 : at(px, py); slid = 0; }, on);
+  for (const end of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(end, event => { if (end === 'pointerup' && pressed >= 0 && !place.stages[pressed].hall) report.mic?.(pressed); pressed = -1; touches.delete(event.pointerId); apart = 0; for (const { x, y } of touches.values()) { px = x; py = y; } }, on);
+  canvas.addEventListener('pointerleave', () => { mouse = null; }, on);
   canvas.addEventListener('pointermove', event => {
+    if (event.pointerType === 'mouse') mouse = { x: event.clientX, y: event.clientY };
     const touch = touches.get(event.pointerId);
     if (!touch) return;
+    slid += Math.hypot(event.clientX - touch.x, event.clientY - touch.y); if (slid > (event.pointerType === 'mouse' ? 6 : 14)) pressed = -1;
     idle = 0; touch.x = event.clientX; touch.y = event.clientY;
     if (touches.size > 1) { const now = spread(); if (apart > 0 && now > 0) draw(apart / now); apart = now; return; }
     swing = null; look.yaw -= (event.clientX - px) * 0.005; look.pitch = T.MathUtils.clamp(look.pitch + (event.clientY - py) * 0.0035, -0.5, 0.9);
@@ -165,10 +176,26 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       look.yaw += rest * (1 - Math.exp(-2.6 * swing * dt)); if (Math.abs(rest) < 0.02) swing = null;
     }
   };
+  /** Sitting (1) or lying (2) on the ground, and on which spot. Any step gets you up. */
+  let rest: Rest = 0, floor = [0, 0];
+  const lower = (how: Rest) => {
+    if (seat || stage >= 0 || !me) return;
+    if (how && !rest) {
+      const near = [0, 0.5, -0.5].flatMap(x => [0, 0.5, -0.5].map(z => restful(spot.x + x, spot.z + z))).filter(([x, z]) => { const [sx, sz] = settle(x, z, corners); return Math.hypot(sx - x, sz - z) < 0.01; });
+      if (!near.length) return; floor = near.sort((a, b) => Math.hypot(a[0] - spot.x, a[1] - spot.z) - Math.hypot(b[0] - spot.x, b[1] - spot.z))[0];
+    }
+    rest = how; idle = 0;
+  };
   const step = (dt: number) => {
     if (!paused && turning.lengthSq()) { idle = 0; swing = null; look.yaw -= turning.x * dt * 2.4; look.pitch = T.MathUtils.clamp(look.pitch + turning.y * dt * 1.4, -0.5, 0.9); }
     let ahead = held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown') - wish.y, side = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft') + wish.x;
     const push = Math.min(1, Math.hypot(ahead, side));
+    if (rest && (stage >= 0 || !paused && push >= 0.12)) rest = 0;
+    if (rest) {
+      const x = floor[0] - spot.x, z = floor[1] - spot.z, away = Math.hypot(x, z), go = 1.2 * dt / (away || 1); going.set(0, 0); legs.rest();
+      if (go < 1 && away > 0) { spot.x += x * go; spot.z += z * go; spot.move = 0; } else { [spot.x, spot.z] = floor; spot.move = rest; }
+      return;
+    }
     if (stage >= 0) { spot.move = 0; going.set(0, 0); legs.rest(); return; }
     sit(dt, paused ? 0 : push);
     if (seat) { spot.move = 0; legs.rest(); return; }
@@ -200,7 +227,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const crew = director(() => ({ me, people: people.people, corners, live, seats: place.seats, lamps: place.light.lamps, showing: place.show.on, portrait: camera.aspect < 1, toast: midnight(hour()) }), clear, calm);
   const film = (dt: number) => {
     // Whoever stands and watches gets to see it filmed. Anything they do brings their own view back.
-    idle = stage >= 0 || paused || spot.move || glide > 0 || wish.lengthSq() ? 0 : idle + dt; const rolling = idle > patience, usual = camera.aspect < 1 ? 70 : 62;
+    idle = stage >= 0 || paused || spot.move && !rest || glide > 0 || wish.lengthSq() ? 0 : idle + dt; const rolling = idle > patience, usual = camera.aspect < 1 ? 70 : 62;
     const shot = rolling ? crew.step(dt) : null;
     if (rolling) filmed += dt;
     if (rolling !== filming) { filming = rolling; fly(); if (rolling) filmed = 0; else { crew.stop(); length = 0.8; if (filmed < 6) patience *= 4; } } else if (shot?.cut) { camera.position.copy(crew.eye); gaze.copy(crew.aim); camera.fov = shot.fov; camera.updateProjectionMatrix(); }
@@ -245,8 +272,8 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       const x = x_ + asideX, z = z_ + asideZ;
       const away = Math.hypot(x - camera.position.x, z - camera.position.z);
       if (hidden || away > 16 || away < 1.6 || n === me || n >= FIRST && n < CAST) continue;
-      const line = regulars.is(n) ? regulars.says(n) : n >= CAST ? acting.says(n) : undefined; if (line === '' || !line && !report.named(n)) continue;
-      head.set(x, part ? 2.2 + part.high : now === 'sit' || now === 'lean' ? 1.78 : 2.16, z).project(camera);
+      const line = regulars.is(n) ? regulars.says(n) : n >= CAST ? acting.says(n) : n === WHO && clock - paid.at > 0.9 && clock - paid.at < 4 ? 'Thank you!' : undefined; if (line === '' || !line && !report.named(n)) continue;
+      head.set(x, part ? 2.2 + part.high : LOW[now] ?? 2.16, z).project(camera);
       if (head.z < 1 && Math.abs(head.x) < 1 && Math.abs(head.y) < 1) tags.push({ n, x: (head.x + 1) / 2 * across, y: (1 - head.y) / 2 * down, size: T.MathUtils.clamp(8 / away, 0.62, 1), line, away });
     }
     // The nearest name wins where two would sit on top of each other.
@@ -264,7 +291,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   };
 
   /** The performer whose hat you could reach from here. */
-  const beside = () => { let best = '', close = 2.6; for (const [act, { x, z, room }] of Object.entries(ACTS)) { const away = Math.hypot(spot.x - x, spot.z - z) - room; if (away < close) { best = act; close = away; } } return best; };
+  const beside = () => { let best = '', close = 2.6; if (wishes && Math.hypot(spot.x - FOUNTAIN.x, spot.z - FOUNTAIN.z) - FOUNTAIN.room < 1.6) return 'fountain'; for (const [act, { x, z, room }] of Object.entries({ ...ACTS, busker: BUSKER })) { const away = Math.hypot(spot.x - x, spot.z - z) - room; if (away < close) { best = act; close = away; } } return best; };
   // Visitors come and go behind your back, and the rest of the time they are where the clock says.
   const guests: ReturnType<typeof stroller>[] = [], spotted = new T.Vector3(); let strollers = 0, strolled = -1;
   const guest = (k: number) => guests[k] ??= stroller(k, corners);
@@ -283,15 +310,16 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const frame = (dt: number) => {
     clock += dt; step(dt); film(dt);
     if (me) people.move(me, [spot.x, spot.z, spot.face, spot.move], true, seat);
-    performs(); stroll(); acting.step(hour(), sound?.act); regulars.step(dt, hour(), me && stage < 0 && glide === 0 ? { x: spot.x, z: spot.z, still: !spot.move } : null, sound?.act); people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.landed, camera.position);
-    place.tick(clock, dt, camera, canvas.height);
+    performs(); stroll(); acting.step(hour(), sound?.act); troop.step(hour(), sound?.act); regulars.step(dt, hour(), me && stage < 0 && glide === 0 ? { x: spot.x, z: spot.z, still: !spot.move || !!rest } : null, sound?.act); people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.landed, camera.position);
+    const over = mouse && !filming && (!touches.size || pressed >= 0) ? at(mouse.x, mouse.y) : -1; canvas.style.cursor = over < 0 ? '' : 'pointer';
+    place.tick(clock, dt, camera, canvas.height, over); wishes?.step(dt, camera, filming || stage >= 0 ? null : spot);
     renderer.info.reset(); place.draw(camera, clock); names();
     if (sound) {
       if (clock > counted) { counted = clock + 0.5; company = 0; for (const [n, { x, z }] of people.people) if (n !== me && (x - spot.x) ** 2 + (z - spot.z) ** 2 < 100) company++; }
       const { elements } = camera.matrixWorld; sound.step({ eye: camera.position, right: [elements[0], elements[2]], crowd: company, landed: people.landed, me, at: spot }, hour()); sound.show(place.show.into, since(hour()) < TOAST ? -1 : place.show.which, hour()); place.thump(sound.thump());
     }
     const { index, away } = nearest(spot.x, spot.z, corners);
-    report.near(index, away, Math.hypot(spot.x - STAND.x, spot.z - STAND.z) < 6.5, beside());
+    report.near(index, away, Math.hypot(spot.x - STAND.x, spot.z - STAND.z) < 6.5, beside(), rest);
     if (index !== close) close = index;
   };
   const keep = pace(looks(Math.min(ratio, Math.sqrt(most / (across * down || 1))), finger), light, (sharp, now) => { if (sharp !== ratio) { ratio = sharp; size(); } full = !now; place.shine(now < 1, now < 2); }, remember, finger);
@@ -307,15 +335,24 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     // Told once, after twenty seconds of walking about.
     if (clock > 6 && seen < 20) { shown++; seen += ms / 1000; if (seen >= 20) report.speed?.({ fps: Math.round(shown / seen), sharp: Math.round(ratio * 100) / 100, full, touch: finger, people: people.people.size }); }
   };
+  // The fountain comes on its own, once the square is there: nobody waits for it, and without it the square is still whole.
+  let wishes: Fountain | null = null;
+  const raise = async () => {
+    const made = await fountain(renderer, await loadFountain(), { time: place.time, high: place.high, light: place.light, stone: place.corner, fine });
+    if (dead) return;
+    await renderer.compileAsync(made.group, camera, scene); if (dead) return;
+    scene.add(made.group); wishes = made;
+  };
   await taken(renderer); await place.ready(camera, part => bar(0.6 + 0.4 * part));
   frame(0); await taken(renderer);
   renderer.setAnimationLoop(loop);
+  const raised = raise().catch(() => undefined);
 
   return {
     /** Puts you where you came in. */
     arrive(n: number, look_: Look, others: Card[]) {
       people.clear(); sing(); me = n;
-      people.add(n, look_, [spot.x, spot.z, spot.face, 0]);
+      people.add(n, look_, [spot.x, spot.z, spot.face, spot.move]);
       for (const [id, , wears, pose] of others) people.add(id, wears, pose);
       stroll(true); people.notice(n, 7, 6);
     },
@@ -334,9 +371,22 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     near: (steps: Step[]) => { for (const { n, pose, emote } of steps) if (n !== me) { people.move(n, pose); if (emote) react(n, emote); } },
     far: (rough: { n: number; x: number; z: number }[]) => { for (const { n, x, z } of rough) if (n !== me) people.drift(n, x, z); },
     emote: (emote: number) => { idle = 0; react(me, emote); },
+    /** Down on the ground, flat on it, or up again. */
+    rest: lower,
     talk: people.talk,
-    /** Somebody has tipped a street performer. */
-    tipped(n: number, to: string, amount: number) { const from = people.people.get(n); acting.tip(to, from ? { x: from.x, z: from.z } : null, amount, sound?.act); },
+    /** Somebody has tipped a street performer, or made a wish at the fountain. */
+    tipped(n: number, to: string, amount: number) {
+      const from = people.people.get(n);
+      if (to === 'fountain') {
+        const { x, z } = from ?? { x: FOUNTAIN.x, z: FOUNTAIN.z + 7 }, away = Math.hypot(camera.position.x - x, camera.position.z - z);
+        acting.wish({ x, z }, amount, () => landing(x, z), (at, after) => { wishes?.splash(...at, after); sound?.plop(after, away); }); people.emote(n, 1); return;
+      }
+      if (to !== 'busker') { acting.tip(to, from ? { x: from.x, z: from.z } : null, amount, sound?.act); return; }
+      const [x, z] = singer.case, now = hour(); acting.pay(from ?? { x: x + 1, z: z + 2 }, new T.Vector3(x, 0.12, z), amount, sound?.act);
+      if (clock - paid.at < 4) return;
+      // In the middle of a song or a sentence it stays at a line over his head.
+      paid.at = clock; paid.count++; paid.aloud = !gig(now).turn && !gig(now + 4000).turn; if (paid.aloud) sound?.act(`b${paid.count % 3 + 1}`, BUSKER.x, 1.6, BUSKER.z, -0.9);
+    },
     halls(halls: (Hall | null)[]) {
       const hosts = new Set(halls.flatMap(hall => hall ? [hall.host] : [])); live = halls.flatMap((hall, i) => hall ? [i] : []);
       for (const n of people.people.keys()) people.hide(n, hosts.has(n));
@@ -346,7 +396,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     /** Takes you to the crowd at a corner. */
     visit(corner: number) {
       if (stage >= 0) return;
-      idle = 0; rise(); up = false;
+      idle = 0; rise(); up = false; rest = 0;
       const { x, z, s } = corners[corner], turn = heading(corners[corner]) + (Math.random() - 0.5) * 0.7, away = (5.5 + Math.random() * 2) * s;
       [spot.x, spot.z] = settle(x + Math.sin(turn) * away, z + Math.cos(turn) * away, corners);
       look.yaw = Math.atan2(spot.x - x, spot.z - z); look.pitch = -0.1; spot.face = look.yaw + Math.PI; fly();
@@ -376,7 +426,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     face(own: boolean) { showing = own ? 1 : 0; look.yaw = look.pitch = 0; },
     pause: (next: boolean) => { paused = next; if (next) keys.clear(); },
     /** One picture at a time, for tests that step the clock themselves. */
-    film: { frame, camera, renderer, scene, spot, look, seats: place.seats, crowd: people, people: people.people, landed: people.landed, hold: () => renderer.setAnimationLoop(null) },
+    film: { raised, frame, camera, renderer, scene, spot, look, seats: place.seats, crowd: people, people: people.people, landed: people.landed, hold: () => renderer.setAnimationLoop(null) },
     get dead() { return dead; },
     dispose() {
       dead = true; stop.abort(); watch.disconnect(); renderer.setAnimationLoop(null);

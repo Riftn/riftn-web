@@ -1,6 +1,7 @@
 import * as T from 'three';
 import type { crowd } from './crowd';
 import { WEARS } from './costume';
+import { LEVEL } from './fountain';
 import { ACTS, heading, type Act } from './ground';
 import { HIGH, JAR, kit, TABLE, worn } from './kit';
 import type { Lights } from './light';
@@ -79,7 +80,11 @@ export function troupe(scene: T.Scene, people: People, light: Lights, high: { va
   const say = (act: Act, line: string, at: number) => { if (line in LINES) spoken.set(act, { line, at }); };
   const place = (at: [number, number, number]) => out('magician', [at[0], at[1] + HIGH.magician, at[2]]);
 
+  /** Coins fly from one place into another, with their sound. */
+  const pay = (from: { x: number; z: number }, hat: T.Vector3, amount: number, play?: Play) => { show.toss([from.x, 1.25, from.z], [hat.x, hat.y, hat.z], time.value as number, handful(amount)); play?.('fx-coin', hat.x, hat.y, hat.z, -0.75); };
+
   return {
+    pay,
     /** now: the time of day in milliseconds. */
     step(now: number, play?: Play) {
       const s = now / 1000; if (Math.abs(s - was) > 2) echo = null; was = s;
@@ -111,11 +116,15 @@ export function troupe(scene: T.Scene, people: People, light: Lights, high: { va
     says(n: number) { const act = acts.find(one => NUMBER[one] === n), one = act && spoken.get(act); return one && was >= one.at && was - one.at < reading(one.line) ? LINES[one.line] : ''; },
     /** Somebody close to the mime reacts, and she does the same. */
     copy(x: number, z: number, move: Move) { if (Math.hypot(x - ACTS.mime.x, z - ACTS.mime.z) < 6 && (!echo || was - echo.at > 1.5)) echo = { move, at: was + 0.45, long: 3.4 }; },
+    /** Somebody at (x, z) throws coins into the fountain. spot picks a place in the water, and into hears where each lands and in how many seconds. */
+    wish(from: { x: number; z: number }, amount: number, spot: () => [number, number], into: (at: [number, number], after: number) => void) {
+      const many = amount < 2 ? 1 : handful(amount), throws = Math.min(5, many);
+      for (let i = 0; i < throws; i++) { const at = spot(), after = 0.35 + i * 0.16; show.toss([from.x, 1.45, from.z], [at[0], LEVEL, at[1]], (time.value as number) + after, Math.ceil((many - i) / throws)); into(at, after + 0.85); }
+    },
     /** Somebody at (x, z) has put tokens into a hat. */
     tip(act: string, from: { x: number; z: number } | null, amount: number, play?: Play) {
       if (!(act in ACTS)) return;
-      const big = amount >= BIG, who = act as Act, hat = out(who, JAR[who]), start = from ?? out(who, [0, 0, 2.6]); tips++;
-      show.toss([start.x, 1.25, start.z], [hat.x, hat.y, hat.z], time.value as number, handful(amount)); play?.('fx-coin', hat.x, hat.y, hat.z, -0.75);
+      const big = amount >= BIG, who = act as Act, hat = out(who, JAR[who]), start = from ?? out(who, [0, 0, 2.6]); tips++; pay(start, hat, amount, play);
       if (who === 'statue' && !tipped) { const line = `s${tips % 3 + 1}`; tipped = { at: was, big, line }; play?.('fx-creak', spots.statue.x, spots.statue.y, spots.statue.z, 0); play?.(line, spots.statue.x, spots.statue.y, spots.statue.z, -1.6); say('statue', line, was + 1.6); }
       if (who === 'mime') echo = { move: tips % 2 ? 'curtsy' : 'cheer', at: was + 0.5, long: tips % 2 ? LONG.bow : 3 };
       if (who === 'magician' && !this.says(NUMBER.magician)) { const line = `t${tips % 2 + 1}`; play?.(line, spots.magician.x, spots.magician.y, spots.magician.z, -0.9); say('magician', line, was + 0.9); }

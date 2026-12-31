@@ -13,6 +13,15 @@ export const BUSKER = { x: 27, z: -9, room: 1.6 };
 /** Where the street performers are, and how much room each of them takes. */
 export const ACTS = { magician: { x: 22, z: -2, room: 2.5 }, statue: { x: 9.5, z: 7, room: 1.15 }, mime: { x: -11.5, z: 5.5, room: 1.3 } };
 export type Act = keyof typeof ACTS;
+/** Where the dancers dance: between the radio and the way in. */
+export const FLOOR = { x: -16.5, z: -0.5, room: 3 };
+/** The wishing fountain in the middle of the square. Its room ends a step from the rim. */
+export const FOUNTAIN = { x: -1, z: -18.5, room: 6 };
+/** Everything that people walk round, besides the stages. */
+export const SOLID = [STAND, BUSKER, FOUNTAIN, ...Object.values(ACTS), FLOOR];
+
+/** The street lamp that stood there has moved over. light.webp has its light on the new place too. */
+export const lampsRound = (lamps: [number, number][]) => lamps.map(([x, z]): [number, number] => Math.hypot(x - FOUNTAIN.x, z - FOUNTAIN.z) < FOUNTAIN.room ? [-10.5, -20.5] : [x, z]);
 
 /** The way a corner faces: the middle of the square, where people come in. */
 export const heading = ({ x, z }: { x: number; z: number }) => Math.atan2(2.5 - x, 13 - z);
@@ -23,7 +32,7 @@ export function settle(x: number, z: number, corners: Corner[]): [number, number
     const dx = x - corner.x, dz = z - corner.z, away = Math.hypot(dx, dz) || 0.001, clear = 3.5 * corner.s;
     if (away < clear) { x = corner.x + dx / away * clear; z = corner.z + dz / away * clear; }
   }
-  for (const { x: ax, z: az, room } of [STAND, BUSKER, ...Object.values(ACTS)]) {
+  for (const { x: ax, z: az, room } of SOLID) {
     const sx = x - ax, sz = z - az, beside = Math.hypot(sx, sz) || 0.001;
     if (beside < room) { x = ax + sx / beside * room; z = az + sz / beside * room; }
   }
@@ -77,3 +86,8 @@ export function nearest(x: number, z: number, corners: Corner[]) {
 
 /** How loud a host is from a distance: full up close, gone by the edge of the corner's reach. */
 export const loudness = (away: number, size = 1) => Math.min(1, Math.max(0, 1 - (away - 7 * size) / (REACH + 3 - 7 * size)));
+
+/** Who sits or lies on the ground is sent as walking (1) or running (2) without getting anywhere, on a spot of a half metre grid. Nobody else stands like that. */
+export type Rest = 0 | 1 | 2;
+export const restful = (x: number, z: number): [number, number] => [Math.round(x * 2) / 2, Math.round(z * 2) / 2];
+export const resting = (x: number, z: number, move: number): Rest => { const [ex, ez] = restful(x, z); return move && Math.abs(ex - x) < 0.02 && Math.abs(ez - z) < 0.02 ? move as Rest : 0; };
