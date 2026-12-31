@@ -1,0 +1,15 @@
+Town Hall Square fountain
+=========================
+
+The figures, horses, shell and rocks of the fountain in Town Hall Square
+(public/square/world/fountain.bin.gz and public/square/world/fountain.webp)
+are adapted from "Fontana di Trevi photogrammetry scan" by Miguel Bandera:
+
+https://sketchfab.com/3d-models/60b0cdcb08e04d779dbe9c98da17185f
+
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+Changes: cut out of the building, rebuilt as a closed shape, simplified and
+set back to back so that it stands on its own. None of the pictures of the
+original are used. The pool, the water and the colours are our own.
