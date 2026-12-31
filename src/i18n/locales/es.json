@@ -6265,6 +6265,8 @@
     "viewOnExplorer": "Ver en {{explorer}}",
     "creator": "Creador",
     "visibility": "Visibilidad",
+    "postOwnership": "Propiedad de la publicación",
+    "copiesOf": "{{n}} de {{supply}} copias ({{percent}} %)",
     "fractionOwnership": "Propiedad fraccional",
     "total": "{{count}} total",
     "distribution": "Distribución",

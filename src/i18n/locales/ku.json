@@ -5656,6 +5656,8 @@
     "viewOnExplorer": "Li {{explorer}} binêre",
     "creator": "Afirîner",
     "visibility": "Dîtbarî",
+    "postOwnership": "Xwedîtiya postê",
+    "copiesOf": "{{n}} ji {{supply}} kopiyan ({{percent}}%)",
     "fractionOwnership": "Xwedîtiya perçeyan",
     "total": "Bi tevahî {{count}}",
     "distribution": "Belavkirin",

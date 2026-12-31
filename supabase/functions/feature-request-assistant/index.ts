@@ -42,6 +42,7 @@ import {
 } from "../_shared/auth.ts";
 import {
   inventedClaim,
+  isJustThanks,
   isQuickReply,
   isRuleQuestion,
   plainBoardText,
@@ -165,6 +166,7 @@ serve(async (req) => {
     if (mention.wallet_address.toLowerCase() === ASSISTANT_WALLET) {
       return jsonResponse({ skipped: "assistant mentioned itself" });
     }
+    if (isJustThanks(mention.content)) return jsonResponse({ skipped: "nothing to answer" });
 
     // Both clients group descendants under the visible root. Keep the exact
     // parent so the reply trigger notifies the person who tagged the assistant.

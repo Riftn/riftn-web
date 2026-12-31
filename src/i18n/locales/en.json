@@ -6265,6 +6265,8 @@
     "viewOnExplorer": "View on {{explorer}}",
     "creator": "Creator",
     "visibility": "Visibility",
+    "postOwnership": "Post ownership",
+    "copiesOf": "{{n}} of {{supply}} copies ({{percent}}%)",
     "fractionOwnership": "Fraction ownership",
     "total": "{{count}} total",
     "distribution": "Distribution",

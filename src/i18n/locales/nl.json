@@ -6266,6 +6266,8 @@
     "viewOnExplorer": "Bekijken op {{explorer}}",
     "creator": "Maker",
     "visibility": "Zichtbaarheid",
+    "postOwnership": "Eigendom van de post",
+    "copiesOf": "{{n}} van {{supply}} exemplaren ({{percent}}%)",
     "fractionOwnership": "Fractie-eigendom",
     "total": "{{count}} totaal",
     "distribution": "Verdeling",
