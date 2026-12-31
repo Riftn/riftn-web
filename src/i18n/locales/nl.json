@@ -26763,6 +26763,7 @@
     "finish": "Minten afronden",
     "signIn": "Log in om een NFT te maken",
     "imageOnly": "Kies een afbeelding of GIF. Voeg video, muziek of bestanden na het minten toe als extra's voor eigenaren.",
+    "fileGone": "Dit bestand kan niet meer worden geopend. Sla het op je apparaat op en kies het opnieuw.",
     "tooBig": "Dat bestand is groter dan 42 MB",
     "minted": "NFT gemint. Hij staat binnen een minuut op de markt.",
     "failed": "Kon de NFT niet maken",

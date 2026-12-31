@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useReducedMotion } from 'framer-motion';
@@ -17,6 +17,7 @@ import Search from '@/components/ui/cut-icons/search';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useSquareNow } from '@/hooks/use-square-now';
+import { factsOf } from '@/config/arcade-finder';
 import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
 import { FindOnStreet } from './ArcadeFinder';
@@ -26,8 +27,9 @@ import { StreetLook, StreetPad } from './StreetPad';
 import { SQUARE, type ArcadePlace } from './arcade-places';
 import { chooseMotion, HOME, soon, wantsMotion } from './arcade-view';
 import { carry } from './street/portal';
+import { parkStreet, roomFor, streetParked, takeStreet } from './street/parked';
 import { nightStart } from './street/moonlight';
-import { openStreet, type Street, type Way } from './street/world';
+import { openStreet, type Street, type StreetEvents, type Way } from './street/world';
 import { NEXT, PREVIOUS, type Sight } from './street/marquee';
 import './arcade-street.css';
 
@@ -66,19 +68,11 @@ export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, on
   const [moves, setMoves] = useState(wantsMotion);
   const still = calm && !moves;
   const host = useRef<HTMLDivElement>(null), street = useRef<Street | null>(null);
-  const [ready, setReady] = useState(false);
   const [finding, setFinding] = useState(false);
   const [scores, setScores] = useState<string | null>(null);
   const [inSight, setInSight] = useState<Sight>('');
   /** Pages turned by hand on the scoreboard, either way. */
   const [page, setPage] = useState(0);
-  // The scoreboard is filled once the street stands, wherever you are, and stays filled.
-  const [scored, setScored] = useState(false);
-  useEffect(() => {
-    if (!ready || scored) return;
-    const timer = window.setTimeout(() => setScored(true), 1000);
-    return () => window.clearTimeout(timer);
-  }, [ready, scored]);
   const scoreTitle = t('leaderboard.title');
   const [at, setAt] = useState<number | null>(null);
   const [focused, setFocused] = useState(false);
@@ -88,14 +82,27 @@ export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, on
   const [built, setBuilt] = useState(0);
   const lostAt = useRef(-Infinity);
   const ids = places.map((place) => place.id).join();
+  // The same games, shape and movement: only then is a street from before this one.
+  const key = [ids, narrow, still].join('|');
+  const [ready, setReady] = useState(() => streetParked(key));
+  // The scoreboard is filled once the street stands, wherever you are, and stays filled.
+  const [scored, setScored] = useState(false);
+  useEffect(() => {
+    if (!ready || scored) return;
+    const timer = window.setTimeout(() => setScored(true), 1000);
+    return () => window.clearTimeout(timer);
+  }, [ready, scored]);
   const nearby = useRef(-1);
   // Every visit starts at the entrance. Only a street built again under your feet, on a turned phone, puts you back where you stood.
   const stood = useRef('');
   const latest = useRef({ places, onReady, onFailed, scoreTitle });
   latest.current = { places, onReady, onFailed, scoreTitle };
 
+  /** The game somebody has just gone into. */
+  const playing = useRef<string | null>(null);
   const go = (place: ArcadePlace, href = place.href) => {
     if (place.soon) return;
+    playing.current = place.external || open ? null : place.id;
     if (place.external) window.open(href, '_blank', 'noopener,noreferrer');
     else if (open) open('game', place, href);
     else navigate(href, { state: { from: 'arcade' } });
@@ -118,52 +125,66 @@ export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, on
   }, []);
 
   // The street is built once for the games that are on it, and again only when those change or the phone is turned.
-  useEffect(() => {
+  useLayoutEffect(() => {
     let gone = false;
-    setReady(false);
+    playing.current = null;
+    const kept = takeStreet(key);
+    setReady(Boolean(kept));
     setInSight('');
     const now = () => latest.current.places, began = performance.now();
+    let lettered = 0, stands = 0;
+    const events: StreetEvents = {
+      at: (index, settled) => {
+        setAt(index);
+        setFocused(settled);
+        if (index !== null) stood.current = settled ? now()[index]?.id ?? '' : '';
+      },
+      moved: () => setMoved(true),
+      scoreTitle: latest.current.scoreTitle,
+      scores: (id) => id === NEXT ? setPage(now => now + 1) : id === PREVIOUS ? setPage(now => now - 1) : setScores(id),
+      reading: setInSight,
+      enter: (index, picture) => { if (picture) act.current.arrive(picture, index === HOME); if (index === HOME) act.current.onHome(); else act.current.go(now()[index]); },
+      maker: (index) => act.current.visit(now()[index]),
+      ready: (took) => { setReady(true); latest.current.onReady?.({ fonts_ms: Math.round(lettered - began), build_ms: Math.round(stands - lettered), ...took }); },
+      lit: () => setRevealed(true),
+      failed: () => {
+        const now = performance.now(), again = now - lostAt.current > 10_000;
+        lostAt.current = now;
+        if (!again) { latest.current.onFailed(); return; }
+        const rebuild = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', rebuild); if (!gone) setBuilt((times) => times + 1); };
+        document.addEventListener('visibilitychange', rebuild);
+        rebuild();
+      },
+    };
+    if (kept && host.current) {
+      kept.wake(host.current, events);
+      kept.repaint(now());
+      street.current = kept;
     // Signs are painted, so their letters have to be here first.
-    void soon(Promise.all(['600 40px Manrope', '700 40px Manrope', '400 40px Manrope'].map((face) => document.fonts?.load(face))), 1500).then(() => {
+    } else void soon(Promise.all(['600 40px Manrope', '700 40px Manrope', '400 40px Manrope'].map((face) => document.fonts?.load(face))), 1500).then(() => {
       if (gone || !host.current) return;
-      const lettered = performance.now();
-      let built = 0;
+      lettered = performance.now();
       try {
-        street.current = openStreet(host.current, now(), now().findIndex((place) => place.id === stood.current), still, {
-          at: (index, settled) => {
-            setAt(index);
-            setFocused(settled);
-            if (index !== null) stood.current = settled ? now()[index]?.id ?? '' : '';
-          },
-          moved: () => setMoved(true),
-          scoreTitle: latest.current.scoreTitle,
-          scores: (id) => id === NEXT ? setPage(now => now + 1) : id === PREVIOUS ? setPage(now => now - 1) : setScores(id),
-          reading: setInSight,
-          enter: (index, picture) => { if (picture) act.current.arrive(picture, index === HOME); if (index === HOME) act.current.onHome(); else act.current.go(now()[index]); },
-          maker: (index) => act.current.visit(now()[index]),
-          ready: (took) => { setReady(true); latest.current.onReady?.({ fonts_ms: Math.round(lettered - began), build_ms: Math.round(built - lettered), ...took }); },
-          lit: () => setRevealed(true),
-          failed: () => {
-            const now = performance.now(), again = now - lostAt.current > 10_000;
-            lostAt.current = now;
-            if (!again) { latest.current.onFailed(); return; }
-            const rebuild = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', rebuild); if (!gone) setBuilt((times) => times + 1); };
-            document.addEventListener('visibilitychange', rebuild);
-            rebuild();
-          },
-        });
-        built = performance.now();
+        street.current = openStreet(host.current, now(), now().findIndex((place) => place.id === stood.current), still, events);
+        stands = performance.now();
       } catch { latest.current.onFailed(); }
     });
-    return () => { gone = true; street.current?.close(); street.current = null; };
-  }, [built, ids, narrow, still]);
+    return () => {
+      gone = true;
+      const one = street.current, game = playing.current;
+      street.current = null;
+      if (one && !(game && roomFor(factsOf(game).ram) && parkStreet(one, key))) one.close();
+    };
+  }, [built, key, narrow, still]);
   useEffect(() => { street.current?.repaint(places); }, [places]);
   // Back again: from a page that had not opened yet, or from the app's own game screen.
   useEffect(() => {
     const outside = () => street.current?.outside();
+    const cover = () => street.current?.cover();
     window.addEventListener('arcade:outside', outside);
+    window.addEventListener('arcade:covered', cover);
     window.addEventListener('popstate', outside);
-    return () => { window.removeEventListener('arcade:outside', outside); window.removeEventListener('popstate', outside); };
+    return () => { window.removeEventListener('arcade:covered', cover); window.removeEventListener('arcade:outside', outside); window.removeEventListener('popstate', outside); };
   }, []);
 
   // W A S D by where the keys are, so other keyboards walk with the same fingers.
@@ -204,7 +225,7 @@ export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, on
 
   // The street comes up in the dark and switches its own lights on. Input stays
   // live, so a visitor can walk straight through the sequence.
-  const [revealed, setRevealed] = useState(false);
+  const [revealed, setRevealed] = useState(ready);
   useEffect(() => {
     if (revealed) return;
     const enter = () => setRevealed(true);

@@ -23,6 +23,8 @@ import { MINT_LATER_CHAINS, OwnFeeLine, describeCost } from '@/components/app/mi
 import { useMintExistingPost } from '@/hooks/use-mint-existing-post';
 import { getMintFee, type MintFeeQuoteResponse } from '@/lib/api/dehub';
 import { mintPost } from '@/lib/api/dehub/content';
+import { FileGoneError } from '@/lib/api/dehub/core';
+import { createLogger } from '@/lib/logger';
 import { fetchCreations, postCreation, MAX_ROYALTY_TOTAL_BPS, type Creation } from '@/lib/api/dehub/collect';
 import { renderTextArt, TEXT_ART_STYLE } from '@/lib/nft/text-art';
 import { useFreeImages } from '@/hooks/use-ai-quote';
@@ -41,6 +43,8 @@ import { formatCount } from '@/lib/format-count';
 import { CHAIN_LABEL, MARKET_CHAINS } from '@/lib/market/market-data';
 import { cn } from '@/lib/utils';
 import { deviceWidth } from '@/lib/media-url';
+
+const createLog = createLogger('CreateNft');
 
 const MAX_ART_BYTES = 42 * 1024 * 1024;
 const MAX_SUPPLY = 1_000_000_000;
@@ -241,7 +245,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
     setMaking(true);
   };
 
-  const pick = (f: File | undefined) => {
+  const pick = async (f: File | undefined) => {
     if (!f) return;
     if (!f.type.startsWith('image/')) {
       toast.error(t('nftCreate.imageOnly', { defaultValue: 'Pick a picture or GIF. Add video, music or files as owner extras after minting.' }));
@@ -251,7 +255,15 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
       toast.error(t('nftCreate.tooBig', { defaultValue: 'That file is over 42 MB' }));
       return;
     }
-    setFile(f);
+    // Copied now: a gallery or cloud folder on a phone can take the file back
+    // while the name and copies are being filled in.
+    const bytes = await f.arrayBuffer().catch(() => null);
+    if (!bytes?.byteLength) {
+      createLog.error('Picked file could not be read', { type: f.type, size: f.size });
+      toast.error(new FileGoneError().message);
+      return;
+    }
+    setFile(new File([bytes], f.name, { type: f.type }));
   };
 
   /** Turn the generated picture into the NFT's art, as if it had been picked. */
@@ -338,6 +350,9 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
       }
     } catch (e) {
       setUploading(false);
+      createLog.error((e as Error)?.message || 'Create NFT failed', {
+        step: tokenId == null ? 'upload' : 'mint', chainId, type: file?.type ?? 'text', size: file?.size ?? 0, online: navigator.onLine,
+      }, e);
       toast.error((e as Error)?.message || t('nftCreate.failed', { defaultValue: 'Could not create the NFT' }));
     } finally {
       void queryClient.invalidateQueries({ queryKey: ['nft-creations', me] });
@@ -579,7 +594,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
                   {text && <button type="button" className="cp-media-tool" disabled={busy} onClick={makePicture}>{drawing ? <Loader2 className="animate-spin" /> : <Wand2 />}{t('createPage.nft.picture', { defaultValue: 'Make a picture from my words' })}</button>}
                 </div>
               )}
-              <input ref={fileInput} type="file" accept="image/*" className="hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
+              <input ref={fileInput} type="file" accept="image/*" className="hidden" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />
             </div>
             <div className="cp-nft-kinds">
               {pick2('nft', 'nfts', t('nftCreate.kindNft', { defaultValue: 'Normal NFT' }), t('nftCreate.kindNftHint', { defaultValue: '1 of 1, or as many copies as you like' }))}
@@ -697,7 +712,7 @@ export function CreateNftPanel({ onOpen, start = null, startEarn = false, onEarn
               <X className="h-4 w-4" />
             </button>
           ) : null}
-          <input ref={fileInput} type="file" accept="image/*" className="hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }} />
+          <input ref={fileInput} type="file" accept="image/*" className="hidden" onChange={(e) => { void pick(e.target.files?.[0]); e.target.value = ''; }} />
         </div>
 
         <div className="flex min-w-0 flex-col">

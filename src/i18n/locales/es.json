@@ -26721,6 +26721,7 @@
     "finish": "Terminar de acuñar",
     "signIn": "Inicia sesión para crear un NFT",
     "imageOnly": "Elige una imagen o GIF. Añade vídeo, música o archivos como extras para dueños después de acuñar.",
+    "fileGone": "Este archivo ya no se puede abrir. Guárdalo en tu dispositivo y elígelo de nuevo.",
     "tooBig": "Ese archivo pasa de 42 MB",
     "minted": "NFT acuñado. Aparecerá en el mercado en un minuto.",
     "failed": "No se pudo crear el NFT",

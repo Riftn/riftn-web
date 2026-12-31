@@ -12,6 +12,9 @@ import { formatMintFee, mintFeeShortfall, mintFeeTopUpPath } from '@/lib/mint-fe
 import { BASE_CHAIN_ID } from '@/lib/contracts/dhb-token';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
 import type { ChainId } from '@/components/app/ChainSelector';
+import { createLogger } from '@/lib/logger';
+
+const mintLog = createLogger('MintExistingPost');
 
 /**
  * Put a post that was published off-chain onto the chain.
@@ -132,7 +135,7 @@ export function useMintExistingPost() {
       toast.success(_copy("copy.4ae79158e4cd", { defaultValue: "Post minted" }), { id: toastId });
       return true;
     } catch (err: any) {
-      console.error('[MintExisting] failed:', err);
+      mintLog.error(typeof err?.message === 'string' ? err.message : 'Mint failed', { tokenId, chainId: chosenChainId ?? chainId }, err);
       // The reason comes from the API or the wallet stack and is not always in
       // the reader's language, so the headline is ours and the reason sits under it.
       const reason = typeof err?.message === 'string' ? err.message : '';

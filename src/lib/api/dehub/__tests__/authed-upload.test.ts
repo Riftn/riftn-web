@@ -255,6 +255,19 @@ describe('authedUpload', () => {
     expect(err.message).toContain('File too large');
   });
 
+  it('names a file that can no longer be read instead of blaming the connection', async () => {
+    setAuthToken('live-token');
+    setTokenExpiresAt(Date.now() + 3600_000);
+    MockXhr.networkError = true;
+    const file = new File(['gif'], 'art.gif', { type: 'image/gif' });
+    file.slice = () => ({ arrayBuffer: async () => new ArrayBuffer(0) }) as unknown as Blob;
+    const form = new FormData();
+    form.append('file', file);
+    vi.spyOn(form, 'forEach').mockImplementation((each) => each(file, 'file', form));
+    Blob.prototype.arrayBuffer ??= async () => new ArrayBuffer(1);
+    await expect(authedUpload('/api/user_mint', form)).rejects.toMatchObject({ name: 'FileGoneError' });
+  });
+
   it('surfaces a network failure as a connection error, not a dead session', async () => {
     withValidSession();
     MockXhr.networkError = true;

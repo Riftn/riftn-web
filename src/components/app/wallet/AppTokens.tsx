@@ -1,3 +1,5 @@
+import { CoinCard } from '@/components/app/wallet/CoinCard';
+import { formatCount } from '@/lib/format-count';
 import { HIDDEN_BALANCE, useBalanceHidden } from '@/lib/balance-privacy';
 import { shortDay, shortDayTime } from '@/lib/short-date';
 import { OutArrow } from '@/components/ui/out-arrow';
@@ -126,7 +128,7 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
 }
 
 /** The DHB row at the top of the wallet list, plus its drawer. */
-export function AppTokensRow({ onSend }: { onSend: () => void }) {
+export function AppTokensRow({ onSend, price }: { onSend: () => void; price?: number }) {
   const { t } = useTranslation();
   const { data, isLoading, isError, refetch } = useAppTokens();
   const history = useOlderEntries(data?.entries);
@@ -157,6 +159,11 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
     }
   };
   const amountsHidden = useBalanceHidden();
+  const usd = price && data ? Number(data.balance) * price : 0;
+  const worth = !data || amountsHidden ? null : [
+    usd > 0 ? (usd < 0.01 ? '<$0.01' : `$${usd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`) : '',
+    Number(data.staked) > 0 ? t('appTokens.stakedBalance', { amount: formatCount(Number(data.staked)), defaultValue: '{{amount}} staked' }) : '',
+  ].filter(Boolean).join(' · ');
   const [topupOpen, setTopupOpen] = useState(false);
   const canTopUp = useBankTopupPacks(open && !banned).data?.enabled === true && !banned;
   const canBuyWithCrypto = useCryptoTopupEnabled() && !banned;
@@ -171,20 +178,14 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
 
   return (
     <>
-      <button
-        type="button"
+      <CoinCard
+        symbol="DHB"
+        icon={dehubCoin}
+        name={<span className="capitalize">{label}</span>}
+        amount={isLoading ? <Loader2 className="h-5 w-5 animate-spin opacity-60" /> : unknown ? '—' : amountsHidden ? HIDDEN_BALANCE : fmt(data?.balance ?? 0)}
+        worth={worth}
         onClick={() => setOpen(true)}
-        className="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors [@media(hover:hover)]:hover:bg-white/[0.04]"
-      >
-        <img src={dehubCoin} alt="" className="w-9 h-9 rounded-full shrink-0" />
-        <div className="min-w-0 flex-1">
-          <p className="text-sm font-medium text-white capitalize">{label}</p>
-          <p className="text-xs text-zinc-500 truncate">{t('appTokens.rowHint')}</p>
-        </div>
-        <span className="text-sm font-medium text-white">
-          {isLoading ? <Loader2 className="w-4 h-4 animate-spin text-zinc-500" /> : unknown ? null : amountsHidden ? HIDDEN_BALANCE : fmt(data?.balance ?? 0)}
-        </span>
-      </button>
+      />
 
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerContent glass data-wallet-page>
