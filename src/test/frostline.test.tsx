@@ -59,7 +59,7 @@ it('shows a game that is not open yet, with no way in', async () => {
   try {
     const { container } = render(<MemoryRouter><QueryClientProvider client={new QueryClient()}><Views id="last-chad-standing" /></QueryClientProvider></MemoryRouter>);
     await waitFor(() => expect(document.querySelector('footer [aria-live]')).toBeTruthy());
-    expect(container.querySelector('[data-game-card] img')?.getAttribute('src')).toBe('/arcade/last-chad-standing.webp');
+    expect(container.querySelector('[data-game-card] img')?.getAttribute('src')).toBe('/arcade/last-chad-standing-2.webp');
     expect(container.querySelector('[data-game-card] a:not([href*="riftn"])')).toBeNull();
     act(() => street.at(0, true));
     const play = document.querySelector<HTMLButtonElement>('[data-street-play]')!;

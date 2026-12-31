@@ -8,7 +8,7 @@ export const JOIN = [
   // the same forest: one bough grows on into the next
   { a: 1090, b: 12, run: 1, dz: (A, B) => A.top(1090, 0) - B.top(12, 0) },
   // out over the water she has been following down, and on to the ice
-  { a: 1472, b: -30, to: 26, up: 1.5, v: 40, dz: (A, B, pa) => A.lakeZ - pa.z, az: .3 },
+  { a: A => A.end - 28, b: -30, to: 26, up: 1.5, v: 40, dz: (A, B, pa) => A.lakeZ - pa.z, az: .3 },
   // over the last of the ice and in at the gate, without a stop
   { a: 1062, b: 0, run: 1 },
   // out through the great window, with the mountain straight down in front of her

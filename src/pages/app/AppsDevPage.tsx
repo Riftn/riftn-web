@@ -69,7 +69,7 @@ const { payload } = await jwtVerify(token, JWKS, {
 });
 // payload.sub is the user's wallet address`;
 
-const MANIFEST = `// https://app.example.com/.well-known/dehub.json
+const MANIFEST = `// https://app.example.com/.well-known/riftn.json
 {
   "version": "1",
   "ownership": { "address": "0x…", "domain": "app.example.com", "signature": "0x…" },
@@ -86,7 +86,7 @@ const MANIFEST = `// https://app.example.com/.well-known/dehub.json
 }`;
 
 const PAY = `// In your app. Riftn shows the amount, your app and your wallet;
-// the tokens go straight to the wallet that signed your dehub.json.
+// the tokens go straight to the wallet that signed your riftn.json.
 const { txHash, receipt } = await riftn.actions.pay({ amount: 50, memo: 'Extra life' });
 
 // On your server: the receipt is a JWT, checked against the same JWKS.
@@ -113,7 +113,7 @@ await fetch('https://aigxuutjaqsywioxjefr.supabase.co/functions/v1/miniapp-notif
 });
 // Limits per person: one every 30 seconds, ten a day.`;
 
-const EMBED = `<meta name="dehub:miniapp" content='{"version":"1","imageUrl":"https://app.example.com/card-3x2.png","button":{"title":"Play","url":"https://app.example.com/?room=42"}}' />`;
+const EMBED = `<meta name="riftn:miniapp" content='{"version":"1","imageUrl":"https://app.example.com/card-3x2.png","button":{"title":"Play","url":"https://app.example.com/?room=42"}}' />`;
 
 const FIELD = 'text-white placeholder:text-zinc-500';
 const BODY = 'text-[13px] leading-relaxed text-zinc-400';

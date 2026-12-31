@@ -67,7 +67,7 @@ const LINK_GAMES = [
 /** On the street before they open: a building with its picture, and no way in yet. */
 const SOON_GAMES = [
   {
-    soon: 'last-chad-standing', creator: 'riftn', art: '/arcade/last-chad-standing.webp', title: 'Last Chad Standing',
+    soon: 'last-chad-standing', creator: 'riftn', art: '/arcade/last-chad-standing-2.webp', title: 'Last Chad Standing',
     lineKey: 'arcade.lastChadLine', line: 'A one of a kind fighting game.',
   },
 ] as const;
