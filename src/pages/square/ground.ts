@@ -9,7 +9,7 @@ export const REACH = 17;
 export const STAND = { x: -10.5, z: 0, room: 3 };
 
 /** Where the street performers are, and how much room each of them takes. */
-export const ACTS = { magician: { x: 12.5, z: -1.5, room: 2.5 }, statue: { x: -1, z: 3, room: 1.15 }, mime: { x: 3.5, z: -16.5, room: 1.3 } };
+export const ACTS = { magician: { x: 22, z: -2, room: 2.5 }, statue: { x: 9.5, z: 7, room: 1.15 }, mime: { x: -11.5, z: 5.5, room: 1.3 } };
 export type Act = keyof typeof ACTS;
 
 /** The way a corner faces: the middle of the square, where people come in. */

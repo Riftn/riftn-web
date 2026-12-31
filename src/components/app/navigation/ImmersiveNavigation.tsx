@@ -18,7 +18,7 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { warmPostComposer } from '@/lib/preload-post-composer';
 import { warmLoginSheet } from '../LoginModal';
 import { NAV_LABEL_KEYS } from './SidebarNavItem';
-import { groupMenuItems } from './menu-groups';
+import { DESKTOP_MENU_GROUPS, groupMenuItems } from './menu-groups';
 import { navItemId } from './nav-item-id';
 import { filterNavItems, exploreSearchHref, SEARCH_ONLY_ITEMS } from './nav-search';
 import { isOwnProfilePath } from '@/lib/own-profile-path';
@@ -100,7 +100,7 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
   // Every other page, under the same groups as the other themes' side menu. The bell is in the header.
   const groups = kids || collapsed ? [] : applyMenuGroupOrder(groupMenuItems(filterNavItems(NAV_ITEMS, '', t, allowed)
     .filter(item => item.path !== '/live-studio' && item.label !== 'Notifications'
-      && !pins.includes(item.path) && !hidden.includes(navItemId(item))), moves), groupOrder)
+      && !pins.includes(item.path) && !hidden.includes(navItemId(item))), moves, DESKTOP_MENU_GROUPS), groupOrder)
     .filter(group => group.items.length > 0);
   const listed = [...pinned, ...groups.flatMap(group => group.items)];
   const active = listed.find(i => i.path.includes('?') && i.path === path + search)

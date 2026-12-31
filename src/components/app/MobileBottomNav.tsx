@@ -3,6 +3,7 @@ import { isPhoneWelcome, supportsPhoneWelcome, watchPhoneWelcome } from '@/hooks
 import { useBottomNavHeld } from '@/lib/bottom-nav-hold';
 import { setPublicChatOnBar } from '@/lib/public-chat-on-bar';
 import { getFeedSearchState, parkFeedSearch } from '@/lib/feed-search';
+import { postingCommunity } from '@/lib/posting-community';
 import Film from "@/components/ui/cut-icons/editor";
 import { immersiveShortsEntry } from '@/lib/immersive-shorts';
 import Shorts from "@/components/ui/cut-icons/shorts";
@@ -372,6 +373,7 @@ export function MobileBottomNav() {
   const navHeld = useBottomNavHeld();
   const [isPostModalOpen, setIsPostModalOpen] = useState(false);
   const [postLiveMode, setPostLiveMode] = useState<'video' | undefined>();
+  const [community, setCommunity] = useState<string | undefined>();
   // Mount on first open, keep mounted afterwards (close animation).
   const [postModalMounted, setPostModalMounted] = useState(false);
   useEffect(() => {
@@ -531,6 +533,7 @@ export function MobileBottomNav() {
       return;
     }
     setPostLiveMode(isOnLiveFeed(location.pathname) ? 'video' : undefined);
+    setCommunity(postingCommunity());
     setIsPostModalOpen(true);
   };
 
@@ -740,7 +743,7 @@ export function MobileBottomNav() {
       {!media && navColour === 'badge' && <Suspense fallback={null}><NavBadgeTint /></Suspense>}
       {postModalMounted && (
         <Suspense fallback={<ComposerOnItsWay />}>
-          <PostModal isOpen={isPostModalOpen} onClose={() => setIsPostModalOpen(false)} initialLiveMode={postLiveMode} />
+          <PostModal isOpen={isPostModalOpen} onClose={() => setIsPostModalOpen(false)} initialLiveMode={postLiveMode} initialCategory={community} />
         </Suspense>
       )}
       <AuthPrompt isOpen={showAuthPrompt} onClose={() => setShowAuthPrompt(false)} />

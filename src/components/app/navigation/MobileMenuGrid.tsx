@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useContext, useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { House, RotateCcw } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -22,7 +22,7 @@ import { navItemId } from './nav-item-id';
 import { isLineMenu, menuIconKey } from './nav-icon-keys';
 
 export { menuIconKey };
-import { defaultMenuGroupOf } from './menu-groups';
+import { MenuHomeContext } from './menu-groups';
 import { useUserPreferences } from '@/contexts/UserPreferencesContext';
 import { MENU_GROUP_MOVES_PREF_KEY, isMenuGroupId, moveMenuTile, useMenuGroupMoves, writeMenuGroupMoves } from '@/lib/menu-group-moves';
 import { MENU_FAVORITES_PREF_KEY, toggleMenuFavorite, writeMenuFavorites } from '@/lib/menu-favorites';
@@ -142,6 +142,7 @@ interface MobileMenuGridProps {
 
 export function MobileMenuGrid({ items, searching = false, currentPath, notificationCount, messageCount, onNavigate, columns = 4, showHint = true, favorites = false, onFavoriteDrop }: MobileMenuGridProps) {
   const { themeChoice } = useAppTheme();
+  const menuHomeOf = useContext(MenuHomeContext);
   const big = columns === 3;
   const { t } = useTranslation();
   const onHome = isHomePath(currentPath);
@@ -179,7 +180,7 @@ export function MobileMenuGrid({ items, searching = false, currentPath, notifica
     if (groupId && isMenuGroupId(groupId)) {
       const item = byId.get(id);
       if (!item || !items.some((i) => navItemId(i) === id)) return false;
-      const moves = moveMenuTile(id, groupId, defaultMenuGroupOf(item) ?? 'riftn');
+      const moves = moveMenuTile(id, groupId, menuHomeOf(item) ?? 'riftn');
       if (!moves) return false;
       prefs?.setPref(MENU_GROUP_MOVES_PREF_KEY, moves);
       return true;

@@ -1,4 +1,4 @@
-import { ground, settle, STAND } from './ground';
+import { ACTS, ground, settle, STAND } from './ground';
 import { randomLook } from './look';
 import type { Corner, Look, Pose } from './wire';
 
@@ -14,13 +14,10 @@ export const chances = (seed: number) => () => { seed = seed + 0x6d2b79f5 | 0; l
 /** How many visitors to show: whoever is on Riftn and not in here, while the square has room. */
 export const strollers = (online: number, here: number, room = 1000) => Math.max(0, Math.min(VISITORS, Math.floor(online || 0) - here, room - here));
 
-/** The street performers' places, and how much room each takes. */
-const ACTS = [{ x: 12.5, z: -1.5, room: 2.5 }, { x: -1, z: 3, room: 1.2 }, { x: 3.5, z: -16.5, room: 1.3 }];
-
 type Leg = { x: number; z: number; toX: number; toZ: number; walk: number; stay: number; face: number };
 /** Where a visitor goes all day: from one spot to the next, round and round, never through a stage. */
 export function stroller(k: number, corners: Corner[]) {
-  const roll = chances(k * 7919 + 13), blocks = [...corners.map(({ x, z, s }) => ({ x, z, room: 3.5 * s + 0.5 })), STAND, ...ACTS.map(act => ({ ...act, room: act.room + 0.9 }))];
+  const roll = chances(k * 7919 + 13), blocks = [...corners.map(({ x, z, s }) => ({ x, z, room: 3.5 * s + 0.5 })), STAND, ...Object.values(ACTS).map(act => ({ ...act, room: act.room + 0.9 }))];
   const spot = (): [number, number] => { const turn = roll() * Math.PI * 2, out = Math.sqrt(roll()) * 0.93; return settle(Math.cos(turn) * out * ground.rx, ground.z + Math.sin(turn) * out * ground.rz, corners); };
   const free = ([ax, az]: number[], [bx, bz]: number[]) => blocks.every(({ x, z, room }) => {
     const dx = bx - ax, dz = bz - az, part = Math.min(1, Math.max(0, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));

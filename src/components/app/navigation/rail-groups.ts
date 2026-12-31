@@ -5,7 +5,7 @@
  */
 import type { NavItem } from '@/types/app.types';
 import type { MenuGroupMoveTarget, MenuGroupMoves } from '@/lib/menu-group-moves';
-import { defaultMenuGroupOf } from './menu-groups';
+import { desktopMenuGroupOf } from './menu-groups';
 
 export type RailSection = 'top' | MenuGroupMoveTarget;
 
@@ -15,12 +15,27 @@ const RAIL_TOP: ReadonlySet<string> = new Set(['Home', 'Profile', 'Explore', 'No
 export function railSectionOf(item: NavItem, id: string, moves: MenuGroupMoves, savedTop: readonly string[]): RailSection {
   if (item.path === '/app') return 'top';
   if (savedTop.includes(id) || (RAIL_TOP.has(item.label) && !savedTop.includes(`!${id}`))) return 'top';
-  return moves[id] ?? (defaultMenuGroupOf(item) as MenuGroupMoveTarget | null) ?? 'riftn';
+  return moves[id] ?? (desktopMenuGroupOf(item) as MenuGroupMoveTarget | null) ?? 'riftn';
 }
 
 /** Rows in section order, each section keeping the order it came in. */
 export function sortBySection<T>(rows: readonly T[], sectionOf: (row: T) => RailSection, sections: readonly RailSection[]): T[] {
   return sections.flatMap((section) => rows.filter((row) => sectionOf(row) === section));
+}
+
+/**
+ * Arcade used to sit in Discover, so an order dragged before it joined Main
+ * still has it among other groups' rows, which would drop it to the end of
+ * Main. Put it above Communities until the person places it in Main themselves.
+ */
+export function settleArcade<T>(rows: T[], isArcade: (row: T) => boolean, isCommunities: (row: T) => boolean, sectionOf: (row: T) => RailSection): T[] {
+  const at = rows.findIndex(isArcade);
+  if (at < 0 || sectionOf(rows[at]) !== 'main') return rows;
+  const placed = [rows[at - 1], rows[at + 1]].some((row) => row !== undefined && ['top', 'main'].includes(sectionOf(row)));
+  if (placed) return rows;
+  const rest = rows.filter((_, i) => i !== at);
+  const target = rest.findIndex(isCommunities);
+  return target < 0 ? rows : [...rest.slice(0, target), rows[at], ...rest.slice(target)];
 }
 
 /**

@@ -12,6 +12,7 @@
  * new page can never fall out of the menu (src/test/menu-groups.test.ts checks
  * every page has a home).
  */
+import { createContext } from 'react';
 import type { NavItem } from '@/types/app.types';
 import type { MenuGroupMoves } from '@/lib/menu-group-moves';
 import { navItemId } from './nav-item-id';
@@ -32,6 +33,15 @@ export const MENU_GROUPS: readonly (MenuGroupDef & { id: Exclude<MenuGroupId, 'f
   { id: 'money', labelKey: 'nav.groups.money', fallback: 'Money', labels: ['Earnings', 'Staking', 'SuperPowers', 'NFT Market', 'Usernames', 'Accounts', 'Bounties', 'Affiliate', 'Advertise on Riftn', 'Advertising', 'Stores'] },
   { id: 'riftn', labelKey: 'nav.groups.riftn', fallback: 'Riftn', labels: ['Feature Requests', 'Feedback', 'Governance', 'Moderation', 'DAO', 'Careers', 'Guide', 'Compare Riftn', 'Docs', 'Blog', 'Connect AI'] },
 ];
+
+/**
+ * The desktop side menu's groups: the same, but Arcade sits in Main, right
+ * above Communities. The phone menu and the app keep it in Discover.
+ */
+export const DESKTOP_MENU_GROUPS: typeof MENU_GROUPS = MENU_GROUPS.map((def) => {
+  if (def.id === 'main') return { ...def, labels: def.labels.flatMap((label) => (label === 'Communities' ? ['Arcade', label] : [label])) };
+  return { ...def, labels: def.labels.filter((label) => label !== 'Arcade') };
+});
 
 /**
  * The Favorites tab (lib/menu-favorites): first, before Main, holding the
@@ -76,16 +86,24 @@ export function defaultMenuGroupOf(item: NavItem): Exclude<MenuGroupId, 'favorit
   return MENU_GROUPS.find((def) => def.labels.includes(item.label))?.id ?? null;
 }
 
+/** Same, for the desktop side menu. */
+export function desktopMenuGroupOf(item: NavItem): Exclude<MenuGroupId, 'favorites'> | null {
+  return DESKTOP_MENU_GROUPS.find((def) => def.labels.includes(item.label))?.id ?? null;
+}
+
+/** Which default group the tiles go by: the phone's, unless the desktop side menu holds them. */
+export const MenuHomeContext = createContext(defaultMenuGroupOf);
+
 /**
  * Sort the visible rows into the groups, in each group's default order. Pages
  * the person moved to another group (lib/menu-group-moves) go to the end of
  * that group instead; the dragged menu order then places them within it.
  */
-export function groupMenuItems(items: readonly NavItem[], moves: MenuGroupMoves = {}): MenuGroup[] {
+export function groupMenuItems(items: readonly NavItem[], moves: MenuGroupMoves = {}, defs = MENU_GROUPS): MenuGroup[] {
   const byLabel = new Map(items.map((item) => [item.label, item]));
   const movedTo = (item: NavItem) => moves[navItemId(item)];
   const placed = new Set<string>(MENU_UNGROUPED);
-  const groups = MENU_GROUPS.map((def) => {
+  const groups = defs.map((def) => {
     const groupItems: NavItem[] = [];
     const extras: NavItem[] = [];
     for (const label of def.labels) {

@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useLocation, useNavigate, useNavigationType } from 'react-router-dom';
+import { postingCommunity } from '@/lib/posting-community';
 import { useOpenCreatePage } from '@/features/post/page/useOpenCreatePage';
 import { flushSync } from 'react-dom';
 import { isPhoneWelcome } from '@/hooks/use-welcome-focus';
@@ -98,6 +99,7 @@ function usePostComposer() {
   const navigate = useNavigate();
   const [isPostModalOpen, setIsPostModalOpen] = useState(false);
   const [postLiveMode, setPostLiveMode] = useState<'video' | undefined>();
+  const [community, setCommunity] = useState<string | undefined>();
   // From the Live feed, the post button opens the composer on Livestream.
   const openPostModal = useCallback(() => {
     if (/^\/(?:app\/)?(?:work|bounty)(?:\/|$)/.test(location.pathname)) {
@@ -105,6 +107,7 @@ function usePostComposer() {
       return;
     }
     setPostLiveMode(isOnLiveFeed(location.pathname) ? 'video' : undefined);
+    setCommunity(postingCommunity());
     setIsPostModalOpen(true);
   }, [location.pathname, navigate]);
   // Mount on first open, keep mounted afterwards (close animation).
@@ -112,7 +115,7 @@ function usePostComposer() {
   useEffect(() => {
     if (isPostModalOpen) setPostModalMounted(true);
   }, [isPostModalOpen]);
-  return { openPostModal, isPostModalOpen, setIsPostModalOpen, postLiveMode, postModalMounted };
+  return { openPostModal, isPostModalOpen, setIsPostModalOpen, postLiveMode, community, postModalMounted };
 }
 
 function ImmersiveSidebar() {
@@ -280,7 +283,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
     closeSearch();
     closeMenu();
   }, [menuQuery, addToHistory, navigate, closeSearch, closeMenu]);
-  const { openPostModal, isPostModalOpen, setIsPostModalOpen, postLiveMode, postModalMounted } = usePostComposer();
+  const { openPostModal, isPostModalOpen, setIsPostModalOpen, postLiveMode, community, postModalMounted } = usePostComposer();
 
   // Follower and following numbers under your name in the phone menu, like
   // the app's menu header. Falls back to the @handle when the counts are not
@@ -309,7 +312,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
       {/* Log in Button - shown at top when not authenticated */}
       {!isAuthenticated && (
         <div className="mb-4 pb-4 px-1">
-          <LiquidGlassBubble shimmer noBorder className="w-full box-border cursor-pointer border border-white/30 rounded-2xl" onClick={() => { closeMenu(); setIsPostModalOpen(true); }}>
+          <LiquidGlassBubble shimmer noBorder className="w-full box-border cursor-pointer border border-white/30 rounded-2xl" onClick={() => { closeMenu(); openPostModal(); }}>
             <div className="flex items-center justify-center gap-2 font-semibold text-base text-white py-1.5">
               <LogIn className="w-5 h-5" />
               {t('sidebar.logIn')}
@@ -555,7 +558,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
       {/* Post Modal */}
       {postModalMounted && (
         <Suspense fallback={null}>
-          <PostModal isOpen={isPostModalOpen} onClose={() => setIsPostModalOpen(false)} initialLiveMode={postLiveMode} />
+          <PostModal isOpen={isPostModalOpen} onClose={() => setIsPostModalOpen(false)} initialLiveMode={postLiveMode} initialCategory={community} />
         </Suspense>
       )}
     </>

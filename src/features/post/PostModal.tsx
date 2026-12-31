@@ -325,11 +325,21 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   }, [isOpen, initialLiveMode, setArticleMode]);
 
   // Set initial category when modal opens
+  const openedInRef = useRef<string | null>(null);
   useEffect(() => {
     if (isOpen && initialCategory) {
       // Topics left from an unfinished post must not cost the community its post.
       actions.setSelectedCategory(chosen => [initialCategory, ...chosen.split('|||').filter(name => name && name !== initialCategory)].slice(0, 5).join('|||'));
+      openedInRef.current = initialCategory;
+    } else if (!isOpen && openedInRef.current) {
+      // Closed with nothing written: the next post from elsewhere starts without the community.
+      const openedIn = openedInRef.current;
+      openedInRef.current = null;
+      if (!state.text.trim() && !state.titleText.trim() && !state.media.length) {
+        actions.setSelectedCategory(chosen => chosen.split('|||').filter(name => name && name !== openedIn).join('|||'));
+      }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, initialCategory]);
 
   // Opened to make a fraction: the post is minted.

@@ -1,6 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { createContext, useContext, useState, useCallback, useEffect, useRef, ReactNode } from 'react';
 import { useSteadyObject } from '@/hooks/use-steady-object';
+import { postingCommunity } from '@/lib/posting-community';
 import type { AttachedSound } from '@/features/post/hooks/usePostSound';
 
 interface GlobalDropZoneContextType {
@@ -43,13 +44,13 @@ export function GlobalDropZoneProvider({ children }: { children: ReactNode }) {
 
   const clearInitialSound = useCallback(() => setInitialSound(null), []);
 
-  const openPostModal = useCallback((text?: string, category?: string) => {
+  const openPostModal = useCallback((text?: string, category = postingCommunity()) => {
     if (text) setInitialText(text);
     if (category) setInitialCategory(category);
     setIsPostModalOpen(true);
   }, []);
 
-  const openPostModalWithFiles = useCallback((files: FileList, text?: string, category?: string) => {
+  const openPostModalWithFiles = useCallback((files: FileList, text?: string, category = postingCommunity()) => {
     setPendingFiles(files);
     if (text) setInitialText(text);
     if (category) setInitialCategory(category);
