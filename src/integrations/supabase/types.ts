@@ -11571,6 +11571,15 @@ export type Database = {
         Args: { p_space_id: string; p_wallet: string }
         Returns: boolean
       }
+      assistant_reply_picture: {
+        Args: { p_comment: string }
+        Returns: {
+          created_at: string
+          media_type: string
+          media_url: string
+          wallet_address: string
+        }[]
+      }
       attach_feature_request_device_info: {
         Args: { p_id: string; p_info: Json }
         Returns: boolean
