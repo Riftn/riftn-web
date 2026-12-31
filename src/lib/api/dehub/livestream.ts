@@ -47,6 +47,8 @@ export interface StreamActivity {
   /** Somebody walking in now, so a whale can be greeted. */
   badgeBalance?: number;
   badgeLock?: BadgeLock;
+  /** The gateway says this whale opened the live just now, whatever it recorded before. */
+  arrival?: boolean;
   message?: string;
   reactionEmoji?: string;
   taps?: number;

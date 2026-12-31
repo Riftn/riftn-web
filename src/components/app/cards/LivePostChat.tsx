@@ -64,6 +64,8 @@ import { stripDehubLinkMatches } from '@/lib/dehub-links';
 import { InlineEmoji } from '@/components/app/emoji/EmojiText';
 import { useTranslation as useTextTranslation } from '@/components/app/TranslatableText';
 import { useLiveChatMessages } from '@/hooks/use-livechat';
+import { usePublicTyping } from '@/hooks/use-public-typing';
+import { typingLine } from '@/lib/community-typing';
 import { useStreamAudience } from '@/hooks/use-stream-audience';
 import { useLiveAudience } from '@/hooks/use-live-audience';
 import { LiveAudienceSheet } from '@/components/app/live/LiveAudienceSheet';
@@ -686,6 +688,11 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const messageRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const { isAuthenticated, walletAddress, openLoginModal } = useAuth();
+  const { typingNames, onTypingActivity } = usePublicTyping(offlineProp ? null : streamId, walletAddress);
+  const typingText = typingLine(typingNames, t);
+  // The words stay while the line closes, so it never blinks empty.
+  const lastTypingText = useRef('');
+  if (typingText) lastTypingText.current = typingText;
 
   // Pinned message state — prefer server-side is_pinned, fallback to local
   const [pinnedMessageId, setPinnedMessageId] = useState<string | null>(null);
@@ -1214,6 +1221,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
       };
     }
     setNewMessage('');
+    onTypingActivity(false);
     setReplyTo(null);
     try {
       await send(sent.trim(), 'text', undefined, answering?.id);
@@ -1672,6 +1680,11 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
             with nothing left to send. A reply sits inside the box, on top of
             what you type. Nothing is ever on this row that the viewer is not
             about to use. */}
+        {!isOffline && (
+          <div className={cn('grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none', typingText ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
+            <p role="status" aria-live="polite" data-live-typing data-keep-dark={overlay ? '' : undefined} className={cn('min-h-0 truncate overflow-hidden px-3 text-xs leading-5', overlay ? 'text-white/85 [text-shadow:0_1px_2px_rgb(0_0_0/0.7)]' : 'text-zinc-400')}>{typingText ?? lastTypingText.current}</p>
+          </div>
+        )}
         {gifUrl && !isOffline && <PastedGif url={gifUrl} onRemove={() => setGifUrl(null)} />}
         <div ref={composeRowRef} className="flex items-end gap-2">
         <div className="relative flex-1 min-w-0" data-live-composer={overlay ? '' : undefined}>
@@ -1723,6 +1736,7 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
               const cursorPos = e.target.selectionStart;
               const val = e.target.value;
               setNewMessage(val);
+              onTypingActivity(!!val.trim());
               mention.handleInput(val, cursorPos ?? undefined);
             }}
             onKeyDown={handleKeyDown}

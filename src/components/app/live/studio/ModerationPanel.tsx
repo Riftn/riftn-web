@@ -4,7 +4,7 @@
  * happened. Only ever the creator's own stream chats — never the platform's.
  */
 import { shortDayTime } from '@/lib/short-date';
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { useEditMention } from '@/components/app/modals/useEditMention';
 import { PageSection } from '@/components/app/page-kit/PageKit';
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
 import { SETTINGS_FIELD_CLASS, SETTINGS_LABEL_CLASS } from '@/components/app/settings/SettingsRow';
@@ -121,8 +122,9 @@ export function ModerationPanel() {
   });
 
   const addMod = useMutation({
-    mutationFn: async () => {
-      const user = await getAccountByUsername(newModerator.trim());
+    mutationFn: async (picked?: string) => {
+      if (picked?.startsWith('0x')) return addStreamModerator(picked);
+      const user = await getAccountByUsername((picked ?? newModerator).trim().replace(/^@/, ''));
       const address = user?.address || user?.wallet_address;
       if (!address) throw new Error('not found');
       return addStreamModerator(address);
@@ -134,6 +136,10 @@ export function ModerationPanel() {
     },
     onError: () => toast.error(t('liveStudio.moderation.moderatorNotFound')),
   });
+
+  // The people list opens on the first letter, with or without the @.
+  const moderatorRef = useRef<HTMLInputElement>(null);
+  const moderatorNames = useEditMention(moderatorRef, setNewModerator, true, (user) => addMod.mutate(/^0x[0-9a-f]{40}$/i.test(user.id) ? user.id : user.username));
 
   const removeMod = useMutation({
     mutationFn: (address: string) => removeStreamModerator(address),
@@ -236,12 +242,19 @@ export function ModerationPanel() {
               className="mb-2 flex gap-2"
               onSubmit={(e) => {
                 e.preventDefault();
-                if (newModerator.trim()) addMod.mutate();
+                if (newModerator.trim()) addMod.mutate(undefined);
               }}
             >
               <Input
+                ref={moderatorRef}
                 value={newModerator}
-                onChange={(e) => setNewModerator(e.target.value)}
+                onChange={(e) => {
+                  const typed = e.currentTarget.value;
+                  if (typed && !typed.includes('@')) e.currentTarget.value = `@${typed}`;
+                  moderatorNames.onChange(e);
+                }}
+                onKeyDown={moderatorNames.onKeyDown}
+                autoComplete="off"
                 placeholder={t('liveStudio.moderation.usernamePlaceholder')}
                 aria-label={t('liveStudio.moderation.addModerator')}
                 className={SETTINGS_FIELD_CLASS}
@@ -250,6 +263,7 @@ export function ModerationPanel() {
                 {t('liveStudio.moderation.addModerator')}
               </Button>
             </form>
+            {moderatorNames.picker}
             <PeopleList people={data.moderators} empty={t('liveStudio.moderation.noModerators')} actionLabel={t('liveStudio.moderation.removeModerator')} onAction={(a) => removeMod.mutate(a)} />
           </div>
 

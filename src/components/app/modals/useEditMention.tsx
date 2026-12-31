@@ -6,10 +6,11 @@ export function useEditMention(
   inputRef: React.RefObject<HTMLInputElement | HTMLTextAreaElement | null>,
   setText: (text: string) => void,
   open: boolean,
+  onPick?: (user: MentionUser) => void,
 ) {
   const mention = useMention({
     inputRef,
-    onMentionInsert: (_, text) => setText(text),
+    onMentionInsert: (user, text) => { setText(text); onPick?.(user); },
   });
   const { handleClose } = mention;
   useEffect(() => {
