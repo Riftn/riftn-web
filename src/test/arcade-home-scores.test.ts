@@ -55,14 +55,14 @@ describe('The Home scoreboard', () => {
     eye.setViewOffset(width,height,0,height*(tall ? .065 : .01),width,height);
     eye.updateMatrixWorld();
     for (const x of [-10.35,10.35]) {
-      const top = new THREE.Vector3(x,15.44,.6).project(eye);
+      const top = new THREE.Vector3(x,16.58,.6).project(eye);
       expect(Math.abs(top.x)).toBeLessThan(1);
       expect(top.y).toBeLessThan(.84);
       expect(new THREE.Vector3(x,0,0).project(eye).y).toBeGreaterThan(-1);
     }
   });
 
-  it('leaves the centre open and picks the sign independently of the masonry', () => {
+  it('leaves the centre open and picks the sign independently of the arch', () => {
     const kept: { dispose: () => void }[] = [];
     const keep = <T extends { dispose: () => void }>(item: T) => { kept.push(item); return item; };
     const pen = {
@@ -82,7 +82,9 @@ describe('The Home scoreboard', () => {
         .intersectObject(root,true)[0]?.object.userData.part;
       expect(hit(0,5)).toBeUndefined();
       expect(hit(0,10.3)).toBeUndefined();
-      expect(hit(6,5)).toBe('surround');
+      expect(hit(5.1,5)).toBe('surround');
+      expect(hit(-7.05,5)).toBe('surround');
+      expect(hit(6.3,5)).toBeUndefined();
       expect(hit(0,13)).toBe('scores');
       gate.close();
     } finally { context.mockRestore(); kept.forEach(item => item.dispose()); }
