@@ -1,4 +1,5 @@
 import { inSentence } from '@/lib/in-sentence';
+import { profileGem } from '@/lib/post-gift';
 import { useImmersiveShellDesktop } from '@/hooks/use-is-desktop';
 import { profileSearchTitle, profileSummary } from '../../../server/search-copy.js';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -1244,6 +1245,7 @@ return () => rail.removeEventListener('wheel', onWheel);
         creatorAddress={data.profile?.walletAddress}
         creatorName={data.profile?.name}
         tokenId="0"
+        gemSpot={data.profile?.walletAddress ? profileGem(data.profile.walletAddress) : undefined}
       />
     </div>
   );

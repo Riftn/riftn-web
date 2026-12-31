@@ -51,7 +51,10 @@ export default function StreamPetCorner({ streamId, own = false, signedIn = fals
   const qc = useQueryClient();
   const { walletAddress } = useAuth();
   const key = ['stream-pet', streamId, signedIn];
-  const { data } = useQuery({ queryKey: key, queryFn: () => getStreamPet(streamId, signedIn), staleTime: 60_000, refetchInterval: 5 * 60_000, retry: false });
+  const { data } = useQuery({ queryKey: key, queryFn: () => getStreamPet(streamId, signedIn), staleTime: 60_000, refetchInterval: 5 * 60_000, retry: false,
+    // Entering a live signs the viewer in a moment later: the pet stays up through
+    // that second answer instead of vanishing and starting its walk over.
+    placeholderData: (previous, last) => (last?.queryKey[1] === streamId ? previous : undefined) });
   const pet = data?.pet ?? null;
   const free = !!data?.freeSnack;
   const [open, setOpen] = useState(initiallyOpen);

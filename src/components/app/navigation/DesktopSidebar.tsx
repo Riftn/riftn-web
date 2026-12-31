@@ -105,6 +105,7 @@ function RiftnWordmark({ light = false }: { light?: boolean }) {
   return (
     <span className="inline-block relative w-[135px] h-[40.6px] -top-[3px]">
       <img
+        data-riftn-logo="word"
         src={light ? riftnWordmarkInk : riftnWordmarkWhite}
         alt="Riftn"
         width={135}
@@ -758,7 +759,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
                   <Suspense fallback={<img src={scrollerMark} alt="Riftn" width={22} height={28} />}>
                     <ChristmasLogo wordmark width={96} height={30} />
                   </Suspense>
-                ) : <img src={scrollerMark} alt="Riftn" width={22} height={28} />}
+                ) : <img data-riftn-logo="mark-tight" src={scrollerMark} alt="Riftn" width={22} height={28} />}
               </button>
               <button type="button" onClick={() => searchInputRef.current?.focus()} aria-label={t('sidebar.searchMenu')} className="flex size-11 items-center justify-end justify-self-end">
                 <Search className="size-6" />
@@ -797,11 +798,12 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
                   )}
                 </Suspense>
               ) : theme === 'scroller' ? (
-                <img src={scrollerMark} alt="Riftn" width={24} height={31} />
+                <img data-riftn-logo="mark-tight" src={scrollerMark} alt="Riftn" width={24} height={31} />
               ) : !isCollapsed ? <RiftnWordmark light={isLightTheme} /> : isWarTheme ? (
                 <WarLogo src={dehubLogoCompact} alt="Riftn" className="h-[20px] w-[24px] object-contain" />
               ) : (
                 <img
+                  data-riftn-logo="mark"
                   src={isLightTheme ? dehubMarkBlack : dehubLogoCompact}
                   data-logo-ink={isLightTheme || undefined}
                   alt="Riftn"
