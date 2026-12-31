@@ -135,9 +135,9 @@ export function evening(snowy: (x: number, z: number) => number) {
     /** Somebody is speaking to you, so the evening steps back. */
     voice(yes: boolean) { if (yes !== voice) { voice = yes; level(); } },
     /** A shell that opens there, so many seconds from now. The thud takes its time to reach you. */
-    shell(x: number, y: number, z: number, crackles: boolean, after: number) {
+    shell(x: number, y: number, z: number, crackles: boolean, after: number, loud = 1) {
       if (!live() || !ear) return;
-      const dx = x - ear.eye.x, dz = z - ear.eye.z, away = Math.hypot(dx, y, dz), at = air.currentTime + after + away / 343, side = air.createStereoPanner(), near = Math.min(1, 45 / away); side.pan.value = Math.max(-0.8, Math.min(0.8, (dx * ear.right[0] + dz * ear.right[1]) / away)); side.connect(all); side.connect(room);
+      const dx = x - ear.eye.x, dz = z - ear.eye.z, away = Math.hypot(dx, y, dz), at = air.currentTime + after + away / 343, side = air.createStereoPanner(), near = Math.min(1, 45 / away) * loud; side.pan.value = Math.max(-0.8, Math.min(0.8, (dx * ear.right[0] + dz * ear.right[1]) / away)); side.connect(all); side.connect(room);
       const thud = filter('lowpass', 420); thud.frequency.setValueAtTime(420, at); thud.frequency.exponentialRampToValueAtTime(70, at + 0.7); knock(at, 1.6, 4.2 * near, [thud], [side]);
       if (crackles) for (let i = 0; i < 26; i++) knock(at + 0.75 + Math.random() * 1.3, 0.03, 0.16 * near * Math.random() ** 2, [filter('highpass', 2600)], [side]);
     },

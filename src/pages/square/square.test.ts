@@ -9,6 +9,8 @@ import { landing as drop, LEVEL, REACH as SPAN, WATER } from './fountain';
 import { EARSHOT, loud } from './rushing';
 import { dancing, FIRST as DANCERS, ROUND, SET } from './dancers';
 import { DANCES, lessons } from './dances';
+import { dawn } from './dawn';
+import { fireworks } from './fireworks';
 import { ACTS, BUSKER, FLOOR, FOUNTAIN, ground, heading, lampsRound, lawn, loudness, nearest, REACH, restful, resting, seated, seats, settle, SOLID, STAND } from './ground';
 import { FRAME, PIECE, piece, SECONDS, SPARE } from './gig';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
@@ -215,6 +217,14 @@ describe('New Year in the square', () => {
     for (const gone of [0, 5, 18, 33, 45, 60 * 60, 180 * 7 + 100]) expect(scene(gone).fly).toBe(0);
     for (const gone of [11, 27, 40]) { expect(scene(gone).fly).toBe(1); expect(scene(gone - 0.01).way).toBe(scene(gone + 0.01).way); }
     expect(new Set([11, 27, 40].map(gone => scene(gone).way)).size).toBe(3); expect(scene(180 * 20 + 18).name).toBe('wish');
+  });
+  it('keeps fireworks in the air until the sun comes up, louder at the quarter, and then only at the quarter', () => {
+    expect(['Europe/London', 'America/New_York', 'Asia/Tokyo', 'Australia/Sydney', 'America/Sao_Paulo', ''].map(zone => dawn(zone) / 3600)).toEqual([8, 7.5, 7, 5.5, 5.2, 7]);
+    const time = { value: 0 }, light = { flash: { value: new Color() } } as unknown as Lights, bangs: number[] = [];
+    const show = fireworks(time, { value: 800 }, light, { fine: true, hall: -46, now: at(2027, 0, 1) }); show.hear((_, __, ___, loud) => bangs.push(loud));
+    const count = (from: number, seconds: number) => { bangs.length = 0; let dark = 0; for (let i = 0; i < seconds * 10; i++) { time.value += 0.1; show.step(from + i * 100); if (i > 100 && !show.points.visible) dark++; } return { shells: bangs.length, loud: Math.max(0, ...bangs), dark }; };
+    for (const hour of [0, 3, 4]) { const { shells, loud, dark } = count(at(2027, 0, 1, hour, 5), 60); expect(shells).toBeGreaterThan(40); expect(shells).toBeLessThan(80); expect(loud).toBeLessThan(0.5); expect(dark).toBe(0); }
+    expect(count(at(2027, 0, 1, 3, 15), 15).loud).toBe(1); time.value += 60; expect(count(at(2027, 0, 1, 12, 5), 60).shells).toBe(0); expect(count(at(2027, 0, 1, 12, 15), 15).shells).toBeGreaterThan(15); show.dispose();
   });
   it('breaks the wish where it stands tallest', () => {
     const wide = (text: string) => text.length * 0.7; expect(lines(['HAPPY', 'NEW', 'YEAR'], wide, [58, 16]).rows).toEqual(['HAPPY', 'NEW YEAR']); expect(lines(['HAPPY', 'NEW', 'YEAR'], wide, [27, 20]).rows).toEqual(['HAPPY', 'NEW', 'YEAR']);

@@ -103,7 +103,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const spot = { x: 0, z: 9, face: Math.PI, move: 0 }, look = { yaw: 0, pitch: 0.12 }, eye = new T.Vector3(), aim = new T.Vector3(), wish = new T.Vector2(), keys = new Set<string>();
   const stop = new AbortController(), on = { signal: stop.signal };
   await breath(); const sound = evening((x, z) => winter ? snowy(x, z, out(x, z), corners) : 0); let company = 0, counted = 0;
-  place.hear((at, crackles, after) => sound?.shell(at.x, at.y, at.z, crackles, after));
+  place.hear((at, crackles, after, loud) => sound?.shell(at.x, at.y, at.z, crackles, after, loud));
 
   addEventListener('keydown', event => {
     if (paused || event.metaKey || event.ctrlKey || event.altKey || (event.target as HTMLElement)?.closest?.('input,textarea,[role=dialog]')) return;
