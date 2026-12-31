@@ -182,6 +182,14 @@ const sorted = [...posts].sort(
   (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
 );
 
+// Guides that stay on the site and in every other search engine but are kept
+// out of Google: under 700 words and never clicked there in the three months to
+// 2026-12-31. Take a slug off the list to offer that guide to Google again.
+const outOfGoogle = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/guides-out-of-google.json'), 'utf8')));
+for (const slug of outOfGoogle) {
+  if (!sorted.some((p) => p.slug === slug)) throw new Error(`[blog-manifest] guides-out-of-google.json names no post: ${slug}`);
+}
+
 // Pixel size of a banner under public/, read from the file header (PNG IHDR or
 // the first JPEG SOF marker). The edge worker uses it to fit the post's own
 // image into a 1200x630 share card: a banner already near that shape is
@@ -234,6 +242,7 @@ const manifest = sorted.map((p) => ({
   })(),
   readingTime: p.readingTime || undefined,
   tags: p.tags && p.tags.length ? p.tags : undefined,
+  outOfGoogle: outOfGoogle.has(p.slug) || undefined,
 }));
 fs.writeFileSync(path.join(PUBLIC, 'blog-manifest.json'), JSON.stringify(manifest));
 
@@ -380,7 +389,7 @@ sm = sm.replace(
   /\s*<url>\s*<loc>https:\/\/riftn\.com\/guides\/([^<]+)<\/loc>[\s\S]*?<\/url>/g,
   (block, slug) => (STANDALONE_GUIDES.has(decodeURIComponent(slug.trim())) ? block : '')
 );
-const blogUrls = sorted.map((p) => {
+const blogUrls = sorted.filter((p) => !outOfGoogle.has(p.slug)).map((p) => {
   const lastmod = p.updatedAt || p.publishedAt;
   return `  <url>\n    <loc>${APP_URL}/guides/${xmlEsc(encodeURIComponent(p.slug))}</loc>\n    <lastmod>${xmlEsc(lastmod)}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.7</priority>\n  </url>`;
 }).join('\n');

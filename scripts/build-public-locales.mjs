@@ -95,7 +95,11 @@ export function collectPublicSources(root) {
   const manifest = readJson(path.join(root, 'public/blog-manifest.json'));
   const readingNotes = readJson(path.join(root, 'scripts/guide-reading-notes.json'));
   const sitemap = fs.readFileSync(path.join(root, 'public/sitemap-static.xml'), 'utf8');
-  const routes = [...sitemap.matchAll(/<loc>https:\/\/riftn\.com([^<]*)<\/loc>/g)].map(match => match[1] || '/').filter(route => !route.includes('?'));
+  // A guide kept out of Google leaves the sitemap but keeps its translations.
+  const routes = [...new Set([
+    ...[...sitemap.matchAll(/<loc>https:\/\/riftn\.com([^<]*)<\/loc>/g)].map(match => match[1] || '/').filter(route => !route.includes('?')),
+    ...manifest.filter(post => post.outOfGoogle).map(post => '/guides/' + post.slug),
+  ])];
   const out = {};
   for (const route of routes) {
     let meta, body = '', md;
