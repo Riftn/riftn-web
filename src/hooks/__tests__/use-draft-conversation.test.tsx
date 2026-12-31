@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('@/contexts/AuthContext', async () => {
   const { createContext } = await import('react');
   return { AuthContext: createContext({ walletAddress: 'alice' }) };
@@ -39,4 +39,48 @@ it('keeps a late first-request response attached to its original draft', () => {
   expect(field.result.current.text).toBe('second question');
   act(() => field.result.current.select('server-one'));
   expect(field.result.current.text).toBe('first question');
+});
+
+describe('a new visit', () => {
+  const day = 24 * 60 * 60 * 1000;
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('keeps the conversation while somebody is around', () => {
+    const first = renderHook(useDraftConversation);
+    act(() => first.result.current.select('one'));
+    first.unmount();
+    const back = renderHook(useDraftConversation);
+    expect(back.result.current.id).toBe('one');
+    expect(back.result.current.isStale()).toBe(false);
+  });
+
+  it('opens on the start page after a day, and the conversation can be opened again', () => {
+    const first = renderHook(useDraftConversation);
+    act(() => first.result.current.select('one'));
+    const later = Date.now() + day + 1000;
+    vi.spyOn(Date, 'now').mockReturnValue(later);
+    expect(first.result.current.isStale()).toBe(true);
+    first.unmount();
+    vi.spyOn(Date, 'now').mockReturnValue(later + day + 1000);
+    const back = renderHook(useDraftConversation);
+    expect(back.result.current.id).toBeNull();
+    act(() => back.result.current.select('one'));
+    expect(back.result.current.id).toBe('one');
+  });
+
+  it('opens on the start page after the tab was closed', () => {
+    const first = renderHook(useDraftConversation);
+    act(() => first.result.current.select('one'));
+    first.unmount();
+    sessionStorage.clear();
+    expect(renderHook(useDraftConversation).result.current.id).toBeNull();
+  });
+
+  it('leaves the other tools alone', () => {
+    const first = renderHook(() => useDraftConversation('creator'));
+    act(() => first.result.current.select('one'));
+    first.unmount();
+    sessionStorage.clear();
+    expect(renderHook(() => useDraftConversation('creator')).result.current.id).toBe('one');
+  });
 });

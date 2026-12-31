@@ -193,5 +193,6 @@ export function useAIConversation() {
     queueMessage,
     startNewConversation,
     loadConversation,
+    isStale: draftSession.isStale,
   };
 }
