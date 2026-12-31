@@ -37,8 +37,8 @@ import { reactions, type Corner } from './wire';
 import './square.css';
 
 type Bridge = { postMessage: (message: string) => void };
-/** Two lines of someone's words stay over their head this long. */
-const BUBBLE_MS = 7000;
+/** How long someone's words stay over their head: long enough to read them all. */
+const reading = (text: string) => Math.max(7000, 3000 + text.length * 70);
 /** What the button does next, standing, sitting and lying, and its icon. */
 const RESTS: Rest[] = [1, 2, 0], RESTING = [Sit, Lie, Stand];
 
@@ -66,7 +66,7 @@ export default function SquarePage() {
   const words = { happy: t('square.happyNewYear', 'Happy New Year'), free: t('square.free', 'Free corner'), host: t('square.stepUp', 'Tap the mic to host'), here: (count: number) => t('square.here', { defaultValue: '{{people}} here', people: formatCount(count) }) };
   const build = useCallback(async (corners: Corner[]): Promise<Walk> => {
     const { walkIn, loadSquare } = await import('./walk');
-    const label = overheads(n => names.current.get(n) ?? '', n => { const line = said.current.get(n); return line && line.until > performance.now() ? line.text : ''; });
+    const label = overheads(n => names.current.get(n) ?? '');
     const made = await walkIn(place.current!, {
       corners, words, load: loadSquare(setArrived),
       report: {
@@ -76,6 +76,7 @@ export default function SquarePage() {
           setNear(old => old.corner === next.corner && old.close === next.close && old.reach === next.reach && old.stand === next.stand && old.act === next.act && old.rest === next.rest ? old : next);
         },
         mic: corner => mic.current(corner), tags: tags => label(over.current, tags), failed: () => setLost(true), speed: speed => trackEvent('square_speed', speed), named: n => !/^Guest [0-9A-F]{4}$/.test(names.current.get(n) ?? ''),
+        says: n => { const line = said.current.get(n); return line && line.until > performance.now() ? line.text : ''; },
       },
     });
     setArrived(2);
@@ -126,12 +127,16 @@ export default function SquarePage() {
   // A host stands with their giant; anyone else walks.
   const seat = pass?.corner ?? -1;
   useEffect(() => { walk.current?.host(seat); if (seat >= 0) setHosting(seat); }, [seat, walk, me.n]);
-  const last = lines[lines.length - 1];
+  // Several people can write between two drawings of the page.
+  const heard = useRef<(typeof lines)[number]>(undefined);
   useEffect(() => {
-    if (!last) return;
-    walk.current?.talk(last.n, last.text.length);
-    said.current.set(last.n, { text: last.text, until: performance.now() + BUBBLE_MS });
-  }, [last, walk]);
+    for (const line of lines.slice(heard.current ? lines.indexOf(heard.current) + 1 : 0)) {
+      walk.current?.talk(line.n, line.text.length);
+      said.current.set(line.n, { text: line.text, until: performance.now() + reading(line.text) });
+    }
+    heard.current = lines[lines.length - 1];
+    if (!lines.length) said.current.clear();
+  }, [lines, walk]);
 
   const refused = (why: Refusal) => ({
     slow: t('square.slow', 'Give it a second, then try again'), refused: t('square.refused', 'That can’t be used here'), banned: t('square.banned', 'You can’t do that right now'),

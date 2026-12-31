@@ -25,8 +25,8 @@ import type { Card, Corner, Hall, Look, Pose, Step } from './wire';
 
 /** How well the square ran for a visit: pictures a second, how sharp, with everything on or not. */
 export type Speed = { fps: number; sharp: number; full: boolean; touch: boolean; people: number };
-type Report = { speed?: (speed: Speed) => void; near: (corner: number, away: number, stand: boolean, act: string, rest: Rest) => void; tags: (tags: Tag[]) => void; /** Somebody tapped the microphone of a free corner. */ mic?: (corner: number) => void; failed: () => void; named: (n: number) => boolean };
-export type Tag = { n: number; x: number; y: number; size: number; /** What a street performer is saying. */ line?: string };
+type Report = { speed?: (speed: Speed) => void; near: (corner: number, away: number, stand: boolean, act: string, rest: Rest) => void; tags: (tags: Tag[]) => void; /** Somebody tapped the microphone of a free corner. */ mic?: (corner: number) => void; failed: () => void; named: (n: number) => boolean; /** What somebody has just written in the chat. */ says: (n: number) => string };
+export type Tag = { n: number; x: number; y: number; size: number; /** What they are saying. */ line?: string };
 type Words = Parameters<typeof world>[4];
 const touch = () => matchMedia('(pointer: coarse)').matches;
 type Files = [Awaited<ReturnType<typeof loadWorld>>, Awaited<ReturnType<typeof loadCrowd>>];
@@ -265,21 +265,24 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     camera.position.lerp(eye, 1 - Math.exp(-10 * dt)); gaze.lerp(aim, 1 - Math.exp(-12 * dt)); camera.lookAt(gaze);
   };
   const gaze = new T.Vector3(0, 2.5, 0), head = new T.Vector3();
-  /** Names float over the people closest to you, except guests, who have none worth reading. */
+  /** Which corner a host stands at. Their giant does the talking for them. */
+  let hosts = new Map<number, number>();
+  /** Names float over the people closest to you, except guests, who have none worth reading. What somebody says is up over anyone, you as well, as far off as the chat carries. */
   const names = () => {
     const tags: (Tag & { away: number })[] = [];
     for (const [n, { x: x_, z: z_, asideX, asideZ, hidden, now, part }] of people.people) {
-      const x = x_ + asideX, z = z_ + asideZ;
+      const written = report.says(n), giant = written ? corners[hosts.get(n) ?? -1] : undefined;
+      const x = giant?.x ?? x_ + asideX, z = giant?.z ?? z_ + asideZ;
       const away = Math.hypot(x - camera.position.x, z - camera.position.z);
-      if (hidden || away > 16 || away < 1.6 || n === me || n >= FIRST && n < CAST) continue;
-      const line = regulars.is(n) ? regulars.says(n) : n >= CAST ? acting.says(n) : n === WHO && clock - paid.at > 0.9 && clock - paid.at < 4 ? 'Thank you!' : undefined; if (line === '' || !line && !report.named(n)) continue;
-      head.set(x, part ? 2.2 + part.high : LOW[now] ?? 2.16, z).project(camera);
-      if (head.z < 1 && Math.abs(head.x) < 1 && Math.abs(head.y) < 1) tags.push({ n, x: (head.x + 1) / 2 * across, y: (1 - head.y) / 2 * down, size: T.MathUtils.clamp(8 / away, 0.62, 1), line, away });
+      if (written ? hidden && !giant || away > 45 : hidden || away > 16 || away < 1.6 || n === me || n >= FIRST && n < CAST) continue;
+      const line = written ? written : regulars.is(n) ? regulars.says(n) : n >= CAST ? acting.says(n) : n === WHO && clock - paid.at > 0.9 && clock - paid.at < 4 ? 'Thank you!' : undefined; if (line === '' || !line && !report.named(n)) continue;
+      head.set(x, giant ? 6.7 * giant.s : part ? 2.2 + part.high : LOW[now] ?? 2.16, z).project(camera);
+      const edge = line ? 1.25 : 1; if (head.z < 1 && Math.abs(head.x) < edge && Math.abs(head.y) < edge) tags.push({ n, x: (head.x + 1) / 2 * across, y: (1 - head.y) / 2 * down, size: T.MathUtils.clamp(8 / away, line ? 0.92 : 0.62, 1), line, away });
     }
-    // The nearest name wins where two would sit on top of each other.
+    // Whoever speaks comes first, then the nearest name wins where two would sit on top of each other.
     const shown: Tag[] = [];
-    for (const tag of tags.sort((a, b) => a.away - b.away)) {
-      if (shown.length < (finger ? 8 : 14) && shown.every(({ x, y, size }) => Math.abs(x - tag.x) > 76 * size || Math.abs(y - tag.y) > 18)) shown.push(tag);
+    for (const tag of tags.sort((a, b) => +!!b.line - +!!a.line || a.away - b.away)) {
+      if (shown.length < (finger ? 8 : 14) && (tag.line || shown.every(({ x, y, size }) => Math.abs(x - tag.x) > 76 * size || Math.abs(y - tag.y) > 18))) shown.push(tag);
     }
     report.tags(shown);
   };
@@ -388,7 +391,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       paid.at = clock; paid.count++; paid.aloud = !gig(now).turn && !gig(now + 4000).turn; if (paid.aloud) sound?.act(`b${paid.count % 3 + 1}`, BUSKER.x, 1.6, BUSKER.z, -0.9);
     },
     halls(halls: (Hall | null)[]) {
-      const hosts = new Set(halls.flatMap(hall => hall ? [hall.host] : [])); live = halls.flatMap((hall, i) => hall ? [i] : []);
+      hosts = new Map(halls.flatMap((hall, i) => hall ? [[hall.host, i] as const] : [])); live = halls.flatMap((hall, i) => hall ? [i] : []);
       for (const n of people.people.keys()) people.hide(n, hosts.has(n));
       place.halls(halls);
     },
