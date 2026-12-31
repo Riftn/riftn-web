@@ -108,7 +108,7 @@ const FILM = /* glsl */`
 `;
 
 const HALO = /* glsl */`
-  uniform sampler2D noise; uniform vec3 tint; uniform float time, wake, dive;
+  uniform sampler2D noise; uniform vec3 tint; uniform float time, wake, dive, glow;
   varying vec3 at; varying vec3 from; varying float far;
   ${EDGE}${HAZE}
   void main() {
@@ -116,7 +116,7 @@ const HALO = /* glsl */`
     vec2 q = at.xy - vec2(0., 1.3);
     float turn = atan(q.y, q.x) / 6.2832, flow = texture2D(noise, vec2(turn * 3., d * .22 - time * .07)).r;
     float light = exp(-d * 3.1) * (.3 + flow * .55) + exp(-d * 1.25) * .1;
-    light *= smoothstep(-.03, .06, e) * smoothstep(1.7, .7, d) * (.72 + wake * .35 + dive * .8) * haze(far);
+    light *= smoothstep(-.03, .06, e) * smoothstep(1.7, .7, d) * (.72 + wake * .35 + dive * .8) * haze(far) * glow;
     gl_FragColor = vec4(tint * light, 1.);
     #include <colorspace_fragment>
   }
@@ -336,7 +336,7 @@ export function portals(keep: <T extends { dispose: () => void }>(thing: T) => T
   /** `carry` is how many times further than a machine's it can be seen. Home has no surrounding wall. */
   const raise = (art: THREE.Texture, carry = 1, home = false): Portal => {
     const tint = { value: new THREE.Color() }, wake = { value: 0 }, dive = { value: 0 }, shown = { value: 1 };
-    const uniforms = { art: { value: art }, noise, mark, shown, tint, time, wake, dive, tall, carry: { value: carry } };
+    const uniforms = { art: { value: art }, noise, mark, shown, tint, time, wake, dive, tall, carry: { value: carry }, /** Light thrown around the doorway: little at home, where its metal should show. */ glow: { value: home ? .3 : 1 } };
     const made = (vertexShader: string, fragmentShader: string, more: THREE.ShaderMaterialParameters = {}) => keep(new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, ...more }));
     // How far the light lies back in the wall. The town hall has a door of its own around it.
     const deep = carry > 1 ? 0.1 : REVEAL, group = new THREE.Group();
