@@ -1,10 +1,11 @@
 import * as T from 'three';
+import { newYear } from './new-year';
 import { festive } from './season';
 
 /** The song: how long one beat lasts, where the first one falls, and when the last chord lands. */
-const xmas = festive();
+const xmas = festive() && !newYear();
 export const BEAT = 60 / (xmas ? 108 : 123.75), FIRST = xmas ? 0 : -0.035, LENGTH = xmas ? 32 * BEAT : 13.4;
-/** What plays at a party. At Christmas two songs take turns by the clock, so every screen has the same one. Both are cut to the beat above. */
+/** What plays at a party. At Christmas two songs take turns by the clock, so every screen has the same one, and at New Year the usual one is back. Both are cut to the beat above. */
 export const partySong = (now = Date.now()) => '/sounds/hq/' + (xmas ? 'christmas/party-' + ['jingle-bells', 'up-on-the-housetop'][Math.floor(now / 60000) % 2] : 'high-voltage') + '.mp3';
 /** Every party has its own colours. Six each, for the lights, the paper and the sky. */
 export const palettes = [
@@ -16,6 +17,9 @@ export const palettes = [
   ['#ff2f4f', '#2f7bff', '#ffffff', '#ff5a7a', '#4db4ff', '#ffd1da'],
   ['#a391fc', '#f39bff', '#4de0ff', '#ff6fb1', '#c4b5ff', '#7fe3e0'],
 ];
+
+/** Champagne, for the New Year. */
+export const champagne = ['#ffd36b', '#fff1c9', '#ffb02e', '#ff6fb1', '#ffe9a8', '#4de0ff'];
 
 /** One clock for every light that joins a party. `swing` is how far a light drops between two beats. */
 export const show = { party: { value: 0 }, beat: { value: 0 }, swing: { value: 1 }, one: { value: new T.Color() }, two: { value: new T.Color() }, act: { value: 0 } };

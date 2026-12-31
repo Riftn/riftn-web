@@ -22,24 +22,32 @@ export function airBanner(scene: T.Scene) {
   const waiting: { text: string; hold: number }[] = [], ahead = new T.Vector3(), turn = new T.Euler(0, 0, 0, 'YXZ');
   let left = 0, shown = 0, yaw = 0, pitch = 0;
 
-  function write(text: string) {
+  function write(text: string, gold = false) {
     g.clearRect(0, 0, 1280, 288);
-    g.beginPath(); g.roundRect(14, 14, 1252, 260, 72);
+    // One second of a countdown is a figure on a small round glass.
+    const small = text.length < 3;
+    g.beginPath(); if (small) g.roundRect(490, 14, 300, 260, 110); else g.roundRect(14, 14, 1252, 260, 72);
     const back = g.createLinearGradient(0, 0, 1280, 288);
-    back.addColorStop(0, '#2a1c66d9'); back.addColorStop(0.5, '#0b2350d9'); back.addColorStop(1, '#06505fd9');
+    (gold ? ['#3a2606e6', '#1a1420e6', '#4a2c08e6'] : ['#2a1c66d9', '#0b2350d9', '#06505fd9']).forEach((tone, i) => back.addColorStop(i / 2, tone));
     g.fillStyle = back; g.fill();
-    g.lineWidth = 7; g.strokeStyle = '#a8f6ff'; g.stroke();
-    let size = 108;
+    g.lineWidth = 7; g.strokeStyle = gold ? '#ffd98a' : '#a8f6ff'; g.stroke();
+    let size = small ? 212 : gold ? 140 : 108;
     do g.font = `800 ${size -= 4}px Manrope,system-ui`; while (size > 40 && g.measureText(text).width > 1020);
     const half = g.measureText(text).width / 2;
-    g.fillStyle = '#5dffa8'; g.beginPath(); g.arc(640 - half - 26, 146, 20, 0, 7); g.fill();
-    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(text, 666, 150);
+    if (!gold) { g.fillStyle = '#5dffa8'; g.beginPath(); g.arc(640 - half - 26, 146, 20, 0, 7); g.fill(); }
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff'; g.fillText(text, gold ? 640 : 666, 150);
     map.needsUpdate = true;
   }
 
   return {
     /** One after the other. Several share the party, so each stays up a little shorter. */
     say(lines: string[]) { for (const text of lines) if (!waiting.some(next => next.text === text)) waiting.push({ text, hold: lines.length > 1 ? 7.5 : 11 }); },
+    /** In gold, straight away, in place of whatever was there. The countdown changes it every second. */
+    now(text: string, hold: number, camera: T.PerspectiveCamera) {
+      waiting.length = 0; write(text, true);
+      if (left <= 0) { yaw = camera.rotation.y; pitch = camera.rotation.x; }
+      left = hold;
+    },
     /** Something is in the air, or about to be. */
     up: () => left > 0 || waiting.length > 0,
     step(dt: number, time: number, camera: T.PerspectiveCamera, near: number) {
