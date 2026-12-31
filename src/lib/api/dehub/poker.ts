@@ -36,7 +36,14 @@ export interface PokerTable {
   split?: { first: number; second: number } | null;
   small: number; big: number; nextBlinds: { small: number; at: number } | null; mySeat: number | null;
   seats: PokerSeatView[]; hand: PokerHandView | null; next: { root: string; sent: boolean; at: number | null };
+  /** How many finished hands can be looked back at. */
+  past?: number;
   winner: GamePlayer | null; chat: PokerLine[]; turnSeconds: number; serverTime: number;
+}
+export interface PokerPast {
+  number: number; board: number[]; pot: number; at: number;
+  /** `cards` is null for a hand nobody turned over, unless it was your own. */
+  seats: { you: boolean; name: string | null; username: string | null; cards: number[] | null; folded: boolean; won: number; best: HandName | null }[];
 }
 export interface PokerProof extends Proof { number: number; done: boolean }
 export interface PokerCreate {
@@ -53,6 +60,7 @@ export const pokerRooms = (signedIn: boolean) => apiCall<PokerRooms>(TABLES, { r
 export const pokerCreate = (body: PokerCreate) => post(TABLES, body);
 export const pokerGet = (id: string, signedIn: boolean) => apiCall<{ table: PokerTable }>(at(id), { requiresAuth: signedIn });
 export const pokerFair = (id: string, signedIn: boolean) => apiCall<PokerProof>(at(id, '/fair'), { requiresAuth: signedIn });
+export const pokerHands = (id: string, signedIn: boolean) => apiCall<{ hands: PokerPast[] }>(at(id, '/hands'), { requiresAuth: signedIn });
 export const pokerJoin = (id: string, body: { password?: string; seat?: number }) => post(at(id, '/join'), body);
 export const pokerLeave = (id: string) => post<{ ok: boolean }>(at(id, '/leave'));
 export const pokerStart = (id: string) => post(at(id, '/start'));
