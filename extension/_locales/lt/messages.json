@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Bendrinkite įrašus, vaizdo įrašus, nuorodas ir citatas iš bet kur Riftn ir matykite pranešimus."
+  },
+  "riftIt": {
+    "message": "Į Riftn"
+  },
+  "shareToRiftn": {
+    "message": "Bendrinti Riftn"
+  },
+  "riftThisPage": {
+    "message": "Bendrinti šį puslapį"
+  },
+  "openRiftn": {
+    "message": "Atidaryti Riftn"
+  },
+  "unread": {
+    "message": "Neperskaitytų pranešimų: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Prisijunkite riftn.com, kad matytumėte pranešimus."
+  }
+}
