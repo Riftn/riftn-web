@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useAuth } from '@/contexts/AuthContext';
+import { useArcadeTime } from '@/hooks/use-arcade-time';
 import { SPLURGE_ITEM_LIMIT, useSplurge, type SplurgeMode } from '@/hooks/use-splurge';
 import { formatSplurgeAmount, splurgeCurrency } from '@/lib/splurge-currency';
 import { cn } from '@/lib/utils';
@@ -22,6 +23,7 @@ function Splurge({ address, signIn }: { address: string | null; signIn: () => vo
   const currency = splurgeCurrency(locale);
   const game = useSplurge(address, currency, () => crypto.randomUUID());
   const field = useRef<HTMLInputElement>(null);
+  useArcadeTime('splurge', Boolean(address));
   const { history } = game;
   const crt = game.mode === 'crt';
   const money = (amount: number, code = currency) => formatSplurgeAmount(amount, code, locale);

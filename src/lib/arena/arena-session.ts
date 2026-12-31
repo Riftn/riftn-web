@@ -197,6 +197,7 @@ export function useArenaSession(
 
 export interface ArenaBoardRow {
   rank: number | null;
+  address?: string;
   username: string | null;
   name: string;
   avatarImageUrl: string | null;

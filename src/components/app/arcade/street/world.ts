@@ -15,7 +15,7 @@ import { entranceLift, nightStart, skyWidth } from './moonlight';
 import { laid, wetLight, wetStones, type Lamp } from './wet';
 import { cabinets } from './cabinet';
 import { gateFraming, homeGate } from './home-gate';
-import type { Marquee } from './marquee';
+import type { Marquee, Sight } from './marquee';
 
 /** One building on the street. */
 export interface StreetPlace {
@@ -51,7 +51,8 @@ export interface StreetEvents {
   maker: (index: number) => void;
   scoreTitle: string;
   scores: (game: string) => void;
-  reading: (visible: boolean) => void;
+  /** How the scoreboard is seen: close enough for its small rows, from far down the street, or not at all. */
+  reading: (seen: Sight) => void;
   /** With how long its last steps took. */
   ready: (took: Record<string, number>) => void;
   failed: () => void;
@@ -320,7 +321,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const mouth = { stand: new THREE.Vector3(0, narrow ? 4.2 : 4.4, narrow ? 24 : 37), look: new THREE.Vector3(0, narrow ? 6 : 8.4, -20) };
   const HOME_Z = mouth.stand.z + (narrow ? 21 : 18);
   const marquee = homeGate(keep, BIG, narrow || lightMode, () => { dirty = true; });
-  marquee.update({ title: tell.scoreTitle, rows: [] });
+  marquee.update({ id: '', title: tell.scoreTitle, rows: [] });
   const home = (() => {
     const poster = homeward(narrow ? 640 : 1024), map = texture(poster);
     void picture('/brand/riftn-wordmark-white.svg').then((mark) => {
@@ -754,13 +755,14 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const portalsInView = [...buildings, home];
   let focused = false, homeVisible = false;
   const panelBounds = new THREE.Box3().setFromObject(marquee.panel);
-  let reading = false;
+  let reading: Sight = '';
   let lit = -1, before = 0, loop = 0, slow = 0, frames = 0, drawn = 0, tired = still, alive = true, drying = 0;
   /** Portals stir as somebody comes near. Says whether one is in sight, so an empty view can rest. */
   const stir = (now: number, dt: number) => {
     gates.time.value = now / 1000 % 3600;
     sight.setFromProjectionMatrix(seen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-    const seesPanel = !into && camera.position.z > HOME_Z - 48 && sight.intersectsBox(panelBounds);
+    // A step back and forth on the line must not flip the sign each time.
+    const off = HOME_Z - camera.position.z, seesPanel: Sight = into || !sight.intersectsBox(panelBounds) ? '' : off > (reading === 'far' ? 40 : 46) ? 'far' : 'near';
     if (seesPanel !== reading) { reading = seesPanel; tell.reading(reading); }
     let any = false;
     portalsInView.forEach(({ door, portal }, i) => {

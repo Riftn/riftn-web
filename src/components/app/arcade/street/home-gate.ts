@@ -158,9 +158,24 @@ export function homeGate(keep: Keep, scale: number, small: boolean, redraw: () =
   panel.position.set(0,height+h/2-.12,.6);
   panel.userData = { index:HOME, part:'scores' };
   group.add(frame, panel);
-  let sign: Marquee = { title:'', rows:[] }, previous = '';
+  let sign: Marquee = { id:'', title:'', rows:[] }, previous = '';
+  const album = new Map<string, HTMLImageElement | null | undefined>();
+  /** Undefined while a picture is on its way, null when there is none. */
+  const pictures = (src: string | undefined) => {
+    if (!src) return null;
+    if (!album.has(src)) {
+      album.set(src, undefined);
+      const image = new Image();
+      image.crossOrigin = 'anonymous';
+      const done = (found: HTMLImageElement | null) => { album.set(src, found); if (!closed) draw(); };
+      image.onload = () => done(image);
+      image.onerror = () => done(null);
+      image.src = src;
+    }
+    return album.get(src);
+  };
   const draw = () => {
-    paintMarquee(display.pen,sign);
+    paintMarquee(display.pen,sign,pictures);
     display.map.needsUpdate = true;
     redraw();
   };
@@ -176,7 +191,7 @@ export function homeGate(keep: Keep, scale: number, small: boolean, redraw: () =
   };
   return {
     group, update, panel,
-    pick: (uv: THREE.Vector2) => pickedScore(sign,uv.x,uv.y),
+    pick: (uv: THREE.Vector2) => pickedScore(sign,uv.x),
     close: () => { closed = true; },
   };
 }

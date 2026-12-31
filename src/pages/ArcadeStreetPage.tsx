@@ -58,7 +58,8 @@ export default function ArcadeStreetPage() {
   const open = !pending || waited;
   // The games that stood here when it opened stay, or the street would be built again under somebody's feet.
   const standing = useRef<string[] | null>(null);
-  const shown = places.filter((place) => !place.external && (!WEB_ONLY.has(place.id) || opens.includes(place.id)) && !place.listing?.hidden && !without.includes(place.id) && (place.id !== 'hq' || params.get('hq') === '1'));
+  const listed = places.filter((place) => !place.external && !place.listing?.hidden && !without.includes(place.id));
+  const shown = listed.filter((place) => (!WEB_ONLY.has(place.id) || opens.includes(place.id)) && (place.id !== 'hq' || params.get('hq') === '1'));
   if (open) standing.current ??= shown.map((place) => place.id);
 
   const stage = useRef('games'), told = useRef(false), games = useRef(0);
@@ -76,10 +77,11 @@ export default function ArcadeStreetPage() {
 
   if (!bridge) return <Navigate to="/arcade" replace />;
   if (!open || !able) return <ArcadeNight />;
-  if (boardsOnly) return <Suspense fallback={null}><ListScores places={shown} say={say} person={person} /></Suspense>;
+  if (boardsOnly) return <Suspense fallback={null}><ListScores places={listed} say={say} person={person} /></Suspense>;
   return (
     <ArcadeStreet
-      scorePlaces={shown}
+      // A board only shows who leads, so it can hold a game this app has no screen for.
+      scorePlaces={listed}
       onPlayer={person}
       // The native bridge only accepts game slugs installed in the app.
       places={shown.filter((place) => standing.current?.includes(place.id))}

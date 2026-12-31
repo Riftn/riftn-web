@@ -1,10 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
+import { existsSync } from 'node:fs';
+import { TIMED_GAMES, WON_GAMES } from '@/lib/api/dehub/arcade-boards';
 import * as THREE from 'three';
 import { gateFraming, homeGate } from '@/components/app/arcade/street/home-gate';
 import { ARCADE_GAMES } from '@/config/arcade-games';
+import { GAME_FACTS } from '@/config/arcade-finder';
 import type { ArcadePlace } from '@/components/app/arcade/arcade-places';
-import { scoreGames, holders } from '@/components/app/arcade/score-sources';
-import { pickedScore, panelWidth, panelHeight } from '@/components/app/arcade/street/marquee';
+import { everyGame, scoreGames, holders } from '@/components/app/arcade/score-sources';
+import { NEXT, pickedScore, PREVIOUS } from '@/components/app/arcade/street/marquee';
 
 vi.mock('@/lib/api/arcade-leaderboard', () => ({
   fetchRunBoard: async () => [{ wallet: 'first', value: '81.8%' }, { wallet: 'second', value: '81.8%' }],
@@ -25,6 +28,17 @@ vi.mock('@/lib/api/dehub/games', () => {
     playCoinState: async () => ({ leaderboard: [{ player, rank: 1, balance: 12 }] }),
   };
 });
+
+vi.mock('@/lib/api/dehub/arcade-boards', async (actual) => ({
+  ...await actual<typeof import('@/lib/api/dehub/arcade-boards')>(),
+  arcadeBoards: async () => {
+    const player = { username: 'ash', address: '0x1234abcd' };
+    return {
+      barca: { unit: 'time', rows: [{ rank: 1, total: 5_400_000, player }] },
+      okey: { unit: 'wins', rows: [{ rank: 1, total: 4, player }] },
+    };
+  },
+}));
 
 const ids = ['street-slayer','kings-gambit','chestard','claude-of-duty','sillycoin','streamwich','playcoins'];
 const place = (id: string) => ({ id } as ArcadePlace);
@@ -76,14 +90,35 @@ describe('The Home scoreboard', () => {
 
   it('only includes open competitions on this street, in the same order on both clients', () => {
     expect(scoreGames([...ids].reverse().map(place)).map(g => g.id)).toEqual(ids);
-    for (const game of ARCADE_GAMES.filter(g => g.leaderboard)) expect(ids).toContain(game.slug);
-    expect(scoreGames([place('hq'), place('square'), { ...place('chestard'), soon: true },
+        expect(scoreGames([place('hq'), place('square'), { ...place('chestard'), soon: true },
       { ...place('sillycoin'), listing: { slug: 'sillycoin', hidden: true, editable: true } }])).toEqual([]);
   });
 
   it('keeps the game’s tie-break and provisional ratings intact', async () => {
     expect((await read(0)).rows.map(r => [r.wallet, r.rank])).toEqual([['first', 1], ['second', 2]]);
     expect((await read(1)).rows[0]).toMatchObject({ value: '1251', provisional: true });
+  });
+
+  it('has a board for every game that opens on Riftn', () => {
+    const notGames = ['square', 'hq', 'last-chad-standing', 'frostline'];
+    const slugs = [...Object.keys(GAME_FACTS).filter(id => !notGames.includes(id)), ...ARCADE_GAMES.filter(g => !g.unlisted).map(g => g.slug)];
+    const boards = scoreGames([...new Set(slugs)].map(place)).map(g => g.id as string);
+    expect([...new Set(slugs)].filter(id => !boards.includes(id))).toEqual([]);
+  });
+
+  it('ranks games without a score by wins or by time played', async () => {
+    const board = (id: string) => scoreGames([place(id)])[0].read(new AbortController().signal);
+    expect((await board('okey')).rows).toEqual([expect.objectContaining({ username: 'ash', rank: 1, value: '4' })]);
+    expect((await board('okey')).rows[0].time).toBeUndefined();
+    expect((await board('barca')).rows[0].time).toBe(5_400_000);
+    // The server may not know a new game yet.
+    expect((await board('smashed')).rows).toEqual([]);
+  });
+
+  it('adds up places over every game, however each one counts', () => {
+    const row = (username: string, rank: number) => ({ username, rank, name: username.toUpperCase() });
+    const table = everyGame([[row('ash', 1), row('bo', 2), row('', 3)], [row('Bo', 1), row('cy', 10), row('dee', 11)], [row('ash', 2), row('ash', 3)]]);
+    expect(table.map(r => [r.rank, r.name, r.value])).toEqual([[1, 'ASH', '19'], [1, 'BO', '19'], [3, 'CY', '1']]);
   });
 
   it('keeps daily scores separate and uses the public figure for each game', async () => {
@@ -97,19 +132,13 @@ describe('The Home scoreboard', () => {
     expect((await holders('CAT')).rows[0]).toMatchObject({ name: 'ash', value: '12' });
   });
 
-  it('opens the painted game on both halves and the directory from the header and trim', () => {
-    const sign = { title: 'Leaderboards', rows: ids.map(id => ({ id, title: id, name: '', value: '', loading: true })) };
-    ids.slice(0,6).forEach((id,i) => {
-      expect(pickedScore(sign, i < 3 ? .25 : .75, 1 - (190 + i%3 * 80) / panelHeight)).toBe(id);
-    });
-    const four = { ...sign, rows: sign.rows.slice(0,4) };
-    four.rows.forEach(({ id },i) => {
-      expect(pickedScore(four, i < 2 ? .25 : .75, 1 - (210 + i%2 * 120) / panelHeight)).toBe(id);
-    });
-    expect(pickedScore(four, .25, 1 - 265 / panelHeight)).toBe('street-slayer');
-    expect(pickedScore(four, .75, 1 - 275 / panelHeight)).toBe('claude-of-duty');
-    expect(pickedScore(sign, .5, .82)).toBe('');
-    expect(pickedScore(sign, 10/panelWidth, .4)).toBe('');
-    expect(pickedScore({ ...sign, rows: [] }, .25, .6)).toBe('');
+  it('turns the page at either end of the sign and opens the game shown between them', () => {
+    const sign = { id: 'barca', title: 'Barca', rows: [], turns: true };
+    expect([.03, .5, .97].map(u => pickedScore(sign, u))).toEqual([PREVIOUS, 'barca', NEXT]);
+    expect([.03, .5, .97].map(u => pickedScore({ ...sign, turns: false }, u))).toEqual(['barca', 'barca', 'barca']);
+  });
+
+  it('has a logo for every game with a page', () => {
+    for (const { id } of scoreGames([...ids, ...TIMED_GAMES, ...WON_GAMES].map(place))) expect(existsSync(`public/arcade/signs/${id}.svg`), id).toBe(true);
   });
 });
