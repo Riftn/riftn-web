@@ -329,6 +329,8 @@ export function usePostForm(
   const visibility: PostVisibility = visibilityChoice ?? getDefaultVisibility(user?.customs as Record<string, unknown> | undefined);
   // With 'lists': which ones, and who is left out.
   const [listAudience, setListAudience] = useState<ListAudience>(NO_LISTS);
+  // Subscriber group chats a subscribers-only post is also sent to, ticked each time.
+  const [shareGroups, setShareGroups] = useState<string[]>([]);
   const [isEnhancing, setIsEnhancing] = useState(false);
   // AI menu > Translate: what the draft said before, kept so it can be undone
   // until the post goes out or the writer types over the translation.
@@ -1401,6 +1403,7 @@ export function usePostForm(
     setStitchPolicy(null);
     setVisibility(null);
     setListAudience(NO_LISTS);
+    setShareGroups([]);
     setScheduledDate(null);
     setDripGap(null);
     setTitleText.complete(titleText, '');
@@ -1484,6 +1487,7 @@ export function usePostForm(
         shopListingIds,
         visibility,
         listAudience: visibility === 'lists' ? listAudience : undefined,
+        shareGroups: isSubscribersOnly && shareGroups.length ? shareGroups : undefined,
         contentWarning,
         quotePolicy,
         replyPolicy,
@@ -1530,7 +1534,7 @@ export function usePostForm(
     isPPV, ppvAmount, ppvPreviewSeconds, ppvCurrency, isWatch2Earn, w2eViews, w2eComments, w2eLikes, w2eFollows, w2eTotal,
     w2eCurrency, isTokenGated, tokenContract, tokenSymbol, tokenAmount, poll, postFile,
     scheduledDate, chainId, shopLinks, shopListingIds,
-    visibility, listAudience, contentWarning, quotePolicy, replyPolicy, licenseChoice, quotedPost]);
+    visibility, listAudience, shareGroups, contentWarning, quotePolicy, replyPolicy, licenseChoice, quotedPost]);
 
   const loadDraft = useCallback((draft: Draft) => {
     setText(draft.text);
@@ -1549,6 +1553,7 @@ export function usePostForm(
     if (p.isMature !== undefined) setIsMature(p.isMature);
     if (p.isForKids !== undefined) setIsForKids(p.isForKids);
     if (p.isSubscribersOnly !== undefined) setIsSubscribersOnly(p.isSubscribersOnly);
+    setShareGroups(p.shareGroups ?? []);
     if (p.isPPV !== undefined) setIsPPV(p.isPPV);
     if (p.ppvAmount !== undefined) setPpvAmount(p.ppvAmount);
     setPpvPreviewSeconds(p.ppvPreviewSeconds ?? '');
@@ -2473,6 +2478,16 @@ export function usePostForm(
         });
       }
 
+      // Not for a post that waits for its time: the link would open nothing yet.
+      if (isSubscribersOnly && shareGroups.length && user?.address && !mintResponse.duplicate && !scheduledDate) {
+        const missed = () => toast.error(_copy('subscriptions.groupsMissed', { defaultValue: 'Not sent to every group. Share it from the post.' }));
+        if (mintResponse.scheduled) missed();
+        else void import('../lib/share-to-groups')
+          .then(m => m.sharePostToGroups(mintResponse.createdTokenId, shareGroups, user))
+          .then(ok => { if (!ok) missed(); })
+          .catch(missed);
+      }
+
       // The other covers and title go up once there is a post to try them on.
       const coverTest = postType === 'video' && !mintResponse.duplicate ? media.find(m => m.type === 'video')?.coverTest : undefined;
       if (coverTest) {
@@ -3248,7 +3263,7 @@ export function usePostForm(
     effectiveShouldMint, appBounty, queryClient, t, mintFee, mintStorage, isMature, isForKids,
     selectedCategory, shopLinks, shopListingIds, myPlanIds,
     postQuota?.outstandingDhb, refreshPostQuota, onLiveStreamReady,
-    isQuoting, quotedPost, playlistUpload, onPosted, contentWarning, hideAssetCards, hiddenLinkPreviews, postLayout, comicBorder, quotePolicy, replyPolicy, license, visibility, listAudience, stitchPolicy,
+    isQuoting, quotedPost, playlistUpload, onPosted, contentWarning, hideAssetCards, hiddenLinkPreviews, postLayout, comicBorder, quotePolicy, replyPolicy, license, visibility, listAudience, shareGroups, stitchPolicy,
     _copy,
   ]);
 
@@ -3301,6 +3316,7 @@ export function usePostForm(
       stitchPolicy,
       visibility,
       listAudience,
+      shareGroups,
       isEnhancing,
       translatedDraft,
       isPosting,
@@ -3358,6 +3374,7 @@ export function usePostForm(
       setReplyPolicy,
       setVisibility,
       setListAudience,
+      setShareGroups,
       handleImageSelect,
       addImageFiles: processImageFiles,
       handleVideoSelect,

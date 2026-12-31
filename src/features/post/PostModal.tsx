@@ -602,6 +602,8 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         setVisibility={state.liveMode ? undefined : actions.setVisibility}
         listAudience={state.listAudience}
         setListAudience={actions.setListAudience}
+        shareGroups={state.shareGroups}
+        setShareGroups={state.liveMode || state.scheduledDate || state.dripGap ? undefined : actions.setShareGroups}
         isForKids={state.isForKids}
         setIsForKids={actions.setIsForKids}
         shopLinks={state.shopLinks}

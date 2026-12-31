@@ -10998,6 +10998,8 @@
     "makeGroupChat": "Make a group chat",
     "openGroupChat": "Open group chat",
     "groupChatBenefit": "Group chat with other subscribers",
+    "alsoSendTo": "Also send to",
+    "groupsMissed": "Not sent to every group. Share it from the post.",
     "groupChatDescription": "For {{plan}} subscribers",
     "groupChatMade": "Group chat made. Subscribers are added within a minute.",
     "groupChatFailed": "Couldn't make the group chat. Try again.",

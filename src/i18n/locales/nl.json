@@ -10999,6 +10999,8 @@
     "makeGroupChat": "Groepschat maken",
     "openGroupChat": "Groepschat openen",
     "groupChatBenefit": "Groepschat met andere abonnees",
+    "alsoSendTo": "Ook sturen naar",
+    "groupsMissed": "Niet naar elke groep gestuurd. Deel het vanuit de post.",
     "groupChatDescription": "Voor abonnees van {{plan}}",
     "groupChatMade": "Groepschat gemaakt. Abonnees worden binnen een minuut toegevoegd.",
     "groupChatFailed": "Kon de groepschat niet maken. Probeer opnieuw.",

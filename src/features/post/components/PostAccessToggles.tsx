@@ -20,6 +20,7 @@ import EyeOff from "@/components/ui/cut-icons/hidden";
 import Check from "@/components/ui/cut-icons/check";
 import Users from "@/components/ui/cut-icons/communities";
 import { MintPostToggle } from './MintPostToggle';
+import { SubscriberGroupPicker } from './SubscriberGroupPicker';
 import { ListAudiencePicker, useListReach } from './ListAudiencePicker';
 import { NO_LISTS, type ListAudience } from '@/lib/post-lists';
 
@@ -138,6 +139,9 @@ interface PostAccessTogglesProps {
   /** Which lists a post for lists goes to. Lists are only offered where this is passed. */
   listAudience?: ListAudience;
   setListAudience?: (value: ListAudience) => void;
+  /** Subscriber group chats the post is also sent to. Offered only where this is passed. */
+  shareGroups?: string[];
+  setShareGroups?: (ids: string[]) => void;
   isForKids: boolean;
   setIsForKids: (value: boolean) => void;
   /**
@@ -250,6 +254,8 @@ export function PostAccessToggles({
   setVisibility,
   listAudience = NO_LISTS,
   setListAudience,
+  shareGroups = [],
+  setShareGroups,
   isForKids,
   setIsForKids,
   shopLinks,
@@ -759,6 +765,9 @@ export function PostAccessToggles({
           }}
         />
       )}
+      {!solanaChain && !quoteMode && page?.type !== 'article' && isSubscribersOnly && setShareGroups && (
+        <SubscriberGroupPicker className="cp-tile-more" value={shareGroups} onChange={setShareGroups} />
+      )}
       {!solanaChain && !quoteMode && page?.type !== 'article' && (
         <Tile toggles icon={<Gift />} label={_copy("copy.0abbc4ecb2b0", { defaultValue: "Bounty" })}
           value={isWatch2Earn && w2eTotal ? <>{w2eTotal} <DhbCoin /></> : off} on={isWatch2Earn} onClick={() => handleBountyToggle(!isWatch2Earn)} />
@@ -1001,6 +1010,9 @@ export function PostAccessToggles({
             className="data-[state=checked]:bg-white disabled:opacity-40"
           />
         </label>
+        )}
+        {!quoteMode && !solanaChain && isSubscribersOnly && setShareGroups && (
+          <SubscriberGroupPicker className="pb-1" value={shareGroups} onChange={setShareGroups} />
         )}
 
         {/* PPV */}

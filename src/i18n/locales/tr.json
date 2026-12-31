@@ -10998,6 +10998,8 @@
     "makeGroupChat": "Grup sohbeti oluştur",
     "openGroupChat": "Grup sohbetini aç",
     "groupChatBenefit": "Diğer abonelerle grup sohbeti",
+    "alsoSendTo": "Şuraya da gönder",
+    "groupsMissed": "Her gruba gönderilemedi. Gönderiden paylaş.",
     "groupChatDescription": "{{plan}} aboneleri için",
     "groupChatMade": "Grup sohbeti oluşturuldu. Aboneler bir dakika içinde eklenir.",
     "groupChatFailed": "Grup sohbeti oluşturulamadı. Tekrar dene.",
