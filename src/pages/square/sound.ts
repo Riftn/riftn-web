@@ -1,6 +1,7 @@
 import type { Vector3 } from 'three';
 import type { Landed } from './gait';
 import { music } from './music';
+import { until } from './newyear';
 import { winter } from './season';
 
 /** What the ears need to know, every frame. right: which way that is, across the ground. crowd: how many people stand close. landed: the feet that have just come down, `me` whose of them are yours, and `at` where you are. */
@@ -26,7 +27,7 @@ export function evening(snowy: (x: number, z: number) => number) {
   if (typeof AudioContext === 'undefined' || (apple() && !session())) return null;
   const air = new AudioContext(), rate = air.sampleRate, stop = new AbortController(), on = { signal: stop.signal };
   const all = air.createGain(), cap = air.createDynamicsCompressor(), room = air.createConvolver(), wet = air.createGain(); all.gain.value = 0; all.connect(cap).connect(air.destination); wet.gain.value = 0.5; room.connect(wet).connect(all);
-  let quiet = false, voice = false, ready = false, hour = -1;
+  let quiet = false, voice = false, ready = false, hour = -1, told = 0;
   const level = () => { all.gain.setTargetAtTime(quiet || !ready ? 0 : voice ? 0.14 : 0.5, air.currentTime, 0.5); const at = session(); if (at) at.type = voice ? 'auto' : 'ambient'; };
   const wake = () => { if (document.hidden || quiet) void air.suspend(); else void air.resume().catch(() => undefined); };
   addEventListener('pointerdown', wake, on); addEventListener('keydown', wake, on); document.addEventListener('visibilitychange', wake, on);
@@ -113,7 +114,9 @@ export function evening(snowy: (x: number, z: number) => number) {
     show(into: number | null, which: number) { tune.play(live() && !voice ? into : null, which); },
     step(now: Heard, clock: number) {
       ear = now; const quarter = Math.floor(clock / 900_000); if (hour < 0) hour = quarter;
-      if (quarter !== hour) { hour = quarter; if (live()) { const strikes = quarter % 4 ? 1 : (new Date(clock).getHours() + 11) % 12 + 1; for (let i = 0; i < strikes; i++) strike(air.currentTime + 0.1 + i * 2.1, 0.05); } }
+      if (quarter !== hour) { hour = quarter; if (live()) { const now = new Date(clock), strikes = now.getMinutes() ? 1 : (now.getHours() + 11) % 12 + 1; for (let i = 0; i < strikes; i++) strike(air.currentTime + 0.1 + i * 2.1, 0.05); } }
+      // The last ten seconds of the year, each with a thump you feel.
+      const rest = Math.ceil(until(clock)); if (rest !== told) { told = rest; if (rest <= 10 && live()) { knock(air.currentTime, 0.7, 3.4, [filter('lowpass', 150)], [all, room]); strike(air.currentTime, 0.022); } }
       if (!live()) return;
       talk.gain.setTargetAtTime(0.075 * (1 - Math.exp(-now.crowd / 14)), air.currentTime, 0.6);
       for (const one of now.landed) tread(one, now);

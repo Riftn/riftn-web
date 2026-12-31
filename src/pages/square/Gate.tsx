@@ -8,16 +8,18 @@ import Play from '@/components/ui/cut-icons/play';
 import Share from '@/components/ui/cut-icons/share';
 import { formatCount } from '@/lib/format-count';
 import { wait } from './beat';
+import { left as yearLeft } from './newyear';
 
 export type Now = { people: number; halls: { name: string; title: string; here: number }[] };
 /** Where somebody wants to go: just in, to a corner of their own, or to a hall that is on. */
 export type Bound = 'in' | 'free' | { name: string; title: string };
 type Props = { kids: boolean; now?: Now; going: boolean; film: boolean; copied: boolean; onFilm: () => void; onEnter: (to: Bound) => void; onLeave: () => void; onShare: () => void };
 
-/** How long until the light show, second by second. */
+/** How long until the light show, second by second. On New Year's Eve: until midnight. */
 function ShowClock({ hosting }: { hosting: boolean }) {
-  const { t } = useTranslation(), [left, setLeft] = useState(() => wait(Date.now(), hosting));
-  useEffect(() => { const look = () => setLeft(wait(Date.now(), hosting)), timer = setInterval(look, 1000); look(); return () => clearInterval(timer); }, [hosting]);
+  const { t } = useTranslation(), [left, setLeft] = useState(() => wait(Date.now(), hosting)), [year, setYear] = useState(() => yearLeft(Date.now()));
+  useEffect(() => { const look = () => { setLeft(wait(Date.now(), hosting)); setYear(yearLeft(Date.now())); }, timer = setInterval(look, 1000); look(); return () => clearInterval(timer); }, [hosting]);
+  if (year) return <p className="square-clock" data-on><Clock />{t('square.newYearIn', { defaultValue: 'New Year in {{time}}', time: year })}</p>;
   return <p className="square-clock" data-on={!left || undefined}><Clock />{left ? t('square.showIn', { defaultValue: 'Light show in {{time}}', time: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` }) : t('square.showOn', 'Light show on now')}</p>;
 }
 
