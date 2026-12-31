@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import Check from '@/components/ui/cut-icons/check';
 import Close from '@/components/ui/cut-icons/close';
 import Mute from '@/components/ui/cut-icons/mute';
 import Share from '@/components/ui/cut-icons/share';
@@ -15,17 +16,19 @@ import { GameLoading } from '@/components/app/games/GameLoading';
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
-import { pokerAct, pokerBack, pokerClosedHere, pokerJoin, pokerLeave, pokerRemove, pokerStart, type PokerTable } from '@/lib/api/dehub/poker';
+import { pokerAct, pokerBack, pokerClosedHere, pokerJoin, pokerLeave, pokerRemove, pokerStart, type PokerMove, type PokerTable } from '@/lib/api/dehub/poker';
 import { isMissing } from '@/lib/missing';
 import { personHandle } from '@/lib/person-name';
 import { spanText } from '@/lib/short-span';
 import { FairCheck } from './FairCheck';
+import { PastHands } from './PastHands';
 import { PokerActions } from './PokerActions';
 import { PokerChat, PokerStickers } from './PokerChat';
 import { PokerFelt, seatName } from './PokerFelt';
 import { PokerClosedHere, RoomRow, useRooms } from './PokerLobby';
 import { usePokerTable, useRunOut, useSecondsTo } from './use-poker-table';
 import { useTurnSound } from './turn-sound';
+import { useAutoMove } from './use-auto-move';
 import { blindsText, chips, gameName } from './words';
 
 const TABLE_URL = 'https://riftn.com/arcade/poker';
@@ -44,6 +47,8 @@ function useStatus(table: PokerTable, offset: number): string {
     if (hand.turn === mySeat || !seats[hand.turn]) return '';
     return t('games.poker.waitingFor', { defaultValue: "{{name}}'s turn", name: seatName(seats[hand.turn]) });
   }
+  const away = table.status === 'waiting' ? seats.find((seat) => seat.address && seat.away && seat.seat !== mySeat) : undefined;
+  if (next === null && away) return t('games.poker.waitingBack', { defaultValue: 'Waiting for {{name}} to come back', name: seatName(away) });
   return next !== null ? t('games.poker.nextHand', { defaultValue: 'Next hand in {{time}}', time: spanText({ second: Math.max(1, next) }) }) : '';
 }
 
@@ -81,7 +86,10 @@ function Table({ table, wallet, busy, run, rooms, password, setPassword, checkin
   const { t } = useTranslation();
   const status = useStatus(table, offset);
   const { hand } = table;
-  const sound = useTurnSound(hand?.options ? `${hand.number}-${hand.street}-${hand.pot}` : null);
+  const move = (next: PokerMove) => void run(() => pokerAct(table.id, hand!.number, next));
+  const { auto, pick } = useAutoMove(hand, busy, move);
+  const [looking, setLooking] = useState(false);
+  const sound = useTurnSound(hand?.options && !auto ? `${hand.number}-${hand.street}-${hand.pot}` : null);
   const me = table.mySeat === null ? null : table.seats[table.mySeat];
   const open = table.seats.filter((seat) => !seat.address && (!seat.bot || table.practice)).length;
   const started = table.format === 'tournament' && table.status !== 'waiting';
@@ -102,7 +110,15 @@ function Table({ table, wallet, busy, run, rooms, password, setPassword, checkin
 
   let action = null;
   if (hand?.options) {
-    action = <PokerActions table={table} hand={hand} busy={busy} onMove={(move) => void run(() => pokerAct(table.id, hand.number, move))} />;
+    action = <PokerActions table={table} hand={hand} busy={busy} onMove={move} />;
+  } else if (me && hand && hand.street !== 'done' && me.playing && !me.folded && !me.allIn && !me.away) {
+    action = (
+      <div className="grid grid-cols-2 gap-2">
+        {([['fold', t('games.poker.autoFold', { defaultValue: 'Auto fold' })], ['call', t('games.poker.autoCall', { defaultValue: 'Auto call' })]] as const).map(([id, label]) => (
+          <KitButton key={id} variant={auto === id ? 'primary' : 'quiet'} aria-pressed={auto === id} onClick={() => pick(id)} className="h-12 gap-2">{auto === id ? <Check className="h-4 w-4 shrink-0" /> : null}{label}</KitButton>
+        ))}
+      </div>
+    );
   } else if (table.status === 'finished' && settled) {
     action = (
       <div className="flex flex-col items-center gap-3">
@@ -176,7 +192,10 @@ function Table({ table, wallet, busy, run, rooms, password, setPassword, checkin
         {me || hand || table.chat.length ? <aside {...arcadePane} className="flex min-w-0 flex-col gap-3 rounded-xl bg-zinc-900 p-4">
           <div className="flex min-h-6 items-center justify-between gap-3">
             <h2 className="text-sm font-semibold text-white">{t('games.poker.chat', { defaultValue: 'Table chat' })}</h2>
-            {hand ? <button type="button" onClick={() => setChecking(true)} className="-my-2 min-h-11 text-sm font-semibold text-white underline underline-offset-4">{t('games.poker.shuffle', { defaultValue: 'Shuffle' })}</button> : null}
+            <span className="flex gap-4">
+              {table.past ? <button type="button" onClick={() => setLooking(true)} className="-my-2 min-h-11 text-sm font-semibold text-white underline underline-offset-4">{t('games.poker.lastHands', { defaultValue: 'Last hands' })}</button> : null}
+              {hand ? <button type="button" onClick={() => setChecking(true)} className="-my-2 min-h-11 text-sm font-semibold text-white underline underline-offset-4">{t('games.poker.shuffle', { defaultValue: 'Shuffle' })}</button> : null}
+            </span>
           </div>
           <PokerChat table={table} busy={busy} run={run} />
           {table.youHost && people > 1 ? (
@@ -193,6 +212,7 @@ function Table({ table, wallet, busy, run, rooms, password, setPassword, checkin
           {table.status === 'finished' ? <EndBoard game="poker" match={`${table.id}-${hand?.number ?? 0}`} /> : null}
         </aside> : null}
       </div>
+      <PastHands table={table} wallet={wallet} open={looking} onOpenChange={setLooking} />
       <FairCheck table={table} signedIn={!!wallet} open={checking} onOpenChange={setChecking} />
     </>
   );
