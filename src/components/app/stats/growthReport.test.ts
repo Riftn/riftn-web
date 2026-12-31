@@ -31,8 +31,8 @@ describe('community missions', () => {
     ] } });
     expect(board.missions.map(m => m.key)).toEqual(['activeDaily', 'registered', 'activeMonthly', 'interactions']);
     // A new month starts again; the months that made it stay finished.
-    expect(board.missions[3]).toMatchObject({ value: 420, target: 10000, percent: 4.2, peopleToday: 31, done: false });
-    expect(board.finished.filter(f => f.key === 'interactions').map(f => f.date)).toEqual(['2024-02-28', '2024-01-31']);
+    expect(board.missions[3]).toMatchObject({ value: 420, target: 500, percent: 84, peopleToday: 31, done: false });
+    expect(board.finished.filter(f => f.key === 'interactions' && f.target === 10000).map(f => f.date)).toEqual(['2024-02-28', '2024-01-31']);
     // Could not be read: the card stays and says so.
     expect(missionBoard({ ...data, interactions: null }).missions[3]).toMatchObject({ key: 'interactions', value: null });
   });
