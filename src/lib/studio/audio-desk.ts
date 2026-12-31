@@ -22,8 +22,9 @@ import { keepAudioRunning } from './keep-audio-running';
 
 const logger = createLogger('AudioDesk');
 
-export type DeskChannel = 'mic' | 'game' | 'clip';
-export const DESK_CHANNELS: readonly DeskChannel[] = ['mic', 'game', 'clip'];
+/** `music` is a second shared tab, for sound that is not on the screen being shown. */
+export type DeskChannel = 'mic' | 'game' | 'music' | 'clip';
+export const DESK_CHANNELS: readonly DeskChannel[] = ['mic', 'game', 'music', 'clip'];
 
 /** How hard the gate closes on the mic between words. */
 export type GateStrength = 'off' | 'low' | 'high';

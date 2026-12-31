@@ -13,6 +13,7 @@ import { spanText } from '@/lib/short-span';
 import { ArcadeHead } from '@/components/app/arcade/ArcadeHead';
 import { GameList, arcadePane, gameRow } from '@/components/app/arcade/GameList';
 import { AppState } from '@/components/app/AppState';
+import { EndBoard } from '@/components/app/arcade/EndBoard';
 import { GameLoading } from '@/components/app/games/GameLoading';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -434,6 +435,7 @@ function TableView({ id, wallet }: { id: string; wallet: string | null }) {
             ))}
           </div>
           <p className="mt-2 text-[11px] text-zinc-500">{t('games.okey.scoreHelp', { defaultValue: 'Lowest total wins. Finishing gives -101, not opening costs 202.' })}</p>
+          <EndBoard game="okey" match={`${id}-${round.number}`} className="mt-4" />
           {seated ? (
             <KitButton disabled={busy} onClick={() => void run(() => okeyNext(id))} className="mt-3 w-full">
               {t('games.okey.nextRound', { defaultValue: 'Next round' })}

@@ -16,6 +16,7 @@ import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { fractionImageFor } from '@/lib/fraction-thumb';
 import { cdnImageSource, sizedImage } from '@/lib/media-url';
 import { Check } from 'lucide-react';
+import { NftMotion } from './NftMotion';
 
 export function formatPrice(amount: string, decimals: number): string {
   const n = Number(formatUnits(BigInt(amount), decimals));
@@ -128,6 +129,7 @@ export function NftCard({
     >
       <div className={`relative aspect-square w-full overflow-hidden${bare ? ' rounded-xl' : ''}`}>
         <NftArt src={image} postTokenId={postTokenId} alt={label} className="h-full w-full transition-transform duration-500 group-hover:scale-[1.06]" />
+        {postTokenId ? <NftMotion key={postTokenId} postTokenId={postTokenId} /> : null}
         {/* Inline colours: these sit on the art, so they must not follow the light themes' text remaps. */}
         <span
           aria-label={CHAIN_LABEL[chainId] ?? String(chainId)}

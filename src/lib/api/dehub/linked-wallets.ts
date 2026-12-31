@@ -1,15 +1,17 @@
 import type { ColdWalletProof } from './cold-wallet';
 
 /**
- * Outside wallets whose tokens count for this profile's leaderboard place and
- * badge. The server decides what counts and when.
+ * Outside wallets that share this profile's Token balance, and count for its
+ * leaderboard place and badge.
  */
 export type LinkedWalletState = 'waiting' | 'counting' | 'has_account' | 'copied' | 'not_allowed';
-export interface LinkedWallet { wallet: string; tokens: number; countsFrom: string; state: LinkedWalletState }
+export interface LinkedWallet { wallet: string; tokens: number; countsFrom: string; state: LinkedWalletState; shared?: boolean }
 export interface LinkedWallets {
   limit: number;
   waitDays: number;
   cooldownDays: number;
+  /** The Tokens every wallet here shows and spends. `total` also counts what only the badge does. */
+  balance?: number;
   own: number;
   total: number;
   wallets: LinkedWallet[];

@@ -77,9 +77,9 @@ BEGIN
          LIMIT 8
       ) latest
       WHERE btrim(public.community_automod_words(latest.content)) = norm;
-      IF recent >= CASE WHEN EXISTS (
+      IF recent >= (CASE WHEN EXISTS (
         SELECT 1 FROM public.new_members m WHERE m.wallet_address = w AND m.badge_balance >= 1000000
-      ) THEN 4 ELSE 2 END THEN
+      ) THEN 4 ELSE 2 END) THEN
         RAISE EXCEPTION 'automod_repeat' USING ERRCODE = '42501';
       END IF;
     END IF;

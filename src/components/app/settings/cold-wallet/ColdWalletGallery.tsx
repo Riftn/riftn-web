@@ -33,15 +33,15 @@ export function ColdWalletGallery({ step }: { step: string | null }) {
 }
 
 const several: LinkedWallets = {
-  limit: 3, waitDays: 1, cooldownDays: 30, own: 3_000_000, total: 5_100_000, coldWallet: null,
+  limit: 3, waitDays: 1, cooldownDays: 30, own: 5_100_000, total: 5_100_000, balance: 5_100_000, coldWallet: null,
   wallets: [
-    { wallet: '0x8f3ac1d07be08a35516c2e47fb1d0a93c5e721c4', tokens: 1_200_000, countsFrom: inDays(-9), state: 'counting' },
-    { wallet: '0x51be41d7be08a35516c2e47fb1d0a93c5e7b90d7', tokens: 900_000, countsFrom: inDays(-7), state: 'counting' },
+    { wallet: '0x8f3ac1d07be08a35516c2e47fb1d0a93c5e721c4', tokens: 1_200_000, countsFrom: inDays(-9), state: 'counting', shared: true },
+    { wallet: '0x51be41d7be08a35516c2e47fb1d0a93c5e7b90d7', tokens: 900_000, countsFrom: inDays(-7), state: 'counting', shared: true },
   ],
 };
 const mixed: LinkedWallets = {
   ...several, total: 3_000_000, coldWallet: linked.wallet,
-  wallets: [{ ...several.wallets[0], countsFrom: inDays(1), state: 'waiting' }, { ...several.wallets[1], state: 'has_account' }],
+  wallets: [{ ...several.wallets[0], countsFrom: inDays(1), state: 'waiting', shared: false }, { ...several.wallets[1], state: 'counting' }],
 };
 
 /** State gallery: `?linkedwallets=home|mixed|empty|link|unlink`. */

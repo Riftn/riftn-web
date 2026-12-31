@@ -1,5 +1,5 @@
 import { fetchChessLadder, fetchRunBoard } from '@/lib/api/arcade-leaderboard';
-import { arcadeBoards, TIMED_GAMES, WON_GAMES } from '@/lib/api/dehub/arcade-boards';
+import { arcadeBoards, TIMED_GAMES, WON_GAMES, type ArcadeBoard } from '@/lib/api/dehub/arcade-boards';
 import { chestardState, playCoinState, playCoinsOverview, sillyState, streamWichState, type GamePlayer } from '@/lib/api/dehub/games';
 import { fetchArenaBoard } from '@/lib/arena/arena-session';
 import { personName, personUsername } from '@/lib/person-name';
@@ -8,8 +8,8 @@ import type { ArcadePlace } from './arcade-places';
 export interface Score {
   rank: number;
   value: string;
-  /** Milliseconds, for a board ranked by time played. */
-  time?: number;
+  /** What `value` counts, for a board the server keeps. */
+  unit?: ArcadeBoard['unit'];
   name?: string;
   username?: string;
   wallet?: string;
@@ -29,11 +29,11 @@ const player = (who: GamePlayer) => ({
   name: personName(who, ''), username: personUsername(who), wallet: who.address,
 });
 
-/** A board the server keeps for a game without a score. */
+/** A board the server keeps. */
 const kept = (id: string) => async (): Promise<Standings> => {
   const board = (await arcadeBoards())[id];
   return { rows: (board?.rows ?? []).map(({ rank, total, player: who }) => ({
-    ...player(who), rank, value: String(total), ...(board.unit === 'time' && { time: total }),
+    ...player(who), rank, value: String(total), unit: board.unit,
   })) };
 };
 const each = <T extends string>(ids: readonly T[]) =>

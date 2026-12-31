@@ -11,8 +11,10 @@ vi.mock('@/lib/assistant', () => ({
 
 import {
   AnswerCache,
+  closestFirst,
   fetchPeople,
   guessPeople,
+  keepStill,
   mentionMatchRank,
   normalizeMentionQuery,
   rememberMentionPick,
@@ -45,6 +47,20 @@ describe('AnswerCache', () => {
     cache.set('c', ['c'], 0);
     expect(cache.fresh('a', 1)).toBeNull();
     expect(cache.fresh('c', 1)).toEqual(['c']);
+  });
+});
+
+describe('a list that stays still', () => {
+  const people = (...list: string[]) => list.map((name) => toMentionUser(row(name)));
+
+  it('keeps rows in place and puts new ones underneath', () => {
+    expect(names(keepStill(people('mia', 'max'), people('mal', 'max', 'mia')))).toEqual(['mia', 'max', 'mal']);
+    expect(names(keepStill(people('mia', 'max'), people('mal')))).toEqual(['mia', 'max', 'mal']);
+    expect(names(keepStill([], people('mal', 'max')))).toEqual(['mal', 'max']);
+  });
+
+  it('puts names that start with the letters first', () => {
+    expect(names(closestFirst(people('animal', 'malik', 'bob', 'mal'), 'mal'))).toEqual(['mal', 'malik', 'animal', 'bob']);
   });
 });
 

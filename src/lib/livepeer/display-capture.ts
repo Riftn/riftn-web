@@ -207,3 +207,23 @@ export async function requestDisplayCapture(
   tuneDisplayAudio(audio);
   return stream;
 }
+
+/**
+ * The sound of another tab on its own, so music can play from one tab while
+ * viewers see a different one. The tab keeps playing out loud here. Browsers
+ * only hand out sound together with a picture, so the picture is let go of.
+ * Null when the creator picked something without sound.
+ */
+export async function requestTabMusic(): Promise<MediaStreamTrack | null> {
+  const stream = await navigator.mediaDevices.getDisplayMedia({
+    video: { displaySurface: 'browser', frameRate: 1 },
+    audio: SHARED_AUDIO_CONSTRAINTS,
+    selfBrowserSurface: 'exclude',
+    systemAudio: 'include',
+    windowAudio: 'window',
+  } as DisplayMediaStreamOptions);
+  stream.getVideoTracks().forEach((track) => track.stop());
+  const audio = stream.getAudioTracks()[0] ?? null;
+  tuneDisplayAudio(audio);
+  return audio;
+}

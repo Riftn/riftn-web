@@ -19,6 +19,7 @@ import { GameList, arcadePane, gameRow } from '@/components/app/arcade/GameList'
 import { StatusWord } from '@/components/app/StatusWord';
 import { AppState } from '@/components/app/AppState';
 import { GameLoading } from '@/components/app/games/GameLoading';
+import { EndBoard } from '@/components/app/arcade/EndBoard';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -415,6 +416,7 @@ function GameView({ id, wallet }: { id: string; wallet: string | null }) {
             <p className="mt-3 text-xs text-zinc-500">{t('games.gratitude.pushNote', { defaultValue: 'You get a notification when it is your turn, and a reminder 6 hours before time runs out.' })}</p>
           ) : null}
         </div>
+        {game.status === 'finished' ? <div {...arcadePane} className="rounded-xl bg-zinc-900 p-4"><EndBoard game="gratitude" match={id} /></div> : null}
         <Rules />
       </div>
     </div>

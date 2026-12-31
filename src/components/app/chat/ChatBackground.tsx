@@ -1,7 +1,7 @@
 /**
- * Chat background photo
- * =====================
- * Each person can put their own photo behind any DM or group chat. Only they
+ * Chat background
+ * ===============
+ * Each person can put a ready-made picture or their own photo behind any DM or group chat. Only they
  * see it, and every chat keeps its own (saved in chat settings on the server,
  * so it follows them to the app). "Reset to theme" takes it away.
  *
@@ -18,6 +18,7 @@ import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/u
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { uploadChatImage } from '@/lib/api/dehub';
 import type { ChatBackground, ChatPrefPatch } from '@/lib/api/dehub/chat-prefs';
+import { BACKGROUND_GROUPS, isPreset, presetSrc, presetThumb, presetUrl } from '@/lib/chat-background-presets';
 import { cn } from '@/lib/utils';
 
 export const MAX_BACKGROUND_SCALE = 4;
@@ -50,14 +51,14 @@ export function ChatBackgroundLayer({ background }: { background: ChatBackground
   return (
     <div data-chat-background data-keep-dark aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       <img
-        src={background.url}
+        src={presetSrc(background.url)}
         alt=""
         decoding="async"
         draggable={false}
         className="absolute inset-0 h-full w-full select-none object-cover"
         style={photoStyle(background)}
       />
-      <div style={SHADE} />
+      {!isPreset(background.url) && <div style={SHADE} />}
     </div>
   );
 }
@@ -70,7 +71,8 @@ interface EditorProps {
 }
 
 /**
- * Chat options > Background: pick a photo, pinch or drag it into place, Save.
+ * Chat options > Background: pick a ready-made one, or a photo to pinch or drag
+ * into place, then Save.
  * "Reset to theme" goes back to no photo.
  */
 export function ChatBackgroundEditor({ open, onOpenChange, current, onSave }: EditorProps) {
@@ -90,6 +92,7 @@ export function ChatBackgroundEditor({ open, onOpenChange, current, onSave }: Ed
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
   const shownUrl = preview ?? draft?.url ?? null;
+  const preset = !file && isPreset(draft?.url);
 
   const pick = (f: File | undefined) => {
     if (!f) return;
@@ -112,7 +115,7 @@ export function ChatBackgroundEditor({ open, onOpenChange, current, onSave }: Ed
     setDraft((d) => (d ? clampBackground({ ...d, ...next }) : d));
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
-    if (!shownUrl) return;
+    if (!shownUrl || preset) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.current.size === 2 && draft) {
@@ -144,7 +147,7 @@ export function ChatBackgroundEditor({ open, onOpenChange, current, onSave }: Ed
     if (pointers.current.size < 2) gesture.current = null;
   };
   const onWheel = (e: React.WheelEvent<HTMLDivElement>) => {
-    if (!draft) return;
+    if (!draft || preset) return;
     move({ scale: draft.scale * (e.deltaY < 0 ? 1.08 : 1 / 1.08) });
   };
 
@@ -175,18 +178,18 @@ export function ChatBackgroundEditor({ open, onOpenChange, current, onSave }: Ed
   };
 
   const changed = !!file || (draft && current
-    ? draft.scale !== current.scale || draft.x !== current.x || draft.y !== current.y
-    : false);
+    ? draft.url !== current.url || draft.scale !== current.scale || draft.x !== current.x || draft.y !== current.y
+    : preset);
 
   return (
     <Drawer open={open} onOpenChange={(v) => { if (!saving) onOpenChange(v); }}>
-      <DrawerContent column glass data-chat-background-editor className="px-4 pb-6">
+      <DrawerContent column glass scrollable data-chat-background-editor className="px-4 pb-6">
         <DrawerHeader className="px-0 pb-2">
           <DrawerTitle className="text-white">{t('chatBackground.title', 'Chat background')}</DrawerTitle>
           <p className="text-left text-sm text-white/70">{t('chatBackground.onlyYou', 'Only you see it. Each chat keeps its own.')}</p>
         </DrawerHeader>
 
-        <div className="mx-auto w-full max-w-[17rem]">
+        <div className="mx-auto w-full max-w-[12rem]">
           <div
             ref={frameRef}
             data-chat-background-frame
@@ -197,17 +200,17 @@ export function ChatBackgroundEditor({ open, onOpenChange, current, onSave }: Ed
             onWheel={onWheel}
             className={cn(
               'relative aspect-[9/16] w-full overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04]',
-              shownUrl ? 'cursor-grab touch-none active:cursor-grabbing' : '',
+              shownUrl && !preset ? 'cursor-grab touch-none active:cursor-grabbing' : '',
             )}
           >
             {shownUrl && draft ? (
               <>
-                <img src={shownUrl} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" style={photoStyle(draft)} />
-                <div data-keep-dark style={SHADE} />
+                <img src={presetSrc(shownUrl)} alt="" draggable={false} className="absolute inset-0 h-full w-full select-none object-cover" style={photoStyle(draft)} />
+                {!preset && <div data-keep-dark style={SHADE} />}
                 {/* A pair of bubbles, so the reader can judge how the chat reads on it. */}
-                <div data-keep-dark className="pointer-events-none absolute inset-x-3 bottom-4 flex flex-col gap-2 text-[13px]">
-                  <span className="max-w-[75%] self-start rounded-2xl rounded-bl-md bg-zinc-800 px-3 py-2 text-white">{t('chatBackground.sampleThem', 'Looks good!')}</span>
-                  <span className="max-w-[75%] self-end rounded-2xl rounded-br-md bg-white px-3 py-2 text-black">{t('chatBackground.sampleYou', 'Thanks 🙌')}</span>
+                <div className="pointer-events-none absolute inset-x-3 bottom-4 flex flex-col gap-2 text-[13px]">
+                  <span className="max-w-[75%] self-start rounded-2xl rounded-bl-md px-3 py-2" style={{ backgroundColor: '#27272a', color: '#fff' }}>{t('chatBackground.sampleThem', 'Looks good!')}</span>
+                  <span className="max-w-[75%] self-end rounded-2xl rounded-br-md px-3 py-2" style={{ backgroundColor: '#fff', color: '#0b0b0c' }}>{t('chatBackground.sampleYou', 'Thanks 🙌')}</span>
                 </div>
               </>
             ) : (
@@ -222,7 +225,7 @@ export function ChatBackgroundEditor({ open, onOpenChange, current, onSave }: Ed
             )}
           </div>
 
-          {shownUrl && draft && (
+          {shownUrl && draft && !preset && (
             <div className="mt-3 flex items-center gap-3">
               <button type="button" aria-label={t('chatBackground.zoomOut', 'Zoom out')} onClick={() => move({ scale: draft.scale / 1.2 })} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-white/80 [@media(hover:hover)]:hover:bg-white/10">
                 <Minus className="h-4 w-4" />
@@ -242,8 +245,37 @@ export function ChatBackgroundEditor({ open, onOpenChange, current, onSave }: Ed
               </button>
             </div>
           )}
-          {shownUrl && <p className="mt-1 text-center text-xs text-white/60">{t('chatBackground.hint', 'Pinch or drag to fit')}</p>}
         </div>
+
+        {BACKGROUND_GROUPS.map(({ key, names }) => {
+          const title = key === 'lines' ? t('chatBackground.lines', 'Fine lines') : t('chatBackground.landscapes', 'Landscapes');
+          return (
+            <div key={key} role="group" aria-label={title} className="mx-auto mt-4 w-full max-w-md text-foreground">
+              <p className="mb-1 text-sm text-white/70">{title}</p>
+              <div className="grid grid-cols-5 gap-2">
+                {names.map((name, i) => {
+                  const on = preset && draft?.url === presetUrl(name);
+                  return (
+                    <button
+                      key={name}
+                      type="button"
+                      data-chat-background-preset={name}
+                      aria-label={`${title} ${i + 1}`}
+                      aria-pressed={on}
+                      disabled={saving}
+                      onClick={() => { setFile(null); setDraft({ url: presetUrl(name), scale: 1, x: 0, y: 0 }); }}
+                      className="aspect-square p-0"
+                    >
+                      <span className="block h-full w-full text-foreground" style={{ padding: 4, borderRadius: 12, boxShadow: on ? 'inset 0 0 0 2px currentColor' : undefined }}>
+                        <img src={presetSrc(presetThumb(name))} alt="" draggable={false} className="h-full w-full object-cover" style={{ borderRadius: 8 }} />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
 
         <input
           ref={fileRef}
@@ -253,9 +285,9 @@ export function ChatBackgroundEditor({ open, onOpenChange, current, onSave }: Ed
           onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ''; }}
         />
 
-        <div className="mt-4 grid grid-cols-2 gap-2 text-white">
+        <div className="mx-auto mt-4 grid w-full max-w-md grid-cols-2 gap-2 text-white">
           <KitButton variant="quiet" onClick={() => fileRef.current?.click()} disabled={saving}>
-            {shownUrl ? t('chatBackground.change', 'Change photo') : t('chatBackground.pick', 'Choose a photo')}
+            {shownUrl && !preset ? t('chatBackground.change', 'Change photo') : t('chatBackground.pick', 'Choose a photo')}
           </KitButton>
           <KitButton variant="primary" onClick={() => { void save(); }} disabled={saving || !shownUrl || !changed}>
             {saving ? <Loader2 className="mx-auto h-4 w-4 animate-spin" /> : t('chatBackground.save', 'Save')}

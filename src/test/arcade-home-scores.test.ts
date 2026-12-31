@@ -111,8 +111,8 @@ describe('The Home scoreboard', () => {
   it('ranks games without a score by wins or by time played', async () => {
     const board = (id: string) => scoreGames([place(id)])[0].read(new AbortController().signal);
     expect((await board('okey')).rows).toEqual([expect.objectContaining({ username: 'ash', rank: 1, value: '4' })]);
-    expect((await board('okey')).rows[0].time).toBeUndefined();
-    expect((await board('barca')).rows[0].time).toBe(5_400_000);
+    expect((await board('okey')).rows[0].unit).toBe('wins');
+    expect((await board('barca')).rows[0]).toMatchObject({ unit: 'time', value: '5400000' });
     // The server may not know a new game yet.
     expect((await board('smashed')).rows).toEqual([]);
   });
