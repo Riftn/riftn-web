@@ -1,7 +1,8 @@
 import type { Vector3 } from 'three';
 import type { Landed } from './gait';
+import { gigs } from './gig';
 import { music } from './music';
-import { STAND } from './ground';
+import { BUSKER, STAND } from './ground';
 import { since, TOAST, until } from './newyear';
 import { wireless } from './radio';
 import { winter } from './season';
@@ -12,6 +13,8 @@ export type Heard = { eye: Vector3; right: [x: number, z: number]; crowd: number
 const KINDS = 8, SLOT = 0.5;
 /** How far away you still hear somebody walk, and how many of them at once. */
 const EARSHOT = 9, STEPS = 8;
+/** From how far away the busker can be heard at all. Beyond it his songs are not even fetched. */
+const EARS = 34;
 
 type Session = { type: string };
 const session = () => (navigator as Navigator & { audioSession?: Session }).audioSession;
@@ -103,6 +106,9 @@ export function evening(snowy: (x: number, z: number) => number) {
   const stage = gain(1), hall = gain(1), tune = music(air, stage, hall, hiss), booth = music(air, all, room, hiss), set = wireless(air, all); stage.connect(all); hall.connect(room); let muted = false, party = false;
   /** How far to the side something is, from left to right, by the way you look. */
   const aside = ({ x, z }: { x: number; z: number }, { eye, right }: Heard) => { const dx = x - eye.x, dz = z - eye.z, away = Math.hypot(dx, dz) || 1; return Math.max(-0.75, Math.min(0.75, (dx * right[0] + dz * right[1]) / away * Math.min(1, away / 4))); };
+  // The busker has a small amplifier of his own: loud in front of him, faint across the square, and nothing at all from the other side.
+  const amp = air.createPanner(), far = gain(0), warmth = filter('lowpass', 9000); amp.panningModel = 'HRTF'; amp.distanceModel = 'inverse'; amp.refDistance = 3.5; amp.rolloffFactor = 1.5; amp.positionX.value = BUSKER.x; amp.positionY.value = 1.3; amp.positionZ.value = BUSKER.z;
+  far.connect(warmth).connect(amp).connect(all); const songs = gigs(air, far, stop.signal), hears = (x: number, z: number) => Math.min(1, Math.max(0, (EARS - Math.hypot(x - BUSKER.x, z - BUSKER.z)) / 10));
   /** Where the ears are and which way they point. Older browsers only take it all at once. */
   const listen = ({ eye, right: [x, z] }: Heard) => {
     const { listener } = air, long = Math.hypot(x, z) || 1, now = air.currentTime;
@@ -139,11 +145,14 @@ export function evening(snowy: (x: number, z: number) => number) {
       const on = live() && !voice; tune.play(on ? into : null, which);
       // The turn of the year has music of its own, all over the square, and the radio is silent for it.
       party = until(clock) < 120 || since(clock) < TOAST; booth.stand(on && !muted && party && into === null ? clock / 1000 : null, until(clock));
+      const close = ear ? hears(ear.eye.x, ear.eye.z) : 0, sings = on && into === null && !party; far.gain.setTargetAtTime(sings ? close : 0, air.currentTime, 0.3); songs.step(close > 0 && live() && !party, close > 0 && sings, clock);
     },
     /** The radio in the stand: which station, and who wants to know how it goes. */
     station: set.tune,
     /** The thump of what the stand plays, or null. */
     thump: set.thump,
+    /** How wide the busker's mouth is open, or null when nobody hears him. */
+    mouth: songs.mouth,
     act,
     /** The music stand alone, off or on. */
     music(yes: boolean) { muted = !yes; },

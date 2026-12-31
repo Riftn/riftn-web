@@ -9,8 +9,9 @@ import type { Look, Pose } from './wire';
 import { breath, lay, open, picture, pile, unpacker, unzip, type Count } from './files';
 import { FROM, haze, nowhere, thin, type Lights } from './light';
 import { many, WHICH, type Shapes } from './many';
-import { raise, sip } from './arms';
+import { BANTER, raise, sip, STRUM, strum } from './arms';
 import { cups } from './cups';
+import { BODY, jaw } from './jaw';
 import { glows, phones, pose } from './phones';
 import { wave, type Speaking } from './voice';
 import { fill, JOINTS, sheet, told } from './moves';
@@ -28,7 +29,7 @@ import { costume } from './costume';
  * far.webp in there everyone from the front and the back for the far levels.
  * tools/square-people makes both.
  */
-type Move = 'stand' | 'listen' | 'ease' | 'fold' | 'hips' | 'talk' | 'sit' | 'lean' | 'phone' | 'film' | 'cup' | 'wave' | 'clap' | 'cheer' | 'jump' | 'laugh' | 'dance' | 'walk' | 'run' | Trick;
+type Move = 'stand' | 'listen' | 'ease' | 'fold' | 'hips' | 'talk' | 'sit' | 'lean' | 'phone' | 'film' | 'cup' | 'strum' | 'banter' | 'wave' | 'clap' | 'cheer' | 'jump' | 'laugh' | 'dance' | 'walk' | 'run' | Trick;
 /** Where a move starts, how many poses it has, how many a second, and how fast it travels. */
 type Span = [from: number, count: number, rate: number, speed: number];
 type Shaped = { points: [number, number, number]; levels: [number, number, number][] };
@@ -63,8 +64,8 @@ type Someone = {
   part: Part | null;
 };
 
-/** Which move, how many seconds into it, how long it takes to get there from the one before, and how high they stand. */
-export type Part = { move: Move; at: number; ease: number; high: number };
+/** Which move, how many seconds into it, how long it takes to get there from the one before, how high they stand, and how fast they go. */
+export type Part = { move: Move; at: number; ease: number; high: number; pace?: number };
 
 /** As they are, washed out, black, charcoal, grey, sand, brown, navy, olive: a tint, and how much of their own colour goes first. */
 const LEGS: [number[], number][] = [[[1, 1, 1], 0], [[1, 1, 1], 0], [[1.3, 1.3, 1.3], 0.35], [[0.32, 0.32, 0.35], 0.9], [[0.5, 0.5, 0.54], 0.9], [[1.05, 1.05, 1.08], 0.9], [[1.7, 1.36, 0.95], 0.95], [[0.85, 0.58, 0.4], 0.9], [[0.4, 0.5, 0.85], 0.8], [[0.72, 0.76, 0.5], 0.9]];
@@ -73,7 +74,7 @@ const MOST = 1024, CELLS = 12, EASE = 0.28, SETTLE = 0.8;
 const REST: [Move, number][] = [['stand', 0.2], ['listen', 0.4], ['ease', 0.56], ['fold', 0.68], ['hips', 0.77]];
 export const acts: Move[] = ['wave', 'clap', 'cheer', 'laugh', 'jump', 'dance'];
 /** What keeps a head where the recorded move puts it. */
-const AWAY: Move[] = ['phone', 'film', 'cup', 'dance', 'laugh', 'jump'];
+const AWAY: Move[] = ['phone', 'film', 'cup', 'strum', 'banter', 'dance', 'laugh', 'jump'];
 /** How high a giant's face is, next to where their light comes from. */
 const FACE = 1.5;
 /** What only the reflections look at. */
@@ -120,7 +121,7 @@ const stood = (few: boolean, looks = true, hangs = '') => { const worn = winter 
   // The last column lists where the people of every shape start, and after that who they are.
   int listed(int i) { return int(texelFetch(rows, ivec2(${LIST}, i >> 2), 0)[i & 3]); }
   vec4 cell(int i) { return texelFetch(rows, ivec2(i, int(person)), 0); } ${pose} ${worn ? (few ? quilted.far : quilted).corner : ''}${few ? '' : `
-  ${hangs ? '' : 'attribute float lid;'}
+  ${hangs ? '' : 'attribute float lid, jaw;'}
   // Everyone blinks every few seconds, in their own time: down in a sixteenth of a second, up again in an eighth.
   float shut() {
     float seed = fract(person * .61803), rate = .2 + .1 * seed, beat = time * rate + seed * 9., at = (fract(beat) - .8 * fract(sin(floor(beat) * 12.9898 + seed * 78.233) * 43758.5453)) / rate;
@@ -134,7 +135,8 @@ const stood = (few: boolean, looks = true, hangs = '') => { const worn = winter 
   vec3 spun(vec4 q, vec3 p) { return p + 2. * cross(q.xyz, cross(q.xyz, p) + q.w * p); }
   void posed(vec2 poses, float part, float share, inout vec3 p, inout vec3 n) {
     vec3 at = vec3(0.), way = vec3(0.); vec3 from = spot.xyz * tall${worn ? ' + normal * puffed' : ''};${few ? '' : `
-    if (lid != 0. && cell(10).w != 1.) { float down = lid * 1e-4, t = shut(); from.y -= down * t; from.z += abs(down) * t * (1. - t) * .5; }`}
+    if (lid != 0. && cell(10).w != 1.) { float down = lid * 1e-4, t = shut(); from.y -= down * t; from.z += abs(down) * t * (1. - t) * .5; }${hangs ? '' : `
+    if (jaw > 0.) { float open = jaw * max(0., -cell(10).w); from.y -= open * .014; from.z -= open * .005; }`}`}
     for (int i = 0; i < ${few ? 2 : 4}; i++) {
       float w = weight[i]; if (w <= 0.) continue;
       int x = int(joint[i]) * 2; vec4 q = told(x, poses.x); vec3 t = told(x + 1, poses.x).xyz;
@@ -248,7 +250,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
   const { head: pack, part } = open<Pack>(data);
 
   // Joint by joint in the file, pose by pose on the graphics card.
-  const lines = pack.rows + pack.spans.reduce((sum, { stand }) => sum + stand[1] * 2, 0) + POSES;
+  const lines = pack.rows + pack.spans.reduce((sum, { stand }) => sum + stand[1] * 2, 0) + POSES + STRUM.count + BANTER.count;
   const packed = new Int16Array(pack.rows * pack.joints * 8), poses = new Float32Array(lines * pack.joints * 8), small = new Uint16Array(poses.length), size = sheet(pack.joints, lines), half = new Uint16Array(size.wide * size.high * 4);
   reader.decodeVertexBuffer(new Uint8Array(packed.buffer), pack.rows * pack.joints, 16, part(pack.moves));
   for (let j = 0; j < pack.joints; j++) for (let r = 0; r < pack.rows; r++) for (let k = 0; k < 8; k++) poses[(r * pack.joints + j) * 8 + k] = packed[(j * pack.rows + r) * 8 + k] / 32760 * (k < 4 ? 1 : pack.wide / pack.tall);
@@ -256,12 +258,14 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
   let line = pack.rows;
   pack.spans.forEach((spans, sex) => { for (const [move, make] of [['film', raise], ['cup', sip]] as const) { spans[move] = make(poses, pack.joints, pack.tall, sex as 0 | 1, spans.stand, spans.phone, line); line += spans.stand[1]; } });
   const tricks = rehearse(poses, pack.joints, pack.tall, pack.spans, line); pack.spans.forEach(spans => Object.assign(spans, tricks));
+  line += POSES; for (const [move, plays] of [['strum', true], ['banter', false]] as const) { pack.spans[1][move] = strum(poses, pack.joints, pack.tall, pack.spans[1].phone, line, plays); line += pack.spans[1][move][1]; }
   for (let i = 0; i < small.length; i++) small[i] = T.DataUtils.toHalfFloat(poses[i]);
   fill(small, half, pack.joints, lines);
   const moves = new T.DataTexture(half, size.wide, size.high, T.RGBAFormat, T.HalfFloatType); moves.needsUpdate = true;
 
   const cells = new Float32Array(MOST * CELLS * 4), rows = new T.DataTexture(cells, CELLS, MOST, T.RGBAFormat, T.FloatType);
   const shared = { moves: { value: moves }, rows: { value: rows }, wear: { value: wear }, distant: { value: distant }, tall: { value: pack.tall }, time: { value: 0 }, flash: light.flash, glows: { value: glows(pack.spans) }, ...voice };
+  const { bodies } = pack;
   /** Pours everyone's shape into one pair of buffers. */
   const poured = async (shapes: Shaped[]): Promise<Shapes> => {
     const total = shapes.reduce((sum, { points }) => sum + points[2], 0), raw = new ArrayBuffer(total * 24), index = new Uint32Array(shapes.reduce((sum, { levels }) => sum + levels.reduce((all, [, , size]) => all + size, 0), 0));
@@ -281,11 +285,14 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
     geometry.setAttribute('position', spot); geometry.setAttribute('spot', spot); geometry.setAttribute('normal', new T.InterleavedBufferAttribute(signed, 3, 8, true));
     geometry.setAttribute('lid', new T.InterleavedBufferAttribute(signed, 1, 11));
     geometry.setAttribute('joint', new T.InterleavedBufferAttribute(plain, 4, 12)); geometry.setAttribute('weight', new T.InterleavedBufferAttribute(plain, 4, 16, true));
+    // Only the busker opens his mouth.
+    const mouths = new Uint8Array(total); if (shapes.length > BODY && shapes === bodies) { const first = shapes.slice(0, BODY).reduce((sum, { points }) => sum + points[2], 0), lot = shapes.slice(0, BODY).reduce((sum, { levels }) => sum + levels.length, 0); mouths.set(jaw(shorts.array as Int16Array, 12, index.subarray(starts[lot], starts[lot] + sizes[lot]), first, shapes[BODY].points[2], pack.tall), first); }
+    geometry.setAttribute('jaw', new T.BufferAttribute(mouths, 1, true));
     geometry.setAttribute('face', new T.InterleavedBufferAttribute(wide, 2, 10, true));
     return { geometry, starts, sizes };
   };
   await breath();
-  const { bodies } = pack, fine = await poured(bodies), whole = await poured(bodies.map(({ far }) => far)), only = (level: number): Shapes => ({ ...whole, starts: whole.starts.filter((_, i) => i % 2 === level), sizes: whole.sizes.filter((_, i) => i % 2 === level) });
+  const fine = await poured(bodies), whole = await poured(bodies.map(({ far }) => far)), only = (level: number): Shapes => ({ ...whole, starts: whole.starts.filter((_, i) => i % 2 === level), sizes: whole.sizes.filter((_, i) => i % 2 === level) });
   // Who is drawn as what: every body up close at two levels, further off at two more, and once for their shadow and their reflection.
   const FAR = bodies.length * 2, FLAT = bodies.length * 4, LOTS = bodies.length * 5, ALL = LOTS + (winter ? bodies.length * HATS : 0), lots = Array.from({ length: ALL }, () => new Int16Array(MOST)), filled = new Int32Array(ALL);
   const near = many(fine, cloth(shared, false, 0)), away = many(whole, cloth(shared, true, FAR)), flat = many(only(0), shadow(shared, FLAT), 2), twin = many(only(1), cloth(shared, true, FLAT));
@@ -384,9 +391,9 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
   /** Moves one person on: where they walk, who they look at, and what they do meanwhile. `met` is you, standing by them. */
   const live = (n: number, someone: Someone, clock: number, dt: number, mine: boolean, met: Someone | null, festive: boolean) => {
     if (someone.part) {
-      const { move, at, ease } = someone.part;
-      if (move !== someone.now) { someone.was = someone.now; someone.wasAt = someone.at; someone.now = move; someone.ease = 0; }
-      someone.pace = someone.wasPace = 1; someone.at = at; someone.wasAt += dt; someone.ease = Math.min(1, someone.ease + dt / ease); return;
+      const { move, at, ease, pace = 1 } = someone.part;
+      if (move !== someone.now) { someone.was = someone.now; someone.wasAt = someone.at; someone.wasPace = someone.pace; someone.now = move; someone.ease = 0; }
+      someone.pace = pace; someone.at = at; someone.wasAt += dt * someone.wasPace; someone.ease = Math.min(1, someone.ease + dt / ease); return;
     }
     const dx = someone.toX - someone.x, dz = someone.toZ - someone.z, away = Math.hypot(dx, dz);
     const share = mine ? 1 : Math.min(1, (someone.seat ? Math.min(1.9, someone.rate) : someone.rate) * dt / Math.max(away, 1e-4));
@@ -437,7 +444,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
     landed,
     add(n: number, look: Look, [x, z, face, move]: Pose) {
       const known = people.get(n);
-      if (known) { dress(known, n, look); return; }
+      if (known) { if (!known.part) dress(known, n, look); return; }
       const row = free.pop();
       if (row === undefined) return;
       const roll = hash(n + 11), seat = move ? null : seated(seats, x, z, face); if (seat) ({ x, z, face } = seat);
@@ -458,10 +465,12 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
       this.add(n, [body >> 4, body & 15], [x, z, face, 0]);
       const someone = people.get(n); if (!someone) return -1;
       Object.assign(someone, { part: { move: 'stand', at: 0, ease: SETTLE, high }, size, hat: -1, cup: false, seat: null, x, z, face, toX: x, toZ: z, toFace: face });
-      const o = someone.row * CELLS * 4; cells.set([0.8, 0.8, 0.8, 0], o + 12); cells.set([0.6, 0.6, 0.6, 0.9], o + 32); cells[o + 42] = 0; cells[o + 43] = wears;
+      const o = someone.row * CELLS * 4; cells.set(wears ? [0.8, 0.8, 0.8, 0] : [1, 1, 1, 0], o + 12); cells.set(wears ? [0.6, 0.6, 0.6, 0.9] : [0.8, 0.8, 0.85, 0.2], o + 32); cells[o + 42] = 0; cells[o + 43] = wears;
       return someone.row;
     },
-    direct(n: number, move: Move, at: number, ease: number) { const part = people.get(n)?.part; if (part) { part.move = move; part.at = at; part.ease = ease; } },
+    direct(n: number, move: Move, at: number, ease: number, pace = 1) { const part = people.get(n)?.part; if (part) Object.assign(part, { move, at, ease, pace }); },
+    /** How wide the mouth of somebody without a costume is open. It goes under nought where a costume goes over. */
+    speak(n: number, mouth: number) { const someone = people.get(n); if (someone) cells[(someone.row * CELLS + 10) * 4 + 3] = -mouth; },
     /** Where they are heading. They walk there rather than jump, unless it is far. */
     move(n: number, [x, z, face, move]: Pose, own = false, seat = own || move ? null : seated(seats, x, z, face)) {
       const someone = people.get(n);

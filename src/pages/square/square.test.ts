@@ -3,11 +3,13 @@ import { mouths, raise, sip } from './arms';
 import { describe, expect, it, vi } from 'vitest';
 import { carols, syne } from './carols';
 import { coated, dyed, HOODED } from './coats';
-import { ACTS, ground, heading, lawn, loudness, nearest, REACH, seated, seats, settle, STAND } from './ground';
+import { ACTS, BUSKER, ground, heading, lawn, loudness, nearest, REACH, seated, seats, settle, STAND } from './ground';
+import { FRAME, PIECE, piece, SECONDS, SPARE } from './gig';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
 import { lights, type Lights } from './light';
 import { lightshow } from './lightshow';
-import { wait } from './beat';
+import { EVERY, LONG, wait } from './beat';
+import { beats, gig, programme, SONGS } from './setlist';
 import { looks, pace, remember, suits, type Light } from './pace';
 import { climbing, ROUND as CLIMB } from './climb';
 import { fading } from './fading';
@@ -160,18 +162,18 @@ describe('the light show', () => {
     const light = { flash: { value: new Color(0, 0, 0) } } as unknown as Lights, show = lightshow(light, -56);
     return { show, light, at: (seconds: number, hosting = false) => { for (let i = 30; i >= 0; i--) { light.flash.value.setRGB(0, 0, 0); show.step((seconds - i / 10) * 1000, 0.1, hosting); } } };
   };
-  it('is on for the same 47 seconds for everybody, every three minutes', () => {
-    const { show, light, at } = run(); at(180 * 7 + 20); expect(show.on).toBe(true); expect(show.into).toBeCloseTo(20, 3); expect(light.flash.value.r).toBeGreaterThan(0.02);
-    at(180 * 7 + 48); at(180 * 7 + 60); expect(show.on).toBe(false); expect(show.into).toBeNull(); expect(show.beams.visible).toBe(false); expect(light.flash.value.r).toBe(0);
+  it('is on for the same 47 seconds for everybody, every four minutes', () => {
+    const { show, light, at } = run(); at(240 * 7 + 20); expect(show.on).toBe(true); expect(show.into).toBeCloseTo(20, 3); expect(light.flash.value.r).toBeGreaterThan(0.02);
+    at(240 * 7 + 48); at(240 * 7 + 60); expect(show.on).toBe(false); expect(show.into).toBeNull(); expect(show.beams.visible).toBe(false); expect(light.flash.value.r).toBe(0);
   });
   it('is counted down to at the door, by the same clock', () => {
     const light = { flash: { value: new Color() } } as unknown as Lights, show = lightshow(light, 0);
     for (const hosting of [false, true]) for (let at = 0; at < 1800; at += 7) { show.step(at * 1000, 0.1, hosting); const left = wait(at * 1000, hosting); if (!left) continue; show.step((at + left) * 1000 + 1, 0.1, hosting); if (!hosting) expect(show.into).toBeLessThan(0.01); expect(wait((at + left) * 1000, hosting)).toBe(0); }
-    expect(wait(100_000, false)).toBe(80); expect(wait(100_000, true)).toBe(800); expect(wait(20_000, false)).toBe(0);
+    expect(wait(100_000, false)).toBe(140); expect(wait(100_000, true)).toBe(620); expect(wait(20_000, false)).toBe(0);
   });
-  it('leaves whoever is speaking alone but for the quarters, and then without a tune', () => {
-    const { show, at } = run(); at(180 * 7 + 20, true); expect(show.on).toBe(false);
-    at(900 * 3 + 20, true); expect(show.on).toBe(true); expect(show.into).toBeNull();
+  it('leaves whoever is speaking alone but for five times an hour, and then without a tune', () => {
+    const { show, at } = run(); at(240 * 7 + 20, true); expect(show.on).toBe(false);
+    at(720 * 3 + 20, true); expect(show.on).toBe(true); expect(show.into).toBeNull();
   });
 });
 
@@ -385,6 +387,34 @@ describe('a woolly hat', () => {
     expect(inside).toBe(0); expect(front).toBeGreaterThan(1.6);
   });
   it('stays off big hair', () => { const shape = head(0.17); expect(hats(shape, [shape.attributes.spot.count], 2).fits).toEqual([false]); });
+});
+
+describe('the busker', () => {
+  it('gives the busker a set between every two light shows that everybody works out alike', () => {
+    const sung = new Set<number>(); let lines = 0;
+    for (let n = 0; n < 168; n++) {
+      const set = programme(n), end = set.at(-1)!; let at = LONG;
+      for (const turn of set) { expect(turn.at).toBeGreaterThanOrEqual(at); at = turn.at + turn.long; }
+      expect(end.at + end.long).toBeLessThan(EVERY);
+      const song = set.findIndex(({ song }) => song >= 0); expect(set.filter(({ song }) => song >= 0)).toHaveLength(1); sung.add(set[song].song);
+      // He says something before every song and after it.
+      expect(song).toBeGreaterThan(0); expect(set.length - 1).toBeGreaterThan(song); lines += set.length - 1;
+    }
+    expect(sung.size).toBe(SONGS.length); expect(lines / 168).toBeGreaterThan(3);
+    const now = 7 * EVERY * 1000, { into, turn } = gig(now + 100_000); expect(into).toBeCloseTo(100); expect(turn!.song).toBe(7); expect(gig(now + 10_000).turn).toBeNull();
+    expect(beats(turn!, SONGS[7][3] + 60)).toBeCloseTo(SONGS[7][2]);
+  });
+  it('cuts a song into pieces that overlap, from whole frames', () => {
+    const frames = PIECE * 2 + 50, file = new ArrayBuffer(frames * FRAME), [first, second, last] = [0, 1, 2].map(n => piece(file, n));
+    expect(first.from).toBe(0); expect(first.data.byteLength).toBe((PIECE + SPARE) * FRAME);
+    expect(second.from).toBeCloseTo((PIECE - SPARE) * SECONDS); expect(second.data.byteLength).toBe((PIECE + 2 * SPARE) * FRAME);
+    expect(last.data.byteLength).toBe((50 + SPARE) * FRAME); expect(piece(file, 3).data.byteLength).toBe(0);
+  });
+  it('sings well away from the music stand and from every corner, and nobody walks through him', () => {
+    expect(Math.hypot(BUSKER.x - STAND.x, BUSKER.z - STAND.z)).toBeGreaterThan(30);
+    expect(corners.every(corner => Math.hypot(corner.x - BUSKER.x, corner.z - BUSKER.z) > BUSKER.room + 3.5 * corner.s)).toBe(true);
+    const [x, z] = settle(BUSKER.x + 0.4, BUSKER.z, corners); expect(Math.hypot(x - BUSKER.x, z - BUSKER.z)).toBeCloseTo(BUSKER.room);
+  });
 });
 
 describe('the street performers', () => {

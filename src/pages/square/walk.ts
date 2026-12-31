@@ -1,14 +1,18 @@
 import * as T from 'three';
-import { acts, crowd, hangCrowd, loadCrowd } from './crowd';
+import { busker, SPOT, WHO } from './busker';
+import { BODY } from './jaw';
+import { acts, crowd, hangCrowd, loadCrowd, MIRROR } from './crowd';
 import { director, IDLE } from './director';
 import { breath, taken } from './files';
 import { RUN, snowy, stamina, WALK } from './gait';
 import { folk } from './folk';
 import { ACTS, ground, heading, nearest, out, settle, STAND, type Seat } from './ground';
-import { arrived, clock as hour, since, TOAST, turning as midnight } from './newyear';
+import { arrived, clock as hour, since, TOAST, turning as midnight, until } from './newyear';
 import { looks, pace, remember, suits } from './pace';
 import { winter } from './season';
 import type { Tuned } from './radio';
+import { BEAT, LONG } from './beat';
+import { beats, gig, SONGS } from './setlist';
 import { FIRST, stroller } from './visitors';
 import { evening } from './sound';
 import { FIRST as CAST, troupe } from './troupe';
@@ -76,6 +80,19 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const hung = await hangWorld(renderer, stuff, strong ? 8 : 4, one), dressed = await hangCrowd(renderer, crowdData, one);
   const place = await world(scene, renderer, corners, quality, words, hung); await taken(renderer);
   const people = await crowd(scene, dressed, place.light, { seats: place.seats, voice: place.said, ...fine ? { reach: [8, 20, 44], shadows: 30 } : weak ? { reach: [3.5, 9, 22], shadows: 11 } : { reach: [5, 13, 30], shadows: 16 } });
+  const singer = busker(people.shared, place.light, fine), STRUMS = 120; scene.add(singer.group); singer.group.traverse(each => each.layers.enable(MIRROR));
+  /** He was here before you, and stays when you go. */
+  const sing = () => { singer.row.value = people.cast(WHO, BODY, 0, singer.place, 1, SPOT.high); }; sing();
+  /** Sings, talks or plays along, by the clock, so that everybody sees and hears the same. */
+  const performs = () => {
+    const now = hour(), { into, turn } = gig(now), party = until(now) < 120 || since(now) < TOAST, set = into >= LONG && !party, open = sound?.mouth();
+    // Without sound to go by his lips still move, a syllable at a time.
+    const mouth = set && turn ? open ?? Math.max(0, Math.sin(into * 17) * Math.sin(into * 5.3 + 1)) : 0;
+    if (set && turn && turn.song >= 0) { const pace = SONGS[turn.song][2] / STRUMS; people.direct(WHO, 'strum', beats(turn, into) * 60 / STRUMS + 28, 0.8, pace); }
+    else if (!set && place.show.into === null) { const pace = 60 / BEAT / STRUMS; people.direct(WHO, 'strum', now / 1000 % 3600 * pace, 0.8, pace); }
+    else people.direct(WHO, 'banter', now / 1000 % 3600, 0.8);
+    people.speak(WHO, mouth);
+  };
   const acting = troupe(scene, people, place.light, place.high, place.twice, fine), regulars = folk(people, corners, winter);
   let me = 0, stage = -1, close = -1, dead = false, paused = false;
   const spot = { x: 0, z: 9, face: Math.PI, move: 0 }, look = { yaw: 0, pitch: 0.12 }, eye = new T.Vector3(), aim = new T.Vector3(), wish = new T.Vector2(), keys = new Set<string>();
@@ -266,7 +283,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const frame = (dt: number) => {
     clock += dt; step(dt); film(dt);
     if (me) people.move(me, [spot.x, spot.z, spot.face, spot.move], true, seat);
-    stroll(); acting.step(hour(), sound?.act); regulars.step(dt, hour(), me && stage < 0 && glide === 0 ? { x: spot.x, z: spot.z, still: !spot.move } : null, sound?.act); people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.landed, camera.position);
+    performs(); stroll(); acting.step(hour(), sound?.act); regulars.step(dt, hour(), me && stage < 0 && glide === 0 ? { x: spot.x, z: spot.z, still: !spot.move } : null, sound?.act); people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.landed, camera.position);
     place.tick(clock, dt, camera, canvas.height);
     renderer.info.reset(); place.draw(camera, clock); names();
     if (sound) {
@@ -297,7 +314,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   return {
     /** Puts you where you came in. */
     arrive(n: number, look_: Look, others: Card[]) {
-      people.clear(); me = n;
+      people.clear(); sing(); me = n;
       people.add(n, look_, [spot.x, spot.z, spot.face, 0]);
       for (const [id, , wears, pose] of others) people.add(id, wears, pose);
       stroll(true); people.notice(n, 7, 6);
@@ -319,7 +336,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     emote: (emote: number) => { idle = 0; react(me, emote); },
     talk: people.talk,
     /** Somebody has tipped a street performer. */
-    tipped(n: number, to: string, big: boolean) { const from = people.people.get(n); acting.tip(to, from ? { x: from.x, z: from.z } : null, big, sound?.act); },
+    tipped(n: number, to: string, amount: number) { const from = people.people.get(n); acting.tip(to, from ? { x: from.x, z: from.z } : null, amount, sound?.act); },
     halls(halls: (Hall | null)[]) {
       const hosts = new Set(halls.flatMap(hall => hall ? [hall.host] : [])); live = halls.flatMap((hall, i) => hall ? [i] : []);
       for (const n of people.people.keys()) people.hide(n, hosts.has(n));

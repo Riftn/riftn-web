@@ -10,7 +10,7 @@ type Three = [x: number, y: number, z: number];
 export type Place = (at: Three) => T.Vector3;
 /** Seconds the cards and the light are up, and how long the doves take to be gone. */
 export const DEAL = LONG.cards * 2, GLOW = LONG.orb * 2, FLIGHT = 7;
-const CARDS = 16, DOVES = 5, MOTES = 170, FLY = 0.85;
+const CARDS = 16, DOVES = 5, COINS = 48, MOTES = 170, FLY = 0.85;
 
 const any = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 const rise = T.MathUtils.smoothstep;
@@ -72,7 +72,16 @@ export function magic(time: { value: number }, high: { value: number }) {
     vertexShader: 'uniform float high; attribute vec4 tint; attribute float size; varying vec4 c; void main() { vec4 q = viewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * q; gl_PointSize = min(high * size * projectionMatrix[1][1] * .5 / max(-q.z, .3), 700.); c = tint * smoothstep(.4, 1.4, -q.z); }',
     fragmentShader: 'varying vec4 c; void main() { float d = 1. - length(gl_PointCoord - .5) * 2.; if (d < 0.) discard; gl_FragColor = c * (c.a > .001 ? d * (2. - d) * d : d * d * d + .6 * smoothstep(.7, 1., d)); }',
   })); motes.renderOrder = 9;
-  for (const mesh of [deck, doves, motes]) { mesh.frustumCulled = false; mesh.visible = false; group.add(mesh); }
+  // Coins, for whoever tips: thin and golden, spinning end over end so that they catch the light.
+  const purse = new T.InstancedMesh(new T.CylinderGeometry(0.045, 0.045, 0.01, 18), new T.ShaderMaterial({
+    vertexShader: 'varying vec3 vN, vAt, vOn; void main() { vOn = position; vec4 at = instanceMatrix * vec4(position, 1.); vAt = at.xyz; vN = mat3(instanceMatrix) * normal; gl_Position = projectionMatrix * viewMatrix * at; }',
+    fragmentShader: `varying vec3 vN, vAt, vOn; ${haze}
+      void main() {
+        vec3 n = normalize(vN), v = normalize(cameraPosition - vAt); float rim = smoothstep(.033, .036, length(vOn.xz)), glint = pow(max(dot(reflect(-v, n), normalize(vec3(.3, .8, .5))), 0.), 14.);
+        gl_FragColor = vec4(hazy(vec3(1., .66, .16) * (.55 + .45 * abs(n.y) + .25 * rim) + vec3(1.6, 1.25, .6) * glint, vAt), 1.);
+      }`,
+  }), COINS);
+  for (const mesh of [deck, doves, purse, motes]) { mesh.frustumCulled = false; mesh.visible = false; group.add(mesh); }
   const mote = (p: Three | T.Vector3, wide: number, r: number, g: number, b: number, a = 0) => { if (used >= MOTES) return; const [x, y, z] = p instanceof T.Vector3 ? [p.x, p.y, p.z] : p; at.set([x, y, z], used * 3); tint.set([r, g, b, a], used * 4); size[used++] = wide; };
 
   const puffs: { x: number; y: number; z: number; at: number }[] = [], tossed: { from: Three; to: Three; at: number; many: number }[] = [];
@@ -81,7 +90,7 @@ export function magic(time: { value: number }, high: { value: number }) {
     /** Smoke, in which somebody comes or goes. */
     puff(x: number, y: number, z: number, at: number) { if (puffs.length > 3) puffs.shift(); puffs.push({ x, y, z, at }); },
     /** Coins from a hand into a hat. */
-    toss(from: Three, to: Three, at: number, many: number) { if (tossed.length > 5) tossed.shift(); tossed.push({ from, to, at, many }); },
+    toss(from: Three, to: Three, at: number, many: number) { if (tossed.length > 5) tossed.shift(); tossed.push({ from, to, at, many: Math.min(many, COINS) }); },
     step(now: number, tricks: Tricks, place: Place, table: Three, turn: number) {
       used = 0; const { cards, orb, doves: up, tap } = tricks;
       deck.visible = cards !== null; if (cards !== null) {
@@ -115,11 +124,13 @@ export function magic(time: { value: number }, high: { value: number }) {
         for (let i = 0; i < 30; i++) { const a = i * 2.4, up_ = any(i + 1), out = 1 - Math.exp(-t * 3.4), fade = Math.min(1, t * 14) * (1 - rise(t, 0.35 + any(i) * 0.6, 1.7 + any(i) * 0.9)) * 0.78, shade = 0.17 + 0.13 * up_; mote([x + Math.sin(a) * out * (0.25 + any(i + 2) * 0.6), y + 0.15 + up_ * 1.75 + t * 0.32, z + Math.cos(a) * out * (0.25 + any(i + 4) * 0.6)], 0.45 + 0.75 * out, shade * 1.1 * fade, shade * 0.86 * fade, shade * 1.35 * fade, fade); }
         for (let i = 0; i < 16; i++) { const life = t / (0.7 + any(i + 20)); if (life < 1) mote([x + (any(i + 30) - 0.5) * 2.6 * life, y + 0.7 + any(i + 40) * 1.6 * life + 0.4, z + (any(i + 50) - 0.5) * 2.6 * life], 0.055 * (1 - life), 3, 1.9, 0.5); }
       }
+      let coins = 0;
       for (const { from, to, at: begun, many } of tossed) for (let i = 0; i < many; i++) {
-        const t = (now - begun - i * 0.11) / 0.85; if (t < 0 || t > 1.9) continue;
-        if (t < 1) { const wink = 0.55 + 0.45 * Math.sin(t * 40 + i * 2); mote([T.MathUtils.lerp(from[0], to[0], t) + (any(i) - 0.5) * 0.1, T.MathUtils.lerp(from[1], to[1], t) + Math.sin(t * Math.PI) * (0.75 + any(i + 1) * 0.3), T.MathUtils.lerp(from[2], to[2], t) + (any(i + 2) - 0.5) * 0.1], 0.085, 2.4 * wink + 0.6, 1.5 * wink + 0.35, 0.3 * wink); }
+        const t = (now - begun - i * Math.min(0.11, 1.9 / many)) / 0.85; if (t < 0 || t > 1.9) continue;
+        if (t < 1) { if (coins >= COINS) continue; const wink = 0.55 + 0.45 * Math.sin(t * 40 + i * 2); spot.position.set(T.MathUtils.lerp(from[0], to[0], t) + (any(i) - 0.5) * 0.1, T.MathUtils.lerp(from[1], to[1], t) + Math.sin(t * Math.PI) * (0.75 + any(i + 1) * 0.3), T.MathUtils.lerp(from[2], to[2], t) + (any(i + 2) - 0.5) * 0.1); spot.rotation.set(t * 15 + i, i * 2.4, 0, 'YXZ'); spot.scale.setScalar(1); spot.updateMatrix(); purse.setMatrixAt(coins++, spot.matrix); mote(spot.position, 0.11, 0.9 * wink, 0.55 * wink, 0.1 * wink); }
         else { const life = (t - 1) / 0.9; for (let k = 0; k < 3; k++) mote([to[0] + (any(i * 3 + k) - 0.5) * 0.5 * life, to[1] + 0.08 + life * (0.2 + any(i + k * 7) * 0.45), to[2] + (any(i * 5 + k) - 0.5) * 0.5 * life], 0.05 * (1 - life), 2.6, 1.6, 0.4); }
       }
+      purse.visible = coins > 0; purse.count = coins; if (coins) purse.instanceMatrix.needsUpdate = true;
       motes.visible = used > 0; dots.setDrawRange(0, used); if (used) for (const name of ['position', 'tint', 'size']) { const data = dots.attributes[name] as T.BufferAttribute; data.clearUpdateRanges(); data.addUpdateRange(0, used * data.itemSize); data.needsUpdate = true; }
     },
   };

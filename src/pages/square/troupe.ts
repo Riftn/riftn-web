@@ -63,6 +63,9 @@ export function thanks(t: number, big: boolean): { move: Move; at: number; ease:
   return null;
 }
 
+/** From how many tokens a tip is a big one, and how many coins fly for it: three for a single token, more for more. */
+export const BIG = 500, handful = (amount: number) => Math.min(24, Math.round(3 + Math.log2(Math.max(1, amount)) * 1.1));
+
 export function troupe(scene: T.Scene, people: People, light: Lights, high: { value: number }, twice: <O extends T.Object3D>(object: O) => O, fine: boolean) {
   const { time } = people.shared, show = magic(time as { value: number }, high), row = {} as Record<Act, number>;
   for (const act of acts) { const at = ACTS[act]; row[act] = people.cast(NUMBER[act], BODY[act].body, WEARS[act], [at.x, at.z, heading(at)], 1, HIGH[act]); }
@@ -109,10 +112,10 @@ export function troupe(scene: T.Scene, people: People, light: Lights, high: { va
     /** Somebody close to the mime reacts, and she does the same. */
     copy(x: number, z: number, move: Move) { if (Math.hypot(x - ACTS.mime.x, z - ACTS.mime.z) < 6 && (!echo || was - echo.at > 1.5)) echo = { move, at: was + 0.45, long: 3.4 }; },
     /** Somebody at (x, z) has put tokens into a hat. */
-    tip(act: string, from: { x: number; z: number } | null, big: boolean, play?: Play) {
+    tip(act: string, from: { x: number; z: number } | null, amount: number, play?: Play) {
       if (!(act in ACTS)) return;
-      const who = act as Act, hat = out(who, JAR[who]), start = from ?? out(who, [0, 0, 2.6]); tips++;
-      show.toss([start.x, 1.25, start.z], [hat.x, hat.y, hat.z], time.value as number, big ? 9 : 5); play?.('fx-coin', hat.x, hat.y, hat.z, 0);
+      const big = amount >= BIG, who = act as Act, hat = out(who, JAR[who]), start = from ?? out(who, [0, 0, 2.6]); tips++;
+      show.toss([start.x, 1.25, start.z], [hat.x, hat.y, hat.z], time.value as number, handful(amount)); play?.('fx-coin', hat.x, hat.y, hat.z, -0.75);
       if (who === 'statue' && !tipped) { const line = `s${tips % 3 + 1}`; tipped = { at: was, big, line }; play?.('fx-creak', spots.statue.x, spots.statue.y, spots.statue.z, 0); play?.(line, spots.statue.x, spots.statue.y, spots.statue.z, -1.6); say('statue', line, was + 1.6); }
       if (who === 'mime') echo = { move: tips % 2 ? 'curtsy' : 'cheer', at: was + 0.5, long: tips % 2 ? LONG.bow : 3 };
       if (who === 'magician' && !this.says(NUMBER.magician)) { const line = `t${tips % 2 + 1}`; play?.(line, spots.magician.x, spots.magician.y, spots.magician.z, -0.9); say('magician', line, was + 0.9); }
