@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { GIFT_TIERS } from './gift-tiers';
 // The drawing file the site and the app both play.
 import { GIFT_KEYS, GIFT_SECONDS, GIFT_STILL_SECONDS, playGift } from '../../../public/gift-show/engine.js';
-import { SMALL_KEYS, SMALL_SECONDS, drawSmall, flySmall, smallKey, smallPlace } from '../../../public/gift-show/small.js';
+import { SMALL_KEYS, SMALL_SECONDS, drawSmall, flySmall, smallPlace } from '../../../public/gift-show/small.js';
 import { GIFT_SHOW_ENGINE } from './gift-engine';
 import engineSource from '../../../public/gift-show/engine.js?raw';
 import giftPage from '../../../public/gift-show/index.html?raw';
@@ -14,9 +14,10 @@ describe('gift show', () => {
   });
 
   it('plays the small gifts for as long as the ladder says', () => {
-    const small = GIFT_TIERS.filter(t => t.small);
-    expect([...SMALL_KEYS].sort()).toEqual(small.map(t => t.key).sort());
-    for (const tier of small) expect(SMALL_SECONDS[tier.key] * 1000, tier.key).toBeCloseTo(tier.durationMs, 0);
+    // The applause is drawn with them, for its picture on a post, but takes its turn like the big ones.
+    const drawn = GIFT_TIERS.filter(t => t.small || t.key === 'applause');
+    expect([...SMALL_KEYS].sort()).toEqual(drawn.map(t => t.key).sort());
+    for (const tier of drawn) expect(SMALL_SECONDS[tier.key] * 1000, tier.key).toBeCloseTo(tier.durationMs, 0);
   });
 
   it('sends a small gift up from the heart button and keeps it on the picture', () => {
@@ -29,11 +30,6 @@ describe('gift show', () => {
     expect(card.from.y).toBeLessThan(250);
     expect(card.from.y - card.rise).toBeGreaterThan(card.size / 2);
     expect(card.from.x).toBeGreaterThanOrEqual(card.size / 2);
-  });
-
-  it('still plays for an app that asks for the gift applause replaced', () => {
-    expect(smallKey('clover')).toBe('applause');
-    expect(smallKey('rose')).toBe('rose');
   });
 
   it('gives up quietly on a gift it cannot draw', () => {

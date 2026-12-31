@@ -5,7 +5,8 @@
  * with petals, water, sparks or smoke behind it.
  *
  * Applause is the odd one out: on a live a whole crowd puts its hands up along
- * the bottom and claps, with paper in the air (drawCrowd).
+ * the bottom and claps, with paper in the air (drawCrowd), and it takes its turn
+ * with the big gifts.
  *
  * They never take the screen and never wait for each other: every gift that
  * lands flies at once, on one canvas over the live. The site and the app both
@@ -17,10 +18,10 @@
  */
 
 /** Bump when a picture in ./small changes. */
-const ART_V = 5;
+const ART_V = 6;
 const COLOUR = {
   rose: '#ff2f55', wave: '#39b2ff', star: '#ffc93a', maple: '#ff6a22', earth: '#45b0ff',
-  planet: '#b07bff', applause: '#ffd06a', posy: '#ff6ba4', rocket: '#ff9a3c',
+  planet: '#b07bff', clover: '#35e07a', posy: '#ff6ba4', rocket: '#ff9a3c', applause: '#ffd06a',
 };
 /** The gifts from 1,000 up, as one picture each: only a post flies them. The pieces are the ones the shows are made of. */
 const BIG = {
@@ -29,9 +30,6 @@ const BIG = {
   party: ['popper', '#b07bff'], smokeOut: ['donut', '#6be58a'], moon: ['moon', '#bcd4ff'], iceOut: ['diamond', '#7fd0ff'],
   nice: ['lips', '#ff5a9c'], gold10: ['bars', '#ffc93a'], ultimate: ['trophy', '#ffd36b'],
 };
-/** A gift that was replaced: an app that has not updated yet still asks for it by its old name. */
-const OLD_KEYS = { clover: 'applause' };
-export const smallKey = (key) => OLD_KEYS[key] ?? key;
 const colourOf = (key) => COLOUR[key] ?? BIG[key]?.[1];
 /** The picture of a gift on its own, on a clear background, from this folder. */
 export const giftPicture = (key) => (COLOUR[key] ? `small/${key}.webp?v=${ART_V}` : BIG[key] ? `art/${BIG[key][0]}.webp?v=4` : null);
@@ -42,13 +40,13 @@ const PATH = { rocket: { sway: 5, swings: 0.8, fast: true }, maple: { sway: 24, 
  * are and how many go by in a second. The star swings that many views either way
  * instead, because edge on it is only a block; its sheet covers half a turn, and
  * from behind it looks the same. The butterfly's sheet is its wings opening and
- * closing, and it swings through them faster, as a wing beat. The rose opens
- * once, in that many seconds, and stays open. The applause sheet is one clap.
+ * closing, and it swings through them faster, as a wing beat. The rose and the
+ * clover open once, in that many seconds, and stay open. The applause sheet is one clap.
  */
 const TURNS = {
   rose: { views: 16, once: 1.5 }, wave: { views: 24, rate: 20 }, star: { views: 24, swing: 6.5 }, maple: { views: 24, rate: 16 },
-  earth: { views: 24, rate: 10 }, planet: { views: 24, rate: 12 }, applause: { views: 16, rate: 44 },
-  posy: { views: 16, swing: 6, beat: 9 }, rocket: { views: 40, rate: 12 },
+  earth: { views: 24, rate: 10 }, planet: { views: 24, rate: 12 }, clover: { views: 16, once: 1.1 },
+  posy: { views: 16, swing: 6, beat: 9 }, rocket: { views: 40, rate: 12 }, applause: { views: 16, rate: 44 },
 };
 const ACROSS = 8;
 
@@ -70,7 +68,7 @@ const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${
 const ART = {};
 let loading = null;
 
-/** Fetches the nine still pictures once; the sheet of a gift comes with the first one sent. A picture that did not arrive is asked for again by the next gift. */
+/** Fetches the still pictures once; the sheet of a gift comes with the first one sent. A picture that did not arrive is asked for again by the next gift. */
 export function loadSmallArt() {
   if (loading) return loading;
   const names = [...SMALL_KEYS, 'petal'].filter((name) => !ART[name]);
@@ -87,8 +85,7 @@ const fetchArt = (name, path) => new Promise((resolve) => {
 });
 
 /** Only what gift `key` needs: a post sends one now and then, a live sends them all night. */
-function loadOne(key, live = false) {
-  if (key === 'applause' && live) return ART.crowd ? Promise.resolve() : fetchArt('crowd', `small/applause-crowd.webp?v=6`);
+function loadOne(key) {
   const need = [[key, giftPicture(key)]];
   if (key === 'rose') need.push(['petal', `small/petal.webp?v=${ART_V}`]);
   if (TURNS[key]) need.push([`${key}-turn`, `small/${key}-turn.webp?v=${ART_V}`]);
@@ -96,7 +93,7 @@ function loadOne(key, live = false) {
 }
 
 /** Has the crowd ready for the applause gift. */
-export const loadCrowd = () => loadOne('applause', true);
+export const loadCrowd = () => (ART.crowd ? Promise.resolve() : fetchArt('crowd', `small/applause-crowd.webp?v=7`));
 
 /** The soft shapes behind an icon, each painted once and then only moved. */
 const SPRITES = {};
@@ -607,8 +604,6 @@ function throwPaper(ctx, t, w, h, top, k, seed, layer) {
 
 /** The most in the air together. In a flood the oldest, already near the top, gives way. */
 const MOST = 10;
-/** Two crowds are a full house: with more, the hands would only pile up. */
-const MOST_CROWDS = 2;
 const STEP_MS = 100;
 const AWAY_MS = 4000;
 const MAX_PIXELS = 2.2e6;
@@ -623,7 +618,6 @@ let nth = 0;
  * Returns `{ done, stop, seconds }`, like playGift.
  */
 export function flySmall(canvas, key, opts = {}) {
-  key = smallKey(key);
   let finish;
   const done = new Promise((resolve) => { finish = resolve; });
   const g = COLOUR[key] && canvas.getContext ? canvas.getContext('2d') : null;
@@ -660,19 +654,15 @@ export function flySmall(canvas, key, opts = {}) {
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.clearRect(0, 0, pw, ph);
       g.setTransform(pw / w, 0, 0, ph / h, 0, 0);
-      for (const one of air.gifts) drawSmall(g, one.key, one.t, { ...smallPlace(w, h, one.from), seed: one.seed, stage: { w, h } });
+      for (const one of air.gifts) drawSmall(g, one.key, one.t, { ...smallPlace(w, h, one.from), seed: one.seed });
     }
     air.frame = requestAnimationFrame(frame);
   };
 
   // The still picture stands in when the sheet is slow.
-  Promise.all([loadSmallArt(), Promise.race([loadOne(key, true), new Promise((r) => setTimeout(r, 900))])]).then(() => {
+  Promise.all([loadSmallArt(), Promise.race([loadOne(key), new Promise((r) => setTimeout(r, 900))])]).then(() => {
     if (!gift.finish) return;
     air.gifts.push(gift);
-    if (key === 'applause') {
-      const crowds = air.gifts.filter((one) => one.key === key);
-      if (crowds.length > MOST_CROWDS) land(crowds[0]);
-    }
     if (air.gifts.length > MOST) land(air.gifts[0]);
     if (!air.frame) air.frame = requestAnimationFrame(frame);
   });
@@ -686,7 +676,6 @@ export function flySmall(canvas, key, opts = {}) {
  * page that scrolls. `canvas` covers the window. `onLand` runs when it arrives.
  */
 export function flyInto(canvas, key, { target, light = false, onLand }) {
-  key = smallKey(key);
   let raf = 0;
   let over = false;
   let landed = false;
