@@ -31,7 +31,7 @@ html[data-theme="immersive"][data-system-tone="light"]:not([data-im-standalone])
     --im-secondary: #52525b;
   }
   [data-im-layout] {
-    color-scheme: light;
+    color-scheme: only light;
     --im-line: var(--sl-line);
     --im-muted: #52525b;
     --im-item: var(--kit-chip-bg);

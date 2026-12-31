@@ -66,7 +66,8 @@ function stampTheme(choice: string) {
   if (choice === COLOURFUL) root.dataset.colourful = '';
   else delete root.dataset.colourful;
   root.dataset.systemTone = choice === SYSTEM_LIGHT || choice === SCROLLER_LIGHT || choice === IMMERSIVE_LIGHT ? 'light' : 'dark';
-  root.style.colorScheme = isLightChoice(choice) ? 'light' : 'dark';
+  // `only` stops a browser's own dark mode repainting a light theme grey.
+  root.style.colorScheme = isLightChoice(choice) ? 'only light' : 'dark';
 }
 
 /**

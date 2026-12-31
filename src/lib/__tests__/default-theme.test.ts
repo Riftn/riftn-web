@@ -39,6 +39,11 @@ describe('default theme', () => {
     expect(startingTheme()).toBe('system-light');
   });
 
+  it('keeps a browser dark mode from repainting the light themes', () => {
+    expect(readFileSync('src/index.css', 'utf8')).toContain('color-scheme: only light !important;');
+    expect(readFileSync('src/contexts/ThemeContext.tsx', 'utf8')).toContain("? 'only light' : 'dark'");
+  });
+
   it('does not make a manual Winter pick the next default', () => {
     saveTheme('winter');
     expect(startingTheme()).toBe('winter');

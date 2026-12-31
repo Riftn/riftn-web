@@ -569,6 +569,13 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* A phone browser in its own dark mode (Samsung Internet) repaints a light
+   theme grey. `only` opts out. It has to beat the plain `light` the first
+   paint script sets inline. The stream overlay stays see-through. */
+html:is([data-theme="light"], [data-system-tone="light"]):not([data-obs-overlay]) {
+  color-scheme: only light !important;
+}
+
 /* vaul paints a ::after 200% tall below every bottom sheet (cover for an
    upward overshoot). In a sheet that scrolls itself that box is scrollable
    overflow: a wheel or swipe on the sheet's fixed parts (top bar, tool bar)
