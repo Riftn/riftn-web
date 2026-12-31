@@ -14,6 +14,7 @@ import { isNewYearFinale, lessMotion } from '@/lib/new-year';
 import { DEHUB_MARK_PATH } from '../halloween/dehub-mark-path';
 import { WORDMARK_PARTS, WORDMARK_ROCKET } from './new-year-artwork';
 import { drawLogo, drawSky, lookFor, LOGO_SECONDS, type LogoArt } from './fireworks';
+import { useMotionOffer } from './motion-offer';
 import './new-year.css';
 
 const FRAME_MS = 1000 / 30;
@@ -90,6 +91,8 @@ export default function NewYearShow() {
   const { theme, themeChoice } = useAppTheme();
   const covered = COVERED.test(useLocation().pathname);
   const light = themeChoice.endsWith('light');
+  // The Scroller theme's player hides the sky.
+  useMotionOffer(!covered && !themeChoice.startsWith('scroller'));
 
   useEffect(() => {
     document.documentElement.setAttribute('data-new-year', '');
@@ -145,7 +148,8 @@ export default function NewYearShow() {
     let timer = 0;
     let stop = () => {};
     const play = () => {
-      timer = window.setTimeout(play, LOGO_EVERY_MS);
+      // Held still, look again soon: the motion can be switched on at any moment.
+      timer = window.setTimeout(play, lessMotion() ? 1000 : LOGO_EVERY_MS);
       const logo = document.hidden || lessMotion() ? null : visibleLogo();
       if (!logo) return;
       const picture = PICTURES[logo.dataset.riftnLogo as keyof typeof PICTURES] ?? PICTURES.mark;

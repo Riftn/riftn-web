@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { isNewYear, isNewYearFinale, lessMotion } from '@/lib/new-year';
+import { isNewYear, isNewYearFinale, lessMotion, stillByDevice } from '@/lib/new-year';
 
 afterEach(() => {
   document.documentElement.className = '';
@@ -30,4 +30,14 @@ it('fills the sky for the first half minute of the year only', () => {
   expect(isNewYearFinale(new Date(2026, 11, 31, 23, 59, 59))).toBe(false);
   expect(isNewYearFinale(new Date(2027, 0, 1, 0, 0, 5))).toBe(true);
   expect(isNewYearFinale(new Date(2027, 0, 1, 0, 0, 31))).toBe(false);
+});
+
+it('offers motion only where the device is what holds the show still', () => {
+  const { classList } = document.documentElement;
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  expect(stillByDevice()).toBe(true);
+  classList.add('reduce-motion');
+  expect(stillByDevice()).toBe(false);
+  classList.replace('reduce-motion', 'motion-chosen');
+  expect(stillByDevice()).toBe(false);
 });

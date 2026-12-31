@@ -397,6 +397,7 @@ const ArcadeChessOnlinePage = React.lazy(() => import("./pages/ArcadeChessOnline
 // Games with friends: correspondence chess and Okey 101 (riftn-backend src/games).
 const ArcadeCorrespondenceChessPage = React.lazy(() => import("./pages/ArcadeCorrespondenceChessPage"));
 const ArcadeOkeyPage = React.lazy(() => import("./pages/ArcadeOkeyPage"));
+const ArcadePokerPage = React.lazy(() => import("./pages/ArcadePokerPage"));
 // SillyCoin: tap-to-mine idle game with in-game sending (riftn-backend src/games).
 const ArcadeSillyCoinPage = React.lazy(() => import("./pages/ArcadeSillyCoinPage"));
 // StreamWich: coins earned by streaming, paid by the server each live minute.
@@ -1096,6 +1097,7 @@ function OpenApp() {
               sit in the layout (see the cached pages below). */}
           <Route path="/arcade/correspondence-chess" element={<Suspense fallback={<PageLoader />}><ArcadeCorrespondenceChessPage /></Suspense>} />
           <Route path="/arcade/okey" element={<Suspense fallback={<PageLoader />}><ArcadeOkeyPage /></Suspense>} />
+          <Route path="/arcade/poker" element={<Suspense fallback={<PageLoader />}><ArcadePokerPage /></Suspense>} />
           <Route path="/arcade/sillycoin" element={<Suspense fallback={<PageLoader />}><ArcadeSillyCoinPage /></Suspense>} />
           <Route path="/arcade/streamwich" element={<Suspense fallback={<PageLoader />}><ArcadeStreamWichPage /></Suspense>} />
           <Route path="/arcade/playcoins" element={<Navigate to="/app/playcoins" replace />} />

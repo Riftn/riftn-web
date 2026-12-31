@@ -15,7 +15,7 @@ for (const page of ['feedbuilder', 'premium', 'pricing', 'depin', 'connect', 'ad
   'dehub-app', 'admin-manual', 'guide', 'compare', 'converter', 'cinema', 'apps', 'dex', 'migrate-youtube', 'tv-app',
   'gpu', 'podcasters', 'files', 'books', 'moderation', 'packs', 'superpowers', 'playcoins', 'week', 'friends', 'earnings',
   'fraction-earnings', 'filters', 'debates', 'nftmarket', 'launchpad']) EXACT[`/${page}`] = page;
-for (const game of ['okey', 'sillycoin', 'streamwich', 'gratitude', 'spend', 'chestard', 'splurge']) EXACT[`/arcade/${game}`] = game;
+for (const game of ['okey', 'poker', 'sillycoin', 'streamwich', 'gratitude', 'spend', 'chestard', 'splurge']) EXACT[`/arcade/${game}`] = game;
 
 const PATTERNS: [RegExp, string][] = [
   [/^\/creator\/gallery\/[^/]+$/, 'creator-gallery-item'],

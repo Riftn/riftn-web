@@ -243,7 +243,7 @@ const OG_CARD_ROUTES = new Set([
   'arcade', 'arcade/kings-gambit', 'arcade/claude-of-duty', 'arcade/jungle-trail',
   'arcade/street-slayer',
   'arcade/trenchstar', 'arcade/love-lock-bridge',
-  'arcade/correspondence-chess', 'arcade/okey', 'arcade/sillycoin', 'arcade/streamwich', 'arcade/playcoins', 'arcade/gratitude', 'arcade/chestard', 'arcade/splurge', 'arcade/spend',
+  'arcade/correspondence-chess', 'arcade/okey', 'arcade/poker', 'arcade/sillycoin', 'arcade/streamwich', 'arcade/playcoins', 'arcade/gratitude', 'arcade/chestard', 'arcade/splurge', 'arcade/spend',
   'music/binary-metal',
   'apps', 'apps/dev',
   // App surfaces that had no card of their own and unfurled as the homepage.
@@ -1580,6 +1580,7 @@ const MARKETING_PAGES = {
 <li><a href="${APP_URL}/arcade/street-slayer">Street Slayer</a>, a side-scrolling beat 'em up down a neon-lit street, built for Riftn rather than found.</li>
 <li><a href="${APP_URL}/arcade/trenchstar">Chartopia</a>, a trading floor you can walk, built out of forty live market screens.</li>
 <li><a href="${APP_URL}/arcade/correspondence-chess">Correspondence Chess: Play A Friend At Your Own Pace</a></li>
+<li><a href="${APP_URL}/arcade/poker">Poker: Hold'em And Omaha With Free Chips</a></li>
 <li><a href="${APP_URL}/arcade/okey">Okey 101: Four Seats, Friends Or Bots</a></li>
 <li><a href="${APP_URL}/arcade/chestard">Chestard: Roll, Drop, Clear the Row</a></li>
 <li><a href="${APP_URL}/arcade/gratitude">Gratitude Pen Pals: Take Turns Being Grateful</a></li>
@@ -1675,6 +1676,15 @@ const MARKETING_PAGES = {
     bodyHtml: `<p>Chess the slow way. Challenge a friend by username, or post an open challenge anyone can take, and pick 1, 2, 3, 5 or 7 days per move.</p>
 <p>The board waits for you. When your opponent moves you get a notification, and a reminder when a move is close to running out. Offer a draw, resign, or share the game link so others can follow along.</p>
 <p><a href="${APP_URL}/arcade/correspondence-chess">Start a game</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
+  },
+  'arcade/poker': {
+    title: 'Free Poker With Friends | Riftn Arcade',
+    description: "Play Hold'em and Omaha with friends on Riftn. Free chips, table chat, tournaments and a shuffle you can check yourself. In your browser and the Riftn app.",
+    heading: "Poker: Hold'em And Omaha With Free Chips",
+    ...arcadeGameLd('/og/arcade-poker.jpg'),
+    bodyHtml: `<p>Open a room for up to six people, pick Hold'em or four-card Omaha, and set the blinds. Talk in the table chat, send a voice note, or start a tournament with re-entries. You can also practice with bots.</p>
+<p>Chips are free and only for fun. They can't be bought, sold or cashed out. The deck is locked before every player's device adds a random number to the shuffle, and anyone at the table can check the hand afterwards. The rules and the shuffle are open source.</p>
+<p><a href="${APP_URL}/arcade/poker">Find a table</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
   },
   'arcade/okey': {
     title: 'Okey 101 With Friends | Riftn Arcade',

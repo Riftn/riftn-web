@@ -142,6 +142,20 @@ const SIGNS = {
     s.lit(name, { top: '#fbffd2', foot: '#8be04a', deep: 15 }).lamps(along(path, 23, false), { colour: '#ffd98a', size: 4, of: 4 });
     return s;
   },
+  /** The name between the four suits, in theatre letters with running lamps. */
+  poker() {
+    const s = new Sign(), name = mid(word('limelight', 'POKER', 132, { track: 12 })), b = box(name), y = -196;
+    const heart = (x, k) => [curve([x, y + 38 * k], [[-46 * k + x, y], [-40 * k + x, y - 42 * k], [x, y - 16 * k]], [[40 * k + x, y - 42 * k], [46 * k + x, y], [x, y + 38 * k]])];
+    const foot = (x) => [[[x - 4, y + 4], [x + 4, y + 4], [x + 15, y + 38], [x - 15, y + 38]]];
+    const spade = join(scale(heart(0, 1), 1, -1, 0, y).map((ring) => ring), foot(0)), club = join(disc(0, y - 17, 17), disc(-18, y + 9, 17), disc(18, y + 9, 17), disc(0, y + 4, 12), foot(0));
+    const suits = [[spade, -168, '#e8f4ff', '#8fb8e8'], [heart(0, 1), -56, '#ff8a86', '#f0202c'], [club, 56, '#e8f4ff', '#8fb8e8'], [[[[0, y - 38], [29, y], [0, y + 38], [-29, y]]], 168, '#ff8a86', '#f0202c']];
+    const rail = rect(b.l - 64, -154, b.w + 128, 184, 84);
+    s.metal(join(grow(rail, 9), ...suits.map(([shape, x]) => grow(move(shape, x, 0), 8)), rect(-190, -160, 380, 30)), { top: '#3a241a', foot: '#170d09' });
+    s.lit(rail, { z: 10, deep: 6, top: '#1f7a5c', foot: '#0c3c2e', lamp: 0.55 });
+    suits.forEach(([shape, x, top, low], i) => s.lit(move(shape, x, 0), { top, foot: low, deep: 14, stir: 3, beat: i / 4 }));
+    s.lit(name, { z: 16, top: '#fffaf0', foot: '#ffd27a', deep: 15 }).lamps(along(grow(rail, -8)[0], 27), { colour: '#ffe2a0', size: 4, z: 16 });
+    return s;
+  },
   /** Four tiles off the rack, and the 101 in a tube. */
   okey() {
     const s = new Sign(), colours = ['#ff2e3f', '#20242e', '#ffab00', '#1f7bff'], lit = ['#ff5a66', '#4c5468', '#ffc23d', '#4c9bff'];

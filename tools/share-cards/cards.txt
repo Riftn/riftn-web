@@ -108,6 +108,7 @@ arcade-gratitude | Gratitude Pen Pals | Take turns. No repeats. Don't miss yours
 arcade-home-for-christmas | Home for Christmas | Get three baby squirrels home through the snow | arcade/home-for-christmas | public/arcade/home-for-christmas.webp@72,50
 arcade-jungle-trail | Jungle Trail | Walk through a rainforest. No score, no timer. | arcade/jungle-trail | public/arcade/jungle-trail.webp@60,50
 arcade-love-lock-bridge | Love Lock Bridge | Write a message and leave your lock | arcade/love-lock-bridge | public/arcade/love-lock-bridge.webp#420,60,604,520
+arcade-poker | Free poker | Hold'em and Omaha with friends. | arcade/poker | tools/share-cards/art/arcade-poker.jpg
 arcade-okey | Okey 101 | Open a table. Bots fill the empty seats. | arcade/okey | tools/share-cards/art/arcade-okey.jpg#
 arcade-playcoins | PlayCoins | Make your own play coin and send it to friends | arcade/playcoins | tools/share-cards/art/arcade-playcoins.jpg#
 arcade-sillycoin | SillyCoin | Tap to mine. Send coins to friends. | arcade/sillycoin | tools/share-cards/art/arcade-sillycoin.jpg#

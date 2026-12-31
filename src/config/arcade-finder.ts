@@ -25,6 +25,7 @@ export const GAME_FACTS: Record<string, GameFacts> = {
   'claude-of-duty': { genre: 'action', ways: ['single', 'multi', 'online'], added: '2026-08-12', ram: 8 },
   'kings-gambit': { genre: 'table', ways: ['single', 'multi', 'online'], added: '2026-08-12', ram: 4 },
   'jungle-trail': { genre: 'explore', ways: ['single'], added: '2026-08-12', ram: 8 },
+  poker: { genre: 'table', ways: ['single', 'multi', 'online'], added: '2026-12-31', ram: 4 },
   okey: { genre: 'table', ways: ['single', 'multi', 'online'], added: '2026-11-22', ram: 4 },
   trenchstar: { genre: 'explore', ways: ['single', 'multi', 'online'], added: '2026-08-19', ram: 8 },
   chestard: { genre: 'puzzle', ways: ['single'], added: '2026-11-24', ram: 4 },
