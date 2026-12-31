@@ -900,7 +900,10 @@ async function getBlogContent(request, env, slug) {
 }
 
 function relatedPostsHtml(manifest, currentSlug, limit = 5) {
-  const posts = [...manifest.values()].sort((a, b) =>
+  // A guide offered to Google suggests others that are too. The rest suggest
+  // everything, which with the blog index keeps the whole archive reachable.
+  const all = manifest.get(currentSlug)?.outOfGoogle;
+  const posts = [...manifest.values()].filter((p) => all || !p.outOfGoogle).sort((a, b) =>
     Date.parse(b.publishedAt || '1970') - Date.parse(a.publishedAt || '1970') || a.slug.localeCompare(b.slug));
   const at = posts.findIndex(p => p.slug === currentSlug);
   const tags = new Set(posts[at]?.tags || []);
@@ -1091,7 +1094,7 @@ function buildBlogHtml(post, canonicalUrl, contentHtml, manifest, wordCount, lis
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${escHtml(title)}</title>
 <meta name="description" content="${escHtml(description)}">
-<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">${post.outOfGoogle ? '\n<meta name="googlebot" content="noindex, follow">' : ''}
 <link rel="canonical" href="${escHtml(canonicalUrl)}">
 <link rel="alternate" type="application/rss+xml" title="Riftn Blog RSS Feed" href="${APP_URL}/rss.xml">
 <meta property="og:type" content="article">
