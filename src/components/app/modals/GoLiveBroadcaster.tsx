@@ -2457,17 +2457,22 @@ export function GoLiveBroadcaster({
   };
 
   /**
-   * Soundboard clips ride the published track — see SoundboardPanel. Without a
-   * graph (mic denied, or the fallback to the bare capture) injectSound is a
-   * no-op, so this fails loudly instead of lighting a pad that plays nothing.
+   * Soundboard clips go into the audio desk, so they need no mic. Without the
+   * desk they ride the mic's own graph, and with neither this fails loudly
+   * instead of lighting a pad that plays nothing.
    */
   const playClip = useCallback(
     async (blob: Blob) => {
+      if (deskRef.current) return deskRef.current.playSound(blob);
       if (!getProcessedStream()) throw new Error('No voice graph to mix into');
       await injectSound(blob);
     },
     [injectSound, getProcessedStream]
   );
+  const stopClip = useCallback(() => {
+    deskRef.current?.stopSound();
+    stopInjectedSound();
+  }, [stopInjectedSound]);
 
   const toggleVideo = () => {
     const track = streamRef.current?.getVideoTracks()[0];
@@ -3200,8 +3205,8 @@ export function GoLiveBroadcaster({
           floating={fullBleed}
           active pressed={openPanel === 'sounds'}
           onClick={() => toggleTool('sounds')}
-          disabled={phase === 'error' || !hasMic}
-          label={hasMic ? _copy("copy.07ff885c843a", { defaultValue: "Soundboard" }) : _copy("copy.9cd12c3c2540", { defaultValue: "The soundboard needs a microphone" })}
+          disabled={phase === 'error' || (!hasMic && !desk)}
+          label={hasMic || desk ? _copy("copy.07ff885c843a", { defaultValue: "Soundboard" }) : _copy("copy.9cd12c3c2540", { defaultValue: "The soundboard needs a microphone" })}
         >
           <Music className="h-5 w-5" />
         </ControlButton>
@@ -3538,8 +3543,7 @@ export function GoLiveBroadcaster({
         isVisible={openPanel === 'sounds'}
         onClose={() => setTool(null)}
         playClip={playClip}
-        stopClip={stopInjectedSound}
-        errorMessage="Could not play that. Your microphone feed is not running"
+        stopClip={stopClip}
       />
       </div>
       </div>

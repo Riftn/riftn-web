@@ -82,7 +82,6 @@ import { getMediaUrl, getAuthToken, uploadLiveChatVoice, uploadChatImage } from 
 import { addStreamModerator, banFromStreams, pinLiveChatMessage, timeOutInStream, unpinLiveChatMessage, streamChatRoomId } from '@/lib/api/dehub/livechat';
 import { VoiceRecorder } from '@/components/app/chat/VoiceRecorder';
 import { VoiceWaveformPlayer } from '@/components/app/chat/VoiceWaveformPlayer';
-import { EmojiPicker } from '@/components/app/chat/EmojiPicker';
 import { EmojiGifPicker } from '@/components/app/chat/EmojiGifPicker';
 import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
@@ -1800,10 +1799,11 @@ export function LivePostChat({ tokenId, streamId: liveStreamId, totalViews, isOf
               />
             )}
             {canPickEmoji && (
-              <div data-live-emoji className="contents">
-                <EmojiPicker
-                  label={t('emojiPicker.tabEmoji', { defaultValue: 'Emoji' })}
-                  overVideo={overlay}
+              <div data-live-emoji data-keep-dark={overlay ? '' : undefined} className="contents">
+                <EmojiGifPicker
+                  triggerLabel={t('emojiPicker.tabEmoji', { defaultValue: 'Emoji' })}
+                  triggerClassName={overlay ? 'shrink-0 hover:bg-white/10' : 'shrink-0 text-zinc-400'}
+                  onGifSelect={handleGifSelect}
                   onEmojiSelect={(emoji) => {
                     setNewMessage((draft) => draft + emoji);
                     mention.handleClose();

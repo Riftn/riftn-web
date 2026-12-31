@@ -28,6 +28,7 @@ import { SQUARE, type ArcadePlace } from './arcade-places';
 import { chooseMotion, HOME, soon, wantsMotion } from './arcade-view';
 import { carry } from './street/portal';
 import { parkStreet, roomFor, streetParked, takeStreet } from './street/parked';
+import { PAD_LOOK, type PadLook } from '@/lib/pad-look';
 import { nightStart } from './street/moonlight';
 import { openStreet, type Street, type StreetEvents, type Way } from './street/world';
 import { NEXT, PREVIOUS, type Sight } from './street/marquee';
@@ -216,6 +217,16 @@ export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, on
     return () => { window.removeEventListener('keydown', down); window.removeEventListener('keyup', up); window.removeEventListener('blur', drop); };
   }, []);
 
+  // The right stick of a controller. Everything else it does arrives as keys.
+  const [padded, setPadded] = useState(() => 'pad' in document.documentElement.dataset);
+  useEffect(() => {
+    const turn = (event: Event) => { const { x, y } = (event as PadLook).detail; setPadded(true); street.current?.look(x * 0.55, y * 0.55); };
+    const plugged = () => setPadded(true);
+    window.addEventListener(PAD_LOOK, turn);
+    window.addEventListener('gamepadconnected', plugged);
+    return () => { window.removeEventListener(PAD_LOOK, turn); window.removeEventListener('gamepadconnected', plugged); };
+  }, []);
+
   const [full, setFull] = useState(() => Boolean(document.fullscreenElement));
   useEffect(() => {
     const changed = () => setFull(Boolean(document.fullscreenElement));
@@ -318,7 +329,7 @@ export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, on
             {place.id === SQUARE.slug && <SquareLine />}
           </p>
         ) : !open && front !== HOME && (
-          <p data-for="mouse">{t('arcade.walkMouse', 'Double-click the ground to move, or use WASD or the arrow keys. Drag to look around.')}</p>
+          <p data-for="mouse">{padded ? t('arcade.walkPad', 'Left stick walks, right stick looks. A plays, LB and RB change game, Start picks the buttons.') : t('arcade.walkMouse', 'Double-click the ground to move, or use WASD or the arrow keys. Drag to look around.')}</p>
         )}
         <StreetLook look={(x, y) => street.current?.look(x, y)} />
         {actions && <div data-street-actions>

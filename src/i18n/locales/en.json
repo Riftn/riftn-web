@@ -7244,6 +7244,7 @@
     "motionOff": "Stop animations",
     "motionOn": "Play animations",
     "walkMouse": "Double-click the ground to move, or use WASD or the arrow keys. Drag to look around.",
+    "walkPad": "Left stick walks, right stick looks. A plays, LB and RB change game, Start picks the buttons.",
     "startWalking": "Start walking",
     "walkStreet": "Walk the street",
     "previousGame": "Previous game",

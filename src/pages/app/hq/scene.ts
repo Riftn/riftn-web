@@ -18,6 +18,7 @@ import { cleaners } from './cleaners';
 import { dayPlan, minutesNow } from './day';
 import { bolt, cigarette, lunchTable, places, wisp } from './lunch';
 import { television, TV, tvReach } from './tv';
+import { PAD_LOOK, type PadLook } from '@/lib/pad-look';
 import { BEAT, fixtures, LENGTH } from './lightshow';
 import { breaks, dances, person, type Move } from './people';
 import { hearing, voiceFrom } from './desk-sounds';
@@ -228,6 +229,9 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
   },options);
   window.addEventListener('keyup',e=>keys.delete(e.code),options);
   window.addEventListener('blur',stop,options);
+  // The right stick of a controller.
+  const turning=new T.Vector2();
+  window.addEventListener(PAD_LOOK,e=>{const {x,y}=(e as PadLook).detail;turning.set(x,y);},options);
   let startX=0,startY=0,px=0,py=0;
   const ray=new T.Raycaster();
   /** Where a pointer touches the glass, if it does. */
@@ -452,7 +456,8 @@ export function enter(host: HTMLElement, {proximity,inspect,...report}: Report) 
     const behind=Math.min(LONGEST,Math.max(0,time-previous)/1000), dt=Math.min(.095,behind);previous=time;
     const held=(code:string)=>Number(keys.has(code));
     const p=camera.position;
-    if(!paused && !atWall)camera.rotation.y+=(held('ArrowLeft')-held('ArrowRight'))*dt*1.85;
+    if(!paused && !atWall)camera.rotation.y+=(held('ArrowLeft')-held('ArrowRight')-turning.x*1.3)*dt*1.85;
+    if(!paused && !atWall && turning.y)camera.rotation.x=T.MathUtils.clamp(camera.rotation.x-turning.y*dt*1.5,-1.1,1);
     if(!paused){
       const f=Math.max(held('KeyW'),held('ArrowUp'))-Math.max(held('KeyS'),held('ArrowDown'))-analog.y;
       const s=held('KeyD')-held('KeyA')+analog.x, a=camera.rotation.y;

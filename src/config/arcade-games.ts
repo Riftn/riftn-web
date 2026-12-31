@@ -476,7 +476,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     bootTauMs: 200,
     buildUrl: () => '/faultline-game/index.html',
     exitSource: 'faultline-game',
-    allow: 'fullscreen',
+    allow: 'fullscreen; gamepad',
     checkCapability: () => ({ ok: true, reason: '', detail: '' }),
   },
   {
@@ -495,7 +495,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     saves: true,
     cup: true,
     manual: true,
-    allow: 'fullscreen',
+    allow: 'fullscreen; gamepad',
     checkCapability: () => ({ ok: true, reason: '', detail: '' }),
   },
   {
@@ -516,7 +516,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     buildUrl: () => GODS_EYE_URL,
     bootTauMs: 8000,
     exitSource: 'gods-eye-view',
-    allow: 'fullscreen; autoplay',
+    allow: 'fullscreen; autoplay; gamepad',
     checkCapability: () => requireHardwareWebgl(_translateCopy("copy.37be1c23c77c", { defaultValue: "The globe" }), true),
     socialPresence: true,
   },
@@ -559,7 +559,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     // failure would look exactly like a machine with no headset rather than
     // like a withheld permission. It works standalone either way, which is
     // precisely what makes this cheap to miss.
-    allow: 'fullscreen; autoplay; xr-spatial-tracking; microphone',
+    allow: 'fullscreen; autoplay; xr-spatial-tracking; microphone; gamepad',
     // Ours, in this repo, and the only frame that gets same-origin — the desk
     // monitors are the real Riftn pages and dehub.io answers SAMEORIGIN, which
     // an opaque parent can never satisfy. See FIRST_PARTY_SANDBOX.
@@ -637,7 +637,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     exitSource: 'chess-game',
     // Pointer lock is not requested: the board is driven by clicks and an orbit
     // drag, and grabbing the cursor would only make it harder to aim at a square.
-    allow: 'fullscreen; autoplay',
+    allow: 'fullscreen; autoplay; gamepad',
     // Crownfall also has a flat board when GPU rendering is unavailable.
     checkCapability: requireCanvas,
     /**
@@ -744,7 +744,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     bootTauMs: 14000,
     readySource: 'jungle-game',
     exitSource: 'jungle-game',
-    allow: 'pointer-lock; fullscreen; autoplay',
+    allow: 'pointer-lock; fullscreen; autoplay; gamepad',
     // WebGL 1 is enough here: the engine targets r170 and does not require a
     // WebGL2 context.
     checkCapability: () => requireHardwareWebgl(_translateCopy("copy.dfead53d0c4f", { defaultValue: "The walk" }), false),
@@ -779,7 +779,7 @@ export const UNLISTED_ARCADE_GAMES: ArcadeGame[] = [
     // once the scene is parsed; the engine itself comes from a CDN after that.
     bootTauMs: 6000,
     exitSource: 'love-lock-bridge',
-    allow: 'fullscreen; autoplay',
+    allow: 'fullscreen; autoplay; gamepad',
     checkCapability: () => requireHardwareWebgl('The bridge', true),
     unlisted: true,
   },
