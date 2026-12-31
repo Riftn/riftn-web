@@ -6,7 +6,7 @@ import { gameVoice, type VoiceRoster, type VoiceVolumes } from '@/lib/game-voice
 import { signIn } from '../app/hq/useTogether';
 import type { Pass } from './air';
 import { myLook } from './look';
-import { added, emotes, far, near, recalled, type Card, type Corner, type Earlier, type Hall, type Line, type Look } from './wire';
+import { KEEP, added, emotes, far, near, recalled, type Card, type Corner, type Earlier, type Hall, type Line, type Look } from './wire';
 import type { Walk } from './walk';
 
 export type Refusal = 'signin' | 'slow' | 'refused' | 'banned' | 'away' | 'empty' | 'taken' | 'full';
@@ -29,6 +29,8 @@ export function useSquare({ on, embedded, account, code, build }: {
   const [corners, setCorners] = useState<Corner[]>([]);
   const [count, setCount] = useState(0);
   const [lines, setLines] = useState<Line[]>([]);
+  /** The line that older ones can still be fetched before, or null at the first there is. */
+  const [before, setBefore] = useState<number | null>(null);
   const [pass, setPass] = useState<Pass | null>(null);
   const [tips, setTips] = useState<Tips | null>(null);
   const [failed, setFailed] = useState(false);
@@ -84,7 +86,7 @@ export function useSquare({ on, embedded, account, code, build }: {
       line.on('f', (packed: string) => walk.current?.far(far(packed)));
       line.on('halls', (next: (Hall | null)[]) => { setHalls(next); walk.current?.halls(next); });
       line.on('chat', (said: Line) => setLines(old => added(old, said)));
-      line.on('past', (past: Earlier[]) => setLines(old => recalled(old, past)));
+      line.on('past', (past: Earlier[], next?: number | null) => { setLines(old => recalled(old, past)); setBefore(next ?? null); });
       line.on('tipped', ({ n, to, amount }: { n: number; to: string; amount: number }) => walk.current?.tipped(n, to, amount));
       line.on('ended', () => setPass(null));
       if (embedded) gameVoice.lend(token);
@@ -101,7 +103,7 @@ export function useSquare({ on, embedded, account, code, build }: {
     return () => {
       life.abort(); clearInterval(timer); line?.disconnect(); socket.current = null; gameVoice.roster(null);
       walk.current?.dispose(); walk.current = null; known.clear();
-      setState('out'); setLines([]); setPass(null);
+      setState('out'); setLines([]); setBefore(null); setPass(null);
     };
   }, [on, embedded, account, code]);
 
@@ -114,8 +116,19 @@ export function useSquare({ on, embedded, account, code, build }: {
     if ('hall' in reply && reply.hall) { setPass(reply.hall); return { pass: reply.hall }; }
     return { error: reply.error as Refusal };
   }, [ask]);
+  const reading = useRef(false), full = lines.length >= KEEP;
+  /** Fetches the lines before the oldest, one page at a time. */
+  const earlier = useCallback(async () => {
+    if (!before || full || reading.current) return;
+    reading.current = true;
+    // The server answers one page every fifth of a second.
+    const [reply] = await Promise.all([ask<{ past?: Earlier[]; next?: number | null; error?: string }>('earlier', { before }), new Promise(done => setTimeout(done, 250))]);
+    reading.current = false;
+    if (!('past' in reply) || !reply.past) return;
+    const { past, next } = reply; setLines(old => recalled(old, past)); setBefore(next ?? null);
+  }, [ask, before, full]);
   return {
-    state, failed, tips, me, halls, corners, count, lines, pass, walk, names,
+    earlier, state, failed, tips, me, halls, corners, count, lines, pass, walk, names,
     host,
     say: useCallback(async (text: string) => (await ask<{ error?: Refusal }>('chat', { text })).error, [ask]),
     end: useCallback((corner: number) => ask('end', { corner }), [ask]),

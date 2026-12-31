@@ -37,7 +37,7 @@ import { BAR, part, queue } from './songs';
 import { BACK, conjuring, GONE, LINES, SHOW, thanks } from './troupe';
 import { speaking } from './voice';
 import { stroller, strollers, VISITORS } from './visitors';
-import { added, recalled, far, near } from './wire';
+import { KEEP, added, recalled, far, near } from './wire';
 
 const corners = [{ x: -2.6, z: -6, s: 1.3, tint: '#fff' }, { x: 15, z: -11, s: 1, tint: '#fff' }];
 const pack = (...numbers: number[]) => btoa(String.fromCharCode(...numbers));
@@ -349,7 +349,7 @@ describe('what was written before you came', () => {
     const all = recalled(live, past);
     expect(all.map(({ id, n, own }) => [id, n, own])).toEqual([[5, 0, true], [6, 0, undefined], [7, 4, undefined]]); expect(all[2]).toBe(live[0]);
     expect(recalled(all, past)).toEqual(all);
-    expect(added(Array.from({ length: 60 }, (_, id) => ({ id, n: 1, name: 'Ava', text: '' })), live[0])).toHaveLength(60);
+    expect(added(Array.from({ length: KEEP }, (_, id) => ({ id, n: 1, name: 'Ava', text: '' })), live[0])).toHaveLength(KEEP);
   });
 });
 
