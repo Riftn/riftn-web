@@ -106,7 +106,7 @@ export function ScrollerMenu({ feed, onCreate }: {
           }}>
             {compact
               ? <img src="/brand/riftn-icon-white.svg" width={26} height={26} alt="Riftn" />
-              : <img src="/brand/riftn-wordmark-white.svg" height={24} alt="Riftn" />}
+              : <img data-riftn-logo="word" src="/brand/riftn-wordmark-white.svg" height={24} alt="Riftn" />}
           </button>
           {!narrow && <button className="scroller-collapse" onClick={toggleCollapse}
             aria-expanded={!compact} aria-label={t('copy.041aefc44394', 'Toggle sidebar')}><Menu size={19} /></button>}

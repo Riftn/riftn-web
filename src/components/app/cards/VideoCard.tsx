@@ -772,8 +772,6 @@ interface VideoCardProps {
   aboveFold?: boolean;
   /** On Home, keep nearby cards on posters until the visitor uses the feed. */
   deferMediaOnBoot?: boolean;
-  /** Square and wide landing videos keep their identity above the player. */
-  firstFeedPost?: boolean;
   /** Ended live with no playable replay yet: what to say instead of controls. */
   replayPhase?: ReplayPhase;
   /** Lets the card flip a live post to its replay state when the room ends. */
@@ -824,7 +822,7 @@ function unmutePlaying(video: HTMLVideoElement, onRefused: () => void) {
   const timer = setTimeout(() => video.removeEventListener('pause', settle), 300);
 }
 
-const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = false, inlinePostCard = false, postCreator, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, audioDeck, aboveFold = false, deferMediaOnBoot = false, firstFeedPost = false, onOpenComments, onPostPlayback, replayPhase, onLiveEnded }: VideoCardProps) {
+const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = false, inlinePostCard = false, postCreator, onBack, isImmersive = false, disableAutoplay = false, hideActions = false, audioDeck, aboveFold = false, deferMediaOnBoot = false, onOpenComments, onPostPlayback, replayPhase, onLiveEnded }: VideoCardProps) {
   const { previewHandoff, openAudienceProfile } = usePreviewAudienceProfile(
     video.id, video.title, video.creatorUsername ? `@${video.creatorUsername}` : video.channel, video.channelAvatar,
   );
@@ -1844,7 +1842,6 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
     : measuredAspect;
   const mediaAspect = useFeedFrameAspect(`video:${video.id}`, video.isAudio ? DEFAULT_ASPECT : previewAspect,
     containerRef, !postPage && !isImmersive && !isFullscreen);
-  const headerAboveMedia = firstFeedPost && !video.isAudio && !video.isLivePost && mediaAspect >= 1;
   const cropFeedVideo = !isImmersive && !isFullscreen && !video.isAudio;
   // The size preference sets the preview frame independently of the clip.
   const feedVideoShape = useFeedVideoShape();
@@ -2830,7 +2827,6 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
       data-stats-token={video.isAd ? undefined : video.id}
       onContextMenu={video.isAd ? undefined : onPostContextMenu}
       data-feed-video={!postPage && !video.isAudio && !video.isLivePost && !video.isAd ? '' : undefined}
-      data-video-header-above={headerAboveMedia ? '' : undefined}
       onClick={isImmersive || stage ? undefined : handleCardClick}
       className={isImmersive || stage
         ? "overflow-hidden isolate"
@@ -2850,7 +2846,7 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
     >
       {/* Header with AI and menu buttons - hidden in immersive mode and carousel (hideActions) mode */}
       {!isImmersive && !hideActions && !stage && (
-        <div data-card-head={headerAboveMedia || audioRow ? 'plain' : ''} className="flex items-start justify-between">
+        <div data-card-head="plain" className="flex items-start justify-between">
           <CardHeader
             postPage={postPage}
             tokenId={videoTokenId}
@@ -3879,19 +3875,6 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
           further than the video above them — the one place this layout didn't
           line up with the home feed card. Drop it back to the bento's gutter. */}
       <div data-card-info hidden={!!audioDeck || undefined} className={`pt-3${isImmersive || stage ? ' px-3 lg:px-0' : ''}`}>
-        {/* System theme phone feed only (index.css): the options button sits
-            here, top right of the caption, instead of on the media. */}
-        {!isImmersive && !postPage && !stage && !hideActions && !audioRow && (
-          <div data-caption-options data-video-caption-actions data-has-boost={isOwnPost ? "" : undefined} className="hidden">
-            <PostShopButton tokenId={videoTokenId} className="flex h-8 w-8 items-center justify-center" iconClassName="w-5 h-5" />
-            {isOwnPost && (
-              <button data-caption-boost onClick={() => setShowBoostModal(true)} aria-label={t('postOptions.boostPost')} className="flex h-8 w-8 items-center justify-center">
-                <Zap className="w-5 h-5" />
-              </button>
-            )}
-            <PostHeaderOptionsButton iconSize={20} corner={false} className="text-white" onClick={() => { if (!walletAddress) { openLoginModal(); return; } setShowOptionsDrawer(true); }} />
-          </div>
-        )}
         {/* Creator info with action buttons - mobile/tablet immersive view only (hidden on desktop where SinglePostPage renders DesktopCreatorInfo) */}
         {(isImmersive || stage) && (
           <div className="lg:hidden">

@@ -880,7 +880,7 @@ html[data-theme="scroller"][data-system-tone="light"] {
   --control-ink: #0b0b0d;
   --control-edge: #dcdce1;
   background: #fff;
-  color-scheme: light;
+  color-scheme: only light;
 }
 html[data-theme="scroller"][data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_):not(#_) {
   & :is([data-main-panel], [data-theme-page-surface], [data-post-overlay-backdrop]) { background-color: #fff; color: var(--scroller-ink); }

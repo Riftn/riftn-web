@@ -1,6 +1,6 @@
 /**
  * Settings → Appearance: Christmas decorations, off by default, gone after
- * 6 January (lib/christmas-decor, components/app/christmas/XmasDecor).
+ * 30 December (lib/christmas-decor, components/app/christmas/XmasDecor).
  */
 
 import { useTranslation } from 'react-i18next';

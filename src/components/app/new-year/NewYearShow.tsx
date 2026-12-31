@@ -20,6 +20,8 @@ const FRAME_MS = 1000 / 30;
 const GAP = { phone: 1.4, wide: 0.95, finale: 0.4 };
 const FIRST_LOGO_MS = 2500;
 const LOGO_EVERY_MS = 24_000;
+/** Where the top bars end: bursts stay whole below them. */
+const BARS = { phone: 100, wide: 60, immersive: 116 };
 /** Room around the logo for its sparks. */
 const PAD = 56;
 /** Pages filled edge to edge by video or a game: nobody would see the sky. */
@@ -104,17 +106,19 @@ export default function NewYearShow() {
     let g: CanvasRenderingContext2D | null = null;
     let w = 0;
     let h = 0;
+    let top = 0;
     let t = 0;
     let last = 0;
     let raf = 0;
     const paint = () => {
       if (!g) return;
       g.clearRect(0, 0, w, h);
-      drawSky(g, w, h, t, look, isNewYearFinale() ? GAP.finale : w >= 1024 ? GAP.wide : GAP.phone);
+      drawSky(g, w, h, t, look, isNewYearFinale() ? GAP.finale : w >= 1024 ? GAP.wide : GAP.phone, top);
     };
     const resize = () => {
       w = canvas.clientWidth;
       h = canvas.clientHeight;
+      top = (w < 1024 ? BARS.phone : theme === 'immersive' ? BARS.immersive : BARS.wide) + (parseFloat(getComputedStyle(canvas).getPropertyValue('--notch')) || 0);
       g = sizeCanvas(canvas, w, h, Math.min(window.devicePixelRatio || 1, 1.5));
       // With motion off the sky holds one quiet picture.
       if (lessMotion()) t = 6;
@@ -175,7 +179,7 @@ export default function NewYearShow() {
         const now = logo.getBoundingClientRect();
         canvas.style.transform = `translate(${now.left - PAD}px, ${now.top - PAD}px)`;
         g.clearRect(0, 0, w, h);
-        drawLogo(g, shape, at, light ? '#080808' : '#ffffff', u, look);
+        drawLogo(g, shape, at, light ? '#080808' : '#ffffff', u, look, now.top + at.y - PAD);
       };
       stop = () => {
         cancelAnimationFrame(raf);

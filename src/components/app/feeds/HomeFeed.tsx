@@ -2118,7 +2118,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
         case 'post':
           return <FeedPostBgSlot key={`post-${item.data.id}`} post={item.data}><PostCard post={item.data} /></FeedPostBgSlot>;
         case 'video':
-          return <VideoCard key={`video-${item.data.id}`} video={item.data} aboveFold={eager} deferMediaOnBoot firstFeedPost={firstFeedPost} disableAutoplay={shouldSkipInlineAutoplay()} />;
+          return <VideoCard key={`video-${item.data.id}`} video={item.data} aboveFold={eager} deferMediaOnBoot disableAutoplay={shouldSkipInlineAutoplay()} />;
         case 'image':
           return <ImageCard key={`image-${item.data.id}`} post={item.data} aboveFold={eager} />;
         case 'shorts':
