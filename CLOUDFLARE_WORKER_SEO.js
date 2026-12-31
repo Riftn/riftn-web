@@ -1629,7 +1629,7 @@ const MARKETING_PAGES = {
     title: 'Riftoff | Riftn Arcade',
     description: 'Play Riftoff free in your browser: hide in tall grass and hunt walking machines in a ruined green city. Six solo modes and online rooms for eight. No install.',
     heading: 'Riftoff: A Free Browser Shooter in an Overgrown City',
-    ...arcadeGameLd('/arcade/riftoff-3.webp'),
+    ...arcadeGameLd('/arcade/riftoff-4.webp'),
     bodyHtml: `<p>A first-person shooter in a city that nature took back. Sneak through tall grass, hunt walking machines in six solo modes, or play online with up to eight players.</p>
 <p>It is also hidden inside the War theme, where an arrow key offers to deploy you.</p>
 <h2>Controls</h2>
@@ -1800,7 +1800,7 @@ const MARKETING_PAGES = {
     title: 'Street Slayer | Riftn Arcade',
     description: "Play Street Slayer on Riftn, a side-scrolling beat 'em up down a neon-lit street, with three fighters and a boss. Free, in your browser, no install.",
     heading: "Street Slayer: A Neon-Street Beat 'Em Up",
-    ...arcadeGameLd('/arcade/street-slayer.webp'),
+    ...arcadeGameLd('/arcade/street-slayer-2.webp'),
     bodyHtml: `<p>A side-scrolling beat 'em up down a neon-lit street: pick one of three fighters, Mike, Indi or Lerone, then punch, kick and throw your way through everything the block sends at you.</p>
 <p>The only game in the arcade that was not found: it was commissioned for Riftn and built by Studio Shook Pixel, so it exists nowhere else. Arrows or WASD to move, Z to jump, four attack keys, and a full set of on-screen controls on a touchscreen.</p>
 <p><a href="${APP_URL}/arcade/street-slayer">Play Street Slayer</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,
@@ -1809,7 +1809,7 @@ const MARKETING_PAGES = {
     title: 'Chartopia | Riftn Arcade',
     description: 'The mother of all arenas. Trade like a time traveller with dozens of screens. Enjoy live feeds from Binance, Dexscreener or any thing you want from videos, to browser tabs and all between.',
     heading: 'Chartopia: A Trading Floor Built Out Of Live Markets',
-    ...arcadeGameLd('/arcade/trenchstar.webp'),
+    ...arcadeGameLd('/arcade/trenchstar-2.webp'),
     bodyHtml: `<p>The mother of all arenas. Trade like a time traveller with dozens of screens. Enjoy live feeds from Binance, Dexscreener or any thing you want from videos, to browser tabs and all between.</p>
 <p>Drag any screen to move it, drop it on another to swap them, and put a chart, a heatmap, a live web page or your own tab on any panel. Pick a character and walk the floor, or stay at the desk and fly the camera.</p>
 <p><a href="${APP_URL}/arcade/trenchstar">Take the desk</a> or <a href="${APP_URL}/arcade">see the whole arcade</a>.</p>`,

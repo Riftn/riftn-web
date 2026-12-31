@@ -53,3 +53,39 @@ export function floorTravel(motion: { ahead: number; aside: number; push: number
     },
   };
 }
+
+/** Two fingers this far off their first distance are pinching, not resting. */
+const PINCH_SLACK = 8;
+
+/**
+ * Fingers on the street, once there are two. Moving them apart gives a positive distance and together a negative one.
+ * The finger that stays down after a pinch does nothing, so letting go never jerks the view.
+ */
+export function pinchTouches() {
+  const down = new Map<number, { x: number; y: number }>();
+  let spread: number | null = null, walking = false;
+  const apart = () => { const [a, b] = [...down.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  return {
+    get on() { return spread !== null; },
+    press(id: number, x: number, y: number) {
+      if (down.size > 1) return;
+      down.set(id, { x, y });
+      if (down.size === 2) { spread = apart(); walking = false; }
+    },
+    move(id: number, x: number, y: number) {
+      const touch = down.get(id);
+      if (!touch) return 0;
+      touch.x = x; touch.y = y;
+      if (spread === null || down.size < 2) return 0;
+      const now = apart(), by = now - spread;
+      if (!walking && Math.abs(by) < PINCH_SLACK) return 0;
+      walking = true;
+      spread = now;
+      return by;
+    },
+    lift(id: number) {
+      down.delete(id);
+      if (!down.size) spread = null;
+    },
+  };
+}

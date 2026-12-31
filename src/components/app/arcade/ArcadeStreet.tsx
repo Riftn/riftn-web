@@ -293,7 +293,7 @@ export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, on
         {/* What a game is stands on its machine already. */}
         {place ? (
           <p aria-live="polite">
-            <span className="sr-only">{`${place.title}. ${place.by} ${place.maker.name}. ${place.price ? `${place.price}. ` : ''}${place.line}`}</span>
+            <span className="sr-only">{`${place.title}. ${place.original ? 'Riftn Originals' : `${place.by} ${place.maker.name}`}. ${place.price ? `${place.price}. ` : ''}${place.line}`}</span>
             {place.id === SQUARE.slug && <SquareLine />}
           </p>
         ) : !open && front !== HOME && (

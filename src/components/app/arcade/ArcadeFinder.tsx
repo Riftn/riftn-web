@@ -23,6 +23,7 @@ import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 import type { ArcadeMaker, ArcadePlace } from './arcade-places';
 import { smallArt } from './arcade-view';
+import { ORIGINALS } from './originals';
 import './arcade-finder.css';
 
 const WAY_ICON = { single: Profile, multi: Team, online: World } as const;
@@ -263,7 +264,9 @@ export function FindOnStreet({ places, open, onOpen, onPick, onList, onScores }:
         <img src={smallArt(place.art) ?? place.art} alt="" width={320} height={180} loading="lazy" decoding="async" className={cn('shrink-0 rounded-lg bg-black object-cover', wide ? 'aspect-video w-full' : 'h-[72px] w-24')} />
         <span className="flex w-full min-w-0 flex-1 flex-col gap-1">
           <span className="truncate text-[15px] font-semibold leading-5 text-white">{place.title}</span>
-          <span className="flex min-w-0 items-center gap-1.5"><Face maker={place.maker} className="size-5" /><Name maker={place.maker} className="text-[13px] leading-[18px] text-zinc-200" /></span>
+          {place.original
+            ? <span className="flex h-5 items-center"><svg role="img" aria-label="Riftn Originals" viewBox={`0 0 ${ORIGINALS.width} ${ORIGINALS.height}`} className="w-28 text-zinc-200"><path fill="currentColor" fillRule="evenodd" d={ORIGINALS.path} /></svg></span>
+            : <span className="flex min-w-0 items-center gap-1.5"><Face maker={place.maker} className="size-5" /><Name maker={place.maker} className="text-[13px] leading-[18px] text-zinc-200" /></span>}
           <Ways id={place.id} />
         </span>
       </button>

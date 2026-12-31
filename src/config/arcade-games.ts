@@ -99,7 +99,7 @@ export interface ArcadeGame {
   description: string;
   /** Verb for the card's button — these are different kinds of game. */
   action: string;
-  /** Card art: a real capture from the game, not marketing material. */
+  /** Card art: the poster of the game, or a capture from it. */
   art: string;
   /** The art already carries the game's name, so the card does not print it again. */
   artTitled?: boolean;
@@ -528,8 +528,9 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     get tagline() { return _translateCopy("copy.52c873592957", { defaultValue: "Step inside the live markets in 3D." }); },
     get description() { return _translateCopy("copy.a61d44ba33d5", { defaultValue: "The mother of all arenas. Trade like a time traveller with dozens of screens. Enjoy live feeds from Binance, Dexscreener or any thing you want from videos, to browser tabs and all between." }); },
     get action() { return _translateCopy("copy.d8e27d2f63dc", { defaultValue: "Take the desk" }); },
-    art: '/arcade/trenchstar.webp',
-    get artAlt() { return _translateCopy("copy.0fa895900e3b", { defaultValue: "A curved wall of live candle charts and market panels around a dark trading floor in Chartopia" }); },
+    art: '/arcade/trenchstar-2.webp',
+    artTitled: true,
+    artAlt: 'A trader in a long black coat before a giant green bull and red bear made of chart light',
     credit: {
       name: 'Chartopia',
       url: 'https://riftn.com',
@@ -574,8 +575,9 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     get tagline() { return _translateCopy("copy.883791f091e3", { defaultValue: "All-out brawls on neon streets." }); },
     get description() { return _translateCopy("copy.7a56c707abec", { defaultValue: "A side-scrolling beat ’em up down a neon-lit street: pick one of three fighters, then punch, kick and throw your way through everything the block sends at you." }); },
     get action() { return _translateCopy("copy.1ef142c8213e", { defaultValue: "Fight" }); },
-    art: '/arcade/street-slayer.webp',
-    get artAlt() { return _translateCopy("copy.4b6b806e9540", { defaultValue: "Three street fighters closing in on the player character outside a neon-lit shopfront in Street Slayer" }); },
+    art: '/arcade/street-slayer-2.webp',
+    artTitled: true,
+    artAlt: 'Three street fighters taking on a gang in a rainy neon back street',
     credit: {
       name: 'Street Slayer',
       // No `url`: this one was commissioned rather than found. See the interface.
@@ -659,7 +661,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     get tagline() { return _translateCopy("copy.10753f59abeb", { defaultValue: "Stalk a ruined city, hunt the machines." }); },
     get description() { return _translateCopy("copy.e54860d26fce", { defaultValue: "A first-person shooter in a city that nature took back. Sneak through tall grass, hunt walking machines in six solo modes, or play online with up to eight players." }); },
     get action() { return _translateCopy("copy.4c236daafb44", { defaultValue: "Deploy" }); },
-    art: '/arcade/riftoff-3.webp',
+    art: '/arcade/riftoff-4.webp',
     artTitled: true,
     // Read off the engine's own default bindings, not written from memory.
     get controls() {
@@ -671,7 +673,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
       _translateCopy("copy.ede9325a7987", { defaultValue: "On a phone, move with the stick on the left, drag to look around and tap the buttons on the right." }),
       ];
     },
-    get artAlt() { return _translateCopy("copy.4d255f6b5cec", { defaultValue: "First-person view of a taped-up rifle aimed at a tall walking machine with antlers and one red eye, in a ruined city full of plants" }); },
+    artAlt: 'A hooded hunter with a scoped rifle hiding in tall grass from a giant walking machine with one red eye',
     credit: {
       name: 'Claude of Duty',
       url: 'https://github.com/mshumer/Claude-of-Duty',

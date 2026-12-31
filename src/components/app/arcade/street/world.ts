@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { probeGpu } from '@/lib/game-gpu';
 import { HOME, smallArt, soon } from '../arcade-view';
-import { floorSpeed, floorTravel } from '../pad-ways';
+import { floorSpeed, floorTravel, pinchTouches } from '../pad-ways';
 import { backdrop } from './backdrop';
 import { streetFrame, waitForStreetPrograms } from './frame';
 import { PLANTER, planters } from './green';
@@ -921,11 +921,27 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     walkTo(Math.round(goal) + by);
   };
 
+  /** A pinch walks: fingers apart is forward, together is back. */
+  const pace = (by: number) => {
+    moved(); loose(); halt();
+    me.push = Math.max(-16, Math.min(16, me.push + by));
+    dirty = true;
+  };
+  // Safari has its own events for a trackpad pinch.
+  let grown = 1;
+  const grow = (event: Event) => {
+    event.preventDefault();
+    const { scale = 1 } = event as Event & { scale?: number };
+    if (event.type === 'gesturechange' && !into && !finger) pace(Math.log(scale / grown) * 40);
+    grown = scale;
+  };
+
   // The wheel walks the way you look, and lets go where it stops.
   const wheel = (event: WheelEvent) => {
-    if (event.ctrlKey) return;
     event.preventDefault();
     if (into) return;
+    // Two fingers on a trackpad arrive as a wheel with Ctrl: apart is negative.
+    if (event.ctrlKey) { if (event.deltaY) pace(-Math.max(-40, Math.min(40, event.deltaY)) / 3); return; }
     const raw = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX, delta = raw * (event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? 400 : 1);
     if (!delta) return;
     moved(); loose(); halt();
@@ -948,7 +964,12 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     return null;
   };
   let finger: { id: number; x: number; y: number; moved: boolean; look: boolean; turns?: boolean } | null = null;
+  const pinch = pinchTouches();
   const press = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse' && !into) {
+      pinch.press(event.pointerId, event.clientX, event.clientY);
+      if (finger) canvas.setPointerCapture(event.pointerId);
+    }
     if (finger) { finger.moved = true; trip.forgetTap(); return; }
     if (into || event.button) { trip.forgetTap(); return; }
     const look = event.pointerType === 'mouse';
@@ -979,6 +1000,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       if (!hoverFrame) hoverFrame = requestAnimationFrame(hover);
       return;
     }
+    const spread = pinch.move(event.pointerId, event.clientX, event.clientY);
+    if (pinch.on) { if (spread && !into) pace(spread * 220 / host.clientHeight); return; }
     if (event.pointerId !== finger.id) return;
     const x = finger.x - event.clientX, y = finger.y - event.clientY;
     if (!finger.moved && Math.hypot(x, y) < 9) return;
@@ -1005,6 +1028,12 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     dirty = true;
   };
   const lift = (event: PointerEvent) => {
+    if (pinch.on) {
+      pinch.lift(event.pointerId);
+      if (!pinch.on) finger = null;
+      return;
+    }
+    pinch.lift(event.pointerId);
     if (!finger || event.pointerId !== finger.id) return;
     const { moved } = finger;
     finger = null;
@@ -1029,6 +1058,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   };
   const lost = (event: Event) => { event.preventDefault(); fail(); };
   canvas.addEventListener('wheel', wheel, { passive: false });
+  canvas.addEventListener('gesturestart', grow, { passive: false });
+  canvas.addEventListener('gesturechange', grow, { passive: false });
   canvas.addEventListener('pointerdown', press);
   canvas.addEventListener('pointermove', move);
   canvas.addEventListener('pointerup', lift);
