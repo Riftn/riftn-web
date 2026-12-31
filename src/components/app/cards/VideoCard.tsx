@@ -1586,6 +1586,10 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
   // clip is, and the buttons only come back under the pointer or a tap.
   const thinLine = bareControls && !isContentGated && !isVideoNotReady && !postPage && !hideActions && (feedPreview || desktopFeedHug);
   const thinLineRef = useRef<HTMLSpanElement>(null);
+  // The line follows the pointer while you seek; playback moves it by itself.
+  useLayoutEffect(() => {
+    if (scrubbing && thinLineRef.current && duration > 0) thinLineRef.current.style.transform = `scaleX(${Math.min(1, currentTime / duration)})`;
+  }, [scrubbing, currentTime, duration]);
   const restHidden = isPlaying || (thinLine && !isTouchPrimary());
   const controlsVisible = splitControls || !restHidden || showControls || subsMenuOpen || volumeOpen;
   useEffect(() => {
@@ -1783,7 +1787,7 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
       const dur = videoRef.current.duration;
       if (!videoRef.current.ended) setAtEnd(false);
       if (controlsVisible && !scrubbingRef.current) setCurrentTime(ct);
-      if (thinLineRef.current && dur > 0) thinLineRef.current.style.transform = `scaleX(${Math.min(1, ct / dur)})`;
+      if (thinLineRef.current && dur > 0 && !scrubbingRef.current) thinLineRef.current.style.transform = `scaleX(${Math.min(1, ct / dur)})`;
 
       // Track video view progress (fires view when threshold met)
       if (dur > 0) {
@@ -3783,7 +3787,7 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
         )}
 
         {thinLine && (
-          <div data-video-line aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1">
+          <div data-video-line data-seeking={scrubbing || undefined} aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1">
             <span ref={thinLineRef} className="block h-full origin-left rtl:origin-right" />
           </div>
         )}

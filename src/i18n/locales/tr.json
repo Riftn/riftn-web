@@ -28210,6 +28210,8 @@
     "showIn": "Işık gösterisine {{time}}",
     "showOn": "Işık gösterisi şimdi başladı",
     "newYearIn": "Yeni yıla {{time}}",
+    "musicOff": "Müziği kapat",
+    "musicOn": "Müziği aç",
     "hostOne": "Halk buluşması düzenle",
     "tips": "Oklarla veya WASD ile yürü, koşmak için basılı tut. Etrafa bakmak için sürükle.",
     "tipsTouch": "Çubukla yürü, koşmak için basılı tut. Etrafa bakmak için sürükle.",

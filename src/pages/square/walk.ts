@@ -3,7 +3,7 @@ import { crowd, hangCrowd, loadCrowd } from './crowd';
 import { director, IDLE } from './director';
 import { breath, taken } from './files';
 import { RUN, snowy, stamina, WALK } from './gait';
-import { ground, heading, nearest, out, settle, type Seat } from './ground';
+import { ground, heading, nearest, out, settle, STAND, type Seat } from './ground';
 import { arrived, clock as hour, since, TOAST, turning as midnight } from './newyear';
 import { looks, pace } from './pace';
 import { winter } from './season';
@@ -14,7 +14,7 @@ import type { Card, Corner, Hall, Look, Pose, Step } from './wire';
 
 /** How well the square ran for a visit: pictures a second, how sharp, with everything on or not. */
 export type Speed = { fps: number; sharp: number; full: boolean; touch: boolean; people: number };
-type Report = { speed?: (speed: Speed) => void; near: (corner: number, away: number) => void; tags: (tags: Tag[]) => void; failed: () => void; named: (n: number) => boolean };
+type Report = { speed?: (speed: Speed) => void; near: (corner: number, away: number, stand: boolean) => void; tags: (tags: Tag[]) => void; failed: () => void; named: (n: number) => boolean };
 export type Tag = { n: number; x: number; y: number; size: number };
 type Words = Parameters<typeof world>[4];
 const touch = () => matchMedia('(pointer: coarse)').matches;
@@ -248,10 +248,10 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     renderer.info.reset(); place.draw(camera, clock); names();
     if (sound) {
       if (clock > counted) { counted = clock + 0.5; company = 0; for (const [n, { x, z }] of people.people) if (n !== me && (x - spot.x) ** 2 + (z - spot.z) ** 2 < 100) company++; }
-      const { elements } = camera.matrixWorld; sound.step({ eye: camera.position, right: [elements[0], elements[2]], crowd: company, landed: people.landed, me, at: spot }, hour()); sound.show(place.show.into, since(hour()) < TOAST ? -1 : place.show.which);
+      const { elements } = camera.matrixWorld; sound.step({ eye: camera.position, right: [elements[0], elements[2]], crowd: company, landed: people.landed, me, at: spot }, hour()); sound.show(place.show.into, since(hour()) < TOAST ? -1 : place.show.which, hour());
     }
     const { index, away } = nearest(spot.x, spot.z, corners);
-    report.near(index, away);
+    report.near(index, away, Math.hypot(spot.x - STAND.x, spot.z - STAND.z) < 6.5);
     if (index !== close) close = index;
   };
   const keep = pace(looks(Math.min(ratio, Math.sqrt(most / (across * down || 1))), finger), 0, way => { ratio = way.ratio; full = way.mirror && way.glow; size(); place.shine(way.mirror, way.glow); }, finger);
@@ -322,6 +322,9 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     /** The sound of the evening, off or on, and in the background while someone speaks. */
     quiet: (yes: boolean) => sound?.quiet(yes),
     voice: (yes: boolean) => sound?.voice(yes),
+    /** The music stand, off or on, and its speakers for whoever performs there. */
+    music: (yes: boolean) => { sound?.music(yes); place.music(yes); },
+    speakers: sound?.speakers ?? null,
     /** Shows the voice of a corner as light. level says how loud it is, null when nobody speaks there any more. */
     hear: place.voice,
     /** Turns a host round to face their own giant, or back to the crowd. */

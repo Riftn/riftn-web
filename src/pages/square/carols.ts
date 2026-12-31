@@ -32,7 +32,7 @@ export type Note = { step: number; at: number; long: number };
 /** A bar: its notes with when they start and how long they last, in beats, and its two chords: the deep note, and those above it. */
 export type Bar = { notes: Note[]; chords: number[][] };
 
-const chord = (name: string) => {
+export const chord = (name: string) => {
   const root = step(name), third = name.includes('m') ? 3 : 4, tones = [0, third, 7, ...(name.endsWith('7') ? [10] : [])];
   // Close together around middle C, so that one chord flows into the next.
   return [(root % 12) - 24, ...tones.map(tone => (root + tone + 2) % 12 - 2).sort((a, b) => a - b)];
