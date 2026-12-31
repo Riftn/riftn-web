@@ -14,7 +14,7 @@ import { SubscriptionsSummary } from '@/components/app/command-centre/Subscripti
 import { useSidebarCollapse } from '@/contexts/SidebarCollapseContext';
 import { cn } from '@/lib/utils';
 import { FadeRow } from '@/components/ui/fade-row';
-import { QrCode, ArrowDownToLine, Loader2, ShoppingCart, ChartNoAxesColumn, CreditCard, Globe, ArrowDownUp } from "lucide-react";
+import { Eye, EyeOff, QrCode, ArrowDownToLine, Loader2, ShoppingCart, ChartNoAxesColumn, CreditCard, Globe, ArrowDownUp } from "lucide-react";
 import Copy from "@/components/ui/cut-icons/copy";
 import Check from "@/components/ui/cut-icons/check";
 import Lock from "@/components/ui/cut-icons/privacy";
@@ -61,6 +61,7 @@ import { SubscriptionTokensRow } from '@/components/app/wallet/SubscriptionToken
 import { SendCoinDialog, SendCoinPicker } from '@/components/app/wallet/SendCoin';
 import { CHAIN_OPTIONS, TOKEN_ICONS } from '@/components/app/wallet/coin-icons';
 import { isSmartWalletSession } from '@/lib/connection-source';
+import { HIDDEN_BALANCE, setBalanceHidden, useBalanceHidden } from '@/lib/balance-privacy';
 import { StorageBillRow } from '@/components/app/wallet/StorageBillRow';
 import { AppTokensRow, AppTokenSendDialog } from '@/components/app/wallet/AppTokens';
 import { BankTopupReturn } from '@/components/app/wallet/BankTopup';
@@ -119,6 +120,7 @@ export default function FullWalletPage() {
   const [actionGrouped, setActionGrouped] = useState<GroupedToken | null>(null);
   const [picker, setPicker] = useState<{ coins: WalletToken[]; withTokens: boolean }>({ coins: [], withTokens: false });
   const [pickerOpen, setPickerOpen] = useState(false);
+  const amountsHidden = useBalanceHidden();
   const [showBalanceBreakdown, setShowBalanceBreakdown] = useState(false);
   const [tradeOpen, setTradeOpen] = useState(false);
 
@@ -336,8 +338,17 @@ export default function FullWalletPage() {
             <div className="flex items-center gap-2">
               <img src={dehubCoin} alt={tokenLabel()} className="w-7 h-7" />
               <p className="text-white text-2xl font-bold">
-                {held === null ? '—' : Math.floor(held).toLocaleString('en-US')}
+                {held === null ? '—' : amountsHidden ? HIDDEN_BALANCE : Math.floor(held).toLocaleString('en-US')}
               </p>
+              <button
+                type="button"
+                onClick={() => setBalanceHidden(!amountsHidden)}
+                aria-label={amountsHidden ? t('wallet.showBalance') : t('wallet.hideBalance')}
+                aria-pressed={amountsHidden}
+                className="-my-2 grid h-11 w-9 shrink-0 place-items-center text-zinc-400 transition-colors [@media(hover:hover)]:hover:text-white"
+              >
+                {amountsHidden ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
+              </button>
               {!appTokensOn && (
                 <button aria-label={t('common.more')}
                   onClick={() => setShowBalanceBreakdown(!showBalanceBreakdown)}
@@ -350,7 +361,7 @@ export default function FullWalletPage() {
             <p className="text-zinc-500 text-xs mt-1">
               {t('wallet.totalWalletValue')}: {isLoading || held === null || !Object.keys(prices).length || (failedChains.length > 0 && totalUsd === 0)
                 ? '—'
-                : `${failedChains.length ? '≈ ' : ''}$${totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+                : amountsHidden ? HIDDEN_BALANCE : `${failedChains.length ? '≈ ' : ''}$${totalUsd.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
             </p>
           </div>
           {hasAddressChoice ? (
@@ -389,15 +400,15 @@ export default function FullWalletPage() {
                 <>
                   <div className="flex justify-between text-xs">
                     <span className="text-zinc-500">Base</span>
-                    <span className="text-white font-medium">{Math.floor(baseVal).toLocaleString('en-US')} <DhbCoin /></span>
+                    <span className="text-white font-medium">{amountsHidden ? HIDDEN_BALANCE : Math.floor(baseVal).toLocaleString('en-US')} <DhbCoin /></span>
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-zinc-500">{_copy("copy.5dc85dbc155e", { defaultValue: "BNB Chain" })}</span>
-                    <span className="text-white font-medium">{Math.floor(bnbVal).toLocaleString('en-US')} <DhbCoin /></span>
+                    <span className="text-white font-medium">{amountsHidden ? HIDDEN_BALANCE : Math.floor(bnbVal).toLocaleString('en-US')} <DhbCoin /></span>
                   </div>
                   <div className="flex justify-between text-xs">
                     <span className="text-zinc-500">{_copy("copy.6b8a9141538a", { defaultValue: "Staked" })}</span>
-                    <span className="text-white font-medium">{Math.floor(stakedVal).toLocaleString('en-US')} <DhbCoin /></span>
+                    <span className="text-white font-medium">{amountsHidden ? HIDDEN_BALANCE : Math.floor(stakedVal).toLocaleString('en-US')} <DhbCoin /></span>
                   </div>
                 </>
               );
@@ -577,7 +588,7 @@ export default function FullWalletPage() {
               ))}
               <a href={PEER_BUY} target="_blank" rel="noopener noreferrer" className="rounded-[10px] bg-white p-3 text-center text-sm text-black font-semibold">{t('wallet.peer.more', { defaultValue: 'All payment methods' })}{'\u00a0'}<OutArrow /></a>
             </div>
-            <p aria-live="polite" className="text-sm">{t('wallet.peer.balance', { defaultValue: 'Base USDC balance' })} · {peerUsdc ? peerUsdc.formattedBalance : '—'}</p>
+            <p aria-live="polite" className="text-sm">{t('wallet.peer.balance', { defaultValue: 'Base USDC balance' })} · {!peerUsdc ? '—' : amountsHidden ? HIDDEN_BALANCE : peerUsdc.formattedBalance}</p>
             <Button variant="glass" onClick={() => void refetch()}>{t('wallet.peer.refresh', { defaultValue: 'Refresh balance' })}</Button>
             {peerUsdc && peerUsdc.balance > BigInt(0) && (
               <Button onClick={() => { setPeerOwner(null); setTradeOpen(true); }}>{t('wallet.trade')}</Button>
@@ -654,6 +665,7 @@ export default function FullWalletPage() {
 /* ─── Grouped Token Row ─── */
 function GroupedTokenRow({ grouped, onClick, price }: { grouped: GroupedToken; onClick: () => void; price?: number }) {
   const { t } = useTranslation();
+  const amountsHidden = useBalanceHidden();
   const icon = TOKEN_ICONS[grouped.symbol] || grouped.logo;
   const hasBalance = grouped.totalBalance > BigInt(0);
 
@@ -698,9 +710,9 @@ function GroupedTokenRow({ grouped, onClick, price }: { grouped: GroupedToken; o
         </div>
       </div>
       <div className="text-right">
-        <span className={`text-sm font-medium ${hasBalance ? 'text-white' : 'text-zinc-500'}`}>{fmtBal(grouped.totalFormattedBalance)}</span>
+        <span className={`text-sm font-medium ${hasBalance ? 'text-white' : 'text-zinc-500'}`}>{amountsHidden ? HIDDEN_BALANCE : fmtBal(grouped.totalFormattedBalance)}</span>
         {usdValue > 0 && (
-          <span className="text-xs text-zinc-500 block">{fmtUsd(usdValue)}</span>
+          <span className="text-xs text-zinc-500 block">{amountsHidden ? HIDDEN_BALANCE : fmtUsd(usdValue)}</span>
         )}
       </div>
     </motion.div>
@@ -742,6 +754,7 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const amountsHidden = useBalanceHidden();
   const [buyMethodOpen, setBuyMethodOpen] = useState(false);
   // Coinbase sells only these for a card. Everything else goes straight to crypto.
   const cardBuy = !!walletAddress && ['ETH', 'USDT', 'USDC'].includes(grouped?.symbol || '');
@@ -764,7 +777,7 @@ function GroupedActionDrawer({ open, onOpenChange, grouped, onSend, onReceive, o
             <div>
               <span className="block">{tokenName(grouped.symbol)}</span>
               <span className="text-xs text-zinc-400 font-normal">
-                {fmtBal(grouped.totalFormattedBalance)} {tokenLabel(grouped.symbol)}
+                {amountsHidden ? HIDDEN_BALANCE : fmtBal(grouped.totalFormattedBalance)} {tokenLabel(grouped.symbol)}
               </span>
             </div>
           </DrawerTitle>

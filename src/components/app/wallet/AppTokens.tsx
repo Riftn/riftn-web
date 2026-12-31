@@ -1,3 +1,4 @@
+import { HIDDEN_BALANCE, useBalanceHidden } from '@/lib/balance-privacy';
 import { shortDay, shortDayTime } from '@/lib/short-date';
 import { OutArrow } from '@/components/ui/out-arrow';
 import { TokenAmount, TokenText, tokenSlot } from '@/components/app/DhbAmount';
@@ -80,6 +81,7 @@ function personName(p?: AppTokenPerson) {
 
 function EntryRow({ entry }: { entry: AppTokenEntry }) {
   const { t } = useTranslation();
+  const amountsHidden = useBalanceHidden();
   const who = personName(entry.counterparty);
   const receipt = entry.receipt;
   const url = receipt && /^0x[a-fA-F0-9]{40}$/.test(receipt.contract) && /^[1-9][0-9]{0,77}$/.test(receipt.id)
@@ -117,7 +119,7 @@ function EntryRow({ entry }: { entry: AppTokenEntry }) {
         )}
       </div>
       <span className={`shrink-0 text-sm font-medium ${positive ? 'text-emerald-400' : 'text-white'}`}>
-        {positive ? '+' : '−'}{fmt(entry.amount.replace('-', ''))} <DhbCoin />
+        {amountsHidden ? HIDDEN_BALANCE : `${positive ? '+' : '−'}${fmt(entry.amount.replace('-', ''))}`} <DhbCoin />
       </span>
     </div>
   );
@@ -154,6 +156,7 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
       setSavingRenewal(false);
     }
   };
+  const amountsHidden = useBalanceHidden();
   const [topupOpen, setTopupOpen] = useState(false);
   const canTopUp = useBankTopupPacks(open && !banned).data?.enabled === true && !banned;
   const canBuyWithCrypto = useCryptoTopupEnabled() && !banned;
@@ -179,7 +182,7 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
           <p className="text-xs text-zinc-500 truncate">{t('appTokens.rowHint')}</p>
         </div>
         <span className="text-sm font-medium text-white">
-          {isLoading ? <Loader2 className="w-4 h-4 animate-spin text-zinc-500" /> : unknown ? null : fmt(data?.balance ?? 0)}
+          {isLoading ? <Loader2 className="w-4 h-4 animate-spin text-zinc-500" /> : unknown ? null : amountsHidden ? HIDDEN_BALANCE : fmt(data?.balance ?? 0)}
         </span>
       </button>
 
@@ -190,19 +193,19 @@ export function AppTokensRow({ onSend }: { onSend: () => void }) {
           </DrawerHeader>
           <div className="px-4 pb-6 space-y-4 max-h-[70vh] overflow-y-auto">
             {unknown ? <LoadFailed onRetry={() => { void refetch(); if (renewals.isLoadingError) void renewals.refetch(); }} /> : <div>
-              <p className="text-2xl font-bold text-white"><TokenAmount amount={data ? fmt(data.balance) : '—'} coinClassName="h-6 w-6" /></p>
+              <p className="text-2xl font-bold text-white"><TokenAmount amount={amountsHidden ? HIDDEN_BALANCE : data ? fmt(data.balance) : '—'} coinClassName="h-6 w-6" /></p>
               {Number(data?.staked) > 0 && (
-                <p className="mt-2 text-sm text-zinc-400">{t('appTokens.stakedBalance', { amount: fmt(data?.staked ?? 0), defaultValue: '{{amount}} staked' })}</p>
+                <p className="mt-2 text-sm text-zinc-400">{t('appTokens.stakedBalance', { amount: amountsHidden ? HIDDEN_BALANCE : fmt(data?.staked ?? 0), defaultValue: '{{amount}} staked' })}</p>
               )}
             </div>}
             {credits && (credits.balance > 0 || credits.received > 0) && (
               <div className="border-t border-white/10 pt-4">
                 <p className="font-medium text-white">{t('riftTipCredits.title', { defaultValue: 'Tip credits' })}</p>
                 <p className="mt-2 text-sm text-zinc-400">
-                  {t('riftTipCredits.balance', { defaultValue: '{{amount}} credits available', amount: fmt(credits.balance) })}
+                  {t('riftTipCredits.balance', { defaultValue: '{{amount}} credits available', amount: amountsHidden ? HIDDEN_BALANCE : fmt(credits.balance) })}
                 </p>
                 <p className="text-sm text-zinc-400">
-                  {t('riftTipCredits.received', { defaultValue: '{{amount}} credits received as tips', amount: fmt(credits.received) })}
+                  {t('riftTipCredits.received', { defaultValue: '{{amount}} credits received as tips', amount: amountsHidden ? HIDDEN_BALANCE : fmt(credits.received) })}
                 </p>
                 <p className="mt-2 text-xs text-zinc-500">
                   {t('riftTipCredits.terms', { defaultValue: 'Tip credits stay in Riftn. Purchased credits do not expire and cannot be withdrawn or converted into tokens.' })}
