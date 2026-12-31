@@ -1,3 +1,4 @@
+import { HIDDEN_BALANCE, useBalanceHidden } from '@/lib/balance-privacy';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ArrowDownToLine, ChartNoAxesColumn } from "lucide-react";
@@ -21,11 +22,12 @@ export function SubscriptionTokensRow() {
   const { t } = useTranslation();
   const { data: credits } = useSubscriptionCredits();
   const [open, setOpen] = useState(false);
+  const amountsHidden = useBalanceHidden();
 
   if (!credits || credits.tokens <= 0) return null;
 
-  const tokens = credits.tokens.toLocaleString(undefined, { maximumFractionDigits: 2 });
-  const usd = credits.usd.toLocaleString(undefined, { style: 'currency', currency: 'USD' });
+  const tokens = amountsHidden ? HIDDEN_BALANCE : credits.tokens.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  const usd = amountsHidden ? HIDDEN_BALANCE : credits.usd.toLocaleString(undefined, { style: 'currency', currency: 'USD' });
   const refuse = () => toast.info(t('credits.untradableTokens'));
 
   return (
@@ -45,7 +47,7 @@ export function SubscriptionTokensRow() {
         </div>
         <div className="text-right shrink-0">
           <p className="text-sm font-medium text-white">{tokens}</p>
-          <p className="text-xs text-zinc-500">≈ {usd} USD</p>
+          <p className="text-xs text-zinc-500">{amountsHidden ? usd : `≈ ${usd} USD`}</p>
         </div>
       </button>
 
