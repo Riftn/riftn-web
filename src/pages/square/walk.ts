@@ -70,13 +70,15 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   let across = 1, down = 1;
   /** Seconds since you last did something, and whether the camera has gone its own way meanwhile. */
   let idle = 0, filming = false, filmed = 0, patience = IDLE;
+  /** A canvas that gets another size is black until it is drawn again, so that waits for the start of the next picture. */
+  let stale = false;
   const size = () => {
-    const { clientWidth: w, clientHeight: h } = host; across = w; down = h;
+    stale = false; const { clientWidth: w, clientHeight: h } = host; across = w; down = h;
     if (!w || !h) return;
     renderer.setPixelRatio(Math.min(ratio, Math.sqrt(most / (w * h)))); renderer.setSize(w, h, false);
     camera.aspect = w / h; if (!filming) camera.fov = w < h ? 70 : 62; camera.updateProjectionMatrix();
   };
-  const watch = new ResizeObserver(size); watch.observe(host); size();
+  const watch = new ResizeObserver(() => { stale = true; }); watch.observe(host); size();
 
   // One thing after the other, so that the loading picture keeps moving and nothing stands still once you are in.
   let laid = 0; const bar = (part: number) => tell(share = FETCHED + (1 - FETCHED) * part), one = () => bar(++laid / (stuff.stones.length + crowdData.pictures.length) * 0.6);
@@ -325,12 +327,13 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     report.near(index, away, Math.hypot(spot.x - STAND.x, spot.z - STAND.z) < 6.5, beside(), rest);
     if (index !== close) close = index;
   };
-  const keep = pace(looks(Math.min(ratio, Math.sqrt(most / (across * down || 1))), finger), light, (sharp, now) => { if (sharp !== ratio) { ratio = sharp; size(); } full = !now; place.shine(now < 1, now < 2); }, remember, finger);
+  const keep = pace(looks(Math.min(ratio, Math.sqrt(most / (across * down || 1))), finger), light, (sharp, now) => { if (sharp !== ratio) { ratio = sharp; stale = true; } full = !now; place.shine(now < 1, now < 2); }, remember, finger);
   place.shine(light < 1, light < 2);
   let stuck = 0, full = !light, shown = 0, seen = 0;
   const loop = (now: number) => {
     const ms = Math.min(100, now - (before || now)); before = now;
     if (document.hidden) return;
+    if (stale) size();
     frame(ms / 1000);
     // One long wait is a hiccup. Several in a row is a device that cannot keep up.
     // The first moments are spent handing over pictures and say nothing about the rest.
