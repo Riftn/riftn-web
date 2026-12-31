@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import Chevron from '@/components/ui/cut-icons/next';
@@ -10,11 +10,16 @@ import { NAV_ITEMS } from '@/constants/app.constants';
 import type { NavItem } from '@/types/app.types';
 import { useAuth, useIsConnecting } from '@/contexts/AuthContext';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
+import { useRailHidden } from '@/hooks/use-nav-order';
+import { useMenuGroupMoves } from '@/lib/menu-group-moves';
+import { applyMenuGroupOrder, useMenuGroupOrder } from '@/lib/menu-group-order';
 import { canManageAgents } from '@/lib/agent-access';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { warmPostComposer } from '@/lib/preload-post-composer';
 import { warmLoginSheet } from '../LoginModal';
 import { NAV_LABEL_KEYS } from './SidebarNavItem';
+import { groupMenuItems } from './menu-groups';
+import { navItemId } from './nav-item-id';
 import { filterNavItems, exploreSearchHref, SEARCH_ONLY_ITEMS } from './nav-search';
 import { isOwnProfilePath } from '@/lib/own-profile-path';
 import { isHomeFeedRoute } from '@/lib/home-routes';
@@ -22,7 +27,10 @@ import { ImmersiveHeader } from './ImmersiveHeader';
 import { immersiveDestination, immersivePath } from '@/lib/immersive-destinations';
 import { COMPACT_KEY, compactGuide, readCompact } from '@/lib/immersive-guide';
 
-const initialPaths = ['/app', '/app/explore', '/app/communities', '/app/messages', '/app/bookmarks',
+/** Over the groups until someone pins their own pages. */
+const topPaths = ['/app', '/app/explore', '/app/messages', '/app/profile'];
+/** The icon-only guide has no groups, so it keeps this list. */
+const compactPaths = ['/app', '/app/explore', '/app/communities', '/app/messages', '/app/bookmarks',
   '/music', '/arcade', '/creator', '/app/profile', '/app/wallet', '/app/settings'];
 
 const directory = [...NAV_ITEMS, ...SEARCH_ONLY_ITEMS.filter(item =>
@@ -35,12 +43,22 @@ interface Props {
   messages: number;
 }
 
-function readPins(key: string): string[] {
+function readPins(key: string): string[] | null {
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(key) || 'null');
     if (Array.isArray(saved) && saved.every(p => typeof p === 'string')) return saved;
   } catch { /* Storage is optional. */ }
-  return initialPaths;
+  return null;
+}
+
+/** The groups that are open: Main, until someone folds or opens one. */
+const OPEN_KEY = 'immersive.desktop.groups';
+function readOpen(): string[] {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(OPEN_KEY) || 'null');
+    if (Array.isArray(saved) && saved.every(id => typeof id === 'string')) return saved;
+  } catch { /* Storage is optional. */ }
+  return ['main'];
 }
 
 
@@ -57,7 +75,12 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
   const kids = useKidsModeLock();
   const { pathname, search } = useLocation();
   const navigate = useNavigate();
-  const [pins, setPins] = useState(() => readPins(storage));
+  const [savedPins, setPins] = useState(() => readPins(storage));
+  const pins = savedPins ?? topPaths;
+  const [open, setOpen] = useState(readOpen);
+  const moves = useMenuGroupMoves();
+  const groupOrder = useMenuGroupOrder();
+  const { hidden } = useRailHidden();
   const [query, setQuery] = useState('');
   const [compact, setCompact] = useState<boolean | null>(readCompact);
   const [narrow, setNarrow] = useState(() => window.innerWidth < 1312);
@@ -73,10 +96,16 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
   const items = filterNavItems(directory, '', t, allowed);
   const results = query.trim() ? filterNavItems(NAV_ITEMS, query, t, allowed)
     .filter(item => item.path !== '/live-studio') : items;
-  const pinned = pins.map(p => items.find(i => i.path === p)).filter((i): i is NavItem => !!i);
-  const active = pinned.find(i => i.path.includes('?') && i.path === path + search)
-    ?? pinned.find(i => immersivePath(i.path) === immersivePath(currentPath))
-    ?? pinned.find(i => parent && parent !== '/app' && immersivePath(i.path) === immersivePath(parent));
+  const pinned = (collapsed ? savedPins ?? compactPaths : pins).map(p => items.find(i => i.path === p)).filter((i): i is NavItem => !!i);
+  // Every other page, under the same groups as the other themes' side menu. The bell is in the header.
+  const groups = kids || collapsed ? [] : applyMenuGroupOrder(groupMenuItems(filterNavItems(NAV_ITEMS, '', t, allowed)
+    .filter(item => item.path !== '/live-studio' && item.label !== 'Notifications'
+      && !pins.includes(item.path) && !hidden.includes(navItemId(item))), moves), groupOrder)
+    .filter(group => group.items.length > 0);
+  const listed = [...pinned, ...groups.flatMap(group => group.items)];
+  const active = listed.find(i => i.path.includes('?') && i.path === path + search)
+    ?? listed.find(i => immersivePath(i.path) === immersivePath(currentPath))
+    ?? listed.find(i => parent && parent !== '/app' && immersivePath(i.path) === immersivePath(parent));
   const displayName = user?.displayName || user?.username || t('nav.profile');
   const avatar = user?.avatarImageUrl && user.address ? buildAvatarUrl(user.address, user.avatarImageUrl) : null;
   const label = (item: NavItem) => t(NAV_LABEL_KEYS[item.label] || item.label, item.label);
@@ -119,6 +148,11 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
     setPins(next);
     try { localStorage.setItem(storage, JSON.stringify(next)); } catch { /* Keep this session. */ }
   }
+  function toggleGroup(id: string) {
+    const next = open.includes(id) ? open.filter(other => other !== id) : [...open, id];
+    setOpen(next);
+    try { localStorage.setItem(OPEN_KEY, JSON.stringify(next)); } catch { /* Keep this session. */ }
+  }
   function move(index: number, step: number) {
     const next = pins.slice();
     next.splice(index + step, 0, ...next.splice(index, 1));
@@ -154,6 +188,17 @@ function Guide({ storage, onCreate, onSignOut, unread, messages }: Props & { sto
       account={isAuthenticated && !kids ? { name: displayName, avatar, unread, messages } : undefined} />
     <nav ref={menu} data-im-guide data-compact={collapsed || undefined} aria-label={t('sidebar.searchMenu')}>
       {(kids ? filterNavItems(NAV_ITEMS, '', t, allowed) : pinned).map(item => link(item, true))}
+      {groups.map(group => {
+        const shown = open.includes(group.id);
+        return <Fragment key={group.id}>
+          <button type="button" data-im-group={group.id} aria-expanded={shown} onClick={() => toggleGroup(group.id)}
+            data-active={!shown && !!active && group.items.includes(active) ? '' : undefined}>
+            <span>{t(group.labelKey, group.fallback)}</span>
+            <Chevron aria-hidden />
+          </button>
+          {shown && group.items.map(item => link(item, true))}
+        </Fragment>;
+      })}
       {!kids && <button type="button" onClick={() => dialog.current?.showModal()} aria-label={t('sidebar.searchMenu')}>
         <LayoutGrid size={21} /><span>{t('sidebar.searchMenu')}</span>
       </button>}

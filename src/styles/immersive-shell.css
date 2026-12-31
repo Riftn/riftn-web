@@ -65,6 +65,17 @@
     }
     [data-im-guide]:not([data-compact]) > a[data-im-badge] > span { max-width: 94px; }
     [data-im-guide] > a > b { inset-inline-end: 12px; top: 10px; }
+    /* A group's name, with a line over it. */
+    [data-im-guide] > button[data-im-group] {
+      width: 204px; min-height: 36px; margin-top: 13px !important; font-weight: 600 !important;
+      --im-group-ink: #aaa; --im-group-line: #3f3f3f;
+      &::before { content: ''; position: absolute; inset: -7px 0 auto; height: 1px; background: var(--im-group-line); }
+      & > span { inset-inline-start: 12px; top: 8px; max-width: 150px; color: var(--im-group-ink); }
+      &:is([aria-expanded=true], [data-active]) > span { color: inherit; }
+      & > svg { width: 16px; height: 16px; inset-inline: auto 12px; top: 10px; color: var(--im-group-ink); transition: rotate 200ms ease-out; }
+      &:dir(rtl) > svg { rotate: 180deg; }
+      &[aria-expanded=true] > svg { rotate: 90deg; }
+    }
     [data-im-guide][data-compact] :is(button,a) {
       width: 64px; min-height: 76px; margin-bottom: 0 !important;
     }
