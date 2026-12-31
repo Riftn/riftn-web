@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ImportDetailsDialog } from './ImportDetailsDialog';
 
+vi.mock('@/components/app/collect/EditionOptions', () => ({ EditionOptions: () => null }));
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
 vi.mock('@/lib/api/dehub/youtube-import', () => ({
   previewImport: vi.fn(async (url: string) => ({ title: `Title of ${url}`, description: `Words of ${url}` })),

@@ -94,6 +94,8 @@ interface MintChainSheetProps {
   hideEdition?: boolean;
   /** Open the copies and royalties box (state gallery). */
   editionOpen?: boolean;
+  /** What the creator already chose before this sheet opened. */
+  initialEdition?: EditionChoice;
   /** Override for the state gallery; otherwise read from the session. */
   sponsored?: boolean;
   /** Override for the state gallery; otherwise read from the creator's allowance. */
@@ -115,7 +117,7 @@ interface MintChainSheetProps {
  * now. Prices come from GET /api/mint_fee, the same quote the mint charges, so
  * the number on the button is the number taken.
  */
-export function MintChainSheet({ open, onOpenChange, defaultChainId, isMinting, onConfirm, sponsored: sponsoredOverride, homeAllowance, hideEdition, editionOpen, title, hideAllowance, onlyChains, postType, storageTokens: storageOverride }: MintChainSheetProps) {
+export function MintChainSheet({ open, onOpenChange, defaultChainId, isMinting, onConfirm, sponsored: sponsoredOverride, homeAllowance, hideEdition, editionOpen, initialEdition, title, hideAllowance, onlyChains, postType, storageTokens: storageOverride }: MintChainSheetProps) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const chains = onlyChains ? MINT_LATER_CHAINS.filter((c) => onlyChains.includes(c.id as number)) : MINT_LATER_CHAINS;
@@ -206,12 +208,14 @@ export function MintChainSheet({ open, onOpenChange, defaultChainId, isMinting, 
             </div>
           )}
           {!hideEdition && open && (
+            <div className="px-4 pt-2">
             <EditionOptions
-              value={edition.value}
+              value={initialEdition ?? edition.value}
               onChange={(value, valid) => setEdition({ value, valid })}
               disabled={isMinting}
               defaultOpen={editionOpen}
             />
+            </div>
           )}
         </div>
         <div className="px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">

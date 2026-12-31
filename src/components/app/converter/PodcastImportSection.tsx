@@ -18,6 +18,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PageSection } from '@/components/app/page-kit/PageKit';
 import { markForMint } from './useConverterMint';
+import { EditionOptions } from '@/components/app/collect/EditionOptions';
+import type { EditionChoice } from '@/lib/api/dehub/content';
 import { Switch } from '@/components/ui/switch';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useAuthPrompt } from '@/components/app/AuthPrompt';
@@ -47,6 +49,7 @@ export function PodcastImportSection({ onQueued }: { onQueued?: () => void }) {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [ownershipConfirmed, setOwnershipConfirmed] = useState(false);
   const [mint, setMint] = useState(false);
+  const [edition, setEdition] = useState<{ value: EditionChoice; valid: boolean }>({ value: {}, valid: true });
   const [importing, setImporting] = useState(false);
   const [results, setResults] = useState<{ guid: string; title: string; state: 'queued' | 'skipped' }[]>([]);
 
@@ -115,7 +118,7 @@ export function PodcastImportSection({ onQueued }: { onQueued?: () => void }) {
             state: job.jobId ? 'queued' : 'skipped',
           })),
         );
-        if (mint) markForMint(res.jobs.flatMap(job => job.jobId ? [job.jobId] : []));
+        if (mint) markForMint(res.jobs.flatMap(job => job.jobId ? [job.jobId] : []), edition.value);
         setMint(false);
         onQueued?.();
         toast.message(t('converter.toastQueued'));
@@ -214,11 +217,12 @@ export function PodcastImportSection({ onQueued }: { onQueued?: () => void }) {
                 {t('postInfo.mintPost')}
                 <Switch checked={mint} onCheckedChange={setMint} />
               </label>
+              {mint && <EditionOptions value={edition.value} onChange={(value, valid) => setEdition({ value, valid })} disabled={importing} />}
 
               <Button
                 variant="glass"
                 onClick={handleImport}
-                disabled={importing || selected.size === 0 || !ownershipConfirmed}
+                disabled={importing || selected.size === 0 || !ownershipConfirmed || (mint && !edition.valid)}
                 className="w-full"
               >
                 {importing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

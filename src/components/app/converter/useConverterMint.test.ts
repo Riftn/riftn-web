@@ -35,6 +35,15 @@ it('mints free ones without asking, and only those switched on', async () => {
   expect(wantsMint(1)).toBe(false);
 });
 
+it('mints with the choice made at import', async () => {
+  const one = { supply: 1, royalties: [{ address: '0x1', bps: 1000 }] };
+  markForMint([1], one);
+  markForMint([2]);
+  renderHook(({ jobs }) => useConverterMint(jobs), { initialProps: { jobs: [done(1), done(2)] } });
+  await waitFor(() => expect(api.mint).toHaveBeenCalledTimes(2));
+  expect(api.mint.mock.calls.map(call => call[3])).toEqual([one, undefined]);
+});
+
 it.each([
   ['a mint fee', () => api.fee.mockResolvedValue({ chargeable: true, amount: 3 })],
   ['a year of storage', () => api.storage.mockResolvedValue({ chargeable: true, tokens: 3 })],
