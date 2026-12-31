@@ -316,7 +316,7 @@ const createSearchIndex = (): SearchIndex[] => {
     {
       id: 'dev-developers-mini-apps',
       title: "Mini apps",
-      content: "Build a mini app for the Riftn app store: the one-line SDK, every SDK method, the dehub.json manifest, ownership signing, payments in tokens and how review works.",
+      content: "Build a mini app for the Riftn app store: the one-line SDK, every SDK method, the riftn.json manifest, ownership signing, payments in tokens and how review works.",
       path: '/docs/developers/mini-apps',
       category: 'Development',
       type: 'page',
