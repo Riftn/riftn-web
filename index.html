@@ -949,6 +949,8 @@
       html:is([data-boot-chat],[data-boot-docs]) .bskel { display: none; }
       /* Match the fixed player while the game route loads. Avoid painting
          the feed and rails behind a full-screen frame. */
+      html[data-boot-night] #root > .bskel { display: none; }
+      html[data-boot-night] #root:has(> .bskel) { background: #070912; }
       html[data-boot-globe] #root > .bskel { display: none; }
       html[data-boot-globe] #root:has(> .bskel) { background: #000; }
       html[data-boot-globe] #root:has(> .bskel)::before {
@@ -1636,6 +1638,11 @@
             (!bootChat.has('chat') && !bootChat.has('with') && !bootChat.has('room') &&
               window.matchMedia('(min-width: 1024px)').matches &&
               !localStorage.getItem('dehub_token') && !localStorage.getItem('dehub_refresh_token')) ? 'public' : '');
+        }
+        // Same test as likelyStreet (arcade-view.ts): the street loads on its own night, never on the grey page.
+        if (/^(?:(?:\/app)?\/arcade|\/arcade\/street)$/i.test(bootPath) && 'WebGL2RenderingContext' in window) {
+          var bootView = new URLSearchParams(location.search).get('view');
+          if (bootView === 'street' || (bootView !== 'list' && localStorage.getItem('riftn.arcade.list') !== '1')) document.documentElement.setAttribute('data-boot-night', '');
         }
         if (bootPath.toLowerCase() === '/arcade/gods-eye') document.documentElement.setAttribute('data-boot-globe', '');
         if (/^\/(?:docs|guides)(?:\/|$)/.test(bootPath)) {

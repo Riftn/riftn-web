@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { useReducedMotion } from 'framer-motion';
@@ -14,17 +14,19 @@ import Home from '@/components/ui/cut-icons/home';
 import Pause from '@/components/ui/cut-icons/pause';
 import Play from '@/components/ui/cut-icons/play';
 import Search from '@/components/ui/cut-icons/search';
+import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useSquareNow } from '@/hooks/use-square-now';
 import { formatCount } from '@/lib/format-count';
 import { profilePath } from '@/lib/profile-path';
 import { FindOnStreet } from './ArcadeFinder';
 import { StreetLights } from './ArcadeNight';
-import { uncoverStreet } from './street-lights';
+import { powerUp } from './street-lights';
 import { StreetLook, StreetPad } from './StreetPad';
 import { SQUARE, type ArcadePlace } from './arcade-places';
 import { chooseMotion, HOME, soon, wantsMotion } from './arcade-view';
 import { carry } from './street/portal';
+import { nightStart } from './street/moonlight';
 import { openStreet, type Street, type Way } from './street/world';
 import { NEXT, PREVIOUS, type Sight } from './street/marquee';
 import './arcade-street.css';
@@ -140,6 +142,7 @@ export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, on
           enter: (index, picture) => { if (picture) act.current.arrive(picture, index === HOME); if (index === HOME) act.current.onHome(); else act.current.go(now()[index]); },
           maker: (index) => act.current.visit(now()[index]),
           ready: (took) => { setReady(true); latest.current.onReady?.({ fonts_ms: Math.round(lettered - began), build_ms: Math.round(built - lettered), ...took }); },
+          lit: () => setRevealed(true),
           failed: () => {
             const now = performance.now(), again = now - lostAt.current > 10_000;
             lostAt.current = now;
@@ -199,8 +202,8 @@ export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, on
     return () => document.removeEventListener('fullscreenchange', changed);
   }, []);
 
-  // Paint the first real frame in shadow before the cover fades. Until then,
-  // keep input live so a visitor can walk straight through the sequence.
+  // The street comes up in the dark and switches its own lights on. Input stays
+  // live, so a visitor can walk straight through the sequence.
   const [revealed, setRevealed] = useState(false);
   useEffect(() => {
     if (revealed) return;
@@ -209,19 +212,19 @@ export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, on
     events.forEach((name) => window.addEventListener(name, enter, true));
     return () => events.forEach((name) => window.removeEventListener(name, enter, true));
   }, [revealed]);
-  useLayoutEffect(() => {
-    const world = host.current;
-    if (!world || !ready || revealed) return;
-    const finish = () => setRevealed(true);
-    const duration = uncoverStreet(world, finish);
-    if (!duration) { finish(); return; }
-    // A missing frame or animation event must never trap the player.
-    const timer = setTimeout(finish, duration + 1800);
-    return () => {
-      clearTimeout(timer);
-      world.querySelector('[data-street-shadows]')?.remove();
-    };
-  }, [ready, revealed]);
+  useEffect(() => {
+    if (!ready || revealed) return;
+    // A missing frame must never trap the player.
+    const timer = setTimeout(() => setRevealed(true), still ? 0 : powerUp.end + 1800);
+    return () => clearTimeout(timer);
+  }, [ready, revealed, still]);
+  // A slow computer gets the choice of the plain list instead of more waiting.
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    if (ready) return;
+    const timer = setTimeout(() => setLate(true), Math.max(0, 6000 - (performance.now() - (nightStart() ?? performance.now()))));
+    return () => clearTimeout(timer);
+  }, [ready]);
 
   // The portal behind you opens onto Home, so Home gets ready once the street has settled.
   useEffect(() => {
@@ -267,6 +270,7 @@ export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, on
     <section data-arcade-street data-keep-dark data-app={open ? '' : undefined} aria-label={t('arcade.title')}>
       {(!ready || !revealed) && <StreetLights />}
       <div ref={host} data-street-world data-ready={ready || undefined} data-revealed={revealed || undefined} aria-hidden="true" />
+      {late && !revealed && <div data-street-late><Button type="button" variant="secondary" onClick={onList}>{t('arcade.allGames', 'All games')}</Button></div>}
       <div data-street-top>
         {onBack && <button type="button" data-street-icon onClick={onBack} aria-label={t('common.back', 'Back')}><Back /></button>}
         {!onBack && <button type="button" data-street-word data-home onClick={() => navigate('/app')} aria-label={t('nav.home')}><Home aria-hidden /><span>{t('nav.home')}</span></button>}

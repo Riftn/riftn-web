@@ -45,7 +45,7 @@ it('gives a changed sign a new address, so nobody keeps the old one', () => {
 
   const folder = mkdtempSync(join(tmpdir(), 'signs-'));
   mkdirSync(join(folder, 'signs'));
-  for (const name of ['street-wide.webp', 'street-tall.webp', 'signs/one.svg']) writeFileSync(join(folder, name), 'before');
+  for (const name of ['signs/one.svg']) writeFileSync(join(folder, name), 'before');
   const before = arcadePictures(folder)['/arcade/signs/one.svg'];
   writeFileSync(join(folder, 'signs/one.svg'), 'after');
   expect(arcadePictures(folder)['/arcade/signs/one.svg']).not.toBe(before);

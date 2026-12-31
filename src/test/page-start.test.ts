@@ -304,7 +304,7 @@ describe('the Arcade street before the app is there', () => {
 
   it('stands there unlit, with its code and first pictures on their way', () => {
     expect(startPage(street)).toEqual(['/assets/ArcadeStreet.js']);
-    expect(night()?.querySelector('img')?.getAttribute('src')).toBe('/arcade/street-tall.webp');
+    expect(night()?.querySelector('[data-street-lamps]')).not.toBeNull();
     expect(night()?.textContent).toBe('');
     expect(asked().at(-1)).toContain('/arcade/a.w640.webp');
     expect(document.querySelector('.page-bones')).toBeNull();
@@ -316,13 +316,10 @@ describe('the Arcade street before the app is there', () => {
     expect(asked()[0]).toContain('get_categories');
   });
 
-  it('keeps the wide street dark until real cabinet pixels are ready', () => {
+  it('draws no street before the real one is ready', () => {
     upright((query) => query.includes('pointer'));
     startPage(street);
-    const pictures = [...night()!.querySelectorAll('img')];
-    expect(pictures.map((one) => one.getAttribute('src'))).toEqual(['/arcade/street-wide.webp']);
-    expect(Number(pictures[0].style.opacity)).toBe(.075);
-    expect(night()!.querySelectorAll('[data-hall], [data-cabinet], [data-bulb]')).toHaveLength(0);
+    expect(night()!.querySelectorAll('img, [style*="clip-path"]')).toHaveLength(0);
     // The moon and stars share one canvas. No separate moving cloud layer.
     expect(night()!.querySelectorAll('canvas')).toHaveLength(1);
   });
@@ -333,16 +330,9 @@ describe('the Arcade street before the app is there', () => {
     startPage(street);
     expect(night()?.textContent).toBe('');
     expect(postMessage).not.toHaveBeenCalled();
-    // The moon is ready before the still has come over the network.
     expect(night()!.querySelectorAll('canvas')).toHaveLength(1);
     vi.advanceTimersByTime(32);
     expect(postMessage).toHaveBeenCalledWith('arcade:lights');
-  });
-
-  it('is only dark where the square is left out', () => {
-    history.replaceState(null, '', '/arcade/street?without=square');
-    startPage(street);
-    expect(night()?.querySelector('img')).toBeNull();
   });
 
   it.each([

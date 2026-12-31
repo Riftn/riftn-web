@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { isPostPagePath } from '@/lib/post-page-path';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -32,6 +32,22 @@ it('uses the game loading surface only for the full-screen globe', () => {
   for (const path of ['/', '/app/explore', '/explore', '/arcade', '/arcade/gods-eye-other']) {
     expect(bootAttributes(path)).not.toContain('data-boot-globe');
   }
+});
+
+it('never shows the grey page before the Arcade street', () => {
+  const night = (path: string, search = '', list: string | null = null) => {
+    vi.stubGlobal('WebGL2RenderingContext', class {});
+    vi.stubGlobal('localStorage', { getItem: () => list });
+    const set: string[] = [];
+    new Function('location', 'document', bootScript().replace(MARKER, 'arcade'))({ pathname: path, search }, { documentElement: { setAttribute: (name: string) => { set.push(name); } } });
+    vi.unstubAllGlobals();
+    return set.includes('data-boot-night');
+  };
+  for (const path of ['/arcade', '/arcade/', '/app/arcade', '/arcade/street']) expect(night(path), path).toBe(true);
+  for (const path of ['/', '/arcade/smashed', '/explore']) expect(night(path), path).toBe(false);
+  expect(night('/arcade', '?view=list')).toBe(false);
+  expect(night('/arcade', '', '1')).toBe(false);
+  expect(night('/arcade', '?view=street', '1')).toBe(true);
 });
 
 describe('profile-shaped first frame', () => {
