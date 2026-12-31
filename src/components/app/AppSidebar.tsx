@@ -319,9 +319,9 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
       )}
 
       {/* Who is signed in, and what they hold. The chip opens the wallet.
-          Right padding keeps the account switcher clear of the sheet's corner X. */}
+          The sheet's X sits in this row, the same size and style as the account switcher. */}
       {isAuthenticated && user && (
-        <div className="mb-3 flex items-center gap-3 pl-1 pr-8">
+        <div className="mb-3 flex items-center gap-2.5 px-1">
           <Avatar className="h-11 w-11 flex-shrink-0">
             {user.avatarImageUrl && user.address && (
               <AvatarImage src={buildAvatarUrl(user.address, user.avatarImageUrl)} alt="" className="object-cover" />
@@ -337,7 +337,7 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
               </BadgedName>
             </p>
             {menuFollowers != null || menuFollowing != null ? (
-              <p data-testid="menu-follow-counts" className="flex min-w-0 flex-wrap items-center gap-x-3 text-[13px] font-semibold text-zinc-400 tabular-nums">
+              <p data-testid="menu-follow-counts" className="flex min-w-0 flex-wrap items-center gap-x-2.5 text-[13px] font-semibold text-zinc-400 tabular-nums">
                 <button type="button" data-testid="menu-followers" onClick={() => openFollowList('followers')} className="flex min-w-0 items-center gap-1 py-1 -my-1 text-left">
                   <span className="flex-shrink-0 font-bold text-zinc-200">{compactCount(menuFollowers ?? 0)}</span>
                   <span className="min-w-0 truncate">{countWord(t('profile.followers'), menuFollowers)}</span>
@@ -355,6 +355,16 @@ function DefaultSidebar({ isOpen, onOpenChange }: AppSidebarProps) {
           <Suspense fallback={null}>
             <MenuAccountSwitcher onNavigate={closeMenu} />
           </Suspense>
+          <button
+            type="button"
+            onClick={closeMenu}
+            aria-label={t('common.close', 'Close')}
+            data-menu-chip
+            data-drawer-close
+            className="-ml-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-zinc-200"
+          >
+            <X className="h-[18px] w-[18px]" />
+          </button>
         </div>
       )}
 
