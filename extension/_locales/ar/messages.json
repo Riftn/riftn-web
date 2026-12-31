@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "شارك المنشورات والفيديوهات والروابط والاقتباسات من أي مكان على Riftn، وتابع إشعاراتك."
+  },
+  "riftIt": {
+    "message": "انشر على Riftn"
+  },
+  "shareToRiftn": {
+    "message": "مشاركة على Riftn"
+  },
+  "riftThisPage": {
+    "message": "انشر هذه الصفحة"
+  },
+  "openRiftn": {
+    "message": "فتح Riftn"
+  },
+  "unread": {
+    "message": "$COUNT$ إشعارات غير مقروءة",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "سجّل الدخول على riftn.com لرؤية إشعاراتك."
+  }
+}
