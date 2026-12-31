@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "ልጥፎችን፣ ቪዲዮዎችን፣ አገናኞችን እና ጥቅሶችን ከየትኛውም ቦታ ወደ Riftn ያጋሩ፣ ማሳወቂያዎችዎንም ይመልከቱ።"
+  },
+  "riftIt": {
+    "message": "ወደ Riftn"
+  },
+  "shareToRiftn": {
+    "message": "ወደ Riftn አጋራ"
+  },
+  "riftThisPage": {
+    "message": "ይህን ገጽ አጋራ"
+  },
+  "openRiftn": {
+    "message": "Riftn ክፈት"
+  },
+  "unread": {
+    "message": "$COUNT$ ያልተነበቡ ማሳወቂያዎች",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "ማሳወቂያዎችዎን ለማየት በriftn.com ይግቡ።"
+  }
+}
