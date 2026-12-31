@@ -4028,7 +4028,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
             </MomentFace>
 
             <div className="min-w-0">
-              <h2 className={`font-semibold text-white flex items-center gap-1.5 truncate ${dock ? 'text-sm' : ''}`}>
+              <h2 className={`font-semibold text-white flex items-center gap-1.5 min-w-0 whitespace-nowrap ${dock ? 'text-sm' : ''}`}>
                 <BadgedName
                   address={otherUser?.address}
                   badgeBalance={(otherUser as any)?.badgeBalance}

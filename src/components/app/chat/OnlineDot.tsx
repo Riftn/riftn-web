@@ -22,8 +22,8 @@ export function OnlineDot({ address, className = '' }: { address?: string | null
       title={label}
       className={`relative inline-flex h-2 w-2 shrink-0 ${className}`}
     >
-      <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-60 animate-ping motion-reduce:animate-none" />
-      <span className="relative h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_6px_2px_rgba(52,211,153,0.7)]" />
+      <span className="absolute inset-0 rounded-full bg-emerald-400 opacity-[0.48] animate-ping motion-reduce:animate-none" />
+      <span className="relative h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_6px_2px_rgba(52,211,153,0.56)]" />
     </span>
   );
 }
