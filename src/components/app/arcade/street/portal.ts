@@ -160,11 +160,40 @@ const FRAME = /* glsl */`
   }
 `;
 
+/** Our icon in polished metal. The edge is cut fresh for every pixel, so it stays sharp at any size. */
+const CHROME = /* glsl */`
+  uniform sampler2D mark;
+  // What polished metal sees: a dark floor, a hard horizon, a bright sky.
+  float metal(float up) {
+    float sky = mix(1., .42, smoothstep(.08, .8, up)), ground = mix(.13, .7, smoothstep(-.05, -.75, up));
+    return mix(ground, sky, smoothstep(-.09, .09, up));
+  }
+  // How far the metal rounds off towards its edge, eased between the few dots that small copy has.
+  float swell(vec2 uv) {
+    const vec2 o = vec2(.5, -.5) / 64.;
+    return (textureLod(mark, uv + o.xx, 4.).a + textureLod(mark, uv + o.xy, 4.).a + textureLod(mark, uv + o.yx, 4.).a + textureLod(mark, uv + o.yy, 4.).a) * .25;
+  }
+  vec4 icon(vec2 uv) {
+    float ink = texture2D(mark, uv).a, soft = clamp(fwidth(ink) * .7, .02, .5);
+    vec2 inside = step(vec2(0.), uv) * step(uv, vec2(1.));
+    float cover = smoothstep(.5 - soft, .5 + soft, ink) * inside.x * inside.y;
+    const float reach = .02;
+    vec2 slope = vec2(swell(uv + vec2(reach, 0.)) - swell(uv - vec2(reach, 0.)), swell(uv + vec2(0., reach)) - swell(uv - vec2(0., reach)));
+    float up = -slope.y * .55 + slope.x * .3 + (uv.y - .5) * 1.1 + (uv.x - .5) * .25 + sin(uv.x * 4. + time * .5) * .06;
+    float shine = metal(up) + .3 * max(0., dot(-slope, vec2(-.5, .8)));
+    float sweep = fract(time * .16) * 3. - 1.;
+    shine += .55 * smoothstep(.09, 0., abs(uv.x * .8 + uv.y * .45 - sweep));
+    return vec4(vec3(.96, .98, 1.02) * shine, cover);
+  }
+`;
+/** Metres: how tall the icon stands in the doorway, and the height of its middle. */
+export const ICON = { tall: 1.3, middle: 1.36 };
+
 // Home stands in the open. Draw the sky and its luminous boundary on one surface.
 const HOME_FILM = /* glsl */`
-  uniform sampler2D art, noise; uniform vec3 tint; uniform float time, wake, dive;
+  uniform sampler2D art, noise; uniform vec3 tint; uniform float time, wake, dive, shown;
   varying vec3 at; varying float far;
-  ${EDGE}${HAZE}
+  ${EDGE}${HAZE}${CHROME}
   void main() {
     vec2 p = at.xy;
     float d = edge(p), width = clamp(fwidth(d), .001, .025);
@@ -173,19 +202,24 @@ const HOME_FILM = /* glsl */`
     vec2 drift = vec2(time * .012, -time * .026);
     vec2 cloud = texture2D(noise, p * .22 + drift).rg;
     float veil = texture2D(noise, p * .48 + cloud * .36 + drift.yx).b;
-    // Keep the wordmark steady and let the colour drift in from the sides.
+    // Keep the icon steady and let the colour drift in from the sides.
     vec2 uv = (p - vec2(0., 1.31)) / vec2(4.8, 2.7) + .5;
     vec3 sky = texture2D(art, clamp(uv, .001, .999)).rgb;
     float air = smoothstep(-.86, 0., d) * smoothstep(.23, .86, cloud.r * .5 + veil * .5);
     float light = .85 + wake * .4 + dive * 1.3;
-    vec3 mist = mix(vec3(.25, .12, .78), tint, cloud.g);
+    vec3 mist = mix(vec3(.2, .21, .24), tint, cloud.g);
     // A soft current rises along the arch even in a quiet patch of cloud.
     // Fade it out before it reaches the centre of the opening.
     float flow = p.y * 6. - time * 2.2 + p.x * 2.8 + veil * 2.;
     float ripple = .5 + .32 * sin(flow) + .18 * sin(flow * 1.7 + cloud.g);
     float edgeLight = smoothstep(-.72, -.27, d) * (.04 + .14 * ripple);
     vec3 color = sky + mist * (.27 * air + glow * (.42 + air) + edgeLight) * light;
-    color += mix(tint, vec3(1.), .8) * (1.3 * core + dive * dive);
+    // Liquid metal running round the inside of the arch.
+    float flowing = metal((cloud.r + veil - 1.) * .8 + sin(p.y * 2.4 - time * .5 + cloud.g * 2.5) * .5);
+    color += tint * flowing * flowing * .22 * smoothstep(-.8, -.05, d) * light;
+    color += mix(tint, vec3(1.), .8) * (1.3 * core + dive * dive * .6);
+    vec4 logo = icon((p - vec2(0., ${ICON.middle})) / ${ICON.tall} + .5);
+    color = mix(color, logo.rgb, logo.a * shown);
     gl_FragColor = vec4(mix(vec3(.003, .004, .009), color, haze(far)), 1. - smoothstep(.025, .11, d));
     #include <colorspace_fragment>
   }
@@ -239,6 +273,37 @@ const RUSH = /* glsl */`
   }
 `;
 
+/** Home: the same rush in silver. The icon flies on from the doorway to the middle of the screen, never blurred. */
+const HOME_RUSH = /* glsl */`
+  uniform sampler2D noise; uniform vec3 tint, begin; uniform float t, ratio, time; varying vec2 uv_;
+  ${CHROME}
+  void main() {
+    vec2 p = (uv_ - .5) * vec2(max(ratio, 1.), max(1. / ratio, 1.));
+    float r = length(p) + 1e-4, turn = atan(p.y, p.x) / 6.2832, deep = .16 / r;
+    float swing = turn + t * .16 + deep * .16;
+    float lines = texture2D(noise, vec2(swing * 6., deep * .8 + t * 1.5)).r, fine = texture2D(noise, vec2(swing * 17., deep * .45 + t * 2.3)).g;
+    float streak = pow(smoothstep(.4, .95, lines), 2.) * .6 + pow(smoothstep(.55, 1., fine), 2.) * 1.2;
+    vec3 tunnel = tint * (.03 + streak * .5 * smoothstep(.04, .8, r) + streak * streak * .4 * smoothstep(.1, 1., r)) + exp(-r * 8.) * .35;
+    float open = smoothstep(.08, .95, t), grown = mix(.12, 1.5, open * open);
+    float hole = smoothstep(grown, grown * .62, r + (lines - .5) * .16 * (1. - open));
+    // A still night in brushed silver, worked out here so nothing is stretched.
+    float low = length((p - vec2(0., -.46)) * vec2(.62, 1.));
+    vec3 world = tint * (.012 + .14 * exp(-low * low * 9.) + .04 * exp(-low * 2.4));
+    vec2 cell = floor(p * 26.), spot = fract(p * 26.) - .5;
+    vec3 roll = fract(sin(vec3(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)), dot(cell, vec2(419.2, 371.9)))) * 43758.5453);
+    world += step(.72, roll.z) * smoothstep(.06, .015, length(spot - (roll.xy - .5) * .8)) * (.1 + pow(fract(roll.z * 91.), 3.) * .8);
+    float ring = smoothstep(.22, 0., abs(r - grown * .82)) * (1. - open);
+    vec3 color = mix(tunnel, world, hole) + mix(tint, vec3(1.), .5) * ring * .6;
+    color += .2 * smoothstep(.2, 0., t);
+    float settle = 1. - pow(1. - clamp(t / .7, 0., 1.), 3.);
+    vec3 place = mix(begin, vec3(0., 0., .34), settle);
+    vec4 logo = icon((p - place.xy) / place.z + .5);
+    color = mix(color, logo.rgb, logo.a);
+    gl_FragColor = vec4(color, max(smoothstep(0., .14, t), logo.a));
+    #include <colorspace_fragment>
+  }
+`;
+
 export interface Portal {
   /** Its parts that the wet ground does not repeat. */
   group: THREE.Group;
@@ -246,12 +311,14 @@ export interface Portal {
   /** 0 to 1: how awake it is, with somebody near. */
   wake: { value: number };
   dive: { value: number };
+  /** Whether the icon still stands in the doorway of the way home. */
+  shown: { value: number };
   colour: THREE.Color;
 }
 
 /** Everything the portals of one street share. */
 export function portals(keep: <T extends { dispose: () => void }>(thing: T) => T) {
-  const time = { value: 0 }, tall = { value: 800 }, noise = { value: keep(clouds()) };
+  const time = { value: 0 }, tall = { value: 800 }, mark = { value: null as THREE.Texture | null }, noise = { value: keep(clouds()) };
   const film = keep(new THREE.ShapeGeometry(arch(0.12) as THREE.Shape, 28));
   const REVEAL = 0.34, reveal = keep(ring(0.09, 0.125, REVEAL, 0));
   const around = keep(new THREE.PlaneGeometry(ARCH.width + 3.4, ARCH.height + 1.8));
@@ -268,8 +335,8 @@ export function portals(keep: <T extends { dispose: () => void }>(thing: T) => T
 
   /** `carry` is how many times further than a machine's it can be seen. Home has no surrounding wall. */
   const raise = (art: THREE.Texture, carry = 1, home = false): Portal => {
-    const tint = { value: new THREE.Color() }, wake = { value: 0 }, dive = { value: 0 };
-    const uniforms = { art: { value: art }, noise, tint, time, wake, dive, tall, carry: { value: carry } };
+    const tint = { value: new THREE.Color() }, wake = { value: 0 }, dive = { value: 0 }, shown = { value: 1 };
+    const uniforms = { art: { value: art }, noise, mark, shown, tint, time, wake, dive, tall, carry: { value: carry } };
     const made = (vertexShader: string, fragmentShader: string, more: THREE.ShaderMaterialParameters = {}) => keep(new THREE.ShaderMaterial({ uniforms, vertexShader, fragmentShader, ...more }));
     // How far the light lies back in the wall. The town hall has a door of its own around it.
     const deep = carry > 1 ? 0.1 : REVEAL, group = new THREE.Group();
@@ -283,21 +350,26 @@ export function portals(keep: <T extends { dispose: () => void }>(thing: T) => T
     }
     add(new THREE.Mesh(around, made(SEEN, HALO, adding)), 0.08);
     add(new THREE.Points(dust, made(MOTES_V, MOTES, adding)), 0, true);
-    return { group, wake, dive, colour: tint.value, tint: (r, g, b) => { tint.value.setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace); } };
+    return { group, wake, dive, shown, colour: tint.value, tint: (r, g, b) => { tint.value.setRGB(r / 255, g / 255, b / 255, THREE.SRGBColorSpace); } };
   };
 
-  const going = { art: { value: null as THREE.Texture | null }, noise, tint: { value: new THREE.Color() }, t: { value: 0 }, ratio: { value: 1 } };
-  const sheet = new THREE.Mesh(keep(new THREE.PlaneGeometry(2, 2)), keep(new THREE.ShaderMaterial({
-    uniforms: going, transparent: true, depthTest: false, depthWrite: false, fragmentShader: RUSH,
-    vertexShader: 'varying vec2 uv_; void main() { uv_ = uv; gl_Position = vec4(position.xy, 0., 1.); }',
-  })));
-  sheet.frustumCulled = false;
+  const going = { art: { value: null as THREE.Texture | null }, noise, tint: { value: new THREE.Color() }, t: { value: 0 }, ratio: { value: 1 }, time, mark, /** Where the icon is as you step in: middle, then height. */ begin: { value: new THREE.Vector3(0, 0, 0.5) } };
+  const cover = keep(new THREE.PlaneGeometry(2, 2));
+  const [sheet, homeSheet] = [RUSH, HOME_RUSH].map((fragmentShader) => {
+    const mesh = new THREE.Mesh(cover, keep(new THREE.ShaderMaterial({
+      uniforms: going, transparent: true, depthTest: false, depthWrite: false, fragmentShader,
+      vertexShader: 'varying vec2 uv_; void main() { uv_ = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    })));
+    mesh.frustumCulled = false;
+    return mesh;
+  });
   // In a group of its own: three sorts by the group's order first, and the street is a group.
   const rush = new THREE.Group();
-  rush.add(sheet);
+  rush.add(sheet, homeSheet);
   rush.renderOrder = 10;
   rush.visible = false;
-  return { raise, time, tall, rush, going };
+  const goHome = (home: boolean) => { sheet.visible = !home; homeSheet.visible = home; };
+  return { raise, time, tall, rush, going, mark, goHome };
 }
 
 /** Holds the last picture of the street over the page that opens, and lets it go. */
@@ -318,7 +390,7 @@ export function carry(picture: HTMLCanvasElement, home = false) {
     if (street && !shown && performance.now() - since < 3000) { requestAnimationFrame(look); return; }
     if (street && shown) street.style.display = 'none';
     const duration = shown ? 380 : 650, delay = shown ? 0 : 120;
-    copy.animate?.([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(1.06)' }], { duration, delay, easing: 'ease-out', fill: 'both' });
+    copy.animate?.([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: home ? 'none' : 'scale(1.06)' }], { duration, delay, easing: 'ease-out', fill: 'both' });
     setTimeout(() => copy.remove(), duration + delay + 30);
   };
   look();

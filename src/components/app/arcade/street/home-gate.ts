@@ -59,7 +59,7 @@ function masonry(p: Pen, width: number, height: number, radius: number, spring: 
   p.beginPath();
   p.moveTo(-radius,0); p.lineTo(-radius,spring);
   p.arc(0,spring,radius,Math.PI,0,true); p.lineTo(radius,0);
-  for (const [w,c] of [[.98,'#090d19'],[.88,'#917870'],[.81,'#36364b'],[.6,'#10162a'],[.22,'#548fd5']] as const) {
+  for (const [w,c] of [[.98,'#0c0d10'],[.88,'#a5a8b0'],[.81,'#3a3c43'],[.6,'#14151a'],[.22,'#d3d8e1']] as const) {
     p.strokeStyle = c; p.lineWidth = w; p.stroke();
   }
   p.restore();

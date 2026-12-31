@@ -7,7 +7,7 @@ import { streetFrame, waitForStreetPrograms } from './frame';
 import { PLANTER, planters } from './green';
 import { glow, ground, hallDoors, homeward, memory, sign, spill, title, type Plate, type Tint } from './paint';
 import { plinth, townHall } from './hall';
-import { ARCH, portals, type Portal } from './portal';
+import { ARCH, ICON, portals, type Portal } from './portal';
 import { PRESSED, signs } from './signs';
 import { heavens } from './sky';
 import { powerUp, rowsPainted } from '../street-lights';
@@ -324,14 +324,16 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   marquee.update({ id: '', title: tell.scoreTitle, rows: [] });
   const home = (() => {
     const poster = homeward(narrow ? 640 : 1024), map = texture(poster);
-    void picture('/brand/riftn-wordmark-white.svg').then((mark) => {
-      if (!mark || closed) return;
-      const wide = poster.width * .375, tall = wide * mark.height / mark.width;
-      poster.getContext('2d')!.drawImage(mark, (poster.width - wide) / 2, (poster.height - tall) / 2, wide, tall);
-      map.needsUpdate = dirty = true;
+    const stamp = document.createElement('canvas');
+    stamp.width = stamp.height = 1024;
+    const mark = gates.mark.value = texture(stamp);
+    void picture('/brand/riftn-icon-white.svg').then((icon) => {
+      if (!icon || closed) return;
+      stamp.getContext('2d')!.drawImage(icon, 0, 0, stamp.width, stamp.height);
+      mark.needsUpdate = dirty = true;
     });
     const portal = gates.raise(map, 1, true), group = new THREE.Group();
-    portal.tint(145, 197, 255);
+    portal.tint(216, 221, 230);
     group.add(portal.group);
     // The light around the doorway overlaps the sign. Only the arched film takes you Home.
     group.traverse(part => {
@@ -777,8 +779,18 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       any ||= visible;
     });
     const { rush, going } = gates;
-    rush.visible = into !== null && !still && now - into.since > REACH * 0.72;
-    if (into && rush.visible) {
+    const rushing = into !== null && !still && now - into.since > REACH * 0.72;
+    if (into?.index === HOME && rushing && !rush.visible) {
+      // The icon goes on from exactly where it stands in the doorway.
+      const foot = home.portal.group.localToWorld(new THREE.Vector3(0, ICON.middle - ICON.tall / 2, 0)).project(camera);
+      const top = home.portal.group.localToWorld(new THREE.Vector3(0, ICON.middle + ICON.tall / 2, 0)).project(camera);
+      const high = Math.max(1 / going.ratio.value, 1) / 2, wide = Math.max(going.ratio.value, 1) / 2;
+      going.begin.value.set((foot.x + top.x) / 2 * wide, (foot.y + top.y) / 2 * high, (top.y - foot.y) * high);
+    }
+    rush.visible = rushing;
+    home.portal.shown.value = rushing ? 0 : 1;
+    if (into && rushing) {
+      gates.goHome(into.index === HOME);
       const { portal, map } = gate(into.index);
       going.art.value = map;
       going.t.value = Math.min(1, (now - into.since - REACH * 0.72) / CROSS);
@@ -849,7 +861,13 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     // software renderer one frame deep even when artwork arrives in a burst.
     if (lightMode || !host.dataset.revealed || !host.dataset.ready) pendingDraw.sent();
     // Once through the door you stay there until the street hears you are outside again.
-    if (into && (still || now - into.since > REACH * 0.72 + CROSS)) { into.gone = away = true; tell.enter(into.index, still ? undefined : gate(into.index).poster); return; }
+    if (into && (still || now - into.since > REACH * 0.72 + CROSS)) {
+      into.gone = away = true;
+      // The way home hands over its own last picture, in full detail.
+      if (into.index === HOME && !still) { gates.going.t.value = 1; renderer.render(scene, camera); }
+      tell.enter(into.index, still ? undefined : into.index === HOME ? canvas : gate(into.index).poster);
+      return;
+    }
     // A device that cannot keep up gets fewer dots first, then loses the reflections.
     if (moving && gone < 250 && ++frames > 4) {
       slow += gone;

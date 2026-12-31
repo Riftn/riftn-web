@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import Add from '@/components/ui/cut-icons/add';
 import Back from '@/components/ui/cut-icons/back';
 import More from '@/components/ui/cut-icons/more';
+import Next from '@/components/ui/cut-icons/next';
 import ExitFullscreen from '@/components/ui/cut-icons/exit-fullscreen';
 import Fullscreen from '@/components/ui/cut-icons/fullscreen';
 import Home from '@/components/ui/cut-icons/home';
@@ -30,12 +31,12 @@ import './arcade-street.css';
 
 const ArcadeScores = lazy(() => import('./ArcadeScores'));
 
-/** The words over the town hall: how many are in there, and who is speaking. */
-function SquareLine({ line }: { line: string }) {
+/** Under the town hall: how many are in there now, and who is speaking. Nothing while it is empty. */
+function SquareLine() {
   const { t } = useTranslation();
   const { now } = useSquareNow();
   const hall = now?.halls[0];
-  return <>{now?.people ? [t('square.here', { defaultValue: '{{people}} here', people: formatCount(now.people) }), hall && `${hall.name}: ${hall.title}`].filter(Boolean).join(' · ') : line}</>;
+  return <>{now?.people ? [t('square.here', { defaultValue: '{{people}} here', people: formatCount(now.people) }), hall && `${hall.name}: ${hall.title}`].filter(Boolean).join(' · ') : null}</>;
 }
 
 interface ArcadeStreetProps {
@@ -235,8 +236,24 @@ export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, on
   const [shown, setShown] = useState(-1);
   useEffect(() => { if (at !== null) setShown(at); }, [at]);
   nearby.current = at ?? -1;
-  const place: ArcadePlace | undefined = places[shown];
-  const actions = ready && focused && at === shown && (!!place || shown === HOME);
+  // On the way with the arrows they stay up, so a few taps skip a few games.
+  const [bound, setBound] = useState<number | null>(null);
+  useEffect(() => {
+    if (bound === null || (at === bound && focused)) { setBound(null); return; }
+    // Somebody who walks off instead gets the walking view back.
+    const timer = setTimeout(() => setBound(null), 3200);
+    return () => clearTimeout(timer);
+  }, [at, bound, focused]);
+  const front = bound ?? shown, last = places.length - 1;
+  const place: ArcadePlace | undefined = places[front];
+  const actions = ready && (bound !== null || (focused && at === shown)) && (!!place || front === HOME);
+  // The start of the street has nothing to play, so the arrows go straight from the way home to the first game.
+  const turnTo = (by: number) => {
+    const next = front + by === -1 ? -1 + by : front + by;
+    if (next < HOME || next > last) return;
+    setBound(next);
+    street.current?.walkTo(next);
+  };
   const more = useMemo(() => place ? ([
     [place.manualHref, t('games.chestard.howTitle', { defaultValue: 'How to play' })],
     // The app has an online chess screen of its own.
@@ -269,27 +286,29 @@ export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, on
       </div>
       <footer data-ready={ready && revealed || undefined} data-shown={ready && revealed && (actions || !moved) ? '' : undefined}>
         <StreetPad hold={(way, down) => street.current?.hold(way, down)} />
+        {/* What a game is stands on its machine already. */}
         {place ? (
           <p aria-live="polite">
-            <span className="sr-only">{`${place.title}. ${place.by} ${place.maker.name}. ${place.price ? `${place.price}. ` : ''}`}</span>
-            {place.id === SQUARE.slug ? <SquareLine line={place.line} /> : place.line}
+            <span className="sr-only">{`${place.title}. ${place.by} ${place.maker.name}. ${place.price ? `${place.price}. ` : ''}${place.line}`}</span>
+            {place.id === SQUARE.slug && <SquareLine />}
           </p>
-        ) : !open && (
-          <p data-for="mouse">{shown === HOME
-            ? t('arcade.homePortal', 'Step through the portal to go back to Home.')
-            : t('arcade.walkMouse', 'Double-click the ground to move, or use WASD or the arrow keys. Drag to look around.')}</p>
+        ) : !open && front !== HOME && (
+          <p data-for="mouse">{t('arcade.walkMouse', 'Double-click the ground to move, or use WASD or the arrow keys. Drag to look around.')}</p>
         )}
         <StreetLook look={(x, y) => street.current?.look(x, y)} />
         {actions && <div data-street-actions>
+          <button type="button" data-street-icon data-turn="back" disabled={front === HOME} aria-label={t('arcade.previousGame', 'Previous game')} onClick={() => turnTo(-1)}><Next aria-hidden /></button>
           {place ? (
-            <button type="button" data-street-play disabled={place.soon} onClick={() => street.current ? street.current.enter(shown) : go(place)}>
+            <button type="button" data-street-play disabled={place.soon} onClick={() => street.current ? street.current.enter(front) : go(place)}>
               {!place.soon && <Play aria-hidden />}<span>{place.action}</span>
             </button>
           ) : (
             <button type="button" data-street-play onClick={() => street.current ? street.current.enter(HOME) : onHome()}><Home aria-hidden /><span>{t('nav.home')}</span></button>
           )}
-          {shown === HOME && <button type="button" data-street-icon aria-label={scoreTitle} onClick={() => setScores('')}><Trophy aria-hidden /></button>}
-          {more.length > 0 && (
+          <button type="button" data-street-icon data-turn="next" disabled={front === last} aria-label={t('arcade.nextGame', 'Next game')} onClick={() => turnTo(1)}><Next aria-hidden /></button>
+        </div>}
+        {actions && (front === HOME || more.length > 0) && <div data-street-extra>
+          {front === HOME ? <button type="button" data-street-icon aria-label={scoreTitle} onClick={() => setScores('')}><Trophy aria-hidden /></button> : (
             <DropdownMenu>
               <DropdownMenuTrigger asChild><button type="button" data-street-icon aria-label={t('arcade.moreWays', 'More ways to play')}><More /></button></DropdownMenuTrigger>
               <DropdownMenuContent align="end" side="top">
