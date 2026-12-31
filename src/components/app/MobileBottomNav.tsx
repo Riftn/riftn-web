@@ -29,7 +29,6 @@ import Store from "@/components/ui/cut-icons/store";
 import AtSign from "@/components/ui/cut-icons/usernames";
 import Megaphone from "@/components/ui/cut-icons/advertising";
 import ArrowDownToLine from "@/components/ui/cut-icons/converter";
-import FolderInput from "@/components/ui/cut-icons/migrate";
 import Target from "@/components/ui/cut-icons/target";
 import Handshake from "@/components/ui/cut-icons/affiliate";
 import { Gavel, IdCard, ScrollText, Loader2 } from "lucide-react";
@@ -157,8 +156,7 @@ export const BAR_LABEL_KEYS: Record<string, string> = {
   'Moderation': 'nav.moderation',
   'Connect AI': 'nav.connectAi',
   'Creators': 'nav.creators',
-  'Converter': 'nav.converter',
-  'Migrate': 'migrate.title',
+  Import: 'converter.import',
   'Compare Riftn': 'nav.compareRiftn',
   'Live TV': 'nav.liveTv',
   'Stores': 'stores.title',
@@ -211,8 +209,7 @@ const SCROLL_NAV_ITEMS = [
   { icon: FileText, label: 'Blog', path: '/docs/blog' },
   { icon: Briefcase, label: 'Careers', path: '/app/jobs' },
   { icon: Star, label: 'Creators', path: '/creators' },
-  { icon: ArrowDownToLine, label: 'Converter', path: '/converter' },
-  { icon: FolderInput, label: 'Migrate', path: '/migrate-youtube' },
+  { icon: ArrowDownToLine, label: 'Import', path: '/converter' },
   { icon: GlossaryIcon, label: 'Glossary', path: '/app/glossary' },
   { icon: ScrollText, label: 'Compare Riftn', path: '/compare' },
   { icon: Gamepad2, label: 'Arcade', path: '/arcade' },

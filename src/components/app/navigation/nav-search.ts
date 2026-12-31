@@ -295,8 +295,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   Creator: ['create', 'creator studio', 'studio', 'tools', 'ai tools', 'generate', 'image', 'video', 'audio', 'music', 'voiceover', 'thumbnail', 'design', '3d'],
   // Nobody types "converter" looking for this — they type the platform
   // they're bringing content over from, or what they're trying to do with it.
-  Converter: ['youtube', 'yt', 'yt-dlp', 'import youtube', 'import video', 'migrate', 'migrate all', 'download', 'convert', 'tiktok', 'instagram', 'reel', 'reels', 'twitter', 'x', 'facebook', 'twitch', 'clip', 'kick', 'rumble', 'vimeo', 'dailymotion', 'reddit', 'bluesky', 'odysee', 'streamable', 'loom', 'tumblr', 'pinterest', 'snapchat', 'vk', 'rutube', 'bilibili'],
-  Migrate: ['migrate all', 'import channel', 'youtube channel', 'bulk import', 'back catalogue', 'move channel', 'move my channel', 'youtube', 'yt'],
+  'Import': ['converter', 'bulk import', 'import channel', 'youtube channel', 'back catalogue', 'move channel', 'move my channel', 'youtube', 'yt', 'yt-dlp', 'import youtube', 'import video', 'migrate', 'migrate all', 'download', 'convert', 'tiktok', 'instagram', 'reel', 'reels', 'twitter', 'x', 'facebook', 'twitch', 'clip', 'kick', 'rumble', 'vimeo', 'dailymotion', 'reddit', 'bluesky', 'odysee', 'streamable', 'loom', 'tumblr', 'pinterest', 'snapchat', 'vk', 'rutube', 'bilibili'],
   Notifications: ['alerts', 'activity', 'mentions', 'replies', 'likes', 'bell', 'notifs', 'pings', 'updates', 'new followers', 'tips'],
   Messages: ['dm', 'dms', 'direct messages', 'message', 'chat', 'chats', 'inbox', 'conversations', 'pm', 'private message', 'text', 'group chat', 'talk', 'contact'],
   Friends: ['friends', 'family', 'acquaintances', 'following', 'follow groups'],
@@ -437,7 +436,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
  */
 export const NAV_FIND_WORDS: Record<string, string> = {
   Home: 'home', Profile: 'profile', Explore: 'explore', Editor: 'editor',
-  Creator: 'creator', Converter: 'converter', Migrate: 'migrate', Notifications: 'notifications',
+  Creator: 'creator', 'Import': 'converter', Notifications: 'notifications',
   Messages: 'messages', Friends: 'profile', Communities: 'communities', Assistant: 'assistant', Settings: 'settings',
   Leaderboard: 'leaderboard', Bookmarks: 'bookmarks', Wallet: 'wallet',
   Events: 'events', Stages: 'stages', 'Feature Requests': 'featureRequests', Feedback: 'feedback',

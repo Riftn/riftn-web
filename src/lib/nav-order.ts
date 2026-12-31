@@ -61,6 +61,8 @@ export const RETIRED_NAV_IDS: Readonly<Record<string, string>> = {
   // The separate Market row (once Fractions) folded into NFTs & Fractions,
   // which opens the same page.
   'fractions.title': 'nftMarket.title',
+  // Migrate all is the Full migration tab of the same page.
+  'migrate.title': 'nav.converter',
 };
 
 // Renamed rows keep their original shared id, including in hidden lists:
@@ -70,6 +72,8 @@ const SHARED_IDS: Readonly<Record<string, string>> = {
   'fractions.tabCollect': 'nftMarket.title',
   // Same row; its label moved to a key that ships in the first paint.
   'nav.nftMarket': 'nftMarket.title',
+  // Import, once Converter.
+  'converter.import': 'nav.converter',
 };
 const sharedId = (id: string) => SHARED_IDS[id] ?? id;
 
