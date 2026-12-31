@@ -27,4 +27,9 @@ describe('live chat moments', () => {
     expect(rows).toHaveLength(3);
     expect(rows[0].type).toBe('join');
   });
+
+  it('moves a whale to the moment they opened the live, not when it played in their feed', () => {
+    const rows = [join('0xWhale', 0), join('amy', 1), { ...join('0xwhale', 90), arrival: true }, join('0xwhale', 95)].reduce(appendMoment, []);
+    expect(rows.map((r) => [r.address, !!r.arrival])).toEqual([['amy', false], ['0xwhale', true]]);
+  });
 });

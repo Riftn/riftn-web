@@ -111,7 +111,7 @@ describe('live preview loading feedback', () => {
     const video = mount('stream-a');
     expect(presence.join).not.toHaveBeenCalled();
     fireEvent.playing(video);
-    await waitFor(() => expect(presence.join).toHaveBeenCalledWith('stream-a', expect.any(Function)));
+    await waitFor(() => expect(presence.join).toHaveBeenCalledWith('stream-a', expect.any(Function), false));
     fireEvent.pause(video);
     expect(presence.leave).toHaveBeenCalledTimes(1);
     fireEvent.playing(video);
