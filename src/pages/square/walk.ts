@@ -1,0 +1,443 @@
+import * as T from 'three';
+import { busker, SPOT, WHO } from './busker';
+import { BODY } from './jaw';
+import { acts, crowd, hangCrowd, loadCrowd, LOW, MIRROR } from './crowd';
+import { dancers } from './dancers';
+import { director, IDLE } from './director';
+import { breath, taken } from './files';
+import { RUN, snowy, stamina, WALK } from './gait';
+import { folk } from './folk';
+import { fountain, landing, loadFountain, type Fountain } from './fountain';
+import { ACTS, BUSKER, FOUNTAIN, ground, heading, nearest, out, restful, settle, STAND, type Rest, type Seat } from './ground';
+import { arrived, clock as hour, since, TOAST, turning as midnight, until } from './newyear';
+import { looks, pace, remember, suits } from './pace';
+import { winter } from './season';
+import type { Tuned } from './radio';
+import { BEAT, LONG } from './beat';
+import { beats, gig, SONGS } from './setlist';
+import { FIRST, stroller } from './visitors';
+import { evening } from './sound';
+import { pointed } from './tap';
+import { FIRST as CAST, troupe } from './troupe';
+import { hangWorld, loadWorld, world, type Quality } from './world';
+import { PAD_LOOK, type PadLook } from '@/lib/pad-look';
+import type { Card, Corner, Hall, Look, Pose, Step } from './wire';
+
+/** How well the square ran for a visit: pictures a second, how sharp, with everything on or not. */
+export type Speed = { fps: number; sharp: number; full: boolean; touch: boolean; people: number };
+type Report = { speed?: (speed: Speed) => void; near: (corner: number, away: number, stand: boolean, act: string, rest: Rest) => void; tags: (tags: Tag[]) => void; /** Somebody tapped the microphone of a free corner. */ mic?: (corner: number) => void; failed: () => void; named: (n: number) => boolean };
+export type Tag = { n: number; x: number; y: number; size: number; /** What a street performer is saying. */ line?: string };
+type Words = Parameters<typeof world>[4];
+const touch = () => matchMedia('(pointer: coarse)').matches;
+type Files = [Awaited<ReturnType<typeof loadWorld>>, Awaited<ReturnType<typeof loadCrowd>>];
+/** The files are the first part of the loading bar, handing them to the graphics card is the rest. */
+const FETCHED = 0.65;
+let files: Promise<Files> | null = null, tell: (share: number) => void = () => {}, share = 0;
+/** Fetches the square once, ahead of time if there is a chance to. told hears how much has arrived. Phones get the smaller pictures. */
+export function loadSquare(told = tell) {
+  tell = told;
+  if (files) tell(share);
+  else {
+    const small = touch() || innerWidth < 900; let got = 0, all = 0; share = 0;
+    const count = <P,>(file: Promise<P>) => { all++; return file.then(value => { tell(share = ++got / all * FETCHED); return value; }); };
+    files = Promise.all([loadWorld(small, count), loadCrowd(small, count)]);
+    files.catch(() => { files = null; });
+  }
+  return files;
+}
+
+/** The square on screen, and you walking about in it. */
+export async function walkIn(host: HTMLElement, { corners, words, report, load = loadSquare() }: { corners: Corner[]; words: Words; report: Report; load?: ReturnType<typeof loadSquare> }) {
+  const [stuff, crowdData] = await load; files = null; // the pictures can only be handed over once
+  const finger = touch(), cores = navigator.hardwareConcurrency ?? 4, fine = !finger && innerWidth > 900 && cores > 4;
+  // An older phone starts where pace() would have taken it after a few slow seconds.
+  const weak = !fine && (cores <= 4 || ((navigator as { deviceMemory?: number }).deviceMemory ?? 8) <= 4);
+  // The picture is smoothed where it is drawn, so the canvas itself needs no help.
+  // Nothing shines through the picture, and Windows gets it handed over directly. Going round by way of the page cost a laptop a third of its pictures.
+  const canvas = document.createElement('canvas'), context = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', desynchronized: /Windows/.test(navigator.userAgent) });
+  // Windows builds a whole extra step into every shader with a value that is the same across a triangle, unless that value may come from its first corner.
+  context?.getExtension('WEBGL_provoking_vertex')?.provokingVertexWEBGL(0x8e4d);
+  const renderer = new T.WebGLRenderer({ canvas, context: context ?? undefined, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance' });
+  renderer.toneMapping = T.NoToneMapping; renderer.info.autoReset = false;
+  // Asking after mistakes makes everything wait for the answer.
+  renderer.debug.checkShaderErrors = import.meta.env.DEV;
+  canvas.tabIndex = -1; host.append(canvas);
+  const scene = new T.Scene(), camera = new T.PerspectiveCamera(58, 1, 0.1, 900);
+  // A graphics card of its own has the memory for more. One that lives in the processor shares the computer's, and that is what runs out first.
+  const pen = renderer.getContext(), told = pen.getExtension('WEBGL_debug_renderer_info'), card = String(pen.getParameter(told ? told.UNMASKED_RENDERER_WEBGL : pen.RENDERER)), strong = fine && /nvidia|geforce|radeon (rx|pro)|apple m\d/i.test(card), light = suits(card);
+  const quality: Quality = { fine, mirror: strong ? 0.5 : fine ? 0.42 : weak ? 0.22 : 0.34, rest: !strong, samples: strong ? 4 : 2, bloom: fine ? 6 : 5 }, most = strong ? 5.5e6 : 2.3e6;
+  let ratio = Math.min(devicePixelRatio, fine ? 1.75 : weak ? 1.25 : 1.6);
+  let across = 1, down = 1;
+  /** Seconds since you last did something, and whether the camera has gone its own way meanwhile. */
+  let idle = 0, filming = false, filmed = 0, patience = IDLE;
+  const size = () => {
+    const { clientWidth: w, clientHeight: h } = host; across = w; down = h;
+    if (!w || !h) return;
+    renderer.setPixelRatio(Math.min(ratio, Math.sqrt(most / (w * h)))); renderer.setSize(w, h, false);
+    camera.aspect = w / h; if (!filming) camera.fov = w < h ? 70 : 62; camera.updateProjectionMatrix();
+  };
+  const watch = new ResizeObserver(size); watch.observe(host); size();
+
+  // One thing after the other, so that the loading picture keeps moving and nothing stands still once you are in.
+  let laid = 0; const bar = (part: number) => tell(share = FETCHED + (1 - FETCHED) * part), one = () => bar(++laid / (stuff.stones.length + crowdData.pictures.length) * 0.6);
+  const hung = await hangWorld(renderer, stuff, strong ? 8 : 4, one), dressed = await hangCrowd(renderer, crowdData, one);
+  const place = await world(scene, renderer, corners, quality, words, hung); await taken(renderer);
+  const people = await crowd(scene, dressed, place.light, { seats: place.seats, voice: place.said, ...fine ? { reach: [8, 20, 44], shadows: 30 } : weak ? { reach: [3.5, 9, 22], shadows: 11 } : { reach: [5, 13, 30], shadows: 16 } });
+  const singer = busker(people.shared, place.light, fine), STRUMS = 120; scene.add(singer.group); singer.group.traverse(each => each.layers.enable(MIRROR));
+  /** He was here before you, and stays when you go. */
+  const sing = () => { singer.row.value = people.cast(WHO, BODY, 0, singer.place, 1, SPOT.high); }; sing();
+  /** When he last got a tip, how many there were, and whether he says thanks out loud. */
+  const paid = { at: -9, count: 0, aloud: false };
+  /** Sings, talks or plays along, by the clock, so that everybody sees and hears the same. */
+  const performs = () => {
+    const now = hour(), { into, turn } = gig(now), party = until(now) < 120 || since(now) < TOAST, set = into >= LONG && !party, open = sound?.mouth();
+    // Without sound to go by his lips still move, a syllable at a time.
+    const mouth = set && turn ? open ?? Math.max(0, Math.sin(into * 17) * Math.sin(into * 5.3 + 1)) : paid.aloud && clock - paid.at > 0.9 && clock - paid.at < 3 ? Math.max(0, Math.sin(clock * 17)) : 0;
+    if (set && turn && turn.song >= 0) { const pace = SONGS[turn.song][2] / STRUMS; people.direct(WHO, 'strum', beats(turn, into) * 60 / STRUMS + 28, 0.8, pace); }
+    else if (!set && place.show.into === null) { const pace = 60 / BEAT / STRUMS; people.direct(WHO, 'strum', now / 1000 % 3600 * pace, 0.8, pace); }
+    else people.direct(WHO, 'banter', now / 1000 % 3600, 0.8);
+    people.speak(WHO, mouth);
+  };
+  const acting = troupe(scene, people, place.light, place.high, place.twice, fine), regulars = folk(people, corners, winter), troop = dancers(people);
+  let me = 0, stage = -1, close = -1, dead = false, paused = false;
+  const spot = { x: 0, z: 9, face: Math.PI, move: 0 }, look = { yaw: 0, pitch: 0.12 }, eye = new T.Vector3(), aim = new T.Vector3(), wish = new T.Vector2(), keys = new Set<string>();
+  const stop = new AbortController(), on = { signal: stop.signal };
+  await breath(); const sound = evening((x, z) => winter ? snowy(x, z, out(x, z), corners) : 0); let company = 0, counted = 0;
+  place.hear((at, crackles, after, loud) => sound?.shell(at.x, at.y, at.z, crackles, after, loud));
+
+  addEventListener('keydown', event => {
+    if (paused || event.metaKey || event.ctrlKey || event.altKey || (event.target as HTMLElement)?.closest?.('input,textarea,[role=dialog]')) return;
+    if (event.code.startsWith('Arrow')) event.preventDefault();
+    keys.add(event.code); idle = 0;
+  }, on);
+  addEventListener('keyup', event => keys.delete(event.code), on);
+  addEventListener('blur', () => keys.clear(), on);
+  // The right stick of a controller.
+  const turning = new T.Vector2(); addEventListener(PAD_LOOK, event => { const { x, y } = (event as PadLook).detail; turning.set(x, y); }, on);
+  let px = 0, py = 0, apart = 0;
+  /** The microphone that was pressed, until it turns out to be a drag, and where the mouse is. */
+  let pressed = -1, slid = 0, mouse: { x: number; y: number } | null = null;
+  const at = (x: number, y: number) => { if (stage >= 0 || paused) return -1; const box = canvas.getBoundingClientRect(); return pointed(x - box.left, y - box.top, across, down, camera, corners, i => !place.stages[i].hall); };
+  const touches = new Map<number, { x: number; y: number }>(), spread = () => { const [a, b] = touches.values(); return b ? Math.hypot(a.x - b.x, a.y - b.y) : 0; };
+  /** How far the camera hangs back, as a share of the usual. The wheel and two fingers change it. */
+  let zoom = 1, zoomed = 1;
+  const draw = (by: number) => { idle = 0; zoomed = T.MathUtils.clamp(zoomed * by, 0.55, 2.4); };
+  canvas.addEventListener('wheel', event => { event.preventDefault(); if (!paused) draw(Math.exp(T.MathUtils.clamp(event.deltaY * (event.deltaMode ? 30 : 1), -120, 120) * (event.ctrlKey ? 0.008 : 0.0015))); }, { ...on, passive: false });
+  canvas.addEventListener('pointerdown', event => { idle = 0; canvas.setPointerCapture(event.pointerId); px = event.clientX; py = event.clientY; touches.set(event.pointerId, { x: px, y: py }); apart = spread(); pressed = touches.size > 1 || event.button ? -1 : at(px, py); slid = 0; }, on);
+  for (const end of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(end, event => { if (end === 'pointerup' && pressed >= 0 && !place.stages[pressed].hall) report.mic?.(pressed); pressed = -1; touches.delete(event.pointerId); apart = 0; for (const { x, y } of touches.values()) { px = x; py = y; } }, on);
+  canvas.addEventListener('pointerleave', () => { mouse = null; }, on);
+  canvas.addEventListener('pointermove', event => {
+    if (event.pointerType === 'mouse') mouse = { x: event.clientX, y: event.clientY };
+    const touch = touches.get(event.pointerId);
+    if (!touch) return;
+    slid += Math.hypot(event.clientX - touch.x, event.clientY - touch.y); if (slid > (event.pointerType === 'mouse' ? 6 : 14)) pressed = -1;
+    idle = 0; touch.x = event.clientX; touch.y = event.clientY;
+    if (touches.size > 1) { const now = spread(); if (apart > 0 && now > 0) draw(apart / now); apart = now; return; }
+    swing = null; look.yaw -= (event.clientX - px) * 0.005; look.pitch = T.MathUtils.clamp(look.pitch + (event.clientY - py) * 0.0035, -0.5, 0.9);
+    px = event.clientX; py = event.clientY;
+  }, on);
+  canvas.addEventListener('webglcontextlost', () => report.failed(), on);
+
+  const held = (...codes: string[]) => codes.some(code => keys.has(code)) ? 1 : 0;
+  const going = new T.Vector2(), legs = stamina(); let quick = WALK;
+  /** The bench you are on. `there` once you have reached it, `kept` until you let go of what brought you, and `up` on the way back to the stones. */
+  let seat: Seat | null = null, there = false, kept = false, up = false, leaning = 0, swing: number | null = null;
+  const rise = () => { up = !!seat; seat = null; there = false; swing = null; leaning = 0; };
+  /** One step, with the edge of the stones letting you in gently when you come from a bench. */
+  const tread = (dt: number) => {
+    const x = spot.x + going.x * dt, z = spot.z + going.y * dt, [toX, toZ] = settle(x, z, corners), off = Math.hypot(toX - x, toZ - z), part = 1.2 * dt / off;
+    up &&= part < 1; [spot.x, spot.z] = up ? [x + (toX - x) * part, z + (toZ - z) * part] : [toX, toZ];
+    return off;
+  };
+  /** Walk up against the rim in front of a bench and you sit down on it. */
+  const bench = (dx: number, dz: number) => {
+    let best: Seat | null = null, close = 3.7;
+    for (const one of place.seats) {
+      const x = one.x - spot.x, z = one.z - spot.z, away = Math.hypot(x, z);
+      if (away < close && (x * dx + z * dz) / away > 0.85 && !people.on(one, me)) { best = one; close = away; }
+    }
+    return best;
+  };
+  const sit = (dt: number, push: number) => {
+    if (!seat) return;
+    if (push < 0.12) kept = false;
+    const x = seat.x - spot.x, z = seat.z - spot.z, away = Math.hypot(x, z), other = people.on(seat, me);
+    // Two at once: whoever came to the square first keeps it.
+    if (push >= 0.12 && !kept || other && other < me) { rise(); return; }
+    going.set(0, 0);
+    if (away > 0.02) { const go = Math.min(1, 1.9 * dt / away); spot.x += x * go; spot.z += z * go; if (away > 0.2) spot.face = Math.atan2(x, z); }
+    if (away < 0.2) {
+      spot.face = seat.face;
+      if (!there) { there = true; swing = calm ? null : 0; }
+    }
+    if (swing !== null) {
+      // Round to where they look, unless you would rather look yourself.
+      const turn = seat.face + Math.PI - look.yaw, rest = Math.atan2(Math.sin(turn), Math.cos(turn)); swing = Math.min(1, swing + dt * 0.7);
+      look.yaw += rest * (1 - Math.exp(-2.6 * swing * dt)); if (Math.abs(rest) < 0.02) swing = null;
+    }
+  };
+  /** Sitting (1) or lying (2) on the ground, and on which spot. Any step gets you up. */
+  let rest: Rest = 0, floor = [0, 0];
+  const lower = (how: Rest) => {
+    if (seat || stage >= 0 || !me) return;
+    if (how && !rest) {
+      const near = [0, 0.5, -0.5].flatMap(x => [0, 0.5, -0.5].map(z => restful(spot.x + x, spot.z + z))).filter(([x, z]) => { const [sx, sz] = settle(x, z, corners); return Math.hypot(sx - x, sz - z) < 0.01; });
+      if (!near.length) return; floor = near.sort((a, b) => Math.hypot(a[0] - spot.x, a[1] - spot.z) - Math.hypot(b[0] - spot.x, b[1] - spot.z))[0];
+    }
+    rest = how; idle = 0;
+  };
+  const step = (dt: number) => {
+    if (!paused && turning.lengthSq()) { idle = 0; swing = null; look.yaw -= turning.x * dt * 2.4; look.pitch = T.MathUtils.clamp(look.pitch + turning.y * dt * 1.4, -0.5, 0.9); }
+    let ahead = held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown') - wish.y, side = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft') + wish.x;
+    const push = Math.min(1, Math.hypot(ahead, side));
+    if (rest && (stage >= 0 || !paused && push >= 0.12)) rest = 0;
+    if (rest) {
+      const x = floor[0] - spot.x, z = floor[1] - spot.z, away = Math.hypot(x, z), go = 1.2 * dt / (away || 1); going.set(0, 0); legs.rest();
+      if (go < 1 && away > 0) { spot.x += x * go; spot.z += z * go; spot.move = 0; } else { [spot.x, spot.z] = floor; spot.move = rest; }
+      return;
+    }
+    if (stage >= 0) { spot.move = 0; going.set(0, 0); legs.rest(); return; }
+    sit(dt, paused ? 0 : push);
+    if (seat) { spot.move = 0; legs.rest(); return; }
+    // Everybody walks. Whoever keeps going for a while breaks into a run.
+    const run = legs.step(paused ? 0 : push, dt);
+    if (paused || push < 0.12) {
+      // Nobody stops dead.
+      spot.move = 0; leaning = 0; quick = WALK; going.multiplyScalar(Math.exp(-13 * dt));
+      if (going.lengthSq() < 0.01) going.set(0, 0); else tread(dt);
+      return;
+    }
+    const long = Math.hypot(ahead, side); ahead /= long; side /= long;
+    const want = (run ? RUN : WALK) * Math.max(0.5, push); quick += (want - quick) * (1 - Math.exp(-(want > quick ? 2.4 : 7) * dt));
+    // Ahead is away from the camera, which looks along -z when yaw is nought.
+    const dx = -Math.sin(look.yaw) * ahead + Math.cos(look.yaw) * side, dz = -Math.cos(look.yaw) * ahead - Math.sin(look.yaw) * side;
+    const catching = 1 - Math.exp(-9 * dt); going.x += (dx * quick - going.x) * catching; going.y += (dz * quick - going.y) * catching;
+    leaning = tread(dt) > quick * dt * 0.6 && !up ? leaning + dt : 0; spot.face = Math.atan2(dx, dz); spot.move = run ? 2 : 1;
+    if (leaning > 0.2 && (seat = bench(dx, dz))) { kept = true; there = false; leaning = 0; }
+  };
+  let low = 0, glide = 0, showing = 0, wanted = 0, turned = 0, flight = 1, length = 1, live: number[] = [];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, left = new T.Vector3(), way = new T.Quaternion(), next = new T.Quaternion(), facing = new T.Matrix4();
+  /** The camera crosses the square in one arc instead of jumping to where you are next. */
+  const fly = () => { left.copy(camera.position); way.copy(camera.quaternion); flight = calm ? 1 : 0; glide = 0; length = 0; };
+  /** Keeps the camera out of the trees, which stand in a ring round the stones. */
+  const clear = (at: T.Vector3, room: number) => {
+    const over = out(at.x, at.z) / room;
+    if (over > 1) { at.x /= over; at.z = ground.z + (at.z - ground.z) / over; }
+  };
+  const crew = director(() => ({ me, people: people.people, corners, live, seats: place.seats, lamps: place.light.lamps, showing: place.show.on, portrait: camera.aspect < 1, toast: midnight(hour()) }), clear, calm);
+  const film = (dt: number) => {
+    // Whoever stands and watches gets to see it filmed. Anything they do brings their own view back.
+    idle = stage >= 0 || paused || spot.move && !rest || glide > 0 || wish.lengthSq() ? 0 : idle + dt; const rolling = idle > patience, usual = camera.aspect < 1 ? 70 : 62;
+    const shot = rolling ? crew.step(dt) : null;
+    if (rolling) filmed += dt;
+    if (rolling !== filming) { filming = rolling; fly(); if (rolling) filmed = 0; else { crew.stop(); length = 0.8; if (filmed < 6) patience *= 4; } } else if (shot?.cut) { camera.position.copy(crew.eye); gaze.copy(crew.aim); camera.fov = shot.fov; camera.updateProjectionMatrix(); }
+    const fov = shot?.fov ?? usual; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov += (fov - camera.fov) * (1 - Math.exp(-(rolling ? 2.5 : 7) * dt)); camera.updateProjectionMatrix(); }
+    const portrait = camera.aspect < 1; zoom += (zoomed - zoom) * (1 - Math.exp(-9 * dt));
+    if (stage >= 0) {
+      // A host sees what their giant sees, a square full of faces, and can turn right round to see the giant from the front.
+      const { x, z, s } = corners[stage]; wanted += (showing * Math.PI - wanted) * (1 - Math.exp(-4.5 * dt)); turned += (wanted - turned) * (1 - Math.exp(-4.5 * dt));
+      const out = heading(corners[stage]), turn = out + look.yaw + turned, front = T.MathUtils.smoothstep(0.5 - 0.5 * Math.cos(look.yaw + turned), 0.12, 1), sin = Math.sin(turn), cos = Math.cos(turn);
+      const back = (portrait ? 13 : 10) * s * zoom, ahead = (1.1 + 12 * front * (1 - front)) * s, high = (portrait ? 3.9 : 3.1) * s * (0.5 + 0.5 * zoom);
+      eye.set(x + T.MathUtils.lerp(Math.sin(out) * ahead, -sin * back, front), T.MathUtils.lerp(high, 2.7 * s, front) + look.pitch * 3 * s * front, z + T.MathUtils.lerp(Math.cos(out) * ahead, -cos * back, front));
+      aim.set(x + T.MathUtils.lerp(Math.sin(out) * ahead + sin * 12, 0, front), T.MathUtils.lerp(portrait ? 1.1 : 1.7, 3.9 * s, front) - look.pitch * T.MathUtils.lerp(9, 2, front), z + T.MathUtils.lerp(Math.cos(out) * ahead + cos * 12, 0, front));
+    } else {
+      // Down a little with whoever sits down.
+      low += ((there ? 1 : 0) - low) * (1 - Math.exp(-2 * dt));
+      const back = (portrait ? 4.6 : 5.2) * zoom, flat = Math.cos(look.pitch), over = portrait ? 0 : 0.7;
+      eye.set(spot.x + Math.sin(look.yaw) * back * flat + Math.cos(look.yaw) * over, Math.max(0.5, 1.45 + 0.7 * zoom - 0.2 * low + Math.sin(look.pitch) * back), spot.z + Math.cos(look.yaw) * back * flat - Math.sin(look.yaw) * over); clear(eye, 1.14);
+      aim.set(spot.x - Math.sin(look.yaw) * 6 + Math.cos(look.yaw) * over, (portrait ? 2.75 : 2.5) - 0.9 * low - Math.sin(look.pitch) * 5, spot.z - Math.cos(look.yaw) * 6 - Math.sin(look.yaw) * over);
+    }
+    if (rolling) { eye.copy(crew.eye); aim.copy(crew.aim); }
+    if (flight < 1) {
+      if (!length) length = 1 + Math.min(1.1, left.distanceTo(eye) * 0.028);
+      flight = Math.min(1, flight + dt / length); const part = flight * flight * flight * (flight * (flight * 6 - 15) + 10);
+      camera.position.lerpVectors(left, eye, part); camera.position.y += Math.sin(part * Math.PI) * Math.min(7, left.distanceTo(eye) * 0.22);
+      // It turns as it goes and looks down a little from the top, over the crowd.
+      camera.quaternion.slerpQuaternions(way, next.setFromRotationMatrix(facing.lookAt(eye, aim, camera.up)), part); camera.rotateX(-0.3 * Math.sin(part * Math.PI));
+      gaze.copy(aim); return;
+    }
+    if (glide > 0) {
+      // The first look is from above the lamps. It comes down behind you, and hurries if you are already off.
+      glide = Math.max(0, glide - dt * (spot.move || stage >= 0 ? 0.9 : 0.24)); const high = glide * glide * (3 - 2 * glide), out = high ** 1.6;
+      camera.position.set(eye.x + Math.sin(look.yaw) * 7 * out, eye.y + 11 * high, eye.z + Math.cos(look.yaw) * 7 * out); clear(camera.position, 1.14 - 0.16 * high);
+      gaze.set(T.MathUtils.lerp(aim.x, 0, high), aim.y + 4.5 * high, T.MathUtils.lerp(aim.z, -44, high)); camera.lookAt(gaze); return;
+    }
+    camera.position.lerp(eye, 1 - Math.exp(-10 * dt)); gaze.lerp(aim, 1 - Math.exp(-12 * dt)); camera.lookAt(gaze);
+  };
+  const gaze = new T.Vector3(0, 2.5, 0), head = new T.Vector3();
+  /** Names float over the people closest to you, except guests, who have none worth reading. */
+  const names = () => {
+    const tags: (Tag & { away: number })[] = [];
+    for (const [n, { x: x_, z: z_, asideX, asideZ, hidden, now, part }] of people.people) {
+      const x = x_ + asideX, z = z_ + asideZ;
+      const away = Math.hypot(x - camera.position.x, z - camera.position.z);
+      if (hidden || away > 16 || away < 1.6 || n === me || n >= FIRST && n < CAST) continue;
+      const line = regulars.is(n) ? regulars.says(n) : n >= CAST ? acting.says(n) : n === WHO && clock - paid.at > 0.9 && clock - paid.at < 4 ? 'Thank you!' : undefined; if (line === '' || !line && !report.named(n)) continue;
+      head.set(x, part ? 2.2 + part.high : LOW[now] ?? 2.16, z).project(camera);
+      if (head.z < 1 && Math.abs(head.x) < 1 && Math.abs(head.y) < 1) tags.push({ n, x: (head.x + 1) / 2 * across, y: (1 - head.y) / 2 * down, size: T.MathUtils.clamp(8 / away, 0.62, 1), line, away });
+    }
+    // The nearest name wins where two would sit on top of each other.
+    const shown: Tag[] = [];
+    for (const tag of tags.sort((a, b) => a.away - b.away)) {
+      if (shown.length < (finger ? 8 : 14) && shown.every(({ x, y, size }) => Math.abs(x - tag.x) > 76 * size || Math.abs(y - tag.y) > 18)) shown.push(tag);
+    }
+    report.tags(shown);
+  };
+
+  const react = (n: number, emote: number) => {
+    const someone = people.people.get(n); people.emote(n, emote);
+    if (someone && !someone.hidden) acting.copy(someone.x, someone.z, acts[emote - 1] ?? 'wave');
+    if (someone && !someone.hidden && Math.hypot(someone.x - camera.position.x, someone.z - camera.position.z) < 45) place.burst(someone.x, someone.z, emote);
+  };
+
+  /** The performer whose hat you could reach from here. */
+  const beside = () => { let best = '', close = 2.6; if (wishes && Math.hypot(spot.x - FOUNTAIN.x, spot.z - FOUNTAIN.z) - FOUNTAIN.room < 1.6) return 'fountain'; for (const [act, { x, z, room }] of Object.entries({ ...ACTS, busker: BUSKER })) { const away = Math.hypot(spot.x - x, spot.z - z) - room; if (away < close) { best = act; close = away; } } return best; };
+  // Visitors come and go behind your back, and the rest of the time they are where the clock says.
+  const guests: ReturnType<typeof stroller>[] = [], spotted = new T.Vector3(); let strollers = 0, strolled = -1;
+  const guest = (k: number) => guests[k] ??= stroller(k, corners);
+  const unseen = (x: number, z: number) => { spotted.set(x, 1, z).project(camera); return spotted.z > 1 || Math.abs(spotted.x) > 1.1 || Math.abs(spotted.y) > 1.3; };
+  const stroll = (all = false) => {
+    if (!me || !all && clock < strolled + 0.2) return; strolled = clock;
+    const seconds = Date.now() / 1000;
+    for (let k = 0; k < Math.max(strollers, guests.length); k++) {
+      const n = FIRST + k, here = people.people.get(n), pose = guest(k).at(seconds);
+      if (k < strollers) { if (here) { if (pose[3] || here.move) people.move(n, pose); } else if (all || unseen(pose[0], pose[1])) people.add(n, guest(k).look, pose); }
+      else if (here && (all || unseen(here.x, here.z))) people.remove(n);
+    }
+  };
+
+  let before = 0, clock = 0;
+  const frame = (dt: number) => {
+    clock += dt; step(dt); film(dt);
+    if (me) people.move(me, [spot.x, spot.z, spot.face, spot.move], true, seat);
+    performs(); stroll(); acting.step(hour(), sound?.act); troop.step(hour(), sound?.act); regulars.step(dt, hour(), me && stage < 0 && glide === 0 ? { x: spot.x, z: spot.z, still: !spot.move || !!rest } : null, sound?.act); people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.landed, camera.position);
+    const over = mouse && !filming && (!touches.size || pressed >= 0) ? at(mouse.x, mouse.y) : -1; canvas.style.cursor = over < 0 ? '' : 'pointer';
+    place.tick(clock, dt, camera, canvas.height, over); wishes?.step(dt, camera, filming || stage >= 0 ? null : spot);
+    renderer.info.reset(); place.draw(camera, clock); names();
+    if (sound) {
+      if (clock > counted) { counted = clock + 0.5; company = 0; for (const [n, { x, z }] of people.people) if (n !== me && (x - spot.x) ** 2 + (z - spot.z) ** 2 < 100) company++; }
+      const { elements } = camera.matrixWorld; sound.step({ eye: camera.position, right: [elements[0], elements[2]], crowd: company, landed: people.landed, me, at: spot }, hour()); sound.show(place.show.into, since(hour()) < TOAST ? -1 : place.show.which, hour()); place.thump(sound.thump());
+    }
+    const { index, away } = nearest(spot.x, spot.z, corners);
+    report.near(index, away, Math.hypot(spot.x - STAND.x, spot.z - STAND.z) < 6.5, beside(), rest);
+    if (index !== close) close = index;
+  };
+  const keep = pace(looks(Math.min(ratio, Math.sqrt(most / (across * down || 1))), finger), light, (sharp, now) => { if (sharp !== ratio) { ratio = sharp; size(); } full = !now; place.shine(now < 1, now < 2); }, remember, finger);
+  place.shine(light < 1, light < 2);
+  let stuck = 0, full = !light, shown = 0, seen = 0;
+  const loop = (now: number) => {
+    const ms = Math.min(100, now - (before || now)); before = now;
+    if (document.hidden) return;
+    frame(ms / 1000);
+    // One long wait is a hiccup. Several in a row is a device that cannot keep up.
+    // The first moments are spent handing over pictures and say nothing about the rest.
+    stuck = ms < 100 ? 0 : stuck + 1; if (clock > 2 && (!stuck || stuck > 3)) keep(ms);
+    // Told once, after twenty seconds of walking about.
+    if (clock > 6 && seen < 20) { shown++; seen += ms / 1000; if (seen >= 20) report.speed?.({ fps: Math.round(shown / seen), sharp: Math.round(ratio * 100) / 100, full, touch: finger, people: people.people.size }); }
+  };
+  // The fountain comes on its own, once the square is there: nobody waits for it, and without it the square is still whole.
+  let wishes: Fountain | null = null;
+  const raise = async () => {
+    const made = await fountain(renderer, await loadFountain(), { time: place.time, high: place.high, light: place.light, stone: place.corner, fine });
+    if (dead) return;
+    await renderer.compileAsync(made.group, camera, scene); if (dead) return;
+    scene.add(made.group); wishes = made;
+  };
+  await taken(renderer); await place.ready(camera, part => bar(0.6 + 0.4 * part));
+  frame(0); await taken(renderer);
+  renderer.setAnimationLoop(loop);
+  const raised = raise().catch(() => undefined);
+
+  return {
+    /** Puts you where you came in. */
+    arrive(n: number, look_: Look, others: Card[]) {
+      people.clear(); sing(); me = n;
+      people.add(n, look_, [spot.x, spot.z, spot.face, spot.move]);
+      for (const [id, , wears, pose] of others) people.add(id, wears, pose);
+      stroll(true); people.notice(n, 7, 6);
+    },
+    start(x: number, z: number) {
+      arrived();
+      Object.assign(spot, { x, z, face: Math.PI });
+      look.yaw = Math.atan2(x - corners[0].x, z - corners[0].z) * 0.8; spot.face = look.yaw + Math.PI;
+      glide = calm ? 0 : 1; flight = 1; film(0); if (!glide) { camera.position.copy(eye); gaze.copy(aim); }
+    },
+    where: (): Pose => seat ? [...seat.spot, seat.face, 0] : [spot.x, spot.z, spot.face, spot.move],
+    joined: (cards: Card[]) => { for (const [n, , wears, pose] of cards) { const known = people.people.has(n); people.add(n, wears, pose); if (!known) people.notice(n, 7, 3); } },
+    /** How many people who are on Riftn, but not in here, stroll about. */
+    visitors(count: number) { const first = !strollers; strollers = count; if (first) stroll(true); },
+    dress: (wears: Look) => people.add(me, wears, [0, 0, 0, 0]),
+    left: (gone: number[]) => gone.forEach(people.remove),
+    near: (steps: Step[]) => { for (const { n, pose, emote } of steps) if (n !== me) { people.move(n, pose); if (emote) react(n, emote); } },
+    far: (rough: { n: number; x: number; z: number }[]) => { for (const { n, x, z } of rough) if (n !== me) people.drift(n, x, z); },
+    emote: (emote: number) => { idle = 0; react(me, emote); },
+    /** Down on the ground, flat on it, or up again. */
+    rest: lower,
+    talk: people.talk,
+    /** Somebody has tipped a street performer, or made a wish at the fountain. */
+    tipped(n: number, to: string, amount: number) {
+      const from = people.people.get(n);
+      if (to === 'fountain') {
+        const { x, z } = from ?? { x: FOUNTAIN.x, z: FOUNTAIN.z + 7 }, away = Math.hypot(camera.position.x - x, camera.position.z - z);
+        acting.wish({ x, z }, amount, () => landing(x, z), (at, after) => { wishes?.splash(...at, after); sound?.plop(after, away); }); people.emote(n, 1); return;
+      }
+      if (to !== 'busker') { acting.tip(to, from ? { x: from.x, z: from.z } : null, amount, sound?.act); return; }
+      const [x, z] = singer.case, now = hour(); acting.pay(from ?? { x: x + 1, z: z + 2 }, new T.Vector3(x, 0.12, z), amount, sound?.act);
+      if (clock - paid.at < 4) return;
+      // In the middle of a song or a sentence it stays at a line over his head.
+      paid.at = clock; paid.count++; paid.aloud = !gig(now).turn && !gig(now + 4000).turn; if (paid.aloud) sound?.act(`b${paid.count % 3 + 1}`, BUSKER.x, 1.6, BUSKER.z, -0.9);
+    },
+    halls(halls: (Hall | null)[]) {
+      const hosts = new Set(halls.flatMap(hall => hall ? [hall.host] : [])); live = halls.flatMap((hall, i) => hall ? [i] : []);
+      for (const n of people.people.keys()) people.hide(n, hosts.has(n));
+      place.halls(halls);
+    },
+    stages: place.stages,
+    /** Takes you to the crowd at a corner. */
+    visit(corner: number) {
+      if (stage >= 0) return;
+      idle = 0; rise(); up = false; rest = 0;
+      const { x, z, s } = corners[corner], turn = heading(corners[corner]) + (Math.random() - 0.5) * 0.7, away = (5.5 + Math.random() * 2) * s;
+      [spot.x, spot.z] = settle(x + Math.sin(turn) * away, z + Math.cos(turn) * away, corners);
+      look.yaw = Math.atan2(spot.x - x, spot.z - z); look.pitch = -0.1; spot.face = look.yaw + Math.PI; fly();
+    },
+    stick: (x: number, y: number) => wish.set(x, y),
+    /** Stand at a corner as its host, or step down again. */
+    host(corner: number) {
+      rise(); up = false;
+      if (corner !== stage) fly();
+      if (corner < 0 && stage >= 0) {
+        const { x, z, s } = corners[stage], turn = heading(corners[stage]);
+        [spot.x, spot.z] = settle(x + Math.sin(turn) * 4.4 * s, z + Math.cos(turn) * 4.4 * s, corners);
+        look.yaw = turn; spot.face = turn + Math.PI;
+      }
+      if (corner >= 0) { spot.x = corners[corner].x; spot.z = corners[corner].z; spot.move = 0; spot.face = heading(corners[corner]); look.yaw = look.pitch = 0; }
+      stage = corner; showing = wanted = turned = 0;
+    },
+    /** The sound of the evening, off or on, and in the background while someone speaks. */
+    quiet: (yes: boolean) => sound?.quiet(yes),
+    voice: (yes: boolean) => sound?.voice(yes),
+    /** The radio in the stand, off or on, and what it is tuned to. */
+    music: (yes: boolean) => { sound?.music(yes); place.music(yes); },
+    station: (url: string, told: (state: Tuned) => void) => sound?.station(url, told),
+    /** Shows the voice of a corner as light. level says how loud it is, null when nobody speaks there any more. */
+    hear: place.voice,
+    /** Turns a host round to face their own giant, or back to the crowd. */
+    face(own: boolean) { showing = own ? 1 : 0; look.yaw = look.pitch = 0; },
+    pause: (next: boolean) => { paused = next; if (next) keys.clear(); },
+    /** One picture at a time, for tests that step the clock themselves. */
+    film: { raised, frame, camera, renderer, scene, spot, look, seats: place.seats, crowd: people, people: people.people, landed: people.landed, hold: () => renderer.setAnimationLoop(null) },
+    get dead() { return dead; },
+    dispose() {
+      dead = true; stop.abort(); watch.disconnect(); renderer.setAnimationLoop(null);
+      sound?.dispose(); place.dispose(); people.dispose();
+      scene.traverse(object => {
+        const { geometry, material } = object as T.Mesh;
+        geometry?.dispose?.();
+        for (const each of [material ?? []].flat()) { for (const value of Object.values(each)) if (value instanceof T.Texture) value.dispose(); each.dispose(); }
+      });
+      renderer.dispose(); renderer.forceContextLoss(); canvas.remove();
+    },
+  };
+}
+export type Walk = Awaited<ReturnType<typeof walkIn>>;
