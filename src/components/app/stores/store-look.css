@@ -1,0 +1,26 @@
+/* The store being made or edited, drawn the way visitors see it. */
+.store-look { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); color: inherit; }
+.store-look-cover { position: relative; aspect-ratio: 16 / 9; max-height: 340px; width: 100%; overflow: hidden; border-radius: 16px; background: color-mix(in srgb, currentColor 8%, transparent); }
+.store-look-cover > img, .store-look-cover > :not(button, input) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.store-look-logo { position: relative; width: 88px; height: 88px; margin: -52px 0 0 12px; overflow: hidden; border-radius: 16px; background: #1c1c20; border: 3px solid #000; }
+:is(html[data-theme='light'], html[data-system-tone='light']) .store-look-logo { border-color: #fff; }
+.store-look-logo > img { width: 100%; height: 100%; object-fit: cover; }
+.store-look-logo > .store-look-art { padding: 16px; object-fit: contain; }
+.store-look-pick { position: absolute; inset: 0; color: #fff; }
+.store-look-pick > span { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; }
+.store-look-logo .store-look-pick > span { top: auto; bottom: 0; width: 32px; height: 32px; }
+.store-look-pick svg { width: 20px; height: 20px; filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.8)); }
+.store-look-logo .store-look-pick svg { width: 16px; height: 16px; }
+/* Words on the page, not boxes: theme rules draw every input as a field. */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .store-look :is(.store-look-name, .store-look-about) { width: 100%; padding: 0 12px; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; backdrop-filter: none !important; outline: none !important; color: inherit !important; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) .store-look .store-look-name { height: 44px; margin-top: 8px; font-size: 26px !important; font-weight: 800; letter-spacing: -0.6px; }
+.store-look .store-look-about { min-height: 28px; max-height: 160px; padding-block: 2px; resize: none; field-sizing: content; font-size: 16px; line-height: 1.45; }
+.store-look :is(.store-look-name, .store-look-about)::placeholder { color: currentColor; opacity: 0.6; }
+.store-look-link { padding: 8px 12px 0; font-size: 13px; line-height: 1.4; opacity: 0.8; overflow-wrap: anywhere; }
+
+/* The shelf under a store that has nothing on it yet. */
+.store-shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }
+@media (min-width: 640px) { .store-shelf { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.store-shelf-art { display: grid; place-items: center; aspect-ratio: 1; border-radius: 12px; background: color-mix(in srgb, currentColor 7%, transparent); }
+.store-shelf-art img { width: 46%; height: 46%; object-fit: contain; }
+.store-shelf p { padding-top: 9px; font-size: 14px; font-weight: 700; line-height: 1.35; }
