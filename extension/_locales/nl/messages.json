@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "Deel berichten, video’s, links en citaten van overal op Riftn en bekijk je meldingen."
+  },
+  "riftIt": {
+    "message": "Naar Riftn"
+  },
+  "shareToRiftn": {
+    "message": "Delen op Riftn"
+  },
+  "riftThisPage": {
+    "message": "Deze pagina delen"
+  },
+  "openRiftn": {
+    "message": "Riftn openen"
+  },
+  "unread": {
+    "message": "$COUNT$ ongelezen meldingen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "Log in op riftn.com om je meldingen te zien."
+  }
+}
