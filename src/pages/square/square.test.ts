@@ -8,7 +8,7 @@ import { BODIES, FACES, myLook, randomLook, wear } from './look';
 import { lights, type Lights } from './light';
 import { lightshow } from './lightshow';
 import { wait } from './beat';
-import { looks, pace, type Way } from './pace';
+import { looks, pace, remember, suits, type Light } from './pace';
 import { climbing, ROUND as CLIMB } from './climb';
 import { fading } from './fading';
 import { fitting, FOLK, folk, spoken, WORDS } from './folk';
@@ -17,9 +17,12 @@ import { left, lines, near as dressed, scene, sign, since, turning, until } from
 import { overheads } from './tags';
 import { HATS, hats } from './hats';
 import { drifts, tracks } from './snow';
+import { rows } from './mark';
 import { bars } from './music';
 import { snowmen } from './snowmen';
-import { BAR, part, queue, ROUND } from './songs';
+import type { RadioStation } from '@/lib/api/radio-browser';
+import { carries, playable } from './radio';
+import { BAR, part, queue } from './songs';
 import { BACK, conjuring, GONE, LINES, SHOW, thanks } from './troupe';
 import { speaking } from './voice';
 import { stroller, strollers, VISITORS } from './visitors';
@@ -79,24 +82,29 @@ describe('what you wear', () => {
 });
 
 describe('keeping it smooth', () => {
-  /** Runs two minutes on a pretend device and says where it ends up. */
-  const end = (cost: (way: Way, t: number) => number, finger = false) => {
-    const all = looks(finger ? 1.6 : 1.25, finger); let now = all[0], t = 0; const step = pace(all, 0, way => { now = way; }, finger);
-    while (t < 120) { const ms = Math.max(16.7, cost(now, t)); step(ms); t += ms / 1000; }
-    return now;
+  type Seen = { ratio: number; light: Light };
+  /** Runs some minutes on a pretend device and says where it ends up, when the light last changed, and what it learned. */
+  const run = (cost: (now: Seen, t: number) => number, finger = false, light: Light = 0, long = 120) => {
+    let now: Seen = { ratio: finger ? 1.6 : 1.25, light }, t = 0, changed = 0, learned: Light | null = null;
+    const step = pace(looks(now.ratio, finger), light, (ratio, next) => { if (next !== now.light) changed = t; now = { ratio, light: next }; }, next => { learned = next; }, finger);
+    while (t < long) { const ms = Math.max(16.7, cost(now, t)); step(ms); t += ms / 1000; }
+    return { ...now, changed, learned };
   };
-  const card = (way: Way, slow: number) => slow * (way.ratio ** 2 * 9 + (way.mirror ? 2 : 0) + (way.glow ? 1.2 : 0)) + 4;
-  it('leaves a quick computer alone', () => { expect(end(way => card(way, 0.5))).toMatchObject({ ratio: 1.25, mirror: true, glow: true }); });
+  const card = ({ ratio, light }: Seen, slow: number) => slow * (ratio ** 2 * 9 + [3.2, 1.2, 0][light]) + 4;
+  it('leaves a quick computer alone', () => { expect(run(now => card(now, 0.5))).toMatchObject({ ratio: 1.25, light: 0, learned: null }); });
   it('gives up sharpness before the reflections, and the reflections only when it must', () => {
-    expect(end(way => card(way, 2))).toMatchObject({ mirror: true, glow: true });
-    expect(end(way => card(way, 2)).ratio).toBeLessThan(1);
-    expect(end(way => card(way, 5)).mirror).toBe(false);
+    const near = run(now => card(now, 1.6)); expect(near.light).toBe(0); expect(near.ratio).toBeLessThan(1.25);
+    expect(run(now => card(now, 5)).light).toBeGreaterThan(0);
   });
-  it('takes nothing away when that would not help', () => { expect(end(() => 27)).toMatchObject({ ratio: 1.25, mirror: true, glow: true }); expect(end(() => 33.4, true)).toMatchObject({ ratio: 1.6, mirror: true, glow: true }); });
-  it('does not let the reflections come and go on a device that cannot quite carry them', () => {
-    const all = looks(1.25, false); let now = all[0], t = 0, back = 0; const step = pace(all, 0, way => { if (way.mirror && !now.mirror) back++; now = way; });
-    while (t < 1200) { const ms = now.mirror ? 34 : 17; step(ms); t += ms / 1000; }
-    expect(back).toBeLessThan(6);
+  it('takes nothing away when that would not help', () => { expect(run(() => 27)).toMatchObject({ ratio: 1.25, light: 0 }); expect(run(() => 33.4, true)).toMatchObject({ ratio: 1.6, light: 0 }); });
+  it('settles the light in the first moments and leaves it alone for the rest of the visit', () => {
+    for (const slow of [1, 2, 3, 5, 9]) for (const light of [0, 1, 2] as const) expect(run((now, t) => card(now, slow * (1 + 0.5 * Math.sin(t / 7))), false, light, 1200).changed).toBeLessThan(16);
+    // A crowd that comes later costs sharpness, and the next visit starts lighter.
+    const late = run((now, t) => card(now, t < 30 ? 0.5 : 9), false, 0, 300); expect(late).toMatchObject({ light: 0, learned: 1 }); expect(late.ratio).toBeLessThan(1);
+  });
+  it('starts without the reflections where graphics live in the processor, and remembers what suited', () => {
+    localStorage.clear(); expect(suits('ANGLE (Intel, Intel(R) Iris(R) Xe Graphics Direct3D11)')).toBe(1); expect(suits('ANGLE (Intel, Intel(R) Arc(TM) A770)')).toBe(0); expect(suits('ANGLE (NVIDIA, NVIDIA GeForce RTX 3060)')).toBe(0);
+    remember(2); expect(suits('Apple GPU')).toBe(2); localStorage.clear();
   });
   it('fades the reflections in place of switching them', () => {
     const wet = { value: 0 }, puddles = fading(wet, 1); expect(wet.value).toBe(1);
@@ -105,7 +113,7 @@ describe('keeping it smooth', () => {
     expect(wet.value).toBe(0); expect(most).toBeLessThan(0.05);
     puddles.set(true); for (let i = 60; i < 120; i++) expect(puddles.step(10 + i / 60)).toBe(true); expect(wet.value).toBe(1);
   });
-  it('comes back after a busy moment', () => { expect(end((way, t) => t > 5 && t < 25 ? 34 : card(way, 0.7))).toMatchObject({ ratio: 1.25, mirror: true, glow: true }); });
+  it('comes back after a busy moment', () => { expect(run((now, t) => t > 5 && t < 25 ? 34 : card(now, 0.7))).toMatchObject({ ratio: 1.25, light: 0 }); });
 });
 
 describe('holding a phone up', () => {
@@ -188,6 +196,12 @@ describe('New Year in the square', () => {
     const wide = (text: string) => text.length * 0.7; expect(lines(['HAPPY', 'NEW', 'YEAR'], wide, [58, 16]).rows).toEqual(['HAPPY', 'NEW YEAR']); expect(lines(['HAPPY', 'NEW', 'YEAR'], wide, [27, 20]).rows).toEqual(['HAPPY', 'NEW', 'YEAR']);
     expect(lines(['BONNE'], wide, [58, 16]).rows).toEqual(['BONNE']);
   });
+  it('draws the mark in even rows with a lamp in every sharp corner', () => {
+    const box: [number, number][] = []; for (let i = 0; i < 40; i++) box.push([i, 0]); for (let i = 0; i < 160; i++) box.push([40, i]); for (let i = 0; i < 40; i++) box.push([40 - i, 160]); for (let i = 0; i < 160; i++) box.push([0, 160 - i]);
+    const lamps = rows(box, 10, 20); expect(lamps.length).toBeGreaterThan(55); expect(lamps.length).toBeLessThan(70);
+    for (const [x, y] of [[5, 5], [35, 5], [35, 155], [5, 155]]) expect(Math.min(...lamps.map(([a, b]) => Math.hypot(a - x, b - y)))).toBeLessThan(1.5);
+    expect(lamps.every(([x, y]) => x > 4 && x < 36 && y > 4 && y < 156)).toBe(true);
+  });
   it('dresses the square only around the day, and holds the camera on it only around midnight', () => {
     expect([at(2026, 11, 29, 12), at(2026, 11, 30, 1), at(2026, 11, 31), at(2027, 0, 1, 12), at(2027, 0, 2, 1)].map(dressed)).toEqual([false, true, true, true, false]);
     expect([at(2026, 11, 31, 23, 58), at(2026, 11, 31, 23, 59, 30), at(2027, 0, 1, 0, 2), at(2027, 0, 1, 0, 4)].map(turning)).toEqual([false, true, true, false]);
@@ -218,9 +232,16 @@ describe('the music stand', () => {
     const [x, z] = settle(STAND.x + 0.5, STAND.z, corners); expect(Math.hypot(x - STAND.x, z - STAND.z)).toBeCloseTo(STAND.room);
     expect(corners.every(corner => Math.hypot(corner.x - STAND.x, corner.z - STAND.z) > STAND.room + 3.5 * corner.s)).toBe(true);
   });
-  it('has something to play in every bar, in tune with its chord, and full at New Year', () => {
-    for (let n = 0; n < ROUND * 4; n++) { const { chord, tune } = part(n); expect(chord.length).toBeGreaterThan(3); for (const { at, step } of tune) { expect(at).toBeLessThan(4); expect(chord.slice(1)).toContain(step - 12); } }
-    expect(part(ROUND + 50, true)).toMatchObject({ drums: 2, bass: true });
+  it('has something to play in every bar of the turn of the year, in tune with its chord', () => {
+    for (let n = 0; n < 16; n++) { const { chord, tune } = part(n); expect(chord.length).toBeGreaterThan(3); expect(tune.length).toBe(4); for (const { at, step } of tune) { expect(at).toBeLessThan(4); expect(chord.slice(1)).toContain(step - 12); } }
+  });
+  it('is loud up close, a murmur across the square, and silent past it', () => {
+    expect(carries(0)).toBe(1); expect(carries(3)).toBe(1); expect(carries(12)).toBeLessThan(0.25); expect(carries(25)).toBeLessThan(0.05); expect(carries(25)).toBeGreaterThan(0); expect(carries(60)).toBe(0);
+    for (let away = 3; away < 41; away++) expect(carries(away + 1)).toBeLessThanOrEqual(carries(away));
+  });
+  it('offers only stations a page can play, each of them once', () => {
+    const station = (name: string, url: string, url_resolved = '') => ({ name, url, url_resolved }) as RadioStation;
+    expect(playable([station('One', 'http://a.fm/live'), station('One', 'http://a.fm/live', 'https://a.fm/live'), station(' one ', 'https://b.fm/live'), station('Two', 'https://c.fm/list.m3u8'), station('Three', 'https://d.fm/x.pls?a=1'), station('Four', 'https://e.fm/four.mp3')]).map(({ name }) => name)).toEqual(['One', 'Four']);
   });
   it('starts every bar once, a little ahead, and picks up again after a pause', () => {
     const due = queue(), from = 1e6 * BAR, heard: number[] = []; for (let t = 0; t < 20; t += 1 / 60) heard.push(...due(from + t).list);

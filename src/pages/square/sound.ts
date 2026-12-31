@@ -2,7 +2,8 @@ import type { Vector3 } from 'three';
 import type { Landed } from './gait';
 import { music } from './music';
 import { STAND } from './ground';
-import { since, until } from './newyear';
+import { since, TOAST, until } from './newyear';
+import { wireless } from './radio';
 import { winter } from './season';
 
 /** What the ears need to know, every frame. right: which way that is, across the ground. crowd: how many people stand close. landed: the feet that have just come down, `me` whose of them are yours, and `at` where you are. */
@@ -31,7 +32,7 @@ export function evening(snowy: (x: number, z: number) => number) {
   const all = air.createGain(), cap = air.createDynamicsCompressor(), room = air.createConvolver(), wet = air.createGain(); all.gain.value = 0; all.connect(cap).connect(air.destination); wet.gain.value = 0.5; room.connect(wet).connect(all);
   let quiet = false, voice = false, ready = false, hour = -1, told = 0;
   const level = () => { all.gain.setTargetAtTime(quiet || !ready ? 0 : voice ? 0.14 : 0.5, air.currentTime, 0.5); const at = session(); if (at) at.type = voice ? 'auto' : 'ambient'; };
-  const wake = () => { if (document.hidden || quiet) void air.suspend(); else void air.resume().catch(() => undefined); };
+  const wake = () => { if (document.hidden || quiet) { set.rest(); void air.suspend(); } else { set.wake(); void air.resume().catch(() => undefined); } };
   addEventListener('pointerdown', wake, on); addEventListener('keydown', wake, on); document.addEventListener('visibilitychange', wake, on);
 
   const made = (seconds: number, fill: (data: Float32Array) => void, sides = 1) => { const buffer = air.createBuffer(sides, Math.round(seconds * rate), rate); for (let i = 0; i < sides; i++) fill(buffer.getChannelData(i)); return buffer; };
@@ -88,7 +89,7 @@ export function evening(snowy: (x: number, z: number) => number) {
   /** One foot on the ground. Snow and stone are mixed by how much of each is under it. */
   const tread = ({ n, x, z, foot, run, last }: Landed, { me, at, right }: Heard) => {
     const mine = n === me, away = mine ? 0 : Math.hypot(x - at.x, z - at.z); if (!steps || away > EARSHOT || !mine && others >= STEPS) return;
-    const snow = snowy(x, z), loud = (last ? 0.22 : run ? 0.5 : 0.38) * (0.85 + Math.random() * 0.3) * (mine ? 1 : 0.6 * (1 - away / EARSHOT) / (1 + (away / 2.5) ** 2)), side = air.createStereoPanner(), when = air.currentTime;
+    const snow = snowy(x, z), loud = (last ? 0.165 : run ? 0.375 : 0.285) * (0.85 + Math.random() * 0.3) * (mine ? 1 : 0.6 * (1 - away / EARSHOT) / (1 + (away / 2.5) ** 2)), side = air.createStereoPanner(), when = air.currentTime;
     side.pan.value = mine ? -0.14 * foot : Math.max(-0.8, Math.min(0.8, ((x - at.x) * right[0] + (z - at.z) * right[1]) / 5)); side.connect(all); side.connect(gain(0.22)).connect(room);
     for (const [ground, much] of [[0, snow], [2, 1 - snow]]) {
       if (much < 0.12) continue;
@@ -98,19 +99,15 @@ export function evening(snowy: (x: number, z: number) => number) {
       node.start(when, starts + ((ground + (run ? 1 : 0)) * KINDS + kind) * SLOT, SLOT * 0.92);
     }
   };
-  const tune = music(air, all, room, hiss);
-  // The music stand is a place: louder and brighter in front of it, dull and far off from the other side of the square, and it stays where it is when you turn.
-  const desk = gain(1.5), horn = filter('peaking', 1700, 0.8), thin = filter('highpass', 70), air_ = filter('lowpass', 9000), spot = air.createPanner(), around = gain(0.3); horn.gain.value = 3;
-  spot.panningModel = 'HRTF'; spot.distanceModel = 'inverse'; spot.refDistance = 5; spot.rolloffFactor = 0.8; spot.positionX.value = STAND.x; spot.positionY.value = 2.2; spot.positionZ.value = STAND.z;
-  desk.connect(horn).connect(thin).connect(air_).connect(spot).connect(all); around.connect(room); const booth = music(air, desk, around, hiss);
-  // Whoever performs at the stand comes out of the same speakers. guest steps back for the light show, New Year and a host.
-  const guest = gain(0); guest.connect(desk); guest.connect(around); let busker = false, muted = false;
+  // The tune of the light show steps back for whoever stands at the radio.
+  const stage = gain(1), hall = gain(1), tune = music(air, stage, hall, hiss), booth = music(air, all, room, hiss), set = wireless(air, all); stage.connect(all); hall.connect(room); let muted = false, party = false;
+  /** How far to the side something is, from left to right, by the way you look. */
+  const aside = ({ x, z }: { x: number; z: number }, { eye, right }: Heard) => { const dx = x - eye.x, dz = z - eye.z, away = Math.hypot(dx, dz) || 1; return Math.max(-0.75, Math.min(0.75, (dx * right[0] + dz * right[1]) / away * Math.min(1, away / 4))); };
   /** Where the ears are and which way they point. Older browsers only take it all at once. */
   const listen = ({ eye, right: [x, z] }: Heard) => {
-    const { listener } = air, long = Math.hypot(x, z) || 1, away = Math.hypot(eye.x - STAND.x, eye.z - STAND.z), now = air.currentTime;
+    const { listener } = air, long = Math.hypot(x, z) || 1, now = air.currentTime;
     if (listener.positionX) { for (const [value, to] of [[listener.positionX, eye.x], [listener.positionY, eye.y], [listener.positionZ, eye.z], [listener.forwardX, z / long], [listener.forwardZ, -x / long]] as const) value.setTargetAtTime(to, now, 0.05); }
     else { listener.setPosition(eye.x, eye.y, eye.z); listener.setOrientation(z / long, 0, -x / long, 0, 1, 0); }
-    air_.frequency.setTargetAtTime(1500 + 9500 * Math.exp(-away / 16), now, 0.2); around.gain.setTargetAtTime(0.3 / (1 + away / 14), now, 0.2);
   };
   /** Recordings of the street performers, fetched the first time somebody is near enough to hear them. */
   const acts = new Map<string, Promise<AudioBuffer | null>>();
@@ -140,12 +137,13 @@ export function evening(snowy: (x: number, z: number) => number) {
     /** The tune of the light show, so many seconds in, or null while there is none. It keeps quiet when somebody speaks. */
     show(into: number | null, which: number, clock: number) {
       const on = live() && !voice; tune.play(on ? into : null, which);
-      // The stand plays day and night, but for the light show, which has a tune of its own.
-      const free = on && !muted && into === null, party = until(clock) < 600 || since(clock) < 3600;
-      booth.stand(free && (party || !busker) ? clock / 1000 : null, until(clock), party); guest.gain.setTargetAtTime(free && !party && busker ? 1 : 0, air.currentTime, 0.4);
+      // The turn of the year has music of its own, all over the square, and the radio is silent for it.
+      party = until(clock) < 120 || since(clock) < TOAST; booth.stand(on && !muted && party && into === null ? clock / 1000 : null, until(clock));
     },
-    /** The speakers of the music stand, for somebody who performs there: connect to `into`, and say so with `busk`. Its own songs are quiet meanwhile, but for New Year. */
-    speakers: { air, into: guest, busk(yes: boolean) { busker = yes; } },
+    /** The radio in the stand: which station, and who wants to know how it goes. */
+    station: set.tune,
+    /** The thump of what the stand plays, or null. */
+    thump: set.thump,
     act,
     /** The music stand alone, off or on. */
     music(yes: boolean) { muted = !yes; },
@@ -154,11 +152,12 @@ export function evening(snowy: (x: number, z: number) => number) {
       if (quarter !== hour) { hour = quarter; if (live()) { const now = new Date(clock), strikes = now.getMinutes() ? 1 : (now.getHours() + 11) % 12 + 1; for (let i = 0; i < strikes; i++) strike(air.currentTime + 0.1 + i * 2.1, 0.05); } }
       // The last ten seconds of the year, each with a thump you feel.
       const rest = Math.ceil(until(clock)); if (rest !== told) { told = rest; if (rest <= 10 && live()) { knock(air.currentTime, 0.7, 3.4, [filter('lowpass', 150)], [all, room]); strike(air.currentTime, 0.022); } }
+      const near = set.step(Math.hypot(now.eye.x - STAND.x, now.eye.z - STAND.z), aside(STAND, now), live() && !muted && !party); for (const part of [stage, hall]) part.gain.setTargetAtTime(1 - near, air.currentTime, 0.3);
       if (!live()) return;
       talk.gain.setTargetAtTime(0.075 * (1 - Math.exp(-now.crowd / 14)), air.currentTime, 0.6);
       listen(now);
       for (const one of now.landed) tread(one, now);
     },
-    dispose() { stop.abort(); const at = session(); if (at) at.type = 'auto'; void air.close().catch(() => undefined); },
+    dispose() { stop.abort(); set.dispose(); const at = session(); if (at) at.type = 'auto'; void air.close().catch(() => undefined); },
   };
 }

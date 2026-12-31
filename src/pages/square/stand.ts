@@ -12,7 +12,7 @@ const STILL = 0, GLOW = 1, CONE = 2, BAR = 3, DISC = 4;
 
 /** The music stand: a little wooden booth with a striped roof, a record on the desk and a stack of speakers on either side. It looks along z. */
 function build(fine: boolean) {
-  const parts: T.BufferGeometry[] = [], round = fine ? 28 : 16;
+  const parts: T.BufferGeometry[] = [], round = fine ? 18 : 12;
   const put = (shape: T.BufferGeometry, paint: Paint, kind = STILL, which = 0) => { const many = shape.attributes.position.count; shape.deleteAttribute('uv'); shape.setAttribute('paint', new T.Float32BufferAttribute(Array.from({ length: many }, () => paint).flat(), 3)); shape.setAttribute('part', new T.Float32BufferAttribute(Array.from({ length: many }, () => [kind, which]).flat(), 2)); parts.push(shape); };
   const box = (x: number, y: number, z: number, w: number, h: number, d: number, paint: Paint, kind = STILL, which = 0) => put(new T.BoxGeometry(w, h, d).translate(x, y, z), paint, kind, which);
   // The floor, the desk with its boards, and what stands on it.
@@ -36,15 +36,15 @@ function build(fine: boolean) {
   return mergeGeometries(parts);
 }
 
-/** The stand where the music of the square comes from, day and night, and the notes that rise from it. */
+/** The stand with the radio of the square, and the notes that rise from it. */
 export function stand(time: { value: number }, high: { value: number }, light: Lights, fine: boolean) {
-  const group = new T.Group(), { x, z } = STAND, { warm, from } = light.at(x, z, nowhere()), beat = { value: 0 }, playing = { value: 1 };
+  const group = new T.Group(), { x, z } = STAND, { warm, from } = light.at(x, z, nowhere()), beat = { value: 0 }, kick = { value: 0 }, playing = { value: 1 };
   group.position.set(x, 0, z); group.rotation.y = heading(STAND);
   const booth = new T.Mesh(build(fine), new T.ShaderMaterial({
-    uniforms: { beat, playing, flash: light.flash, warm: { value: warm }, from: { value: from.clone().normalize() } }, side: T.DoubleSide,
-    vertexShader: `uniform float beat, playing; attribute vec3 paint; attribute vec2 part; varying vec3 vAt, vN, vPaint; varying float vGlow;
+    uniforms: { beat, kick, playing, flash: light.flash, warm: { value: warm }, from: { value: from.clone().normalize() } }, side: T.DoubleSide,
+    vertexShader: `uniform float beat, kick, playing; attribute vec3 paint; attribute vec2 part; varying vec3 vAt, vN, vPaint; varying float vGlow;
       void main() {
-        vec3 p = position, n = normal; float kick = exp(-fract(beat) * 5.) * playing, kind = part.x; vGlow = 0.;
+        vec3 p = position, n = normal; float kind = part.x; vGlow = 0.;
         if (kind > .5 && kind < 1.5) vGlow = 1. + .35 * kick;
         if (kind > 1.5 && kind < 2.5) { p.z += .035 * kick; vGlow = part.y * (.12 + .9 * kick); }
         if (kind > 2.5 && kind < 3.5) { float loud = .12 + .88 * playing * abs(sin(beat * 1.5708 + part.y * 1.9) * sin(beat * .7 + part.y * 2.7)) * (.55 + .45 * exp(-fract(beat + part.y * .25) * 2.)); p.y = .2 + (p.y - .15) * loud; vGlow = 1.; }
@@ -58,7 +58,7 @@ export function stand(time: { value: number }, high: { value: number }, light: L
         float under = exp(-abs(vAt.y - 1.9) * .9) * .9; vec3 lamp = warm * 1.6 * lit + vec3(1., .55, .24) * under + vec3(.2, .22, .38) * (.6 + .4 * n.y) + flash * .7;
         gl_FragColor = vec4(hazy(vPaint * lamp * (.55 + .45 * smoothstep(0., .8, vAt.y)) + vec3(.09, .08, .12) * rim * lit + vPaint * vGlow, vAt), 1.);
       }`,
-  })); booth.frustumCulled = false; group.add(booth);
+  })); group.add(booth);
 
   // Notes that float up and away.
   const art = document.createElement('canvas'); art.width = 128; art.height = 64; const pen = art.getContext('2d')!; pen.font = '700 54px system-ui, "Segoe UI Symbol", "Noto Sans Symbols 2", sans-serif'; pen.textAlign = 'center'; pen.textBaseline = 'middle'; pen.fillStyle = '#fff'; pen.fillText('\u266A', 32, 34); pen.fillText('\u266B', 96, 34);
@@ -72,7 +72,7 @@ export function stand(time: { value: number }, high: { value: number }, light: L
   })); notes.frustumCulled = false; notes.renderOrder = 9; group.add(notes);
   return {
     group,
-    /** now: the time of day, which the music goes by too. on: whether it is playing. */
-    step(now: number, on: boolean) { beat.value = now / 1000 / BEAT % 4096; playing.value += ((on ? 1 : 0) - playing.value) * 0.08; },
+    /** now: the time of day, which the music goes by too. on: whether it is playing. thump: how hard the music hits, or null to go by the beat. */
+    step(now: number, on: boolean, thump: number | null) { beat.value = now / 1000 / BEAT % 4096; const hit = (thump ?? Math.exp(-(beat.value % 1) * 5)) * playing.value; kick.value = Math.max(hit, kick.value * 0.86); playing.value += ((on ? 1 : 0) - playing.value) * 0.08; },
   };
 }
