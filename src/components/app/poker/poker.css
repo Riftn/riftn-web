@@ -1,0 +1,45 @@
+/* Riftn Poker: the felt and where everybody sits. You are always seat 0 on screen, at the bottom. */
+.poker-table { position: relative; width: 100%; max-width: 400px; height: 480px; margin: 0 auto; }
+.poker-felt {
+  position: absolute; inset: 44px 9% 46px; border-radius: 999px; border: 10px solid #26201c;
+  background: radial-gradient(ellipse at 50% 40%, #1f6a55, #114236 65%, #0b2e26);
+  box-shadow: inset 0 0 0 2px #ffffff22, inset 0 0 40px #0008;
+}
+/* A white ring with a dark one round it, so it shows on a light page too. */
+.poker-turn { box-shadow: 0 0 0 2px #fff, 0 0 0 5px #0c1210; }
+.poker-slot { border: 1px dashed rgb(255 255 255 / 0.3); }
+.poker-seat { position: absolute; width: 92px; transform: translate(-50%, -50%); }
+.poker-bet { position: absolute; transform: translate(-50%, -50%); }
+.poker-middle { position: absolute; inset-inline: 0; top: 49%; transform: translateY(-50%); }
+.poker-table [data-at='0'].poker-seat { left: 50%; top: 88%; width: 240px; }
+.poker-table [data-at='1'].poker-seat { left: 13%; top: 63%; }
+.poker-table [data-at='2'].poker-seat { left: 13%; top: 27%; }
+.poker-table [data-at='3'].poker-seat { left: 50%; top: 10%; }
+.poker-table [data-at='4'].poker-seat { left: 87%; top: 27%; }
+.poker-table [data-at='5'].poker-seat { left: 87%; top: 63%; }
+.poker-table [data-at='0'].poker-bet { left: 50%; top: 66%; }
+.poker-table [data-at='1'].poker-bet { left: 35%; top: 64%; }
+.poker-table [data-at='2'].poker-bet { left: 36%; top: 26%; }
+.poker-table [data-at='3'].poker-bet { left: 68%; top: 17%; }
+.poker-table [data-at='4'].poker-bet { left: 64%; top: 26%; }
+.poker-table [data-at='5'].poker-bet { left: 65%; top: 64%; }
+@media (min-width: 1024px) {
+  .poker-table { max-width: 720px; height: 540px; }
+  .poker-felt { inset: 54px 40px 72px; }
+  .poker-seat { width: 108px; }
+  .poker-middle { top: 42%; }
+  .poker-table [data-at='1'].poker-seat { left: 12%; top: 72%; }
+  .poker-table [data-at='2'].poker-seat { left: 9%; top: 33%; }
+  .poker-table [data-at='4'].poker-seat { left: 91%; top: 33%; }
+  .poker-table [data-at='5'].poker-seat { left: 88%; top: 72%; }
+  .poker-table [data-at='1'].poker-bet { left: 28%; top: 66%; }
+  .poker-table [data-at='2'].poker-bet { left: 23%; top: 37%; }
+  .poker-table [data-at='3'].poker-bet { left: 60%; top: 20%; }
+  .poker-table [data-at='4'].poker-bet { left: 77%; top: 37%; }
+  .poker-table [data-at='5'].poker-bet { left: 72%; top: 66%; }
+}
+@keyframes poker-card-in { from { opacity: 0; transform: translateY(-14px) scale(0.92); } }
+@keyframes poker-said { 0% { opacity: 0; transform: rotate(-5deg) scale(0.8); } 8%, 88% { opacity: 1; transform: rotate(-5deg) scale(1); } 100% { opacity: 0; transform: rotate(-5deg) scale(0.96); } }
+.poker-card { animation: poker-card-in 240ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards; }
+.poker-said { animation: poker-said 4s ease both; }
+@media (prefers-reduced-motion: reduce) { .poker-card { animation: none; } .poker-said { animation-name: none; } }
