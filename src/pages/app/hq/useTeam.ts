@@ -14,6 +14,7 @@ import type { enter } from './scene';
 import type { useSound } from './sound';
 import { luck } from './luck';
 import type { Cue, Turn } from './useTogether';
+import { counts, voice, wishes } from './new-year';
 
 const folder = '/sounds/hq/voices/';
 const CHOICE = 'riftn.hqChatter';
@@ -505,5 +506,27 @@ export function useTeam({ game, sound, near, desk, close, busy, known, alarm, sp
     }
   }, [embedded, speak]);
 
-  return useMemo(() => ({ tell, snap, off, cheer, answer, way, feel, react, speak, hear, follow, chatty, toggle, company }), [tell, snap, off, cheer, answer, way, feel, react, speak, hear, follow, chatty, toggle]);
+  /** Happy New Year from all of them at once, and then a wish each. Alan too: this one he has read. */
+  const toast = useCallback(async (occasion: string) => {
+    const mine = ++partying.current;
+    talking.current++;
+    const next = luck(occasion), picks = wishes.map(all => 1 + Math.floor(next() * (all.length - 1))), order = desks.map((_, i) => ({ i, at: next() })).sort((a, b) => a.at - b.at).map(({ i }) => i);
+    const wish = (who: number, at: number) => speak(who, voice(who, 'year-' + at), wishes[who][at]);
+    // A breath apart, like people do.
+    await Promise.all(order.map((who, i) => new Promise(done => setTimeout(done, i * 70)).then(() => wish(who, 0))));
+    for (const who of order) {
+      await new Promise(done => setTimeout(done, 350));
+      if (mine !== partying.current) return;
+      await wish(who, picks[who]);
+    }
+  }, [speak]);
+  /** One second of the countdown, called out by whoever has it. */
+  const count = useCallback((second: number) => {
+    const [who, word] = counts[second] ?? [];
+    if (who === undefined || !word) return;
+    talking.current++;
+    void speak(who, voice(who, 'count-' + second), word);
+  }, [speak]);
+
+  return useMemo(() => ({ tell, snap, off, cheer, toast, count, answer, way, feel, react, speak, hear, follow, chatty, toggle, company }), [tell, snap, off, cheer, toast, count, answer, way, feel, react, speak, hear, follow, chatty, toggle]);
 }
