@@ -107,7 +107,13 @@ function GenerativeArtSceneV3({ colorValue = config.colors.baseHue, brandColors 
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: 'high-performance' });
+    } catch {
+      // 3D graphics are off in this browser. The page keeps its plain backdrop.
+      return;
+    }
     renderer.setSize(currentMount.clientWidth, currentMount.clientHeight);
     // Cap the buffer at ~2 MP (applied before u_pointSize is derived from the
     // pixel ratio below, so on-screen point size stays constant).

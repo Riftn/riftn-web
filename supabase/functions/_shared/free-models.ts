@@ -26,6 +26,8 @@ interface FreeProvider {
   /** Too small for tool use: only plain text jobs (translation, summaries). */
   textOnly?: boolean;
   reasoningEffort?: string;
+  /** Thinks by default and spends a short job's whole budget before answering. */
+  thinkingOff?: boolean;
 }
 
 const env = (k: string) => Deno.env.get(k) || undefined;
@@ -65,9 +67,9 @@ const PROVIDERS: FreeProvider[] = [
     model: 'ministral-8b-latest',
     trains: true,
   },
-  // 10,000 neurons a day — roughly 1,200 short calls on this model.
+  // 10,000 neurons a day, shared by every call on the account.
   {
-    name: 'cloudflare/llama-3.1-8b',
+    name: 'cloudflare/gemma-4-26b',
     url: () => {
       // The project already stores these under the dashboard's lowercase names.
       const account = env('CLOUDFLARE_ACCOUNT_ID') ?? env('cloudflare_id');
@@ -76,10 +78,10 @@ const PROVIDERS: FreeProvider[] = [
         : null;
     },
     key: () => env('CLOUDFLARE_AI_TOKEN') ?? env('cloudflare_apitoken'),
-    model: '@cf/meta/llama-3.1-8b-instruct-fp8',
-    // With the assistant's tool catalog it prints tool calls as prose and
-    // garbles figures read back from them; it stays on plain text jobs.
+    model: '@cf/google/gemma-4-26b-a4b-it',
+    // Kept to plain text jobs: not tried with the assistant's tool catalog.
     textOnly: true,
+    thinkingOff: true,
   },
 ];
 
@@ -167,6 +169,7 @@ function portableBody(body: Record<string, unknown>, p: FreeProvider): Record<st
   const messages = p.name.startsWith('mistral/') ? mistralToolIds(body.messages) : body.messages;
   const out: Record<string, unknown> = { model: p.model, messages };
   if (p.reasoningEffort) out.reasoning_effort = p.reasoningEffort;
+  if (p.thinkingOff) out.chat_template_kwargs = { enable_thinking: false };
   const maxTokens = body.max_completion_tokens ?? body.max_tokens;
   if (p.reasons) {
     // Low effort keeps the hidden reasoning short (and inside the per-minute

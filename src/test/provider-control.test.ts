@@ -18,6 +18,7 @@ function setup(reserve: unknown = true, claim: unknown = { allowed: true, probe:
 const init = { method: 'POST', body: JSON.stringify({ max_tokens: 4000, messages: [{ content: 'hello' }] }) };
 it('parks exhausted credentials and honors bounded provider backoff', () => {
   expect(providerCooldown(402, null)).toBe(3600);
+  expect(providerCooldown(410, null)).toBe(3600);
   expect(providerCooldown(429, '120')).toBe(120);
   expect(providerCooldown(429, '999999')).toBe(3600);
   expect(providerCooldown(503, null)).toBe(30);
