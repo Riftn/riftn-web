@@ -19,7 +19,7 @@ import { applyMenuOrder } from '@/lib/nav-order';
 import { useHomeShortcuts, useNavOrderEditor } from '@/hooks/use-nav-order';
 import { useDragReorder } from '@/hooks/use-drag-reorder';
 import { navItemId } from './nav-item-id';
-import { menuIconKey } from './nav-icon-keys';
+import { isLineMenu, menuIconKey } from './nav-icon-keys';
 
 export { menuIconKey };
 import { defaultMenuGroupOf } from './menu-groups';
@@ -268,8 +268,10 @@ export function MobileMenuGrid({ items, searching = false, currentPath, notifica
             <House aria-hidden className="size-4 shrink-0" />{t(pins.includes(draggingId) ? 'nav.dropToUnpinHome' : 'nav.dropToPinHome')}
           </span>
         </div>, document.body)}
-      <nav className={cn('grid gap-2', big ? 'grid-cols-3' : 'grid-cols-4')} data-menu-reorder={draggingId ? 'dragging' : 'idle'}>
+      <nav className={cn('grid gap-2', big ? 'grid-cols-3' : 'grid-cols-4')} data-menu-cols={big ? 3 : 4} data-menu-reorder={draggingId ? 'dragging' : 'idle'}>
         {order.map((id) => byId.get(id)).filter((item): item is NavItem => !!item).map(renderNavTile)}
+        {/* Empty cells, so a short last row still closes the grid (minimal-menu.css shows as many as it needs). */}
+        {isLineMenu(themeChoice) && [0, 1, 2].map((i) => <div key={`cell-${i}`} aria-hidden data-menu-cell />)}
       </nav>
       {!searching && showHint && customised && (
         <div data-menu-edit-actions className="mt-3 flex justify-center">

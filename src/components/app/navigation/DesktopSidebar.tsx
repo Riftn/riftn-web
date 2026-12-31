@@ -28,6 +28,7 @@ import type { NavItem } from '@/types/app.types';
 import { SidebarNavItem, NAV_LABEL_KEYS } from './SidebarNavItem';
 import { filterNavItems, exploreSearchHref } from './nav-search';
 import { navItemId } from './nav-item-id';
+import { isLineMenu } from './nav-icon-keys';
 import { defaultMenuGroupOf, MENU_GROUPS, MENU_OFF_BY_DEFAULT } from './menu-groups';
 import { draggedSection, railSectionOf, sortBySection, withTop, type RailSection } from './rail-groups';
 import { RailDivider, RailGroupHeader } from './RailGroupHeader';
@@ -388,8 +389,10 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     return set;
   }, [railHidden, homeRailId, offByDefaultRailIds]);
   const [railEditing, setRailEditing] = useState(false);
-  // Colourful swaps the expanded rail's rows for the group tabs and coloured tiles.
-  const colourfulRail = themeChoice === 'colourful' && !isCollapsed && !navQuery && !railEditing;
+  // Colourful and Minimal swap the expanded rail's rows for the group tabs and tiles.
+  const tileRail = (themeChoice === 'colourful' || isLineMenu(themeChoice)) && !isCollapsed && !navQuery && !railEditing;
+  // Minimal keeps Switch account, Log out and Edit menu as rows under the tiles.
+  const lineRail = tileRail && isLineMenu(themeChoice);
   // Ticks only make sense with labels to tick, so Edit ends when the rail folds.
   useEffect(() => { if (isCollapsed) setRailEditing(false); }, [isCollapsed]);
   const railSplitHidden = !railSearching && !railEditing && hiddenRailSet.size > 0;
@@ -963,7 +966,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
               ref={indicatorRef}
               data-sidebar-active-indicator
               className={cn(
-                colourfulRail && 'lg:hidden',
+                tileRail && 'lg:hidden',
                 "pointer-events-none absolute left-0 top-0 z-0 bg-gradient-to-br from-white/20 via-white/10 to-white/5 border border-white/30",
                 isLightTheme
                   ? "shadow-[0_2px_8px_rgba(0,0,0,0.1),inset_0_1px_0_rgba(255,255,255,0.25),inset_0_-1px_0_rgba(255,255,255,0.06)]"
@@ -975,7 +978,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
           )}
           {/* Rows live one level in, so `space-y` never lands a stray margin on
               the absolutely-positioned glass above. */}
-          {colourfulRail && (
+          {tileRail && (
             <div className="hidden lg:block">
               <Suspense fallback={null}>
                 <ColourfulRail
@@ -983,6 +986,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
                   currentPath={activePath}
                   notificationCount={totalNotifUnread}
                   messageCount={messagesUnread}
+                  hidden={railHidden}
                 />
               </Suspense>
             </div>
@@ -990,9 +994,11 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
           <div ref={railListRef} onClickCapture={onRailClickCapture} className={cn(
             "flex flex-col space-y-2 items-center",
             !isCollapsed && "lg:space-y-[2px] lg:items-stretch",
-            colourfulRail && "lg:hidden"
+            tileRail && !lineRail && "lg:hidden"
           )}>
-          {renderRailRows()}
+          {lineRail
+            ? <div className="flex flex-col items-center space-y-2 lg:hidden">{renderRailRows()}</div>
+            : renderRailRows()}
           {navQuery && visibleRailItems.length === 0 && !isCollapsed && (
             navQuery.trim().length >= 2
               ? <Suspense fallback={null}><SearchRequestPrompt query={navQuery} source="menu" compact className="mx-1 my-2" /></Suspense>

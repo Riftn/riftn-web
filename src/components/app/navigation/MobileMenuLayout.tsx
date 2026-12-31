@@ -21,6 +21,7 @@ import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import type { MenuLayout } from '@/lib/menu-layout';
 import type { NavItem } from '@/types/app.types';
 import { MobileMenuGrid, menuIconKey, useMenuReset } from './MobileMenuGrid';
+import { isLineMenu } from './nav-icon-keys';
 import { defaultMenuGroupOf, MENU_GROUPS, type MenuGroup } from './menu-groups';
 
 const FanBadgeEntry = lazy(() => import('@/components/app/fan-badge/FanBadgeEntry').then((m) => ({ default: m.FanBadgeEntry })));
@@ -146,7 +147,7 @@ export function MobileMenuLayout({
                     const key = menuIconKey(item, themeChoice);
                     return key
                       ? <ThemedIcon key={item.label} icon={key} alt="" className="h-[20px] w-[20px] object-contain" loading="lazy" decoding="async" />
-                      : <span key={item.label} className="h-[20px] w-[20px]" />;
+                      : <span key={item.label} className="grid h-[20px] w-[20px] place-items-center text-zinc-200">{isLineMenu(themeChoice) && <item.icon className="size-4" strokeWidth={1.5} />}</span>;
                   })}
                 </span>
                 <span className="w-full truncate text-center text-[12px] font-bold leading-tight text-zinc-100">{t(group.labelKey, group.fallback)}</span>
@@ -616,7 +617,8 @@ interface MenuTabsProps {
 export function MenuTabs({ groups, activeTab, onTabChange, onReorder, className }: MenuTabsProps) {
   const { t } = useTranslation();
   const { themeChoice } = useAppTheme();
-  const colourful = themeChoice === 'colourful';
+  // Colourful and Minimal: an icon over each word.
+  const iconTabs = themeChoice === 'colourful' || isLineMenu(themeChoice);
   // System (dark and light): the lit word gets a thin underline on the row's
   // bottom edge, like the profile tabs, instead of the glass box.
   const beam = themeChoice === 'system' || themeChoice === 'system-light';
@@ -687,7 +689,7 @@ export function MenuTabs({ groups, activeTab, onTabChange, onReorder, className 
     const ro = new ResizeObserver(measure);
     ro.observe(row);
     return () => ro.disconnect();
-  }, [index, groups, rearranging, colourful]);
+  }, [index, groups, rearranging, iconTabs]);
 
   return (
     <div
@@ -730,7 +732,7 @@ export function MenuTabs({ groups, activeTab, onTabChange, onReorder, className 
             className={cn(
               'relative z-[1] flex h-[34px] min-w-0 items-center justify-center whitespace-nowrap rounded-[9px] text-[13px] font-semibold transition-colors',
               // Favorites is a star, so six tabs still fit beside search on a phone.
-              group.id === 'favorites' ? 'flex-none px-2.5' : colourful ? 'flex-auto flex-col px-0.5' : 'flex-auto px-1.5',
+              group.id === 'favorites' ? 'flex-none px-2.5' : iconTabs ? 'flex-auto flex-col px-0.5' : 'flex-auto px-1.5',
               i === index ? 'text-white' : 'text-zinc-400',
               rearranging && i === index && !lifted && 'bg-white/[0.08]',
               lifted && 'bg-white/[0.16] text-white shadow-[0_8px_20px_rgba(0,0,0,0.45)]',
@@ -738,7 +740,7 @@ export function MenuTabs({ groups, activeTab, onTabChange, onReorder, className 
           >
             {group.id === 'favorites'
               ? <Star aria-hidden="true" className="size-4" fill={i === index ? 'currentColor' : 'none'} strokeWidth={2} />
-              : colourful ? (
+              : iconTabs ? (
                 <>
                   {CategoryIcon ? (
                     <CategoryIcon aria-hidden="true" size={15} />
