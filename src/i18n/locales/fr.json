@@ -7244,6 +7244,7 @@
     "motionOff": "Arrêter les animations",
     "motionOn": "Lancer les animations",
     "walkMouse": "Double-cliquez sur le sol pour avancer ou utilisez ZQSD (WASD) ou les flèches. Faites glisser pour regarder autour de vous.",
+    "walkPad": "Stick gauche pour marcher, stick droit pour regarder. A pour jouer, LB et RB pour changer de jeu, Start pour choisir les boutons.",
     "startWalking": "Commencer à marcher",
     "walkStreet": "Parcourir la rue",
     "previousGame": "Jeu précédent",

@@ -7244,6 +7244,7 @@
     "motionOff": "Animasyonları durdur",
     "motionOn": "Animasyonları oynat",
     "walkMouse": "Hareket etmek için yere çift tıkla veya WASD ya da ok tuşlarını kullan. Etrafa bakmak için sürükle.",
+    "walkPad": "Sol çubukla yürü, sağ çubukla bak. A oynatır, LB ve RB oyun değiştirir, Start düğmeleri seçer.",
     "startWalking": "Yürümeye başla",
     "walkStreet": "Sokakta yürü",
     "previousGame": "Önceki oyun",

@@ -16,6 +16,30 @@ export function hasOAuthSessionCallback(search: string, hash: string): boolean {
 export const oauthSessionCallbackAtLoad = typeof window !== 'undefined' &&
   hasOAuthSessionCallback(window.location.search, window.location.hash);
 
+/** Why the provider sent them back without a sign-in, in its own words; null when it did not say. */
+export const oauthErrorAtLoad: string | null = (() => {
+  if (typeof window === 'undefined') return null;
+  for (const params of [new URLSearchParams(window.location.search), new URLSearchParams(window.location.hash.slice(1))]) {
+    const why = params.get('error_description') ?? params.get('error_code') ?? params.get('error');
+    if (why) return why.slice(0, 200);
+  }
+  return null;
+})();
+
+/** "Add a profile" stays that after the trip to Google, instead of coming back as a plain sign-in. */
+const INTENT_KEY = 'riftn.redirectIntent';
+export function keepIntentForRedirect(intent: string): void {
+  try {
+    if (intent === 'add-profile') sessionStorage.setItem(INTENT_KEY, intent);
+    else sessionStorage.removeItem(INTENT_KEY);
+  } catch { /* storage unavailable */ }
+}
+export function takeIntentAfterRedirect(): 'login' | 'add-profile' {
+  try {
+    return sessionStorage.getItem(INTENT_KEY) === 'add-profile' ? 'add-profile' : 'login';
+  } catch { return 'login'; }
+}
+
 /**
  * Google, Apple and the others send people back to the page without the
  * `?...` part of its address: a room invite, a TV code, an app asking for

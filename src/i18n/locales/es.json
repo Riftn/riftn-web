@@ -7244,6 +7244,7 @@
     "motionOff": "Detener animaciones",
     "motionOn": "Activar animaciones",
     "walkMouse": "Haz doble clic en el suelo para moverte o usa WASD o las flechas. Arrastra para mirar alrededor.",
+    "walkPad": "Stick izquierdo para andar, derecho para mirar. A para jugar, LB y RB para cambiar de juego, Start para elegir los botones.",
     "startWalking": "Empezar a caminar",
     "walkStreet": "Recorrer la calle",
     "previousGame": "Juego anterior",

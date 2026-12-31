@@ -640,7 +640,7 @@ export default function ArcadeChessOnlinePage() {
           src={FRAME_URL}
           title={"Crownfall: online match"}
           className="h-full w-full border-0"
-          allow="fullscreen; autoplay"
+          allow="fullscreen; autoplay; gamepad"
           sandbox={ARCADE_SANDBOX}
         />
         <GameVoiceBar className="right-3 top-[60px] lg:right-4 lg:top-4" />

@@ -8,6 +8,7 @@ import { looks, pace } from './pace';
 import { winter } from './season';
 import { evening } from './sound';
 import { hangWorld, loadWorld, world, type Quality } from './world';
+import { PAD_LOOK, type PadLook } from '@/lib/pad-look';
 import type { Card, Corner, Hall, Look, Pose, Step } from './wire';
 
 /** How well the square ran for a visit: pictures a second, how sharp, with everything on or not. */
@@ -83,6 +84,8 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   }, on);
   addEventListener('keyup', event => keys.delete(event.code), on);
   addEventListener('blur', () => keys.clear(), on);
+  // The right stick of a controller.
+  const turning = new T.Vector2(); addEventListener(PAD_LOOK, event => { const { x, y } = (event as PadLook).detail; turning.set(x, y); }, on);
   let px = 0, py = 0, apart = 0;
   const touches = new Map<number, { x: number; y: number }>(), spread = () => { const [a, b] = touches.values(); return b ? Math.hypot(a.x - b.x, a.y - b.y) : 0; };
   /** How far the camera hangs back, as a share of the usual. The wheel and two fingers change it. */
@@ -140,6 +143,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     }
   };
   const step = (dt: number) => {
+    if (!paused && turning.lengthSq()) { idle = 0; swing = null; look.yaw -= turning.x * dt * 2.4; look.pitch = T.MathUtils.clamp(look.pitch + turning.y * dt * 1.4, -0.5, 0.9); }
     let ahead = held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown') - wish.y, side = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft') + wish.x;
     const push = Math.min(1, Math.hypot(ahead, side));
     if (stage >= 0) { spot.move = 0; going.set(0, 0); legs.rest(); return; }
