@@ -89,13 +89,13 @@ export function BuyTokensDial({ packs, value, onChange, owned, balance, price, p
         <div><i style={{ width: `${after.progress * 100}%` }} /></div>
         {next && <img src={badgeImage(next) || undefined} alt="" data-off />}
       </div>}
-      <div className="token-dial-track" data-no-swipe data-vaul-no-drag>
+      <div className="token-dial-track" data-no-swipe data-vaul-no-drag data-drawer-pull>
         {!large && <div className="token-dial-badges" aria-hidden data-unknown={!known || undefined}>
           {unlocks.map((badge, i) => badge && <img key={packs[i]} src={badge.imageUrl || undefined} alt=""
             style={{ insetInlineStart: `${i * 100 / (packs.length - 1)}%` }}
             data-off={i > picked || undefined} data-picked={i === picked || undefined} />)}
         </div>}
-        <input type="range" min={0} max={packs.length - 1} step={1} value={picked}
+        <input data-drawer-pull type="range" min={0} max={packs.length - 1} step={1} value={picked}
           onChange={event => onChange(packs[Number(event.target.value)])}
           aria-label={t('tokenPacks.choose', { defaultValue: 'Choose a pack' })}
           aria-valuetext={`${value.toLocaleString()} Tokens`} />

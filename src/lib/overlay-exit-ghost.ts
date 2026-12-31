@@ -24,6 +24,8 @@ const SLIDE_MS = 240;
 const POP_MS = 150;
 /** Smooth at both ends: starts moving at once, settles off screen without a snap. */
 const EASE = 'cubic-bezier(0.4, 0, 0.2, 1)';
+/** After a pull: the sheet is already moving, so it carries on instead of starting again from a stop. */
+const PULLED_EASE = 'cubic-bezier(0.25, 0.8, 0.25, 1)';
 const SCRIM = '[data-radix-dialog-overlay],[data-vaul-overlay],[data-overlay-scrim]';
 
 type Exit = { kind: 'slide'; dx: number; dy: number } | { kind: 'pop' };
@@ -227,6 +229,7 @@ function planExit(node: HTMLElement | null | undefined): (() => void) | null {
   const exit: Exit = isScrim ? { kind: 'pop' } : exitFor(node, rect, vw, vh);
   const surfaceStyle = getComputedStyle(node);
   const baseTransform = stripMotion(surfaceStyle.transform);
+  const pulled = node.hasAttribute('data-vaul-drawer') && !!baseTransform && baseTransform !== 'matrix(1, 0, 0, 1, 0, 0)';
   const baseOpacity = surfaceStyle.opacity || '1';
   const scrims = (isScrim ? [] : Array.from(host.querySelectorAll<HTMLElement>(SCRIM))).map((el) => ({
     path: indexPath(host, el),
@@ -262,7 +265,7 @@ function planExit(node: HTMLElement | null | undefined): (() => void) | null {
             { transform: baseTransform || 'none' },
             { transform: `translate(${Math.round(exit.dx)}px, ${Math.round(exit.dy)}px) ${baseTransform}`.trim() },
           ],
-          { duration: ms, easing: EASE, fill: 'forwards' },
+          { duration: ms, easing: pulled ? PULLED_EASE : EASE, fill: 'forwards' },
         ));
       } else {
         anims.push(surface.animate(
