@@ -25,6 +25,7 @@ import { SQUARE, type ArcadePlace } from './arcade-places';
 import { chooseMotion, HOME, soon, wantsMotion } from './arcade-view';
 import { carry } from './street/portal';
 import { openStreet, type Street, type Way } from './street/world';
+import { NEXT, PREVIOUS, type Sight } from './street/marquee';
 import './arcade-street.css';
 
 const ArcadeScores = lazy(() => import('./ArcadeScores'));
@@ -65,7 +66,16 @@ export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, on
   const [ready, setReady] = useState(false);
   const [finding, setFinding] = useState(false);
   const [scores, setScores] = useState<string | null>(null);
-  const [inSight, setInSight] = useState(false);
+  const [inSight, setInSight] = useState<Sight>('');
+  /** Pages turned by hand on the scoreboard, either way. */
+  const [page, setPage] = useState(0);
+  // The scoreboard is filled once the street stands, wherever you are, and stays filled.
+  const [scored, setScored] = useState(false);
+  useEffect(() => {
+    if (!ready || scored) return;
+    const timer = window.setTimeout(() => setScored(true), 1000);
+    return () => window.clearTimeout(timer);
+  }, [ready, scored]);
   const scoreTitle = t('leaderboard.title');
   const [at, setAt] = useState<number | null>(null);
   const [focused, setFocused] = useState(false);
@@ -108,7 +118,7 @@ export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, on
   useEffect(() => {
     let gone = false;
     setReady(false);
-    setInSight(false);
+    setInSight('');
     const now = () => latest.current.places, began = performance.now();
     // Signs are painted, so their letters have to be here first.
     void soon(Promise.all(['600 40px Manrope', '700 40px Manrope', '400 40px Manrope'].map((face) => document.fonts?.load(face))), 1500).then(() => {
@@ -124,7 +134,7 @@ export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, on
           },
           moved: () => setMoved(true),
           scoreTitle: latest.current.scoreTitle,
-          scores: setScores,
+          scores: (id) => id === NEXT ? setPage(now => now + 1) : id === PREVIOUS ? setPage(now => now - 1) : setScores(id),
           reading: setInSight,
           enter: (index, picture) => { if (picture) act.current.arrive(picture, index === HOME); if (index === HOME) act.current.onHome(); else act.current.go(now()[index]); },
           maker: (index) => act.current.visit(now()[index]),
@@ -293,9 +303,9 @@ export default function ArcadeStreet({ places, scorePlaces, wallet, onPlayer, on
         street.current?.walkTo(HOME);
         setScores('');
       }} onPick={(found) => street.current?.walkTo(places.indexOf(found))} />
-      {(inSight || scores !== null) && <Suspense fallback={null}>
+      {(scored || inSight || scores !== null) && <Suspense fallback={null}>
         <ArcadeScores places={scorePlaces ?? places} selected={scores} select={setScores} wallet={wallet} person={onPlayer}
-          inSight={inSight} paint={sign => street.current?.scores(sign)} />
+          inSight={inSight} narrow={narrow} page={page} paint={sign => street.current?.scores(sign)} />
       </Suspense>}
     </section>,
     document.body,
