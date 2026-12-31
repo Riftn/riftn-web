@@ -10998,6 +10998,8 @@
     "makeGroupChat": "Créer un chat de groupe",
     "openGroupChat": "Ouvrir le chat de groupe",
     "groupChatBenefit": "Chat de groupe avec les autres abonnés",
+    "alsoSendTo": "Envoyer aussi à",
+    "groupsMissed": "Pas envoyé à tous les groupes. Partagez-la depuis la publication.",
     "groupChatDescription": "Pour les abonnés de {{plan}}",
     "groupChatMade": "Chat de groupe créé. Les abonnés sont ajoutés en une minute.",
     "groupChatFailed": "Impossible de créer le chat de groupe. Réessayez.",

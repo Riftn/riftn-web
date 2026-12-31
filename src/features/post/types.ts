@@ -142,6 +142,7 @@ export interface PostFormState {
   /** Who may see the post. Fixed once it is posted. */
   visibility: import('@/lib/api/dehub/types').PostVisibility;
   listAudience: ListAudience;
+  shareGroups: string[];
   isEnhancing: boolean;
   /** Set while the draft is a translation from the AI menu, so it can be undone. */
   translatedDraft: { original: string; translated: string; from: string | null } | null;
@@ -190,6 +191,7 @@ export interface PostFormActions {
   setReplyPolicy: (value: import('@/lib/api/dehub/types').ReplyPolicy) => void;
   setVisibility: (value: import('@/lib/api/dehub/types').PostVisibility) => void;
   setListAudience: (value: ListAudience) => void;
+  setShareGroups: (ids: string[]) => void;
   handleImageSelect: (e: React.ChangeEvent<HTMLInputElement>) => void;
   /** Add image files to the post (a painting from the Painting canvas, say). */
   addImageFiles: (files: File[]) => void;
@@ -337,6 +339,7 @@ export interface DraftPayload {
   // them must not reopen as a public post.
   visibility?: PostVisibility;
   listAudience?: ListAudience;
+  shareGroups?: string[];
   contentWarning?: string | null;
   quotePolicy?: QuotePolicy;
   replyPolicy?: ReplyPolicy;
