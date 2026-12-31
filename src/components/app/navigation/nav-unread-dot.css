@@ -1,0 +1,22 @@
+.nav-unread-dot {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #ff515b;
+  box-shadow: 0 0 0 1.5px rgb(0 0 0 / 45%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+@media (max-width: 1023px) {
+  .notification-bell > .nav-unread-dot { top: 2px; right: 0; }
+  .messages-nav-glyph > .nav-unread-dot { top: -1px; right: -1px; }
+}
+
+html.reduce-motion .nav-unread-dot { opacity: 1 !important; }
+@media (prefers-reduced-motion: reduce) {
+  .nav-unread-dot { opacity: 1 !important; }
+}
