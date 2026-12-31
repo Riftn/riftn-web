@@ -1,5 +1,20 @@
-import { expect, it } from 'vitest';
-import { isNewYear, isNewYearFinale } from '@/lib/new-year';
+import { afterEach, expect, it, vi } from 'vitest';
+import { isNewYear, isNewYearFinale, lessMotion } from '@/lib/new-year';
+
+afterEach(() => {
+  document.documentElement.className = '';
+  vi.unstubAllGlobals();
+});
+
+it('follows the computer until the person uses the Animations switch', () => {
+  const { classList } = document.documentElement;
+  vi.stubGlobal('matchMedia', () => ({ matches: true }));
+  expect(lessMotion()).toBe(true);
+  classList.add('motion-chosen');
+  expect(lessMotion()).toBe(false);
+  classList.replace('motion-chosen', 'reduce-motion');
+  expect(lessMotion()).toBe(true);
+});
 
 it('runs from 31 December to the end of 2 January', () => {
   const days: [Date, boolean][] = [

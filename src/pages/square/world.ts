@@ -29,7 +29,7 @@ import type { Corner, Hall } from './wire';
 
 /** rest: draw the reflections only every other time. On rough wet stone nobody can tell. */
 export type Quality = { fine: boolean; mirror: number; rest: boolean; samples: number; bloom: number };
-type Words = { free: string; host: string; here: (count: number) => string };
+type Words = { happy: string; free: string; host: string; here: (count: number) => string };
 /** few: the same thing in far fewer triangles. */
 type Shape = Record<'points' | 'index' | 'few', [number, number, number]>;
 type Plan = {
@@ -159,7 +159,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   const prints = winter ? tracks(shared.time, light, fine ? 1400 : 600) : null; if (prints) scene.add(prints.mesh, snowfall(shared.time, halo.uniforms.high, light, { fallen: { value: fallen }, field: where }, fine ? 6000 : 2200));
   scene.add(twice(lanterns(shared.time, halo.uniforms.high, fine ? 150 : 90)));
   const show = fireworks(shared.time, halo.uniforms.high, light, { fine, hall: plan.hall, now: clock() }); scene.add(twice(show.points));
-  const eve = near(clock()) ? newYear(shared.time, halo.uniforms.high, { fine, hall: plan.hall }) : null; if (eve) { art.deep.value = 1; scene.add(twice(eve.group)); }
+  const eve = near(clock()) ? newYear(shared.time, halo.uniforms.high, { fine, hall: plan.hall, wish: words.happy }) : null; if (eve) { art.deep.value = 1; scene.add(twice(eve.group)); }
   const booth = stand(shared.time, halo.uniforms.high, light, fine); scene.add(twice(booth.group));
   await breath();
   const cheers = bursts(scene, shared.time, halo.uniforms.high);

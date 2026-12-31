@@ -1,4 +1,5 @@
 import * as T from 'three';
+import { DEHUB_MARK_PATH } from '@/components/app/halloween/dehub-mark-path';
 
 /** Seconds of fireworks off the roof once the year has turned. */
 export const TOAST = 180;
@@ -30,6 +31,20 @@ export function left(now: number) {
 /** What stands over the square: the countdown, then the new year for a day. */
 export const sign = (now: number) => since(now) < DAY ? String(new Date(now).getFullYear()) : left(now);
 
+/** What the lamps show once the year has turned: the year with our mark in the middle of it, the wish, and the mark alone. */
+export type Scene = 'year' | 'wish' | 'mark';
+/** One round of it, and how often it comes back after the fireworks. */
+const ROUND = 45, AGAIN = 180, SWARM = 2.6;
+const acts: [until: number, scene: Scene][] = [[11, 'year'], [27, 'wish'], [40, 'mark'], [ROUND, 'year']];
+/** Where the show is, so many seconds into the year. fly: how far the lamps have left their places to swarm, from nought to one. way: which of the three ways they go. spin: how far the mark has turned, from nought to one. */
+export function scene(gone: number): { name: Scene; fly: number; way: number; spin: number } {
+  const into = gone < TOAST ? gone % ROUND : gone % AGAIN;
+  if (into >= ROUND) return { name: 'year', fly: 0, way: 0, spin: 0 };
+  const n = acts.findIndex(([end]) => into < end), from = n ? acts[n - 1][0] : 0, end = acts[n][0], last = n === acts.length - 1;
+  const next = last ? Infinity : end - into, before = n ? into - from : Infinity, near = Math.min(next, before), fly = Math.min(1, Math.max(0, (SWARM - near) / 0.9));
+  return { name: acts[n][1], fly: fly * fly * (3 - 2 * fly), way: next < before ? n : Math.max(0, n - 1), spin: acts[n][1] === 'mark' ? Math.min(1, Math.max(0, (into - from - SWARM - 0.4) / (end - from - 2 * SWARM - 0.8))) : 0 };
+}
+
 const PARTS = 8, WIDE = 0.68, NARROW = 0.36;
 const width = (text: string) => [...text].reduce((sum, letter) => sum + (letter === ':' ? NARROW : WIDE), 0);
 /** How tall it stands and where its middle is: bigger in the last minute, and as tall as the tower for the last ten. A phone held upright sees higher, but not as wide. */
@@ -58,29 +73,77 @@ function figures() {
   };
 }
 
+/** The lines a wish takes to stand as big as it can in so much room, and how tall a line is. */
+export function lines(words: string[], wide: (text: string) => number, [w, h]: [number, number]) {
+  let best: string[] = [words.join(' ')], tall = 0;
+  for (let cut = 0; cut < 2 ** (words.length - 1); cut++) {
+    const rows = [words[0]]; words.slice(1).forEach((word, i) => { if (cut >> i & 1) rows.push(word); else rows[rows.length - 1] += ` ${word}`; });
+    const size = Math.min(h / (rows.length * 1.18), w / Math.max(...rows.map(wide))); if (size > tall + 1e-6) { tall = size; best = rows; }
+  }
+  return { rows: best, tall };
+}
+/** The mark, as wide and high as it is drawn. */
+const MARK = { x: 507, y: 238, w: 900, h: 1175 };
+/** Where the lamps of a whole picture go, as many as there are, and how far apart. The third number is one for a lamp of the mark. */
+function picture(name: Scene, year: string, wish: string, upright: boolean, most: number) {
+  const [w, h] = upright ? [27, name === 'wish' ? 20 : 17] : [58, name === 'year' ? 13 : name === 'wish' ? 16 : 17], art = document.createElement('canvas'), fine = upright ? 22 : 14; art.width = w * fine; art.height = h * fine;
+  const pen = art.getContext('2d', { willReadFrequently: true })!; pen.textBaseline = 'alphabetic'; pen.textAlign = 'center';
+  const type = (tall: number) => { pen.font = `800 ${tall / 0.72}px Manrope, system-ui, sans-serif`; }, wide = (text: string) => { type(100); return pen.measureText(text).width / 100; };
+  const logo = (x: number, y: number, tall: number) => { const k = tall / MARK.h; pen.save(); pen.translate(x - MARK.w * k / 2, y - tall / 2); pen.scale(k, k); pen.translate(-MARK.x, -MARK.y); pen.fill(new Path2D(DEHUB_MARK_PATH)); pen.restore(); };
+  let middle = [0, 0];
+  if (name === 'mark') logo(art.width / 2, art.height / 2, art.height * 0.98);
+  else if (name === 'year') {
+    const halves = [year.slice(0, 2), year.slice(2)], sizes = halves.map(wide), room = 1.35, tall = Math.min(art.height * 0.74, art.width * 0.98 / (sizes[0] + sizes[1] + room)), all = (sizes[0] + sizes[1] + room) * tall, left = (art.width - all) / 2, foot = art.height / 2 + tall / 2;
+    type(tall); pen.fillText(halves[0], left + sizes[0] * tall / 2, foot); pen.fillText(halves[1], left + all - sizes[1] * tall / 2, foot);
+    middle = [left + (sizes[0] + 0.1) * tall, left + (sizes[0] + room - 0.1) * tall]; logo(left + (sizes[0] + room / 2) * tall, art.height / 2, tall * 1.3);
+  } else {
+    const { rows, tall } = lines(wish.toLocaleUpperCase(document.documentElement.lang || undefined).split(/\s+/), wide, [art.width * 0.98, art.height]), step = tall * 1.18; type(tall);
+    rows.forEach((row, i) => pen.fillText(row, art.width / 2, art.height / 2 + (i - (rows.length - 1) / 2) * step + tall / 2));
+  }
+  const { data } = pen.getImageData(0, 0, art.width, art.height), spots: number[] = []; let gap = Math.sqrt(data.reduce((sum, value, i) => i % 4 === 3 && value > 128 ? sum + 1 : sum, 0) / most) || 1;
+  do {
+    spots.length = 0;
+    for (let y = gap / 2; y < art.height; y += gap) for (let x = gap / 2; x < art.width; x += gap) if (data[(Math.floor(y) * art.width + Math.floor(x)) * 4 + 3] > 128) spots.push((x - art.width / 2) / fine, (art.height / 2 - y) / fine, name === 'mark' || x > middle[0] && x < middle[1] ? 1 : 0);
+    gap *= 1.02;
+  } while (spots.length / 3 > most);
+  return { spots, apart: gap / 1.02 / fine };
+}
+
 /**
  * The countdown to New Year: a swarm of lamps in the air before the town hall
  * that flies from one number to the next, and jets of sparks along its roof
  * that light one by one in the last ten seconds and all go at midnight.
  */
-export function newYear(time: { value: number }, high: { value: number }, { fine, hall }: { fine: boolean; hall: number }) {
+export function newYear(time: { value: number }, high: { value: number }, { fine, hall, wish }: { fine: boolean; hall: number; wish: string }) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, group = new T.Group(), art = figures();
   const count = (fine ? 260 : 170) * PARTS, from = new T.BufferAttribute(new Float32Array(count * 4), 4).setUsage(T.DynamicDrawUsage), to = new T.BufferAttribute(new Float32Array(count * 4), 4).setUsage(T.DynamicDrawUsage), seeds = new Float32Array(count).map(() => Math.random());
   const lamps = new T.BufferGeometry(); lamps.setAttribute('position', to); lamps.setAttribute('from', from); lamps.setAttribute('seed', new T.BufferAttribute(seeds, 1));
-  const look = { time, high, moved: { value: -99 }, flight: { value: 1 }, size: { value: 0.3 }, beat: { value: 0 }, party: { value: 0 } };
+  const look = { time, high, moved: { value: -99 }, flight: { value: 1 }, size: { value: 0.3 }, beat: { value: 0 }, party: { value: 0 }, fly: { value: 0 }, way: { value: 0 }, spin: { value: 0 }, home: { value: new T.Vector4(0, 20, hall + 13, 27) } };
   const swarm = new T.Points(lamps, new T.ShaderMaterial({
     uniforms: look, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
-    vertexShader: `uniform float time, high, moved, flight, size, beat, party; attribute vec4 from; attribute vec4 to4; attribute float seed; varying vec3 c;
+    vertexShader: `uniform float time, high, moved, flight, size, beat, party, fly, way, spin; uniform vec4 home; attribute vec4 from; attribute vec4 to4; attribute float seed; varying vec3 c;
+      // The three ways to swarm: a flock along a figure of eight, a planet with its ring, and two strands that wind round each other.
+      vec3 swarm() {
+        float a = fract(seed * 917.31), b = fract(seed * 373.77), d = fract(seed * 131.13), wide = home.w; vec3 loose = vec3(sin(time * 2.1 + a * 50.), cos(time * 1.7 + b * 50.), sin(time * 1.9 + d * 50.)) * .5;
+        if (way < .5) { float h = time * 1.5 - a * 3.6, r = (.4 + 2.6 * sin(a * 3.14159)) * sqrt(b), t = d * 6.28318 + time * 2.; return vec3(wide * .92 * sin(h), wide * .22 * sin(2. * h), 5. * cos(h)) + vec3(cos(t), sin(t), sin(t + 1.)) * r + loose * .6; }
+        if (way < 1.5) {
+          float t = b * 6.28318 + time * (a < .6 ? 1.1 : -1.7), y = d * 2. - 1., r = sqrt(max(0., 1. - y * y)); vec3 o = vec3(cos(t) * r, y, sin(t) * r) * 7.5 * (1. + .05 * sin(time * 4. + y * 5.));
+          if (a > .6) { float q = wide * mix(.42, .56, d * d) * (wide < 20. ? 1.5 : 1.); o = vec3(cos(t) * q, sin(t) * q * .22 + cos(t) * q * .16, sin(t) * 8.); } return o + loose * .3;
+        }
+        float x = d * 2. - 1., t = x * 7. + time * 3. + step(.5, a) * 3.14159, r = 6.2 * (b > .82 ? fract(b * 91.) * 2. - 1. : 1.); if (b > .82) t = (floor(d * 22.) / 11. - 1.) * 7. + time * 3., x = floor(d * 22.) / 11. - 1.;
+        return vec3(x * wide, sin(t) * r, cos(t) * r) + loose * .45;
+      }
       void main() {
         float part = clamp((time - moved) / flight * 1.35 - seed * .35, 0., 1.), e = part * part * (3. - 2. * part), way = sin(part * 3.14159);
-        vec3 p = mix(from.xyz, position, e); p += vec3(sin(seed * 81.), cos(seed * 57.), 2. * sin(seed * 33.)) * way * min(3., distance(from.xyz, position) * .22);
+        vec3 aim = position; aim.z += aim.x * sin(spin); aim.x *= cos(spin); vec3 p = mix(from.xyz, aim, e); p += vec3(sin(seed * 81.), cos(seed * 57.), 2. * sin(seed * 33.)) * way * min(3., distance(from.xyz, position) * .22);
         p += vec3(sin(time * .9 + seed * 40.), cos(time * .8 + seed * 30.), 0.) * .035;
+        float left = fract(seed * 57.7) * .4, off = smoothstep(0., 1., clamp(fly * 1.4 - left, 0., 1.)); if (off > 0.) p = mix(p, home.xyz + swarm(), off);
         vec4 q = viewMatrix * vec4(p, 1.); gl_Position = projectionMatrix * q; float want = high * projectionMatrix[1][1] * .5 * size * (1. + .35 * beat) / max(-q.z, 1.); gl_PointSize = clamp(want, 2.2, 64.);
-        float on = mix(from.w, to4.x, e) * min(1., want / 2.2) * (.86 + .14 * sin(time * 5. + seed * 60.));
+        float on = mix(mix(min(from.w, 1.), min(to4.x, 1.), e), .8, off) * min(1., want / 2.2) * (.86 + .14 * sin(time * 5. + seed * 60.));
         // White gold while it counts. The new year runs through every colour.
         vec3 gold = mix(vec3(1.7, 1.12, .5), vec3(2.3, 2., 1.6), beat), many = .75 + .75 * cos(6.28318 * (p.x * .022 + p.y * .012 - time * .12 + vec3(0., .33, .67)));
         // The wet ground gathers them, so there they are fainter.
-        c = mix(gold, many * 1.5 + .25, party) * on * (cameraPosition.y < 0. ? .3 : 1.);
+        c = mix(gold, mix(many * 1.5 + .25, vec3(2.1, 2.2, 2.4), step(1.5, to4.x) * (1. - off)), party) * on * (cameraPosition.y < 0. ? .3 : 1.);
       }`,
     fragmentShader: 'varying vec3 c; void main() { float d = length(gl_PointCoord - .5) * 2., f = max(0., 1. - d); gl_FragColor = vec4(c * (smoothstep(.62, .3, d) + .35 * f * f), 1.); }',
   }));
@@ -104,7 +167,16 @@ export function newYear(time: { value: number }, high: { value: number }, { fine
   }));
   sparks.frustumCulled = false; sparks.renderOrder = 8; sparks.visible = false; group.add(sparks);
 
-  let shown = '', stood = false;
+  let shown = '', stood = false, size = 0.3; const pictures = new Map<string, ReturnType<typeof picture>>();
+  /** Once the year has turned the lamps show whole pictures, and share them out as they come. */
+  const show = (name: Scene, year: string, upright: boolean, hidden: boolean) => {
+    const key = name + upright; let made = pictures.get(key); if (!made) pictures.set(key, made = picture(name, year, wish, upright, count));
+    const { spots, apart } = made, all = spots.length / 3, middle = upright ? 24 : name === 'year' ? 20.5 : 19;
+    from.array.set(to.array); for (let i = 0; i < count; i++) from.array[i * 4 + 3] = lit.array[i];
+    for (let i = 0; i < count; i++) { const on = i < all, k = (on ? i : i % all) * 3; to.array.set([spots[k], middle + spots[k + 1], hall + 13], i * 4); lit.array[i] = on ? 1 + spots[k + 2] : 0; }
+    size = apart * 1.5; look.moved.value = time.value; look.flight.value = calm || hidden ? 0.01 : 0.8; look.home.value.set(0, upright ? 24 : 19.5, hall + 13, upright ? 12.5 : 27);
+    shown = key; stood = upright; from.needsUpdate = to.needsUpdate = lit.needsUpdate = true;
+  };
   const write = (text: string, upright: boolean) => {
     const quick = shown && text.length === shown.length, [tall, middle] = stance(text, upright), parts = text.length, most = parts > 4 ? count / PARTS : Math.floor(count / parts), scale = tall / 0.98;
     let x = -width(text) * scale / 2, at = 0;
@@ -116,10 +188,10 @@ export function newYear(time: { value: number }, high: { value: number }, { fine
       for (let i = 0; i < most; i++) { const on = i * 2 < spots.length, k = on ? i * 2 : i * 2 % spots.length; to.array.set([x + cell / 2 + spots[k] * scale, middle + spots[k + 1] * scale, hall + 13], (at + i) * 4); lit.array[at + i] = on ? 1 : 0; }
       x += cell;
     }
-    look.size.value = scale * art.apart(most) * 1.5; look.moved.value = time.value; look.flight.value = calm ? 0.01 : quick ? 0.4 : 0.8; shown = text; stood = upright;
+    size = scale * art.apart(most) * 1.5; look.moved.value = time.value; look.flight.value = calm ? 0.01 : quick ? 0.4 : 0.8; shown = text; stood = upright;
     from.needsUpdate = to.needsUpdate = lit.needsUpdate = true;
   };
-  void document.fonts?.load('800 132px Manrope').then(() => { art.forget(); shown = ''; }).catch(() => undefined);
+  void document.fonts?.load('800 132px Manrope').then(() => { art.forget(); pictures.clear(); shown = ''; }).catch(() => undefined);
   return {
     group,
     /** How far the lamps of the house and the sky are down: the last minute belongs to the number. */
@@ -129,7 +201,10 @@ export function newYear(time: { value: number }, high: { value: number }, { fine
     step(now: number, upright: boolean) {
       const text = sign(now), rest = until(now), gone = since(now), last = rest <= 10; group.visible = !!text; this.dark = rest <= MINUTE ? Math.min(1, (MINUTE - rest) / 3) : Math.max(0, 1 - gone / 2); this.alone = rest <= MINUTE ? this.dark : gone < TOAST ? Math.min(1, (TOAST - gone) / 3) : 0;
       if (!text) return;
-      if (text !== shown || upright !== stood) write(text, upright);
+      const act = gone < DAY ? scene(gone) : null;
+      if (!act) { if (text !== shown || upright !== stood) write(text, upright); }
+      else if (act.name + upright !== shown) show(act.name, text, upright, act.fly > 0.9);
+      const fly = act && !calm ? act.fly : 0; look.fly.value = fly; look.way.value = act?.way ?? 0; look.spin.value = act && !calm ? act.spin * act.spin * (3 - 2 * act.spin) * Math.PI * 2 : 0; look.size.value = size + (0.55 - size) * fly;
       look.beat.value = last && !calm ? Math.exp(-(1 - rest % 1) * 4) : 0; look.party.value = gone < DAY ? Math.min(1, gone / 1.5) : 0;
       const toast = gone < TOAST; sparks.visible = !calm && (last || toast); flame.burning.value = toast ? 10 : last ? 11 - Math.ceil(rest) : 0;
       // All of them at midnight, then they breathe, and stop a moment before the end.

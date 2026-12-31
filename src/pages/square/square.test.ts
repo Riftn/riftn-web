@@ -11,7 +11,7 @@ import { wait } from './beat';
 import { looks, pace, type Way } from './pace';
 import { fading } from './fading';
 import { cadence, gait, GRACE, HOLD, landing, matched, snowy, stamina } from './gait';
-import { left, near as dressed, sign, since, turning, until } from './newyear';
+import { left, lines, near as dressed, scene, sign, since, turning, until } from './newyear';
 import { overheads } from './tags';
 import { HATS, hats } from './hats';
 import { drifts, tracks } from './snow';
@@ -19,6 +19,7 @@ import { bars } from './music';
 import { snowmen } from './snowmen';
 import { BAR, part, queue, ROUND } from './songs';
 import { speaking } from './voice';
+import { stroller, strollers, VISITORS } from './visitors';
 import { far, near } from './wire';
 
 const corners = [{ x: -2.6, z: -6, s: 1.3, tint: '#fff' }, { x: 15, z: -11, s: 1, tint: '#fff' }];
@@ -174,11 +175,39 @@ describe('New Year in the square', () => {
   it('shows the new year from the stroke of midnight, for a day', () => {
     expect(sign(at(2027, 0, 1))).toBe('2027'); expect(since(at(2027, 0, 1))).toBe(0); expect(sign(at(2027, 0, 1, 23, 59))).toBe('2027'); expect(sign(at(2027, 0, 2))).toBe('');
   });
+  it('swarms between the year, the wish and the mark, lands in between, and comes back all day', () => {
+    expect([0, 5, 18, 33, 44, 45 + 18, 170].map(gone => scene(gone).name)).toEqual(['year', 'year', 'wish', 'mark', 'year', 'wish', 'mark']);
+    for (const gone of [0, 5, 18, 33, 45, 60 * 60, 180 * 7 + 100]) expect(scene(gone).fly).toBe(0);
+    for (const gone of [11, 27, 40]) { expect(scene(gone).fly).toBe(1); expect(scene(gone - 0.01).way).toBe(scene(gone + 0.01).way); }
+    expect(new Set([11, 27, 40].map(gone => scene(gone).way)).size).toBe(3); expect(scene(180 * 20 + 18).name).toBe('wish');
+  });
+  it('breaks the wish where it stands tallest', () => {
+    const wide = (text: string) => text.length * 0.7; expect(lines(['HAPPY', 'NEW', 'YEAR'], wide, [58, 16]).rows).toEqual(['HAPPY', 'NEW YEAR']); expect(lines(['HAPPY', 'NEW', 'YEAR'], wide, [27, 20]).rows).toEqual(['HAPPY', 'NEW', 'YEAR']);
+    expect(lines(['BONNE'], wide, [58, 16]).rows).toEqual(['BONNE']);
+  });
   it('dresses the square only around the day, and holds the camera on it only around midnight', () => {
     expect([at(2026, 11, 29, 12), at(2026, 11, 30, 1), at(2026, 11, 31), at(2027, 0, 1, 12), at(2027, 0, 2, 1)].map(dressed)).toEqual([false, true, true, true, false]);
     expect([at(2026, 11, 31, 23, 58), at(2026, 11, 31, 23, 59, 30), at(2027, 0, 1, 0, 2), at(2027, 0, 1, 0, 4)].map(turning)).toEqual([false, true, true, false]);
     expect(until(at(2026, 11, 31, 23, 59, 50))).toBe(10);
   });
+});
+
+describe('visitors who stroll about', () => {
+  it('are as many as are on Riftn and not in here, a hundred at most, while there is room', () => {
+    expect([strollers(30, 4), strollers(5000, 4), strollers(3, 9), strollers(5000, 960), strollers(5000, 1000), strollers(NaN, 1)]).toEqual([26, 100, 0, 40, 0, 0]);
+  });
+  it('are the same for everyone, all over the square, and never jump or walk through a stage or the music stand', () => {
+    const spots: number[][] = [];
+    for (let k = 0; k < VISITORS; k++) {
+      const one = stroller(k, corners), start = 1.8e9 + k * 1000; expect(stroller(k, corners).at(start)).toEqual(one.at(start)); expect(one.look).toHaveLength(11); spots.push(one.at(start));
+      let last = one.at(start);
+      for (let t = 0; t < 900; t += 0.5) {
+        const next = one.at(start + t); expect(Math.hypot(next[0] - last[0], next[1] - last[1])).toBeLessThan(0.8); last = next;
+        expect(corners.every(({ x, z, s }) => Math.hypot(next[0] - x, next[1] - z) > 3.3 * s)).toBe(true); expect(Math.hypot(next[0] - STAND.x, next[1] - STAND.z)).toBeGreaterThan(2.4);
+      }
+    }
+    for (const side of [-1, 1]) { expect(spots.filter(([x]) => x * side > 5).length).toBeGreaterThan(20); expect(spots.filter(([, z]) => (z - ground.z) * side > 5).length).toBeGreaterThan(20); }
+  }, 20_000);
 });
 
 describe('the music stand', () => {

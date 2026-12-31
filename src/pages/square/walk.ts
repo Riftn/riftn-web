@@ -7,6 +7,7 @@ import { ground, heading, nearest, out, settle, STAND, type Seat } from './groun
 import { arrived, clock as hour, since, TOAST, turning as midnight } from './newyear';
 import { looks, pace } from './pace';
 import { winter } from './season';
+import { FIRST, stroller } from './visitors';
 import { evening } from './sound';
 import { hangWorld, loadWorld, world, type Quality } from './world';
 import { PAD_LOOK, type PadLook } from '@/lib/pad-look';
@@ -222,7 +223,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     for (const [n, { x: x_, z: z_, asideX, asideZ, hidden, now }] of people.people) {
       const x = x_ + asideX, z = z_ + asideZ;
       const away = Math.hypot(x - camera.position.x, z - camera.position.z);
-      if (hidden || away > 16 || away < 1.6 || n === me || !report.named(n)) continue;
+      if (hidden || away > 16 || away < 1.6 || n === me || n >= FIRST || !report.named(n)) continue;
       head.set(x, now === 'sit' || now === 'lean' ? 1.78 : 2.16, z).project(camera);
       if (head.z < 1 && Math.abs(head.x) < 1 && Math.abs(head.y) < 1) tags.push({ n, x: (head.x + 1) / 2 * across, y: (1 - head.y) / 2 * down, size: T.MathUtils.clamp(8 / away, 0.62, 1), away });
     }
@@ -239,11 +240,25 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     if (someone && !someone.hidden && Math.hypot(someone.x - camera.position.x, someone.z - camera.position.z) < 45) place.burst(someone.x, someone.z, emote);
   };
 
+  // Visitors come and go behind your back, and the rest of the time they are where the clock says.
+  const guests: ReturnType<typeof stroller>[] = [], spotted = new T.Vector3(); let strollers = 0, strolled = -1;
+  const guest = (k: number) => guests[k] ??= stroller(k, corners);
+  const unseen = (x: number, z: number) => { spotted.set(x, 1, z).project(camera); return spotted.z > 1 || Math.abs(spotted.x) > 1.1 || Math.abs(spotted.y) > 1.3; };
+  const stroll = (all = false) => {
+    if (!me || !all && clock < strolled + 0.2) return; strolled = clock;
+    const seconds = Date.now() / 1000;
+    for (let k = 0; k < Math.max(strollers, guests.length); k++) {
+      const n = FIRST + k, here = people.people.get(n), pose = guest(k).at(seconds);
+      if (k < strollers) { if (here) { if (pose[3] || here.move) people.move(n, pose); } else if (all || unseen(pose[0], pose[1])) people.add(n, guest(k).look, pose); }
+      else if (here && (all || unseen(here.x, here.z))) people.remove(n);
+    }
+  };
+
   let before = 0, clock = 0;
   const frame = (dt: number) => {
     clock += dt; step(dt); film(dt);
     if (me) people.move(me, [spot.x, spot.z, spot.face, spot.move], true, seat);
-    people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.landed, camera.position);
+    stroll(); people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.landed, camera.position);
     place.tick(clock, dt, camera, canvas.height);
     renderer.info.reset(); place.draw(camera, clock); names();
     if (sound) {
@@ -276,7 +291,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       people.clear(); me = n;
       people.add(n, look_, [spot.x, spot.z, spot.face, 0]);
       for (const [id, , wears, pose] of others) people.add(id, wears, pose);
-      people.notice(n, 7, 6);
+      stroll(true); people.notice(n, 7, 6);
     },
     start(x: number, z: number) {
       arrived();
@@ -286,6 +301,8 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     },
     where: (): Pose => seat ? [...seat.spot, seat.face, 0] : [spot.x, spot.z, spot.face, spot.move],
     joined: (cards: Card[]) => { for (const [n, , wears, pose] of cards) { const known = people.people.has(n); people.add(n, wears, pose); if (!known) people.notice(n, 7, 3); } },
+    /** How many people who are on Riftn, but not in here, stroll about. */
+    visitors(count: number) { const first = !strollers; strollers = count; if (first) stroll(true); },
     dress: (wears: Look) => people.add(me, wears, [0, 0, 0, 0]),
     left: (gone: number[]) => gone.forEach(people.remove),
     near: (steps: Step[]) => { for (const { n, pose, emote } of steps) if (n !== me) { people.move(n, pose); if (emote) react(n, emote); } },
