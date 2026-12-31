@@ -74,6 +74,8 @@ const PICTURES = {
 
 /** The logo on screen now, or null when none is or something covers it. */
 function visibleLogo(): HTMLElement | null {
+  // A first visit blurs everything around the welcome panel, the logo too.
+  if ((document.documentElement.dataset.feedLoading ?? 'off') !== 'off') return null;
   for (const el of document.querySelectorAll<HTMLElement>('[data-riftn-logo]')) {
     const box = el.getBoundingClientRect();
     if (!box.width || box.bottom < 0 || box.top > window.innerHeight) continue;

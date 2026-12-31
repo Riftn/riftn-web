@@ -79,6 +79,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useStreamerProgress } from '@/hooks/use-streamer-progress';
 import { hlsUrlFor } from '@/lib/live-ingest';
 import { clearEncoderLive, encoderWindowOpen, saveEncoderLive } from '@/lib/encoder-live';
+import { openObs } from '@/lib/device-platform';
 import { CaptureCardSetup } from '@/components/app/live/CaptureCardSetup';
 import { PetInvite } from '@/components/app/pet/PetInvite';
 import { SCREEN_CONSTRAINTS, canShareScreen, noSoundMessage, requestDisplayCapture } from '@/lib/livepeer/display-capture';
@@ -1960,7 +1961,10 @@ export function GoLiveModal({ isOpen, onClose, initialSource, initialStream, ini
             <div className="flex flex-wrap gap-2">
               {/* Goals, polls and alerts. A new tab: this window keeps the chat. */}
               <button
-                onClick={() => window.open('/live-studio', '_blank', 'noopener')}
+                onClick={() => {
+                  window.open('/live-studio', '_blank', 'noopener');
+                  openObs();
+                }}
                 className="flex h-14 basis-full items-center justify-center gap-2 rounded-xl border border-white/10 bg-white/5 text-sm font-medium text-white transition-colors hover:bg-white/10 sm:flex-1 sm:basis-0"
               >
                 <StudioIcon className="h-4 w-4" /> {t('liveStudio.title')}

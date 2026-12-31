@@ -93,10 +93,28 @@ it('opens a channel that died in the background again instead of showing an erro
   const { video, container } = start();
   tab(true);
   act(() => { video.dispatchEvent(new Event('error')); });
-  expect(container.textContent).toBe('error');
+  expect(container.textContent).toBe('loading');
   tab(false);
+  act(() => { vi.advanceTimersByTime(600); });
   expect(container.textContent).toBe('loading');
   expect(loads).toBe(2);
+});
+
+it('opens the channel again when its stream ends or freezes while watched', () => {
+  const { video } = start();
+  act(() => { video.dispatchEvent(new Event('ended')); vi.advanceTimersByTime(600); });
+  expect(loads).toBe(2);
+  act(() => { video.dispatchEvent(new Event('playing')); video.dispatchEvent(new Event('waiting')); vi.advanceTimersByTime(16_000); });
+  expect(loads).toBe(3);
+});
+
+it('shows the error screen for a channel that keeps dying', () => {
+  const { video, container } = start();
+  const die = () => act(() => { video.dispatchEvent(new Event('error')); });
+  for (let i = 0; i < 3; i++) { die(); act(() => { vi.advanceTimersByTime(8000); }); }
+  expect(container.textContent).toBe('loading');
+  die();
+  expect(container.textContent).toBe('error');
 });
 
 it('stops for a call and comes back by itself after it', () => {
