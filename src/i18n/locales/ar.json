@@ -6289,6 +6289,8 @@
     "viewOnExplorer": "عرض على {{explorer}}",
     "creator": "المنشئ",
     "visibility": "الرؤية",
+    "postOwnership": "ملكية المنشور",
+    "copiesOf": "{{n}} من {{supply}} نسخة ({{percent}}%)",
     "fractionOwnership": "ملكية الحصص",
     "total": "{{count}} إجمالي",
     "distribution": "التوزيع",

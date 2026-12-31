@@ -328,3 +328,17 @@ export function parseRuleAnswer(raw: string): RuleAnswer | null {
     return null;
   }
 }
+
+const THANKS = new Set((
+  'ok okay okey oke k kk thx ty tnx thank thanks thankss thankyou you u so much very lot a cool nice great perfect good got it noted awesome '
+  + 'tamam teşekkürler teşekkür ederim sağol sağolun eyvallah süper vale gracias muchas genial merci beaucoup super parfait '
+  + 'dank dankjewel bedankt je wel top danke schön gut شكرا شكراً تمام حسنا'
+).split(' '));
+
+/** Only "ok", "thanks" or an emoji: nothing to answer, and nothing to put back on the list. */
+export function isJustThanks(text: string): boolean {
+  const words = text.replace(/@[\w.-]+/g, ' ').toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? [];
+  if (/\?|؟/.test(text)) return false;
+  if (!words.length) return /\p{Extended_Pictographic}/u.test(text);
+  return words.length <= 5 && words.every((word) => THANKS.has(word));
+}

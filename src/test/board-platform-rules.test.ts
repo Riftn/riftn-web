@@ -3,6 +3,7 @@ import {
   CHECKED_PLATFORM_RULES,
   guessLanguage,
   inventedClaim,
+  isJustThanks,
   isQuickReply,
   isRuleQuestion,
   parseRuleAnswer,
@@ -164,5 +165,15 @@ describe('a yes from the team needs a line from the team', () => {
     expect(repeatsItself(again, [first])).toBe(true);
     expect(repeatsItself(other, [first])).toBe(false);
     expect(repeatsItself('Glad it helps.', ['Glad it helps.'])).toBe(false);
+  });
+});
+
+describe('a thank you', () => {
+  it('needs no answer', () => {
+    for (const text of ['@assistant ok', '@assistant thankss', '@assistant 👍', 'Teşekkürler @assistant', '@assistant thank you so much']) expect(isJustThanks(text)).toBe(true);
+  });
+
+  it('is not a question, a report or a bare tag', () => {
+    for (const text of ['@assistant', '@assistant ok?', '@assistant yes', '@assistant ok but it still logs me out', '@assistant not good']) expect(isJustThanks(text)).toBe(false);
   });
 });

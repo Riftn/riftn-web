@@ -6265,6 +6265,8 @@
     "viewOnExplorer": "{{explorer}}'da görüntüle",
     "creator": "İçerik üretici",
     "visibility": "Görünürlük",
+    "postOwnership": "Gönderi sahipliği",
+    "copiesOf": "{{supply}} kopyadan {{n}} (%{{percent}})",
     "fractionOwnership": "Kesir sahipliği",
     "total": "toplam {{count}}",
     "distribution": "Dağılım",

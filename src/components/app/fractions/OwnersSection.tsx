@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils';
 const SHOWN = 5;
 
 function Row({ row, supply, past, color }: { row: OwnerRow; supply: number; past?: boolean; color?: string }) {
+  const { t } = useTranslation();
   const found = usePersonLookup(row.address, row);
   const src = buildAvatarUrl(row.address, row.avatar ?? found?.avatarImageUrl ?? null, deviceWidth(32));
   return (
@@ -35,7 +36,7 @@ function Row({ row, supply, past, color }: { row: OwnerRow; supply: number; past
             : <span className="h-8 w-8 shrink-0 rounded-lg bg-white/10" />}
           <span className="min-w-0">
             <span className="block truncate font-medium text-white"><PersonName address={row.address} person={row} /></span>
-            {color && !past ? <span className="block text-xs tabular-nums text-white/60">{row.balance}/{supply} ({row.percent}%)</span> : null}
+            {color && !past ? <span className="block text-xs tabular-nums text-white/60">{t('postInfo.copiesOf', { n: formatCount(row.balance), supply: formatCount(supply), percent: row.percent, defaultValue: '{{n}} of {{supply}} copies ({{percent}}%)' })}</span> : null}
           </span>
         </span>
         {!past && !color && supply > 1 ? (
@@ -116,7 +117,7 @@ export function OwnersSection({ tokenId, readOwner, readKey, page, className }: 
     return (
       <PageSection className={className}>
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-sm font-medium text-white/60">{title}</h2>
+          <h2 className="text-sm font-medium text-white/60">{t('postInfo.postOwnership', 'Post ownership')}</h2>
           <button
             type="button"
             onClick={() => setHistoryOpen(true)}
