@@ -8,6 +8,7 @@ const mock = vi.hoisted(() => ({
   notifications: vi.fn(),
   trades: [] as { token_id: number; chain_id: number }[],
   balance: vi.fn(),
+  binder: vi.fn(),
 }));
 
 vi.mock('@tanstack/react-query', () => ({ useQuery: (options: unknown) => options }));
@@ -18,6 +19,7 @@ vi.mock('@/lib/api/dehub/feed', () => ({
   searchNFTs: async () => ({ data: [] }),
 }));
 vi.mock('@/lib/api/dehub/notifications', () => ({ getNotifications: mock.notifications }));
+vi.mock('@/lib/cards/card-data', () => ({ fetchCardBinder: mock.binder }));
 vi.mock('@/lib/market/collected', () => ({ fetchCollected: mock.collected }));
 vi.mock('@/lib/api/dehub/collect', () => ({ fetchEditions: mock.editions, fetchDeletedPosts: async () => null }));
 vi.mock('@/lib/api/token-holders', () => ({
@@ -53,6 +55,7 @@ beforeEach(() => {
   mock.collected.mockReset();
   mock.editions.mockReset();
   mock.trades = [];
+  mock.binder.mockReset().mockRejectedValue(new Error('offline'));
   mock.balance.mockReset().mockResolvedValue(0);
   mock.notifications.mockReset().mockResolvedValue({ items: [] });
 });
@@ -73,6 +76,17 @@ describe('fraction portfolio', () => {
     expect(mock.collected).toHaveBeenCalledTimes(2);
     expect(mock.collected).toHaveBeenLastCalledWith(VIEWER, 8453, 'next');
     expect(mock.balance).toHaveBeenCalledTimes(2);
+  });
+
+  it('names a held post from your cards in one read, without asking for the post itself', async () => {
+    const asked = vi.fn(async () => ({ status: 200 }));
+    vi.stubGlobal('fetch', asked);
+    mock.collected.mockResolvedValue({ items: [asset], more: {} });
+    mock.editions.mockResolvedValue({ items: { 42: edition } });
+    mock.balance.mockResolvedValue(1000);
+    mock.binder.mockResolvedValue({ cards: [{ tokenId: '42', chainId: 8453, title: 'World Cup', postType: 'video' }] });
+    expect(await query(VIEWER, true, true).queryFn()).toMatchObject([{ tokenId: '42', title: 'World Cup', postType: 'video' }]);
+    expect(asked).not.toHaveBeenCalled();
   });
 
   it('excludes unrelated collections, NFTs and unverified editions', async () => {

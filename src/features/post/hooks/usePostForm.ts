@@ -2452,6 +2452,7 @@ export function usePostForm(
         throw new Error('Invalid response from backend - missing token ID');
       }
       onPosted?.(String(mintResponse.createdTokenId));
+      void queryClient?.invalidateQueries({ queryKey: ['community-feed'] });
       // Hold the bounty from the in-app balance. The server reads the reward
       // and the number of people from the post, and switches the bounty off
       // on the post if it can't be paid, so a failure here keeps the post.

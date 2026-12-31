@@ -55,7 +55,7 @@ export default function LiveCaptionsPay({ streamId, price, onClose, onPaid }: {
           <DrawerTitle className="text-white">{t('liveCaptions.title', { minutes: price.minutes })}</DrawerTitle>
         </DrawerHeader>
         <div className="space-y-3">
-          <TokenPayRows balance={tokenPay.balance} note={tokenPay.short ? t('appTokens.errorInsufficient') : t('liveCaptions.note')} />
+          <TokenPayRows label={t('buyCoins.youPay')} cost={tokenPay.short ? price.tokens : undefined} balance={tokenPay.balance} note={tokenPay.short ? t('appTokens.errorInsufficient') : t('liveCaptions.note')} />
           <Button className="w-full" loading={pay.isPending} disabled={pay.isPending} onClick={() => (tokenPay.short ? buyTokens() : pay.mutate())}>
             {tokenPay.short ? t('badgeShowcase.buyTokens') : t('agents.fee.payTokens', { amount: price.tokens.toLocaleString() })}
           </Button>

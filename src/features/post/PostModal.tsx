@@ -327,7 +327,8 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
   // Set initial category when modal opens
   useEffect(() => {
     if (isOpen && initialCategory) {
-      actions.setSelectedCategory.initialize(initialCategory);
+      // Topics left from an unfinished post must not cost the community its post.
+      actions.setSelectedCategory(chosen => [initialCategory, ...chosen.split('|||').filter(name => name && name !== initialCategory)].slice(0, 5).join('|||'));
     }
   }, [isOpen, initialCategory]);
 

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { communityPostTarget, validCommunityPostId, resolveCommunityPosts, uniqueCommunityPosts } from '../lib/community-posts-core';
+import { communityPostTarget, validCommunityPostId, resolveCommunityPosts, uniqueCommunityPosts, newestFirst } from '../lib/community-posts-core';
 
 describe('existing community posts', () => {
   it('accepts original and off-chain Riftn links, including top-level production URLs', () => {
@@ -36,5 +36,9 @@ describe('existing community posts', () => {
     });
     expect(peak).toBeLessThanOrEqual(4);
     expect(posts.map(post=>post.id)).toEqual(ids);
+  });
+  it('puts the newest post on top, whether it was added or tagged', () => {
+    const posts=[{id:'added',at:'2026-10-30T10:00:00Z'},{id:'new',at:'2026-12-31T10:00:00Z'},{id:'old',at:'2026-10-01T10:00:00Z'},{id:'undated',at:undefined}];
+    expect(newestFirst(posts,post=>post.at).map(post=>post.id)).toEqual(['new','added','old','undated']);
   });
 });

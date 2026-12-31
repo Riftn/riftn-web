@@ -18,6 +18,7 @@ import { ownershipKind } from '@/lib/ownership-kind';
 import { DEHUB_CONTRACTS, getFractionBalance, getFractionBalances } from '@/lib/api/token-holders';
 import { fractionImageFor } from '@/lib/fraction-thumb';
 import { getAuthToken, DEHUB_API_REQUEST_BASE } from '@/lib/api/dehub/core';
+import { fetchCardBinder, type TradingCardData } from '@/lib/cards/card-data';
 import { useAuth } from '@/contexts/AuthContext';
 
 export interface PortfolioPosition {
@@ -115,13 +116,26 @@ async function resolveBalances(
     throw new Error('Fraction balances could not be read');
   }
 
-  await markDeletedPosts(positions);
+  await markDeletedPosts(positions, address);
   return positions.sort((a, b) => b.balance - a.balance);
 }
 
 // Keep balances intact even when the underlying post is gone. The same answer
 // fills in the post type where trades and gifts do not carry one.
-async function markDeletedPosts(positions: PortfolioPosition[]): Promise<void> {
+async function markDeletedPosts(all: PortfolioPosition[], address: string): Promise<void> {
+  // One read names and pictures every post you hold that still exists. Asking
+  // for each post apart ran into the request limit with a big collection, and
+  // the tiles stayed bare.
+  const binder = await fetchCardBinder(address).catch(() => null);
+  const cards = new Map<string, TradingCardData>((binder?.cards ?? []).map((c) => [positionKey(c.tokenId, c.chainId), c] as const));
+  const positions = all.filter((position) => {
+    const card = cards.get(positionKey(position.tokenId, position.chainId));
+    if (!card || position.postDeleted) return true;
+    position.title = position.title || card.title;
+    position.imageUrl = position.imageUrl || fractionImageFor(card as never, 400) || null;
+    position.postType = position.postType || card.postType;
+    return false;
+  });
   const STEP = 8;
   for (let i = 0; i < positions.length; i += STEP) {
     await Promise.all(positions.slice(i, i + STEP).map(async (position) => {
