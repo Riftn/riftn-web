@@ -115,12 +115,12 @@ export function evening(snowy: (x: number, z: number) => number) {
   /** Recordings of the street performers, fetched the first time somebody is near enough to hear them. */
   const acts = new Map<string, Promise<AudioBuffer | null>>();
   const act = (name: string, x: number, y: number, z: number, into: number) => {
-    if (!live() || !ear || Math.hypot(x - ear.eye.x, z - ear.eye.z) > 24) return;
+    if (!live() || !ear || Math.hypot(x - ear.eye.x, z - ear.eye.z) > 18) return;
     const asked = air.currentTime; let file = acts.get(name);
     if (!file) acts.set(name, file = fetch(`/square/acts/${name}.mp3`, { signal: stop.signal }).then(reply => reply.ok ? reply.arrayBuffer() : Promise.reject(reply.status)).then(data => air.decodeAudioData(data)).catch(() => null));
     void file.then(buffer => {
       const late = into + air.currentTime - asked; if (!buffer || late > buffer.duration - 0.2 || !live()) return;
-      const node = air.createBufferSource(), from = air.createPanner(), echo = gain(0.16); node.buffer = buffer; from.panningModel = finger ? 'equalpower' : 'HRTF'; from.refDistance = 4; from.rolloffFactor = 1.5; from.positionX.value = x; from.positionY.value = y; from.positionZ.value = z;
+      const node = air.createBufferSource(), from = air.createPanner(), echo = gain(0.16); node.buffer = buffer; from.panningModel = finger ? 'equalpower' : 'HRTF'; from.refDistance = 2.5; from.rolloffFactor = 1.8; from.positionX.value = x; from.positionY.value = y; from.positionZ.value = z;
       node.connect(from).connect(all); node.connect(echo).connect(room); node.start(air.currentTime + Math.max(0, -late), Math.max(0, late)); node.onended = () => { from.disconnect(); echo.disconnect(); };
     });
   };

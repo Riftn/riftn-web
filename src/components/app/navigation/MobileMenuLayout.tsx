@@ -1,5 +1,5 @@
 import { tapVibrate } from '@/lib/tap-vibration';
-import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useContext, lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
@@ -22,7 +22,7 @@ import type { MenuLayout } from '@/lib/menu-layout';
 import type { NavItem } from '@/types/app.types';
 import { MobileMenuGrid, menuIconKey, useMenuReset } from './MobileMenuGrid';
 import { isLineMenu } from './nav-icon-keys';
-import { defaultMenuGroupOf, MENU_GROUPS, type MenuGroup } from './menu-groups';
+import { MENU_GROUPS, MenuHomeContext, type MenuGroup } from './menu-groups';
 
 const FanBadgeEntry = lazy(() => import('@/components/app/fan-badge/FanBadgeEntry').then((m) => ({ default: m.FanBadgeEntry })));
 
@@ -205,6 +205,7 @@ function MenuEditActions({ groups }: { groups: MenuGroup[] }) {
   const { t } = useTranslation();
   const prefs = useUserPreferences();
   const { customised, reset } = useMenuReset();
+  const menuHomeOf = useContext(MenuHomeContext);
   const [open, setOpen] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const source = groups.find((group) => group.items.some((item) => navItemId(item) === selectedId));
@@ -213,7 +214,7 @@ function MenuEditActions({ groups }: { groups: MenuGroup[] }) {
 
   const move = (target: Exclude<MenuGroup['id'], 'favorites'>) => {
     if (!selected || !selectedId) return;
-    const moves = moveMenuTile(selectedId, target, defaultMenuGroupOf(selected) ?? 'riftn');
+    const moves = moveMenuTile(selectedId, target, menuHomeOf(selected) ?? 'riftn');
     if (moves) prefs?.setPref(MENU_GROUP_MOVES_PREF_KEY, moves);
     setOpen(false);
     setSelectedId(null);
@@ -380,6 +381,7 @@ function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }:
   const stripRef = useRef<HTMLDivElement>(null);
   const touch = useRef<{ x: number; y: number; t: number; lastX: number; axis: 'x' | 'y' | null; width: number } | null>(null);
   const last = groups.length - 1;
+  const menuHomeOf = useContext(MenuHomeContext);
   const prefs = useUserPreferences();
 
   const place = (pos: number, animate: boolean) => {
@@ -436,7 +438,7 @@ function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }:
       // and is picked up there before the screen paints again.
       flushSync(() => {
         if (item) {
-          const moves = moveMenuTile(carry.id, target.id as Exclude<MenuGroup['id'], 'favorites'>, defaultMenuGroupOf(item) ?? 'riftn');
+          const moves = moveMenuTile(carry.id, target.id as Exclude<MenuGroup['id'], 'favorites'>, menuHomeOf(item) ?? 'riftn');
           if (moves) prefs?.setPref(MENU_GROUP_MOVES_PREF_KEY, moves);
         }
         go(to);
@@ -481,7 +483,7 @@ function TabsPager({ groups, activeTab, onTabChange, reduceMotion, renderPage }:
       if (sliding.current) window.clearTimeout(sliding.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prefs, reduceMotion]);
+  }, [prefs, reduceMotion, menuHomeOf]);
 
   const onTouchStart = (e: React.TouchEvent) => {
     const t = e.touches[0];

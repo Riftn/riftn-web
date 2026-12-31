@@ -11,6 +11,7 @@ import { wait } from './beat';
 import { looks, pace, type Way } from './pace';
 import { climbing, ROUND as CLIMB } from './climb';
 import { fading } from './fading';
+import { fitting, FOLK, folk, spoken, WORDS } from './folk';
 import { cadence, gait, GRACE, HOLD, landing, matched, snowy, stamina } from './gait';
 import { left, lines, near as dressed, scene, sign, since, turning, until } from './newyear';
 import { overheads } from './tags';
@@ -395,5 +396,37 @@ describe('the street performers', () => {
       const hips = point(0, [0, 0.98, 0]), low = Math.min(point(16, [0.16, 0, 0.14]).y, point(27, [-0.16, 0, 0.14]).y);
       expect(Math.hypot(hips.x, hips.z)).toBeLessThan(0.3); expect(low).toBeGreaterThan(-0.02); expect(low).toBeLessThan(0.12);
     }
+  });
+});
+
+describe('the regulars', () => {
+  type Told = { n: number; line: string; away: number };
+  const walk = (you: (t: number) => { x: number; z: number; still: boolean } | null, long: number) => {
+    let seed = 7; const dice = () => (seed = seed * 16807 % 2147483647) / 2147483647, people = new Map<number, unknown>(), at = new Map<number, [number, number]>(), told: Told[] = [], where: [number, number][] = []; let t = 0, fastest = 0;
+    const crowd = { people, add: (n: number) => people.set(n, 1), emote: () => {}, talk: () => {}, move: (n: number, [x, z]: number[]) => { const was = at.get(n); if (was) fastest = Math.max(fastest, Math.hypot(x - was[0], z - was[1]) * 30); at.set(n, [x, z]); where.push([x, z]); } };
+    const all = folk(crowd as never, corners, true, dice), noon = new Date(2026, 11, 31, 12).getTime();
+    for (; t < long; t += 1 / 30) all.step(1 / 30, noon, you(t), (line, x, _y, z) => { const me = you(t)!; told.push({ n: 'rdca'.indexOf(line[0]), line, away: Math.hypot(me.x - x, me.z - z) }); });
+    return { told, where, fastest };
+  };
+  it('come up to you one at a time, wish you a happy new year first, and leave you be in between', () => {
+    const { told, fastest } = walk(() => ({ x: 3, z: 6, still: true }), 240);
+    expect(told.length).toBeGreaterThan(4); expect(told.length).toBeLessThan(16); expect(new Set(told.map(({ n }) => n)).size).toBeGreaterThan(2);
+    for (const { away } of told) { expect(away).toBeGreaterThan(1.2); expect(away).toBeLessThan(2.2); }
+    for (const who of new Set(told.map(({ n }) => n))) expect(told.find(({ n }) => n === who)!.line.slice(1)).toBe('1');
+    expect(fastest).toBeLessThan(2.4);
+  });
+  it('keep off the stages and stay on the square, also with nobody there', () => {
+    const { told, where } = walk(() => null, 300); expect(told).toEqual([]);
+    for (const [x, z] of where) {
+      for (const { x: ax, z: az, room } of [STAND, ...Object.values(ACTS)]) expect(Math.hypot(x - ax, z - az)).toBeGreaterThan(room - 0.01);
+      expect(Math.hypot(x / ground.rx, (z - ground.z) / ground.rz)).toBeLessThan(1);
+    }
+    // They get about.
+    expect(new Set(where.map(([x, z]) => `${Math.round(x / 4)},${Math.round(z / 4)}`)).size).toBeGreaterThan(12);
+  });
+  it('only say what is true that day', () => {
+    const day = (month: number, date: number) => fitting(Object.keys(WORDS), new Date(2027, month, date, 12).getTime(), true);
+    expect(day(11, 31)).toContain('r1'); expect(day(11, 31)).toContain('c4'); expect(day(0, 1)).toContain('r1'); expect(day(0, 1)).not.toContain('c4'); expect(day(5, 5)).not.toContain('r1'); expect(day(5, 5)).toContain('r5');
+    expect(fitting(['r2', 'r5'], new Date(2027, 5, 5).getTime(), false)).toEqual(['r5']); expect(Object.keys(WORDS).every(line => spoken(line) < 9)).toBe(true); expect(FOLK).toBeGreaterThan(71003);
   });
 });

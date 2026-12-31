@@ -7,7 +7,7 @@ import { canManageAgents } from '@/lib/agent-access';
 import { useMenuFavorites } from '@/lib/menu-favorites';
 import { useMenuGroupMoves } from '@/lib/menu-group-moves';
 import { applyMenuGroupOrder, useMenuGroupOrder } from '@/lib/menu-group-order';
-import { favoritesGroup, groupMenuItems } from './menu-groups';
+import { DESKTOP_MENU_GROUPS, desktopMenuGroupOf, favoritesGroup, groupMenuItems, MenuHomeContext } from './menu-groups';
 import { navItemId } from './nav-item-id';
 import { isLineMenu } from './nav-icon-keys';
 import { filterNavItems } from './nav-search';
@@ -42,7 +42,7 @@ export default function ColourfulRail({ walletAddress, currentPath, notification
   const groups = useMemo(() => {
     // Minimal's side menu always had Home in it; the phone menu has it in the bottom bar.
     const home = isLineMenu(themeChoice) ? items.find((item) => item.path === '/app') : undefined;
-    const grouped = applyMenuGroupOrder(groupMenuItems(items, moves), order)
+    const grouped = applyMenuGroupOrder(groupMenuItems(items, moves, DESKTOP_MENU_GROUPS), order)
       .map((g) => (home && g.id === 'main' ? { ...g, items: [home, ...g.items] } : g));
     return isKidsMode || grouped.length === 0 ? grouped : [favoritesGroup(items, favorites), ...grouped];
   }, [items, moves, order, favorites, isKidsMode, themeChoice]);
@@ -59,6 +59,7 @@ export default function ColourfulRail({ walletAddress, currentPath, notification
   const active = groups[tab];
 
   return (
+    <MenuHomeContext.Provider value={desktopMenuGroupOf}>
     <div data-cf-rail className="relative flex flex-col gap-2.5 pb-3">
       <MenuTabs groups={groups} activeTab={tab} onTabChange={setTab} className="flex-none" />
       {active && (
@@ -79,5 +80,6 @@ export default function ColourfulRail({ walletAddress, currentPath, notification
         onNavigate={() => {}}
       />
     </div>
+    </MenuHomeContext.Provider>
   );
 }

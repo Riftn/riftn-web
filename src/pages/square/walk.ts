@@ -3,13 +3,14 @@ import { acts, crowd, hangCrowd, loadCrowd } from './crowd';
 import { director, IDLE } from './director';
 import { breath, taken } from './files';
 import { RUN, snowy, stamina, WALK } from './gait';
+import { folk } from './folk';
 import { ACTS, ground, heading, nearest, out, settle, STAND, type Seat } from './ground';
 import { arrived, clock as hour, since, TOAST, turning as midnight } from './newyear';
 import { looks, pace } from './pace';
 import { winter } from './season';
-import { FIRST as VISITORS, stroller } from './visitors';
+import { FIRST, stroller } from './visitors';
 import { evening } from './sound';
-import { FIRST, troupe } from './troupe';
+import { FIRST as CAST, troupe } from './troupe';
 import { hangWorld, loadWorld, world, type Quality } from './world';
 import { PAD_LOOK, type PadLook } from '@/lib/pad-look';
 import type { Card, Corner, Hall, Look, Pose, Step } from './wire';
@@ -74,7 +75,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const hung = await hangWorld(renderer, stuff, strong ? 8 : 4, one), dressed = await hangCrowd(renderer, crowdData, one);
   const place = await world(scene, renderer, corners, quality, words, hung); await taken(renderer);
   const people = await crowd(scene, dressed, place.light, { seats: place.seats, voice: place.said, ...fine ? { reach: [8, 20, 44], shadows: 30 } : weak ? { reach: [3.5, 9, 22], shadows: 11 } : { reach: [5, 13, 30], shadows: 16 } });
-  const acting = troupe(scene, people, place.light, place.high, place.twice, fine);
+  const acting = troupe(scene, people, place.light, place.high, place.twice, fine), regulars = folk(people, corners, winter);
   let me = 0, stage = -1, close = -1, dead = false, paused = false;
   const spot = { x: 0, z: 9, face: Math.PI, move: 0 }, look = { yaw: 0, pitch: 0.12 }, eye = new T.Vector3(), aim = new T.Vector3(), wish = new T.Vector2(), keys = new Set<string>();
   const stop = new AbortController(), on = { signal: stop.signal };
@@ -225,8 +226,8 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     for (const [n, { x: x_, z: z_, asideX, asideZ, hidden, now, part }] of people.people) {
       const x = x_ + asideX, z = z_ + asideZ;
       const away = Math.hypot(x - camera.position.x, z - camera.position.z);
-      if (hidden || away > 16 || away < 1.6 || n === me || n >= VISITORS && n < FIRST) continue;
-      const line = n >= FIRST ? acting.says(n) : undefined; if (line === '' || !line && !report.named(n)) continue;
+      if (hidden || away > 16 || away < 1.6 || n === me || n >= FIRST && n < CAST) continue;
+      const line = regulars.is(n) ? regulars.says(n) : n >= CAST ? acting.says(n) : undefined; if (line === '' || !line && !report.named(n)) continue;
       head.set(x, part ? 2.2 + part.high : now === 'sit' || now === 'lean' ? 1.78 : 2.16, z).project(camera);
       if (head.z < 1 && Math.abs(head.x) < 1 && Math.abs(head.y) < 1) tags.push({ n, x: (head.x + 1) / 2 * across, y: (1 - head.y) / 2 * down, size: T.MathUtils.clamp(8 / away, 0.62, 1), line, away });
     }
@@ -244,6 +245,8 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     if (someone && !someone.hidden && Math.hypot(someone.x - camera.position.x, someone.z - camera.position.z) < 45) place.burst(someone.x, someone.z, emote);
   };
 
+  /** The performer whose hat you could reach from here. */
+  const beside = () => { let best = '', close = 2.6; for (const [act, { x, z, room }] of Object.entries(ACTS)) { const away = Math.hypot(spot.x - x, spot.z - z) - room; if (away < close) { best = act; close = away; } } return best; };
   // Visitors come and go behind your back, and the rest of the time they are where the clock says.
   const guests: ReturnType<typeof stroller>[] = [], spotted = new T.Vector3(); let strollers = 0, strolled = -1;
   const guest = (k: number) => guests[k] ??= stroller(k, corners);
@@ -252,19 +255,17 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     if (!me || !all && clock < strolled + 0.2) return; strolled = clock;
     const seconds = Date.now() / 1000;
     for (let k = 0; k < Math.max(strollers, guests.length); k++) {
-      const n = VISITORS + k, here = people.people.get(n), pose = guest(k).at(seconds);
+      const n = FIRST + k, here = people.people.get(n), pose = guest(k).at(seconds);
       if (k < strollers) { if (here) { if (pose[3] || here.move) people.move(n, pose); } else if (all || unseen(pose[0], pose[1])) people.add(n, guest(k).look, pose); }
       else if (here && (all || unseen(here.x, here.z))) people.remove(n);
     }
   };
 
-  /** The performer whose hat you could reach from here. */
-  const beside = () => { let best = '', close = 2.6; for (const [act, { x, z, room }] of Object.entries(ACTS)) { const away = Math.hypot(spot.x - x, spot.z - z) - room; if (away < close) { best = act; close = away; } } return best; };
   let before = 0, clock = 0;
   const frame = (dt: number) => {
     clock += dt; step(dt); film(dt);
     if (me) people.move(me, [spot.x, spot.z, spot.face, spot.move], true, seat);
-    acting.step(hour(), sound?.act); stroll(); people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.landed, camera.position);
+    stroll(); acting.step(hour(), sound?.act); regulars.step(dt, hour(), me && stage < 0 && glide === 0 ? { x: spot.x, z: spot.z, still: !spot.move } : null, sound?.act); people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.landed, camera.position);
     place.tick(clock, dt, camera, canvas.height);
     renderer.info.reset(); place.draw(camera, clock); names();
     if (sound) {

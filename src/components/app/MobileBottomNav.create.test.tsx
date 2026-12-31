@@ -4,6 +4,7 @@ import { MemoryRouter, useLocation } from 'react-router-dom';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import FeaturesPage from '@/pages/app/FeaturesPage';
 import { DEFAULT_BAR_IDS, MobileBottomNav } from './MobileBottomNav';
+import { setPostingCommunity } from '@/lib/posting-community';
 import { warmPostComposer } from '@/lib/preload-post-composer';
 const prefs = vi.hoisted(() => ({ theme: 'system', shortsEnabled: true, guest: false, order: [] as string[] }));
 vi.mock('@/contexts/ThemeContext', async importOriginal => ({
@@ -16,7 +17,7 @@ vi.mock('@/contexts/StageContext', () => ({ useStage: () => ({}) }));
 vi.mock('./spaces/StageNavChip', () => ({ StageNavChip: () => null }));
 vi.mock('./AuthPrompt', () => ({ AuthPrompt: () => null }));
 vi.mock('@/lib/preload-post-composer', () => ({ warmPostComposer: vi.fn() }));
-vi.mock('@/features/post/PostModal', () => ({ PostModal: () => <div role="dialog">Post</div> }));
+vi.mock('@/features/post/PostModal', () => ({ PostModal: ({ initialCategory }: { initialCategory?: string }) => <div role="dialog">Post {initialCategory}</div> }));
 vi.mock('@/hooks/use-nav-order', () => ({ useNavOrderEditor: () => ({ order: [] }) }));
 vi.mock('@/hooks/use-drag-reorder', () => ({ useDragReorder: () => ({ order: prefs.order, itemProps: () => ({ style: {} }) }) }));
 vi.mock('@/lib/dm-unread-store', () => ({ useDmUnreadCount: () => 0 }));
@@ -54,6 +55,17 @@ it('opens the post composer on Home', async () => {
   render(<MemoryRouter initialEntries={['/app']}><MobileBottomNav /></MemoryRouter>);
   fireEvent.click(screen.getByRole('button', { name: 'Create post' }));
   expect(await screen.findByRole('dialog')).toHaveTextContent('Post');
+});
+
+it('posts into the community whose page is open', async () => {
+  const leave = setPostingCommunity('deso');
+  try {
+    render(<MemoryRouter initialEntries={['/app/communities/deso']}><MobileBottomNav /></MemoryRouter>);
+    fireEvent.click(screen.getByRole('button', { name: 'Create post' }));
+    expect(await screen.findByRole('dialog')).toHaveTextContent('Post deso');
+  } finally {
+    leave();
+  }
 });
 
 vi.mock('@/components/SEOHead', () => ({ SEOHead: () => null }));

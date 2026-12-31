@@ -29,8 +29,8 @@ import { SidebarNavItem, NAV_LABEL_KEYS } from './SidebarNavItem';
 import { filterNavItems, exploreSearchHref } from './nav-search';
 import { navItemId } from './nav-item-id';
 import { isLineMenu } from './nav-icon-keys';
-import { defaultMenuGroupOf, MENU_GROUPS, MENU_OFF_BY_DEFAULT } from './menu-groups';
-import { draggedSection, railSectionOf, sortBySection, withTop, type RailSection } from './rail-groups';
+import { DESKTOP_MENU_GROUPS, desktopMenuGroupOf, MENU_OFF_BY_DEFAULT } from './menu-groups';
+import { draggedSection, railSectionOf, sortBySection, settleArcade, withTop, type RailSection } from './rail-groups';
 import { RailDivider, RailGroupHeader } from './RailGroupHeader';
 import { MENU_GROUP_MOVES_PREF_KEY, moveMenuTile, useMenuGroupMoves, writeMenuGroupMoves, type MenuGroupMoveTarget } from '@/lib/menu-group-moves';
 import { applyMenuGroupOrder, useMenuGroupOrder } from '@/lib/menu-group-order';
@@ -354,9 +354,21 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   // The person's own order, dragged into place (hooks/use-drag-reorder).
   const { order: savedRailOrder, customised: railCustomised, save: saveRailOrder, reset: resetRailOrder } =
     useNavOrderEditor('rail', defaultRailIds);
+  const groupMoves = useMenuGroupMoves();
+  const [savedTop, saveTop] = useSavedIds('railTop');
+  const railItemById = useMemo(() => new Map(railItems.map((item) => [navItemId(item), item])), [railItems]);
+  const sectionOfId = useCallback((id: string): RailSection => {
+    const item = railItemById.get(id);
+    return item ? railSectionOf(item, id, groupMoves, savedTop) : 'riftn';
+  }, [railItemById, groupMoves, savedTop]);
   const orderedRailItems = useMemo(
-    () => applyNavOrder(railItems, savedRailOrder, navItemId),
-    [railItems, savedRailOrder],
+    () => settleArcade(
+      applyNavOrder(railItems, savedRailOrder, navItemId),
+      (item) => item.label === 'Arcade',
+      (item) => item.label === 'Communities',
+      (item) => sectionOfId(navItemId(item)),
+    ),
+    [railItems, savedRailOrder, sectionOfId],
   );
 
   // `isKidsMode` is in the deps because `filterNavItems` reads the lock
@@ -419,16 +431,9 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   // names. Folding is for the open rail only; the icon rail has no names to
   // unfold by, and search and Edit menu always show every row.
   const prefs = useUserPreferences();
-  const groupMoves = useMenuGroupMoves();
   const groupOrder = useMenuGroupOrder();
-  const [savedTop, saveTop] = useSavedIds('railTop');
   const [foldedGroups, saveFolded] = useSavedIds('railFolded');
-  const railSections = useMemo(() => applyMenuGroupOrder(MENU_GROUPS, groupOrder), [groupOrder]);
-  const railItemById = useMemo(() => new Map(railItems.map((item) => [navItemId(item), item])), [railItems]);
-  const sectionOfId = useCallback((id: string): RailSection => {
-    const item = railItemById.get(id);
-    return item ? railSectionOf(item, id, groupMoves, savedTop) : 'riftn';
-  }, [railItemById, groupMoves, savedTop]);
+  const railSections = useMemo(() => applyMenuGroupOrder(DESKTOP_MENU_GROUPS, groupOrder), [groupOrder]);
   const railGrouped = !isCollapsed && !railSearching;
   const isFolded = useCallback(
     (section: RailSection) => railGrouped && !railEditing && foldedGroups.includes(section),
@@ -450,7 +455,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     if (target === sectionOfId(id)) return;
     saveTop(withTop(savedTop, item, id, target === 'top'));
     if (target === 'top') return;
-    const moves = moveMenuTile(id, target, defaultMenuGroupOf(item) as MenuGroupMoveTarget | null);
+    const moves = moveMenuTile(id, target, desktopMenuGroupOf(item) as MenuGroupMoveTarget | null);
     if (moves) prefs?.setPref(MENU_GROUP_MOVES_PREF_KEY, moves);
   }, [saveRailOrder, railItemById, homeRailId, railIds, sectionOfId, saveTop, savedTop, prefs]);
   const { order: liveRailOrder, draggingId: draggingRailId, animateNextChange: animateRail, itemProps: railDragProps } = useDragReorder({
@@ -616,7 +621,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   const renderRailRow = (item: NavItem, inMore = false) => {
     if (item.label === 'Assistant') {
       return (
-        <div key={item.label} {...rowProps(item, inMore)} data-rail-group={defaultMenuGroupOf(item) ?? undefined} className={rowClass(item)}>
+        <div key={item.label} {...rowProps(item, inMore)} data-rail-group={desktopMenuGroupOf(item) ?? undefined} className={rowClass(item)}>
         <NavLink
           draggable={false}
           ref={isAIActive ? setActiveItemEl : undefined}
@@ -659,7 +664,7 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
     const isStagesItem = item.action === 'open-stages';
 
     return (
-      <div key={item.label} {...rowProps(item, inMore)} data-rail-group={defaultMenuGroupOf(item) ?? undefined} className={rowClass(item)}>
+      <div key={item.label} {...rowProps(item, inMore)} data-rail-group={desktopMenuGroupOf(item) ?? undefined} className={rowClass(item)}>
       <SidebarNavItem
         item={item}
         isActive={isActive}

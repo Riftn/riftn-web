@@ -20,6 +20,7 @@ import { UNSAFE_NavigationContext, useInRouterContext } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { QueryClientContext } from '@tanstack/react-query';
 import { preloadGoLive } from '@/lib/go-live-preload';
+import { postingCommunity } from '@/lib/posting-community';
 import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
 import { isUploadPath } from '@/features/post/page/types';
 import { openStageModal } from '@/contexts/StageContext';
@@ -103,7 +104,7 @@ function useCreateMenu(onPost?: () => void) {
       const here = isUploadPath(window.location.pathname);
       const to = `/app/upload?type=${kind === 'moment' ? 'story' : kind}`;
       if (here) nav.navigator.replace(to, window.history.state?.usr);
-      else nav.navigator.push(to, { from: window.location.pathname + window.location.search });
+      else nav.navigator.push(to, { from: window.location.pathname + window.location.search, community: postingCommunity() });
       return;
     }
     if (kind === 'nft') {
