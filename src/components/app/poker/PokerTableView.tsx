@@ -3,7 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import Close from '@/components/ui/cut-icons/close';
+import Mute from '@/components/ui/cut-icons/mute';
 import Share from '@/components/ui/cut-icons/share';
+import Volume from '@/components/ui/cut-icons/volume';
 import { AppState } from '@/components/app/AppState';
 import { ArcadeHead } from '@/components/app/arcade/ArcadeHead';
 import { EndBoard } from '@/components/app/arcade/EndBoard';
@@ -23,7 +25,8 @@ import { PokerChat, PokerStickers } from './PokerChat';
 import { PokerFelt, seatName } from './PokerFelt';
 import { PokerClosedHere, RoomRow, useRooms } from './PokerLobby';
 import { usePokerTable, useRunOut, useSecondsTo } from './use-poker-table';
-import { blindsText, gameName } from './words';
+import { useTurnSound } from './turn-sound';
+import { blindsText, chips, gameName } from './words';
 
 const TABLE_URL = 'https://riftn.com/arcade/poker';
 
@@ -78,6 +81,7 @@ function Table({ table, wallet, busy, run, rooms, password, setPassword, checkin
   const { t } = useTranslation();
   const status = useStatus(table, offset);
   const { hand } = table;
+  const sound = useTurnSound(hand?.options ? `${hand.number}-${hand.street}-${hand.pot}` : null);
   const me = table.mySeat === null ? null : table.seats[table.mySeat];
   const open = table.seats.filter((seat) => !seat.address && (!seat.bot || table.practice)).length;
   const started = table.format === 'tournament' && table.status !== 'waiting';
@@ -94,6 +98,8 @@ function Table({ table, wallet, busy, run, rooms, password, setPassword, checkin
     table.nextBlinds && blindsLeft !== null ? t('games.poker.nextBlinds', { defaultValue: '{{blinds}} in {{time}}', blinds: blindsText(table.nextBlinds.small, table.nextBlinds.small * 2), time: `${Math.floor(blindsLeft / 60)}:${String(blindsLeft % 60).padStart(2, '0')}` }) : '',
   ].filter(Boolean).join(', ');
 
+  const invite = <KitButton variant={people < 2 ? 'primary' : 'quiet'} className="h-12 w-full" onClick={() => void share()}>{t('games.poker.shareRoom', { defaultValue: 'Share the room link' })}</KitButton>;
+
   let action = null;
   if (hand?.options) {
     action = <PokerActions table={table} hand={hand} busy={busy} onMove={(move) => void run(() => pokerAct(table.id, hand.number, move))} />;
@@ -101,6 +107,14 @@ function Table({ table, wallet, busy, run, rooms, password, setPassword, checkin
     action = (
       <div className="flex flex-col items-center gap-3">
         <p data-scene-pane="bar" className="text-base font-bold text-white">{t('games.poker.winner', { defaultValue: '{{name}} won the tournament', name: table.winner ? table.winner.displayName || personHandle(table.winner, '') : '' })}</p>
+        {table.split?.first ? (
+          <ol data-scene-pane="bar" className="w-full max-w-[320px] text-sm text-white">
+            {table.seats.filter((seat) => seat.share).sort((a, b) => a.place! - b.place!).map((seat) => (
+              <li key={seat.seat} className="flex min-h-8 items-center gap-2"><span className="w-4 shrink-0 font-bold tabular-nums">{seat.place}</span><span className="min-w-0 flex-1 truncate">{seatName(seat)}</span>
+                <span className="shrink-0 font-bold tabular-nums">{t('games.poker.chipsN', { defaultValue: '{{n}} chips', n: chips(seat.share!) })}</span></li>
+            ))}
+          </ol>
+        ) : null}
         {table.youHost && people > 1 ? <KitButton disabled={busy} onClick={() => void run(() => pokerStart(table.id))}>{t('games.poker.playAgain', { defaultValue: 'Play again' })}</KitButton> : null}
       </div>
     );
@@ -115,7 +129,12 @@ function Table({ table, wallet, busy, run, rooms, password, setPassword, checkin
       </form>
     );
   } else if (table.format === 'tournament' && table.status === 'waiting' && table.youHost && people > 1) {
-    action = <KitButton className="h-12 w-full" disabled={busy} onClick={() => void run(() => pokerStart(table.id))}>{t('games.poker.start', { defaultValue: 'Start the tournament' })}</KitButton>;
+    action = (
+      <div className="grid gap-2 sm:grid-cols-2">
+        <KitButton className="h-12 w-full" disabled={busy} onClick={() => void run(() => pokerStart(table.id))}>{t('games.poker.start', { defaultValue: 'Start the tournament' })}</KitButton>
+        {open ? invite : null}
+      </div>
+    );
   } else if (me && outOfChips && (table.format === 'open' || backLeft)) {
     action = (
       <KitButton className="h-12 w-full" disabled={busy} onClick={() => void run(() => pokerBack(table.id))}>
@@ -126,12 +145,20 @@ function Table({ table, wallet, busy, run, rooms, password, setPassword, checkin
     action = <KitButton className="h-12 w-full" disabled={busy} onClick={() => void run(() => pokerBack(table.id))}>{t('games.poker.imBack', { defaultValue: "I'm back" })}</KitButton>;
   }
 
+  if (!action && me && !table.practice && table.status === 'waiting') {
+    action = <div className="flex flex-col gap-2"><p role="status" data-scene-pane="bar" className="text-center text-sm font-medium text-white">{status}</p>{invite}</div>;
+  }
+  const soundText = sound.muted ? t('games.poker.soundOn', { defaultValue: 'Turn sound on' }) : t('games.poker.soundOff', { defaultValue: 'Turn sound off' });
+
   return (
     <>
       <ArcadeHead back="/arcade/poker" title={table.name} line={line}>
-        {table.practice ? null : (
-          <button type="button" onClick={() => void share()} aria-label={t('games.poker.invite', { defaultValue: 'Invite' })} title={t('games.poker.invite', { defaultValue: 'Invite' })} className="flex size-11 shrink-0 items-center justify-center text-white"><Share className="h-5 w-5" /></button>
-        )}
+        <div className="flex shrink-0">
+          {me ? <button type="button" onClick={sound.toggle} aria-pressed={sound.muted} aria-label={soundText} title={soundText} className="flex h-11 w-9 sm:w-11 shrink-0 items-center justify-center text-white">{sound.muted ? <Mute className="h-5 w-5" /> : <Volume className="h-5 w-5" />}</button> : null}
+          {table.practice ? null : (
+            <button type="button" onClick={() => void share()} aria-label={t('games.poker.invite', { defaultValue: 'Invite' })} title={t('games.poker.invite', { defaultValue: 'Invite' })} className="flex h-11 w-9 sm:w-11 shrink-0 items-center justify-center text-white"><Share className="h-5 w-5" /></button>
+          )}
+        </div>
         {me ? <KitButton variant="quiet" disabled={busy} onClick={() => void run(() => pokerLeave(table.id)).then((ok) => { if (ok) navigate('/arcade/poker'); })}>{t('games.poker.leave', { defaultValue: 'Leave' })}</KitButton> : null}
       </ArcadeHead>
       <div data-edge-sections className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px] lg:items-start xl:grid-cols-[210px_minmax(0,1fr)_270px]">
@@ -144,7 +171,7 @@ function Table({ table, wallet, busy, run, rooms, password, setPassword, checkin
           <div className="mx-auto flex min-h-12 w-full max-w-[560px] flex-col justify-end">
             {action ?? <p role="status" data-scene-pane={status ? 'bar' : undefined} className="mx-auto flex min-h-12 items-center justify-center text-center text-sm font-medium text-white">{status}</p>}
           </div>
-          {me ? <PokerStickers id={table.id} busy={busy} run={run} /> : null}
+          {me ? <PokerStickers id={table.id} shown={!hand || hand.street === 'preflop' || (hand.street === 'done' && settled)} busy={busy} run={run} /> : null}
         </div>
         {me || hand || table.chat.length ? <aside {...arcadePane} className="flex min-w-0 flex-col gap-3 rounded-xl bg-zinc-900 p-4">
           <div className="flex min-h-6 items-center justify-between gap-3">

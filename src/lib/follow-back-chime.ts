@@ -28,8 +28,13 @@ const PEAK = 0.06;
 
 /** Play the chime once. Silent in a background tab. Never throws. */
 export function playFollowBackChime(): void {
+  if (typeof document !== 'undefined' && !document.hidden) playBells(NOTES, PEAK);
+}
+
+/** Soft bell notes, also in a background tab. Never throws. */
+export function playBells(notes: Array<[number, number, number]>, peak: number): void {
   try {
-    if (typeof window === 'undefined' || document.hidden) return;
+    if (typeof window === 'undefined') return;
     const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctor) return;
     audioContext = audioContext ?? new Ctor();
@@ -38,7 +43,7 @@ export function playFollowBackChime(): void {
     const ctx = audioContext;
     const start = ctx.currentTime + 0.01;
 
-    for (const [frequency, at, length] of NOTES) {
+    for (const [frequency, at, length] of notes) {
       for (const [multiple, level] of [[1, 1], [2, 0.18]] as const) {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
@@ -48,7 +53,7 @@ export function playFollowBackChime(): void {
         const to = from + length;
         // A 6ms attack so the edge doesn't click, then a bell-like fall.
         gain.gain.setValueAtTime(0.0001, from);
-        gain.gain.exponentialRampToValueAtTime(PEAK * level, from + 0.006);
+        gain.gain.exponentialRampToValueAtTime(peak * level, from + 0.006);
         gain.gain.exponentialRampToValueAtTime(0.0001, to);
         osc.connect(gain).connect(ctx.destination);
         osc.start(from);

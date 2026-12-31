@@ -19,12 +19,14 @@ export function PokerActions({ table, hand, busy, onMove }: { table: PokerTable;
   const clamp = (n: number) => Math.min(options.maxTo, Math.max(options.minTo, Math.round(n)));
   const all = options.maxTo === mine.bet + mine.stack;
   const allInText = t('games.poker.allIn', { defaultValue: 'All in' });
-  const presets = [
+  // Three to pick from: the smallest raise only stands in when two of the others are the same.
+  const sizes = [
     { label: t('games.poker.min', { defaultValue: 'Min' }), to: options.minTo },
     { label: t('games.poker.halfPot', { defaultValue: 'Half pot' }), to: clamp(match + (hand.pot + options.call) / 2) },
     { label: t('games.poker.fullPot', { defaultValue: 'Pot' }), to: clamp(match + hand.pot + options.call) },
     { label: all ? allInText : t('games.poker.max', { defaultValue: 'Max' }), to: options.maxTo },
-  ].filter((preset, i, list) => list.findIndex((other) => other.to === preset.to) === i);
+  ].filter((size, i, list) => list.findIndex((other) => other.to === size.to) === i);
+  const presets = sizes.slice(-3);
   const goesAllIn = all && to === options.maxTo;
 
   return (
@@ -33,10 +35,12 @@ export function PokerActions({ table, hand, busy, onMove }: { table: PokerTable;
         <div className="flex flex-col gap-1">
           <Slider aria-label={t('games.poker.raiseTo', { defaultValue: 'Raise to' })} aria-valuetext={chips(to)} min={options.minTo} max={options.maxTo}
             step={1} value={[to]} onValueChange={([next]) => setTo(next === options.maxTo ? next : clamp(Math.round(next / table.small) * table.small))} />
-          <div className="flex justify-between gap-1">
+          <div className="grid auto-cols-fr grid-flow-col gap-2">
             {presets.map((preset) => (
-              <button key={preset.label} type="button" aria-pressed={to === preset.to} onClick={() => setTo(preset.to)}
-                className="min-h-11 min-w-11 rounded-lg px-2 text-xs font-semibold text-zinc-400 aria-pressed:text-white">{preset.label}</button>
+              <button key={preset.label} type="button" data-kit-chip data-active={to === preset.to} aria-pressed={to === preset.to} onClick={() => setTo(preset.to)}
+                className="!h-auto !min-h-12 flex-col justify-center !gap-0 leading-tight">
+                <span>{preset.label}</span><span className="text-xs font-normal tabular-nums">{chips(preset.to)}</span>
+              </button>
             ))}
           </div>
         </div>

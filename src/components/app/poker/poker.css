@@ -7,16 +7,23 @@
 }
 /* A white ring with a dark one round it, so it shows on a light page too. */
 .poker-turn { box-shadow: 0 0 0 2px #fff, 0 0 0 5px #0c1210; }
+/* The last seconds of a turn. */
+.poker-late { animation: poker-late 600ms ease-in-out infinite alternate; }
+.poker-late-clock { animation: poker-late-clock 600ms ease-in-out infinite alternate; }
+/* A pot won: a second and a half of light round the winner, and the chips slide over. */
+.poker-won { animation: poker-won 1500ms ease-out; }
+.poker-pay { position: absolute; z-index: 15; left: var(--x); top: var(--y); opacity: 0; animation: poker-pay 1050ms cubic-bezier(0.45, 0, 0.1, 1) backwards; }
 .poker-slot { border: 1px dashed rgb(255 255 255 / 0.3); }
-.poker-seat { position: absolute; width: 92px; transform: translate(-50%, -50%); }
+.poker-seat { position: absolute; left: var(--x); top: var(--y); width: 92px; transform: translate(-50%, -50%); }
 .poker-bet { position: absolute; transform: translate(-50%, -50%); }
 .poker-middle { position: absolute; inset-inline: 0; top: 49%; transform: translateY(-50%); }
-.poker-table [data-at='0'].poker-seat { left: 50%; top: 88%; width: 240px; }
-.poker-table [data-at='1'].poker-seat { left: 13%; top: 63%; }
-.poker-table [data-at='2'].poker-seat { left: 13%; top: 27%; }
-.poker-table [data-at='3'].poker-seat { left: 50%; top: 10%; }
-.poker-table [data-at='4'].poker-seat { left: 87%; top: 27%; }
-.poker-table [data-at='5'].poker-seat { left: 87%; top: 63%; }
+.poker-table [data-at='0'] { --x: 50%; --y: 88%; }
+.poker-table [data-at='0'].poker-seat { width: 250px; }
+.poker-table [data-at='1'] { --x: 13%; --y: 63%; }
+.poker-table [data-at='2'] { --x: 13%; --y: 27%; }
+.poker-table [data-at='3'] { --x: 50%; --y: 10%; }
+.poker-table [data-at='4'] { --x: 87%; --y: 27%; }
+.poker-table [data-at='5'] { --x: 87%; --y: 63%; }
 .poker-table [data-at='0'].poker-bet { left: 50%; top: 66%; }
 .poker-table [data-at='1'].poker-bet { left: 35%; top: 64%; }
 .poker-table [data-at='2'].poker-bet { left: 36%; top: 26%; }
@@ -28,18 +35,22 @@
   .poker-felt { inset: 54px 40px 72px; }
   .poker-seat { width: 108px; }
   .poker-middle { top: 42%; }
-  .poker-table [data-at='1'].poker-seat { left: 12%; top: 72%; }
-  .poker-table [data-at='2'].poker-seat { left: 9%; top: 33%; }
-  .poker-table [data-at='4'].poker-seat { left: 91%; top: 33%; }
-  .poker-table [data-at='5'].poker-seat { left: 88%; top: 72%; }
+  .poker-table [data-at='1'] { --x: 12%; --y: 72%; }
+  .poker-table [data-at='2'] { --x: 9%; --y: 33%; }
+  .poker-table [data-at='4'] { --x: 91%; --y: 33%; }
+  .poker-table [data-at='5'] { --x: 88%; --y: 72%; }
   .poker-table [data-at='1'].poker-bet { left: 28%; top: 66%; }
   .poker-table [data-at='2'].poker-bet { left: 23%; top: 37%; }
   .poker-table [data-at='3'].poker-bet { left: 60%; top: 20%; }
   .poker-table [data-at='4'].poker-bet { left: 77%; top: 37%; }
   .poker-table [data-at='5'].poker-bet { left: 72%; top: 66%; }
 }
+@keyframes poker-late { from { box-shadow: 0 0 0 2px #fff, 0 0 0 5px #0c1210; } to { box-shadow: 0 0 0 3px #ff4a45, 0 0 0 5px #0c1210, 0 0 16px 6px #ff4a45; } }
+@keyframes poker-late-clock { from { background-color: #7a1b18; } to { background-color: #f03a35; } }
+@keyframes poker-won { 0% { box-shadow: 0 0 0 0 #ffd76a00; } 25%, 65% { box-shadow: 0 0 0 3px #ffd76a, 0 0 22px 8px #ffd76acc; } 100% { box-shadow: 0 0 0 0 #ffd76a00; } }
+@keyframes poker-pay { 0% { left: 50%; top: 49%; opacity: 0; transform: translate(-50%, -50%) scale(0.7); } 15%, 85% { opacity: 1; } 100% { left: var(--x); top: var(--y); opacity: 0; transform: translate(-50%, -50%) scale(1); } }
 @keyframes poker-card-in { from { opacity: 0; transform: translateY(-14px) scale(0.92); } }
 @keyframes poker-said { 0% { opacity: 0; transform: rotate(-5deg) scale(0.8); } 8%, 88% { opacity: 1; transform: rotate(-5deg) scale(1); } 100% { opacity: 0; transform: rotate(-5deg) scale(0.96); } }
 .poker-card { animation: poker-card-in 240ms cubic-bezier(0.25, 0.8, 0.25, 1) backwards; }
 .poker-said { animation: poker-said 4s ease both; }
-@media (prefers-reduced-motion: reduce) { .poker-card { animation: none; } .poker-said { animation-name: none; } }
+@media (prefers-reduced-motion: reduce) { .poker-card, .poker-won, .poker-pay { animation: none; } .poker-late { animation: none; box-shadow: 0 0 0 3px #ff4a45, 0 0 0 5px #0c1210; } .poker-late-clock { animation: none; } .poker-said { animation-name: none; } }

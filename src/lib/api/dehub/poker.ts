@@ -18,6 +18,8 @@ export interface PokerRooms { rooms: PokerRoom[]; limit: number; mine: string | 
 export interface PokerSeatView {
   seat: number; address: string | null; bot: boolean; name: string | null; username: string | null; avatarImageUrl: string | null;
   stack: number; away: boolean; entries: number; backUntil: number | null; place: number | null;
+  /** Free chips for first or second place, once a tournament is over. */
+  share?: number;
   playing: boolean; folded: boolean; allIn: boolean; bet: number;
   last: 'fold' | 'check' | 'call' | 'raise' | 'allIn' | 'small' | 'big' | null;
   won: number; best: HandName | null; cards: number[] | null;
@@ -30,6 +32,8 @@ export interface PokerLine { id: string; by: string; kind: 'text' | 'sticker' | 
 export interface PokerTable {
   id: string; name: string; host: string; youHost: boolean; practice: boolean; game: PokerGame; format: PokerFormat;
   status: 'waiting' | 'playing' | 'finished' | 'closed'; reentries: number; badge: string | null; locked: boolean;
+  /** All chips of a tournament, for first and second place. */
+  split?: { first: number; second: number } | null;
   small: number; big: number; nextBlinds: { small: number; at: number } | null; mySeat: number | null;
   seats: PokerSeatView[]; hand: PokerHandView | null; next: { root: string; sent: boolean; at: number | null };
   winner: GamePlayer | null; chat: PokerLine[]; turnSeconds: number; serverTime: number;
