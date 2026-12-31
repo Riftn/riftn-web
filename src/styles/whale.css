@@ -1,0 +1,34 @@
+/* A whale's name in a chat: a soft light passes over it. Uses the name's own
+   colour, so it follows every theme and the coloured names over a live. */
+.whale-name {
+  --whale-light: color-mix(in srgb, currentColor 25%, #7cc8ff);
+  background-image: linear-gradient(105deg, currentColor 0 40%, var(--whale-light) 50%, currentColor 60% 100%);
+  background-size: 300% 100%;
+  background-position: 90% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: whale-light 6s ease-in-out infinite;
+}
+:is([data-theme="light"], [data-theme="system-light"]) .whale-name:not([data-over-live]) {
+  --whale-light: #1c7ad0;
+}
+/* The badge of a whale walking in: two soft beats, 1.5 seconds, once. */
+.whale-beat {
+  display: inline-flex;
+  align-items: baseline;
+  transform-origin: 50% 70%;
+  animation: whale-beat 1.5s ease-in-out both;
+}
+@keyframes whale-light {
+  0% { background-position: 90% 0; }
+  45%, 100% { background-position: 10% 0; }
+}
+@keyframes whale-beat {
+  0%, 45%, 100% { transform: scale(1); }
+  15%, 62% { transform: scale(1.24); }
+  30% { transform: scale(1.04); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .whale-name, .whale-beat { animation: none; }
+}
