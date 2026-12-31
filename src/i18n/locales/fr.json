@@ -13033,6 +13033,11 @@
     "playMusic": "Lire la musique",
     "playVideos": "Lire les vidéos"
   },
+  "bringContent": {
+    "title": "Apportez votre contenu",
+    "quick": "Import rapide",
+    "all": "Migration complète"
+  },
   "converter": {
     "previousAttempt": "Tentative précédente",
     "stopped": "Arrêté",
@@ -13040,7 +13045,6 @@
     "seoTitle": "Convertisseur: importer une vidéo vers Riftn",
     "seoDescription": "Collez un lien de YouTube, TikTok, Instagram, X et bien d'autres, et publiez-le en tant que post Riftn.",
     "title": "Importer une vidéo",
-    "migrateAll": "Migrer tout",
     "placeholder": "Collez un lien vidéo",
     "paste": "Coller",
     "ownership": "Je possède ce contenu ou j'ai la permission du détenteur des droits pour le publier sur Riftn.",
@@ -13164,7 +13168,6 @@
     "howNote": "Les vidéos sont publiées comme des publications normales, sans mint.",
     "howTitle": "Comment ça marche",
     "importedBadge": "Importé",
-    "justOne": "Une seule vidéo ?",
     "noUploadsTitle": "Aucun téléchargement trouvé",
     "ownership": "C'est ma chaîne, ou j'ai la permission du détenteur des droits de publier ses vidéos sur Riftn.",
     "paste": "Coller",

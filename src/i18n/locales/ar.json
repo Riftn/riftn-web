@@ -13092,6 +13092,11 @@
     "playMusic": "تشغيل الموسيقى",
     "playVideos": "تشغيل الفيديوهات"
   },
+  "bringContent": {
+    "title": "أحضر محتواك",
+    "quick": "استيراد سريع",
+    "all": "نقل كامل"
+  },
   "converter": {
     "previousAttempt": "المحاولة السابقة",
     "stopped": "متوقف",
@@ -13099,7 +13104,6 @@
     "seoTitle": "محول: استيراد فيديو إلى Riftn",
     "seoDescription": "الصق رابطًا من YouTube أو TikTok أو Instagram أو X وغيرها، وانشره كمنشور على Riftn.",
     "title": "استيراد فيديو",
-    "migrateAll": "ترحيل الكل",
     "placeholder": "الصق رابط فيديو",
     "paste": "الصق",
     "ownership": "أنا أمتلك هذا المحتوى، أو لدي إذن من صاحب الحقوق لنشره على Riftn.",
@@ -13223,7 +13227,6 @@
     "howNote": "تُنشر المقاطع كمنشورات عادية دون سكّها.",
     "howTitle": "كيف يعمل",
     "importedBadge": "تم استيراده",
-    "justOne": "فيديو واحد فقط؟",
     "noUploadsTitle": "لم يتم العثور على تحميلات",
     "ownership": "هذه قناتي، أو لدي إذن من صاحب الحقوق لنشر مقاطعها على Riftn.",
     "paste": "لصق",
