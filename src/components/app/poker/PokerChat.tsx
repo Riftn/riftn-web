@@ -12,9 +12,11 @@ import { BadgedName } from '@/components/app/BadgedName';
 import { buildAvatarUrl } from '@/lib/media-url';
 import { personHandle } from '@/lib/person-name';
 import { formatDuration } from '@/lib/feed-utils';
+import { cn } from '@/lib/utils';
 import type { TipVoiceClip } from '@/lib/live/tip-voice';
 import { pokerSay, pokerSayVoice, pokerVoiceUrl, type PokerLine, type PokerTable } from '@/lib/api/dehub/poker';
 import { STICKERS, stickerText } from './words';
+import { StickerEmoji } from './StickerEmoji';
 
 const VOICE_SECONDS = 15;
 
@@ -34,11 +36,11 @@ function VoiceLine({ line }: { line: PokerLine }) {
   );
 }
 
-/** The four things to shout across the table. */
-export function PokerStickers({ id, busy, run }: { id: string; busy: boolean; run: (work: () => Promise<unknown>) => Promise<boolean> }) {
+/** The four things to shout across the table, between hands and while one starts. Their room stays, so nothing moves. */
+export function PokerStickers({ id, shown, busy, run }: { id: string; shown: boolean; busy: boolean; run: (work: () => Promise<unknown>) => Promise<boolean> }) {
   const { t } = useTranslation();
   return (
-    <div className="mx-auto grid w-full max-w-[560px] grid-cols-4 gap-1.5">
+    <div className={cn('mx-auto grid w-full max-w-[560px] grid-cols-4 gap-1.5 transition-[opacity,visibility] duration-200', !shown && 'invisible opacity-0')}>
       {STICKERS.map((sticker) => (
         <KitButton key={sticker} variant="quiet" className="min-w-0 !px-1 !text-xs" disabled={busy} onClick={() => void run(() => pokerSay(id, { sticker }))}>{stickerText(t, sticker)}</KitButton>
       ))}
@@ -79,7 +81,7 @@ export function PokerChat({ table, busy, run }: { table: PokerTable; busy: boole
               <div className="min-w-0 flex-1">
                 <BadgedName className="text-xs font-semibold text-zinc-400" address={line.person?.address} username={line.person?.username} lookupId={line.person?.address}>{nameOf(line)}</BadgedName>
                 {line.kind === 'voice' ? <VoiceLine line={line} />
-                  : <p dir="auto" className="break-words text-sm text-white">{line.kind === 'sticker' ? <b>{stickerText(t, line.text)}</b> : line.text}</p>}
+                  : <p dir="auto" className="break-words text-sm text-white">{line.kind === 'sticker' ? <b className="inline-flex items-center gap-1">{stickerText(t, line.text)}<StickerEmoji id={line.text} size={18} /></b> : line.text}</p>}
               </div>
             </div>
           ))}

@@ -18,6 +18,9 @@ export const stickerText = (t: TFunction, id: string) => ({
   bigMoney: t('games.poker.sticker.bigMoney', { defaultValue: 'Big money' }),
 })[id as PokerSticker] ?? '';
 
+/** A moving emoji with each, from the set the chat reactions use. */
+export const STICKER_EMOJI: Record<PokerSticker, string> = { won: '🏆', bust: '💀', takeThat: '💥', bigMoney: '💸' };
+
 export const handText = (t: TFunction, name: HandName) => ({
   high: t('games.poker.hand.high', { defaultValue: 'High card' }),
   pair: t('games.poker.hand.pair', { defaultValue: 'Pair' }),

@@ -164,7 +164,7 @@ export function PokerLobby({ wallet }: { wallet: string | null }) {
         <summary className="cursor-pointer text-sm font-semibold text-white">{t('games.poker.rulesTitle', { defaultValue: 'How it works' })}</summary>
         <p className="mt-2">{t('games.poker.rules1', { defaultValue: "Chips are free and only for fun. They can't be bought, sold or cashed out, and you get new ones when you run out." })}</p>
         <p className="mt-2">{t('games.poker.rules2', { defaultValue: 'In Hold\'em you get 2 cards and make the best 5 with the 5 on the table. In Omaha you get 4 and must use exactly 2 of them.' })}</p>
-        <p className="mt-2">{t('games.poker.rules3', { defaultValue: 'In a tournament the blinds go up every 6 minutes and the last one with chips wins.' })}</p>
+        <p className="mt-2">{t('games.poker.rules3', { defaultValue: 'In a tournament the blinds go up every 6 minutes and the last one with chips wins.' })} {t('games.poker.splitRule', { defaultValue: 'First place takes 70% of all the chips, second place 30%.' })}</p>
         <p className="mt-2">{t('games.poker.rules4', { defaultValue: 'The deck is locked before the players\' devices each add a random number, so nobody can pick the cards, not even Riftn. Tap Shuffle at a table to check a hand yourself.' })}</p>
       </details>
       {data ? (
