@@ -91,6 +91,7 @@ html:has(.square){scrollbar-gutter:auto}
 .square-chat{right:max(env(safe-area-inset-right),12px);bottom:calc(var(--base) + 64px);width:300px;max-height:min(340px,46%)}
 .square-chat ul{list-style:none;margin:0;padding:0;flex:0 1 auto;min-height:0;overflow:auto;display:grid;align-content:end;gap:6px;overflow-wrap:anywhere}
 .square-chat li b{color:#bfe6ff}
+.square-chat li time{color:#aab3cb;font-size:12px;white-space:nowrap}
 .square-hush{color:#aab3cb}
 .square .square-chat-open{position:absolute;right:max(env(safe-area-inset-right),12px);bottom:calc(var(--base) + 64px)}
 .square-chat-open[data-unread]::after{content:'';position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:#ff4d6a}

@@ -7,13 +7,13 @@ import type { Refusal, SquareLine } from './useSquare';
 
 /** Talk in text with the people around you. */
 export function SquareChat({ square: { state, me, lines, say }, refused, signIn }: { square: SquareLine; refused: (why: Refusal) => string; signIn: () => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(() => innerWidth > 1100 && innerHeight > 620);
   const [text, setText] = useState('');
   const [trouble, setTrouble] = useState<Refusal>();
   const [seen, setSeen] = useState(0);
-  const list = useRef<HTMLUListElement>(null), input = useRef<HTMLInputElement>(null), last = lines[lines.length - 1]?.id ?? 0;
-  useEffect(() => { if (open) { setSeen(last); list.current?.scrollTo({ top: list.current.scrollHeight }); } }, [open, last]);
+  const list = useRef<HTMLUListElement>(null), input = useRef<HTMLInputElement>(null), last = lines.filter(({ at }) => !at).pop()?.id ?? 0;
+  useEffect(() => { if (open) { setSeen(last); list.current?.scrollTo({ top: list.current.scrollHeight }); } }, [open, last, lines.length]);
   useEffect(() => {
     const type = (event: KeyboardEvent) => {
       const at = event.target as HTMLElement;
@@ -37,7 +37,7 @@ export function SquareChat({ square: { state, me, lines, say }, refused, signIn 
     <header><h2>{title}</h2><button className="square-icon" aria-label={t('common.close', 'Close')} onClick={() => setOpen(false)}><Close /></button></header>
     <ul ref={list} aria-live="polite">
       {!lines.length && <li className="square-hush">{t('square.quiet', 'Say hi. Everyone in the square will see it.')}</li>}
-      {lines.map(({ id, n, name, text: words }) => <li key={id}><b>{n === me.n ? t('square.you', 'You') : name}</b> <span dir="auto">{words}</span></li>)}
+      {lines.map(({ id, n, name, text: words, at, own }) => <li key={id}><b>{own || n === me.n ? t('square.you', 'You') : name}</b> <span dir="auto">{words}</span>{at && <> <time dateTime={new Date(at).toISOString()}>{new Date(at).toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' })}</time></>}</li>)}
     </ul>
     {trouble && <p role="alert">{refused(trouble)}</p>}
     {me.signedIn ? <form onSubmit={send}>

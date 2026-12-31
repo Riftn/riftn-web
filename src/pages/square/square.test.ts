@@ -37,7 +37,7 @@ import { BAR, part, queue } from './songs';
 import { BACK, conjuring, GONE, LINES, SHOW, thanks } from './troupe';
 import { speaking } from './voice';
 import { stroller, strollers, VISITORS } from './visitors';
-import { far, near } from './wire';
+import { added, recalled, far, near } from './wire';
 
 const corners = [{ x: -2.6, z: -6, s: 1.3, tint: '#fff' }, { x: 15, z: -11, s: 1, tint: '#fff' }];
 const pack = (...numbers: number[]) => btoa(String.fromCharCode(...numbers));
@@ -340,6 +340,16 @@ describe('names over people', () => {
       for (const other of [bar, chat, ...rects.slice(i + 1)]) expect(over(one, other)).toBe(false);
     });
     expect(settled([{ x: 200, y: 400, w: 200, h: 60 }], wide, high, [bar, chat])).toEqual([{ x: 200, y: 400 }]);
+  });
+});
+
+describe('what was written before you came', () => {
+  it('goes above what you heard, each line once, and knows which were yours', () => {
+    const live = [{ id: 7, n: 4, name: 'Ava', text: 'now' }], past = [{ id: 5, name: 'Mal', text: 'mine', at: 1000, own: true as const }, { id: 6, name: 'Noor', text: 'hers', at: 2000 }, { id: 7, name: 'Ava', text: 'now', at: 3000 }];
+    const all = recalled(live, past);
+    expect(all.map(({ id, n, own }) => [id, n, own])).toEqual([[5, 0, true], [6, 0, undefined], [7, 4, undefined]]); expect(all[2]).toBe(live[0]);
+    expect(recalled(all, past)).toEqual(all);
+    expect(added(Array.from({ length: 60 }, (_, id) => ({ id, n: 1, name: 'Ava', text: '' })), live[0])).toHaveLength(60);
   });
 });
 

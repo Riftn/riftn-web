@@ -6,12 +6,24 @@ export type Pose = [x: number, z: number, face: number, move: number];
 export type Card = [n: number, name: string, look: Look, pose: Pose];
 export type Hall = { host: number; name: string; title: string; since: number; here: number; still: string | null };
 export type Corner = { x: number; z: number; s: number; tint: string };
+/** One line of chat. An earlier one also has the time it was written, and says whether it was yours: numbers of people are used again. */
+export type Line = { id: number; n: number; name: string; text: string; at?: number; own?: true };
+export type Earlier = Omit<Line, 'n'>;
 export type Step = { n: number; pose: Pose; emote: number };
 
 const ORIGIN = 64;
 export const emotes = ['wave', 'clap', 'heart', 'laugh', 'fire', 'dance'] as const;
 /** The same, as people see them. */
 export const reactions = [['wave', '👋'], ['clap', '👏'], ['heart', '❤️'], ['laugh', '😂'], ['fire', '🔥'], ['dance', '💃']] as const;
+
+const KEEP = 60;
+/** The newest line under what is there. */
+export const added = (lines: Line[], said: Line) => [...lines, said].slice(-KEEP);
+/** What was written before you came goes in among what you heard yourself, each line once and in order. */
+export function recalled(lines: Line[], past: Earlier[]): Line[] {
+  const known = new Set(lines.map(({ id }) => id));
+  return [...past.filter(({ id }) => !known.has(id)).map(line => ({ ...line, n: 0 })), ...lines].sort((a, b) => a.id - b.id).slice(-KEEP);
+}
 
 const bytes = (packed: string) => {
   const raw = Uint8Array.from(atob(packed), letter => letter.charCodeAt(0));
