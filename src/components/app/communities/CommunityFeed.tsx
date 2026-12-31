@@ -10,7 +10,7 @@ import { useMemo } from 'react';
 import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { getNFTInfo, searchNFTs } from '@/lib/api/dehub';
 import { listCommunityPostShares, removeCommunityPost } from '@/lib/community-posts';
-import { resolveCommunityPosts, uniqueCommunityPosts } from '@/lib/community-posts-core';
+import { newestFirst, postTime, resolveCommunityPosts, uniqueCommunityPosts } from '@/lib/community-posts-core';
 import { toast } from 'sonner';
 import { mapNFTToFeedItem } from '@/lib/nft-to-feed-item';
 import type { FeedItem, TextPost, VideoItem, ImagePost, ShortVideo } from '@/types/feed.types';
@@ -94,8 +94,15 @@ export function CommunityFeed({ communityId, wallet, canModerate, communitySlug,
         listCommunityPostShares(communityId,wallet,pageParam,20),
       ]);
       const originals = await resolveCommunityPosts(shares.map(row=>String(row.token_id)),getNFTInfo);
-      return { tagged:(results.data || []).map(mapNFTToFeedItem), originals:originals.map(mapNFTToFeedItem), shares,
-        hasMore:(results.data?.length ?? 0)===20 || shares.length===20 };
+      const found = results.data || [];
+      // How far back each list is loaded, while it has more: an older post from the other list waits its turn.
+      const loadedTo = Math.max(
+        found.length===20 ? postTime(found[19].createdAt) : 0,
+        shares.length===20 ? postTime(shares[19].created_at) : 0,
+      );
+      return { tagged:found.map(mapNFTToFeedItem), originals:originals.map(mapNFTToFeedItem), shares, loadedTo,
+        dates:found.map(post=>[String(post.tokenId),post.createdAt] as [string,unknown]),
+        hasMore:found.length===20 || shares.length===20 };
     },
     getNextPageParam: (last,_pages,page) => last.hasMore ? page+1 : undefined,
     enabled: !!categoryTag,
@@ -109,7 +116,12 @@ export function CommunityFeed({ communityId, wallet, canModerate, communitySlug,
       const addr = getCreatorId(post);
       return addr && memberAddresses.has(addr);
     });
-    return uniqueCommunityPosts([...originals,...tagged],post=>post.id);
+    // A post somebody added counts from when they added it.
+    const added = pages.flatMap(page=>page.shares).map(row=>[String(row.token_id),row.created_at] as const);
+    const dates = new Map<string,unknown>([...pages.flatMap(page=>page.dates),...added]);
+    const whenOf = (post: FeedItem) => dates.get(String(post.id));
+    const loadedTo = pages.at(-1)?.loadedTo ?? 0;
+    return newestFirst(uniqueCommunityPosts([...originals,...tagged],post=>post.id),whenOf).filter(post=>postTime(whenOf(post))>=loadedTo);
   }, [data, memberAddresses]);
   const shares = new Map((data?.pages ?? []).flatMap(page=>page.shares).map(row=>[String(row.token_id),row]));
   const more = hasNextPage && <button className="w-full rounded-xl border border-white/15 p-3 text-sm text-white" disabled={isFetchingNextPage} onClick={()=>void fetchNextPage()}>{t('communities.existingPost.more')}</button>;

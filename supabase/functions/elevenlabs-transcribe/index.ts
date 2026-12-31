@@ -19,6 +19,8 @@ import {
 import { chargeForJob } from '../_shared/ai-payment-guard.ts';
 
 const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
+/** Two minutes of a recorded voice: what tap to talk sends. */
+const VOICE_TAKE_BYTES = 4 * 1024 * 1024;
 
 interface Word {
   text?: string;
@@ -34,14 +36,18 @@ Deno.serve(async (req) => {
   // Guarded before the upload is read. The 100 MB ceiling is close to two hours
   // of Scribe per call, which is not the "fraction of a cent" the free tools
   // were reasoned about as.
+  // A short take costs a cent at most, and somebody who talks instead of
+  // typing sends far more than sixty a day.
+  const bytes = Number(req.headers.get('content-length'));
+  const voiceTake = bytes > 0 && bytes <= VOICE_TAKE_BYTES;
   const charged = await chargeForJob(req, {
     kind: 'tool',
     ownKeyProvider: 'elevenlabs',
     modelId: 'elevenlabs-transcribe',
     actionType: 'elevenlabs-transcribe',
-    rateLimit: { limit: 30, windowMs: 60 * 60 * 1000 },
+    rateLimit: { limit: voiceTake ? 60 : 30, windowMs: 60 * 60 * 1000 },
     free: true,
-    freePerDay: 60,
+    freePerDay: voiceTake ? 200 : 60,
   });
   if (!charged.ok) return charged.response;
 
