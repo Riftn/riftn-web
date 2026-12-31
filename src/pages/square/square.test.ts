@@ -11,6 +11,7 @@ import { dancing, FIRST as DANCERS, ROUND, SET } from './dancers';
 import { DANCES, lessons } from './dances';
 import { dawn } from './dawn';
 import { fireworks } from './fireworks';
+import { open, unpacker } from './files';
 import { ACTS, BUSKER, FLOOR, FOUNTAIN, ground, heading, lampsRound, lawn, loudness, nearest, REACH, restful, resting, seated, seats, settle, SOLID, STAND } from './ground';
 import { FRAME, PIECE, piece, SECONDS, SPARE } from './gig';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
@@ -552,7 +553,15 @@ describe('the wishing fountain', () => {
       const turn = i * 0.7, x = FOUNTAIN.x + Math.sin(turn) * 7, z = FOUNTAIN.z + Math.cos(turn) * 7, [cx, cz] = drop(x, z), out = Math.hypot(cx - FOUNTAIN.x, cz - FOUNTAIN.z);
       expect(out).toBeLessThan(WATER - 0.2); expect(out).toBeGreaterThan(4.3); expect(Math.hypot(cx - x, cz - z)).toBeLessThan(2.8);
     }
-    expect(LEVEL).toBeLessThan(0.6); expect(SPAN).toBeLessThan(5.4);
+    expect(LEVEL).toBeLessThan(0.6);
+  });
+  it('stands inside its own wall, near and far, and nothing sticks out over the people', async () => {
+    const file = gunzipSync(readFileSync('public/square/world/neptune.bin.gz')), { head, part: cut } = open<Record<'near' | 'far', { points: [number, number, number] }>>(file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer), reader = await unpacker();
+    for (const { points: [at, length, count] } of [head.near, head.far]) {
+      const raw = new ArrayBuffer(count * 12); reader.decodeVertexBuffer(new Uint8Array(raw), count, 12, cut([at, length])); const p = new Int16Array(raw); let out = 0, top = 0;
+      for (let i = 0; i < count; i++) { const [x, y, z] = [p[i * 6], p[i * 6 + 1], p[i * 6 + 2]].map(v => v / 32767 * SPAN); if (y > 0) out = Math.max(out, Math.hypot(x, z)); top = Math.max(top, y); }
+      expect(out).toBeLessThan(WATER); expect(top).toBeGreaterThan(5); expect(top).toBeLessThan(SPAN - 0.1);
+    }
   });
   it('is only heard close by', () => { expect(loud(FOUNTAIN.room)).toBe(1); expect(loud(10)).toBeLessThan(0.35); expect(loud(EARSHOT)).toBe(0); expect(loud(40)).toBe(0); });
 });
