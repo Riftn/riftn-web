@@ -13,6 +13,7 @@ use tauri::webview::{DownloadEvent, NewWindowResponse};
 use tauri::{AppHandle, Manager, PhysicalPosition, PhysicalSize, Url, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 use tauri_plugin_opener::OpenerExt;
 
+mod obs;
 mod update;
 
 /// Where the app opens. `index.html` (the offline screen) sends people here as
@@ -67,7 +68,8 @@ fn is_internal_scheme(url: &Url) -> bool {
 }
 
 /// Lets riftn.com know it is running in the desktop app (the download page
-/// shows "installed" instead of a download button), and which build.
+/// shows "installed" instead of a download button), which build,
+/// and whether OBS is on this computer.
 fn desktop_marker_script() -> String {
     let os = if cfg!(target_os = "windows") {
         "windows"
@@ -77,9 +79,10 @@ fn desktop_marker_script() -> String {
         "linux"
     };
     format!(
-        "try{{Object.defineProperty(window,'__RIFTN_DESKTOP__',{{value:Object.freeze({{version:'{}',os:'{}'}}),configurable:false}});}}catch(e){{}}",
+        "try{{Object.defineProperty(window,'__RIFTN_DESKTOP__',{{value:Object.freeze({{version:'{}',os:'{}',obs:{}}}),configurable:false}});}}catch(e){{}}",
         env!("CARGO_PKG_VERSION"),
-        os
+        os,
+        obs::installed()
     )
 }
 
@@ -106,12 +109,20 @@ fn window_builder<'a>(
             if is_internal_scheme(url) {
                 return true;
             }
+            if url.scheme() == obs::SCHEME {
+                obs::open();
+                return false;
+            }
             let _ = nav_app.opener().open_url(url.as_str(), None::<&str>);
             false
         })
         .on_new_window(move |url, features| {
             let blank = url.scheme() == "about";
             let sized_popup = features.size().is_some();
+            if url.scheme() == obs::SCHEME {
+                obs::open();
+                return NewWindowResponse::Deny;
+            }
             if !is_web(&url) && !blank {
                 let _ = popup_app.opener().open_url(url.as_str(), None::<&str>);
                 return NewWindowResponse::Deny;

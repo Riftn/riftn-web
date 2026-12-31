@@ -30,6 +30,11 @@ const PLAYER_ID = 'tv-swipe';
 const MAX_AUTO_RECOVERIES = 2;
 /** This long without a hiccup, and the next one gets its own chances. */
 const RECOVERY_RESET_MS = 60_000;
+/** A picture that stands still this long while watched is opened again. */
+const STALLED_AFTER_MS = 12_000;
+/** Times in a row a channel that was playing is opened again before it counts as off the air. */
+const MAX_REOPENS = 3;
+const REOPEN_WAIT_MS = [500, 3000, 8000];
 /** Back on the page with the picture still not moving after this: open the stream again. */
 const STUCK_AFTER_MS = 5000;
 /** Further behind live than this is worth a reload where the player can't tell us the live edge. */
@@ -47,6 +52,8 @@ export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVCh
   const pageShownRef = useRef(pageShown);
   pageShownRef.current = pageShown;
   const attemptFor = useRef<string | null>(null);
+  /** The channel's own drops, so one that keeps dying ends on the error screen. */
+  const drops = useRef<{ id: string | null; count: number; at: number }>({ id: null, count: 0, at: 0 });
 
   const id = channel?.id ?? null;
   const url = channel?.streamUrl ?? null;
@@ -68,6 +75,7 @@ export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVCh
     let hls: Hls | null = null;
     let recoverTimer: ReturnType<typeof setTimeout> | undefined;
     let stuckTimer: ReturnType<typeof setTimeout> | undefined;
+    let stallTimer: ReturnType<typeof setTimeout> | undefined;
     const startedAt = performance.now();
     let firstPicture = { at: 0, time: 0 };
 
@@ -79,8 +87,28 @@ export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVCh
     videoPlaybackManager.play(PLAYER_ID);
     if (!tvSound.off) videoPlaybackManager.claimAudio(PLAYER_ID);
 
+    // Streams end, stall or lose their address after a while. Opening the
+    // channel again carries on live, so the viewer never has to press anything.
+    const openAgain = () => {
+      const last = drops.current;
+      if (last.id !== id || performance.now() - last.at > RECOVERY_RESET_MS) drops.current = { id, count: 0, at: 0 };
+      if (!played && !drops.current.count) return false;
+      if (drops.current.count >= MAX_REOPENS) return false;
+      const wait = REOPEN_WAIT_MS[drops.current.count];
+      drops.current = { id, count: drops.current.count + 1, at: performance.now() };
+      setStatus('loading');
+      clearTimeout(recoverTimer);
+      recoverTimer = setTimeout(() => {
+        if (disposed) return;
+        // Behind another page or a call: it opens when the viewer is back.
+        if (!pageShownRef.current || !visualActivity.isLivePlaybackAllowed()) { failed = true; return; }
+        setReopened((n) => n + 1);
+      }, wait);
+      return true;
+    };
     const fail = (detail: string) => {
       if (disposed || failed) return;
+      if (detail !== 'unsupported' && openAgain()) return;
       failed = true;
       setStatus('error');
       trackEvent('tv_channel_error', { channel_id: id, channel: name, country, detail });
@@ -101,7 +129,8 @@ export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVCh
     const resume = () => {
       if (disposed || !pageShownRef.current || !visualActivity.isLivePlaybackAllowed()) return;
       // Only a channel that has shown a picture: the first load has its own errors.
-      if (!played) return;
+      const droppedOff = drops.current.id === id && drops.current.count > 0;
+      if (!played && !droppedOff) return;
       if (failed) { setReopened((n) => n + 1); return; }
       videoPlaybackManager.play(PLAYER_ID);
       if (!tvSound.off) videoPlaybackManager.claimAudio(PLAYER_ID);
@@ -132,11 +161,22 @@ export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVCh
         trackEvent('tv_channel_play', { channel_id: id, channel: name, country, ms: Math.round(performance.now() - startedAt) });
       }
     };
-    const onWaiting = () => { if (!failed) setStatus('loading'); };
+    const onWaiting = () => {
+      if (failed) return;
+      setStatus('loading');
+      clearTimeout(stallTimer);
+      const from = video.currentTime;
+      stallTimer = setTimeout(() => {
+        if (disposed || failed || video.paused || Math.abs(video.currentTime - from) > 0.5) return;
+        openAgain();
+      }, STALLED_AFTER_MS);
+    };
+    const onEnded = () => { if (!failed) openAgain(); };
     const onError = () => fail(`media ${video.error?.code ?? ''}`.trim());
     video.addEventListener('playing', onPlaying);
     video.addEventListener('waiting', onWaiting);
     video.addEventListener('error', onError);
+    video.addEventListener('ended', onEnded);
 
     if (video.canPlayType('application/vnd.apple.mpegurl')) {
       video.src = url;
@@ -187,12 +227,14 @@ export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVCh
       disposed = true;
       clearTimeout(recoverTimer);
       clearTimeout(stuckTimer);
+      clearTimeout(stallTimer);
       stopReturn();
       stopActivity();
       resumeRef.current = () => {};
       video.removeEventListener('playing', onPlaying);
       video.removeEventListener('waiting', onWaiting);
       video.removeEventListener('error', onError);
+      video.removeEventListener('ended', onEnded);
       hls?.destroy();
       video.pause();
       video.removeAttribute('src');
@@ -219,7 +261,10 @@ export function useTvPlayer(videoRef: RefObject<HTMLVideoElement>, channel: TVCh
   }, [videoRef]);
 
   const toggleMute = useCallback(() => setSound(!tvSound.off), [setSound]);
-  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+  const retry = useCallback(() => {
+    drops.current = { id: null, count: 0, at: 0 };
+    setAttempt((n) => n + 1);
+  }, []);
 
   /** A tap on a stopped picture (headphones or a media key paused it). */
   const resume = useCallback(() => { if (videoRef.current?.paused) resumeRef.current(); }, [videoRef]);
