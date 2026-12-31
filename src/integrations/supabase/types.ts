@@ -4291,6 +4291,7 @@ export type Database = {
           creator_username: string | null
           filled_quantity: number
           id: string
+          max_per_person: number | null
           post_image_url: string | null
           post_title: string | null
           post_type: string | null
@@ -4308,6 +4309,7 @@ export type Database = {
           creator_username?: string | null
           filled_quantity?: number
           id?: string
+          max_per_person?: number | null
           post_image_url?: string | null
           post_title?: string | null
           post_type?: string | null
@@ -4325,6 +4327,7 @@ export type Database = {
           creator_username?: string | null
           filled_quantity?: number
           id?: string
+          max_per_person?: number | null
           post_image_url?: string | null
           post_title?: string | null
           post_type?: string | null
