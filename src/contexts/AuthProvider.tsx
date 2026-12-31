@@ -75,7 +75,7 @@ import { advanceAuthTrace, beginAuthTrace, clearAuthTrace, readAuthTrace } from 
 import { clearEngagementCaches } from '@/lib/clear-engagement-caches';
 import { clearPersistedQueryCache } from '@/lib/query-persist';
 import { supabase } from '@/integrations/supabase/client';
-import { keepIntentForRedirect, keepPlaceForRedirect, oauthErrorAtLoad, oauthSessionCallbackAtLoad, SOCIAL_OAUTH_PENDING_KEY, takeIntentAfterRedirect } from '@/lib/oauth-return';
+import { finishOAuthReturn, takeReturnedSession, keepIntentForRedirect, keepPlaceForRedirect, oauthErrorAtLoad, oauthSessionCallbackAtLoad, SOCIAL_OAUTH_PENDING_KEY, takeIntentAfterRedirect } from '@/lib/oauth-return';
 import {
   activateWalletKey,
   addressFromProvider,
@@ -1416,6 +1416,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         });
       }, 0);
     });
+    // Declared after the listener, so the session it puts in place is heard.
+    const returned = takeReturnedSession();
+    if (returned) {
+      void finishOAuthReturn(supabase.auth, returned).then((why) => {
+        if (!why) return;
+        authLogger.trace?.('identity-return-failed', { reason: why });
+        resumeOpenedAtBootRef.current = false;
+        localStorage.removeItem(SUPA_LOGIN_PENDING_KEY);
+        localStorage.removeItem(SUPA_LOGIN_PENDING_AT_KEY);
+        setIsProcessingRedirect(false);
+        toast.error(_translateCopy("copy.2d6970c5eea7", { defaultValue: "Could not sign in. Try again." }));
+      });
+    }
     return () => sub.subscription.unsubscribe();
   // Empty: everything it needs is behind a ref, so the listener is created once
   // and lives for the provider. See the refs above.
@@ -1435,7 +1448,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       localStorage.removeItem(SUPA_LOGIN_PENDING_KEY);
       localStorage.removeItem(SUPA_LOGIN_PENDING_AT_KEY);
       setIsProcessingRedirect(false);
-    }, 12000);
+      // A sign-in that did come back is still being put in place on a slow line.
+    }, oauthSessionCallbackAtLoad ? 60_000 : 12_000);
     return () => clearTimeout(t);
   }, [isProcessingRedirect]);
 

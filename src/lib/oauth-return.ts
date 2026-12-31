@@ -16,6 +16,63 @@ export function hasOAuthSessionCallback(search: string, hash: string): boolean {
 export const oauthSessionCallbackAtLoad = typeof window !== 'undefined' &&
   hasOAuthSessionCallback(window.location.search, window.location.hash);
 
+/** The two halves of that sign-in, kept in memory until it is in place. */
+let returned: { access_token: string; refresh_token: string } | null = (() => {
+  if (!oauthSessionCallbackAtLoad) return null;
+  for (const params of [new URLSearchParams(window.location.hash.slice(1)), new URLSearchParams(window.location.search)]) {
+    const access_token = params.get('access_token');
+    const refresh_token = params.get('refresh_token');
+    if (access_token && refresh_token) return { access_token, refresh_token };
+  }
+  return null;
+})();
+
+export function takeReturnedSession() {
+  const session = returned;
+  returned = null;
+  return session;
+}
+
+interface ReturnAuth {
+  initialize: () => Promise<{ error: { message: string } | null }>;
+  setSession: (session: { access_token: string; refresh_token: string }) => Promise<{ error: { message: string } | null }>;
+}
+
+/**
+ * Sees a sign-in that came back in the address through. The library asks once
+ * who it belongs to; when that one question fails it drops the sign-in without
+ * a word, and the person is back at the first screen. Resolves with null once
+ * the session is in place, otherwise with the reason.
+ */
+export async function finishOAuthReturn(
+  auth: ReturnAuth,
+  session: { access_token: string; refresh_token: string } | null,
+  pause = 800,
+): Promise<string | null> {
+  const reason = (error: unknown) => (error as Error | null)?.message || 'unknown';
+  // The library only clears the address when its own try works.
+  const clearAddress = () => window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+  let why: string;
+  try {
+    const { error } = await auth.initialize();
+    if (!error) return null;
+    why = reason(error);
+  } catch (error) { why = reason(error); }
+  for (let attempt = 0; session && attempt < 2; attempt++) {
+    if (attempt) await new Promise((resolve) => setTimeout(resolve, pause));
+    try {
+      const { error } = await auth.setSession(session);
+      if (!error) {
+        clearAddress();
+        return null;
+      }
+      why = reason(error);
+    } catch (error) { why = reason(error); }
+  }
+  clearAddress();
+  return why;
+}
+
 /** Why the provider sent them back without a sign-in, in its own words; null when it did not say. */
 export const oauthErrorAtLoad: string | null = (() => {
   if (typeof window === 'undefined') return null;

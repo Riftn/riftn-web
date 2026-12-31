@@ -90,7 +90,12 @@ html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"
 /* Logo turns ink */
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] header:not([data-docs-header]) img[alt*="Riftn" i] { filter: invert(1); }
 /* Media keeps its own white chrome */
-html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_) :is([data-media-full], [data-on-media], [data-video-controls], [data-video-topbar]) :is(*, svg):not([data-shorts-panel] *) { color: #fff !important; }
+/* These end in "anything", so every element is tried against them. A parent
+   named outside :is() lets the browser rule most of the page out at once. */
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_) [data-media-full] :is(*, svg):not([data-shorts-panel] *),
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_) [data-on-media] :is(*, svg):not([data-shorts-panel] *),
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_) [data-video-controls] :is(*, svg):not([data-shorts-panel] *),
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_) [data-video-topbar] :is(*, svg):not([data-shorts-panel] *) { color: #fff !important; }
 /* One step up for words written white: the ink rule above counts #root and won. */
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_):not(#_):not(#_):not(#_) :is([data-media-full], [data-on-media], [data-video-controls]) .text-white:not([data-shorts-panel] *) { color: #fff !important; }
 /* The profile back arrow keeps the media white over a cover, but once it rides
@@ -239,7 +244,8 @@ html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"
 html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"]:not(#_):not(#_) [data-builder-backdrop] { background: var(--sl-page) !important; }
 /* bg-zinc-900/90 buttons get the light control sheen (theme-controls.css), but
    the Minimal Light "black CTA" rule still whitened their labels. */
-html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#app-root, [role="dialog"], [data-vaul-drawer]):not(#_) :is(button, a[role="button"]):is(.bg-zinc-900\/90, .bg-zinc-900\/80):not([data-keep-dark]):not([data-on-media]):not([data-keep-white]):not([data-primary-cta]):not([data-nav-create]) * { color: inherit !important; }
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#app-root, [role="dialog"], [data-vaul-drawer]):not(#_) :is(button, a[role="button"]).bg-zinc-900\/90:not([data-keep-dark]):not([data-on-media]):not([data-keep-white]):not([data-primary-cta]):not([data-nav-create]) *,
+html:is([data-theme="system"], [data-theme="scroller"])[data-system-tone="light"] :is(#app-root, [role="dialog"], [data-vaul-drawer]):not(#_) :is(button, a[role="button"]).bg-zinc-900\/80:not([data-keep-dark]):not([data-on-media]):not([data-keep-white]):not([data-primary-cta]):not([data-nav-create]) * { color: inherit !important; }
 /* Explicitly mark picture scrims. A class-based :has() before descendants
    invalidates the whole root on feed class changes, even in other themes. */
 html:is([data-theme="light"], [data-system-tone="light"]) #root:not(#_):not(#_):not(#_):not(#_) [data-media-scrim] :is(.text-white, [class*="text-white/"], .text-zinc-100, .text-zinc-200, .text-zinc-300) { color: #fff !important; }
