@@ -258,8 +258,8 @@ export function ConversationItem({
             {displayName ? (
               <>
                 <ConversationName user={otherUser}>{displayName}</ConversationName>
-                <OnlineDot address={otherUser?.address} />
                 {username && <span className="text-zinc-500 text-sm truncate">@{username}</span>}
+                <OnlineDot address={otherUser?.address} className="ms-0.5" />
               </>
             ) : (
               <>
