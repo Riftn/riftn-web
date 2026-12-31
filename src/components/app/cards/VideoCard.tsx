@@ -1584,7 +1584,12 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
   // without covering the clip.
   const stripBelow = splitControls && !isDesktopViewport;
   const showCenterPlay = !feedPreview && !splitControls && !isLoading && !!video.videoUrl && !video.isAudio && !isVideoNotReady && !(video.isLivePost && video.isLiveNow) && (!desktopStream || hasError);
-  const controlsVisible = splitControls || !isPlaying || showControls || subsMenuOpen || volumeOpen;
+  // Feed posts keep the picture free: a thin line under it shows how far the
+  // clip is, and the buttons only come back under the pointer or a tap.
+  const thinLine = bareControls && !isContentGated && !isVideoNotReady && !postPage && !hideActions && (feedPreview || desktopFeedHug);
+  const thinLineRef = useRef<HTMLSpanElement>(null);
+  const restHidden = isPlaying || (thinLine && !isTouchPrimary());
+  const controlsVisible = splitControls || !restHidden || showControls || subsMenuOpen || volumeOpen;
   useEffect(() => {
     if (controlsVisible && videoRef.current) setCurrentTime(videoRef.current.currentTime);
   }, [controlsVisible]);
@@ -1780,6 +1785,7 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
       const dur = videoRef.current.duration;
       if (!videoRef.current.ended) setAtEnd(false);
       if (controlsVisible && !scrubbingRef.current) setCurrentTime(ct);
+      if (thinLineRef.current && dur > 0) thinLineRef.current.style.transform = `scaleX(${Math.min(1, ct / dur)})`;
 
       // Track video view progress (fires view when threshold met)
       if (dur > 0) {
@@ -3018,9 +3024,10 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
                   // than growing past a screen.
                   maxHeight: stripBelow ? MAX_MEDIA_HEIGHT - 47 : MAX_MEDIA_HEIGHT,
                 }
-        ), ...(stripBelow ? { paddingBottom: 47, boxSizing: 'content-box' as const, ...(isFullscreen ? { height: 'calc(100dvh - 47px)' } : {}) } : {}) }}
+        ), ...(stripBelow ? { paddingBottom: 47, boxSizing: 'content-box' as const, ...(isFullscreen ? { height: 'calc(100dvh - 47px)' } : {}) } : thinLine ? { paddingBottom: 4, boxSizing: 'content-box' as const } : {}) }}
         data-picture-left={pictureOnLeft || undefined}
         data-video-strip-below={stripBelow || undefined}
+        data-video-thin-line={thinLine || undefined}
         onClick={video.isAudio ? undefined : handleVideoAreaClick}
         onTouchStart={video.isAudio ? undefined : handleTouchStart}
         onTouchEnd={video.isAudio ? undefined : handleTouchEnd}
@@ -3053,7 +3060,7 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
         onFocus={() => setIsFocused(true)}
         onBlur={() => setIsFocused(false)}
       >
-        <div data-video-picture className={stripBelow ? "absolute inset-x-0 top-0 bottom-[47px]" : splitControls || (feedWatch && !isFullscreen) ? "absolute inset-0" : "contents"}>
+        <div data-video-picture className={stripBelow ? "absolute inset-x-0 top-0 bottom-[47px]" : thinLine ? "absolute inset-x-0 top-0 bottom-1" : splitControls || (feedWatch && !isFullscreen) ? "absolute inset-0" : "contents"}>
         {!postPage && !isImmersive && !isFullscreen && !hideActions && !video.isAudio && !isContentGated && !liveFeedPreview && (
           <div ref={tapLayer} aria-hidden="true" className="pointer-events-none absolute inset-0 z-30 overflow-hidden" />
         )}
@@ -3587,7 +3594,7 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
             from the centered Play button; seeking enables once the length is
             known. Audio posts and live streams own their transport. */}
         {!feedPreview && !video.isAudio && !(video.isLivePost && (video.isLiveNow || !video.videoUrl)) && (
-          <div data-video-controls data-video-control-strip={splitControls || (feedWatch && !isFullscreen) || undefined} data-strip-idle={((splitControls || feedWatch) && isPlaying && !showControls && !subsMenuOpen && !volumeOpen) || undefined} data-no-swipe data-controls-hidden={!controlsVisible ? "true" : undefined} data-video-scrubber={bareControls ? 'line' : undefined} className={cn("absolute bottom-0 left-0 right-0 z-10", bareControls ? "pb-1.5" : "px-2 pb-3 pt-6 bg-gradient-to-t from-black/80 to-transparent", bareControls && overlayControls && "pt-8 bg-gradient-to-t from-black/60 to-transparent")}>
+          <div data-video-controls data-video-control-strip={splitControls || (feedWatch && !isFullscreen) || undefined} data-strip-idle={((splitControls || feedWatch) && restHidden && !showControls && !subsMenuOpen && !volumeOpen) || undefined} data-no-swipe data-controls-hidden={!controlsVisible ? "true" : undefined} data-video-scrubber={bareControls ? 'line' : undefined} className={cn("absolute bottom-0 left-0 right-0 z-10", bareControls ? "pb-1.5" : "px-2 pb-3 pt-6 bg-gradient-to-t from-black/80 to-transparent", bareControls && overlayControls && "pt-8 bg-gradient-to-t from-black/60 to-transparent")}>
 
             {bareControls && <div data-video-scrub-surface className="absolute bottom-0 left-0 right-0 h-16 touch-pan-y" />}
 
@@ -3776,6 +3783,12 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
                 }}
               />
 
+          </div>
+        )}
+
+        {thinLine && (
+          <div data-video-line aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-1">
+            <span ref={thinLineRef} className="block h-full origin-left rtl:origin-right" />
           </div>
         )}
 

@@ -199,6 +199,28 @@ html[data-theme] body [data-video-card] [data-video-control-strip] [data-video-g
   [data-video-control-strip] [data-video-time] { display: none; }
 }
 
+/* Feed posts: how far the clip is, in a thin line under the picture. */
+[data-video-line]:not(#_) {
+  background: color-mix(in srgb, var(--video-line, #fff) 28%, #000);
+}
+/* The seek line lies exactly on it, so there is never a second one. */
+[data-video-card] [data-video-thin-line] [data-video-scrubber="line"] [data-scrubber-line] {
+  --video-strip-ink: var(--video-line, #fff);
+  --video-strip-rim: transparent;
+  background-size: 100% 4px, 100% 4px !important;
+  background-position: bottom, bottom !important;
+}
+[data-video-line]:not(#_) > span {
+  background: var(--video-line, #fff);
+  transform: scaleX(0);
+  transition: transform 260ms linear;
+}
+/* Beside a discussion the line keeps to the picture. */
+[data-watch-aspect] > [data-video-line]:not(#_) { left: var(--watch-picture-left, 0px); right: auto; width: var(--watch-picture-width, 100%); }
+html:is([data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) { --video-line: var(--tint-accent); }
+html:is([data-theme="light"], [data-system-tone="light"]) [data-video-thin-line] { --video-line: #111114; }
+html:is([data-theme="light"], [data-system-tone="light"]) [data-video-line]:not(#_) { background: #d4d4d8; }
+
 /* A wide clip on desktop stops above the row of views, tips, share and likes. */
 [data-shorts-wide] [data-shorts-media-slot] { bottom: 56px; }
 
