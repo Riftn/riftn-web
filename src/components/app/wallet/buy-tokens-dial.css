@@ -1,0 +1,143 @@
+.token-dial {
+  --dial-soft: color-mix(in srgb, currentColor 74%, transparent);
+  --dial-line: color-mix(in srgb, currentColor 13%, transparent);
+  --dial-rail: color-mix(in srgb, currentColor 16%, transparent);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.35;
+}
+html:is([data-theme="light"], [data-system-tone="light"]) .token-dial { color: #0b0b0d; }
+
+.token-dial-soft { color: var(--dial-soft); }
+.token-dial [data-unknown] { visibility: hidden; }
+
+.token-dial-amount {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-block: 18px 10px;
+  font-size: 52px;
+  font-weight: 750;
+  line-height: 1;
+  letter-spacing: -.03em;
+  font-variant-numeric: tabular-nums;
+}
+.token-dial-amount img { width: 46px; height: 46px; }
+
+.token-dial-bar { display: flex; align-items: center; gap: 12px; margin: 6px 4px 12px; }
+.token-dial-bar img { width: 44px; height: 44px; object-fit: contain; }
+.token-dial-bar div { flex: 1; height: 8px; overflow: hidden; border-radius: 4px; background: var(--dial-rail); }
+.token-dial-bar i { display: block; height: 100%; background: #f4d49c; transition: width .2s ease-out; }
+html:is([data-theme="light"], [data-system-tone="light"]) .token-dial-bar i { background: #8a6200; }
+
+/* Every stop is a share of this box, so the slider, dots, badges and words line up. */
+.token-dial-track { position: relative; margin-inline: 22px; }
+.token-dial-badges { position: relative; height: 50px; }
+.token-dial-badges img {
+  position: absolute;
+  bottom: 2px;
+  width: 36px;
+  height: 36px;
+  margin-inline-start: -18px;
+  object-fit: contain;
+  transform-origin: 50% 100%;
+  transition: transform .2s ease-out, filter .2s ease-out, opacity .2s ease-out;
+}
+.token-dial-badges img[data-picked] { transform: scale(1.28); }
+html[data-theme] .token-dial img[data-off]:not(#_):not(#_) { filter: grayscale(1) !important; opacity: .6; }
+
+.token-dial-rail { position: relative; height: 44px; }
+.token-dial-rail::before, .token-dial-rail i {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 19px;
+  width: 100%;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--dial-rail);
+}
+.token-dial-rail i { background: currentColor; transition: width .16s ease-out; }
+.token-dial-rail b {
+  position: absolute;
+  top: 18px;
+  width: 8px;
+  height: 8px;
+  margin-inline-start: -4px;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 66%, transparent);
+}
+.token-dial-rail b[data-on] { background: currentColor; }
+.token-dial-rail span {
+  position: absolute;
+  top: 8px;
+  width: 28px;
+  height: 28px;
+  margin-inline-start: -14px;
+  border-radius: 50%;
+  background: var(--kit-chip-active-bg, #fff);
+  box-shadow: inset 0 0 0 1.5px currentColor, inset 0 0 0 5px var(--dial-gap, #121214);
+  transition: inset-inline-start .16s ease-out;
+}
+html:is([data-theme="light"], [data-system-tone="light"]) .token-dial-rail span { --dial-gap: #fff; }
+
+/* The real control lies over the badges, the rail and the words. */
+.token-dial-track input {
+  position: absolute;
+  inset: 0 -14px;
+  z-index: 1;
+  width: calc(100% + 28px);
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.token-dial-track input::-webkit-slider-thumb { width: 28px; height: 28px; }
+.token-dial-track input::-moz-range-thumb { width: 28px; height: 28px; border: 0; }
+.token-dial-track input:focus-visible + .token-dial-rail span { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.token-dial-stops { position: relative; height: 20px; font-size: 13px; color: var(--dial-soft); }
+.token-dial-stops span { position: absolute; width: 48px; margin-inline-start: -24px; text-align: center; }
+.token-dial-stops span[data-picked] { font-weight: 700; color: #fff; }
+html:is([data-theme="light"], [data-system-tone="light"]) .token-dial-stops span[data-picked] { color: #0b0b0d; }
+
+.token-dial-line { display: grid; margin-top: 12px; text-align: center; }
+.token-dial-line strong { font-size: 15px; }
+.token-dial-line span, .token-dial-makes p, .token-dial-makes span, .token-dial-foot { font-size: 13px; }
+
+.token-dial-makes { margin-top: 14px; padding-block: 12px 6px; border-block: 1px solid var(--dial-line); }
+.token-dial-makes p { margin-bottom: 4px; }
+.token-dial-makes div { display: flex; align-items: center; gap: 12px; padding-block: 7px; }
+.token-dial-makes img { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; }
+.token-dial-makes strong { flex: 1; }
+
+.token-dial-pay { display: flex; width: 100%; min-height: 44px; align-items: center; justify-content: space-between; gap: 12px; }
+/* The row runs edge to edge, so a hover wash would touch its words. */
+.token-dial .token-dial-pay:not(#_):hover { background: none; }
+.token-dial-pay strong { display: flex; align-items: center; gap: 4px; text-align: end; }
+/* The sheet's one solid key: white on dark, ink on paper, the accent on scene themes. */
+html[data-theme] .token-dial .token-dial-buy:not(#_):not(#_):not(#_):not(#_) {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 4px;
+  border-radius: 10px;
+  background: var(--kit-chip-active-bg) !important;
+  color: var(--kit-chip-active-ink) !important;
+  font-size: 15px;
+  font-weight: 700;
+  transition: transform .14s ease;
+}
+html[data-theme] .token-dial .token-dial-buy:active:not(#_):not(#_):not(#_):not(#_) { transform: scale(.97); }
+.token-dial-foot { margin-top: 10px; text-align: center; }
+
+/* White words on these accents need a deeper key than a chip does. */
+html:is([data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="island"]) .token-dial {
+  --kit-chip-active-bg: color-mix(in srgb, var(--tint-accent) 72%, #000);
+}
+html[data-theme="glass"] .token-dial-rail span { background: var(--tint-accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  .token-dial * { transition: none !important; }
+}
