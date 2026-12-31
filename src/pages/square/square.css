@@ -114,6 +114,12 @@ html:has(.square){scrollbar-gutter:auto}
 .square-row svg{width:18px;height:18px}
 .square .square-offer{position:absolute;left:50%;bottom:calc(var(--base) + 72px);transform:translateX(-50%);white-space:nowrap}
 .square .square-offer:active{transform:translateX(-50%) scale(.97)}
+.square-radio{position:absolute;left:50%;bottom:calc(var(--base) + 64px);transform:translateX(-50%);display:flex;align-items:center;gap:2px;width:min(440px,calc(100% - 24px));padding:4px;border-radius:14px;background:var(--pane);border:1px solid var(--line)}
+.square-radio p{flex:1;min-width:0;text-align:center}
+.square-radio p :is(b,span){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.square-radio p span{font-size:12px;color:#b9c4e0}
+.square-radio select{height:44px;max-width:120px;padding:0 8px;border:0;border-radius:10px;background:#ffffff14;color:#fff;font:600 14px Manrope,system-ui,sans-serif;text-overflow:ellipsis}
+.square-radio option{background:#0b1226;color:#fff}
 
 .square-feel{position:absolute;left:50%;bottom:var(--base);transform:translateX(-50%);display:flex;border-radius:14px;padding:2px}
 .square-feel button{width:44px;height:44px;font-size:21px;border-radius:12px}
@@ -146,6 +152,9 @@ html:has(.square){scrollbar-gutter:auto}
   .square-host[data-live] .square-row .square-stop{flex:none}
   .square-host[data-live] .square-row .square-look{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
   .square .square-offer{bottom:calc(var(--base) + 190px)}
+  .square-radio{bottom:calc(var(--base) + 190px);flex-wrap:wrap;justify-content:space-between}
+  .square-radio p{order:-1;flex:0 0 100%;padding:6px 8px 2px}
+  .square-radio select{flex:1;max-width:none;font-size:16px}
 }
 @media(max-height:520px){.square-host{top:calc(var(--top) + 52px);bottom:auto;max-height:calc(100% - 80px);overflow:auto}.square-mirror{height:150px}.square-mirror canvas{margin-left:-50px}.square-mirror:not([data-back]) canvas{transform-origin:50px 50%}.square-chat{max-height:52%}}
 /* Upright the picture has its room at the bottom. */

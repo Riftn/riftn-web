@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { DEHUB_MARK_PATH } from '@/components/app/halloween/dehub-mark-path';
+import { MARK, mark } from './mark';
 
 /** Seconds of fireworks off the roof once the year has turned. */
 export const TOAST = 180;
@@ -31,7 +31,7 @@ export function left(now: number) {
 /** What stands over the square: the countdown, then the new year for a day. */
 export const sign = (now: number) => since(now) < DAY ? String(new Date(now).getFullYear()) : left(now);
 
-/** What the lamps show once the year has turned: the year with our mark in the middle of it, the wish, and the mark alone. */
+/** What the lamps show once the year has turned: the year with our mark for its nought, the wish, and the mark alone. */
 export type Scene = 'year' | 'wish' | 'mark';
 /** One round of it, and how often it comes back after the fireworks. */
 const ROUND = 45, AGAIN = 180, SWARM = 2.6;
@@ -82,28 +82,29 @@ export function lines(words: string[], wide: (text: string) => number, [w, h]: [
   }
   return { rows: best, tall };
 }
-/** The mark, as wide and high as it is drawn. */
-const MARK = { x: 507, y: 238, w: 900, h: 1175 };
 /** Where the lamps of a whole picture go, as many as there are, and how far apart. The third number is one for a lamp of the mark. */
 function picture(name: Scene, year: string, wish: string, upright: boolean, most: number) {
   const [w, h] = upright ? [27, name === 'wish' ? 20 : 17] : [58, name === 'year' ? 13 : name === 'wish' ? 16 : 17], art = document.createElement('canvas'), fine = upright ? 22 : 14; art.width = w * fine; art.height = h * fine;
   const pen = art.getContext('2d', { willReadFrequently: true })!; pen.textBaseline = 'alphabetic'; pen.textAlign = 'center';
   const type = (tall: number) => { pen.font = `800 ${tall / 0.72}px Manrope, system-ui, sans-serif`; }, wide = (text: string) => { type(100); return pen.measureText(text).width / 100; };
-  const logo = (x: number, y: number, tall: number) => { const k = tall / MARK.h; pen.save(); pen.translate(x - MARK.w * k / 2, y - tall / 2); pen.scale(k, k); pen.translate(-MARK.x, -MARK.y); pen.fill(new Path2D(DEHUB_MARK_PATH)); pen.restore(); };
-  let middle = [0, 0];
-  if (name === 'mark') logo(art.width / 2, art.height / 2, art.height * 0.98);
+  /** Where the mark goes in this picture: its middle, and how tall it is. */
+  let logo: [x: number, y: number, tall: number] | null = null;
+  if (name === 'mark') logo = [art.width / 2, art.height / 2, art.height * 0.98];
   else if (name === 'year') {
-    const halves = [year.slice(0, 2), year.slice(2)], sizes = halves.map(wide), room = 1.35, tall = Math.min(art.height * 0.74, art.width * 0.98 / (sizes[0] + sizes[1] + room)), all = (sizes[0] + sizes[1] + room) * tall, left = (art.width - all) / 2, foot = art.height / 2 + tall / 2;
-    type(tall); pen.fillText(halves[0], left + sizes[0] * tall / 2, foot); pen.fillText(halves[1], left + all - sizes[1] * tall / 2, foot);
-    middle = [left + (sizes[0] + 0.1) * tall, left + (sizes[0] + room - 0.1) * tall]; logo(left + (sizes[0] + room / 2) * tall, art.height / 2, tall * 1.3);
+    // The mark stands in for the first nought, as tall as the figures beside it.
+    const at = year.indexOf('0'), parts = at < 0 ? [year, ''] : [year.slice(0, at), year.slice(at + 1)], sizes = parts.map(wide), own = at < 0 ? 0 : MARK.w / MARK.h + 0.2;
+    const tall = Math.min(art.height * 0.94, art.width * 0.98 / (sizes[0] + own + sizes[1])), left = (art.width - (sizes[0] + own + sizes[1]) * tall) / 2, foot = art.height / 2 + tall / 2; type(tall);
+    pen.fillText(parts[0], left + sizes[0] * tall / 2, foot); pen.fillText(parts[1], left + (sizes[0] + own + sizes[1] / 2) * tall, foot);
+    if (own) logo = [left + (sizes[0] + own / 2) * tall, art.height / 2, tall];
   } else {
     const { rows, tall } = lines(wish.toLocaleUpperCase(document.documentElement.lang || undefined).split(/\s+/), wide, [art.width * 0.98, art.height]), step = tall * 1.18; type(tall);
     rows.forEach((row, i) => pen.fillText(row, art.width / 2, art.height / 2 + (i - (rows.length - 1) / 2) * step + tall / 2));
   }
-  const { data } = pen.getImageData(0, 0, art.width, art.height), spots: number[] = []; let gap = Math.sqrt(data.reduce((sum, value, i) => i % 4 === 3 && value > 128 ? sum + 1 : sum, 0) / most) || 1;
+  const { data } = pen.getImageData(0, 0, art.width, art.height), spots: number[] = []; let gap = Math.sqrt(data.reduce((sum, value, i) => i % 4 === 3 && value > 128 ? sum + 1 : sum, 0) / most) || 2;
   do {
     spots.length = 0;
-    for (let y = gap / 2; y < art.height; y += gap) for (let x = gap / 2; x < art.width; x += gap) if (data[(Math.floor(y) * art.width + Math.floor(x)) * 4 + 3] > 128) spots.push((x - art.width / 2) / fine, (art.height / 2 - y) / fine, name === 'mark' || x > middle[0] && x < middle[1] ? 1 : 0);
+    for (let y = gap / 2; y < art.height; y += gap) for (let x = gap / 2; x < art.width; x += gap) if (data[(Math.floor(y) * art.width + Math.floor(x)) * 4 + 3] > 128) spots.push((x - art.width / 2) / fine, (art.height / 2 - y) / fine, 0);
+    if (logo) for (const [x, y] of mark(gap / logo[2])) spots.push((logo[0] - art.width / 2 + x * logo[2]) / fine, (art.height / 2 - logo[1] + y * logo[2]) / fine, 1);
     gap *= 1.02;
   } while (spots.length / 3 > most);
   return { spots, apart: gap / 1.02 / fine };
@@ -143,7 +144,7 @@ export function newYear(time: { value: number }, high: { value: number }, { fine
         // White gold while it counts. The new year runs through every colour.
         vec3 gold = mix(vec3(1.7, 1.12, .5), vec3(2.3, 2., 1.6), beat), many = .75 + .75 * cos(6.28318 * (p.x * .022 + p.y * .012 - time * .12 + vec3(0., .33, .67)));
         // The wet ground gathers them, so there they are fainter.
-        c = mix(gold, mix(many * 1.5 + .25, vec3(2.1, 2.2, 2.4), step(1.5, to4.x) * (1. - off)), party) * on * (cameraPosition.y < 0. ? .3 : 1.);
+        c = mix(gold, mix(many * 1.5 + .25, vec3(1.7, 1.8, 1.95), step(1.5, to4.x) * (1. - off)), party) * on * (cameraPosition.y < 0. ? .3 : 1.);
       }`,
     fragmentShader: 'varying vec3 c; void main() { float d = length(gl_PointCoord - .5) * 2., f = max(0., 1. - d); gl_FragColor = vec4(c * (smoothstep(.62, .3, d) + .35 * f * f), 1.); }',
   }));
@@ -168,10 +169,10 @@ export function newYear(time: { value: number }, high: { value: number }, { fine
   sparks.frustumCulled = false; sparks.renderOrder = 8; sparks.visible = false; group.add(sparks);
 
   let shown = '', stood = false, size = 0.3; const pictures = new Map<string, ReturnType<typeof picture>>();
+  const drawn = (name: Scene, year: string, upright: boolean) => { const key = name + upright; let made = pictures.get(key); if (!made) pictures.set(key, made = picture(name, year, wish, upright, count)); return made; };
   /** Once the year has turned the lamps show whole pictures, and share them out as they come. */
   const show = (name: Scene, year: string, upright: boolean, hidden: boolean) => {
-    const key = name + upright; let made = pictures.get(key); if (!made) pictures.set(key, made = picture(name, year, wish, upright, count));
-    const { spots, apart } = made, all = spots.length / 3, middle = upright ? 24 : name === 'year' ? 20.5 : 19;
+    const key = name + upright, { spots, apart } = drawn(name, year, upright), all = spots.length / 3, middle = upright ? 24 : name === 'year' ? 20.5 : 19;
     from.array.set(to.array); for (let i = 0; i < count; i++) from.array[i * 4 + 3] = lit.array[i];
     for (let i = 0; i < count; i++) { const on = i < all, k = (on ? i : i % all) * 3; to.array.set([spots[k], middle + spots[k + 1], hall + 13], i * 4); lit.array[i] = on ? 1 + spots[k + 2] : 0; }
     size = apart * 1.5; look.moved.value = time.value; look.flight.value = calm || hidden ? 0.01 : 0.8; look.home.value.set(0, upright ? 24 : 19.5, hall + 13, upright ? 12.5 : 27);
@@ -201,6 +202,8 @@ export function newYear(time: { value: number }, high: { value: number }, { fine
     step(now: number, upright: boolean) {
       const text = sign(now), rest = until(now), gone = since(now), last = rest <= 10; group.visible = !!text; this.dark = rest <= MINUTE ? Math.min(1, (MINUTE - rest) / 3) : Math.max(0, 1 - gone / 2); this.alone = rest <= MINUTE ? this.dark : gone < TOAST ? Math.min(1, (TOAST - gone) / 3) : 0;
       if (!text) return;
+      // The pictures are worked out one by one before they are needed, so that nothing halts at midnight.
+      if (rest > 12 && rest < 50) drawn((['year', 'wish', 'mark'] as const)[Math.floor(rest) % 3], String(new Date(now).getFullYear() + 1), upright);
       const act = gone < DAY ? scene(gone) : null;
       if (!act) { if (text !== shown || upright !== stood) write(text, upright); }
       else if (act.name + upright !== shown) show(act.name, text, upright, act.fly > 0.9);

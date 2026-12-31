@@ -6,8 +6,9 @@ import { RUN, snowy, stamina, WALK } from './gait';
 import { folk } from './folk';
 import { ACTS, ground, heading, nearest, out, settle, STAND, type Seat } from './ground';
 import { arrived, clock as hour, since, TOAST, turning as midnight } from './newyear';
-import { looks, pace } from './pace';
+import { looks, pace, remember, suits } from './pace';
 import { winter } from './season';
+import type { Tuned } from './radio';
 import { FIRST, stroller } from './visitors';
 import { evening } from './sound';
 import { FIRST as CAST, troupe } from './troupe';
@@ -56,7 +57,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   canvas.tabIndex = -1; host.append(canvas);
   const scene = new T.Scene(), camera = new T.PerspectiveCamera(58, 1, 0.1, 900);
   // A graphics card of its own has the memory for more. One that lives in the processor shares the computer's, and that is what runs out first.
-  const pen = renderer.getContext(), told = pen.getExtension('WEBGL_debug_renderer_info'), strong = fine && /nvidia|geforce|radeon (rx|pro)|apple m\d/i.test(String(pen.getParameter(told ? told.UNMASKED_RENDERER_WEBGL : pen.RENDERER)));
+  const pen = renderer.getContext(), told = pen.getExtension('WEBGL_debug_renderer_info'), card = String(pen.getParameter(told ? told.UNMASKED_RENDERER_WEBGL : pen.RENDERER)), strong = fine && /nvidia|geforce|radeon (rx|pro)|apple m\d/i.test(card), light = suits(card);
   const quality: Quality = { fine, mirror: strong ? 0.5 : fine ? 0.42 : weak ? 0.22 : 0.34, rest: !strong, samples: strong ? 4 : 2, bloom: fine ? 6 : 5 }, most = strong ? 5.5e6 : 2.3e6;
   let ratio = Math.min(devicePixelRatio, fine ? 1.75 : weak ? 1.25 : 1.6);
   let across = 1, down = 1;
@@ -270,14 +271,15 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     renderer.info.reset(); place.draw(camera, clock); names();
     if (sound) {
       if (clock > counted) { counted = clock + 0.5; company = 0; for (const [n, { x, z }] of people.people) if (n !== me && (x - spot.x) ** 2 + (z - spot.z) ** 2 < 100) company++; }
-      const { elements } = camera.matrixWorld; sound.step({ eye: camera.position, right: [elements[0], elements[2]], crowd: company, landed: people.landed, me, at: spot }, hour()); sound.show(place.show.into, since(hour()) < TOAST ? -1 : place.show.which, hour());
+      const { elements } = camera.matrixWorld; sound.step({ eye: camera.position, right: [elements[0], elements[2]], crowd: company, landed: people.landed, me, at: spot }, hour()); sound.show(place.show.into, since(hour()) < TOAST ? -1 : place.show.which, hour()); place.thump(sound.thump());
     }
     const { index, away } = nearest(spot.x, spot.z, corners);
     report.near(index, away, Math.hypot(spot.x - STAND.x, spot.z - STAND.z) < 6.5, beside());
     if (index !== close) close = index;
   };
-  const keep = pace(looks(Math.min(ratio, Math.sqrt(most / (across * down || 1))), finger), 0, way => { ratio = way.ratio; full = way.mirror && way.glow; size(); place.shine(way.mirror, way.glow); }, finger);
-  let stuck = 0, full = true, shown = 0, seen = 0;
+  const keep = pace(looks(Math.min(ratio, Math.sqrt(most / (across * down || 1))), finger), light, (sharp, now) => { if (sharp !== ratio) { ratio = sharp; size(); } full = !now; place.shine(now < 1, now < 2); }, remember, finger);
+  place.shine(light < 1, light < 2);
+  let stuck = 0, full = !light, shown = 0, seen = 0;
   const loop = (now: number) => {
     const ms = Math.min(100, now - (before || now)); before = now;
     if (document.hidden) return;
@@ -348,9 +350,9 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     /** The sound of the evening, off or on, and in the background while someone speaks. */
     quiet: (yes: boolean) => sound?.quiet(yes),
     voice: (yes: boolean) => sound?.voice(yes),
-    /** The music stand, off or on, and its speakers for whoever performs there. */
+    /** The radio in the stand, off or on, and what it is tuned to. */
     music: (yes: boolean) => { sound?.music(yes); place.music(yes); },
-    speakers: sound?.speakers ?? null,
+    station: (url: string, told: (state: Tuned) => void) => sound?.station(url, told),
     /** Shows the voice of a corner as light. level says how loud it is, null when nobody speaks there any more. */
     hear: place.voice,
     /** Turns a host round to face their own giant, or back to the crowd. */

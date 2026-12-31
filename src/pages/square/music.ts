@@ -86,21 +86,21 @@ export function music(air: BaseAudioContext, out: AudioNode, room: AudioNode, hi
     if (!last) for (let i = 0; i < 8; i++) { jingle(when(i / 2), i % 2 ? 0.03 : 0.055); if (part !== 2 && i % 4 === 0) drum(when(i / 2), 0.2); if (part !== 2 && i % 4 === 2) brush(when(i / 2), 0.06, -0.2); }
   };
   const clap = (at: number, loud: number) => { const node = air.createBufferSource(), body = air.createBiquadFilter(), shape = fade(at, 0.002, loud, 0.015, 0.14); node.buffer = hiss; body.type = 'bandpass'; body.frequency.value = 1700; body.Q.value = 0.8; node.connect(body).connect(shape).connect(all); node.start(at, Math.random() * 2, 0.2); };
-  /** One bar of what the music stand plays. */
-  const groove = (n: number, at: number, party: boolean) => {
-    const { chord, tune, drums, bass, bells, last } = written(n, party), up = chord.slice(1), when = (beats: number) => at + beats * BEAT;
-    strings(chord, at, 0.034, drums > 1 ? 1500 : 1000);
-    if (bass) for (const [beat, high, long] of [[0, 12, 0.7], [0.75, 12, 0.3], [1.5, 24, 0.35], [2.5, 12, 0.6], [3.5, 19, 0.35]]) deep(chord[0] + high, when(beat), BEAT * long, 0.075);
-    if (drums) for (let i = 0; i < 4; i++) { if (drums > 1 || i % 2 === 0) drum(when(i), 0.26); if (drums > 1 && i % 2) clap(when(i), 0.11); brush(when(i + 0.5), 0.045, 0.2); if (drums > 1) brush(when(i + 0.75), 0.016, -0.25); }
-    if (last && drums) for (let i = 0; i < 6; i++) clap(when(2.5 + i / 4), 0.025 + i * 0.012);
+  /** One bar of the first minutes of the year. */
+  const groove = (n: number, at: number) => {
+    const { chord, tune, bells, last } = written(n), up = chord.slice(1), when = (beats: number) => at + beats * BEAT;
+    strings(chord, at, 0.034, 1500);
+    for (const [beat, high, long] of [[0, 12, 0.7], [0.75, 12, 0.3], [1.5, 24, 0.35], [2.5, 12, 0.6], [3.5, 19, 0.35]]) deep(chord[0] + high, when(beat), BEAT * long, 0.075);
+    for (let i = 0; i < 4; i++) { drum(when(i), 0.26); if (i % 2) clap(when(i), 0.11); brush(when(i + 0.5), 0.045, 0.2); }
+    if (last) for (let i = 0; i < 6; i++) clap(when(2.5 + i / 4), 0.025 + i * 0.012);
     // Short chords between the beats, and the tune on top.
-    for (const beat of drums ? [0.5, 1.25, 2.5, 3.25] : [0, 2]) up.forEach((step, i) => pluck(step + (i ? 0 : 12), when(beat), 0.034, i % 2 ? 0.5 : -0.5));
-    for (const { at: beat, step } of tune) { pluck(step, when(beat), 0.12, 0.1); bell(step + 12, when(beat), 0.022, -0.15); }
-    if (bells) [0, 1.5, 3].forEach((beat, i) => bell(up[(i + n) % up.length] + 24, when(beat), 0.045, (i - 1) * 0.5));
+    for (const beat of [0.5, 2.5]) up.forEach((step, i) => pluck(step + (i ? 0 : 12), when(beat), 0.034, i % 2 ? 0.5 : -0.5));
+    for (const { at: beat, step } of tune) pluck(step, when(beat), 0.13, 0.1);
+    if (bells) [0, 2].forEach((beat, i) => bell(up[(i + n) % up.length] + 24, when(beat), 0.045, i - 0.5));
   };
   /** The last minute of the year: it winds up, bar by bar, and holds its breath for the last ten seconds. left: bars until midnight. */
   const winding = (left: number, at: number) => {
-    const chord = written(left % 4 ? 80 : 81, true).chord, part = Math.max(0, 1 - left / 26), when = (beats: number) => at + beats * BEAT;
+    const chord = written(left % 4 ? 80 : 81).chord, part = Math.max(0, 1 - left / 26), when = (beats: number) => at + beats * BEAT;
     strings(chord, at, 0.03 + 0.03 * part, 700 + 2400 * part);
     if (left > 4) { for (let i = 0; i < 4; i++) drum(when(i), 0.2 + 0.08 * part); for (let i = 0; i < 16; i++) if (left < 13 || i % 2 === 0) pluck(chord[1 + (i * 3 + left) % (chord.length - 1)] + (left < 13 ? 12 : 0), when(i / 4), 0.045 + 0.05 * part, i % 2 ? 0.4 : -0.4); deep(chord[0] + 12, at, BAR, 0.08); }
     // A roll that gets louder and quicker right up to the stroke.
@@ -109,12 +109,12 @@ export function music(air: BaseAudioContext, out: AudioNode, room: AudioNode, hi
   };
   const ready = queue(), due = bars(); let carol: Bar[] | null = null;
   return {
-    /** What the stand plays, called over and over. now: seconds by the clock, or null for silence. rest: how many of them until the new year, and whether it is New Year. */
-    stand(now: number | null, rest: number, party: boolean) {
+    /** The music of the turn of the year, called over and over. now: seconds by the clock, or null for silence. rest: how many of them until the new year. */
+    stand(now: number | null, rest: number) {
       const here = air.currentTime, { fresh, over, list } = ready(now);
       if (over) all.gain.setTargetAtTime(0, here, 0.35);
       if (fresh) { all.gain.cancelScheduledValues(here); all.gain.setTargetAtTime(1, here, 0.4); }
-      for (const n of list) { const wait = n * BAR - now!, left = Math.round((rest - wait) / BAR), at = here + Math.max(0, wait); if (left > 0 && left <= 26) winding(left, at); else groove(n, at, party); }
+      for (const n of list) { const wait = n * BAR - now!, left = Math.round((rest - wait) / BAR), at = here + Math.max(0, wait); if (left > 0 && left <= 26) winding(left, at); else groove(n, at); }
     },
     /** Called over and over. into: seconds into the show, or null when there is none to hear. show: which one it is, as each has another carol, or less than nought for midnight on New Year's Eve. */
     play(into: number | null, show = 0) {

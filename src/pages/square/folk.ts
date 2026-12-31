@@ -62,6 +62,8 @@ export function folk(people: People, corners: Corner[], winter: boolean, dice = 
       // They go past on the side they are already on.
       const side = rx * dz - rz * dx > 0 ? -1 : 1; nx += -rz / off * side * pace * -1; nz += rx / off * side * pace * -1;
     }
+    // Going round something is no faster than going straight on.
+    const long = Math.hypot(nx - one.at[0], nz - one.at[1]); if (long > pace) { nx = one.at[0] + (nx - one.at[0]) / long * pace; nz = one.at[1] + (nz - one.at[1]) / long * pace; }
     const [sx, sz] = settle(nx, nz, corners), done = Math.hypot(sx - one.at[0], sz - one.at[1]);
     one.stuck = done < pace * 0.3 ? one.stuck + dt : 0; if (done > 1e-4) one.face = Math.atan2(sx - one.at[0], sz - one.at[1]); one.at = [sx, sz]; return one.stuck > 1.2;
   };

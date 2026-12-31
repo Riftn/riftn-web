@@ -23,6 +23,7 @@ import { loudness, REACH } from './ground';
 import { HostPanel } from './HostPanel';
 import { randomLook, wear } from './look';
 import { SquareChat } from './SquareChat';
+import { SquareRadio } from './SquareRadio';
 import { TipHat } from './TipHat';
 import { stillUrl, useSquare, type Refusal } from './useSquare';
 import { strollers } from './visitors';
@@ -185,10 +186,10 @@ export default function SquarePage() {
       </nav>}
       {state === 'in' && !broken && <>
         {hosting >= 0 ? <HostPanel key={hosting} corner={hosting} square={square} refused={refused} close={() => setHosting(-1)} />
-          : near.close && !hall && corners[near.corner] ? <button className="square-main square-offer" onClick={() => me.signedIn ? setHosting(near.corner) : signIn()}>{t('square.hostHere', 'Host a town hall here')}</button>
+          : near.close && !near.stand && !hall && corners[near.corner] ? <button className="square-main square-offer" onClick={() => me.signedIn ? setHosting(near.corner) : signIn()}>{t('square.hostHere', 'Host a town hall here')}</button>
             : near.act && square.tips?.to.includes(near.act) ? <TipHat key={near.act} to={near.act} square={square} embedded={embedded} signIn={signIn} />
-            : near.stand && !quiet ? <button className="square-main square-offer" onClick={tune}>{music ? t('square.musicOff', 'Turn the music off') : t('square.musicOn', 'Turn the music on')}</button>
               : null}
+        <SquareRadio walk={walk} ready={arrived === 2} on={music} shown={near.stand && !quiet && hosting < 0} onSwitch={tune} />
         <SquareChat square={square} refused={refused} signIn={signIn} />
         <div className="square-feel" role="group" aria-label={t('square.react', 'React')}>
           {reactions.map(([name, face]) => <button key={name} aria-label={name} onClick={() => square.emote(name)}>{face}</button>)}
