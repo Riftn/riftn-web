@@ -23,9 +23,10 @@ export type ReplyPolicy = 'public' | 'followers' | 'following' | 'mentioned';
 /**
  * Who may see a post (riftn-backend common/util/post-visibility). Absent means everyone.
  * 'self' ("Only me") is only ever sent when making a post: the server stores it
- * as a direct post that names nobody, so it reads back as 'direct'.
+ * as a direct post that names nobody, so it reads back as 'direct'. 'lists'
+ * goes out with the people on the picked lists and also reads back as 'direct'.
  */
-export type PostVisibility = 'public' | 'followers' | 'direct' | 'self';
+export type PostVisibility = 'public' | 'followers' | 'direct' | 'self' | 'lists';
 
 // Types based on Riftn API response (supports both API field naming conventions)
 export interface DeHubUser {
@@ -385,7 +386,11 @@ export interface DeHubNFT {
   /** Who may reply; absent means anyone. */
   replyPolicy?: 'public' | 'followers' | 'following' | 'mentioned';
   /** Who may see it; absent means everyone. */
-  visibility?: 'public' | 'followers' | 'direct';
+  visibility?: PostVisibility;
+  /** A direct post only its author can read. */
+  justMe?: boolean;
+  /** A direct post for people on the author's lists. */
+  toLists?: boolean;
   /**
    * The creator published this for children — the Kids Mode allowlist.
    *

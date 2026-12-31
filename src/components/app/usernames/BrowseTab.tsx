@@ -32,7 +32,6 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { LiquidGlassBubble } from '@/components/ui/liquid-glass-bubble';
 import { PageRowsLoading, PageSection, PageEmpty } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
-import { UsernameExamples } from './UsernameExamples';
 import { useBrowseUsernames, type UsernameSort } from '@/hooks/use-username-market';
 import { useDebouncedValue } from '@/hooks/use-debounced-value';
 import { UsernameCard } from './UsernameCard';
@@ -208,10 +207,6 @@ export function BrowseTab() {
             ))}
           </div>
         </PageSection>
-      )}
-
-      {!search && !debouncedSearch && !handle && activeFilters === 0 && (
-        <UsernameExamples query={query} />
       )}
 
       <BuyUsernameDrawer

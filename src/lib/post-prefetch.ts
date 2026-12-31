@@ -11,6 +11,7 @@ import type { DeHubNFT, LiveStream } from '@/lib/api/dehub';
 import { getAuthToken } from '@/lib/api/dehub/core';
 import { noteImageSizes } from '@/lib/image-size-hints';
 import { noteCoAuthors } from '@/lib/co-author-store';
+import { showTestVersions } from '@/lib/post-test';
 
 interface PostPrefetch {
   id: string;
@@ -54,6 +55,7 @@ export async function takePrefetchedPost(tokenId: string): Promise<DeHubNFT | nu
   if (!data) return null;
   noteImageSizes(data);
   noteCoAuthors(data);
+  showTestVersions(data);
   const nft = ('result' in (data as object) ? (data as { result: unknown }).result : data) as DeHubNFT | null;
   return nft && typeof nft === 'object' && String((nft as DeHubNFT).tokenId) === tokenId ? nft : null;
 }

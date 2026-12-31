@@ -83,7 +83,7 @@ export interface BaseFeedItem {
   /** Who may reply; absent means anyone. */
   replyPolicy?: 'public' | 'followers' | 'following' | 'mentioned';
   /** Who may see it; absent means everyone. */
-  visibility?: 'public' | 'followers' | 'direct';
+  visibility?: import('@/lib/api/dehub/types').PostVisibility;
   /**
    * The creator published this for children — the Kids Mode allowlist.
    *

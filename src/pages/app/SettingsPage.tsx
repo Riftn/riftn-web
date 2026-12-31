@@ -8,6 +8,7 @@ import { tokenLabel } from '@/lib/token-label';
 import { useState, useRef, useEffect, useCallback, useId, useMemo, useDeferredValue, type CSSProperties } from 'react';
 import { DhbCoin } from '@/components/app/DhbAmount';
 import { cn } from '@/lib/utils';
+import ListMessagesIcon from '@/components/ui/cut-icons/message-envelope';
 import { useDragTabIndicator } from '@/hooks/use-drag-tab-indicator';
 import { IslandAction, PageBody, PageIsland, usePhonePill } from '@/components/app/page-kit/PageKit';
 import { useGlobalDropZone } from '@/hooks/use-global-drop-zone';
@@ -181,13 +182,14 @@ import { ShareIconSetting } from '@/components/app/settings/ShareIconSetting';
 import { DoubleTapReactionSetting } from '@/components/app/settings/DoubleTapReactionSetting';
 import { ChatTextSizeSetting } from '@/components/app/settings/ChatTextSizeSetting';
 import { setActivityBarHidden, useActivityShelfPreferences } from '@/lib/activity-shelf-preferences';
-import { ChatOwnBubbleSetting, ChatPeopleColoursSetting, MessagesPillsSetting } from '@/components/app/settings/ChatOwnBubbleSetting';
+import { AllChatsBubbleSetting, ChatOwnBubbleSetting, ChatPeopleColoursSetting, MessagesPillsSetting } from '@/components/app/settings/ChatOwnBubbleSetting';
 import { ChristmasDecorSetting } from '@/components/app/settings/ChristmasDecorSetting';
 import { NavBarColourSetting, NavCentreSetting, NavFivesSetting, NavIconsSetting, NavShrinkSetting } from '@/components/app/settings/NavBarSetting';
 import { ArrivalLookSetting } from '@/components/app/settings/ArrivalLookSetting';
 import { ChatDeleteChoiceSetting } from '@/components/app/settings/ChatDeleteChoiceSetting';
 import { ChatMediaSetting } from '@/components/app/settings/ChatMediaSetting';
 import { ChatReactionStyleSetting } from '@/components/app/settings/ChatReactionStyleSetting';
+import { EventRemindersSetting } from '@/components/app/settings/EventRemindersSetting';
 import { PublicChatAlertsSetting } from '@/components/app/settings/PublicChatAlertsSetting';
 import { WalletMenuContent } from '@/components/app/WalletMenuContent';
 import { useDhbHoldings } from '@/hooks/use-dhb-holdings';
@@ -1812,6 +1814,7 @@ function NotificationSettings() {
             onCheckedChange={handleToggle('mentions')}
             disabled={isDisabled}
           />
+          <EventRemindersSetting />
         </div>
       </div>
 
@@ -4282,7 +4285,7 @@ function SmartRepliesToggle() {
 function MessagesSettings() {
   const { statusesHidden } = useActivityShelfPreferences();
   const { t } = useTranslation();
-  const { whoCanMessage, doNotDisturb, isUpdating: isDmUpdating, updateWhoCanMessage, updateDoNotDisturb } = useDmSettings();
+  const { whoCanMessage, doNotDisturb, listMessages, updateListMessages, isUpdating: isDmUpdating, updateWhoCanMessage, updateDoNotDisturb } = useDmSettings();
 
   return (
     <div className="space-y-6">
@@ -4331,6 +4334,14 @@ function MessagesSettings() {
             action={<MessageFeeControl />}
           />
 
+          <SettingToggle
+            icon={ListMessagesIcon}
+            anchor="list-messages"
+            title={t('settings.listMessages', 'Messages sent to a list')}
+            defaultChecked={listMessages}
+            onCheckedChange={updateListMessages}
+          />
+
           {/* Do Not Disturb */}
           <SettingToggle
             icon={Ban}
@@ -4358,6 +4369,7 @@ function MessagesSettings() {
             title={t('notes.showStatusBar', 'Show status bar')}
             action={<Switch checked={!statusesHidden} onCheckedChange={show => setActivityBarHidden(!show, 'status')} />}
           />
+          <AllChatsBubbleSetting />
           <SmartRepliesToggle />
           <SettingsRow
             icon={<Lock />}

@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { DEHUB_API_BASE, getAuthToken } from '@/lib/api/dehub';
 import { MARK_ALL_READ_KEY, notificationKeys } from '@/hooks/use-notifications';
 import { customNotificationKeys } from '@/hooks/use-custom-notifications';
+import { applyAccountSync } from '@/lib/account-sync';
 
 /**
  * Keep both notification stores live for the whole session.
@@ -43,6 +44,8 @@ export function useNotificationRealtime() {
       }, 150);
     };
 
+    const onAccountSync = (sync?: { what?: string; chatId?: string }) => applyAccountSync(queryClient, walletAddress, sync);
+
     const token = getAuthToken();
     const identity = { address: walletAddress.toLowerCase(), ...(token ? { token } : {}) };
     // socket.io is loaded on demand so signed-out visitors never download it
@@ -61,6 +64,7 @@ export function useNotificationRealtime() {
       });
       socket.on('notification', refresh);
       socket.on('connect', refresh);
+      socket.on('accountSync', onAccountSync);
     }).catch(() => { /* realtime is a bonus; the poll still runs */ });
 
     // A content-free ping the database sends whenever this wallet's
@@ -99,6 +103,7 @@ export function useNotificationRealtime() {
       if (socket) {
         socket.off('notification', refresh);
         socket.off('connect', refresh);
+        socket.off('accountSync', onAccountSync);
         socket.disconnect();
       }
       void supabase.removeChannel(channel);

@@ -285,6 +285,7 @@ const FiltersPage = React.lazy(() => import("./pages/app/FiltersPage"));
 const DebatesPage = React.lazy(() => import("./pages/app/DebatesPage"));
 const NftMarketProPage = React.lazy(() => import("./pages/app/NftMarketProPage"));
 const PostReactionsPage = React.lazy(() => import("./pages/app/PostReactionsPage"));
+const PostTestPage = React.lazy(() => import("./pages/app/PostTestPage"));
 // Resolve the post page's code without rendering it: once it is in hand
 // (main.tsx waits a moment for it on a post link) the post is part of the
 // first render instead of a second pass behind a loading state.
@@ -328,6 +329,7 @@ const CompanyCareersPage = React.lazy(() => import("./pages/app/CompanyCareersPa
 const JobPage = React.lazy(() => import("./pages/app/JobPage"));
 const PostJobPage = React.lazy(() => import("./pages/app/PostJobPage"));
 const CommunityPage = lazyWithRetry(() => import("./pages/app/CommunityPage"));
+const ListInvitePage = React.lazy(() => import("./pages/app/ListInvitePage"));
 const CommunityInvitePage = React.lazy(() => import("./pages/app/CommunityInvitePage"));
 const StoreDetailPage = React.lazy(() => import("./pages/app/StoreDetailPage"));
 const EventPage = React.lazy(() => import("./pages/EventPage"));
@@ -1143,6 +1145,7 @@ function OpenApp() {
             <Route path="/dao" element={null} />
             <Route path="/stake" element={null} />
             <Route path="/communities" element={null} />
+            <Route path="/lists/join/:token" element={<HeldPage><ListInvitePage /></HeldPage>} />
             <Route path="/communities/join/:code" element={<HeldPage><CommunityInvitePage /></HeldPage>} />
             <Route path="/communities/:slug" element={<HeldPage><CommunityPage /></HeldPage>} />
 
@@ -1258,6 +1261,7 @@ function OpenApp() {
               <Route path="work/:jobKey" element={<Suspense fallback={<PageLoader />}><BountyLegacyRedirect /></Suspense>} />
               <Route path="work/:jobKey/edit" element={<Suspense fallback={<PageLoader />}><BountyLegacyRedirect suffix="/edit" /></Suspense>} />
 
+              <Route path="lists/join/:token" element={<HeldPage><ListInvitePage /></HeldPage>} />
               <Route path="communities/join/:code" element={<HeldPage><CommunityInvitePage /></HeldPage>} />
               <Route path="communities/:slug" element={<HeldPage><CommunityPage /></HeldPage>} />
               <Route path="post/:postId" element={<Suspense fallback={<PageLoader />}><SinglePostPage /></Suspense>} />
@@ -1272,6 +1276,7 @@ function OpenApp() {
               <Route path="post/:postId/info" element={<Suspense fallback={<PageLoader />}><PostInfoPage /></Suspense>} />
               <Route path="post/:postId/duets" element={<Suspense fallback={<PageLoader />}><DuetsPage /></Suspense>} />
               <Route path="post/:postId/reactions" element={<Suspense fallback={<PageLoader />}><PostReactionsPage /></Suspense>} />
+              <Route path="post/:postId/test" element={<Suspense fallback={<PageLoader />}><PostTestPage /></Suspense>} />
               {/* Launchpad — hidden, no nav links, reachable by URL only */}
               <Route path="launchpad" element={<HeldPage><LaunchpadPage /></HeldPage>}>
                 <Route path="create" element={<HeldPage><LaunchpadCreatePage /></HeldPage>} />
@@ -1360,6 +1365,7 @@ function OpenApp() {
             <Route path="/post/:postId" element={<Suspense fallback={<PageLoader />}><SinglePostPage /></Suspense>} />
             <Route path="/post/:postId/info" element={<Suspense fallback={<PageLoader />}><PostInfoPage /></Suspense>} />
             <Route path="/post/:postId/reactions" element={<Suspense fallback={<PageLoader />}><PostReactionsPage /></Suspense>} />
+            <Route path="/post/:postId/test" element={<Suspense fallback={<PageLoader />}><PostTestPage /></Suspense>} />
             <Route path="/post/:postId/duets" element={<Suspense fallback={<PageLoader />}><DuetsPage /></Suspense>} />
             <Route path="/video/:tokenId" element={<Suspense fallback={<PageLoader />}><SinglePostPage /></Suspense>} />
 

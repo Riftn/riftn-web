@@ -5270,6 +5270,30 @@ function buildCoStreamHtml(room) {
   });
 }
 
+/**
+ * An invite to a Friends list, /lists/join/<token>: who asks and the name they
+ * gave the list. Who is on it is never shown, and the page is never indexed.
+ * Copy mirrors en.json network.invite, which ListInvitePage.tsx renders.
+ */
+function buildListInviteHtml(token, invite) {
+  const canonicalUrl = `${APP_URL}/app/lists/join/${token}`;
+  const owner = invite.owner || {};
+  const name = owner.displayName || (owner.username ? `@${owner.username}` : 'Someone');
+  const title = `${name} invites you to a list: ${invite.title}`;
+  const description = `Join and you and ${name} follow each other. You can leave any time.`;
+  return entityHtml({
+    canonicalUrl,
+    title,
+    description,
+    image: invite.cover || shareImage('invite'),
+    noindex: true,
+    heading: title,
+    breadcrumb: `<a href="${APP_URL}">Riftn</a>`,
+    bodyHtml: `<p>${escHtml(description)}</p>`,
+    jsonLd: { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: canonicalUrl },
+  });
+}
+
 /** A filter someone made: its name, who made it and the Filters card. */
 const FILTER_PATH = /^\/(?:app\/)?filter\/([a-f\d]{24})\/?$/i;
 
@@ -6915,6 +6939,8 @@ function shouldServeSSR(pathname) {
   if (/^\/(?:app\/)?events\/\d+/.test(pathname)) return true;
   // A company's jobs, and one job. `careers` is a reserved ROUTE_SEGMENT.
   if (/^\/(?:app\/)?careers\/[^/]+(?:\/[^/]+)?\/?$/.test(pathname)) return true;
+  // An invite to someone's list, rendered from the API below.
+  if (/^\/(?:app\/)?lists\/join\/[A-Za-z0-9]{12}\/?$/.test(pathname)) return true;
   // A co-stream invite link, rendered from PostgREST below.
   if (/^\/app\/live\/join\/[0-9a-fA-F-]{36}\/?$/.test(pathname)) return true;
   // A single governance proposal, rendered from PostgREST below.
@@ -10915,6 +10941,19 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
       }));
     }
     return entityMiss(stage);
+  }
+
+  const listInviteMatch = cleanPath.match(/^\/(?:app\/)?lists\/join\/([A-Za-z0-9]{12})$/);
+  if (listInviteMatch) {
+    const answer = await fetch(`https://api.dehub.io/api/lists/invite/${listInviteMatch[1]}`, { signal: AbortSignal.timeout(4000) }).catch(() => null);
+    const invite = answer?.ok ? (await answer.json().catch(() => null))?.result : null;
+    if (invite?.title) {
+      return guard(new Response(buildListInviteHtml(listInviteMatch[1], invite), {
+        status: 200,
+        headers: { ...blogHeaders, 'X-Robots-Tag': 'noindex, follow' },
+      }));
+    }
+    return entityMiss(answer?.status === 404 ? null : undefined);
   }
 
   const costreamMatch = cleanPath.match(/^\/app\/live\/join\/([0-9a-fA-F-]{36})$/);

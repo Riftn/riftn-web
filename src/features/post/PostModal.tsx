@@ -1,6 +1,7 @@
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useAccountDraftKey, useDraftState } from '@/hooks/use-draft-state';
 import { lazy, Suspense, useEffect, useLayoutEffect, useState, useCallback, useRef } from 'react';
+import { useFollowGroupList } from '@/lib/follow-groups';
 import { postTextLimit } from '@/lib/post-text-limit';
 import { HomePostsWarning } from '@/components/app/allowance/AllowanceWarnings';
 import X from '@/components/ui/cut-icons/close';
@@ -588,6 +589,8 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
         visibility={state.visibility}
         // A quote and a livestream are always public.
         setVisibility={state.liveMode ? undefined : actions.setVisibility}
+        listAudience={state.listAudience}
+        setListAudience={actions.setListAudience}
         isForKids={state.isForKids}
         setIsForKids={actions.setIsForKids}
         shopLinks={state.shopLinks}
@@ -629,6 +632,15 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
     followed.current = askedType;
     if (isCreateType(askedType)) selectTypeRef.current(askedType);
   }, [asPage, askedType]);
+  // "Post to list" on a list opens the composer with that list picked.
+  const askedList = isOpen && isUploadPath(pathname) ? new URLSearchParams(search).get('list') : null;
+  const { setVisibility: pickVisibility, setListAudience: pickLists } = actions;
+  const askedListKnown = useFollowGroupList().some(group => group.id === askedList);
+  useEffect(() => {
+    if (!askedList || !askedListKnown) return;
+    pickVisibility('lists');
+    pickLists({ lists: [askedList], except: [] });
+  }, [askedList, askedListKnown, pickVisibility, pickLists]);
   const pickType = (next: CreateType) => {
     selectType(next);
     if (!addressed) return;

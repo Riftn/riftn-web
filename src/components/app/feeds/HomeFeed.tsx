@@ -1,3 +1,4 @@
+import { shownVisibility } from '@/lib/post-visibility';
 import { DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
 import { articleRestrictions } from '@/lib/article-translation';
 import { shortWallet } from '@/lib/person-name';
@@ -577,7 +578,7 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
         quotePolicy: pinnedPost.quotePolicy,
         license: pinnedPost.license,
         downloads: pinnedPost.downloads,
-        visibility: pinnedPost.visibility,
+        visibility: shownVisibility(pinnedPost),
         quoteRevoked: pinnedPost.quoteRevoked,
         replyPolicy: pinnedPost.replyPolicy,
         username: pinnedPost.minterDisplayName || pinnedPost.mintername || 'unknown',
@@ -625,7 +626,7 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
         quotePolicy: pinnedPost.quotePolicy,
         license: pinnedPost.license,
         downloads: pinnedPost.downloads,
-        visibility: pinnedPost.visibility,
+        visibility: shownVisibility(pinnedPost),
         quoteRevoked: pinnedPost.quoteRevoked,
         replyPolicy: pinnedPost.replyPolicy,
         thumbnail,
@@ -680,7 +681,7 @@ function nftToFeedItem(pinnedPost: any): FeedItemType {
         quotePolicy: pinnedPost.quotePolicy,
         license: pinnedPost.license,
         downloads: pinnedPost.downloads,
-        visibility: pinnedPost.visibility,
+        visibility: shownVisibility(pinnedPost),
         quoteRevoked: pinnedPost.quoteRevoked,
         replyPolicy: pinnedPost.replyPolicy,
         author: {

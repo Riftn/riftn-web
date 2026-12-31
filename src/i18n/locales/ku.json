@@ -2329,6 +2329,7 @@
     "seoDescription": "Kurte vîdyoyên herî nû li Riftn bigerîne: herikeke kurte vîdyoyan a stûnî û bi kaşkirinê, li ser platforma civakî ya çavkaniya vekirî ku xwediyê wê bikarhêner in û afirîner xwediyê naveroka xwe ne."
   },
   "settings": {
+    "eventReminders": "Bîranînên bûyeran",
     "shortsWhole": "Di Shorts de tevahiya vîdyoyê nîşan bide",
     "showTipName": "Dema ku ez bahşîşê didim, navê min nîşan bide",
     "navIcons": "Îkonên barên jêrîn",
@@ -10777,6 +10778,24 @@
     "replayTwoHoursMore": "Herî kêm 2 saetên pêşîn ên vê weşanê wekî dubare tên parastin, û heta {{size}} heke dirêjtir be."
   },
   "events": {
+    "beforeWeeks_one": "{{count}} hefte",
+    "beforeWeeks_other": "{{count}} hefte",
+    "beforeDays_one": "{{count}} roj",
+    "beforeDays_other": "{{count}} roj",
+    "beforeHours_one": "{{count}} saet",
+    "beforeHours_other": "{{count}} saet",
+    "beforeMinutes_one": "{{count}} deqe",
+    "beforeMinutes_other": "{{count}} deqe",
+    "remindBefore": "Berî destpêkê bîne bîra mirovan",
+    "remindWho": "Ji kê re diçe",
+    "goingAndMaybe": "Yên tên û eleqedar",
+    "allMembers": "Hemû endam",
+    "sendReminder": "Bîranînekê bişîne",
+    "remindersNotSaved": "Bîranîn nehatin tomarkirin. Di Sererastkirinê de dîsa danî.",
+    "sendToCount_one": "Ji {{count}} kesî re bişîne",
+    "sendToCount_other": "Ji {{count}} kesan re bişîne",
+    "sentToCount_one": "Ji {{count}} kesî re hat şandin",
+    "sentToCount_other": "Ji {{count}} kesan re hat şandin",
     "coverUploadFailed": "Wêne nehat barkirin. Yekî din biceribîne an wê rake.",
     "removeCover": "Wêneyê rake",
     "changeCover": "Wêneyê biguherîne",
@@ -25704,5 +25723,21 @@
     "help": "Tiştekî naxebite?",
     "address": "Navnîşana ku divê di sepanê de bê danîn",
     "nothingYet": "Hêj tiştek tune."
+  },
+  "shortStory": {
+    "title": "Çîroka kurt",
+    "about": "Çîroka te li ser çi ye?",
+    "kind": "Cure",
+    "length": "Dirêjahî",
+    "toldBy": "Kî vedibêje",
+    "character": "Kesek ji çîrokê",
+    "narrator": "Vebêjerek",
+    "bedtime": "Berî xewê",
+    "write": "Çîroka min binivîse",
+    "writing": "Tê nivîsandin",
+    "writingPart": "{{part}} ji {{total}} tê nivîsandin",
+    "cover": "Bergekê çêke",
+    "failed": "Ev çîrok nehat nivîsandin. Peyvên din biceribîne.",
+    "unfinished": "Çîrok zû rawestiya. Xwe temam bike an ji nû ve binivîse."
   }
 }

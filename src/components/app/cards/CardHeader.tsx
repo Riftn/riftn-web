@@ -115,7 +115,8 @@ export function CardHeader({
   const [failedAvatar, setFailedAvatar] = useState<string>();
   const { users: coAuthors } = useCoAuthors(tokenId);
   const visibilityLabel =
-    visibility === 'followers' ? t('postVisibility.followers') : visibility === 'direct' ? t('postVisibility.direct') : null;
+    visibility === 'followers' ? t('postVisibility.followers') : visibility === 'direct' ? t('postVisibility.direct')
+      : visibility === 'lists' ? t('postVisibility.selected', 'Selected people only') : visibility === 'self' ? t('postVisibility.self') : null;
 
   const picture = useSocialAvatar(creatorId, avatarSeed?.startsWith('http') ? avatarSeed : undefined);
   const avatarUrl = picture !== failedAvatar ? picture : undefined;
