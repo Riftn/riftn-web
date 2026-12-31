@@ -27,10 +27,10 @@ function bootAttributes(pathname: string, filled = true): string[] {
   return set;
 }
 
-it('uses the game loading surface only for the full-screen globe', () => {
-  expect(bootAttributes('/arcade/gods-eye/')).toContain('data-boot-globe');
-  for (const path of ['/', '/app/explore', '/explore', '/arcade', '/arcade/gods-eye-other']) {
-    expect(bootAttributes(path)).not.toContain('data-boot-globe');
+it('starts every game of the Arcade on the dark of its loading screen', () => {
+  for (const path of ['/arcade/gods-eye/', '/arcade/okey', '/arcade/kings-gambit/online']) expect(bootAttributes(path), path).toContain('data-boot-game');
+  for (const path of ['/', '/app/explore', '/explore', '/arcade', '/arcade/street']) {
+    expect(bootAttributes(path), path).not.toContain('data-boot-game');
   }
 });
 

@@ -25136,6 +25136,7 @@
     "auctionChip": "Mezad",
     "floor": "Ji {{price}}",
     "oneOfOne": "1 ji 1",
+    "noBuyersYet": "Hê kesî ev nekiriye",
     "copiesPill": "{{copies}} nusxe",
     "endsInShort": "{{time}} maye",
     "auctionEnded": "Qediya",
@@ -25951,6 +25952,7 @@
     "tips": "Bahşîş"
   },
   "fractionHistory": {
+    "untrackedCopies": "Li derveyî Riftn hatine veguhestin: {{formatted}}",
     "creator": "Afirîner"
   },
   "market": {

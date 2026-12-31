@@ -15,15 +15,16 @@ import { buildAvatarUrl, deviceWidth } from '@/lib/media-url';
 import { profilePath } from '@/lib/profile-path';
 import { personName } from '@/lib/person-name';
 import { truncateAddress } from '@/lib/api/token-holders';
+import { TOTAL_FRACTIONS } from '@/lib/api/token-holders';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 import { shortDay } from '@/lib/short-date';
 
 const nameOf = (n: FractionHistoryNode) => personName(n, truncateAddress(n.address));
 
-function moveLabel(m: FractionMove, t: TFunction): string {
+function moveLabel(m: FractionMove, t: TFunction, copies: boolean): string {
   const date = shortDay(m.at);
-  const amountText = t('fractionHistory.count', { count: m.quantity, formatted: formatCount(m.quantity), defaultValue: '{{formatted}} fractions' });
+  const amountText = copies ? formatCount(m.quantity) : t('fractionHistory.count', { count: m.quantity, formatted: formatCount(m.quantity), defaultValue: '{{formatted}} fractions' });
   const how = m.kind === 'trade'
     ? m.pricePerFraction != null && m.pricePerFraction > 0
       ? t('fractionHistory.boughtAt', { price: formatCount(m.pricePerFraction), defaultValue: 'bought at {{price}} tokens each' })
@@ -55,13 +56,15 @@ function Branch({ node, kids, supply, isCreator, known }: {
   known: boolean;
 }) {
   const { t } = useTranslation();
+  // An NFT's copies: a plain number, without the word fractions.
+  const copies = supply !== TOTAL_FRACTIONS;
   const children = kids.get(node.address) ?? [];
   const former = known && node.balance <= 0;
   const extra = node.received.slice(1);
   return (
     <li className="relative">
       {node.via && (
-        <p className="mb-1 text-[11px] text-white/50" data-history-line>{moveLabel(node.via, t)}</p>
+        <p className="mb-1 text-[11px] text-white/50" data-history-line>{moveLabel(node.via, t, copies)}</p>
       )}
       {!node.via && !isCreator && (
         <p className="mb-1 text-[11px] text-white/40">{t('fractionHistory.noRecord', 'arrival not recorded')}</p>
@@ -88,7 +91,7 @@ function Branch({ node, kids, supply, isCreator, known }: {
         <ul className="mt-1 space-y-0.5 pl-3">
           {extra.map((m, i) => (
             <li key={i} className="text-[11px] text-white/40">
-              {t('fractionHistory.alsoFrom', { line: moveLabel(m, t), defaultValue: 'also: {{line}}' })}
+              {t('fractionHistory.alsoFrom', { line: moveLabel(m, t, copies), defaultValue: 'also: {{line}}' })}
             </li>
           ))}
         </ul>
@@ -148,7 +151,9 @@ export function FractionHistoryDrawer({ tokenId, open, onOpenChange }: { tokenId
               </ul>
               {data.untracked > 0 && (
                 <p className="mt-4 text-xs text-white/50">
-                  {t('fractionHistory.untracked', { count: data.untracked, formatted: formatCount(data.untracked), defaultValue: '{{formatted}} fractions moved outside Riftn, so we can’t show where they went.' })}
+                  {data.supply !== TOTAL_FRACTIONS
+                    ? t('fractionHistory.untrackedCopies', { formatted: formatCount(data.untracked), defaultValue: 'Moved outside Riftn: {{formatted}}' })
+                    : t('fractionHistory.untracked', { count: data.untracked, formatted: formatCount(data.untracked), defaultValue: '{{formatted}} fractions moved outside Riftn, so we can’t show where they went.' })}
                 </p>
               )}
             </>

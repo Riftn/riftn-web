@@ -4,6 +4,7 @@ import { saveWithCare } from '@/lib/file-safety';
 import { useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
+import { PageSection } from '@/components/app/page-kit/PageKit';
 import { toast } from 'sonner';
 import { Download, FileText, Gavel, Image as ImageIcon, Loader2, Lock, Music, Paperclip, Trash2, Unlock, Video } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -31,6 +32,8 @@ interface CollectorPanelProps {
   chainId: number;
   /** Collection the post was minted into; shows a live auction when there is one. */
   contract?: string | null;
+  /** On a page: takes the page's own section. */
+  page?: boolean;
   /** Override for the state gallery. */
   preview?: { unlockable: Unlockable; supply: number; royaltyBps: number };
 }
@@ -40,7 +43,7 @@ interface CollectorPanelProps {
  * the creator, and the extras only owners can open (files and a note). The
  * creator manages the extras here too.
  */
-export function CollectorPanel({ tokenId, chainId, contract, preview }: CollectorPanelProps) {
+export function CollectorPanel({ tokenId, chainId, contract, page, preview }: CollectorPanelProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const edition = useEdition(preview ? null : tokenId);
@@ -124,8 +127,9 @@ export function CollectorPanel({ tokenId, chainId, contract, preview }: Collecto
     royaltyBps > 0 ? t('collect.royaltyPill', { defaultValue: '{{pct}} to the creator on resales', pct: bpsLabel(royaltyBps) }) : null,
   ].filter(Boolean).join(' · ');
 
+  const Wrap = page ? PageSection : 'section';
   return (
-    <section className="space-y-4" data-collector-panel>
+    <Wrap className="space-y-4" data-collector-panel>
       {facts && <p className="text-sm text-white/70" data-edition-pill>{facts}</p>}
 
       {auction && auction.status === 'live' && (
@@ -258,6 +262,6 @@ export function CollectorPanel({ tokenId, chainId, contract, preview }: Collecto
           )}
         </div>
       )}
-    </section>
+    </Wrap>
   );
 }

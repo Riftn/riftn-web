@@ -391,6 +391,7 @@
   },
   "postActivity": {"reposted": "bunu yeniden paylaştı", "reported": "Biri bu gönderiyi bildirdi", "leftLikes": "{{amount}} beğeni bıraktı", "liked": "bunu beğendi", "reactedWeighted": "{{emoji}} ile tepki verdi x{{amount}}", "reacted": "{{emoji}} ile tepki verdi"},
   "fractionHistory": {
+    "untrackedCopies": "Riftn dışına taşınan: {{formatted}}",
     "button": "Geçmiş",
     "title": "Sahiplik geçmişi",
     "hint": "Bu parçaların geçtiği her el. Gri olanlar hepsini sattı.",
@@ -26794,6 +26795,7 @@
     "auctionChip": "Açık artırma",
     "floor": "{{price}} başlayan",
     "oneOfOne": "1/1",
+    "noBuyersYet": "Henüz kimse satın almadı",
     "copiesPill": "{{copies}} kopya",
     "endsInShort": "{{time}} kaldı",
     "auctionEnded": "Bitti",

@@ -122,17 +122,14 @@ export interface ArcadeGame {
    */
   buildUrl: () => string;
   /**
-   * Time constant for the modelled progress bar, in ms. See
-   * `lib/game-boot-progress`: this is not a measurement, it is a shape chosen
-   * so the bar is past 60% at the fast end of the observed boot and past 90%
-   * at the slow end.
+   * How fast the loading screen fills on a first visit, in ms: it is 63% full
+   * after this long. From then on it goes by how long the game took last time.
    */
   bootTauMs: number;
   /**
-   * The game paints its own loading screen early enough that the host's boot
-   * readout only ever appears ON TOP of it — two progress bars for one boot.
-   * With this set the host draws no readout at all and the game speaks for
-   * itself; the brief black beat before its first paint is the whole cost.
+   * The game paints a loading screen of its own as soon as its page is there.
+   * The host then only shows the first picture of that same screen, underneath
+   * it, until then: see components/app/arcade/loaders.
    */
   hasOwnBootScreen?: boolean;
   /**
@@ -147,15 +144,15 @@ export interface ArcadeGame {
    */
   onlineKind?: 'arena' | 'coop';
   /**
-   * How to play, one short line each. Shown under the boot readout, which is
+   * How to play, one short line each. Shown on the loading screen, which is
    * the one moment a player is waiting with nothing to do, and mirrored in the
    * game's crawler page (`src/test/arcade.test.ts` holds the two together).
    */
   controls?: string[];
   /**
    * `postMessage({ source })` value the frame uses to report readiness, when it
-   * reports at all. Games with a loading screen of their own do not need one:
-   * the player just reveals the frame and lets the game speak for itself.
+   * reports at all. Without one, the frame's own load event opens the loading
+   * screen: right for a game that has its menu up by then.
    */
   readySource?: string;
   /**
@@ -473,7 +470,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     art: '/og/arcade-faultline.jpg',
     artAlt: 'Coloured crystal pairs on the Faultline playing field',
     credit: { name: 'Faultline', author: 'c0chraniz3r', url: 'https://git.riftn.com/RiftnApps/web', licence: 'MIT', licenceFile: 'LICENSE' },
-    bootTauMs: 200,
+    bootTauMs: 900,
     buildUrl: () => '/faultline-game/index.html',
     exitSource: 'faultline-game',
     allow: 'fullscreen; gamepad',
@@ -489,7 +486,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     art: '/arcade/tide-crown-2.jpg',
     artAlt: 'A castle and a knight on the Tide Crown isles, with a river running past to the sea',
     credit: { name: 'Tide Crown', author: 'arnoud', licence: 'Proprietary', licenceFile: 'LICENSE-TideCrown' },
-    bootTauMs: 200,
+    bootTauMs: 900,
     buildUrl: () => '/tide-crown-game/index.html',
     exitSource: 'tide-crown-game',
     saves: true,
@@ -515,6 +512,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     },
     buildUrl: () => GODS_EYE_URL,
     bootTauMs: 8000,
+    hasOwnBootScreen: true,
     exitSource: 'gods-eye-view',
     allow: 'fullscreen; autoplay; gamepad',
     checkCapability: () => requireHardwareWebgl(_translateCopy("copy.37be1c23c77c", { defaultValue: "The globe" }), true),
@@ -589,9 +587,7 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     // It reads `mp` and `seed` from the URL once the host holds a co-op seat;
     // the original Construct 2 build stays at index.html.
     buildUrl: () => SLAYER_URL,
-    // The game paints its own loading bar, so the host draws none and the tau
-    // below is only kept for the field's shape.
-    bootTauMs: 8000,
+    bootTauMs: 3000,
     hasOwnBootScreen: true,
     exitSource: 'street-slayer',
     online: true,
@@ -633,7 +629,6 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     },
     buildUrl: () => CHESS_URL,
     bootTauMs: 6000,
-    hasOwnBootScreen: true,
     exitSource: 'chess-game',
     // Pointer lock is not requested: the board is driven by clicks and an orbit
     // drag, and grabbing the cursor would only make it harder to aim at a square.
@@ -778,6 +773,7 @@ export const UNLISTED_ARCADE_GAMES: ArcadeGame[] = [
     // One document with its textures inlined, so the frame's load event lands
     // once the scene is parsed; the engine itself comes from a CDN after that.
     bootTauMs: 6000,
+    readySource: 'love-lock-bridge',
     exitSource: 'love-lock-bridge',
     allow: 'fullscreen; autoplay; gamepad',
     checkCapability: () => requireHardwareWebgl('The bridge', true),

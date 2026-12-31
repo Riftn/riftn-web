@@ -20,6 +20,7 @@ import { MutationCache, QueryClient, QueryClientProvider, useQueryClient } from 
 import { AuthenticationError } from "@/lib/api/dehub";
 import { WatchDock } from '@/components/app/WatchDock';
 import { ImmersiveStandalone } from '@/components/app/navigation/ImmersiveStandalone';
+import { CurtainGuard, GameFallback, GameOpen } from '@/components/app/arcade/loaders/GameOpen';
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AppRouter } from "@/components/app/AppRouter";
 import { RoutesHere } from "@/components/app/RoutesHere";
@@ -479,6 +480,11 @@ const HeldPage = ({ children, loader }: { children: React.ReactNode; loader?: Re
   );
 };
 
+/** A game with a page of its own: its loading screen until there is something to see. */
+const GameRoute = ({ children }: { children: React.ReactNode }) => (
+  <Suspense fallback={<GameFallback />}><GameOpen />{children}</Suspense>
+);
+
 const TimedPageLoader = ({ shownAt, children }: { shownAt: React.MutableRefObject<number>; children: React.ReactNode }) => {
   const [since] = useState(placeholderSince);
   useLayoutEffect(() => { if (!shownAt.current) shownAt.current = since; }, [shownAt, since]);
@@ -914,6 +920,7 @@ function OpenApp() {
           {(loc) => (
         <>
         <ImmersiveStandalone pathname={loc.pathname} />
+        <CurtainGuard />
         <RoutesHere location={loc}>
           {/* On Home the exact root always wins. Skip creating and ranking
               the other routes on each auth update. Use the transition's
@@ -1095,30 +1102,30 @@ function OpenApp() {
               against it — but it lives out here rather than in the layout
               because the game owns the viewport. The /arcade grid itself DOES
               sit in the layout (see the cached pages below). */}
-          <Route path="/arcade/correspondence-chess" element={<Suspense fallback={<PageLoader />}><ArcadeCorrespondenceChessPage /></Suspense>} />
-          <Route path="/arcade/okey" element={<Suspense fallback={<PageLoader />}><ArcadeOkeyPage /></Suspense>} />
-          <Route path="/arcade/poker" element={<Suspense fallback={<PageLoader />}><ArcadePokerPage /></Suspense>} />
-          <Route path="/arcade/sillycoin" element={<Suspense fallback={<PageLoader />}><ArcadeSillyCoinPage /></Suspense>} />
-          <Route path="/arcade/streamwich" element={<Suspense fallback={<PageLoader />}><ArcadeStreamWichPage /></Suspense>} />
+          <Route path="/arcade/correspondence-chess" element={<GameRoute><ArcadeCorrespondenceChessPage /></GameRoute>} />
+          <Route path="/arcade/okey" element={<GameRoute><ArcadeOkeyPage /></GameRoute>} />
+          <Route path="/arcade/poker" element={<GameRoute><ArcadePokerPage /></GameRoute>} />
+          <Route path="/arcade/sillycoin" element={<GameRoute><ArcadeSillyCoinPage /></GameRoute>} />
+          <Route path="/arcade/streamwich" element={<GameRoute><ArcadeStreamWichPage /></GameRoute>} />
           <Route path="/arcade/playcoins" element={<Navigate to="/app/playcoins" replace />} />
           <Route path="/playcoins" element={<Navigate to="/app/playcoins" replace />} />
           <Route path="/week" element={<Navigate to="/app/week" replace />} />
           <Route path="/earnings" element={<Navigate to="/app/earnings" replace />} />
           <Route path="/fraction-earnings" element={<Navigate to="/app/fraction-earnings" replace />} />
           <Route path="/activity" element={<Navigate to="/fractions?tab=activity&scope=all" replace />} />
-          <Route path="/arcade/playcoins/:symbol" element={<Suspense fallback={<PageLoader />}><ArcadePlayCoinPage /></Suspense>} />
-          <Route path="/arcade/santa-dash" element={<Suspense fallback={<PageLoader />}><SantaDash /></Suspense>} />
-          <Route path="/arcade/gratitude" element={<Suspense fallback={<PageLoader />}><ArcadeGratitudePage /></Suspense>} />
-          <Route path="/arcade/spend" element={<HeldPage><ArcadeSpendPage /></HeldPage>} />
-          <Route path="/arcade/chestard" element={<Suspense fallback={<PageLoader />}><ArcadeChestardPage /></Suspense>} />
-          <Route path="/arcade/splurge" element={<HeldPage><ArcadeSplurgePage /></HeldPage>} />
-          <Route path="/arcade/:slug" element={<Suspense fallback={<PageLoader />}><ArcadeGamePage /></Suspense>} />
+          <Route path="/arcade/playcoins/:symbol" element={<GameRoute><ArcadePlayCoinPage /></GameRoute>} />
+          <Route path="/arcade/santa-dash" element={<GameRoute><SantaDash /></GameRoute>} />
+          <Route path="/arcade/gratitude" element={<GameRoute><ArcadeGratitudePage /></GameRoute>} />
+          <Route path="/arcade/spend" element={<HeldPage loader={<GameFallback />}><GameOpen /><ArcadeSpendPage /></HeldPage>} />
+          <Route path="/arcade/chestard" element={<GameRoute><ArcadeChestardPage /></GameRoute>} />
+          <Route path="/arcade/splurge" element={<HeldPage loader={<GameFallback />}><GameOpen /><ArcadeSplurgePage /></HeldPage>} />
+          <Route path="/arcade/:slug" element={<Suspense fallback={<GameFallback />}><ArcadeGamePage /></Suspense>} />
 
           {/* Online chess: the King's Gambit lobby and live board. Standalone
               for the same reason as the player above — a live match owns the
               viewport — and three segments, so it needs no ordering against
               /arcade/:slug either. */}
-          <Route path="/arcade/kings-gambit/online" element={<Suspense fallback={<PageLoader />}><ArcadeChessOnlinePage /></Suspense>} />
+          <Route path="/arcade/kings-gambit/online" element={<GameRoute><ArcadeChessOnlinePage /></GameRoute>} />
 
           {/* Mini app player. Two and three segments, so neither is ordered
               against the /:username catch-all; /apps and /apps/dev themselves
@@ -1228,7 +1235,7 @@ function OpenApp() {
               <Route path="packs/:slug" element={<HeldPage><PackPage /></HeldPage>} />
               <Route path="stake" element={null} />
               <Route path="superpowers" element={<HeldPage><SuperPowersPage /></HeldPage>} />
-              <Route path="playcoins" element={<HeldPage><PlayCoinsPage /></HeldPage>} />
+              <Route path="playcoins" element={<HeldPage><GameOpen /><PlayCoinsPage /></HeldPage>} />
               <Route path="week" element={<HeldPage><MyWeekPage /></HeldPage>} />
               <Route path="friends" element={<HeldPage><FriendsPage /></HeldPage>} />
               <Route path="earnings" element={<HeldPage><EarningsPage /></HeldPage>} />

@@ -387,7 +387,9 @@ export function carry(picture: HTMLCanvasElement, home = false) {
     const street = document.querySelector<HTMLElement>('[data-arcade-street]');
     // Home was ready behind the street, so it is there before the street has cleared itself away.
     const shown = home && document.querySelector('[data-cached-page="home"][data-page-visible]');
-    if (street && !shown && performance.now() - since < 3000) { requestAnimationFrame(look); return; }
+    // A game's loading screen hides the change of page by itself.
+    const covered = !home && document.querySelector('[data-game-curtain]');
+    if (street && !shown && !covered && performance.now() - since < 3000) { requestAnimationFrame(look); return; }
     if (street && shown) street.style.display = 'none';
     const duration = shown ? 380 : 650, delay = shown ? 0 : 120;
     copy.animate?.([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: home ? 'none' : 'scale(1.06)' }], { duration, delay, easing: 'ease-out', fill: 'both' });

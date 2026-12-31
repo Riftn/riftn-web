@@ -41,6 +41,8 @@ interface SendFractionsDrawerProps {
   /** Fill in the receiver (e.g. the winner of a whole-post sale). */
   presetTo?: string;
   presetQuantity?: number;
+  /** Set for an NFT: how many copies there are. */
+  copies?: number;
 }
 
 const wait = (ms: number) => new Promise(resolve => window.setTimeout(resolve, ms));
@@ -65,7 +67,7 @@ function PersonRow({ user, action, onClick }: { user: CoAuthorUser; action?: Rea
   );
 }
 
-export function SendFractionsDrawer({ tokenId, chainId = 8453, post, open, onOpenChange, presetTo, presetQuantity }: SendFractionsDrawerProps) {
+export function SendFractionsDrawer({ tokenId, chainId = 8453, post, open, onOpenChange, presetTo, presetQuantity, copies }: SendFractionsDrawerProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const me = useContext(AuthContext)?.walletAddress?.toLowerCase() ?? '';
@@ -158,13 +160,14 @@ export function SendFractionsDrawer({ tokenId, chainId = 8453, post, open, onOpe
     }
   };
 
+  const heading = copies ? t('commandCentre.transfer', 'Transfer') : t('fractions.giftTitle', 'Send fractions');
   const title = post?.title?.trim() || t('fractions.postNumber', { id: tokenId });
 
   return (
     <Drawer open={open} onOpenChange={v => { if (!sending) onOpenChange(v); }}>
       <DrawerContent scrollable column glass className="px-4 pb-6" data-send-fractions>
         <DrawerHeader className="pl-0 pb-2">
-          <DrawerTitle className="text-white">{t('fractions.giftTitle', 'Send fractions')}</DrawerTitle>
+          <DrawerTitle className="text-white">{heading}</DrawerTitle>
           <DrawerDescription className="sr-only">
             {t('fractions.giftHint', 'They go straight from your wallet to theirs.')}
           </DrawerDescription>
@@ -180,7 +183,7 @@ export function SendFractionsDrawer({ tokenId, chainId = 8453, post, open, onOpe
             <p className="text-xs text-zinc-400">
               {loadingBalance
                 ? ' '
-                : t('fractions.giftYouOwn', { count: held, total: formatCount(TOTAL_FRACTIONS), defaultValue: 'You own {{count}} of {{total}}' })}
+                : t('fractions.giftYouOwn', { count: held, total: formatCount(copies ?? TOTAL_FRACTIONS), defaultValue: 'You own {{count}} of {{total}}' })}
             </p>
           </div>
         </div>
@@ -256,7 +259,7 @@ export function SendFractionsDrawer({ tokenId, chainId = 8453, post, open, onOpe
               <Send className="w-4 h-4 mr-2" />
               {to && quantity > 0
                 ? t('fractions.giftButton', { count: quantity, name: coAuthorName(to), defaultValue: 'Send {{count}} to {{name}}' })
-                : t('fractions.giftTitle', 'Send fractions')}
+                : heading}
             </>
           )}
         </Button>

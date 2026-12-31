@@ -391,6 +391,7 @@
   },
   "postActivity": {"reposted": "reposted this", "reported": "Someone reported this post", "leftLikes": "left {{amount}} likes", "liked": "liked this", "reactedWeighted": "reacted {{emoji}} x{{amount}}", "reacted": "reacted {{emoji}}"},
   "fractionHistory": {
+    "untrackedCopies": "Moved outside Riftn: {{formatted}}",
     "button": "History",
     "title": "Ownership history",
     "hint": "Every hand these fractions passed through. Greyed people sold out.",
@@ -26788,6 +26789,7 @@
     "auctionChip": "Auction",
     "floor": "From {{price}}",
     "oneOfOne": "1 of 1",
+    "noBuyersYet": "No one has bought this yet",
     "copiesPill": "{{copies}} copies",
     "endsInShort": "{{time}} left",
     "auctionEnded": "Ended",

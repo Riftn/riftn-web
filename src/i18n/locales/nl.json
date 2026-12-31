@@ -391,6 +391,7 @@
   },
   "postActivity": {"reposted": "heeft dit gerepost", "reported": "Iemand heeft deze post gemeld", "leftLikes": "liet {{amount}} likes achter", "liked": "vond dit leuk", "reactedWeighted": "reageerde {{emoji}} x{{amount}}", "reacted": "reageerde {{emoji}}"},
   "fractionHistory": {
+    "untrackedCopies": "Buiten Riftn verplaatst: {{formatted}}",
     "button": "Geschiedenis",
     "title": "Eigendomsgeschiedenis",
     "hint": "Elke hand waar deze fracties doorheen gingen. Grijs = alles verkocht.",
@@ -26832,6 +26833,7 @@
     "auctionChip": "Veiling",
     "floor": "Vanaf {{price}}",
     "oneOfOne": "1 van 1",
+    "noBuyersYet": "Nog niemand heeft dit gekocht",
     "copiesPill": "{{copies}} exemplaren",
     "endsInShort": "Nog {{time}}",
     "auctionEnded": "Afgelopen",

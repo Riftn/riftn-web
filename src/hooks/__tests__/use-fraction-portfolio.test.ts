@@ -53,7 +53,7 @@ function query(address = VIEWER, refreshOnMount = false, includeWallet = false) 
 beforeEach(() => {
   vi.stubGlobal('fetch', async () => ({ status: 200 }));
   mock.collected.mockReset();
-  mock.editions.mockReset();
+  mock.editions.mockReset().mockResolvedValue({ items: {} });
   mock.trades = [];
   mock.binder.mockReset().mockRejectedValue(new Error('offline'));
   mock.balance.mockReset().mockResolvedValue(0);
@@ -118,6 +118,13 @@ describe('fraction portfolio', () => {
     mock.trades = [{ chain_id: 8453, token_id: 7 }];
     mock.balance.mockResolvedValue(16);
     expect(await query(VIEWER, true, true).queryFn()).toMatchObject([{ tokenId: '7', balance: 16 }]);
+  });
+
+  it('leaves a gifted NFT copy to your NFTs', async () => {
+    mock.trades = [{ chain_id: 8453, token_id: 7 }, { chain_id: 8453, token_id: 8 }];
+    mock.editions.mockResolvedValue({ items: { 7: { ...edition, supply: 111, creationKind: 'nft' }, 8: edition } });
+    mock.balance.mockResolvedValue(1);
+    expect(await query().queryFn()).toMatchObject([{ tokenId: '8' }]);
   });
 
   it('isolates Mine from other accounts and ignores hidden inventory', async () => {
