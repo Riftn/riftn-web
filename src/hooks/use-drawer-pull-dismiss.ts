@@ -2,6 +2,15 @@ import { useCallback, useRef } from 'react';
 
 const CONTROL = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], [data-reorder-dragging="true"]';
 
+/** A finger drifts a few pixels during a tap. Less than this stays a tap, so the X still closes. */
+const SLIP = 8;
+
+/** A sideways slider can opt in to downward pulls with `data-drawer-pull`. */
+function onControl(target: Element) {
+  const control = target.closest(CONTROL);
+  return !!control && !control.hasAttribute('data-drawer-pull');
+}
+
 function scrolled(target: Element, root: HTMLElement) {
   for (let node: Element | null = target; node; node = node.parentElement) {
     if (node.scrollTop > 1) return true;
@@ -77,7 +86,7 @@ export function useDrawerPullDismiss<T extends HTMLElement>(onClose: (() => void
       }
       const target = event.target;
       if (event.touches.length !== 1 || !(target instanceof Element) ||
-          (!comments && target.closest('[data-vaul-drawer]') !== sheet) || target.closest(CONTROL) ||
+          (!comments && target.closest('[data-vaul-drawer]') !== sheet) || onControl(target) ||
           (comments && target.closest('button, a'))) return;
       const reserved = target.closest('[data-vaul-no-drag]');
       if (reserved && root.contains(reserved) && reserved !== root && !reserved.hasAttribute('data-drawer-pull')) return;
@@ -96,12 +105,12 @@ export function useDrawerPullDismiss<T extends HTMLElement>(onClose: (() => void
       const dx = touch.clientX - start.x;
       const dy = touch.clientY - start.y;
       if (!dragging) {
-        if (Math.max(Math.abs(dx), Math.abs(dy)) < 4) return;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < SLIP) return;
         // On iOS, vaul's document-level capture listener cancels every
         // touchmove that would pull a list past its top, so it always arrives
         // here prevented. Only the comments surface can honour that signal.
         if (dy <= Math.abs(dx) || (comments && event.defaultPrevented) || !event.cancelable ||
-            start.origin.closest(CONTROL) || scrolled(start.origin, root)) return cancel();
+            onControl(start.origin) || scrolled(start.origin, root)) return cancel();
         if (recovering) {
           // Take over an interrupted return at its current visual position.
           const current = getComputedStyle(sheet)[property];

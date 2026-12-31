@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { NearIntentBuy } from '@/components/app/NearIntentBuy';
+import { BuySheet } from './BuySheet';
 import { BuyTokensDial } from './BuyTokensDial';
 import { useAppTokens } from '@/hooks/use-app-tokens';
 import { CRYPTO_TOKEN_PACKS, packUsd, useCryptoTopupEnabled, useCryptoTopupState } from './cryptoTopup';
@@ -34,13 +34,9 @@ export function CryptoTokenBuy({ onDelivered, active = true }: { onDelivered?: (
 export function CryptoTokenBuyDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (v: boolean) => void }) {
   const { t } = useTranslation();
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-wallet-page className="gap-1 bg-zinc-950 border-zinc-800 max-w-md max-h-[90vh] overflow-y-auto p-5">
-        <DialogHeader className="text-start">
-          <DialogTitle className="text-xl font-bold text-white">{t('tokenPacks.title', { defaultValue: 'Buy tokens' })}</DialogTitle>
-        </DialogHeader>
-        {open && <CryptoTokenBuy active={open} />}
-      </DialogContent>
-    </Dialog>
+    <BuySheet open={open} onOpenChange={onOpenChange} title={t('tokenPacks.title', { defaultValue: 'Buy tokens' })}
+      className="gap-1 max-h-[90vh] overflow-y-auto p-5 [&_h2]:text-xl [&_h2]:font-bold">
+      {open && <CryptoTokenBuy active={open} />}
+    </BuySheet>
   );
 }

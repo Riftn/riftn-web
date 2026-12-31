@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Check, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { BuySheet } from './BuySheet';
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { formatCount } from '@/lib/format-count';
 import { APP_TOKENS_QUERY_KEY } from '@/hooks/use-app-tokens';
@@ -59,43 +60,38 @@ export function BankTopupDialog({ open, onOpenChange }: { open: boolean; onOpenC
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent data-wallet-page className="bg-zinc-950 border-zinc-800 max-w-md">
-        <DialogHeader>
-          <DialogTitle className="text-white">{t('bankTopup.title')}</DialogTitle>
-        </DialogHeader>
-        <p className="text-sm text-zinc-400">{t('bankTopup.subtitle')}</p>
-        <div className="grid grid-cols-2 gap-2">
-          {packs.map((p, i) => (
-            <button
-              aria-pressed={picked === p.tokens}
-              key={p.tokens}
-              type="button"
-              onClick={() => setPicked(p.tokens)}
-              className={`relative rounded-xl border p-3 text-left transition-colors ${i === packs.length - 1 && packs.length % 2 ? 'col-span-2' : ''} ${
-                picked === p.tokens ? 'border-white/60 bg-white/10' : 'border-white/10 bg-white/5 hover:bg-white/10'
-              }`}
-            >
-              <span className="block text-base font-semibold text-white">
-                <TokenAmount amount={formatCount(p.tokens)} coinClassName="h-4 w-4" />
+    <BuySheet open={open} onOpenChange={onOpenChange} title={t('bankTopup.title')}>
+      <p className="text-sm text-zinc-400">{t('bankTopup.subtitle')}</p>
+      <div className="grid grid-cols-2 gap-2">
+        {packs.map((p, i) => (
+          <button
+            aria-pressed={picked === p.tokens}
+            key={p.tokens}
+            type="button"
+            onClick={() => setPicked(p.tokens)}
+            className={`relative rounded-xl border p-3 text-left transition-colors ${i === packs.length - 1 && packs.length % 2 ? 'col-span-2' : ''} ${
+              picked === p.tokens ? 'border-white/60 bg-white/10' : 'border-white/10 bg-white/5 hover:bg-white/10'
+            }`}
+          >
+            <span className="block text-base font-semibold text-white">
+              <TokenAmount amount={formatCount(p.tokens)} coinClassName="h-4 w-4" />
+            </span>
+            <span className="block text-sm text-zinc-400">{price(p)}</span>
+            {i === packs.length - 1 && (
+              <span className="absolute top-1/2 -translate-y-1/2 right-3 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-medium text-white">
+                {t('bankTopup.bestValue')}
               </span>
-              <span className="block text-sm text-zinc-400">{price(p)}</span>
-              {i === packs.length - 1 && (
-                <span className="absolute top-1/2 -translate-y-1/2 right-3 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-medium text-white">
-                  {t('bankTopup.bestValue')}
-                </span>
-              )}
-            </button>
-          ))}
-        </div>
-        {error && <p className="text-sm text-red-400">{error}</p>}
-        <Button variant="glass" className="w-full h-12" disabled={!pack || busy} onClick={() => void pay()}>
-          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t('bankTopup.pay', { price: pack ? price(pack) : '' })}
-        </Button>
-        <p className="text-xs text-zinc-500 text-center">{t('bankTopup.hint')}</p>
-        <p className="text-xs text-zinc-500 text-center">{t('bankTopup.closedLoop')}</p>
-      </DialogContent>
-    </Dialog>
+            )}
+          </button>
+        ))}
+      </div>
+      {error && <p className="text-sm text-red-400">{error}</p>}
+      <Button variant="glass" className="w-full h-12" disabled={!pack || busy} onClick={() => void pay()}>
+        {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : t('bankTopup.pay', { price: pack ? price(pack) : '' })}
+      </Button>
+      <p className="text-xs text-zinc-500 text-center">{t('bankTopup.hint')}</p>
+      <p className="text-xs text-zinc-500 text-center">{t('bankTopup.closedLoop')}</p>
+    </BuySheet>
   );
 }
 
