@@ -803,6 +803,12 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: "Invalid JSON body" }, 400);
   }
 
+  // Old clients and service callers can still ask for a build. Stop before
+  // reserving credits or queuing work, but keep existing projects accessible.
+  if (body?.action === "create" || body?.action === "send") {
+    return jsonResponse({ error: "Post your idea at https://riftn.com/build instead.", url: "https://riftn.com/build" }, 410);
+  }
+
   try {
     switch (body.action) {
       case "pricing": {
