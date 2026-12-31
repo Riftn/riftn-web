@@ -6,16 +6,14 @@ import { gameVoice, type VoiceRoster, type VoiceVolumes } from '@/lib/game-voice
 import { signIn } from '../app/hq/useTogether';
 import type { Pass } from './air';
 import { myLook } from './look';
-import { emotes, far, near, type Card, type Corner, type Hall, type Look } from './wire';
+import { added, emotes, far, near, recalled, type Card, type Corner, type Earlier, type Hall, type Line, type Look } from './wire';
 import type { Walk } from './walk';
 
-export type Line = { id: number; n: number; name: string; text: string };
 export type Refusal = 'signin' | 'slow' | 'refused' | 'banned' | 'away' | 'empty' | 'taken' | 'full';
 /** What the hats of the street performers take, or nothing while tips are off. */
 export type Tips = { to: string[]; amounts: number[]; /** The smallest amount somebody can type, or nothing where only the quick picks will do. */ least?: number };
 export type TipTrouble = 'signin' | 'kids' | 'short' | 'slow' | 'refused' | 'away';
 type Entry = { tips?: Tips;  ok?: true; error?: Refusal; you: number; name: string; code: string; signedIn: boolean; staff: boolean; corners: (Corner & { hall: Hall | null })[]; people: Card[]; hall?: Pass };
-const KEEP = 60;
 
 export const stillUrl = (id: string) => `${API_ORIGIN}/api/square/still/${id}.jpg`;
 
@@ -85,7 +83,8 @@ export function useSquare({ on, embedded, account, code, build }: {
       line.on('m', (packed: string) => walk.current?.near(near(packed)));
       line.on('f', (packed: string) => walk.current?.far(far(packed)));
       line.on('halls', (next: (Hall | null)[]) => { setHalls(next); walk.current?.halls(next); });
-      line.on('chat', (said: Line) => setLines(old => [...old, said].slice(-KEEP)));
+      line.on('chat', (said: Line) => setLines(old => added(old, said)));
+      line.on('past', (past: Earlier[]) => setLines(old => recalled(old, past)));
       line.on('tipped', ({ n, to, amount }: { n: number; to: string; amount: number }) => walk.current?.tipped(n, to, amount));
       line.on('ended', () => setPass(null));
       if (embedded) gameVoice.lend(token);

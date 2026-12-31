@@ -131,6 +131,8 @@ export default function SquarePage() {
   const heard = useRef<(typeof lines)[number]>(undefined);
   useEffect(() => {
     for (const line of lines.slice(heard.current ? lines.indexOf(heard.current) + 1 : 0)) {
+      // Earlier lines are only for reading back.
+      if (line.at) continue;
       walk.current?.talk(line.n, line.text.length);
       said.current.set(line.n, { text: line.text, until: performance.now() + reading(line.text) });
     }
