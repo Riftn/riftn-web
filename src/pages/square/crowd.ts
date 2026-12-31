@@ -13,6 +13,9 @@ import { raise, sip } from './arms';
 import { cups } from './cups';
 import { glows, phones, pose } from './phones';
 import { wave, type Speaking } from './voice';
+import { fill, JOINTS, sheet, told } from './moves';
+import { POSES, rehearse, type Trick } from './routines';
+import { costume } from './costume';
 
 /**
  * Up to a thousand people in a handful of draw calls. Their moves are recorded
@@ -25,7 +28,7 @@ import { wave, type Speaking } from './voice';
  * far.webp in there everyone from the front and the back for the far levels.
  * tools/square-people makes both.
  */
-type Move = 'stand' | 'listen' | 'ease' | 'fold' | 'hips' | 'talk' | 'sit' | 'lean' | 'phone' | 'film' | 'cup' | 'wave' | 'clap' | 'cheer' | 'jump' | 'laugh' | 'dance' | 'walk' | 'run';
+type Move = 'stand' | 'listen' | 'ease' | 'fold' | 'hips' | 'talk' | 'sit' | 'lean' | 'phone' | 'film' | 'cup' | 'wave' | 'clap' | 'cheer' | 'jump' | 'laugh' | 'dance' | 'walk' | 'run' | Trick;
 /** Where a move starts, how many poses it has, how many a second, and how fast it travels. */
 type Span = [from: number, count: number, rate: number, speed: number];
 type Shaped = { points: [number, number, number]; levels: [number, number, number][] };
@@ -56,14 +59,19 @@ type Someone = {
   hat: number; cup: boolean;
   /** Nothing about them changes for now, except the move they are in. */
   still: boolean;
+  /** What a street performer is told to do. Nobody else has one. */
+  part: Part | null;
 };
+
+/** Which move, how many seconds into it, how long it takes to get there from the one before, and how high they stand. */
+export type Part = { move: Move; at: number; ease: number; high: number };
 
 /** As they are, washed out, black, charcoal, grey, sand, brown, navy, olive: a tint, and how much of their own colour goes first. */
 const LEGS: [number[], number][] = [[[1, 1, 1], 0], [[1, 1, 1], 0], [[1.3, 1.3, 1.3], 0.35], [[0.32, 0.32, 0.35], 0.9], [[0.5, 0.5, 0.54], 0.9], [[1.05, 1.05, 1.08], 0.9], [[1.7, 1.36, 0.95], 0.95], [[0.85, 0.58, 0.4], 0.9], [[0.4, 0.5, 0.85], 0.8], [[0.72, 0.76, 0.5], 0.9]];
 const MOST = 1024, CELLS = 12, EASE = 0.28, SETTLE = 0.8;
 /** The ways people stand about, each up to its share of the crowd. Whoever is left films or reads their phone. */
 const REST: [Move, number][] = [['stand', 0.2], ['listen', 0.4], ['ease', 0.56], ['fold', 0.68], ['hips', 0.77]];
-const acts: Move[] = ['wave', 'clap', 'cheer', 'laugh', 'jump', 'dance'];
+export const acts: Move[] = ['wave', 'clap', 'cheer', 'laugh', 'jump', 'dance'];
 /** What keeps a head where the recorded move puts it. */
 const AWAY: Move[] = ['phone', 'film', 'cup', 'dance', 'laugh', 'jump'];
 /** How high a giant's face is, next to where their light comes from. */
@@ -97,8 +105,8 @@ const looking = `
     vec3 neck = mix(vec3(${NECK[0].toArray().join()}), vec3(${NECK[1].toArray().join()}), gaze.w), ahead = vec3(0.), at = vec3(0.);
     for (int i = 0; i < 2; i++) {
       vec4 one = i == 0 ? a : b; float share = i == 0 ? 1. - a.w : a.w; if (share < .001) continue;
-      ivec2 x = ivec2(${HEAD * 2}, int(one.x)), y = ivec2(${HEAD * 2}, int(one.y)), next = ivec2(1, 0); vec4 q = texelFetch(moves, x, 0), r = texelFetch(moves, y, 0); q = normalize(mix(q, dot(q, r) < 0. ? -r : r, one.z));
-      ahead += share * spun(q, vec3(0., 0., 1.)); at += share * (spun(q, neck) + mix(texelFetch(moves, x + next, 0).xyz, texelFetch(moves, y + next, 0).xyz, one.z) * tall);
+      vec4 q = told(${HEAD * 2}, one.x), r = told(${HEAD * 2}, one.y); q = normalize(mix(q, dot(q, r) < 0. ? -r : r, one.z));
+      ahead += share * spun(q, vec3(0., 0., 1.)); at += share * (spun(q, neck) + mix(told(${HEAD * 2 + 1}, one.x).xyz, told(${HEAD * 2 + 1}, one.y).xyz, one.z) * tall);
     }
     vec3 to = vec3(sin(gaze.x) * cos(gaze.y), sin(gaze.y), cos(gaze.x) * cos(gaze.y)); ahead = normalize(ahead); to = normalize(mix(ahead, to, gaze.z));
     vec4 turn = normalize(vec4(cross(ahead, to), 1. + dot(ahead, to)));
@@ -108,7 +116,7 @@ const looking = `
 /** `hangs` is what the corners know, when they are not those of a body. */
 const stood = (few: boolean, looks = true, hangs = '') => { const worn = winter && looks && !hangs; return `
   ${WHICH}
-  uniform sampler2D moves, rows; uniform float tall, time; uniform int lot; ${hangs || 'attribute vec4 spot, joint, weight;'} float person = 0.;
+  ${told(JOINTS)} uniform sampler2D rows; uniform float tall, time; uniform int lot; ${hangs || 'attribute vec4 spot, joint, weight;'} float person = 0.;
   // The last column lists where the people of every shape start, and after that who they are.
   int listed(int i) { return int(texelFetch(rows, ivec2(${LIST}, i >> 2), 0)[i & 3]); }
   vec4 cell(int i) { return texelFetch(rows, ivec2(i, int(person)), 0); } ${pose} ${worn ? (few ? quilted.far : quilted).corner : ''}${few ? '' : `
@@ -126,11 +134,11 @@ const stood = (few: boolean, looks = true, hangs = '') => { const worn = winter 
   vec3 spun(vec4 q, vec3 p) { return p + 2. * cross(q.xyz, cross(q.xyz, p) + q.w * p); }
   void posed(vec2 poses, float part, float share, inout vec3 p, inout vec3 n) {
     vec3 at = vec3(0.), way = vec3(0.); vec3 from = spot.xyz * tall${worn ? ' + normal * puffed' : ''};${few ? '' : `
-    if (lid != 0.) { float down = lid * 1e-4, t = shut(); from.y -= down * t; from.z += abs(down) * t * (1. - t) * .5; }`}
+    if (lid != 0. && cell(10).w != 1.) { float down = lid * 1e-4, t = shut(); from.y -= down * t; from.z += abs(down) * t * (1. - t) * .5; }`}
     for (int i = 0; i < ${few ? 2 : 4}; i++) {
       float w = weight[i]; if (w <= 0.) continue;
-      int x = int(joint[i]) * 2; vec4 q = texelFetch(moves, ivec2(x, int(poses.x)), 0); vec3 t = texelFetch(moves, ivec2(x + 1, int(poses.x)), 0).xyz;
-      ${few ? '' : `vec4 r = texelFetch(moves, ivec2(x, int(poses.y)), 0); q = mix(q, dot(q, r) < 0. ? -r : r, part); t = mix(t, texelFetch(moves, ivec2(x + 1, int(poses.y)), 0).xyz, part);`}
+      int x = int(joint[i]) * 2; vec4 q = told(x, poses.x); vec3 t = told(x + 1, poses.x).xyz;
+      ${few ? '' : `vec4 r = told(x, poses.y); q = mix(q, dot(q, r) < 0. ? -r : r, part); t = mix(t, told(x + 1, poses.y).xyz, part);`}
       q = normalize(q); at += w * (spun(q, from) + t * tall); way += w * spun(q, normal);
     }
     ${few ? 'at /= weight.x + weight.y;' : ''} p += at * share; n += way * share;
@@ -154,9 +162,9 @@ function cloth(shared: Record<string, T.IUniform>, few: boolean, lot: number) {
   return new T.ShaderMaterial({
     uniforms: { ...shared, lot: { value: lot } }, side: T.FrontSide, alphaToCoverage: !few,
     vertexShader: `${stood(few)} ${wave} ${seasonal(few ? knitted.far.corner : knitted.corner)} attribute vec2 face;
-      varying vec3 vUv, vAt, vFacing, vSaid; varying float vKind, vOpen, vHigh, vGlow; flat varying int vWho;
+      varying vec3 vUv, vAt, vFacing, vSaid; varying float vKind, vOpen, vHigh, vGlow; flat varying int vWho; flat varying float vPart; varying vec2 vRest;
       void main() {
-        vec3 at = standing(); vGlow = glow; vWho = int(person);
+        vec3 at = standing(); vGlow = glow; vWho = int(person); vPart = cell(10).w; vRest = spot.xy * tall;
         vUv = vec3(face, layer); vAt = at; vFacing = facing; vHigh = inside.y; ${seasonal(`knitted(cell(3).rgb, cell(8).rgb);${few ? ' if (coated.a > 0.) vWool = coated;' : ''}`)}
         // A voice runs over the stones and lights whoever it passes, from below.
         float said_ = wave(distance(at.xz, speaker.xy) / speaker.z).x; vSaid = spoken.rgb * said_ * sqrt(said_) * exp(-inside.y * 1.5);
@@ -164,7 +172,7 @@ function cloth(shared: Record<string, T.IUniform>, few: boolean, lot: number) {
         gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
       }`,
     fragmentShader: `precision highp sampler2DArray; ${few ? 'uniform sampler2D distant;' : 'uniform sampler2DArray wear;'} uniform sampler2D rows; uniform vec3 flash;
-      varying vec3 vUv, vAt, vFacing, vSaid; varying float vKind, vOpen, vHigh, vGlow; flat varying int vWho; ${haze} ${few ? '' : thin} ${seasonal(few ? knitted.far.dot : knitted.dot + quilted.dot)}
+      varying vec3 vUv, vAt, vFacing, vSaid; varying float vKind, vOpen, vHigh, vGlow; flat varying int vWho; flat varying float vPart; varying vec2 vRest; ${haze} ${few ? '' : thin} ${seasonal(few ? knitted.far.dot : knitted.dot + quilted.dot)}
       vec3 turned(vec3 c, float a) { const vec3 k = vec3(.57735); float s = sin(a), o = cos(a); return max(c * o + cross(k, c) * s + k * dot(k, c) * (1. - o), 0.); }
       vec4 cell(int i) { return texelFetch(rows, ivec2(i, vWho), 0); }
       void main() {
@@ -178,6 +186,7 @@ function cloth(shared: Record<string, T.IUniform>, few: boolean, lot: number) {
         vec3 worn = turned(seen.rgb, vDye.w); worn = mix(worn, vec3(dot(worn, vec3(.3, .6, .1))), .24 * min(abs(vDye.w), 1.)); worn = mix(worn * vDye.rgb, mix(seen.rgb, vec3(dot(seen.rgb, vec3(.3, .6, .1))), vLegs.w) * (vKind > 3.5 ? vec3(1.) : vLegs.rgb), below); vec3 c = body ? mix(worn, seen.rgb, known) : seen.rgb;
         ${seasonal(`if (body) { vec4 wool = knitted(seen.rgb, known${few ? ', below' : ', smoothstep(3., 1.2, distance(cameraPosition, vAt))'}); c = mix(c, wool.rgb, wool.a); skin *= 1. - wool.a; }${few ? '' : `
         float coated = body && below < .5 && vCoat.w != 0. ? smoothstep(.35, .65, vKnit.x) * (1. - smoothstep(.45, .55, vKnit.z)) : 0.; vec2 quilt = quilted(); c = mix(c, coat(quilt), coated); skin *= 1. - coated;`}`)}
+        ${costume.dot(few)}
         // White cloth is never quite white.
         c *= 1. - .42 * smoothstep(.35, 1., dot(c, vec3(.3, .6, .1)));
         // Dark skin is lit for, as a camera crew would: a little more light goes in, and more of it shines back.
@@ -207,6 +216,7 @@ function cloth(shared: Record<string, T.IUniform>, few: boolean, lot: number) {
         vec3 sum = c * light;
         float tight = strands ? 26. : skin > .5 ? 22. : 12., much = strands ? .14 : mix(.035, .1, skin) + .07 * deep${few ? '' : seasonal(' + .06 * coated')}, edge = pow(max(1. - max(dot(n, v), 0.), 0.), 4.);
         sum += (vWarm * pow(max(dot(n, normalize(vFrom + v)), 0.), tight) + vHolo * pow(max(dot(n, normalize(vBeside + v)), 0.), tight)) * much${few ? '' : seasonal(' * gap')} * vOpen * (strands ? c * 5. + .25 : vec3(1.));
+        ${costume.shine}
         // Light catches the edge of someone standing in front of it.
         sum += edge${few ? '' : seasonal(' * gap')} * vOpen * (vec3(.05, .07, .13) * up + vHolo * .55 * max(-dot(vBeside, v) + .35, 0.) + vWarm * .4 * max(-dot(vFrom, v) + .35, 0.) + trees * 1.1 * max(turned_ + .35, 0.)) * (.35 + c + .35 * deep);
         ${few ? '' : `// Eyes are wet: the lights stand in them, and a little of the sky always does.
@@ -238,15 +248,17 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
   const { head: pack, part } = open<Pack>(data);
 
   // Joint by joint in the file, pose by pose on the graphics card.
-  const lines = pack.rows + pack.spans.reduce((sum, { stand }) => sum + stand[1] * 2, 0);
-  const told = new Int16Array(pack.rows * pack.joints * 8), poses = new Float32Array(lines * pack.joints * 8), half = new Uint16Array(poses.length);
-  reader.decodeVertexBuffer(new Uint8Array(told.buffer), pack.rows * pack.joints, 16, part(pack.moves));
-  for (let j = 0; j < pack.joints; j++) for (let r = 0; r < pack.rows; r++) for (let k = 0; k < 8; k++) poses[(r * pack.joints + j) * 8 + k] = told[(j * pack.rows + r) * 8 + k] / 32760 * (k < 4 ? 1 : pack.wide / pack.tall);
+  const lines = pack.rows + pack.spans.reduce((sum, { stand }) => sum + stand[1] * 2, 0) + POSES;
+  const packed = new Int16Array(pack.rows * pack.joints * 8), poses = new Float32Array(lines * pack.joints * 8), small = new Uint16Array(poses.length), size = sheet(pack.joints, lines), half = new Uint16Array(size.wide * size.high * 4);
+  reader.decodeVertexBuffer(new Uint8Array(packed.buffer), pack.rows * pack.joints, 16, part(pack.moves));
+  for (let j = 0; j < pack.joints; j++) for (let r = 0; r < pack.rows; r++) for (let k = 0; k < 8; k++) poses[(r * pack.joints + j) * 8 + k] = packed[(j * pack.rows + r) * 8 + k] / 32760 * (k < 4 ? 1 : pack.wide / pack.tall);
   await breath();
   let line = pack.rows;
   pack.spans.forEach((spans, sex) => { for (const [move, make] of [['film', raise], ['cup', sip]] as const) { spans[move] = make(poses, pack.joints, pack.tall, sex as 0 | 1, spans.stand, spans.phone, line); line += spans.stand[1]; } });
-  for (let i = 0; i < half.length; i++) half[i] = T.DataUtils.toHalfFloat(poses[i]);
-  const moves = new T.DataTexture(half, pack.joints * 2, lines, T.RGBAFormat, T.HalfFloatType); moves.needsUpdate = true;
+  const tricks = rehearse(poses, pack.joints, pack.tall, pack.spans, line); pack.spans.forEach(spans => Object.assign(spans, tricks));
+  for (let i = 0; i < small.length; i++) small[i] = T.DataUtils.toHalfFloat(poses[i]);
+  fill(small, half, pack.joints, lines);
+  const moves = new T.DataTexture(half, size.wide, size.high, T.RGBAFormat, T.HalfFloatType); moves.needsUpdate = true;
 
   const cells = new Float32Array(MOST * CELLS * 4), rows = new T.DataTexture(cells, CELLS, MOST, T.RGBAFormat, T.FloatType);
   const shared = { moves: { value: moves }, rows: { value: rows }, wear: { value: wear }, distant: { value: distant }, tall: { value: pack.tall }, time: { value: 0 }, flash: light.flash, glows: { value: glows(pack.spans) }, ...voice };
@@ -341,7 +353,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
           if (dx * dx + dz * dz >= WIDE * WIDE) continue;
           let apart = Math.sqrt(dx * dx + dz * dz);
           if (apart < 0.02) { dx = Math.sin(someone.roll * 6.28); dz = Math.cos(someone.roll * 6.28); apart = 1; }
-          const push = (WIDE - Math.min(apart, WIDE - 0.02)) * step / apart, mine = someone === still ? 0 : other === still ? 1 : 0.5;
+          const push = (WIDE - Math.min(apart, WIDE - 0.02)) * step / apart, mine = someone === still || someone.part ? 0 : other === still || other.part ? 1 : 0.5;
           someone.asideX += dx * push * mine; someone.asideZ += dz * push * mine;
           other.asideX -= dx * push * (1 - mine); other.asideZ -= dz * push * (1 - mine);
         }
@@ -371,6 +383,11 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
 
   /** Moves one person on: where they walk, who they look at, and what they do meanwhile. `met` is you, standing by them. */
   const live = (n: number, someone: Someone, clock: number, dt: number, mine: boolean, met: Someone | null, festive: boolean) => {
+    if (someone.part) {
+      const { move, at, ease } = someone.part;
+      if (move !== someone.now) { someone.was = someone.now; someone.wasAt = someone.at; someone.now = move; someone.ease = 0; }
+      someone.pace = someone.wasPace = 1; someone.at = at; someone.wasAt += dt; someone.ease = Math.min(1, someone.ease + dt / ease); return;
+    }
     const dx = someone.toX - someone.x, dz = someone.toZ - someone.z, away = Math.hypot(dx, dz);
     const share = mine ? 1 : Math.min(1, (someone.seat ? Math.min(1.9, someone.rate) : someone.rate) * dt / Math.max(away, 1e-4));
     someone.x += dx * share; someone.z += dz * share;
@@ -415,7 +432,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
   };
 
   return {
-    people, notice,
+    people, notice, shared,
     /** The feet that came down since the last picture. */
     landed,
     add(n: number, look: Look, [x, z, face, move]: Pose) {
@@ -427,7 +444,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
       const someone: Someone = {
         row, body: 0, x, z, face, toX: x, toZ: z, toFace: face, move, speed: 0, rate: 1.9, now: 'stand', at: roll * 60, pace: 1, was: 'stand', wasAt: 0, wasPace: 1, ease: 1, foot: 1, stepped: 0,
         act: null, until: 0, roll, size: 0.93 + hash(n + 5) * 0.13, hidden: false, watching: false, asideX: 0, asideZ: 0, seat, toward: 0, heed: 0,
-        distant: false, owed: 0, drawn: -9, litX: 1e3, litZ: 0, dark: 0, host: -1, round: 0, up: 0, heads: 0, toRound: 0, toUp: 0, toHeads: 0, hat: -1, cup: false, still: false,
+        distant: false, owed: 0, drawn: -9, litX: 1e3, litZ: 0, dark: 0, host: -1, round: 0, up: 0, heads: 0, toRound: 0, toUp: 0, toHeads: 0, hat: -1, cup: false, still: false, part: null,
       };
       people.set(n, someone); dress(someone, n, look);
     },
@@ -435,7 +452,16 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
       const someone = people.get(n);
       if (someone) { free.push(someone.row); people.delete(n); }
     },
-    clear() { for (const { row } of people.values()) free.push(row); people.clear(); },
+    clear() { for (const [n, { row, part }] of people) if (!part) { free.push(row); people.delete(n); } },
+    /** Puts a street performer in their place, in their costume. They answer to `direct` from then on. Tells which row is theirs. */
+    cast(n: number, body: number, wears: number, [x, z, face]: [number, number, number], size: number, high: number) {
+      this.add(n, [body >> 4, body & 15], [x, z, face, 0]);
+      const someone = people.get(n); if (!someone) return -1;
+      Object.assign(someone, { part: { move: 'stand', at: 0, ease: SETTLE, high }, size, hat: -1, cup: false, seat: null, x, z, face, toX: x, toZ: z, toFace: face });
+      const o = someone.row * CELLS * 4; cells.set([0.8, 0.8, 0.8, 0], o + 12); cells.set([0.6, 0.6, 0.6, 0.9], o + 32); cells[o + 42] = 0; cells[o + 43] = wears;
+      return someone.row;
+    },
+    direct(n: number, move: Move, at: number, ease: number) { const part = people.get(n)?.part; if (part) { part.move = move; part.at = at; part.ease = ease; } },
     /** Where they are heading. They walk there rather than jump, unless it is far. */
     move(n: number, [x, z, face, move]: Pose, own = false, seat = own || move ? null : seated(seats, x, z, face)) {
       const someone = people.get(n);
@@ -498,7 +524,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
         // Nobody stands inside the camera. Someone just out of view can still throw a shadow into it.
         someone.distant = n !== me && (!seen || far > 22 && someone.speed < 0.35);
         if (distance < 0.8 || !seen && distance > 9) continue;
-        const o = someone.row * CELLS * 4, smooth = 1 - (1 - someone.ease) ** 2 * (1 + 2 * someone.ease), high = lawn(x, z);
+        const o = someone.row * CELLS * 4, smooth = 1 - (1 - someone.ease) ** 2 * (1 + 2 * someone.ease), high = someone.part?.high ?? lawn(x, z);
         cells[o] = x; cells[o + 1] = z;
         if (!waits || someone.drawn !== turn - 1) {
           cells[o + 2] = someone.face; cells[o + 3] = someone.size;
@@ -521,7 +547,7 @@ export async function crowd(scene: T.Scene, { data, distant, wear, reader }: Awa
         if (far < shadows) show(FLAT + someone.body, someone.row);
         if (seen && far < 45 && (someone.now === 'film' || someone.now === 'phone')) screens.show(someone.row, sex, someone.now === 'film', smooth);
         if (seen && far < 40 && someone.now === 'cup') drinks.show(someone.row, smooth);
-        if (seen) warm?.show(someone.row, far, !HOODED.includes(someone.body));
+        if (seen && !someone.part) warm?.show(someone.row, far, !HOODED.includes(someone.body));
         if (seen && someone.hat >= 0 && far < reach[2]) show(LOTS + someone.body * HATS + someone.hat, someone.row);
         if (seen) { const i = shade.count++ * 16; patches[i + 12] = x; patches[i + 13] = 0.012 + high; patches[i + 14] = z; }
       }

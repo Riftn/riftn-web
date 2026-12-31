@@ -8,7 +8,7 @@ import { MIRROR } from './crowd';
 import { breath, lay, open, picture, pile, unpacker, unzip, type Count } from './files';
 import { finish } from './finish';
 import { fireworks } from './fireworks';
-import { drawn, ground, heading, lawn, seats } from './ground';
+import { ACTS, drawn, ground, heading, lawn, seats } from './ground';
 import { lightshow } from './lightshow';
 import { clock, near, newYear } from './newyear';
 import { hologram, signals } from './hologram';
@@ -61,6 +61,8 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   const lamps: Lamp[] = plan.lamps.map(([x, z]) => ({ x, y: TALL, z, color: LAMP.clone().multiplyScalar(2.1), reach: 5 }));
   // The lit front of the town hall reaches a good way out over the square.
   lamps.push({ x: 0, y: 8, z: plan.hall + 4, color: LAMP.clone().multiplyScalar(1.8), reach: 14 });
+  // Whoever performs has a warm light on their face.
+  for (const act of Object.values(ACTS)) { const turn = heading(act); lamps.push({ x: act.x + Math.sin(turn) * 2.4, y: 3.3, z: act.z + Math.cos(turn) * 2.4, color: LAMP.clone().multiplyScalar(1.5), reach: 1.9 }); }
   const light = lights(lamps, corners); scene.background = HAZE;
 
   // ---------------------------------------------------------------- sky
@@ -141,6 +143,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
     scene.add(twice(pine.mesh)); pine.trim.layers.disable(MIRROR); add(pine.base.x, pine.base.y + 6, pine.base.z + 1, 17, LAMP, 0.075);
     for (const { x, y, z, tub } of pine.tops) add(x, y, z, tub ? 1.8 : 5.5, LAMP, tub ? 0.3 : 0.42);
   }
+  { const { x, z } = ACTS.magician, turn = heading(ACTS.magician); add(x - Math.sin(turn) * 0.7, 2.5, z - Math.cos(turn) * 0.7, 5, LAMP, 0.1); }
   add(0, 7, plan.hall + 7, 44, LAMP, 0.05); add(0, 27, plan.hall - 5, 20, LAMP, 0.07); add(0, 4.4, plan.hall + 2, 9, LAMP, 0.16);
   const halo = new T.ShaderMaterial({
     uniforms: { high: HIGH }, transparent: true, depthWrite: false, blending: T.AdditiveBlending,
@@ -224,7 +227,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   const film = finish(renderer, quality), eye = new T.Vector3(); let met = false, tuneful = true;
 
   return {
-    light, stages, seats: seats(plan.benches, corners), birds: flights, burst: cheers.send, hear: show.hear, voice: voice.hear, said: voice.uniforms, show: mapped, prints,
+    light, twice, high: halo.uniforms.high, stages, seats: seats(plan.benches, corners), birds: flights, burst: cheers.send, hear: show.hear, voice: voice.hear, said: voice.uniforms, show: mapped, prints,
     /** Whether the music stand is playing. */
     music(yes: boolean) { tuneful = yes; },
     /** Who is hosting where. */
