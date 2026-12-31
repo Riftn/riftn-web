@@ -3,7 +3,7 @@ import { mouths, raise, sip } from './arms';
 import { describe, expect, it, vi } from 'vitest';
 import { carols, syne } from './carols';
 import { coated, dyed, HOODED } from './coats';
-import { ground, heading, lawn, loudness, nearest, REACH, seated, seats, settle } from './ground';
+import { ground, heading, lawn, loudness, nearest, REACH, seated, seats, settle, STAND } from './ground';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
 import { lights, type Lights } from './light';
 import { lightshow } from './lightshow';
@@ -17,6 +17,7 @@ import { HATS, hats } from './hats';
 import { drifts, tracks } from './snow';
 import { bars } from './music';
 import { snowmen } from './snowmen';
+import { BAR, part, queue, ROUND } from './songs';
 import { speaking } from './voice';
 import { far, near } from './wire';
 
@@ -177,6 +178,22 @@ describe('New Year in the square', () => {
     expect([at(2026, 11, 29, 12), at(2026, 11, 30, 1), at(2026, 11, 31), at(2027, 0, 1, 12), at(2027, 0, 2, 1)].map(dressed)).toEqual([false, true, true, true, false]);
     expect([at(2026, 11, 31, 23, 58), at(2026, 11, 31, 23, 59, 30), at(2027, 0, 1, 0, 2), at(2027, 0, 1, 0, 4)].map(turning)).toEqual([false, true, true, false]);
     expect(until(at(2026, 11, 31, 23, 59, 50))).toBe(10);
+  });
+});
+
+describe('the music stand', () => {
+  it('stands clear of the corners, and nobody walks through it', () => {
+    const [x, z] = settle(STAND.x + 0.5, STAND.z, corners); expect(Math.hypot(x - STAND.x, z - STAND.z)).toBeCloseTo(STAND.room);
+    expect(corners.every(corner => Math.hypot(corner.x - STAND.x, corner.z - STAND.z) > STAND.room + 3.5 * corner.s)).toBe(true);
+  });
+  it('has something to play in every bar, in tune with its chord, and full at New Year', () => {
+    for (let n = 0; n < ROUND * 4; n++) { const { chord, tune } = part(n); expect(chord.length).toBeGreaterThan(3); for (const { at, step } of tune) { expect(at).toBeLessThan(4); expect(chord.slice(1)).toContain(step - 12); } }
+    expect(part(ROUND + 50, true)).toMatchObject({ drums: 2, bass: true });
+  });
+  it('starts every bar once, a little ahead, and picks up again after a pause', () => {
+    const due = queue(), from = 1e6 * BAR, heard: number[] = []; for (let t = 0; t < 20; t += 1 / 60) heard.push(...due(from + t).list);
+    expect(heard).toEqual(Array.from({ length: heard.length }, (_, i) => 1e6 + i)); expect(heard.length).toBeGreaterThan(7);
+    expect(due(null).over).toBe(true); expect(due(from + 100).fresh).toBe(true); expect(due(from + 100.01).list).toEqual([]);
   });
 });
 

@@ -1,7 +1,8 @@
 import type { Vector3 } from 'three';
 import type { Landed } from './gait';
 import { music } from './music';
-import { until } from './newyear';
+import { STAND } from './ground';
+import { since, until } from './newyear';
 import { winter } from './season';
 
 /** What the ears need to know, every frame. right: which way that is, across the ground. crowd: how many people stand close. landed: the feet that have just come down, `me` whose of them are yours, and `at` where you are. */
@@ -97,6 +98,19 @@ export function evening(snowy: (x: number, z: number) => number) {
     }
   };
   const tune = music(air, all, room, hiss);
+  // The music stand is a place: louder and brighter in front of it, dull and far off from the other side of the square, and it stays where it is when you turn.
+  const desk = gain(1.5), horn = filter('peaking', 1700, 0.8), thin = filter('highpass', 70), air_ = filter('lowpass', 9000), spot = air.createPanner(), around = gain(0.3); horn.gain.value = 3;
+  spot.panningModel = 'HRTF'; spot.distanceModel = 'inverse'; spot.refDistance = 5; spot.rolloffFactor = 0.8; spot.positionX.value = STAND.x; spot.positionY.value = 2.2; spot.positionZ.value = STAND.z;
+  desk.connect(horn).connect(thin).connect(air_).connect(spot).connect(all); around.connect(room); const booth = music(air, desk, around, hiss);
+  // Whoever performs at the stand comes out of the same speakers. guest steps back for the light show, New Year and a host.
+  const guest = gain(0); guest.connect(desk); guest.connect(around); let busker = false, muted = false;
+  /** Where the ears are and which way they point. Older browsers only take it all at once. */
+  const listen = ({ eye, right: [x, z] }: Heard) => {
+    const { listener } = air, long = Math.hypot(x, z) || 1, away = Math.hypot(eye.x - STAND.x, eye.z - STAND.z), now = air.currentTime;
+    if (listener.positionX) { for (const [value, to] of [[listener.positionX, eye.x], [listener.positionY, eye.y], [listener.positionZ, eye.z], [listener.forwardX, z / long], [listener.forwardZ, -x / long]] as const) value.setTargetAtTime(to, now, 0.05); }
+    else { listener.setPosition(eye.x, eye.y, eye.z); listener.setOrientation(z / long, 0, -x / long, 0, 1, 0); }
+    air_.frequency.setTargetAtTime(1500 + 9500 * Math.exp(-away / 16), now, 0.2); around.gain.setTargetAtTime(0.3 / (1 + away / 14), now, 0.2);
+  };
   let ear: Heard | null = null; const live = () => ready && !quiet && air.state === 'running';
   level(); wake();
   return {
@@ -111,7 +125,16 @@ export function evening(snowy: (x: number, z: number) => number) {
       if (crackles) for (let i = 0; i < 26; i++) knock(at + 0.75 + Math.random() * 1.3, 0.03, 0.16 * near * Math.random() ** 2, [filter('highpass', 2600)], [side]);
     },
     /** The tune of the light show, so many seconds in, or null while there is none. It keeps quiet when somebody speaks. */
-    show(into: number | null, which: number) { tune.play(live() && !voice ? into : null, which); },
+    show(into: number | null, which: number, clock: number) {
+      const on = live() && !voice; tune.play(on ? into : null, which);
+      // The stand plays day and night, but for the light show, which has a tune of its own.
+      const free = on && !muted && into === null, party = until(clock) < 600 || since(clock) < 3600;
+      booth.stand(free && (party || !busker) ? clock / 1000 : null, until(clock), party); guest.gain.setTargetAtTime(free && !party && busker ? 1 : 0, air.currentTime, 0.4);
+    },
+    /** The speakers of the music stand, for somebody who performs there: connect to `into`, and say so with `busk`. Its own songs are quiet meanwhile, but for New Year. */
+    speakers: { air, into: guest, busk(yes: boolean) { busker = yes; } },
+    /** The music stand alone, off or on. */
+    music(yes: boolean) { muted = !yes; },
     step(now: Heard, clock: number) {
       ear = now; const quarter = Math.floor(clock / 900_000); if (hour < 0) hour = quarter;
       if (quarter !== hour) { hour = quarter; if (live()) { const now = new Date(clock), strikes = now.getMinutes() ? 1 : (now.getHours() + 11) % 12 + 1; for (let i = 0; i < strikes; i++) strike(air.currentTime + 0.1 + i * 2.1, 0.05); } }
@@ -119,6 +142,7 @@ export function evening(snowy: (x: number, z: number) => number) {
       const rest = Math.ceil(until(clock)); if (rest !== told) { told = rest; if (rest <= 10 && live()) { knock(air.currentTime, 0.7, 3.4, [filter('lowpass', 150)], [all, room]); strike(air.currentTime, 0.022); } }
       if (!live()) return;
       talk.gain.setTargetAtTime(0.075 * (1 - Math.exp(-now.crowd / 14)), air.currentTime, 0.6);
+      listen(now);
       for (const one of now.landed) tread(one, now);
     },
     dispose() { stop.abort(); const at = session(); if (at) at.type = 'auto'; void air.close().catch(() => undefined); },

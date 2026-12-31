@@ -41,11 +41,12 @@ export default function SquarePage() {
   const [inside, setInside] = useState(embedded), [passed, setPassed] = useState(embedded), [film, setFilm] = useState(filmed);
   /** Where they said they were going at the door, until they are there. */
   const bound = useRef<Bound>('in');
-  const [near, setNear] = useState({ corner: -1, close: false, reach: false });
+  const [near, setNear] = useState({ corner: -1, close: false, reach: false, stand: false });
   const [hosting, setHosting] = useState(-1);
   const [copied, setCopied] = useState(false);
   const [lost, setLost] = useState(false);
   const [quiet, setQuiet] = useState(() => { try { return localStorage.getItem('riftn.square.quiet') === '1'; } catch { return false; } });
+  const [music, setMusic] = useState(() => { try { return localStorage.getItem('riftn.square.music') !== '0'; } catch { return true; } });
   // How much of the square has been fetched, from nought to one. Two means it is up.
   const [arrived, setArrived] = useState(0);
   const place = useRef<HTMLDivElement>(null), over = useRef<HTMLDivElement>(null), said = useRef(new Map<number, { text: string; until: number }>()), ear = useRef<HTMLVideoElement>(null), hush = useRef(quiet), away = useRef(Infinity);
@@ -59,10 +60,10 @@ export default function SquarePage() {
     const made = await walkIn(place.current!, {
       corners, words, load: loadSquare(setArrived),
       report: {
-        near: (corner, distance) => {
+        near: (corner, distance, stand) => {
           away.current = distance;
-          const next = { corner, close: distance < 8, reach: distance < REACH };
-          setNear(old => old.corner === next.corner && old.close === next.close && old.reach === next.reach ? old : next);
+          const next = { corner, close: distance < 8, reach: distance < REACH, stand };
+          setNear(old => old.corner === next.corner && old.close === next.close && old.reach === next.reach && old.stand === next.stand ? old : next);
         },
         tags: tags => label(over.current, tags), failed: () => setLost(true), speed: speed => trackEvent('square_speed', speed), named: n => !/^Guest [0-9A-F]{4}$/.test(names.current.get(n) ?? ''),
       },
@@ -103,9 +104,11 @@ export default function SquarePage() {
   }, [tuned, since, state, corners, watch, unwatch, walk]);
   // The evening goes quiet for a host, whose microphone would pick it up, and steps back for a listener.
   useEffect(() => { walk.current?.quiet(quiet || hosting >= 0); walk.current?.voice(tuned >= 0); }, [quiet, hosting, tuned, walk, arrived]);
+  useEffect(() => { walk.current?.music(music); }, [music, walk, arrived]);
   // A host is already heard through their giant.
   useEffect(() => { if (hosting >= 0) void gameVoice.closeMic(); }, [hosting]);
   const hushed = () => { setQuiet(!quiet); try { localStorage.setItem('riftn.square.quiet', quiet ? '0' : '1'); } catch { /* a private window forgets it */ } };
+  const tune = () => { setMusic(!music); try { localStorage.setItem('riftn.square.music', music ? '0' : '1'); } catch { /* a private window forgets it */ } };
   // A host stands with their giant; anyone else walks.
   const seat = pass?.corner ?? -1;
   useEffect(() => { walk.current?.host(seat); if (seat >= 0) setHosting(seat); }, [seat, walk, me.n]);
@@ -177,7 +180,8 @@ export default function SquarePage() {
       {state === 'in' && !broken && <>
         {hosting >= 0 ? <HostPanel key={hosting} corner={hosting} square={square} refused={refused} close={() => setHosting(-1)} />
           : near.close && !hall && corners[near.corner] ? <button className="square-main square-offer" onClick={() => me.signedIn ? setHosting(near.corner) : signIn()}>{t('square.hostHere', 'Host a town hall here')}</button>
-            : null}
+            : near.stand && !quiet ? <button className="square-main square-offer" onClick={tune}>{music ? t('square.musicOff', 'Turn the music off') : t('square.musicOn', 'Turn the music on')}</button>
+              : null}
         <SquareChat square={square} refused={refused} signIn={signIn} />
         <div className="square-feel" role="group" aria-label={t('square.react', 'React')}>
           {reactions.map(([name, face]) => <button key={name} aria-label={name} onClick={() => square.emote(name)}>{face}</button>)}

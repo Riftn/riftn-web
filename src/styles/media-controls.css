@@ -203,18 +203,21 @@ html[data-theme] body [data-video-card] [data-video-control-strip] [data-video-g
 [data-video-line]:not(#_) {
   background: color-mix(in srgb, var(--video-line, #fff) 28%, #000);
 }
-/* The seek line lies exactly on it, so there is never a second one. */
+/* The seek bar over it only takes the pointer: this line is the one that shows. */
 [data-video-card] [data-video-thin-line] [data-video-scrubber="line"] [data-scrubber-line] {
-  --video-strip-ink: var(--video-line, #fff);
-  --video-strip-rim: transparent;
-  background-size: 100% 4px, 100% 4px !important;
-  background-position: bottom, bottom !important;
+  background-image: none !important;
+}
+/* Beside a discussion the seek bar keeps to the picture, like the line. */
+[data-watch-inline]:not([data-watch-tall], [data-watch-hug]) [data-video-thin-line] [data-video-scrubber="line"] [data-scrubber-line] {
+  right: auto;
+  width: var(--watch-picture-width, 100%);
 }
 [data-video-line]:not(#_) > span {
   background: var(--video-line, #fff);
   transform: scaleX(0);
   transition: transform 260ms linear;
 }
+[data-video-line]:not(#_)[data-seeking] > span { transition: none; }
 /* Beside a discussion the line keeps to the picture. */
 [data-watch-aspect] > [data-video-line]:not(#_) { left: var(--watch-picture-left, 0px); right: auto; width: var(--watch-picture-width, 100%); }
 html:is([data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) { --video-line: var(--tint-accent); }

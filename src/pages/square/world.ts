@@ -21,6 +21,7 @@ import { festive, seasonal, winter } from './season';
 import { drifts, snowfall, tracks } from './snow';
 import { snowmen } from './snowmen';
 import { LAYERS, stone } from './stone';
+import { stand } from './stand';
 import { flags, strings } from './trimmings';
 import { speaking } from './voice';
 import { trees, type Kind, type Tree } from './trees';
@@ -159,6 +160,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   scene.add(twice(lanterns(shared.time, halo.uniforms.high, fine ? 150 : 90)));
   const show = fireworks(shared.time, halo.uniforms.high, light, { fine, hall: plan.hall, now: clock() }); scene.add(twice(show.points));
   const eve = near(clock()) ? newYear(shared.time, halo.uniforms.high, { fine, hall: plan.hall }) : null; if (eve) { art.deep.value = 1; scene.add(twice(eve.group)); }
+  const booth = stand(shared.time, halo.uniforms.high, light, fine); scene.add(twice(booth.group));
   await breath();
   const cheers = bursts(scene, shared.time, halo.uniforms.high);
   // Fireflies over the grass, and dust that catches the lamps.
@@ -219,16 +221,18 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   stages.forEach((_, i) => write(i));
   void document.fonts?.load('800 104px Manrope').then(() => stages.forEach((stage, i) => { stage.drawn = ''; write(i); })).catch(() => undefined);
   await breath();
-  const film = finish(renderer, quality), eye = new T.Vector3(); let met = false;
+  const film = finish(renderer, quality), eye = new T.Vector3(); let met = false, tuneful = true;
 
   return {
     light, stages, seats: seats(plan.benches, corners), birds: flights, burst: cheers.send, hear: show.hear, voice: voice.hear, said: voice.uniforms, show: mapped, prints,
+    /** Whether the music stand is playing. */
+    music(yes: boolean) { tuneful = yes; },
     /** Who is hosting where. */
     halls(halls: (Hall | null)[]) {
       stages.forEach((stage, i) => { const fresh = met && !stage.hall && halls[i]; stage.hall = halls[i] ?? null; stage.holo.on = !!stage.hall; write(i); if (fresh) show.greet(stage.corner.tint); }); met = true;
     },
     tick(time: number, dt: number, camera: T.PerspectiveCamera, pixels: number) {
-      shared.time.value = time; cheers.step(); voice.step(dt); const now = new Date(clock()); eve?.step(now.getTime(), camera.aspect < 1); show.step(now.getTime()); mapped.step(now.getTime(), dt, stages.some(stage => stage.hall), eve?.dark); const minutes = now.getMinutes() + now.getSeconds() / 60;
+      shared.time.value = time; cheers.step(); voice.step(dt); const now = new Date(clock()); booth.step(now.getTime(), tuneful); eve?.step(now.getTime(), camera.aspect < 1); show.step(now.getTime()); mapped.step(now.getTime(), dt, stages.some(stage => stage.hall), eve?.dark); const minutes = now.getMinutes() + now.getSeconds() / 60;
       shared.clock.value.set((now.getHours() % 12 + minutes / 60) * Math.PI / 6, minutes * Math.PI / 30);
       wood.pixels(pixels); halo.uniforms.high.value = pixels; eye.setFromMatrixPosition(camera.matrixWorld); wood.see(camera, eye); blades.see(eye); flowers.see(eye);
       if (Math.hypot(eye.x - sorted.x, eye.z - sorted.y) > 1.5) { sorted.set(eye.x, eye.z); sorts.forEach(sort => sort(eye.x, eye.z)); }

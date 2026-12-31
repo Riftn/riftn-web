@@ -5,6 +5,9 @@ export const ground = { z: -15, rx: 35, rz: 30 };
 /** How close to a corner you have to be to see its host move and hear them well. */
 export const REACH = 17;
 
+/** Where the music stand is, and how much room it takes. */
+export const STAND = { x: -10.5, z: 0, room: 3 };
+
 /** The way a corner faces: the middle of the square, where people come in. */
 export const heading = ({ x, z }: { x: number; z: number }) => Math.atan2(2.5 - x, 13 - z);
 
@@ -14,6 +17,8 @@ export function settle(x: number, z: number, corners: Corner[]): [number, number
     const dx = x - corner.x, dz = z - corner.z, away = Math.hypot(dx, dz) || 0.001, clear = 3.5 * corner.s;
     if (away < clear) { x = corner.x + dx / away * clear; z = corner.z + dz / away * clear; }
   }
+  const sx = x - STAND.x, sz = z - STAND.z, beside = Math.hypot(sx, sz) || 0.001;
+  if (beside < STAND.room) { x = STAND.x + sx / beside * STAND.room; z = STAND.z + sz / beside * STAND.room; }
   const over = out(x, z) / 0.985;
   return over > 1 ? [x / over, ground.z + (z - ground.z) / over] : [x, z];
 }
