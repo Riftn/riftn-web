@@ -28,4 +28,3 @@ html:not(#_):not(#_):not(#_):not(#_):not(#_) [data-audio-row] [data-audio-row-pl
 @container (max-width: 460px) { [data-audio-row-wave] i:nth-of-type(even) { display:none; } }
 /* Immersive phones run media edge to edge; a song lines up with the words. */
 @media (max-width: 639px) { html[data-theme='immersive'] [data-cinematic] [data-audio-row-slot] { padding:0 .875rem; } }
-@media (max-width: 767px) { html[data-theme='immersive'] [data-cinematic] [data-video-card] [data-card-head]:has(+ [data-audio-row-slot]) [data-head-boost] { display:flex !important; } }

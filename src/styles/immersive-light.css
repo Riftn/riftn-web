@@ -31,7 +31,7 @@ html[data-theme="immersive"][data-system-tone="light"]:not([data-im-standalone])
     --im-secondary: #52525b;
   }
   [data-im-layout] {
-    color-scheme: light;
+    color-scheme: only light;
     --im-line: var(--sl-line);
     --im-muted: #52525b;
     --im-item: var(--kit-chip-bg);
@@ -69,25 +69,6 @@ html[data-theme="immersive"][data-system-tone="light"]:not([data-im-standalone])
       }
       & :is(span, p, a, svg):not([data-community-joined], [data-community-art] *) {
         color: #fff !important;
-      }
-    }
-
-    /* The phone feed moves the author out of the picture into row two. */
-    @media (max-width: 639px) {
-      [data-cinematic] [data-video-card][data-feed-video]:has(> [data-media-full]) > [data-card-head] {
-        background: var(--sl-page) !important;
-        /* Each part by name: a rule behind a :has() that says "span" or "the
-           first child" styles the whole page again on every change to it. */
-        & > [data-card-author], & [data-opens-page], & [data-author-name],
-        & :is([data-head-options], [data-head-boost], [data-head-shop], [data-head-follow]) {
-          color: var(--sl-ink) !important;
-          text-shadow: none !important;
-        }
-        & :is([data-head-options], [data-head-boost], [data-head-shop], [data-head-follow]) {
-          background: transparent !important;
-          box-shadow: none !important;
-          & [data-corner-dots] { color: inherit !important; filter: none !important; }
-        }
       }
     }
 

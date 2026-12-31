@@ -81,7 +81,7 @@ const WILLOW = 1;
 const RING = 2;
 const LIFE = 2.2;
 
-type Burst = { x: number; y: number; radius: number; seed: number; kind: number; scale: number };
+type Burst = { x: number; y: number; radius: number; seed: number; kind: number; scale: number; };
 
 function burst(g: CanvasRenderingContext2D, look: Look, b: Burst, u: number) {
   if (u < 0 || u > LIFE) return;
@@ -92,7 +92,7 @@ function burst(g: CanvasRenderingContext2D, look: Look, b: Burst, u: number) {
   const count = b.kind === RING ? 32 : b.kind === WILLOW ? 40 : 52;
   const drop = (b.kind === WILLOW ? 22 : 13) * b.scale;
   const trail = b.kind === WILLOW ? 0.44 : 0.34;
-  glow(g, b.x, b.y, b.radius * 1.5, colour, (light ? 0.1 : 0.28) * swell * (1 - ease(0.1, 1.3, u)));
+  glow(g, b.x, b.y, b.radius * 1.1, colour, (light ? 0.1 : 0.28) * swell * (1 - ease(0.1, 1.3, u)));
   g.lineCap = 'round';
   g.lineWidth = (light ? 2 : 1.9) * b.scale * (1 - (0.45 * u) / LIFE);
   const before = max(0, u - trail);
@@ -125,8 +125,8 @@ function burst(g: CanvasRenderingContext2D, look: Look, b: Burst, u: number) {
 
 const RISE = 1.15;
 
-/** The sky at `t` seconds: one rocket every `gap` seconds, placed by its number. */
-export function drawSky(g: CanvasRenderingContext2D, w: number, h: number, t: number, look: Look, gap: number) {
+/** The sky at `t` seconds: one rocket every `gap` seconds, placed by its number. All of it bursts below `top`, where the bars end. */
+export function drawSky(g: CanvasRenderingContext2D, w: number, h: number, t: number, look: Look, gap: number, top: number) {
   const wide = w >= 1024;
   const newest = floor(t / gap);
   for (let n = newest; n >= 0 && t - n * gap < RISE + LIFE; n--) {
@@ -135,7 +135,8 @@ export function drawSky(g: CanvasRenderingContext2D, w: number, h: number, t: nu
     // up around the stories, where no post or glass covers it; the rest keep to the sides.
     const side = n % 2 ? 0.88 + 0.1 * rand(n) : 0.02 + 0.1 * rand(n);
     const x = w * (wide ? (n % 4 === 3 ? 0.2 + 0.6 * rand(n + 5) : side) : n % 2 === 0 ? 0.12 + 0.76 * rand(n + 5) : n % 4 === 1 ? 0.76 + 0.18 * rand(n) : 0.06 + 0.18 * rand(n));
-    const y = h * (!wide && n % 2 === 0 ? 0.1 + 0.12 * rand(n + 60) : 0.08 + 0.62 * rand(n + 60));
+    const radius = (wide ? 190 : n % 2 ? 130 : 90) * (0.8 + 0.5 * rand(n + 3));
+    const y = max(top + radius * 1.1, h * (!wide && n % 2 === 0 ? 0.1 + 0.12 * rand(n + 60) : 0.08 + 0.62 * rand(n + 60)));
     const seed = n % 997;
     if (u < RISE) {
       const p = 1 - pow(1 - u / RISE, 2.2);
@@ -151,7 +152,7 @@ export function drawSky(g: CanvasRenderingContext2D, w: number, h: number, t: nu
       g.lineTo(x, head);
       g.stroke();
     }
-    burst(g, look, { x, y, radius: (wide ? 190 : 130) * (0.8 + 0.5 * rand(n + 3)), seed, kind: [PEONY, WILLOW, RING][n % 3], scale: 1 }, u - RISE + 0.06);
+    burst(g, look, { x, y, radius, seed, kind: [PEONY, WILLOW, RING][n % 3], scale: 1 }, u - RISE + 0.06);
   }
   g.globalAlpha = 1;
 }
@@ -165,8 +166,8 @@ const BACK = 2.7;
 export type LogoArt = { parts: Path2D[]; rocket: number; box: { x: number; y: number; w: number; h: number }; rocketBox: { x: number; y: number; w: number; h: number } };
 type Place = { x: number; y: number; w: number; h: number };
 
-/** The logo at `u` seconds: its bar (or the I) lifts off, bursts, and sparks build it again. */
-export function drawLogo(g: CanvasRenderingContext2D, art: LogoArt, at: Place, ink: string, u: number, look: Look) {
+/** The logo at `u` seconds: its bar (or the I) lifts off, bursts, and sparks build it again. `roof` is the room above it. */
+export function drawLogo(g: CanvasRenderingContext2D, art: LogoArt, at: Place, ink: string, u: number, look: Look, roof: number) {
   const { light, colours } = look;
   const colour = colours[0];
   const s = at.w / art.box.w;
@@ -192,7 +193,8 @@ export function drawLogo(g: CanvasRenderingContext2D, art: LogoArt, at: Place, i
   art.parts.forEach((_, i) => { if (i !== art.rocket) part(i, blend(ink, colour, lit * 0.75)); });
 
   const lift = u < LIFT ? 0 : pow(min(1, (u - LIFT) / (POP - LIFT)), 2);
-  const dy = -lift * bar.h * 0.6;
+  const ceiling = at.y - roof;
+  const dy = -lift * min(bar.h * 0.6, bar.y - ceiling);
   const gone = ease(POP - 0.12, POP + 0.06, u);
   if (gone < 1) {
     const shake = u > 0.4 && u < LIFT ? sin(u * 60) * 0.35 * scale * ease(0.4, 0.9, u) : 0;
@@ -235,7 +237,10 @@ export function drawLogo(g: CanvasRenderingContext2D, art: LogoArt, at: Place, i
       dot(bar.x + cos(angle) * d, bar.y + bar.h * (1 - built) + sin(angle) * d, 0.7 * scale, colour, f * (1 - built * 0.5));
     }
   }
-  burst(g, look, { x: bar.x, y: bar.y + dy + bar.h * 0.45, radius: 30 * scale, seed: 0, kind: PEONY, scale: 0.62 * scale }, u - POP + 0.04);
+  // Under a low ceiling it opens further down and smaller, so no spark is cut.
+  const reach = 30 * scale;
+  const y = max(bar.y + dy + bar.h * 0.45, min(at.y + at.h / 2, ceiling + reach));
+  burst(g, look, { x: bar.x, y, radius: min(reach, y - ceiling), seed: 0, kind: PEONY, scale: 0.62 * scale }, u - POP + 0.04);
   g.globalAlpha = 1;
   g.globalCompositeOperation = 'source-over';
 }
