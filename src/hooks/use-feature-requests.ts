@@ -60,6 +60,8 @@ export interface FeatureRequest {
   early_access_until?: string | null;
   /** Seen only by its poster and the team until the poster makes it public. */
   is_private?: boolean | null;
+  /** The request this one was combined into; it leaves the lists but keeps its link. */
+  combined_into?: string | null;
   vote_count: number;
   like_count: number;
   dislike_count: number;
@@ -251,7 +253,7 @@ export function useFeatureRequests(sort: FeatureSort, category: FeatureCategory 
 
       // Exclude shipped/completed features from the main list — and declined
       // ones, which are resolved too. In-progress items live on the Shipping tab.
-      query = query.not('status', 'in', '("completed","shipped","declined","in_progress")');
+      query = query.is('combined_into', null).not('status', 'in', '("completed","shipped","declined","in_progress")');
 
 
       // Pagination
@@ -356,7 +358,7 @@ export function useFeatureCounts(authorWallet?: string) {
     queryKey: ['feature-requests-total-count', authorWallet],
     queryFn: async () => {
       const count = () => {
-        const query = supabase.from('feature_requests').select('*', { count: 'exact', head: true });
+        const query = supabase.from('feature_requests').select('*', { count: 'exact', head: true }).is('combined_into', null);
         return authorWallet ? query.ilike('author_wallet_address', authorWallet) : query;
       };
       const [totalRes, openRes, shippedRes] = await Promise.all([
@@ -375,7 +377,7 @@ export function useFeatureCounts(authorWallet?: string) {
 }
 
 function readStatusRows(statuses: FeatureStatus[], authorWallet: string | undefined, from: number, to: number) {
-  let query = supabase.from('feature_requests').select('*').in('status', statuses);
+  let query = supabase.from('feature_requests').select('*').is('combined_into', null).in('status', statuses);
   if (authorWallet) query = query.ilike('author_wallet_address', authorWallet);
   return query.order(statuses.includes('shipped') ? 'created_at' : 'updated_at', { ascending: false })
     .order('id', { ascending: false }).range(from, to);
@@ -471,6 +473,7 @@ export function useOptionFeatures() {
       const { data, error } = await supabase
         .from('feature_requests')
         .select('*, comments:feature_request_comments(wallet_address, content, created_at)')
+        .is('combined_into', null)
         .not('status', 'in', '("completed","shipped","declined")')
         .limit(500);
       if (error) throw error;

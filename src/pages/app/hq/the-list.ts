@@ -45,7 +45,7 @@ export function useTheList() {
   return useQuery({
     queryKey: ['feature-requests', 'hq-newest'],
     queryFn: async (): Promise<Request[]> => {
-      const { data, error } = await supabase.from('feature_requests').select('id, title, description, status, vote_count, created_at')
+      const { data, error } = await supabase.from('feature_requests').select('id, title, description, status, vote_count, created_at').is('combined_into', null)
         .not('is_private', 'is', true).in('status', ['open', 'in_progress']).order('created_at', { ascending: false }).limit(50);
       if (error) throw error;
       return (data ?? []).map(row => ({ id: row.id, title: (row.title || row.description).slice(0, 180), status: row.status as string, votes: row.vote_count ?? 0, at: row.created_at }));

@@ -754,6 +754,7 @@ const FeatureCard = walledRow(function FeatureCard({
           shippedModel={feature.shipped_model}
           awaitingPick={awaitingPick}
           onPick={() => setShowComments(true)}
+          combinedInto={feature.combined_into}
           categoryChip={
           <span className="text-zinc-400 text-xs">
             {CATEGORY_LABELS[feature.category]}
