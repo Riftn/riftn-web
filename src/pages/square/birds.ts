@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { ACTS, ground, STAND } from './ground';
+import { ground, SOLID } from './ground';
 import { haze, nowhere, thin, type Lights } from './light';
 import { MIRROR } from './crowd';
 import { maple } from './leaves';
@@ -38,7 +38,7 @@ function pigeon() {
 }
 
 export function birds(scene: T.Scene, corners: Corner[], light: Lights, { fine, hall }: { fine: boolean; hall: number }) {
-  const clear = (x: number, z: number, room: number) => corners.every(corner => Math.hypot(corner.x - x, corner.z - z) > 3.3 * corner.s + room) && [STAND, ...Object.values(ACTS)].every(one => Math.hypot(one.x - x, one.z - z) > one.room + room) && light.lamps.every(lamp => Math.hypot(lamp.x - x, lamp.z - z) > room * 0.7);
+  const clear = (x: number, z: number, room: number) => corners.every(corner => Math.hypot(corner.x - x, corner.z - z) > 3.3 * corner.s + room) && SOLID.every(one => Math.hypot(one.x - x, one.z - z) > one.room + room) && light.lamps.every(lamp => Math.hypot(lamp.x - x, lamp.z - z) > room * 0.7);
   // Open paving first. When the square is full they sit on the grass just outside it.
   const open: Spot[] = [], grass: Spot[] = [];
   for (let i = 0; i < 90; i++) { const a = i * 2.39996, far = Math.sqrt((i + 0.5) / 90) * 0.86, x = Math.sin(a) * ground.rx * far, z = ground.z + Math.cos(a) * ground.rz * far; if (clear(x, z, 2.6) && Math.abs(x) + Math.abs(z - 9) > 6) open.push({ x, y: 0, z, turn: a, long: 1.7, wide: 1.7 }); }

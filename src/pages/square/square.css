@@ -39,7 +39,6 @@ html:has(.square){scrollbar-gutter:auto}
 .square-ways{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .square-ways button{min-height:48px;font-size:15px;text-shadow:none}
 .square-ways .square-main{min-width:148px}
-.square .square-quiet{padding:0 18px;border-radius:10px;background:#0a1126a6;border:1px solid #ffffff3d;font-weight:600}
 .square-gate ul{list-style:none;margin:2px 0 0;padding:0;width:min(420px,100%);display:grid}
 .square-gate li:nth-child(n+2){border-top:1px solid var(--line)}
 .square-gate li button{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;text-align:start;text-shadow:inherit}
@@ -55,7 +54,7 @@ html:has(.square){scrollbar-gutter:auto}
 .square-clock{display:flex;align-items:center;gap:8px;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600;color:#fff}
 .square-clock svg{width:16px;height:16px}
 .square-clock[data-on]{color:#ffd27a}
-@media (hover:hover){.square-ways .square-main:hover{background:#e6ebfa}.square .square-quiet:hover{background:#1b2547d9}.square-gate li button:hover b{text-decoration:underline;text-underline-offset:3px}}
+@media (hover:hover){.square-ways .square-main:hover{background:#e6ebfa}.square-gate li button:hover b{text-decoration:underline;text-underline-offset:3px}}
 @media (prefers-reduced-motion:reduce){.square-show,.square-show[data-going]{scale:1;transition:none}.square-gate{transition:opacity .3s linear}.square-gate[data-going]{translate:0 0}}
 
 .square-top{position:absolute;top:var(--top);left:50%;transform:translateX(-50%);display:flex;align-items:center;border-radius:16px;max-width:calc(100% - 24px)}
@@ -179,3 +178,6 @@ html:has(.square){scrollbar-gutter:auto}
 @media (orientation:portrait) and (max-height:720px){.square-gate li:nth-child(n+2){display:none}}
 @media (max-width:899px) and (orientation:portrait){.square-tips{display:none}.square-clock{margin-inline-end:auto!important}}
 @media (orientation:landscape) and (max-height:520px){.square-words{gap:10px}.square-gate{gap:6px}.square-gate ul{display:none}.square-gate h1{font-size:clamp(32px,11vh,56px)}.square-tips{display:none}.square-clock{margin-inline-end:auto!important}}
+/* Eight things to tap next to each other need the words out of the way. */
+.square-feel svg{margin:auto}.square-dress svg{display:none}
+@media(max-width:430px){.square .square-dress{flex:1;padding:0}.square-dress svg{display:block}.square-dress span{display:none}}

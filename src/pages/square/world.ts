@@ -8,7 +8,7 @@ import { MIRROR } from './crowd';
 import { breath, lay, open, picture, pile, unpacker, unzip, type Count } from './files';
 import { finish } from './finish';
 import { fireworks } from './fireworks';
-import { ACTS, drawn, ground, heading, lawn, seats } from './ground';
+import { ACTS, drawn, FLOOR, ground, heading, lawn, seats, lampsRound } from './ground';
 import { lightshow } from './lightshow';
 import { clock, near, newYear } from './newyear';
 import { hologram, signals } from './hologram';
@@ -56,13 +56,13 @@ export async function hangWorld(renderer: T.WebGLRenderer, { stones, light, sky,
 const LAMP = new T.Color(1, 0.6, 0.29), TALL = 3.95;
 
 export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: Corner[], quality: Quality, words: Words, { reader, data, ledges, stones, leans, fallen, sky, leaves }: Awaited<ReturnType<typeof hangWorld>>) {
-  const { fine } = quality, { head: plan, part } = open<Plan>(data), twice = <O extends T.Object3D>(object: O) => { object.traverse(each => each.layers.enable(MIRROR)); return object; };
+  const { fine } = quality, { head, part } = open<Plan>(data), plan = { ...head, lamps: lampsRound(head.lamps) }, twice = <O extends T.Object3D>(object: O) => { object.traverse(each => each.layers.enable(MIRROR)); return object; };
   const shared = { stones: { value: stones as T.Texture }, leans: { value: leans as T.Texture }, time: { value: 0 }, clock: { value: new T.Vector2() } };
   const lamps: Lamp[] = plan.lamps.map(([x, z]) => ({ x, y: TALL, z, color: LAMP.clone().multiplyScalar(2.1), reach: 5 }));
   // The lit front of the town hall reaches a good way out over the square.
   lamps.push({ x: 0, y: 8, z: plan.hall + 4, color: LAMP.clone().multiplyScalar(1.8), reach: 14 });
   // Whoever performs has a warm light on their face.
-  for (const act of Object.values(ACTS)) { const turn = heading(act); lamps.push({ x: act.x + Math.sin(turn) * 2.4, y: 3.3, z: act.z + Math.cos(turn) * 2.4, color: LAMP.clone().multiplyScalar(1.5), reach: 1.9 }); }
+  for (const act of [...Object.values(ACTS), FLOOR]) { const turn = heading(act); lamps.push({ x: act.x + Math.sin(turn) * 2.4, y: 3.3, z: act.z + Math.cos(turn) * 2.4, color: LAMP.clone().multiplyScalar(1.5), reach: 1.9 }); }
   const light = lights(lamps, corners); scene.background = HAZE;
 
   // ---------------------------------------------------------------- sky
@@ -227,7 +227,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   const film = finish(renderer, quality), eye = new T.Vector3(); let met = false, tuneful = true, thump: number | null = null;
 
   return {
-    light, twice, high: halo.uniforms.high, stages, seats: seats(plan.benches, corners), birds: flights, burst: cheers.send, hear: show.hear, voice: voice.hear, said: voice.uniforms, show: mapped, prints,
+    light, twice, high: halo.uniforms.high, time: shared.time, corner: daisStone, stages, seats: seats(plan.benches, corners), birds: flights, burst: cheers.send, hear: show.hear, voice: voice.hear, said: voice.uniforms, show: mapped, prints,
     /** Whether the music stand is playing. */
     music(yes: boolean) { tuneful = yes; },
     /** How hard its music hits right now. */
@@ -236,18 +236,18 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
     halls(halls: (Hall | null)[]) {
       stages.forEach((stage, i) => { const fresh = met && !stage.hall && halls[i]; stage.hall = halls[i] ?? null; stage.holo.on = !!stage.hall; write(i); if (fresh) show.greet(stage.corner.tint); }); met = true;
     },
-    tick(time: number, dt: number, camera: T.PerspectiveCamera, pixels: number) {
+    tick(time: number, dt: number, camera: T.PerspectiveCamera, pixels: number, over = -1) {
       shared.time.value = time; cheers.step(); voice.step(dt); const now = new Date(clock()); booth.step(now.getTime(), tuneful, thump); eve?.step(now.getTime(), camera.aspect < 1); show.step(now.getTime()); mapped.step(now.getTime(), dt, stages.some(stage => stage.hall), eve?.dark); const minutes = now.getMinutes() + now.getSeconds() / 60;
       shared.clock.value.set((now.getHours() % 12 + minutes / 60) * Math.PI / 6, minutes * Math.PI / 30);
       wood.pixels(pixels); halo.uniforms.high.value = pixels; eye.setFromMatrixPosition(camera.matrixWorld); wood.see(camera, eye); blades.see(eye); flowers.see(eye);
       if (Math.hypot(eye.x - sorted.x, eye.z - sorted.y) > 1.5) { sorted.set(eye.x, eye.z); sorts.forEach(sort => sort(eye.x, eye.z)); }
-      for (const stage of stages) {
+      for (const [i, stage] of stages.entries()) {
         stage.open += ((stage.hall ? 0 : 1) - stage.open) * (1 - Math.exp(-3 * dt));
         const { open: free, corner, board } = stage;
         board.position.set(corner.x, T.MathUtils.lerp(7.9, 5.5 + Math.sin(time * 0.7 + corner.x) * 0.06, free) * corner.s, corner.z); board.rotation.y = Math.atan2(eye.x - corner.x, eye.z - corner.z);
         board.material.opacity = T.MathUtils.smoothstep(eye.distanceTo(board.position), 4, 9) * (1 - free * (eve?.alone ?? 0)) * (1 - 0.85 * free * T.MathUtils.smoothstep(Math.hypot(eye.x - corner.x, eye.z - corner.z), 16, 34));
         const loud = stage.corner === corners[voice.corner] ? voice.loud : 0;
-        stage.lamp.w = T.MathUtils.lerp(1, 0.16, free) * (1 + 0.18 * loud); stage.holo.tick(time, dt, pixels, free, loud);
+        stage.lamp.w = T.MathUtils.lerp(1, 0.16, free) * (1 + 0.18 * loud); stage.holo.tick(time, dt, pixels, free, loud, i === over);
       }
     },
     draw(camera: T.PerspectiveCamera, time: number) { floor.reflect(renderer, scene, camera, time); film.render(scene, camera, time); },

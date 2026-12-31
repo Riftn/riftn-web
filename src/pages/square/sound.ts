@@ -5,6 +5,7 @@ import { music } from './music';
 import { BUSKER, STAND } from './ground';
 import { since, TOAST, until } from './newyear';
 import { wireless } from './radio';
+import { rushing } from './rushing';
 import { winter } from './season';
 
 /** What the ears need to know, every frame. right: which way that is, across the ground. crowd: how many people stand close. landed: the feet that have just come down, `me` whose of them are yours, and `at` where you are. */
@@ -127,7 +128,7 @@ export function evening(snowy: (x: number, z: number) => number) {
       node.connect(from).connect(all); node.connect(echo).connect(room); node.start(air.currentTime + Math.max(0, -late), Math.max(0, late)); node.onended = () => { from.disconnect(); echo.disconnect(); };
     });
   };
-  let ear: Heard | null = null; const live = () => ready && !quiet && air.state === 'running';
+  const water = rushing(air, hiss, all); let ear: Heard | null = null; const live = () => ready && !quiet && air.state === 'running';
   level(); wake();
   return {
     quiet(yes: boolean) { quiet = yes; level(); wake(); },
@@ -164,9 +165,11 @@ export function evening(snowy: (x: number, z: number) => number) {
       const near = set.step(Math.hypot(now.eye.x - STAND.x, now.eye.z - STAND.z), aside(STAND, now), live() && !muted && !party); for (const part of [stage, hall]) part.gain.setTargetAtTime(1 - near, air.currentTime, 0.3);
       if (!live()) return;
       talk.gain.setTargetAtTime(0.075 * (1 - Math.exp(-now.crowd / 14)), air.currentTime, 0.6);
-      listen(now);
+      listen(now); water.step(now.eye, now.right);
       for (const one of now.landed) tread(one, now);
     },
+    /** A coin goes into the fountain, so many seconds from now and so far from you. */
+    plop(after: number, away: number) { if (live()) water.plop(after, away); },
     dispose() { stop.abort(); set.dispose(); const at = session(); if (at) at.type = 'auto'; void air.close().catch(() => undefined); },
   };
 }
