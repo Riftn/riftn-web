@@ -2,6 +2,7 @@
  * Prepare a linked post for the Moment editor. Photos and stream covers can
  * be edited as pictures. Video Moments are cut from the original by the server.
  */
+import { isGatedPost } from '@/lib/gated-post';
 import { getNFTInfo } from '@/lib/api/dehub/feed';
 import { isBrainrotPlayable } from '@/lib/brainrot-feed';
 import { mapToShortVideo } from '@/lib/short-video';
@@ -101,15 +102,7 @@ export class PostMomentError extends Error {
 const PHOTO_TYPES = new Set(['feed-images', 'image']);
 const VIDEO_TYPES = new Set(['video', 'short']);
 
-/** Paid, held, subscriber-only and followers-only posts can't go on a public moment. */
-export function isGatedPost(post: { streamInfo?: Record<string, unknown> | null; plans?: unknown; visibility?: string | null }): boolean {
-  const info = (post.streamInfo || {}) as Record<string, unknown>;
-  const amount = Number(info.lockAmount ?? info.lockContentAmount);
-  return !!info.isPayPerView
-    || (!!info.isLockContent && Number.isFinite(amount) && amount > 0)
-    || (Array.isArray(post.plans) && post.plans.length > 0)
-    || (!!post.visibility && post.visibility !== 'public');
-}
+export { isGatedPost };
 
 /** `imageIndex`: the picture a multi-photo post was swiped to when it was shared. */
 export async function loadPostMoment(tokenId: number, imageIndex = 0): Promise<PostMomentMedia> {

@@ -176,6 +176,19 @@ ${face('Field', 400, text)}${face('Field', 600, strong)}${face('Stencil', 700, s
 .stats{display:grid;grid-template-columns:repeat(6,auto);justify-content:space-between;margin:calc(38px*var(--k)) 0 calc(40px*var(--k))}
 .stats b{display:block;font-size:calc(42px*var(--k))}
 .stats span{color:var(--ink-2)}
+.rank{margin-bottom:calc(28px*var(--k))}
+.rank:empty{display:none}
+.rank .you,.rank .score{position:static;width:auto!important}
+.rank .score{color:var(--tape)}
+.rank .arcade-board,.rank li{font-size:max(14px,calc(21px*var(--k)))}
+@media (min-aspect-ratio:1/1){
+  .mid:has(.arcade-board){display:grid;grid-template-columns:1fr max(258px,38%);column-gap:calc(40px*var(--k))}
+  .mid:has(.arcade-board)>*{grid-column:1}
+  .mid:has(.arcade-board) .big{white-space:nowrap;font-size:calc(104px*var(--k))!important}
+  .mid>.arcade-board{grid-column:2;grid-row:1/span 4;align-self:center;margin:0}
+  .mid:has(.arcade-board)>.go{grid-column:1/-1}
+  .mid:has(.arcade-board) .stats{grid-template-columns:repeat(3,auto);gap:calc(16px*var(--k)) calc(20px*var(--k))}
+}
 .go{display:flex;gap:calc(16px*var(--k));flex-wrap:wrap;margin-top:calc(28px*var(--k))}
 .go button{position:relative;padding:calc(13px*var(--k)) calc(38px*var(--k));font:700 calc(27px*var(--k))/1.2 var(--fd);background:#434b31;clip-path:${TORN};transition:background-color .12s}
 .go button:hover,.go button.sel{background:#5d6845}

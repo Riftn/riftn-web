@@ -574,6 +574,8 @@ export function AudioPanel({
   hearSharedTab,
   sharedTabPlaysHere,
   onHearSharedTab,
+  onAddMusic,
+  onStopMusic,
 }: {
   desk: AudioDesk | null;
   state: DeskState;
@@ -588,12 +590,17 @@ export function AudioPanel({
   /** The share is a tab played back at the mixer's level, not by its own app. */
   sharedTabPlaysHere: boolean;
   onHearSharedTab: (hear: boolean) => void;
+  /** Takes the sound of another tab. Left out where the browser cannot share one. */
+  onAddMusic?: () => void;
+  onStopMusic: () => void;
 }) {
   const { t } = useTranslation();
   if (!desk) return <p className="text-sm text-white/60">{t('studioDeck.audio.unavailable')}</p>;
   // In Music mode the shared sound is the music, so it comes first.
   const music = state.mode === 'music';
-  const channels: readonly DeskChannel[] = music && desk.hasInput('game') ? ['game', 'mic', 'clip'] : DESK_CHANNELS;
+  const musicTab = desk.hasInput('music');
+  const order: readonly DeskChannel[] = music && (musicTab || desk.hasInput('game')) ? ['music', 'game', 'mic', 'clip'] : DESK_CHANNELS;
+  const channels = order.filter((channel) => channel !== 'music' || musicTab);
   const green = (channel: DeskChannel) => keptInGreen(state.mode, channel, state.volume[channel], micMusic);
   return (
     <div className="space-y-4">
@@ -619,7 +626,7 @@ export function AudioPanel({
           {channels.map((channel) => {
             const present = desk.hasInput(channel);
             const muted = state.muted[channel];
-            const name = music && channel === 'game' ? t('studioDeck.audio.modes.music') : t(`studioDeck.audio.channels.${channel}`);
+            const name = channel === 'music' || (music && channel === 'game' && !musicTab) ? t('studioDeck.audio.modes.music') : t(`studioDeck.audio.channels.${channel}`);
             return (
               <div key={channel} className={cn('space-y-1.5', !present && 'opacity-50')}>
                 <div className="flex items-center gap-2">
@@ -655,6 +662,11 @@ export function AudioPanel({
               </div>
             );
           })}
+          {onAddMusic && (
+            <button type="button" onClick={musicTab ? onStopMusic : onAddMusic} className={cn(chip(false), 'min-h-11 w-full text-sm font-semibold')}>
+              {t(musicTab ? 'studioDeck.audio.stopMusic' : 'studioDeck.audio.addMusic')}
+            </button>
+          )}
         </div>
       </Section>
       <HearSharedToggle hear={hearSharedTab} onChange={onHearSharedTab} />

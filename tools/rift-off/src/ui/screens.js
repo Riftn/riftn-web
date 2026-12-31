@@ -207,6 +207,7 @@ export class Screens {
     this.overB = el('h2', 'big', m);
     this.overS = el('p', null, m);
     this.overStats = el('div', 'stats', m);
+    this.overRank = el('div', 'rank', m);
     const go = el('div', 'go', m);
     this.overList = [
       button(go, 'Play again', 'main', () => this.ctx.events.emit('ui:again', {})),
@@ -226,6 +227,8 @@ export class Screens {
       el('b', 'hv', d, String(v));
       el('span', null, d, k);
     }
+    this.overRank.replaceChildren();
+    window.arcadeBoard?.over('war-game', [], this.overRank);
     this._show('over', this.overList);
   }
 

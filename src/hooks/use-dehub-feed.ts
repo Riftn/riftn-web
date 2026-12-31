@@ -468,6 +468,7 @@ export function mapNFTToLiveStream(nft: DeHubNFT, index: number): LiveStream {
     comicBorder: nft.comicBorder,
     hideAssetCards: nft.hideAssetCards,
     hiddenLinkPreviews: nft.hiddenLinkPreviews,
+    desoArchive: nft.desoArchive,
     imageTags: nft.imageTags,
     hasQuiz: nft.hasQuiz,
     hasLyrics: nft.hasLyrics,

@@ -9,12 +9,12 @@
 export type SoundMode = 'talking' | 'gaming' | 'music';
 export const SOUND_MODES: readonly SoundMode[] = ['talking', 'gaming', 'music'];
 
-type Channel = 'mic' | 'game' | 'clip';
+type Channel = 'mic' | 'game' | 'music' | 'clip';
 
 export const MODE_LEVELS: Record<SoundMode, Record<Channel, number>> = {
-  talking: { mic: 1, game: 0.25, clip: 0.6 },
-  gaming: { mic: 1, game: 1, clip: 1 },
-  music: { mic: 1, game: 0.45, clip: 0.45 },
+  talking: { mic: 1, game: 0.25, music: 0.25, clip: 0.6 },
+  gaming: { mic: 1, game: 1, music: 0.45, clip: 1 },
+  music: { mic: 1, game: 0.45, music: 0.45, clip: 0.45 },
 };
 
 /** Meter scale, in dBFS: the green part ends at -9, the amber part at -3. */

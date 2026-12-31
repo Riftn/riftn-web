@@ -19,7 +19,8 @@ import { profilePath } from '@/lib/profile-path';
 import { formatCount } from '@/lib/format-count';
 import { fresh, smallArt } from './arcade-view';
 import type { ArcadePlace } from './arcade-places';
-import { TIMED_GAMES, WON_GAMES } from '@/lib/api/dehub/arcade-boards';
+import { SCORED_GAMES, TIMED_GAMES, WON_GAMES } from '@/lib/api/dehub/arcade-boards';
+import { boardValue } from './board-value';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
 import { ALL_GAMES, everyGame, holders, scoreGames, TOP, type Score } from './score-sources';
 import type { Marquee, MarqueeRow, Sight } from './street/marquee';
@@ -114,11 +115,7 @@ export default function ArcadeScores({ places, wallet, selected, select, paint, 
       username: row.username || (profile ? personUsername(profile) : ''),
     };
   };
-  const played = ({ time = 0 }: Score, short?: boolean) => {
-    const minutes = Math.max(1, Math.floor(time / 60_000)), h = Math.floor(minutes / 60), m = minutes % 60;
-    if (!h) return t('leaderboard.liveMinutes', { m });
-    return short || !m ? t('leaderboard.liveHoursOnly', { h: formatCount(h) }) : t('leaderboard.liveHours', { h: formatCount(h), m });
-  };
+  const sized = (row: Score) => row.unit ? boardValue(t, row.unit, Number(row.value), true) : row.value.length > 6 ? formatCount(row.value) : row.value;
   const total: { rows: Score[]; loading: boolean } = {
     // A half read table would shuffle as the rest arrives.
     loading: results.some(result => result.isPending) || results.some(result => result.data?.rows.some(row => row.wallet && !row.name && waiting(row.wallet))),
@@ -133,7 +130,7 @@ export default function ArcadeScores({ places, wallet, selected, select, paint, 
       const result = results[i], first = result.data?.rows[0];
       return {
         id, title: label(id, place), name: first ? who(first).name : '',
-        value: first?.time ? played(first, true) : first ? (first.value.length > 6 ? formatCount(first.value) : first.value) : '',
+        value: first ? sized(first) : '',
         loading: result.isPending || !!(first?.wallet && !first.name && waiting(first.wallet)),
       };
     });
@@ -153,7 +150,7 @@ export default function ArcadeScores({ places, wallet, selected, select, paint, 
     const { name, username } = who(row), profile = row.wallet ? profiles[row.wallet] : undefined;
     const look = premium[row.wallet?.toLowerCase() ?? ''];
     return {
-      rank: row.rank, name, value: row.time ? played(row, true) : row.value.length > 6 ? formatCount(row.value) : row.value,
+      rank: row.rank, name, value: sized(row),
       ...(i < TOP && row.wallet && {
         avatar: profileAvatar(profile, row.wallet),
         badge: look ? premiumMarkUrl(look) : (profile && getBadgeUrl(profile.badgeBalance, username, { username, lock: profile.badgeLock as BadgeLock | null })) || undefined,
@@ -180,6 +177,7 @@ export default function ArcadeScores({ places, wallet, selected, select, paint, 
   const headings: Record<string, string> = {
     ...Object.fromEntries(WON_GAMES.map(id => [id, t('arcade.mostWins')])),
     ...Object.fromEntries(TIMED_GAMES.map(id => [id, t('arcade.mostTime')])),
+    ...Object.fromEntries(SCORED_GAMES.map(id => [id, t('arcade.bestScore')])),
     'street-slayer': t('arcade.streetSlayerBoardTitle'),
     'kings-gambit': t('arcade.kingsGambitBoardTitle'),
     chestard: t('games.chestard.boardTitle'),
@@ -261,7 +259,7 @@ export default function ArcadeScores({ places, wallet, selected, select, paint, 
                       : <bdi className="min-w-0 flex-1 truncate font-semibold">{name || (row.wallet && waiting(row.wallet) ? '' : '—')}</bdi>}
                     {own && <span className="text-xs text-muted-foreground">{t('leaderboard.you')}</span>}
                     {row.provisional && <span className="truncate text-xs text-muted-foreground">{t('leaderboard.provisional')}</span>}
-                    <bdi className="shrink-0 font-semibold tabular-nums">{all ? t('arcade.points', { count: Number(row.value), shown: row.value }) : row.time ? played(row) : game.id === 'claude-of-duty' ? t('arena.kills', { count: Number(row.value), shown: row.value }) : row.value}</bdi>
+                    <bdi className="shrink-0 font-semibold tabular-nums">{all ? t('arcade.points', { count: Number(row.value), shown: row.value }) : row.unit ? boardValue(t, row.unit, Number(row.value)) : game.id === 'claude-of-duty' ? t('arena.kills', { count: Number(row.value), shown: row.value }) : row.value}</bdi>
                   </>;
                   return row.coin || username
                     ? <button type="button" key={i} className={line} onClick={() => row.coin ? setSymbol(row.coin) : visit(username)}>{values}{arrow}</button>

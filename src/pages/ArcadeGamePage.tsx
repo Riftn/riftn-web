@@ -53,6 +53,7 @@ import { getAuthToken } from '@/lib/api/dehub';
 import { parsePresenceRequest } from '@/lib/map-presence';
 import { gameVoice, type VoiceRoster, type VoiceVolumes } from '@/lib/game-voice/game-voice';
 import { useArcadeTime } from '@/hooks/use-arcade-time';
+import { useAfterRun } from '@/lib/after-run';
 import { ArcadeGameGoLive } from '@/components/app/arcade/ArcadeGoLive';
 import { cleanRoomCode, onlineLink, useArenaSession, type ArenaChoice } from '@/lib/arena/arena-session';
 
@@ -339,6 +340,7 @@ export default function ArcadeGamePage() {
 
   useGameSaves(game?.saves ? game.exitSource : undefined, game?.slug ?? '', frameRef);
   useArcadeTime(game?.slug ?? '', cap.ok && !inLobby && Boolean(wallet));
+  useAfterRun(game?.exitSource, game?.slug ?? '', frameRef, wallet);
   useTideCup(game?.cup ? game.exitSource : undefined, frameRef);
 
   // "Take me to this post", "give me the feed", "here is what I typed" —

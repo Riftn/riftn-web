@@ -131,6 +131,7 @@ export interface UnifiedFeedItem {
   hideAssetCards?: boolean;
   /** Links in the text whose preview card the poster closed, so no surface draws one. */
   hiddenLinkPreviews?: string[];
+  desoArchive?: import('@/lib/deso-archive').DesoArchiveSource;
   /** People tagged on the photos. */
   imageTags?: { address?: string; username: string; i: number; x: number; y: number }[];
   /** A quiz hangs off this post (GET /quiz/:tokenId). */
@@ -408,6 +409,7 @@ function mapVideoItem(item: UnifiedFeedItem, index: number): VideoItem {
     comicBorder: item.comicBorder,
     hideAssetCards: item.hideAssetCards,
     hiddenLinkPreviews: item.hiddenLinkPreviews,
+    desoArchive: item.desoArchive,
     imageTags: item.imageTags,
     hasQuiz: item.hasQuiz,
     hasLyrics: item.hasLyrics,
@@ -525,6 +527,7 @@ function mapImagePost(item: UnifiedFeedItem, index: number): ImagePost {
     comicBorder: item.comicBorder,
     hideAssetCards: item.hideAssetCards,
     hiddenLinkPreviews: item.hiddenLinkPreviews,
+    desoArchive: item.desoArchive,
     imageTags: item.imageTags,
     hasQuiz: item.hasQuiz,
     hasLyrics: item.hasLyrics,
@@ -609,6 +612,7 @@ function mapTextPost(item: UnifiedFeedItem, index: number): TextPost {
     comicBorder: item.comicBorder,
     hideAssetCards: item.hideAssetCards,
     hiddenLinkPreviews: item.hiddenLinkPreviews,
+    desoArchive: item.desoArchive,
     imageTags: item.imageTags,
     hasQuiz: item.hasQuiz,
     hasLyrics: item.hasLyrics,
