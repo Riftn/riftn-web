@@ -28,6 +28,8 @@ export const RELAY_STICKY_MS = 10 * 60 * 1000;
  * the browser's own connect timeout can run to minutes.
  */
 export const DIRECT_ATTEMPT_TIMEOUT_MS = 20_000;
+/** Shorter for "who is this?", which somebody coming back from Google is watching a spinner for. */
+export const WHO_IS_THIS_TIMEOUT_MS = 6_000;
 /**
  * The same ceiling where no replay follows: a write, or a second route. Past it
  * the request fails like any other network failure, so the screen that is
@@ -192,7 +194,7 @@ export function createSupabaseRelayFetch(options: RelayFetchOptions = {}): Fetch
     const signal = init?.signal ?? (input instanceof Request ? input.signal : undefined) ?? undefined;
     const isFunction = url.pathname.startsWith('/functions/');
     const lastTimeout = isFileUpload(method, url, init) ? null : isFunction ? FUNCTION_TIMEOUT_MS : LAST_ATTEMPT_TIMEOUT_MS;
-    const timeout = safe ? DIRECT_ATTEMPT_TIMEOUT_MS : lastTimeout;
+    const timeout = !safe ? lastTimeout : url.pathname === '/auth/v1/user' ? WHO_IS_THIS_TIMEOUT_MS : DIRECT_ATTEMPT_TIMEOUT_MS;
 
     if (Date.now() < readSticky()) {
       try {
