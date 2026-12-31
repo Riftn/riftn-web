@@ -13033,6 +13033,11 @@
     "playMusic": "Reproducir música",
     "playVideos": "Reproducir vídeos"
   },
+  "bringContent": {
+    "title": "Trae tu contenido",
+    "quick": "Importación rápida",
+    "all": "Migración completa"
+  },
   "converter": {
     "previousAttempt": "Intento anterior",
     "stopped": "Detenido",
@@ -13040,7 +13045,6 @@
     "seoTitle": "Convertidor: importar un video a Riftn",
     "seoDescription": "Pega un enlace de YouTube, TikTok, Instagram, X y más, y publícalo como una publicación de Riftn.",
     "title": "Importar un video",
-    "migrateAll": "Migrar todo",
     "placeholder": "Pega un enlace de video",
     "paste": "Pegar",
     "ownership": "Soy propietario de este contenido, o tengo el permiso del titular de los derechos para publicarlo en Riftn.",
@@ -13164,7 +13168,6 @@
     "howNote": "Los vídeos se publican como publicaciones normales, sin acuñar.",
     "howTitle": "Cómo funciona",
     "importedBadge": "Importado",
-    "justOne": "¿Solo un video?",
     "noUploadsTitle": "No se encontraron cargas",
     "ownership": "Este es mi canal, o tengo el permiso del titular de derechos para publicar sus videos en Riftn.",
     "paste": "Pegar",

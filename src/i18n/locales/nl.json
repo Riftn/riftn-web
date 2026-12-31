@@ -13034,6 +13034,11 @@
     "playMusic": "Muziek afspelen",
     "playVideos": "Video's afspelen"
   },
+  "bringContent": {
+    "title": "Neem je content mee",
+    "quick": "Snel importeren",
+    "all": "Alles overzetten"
+  },
   "converter": {
     "previousAttempt": "Vorige poging",
     "stopped": "Gestopt",
@@ -13041,7 +13046,6 @@
     "seoTitle": "Converter: importeer een video naar Riftn",
     "seoDescription": "Plak een link van YouTube, TikTok, Instagram, X en meer, en publiceer het als een Riftn-bericht.",
     "title": "Video importeren",
-    "migrateAll": "Alles migreren",
     "placeholder": "Plak een videolink",
     "paste": "Plakken",
     "ownership": "Ik ben eigenaar van deze inhoud, of ik heb toestemming van de rechthebbende om het op Riftn te publiceren.",
@@ -13165,7 +13169,6 @@
     "howNote": "Video’s worden gewone posts en worden niet gemint.",
     "howTitle": "Hoe het werkt",
     "importedBadge": "Geïmporteerd",
-    "justOne": "Slechts één video?",
     "noUploadsTitle": "Geen uploads gevonden",
     "ownership": "Dit is mijn kanaal, of ik heb toestemming van de rechthebbende om de video's ervan op Riftn te publiceren.",
     "paste": "Plakken",

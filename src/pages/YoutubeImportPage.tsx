@@ -1,4 +1,4 @@
-import { PageBody, PageIsland, PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
+import { PageBody, PageIsland, PageSection } from '@/components/app/page-kit/PageKit';
 import { FeedbackLink } from '@/components/app/FeedbackLink';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
 /**
@@ -35,6 +35,7 @@ import Link2 from "@/components/ui/cut-icons/link";
 
 import X from "@/components/ui/cut-icons/close";
 
+import { BringTabs } from '@/components/app/converter/BringTabs';
 import { ImportDetailsDialog } from '@/components/app/converter/ImportDetailsDialog';
 import { PodcastImportSection } from '@/components/app/converter/PodcastImportSection';
 import { toast } from 'sonner';
@@ -146,7 +147,7 @@ function ConverterSession() {
   const [pickedKind, setPickedKind] = useState<MediaKind | null>(null);
   /** The link waiting in the review dialog, or null when nothing is. */
   const [reviewing, setReviewing] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'link' | 'podcast'>('link');
+  const [activeTab, setActiveTab] = useState<'link' | 'podcast'>(() => (new URLSearchParams(window.location.search).get('tab') === 'podcast' ? 'podcast' : 'link'));
 
   /** The source of whatever is currently in the box, if it is one we take. */
   const pastedSource = detectConverterSource(url);
@@ -373,11 +374,7 @@ function ConverterSession() {
       />
 
       <div className="mx-auto max-w-3xl">
-        <PageIsland title={t('converter.title')}
-          actions={<Link to="/app/migrate-youtube" className="whitespace-nowrap px-2.5 text-[13px] font-medium">{t('converter.migrateAll')}</Link>}
-          tabs={<PageTabs value={activeTab} onChange={setActiveTab} tabs={[
-            { id: 'link', label: t('converter.kindVideo') }, { id: 'podcast', label: t('converter.podcast.tab') },
-          ]} />} />
+        <PageIsland title={t('bringContent.title', 'Bring your content')} tabs={<BringTabs value={activeTab} onChange={setActiveTab} />} />
         <PageBody className="flex flex-col gap-3">
         {activeTab === 'podcast' ? (
           <PodcastImportSection onQueued={() => void refresh()} />
