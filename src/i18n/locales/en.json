@@ -26719,6 +26719,7 @@
     "finish": "Finish minting",
     "signIn": "Sign in to create an NFT",
     "imageOnly": "Pick a picture or GIF. Add video, music or files as owner extras after minting.",
+    "fileGone": "This file can't be opened any more. Save it to your device and pick it again.",
     "tooBig": "That file is over 42 MB",
     "minted": "NFT minted. It shows on the market in a minute.",
     "failed": "Could not create the NFT",

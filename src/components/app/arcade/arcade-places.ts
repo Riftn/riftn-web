@@ -168,6 +168,8 @@ export function useArcadePlaces(wallet: string | null) {
     initialData: () => wallet ? undefined : lastListings(),
     initialDataUpdatedAt: 0,
     staleTime: 0,
+    // However long a game lasts, the street behind it still has its list.
+    gcTime: Infinity,
     refetchOnWindowFocus: true,
   });
   const { data: people = [] } = useQuery({

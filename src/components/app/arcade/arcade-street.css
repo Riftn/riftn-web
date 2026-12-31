@@ -9,6 +9,8 @@ html:has([data-arcade-street]) { scrollbar-gutter: auto; }
 [data-arcade-street]:has(> [data-street-lights]) { z-index: 50; }
 /* It fills the window: the menus and bars wait underneath. */
 html:has([data-arcade-street], [data-arcade-night]) :is([data-desktop-left-rail], [data-immersive-header], [data-bottom-nav], [data-chat-dock-pills]) { visibility: hidden !important; }
+/* Back from a game the street is there at once, so the night of the page around it stays away. */
+html:has([data-street-world][data-revealed]) [data-arcade-night] { display: none; }
 [data-street-world] { position: absolute; inset: 0; opacity: 0; transition: opacity .45s ease-in-out; }
 [data-street-world][data-ready] { opacity: 1; }
 [data-arcade-street]::before, [data-arcade-street]::after { content: ''; position: absolute; inset-inline: 0; z-index: 1; pointer-events: none; }

@@ -78,6 +78,12 @@ export interface Street {
   /** New names, faces or badges for the same buildings. */
   repaint: (places: readonly StreetPlace[]) => void;
   scores: (sign: Marquee) => void;
+  /** Nothing runs any more, but everything stays ready. False while it is still being built. `lost`: the graphics card was taken away meanwhile. */
+  rest: (lost: () => void) => boolean;
+  /** Up again at the entrance, already lit, in this very frame. */
+  wake: (host: HTMLElement, tell: StreetEvents) => void;
+  /** Something of the app lies over the street: the entrance is drawn for the way back, and then it stands still. */
+  cover: () => void;
   close: () => void;
 }
 
@@ -1049,7 +1055,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     else if (hit.part === 'maker') tell.maker(hit.index);
     else enter(hit.index);
   };
-  let failed = false;
+  let failed = false, shown = false, resting = false, covered = 0;
   const fail = () => {
     if (closed || failed) return;
     failed = true;
@@ -1091,13 +1097,80 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       before = now;
       try { draw(now); } catch { fail(); return; }
       if (renderer.getContext().isContextLost()) { fail(); return; }
-      firstPaint = () => tell.ready({ art_ms: Math.round(art - began), compile_ms: Math.round(compiled - art), draw_ms: Math.round(performance.now() - compiled), triangles: renderer.info.render.triangles, calls: renderer.info.render.calls, dots: ratio });
+      firstPaint = () => { shown = true; tell.ready({ art_ms: Math.round(art - began), compile_ms: Math.round(compiled - art), draw_ms: Math.round(performance.now() - compiled), triangles: renderer.info.render.triangles, calls: renderer.info.render.calls, dots: ratio }); };
     });
     for (let i = 4; i < order.length && !closed && !failed; i += 2) await Promise.allSettled(order.slice(i, i + 2).map((index) => buildings[index].art()));
   })().catch(fail);
 
+  /** At the entrance again, if somebody had gone in. */
+  const outside = () => {
+    if (into || away) { here = goal = -1; long = speed = 0; glide = null; if (own) standAt(-1); }
+    into = null; away = false; delete host.dataset.going; held.clear(); stick.set(0, 0); halt(); dirty = true;
+  };
+  const stop = () => { cancelAnimationFrame(loop); cancelAnimationFrame(hoverFrame); loop = hoverFrame = 0; finger = pointer = null; };
+  /** Draws one picture now, without waiting for the next frame. */
+  const picture_ = () => {
+    const now = performance.now();
+    pendingDraw.clear();
+    before = drawn = now;
+    place_(now);
+    sky.position.copy(camera.position);
+    camera.updateMatrixWorld();
+    stir(now, 0);
+    renderer.render(scene, camera);
+  };
+
   return {
-    walkTo, step, enter,
+    walkTo, step, enter, outside: () => {
+      clearTimeout(covered);
+      covered = 0;
+      outside();
+      if (shown && !loop && !resting && !failed && !closed) { before = performance.now(); loop = requestAnimationFrame(draw); }
+    },
+    cover: () => {
+      if (!shown || covered || !loop) return;
+      // The other screen is still on its way in.
+      covered = window.setTimeout(() => {
+        if (closed || failed) return;
+        outside();
+        picture_();
+        stop();
+      }, 900);
+    },
+    rest: (lost) => {
+      if (!shown || failed || closed || renderer.getContext().isContextLost()) return false;
+      clearTimeout(covered);
+      covered = 0;
+      resting = true;
+      stop();
+      watch.disconnect();
+      held.clear();
+      tell = { ...tell, at: () => undefined, moved: undefined, reading: () => undefined, lit: () => undefined, failed: lost };
+      canvas.remove();
+      // The picture itself takes more of the graphics card than anything on it.
+      renderer.setPixelRatio(1);
+      renderer.setSize(1, 1, false);
+      return true;
+    },
+    wake: (next, events) => {
+      host = next; tell = events; resting = false;
+      host.append(canvas);
+      canvas.style.cursor = '';
+      host.dataset.ready = host.dataset.revealed = '';
+      away = true;
+      own = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+      lean.x = lean.y = lean.toX = lean.toY = 0;
+      explored = focused = false;
+      told = undefined; reading = '';
+      brighten(-1);
+      outside();
+      camera.zoom = LENS;
+      watch.observe(host);
+      fit();
+      picture_();
+      loop = requestAnimationFrame(draw);
+      tell.ready({});
+    },
     scores: marquee.update,
     hold: (way, down) => {
       if (!down) { held.delete(way); return; }
@@ -1111,10 +1184,6 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       stick.set(x, y);
     },
     free: () => { held.clear(); stick.set(0, 0); loose(); halt(); },
-    outside: () => {
-      if (into || away) { here = goal = -1; long = speed = 0; glide = null; if (own) standAt(-1); }
-      into = null; away = false; delete host.dataset.going; held.clear(); stick.set(0, 0); halt(); dirty = true;
-    },
     repaint: (next) => {
       next.forEach((one, index) => {
         if (JSON.stringify([one.title, one.maker, one.by, one.about, one.cost, one.ways]) !== JSON.stringify([places[index]?.title, places[index]?.maker, places[index]?.by, places[index]?.about, places[index]?.cost, places[index]?.ways])) buildings[index]?.paint(one);
@@ -1123,6 +1192,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     },
     close: () => {
       closed = true;
+      clearTimeout(covered);
       marquee.close();
       cancelAnimationFrame(hoverFrame);
       cancelAnimationFrame(loop);

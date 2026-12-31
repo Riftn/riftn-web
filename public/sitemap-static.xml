@@ -1609,12 +1609,6 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/docs/blog"/>
   </url>
   <url>
-    <loc>https://riftn.com/guides/what-is-the-fediverse</loc>
-    <lastmod>2026-12-30T12:06:00.000Z</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
     <loc>https://riftn.com/guides/best-decentralized-streaming-apps</loc>
     <lastmod>2026-09-29</lastmod>
     <changefreq>monthly</changefreq>
@@ -8003,6 +7997,12 @@
     <xhtml:link rel="alternate" hreflang="nl" href="https://riftn.com/arcade/faultline?hl=nl"/>
     <xhtml:link rel="alternate" hreflang="tr" href="https://riftn.com/arcade/faultline?hl=tr"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/arcade/faultline"/>
+  </url>
+  <url>
+    <loc>https://riftn.com/guides/what-is-the-fediverse</loc>
+    <lastmod>2026-12-30T12:06:00.000Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
   </url>
   <url>
     <loc>https://riftn.com/guides/first-user-built-social-network</loc>

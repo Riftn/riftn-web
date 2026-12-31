@@ -26721,6 +26721,7 @@
     "finish": "Terminer le mint",
     "signIn": "Connectez-vous pour créer un NFT",
     "imageOnly": "Choisissez une image ou un GIF. Ajoutez vidéo, musique ou fichiers en extras pour les propriétaires après le mint.",
+    "fileGone": "Ce fichier ne peut plus être ouvert. Enregistrez-le sur votre appareil et choisissez-le à nouveau.",
     "tooBig": "Ce fichier dépasse 42 Mo",
     "minted": "NFT minté. Il apparaît sur le marché d'ici une minute.",
     "failed": "Impossible de créer le NFT",
