@@ -20,6 +20,7 @@ import { walledRow } from '@/components/ErrorBoundary';
 import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import { NameBadge } from '@/components/app/NameBadge';
+import { WhaleArrival, WhaleName } from '@/components/app/WhaleName';
 import { Loader2, RotateCcw, Pin, CornerDownRight, ArrowUp } from "lucide-react";
 import { MessageMenu, type MessageMenuAction } from '@/components/app/chat/MessageMenu';
 import { placeMessageMenu } from '@/components/app/chat/message-menu-position';
@@ -340,7 +341,9 @@ const LiveChatLine = memo(walledRow(function LiveChatLine({ msg, moment, land, o
       <div className={`flex items-start gap-2 py-1 px-1 rounded-lg${land}`}>
         <LiveChatAvatar src={face} address={msg.sender_address || undefined} name={who} />
         <div className="flex-1 min-w-0 text-xs">
-          {moment?.type !== 'follow' && <span className="font-semibold text-white"><PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} fallback={who} /></span>}
+          {moment?.type === 'join'
+            ? <WhaleArrival address={msg.sender_address} username={msg.sender_username} badgeBalance={moment.badgeBalance} badgeLock={moment.badgeLock} at={msg.created_at} overLive={overlay}><PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} fallback={who} /></WhaleArrival>
+            : moment?.type !== 'follow' && <span className="font-semibold text-white"><PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} fallback={who} /></span>}
           {moment?.type === 'gift' ? (
             <>
               <span className="text-zinc-400 ml-1.5">
@@ -418,11 +421,11 @@ const LiveChatLine = memo(walledRow(function LiveChatLine({ msg, moment, land, o
                   title={t('livePoints.give.titleTo', { name: displayName })}
                   className="text-[13px] font-semibold text-inherit truncate max-w-[120px] hover:underline"
                 >
-                  <PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} />
+                  <WhaleName address={msg.sender_address} username={msg.sender_username} badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} overLive={overlay}><PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} /></WhaleName>
                 </button>
               ) : (
                 <span className="text-[13px] font-semibold text-inherit truncate max-w-[120px]">
-                  <PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} />
+                  <WhaleName address={msg.sender_address} username={msg.sender_username} badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} overLive={overlay}><PersonName address={msg.sender_address} person={{ displayName: msg.sender_display_name, username: msg.sender_username }} /></WhaleName>
                 </span>
               )}
               <NameBadge address={msg.sender_address} badgeBalance={msg.sender_badge_balance} badgeLock={msg.sender_badge_lock} username={msg.sender_username} />

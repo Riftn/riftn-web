@@ -124,6 +124,7 @@ export function useStreamChatMoments(streamId?: string, offline = false): { join
         type: 'join', address: user.address || '',
         username: user.displayName || user.username,
         avatarUrl: user.avatarImageUrl || undefined,
+        badgeBalance: user.badgeBalance, badgeLock: user.badgeLock,
         timestamp: new Date().toISOString(),
       });
     });
