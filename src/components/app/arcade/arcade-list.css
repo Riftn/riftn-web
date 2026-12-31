@@ -1,0 +1,6 @@
+/* On a painted theme each game lies on that theme's glass, picture and words together. Elsewhere there is no box. */
+html:is([data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='island'], [data-theme='jungle'], [data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='hacker'], [data-theme='horror']) [data-game-card] { padding: 12px; }
+html:not(:is([data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='island'], [data-theme='jungle'], [data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='hacker'], [data-theme='horror'])) [data-game-card][data-page-bento] { background: none; border: 0; box-shadow: none; backdrop-filter: none; }
+/* The street's buttons are white on night. On the list they take the page's own ink. */
+[data-street-word]:not([data-arcade-street] *) { color: inherit; }
+html[data-theme='light'] [data-street-word]:not([data-arcade-street] *) { color: #1a1a1a; }
