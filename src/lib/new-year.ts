@@ -9,14 +9,6 @@ export function isNewYear(now: Date = new Date()): boolean {
   return now.getMonth() === 11 ? day === 31 : now.getMonth() === 0 && day <= 2;
 }
 
-const FINALE_MS = 30_000;
-
-/** The first half minute of the year, when the sky fills up. */
-export function isNewYearFinale(now: Date = new Date()): boolean {
-  const start = new Date(now.getFullYear(), 0, 1).getTime();
-  return now.getTime() - start < FINALE_MS;
-}
-
 /**
  * Whether the show holds still. Riftn's own Animations switch decides once the
  * person has used it; until then the computer's "less motion" setting does.

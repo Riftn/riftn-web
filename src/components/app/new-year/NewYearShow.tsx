@@ -10,7 +10,8 @@ import { useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useAppTheme } from '@/contexts/ThemeContext';
 import { isBackgroundPaused } from '@/lib/background-gate';
-import { isNewYearFinale, lessMotion } from '@/lib/new-year';
+import { lessMotion } from '@/lib/new-year';
+import { isNewYearNight } from '@/lib/new-year-sunrise';
 import { DEHUB_MARK_PATH } from '../halloween/dehub-mark-path';
 import { WORDMARK_PARTS, WORDMARK_ROCKET } from './new-year-artwork';
 import { drawLogo, drawSky, lookFor, LOGO_SECONDS, type LogoArt } from './fireworks';
@@ -18,7 +19,11 @@ import { useMotionOffer } from './motion-offer';
 import './new-year.css';
 
 const FRAME_MS = 1000 / 30;
-const GAP = { phone: 1.4, wide: 0.95, finale: 0.4 };
+/** Seconds between rockets. The night is from midnight to sunrise on 1 January. */
+const GAP = { phone: 1.4, wide: 0.95 };
+const NIGHT_GAP = { phone: 0.5, wide: 0.4 };
+/** A full sky that takes longer than this to draw goes back to the usual one. */
+const SLOW_MS = 9;
 const FIRST_LOGO_MS = 2500;
 const LOGO_EVERY_MS = 24_000;
 /** Where the top bars end: bursts stay whole below them. */
@@ -110,10 +115,17 @@ export default function NewYearShow() {
     let t = 0;
     let last = 0;
     let raf = 0;
+    let cost = 0;
+    let slow = false;
     const paint = () => {
       if (!g) return;
       g.clearRect(0, 0, w, h);
-      drawSky(g, w, h, t, look, isNewYearFinale() ? GAP.finale : w >= 1024 ? GAP.wide : GAP.phone, top);
+      const night = !slow && isNewYearNight();
+      const began = performance.now();
+      drawSky(g, w, h, t, look, (night ? NIGHT_GAP : GAP)[w >= 1024 ? 'wide' : 'phone'], top);
+      // Capped, so it takes a run of slow frames and not one hiccup.
+      cost += (Math.min(30, performance.now() - began) - cost) * 0.02;
+      if (night && cost > SLOW_MS) slow = true;
     };
     const resize = () => {
       w = canvas.clientWidth;

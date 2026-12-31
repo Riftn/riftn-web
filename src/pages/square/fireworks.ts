@@ -1,12 +1,15 @@
 import * as T from 'three';
 import type { Lights } from './light';
+import { dawn } from './dawn';
 import { near, since, TOAST } from './newyear';
 
 const COLORS = ['#58d8ff', '#ffab5e', '#63f0ae', '#b796ff', '#ff86b4', '#ffd36b', '#ff5a4a'].map(color => new T.Color(color)), GOLD = new T.Color('#ffb84d'), RISE = 1.5;
-/** Where a shell opens, whether it crackles, and how many seconds from now. */
-export type Bang = (at: T.Vector4, crackles: boolean, after: number) => void;
+/** Where a shell opens, whether it crackles, and how many seconds from now, and how loud. */
+export type Bang = (at: T.Vector4, crackles: boolean, after: number, loud: number) => void;
 /** Seconds of show at the turn of the hour, and at every other quarter. */
 const LONG = 60, SHORT = 20, QUARTER = 900_000;
+/** How loud the shells are that keep going until the sun comes up, beside the radio and the busker, and how much they light the square. */
+const HUSH = 0.25, DIM = 0.12;
 
 /**
  * Fireworks behind the town hall. They go by the clock, so everyone in the
@@ -53,13 +56,13 @@ export function fireworks(time: { value: number }, high: { value: number }, ligh
   }));
   points.frustumCulled = false; points.renderOrder = 1; points.visible = false;
   // For whoever asked for less motion there are half as many, and they light the square half as much.
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let next = 0, sent = -1, show = -1, last = -99, heard: Bang | null = null;
-  /** some: any number, always the same shell for the same one. late: how long ago it went up. roof: from the roof of the town hall, to the left (-1) or the right (1). */
-  const send = (some: number, late: number, tint?: T.Color, roof = 0) => {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; let next = 0, sent = -1, show = -1, last = -99, loud = 1, heard: Bang | null = null; const sunrise = dawn(Intl.DateTimeFormat().resolvedOptions().timeZone), REST = fine ? 1.3 : 1.9;
+  /** some: any number, always the same shell for the same one. late: how long ago it went up. roof: from the roof of the town hall, to the left (-1) or the right (1). beside: from behind it, but higher and to one side, clear of the year that stands over the square. */
+  const send = (some: number, late: number, tint?: T.Color, roof = 0, beside = 0) => {
     const roll = (n: number) => { const s = Math.sin(some * 127.1 + n * 311.7) * 43758.5453; return s - Math.floor(s); }, kind = Math.floor(roll(1) * 4), first = tint ?? (kind === 1 ? GOLD : COLORS[Math.floor(roll(2) * COLORS.length)]);
-    shells[next].set(roof ? roof * (7 + roll(3) * 38) : (roll(3) - 0.5) * 104, 21 + roll(4) * 14, hall - 12 - roll(5) * 20, time.value - late); looks[next].set(first.r, first.g, first.b, kind + (roof ? 4 : 0)); ends[next].copy(kind === 1 ? GOLD : tint ?? COLORS[Math.floor(roll(6) * COLORS.length)]);
+    shells[next].set(roof ? roof * (7 + roll(3) * 38) : beside ? beside * (9 + roll(3) * 38) : (roll(3) - 0.5) * 104, (beside ? 31 : 21) + roll(4) * 14, hall - 12 - roll(5) * 20, time.value - late); looks[next].set(first.r, first.g, first.b, kind + (roof ? 4 : 0)); ends[next].copy(kind === 1 ? GOLD : tint ?? COLORS[Math.floor(roll(6) * COLORS.length)]);
     last = Math.max(last, time.value - late); next = (next + 1) % many;
-    if (late < RISE) heard?.(shells[(next + many - 1) % many], kind === 3, RISE - late);
+    if (late < RISE) heard?.(shells[(next + many - 1) % many], kind === 3, RISE - late, loud);
   };
   return {
     points,
@@ -70,13 +73,15 @@ export function fireworks(time: { value: number }, high: { value: number }, ligh
     step(now: number) {
       const quarter = Math.floor(now / QUARTER), into = (now % QUARTER) / 1000, long = quarter % 4 ? SHORT : LONG;
       // The first minutes of the year are the visitor's own. They come off the roof of the town hall, one to each side: a rush, a breather and a finale.
-      const year = since(now), toast = year < TOAST, turn = toast ? -2 : quarter, gone = toast ? year : into, gap = toast ? RUSH : GAP;
+      const year = since(now), toast = year < TOAST, night = !toast && year < sunrise && into >= long, turn = toast ? -2 : night ? -3 : quarter, gone = toast || night ? year : into, gap = toast ? RUSH : night ? REST : GAP; loud = night ? HUSH : 1;
       if (turn !== show) { show = turn; sent = Math.floor(gone / gap) - 1; }
       if (toast) for (let i = sent + 1; i <= gone / gap; i++) { sent = i; const at = i * gap; if (calm ? i % 3 : at > 50 && at < TOAST - 35 && i % 3) continue; for (const side of [-1, 1]) send(i * 0.618 + 77, gone - at, undefined, side); }
+      // Until the sun comes up there is always one in the air, and now and then three of a colour.
+      else if (night) for (let i = sent + 1; i <= gone / REST; i++) { sent = i; if (calm && i % 2) continue; const three = !calm && i % 7 === 0; for (let k = 0; k < (three ? 3 : 1); k++) send(i * 0.618 + 303 + k * 41, gone - i * REST - k * 0.35, three ? COLORS[i % COLORS.length] : undefined, 0, (i + k) % 2 ? 1 : -1); }
       // One shell after another, and half as many again for the end.
       else if (into < long) for (let i = sent + 1; i <= into / GAP; i++) { sent = i; if (calm && i % 2) continue; const late = into - i * GAP; send(quarter % 9973 + i * 0.618, late); if (fine && i % 2 && i * GAP > long * 0.6) send(quarter % 9973 + i * 0.618 + 500, late - 0.3); }
       points.visible = time.value - last < RISE + 4; const { value: flash } = light.flash; flash.setRGB(0, 0, 0);
-      if (points.visible) shells.forEach((shell, i) => { const a = time.value - shell.w - RISE; if (a > 0 && a < 2.4) { const power = (calm ? 0.17 : toast ? 0.2 : 0.34) * Math.min(1, a * 9) * Math.exp(-a * 2.1), { x, y, z } = looks[i]; flash.r += x * power; flash.g += y * power; flash.b += z * power; } });
+      if (points.visible) shells.forEach((shell, i) => { const a = time.value - shell.w - RISE; if (a > 0 && a < 2.4) { const power = (calm ? 0.17 : toast ? 0.2 : night ? DIM : 0.34) * Math.min(1, a * 9) * Math.exp(-a * 2.1), { x, y, z } = looks[i]; flash.r += x * power; flash.g += y * power; flash.b += z * power; } });
     },
     dispose() { shape.dispose(); },
   };
