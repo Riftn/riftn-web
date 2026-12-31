@@ -9,10 +9,17 @@ html:has([data-arcade-street]) { scrollbar-gutter: auto; }
 [data-arcade-street]:has(> [data-street-lights]) { z-index: 50; }
 /* It fills the window: the menus and bars wait underneath. */
 html:has([data-arcade-street], [data-arcade-night]) :is([data-desktop-left-rail], [data-immersive-header], [data-bottom-nav], [data-chat-dock-pills]) { visibility: hidden !important; }
-[data-street-world] { position: absolute; inset: 0; opacity: 0; transition: opacity .16s ease-in-out; }
+[data-street-world] { position: absolute; inset: 0; opacity: 0; transition: opacity .45s ease-in-out; }
 [data-street-world][data-ready] { opacity: 1; }
-[data-street-world][data-ready][data-revealed] { transition: none; }
 [data-arcade-street]::before, [data-arcade-street]::after { content: ''; position: absolute; inset-inline: 0; z-index: 1; pointer-events: none; }
+/* Under the word that ArcadeNight writes while it loads. */
+[data-street-late] { position: absolute; top: calc(44% + 60px); inset-inline: 0; z-index: 2; display: flex; justify-content: center; pointer-events: none; animation: street-word .3s ease-out backwards; transition: opacity .15s ease-out; }
+[data-street-late] > button { min-height: 44px; pointer-events: auto; }
+/* The word and its lamps are gone before the street has come up behind them. */
+[data-street-lights] :is([role="status"], [data-street-lamps]) { transition: opacity .15s ease-out; }
+[data-street-lights]:has(~ [data-street-world][data-ready]) :is([role="status"], [data-street-lamps]), [data-street-world][data-ready] ~ [data-street-late] { opacity: 0; }
+[data-street-world][data-ready] ~ [data-street-late] > button { pointer-events: none; }
+@keyframes street-word { from { opacity: 0; } }
 /* The app has its own Back up until the street is there. */
 [data-arcade-street][data-app] > [data-street-world]:not([data-ready]) ~ [data-street-top] { visibility: hidden; }
 [data-arcade-street]::before { top: 0; height: 96px; background: linear-gradient(rgb(0 0 0 / .62), transparent); }

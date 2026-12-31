@@ -10,7 +10,8 @@ import { plinth, townHall } from './hall';
 import { ARCH, ICON, portals, type Portal } from './portal';
 import { PRESSED, signs } from './signs';
 import { heavens } from './sky';
-import { powerUp, rowsPainted } from '../street-lights';
+import { powerUp } from '../street-lights';
+import { streetPower } from './power';
 import { entranceLift, nightStart, skyWidth } from './moonlight';
 import { laid, wetLight, wetStones, type Lamp } from './wet';
 import { cabinets } from './cabinet';
@@ -55,6 +56,8 @@ export interface StreetEvents {
   reading: (seen: Sight) => void;
   /** With how long its last steps took. */
   ready: (took: Record<string, number>) => void;
+  /** Every lamp is on. */
+  lit: () => void;
   failed: () => void;
 }
 
@@ -181,6 +184,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
 
   /** Gives the road the light of a machine, once its picture is in. */
   let shine: ((index: number) => void) | null = null;
+  const power = streetPower(still);
   const raise = (place: StreetPlace, index: number): Building => {
     const sill = cabinetSill;
     const group = new THREE.Group(), hole = { x: place.end ? 0 : entryX };
@@ -400,13 +404,22 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   const paved = keep(wetStones());
   paved.anisotropy = sharp;
   const skyTime = { value: 0 }, started = nightStart() ?? performance.now();
-  const wet = wetLight(keep, shines, paved, skyTime), glare = new THREE.Color();
+  const wet = wetLight(keep, shines, paved, skyTime), glare = new THREE.Color(), full = shines.map(({ colour }) => colour.clone());
+  // Each strip of light on the ground comes on with the lamp it belongs to.
+  const lampAt = buildings.flatMap((_, index) => index === square ? Array<number>(7).fill(-1) : [index]);
+  const reflectLamps = () => {
+    full.forEach((colour, i) => {
+      const from = lampAt[i] ?? 0;
+      wet.setColorAt(i, glare.copy(colour).multiplyScalar(from < 0 ? power.hall() : power.machine(from)));
+    });
+    wet.instanceColor!.needsUpdate = dirty = true;
+  };
   shine = (index) => {
     const one = shines.findIndex(({ at }) => at === buildings[index].door);
     if (one < 0 || index === square) return;
     // Further rows lie over each other from the start, so each gives less.
-    wet.setColorAt(one, glare.copy(buildings[index].light.color).multiplyScalar((narrow ? 0.48 : 0.7) / (1 + Math.floor(index / 2) * 0.35)));
-    wet.instanceColor!.needsUpdate = dirty = true;
+    full[one].copy(buildings[index].light.color).multiplyScalar((narrow ? 0.48 : 0.7) / (1 + Math.floor(index / 2) * 0.35));
+    reflectLamps();
   };
   buildings.forEach((_, index) => shine!(index));
   scene.add(wet);
@@ -423,7 +436,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     Object.assign(fog!, { near: 1e4, far: 2e4 });
     renderer.setRenderTarget(shadow.seen);
     renderer.clear();
-    renderer.render(scene, shadow.lens);
+    power.lit(() => renderer.render(scene, shadow.lens));
     renderer.setRenderTarget(null);
     Object.assign(fog!, { near, far });
     scene.background = background;
@@ -445,8 +458,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
   street.traverse((one) => { one.renderOrder = 2; });
 
   // A pair shares one strand. Never string a cable to the square or an empty slot, nor across the name on the town hall.
-  let lightRows: ((now: number) => void) | undefined;
-  const pairs: number[] = [];
+  let lightRows: ((now: number) => void) | undefined, litSince = 0, waking = !still;
+  const pairs: number[] = [], strands: THREE.Object3D[] = [];
   for (let i = 0; i + 1 < places.length; i += 2) {
     if (!places[i].end && !places[i + 1].end && pairs.length < (narrow ? 4 : 3)) pairs.push(i);
   }
@@ -501,10 +514,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     // Animate the actual bulbs, including the soft halo around each one.
     // Always finish on a manual skip, even when idle animation is disabled.
     lightRows = (now) => {
-      if (!host.dataset.ready) return;
-      const cover = host.querySelector<HTMLElement>('[data-street-shadows]');
-      const elapsed = cover ? now - Number(cover.dataset.litAt) : powerUp.end;
-      if (elapsed < powerUp.strand(0, 0)) return;
+      const elapsed = still || host.dataset.revealed ? powerUp.end : now - litSince;
+      if (!host.dataset.ready || elapsed < powerUp.strand(0, 0)) return;
       let done = true;
       for (let i = 0; i < active; i++) {
         const value = smooth(0, 100, elapsed - litAt[i]);
@@ -516,7 +527,8 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       bulbs.instanceColor!.needsUpdate = halos.instanceColor!.needsUpdate = dirty = true;
       if (done) lightRows = undefined;
     };
-    scene.add(new THREE.Mesh(wire,bronze),mount,sockets,bulbs,halos);
+    strands.push(new THREE.Mesh(wire,bronze),mount,sockets);
+    scene.add(...strands,bulbs,halos);
   }
 
   const spot = (index: number) => index <= HOME ? home : index < 0 ? mouth : buildings[Math.min(index, buildings.length - 1)];
@@ -809,9 +821,13 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
       firstPaint = undefined;
       return;
     }
-    // lightRows clears when the last strand is submitted. The fence above
-    // makes the following frame the first one that can open the hall.
-    if (!lightRows && host.dataset.ready && !host.dataset.revealed) rowsPainted(host);
+    if (waking && host.dataset.ready) {
+      litSince ||= now;
+      power.view(canvas.width / 2, camera.projectionMatrix.elements[5] * canvas.height / 2, camera.position.z, GAP, square >= 0 ? camera.position.z - buildings[square].group.position.z - 26 : 1e4);
+      if (power.tick(now, Boolean(host.dataset.revealed))) { waking = false; tell.lit(); }
+      if (shadow) (shadow.image.material as THREE.ShaderMaterial).uniforms.lit.value = power.hall();
+      reflectLamps();
+    }
     const walking = own && !into && walk(dt), along = !own && (Math.abs(goal - here) > 0.0008 || Math.abs(speed) > 0.002);
     const moving = walking || along || glide !== null;
     if (moving) moved();
@@ -1030,6 +1046,7 @@ export function openStreet(host: HTMLElement, first: readonly StreetPlace[], sta
     place_(began);
     // Start compilation here. A material can disappear between the renderer's
     // asynchronous checks if the page closes or a new street takes its place.
+    power.wire([street, mirror, floor, ...strands]);
     renderer.compile(scene, camera);
     const [art] = await Promise.all([
       pictures.then(() => performance.now()),

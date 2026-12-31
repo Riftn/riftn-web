@@ -96,12 +96,12 @@ export function laid(keep: <T extends { dispose: () => void }>(thing: T) => T, p
   const seen = keep(new THREE.WebGLRenderTarget(1024, 1024, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, anisotropy: paved.anisotropy, samples: 4 }));
   const reach = from * 0.92;
   const look = keep(new THREE.ShaderMaterial({
-    uniforms: { seen: { value: seen.texture }, paved: { value: paved } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { seen: { value: seen.texture }, paved: { value: paved }, lit: { value: 1 } }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     vertexShader: /* glsl */`
       varying vec2 at;
       void main() { at = vec2(position.x, (1. - uv.y) * ${reach.toFixed(2)}); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
     fragmentShader: /* glsl */`
-      uniform sampler2D seen, paved; varying vec2 at;
+      uniform sampler2D seen, paved; uniform float lit; varying vec2 at;
       void main() {
         vec2 stone = texture2D(paved, vec2(at.x, ${front.toFixed(2)} + at.y) / vec2(${ACROSS.toFixed(1)}, ${DEEP.toFixed(1)})).rg;
         float left = ${from.toFixed(2)} - at.y;
@@ -109,7 +109,7 @@ export function laid(keep: <T extends { dispose: () => void }>(thing: T) => T, p
         spot.x += (stone.g - .5) * .012;
         vec3 hue = texture2D(seen, spot).rgb;
         float light = (.55 + stone.r * ${BRIGHT} * 1.1) * smoothstep(.5, .4, abs(spot.x - .5)) * (1. - smoothstep(.45, 1., at.y / ${reach.toFixed(2)}));
-        gl_FragColor = vec4(hue * 1.1, light);
+        gl_FragColor = vec4(hue * 1.1 * lit, light);
         #include <colorspace_fragment>
       }`,
   }));
