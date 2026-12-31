@@ -9,7 +9,7 @@ export const TIMED_GAMES = [
 /** Of those, the ones that show a score when a run ends: ranked by the best one. */
 export const SCORED_GAMES = ['home-for-christmas', 'faultline', 'tide-crown'] as const;
 /** Ranked by games won against people, bots or the computer. */
-export const WON_GAMES = ['okey', 'gratitude', 'spend'] as const;
+export const WON_GAMES = ['okey', 'gratitude', 'spend', 'poker'] as const;
 
 /** Ranked by their matches against other people, on boards of their own. */
 export const ONLINE_GAMES = ['kings-gambit', 'claude-of-duty'] as const;

@@ -106,7 +106,7 @@ const destinations: Destination[] = [
   { layout: 'settings', parent: '/profile', paths: ['/settings'] },
   { layout: 'stage', parent: '/apps/dev', paths: ['/apps/dev/run'], standalone: true },
   { layout: 'stage', parent: '/apps', paths: ['/apps/:slug'], standalone: true },
-  { layout: 'stage', parent: '/arcade', paths: ['/arcade/correspondence-chess', '/arcade/okey', '/arcade/sillycoin', '/arcade/streamwich', '/arcade/santa-dash', '/arcade/gratitude', '/arcade/spend', '/arcade/chestard', '/arcade/splurge', '/arcade/:slug', '/arcade/kings-gambit/online'], standalone: true },
+  { layout: 'stage', parent: '/arcade', paths: ['/arcade/correspondence-chess', '/arcade/okey', '/arcade/poker', '/arcade/sillycoin', '/arcade/streamwich', '/arcade/santa-dash', '/arcade/gratitude', '/arcade/spend', '/arcade/chestard', '/arcade/splurge', '/arcade/:slug', '/arcade/kings-gambit/online'], standalone: true },
   { layout: 'stage', parent: '/builder', paths: ['/builder/preview/:id'], standalone: true },
   { layout: 'stage', parent: '/stages', paths: ['/square'], standalone: true },
   { layout: 'status', parent: '/app', paths: ['*'], standalone: true },

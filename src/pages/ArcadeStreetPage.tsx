@@ -58,7 +58,8 @@ export default function ArcadeStreetPage() {
   const open = !pending || waited;
   // The games that stood here when it opened stay, or the street would be built again under somebody's feet.
   const standing = useRef<string[] | null>(null);
-  const listed = places.filter((place) => !place.external && !place.listing?.hidden && !without.includes(place.id));
+  // An app without poker shows neither its table nor its scores.
+  const listed = places.filter((place) => !place.external && !place.listing?.hidden && !without.includes(place.id) && (place.id !== 'poker' || opens.includes('poker')));
   const shown = listed.filter((place) => (!WEB_ONLY.has(place.id) || opens.includes(place.id)) && (place.id !== 'hq' || params.get('hq') === '1'));
   if (open) standing.current ??= shown.map((place) => place.id);
 

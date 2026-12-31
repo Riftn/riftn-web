@@ -15,6 +15,10 @@ const DEFAULT_ANIMATIONS = true;
 /** Set once the person has used the switch themselves, on this device or another. */
 const CHOSEN_KEY = 'show-animations-chosen';
 
+function readStored() {
+  try { return localStorage.getItem(STORAGE_KEY); } catch { return null; }
+}
+
 interface AnimationsContextType {
   animationsEnabled: boolean;
   setAnimationsEnabled: (value: boolean) => void;
@@ -47,12 +51,14 @@ export function AnimationsProvider({ children }: { children: ReactNode }) {
   }, []);
 
   // Reconcile inbound synced value (server → local) for the signed-in account.
-  // An account that never used the switch resets to undefined: on, but not chosen.
+  // An account that never used the switch resets to undefined. Then an "on" chosen
+  // on this device still counts here, and an "off" goes back to the default.
   const applyAnimations = useCallback((v: unknown) => {
     const saved = typeof v === 'boolean' ? v : v === 'true' ? true : v === 'false' ? false : undefined;
     const val = saved ?? DEFAULT_ANIMATIONS;
     setAnimationsState(val);
-    setChosen(saved !== undefined);
+    if (saved !== undefined) setChosen(true);
+    else if (readStored() === 'false') setChosen(false);
     try { localStorage.setItem(STORAGE_KEY, String(val)); } catch { /* ignore */ }
   }, [setChosen]);
   const { push: pushAnimations } = useSyncedPreference<boolean | undefined>('animations', animationsEnabled, applyAnimations, undefined);
