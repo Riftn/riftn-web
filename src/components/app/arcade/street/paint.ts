@@ -57,8 +57,7 @@ const person = (x: Pen, at: number, size: number) => {
 export function sign(canvas: HTMLCanvasElement, { original, maker: { name, handle }, by, about, cost, ways }: Plate, tint: Tint, avatar: HTMLImageElement | null, badge: HTMLImageElement | null) {
   // Metres on the machine. The arch of the portal begins where the words end.
   const scale = 176, x = pen(canvas, 6.8 * scale, 2.86 * scale), left = 0.2, right = 6.1, side = 0.94, top = 0.14, start = left + side + 0.26;
-  // The Riftn Originals logo stands at the end of the maker's lines, as tall as the picture at their start.
-  const logo = side / ORIGINALS.height, room = right - start - (original ? ORIGINALS.width * logo + 0.24 : 0);
+  const room = right - start;
   const px = (metres: number) => metres * scale;
   const pale = tint.map((one) => Math.round(one + (255 - one) * 0.35)) as unknown as Tint;
   const set = (weight: number, size: number) => { x.font = `${weight} ${px(size)}px ${FACE}`; };
@@ -78,40 +77,43 @@ export function sign(canvas: HTMLCanvasElement, { original, maker: { name, handl
   x.textAlign = 'left';
   x.textBaseline = 'alphabetic';
 
-  x.save();
-  x.beginPath();
-  x.roundRect(px(left), px(top), px(side), px(side), px(side * 0.2));
-  x.clip();
-  if (avatar) {
-    const grow = Math.max(px(side) / avatar.width, px(side) / avatar.height), w = avatar.width * grow, h = avatar.height * grow;
-    x.imageSmoothingQuality = 'high';
-    x.drawImage(avatar, px(left) + (px(side) - w) / 2, px(top) + (px(side) - h) / 2, w, h);
-  } else {
-    x.fillStyle = '#27272a';
-    x.fillRect(0, 0, canvas.width, canvas.height);
-    x.fillStyle = '#a1a1aa';
-    set(600, side * 0.46);
-    x.textAlign = 'center';
-    x.fillText(name.replace(/^@/, '').slice(0, 1).toUpperCase(), px(left + side / 2), px(top + side * 0.66));
-  }
-  x.restore();
-
-  x.fillStyle = 'rgba(255,255,255,.76)';
-  write(by, start, handle ? 0.36 : 0.5, 500, 0.28, room);
-  if (handle) write(`@${handle}`, start, 1.2, 500, 0.33, room);
-  x.fillStyle = '#fff';
-  const line = handle ? 0.84 : 0.98, letters = write(name, start, line, 600, 0.5, room - (badge ? 0.64 : 0));
-  if (badge) {
-    const spot = placeNameBadge({ canvas: 128, bounds: [10, 13, 118, 120] }, px(letters.size * 0.72), px(start + letters.width + letters.size * 0.26), px(line));
-    x.drawImage(badge, spot.x, spot.y, spot.size, spot.size);
-  }
-
   if (original) {
+    // Our own games carry the Riftn Originals line where another maker's face and name stand.
+    const long = 4.2, size = long / ORIGINALS.width;
     x.save();
-    x.translate(px(right - ORIGINALS.width * logo), px(top));
-    x.scale(px(logo), px(logo));
+    x.translate(px(left), px(top + (side - ORIGINALS.height * size) / 2));
+    x.scale(px(size), px(size));
+    x.fillStyle = '#fff';
     x.fill(new Path2D(ORIGINALS.path), 'evenodd');
     x.restore();
+  } else {
+    x.save();
+    x.beginPath();
+    x.roundRect(px(left), px(top), px(side), px(side), px(side * 0.2));
+    x.clip();
+    if (avatar) {
+      const grow = Math.max(px(side) / avatar.width, px(side) / avatar.height), w = avatar.width * grow, h = avatar.height * grow;
+      x.imageSmoothingQuality = 'high';
+      x.drawImage(avatar, px(left) + (px(side) - w) / 2, px(top) + (px(side) - h) / 2, w, h);
+    } else {
+      x.fillStyle = '#27272a';
+      x.fillRect(0, 0, canvas.width, canvas.height);
+      x.fillStyle = '#a1a1aa';
+      set(600, side * 0.46);
+      x.textAlign = 'center';
+      x.fillText(name.replace(/^@/, '').slice(0, 1).toUpperCase(), px(left + side / 2), px(top + side * 0.66));
+    }
+    x.restore();
+
+    x.fillStyle = 'rgba(255,255,255,.76)';
+    write(by, start, handle ? 0.36 : 0.5, 500, 0.28, room);
+    if (handle) write(`@${handle}`, start, 1.2, 500, 0.33, room);
+    x.fillStyle = '#fff';
+    const line = handle ? 0.84 : 0.98, letters = write(name, start, line, 600, 0.5, room - (badge ? 0.64 : 0));
+    if (badge) {
+      const spot = placeNameBadge({ canvas: 128, bounds: [10, 13, 118, 120] }, px(letters.size * 0.72), px(start + letters.width + letters.size * 0.26), px(line));
+      x.drawImage(badge, spot.x, spot.y, spot.size, spot.size);
+    }
   }
 
   const fade = x.createLinearGradient(px(left), 0, px(right), 0);

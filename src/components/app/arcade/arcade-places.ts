@@ -82,7 +82,7 @@ const GROUPS = groupArcadeGames([SQUARE, HQ, ...LINK_GAMES, ...SOON_GAMES, ...AR
 const USERNAMES = ['riftn', ...GROUPS.flatMap((group) => group.username ?? [])];
 
 /** A picture without words on it, for the games whose card art carries their name. */
-const CLEAN_ART: Record<string, string> = { faultline: '/arcade/faultline.webp', 'claude-of-duty': '/arcade/claude-of-duty-3.webp' };
+const CLEAN_ART: Record<string, string> = { faultline: '/arcade/faultline.webp' };
 /** What stays in view when the picture is cropped. */
 const FOCUS: Record<string, readonly [number, number]> = {
   'tide-crown': [0.3, 0.5], 'street-slayer': [0.6, 0.6], 'claude-of-duty': [0.5, 0.5], 'kings-gambit': [0.5, 0.4], 'gods-eye': [0.6, 0.5],
@@ -218,12 +218,12 @@ export function useArcadePlaces(wallet: string | null) {
         if (game === SQUARE) {
           if (!kids) made.push({
             id: SQUARE.slug, title: t('square.title', 'Town Hall Square'), line: t('square.entryHint', 'A live 3D place to listen in or host.'),
-            action: t('square.enter', 'Walk in'), href: '/square', art: `/arcade/town-hall-square${scene}.webp`, focus: [0.3, 0.4], end: true, maker, by, ...priced(SQUARE.slug), ways: waysOf(SQUARE.slug),
+            action: t('square.enter', 'Walk in'), href: '/square', art: `/arcade/town-hall-square${scene}.webp`, focus: [0.3, 0.4], end: true, original: true, maker, by, ...priced(SQUARE.slug), ways: waysOf(SQUARE.slug),
           });
         } else if (game === HQ) {
           if (!kids) made.push({
             id: HQ.slug, title: 'Riftn HQ', line: t('arcade.hqLine', 'Walk round our 3D office, see what is being built and talk to whoever is in.'),
-            action: t('hq.enter', 'Enter HQ'), href: '/build?hq=1', art: '/arcade/hq.webp', focus: FOCUS.hq, maker, by, ...priced(HQ.slug), ways: waysOf(HQ.slug),
+            action: t('hq.enter', 'Enter HQ'), href: '/build?hq=1', art: '/arcade/hq-2.webp', focus: FOCUS.hq, original: true, maker, by, ...priced(HQ.slug), ways: waysOf(HQ.slug),
           });
         } else if ('soon' in game) {
           const soon = t('copy.4f7d64017689', { defaultValue: 'Coming soon' });

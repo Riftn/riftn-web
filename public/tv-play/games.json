@@ -2,7 +2,7 @@
   "games": [
     {
       "slug": "street-slayer", "title": "Street Slayer", "line": "All-out brawls on neon streets.",
-      "art": "/arcade/street-slayer.w640.webp", "url": "/street-slayer-game/play.html", "source": "street-slayer", "chrome": 80, "ram": 1,
+      "art": "/arcade/street-slayer-2.w640.webp", "url": "/street-slayer-game/play.html", "source": "street-slayer", "chrome": 80, "ram": 1,
       "pad": { "sticks": ["walk"], "buttons": [[2, "Punch", "punch"], [3, "Kick", "kick"], [0, "Jump", "jump"], [1, "Heavy", "heavy"], [5, "Special", "special"]] }
     },
     {
@@ -22,12 +22,12 @@
     },
     {
       "slug": "trenchstar", "title": "Chartopia", "line": "Step inside the live markets in 3D.",
-      "art": "/arcade/trenchstar.w640.webp", "url": "/trenchstar-game/index.html?v=20261213-atelier", "source": "trenchstar", "heavy": true, "firstParty": true, "siteOnly": true, "chrome": 94, "ram": 4,
+      "art": "/arcade/trenchstar-2.w640.webp", "url": "/trenchstar-game/index.html?v=20261213-atelier", "source": "trenchstar", "heavy": true, "firstParty": true, "siteOnly": true, "chrome": 94, "ram": 4,
       "pad": { "look": true, "stick": "Pointer", "sticks": ["point", "look"], "buttons": [[0, "Click", "click"], [7, "Closer", "closer"], [6, "Back up", "back"], [1, "Close", "close"]] }
     },
     {
       "slug": "claude-of-duty", "title": "Riftoff", "line": "Stalk a ruined city, hunt the machines.",
-      "art": "/arcade/riftoff-3.w640.webp", "url": "/war-game/index.html?q=low", "source": "war-game", "saves": true, "heavy": true, "chrome": 94, "ram": 4,
+      "art": "/arcade/riftoff-4.w640.webp", "url": "/war-game/index.html?q=low", "source": "war-game", "saves": true, "heavy": true, "chrome": 94, "ram": 4,
       "pad": { "look": true, "sticks": ["move", "look"], "buttons": [[7, "Fire", "fire"], [6, "Aim", "aim"], [0, "Jump", "jump"], [2, "Reload", "reload"], [3, "Swap gun", "swap"], [4, "Dodge", "dodge"], [5, "Bomb", "bomb"], [1, "Crouch", "crouch"]] }
     },
     {

@@ -1,7 +1,7 @@
 import { fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { StreetLook, StreetPad } from '@/components/app/arcade/StreetPad';
-import { floorSpeed, floorTravel, lookAt, sameFloorTap, waysAt } from '@/components/app/arcade/pad-ways';
+import { floorSpeed, floorTravel, lookAt, pinchTouches, sameFloorTap, waysAt } from '@/components/app/arcade/pad-ways';
 
 beforeEach(() => { vi.useFakeTimers(); HTMLElement.prototype.setPointerCapture = vi.fn(); });
 afterEach(() => vi.useRealTimers());
@@ -130,4 +130,23 @@ it.each(['mouse', 'touch'])('moves only on a pair of %s taps and stops without c
   me.ahead = 3;
   trip.stop();
   expect(me.ahead).toBe(3);
+});
+
+it('walks on when two fingers part, back when they close, and rests until both are up', () => {
+  const pinch = pinchTouches();
+  pinch.press(1, 100, 300);
+  expect(pinch.move(1, 100, 340)).toBe(0);
+  expect(pinch.on).toBe(false);
+  pinch.press(2, 200, 340);
+  expect(pinch.on).toBe(true);
+  expect(pinch.move(2, 205, 340)).toBe(0);
+  expect(pinch.move(2, 240, 340)).toBe(40);
+  expect(pinch.move(1, 130, 340)).toBe(-30);
+  pinch.press(3, 0, 0);
+  expect(pinch.move(3, 50, 50)).toBe(0);
+  pinch.lift(2);
+  expect(pinch.on).toBe(true);
+  expect(pinch.move(1, 10, 340)).toBe(0);
+  pinch.lift(1);
+  expect(pinch.on).toBe(false);
 });
