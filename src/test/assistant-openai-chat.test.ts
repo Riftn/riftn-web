@@ -48,6 +48,15 @@ it('answers the room bot on OpenAI with clean tool messages and a reasoning budg
   expect(requests[0].body.messages[2]).toEqual({ role: 'tool', tool_call_id: 'c1', content: '{"result":"$97K"}' });
 });
 
+it('asks a model that takes tools here when the round carries tools', async () => {
+  const { postCompletion } = await import('../../supabase/functions/_shared/assistant-agent');
+  const tools = [{ type: 'function', function: { name: 'web_search', parameters: { type: 'object', properties: {} } } }];
+  await postCompletion({ ...body, tools }, 'fixture-gateway-key', new AbortController().signal);
+  expect(requests.map(r => r.body.model)).toEqual(['gpt-5.5']);
+  expect(requests[0].body).not.toHaveProperty('reasoning_effort');
+  expect(requests[0].body.tools).toEqual(tools);
+});
+
 it('skips a model the account cannot use and keeps going down the ladder', async () => {
   provider = async (_url, request) => request.model === 'gpt-6.1-sol'
     ? Response.json({ error: { code: 'model_not_found' } }, { status: 404 })

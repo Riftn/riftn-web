@@ -28,7 +28,7 @@ beforeEach(() => {
     const body = JSON.parse(String(init.body));
     if (url.endsWith('/rpc/record_ai_provider_usage')) { batches.push(body.p_rows); return new Response(null, { status: 204 }); }
     requests.push({ url, body });
-    if (!url.includes('api.groq.com') && !url.includes('api.mistral.ai')) throw new Error('Unexpected paid provider');
+    if (!url.includes('api.groq.com') && !url.includes('api.mistral.ai') && !url.includes('api.cloudflare.com')) throw new Error('Unexpected paid provider');
     return answer(body);
   }));
 });
@@ -95,6 +95,17 @@ it('does not give other text callers the image model', async () => {
   const { tryFree } = await import('../../supabase/functions/_shared/free-models');
   expect(await tryFree({ messages: [{ role: 'user', content: 'hello' }] })).toBeNull();
   expect(requests.some(r => r.body.model === 'qwen/qwen3.8-27b')).toBe(false);
+});
+
+it('asks the Cloudflare model for the answer alone, without its thinking', async () => {
+  Object.assign(env, { CLOUDFLARE_ACCOUNT_ID: 'fixture-account', CLOUDFLARE_AI_TOKEN: 'fixture-cloudflare' });
+  answer = body => body.model.startsWith('@cf/')
+    ? Response.json({ choices: [{ message: { content: 'Fix the back button' } }] }) : new Response(null, { status: 429 });
+  const { tryFree } = await import('../../supabase/functions/_shared/free-models');
+  const response = await tryFree({ messages: [{ role: 'user', content: 'title' }], max_tokens: 60 });
+  expect(response?.headers.get('x-free-provider')).toBe('cloudflare/gemma-4-26b');
+  expect(requests.at(-1)!.body).toMatchObject({ model: '@cf/google/gemma-4-26b-a4b-it', chat_template_kwargs: { enable_thinking: false } });
+  expect(requests[0].body).not.toHaveProperty('chat_template_kwargs');
 });
 
 it('allows public transcript fallback to the existing training tier', async () => {

@@ -32,7 +32,14 @@ export function NebulaBackground() {
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const { scene, camera, renderer } = createScene(canvas);
+    let stage: ReturnType<typeof createScene>;
+    try {
+      stage = createScene(canvas);
+    } catch {
+      // 3D graphics are off in this browser. The page keeps its plain backdrop.
+      return;
+    }
+    const { scene, camera, renderer } = stage;
     createLighting(scene);
 
     const nebulaSystem = createNebula(scene, colorRef.current, brandRef.current);
