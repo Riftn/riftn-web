@@ -1,0 +1,66 @@
+/* Minimal + Minimal Light menu: line icons in one grid of hairlines, no boxes, no gaps. */
+html:is([data-theme='minimal'], [data-theme='light']) {
+  --menu-line: rgb(255 255 255 / 0.15);
+
+  &[data-theme='light'] { --menu-line: rgb(0 0 0 / 0.14); }
+
+  & nav[data-menu-reorder] {
+    gap: 0;
+    border-top: 1px solid var(--menu-line);
+    border-left: 1px solid var(--menu-line);
+  }
+  & nav[data-menu-reorder] > :is([data-menu-tile], [data-menu-cell]) {
+    border: 0 solid var(--menu-line) !important;
+    border-width: 0 1px 1px 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+  /* The icon and a one-line name sit in the middle; a second line uses the room below. */
+  & nav[data-menu-reorder] > [data-menu-tile] { min-height: 100px; padding: 23px 4px 8px; gap: 10px; }
+  & nav[data-menu-reorder] > [data-menu-tile] > span:first-child { width: 28px; height: 28px; }
+  & nav[data-menu-reorder] > [data-menu-tile='idle'] { background-color: transparent !important; }
+  & [data-menu-glyph] { width: 26px; height: 26px; stroke-width: 1.5; }
+
+  /* Switch account and close look like the search box beside the tabs. */
+  & [data-vaul-drawer] [data-menu-chip]:not(#_):not(#_) {
+    border-color: transparent !important;
+    background: rgb(255 255 255 / 0.06) !important;
+  }
+  & [data-vaul-drawer] [data-menu-tabs] [data-glass-indicator]:not(#_):not(#_) { background: rgb(255 255 255 / 0.1) !important; }
+  &[data-theme='light'] [data-vaul-drawer] [data-menu-chip]:not(#_):not(#_) { background: rgb(0 0 0 / 0.05) !important; }
+  &[data-theme='light'] [data-vaul-drawer] [data-menu-tabs] [data-glass-indicator]:not(#_):not(#_) { background: rgb(0 0 0 / 0.08) !important; }
+  &[data-theme='light'] [data-menu-tabs] [data-menu-tab='riftn'] img { filter: invert(1); }
+
+  /* A short last row is closed with empty cells: as many as the columns need. */
+  & [data-menu-cell] { display: none; }
+  & [data-menu-cols='3'] > [data-menu-cell]:nth-of-type(1):not(:nth-child(3n + 1)),
+  & [data-menu-cols='3'] > [data-menu-cell]:nth-of-type(2):nth-child(3n),
+  & [data-menu-cols='4'] > [data-menu-cell]:nth-of-type(1):not(:nth-child(4n + 1)),
+  & [data-menu-cols='4'] > [data-menu-cell]:nth-of-type(2):is(:nth-child(4n + 3), :nth-child(4n)),
+  & [data-menu-cols='4'] > [data-menu-cell]:nth-of-type(3):nth-child(4n) { display: block; }
+
+  /* Desktop side menu: icon tabs over two tiles a row. Search, tabs, name and
+     grid share one left and one right edge with the Create button. */
+  & [data-sidebar-glass-surface]:has([data-cf-rail]) [data-sidebar-search-inset] { padding-inline: 0; }
+  & [data-cf-rail] { padding-bottom: 0; }
+  & [data-cf-rail] :is([data-menu-pager], [data-menu-page]) { margin-inline: 0; padding-inline: 0; }
+  /* The account rows follow the open group, not the tallest one. */
+  & [data-cf-rail] [data-menu-pager] > div { min-height: 0 !important; }
+  & [data-cf-rail] [data-menu-page][inert] { height: 0; overflow: hidden; }
+  & [data-cf-rail] [data-menu-tabs] { padding: 2px; }
+  & [data-cf-rail] [data-menu-tab] { flex: 1 1 0; padding-inline: 0; }
+  & [data-cf-rail] [data-menu-tab] > span,
+  & [data-cf-rail] [data-menu-edit-actions],
+  & [data-cf-rail] :has(> [data-menu-dot]) { display: none; }
+  & [data-cf-rail-title] { font-size: 14px; font-weight: 600; color: #fff; }
+  &[data-theme='light'] [data-cf-rail-title] { color: var(--ink); }
+  & [data-cf-rail] nav[data-menu-reorder] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  & [data-cf-rail] nav[data-menu-reorder] > [data-menu-tile] { min-height: 84px; padding: 16px 4px 6px; gap: 8px; }
+  & [data-cf-rail] [data-menu-tile] > span:last-child { font-size: 12.5px; }
+  & [data-cf-rail] [data-menu-cols] > [data-menu-cell]:nth-of-type(n) { display: none; }
+  & [data-cf-rail] [data-menu-cols] > [data-menu-cell]:nth-of-type(1):nth-child(2n) { display: block; }
+  & [data-sidebar-glass-surface]:has([data-cf-rail]) [data-rail-divider] { opacity: 0; }
+  @media (hover: hover) {
+    & nav[data-menu-reorder] > [data-menu-tile='idle']:hover { background-color: color-mix(in srgb, var(--menu-line) 45%, transparent) !important; }
+  }
+}
