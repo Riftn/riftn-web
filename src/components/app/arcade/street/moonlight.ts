@@ -6,6 +6,11 @@ export const moonPosition = (tall: boolean) => tall
   ? { x: -.094, y: .158, r: .022 }
   : { x: -.222, y: .147, r: .036 };
 
+/** The colour of the night from high up down to the ground, shared by the picture and the rest of the sky. */
+export const air = [[0, '#020513'], [.42, '#070f26'], [.82, '#162c4c'], [1, '#080d19']] as const;
+/** The line of the galaxy, in screen heights below the top. */
+export const galaxyLine = (x: number, tall: boolean) => .32 - x * (tall ? 1.36 : .53);
+
 function paint(tall: boolean) {
   // Coordinates are measured in screen heights from the top centre, independent of the crop.
   const span = skyWidth(tall), scale = tall ? 1200 : 1000;
@@ -23,12 +28,9 @@ function paint(tall: boolean) {
   };
   const night = surface(scale);
   if (!night) return { night: document.createElement('canvas') };
-  const air = night.createLinearGradient(0, 0, 0, horizon);
-  air.addColorStop(0, '#020513');
-  air.addColorStop(.42, '#070f26');
-  air.addColorStop(.82, '#162c4c');
-  air.addColorStop(1, '#080d19');
-  night.fillStyle = air;
+  const depth = night.createLinearGradient(0, 0, 0, horizon);
+  air.forEach(([at, colour]) => depth.addColorStop(at, colour));
+  night.fillStyle = depth;
   night.fillRect(-span / 2, 0, span, horizon);
 
   // Reuse a handful of soft brushes for the dust lanes and lunar seas.
@@ -48,7 +50,7 @@ function paint(tall: boolean) {
     };
   };
   const indigo = brush('#5662b9'), lilac = brush('#caa0ce'), mist = brush('#bcdbff'), dust = brush('#050718');
-  const bend = (x: number) => .32 - x * (tall ? 1.36 : .53) + .014 * Math.sin(22 * x) + .004 * Math.cos(61 * x);
+  const bend = (x: number) => galaxyLine(x, tall) + .014 * Math.sin(22 * x) + .004 * Math.cos(61 * x);
   const across = () => random() * (tall ? .52 : 1.05) - .16;
   // A broken silver core on both sides of the dark rift.
   const ridge = (x: number) => bend(x) + .009 * Math.sin(83 * x) + .004 * Math.cos(201 * x);

@@ -1,6 +1,6 @@
 /** The night over the street: a galaxy, its dust and its stars. */
 import * as THREE from 'three';
-import { horizon, moonlight, moonPosition, skyWidth } from './moonlight';
+import { air, galaxyLine, horizon, moonlight, moonPosition, skyWidth } from './moonlight';
 
 type Keep = <T extends { dispose: () => void }>(thing: T) => T;
 
@@ -17,30 +17,34 @@ export const NOISE = /* glsl */`
 export function heavens(renderer: THREE.WebGLRenderer, keep: Keep, small: boolean, entrance: THREE.Matrix4, time: { value: number }, lightMode = false) {
   // Only the distant colour behind the stars needs this texture. The entrance
   // sky, moon and individual stars retain their full detail.
-  const wide = lightMode ? 512 : small ? 1024 : 2048;
+  const wide = lightMode ? 1024 : 2048;
+  // The painted galaxy is a straight line on the entrance picture, so on the sky it is a circle round you.
+  const span = skyWidth(small), m = entrance.elements;
+  const toSky = new THREE.Matrix3().set(m[0], m[4], m[8], m[1], m[5], m[9], m[3], m[7], m[11]).invert();
+  const along = (x: number) => new THREE.Vector3(2 * x / span, 1 - 2 * galaxyLine(x, small), 1).applyMatrix3(toSky).normalize();
+  const pole = along(0).cross(along(small ? .2 : .5)).normalize();
+  // That circle would set behind the trees, so past your right shoulder it bends to come down over the portal home.
+  const shoulder = new THREE.Vector3(pole.y, -pole.x, 0).normalize(), high = small ? .6 : .52;
+  if (shoulder.y < 0) shoulder.negate();
+  const back = shoulder.clone().cross(new THREE.Vector3(0, Math.sin(high), Math.cos(high))).normalize();
+  if (back.dot(pole) < 0) back.negate();
   const target = keep(new THREE.WebGLRenderTarget(wide, wide / 4, { depthBuffer: false, wrapS: THREE.RepeatWrapping }));
   const paint = new THREE.ShaderMaterial({
+    uniforms: { pole: { value: pole }, back: { value: back } },
     depthTest: false, depthWrite: false,
     vertexShader: 'varying vec2 at; void main() { at = uv; gl_Position = vec4(position.xy, 0., 1.); }',
     fragmentShader: /* glsl */`
-      varying vec2 at; ${NOISE}
+      varying vec2 at; uniform vec3 pole, back; ${NOISE}
       void main() {
         float turn = (at.x - .5) * 6.2831853, rise = at.y * 1.5707963;
         vec3 d = vec3(sin(turn) * cos(rise), sin(rise), -cos(turn) * cos(rise));
-        // One galaxy leaning over the town hall, thin enough to stay a clear night.
-        vec3 pole = normalize(vec3(-.7, .62, .28));
-        float bend = (cloud(d * 1.6 + 7.) - .5) * .22, off = dot(d, pole) + bend;
-        float band = exp(-off * off * 30.), heart = exp(-off * off * 210.);
-        float fine = cloud(d * 11. + 3.), dust = smoothstep(.5, .66, cloud(d * 7. + 41.)) * exp(-off * off * 150.);
-        float hue = smoothstep(.42, .6, cloud(d * 1.8 + 53.));
-        vec3 sky = mix(vec3(.003, .0045, .018), vec3(.0008, .0014, .007), smoothstep(0., .6, d.y));
-        sky += mix(vec3(.03, .09, .3), vec3(.13, .05, .32), hue) * band * .045;
-        sky += mix(vec3(.5, .38, .62), vec3(.36, .46, .78), hue) * heart * (.35 + fine * .3) * .034;
-        sky *= 1. - dust * .3;
-        // Two small far nebulas for colour.
-        float rose = exp(-pow(distance(d, normalize(vec3(-.42, .4, -1.))) * 7.5, 2.)), sea = exp(-pow(distance(d, normalize(vec3(.62, .5, -1.))) * 7., 2.));
-        sky += vec3(.42, .07, .3) * rose * .012 + vec3(.03, .3, .42) * sea * .016;
-        sky += vec3(.018, .011, .024) * exp(-d.y * 10.);
+        // The same silver galaxy as over the town hall: a haze, a bright core on both sides of a dark rift.
+        float off = mix(dot(d, pole), dot(d, back), smoothstep(-.3, .3, d.z)) + (noise(d * 9. + 7.) - .5) * .035 + (cloud(d * 22.) - .5) * .03;
+        float haze = exp(-off * off * 190.), core = exp(-pow(abs(off) - .024, 2.) * 2600.), rift = exp(-off * off * 5200.);
+        float knots = smoothstep(.3, .72, cloud(d * 13. + 3.)), fine = cloud(d * 46. + 11.);
+        vec3 tint = mix(vec3(.13, .15, .42), vec3(.5, .32, .56), smoothstep(.4, .62, cloud(d * 6. + 53.)));
+        vec3 sky = tint * (haze * .1 * (.4 + knots) + core * .75 * knots * fine);
+        sky *= 1. - rift * .75;
         // Stored as roots, or the darkest tones would show steps.
         gl_FragColor = vec4(sqrt(max(sky, 0.)) + (hash(vec3(gl_FragCoord.xy, 3.)) - .5) / 255., 1.);
       }`,
@@ -54,7 +58,7 @@ export function heavens(renderer: THREE.WebGLRenderer, keep: Keep, small: boolea
 
   const sky = new THREE.Group();
   const { night } = moonlight(small);
-  const moon = moonPosition(small), span = skyWidth(small);
+  const moon = moonPosition(small);
   const texture = (canvas: HTMLCanvasElement) => {
     const map = keep(new THREE.CanvasTexture(canvas));
     map.colorSpace = THREE.SRGBColorSpace;
@@ -64,6 +68,7 @@ export function heavens(renderer: THREE.WebGLRenderer, keep: Keep, small: boolea
     art: { value: target.texture }, starscape: { value: texture(night) },
     entrance: { value: entrance }, time,
   };
+  const ramp = air.map(([, colour]) => { const { r, g, b } = new THREE.Color(colour).convertLinearToSRGB(); return `vec3(${[r, g, b].map((part) => part.toFixed(4))})`; });
   // Below the ground it is the same sky, lying in the puddles.
   const dome = new THREE.Mesh(keep(new THREE.SphereGeometry(100, 48, 32)), keep(new THREE.ShaderMaterial({
     side: THREE.BackSide, depthTest: false, depthWrite: false, uniforms,
@@ -73,14 +78,25 @@ export function heavens(renderer: THREE.WebGLRenderer, keep: Keep, small: boolea
       uniform mat4 entrance;
       uniform float time;
       varying vec3 way;
+      /** The painted air at this height, whichever way you look. */
+      vec3 air(float high) {
+        vec4 clip = entrance * vec4(0., high, -sqrt(max(0., 1. - high * high)), 0.);
+        float low = (.5 - clip.y / max(.001, clip.w) * .5) / ${horizon};
+        vec3 tone = mix(${ramp[0]}, ${ramp[1]}, clamp(low / ${air[1][0]}, 0., 1.));
+        tone = mix(tone, ${ramp[2]}, clamp((low - ${air[1][0]}) / ${(air[2][0] - air[1][0]).toFixed(3)}, 0., 1.));
+        tone = mix(tone, ${ramp[3]}, clamp((low - ${air[2][0]}) / ${(1 - air[2][0]).toFixed(3)}, 0., 1.));
+        // A grain finer than one step of colour, or the dark would show bands.
+        tone += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.;
+        return pow((max(tone, 0.) + .055) / 1.055, vec3(2.4));
+      }
       void main() {
         vec3 d = normalize(way), light = textureGrad(art, vec2(atan(d.x, -d.z) / 6.2831853 + .5, clamp(asin(abs(d.y)) / 1.5707963, .001, .999)), vec2(0.), vec2(0.)).rgb;
         // Project by direction, never screen coordinates. Turning around leaves the moon above the square.
         vec4 clip = entrance * vec4(d.x, abs(d.y), d.z, 0.);
         vec2 uv = clip.xy / max(.001, clip.w) * .5 + .5;
         uv.y = 1. - (1. - uv.y) / ${horizon};
-        float edge = min(min(uv.x, 1. - uv.x), min(uv.y, 1. - uv.y));
-        float front = smoothstep(0., .095, edge) * step(.01, clip.w);
+        // The picture melts into the same air on every side.
+        float front = smoothstep(0., .24, min(uv.x, 1. - uv.x)) * smoothstep(0., .16, min(uv.y, 1. - uv.y)) * step(.01, clip.w);
         vec3 night = texture2D(starscape, uv).rgb;
         // A brief, fine trail high above the roofs, once or twice a minute.
         float t = mod(time + 21., 29.);
@@ -90,7 +106,7 @@ export function heavens(renderer: THREE.WebGLRenderer, keep: Keep, small: boolea
         night += vec3(.46, .64, .95) * (1. - smoothstep(.0, .0019, width))
           * (1. - smoothstep(.0, .11, abs(tail))) * step(0., tail)
           * smoothstep(0., .12, t) * (1. - smoothstep(.32, .62, t));
-        gl_FragColor = vec4(mix(light * light, night, front), 1.);
+        gl_FragColor = vec4(mix(air(abs(d.y)) + light * light, night, front), 1.);
         #include <colorspace_fragment>
       }`,
   })));
@@ -102,12 +118,18 @@ export function heavens(renderer: THREE.WebGLRenderer, keep: Keep, small: boolea
   const next = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const kinds = [[1, .95, .86], [.74, .85, 1], [1, .8, .62], [.86, .8, 1]];
   // Half of them lie along the galaxy.
-  const pole = new THREE.Vector3(-0.7, 0.62, 0.28).normalize(), spot = new THREE.Vector3();
-  for (let i = 0; i < (small ? 4200 : 7000); i++) {
+  const spot = new THREE.Vector3(), ahead = new THREE.Vector4(), most = small ? 4200 : 7000;
+  // The entrance picture has thousands of its own, so the rest of the sky gets as many more.
+  for (let i = 0; i < (lightMode ? most : most * 2); i++) {
     const lane = i % 2, angle = next() * Math.PI * 2, high = 0.02 + next() * 0.96, flat = Math.sqrt(1 - high * high);
     spot.set(Math.sin(angle) * flat, high, Math.cos(angle) * flat);
-    if (lane) spot.addScaledVector(pole, -spot.dot(pole) + (next() + next() + next() - 1.5) * 0.24).normalize();
+    const path = spot.z > 0 ? back : pole;
+    if (lane) spot.addScaledVector(path, -spot.dot(path) + (next() + next() + next() - 1.5) * 0.16).normalize();
     if (spot.y < 0.02) continue;
+    if (i >= most) {
+      ahead.set(spot.x, spot.y, spot.z, 0).applyMatrix4(entrance);
+      if (ahead.w > 0 && Math.abs(ahead.x / ahead.w) < .8 && ahead.y / ahead.w < .8) continue;
+    }
     const { x, y, z } = spot, rare = lane ? next() ** 22 : next() ** 7, kind = kinds[Math.floor(next() * 4)], faint = lane ? 0.5 : 1;
     for (const up of [1, -1]) {
       spots.push(x * 96, y * 96 * up, z * 96);
