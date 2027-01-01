@@ -1,12 +1,8 @@
 import { useEffect, useState } from 'react';
 
-/**
- * New Year fireworks (components/app/new-year): 31 December to 2 January, on
- * the visitor's own clock. The app keeps the same days (libs/newYear.ts).
- */
-export function isNewYear(now: Date = new Date()): boolean {
-  const day = now.getDate();
-  return now.getMonth() === 11 ? day === 31 : now.getMonth() === 0 && day <= 2;
+/** The seasonal show is off, including on future New Year's Days. */
+export function isNewYear(_now?: Date): boolean {
+  return false;
 }
 
 /**
