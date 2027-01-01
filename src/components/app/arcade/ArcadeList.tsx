@@ -2,7 +2,7 @@
  * Every game as a plain list: for a device without 3D, and for anyone who
  * would rather not walk. Makers look after their own games here.
  */
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
@@ -171,6 +171,17 @@ export default function ArcadeList({ places, pending, failed, wallet }: { places
   useEffect(prepareCurtain, []);
   const wide = useMediaQuery('(min-width: 1280px)');
   const [filtering, setFiltering] = useState(false);
+  // On phones the search stays under the page's head while the games scroll.
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const head = document.querySelector<HTMLElement>('[data-feed-nav-outer]');
+    if (pending || !head || !bar.current) return;
+    const fit = () => bar.current?.style.setProperty('--arcade-head', `${(parseFloat(getComputedStyle(head).top) || 0) + head.offsetHeight}px`);
+    fit();
+    const watch = new ResizeObserver(fit);
+    watch.observe(head);
+    return () => watch.disconnect();
+  }, [pending]);
   const [board, setBoard] = useState<string | null>(null);
   // Which games are listed decides the rows: without the answer one came in late and pushed the rest down.
   if (pending) return <ArcadeListLoading />;
@@ -180,7 +191,7 @@ export default function ArcadeList({ places, pending, failed, wallet }: { places
       <div className="flex min-w-0 items-start gap-6">
         {wide && <div data-game-card data-page-bento data-on-scene className="w-[270px] shrink-0 rounded-2xl"><ArcadeFilters finder={finder} /></div>}
         <div className="min-w-0 flex-1 space-y-6">
-          <ArcadeFinderBar finder={finder} onFilters={wide ? undefined : () => setFiltering(true)} />
+          <div ref={bar} data-arcade-finder><ArcadeFinderBar finder={finder} onFilters={wide ? undefined : () => setFiltering(true)} /></div>
           {finder.found.length ? (
             <ul className={cn('grid gap-x-5 gap-y-8 sm:grid-cols-2', !wide && 'xl:grid-cols-3')}>
               {finder.found.map((place, index) => <Game key={place.id} place={place} first={index < 3} />)}

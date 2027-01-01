@@ -8,7 +8,7 @@ import { coated, dyed, HOODED } from './coats';
 import { landing as drop, LEVEL, REACH as SPAN, WATER } from './fountain';
 import { EARSHOT, loud } from './rushing';
 import { CREWS, dancing, FIRST as DANCERS } from './dancers';
-import { DANCES, lessons, MIMED, SHOWN } from './dances';
+import { between, DANCES, lessons, MIMED, SHOWN } from './dances';
 import { dawn } from './dawn';
 import { fireworks } from './fireworks';
 import { open, unpacker } from './files';
@@ -25,6 +25,8 @@ import { looks, pace, remember, suits, type Light } from './pace';
 import { climbing, ROUND as CLIMB } from './climb';
 import { fading } from './fading';
 import { fitting, FOLK, folk, spoken, WORDS } from './folk';
+import { change, last, mixed, type Blend } from './blend';
+import { stood } from './crowd';
 import { chase } from './chase';
 import { follow, heard, remaining, sent, trail, type Line } from './follow';
 import { grip, longer } from './stride';
@@ -795,5 +797,50 @@ describe('the run', () => {
     const speed = longer(poses, joints, tall, 0, span, 1.5); expect(speed / before.speed).toBeGreaterThan(1.25); expect(speed / before.speed).toBeLessThan(1.75);
     expect(grip(poses, joints, tall, span).lowest).toBeCloseTo(0, 4);
     for (let o = 0; o < poses.length; o += 8) expect(Math.hypot(...poses.subarray(o, o + 4))).toBeCloseTo(1, 4);
+  });
+});
+
+describe('going from one move to another', () => {
+  const fresh = (): Blend<string> => ({ now: 'stand', at: 0, pace: 1, was: 'stand', wasAt: 0, wasPace: 1, ease: 1, hurry: false });
+  /** How much of every move shows. */
+  const shows = ({ now, was, ease }: Blend<string>) => { const all: Record<string, number> = {}; all[now] = mixed(ease); all[was] = (all[was] ?? 0) + 1 - mixed(ease); return all; };
+  it('never cuts a move off, however often somebody changes their mind', () => {
+    const one = fresh(), moves = ['stand', 'walk', 'run', 'fold', 'wave']; let before = shows(one), seed = 7, wants = 'stand';
+    for (let i = 0; i < 20_000; i++) {
+      seed = (seed * 16807) % 2147483647; if (seed % 9 === 0) wants = moves[seed % 5];
+      if (wants !== one.now) change(one, wants, 0, seed % 2 === 0);
+      const now = shows(one); for (const move of moves) expect(Math.abs((now[move] ?? 0) - (before[move] ?? 0))).toBeLessThan(0.1);
+      one.ease = Math.min(1, one.ease + 1 / 60 / 0.28); before = shows(one);
+    }
+  });
+  it('turns round half way, and is where they were', () => {
+    const one = { ...fresh(), now: 'walk', at: 3, was: 'stand', wasAt: 8, ease: 0.3 }; expect(change(one, 'stand', 0, true)).toBe('back'); expect(one).toMatchObject({ now: 'stand', at: 8, was: 'walk', wasAt: 3, ease: 0.7 });
+    const other = { ...fresh(), now: 'walk', was: 'stand', ease: 0.3 }; expect(change(other, 'wave', 0, true)).toBeNull(); expect(other).toMatchObject({ now: 'walk', hurry: true }); other.ease = 1; expect(change(other, 'wave', 0, true)).toBe('new'); expect(other).toMatchObject({ now: 'wave', was: 'walk', ease: 0 });
+  });
+  it('stays in the last pose of what is over', () => { expect(last(1, 30, 15)).toBeCloseTo(2 - 1 / 15); expect(last(5, 30, 15)).toBeCloseTo(6 - 1 / 15); expect(last(1.99, 30, 15)).toBeCloseTo(4 - 1 / 15); });
+  it('shows both moves near and far, in shadows and on hats', () => { for (const code of [stood(false), stood(true), stood(true, false)]) { expect(code).toContain('1. - a.w, inside'); expect(code).toContain('posed(b.xy, b.z, a.w, inside'); } });
+});
+
+describe('visitors who come to a spot where people lie', () => {
+  it('do not lie down while they still walk', () => {
+    const corners = [{ x: 0, z: 0, s: 1, tint: '#fff' }]; let rested = 0;
+    for (let k = 0; k < 40; k++) {
+      const one = stroller(k, corners), way = { x: NaN, z: NaN }; let was = 0, down = 0;
+      for (let t = 0; t < 400; t += 1 / 30) {
+        const [x, z, , move] = one.at(t), rest = resting(x, z, move, way); way.x = x; way.z = z;
+        if (rest) down++; else { if (was) { expect(down, `visitor ${k} at ${t}`).toBeGreaterThan(60); rested++; } down = 0; } was = rest;
+      }
+    }
+    expect(rested).toBeGreaterThan(5);
+  });
+});
+
+describe('quick dances', () => {
+  it('get a pose between every two, on a smooth line', () => {
+    const turn = (a: number) => [0, 0, Math.sin(a / 2) * 1000, Math.cos(a / 2) * 1000, a, 0, 0], way = (i: number) => Math.sin(i * 0.7) * 1.2, from = Array.from({ length: 12 }, (_, i) => turn(way(i))).flat();
+    // The other way of writing the same turn makes no difference.
+    for (let k = 21; k < 25; k++) from[k] *= -1;
+    const into = new Float32Array(from.length * 2); between(from, into, 1, true, true);
+    for (let i = 1; i < 10; i++) { expect(Array.from(into.subarray(i * 14, i * 14 + 7))).toEqual(from.slice(i * 7, i * 7 + 7).map(Math.fround)); const [, , z, w, x] = into.subarray(i * 14 + 7); expect(Math.abs(2 * Math.atan(z / w) - way(i + 0.5))).toBeLessThan(0.03); expect(Math.abs(x - way(i + 0.5))).toBeLessThan(0.02); }
   });
 });

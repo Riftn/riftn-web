@@ -102,4 +102,4 @@ export const loudness = (away: number, size = 1) => Math.min(1, Math.max(0, 1 - 
 /** Who sits or lies on the ground is sent as walking (1) or running (2) without getting anywhere, on a spot of a half metre grid. Nobody else stands like that. */
 export type Rest = 0 | 1 | 2;
 export const restful = (x: number, z: number): [number, number] => [Math.round(x * 2) / 2, Math.round(z * 2) / 2];
-export const resting = (x: number, z: number, move: number): Rest => { const [ex, ez] = restful(x, z); return move && Math.abs(ex - x) < 0.02 && Math.abs(ez - z) < 0.02 ? move as Rest : 0; };
+export const resting = (x: number, z: number, move: number, from?: { x: number; z: number }): Rest => { const [ex, ez] = restful(x, z); return move && (!from || from.x === x && from.z === z) && Math.abs(ex - x) < 0.02 && Math.abs(ez - z) < 0.02 ? move as Rest : 0; };

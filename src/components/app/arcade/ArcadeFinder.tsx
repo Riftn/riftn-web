@@ -15,6 +15,7 @@ import Search from '@/components/ui/cut-icons/search';
 import Team from '@/components/ui/cut-icons/team';
 import World from '@/components/ui/cut-icons/world';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
+import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from '@/components/ui/drawer';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { ANY, factsOf, findGames, GENRES, HEAVY, SORTS, WAYS, type Genre, type Look, type Sort as Order, type Way } from '@/config/arcade-finder';
@@ -27,6 +28,9 @@ import { smallArt, tellApp } from './arcade-view';
 import { ORIGINALS } from './originals';
 import './arcade-finder.css';
 
+/** The one part of the panel that scrolls. */
+const SCROLLS = 'min-h-0 flex-1 overflow-y-auto overscroll-contain [touch-action:pan-y]';
+
 const WAY_ICON = { single: Profile, multi: Team, online: World } as const;
 
 function useWords() {
@@ -37,7 +41,7 @@ function useWords() {
       action: t('arcade.genreAction', 'Action'), strategy: t('arcade.genreStrategy', 'Strategy'), puzzle: t('arcade.genrePuzzle', 'Puzzle'), table: t('arcade.genreTable', 'Board and cards'),
       explore: t('arcade.genreExplore', 'Explore'), casual: t('arcade.genreCasual', 'Casual'), social: t('arcade.genreSocial', 'Social'),
     } as Record<Genre, string>,
-    sort: { street: t('arcade.sortStreet', 'Street order'), newest: t('arcade.sortNewest', 'Newest'), name: t('arcade.sortName', 'A to Z'), creator: t('arcade.sortCreator', 'By creator') } as Record<Order, string>,
+    sort: { originals: t('arcade.sortOriginals', 'Riftn first'), newest: t('arcade.sortNewest', 'Newest'), name: t('arcade.sortName', 'A to Z'), creator: t('arcade.sortCreator', 'By creator') } as Record<Order, string>,
   }), [t]);
 }
 
@@ -48,7 +52,7 @@ export function useArcadeFinder(places: ArcadePlace[]) {
   const found = useMemo(() => {
     const read = (place: ArcadePlace) => {
       const { genre, ways } = factsOf(place.id);
-      return { id: place.id, title: place.title, line: place.line, creator: place.maker.name, handle: place.maker.handle, words: [words.genre[genre], ...ways.map((way) => words.way[way])].join(' ') };
+      return { id: place.id, original: place.original, title: place.title, line: place.line, creator: place.maker.name, handle: place.maker.handle, words: [words.genre[genre], ...ways.map((way) => words.way[way])].join(' ') };
     };
     const find = (next: Partial<Look>) => findGames(places, read, { ...look, ...next });
     const makers = [...new Map(places.map((place) => [place.maker.name, place.maker])).values()];
@@ -85,7 +89,7 @@ const Name = ({ maker, className }: { maker: ArcadeMaker; className: string }) =
 );
 
 /** Single player, multiplayer, online: all that a game has. Then the memory it needs. */
-export function Ways({ id, className }: { id: string; className?: string }) {
+export function Ways({ id, className, plain }: { id: string; className?: string; /** Without the memory, which is about computers. */ plain?: boolean }) {
   const words = useWords();
   const { t } = useTranslation();
   const { ways, ram } = factsOf(id);
@@ -95,7 +99,7 @@ export function Ways({ id, className }: { id: string; className?: string }) {
         const Icon = WAY_ICON[way];
         return <span key={way} className="flex items-center gap-1 whitespace-nowrap"><Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />{words.way[way]}</span>;
       })}
-      {ram > 0 && <span className={cn('flex items-center gap-1 whitespace-nowrap', ram > HEAVY && 'font-semibold text-amber-300')}><Cpu className="h-3.5 w-3.5 shrink-0" aria-hidden />{t('arcade.memory', { defaultValue: '{{amount}} GB RAM', amount: ram })}</span>}
+      {ram > 0 && !plain && <span className={cn('flex items-center gap-1 whitespace-nowrap', ram > HEAVY && 'font-semibold text-amber-300')}><Cpu className="h-3.5 w-3.5 shrink-0" aria-hidden />{t('arcade.memory', { defaultValue: '{{amount}} GB RAM', amount: ram })}</span>}
     </span>
   );
 }
@@ -230,17 +234,40 @@ function Done({ finder, onDone }: { finder: Finder; onDone: () => void }) {
   );
 }
 
+/** The house drawer on a phone, a window from tablets on. A finger on the list scrolls it; pulled down from its top, the drawer closes. */
+function Panel({ open, onOpen, title, wide, children }: { open: boolean; onOpen: (open: boolean) => void; title: ReactNode; wide?: boolean; children: ReactNode }) {
+  const phone = useMediaQuery('(max-width: 639px)');
+  // An iPhone draws its keyboard over the page, so there the drawer moves into what is left.
+  const { style } = useKeyboardSafeSheet(open && phone);
+  const bottom = 'pb-[calc(1rem+max(env(safe-area-inset-bottom),var(--street-bottom,0px)))]';
+  if (phone) return (
+    <Drawer open={open} onOpenChange={onOpen} repositionInputs={false}>
+      <DrawerContent glass aria-describedby={undefined} style={style ?? undefined} className={cn('h-[86dvh] px-4', bottom)}>
+        <DrawerHeader className="shrink-0 px-0 pb-3 pe-10"><DrawerTitle className="flex min-h-6 items-center gap-1 font-bold text-white">{title}</DrawerTitle></DrawerHeader>
+        {children}
+      </DrawerContent>
+    </Drawer>
+  );
+  return (
+    <Dialog open={open} onOpenChange={onOpen}>
+      <DialogContent aria-describedby={undefined} className={cn('flex h-[min(760px,86dvh)] flex-col gap-4 overflow-hidden p-5', bottom, wide && 'sm:max-w-2xl min-[900px]:max-w-5xl')}>
+        <DialogTitle className="flex min-h-7 items-center gap-1 pe-10 sm:-mt-1">{title}</DialogTitle>
+        {children}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
 /** The filters on their own, over the list on a small screen. */
 export function ArcadeFilterSheet({ finder, open, onOpen }: { finder: Finder; open: boolean; onOpen: (open: boolean) => void }) {
   const { t } = useTranslation();
   return (
-    <Dialog open={open} onOpenChange={onOpen}>
-      <DialogContent aria-describedby={undefined} className="flex h-[86dvh] flex-col gap-4 overflow-hidden p-4 pb-[calc(1rem+max(env(safe-area-inset-bottom),var(--street-bottom,0px)))] sm:h-[min(720px,86dvh)] sm:p-5">
-        <DialogTitle className="pe-10">{t('arcade.filters', 'Filters')}</DialogTitle>
-        <div className="-mx-2 min-h-0 flex-1 overflow-y-auto overscroll-contain px-2"><ArcadeFilters finder={finder} sorted /></div>
+    <Panel open={open} onOpen={onOpen} title={t('arcade.filters', 'Filters')}>
+      <div className="flex min-h-0 flex-1 flex-col gap-4">
+        <div className={cn(SCROLLS, '-mx-2 px-2')}><ArcadeFilters finder={finder} sorted /></div>
         <Done finder={finder} onDone={() => onOpen(false)} />
-      </DialogContent>
-    </Dialog>
+      </div>
+    </Panel>
   );
 }
 
@@ -259,9 +286,6 @@ export function FindOnStreet({ places, open, onOpen, onPick, onList, onScores }:
   const [filters, setFilters] = useState<boolean | null>(null);
   const picking = Boolean(filters) && !wide;
   const pick = (place: ArcadePlace | undefined) => { if (!place) return; onOpen(false); onPick(place); finder.change({ query: '' }); };
-  // An iPhone draws its keyboard over the page, so there the sheet moves into what is left.
-  const phone = useMediaQuery('(max-width: 639px)');
-  const { style } = useKeyboardSafeSheet(open && phone);
   const close = useRef(() => undefined as void);
   close.current = () => { if (picking) setFilters(false); else { onOpen(false); setFilters(null); } };
   // In the app, its Back button closes the search instead of leaving the Arcade.
@@ -275,28 +299,26 @@ export function FindOnStreet({ places, open, onOpen, onPick, onList, onScores }:
   const turned = filters !== null && !wide && 'animate-in fade-in-0 duration-200 motion-reduce:animate-none';
   const game = (place: ArcadePlace) => (
     <li key={place.id} className="min-w-0">
-      <button type="button" data-find={place.id} onClick={() => pick(place)} className={cn('flex w-full min-w-0 rounded-[10px] p-2 text-start transition-colors [@media(hover:hover)]:hover:bg-white/10', wide ? 'flex-col gap-2' : 'items-center gap-3')}>
-        <img src={smallArt(place.art) ?? place.art} alt="" width={320} height={180} loading="lazy" decoding="async" className={cn('shrink-0 rounded-lg bg-black object-cover', wide ? 'aspect-video w-full' : 'h-[72px] w-24')} />
+      <button type="button" data-find={place.id} onClick={() => pick(place)} className={cn('flex w-full min-w-0 text-start transition-colors', wide ? 'flex-col gap-2 rounded-[10px] p-2 [@media(hover:hover)]:hover:bg-white/10' : 'items-center gap-3 py-3 active:opacity-70')}>
+        <img src={smallArt(place.art) ?? place.art} alt="" width={320} height={180} loading="lazy" decoding="async" className={cn('shrink-0 rounded-lg bg-black object-cover', wide ? 'aspect-video w-full' : 'h-[60px] w-24')} />
         <span className="flex w-full min-w-0 flex-1 flex-col gap-1">
           <span className="truncate text-[15px] font-semibold leading-5 text-white">{place.title}</span>
           {place.original
             ? <span className="flex h-5 items-center"><svg role="img" aria-label="Riftn Originals" viewBox={`0 0 ${ORIGINALS.width} ${ORIGINALS.height}`} className="w-28 text-zinc-200"><path fill="currentColor" fillRule="evenodd" d={ORIGINALS.path} /></svg></span>
             : <span className="flex min-w-0 items-center gap-1.5"><Face maker={place.maker} className="size-5" /><Name maker={place.maker} className="text-[13px] leading-[18px] text-zinc-200" /></span>}
-          <Ways id={place.id} />
+          <Ways id={place.id} plain={!wide} />
         </span>
       </button>
     </li>
   );
   return (
-    <Dialog open={open} onOpenChange={(next) => { onOpen(next); if (!next) setFilters(null); }}>
-      <DialogContent aria-describedby={undefined} style={style ?? undefined} className="flex h-[86dvh] flex-col gap-4 overflow-hidden p-4 pb-[calc(1rem+max(env(safe-area-inset-bottom),var(--street-bottom,0px)))] sm:h-[min(760px,86dvh)] sm:max-w-2xl sm:p-5 min-[900px]:max-w-5xl">
-        <DialogTitle className="flex min-h-7 items-center gap-1 pe-10 sm:-mt-1">
-          {picking && <button type="button" autoFocus onClick={() => setFilters(false)} aria-label={t('common.back', 'Back')} className="-my-2 -ms-3 grid size-11 shrink-0 place-items-center"><Back className="h-5 w-5 rtl:-scale-x-100" aria-hidden /></button>}
-          {picking ? t('arcade.filters', 'Filters') : t('arcade.find', 'Find a game')}
-        </DialogTitle>
+    <Panel wide open={open} onOpen={(next) => { onOpen(next); if (!next) setFilters(null); }} title={<>
+      {picking && <button type="button" autoFocus onClick={() => setFilters(false)} aria-label={t('common.back', 'Back')} className="-my-2 -ms-3 grid size-11 shrink-0 place-items-center"><Back className="h-5 w-5 rtl:-scale-x-100" aria-hidden /></button>}
+      {picking ? t('arcade.filters', 'Filters') : t('arcade.find', 'Find a game')}
+    </>}>
         {picking ? (
           <div key="filters" className={cn('flex min-h-0 flex-1 flex-col gap-4 slide-in-from-right-6', turned)}>
-            <div className="-mx-2 min-h-0 flex-1 overflow-y-auto overscroll-contain px-2"><ArcadeFilters finder={finder} sorted /></div>
+            <div className={cn(SCROLLS, '-mx-2 px-2')}><ArcadeFilters finder={finder} sorted /></div>
             <Done finder={finder} onDone={() => setFilters(false)} />
           </div>
         ) : (
@@ -305,9 +327,9 @@ export function FindOnStreet({ places, open, onOpen, onPick, onList, onScores }:
             <div className="flex min-w-0 flex-1 flex-col gap-3">
               <ArcadeFinderBar finder={finder} onEnter={() => pick(finder.found[0])} onFilters={wide ? undefined : () => setFilters(true)} focus={window.matchMedia('(hover: hover) and (pointer: fine)').matches} />
               {finder.found.length ? (
-                <div className="-mx-2 min-h-0 flex-1 overflow-y-auto overscroll-contain">
-                  <ul className={cn('grid', wide && 'grid-cols-3 gap-1')}>{finder.found.map(game)}</ul>
-                  <div className="flex flex-wrap gap-2 p-2">
+                <div className={cn(SCROLLS, wide && '-mx-2')}>
+                  <ul className={cn('grid', wide ? 'grid-cols-3 gap-1' : 'divide-y divide-white/10')}>{finder.found.map(game)}</ul>
+                  <div className={cn('flex flex-wrap gap-2', wide ? 'p-2' : 'pt-3')}>
                     <Button type="button" variant="secondary" className="min-h-11 flex-1" onClick={() => { onOpen(false); onList(); }}>{t('arcade.allGames', 'All games')}</Button>
                     {onScores && <Button type="button" variant="secondary" className="min-h-11 flex-1" onClick={() => { onOpen(false); onScores(); }}>{t('leaderboard.title')}</Button>}
                   </div>
@@ -316,7 +338,6 @@ export function FindOnStreet({ places, open, onOpen, onPick, onList, onScores }:
             </div>
           </div>
         )}
-      </DialogContent>
-    </Dialog>
+    </Panel>
   );
 }

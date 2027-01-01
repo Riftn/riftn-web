@@ -18,6 +18,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { inArcadeOrder } from '@/config/arcade-finder';
 import { ARCADE_GAMES } from '@/config/arcade-games';
 import { NAV_ITEMS } from '@/constants/app.constants';
 import { menuIconKey } from '@/components/app/navigation/nav-icon-keys';
@@ -322,8 +323,8 @@ describe('Explore destinations', () => {
   it.each(['arcade', ' GAMES ', 'arcade games'])('opens %s with Arcade and each listed game once', query => {
     const results = paths(query);
     expect(results[0]).toBe('/arcade');
-    expect(results.filter(path => path.startsWith('/arcade/')).sort())
-      .toEqual(ARCADE_GAMES.map(game => `/arcade/${game.slug}`).sort());
+    expect(results.filter(path => path.startsWith('/arcade/')))
+      .toEqual(inArcadeOrder(ARCADE_GAMES).map(game => `/arcade/${game.slug}`));
     expect(new Set(results).size).toBe(results.length);
   });
 

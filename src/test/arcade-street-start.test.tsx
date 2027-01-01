@@ -20,6 +20,13 @@ it('asks early for the pictures the street waits for', async () => {
   expect((await street()).slice(0, 4).map(({ art }) => smallArt(art))).toEqual(STREET_FRONT);
 });
 
+it('stands Riftn originals at the entrance and the square at the end of the road', async () => {
+  const games = await street(), road = games.slice(0, -1), originals = road.filter(({ original }) => original).length;
+  expect(games.slice(0, 2).map(({ id }) => id)).toEqual(['last-chad-standing', 'smashed']);
+  expect(road.slice(0, originals).every(({ original }) => original)).toBe(true);
+  expect(games.at(-1)?.id).toBe('square');
+});
+
 it('has a phone-sized copy (640 px wide) of every picture that lies with the games', async () => {
   const covers = await racePosters('public/arcade/smashed-action.png');
   for (const { art } of await street()) {
