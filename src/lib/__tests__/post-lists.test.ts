@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { listReach, peopleOnLists, toggleList } from '../post-lists';
+import { draftListAudience, listReach, peopleOnLists, toggleList } from '../post-lists';
 import { shownVisibility } from '../post-visibility';
 
 const groups = [
@@ -8,6 +8,14 @@ const groups = [
 ];
 
 describe('posting to saved lists', () => {
+  it('refuses damaged exclusions and restores the address casing used by the picker', () => {
+    const restore = (address: string, name: unknown) => draftListAudience(JSON.parse(JSON.stringify({
+      visibility: 'lists', listAudience: { lists: ['a'], except: [{ address, name }] },
+    })));
+    expect(listReach(restore(' 0x2 ', 'Ann'), groups, '0xme')).toEqual([]);
+    expect(listReach(restore('0x2', {}), groups, '0xme')).toEqual([]);
+    expect(restore('0X2', 'Ann').except[0].address).toBe('0x2');
+  });
   it('counts someone on two lists once and never yourself', () => {
     expect(peopleOnLists(['a', 'b'], groups, '0xME')).toEqual(['0x1', '0x2', '0x3']);
   });
