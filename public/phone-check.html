@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Riftn verification</title>
+  <style>
+    /* No color-scheme here: a page that disagrees with the frame inside it gets
+       a white box painted behind that frame. The clip trims the check's square
+       outline to our field corners. */
+    body{margin:0}
+    #check{height:65px;overflow:hidden;clip-path:inset(1px round 11px)}
+  </style>
+</head>
+<body>
+  <div id="check"></div>
+  <script src="/phone-check.js"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=renderCheck&amp;render=explicit" defer></script>
+</body>
+</html>

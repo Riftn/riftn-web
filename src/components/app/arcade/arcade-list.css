@@ -1,0 +1,16 @@
+/* On a painted theme each game lies on that theme's glass, picture and words together. Elsewhere there is no box. */
+html:is([data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='island'], [data-theme='jungle'], [data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='hacker'], [data-theme='horror']) [data-game-card] { padding: 12px; }
+html:not(:is([data-theme='winter'], [data-theme='war'], [data-theme='osaka'], [data-theme='island'], [data-theme='jungle'], [data-theme='glass'], [data-theme='cosmic'], [data-theme='hazy'], [data-theme='swarms'], [data-theme='lavalamp'], [data-theme='hacker'], [data-theme='horror'])) [data-game-card][data-page-bento] { background: none; border: 0; box-shadow: none; backdrop-filter: none; }
+/* The street's buttons are white on night. On the list they take the page's own ink. */
+[data-street-word]:not([data-arcade-street] *) { color: inherit; }
+html[data-theme='light'] [data-street-word]:not([data-arcade-street] *) { color: #1a1a1a; }
+/* The search stays in reach while the games scroll, right under the page's head, or at the top once that has slid away. */
+@media (max-width: 1023px) {
+  [data-arcade-finder] { position: sticky; top: var(--arcade-head, 56px); z-index: 30; margin-inline: -12px; padding: 8px 12px; transition: top .3s ease-in-out; }
+  html[data-scroll-hidden='true'] [data-arcade-finder] { top: 0; }
+  /* On a painted theme it is a plate in the theme's own dark, because the games' words pass under it. */
+  html:not([data-theme='system'], [data-theme='minimal'], [data-theme='light'], [data-theme='scroller']) [data-arcade-finder] { margin-inline: 0; padding: 8px; border-radius: 12px; background: rgb(var(--glass-tint, 9 9 11)); }
+  html:is([data-theme='system'], [data-theme='minimal'], [data-theme='light'], [data-theme='scroller']) [data-arcade-finder] { background: hsl(var(--background)); }
+  html:is([data-theme='system'], [data-theme='minimal'], [data-theme='scroller']):not([data-system-tone='light'], [data-colourful]) [data-arcade-finder] { background: #000; }
+}
+@media (prefers-reduced-motion: reduce) { [data-arcade-finder] { transition: none; } }
