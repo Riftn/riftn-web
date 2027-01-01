@@ -2178,21 +2178,18 @@ html:is([data-colourful], [data-theme="glass"], [data-theme="cosmic"], [data-the
 [data-post-overlay-backdrop] {
   background-color: inherit;
 }
-/* Phones make the feed transparent instead: every part of a page inherits
-   `visibility`, so switching it restyled the whole feed on opening a post and
-   again on Back. */
-@media (max-width: 1023px) {
-html:is([data-colourful], [data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) main:has([data-post-overlay]) [data-home-feed-body] {
-  opacity: 0;
-}
-}
-@media (min-width: 1024px) {
-html:is([data-colourful], [data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) main:has([data-post-overlay]) [data-cached-page="home"] {
-  visibility: hidden;
-}
-html:is([data-colourful], [data-theme="glass"], [data-theme="cosmic"], [data-theme="hazy"], [data-theme="swarms"], [data-theme="lavalamp"], [data-theme="winter"], [data-theme="war"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="hacker"], [data-theme="horror"]) main:has([data-post-overlay]) [data-cached-page="home"] [data-feed-nav-outer] {
-  visibility: visible;
-}
+/* Covered pages must not contribute pixels to the active post, regardless of
+   theme, viewport, or whether the overlay is loading, retained or fully open.
+   Hide the entire feed's composited body rather than its individual children:
+   inherited visibility can be overridden by a transitioning thumbnail (even
+   with !important). Opacity on the ancestor cannot be undone by descendants.
+   No transition: the first covered frame must already be clear. Leave the
+   sibling navigation in layout and keep the feed's height/state for Back.
+   A retained post is physically docked outside this subtree, so it stays visible. */
+[data-cached-page="home"][data-page-covered] [data-home-feed-body] {
+  opacity: 0 !important;
+  transition: none !important;
+  pointer-events: none !important;
 }
 
 /* Feed chrome strips (music sub-tab filters, radio search/genre bar) shipped
