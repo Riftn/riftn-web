@@ -7,7 +7,7 @@ export type Card = [n: number, name: string, look: Look, pose: Pose];
 export type Hall = { host: number; name: string; title: string; since: number; here: number; still: string | null };
 export type Corner = { x: number; z: number; s: number; tint: string };
 /** One line of chat. An earlier one also has the time it was written, and says whether it was yours: numbers of people are used again. */
-export type Line = { id: number; n: number; name: string; text: string; at?: number; own?: true };
+export type Line = { id: number; n: number; name: string; text: string; at?: number; sentAt?: number; own?: boolean; face?: { address: string; avatar: string | null } };
 export type Earlier = Omit<Line, 'n'>;
 export type Step = { n: number; pose: Pose; emote: number };
 
@@ -19,7 +19,30 @@ export const reactions = [['wave', '👋'], ['clap', '👏'], ['heart', '❤️'
 /** A week of reading back is kept up to here, so that the page stays light. */
 export const KEEP = 1000;
 /** The newest line under what is there. */
-export const added = (lines: Line[], said: Line) => [...lines, said].slice(-KEEP);
+export function added(lines: Line[], said: Line): Line[] {
+  if (lines.some(line => line.id === said.id)) return lines;
+  const next = [...lines, said];
+  if (next.length > 1 && next[next.length - 2].id > said.id) next.sort((a, b) => a.id - b.id);
+  return next.slice(-KEEP);
+}
+/** A live event's timestamp is separate from the history marker used by the world. */
+export function messageTime(line: Line): number | undefined {
+  const at = line.at ?? line.sentAt ?? (line.id >= 1e12 ? line.id : undefined);
+  return at !== undefined && Number.isFinite(at) && at >= 0 && at <= 8.64e15 ? at : undefined;
+}
+export function lineIsMine(line: Line, n: number): boolean {
+  return line.own ?? (line.at === undefined && n > 0 && line.n === n);
+}
+export function latestLiveLine(lines: Line[]): number {
+  return lines.reduce((last, line) => line.at !== undefined ? last : Math.max(last, line.id), 0);
+}
+const CHAT_NAME_COLORS = ['#96E6FF', '#FFD3A6', '#9EF4CE', '#E1C5FF', '#FFBBD5', '#FFEB96'];
+/** The palette used over Riftn live streams. */
+export function chatNameColor(name: string): string {
+  let hash = 0;
+  for (let i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) >>> 0;
+  return CHAT_NAME_COLORS[hash % CHAT_NAME_COLORS.length];
+}
 /** What was written before you came goes in among what you heard yourself, each line once and in order. */
 export function recalled(lines: Line[], past: Earlier[]): Line[] {
   const known = new Set(lines.map(({ id }) => id));

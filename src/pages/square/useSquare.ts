@@ -85,7 +85,10 @@ export function useSquare({ on, embedded, account, code, build }: {
       line.on('m', (packed: string) => walk.current?.near(near(packed)));
       line.on('f', (packed: string) => walk.current?.far(far(packed)));
       line.on('halls', (next: (Hall | null)[]) => { setHalls(next); walk.current?.halls(next); });
-      line.on('chat', (said: Line) => setLines(old => added(old, said)));
+      line.on('chat', (said: Line) => {
+        const incoming = mine ? { ...said, own: said.n === mine } : said;
+        setLines(old => added(old, incoming));
+      });
       line.on('past', (past: Earlier[], next?: number | null) => { setLines(old => recalled(old, past)); setBefore(next ?? null); });
       line.on('tipped', ({ n, to, amount }: { n: number; to: string; amount: number }) => walk.current?.tipped(n, to, amount));
       line.on('ended', () => setPass(null));
@@ -128,7 +131,7 @@ export function useSquare({ on, embedded, account, code, build }: {
     const { past, next } = reply; setLines(old => recalled(old, past)); setBefore(next ?? null);
   }, [ask, before, full]);
   return {
-    earlier, state, failed, tips, me, halls, corners, count, lines, pass, walk, names,
+    earlier, hasEarlier: before !== null && !full, state, failed, tips, me, halls, corners, count, lines, pass, walk, names,
     host,
     /** Walks in again, after another screen took over or the square was full. */
     again: useCallback(() => { setState('joining'); socket.current?.connect(); }, []),
