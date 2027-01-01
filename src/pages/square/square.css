@@ -187,3 +187,42 @@ html:has(.square){scrollbar-gutter:auto}
 /* Eight things to tap next to each other need the words out of the way. */
 .square-feel svg{margin:auto}.square-dress svg{display:none}
 @media(max-width:430px){.square .square-dress{flex:1;padding:0}.square-dress svg{display:block}.square-dress span{display:none}}
+
+/* In private: whoever you tapped, a question to join a group, and words that are not for everyone. Those are blue. */
+.square{--private:#9fc6ff;--private-wash:#3b82f633}
+.square-who{position:absolute;top:0;left:0;z-index:3;display:grid;justify-items:center;gap:2px;max-width:min(340px,calc(100% - 16px));padding:8px;border-radius:14px;background:var(--pane);border:1px solid var(--line);outline:0;will-change:transform;animation:square-name .16s ease-out}
+.square-who>b{max-width:100%;padding:0 6px;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.square-who p{margin:0;padding:4px 8px;font-size:13px;text-align:center;color:#cfd6ea}
+.square-who p[role=alert]{color:#ffb4b4}
+.square-who>div{display:flex;gap:6px;margin-top:4px}
+.square-who div button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 13px;border-radius:10px;background:#ffffff14;font-size:13px;font-weight:600;line-height:1.2}
+.square-who svg{flex:none;width:17px;height:17px}
+@media(hover:hover){.square .square-who div button:hover{background:#ffffff26}}
+.square-who,.square .square-ask{background:#0b1226fa}
+.square-ask{top:calc(var(--top) + 54px);left:50%;transform:translateX(-50%);width:min(340px,calc(100% - 24px));padding:12px;z-index:3}
+.square-ask p b{color:#fff}
+.square .square-ask .square-main{border:0;background:#fff}
+.square-tags [data-private] em{background:#cfe2ff}
+.square-chat-line[data-private]{padding:6px;border-radius:10px;background:var(--private-wash)}
+.square-chat-whom{display:block;font-size:11px;font-weight:600;color:var(--private)}
+.square-chat-line[data-private] .square-chat-text{color:#d6e6ff}
+.square .square-chat-name{min-width:0;display:flex;text-align:start;position:relative}
+.square-chat-name::after{content:'';position:absolute;inset:-10px -6px}
+.square .square-chat-name:active{transform:none}
+@media(hover:hover){.square-chat-name:hover b{text-decoration:underline;text-underline-offset:3px}}
+.square-chat-aim{flex:none;display:flex;gap:4px;min-width:0}
+.square-chat-aim button{display:flex;align-items:center;gap:5px;flex:none;min-height:36px;padding:0 11px;border-radius:9px;background:#ffffff0f;font-size:12px;font-weight:600;color:#c9d0e2;position:relative}
+.square-chat-aim button::after{content:'';position:absolute;inset:-4px 0}
+.square-chat-aim button:has(bdi){flex:0 1 auto;min-width:0}
+.square-chat-aim bdi{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.square .square-chat-aim button[aria-pressed=true]{background:#ffffff2b;color:#fff}
+.square .square-chat-aim button[data-private][aria-pressed=true]{background:#2563eb;color:#fff}
+.square .square-chat-aim .square-chat-out{margin-inline-start:auto;background:none;color:#aab3cb}
+.square-chat-compose[data-private] .square-chat-field{border-color:#5b9bff;background:var(--private-wash)}
+.square-chat-open[data-private] .square-chat-count{background:#2563eb}
+.square .square-chat-flag{color:var(--private)}
+.square-chat-line[data-private] .square-chat-flag{opacity:1}
+.square-chat-about{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.square-chat-about button{min-height:36px;padding:0 13px;border-radius:9px;background:#ffffff1f;font-size:12px;font-weight:600;position:relative}
+.square-chat-about button::after{content:'';position:absolute;inset:-4px 0}
+.square .square-chat-about button[data-stop]{background:#d92d4a47;color:#ffc2cb}

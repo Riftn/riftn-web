@@ -168,6 +168,8 @@ export interface ArcadeGame {
    * `exitSource` name, because its frame has no storage. See lib/game-save-bridge.
    */
   saves?: boolean;
+  /** The game has a store inside it that takes tokens through this page. See lib/game-store-bridge. */
+  store?: boolean;
   /**
    * The game runs the weekly community Cup and asks this page to speak to
    * Riftn for it, under its `exitSource` name. See lib/tide-cup-bridge.
@@ -263,6 +265,9 @@ const GODS_EYE_URL =
 // It has a site of its own, so it can grow without this one being built again.
 const SMASHED_URL =
   (import.meta.env.VITE_SMASHED_URL as string | undefined) || 'https://smashed-game.pages.dev/';
+// So does this one: lastchadstanding.com, from its own repository.
+const LAST_CHAD_URL =
+  (import.meta.env.VITE_LAST_CHAD_URL as string | undefined) || 'https://lastchadstanding.com/play';
 
 /**
  * Shared preflight for the two engines that are WebGL2-only and heavy.
@@ -434,6 +439,28 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     saves: true,
     allow: 'fullscreen; autoplay; gamepad',
     checkCapability: () => requireHardwareWebgl('Home for Christmas', true),
+  },
+  {
+    slug: 'last-chad-standing',
+    creator: 'riftn',
+    title: 'Last Chad Standing',
+    tagline: 'A one of a kind fighting game.',
+    description: 'Fight one on one, climb the ladder, or drop onto an island and be the last one standing. Nine fighters, each with their own moves, alone or online with up to sixteen people.',
+    action: 'Play',
+    art: '/arcade/last-chad-standing-3.webp',
+    artAlt: 'The fighters of Last Chad Standing in the ring',
+    credit: { name: 'Last Chad Standing', author: 'Riftn', licence: 'Proprietary', licenceFile: 'LICENSE-LastChadStanding' },
+    // It draws its own loading screen and shows the controls as you play.
+    bootTauMs: 12000,
+    hasOwnBootScreen: true,
+    buildUrl: () => LAST_CHAD_URL,
+    exitSource: 'last-chad-standing',
+    // Fighters to keep. Online they are all equally strong, so nobody can pay to win.
+    store: true,
+    // Talking to the people you fight, as in Smashed: its own site, never ours.
+    allow: 'fullscreen; autoplay; gamepad; microphone',
+    sandbox: OWN_SITE_SANDBOX,
+    checkCapability: () => requireHardwareWebgl('Last Chad Standing', true),
   },
   {
     slug: 'smashed',

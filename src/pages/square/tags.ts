@@ -29,14 +29,14 @@ export function settled(boxes: Box[], wide: number, high: number, panels: Rect[]
  * Names and speech bubbles over people's heads. They move with every picture, so they
  * are put in place by hand: the page around them is not drawn again for it.
  */
-export function overheads(name: (n: number) => string) {
+export function overheads(name: (n: number) => string, quietly: (n: number) => boolean = () => false) {
   type Head = { box: HTMLElement; who: HTMLElement; bubble: HTMLElement; name: string; says: string; w: number; h: number; /** How far it has moved off its head. */ dx: number; dy: number };
   const heads = new Map<number, Head>();
   let panels: Rect[] = [], wide = 0, high = 0, looked = -Infinity, before = 0;
   const look = (over: HTMLElement) => {
     const now = performance.now(); if (now - looked < LOOK) return; looked = now;
     const { left, top, width, height } = over.getBoundingClientRect(); wide = width; high = height;
-    panels = [...over.parentElement?.querySelectorAll('.square-top,.square-halls,.square-panel,.square-radio,.square-feel,.square-stick,.square-chat-open,.square-offer') ?? []].map(one => {
+    panels = [...over.parentElement?.querySelectorAll('.square-top,.square-halls,.square-panel,.square-radio,.square-feel,.square-stick,.square-chat-open,.square-offer,.square-who') ?? []].map(one => {
       const box = one.getBoundingClientRect(); return { left: box.left - left, top: box.top - top, right: box.right - left, bottom: box.bottom - top };
     });
   };
@@ -55,7 +55,7 @@ export function overheads(name: (n: number) => string) {
       }
       const called = name(n); if (head.name === called && head.says === line) continue;
       if (head.name !== called) head.who.textContent = head.name = called;
-      if (head.says !== line) { if (!head.says || !line) head.dx = head.dy = NaN; head.bubble.textContent = head.says = line; head.box.toggleAttribute('data-says', !!line); }
+      if (head.says !== line) { if (!head.says || !line) head.dx = head.dy = NaN; head.bubble.textContent = head.says = line; head.box.toggleAttribute('data-says', !!line); head.box.toggleAttribute('data-private', !!line && quietly(n)); }
       if (line) fresh.push(head);
     }
     const speaking = tags.filter(({ line }) => line);

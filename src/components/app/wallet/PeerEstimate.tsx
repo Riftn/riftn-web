@@ -62,7 +62,9 @@ export function PeerEstimate({ onCrypto, usd, children, packs, startOnMethods = 
     else rates.open(method);
   }
   const { state, chosen, currency, other, showOther } = rates;
-  const { options, fits, busy, start, status } = checkout;
+  const { options, fits, busy, start, status, payUrl } = checkout;
+  // While it watches a payment in another tab it asks every few seconds; that is not "loading".
+  const checking = checkout.watching ? status.isPending : status.isFetching;
   const card = usd && fits ? options?.card : null;
   const selected = chosen?.pay && state === 'ready' ? chosen : undefined;
   const supported = selected && fits && options?.methods.includes(selected.platform);
@@ -94,11 +96,13 @@ export function PeerEstimate({ onCrypto, usd, children, packs, startOnMethods = 
   };
   return <div data-peer-buy className="pack-payment">
     {checkout.receipt ? <div role="status" className="space-y-3">
-      <strong>{status.isFetching ? t('peerBuy.loading') : status.isError ? t('packPay.failed') :
+      <strong>{checking ? t('peerBuy.loading') : status.isError ? t('packPay.failed') :
         status.data?.state === 'credited' ? t('packPay.added', { amount: status.data.tokens.toLocaleString() }) :
         status.data?.state === 'cancelled' ? t('packPay.cancelled') : t('packPay.pending')}</strong>
+      {!!payUrl && status.data?.state !== 'credited' && status.data?.state !== 'cancelled' &&
+        <a className="pack-submit block text-center" href={payUrl} target="_blank" rel="noopener noreferrer">{t('packPay.openPage')}</a>}
       {status.data?.state !== 'credited' && status.data?.state !== 'cancelled' &&
-        <button className="pack-submit" type="button" disabled={status.isFetching} onClick={() => void status.refetch()}>{t('packPay.check')}</button>}
+        <button className="pack-submit" type="button" disabled={checking} onClick={() => void status.refetch()}>{t('packPay.check')}</button>}
       {creating && status.data?.state === 'credited' && <button className="pack-submit" type="button"
         onClick={() => { clearCreateReturn(); navigate(creating, { replace: true }); }}>{t('topUp.back', { defaultValue: 'Go back and create' })}</button>}
       <button type="button" className="block min-h-11" onClick={checkout.dismiss}>{t('peerBuy.back')}</button>

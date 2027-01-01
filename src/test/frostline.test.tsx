@@ -54,22 +54,15 @@ it('opens Frostline in a separate tab from the list and the street', async () =>
   }
 });
 
-it('shows a game that is not open yet, with no way in', async () => {
-  const open = vi.spyOn(window, 'open').mockReturnValue(null);
-  try {
-    const { container } = render(<MemoryRouter><QueryClientProvider client={new QueryClient()}><Views id="last-chad-standing" /></QueryClientProvider></MemoryRouter>);
-    await waitFor(() => expect(document.querySelector('footer [aria-live]')).toBeTruthy());
-    expect(container.querySelector('[data-game-card] img')?.getAttribute('src')).toBe('/arcade/last-chad-standing-2.webp');
-    expect(container.querySelector('[data-game-card] a:not([href*="riftn"])')).toBeNull();
-    act(() => street.at(0, true));
-    const play = document.querySelector<HTMLButtonElement>('[data-street-play]')!;
-    expect(play.textContent).toBe('Coming soon');
-    expect(play.disabled).toBe(true);
-    fireEvent.click(play);
-    expect(open).not.toHaveBeenCalled();
-  } finally {
-    open.mockRestore();
-  }
+it('opens Last Chad Standing from the list and the street', async () => {
+  const { container } = render(<MemoryRouter><QueryClientProvider client={new QueryClient()}><Views id="last-chad-standing" /></QueryClientProvider></MemoryRouter>);
+  await waitFor(() => expect(document.querySelector('footer [aria-live]')).toBeTruthy());
+  expect(container.querySelector('[data-game-card] img')?.getAttribute('src')).toBe('/arcade/last-chad-standing-3.webp');
+  expect(container.querySelector('[data-game-card] a')?.getAttribute('href')).toBe('/arcade/last-chad-standing');
+  act(() => street.at(0, true));
+  const play = document.querySelector<HTMLButtonElement>('[data-street-play]')!;
+  expect(play.textContent).toBe('Play');
+  expect(play.disabled).toBe(false);
 });
 
 it('leads into HQ from the list and the street', async () => {

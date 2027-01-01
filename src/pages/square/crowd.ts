@@ -8,6 +8,8 @@ import { HATS, HUNG, hats, woolly } from './hats';
 import { cadence, gait, landing, matched, type Gait, type Landed } from './gait';
 import { festive, seasonal, winter } from './season';
 import { knitted, wraps } from './wraps';
+import { around, leaning, RIDING } from './ride';
+import { scooters, SPIN } from './scooters';
 import { follow, halt, heard, sent, trail, type Line, type Trail } from './follow';
 import type { Look, Pose } from './wire';
 import { breath, lay, open, picture, pile, unpacker, unzip, type Count } from './files';
@@ -20,7 +22,7 @@ import { change, last, mixed } from './blend';
 import { glows, phones, pose } from './phones';
 import { wave, type Speaking } from './voice';
 import { fill, JOINTS, sheet, told } from './moves';
-import { POSES, rehearse, type Trick } from './routines';
+import { BENDS, POSES, rehearse, type Trick } from './routines';
 import { costume } from './costume';
 import { longer } from './stride';
 
@@ -35,7 +37,7 @@ import { longer } from './stride';
  * far.webp in there everyone from the front and the back for the far levels.
  * tools/square-people makes both.
  */
-type Move = 'stand' | 'listen' | 'ease' | 'fold' | 'hips' | 'talk' | 'sit' | 'lean' | 'phone' | 'film' | 'cup' | 'strum' | 'banter' | 'wave' | 'clap' | 'cheer' | 'jump' | 'laugh' | 'dance' | 'walk' | 'run' | Trick | Learnt;
+export type Move = 'stand' | 'listen' | 'ease' | 'fold' | 'hips' | 'talk' | 'sit' | 'lean' | 'phone' | 'film' | 'cup' | 'strum' | 'banter' | 'wave' | 'clap' | 'cheer' | 'jump' | 'laugh' | 'dance' | 'walk' | 'run' | Trick | Learnt;
 /** Where a move starts, how many poses it has, how many a second, and how fast it travels. */
 type Span = [from: number, count: number, rate: number, speed: number];
 type Shaped = { points: [number, number, number]; levels: [number, number, number][] };
@@ -56,6 +58,8 @@ type Someone = {
   seat: Seat | null;
   /** Sitting on the ground (1) or lying on it (2). */
   rest: Rest;
+  /** On a scooter: whether they are, how much of it is there yet, how far it leans, how far its wheels have turned, and which colour it is. */
+  ride: boolean; deck: number; lean: number; rolled: number; colour: number;
   /** Who they turned to, and until when. */
   toward: number; heed: number;
   /** Too far off for every picture to matter, or behind you: moved on every other one, by the time that is owed. */
@@ -88,7 +92,7 @@ export const acts: Move[] = ['wave', 'clap', 'cheer', 'laugh', 'jump', 'dance'];
 /** What keeps a head where the recorded move puts it. */
 const AWAY: Move[] = ['phone', 'film', 'cup', 'strum', 'banter', 'dance', 'laugh', 'jump', ...DANCES, ...SHOWN, ...MIMED, ...LYING];
 /** How high over the ground a name goes, for whoever does not stand. */
-export const LOW: Partial<Record<Move, number>> = { sit: 1.78, lean: 1.78, crossed: 1.78, chat: 1.78, ground: 1.32, back: 1.25, stars: 0.8, side: 1.05 };
+export const LOW: Partial<Record<Move, number>> = { sit: 1.78, lean: 1.78, crossed: 1.78, chat: 1.78, ground: 1.32, back: 1.25, stars: 0.8, side: 1.05, ride: 2.32, coast: 2.32, prop: 2.2, halt: 2.2 };
 /** One of a few, the same one for everybody who looks. */
 const pick = <M extends Move>(from: readonly M[], n: number) => from[Math.floor(hash(n) * from.length)];
 /** How high a giant's face is, next to where their light comes from. */
@@ -336,7 +340,7 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
     }
   };
   const screens = phones(scene, shared, 256); screens.mesh.layers.enable(MIRROR);
-  const drinks = cups(scene, shared, 128);
+  const drinks = cups(scene, shared, 128), ridden = scooters(scene, shared, 128); ridden.mesh.layers.enable(MIRROR);
   const warm = winter ? wraps(scene, shared, 256) : null;
 
   // The dark patch right under someone's feet, whatever the light.
@@ -432,7 +436,19 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
     if (someone.led) { someone.x = someone.toX; someone.z = someone.toZ; } else { someone.x += (way.x - someone.x) * round; someone.z += (way.z - someone.z) * round; }
     const went = Math.hypot(someone.x - fromX, someone.z - fromZ) / Math.max(dt, 0.001), dx = someone.toX - someone.x, dz = someone.toZ - someone.z, away = Math.hypot(dx, dz);
     // Being put somewhere else is not walking.
-    someone.speed += ((went > 9 ? 0 : went) - someone.speed) * round;
+    someone.speed += ((went > 14 ? 0 : went) - someone.speed) * round;
+    someone.deck = Math.min(1, Math.max(0, someone.deck + (someone.ride ? dt : -dt) / 0.22));
+    if (someone.ride) {
+      const was = someone.face, bend = on && way.ahead.length && away > 0.05 ? on[2] : someone.toFace; someone.face += around(bend - was) * (1 - Math.exp(-(someone.led ? 30 : 8) * dt)); someone.turn = 0;
+      const ahead = (someone.x - fromX) * Math.sin(someone.face) + (someone.z - fromZ) * Math.cos(someone.face); if (went < 14) someone.rolled = (someone.rolled + ahead * SPIN) % (Math.PI * 2);
+      const rolls = someone.speed > (someone.now === 'ride' || someone.now === 'coast' ? 0.3 : 0.55), { sex } = bodies[someone.body], next = known(someone, rolls ? sex ? 'ride' : 'coast' : sex ? 'prop' : 'halt');
+      someone.lean += ((rolls ? leaning(someone.speed, around(someone.face - was) / Math.max(dt, 0.004)) : 0) - someone.lean) * (1 - Math.exp(-6 * dt));
+      // Which pose it is goes with the lean, and time all but stands still in it.
+      const bent = Math.min(BENDS - 1.01, (someone.lean + 1) / 2 * (BENDS - 1)) / BENDS;
+      if (next !== someone.now) { swap(someone, next, rolls ? bent : 0, true); } else someone.hurry = false;
+      const posed = someone.now === 'ride' || someone.now === 'coast'; someone.pace = posed ? 0.001 : 1; someone.at = posed ? bent : someone.at + dt;
+      someone.wasAt += dt * someone.wasPace; someone.ease = Math.min(1, someone.ease + dt / EASE); someone.act = null; someone.toHeads = 0; someone.heads *= Math.exp(-5 * dt); someone.still = false; return;
+    }
     // Fireworks go up over the town hall, and most people who stand about turn to look, each in their own time.
     const idle = !mine && someone.speed < 0.35 && !someone.seat && !someone.rest, heard = idle && someone.heed > clock ? people.get(someone.toward) : idle && met && someone.roll < (someone.watching ? 0.2 : 0.8) && Math.hypot(met.x - someone.x, met.z - someone.z) < 2.4 ? met : null, look = festive && idle && !heard && !someone.watching && someone.roll < 0.85;
     const face = someone.seat && away > 0.2 ? Math.atan2(dx, dz) : heard ? Math.atan2(heard.x - someone.x, heard.z - someone.z) : look ? Math.atan2(-someone.x, -60 - someone.z) + (someone.roll - 0.42) * 0.6 : on && away > 0.05 ? on[2] : someone.toFace;
@@ -487,7 +503,7 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
       const roll = hash(n + 11), seat = move ? null : seated(seats, x, z, face); if (seat) ({ x, z, face } = seat);
       const someone: Someone = {
         row, body: 0, x, z, face, toX: x, toZ: z, toFace: face, move, speed: 0, way: trail(x, z), led: false, now: 'stand', at: roll * 60, pace: 1, was: 'stand', wasAt: 0, wasPace: 1, wasEnd: Infinity, ease: 1, hurry: false, shown: 0, foot: 1, stepped: 0,
-        act: null, until: 0, roll, size: 0.93 + hash(n + 5) * 0.13, hidden: false, watching: false, asideX: 0, asideZ: 0, seat, rest: seat ? 0 : resting(x, z, move), toward: 0, heed: 0,
+        act: null, until: 0, roll, size: 0.93 + hash(n + 5) * 0.13, hidden: false, watching: false, asideX: 0, asideZ: 0, seat, rest: seat ? 0 : resting(x, z, move), ride: move === RIDING, deck: move === RIDING ? 1 : 0, lean: 0, rolled: 0, colour: n, toward: 0, heed: 0,
         distant: false, owed: 0, drawn: -9, litX: 1e3, litZ: 0, dark: 0, host: -1, round: 0, up: 0, heads: 0, toRound: 0, toUp: 0, toHeads: 0, hat: -1, cup: false, still: false, turn: 0, part: null, tall: footing(x, z),
       };
       people.set(n, someone); dress(someone, n, look);
@@ -517,7 +533,7 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
       if (seat) ({ x, z, face } = seat);
       const { way } = someone, away = Math.hypot(x - someone.x, z - someone.z), rest = seat ? 0 : resting(x, z, move, led ? way : undefined);
       if (led) { if (x !== way.x || z !== way.z) way.told = now; way.x = x; way.z = z; } else if (away > 14) { halt(way, x, z); Object.assign(someone, { x, z, face }); } else if (seat) sent(way, x, z, face, 1.4, 1.9, 0.28); else heard(way, news, [x, z, face, move], now);
-      Object.assign(someone, { toX: x, toZ: z, toFace: face, move, seat, rest, still: false, led });
+      Object.assign(someone, { toX: x, toZ: z, toFace: face, move, seat, rest, ride: move === RIDING, still: false, led });
     },
     /** A rough place, for someone too far away to be told exactly. */
     drift(n: number, x: number, z: number) {
@@ -530,7 +546,7 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
       if (near) { this.move(n, [...near.spot, near.face, 0]); return; }
       someone.seat = null; someone.rest = 0;
       someone.toFace = Math.atan2(x - someone.x, z - someone.z);
-      someone.toX = x; someone.toZ = z; someone.move = 0; someone.still = false; someone.led = false; sent(someone.way, x, z, someone.toFace, 1.3, 6, 2.1);
+      someone.toX = x; someone.toZ = z; someone.move = 0; someone.still = false; someone.led = false; sent(someone.way, x, z, someone.toFace, 1.3, someone.ride ? 9 : 6, 2.1);
     },
     emote(n: number, emote: number) {
       const someone = people.get(n);
@@ -559,7 +575,7 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
     step(clock: number, dt: number, eye: T.PerspectiveCamera, me: number) {
       eye.updateMatrixWorld(); camera.setFromMatrixPosition(eye.matrixWorld);
       frustum.setFromProjectionMatrix(lens.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
-      now = shared.time.value = clock; turn++; landed.length = 0; shade.count = 0; screens.clear(); drinks.clear(); warm?.clear();
+      now = shared.time.value = clock; turn++; landed.length = 0; shade.count = 0; screens.clear(); drinks.clear(); ridden.clear(); warm?.clear();
       if (Math.max(light.flash.value.r, light.flash.value.g, light.flash.value.b) > 0.02) burst = clock;
       // Between two rockets they keep their phones up.
       const within = indoors(camera.z), festive = clock - burst < 20 && !within;
@@ -604,6 +620,7 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
         if (seen) { const level = n === me || far < reach[0] ? 0 : far < reach[1] ? 1 : far < reach[2] ? 2 : 3; show((level < 2 ? 0 : FAR - 2) + someone.body * 2 + level, someone.row); }
         if (far < shadows) show(FLAT + someone.body, someone.row);
         if (seen && whole && far < 45 && (someone.now === 'film' || someone.now === 'phone')) screens.show(someone.row, sex, someone.now === 'film', smooth);
+        if (seen && whole && someone.deck) ridden.show(someone.row, someone.lean, someone.rolled, mixed(someone.deck), someone.colour);
         if (seen && whole && far < 40 && someone.now === 'cup') drinks.show(someone.row, smooth);
         if (seen && whole && !someone.part) warm?.show(someone.row, far, !HOODED.includes(someone.body));
         if (seen && whole && someone.hat >= 0 && far < reach[2]) show(LOTS + someone.body * HATS + someone.hat, someone.row);
@@ -611,7 +628,7 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
       };
       for (const [n, someone] of people) draw(n, someone, false);
       for (const [row, someone] of leaving) { draw(0, someone, true); if (!someone.shown || someone.drawn !== turn) { leaving.delete(row); free.push(row); } }
-      enlist(); rows.needsUpdate = true; screens.done(); drinks.done(); warm?.done();
+      enlist(); rows.needsUpdate = true; screens.done(); drinks.done(); ridden.done(); warm?.done();
       shade.instanceMatrix.clearUpdateRanges(); shade.instanceMatrix.addUpdateRange(0, shade.count * 16); shade.instanceMatrix.needsUpdate = true;
     },
     dispose() { for (const texture of [moves, wear, distant, rows]) texture.dispose(); },

@@ -8,7 +8,7 @@ import { MIRROR } from './crowd';
 import { breath, lay, open, picture, pile, unpacker, unzip, type Count } from './files';
 import { finish } from './finish';
 import { fireworks } from './fireworks';
-import { ACTS, CHESS, drawn, FLOOR, REVUE, ground, heading, lawn, seats, lampsRound, STALLS } from './ground';
+import { ACTS, BENCHES, drawn, FLOOR, REVUE, ground, heading, lawn, seats } from './ground';
 import { lightshow } from './lightshow';
 import { clock, near, newYear } from './newyear';
 import { hologram, signals } from './hologram';
@@ -35,7 +35,7 @@ type Words = { happy: string; free: string; stage: string; host: string; here: (
 /** few: the same thing in far fewer triangles. */
 type Shape = Record<'points' | 'index' | 'few', [number, number, number]>;
 type Plan = {
-  trees: Tree[]; lamps: [number, number][]; benches: [number, number, number][]; field: [number, number, number, number]; hall: number;
+  trees: Tree[]; lamps: [number, number][]; field: [number, number, number, number]; hall: number;
   stone: Shape; props: Record<'lamp' | 'bench', Shape>; floor: { points: number[]; index: number[] }; kinds: Kind[];
 };
 
@@ -59,7 +59,7 @@ const LAMP = new T.Color(1, 0.6, 0.29), TALL = 3.95;
 
 /** every: the corners in the square, and after them the stage inside the Town Hall where the server knows of one. */
 export async function world(scene: T.Scene, renderer: T.WebGLRenderer, every: Corner[], quality: Quality, words: Words, { reader, data, ledges, stones, leans, fallen, sky, leaves }: Awaited<ReturnType<typeof hangWorld>>) {
-  const corners = every.filter(({ z }) => !indoors(z)), deep = every.length > corners.length, { fine } = quality, { head, part } = open<Plan>(data), plan = { ...head, lamps: lampsRound(head.lamps) }, twice = <O extends T.Object3D>(object: O) => { object.traverse(each => each.layers.enable(MIRROR)); return object; };
+  const corners = every.filter(({ z }) => !indoors(z)), deep = every.length > corners.length, { fine } = quality, { head, part } = open<Plan>(data), plan = head, twice = <O extends T.Object3D>(object: O) => { object.traverse(each => each.layers.enable(MIRROR)); return object; };
   const shared = { stones: { value: stones as T.Texture }, leans: { value: leans as T.Texture }, time: { value: 0 }, clock: { value: new T.Vector2() } };
   const lamps: Lamp[] = plan.lamps.map(([x, z]) => ({ x, y: TALL, z, color: LAMP.clone().multiplyScalar(2.1), reach: 5 }));
   // The lit front of the town hall reaches a good way out over the square.
@@ -128,19 +128,19 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, every: Co
     return (x: number, z: number) => { const near = (i: number) => Math.hypot(stand[i * 4] - x, stand[i * 4 + 2] - z) < (fine ? 17 : 11), all = places.map((_, i) => i); close(all.filter(near)); rough(all.filter(i => !near(i))); };
   };
   await breath();
-  const props = stone('prop', shared, light); const sorts = [spread('lamp', plan.lamps, 0.25), spread('bench', plan.benches, 0)], sorted = new T.Vector2(1e6, 0);
+  const props = stone('prop', shared, light); const sorts = [spread('lamp', plan.lamps, 0.25), spread('bench', BENCHES, 0)], sorted = new T.Vector2(1e6, 0);
   await breath();
   const wood = trees(scene, shared, light, { kinds: plan.kinds, wood: plan.trees, leaves, fine });
 
   await breath();
-  const blades = grass(scene, shared, light, { fallen, field: where, wood: plan.trees, fine }), flowers = beds(scene, light, plan.benches, { fallen, field: where, fine });
+  const blades = grass(scene, shared, light, { fallen, field: where, wood: plan.trees, fine }), flowers = beds(scene, light, { fallen, field: where, fine });
 
   // ---------------------------------------------------------------- light in the air
   const HIGH = { value: 700 };
   const glows: number[] = [], colors: number[] = [], add = (x: number, y: number, z: number, size: number, color: T.Color, power: number) => { glows.push(x, y, z, size); colors.push(color.r * power, color.g * power, color.b * power); };
   for (const [x, z] of plan.lamps) { add(x, TALL + rise(x, z) + 0.1, z, 1.5, LAMP, 0.55); add(x, TALL + rise(x, z) - 0.6, z, 6, LAMP, 0.055); }
   for (const [x, y, z, size, turn, near] of plan.trees) if (near) add(x + Math.cos(turn) * 0.5 * size + Math.sin(turn) * 0.5 * size, y + 0.22, z - Math.sin(turn) * 0.5 * size + Math.cos(turn) * 0.5 * size, 1.1, LAMP, 0.4);
-  if (winter) scene.add(snowmen(light, plan.benches, [...plan.lamps, ...plan.trees.map(([x, , z]) => [x, z]), ...[...Object.values(ACTS), ...Object.values(STALLS), CHESS].map(({ x, z, room }) => [x, z, room + 0.9])], fine));
+  if (winter) scene.add(snowmen(light, [...plan.lamps, ...plan.trees.map(([x, , z]) => [x, z])], fine));
   const pine = festive ? fir(shared.time, HIGH, light, mapped.uniforms.show, drawn(plan.floor), fine) : null;
   if (pine) {
     // Nobody can tell a present in a puddle, so those are not in the mirror.
@@ -160,7 +160,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, every: Co
     const haloes = new T.Points(air, halo); haloes.frustumCulled = false; haloes.renderOrder = 8; scene.add(wide ? haloes : twice(haloes));
   }
   const bulbs = strings(plan.lamps, rise, shared.time); bulbs.forEach(each => scene.add(twice(each)));
-  scene.add(twice(flags(shared.time, plan.hall + 12.4)));
+  scene.add(twice(flags(shared.time, plan.hall + 11.6)));
   await breath();
   const flights = birds(scene, corners, light, { fine, hall: plan.hall }); if (!winter) scene.add(drifting(shared.time, fine ? 90 : 45));
   const prints = winter ? tracks(shared.time, light, fine ? 1400 : 600) : null; if (prints) scene.add(prints.mesh, snowfall(shared.time, halo.uniforms.high, light, { fallen: { value: fallen }, field: where }, fine ? 6000 : 2200));
@@ -247,7 +247,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, every: Co
   const film = finish(renderer, quality), eye = new T.Vector3(); let met = false, tuneful = true, thump: number | null = null;
 
   return {
-    light, twice, surfaces: shared, deep, warm: film.warm, high: halo.uniforms.high, time: shared.time, corner: daisStone, stages, seats: [...seats(plan.benches, corners), ...deep ? benches() : []], birds: flights, burst: cheers.send, hear: show.hear, voice: voice.hear, said: voice.uniforms, show: mapped, prints,
+    light, twice, surfaces: shared, deep, warm: film.warm, high: halo.uniforms.high, time: shared.time, corner: daisStone, stages, seats: [...seats(BENCHES, corners), ...deep ? benches() : []], birds: flights, burst: cheers.send, hear: show.hear, voice: voice.hear, said: voice.uniforms, show: mapped, prints,
     /** Whether the music stand is playing. */
     music(yes: boolean) { tuneful = yes; },
     /** How hard its music hits right now. */

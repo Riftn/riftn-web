@@ -24,6 +24,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Volume2, VolumeX } from 'lucide-react';
 import { toast } from 'sonner';
 import { SEOHead } from '@/components/SEOHead';
+import { GameTokens } from '@/components/app/arcade/GameTokens';
 import { ArcadeShareMenu } from '@/components/app/arcade/ArcadeShareMenu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ThemedIcon } from '@/components/app/war/WarHudIcon';
@@ -575,6 +576,7 @@ export default function ArcadeChestardPage() {
           <div className="min-w-0 flex-1">
             <h1 className="text-lg font-bold text-white">{title}</h1>
           </div>
+          <GameTokens title={title} path="/arcade/chestard" />
           <ArcadeShareMenu slug="chestard" title={title} snapshot={() => snapshotRef.current?.() ?? Promise.resolve(null)} />
         </div>
 

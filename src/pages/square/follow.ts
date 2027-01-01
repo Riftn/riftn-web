@@ -1,4 +1,5 @@
 import { RUN, WALK } from './gait';
+import { RIDING, TOP } from './ride';
 import type { Pose } from './wire';
 
 /**
@@ -24,6 +25,8 @@ export type Trail = {
   told: number;
   /** Where they are along the way, before the corners are rounded off. */
   x: number; z: number;
+  /** Faster than this they don't go, however far behind they are. */
+  dash: number;
 };
 /** What everybody's news has in common: the longest it kept anybody waiting lately. */
 export type Line = { wait: number };
@@ -32,10 +35,10 @@ export type Line = { wait: number };
 const BEAT = 0.25, LATEST = 0.8;
 /** How far anybody goes on a guess, in metres. */
 const GUESS = 0.7;
-/** Faster than this nobody goes, however far behind they are. */
-const DASH = 7;
+/** The most for somebody on foot, and on a scooter. */
+const DASH = 7, RUSH = TOP * 1.6;
 
-export const trail = (x: number, z: number): Trail => ({ ahead: [], pace: WALK, speed: 0, heard: [], rough: false, on: [0, 0], guess: 0, told: -9, x, z });
+export const trail = (x: number, z: number): Trail => ({ ahead: [], pace: WALK, speed: 0, heard: [], rough: false, on: [0, 0], guess: 0, told: -9, x, z, dash: DASH });
 export const halt = (way: Trail, x: number, z: number) => { Object.assign(way, { x, z, speed: 0, guess: 0 }); way.ahead.length = way.heard.length = 0; };
 
 /** How much way is left. */
@@ -44,10 +47,11 @@ export const remaining = ({ ahead, x, z }: Trail) => { let sum = 0; for (const [
 /** Somebody was heard of: where they are and how they move. */
 export function heard(way: Trail, line: Line, [x, z, face, move]: Pose, now: number) {
   if (way.rough) { way.ahead.length = way.heard.length = 0; way.rough = false; }
+  const rides = move === RIDING; way.dash = rides ? RUSH : DASH;
   const { ahead } = way, last = ahead[ahead.length - 1], far = last ? Math.hypot(x - last[0], z - last[1]) : Math.hypot(x - way.x, z - way.z), before = way.heard[way.heard.length - 1];
   // Gone a little too far on a guess? Then the next place along the way will do.
-  const guessed = way.guess > 0 && way.guess < GUESS && !ahead.length; way.told = now;
-  way.guess = move && far > 0.05 ? GUESS : 0;
+  const guessed = way.guess > 0 && way.guess < (rides ? GUESS * 2 : GUESS) && !ahead.length; way.told = now;
+  way.guess = move && far > 0.05 ? rides ? GUESS * 2 : GUESS : 0;
   if (move && guessed && (x - way.x) * way.on[0] + (z - way.z) * way.on[1] < 0) { way.guess = GUESS / 2; way.heard.push([now, far]); return; }
   if (last && far < 0.005) { last[2] = face; last[3] = move; } else way.ahead.push([x, z, face, move]);
   if (!move) { way.heard.length = 0; return; }
@@ -55,6 +59,8 @@ export function heard(way: Trail, line: Line, [x, z, face, move]: Pose, now: num
   way.heard.push([now, far]); if (way.heard.length > 9) way.heard.shift();
   // Most people go as fast as they can. A stick pushed half way goes slower, which shows after a few places.
   const most = move === 2 ? RUN : WALK, span = now - way.heard[0][0];
+  // A scooter goes at any speed, and gets there gradually.
+  if (rides) { const quick = span > 0.3 ? way.heard.slice(-4).reduce((sum, [, one], i) => i ? sum + one : 0, 0) / Math.max(0.15, now - way.heard[Math.max(0, way.heard.length - 4)][0]) : way.pace; way.pace += (Math.min(TOP, Math.max(0.6, quick)) - way.pace) * 0.5; return; }
   const seen = span > 0.7 ? way.heard.reduce((sum, [, one], i) => i ? sum + one : 0, 0) / span : most;
   way.pace += (Math.min(most, Math.max(most / 2, seen)) - way.pace) * 0.35;
 }
@@ -62,7 +68,7 @@ export function heard(way: Trail, line: Line, [x, z, face, move]: Pose, now: num
 /** Somewhere to go by the straight way, in about this many seconds. */
 export function sent(way: Trail, x: number, z: number, face: number, slowest: number, fastest: number, seconds: number) {
   way.ahead = [[x, z, face, 0]]; way.heard.length = 0; way.rough = true; way.guess = 0;
-  way.pace = Math.min(fastest, Math.max(slowest, Math.hypot(x - way.x, z - way.z) / seconds));
+  way.dash = Math.max(DASH, fastest); way.pace = Math.min(fastest, Math.max(slowest, Math.hypot(x - way.x, z - way.z) / seconds));
 }
 
 /** One step along the way. Tells which way they look and how they go on this stretch, or nothing once they are there. */
@@ -77,7 +83,7 @@ export function follow(way: Trail, line: Line, dt: number): Point | null {
   const far = remaining(way), ends = !ahead[ahead.length - 1][3], behind = line.wait * 1.1 + 0.1, late = far / way.pace;
   // A little quicker with a lot of way left and a little slower with hardly any, so that it lasts until more comes.
   const lean = way.rough || ends && late < behind ? 1 : late > behind + 1 ? late / behind : Math.min(1.35, Math.max(0.55, 1 + 0.7 * (late - behind)));
-  const want = Math.min(DASH, way.pace * lean); way.speed += (want - way.speed) * (1 - Math.exp(-7 * dt));
+  const want = Math.min(way.dash, way.pace * lean); way.speed += (want - way.speed) * (1 - Math.exp(-7 * dt));
   // Nobody stops dead.
   if (!way.guess) way.speed = Math.min(way.speed, far / 0.13 + 0.05);
   let go = Math.min(far, way.speed * dt);

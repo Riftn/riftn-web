@@ -50,6 +50,7 @@ import { NameBadge } from '@/components/app/NameBadge';
 import { KitButton, PageBody, PageEmpty, PageIsland, PageRowsLoading, PageSection } from '@/components/app/page-kit/PageKit';
 import { EndBoard } from '@/components/app/arcade/EndBoard';
 import { ArcadeLeaderboard } from '@/components/app/arcade/ArcadeLeaderboard';
+import { GameTokens } from '@/components/app/arcade/GameTokens';
 import { GameVoiceBar } from '@/components/app/arcade/GameVoiceBar';
 import { useBoardVoice } from '@/lib/game-voice/use-board-voice';
 import { supabase } from '@/integrations/supabase/client';
@@ -644,6 +645,7 @@ export default function ArcadeChessOnlinePage() {
           allow="fullscreen; autoplay; gamepad"
           sandbox={ARCADE_SANDBOX}
         />
+        <GameTokens title="Crownfall" path="/arcade/kings-gambit/online" className="absolute right-3 top-3 z-20 lg:bottom-4 lg:left-4 lg:right-auto lg:top-auto" />
         <GameVoiceBar className="right-3 top-[60px] lg:right-4 lg:top-4" />
         {/* No host boot readout here: the game paints its own loading screen
             (the figure count), and in online mode the waiting slate follows
@@ -681,7 +683,8 @@ export default function ArcadeChessOnlinePage() {
         noindex
       />
       <div className="mx-auto max-w-2xl px-3 pt-3 max-sm:[html:is([data-theme=system],[data-theme=immersive],[data-theme=minimal],[data-theme=light])_&]:px-0">
-        <PageIsland title="Crownfall" icon={<Crown />} backFallback="/arcade/kings-gambit" className="top-0" />
+        <PageIsland title="Crownfall" icon={<Crown />} backFallback="/arcade/kings-gambit" className="top-0"
+          actions={<GameTokens title="Crownfall" path="/arcade/kings-gambit/online" />} />
         <PageBody>
           <div data-keep-dark className="relative mb-3 flex min-h-40 items-end overflow-hidden rounded-2xl p-3">
             <img src="/arcade/crownfall.svg" alt="" className="absolute inset-0 h-full w-full object-cover" />

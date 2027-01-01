@@ -135,6 +135,8 @@ export function evening(snowy: (x: number, z: number) => number) {
       node.connect(from).connect(all); node.connect(echo).connect(room); node.start(air.currentTime + Math.max(0, -late), Math.max(0, late)); node.onended = () => { from.disconnect(); echo.disconnect(); };
     });
   };
+  /** A small motor: a whine that goes up with the speed, and tyres on wet stone. */
+  const motor = gain(0), whine = air.createOscillator(), second = air.createOscillator(), dull = filter('lowpass', 900), tyres = gain(0); whine.type = 'triangle'; second.type = 'sawtooth'; whine.frequency.value = 90; second.frequency.value = 181; whine.connect(dull); second.connect(gain(0.16)).connect(dull); dull.connect(motor).connect(all); whine.start(); second.start(); loop(hiss, 0.8).connect(filter('bandpass', 1100, 0.5)).connect(tyres).connect(all);
   const water = rushing(air, hiss, all); let ear: Heard | null = null; const live = () => ready && !quiet && air.state === 'running';
   level(); wake();
   return {
@@ -175,6 +177,11 @@ export function evening(snowy: (x: number, z: number) => number) {
       talk.gain.setTargetAtTime(0.075 * (1 - Math.exp(-now.crowd / 14)), air.currentTime, 0.6);
       listen(now); water.step(now.eye, now.right);
       for (const one of now.landed) tread(one, now);
+    },
+    /** A scooter, at so many metres a second and so loud. */
+    hum({ speed, loud }: { speed: number; loud: number }) {
+      const now = air.currentTime, level = live() ? loud : 0; motor.gain.setTargetAtTime(0.035 * level, now, 0.12); tyres.gain.setTargetAtTime(0.05 * level * Math.min(1, speed / 7), now, 0.12);
+      if (level) { whine.frequency.setTargetAtTime(90 + speed * 34, now, 0.1); second.frequency.setTargetAtTime(181 + speed * 68, now, 0.1); }
     },
     /** A coin goes into the fountain, so many seconds from now and so far from you. */
     plop(after: number, away: number) { if (live()) water.plop(after, away); },

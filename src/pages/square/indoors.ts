@@ -10,8 +10,9 @@ import { Color } from 'three';
  * them, you come in at z = 0 and walk towards -z.
  */
 export type Zone = 'square' | 'steps' | 'terrace' | 'rooms';
-export const zone = (x: number, z: number): Zone => z > 25 ? 'rooms' : z < -58.5 ? 'terrace' : out(x, z) > 1 && z < -43 ? 'steps' : 'square';
-export const indoors = (z: number) => z > 25;
+export const zone = (x: number, z: number): Zone => indoors(z) ? 'rooms' : z < -58.5 ? 'terrace' : out(x, z) > 1 && z < -43 ? 'steps' : 'square';
+/** Whether that is in the rooms. Between them and the edge of the square is a strip where only the camera gets. */
+export const indoors = (z: number) => z > 31;
 
 /** Where the doors are on the map, and the middle of the hall behind them. */
 export const PLACE = { x: 27.06, z: 49 };
@@ -130,6 +131,24 @@ export function room(x: number, z: number, toX: number, toZ: number) {
   const hall = Math.abs(ax) < SIDE && az > END && !DOORS.some(door => Math.abs(az - door) < 1);
   for (let i = 1; i <= steps; i++) { const cx = ax + (bx - ax) * i / steps, cz = az + (bz - az) * i / steps; if (!open(cx, cz, 0.25) || hall && cz > END && Math.abs(cx) > SIDE - 0.25) return (i - 1) / steps; }
   return 1;
+}
+
+/** The nearest place to `to` that is on this side of the walls of the room somebody is in. Close to a wall the camera would otherwise hang behind it. */
+export function keepIn(x: number, z: number, toX: number, toZ: number): Spot {
+  const [ax, az] = inRooms(x, z), side = Math.abs(ax), door = (at: number) => DOORS.some(one => Math.abs(at - one) < 0.7); let [bx, bz] = inRooms(toX, toZ);
+  if (az < END - 1.2) {
+    const { r, a } = round(bx, bz), most = Math.abs(a) > Math.PI - 0.95 ? 13.1 : 13.9;
+    if (r > most && (Math.abs(bx) > 2.2 || bz < END - 2)) { bx *= most / r; bz = HEART + (bz - HEART) * most / r; }
+  } else if (side < SIDE) {
+    if (bz > END && !(door(az) && door(bz))) bx = Math.min(SIDE - 0.25, Math.max(0.25 - SIDE, bx));
+    if (Math.abs(bx) > 1.2) bz = Math.min(bz, -0.25);
+  } else if (!door(az) || side > SIDE + 1) {
+    const way = Math.sign(ax), off = bx * way; if (!door(bz)) bx = way * Math.min(13.85, Math.max(SIDE + 0.57, off)); else bx = way * Math.min(13.85, off);
+    bz = Math.min(bz, -1.25); if (Math.abs(Math.abs(bx) - ROOM) > 0.6) bz = Math.max(bz, FLIGHT + 0.25);
+  }
+  // In the doorways, where it is narrow: as far as there is room.
+  for (let k = 1; k >= 0; k -= 0.1) { const cx = ax + (bx - ax) * k, cz = az + (bz - az) * k; if (open(cx, cz, 0.05)) return onMap(cx, cz); }
+  return [x, z];
 }
 
 /** How high the camera can go there. */

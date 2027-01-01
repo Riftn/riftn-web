@@ -44,6 +44,39 @@ async function playTicket(slug: string) {
   return { arcadeTicket: ticket };
 }
 
+/** The store inside a game: skins and the like, priced and kept by the server. */
+export interface GameStore {
+  enabled: boolean;
+  /** What Riftn keeps of a sale between players, in percent. */
+  fee: number;
+  /** Players can sell to each other. */
+  resale?: boolean;
+  least: number;
+  most: number;
+  items: { id: string; name: string; tier: string; price: number; made: number; left: number }[];
+  market: { copy: string; item: string; no: number; ask: number; seller: string | null; mine: boolean; since?: string | null; bid?: number | null; bidding?: boolean }[];
+  owned: { copy: string; item: string; no: number; ask: number | null; bid?: number | null }[];
+  /** Null when nobody is signed in. */
+  balance: number | null;
+}
+const storePath = (slug: string, tail = '') => `/api/games/store/${encodeURIComponent(slug)}${tail}`;
+export const gameStore = (slug: string, signedIn: boolean) => apiCall<GameStore>(storePath(slug), { requiresAuth: signedIn });
+/** How prices moved and what sold. With `item` or `mine` only the sales come back. */
+export interface GameStoreMarket { sales: { item: string; no: number; price: number; at: string; from: string; side?: string }[]; [more: string]: unknown }
+export const gameStoreMarket = (slug: string, about: { item?: string; mine?: boolean }, signedIn: boolean) =>
+  apiCall<GameStoreMarket>(storePath(slug, `/market${about.mine ? '?mine=1' : about.item ? `?item=${encodeURIComponent(about.item)}` : ''}`), { requiresAuth: signedIn });
+export const gameStoreBuy = (slug: string, item: string, tokens: number) =>
+  apiCall<GameStore>(storePath(slug, '/buy'), { method: 'POST', body: { item, tokens }, requiresAuth: true });
+export const gameStoreAsk = (slug: string, copy: string, ask: number | null) =>
+  apiCall<GameStore>(storePath(slug, '/ask'), { method: 'POST', body: { copy, ask }, requiresAuth: true });
+export const gameStoreTake = (slug: string, copy: string, tokens: number) =>
+  apiCall<GameStore>(storePath(slug, '/take'), { method: 'POST', body: { copy, tokens }, requiresAuth: true });
+/** Offer less than the asking price, or take the offer back with null. */
+export const gameStoreBid = (slug: string, copy: string, tokens: number | null) =>
+  apiCall<GameStore>(storePath(slug, '/bid'), { method: 'POST', body: { copy, tokens }, requiresAuth: true });
+export const gameStoreAccept = (slug: string, copy: string, tokens: number) =>
+  apiCall<GameStore>(storePath(slug, '/accept'), { method: 'POST', body: { copy, tokens }, requiresAuth: true });
+
 export interface ArcadeListingState {
   hidden: string[];
   editable: string[];

@@ -69,21 +69,13 @@ const LINK_GAMES = [
   },
 ] as const;
 
-/** On the street before they open: a building with its picture, and no way in yet. */
-const SOON_GAMES = [
-  {
-    soon: 'last-chad-standing', creator: 'riftn', art: '/arcade/last-chad-standing-2.webp', title: 'Last Chad Standing',
-    lineKey: 'arcade.lastChadLine', line: 'A one of a kind fighting game.',
-  },
-] as const;
-
 /** The town hall square: a page of its own, at the far end of the street. */
 export const SQUARE = { slug: 'square', creator: 'riftn' } as const;
 
 /** Riftn HQ: the 3D office behind Build. */
 export const HQ = { slug: 'hq', creator: 'riftn' } as const;
 
-const GROUPS = groupArcadeGames([SQUARE, HQ, ...LINK_GAMES, ...SOON_GAMES, ...ARCADE_GAMES]);
+const GROUPS = groupArcadeGames([SQUARE, HQ, ...LINK_GAMES, ...ARCADE_GAMES]);
 const USERNAMES = ['riftn', ...GROUPS.flatMap((group) => group.username ?? [])];
 
 /** A picture without words on it, for the games whose card art carries their name. */
@@ -231,12 +223,6 @@ export function useArcadePlaces(wallet: string | null) {
           if (!kids) made.push({
             id: HQ.slug, title: 'Riftn HQ', line: t('arcade.hqLine', 'Walk round our 3D office, see what is being built and talk to whoever is in.'),
             action: t('hq.enter', 'Enter HQ'), href: '/build?hq=1', art: '/arcade/hq-2.webp', focus: FOCUS.hq, original: true, maker, by, ...priced(HQ.slug), ways: waysOf(HQ.slug),
-          });
-        } else if ('soon' in game) {
-          const soon = t('copy.4f7d64017689', { defaultValue: 'Coming soon' });
-          made.push({
-            id: game.soon, title: game.title, line: t(game.lineKey, { defaultValue: game.line }), action: soon, href: '', soon: true,
-            art: game.art, focus: FOCUS[game.soon], original, maker, by, price: soon, cost: soon, ways: waysOf(game.soon),
           });
         } else if ('listingSlug' in game) {
           const external = game.href.startsWith('https://');

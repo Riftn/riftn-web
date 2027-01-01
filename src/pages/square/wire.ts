@@ -1,13 +1,13 @@
 /** What the square's server sends (riftn-backend src/square/square.engine.ts packs it). */
 
 export type Look = number[];
-/** x, z, facing in radians, and 0 still, 1 walking, 2 running. */
+/** x, z, facing in radians, and 0 still, 1 walking, 2 running, 3 on a scooter. */
 export type Pose = [x: number, z: number, face: number, move: number];
 export type Card = [n: number, name: string, look: Look, pose: Pose];
 export type Hall = { host: number; name: string; title: string; since: number; here: number; still: string | null };
 export type Corner = { x: number; z: number; s: number; tint: string; /** Which way it faces, where that is not the middle of the square. */ face?: number };
 /** One line of chat. An earlier one also has the time it was written, and says whether it was yours: numbers of people are used again. */
-export type Line = { id: number; n: number; name: string; text: string; at?: number; sentAt?: number; own?: boolean; face?: { address: string; avatar: string | null } };
+export type Line = { id: number; n: number; name: string; text: string; at?: number; sentAt?: number; own?: boolean; face?: { address: string; avatar: string | null }; /** Written to one person only. */ to?: { n: number; name: string }; /** Written to the people in your group. */ group?: true };
 export type Earlier = Omit<Line, 'n'>;
 export type Step = { n: number; pose: Pose; emote: number };
 
@@ -25,6 +25,8 @@ export function added(lines: Line[], said: Line): Line[] {
   if (next.length > 1 && next[next.length - 2].id > said.id) next.sort((a, b) => a.id - b.id);
   return next.slice(-KEEP);
 }
+/** Not for everyone: a whisper, or words to your group. */
+export const isPrivate = ({ to, group }: Line) => !!to || !!group;
 /** A live event's timestamp is separate from the history marker used by the world. */
 export function messageTime(line: Line): number | undefined {
   const at = line.at ?? line.sentAt ?? (line.id >= 1e12 ? line.id : undefined);
