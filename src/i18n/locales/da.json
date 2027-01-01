@@ -996,6 +996,11 @@
     "seoDescription": "Scroll gennem de nyeste korte videoer på Riftn: et lodret Shorts-feed, du kan swipe i, på den open source-sociale platform, der ejes af brugerne, hvor skabere ejer deres eget indhold."
   },
   "settings": {
+    "eventReminders": "Påmindelser om begivenheder",
+    "groupOnProfile": "Vises på din profil",
+    "moreInfo": "Flere oplysninger",
+    "swipeCamera": "Stryg til højre på startsiden for at åbne kameraet",
+    "swipeLive": "Stryg til højre på startsiden for at gå live",
     "christmasDecor": "Julepynt",
     "christmasDecorDesc": "Festlige ikoner og lys indtil 6. januar",
     "doubleTapReactionDesc": "På telefoner kan du dobbelttrykke på et opslag for at sende den. Hold nede for at vælge en anden reaktion.",

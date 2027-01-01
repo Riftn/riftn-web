@@ -1056,6 +1056,10 @@
     "seoDescription": "Scrolle durch die neuesten Kurzvideos auf Riftn: ein vertikaler, wischbarer Feed auf der quelloffenen, nutzereigenen Social-Plattform, auf der Creator ihre Inhalte selbst besitzen."
   },
   "settings": {
+    "eventReminders": "Terminerinnerungen",
+    "groupOnProfile": "Auf deinem Profil sichtbar",
+    "swipeCamera": "Auf der Startseite nach rechts zur Kamera wischen",
+    "swipeLive": "Auf der Startseite nach rechts zum Livestream wischen",
     "signInWays": {
       "phone": "Telefon",
       "add": "Hinzufügen",

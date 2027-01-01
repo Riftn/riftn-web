@@ -997,6 +997,11 @@
     "seoDescription": "在 Riftn 刷最新短影片：開源、使用者所有的社交平臺上豎屏、可滑動的短影片流，創作者擁有自己的內容。"
   },
   "settings": {
+    "eventReminders": "活動提醒",
+    "groupOnProfile": "顯示在個人檔案中",
+    "moreInfo": "更多資訊",
+    "swipeCamera": "首頁右滑開啟相機",
+    "swipeLive": "首頁右滑開直播",
     "christmasDecor": "聖誕裝飾",
     "christmasDecorDesc": "節日圖示與燈飾，持續到1月6日",
     "doubleTapReactionDesc": "在手機上，點兩下貼文即可送出此回應。長按可選擇其他回應。",
