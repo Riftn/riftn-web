@@ -7,6 +7,8 @@
  */
 
 import { PageRowsLoading } from '@/components/app/page-kit/PageRowsLoading';
+import { GroupBoost } from '../GroupBoost';
+import { useBoost } from '../useGroupBoost';
 import { AppState } from '@/components/app/AppState';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -55,6 +57,7 @@ export function parseBannedWords(text: string): string[] {
 }
 
 export function AutoModTab({ community }: AutoModTabProps) {
+  const boost = useBoost(community.id);
   const { t, i18n } = useTranslation();
   const { data, isLoading, error } = useGroupBotSettings(community.id);
   const update = useUpdateGroupBotSettings();
@@ -104,7 +107,7 @@ export function AutoModTab({ community }: AutoModTabProps) {
     <div className="divide-y divide-white/10 [&>*]:py-5 [&>*:first-child]:pt-0 [&>*:last-child]:pb-0">
       {/* ── Buy bot ─────────────────────────────────────────────────────── */}
       <section>
-        {!token.address ? (
+        {!boost.active ? <GroupBoost locked id={community.id} name={community.name}/> : !token.address ? (
           <p className="text-sm text-zinc-400">
             {t('communities.buyBot.noToken', {
               defaultValue: 'Add your token to post its buys here: edit the group, then Ticker.',

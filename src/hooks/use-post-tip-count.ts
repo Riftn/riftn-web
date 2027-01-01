@@ -10,7 +10,8 @@
  * The same rows say which gifts a post was given, so the biggest one rides
  * along (['post-top-gift', tokenId]) and costs no query of its own.
  */
-import { useQuery, type QueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { BASE_GIFT_TIER, GIFT_TIERS, tierFromAmount, type GiftTierKey } from '@/lib/live/gift-tiers';
 
@@ -31,7 +32,8 @@ export function biggerGift(a?: GiftTierKey | null, b?: GiftTierKey | null): Gift
   return minOf(b) > minOf(a) ? b : a;
 }
 
-const pendingResolvers = new Map<string, Array<(tips: PostTips) => void>>();
+type Reader = { resolve: (tips: PostTips) => void; reject: (error: unknown) => void };
+const pendingResolvers = new Map<string, Reader[]>();
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 
 function flushTipCountBatch() {
@@ -41,18 +43,18 @@ function flushTipCountBatch() {
   if (batch.size === 0) return;
 
   const ids = [...batch.keys()];
-  supabase
+  void Promise.resolve(supabase
     .from('tip_records')
     .select('token_id, amount')
     .in('token_id', ids)
     // Comment tips carry the post's token_id for context but pay the comment's
     // author, so they'd inflate this number if counted here.
     .is('comment_id', null)
-    .order('amount', { ascending: false })
+    .order('amount', { ascending: false }))
     .then(({ data, error }) => {
       const amounts = new Map<string, number[]>();
       if (error) {
-        console.warn('[TipCount] Batch query error:', error);
+        throw error;
       } else {
         for (const r of data || []) {
           const key = String(r.token_id);
@@ -64,15 +66,15 @@ function flushTipCountBatch() {
       batch.forEach((resolvers, id) => {
         const list = amounts.get(id) ?? [];
         const tips = { total: list.reduce((sum, amount) => sum + amount, 0), gift: topGiftOf(list) };
-        resolvers.forEach(resolve => resolve(tips));
+        resolvers.forEach(({ resolve }) => resolve(tips));
       });
-    });
+    }).catch(error => batch.forEach(readers => readers.forEach(reader => reader.reject(error))));
 }
 
 function requestPostTips(tokenId: string): Promise<PostTips> {
-  return new Promise(resolve => {
+  return new Promise((resolve, reject) => {
     const resolvers = pendingResolvers.get(tokenId) ?? [];
-    resolvers.push(resolve);
+    resolvers.push({ resolve, reject });
     pendingResolvers.set(tokenId, resolvers);
     if (!flushTimer) flushTimer = setTimeout(flushTipCountBatch, 50);
   });
@@ -89,9 +91,17 @@ function requestPostTips(tokenId: string): Promise<PostTips> {
  * pushes it above the backend snapshot.
  */
 export function usePostTipCount(tokenId?: string, backendTotal?: number) {
+  const client = useQueryClient();
   const query = useQuery({
     queryKey: ['post-tip-count', tokenId],
-    queryFn: () => requestPostTips(tokenId!).then((tips) => tips.total),
+    queryFn: async () => {
+      const tips = await requestPostTips(tokenId!);
+      if (tips.gift) {
+        client.setQueryData(['post-top-gift', tokenId], (old: GiftTierKey | null | undefined) => biggerGift(old, tips.gift));
+      }
+      return tips.total;
+    },
+    retry: 1,
     enabled: !!tokenId,
     // Tips change rarely; the tipped post's own count is patched optimistically
     // and invalidated by TipModal, so a long staleTime costs no freshness.
@@ -105,15 +115,31 @@ export function usePostTipCount(tokenId?: string, backendTotal?: number) {
 }
 
 /** The biggest gift a post was given, for everyone who sees it. Asked for with its count, in one query. */
-export function usePostTopGift(tokenId?: string): GiftTierKey | undefined {
+export function usePostTopGift(tokenId?: string, displayedTotal = 0): GiftTierKey | undefined {
+  const client = useQueryClient();
   const query = useQuery({
     queryKey: ['post-top-gift', tokenId],
-    queryFn: () => requestPostTips(tokenId!).then((tips) => tips.gift),
+    queryFn: async () => {
+      const tips = await requestPostTips(tokenId!);
+      const old = client.getQueryData<GiftTierKey | null>(['post-top-gift', tokenId]);
+      return biggerGift(old, tips.gift) ?? null;
+    },
+    retry: 1,
     enabled: !!tokenId,
     staleTime: 5 * 60_000,
     // Most posts have none: the plain diamond shows that already.
     placeholderData: null,
   });
+  // A fresh feed total can arrive while a previous empty gift is still cached.
+  // Use that change to recheck the receipts, never to infer a gift tier.
+  const { refetch } = query;
+  useEffect(() => {
+    if (!tokenId || displayedTotal < BASE_GIFT_TIER.min) return;
+    const key = ['post-top-gift', tokenId];
+    if (client.getQueryState(key)?.fetchStatus !== 'idle') return;
+    const total = client.getQueryData<number>(['post-tip-count', tokenId]) ?? 0;
+    if (displayedTotal > total || !client.getQueryData(key)) void refetch({ cancelRefetch: false });
+  }, [client, tokenId, displayedTotal, refetch]);
   return query.data ?? undefined;
 }
 
