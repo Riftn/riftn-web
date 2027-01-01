@@ -790,12 +790,11 @@ function AppLayoutContent({ children }: AppLayoutContentProps) {
                   it — leaving the feed visible through the translucent header
                   above the pill.
 
-                  It is needed on every theme. The home feed stays MOUNTED AND
-                  VISIBLE underneath (PersistentPageCache keeps it that way so its
-                  sticky tab bar holds position), and it cannot be hidden with
-                  CSS: feed thumbnails carry `transition-all`, and a running CSS
-                  transition outranks even an `!important` visibility:hidden, so
-                  one thumbnail always survives the hide and floats over the post.
+                  It is needed on every theme. Home stays mounted and in layout
+                  so its sticky tab bar and scroll position survive Back.
+                  PersistentPageCache marks it covered; index.css suppresses
+                  its feed body's entire composited layer in the same frame.
+                  The sibling nav and any post docked here remain visible.
 
                   NO COLOUR CLASS HERE — this is load-bearing. It shipped as
                   `bg-black`, which every theme's untagged-slab safety net matches
