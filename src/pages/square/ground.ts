@@ -6,15 +6,15 @@ export const ground = { z: -15, rx: 35, rz: 30 };
 export const REACH = 17;
 
 /** Where the radio stand is, at the edge so that the middle stays open, and how much room it takes. */
-export const STAND = { x: -23, z: -3, room: 3 };
-/** Where the busker sings, on the edge of the square and far from the radio stand. */
-export const BUSKER = { x: 27, z: -9, room: 1.6 };
+export const STAND = { x: -26.5, z: -4.5, room: 3 };
+/** Where the busker sings: at the back on the other side, more than fifty metres from the radio, so that nobody hears both well. */
+export const BUSKER = { x: 23, z: -33, room: 1.6 };
 
-/** Where the street performers are, and how much room each of them takes. */
-export const ACTS = { magician: { x: 22, z: -2, room: 2.5 }, statue: { x: 9.5, z: 7, room: 1.15 }, mime: { x: -11.5, z: 5.5, room: 1.3 } };
+/** Where the street performers are, and how much room each of them takes. Everybody has seventeen metres or more to the next one. The two without a voice stand nearest to the stages. */
+export const ACTS = { magician: { x: 28, z: -5.5, room: 2.5 }, statue: { x: 11.5, z: -17.5, room: 1.15 }, mime: { x: -11, z: -12.5, room: 1.3 } };
 export type Act = keyof typeof ACTS;
-/** Where the dancers dance: between the radio and the way in. */
-export const FLOOR = { x: -16.5, z: -0.5, room: 3 };
+/** Where the dancers dance: to the left of the way in. */
+export const FLOOR = { x: -11, z: 8, room: 3 };
 /** The wishing fountain in the middle of the square. Its room ends a step from the rim. */
 export const FOUNTAIN = { x: -1, z: -18.5, room: 6 };
 /** Everything that people walk round, besides the stages. */

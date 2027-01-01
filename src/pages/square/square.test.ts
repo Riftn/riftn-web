@@ -472,6 +472,20 @@ describe('the busker', () => {
 });
 
 describe('the street performers', () => {
+  it('are far apart, clear of every stage, and never in each other\'s ear', () => {
+    const file = gunzipSync(readFileSync('public/square/world.bin.gz')), { head } = open<{ benches: number[][]; lamps: [number, number][] }>(file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer);
+    const all = [STAND, BUSKER, FLOOR, ...Object.values(ACTS)], stages = [[-2.6, -6, 1.42], [15, -11, 1.05], [-18.5, -13, 1.05], [7, -26, 1], [-10.5, -29, 1], [27, -25, 1], [-31, -27, 1], [21, 5, 0.95]];
+    for (const one of all) {
+      for (const other of all) if (other !== one) expect(Math.hypot(one.x - other.x, one.z - other.z)).toBeGreaterThan(17);
+      for (const [x, z, s] of stages) expect(Math.hypot(one.x - x, one.z - z) - one.room - 3.5 * s).toBeGreaterThan(1.5);
+      // Whoever sits on a bench still has their spot, and no lamp stands in the way.
+      for (const { spot: [x, z] } of seats(head.benches, [])) expect(Math.hypot(one.x - x, one.z - z)).toBeGreaterThan(one.room + 0.5);
+      for (const [x, z] of lampsRound(head.lamps)) expect(Math.hypot(one.x - x, one.z - z)).toBeGreaterThan(one.room + 0.5);
+      expect(Math.hypot(one.x - 2, one.z - 11)).toBeGreaterThan(one.room + 6);
+      expect(Math.hypot(one.x / (ground.rx - one.room), (one.z - ground.z) / (ground.rz - one.room))).toBeLessThan(1.01);
+    }
+    expect(carries(Math.hypot(STAND.x - BUSKER.x, STAND.z - BUSKER.z) / 2)).toBeLessThan(0.04);
+  });
   it('have room of their own, that nobody walks through', () => {
     for (const { x, z, room } of [...Object.values(ACTS), FLOOR]) {
       const [ax, az] = settle(x + 0.1, z, corners);

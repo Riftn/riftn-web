@@ -4,7 +4,7 @@ import { FLOOR, heading } from './ground';
 import type { Play } from './troupe';
 
 /**
- * Four dancers by the radio. One dance after another, all four together, by the
+ * Four dancers near the way in. One dance after another, all four together, by the
  * time of day, so that everybody sees the same steps.
  */
 type People = Awaited<ReturnType<typeof crowd>>;
