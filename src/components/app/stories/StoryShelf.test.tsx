@@ -477,23 +477,29 @@ describe('a place with many people in it', () => {
   afterEach(() => { prefs.square = null; prefs.rooms = []; act(() => setActivityItemsHidden(['square', 'lobby:ABCDEF'], false)); });
   const tile = (kind: string) => document.querySelector<HTMLElement>(`[data-kind="place"][data-activity="${kind}"]`);
 
-  it('shows the square once, with the faces that may be shown and how many more', () => {
+  it.each([1, 2, 3])('shows %i public pictures', people => {
+    prefs.square = { people, halls: [], faces: ['host', 'late', 'soon'].slice(0, people).map(face) };
+    render(<StoryShelf />);
+    expect(tile('square')!.querySelectorAll('[data-st-crowd] > img')).toHaveLength(people);
+  });
+
+  it('shows the square once with public pictures and one total', () => {
     // 'stranger' did not pass the check for this reader.
     prefs.square = { people: 1240, halls: [], faces: ['host', 'minter', 'stranger', 'late', 'soon'].map(face) };
     render(<StoryShelf />);
     expect(tile('square')!.querySelectorAll('[data-st-crowd] > img')).toHaveLength(3);
     expect(tile('square')!.innerHTML).not.toContain('stranger');
-    expect(tile('square')!.querySelector('[data-st-crowd] > b')).toHaveTextContent('+1.2K');
+    expect(tile('square')!.querySelector('[data-st-crowd] > b')).toBeNull();
     expect(tile('square')).toHaveAccessibleName('Town Hall, Square, 1.2K here');
     // The people in it keep their own tiles.
     expect(screen.getByRole('button', { name: 'Live now' })).toBeInTheDocument();
   });
 
   it('shows the picture of the square and the number when nobody can be shown', () => {
-    prefs.square = { people: 2, halls: [] };
+    prefs.square = { people: 2, halls: [], faces: [{ ...face('host'), avatar: null }] };
     render(<StoryShelf />);
     expect(tile('square')!.querySelector('[data-st-crowd] > img')).toHaveAttribute('src', expect.stringContaining('/square/door'));
-    expect(tile('square')!.querySelector('[data-st-crowd] > b')).toHaveTextContent(/^2$/);
+    expect(tile('square')).toHaveAccessibleName('Town Hall, Square, 2 here');
   });
 
   it('opens its page first, and walks in from there', () => {
