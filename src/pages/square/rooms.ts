@@ -95,7 +95,8 @@ export async function rooms(renderer: T.WebGLRenderer, [reader, data]: Awaited<R
       float soft(float edge, float v, float wide) { return smoothstep(edge - wide, edge + wide, v); }
       void main() {
         vec3 n = normalize(vN), v = normalize(cameraPosition - vAt), light = vLight, c = vec3(.5); vec2 uv = vUv, gx = dFdx(uv), gy = dFdy(uv); float gloss = .05, metal = 0., alpha = 1., dots = length(gx) + length(gy);
-        ${kind === 'rooms' ? 'if (vMat != 15 && thin(vAt, .9, 2.)) discard;' : ''}
+        // What is right in front of the camera thins out, but not floors, walls and windows: there is nothing behind those.
+        ${kind === 'rooms' ? 'if (vMat != 0 && vMat < 15 && vN.y < .7 && !(vMat == 1 && abs(vIn.x) > 7.6 && vIn.z > -17.) && vIn.z < -.9 && thin(vAt, .9, 2.)) discard;' : ''}
         if (vMat == 9) { gl_FragColor = vec4(4.6, 3.1, 1.6, 1.); return; }
         if (vMat == 10) { gl_FragColor = vec4(3.2, 1.9, .85, 1.); return; }
         if (vMat == 15) { vec3 s = uv.x < 1.002 ? texture2D(screen, uv).rgb : texture2D(board, vec2(uv.x - 1., uv.y)).rgb; gl_FragColor = vec4(s * 1.15 + .004, 1.); return; }

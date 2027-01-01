@@ -101,7 +101,7 @@ def nave(k, lamps):
     for s in (-1, 1):
         out = s * W
         # The side of the stairs, its sloping rail on balusters, and a post with a lamp at the foot.
-        k.add([(out, 0, FOOT), (out, LAND, top), (out, 0, top)][::s], [(0, 1, 2)], MARBLE)
+        for i in range(STEPS): z = FOOT - i * TREAD; k.add([(out, 0, z), (out, 0, z - TREAD), (out, (i + 1) * rise, z - TREAD), (out, (i + 1) * rise, z)][::s], [(0, 1, 2, 3)], MARBLE)
         for i in range(STEPS):
             for q in (.25, .75): k.lathe([(.06, 0), (.035, .1), (.075, .32), (.03, .62), (.055, .74 + rise * (q - .25))], (s * (W - .12), (i + 1) * rise, FOOT - (i + q) * TREAD), 6, MARBLE)
         line = [(FOOT, rise + .72), (top, LAND + .9)]
@@ -182,6 +182,9 @@ def chamber(k, lamps):
     k.arc([(11.4, top), (12, top), (13.2, top), (ROUND + .2, top)][::-1], -SPAN, SPAN, MARBLE, 72, False); k.arc([(11.58, top + .012), (12.36, top + .012)][::-1], -SPAN, SPAN, CARPET, 72, False)
     for q in (11.52, 12.36): k.arc([(q, top + .014), (q + .06, top + .014)][::-1], -SPAN, SPAN, GOLD, 72, False)
     k.arc([(ROUND, y) for y in np.linspace(top - .1, 10.2, 10)][::-1], way, full - way, WALL, 84); k.arc([(ROUND, 7.72), (ROUND, 10.2)][::-1], -way, way, WALL, 8)
+    # Between the round arch to the hall and the square opening it stands in.
+    turns = sorted({-way, way, *(math.asin(2.45 * math.sin(t) / ROUND) for t in np.linspace(-math.pi / 2, math.pi / 2, 25))}); foot = lambda a: top + 2.55 + math.sqrt(max(0, 2.45 ** 2 - (math.sin(a) * ROUND) ** 2)) if abs(math.sin(a) * ROUND) < 2.449 else top
+    k.add([(math.sin(a) * ROUND, y, c + math.cos(a) * ROUND) for a in turns for y in (foot(a), 7.74)], [(i * 2 + 2, i * 2, i * 2 + 1, i * 2 + 3) for i in range(len(turns) - 1)], WALL)
     k.arc([(ROUND - .07, top), (ROUND - .07, top + 1), (ROUND - .12, top + 1.1), (ROUND, top + 1.14)][::-1], way, full - way, MARBLE, 84)
     n = 18
     for i in range(n):
@@ -246,7 +249,7 @@ def side(k, s, lamps):
     f = k.wall(a, b, 0, tall, [(at(z), .95, 1.7, 3.1, True) for z in windows] if s > 0 else [(at(windows[0]), .95, 1.7, 3.1, True), (at(windows[2]), .95, 1.7, 3.1, True)], WARM, .6)
     for z in windows if s > 0 else windows[::2]:
         arch(k, f, at(z), .95, 1.7, 3.1, .35, PLASTER); e = -s; k.add([(x(far + .3), h, z + d) for d, h in ((e * -.9, .9), (e * .9, .9), (e * .9, 4.1), (e * -.9, 4.1))], [(0, 1, 2, 3)[::-1]], PANE, [(2, 0), (3, 0), (3, 1), (2, 1)][::1])
-        k.box((x(far + .24), 2.5, z), (.05, 3.1, .05), IRON, 9); k.box((x(far - .06), .92, z), (.34, .07, 2.0), MARBLE)
+        k.box((x(far + .24), 2.5, z), (.05, 3.1, .05), IRON, 9); k.box((x(far - .06), .92, z), (.34, .07, 2.0), MARBLE); k.box((x(far + .2), .93, z), (.3, .05, 1.7), MARBLE)
         for h in (1.9, 2.9): k.box((x(far + .24), h, z), (.05, .04, 1.7), IRON, 9)
     k.wall((x1, FRONT), (x0, FRONT), 0, tall, [], WARM, .6)
     # The far end: an arch with steps going up to the terrace.

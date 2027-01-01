@@ -17,7 +17,7 @@ import { AFTER, BANTER, GAMES, MEN, PACE, playing, states, type State } from './
 import { PATTER, SELLERS, sellers } from './stalls';
 import { FRAME, PIECE, piece, SECONDS, SPARE } from './gig';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
-import { benches, doorway, floor, footing, indoors, inRooms, onBoard, onMap, ROOF, slide, stands, zone } from './indoors';
+import { benches, doorway, floor, footing, indoors, inRooms, onBoard, onMap, ROOF, room, slide, stands, zone } from './indoors';
 import { lights, type Lights } from './light';
 import { lightshow } from './lightshow';
 import { EVERY, LONG } from './beat';
@@ -840,6 +840,14 @@ describe('inside the Town Hall', () => {
     expect(at(x, z, [fz, -fx])).toBeNull(); expect(at(x, z, [-fz, fx])).toBeNull(); expect(at(x, z, [fx, fz])).toBeNull();
     expect(at(rx - fx * 0.9, rz - fz * 0.9, [fx, fz])).toBeNull(); expect(beckons(all, rim.x, rim.z, 0.3, () => false)).toBeNull();
     for (const [px, pz] of [[0, -40], [0, -8], [-10.5, -7.3], [11.9, -3.2]]) expect(at(px, pz), `${px},${pz}`).toBeNull();
+  });
+  it('has no way out through the chamber walls or from a seat', () => {
+    for (let x = -14; x <= 14; x += 0.25) for (let z = -24; z > -52; z -= 0.25) { const at = onMap(x, z); if (stands(...at)) expect(doorway(...at), `${x},${z}`).toBeNull(); }
+    for (const { x, z } of benches()) expect(doorway(x, z)).toBeNull();
+    for (const [x, z] of [[-11, -32], [11, -32], [-12, -38], [12, -38]] as const) expect(reach(...onMap(x, z), 0.6), `${x},${z}`).toBe(true);
+  });
+  it('keeps the camera in the hall unless you stand at a side door', () => {
+    const near = (x: number, z: number, toX: number, toZ: number) => room(...onMap(x, z), ...onMap(toX, toZ)); expect(near(7, -14, 7.9, -10.9)).toBeLessThan(0.5); expect(near(7, -10.9, 9, -10.9)).toBe(1); expect(near(0, -5, 0, -2)).toBe(1);
   });
   it('puts you down clear of the door you came through', () => {
     for (const [x, z] of [[0, -56.6], [-15.6, -61.4], [15.6, -61.4], onMap(0, 0.3), onMap(-10.9, -15), onMap(10.9, -15)] as [number, number][]) {

@@ -120,13 +120,15 @@ export function doorway(x: number, z: number): Door | null {
   if (where !== 'rooms') return null;
   const [rx, rz] = inRooms(x, z);
   if (rz > 0.1) return { to: [rx * 0.8, -55.5], turn: -QUARTER };
-  return Math.abs(rx) > SIDE + 0.4 && rz < FLIGHT - 1 ? { to: [Math.sign(rx) * 16.9, -61.4], turn: rx > 0 ? -Math.PI : 0 } : null;
+  return Math.abs(rx) > SIDE + 0.4 && rz < FLIGHT - 1 && rz > FLIGHT - 3 ? { to: [Math.sign(rx) * 16.9, -61.4], turn: rx > 0 ? -Math.PI : 0 } : null;
 }
 
 /** How far from somebody towards the camera there is room, from nought to one. */
 export function room(x: number, z: number, toX: number, toZ: number) {
   const [ax, az] = inRooms(x, z), [bx, bz] = inRooms(toX, toZ), steps = 24;
-  for (let i = 1; i <= steps; i++) if (!open(ax + (bx - ax) * i / steps, az + (bz - az) * i / steps, 0.25)) return (i - 1) / steps;
+  // Somebody in the hall who is not at a side door keeps the camera in the hall: from inside the doorway the wall would be seen from behind, which is not there.
+  const hall = Math.abs(ax) < SIDE && az > END && !DOORS.some(door => Math.abs(az - door) < 1);
+  for (let i = 1; i <= steps; i++) { const cx = ax + (bx - ax) * i / steps, cz = az + (bz - az) * i / steps; if (!open(cx, cz, 0.25) || hall && cz > END && Math.abs(cx) > SIDE - 0.25) return (i - 1) / steps; }
   return 1;
 }
 
