@@ -30,8 +30,8 @@ export function finish(renderer: T.WebGLRenderer, { samples, bloom }: { samples:
     uniform sampler2D from; uniform vec2 px; uniform float share;
     void main() { vec3 c = texture2D(from, u).rgb * 4.; for (int i = 0; i < 4; i++) { float a = float(i) * 1.5708; vec2 o = vec2(cos(a), sin(a)); c += texture2D(from, u + o * px).rgb * 2. + texture2D(from, u + (o + o.yx * vec2(-1., 1.)) * px).rgb; } gl_FragColor = vec4(c / 16. * share, 1.); }`,
   { blending: T.AdditiveBlending, transparent: true });
-  const develop = pass({ from: { value: picture.texture }, haze: { value: steps[0]?.texture ?? null }, power: { value: bloom ? GLOW : 0 }, time: { value: 0 }, exposure: { value: 1.8 }, wide: { value: 1 } }, `
-    uniform sampler2D from, haze; uniform float power, time, exposure, wide;
+  const develop = pass({ from: { value: picture.texture }, haze: { value: steps[0]?.texture ?? null }, power: { value: bloom ? GLOW : 0 }, time: { value: 0 }, exposure: { value: 1.8 }, wide: { value: 1 }, warm: { value: 0 } }, `
+    uniform sampler2D from, haze; uniform float power, time, exposure, wide, warm;
     float h(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
     vec3 film(vec3 x) {
       // The curve of film stock: a soft toe, and highlights that lose their colour before they clip.
@@ -45,6 +45,8 @@ export function finish(renderer: T.WebGLRenderer, { samples, bloom }: { samples:
       c = film(c); float l = dot(c, vec3(.25, .65, .1));
       // Cool in the shadows, warm in the lights.
       c = mix(vec3(l), c, 1.14); c += (vec3(-.006, .0, .02) * (1. - smoothstep(0., .4, l)) + vec3(.018, .006, -.014) * smoothstep(.35, 1., l)); c = max(c, 0.);
+      // The light in a doorway, between one place and the next.
+      c = mix(c, vec3(1., .72, .4), warm);
       c = mix(c * 12.92, 1.055 * pow(c, vec3(.41667)) - .055, step(.0031308, c)); c += (h(gl_FragCoord.xy + fract(time) * 61.) - .5) / 90.; gl_FragColor = vec4(c, dot(c, vec3(.3, .59, .11)));
     }`);
   // A lit edge is a hundred times brighter than what is next to it, so it still comes out in steps. This follows each edge to its two ends and
@@ -65,7 +67,7 @@ export function finish(renderer: T.WebGLRenderer, { samples, bloom }: { samples:
   const draw = (material: T.ShaderMaterial, to: T.WebGLRenderTarget | null) => { sheet.material = material; renderer.setRenderTarget(to); renderer.render(stage, eye); };
   const size = new T.Vector2(), glow = fading(develop.uniforms.power as { value: number }, bloom ? GLOW : 0);
   return {
-    picture,
+    picture, warm: develop.uniforms.warm as { value: number },
     render(scene: T.Scene, camera: T.Camera, time: number) {
       renderer.getDrawingBufferSize(size);
       if (picture.width !== size.x || picture.height !== size.y) {

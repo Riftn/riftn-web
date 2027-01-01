@@ -16,6 +16,8 @@ python3 bake.py out out ground     # a few minutes; WIDE=900 for a quick look
 python3 bake.py out out hall
 node tools/square-world/pack.mjs src out
 node tools/square-world/ledges.mjs # where snow hangs over the hall's ledges in winter
+python3 bakerooms.py src out        # the rooms inside the hall
+node tools/square-world/pack.mjs src out public/square rooms
 ```
 
-`hall.py` is the building, `grounds.py` is where things stand, `bake.py look` renders a still to check both. The page keeps the walkable edge in `src/pages/square/ground.ts`; `grounds.py` has to agree with it, and with the corners in the backend's `src/square/square.engine.ts`.
+`hall.py` is the building, `rooms.py` what is inside it, `grounds.py` is where things stand, `bake.py look` renders a still to check both. The page keeps the walkable edge in `src/pages/square/ground.ts`; `grounds.py` has to agree with it, and with the corners in the backend's `src/square/square.engine.ts`. The rooms lie on a part of the map south of the square, and `src/pages/square/indoors.ts` says where: its numbers are those of `rooms.py`.

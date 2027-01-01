@@ -3,6 +3,7 @@ import type { Landed } from './gait';
 import { gigs } from './gig';
 import { music } from './music';
 import { BUSKER, STAND } from './ground';
+import { indoors, onMap, SET } from './indoors';
 import { since, TOAST, until } from './newyear';
 import { wireless } from './radio';
 import { rushing } from './rushing';
@@ -16,6 +17,8 @@ const KINDS = 8, SLOT = 0.5;
 const EARSHOT = 9, STEPS = 8;
 /** From how far away the busker can be heard at all. Beyond it his songs are not even fetched. */
 const EARS = 34;
+/** The radio in the Town Hall plays the same station as the one out here. */
+const LOUNGE = { x: onMap(SET.x, SET.z)[0], z: onMap(SET.x, SET.z)[1] };
 
 type Session = { type: string };
 const session = () => (navigator as Navigator & { audioSession?: Session }).audioSession;
@@ -50,12 +53,14 @@ export function evening(snowy: (x: number, z: number) => number) {
   const gain = (value: number) => { const node = air.createGain(); node.gain.value = value; return node; };
   const wave = (rate_: number, depth: number, into: AudioParam) => { const node = air.createOscillator(); node.frequency.value = rate_; node.connect(gain(depth)).connect(into); node.start(); };
 
+  /** What is only heard out in the open. Little of it comes through the walls of the Town Hall. */
+  const outside = gain(1); outside.connect(all); let inner = false;
   // Wind: a low breath that comes and goes, and the leaves above it.
-  for (const [type, tone, much, slow, speed] of [['lowpass', 320, 0.05, 0.061, 0.5], ['bandpass', 3600, 0.011, 0.087, 1]] as const) { const breath = gain(much); wave(slow, much * 0.5, breath.gain); wave(slow * 2.7, much * 0.25, breath.gain); loop(hiss, speed).connect(filter(type, tone)).connect(breath).connect(all); }
+  for (const [type, tone, much, slow, speed] of [['lowpass', 320, 0.05, 0.061, 0.5], ['bandpass', 3600, 0.011, 0.087, 1]] as const) { const breath = gain(much); wave(slow, much * 0.5, breath.gain); wave(slow * 2.7, much * 0.25, breath.gain); loop(hiss, speed).connect(filter(type, tone)).connect(breath).connect(outside); }
   // Two crickets in the grass, out of step with each other.
   if (!winter) for (const [tone, beat, side] of [[4350, 0.83, -0.7], [4820, 1.07, 0.8]]) {
     const chirps = made(beat * 6, data => { for (let i = 0; i < data.length; i++) { const t = i / rate, turn = Math.floor(t / beat), a = t % beat, pulse = a % 0.032 / 0.032; if (turn !== 4 && a < 0.128) data[i] = Math.sin(t * tone * Math.PI * 2) * Math.sin(pulse * Math.PI) ** 2 * (0.4 + a * 4); } });
-    const pan = air.createStereoPanner(); pan.pan.value = side; loop(chirps).connect(gain(0.008)).connect(pan).connect(all);
+    const pan = air.createStereoPanner(); pan.pan.value = side; loop(chirps).connect(gain(0.008)).connect(pan).connect(outside);
   }
   // People talking, too many at once to catch a word.
   const talk = gain(0); talk.connect(all); talk.connect(gain(0.6)).connect(room);
@@ -139,7 +144,7 @@ export function evening(snowy: (x: number, z: number) => number) {
     /** A shell that opens there, so many seconds from now. The thud takes its time to reach you. */
     shell(x: number, y: number, z: number, crackles: boolean, after: number, loud = 1) {
       if (!live() || !ear) return;
-      const dx = x - ear.eye.x, dz = z - ear.eye.z, away = Math.hypot(dx, y, dz), at = air.currentTime + after + away / 343, side = air.createStereoPanner(), near = Math.min(1, 45 / away) * loud; side.pan.value = Math.max(-0.8, Math.min(0.8, (dx * ear.right[0] + dz * ear.right[1]) / away)); side.connect(all); side.connect(room);
+      const dx = x - ear.eye.x, dz = z - ear.eye.z, away = Math.hypot(dx, y, dz), at = air.currentTime + after + away / 343, side = air.createStereoPanner(), near = Math.min(1, 45 / away) * loud * (inner ? 0.2 : 1); side.pan.value = Math.max(-0.8, Math.min(0.8, (dx * ear.right[0] + dz * ear.right[1]) / away)); side.connect(all); side.connect(room);
       const thud = filter('lowpass', 420); thud.frequency.setValueAtTime(420, at); thud.frequency.exponentialRampToValueAtTime(70, at + 0.7); knock(at, 1.6, 4.2 * near, [thud], [side]);
       if (crackles) for (let i = 0; i < 26; i++) knock(at + 0.75 + Math.random() * 1.3, 0.03, 0.16 * near * Math.random() ** 2, [filter('highpass', 2600)], [side]);
     },
@@ -164,7 +169,8 @@ export function evening(snowy: (x: number, z: number) => number) {
       if (quarter !== hour) { hour = quarter; if (live()) { const now = new Date(clock), strikes = now.getMinutes() ? 1 : (now.getHours() + 11) % 12 + 1; for (let i = 0; i < strikes; i++) strike(air.currentTime + 0.1 + i * 2.1, 0.05); } }
       // The last ten seconds of the year, each with a thump you feel.
       const rest = Math.ceil(until(clock)); if (rest !== told) { told = rest; if (rest <= 10 && live()) { knock(air.currentTime, 0.7, 3.4, [filter('lowpass', 150)], [all, room]); strike(air.currentTime, 0.022); } }
-      const near = set.step(Math.hypot(now.eye.x - STAND.x, now.eye.z - STAND.z), aside(STAND, now), live() && !muted && !party); for (const part of [stage, hall]) part.gain.setTargetAtTime(1 - near, air.currentTime, 0.3);
+      if (indoors(now.eye.z) !== inner) { inner = !inner; outside.gain.setTargetAtTime(inner ? 0.12 : 1, air.currentTime, 0.2); }
+      const from = inner ? LOUNGE : STAND, near = set.step(Math.hypot(now.eye.x - from.x, now.eye.z - from.z), aside(from, now), live() && !muted && !party); for (const part of [stage, hall]) part.gain.setTargetAtTime((1 - near) * (inner ? 0.2 : 1), air.currentTime, 0.3);
       if (!live()) return;
       talk.gain.setTargetAtTime(0.075 * (1 - Math.exp(-now.crowd / 14)), air.currentTime, 0.6);
       listen(now); water.step(now.eye, now.right);
