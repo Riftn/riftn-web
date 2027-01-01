@@ -287,6 +287,8 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const gaze = new T.Vector3(0, 2.5, 0), head = new T.Vector3();
   /** Which corner a host stands at. Their giant does the talking for them. */
   let hosts = new Map<number, number>();
+  /** Whose names were up in the last picture. They keep their place for a while, or two people equally near would take turns with every step. */
+  let named = new Set<number>();
   /** Names float over the people closest to you, except guests, who have none worth reading. What somebody says is up over anyone, you as well, as far off as the chat carries. */
   const names = () => {
     const tags: (Tag & { away: number })[] = [];
@@ -294,17 +296,18 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       const written = report.says(n), giant = written ? corners[hosts.get(n) ?? -1] : undefined;
       const x = giant?.x ?? x_ + asideX, z = giant?.z ?? z_ + asideZ;
       const away = Math.hypot(x - camera.position.x, z - camera.position.z);
-      if (written ? hidden && !giant || away > 45 : hidden || away > 16 || away < 1.6 || n === me || n >= FIRST && n < CAST) continue;
+      if (written ? hidden && !giant || away > 45 : hidden || away > (named.has(n) ? 17.5 : 16) || away < 1.6 || n === me || n >= FIRST && n < CAST) continue;
       const line = written ? written : regulars.is(n) ? regulars.says(n) : n >= CAST ? acting.says(n) : n === WHO && clock - paid.at > 0.9 && clock - paid.at < 4 ? 'Thank you!' : undefined; if (line === '' || !line && !report.named(n)) continue;
       head.set(x, giant ? 6.7 * giant.s : part ? 2.2 + part.high : LOW[now] ?? 2.16, z).project(camera);
       const edge = line ? 1.25 : 1; if (head.z < 1 && Math.abs(head.x) < edge && Math.abs(head.y) < edge) tags.push({ n, x: (head.x + 1) / 2 * across, y: (1 - head.y) / 2 * down, size: T.MathUtils.clamp(8 / away, line ? 0.92 : 0.62, 1), line, away });
     }
     // Whoever speaks comes first, then the nearest name wins where two would sit on top of each other.
     const shown: Tag[] = [];
-    for (const tag of tags.sort((a, b) => +!!b.line - +!!a.line || a.away - b.away)) {
-      if (shown.length < (finger ? 8 : 14) && (tag.line || shown.every(({ x, y, size }) => Math.abs(x - tag.x) > 76 * size || Math.abs(y - tag.y) > 18))) shown.push(tag);
+    const rank = ({ n, away }: Tag & { away: number }) => away - (named.has(n) ? 3 : 0);
+    for (const tag of tags.sort((a, b) => +!!b.line - +!!a.line || rank(a) - rank(b))) {
+      if (shown.length < (finger ? 8 : 14) && (tag.line || shown.every(({ x, y, size }) => Math.abs(x - tag.x) > (named.has(tag.n) ? 62 : 80) * size || Math.abs(y - tag.y) > (named.has(tag.n) ? 14 : 20)))) shown.push(tag);
     }
-    report.tags(shown);
+    named = new Set(shown.map(({ n }) => n)); report.tags(shown);
   };
 
   const react = (n: number, emote: number) => {

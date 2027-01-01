@@ -18,7 +18,7 @@ export function stamina() {
 }
 
 /** Where in the recorded moves the left foot comes down, and the right, as a share of one time round. Women first. */
-const LANDS = { walk: [[0.31, 0.81], [0.29, 0.8]], run: [[0.33, 0.83], [0.84, 0.36]] } as const;
+const LANDS = { walk: [[0.31, 0.81], [0.29, 0.8]], run: [[0.4, 0.9], [0.89, 0.39]] } as const;
 export type Gait = keyof typeof LANDS;
 /** A foot that has just come down, and where. `last` is the one that closes up when somebody stops. */
 export type Landed = { n: number; x: number; z: number; face: number; foot: number; run: boolean; last: boolean };
@@ -34,8 +34,8 @@ export const matched = (sex: 0 | 1, from: Gait, to: Gait, share: number) => roun
 
 /** Walk or run? Whoever says so runs once they are quick enough, and of the others only how fast they go is known. */
 export const gait = (speed: number, move: number, ran: boolean): Gait => (move === 2 ? speed > 2.3 : speed > (ran ? 2.7 : 3.3)) ? 'run' : 'walk';
-/** How quickly the legs go for someone this fast. Faster means longer steps as well, not only more of them. */
-export const cadence = (quick: number, gait: Gait) => gait === 'run' ? Math.max(0.85, quick ** 0.38) : Math.max(0.7, quick < 1 ? quick : quick ** 0.7);
+/** How quickly the legs go for someone this fast. Just as quickly, or their feet would slide over the stones: only somebody who creeps takes shorter steps. */
+export const cadence = (quick: number, gait: Gait) => Math.min(1.6, Math.max(gait === 'run' ? 0.8 : 0.6, quick));
 
 const fract = (v: number) => v - Math.floor(v), smooth = (a: number, b: number, v: number) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 const grain = (x: number, y: number) => { x = fract(x * 123.34); y = fract(y * 456.21); const more = x * (x + 45.32) + y * (y + 45.32); return fract((x + more) * (y + more)); };

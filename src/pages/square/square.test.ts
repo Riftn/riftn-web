@@ -25,6 +25,7 @@ import { fading } from './fading';
 import { fitting, FOLK, folk, spoken, WORDS } from './folk';
 import { chase } from './chase';
 import { follow, heard, remaining, sent, trail, type Line } from './follow';
+import { grip, longer } from './stride';
 import { cadence, gait, GRACE, HOLD, landing, matched, snowy, stamina } from './gait';
 import { left, lines, near as dressed, scene, sign, since, turning, until } from './newyear';
 import { overheads, settled } from './tags';
@@ -429,7 +430,9 @@ describe('walking', () => {
     expect(gait(1.9, 1, false)).toBe('walk'); expect(gait(2.6, 1, false)).toBe('walk'); expect(gait(4.6, 2, false)).toBe('run'); expect(gait(1.9, 2, false)).toBe('walk');
     // Of people far away only their speed is known. They do not go back and forth between the two.
     expect(gait(3, 0, false)).toBe('walk'); expect(gait(4, 0, false)).toBe('run'); expect(gait(3, 0, true)).toBe('run');
-    expect(cadence(1, 'walk')).toBe(1); expect(cadence(1.9, 'run')).toBeLessThan(1.4);
+    // Legs go as quickly as the ground passes under them, within what legs can do.
+    for (const move of ['walk', 'run'] as const) for (const quick of [0.9, 1, 1.2, 1.5]) expect(cadence(quick, move)).toBe(quick);
+    expect(cadence(0.1, 'walk')).toBe(0.6); expect(cadence(4, 'run')).toBe(1.6);
   });
   it('puts one foot down after the other, whatever the pace of the pictures', () => {
     for (const sex of [0, 1] as const) for (const move of ['walk', 'run'] as const) for (const part of [0.01, 0.047, 0.13]) {
@@ -699,5 +702,23 @@ describe('the camera behind somebody who walks', () => {
     const at = new Vector3(), from = new Vector3(), to = new Vector3(), lags: number[] = [];
     for (let i = 0; i < 300; i++) { const dt = i % 3 ? 1 / 60 : 1 / 20; from.copy(to); to.x += 4.6 * dt; chase(at, from, to, 10, dt); if (i > 150) lags.push(to.x - at.x); }
     expect(Math.max(...lags) - Math.min(...lags)).toBeLessThan(0.001); expect(lags[0]).toBeCloseTo(0.46, 2);
+  });
+});
+
+describe('the run', () => {
+  /** Two straight legs that swing to and fro from the hip, a little over the ground. */
+  const jog = () => {
+    const joints = 28, tall = 2, count = 24, poses = new Float32Array(count * joints * 8).map((_, i) => i % 8 === 3 ? 1 : 0);
+    for (let i = 0; i < count; i++) for (const [leg, x, ahead] of [[13, 0.081, 0], [24, -0.081, Math.PI]] as const) {
+      const turn = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), 0.35 * Math.sin(i / count * Math.PI * 2 + ahead)), hip = new Vector3(x, 0.891, -0.023);
+      for (let k = 0; k < 4; k++) { const o = (i * joints + leg + k) * 8; turn.toArray(poses, o); hip.clone().sub(hip.clone().applyQuaternion(turn)).add(new Vector3(0, 0.06, 0)).divideScalar(tall).toArray(poses, o + 4); }
+    }
+    return { poses, joints, tall, span: [0, count, 30, 0] as [number, number, number, number] };
+  };
+  it('gets longer steps and comes down to the ground', () => {
+    const { poses, joints, tall, span } = jog(), before = grip(poses, joints, tall, span); expect(before.lowest).toBeGreaterThan(0.03);
+    const speed = longer(poses, joints, tall, 0, span, 1.5); expect(speed / before.speed).toBeGreaterThan(1.25); expect(speed / before.speed).toBeLessThan(1.75);
+    expect(grip(poses, joints, tall, span).lowest).toBeCloseTo(0, 4);
+    for (let o = 0; o < poses.length; o += 8) expect(Math.hypot(...poses.subarray(o, o + 4))).toBeCloseTo(1, 4);
   });
 });
