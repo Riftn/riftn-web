@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Games for your TV | Riftn</title>
+<meta name="description" content="Play the Riftn Arcade on your TV with the remote, a gamepad or your phone.">
+<link rel="canonical" href="https://riftn.com/tv-play/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Riftn">
+<meta property="og:title" content="Games for your TV">
+<meta property="og:description" content="Play the Riftn Arcade on your TV with the remote, a gamepad or your phone.">
+<meta property="og:url" content="https://riftn.com/tv-play/">
+<meta property="og:image" content="https://riftn.com/og/arcade-home-for-christmas.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#010305">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="tv.css">
+<script src="play.js" data-tv></script>
+</head>
+<body class="tv">
+<main id="home" hidden>
+  <h1>Games</h1>
+  <p class="how">Play with your remote, a gamepad or your phone.</p>
+  <div id="grid"></div>
+</main>
+<iframe id="game" title="Game" hidden></iframe>
+<div id="boot" hidden><img id="boot-art" alt=""><p id="boot-text"></p></div>
+<div id="panel" role="dialog" aria-modal="true" hidden></div>
+<script src="/tv-lite/qrcode.js"></script>
+<script src="link.js"></script>
+<script src="shell.js"></script>
+</body>
+</html>
