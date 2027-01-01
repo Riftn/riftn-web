@@ -6,8 +6,31 @@ import { SMALL_KEYS, SMALL_SECONDS, drawSmall, flySmall, smallPlace } from '../.
 import { GIFT_SHOW_ENGINE } from './gift-engine';
 import engineSource from '../../../public/gift-show/engine.js?raw';
 import giftPage from '../../../public/gift-show/index.html?raw';
+import { finishTrophy } from '../../../public/gift-show/trophy.js';
+import { SHEETS } from '../../../public/gift-show/sheets.js';
 
 describe('gift show', () => {
+  it('keeps the gold point inside each visible trophy view and off the back', () => {
+    const ctx = {
+      save: vi.fn(), restore: vi.fn(), beginPath: vi.fn(), moveTo: vi.fn(),
+      lineTo: vi.fn(), closePath: vi.fn(), clip: vi.fn(), drawImage: vi.fn(),
+    };
+    const canvas = { getContext: () => ctx };
+    const sheet = SHEETS.trophy;
+    finishTrophy(canvas, sheet);
+    expect(ctx.drawImage).toHaveBeenCalledTimes(20);
+    ctx.drawImage.mock.calls.forEach(([, , , , , x, y, w, h], frame) => {
+      const left = frame % sheet.cols * sheet.w;
+      const top = Math.floor(frame / sheet.cols) * sheet.h;
+      expect(x).toBeGreaterThan(left);
+      expect(x + w).toBeLessThan(left + sheet.w);
+      expect(y).toBeGreaterThan(top);
+      expect(y + h).toBeLessThan(top + sheet.h);
+    });
+    finishTrophy(canvas, undefined);
+    expect(ctx.drawImage).toHaveBeenLastCalledWith(canvas, 132, 106, 30, 3, 132, 76, 30, 30);
+  });
+
   it('has an animation for every gift on the ladder', () => {
     for (const tier of GIFT_TIERS) expect(GIFT_SECONDS[tier.key], tier.key).toBeGreaterThan(0);
     expect([...GIFT_KEYS].sort()).toEqual(GIFT_TIERS.map(t => t.key).sort());

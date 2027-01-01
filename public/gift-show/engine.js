@@ -6,9 +6,9 @@
  * from 1,000 Tokens up are the scenes in scenes.js, made of rendered 3D pieces;
  * the ones under that are the icons in small.js.
  */
-import {SMALL_KEYS,SMALL_SECONDS,drawSmall,flySmall,loadSmallArt,loadCrowd} from './small.js?v=9';
-import {SCENES,drawScene,readyScene,warmScene,dropScenes} from './scenes.js?v=18';
-export {flySmall,flyInto,giftPicture} from './small.js?v=9';
+import {SMALL_KEYS,SMALL_SECONDS,drawSmall,flySmall,loadSmallArt,loadCrowd} from './small.js?v=10';
+import {SCENES,drawScene,readyScene,warmScene,dropScenes} from './scenes.js?v=19';
+export {flySmall,flyInto,giftPicture} from './small.js?v=10';
 
 /** Seconds each gift plays for. */
 export const GIFT_SECONDS={...Object.fromEntries(Object.entries(SCENES).map(([k,s])=>[k,s.D])),...SMALL_SECONDS};
