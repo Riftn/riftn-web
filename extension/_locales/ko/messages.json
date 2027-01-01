@@ -1,0 +1,28 @@
+{
+  "extDescription": {
+    "message": "어디서든 게시물, 동영상, 링크, 인용문을 Riftn에 공유하고 알림을 확인하세요."
+  },
+  "riftIt": {
+    "message": "Riftn으로"
+  },
+  "shareToRiftn": {
+    "message": "Riftn에 공유"
+  },
+  "riftThisPage": {
+    "message": "이 페이지 공유"
+  },
+  "openRiftn": {
+    "message": "Riftn 열기"
+  },
+  "unread": {
+    "message": "읽지 않은 알림 $COUNT$개",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "signIn": {
+    "message": "알림을 보려면 riftn.com에 로그인하세요."
+  }
+}
