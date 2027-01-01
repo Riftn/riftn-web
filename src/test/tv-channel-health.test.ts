@@ -36,6 +36,16 @@ describe('Live TV channel check', () => {
     expect(rows[0].id).toMatch(/^ch-[0-9a-z]+$/);
   });
 
+  it('stops at the next channel when a stream URL is missing', () => {
+    const rows = parsePlaylist([
+      '#EXTINF:-1,Missing',
+      '#EXTINF:-1,Actual',
+      '#EXTVLCOPT:network-caching=1000',
+      'https://example.invalid/actual.m3u8',
+    ].join('\n'));
+    expect(rows.map(r => r.name)).toEqual(['Actual']);
+  });
+
   it('follows a master playlist to its first variant', () => {
     const body = '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nlow/index.m3u8\n';
     expect(firstVariant(body, 'https://a.example/live/master.m3u8')).toBe('https://a.example/live/low/index.m3u8');
