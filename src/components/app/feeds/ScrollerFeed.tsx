@@ -29,14 +29,15 @@ import { ShortsViewer } from '../cards/ShortsViewer';
 import { ScrollerLogoMenu } from '../profile/ScrollerProfileMenu';
 import { ScrollerSkeleton } from './ScrollerSkeleton';
 
-const types = [
+const allTypes = [
   ['all', 'filters.all'], ['short', 'feed.shorts'], ['video', 'filters.videos'],
   ['feed-images', 'filters.images'], ['feed-simple', 'filters.text'], ['feed-audio', 'creator.navAudio'],
 ] as const;
-type PostType = typeof types[number][0];
+type PostType = typeof allTypes[number][0];
+// On phones Shorts already holds wide videos, so the row has no Videos of its own.
+const phoneTypes = allTypes.filter(([type]) => type !== 'video');
 
-const order = (following: boolean, postType: PostType) => following ? 0 : 1 + types.findIndex(([type]) => type === postType);
-const sourceAt = (index: number): [boolean, PostType] => index === 0 ? [true, 'all'] : [false, types[index - 1][0]];
+const order = (following: boolean, postType: PostType) => following ? 0 : 1 + allTypes.findIndex(([type]) => type === postType);
 const HOLD_MS = 450;
 
 /**
@@ -50,10 +51,12 @@ export default function ScrollerFeed({ showFilters }: { showFilters?: boolean })
   const { isAuthenticated, openLoginModal } = useAuth();
   const navigate = useNavigate();
   const mobile = useIsMobile();
+  const types: readonly (typeof allTypes[number])[] = mobile ? phoneTypes : allTypes;
   const [friends, setFriends] = useState(false);
   const [liveOpen, setLiveOpen] = useState(false);
   const [swipeLive, setSwipeLive] = useState(false);
-  const [postType, setType] = useState<PostType>('all');
+  const [pickedType, setType] = useState<PostType>('all');
+  const postType = mobile && pickedType === 'video' ? 'short' : pickedType;
   const following = friends && isAuthenticated;
   const current = order(following, postType);
   const [menu, setMenu] = useState(false);
@@ -136,8 +139,14 @@ export default function ScrollerFeed({ showFilters }: { showFilters?: boolean })
   );
 
   // A sideways flick on the slides moves to the next or previous tab.
-  const flick = useRef({ current, step: (to: number) => { const [next, type] = sourceAt(to); select(next, type); }, authed: isAuthenticated });
-  flick.current = { current, step: (to: number) => { const [next, type] = sourceAt(to); select(next, type); }, authed: isAuthenticated };
+  const flickNow = {
+    current: following ? 0 : 1 + types.findIndex(([type]) => type === postType),
+    last: types.length - 1,
+    step: (to: number) => to === 0 ? select(true) : select(false, types[to - 1][0]),
+    authed: isAuthenticated,
+  };
+  const flick = useRef(flickNow);
+  flick.current = flickNow;
   useEffect(() => {
     let start: { x: number; y: number; at: number; next: boolean; prev: boolean } | null = null;
     const down = (e: TouchEvent) => {
@@ -156,9 +165,9 @@ export default function ScrollerFeed({ showFilters }: { showFilters?: boolean })
       const taken = dx < 0 ? start.next : start.prev;
       start = null;
       if (!quick || taken || Math.abs(dx) < 64 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
-      const { current: at, step, authed } = flick.current;
+      const { current: at, last, step, authed } = flick.current;
       const to = at + (dx < 0 ? 1 : -1);
-      if (to < (authed ? 0 : 1) || to > types.length - 1) return;
+      if (to < (authed ? 0 : 1) || to > last) return;
       step(to);
     };
     document.addEventListener('touchstart', down, { passive: true, capture: true });
@@ -282,6 +291,7 @@ function ScrollerSource({ following, postType, select, menu, setMenu, openMenu, 
   header: ReactNode; links: Links;
 }) {
   const { t } = useTranslation();
+  const mobile = useIsMobile();
   const followFeed = () => select(true);
   const publicPost = useHomePostFilter();
   const feed = useUnifiedFeed({
@@ -343,7 +353,7 @@ function ScrollerSource({ following, postType, select, menu, setMenu, openMenu, 
         <button aria-pressed={following} onClick={followFeed}>{t('filters.following')}</button>
       </div>
       <div className="scroller-types">
-        {types.map(([type, label]) => <button key={type} aria-pressed={postType === type}
+        {(mobile ? phoneTypes : allTypes).map(([type, label]) => <button key={type} aria-pressed={postType === type}
           onClick={() => select(following, type)}>{t(label)}</button>)}
       </div>
       <div className="scroller-links">

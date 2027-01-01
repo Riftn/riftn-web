@@ -202,10 +202,13 @@ export const TEXT_FEED_TAB: SearchTab = {
   icon: Quote, get label() { return _translateCopy("textFeed.tab", { defaultValue: "Text" }); }, value: 'text',
 };
 
-/** The home tab row: phones show Text where wider screens show Videos. */
+/**
+ * The home tab row: phones show Text where wider screens show Videos.
+ * Immersive keeps Videos on phones only while Shorts is switched off.
+ */
 export function feedTabsFor(isPhone: boolean, shortsEnabled: boolean, immersive = false): SearchTab[] {
   const tabs = shortsEnabled ? FEED_TABS : FEED_TABS.filter(t => t.value !== 'shorts');
-  if (immersive) return [...tabs, TEXT_FEED_TAB];
+  if (immersive) return [...(isPhone && shortsEnabled ? tabs.filter(t => t.value !== 'videos') : tabs), TEXT_FEED_TAB];
   return isPhone ? tabs.map(t => (t.value === 'videos' ? TEXT_FEED_TAB : t)) : tabs;
 }
 

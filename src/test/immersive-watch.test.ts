@@ -27,16 +27,17 @@ describe('Immersive feed and post routes', () => {
     expect(css).toMatch(/\[data-home-feed-body\].*\[data-cinematic-first\] \{\s*padding-top: 0 !important/);
     expect(home).toContain('feedTabsFor(isPhoneWidth, shortsEnabled, islandTopBar)');
     expect(header).toContain('feedTabsFor(phone, shortsEnabled, flatHeader)');
-    expect(header).toContain("pathname === '/videos' ? 'videos' : tabValue");
+    expect(header).toContain("tab.value === 'videos') ? 'videos' : 'shorts') : tabValue");
     expect(header).toContain('aria-pressed={selectedTab === value}');
   });
 
-  it('keeps Videos and Text available across resize, including with Shorts off', () => {
+  it('combines Videos into Shorts on phones and keeps both on wider screens', () => {
     const values = (phone: boolean, shorts: boolean, immersive: boolean) =>
       feedTabsFor(phone, shorts, immersive).map(tab => tab.value);
     const all = ['home', 'shorts', 'images', 'videos', 'music', 'live', 'text'];
+    expect(values(false, true, true)).toEqual(all);
+    expect(values(true, true, true)).toEqual(all.filter(tab => tab !== 'videos'));
     for (const phone of [true, false]) {
-      expect(values(phone, true, true)).toEqual(all);
       expect(values(phone, false, true)).toEqual(all.filter(tab => tab !== 'shorts'));
     }
     expect(values(true, true, false)).toEqual(['home', 'shorts', 'images', 'text', 'music', 'live']);
