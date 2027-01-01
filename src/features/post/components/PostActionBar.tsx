@@ -1,3 +1,5 @@
+import { useKidsModeLock } from '@/hooks/use-kids-mode';
+import { Sticker } from 'lucide-react';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -192,6 +194,7 @@ export function PostActionBar({
   const page = useComposerPage();
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
+  const packsAllowed = !useKidsModeLock();
   const [audioPopoverOpen, setAudioPopoverOpen] = useState(false);
   const [postOptionsOpen, setPostOptionsOpen] = useState(false);
   const crossPostCount = useCrossPostAccountCount(!!extraTool);
@@ -907,6 +910,11 @@ export function PostActionBar({
                 <button type="button" onClick={() => { setAudioPopoverOpen(false); onStartRecording(); }}>
                   <Mic className="size-5" />{_copy("copy.ba70b10213ad", { defaultValue: "Record audio" })}
                 </button>
+                {packsAllowed && !hasVideo && (
+                  <EmojiGifPicker startTab="sticker" triggerLabel={t('creatorPacks.tabStickers', 'Stickers')}
+                    triggerClassName="w-full justify-start" triggerIcon={<><Sticker />{t('creatorPacks.tabStickers', 'Stickers')}</>}
+                    onEmojiSelect={onInsertEmoji} onGifSelect={url => { setAudioPopoverOpen(false); onInsertGif(url); }} />
+                )}
                 {onOpenSoundPicker && <button type="button" onClick={() => { setAudioPopoverOpen(false); onOpenSoundPicker(); }}>
                   <Search className="size-5" />{_copy("copy.05408027906c", { defaultValue: "Search sounds" })}
                 </button>}

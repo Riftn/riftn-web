@@ -101,6 +101,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { updateProfile, getAccountInfo, type UpdateProfileData } from '@/lib/api/dehub';
 import { previewProfileImages } from '@/lib/profile-cache-seed';
 import type { ProfileData } from '@/hooks/use-dehub-profile';
+import { NftPhoto } from '@/components/app/profile/NftPhoto';
 import { useProfileImageMenu } from '@/components/app/profile/useProfileImageMenu';
 import { getBlockListPaginated, unblockUser as apiUnblockUser, type BlockedUser, checkUsernameAvailability } from '@/lib/api/dehub';
 import { isReservedUsername } from '@/lib/reserved-usernames';
@@ -1257,6 +1258,14 @@ function ProfileSettings() {
         </div>
         <h3 className="font-medium text-white">{t('settings.profilePicture')}</h3>
       </div>
+
+      {authUser?.address && !avatarFile && !removeAvatar && (
+        <NftPhoto key={authUser.address} address={authUser.address} onSave={file => {
+          setAvatarFile(file);
+          setRemoveAvatar(false);
+          setAvatarPreview(prev => swapBlobPreview(prev, file));
+        }} />
+      )}
 
       {/* Display Name & Username */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

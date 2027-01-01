@@ -1,3 +1,5 @@
+import { useKidsModeLock } from '@/hooks/use-kids-mode';
+import { Sticker } from 'lucide-react';
 import { useIsTabletOrMobile } from '@/hooks/use-viewport-query';
 import { DM_PHOTO_BATCH_LIMIT } from '@/lib/dm-e2ee/media';
 import { useTranslation as _useCopy } from 'react-i18next';
@@ -280,6 +282,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
   const awaitingReply = hasThread && thread![thread!.length - 1]?.from === 'them';
 
   const [composerFocused, setComposerFocused] = useState(false);
+  const packsAllowed = !useKidsModeLock();
   const [trayOpen, setTrayOpen] = useState(false);
   // The phone row's translate: tap translates, hold picks the language.
   const [translatePickOpen, setTranslatePickOpen] = useState(false);
@@ -1374,6 +1377,12 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
                 <TrayCell label={_copy('dm.attachFileOrAudio')} onClick={() => { setTrayOpen(false); fileInputRef.current?.click(); }}>
                   <Paperclip />
                 </TrayCell>
+              )}
+              {packsAllowed && allowDocuments && (
+                <EmojiGifPicker startTab="sticker" triggerLabel={t('creatorPacks.tabStickers', 'Stickers')}
+                  triggerClassName="w-full h-auto flex-col gap-1 text-xs"
+                  triggerIcon={<><Sticker />{t('creatorPacks.tabStickers', 'Stickers')}</>}
+                  onEmojiSelect={handleEmojiSelect} onGifSelect={url => { setTrayOpen(false); handleGifSelect(url); }} />
               )}
               {onTipClick && (
                 <TrayCell label={_copy('dm.trayTip', { defaultValue: 'Tip' })} onClick={() => { setTrayOpen(false); onTipClick(); }}><Gem /></TrayCell>

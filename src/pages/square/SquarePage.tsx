@@ -170,7 +170,10 @@ export default function SquarePage() {
       else { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(setCopied, 1800, false); }
     } catch { /* they closed the share sheet */ }
   };
+  const stickTap = useRef<{ x: number; y: number; at: number } | null>(null);
   const push = (event: React.PointerEvent<HTMLButtonElement>) => {
+    if (event.type === 'pointerdown') stickTap.current = { x: event.clientX, y: event.clientY, at: event.timeStamp };
+    else if (stickTap.current && Math.hypot(event.clientX - stickTap.current.x, event.clientY - stickTap.current.y) > 8) stickTap.current = null;
     const pad = event.currentTarget, box = pad.getBoundingClientRect();
     if (event.type === 'pointerdown') pad.setPointerCapture(event.pointerId); else if (!pad.hasPointerCapture(event.pointerId)) return;
     const x = event.clientX - box.left - box.width / 2, y = event.clientY - box.top - box.height / 2, long = Math.max(38, Math.hypot(x, y));
@@ -238,8 +241,11 @@ export default function SquarePage() {
           {hosting < 0 && <button aria-label={near.rides ? t('square.getOff', 'Get off the scooter') : [t('square.sit', 'Sit down'), t('square.lie', 'Lie down'), t('square.getUp', 'Get up')][near.rest]} onClick={() => near.rides ? walk.current?.ride(false) : walk.current?.rest(RESTS[near.rest])}>{createElement(near.rides ? Stand : RESTING[near.rest], { size: 22 })}</button>}
           <button className="square-dress" aria-label={t('square.dress', 'New look')} onClick={() => square.dress(wear(randomLook()))}><Shirt size={22} /><span>{t('square.dress', 'New look')}</span></button>
         </div>
-        {hosting < 0 && <button className="square-stick" aria-label={t('square.move', 'Drag to look. Move with this stick, arrows or WASD')}
-          onPointerDown={push} onPointerMove={push} onLostPointerCapture={rest}><span aria-hidden="true" /></button>}
+        {hosting < 0 && <button className="square-stick" aria-label={t('square.move', 'Drag to look. Move with this stick, arrows or WASD') + '. ' + t('square.jumpHint', 'Tap or press Space to jump')}
+          onPointerDown={push} onPointerMove={push} onPointerUp={event => {
+            if (stickTap.current && event.timeStamp - stickTap.current.at < 240) walk.current?.jump();
+            stickTap.current = null;
+          }} onClick={event => { if (event.detail === 0) walk.current?.jump(); }} onLostPointerCapture={rest}><span aria-hidden="true" /></button>}
       </>}
     </>}
   </div>;

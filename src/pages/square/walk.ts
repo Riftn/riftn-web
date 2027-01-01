@@ -1,3 +1,4 @@
+import { createJump } from './jump';
 import * as T from 'three';
 import { busker, SPOT, WHO } from './busker';
 import { BODY } from './jaw';
@@ -115,8 +116,16 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   await breath(); const sound = evening((x, z) => winter && zone(x, z) === 'square' ? snowy(x, z, out(x, z), outer) : 0); let company = 0, counted = 0;
   place.hear((at, crackles, after, loud) => sound?.shell(at.x, at.y, at.z, crackles, after, loud));
 
+  const leap = createJump();
+  const canJump = () => me && !paused && !filming && !riding && !seat && !rest && !home && !swap && stage < 0 && flight >= 1 && !glide;
+  const jump = () => { if (canJump()) { idle = 0; leap.start(); } };
   addEventListener('keydown', event => {
     if (paused || event.metaKey || event.ctrlKey || event.altKey || (event.target as HTMLElement)?.closest?.('input,textarea,[role=dialog]')) return;
+    if (event.code === 'Space' && !(event.target as HTMLElement)?.closest?.('button,a,select,[contenteditable]')) {
+      event.preventDefault();
+      if (!event.repeat) jump();
+      return;
+    }
     if (event.code.startsWith('Arrow')) event.preventDefault();
     keys.add(event.code); idle = 0;
   }, on);
@@ -484,8 +493,10 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   let before = 0, clock = 0;
   const frame = (dt: number) => {
     clock += dt; step(dt); pass(dt); film(dt);
+    const roomAbove = within() ? ceiling(spot.x, spot.z) - footing(spot.x, spot.z) - 2.2 : Infinity;
+    const jumpHeight = leap.step(dt, canJump() ? Math.max(0, roomAbove) : 0);
     if (me) people.move(me, [spot.x, spot.z, spot.face, spot.move], true, seat);
-    performs(); stroll(); acting.step(hour(), sound?.act, me && stage < 0 && glide === 0 ? { n: me, x: spot.x, z: spot.z } : null, camera.position); troop.step(hour(), sound?.act); regulars.step(dt, hour(), me && stage < 0 && glide === 0 ? { x: spot.x, z: spot.z, still: !spot.move || !!rest } : null, sound?.act); people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.landed, camera.position);
+    performs(); stroll(); acting.step(hour(), sound?.act, me && stage < 0 && glide === 0 ? { n: me, x: spot.x, z: spot.z } : null, camera.position); troop.step(hour(), sound?.act); regulars.step(dt, hour(), me && stage < 0 && glide === 0 ? { x: spot.x, z: spot.z, still: !spot.move || !!rest } : null, sound?.act); people.step(clock, dt, camera, me, jumpHeight); place.birds.step(clock, dt, people.people); place.prints?.step(people.landed, camera.position);
     const free = mouse && !filming && (!touches.size || pressed >= 0 || aimed || touching) ? mouse : null, mic = free ? at(free.x, free.y) : -1, cover_ = free ? under(free.x, free.y, mic) : '', person = free ? someone(free.x, free.y, cover_ ? -1 : mic, cover_) : 0, cover = person ? '' : cover_, over = cover || person ? -1 : mic; canvas.style.cursor = person || cover || over >= 0 || free && (poster(free.x, free.y) || chair(free.x, free.y)) ? 'pointer' : '';
     place.tick(clock, dt, camera, canvas.height, over); wishes?.step(dt, camera, filming || stage >= 0 ? null : spot);
     renderer.info.reset(); place.draw(camera, clock); names();
@@ -591,6 +602,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     },
     /** Opens something as a tap would, or lets go of it. */
     hold,
+    jump,
     stick: (x: number, y: number) => wish.set(x, y),
     /** Stand at a corner as its host, or step down again. */
     host(corner: number) {

@@ -572,7 +572,7 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
       if (someone) someone.hidden = hidden;
     },
     /** Moves everyone on, and picks who is drawn and how finely from where you stand. */
-    step(clock: number, dt: number, eye: T.PerspectiveCamera, me: number) {
+    step(clock: number, dt: number, eye: T.PerspectiveCamera, me: number, rise = 0) {
       eye.updateMatrixWorld(); camera.setFromMatrixPosition(eye.matrixWorld);
       frustum.setFromProjectionMatrix(lens.multiplyMatrices(eye.projectionMatrix, eye.matrixWorldInverse));
       now = shared.time.value = clock; turn++; landed.length = 0; shade.count = 0; screens.clear(); drinks.clear(); ridden.clear(); warm?.clear();
@@ -616,6 +616,8 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
           cells[o + 24] = lit.beside.x; cells[o + 25] = lit.beside.y; cells[o + 26] = lit.beside.z; cells[o + 27] = lit.from.y;
           cells[o + 28] = lit.caster.x; cells[o + 29] = lit.caster.y; cells[o + 30] = lit.caster.z;
         }
+        // Keep the foot shadow on the floor while the local character is airborne.
+        if (n === me) cells[o + 41] = someone.body + (high + rise) / 16;
         cells[o + 31] = someone.dark * Math.min(1, Math.max(0, (shadows - far) / 6)); someone.drawn = turn;
         if (seen) { const level = n === me || far < reach[0] ? 0 : far < reach[1] ? 1 : far < reach[2] ? 2 : 3; show((level < 2 ? 0 : FAR - 2) + someone.body * 2 + level, someone.row); }
         if (far < shadows) show(FLAT + someone.body, someone.row);
