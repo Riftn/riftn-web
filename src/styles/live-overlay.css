@@ -863,7 +863,7 @@ button[data-ow-poll-option]:focus-visible { outline: 2px solid var(--ow-accent, 
 /* The save bar floats over the form, which must not be read through it. Layered,
    because the immersive look clears every surface on the page. */
 @layer immersive-frame {
-  html[data-theme='system'] [data-studio-save] {
+  html[data-theme='system'] [data-studio-save] > [data-glass-menu] {
     background: #17171a !important;
   }
 }

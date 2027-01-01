@@ -666,7 +666,7 @@ export function LiveStudio() {
           dirty || save.isPending ? 'translate-y-0' : 'invisible translate-y-[calc(100%+2rem)]',
         )}
       >
-        <div data-glass-menu data-studio-save className="flex items-center gap-3 rounded-xl border border-white/10 px-3 py-2">
+        <div data-glass-menu className="flex items-center gap-3 rounded-xl border border-white/10 px-3 py-2">
           <span className="text-xs text-zinc-300">{t('liveStudio.unsaved')}</span>
           <Button size="sm" disabled={!dirty || save.isPending} onClick={() => save.mutate()}>
             {save.isPending ? t('liveStudio.saving') : t('liveStudio.save')}
