@@ -8,6 +8,8 @@
  * Videos can't sit on a clipboard anywhere, so their link is copied.
  * Anything the browser refuses falls back to the link.
  */
+import { copiedDmVideoUrl } from './api/cdn-base';
+
 export type CopyMediaKind = 'image' | 'gif' | 'video';
 export type CopyMediaResult = 'image' | 'link';
 
@@ -47,7 +49,7 @@ function escapeAttr(value: string) {
 }
 
 async function copyLink(source: string): Promise<CopyMediaResult> {
-  await navigator.clipboard.writeText(source);
+  await navigator.clipboard.writeText(copiedDmVideoUrl(source));
   return 'link';
 }
 
