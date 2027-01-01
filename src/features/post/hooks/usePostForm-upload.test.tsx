@@ -176,6 +176,36 @@ it.each([null, 'new', 'old'])('waits for a replacement draft before deleting the
   }
 });
 
+it('does not send a reopened draft to the previous lists or subscriber groups', async () => {
+  const load = vi.spyOn(savedDrafts, 'loadDraftsFromDb').mockResolvedValue([]);
+  try {
+    const { result } = renderHook(() => usePostForm(() => {}));
+    const draft = { id: 'old', text: 'one', createdAt: new Date(), hasImage: false, hasVideo: false, hasAudio: false };
+    const listAudience = { lists: ['friends'], except: [{ address: '0x1', name: 'Ann' }] };
+    await act(async () => result.current.actions.loadDraft({
+      ...draft, payload: { visibility: 'lists', listAudience, isSubscribersOnly: true, shareGroups: ['group'] },
+    }));
+    expect(result.current.state.listAudience).toEqual(listAudience);
+    expect(result.current.state.shareGroups).toEqual(['group']);
+    await act(async () => result.current.actions.loadDraft({ ...draft, id: 'next', text: 'two' }));
+    expect(result.current.state.visibility).toBe('lists');
+    expect(result.current.state.listAudience).toEqual({ lists: [], except: [] });
+    expect(result.current.state.shareGroups).toEqual([]);
+    for (const payload of [
+      { isSubscribersOnly: 'false', shareGroups: ['group'] },
+      { isSubscribersOnly: true, shareGroups: ['group', null] },
+    ]) {
+      await act(async () => result.current.actions.loadDraft({ ...draft, payload: JSON.parse(JSON.stringify(payload)) }));
+      expect(result.current.state.shareGroups).toEqual([]);
+    }
+    const incomplete = JSON.parse('{"visibility":"lists","listAudience":{"lists":["friends"]}}');
+    await act(async () => result.current.actions.loadDraft({ ...draft, payload: incomplete }));
+    expect(result.current.state.listAudience).toEqual({ lists: [], except: [] });
+  } finally {
+    load.mockRestore();
+  }
+});
+
 it('keeps both offline drafts when two saves finish in the same tick', async () => {
   const key = 'guest|post_drafts';
   const original = localStorage.getItem(key);
