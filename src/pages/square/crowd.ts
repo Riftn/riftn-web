@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { BENCHED, DANCES, DOWN, lessons, LYING, SHOWN, type Learnt } from './dances';
+import { BENCHED, DANCES, DOWN, lessons, LYING, MIMED, SHOWN, type Learnt } from './dances';
 import { lawn, resting, seated, type Rest, type Seat } from './ground';
 import { coated, dyed, HOODED, quilted } from './coats';
 import { HATS, HUNG, hats, woolly } from './hats';
@@ -81,7 +81,7 @@ const MOST = 1024, CELLS = 12, EASE = 0.28, SETTLE = 0.8;
 const REST: [Move, number][] = [['stand', 0.2], ['listen', 0.4], ['ease', 0.56], ['fold', 0.68], ['hips', 0.77]];
 export const acts: Move[] = ['wave', 'clap', 'cheer', 'laugh', 'jump', 'dance'];
 /** What keeps a head where the recorded move puts it. */
-const AWAY: Move[] = ['phone', 'film', 'cup', 'strum', 'banter', 'dance', 'laugh', 'jump', ...DANCES, ...SHOWN, ...LYING];
+const AWAY: Move[] = ['phone', 'film', 'cup', 'strum', 'banter', 'dance', 'laugh', 'jump', ...DANCES, ...SHOWN, ...MIMED, ...LYING];
 /** How high over the ground a name goes, for whoever does not stand. */
 export const LOW: Partial<Record<Move, number>> = { sit: 1.78, lean: 1.78, crossed: 1.78, chat: 1.78, ground: 1.32, back: 1.25, stars: 0.8, side: 1.05 };
 /** One of a few, the same one for everybody who looks. */

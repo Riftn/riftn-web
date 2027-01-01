@@ -98,7 +98,7 @@ const SEATS = [{ n: SELLERS + 3, body: 9, man: false, table: 0, black: false }, 
 /** What they say. The recordings go by the same names, in public/square/acts. */
 export const BANTER: Record<string, string> = {
   g1: 'Take your time. I brought soup.', g2: 'I meant to do that.', g3: 'Checkmate. Sorry. Not sorry.', g4: 'Good game. I need a doughnut.',
-  n1: 'I had a plan. Then you moved.', n2: 'Bold move. Foolish, but bold.', n3: 'Checkmate. I have waited all year for that.', n4: 'Good game. I blame the cold.',
+  x1: 'I had a plan. Then you moved.', x2: 'Bold move. Foolish, but bold.', x3: 'Checkmate. I have waited all year for that.', x4: 'Good game. I blame the cold.',
 };
 const UP = 4;
 
@@ -124,7 +124,7 @@ export function chess(people: People, light: ReturnType<typeof lights>, time: { 
           put(i, k, [T.MathUtils.lerp(from[0], to[0], go), T.MathUtils.lerp(from[1], to[1], go) + Math.sin(go * Math.PI) * Math.min(0.14, 0.05 + far * 0.3) * (far > 0.01 ? 1 : 0), T.MathUtils.lerp(from[2], to[2], go)], gives);
         }
         const [white, black] = SEATS.filter(one => one.table === i), plays = ply % 2 ? black : white, waits = plays === white ? black : white;
-        const say = (who: typeof white, which: number, key: string, at: number) => { if (begun.get(i) === key) return; begun.set(i, key); const line = `${who.man ? 'n' : 'g'}${which}`, [x, z] = turned(0, who.black ? SITS : -SITS, TABLES[i].face); said.set(who.n, { line, at: s - at }); play?.(line, TABLES[i].x + x, 1.2, TABLES[i].z + z, at); };
+        const say = (who: typeof white, which: number, key: string, at: number) => { if (begun.get(i) === key) return; begun.set(i, key); const line = `${who.man ? 'x' : 'g'}${which}`, [x, z] = turned(0, who.black ? SITS : -SITS, TABLES[i].face); said.set(who.n, { line, at: s - at }); play?.(line, TABLES[i].x + x, 1.2, TABLES[i].z + z, at); };
         if (over) {
           if (into < 1) say(white, 3, `${round}w`, into); else if (into > 5 && into < 6) say(black, 4, `${round}b`, into - 5);
           for (const one of [white, black]) people.direct(one.n, one.man ? 'ponder' : 'study', s % LONG.ponder, 0.8); continue;

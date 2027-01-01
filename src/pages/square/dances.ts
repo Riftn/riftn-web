@@ -11,12 +11,14 @@ type Three = [number, number, number];
 type Fit = { scale: number; root: Three; turns: number[]; pivots: number[] };
 type Head = { rows: number; joints: number; from: number[]; moves: Record<Learnt, [from: number, count: number, rate: number, put: [Three, Three]]>; fits: [Fit, Fit] };
 
-export const DANCES = ['ymca', 'arms', 'rider', 'chicken', 'shuffle', 'robot', 'swing', 'spooky', 'salsa', 'house', 'twist'] as const;
+export const DANCES = ['ymca', 'arms', 'rider', 'chicken', 'shuffle', 'robot', 'swing', 'spooky', 'salsa', 'house', 'twist', 'kicks', 'charleston'] as const;
 /** Dances that do not end where they begin, so they are only for a stage that knows when to stop. */
-export const SHOWN = ['footwork', 'jive', 'zombie', 'bounce'] as const;
+export const SHOWN = ['footwork', 'jive', 'zombie', 'bounce', 'waves', 'tut', 'locking', 'moonwalk', 'machine', 'shimsham', 'spins', 'boogaloo'] as const;
+/** For the mime, who does it all without the thing itself. */
+export const MIMED = ['typing', 'piano', 'drink', 'driving', 'button', 'lever', 'violin', 'fishing'] as const;
 /** On a bench, on the ground, and flat on it. */
 export const BENCHED = ['crossed', 'chat'] as const, DOWN = ['ground', 'back'] as const, LYING = ['stars', 'side'] as const;
-export type Learnt = typeof DANCES[number] | typeof SHOWN[number] | typeof BENCHED[number] | typeof DOWN[number] | typeof LYING[number];
+export type Learnt = typeof DANCES[number] | typeof SHOWN[number] | typeof MIMED[number] | typeof BENCHED[number] | typeof DOWN[number] | typeof LYING[number];
 
 /** Opens the file. `rows` is how many poses it adds, for the two bodies together. */
 export function lessons(data: ArrayBuffer) {
