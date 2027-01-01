@@ -50,6 +50,39 @@ afterEach(() => {
 });
 
 describe("a post's biggest gift, in the diamond's place", () => {
+  it('rechecks a cached diamond when the feed already shows 100 on post 12593', async () => {
+    const cache = client();
+    cache.setQueryData(['post-top-gift', '12593'], null);
+    cache.setQueryData(['post-tip-count', '12593'], 100);
+    rows.list = [{ token_id: '12593', amount: 100 }];
+    render(wrap(<Counted id="12593" />, cache));
+    await settle();
+    await settle();
+    expect(worn(document.querySelector('[data-tip-post="12593"]')!)).toBe('rose');
+    expect(rows.asked).toBe(1);
+  });
+
+  it('uses the post id without a token prop and never turns two 50s into a rose', async () => {
+    rows.list = [{token_id:'76',amount:50},{token_id:'76',amount:50},{token_id:'77',amount:100}];
+    render(wrap(<><ActionBar postId="76" tipCount={100} onTip={() => {}} />
+      <ActionBar postId="77" tipCount={100} onTip={() => {}} /></>));
+    await settle();
+    await settle();
+    expect(worn(document.querySelector('[data-tip-post="76"]')!)).toBeNull();
+    expect(worn(document.querySelector('[data-tip-post="77"]')!)).toBe('rose');
+  });
+
+  it('upgrades a cached rose when another viewer sends a larger gift', async () => {
+    const cache = client();
+    cache.setQueryData(['post-top-gift','78'], 'rose');
+    cache.setQueryData(['post-tip-count','78'], 100);
+    rows.list = [{token_id:'78',amount:100},{token_id:'78',amount:1000}];
+    render(wrap(<ActionBar tokenId={78} postId="78" tipCount={1100} onTip={() => {}} />,cache));
+    await settle();
+    await settle();
+    expect(worn(document.querySelector('[data-tip-post="78"]')!)).toBe('heart');
+  });
+
   it('is the one the richest tip bought, and a tip under the smallest gift is none', () => {
     expect(topGiftOf([100, 25_000, 1_000])).toBe('bouquet');
     expect(topGiftOf([99, 5, 0])).toBeNull();

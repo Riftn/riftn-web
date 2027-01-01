@@ -66,6 +66,7 @@ import { getAuthToken, uploadChatImage } from '@/lib/api/dehub';
 import { ensureFreshToken } from '@/lib/api/dehub/core';
 import { PUBLIC_CHAT_IMAGE_TYPES, PUBLIC_CHAT_IMAGE_MAX_SIZE } from '@/lib/public-chat-media';
 import { toast } from 'sonner';
+import { readTerm } from './useGroupBoost';
 import { NameBadge } from '@/components/app/NameBadge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -962,6 +963,14 @@ export function CommunityChat({ communityId, community, membership, isMember, me
 
     // Detect /admin command
     const adminMatch = trimmed.match(/^\/admin\b\s*(.*)$/i);
+    if (adminMatch) {
+      const term = await readTerm(communityId).catch(() => null);
+      if (!term?.endsAt || Date.parse(term.endsAt) <= Date.parse(term.serverTime)) {
+        sendingRef.current = false;
+        toast.info(term ? _copy('boost.ask', { defaultValue: 'Boost the group in About to use Assistant Replies' }) : _copy('boost.load', { defaultValue: 'Couldn’t load. Try again' }));
+        return;
+      }
+    }
 
     let sent = false;
     // The line shows in the chat at once (a small ring until it is stored,
@@ -1490,6 +1499,12 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                   canPinMessages, canChoose, i18n.language, t, _copy];
                 const row = keepRow(msg.client_key ?? msg.id, from, displayedMessages.length * 2 + 20, () => {
                 // Buy alert messages get a special card treatment
+                if (String(msg.message_type) === 'group_boost') {
+                  const parts = /^(.+) boosted the group for (\d+) months?$/.exec(msg.content);
+                  return <div key={msg.id} className="px-4 py-1.5 text-center text-xs text-zinc-400 break-words">
+                    {parts ? _copy('boost.announcement', { name: parts[1], count: Number(parts[2]) }) : msg.content}
+                  </div>;
+                }
                 if (msg.message_type === 'buy_alert') {
                   if (buyBotHidden) return null;
                   return (
