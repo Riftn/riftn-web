@@ -19,7 +19,7 @@ const FONT_FILES: Partial<Record<FontId, string>> = {
   OverlayTiltNeon: '/fonts/overlay/tilt-neon.woff2',
   OverlayCinzel: '/fonts/overlay/cinzel.woff2',
   OverlayChakraPetch: '/fonts/overlay/chakra-petch.woff2',
-  OverlayJosefinSans: '/fonts/overlay/josefin.woff2',
+  OverlayFrostSans: '/fonts/overlay/frost-sans.woff2',
   OverlayBarlowCondensed: '/fonts/overlay/barlow.woff2',
   OverlayDelaGothicOne: '/fonts/overlay/dela.woff2',
   OverlayTeko: '/fonts/overlay/teko.woff2',
