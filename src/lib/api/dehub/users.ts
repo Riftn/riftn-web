@@ -141,8 +141,7 @@ export interface UpdateProfileData {
   hideBadgeAndBalance?: boolean;
   /**
    * Include mature posts in the public feeds this viewer is served. Top level
-   * rather than inside `customs` — the API keeps only numeric keys 1-5 in that
-   * blob and silently drops the rest.
+   * preference. Named public settings in `customs` are replaced as a unit.
    */
   showMatureContent?: boolean;
   /** YYYY-MM-DD, sent when turning mature content on. Checked by the server, not kept. */

@@ -65,6 +65,7 @@ import { useMilestones } from '@/hooks/use-milestones';
 import { toast } from 'sonner';
 import { DISPLAY_WALLET_OVERRIDES, getDefaultBanner, type TabValue } from './ProfileConstants';
 import type { ProfileData } from '@/hooks/use-dehub-profile';
+import { avatarTarget } from '@/lib/avatar-nft';
 import { useNavigate } from 'react-router-dom';
 import { openDmDock } from '@/hooks/use-dm-dock';
 import { useGameLobbies } from '@/hooks/use-game-lobbies';
@@ -309,6 +310,12 @@ export function ProfileHeader({
   // Badges by the name, in the order the owner arranged them (Requests
   // 0c38db9c): some beside the name, some under it.
   const profileCustoms = profile.customs as Record<string, unknown> | undefined;
+  const avatarNft = profile.avatarUrl && !isBlocked && (!(apiProfile?.isPrivate ?? profile.isPrivate) || isFollowing || isViewingOwnProfile)
+    ? avatarTarget(profileCustoms?.avatarNft) : null;
+  const viewAvatar = () => {
+    if (avatarNft) navigate(`/nfts?chain=${avatarNft.chain}&contract=${avatarNft.contract}&token=${avatarNft.token}`);
+    else if (profile.avatarUrl) setFullscreenImage(profile.avatarUrl);
+  };
   const badgeLayout = readBadgeLayout(profileCustoms);
   const firstLoose = badgeLayout.beside.findIndex((id) => id !== 'nft' && id !== 'streamer');
   const gluedBadges = firstLoose < 0 ? badgeLayout.beside : badgeLayout.beside.slice(0, firstLoose);
@@ -615,7 +622,7 @@ export function ProfileHeader({
                 <rect x="2" y="2" width="96" height="96" rx={roundAvatar ? "50%" : "20%"} pathLength="100" />
               </svg>
               <MomentFace address={apiProfile?.walletAddress ?? profile.walletAddress} name={profile.name} orbit className="rounded-avatar"
-                onViewPhoto={profile.avatarUrl ? () => setFullscreenImage(profile.avatarUrl!) : undefined}>
+                onViewPhoto={profile.avatarUrl ? viewAvatar : undefined}>
                 <span className="inline-flex align-top" data-live-orbit={lobby ? 'lg' : undefined} data-game-lobby>
                 {lobby && <span data-live-orbit-ring aria-hidden />}
                 <LiveRipple ids={[apiProfile?.walletAddress ?? profile.walletAddress, profile.handle]} size="lg" orbit className="rounded-avatar">
@@ -624,8 +631,8 @@ export function ProfileHeader({
                   data-pull-through
                   data-own-avatar={isViewingOwnProfile ? '' : undefined}
                   className="relative size-[var(--profile-avatar-size)] rounded-[var(--profile-avatar-radius)] p-0 cursor-pointer disabled:cursor-default"
-                  aria-label={lobby ? t('arcade.viewLobby', { defaultValue: 'View Chartopia lobby' }) : undefined}
-                  onClick={() => lobby ? select(lobby.code) : profile.avatarUrl && setFullscreenImage(profile.avatarUrl)}
+                  aria-label={avatarNft ? t('profileImage.viewNft', 'View NFT') : lobby ? t('arcade.viewLobby', { defaultValue: 'View Chartopia lobby' }) : undefined}
+                  onClick={() => lobby && !avatarNft ? select(lobby.code) : viewAvatar()}
                   // Kept clickable for the owner with no picture yet, so the
                   // right-click / hold menu (Change, Paste) still reaches it.
                   disabled={!profile.avatarUrl && !ownsImages && !avatarMoment && !lobby}

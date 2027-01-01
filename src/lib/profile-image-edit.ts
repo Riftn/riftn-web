@@ -1,5 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
-import { updateProfile } from '@/lib/api/dehub/users';
+import { avatarSettings } from './avatar-nft';
+import { getAccountInfo, updateProfile, type UpdateProfileData } from '@/lib/api/dehub/users';
 import { bumpProfileImageVersion, cdnImageSource } from '@/lib/media-url';
 import type { ProfileData } from '@/hooks/use-dehub-profile';
 
@@ -175,9 +176,12 @@ export interface OwnProfileImageContext {
 export async function saveOwnProfileImage(kind: ProfileImageKind, file: File | null, ctx: OwnProfileImageContext) {
   const { address, queryClient, refreshUser, patchUser } = ctx;
   const own = address.toLowerCase();
+  const customs = kind === 'avatar'
+    ? avatarSettings((await getAccountInfo(address)).customs, null) as UpdateProfileData['customs']
+    : undefined;
   await updateProfile(
     kind === 'avatar'
-      ? (file ? { avatarImg: file } : { removeAvatar: true })
+      ? (file ? { avatarImg: file, customs } : { removeAvatar: true, customs })
       : (file ? { coverImg: file } : { removeCover: true }),
   );
   bumpProfileImageVersion(address);
@@ -187,7 +191,7 @@ export async function saveOwnProfileImage(kind: ProfileImageKind, file: File | n
   const applyPreview = () =>
     queryClient.setQueriesData<ProfileData>({ queryKey: ['dehub-profile'] }, (old) => {
       if (!old || old.walletAddress?.toLowerCase() !== own) return old;
-      return { ...old, [field]: preview };
+      return { ...old, [field]: preview, ...(kind === 'avatar' ? { customs: { ...old.customs, avatarNft: undefined } } : {}) };
     });
   applyPreview();
   queryClient.invalidateQueries({ queryKey: ['settings-profile', address], refetchType: 'none' });

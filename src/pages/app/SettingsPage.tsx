@@ -101,6 +101,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { updateProfile, getAccountInfo, type UpdateProfileData } from '@/lib/api/dehub';
 import { previewProfileImages } from '@/lib/profile-cache-seed';
 import type { ProfileData } from '@/hooks/use-dehub-profile';
+import { avatarSettings, type AvatarAsset } from '@/lib/avatar-nft';
 import { NftPhoto } from '@/components/app/profile/NftPhoto';
 import { useProfileImageMenu } from '@/components/app/profile/useProfileImageMenu';
 import { getBlockListPaginated, unblockUser as apiUnblockUser, type BlockedUser, checkUsernameAvailability } from '@/lib/api/dehub';
@@ -923,12 +924,26 @@ function ProfileSettings() {
     ? JSON.stringify([displayName, usernameSavable ? username : null, bio, twitterLink, discordLink, instagramLink, tiktokLink, youtubeLink, telegramLink, facebookLink, pickKey])
     : null;
   
+  const nftFiles = useRef(new WeakMap<File, { address: string; asset: AvatarAsset }>());
   const updateMutation = useMutation({
     mutationFn: async (data: UpdateProfileData) => {
-      if (data.customs && authUser?.address) {
-        const latest = await getAccountInfo(authUser.address);
-        const latestCustoms = latest.customs as UpdateProfileData['customs'];
-        data = { ...data, customs: { ...latestCustoms, ...data.customs } };
+      const photoChanged = !!(data.avatarImg || data.removeAvatar);
+      if (data.customs || photoChanged) {
+        const owner = authUser?.address;
+        if (!owner) throw new Error(t('settings.failedUpdateProfile'));
+        const picked = data.avatarImg && nftFiles.current.get(data.avatarImg);
+        if (picked) {
+          const { heldAmount } = await import('@/components/app/nft-market/NftSheet');
+          if (picked.address !== owner || (await heldAmount(picked.asset, owner.toLowerCase())).held <= 0n) {
+            throw new Error(t('settings.avatarUpdateFailed'));
+          }
+        }
+        const latest = await getAccountInfo(owner);
+        if (!latest) throw new Error(t('settings.failedUpdateProfile'));
+        const customs = photoChanged
+          ? avatarSettings(latest.customs, picked?.asset ?? null, data.customs)
+          : { ...latest.customs, ...data.customs };
+        data = { ...data, customs: customs as UpdateProfileData['customs'] };
       }
       return updateProfile(data);
     },
@@ -941,6 +956,11 @@ function ProfileSettings() {
 
       if ((variables.avatarImg || variables.removeAvatar) && authUser?.address) {
         const owner = authUser.address.toLowerCase();
+        const asset = variables.avatarImg && nftFiles.current.get(variables.avatarImg)?.asset;
+        queryClient.setQueriesData<ProfileData>({ queryKey: ['dehub-profile'] }, old =>
+          old?.walletAddress?.toLowerCase() === owner
+            ? { ...old, customs: { ...old.customs, avatarNft: asset ? [asset.chainId, asset.contract, asset.tokenId].join(':') : undefined } }
+            : old);
         void queryClient.invalidateQueries({
           queryKey: ['social-avatar'],
           predicate: ({ queryKey, state }) => queryKey[1] === owner ||
@@ -1138,15 +1158,7 @@ function ProfileSettings() {
     if (publicTimeZone !== originalValues.publicTimeZone) {
       // The server replaces the whole blob, so carry every other saved
       // setting (account type, follow visibility, ...) along with this one.
-      const kept: Record<string, string | number | boolean> = {};
-      const stored = {
-        ...((profileData?.customs as Record<string, unknown> | undefined) ?? {}),
-        ...((authUser?.customs as Record<string, unknown> | undefined) ?? {}),
-      };
-      for (const [key, value] of Object.entries(stored)) {
-        if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') kept[key] = value;
-      }
-      data.customs = { ...kept, publicTimeZone: publicTimeZone || false };
+      data.customs = { publicTimeZone: publicTimeZone || false };
     }
     // Always send social links (even empty strings) so they persist correctly
     data.twitterLink = twitterLink;
@@ -1260,7 +1272,8 @@ function ProfileSettings() {
       </div>
 
       {authUser?.address && !avatarFile && !removeAvatar && (
-        <NftPhoto key={authUser.address} address={authUser.address} onSave={file => {
+        <NftPhoto key={authUser.address} address={authUser.address} onSave={(file, asset) => {
+          nftFiles.current.set(file, { address: authUser.address!, asset });
           setAvatarFile(file);
           setRemoveAvatar(false);
           setAvatarPreview(prev => swapBlobPreview(prev, file));
