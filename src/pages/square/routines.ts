@@ -23,7 +23,7 @@ const TAU = Math.PI * 2, ease = T.MathUtils.smootherstep, mix = T.MathUtils.lerp
 /** Up at `a`, down again by `b`, each over `soft` seconds. */
 const during = (t: number, a: number, b: number, soft: number) => ease(t, a, a + soft) * (1 - ease(t, b - soft, b));
 /** Seconds each lasts. A routine that is not a loop holds its last pose. */
-export const LONG = { present: 4, cards: 6, orb: 8, tap: 3, bow: 4, wall: 8, rope: 8, wind: 4, lid: 6, climb: ROUND.seconds };
+export const LONG = { present: 4, cards: 6, orb: 8, tap: 3, bow: 4, wall: 8, rope: 8, wind: 4, lid: 6, ledge: 8, balloon: 10, flower: 8, juggle: 2.4, silks: 3, lift: 10, climb: ROUND.seconds };
 
 /** Where the cards leave one hand and land in the other, `t` seconds in: right and left, before the body around them. */
 export const dealing = (t: number): [Three, Three] => {
@@ -32,6 +32,17 @@ export const dealing = (t: number): [Three, Three] => {
 };
 /** Where the light floats, `t` seconds in. */
 export const floating = (t: number): Three => [0.13 * Math.sin(t / LONG.orb * TAU), 1.36 + 0.09 * Math.sin(t / LONG.orb * TAU * 2), 0.42];
+
+/** Where the silk comes out of the left fist, and where the right hand has pulled it to, `t` seconds in. Two pulls to a round. */
+export const pulling = (t: number): [Three, Three] => {
+  const k = t % (LONG.silks / 2) / (LONG.silks / 2), out = ease(k, 0.12, 0.62), back = ease(k, 0.7, 1), go = out * (1 - back);
+  return [[0.13, 1.22, 0.4], [mix(0.06, -0.58, go), mix(1.27, 1.62, go) + 0.06 * Math.sin(back * Math.PI), mix(0.4, 0.3, go)]];
+};
+/** How high he floats, `t` seconds after he lets go of the ground. */
+export const rising = (t: number) => { const up = ease(t, 0.6, 3.6) * (1 - ease(t, 7.4, 9.6)); return up * (0.42 + 0.04 * Math.sin(t * 1.9)); };
+
+/** How the statue stands, one pose after the other. */
+const stood = (pose: Pose): Routine => ({ sex: 1, long: 1, rate: 1, at: () => pose });
 
 const bow = (t: number): Pose => { const down = during(t, 0.3, 3.8, 1.1); return {
   bow: down * 0.95, nod: down * 0.25,
@@ -56,6 +67,51 @@ const ROUTINES = {
   curtsy: { sex: 0, long: LONG.bow, rate: 6, flat: true, at: bow },
   /** The statue: a hand at the brim of the hat, the other behind the back. */
   statue: { sex: 1, long: 1, rate: 1, at: () => ({ twist: -0.12, nod: 0.06, right: { at: [-0.23, 1.72, 0.13], points: [0.55, 0.45, 0.35], faces: [0.5, -0.5, -0.7], pole: [-1, -0.1, 0.1] }, left: { at: [-0.1, 1.08, -0.2], points: [0.95, 0.1, -0.1], faces: [0, 0.1, -1], pole: [-0.8, -0.2, -0.6] } }) },
+  /** Chin on a hand, and the elbow on the other arm. */
+  thinker: stood({ bow: 0.16, twist: 0.2, nod: 0.24, right: { at: [-0.05, 1.45, 0.21], points: [0.35, 0.9, -0.15], faces: [0.1, 0.1, -1], pole: [-0.35, -1, 0.5] }, left: { at: [0.06, 1.1, 0.27], points: [0.95, 0.15, 0.1], faces: [0, 0.3, -1], pole: [-0.9, -0.6, 0] } }),
+  /** An arrow on the string, drawn back to the cheek. */
+  archer: stood({ nod: -0.1, look: 1.05, right: { at: [-0.17, 1.53, 0.1], points: [0.9, 0.1, 0.1], faces: [0.1, 0, -1], pole: [-1, 0.25, -0.2] }, left: { at: [-0.66, 1.53, 0.04], points: [-0.5, 0.85, 0], faces: [-0.95, -0.3, 0], pole: [-0.5, -1, -0.2] },
+    legs: { hips: [0, -0.07, 0], face: -0.95, right: { at: [-0.34, 0, -0.06], turn: 0.5 }, left: { at: [-0.34, 0, -0.06], turn: 0.9 } } }),
+  /** One arm up high, as if it held a light. */
+  liberty: stood({ nod: -0.12, right: { at: [-0.27, 1.93, 0.12], points: [0.2, 0.25, 0.95], faces: [0.95, 0, -0.2], pole: [-1, 0, 0.2] }, left: { at: [-0.2, 1.15, 0.26], points: [0.35, 0.75, 0.35], faces: [0.85, -0.3, -0.5], pole: [-0.8, -0.6, -0.2] }, legs: { hips: [0.02, -0.03, 0], right: { at: [-0.16, 0, 0.12], turn: 0.3 }, left: { at: [-0.14, 0, -0.14], turn: 0.5 } } }),
+  /** Both arms bent to show what is in them. */
+  strong: stood({ nod: -0.06, look: 0.5, right: { at: [-0.45, 1.72, 0.06], points: [0.75, 0.3, 0.1], faces: [0.2, -0.95, 0], pole: [-1, -0.25, 0] }, left: { at: [-0.45, 1.72, 0.06], points: [0.75, 0.3, 0.1], faces: [0.2, -0.95, 0], pole: [-1, -0.25, 0] }, legs: { hips: [0, -0.06, 0], right: { at: [-0.27, 0, -0.04], turn: 0.5 }, left: { at: [-0.27, 0, -0.04], turn: 0.5 } } }),
+  /** An elbow on a ledge that is not there, until it slips off. */
+  ledge: { sex: 0, long: LONG.ledge, rate: 10, flat: true, at: t => {
+    const on = during(t, 0.2, 5.1, 0.9), slip = during(t, 4.9, 6.8, 0.4), idle = Math.sin(t / LONG.ledge * TAU * 3) * on;
+    return { lean: [0.05 + 0.3 * slip, -0.24 * on - 0.3 * slip], nod: 0.25 * slip - 0.05 * on, look: -0.5 * on + 0.9 * slip + 0.1 * idle,
+      left: { at: [mix(-0.3, mix(-0.56, -0.5, slip), Math.max(on, slip)), mix(0.98, mix(1.26, 0.92, slip), Math.max(on, slip)), mix(0.08, 0.24, Math.max(on, slip))], points: [0.35, -0.25 - 0.3 * slip, 0.9], faces: [0, -1, -0.2], pole: [-1, mix(-0.5, -0.15, on), -0.3] },
+      right: { at: [-0.27 - 0.25 * slip, 0.99 + 0.4 * slip, 0.07 + 0.1 * slip], points: [mix(0.6, -0.6, slip), mix(-0.5, 0.5, slip), 0.4], faces: [0.6, 0.1, -0.6], pole: [-1, 0, -0.5] },
+      legs: { hips: [0.11 * on + 0.1 * slip, -0.02 - 0.1 * slip, 0], left: { at: [-0.13 - 0.14 * slip, 0, -0.03], turn: 0.25 }, right: { at: [mix(-0.13, 0.17, on), 0.05 * Math.sin(on * Math.PI), 0.11 * on], turn: 0.2 - 0.3 * on, heel: 0.55 * on } } };
+  } },
+  /** A balloon on a string that would rather be somewhere else, and takes her along. */
+  balloon: { sex: 0, long: LONG.balloon, rate: 10, flat: true, at: t => {
+    const held = ease(t, 0, 1.4) * (1 - ease(t, 8.9, 9.9)), tug = during(t, 1.6, 2.6, 0.45) * 0.5, up = ease(t, 2.8, 4.2) * (1 - ease(t, 7, 8.3)), kick = Math.sin(t * 5.2) * up, sway = Math.sin(t * 1.5) * up, high = 0.3 * up + 0.05 * tug, hang = (late: number) => 0.16 * Math.max(0, Math.sin(t * 5.2 + late)) * up;
+    return { lean: [-0.06 * up, 0.14 * sway], nod: -0.5 * Math.max(held * 0.6, up), twist: 0.15 * sway,
+      right: { at: [mix(-0.28, -0.1, held), mix(0.98, 1.66 + 0.2 * Math.max(tug * 1.4, up) + high, held), mix(0.08, 0.2, held)], points: [mix(0.1, 0.5, held), mix(-1, 0.55, held), 0.4], faces: [0.8, 0, -0.5], pole: [-1, -0.3, 0.1] },
+      left: { at: [-0.3 - 0.33 * up - 0.1 * tug, 0.98 + 0.42 * up + 0.1 * kick + high, 0.08], points: [-0.3 - 0.6 * up, -1 + 1.1 * up, 0.25], faces: [0.3, -0.9, 0.2], pole: [-0.5, -0.8, -0.5] },
+      legs: { hips: [0.05 * sway, high, 0], right: { at: [-0.11, high * 0.9 + hang(0), -0.04 + 0.2 * kick], turn: 0.25, heel: 0.7 * Math.max(up, tug) }, left: { at: [-0.11, high * 0.9 + hang(Math.PI), -0.04 - 0.2 * kick], turn: 0.25, heel: 0.7 * Math.max(up, tug) } } };
+  } },
+  /** She finds a flower, smells it, and gives it to you. */
+  flower: { sex: 0, long: LONG.flower, rate: 10, flat: true, at: t => {
+    const down = during(t, 0.3, 2.3, 0.8), nose = during(t, 2, 4.7, 0.6), give = during(t, 4.5, 7.8, 0.7), sniff = nose * 0.5 * (1 + Math.sin(t * 5)), heart = Math.max(nose, give), rest: Three = [-0.28, 0.98, 0.1];
+    const hand: Three = [mix(mix(mix(rest[0], -0.02, nose), -0.1, give), -0.05, down), mix(mix(mix(rest[1], 1.42, nose), 1.3, give), 0.34, down), mix(mix(mix(rest[2], 0.2, nose), 0.58, give), 0.5, down)];
+    return { lean: [0.85 * down + 0.16 * give - 0.1 * sniff, 0.05 * give], nod: 0.2 * down + 0.16 * nose - 0.3 * sniff - 0.1 * give, look: 0.15 * give,
+      right: { at: hand, points: [mix(0.5, 0.25, give), mix(0.35, 0.3, give) - 1.2 * down, 0.7], faces: [0.8, 0.1, -0.4], pole: [-1, -0.6, -0.1] },
+      left: { at: [mix(-0.3, -0.02, heart), mix(0.98, 1.27, heart) - 0.3 * down, mix(0.08, 0.16, heart)], points: [mix(0.1, 0.95, heart), mix(-1, 0.25, heart), 0.1], faces: [mix(0.9, 0, heart), 0, -Math.max(0.2, heart)], pole: [-0.9, -0.6, -0.2] },
+      legs: { hips: [0, -0.34 * down - 0.02, -0.2 * down], right: { at: [-0.12, 0, -0.18 * down - 0.02], turn: 0.25, heel: 0.55 * down }, left: { at: [-0.13, 0, 0.14 * Math.max(down, give)], turn: 0.25 } } };
+  } },
+  /** Three balls that nobody else can see. */
+  juggle: { sex: 0, long: LONG.juggle, rate: 15, at: t => {
+    const hand = (late: number): Hand => { const a = (t / 0.8 + late) * TAU; return { at: [-0.25 - 0.09 * Math.cos(a), 1.08 - 0.1 * Math.sin(a), 0.36], points: [0.15, 0.25, 0.95], faces: [0.1, 1, -0.2], pole: [-0.6, -1, -0.2] }; }, side = Math.sin(t / LONG.juggle * TAU);
+    return { nod: -0.34, look: 0.2 * side, twist: 0.06 * side, lean: [-0.04, 0], right: hand(0), left: hand(0.5), legs: { hips: [0.03 * side, -0.05 + 0.02 * Math.cos(t / 0.4 * TAU), 0], right: { at: [-0.17, 0, -0.03], turn: 0.35 }, left: { at: [-0.17, 0, -0.03], turn: 0.35 } } };
+  } },
+  /** Silk after silk out of a closed hand. */
+  silks: { sex: 1, long: LONG.silks, rate: 12, at: t => { const [fist, pull] = pulling(t), far = (fist[0] - pull[0]) / 0.71; return { twist: -0.1 * far, nod: 0.1,
+    left: { at: [-fist[0] - 0.02, fist[1], fist[2] - 0.06], points: [0.75, 0.15, 0.6], faces: [0.5, 0.3, -0.8], pole: [-0.9, -0.7, -0.1] }, right: { at: [pull[0] - 0.05, pull[1] - 0.02, pull[2] - 0.05], points: [mix(0.8, -0.2, far), mix(0.1, 0.8, far), 0.5], faces: [mix(0.3, 0.9, far), mix(-0.6, 0, far), -0.5] } }; } },
+  /** Off the ground, arms out, toes pointing down. */
+  lift: { sex: 1, long: LONG.lift, rate: 8, flat: true, at: t => { const up = rising(t) / 0.42, sway = Math.sin(t * 1.3) * up, hand = (side: number): Hand => ({ at: [mix(-0.34, -0.62, up), mix(1.1, 1.38, up) + 0.05 * sway * side, mix(0.25, 0.14, up)], points: [-0.8, 0.25, 0.45], faces: [0.05, mix(0.9, -0.8, up), 0.35] });
+    return { nod: -0.16 * up, lean: [-0.05 * up, 0.05 * sway], right: hand(1), left: hand(-1), legs: { hips: [0, 0.1 * up, 0], right: { at: [-0.1, 0.13 * up, -0.03 - 0.16 * up], turn: 0.2, heel: 0.95 * up }, left: { at: [-0.1, 0.08 * up, 0.01 * up], turn: 0.2, heel: 0.8 * up } } }; } },
   /** A wall that is not there. The hands take turns to feel along it, up on the toes and down at the knees, and lie still while they touch it. */
   wall: { sex: 0, long: LONG.wall, rate: 10, flat: true, at: t => {
     const over = (t: number) => 0.24 * Math.sin(t / LONG.wall * TAU), tall = (t: number) => during(t, 0.5, 3, 0.8), low = (t: number) => during(t, 3.7, 7.3, 1.1), BEAT = 0.8;

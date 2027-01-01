@@ -19,14 +19,20 @@ export const WORDS: Record<string, string> = {
   d1: '\'Ello darlin\'! \'Appy New Year to ya!', d2: 'Ooh, look at you, all dressed up! Give us a twirl!', d3: 'I told that statue a joke. Not a flicker. Miserable so-and-so.', d4: 'New year, new me! Well. Same me, new \'at.', d5: 'You on your own, love? Come and \'ave a dance by the music!', d6: 'That mime\'s been stuck be\'ind that wall all day. Someone wanna find \'er a door?',
   c1: 'Well, howdy! Happy New Year, friend!', c2: 'Y\'all call this cold? Okay. Yeah. This is real cold.', c3: 'Back home, everything\'s bigger. But that Town Hall? That\'ll do just fine.', c4: 'Stick around till midnight! I hear the whole sky\'s gonna light up!', c6: 'You have yourself a wonderful evening now, y\'hear?',
   a1: 'Hey! Happy New Year! Oh my gosh, I love your look!', a2: 'I came for the magic show, I\'m staying for the music. This place is everything!', a3: 'Is that guy a statue, or is he just ignoring me? I get that a lot.', a4: 'Ten, nine, eight... okay, I\'m just practicing. Happy New Year!', a5: 'If you wanna say something to everybody, grab a free corner. They\'re free! It\'s in the name!', a6: 'Okay, that mime is trapped and nobody is helping. This is so New York.',
+  r6: 'That fella with the guitar? Proper pipes on \'im. Round the back, by the big tree.', r7: 'I chucked a penny in that fountain. Wished for me penny back.', r8: 'Me knees are gone, but I can still do the twist. Watch!', r9: 'My missus says I talk too much. I told \'er all about it. Took three hours.',
+  d7: 'Them dancers! I\'d be up there meself if it weren\'t for me \'ip.', d8: 'I ain\'t lost, love. I\'m just enjoyin\' all the streets twice.', d9: 'That magician pulled a coin out me ear. I kept it.', d0: 'You\'ve got a lovely face, you \'ave. Does it \'urt?',
+  c5: 'Name\'s Chuck. I wave at everybody. Saves time.', c7: 'I asked that statue for directions. Worst tour guide I ever had.', c8: 'Found me a fountain with horses in it. Now that is plumbin\'.', c9: 'I know one dance, friend, and here it comes!',
+  a7: 'I\'ve walked around this square like nine times. It\'s my cardio.', a8: 'Did you see him float? He floated! No strings! I checked!', a9: 'Pro tip: clap next to the mime. Just trust me.', a0: 'I don\'t dance in public. Okay, fine, one song.',
 };
+/** What their hands and feet do with a line, where talking with the hands is not enough. By number, as in the bar: laugh, cheer, dance. */
+const DEEDS: Record<string, number> = { r7: 4, r8: 6, d8: 4, d0: 4, d5: 6, c5: 1, c9: 6, a8: 3, a9: 2, a0: 6 };
 /** The ones for the turn of the year, those that are only true before midnight, and those about the cold. */
 const PARTY = new Set(['r1', 'd1', 'd4', 'c1', 'a1', 'a4']), BEFORE = new Set(['r4', 'c4', 'a4']), COLD = new Set(['r2', 'c2']);
 const REGULARS: Who[] = [
-  { body: 14, from: [6, 2], quick: 1.15, lines: ['r1', 'r3', 'r4', 'r5', 'r2'] },
-  { body: 2, from: [-6, -8], quick: 1.05, lines: ['d1', 'd2', 'd3', 'd6', 'd5', 'd4'] },
-  { body: 18, from: [15, -12], quick: 0.95, lines: ['c1', 'c3', 'c4', 'c2', 'c6'] },
-  { body: 3, from: [-14, -16], quick: 1.25, lines: ['a1', 'a2', 'a4', 'a3', 'a5', 'a6'] },
+  { body: 14, from: [6, 2], quick: 1.15, lines: ['r1', 'r3', 'r4', 'r5', 'r8', 'r2', 'r6', 'r9', 'r7'] },
+  { body: 2, from: [-6, -8], quick: 1.05, lines: ['d1', 'd2', 'd3', 'd6', 'd5', 'd9', 'd4', 'd7', 'd0', 'd8'] },
+  { body: 18, from: [15, -12], quick: 0.95, lines: ['c1', 'c3', 'c4', 'c9', 'c2', 'c7', 'c5', 'c8', 'c6'] },
+  { body: 3, from: [-14, -16], quick: 1.25, lines: ['a1', 'a2', 'a4', 'a3', 'a8', 'a5', 'a0', 'a6', 'a9', 'a7'] },
 ];
 /** How near they notice you, how near they come, how long they leave you be between two of them, and before the same one comes again. */
 const SEES = 11, CLOSE = 1.7, PEACE = 14, AGAIN = 75;
@@ -50,12 +56,12 @@ export function folk(people: People, corners: Corner[], winter: boolean, dice = 
     }
     return settle(2 + dice() * 4, -8 - dice() * 4, corners);
   };
-  const all = REGULARS.map((who, i) => ({ ...who, n: FOLK + i, at: settle(...who.from, corners), to: settle(...who.from, corners), face: 0, wait: 1 + i * 2, met: -1e3, next: 0, line: '', until: 0, begun: 0, hands: 0, stuck: 0 }));
+  const all = REGULARS.map((who, i) => ({ ...who, n: FOLK + i, at: settle(...who.from, corners), to: settle(...who.from, corners), face: 0, wait: 1 + i * 2, met: -1e3, next: 0, line: '', until: 0, begun: 0, hands: 0, stuck: 0, speed: 0, was: settle(...who.from, corners) }));
   type One = typeof all[number];
   /** One step towards a place, round whatever stands in between. */
   const go = (one: One, x: number, z: number, dt: number) => {
     const dx = x - one.at[0], dz = z - one.at[1], away = Math.hypot(dx, dz); if (away < 0.06) return true;
-    const pace = Math.min(away, one.quick * dt); let [nx, nz] = [one.at[0] + dx / away * pace, one.at[1] + dz / away * pace];
+    one.speed = Math.min(one.quick, one.speed + 2.6 * dt, away / 0.2 + 0.1); const pace = Math.min(away, one.speed * dt); let [nx, nz] = [one.at[0] + dx / away * pace, one.at[1] + dz / away * pace];
     for (const { x: sx, z: sz, room } of SOLID) {
       const rx = nx - sx, rz = nz - sz, off = Math.hypot(rx, rz); if (off >= room + 0.35 || !off) continue;
       // They go past on the side they are already on.
@@ -83,7 +89,7 @@ export function folk(people: People, corners: Corner[], winter: boolean, dice = 
           if (one.line) {
             one.face = Math.atan2(dx, dz);
             // Their hands wait until their feet have stopped. The first time they wave.
-            if (one.hands && time > one.hands) { one.hands = 0; if (one.next === 1) people.emote(one.n, 1); else people.talk(one.n, WORDS[one.line].length); }
+            if (one.hands && time > one.hands) { one.hands = 0; const deed = DEEDS[one.line] ?? (one.next === 1 ? 1 : 0); if (deed) people.emote(one.n, deed); else people.talk(one.n, WORDS[one.line].length); }
             if (time > one.until) { one.line = ''; one.met = time; one.to = stroll(...one.at); one.wait = 0.4; guest = null; peace = PEACE; }
           } else if (away <= CLOSE + 0.15) {
             one.face = Math.atan2(dx, dz); const lines = fitting(one.lines, now, winter), line = lines[one.next++ % lines.length];
@@ -92,7 +98,8 @@ export function folk(people: People, corners: Corner[], winter: boolean, dice = 
           } else if (go(one, you.x - dx / away * CLOSE, you.z - dz / away * CLOSE, dt) || time - one.begun > 22) { one.met = time; one.wait = 0; one.to = stroll(...one.at); guest = null; peace = 5; }
         } else if (one.wait > 0) { one.wait -= dt; if (one.wait <= 0) one.to = stroll(...one.at); }
         else if (go(one, ...one.to, dt)) { one.stuck = 0; one.wait = 4 + dice() * 9; }
-        people.move(one.n, [...one.at, one.face, 0]);
+        if (one.was === one.at) one.speed = 0; one.was = one.at;
+        people.move(one.n, [...one.at, one.face, 0], true);
       }
     },
     /** The line somebody is saying, for the bubble over their head. */

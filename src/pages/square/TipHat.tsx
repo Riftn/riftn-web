@@ -8,12 +8,12 @@ import type { SquareLine, TipTrouble } from './useSquare';
 const Buy = lazy(() => import('@/components/app/live/LiveGiftBuyDrawer').then(({ LiveGiftBuyDrawer }) => ({ default: LiveGiftBuyDrawer })));
 
 /**
- * The hat of a street performer, for whoever stands by it. Nothing is taken
+ * The hat of a street performer, for whoever tapped them or looks into it. Nothing is taken
  * before the amount has been picked and then confirmed. `to` is the
  * performer's id on the server; the magician, the mime, the statue and the
  * busker all use this one. So does the fountain, where it is called a wish.
  */
-export function TipHat({ to, square, embedded, signIn }: { to: string; square: SquareLine; embedded: boolean; signIn: () => void }) {
+export function TipHat({ to, square, embedded, signIn, onOpen }: { to: string; square: SquareLine; embedded: boolean; signIn: () => void; /** From here on a glance aside does not take it away. */ onOpen: () => void }) {
   const { t, i18n } = useTranslation(), { tips, me, purse, tip } = square;
   const [open, setOpen] = useState(false);
   const [pick, setPick] = useState(0);
@@ -56,7 +56,7 @@ export function TipHat({ to, square, embedded, signIn }: { to: string; square: S
     offer: t('square.tip', 'Leave a tip'), thanks: t('square.tipThanks', 'Thank you! Watch what happens'), where: t('square.tipWhere', 'Tips are in tokens and go to Riftn.'),
     have: (tokens: string) => t('square.tipHave', { defaultValue: 'You have {{tokens}} tokens. Tips go to Riftn.', tokens }), pay: (tokens: string) => t('square.tipPay', { defaultValue: 'Tip {{tokens}} tokens', tokens }),
   };
-  if (!open) return <button className="square-main square-offer" onClick={() => me.signedIn ? setOpen(true) : signIn()}>{words.offer}</button>;
+  if (!open) return <button className="square-main square-offer" onClick={() => { if (!me.signedIn) { signIn(); return; } onOpen(); setOpen(true); }}>{words.offer}</button>;
   return <section ref={panel} tabIndex={-1} className="square-panel square-tip" aria-label={words.offer} onKeyDown={event => { if (event.key === 'Escape') setOpen(false); }}>
     <header><h2>{words.offer}</h2><button className="square-icon" aria-label={t('common.close', 'Close')} onClick={() => setOpen(false)}><Close /></button></header>
     {state === 'thanks' ? <p role="status" className="square-thanks">{words.thanks}</p> : <>

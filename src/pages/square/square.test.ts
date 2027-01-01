@@ -7,8 +7,8 @@ import { carols, syne } from './carols';
 import { coated, dyed, HOODED } from './coats';
 import { landing as drop, LEVEL, REACH as SPAN, WATER } from './fountain';
 import { EARSHOT, loud } from './rushing';
-import { dancing, FIRST as DANCERS, ROUND, SET } from './dancers';
-import { DANCES, lessons } from './dances';
+import { dancing, FIRST as DANCERS, PLACES, ROUND, SET } from './dancers';
+import { DANCES, lessons, SHOWN } from './dances';
 import { dawn } from './dawn';
 import { fireworks } from './fireworks';
 import { open, unpacker } from './files';
@@ -23,9 +23,12 @@ import { looks, pace, remember, suits, type Light } from './pace';
 import { climbing, ROUND as CLIMB } from './climb';
 import { fading } from './fading';
 import { fitting, FOLK, folk, spoken, WORDS } from './folk';
+import { chase } from './chase';
+import { follow, heard, remaining, sent, trail, type Line } from './follow';
 import { cadence, gait, GRACE, HOLD, landing, matched, snowy, stamina } from './gait';
 import { left, lines, near as dressed, scene, sign, since, turning, until } from './newyear';
 import { overheads, settled } from './tags';
+import { before, beside, facing, GONE as LEFT, inSight, TAP, THINGS, touched, type Thing } from './reach';
 import { pointed } from './tap';
 import { HATS, hats } from './hats';
 import { drifts, tracks } from './snow';
@@ -35,7 +38,8 @@ import { snowmen } from './snowmen';
 import type { RadioStation } from '@/lib/api/radio-browser';
 import { carries, playable } from './radio';
 import { BAR, part, queue } from './songs';
-import { BACK, conjuring, GONE, LINES, SHOW, thanks } from './troupe';
+import { rising } from './routines';
+import { BACK, conjuring, GONE, LINES, MIME, SHOW, standing, STIR, thanks } from './troupe';
 import { speaking } from './voice';
 import { stroller, strollers, VISITORS } from './visitors';
 import { KEEP, added, recalled, far, near } from './wire';
@@ -94,6 +98,47 @@ describe('tapping a microphone', () => {
     expect(tap(...at(0), i => i !== 0)).toBe(-1);
     const away = camera.clone(); away.rotateY(Math.PI); away.updateMatrixWorld();
     for (let x = 0; x <= 1000; x += 50) for (let y = 0; y <= 600; y += 50) expect(pointed(x, y, 1000, 600, away, corners, () => true)).toBe(-1);
+  });
+});
+
+describe('tapping the radio, a performer or the fountain', () => {
+  /** Somebody so far from a thing, on its side towards `from`, looking at a place, upright on a phone or on a desktop. */
+  const look = (you: { x: number; z: number }, to: [number, number], phone = false) => {
+    const camera = new PerspectiveCamera(phone ? 70 : 62, phone ? 390 / 844 : 1000 / 600, 0.1, 900), yaw = Math.atan2(you.x - to[0], you.z - to[1]), over = phone ? 0 : 0.7;
+    camera.position.set(you.x + Math.sin(yaw) * 5 + Math.cos(yaw) * over, 2.7, you.z + Math.cos(yaw) * 5 - Math.sin(yaw) * over);
+    camera.lookAt(you.x - Math.sin(yaw) * 6 + Math.cos(yaw) * over, 2.2, you.z - Math.cos(yaw) * 6 - Math.sin(yaw) * over); camera.updateMatrixWorld(); return camera;
+  };
+  const all = Object.keys(THINGS) as Thing[], yes = () => true;
+  const from = (thing: Thing, far: number) => { const { x, z } = THINGS[thing], a = thing === 'fountain' ? 0 : heading(THINGS[thing]); return { x: x + Math.sin(a) * far, z: z + Math.cos(a) * far }; };
+  const tap = (thing: Thing, far: number, phone: boolean, may: (thing: Thing) => boolean = yes, high = 1.4) => {
+    const you = from(thing, far), { x, z } = THINGS[thing], camera = look(you, [x, z], phone), [w, h] = phone ? [390, 844] : [1000, 600], at = new Vector3(x, high, z).project(camera);
+    return touched((at.x + 1) / 2 * w, (1 - at.y) / 2 * h, w, h, camera, you, may);
+  };
+  it('finds each of them under the finger, on a phone and on a desktop', () => {
+    for (const thing of all) for (const phone of [false, true]) expect(tap(thing, thing === 'fountain' ? 11 : 6, phone, one => one === thing), thing).toBe(thing);
+  });
+  it('finds nothing beside them, in the sky, from far off, or where it would do nothing', () => {
+    for (const thing of all) { expect(tap(thing, 11, false, yes, 9), thing).toBe(''); expect(tap(thing, TAP + 8, false, one => one === thing), thing).toBe(''); expect(tap(thing, 11, false, () => false), thing).toBe(''); }
+    const you = from('radio', 9); expect(touched(60, 300, 1000, 600, look(you, [STAND.x, STAND.z]), you, one => one === 'radio')).toBe('');
+  });
+  it('lets whatever stands in front win, a microphone as well', () => {
+    const you = from('radio', 9), camera = look(you, [STAND.x, STAND.z]), { x, y } = new Vector3(STAND.x, 1.4, STAND.z).project(camera), at = (least?: number) => touched((x + 1) * 500, (1 - y) * 300, 1000, 600, camera, you, one => one === 'radio', least);
+    expect(at(40)).toBe('radio'); expect(at(5)).toBe('');
+  });
+  it('keeps what was tapped while it is on the screen and near, and no longer', () => {
+    const { x, z } = STAND, you = from('radio', 9), far = from('radio', LEFT + 1);
+    for (const phone of [false, true]) { expect(inSight('radio', you, look(you, [x, z], phone))).toBe(true); expect(inSight('radio', you, look(you, [2 * you.x - x, 2 * you.z - z], phone))).toBe(false); }
+    expect(inSight('radio', far, look(far, [x, z]))).toBe(false);
+  });
+  it('offers a tip right next to the box and looking at it, never for only being near, and the radio never by itself', () => {
+    for (const thing of all.filter(one => one !== 'radio')) {
+      const { x, z, box } = THINGS[thing], [bx, bz] = box!, away = Math.hypot(bx - x, bz - z) || 1, [dx, dz] = thing === 'fountain' ? [0, 1] : [(bx - x) / away, (bz - z) / away], off = thing === 'fountain' ? FOUNTAIN.room + 1 : 1.4;
+      const [px, pz] = settle(bx + dx * off, bz + dz * off, []), you = { x: px, z: pz }, back: [number, number] = [2 * px - bx, 2 * pz - bz];
+      for (const phone of [false, true]) { expect(before(you, look(you, [bx, bz], phone)), thing).toBe(thing); expect(before(you, look(you, back, phone)), thing).toBe(''); expect(before(you, look(you, [px + bz - pz, pz - bx + px], phone)), thing).toBe(''); }
+      const step = { x: px + dx * 3, z: pz + dz * 3 }; expect(facing(thing, step, look(step, [bx, bz]), true), thing).toBe(false); expect(beside(you)).toBe(thing);
+    }
+    for (let far = STAND.room; far < 12; far += 0.5) { const you = from('radio', far); expect(before(you, look(you, [STAND.x, STAND.z]))).toBe(''); }
+    expect(beside(from('radio', 4))).toBe('radio');
   });
 });
 
@@ -500,12 +545,19 @@ describe('the street performers', () => {
     expect(conjuring(SHOW * 4 + BACK + 1)).toMatchObject({ away: false, where: 1 });
     expect(conjuring(SHOW * 5 - 0.1).where).toBe(0);
   });
+  it('have a second show in between, and never the same pose or the same silence for long', () => {
+    const first = new Set<string>(), second = new Set<string>(); for (let t = 0; t < SHOW; t += 0.5) { first.add(conjuring(SHOW * 4 + t).move); second.add(conjuring(SHOW * 5 + t).move); expect(conjuring(SHOW * 5 + t)).toMatchObject({ away: false, where: 0 }); }
+    for (const move of ['silks', 'lift']) { expect(first).not.toContain(move); expect(second).toContain(move); } expect(conjuring(SHOW * 5 + 35).tricks).toMatchObject({ orb: null, fire: 3 });
+    expect(new Set(Array.from({ length: 5 }, (_, i) => standing(STIR * i + 20).move)).size).toBe(5); expect(new Set(MIME.map(([, move]) => move)).size).toBeGreaterThan(9);
+    for (let t = 0; t < 10; t += 0.1) expect(rising(t)).toBeLessThan(1.1); expect(rising(0)).toBe(0); expect(rising(9.9)).toBeCloseTo(0);
+  });
   it('only say what is written down', () => {
-    for (const round of [0, 1]) for (const [, name] of conjuring(SHOW * round).cues) expect(name.startsWith('fx-') || name in LINES).toBe(true);
+    for (const round of [0, 1, 2, 3]) for (const [, name] of conjuring(SHOW * round).cues) expect(name.startsWith('fx-') || name in LINES).toBe(true);
   });
   it('bring the statue to life for a tip, longer for a big one, and back again', () => {
     const lasts = (big: boolean) => { let t = 0; while (thanks(t, big)) t += 0.1; return t; };
     expect(thanks(1, false)?.move).toBe('wave'); expect(thanks(6, true)?.move).toBe('dance');
+    expect(new Set([0, 1, 2].map(which => thanks(6, true, which)?.move)).size).toBe(3);
     expect(lasts(true)).toBeGreaterThan(lasts(false) + 5); expect(lasts(true)).toBeLessThan(20);
   });
   it('climb on the spot, with a foot near the ground all the time', () => {
@@ -583,15 +635,23 @@ describe('the wishing fountain', () => {
 describe('the dancers', () => {
   const file = gunzipSync(readFileSync('public/square/moves.bin.gz')), data = file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer;
   it('do every dance once a round, together and by the clock', () => {
-    expect(new Set(SET.map(([move]) => move))).toEqual(new Set(DANCES)); const seen = new Set<string>(); for (let t = 0; t < ROUND; t += 0.5) seen.add(dancing(ROUND * 9 + t).move);
-    for (const move of DANCES) expect(seen).toContain(move); expect(dancing(ROUND * 3 + 1)).toEqual(expect.objectContaining({ move: 'ymca' })); expect(DANCERS).toBeGreaterThan(FOLK + 4);
+    const all = [...DANCES, ...SHOWN]; expect(new Set(SET.map(([move]) => move))).toEqual(new Set(all)); const seen = new Set<string>(); for (let t = 0; t < ROUND; t += 0.5) seen.add(dancing(ROUND * 9 + t).move);
+    for (const move of all) expect(seen).toContain(move); expect(dancing(ROUND * 3 + 1)).toEqual(expect.objectContaining({ move: 'ymca' })); expect(DANCERS).toBeGreaterThan(FOLK + 4);
+  });
+  it('stand another way for every dance, with room between them, and walk over without bumping into each other', () => {
+    expect(PLACES).toHaveLength(SET.length); expect(new Set(PLACES.map(place => JSON.stringify([...place].sort()))).size).toBeGreaterThan(4);
+    for (const [k, here] of PLACES.entries()) {
+      const next = PLACES[(k + 1) % PLACES.length];
+      for (let i = 0; i < 4; i++) { expect(Math.hypot(...here[i])).toBeLessThan(FLOOR.room); expect(Math.hypot(next[i][0] - here[i][0], next[i][1] - here[i][1])).toBeLessThan(4.2); }
+      for (let go = 0; go <= 1; go += 0.05) for (let i = 0; i < 4; i++) for (let j = 0; j < i; j++) { const at = (n: number) => [0, 1].map(k => here[n][k] + (next[n][k] - here[n][k]) * go), [a, b] = [at(i), at(j)]; expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeGreaterThan(0.6); }
+    }
   });
   it('have poses in which feet reach the ground, and hips the bench or the stones', () => {
     const { rows, learn } = lessons(data), poses = new Float32Array(rows * 28 * 8), spans = learn(poses, 2, 0);
     expect(poses.every(Number.isFinite)).toBe(true);
     // Where the ankles are: what a joint does to its own point at rest.
     const ankle = (row: number, joint: number) => { const o = (row * 28 + joint) * 8, [x, y, z, w, , ty] = poses.subarray(o, o + 8), v = [joint === 15 ? 0.1185 : -0.1185, 0.0995, -0.063]; const a = 2 * (y * v[2] - z * v[1]), b = 2 * (z * v[0] - x * v[2]), c = 2 * (x * v[1] - y * v[0]); return v[1] + w * b + (z * a - x * c) + ty * 2; };
-    for (const sex of [0, 1]) for (const move of DANCES) { const [from, count, rate] = spans[sex][move]; expect(count / rate).toBeGreaterThan(2);
+    for (const sex of [0, 1]) for (const move of [...DANCES, ...SHOWN]) { const [from, count, rate] = spans[sex][move]; const most = SET.find(([name]) => name === move)![1]; if ((SHOWN as readonly string[]).includes(move)) expect(most).toBeLessThan(count / rate); expect(count / rate).toBeGreaterThan(2);
       const lows = Array.from({ length: count }, (_, i) => Math.min(ankle(from + i, 15), ankle(from + i, 26))); expect(Math.min(...lows)).toBeGreaterThan(0.02); expect(lows.sort((a, b) => a - b)[count >> 1]).toBeLessThan(0.2); }
     expect(spans[1].ymca[0] - spans[0].ymca[0]).toBe(rows / 2);
   });
@@ -603,5 +663,41 @@ describe('sitting on the ground', () => {
   });
   it('is something some visitors do', () => {
     const rests = new Set<number>(); for (let k = 0; k < 60; k++) for (let t = 0; t < 900; t += 6) { const [px, pz, , move] = stroller(k, corners).at(t); if (resting(px, pz, move)) rests.add(move); } expect(rests).toEqual(new Set([1, 2])); expect(SOLID).toContain(FLOOR);
+  });
+});
+
+describe('walking somebody along who is heard of five times a second', () => {
+  /** Ten seconds of walking in a straight line, each place heard of when `late` says so. Tells how fast they went with every picture, once they were under way. */
+  const walk = (late: (i: number) => number, pictures = 1 / 60, quick = 1.9, move = 1) => {
+    const way = trail(0, 0), line: Line = { wait: 0.35 }, speeds: number[] = []; let i = 1, free = 0, behind = 0;
+    for (let t = 0; t < 14; t += pictures) {
+      for (;;) { const at = Math.max(free, i * 0.2 + late(i)); if (i > 50 || at > t) break; free = at; heard(way, line, [0, i * 0.2 * quick, 0, i < 50 ? move : 0], t); i++; }
+      const was = way.z; follow(way, line, pictures); if (t > 2.5 && t < 9.6) { speeds.push((way.z - was) / pictures); behind = Math.max(behind, t * quick - way.z); }
+    }
+    return { way, speeds, behind, slowest: Math.min(...speeds), quickest: Math.max(...speeds) };
+  };
+  it('keeps one pace, whatever the line does', () => {
+    const even = walk(() => 0.05); expect(even.slowest).toBeGreaterThan(1.7); expect(even.quickest).toBeLessThan(2.15);
+    // Half a second of nothing now and then, and everything at once after it.
+    const phone = walk(i => i % 9 === 0 ? 0.5 : 0.04 + i * 7 % 5 * 0.02); expect(phone.slowest).toBeGreaterThan(0.8); expect(phone.quickest).toBeLessThan(2.9);
+    const run = walk(i => i % 9 === 0 ? 0.5 : 0.05, 1 / 30, 4.6, 2); expect(run.slowest).toBeGreaterThan(2.3); expect(run.behind).toBeLessThan(4.6 * 1.3);
+  });
+  it('ends up exactly where they stopped', () => { for (const late of [() => 0.05, (i: number) => i % 7 ? 0.05 : 0.6]) { const { way } = walk(late); expect(way.z).toBeCloseTo(19, 3); expect(remaining(way)).toBe(0); expect(way.speed).toBe(0); } });
+  it('goes on a little by itself when nothing comes, and not for long', () => {
+    const way = trail(0, 0), line: Line = { wait: 0.35 }; for (let i = 1; i < 6; i++) heard(way, line, [0, i * 0.38, 0, 1], i * 0.2);
+    for (let i = 0; i < 600; i++) follow(way, line, 1 / 60);
+    expect(way.z).toBeGreaterThan(1.95); expect(way.z).toBeLessThan(2.7); expect(way.speed).toBe(0);
+  });
+  it('takes the straight way to a rough place, in the time there is', () => {
+    const way = trail(0, 0), line: Line = { wait: 0.35 }; sent(way, 6, 0, 0, 1.3, 6, 2.1); let t = 0; while (remaining(way) > 0.01 && t < 9) { follow(way, line, 1 / 60); t += 1 / 60; }
+    expect(t).toBeGreaterThan(2); expect(t).toBeLessThan(3);
+  });
+});
+
+describe('the camera behind somebody who walks', () => {
+  it('stays equally far behind, whether a picture took long or not', () => {
+    const at = new Vector3(), from = new Vector3(), to = new Vector3(), lags: number[] = [];
+    for (let i = 0; i < 300; i++) { const dt = i % 3 ? 1 / 60 : 1 / 20; from.copy(to); to.x += 4.6 * dt; chase(at, from, to, 10, dt); if (i > 150) lags.push(to.x - at.x); }
+    expect(Math.max(...lags) - Math.min(...lags)).toBeLessThan(0.001); expect(lags[0]).toBeCloseTo(0.46, 2);
   });
 });
