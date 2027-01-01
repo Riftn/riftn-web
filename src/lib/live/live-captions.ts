@@ -117,6 +117,9 @@ export function useLiveCaptionLine(streamId: string, wanted: boolean, language: 
       const { socket } = conn;
       const waiting = new Set<ReturnType<typeof setTimeout>>();
       let expiry: ReturnType<typeof setTimeout> | undefined;
+      // Catching up to live can make a newer caption due before an older one.
+      let received = 0;
+      let displayed = 0;
       const later = (run: () => void, ms: number) => {
         const timer = setTimeout(() => { waiting.delete(timer); run(); }, ms);
         waiting.add(timer);
@@ -139,8 +142,11 @@ export function useLiveCaptionLine(streamId: string, wanted: boolean, language: 
         const next = readLiveCaption(raw, streamId, reading);
         const late = behind();
         if (!next || late > LONGEST_DELAY_SEC) return;
+        const order = ++received;
         // Words and picture together, also for someone watching a little behind.
         later(() => {
+          if (order <= displayed) return;
+          displayed = order;
           setLine(next);
           clearTimeout(expiry);
           expiry = setTimeout(() => setLine(null), next.final ? FINAL_MS : INTERIM_MS);
