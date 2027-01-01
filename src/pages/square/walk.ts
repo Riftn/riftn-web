@@ -344,7 +344,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   // The fountain comes on its own, once the square is there: nobody waits for it, and without it the square is still whole.
   let wishes: Fountain | null = null;
   const raise = async () => {
-    const made = await fountain(renderer, await loadFountain(), { time: place.time, high: place.high, light: place.light, stone: place.corner, fine });
+    const made = await fountain(renderer, await loadFountain(fine), { time: place.time, high: place.high, light: place.light, stone: place.corner, fine });
     if (dead) return;
     await renderer.compileAsync(made.group, camera, scene); if (dead) return;
     scene.add(made.group); wishes = made;

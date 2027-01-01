@@ -10,13 +10,13 @@ import { shine } from './stone';
 type Shape = Record<'points' | 'index', [number, number, number]>;
 type Plan = Record<'near' | 'far' | 'falls', Shape>;
 /** How high the water stands, how far out it reaches, and how far the file's numbers go, in metres. */
-export const LEVEL = 0.42, WATER = 5.16, REACH = 5.2;
+export const LEVEL = 0.42, WATER = 5.16, REACH = 6;
 /** How many rings on the water can be seen at once. */
 const RINGS = 6;
 
 /** Fetched once the square itself is there, so that nobody waits for it. */
-export async function loadFountain() {
-  const [reader, data, bumps] = await Promise.all([unpacker(), unzip('/square/world/fountain.bin.gz'), picture('/square/world/fountain.webp')]);
+export async function loadFountain(fine: boolean) {
+  const [reader, data, bumps] = await Promise.all([unpacker(), unzip('/square/world/neptune.bin.gz'), picture(`/square/world/neptune${fine ? '-fine' : ''}.webp`)]);
   return { reader, data, bumps };
 }
 
@@ -47,8 +47,8 @@ function basin(fine: boolean) {
 
 /**
  * The wishing fountain in the middle of the square, after the Trevi in Rome:
- * Oceanus on his shell, the wild horse and the calm one with their tritons,
- * the rocks, and the water that comes down over three bowls. One half of it
+ * the god of the sea on his shell, the wild horse with the man who holds it,
+ * the calm one, the triton with his conch, the rocks, and the water that comes down over three bowls. One half of it
  * stands there twice, back to back, so it has a front wherever you come from.
  */
 export async function fountain(renderer: T.WebGLRenderer, { reader, data, bumps }: Awaited<ReturnType<typeof loadFountain>>, { time, high, light, stone, fine }: { time: { value: number }; high: { value: number }; light: Lights; stone: T.Material; fine: boolean }) {
@@ -77,15 +77,15 @@ export async function fountain(renderer: T.WebGLRenderer, { reader, data, bumps 
   const marble = (full: boolean) => new T.ShaderMaterial({
     uniforms, side: full ? T.FrontSide : T.DoubleSide,
     vertexShader: `
-      uniform vec3 flash; uniform vec4 places[${many}]; uniform vec3 tints[${many}]; uniform float reaches[${many}]; attribute float turn, ao; ${full ? 'attribute vec2 face;' : ''} varying vec3 vAt, vP, vLight; varying float vAo, vTurn; varying vec2 vUv; ${full ? '' : 'varying vec3 vN;'}
+      uniform vec3 flash; uniform vec4 places[${many}]; uniform vec3 tints[${many}]; uniform float reaches[${many}]; attribute float turn, ao, figure; ${full ? 'attribute vec2 face;' : ''} varying vec3 vAt, vP, vLight; varying float vAo, vTurn, vFigure; varying vec2 vUv; ${full ? '' : 'varying vec3 vN;'}
       void main() {
-        vec3 p = position * ${REACH.toFixed(1)}, way = vec3(turn, 1., turn), at = (modelMatrix * vec4(p * way, 1.)).xyz; vP = p; vAo = ao; vTurn = turn; ${full ? 'vUv = vec2(face.x, 1. - face.y);' : 'vN = normal; vUv = vec2(0.);'}
+        vec3 p = position * ${REACH.toFixed(1)}, way = vec3(turn, 1., turn), at = (modelMatrix * vec4(p * way, 1.)).xyz; vP = p; vAo = ao; vTurn = turn; vFigure = figure; ${full ? 'vUv = vec2(face.x, 1. - face.y);' : 'vN = normal; vUv = vec2(0.);'}
         // The holograms and the fireworks light it as a whole: which way each stone leans is lost in the dark anyway.
         vec3 l = flash * .55; for (int i = 0; i < ${many}; i++) if (places[i].w > .01) { float r = distance(places[i].xyz, at) / reaches[i]; l += tints[i] * places[i].w / (1. + r * r * 3.) * max(0., 1. - r / 4.5); }
         vLight = l; vAt = at; gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
       }`,
     fragmentShader: `
-      uniform sampler2D map; uniform float time; varying vec3 vAt, vP, vLight; varying float vAo, vTurn; varying vec2 vUv; ${full ? '' : 'varying vec3 vN;'} ${haze} ${shine} ${gone} ${lamps} ${full ? `
+      uniform sampler2D map; uniform float time; varying vec3 vAt, vP, vLight; varying float vAo, vTurn, vFigure; varying vec2 vUv; ${full ? '' : 'varying vec3 vN;'} ${haze} ${shine} ${gone} ${lamps} ${full ? `
       /** How high the stone lies there, and how it leans. */
       vec3 bumps(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3. - 2. * f), d = 6. * f * (1. - f); float a = grain(i), b = grain(i + vec2(1, 0)), c = grain(i + vec2(0, 1)), e = grain(i + vec2(1, 1)); return vec3(mix(mix(a, b, u.x), mix(c, e, u.x), u.y), d * vec2(mix(b - a, e - c, u.y), mix(c - a, e - b, u.x))); }
       vec3 rough(vec2 q, float rock) {
@@ -94,27 +94,29 @@ export async function fountain(renderer: T.WebGLRenderer, { reader, data, bumps 
       }` : ''}
       void main() {
         if (lost(vAt)) discard;
-        vec3 n = normalize(${full ? 'texture2D(map, vUv).rgb * 2. - 1.' : 'vN'}), p = vP, v = normalize((cameraPosition - vAt) * vec3(vTurn, 1., vTurn));
+        vec3 told = ${full ? 'texture2D(map, vUv).rgb * 2. - 1.' : 'vN'}, n = normalize(told), p = vP, v = normalize((cameraPosition - vAt) * vec3(vTurn, 1., vTurn));
+        // How long the arrow in the picture is tells how deep the spot lies: in a fold, between the curls, under an arm.
+        float open_ = ${full ? 'clamp((length(told) - .4) / .58, 0., 1.)' : '1.'}, shade = ${full ? 'mix(vAo, .15 + .85 * open_, vFigure)' : 'vAo'};
         ${full ? `// What the chisel and the weather did to it is too fine for the shape: deep on the rocks, hardly there on the figures.
-        float rock = smoothstep(2.1, 1.5, p.y), clear = smoothstep(17., 5., distance(cameraPosition, vAt)); float side = smoothstep(.4, .6, abs(n.x) / (abs(n.x) + abs(n.z) + .35 * abs(n.y) + .01)), bump = 0.; vec3 way = vec3(0.);
+        float rock = 1. - vFigure, clear = smoothstep(17., 5., distance(cameraPosition, vAt)); float side = smoothstep(.4, .6, abs(n.x) / (abs(n.x) + abs(n.z) + .35 * abs(n.y) + .01)), bump = 0.; vec3 way = vec3(0.);
         if (side < 1.) { vec3 h = rough(vec2(p.x, p.y * 1.2 - p.z * .7), rock) * (1. - side); bump += h.x; way += vec3(h.y, h.z * 1.2, -h.z * .7); }
         if (side > 0.) { float to = sign(p.x); vec3 h = rough(vec2(p.z + 3., p.y * 1.2 - p.x * to * .7), rock) * side; bump += h.x; way += vec3(-h.z * .7 * to, h.z * 1.2, h.y); }
         n = normalize(n - (way - n * dot(way, n)) * .075 * clear);` : 'float rock = 0., bump = 0.;'}
-        float stain = cloudy(p.xy * 1.7 + p.z) * .6 + cloudy(p.zy * vec2(5.1, 2.3) + p.x * 3.) * .4, crack = smoothstep(.05, .6, vAo), statue = smoothstep(1.9, 2.5, p.y);
+        float stain = cloudy(p.xy * 1.7 + p.z) * .6 + cloudy(p.zy * vec2(5.1, 2.3) + p.x * 3.) * .4, crack = smoothstep(.05, .6, shade) * smoothstep(.0, .55, open_), statue = vFigure;
         // Travertine: nearly white where the rain washes it, brown in the cracks, green along the water.
         vec3 stone = mix(vec3(.3, .215, .13), vec3(.74, .67, .56), crack * (.72 + .4 * stain)); stone = mix(stone, vec3(.82, .78, .7), statue * .6); stone = mix(stone, vec3(.16, .2, .1), .75 * smoothstep(.3, .02, p.y + .16 * stain - .05));
-        ${winter ? `stone = mix(stone, ${WHITE} * 1.15, .8 * smoothstep(.72, .95, n.y + .25 * (stain - .5)) * smoothstep(.55, .9, vAo) * smoothstep(3.2, 2.2, length(p.xz * vec2(1., .55))));` : ''}
+        ${winter ? `stone = mix(stone, ${WHITE} * 1.15, .8 * smoothstep(.72, .95, n.y + .25 * (stain - .5)) * smoothstep(.55, .9, shade) * smoothstep(3.2, 2.2, length(p.xz * vec2(1., .55))));` : ''}
         vec3 c = vec3(.115, .12, .2) * (.6 + .4 * n.y) + vec3(.17, .105, .065) * (.75 + .25 * n.z) + vLight * (.6 + .4 * n.y) + vec3(.62, .43, .27) * max(dot(n, vec3(-.66, .52, .54)), 0.) + vec3(.07, .1, .2) * max(dot(n, vec3(.8, .3, .5)), 0.); ${spots}
         // Light off the water plays over whatever hangs above it.
         float play = cloudy(p.xz * 3.1 + vec2(time * .5, -time * .3)) * cloudy(p.zx * 4.3 - vec2(time * .4, time * .55)); c += vec3(.12, .8, .85) * play * exp(-p.y * 1.1) * (.55 - .45 * n.y);
-        c *= .1 + .72 * vAo; c *= .55 + .45 * vAo; stone *= 1. - rock * .5 * smoothstep(1.05, .45, bump); float wet = smoothstep(.4, .0, p.y), rim = pow(1. - max(dot(n, v), 0.), 4.);
+        c *= .1 + .72 * shade; c *= .55 + .45 * shade; c *= mix(vec3(.3, .235, .2), vec3(1.), open_); stone *= 1. - rock * .5 * smoothstep(1.05, .45, bump); float wet = smoothstep(.4, .0, p.y), rim = pow(1. - max(dot(n, v), 0.), 4.);
         gl_FragColor = vec4(hazy(stone * c * (1. - .35 * wet) + c * rim * .1, vAt), 1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   });
-  const near = new T.Mesh(shape(head.near, (_, bytes, __, words) => ({ ao: new T.InterleavedBufferAttribute(bytes, 1, 6, true), face: new T.InterleavedBufferAttribute(words, 2, 4, true) })), marble(true));
-  const far = new T.Mesh(shape(head.far, (_, bytes, signed) => ({ ao: new T.InterleavedBufferAttribute(bytes, 1, 6, true), normal: new T.InterleavedBufferAttribute(signed, 3, 8, true) })), marble(false));
+  const near = new T.Mesh(shape(head.near, (_, bytes, __, words) => ({ ao: new T.InterleavedBufferAttribute(bytes, 1, 6, true), figure: new T.InterleavedBufferAttribute(bytes, 1, 7, true), face: new T.InterleavedBufferAttribute(words, 2, 4, true) })), marble(true));
+  const far = new T.Mesh(shape(head.far, (_, bytes, signed) => ({ ao: new T.InterleavedBufferAttribute(bytes, 1, 6, true), figure: new T.InterleavedBufferAttribute(bytes, 1, 7, true), normal: new T.InterleavedBufferAttribute(signed, 3, 8, true) })), marble(false));
   // The wet ground gets the simple one, whichever stands there.
   const wall = new T.Mesh(basin(fine), stone); wall.position.set(-FOUNTAIN.x, -LEVEL, -FOUNTAIN.z); wall.layers.enable(MIRROR); const twin = new T.Mesh(far.geometry, far.material); twin.layers.set(MIRROR);
 

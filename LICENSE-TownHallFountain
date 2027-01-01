@@ -1,15 +1,29 @@
 Town Hall Square fountain
 =========================
 
-The figures, horses, shell and rocks of the fountain in Town Hall Square
-(public/square/world/fountain.bin.gz and public/square/world/fountain.webp)
-are adapted from "Fontana di Trevi photogrammetry scan" by Miguel Bandera:
+The fountain in Town Hall Square (public/square/world/neptune.bin.gz,
+neptune.webp and neptune-fine.webp) is put together from these scans.
+None of the pictures of the originals are used, only their shapes.
 
+The rocks are adapted from "Fontana di Trevi photogrammetry scan" by
+Miguel Bandera:
 https://sketchfab.com/3d-models/60b0cdcb08e04d779dbe9c98da17185f
-
 Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0):
 https://creativecommons.org/licenses/by/4.0/
+Changes: cut out of the building, the figures taken away, closed, roughened,
+simplified and set back to back so that they stand on their own.
 
-Changes: cut out of the building, rebuilt as a closed shape, simplified and
-set back to back so that it stands on its own. None of the pictures of the
-original are used. The pool, the water and the colours are our own.
+The god of the sea is adapted from the scan of the Neptune in the Musee de la
+Romanite, Nimes, restored by Iustinian Funie, and the triton from the scan of
+the Triton by Caspar Gras in the Ferdinandeum, Innsbruck. Both come from
+Three D Scans by Oliver Laric, free to use without copyright restrictions:
+https://threedscans.com/
+Changes: the support by the head taken away, a cloth added, mirrored,
+simplified.
+
+The two horses and the man who holds one of them are adapted from
+"Pferdestatue" and "Aufspringendes Pferd" by noe-3d.at, in the public domain
+(CC0 1.0): https://creativecommons.org/publicdomain/zero/1.0/
+Changes: taken off their plinths, simplified.
+
+The shell, the cloth, the pool, the water and the colours are our own.
