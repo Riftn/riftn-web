@@ -618,6 +618,7 @@ export function PostContentArea({
       ? _copy('postComposer.descriptionOptional', { defaultValue: 'Description (optional)' })
       : _copy('postComposer.whatsHappening', { defaultValue: "What's happening?" });
   const iconButton = "flex h-10 w-10 shrink-0 items-center justify-center text-white/70 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2";
+  const planningButton = `${iconButton} min-h-[44px] min-w-[44px]`;
   const scheduleLabel = scheduledDate ? _copy("copy.559b3708d9b1", { defaultValue: "Edit schedule" }) : liveMode === 'townhall' ? _copy("copy.e6c671395de3", { defaultValue: "Schedule stage" }) : liveMode === 'video' ? _copy("copy.e8b72dfec3eb", { defaultValue: "Schedule livestream" }) : _copy("copy.f88c723a216b", { defaultValue: "Schedule post" });
 
   const timingChips = (
@@ -1122,10 +1123,10 @@ export function PostContentArea({
       {/* Keep both actions in reach while the editor and original scroll. A live
           carries them in its tools row instead. */}
       {!isLive && <div className="flex shrink-0 items-center gap-2 px-4 py-1">
-        <div data-post-planning className="mr-auto flex shrink-0 items-center">
+        <div data-post-planning className="-my-[2px] -ml-[8px] mr-auto flex shrink-0 items-center">
           <Tooltip>
             <TooltipTrigger asChild>
-              <button type="button" aria-label={_copy('drafts.title')} onClick={() => onDraftsOpenChange(true)} className={iconButton}>
+              <button type="button" aria-label={_copy('drafts.title')} onClick={() => onDraftsOpenChange(true)} className={planningButton}>
                 <Save className="h-[18px] w-[18px]" />
               </button>
             </TooltipTrigger>
@@ -1134,7 +1135,7 @@ export function PostContentArea({
           <Tooltip>
             <TooltipTrigger asChild>
               <button type="button" onClick={() => setShowSchedule(true)} aria-label={scheduleLabel}
-                className={iconButton}>
+                className={planningButton}>
                 <Calendar className="h-[18px] w-[18px]" />
               </button>
             </TooltipTrigger>
