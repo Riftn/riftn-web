@@ -66,6 +66,18 @@ export function isRecentlySent(id: string): boolean {
   return true;
 }
 
+// The upload-complete event can beat the original HTTP response or a page fetch.
+export function keepCompletedVoice(previous: DmMessage | undefined, incoming: DmMessage): DmMessage {
+  if (!previous || previous._id !== incoming._id || previous.msgType !== 'voice' ||
+      previous.uploadStatus !== 'success' || incoming.uploadStatus !== 'pending' ||
+      incoming.isDeleted || incoming.destruct?.marker || !previous.mediaUrls?.length) return incoming;
+  return {
+    ...incoming, uploadStatus: previous.uploadStatus, mediaUrls: previous.mediaUrls,
+    encMedia: previous.encMedia ?? incoming.encMedia,
+    voiceDuration: previous.voiceDuration ?? incoming.voiceDuration,
+  };
+}
+
 /** Merge a newest-page refresh without replacing loaded history or pending sends. */
 export function mergeMessageHead(old: MessageHistory, head: MessagePage, startedAt: number): MessageHistory {
   if (!old.pages.length) return { pages: [head], pageParams: [0] };
@@ -79,7 +91,8 @@ export function mergeMessageHead(old: MessageHistory, head: MessagePage, started
   };
   const fresh = head.items.map(message => {
     const previous = stored.get(message._id);
-    return previous?.isRead && !message.isRead ? { ...message, isRead: true } : message;
+    const line = keepCompletedVoice(previous, message);
+    return previous?.isRead && !line.isRead ? { ...line, isRead: true } : line;
   });
   const first = [...fresh, ...old.pages[0].items.filter(message => !freshIds.has(message._id) && keepMissing(message))]
     .sort((a, b) => (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0));

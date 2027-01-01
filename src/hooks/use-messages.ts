@@ -57,7 +57,7 @@ import { isEncryptedContent } from '@/lib/dm-e2ee/crypto';
 import { decryptFromPeer, decryptMessageInPlace, hasIdentityFor, loadIdentity, onIdentityChange, prepareOutgoing } from '@/lib/dm-e2ee/keys';
 import { translateOutgoing } from '@/lib/dm-translate-out';
 import { openMediaPlaintext } from '@/lib/dm-e2ee/media-message';
-import { visibleDmLines, mergeMessageHead, needsMessageHistoryRecovery, nextMessagePage, markRecentlySent, isRecentlySent, type MessageHistory } from '@/lib/dm-head';
+import { keepCompletedVoice, visibleDmLines, mergeMessageHead, needsMessageHistoryRecovery, nextMessagePage, markRecentlySent, isRecentlySent, type MessageHistory } from '@/lib/dm-head';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { setChatPref } from '@/lib/api/dehub/chat-prefs';
 import { lockDhbForUsd } from '@/lib/dm-lock-price';
@@ -960,7 +960,7 @@ export function discardFailedSend(queryClient: ReturnType<typeof useQueryClient>
 export function mergeDmLine(prev: DmMessage, next: DmMessage): DmMessage {
   if (prev.isDeleted) return prev;
   if (next.isDeleted) return deletedDmLine(next);
-  const merged = { ...prev, ...next };
+  const merged = { ...prev, ...keepCompletedVoice(prev, next) };
   const bare = (sender?: DmMessage['sender']) => !sender || (!sender.address && !sender.username && !sender.displayName);
   if (bare(next.sender) && !bare(prev.sender)) merged.sender = { ...prev.sender, ...(next.sender?._id ? { _id: next.sender._id } : {}) };
   if (prev.author === 'me') merged.author = 'me';
@@ -1236,7 +1236,7 @@ export function useSendMessage(conversationId: string) {
         const pages = old?.pages ?? [{ items: [], totalCount: 0, hasMore: false }];
         // Update the pending line in place (it may already carry the server id
         // if the socket echo got there first), so its element is never swapped.
-        const completed = variables.photoBatch && sent.uploadStatus === 'pending'
+        const completed = (variables.photoBatch || sent.msgType === 'voice') && sent.uploadStatus === 'pending'
           ? pages.flatMap((page: { items: DmMessage[] }) => page.items)
             .find((m: DmMessage) => m._id === sent._id && (m.uploadStatus === 'success' || m.uploadStatus === 'failed'))
           : undefined;
