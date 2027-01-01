@@ -30,6 +30,7 @@ import { isFirstVisibleFeedCard } from '@/lib/feed-first-card';
 import { visibleFeedTokenIds } from '@/lib/feed-visible-counts';
 import { isShortsPhoto, shortsPhotoMedia } from '@/lib/shorts-photos';
 import { useShortsPhotos } from '@/lib/shorts-photos-pref';
+import { isPoliticsOrWar, usePreviewFilter } from '@/lib/preview-filter';
 /**
  * Home Feed Component
  * ===================
@@ -764,6 +765,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   const { isCollapsed } = useSidebarCollapse();
   const { shortsEnabled } = useShortsEnabled();
   const [shortsPhotosOn] = useShortsPhotos();
+  const [hidePolitics] = usePreviewFilter();
   const queryClient = useQueryClient();
   // PersistentPageCache never unmounts this component once home has been
   // visited, so anything on a timer here has to ask whether home is on screen.
@@ -1436,8 +1438,9 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
     const videos = flattenFeedPages(scrollFeed.data?.pages || []).filter(publicPost)
       .filter(item => !item.streamInfo?.isPayPerView);
     const photos = shortsPhotosOn ? flattenFeedPages(scrollPhotosFeed.data?.pages || []).filter(publicPost).filter(isShortsPhoto) : [];
-    return [...videos, ...photos];
-  }, [publicPost, scrollFeed.data, scrollPhotosFeed.data, shortsEnabled, isKidsMode, shortsPhotosOn]);
+    const candidates = [...videos, ...photos];
+    return hidePolitics ? candidates.filter(item => !isPoliticsOrWar(item)) : candidates;
+  }, [publicPost, scrollFeed.data, scrollPhotosFeed.data, shortsEnabled, isKidsMode, shortsPhotosOn, hidePolitics]);
 
   const mapCarouselItem = useCallback((item: UnifiedFeedItem): ShortVideo => {
       const id = String(item.tokenId);
@@ -1821,7 +1824,7 @@ function StandardHomeFeed({ active = true, shuffleKey, isRefreshing, showFilters
   const shortsExhausted = (!scrollFeed.hasNextPage || scrollFeed.isError)
     && (!shortsPhotosOn || !scrollPhotosFeed.hasNextPage || scrollPhotosFeed.isError);
   const shortsRotation = useShortsRotation(
-    shortsCandidates, shortsCount, `${walletAddress ?? 'guest'}:${shuffleKey}:${shortsVisit}`,
+    shortsCandidates, shortsCount, `${walletAddress ?? 'guest'}:${shuffleKey}:${shortsVisit}:${hidePolitics}`,
     `home-shorts-recent:${walletAddress ?? 'guest'}`, shortsHistoryStore,
     isHomeActive && (!!scrollFeed.data || scrollFeed.isError) && (!shortsPhotosOn || !!scrollPhotosFeed.data || scrollPhotosFeed.isError),
     shortsExhausted,
