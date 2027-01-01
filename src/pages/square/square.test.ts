@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { BufferGeometry, Color, Float32BufferAttribute, PerspectiveCamera, Quaternion, SphereGeometry, Vector3 } from 'three';
 import { mouths, raise, sip } from './arms';
@@ -578,6 +578,7 @@ describe('the street performers', () => {
     // The busker thanks people with the first three.
     const names = [LINES, WORDS, PATTER, BANTER].flatMap(lines => Object.keys(lines)).concat('b1', 'b2', 'b3'); expect(new Set(names).size).toBe(names.length);
   });
+  it('have a recording for every line', () => { for (const name of [LINES, WORDS, PATTER, BANTER].flatMap(lines => Object.keys(lines))) expect(existsSync(`public/square/acts/${name}.mp3`), name).toBe(true); });
   it('have a fortune for everybody', () => { for (let i = 1; i <= 12; i++) expect(LINES[`p${i}`].length).toBeGreaterThan(20); });
   it('only say what is written down', () => {
     for (const round of [0, 1, 2, 3]) for (const [, name] of conjuring(SHOW * round).cues) expect(name.startsWith('fx-') || name in LINES).toBe(true);

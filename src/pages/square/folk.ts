@@ -43,7 +43,7 @@ export const fitting = (lines: string[], now: number, winter: boolean) => {
   return lines.filter(line => (party || !PARTY.has(line)) && (before || !BEFORE.has(line)) && (winter || !COLD.has(line)));
 };
 /** How long a line is up for whoever reads it, and is said. */
-export const spoken = (line: string) => Math.max(3, 1.2 + WORDS[line].length * 0.068);
+export const spoken = (line: string) => Math.max(3, 1.5 + WORDS[line].length * 0.078);
 
 export function folk(people: People, corners: Corner[], winter: boolean, dice = Math.random) {
   let time = 0, peace = 5, guest: One | null = null, last: { x: number; z: number } | null = null;
@@ -78,8 +78,8 @@ export function folk(people: People, corners: Corner[], winter: boolean, dice = 
       dt = Math.min(dt, 0.1); time += dt; peace -= dt; last = you;
       if (guest && (!you || Math.hypot(you.x - guest.at[0], you.z - guest.at[1]) > SEES + 3)) { guest.line = ''; guest.wait = 1; guest.to = guest.at; guest = null; peace = 6; }
       if (!guest && you && peace <= 0) {
-        const free = all.filter(one => time - one.met > AGAIN || one.met < 0), close = free.map(one => ({ one, away: Math.hypot(one.at[0] - you.x, one.at[1] - you.z) })).sort((a, b) => a.away - b.away)[0];
-        // Somebody who stands still is easier to walk up to.
+        const free = all.filter(one => time - one.met > AGAIN || one.met < 0), close = free.map(one => ({ one, away: Math.hypot(one.at[0] - you.x, one.at[1] - you.z) })).filter(({ away }) => away > CLOSE - 0.1).sort((a, b) => a.away - b.away)[0];
+        // Nobody strikes up a conversation while brushing past. Somebody who stands still is easier to walk up to.
         if (close && close.away < (you.still ? SEES + 5 : SEES)) { guest = close.one; guest.line = ''; guest.begun = time; }
       }
       for (const one of all) {
