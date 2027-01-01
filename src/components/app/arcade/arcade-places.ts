@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { ARCADE_GAMES } from '@/config/arcade-games';
-import { factsOf, HEAVY, newestFirst, WAYS, type Way } from '@/config/arcade-finder';
+import { factsOf, HEAVY, originalsFirst, WAYS, type Way } from '@/config/arcade-finder';
 import { COCHRANIZ3R, groupArcadeGames } from '@/config/arcade-creators';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
 import { getArcadeListings, setArcadeListing, type ArcadeListingState } from '@/lib/api/dehub/games';
@@ -18,7 +18,7 @@ import { scene } from '@/pages/square/season';
 /** Arcade entries with their own routes outside the embedded-game registry. */
 const LINK_GAMES = [
   {
-    href: '/arcade/poker', listingSlug: 'poker', creator: 'riftn', art: '/arcade/poker.webp',
+    href: '/arcade/poker', listingSlug: 'poker', creator: { username: 'usd' }, art: '/arcade/poker.webp',
     titleKey: 'games.poker.title', title: 'Poker',
     blurbKey: 'games.poker.cardBlurb', blurb: "Hold'em and Omaha with free chips. Open a room, chat at the table and check the shuffle yourself.",
   },
@@ -158,7 +158,7 @@ const lastListings = (): ArcadeListingState | undefined => {
   } catch { return undefined; }
 };
 
-/** Everything there is to play, in street order, with its maker as the feed shows them. */
+/** Everything there is to play, in street order (the square closes the road), with its maker as the feed shows them. */
 export function useArcadePlaces(wallet: string | null) {
   const { t } = useTranslation();
   const kids = useKidsModeLock();
@@ -254,7 +254,7 @@ export function useArcadePlaces(wallet: string | null) {
         }
       }
     }
-    return made.sort((a, b) => newestFirst(a.id, b.id)).map((place): ArcadePlace => {
+    return made.sort((a, b) => Number(a.end ?? false) - Number(b.end ?? false) || originalsFirst(a, b)).map((place): ArcadePlace => {
       const { ram } = factsOf(place.id);
       return { ...place, about: t(`arcade.about.${place.id}`, { defaultValue: place.line }), memory: ram ? { words: t('arcade.memory', { defaultValue: '{{amount}} GB RAM', amount: ram }), heavy: ram > HEAVY } : undefined };
     });

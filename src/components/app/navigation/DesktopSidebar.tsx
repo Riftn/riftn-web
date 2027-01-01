@@ -79,18 +79,9 @@ import { ImmersiveHeader } from './ImmersiveHeader';
 // Loaded on first empty search: it pulls in the Requests board's submit code.
 const SearchRequestPrompt = lazy(() => import('./SearchRequestPrompt').then((m) => ({ default: m.SearchRequestPrompt })));
 
-/**
- * Terminates the rail's nav list. Deliberately NOT in NAV_ITEMS: that array is
- * shared with the mobile drawer, which already ends in its own log-out control,
- * and it is ordered — anything appended there later would land underneath this.
- * Rendered after the map instead, so "last" is structural rather than a position
- * in a list somebody else maintains.
- *
- * `action` is what makes SidebarNavItem render a button rather than a NavLink;
- * the value is only a discriminator, since the handler is passed in.
- */
-const LOGOUT_ITEM: NavItem = { icon: LogOut, label: "Log out", path: '', action: 'logout' };
-const SWITCH_ITEM: NavItem = { icon: SwitchAccounts, label: "Switch account", path: '', action: 'switch-account' };
+/** The folded rail's own two rows; the open rail has them in its bottom row of icons. */
+const LOGOUT_ITEM: NavItem = { icon: LogOut, label: 'Log out', path: '', action: 'logout' };
+const SWITCH_ITEM: NavItem = { icon: SwitchAccounts, label: 'Switch account', path: '', action: 'switch-account' };
 const ChristmasLogo = lazy(() => import('../christmas/ChristmasLogo'));
 // Lazy for the same reason as in AppSidebar: @/lib/profiles reaches the wallet vault.
 const ColourfulRail = lazy(() => import('./ColourfulRail'));
@@ -404,8 +395,23 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
   const [railEditing, setRailEditing] = useState(false);
   // Colourful and Minimal swap the expanded rail's rows for the group tabs and tiles.
   const tileRail = (themeChoice === 'colourful' || isLineMenu(themeChoice)) && !isCollapsed && !navQuery && !railEditing;
-  // Minimal keeps Switch account, Log out and Edit menu as rows under the tiles.
+  // Minimal keeps the bottom row of icons under the tiles.
   const lineRail = tileRail && isLineMenu(themeChoice);
+  const footerIconClass = cn(
+    'grid size-8 place-items-center rounded-lg focus:outline-none focus-visible:ring-2',
+    isLightTheme ? 'text-zinc-500 hover:text-black focus-visible:ring-black/40' : 'text-zinc-500 hover:text-white focus-visible:ring-white/40',
+  );
+  const switchAccountButton = (
+    <button
+      type="button"
+      data-rail-switch-account
+      title={t('sidebar.switchAccount')}
+      aria-label={t('sidebar.switchAccount')}
+      className={footerIconClass}
+    >
+      <SwitchAccounts className="size-4" />
+    </button>
+  );
   // Ticks only make sense with labels to tick, so Edit ends when the rail folds.
   useEffect(() => { if (isCollapsed) setRailEditing(false); }, [isCollapsed]);
   const railSplitHidden = !railSearching && !railEditing && hiddenRailSet.size > 0;
@@ -1011,8 +1017,8 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
               ? <Suspense fallback={null}><SearchRequestPrompt query={navQuery} source="menu" compact className="mx-1 my-2" /></Suspense>
               : <p className="px-2.5 py-3 text-[13px] text-zinc-500">{t('sidebar.noMenuMatches')}</p>
           )}
-          {/* Always the last thing in the rail. Three conditions, each for its
-              own reason:
+          {/* Always the last thing in the rail. Log out has three conditions,
+              each for its own reason:
 
               Only when there is a session to end — signed out, the rail's
               primary CTA below already reads "Log in", and a Log out above it
@@ -1027,98 +1033,88 @@ export function DesktopSidebar({ onPostClick, onSignOut }: DesktopSidebarProps) 
               near-opaque zinc, which half-erases whatever rests under it.
               Acceptable for the last nav destination, not for the one control
               here that ends a session. */}
-          {isAuthenticated && !navQuery && (
+          {isAuthenticated && !navQuery && railGrouped && <RailDivider />}
+          {isAuthenticated && !navQuery && isCollapsed && (
             <>
-              {railGrouped && <RailDivider />}
-              {/* Switch account sits right above Log out (Requests 6d8d58cd):
-                  opens the same saved-accounts list as the phone menu pill. */}
               <Suspense fallback={null}>
                 <MenuAccountSwitcher
                   side="right"
                   align="end"
                   trigger={
                     <div data-rail-switch-account>
-                      <SidebarNavItem
-                        item={SWITCH_ITEM}
-                        isActive={false}
-                        isHome={false}
-                        currentPath={location.pathname}
-                        variant="desktop"
-                        collapsed={true}
-                        forceCollapsed={isCollapsed}
-                        layoutId={isCollapsed ? 'sidebar-nav-collapsed' : 'sidebar-nav-expanded'}
-                      />
+                      <SidebarNavItem item={SWITCH_ITEM} isActive={false} isHome={false} collapsed forceCollapsed />
                     </div>
                   }
                 />
               </Suspense>
-              <SidebarNavItem
-                item={LOGOUT_ITEM}
-                isActive={false}
-                isHome={false}
-                currentPath={location.pathname}
-                variant="desktop"
-                collapsed={true}
-                forceCollapsed={isCollapsed}
-                onClick={onSignOut}
-                layoutId={isCollapsed ? 'sidebar-nav-collapsed' : 'sidebar-nav-expanded'}
-              />
-              {/* Only while the fade is actually over the list. Once the list
-                  bottoms out the fade is gone and the bottom search field is
-                  the end of the panel, so this would be dead space. Removing it
-                  while pinned to the bottom cannot un-pin the scroll, so there
-                  is no flicker back and forth. */}
+              <SidebarNavItem item={LOGOUT_ITEM} isActive={false} isHome={false} collapsed forceCollapsed onClick={onSignOut} />
             </>
           )}
-          {/* Edit menu and Reset sit at the very bottom, under Log out. */}
-          {!navQuery && !isCollapsed && (
-            railEditing ? (
-              <div data-rail-edit-bar className="hidden lg:flex items-center justify-between gap-3 px-2.5 py-2">
-                <span className={cn('text-[12px] leading-snug', isLightTheme ? 'text-[rgba(11,11,13,0.76)]' : 'text-zinc-400')}>
-                  {t('nav.railEditHint', { defaultValue: 'Untick to hide from the menu.' })}
-                </span>
+          {/* One evenly spaced row of icons at the very bottom: Edit menu, Reset,
+              Switch account, Log out. Edit menu swaps the row for its own bar. */}
+          {!navQuery && !isCollapsed && railEditing && (
+            <div data-rail-edit-bar className="hidden lg:flex items-center justify-between gap-3 px-2.5 py-2">
+              <span className={cn('text-[12px] leading-snug', isLightTheme ? 'text-[rgba(11,11,13,0.76)]' : 'text-zinc-400')}>
+                {t('nav.railEditHint', { defaultValue: 'Untick to hide from the menu.' })}
+              </span>
+              <button
+                type="button"
+                data-rail-edit-done
+                onClick={() => setRailEditing(false)}
+                className="flex-shrink-0 h-8 rounded-[10px] px-3.5 text-[13px] font-semibold transition-transform active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                style={isLightTheme ? { background: '#111114', color: '#ffffff' } : { background: '#ffffff', color: '#111114' }}
+              >
+                {t('nav.railEditDone', { defaultValue: 'Done' })}
+              </button>
+            </div>
+          )}
+          {!navQuery && !railEditing && !isCollapsed && (
+            <div
+              data-rail-footer
+              className={cn('flex items-center', isAuthenticated ? 'justify-around' : 'justify-between px-2.5')}
+            >
+              <button
+                type="button"
+                data-rail-edit
+                onClick={() => setRailEditing(true)}
+                title={t('nav.railEdit', { defaultValue: 'Edit menu' })}
+                aria-label={t('nav.railEdit', { defaultValue: 'Edit menu' })}
+                className={footerIconClass}
+              >
+                <PenSquare className="size-4" />
+              </button>
+              {(railCustomised || railHidden.length > 0) && (
                 <button
                   type="button"
-                  data-rail-edit-done
-                  onClick={() => setRailEditing(false)}
-                  className="flex-shrink-0 h-8 rounded-[10px] px-3.5 text-[13px] font-semibold transition-transform active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
-                  style={isLightTheme ? { background: '#111114', color: '#ffffff' } : { background: '#ffffff', color: '#111114' }}
+                  data-rail-reorder-reset
+                  onClick={onRailReset}
+                  title={t('nav.reorderResetLong', { defaultValue: 'Reset menu order' })}
+                  aria-label={t('nav.reorderResetLong', { defaultValue: 'Reset menu order' })}
+                  className={footerIconClass}
                 >
-                  {t('nav.railEditDone', { defaultValue: 'Done' })}
+                  <Refresh className="size-4" />
                 </button>
-              </div>
-            ) : (
-              <div className="hidden lg:flex items-center justify-between">
-                <button
-                  type="button"
-                  data-rail-edit
-                  onClick={() => setRailEditing(true)}
-                  title={t('nav.railEdit', { defaultValue: 'Edit menu' })}
-                  aria-label={t('nav.railEdit', { defaultValue: 'Edit menu' })}
-                  className={cn(
-                    'ml-2.5 grid size-8 place-items-center rounded-lg',
-                    isLightTheme ? 'text-zinc-500 hover:text-black' : 'text-zinc-500 hover:text-white',
-                  )}
-                >
-                  <PenSquare className="size-4" />
-                </button>
-                {(railCustomised || railHidden.length > 0) && (
+              )}
+              {isAuthenticated && (
+                <>
+                  {/* Opens the same saved-accounts list as the phone menu pill,
+                      above the row so Log out beside it stays in view. */}
+                  <Suspense fallback={switchAccountButton}>
+                    <MenuAccountSwitcher side="top" align="start" trigger={switchAccountButton} />
+                  </Suspense>
                   <button
                     type="button"
-                    data-rail-reorder-reset
-                    onClick={onRailReset}
-                    title={t('nav.reorderResetLong', { defaultValue: 'Reset menu order' })}
-                    aria-label={t('nav.reorderResetLong', { defaultValue: 'Reset menu order' })}
-                    className={cn(
-                      'mr-2.5 grid size-8 place-items-center rounded-lg',
-                      isLightTheme ? 'text-zinc-500 hover:text-black' : 'text-zinc-500 hover:text-white',
-                    )}
+                    data-rail-log-out
+                    onClick={onSignOut}
+                    title={t('sidebar.logOut')}
+                    aria-label={t('sidebar.logOut')}
+                    className={footerIconClass}
                   >
-                    <Refresh className="size-4" />
+                    <LogOut className="size-4" />
                   </button>
-                )}
-              </div>
-            )
+                </>
+              )}
+            </div>
           )}
           {!navAtBottom && !navQuery && <div aria-hidden className="h-14 flex-shrink-0" />}
           </div>

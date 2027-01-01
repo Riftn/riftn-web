@@ -267,6 +267,9 @@ function SidebarNavItemInner({
     return (
       <button
         ref={itemRef as React.Ref<HTMLButtonElement>}
+        // Folded, the label is not drawn, so the name has to come from here.
+        title={isForceCollapsed ? translatedLabel : undefined}
+        aria-label={isForceCollapsed ? translatedLabel : undefined}
         onClick={(e) => {
           onClick?.(e);
           onNavigate?.();

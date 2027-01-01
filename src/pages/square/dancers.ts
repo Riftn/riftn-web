@@ -35,7 +35,8 @@ const effort = (from: Spot[], to: Spot[]) => {
   return sum + tight * 200;
 };
 type Turns = [Learnt, number][];
-const REST = 2.8, BOW = 5;
+/** How long they rest, how long they bow, and how far a walk goes in a second. */
+const REST = 2.8, BOW = 5, WALKS = 1.35;
 /** Everything a crew does. `turns` says how long each dance goes on, so that it ends with a round of it. In between they take a breath. */
 function crew(first: number, floor: typeof FLOOR, bodies: number[], wears: number, late: number, turns: Turns) {
   const round = turns.reduce((sum, [, long]) => sum + long + REST, BOW);
@@ -72,20 +73,23 @@ export function dancers(people: People, scene: T.Scene, cloth: T.Material) {
     const { first, floor, bodies, wears, places } = one, face = heading(floor), c = Math.cos(face), s = Math.sin(face), spot = ([side, front]: Spot): Spot => [floor.x + c * side + s * front, floor.z - s * side + c * front];
     const rows = bodies.map((body, i) => people.cast(first + i, body, wears, [...spot(places[0][i]), face], 1, 0)); return { ...one, face, spot, rows, clapped: -1 };
   });
+  let was = 0;
   scene.add(trilbies(all[1].bodies.map((body, i) => ({ row: all[1].rows[i], ...HEADS[body] })), cloth));
   return {
     /** now: the time of day in milliseconds. */
     step(now: number, play?: Play) {
+      const round = 1 - Math.exp(-10 * Math.min(0.1, Math.max(0, (now - was) / 1000))); was = now;
       for (const one of all) {
         const { first, floor, turns, places, face, spot } = one, { move, at, done, set, rest } = dancing(one, now / 1000), next = (set + 1) % turns.length;
         places[set].forEach((_, i) => {
           const who = people.people.get(first + i); if (!who) return;
           // In between they walk to where the next one begins.
-          const [ax, az] = spot(places[set][i]), [bx, bz] = spot(places[next][i]), far = Math.hypot(bx - ax, bz - az), go = T.MathUtils.clamp((rest - 0.08) / 0.78, 0, 1), walks = rest > 0.08 && go < 1 && far > 0.35;
+          const [ax, az] = spot(places[set][i]), [bx, bz] = spot(places[next][i]), far = Math.hypot(bx - ax, bz - az), go = T.MathUtils.smoothstep(rest, 0.04, 0.84), walks = rest > 0 && go < 1 && far > 0.35;
           who.x = who.toX = ax + (bx - ax) * (rest ? go : 0); who.z = who.toZ = az + (bz - az) * (rest ? go : 0); who.toFace = walks ? Math.atan2(bx - ax, bz - az) : face;
-          const turn = who.toFace - who.face; who.face += Math.atan2(Math.sin(turn), Math.cos(turn)) * 0.16;
+          const turn = who.toFace - who.face; who.face += Math.atan2(Math.sin(turn), Math.cos(turn)) * round;
           // Nobody is ever quite on the beat.
-          people.direct(first + i, walks ? 'walk' : move, Math.max(0, at - i * (RIPPLE.has(move) ? 0.16 : 0.035)), walks ? 0.3 : 0.45, 1);
+          // Their feet go as far as they do.
+          people.direct(first + i, walks ? 'walk' : move, walks ? far * go / WALKS : Math.max(0, at - i * (RIPPLE.has(move) ? 0.16 : 0.035)), walks || rest ? 0.3 : 0.45, 1);
         });
         if (done >= 0 && done !== one.clapped) { one.clapped = done; if (at < 2) play?.('fx-clap', floor.x, 1.4, floor.z, at); }
       }

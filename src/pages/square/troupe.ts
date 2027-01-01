@@ -44,8 +44,8 @@ export const LINES: Record<string, string> = {
   v1: 'Much obliged! That pays for the eyebrows!', v2: 'You are a legend! Catch! No, wait. Do not.',
   u1: 'Hear ye! A generous soul walks among us!', u2: 'Three cheers for this fine person!',
 };
-/** How long somebody reads a line for. */
-export const reading = (line: string) => Math.max(2.6, 1 + (LINES[line] ?? '').length * 0.062);
+/** How long a line stays up: long enough to read, and as long as it takes to say. */
+export const reading = (line: string) => Math.max(2.8, 1.6 + (LINES[line] ?? '').length * 0.078);
 
 type Beat = [from: number, move: Move, ease?: number];
 type Cue = [at: number, name: string];
@@ -58,7 +58,7 @@ const OTHER: Record<string, string> = { m1: 'n1', m2: 'n2', m3: 'n3', m4: 'n4' }
 export const SILKS = CARDS, FIRE = ORB, STARS = DOVES, RISE = 66;
 const PULLS = LONG.silks * 4;
 const SECOND: Beat[] = [[0, 'wave'], [3.2, 'talk'], [8, 'present'], [SILKS, 'silks'], [SILKS + PULLS, 'talk'], [FIRE, 'orb'], [FIRE + GLOW, 'present'], [TAP, 'tap', 0.4], [TAP + LONG.tap, 'present'], [61, 'talk'], [RISE, 'lift', 0.5], [RISE + LONG.lift, 'talk'], [85, 'bow', 0.4], [85 + LONG.bow, 'hips']];
-const CALLS: Cue[] = [[0.6, 'n1'], [8.4, 'e2'], [SILKS + 0.3, 'fx-cards'], [SILKS + 6.3, 'fx-cards'], [SILKS + PULLS + 0.4, 'e3'], [FIRE, 'fx-orb'], [FIRE + 5, 'fx-orb'], [FIRE + 10, 'fx-orb'], [FIRE + GLOW + 0.3, 'n4'], [STARS, 'fx-orb'], [STARS + 0.5, 'fx-ooh'], [TAP + 4.4, 'e5'], [61.2, 'e6'], [RISE + 1, 'fx-orb'], [RISE + 2.4, 'fx-ooh'], [77, 'e7'], [81.5, 'e8'], [85.4, 'fx-clap']];
+const CALLS: Cue[] = [[0.6, 'n1'], [8.4, 'e2'], [SILKS + 0.3, 'fx-cards'], [SILKS + 6.3, 'fx-cards'], [SILKS + PULLS + 0.4, 'e3'], [FIRE, 'fx-orb'], [FIRE + 5, 'fx-orb'], [FIRE + 10, 'fx-orb'], [FIRE + GLOW + 0.3, 'n4'], [STARS, 'fx-orb'], [STARS + 0.5, 'fx-ooh'], [TAP + 4.4, 'e5'], [62, 'e6'], [RISE + 1, 'fx-orb'], [RISE + 2.4, 'fx-ooh'], [77, 'e7'], [81.5, 'e8'], [85.4, 'fx-clap']];
 /** Where he comes back, from where he stands. */
 const ELSEWHERE: [number, number, number] = [3.1, 0, 2.1];
 /** Everything the mime does in a round, long enough that hardly anybody sees the same thing twice. */
@@ -67,7 +67,7 @@ export const MIME: Beat[] = [[0, 'wall'], [16, 'rope'], [32, 'curtsy', 0.4], [36
 export const NEWS = 46, TALES = ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8', 'k9'];
 const CRIES: Beat[] = [[0, 'ring', 0.5], [3, 'cheer'], [6.4, 'read'], [30, 'bow', 0.4], [30 + LONG.bow, 'ease']];
 export function crying(now: number) {
-  const round = Math.floor(now / NEWS), t = now - round * NEWS, news = [0, 1, 2].map((_, i): Cue => [7 + i * 7.6, TALES[(round * 3 + i) % TALES.length]]);
+  const round = Math.floor(now / NEWS), t = now - round * NEWS, news = [0, 1, 2].map((_, i): Cue => [8.6 + i * 7.6, TALES[(round * 3 + i) % TALES.length]]);
   return { ...beat(CRIES, t), t, round, cues: [[0, 'fx-bell'], [3, 'k0'], ...news] as Cue[] };
 }
 /** What the juggler does: three balls, five of them, clubs, and then the clubs are on fire. */

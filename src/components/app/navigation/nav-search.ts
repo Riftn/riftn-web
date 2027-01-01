@@ -515,17 +515,18 @@ export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
   { icon: Clock, label: "Planned", path: '/planned' },
   { icon: Live, label: "Live Studio", path: '/live-studio' },
   { icon: Growing, label: "Launchpad", path: '/launchpad' },
-  { icon: Gamepad2, label: "God's Eye", path: '/arcade/gods-eye' },
-  { icon: Gamepad2, label: 'Crownfall', path: '/arcade/kings-gambit' },
-  { icon: Gamepad2, label: "Riftoff", path: '/arcade/claude-of-duty' },
-  { icon: Gamepad2, label: "Jungle Trail", path: '/arcade/jungle-trail' },
-  { icon: Gamepad2, label: "Street Slayer", path: '/arcade/street-slayer' },
-  { icon: Gamepad2, label: "Chartopia", path: '/arcade/trenchstar' },
-  { icon: Gamepad2, label: "Faultline", path: '/arcade/faultline' },
-  { icon: Gamepad2, label: "Tide Crown", path: '/arcade/tide-crown' },
+  // The order of the Arcade (config/arcade-finder.ts).
   { icon: Gamepad2, label: "Smashed", path: '/arcade/smashed' },
   { icon: Gamepad2, label: "Barca", path: '/arcade/barca' },
   { icon: Gamepad2, label: "Home for Christmas", path: '/arcade/home-for-christmas' },
+  { icon: Gamepad2, label: "Chartopia", path: '/arcade/trenchstar' },
+  { icon: Gamepad2, label: "Street Slayer", path: '/arcade/street-slayer' },
+  { icon: Gamepad2, label: "Riftoff", path: '/arcade/claude-of-duty' },
+  { icon: Gamepad2, label: "Tide Crown", path: '/arcade/tide-crown' },
+  { icon: Gamepad2, label: "Faultline", path: '/arcade/faultline' },
+  { icon: Gamepad2, label: "God's Eye", path: '/arcade/gods-eye' },
+  { icon: Gamepad2, label: 'Crownfall', path: '/arcade/kings-gambit' },
+  { icon: Gamepad2, label: "Jungle Trail", path: '/arcade/jungle-trail' },
 ];
 
 // ---------------------------------------------------------------------------

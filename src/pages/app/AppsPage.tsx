@@ -23,6 +23,7 @@ import { fetchAddedApps, fetchLatestScores, fetchListedApps, removeApp, type Add
 import { useAuth } from '@/contexts/AuthContext';
 import { SYSTEM_LIGHT, useAppTheme } from '@/contexts/ThemeContext';
 import { toast } from 'sonner';
+import { inArcadeOrder } from '@/config/arcade-finder';
 import { ARCADE_GAMES } from '@/config/arcade-games';
 import { smallArt } from '@/components/app/arcade/arcade-view';
 import { fitImage } from '@/lib/media-url';
@@ -149,7 +150,7 @@ export default function AppsPage() {
         category: 'music',
         search: `${t('binaryMetal.title')} ${t('binaryMetal.cardBlurb')}`.toLowerCase(),
       },
-      ...ARCADE_GAMES.map((game) => ({
+      ...inArcadeOrder(ARCADE_GAMES).map((game) => ({
         key: game.slug,
         to: `/arcade/${game.slug}`,
         art: game.art,
