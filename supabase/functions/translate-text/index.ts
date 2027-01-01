@@ -785,14 +785,17 @@ serve(async (req) => {
     // text is already in the target language. Answer that, rather than trying
     // the next provider until one changes the words enough to pass.
     let reworded = false;
+    let refused = false;
     const accepts = (output: unknown) => {
       if (sourceLang === 'auto' && typeof output === 'string' && output.trim() !== text.trim()
         && isRewriteRatherThanTranslation(text, output)) {
         reworded = true;
         return false;
       }
-      return isUsableTranslation(text, output, sourceLang) && !hasUnexpectedHan(text, output, targetLang)
+      const usable = isUsableTranslation(text, output, sourceLang) && !hasUnexpectedHan(text, output, targetLang)
         && !losesTurkishNever(output, comparableTarget);
+      if (!usable) refused = true;
+      return usable;
     };
     const alreadyInTarget = () => json({ translatedText: text, sameLanguage: true });
     const acceptsCached = (output: string, provider: string) => {
@@ -868,7 +871,14 @@ serve(async (req) => {
     if (gemini) return respond(gemini, 'gemini');
     if (reworded) return alreadyInTarget();
 
-    const fal = await translateWithFal(text, systemPrompt, accepts, maxOutputTokens, usage);
+    refused = false;
+    let fal = await translateWithFal(text, systemPrompt, accepts, maxOutputTokens, usage);
+    // This is the last tier, so an answer that dropped a name, a tag or a link
+    // used to end as "translation failed". Ask once more and say what to keep.
+    if (!fal && refused && !reworded) {
+      fal = await translateWithFal(text, `${systemPrompt}\nCopy every @name, #tag, $ticker, link, number and emoji exactly as written.`,
+        accepts, maxOutputTokens, usage);
+    }
     if (fal) return respond(fal, 'fal');
     if (reworded) return alreadyInTarget();
 
