@@ -36,15 +36,15 @@ beforeEach(() => {
 });
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
-it('preserves Pro after a direct 404 and records the fallback without prompts or keys', async () => {
+it('answers with the small model after a direct 404 and records the fallback without prompts or keys', async () => {
   env.GEMINI_API_KEY = 'fixture-google-key';
   provider = async (url, request) => url.includes('googleapis') ? new Response(null, { status: 404 }) : completed(request.model);
   const { aiChat } = await import('../../supabase/functions/_shared/ai-chat');
   const response = await aiChat(body, { label: 'assistant' });
-  expect(requests.map(request => request.body.model)).toEqual(['gemini-2.5-pro', 'gpt-5.5']);
+  expect(requests.map(request => request.body.model)).toEqual(['gemini-2.5-pro', 'gpt-6-luna']);
   expect(requests[1].url).toContain('api.openai.com');
   expect(response.headers.get('x-ai-fallback')).toBe('direct_no_usable_model');
-  expect((await response.json()).model).toBe('gpt-5.5');
+  expect((await response.json()).model).toBe('gpt-6-luna');
   await Promise.all(pending);
   expect(batches).toHaveLength(1);
   expect(batches[0]).toHaveLength(2);
@@ -146,12 +146,12 @@ it('walks down the OpenAI ladder when a model rejects the request, and stops on 
     ? new Response('{"error":{"message":"The model gpt-5.5 does not exist"}}', { status: 404 })
     : completed(request.model);
   const { aiChat } = await import('../../supabase/functions/_shared/ai-chat');
-  const response = await aiChat(body, { noFree: true });
-  expect(requests.map(request => request.body.model)).toEqual(['gpt-5.5', 'gpt-5.4']);
+  const response = await aiChat({ ...body, model: 'openai/gpt-5.5' }, { noFree: true });
+  expect(requests.map(request => request.body.model)).toEqual(['gpt-5.5', 'gpt-6-luna']);
   expect(response.ok).toBe(true);
   requests = [];
   provider = async () => new Response('{"error":{"message":"quota"}}', { status: 429 });
-  const limited = await aiChat(body, { noFree: true });
+  const limited = await aiChat({ ...body, model: 'openai/gpt-5.5' }, { noFree: true });
   expect(limited.status).toBe(429);
   expect(requests).toHaveLength(1);
 });
@@ -164,7 +164,7 @@ it('sends Luna effort none with tools and temperature, and drops temperature for
   expect(requests[0].body).toMatchObject({ model: 'gpt-6-luna', reasoning_effort: 'none', temperature: 0.2, max_completion_tokens: 300 });
   expect(requests[0].body.max_tokens).toBeUndefined();
   requests = [];
-  await aiChat({ ...body, temperature: 0.2 }, { noFree: true });
+  await aiChat({ ...body, model: 'openai/gpt-5.5', temperature: 0.2 }, { noFree: true });
   expect(requests[0].body).toMatchObject({ model: 'gpt-5.5', reasoning_effort: 'low' });
   expect(requests[0].body.temperature).toBeUndefined();
 });
