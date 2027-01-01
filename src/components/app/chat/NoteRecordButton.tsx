@@ -27,7 +27,7 @@ function savedMode(): NoteMode {
  * The chat's voice / video note button.
  *
  * Tap switches it between the mic and the camera (remembered). Hold records in
- * whichever it shows; let go and the note sends. Slide up while holding to
+ * whichever it shows. Private voice notes wait for Send after release. Slide up to
  * lock it, then Send or Cancel when done. A keyboard press starts a locked
  * recording. A take that
  * reaches the limit stops there and waits for Send. Video notes record up to a
@@ -42,6 +42,7 @@ export function NoteRecordButton({
   disabled,
   voiceMaxSeconds = 59,
   allowPlayOnce = false,
+  confirmVoice = false,
   className,
   onRecordingChange,
 }: {
@@ -50,6 +51,7 @@ export function NoteRecordButton({
   disabled?: boolean;
   voiceMaxSeconds?: number;
   allowPlayOnce?: boolean;
+  confirmVoice?: boolean;
   className?: string;
   /** Told when a voice note starts and when it ends. */
   onRecordingChange?: (recording: boolean) => void;
@@ -59,7 +61,8 @@ export function NoteRecordButton({
   const [phase, setPhase] = useState<'idle' | 'starting' | 'recording'>('idle');
   const recordingChange = useRef(onRecordingChange);
   recordingChange.current = onRecordingChange;
-  const recordingVoice = phase === 'recording' && mode === 'voice';
+  const [full, setFull] = useState(false);
+  const recordingVoice = phase === 'recording' && mode === 'voice' && !full;
   useEffect(() => {
     if (!recordingVoice) return;
     recordingChange.current?.(true);
@@ -79,9 +82,9 @@ export function NoteRecordButton({
   const startedAt = useRef(0);
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
   const sendOnStop = useRef(false);
-  /** A take that ran to the limit waits here for Send or Cancel. */
+  const review = useRef(false);
+  /** A stopped take waits for Send or Cancel. */
   const waiting = useRef<((send: boolean) => void) | null>(null);
-  const [full, setFull] = useState(false);
   const mounted = useRef(true);
   const recordingMode = useRef<NoteMode>('voice');
   const previewRef = useRef<HTMLVideoElement | null>(null);
@@ -93,6 +96,8 @@ export function NoteRecordButton({
     tick.current = null;
     recorderRef.current = null;
     waiting.current = null;
+    review.current = false;
+    sendOnStop.current = false;
     lockedRef.current = false;
     press.current = null;
     if (!mounted.current) return;
@@ -173,7 +178,12 @@ export function NoteRecordButton({
           if (kind === 'voice') callbacks.current.onVoice(voiceRecordingBlob(parts, recorder.mimeType), duration, once);
           else callbacks.current.onVideo(videoNoteFile(parts, recorder.mimeType), duration, once);
         };
-        if (atLimit && mounted.current) waiting.current = deliver;
+        if (review.current && mounted.current && seconds > 0.7 && parts.length) {
+          waiting.current = deliver;
+          setElapsed(seconds);
+          setLocked(true);
+          setFull(true);
+        } else if (atLimit && mounted.current) waiting.current = deliver;
         else deliver(sendOnStop.current);
       };
       recorder.onerror = () => { sendOnStop.current = false; try { recorder.stop(); } catch { reset(); } };
@@ -240,7 +250,13 @@ export function NoteRecordButton({
       switchMode();
       return;
     }
-    if (phase === 'recording' && !lockedRef.current) finish(true);
+    if (phase !== 'recording' || lockedRef.current) return;
+    if (confirmVoice && recordingMode.current === 'voice') {
+      if (tick.current) clearInterval(tick.current);
+      lockedRef.current = true;
+      review.current = true;
+      finish(false);
+    } else finish(true);
   };
   const onPointerCancel = () => {
     if (holdTimer.current) { clearTimeout(holdTimer.current); holdTimer.current = null; }
@@ -292,7 +308,9 @@ export function NoteRecordButton({
   ) : (
     <div className="flex flex-col items-center gap-1 text-xs font-medium text-white/80">
       <span className="flex items-center gap-1"><ChevronUp className="h-3.5 w-3.5" /><Lock className="h-3 w-3" />{t('dm.noteSlideToLock', { defaultValue: 'Slide up to lock' })}</span>
-      <span className="text-white/60">{t('dm.noteReleaseToSend', { defaultValue: 'Let go to send' })}</span>
+      {(!confirmVoice || recordingMode.current === 'video') && (
+        <span className="text-white/60">{t('dm.noteReleaseToSend', { defaultValue: 'Let go to send' })}</span>
+      )}
     </div>
   );
 
