@@ -12,7 +12,9 @@ import { DANCES, lessons, SHOWN } from './dances';
 import { dawn } from './dawn';
 import { fireworks } from './fireworks';
 import { open, unpacker } from './files';
-import { ACTS, BUSKER, FLOOR, FOUNTAIN, ground, heading, lampsRound, lawn, loudness, nearest, REACH, restful, REVUE, resting, seated, seats, settle, SOLID, STAND } from './ground';
+import { ACTS, BUSKER, FLOOR, REVUE, FOUNTAIN, ground, heading, lampsRound, lawn, loudness, nearest, REACH, restful, resting, seated, seats, settle, SOLID, STAND, inward, CHESS, STALLS } from './ground';
+import { AFTER, GAMES, MEN, PACE, playing, states, type State } from './chess';
+import { PATTER, SELLERS, sellers } from './stalls';
 import { FRAME, PIECE, piece, SECONDS, SPARE } from './gig';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
 import { lights, type Lights } from './light';
@@ -39,8 +41,9 @@ import { snowmen } from './snowmen';
 import type { RadioStation } from '@/lib/api/radio-browser';
 import { carries, playable } from './radio';
 import { BAR, part, queue } from './songs';
-import { rising } from './routines';
-import { BACK, conjuring, GONE, LINES, MIME, SHOW, standing, STIR, thanks } from './troupe';
+import { flying } from './juggler';
+import { rising, TOSS } from './routines';
+import { ACT, BACK, conjuring, crying, GONE, juggling, LINES, MIME, NEWS, reading, SHOW, standing, STIR, TALES, thanks, TURNS } from './troupe';
 import { speaking } from './voice';
 import { stroller, strollers, VISITORS } from './visitors';
 import { KEEP, added, recalled, far, near } from './wire';
@@ -524,18 +527,21 @@ describe('the street performers', () => {
     const file = gunzipSync(readFileSync('public/square/world.bin.gz')), { head } = open<{ benches: number[][]; lamps: [number, number][] }>(file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer);
     const all = [STAND, BUSKER, FLOOR, REVUE, ...Object.values(ACTS)], stages = [[-2.6, -6, 1.42], [15, -11, 1.05], [-18.5, -13, 1.05], [7, -26, 1], [-10.5, -29, 1], [27, -25, 1], [-31, -27, 1], [21, 5, 0.95]];
     for (const one of all) {
+      const lawned = Math.hypot(one.x / ground.rx, (one.z - ground.z) / ground.rz) > 1;
       for (const other of all) if (other !== one) expect(Math.hypot(one.x - other.x, one.z - other.z)).toBeGreaterThan(17);
       for (const [x, z, s] of stages) expect(Math.hypot(one.x - x, one.z - z) - one.room - 3.5 * s).toBeGreaterThan(1.5);
       // Whoever sits on a bench still has their spot, and no lamp stands in the way.
       for (const { spot: [x, z] } of seats(head.benches, [])) expect(Math.hypot(one.x - x, one.z - z)).toBeGreaterThan(one.room + 0.5);
       for (const [x, z] of lampsRound(head.lamps)) expect(Math.hypot(one.x - x, one.z - z)).toBeGreaterThan(one.room + 0.5);
       expect(Math.hypot(one.x - 2, one.z - 11)).toBeGreaterThan(one.room + 6);
+      // What stands on the lawn stays there, close enough to walk up to.
+      if (lawned) { expect(Math.hypot(one.x / (ground.rx + one.room), (one.z - ground.z) / (ground.rz + one.room))).toBeGreaterThan(1); const [x, z] = settle(one.x, one.z, []); expect(Math.hypot(x - one.x, z - one.z) - one.room).toBeLessThan(2.3); continue; }
       expect(Math.hypot(one.x / (ground.rx - one.room), (one.z - ground.z) / (ground.rz - one.room))).toBeLessThan(1.01);
     }
     expect(carries(Math.hypot(STAND.x - BUSKER.x, STAND.z - BUSKER.z) / 2)).toBeLessThan(0.04);
   });
   it('have room of their own, that nobody walks through', () => {
-    for (const { x, z, room } of [...Object.values(ACTS), FLOOR, REVUE]) {
+    for (const { x, z, room } of [...Object.values(ACTS), FLOOR, REVUE].filter(({ x, z }) => Math.hypot(x / ground.rx, (z - ground.z) / ground.rz) < 1)) {
       const [ax, az] = settle(x + 0.1, z, corners);
       expect(Math.hypot(ax - x, az - z)).toBeGreaterThanOrEqual(room - 0.001);
       for (const other of [...corners, STAND]) expect(Math.hypot(other.x - x, other.z - z)).toBeGreaterThan(room + 1.5);
@@ -554,6 +560,21 @@ describe('the street performers', () => {
     expect(new Set(Array.from({ length: 5 }, (_, i) => standing(STIR * i + 20).move)).size).toBe(5); expect(new Set(MIME.map(([, move]) => move)).size).toBeGreaterThan(9);
     for (let t = 0; t < 10; t += 0.1) expect(rising(t)).toBeLessThan(1.1); expect(rising(0)).toBe(0); expect(rising(9.9)).toBeCloseTo(0);
   });
+  it('cry other news every round, one piece at a time', () => {
+    const told = new Set<string>(); for (let k = 0; k < 3; k++) { const { cues } = crying(NEWS * (30 + k)); for (const [i, [at, name]] of cues.entries()) { expect(name.startsWith('fx-') || name in LINES).toBe(true); if (i) expect(at).toBeGreaterThan(cues[i - 1][0]); if (i > 1) { expect(at - cues[i - 1][0]).toBeGreaterThan(cues[i - 1][1] in LINES ? reading(cues[i - 1][1]) - 1 : 0); told.add(name); } } }
+    expect(told).toEqual(new Set(TALES)); expect(crying(NEWS * 8 + 1).move).toBe('ring');
+  });
+  it('juggle without dropping anything: every ball is in a hand or in the air, and goes smoothly from one to the other', () => {
+    for (const turn of TURNS) for (let i = 0; i < turn.many; i++) {
+      let was: number[] | null = null, top = 0;
+      for (let t = turn.from + turn.many * TOSS; t < turn.to - turn.many * TOSS; t += 0.02) {
+        const one = flying(i, turn, t); expect(one).not.toBeNull(); const { at } = one!; if (was) expect(Math.hypot(at[0] - was[0], at[1] - was[1], at[2] - was[2])).toBeLessThan(0.2); was = at; top = Math.max(top, at[1]); expect(at[1]).toBeGreaterThan(0.9);
+      }
+      expect(top).toBeGreaterThan(1.6); expect(top).toBeLessThan(4.6);
+    }
+    for (const { from, to } of TURNS) { expect(juggling(ACT * 9 + from + 1).move).toBe('toss'); expect(juggling(ACT * 9 + from + 1).turn?.from).toBe(from); expect(juggling(ACT * 9 + to + 2.5).turn?.from).not.toBe(from); } for (const [, name] of juggling(0).cues) expect(name.startsWith('fx-') || name in LINES).toBe(true);
+  });
+  it('have a fortune for everybody', () => { for (let i = 1; i <= 12; i++) expect(LINES[`p${i}`].length).toBeGreaterThan(20); });
   it('only say what is written down', () => {
     for (const round of [0, 1, 2, 3]) for (const [, name] of conjuring(SHOW * round).cues) expect(name.startsWith('fx-') || name in LINES).toBe(true);
   });
@@ -570,6 +591,59 @@ describe('the street performers', () => {
       const hips = point(0, [0, 0.98, 0]), low = Math.min(point(16, [0.16, 0, 0.14]).y, point(27, [-0.16, 0, 0.14]).y);
       expect(Math.hypot(hips.x, hips.z)).toBeLessThan(0.3); expect(low).toBeGreaterThan(-0.02); expect(low).toBeLessThan(0.12);
     }
+  });
+});
+
+describe('the food stalls', () => {
+  const all = Object.values(STALLS);
+  it('stand on the lawn, clear of benches, lamps and everybody else', () => {
+    const file = gunzipSync(readFileSync('public/square/world.bin.gz')), { head } = open<{ benches: number[][]; lamps: [number, number][] }>(file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer);
+    const others = [...Object.values(ACTS), FLOOR, { ...STAND, room: 3 }];
+    for (const one of all) {
+      expect(Math.hypot(one.x / ground.rx, (one.z - ground.z) / ground.rz)).toBeGreaterThan(1.05);
+      for (const { spot: [x, z] } of seats(head.benches, [])) expect(Math.hypot(one.x - x, one.z - z)).toBeGreaterThan(one.room + 0.5);
+      for (const lamp of lampsRound(head.lamps)) expect(Math.hypot(one.x - lamp[0], one.z - lamp[1])).toBeGreaterThan(one.room + 0.2);
+      for (const other of others) expect(Math.hypot(other.x - one.x, other.z - one.z)).toBeGreaterThan(one.room + other.room + 3);
+      for (const other of all) if (other !== one) expect(Math.hypot(other.x - one.x, other.z - one.z)).toBeGreaterThan(17);
+      // You can walk up close enough to be served, and the counter faces you.
+      const [x, z] = settle(one.x, one.z, []), to = Math.hypot(x - one.x, z - one.z), face = inward(one); expect(to).toBeLessThan(one.room + 2.3);
+      expect(Math.sin(face) * (x - one.x) / to + Math.cos(face) * (z - one.z) / to).toBeGreaterThan(0.85);
+    }
+  });
+  it('serve whoever comes up, once, and hand out cups at the chocolate', () => {
+    const cast: number[] = [], cups: number[] = [], lines: string[] = [], people = { cast: (n: number) => { cast.push(n); }, direct: () => {}, treat: (n: number) => { cups.push(n); } } as unknown as Parameters<typeof sellers>[0];
+    const shop = sellers(people), { x, z } = STALLS.cocoa; expect(cast).toEqual([SELLERS, SELLERS + 1, SELLERS + 2]);
+    for (let s = 0; s < 20; s++) shop.step((47 * 1000 + 8 + s) * 1000, line => { lines.push(line); }, { n: 5, x: x - 2, z: z - 2 });
+    expect(cups).toEqual([5]); expect(lines.filter(line => /^h[2-5]$/.test(line))).toHaveLength(1); for (const line of lines) expect(line in PATTER).toBe(true);
+    shop.step(1e6, undefined, { n: 5, x: STALLS.doughnuts.x - 2, z: STALLS.doughnuts.z }); expect(cups).toHaveLength(1);
+  });
+});
+
+describe('the chess tables', () => {
+  it('play real games: every move is one that piece can make, and both end with the king caught', () => {
+    const reaches = (state: State, who: number, [tf, tr]: [number, number]) => {
+      const { kind, black } = MEN[who], [f, r] = state[who], df = tf - f, dr = tr - r, a = Math.abs(df), b = Math.abs(dr), at = (x: number, y: number) => state.findIndex(one => one[0] === x && one[1] === y), there = at(tf, tr);
+      if (f > 7 || !a && !b || there >= 0 && MEN[there].black === black) return false; const clear = () => { for (let i = 1; i < Math.max(a, b); i++) if (at(f + Math.sign(df) * i, r + Math.sign(dr) * i) >= 0) return false; return true; };
+      if (kind === 'n') return a * b === 2; if (kind === 'k') return Math.max(a, b) === 1; if (kind === 'p') { const on = black ? -1 : 1; return a === 1 ? dr === on && there >= 0 : !a && there < 0 && (dr === on || dr === 2 * on && r === (black ? 6 : 1) && clear()); }
+      return (kind !== 'b' && a * b === 0 || kind !== 'r' && a === b) && clear();
+    }, hit = (state: State, black: boolean) => { const king = state[black ? 20 : 4]; return state.some((_, i) => MEN[i].black !== black && reaches(state, i, king)); };
+    GAMES.forEach((moves, game) => {
+      expect(states[game]).toHaveLength(moves.length + 1);
+      moves.forEach(([f, r, tf, tr], ply) => {
+        const before = states[game][ply], who = before.findIndex(at => at[0] === f && at[1] === r); expect(MEN[who].black).toBe(ply % 2 === 1);
+        if (MEN[who].kind !== 'k' || Math.abs(tf - f) !== 2) expect(reaches(before, who, [tf, tr])).toBe(true); expect(hit(states[game][ply + 1], ply % 2 === 1)).toBe(false);
+        expect(new Set(states[game][ply + 1].map((at, i) => at[0] === 9 ? `${at} ${i > 15}` : `${at}`)).size).toBe(32);
+      });
+      // Mate: whatever black does, the king is still attacked.
+      const end = states[game][moves.length]; expect(hit(end, true)).toBe(true);
+      for (let i = 16; i < 32; i++) for (let f = 0; f < 8; f++) for (let r = 0; r < 8; r++) if (reaches(end, i, [f, r])) expect(hit(end.map((at, k): [number, number] => k === i ? [f, r] : at[0] === f && at[1] === r ? [9, 20] : at), true)).toBe(true);
+    });
+  });
+  it('have room, and go by the clock', () => {
+    const file = gunzipSync(readFileSync('public/square/world.bin.gz')), { head } = open<{ benches: number[][]; lamps: [number, number][] }>(file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer);
+    for (const other of [STAND, BUSKER, FLOOR, ...Object.values(ACTS), ...Object.values(STALLS)]) expect(Math.hypot(other.x - CHESS.x, other.z - CHESS.z)).toBeGreaterThan(13);
+    for (const [x, z] of lampsRound(head.lamps)) expect(Math.hypot(CHESS.x - x, CHESS.z - z)).toBeGreaterThan(CHESS.room + 0.3);
+    for (const table of [0, 1]) { const long = GAMES[table].length * PACE + AFTER, s = long * 9 - table * 97; expect(playing(table, s + 1)).toMatchObject({ ply: 0, over: false }); expect(playing(table, s + PACE * 3 + 1).ply).toBe(3); expect(playing(table, s + long - 1).over).toBe(true); }
   });
 });
 

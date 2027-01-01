@@ -5,7 +5,7 @@ import { JAR } from './kit';
 
 /** What you can tap in the square besides a microphone. */
 export type Thing = Act | 'busker' | 'fountain' | 'radio';
-type Place = { x: number; z: number; /** What counts as touching it: this far round, and this high. */ wide: number; high: number; /** A narrower part that stands up out of it. */ up?: { wide: number; high: number }; /** Where the coins go, and nothing where there are none. */ box?: [number, number] };
+type Place = { x: number; z: number; /** What counts as touching it: this far round, and this high. */ wide: number; high: number; /** A narrower part that stands up out of it. */ up?: { wide: number; high: number }; /** Where the coins go, and nothing where there are none. */ box?: [number, number]; /** How close you come to them, where that is not right next to them. */ reach?: number };
 type You = { x: number; z: number };
 
 const round = (at: You, [x, , z]: readonly number[]): [number, number] => { const a = heading(at), c = Math.cos(a), s = Math.sin(a); return [at.x + c * x + s * z, at.z - s * x + c * z]; };
@@ -13,6 +13,9 @@ export const THINGS: Record<Thing, Place> = {
   magician: { ...ACTS.magician, wide: 1.7, high: 3.2, box: round(ACTS.magician, JAR.magician) },
   statue: { ...ACTS.statue, wide: 0.8, high: 2.5, box: round(ACTS.statue, JAR.statue) },
   mime: { ...ACTS.mime, wide: 1.1, high: 2, box: round(ACTS.mime, JAR.mime) },
+  crier: { ...ACTS.crier, wide: 0.8, high: 2.4, box: round(ACTS.crier, JAR.crier) },
+  juggler: { ...ACTS.juggler, wide: 0.9, high: 2.6, box: round(ACTS.juggler, JAR.juggler) },
+  teller: { ...ACTS.teller, wide: 1.5, high: 2.9, box: round(ACTS.teller, JAR.teller), reach: 2.9 },
   busker: { ...BUSKER, wide: 1.3, high: 2, box: round(BUSKER, [CASE.x, 0, CASE.z]) },
   fountain: { ...FOUNTAIN, wide: FOUNTAIN.room - 0.8, high: 1, up: { wide: 2.2, high: 5 }, box: [FOUNTAIN.x, FOUNTAIN.z] },
   radio: { ...STAND, wide: 2.5, high: 3.3 },
@@ -57,7 +60,7 @@ export const inSight = (thing: Thing, you: You, camera: PerspectiveCamera) => {
 /** Whether you stand right next to where the coins go and look straight at it. `now` is for who already did: they may turn and step a little. */
 export const facing = (thing: Thing, you: You, camera: PerspectiveCamera, now = false) => {
   const { box } = THINGS[thing]; if (!box) return false;
-  const near = thing === 'fountain' ? away(thing, you) < 1.6 + +now * 0.6 : Math.hypot(box[0] - you.x, box[1] - you.z) < 2.2 + +now * 0.6;
+  const near = thing === 'fountain' ? away(thing, you) < 1.6 + +now * 0.6 : Math.hypot(box[0] - you.x, box[1] - you.z) < (THINGS[thing].reach ?? 2.2) + +now * 0.6;
   // Seen from a step behind you. The camera hangs so far back that what is beside you looks ahead of it.
   return near && aside(...box, camera, you, 1) < 0.34 + +now * 0.16;
 };

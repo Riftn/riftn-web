@@ -522,6 +522,8 @@ export async function crowd(scene: T.Scene, { data, more, distant, wear, reader 
       if (!someone.act && !someone.seat && !someone.rest) Object.assign(someone, { act: 'talk', until: long, still: false });
       notice(n, 6, long);
     },
+    /** Something hot to drink, for as long as they are here. */
+    treat(n: number) { const someone = people.get(n); if (someone && !someone.part && someone.body !== HOODED[0]) { someone.cup = true; someone.still = false; } },
     /** Who sits there already. */
     on(seat: Seat, but: number) { for (const [n, someone] of people) if (someone.seat === seat && n !== but) return n; return 0; },
     hide(n: number, hidden: boolean) {

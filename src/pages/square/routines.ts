@@ -23,7 +23,7 @@ const TAU = Math.PI * 2, ease = T.MathUtils.smootherstep, mix = T.MathUtils.lerp
 /** Up at `a`, down again by `b`, each over `soft` seconds. */
 const during = (t: number, a: number, b: number, soft: number) => ease(t, a, a + soft) * (1 - ease(t, b - soft, b));
 /** Seconds each lasts. A routine that is not a loop holds its last pose. */
-export const LONG = { present: 4, cards: 6, orb: 8, tap: 3, bow: 4, wall: 8, rope: 8, wind: 4, lid: 6, ledge: 8, balloon: 10, flower: 8, juggle: 2.4, silks: 3, lift: 10, climb: ROUND.seconds };
+export const LONG = { present: 4, cards: 6, orb: 8, tap: 3, bow: 4, wall: 8, rope: 8, wind: 4, lid: 6, ledge: 8, balloon: 10, flower: 8, juggle: 2.4, silks: 3, lift: 10, ring: 1, read: 6, gaze: 8, spirits: 5, stir: 4, shake: 3, offer: 6, ponder: 6, reach0: 2, climb: ROUND.seconds };
 
 /** Where the cards leave one hand and land in the other, `t` seconds in: right and left, before the body around them. */
 export const dealing = (t: number): [Three, Three] => {
@@ -33,6 +33,10 @@ export const dealing = (t: number): [Three, Three] => {
 /** Where the light floats, `t` seconds in. */
 export const floating = (t: number): Three => [0.13 * Math.sin(t / LONG.orb * TAU), 1.36 + 0.09 * Math.sin(t / LONG.orb * TAU * 2), 0.42];
 
+/** Seconds from one throw to the next. Left and right take turns. */
+export const TOSS = 0.4;
+/** Where the wrist of somebody who juggles is, `t` seconds in. It throws near the middle and catches further out. */
+export const tossing = (t: number, left: boolean): Three => { const a = (t / TOSS / 2 + (left ? 0.5 : 0)) * TAU; return [(0.25 + 0.09 * Math.cos(a)) * (left ? 1 : -1), 1.08 - 0.1 * Math.sin(a), 0.36]; };
 /** Where the silk comes out of the left fist, and where the right hand has pulled it to, `t` seconds in. Two pulls to a round. */
 export const pulling = (t: number): [Three, Three] => {
   const k = t % (LONG.silks / 2) / (LONG.silks / 2), out = ease(k, 0.12, 0.62), back = ease(k, 0.7, 1), go = out * (1 - back);
@@ -50,7 +54,20 @@ const bow = (t: number): Pose => { const down = during(t, 0.3, 3.8, 1.1); return
   left: { at: [mix(-0.3, -0.62, down), mix(0.95, 1.2, down), mix(0.1, -0.1, down)], points: [mix(0, -1, down), mix(-1, 0.25, down), 0.05], faces: [mix(1, 0, down), mix(0, 0.4, down), mix(0, 1, down)] },
 }; };
 
+/** Sitting at a table with the feet under it. */
+const SEATED: Legs = { hips: [0, -0.43, 0], right: { at: [-0.13, 0, 0.34], turn: 0.12 }, left: { at: [-0.14, 0, 0.26], turn: 0.15 } };
+const RESTS: Hand = { at: [-0.2, 0.83, 0.36], points: [0.75, -0.05, 0.6], faces: [0, -1, 0], pole: [-1, -0.5, 0] };
+/** Chin on a hand, eyes on the board. */
+const think = (t: number): Pose => { const sway = Math.sin(t / LONG.ponder * TAU); return { lean: [0.3 + 0.015 * sway, 0], nod: 0.12 + 0.02 * sway, look: 0.1 * Math.sin(t / LONG.ponder * TAU * 2), legs: SEATED, right: { at: [-0.05, 1.01, 0.33], points: [0.3, 0.9, -0.2], faces: [0.1, 0.1, -1], pole: [-0.5, -1, 0.5] }, left: RESTS }; };
+/** Where on the board a hand can go: how far to the side and how far out. */
+export const REACHES = [-0.2, 0, 0.2].flatMap(x => [[x, 0.58], [x, 0.76], [x, 0.95]]);
+/** Out to a piece, and back. */
+const reach = (which: number) => (t: number): Pose => { const [x, z] = REACHES[which], out = during(t, 0, 2, 0.75), far = mix(0.3, 0.16 + z * 0.42, out); return { lean: [far, 0], twist: 0.18 * out, nod: 0.12, legs: SEATED, right: { at: [mix(-0.2, x - 0.03, out), mix(0.86, 0.95 - 0.02 * Math.sin(t * 9) * out, out), mix(0.34, z - 0.13, out)], points: [0.15, mix(0, -0.5, out), 0.85], faces: [0.25, -0.85, 0], pole: [-1, 0.1, -0.2] }, left: RESTS }; };
+const reaches = <N extends string>(name: N, sex: 0 | 1) => Object.fromEntries(REACHES.map((_, i) => [`${name}${i}`, { sex, long: LONG.reach0, rate: 8, at: reach(i) }])) as Record<`${N}${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}`, Routine>;
+
 const ROUTINES = {
+  /** At the chess tables: thinking, and a hand out to each part of the board, for him and for her. */
+  ponder: { sex: 1, long: LONG.ponder, rate: 3, at: think }, study: { sex: 0, long: LONG.ponder, rate: 3, at: think }, ...reaches('reach', 1), ...reaches('shift', 0),
   /** Arms out to the crowd. */
   present: { sex: 1, long: LONG.present, rate: 4, flat: true, at: t => { const sway = Math.sin(t / LONG.present * TAU); return { twist: sway * 0.12,
     right: { at: [-0.6, 1.3 + 0.05 * sway, 0.24], points: [-0.85, 0.35, 0.3], faces: [0.1, 0.75, 0.6] }, left: { at: [-0.6, 1.3 - 0.05 * sway, 0.24], points: [-0.85, 0.35, 0.3], faces: [0.1, 0.75, 0.6] } }; } },
@@ -103,12 +120,33 @@ const ROUTINES = {
   } },
   /** Three balls that nobody else can see. */
   juggle: { sex: 0, long: LONG.juggle, rate: 15, at: t => {
-    const hand = (late: number): Hand => { const a = (t / 0.8 + late) * TAU; return { at: [-0.25 - 0.09 * Math.cos(a), 1.08 - 0.1 * Math.sin(a), 0.36], points: [0.15, 0.25, 0.95], faces: [0.1, 1, -0.2], pole: [-0.6, -1, -0.2] }; }, side = Math.sin(t / LONG.juggle * TAU);
-    return { nod: -0.34, look: 0.2 * side, twist: 0.06 * side, lean: [-0.04, 0], right: hand(0), left: hand(0.5), legs: { hips: [0.03 * side, -0.05 + 0.02 * Math.cos(t / 0.4 * TAU), 0], right: { at: [-0.17, 0, -0.03], turn: 0.35 }, left: { at: [-0.17, 0, -0.03], turn: 0.35 } } };
+    const hand = (left: boolean): Hand => { const [x, y, z] = tossing(t, left); return { at: [left ? -x : x, y, z], points: [0.15, 0.25, 0.95], faces: [0.1, 1, -0.2], pole: [-0.6, -1, -0.2] }; }, side = Math.sin(t / LONG.juggle * TAU);
+    return { nod: -0.34, look: 0.2 * side, twist: 0.06 * side, lean: [-0.04, 0], right: hand(false), left: hand(true), legs: { hips: [0.03 * side, -0.05 + 0.02 * Math.cos(t / 0.4 * TAU), 0], right: { at: [-0.17, 0, -0.03], turn: 0.35 }, left: { at: [-0.17, 0, -0.03], turn: 0.35 } } };
+  } },
+  /** The same with real ones. */
+  toss: { sex: 1, long: LONG.juggle, rate: 20, at: t => {
+    const hand = (left: boolean): Hand => { const [x, y, z] = tossing(t, left); return { at: [left ? -x : x, y, z], points: [0.1, 0.2, 0.95], faces: [0.05, 1, -0.2], pole: [-0.6, -1, -0.3] }; }, side = Math.sin(t / LONG.juggle * TAU);
+    return { nod: -0.3, look: 0.08 * side, right: hand(false), left: hand(true), legs: { hips: [0.02 * side, -0.04 + 0.015 * Math.cos(t / TOSS * TAU), 0], right: { at: [-0.16, 0, -0.03], turn: 0.35 }, left: { at: [-0.16, 0, -0.03], turn: 0.35 } } };
   } },
   /** Silk after silk out of a closed hand. */
   silks: { sex: 1, long: LONG.silks, rate: 12, at: t => { const [fist, pull] = pulling(t), far = (fist[0] - pull[0]) / 0.71; return { twist: -0.1 * far, nod: 0.1,
     left: { at: [-fist[0] - 0.02, fist[1], fist[2] - 0.06], points: [0.75, 0.15, 0.6], faces: [0.5, 0.3, -0.8], pole: [-0.9, -0.7, -0.1] }, right: { at: [pull[0] - 0.05, pull[1] - 0.02, pull[2] - 0.05], points: [mix(0.8, -0.2, far), mix(0.1, 0.8, far), 0.5], faces: [mix(0.3, 0.9, far), mix(-0.6, 0, far), -0.5] } }; } },
+  /** A bell up high, and a scroll held out of its way. */
+  ring: { sex: 1, long: LONG.ring, rate: 12, at: t => { const shake = Math.sin(t / LONG.ring * TAU * 2); return { nod: -0.14, twist: 0.05 * shake, lean: [-0.03, 0.02 * shake],
+    right: { at: [-0.36 - 0.07 * shake, 1.77 + 0.02 * Math.abs(shake), 0.2], points: [0.35 - 0.45 * shake, 0.85, 0.3], faces: [0.55, -0.1, -0.5], pole: [-1, -0.35, 0] }, left: { at: [-0.3, 1.05, 0.2], points: [0.1, -0.2, 0.95], faces: [0.95, 0, 0.1], pole: [-0.9, -0.5, -0.4] } }; } },
+  /** Reading out loud to a whole square, at arm's length. */
+  read: { sex: 1, long: LONG.read, rate: 6, at: t => { const beat = Math.sin(t / LONG.read * TAU * 3), slow = Math.sin(t / LONG.read * TAU); return { nod: 0.12 + 0.06 * beat, look: 0.3 * slow, lean: [-0.05, 0], twist: 0.05 * slow,
+    left: { at: [-0.2, 1.13 + 0.015 * beat, 0.43], points: [0.25, 0.7, 0.55], faces: [0.55, 0.1, -0.7], pole: [-0.9, -0.9, -0.1] }, right: { at: [-0.44, 1.02 + 0.04 * beat, 0.16], points: [-0.15, -0.75, 0.6], faces: [0.9, 0, 0.2], pole: [-0.9, -0.3, -0.6] } }; } },
+  /** Hands that go round a crystal ball without touching it. */
+  gaze: { sex: 0, long: LONG.gaze, rate: 6, flat: true, at: t => { const a = t / LONG.gaze * TAU, hand = (side: 1 | -1): Hand => { const turn = Math.sin(a * 2 + side * 0.6) * 0.5, c = Math.cos(turn), s = Math.sin(turn); return { at: [-0.19 * c - 0.02, 1.13 + 0.12 * s + 0.03 * Math.sin(a * 3), 0.33 + 0.04 * Math.sin(a + side)], points: [0.3, 0.1 + 0.4 * s, 0.9], faces: [c, -s, 0.1], pole: [-1, -0.4, -0.2] }; }; return { lean: [0.16 + 0.03 * Math.sin(a), 0.03 * Math.sin(a)], nod: 0.22 + 0.06 * Math.sin(a * 2), look: 0.06 * Math.sin(a), right: hand(1), left: hand(-1) }; } },
+  /** Both arms up, to whoever is up there. */
+  spirits: { sex: 0, long: LONG.spirits, rate: 6, flat: true, at: t => { const up = during(t, 0, LONG.spirits, 1.1), a = t * 2.1, hand = (side: number): Hand => ({ at: [mix(-0.22, -0.45 - 0.03 * Math.sin(a + side), up), mix(1.1, 1.78 + 0.05 * Math.sin(a * 1.3 + side), up), mix(0.33, 0.16, up)], points: [mix(0.3, -0.3, up), mix(0.1, 0.9, up), mix(0.9, 0.2, up)], faces: [0.5, 0.1, mix(0.1, 0.8, up)], pole: [-1, -0.4, -0.1] }); return { lean: [mix(0.16, -0.1, up), 0.05 * Math.sin(a * 0.7) * up], nod: mix(0.22, -0.42, up), right: hand(1), left: hand(-1) }; } },
+  /** Round and round with a long spoon. */
+  stir: { sex: 0, long: LONG.stir, rate: 8, at: t => { const a = t / LONG.stir * TAU * 2; return { nod: 0.24, look: 0.15, lean: [0.08, 0.02 * Math.sin(a)], twist: 0.05 * Math.sin(a), right: { at: [-0.2 + 0.05 * Math.cos(a), 1.3 + 0.01 * Math.sin(a), 0.36 + 0.05 * Math.sin(a)], points: [0.35, -0.75, 0.5], faces: [0.7, 0, -0.5], pole: [-1, 0.1, -0.1] }, left: { at: [-0.3, 1.1, 0.34], points: [0.3, -0.25, 0.9], faces: [0.4, -0.9, 0], pole: [-1, -0.3, -0.2] } }; } },
+  /** A heavy pan, shaken with both hands. */
+  shake: { sex: 1, long: LONG.shake, rate: 12, at: t => { const jerk = Math.sin(t / LONG.shake * TAU * 4) * during(t, 0.1, 2.1, 0.3), hand: Hand = { at: [-0.22, 1.12 + 0.02 * Math.abs(jerk), 0.4 + 0.05 * jerk], points: [0.25, 0.05, 0.95], faces: [0.6, -0.6, 0], pole: [-1, -0.4, -0.3] }; return { nod: 0.24, lean: [0.08 - 0.03 * jerk, 0], right: hand, left: hand }; } },
+  /** Something sweet held out to whoever comes past. */
+  offer: { sex: 0, long: LONG.offer, rate: 6, at: t => { const out = during(t, 0.4, 4.6, 0.9), sway = Math.sin(t * 2.1) * out; return { nod: 0.1 - 0.1 * out, look: 0.25 * sway, lean: [0.1 * out, 0], twist: 0.12 * sway, right: { at: [-0.18 + 0.05 * sway, mix(1.12, 1.24, out), mix(0.3, 0.5, out)], points: [0.15, 0.25, 0.95], faces: [0.1, 0.95, -0.2], pole: [-0.8, -0.9, -0.1] }, left: { at: [-0.28, 1.1, 0.34], points: [0.3, -0.25, 0.9], faces: [0.4, -0.9, 0], pole: [-1, -0.3, -0.2] } }; } },
   /** Off the ground, arms out, toes pointing down. */
   lift: { sex: 1, long: LONG.lift, rate: 8, flat: true, at: t => { const up = rising(t) / 0.42, sway = Math.sin(t * 1.3) * up, hand = (side: number): Hand => ({ at: [mix(-0.34, -0.62, up), mix(1.1, 1.38, up) + 0.05 * sway * side, mix(0.25, 0.14, up)], points: [-0.8, 0.25, 0.45], faces: [0.05, mix(0.9, -0.8, up), 0.35] });
     return { nod: -0.16 * up, lean: [-0.05 * up, 0.05 * sway], right: hand(1), left: hand(-1), legs: { hips: [0, 0.1 * up, 0], right: { at: [-0.1, 0.13 * up, -0.03 - 0.16 * up], turn: 0.2, heel: 0.95 * up }, left: { at: [-0.1, 0.08 * up, 0.01 * up], turn: 0.2, heel: 0.8 * up } } }; } },

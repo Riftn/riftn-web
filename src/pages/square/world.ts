@@ -8,7 +8,7 @@ import { MIRROR } from './crowd';
 import { breath, lay, open, picture, pile, unpacker, unzip, type Count } from './files';
 import { finish } from './finish';
 import { fireworks } from './fireworks';
-import { ACTS, drawn, FLOOR, ground, heading, lawn, REVUE, seats, lampsRound } from './ground';
+import { ACTS, CHESS, drawn, FLOOR, REVUE, ground, heading, lawn, seats, lampsRound, STALLS } from './ground';
 import { lightshow } from './lightshow';
 import { clock, near, newYear } from './newyear';
 import { hologram, signals } from './hologram';
@@ -136,7 +136,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   const glows: number[] = [], colors: number[] = [], add = (x: number, y: number, z: number, size: number, color: T.Color, power: number) => { glows.push(x, y, z, size); colors.push(color.r * power, color.g * power, color.b * power); };
   for (const [x, z] of plan.lamps) { add(x, TALL + rise(x, z) + 0.1, z, 1.5, LAMP, 0.55); add(x, TALL + rise(x, z) - 0.6, z, 6, LAMP, 0.055); }
   for (const [x, y, z, size, turn, near] of plan.trees) if (near) add(x + Math.cos(turn) * 0.5 * size + Math.sin(turn) * 0.5 * size, y + 0.22, z - Math.sin(turn) * 0.5 * size + Math.cos(turn) * 0.5 * size, 1.1, LAMP, 0.4);
-  if (winter) scene.add(snowmen(light, plan.benches, [...plan.lamps, ...plan.trees.map(([x, , z]) => [x, z])], fine));
+  if (winter) scene.add(snowmen(light, plan.benches, [...plan.lamps, ...plan.trees.map(([x, , z]) => [x, z]), ...[...Object.values(ACTS), ...Object.values(STALLS), CHESS].map(({ x, z, room }) => [x, z, room + 0.9])], fine));
   const pine = festive ? fir(shared.time, HIGH, light, mapped.uniforms.show, drawn(plan.floor), fine) : null;
   if (pine) {
     // Nobody can tell a present in a puddle, so those are not in the mirror.

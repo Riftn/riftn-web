@@ -1,12 +1,12 @@
 import { seasonal } from './season';
 
 /** What a street performer wears, as the last free number in their row. 0 is everybody else. */
-export const WEARS = { statue: 1, mime: 2, magician: 3, neon: 8, revue: 9 };
+export const WEARS = { statue: 1, mime: 2, magician: 3, crier: 4, juggler: 5, teller: 6, seller: 7, neon: 8, revue: 9 };
 
 /**
  * Costumes are paint: the bodies are those of the crowd. A statue is bronze from
  * head to toe, a mime has a white face and a striped shirt, and a magician a tail
- * coat with a white shirt front. Each crew of dancers has an outfit of its own. Knows `c`, `seen`, `known`, `below`, `body` and `skin`.
+ * coat with a white shirt front. The town crier's coat is red with gold down the front, and the juggler is all diamonds. The fortune teller's dress is full of stars. Whoever sells has an apron on. Each crew of dancers has an outfit of its own. Knows `c`, `seen`, `known`, `below`, `body` and `skin`.
  */
 export const costume = {
   dot: (few: boolean) => `vec3 glow = vec3(0.); if (vPart > .5) {
@@ -36,6 +36,37 @@ export const costume = {
             else if (hand) { c = vec3(.8) * (.6 + .7 * grey); skin = 0.; }
             else if (body && below < .5) { c = mix(vec3(.018), vec3(.8, .78, .74), step(.5, fract(along * 11.5))) * (.7 + .8 * grey); skin = 0.; }
             else if (body) c = vec3(.02, .02, .024) * (.6 + 1.6 * grey);
+          } else if (vPart > 6.5) {
+            if (hand) { c = vec3(.7, .67, .6) * (.6 + .8 * grey); skin = 0.; }
+            else if (body) {
+              float bib = smoothstep(1.16, 1.2, vHigh), apron = step(.0, own.y) * step(abs(own.x), mix(.24, .115, bib)) * step(.5, vHigh) * step(vHigh, 1.38) * step(abs(vRest.x), .24);
+              c = mix(bare ? vec3(.16, .03, .04) * (.6 + 1.2 * grey) : c, mix(vec3(.72, .68, .58), vec3(.45, .05, .07), step(.78, fract(own.x * 17. + .1))) * (.8 + .25 * grey), apron); if (apron > .5 || bare) skin = 0.;
+            }
+          } else if (vPart > 5.5) {
+            // A dress the colour of the night, with gold stars, and dark gloves.
+            if (hand) { c = vec3(.09, .012, .16) * (.6 + grey); skin = 0.; }
+            else if (body && !hand && (!bare || abs(vRest.x) > .2)) {
+              float fold = .55 + .9 * clamp(grey * 2.5, 0., .7); vec2 on_ = vec2(atan(own.x, abs(own.y) + .05) * 3.4, vHigh * 9.), in_ = fract(on_) - .5, which_ = floor(on_); float tell = fract(sin(dot(which_, vec2(12.9, 78.2))) * 43758.5), a_ = atan(in_.x, in_.y), star = step(length(in_), .26 * (.55 + .45 * cos(a_ * 5.))) * step(.45, tell);
+              c = mix(vec3(.11, .018, .2) * fold, vec3(.85, .55, .14), max(star, step(.965, fract(vHigh * 2.35)))); skin = 0.;
+            }
+          } else if (vPart > 4.5) {
+            // Diamonds in four colours above, and wide stripes below.
+            if (hand) { c = vec3(.78) * (.6 + .8 * grey); skin = 0.; }
+            else if (body) {
+              float fold = .6 + .8 * clamp(grey * 2.2, 0., .6), arm_ = step(.24, abs(vRest.x)); vec2 on_ = vec2(arm_ > .5 ? vRest.y * 1.4 : atan(own.x, abs(own.y) + .05) * .5, (arm_ > .5 ? abs(vRest.x) : vHigh) * 1.) * vec2(7., 6.);
+              vec2 cell_ = floor(vec2(on_.x + on_.y, on_.x - on_.y)); float pick_ = mod(cell_.x + cell_.y * 2., 4.); vec2 in_ = abs(fract(vec2(on_.x + on_.y, on_.x - on_.y)) - .5);
+              vec3 hue = pick_ < 1. ? vec3(.62, .02, .05) : pick_ < 2. ? vec3(.82, .46, .03) : pick_ < 3. ? vec3(.02, .3, .42) : vec3(.3, .04, .42);
+              c = vHigh > .93 || arm_ > .5 ? mix(hue, vec3(.8, .6, .2), step(.47, max(in_.x, in_.y))) * fold : vHigh > .09 ? mix(vec3(.05, .03, .12), vec3(.72, .69, .62), step(.5, fract(own.x * 13.))) * fold : vec3(.5, .02, .04); skin = 0.;
+            }
+          } else if (vPart > 3.5) {
+            // Coat, breeches, white stockings and black shoes.
+            if (hand) { c = vec3(.74) * (.6 + .8 * grey); skin = 0.; }
+            else if (body || vHigh < 1.) {
+              float fold = .7 + .6 * clamp(grey * 2., 0., 1.), ahead = step(.02, own.y), middle = abs(own.x), cuff = step(.43, abs(vRest.x)), chest = step(1.0, vHigh);
+              float front = ahead * chest * step(middle, .052), braid = ahead * chest * step(.052, middle) * step(middle, .074), row = ahead * chest * step(.074, middle) * step(middle, .13) * step(.62, fract(vHigh * 11.));
+              vec3 coat = vec3(.36, .012, .02), gold = vec3(.66, .4, .09);
+              c = vHigh > .86 || abs(vRest.x) > .24 ? mix(mix(coat, gold, max(max(braid, row), cuff * step(.5, abs(vRest.x) < .46 ? 1. : 0.))), vec3(.78), front) * fold : vHigh > .47 ? vec3(.02, .018, .025) * (.6 + 1.3 * grey) : vHigh > .1 ? vec3(.7, .69, .66) * (.75 + .3 * grey) : vec3(.012); skin = 0.;
+            }
           } else if (hand) { c = vec3(.72) * (.6 + .8 * grey); skin = 0.; }
           else if (body && !bare) {
             // The shirt front is narrow at the waist. A red bow tie goes on top, as a thing of its own.
