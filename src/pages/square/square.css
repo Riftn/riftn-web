@@ -72,7 +72,8 @@ html:has(.square){scrollbar-gutter:auto}
 .square .square-halls .square-stop{background:#d92d4a;color:#fff;font-weight:600}
 
 .square-tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.square-tags>span{position:absolute;top:0;left:0;display:grid;justify-items:center;gap:4px;transform-origin:50% 100%;will-change:transform}
+.square-tags>span{position:absolute;top:0;left:0;display:grid;justify-items:center;gap:4px;transform-origin:50% 100%;will-change:transform;animation:square-name .25s ease-out}
+@keyframes square-name{from{opacity:0}}
 .square-tags b{font-size:12px;font-weight:600;text-shadow:0 1px 4px #000,0 0 2px #000;white-space:nowrap}
 .square-tags em:empty{display:none}
 .square-tags em{font-style:normal;font-size:13px;max-width:min(260px,100vw - 24px);width:max-content;padding:6px 12px;border-radius:12px;background:#fff;color:#101425;overflow-wrap:anywhere;text-wrap:pretty}

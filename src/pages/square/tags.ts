@@ -68,7 +68,7 @@ export function overheads(name: (n: number) => string) {
         const ease = (from: number, to: number) => Number.isNaN(from) ? to : from + (to - from) * slid;
         dx = head.dx = ease(head.dx, spot.x - x); dy = head.dy = ease(head.dy, spot.y - y);
       }
-      head.box.style.transform = `translate(${(x + dx).toFixed(1)}px, ${(y + dy).toFixed(1)}px) translate(-50%, -100%) scale(${size.toFixed(2)})`;
+      head.box.style.transform = `translate(${(x + dx).toFixed(1)}px, ${(y + dy).toFixed(1)}px) translate(-50%, -100%) scale(${size.toFixed(3)})`;
     }
   };
 }

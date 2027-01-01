@@ -5,7 +5,8 @@ export type Way = { ratio: number; limit: number };
 
 /** Every sharpness there is, best first. */
 export function looks(sharpest: number, finger: boolean): Way[] {
-  const soft = finger ? 27 : 20.5, last = finger ? 27 : 29, all = [sharpest, ...[1.25, 1, 0.85, 0.72, 0.6].filter(ratio => ratio < sharpest - 0.05)];
+  // A phone that shows some pictures for one beat and some for two looks shakier than one that is a little less sharp.
+  const soft = finger ? 21 : 20.5, last = finger ? 27 : 29, all = [sharpest, ...[1.25, 1, 0.85, 0.72, 0.6].filter(ratio => ratio < sharpest - 0.05)];
   return all.map((ratio, i) => ({ ratio, limit: i < all.length - 1 ? soft : last }));
 }
 
@@ -40,7 +41,7 @@ export function pace(all: Way[], light: Light, show: (ratio: number, light: Ligh
       if (at < all.length - 1) { if (from < 0) { from = at; before = took; } go(at + 1); }
       return;
     }
-    from = -1; calm = took < 18.5 || (finger && took < 21) ? calm + LOOK : 0;
+    from = -1; calm = took < 18.5 ? calm + LOOK : 0;
     if (at > 0 && calm >= wait) { climbed = true; go(at - 1); }
   };
 }
