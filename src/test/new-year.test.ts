@@ -17,14 +17,12 @@ it('follows the computer until the person uses the Animations switch', () => {
   expect(lessMotion()).toBe(true);
 });
 
-it('runs from 31 December to the end of 2 January', () => {
-  const days: [Date, boolean][] = [
-    [new Date(2026, 11, 30, 23, 59), false],
-    [new Date(2026, 11, 31), true],
-    [new Date(2027, 0, 2, 23, 59), true],
-    [new Date(2027, 0, 3), false],
-  ];
-  for (const [day, on] of days) expect(isNewYear(day)).toBe(on);
+it('keeps fireworks off through New Year and in future years', () => {
+  expect(isNewYear()).toBe(false);
+  expect(isNewYear(new Date(2026, 11, 31))).toBe(false);
+  expect(isNewYear(new Date(2027, 0, 1))).toBe(false);
+  expect(isNewYear(new Date(2027, 0, 2, 23, 59))).toBe(false);
+  expect(isNewYear(new Date(2028, 0, 1))).toBe(false);
 });
 
 it('keeps the sky full from midnight until sunrise', () => {
