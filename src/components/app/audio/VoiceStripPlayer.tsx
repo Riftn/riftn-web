@@ -20,6 +20,7 @@ import { cn } from '@/lib/utils';
 import { PlayOnceMark } from '@/components/app/chat/PlayOnce';
 import { useOneListen } from '@/hooks/use-one-listen';
 import { registerOffDocumentMedia } from '@/lib/pause-media-in';
+import { requestPlaybackAudioSession } from '@/lib/audio-session';
 
 const BAR_COUNT = 56;
 const BAR_W = 2;
@@ -169,6 +170,7 @@ export const VoiceStripPlayer = memo(function VoiceStripPlayer({ src, duration: 
     if (!a) return;
     if (!a.paused) { a.pause(); return; }
     if (speaking && speaking !== a) speaking.pause();
+    requestPlaybackAudioSession();
     speaking = a;
     a.playbackRate = rate;
     a.play().catch(() => setPlaying(false));

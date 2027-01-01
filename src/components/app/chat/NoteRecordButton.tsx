@@ -8,6 +8,7 @@ import Mic from '@/components/ui/cut-icons/mic';
 import VideoIcon from '@/components/ui/cut-icons/video';
 import { LiveMicBars } from '@/components/app/audio/LiveMicBars';
 import { createVoiceRecorder, voiceRecordingBlob } from '@/lib/voice-recording';
+import { holdMicAudioSession } from '@/lib/audio-session';
 import { formatNoteTime, pickVideoNoteMime, videoNoteFile, VIDEO_NOTE_SECONDS } from '@/lib/video-note';
 import { cn } from '@/lib/utils';
 import { PlayOnceMark } from './PlayOnce';
@@ -75,6 +76,7 @@ export function NoteRecordButton({
   const press = useRef<{ y: number; released: boolean } | null>(null);
   const lockedRef = useRef(false);
   const recorderRef = useRef<MediaRecorder | null>(null);
+  const releaseMic = useRef<(() => void) | null>(null);
   const chunks = useRef<Blob[]>([]);
   const startedAt = useRef(0);
   const tick = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -89,6 +91,8 @@ export function NoteRecordButton({
   callbacks.current = { onVoice, onVideo };
 
   const reset = useCallback(() => {
+    releaseMic.current?.();
+    releaseMic.current = null;
     if (tick.current) clearInterval(tick.current);
     tick.current = null;
     recorderRef.current = null;
@@ -110,6 +114,8 @@ export function NoteRecordButton({
         try { if (recorder.state !== 'inactive') recorder.stop(); } catch { /* already stopped */ }
         recorder.stream.getTracks().forEach(track => track.stop());
       }
+      releaseMic.current?.();
+      releaseMic.current = null;
       if (tick.current) clearInterval(tick.current);
     };
   }, []);
@@ -139,6 +145,7 @@ export function NoteRecordButton({
     setPhase('starting');
     let media: MediaStream | null = null;
     try {
+      releaseMic.current = holdMicAudioSession();
       const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
       media = await navigator.mediaDevices.getUserMedia(kind === 'video'
         ? { audio, video: { facingMode: 'user', width: { ideal: 480 }, height: { ideal: 480 }, aspectRatio: { ideal: 1 } } }
@@ -163,6 +170,9 @@ export function NoteRecordButton({
       recorder.onstop = () => {
         const seconds = Math.min((Date.now() - startedAt.current) / 1000, max);
         recorder.stream.getTracks().forEach(track => track.stop());
+        // A stopped note can stay in review while the user listens to another.
+        releaseMic.current?.();
+        releaseMic.current = null;
         const parts = chunks.current;
         chunks.current = [];
         const deliver = (send: boolean) => {
