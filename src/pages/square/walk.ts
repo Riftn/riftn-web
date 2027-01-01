@@ -6,11 +6,13 @@ import { dancers } from './dancers';
 import { director, IDLE } from './director';
 import { breath, taken } from './files';
 import { RUN, snowy, stamina, WALK } from './gait';
+import { chase } from './chase';
 import { folk } from './folk';
 import { fountain, landing, loadFountain, type Fountain } from './fountain';
-import { ACTS, BUSKER, FOUNTAIN, ground, heading, nearest, out, restful, settle, STAND, type Rest, type Seat } from './ground';
+import { BUSKER, FOUNTAIN, ground, heading, nearest, out, restful, settle, type Rest, type Seat } from './ground';
 import { arrived, clock as hour, since, TOAST, turning as midnight, until } from './newyear';
 import { looks, pace, remember, suits } from './pace';
+import { before as inFront, beside, facing as faces, inSight, touched, type Thing } from './reach';
 import { winter } from './season';
 import type { Tuned } from './radio';
 import { BEAT, LONG } from './beat';
@@ -25,7 +27,7 @@ import type { Card, Corner, Hall, Look, Pose, Step } from './wire';
 
 /** How well the square ran for a visit: pictures a second, how sharp, with everything on or not. */
 export type Speed = { fps: number; sharp: number; full: boolean; touch: boolean; people: number };
-type Report = { speed?: (speed: Speed) => void; near: (corner: number, away: number, stand: boolean, act: string, rest: Rest) => void; tags: (tags: Tag[]) => void; /** Somebody tapped the microphone of a free corner. */ mic?: (corner: number) => void; failed: () => void; named: (n: number) => boolean; /** What somebody has just written in the chat. */ says: (n: number) => string };
+type Report = { speed?: (speed: Speed) => void; /** act: what you tapped or stand in front of. by: what is beside you, whichever way you look. */ near: (corner: number, away: number, act: Thing | '', by: Thing | '', rest: Rest) => void; /** Whether tapping this does anything. */ opens?: (thing: Thing) => boolean; tags: (tags: Tag[]) => void; /** Somebody tapped the microphone of a free corner. */ mic?: (corner: number) => void; failed: () => void; named: (n: number) => boolean; /** What somebody has just written in the chat. */ says: (n: number) => string };
 export type Tag = { n: number; x: number; y: number; size: number; /** What they are saying. */ line?: string };
 type Words = Parameters<typeof world>[4];
 const touch = () => matchMedia('(pointer: coarse)').matches;
@@ -120,19 +122,32 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   /** The microphone that was pressed, until it turns out to be a drag, and where the mouse is. */
   let pressed = -1, slid = 0, mouse: { x: number; y: number } | null = null;
   const at = (x: number, y: number) => { if (stage >= 0 || paused) return -1; const box = canvas.getBoundingClientRect(); return pointed(x - box.left, y - box.top, across, down, camera, corners, i => !place.stages[i].hall); };
+  /** What you tapped or stand in front of, until you look or walk away. A tap keeps it for longer. */
+  let thing: Thing | '' = '', tapped = false, aimed: Thing | '' = '';
+  const opens = (one: Thing) => (one !== 'fountain' || !!wishes) && !!report.opens?.(one);
+  /** What is at a point, in front of the microphone there if there is one. */
+  const under = (x: number, y: number, mic: number) => { if (stage >= 0 || paused) return ''; const box = canvas.getBoundingClientRect(), far = mic < 0 ? undefined : Math.hypot(corners[mic].x - camera.position.x, corners[mic].z - camera.position.z); return touched(x - box.left, y - box.top, across, down, camera, spot, opens, far); };
+  const hold = (next: Thing | '') => { thing = next; tapped = !!next; idle = 0; };
+  const attend = () => {
+    if (stage >= 0) { hold(''); return; }
+    // The camera is somewhere else for a moment, which is not you looking away.
+    if (filming || flight < 1 || glide > 0) return;
+    if (thing && !(tapped ? inSight(thing, spot, camera) : faces(thing, spot, camera, true))) { thing = ''; tapped = false; }
+    if (!thing) { const next = inFront(spot, camera); if (next && opens(next)) thing = next; }
+  };
   const touches = new Map<number, { x: number; y: number }>(), spread = () => { const [a, b] = touches.values(); return b ? Math.hypot(a.x - b.x, a.y - b.y) : 0; };
   /** How far the camera hangs back, as a share of the usual. The wheel and two fingers change it. */
   let zoom = 1, zoomed = 1;
   const draw = (by: number) => { idle = 0; zoomed = T.MathUtils.clamp(zoomed * by, 0.55, 2.4); };
   canvas.addEventListener('wheel', event => { event.preventDefault(); if (!paused) draw(Math.exp(T.MathUtils.clamp(event.deltaY * (event.deltaMode ? 30 : 1), -120, 120) * (event.ctrlKey ? 0.008 : 0.0015))); }, { ...on, passive: false });
-  canvas.addEventListener('pointerdown', event => { idle = 0; canvas.setPointerCapture(event.pointerId); px = event.clientX; py = event.clientY; touches.set(event.pointerId, { x: px, y: py }); apart = spread(); pressed = touches.size > 1 || event.button ? -1 : at(px, py); slid = 0; }, on);
-  for (const end of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(end, event => { if (end === 'pointerup' && pressed >= 0 && !place.stages[pressed].hall) report.mic?.(pressed); pressed = -1; touches.delete(event.pointerId); apart = 0; for (const { x, y } of touches.values()) { px = x; py = y; } }, on);
+  canvas.addEventListener('pointerdown', event => { idle = 0; canvas.setPointerCapture(event.pointerId); px = event.clientX; py = event.clientY; touches.set(event.pointerId, { x: px, y: py }); apart = spread(); pressed = touches.size > 1 || event.button ? -1 : at(px, py); aimed = touches.size > 1 || event.button ? '' : under(px, py, pressed); if (aimed) pressed = -1; slid = 0; }, on);
+  for (const end of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(end, event => { if (end === 'pointerup' && pressed >= 0 && !place.stages[pressed].hall) report.mic?.(pressed); if (end === 'pointerup' && aimed) hold(aimed); pressed = -1; aimed = ''; touches.delete(event.pointerId); apart = 0; for (const { x, y } of touches.values()) { px = x; py = y; } }, on);
   canvas.addEventListener('pointerleave', () => { mouse = null; }, on);
   canvas.addEventListener('pointermove', event => {
     if (event.pointerType === 'mouse') mouse = { x: event.clientX, y: event.clientY };
     const touch = touches.get(event.pointerId);
     if (!touch) return;
-    slid += Math.hypot(event.clientX - touch.x, event.clientY - touch.y); if (slid > (event.pointerType === 'mouse' ? 6 : 14)) pressed = -1;
+    slid += Math.hypot(event.clientX - touch.x, event.clientY - touch.y); if (slid > (event.pointerType === 'mouse' ? 6 : 14)) { pressed = -1; aimed = ''; }
     idle = 0; touch.x = event.clientX; touch.y = event.clientY;
     if (touches.size > 1) { const now = spread(); if (apart > 0 && now > 0) draw(apart / now); apart = now; return; }
     swing = null; look.yaw -= (event.clientX - px) * 0.005; look.pitch = T.MathUtils.clamp(look.pitch + (event.clientY - py) * 0.0035, -0.5, 0.9);
@@ -227,7 +242,10 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     if (over > 1) { at.x /= over; at.z = ground.z + (at.z - ground.z) / over; }
   };
   const crew = director(() => ({ me, people: people.people, corners, live, seats: place.seats, lamps: place.light.lamps, showing: place.show.on, portrait: camera.aspect < 1, toast: midnight(hour()) }), clear, calm);
+  /** Where the camera was to be, and to look, in the picture before. */
+  const eyed = new T.Vector3(), looked = new T.Vector3();
   const film = (dt: number) => {
+    eyed.copy(eye); looked.copy(aim);
     // Whoever stands and watches gets to see it filmed. Anything they do brings their own view back.
     idle = stage >= 0 || paused || spot.move && !rest || glide > 0 || wish.lengthSq() ? 0 : idle + dt; const rolling = idle > patience, usual = camera.aspect < 1 ? 70 : 62;
     const shot = rolling ? crew.step(dt) : null;
@@ -264,7 +282,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       camera.position.set(eye.x + Math.sin(look.yaw) * 7 * out, eye.y + 11 * high, eye.z + Math.cos(look.yaw) * 7 * out); clear(camera.position, 1.14 - 0.16 * high);
       gaze.set(T.MathUtils.lerp(aim.x, 0, high), aim.y + 4.5 * high, T.MathUtils.lerp(aim.z, -44, high)); camera.lookAt(gaze); return;
     }
-    camera.position.lerp(eye, 1 - Math.exp(-10 * dt)); gaze.lerp(aim, 1 - Math.exp(-12 * dt)); camera.lookAt(gaze);
+    chase(camera.position, eyed, eye, 10, dt); chase(gaze, looked, aim, 12, dt); camera.lookAt(gaze);
   };
   const gaze = new T.Vector3(0, 2.5, 0), head = new T.Vector3();
   /** Which corner a host stands at. Their giant does the talking for them. */
@@ -295,18 +313,19 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     if (someone && !someone.hidden && Math.hypot(someone.x - camera.position.x, someone.z - camera.position.z) < 45) place.burst(someone.x, someone.z, emote);
   };
 
-  /** The performer whose hat you could reach from here. */
-  const beside = () => { let best = '', close = 2.6; if (wishes && Math.hypot(spot.x - FOUNTAIN.x, spot.z - FOUNTAIN.z) - FOUNTAIN.room < 1.6) return 'fountain'; for (const [act, { x, z, room }] of Object.entries({ ...ACTS, busker: BUSKER })) { const away = Math.hypot(spot.x - x, spot.z - z) - room; if (away < close) { best = act; close = away; } } return best; };
   // Visitors come and go behind your back, and the rest of the time they are where the clock says.
-  const guests: ReturnType<typeof stroller>[] = [], spotted = new T.Vector3(); let strollers = 0, strolled = -1;
+  const guests: ReturnType<typeof stroller>[] = [], spotted = new T.Vector3(); let strollers = 0, strolled = -1, dated = 0;
   const guest = (k: number) => guests[k] ??= stroller(k, corners);
   const unseen = (x: number, z: number) => { spotted.set(x, 1, z).project(camera); return spotted.z > 1 || Math.abs(spotted.x) > 1.1 || Math.abs(spotted.y) > 1.3; };
   const stroll = (all = false) => {
-    if (!me || !all && clock < strolled + 0.2) return; strolled = clock;
-    const seconds = Date.now() / 1000;
+    if (!me) return;
+    // The time of day, but as even as the pictures: the clock of a phone is read a little early or late every time.
+    const late = Date.now() / 1000 - clock - dated; dated += Math.abs(late) > 0.3 ? late : late * 0.01; const seconds = clock + dated;
+    if (!all && clock < strolled + 0.2) { for (let k = 0; k < strollers; k++) { const here = people.people.get(FIRST + k); if (here && !here.still) people.move(FIRST + k, guest(k).at(seconds), true); } return; }
+    strolled = clock;
     for (let k = 0; k < Math.max(strollers, guests.length); k++) {
       const n = FIRST + k, here = people.people.get(n), pose = guest(k).at(seconds);
-      if (k < strollers) { if (here) { if (pose[3] || here.move) people.move(n, pose); } else if (all || unseen(pose[0], pose[1])) people.add(n, guest(k).look, pose); }
+      if (k < strollers) { if (here) { if (pose[3] || here.move) people.move(n, pose, true); } else if (all || unseen(pose[0], pose[1])) people.add(n, guest(k).look, pose); }
       else if (here && (all || unseen(here.x, here.z))) people.remove(n);
     }
   };
@@ -316,7 +335,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     clock += dt; step(dt); film(dt);
     if (me) people.move(me, [spot.x, spot.z, spot.face, spot.move], true, seat);
     performs(); stroll(); acting.step(hour(), sound?.act); troop.step(hour(), sound?.act); regulars.step(dt, hour(), me && stage < 0 && glide === 0 ? { x: spot.x, z: spot.z, still: !spot.move || !!rest } : null, sound?.act); people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.landed, camera.position);
-    const over = mouse && !filming && (!touches.size || pressed >= 0) ? at(mouse.x, mouse.y) : -1; canvas.style.cursor = over < 0 ? '' : 'pointer';
+    const free = mouse && !filming && (!touches.size || pressed >= 0 || aimed) ? mouse : null, mic = free ? at(free.x, free.y) : -1, cover = free ? under(free.x, free.y, mic) : '', over = cover ? -1 : mic; canvas.style.cursor = cover || over >= 0 ? 'pointer' : '';
     place.tick(clock, dt, camera, canvas.height, over); wishes?.step(dt, camera, filming || stage >= 0 ? null : spot);
     renderer.info.reset(); place.draw(camera, clock); names();
     if (sound) {
@@ -324,7 +343,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       const { elements } = camera.matrixWorld; sound.step({ eye: camera.position, right: [elements[0], elements[2]], crowd: company, landed: people.landed, me, at: spot }, hour()); sound.show(place.show.into, since(hour()) < TOAST ? -1 : place.show.which, hour()); place.thump(sound.thump());
     }
     const { index, away } = nearest(spot.x, spot.z, corners);
-    report.near(index, away, Math.hypot(spot.x - STAND.x, spot.z - STAND.z) < 6.5, beside(), rest);
+    attend(); const by = beside(spot); report.near(index, away, thing, by && opens(by) ? by : '', rest);
     if (index !== close) close = index;
   };
   const keep = pace(looks(Math.min(ratio, Math.sqrt(most / (across * down || 1))), finger), light, (sharp, now) => { if (sharp !== ratio) { ratio = sharp; stale = true; } full = !now; place.shine(now < 1, now < 2); }, remember, finger);
@@ -357,9 +376,11 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   return {
     /** Puts you where you came in. */
     arrive(n: number, look_: Look, others: Card[]) {
-      people.clear(); sing(); me = n;
-      people.add(n, look_, [spot.x, spot.z, spot.face, spot.move]);
-      for (const [id, , wears, pose] of others) people.add(id, wears, pose);
+      // After a break in the line whoever is still here stays as they are, in place of everybody going and coming back.
+      const here = new Set(others.map(([id]) => id)); if (me !== n) { people.remove(me); people.remove(n); }
+      for (const id of [...people.people.keys()]) if (id !== n && id < CAST && !here.has(id) && (id < FIRST || !strollers)) people.remove(id);
+      sing(); me = n; people.add(n, look_, [spot.x, spot.z, spot.face, spot.move]);
+      for (const [id, , wears, pose] of others) { if (people.people.has(id)) people.move(id, pose); people.add(id, wears, pose); }
       stroll(true); people.notice(n, 7, 6);
     },
     start(x: number, z: number) {
@@ -407,6 +428,8 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       [spot.x, spot.z] = settle(x + Math.sin(turn) * away, z + Math.cos(turn) * away, corners);
       look.yaw = Math.atan2(spot.x - x, spot.z - z); look.pitch = -0.1; spot.face = look.yaw + Math.PI; fly();
     },
+    /** Opens something as a tap would, or lets go of it. */
+    hold,
     stick: (x: number, y: number) => wish.set(x, y),
     /** Stand at a corner as its host, or step down again. */
     host(corner: number) {

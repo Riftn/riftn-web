@@ -1,10 +1,10 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { haze } from './light';
-import { dealing, floating, LONG } from './routines';
+import { dealing, floating, LONG, pulling, rising } from './routines';
 
 /** What is going on, in seconds since it began; null while it is not. */
-export type Tricks = { cards: number | null; orb: number | null; doves: number | null; tap: number | null };
+export type Tricks = { cards: number | null; orb: number | null; doves: number | null; tap: number | null; silks: number | null; fire: number | null; stars: number | null; lift: number | null };
 type Three = [x: number, y: number, z: number];
 /** From where the magician stands to where that is in the square. */
 export type Place = (at: Three) => T.Vector3;
@@ -81,7 +81,18 @@ export function magic(time: { value: number }, high: { value: number }) {
         gl_FragColor = vec4(hazy(vec3(1., .66, .16) * (.55 + .45 * abs(n.y) + .25 * rim) + vec3(1.6, 1.25, .6) * glint, vAt), 1.);
       }`,
   }), COINS);
-  for (const mesh of [deck, doves, purse, motes]) { mesh.frustumCulled = false; mesh.visible = false; group.add(mesh); }
+  // Silk: one long band that falls from hand to hand, and a colour for every pull.
+  const LINKS = 48, band = new T.PlaneGeometry(1, 1, LINKS, 1), cloth = new T.Mesh(band, new T.ShaderMaterial({
+    uniforms: { time }, side: T.DoubleSide,
+    vertexShader: 'attribute float along; varying float vAlong, vSide; varying vec3 vAt; void main() { vAlong = along; vSide = uv.y; vAt = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.); }',
+    fragmentShader: `varying float vAlong, vSide; varying vec3 vAt; ${haze}
+      void main() {
+        float k = mod(floor(vAlong / .55), 5.); vec3 c = k < 1. ? vec3(.85, .03, .07) : k < 2. ? vec3(.95, .55, .04) : k < 3. ? vec3(.05, .5, .2) : k < 4. ? vec3(.04, .2, .8) : vec3(.5, .06, .6);
+        float fold = .62 + .38 * sin(vSide * 9. + vAlong * 7.), knot = smoothstep(0., .035, abs(fract(vAlong / .55 + .5) - .5) * .55);
+        gl_FragColor = vec4(hazy(c * (.35 + .75 * fold) * (.55 + .45 * knot), vAt), 1.);
+      }`,
+  })); band.setAttribute('along', new T.BufferAttribute(new Float32Array((LINKS + 1) * 2), 1));
+  for (const mesh of [deck, cloth, doves, purse, motes]) { mesh.frustumCulled = false; mesh.visible = false; group.add(mesh); }
   const mote = (p: Three | T.Vector3, wide: number, r: number, g: number, b: number, a = 0) => { if (used >= MOTES) return; const [x, y, z] = p instanceof T.Vector3 ? [p.x, p.y, p.z] : p; at.set([x, y, z], used * 3); tint.set([r, g, b, a], used * 4); size[used++] = wide; };
 
   const puffs: { x: number; y: number; z: number; at: number }[] = [], tossed: { from: Three; to: Three; at: number; many: number }[] = [];
@@ -92,7 +103,7 @@ export function magic(time: { value: number }, high: { value: number }) {
     /** Coins from a hand into a hat. */
     toss(from: Three, to: Three, at: number, many: number) { if (tossed.length > 5) tossed.shift(); tossed.push({ from, to, at, many: Math.min(many, COINS) }); },
     step(now: number, tricks: Tricks, place: Place, table: Three, turn: number) {
-      used = 0; const { cards, orb, doves: up, tap } = tricks;
+      used = 0; const { cards, doves: up, tap, silks, stars, lift } = tricks, hot = tricks.fire !== null, orb = tricks.orb ?? tricks.fire;
       deck.visible = cards !== null; if (cards !== null) {
         // From the right hand to the left, one after the other, in a high arc. They come out of one hand and end in the other.
         const [r, l] = dealing(cards);
@@ -102,10 +113,29 @@ export function magic(time: { value: number }, high: { value: number }) {
         }
         deck.instanceMatrix.needsUpdate = true;
       }
+      cloth.visible = silks !== null; if (silks !== null) {
+        // From the closed hand over to the one that pulls, and down from there. It gets longer with every pull.
+        const [fist, pull] = pulling(Math.min(silks, LONG.silks * 4 - 0.01)), each = LONG.silks / 2, many = Math.floor(silks / each), part = Math.min(1, (silks % each) / each / 0.62), spread = Math.hypot(pull[0] - fist[0], pull[1] - fist[1]), fed = Math.min(silks / each, 8) * 0.8, hang = Math.min(1.15, Math.max(0.04, (many + part) * 0.24)), gone = rise(silks, LONG.silks * 4 - 0.1, LONG.silks * 4 + 0.5), at = band.attributes.position as T.BufferAttribute, along = band.attributes.along as T.BufferAttribute;
+        for (let i = 0; i <= LINKS; i++) {
+          const far = i / LINKS * (spread + hang), over = Math.min(1, far / spread), down = Math.max(0, far - spread), wide = 0.055 * Math.min(1, 0.25 + Math.abs(over - 0.5) * 0.4 + over) * (1 - gone) * (1 + down * 0.7), wave = Math.sin(far * 9 - silks * 5) * 0.03 * (down + 0.25 * Math.sin(over * Math.PI));
+          const x = T.MathUtils.lerp(fist[0], pull[0], over) + wave, y = T.MathUtils.lerp(fist[1], pull[1], over) - Math.sin(over * Math.PI) * 0.1 * (1 - spread) - down, z = T.MathUtils.lerp(fist[2], pull[2], over) + 0.05 + Math.cos(far * 8 - silks * 4) * 0.03 * down;
+          for (const side of [0, 1]) { const o = side * (LINKS + 1) + i, sign = side ? -1 : 1, tilt = down > 0 ? 1 : 0.15, p = place([x + sign * wide * tilt, y + sign * wide * (1 - tilt), z + sign * wide * 0.4 * Math.sin(far * 5)]); at.setXYZ(o, p.x, p.y, p.z); along.setX(o, fed - far + 20); }
+        }
+        at.needsUpdate = along.needsUpdate = true;
+      }
+      if (stars !== null) for (let i = 0; i < 90; i++) {
+        // A fountain of stars out of the hat.
+        const life = (stars - any(i) * 4) / 1.9; if (life <= 0 || life >= 1) continue;
+        const a = i * 2.4, far = (0.2 + any(i + 1) * 0.75) * life, [r, g, b] = [[3, 1.8, 0.5], [0.5, 1.4, 3], [2.8, 0.5, 1.6], [0.7, 2.6, 1]][i % 4], wink = (1 - life) * (0.6 + 0.4 * Math.sin(stars * 30 + i * 3));
+        mote(place([table[0] + Math.sin(a) * far, table[1] + 0.1 + (2.9 + any(i + 2)) * life - 2.9 * life * life, table[2] + Math.cos(a) * far]), 0.09 + 0.08 * any(i + 3), r * wink, g * wink, b * wink);
+      }
+      if (lift !== null && rising(lift) > 0.05) for (let i = 0; i < 44; i++) { const life = (lift * (0.7 + any(i) * 0.5) + any(i + 9)) % 1, a = i * 2.4 + lift * 1.3, high = rising(lift), far = 0.18 + 0.34 * any(i + 2) + life * 0.15; mote(place([Math.cos(a) * far, high * (1 - life), Math.sin(a) * far]), 0.07 * (1 - life) + 0.01, 1.3 * (1 - life), 1.1 * (1 - life), 3 * (1 - life)); }
       if (orb !== null) {
         const strong = rise(orb, 0.4, 1.6) * (1 - rise(orb, GLOW - 1.2, GLOW - 0.2)), middle = floating(orb), beat = 1 + 0.12 * Math.sin(orb * 7) + 0.08 * Math.sin(orb * 17), hue = 0.5 + 0.5 * Math.sin(orb * 0.7);
-        const p = place(middle); mote(p, 1.5 * strong, 0.07 * strong, (0.12 + 0.05 * hue) * strong, 0.32 * strong); mote(p, 0.52 * beat * strong, 0.6 * strong, 1.3 * strong, 2.5 * strong); mote(p, 0.2 * beat * strong, 2.6 * strong, 2.8 * strong, 3 * strong);
-        for (let i = 0; i < 26; i++) { const life = (orb * (0.5 + any(i) * 0.4) + any(i + 9)) % 1, a = i * 2.4 + orb * (1.6 + any(i + 3)), far = 0.1 + life * 0.2, lift = (any(i + 5) - 0.4) * 0.34 * life; mote(place([middle[0] + Math.cos(a) * far, middle[1] + lift + Math.sin(a * 1.7) * 0.05, middle[2] + Math.sin(a) * far]), 0.045 * (1 - life) * strong + 0.006, 1.1 * strong, (1.5 + hue) * strong, 3 * strong); }
+        // The same light, blue or on fire.
+        const shine = (p: T.Vector3, wide: number, r: number, g: number, b: number) => hot ? mote(p, wide, b, g * 0.72, r * 0.35) : mote(p, wide, r, g, b);
+        const p = place(middle); shine(p, 1.5 * strong, 0.07 * strong, (0.12 + 0.05 * hue) * strong, 0.32 * strong); shine(p, 0.52 * beat * strong, 0.6 * strong, 1.3 * strong, 2.5 * strong); shine(p, 0.2 * beat * strong, 2.6 * strong, 2.8 * strong, 3 * strong);
+        for (let i = 0; i < 26; i++) { const life = (orb * (0.5 + any(i) * 0.4) + any(i + 9)) % 1, a = i * 2.4 + orb * (1.6 + any(i + 3)), far = (0.1 + life * 0.2) * (hot ? 1 - life * 0.6 : 1), up_ = (any(i + 5) - 0.4) * 0.34 * life; shine(place([middle[0] + Math.cos(a) * far, middle[1] + up_ + (hot ? life * 0.4 : 0) + Math.sin(a * 1.7) * 0.05, middle[2] + Math.sin(a) * far]), 0.045 * (1 - life) * strong + 0.006, 1.1 * strong, (1.5 + hue) * strong, 3 * strong); }
       }
       if (tap !== null && tap < 2.6) for (let i = 0; i < 22; i++) { const life = (tap - 0.55 - any(i) * 0.9) / 1.1; if (life > 0 && life < 1) mote(place([table[0] + (any(i + 2) - 0.5) * 0.3 * (1 + life), table[1] + life * (0.25 + any(i + 4) * 0.5), table[2] + (any(i + 6) - 0.5) * 0.3 * (1 + life)]), 0.05 * (1 - life), 3, 2 - life, 0.6); }
       doves.visible = up !== null && up >= 0 && up < FLIGHT; if (doves.visible) {
