@@ -111,7 +111,8 @@ export function FeedIslandCapsule({
   const { shortsEnabled } = useShortsEnabled();
   const phone = useIsMobile();
   const tabs = feedTabsFor(phone, shortsEnabled, flatHeader);
-  const selectedTab = flatHeader && pathname === '/videos' ? 'videos' : tabValue;
+  const selectedTab = flatHeader && pathname === '/videos'
+    ? (tabs.some(tab => tab.value === 'videos') ? 'videos' : 'shorts') : tabValue;
 
   return (
     <div

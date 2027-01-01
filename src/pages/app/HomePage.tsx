@@ -250,12 +250,16 @@ export default function HomePage() {
   const feedTabs = useMemo(() => feedTabsFor(isPhoneWidth, shortsEnabled, islandTopBar),
     [isPhoneWidth, shortsEnabled, islandTopBar]);
 
-  // Immersive desktop keeps both Text and Videos after a resize.
+  // Immersive desktop keeps both Text and Videos after a resize. Its phones have
+  // no Videos tab beside Shorts, and Shorts is a page of its own there: go Home.
   useEffect(() => {
-    if (!islandTopBar && isPhoneWidth && activeTab === 'videos' && tabFromPathname(location.pathname) !== 'videos') setActiveTab('shorts');
+    if (isPhoneWidth && activeTab === 'videos' && tabFromPathname(location.pathname) !== 'videos') {
+      if (!islandTopBar) setActiveTab('shorts');
+      else if (shortsEnabled) setActiveTab('home');
+    }
     else if (!islandTopBar && !isPhoneWidth && activeTab === 'text') setActiveTab('home');
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [islandTopBar, isPhoneWidth, activeTab]);
+  }, [islandTopBar, isPhoneWidth, activeTab, shortsEnabled]);
 
   // If Shorts gets disabled while active, fall back to Home
   useEffect(() => {
