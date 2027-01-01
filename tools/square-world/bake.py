@@ -57,7 +57,7 @@ colors = [(.5, .43, .33), (.56, .5, .41), (.27, .26, .27), (.09, .1, .12), (.14,
 mats = [material(str(i), c, light=(2.2 if i == GLASS else 9 if i == BULB else 0)) for i, c in enumerate(colors)]
 stone = mesh('stone', P, F, mats, M[F[:, 0]])
 gp, gf = ground(); floor = mesh('floor', gp, gf, [material('floor', (.13, .13, .12), bright=(.8, .8, .8))])
-green = material('green', (.05, .09, .03)); wood = trees(roll); json.dump(dict(trees=wood, lamps=[(round(x, 2), round(z, 2)) for x, z in LAMPS], benches=[[round(v, 3) for v in b] for b in BENCHES], pots=[[round(v, 3) for v in b] for b in POTS], field=FIELD, hall=HALL), open(f'{OUT}/plan.json', 'w'))
+green = material('green', (.05, .09, .03)); wood = trees(roll); json.dump(dict(trees=wood, lamps=[(round(x, 2), round(z, 2)) for x, z in LAMPS], field=FIELD, hall=HALL), open(f'{OUT}/plan.json', 'w'))
 crowns = []
 for x, y, z, s, _, near in wood:
     if not near: continue

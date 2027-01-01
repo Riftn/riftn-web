@@ -9,7 +9,14 @@ import { myLook } from './look';
 import { KEEP, added, emotes, far, near, recalled, type Card, type Corner, type Earlier, type Hall, type Line, type Look } from './wire';
 import type { Walk } from './walk';
 
-export type Refusal = 'signin' | 'slow' | 'refused' | 'banned' | 'away' | 'empty' | 'taken' | 'full';
+export type Refusal = 'signin' | 'slow' | 'refused' | 'banned' | 'away' | 'empty' | 'taken' | 'full' | /** They have left. */ 'gone' | /** They take no private messages from you. */ 'closed' | 'asked' | 'member' | 'crowded' | 'reported';
+/** The people you talk with in private, you as well, and who of them is in the square now. */
+export type Group = { people: { name: string; here: boolean }[] };
+export type Invited = { id: string; n: number; name: string; size: number; /** When it came, on this page's own clock. */ at: number };
+/** Somebody in the square, by the number they have for now and the name that goes with it. */
+export type Someone = { n: number; name: string };
+/** How long an invitation can be answered. */
+const ASKED_MS = 115_000;
 /** What the hats of the street performers take, or nothing while tips are off. */
 export type Tips = { to: string[]; amounts: number[]; /** The smallest amount somebody can type, or nothing where only the quick picks will do. */ least?: number };
 export type TipTrouble = 'signin' | 'kids' | 'short' | 'slow' | 'refused' | 'away';
@@ -35,6 +42,8 @@ export function useSquare({ on, embedded, account, code, build }: {
   const [before, setBefore] = useState<number | null>(null);
   const [pass, setPass] = useState<Pass | null>(null);
   const [tips, setTips] = useState<Tips | null>(null);
+  const [group, setGroup] = useState<Group | null>(null);
+  const [invited, setInvited] = useState<Invited[]>([]);
   const [failed, setFailed] = useState(false);
   const socket = useRef<Socket | null>(null), walk = useRef<Walk | null>(null), names = useRef(new Map<number, string>());
   const maker = useRef(build); maker.current = build;
@@ -83,7 +92,7 @@ export function useSquare({ on, embedded, account, code, build }: {
         transports: ['websocket', 'polling'],
       });
       line.on('connect', enter);
-      line.on('disconnect', () => { mine = 0; setState(now => now === 'in' ? 'joining' : now); });
+      line.on('disconnect', () => { mine = 0; setGroup(null); setState(now => now === 'in' ? 'joining' : now); });
       for (const event of ['in', 'out'] as const) line.on(event, (data: never) => { if (mine) hear[event](data); else waiting.push({ event, data }); });
       line.on('m', (packed: string) => walk.current?.near(near(packed)));
       line.on('f', (packed: string) => walk.current?.far(far(packed)));
@@ -94,6 +103,10 @@ export function useSquare({ on, embedded, account, code, build }: {
         const incoming = mine ? { ...said, own: said.n === mine } : said;
         setLines(old => added(old, incoming));
       });
+      // Only the people it is for get these.
+      line.on('private', (said: Line) => setLines(old => added(old, { ...said, own: said.n === mine })));
+      line.on('group', (now: Group | null) => setGroup(now));
+      line.on('invited', (one: Omit<Invited, 'at'>) => setInvited(old => [...old.filter(({ name }) => name !== one.name), { ...one, at: performance.now() }].slice(-3)));
       line.on('past', (past: Earlier[], next?: number | null) => { setLines(old => recalled(old, past)); setBefore(next ?? null); });
       line.on('tipped', ({ n, to, amount }: { n: number; to: string; amount: number }) => walk.current?.tipped(n, to, amount));
       line.on('ended', () => setPass(null));
@@ -111,7 +124,7 @@ export function useSquare({ on, embedded, account, code, build }: {
     return () => {
       life.abort(); clearInterval(timer); line?.disconnect(); socket.current = null; gameVoice.roster(null);
       walk.current?.dispose(); walk.current = null; known.clear();
-      setState('out'); setLines([]); setBefore(null); setPass(null);
+      setState('out'); setLines([]); setBefore(null); setPass(null); setGroup(null); setInvited([]);
     };
   }, [on, embedded, account, code]);
 
@@ -123,6 +136,16 @@ export function useSquare({ on, embedded, account, code, build }: {
     const reply = await ask<{ hall?: Pass; error?: Refusal }>('host', { corner, title });
     if ('hall' in reply && reply.hall) { setPass(reply.hall); return { pass: reply.hall }; }
     return { error: reply.error as Refusal };
+  }, [ask]);
+  useEffect(() => {
+    if (!invited.length) return;
+    const timer = setTimeout(() => setInvited(old => old.slice(1)), Math.max(0, invited[0].at + ASKED_MS - performance.now()));
+    return () => clearTimeout(timer);
+  }, [invited]);
+  const answer = useCallback(async (id: string, yes: boolean) => {
+    const { error } = await ask<{ error?: Refusal }>('answer', { id, yes });
+    if (error !== 'away') setInvited(old => old.filter(one => one.id !== id));
+    return error as Refusal | undefined;
   }, [ask]);
   const reading = useRef(false), full = lines.length >= KEEP;
   /** Fetches the lines before the oldest, one page at a time. */
@@ -137,7 +160,18 @@ export function useSquare({ on, embedded, account, code, build }: {
   }, [ask, before, full]);
   return {
     earlier, hasEarlier: before !== null && !full, state, failed, tips, me, halls, corners, count, lines, pass, walk, names,
-    host,
+    host, group, invited, answer,
+    /** Words for one person, or for your group. */
+    whisper: useCallback(async ({ n, name }: Someone, text: string) => (await ask<{ error?: Refusal }>('whisper', { n, name, text })).error as Refusal | undefined, [ask]),
+    sayGroup: useCallback(async (text: string) => (await ask<{ error?: Refusal }>('group', { text })).error as Refusal | undefined, [ask]),
+    invite: useCallback(async ({ n, name }: Someone) => (await ask<{ error?: Refusal }>('invite', { n, name })).error as Refusal | undefined, [ask]),
+    /** No more private words from them today. */
+    hush: useCallback(async ({ n, name }: Someone) => (await ask<{ error?: Refusal }>('hush', { n, name })).error as Refusal | undefined, [ask]),
+    /** Blocks whoever wrote a private line, everywhere on Riftn. */
+    block: useCallback(async ({ id }: Line) => (await ask<{ error?: Refusal }>('block', { id })).error as Refusal | undefined, [ask]),
+    /** Reports them. Private words are kept nowhere, so the line goes along from here. */
+    report: useCallback(async ({ id, text }: Line, reason: string, note: string) => (await ask<{ error?: Refusal }>('report', { id, text, reason, note })).error as Refusal | undefined, [ask]),
+    ungroup: useCallback(async () => (await ask<{ error?: Refusal }>('ungroup', {})).error as Refusal | undefined, [ask]),
     /** Walks in again, after another screen took over or the square was full. */
     again: useCallback(() => { setState('joining'); socket.current?.connect(); }, []),
     say: useCallback(async (text: string) => (await ask<{ error?: Refusal }>('chat', { text })).error, [ask]),

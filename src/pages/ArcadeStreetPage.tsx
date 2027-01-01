@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { useArcadePlaces, type ArcadePlace } from '@/components/app/arcade/arcade-places';
 import ArcadeStreet, { MakeGame } from '@/components/app/arcade/ArcadeStreet';
@@ -24,6 +25,9 @@ function ListScores({ places, say, person }: { places: ArcadePlace[]; say: (mess
 /** Games older apps have no screen for: tapping one there would say it doesn't exist. An app that can open one names it in `?opens=`. */
 const WEB_ONLY = new Set(['smashed', 'barca', 'love-lock-bridge']);
 
+/** Open on the website only for now: older apps show the building with "Coming soon" on it. */
+const APP_SOON = new Set(['last-chad-standing']);
+
 /**
  * The Arcade street by itself, for the phone app: it is shown inside the app's
  * own Arcade screen, which opens the games and people it names. In a browser
@@ -35,9 +39,12 @@ export default function ArcadeStreetPage() {
   const [params] = useSearchParams();
   const bridge = (window as Window & { ReactNativeWebView?: Bridge }).ReactNativeWebView;
   const say = useCallback((message: string) => bridge?.postMessage(message), [bridge]);
-  const { places, pending } = useArcadePlaces(null);
+  const { t } = useTranslation();
+  const { places: all, pending } = useArcadePlaces(null);
   const without = params.get('without')?.split(',') ?? [];
   const opens = params.get('opens')?.split(',') ?? [];
+  const soon = t('copy.4f7d64017689', { defaultValue: 'Coming soon' });
+  const places = all.map((place) => APP_SOON.has(place.id) && !opens.includes(place.id) ? { ...place, soon: true, href: '', action: soon, price: soon, cost: soon } : place);
   const boardsOnly = params.get('boards') === '1';
   const able = boardsOnly || can3D();
   const person = (username: string) => {

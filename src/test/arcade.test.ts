@@ -29,7 +29,7 @@ beforeAll(() => {
 const repo = (...parts: string[]) => resolve(__dirname, '../..', ...parts);
 
 /** These run from a site of their own, and their exit bridge lives in that repository. */
-const HOSTED = new Set(['smashed', 'barca']);
+const HOSTED = new Set(['smashed', 'last-chad-standing', 'barca']);
 const VENDORED = ARCADE_GAMES.filter((game) => !HOSTED.has(game.slug));
 
 /** Vendored game directory for a slug, as `_headers` and the URLs spell it. */
@@ -107,14 +107,17 @@ describe('arcade registry', () => {
     // never satisfy. It gets the token; a game vendored from outside must
     // never appear on this list without that same argument being true.
     const sameOrigin = ARCADE_GAMES.filter((g) => (g.sandbox ?? '').includes('allow-same-origin'));
-    expect(sameOrigin.map((g) => g.slug)).toEqual(['smashed', 'trenchstar']);
+    expect(sameOrigin.map((g) => g.slug)).toEqual(['last-chad-standing', 'smashed', 'trenchstar']);
     // Smashed is ours too, but lives on its own site: the flag gives it that
     // site's origin (the microphone needs one). It must never be served from here.
-    const smashed = new URL(getArcadeGame('smashed')!.buildUrl(), 'https://riftn.com');
-    expect(smashed.hostname).not.toMatch(/(^|\.)(riftn\.com|dehub\.io)$/);
+    // So does Last Chad Standing.
+    for (const slug of ['smashed', 'last-chad-standing']) {
+      const site = new URL(getArcadeGame(slug)!.buildUrl(), 'https://riftn.com');
+      expect(site.hostname, slug).not.toMatch(/(^|\.)(riftn\.com|dehub\.io)$/);
+    }
     // And everyone else stays on the baseline, explicitly.
     for (const game of ARCADE_GAMES) {
-      if (game.slug === 'trenchstar' || game.slug === 'smashed') continue;
+      if (['trenchstar', 'smashed', 'last-chad-standing'].includes(game.slug)) continue;
       expect(game.sandbox ?? ARCADE_SANDBOX, game.slug).not.toContain('allow-same-origin');
     }
     // A per-game sandbox is still a sandbox: every token in one has to exist.

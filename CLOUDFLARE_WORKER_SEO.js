@@ -221,7 +221,7 @@ const TV_APK_SHORT_LINKS = new Set(['/tvapk', '/tv-apk', '/tv/apk']);
 // image. Anything absent here still falls back to SHARE_IMAGE, so adding a
 // route without its card is safe.
 const OG_CARD_ROUTES = new Set([
-  'arcade/gods-eye', 'arcade/faultline', 'arcade/tide-crown', 'arcade/home-for-christmas', 'arcade/smashed', 'arcade/barca', 'compare', 'link',
+  'arcade/gods-eye', 'arcade/faultline', 'arcade/tide-crown', 'arcade/home-for-christmas', 'arcade/smashed', 'arcade/last-chad-standing', 'arcade/barca', 'compare', 'link',
   'home', 'fallback', 'invite', 'blog', 'docs',
   'docs/overview', 'docs/dapps', 'docs/games', 'docs/token/overview',
   'docs/token/economics', 'docs/token/stake', 'docs/token/utility', 'docs/token/where-to-buy',
@@ -1573,6 +1573,7 @@ const MARKETING_PAGES = {
 <li><a href="${APP_URL}/arcade/tide-crown">Tide Crown</a>, an island kingdom strategy game for one to four players, by @arnoud.</li>
 <li><a href="${APP_URL}/arcade/barca">Barca</a>, an open 3D Barcelona to cross by bike, by car, on foot or as a pigeon.</li>
 <li><a href="${APP_URL}/arcade/home-for-christmas">Home for Christmas</a>, a run through the snow as a squirrel mum with three babies on her back.</li>
+<li><a href="${APP_URL}/arcade/last-chad-standing">Last Chad Standing</a>, a fighting game with a ladder, one on one matches and a battle royale on an island.</li>
 <li><a href="${APP_URL}/arcade/smashed">Smashed</a>, car combat racing with rockets, mines and a long way down.</li>
 <li><a href="${APP_URL}/arcade/gods-eye">God's Eye</a>, a live spatial-intelligence globe where you can find the Riftn community across a 3D Earth.</li>
 <li><a href="${APP_URL}/arcade/kings-gambit">Crownfall</a>, 3D chess beneath an eclipse, based on King's Gambit by Alex Nguyen.</li>
@@ -1777,6 +1778,14 @@ const MARKETING_PAGES = {
     ...arcadeGameLd('/arcade/home-for-christmas.webp'),
     bodyHtml: `<p>A squirrel mum has three babies on her back and one night to get them home. Run through the storm, dodge the owl, cross thin ice, outrun an avalanche and glide over the rooftops to the tree. Catch your babies when they slip.</p>
 <p>It never ends, and every night is harder. Steer with the arrow keys, press Space to jump and hold it to glide. On a phone, drag to steer and swipe up to jump. Nothing to install.</p>`,
+  },
+  'arcade/last-chad-standing': {
+    title: 'Last Chad Standing, Fighting Game | Riftn Arcade',
+    heading: 'Last Chad Standing',
+    description: 'Fight one on one or drop onto an island and be the last one standing. Nine fighters, each with their own moves. A free 3D browser game on Riftn.',
+    ...arcadeGameLd('/arcade/last-chad-standing-3.webp'),
+    bodyHtml: `<p>Pick one of nine fighters, from a boxer to a masked high flyer, and learn their punches, kicks, throws and special move. Climb the ladder alone, or play one on one against a friend.</p>
+<p>In the battle royale you drop onto an island and the last one on their feet wins. Play online with up to sixteen people, where every fighter is equally strong. Nothing to install.</p>`,
   },
   'arcade/smashed': {
     title: 'Smashed, Car Combat Racing | Riftn Arcade',

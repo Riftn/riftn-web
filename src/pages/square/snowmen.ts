@@ -1,6 +1,6 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { hill } from './ground';
+import { hill, spokes } from './ground';
 import { haze, nowhere, type Lights } from './light';
 import { WHITE } from './season';
 
@@ -50,17 +50,17 @@ function build(which: number, fine: boolean) {
   return mergeGeometries(parts);
 }
 
-/** A few snowmen on the lawn beside the benches, one with a little one next to it. One mesh, and nothing of it is a file. */
-export function snowmen(light: Lights, benches: number[][], taken: number[][], fine: boolean) {
+/** A few snowmen on the lawn in front of the flower beds, one with a little one next to it. One mesh, and nothing of it is a file. */
+export function snowmen(light: Lights, taken: number[][], fine: boolean) {
   const all: T.BufferGeometry[] = [], add = (x: number, z: number, turn: number, size: number, which: number) => {
     const { warm, from } = light.at(x, z, nowhere()), one = build(which, fine).scale(size, size, size).rotateY(turn).translate(x, hill(x, z), z), many = one.attributes.position.count;
     // How much of the sky a place sees: little where two balls meet and close to the ground.
     const at = one.attributes.position, open = new Float32Array(many), y0 = hill(x, z); for (let i = 0; i < many; i++) { const up = (at.getY(i) - y0) / size, near = Math.min(...[0.74, 1.35].map(y => Math.abs(up - y))), away = Math.hypot(at.getX(i) - x, at.getZ(i) - z) / size; open[i] = Math.min(1, 0.42 + near * 3.4 + Math.max(0, away - 0.24) * 1.4) * (0.62 + 0.38 * Math.min(1, up / 0.4 + Math.max(0, away - 0.5) * 2)); }
     one.setAttribute('open', new T.BufferAttribute(open, 1)); one.setAttribute('warm', new T.Float32BufferAttribute(Array.from({ length: many }, () => [warm.r, warm.g, warm.b]).flat(), 3)); one.setAttribute('from', new T.Float32BufferAttribute(Array.from({ length: many }, () => from.toArray()).flat(), 3)); all.push(one);
   };
-  const free = (x: number, z: number) => taken.every(([tx, tz, room = 1.3]) => Math.hypot(tx - x, tz - z) > room); let which = 0;
-  for (let i = 1; i < benches.length && which < 6; i += 2) {
-    const [bx, bz, turn] = benches[i], spots = [2.95, -2.95].map(side => [bx + Math.cos(turn) * side - Math.sin(turn) * 0.15, bz - Math.sin(turn) * side - Math.cos(turn) * 0.15, side]).filter(([x, z]) => free(x, z)); if (!spots.length) continue;
+  const free = (x: number, z: number) => taken.every(([tx, tz, room = 1.3]) => Math.hypot(tx - x, tz - z) > room); const beside = spokes(1.075); let which = 0;
+  for (let i = 1; i < beside.length && which < 6; i += 2) {
+    const [bx, bz, turn] = beside[i], spots = [2.95, -2.95].map(side => [bx + Math.cos(turn) * side - Math.sin(turn) * 0.15, bz - Math.sin(turn) * side - Math.cos(turn) * 0.15, side]).filter(([x, z]) => free(x, z)); if (!spots.length) continue;
     const [x, z, side] = spots[which % spots.length]; add(x, z, turn - Math.sign(side) * 0.25, 1, which);
     if (which % 3 === 1) { const sx = x + Math.cos(turn) * Math.sign(side) * 0.95, sz = z - Math.sin(turn) * Math.sign(side) * 0.95; if (free(sx, sz)) add(sx, sz, turn - Math.sign(side) * 0.1, 0.62, which + 2); }
     which++;

@@ -1,10 +1,11 @@
 import * as T from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { ground } from './ground';
 
 /** Bulbs on a wire from lamp to lamp, all the way round the edge. */
 export function strings(lamps: [number, number][], rise: (x: number, z: number) => number, time: { value: number }) {
   const wire: number[] = [], spots: number[] = [], edge = lamps.filter(([x, z]) => rise(x, z) > 0);
-  const turn = ([x, z]: [number, number]) => Math.atan2(x, z + 15); edge.sort((a, b) => turn(a) - turn(b));
+  const turn = ([x, z]: [number, number]) => Math.atan2(x, z - ground.z); edge.sort((a, b) => turn(a) - turn(b));
   edge.forEach((from, i) => {
     const to = edge[(i + 1) % edge.length], long = Math.hypot(to[0] - from[0], to[1] - from[1]); if (long > 18) return;
     const many = Math.round(long / 0.62), hang = (t: number) => [from[0] + (to[0] - from[0]) * t, 3.72 + rise(...from) - Math.sin(Math.PI * t) ** 0.9 * 0.85, from[1] + (to[1] - from[1]) * t];

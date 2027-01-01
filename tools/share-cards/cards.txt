@@ -107,6 +107,7 @@ arcade-gratitude | Gratitude Pen Pals | Take turns. No repeats. Don't miss yours
 # arcade-barca.jpg is the game's own cover at 1200x630, no logo or address on it: made by hand, not drawn from here.
 arcade-home-for-christmas | Home for Christmas | Get three baby squirrels home through the snow | arcade/home-for-christmas | public/arcade/home-for-christmas.webp@72,50
 arcade-jungle-trail | Jungle Trail | Walk through a rainforest. No score, no timer. | arcade/jungle-trail | public/arcade/jungle-trail.webp@60,50
+arcade-last-chad-standing | Last Chad Standing | A one of a kind fighting game. | arcade/last-chad-standing | public/arcade/last-chad-standing-3.webp@52,40
 arcade-love-lock-bridge | Love Lock Bridge | Write a message and leave your lock | arcade/love-lock-bridge | public/arcade/love-lock-bridge.webp#420,60,604,520
 arcade-poker | Free poker | Hold'em and Omaha with friends. | arcade/poker | tools/share-cards/art/arcade-poker.jpg
 arcade-okey | Okey 101 | Open a table. Bots fill the empty seats. | arcade/okey | tools/share-cards/art/arcade-okey.jpg#

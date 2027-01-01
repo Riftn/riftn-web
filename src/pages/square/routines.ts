@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { limbs } from './arms';
 import { ROUND, climbing } from './climb';
+import { BAR, DECK, LEAN, STEER } from './ride';
 
 /**
  * What the street performers do with their bodies. Nobody recorded these moves,
@@ -12,7 +13,7 @@ type Three = [x: number, y: number, z: number];
 /** One hand: where the wrist is, where the fingers point, and which way the palm faces. As if it were the right one, so x is negative on its own side. */
 type Hand = { at: Three; points: Three; faces: Three; pole?: Three };
 /** One pose: both hands, how far the body bows at the waist, and how it leans as a whole: forwards, and to its left. */
-type Pose = { right?: Hand; left?: Hand; bow?: number; lean?: [number, number]; twist?: number; nod?: number; look?: number; legs?: Legs };
+type Pose = { right?: Hand; left?: Hand; bow?: number; lean?: [number, number]; twist?: number; nod?: number; look?: number; legs?: Legs; /** How far all of it leans over to its right, round the ground it stands on. */ roll?: number };
 /** One foot: where the ankle is over the ground, how far it is turned out, and how far the heel is up. As if it were the right one. */
 type Foot = { at: Three; turn?: number; heel?: number };
 /** With legs, the hips go somewhere too, the lean is of all above them, and the whole body is turned by `face`. The hands then stay where they are put, whatever the body does. */
@@ -65,7 +66,22 @@ export const REACHES = [-0.2, 0, 0.2].flatMap(x => [[x, 0.58], [x, 0.76], [x, 0.
 const reach = (which: number) => (t: number): Pose => { const [x, z] = REACHES[which], out = during(t, 0, 2, 0.75), far = mix(0.3, 0.16 + z * 0.42, out); return { lean: [far, 0], twist: 0.18 * out, nod: 0.12, legs: SEATED, right: { at: [mix(-0.2, x - 0.03, out), mix(0.86, 0.95 - 0.02 * Math.sin(t * 9) * out, out), mix(0.34, z - 0.13, out)], points: [0.15, mix(0, -0.5, out), 0.85], faces: [0.25, -0.85, 0], pole: [-1, 0.1, -0.2] }, left: RESTS }; };
 const reaches = <N extends string>(name: N, sex: 0 | 1) => Object.fromEntries(REACHES.map((_, i) => [`${name}${i}`, { sex, long: LONG.reach0, rate: 8, at: reach(i) }])) as Record<`${N}${0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8}`, Routine>;
 
+/** How many poses there are between leaning all the way to the right on a scooter and all the way to the left. It is not played: whoever rides is shown the one that goes with the bend. */
+export const BENDS = 13;
+/** Both hands on the bar, which turns a little with the bend. */
+const bar = (k: number): Pick<Pose, 'right' | 'left'> => {
+  const a = k * STEER, tube = 0.43, hand = (side: number): Hand => { const x = side * (BAR.x + 0.005), z = BAR.z - tube, out = x * Math.cos(a) + z * Math.sin(a), far = tube - x * Math.sin(a) + z * Math.cos(a); return { at: [side > 0 ? -out : out, BAR.y + 0.055, far - 0.1], points: [0.12, -0.28, 0.95], faces: [0.05, -1, -0.28], pole: [-0.75, -0.75, -0.25] }; };
+  return { right: hand(-1), left: hand(1) };
+};
+/** `legs` takes the height of an ankle as if it were that of the sole. */
+const SOLE = -0.098;
+const rides = (t: number): Pose => { const k = t * BENDS / (BENDS - 1) * 2 - 1; return { ...bar(k), lean: [0.05, 0], look: 0.3 * k, roll: -LEAN * k, legs: { hips: [0, DECK - 0.045, -0.05], right: { at: [-0.01, DECK + SOLE, -0.24], turn: 0.2 }, left: { at: [-0.005, DECK + SOLE, 0.06], turn: -0.05 } } }; };
+/** Waiting with one foot on the ground. */
+const waits = (t: number): Pose => { const sway = Math.sin(t / 4 * TAU); return { ...bar(0), lean: [0.03 + 0.008 * sway, 0.02], look: 0.12 * sway, legs: { hips: [-0.06, -0.012, -0.06], right: { at: [-0.22, SOLE, -0.12], turn: 0.1 }, left: { at: [-0.005, DECK + SOLE, 0.02], turn: -0.05 } } }; };
+
 const ROUTINES = {
+  /** On a scooter, for him and for her: in every bend, and waiting. */
+  ride: { sex: 1, long: 1, rate: BENDS, at: rides }, coast: { sex: 0, long: 1, rate: BENDS, at: rides }, prop: { sex: 1, long: 4, rate: 3, at: waits }, halt: { sex: 0, long: 4, rate: 3, at: waits },
   /** At the chess tables: thinking, and a hand out to each part of the board, for him and for her. */
   ponder: { sex: 1, long: LONG.ponder, rate: 3, at: think }, study: { sex: 0, long: LONG.ponder, rate: 3, at: think }, ...reaches('reach', 1), ...reaches('shift', 0),
   /** Arms out to the crowd. */
@@ -199,7 +215,7 @@ export function rehearse(poses: Float32Array, joints: number, tall: number, know
   for (const name of names) {
     const { sex, rate, at: pose, flat } = ROUTINES[name] as Routine, many = count(name), { stand, phone } = known[sex], body = limbs(poses, joints, tall, sex, phone, flat), waist = new T.Vector3(0, sex ? 1.02 : 0.98, 0), neck = new T.Vector3(0, sex ? 1.56 : 1.5, -0.02);
     for (let i = 0; i < many; i++) {
-      const row = at + i, { right, left, bow = 0, lean, twist = 0, nod = 0, look = 0, legs } = pose(i / rate);
+      const row = at + i, { right, left, bow = 0, lean, twist = 0, nod = 0, look = 0, legs, roll } = pose(i / rate);
       // One pose from the recording for all of them: what moves is what we move.
       body.copy(stand[0] + 6, row);
       if (bow || twist) SPINE.forEach((joint, k) => { const above = TOP.filter(one => one >= joint); body.tilt(row, above, turned(bow / 3, twist / 3, 0), waist.clone().setY(waist.y + k * 0.1).setZ(bow * k * 0.05)); });
@@ -208,7 +224,7 @@ export function rehearse(poses: Float32Array, joints: number, tall: number, know
         body.shift(row, [HIPS, ...TOP], vec(legs.hips)); if (lean) body.tilt(row, TOP, turned(lean[0], 0, lean[1]), vec(legs.hips).setY(legs.hips[1] + 0.95));
         for (const [foot, other] of [[legs.right, false], [legs.left, true]] as const) body.step(row, vec(foot.at).setY(foot.at[1] + 0.0995), foot.turn ?? 0, foot.heel ?? 0, other);
         for (const [hand, other] of [[right, false], [left, true]] as const) if (hand) body.bend(row, vec(hand.at), vec(hand.points).normalize(), vec(hand.faces).normalize(), vec(hand.pole ?? [-0.6, -0.9, -0.1]), other);
-        if (legs.face) body.tilt(row, ALL, turned(0, legs.face, 0), new T.Vector3()); continue;
+        if (legs.face) body.tilt(row, ALL, turned(0, legs.face, 0), new T.Vector3()); if (roll) body.tilt(row, ALL, turned(0, 0, roll), new T.Vector3()); continue;
       }
       for (const [hand, other] of [[right, false], [left, true]] as const) if (hand) {
         const point = (from: Three) => { const v = vec(from); if (other) v.x = -v.x; if (bow) { v.sub(waist).applyQuaternion(turned(bow, twist, 0)).add(waist); } else v.applyQuaternion(turned(0, twist, 0)); if (other) v.x = -v.x; return v; }, way = (from: Three) => point([from[0] + waist.x, from[1] + waist.y, from[2] + waist.z]).sub(point([waist.x, waist.y, waist.z])).normalize();

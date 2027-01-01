@@ -43,7 +43,7 @@ it('opens with Last Chad Standing, Smashed and the other originals, then the res
     'last-chad-standing', 'smashed', 'barca', 'hq', 'street-slayer', 'square', 'poker', 'frostline', 'tide-crown', 'okey', 'gods-eye',
   ]);
   const registry = inArcadeOrder(ARCADE_GAMES), after = registry.findIndex((one) => one.creator !== 'riftn');
-  expect(registry[0].slug).toBe('smashed');
+  expect(registry.slice(0, 2).map((one) => one.slug)).toEqual(['last-chad-standing', 'smashed']);
   expect(registry.slice(after).filter((one) => one.creator === 'riftn')).toEqual([]);
 });
 

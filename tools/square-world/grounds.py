@@ -3,16 +3,14 @@ import math
 import numpy as np
 from shapes import *
 
-MIDDLE, RX, RZ = -15, 35, 30
+MIDDLE, RX, RZ = -11, 42, 34
 HALL = -56.6  # how far away the front wall stands
-FIELD = (-60, 60, -68, 28)  # west, east, far, near: what the baked light of the ground covers
+FIELD = (-66, 66, -68, 34)  # west, east, far, near: what the baked light of the ground covers
 CORNERS = [(-2.6, -6, 1.42), (15, -11, 1.05), (-18.5, -13, 1.05), (7, -26, 1), (-10.5, -29, 1), (27, -25, 1), (-31, -27, 1), (21, 5, .95)]
-LAMPS = [(-7.6, 6.2), (8.8, 2.4), (-13.2, -4.5), (9.6, -17.2), (-5.2, -19.4), (20.5, -18.6), (-25, -19.5), (15.6, -34.4), (-20.6, -36), (28.6, -14), (-28.6, -8), (13.2, 9.4), (-6.4, -41.6), (6.4, -41.6), (-16.6, 7.6)]
+LAMPS = [(-7.6, 6.2), (8.8, 2.4), (-13.2, -4.5), (9.6, -17.2), (-10.5, -20.5), (20.5, -18.6), (-25, -19.5), (15.6, -34.4), (-20.6, -36), (28.6, -14), (-28.6, -8), (13.2, 9.4), (-6.4, -41.6), (6.4, -41.6), (-16.6, 7.6)]
 ring = lambda f, a: (math.sin(a) * RX * f, MIDDLE + math.cos(a) * RZ * f)
 before = lambda x, z, spare=0: abs(x) < 13.6 + spare and z < -38  # the paved way up to the stairs
 LAMPS += [ring(1.07, a) for a in np.arange(16) / 16 * math.tau + .196 if not before(*ring(1.07, a), 1)]
-BENCHES = [(*ring(1.075, a), a + math.pi) for a in np.arange(16) / 16 * math.tau + .02 if not before(*ring(1.07, a), 2)]
-POTS = [(*ring(1.075, a + d), a) for a in np.arange(16) / 16 * math.tau + .02 for d in (-.05, .05) if not before(*ring(1.07, a), 3)]
 
 
 def rise(x, z):
@@ -24,13 +22,13 @@ def rise(x, z):
 
 def trees(roll):
     out = []
-    for f, many, size, near in ((1.2, 30, 1.2, 1), (1.42, 34, 1.4, 1), (1.72, 40, 1.8, 0), (2.1, 46, 2.3, 0)):
+    for f, many, size, near in ((1.175, 34, 1.2, 1), (1.365, 38, 1.4, 1), (1.62, 42, 1.8, 0), (1.945, 48, 2.3, 0)):
         for i in range(many):
             a = (i + (.5 if f > 1.3 else 0)) / many * math.tau + (roll() - .5) * .08; x, z = ring(f * (1 + (roll() - .5) * .06), a)
             if abs(x) < 30.5 and z < -44 and z > -78 or before(x, z, 3): continue
             out.append((round(x, 2), round(float(rise(np.array(x), np.array(z))), 2), round(z, 2), round(size * (.88 + roll() * .3), 3), round(roll() * 6.283, 2), near))
     # Bushes fill in under the far trees: the same crowns, sunk into the grass.
-    for f, many, size in ((1.6, 46, .72), (1.9, 60, .95)):
+    for f, many, size in ((1.515, 50, .72), (1.775, 64, .95)):
         for i in range(many):
             a = i / many * math.tau + roll() * .1; x, z = ring(f * (1 + (roll() - .5) * .07), a); s = size * (.8 + roll() * .4)
             if not (abs(x) < 28 and z < -44): out.append((round(x, 2), round(float(rise(np.array(x), np.array(z))) - 3.3 * s, 2), round(z, 2), round(s, 3), round(roll() * 6.283, 2), 0))
@@ -63,5 +61,5 @@ def edges(k):
     best = max(runs, key=len); section = [(-.02, 0), (-.02, .2), (-.06, .24), (-.52, .24), (-.56, .1)]
     k.sweep(section, best, GRANITE, cell=.8)
     for s in (-1, 1):
-        x = s * 13.4; line = [(x, HALL + 1.2), (x, -44.5)] if s > 0 else [(x, -44.5), (x, HALL + 1.2)]; k.sweep([(.24, 0), (.24, .2), (.2, .24), (-.2, .24), (-.24, .1)], line, GRANITE, cell=.8)
+        x = s * 13.4; line = [(x, HALL + 1.2), (x, -45.1)] if s > 0 else [(x, -45.1), (x, HALL + 1.2)]; k.sweep([(.24, 0), (.24, .2), (.2, .24), (-.2, .24), (-.24, .1)], line, GRANITE, cell=.8)
     for x, z in LAMPS: k.lathe([(.42, 0), (.42, .12), (.36, .18), (0, .18)], (x, 0 if np.hypot(x / RX, (z - MIDDLE) / RZ) < 1.03 else float(rise(np.array(x), np.array(z))), z), 16, GRANITE, smooth=False)

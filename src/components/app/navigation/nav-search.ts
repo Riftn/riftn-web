@@ -418,6 +418,7 @@ export const NAV_KEYWORDS: Record<string, string[]> = {
   'Jungle Trail': ['walk', 'rainforest', 'jungle', 'exploration', 'first person', 'nature'],
   'Street Slayer': ['beat em up', 'brawler', 'fighting', 'fighter', 'side scroller', 'arcade fighter'],
   Faultline: ['crystal', 'crystals', 'puzzle', 'falling blocks', 'match four', 'chain reaction', 'puyo'],
+  'Last Chad Standing': ['lcs', 'fighting', 'fighter', 'fight', 'mma', 'battle royale', 'boxing', 'wrestling', 'brawler', 'game'],
   'Smashed': ['car', 'cars', 'racing', 'race', 'driving', 'combat', 'rockets', 'weapons', 'mashed', 'game'],
   'Barca': ['barcelona', 'open world', 'city', 'bike', 'cycling', 'driving', 'car', 'pigeon', 'exploration', 'volta'],
   'Home for Christmas': ['squirrel', 'christmas', 'xmas', 'snow', 'runner', 'endless runner', 'running game', 'animals', 'kids'],
@@ -516,6 +517,7 @@ export const SEARCH_ONLY_ITEMS: readonly NavItem[] = [
   { icon: Live, label: "Live Studio", path: '/live-studio' },
   { icon: Growing, label: "Launchpad", path: '/launchpad' },
   // The order of the Arcade (config/arcade-finder.ts).
+  { icon: Gamepad2, label: "Last Chad Standing", path: '/arcade/last-chad-standing' },
   { icon: Gamepad2, label: "Smashed", path: '/arcade/smashed' },
   { icon: Gamepad2, label: "Barca", path: '/arcade/barca' },
   { icon: Gamepad2, label: "Home for Christmas", path: '/arcade/home-for-christmas' },

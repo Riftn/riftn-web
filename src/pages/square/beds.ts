@@ -1,12 +1,12 @@
 import * as T from 'three';
-import { covered, ground, hill } from './ground';
+import { ground, hill, spokes } from './ground';
 import { haze, type Lights } from './light';
 import { shine } from './stone';
 import { seasonal, winter } from './season';
 import type { Kind, Tree } from './trees';
 
-/** The benches stand on sixteen spokes round the square, the first of them a touch past straight ahead. Behind each lies a bed of flowers. */
-const SPOKE = Math.PI / 8, FIRST = 0.02, OUT = 1.119, LONG = 3.2, HALF = 0.66, PACE = 36;
+/** A bed of flowers lies on the lawn at the end of every spoke of the square, behind the benches. */
+const SPOKE = Math.PI / 8, FIRST = 0.02, OUT = 1.119, LONG = 3.2, HALF = 0.66, PACE = 42, DEEP = 39;
 /** Chrysanthemums and asters, what a park puts out in autumn, and hellebores and red berries for the winter. */
 const COLORS = winter ? [[0.8, 0.78, 0.72], [0.62, 0.03, 0.04], [0.74, 0.42, 0.5], [0.62, 0.03, 0.04], [0.8, 0.78, 0.72]] : [[0.74, 0.69, 0.6], [0.8, 0.43, 0.05], [0.44, 0.18, 0.66], [0.56, 0.075, 0.05], [0.8, 0.31, 0.44]];
 
@@ -15,11 +15,11 @@ export const BENEATH = 'vec3 beneath(float out_) { return vec3(.62, .33, .12) * 
 /** For the lawn: where the beds lie, the soil in them and their flowers from far away, and the leaves that came down round every tree. */
 export const planted = `
   uniform sampler2D carpet;
-  /** x: how far inside a bed, in paces. y: which colour grows there. z: how dark it is under the bench in front of it. */
-  vec3 bed(vec2 p, vec2 q, float out_) {
-    if (p.y < -38. && abs(p.x) < 20.) return vec3(-9., 0., 0.);
+  /** x: how far inside a bed, in paces. y: which colour grows there. */
+  vec2 bed(vec2 p, vec2 q, float out_) {
+    if (p.y < -38. && abs(p.x) < 20.) return vec2(-9., 0.);
     float a = (atan(q.x, q.y) - ${FIRST}) / ${SPOKE.toFixed(5)} + .5, along = (fract(a) - .5) * ${(SPOKE * PACE).toFixed(3)};
-    return vec3(${HALF} - length(vec2(max(abs(along) - ${LONG}, 0.), (out_ - ${OUT}) * 34.)), mod(mod(floor(a), 16.) * 3. + (along < -1.25 ? 0. : along < 1.25 ? 1. : 2.) * 2., 5.), smoothstep(.62, .12, length(vec2(max(abs(along) - .72, 0.), (out_ - 1.075) * 34.))));
+    return vec2(${HALF} - length(vec2(max(abs(along) - ${LONG}, 0.), (out_ - ${OUT}) * ${DEEP}.)), mod(mod(floor(a), 16.) * 3. + (along < -1.25 ? 0. : along < 1.25 ? 1. : 2.) * 2., 5.));
   }
   vec3 bloom(float which) { return ${COLORS.slice(0, -1).map((c, i) => `which < ${i}.5 ? vec3(${c.join(', ')}) : `).join('')}vec3(${COLORS[COLORS.length - 1].join(', ')}); }
   /** One small thing in every square of a grid whose rows have slipped, turned any way: how much of it covers this dot, and two throws of a dice for it. */
@@ -51,7 +51,7 @@ export function turned(x: number, z: number): [number, number, number, number] {
 }
 
 /** The flowers themselves, for whoever comes near them. From further away the lawn shows their colours. */
-export function beds(scene: T.Scene, light: Lights, benches: number[][], { fallen, field, fine }: { fallen: T.Texture; field: { value: T.Vector4 }; fine: boolean }) {
+export function beds(scene: T.Scene, light: Lights, { fallen, field, fine }: { fallen: T.Texture; field: { value: T.Vector4 }; fine: boolean }) {
   const FAR = 24, many = light.places.length, spots: number[] = [], ways: number[] = [], parts: number[] = [], close: number[] = [], rough: number[] = [];
   // One plant: a cushion of leaves with a head on every side of it. parts: how far out on a petal, and which head.
   const heads = fine ? 11 : 7, points = fine ? 15 : 6; // five broad petals with a notch between them, or something round
@@ -84,13 +84,12 @@ export function beds(scene: T.Scene, light: Lights, benches: number[][], { falle
       #include <colorspace_fragment>
     }`,
   });
-  const pace = fine ? 0.255 : 0.37, rows = fine ? 2 : 1, all = benches.map(([bx, bz]) => {
+  const pace = fine ? 0.255 : 0.37, rows = fine ? 2 : 1, all = spokes(OUT).map(([bx, bz]) => {
     const middle = Math.round((Math.atan2(bx / ground.rx, (bz - ground.z) / ground.rz) - FIRST) / SPOKE), own: number[] = [], tints: number[] = [], loose = () => (Math.random() - 0.5) * pace * 0.5;
     for (let row = -rows; row <= rows; row++) for (let k = -20; k <= 20; k++) {
       const along = (k + (row & 1) / 2) * pace * 1.06 + loose(), over = row * pace * 0.94 + loose();
       if (Math.hypot(Math.max(Math.abs(along) - LONG, 0), over) > HALF - 0.12) continue;
-      const a = middle * SPOKE + FIRST + along / PACE, out = OUT + over / 34, x = Math.sin(a) * ground.rx * out, z = ground.z + Math.cos(a) * ground.rz * out, tint = COLORS[(((middle + 16) % 16) * 3 + (along < -1.25 ? 0 : along < 1.25 ? 1 : 2) * 2) % 5];
-      if (covered(x, z)) continue;
+      const a = middle * SPOKE + FIRST + along / PACE, out = OUT + over / DEEP, x = Math.sin(a) * ground.rx * out, z = ground.z + Math.cos(a) * ground.rz * out, tint = COLORS[(((middle + 16) % 16) * 3 + (along < -1.25 ? 0 : along < 1.25 ? 1 : 2) * 2) % 5];
       own.push(x, hill(x, z) - 0.01, z, Math.random()); tints.push(...tint);
     }
     const shape = new T.InstancedBufferGeometry(), a = middle * SPOKE + FIRST, x = Math.sin(a) * ground.rx * OUT, z = ground.z + Math.cos(a) * ground.rz * OUT;

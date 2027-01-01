@@ -12,12 +12,12 @@ import { between, DANCES, lessons, MIMED, SHOWN } from './dances';
 import { dawn } from './dawn';
 import { fireworks } from './fireworks';
 import { open, unpacker } from './files';
-import { ACTS, beckons, BUSKER, FLOOR, REVUE, FOUNTAIN, ground, heading, lampsRound, lawn, loudness, nearest, REACH, restful, resting, seated, seats, settle, SOLID, STAND, inward, CHESS, STALLS } from './ground';
+import { ACTS, beckons, BENCHES, BUSKER, FLOOR, REVUE, FOUNTAIN, ground, heading, lawn, loudness, nearest, REACH, restful, resting, seated, seats, settle, SOLID, STAND, inward, CHESS, STALLS } from './ground';
 import { AFTER, BANTER, GAMES, MEN, PACE, playing, states, type State } from './chess';
 import { PATTER, SELLERS, sellers } from './stalls';
 import { FRAME, PIECE, piece, SECONDS, SPARE } from './gig';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
-import { benches, doorway, floor, footing, indoors, inRooms, onBoard, onMap, ROOF, room, slide, stands, zone } from './indoors';
+import { benches, doorway, floor, footing, indoors, inRooms, onBoard, onMap, open as roomy, keepIn, ROOF, room, slide, stands, zone } from './indoors';
 import { lights, type Lights } from './light';
 import { lightshow } from './lightshow';
 import { EVERY, LONG } from './beat';
@@ -80,17 +80,33 @@ describe('the ground', () => {
     expect(loudness(12)).toBeGreaterThan(loudness(15));
   });
   it('tells a seat on a bench as one spot that everyone is allowed on, and reads it back', () => {
-    const all = seats([[0.752, 17.244, 3.162], [37.617, -15.645, 4.732], [-35.042, -26.743, 7.481]], [...corners, { x: -31, z: -27, s: 1, tint: '#fff' }]), byte = (value: number) => [value & 255, value >> 8];
+    const all = seats([...BENCHES.slice(0, 2), [-33, -29, 0.8]], [...corners, { x: -31, z: -27, s: 1, tint: '#fff' }]), byte = (value: number) => [value & 255, value >> 8];
     expect(all).toHaveLength(6); // a bench behind a stage is no use
     for (const seat of all) {
       const [x, z] = seat.spot, [toX, toZ] = settle(x, z, corners); expect(Math.hypot(toX - x, toZ - z)).toBeLessThan(1e-9);
-      expect(lawn(seat.x, seat.z)).toBeCloseTo(0.16); expect(lawn(x, z)).toBe(0);
+      expect(lawn(seat.x, seat.z)).toBe(0); expect(lawn(x, z)).toBe(0); expect(Math.hypot(seat.x - x, seat.z - z)).toBeLessThan(1.3);
       const [{ pose }] = near(pack(1, 0, ...byte(Math.round((x + 64) * 50)), ...byte(Math.round((z + 64) * 50)), Math.round(seat.face / Math.PI / 2 * 255), 0));
       expect(seated(all, pose[0], pose[1], pose[2])).toBe(seat);
     }
     expect(seated(all, 0, 9, Math.PI)).toBeNull();
   });
   it('turns every corner to the middle', () => { expect(heading({ x: 2.5, z: 0 })).toBe(0); });
+});
+
+describe('the ring round the square', () => {
+  it('has the stalls, the benches and everybody who performs inside it', () => {
+    expect(BENCHES.length).toBeGreaterThan(11);
+    for (const { x, z, room } of SOLID) expect(Math.hypot(x / (ground.rx * 1.03 - room), (z - ground.z) / (ground.rz * 1.03 - room))).toBeLessThan(1.02);
+    for (const [x, z] of BENCHES) for (const one of SOLID) if (one.x !== x) expect(Math.hypot(one.x - x, one.z - z)).toBeGreaterThan(one.room + 2);
+  });
+  it('stops you in front of a bench, and lets nobody behind it', () => {
+    for (const [x, z, turn] of BENCHES) {
+      const spot = (off: number, side: number): [number, number] => [x + Math.sin(turn) * off + Math.cos(turn) * side, z + Math.cos(turn) * off - Math.sin(turn) * side];
+      for (const side of [-0.9, 0, 0.9]) { const [px, pz] = settle(...spot(0.8, side), corners), [fx, fz] = spot(0.9, side); expect(Math.hypot(px - fx, pz - fz)).toBeLessThan(1e-9); }
+      const [px, pz] = settle(...spot(-0.4, 1.2), corners); expect(Math.hypot(px - x, pz - z)).toBeGreaterThan(1.3);
+    }
+  });
+  it('leaves the camera out of the rooms, which lie south of it', () => { expect(indoors(ground.z + ground.rz * 1.14)).toBe(false); expect(indoors(35)).toBe(true); });
 });
 
 describe('tapping a microphone', () => {
@@ -467,9 +483,9 @@ describe('the snow', () => {
 });
 
 describe('the snowmen', () => {
-  it('stand on the lawn beside the benches, clear of lamps and trees, and weigh next to nothing', () => {
-    const benches = [[0.752, 17.244, 3.162], [15.091, 14.542, 3.554], [27.132, 7.344, 3.947], [35.042, -3.257, 4.34]], post = [17.9, 13.5], { attributes: { position } } = snowmen(lights([], corners), benches, [post], false).geometry;
-    expect(position.count).toBeGreaterThan(3000); expect(position.count).toBeLessThan(12000);
+  it('stand on the lawn, clear of lamps and trees, and weigh next to nothing', () => {
+    const post = [21.5, 21], { attributes: { position } } = snowmen(lights([], corners), [post], false).geometry;
+    expect(position.count).toBeGreaterThan(3000); expect(position.count).toBeLessThan(30000);
     for (let i = 0; i < position.count; i += 7) { const x = position.getX(i), z = position.getZ(i); if (position.getY(i) < 1) expect(Math.hypot(x / ground.rx, (z - ground.z) / ground.rz)).toBeGreaterThan(1); expect(Math.hypot(x - post[0], z - post[1])).toBeGreaterThan(1.3); expect(position.getY(i)).toBeLessThan(2.6); }
   });
 });
@@ -522,24 +538,21 @@ describe('the busker', () => {
 
 describe('the street performers', () => {
   it('are far apart, clear of every stage, and never in each other\'s ear', () => {
-    const file = gunzipSync(readFileSync('public/square/world.bin.gz')), { head } = open<{ benches: number[][]; lamps: [number, number][] }>(file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer);
+    const file = gunzipSync(readFileSync('public/square/world.bin.gz')), { head } = open<{ lamps: [number, number][] }>(file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer);
     const all = [STAND, BUSKER, FLOOR, REVUE, ...Object.values(ACTS)], stages = [[-2.6, -6, 1.42], [15, -11, 1.05], [-18.5, -13, 1.05], [7, -26, 1], [-10.5, -29, 1], [27, -25, 1], [-31, -27, 1], [21, 5, 0.95]];
     for (const one of all) {
-      const lawned = Math.hypot(one.x / ground.rx, (one.z - ground.z) / ground.rz) > 1;
       for (const other of all) if (other !== one) expect(Math.hypot(one.x - other.x, one.z - other.z)).toBeGreaterThan(17);
       for (const [x, z, s] of stages) expect(Math.hypot(one.x - x, one.z - z) - one.room - 3.5 * s).toBeGreaterThan(1.5);
       // Whoever sits on a bench still has their spot, and no lamp stands in the way.
-      for (const { spot: [x, z] } of seats(head.benches, [])) expect(Math.hypot(one.x - x, one.z - z)).toBeGreaterThan(one.room + 0.5);
-      for (const [x, z] of lampsRound(head.lamps)) expect(Math.hypot(one.x - x, one.z - z)).toBeGreaterThan(one.room + 0.5);
+      for (const { spot: [x, z] } of seats(BENCHES, [])) expect(Math.hypot(one.x - x, one.z - z)).toBeGreaterThan(one.room + 0.5);
+      for (const [x, z] of head.lamps) expect(Math.hypot(one.x - x, one.z - z)).toBeGreaterThan(one.room + 0.5);
       expect(Math.hypot(one.x - 2, one.z - 11)).toBeGreaterThan(one.room + 6);
-      // What stands on the lawn stays there, close enough to walk up to.
-      if (lawned) { expect(Math.hypot(one.x / (ground.rx + one.room), (one.z - ground.z) / (ground.rz + one.room))).toBeGreaterThan(1); const [x, z] = settle(one.x, one.z, []); expect(Math.hypot(x - one.x, z - one.z) - one.room).toBeLessThan(2.3); continue; }
       expect(Math.hypot(one.x / (ground.rx - one.room), (one.z - ground.z) / (ground.rz - one.room))).toBeLessThan(1.01);
     }
     expect(carries(Math.hypot(STAND.x - BUSKER.x, STAND.z - BUSKER.z) / 2)).toBeLessThan(0.04);
   });
   it('have room of their own, that nobody walks through', () => {
-    for (const { x, z, room } of [...Object.values(ACTS), FLOOR, REVUE].filter(({ x, z }) => Math.hypot(x / ground.rx, (z - ground.z) / ground.rz) < 1)) {
+    for (const { x, z, room } of [...Object.values(ACTS), FLOOR, REVUE]) {
       const [ax, az] = settle(x + 0.1, z, corners);
       expect(Math.hypot(ax - x, az - z)).toBeGreaterThanOrEqual(room - 0.001);
       for (const other of [...corners, STAND]) expect(Math.hypot(other.x - x, other.z - z)).toBeGreaterThan(room + 1.5);
@@ -599,17 +612,17 @@ describe('the street performers', () => {
 
 describe('the food stalls', () => {
   const all = Object.values(STALLS);
-  it('stand on the lawn, clear of benches, lamps and everybody else', () => {
-    const file = gunzipSync(readFileSync('public/square/world.bin.gz')), { head } = open<{ benches: number[][]; lamps: [number, number][] }>(file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer);
+  it('stand inside the kerb, clear of benches, lamps and everybody else', () => {
+    const file = gunzipSync(readFileSync('public/square/world.bin.gz')), { head } = open<{ lamps: [number, number][] }>(file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer);
     const others = [...Object.values(ACTS), FLOOR, { ...STAND, room: 3 }];
     for (const one of all) {
-      expect(Math.hypot(one.x / ground.rx, (one.z - ground.z) / ground.rz)).toBeGreaterThan(1.05);
-      for (const { spot: [x, z] } of seats(head.benches, [])) expect(Math.hypot(one.x - x, one.z - z)).toBeGreaterThan(one.room + 0.5);
-      for (const lamp of lampsRound(head.lamps)) expect(Math.hypot(one.x - lamp[0], one.z - lamp[1])).toBeGreaterThan(one.room + 0.2);
+      expect(Math.hypot(one.x / ground.rx, (one.z - ground.z) / ground.rz)).toBeLessThan(0.96);
+      for (const { spot: [x, z] } of seats(BENCHES, [])) expect(Math.hypot(one.x - x, one.z - z)).toBeGreaterThan(one.room + 0.5);
+      for (const lamp of head.lamps) expect(Math.hypot(one.x - lamp[0], one.z - lamp[1])).toBeGreaterThan(one.room + 0.2);
       for (const other of others) expect(Math.hypot(other.x - one.x, other.z - one.z)).toBeGreaterThan(one.room + other.room + 3);
       for (const other of all) if (other !== one) expect(Math.hypot(other.x - one.x, other.z - one.z)).toBeGreaterThan(17);
       // You can walk up close enough to be served, and the counter faces you.
-      const [x, z] = settle(one.x, one.z, []), to = Math.hypot(x - one.x, z - one.z), face = inward(one); expect(to).toBeLessThan(one.room + 2.3);
+      const [x, z] = settle(one.x + Math.sin(inward(one)) * 0.5, one.z + Math.cos(inward(one)) * 0.5, []), to = Math.hypot(x - one.x, z - one.z), face = inward(one); expect(to).toBeLessThan(one.room + 2.3);
       expect(Math.sin(face) * (x - one.x) / to + Math.cos(face) * (z - one.z) / to).toBeGreaterThan(0.85);
     }
   });
@@ -643,9 +656,9 @@ describe('the chess tables', () => {
     });
   });
   it('have room, and go by the clock', () => {
-    const file = gunzipSync(readFileSync('public/square/world.bin.gz')), { head } = open<{ benches: number[][]; lamps: [number, number][] }>(file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer);
+    const file = gunzipSync(readFileSync('public/square/world.bin.gz')), { head } = open<{ lamps: [number, number][] }>(file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer);
     for (const other of [STAND, BUSKER, FLOOR, ...Object.values(ACTS), ...Object.values(STALLS)]) expect(Math.hypot(other.x - CHESS.x, other.z - CHESS.z)).toBeGreaterThan(13);
-    for (const [x, z] of lampsRound(head.lamps)) expect(Math.hypot(CHESS.x - x, CHESS.z - z)).toBeGreaterThan(CHESS.room + 0.3);
+    for (const [x, z] of head.lamps) expect(Math.hypot(CHESS.x - x, CHESS.z - z)).toBeGreaterThan(CHESS.room + 0.3);
     for (const table of [0, 1]) { const long = GAMES[table].length * PACE + AFTER, s = long * 9 - table * 97; expect(playing(table, s + 1)).toMatchObject({ ply: 0, over: false }); expect(playing(table, s + PACE * 3 + 1).ply).toBe(3); expect(playing(table, s + long - 1).over).toBe(true); }
   });
 });
@@ -691,7 +704,7 @@ describe('the wishing fountain', () => {
     const [x, z] = settle(FOUNTAIN.x + 1, FOUNTAIN.z, []); expect(Math.hypot(x - FOUNTAIN.x, z - FOUNTAIN.z)).toBeCloseTo(FOUNTAIN.room);
   });
   it('has no street lamp in the water', () => {
-    const lamps = lampsRound([[-5.2, -19.4], [9.6, -17.2]]); expect(lamps[1]).toEqual([9.6, -17.2]);
+    const file = gunzipSync(readFileSync('public/square/world.bin.gz')), { lamps } = open<{ lamps: [number, number][] }>(file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer).head;
     for (const [x, z] of lamps) { expect(Math.hypot(x - FOUNTAIN.x, z - FOUNTAIN.z)).toBeGreaterThan(FOUNTAIN.room + 2); for (const [cx, cz, s] of stages) expect(Math.hypot(x - cx, z - cz)).toBeGreaterThan(3.5 * s); }
   });
   it('takes every coin into the water, on the side it was thrown from', () => {
@@ -848,6 +861,11 @@ describe('inside the Town Hall', () => {
   });
   it('keeps the camera in the hall unless you stand at a side door', () => {
     const near = (x: number, z: number, toX: number, toZ: number) => room(...onMap(x, z), ...onMap(toX, toZ)); expect(near(7, -14, 7.9, -10.9)).toBeLessThan(0.5); expect(near(7, -10.9, 9, -10.9)).toBe(1); expect(near(0, -5, 0, -2)).toBe(1);
+  });
+  it('never puts the camera behind a wall, however close to it you stand', () => {
+    for (const [x, z] of walked.filter(([, z], i) => indoors(z) && i % 7 === 0)) for (let turn = 0; turn < 6.2; turn += 0.5) {
+      const share = Math.max(0.16, room(x, z, x + Math.sin(turn) * 4, z + Math.cos(turn) * 4)), at = keepIn(x, z, x + Math.sin(turn) * 4 * share, z + Math.cos(turn) * 4 * share); expect(roomy(...inRooms(...at), 0.05), `${inRooms(x, z)} ${turn}`).toBe(true);
+    }
   });
   it('puts you down clear of the door you came through', () => {
     for (const [x, z] of [[0, -56.6], [-15.6, -61.4], [15.6, -61.4], onMap(0, 0.3), onMap(-10.9, -15), onMap(10.9, -15)] as [number, number][]) {

@@ -12,7 +12,7 @@ export const WHITE = 'vec3(.6, .66, .77)';
  */
 export const lying = (corners: number) => `
   float lying(vec2 p, float out_) {
-    float deep = .9 + .35 * smoothstep(.55, 1., out_) + .62 * (cloudy(p * .13 + 2.) - .5) + .42 * (cloudy(p * .55 + 7.) - .5), worn = smoothstep(3.2, .9, abs(p.x) + 2.2 * (cloudy(p * .4) - .5)) * smoothstep(17., 8., p.y), loose = 2.6 * (cloudy(p * .5 + 3.) - .5);
+    float deep = .9 + .35 * smoothstep(.55, 1., out_) + .62 * (cloudy(p * .13 + 2.) - .5) + .42 * (cloudy(p * .55 + 7.) - .5), worn = smoothstep(3.2, .9, abs(p.x) + 2.2 * (cloudy(p * .4) - .5)) * smoothstep(25., 16., p.y), loose = 2.6 * (cloudy(p * .5 + 3.) - .5);
     for (int i = 0; i < ${corners}; i++) worn = max(worn, smoothstep(6., 3.5, distance(p, places[i].xz) * 7.5 / reaches[i] + loose));
     return deep - .55 * worn;
   }

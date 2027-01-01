@@ -19,7 +19,7 @@ const games = listed.filter((g) => g.url.startsWith('/'));
  * stayed black there for eight minutes and then did the same. Crownfall shut the test TV down
  * within a minute, five times out of five.
  */
-const NOT_YET = new Set(['smashed', 'barca', 'home-for-christmas', 'jungle-trail', 'kings-gambit']);
+const NOT_YET = new Set(['last-chad-standing', 'smashed', 'barca', 'home-for-christmas', 'jungle-trail', 'kings-gambit']);
 const player = read('public/tv-play/play.js');
 const headers = read('public/_headers');
 

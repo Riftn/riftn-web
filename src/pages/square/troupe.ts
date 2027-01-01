@@ -9,6 +9,7 @@ import type { Lights } from './light';
 import { DEAL, FLIGHT, GLOW, magic, type Tricks } from './magic';
 import { LONG, rising, TOSS } from './routines';
 import { chess, tables } from './chess';
+import { racks } from './scooters';
 import { sellers, shops } from './stalls';
 
 /**
@@ -116,7 +117,7 @@ export function troupe(scene: T.Scene, people: People, light: Lights, high: { va
   const { time } = people.shared, show = magic(time as { value: number }, high), air = props(), row = {} as Record<Act, number>;
   for (const act of acts) { const at = ACTS[act]; row[act] = people.cast(NUMBER[act], BODY[act].body, WEARS[act], [at.x, at.z, heading(at)], 1, HIGH[act]); }
   const clothes = worn(Object.fromEntries(acts.map(act => [act, { row: row[act], ...BODY[act] }])) as Record<Act, { row: number } & typeof BODY[Act]>, people.shared, fine);
-  scene.add(twice(kit(light, time as { value: number }, fine, [...shops(fine), ...tables(fine)])), twice(clothes.mesh), twice(show.group), air.group);
+  scene.add(twice(kit(light, time as { value: number }, fine, [...shops(fine), ...tables(fine), ...racks(fine)])), twice(clothes.mesh), twice(show.group), air.group);
   /** From where an act stands to where that is in the square. */
   const out = (act: Act, [x, y, z]: [number, number, number], into = new T.Vector3()) => { const { x: ax, z: az } = ACTS[act], a = heading(ACTS[act]), c = Math.cos(a), s = Math.sin(a); return into.set(ax + c * x + s * z, y, az - s * x + c * z); };
   const games = chess(people, light, time as { value: number }, fine); scene.add(games.mesh);
