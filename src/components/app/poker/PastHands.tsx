@@ -32,7 +32,7 @@ export function PastHands({ table, wallet, open, onOpenChange }: { table: PokerT
                 {hand.seats.map((seat, i) => (
                   <div key={i} className="flex min-h-8 items-center gap-2">
                     <span className={cn('min-w-0 flex-1 truncate', seat.you && 'font-semibold')}>{seat.you ? t('games.poker.you', { defaultValue: 'You' }) : seat.name || personHandle(seat, '')}</span>
-                    {seat.cards ? <span className={cn('flex shrink-0', seat.cards.length === 4 ? '-space-x-1.5' : 'gap-0.5', seat.folded && 'opacity-60')}>{seat.cards.map((card) => <PlayingCard key={card} card={card} width={24} />)}</span> : null}
+                    {seat.cards ? <span className={cn('flex shrink-0', seat.cards.length === 4 ? '-space-x-1.5' : 'gap-0.5', seat.folded && 'opacity-60')}>{seat.cards.map((card, n) => <PlayingCard key={n} card={card} width={24} />)}</span> : null}
                     <span className={cn('w-[92px] shrink-0 text-end text-xs leading-tight', !seat.won && 'text-zinc-400')}>
                       {seat.won ? <b className="block tabular-nums text-emerald-300">+{chips(seat.won)}</b> : null}
                       {seat.folded ? t('games.poker.folded', { defaultValue: 'Folded' }) : seat.best ? handText(t, seat.best) : null}

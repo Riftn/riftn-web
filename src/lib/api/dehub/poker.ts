@@ -13,7 +13,7 @@ export interface PokerRoom {
   id: string; name: string; game: PokerGame; format: PokerFormat; small: number; big: number; reentries: number;
   badge: string | null; locked: boolean; status: 'waiting' | 'playing' | 'finished'; seated: number; seats: number; players: GamePlayer[];
 }
-export interface PokerRooms { rooms: PokerRoom[]; limit: number; mine: string | null; blinds: number[]; badges: string[] }
+export interface PokerRooms { /** How many seats a room can have. */ sizes?: number[]; rooms: PokerRoom[]; limit: number; mine: string | null; blinds: number[]; badges: string[] }
 
 export interface PokerSeatView {
   seat: number; address: string | null; bot: boolean; name: string | null; username: string | null; avatarImageUrl: string | null;
@@ -42,12 +42,12 @@ export interface PokerTable {
 }
 export interface PokerPast {
   number: number; board: number[]; pot: number; at: number;
-  /** `cards` is null for a hand nobody turned over, unless it was your own. */
+  /** `cards` is null for a hand nobody turned over, unless it was your own. -1 is one still face down. */
   seats: { you: boolean; name: string | null; username: string | null; cards: number[] | null; folded: boolean; won: number; best: HandName | null }[];
 }
 export interface PokerProof extends Proof { number: number; done: boolean }
 export interface PokerCreate {
-  name?: string; game?: PokerGame; format?: PokerFormat; small?: number; reentries?: number; badge?: string | null; password?: string; practice?: boolean;
+  name?: string; game?: PokerGame; format?: PokerFormat; small?: number; seats?: number; reentries?: number; badge?: string | null; password?: string; practice?: boolean;
 }
 export type PokerMove = { type: 'fold' | 'check' | 'call' } | { type: 'raise'; to: number };
 
@@ -67,6 +67,8 @@ export const pokerStart = (id: string) => post(at(id, '/start'));
 export const pokerBack = (id: string) => post(at(id, '/back'));
 export const pokerRemove = (id: string, address: string) => post(at(id, '/remove'), { address });
 export const pokerAct = (id: string, hand: number, move: PokerMove) => post(at(id, '/action'), { ...move, hand });
+/** Turns over your own cards after the hand, counted from the left. */
+export const pokerShow = (id: string, hand: number, cards: number[]) => apiCall<{ table: PokerTable }>(at(id, '/show'), { method: 'POST', body: { hand, cards }, requiresAuth: true });
 export const pokerNumber = (id: string, root: string, number: string) => post<{ used: boolean }>(at(id, '/number'), { root, number });
 export const pokerSay = (id: string, line: { text: string } | { sticker: PokerSticker }) => post(at(id, '/say'), line);
 export const pokerSayVoice = (id: string, clip: Blob) => {
