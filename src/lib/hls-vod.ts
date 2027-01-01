@@ -13,8 +13,7 @@
  * element some other card now holds — on every hand-off.
  *
  * Engines, in order:
- *   - Safari, and every browser on iOS, play HLS themselves. Native playback
- *     is what Apple tunes for, and it keeps AirPlay working.
+ *   - Safari without MediaSource uses native HLS.
  *   - Everywhere Media Source Extensions exist: hls.js, imported on first use
  *     (it is ~400 kB raw and must stay out of the entry bundle).
  *   - Anything else plays the MP4.
@@ -45,6 +44,7 @@ interface Session {
   /** The post's stored width / height, when known. */
   aspect?: number;
   player?: Hls;
+  saver?: boolean;
   parsed: boolean;
   loading: boolean;
   recoveredMedia: boolean;
@@ -176,6 +176,8 @@ export function isLadderPlayback(el: HTMLVideoElement): boolean {
 
 /** Safari plays HLS natively; so does every browser on iOS, which are all WebKit. */
 function prefersNativeHls(el: HTMLVideoElement): boolean {
+  // Prefer selectable levels where MediaSource is available.
+  if (typeof MediaSource !== 'undefined' || 'ManagedMediaSource' in globalThis) return false;
   if (!el.canPlayType(HLS_TYPE)) return false;
   return typeof navigator !== 'undefined' && /apple/i.test(navigator.vendor || '');
 }
@@ -242,6 +244,7 @@ export function setVideoSource(el: HTMLVideoElement, options: VideoSourceOptions
 
   // The whole view stays on one quality; switching Data saver counts from the next video.
   const small = getLiteMode();
+  session.saver = small;
   const nativeLadder = small ? smallLadder(ladder) : ladder;
 
   // Capture phase on the element itself runs ahead of every listener the card
@@ -310,6 +313,7 @@ export function setVideoSource(el: HTMLVideoElement, options: VideoSourceOptions
       session.player = player;
       player.on(HlsCtor.Events.MANIFEST_PARSED, () => {
         session.parsed = true;
+        el.dispatchEvent(new Event('qualitychange'));
         applyLoadPolicy(el, session);
       });
       player.on(HlsCtor.Events.FRAG_BUFFERED, (_event, data) => {
@@ -396,6 +400,7 @@ function fallBackToFile(el: HTMLVideoElement, session: Session, reason: string) 
   session.engine = 'file';
   session.player?.destroy();
   session.player = undefined;
+  el.dispatchEvent(new Event('qualitychange'));
   el.src = session.src;
   // Applied once the MP4 is seekable; the viewer carries on where they were.
   if (position > 0) el.currentTime = position;
@@ -415,6 +420,7 @@ function endSession(el: HTMLVideoElement, session: Session) {
   session.unbind();
   session.player?.destroy();
   sessions.delete(el);
+  el.dispatchEvent(new Event('qualitychange'));
 }
 
 /**
@@ -451,4 +457,31 @@ export function reloadVideoSource(el: Pick<HTMLVideoElement, 'load' | 'error'>):
   player.stopLoad();
   session.loading = false;
   applyLoadPolicy(el as HTMLVideoElement, session);
+}
+
+function shortSide(level: { width: number; height: number }) {
+  return Math.min(level.width, level.height);
+}
+
+export function videoQuality(el: HTMLVideoElement) {
+  const session = sessions.get(el);
+  const player = session?.player;
+  if (!session?.parsed || !player || session.disposed) return { choices: [], selected: 0 };
+  const levels = session.saver ? player.levels.slice(0, 1) : player.levels;
+  const sizes = levels.map(shortSide).filter(n => n > 0 && n <= 2160);
+  const manual = levels[player.manualLevel];
+  return { choices: [...new Set(sizes)].sort((a, b) => b - a), selected: manual ? shortSide(manual) : 0 };
+}
+
+// Switch at a fragment boundary. The media element, its tracks and its clock stay intact.
+export function selectVideoQuality(el: HTMLVideoElement, size: number) {
+  const session = sessions.get(el);
+  const player = session?.player;
+  if (!player || !session.parsed || session.disposed) return;
+  if (size !== 0 && !videoQuality(el).choices.includes(size)) return;
+  const level = size === 0 ? -1 : player.levels.findIndex(item => shortSide(item) === size);
+  player.capLevelToPlayerSize = level === -1 && !session.saver;
+  if (session.saver) player.autoLevelCapping = 0;
+  player.nextLevel = level;
+  el.dispatchEvent(new Event('qualitychange'));
 }

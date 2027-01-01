@@ -35,7 +35,7 @@ import { setPhotoTags as savePhotoTags, type PhotoTag } from '@/lib/api/dehub/ph
 import { mintPost, createPoll, getMintFee, getPostQuota, quotePostCharge, keepPostOffChain, AuthenticationError, PaymentRequiredError, UploadHttpError, type MintFeeQuoteResponse, type MintResponse, type PostQuotaStatus, type ShopLink } from '@/lib/api/dehub';
 import { mintTakesCoins } from '@/lib/chains/own-gas';
 import { videoEditsPayload, hasVideoEdits } from '../lib/video-edits';
-import { renderVideoTextOverlay } from '../lib/video-text';
+import { cleanVideoTexts, renderVideoTextOverlay } from '../lib/video-text';
 import { startDraftVideo, isDraftUsable, type DraftVideoUpload, type DraftVideoSnapshot } from '../lib/draft-video';
 import { usePostProcessingStore } from '@/store/postProcessingStore';
 // Cheap localStorage reads, no wallet stack — safe to import statically even
@@ -2328,12 +2328,9 @@ export function usePostForm(
         if (draftVideoId && !isDraftUsable(draft.getSnapshot())) draftVideoId = null;
       }
 
-      // Trims are cut on the server from the draft upload; a post that has to
-      // send the file itself goes up whole, and says so.
-      const trimmed = media[0]?.type === 'video' && (media[0].trimStart !== undefined || hasVideoEdits(media[0].videoEdits));
-      const warnUntrimmed = () => {
-        if (trimmed) toast.info(_copy("post.trim.notApplied", { defaultValue: "This video was posted without your trim and edits." }));
-      };
+      // A file-only retry would publish the parts the creator removed.
+      const edited = media[0]?.type === 'video' && (media[0].trimStart !== undefined || media[0].trimEnd !== undefined || hasVideoEdits(media[0].videoEdits));
+      if (edited && !draftVideoId) throw new Error(_copy("post.editRetry", { defaultValue: "Couldn’t apply edits. Try again." }));
 
       /**
        * "One post each" (Requests 86e8907b): every photo becomes its own post,
@@ -2407,6 +2404,9 @@ export function usePostForm(
       let mintResponse: MintResponse;
       if (draftVideoId) {
         try {
+          const edits = media[0]?.videoEdits;
+          const overlay = await renderVideoTextOverlay(edits?.texts, edits?.textAspect ?? 9 / 16);
+          if (cleanVideoTexts(edits?.texts) && !overlay) throw new Error(_copy("post.editRetry", { defaultValue: "Couldn’t apply edits. Try again." }));
           mintResponse = await mintPost(
             {
               ...mintParams,
@@ -2415,16 +2415,16 @@ export function usePostForm(
               trimStart: media[0]?.trimStart,
               trimEnd: media[0]?.trimEnd,
               videoEdits: videoEditsPayload(media[0]?.videoEdits) ?? undefined,
-              videoOverlay: (await renderVideoTextOverlay(media[0]?.videoEdits?.texts, media[0]?.videoEdits?.textAspect ?? 9 / 16).catch(() => null)) ?? undefined,
+              videoOverlay: overlay ?? undefined,
             },
             (percent) => setUploadProgress(Math.max(55, Math.round(percent * 0.6))),
           );
         } catch (err) {
           if (!(err instanceof UploadHttpError && err.status === 409 && err.code === 'DRAFT_UNAVAILABLE')) throw err;
+          if (edited) throw err;
           console.warn('[Mint] Draft video unavailable — uploading the file with the post');
           setUploadProgress(5);
           mintResponse = await mintPost(mintParams, uploadWithFile);
-          warnUntrimmed();
         }
       } else if (postType === 'feed-images') {
         // Photos uploaded while the caption was written go by id; a 409 means
@@ -2447,7 +2447,6 @@ export function usePostForm(
         }
       } else {
         mintResponse = await mintPost(mintParams, uploadWithFile);
-        warnUntrimmed();
       }
 
       console.log('[Mint] API response:', JSON.stringify(mintResponse, null, 2));

@@ -1,3 +1,4 @@
+import { QualityRows } from './QualityRows';
 import { translateCopy as _translateCopy } from '@/i18n/copy';
 import { useTranslation as _useCopy } from 'react-i18next';
 import { useSurfaceDraft } from '@/hooks/use-surface-draft';
@@ -541,6 +542,7 @@ export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, butto
 
       {/* CC button + language menu */}
       <SubtitleMenu
+        videoRef={videoRef}
         isTouch={isTouch}
         open={open}
         setOpen={setOpen}
@@ -578,6 +580,7 @@ export function VideoSubtitleOverlay({ tokenId, videoRef, buttonClassName, butto
 }
 
 interface SubtitleMenuProps {
+  videoRef: Props['videoRef'];
   isTouch: boolean;
   open: boolean;
   setOpen: (v: boolean) => void;
@@ -917,6 +920,7 @@ function SubtitleMenu(props: SubtitleMenuProps) {
             <DrawerTitle className="sr-only">{_copy("copy.0ee695bdeb26", { defaultValue: "Subtitles" })}</DrawerTitle>
             <div onClick={(e) => e.stopPropagation()}>
               {header}
+              {open && <QualityRows video={props.videoRef.current} />}
               {settingsBlock}
               {searchBlock}
               {langList}
@@ -938,6 +942,7 @@ function SubtitleMenu(props: SubtitleMenuProps) {
         onClick={(e) => e.stopPropagation()}
       >
         {header}
+        {open && <QualityRows video={props.videoRef.current} />}
         {settingsBlock}
         {searchBlock}
         {langList}

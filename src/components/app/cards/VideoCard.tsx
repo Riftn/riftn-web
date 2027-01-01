@@ -1,3 +1,4 @@
+import { QualityRows } from "../video/QualityRows";
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { initialOf } from '@/lib/person-name';
 import { ChatLinesLoading } from '@/components/app/chat/ChatLoading';
@@ -4150,6 +4151,7 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
             <DrawerTitle className="text-white">{t('postOptions.options')}</DrawerTitle>
           </DrawerHeader>
           <div data-menu-rows className="flex flex-col gap-1">
+            <QualityRows video={videoRef.current} />
             {/* Bookmark / pin / post info. Also on the action bar as icons on
                 desktop — both surfaces read the same state, so the menu is a
                 reliable place to find them at every width. */}

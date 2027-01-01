@@ -14,6 +14,9 @@ class FakeHls {
   source?: string;
   media?: HTMLVideoElement;
   bandwidthEstimate = NaN;
+  levels = [{ width: 640, height: 360 }, { width: 2160, height: 3840 }, { width: 0, height: 0 }];
+  manualLevel = -1;
+  set nextLevel(value: number) { this.manualLevel = value; }
   startLoad = vi.fn();
   stopLoad = vi.fn();
   destroy = vi.fn();
@@ -30,6 +33,8 @@ class FakeHls {
 vi.mock('hls.js', () => ({ default: FakeHls }));
 
 import {
+  videoQuality,
+  selectVideoQuality,
   clearVideoSource,
   isLadderPlayback,
   playsSmall,
@@ -71,6 +76,24 @@ describe('hls-vod', () => {
   });
   afterEach(() => setVendor(''));
 
+  it('switches real portrait levels in place and restores Auto', async () => {
+    const el = video();
+    setVideoSource(el, { src: MP4, hls: freshLadder() });
+    await flush();
+    const player = instances[0];
+    player.emit(FakeHls.Events.MANIFEST_PARSED);
+    el.currentTime = 31;
+    el.muted = true;
+    expect(videoQuality(el)).toEqual({ choices: [2160, 360], selected: 0 });
+    selectVideoQuality(el, 2160);
+    selectVideoQuality(el, 1440);
+    expect(player.manualLevel).toBe(1);
+    selectVideoQuality(el, 0);
+    expect(player.manualLevel).toBe(-1);
+    expect([el.currentTime, el.muted, el.paused]).toEqual([31, true, true]);
+    expect(player.destroy).not.toHaveBeenCalled();
+  });
+
   it('plays the MP4 untouched when a post has no ladder', () => {
     const el = video();
     setVideoSource(el, { src: MP4 });
@@ -105,8 +128,13 @@ describe('hls-vod', () => {
     afterEach(() => localStorage.removeItem('dehub_lite_mode'));
 
     it('stays on the lowest rung in hls.js', async () => {
-      setVideoSource(video(), { src: MP4, hls: freshLadder() });
+      const el = video();
+      setVideoSource(el, { src: MP4, hls: freshLadder() });
       await flush();
+      instances[0].emit(FakeHls.Events.MANIFEST_PARSED);
+      expect(videoQuality(el).choices).toEqual([360]);
+      selectVideoQuality(el, 2160);
+      expect(instances[0].manualLevel).toBe(-1);
       expect(instances[0].config).toMatchObject({ startLevel: 0, capLevelToPlayerSize: false });
       expect((instances[0] as any).autoLevelCapping).toBe(0);
     });

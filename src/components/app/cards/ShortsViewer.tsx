@@ -1,3 +1,4 @@
+import { QualityRows } from '../video/QualityRows';
 import { isReel, reelPlayerStyle, useImmersiveViewer } from '@/lib/immersive-viewer';
 import { initialOf } from '@/lib/person-name';
 import { PostShopButton } from '@/components/app/cards/PostShopButton';
@@ -3714,6 +3715,7 @@ export function ShortsViewer({ dedicatedShorts, onBrowse, scrollerHeader, onFeed
                 toggles keep the menu open so you can see what changed. */}
             {playableVideo && (
               <div data-shorts-player-rows className="flex flex-col gap-1 border-b border-white/10 pb-1 mb-1">
+                <QualityRows video={activePlayer()} />
                 <button
                   type="button"
                   role="switch"
