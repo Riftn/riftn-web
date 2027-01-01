@@ -45,3 +45,7 @@ export const HOME = -2;
 
 /** Done, or given up on for now: whatever is late still comes in afterwards. */
 export const soon = (work: Promise<unknown>, ms: number) => Promise.race([work.catch(() => undefined), new Promise((done) => { setTimeout(done, ms); })]);
+
+/** Tells the phone app that something is open over the street, so its Back button closes that first. */
+export const tellApp = (event: 'open' | 'closed') => (window as Window & { ReactNativeWebView?: { postMessage: (message: string) => void } })
+  .ReactNativeWebView?.postMessage(`arcade:boards:${event}`);

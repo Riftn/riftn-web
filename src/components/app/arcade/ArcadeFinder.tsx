@@ -1,5 +1,5 @@
 /** Search, filters and order for the Arcade's games: on the list, and in a window over the street. */
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ChevronDown } from 'lucide-react';
 import { AppState } from '@/components/app/AppState';
@@ -18,11 +18,12 @@ import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { ANY, factsOf, findGames, GENRES, HEAVY, SORTS, WAYS, type Genre, type Look, type Sort as Order, type Way } from '@/config/arcade-finder';
+import { useKeyboardSafeSheet } from '@/hooks/use-keyboard-open';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { formatCount } from '@/lib/format-count';
 import { cn } from '@/lib/utils';
 import type { ArcadeMaker, ArcadePlace } from './arcade-places';
-import { smallArt } from './arcade-view';
+import { smallArt, tellApp } from './arcade-view';
 import { ORIGINALS } from './originals';
 import './arcade-finder.css';
 
@@ -78,8 +79,9 @@ function Face({ maker, className }: { maker: ArcadeMaker; className: string }) {
     </Avatar>
   );
 }
+/** Every name here sits on a button of its own, so a tap on its badge belongs to that button. */
 const Name = ({ maker, className }: { maker: ArcadeMaker; className: string }) => (
-  <BadgedName className={cn('font-semibold', className)} address={maker.address} username={maker.username} badgeBalance={maker.badgeBalance} badgeLock={maker.badgeLock}>{maker.name}</BadgedName>
+  <BadgedName wrapperClassName="pointer-events-none" className={cn('font-semibold', className)} address={maker.address} username={maker.username} badgeBalance={maker.badgeBalance} badgeLock={maker.badgeLock}>{maker.name}</BadgedName>
 );
 
 /** Single player, multiplayer, online: all that a game has. Then the memory it needs. */
@@ -105,7 +107,7 @@ function SearchField({ finder: { look, change }, short, focus, onEnter }: { find
     <div className="relative min-w-0 flex-1" role="search">
       <Search className="pointer-events-none absolute start-3 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-zinc-400" aria-hidden />
       <Input type="search" enterKeyHint="search" autoFocus={focus} value={look.query} maxLength={60} placeholder={short ? t('common.search') : hint} aria-label={hint}
-        onChange={(event) => change({ query: event.target.value })} onKeyDown={(event) => { if (event.key === 'Enter') onEnter?.(); }}
+        onChange={(event) => change({ query: event.target.value })} onKeyDown={(event) => { if (event.key !== 'Enter') return; if (onEnter && matchMedia('(hover: hover) and (pointer: fine)').matches) onEnter(); else event.currentTarget.blur(); }}
         className="h-11 rounded-xl border-white/10 bg-white/5 ps-10 text-base text-white placeholder:text-zinc-400 sm:text-sm" />
     </div>
   );
@@ -256,7 +258,20 @@ export function FindOnStreet({ places, open, onOpen, onPick, onList, onScores }:
   const wide = useMediaQuery('(min-width: 900px)');
   const [filters, setFilters] = useState<boolean | null>(null);
   const picking = Boolean(filters) && !wide;
-  const pick = (place: ArcadePlace | undefined) => { if (!place) return; onOpen(false); onPick(place); };
+  const pick = (place: ArcadePlace | undefined) => { if (!place) return; onOpen(false); onPick(place); finder.change({ query: '' }); };
+  // An iPhone draws its keyboard over the page, so there the sheet moves into what is left.
+  const phone = useMediaQuery('(max-width: 639px)');
+  const { style } = useKeyboardSafeSheet(open && phone);
+  const close = useRef(() => undefined as void);
+  close.current = () => { if (picking) setFilters(false); else { onOpen(false); setFilters(null); } };
+  // In the app, its Back button closes the search instead of leaving the Arcade.
+  useEffect(() => {
+    if (!open) return;
+    const back = () => close.current();
+    tellApp('open');
+    window.addEventListener('arcade:boards-back', back);
+    return () => { tellApp('closed'); window.removeEventListener('arcade:boards-back', back); };
+  }, [open]);
   const turned = filters !== null && !wide && 'animate-in fade-in-0 duration-200 motion-reduce:animate-none';
   const game = (place: ArcadePlace) => (
     <li key={place.id} className="min-w-0">
@@ -274,7 +289,7 @@ export function FindOnStreet({ places, open, onOpen, onPick, onList, onScores }:
   );
   return (
     <Dialog open={open} onOpenChange={(next) => { onOpen(next); if (!next) setFilters(null); }}>
-      <DialogContent aria-describedby={undefined} className="flex h-[86dvh] flex-col gap-4 overflow-hidden p-4 pb-[calc(1rem+max(env(safe-area-inset-bottom),var(--street-bottom,0px)))] sm:h-[min(760px,86dvh)] sm:max-w-2xl sm:p-5 min-[900px]:max-w-5xl">
+      <DialogContent aria-describedby={undefined} style={style ?? undefined} className="flex h-[86dvh] flex-col gap-4 overflow-hidden p-4 pb-[calc(1rem+max(env(safe-area-inset-bottom),var(--street-bottom,0px)))] sm:h-[min(760px,86dvh)] sm:max-w-2xl sm:p-5 min-[900px]:max-w-5xl">
         <DialogTitle className="flex min-h-7 items-center gap-1 pe-10 sm:-mt-1">
           {picking && <button type="button" autoFocus onClick={() => setFilters(false)} aria-label={t('common.back', 'Back')} className="-my-2 -ms-3 grid size-11 shrink-0 place-items-center"><Back className="h-5 w-5 rtl:-scale-x-100" aria-hidden /></button>}
           {picking ? t('arcade.filters', 'Filters') : t('arcade.find', 'Find a game')}
