@@ -291,7 +291,7 @@ Every month. The next edition comes out in January 2027.
 
 Want a feature built? Post it on [riftn.com/build](https://riftn.com/build) and watch it ship, or open [riftn.com](https://riftn.com) to watch, stream and post.
 
-Comparing social networks too? See the [best decentralized social media platforms](/guides/best-decentralised-social-media-platforms-2026) and the [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps-2026).`,
+Comparing social networks too? See the [best decentralized social media platforms](/guides/best-decentralized-social-media-platforms) and the [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps).`,
   bannerImage: '/media/open-source-projects-most-github-commits-december-2026-card.jpg',
   bannerImageAlt: 'Most commits in open source: 301 projects ranked by GitHub commits from September to December 2026, by Riftn',
   author: { name: 'Riftn Team' },

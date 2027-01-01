@@ -283,7 +283,7 @@ describe('blog post crawler markup', () => {
     expect(hidden).toContain(TAG);
     // Bing and the AI assistants still read it.
     expect(hidden).toContain('<meta name="robots" content="index, follow');
-    for (const slug of ['best-decentralised-social-media-platforms-2026', 'what-is-a-social-media-protocol']) {
+    for (const slug of ['best-decentralized-social-media-platforms', 'what-is-a-social-media-protocol']) {
       const html = await page(slug);
       expect(html, slug).not.toContain(TAG);
       const nav = html.match(/<nav aria-label="More from the Riftn blog">([\s\S]*?)<\/nav>/)?.[1] ?? '';

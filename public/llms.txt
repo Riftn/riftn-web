@@ -68,7 +68,8 @@ Every link below is a public page that renders without an account. The app's sig
 - [Is watch-to-earn legit?](https://riftn.com/guides/is-watch-to-earn-legit): Realistic earnings, red flags and a checklist for any platform.
 - [Best watch-to-earn platforms 2026](https://riftn.com/guides/best-watch-to-earn-platforms-2026): Which watch-to-earn apps pay real money.
 - [Tokenised subscriptions explained](https://riftn.com/guides/tokenized-subscriptions-explained): On-chain memberships you own and can resell.
-- [Best decentralised social media platforms 2026](https://riftn.com/guides/best-decentralised-social-media-platforms-2026): Riftn vs Bluesky, Farcaster, Lens and Mastodon.
+- [Best decentralized social media platforms](https://riftn.com/guides/best-decentralized-social-media-platforms): Bluesky, Mastodon, Nostr, Farcaster, Lens and Riftn compared.
+- [Decentralized social media statistics](https://riftn.com/guides/decentralized-social-media-statistics): Accounts and active users of each network, refreshed every month.
 - [Web3 live streaming](https://riftn.com/guides/web3-live-streaming-decentralised-twitch-alternative): The decentralised Twitch alternative that pays creators.
 - [Leaving YouTube](https://riftn.com/guides/creators-guide-leaving-youtube): A creator's guide to moving to a platform you own.
 - [Leaving TikTok](https://riftn.com/guides/creators-guide-leaving-tiktok): What TikTok's Creator Rewards really pays, and the alternative.
@@ -76,21 +77,21 @@ Every link below is a public page that renders without an account. The app's sig
 - [How monetization works on social media apps](https://riftn.com/guides/how-monetization-works-on-social-media-apps): Payout rules on Instagram, TikTok, YouTube, X and Twitch.
 - [DHB token explained (UK)](https://riftn.com/guides/how-to-buy-dhb-token-uk): What DHB was, and how holders move to $RIFT. Trading is paused until $RIFT launches.
 - [Open source end-to-end encryption on Riftn](https://riftn.com/guides/privacy-first-open-source-e2ee-dehub): How Riftn messaging is encrypted.
-- [Top 50 Decentralized Social Apps 2026: The DeSoc Index](https://riftn.com/guides/top-50-decentralized-social-apps-2026): The 50 decentralized social apps with the most real activity, ranked.
+- [Top 50 Decentralized Social Apps 2027: The DeSoc Index](https://riftn.com/guides/top-50-decentralized-social-apps): The 50 decentralized social apps with the most real activity, ranked.
 - [Top 100 Crypto Projects 2026, Ranked by GitHub Activity](https://riftn.com/guides/top-100-crypto-projects-2026): The 100 crypto projects with the most development activity on GitHub.
 - [Top 50 Blockchain Projects 2026, Ranked by GitHub Activity](https://riftn.com/guides/top-50-blockchain-projects-2026): The 50 blockchains with the most development activity on GitHub.
 - [Top 50 Most Active Open Source Projects 2026, Ranked by GitHub Activity](https://riftn.com/guides/top-50-most-active-open-source-projects-2026): The 50 most active open source projects of 2026.
 - [Cheelee Alternative: Riftn vs Cheelee vs Theta.tv vs XCAD (2026)](https://riftn.com/guides/dehub-vs-cheelee-theta-xcad-watch-to-earn): How four watch-to-earn platforms pay, side by side.
 - [Watch-to-Earn vs Play-to-Earn vs Move-to-Earn: The 2026 X-to-Earn Explainer](https://riftn.com/guides/watch-to-earn-vs-play-to-earn-vs-move-to-earn): The three earn models compared.
 - [Free Play-to-Earn Games With No Investment (2026): Including a Crypto MMA Battle Royale](https://riftn.com/guides/free-play-to-earn-games-no-investment-2026): Play-to-earn games that need no money up front.
-- [Decentralised Social Media Explained: A British Guide (2026)](https://riftn.com/guides/decentralised-social-media-explained-uk): What decentralised social media is, in plain English.
+- [What is decentralized social media?](https://riftn.com/guides/what-is-decentralized-social-media): How it works, the main networks, and the good and bad sides.
 - [Higgsfield Genjutsu Alternative: Maboroshi Prices Compared, and How We Rebuilt It (2026)](https://riftn.com/guides/higgsfield-genjutsu-alternative): An alternative to Higgsfield Genjutsu for AI video.
 - [How Does Higgsfield Genjutsu Work? And How Maboroshi Does the Same Job for Less (2026)](https://riftn.com/guides/how-does-higgsfield-genjutsu-work): How Higgsfield Genjutsu works, step by step.
 - [Riftn Creator vs Higgsfield: Same Models, Fairer Credits, Cheaper Veo (2026)](https://riftn.com/guides/dehub-creator-vs-higgsfield-ai-credits): AI credit costs compared between Creator Studio and Higgsfield.
 - [Is Riftn the same as DeHub?](https://riftn.com/guides/is-riftn-the-same-as-dehub): Yes. What changed in the rename and what did not.
 - [What is the Fediverse?](https://riftn.com/guides/what-is-the-fediverse): ActivityPub, federated social networks, and public Riftn profile discovery.
 - [The decentralization spectrum](https://riftn.com/guides/decentralization-spectrum-social-media): 30 social apps ranked by who really controls them.
-- [Top 10 alternative social media apps 2026](https://riftn.com/guides/top-10-alternative-social-media-apps-2026): Riftn, Bluesky, Mastodon, Nostr, Farcaster and five more alternatives to X, Instagram, TikTok and Reddit, ranked by who owns them.
+- [Top 10 alternative social media apps](https://riftn.com/guides/top-10-alternative-social-media-apps): Riftn, Bluesky, Mastodon and seven more alternatives to X, Instagram, TikTok and Reddit, with active accounts and who runs each one.
 - [10 features YouTube users keep asking for](https://riftn.com/guides/youtube-features-users-want-2026): Dislike counts, a feed in time order, fewer ads, viewer clips, private messages and pay from day one, and where Riftn delivers each one.
 - [How to stream on Riftn](https://riftn.com/guides/how-to-stream-on-riftn): Every way to go live step by step: browser, phone, the app, OBS, capture card, audio Stages, guests, group calls and multistream, plus Live Studio, the chat bot and channel points.
 - [Play-to-earn in the UK 2026](https://riftn.com/guides/play-to-earn-uk-2026-earnings-hmrc-tax): Games, real earnings and HMRC tax explained.

@@ -297,7 +297,7 @@ We cloned each project's main public repositories and counted non-merge commits 
 
 ### Where can I see other rankings?
 
-See our sister ranking, the [Top 50 Blockchain Projects 2026](/guides/top-50-blockchain-projects-2026). For social apps, see the [Top 50 Decentralized Social Apps 2026](/guides/top-50-decentralized-social-apps-2026), and for software beyond crypto, the [Top 50 Most Active Open Source Projects 2026](/guides/top-50-most-active-open-source-projects-2026).
+See our sister ranking, the [Top 50 Blockchain Projects 2026](/guides/top-50-blockchain-projects-2026). For social apps, see the [Top 50 Decentralized Social Apps 2027](/guides/top-50-decentralized-social-apps), and for software beyond crypto, the [Top 50 Most Active Open Source Projects 2026](/guides/top-50-most-active-open-source-projects-2026).
 
 ## Sources
 
@@ -317,7 +317,7 @@ See our sister ranking, the [Top 50 Blockchain Projects 2026](/guides/top-50-blo
 
 Open [riftn.com](https://riftn.com) to watch, stream and post, or get the app on [Google Play](https://play.google.com/store/apps/details?id=io.dehub.mobile).
 
-Comparing social networks too? See the [best decentralized social media platforms](/guides/best-decentralised-social-media-platforms-2026) and the [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps-2026).`,
+Comparing social networks too? See the [best decentralized social media platforms](/guides/best-decentralized-social-media-platforms) and the [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps).`,
   bannerImage: '/media/top-100-crypto-projects-2026-card.jpg',
   bannerImageAlt: 'Top 100 crypto projects 2026 ranked by GitHub activity, by Riftn',
   author: { name: 'Riftn Team' },

@@ -100,7 +100,7 @@ Riftn is a social media protocol, and its own app runs video, posts, live stream
 - **You want a public, portable X replacement:** Bluesky.
 - **You want everything on chain:** Farcaster.
 
-You do not have to choose only one. A Riftn handle can follow Mastodon accounts, and Riftn can cross-post what you publish to other networks. For more options, see [the top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps-2026).
+You do not have to choose only one. A Riftn handle can follow Mastodon accounts, and Riftn can cross-post what you publish to other networks. For more options, see [the top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps).
 
 ## Frequently asked questions
 
@@ -122,7 +122,7 @@ No. It is built to be public: posts, likes, follows and wallet addresses are vis
 
 ### Is Riftn decentralized?
 
-Riftn is an open source social media protocol. Its code is public, its handles work across the fediverse, and its token activity sits on public blockchains. For the wider field, see [the top 50 decentralized social apps of 2026](/guides/top-50-decentralized-social-apps-2026).
+Riftn is an open source social media protocol. Its code is public, its handles work across the fediverse, and its token activity sits on public blockchains. For the wider field, see [the top 50 decentralized social apps of 2027](/guides/top-50-decentralized-social-apps).
 
 [Join Riftn](https://riftn.com) and keep your private life private.`,
   bannerImage: '/media/bluesky-vs-mastodon-vs-farcaster-vs-riftn-card.jpg',

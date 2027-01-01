@@ -31,7 +31,7 @@ None of this makes TikTok useless. It makes TikTok a top of funnel, not a home. 
 
 When you upload, you can mint the content on-chain to your wallet straight away, or do it later. That record is yours. The feed is chronological and transparent, so there is no opaque algorithm silently deciding whether your work gets seen. And because the platform is open-source and censorship-resistant, no single company can quietly rewrite the rules under you.
 
-If the idea of moving from a corporate feed to a user-owned one is new to you, our explainer on [decentralised social media for UK audiences](/guides/decentralised-social-media-explained-uk) walks through the mechanics without the jargon.
+If the idea of moving from a corporate feed to a user-owned one is new to you, our explainer on [decentralised social media for UK audiences](/guides/what-is-decentralized-social-media) walks through the mechanics without the jargon.
 
 ## The monetisation gap: how a 90% revenue-share creator platform changes the maths
 

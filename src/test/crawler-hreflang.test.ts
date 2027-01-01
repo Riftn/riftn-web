@@ -443,7 +443,7 @@ describe('wiring', () => {
 
 describe('Brazilian Portuguese guide consolidation', () => {
   const oldSlug = 'redes-sociais-descentralizadas-2026';
-  const route = '/guides/best-decentralised-social-media-platforms-2026';
+  const route = '/guides/best-decentralized-social-media-platforms';
   const target = 'https://riftn.com' + route + '?hl=pt';
 
   it('preserves an explicit language and gives old bare links a Portuguese destination', () => {

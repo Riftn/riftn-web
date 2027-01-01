@@ -628,9 +628,9 @@ describe('proxied pages', () => {
       'best-watch-to-earn-platforms-2026',
       'dehub-vs-cheelee-theta-xcad-watch-to-earn',
       'web3-live-streaming-decentralised-twitch-alternative',
-      'best-decentralised-social-media-platforms-2026',
-      'top-10-alternative-social-media-apps-2026',
-      'top-50-decentralized-social-apps-2026',
+      'best-decentralized-social-media-platforms',
+      'top-10-alternative-social-media-apps',
+      'top-50-decentralized-social-apps',
     ]) {
       expect(links).toContain(`https://riftn.com/guides/${slug}`);
       expect(readFileSync(resolve(ROOT, `public/blog-content/${slug}.json`), 'utf8'), slug).toBeTruthy();

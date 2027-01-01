@@ -1,9 +1,11 @@
 {
-  "best-decentralised-social-media-platforms-2026": [
+  "best-decentralized-social-media-platforms": [
     "bluesky-vs-mastodon-for-feed-control-and-content-ownership",
     "bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy",
     "bluesky-vs-nostr-for-token-incentives-and-resilient-communities",
-    "decentralised-social-media-explained-uk",
+    "what-is-decentralized-social-media",
+    "decentralization-spectrum-social-media",
+    "decentralized-social-media-statistics",
     "farcaster-vs-lens-for-a-watch-to-earn-application",
     "farcaster-vs-nostr-for-creator-payments-and-audience-portability",
     "first-user-built-social-network",
@@ -12,22 +14,21 @@
     "lens-vs-nostr-for-nft-editions-and-creator-tips",
     "open-source-social-networks-for-community-led-moderation",
     "riftn-vs-farcaster-decentralized-social-platform-comparison",
+    "riftn-vs-farcaster-for-livestream-viewer-rewards",
     "riftn-vs-hive-blog-vs-3speak-creator-rewards",
+    "riftn-vs-lens-for-dao-members-minting-gated-content",
     "riftn-vs-lens-protocol-dao-token-gated-content",
     "riftn-vs-nostr-censorship-resistance-token-incentives",
-    "top-10-alternative-social-media-apps-2026",
+    "social-platforms-for-daos-that-pay-members-for-creative-work",
+    "top-10-alternative-social-media-apps",
+    "top-50-decentralized-social-apps",
+    "top-50-most-active-open-source-projects-2026",
     "web3-live-streaming-decentralised-twitch-alternative",
     "what-is-a-social-media-protocol",
-    "what-is-the-fediverse",
-    "riftn-vs-lens-for-dao-members-minting-gated-content",
-    "riftn-vs-farcaster-for-livestream-viewer-rewards",
-    "top-50-decentralized-social-apps-2026",
-    "decentralization-spectrum-social-media",
-    "social-platforms-for-daos-that-pay-members-for-creative-work",
-    "top-50-most-active-open-source-projects-2026"
+    "what-is-the-fediverse"
   ],
-  "top-10-alternative-social-media-apps-2026": [
-    "best-decentralised-social-media-platforms-2026",
+  "top-10-alternative-social-media-apps": [
+    "best-decentralized-social-media-platforms",
     "bluesky-vs-farcaster-for-creators-who-want-feed-control",
     "creators-guide-leaving-instagram",
     "creators-guide-leaving-tiktok",

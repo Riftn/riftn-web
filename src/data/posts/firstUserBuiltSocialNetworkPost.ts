@@ -125,7 +125,7 @@ Most alternative social media apps are good at one thing, so choose by what matt
 - **Posts on a blockchain that pays writers:** Hive.
 - **A say in what the app becomes:** Riftn.
 
-Riftn is decentralized in some places and not in others. You can mint posts on a blockchain, people on Mastodon can follow your profile, and users shape the app. One team still runs the servers. Our [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps-2026) compares the wider field.
+Riftn is decentralized in some places and not in others. You can mint posts on a blockchain, people on Mastodon can follow your profile, and users shape the app. One team still runs the servers. Our [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps) compares the wider field.
 
 ## A pioneering experiment, with real risks
 

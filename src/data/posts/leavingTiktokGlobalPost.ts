@@ -29,7 +29,7 @@ Most TikTok alternatives swap one landlord for another. The feed is different, t
 
 The change worth making is structural. On [Riftn, the decentralised social network](/guides/what-is-dehub), you can mint an upload on-chain to your wallet, when you post it or later. That record is yours, independently of the platform. The feed is chronological and transparent rather than algorithmically opaque. The code is open-source, so no single company can quietly rewrite the rules underneath you.
 
-If the whole category is new to you, our explainer on [decentralised social media](/guides/decentralised-social-media-explained-uk) covers the mechanics without the jargon, and our roundup of [the best decentralised social platforms in 2026](/guides/best-decentralised-social-media-platforms-2026) puts Riftn next to its peers.
+If the whole category is new to you, our explainer on [decentralised social media](/guides/what-is-decentralized-social-media) covers the mechanics without the jargon, and our roundup of [the best decentralised social platforms in 2026](/guides/best-decentralized-social-media-platforms) puts Riftn next to its peers.
 
 ![Paid from view one, no creator fund, no follower threshold, up to a 90% revenue share](/media/fig-tiktok-paid-from-view-one-riftn.jpg)
 

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
 
-const guide = 'best-decentralised-social-media-platforms-2026';
+const guide = 'best-decentralized-social-media-platforms';
 
 it('opens the platform guide with the answer, then says who publishes it', () => {
   const { html } = JSON.parse(readFileSync(resolve(`public/blog-content/${guide}.json`), 'utf8')) as { html: string };

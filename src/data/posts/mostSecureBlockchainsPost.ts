@@ -138,7 +138,7 @@ Its record has improved. Solana's last outage was on 6 February 2024, and it pas
 
 This guide is not investment advice. Halt dates come from public incident reports and post-mortems, and we may have missed short or unreported incidents. Chainspect figures change daily.
 
-Comparing social networks too? See the [best decentralized social media platforms](/guides/best-decentralised-social-media-platforms-2026) and the [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps-2026).`,
+Comparing social networks too? See the [best decentralized social media platforms](/guides/best-decentralized-social-media-platforms) and the [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps).`,
   bannerImage: '/media/most-secure-blockchains-2026-card.jpg',
   bannerImageAlt: 'The most secure blockchains in 2026, ranked by uptime, attacks and validator count',
   author: { name: 'Riftn Team' },

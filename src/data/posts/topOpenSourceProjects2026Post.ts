@@ -138,7 +138,7 @@ vLLM, SGLang, PyTorch, TensorFlow, Unsloth, OpenAI's Codex CLI, llama.cpp, OpenX
 
 ### Can I contribute to these projects?
 
-Yes. Every project on this list accepts contributions, and most label easy starter issues as "good first issue" on GitHub. For a different way in, our [Top 50 decentralized social apps](/guides/top-50-decentralized-social-apps-2026) ranks the most active open social networks, many of them open source too.
+Yes. Every project on this list accepts contributions, and most label easy starter issues as "good first issue" on GitHub. For a different way in, our [Top 50 decentralized social apps](/guides/top-50-decentralized-social-apps) ranks the most active open social networks, many of them open source too.
 
 ## Sources
 
@@ -150,7 +150,7 @@ Yes. Every project on this list accepts contributions, and most label easy start
 
 Riftn is a social media protocol that is built in public, every day. Open [riftn.com](https://riftn.com), post a feature request on [riftn.com/build](https://riftn.com/build), and watch the community build it. You can also get the app on [Google Play](https://play.google.com/store/apps/details?id=io.dehub.mobile).
 
-Comparing social networks too? See the [best decentralized social media platforms](/guides/best-decentralised-social-media-platforms-2026) and the [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps-2026).`,
+Comparing social networks too? See the [best decentralized social media platforms](/guides/best-decentralized-social-media-platforms) and the [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps).`,
   bannerImage: '/media/top-50-most-active-open-source-projects-2026-card.jpg',
   bannerImageAlt: 'Top 50 most active open source projects 2026, ranked by GitHub activity, by Riftn',
   author: { name: 'Riftn Team' },

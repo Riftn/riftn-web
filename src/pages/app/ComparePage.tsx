@@ -238,8 +238,8 @@ export default function ComparePage() {
             })}
           </p>
           <p className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm">
-            <a className="underline" href="/guides/best-decentralised-social-media-platforms-2026">{copy('decentralizedGuide', 'Best decentralized social media platforms')}</a>
-            <a className="underline" href="/guides/top-10-alternative-social-media-apps-2026">{copy('alternativeGuide', 'Top 10 alternative social media apps')}</a>
+            <a className="underline" href="/guides/best-decentralized-social-media-platforms">{copy('decentralizedGuide', 'Best decentralized social media platforms')}</a>
+            <a className="underline" href="/guides/top-10-alternative-social-media-apps">{copy('alternativeGuide', 'Top 10 alternative social media apps')}</a>
           </p>
           <details className="mt-3 text-sm leading-relaxed">
             <summary className="cursor-pointer font-semibold text-white">{copy('liveChoiceTitle', 'Riftn or Bluesky for a live community?')}</summary>
