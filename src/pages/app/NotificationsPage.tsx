@@ -2838,7 +2838,6 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
     filter,
     (key, defaultLabel) => t(key, { defaultValue: defaultLabel }),
   );
-  const activeTabLabel = translateFilterLabel(activeTab);
   // The header count corresponds to the active tab's name, so it counts the
   // same thing that name does. Showing the all-tabs total beside "Mentions" read
   // as "42 mentions" when 42 was every unread notification on the account.
@@ -2972,7 +2971,49 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
         <PageIsland
           className={inDrawer ? 'top-0 lg:top-0 pt-2' : undefined}
           icon="notifications"
-          title={<span aria-live="polite">{activeTabLabel}</span>}
+          title={t('notifications.title')}
+          tabsUnderTitle={!selection}
+          actions={!selection && !(phonePill && search) && (
+            <div className="notification-actions flex shrink-0 items-center gap-1.5">
+              {settingsControl}
+              {!phonePill && (
+                <button type="button" ref={selectButton} className="px-2 text-sm font-medium"
+                  disabled={!selectableIds.length}
+                  onClick={(event) => {
+                    restoreSelectionFocus.current = event.detail === 0;
+                    setSelection(new Set());
+                  }}>
+                  {t('notifications.select', { defaultValue: 'Select' })}
+                </button>
+              )}
+              {phonePill && (
+                <IslandAction
+                  label={t('notifications.searchPlaceholder', { defaultValue: 'Search notifications' })}
+                  onClick={() => {
+                    const btn = islandHostRef.current?.querySelector('[data-notif-search-open]')?.closest('button')?.getBoundingClientRect();
+                    setSearch({ query: '', from: btn ? { left: btn.left, right: btn.right } : null });
+                  }}
+                >
+                  <span data-notif-search-open className="flex"><SearchIcon className="size-5 text-white" /></span>
+                </IslandAction>
+              )}
+              <button
+                type="button"
+                title={t('notifications.markAllRead')}
+                className={phonePill ? PILL_ACTION_CLASS : undefined}
+                data-kit-pill-action={phonePill || undefined}
+                aria-label={t('notifications.markAllRead')}
+                onClick={handleMarkAllAsRead}
+                disabled={totalUnread === 0 || markingAll}
+              >
+                {markingAll ? (
+                  <Loader2 className="size-5 animate-spin text-white" />
+                ) : (
+                  <Check className="size-5 text-white" />
+                )}
+              </button>
+            </div>
+          )}
           pillLine={phonePill && search && !selection ? (
             <NotificationSearchLine
               value={search.query}
@@ -3033,47 +3074,6 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
               variant="glass"
               className="notification-tabs"
               followSelection
-              beforeTabs={
-                <div className="notification-actions flex shrink-0 items-center gap-1.5">
-                  {settingsControl}
-                  {!phonePill && (
-                    <button type="button" ref={selectButton} className="px-2 text-sm font-medium"
-                      disabled={!selectableIds.length}
-                      onClick={(event) => {
-                        restoreSelectionFocus.current = event.detail === 0;
-                        setSelection(new Set());
-                      }}>
-                      {t('notifications.select', { defaultValue: 'Select' })}
-                    </button>
-                  )}
-                  {phonePill && (
-                    <IslandAction
-                      label={t('notifications.searchPlaceholder', { defaultValue: 'Search notifications' })}
-                      onClick={() => {
-                        const btn = islandHostRef.current?.querySelector('[data-notif-search-open]')?.closest('button')?.getBoundingClientRect();
-                        setSearch({ query: '', from: btn ? { left: btn.left, right: btn.right } : null });
-                      }}
-                    >
-                      <span data-notif-search-open className="flex"><SearchIcon className="size-5 text-white" /></span>
-                    </IslandAction>
-                  )}
-                  <button
-                    type="button"
-                    title={t('notifications.markAllRead')}
-                    className={phonePill ? PILL_ACTION_CLASS : undefined}
-                    data-kit-pill-action={phonePill || undefined}
-                    aria-label={t('notifications.markAllRead')}
-                    onClick={handleMarkAllAsRead}
-                    disabled={totalUnread === 0 || markingAll}
-                  >
-                    {markingAll ? (
-                      <Loader2 className="size-5 animate-spin text-white" />
-                    ) : (
-                      <Check className="size-5 text-white" />
-                    )}
-                  </button>
-                </div>
-              }
               value={activeTab}
               onChange={handleTabClick}
               tabs={orderedTabKeys.map((tabKey) => {
@@ -3081,11 +3081,9 @@ export default function NotificationsPage({ drawerOpen }: { drawerOpen?: boolean
                 const count = getTabCount(tab.value);
                 return {
                   id: tab.value,
-                  label: <span className={tabKey === activeTab ? 'notification-tab-label' : 'sr-only'}>
+                  label: <span className="notification-tab-label">
                     {tabKey === 'all' ? t('notifications.all') : translateFilterLabel(tab.value)}
                   </span>,
-                  icon: <tab.icon className={tab.value === 'reposts' ? 'size-[22px]' : 'size-5'} aria-hidden="true" />,
-                  pillIconSize: tab.value === 'reposts' ? 22 : 20,
                   count: count > 0 ? count : undefined,
                   hint: String(translateFilterLabel(tab.value)),
                 };

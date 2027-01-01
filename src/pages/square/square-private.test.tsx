@@ -12,6 +12,24 @@ vi.mock('react-i18next', async original => ({ ...await original<object>(), useTr
 vi.mock('@/components/app/modals/ReportModal', () => ({ ReportModal: ({ notice, send }: { notice: React.ReactNode; send: (reason: string, note: string) => Promise<void> }) => <div role="dialog">{notice}<button onClick={() => void send('spam', 'again')}>Send it</button></div> }));
 afterEach(cleanup);
 
+vi.mock('@/components/app/TranslatableText', () => ({ translateForReading: vi.fn(async () => 'Good morning') }));
+
+it('translates a public message only on request and keeps whispers and groups out', async () => {
+  const { translateForReading } = await import('@/components/app/TranslatableText');
+  render(chat(square({ lines: [
+    { id: 1, n: 1, name: '@mal', text: 'Bonjour' },
+    { id: 2, n: 1, name: '@mal', text: 'private', to: ava },
+    { id: 3, n: 2, name: '@ava', text: 'team', group: true },
+  ] }), {}));
+  expect(translateForReading).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Translate' }));
+  await screen.findByText('Good morning');
+  expect(translateForReading).toHaveBeenCalledWith('Bonjour', 'en');
+  fireEvent.click(screen.getByRole('button', { name: 'Original' }));
+  expect(screen.getByText('Bonjour')).toBeTruthy();
+  expect(translateForReading).toHaveBeenCalledTimes(1);
+});
+
 const ava = { n: 2, name: '@ava' };
 const square = (more: object = {}) => ({
   state: 'in', me: { n: 1, name: '@mal', signedIn: true }, lines: [] as Line[], hasEarlier: false, group: null as Group | null, invited: [], earlier: vi.fn(),

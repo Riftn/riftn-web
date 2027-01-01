@@ -63,6 +63,22 @@ describe('voice in games', () => {
     expect(screen.getByRole('button').getAttribute('aria-pressed')).toBe('false');
   });
 
+  it.each([false, true])('keeps the Square mic usable when playback needs a tap (live=%s)', live => {
+    const state = { ...gameVoice.getState(), phase: 'on' as const, live, needsTap: true };
+    const read = vi.spyOn(gameVoice, 'getState').mockReturnValue(state);
+    const hear = vi.spyOn(gameVoice, 'resume').mockImplementation(() => undefined);
+    const talk = vi.spyOn(gameVoice, 'toggleMic').mockResolvedValue(undefined);
+    try {
+      render(<VoiceMic className="square-icon" dedicated />);
+      expect(talk).not.toHaveBeenCalled();
+      fireEvent.click(screen.getByRole('button'));
+      expect(talk).toHaveBeenCalledTimes(1);
+      expect(hear).toHaveBeenCalledTimes(live ? 0 : 1);
+    } finally {
+      [read, hear, talk].forEach(spy => spy.mockRestore());
+    }
+  });
+
   it('a tap to hear never opens the microphone', () => {
     const state = { ...gameVoice.getState(), phase: 'on' as const, needsTap: true };
     const read = vi.spyOn(gameVoice, 'getState').mockReturnValue(state);

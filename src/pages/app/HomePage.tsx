@@ -30,6 +30,7 @@ import { FEED_TAB_ICON_SCALE, feedTabIconTransform, feedTabsFor } from '@/consta
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useShortsEnabled } from '@/contexts/ShortsEnabledContext';
 import { useAppTheme } from '@/contexts/ThemeContext';
+import { useHomeSwipeCreate } from '@/lib/nav-bar-style';
 import { useChristmasDecor } from '@/lib/christmas-decor';
 import { LazyXmasHomeIcon, LazyXmasPillDecor } from '@/components/app/christmas/xmas-decor-lazy';
 import { isLightChoice } from '@/lib/theme-light';
@@ -149,6 +150,7 @@ export default function HomePage() {
   const { isCollapsed: sidebarCollapsed } = useSidebarCollapse();
   const isCollapsed = sidebarCollapsed && !immersive;
   const { theme, themeChoice } = useAppTheme();
+  const swipeCreate = useHomeSwipeCreate();
   // Christmas decorations (Settings > Appearance): snowy Home, lights and a bow on the pill.
   const xmas = useChristmasDecor();
   const isLightTheme = isLightChoice(themeChoice);
@@ -1025,6 +1027,8 @@ export default function HomePage() {
       } else if (isRightSwipe && currentIndex > 0) {
         setActiveTab(tabValues[currentIndex - 1]);
         resetFilters();
+      } else if (isRightSwipe && currentIndex === 0 && swipeCreate && theme !== 'scroller' && isPhoneWidth && pageActive && !searchOpen && !isPostOverlayActive) {
+        window.dispatchEvent(new Event('home-swipe-create'));
       }
     }
     

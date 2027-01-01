@@ -18,7 +18,6 @@ import Video from "@/components/ui/cut-icons/video";
 import Upload from "@/components/ui/cut-icons/upload";
 import Camera from "@/components/ui/cut-icons/camera";
 
-import Send from "@/components/ui/cut-icons/send";
 import Mic from "@/components/ui/cut-icons/mic";
 import ChevronRight from "@/components/ui/cut-icons/next";
 import X from "@/components/ui/cut-icons/close";
@@ -56,6 +55,7 @@ interface PostActionBarProps {
   onAudioSelect: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onStartRecording: () => void;
   liveMode: LiveMode;
+  sourceMenu?: { open: boolean; change: (open: boolean) => void };
   setLiveMode: (value: LiveMode) => void;
   /**
    * A stream the composer's own mint just provisioned. Its arrival is what
@@ -139,6 +139,7 @@ export function PostActionBar({
   onAudioSelect,
   onStartRecording,
   liveMode,
+  sourceMenu,
   setLiveMode,
   liveStream,
   onInsertFormatting,
@@ -204,7 +205,9 @@ export function PostActionBar({
   // Same shape as the encoder: a capture card needs its picker and preview,
   // which live on the Go Live sheet's own setup step.
   const [captureSetup, setCaptureSetup] = useState(false);
-  const [livePopoverOpen, setLivePopoverOpen] = useState(false);
+  const [localLiveOpen, setLocalLiveOpen] = useState(false);
+  const livePopoverOpen = sourceMenu?.open ?? localLiveOpen;
+  const setLivePopoverOpen = sourceMenu?.change ?? setLocalLiveOpen;
   const [enhanceSheetOpen, setEnhanceSheetOpen] = useState(false);
   const [styleView, setStyleView] = useState(false);
   const [langView, setLangView] = useState(false);
@@ -404,6 +407,72 @@ export function PostActionBar({
     if (wasBroadcast) onCloseModal?.();
   };
 
+  const liveChoices = (
+    <div className="flex flex-col gap-0.5 min-w-[11rem]">
+      <button
+        type="button"
+        onClick={() => handleSelectLiveMode('video')}
+        className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-lg text-left bg-transparent motion-safe:transition-transform [@media(hover:hover)]:motion-safe:hover:scale-[1.02]"
+      >
+        <Video className="w-4 h-4 text-white shrink-0" />
+        <span className="text-sm text-white">{t('goLive.sourceCamera')}</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => handleSelectLiveMode('townhall')}
+        className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-lg text-left bg-transparent motion-safe:transition-transform [@media(hover:hover)]:motion-safe:hover:scale-[1.02]"
+      >
+        <Mic className="w-4 h-4 text-white shrink-0" />
+        <span className="text-sm text-white">{t('stages.title')}</span>
+      </button>
+      {/* The third one. Going live from here meant a camera or a
+          stage and nothing else, so the encoder path — what a
+          capture card, a console or a scene collection needs — was
+          only reachable from a side-panel icon that exists on
+          desktop, on one tab, and only while nobody is live. */}
+      <button
+        type="button"
+        onClick={handleSelectEncoder}
+        className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-lg text-left bg-transparent motion-safe:transition-transform [@media(hover:hover)]:motion-safe:hover:scale-[1.02]"
+      >
+        <MonitorPlay className="w-4 h-4 text-white shrink-0" />
+        <span className="text-sm text-white">{t('goLive.sourceEncoder')}</span>
+      </button>
+      {/* Phone browsers have no screen capture for any website, so
+          screen share on a phone lives in the app; say so here
+          rather than leave the option missing. */}
+      {typeof navigator !== 'undefined' &&
+        typeof navigator.mediaDevices?.getDisplayMedia !== 'function' && (
+        <button
+          type="button"
+          onClick={() => toast(t('goLive.screenInAppNote'), {
+            duration: 8000,
+            action: { label: t('goLive.screenInAppCta'), onClick: () => navigate('/dehub-app') },
+          })}
+          className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-lg text-left bg-transparent motion-safe:transition-transform [@media(hover:hover)]:motion-safe:hover:scale-[1.02]"
+        >
+          <ScreenShare className="w-4 h-4 text-white shrink-0" />
+          <span className="flex flex-col">
+            <span className="text-sm text-white">{t('goLive.sourceScreen')}</span>
+            <span className="text-xs text-zinc-400">{t('goLive.screenInAppHint')}</span>
+          </span>
+        </button>
+      )}
+      {/* Desktop only: phones can't take a USB capture card, and
+          getDisplayMedia is the same desktop test the sheet uses. */}
+      {typeof navigator !== 'undefined' &&
+        typeof navigator.mediaDevices?.getDisplayMedia === 'function' && (
+        <button
+          type="button"
+          onClick={handleSelectCaptureCard}
+          className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-lg text-left bg-transparent motion-safe:transition-transform [@media(hover:hover)]:motion-safe:hover:scale-[1.02]"
+        >
+          <Cable className="w-4 h-4 text-white shrink-0" />
+          <span className="text-sm text-white">{_copy("copy.4a1bd4a3aaf3", { defaultValue: "Capture card" })}</span>
+        </button>
+      )}
+    </div>
+  );
   const attachmentLabel = isLive
     ? _copy("copy.baf75275d4f5", { defaultValue: "Set live preview image or video" })
     : hasImage ? _copy("copy.04136060b40f", { defaultValue: "Add image" }) : hasVideo ? _copy("copy.e9594fc595b1", { defaultValue: "Replace video" }) : _copy("copy.9f343703fd8d", { defaultValue: "Add image or video" });
@@ -439,10 +508,7 @@ export function PostActionBar({
         <Loader2 className="w-4 h-4 animate-spin" />
       ) : (
         <>
-          <span className="hidden sm:inline">
-            {isScheduled ? _copy("copy.f4830a1dae29", { defaultValue: "Schedule" }) : _copy("copy.a5554622c655", { defaultValue: "Post" })}
-          </span>
-          {isScheduled ? <Calendar className="w-4 h-4 sm:hidden" /> : <Send className="w-4 h-4 sm:hidden" />}
+          <span>{isScheduled ? _copy("copy.f4830a1dae29", { defaultValue: "Schedule" }) : _copy("copy.a5554622c655", { defaultValue: "Post" })}</span>
         </>
       )}
     </Button>
@@ -690,16 +756,6 @@ export function PostActionBar({
               onGifSelect={onInsertGif}
               triggerClassName="cp-tool !h-9 !w-9 !p-0 backdrop-blur-none [&_svg]:size-5"
             />
-            {!isLive && (
-              <EmojiGifPicker
-                startTab="gif"
-                triggerText="GIF"
-                triggerLabel={t('createPage.gifHint', { defaultValue: 'Find a GIF' })}
-                onEmojiSelect={onInsertEmoji}
-                onGifSelect={onInsertGif}
-                triggerClassName="cp-tool !h-9 !w-9 !p-0 backdrop-blur-none"
-              />
-            )}
             {dictation}
             <button type="button" data-ai-menu className={tool} aria-busy={isEnhancing} disabled={(!hasText && !videoSuggest) || isEnhancing} onClick={() => setEnhanceSheetOpen(true)} aria-label={t("post.enhanceText")} title={t("post.enhanceText")}>
               {isEnhancing ? <Loader2 className="animate-spin" /> : <Sparkles />}
@@ -822,85 +878,38 @@ export function PostActionBar({
                 <Camera className="w-5 h-5 text-white" />
               </button>
             </TooltipTrigger>
-            <TooltipContent>{_copy("copy.5cb2b16872cb", { defaultValue: "Record video" })}</TooltipContent>
+            <TooltipContent>{t("post.takePhotoOrVideo")}</TooltipContent>
           </Tooltip>
         )}
 
-        {/* Attachment button — image and video share one control. It stays put
-            in live mode: the file picked there is the stream's preview media —
-            a thumbnail, a GIF or a short clip — not a second post. */}
-        {(
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                aria-label={attachmentLabel}
-                onClick={() => attachmentInputRef.current?.click()}
-                className="p-2 hover:bg-white/10 rounded-xl transition-colors"
-              >
+        {isLive ? (
+          <button type="button" aria-label={attachmentLabel} onClick={() => attachmentInputRef.current?.click()} className="p-2 rounded-xl">
+            <Paperclip className="w-5 h-5 text-white" />
+          </button>
+        ) : (
+          <Popover open={audioPopoverOpen} onOpenChange={setAudioPopoverOpen} modal>
+            <PopoverTrigger asChild>
+              <button type="button" aria-label={t('post.attachMedia', 'Attach')} className="p-2 rounded-xl hover:bg-white/10">
                 <Paperclip className="w-5 h-5 text-white" />
               </button>
-            </TooltipTrigger>
-            <TooltipContent>
-              {attachmentLabel}
-            </TooltipContent>
-          </Tooltip>
-        )}
-
-        {/* Audio button with popover for upload/record options */}
-        {!isLive && (
-          <Popover open={audioPopoverOpen} onOpenChange={setAudioPopoverOpen} modal={true}>
-            <PopoverTrigger asChild>
-              <button 
-                type="button" 
-                aria-label={_copy("copy.bc1b88907d3b", { defaultValue: "Audio" })}
-                className="p-2 hover:bg-white/10 rounded-xl transition-colors"
-              >
-                <Music className="w-5 h-5 text-white" />
-              </button>
             </PopoverTrigger>
-            <PopoverContent data-modal-shield="" 
-              className="w-auto p-1 bg-zinc-900/90 backdrop-blur-xl border border-white/10 shadow-xl rounded-xl z-[150]" 
-              align="center"
-              side="top"
-              sideOffset={8}
-            >
-              <div className="flex flex-col items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    audioInputRef.current?.click();
-                    setAudioPopoverOpen(false);
-                  }}
-                  className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition-all"
-                  title={_copy("copy.31997f8069c4", { defaultValue: "Upload audio" })}
-                >
-                  <Upload className="w-5 h-5 text-white" />
+            <PopoverContent data-modal-shield="" className="w-auto min-w-44 p-1 z-[150]" align="start" side="top" sideOffset={8}>
+              <div className="flex flex-col [&>button]:flex [&>button]:min-h-11 [&>button]:items-center [&>button]:gap-3 [&>button]:px-3">
+                {!hasVideo && <button type="button" onClick={() => { setAudioPopoverOpen(false); imageInputRef.current?.click(); }}>
+                  <ImageIcon size={18} />{t('createPage.type.photos', 'Photos')}
+                </button>}
+                {!hasImage && <button type="button" onClick={() => { setAudioPopoverOpen(false); videoInputRef.current?.click(); }}>
+                  <Video className="size-5" />{t('nav.videos', 'Videos')}
+                </button>}
+                <button type="button" onClick={() => { setAudioPopoverOpen(false); audioInputRef.current?.click(); }}>
+                  <Upload className="size-5" />{_copy("copy.bc1b88907d3b", { defaultValue: "Audio" })}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    onStartRecording();
-                    setAudioPopoverOpen(false);
-                  }}
-                  className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition-all"
-                  title={_copy("copy.ba70b10213ad", { defaultValue: "Record audio" })}
-                >
-                  <Mic className="w-5 h-5 text-white" />
+                <button type="button" onClick={() => { setAudioPopoverOpen(false); onStartRecording(); }}>
+                  <Mic className="size-5" />{_copy("copy.ba70b10213ad", { defaultValue: "Record audio" })}
                 </button>
-                {onOpenSoundPicker && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onOpenSoundPicker();
-                      setAudioPopoverOpen(false);
-                    }}
-                    className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition-all"
-                    title={_copy("copy.05408027906c", { defaultValue: "Search sounds" })}
-                  >
-                    <Search className="w-5 h-5 text-white" />
-                  </button>
-                )}
+                {onOpenSoundPicker && <button type="button" onClick={() => { setAudioPopoverOpen(false); onOpenSoundPicker(); }}>
+                  <Search className="size-5" />{_copy("copy.05408027906c", { defaultValue: "Search sounds" })}
+                </button>}
               </div>
             </PopoverContent>
           </Popover>
@@ -912,6 +921,17 @@ export function PostActionBar({
             aria-pressed={isLive} aria-label={_copy("copy.a9f690169703", { defaultValue: "Go live" })}>
             <Radio className="w-5 h-5 text-white" />
           </button>
+        ) : sourceMenu ? (
+          <Drawer open={sourceMenu.open} onOpenChange={sourceMenu.change}>
+            <button type="button" className="p-2 rounded-xl" onClick={() => sourceMenu.change(true)}
+              aria-haspopup="dialog" aria-label={t('upload.liveFeatures', 'Live options')}>
+              <Radio className="size-5 text-white" />
+            </button>
+            <DrawerContent column glass className="max-h-[75dvh]">
+              <DrawerHeader><DrawerTitle>{t('upload.liveFeatures', 'Live options')}</DrawerTitle></DrawerHeader>
+              <div className="overflow-y-auto px-3 pb-4">{liveChoices}</div>
+            </DrawerContent>
+          </Drawer>
         ) : (
           <Popover open={livePopoverOpen} onOpenChange={setLivePopoverOpen} modal={true}>
             <PopoverTrigger asChild>
@@ -935,70 +955,7 @@ export function PostActionBar({
               side="top"
               sideOffset={8}
             >
-              <div className="flex flex-col gap-0.5 min-w-[11rem]">
-                <button
-                  type="button"
-                  onClick={() => handleSelectLiveMode('video')}
-                  className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-lg text-left bg-transparent motion-safe:transition-transform [@media(hover:hover)]:motion-safe:hover:scale-[1.02]"
-                >
-                  <Video className="w-4 h-4 text-white shrink-0" />
-                  <span className="text-sm text-white">{t('goLive.sourceCamera')}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectLiveMode('townhall')}
-                  className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-lg text-left bg-transparent motion-safe:transition-transform [@media(hover:hover)]:motion-safe:hover:scale-[1.02]"
-                >
-                  <Mic className="w-4 h-4 text-white shrink-0" />
-                  <span className="text-sm text-white">{t('stages.title')}</span>
-                </button>
-                {/* The third one. Going live from here meant a camera or a
-                    stage and nothing else, so the encoder path — what a
-                    capture card, a console or a scene collection needs — was
-                    only reachable from a side-panel icon that exists on
-                    desktop, on one tab, and only while nobody is live. */}
-                <button
-                  type="button"
-                  onClick={handleSelectEncoder}
-                  className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-lg text-left bg-transparent motion-safe:transition-transform [@media(hover:hover)]:motion-safe:hover:scale-[1.02]"
-                >
-                  <MonitorPlay className="w-4 h-4 text-white shrink-0" />
-                  <span className="text-sm text-white">{t('goLive.sourceEncoder')}</span>
-                </button>
-                {/* Phone browsers have no screen capture for any website, so
-                    screen share on a phone lives in the app; say so here
-                    rather than leave the option missing. */}
-                {typeof navigator !== 'undefined' &&
-                  typeof navigator.mediaDevices?.getDisplayMedia !== 'function' && (
-                  <button
-                    type="button"
-                    onClick={() => toast(t('goLive.screenInAppNote'), {
-                      duration: 8000,
-                      action: { label: t('goLive.screenInAppCta'), onClick: () => navigate('/dehub-app') },
-                    })}
-                    className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-lg text-left bg-transparent motion-safe:transition-transform [@media(hover:hover)]:motion-safe:hover:scale-[1.02]"
-                  >
-                    <ScreenShare className="w-4 h-4 text-white shrink-0" />
-                    <span className="flex flex-col">
-                      <span className="text-sm text-white">{t('goLive.sourceScreen')}</span>
-                      <span className="text-xs text-zinc-400">{t('goLive.screenInAppHint')}</span>
-                    </span>
-                  </button>
-                )}
-                {/* Desktop only: phones can't take a USB capture card, and
-                    getDisplayMedia is the same desktop test the sheet uses. */}
-                {typeof navigator !== 'undefined' &&
-                  typeof navigator.mediaDevices?.getDisplayMedia === 'function' && (
-                  <button
-                    type="button"
-                    onClick={handleSelectCaptureCard}
-                    className="flex items-center gap-2.5 w-full px-3 py-2.5 rounded-lg text-left bg-transparent motion-safe:transition-transform [@media(hover:hover)]:motion-safe:hover:scale-[1.02]"
-                  >
-                    <Cable className="w-4 h-4 text-white shrink-0" />
-                    <span className="text-sm text-white">{_copy("copy.4a1bd4a3aaf3", { defaultValue: "Capture card" })}</span>
-                  </button>
-                )}
-              </div>
+              {liveChoices}
             </PopoverContent>
           </Popover>
         )}
@@ -1010,16 +967,6 @@ export function PostActionBar({
           onGifSelect={onInsertGif}
           triggerClassName="h-auto w-auto p-2 rounded-xl text-white backdrop-blur-none hover:bg-white/10 [&_svg]:size-5"
         />
-        {!isLive && (
-          <EmojiGifPicker
-            startTab="gif"
-            triggerText="GIF"
-            triggerLabel={t('createPage.gifHint', { defaultValue: 'Find a GIF' })}
-            onEmojiSelect={onInsertEmoji}
-            onGifSelect={onInsertGif}
-            triggerClassName="h-9 w-auto px-2 py-0 rounded-xl text-white backdrop-blur-none hover:bg-white/10"
-          />
-        )}
 
         {isLive && onOpenDrafts && (
           <button

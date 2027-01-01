@@ -120,6 +120,7 @@ import { KidsModeDrawer } from '@/components/app/settings/KidsModeDrawer';
 import { ShieldAlert, Baby, BookOpen, Heart, ListTree, RectangleHorizontal, ThumbsDown, UserCheck, Hash, PawPrint, Images, CreativeCommons, Maximize, Phone, BellRing } from 'lucide-react';
 import { CC_LICENSE_NAMES, POST_LICENSES, type PostLicense } from '@/lib/post-license';
 import { useShortsPhotos } from '@/lib/shorts-photos-pref';
+import { usePreviewFilter } from '@/lib/preview-filter';
 import { useShortsWhole } from '@/lib/shorts-whole-pref';
 import { getMyPet, saveMyPet } from '@/lib/api/dehub/stream-pet';
 import type { FreeAccessUser } from '@/lib/api/dehub/dm';
@@ -3305,6 +3306,7 @@ function ContentSettings() {
             onCheckedChange={shown => setTodayBarHidden(!shown)}
           />
           <HideWatchedToggle />
+          <PreviewFilterToggle />
           <ShortsPhotosToggle />
           <ShortsWholeToggle />
           <SkipSegmentsToggle />
@@ -3666,6 +3668,20 @@ function HideWatchedToggle() {
 }
 
 /** Photo posts with a song mixed into Shorts. On by default; off = videos only. */
+function PreviewFilterToggle() {
+  const { t } = useTranslation();
+  const [on, setOn] = usePreviewFilter();
+  return (
+    <SettingToggle
+      icon={EyeOff}
+      anchor="hide-politics"
+      title={t('settings.hidePolitics', 'Hide politics and war')}
+      defaultChecked={on}
+      onCheckedChange={setOn}
+    />
+  );
+}
+
 function ShortsPhotosToggle() {
   const { t } = useTranslation();
   const [on, setOn] = useShortsPhotos();
