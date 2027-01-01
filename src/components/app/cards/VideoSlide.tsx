@@ -46,7 +46,7 @@ const TranscodingBadge = lazy(() => import('@/components/app/video/TranscodingBa
 import { useVideoProcessingStatus } from '@/hooks/use-video-processing-status';
 import { useHandoffVideo } from '@/hooks/use-handoff-video';
 import { AuthContext } from '@/contexts/AuthContext';
-import { isVideoAccessExpiring, useResumeAcrossRefresh, useVideoAccess } from '@/lib/api/dehub/video-access';
+import { authorizedLadder, isVideoAccessExpiring, useResumeAcrossRefresh, useVideoAccess } from '@/lib/api/dehub/video-access';
 import { useMediaLooping } from '@/lib/video-preferences';
 import { bindSoundWindow, soundPart } from '@/lib/sound-window';
 import { useDirectStream } from '@/hooks/use-direct-stream';
@@ -142,6 +142,7 @@ interface VideoSlideProps {
    * `null` while it is fetched or when the viewer is refused one.
    */
   playbackSrc?: string | null;
+  playbackLadder?: string;
   /** Called when playback fails for good, so a lapsed signature can be renewed. */
   onPlaybackFailed?: () => void;
   /**
@@ -183,6 +184,7 @@ const VideoSlideBody = memo(function VideoSlideBody({
   seekLayer = null,
   timeLayer = null,
   playbackSrc,
+  playbackLadder,
   onPlaybackFailed,
   sideGestures = false,
   feedMenuEnabled = false,
@@ -417,9 +419,8 @@ const VideoSlideBody = memo(function VideoSlideBody({
     handoffKey: handoffKey ?? `shorts:${slideId}`,
     watchTokenId: short.id,
     src: playableSrc || undefined,
-    // A photo short's src is its soundtrack, and a gated short plays a signed
-    // file; neither has a ladder.
-    hlsSrc: short.soundtrackUrl || playbackSrc !== undefined ? undefined : short.hlsUrl,
+    // Photo Shorts use their soundtrack. Restricted Shorts use only their authorized ladder.
+    hlsSrc: short.soundtrackUrl ? undefined : playbackSrc !== undefined ? playbackLadder : short.hlsUrl,
     startLow,
     aspect: short.storedAspect,
     poster: thumbnail,
@@ -983,7 +984,7 @@ function SignedVideoSlide(props: VideoSlideProps) {
   const onPlaybackFailed = useCallback(() => {
     if (data?.private && isVideoAccessExpiring(data)) void refetch();
   }, [data, refetch]);
-  return <VideoSlideBody {...props} playbackSrc={data?.url ?? null} onPlaybackFailed={onPlaybackFailed} />;
+  return <VideoSlideBody {...props} playbackSrc={data?.url ?? null} playbackLadder={authorizedLadder(data)} onPlaybackFailed={onPlaybackFailed} />;
 }
 
 function OneVideoSlide(props: VideoSlideProps) {

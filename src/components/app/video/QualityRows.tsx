@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Check from '@/components/ui/cut-icons/check';
 import { ChevronDown } from 'lucide-react';
-import { videoQuality, selectVideoQuality } from '@/lib/hls-vod';
+import { readNativeChoices, videoQuality, selectVideoQuality } from '@/lib/hls-vod';
 
 export function QualityRows({ video }: { video: HTMLVideoElement | null }) {
   const { t } = useTranslation();
@@ -11,7 +11,12 @@ export function QualityRows({ video }: { video: HTMLVideoElement | null }) {
   useEffect(() => {
     const update = () => refresh(n => n + 1);
     video?.addEventListener('qualitychange', update);
-    return () => video?.removeEventListener('qualitychange', update);
+    const controller = new AbortController();
+    if (video) void readNativeChoices(video, controller.signal).catch(() => {});
+    return () => {
+      controller.abort();
+      video?.removeEventListener('qualitychange', update);
+    };
   }, [video]);
   if (!video) return null;
   const { choices, selected } = videoQuality(video);

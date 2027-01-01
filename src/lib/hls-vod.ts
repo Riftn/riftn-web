@@ -29,7 +29,7 @@
 import type Hls from 'hls.js';
 import type { HlsConfig } from 'hls.js';
 import { getLiteMode, isTooSlowForVideo } from '@/hooks/use-connection-quality';
-import { API_ORIGIN } from './api/api-origin';
+import { nativeResolutions, qualityMaster } from './native-video-quality';
 import { cdnMediaUrl } from './media-cdn';
 
 type Engine = 'hlsjs' | 'native' | 'file';
@@ -45,6 +45,9 @@ interface Session {
   aspect?: number;
   player?: Hls;
   saver?: boolean;
+  nativeChoices?: number[];
+  nativeChoice?: number;
+  restore?: () => void;
   parsed: boolean;
   loading: boolean;
   recoveredMedia: boolean;
@@ -143,18 +146,6 @@ export function isHlsUrl(url: string | null | undefined): url is string {
   return !!url && /\.m3u8(?:[?#]|$)/i.test(url);
 }
 
-const POST_LADDER = /\/videos\/(\d+)\/hls\/([a-z0-9]+)\/master\.m3u8$/i;
-
-/**
- * Data saver's copy of a ladder: only its smallest quality. For browsers that
- * play HLS themselves, which can't be told which quality to stay on; hls.js
- * is capped instead. Anything that is not a post's ladder is left as it is.
- */
-function smallLadder(ladder: string): string {
-  const match = POST_LADDER.exec(ladder);
-  return match ? `${API_ORIGIN}/api/media/low/${match[1]}/${match[2]}/master.m3u8` : ladder;
-}
-
 /** With Data saver on, a feed video may still play by itself when it has a ladder to stay small on. */
 export function playsSmall(hls: string | null | undefined): boolean {
   return isHlsUrl(hls) && !failedLadders.has(cdnMediaUrl(hls)) && !isTooSlowForVideo();
@@ -245,7 +236,7 @@ export function setVideoSource(el: HTMLVideoElement, options: VideoSourceOptions
   // The whole view stays on one quality; switching Data saver counts from the next video.
   const small = getLiteMode();
   session.saver = small;
-  const nativeLadder = small ? smallLadder(ladder) : ladder;
+  const nativeLadder = small ? qualityMaster(ladder, 'low') ?? ladder : ladder;
 
   // Capture phase on the element itself runs ahead of every listener the card
   // and the playback recovery added, so a ladder error is handled here and
@@ -397,6 +388,7 @@ function fallBackToFile(el: HTMLVideoElement, session: Session, reason: string) 
   const position = el.currentTime;
   const resume = !el.paused;
   const engine = session.engine;
+  session.restore?.();
   session.engine = 'file';
   session.player?.destroy();
   session.player = undefined;
@@ -408,7 +400,7 @@ function fallBackToFile(el: HTMLVideoElement, session: Session, reason: string) 
   void import('./logger')
     .then(({ logToBackend }) =>
       logToBackend(
-        { level: 'warn', component: 'HlsVod', message: 'hls fallback to mp4', metadata: { reason, engine, ladder: session.requested } },
+        { level: 'warn', component: 'HlsVod', message: 'hls fallback to mp4', metadata: { reason, engine, ladder: session.requested.split('?')[0] } },
         true,
       ),
     )
@@ -417,6 +409,7 @@ function fallBackToFile(el: HTMLVideoElement, session: Session, reason: string) 
 
 function endSession(el: HTMLVideoElement, session: Session) {
   session.disposed = true;
+  session.restore?.();
   session.unbind();
   session.player?.destroy();
   sessions.delete(el);
@@ -466,6 +459,7 @@ function shortSide(level: { width: number; height: number }) {
 export function videoQuality(el: HTMLVideoElement) {
   const session = sessions.get(el);
   const player = session?.player;
+  if (session?.engine === 'native') return { choices: session.nativeChoices ?? [], selected: session.nativeChoice ?? 0 };
   if (!session?.parsed || !player || session.disposed) return { choices: [], selected: 0 };
   const levels = session.saver ? player.levels.slice(0, 1) : player.levels;
   const sizes = levels.map(shortSide).filter(n => n > 0 && n <= 2160);
@@ -477,11 +471,53 @@ export function videoQuality(el: HTMLVideoElement) {
 export function selectVideoQuality(el: HTMLVideoElement, size: number) {
   const session = sessions.get(el);
   const player = session?.player;
+  if (session?.engine === 'native') {
+    if (session.restore || (session.nativeChoice ?? 0) === size || (size && !session.nativeChoices?.includes(size))) return;
+    const url = qualityMaster(session.requested, session.saver ? 'low' : size);
+    if (!url) return;
+    const { currentTime, paused, playbackRate, muted, volume } = el;
+    const captions = Array.from(el.textTracks).map(track => [track, track.mode] as const);
+    // Native HLS has no selectable level API. Keep the same element and use a
+    // one-variant master with its audio group, never the silent video playlist.
+    const restore = () => {
+      session.restore?.();
+      if (sessions.get(el) !== session) return;
+      el.currentTime = currentTime;
+      el.playbackRate = playbackRate;
+      el.muted = muted;
+      el.volume = volume;
+      for (const [track, mode] of captions) track.mode = mode;
+      if (!paused) el.play().catch(() => {});
+      else el.pause();
+    };
+    session.restore = () => {
+      el.removeEventListener('loadedmetadata', restore);
+      session.restore = undefined;
+    };
+    el.addEventListener('loadedmetadata', restore);
+    session.nativeChoice = size;
+    el.src = url;
+    el.dispatchEvent(new Event('qualitychange'));
+    return;
+  }
   if (!player || !session.parsed || session.disposed) return;
   if (size !== 0 && !videoQuality(el).choices.includes(size)) return;
   const level = size === 0 ? -1 : player.levels.findIndex(item => shortSide(item) === size);
   player.capLevelToPlayerSize = level === -1 && !session.saver;
   if (session.saver) player.autoLevelCapping = 0;
   player.nextLevel = level;
+  el.dispatchEvent(new Event('qualitychange'));
+}
+
+// Read only while a menu is open. Safari does not expose the master levels.
+export async function readNativeChoices(el: HTMLVideoElement, signal: AbortSignal) {
+  const session = sessions.get(el);
+  if (session?.engine !== 'native' || session.nativeChoices || !qualityMaster(session.requested, 'low')) return;
+  const master = session.saver ? qualityMaster(session.requested, 'low')! : session.requested;
+  const response = await fetch(master, { signal, referrerPolicy: 'no-referrer', cache: 'no-store' });
+  if (!response.ok) return;
+  const choices = nativeResolutions(await response.text());
+  if (signal.aborted || session.disposed || session.engine !== 'native') return;
+  session.nativeChoices = choices;
   el.dispatchEvent(new Event('qualitychange'));
 }

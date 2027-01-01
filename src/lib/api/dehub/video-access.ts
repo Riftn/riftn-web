@@ -9,10 +9,12 @@
  */
 import { useLayoutEffect, useRef, type RefObject } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { API_ORIGIN } from '../api-origin';
 import { apiCall } from './core';
 import { isHoldGated } from '@/lib/content-gate';
 
 export interface VideoAccess {
+  hlsPath?: string;
   url: string;
   /** False when the post is open and `url` is the plain CDN file. */
   private: boolean;
@@ -36,6 +38,13 @@ export function videoNeedsAccess(post: {
   visibility?: string | null;
 }): boolean {
   return (!!post.visibility && post.visibility !== 'public') || !!post.isPPV || isHoldGated(post.isLocked, post.lockedPrice) || !!post.subscriberPlans?.length;
+}
+
+export function authorizedLadder(access?: VideoAccess) {
+  const path = access?.hlsPath;
+  if (path && /^\/nfts\/video\/\d+\/stream\/master\.m3u8\?grant=[a-f0-9]{64}$/.test(path)) {
+    return API_ORIGIN + '/api' + path;
+  }
 }
 
 export function fetchVideoAccess(tokenId: string): Promise<VideoAccess> {

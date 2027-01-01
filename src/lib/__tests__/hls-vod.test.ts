@@ -33,6 +33,7 @@ class FakeHls {
 vi.mock('hls.js', () => ({ default: FakeHls }));
 
 import {
+  readNativeChoices,
   videoQuality,
   selectVideoQuality,
   clearVideoSource,
@@ -75,6 +76,35 @@ describe('hls-vod', () => {
     setVendor('Google Inc.');
   });
   afterEach(() => setVendor(''));
+
+  it('switches a native master in place and keeps a paused viewer at the same time', async () => {
+    setVendor('Apple Computer, Inc.');
+    const el = video({ nativeHls: true });
+    const hls = freshLadder();
+    const master = '#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=20000000,RESOLUTION=2160x3840\n2160p.m3u8\n';
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, text: async () => master })));
+    try {
+      setVideoSource(el, { src: MP4, hls });
+      await readNativeChoices(el, new AbortController().signal);
+      expect(videoQuality(el).choices).toEqual([2160]);
+      el.currentTime = 27;
+      el.volume = 0.3;
+      el.muted = true;
+      el.playbackRate = 1.5;
+      selectVideoQuality(el, 2160);
+      expect(el.src).toMatch(/master\.m3u8\?quality=2160$/);
+      el.currentTime = 0;
+      el.dispatchEvent(new Event('loadedmetadata'));
+      expect([el.currentTime, el.volume, el.muted, el.playbackRate]).toEqual([27, 0.3, true, 1.5]);
+      expect(el.play).not.toHaveBeenCalled();
+      selectVideoQuality(el, 0);
+      expect(el.src).toBe(hls);
+      expect(videoQuality(el).selected).toBe(0);
+    } finally {
+      clearVideoSource(el);
+      vi.unstubAllGlobals();
+    }
+  });
 
   it('switches real portrait levels in place and restores Auto', async () => {
     const el = video();

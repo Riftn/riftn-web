@@ -192,7 +192,7 @@ import { repostPost } from '@/lib/api/dehub';
 import { useSyncedAudio } from '@/hooks/use-synced-audio';
 import { isHoldGated, isSubscriberGated, cheapestSubscriberQuote } from '@/lib/content-gate';
 import { SubscribeFromPrice } from './SubscribeFromPrice';
-import { isVideoAccessExpiring, useResumeAcrossRefresh, useVideoAccess, videoNeedsAccess } from '@/lib/api/dehub/video-access';
+import { authorizedLadder, isVideoAccessExpiring, useResumeAcrossRefresh, useVideoAccess, videoNeedsAccess } from '@/lib/api/dehub/video-access';
 
 /** Lazy: PlanCard reaches the subscription contracts, and this card boots. */
 const SubscriberGateDrawer = lazy(() =>
@@ -1268,9 +1268,8 @@ const VideoCardBody = memo(function VideoCard({ video, underMedia, postPage = fa
     ? videoAccess.data?.url ?? (requiresVideoAccess ? undefined : video.videoUrl)
     : video.videoUrl;
   const accessFailed = requiresVideoAccess && !isContentGated && videoAccess.isError;
-  // An open post's HLS ladder. A gated one plays its signed file and never has
-  // one: a playlist would hand out every rendition by public URL.
-  const ladderUrl = requiresVideoAccess || accessFallback ? undefined : video.hlsUrl;
+  // Restricted playback can only use the ladder returned with the signed file.
+  const ladderUrl = requiresVideoAccess || accessFallback ? authorizedLadder(videoAccess.data) : video.hlsUrl;
   // Feed cards are small and there are many of them, so their ladder starts on
   // the lowest rung and climbs; the post page starts where the connection
   // allows. Without a ladder the file plays as before.
