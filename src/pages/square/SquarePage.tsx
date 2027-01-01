@@ -1,4 +1,4 @@
-import { createElement, useCallback, useEffect, useRef, useState } from 'react';
+import { createElement, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
@@ -36,6 +36,9 @@ import type { Walk } from './walk';
 import { reactions, type Corner } from './wire';
 import './square.css';
 
+/** The requests people have put in, on the boards inside the Town Hall. */
+const TownBoard = lazy(() => import('./TownBoard'));
+
 type Bridge = { postMessage: (message: string) => void };
 /** How long someone's words stay over their head: long enough to read them all. */
 const reading = (text: string) => Math.max(7000, 3000 + text.length * 70);
@@ -50,8 +53,10 @@ export default function SquarePage() {
   // Everybody goes straight in, once the page is looked at: a tab left in the background would throw them out of the one they are in.
   const [seen, setSeen] = useState(() => embedded || !document.hidden), [settled, setSettled] = useState(embedded || !isLoading);
   const inside = seen && !kids;
-  const [near, setNear] = useState({ corner: -1, close: false, reach: false, act: '' as Thing | '', by: '' as Thing | '', rest: 0 as Rest });
+  const [near, setNear] = useState({ corner: -1, close: false, reach: false, act: '' as Thing | '', by: '' as Thing | 'board' | '', rest: 0 as Rest });
   const [hosting, setHosting] = useState(-1);
+  /** Reading what people have asked for. */
+  const [asking, setAsking] = useState(false);
   const [copied, setCopied] = useState(false);
   const [lost, setLost] = useState(false);
   const [quiet, setQuiet] = useState(() => { try { return localStorage.getItem('riftn.square.quiet') === '1'; } catch { return false; } });
@@ -63,7 +68,7 @@ export default function SquarePage() {
   const mic = useRef<(corner: number) => void>(() => {}), opens = useRef<(thing: Thing) => boolean>(() => false);
   hush.current = quiet;
 
-  const words = { happy: t('square.happyNewYear', 'Happy New Year'), free: t('square.free', 'Free corner'), host: t('square.stepUp', 'Tap the mic to host'), here: (count: number) => t('square.here', { defaultValue: '{{people}} here', people: formatCount(count) }) };
+  const words = { happy: t('square.happyNewYear', 'Happy New Year'), free: t('square.free', 'Free corner'), stage: t('square.freeStage', 'Free stage'), host: t('square.stepUp', 'Tap the mic to host'), here: (count: number) => t('square.here', { defaultValue: '{{people}} here', people: formatCount(count) }) };
   const build = useCallback(async (corners: Corner[]): Promise<Walk> => {
     const { walkIn, loadSquare } = await import('./walk');
     const label = overheads(n => names.current.get(n) ?? '');
@@ -75,7 +80,7 @@ export default function SquarePage() {
           const next = { corner, close: distance < 8, reach: distance < REACH, act, by, rest };
           setNear(old => old.corner === next.corner && old.close === next.close && old.reach === next.reach && old.act === next.act && old.by === next.by && old.rest === next.rest ? old : next);
         },
-        mic: corner => mic.current(corner), opens: thing => opens.current(thing), tags: tags => label(over.current, tags), failed: () => setLost(true), speed: speed => trackEvent('square_speed', speed), named: n => !/^Guest [0-9A-F]{4}$/.test(names.current.get(n) ?? ''),
+        mic: corner => mic.current(corner), board: () => setAsking(true), opens: thing => opens.current(thing), tags: tags => label(over.current, tags), failed: () => setLost(true), speed: speed => trackEvent('square_speed', speed), named: n => !/^Guest [0-9A-F]{4}$/.test(names.current.get(n) ?? ''),
         says: n => { const line = said.current.get(n); return line && line.until > performance.now() ? line.text : ''; },
       },
     });
@@ -176,7 +181,7 @@ export default function SquarePage() {
 
   return <div className="square" data-keep-dark="" data-scene={scene || undefined}>
     <SEOHead title={t('square.seoTitle', 'Town Hall Square: Walk In and Host in Live 3D | Riftn')}
-      description={t('square.seoDescription', 'Walk into a live 3D square with up to 1,000 people. Step up to a corner, turn your camera on and host a town hall as a giant hologram.')}
+      description={t('square.seoDescription', 'Walk into a live 3D square with up to 1,000 people. Go inside the Town Hall, take a seat, or turn your camera on and host as a giant hologram.')}
       url="https://riftn.com/square" image="https://riftn.com/og/square.jpg?v=3" />
     <div className="square-world" ref={place} aria-hidden="true" />
     {kids ? <Gate onLeave={leave} /> : <Entrance arrived={arrived} up={up} stuck={broken || state === 'moved' || state === 'full'} />}
@@ -205,7 +210,8 @@ export default function SquarePage() {
               : null}
         <SquareRadio walk={walk} ready={arrived === 2} on={music && !quiet} shown={near.act === 'radio' && hosting < 0} onSwitch={() => { if (quiet) hushed(); if (!quiet || !music) tune(); }} onClose={() => hold('')} />
         {/* A tap opens these. This is the same for a keyboard and a screen reader. */}
-        {near.by && near.by !== near.act && hosting < 0 && <button className="square-main square-offer square-key" onClick={() => hold(near.by)}>{near.by === 'radio' ? t('square.changeMusic', 'Change the music') : near.by === 'fountain' ? t('square.wish', 'Make a wish') : t('square.tip', 'Leave a tip')}</button>}
+        {near.by && near.by !== near.act && !asking && hosting < 0 && <button className={`square-main square-offer${near.by === 'board' ? '' : ' square-key'}`} onClick={() => { if (near.by === 'board') setAsking(true); else hold(near.by as Thing); }}>{near.by === 'board' ? t('square.boardOpen', 'See what people asked for') : near.by === 'radio' ? t('square.changeMusic', 'Change the music') : near.by === 'fountain' ? t('square.wish', 'Make a wish') : t('square.tip', 'Leave a tip')}</button>}
+        {corners.length > 8 && <Suspense fallback={null}><TownBoard walk={walk} embedded={embedded} open={asking && hosting < 0} signIn={signIn} onClose={() => setAsking(false)} /></Suspense>}
         <SquareChat square={square} refused={refused} signIn={signIn} />
         <div className="square-feel" role="group" aria-label={t('square.react', 'React')}>
           {reactions.map(([name, face]) => <button key={name} aria-label={name} onClick={() => square.emote(name)}>{face}</button>)}

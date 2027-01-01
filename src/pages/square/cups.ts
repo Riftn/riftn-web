@@ -21,7 +21,7 @@ export function cups(scene: T.Scene, shared: Record<string, T.IUniform>, most: n
     vertexShader: `${within} varying vec3 vAt, vN, vLay, vOwner; flat varying int vRow;
       void main() {
         int sex = int(cell(9).a + .5); vec3 p = pose(cell(1)); vec4 stand = cell(0), q = swing(p, ${HAND}); mat3 turn = round_(stand.z);
-        vAt = turn * (spin(q, spots[sex] + ways[sex] * position * hold.y) + shift(p, ${HAND})) * stand.w + vec3(stand.x, fract(cell(10).y), stand.y); vN = turn * spin(q, ways[sex] * normal);
+        vAt = turn * (spin(q, spots[sex] + ways[sex] * position * hold.y) + shift(p, ${HAND})) * stand.w + vec3(stand.x, fract(cell(10).y) * 16., stand.y); vN = turn * spin(q, ways[sex] * normal);
         vLay = position; vRow = int(hold.x); vOwner = vec3(stand.x, clamp(cameraPosition.y, 0., 1.7), stand.y); gl_Position = projectionMatrix * viewMatrix * vec4(vAt, 1.);
       }`,
     fragmentShader: `uniform sampler2D rows; uniform vec3 flash; varying vec3 vAt, vN, vLay, vOwner; flat varying int vRow; ${haze} ${thin}
@@ -55,7 +55,7 @@ export function cups(scene: T.Scene, shared: Record<string, T.IUniform>, most: n
     vertexShader: `${within} varying vec2 on; varying vec4 c;
       void main() {
         int sex = int(cell(9).a + .5); vec3 p = pose(cell(1)); vec4 stand = cell(0); float k = position.z, seed = fract(hold.x * .618), t = fract(time * (.34 + .05 * seed) + k / 3. + seed * 5.); on = position.xy;
-        vec3 at = round_(stand.z) * (spin(swing(p, ${HAND}), spots[sex] + ways[sex] * vec3(0., ${half.toFixed(4)}, 0.)) + shift(p, ${HAND})) * stand.w + vec3(stand.x, fract(cell(10).y), stand.y);
+        vec3 at = round_(stand.z) * (spin(swing(p, ${HAND}), spots[sex] + ways[sex] * vec3(0., ${half.toFixed(4)}, 0.)) + shift(p, ${HAND})) * stand.w + vec3(stand.x, fract(cell(10).y) * 16., stand.y);
         at += vec3(.03 * sin(t * 5. + k * 2.1 + seed * 9.) * t, .01 + .27 * t, .03 * cos(t * 4. + k * 2.1 + seed * 7.) * t); vec4 e = viewMatrix * vec4(at, 1.); float away = -e.z; e.xy += on * vec2(.022 + .045 * t, .035 + .06 * t); gl_Position = projectionMatrix * e;
         c = vec4(vec3(.24, .24, .3) + cell(4).rgb * .5 + cell(5).rgb * .4, .42 * smoothstep(0., .15, t) * (1. - t) * (1. - t) * hold.y * smoothstep(.5, 1.4, away) * smoothstep(16., 11., away)); }`,
     fragmentShader: 'varying vec2 on; varying vec4 c; void main() { float d = 1. - length(on); gl_FragColor = vec4(c.rgb, c.a * d * d * (3. - 2. * d) * step(0., d)); }',
@@ -63,6 +63,7 @@ export function cups(scene: T.Scene, shared: Record<string, T.IUniform>, most: n
   const all = [mugs, steam]; all.forEach(mesh => { mesh.frustumCulled = false; mesh.visible = false; scene.add(mesh); }); steam.renderOrder = 8;
   let count = 0;
   return {
+    all,
     clear() { count = 0; },
     /** `size` lets a cup come out of nowhere without anybody noticing. */
     show(row: number, size: number) { if (count < most) hold.setXY(count++, row, size); },

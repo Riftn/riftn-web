@@ -10,11 +10,13 @@ import { chase } from './chase';
 import { folk } from './folk';
 import { fountain, landing, loadFountain, type Fountain } from './fountain';
 import { BUSKER, FOUNTAIN, ground, heading, nearest, out, restful, settle, type Rest, type Seat } from './ground';
+import { building, ceiling, doorway, floor as level, footing, indoors, inRooms, onBoard, room, slide, stands, zone, type Door } from './indoors';
 import { arrived, clock as hour, since, TOAST, turning as midnight, until } from './newyear';
 import { looks, pace, remember, suits } from './pace';
 import { before as inFront, beside, facing as faces, inSight, touched, type Thing } from './reach';
 import { winter } from './season';
 import type { Tuned } from './radio';
+import { loadRooms, rooms, WITHIN, type Board, type Rooms } from './rooms';
 import { BEAT, LONG } from './beat';
 import { beats, gig, SONGS } from './setlist';
 import { FIRST, stroller } from './visitors';
@@ -27,7 +29,7 @@ import type { Card, Corner, Hall, Look, Pose, Step } from './wire';
 
 /** How well the square ran for a visit: pictures a second, how sharp, with everything on or not. */
 export type Speed = { fps: number; sharp: number; full: boolean; touch: boolean; people: number };
-type Report = { speed?: (speed: Speed) => void; /** act: what you tapped or stand in front of. by: what is beside you, whichever way you look. */ near: (corner: number, away: number, act: Thing | '', by: Thing | '', rest: Rest) => void; /** Whether tapping this does anything. */ opens?: (thing: Thing) => boolean; tags: (tags: Tag[]) => void; /** Somebody tapped the microphone of a free corner. */ mic?: (corner: number) => void; failed: () => void; named: (n: number) => boolean; /** What somebody has just written in the chat. */ says: (n: number) => string };
+type Report = { speed?: (speed: Speed) => void; /** act: what you tapped or stand in front of. by: what is beside you, whichever way you look. */ near: (corner: number, away: number, act: Thing | '', by: Thing | 'board' | '', rest: Rest) => void; /** Somebody tapped a board with what people have asked for. */ board?: () => void; /** Whether tapping this does anything. */ opens?: (thing: Thing) => boolean; tags: (tags: Tag[]) => void; /** Somebody tapped the microphone of a free corner. */ mic?: (corner: number) => void; failed: () => void; named: (n: number) => boolean; /** What somebody has just written in the chat. */ says: (n: number) => string };
 export type Tag = { n: number; x: number; y: number; size: number; /** What they are saying. */ line?: string };
 type Words = Parameters<typeof world>[4];
 const touch = () => matchMedia('(pointer: coarse)').matches;
@@ -102,11 +104,13 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     else people.direct(WHO, 'banter', now / 1000 % 3600, 0.8);
     people.speak(WHO, mouth);
   };
-  const acting = troupe(scene, people, place.light, place.high, place.twice, fine), regulars = folk(people, corners, winter), troop = dancers(people, scene, acting.cloth);
+  /** The corners out in the square. The stage inside the Town Hall comes after them. */
+  const outer = corners.filter(({ z }) => !indoors(z));
+  const acting = troupe(scene, people, place.light, place.high, place.twice, fine), regulars = folk(people, outer, winter), troop = dancers(people, scene, acting.cloth);
   let me = 0, stage = -1, close = -1, dead = false, paused = false;
   const spot = { x: 0, z: 9, face: Math.PI, move: 0 }, look = { yaw: 0, pitch: 0.12 }, eye = new T.Vector3(), aim = new T.Vector3(), wish = new T.Vector2(), keys = new Set<string>();
   const stop = new AbortController(), on = { signal: stop.signal };
-  await breath(); const sound = evening((x, z) => winter ? snowy(x, z, out(x, z), corners) : 0); let company = 0, counted = 0;
+  await breath(); const sound = evening((x, z) => winter && zone(x, z) === 'square' ? snowy(x, z, out(x, z), outer) : 0); let company = 0, counted = 0;
   place.hear((at, crackles, after, loud) => sound?.shell(at.x, at.y, at.z, crackles, after, loud));
 
   addEventListener('keydown', event => {
@@ -120,11 +124,14 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const turning = new T.Vector2(); addEventListener(PAD_LOOK, event => { const { x, y } = (event as PadLook).detail; turning.set(x, y); }, on);
   let px = 0, py = 0, apart = 0;
   /** The microphone that was pressed, until it turns out to be a drag, and where the mouse is. */
-  let pressed = -1, slid = 0, mouse: { x: number; y: number } | null = null;
-  const at = (x: number, y: number) => { if (stage >= 0 || paused) return -1; const box = canvas.getBoundingClientRect(); return pointed(x - box.left, y - box.top, across, down, camera, corners, i => !place.stages[i].hall); };
+  let pressed = -1, slid = 0, read = false, chosen: Seat | null = null, mouse: { x: number; y: number } | null = null;
+  const at = (x: number, y: number) => { if (stage >= 0 || paused) return -1; const box = canvas.getBoundingClientRect(); return pointed(x - box.left, y - box.top, across, down, camera, corners, i => !place.stages[i].hall && indoors(corners[i].z) === within()); };
+  const within = () => indoors(camera.position.z);
+  /** Whether a board with requests is at a point on the screen. */
+  const poster = (x: number, y: number) => { if (stage >= 0 || paused || !within()) return false; const box = canvas.getBoundingClientRect(); return onBoard(camera.position, head.set((x - box.left) / across * 2 - 1, 1 - (y - box.top) / down * 2, 0.5).unproject(camera).sub(camera.position)); };
   /** What you tapped or stand in front of, until you look or walk away. A tap keeps it for longer. */
   let thing: Thing | '' = '', tapped = false, aimed: Thing | '' = '';
-  const opens = (one: Thing) => (one !== 'fountain' || !!wishes) && !!report.opens?.(one);
+  const opens = (one: Thing) => (one !== 'fountain' || !!wishes) && !!report.opens?.(one === 'lounge' ? 'radio' : one);
   /** What is at a point, in front of the microphone there if there is one. */
   const under = (x: number, y: number, mic: number) => { if (stage >= 0 || paused) return ''; const box = canvas.getBoundingClientRect(), far = mic < 0 ? undefined : Math.hypot(corners[mic].x - camera.position.x, corners[mic].z - camera.position.z); return touched(x - box.left, y - box.top, across, down, camera, spot, opens, far); };
   const hold = (next: Thing | '') => { thing = next; tapped = !!next; idle = 0; };
@@ -140,14 +147,14 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   let zoom = 1, zoomed = 1;
   const draw = (by: number) => { idle = 0; zoomed = T.MathUtils.clamp(zoomed * by, 0.55, 2.4); };
   canvas.addEventListener('wheel', event => { event.preventDefault(); if (!paused) draw(Math.exp(T.MathUtils.clamp(event.deltaY * (event.deltaMode ? 30 : 1), -120, 120) * (event.ctrlKey ? 0.008 : 0.0015))); }, { ...on, passive: false });
-  canvas.addEventListener('pointerdown', event => { idle = 0; canvas.setPointerCapture(event.pointerId); px = event.clientX; py = event.clientY; touches.set(event.pointerId, { x: px, y: py }); apart = spread(); pressed = touches.size > 1 || event.button ? -1 : at(px, py); aimed = touches.size > 1 || event.button ? '' : under(px, py, pressed); if (aimed) pressed = -1; slid = 0; }, on);
-  for (const end of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(end, event => { if (end === 'pointerup' && pressed >= 0 && !place.stages[pressed].hall) report.mic?.(pressed); if (end === 'pointerup' && aimed) hold(aimed); pressed = -1; aimed = ''; touches.delete(event.pointerId); apart = 0; for (const { x, y } of touches.values()) { px = x; py = y; } }, on);
+  canvas.addEventListener('pointerdown', event => { idle = 0; canvas.setPointerCapture(event.pointerId); px = event.clientX; py = event.clientY; touches.set(event.pointerId, { x: px, y: py }); apart = spread(); pressed = touches.size > 1 || event.button ? -1 : at(px, py); aimed = touches.size > 1 || event.button ? '' : under(px, py, pressed); if (aimed) pressed = -1; read = touches.size < 2 && !event.button && pressed < 0 && !aimed && poster(px, py); chosen = touches.size < 2 && !event.button && pressed < 0 && !aimed && !read ? chair(px, py) : null; slid = 0; }, on);
+  for (const end of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(end, event => { if (end === 'pointerup' && pressed >= 0 && !place.stages[pressed].hall) report.mic?.(pressed); if (end === 'pointerup' && aimed) hold(aimed); if (end === 'pointerup' && read) report.board?.(); if (end === 'pointerup' && chosen && !people.on(chosen, me)) { if (!seat) came = stands(spot.x, spot.z) ? [spot.x, spot.z] : home ?? came; home = null; rest = 0; seat = chosen; kept = there = up = false; swing = null; } chosen = null; pressed = -1; aimed = ''; read = false; touches.delete(event.pointerId); apart = 0; for (const { x, y } of touches.values()) { px = x; py = y; } }, on);
   canvas.addEventListener('pointerleave', () => { mouse = null; }, on);
   canvas.addEventListener('pointermove', event => {
     if (event.pointerType === 'mouse') mouse = { x: event.clientX, y: event.clientY };
     const touch = touches.get(event.pointerId);
     if (!touch) return;
-    slid += Math.hypot(event.clientX - touch.x, event.clientY - touch.y); if (slid > (event.pointerType === 'mouse' ? 6 : 14)) { pressed = -1; aimed = ''; }
+    slid += Math.hypot(event.clientX - touch.x, event.clientY - touch.y); if (slid > (event.pointerType === 'mouse' ? 6 : 14)) { pressed = -1; aimed = ''; read = false; chosen = null; }
     idle = 0; touch.x = event.clientX; touch.y = event.clientY;
     if (touches.size > 1) { const now = spread(); if (apart > 0 && now > 0) draw(apart / now); apart = now; return; }
     swing = null; look.yaw -= (event.clientX - px) * 0.005; look.pitch = T.MathUtils.clamp(look.pitch + (event.clientY - py) * 0.0035, -0.5, 0.9);
@@ -158,20 +165,37 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const held = (...codes: string[]) => codes.some(code => keys.has(code)) ? 1 : 0;
   const going = new T.Vector2(), legs = stamina(); let quick = WALK;
   /** The bench you are on. `there` once you have reached it, `kept` until you let go of what brought you, and `up` on the way back to the stones. */
-  let seat: Seat | null = null, there = false, kept = false, up = false, leaning = 0, swing: number | null = null;
-  const rise = () => { up = !!seat; seat = null; there = false; swing = null; leaning = 0; };
+  let seat: Seat | null = null, there = false, kept = false, up = false, leaning = 0, hurry = false, swing: number | null = null;
+  /** Where you came from when you sat down inside, and the way back there. */
+  let came: [number, number] | null = null, home: [number, number] | null = null;
+  const rise = () => { if (seat && indoors(spot.z)) { home = there || !stands(spot.x, spot.z) ? came : null; came = null; } else up = !!seat; seat = null; there = false; swing = null; leaning = 0; };
   /** One step, with the edge of the stones letting you in gently when you come from a bench. */
   const tread = (dt: number) => {
-    const x = spot.x + going.x * dt, z = spot.z + going.y * dt, [toX, toZ] = settle(x, z, corners), off = Math.hypot(toX - x, toZ - z), part = 1.2 * dt / off;
+    const x = spot.x + going.x * dt, z = spot.z + going.y * dt;
+    // Everywhere but in the square itself whatever stands in the way is walked along.
+    if (place.deep && (zone(spot.x, spot.z) !== 'square' && !up || [spot.z, z].some(at => at < -43) && Math.abs(spot.x) < 9.9 && Math.abs(x) < 9.9)) { const [toX, toZ] = slide(spot.x, spot.z, x, z), off = Math.hypot(toX - x, toZ - z); spot.x = toX; spot.z = toZ; return off; }
+    const [toX, toZ] = settle(x, z, corners), off = Math.hypot(toX - x, toZ - z), part = 1.2 * dt / off;
     up &&= part < 1; [spot.x, spot.z] = up ? [x + (toX - x) * part, z + (toZ - z) * part] : [toX, toZ];
     return off;
   };
+  /** The free seat at a point on the screen, inside the Town Hall, where there are so many that you can choose one. */
+  const chair = (x: number, y: number) => {
+    if (stage >= 0 || paused || swap || !within()) return null;
+    const box = canvas.getBoundingClientRect(); let best: Seat | null = null, least = Infinity;
+    for (const one of place.seats) {
+      if (!indoors(one.z) || Math.hypot(one.x - spot.x, one.z - spot.z) > 16) continue;
+      const far = head.set(one.x, footing(one.x, one.z) + 0.5, one.z).distanceTo(camera.position); head.project(camera); if (head.z > 1 || far < 1) continue;
+      const off = Math.hypot((head.x + 1) / 2 * across + box.left - x, (1 - head.y) / 2 * down + box.top - y), size = Math.max(finger ? 20 : 12, down * 0.32 / far);
+      if (off < size && off < least && !people.on(one, me)) { best = one; least = off; }
+    }
+    return best;
+  };
   /** Walk up against the rim in front of a bench and you sit down on it. */
   const bench = (dx: number, dz: number) => {
-    let best: Seat | null = null, close = 3.7;
+    let best: Seat | null = null, close = within() ? 5.6 : 3.7;
     for (const one of place.seats) {
       const x = one.x - spot.x, z = one.z - spot.z, away = Math.hypot(x, z);
-      if (away < close && (x * dx + z * dz) / away > 0.85 && !people.on(one, me)) { best = one; close = away; }
+      if (away < close && (!within() || Math.abs(footing(one.x, one.z) - lift) < 0.8) && (x * dx + z * dz) / away > 0.85 && !people.on(one, me)) { best = one; close = away; }
     }
     return best;
   };
@@ -182,7 +206,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     // Two at once: whoever came to the square first keeps it.
     if (push >= 0.12 && !kept || other && other < me) { rise(); return; }
     going.set(0, 0);
-    if (away > 0.02) { const go = Math.min(1, 1.9 * dt / away); spot.x += x * go; spot.z += z * go; if (away > 0.2) spot.face = Math.atan2(x, z); }
+    if (away > 0.02) { const go = Math.min(1, (away > 2.5 || hurry ? 3.2 : 1.9) * dt / away); hurry = away > 0.6 && (hurry || away > 2.5); spot.x += x * go; spot.z += z * go; if (away > 0.2) spot.face = Math.atan2(x, z); }
     if (away < 0.2) {
       spot.face = seat.face;
       if (!there) { there = true; swing = calm ? null : 0; }
@@ -194,11 +218,11 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     }
   };
   /** Sitting (1) or lying (2) on the ground, and on which spot. Any step gets you up. */
-  let rest: Rest = 0, floor = [0, 0];
+  let rest: Rest = 0, floor = [0, 0], lift = 0;
   const lower = (how: Rest) => {
     if (seat || stage >= 0 || !me) return;
     if (how && !rest) {
-      const near = [0, 0.5, -0.5].flatMap(x => [0, 0.5, -0.5].map(z => restful(spot.x + x, spot.z + z))).filter(([x, z]) => { const [sx, sz] = settle(x, z, corners); return Math.hypot(sx - x, sz - z) < 0.01; });
+      const near = [0, 0.5, -0.5].flatMap(x => [0, 0.5, -0.5].map(z => restful(spot.x + x, spot.z + z))).filter(([x, z]) => { if (place.deep && zone(spot.x, spot.z) !== 'square') return stands(x, z); const [sx, sz] = settle(x, z, corners); return Math.hypot(sx - x, sz - z) < 0.01; });
       if (!near.length) return; floor = near.sort((a, b) => Math.hypot(a[0] - spot.x, a[1] - spot.z) - Math.hypot(b[0] - spot.x, b[1] - spot.z))[0];
     }
     rest = how; idle = 0;
@@ -213,7 +237,12 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       if (go < 1 && away > 0) { spot.x += x * go; spot.z += z * go; spot.move = 0; } else { [spot.x, spot.z] = floor; spot.move = rest; }
       return;
     }
-    if (stage >= 0) { spot.move = 0; going.set(0, 0); legs.rest(); return; }
+    if (stage >= 0 || swap && !swap.over) { spot.move = 0; going.set(0, 0); legs.rest(); return; }
+    if (home) {
+      const x = home[0] - spot.x, z = home[1] - spot.z, away = Math.hypot(x, z), go = 2.2 * dt / (away || 1); going.set(0, 0); legs.rest();
+      if (go < 1) { spot.x += x * go; spot.z += z * go; spot.face = Math.atan2(x, z); spot.move = 1; } else { [spot.x, spot.z] = home; home = null; spot.move = 0; }
+      return;
+    }
     sit(dt, paused ? 0 : push);
     if (seat) { spot.move = 0; legs.rest(); return; }
     // Everybody walks. Whoever keeps going for a while breaks into a run.
@@ -230,7 +259,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     const dx = -Math.sin(look.yaw) * ahead + Math.cos(look.yaw) * side, dz = -Math.cos(look.yaw) * ahead - Math.sin(look.yaw) * side;
     const catching = 1 - Math.exp(-9 * dt); going.x += (dx * quick - going.x) * catching; going.y += (dz * quick - going.y) * catching;
     leaning = tread(dt) > quick * dt * 0.6 && !up ? leaning + dt : 0; spot.face = Math.atan2(dx, dz); spot.move = run ? 2 : 1;
-    if (leaning > 0.2 && (seat = bench(dx, dz))) { kept = true; there = false; leaning = 0; }
+    if (leaning > 0.2 && (seat = bench(dx, dz))) { came = [spot.x, spot.z]; kept = true; there = false; leaning = 0; }
   };
   let low = 0, glide = 0, showing = 0, wanted = 0, turned = 0, flight = 1, length = 1, live: number[] = [];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, left = new T.Vector3(), way = new T.Quaternion(), next = new T.Quaternion(), facing = new T.Matrix4();
@@ -241,17 +270,32 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     const over = out(at.x, at.z) / room;
     if (over > 1) { at.x /= over; at.z = ground.z + (at.z - ground.z) / over; }
   };
-  const crew = director(() => ({ me, people: people.people, corners, live, seats: place.seats, lamps: place.light.lamps, showing: place.show.on, portrait: camera.aspect < 1, toast: midnight(hour()) }), clear, calm);
+  const benched = place.seats.filter(({ z }) => !indoors(z)), crew = director(() => ({ me, people: people.people, corners: outer, live: live.filter(i => i < outer.length), seats: benched, lamps: place.light.lamps, showing: place.show.on, portrait: camera.aspect < 1, toast: midnight(hour()) }), clear, calm);
+  /** How much of the way back from you the camera has room for. */
+  let space = 1;
+  /** Keeps the camera out of the trees, off the steps and within the walls, wherever you are. */
+  const keep_ = (dt: number) => {
+    const where = place.deep ? zone(spot.x, spot.z) : 'square';
+    if (where === 'square') { clear(eye, 1.14); return; }
+    if (where === 'rooms') {
+      const room_ = Math.max(0.16, room(spot.x, spot.z, eye.x, eye.z)); space = dt ? space + (room_ - space) * (1 - Math.exp(-(room_ < space ? 16 : 3) * dt)) : room_; space = Math.min(space, room_ + 0.12);
+      eye.x = spot.x + (eye.x - spot.x) * space; eye.z = spot.z + (eye.z - spot.z) * space; eye.y = lift + 1.75 + (eye.y - lift - 1.75) * space;
+      eye.y = Math.min(ceiling(eye.x, eye.z), Math.max(eye.y, level(...inRooms(eye.x, eye.z), true) + 1)); return;
+    }
+    if (where === 'steps') { eye.x = T.MathUtils.clamp(eye.x, -10.6, 10.6); eye.z = Math.max(eye.z, -56.1); } else eye.x = Math.sign(spot.x) * Math.max(15.7, Math.abs(eye.x));
+    eye.y = Math.max(eye.y, footing(eye.x, eye.z) + 0.6);
+  };
   /** Where the camera was to be, and to look, in the picture before. */
   const eyed = new T.Vector3(), looked = new T.Vector3();
   const film = (dt: number) => {
     eyed.copy(eye); looked.copy(aim);
     // Whoever stands and watches gets to see it filmed. Anything they do brings their own view back.
-    idle = stage >= 0 || paused || spot.move && !rest || glide > 0 || wish.lengthSq() ? 0 : idle + dt; const rolling = idle > patience, usual = camera.aspect < 1 ? 70 : 62;
+    idle = stage >= 0 || paused || swap || zone(spot.x, spot.z) !== 'square' || spot.move && !rest || glide > 0 || wish.lengthSq() ? 0 : idle + dt; const rolling = idle > patience, usual = camera.aspect < 1 ? 70 : 62;
     const shot = rolling ? crew.step(dt) : null;
     if (rolling) filmed += dt;
     if (rolling !== filming) { filming = rolling; fly(); if (rolling) filmed = 0; else { crew.stop(); length = 0.8; if (filmed < 6) patience *= 4; } } else if (shot?.cut) { camera.position.copy(crew.eye); gaze.copy(crew.aim); camera.fov = shot.fov; camera.updateProjectionMatrix(); }
     const fov = shot?.fov ?? usual; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov += (fov - camera.fov) * (1 - Math.exp(-(rolling ? 2.5 : 7) * dt)); camera.updateProjectionMatrix(); }
+    lift += ((place.deep ? footing(spot.x, spot.z) : 0) - lift) * (1 - Math.exp(-9 * dt));
     const portrait = camera.aspect < 1; zoom += (zoomed - zoom) * (1 - Math.exp(-9 * dt));
     if (stage >= 0) {
       // A host sees what their giant sees, a square full of faces, and can turn right round to see the giant from the front.
@@ -264,10 +308,11 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       // Down a little with whoever sits down.
       low += ((there ? 1 : 0) - low) * (1 - Math.exp(-2 * dt));
       const back = (portrait ? 4.6 : 5.2) * zoom, flat = Math.cos(look.pitch), over = portrait ? 0 : 0.7;
-      eye.set(spot.x + Math.sin(look.yaw) * back * flat + Math.cos(look.yaw) * over, Math.max(0.5, 1.45 + 0.7 * zoom - 0.2 * low + Math.sin(look.pitch) * back), spot.z + Math.cos(look.yaw) * back * flat - Math.sin(look.yaw) * over); clear(eye, 1.14);
-      aim.set(spot.x - Math.sin(look.yaw) * 6 + Math.cos(look.yaw) * over, (portrait ? 2.75 : 2.5) - 0.9 * low - Math.sin(look.pitch) * 5, spot.z - Math.cos(look.yaw) * 6 - Math.sin(look.yaw) * over);
+      eye.set(spot.x + Math.sin(look.yaw) * back * flat + Math.cos(look.yaw) * over, lift + Math.max(0.5, 1.45 + 0.7 * zoom - 0.2 * low + Math.sin(look.pitch) * back), spot.z + Math.cos(look.yaw) * back * flat - Math.sin(look.yaw) * over); keep_(dt);
+      aim.set(spot.x - Math.sin(look.yaw) * 6 + Math.cos(look.yaw) * over, lift + (portrait ? 2.75 : 2.5) - 0.9 * low - Math.sin(look.pitch) * 5, spot.z - Math.cos(look.yaw) * 6 - Math.sin(look.yaw) * over);
     }
     if (rolling) { eye.copy(crew.eye); aim.copy(crew.aim); }
+    if (swap && !swap.over) return;
     if (flight < 1) {
       if (!length) length = 1 + Math.min(1.1, left.distanceTo(eye) * 0.028);
       flight = Math.min(1, flight + dt / length); const part = flight * flight * flight * (flight * (flight * 6 - 15) + 10);
@@ -284,6 +329,38 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     }
     chase(camera.position, eyed, eye, 10, dt); chase(gaze, looked, aim, 12, dt); camera.lookAt(gaze);
   };
+  /** The rooms inside the Town Hall. They are fetched when somebody comes near the doors. */
+  let inside: Rooms | null = null, opening: Promise<boolean> | null = null, missed = false, asked: Board | null = null, bright = true;
+  const unlock = () => opening ??= (async () => {
+    const made = await rooms(renderer, await loadRooms(), place.surfaces, place.light, outer.length, fine); if (dead) { made.dispose(); return false; }
+    const eyes = camera.clone(); eyes.layers.set(WITHIN); await renderer.compileAsync(made.group, eyes, scene); if (dead) return false;
+    scene.add(made.group); inside = made; made.shine(bright); if (asked) made.board(asked); return true;
+  })().catch(() => { missed = true; setTimeout(() => { opening = null; }, 4000); return false; });
+  /** On the way between the square and the rooms: it gets bright, the places change, and the light goes again. Nobody is in between, so only one of them is ever drawn. */
+  let swap: { then: (() => void)[]; in: boolean; over: boolean; part: number } | null = null;
+  const cross = (to: boolean, then: () => void) => {
+    if (to) { missed = false; void unlock(); }
+    if (swap && !swap.over) { swap.then.push(then); swap.in = to; } else swap = { then: [then], in: to, over: false, part: swap?.part ?? 0 };
+  };
+  /** Right behind you at once, without a way there. */
+  const land = () => { flight = 1; glide = 0; space = 1; lift = footing(spot.x, spot.z); film(0); camera.position.copy(eye); gaze.copy(aim); camera.lookAt(gaze); camera.layers.set(within() ? WITHIN : 0); };
+  const pass = (dt: number) => {
+    if (place.deep && !inside && !opening && spot.z < -25) void unlock();
+    const way = place.deep && !swap && stage < 0 && me ? doorway(spot.x, spot.z) : null;
+    if (way) cross(indoors(way.to[1]), () => through(way));
+    if (!swap) return;
+    if (!swap.over) {
+      swap.part = Math.min(1, swap.part + dt / 0.24);
+      if (swap.part === 1 && (!swap.in || inside)) { const { then } = swap; swap.over = true; then.forEach(each => each()); land(); }
+      // The rooms did not come, so the doors stay shut.
+      else if (swap.part === 1 && missed) { swap.over = true; if (zone(spot.x, spot.z) === 'steps') spot.z = -55; else if (zone(spot.x, spot.z) === 'terrace') spot.x = Math.sign(spot.x) * 17; }
+    } else if ((swap.part -= dt / 0.45) <= 0) swap = null;
+    const part = Math.max(0, swap?.part ?? 0); place.warm.value = part * part * (3 - 2 * part);
+  };
+  const through = ({ to, turn }: Door) => {
+    [spot.x, spot.z] = to; look.yaw += turn; spot.face += turn; rest = 0; seat = home = came = null; there = up = false; swing = null;
+    const c = Math.cos(turn), s = Math.sin(turn); going.set(going.x * c + going.y * s, going.y * c - going.x * s);
+  };
   const gaze = new T.Vector3(0, 2.5, 0), head = new T.Vector3();
   /** Which corner a host stands at. Their giant does the talking for them. */
   let hosts = new Map<number, number>();
@@ -292,13 +369,14 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   /** Names float over the people closest to you, except guests, who have none worth reading. What somebody says is up over anyone, you as well, as far off as the chat carries. */
   const names = () => {
     const tags: (Tag & { away: number })[] = [];
-    for (const [n, { x: x_, z: z_, asideX, asideZ, hidden, now, part }] of people.people) {
+    for (const [n, { x: x_, z: z_, asideX, asideZ, hidden, now, part, tall }] of people.people) {
+      if (indoors(z_) !== within()) continue;
       const written = report.says(n), giant = written ? corners[hosts.get(n) ?? -1] : undefined;
       const x = giant?.x ?? x_ + asideX, z = giant?.z ?? z_ + asideZ;
       const away = Math.hypot(x - camera.position.x, z - camera.position.z);
       if (written ? hidden && !giant || away > 45 : hidden || away > (named.has(n) ? 17.5 : 16) || away < 1.6 || n === me || n >= FIRST && n < CAST) continue;
       const line = written ? written : regulars.is(n) ? regulars.says(n) : n >= CAST ? acting.says(n) : n === WHO && clock - paid.at > 0.9 && clock - paid.at < 4 ? 'Thank you!' : undefined; if (line === '' || !line && !report.named(n)) continue;
-      head.set(x, giant ? 6.7 * giant.s : part ? 2.2 + part.high : LOW[now] ?? 2.16, z).project(camera);
+      head.set(x, giant ? 6.7 * giant.s : part ? 2.2 + part.high : tall + (LOW[now] ?? 2.16), z).project(camera);
       const edge = line ? 1.25 : 1; if (head.z < 1 && Math.abs(head.x) < edge && Math.abs(head.y) < edge) tags.push({ n, x: (head.x + 1) / 2 * across, y: (1 - head.y) / 2 * down, size: T.MathUtils.clamp(8 / away, line ? 0.92 : 0.62, 1), line, away });
     }
     // Whoever speaks comes first, then the nearest name wins where two would sit on top of each other.
@@ -313,12 +391,12 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const react = (n: number, emote: number) => {
     const someone = people.people.get(n); people.emote(n, emote);
     if (someone && !someone.hidden) acting.copy(someone.x, someone.z, acts[emote - 1] ?? 'wave');
-    if (someone && !someone.hidden && Math.hypot(someone.x - camera.position.x, someone.z - camera.position.z) < 45) place.burst(someone.x, someone.z, emote);
+    if (someone && !someone.hidden && indoors(someone.z) === within() && Math.hypot(someone.x - camera.position.x, someone.z - camera.position.z) < 45) place.burst(someone.x, someone.z, emote, someone.tall);
   };
 
   // Visitors come and go behind your back, and the rest of the time they are where the clock says.
   const guests: ReturnType<typeof stroller>[] = [], spotted = new T.Vector3(); let strollers = 0, strolled = -1, dated = 0;
-  const guest = (k: number) => guests[k] ??= stroller(k, corners);
+  const guest = (k: number) => guests[k] ??= stroller(k, outer);
   const unseen = (x: number, z: number) => { spotted.set(x, 1, z).project(camera); return spotted.z > 1 || Math.abs(spotted.x) > 1.1 || Math.abs(spotted.y) > 1.3; };
   const stroll = (all = false) => {
     if (!me) return;
@@ -333,24 +411,30 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     }
   };
 
+  /** A place to stand in front of a stage, this far from its middle. */
+  const before_ = (x: number, z: number, turn: number, away: number, inner: boolean): [number, number] => {
+    if (!inner) return settle(x + Math.sin(turn) * away, z + Math.cos(turn) * away, corners);
+    for (let off = Math.max(6, away); off < 12; off += 0.2) { const to: [number, number] = [x + Math.sin(turn) * off, z + Math.cos(turn) * off]; if (stands(...to)) return to; }
+    return [x + 7, z];
+  };
   let before = 0, clock = 0;
   const frame = (dt: number) => {
-    clock += dt; step(dt); film(dt);
+    clock += dt; step(dt); pass(dt); film(dt);
     if (me) people.move(me, [spot.x, spot.z, spot.face, spot.move], true, seat);
     performs(); stroll(); acting.step(hour(), sound?.act, me && stage < 0 && glide === 0 ? { n: me, x: spot.x, z: spot.z } : null, camera.position); troop.step(hour(), sound?.act); regulars.step(dt, hour(), me && stage < 0 && glide === 0 ? { x: spot.x, z: spot.z, still: !spot.move || !!rest } : null, sound?.act); people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.landed, camera.position);
-    const free = mouse && !filming && (!touches.size || pressed >= 0 || aimed) ? mouse : null, mic = free ? at(free.x, free.y) : -1, cover = free ? under(free.x, free.y, mic) : '', over = cover ? -1 : mic; canvas.style.cursor = cover || over >= 0 ? 'pointer' : '';
+    const free = mouse && !filming && (!touches.size || pressed >= 0 || aimed) ? mouse : null, mic = free ? at(free.x, free.y) : -1, cover = free ? under(free.x, free.y, mic) : '', over = cover ? -1 : mic; canvas.style.cursor = cover || over >= 0 || free && (poster(free.x, free.y) || chair(free.x, free.y)) ? 'pointer' : '';
     place.tick(clock, dt, camera, canvas.height, over); wishes?.step(dt, camera, filming || stage >= 0 ? null : spot);
     renderer.info.reset(); place.draw(camera, clock); names();
     if (sound) {
       if (clock > counted) { counted = clock + 0.5; company = 0; for (const [n, { x, z }] of people.people) if (n !== me && (x - spot.x) ** 2 + (z - spot.z) ** 2 < 100) company++; }
       const { elements } = camera.matrixWorld; sound.step({ eye: camera.position, right: [elements[0], elements[2]], crowd: company, landed: people.landed, me, at: spot }, hour()); sound.show(place.show.into, since(hour()) < TOAST ? -1 : place.show.which, hour()); place.thump(sound.thump());
     }
-    const { index, away } = nearest(spot.x, spot.z, corners);
-    attend(); const by = beside(spot); report.near(index, away, thing, by && opens(by) ? by : '', rest);
+    const { index, away } = nearest(spot.x, spot.z, corners, ({ z }) => indoors(z) === indoors(spot.z));
+    attend(); const by = beside(spot), named_ = (one: Thing | '') => one === 'lounge' ? 'radio' : one; report.near(index, away, named_(thing), by && opens(by) ? named_(by) : building(spot.x, spot.z) ? 'board' : '', rest);
     if (index !== close) close = index;
   };
-  const keep = pace(looks(Math.min(ratio, Math.sqrt(most / (across * down || 1))), finger), light, (sharp, now) => { if (sharp !== ratio) { ratio = sharp; stale = true; } full = !now; place.shine(now < 1, now < 2); }, remember, finger);
-  place.shine(light < 1, light < 2);
+  const keep = pace(looks(Math.min(ratio, Math.sqrt(most / (across * down || 1))), finger), light, (sharp, now) => { if (sharp !== ratio) { ratio = sharp; stale = true; } full = !now; place.shine(now < 1, now < 2); bright = now < 1; inside?.shine(bright); }, remember, finger);
+  place.shine(light < 1, light < 2); bright = light < 1;
   let stuck = 0, full = !light, shown = 0, seen = 0;
   const loop = (now: number) => {
     const ms = Math.min(100, now - (before || now)); before = now;
@@ -423,28 +507,38 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       place.halls(halls);
     },
     stages: place.stages,
+    /** What the boards inside the Town Hall say. */
+    board(next: Board) { asked = next; inside?.board(next); },
     /** Takes you to the crowd at a corner. */
     visit(corner: number) {
       if (stage >= 0) return;
-      idle = 0; rise(); up = false; rest = 0;
+      const inner = indoors(corners[corner].z), far = inner !== within();
+      const go = () => {
+      idle = 0; rise(); up = false; rest = 0; home = null;
       const { x, z, s } = corners[corner], turn = heading(corners[corner]) + (Math.random() - 0.5) * 0.7, away = (5.5 + Math.random() * 2) * s;
-      [spot.x, spot.z] = settle(x + Math.sin(turn) * away, z + Math.cos(turn) * away, corners);
-      look.yaw = Math.atan2(spot.x - x, spot.z - z); look.pitch = -0.1; spot.face = look.yaw + Math.PI; fly();
+      [spot.x, spot.z] = before_(x, z, turn, away, inner);
+      look.yaw = Math.atan2(spot.x - x, spot.z - z); look.pitch = -0.1; spot.face = look.yaw + Math.PI; if (!far) fly();
+      };
+      if (far) cross(inner, go); else go();
     },
     /** Opens something as a tap would, or lets go of it. */
     hold,
     stick: (x: number, y: number) => wish.set(x, y),
     /** Stand at a corner as its host, or step down again. */
     host(corner: number) {
-      rise(); up = false;
-      if (corner !== stage) fly();
+      const inner = corner >= 0 ? indoors(corners[corner].z) : within(), far = inner !== within();
+      const go = () => {
+      rise(); up = false; home = null;
+      if (corner !== stage && !far) fly();
       if (corner < 0 && stage >= 0) {
         const { x, z, s } = corners[stage], turn = heading(corners[stage]);
-        [spot.x, spot.z] = settle(x + Math.sin(turn) * 4.4 * s, z + Math.cos(turn) * 4.4 * s, corners);
+        [spot.x, spot.z] = before_(x, z, turn, 4.4 * s, inner);
         look.yaw = turn; spot.face = turn + Math.PI;
       }
       if (corner >= 0) { spot.x = corners[corner].x; spot.z = corners[corner].z; spot.move = 0; spot.face = heading(corners[corner]); look.yaw = look.pitch = 0; }
       stage = corner; showing = wanted = turned = 0;
+      };
+      if (far || swap && !swap.over) cross(inner, go); else go();
     },
     /** The sound of the evening, off or on, and in the background while someone speaks. */
     quiet: (yes: boolean) => sound?.quiet(yes),
@@ -462,7 +556,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     get dead() { return dead; },
     dispose() {
       dead = true; stop.abort(); watch.disconnect(); renderer.setAnimationLoop(null);
-      sound?.dispose(); place.dispose(); people.dispose();
+      sound?.dispose(); place.dispose(); people.dispose(); inside?.dispose();
       scene.traverse(object => {
         const { geometry, material } = object as T.Mesh;
         geometry?.dispose?.();

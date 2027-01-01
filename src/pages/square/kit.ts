@@ -258,7 +258,7 @@ export function worn(who: Worn, shared: Record<string, T.IUniform>, fine: boolea
         int bone = int(hold.y); vec3 p = pose(cell(1)), was_ = pose(cell(2)); vec4 stand = cell(0), q = swing(p, bone); float was = cell(10).x, low = smoothstep(1.4, .45, position.y); vec3 from = position;
         if (paint.a > 4.5) from += low * vec3(.02 * sin(time * 1.3 + position.x * 5.), 0., -.035 + .03 * sin(time * 1.7 + position.x * 9.));
         vec3 at = spin(q, from) + shift(p, bone), n = spin(q, normal); if (was > .002) at = mix(at, spin(swing(was_, bone), from) + shift(was_, bone), was);
-        float c = cos(stand.z), s = sin(stand.z); mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c); at = turn * at * stand.w + vec3(stand.x, fract(cell(10).y), stand.y);
+        float c = cos(stand.z), s = sin(stand.z); mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c); at = turn * at * stand.w + vec3(stand.x, fract(cell(10).y) * 16., stand.y);
         vAt = at; vN = turn * n; vPaint = paint; vRow = int(hold.x); gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.); if (on[int(whose.x)] < .5 || whose.y > wand) gl_Position = vec4(2., 2., 2., 1.);
       }`,
     fragmentShader: `uniform sampler2D rows; uniform vec3 flash; varying vec3 vAt, vN; varying vec4 vPaint; flat varying int vRow; ${haze} ${thin}

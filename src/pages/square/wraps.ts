@@ -83,7 +83,7 @@ export function wraps(scene: T.Scene, shared: Record<string, T.IUniform>, most: 
         if (was > .002) at = mix(at, spin(swing(q_, ${NECK}), from) + shift(q_, ${NECK}), was);
         // Too far away to see, it shrinks into the collar.
         vec3 mid = spin(q, necks[sex]) + shift(p, ${NECK}); at = mix(mid, at, hold.y); float c = cos(stand.z), s = sin(stand.z); mat3 turn = mat3(c, 0., -s, 0., 1., 0., s, 0., c);
-        at = turn * at * stand.w + vec3(stand.x, fract(cell(10).y), stand.y); vAt = at; vN = turn * n; vUv = uv; vRow = int(hold.x); vOwner = vec3(stand.x, clamp(cameraPosition.y, 0., 1.7), stand.y); gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
+        at = turn * at * stand.w + vec3(stand.x, fract(cell(10).y) * 16., stand.y); vAt = at; vN = turn * n; vUv = uv; vRow = int(hold.x); vOwner = vec3(stand.x, clamp(cameraPosition.y, 0., 1.7), stand.y); gl_Position = projectionMatrix * viewMatrix * vec4(at, 1.);
       }`,
     fragmentShader: `uniform sampler2D rows; uniform vec3 flash; varying vec3 vAt, vN, vOwner; varying vec2 vUv; flat varying int vRow; ${haze} ${thin}
       vec3 yarn(float which) { return which < .2 ? vec3(.5, .035, .04) : which < .38 ? vec3(.62, .34, .05) : which < .54 ? vec3(.62, .56, .46) : which < .7 ? vec3(.05, .16, .2) : which < .85 ? vec3(.07, .09, .26) : vec3(.1, .2, .1); }
@@ -105,7 +105,7 @@ export function wraps(scene: T.Scene, shared: Record<string, T.IUniform>, most: 
       void main() {
         float k = position.z, seed = fract(hold.x * .618), t = fract(time * (.23 + .06 * seed) + seed * 7.) * 2.6 - k * .06; on = position.xy; if (t < 0. || t > 1.) { gl_Position = vec4(2., 2., 2., 1.); return; }
         int sex = int(cell(9).a + .5); vec3 p = pose(cell(1)); vec4 stand = cell(0), head = cell(9), q = swing(p, ${HEAD}); vec3 at = spin(q, mouths[sex]) + shift(p, ${HEAD}), out_ = spin(q, vec3(0., -.1, 1.)); float a = stand.z + head.x * head.z, go = 1. - (1. - t) * (1. - t);
-        float c_ = cos(stand.z), s_ = sin(stand.z), ca = cos(a), sa = sin(a); at = mat3(c_, 0., -s_, 0., 1., 0., s_, 0., c_) * at * stand.w + vec3(stand.x, fract(cell(10).y), stand.y);
+        float c_ = cos(stand.z), s_ = sin(stand.z), ca = cos(a), sa = sin(a); at = mat3(c_, 0., -s_, 0., 1., 0., s_, 0., c_) * at * stand.w + vec3(stand.x, fract(cell(10).y) * 16., stand.y);
         at += vec3(sa, 0., ca) * (.04 + (.34 + .07 * k) * go) + vec3(.05 * sin(k * 2.4 + seed * 9.), .1 * t * t + .025 * k * t, .05 * cos(k * 2.4 + seed * 9.)) * t + vec3(0., out_.y * .2 * go, 0.);
         vec4 e = viewMatrix * vec4(at, 1.); float away = -e.z; e.xy += on * (.035 + .15 * go * (.8 + .2 * k)); gl_Position = projectionMatrix * e;
         c = vec4((vec3(.2, .2, .28) + cell(4).rgb * .5 + cell(5).rgb * .4), .8 * smoothstep(0., .12, t) * (1. - t) * (1. - t) * hold.y * smoothstep(.5, 1.4, away)); }`,
@@ -114,6 +114,8 @@ export function wraps(scene: T.Scene, shared: Record<string, T.IUniform>, most: 
   const all = [worn, breath]; all.forEach(mesh => { mesh.frustumCulled = false; mesh.visible = false; scene.add(mesh); }); breath.renderOrder = 8;
   const count = [0, 0];
   return {
+    /** What is worn. The breath only shows out in the cold. */
+    worn,
     clear() { count[0] = count[1] = 0; },
     /** far: how many metres away, for the eye. open: whether there is room for a scarf at all. */
     show(row: number, far: number, open: boolean) { if (open && row * 0.618 % 1 < 0.64 && far < 24 && count[0] < most) held[0].setXY(count[0]++, row, Math.min(1, (24 - far) / 4)); if (far < 15 && count[1] < most) held[1].setXY(count[1]++, row, Math.min(1, (15 - far) / 5)); },
