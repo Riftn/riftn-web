@@ -7038,6 +7038,18 @@
     "receivingWalletHint": "账户会转到一个至少登录过一趟 Riftn 的空钱包。先用新钱包登录一趟，再把它的地址贴到此地。"
   },
   "stories": {
+    "tag": {
+      "moment": "故事",
+      "stage": "舞臺",
+      "stream": "直播",
+      "lobby": "大廳",
+      "square": "廣場",
+      "replay": "重播",
+      "mint": "鑄造",
+      "event": "活動",
+      "post": "新聞",
+      "tv": "電視"
+    },
     "create": "创作",
     "goLive": "上线",
     "uploading": "上傳中…",

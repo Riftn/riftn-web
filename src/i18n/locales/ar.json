@@ -10809,6 +10809,18 @@
     "shareTitle": "@{{handle}} معروض للبيع على Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "قصة",
+      "stage": "صوت",
+      "stream": "مباشر",
+      "lobby": "لوبي",
+      "square": "ساحة",
+      "replay": "إعادة",
+      "mint": "سك",
+      "event": "فعالية",
+      "post": "أخبار",
+      "tv": "تلفاز"
+    },
     "couldNotPrepare": "تعذّر تجهيز قصتك. حاول مرة أخرى.",
     "jumpTo": "الانتقال إلى القصة {{number}}",
     "seek": "تقدم القصة",
@@ -28416,6 +28428,7 @@
     "siteDisconnected": "تم فصل موقعك"
   },
   "square": {
+    "barName": "ساحة اللقاءات",
     "freeStage": "منصة متاحة",
     "boardOpen": "شاهد ما يطلبه الناس",
     "boardNewest": "أحدث الطلبات",

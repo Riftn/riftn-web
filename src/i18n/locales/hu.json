@@ -7147,6 +7147,18 @@
     "shareTitle": "@{{handle}} eladó a Riftn-on"
   },
   "stories": {
+    "tag": {
+      "moment": "Sztori",
+      "stage": "Színpad",
+      "stream": "Élő",
+      "lobby": "Lobbi",
+      "square": "Tér",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Event",
+      "post": "Hírek",
+      "tv": "TV"
+    },
     "create": "Létrehozás",
     "goLive": "Élő közvetítés",
     "addStory": "Történet hozzáadása",

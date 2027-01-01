@@ -7118,6 +7118,18 @@
     "shareTitle": "@{{handle}} Riftn تي وڪري لاءِ آهي"
   },
   "stories": {
+    "tag": {
+      "moment": "اسٽوري",
+      "stage": "اسٽيج",
+      "stream": "لائيو",
+      "lobby": "لابي",
+      "square": "چوڪ",
+      "replay": "ريپلي",
+      "mint": "Mint",
+      "event": "ايونٽ",
+      "post": "خبرون",
+      "tv": "TV"
+    },
     "create": "ٺاھيو",
     "goLive": "رهندا وڃو",
     "addStory": "ڪهاڻي شامل ڪريو",

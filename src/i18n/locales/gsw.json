@@ -7156,6 +7156,18 @@
     "shareTitle": "@{{handle}} is für Verkauf auf Riftn."
   },
   "stories": {
+    "tag": {
+      "moment": "Story",
+      "stage": "Bühni",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Platz",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Event",
+      "post": "News",
+      "tv": "TV"
+    },
     "create": "Erstellen",
     "goLive": "Live gehen",
     "addStory": "Story hinzufügen",

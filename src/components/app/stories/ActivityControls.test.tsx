@@ -209,4 +209,12 @@ describe('the foot of an activity page', () => {
     expect(screen.getByText('Lobby full')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Join' })).toBeDisabled();
   });
+
+  it('always has room in the square, and sits the people who are in', () => {
+    const seat = vi.fn();
+    draw({ kind: 'square', show: { type: 'lobby', game: 'G', players: 1240, max: Infinity, cover: '', faces: ['/a.png', '/b.png'], seat } });
+    expect([...document.querySelectorAll('[data-seat] img')].map(img => img.getAttribute('src'))).toEqual(['/a.png', '/b.png']);
+    fireEvent.click(screen.getByRole('button', { name: 'Join' }));
+    expect(seat).toHaveBeenCalled();
+  });
 });

@@ -7476,6 +7476,18 @@
     "shareTitle": "@{{handle}} đang được bán trên Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Story",
+      "stage": "Audio",
+      "stream": "Live",
+      "lobby": "Sảnh",
+      "square": "Square",
+      "replay": "Xem lại",
+      "mint": "Mint",
+      "event": "Sự kiện",
+      "post": "Tin tức",
+      "tv": "TV"
+    },
     "captionStyles": {
       "script": "Kịch bản",
       "minimal": "Tối giản",

@@ -7147,6 +7147,18 @@
     "shareTitle": "@{{handle}} je na prodaju na Riftnu"
   },
   "stories": {
+    "tag": {
+      "moment": "Priča",
+      "stage": "Audio",
+      "stream": "Uživo",
+      "lobby": "Lobi",
+      "square": "Trg",
+      "replay": "Repriza",
+      "mint": "Mint",
+      "event": "Događaj",
+      "post": "Vijesti",
+      "tv": "TV"
+    },
     "create": "Kreiraj",
     "goLive": "Kreni uživo",
     "addStory": "Dodaj priču",

@@ -2,7 +2,7 @@ import { useLayoutEffect } from 'react';
 import { rowOwner, saveActivityRow } from '@/lib/activity-first-paint';
 import { badgeImage } from '@/lib/staking-badges';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import { beforeAll, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { expectedShelfSeat } from '@/lib/story-shelf-seat';
 import { ImmersiveDesktopContext } from '@/lib/feed-view-mode';
 import { StoryShelf } from './StoryShelf';
@@ -10,10 +10,11 @@ import { useStoriesStore } from '@/store/storiesStore';
 import { markActivityViewed } from '@/lib/activity-viewed';
 import { setActivityBarHidden, setActivityItemsHidden, setActivityView } from '@/lib/activity-shelf-preferences';
 
-vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => ({ rows: prefs.rows, tv: prefs.tv, openTv: vi.fn(), loading: false }) }));
-vi.mock('@/hooks/use-game-lobbies', () => ({ useGameLobbies: () => [], useGameLobbiesLoading: () => false }));
-const prefs = vi.hoisted(() => ({ guest: false, storiesEnabled: true, fetching: false, hiddenBadge: false, extra: 0, rows: [] as unknown[], tv: null as unknown, ownStory: false, onAir: false }));
-const actions = vi.hoisted(() => ({ openLive: vi.fn(), block: vi.fn() }));
+vi.mock('./useExtraActivity', () => ({ useExtraActivity: () => ({ rows: prefs.rows, tv: prefs.tv, openTv: vi.fn(), openSquare: actions.openSquare, loading: false }) }));
+vi.mock('@/hooks/use-game-lobbies', async original => ({ ...await original<object>(), useGameLobbies: () => prefs.rooms, useGameLobbiesLoading: () => false }));
+vi.mock('@/hooks/use-square-now', () => ({ useSquareCrowd: () => ({ square: prefs.square, loading: false }) }));
+const prefs = vi.hoisted(() => ({ guest: false, storiesEnabled: true, fetching: false, hiddenBadge: false, extra: 0, rows: [] as unknown[], tv: null as unknown, square: null as unknown, rooms: [] as unknown[], ownStory: false, onAir: false }));
+const actions = vi.hoisted(() => ({ openLive: vi.fn(), openSquare: vi.fn(), block: vi.fn() }));
 vi.mock('@/hooks/use-block-author', () => ({ useBlockAuthor: () => ({ blockAuthor: actions.block }) }));
 vi.mock('@/hooks/use-badge-balance', () => ({
   useBadgeBalance: (address: string) => ({
@@ -468,4 +469,60 @@ it('reserves both rows on immersive home and clears the extra space on ordinary 
   expect(expectedShelfSeat()).toBe('both');
   view.rerender(<StoryShelf />);
   expect(expectedShelfSeat()).toBe('row');
+});
+
+describe('a place with many people in it', () => {
+  const face = (address: string) => ({ address, name: '@' + address, avatar: `/${address}.png` });
+  const room = (host: string, more: object) => ({ code: 'ABCDEF', name: 'Floor', host: '@' + host, hostAddress: host, hostAvatar: null, players: 1, max: 16, ...more });
+  afterEach(() => { prefs.square = null; prefs.rooms = []; act(() => setActivityItemsHidden(['square', 'lobby:ABCDEF'], false)); });
+  const tile = (kind: string) => document.querySelector<HTMLElement>(`[data-kind="place"][data-activity="${kind}"]`);
+
+  it('shows the square once, with the faces that may be shown and how many more', () => {
+    // 'stranger' did not pass the check for this reader.
+    prefs.square = { people: 1240, halls: [], faces: ['host', 'minter', 'stranger', 'late', 'soon'].map(face) };
+    render(<StoryShelf />);
+    expect(tile('square')!.querySelectorAll('[data-st-crowd] > img')).toHaveLength(3);
+    expect(tile('square')!.innerHTML).not.toContain('stranger');
+    expect(tile('square')!.querySelector('[data-st-crowd] > b')).toHaveTextContent('+1.2K');
+    expect(tile('square')).toHaveAccessibleName('Town Hall, Square, 1.2K here');
+    // The people in it keep their own tiles.
+    expect(screen.getByRole('button', { name: 'Live now' })).toBeInTheDocument();
+  });
+
+  it('shows the picture of the square and the number when nobody can be shown', () => {
+    prefs.square = { people: 2, halls: [] };
+    render(<StoryShelf />);
+    expect(tile('square')!.querySelector('[data-st-crowd] > img')).toHaveAttribute('src', expect.stringContaining('/square/door'));
+    expect(tile('square')!.querySelector('[data-st-crowd] > b')).toHaveTextContent(/^2$/);
+  });
+
+  it('opens its page first, and walks in from there', () => {
+    prefs.square = { people: 2, halls: [{ name: 'ann', title: 'What next?' }], faces: [face('host'), face('late')] };
+    render(<StoryShelf />);
+    fireEvent.click(tile('square')!);
+    const { entries, author } = useStoriesStore.getState().viewer!;
+    const page = entries[author].items[0].activity!;
+    expect(page).toMatchObject({ kind: 'square', title: 'What next?', share: '/square', show: { players: 2, max: Infinity } });
+    act(() => page.main.run());
+    expect(actions.openSquare).toHaveBeenCalledOnce();
+  });
+
+  it('gathers everyone on a floor of HQ, and leaves someone alone in a game their own tile', () => {
+    prefs.rooms = [
+      room('host', { code: 'ABCDEF-host', hqFloor: 'ABCDEF', players: 3 }), room('late', { code: 'ABCDEF-late', hqFloor: 'ABCDEF', players: 3 }),
+      room('soon', { code: 'GHJKL' }),
+    ];
+    render(<StoryShelf />);
+    expect(document.querySelectorAll('[data-kind="place"]')).toHaveLength(1);
+    expect(tile('lobby')).toHaveAccessibleName('Riftn HQ, Lobby, 3/16');
+    expect(tile('lobby')!.querySelector('[data-st-crowd]')!.children).toHaveLength(3);
+    expect(screen.getByRole('button', { name: '@soon, Chartopia, 1/16' })).toBeInTheDocument();
+  });
+
+  it('can be hidden from the row', () => {
+    prefs.square = { people: 2, halls: [], faces: [face('host')] };
+    render(<StoryShelf />);
+    act(() => setActivityItemsHidden(['square'], true));
+    expect(tile('square')).toBeNull();
+  });
 });

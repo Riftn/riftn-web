@@ -10778,6 +10778,18 @@
     "shareTitle": "@{{handle}} te koop op Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Story",
+      "stage": "Stage",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Plein",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Event",
+      "post": "Nieuws",
+      "tv": "TV"
+    },
     "couldNotPrepare": "Je verhaal kon niet worden klaargemaakt. Probeer opnieuw.",
     "jumpTo": "Ga naar verhaal {{number}}",
     "seek": "Voortgang van het verhaal",
@@ -28331,6 +28343,7 @@
     "siteDisconnected": "Je site is ontkoppeld"
   },
   "square": {
+    "barName": "Town Hall",
     "freeStage": "Vrij podium",
     "boardOpen": "Bekijk wat mensen vragen",
     "boardNewest": "Nieuwste verzoeken",

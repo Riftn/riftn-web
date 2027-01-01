@@ -52,8 +52,13 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-shelf] {
   padding-inline-start: calc((var(--st-pill-height) - var(--st-avatar-size)) / 2 - 1px);
 }
 /* A busy row (more than 6 up on phones, 12 on desktop) shows faces only. */
-html [data-story-shelf][data-avatars-only] { margin: 4px 0 4px; }
+/* Every word tag hangs the same 4px under its ring, whatever the word's length
+   or the ring's shape. --st-tag-mid is the tag's middle, up from the ring's foot. */
+html [data-story-shelf][data-avatars-only] { --st-tag-mid: 4px; margin: 4px 0 4px; padding-bottom: 6px; }
 @media (min-width: 1024px) { html [data-story-shelf][data-avatars-only] { margin: 4px 0 14px; } }
+/* The 4px the tags hang in come off the space below, so the feed stays put. On the
+   parent: the row's own margin merges with the feed's, and would take nothing off. */
+:not(.scroller-activity):has(> [data-story-shelf][data-avatars-only]) { margin-bottom: -4px; }
 html [data-story-shelf][data-avatars-only] > [data-story-tile]:not([data-kind='create']) {
   --st-avatar-size: 44px;
   flex: 0 0 52px;
@@ -103,14 +108,14 @@ html [data-story-shelf][data-avatars-only] [data-story-tile][data-activity] [dat
   --tag-half: calc(var(--tag-width, 40px) / 2 - 8px);
   mask:
     linear-gradient(#000 0 0),
-    linear-gradient(#000 0 0) 50% 100% / calc(2 * var(--tag-half)) 18px no-repeat,
-    radial-gradient(circle at calc(50% - var(--tag-half)) calc(100% - 8px), #000 9.5px, #0000 10px),
-    radial-gradient(circle at calc(50% + var(--tag-half)) calc(100% - 8px), #000 9.5px, #0000 10px),
+    linear-gradient(#000 0 0) 50% calc(100% + 9px - var(--st-tag-mid)) / calc(2 * var(--tag-half)) 18px no-repeat,
+    radial-gradient(circle at calc(50% - var(--tag-half)) calc(100% - var(--st-tag-mid)), #000 9.5px, #0000 10px),
+    radial-gradient(circle at calc(50% + var(--tag-half)) calc(100% - var(--st-tag-mid)), #000 9.5px, #0000 10px),
     var(--st-plus-cut, linear-gradient(#0000 0 0));
   mask-composite: exclude, add, add, add;
 }
 html[data-theme='war'] [data-story-shelf][data-avatars-only] [data-story-tile][data-activity] [data-st-avatar] {
-  mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) 50% 100% / calc(var(--tag-width, 40px) + 4px) 18px no-repeat, var(--st-plus-cut, linear-gradient(#0000 0 0));
+  mask: linear-gradient(#000 0 0), linear-gradient(#000 0 0) 50% calc(100% + 9px - var(--st-tag-mid)) / calc(var(--tag-width, 40px) + 4px) 18px no-repeat, var(--st-plus-cut, linear-gradient(#0000 0 0));
   mask-composite: exclude, add;
 }
 /* Tags hidden from the row's menu: whole faces, rings as before. */
@@ -132,16 +137,20 @@ html [data-story-shelf][data-avatars-only][data-tags-hidden] [data-story-tile][d
 [data-st-line]:has([data-st-tag]) { display: flex; align-items: center; gap: 5px; margin-top: 3px; line-height: 15px; }
 [data-st-detail] { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
 html [data-story-shelf]:not([data-avatars-only]) > [data-story-tile][data-activity] { padding-inline-end: 7px; }
-/* Faces only: the tag sits on the bottom of the face, inside the row's height. */
+/* Faces only: the tag hangs off the foot of the ring. */
 [data-st-face-tag] {
   position: absolute;
   left: 50%;
-  bottom: 0;
+  bottom: calc(var(--st-tag-mid, 4px) - 8px);
   z-index: 3;
   height: 16px;
   line-height: 16px;
   transform: translateX(-50%);
   pointer-events: none;
+  /* The words all fit. Should a font draw one wider, it still never meets the next. */
+  max-width: 56px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 [data-story-tile] {
   --st-avatar-size: 36px;
@@ -220,6 +229,41 @@ html:is([data-theme='light'], [data-system-tone='light']) [data-story-tile] {
 [data-story-tile][data-kind='me'][data-seen='true'] [data-st-avatar] { border-color: var(--st-ring-seen); }
 /* Close Friends: a green ring until it's watched. */
 [data-story-tile][data-close-friends][data-seen='false'] [data-st-avatar] { border-color: #22c55e; }
+/* A place with many people in it: their faces overlap in a row inside one ring,
+   then a circle with how many more. Every face is as big as anyone else's. */
+[data-story-tile][data-kind='place'] {
+  --st-lap: calc(var(--st-avatar-size) * 0.36);
+  --st-crowd-width: calc(var(--st-avatar-size) + (var(--st-circles, 1) - 1) * (var(--st-avatar-size) - var(--st-lap)) + 2 * var(--st-ring-spread));
+  &:has([data-st-crowd='2']) { --st-circles: 2; }
+  &:has([data-st-crowd='3']) { --st-circles: 3; }
+  &:has([data-st-crowd='4']) { --st-circles: 4; }
+}
+html [data-story-shelf] > [data-story-tile][data-kind='place'] { flex: 0 0 auto; }
+html [data-story-shelf][data-avatars-only] > [data-story-tile][data-kind='place'] { flex: 0 0 var(--st-crowd-width); }
+[data-story-tile][data-kind='place'] [data-st-text] { flex: none; max-width: 132px; }
+[data-story-tile] [data-st-avatar][data-st-crowd] { display: flex; width: var(--st-crowd-width); border-radius: 99px; background: none; }
+/* Already viewed: the ring goes faint, the faces keep their size. */
+[data-story-tile][data-kind='place'][data-seen='true'] [data-st-avatar] { padding: var(--st-ring-gap-width); border: var(--st-ring-width) solid var(--st-ring-seen); }
+[data-st-crowd] > * {
+  flex: none;
+  width: var(--st-avatar-size);
+  height: var(--st-avatar-size);
+  border-radius: 50%;
+  object-fit: cover;
+  background: rgb(127 127 135 / 0.25);
+}
+[data-st-crowd] > * + * { margin-inline-start: calc(-1 * var(--st-lap)); }
+/* Each face is cut out around the next one, so the theme shows between them. */
+[data-st-crowd] > :not(:last-child) {
+  --st-next: calc(150% - var(--st-lap));
+  mask: radial-gradient(circle at var(--st-next) 50%, #0000 calc(var(--st-avatar-size) / 2 + 1.5px), #000 calc(var(--st-avatar-size) / 2 + 2px));
+}
+html[dir='rtl'] [data-st-crowd] > :not(:last-child) { --st-next: calc(-50% + var(--st-lap)); }
+/* Square themes: a straight edge between square faces. */
+html:is([data-theme='minimal'], [data-theme='light'], [data-theme='war']) [data-st-crowd] > :not(:last-child) { mask: linear-gradient(to var(--st-far, right), #000 calc(100% - var(--st-lap) - 1.5px), #0000 0); }
+html[dir='rtl'] [data-st-crowd] { --st-far: left; }
+[data-st-crowd] > b { display: grid; place-items: center; background: var(--tag); color: var(--tag-ink); font-size: 12px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+html [data-story-shelf]:not([data-avatars-only]) [data-st-crowd] > b[data-long] { font-size: 10px; }
 [data-st-text] { display: flex; flex-direction: column; min-width: 0; flex: 1 1 auto; }
 [data-story-tile] [data-st-label] {
   display: flex;
@@ -381,6 +425,11 @@ html [data-story-shelf] > [data-story-tile][data-activity][data-paint] { animati
   pointer-events: none;
   animation: st-brush 640ms cubic-bezier(0.45, 0, 0.1, 1) var(--st-at) both, st-brush-ink 640ms linear var(--st-at) both;
 }
+/* A place: its ring is drawn round all of its faces, without the brush tip. */
+[data-story-tile][data-kind='place'][data-paint]::before { left: calc(var(--st-face-x) - var(--st-ringed) / 2); width: var(--st-crowd-width); border-radius: 99px; }
+html[dir='rtl'] [data-story-tile][data-kind='place'][data-paint]::before { left: auto; right: calc(25px - var(--st-ringed) / 2); }
+html [data-story-shelf][data-avatars-only] > [data-story-tile][data-kind='place'][data-paint]::before { left: 0; right: auto; }
+[data-story-tile][data-kind='place'][data-paint]::after { display: none; }
 /* Square themes: no round brush tip cutting across the corners. */
 html:is([data-theme='minimal'], [data-theme='light'], [data-theme='war']) [data-story-tile][data-paint]::after { display: none; }
 [data-story-tile][data-paint][data-close-friends][data-seen='false']::before { border-color: #22c55e; }
@@ -396,15 +445,15 @@ html [data-story-shelf] [data-story-tile][data-activity][data-paint][data-paint]
 html:not([data-theme='war']) [data-story-shelf][data-avatars-only]:not([data-tags-hidden]) > [data-story-tile][data-activity][data-paint] {
   --st-cut-half: calc((var(--tag-width, 40px) / 2 - 8px) * var(--st-notch));
   --st-cut:
-    linear-gradient(#000 0 0) 50% calc(100% - 9px + 9px * var(--st-notch)) / calc(2 * var(--st-cut-half)) calc(18px * var(--st-notch)) no-repeat,
-    radial-gradient(circle at calc(50% - var(--st-cut-half)) calc(100% - 8px), #000 calc(9.5px * var(--st-notch)), #0000 calc(10px * var(--st-notch))),
-    radial-gradient(circle at calc(50% + var(--st-cut-half)) calc(100% - 8px), #000 calc(9.5px * var(--st-notch)), #0000 calc(10px * var(--st-notch))),
+    linear-gradient(#000 0 0) 50% calc(100% - var(--st-tag-mid) + 9px * var(--st-notch)) / calc(2 * var(--st-cut-half)) calc(18px * var(--st-notch)) no-repeat,
+    radial-gradient(circle at calc(50% - var(--st-cut-half)) calc(100% - var(--st-tag-mid)), #000 calc(9.5px * var(--st-notch)), #0000 calc(10px * var(--st-notch))),
+    radial-gradient(circle at calc(50% + var(--st-cut-half)) calc(100% - var(--st-tag-mid)), #000 calc(9.5px * var(--st-notch)), #0000 calc(10px * var(--st-notch))),
     var(--st-plus-cut, linear-gradient(#0000 0 0));
   & [data-st-avatar] { mask: linear-gradient(#000 0 0), var(--st-cut); mask-composite: exclude, add, add, add; }
   &::before { mask: conic-gradient(#000 var(--st-draw), #0000 calc(var(--st-draw) + 1.5deg)), var(--st-cut); mask-composite: subtract, add, add, add; }
 }
 html[data-theme='war'] [data-story-shelf][data-avatars-only]:not([data-tags-hidden]) > [data-story-tile][data-activity][data-paint]::before {
-  mask: conic-gradient(#000 var(--st-draw), #0000 calc(var(--st-draw) + 1.5deg)), linear-gradient(#000 0 0) 50% 100% / calc(var(--tag-width, 40px) + 4px) 18px no-repeat, var(--st-plus-cut, linear-gradient(#0000 0 0));
+  mask: conic-gradient(#000 var(--st-draw), #0000 calc(var(--st-draw) + 1.5deg)), linear-gradient(#000 0 0) 50% calc(100% + 9px - var(--st-tag-mid)) / calc(var(--tag-width, 40px) + 4px) 18px no-repeat, var(--st-plus-cut, linear-gradient(#0000 0 0));
   mask-composite: subtract, add;
 }
 [data-story-tile][data-paint] [data-st-face-tag] { animation: st-tag 280ms cubic-bezier(0.25, 0.8, 0.25, 1) calc(var(--st-at) + 470ms) both; }

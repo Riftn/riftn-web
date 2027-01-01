@@ -1,10 +1,13 @@
-import { byLatest, colors, detailOf, elapsed, isSoftTag, tagFills, tagWord, timeLeft, type ActivityKind, type Extra } from './activity';
+import { byLatest, colors, detailOf, elapsed, isSoftTag, shortTag, tagFills, tagWord, timeLeft, type ActivityKind, type Extra } from './activity';
 import { activityItem, groupFor, type ActivityPlay } from './activity-play';
 import { useExtraActivity } from './useExtraActivity';
 import { TV_FACE, TV_SCENE, tvKey, tvPath } from '@/lib/shelf-tv';
 import { tvSound } from '@/lib/tv-sound';
 import { openedVideoMuted } from '@/lib/video-preferences';
-import { roomPlace, useGameLobbies, useGameLobbiesLoading } from '@/hooks/use-game-lobbies';
+import { roomPlace, useGameLobbies, useGameLobbiesLoading, type PlaceFace } from '@/hooks/use-game-lobbies';
+import { useSquareCrowd } from '@/hooks/use-square-now';
+import { gatherRooms, PLACE_FACES, SQUARE_KEY } from '@/lib/activity-places';
+import { scene } from '@/lib/square-season';
 import { useIsDesktopViewport } from '@/hooks/use-is-desktop';
 import { isPhoneWelcome } from '@/hooks/use-welcome-focus';
 import { lobbyFace, useLobbyDetails } from '@/components/app/arcade/LobbyDetails';
@@ -115,22 +118,28 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
   const immersiveDesktop = useImmersiveDesktop();
   const roomsNow = useGameLobbies();
   const roomsLoading = useGameLobbiesLoading();
+  const { square: squareNow, loading: squareLoading } = useSquareCrowd();
   const owner = rowOwner(isAuthenticated ? walletAddress : null, canSeeMature);
   const saved = useMemo(() => savedActivityRow(owner), [owner]);
   const steadyFaces = useSteadyLook(`${owner}|${isDesktop}|${immersiveDesktop}`);
-  const { rows: extrasNow, tv: tvNow, openTv: goTv, openRow, loading: extrasLoading } = useExtraActivity(walletAddress || '', liveSource, !saved);
-  const liveHosts = [...new Set(liveNow.map(item => (item.wallet || '').toLowerCase()).filter(Boolean).concat(roomsNow.map(room => room.hostAddress.toLowerCase()), extrasNow.map(row => row.wallet.toLowerCase())))].slice(0, 100).sort().join(',');
+  const { rows: extrasNow, tv: tvNow, openTv: goTv, openSquare: goSquare, openRow, loading: extrasLoading } = useExtraActivity(walletAddress || '', liveSource, !saved);
+  const liveHosts = [...new Set(liveNow.map(item => (item.wallet || '').toLowerCase()).filter(Boolean).concat(roomsNow.map(room => room.hostAddress.toLowerCase()), extrasNow.map(row => row.wallet.toLowerCase()),
+    [...(squareNow?.faces ?? []), ...roomsNow.flatMap(room => room.faces ?? [])].map(face => face.address.toLowerCase())))].slice(0, 100).sort().join(',');
   const { storiesEnabled: storiesOn, storiesSettingLoading } = useStoriesEnabled();
   const { data: shelfNow, isLoading, isFetching, isError } = useStoryShelf(liveHosts, canSeeMature, storiesOn || !!liveHosts, liveLoading || extrasLoading);
   // The shelf checks the hosts of everything else once they are all in, so
   // the row is complete when that check is back.
   const vetting = !!shelfNow && !isError && (shelfNow.askedHosts ?? '') !== liveHosts;
-  const ready = !storiesSettingLoading && !(isLoading && !shelfNow) && !isFetching && !liveLoading && !extrasLoading && !roomsLoading && !vetting;
-  const row = useSteadyRow({ live: liveNow, rooms: roomsNow, extras: extrasNow, tv: tvNow, storiesEnabled: storiesOn, data: shelfNow }, ready, owner, saved);
+  const ready = !storiesSettingLoading && !(isLoading && !shelfNow) && !isFetching && !liveLoading && !extrasLoading && !roomsLoading && !squareLoading && !vetting;
+  const row = useSteadyRow({ live: liveNow, rooms: roomsNow, extras: extrasNow, tv: tvNow, square: squareNow, storiesEnabled: storiesOn, data: shelfNow }, ready, owner, saved);
   const holding = !row;
-  const { live, rooms, extras: rows, tv: tvUp, storiesEnabled, data } = row ?? EMPTY_ROW;
+  const { live, rooms, extras: rows, tv: tvUp, square: squareUp, storiesEnabled, data } = row ?? EMPTY_ROW;
   const extras = rows.map(one => one.open ? one : { ...one, open: () => openRow(one) });
-  const lobbies = rooms.filter(room => !dismissed.includes("lobby:" + room.code) && data?.liveHosts?.includes(room.hostAddress.toLowerCase()));
+  const mayShow = (address: string) => !!data?.liveHosts?.includes(address.toLowerCase());
+  const lobbies = rooms.filter(room => !dismissed.includes("lobby:" + room.code) && !dismissed.includes("lobby:" + room.hqFloor) && mayShow(room.hostAddress));
+  const { places, alone } = gatherRooms(lobbies, mayShow);
+  const square = squareUp && !dismissed.includes(SQUARE_KEY) ? squareUp : null;
+  const squareFaces = (square?.faces ?? []).filter(face => mayShow(face.address));
   const more = extras.filter(row => data?.liveHosts?.includes(row.wallet.toLowerCase()) && !dismissed.includes(row.kind + ":" + row.id) && !live.some(item => item.id === row.id));
   const tv = tvUp && !dismissed.includes(tvKey(tvUp.id)) ? tvUp : null;
   const { select, details } = useLobbyDetails(lobbies);
@@ -208,12 +217,12 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
     };
   }, [storiesEnabled, hasMoments]);
 
-  const hidden = (!storiesEnabled || (!isAuthenticated && others.length === 0)) && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && !tv;
+  const hidden = (!storiesEnabled || (!isAuthenticated && others.length === 0)) && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && !tv && !square;
   // Signed in and nobody has a Moment up (yours included): a thin pill that
   // invites you to create takes the row's place instead of a lone tile.
   const hasOwnMoment = !!own?.items.some(item => !dismissed.includes(`story:${item.id}`));
   const bare = storiesEnabled && isAuthenticated && !pending && !hasOwnMoment
-    && others.length === 0 && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && !tv;
+    && others.length === 0 && eligibleLive.length === 0 && lobbies.length === 0 && more.length === 0 && !tv && !square;
   const showCreateBar = showCreateAboveActivity && storiesEnabled && isAuthenticated && !todayHidden;
   const seat: ShelfSeat = hidden || (bare && todayHidden) ? 'none' : bare ? 'ask' : showCreateBar ? 'both' : 'row';
   // The seat on screen stays put while holding: what the last visit (or the
@@ -234,7 +243,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
     }, 1000);
     return () => window.clearTimeout(id);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `complete` is a new object on every redraw, its lists are not
-  }, [!complete, owner, live, rooms, rows, tvUp?.id, storiesEnabled, data, seat]);
+  }, [!complete, owner, live, rooms, rows, tvUp?.id, squareUp, storiesEnabled, data, seat]);
   const ownAvatar = user?.avatarImageUrl ?? own?.author.avatarImageUrl;
   const ownFace = !walletAddress ? null : ownAvatar ? buildAvatarUrl(walletAddress, ownAvatar, deviceWidth(52)) : buildAvatarCdnFallbackUrl(walletAddress, undefined);
   const rowRef = useRef<HTMLDivElement>(null);
@@ -294,7 +303,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
   // Yours leads, where your own tile sits.
   const isMine = (item: LiveNowItem) => !!me && (item.wallet || '').toLowerCase() === me;
   const liveOne = [...eligibleLive.filter(isMine), ...eligibleLive.filter(item => !isMine(item))].filter(item => firstFor(item.wallet));
-  const lobbyOne = lobbies.filter(room => firstFor(room.hostAddress));
+  const lobbyOne = alone.filter(room => firstFor(room.hostAddress));
   const shownOthers = (storiesEnabled ? others : []).filter(entry => firstFor(entry.author.address));
   const moreOne = more.filter(row => firstFor(row.wallet));
   const rest = [
@@ -307,7 +316,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
   const isWatched = ({ entry }: (typeof rest)[number]) => !!entry && storiesSeen(entry);
   const beforeTv = rest.filter(one => !isReplay(one) && !isWatched(one));
   const afterTv = [...rest.filter(isReplay), ...rest.filter(isWatched)];
-  const upCount = (showMe ? 1 : 0) + liveOne.length + lobbyOne.length + (tv ? 1 : 0) + shownOthers.length + moreOne.length;
+  const upCount = (showMe ? 1 : 0) + liveOne.length + (square ? 1 : 0) + places.length + lobbyOne.length + (tv ? 1 : 0) + shownOthers.length + moreOne.length;
 
   // Every tile plays in the Moments viewer (owner 2026-12-21): one page per
   // thing, one person after another in row order, and a button to go further.
@@ -377,6 +386,30 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
     leaveTo('/tv');
     goTv();
   };
+  // Places with many people in them: the square, a floor of HQ, a game room.
+  const squareName = t('square.barName', { defaultValue: 'Town Hall' });
+  const squareLine = t('liveAudience.hereCount', { formatted: formatCount(square?.people ?? 0), defaultValue: '{{formatted}} here' });
+  const openSquare = () => { leaveTo('/square'); goSquare(); };
+  const houseEntry = (key: string, name: string, play: Omit<ActivityPlay, 'hideIds' | 'when'>): ShelfEntry => {
+    const author: StoryAuthor = { address: key, username: null, displayName: name, avatarImageUrl: null };
+    return { author, own: false, following: false, seen: false, latestAt: null, items: [activityItem(author, key, null, null, { ...play, hideIds: [key], when: onNow })] };
+  };
+  const squareEntry = (now: NonNullable<typeof square>): ShelfEntry => {
+    const enter = t('square.enter', 'Walk in');
+    return houseEntry(SQUARE_KEY, squareName, {
+      kind: 'square', title: now.halls[0]?.title || null, detail: squareLine, share: '/square', house: { face: `/square/door${scene}.webp` },
+      show: { type: 'lobby', game: t('square.title', 'Town Hall Square'), players: now.people, max: Infinity, cover: `/square/door-tall${scene}.webp`, faces: facesOf(squareFaces), enter, seat: openSquare },
+      main: { label: enter, icon: 'go', run: openSquare },
+    });
+  };
+  const placeEntry = ({ key, name, people, max, faces, room }: (typeof places)[number]): ShelfEntry => {
+    const { cover, href } = roomPlace(room), enter = room.hqFloor ? t('hq.enter', 'Enter HQ') : undefined;
+    return houseEntry(key, name, {
+      kind: 'lobby', title: room.hqFloor ? null : room.name || null, detail: people + '/' + max, share: href, house: { face: cover },
+      show: { type: 'lobby', game: name, players: people, max, cover, faces: facesOf(faces), enter, seat: () => window.location.assign(href) },
+      main: { label: enter ?? t('stories.play.joinGame', { defaultValue: 'Join game' }), icon: 'game', run: () => { closeViewer(); select(room.code); } },
+    });
+  };
   const tvEntry = (channel: NonNullable<typeof tv>): ShelfEntry => {
     const author: StoryAuthor = { address: tvId, username: null, displayName: channel.name, avatarImageUrl: null };
     return { author, own: false, following: false, seen: false, latestAt: null, items: [activityItem(author, tvId, null, TV_SCENE, {
@@ -400,7 +433,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
       person(authorOf(item.wallet, item.displayName || item.username, faceUrlOf(item), item.username)).activity
         .push(activityItem(authorOf(item.wallet, null, null), liveKey(item), null, liveCover(item), livePlay(item)));
     }
-    for (const room of lobbies) {
+    for (const room of alone) {
       const author = authorOf(room.hostAddress, room.host.replace(/^@/, ''), lobbyFace(room));
       const place = roomPlace(room), enter = room.hqFloor ? t('hq.enter', 'Enter HQ') : undefined;
       person(author).activity.push(activityItem(author, 'lobby:' + room.code, null, null, {
@@ -414,12 +447,14 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
       const author = authorOf(row.wallet, row.name, row.avatar);
       person(author).activity.push(activityItem(author, row.kind + ':' + row.id, row.at, row.cover, extraPlay(row)));
     }
-    // Row order: you, lives, lobbies, the rest newest first, TV, replays, watched stories. Each person
+    // Row order: you, lives, the square, lobbies, the rest newest first, TV, replays, watched stories. Each person
     // opens on what their tile shows, then the rest of what they have up.
     const leadOf = ({ wallet, row }: (typeof rest)[number]) => ({ address: wallet, lead: row ? row.kind + ':' + row.id : 'moment' });
     const rowOrder = [
       ...(showMe && walletAddress ? [{ address: walletAddress, lead: 'moment' }] : []),
       ...liveOne.map(item => ({ address: item.wallet, lead: liveKey(item) })),
+      ...(square ? [{ address: SQUARE_KEY, lead: SQUARE_KEY }] : []),
+      ...places.map(({ key }) => ({ address: key, lead: key })),
       ...lobbyOne.map(room => ({ address: room.hostAddress, lead: 'lobby:' + room.code })),
       ...beforeTv.map(leadOf),
       ...(tv ? [{ address: tvId, lead: tvId }] : []),
@@ -427,13 +462,16 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
     ];
     return rowOrder.flatMap(({ address, lead }) => {
       if (tv && lead === tvId) return [tvEntry(tv)];
+      if (square && lead === SQUARE_KEY) return [squareEntry(square)];
+      const place = places.find(({ key }) => key === lead);
+      if (place) return [placeEntry(place)];
       const p = people.get(address.toLowerCase());
       return p ? [groupFor(p.author, p.stories, p.activity, p.base, lead)] : [];
     }).filter(entry => entry.items.length > 0);
   };
   const openPlaylist = (address: string | null | undefined, el?: HTMLElement | null, fallback?: () => void) => {
     const playlist = buildPlaylist();
-    const index = playlist.findIndex(entry => entry.author.address === (address || '').toLowerCase());
+    const index = playlist.findIndex(entry => entry.author.address.toLowerCase() === (address || '').toLowerCase());
     if (index < 0) return fallback?.();
     openViewer(playlist, index, { item: startIndex(playlist[index]), from: el?.getBoundingClientRect() ?? null });
   };
@@ -497,6 +535,16 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
             })} />
           {oneCircle && !showMe && index === 0 && <StoryCreatePlus />}
           </Fragment>
+        ))}
+        {square && (
+          <PlaceTile kind="square" name={squareName} detail={squareLine} faces={squareFaces} people={square.people} cover={`/square/door${scene}.webp`} seen={false} avatarsOnly={avatarsOnly}
+            onOpen={el => openPlaylist(SQUARE_KEY, el, openSquare)}
+            onMenu={event => openMenu(event, { kind: 'activity', ids: [SQUARE_KEY], open: viewing(SQUARE_KEY, openSquare) })} />
+        )}
+        {places.map(({ key, name, people, max, faces, room }) => (
+          <PlaceTile key={key} kind="lobby" name={name} detail={people + '/' + max} faces={faces} people={people} seen={viewed.has(key)} avatarsOnly={avatarsOnly}
+            onOpen={el => openPlaylist(key, el, viewing(key, () => select(room.code)))}
+            onMenu={event => openMenu(event, { kind: 'activity', ids: [key], open: viewing(key, () => select(room.code)) })} />
         ))}
         {lobbyOne.map(room => (
           <button key={room.code} type="button" data-story-tile data-kind="live" {...activityTag('lobby')} data-seen={viewed.has('lobby:' + room.code)} aria-label={`${room.host}, ${roomPlace(room).name}, ${room.players}/${room.max}`} onClick={e => openPlaylist(room.hostAddress, e.currentTarget, viewing('lobby:' + room.code, () => select(room.code)))}
@@ -596,7 +644,7 @@ function useDrawnIn(rowRef: RefObject<HTMLDivElement>, holding: boolean) {
     const row = rowRef.current;
     if (!row) return;
     if (holding) return keepTime(row);
-    const waiting = [...row.querySelectorAll<HTMLImageElement>('img[data-st-avatar]')].slice(0, PAINTED_TILES).filter(img => !img.complete);
+    const waiting = [...row.querySelectorAll<HTMLImageElement>('img[data-st-avatar], [data-st-crowd] > img')].slice(0, PAINTED_TILES).filter(img => !img.complete);
     if (painted && !waiting.length) return;
     painted = true;
     // Animations switched off in Settings: the row is simply there.
@@ -656,7 +704,7 @@ function ActivityLine({ kind, detail, startsAt }: { kind: ActivityKind; detail?:
   );
 }
 
-/** Faces only: the same word on the face, scheduled or not. Its width goes on
+/** Faces only: a short word for it on the face, scheduled or not. Its width goes on
     the tile, which cuts the face and ring out around it (stories.css). The row's
     menu can hide them all. */
 function FaceTag({ kind }: { kind: ActivityKind }) {
@@ -676,7 +724,7 @@ function FaceTagWord({ kind }: { kind: ActivityKind }) {
     observer.observe(tag, { box: 'border-box' });
     return () => observer.disconnect();
   }, []);
-  return <span ref={ref} data-st-face-tag data-st-tag={isSoftTag(kind) ? 'soft' : 'solid'} aria-hidden="true">{tagWord(kind, t)}</span>;
+  return <span ref={ref} data-st-face-tag data-st-tag={isSoftTag(kind) ? 'soft' : 'solid'} aria-hidden="true">{shortTag(kind, t)}</span>;
 }
 
 /** Scheduled Stages, Lives and events count down; everything else says its detail. */
@@ -688,6 +736,41 @@ function ShelfAvatar({ src }: { src?: string | null }) {
     <img data-st-avatar src={src} alt="" draggable={false} onError={() => setBrokenSrc(src)} />
   ) : (
     <span data-st-avatar aria-hidden="true" />
+  );
+}
+
+const faceSrc = ({ address, avatar }: PlaceFace) => (avatar && buildAvatarUrl(address, avatar, deviceWidth(52))) || buildAvatarCdnFallbackUrl(address, undefined);
+const facesOf = (faces: PlaceFace[]) => faces.map(faceSrc).filter((src): src is string => !!src);
+
+function PlaceFaceImage({ src }: { src?: string | null }) {
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
+  return src && brokenSrc !== src ? <img src={src} alt="" draggable={false} onError={() => setBrokenSrc(src)} /> : <i />;
+}
+
+/** One place with many people in it: up to three faces in one ring, then how many more. */
+function PlaceTile({ kind, name, detail, faces, people, cover, seen, avatarsOnly, onOpen, onMenu }: {
+  kind: 'square' | 'lobby'; name: string; detail: string; faces: PlaceFace[]; people: number;
+  /** Stands in when nobody inside can be shown. */
+  cover?: string;
+  seen: boolean; avatarsOnly: boolean; onOpen: (el: HTMLElement) => void; onMenu: OpenActivityMenu;
+}) {
+  const { t } = useTranslation();
+  const up = faces.slice(0, PLACE_FACES);
+  const rest = Math.max(0, people - up.length);
+  const more = (up.length ? '+' : '') + formatCount(rest);
+  const circles = Math.max(1, up.length) + (rest ? 1 : 0);
+  return (
+    <button type="button" data-story-tile data-kind="place" {...activityTag(kind)} data-seen={seen} aria-label={`${name}, ${tagWord(kind, t)}, ${detail}`} onClick={e => onOpen(e.currentTarget)} {...menuEvents(onMenu)}>
+      <span data-st-avatar data-st-crowd={circles}>
+        {up.length ? up.map(face => <PlaceFaceImage key={face.address} src={faceSrc(face)} />) : <PlaceFaceImage src={cover} />}
+        {rest > 0 && <b data-long={more.length > 4 || undefined}><bdi dir="ltr">{more}</bdi></b>}
+      </span>
+      {avatarsOnly && <FaceTag kind={kind} />}
+      {!avatarsOnly && <span data-st-text>
+        <span data-st-label><span data-st-name>{name}</span></span>
+        <ActivityLine kind={kind} detail={detail} />
+      </span>}
+    </button>
   );
 }
 

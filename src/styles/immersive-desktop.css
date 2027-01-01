@@ -264,6 +264,7 @@
   }
   /* Sit midway between the feed buttons and the first row of videos: 22px each side. */
   html[data-theme='immersive'] [data-immersive-desktop] [data-story-shelf][data-story-shelf] { margin-top: -16px; padding-bottom: 10px; }
+  html[data-theme='immersive'] [data-immersive-desktop] [data-story-shelf][data-avatars-only] { padding-bottom: 14px; }
   [data-immersive-desktop='posts'] [data-feed-pull-motion] { max-width: 800px; margin-inline: auto; }
 
   [data-immersive-desktop] [data-feed-view-list-grid] {

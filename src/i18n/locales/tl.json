@@ -7128,6 +7128,18 @@
     "shareTitle": "@{{handle}} ay para sa benta sa Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Story",
+      "stage": "Stage",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Plasa",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Event",
+      "post": "Balita",
+      "tv": "TV"
+    },
     "create": "Lumikha",
     "goLive": "Mag-Live",
     "addStory": "Magdagdag ng Kuwento",

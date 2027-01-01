@@ -7153,6 +7153,18 @@
     "shareTitle": "@{{handle}} Riftn-ত বেচার জইন্যে আছে"
   },
   "stories": {
+    "tag": {
+      "moment": "স্টোরি",
+      "stage": "স্টেজ",
+      "stream": "লাইভ",
+      "lobby": "লবি",
+      "square": "চত্বর",
+      "replay": "রিপ্লে",
+      "mint": "মিন্ট",
+      "event": "ইভেন্ট",
+      "post": "খবর",
+      "tv": "টিভি"
+    },
     "create": "তৈরি",
     "goLive": "সরাসরি যান",
     "addStory": "গল্প দাও",

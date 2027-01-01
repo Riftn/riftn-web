@@ -43,7 +43,7 @@ function useQuietMoment(hurry: boolean) {
   return quiet;
 }
 
-export function useExtraActivity(viewer: string, source: ReturnType<typeof useLiveNowItems>, hurry = false): { rows: Extra[]; tv: ShelfTv | null; openTv: () => void; openRow: (row: Extra) => void; loading: boolean } {
+export function useExtraActivity(viewer: string, source: ReturnType<typeof useLiveNowItems>, hurry = false): { rows: Extra[]; tv: ShelfTv | null; openTv: () => void; openSquare: () => void; openRow: (row: Extra) => void; loading: boolean } {
   const kids = useKidsModeLock();
   // Replays and scheduled shows come from the same feed as the live tiles.
   const { liveData, loading: liveLoading, publicPost: visible } = source;
@@ -130,5 +130,5 @@ export function useExtraActivity(viewer: string, source: ReturnType<typeof useLi
     const same = rows.find(({ kind, id }) => kind === row.kind && id === row.id);
     if (same) same.open(); else if (row.path) navigate(row.path);
   };
-  return { rows, openRow, tv, openTv: () => { if (tv) navigate(tvPath(tv.id)); }, loading: active && (!quiet || spacesLoading || liveLoading || market.isLoading || events.isLoading || official.isLoading || !tv) };
+  return { rows, openRow, tv, openTv: () => { if (tv) navigate(tvPath(tv.id)); }, openSquare: () => navigate('/square'), loading: active && (!quiet || spacesLoading || liveLoading || market.isLoading || events.isLoading || official.isLoading || !tv) };
 }

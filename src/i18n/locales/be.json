@@ -7142,6 +7142,18 @@
     "shareTitle": "@{{handle}} выстаўлены на продаж на Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Сторыс",
+      "stage": "Сцэна",
+      "stream": "Эфір",
+      "lobby": "Лобі",
+      "square": "Плошча",
+      "replay": "Паўтор",
+      "mint": "Мінт",
+      "event": "Падзея",
+      "post": "Навіны",
+      "tv": "ТБ"
+    },
     "create": "Стварыць",
     "goLive": "Пайсці ў эфір",
     "addStory": "Дадаць гісторыю",

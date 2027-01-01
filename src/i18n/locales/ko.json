@@ -7453,6 +7453,18 @@
     "shareTitle": "@{{handle}}는 Riftn에서 판매 중입니다"
   },
   "stories": {
+    "tag": {
+      "moment": "스토리",
+      "stage": "오디오",
+      "stream": "라이브",
+      "lobby": "로비",
+      "square": "광장",
+      "replay": "리플레이",
+      "mint": "민팅",
+      "event": "이벤트",
+      "post": "뉴스",
+      "tv": "TV"
+    },
     "captionStyles": {
       "script": "스크립트",
       "minimal": "미니멀",

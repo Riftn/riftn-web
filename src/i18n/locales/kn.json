@@ -7132,6 +7132,18 @@
     "shareTitle": "@{{handle}} Riftn ನಲ್ಲಿ ಮಾರಾಟಕ್ಕಿದೆ"
   },
   "stories": {
+    "tag": {
+      "moment": "ಸ್ಟೋರಿ",
+      "stage": "ವೇದಿಕೆ",
+      "stream": "ಲೈವ್",
+      "lobby": "ಲಾಬಿ",
+      "square": "ಚೌಕ",
+      "replay": "ರೀಪ್ಲೇ",
+      "mint": "ಮಿಂಟ್",
+      "event": "ಈವೆಂಟ್",
+      "post": "ಸುದ್ದಿ",
+      "tv": "ಟಿವಿ"
+    },
     "create": "ಸೃಷ್ಟಿಸಿ",
     "goLive": "ಲೈವ್‌ಗೆ ಹೋಗಿ",
     "addStory": "ಸ್ಟೋರಿ ಸೇರಿಸಿ",

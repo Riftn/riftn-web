@@ -7122,6 +7122,18 @@
     "shareTitle": "@{{handle}} Riftn irratti gurgurtaaf dhiyaateera"
   },
   "stories": {
+    "tag": {
+      "moment": "Seenaa",
+      "stage": "Audio",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Square",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Taatee",
+      "post": "Oduu",
+      "tv": "TV"
+    },
     "create": "Uumuu",
     "goLive": "Baraa'i",
     "addStory": "Odeeffannoo Ida'i",

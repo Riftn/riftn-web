@@ -7139,6 +7139,18 @@
     "shareTitle": "@{{handle}} Riftn પર વેચાણ માટે છે"
   },
   "stories": {
+    "tag": {
+      "moment": "સ્ટોરી",
+      "stage": "સ્ટેજ",
+      "stream": "લાઇવ",
+      "lobby": "લોબી",
+      "square": "ચોક",
+      "replay": "રિપ્લે",
+      "mint": "મિન્ટ",
+      "event": "ઇવેન્ટ",
+      "post": "ન્યૂઝ",
+      "tv": "ટીવી"
+    },
     "create": "બનાવો",
     "goLive": "લાઇવ જાઓ",
     "addStory": "વાર્તા ઉમેરો",

@@ -10777,6 +10777,18 @@
     "shareTitle": "@{{handle}} is for sale on Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Story",
+      "stage": "Stage",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Square",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Event",
+      "post": "News",
+      "tv": "TV"
+    },
     "couldNotPrepare": "Couldn't get your story ready. Try again.",
     "jumpTo": "Go to story {{number}}",
     "seek": "Story progress",
@@ -28287,6 +28299,7 @@
     "siteDisconnected": "Your site is disconnected"
   },
   "square": {
+    "barName": "Town Hall",
     "freeStage": "Free stage",
     "boardOpen": "See what people asked for",
     "boardNewest": "Newest requests",

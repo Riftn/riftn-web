@@ -10777,6 +10777,18 @@
     "shareTitle": "@{{handle}} Riftn'da satışta"
   },
   "stories": {
+    "tag": {
+      "moment": "Hikaye",
+      "stage": "Sesli",
+      "stream": "Canlı",
+      "lobby": "Lobi",
+      "square": "Meydan",
+      "replay": "Tekrar",
+      "mint": "Mint",
+      "event": "Etkinlik",
+      "post": "Haber",
+      "tv": "TV"
+    },
     "couldNotPrepare": "Hikâyen hazırlanamadı. Tekrar dene.",
     "jumpTo": "{{number}}. hikâyeye git",
     "seek": "Hikâye ilerlemesi",
@@ -28293,6 +28305,7 @@
     "siteDisconnected": "Sitenin bağlantısı kesildi"
   },
   "square": {
+    "barName": "Halk Meydanı",
     "freeStage": "Boş sahne",
     "boardOpen": "İnsanların ne istediğini gör",
     "boardNewest": "En yeni istekler",

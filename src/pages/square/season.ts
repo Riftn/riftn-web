@@ -1,6 +1,5 @@
-const asked = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('season');
-/** From December to February there is snow on the square, the same for everybody. `?season=autumn`, `winter` or `snow` shows another one: `snow` is winter after Christmas. */
-export const winter = asked ? asked !== 'autumn' : [11, 0, 1].includes(new Date().getUTCMonth());
+import { winter } from '@/lib/square-season';
+export { festive, scene, winter } from '@/lib/square-season';
 /** One line of a shader or another, by the season. */
 export const seasonal = (snow: string, leaves = '') => winter ? snow : leaves;
 
@@ -39,7 +38,3 @@ export const lying = (corners: number) => `
     float sum = 0.; for (int i = 0; i < 2; i++) { float size = i == 0 ? 120. : 52.; vec2 id = floor(p * size), at = fract(p * size) - .5; float a = grain(id + 1.7), b = grain(id + 8.1); at += (vec2(a, b) - .5) * .6; float turn = sin((a * 40. + v.x * 23. + v.z * 17.) + b * 90.); sum += smoothstep(.965, 1., turn) * step(.86, grain(id + 4.4)) * smoothstep(.2 + edge * size * .5, .05, length(at)) * smoothstep(1.3, .5, edge * size) * (i == 0 ? 1. : .8); }
     return sum;
   }`;
-/** The fir by the town hall stands until Twelfth Night. */
-export const festive = asked ? asked === 'winter' : new Date().getUTCMonth() === 11 || new Date().getUTCMonth() === 0 && new Date().getUTCDate() < 7;
-/** The pictures and films of the square: with the fir, in plain snow, or among the leaves. */
-export const scene = festive ? '-fir' : winter ? '-snow' : '';

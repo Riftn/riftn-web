@@ -9838,6 +9838,18 @@
     "shareTitle": "@{{handle}} li Riftn ji bo firotinê ye"
   },
   "stories": {
+    "tag": {
+      "moment": "Çîrok",
+      "stage": "Dik",
+      "stream": "Zindî",
+      "lobby": "Lobî",
+      "square": "Meydan",
+      "replay": "Dubare",
+      "mint": "Mint",
+      "event": "Bûyer",
+      "post": "Nûçe",
+      "tv": "TV"
+    },
     "play": {
       "story": "Çîrok",
       "joinLive": "Tevlî weşana zindî bibe",

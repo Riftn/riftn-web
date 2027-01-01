@@ -7088,6 +7088,18 @@
     "shareTitle": "@{{handle}} Riftn-da satlykda"
   },
   "stories": {
+    "tag": {
+      "moment": "Hekaýa",
+      "stage": "Sahna",
+      "stream": "Göni",
+      "lobby": "Lobbi",
+      "square": "Meýdan",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Çäre",
+      "post": "Habar",
+      "tv": "TV"
+    },
     "create": "Ýarady",
     "goLive": "Ýaşaýyşyňy dowam et",
     "addStory": "Tarih goş",

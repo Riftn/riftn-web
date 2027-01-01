@@ -7140,6 +7140,18 @@
     "shareTitle": "@{{handle}} on myytävänä Riftnissa"
   },
   "stories": {
+    "tag": {
+      "moment": "Tarina",
+      "stage": "Lava",
+      "stream": "Live",
+      "lobby": "Aula",
+      "square": "Tori",
+      "replay": "Uusinta",
+      "mint": "Mint",
+      "event": "Event",
+      "post": "Uutiset",
+      "tv": "TV"
+    },
     "create": "Luo",
     "goLive": "Siirry suoraan",
     "addStory": "Lisää tarina",

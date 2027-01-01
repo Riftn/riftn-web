@@ -7036,6 +7036,18 @@
     "shareTitle": "@{{handle}} dei fo sell fo Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Story",
+      "stage": "Stage",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Square",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Event",
+      "post": "Njuz",
+      "tv": "TV"
+    },
     "create": "Mek am",
     "goLive": "Go live",
     "addStory": "Add Story",

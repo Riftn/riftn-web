@@ -7128,6 +7128,18 @@
     "shareTitle": "@{{handle}} Riftn ਉੱਤੇ ਵੇਚਿਆ ਜਾ ਰਿਹਾ ਹੈ"
   },
   "stories": {
+    "tag": {
+      "moment": "ਸਟੋਰੀ",
+      "stage": "ਸਟੇਜ",
+      "stream": "ਲਾਈਵ",
+      "lobby": "ਲਾਬੀ",
+      "square": "ਚੌਕ",
+      "replay": "ਰੀਪਲੇ",
+      "mint": "Mint",
+      "event": "ਇਵੈਂਟ",
+      "post": "ਖ਼ਬਰਾਂ",
+      "tv": "ਟੀਵੀ"
+    },
     "create": "ਬਣਾਓ",
     "goLive": "ਲਾਈਵ ਜਾਓ",
     "addStory": "ਸਟੋਰੀ ਜੋੜੋ",

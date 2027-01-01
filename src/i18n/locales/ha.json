@@ -7133,6 +7133,18 @@
     "shareTitle": "{{handle}} ana sayarwa akan Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Story",
+      "stage": "Audio",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Dandali",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Taro",
+      "post": "Labarai",
+      "tv": "TV"
+    },
     "create": "Ƙirƙiri",
     "goLive": "Ku tafi Live",
     "addStory": "Ƙara Labari",

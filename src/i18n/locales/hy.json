@@ -6500,6 +6500,18 @@
     "shareTitle": "@{{handle}} վաճառքի համար է Riftn-ում"
   },
   "stories": {
+    "tag": {
+      "moment": "Սթորի",
+      "stage": "Բեմ",
+      "stream": "Ուղիղ",
+      "lobby": "Լոբբի",
+      "square": "Square",
+      "replay": "Ռեփլեյ",
+      "mint": "Մինթ",
+      "event": "Իվենթ",
+      "post": "Լուրեր",
+      "tv": "TV"
+    },
     "create": "Ստեղծել",
     "goLive": "Գնալ ուղիղ",
     "addStory": "Ավելացնել պատմություն",

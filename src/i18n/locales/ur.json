@@ -7141,6 +7141,18 @@
     "shareTitle": "@{{handle}} Riftn پر فروخت کے لیے ہے"
   },
   "stories": {
+    "tag": {
+      "moment": "اسٹوری",
+      "stage": "اسٹیج",
+      "stream": "لائیو",
+      "lobby": "لابی",
+      "square": "چوک",
+      "replay": "ری پلے",
+      "mint": "Mint",
+      "event": "ایونٹ",
+      "post": "خبریں",
+      "tv": "ٹی وی"
+    },
     "create": "بنائیں",
     "goLive": "براہ راست جائیں",
     "addStory": "کہانی شامل کریں",

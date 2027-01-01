@@ -7161,6 +7161,18 @@
     "shareTitle": "@{{handle}} 在 Riftn 上出售"
   },
   "stories": {
+    "tag": {
+      "moment": "限動",
+      "stage": "舞台",
+      "stream": "直播",
+      "lobby": "大堂",
+      "square": "廣場",
+      "replay": "重播",
+      "mint": "鑄造",
+      "event": "活動",
+      "post": "新聞",
+      "tv": "電視"
+    },
     "create": "建立",
     "goLive": "直播",
     "addStory": "添加故事",

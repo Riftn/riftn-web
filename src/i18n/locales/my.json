@@ -7117,6 +7117,18 @@
     "shareTitle": "{{handle}} Riftn တွင်ရောင်းရန်ရှိသည်"
   },
   "stories": {
+    "tag": {
+      "moment": "Story",
+      "stage": "စင်",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "ရင်ပြင်",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "ပွဲ",
+      "post": "သတင်း",
+      "tv": "တီဗီ"
+    },
     "create": "ဖန်တီးပါ",
     "goLive": "တိုက်ရိုက်ထုတ်လွှင့်ပါ",
     "addStory": "ပုံပြင်ထည့်ရန်",

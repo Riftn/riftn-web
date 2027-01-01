@@ -7148,6 +7148,18 @@
     "shareTitle": "@{{handle}} is te koop op Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Storie",
+      "stage": "Verhoog",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Plein",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Event",
+      "post": "Nuus",
+      "tv": "TV"
+    },
     "create": "Skep",
     "goLive": "Gaan Regstreeks",
     "addStory": "Voeg Storie By",

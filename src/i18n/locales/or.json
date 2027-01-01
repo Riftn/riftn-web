@@ -7077,6 +7077,18 @@
     "shareTitle": "@{{handle}} Riftn ରେ ବିକ୍ରୟ ପାଇଁ ଅଛି"
   },
   "stories": {
+    "tag": {
+      "moment": "ଷ୍ଟୋରୀ",
+      "stage": "ଷ୍ଟେଜ୍",
+      "stream": "ଲାଇଭ",
+      "lobby": "ଲବି",
+      "square": "ଛକ",
+      "replay": "ରିପ୍ଲେ",
+      "mint": "ମିଣ୍ଟ",
+      "event": "ଇଭେଣ୍ଟ",
+      "post": "ଖବର",
+      "tv": "ଟିଭି"
+    },
     "create": "ନିର୍ମାଣ କରନ୍ତୁ",
     "goLive": "ଜୀବନ୍ତ ଯାଆନ୍ତୁ",
     "addStory": "କାହାଣୀ ଯୋଗ କରନ୍ତୁ",

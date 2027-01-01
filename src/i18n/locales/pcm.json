@@ -7015,6 +7015,18 @@
     "shareTitle": "@{{handle}} dey for sale for Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Tori",
+      "stage": "Stage",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Square",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Event",
+      "post": "News",
+      "tv": "TV"
+    },
     "create": "Create",
     "goLive": "Go Live",
     "addStory": "Add Story",

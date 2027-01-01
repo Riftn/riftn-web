@@ -7117,6 +7117,18 @@
     "shareTitle": "@{{handle}} је на продају на Riftn-у"
   },
   "stories": {
+    "tag": {
+      "moment": "Стори",
+      "stage": "Бина",
+      "stream": "Уживо",
+      "lobby": "Лоби",
+      "square": "Трг",
+      "replay": "Реприза",
+      "mint": "Минт",
+      "event": "Догађај",
+      "post": "Вести",
+      "tv": "ТВ"
+    },
     "create": "Креирај",
     "goLive": "Објавите доживљај",
     "addStory": "Додај причу",

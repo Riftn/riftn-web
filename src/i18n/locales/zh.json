@@ -7169,6 +7169,18 @@
     "shareTitle": "@{{handle}} 正在 Riftn 上出售"
   },
   "stories": {
+    "tag": {
+      "moment": "快拍",
+      "stage": "舞台",
+      "stream": "直播",
+      "lobby": "大厅",
+      "square": "广场",
+      "replay": "回放",
+      "mint": "铸造",
+      "event": "活动",
+      "post": "新闻",
+      "tv": "电视"
+    },
     "create": "创建",
     "goLive": "开始直播",
     "addStory": "添加快拍",

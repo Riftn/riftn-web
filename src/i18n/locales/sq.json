@@ -7133,6 +7133,18 @@
     "shareTitle": "@{{handle}} është në shitje në Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Histori",
+      "stage": "Skena",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Sheshi",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Ngjarje",
+      "post": "Lajme",
+      "tv": "TV"
+    },
     "create": "Krijo",
     "goLive": "Live",
     "addStory": "Shkruaj Historinë",

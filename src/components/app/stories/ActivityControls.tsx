@@ -337,11 +337,12 @@ function LobbyControl({ show, play, face }: { show: Extract<ActivityShow, { type
   const seats = Math.min(MAX_SEATS, Math.max(1, show.max));
   const taken = Math.min(seats, show.players);
   const full = show.players >= show.max;
+  const seated = (i: number) => show.faces ? show.faces[i] : i === 0 && face ? face : undefined;
   return (
     <>
       <div data-sv-bar data-seats={full ? undefined : 'true'}>
         {full ? <b>{t('stories.do.lobbyFull', { defaultValue: 'Lobby full' })}</b> : Array.from({ length: seats }, (_, i) => (
-          <i key={i} aria-hidden data-seat={i < taken ? 'taken' : 'free'}>{i === 0 && taken > 0 && face ? <img src={face} alt="" draggable={false} /> : null}</i>
+          <i key={i} aria-hidden data-seat={i < taken ? 'taken' : 'free'}>{i < taken && seated(i) ? <img src={seated(i)} alt="" draggable={false} /> : null}</i>
         ))}
       </div>
       <OpenKey play={play} disabled={full} onClick={show.seat} />

@@ -7123,6 +7123,18 @@
     "shareTitle": "@{{handle}} jẹ fun tita lori Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Ìtàn",
+      "stage": "Ìtàgé",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Square",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Ayẹyẹ",
+      "post": "Ìròyìn",
+      "tv": "TV"
+    },
     "create": "Ṣẹ̀dá",
     "goLive": "Lọ Gbe",
     "addStory": "Ṣafikun Itan",

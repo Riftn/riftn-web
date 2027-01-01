@@ -7137,6 +7137,18 @@
     "shareTitle": "@{{handle}} dijual di Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Crita",
+      "stage": "Audio",
+      "stream": "Live",
+      "lobby": "Lobi",
+      "square": "Plaza",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Acara",
+      "post": "Warta",
+      "tv": "TV"
+    },
     "create": "Krénggo",
     "goLive": "Goyong ngajoggo",
     "addStory": "Tambah Story",

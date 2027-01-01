@@ -7106,6 +7106,18 @@
     "shareTitle": "@{{handle}}-г Riftn дээр худалдаж байна"
   },
   "stories": {
+    "tag": {
+      "moment": "Стори",
+      "stage": "Тайз",
+      "stream": "Шууд",
+      "lobby": "Лобби",
+      "square": "Талбай",
+      "replay": "Давталт",
+      "mint": "Минт",
+      "event": "Эвент",
+      "post": "Мэдээ",
+      "tv": "ТВ"
+    },
     "create": "Бүртгүүлэх",
     "goLive": "Ливстримд нэвтрэх",
     "addStory": "Сторй нэмэх",

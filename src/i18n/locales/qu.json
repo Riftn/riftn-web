@@ -7113,6 +7113,18 @@
     "shareTitle": "@{{handle}} Riftn nisqapi rantikunapaqmi"
   },
   "stories": {
+    "tag": {
+      "moment": "Story",
+      "stage": "Audio",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Plaza",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Raymi",
+      "post": "Willay",
+      "tv": "TV"
+    },
     "create": "Paqarichiy",
     "goLive": "Riy Kawsaq",
     "uploading": "Kargaspa…",

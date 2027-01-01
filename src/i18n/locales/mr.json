@@ -7123,6 +7123,18 @@
     "shareTitle": "@{{handle}} Riftn वर विक्रयासाठी आहे"
   },
   "stories": {
+    "tag": {
+      "moment": "स्टोरी",
+      "stage": "स्टेज",
+      "stream": "लाइव्ह",
+      "lobby": "लॉबी",
+      "square": "चौक",
+      "replay": "रिप्ले",
+      "mint": "मिंट",
+      "event": "इव्हेंट",
+      "post": "बातम्या",
+      "tv": "टीव्ही"
+    },
     "create": "तयार करा",
     "goLive": "लाइव्ह जा",
     "addStory": "स्टोरी जोडा",

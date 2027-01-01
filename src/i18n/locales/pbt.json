@@ -7084,6 +7084,18 @@
     "shareTitle": "{{handle}} په Riftn باندې د پلور لپاره دی"
   },
   "stories": {
+    "tag": {
+      "moment": "سټوري",
+      "stage": "سټېج",
+      "stream": "ژوندۍ",
+      "lobby": "لابي",
+      "square": "چوک",
+      "replay": "تکرار",
+      "mint": "Mint",
+      "event": "پېښه",
+      "post": "خبرونه",
+      "tv": "TV"
+    },
     "create": "جوړ کړئ",
     "goLive": "ژوندۍ پاتې شئ",
     "addStory": "د کیسې کیسه اضافه کړئ",

@@ -7499,6 +7499,18 @@
     "shareTitle": "@{{handle}} выставлен на продажу на Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Сторис",
+      "stage": "Аудио",
+      "stream": "Эфир",
+      "lobby": "Лобби",
+      "square": "Плаза",
+      "replay": "Повтор",
+      "mint": "Минт",
+      "event": "Ивент",
+      "post": "Новости",
+      "tv": "ТВ"
+    },
     "captionStyles": {
       "headline": "Заголовок",
       "script": "Рукописный",

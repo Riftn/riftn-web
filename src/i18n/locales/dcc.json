@@ -7030,6 +7030,18 @@
     "receivingWalletAddress": "لینے والے والیٹ کا ایڈریس"
   },
   "stories": {
+    "tag": {
+      "moment": "اسٹوری",
+      "stage": "اسٹیج",
+      "stream": "لائیو",
+      "lobby": "لابی",
+      "square": "چوک",
+      "replay": "ری پلے",
+      "mint": "Mint",
+      "event": "ایونٹ",
+      "post": "خبریں",
+      "tv": "ٹی وی"
+    },
     "create": "بنائیں",
     "goLive": "لائیو جائیں",
     "uploading": "اپلوڈ ہو رہا ہے…",

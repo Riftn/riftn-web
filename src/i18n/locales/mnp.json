@@ -7032,6 +7032,18 @@
     "seoTitle": "账号市场 | Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "快拍",
+      "stage": "舞台",
+      "stream": "直播",
+      "lobby": "大厅",
+      "square": "广场",
+      "replay": "回放",
+      "mint": "铸造",
+      "event": "活动",
+      "post": "新闻",
+      "tv": "电视"
+    },
     "create": "建立",
     "goLive": "上線",
     "addStory": "加故事",

@@ -7131,6 +7131,18 @@
     "shareTitle": "@{{handle}} iyathengiswa ku-Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Story",
+      "stage": "Isiteji",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Isigcawu",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Umcimbi",
+      "post": "Izindaba",
+      "tv": "TV"
+    },
     "create": "Yakha",
     "goLive": "Iya Bukhoma",
     "addStory": "Faka Indaba",
