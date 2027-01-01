@@ -1,0 +1,139 @@
+/* Colours in Public Chat (lib/chat-people-colours): everyone's name, or their
+   whole line on a bubble, in a colour of their own. Which one shows is
+   <html data-chat-colours="off | names | bubbles">; with nothing picked, the
+   Colourful theme shows bubbles and the rest show none. Each row carries
+   --who (its colour), --who-strong and --who-pale (the two shades of it).
+   The long :not() run outranks the scene themes' own text and panel paint. */
+
+/* Bubbles: the bubble hugs the name, words and time; the face stays outside. */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-chat-colours="bubbles"], [data-colourful]:not([data-chat-colours])) :is([data-chat-row], [data-chat-row-side]) [data-chat-bubble] {
+  --who-fill: color-mix(in srgb, var(--who) 44%, transparent);
+  --who-ring: color-mix(in srgb, var(--who) 85%, transparent);
+  flex: 0 1 auto;
+  width: fit-content;
+  max-width: 100%;
+  border-radius: 14px;
+  padding: 7px 12px 8px;
+  background: var(--who-fill) !important;
+  box-shadow: inset 0 0 0 1px var(--who-ring);
+}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-chat-colours="bubbles"], [data-colourful]:not([data-chat-colours])) [data-chat-row] {
+  padding-block: 4px;
+  background: transparent !important;
+}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-chat-colours="bubbles"], [data-colourful]:not([data-chat-colours])) [data-chat-row-side] [data-chat-bubble] {
+  padding: 5px 10px 6px;
+}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-chat-colours="bubbles"], [data-colourful]:not([data-chat-colours])) [data-chat-row-side][data-chat-continued] {
+  margin-top: -4px;
+}
+/* Your own line is on its own bubble already: no second one around it. */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-chat-colours="bubbles"], [data-colourful]:not([data-chat-colours])) :is([data-chat-row], [data-chat-row-side])[data-chat-own] {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-chat-colours="bubbles"], [data-colourful]:not([data-chat-colours])):not(:is([data-theme="light"], [data-system-tone="light"])) :is([data-chat-row], [data-chat-row-side]) [data-chat-bubble] :is([data-chat-name], .text-zinc-300) {
+  color: #fff !important;
+}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-chat-colours="bubbles"], [data-colourful]:not([data-chat-colours])):not(:is([data-theme="light"], [data-system-tone="light"])) :is([data-chat-row], [data-chat-row-side]) [data-chat-bubble] :is(.text-zinc-400, .text-zinc-500, .text-zinc-600) {
+  color: rgb(255 255 255 / 0.82) !important;
+}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-chat-colours="bubbles"], [data-colourful]:not([data-chat-colours])):is([data-theme="light"], [data-system-tone="light"]) :is([data-chat-row], [data-chat-row-side]) [data-chat-bubble] {
+  --who-fill: color-mix(in srgb, var(--who-strong) 13%, transparent);
+  --who-ring: color-mix(in srgb, var(--who-strong) 34%, transparent);
+}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-chat-colours="bubbles"], [data-colourful]:not([data-chat-colours])):is([data-theme="light"], [data-system-tone="light"]) :is([data-chat-row], [data-chat-row-side])[data-who-pale] [data-chat-bubble] {
+  --who-fill: color-mix(in srgb, var(--who) 38%, transparent);
+}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-chat-colours="bubbles"], [data-colourful]:not([data-chat-colours])):is([data-theme="light"], [data-system-tone="light"]) :is([data-chat-row], [data-chat-row-side]) [data-chat-bubble] :is([data-chat-name], .text-zinc-300) {
+  color: #111114 !important;
+}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-chat-colours="bubbles"], [data-colourful]:not([data-chat-colours])):is([data-theme="light"], [data-system-tone="light"]) :is([data-chat-row], [data-chat-row-side]) [data-chat-bubble] :is(.text-zinc-400, .text-zinc-500, .text-zinc-600) {
+  color: rgb(11 11 13 / 0.76) !important;
+}
+/* Over a live scene the picture shows through, so the bubble is deeper. */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-chat-colours="bubbles"], [data-colourful]:not([data-chat-colours])):is([data-theme="hazy"], [data-theme="winter"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="cosmic"], [data-theme="lavalamp"], [data-theme="glass"], [data-theme="swarms"], [data-theme="hacker"], [data-theme="horror"], [data-theme="war"]) :is([data-chat-row], [data-chat-row-side]) [data-chat-bubble] {
+  --who-fill: color-mix(in srgb, color-mix(in srgb, var(--who-strong) 72%, #000) 80%, transparent);
+}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-chat-colours="bubbles"], [data-colourful]:not([data-chat-colours]))[data-colourful] :is([data-chat-row], [data-chat-row-side]) [data-chat-bubble] {
+  --who-fill: color-mix(in srgb, var(--who) 62%, transparent);
+  --who-ring: color-mix(in srgb, var(--who) 60%, rgb(255 255 255 / 0.35));
+}
+/* A light shade you picked stays light by its ring; the fill keeps white text readable. */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-chat-colours="bubbles"], [data-colourful]:not([data-chat-colours])):not(:is([data-theme="light"], [data-system-tone="light"])) :is([data-chat-row], [data-chat-row-side])[data-who-pale] [data-chat-bubble] {
+  --who-fill: color-mix(in srgb, color-mix(in srgb, var(--who-strong) 78%, var(--who)) 48%, transparent);
+  --who-ring: var(--who);
+}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-chat-colours="bubbles"], [data-colourful]:not([data-chat-colours])):is([data-theme="hazy"], [data-theme="winter"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="cosmic"], [data-theme="lavalamp"], [data-theme="glass"], [data-theme="swarms"], [data-theme="hacker"], [data-theme="horror"], [data-theme="war"]) :is([data-chat-row], [data-chat-row-side])[data-who-pale] [data-chat-bubble] {
+  --who-fill: color-mix(in srgb, color-mix(in srgb, var(--who-strong) 80%, #000) 80%, transparent);
+}
+
+/* Names: only the name takes the colour. */
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-chat-colours="names"]):not(:is([data-theme="light"], [data-system-tone="light"])) :is([data-chat-row], [data-chat-row-side]) [data-chat-name] {
+  color: var(--who-pale) !important;
+}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-chat-colours="names"]):is([data-theme="light"], [data-system-tone="light"]) :is([data-chat-row], [data-chat-row-side]) [data-chat-name] {
+  color: color-mix(in srgb, var(--who-strong) 74%, #000) !important;
+}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):is([data-chat-colours="names"]):is([data-theme="hazy"], [data-theme="winter"], [data-theme="osaka"], [data-theme="jungle"], [data-theme="island"], [data-theme="cosmic"], [data-theme="lavalamp"], [data-theme="glass"], [data-theme="swarms"], [data-theme="hacker"], [data-theme="horror"], [data-theme="war"]) :is([data-chat-row], [data-chat-row-side]) [data-chat-name] {
+  color: color-mix(in srgb, var(--who-pale) 62%, #fff) !important;
+  text-shadow: 0 0 3px rgb(0 0 0 / 0.55), 0 1px 2px rgb(0 0 0 / 0.45);
+}
+
+/* Off / Names / Bubbles in the colour sheet. */
+[data-colour-mode] {
+  --seg-key: #fff;
+  --seg-on: #111114;
+  --seg-ink: rgb(255 255 255 / 0.86);
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--seg-ink) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--seg-ink) 12%, transparent);
+}
+[data-colour-mode-key] {
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-start: 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 8px;
+  background: var(--seg-key);
+  transform: translateX(calc(var(--at) * 100%));
+  transition: transform 260ms cubic-bezier(0.45, 0, 0.1, 1);
+}
+[dir="rtl"] [data-colour-mode-key] {
+  transform: translateX(calc(var(--at) * -100%));
+}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-colour-mode] [data-colour-mode-option] {
+  position: relative;
+  min-width: 0;
+  height: 44px;
+  padding-inline: 6px;
+  border-radius: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 600;
+  background: transparent !important;
+  color: var(--seg-ink) !important;
+  transition: color 200ms ease;
+}
+html:not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_):not(#_) [data-colour-mode] [data-colour-mode-option][aria-checked="true"] {
+  color: var(--seg-on) !important;
+}
+html:is([data-theme="light"], [data-system-tone="light"]) [data-colour-mode] {
+  --seg-key: #111114;
+  --seg-on: #fff;
+  --seg-ink: rgb(11 11 13 / 0.8);
+}
+html[data-colourful] [data-colour-mode] {
+  --seg-key: linear-gradient(135deg, #6a5cff, #8b3dff 55%, #c13fd9);
+  --seg-on: #fff;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-colour-mode-key] { transition: none; }
+}
