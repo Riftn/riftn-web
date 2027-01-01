@@ -31,7 +31,7 @@ import { autoTranslateEnabled, noteAutoOriginalTap, resetAutoOriginalStreak, set
 import { chatLineIsForeign, chatLineLanguage, chatLineMatchesLanguage } from '@/lib/chat-language-hint';
 import { noteSpeakerLanguage, speakerLanguage, subscribeSpeakerLanguages } from '@/lib/chat-speaker-language';
 import { baseLanguage, getReadLanguages, isReadLanguage, subscribeReadLanguages } from '@/lib/read-languages';
-import { translateArticleLines, validArticleLines } from '@/lib/article-translation';
+import { translateArticleLines, translateLongPost, validArticleLines } from '@/lib/article-translation';
 import { takeAutoTranslateSlot } from '@/lib/auto-translate-budget';
 import { useUserLanguage, LANGUAGE_NAMES } from '@/hooks/use-user-language';
 import { recordTickerSearch } from '@/lib/ticker-search-tracker';
@@ -1291,8 +1291,13 @@ export function useTranslation(
             if (!current()) throw new Error('Article changed');
             return requestTranslation(batch, targetLang, publicContent, false);
           })
-        : await requestTranslation(text, targetLang, publicContent, isChat);
-      if (article && !current()) return;
+        : !silent && !isChat && text.length > 6000
+          ? await translateLongPost(text, part => {
+              if (!current()) throw new Error('Post changed');
+              return requestTranslation(part, targetLang, publicContent, false);
+            })
+          : await requestTranslation(text, targetLang, publicContent, isChat);
+      if (!current()) return;
       if (reuse && data.translatedText) {
         data.translatedText = prefix + '\n' + data.translatedText;
         if (prefix !== preview && (data.sameLanguage || isOwnLanguage(data.detectedLanguage?.language, targetLang))) {
