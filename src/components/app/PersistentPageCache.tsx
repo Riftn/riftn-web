@@ -277,6 +277,9 @@ const CachedPage = memo(function CachedPage({
       ref={pageRef}
       data-cached-page={config.key}
       data-page-visible={shouldStayVisible || undefined}
+      // A covered Home stays in layout for the sticky nav and Back scroll position,
+      // but its feed body must not contribute pixels to the overlay's backdrop.
+      data-page-covered={forceVisible && !isActive || undefined}
       style={
         shouldStayVisible
           ? undefined
