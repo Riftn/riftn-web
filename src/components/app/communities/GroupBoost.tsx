@@ -7,13 +7,16 @@ import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { TokenAmount } from '@/components/app/DhbAmount';
 import { useAuth } from '@/contexts/AuthContext';
-import { remaining, usePurchase, price } from './useGroupBoost';
+import { remaining, usePurchase, price, useBoosters } from './useGroupBoost';
 
 export function GroupBoost({ id, name, locked = false }: { id: string; name: string; locked?: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const locale = (i18n.language || 'en').replace('_','-');
   const { walletAddress } = useAuth();
   const navigate = useNavigate();
   const [open,setOpen] = useState(false);
+  const [expanded,setExpanded] = useState(false);
+  const members = useBoosters(id,walletAddress || '',open && expanded);
   const {term, balance, busy, months, choose, pay, total, short, next, account} = usePurchase(id,walletAddress || '');
   const title = t('boost.title',{defaultValue:'Boost group'});
   const retry = t('boost.retry',{defaultValue:'Retry'});
@@ -34,8 +37,8 @@ export function GroupBoost({ id, name, locked = false }: { id: string; name: str
       </div>
     </div>
     <div className="mb-3 grid grid-cols-4 gap-2">{[1,3,6,12].map(n=><button key={n} disabled={busy} aria-pressed={months===n} onClick={()=>choose(n)} className={'min-h-11 rounded-[10px] text-sm font-semibold '+(months===n?'bg-white text-black':'bg-white/10')}>{n}</button>)}</div>
-    {term.active && <div className={row+' border-t border-white/10'}>{t('boost.current',{defaultValue:'Current expiry'})}<span>{new Date(term.end).toLocaleDateString()}</span></div>}
-    <div className={row+' border-t border-white/10'}>{t('boost.expiry',{defaultValue:'New expiry'})}<span>{months ? next.toLocaleDateString() : '—'}</span></div>
+    {term.active && <div className={row+' border-t border-white/10'}>{t('boost.current',{defaultValue:'Current expiry'})}<span>{new Date(term.end).toLocaleDateString(locale)}</span></div>}
+    <div className={row+' border-t border-white/10'}>{t('boost.expiry',{defaultValue:'New expiry'})}<span>{months ? next.toLocaleDateString(locale) : '—'}</span></div>
     {short && <div className={row}>{t('boost.total',{defaultValue:'Total'})}<TokenAmount amount={total.toLocaleString()}/></div>}
     <KitButton className="w-full" variant="primary" disabled={busy || !months || (!Number.isFinite(balance) && !account.isError)} onClick={async()=>{
       if(account.isError){void account.refetch();return;}
@@ -43,6 +46,15 @@ export function GroupBoost({ id, name, locked = false }: { id: string; name: str
       if(await pay())setOpen(false);
       else toast.error(t('boost.check',{defaultValue:'Check your balance and try again'}));
     }}>{account.isError ? retry : short ? t('jackpotPage.getTokens',{defaultValue:'Get tokens'}) : <>{t('boost.pay',{defaultValue:'Boost for'})} <TokenAmount amount={total.toLocaleString()}/></>}</KitButton>
+    <button className={row+' mt-2 w-full'} aria-expanded={expanded} onClick={()=>setExpanded(!expanded)}>
+      {t('boost.members')}<ChevronRight size={16} className={expanded?'rotate-90':''}/>
+    </button>
+    {expanded && (members.isError ? <button className={row+' w-full'} onClick={()=>void members.refetch()}>{retry}</button>
+      : !members.data ? <div className="h-12 py-3"><div className="h-5 w-3/4 rounded bg-white/10"/></div>
+      : members.data.boosters.length ? members.data.boosters.map(({name,months},i)=>
+        <div key={i} className={row+' border-t border-white/10'}><span className="truncate">{name}</span>
+          <span className="shrink-0 text-zinc-400">{t('boost.month',{count:months})}</span></div>)
+      : <div className={row+' text-zinc-400'}>{t('boost.empty')}</div>)}
   </div>;
   if (locked && open) return form;
   return <>

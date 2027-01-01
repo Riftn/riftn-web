@@ -1499,6 +1499,12 @@ export function CommunityChat({ communityId, community, membership, isMember, me
                   canPinMessages, canChoose, i18n.language, t, _copy];
                 const row = keepRow(msg.client_key ?? msg.id, from, displayedMessages.length * 2 + 20, () => {
                 // Buy alert messages get a special card treatment
+                if (String(msg.message_type) === 'group_boost') {
+                  const parts = /^(.+) boosted the group for (\d+) months?$/.exec(msg.content);
+                  return <div key={msg.id} className="px-4 py-1.5 text-center text-xs text-zinc-400 break-words">
+                    {parts ? _copy('boost.announcement', { name: parts[1], count: Number(parts[2]) }) : msg.content}
+                  </div>;
+                }
                 if (msg.message_type === 'buy_alert') {
                   if (buyBotHidden) return null;
                   return (
