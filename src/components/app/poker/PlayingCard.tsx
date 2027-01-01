@@ -9,10 +9,10 @@ export const SUIT_PATHS = {
 } as const;
 const SUIT_NAMES = ['♠', '♥', '♦', '♣'];
 
-/** One card, `width` pixels wide. `card` null draws its back. */
+/** One card, `width` pixels wide. `card` null or -1 draws its back. */
 export function PlayingCard({ card, width, delay = 0, dim, className }: { card: number | null; width: number; delay?: number; dim?: boolean; className?: string }) {
   const box = { width, height: Math.round(width * 1.4), borderRadius: Math.max(4, Math.round(width * 0.12)), animationDelay: `${delay}ms` };
-  if (card === null) {
+  if (card === null || card < 0) {
     return (
       <span aria-hidden className={cn('poker-card inline-flex shrink-0 items-center justify-center border-2 border-[#e9e9ec] bg-[#17171c]', className)} style={box}>
         <svg viewBox="0 0 24 24" style={{ width: '50%' }} fill="#e9e9ec"><path d={SUIT_PATHS.s} /></svg>

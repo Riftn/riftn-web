@@ -13,6 +13,9 @@ import { useSecondsTo } from './use-poker-table';
 import { chips, handText, seatLine, stickerText } from './words';
 import './poker.css';
 
+/** Which spot of poker.css each chair gets, by the number of chairs. Six use the spots as they come. */
+const SPOTS: Record<number, readonly number[]> = { 5: [0, 1, 2, 4, 5], 7: [0, 1, 2, 6, 7, 4, 5], 9: [0, 8, 9, 10, 6, 7, 11, 12, 13] };
+
 /** Seconds left when the clock turns red and flashes. */
 const LATE = 5;
 
@@ -42,8 +45,10 @@ function useJustSaid(chat: PokerLine[]): Record<string, PokerLine> {
   return said;
 }
 
-function Seat({ seat, at, mine, turn, dealer, left, stack, said, settled, cardCount, own }: {
-  seat: PokerSeatView; at: number; mine: boolean; turn: boolean; dealer: boolean; left: number | null; stack: number;
+function Seat({ seat, at, tight, mine, turn, dealer, left, stack, said, settled, cardCount, own }: {
+  seat: PokerSeatView; at: number;
+  /** Nine chairs: no room for extra lines, so a winner shows the win instead of the name. */
+  tight: boolean; mine: boolean; turn: boolean; dealer: boolean; left: number | null; stack: number;
   said?: PokerLine; settled: boolean; cardCount: number; own: PokerTable['hand'];
 }) {
   const { t } = useTranslation();
@@ -64,8 +69,9 @@ function Seat({ seat, at, mine, turn, dealer, left, stack, said, settled, cardCo
       <AvatarFallback className="rounded-[20%] bg-zinc-800 text-sm font-semibold text-white">{name.replace('@', '').charAt(0).toUpperCase()}</AvatarFallback>
     </Avatar>
   );
+  const paid = tight && !mine && won;
   return (
-    <div className="poker-seat z-10 flex flex-col items-center text-center" data-at={at} data-mine={mine || undefined}>
+    <div className={cn('poker-seat flex flex-col items-center text-center', paid ? 'z-20' : 'z-10')} data-at={at} data-mine={mine || undefined}>
       {bubble}
       {dealt ? (
         <div className="flex items-center gap-2">
@@ -78,7 +84,7 @@ function Seat({ seat, at, mine, turn, dealer, left, stack, said, settled, cardCo
         <div className="flex size-12 items-center justify-center lg:size-14">
           {shown ? (
             <span className={cn('relative flex shrink-0', shown.length === 4 ? '-space-x-4' : '-space-x-1')}>
-              {shown.map((card, i) => <PlayingCard key={card} card={card} width={34} delay={i * 80} />)}
+              {shown.map((card, i) => <PlayingCard key={`${i}-${card}`} card={card} width={34} delay={i * 80} />)}
               <span className={cn('absolute -bottom-1 z-10 !mx-0', shown.length === 4 ? 'start-0' : '-start-2')}>{face('size-6 ring-2 ring-[#0c1210]')}</span>
             </span>
           ) : face('size-12 lg:size-14')}
@@ -87,7 +93,7 @@ function Seat({ seat, at, mine, turn, dealer, left, stack, said, settled, cardCo
       <div className={cn('relative mt-1 w-full max-w-full rounded-lg bg-[#0c1210e6] px-1.5 py-1 leading-tight', !at && 'w-auto min-w-[92px] px-3', mine && ring, won && 'poker-won', !mine && seat.folded && 'opacity-60')}>
         {mine ? (
           <p className="text-xs font-bold text-white">{t('games.poker.youChips', { defaultValue: 'You, {{n}} chips', n: chips(stack) })}</p>
-        ) : (
+        ) : paid ? null : (
           <>
             {seat.address
               ? <BadgedName wrapperClassName="justify-center" className="text-xs font-bold text-white" address={seat.address} username={seat.username} lookupId={seat.address}>{name}</BadgedName>
@@ -124,7 +130,7 @@ export function PokerFelt({ table, board, settled, offset }: { table: PokerTable
   const on = !!hand && hand.street !== 'done';
   const pot = hand ? (on ? hand.pot - seats.reduce((sum, seat) => sum + seat.bet, 0) : hand.pot) : 0;
   return (
-    <div data-keep-dark className="poker-table text-white">
+    <div data-keep-dark data-seats={seats.length} className="poker-table text-white">
       <div className="poker-felt" />
       {hand ? (
         <div className="poker-middle flex flex-col items-center gap-2">
@@ -143,12 +149,12 @@ export function PokerFelt({ table, board, settled, offset }: { table: PokerTable
         </div>
       ) : null}
       {seats.map((seat) => {
-        const at = (seat.seat - base + seats.length) % seats.length;
+        const turn = (seat.seat - base + seats.length) % seats.length, at = SPOTS[seats.length]?.[turn] ?? turn;
         if (!seat.address && !seat.bot) return null;
         const line = seat.address ? said[seat.address] : undefined;
         return (
           <div key={seat.seat} className="contents">
-            <Seat seat={settled ? seat : { ...seat, place: null }} at={at} mine={seat.seat === mySeat} turn={on && hand.turn === seat.seat} dealer={!!hand && hand.dealer === seat.seat}
+            <Seat seat={settled ? seat : { ...seat, place: null }} at={at} tight={seats.length > 7} mine={seat.seat === mySeat} turn={on && hand.turn === seat.seat} dealer={!!hand && hand.dealer === seat.seat}
               left={left} stack={settled ? seat.stack : seat.stack - seat.won} said={line} settled={settled} cardCount={cardCount} own={hand} />
             {hand && !on && settled && seat.won > 0 ? Array.from({ length: 6 }, (_, i) => (
               <Chip key={`${hand.number}-${i}`} at={at} className="poker-pay size-5" delay={i * 90} />

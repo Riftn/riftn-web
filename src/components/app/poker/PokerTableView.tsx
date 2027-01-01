@@ -16,7 +16,7 @@ import { GameLoading } from '@/components/app/games/GameLoading';
 import { LoadFailed } from '@/components/app/LoadFailed';
 import { KitButton } from '@/components/app/page-kit/PageKit';
 import { useAuth } from '@/contexts/AuthContext';
-import { pokerAct, pokerBack, pokerClosedHere, pokerJoin, pokerLeave, pokerRemove, pokerStart, type PokerMove, type PokerTable } from '@/lib/api/dehub/poker';
+import { pokerAct, pokerBack, pokerClosedHere, pokerJoin, pokerLeave, pokerRemove, pokerShow, pokerStart, type PokerMove, type PokerTable } from '@/lib/api/dehub/poker';
 import { isMissing } from '@/lib/missing';
 import { personHandle } from '@/lib/person-name';
 import { spanText } from '@/lib/short-span';
@@ -27,6 +27,7 @@ import { PokerChat, PokerStickers } from './PokerChat';
 import { PokerFelt, seatName } from './PokerFelt';
 import { PokerClosedHere, RoomRow, useRooms } from './PokerLobby';
 import { usePokerTable, useRunOut, useSecondsTo } from './use-poker-table';
+import { ShowCards } from './ShowCards';
 import { useTurnSound } from './turn-sound';
 import { useAutoMove } from './use-auto-move';
 import { blindsText, chips, gameName } from './words';
@@ -113,9 +114,9 @@ function Table({ table, wallet, busy, run, rooms, password, setPassword, checkin
     action = <PokerActions table={table} hand={hand} busy={busy} onMove={move} />;
   } else if (me && hand && hand.street !== 'done' && me.playing && !me.folded && !me.allIn && !me.away) {
     action = (
-      <div className="grid grid-cols-2 gap-2">
-        {([['fold', t('games.poker.autoFold', { defaultValue: 'Auto fold' })], ['call', t('games.poker.autoCall', { defaultValue: 'Auto call' })]] as const).map(([id, label]) => (
-          <KitButton key={id} variant={auto === id ? 'primary' : 'quiet'} aria-pressed={auto === id} onClick={() => pick(id)} className="h-12 gap-2">{auto === id ? <Check className="h-4 w-4 shrink-0" /> : null}{label}</KitButton>
+      <div className="grid grid-cols-3 gap-2">
+        {([['fold', t('games.poker.autoFold', { defaultValue: 'Auto fold' })], ['checkFold', t('games.poker.checkFold', { defaultValue: 'Check / fold' })], ['call', t('games.poker.autoCall', { defaultValue: 'Auto call' })]] as const).map(([id, label]) => (
+          <KitButton key={id} variant={auto === id ? 'primary' : 'quiet'} aria-pressed={auto === id} onClick={() => pick(id)} className="h-12 min-w-0 !gap-1 !px-1 !text-[13px] leading-tight">{auto === id ? <Check className="h-3.5 w-3.5 shrink-0" /> : null}{label}</KitButton>
         ))}
       </div>
     );
@@ -159,6 +160,11 @@ function Table({ table, wallet, busy, run, rooms, password, setPassword, checkin
     );
   } else if (me?.away) {
     action = <KitButton className="h-12 w-full" disabled={busy} onClick={() => void run(() => pokerBack(table.id))}>{t('games.poker.imBack', { defaultValue: "I'm back" })}</KitButton>;
+  }
+
+  const turned = me?.cards ?? null;
+  if (!action && me?.playing && hand?.street === 'done' && settled && hand.cards.some((card) => !turned?.includes(card))) {
+    action = <ShowCards cards={hand.cards} open={turned} busy={busy} onShow={(cards) => void run(() => pokerShow(table.id, hand.number, cards))} />;
   }
 
   if (!action && me && !table.practice && table.status === 'waiting') {

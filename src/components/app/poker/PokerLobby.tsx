@@ -85,7 +85,7 @@ function Pick<T extends string | number>({ label, value, options, onChange }: { 
 
 function OpenRoom({ rooms, busy, onCreate }: { rooms: PokerRooms; busy: boolean; onCreate: (body: PokerCreate) => void }) {
   const { t } = useTranslation();
-  const [room, setRoom] = useState<PokerCreate>({ name: '', game: 'holdem', format: 'open', small: 50, reentries: 2, badge: null, password: '' });
+  const [room, setRoom] = useState<PokerCreate>({ name: '', game: 'holdem', format: 'open', small: 50, seats: 7, reentries: 2, badge: null, password: '' });
   const set = (part: Partial<PokerCreate>) => setRoom((now) => ({ ...now, ...part }));
   return (
     <form className="flex flex-col gap-4" onSubmit={(event) => { event.preventDefault(); onCreate({ ...room, name: room.name?.trim() || undefined, password: room.password?.trim() || undefined }); }}>
@@ -94,6 +94,9 @@ function OpenRoom({ rooms, busy, onCreate }: { rooms: PokerRooms; busy: boolean;
         options={[{ id: 'holdem', label: gameName(t, 'holdem') }, { id: 'omaha', label: gameName(t, 'omaha') }]} />
       <Pick label={t('games.poker.kind', { defaultValue: 'Kind' })} value={room.format!} onChange={(format) => set({ format })}
         options={[{ id: 'open', label: t('games.poker.openTable', { defaultValue: 'Open table' }) }, { id: 'tournament', label: t('games.poker.tournament', { defaultValue: 'Tournament' }) }]} />
+      {rooms.sizes ? (
+        <Pick label={t('games.poker.seats', { defaultValue: 'Seats' })} value={room.seats!} onChange={(seats) => set({ seats })} options={rooms.sizes.map((n) => ({ id: n, label: String(n) }))} />
+      ) : null}
       {room.format === 'tournament' ? (
         <Pick label={t('games.poker.reentries', { defaultValue: 'Re-entries' })} value={room.reentries!} onChange={(reentries) => set({ reentries })}
           options={[0, 1, 2, 3].map((n) => ({ id: n, label: String(n) }))} />
