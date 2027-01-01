@@ -16,16 +16,16 @@ const SHAPES = { square: 'Square', tall: 'Tall', wide: 'Wide picture or video', 
 function AudienceStats() {
   const { data, isError, refetch } = useUserStats();
   const metrics = [
-    ['Registered accounts', data?.totals?.registered],
-    ['Active in 30 days', data?.recorded?.monthly],
-    ['Active in 7 days', data?.recorded?.weekly],
+    ['Members', data?.totals?.total],
+    ['Active in 30 days', data?.active?.monthly],
+    ['Active in 7 days', data?.active?.weekly],
   ] as const;
   const ready = data && metrics.every(([, n]) => Number.isSafeInteger(n) && Number(n) >= 0);
   return <section className="ap-stats">
     <div className="ap-row"><h2>Who’s on Riftn?</h2><a href="/stats">Platform stats <OutArrow /></a></div>
-    {ready && <dl>{metrics.map(([label, count]) =>
+    {ready && <dl>{metrics.filter(([, count]) => count).map(([label, count]) =>
       <div key={label}><dt>{label}</dt><dd>{formatCount(count)}</dd></div>)}</dl>}
-    {ready && <small>{shortDay(data.fetchedAt)} · Distinct accounts with recorded activity. Ad eligibility varies.</small>}
+    {ready && <small>{shortDay(data.fetchedAt)} · Members include legacy accounts. Activity includes estimates. Ad eligibility varies.</small>}
     {isError || (data && !ready) ? <button onClick={() => void refetch()}>Activity unavailable · Retry</button>
       : !ready && <dl aria-hidden>{[0, 1, 2].map(i => <div key={i}>
         <dt><span className="theme-skeleton inline-block h-3 w-16 rounded" /></dt>
