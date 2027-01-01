@@ -83,10 +83,84 @@ function sampler() {
   requestAnimationFrame(tick);
 }
 
+// Real-pixel regression for the covered feed, including the frame before the
+// overlay mounts. A hostile thumbnail (fixed, high z-index, explicit visibility
+// and its own transition) must never be able to paint above the post. Use the
+// actual production rule, not a second copy of its declarations.
+async function verifyCoveredFeed(browser) {
+  const { readFile } = await import('node:fs/promises');
+  const assert = (await import('node:assert/strict')).default;
+  const css = await readFile(new URL('../src/index.css', import.meta.url), 'utf8');
+  const rule = css.match(/\[data-cached-page="home"\]\[data-page-covered\] \[data-home-feed-body\]\s*\{[^}]+\}/)?.[0];
+  assert.ok(rule, 'missing theme-independent covered-home paint rule');
+  for (const width of [390, 1024, 1440]) {
+    const page = await browser.newPage({ viewport: { width, height: 640 }, deviceScaleFactor: 1 });
+    try {
+      await page.setContent(`<style>
+        html,body { margin: 0; background: #101725; }
+        [data-feed-nav-outer] { position: sticky; top: 0; height: 40px; background: #357bea; z-index: 20; }
+        [data-home-feed-body] { height: 1000px; transition: opacity 1s; }
+        #thumbnail { position: fixed; top: 100px; left: 40px; width: 100px; height: 100px;
+          z-index: 9999; background: #f0f; visibility: visible !important; transition: all 1s; }
+        [data-post-overlay] { position: fixed; inset: 40px 0 0; background: transparent; z-index: 10; }
+        #dock { width: 100%; height: 90px; background: #25c575; }
+        ${rule}
+      </style><main><div data-cached-page="home"><div data-feed-nav-outer></div>
+        <div data-home-feed-body><div id="thumbnail"></div></div></div></main>`);
+      for (const theme of ['system', 'glass', 'osaka', 'future-theme']) {
+        await page.evaluate(theme => {
+          document.documentElement.dataset.theme = theme;
+          document.querySelector('[data-cached-page]').removeAttribute('data-page-covered');
+          document.querySelector('#thumbnail').style.display = '';
+          document.querySelector('[data-post-overlay]')?.remove();
+        }, theme);
+        await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-home-feed-body]')).opacity === '1');
+        const visible = await page.screenshot();
+        await page.evaluate(() => document.querySelector('[data-cached-page]').setAttribute('data-page-covered', 'true'));
+        const covered = await page.screenshot();
+        assert.ok(!covered.equals(visible), `${theme}/${width}: feed still paints on the first covered frame`);
+        assert.equal(await page.locator('[data-home-feed-body]').evaluate(el => el.offsetHeight), 1000, 'feed height changed');
+        assert.equal(await page.locator('[data-feed-nav-outer]').evaluate(el => getComputedStyle(el).opacity), '1', 'nav hidden');
+        // Compare with a baseline where the offending thumbnail is physically
+        // absent. This tests painted pixels, not just computed visibility.
+        await page.locator('#thumbnail').evaluate(el => { el.style.display = 'none'; });
+        assert.ok(covered.equals(await page.screenshot()), `${theme}/${width}: thumbnail leaked through the covered body`);
+        await page.evaluate(() => {
+          const overlay = document.createElement('div');
+          overlay.dataset.postOverlay = '';
+          const dock = document.createElement('div');
+          dock.id = 'dock';
+          overlay.append(dock);
+          document.querySelector('main').append(overlay);
+          const thumbnail = document.querySelector('#thumbnail');
+          thumbnail.style.display = '';
+          dock.append(thumbnail); // same DOM handoff as a retained post
+        });
+        const docked = await page.screenshot();
+        await page.locator('#thumbnail').evaluate(el => { el.style.display = 'none'; });
+        assert.ok(!docked.equals(await page.screenshot()), 'the selected, docked post was accidentally hidden');
+        await page.evaluate(() => {
+          const thumbnail = document.querySelector('#thumbnail');
+          thumbnail.style.display = '';
+          document.querySelector('[data-home-feed-body]').append(thumbnail);
+          document.querySelector('[data-post-overlay]').remove();
+          document.querySelector('[data-cached-page]').removeAttribute('data-page-covered');
+        });
+        await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-home-feed-body]')).opacity === '1');
+        assert.ok(visible.equals(await page.screenshot()), 'Back did not restore the original feed pixels');
+      }
+    } finally {
+      await page.close();
+    }
+  }
+  console.log('Covered-feed pixel regression passed (12 theme and viewport combinations)');
+}
+
 const failures = [];
 await mkdir(output, { recursive: true });
 const browser = await chromium.launch();
 try {
+  await verifyCoveredFeed(browser);
   for (const run of RUNS) {
     const context = await browser.newContext({
       ...(run.phone ? devices['Moto G4'] : {}),

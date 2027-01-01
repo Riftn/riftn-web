@@ -132,7 +132,7 @@ export function FeedSkeleton() {
   return (
     <div className="min-w-0 flex-1">
       <FeedTabBarSkeleton />
-      <div data-feed-root className="home-skeleton-body p-2 sm:p-3 pt-0 sm:pt-0">
+      <div data-home-feed-body data-feed-root className="home-skeleton-body p-2 sm:p-3 pt-0 sm:pt-0">
         <ShelfSeatSkeleton />
         <FeedCardSkeletonList />
       </div>
