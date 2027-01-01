@@ -1,3 +1,4 @@
+import { missingCards, rememberCard } from './assistant-context.ts';
 /**
  * Streaming variant of the assistant agent loop.
  * ==============================================
@@ -84,6 +85,7 @@ export function streamAgentLoop(opts: AgentOptions): ReadableStream<Uint8Array> 
   } = opts;
 
   const encoder = new TextEncoder();
+  const cards = new Set<string>();
   const trace: ToolTraceEntry[] = [];
 
   return new ReadableStream({
@@ -92,6 +94,8 @@ export function streamAgentLoop(opts: AgentOptions): ReadableStream<Uint8Array> 
         controller.enqueue(encoder.encode(`data: ${JSON.stringify(payload)}\n\n`));
       const sendDelta = (text: string) => send({ choices: [{ delta: { content: text } }] });
       const finish = () => {
+        const links = missingCards(cards, fullText);
+        if (links) sendDelta(links);
         controller.enqueue(encoder.encode('data: [DONE]\n\n'));
         controller.close();
       };
@@ -121,7 +125,7 @@ export function streamAgentLoop(opts: AgentOptions): ReadableStream<Uint8Array> 
         }));
 
         const convo: Array<Record<string, unknown>> = [
-          { role: 'system', content: systemPrompt },
+          { role: 'system', content: opts.livePrompt ? `${systemPrompt}\n\n${opts.livePrompt}` : systemPrompt },
           ...messages.map((m) => ({ role: m.role, content: m.content })),
         ];
 
@@ -150,6 +154,7 @@ export function streamAgentLoop(opts: AgentOptions): ReadableStream<Uint8Array> 
               lovableApiKey,
               abort.signal,
               ownKeyWallet,
+              opts.feature,
             );
             // Only retry a completion before reading a single streamed token.
             // Previously executed tools stay in convo and are never replayed here.
@@ -247,12 +252,13 @@ export function streamAgentLoop(opts: AgentOptions): ReadableStream<Uint8Array> 
                 output =
                   c.name === 'web_search'
                     ? await executeWebSearch(String(args.query || ''), perplexityKey)
-                    : await executeDeHubTool(c.name, args, userToken, surface, adminToken);
+                    : await executeDeHubTool(c.name, args, userToken, surface, adminToken, opts.trustedCaller);
               } catch (err) {
                 output = { error: err instanceof Error ? err.message : 'Tool threw' };
               }
 
               const ok = !(output && typeof output === 'object' && 'error' in (output as any));
+              if (surface === 'assistant' && c.name !== 'web_search') rememberCard(cards, output);
               trace.push({ tool: c.name, args, ok, ms: Date.now() - started });
 
               return {
