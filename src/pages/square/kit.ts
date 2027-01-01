@@ -172,3 +172,17 @@ export function worn(who: Worn, shared: Record<string, T.IUniform>, fine: boolea
   })); mesh.frustumCulled = false;
   return { mesh, on: on.value, wand: wands };
 }
+
+/** Hats for a crew of dancers: black, with a dip in the crown and a red band. `cloth` is what the others wear. */
+export function trilbies(heads: { row: number; crown: Three; wide: number }[], cloth: T.Material) {
+  const { put, parts } = box(), hold: number[] = [];
+  for (const { row, crown, wide } of heads) {
+    const at = new T.Matrix4().makeRotationFromEuler(new T.Euler(-0.02, 0, -0.1)).scale(new T.Vector3(wide, 1, wide * 1.14)).setPosition(...crown), add: Put = (shape, paint, kind) => { shape.applyMatrix4(at); for (let i = 0; i < shape.attributes.position.count; i++) hold.push(row, HEAD); return put(shape, paint, kind); };
+    const dome = new T.LatheGeometry([[0.102, 0], [0.1, 0.05], [0.09, 0.098], [0.068, 0.112], [0, 0.092]].map(([r, y]) => new T.Vector2(r, y)), 22), tip = dome.attributes.position; for (let i = 0; i < tip.count; i++) if (tip.getZ(i) > 0.02 && tip.getY(i) > 0.04) tip.setX(i, tip.getX(i) * 0.8); add(dome, BLACK);
+    add(new T.CylinderGeometry(0.1035, 0.1045, 0.032, 22, 1, true).translate(0, 0.018, 0), RED, SHINE);
+    const rim = new T.RingGeometry(0.098, 0.158, 22, 2).rotateX(-Math.PI / 2), edge = rim.attributes.position; for (let i = 0; i < edge.count; i++) { const z = edge.getZ(i); edge.setY(i, z > 0 ? -0.9 * z * z : 1.1 * z * z); } rim.computeVertexNormals(); add(rim, BLACK);
+  }
+  const shape = mergeGeometries(parts); parts.forEach(part => part.dispose()); shape.setAttribute('hold', new T.Float32BufferAttribute(hold, 2));
+  // The statue never leaves the square, and neither do these.
+  shape.setAttribute('whose', new T.Float32BufferAttribute(hold.map((_, i) => i % 2 ? 0 : 1), 2)); const mesh = new T.Mesh(shape, cloth); mesh.frustumCulled = false; return mesh;
+}

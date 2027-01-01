@@ -8,7 +8,7 @@ import { MIRROR } from './crowd';
 import { breath, lay, open, picture, pile, unpacker, unzip, type Count } from './files';
 import { finish } from './finish';
 import { fireworks } from './fireworks';
-import { ACTS, drawn, FLOOR, ground, heading, lawn, seats, lampsRound } from './ground';
+import { ACTS, drawn, FLOOR, ground, heading, lawn, REVUE, seats, lampsRound } from './ground';
 import { lightshow } from './lightshow';
 import { clock, near, newYear } from './newyear';
 import { hologram, signals } from './hologram';
@@ -62,7 +62,7 @@ export async function world(scene: T.Scene, renderer: T.WebGLRenderer, corners: 
   // The lit front of the town hall reaches a good way out over the square.
   lamps.push({ x: 0, y: 8, z: plan.hall + 4, color: LAMP.clone().multiplyScalar(1.8), reach: 14 });
   // Whoever performs has a warm light on their face.
-  for (const act of [...Object.values(ACTS), FLOOR]) { const turn = heading(act); lamps.push({ x: act.x + Math.sin(turn) * 2.4, y: 3.3, z: act.z + Math.cos(turn) * 2.4, color: LAMP.clone().multiplyScalar(1.5), reach: 1.9 }); }
+  for (const act of [...Object.values(ACTS), FLOOR, REVUE]) { const turn = heading(act); lamps.push({ x: act.x + Math.sin(turn) * 2.4, y: 3.3, z: act.z + Math.cos(turn) * 2.4, color: LAMP.clone().multiplyScalar(1.5), reach: 1.9 }); }
   const light = lights(lamps, corners); scene.background = HAZE;
 
   // ---------------------------------------------------------------- sky

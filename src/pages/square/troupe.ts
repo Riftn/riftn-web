@@ -99,7 +99,7 @@ export function troupe(scene: T.Scene, people: People, light: Lights, high: { va
   const pay = (from: { x: number; z: number }, hat: T.Vector3, amount: number, play?: Play) => { show.toss([from.x, 1.25, from.z], [hat.x, hat.y, hat.z], time.value as number, handful(amount)); play?.('fx-coin', hat.x, hat.y, hat.z, -0.75); };
 
   return {
-    pay,
+    pay, /** What hats are made of, for others who wear one. */ cloth: clothes.mesh.material,
     /** now: the time of day in milliseconds. */
     step(now: number, play?: Play) {
       const s = now / 1000; if (Math.abs(s - was) > 2) echo = null; was = s;
