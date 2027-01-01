@@ -125,7 +125,7 @@ Early January 2027. It will cover repositories created after 8 December 2026.
 
 Data: GitHub search API and each project's public commit history, collected on 8 December 2026. Star counts change daily.
 
-Comparing social networks too? See the [best decentralized social media platforms](/guides/best-decentralised-social-media-platforms-2026) and the [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps-2026).`,
+Comparing social networks too? See the [best decentralized social media platforms](/guides/best-decentralized-social-media-platforms) and the [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps).`,
   bannerImage: '/media/github-trending-open-source-december-2026-card.jpg',
   bannerImageAlt: 'December risers: the 25 fastest-rising new open source projects on GitHub in December 2026',
   author: { name: 'Riftn Team' },

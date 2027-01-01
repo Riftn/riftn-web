@@ -84,7 +84,7 @@ No. A chain also needs security, uptime and enough users. A quiet chain shows lo
 
 Figures come from the Chainspect dashboard as checked on 24 November 2026 and change every hour. [Try Riftn](https://riftn.com), no crypto needed to start.
 
-Comparing social networks too? See the [best decentralized social media platforms](/guides/best-decentralised-social-media-platforms-2026) and the [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps-2026).`,
+Comparing social networks too? See the [best decentralized social media platforms](/guides/best-decentralized-social-media-platforms) and the [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps).`,
   bannerImage: '/media/fastest-blockchains-2026-card.jpg',
   bannerImageAlt: 'Fastest blockchains in 2026: real TPS, block time and finality for 12 chains compared',
   author: { name: 'Riftn Team' },

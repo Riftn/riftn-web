@@ -101,19 +101,20 @@ export const blogPostsMetadata: BlogPost[] = [
     "status": "published"
   },
   {
-    "id": "top-50-decentralized-social-apps-2026",
-    "slug": "top-50-decentralized-social-apps-2026",
-    "title": "Top 50 Decentralized Social Apps 2026: The DeSoc Index",
-    "seoTitle": "Top 50 Decentralized Social Media Apps 2026, Ranked | Riftn",
-    "seoDescription": "The 50 most active decentralized and crypto social apps of 2026, scored on real user numbers, features, public GitHub activity and future potential. Bluesky, Farcaster, Lens, Nostr, Mastodon, Zora and more.",
-    "excerpt": "We ranked the 50 most active decentralized and crypto social apps of 2026, from Bluesky and Mastodon to Farcaster, Lens, Zora and Nostr, on users, features, public GitHub activity and future potential. Every number is sourced.",
+    "id": "top-50-decentralized-social-apps",
+    "slug": "top-50-decentralized-social-apps",
+    "title": "Top 50 Decentralized Social Apps 2027: The DeSoc Index",
+    "seoTitle": "Top 50 Decentralized Social Media Apps 2027, Ranked | Riftn",
+    "seoDescription": "The 50 most active decentralized and crypto social apps of 2027, scored on real user numbers, features, public GitHub activity and future potential. Bluesky, Farcaster, Lens, Nostr, Mastodon, Zora and more.",
+    "excerpt": "We ranked the 50 most active decentralized and crypto social apps of 2027, from Bluesky and Mastodon to Farcaster, Lens, Zora and Nostr, on users, features, public GitHub activity and future potential. Every number is sourced.",
     "content": "",
-    "bannerImage": "/media/top-50-decentralized-social-apps-2026-card.jpg",
-    "bannerImageAlt": "Top 50 decentralized social apps 2026, the DeSoc Index by Riftn",
+    "bannerImage": "/media/top-50-decentralized-social-apps-card.jpg",
+    "bannerImageAlt": "Top 50 decentralized social apps 2027, the DeSoc Index by Riftn",
     "author": {
       "name": "Mal Jan"
     },
     "publishedAt": "2026-10-25T20:00:00.000Z",
+    "updatedAt": "2027-01-01T12:00:00.000Z",
     "tags": [
       "decentralized social media",
       "top 50",
@@ -776,9 +777,9 @@ export const blogPostsMetadata: BlogPost[] = [
   },
   {
     "id": "decentralised-social-media-explained",
-    "slug": "decentralised-social-media-explained-uk",
-    "title": "What Is Decentralized Social Media? How It Works in 2026",
-    "seoTitle": "What Is Decentralized Social Media? How It Works (2026)",
+    "slug": "what-is-decentralized-social-media",
+    "title": "What Is Decentralized Social Media? How It Works in 2027",
+    "seoTitle": "What Is Decentralized Social Media? How It Works (2027)",
     "seoDescription": "Decentralized social media spreads accounts, posts and rules across many servers or a blockchain. How it works, the three types, pros, cons and how to start.",
     "excerpt": "What decentralized social media means, how it works, the three main types, the honest pros and cons, and how to pick your first network.",
     "content": "",
@@ -788,7 +789,7 @@ export const blogPostsMetadata: BlogPost[] = [
       "name": "Mal Jan"
     },
     "publishedAt": "2026-03-16T09:30:00.000Z",
-    "updatedAt": "2026-12-25T14:00:00.000Z",
+    "updatedAt": "2027-01-01T12:00:00.000Z",
     "tags": [
       "decentralized social media",
       "what is decentralized social media",
@@ -804,23 +805,23 @@ export const blogPostsMetadata: BlogPost[] = [
   },
   {
     "id": "best-decentralised-social-platforms-2026",
-    "slug": "best-decentralised-social-media-platforms-2026",
-    "title": "Best Decentralized Social Media Platforms in 2026, Compared",
-    "seoTitle": "Best Decentralized Social Media Platforms 2026 | Riftn",
+    "slug": "best-decentralized-social-media-platforms",
+    "title": "Best Decentralized Social Media Platforms in 2027, Compared",
+    "seoTitle": "Best Decentralized Social Media Platforms 2027 | Riftn",
     "seoDescription": "Bluesky, Mastodon, Nostr, Farcaster, Lens and Riftn compared: who runs each one, how decentralized it really is, and whether you can get paid there.",
     "excerpt": "Bluesky, Mastodon, Nostr, Farcaster, Lens and Riftn, compared on who runs them, how decentralized they really are, how you leave and whether you can get paid.",
     "content": "",
-    "bannerImage": "/media/best-decentralised-social-media-platforms-2026-card.jpg",
-    "bannerImageAlt": "Comparison of the best decentralised social media platforms in 2026 including Riftn, Bluesky, Farcaster, Lens and Mastodon",
+    "bannerImage": "/media/best-decentralized-social-media-platforms-card.jpg",
+    "bannerImageAlt": "Best decentralized social media platforms compared",
     "author": {
       "name": "Mal Jan"
     },
     "publishedAt": "2026-03-06T14:50:00.000Z",
-    "updatedAt": "2026-12-26T11:00:00.000Z",
+    "updatedAt": "2027-01-01T12:00:00.000Z",
     "tags": [
       "decentralized social media",
       "web3 social media",
-      "best platforms 2026",
+      "best platforms 2027",
       "Bluesky",
       "Mastodon",
       "Nostr",
@@ -4339,6 +4340,34 @@ export const newPostsMetadata: BlogPost[] = [
     "content": ""
   },
   {
+    "id": "decentralized-social-media-statistics",
+    "slug": "decentralized-social-media-statistics",
+    "title": "Decentralized Social Media Statistics (January 2027)",
+    "seoTitle": "Decentralized Social Media Statistics, January 2027",
+    "seoDescription": "How many people use Bluesky, Mastodon and other decentralized social networks? Accounts, active users and growth, checked monthly with every source linked.",
+    "excerpt": "How many people use Bluesky, Mastodon and other decentralized social networks? Accounts, active users and growth, checked monthly with every source linked.",
+    "content": "",
+    "bannerImage": "/media/decentralized-social-media-statistics-card.jpg",
+    "bannerImageAlt": "Decentralized social media statistics: accounts, active users and growth",
+    "author": {
+      "name": "Mal Jan"
+    },
+    "publishedAt": "2027-01-01T12:00:00.000Z",
+    "updatedAt": "2027-01-01T12:00:00.000Z",
+    "tags": [
+      "Decentralized Social Media",
+      "Statistics",
+      "Bluesky",
+      "Mastodon",
+      "Fediverse",
+      "Alternative Social Media",
+      "Riftn"
+    ],
+    "readingTime": 5,
+    "featured": false,
+    "status": "published"
+  },
+  {
     "id": "first-user-built-social-network",
     "slug": "first-user-built-social-network",
     "title": "Riftn: The First User-Built Social Network, Owned by the Public",
@@ -5097,20 +5126,20 @@ export const newPostsMetadata: BlogPost[] = [
     "seoDescription": "Dislike counts, a feed in time order, fewer ads, viewer clips, private messages and pay from day one: the 10 features YouTube users keep asking for in 2026, and where Riftn already delivers them."
   },
   {
-    "id": "top-10-alternative-social-media-apps-2026",
-    "slug": "top-10-alternative-social-media-apps-2026",
-    "title": "Top 10 Alternative Social Media Apps in 2026, Compared",
-    "seoTitle": "Top 10 Alternative Social Media Apps in 2026 | Riftn",
+    "id": "top-10-alternative-social-media-apps",
+    "slug": "top-10-alternative-social-media-apps",
+    "title": "Top 10 Alternative Social Media Apps in 2027, Compared",
+    "seoTitle": "Top 10 Alternative Social Media Apps in 2027 | Riftn",
     "seoDescription": "Leaving X, Instagram, TikTok, YouTube or Reddit? Ten alternative apps compared: who runs each one, how many accounts are still active and what to watch for.",
     "excerpt": "Leaving X, Instagram, TikTok, YouTube or Reddit? Ten alternatives compared on who runs them, how many of their accounts are still active and what to watch out for.",
     "content": "",
-    "bannerImage": "/media/top-10-alternative-social-media-apps-card.jpg",
-    "bannerImageAlt": "Top 10 alternative social media apps for 2026",
+    "bannerImage": "/media/top-10-alternative-social-media-apps-compared-card.jpg",
+    "bannerImageAlt": "Ten alternative social media apps compared",
     "author": {
       "name": "Mal Jan"
     },
     "publishedAt": "2026-11-20T15:00:00.000Z",
-    "updatedAt": "2026-12-26T11:00:00.000Z",
+    "updatedAt": "2027-01-01T12:00:00.000Z",
     "tags": [
       "Alternative Social Media",
       "Decentralized Social Media",
@@ -5864,31 +5893,32 @@ export const newPostsMetadata: BlogPost[] = [
 
 // getLatestPost() result — docs home hero.
 export const latestPostMetadata: BlogPost | undefined = {
-  "id": "what-is-the-fediverse",
-  "slug": "what-is-the-fediverse",
-  "title": "What Is the Fediverse? ActivityPub and Federated Social Media Explained",
-  "excerpt": "What the Fediverse is, how ActivityPub connects social media apps, and a practical guide to finding a public Riftn profile from Mastodon.",
+  "id": "decentralized-social-media-statistics",
+  "slug": "decentralized-social-media-statistics",
+  "title": "Decentralized Social Media Statistics (January 2027)",
+  "seoTitle": "Decentralized Social Media Statistics, January 2027",
+  "seoDescription": "How many people use Bluesky, Mastodon and other decentralized social networks? Accounts, active users and growth, checked monthly with every source linked.",
+  "excerpt": "How many people use Bluesky, Mastodon and other decentralized social networks? Accounts, active users and growth, checked monthly with every source linked.",
   "content": "",
-  "bannerImage": "/media/what-is-the-fediverse-card.jpg",
-  "bannerImageAlt": "What is the Fediverse? A chrome network of connected nodes on black.",
+  "bannerImage": "/media/decentralized-social-media-statistics-card.jpg",
+  "bannerImageAlt": "Decentralized social media statistics: accounts, active users and growth",
   "author": {
     "name": "Mal Jan"
   },
-  "publishedAt": "2026-12-30T12:06:00.000Z",
-  "updatedAt": "2026-12-30T12:06:00.000Z",
+  "publishedAt": "2027-01-01T12:00:00.000Z",
+  "updatedAt": "2027-01-01T12:00:00.000Z",
   "tags": [
-    "Fediverse",
-    "ActivityPub",
-    "Mastodon",
-    "Federated Social Media",
     "Decentralized Social Media",
+    "Statistics",
+    "Bluesky",
+    "Mastodon",
+    "Fediverse",
+    "Alternative Social Media",
     "Riftn"
   ],
   "readingTime": 5,
   "featured": false,
-  "status": "published",
-  "seoTitle": "What Is the Fediverse? ActivityPub Apps Explained | Riftn",
-  "seoDescription": "Learn how the Fediverse connects social media apps, what ActivityPub does, how Mastodon and Riftn interact, and how to join the open social web."
+  "status": "published"
 };
 
 export const excludedTitles: string[] = [

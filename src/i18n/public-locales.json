@@ -1,5 +1,5 @@
 {
-  "version": "f420aece33f9a877",
+  "version": "36137668ea075c0d",
   "routes": {
     "/": [
       "ar",
@@ -809,7 +809,7 @@
       "nl",
       "tr"
     ],
-    "/guides/best-decentralised-social-media-platforms-2026": [
+    "/guides/best-decentralized-social-media-platforms": [
       "ar",
       "es",
       "fr",
@@ -1013,14 +1013,6 @@
       "nl",
       "tr"
     ],
-    "/guides/decentralised-social-media-explained-uk": [
-      "ar",
-      "es",
-      "fr",
-      "nl",
-      "tr",
-      "pt"
-    ],
     "/guides/decentralization-in-practice-the-fansite-fork-story": [
       "ar",
       "es",
@@ -1029,6 +1021,13 @@
       "tr"
     ],
     "/guides/decentralization-spectrum-social-media": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/guides/decentralized-social-media-statistics": [
       "ar",
       "es",
       "fr",
@@ -2141,7 +2140,7 @@
       "nl",
       "tr"
     ],
-    "/guides/top-10-alternative-social-media-apps-2026": [
+    "/guides/top-10-alternative-social-media-apps": [
       "ar",
       "es",
       "fr",
@@ -2163,7 +2162,7 @@
       "nl",
       "tr"
     ],
-    "/guides/top-50-decentralized-social-apps-2026": [
+    "/guides/top-50-decentralized-social-apps": [
       "ar",
       "es",
       "fr",
@@ -2267,6 +2266,14 @@
       "fr",
       "nl",
       "tr"
+    ],
+    "/guides/what-is-decentralized-social-media": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr",
+      "pt"
     ],
     "/guides/what-is-dehub": [
       "ar",

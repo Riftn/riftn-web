@@ -2,9 +2,9 @@ import { BlogPost as BlogPostType } from '@/types/blog';
 
 export const decentralisedSocialMediaPost: BlogPostType = {
   id: 'decentralised-social-media-explained',
-  slug: 'decentralised-social-media-explained-uk',
-  title: 'What Is Decentralized Social Media? How It Works in 2026',
-  seoTitle: 'What Is Decentralized Social Media? How It Works (2026)',
+  slug: 'what-is-decentralized-social-media',
+  title: 'What Is Decentralized Social Media? How It Works in 2027',
+  seoTitle: 'What Is Decentralized Social Media? How It Works (2027)',
   seoDescription: 'Decentralized social media spreads accounts, posts and rules across many servers or a blockchain. How it works, the three types, pros, cons and how to start.',
   excerpt: 'What decentralized social media means, how it works, the three main types, the honest pros and cons, and how to pick your first network.',
   content: `> **Decentralized social media** is a social network that no single company controls. Accounts, posts or rules are shared between many servers, an open protocol or a blockchain, so one owner can't shut you out of everything.
@@ -61,7 +61,7 @@ A public blockchain records who you are, and sometimes what you post or own. Pay
 
 ## What are the downsides?
 
-- **Fewer people.** Mastodon had 711,081 active users in the month to 25 December 2026. The biggest apps count theirs in billions.
+- **Fewer people.** Mastodon had 725,744 active users in the month to 31 December 2026. The biggest apps count theirs in billions. We refresh the [figures for every network](/guides/decentralized-social-media-statistics) each month.
 - **More choices.** Picking a server or saving a key puts some people off on day one.
 - **Lost keys.** On networks where you hold the key, nobody can reset it for you.
 - **Uneven moderation.** Rules change from server to server. Check how to report abuse before you invite friends.
@@ -71,7 +71,7 @@ A public blockchain records who you are, and sometimes what you post or own. Pay
 
 Four questions cut through the marketing.
 
-1. **Who holds the accounts?** On 25 December 2026, 99.08% of accounts on Bluesky's network sat on Bluesky's own servers, according to the tracker [Are We Decentralized Yet](https://arewedecentralizedyet.online/). In the fediverse, the biggest host held 19.47%.
+1. **Who holds the accounts?** On 31 December 2026, 99.24% of active accounts on Bluesky's network sat on Bluesky's own servers, according to the tracker [Are We Decentralized Yet](https://arewedecentralizedyet.online/). In the fediverse, the biggest host held 23.53%.
 2. **Can you leave with your followers?** If not, you are renting.
 3. **Can anyone run their own copy?** Look for public code for the server, as well as the app.
 4. **Can someone sell it?** Farcaster [changed owners twice in 2026](https://www.theblock.co/news/ecosystems/2026-10-15-network-school-acquires-farcaster-from-neynar-418720). Nobody can sell Nostr.
@@ -80,7 +80,7 @@ Most networks pass some of these and fail others, Riftn included. We placed each
 
 ## How to start
 
-1. **Pick one network for one reason.** Choose Bluesky for conversation, Mastodon for calm, Nostr for control or [Riftn](https://riftn.com) for video and live shows. Our [comparison of the best platforms](/guides/best-decentralised-social-media-platforms-2026) goes deeper.
+1. **Pick one network for one reason.** Choose Bluesky for conversation, Mastodon for calm, Nostr for control or [Riftn](https://riftn.com) for video and live shows. Our [comparison of the best platforms](/guides/best-decentralized-social-media-platforms) goes deeper.
 2. **Keep your old account.** You don't have to quit anything to try something new.
 3. **Follow 20 people.** An empty feed is why most people give up.
 4. **Post for two weeks.** Then decide whether the replies are worth it.
@@ -90,7 +90,7 @@ Most networks pass some of these and fail others, Riftn included. We placed each
 
 ### Is Bluesky decentralized?
 
-Partly. Its protocol is open and you can move your account elsewhere. In practice, more than 99% of accounts sit on servers that Bluesky runs.
+Partly. Its protocol is open and you can move your account elsewhere. In practice, more than 99% of active accounts sit on servers that Bluesky runs.
 
 ### Is Mastodon decentralized?
 
@@ -116,12 +116,12 @@ Yes, in most countries it is treated like any other website. The law still appli
 
 Web3 social media is the part that uses a blockchain. Mastodon, Bluesky and Nostr are decentralized without one.
 
-Next, see [the top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps-2026), or learn [what a social media protocol is](/guides/what-is-a-social-media-protocol).`,
+Next, see [the top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps), or learn [what a social media protocol is](/guides/what-is-a-social-media-protocol).`,
   bannerImage: '/media/what-is-decentralized-social-media-card.jpg',
   bannerImageAlt: 'What is decentralized social media, a Riftn guide',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-03-16T09:30:00.000Z',
-  updatedAt: '2026-12-25T14:00:00.000Z',
+  updatedAt: '2027-01-01T12:00:00.000Z',
   tags: ['decentralized social media', 'what is decentralized social media', 'fediverse', 'AT Protocol', 'Nostr', 'web3 social media', 'Riftn'],
   readingTime: 6,
   featured: false,

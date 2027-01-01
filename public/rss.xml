@@ -6,10 +6,18 @@
     <link>https://riftn.com/docs/blog</link>
     <atom:link href="https://riftn.com/rss.xml" rel="self" type="application/rss+xml"/>
     <language>en-US</language>
-    <copyright>Copyright 2026 Riftn</copyright>
+    <copyright>Copyright 2027 Riftn</copyright>
     <managingEditor>dev@riftn.com (Riftn Team)</managingEditor>
     <webMaster>dev@riftn.com (Riftn Team)</webMaster>
-    <lastBuildDate>Wed, 30 Dec 2026 12:06:00 GMT</lastBuildDate>
+    <lastBuildDate>Fri, 01 Jan 2027 12:00:00 GMT</lastBuildDate>
+    <item>
+      <title>Decentralized Social Media Statistics (January 2027)</title>
+      <description>How many people use Bluesky, Mastodon and other decentralized social networks? Accounts, active users and growth, checked monthly with every source linked.</description>
+      <link>https://riftn.com/guides/decentralized-social-media-statistics</link>
+      <guid>https://riftn.com/guides/decentralized-social-media-statistics</guid>
+      <pubDate>Fri, 01 Jan 2027 12:00:00 GMT</pubDate>
+      <dc:creator>Mal Jan</dc:creator>
+    </item>
     <item>
       <title>What Is the Fediverse? ActivityPub and Federated Social Media Explained</title>
       <description>Learn how the Fediverse connects social media apps, what ActivityPub does, how Mastodon and Riftn interact, and how to join the open social web.</description>
@@ -160,14 +168,6 @@
       <link>https://riftn.com/guides/how-to-keep-more-creator-revenue-when-a-platform-takes-30</link>
       <guid>https://riftn.com/guides/how-to-keep-more-creator-revenue-when-a-platform-takes-30</guid>
       <pubDate>Sun, 13 Dec 2026 05:32:55 GMT</pubDate>
-      <dc:creator>Mal Jan</dc:creator>
-    </item>
-    <item>
-      <title>Why creator earnings can vanish after a policy change</title>
-      <description>Trace a missing creator payment using statements, receipts and renewal records, then plan how to deliver paid sessions during an account review.</description>
-      <link>https://riftn.com/guides/why-creator-earnings-can-vanish-after-a-policy-change</link>
-      <guid>https://riftn.com/guides/why-creator-earnings-can-vanish-after-a-policy-change</guid>
-      <pubDate>Sun, 13 Dec 2026 05:32:54 GMT</pubDate>
       <dc:creator>Mal Jan</dc:creator>
     </item>
   </channel>

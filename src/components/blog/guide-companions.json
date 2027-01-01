@@ -3,9 +3,9 @@
     "new-multi-year-sponsorship-crusaders",
     "how-to-keep-subscriber-contacts-when-social-feeds-change"
   ],
-  "best-decentralised-social-media-platforms-2026": [
+  "best-decentralized-social-media-platforms": [
     "decentralization-spectrum-social-media",
-    "top-50-decentralized-social-apps-2026"
+    "top-50-decentralized-social-apps"
   ],
   "creators-guide-leaving-instagram": [
     "moving-from-youtube-or-instagram-without-losing-your-audience",
@@ -91,9 +91,9 @@
     "free-watch-to-earn-accounts-and-the-real-cost-of-a-campaign",
     "best-watch-to-earn-platforms-2026"
   ],
-  "top-10-alternative-social-media-apps-2026": [
+  "top-10-alternative-social-media-apps": [
     "bluesky-vs-farcaster-for-creators-who-want-feed-control",
-    "top-50-decentralized-social-apps-2026"
+    "top-50-decentralized-social-apps"
   ],
   "web3-live-streaming-decentralised-twitch-alternative": [
     "open-source-livestreaming-without-buying-a-token",
@@ -106,5 +106,12 @@
   "social-networks-with-chronological-feeds-2026": [
     "bluesky-vs-mastodon-for-feed-control-and-content-ownership",
     "chronological-social-feeds-with-rewards-for-participation"
+  ],
+  "decentralized-social-media-statistics": [
+    "what-is-decentralized-social-media",
+    "what-is-a-social-media-protocol"
+  ],
+  "what-is-decentralized-social-media": [
+    "decentralization-spectrum-social-media"
   ]
 }

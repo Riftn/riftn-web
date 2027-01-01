@@ -46,7 +46,7 @@ The lesson: **having things on chain means nothing if a founder dictates the pla
 
 ## The spectrum, rung by rung
 
-Here is the ladder from founder-run to fully user-owned, with 30 platforms placed by those six questions. Placements are our read of how each one works today. For user numbers and developer activity, see our [Top 50 Decentralized Social Apps 2026](/guides/top-50-decentralized-social-apps-2026) index.
+Here is the ladder from founder-run to fully user-owned, with 30 platforms placed by those six questions. Placements are our read of how each one works today. For user numbers and developer activity, see our [Top 50 Decentralized Social Apps 2027](/guides/top-50-decentralized-social-apps) index.
 
 ### Rung 0: Founder or company run
 
@@ -159,7 +159,7 @@ If we had to choose between a perfectly decentralized network with closed code a
 - **Trust comes from openness.** Signal runs central servers, yet privacy experts trust it, because its code is public and its claims can be tested. Mastodon became the backbone of the fediverse because anyone could run it.
 - **Decentralization without openness can still be a trap.** A network can be spread across thousands of nodes and still be controlled by whoever writes the only client nobody else can read.
 
-That is the standard we hold ourselves to as well. Riftn's web and mobile apps are public, built in the open with [thousands of public commits](/guides/top-50-decentralized-social-apps-2026), and shaped by community requests on [riftn.com/build](https://riftn.com/build).
+That is the standard we hold ourselves to as well. Riftn's web and mobile apps are public, built in the open with [thousands of public commits](/guides/top-50-decentralized-social-apps), and shaped by community requests on [riftn.com/build](https://riftn.com/build).
 
 ## The bottom line
 

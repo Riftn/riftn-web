@@ -127,7 +127,7 @@ Riftn removes that conflict. Riftn is a social media protocol its users own. Sta
 3. **Tell your audience** where to find you. Your handle works across the fediverse too.
 4. **Ask for what is still missing** on the [features page](https://riftn.com/build).
 
-Want the full move plan? Read [the creator's guide to leaving YouTube](/guides/creators-guide-leaving-youtube), then see how Riftn ranks against Bluesky, Mastodon and the rest in [the top 10 alternative social media apps of 2026](/guides/top-10-alternative-social-media-apps-2026).
+Want the full move plan? Read [the creator's guide to leaving YouTube](/guides/creators-guide-leaving-youtube), then see how Riftn ranks against Bluesky, Mastodon and the rest in [the top 10 alternative social media apps of 2026](/guides/top-10-alternative-social-media-apps).
 
 ## FAQ
 

@@ -110,7 +110,7 @@ export const EXCLUDED_WITHOUT_COUNTERPART = [
  */
 /** Former standalone translations now served as variants of the original guide. */
 export const LOCALIZED_GUIDE_REDIRECTS = {
-  'redes-sociais-descentralizadas-2026': { slug: 'best-decentralised-social-media-platforms-2026', language: 'pt' },
+  'redes-sociais-descentralizadas-2026': { slug: 'best-decentralized-social-media-platforms', language: 'pt' },
 };
 
 export function localizedGuideRedirect(slug, search) {
@@ -142,8 +142,13 @@ export const RETIRED_GUIDES = {
  *   scripts/generate-blog-manifest.mjs  asserts every <to> is still published
  */
 export const CONSOLIDATED_GUIDES = {
-  'best-decentralized-social-media': 'best-decentralised-social-media-platforms-2026',
-  'best-web3-social-media-dapps': 'best-decentralised-social-media-platforms-2026',
+  // Addresses without a year, so each edition stays at the same one.
+  'top-50-decentralized-social-apps-2026': 'top-50-decentralized-social-apps',
+  'best-decentralised-social-media-platforms-2026': 'best-decentralized-social-media-platforms',
+  'top-10-alternative-social-media-apps-2026': 'top-10-alternative-social-media-apps',
+  'decentralised-social-media-explained-uk': 'what-is-decentralized-social-media',
+  'best-decentralized-social-media': 'best-decentralized-social-media-platforms',
+  'best-web3-social-media-dapps': 'best-decentralized-social-media-platforms',
   // Monthly commit rankings renamed to their edition month on launch day.
   'open-source-projects-most-github-commits-2026': 'open-source-projects-most-github-commits-december-2026',
   'blockchains-most-github-commits-2026': 'blockchains-most-github-commits-december-2026',

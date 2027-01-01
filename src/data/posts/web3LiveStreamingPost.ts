@@ -69,7 +69,7 @@ Plenty of projects can stream video on-chain. What makes a platform worth buildi
 
 **Distribution built in.** Riftn was founded by Mike Hales and Indi Jay Cammish, who also run First Class Agency, the UK's number-one official TikTok LIVE partner agency with 1,200+ live streamers. That is a rare thing for a web3 platform: a genuine, existing streamer network and real operational knowledge of what live creators need, rather than a token looking for an audience.
 
-To see how this stacks up against other decentralised options, our roundup of the [best decentralised social media platforms of 2026](/guides/best-decentralised-social-media-platforms-2026) puts the trade-offs side by side.
+To see how this stacks up against other decentralised options, our roundup of the [best decentralised social media platforms of 2026](/guides/best-decentralized-social-media-platforms) puts the trade-offs side by side.
 
 ## How to start streaming on Riftn
 

@@ -189,7 +189,7 @@ describe('the streaming guide', () => {
     expect(html).not.toMatch(/href="https:\/\/riftn\.com\/guides\/best-decentralized-streaming-apps"/);
     expect(html).not.toContain('/guides/best-decentralized-social-media"');
     expect(html).not.toContain('/guides/best-web3-social-media-dapps"');
-    expect(html).toContain('href="https://riftn.com/guides/best-decentralised-social-media-platforms-2026"');
+    expect(html).toContain('href="https://riftn.com/guides/best-decentralized-social-media-platforms"');
   });
 
   it('dates its Article, gives it the share card, and credits the organisation', async () => {
@@ -224,14 +224,14 @@ describe('consolidated and duplicate blog URLs', () => {
       for (const ua of [GOOGLEBOT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36']) {
         const res = (await worker.fetch(new Request(`https://riftn.com/guides/${slug}`, { headers: { 'User-Agent': ua } }), { ASSETS }, ctx)) as Response;
         expect(res.status).toBe(301);
-        expect(res.headers.get('Location')).toBe('https://riftn.com/guides/best-decentralised-social-media-platforms-2026');
+        expect(res.headers.get('Location')).toBe('https://riftn.com/guides/best-decentralized-social-media-platforms');
       }
     },
   );
 
   it('the flagship post is published, so the 301 lands on a page', () => {
     const manifest = JSON.parse(readFileSync(resolve(ROOT, 'public/blog-manifest.json'), 'utf8')) as { slug: string }[];
-    expect(manifest.some((p) => p.slug === 'best-decentralised-social-media-platforms-2026')).toBe(true);
+    expect(manifest.some((p) => p.slug === 'best-decentralized-social-media-platforms')).toBe(true);
   });
 
   it('the SPA sends people to the same place', () => {
@@ -239,6 +239,15 @@ describe('consolidated and duplicate blog URLs', () => {
     expect(app).toContain('Object.entries(CONSOLIDATED_GUIDES).map(');
     expect(app).not.toContain('BestDecentralizedSocialMedia');
     expect(app).not.toContain('BestWeb3SocialMediaDapps');
+  });
+
+  it('an address with a year in it goes to the one without, in one step and in the same language', async () => {
+    const to = 'https://riftn.com/guides/best-decentralized-social-media-platforms';
+    for (const [from, target] of [['/guides/best-decentralised-social-media-platforms-2026', to], ['/guides/best-decentralised-social-media-platforms-2026?hl=es', to + '?hl=es'], ['/docs/blog/best-decentralised-social-media-platforms-2026', to]]) {
+      const res = await crawl('https://riftn.com' + from);
+      expect(res.status).toBe(301);
+      expect(res.headers.get('location')).toBe(target);
+    }
   });
 
   it('the sitemap lists the streaming guide and neither redirected one', () => {

@@ -78,7 +78,7 @@ Its co-founders run it, and the token is designed so that users share in protoco
 
 Riftn is a social media protocol you can check line by line. [Look around for yourself](https://riftn.com).
 
-Comparing social networks too? See the [best decentralized social media platforms](/guides/best-decentralised-social-media-platforms-2026) and the [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps-2026).`,
+Comparing social networks too? See the [best decentralized social media platforms](/guides/best-decentralized-social-media-platforms) and the [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps).`,
   bannerImage: '/media/is-riftn-legit-card.jpg',
   bannerImageAlt: 'Is Riftn legit? The company, audit, token and track record since 2021',
   author: { name: 'Riftn Team' },

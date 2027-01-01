@@ -15,7 +15,7 @@ const read = (path: string) => readFileSync(resolve(ROOT, path), 'utf8');
 const table = JSON.parse(read('public/seo-i18n.json')) as Record<string, Record<string, { h1?: string; readerOnly?: boolean }>>;
 const posts = JSON.parse(read('public/blog-manifest.json')) as { slug: string; publishedAt: string }[];
 const published = new Map(posts.map(post => [post.slug, post]));
-const MAIN = 'best-decentralised-social-media-platforms-2026';
+const MAIN = 'best-decentralized-social-media-platforms';
 
 const env = {
   ASSETS: {

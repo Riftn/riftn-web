@@ -1228,10 +1228,11 @@ const PRIMARY_NAV = [
 // sliver of an already second-hand signal. Sits beside the section nav rather
 // than inside HOME_INTRO_HTML, which mirrors the SPA panel word for word.
 const HOME_GUIDE_LINKS = [
-  ['/guides/best-decentralised-social-media-platforms-2026', 'Best decentralized social media platforms in 2026'],
-  ['/guides/top-10-alternative-social-media-apps-2026', 'Top 10 alternative social media apps'],
-  ['/guides/top-50-decentralized-social-apps-2026', 'Top 50 decentralized social apps, ranked'],
-  ['/guides/decentralised-social-media-explained-uk', 'What is decentralized social media?'],
+  ['/guides/best-decentralized-social-media-platforms', 'Best decentralized social media platforms in 2027'],
+  ['/guides/top-10-alternative-social-media-apps', 'Top 10 alternative social media apps'],
+  ['/guides/top-50-decentralized-social-apps', 'Top 50 decentralized social apps, ranked'],
+  ['/guides/what-is-decentralized-social-media', 'What is decentralized social media?'],
+  ['/guides/decentralized-social-media-statistics', 'Decentralized social media statistics'],
   ['/guides/what-is-a-social-media-protocol', 'What is a social media protocol?'],
   ['/guides/first-user-built-social-network', 'The first user-built social network'],
   ['/guides/first-user-owned-social-network', 'The first user-owned social network'],
@@ -2547,8 +2548,8 @@ ${tables.join('')}
 ${compareTable(['Platform', 'Features confirmed', 'Share of the list'], ranked.map(id => [names[id], totals[id].yes, Math.round(totals[id].yes / FEATURES.length * 100) + '%']))}
 <h2>Riftn or Bluesky for a live community?</h2><p>Riftn hosts the broadcast and live chat together. Bluesky’s Live Now badge sends viewers to Twitch or Streamplace. If you already stream there, use Bluesky to bring followers to the show. For a live Q&amp;A inside the same app, start on Riftn. <a href="${escHtml(SOURCES.bsky2026.url)}">${escHtml(SOURCES.bsky2026.title)}</a></p>
 <h2>Read more before you choose</h2><ul>${[
-    guide('best-decentralised-social-media-platforms-2026', 'The best decentralized social media platforms, compared'),
-    guide('top-10-alternative-social-media-apps-2026', 'Top 10 alternative social media apps'),
+    guide('best-decentralized-social-media-platforms', 'The best decentralized social media platforms, compared'),
+    guide('top-10-alternative-social-media-apps', 'Top 10 alternative social media apps'),
     guide('bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy', 'Privacy on Bluesky, Mastodon, Farcaster and Riftn'),
     guide('how-monetization-works-on-social-media-apps', 'What each platform takes from tips and subscriptions'),
   ].join('')}</ul>
@@ -6219,11 +6220,11 @@ const PRERENDER_HEADER = `<header class="dh-head"><a href="${APP_URL}/"><img src
 // The main guide for each search we want to be found for. Every page links to
 // them; keep the list short, and the names in LINK_LABELS.
 const FOOTER_GUIDES = [
-  ['best-decentralised-social-media-platforms-2026', 'Decentralized social media platforms'],
-  ['top-10-alternative-social-media-apps-2026', 'Alternative social media apps'],
-  ['decentralised-social-media-explained-uk', 'What is decentralized social media?'],
+  ['best-decentralized-social-media-platforms', 'Decentralized social media platforms'],
+  ['top-10-alternative-social-media-apps', 'Alternative social media apps'],
+  ['what-is-decentralized-social-media', 'What is decentralized social media?'],
   ['first-user-built-social-network', 'First user-built social network'],
-  ['top-50-decentralized-social-apps-2026', 'Top 50 decentralized apps'],
+  ['top-50-decentralized-social-apps', 'Top 50 decentralized apps'],
 ];
 
 const PRERENDER_FOOTER = `</main><footer class="dh-foot">Riftn (formerly DeHub) | open source, user owned and censorship resistant media.<br><a href="${APP_URL}/docs">Docs</a> · <a href="${APP_URL}/docs/blog">Blog</a> · <a href="${APP_URL}/glossary">Glossary</a> · <a href="${APP_URL}/compare">Compare</a> · <a href="${APP_URL}/explore">Explore</a> · <a href="${APP_URL}/download">Download</a><br>${FOOTER_GUIDES.map(([slug, label]) => `<a href="${APP_URL}/guides/${slug}">${label}</a>`).join(' · ')}</footer>`;
@@ -9537,7 +9538,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
     if (retiredTo) return redirect301(`${APP_URL}${retiredTo}`);
     // Thin standalone guides folded into the flagship post on the same query.
     const consolidatedInto = CONSOLIDATED_GUIDES[trimmedPath.slice('/guides/'.length)];
-    if (consolidatedInto) return redirect301(`${APP_URL}/guides/${consolidatedInto}`);
+    if (consolidatedInto) return redirect301(`${APP_URL}/guides/${consolidatedInto}${requestedLocale(url) ? `?hl=${requestedLocale(url)}` : ''}`);
     // Long generated slugs now publish under a clean one; the old URL keeps
     // working and passes on what it earned. See cleanBlogSlug.
     const guideSlug = trimmedPath.slice('/guides/'.length);
@@ -9556,7 +9557,7 @@ async function handleRequest(request, env, ctx, postPageOnly = false) {
   if (docsBlogPost) {
     const localizedGuide = localizedGuideRedirect(docsBlogPost[1], url.search);
     if (localizedGuide) return redirect301(APP_URL + localizedGuide);
-    const target = MILESTONE_REDIRECTS[docsBlogPost[1]] || cleanBlogSlug(docsBlogPost[1]) || docsBlogPost[1];
+    const target = MILESTONE_REDIRECTS[docsBlogPost[1]] || CONSOLIDATED_GUIDES[docsBlogPost[1]] || cleanBlogSlug(docsBlogPost[1]) || docsBlogPost[1];
     return redirect301(`${APP_URL}/guides/${target}`);
   }
 

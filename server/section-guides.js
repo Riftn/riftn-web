@@ -5,13 +5,14 @@ import { chromeLabel } from './public-page-locales.js';
  * of the site's own links, so this is how that weight reaches the guides that
  * answer what people search for. Two or three each, closest topic first.
  */
-const PLATFORMS = 'best-decentralised-social-media-platforms-2026';
-const ALTERNATIVES = 'top-10-alternative-social-media-apps-2026';
-const EXPLAINED = 'decentralised-social-media-explained-uk';
+const PLATFORMS = 'best-decentralized-social-media-platforms';
+const ALTERNATIVES = 'top-10-alternative-social-media-apps';
+const EXPLAINED = 'what-is-decentralized-social-media';
 const PROTOCOL = 'what-is-a-social-media-protocol';
 const USER_BUILT = 'first-user-built-social-network';
 const USER_OWNED = 'first-user-owned-social-network';
-const TOP_50 = 'top-50-decentralized-social-apps-2026';
+const TOP_50 = 'top-50-decentralized-social-apps';
+const STATISTICS = 'decentralized-social-media-statistics';
 const LIVE = 'web3-live-streaming-decentralised-twitch-alternative';
 
 export const SECTION_GUIDES = {
@@ -38,7 +39,7 @@ export const SECTION_GUIDES = {
   '/migrate-youtube': ['moving-from-youtube-or-instagram-without-losing-your-audience', 'creators-guide-leaving-youtube'],
   '/leaderboard': ['what-is-watch-to-earn', TOP_50],
   '/top-100': ['top-100-crypto-projects-2026', TOP_50],
-  '/stats': [TOP_50, PLATFORMS],
+  '/stats': [STATISTICS, TOP_50, PLATFORMS],
   '/moderation': ['open-source-social-networks-for-community-led-moderation', 'bluesky-vs-mastodon-for-feed-control-and-content-ownership'],
   '/feedbuilder': ['social-networks-with-chronological-feeds-2026', PLATFORMS],
   '/jobs': [USER_BUILT],

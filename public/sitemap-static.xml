@@ -8155,6 +8155,12 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://riftn.com/arcade/faultline"/>
   </url>
   <url>
+    <loc>https://riftn.com/guides/decentralized-social-media-statistics</loc>
+    <lastmod>2027-01-01T12:00:00.000Z</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://riftn.com/guides/what-is-the-fediverse</loc>
     <lastmod>2026-12-30T12:06:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
@@ -8335,8 +8341,8 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://riftn.com/guides/top-10-alternative-social-media-apps-2026</loc>
-    <lastmod>2026-12-26T11:00:00.000Z</lastmod>
+    <loc>https://riftn.com/guides/top-10-alternative-social-media-apps</loc>
+    <lastmod>2027-01-01T12:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -8383,8 +8389,8 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://riftn.com/guides/top-50-decentralized-social-apps-2026</loc>
-    <lastmod>2026-12-16T02:49:04.000Z</lastmod>
+    <loc>https://riftn.com/guides/top-50-decentralized-social-apps</loc>
+    <lastmod>2027-01-01T12:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -8545,14 +8551,14 @@
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://riftn.com/guides/decentralised-social-media-explained-uk</loc>
-    <lastmod>2026-12-25T14:00:00.000Z</lastmod>
+    <loc>https://riftn.com/guides/what-is-decentralized-social-media</loc>
+    <lastmod>2027-01-01T12:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
-    <loc>https://riftn.com/guides/best-decentralised-social-media-platforms-2026</loc>
-    <lastmod>2026-12-26T11:00:00.000Z</lastmod>
+    <loc>https://riftn.com/guides/best-decentralized-social-media-platforms</loc>
+    <lastmod>2027-01-01T12:00:00.000Z</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>

@@ -23,7 +23,7 @@ ActivityPub is not a blockchain, and the Fediverse is not a company or a single 
 - [Lemmy](https://join-lemmy.org/): discussion communities and link sharing, similar to Reddit.
 - [Riftn](https://riftn.com/): posts, video, live streams and creator tools, with public profiles available over ActivityPub. One team operates Riftn's servers; you cannot move your full Riftn account to another host today.
 
-Different apps suit different people. Our [decentralized social platforms comparison](/guides/best-decentralised-social-media-platforms-2026) and [alternative social media apps guide](/guides/top-10-alternative-social-media-apps-2026) compare trade-offs for people considering a move.
+Different apps suit different people. Our [decentralized social platforms comparison](/guides/best-decentralized-social-media-platforms) and [alternative social media apps guide](/guides/top-10-alternative-social-media-apps) compare trade-offs for people considering a move.
 
 ## Is Bluesky part of the Fediverse?
 

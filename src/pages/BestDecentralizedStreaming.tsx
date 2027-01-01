@@ -384,7 +384,7 @@ export default function BestDecentralizedStreaming() {
             <h2 className="text-2xl font-semibold mb-4">{_copy("copy.1e5b36078e37", { defaultValue: "Related guides" })}</h2>
             <ul className="space-y-2 text-zinc-300">
               <li>
-                <Link to="/guides/best-decentralised-social-media-platforms-2026" className="underline hover:text-white">{_copy("copy.95f48da59b9a", { defaultValue: "Best decentralized social media platforms in 2026" })}</Link>
+                <Link to="/guides/best-decentralized-social-media-platforms" className="underline hover:text-white">{_copy("copy.64d91e592257", { defaultValue: "Best decentralized social media platforms in 2027" })}</Link>
               </li>
             </ul>
           </section>

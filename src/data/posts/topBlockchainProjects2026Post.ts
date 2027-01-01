@@ -222,7 +222,7 @@ We cloned each project's main public repositories and counted non-merge commits 
 
 ### Where can I read about decentralized social apps?
 
-See our sister ranking, the [Top 50 Decentralized Social Apps 2026](/guides/top-50-decentralized-social-apps-2026), which scores apps on users, features, GitHub activity and future potential.
+See our sister ranking, the [Top 50 Decentralized Social Apps 2027](/guides/top-50-decentralized-social-apps), which scores apps on users, features, GitHub activity and future potential.
 
 ## Sources
 
@@ -241,7 +241,7 @@ See our sister ranking, the [Top 50 Decentralized Social Apps 2026](/guides/top-
 
 Open [riftn.com](https://riftn.com) to watch, stream and post, or get the app on [Google Play](https://play.google.com/store/apps/details?id=io.dehub.mobile).
 
-Comparing social networks too? See the [best decentralized social media platforms](/guides/best-decentralised-social-media-platforms-2026) and the [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps-2026).`,
+Comparing social networks too? See the [best decentralized social media platforms](/guides/best-decentralized-social-media-platforms) and the [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps).`,
   bannerImage: '/media/top-50-blockchain-projects-2026-card.jpg',
   bannerImageAlt: 'Top 50 blockchain projects 2026 ranked by GitHub activity, by Riftn',
   author: { name: 'Riftn Team' },

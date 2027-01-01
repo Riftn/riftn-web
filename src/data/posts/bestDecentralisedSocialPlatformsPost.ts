@@ -2,22 +2,22 @@ import { BlogPost as BlogPostType } from '@/types/blog';
 
 export const bestDecentralisedSocialPlatformsPost: BlogPostType = {
   id: 'best-decentralised-social-platforms-2026',
-  slug: 'best-decentralised-social-media-platforms-2026',
-  title: 'Best Decentralized Social Media Platforms in 2026, Compared',
-  seoTitle: 'Best Decentralized Social Media Platforms 2026 | Riftn',
+  slug: 'best-decentralized-social-media-platforms',
+  title: 'Best Decentralized Social Media Platforms in 2027, Compared',
+  seoTitle: 'Best Decentralized Social Media Platforms 2027 | Riftn',
   seoDescription: 'Bluesky, Mastodon, Nostr, Farcaster, Lens and Riftn compared: who runs each one, how decentralized it really is, and whether you can get paid there.',
   excerpt: 'Bluesky, Mastodon, Nostr, Farcaster, Lens and Riftn, compared on who runs them, how decentralized they really are, how you leave and whether you can get paid.',
   content: `> **Short answer:** Bluesky has the biggest audience. Mastodon has no single company in charge. Nostr is the hardest to ban you from. Riftn is the one built for video, live shows and getting paid by fans. None of them is fully decentralized, and the numbers below show how far each one gets.
 
-Riftn publishes this guide and is one of the platforms in it, so our weak spots sit in the same table as everyone else's. We checked every figure on 25 December 2026 and linked the sources.
+Riftn publishes this guide and is one of the platforms in it, so our weak spots sit in the same table as everyone else's. We checked every figure on 31 December 2026 and linked the sources.
 
 ## Decentralized social media platforms compared
 
 | Platform | Best for | Who runs it | Size | Can you get paid there? |
 | --- | --- | --- | --- | --- |
 | Riftn | Video, live shows, earning from fans | One team runs the servers. The web and phone app code is public | The smallest audience here | Yes. Tips, subscriptions and paid posts, for a 10% fee, or 1% with the top badge |
-| Bluesky | A familiar feed like the old Twitter | Bluesky Social, a US company | About 48.7 million accounts | Not yet. It announced payments in October |
-| Mastodon | A calm timeline with no adverts | 7,009 separate servers | 10.3 million accounts, 711,081 active in a month | Nothing built in |
+| Bluesky | A familiar feed like the old Twitter | Bluesky Social, a US company | About 49.1 million accounts | Not yet. It announced payments in October 2026 |
+| Mastodon | A calm timeline with no adverts | 6,993 separate servers | 10.3 million accounts, 725,744 active in a month | Nothing built in |
 | Nostr | An account nobody can close | Nobody. It is a protocol with many apps | No reliable count | Bitcoin tips, called zaps |
 | Farcaster | Crypto talk and mini apps | Network School, since October 2026 | No current public count | Crypto tips |
 | Lens | Developers building a social app | Mask Network, since January 2026 | No current public count | Depends on the app you use |
@@ -30,10 +30,10 @@ Almost every platform here calls itself decentralized. Three questions show you 
 
 ### Who holds the accounts?
 
-A network with thousands of servers can still keep nearly everyone on one of them. The tracker [Are We Decentralized Yet](https://arewedecentralizedyet.online/) measures this every day. On 25 December 2026 it showed:
+A network with thousands of servers can still keep nearly everyone on one of them. The tracker [Are We Decentralized Yet](https://arewedecentralizedyet.online/) measures this every day. On 31 December 2026 it showed:
 
-- **Bluesky's network:** 99.08% of accounts sat on servers run by Bluesky itself. Everyone else's servers shared less than 1%.
-- **The fediverse** (Mastodon, Pixelfed and others): the biggest host held 19.47% of accounts. The rest were spread across more than 28,000 servers.
+- **Bluesky's network:** 99.24% of active accounts sat on servers run by Bluesky itself. Everyone else's servers shared less than 1%.
+- **The fediverse** (Mastodon, Pixelfed and others): the biggest host held 23.53% of active accounts. The rest were spread across more than 28,000 servers.
 
 On Riftn, our own team runs the servers, so our figure is 100%. Nostr, Farcaster and Lens store accounts as keys or blockchain records, so this measure doesn't fit them.
 
@@ -50,6 +50,13 @@ On Riftn, our own team runs the servers, so our figure is 100%. Nostr, Farcaster
 2026 made this one easy to judge. Neynar bought Farcaster in January and sold it to Network School in October. Its users must now accept a "social smart contract" with the new owner's rules, or keep read-only access. Lens passed to Mask Network in January. A decentralized protocol can still have one owner, and that owner can change overnight.
 
 Nobody can sell Nostr or the fediverse. That is their strongest card.
+
+## What changed in 2026, and what to watch in 2027
+
+- **Bluesky:** Toni Schneider [became its permanent CEO](https://techcrunch.com/2026/07/10/blueskys-interim-ceo-toni-schneider-drops-the-interim/) in July. [Private groups](https://simonwillison.net/2026/Dec/1/at-protocol-spaces/) opened to developers as a test in December. Watch for payments, which it has announced but not launched.
+- **Mastodon:** a donor [pledged $250,000](https://blog.joinmastodon.org/2026/12/improving-portability-on-mastodon/) to make moving your account simpler. Work starts in early 2027, and the team will also look into moving old posts.
+- **Farcaster and Lens:** both start the year with new owners. Watch who stays.
+- **Riftn:** our server code is still private, and you still can't move your account to another host. We'll update this page when either one changes.
 
 ## Riftn: best for video, live shows and getting paid
 
@@ -77,7 +84,7 @@ Mastodon is thousands of servers that talk to each other. Each one has its own a
 
 - **Good at:** calm, focused communities such as science, software and art.
 - **Watch out for:** your server. Its admin can block other servers or shut down, so choose one with clear rules and steady funding.
-- **Watch out for:** crowding. The largest server, mastodon.social, held about 43% of all active Mastodon users on 24 December 2026.
+- **Watch out for:** crowding. The largest server, mastodon.social, held about 43% of all active Mastodon users on 31 December 2026.
 
 One account also lets you follow people on Pixelfed (photos), PeerTube (video) and Lemmy (forums), because they all share a language called ActivityPub.
 
@@ -116,15 +123,15 @@ You don't have to pick one. Post the same thing in two places for a month, then 
 
 ### What is decentralized social media?
 
-It is a social network where no single company controls every account and every rule. Control is shared between many servers, an open protocol or a blockchain. Our [plain guide to decentralized social media](/guides/decentralised-social-media-explained-uk) explains each type.
+It is a social network where no single company controls every account and every rule. Control is shared between many servers, an open protocol or a blockchain. Our [plain guide to decentralized social media](/guides/what-is-decentralized-social-media) explains each type.
 
 ### What is the most popular decentralized social network?
 
-Bluesky, with about 48.7 million accounts. Mastodon comes next with 10.3 million. Signed-up accounts always run far ahead of active users: Mastodon had 711,081 people active in the past month.
+Bluesky, with about 49.1 million accounts. Mastodon comes next with 10.3 million. Signed-up accounts always run far ahead of active users: Mastodon had 725,744 people active in the past month. See the [monthly figures for every network](/guides/decentralized-social-media-statistics).
 
 ### What is the best decentralized alternative to X, Instagram or YouTube?
 
-For X, start with Bluesky or Mastodon. For Instagram, try Pixelfed or Riftn. For YouTube and Twitch, try Riftn or PeerTube. Our [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps-2026) covers each switch.
+For X, start with Bluesky or Mastodon. For Instagram, try Pixelfed or Riftn. For YouTube and Twitch, try Riftn or PeerTube. Our [top 10 alternative social media apps](/guides/top-10-alternative-social-media-apps) covers each switch.
 
 ### Do I need crypto to use decentralized social media?
 
@@ -134,15 +141,15 @@ No. Bluesky and Mastodon don't use it at all. On Riftn you can sign up, post and
 
 It is as safe as the server and the app you choose. Check who runs it, whether private messages are encrypted, and how to report abuse. Never share a recovery phrase or a private key. We compared [privacy on Bluesky, Mastodon, Farcaster and Riftn](/guides/bluesky-vs-mastodon-vs-farcaster-vs-riftn-privacy).
 
-For the whole field, see the [top 50 decentralized social apps](/guides/top-50-decentralized-social-apps-2026). To see how far each design goes, read [the decentralization spectrum](/guides/decentralization-spectrum-social-media). To try ours, [open Riftn](https://riftn.com).
+For the whole field, see the [top 50 decentralized social apps](/guides/top-50-decentralized-social-apps). To see how far each design goes, read [the decentralization spectrum](/guides/decentralization-spectrum-social-media). To try ours, [open Riftn](https://riftn.com).
 
 See [what the Fediverse is and how to find a Riftn profile from Mastodon](/guides/what-is-the-fediverse) for a practical guide.`,
-  bannerImage: '/media/best-decentralised-social-media-platforms-2026-card.jpg',
-  bannerImageAlt: 'Comparison of the best decentralised social media platforms in 2026 including Riftn, Bluesky, Farcaster, Lens and Mastodon',
+  bannerImage: '/media/best-decentralized-social-media-platforms-card.jpg',
+  bannerImageAlt: 'Best decentralized social media platforms compared',
   author: { name: 'Riftn Team' },
   publishedAt: '2026-03-06T14:50:00.000Z',
-  updatedAt: '2026-12-26T11:00:00.000Z',
-  tags: ['decentralized social media', 'web3 social media', 'best platforms 2026', 'Bluesky', 'Mastodon', 'Nostr', 'Farcaster', 'Lens Protocol', 'Riftn'],
+  updatedAt: '2027-01-01T12:00:00.000Z',
+  tags: ['decentralized social media', 'web3 social media', 'best platforms 2027', 'Bluesky', 'Mastodon', 'Nostr', 'Farcaster', 'Lens Protocol', 'Riftn'],
   readingTime: 8,
   featured: false,
   status: 'published',
