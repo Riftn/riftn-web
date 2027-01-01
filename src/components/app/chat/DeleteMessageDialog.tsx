@@ -13,7 +13,7 @@
  * One dialog for DMs, group DMs and group/community chats, so the wording and
  * the order of the rows never drift between them.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EyeOff, Trash2, X } from 'lucide-react';
 import {
@@ -98,18 +98,29 @@ export function DeleteMessageDialog({
       : t('msgDelete.forBoth', { defaultValue: 'Delete for both of us' }))
     : t('msgDelete.forEveryone', { defaultValue: 'Delete for everyone' });
 
+  // Consume the choice immediately, before the parent commits the close.
+  const active = useRef(open);
+  useLayoutEffect(() => { active.current = open; }, [open]);
+  const dismiss = () => {
+    if (!active.current) return;
+    active.current = false;
+    onOpenChange(false);
+  };
+
   const pick = (scope: DeleteScope) => {
+    if (!active.current) return;
+    active.current = false;
     if (remember) setChatDeleteChoice(scope);
     onOpenChange(false);
     onDelete(scope);
   };
 
   return (
-    <AlertDialog open={open && saved === 'ask'} onOpenChange={onOpenChange}>
+    <AlertDialog open={open && saved === 'ask'} onOpenChange={(next) => next ? onOpenChange(true) : dismiss()}>
       <AlertDialogContent
         onOverlayClick={(event) => {
           event.stopPropagation();
-          onOpenChange(false);
+          dismiss();
         }}
         data-msg-delete-dialog={wholeChat ? 'chat' : 'message'}
         data-msg-menu
@@ -151,7 +162,7 @@ export function DeleteMessageDialog({
               )}
             </span>
           </button>}
-          <button type="button" data-msg-menu-item data-msg-delete-cancel onClick={() => onOpenChange(false)} className={ROW}>
+          <button type="button" data-msg-menu-item data-msg-delete-cancel onClick={dismiss} className={ROW}>
             <span className={ICON}><X /></span>
             <span className="min-w-0 flex-1 truncate">{t('common.cancel', { defaultValue: 'Cancel' })}</span>
           </button>

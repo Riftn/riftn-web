@@ -45,3 +45,26 @@ it.each(['me', 'everyone'])('deletes only for the selected scope %s', (scope) =>
   fireEvent.click(document.querySelector(`[data-msg-delete-${scope}]`)!);
   expect(onDelete).toHaveBeenCalledExactlyOnceWith(scope);
 });
+
+it.each(['me', 'everyone'])('ignores a queued %s press after dismissing chat deletion', (scope) => {
+  const { onOpenChange, onDelete } = show('chat');
+  fireEvent.click(document.querySelector('[data-radix-dialog-overlay]')!);
+  // The dialog can still be mounted while the parent processes the close.
+  fireEvent.click(document.querySelector(`[data-msg-delete-${scope}]`)!);
+  expect(onDelete).not.toHaveBeenCalled();
+  expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+});
+
+it('accepts a new explicit choice after reopening a dismissed chat dialog', () => {
+  const onDelete = vi.fn();
+  const dialog = (open: boolean) => (
+    <DeleteMessageDialog open={open} subject="chat" canDeleteForEveryone
+      onOpenChange={vi.fn()} onDelete={onDelete} />
+  );
+  const view = render(dialog(true));
+  fireEvent.click(document.querySelector('[data-radix-dialog-overlay]')!);
+  view.rerender(dialog(false));
+  view.rerender(dialog(true));
+  fireEvent.click(document.querySelector('[data-msg-delete-me]')!);
+  expect(onDelete).toHaveBeenCalledExactlyOnceWith('me');
+});
