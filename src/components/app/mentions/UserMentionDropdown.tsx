@@ -67,7 +67,7 @@ export interface MentionUser {
   pageRow?: NavItem;
 }
 
-/** How many of each group the list shows. People lead; links follow. */
+/** How many of each group the list shows. */
 const MAX_COMMUNITIES = 4;
 const MAX_PAGES = 4;
 
@@ -123,7 +123,9 @@ type Translate = (key: string, fallback: string) => string;
 /** Our pages that match, through the same search the menu uses. */
 export function searchPages(query: string, t: Translate): MentionUser[] {
   if (!query) return [];
+  const exactPath = `/${query.toLowerCase()}`;
   return filterNavItems(LINKABLE_PAGE_ROWS, query, t)
+    .sort((a, b) => Number(b.path === exactPath) - Number(a.path === exactPath))
     .filter((item) => !item.external && !item.action && item.path.startsWith('/'))
     .slice(0, MAX_PAGES)
     .map((item) => ({
@@ -217,34 +219,9 @@ const MentionRow = memo(function MentionRow({ user, index, selected, showHeading
                 aria-label={kind === 'user'
                   ? _copy("copy.6aad3f5a25b5", { defaultValue: "Mention @{{value1}}", value1: user.username })
                   : _copy('mentionLinks.linkTo', { defaultValue: 'Link {{name}}', name: user.displayName || user.username })}
-                // Mouse and trackpad: commit on pointer-down, before the sheet's
-                // own drag handler captures the pointer. On desktop that capture
-                // could swallow the mousedown and leave the row unclickable.
-                // Cancelling it here also stops the duplicate mousedown.
-                onPointerDown={(e) => {
-                  if (e.pointerType === 'touch') return;
-                  e.preventDefault();
-                  e.stopPropagation();
-                  onPick(user);
-                }}
-                onMouseDown={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  onPick(user);
-                }}
-                // Touch-end arrives after the keyboard has already started
-                // resizing the drawer, which can move this row and cancel the
-                // selection. Commit while the row is still under the finger.
-                onTouchStart={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  onPick(user);
-                }}
-                // Assistive technology and keyboard activation do not emit a
-                // mouse/touch start event.
-                onClick={(e) => {
-                  if (e.detail === 0) onPick(user);
-                }}
+                // Preserve search focus. The browser cancels clicks on a pan.
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => onPick(user)}
                 onMouseEnter={() => onHover(index)}
                 className={cn(
                   "w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors duration-100",
@@ -409,23 +386,22 @@ export function UserMentionDropdown({
     () => (isOpen && q && includeLinks ? searchPages(q, (k, d) => _copy(k, d) as string) : []),
     [isOpen, q, includeLinks, _copy],
   );
-  // People, then communities, then pages: one flat list for the arrow keys.
+  // Pages, then people, then communities: one flat list for the arrow keys.
   // Each group waits for the one above it to be complete, and rows on screen
   // keep their place until another letter is typed, so nothing slides away
   // from under a finger or the mouse.
   const shownRef = useRef<{ q: string; rows: MentionUser[] }>({ q: '', rows: [] });
   const peopleDone = !q || !!settled;
-  const communitiesDone = peopleDone && !!settledCommunities;
   const users = useMemo(() => {
     if (!isOpen) {
       shownRef.current = { q: '', rows: [] };
       return [];
     }
-    const next = [...people, ...(peopleDone ? communities : []), ...(communitiesDone ? pages : [])];
+    const next = [...pages, ...people, ...(peopleDone ? communities : [])];
     const rows = shownRef.current.q === q ? keepStill(shownRef.current.rows, next) : next;
     shownRef.current = { q, rows };
     return rows;
-  }, [isOpen, q, people, communities, pages, peopleDone, communitiesDone]);
+  }, [isOpen, q, people, communities, pages, peopleDone]);
   const loading = !!q && isOpen && !settled;
 
   // Ask the server. People and communities each show as they arrive: the
@@ -481,7 +457,6 @@ export function UserMentionDropdown({
     return () => { delete (window as any).__mentionResults; };
   }, [users]);
 
-  // Pointer-down and mouse-down can both report one press of the same row: take the first.
   const lastPickRef = useRef<{ id: string; at: number } | null>(null);
   const handleSelect = useCallback((user: MentionUser) => {
     const now = Date.now();
@@ -561,7 +536,7 @@ export function UserMentionDropdown({
         </div>
 
         {/* Results */}
-        <div className="overflow-y-auto px-1 pb-6" style={{ maxHeight: 'calc(70vh - 140px)' }}>
+        <div data-vaul-no-drag="" className="min-h-0 overflow-y-auto overscroll-contain touch-pan-y px-1 pb-6" style={{ maxHeight: 'calc(70vh - 140px)' }}>
           {/* Empty state */}
           {showEmpty && (
             <AppState icon="search" title={includeLinks ? _copy('mentionLinks.empty', { defaultValue: 'Nothing found' }) : _copy("copy.bf1e104fb3c8", { defaultValue: "No users found" })} kind="search-empty" size="compact" className="py-10" />
@@ -572,7 +547,7 @@ export function UserMentionDropdown({
             <AppState icon="usernames" title={includeLinks ? _copy('mentionLinks.hint', { defaultValue: 'Type to find people, communities and pages' }) : _copy("copy.8f1aa08d3a21", { defaultValue: "Type to search users" })} size="compact" className="py-10" />
           )}
 
-          {/* People, then communities, then pages. One flat list underneath,
+          {/* Pages, then people, then communities. One flat list underneath,
               so the arrow keys and Enter walk straight through the groups. */}
             {users.map((user, index) => {
               const kind = user.kind ?? 'user';

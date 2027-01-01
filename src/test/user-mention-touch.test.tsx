@@ -51,7 +51,7 @@ describe('user mention touch selection', () => {
     communityRows.current = [];
   });
 
-  it('selects at touch-start before a keyboard resize can move the row', async () => {
+  it('lets a swipe pass without selecting and accepts a completed tap', async () => {
     const onSelect = vi.fn();
     // The row now carries a badge: it links to the glossary and resolves
     // through a cached query, so the dropdown needs router and query context
@@ -76,13 +76,35 @@ describe('user mention touch selection', () => {
       await vi.advanceTimersByTimeAsync(250);
     });
 
-    fireEvent.touchStart(screen.getByRole('button', { name: 'Mention @alice' }));
+    const row = screen.getByRole('button', { name: 'Mention @alice' });
+    fireEvent.touchStart(row);
+    fireEvent.touchMove(row);
+    fireEvent.touchCancel(row);
+    expect(onSelect).not.toHaveBeenCalled();
+    fireEvent.click(row, { detail: 1 });
 
     expect(onSelect).toHaveBeenCalledOnce();
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ username: 'alice' }));
   });
 
-  it('lists communities and pages after people, each typing its own link', async () => {
+  it('puts Build ahead of @build and selects the page with Enter', async () => {
+    apiCallMock.mockResolvedValue({ result: [{ username: 'build', displayName: 'Build', address: '0xbuild' }] });
+    const onSelect = vi.fn();
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <UserMentionDropdown query="build" isOpen position={{ top: 0, left: 0 }}
+            selectedIndex={0} onSelectedIndexChange={vi.fn()} onSelect={onSelect} onClose={vi.fn()} />
+        </MemoryRouter>
+      </QueryClientProvider>,
+    );
+    await act(async () => { await vi.advanceTimersByTimeAsync(250); });
+    expect(screen.getByRole('button', { name: 'Mention @build' })).toBeInTheDocument();
+    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' });
+    expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ kind: 'page', insertText: 'https://riftn.com/build' }));
+  });
+
+  it('keeps community and page links selectable', async () => {
     communityRows.current = [
       { id: 'c1', name: 'Leaders Club', slug: 'leaders', avatar_url: null, member_count: 42, is_private: false, kind: 'community' },
       { id: 'c2', name: 'Lead group', slug: 'leadgroup', avatar_url: null, member_count: 3, is_private: false, kind: 'group' },
@@ -110,13 +132,13 @@ describe('user mention touch selection', () => {
 
     // Groups are private chats and never offered.
     expect(screen.queryByRole('button', { name: 'Link Lead group' })).toBeNull();
-    fireEvent.touchStart(screen.getByRole('button', { name: 'Link Leaders Club' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Link Leaders Club' }));
     expect(onSelect).toHaveBeenLastCalledWith(expect.objectContaining({
       kind: 'community',
       insertText: 'https://riftn.com/app/communities/leaders',
     }));
 
-    fireEvent.touchStart(screen.getByRole('button', { name: 'Link Leaderboard' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Link Leaderboard' }));
     expect(onSelect).toHaveBeenLastCalledWith(expect.objectContaining({
       kind: 'page',
       insertText: 'https://riftn.com/app/leaderboard',
@@ -148,7 +170,7 @@ describe('user mention touch selection', () => {
     fireEvent.change(input, { target: { value: 'Hi @mor, welcome!', selectionStart: 7, selectionEnd: 7 } });
     await act(async () => { await vi.advanceTimersByTimeAsync(250); });
     const row = screen.getByRole('button', { name: 'Mention @river' });
-    if (field === 'title') fireEvent.touchStart(row);
+    if (field === 'title') fireEvent.click(row);
     else fireEvent.keyDown(input, { key: 'Enter' });
     expect(input).toHaveValue('Hi @river, welcome!');
     expect(row).not.toBeInTheDocument();
