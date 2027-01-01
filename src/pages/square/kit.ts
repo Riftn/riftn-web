@@ -44,7 +44,7 @@ const upside = (x: number, y: number, z: number, lean = 0) => new T.Matrix4().ma
 const coins = (put: Put, [x, y, z]: Three, r: number, many: number) => { for (let i = 0; i < many; i++) { const a = i * 2.4, far = Math.sqrt((i + 0.5) / many) * r; put(new T.CylinderGeometry(0.024, 0.024, 0.006, 14).rotateX(0.5 * Math.sin(i * 5)).rotateZ(0.5 * Math.cos(i * 7)).translate(x + Math.sin(a) * far, y + (i % 3) * 0.007, z + Math.cos(a) * far), GOLD, SHINE); } };
 
 /** What the signs say, one under the other in one picture. */
-const SIGNS: [string, string][] = [['MAGIC', 'The Great Riftini'], ['FORTUNES', 'Madame Rosa sees all'], ['HOT CHOCOLATE', 'Mind the cream'], ['CHESTNUTS', 'Hot from the fire'], ['DOUGHNUTS', 'Six is a portion']];
+const SIGNS: [string, string][] = [['MAGIC', 'The Great Riftini'], ['FORTUNES', 'Madame Rosa sees all'], ['HOT CHOCOLATE', 'Mind the cream'], ['CHESTNUTS', 'Hot from the fire'], ['DOUGHNUTS', 'Six is a portion'], ['SCOOTERS', 'Tap to ride. Free for everyone']];
 /** A plane with one of them on it. */
 const lettered = (which: number, wide: number) => { const shape = new T.PlaneGeometry(wide, wide * 0.19), uv = shape.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, 1 - (which + 1 - uv.getY(i)) / SIGNS.length); return shape; };
 /** A sign on a board of its own. */

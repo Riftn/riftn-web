@@ -1,5 +1,5 @@
 {
-  "version": "1886e6d987683f44",
+  "version": "f420aece33f9a877",
   "routes": {
     "/": [
       "ar",
@@ -135,6 +135,13 @@
       "tr"
     ],
     "/arcade/kings-gambit": [
+      "ar",
+      "es",
+      "fr",
+      "nl",
+      "tr"
+    ],
+    "/arcade/last-chad-standing": [
       "ar",
       "es",
       "fr",

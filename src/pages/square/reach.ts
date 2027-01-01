@@ -1,11 +1,11 @@
 import { Vector3, type PerspectiveCamera } from 'three';
 import { CASE } from './busker';
-import { ACTS, BUSKER, FOUNTAIN, heading, STAND, type Act } from './ground';
+import { ACTS, BUSKER, DOCKS, FOUNTAIN, heading, STAND, type Act } from './ground';
 import { onMap, SET } from './indoors';
 import { JAR } from './kit';
 
 /** What you can tap in the square besides a microphone. */
-export type Thing = Act | 'busker' | 'fountain' | 'radio' | 'lounge';
+export type Thing = Act | 'busker' | 'fountain' | 'radio' | 'lounge' | 'scooters' | 'rack';
 type Place = { x: number; z: number; /** What counts as touching it: this far round, and this high. */ wide: number; high: number; /** A narrower part that stands up out of it. */ up?: { wide: number; high: number }; /** Where the coins go, and nothing where there are none. */ box?: [number, number]; /** How close you come to them, where that is not right next to them. */ reach?: number };
 type You = { x: number; z: number };
 
@@ -22,6 +22,9 @@ export const THINGS: Record<Thing, Place> = {
   radio: { ...STAND, wide: 2.5, high: 3.3 },
   /** The same radio in the Lounge of the Town Hall. */
   lounge: { x: onMap(SET.x, SET.z)[0], z: onMap(SET.x, SET.z)[1], wide: 0.9, high: 1.6 },
+  /** Scooters to take, near the way in and by the Town Hall. */
+  scooters: { ...DOCKS[0], wide: 1.6, high: 2.6, box: round(DOCKS[0], [0, 0, 1.2]) },
+  rack: { ...DOCKS[1], wide: 1.6, high: 2.6, box: round(DOCKS[1], [0, 0, 1.2]) },
 };
 const ALL = Object.keys(THINGS) as Thing[];
 

@@ -26,14 +26,15 @@ import { loudness, REACH, type Rest } from './ground';
 import { HostPanel } from './HostPanel';
 import { randomLook, wear } from './look';
 import type { Thing } from './reach';
-import { SquareChat } from './SquareChat';
+import { GroupAsk, WhoPanel, type Head } from './InPrivate';
+import { SquareChat, type Call } from './SquareChat';
 import { SquareRadio } from './SquareRadio';
 import { TipHat } from './TipHat';
-import { stillUrl, useSquare, type Refusal } from './useSquare';
+import { stillUrl, useSquare, type Refusal, type Someone } from './useSquare';
 import { strollers } from './visitors';
 import { overheads } from './tags';
 import type { Walk } from './walk';
-import { reactions, type Corner } from './wire';
+import { isPrivate, lineIsMine, reactions, type Corner, type Line } from './wire';
 import './square.css';
 
 /** The requests people have put in, on the boards inside the Town Hall. */
@@ -53,7 +54,7 @@ export default function SquarePage() {
   // Everybody goes straight in, once the page is looked at: a tab left in the background would throw them out of the one they are in.
   const [seen, setSeen] = useState(() => embedded || !document.hidden), [settled, setSettled] = useState(embedded || !isLoading);
   const inside = seen && !kids;
-  const [near, setNear] = useState({ corner: -1, close: false, reach: false, act: '' as Thing | '', by: '' as Thing | 'board' | '', rest: 0 as Rest });
+  const [near, setNear] = useState({ corner: -1, close: false, reach: false, act: '' as Thing | '', by: '' as Thing | 'board' | '', rest: 0 as Rest, rides: false });
   const [hosting, setHosting] = useState(-1);
   /** Reading what people have asked for. */
   const [asking, setAsking] = useState(false);
@@ -63,23 +64,26 @@ export default function SquarePage() {
   const [music, setMusic] = useState(() => { try { return localStorage.getItem('riftn.square.music') !== '0'; } catch { return true; } });
   // How much of the square has been fetched, from nought to one. Two means it is up.
   const [arrived, setArrived] = useState(0);
-  const place = useRef<HTMLDivElement>(null), over = useRef<HTMLDivElement>(null), said = useRef(new Map<number, { text: string; until: number }>()), ear = useRef<HTMLVideoElement>(null), hush = useRef(quiet), away = useRef(Infinity);
+  const place = useRef<HTMLDivElement>(null), over = useRef<HTMLDivElement>(null), said = useRef(new Map<number, { text: string; until: number; quiet: boolean }>()), ear = useRef<HTMLVideoElement>(null), hush = useRef(quiet), away = useRef(Infinity);
 
+  /** Whoever you tapped, and who the chat was asked to open for. */
+  const [who, setWho] = useState<Someone | null>(null), [call, setCall] = useState<Call>(), head = useRef<(at: Head) => void>(() => {});
   const mic = useRef<(corner: number) => void>(() => {}), opens = useRef<(thing: Thing) => boolean>(() => false);
   hush.current = quiet;
 
   const words = { happy: t('square.happyNewYear', 'Happy New Year'), free: t('square.free', 'Free corner'), stage: t('square.freeStage', 'Free stage'), host: t('square.stepUp', 'Tap the mic to host'), here: (count: number) => t('square.here', { defaultValue: '{{people}} here', people: formatCount(count) }) };
   const build = useCallback(async (corners: Corner[]): Promise<Walk> => {
     const { walkIn, loadSquare } = await import('./walk');
-    const label = overheads(n => names.current.get(n) ?? '');
+    const label = overheads(n => names.current.get(n) ?? '', n => !!said.current.get(n)?.quiet);
     const made = await walkIn(place.current!, {
       corners, words, load: loadSquare(setArrived),
       report: {
-        near: (corner, distance, act, by, rest) => {
+        near: (corner, distance, act, by, rest, rides) => {
           away.current = distance;
-          const next = { corner, close: distance < 8, reach: distance < REACH, act, by, rest };
-          setNear(old => old.corner === next.corner && old.close === next.close && old.reach === next.reach && old.act === next.act && old.by === next.by && old.rest === next.rest ? old : next);
+          const next = { corner, close: distance < 8, reach: distance < REACH, act, by, rest, rides };
+          setNear(old => old.corner === next.corner && old.close === next.close && old.reach === next.reach && old.act === next.act && old.by === next.by && old.rest === next.rest && old.rides === next.rides ? old : next);
         },
+        person: n => setWho(n ? { n, name: names.current.get(n) ?? '' } : null), head: at => head.current(at),
         mic: corner => mic.current(corner), board: () => setAsking(true), opens: thing => opens.current(thing), tags: tags => label(over.current, tags), failed: () => setLost(true), speed: speed => trackEvent('square_speed', speed), named: n => !/^Guest [0-9A-F]{4}$/.test(names.current.get(n) ?? ''),
         says: n => { const line = said.current.get(n); return line && line.until > performance.now() ? line.text : ''; },
       },
@@ -138,17 +142,22 @@ export default function SquarePage() {
     for (const line of lines.slice(heard.current ? lines.indexOf(heard.current) + 1 : 0)) {
       // Earlier lines are only for reading back.
       if (line.at) continue;
-      walk.current?.talk(line.n, line.text.length);
-      said.current.set(line.n, { text: line.text, until: performance.now() + reading(line.text) });
+      const quiet = isPrivate(line);
+      // Only you see that they are talking, so they don't move for it. Somebody who isn't in this square has no head here.
+      if (quiet && !line.n) continue;
+      if (!quiet) walk.current?.talk(line.n, line.text.length);
+      said.current.set(line.n, { quiet, text: line.text, until: performance.now() + reading(line.text) });
     }
     heard.current = lines[lines.length - 1];
     if (!lines.length) said.current.clear();
   }, [lines, walk]);
 
+  const shut = useCallback(() => { walk.current?.pick(0); setWho(null); }, [walk]);
   const refused = (why: Refusal) => ({
     slow: t('square.slow', 'Give it a second, then try again'), refused: t('square.refused', 'That can’t be used here'), banned: t('square.banned', 'You can’t do that right now'),
     signin: t('square.signIn', 'Sign in to talk'), away: t('square.reconnecting', 'Reconnecting'), empty: t('square.empty', 'Write something first'),
     taken: t('square.taken', 'Someone else just took this corner'), full: t('square.full', 'The square is full right now'),
+    gone: t('square.gone', 'They have moved on. Tap them again if you still see them'), closed: t('square.closed', 'They don’t take private messages from you'), asked: t('square.asked', 'You have just asked them'), member: t('square.member', 'They are in your group already'), crowded: t('square.crowded', 'That group is full'), reported: t('copy.76fc61b3541c', 'You have already reported this'),
   })[why];
   const signIn = () => { if (embedded) bridge!.postMessage('hq:signin'); else openLoginModal(); };
   const leave = () => { if (embedded) bridge!.postMessage('hq:exit'); else if (history.length > 1) go(-1); else go('/app'); };
@@ -176,7 +185,15 @@ export default function SquarePage() {
     if (near.corner !== corner || !near.close) walk.current?.visit(corner);
     setHosting(corner);
   };
-  opens.current = thing => state === 'in' && hosting < 0 && (thing === 'radio' || !!square.tips?.to.includes(thing));
+  opens.current = thing => state === 'in' && hosting < 0 && (thing === 'radio' || (thing === 'scooters' ? !near.rides : !!square.tips?.to.includes(thing)));
+  const ride = () => { walk.current?.ride(true); trackEvent('square_scooter', {}); };
+  /** From a line of chat, for whoever can't tap the person or would have to look for them. */
+  const named = (line: Line) => {
+    if (lineIsMine(line, me.n)) return;
+    // Numbers are used again, so an old line may mean somebody else by now.
+    const here = names.current.get(line.n) === line.name; walk.current?.pick(here ? line.n : 0);
+    setWho(here ? { n: line.n, name: line.name } : null);
+  };
   const hold = (thing: Thing | '') => walk.current?.hold(thing);
 
   return <div className="square" data-keep-dark="" data-scene={scene || undefined}>
@@ -205,17 +222,20 @@ export default function SquarePage() {
       {(state === 'moved' || state === 'full') && !broken && <button className="square-main square-offer" onClick={square.again}>{t('common.tryAgain', 'Try again')}</button>}
       {state === 'in' && !broken && <>
         {hosting >= 0 ? <HostPanel key={hosting} corner={hosting} square={square} refused={refused} close={() => setHosting(-1)} />
-          : near.act && near.act !== 'radio' ? <TipHat key={near.act} to={near.act} square={square} embedded={embedded} signIn={signIn} onOpen={() => hold(near.act)} />
+          : near.act === 'scooters' ? <button className="square-main square-offer" onClick={ride}>{t('square.ride', 'Ride a scooter')}</button>
+            : near.act && near.act !== 'radio' ? <TipHat key={near.act} to={near.act} square={square} embedded={embedded} signIn={signIn} onOpen={() => hold(near.act)} />
             : near.close && !near.act && !hall && corners[near.corner] ? <button className="square-main square-offer" onClick={() => me.signedIn ? setHosting(near.corner) : signIn()}>{t('square.hostHere', 'Host a town hall here')}</button>
               : null}
         <SquareRadio walk={walk} ready={arrived === 2} on={music && !quiet} shown={near.act === 'radio' && hosting < 0} onSwitch={() => { if (quiet) hushed(); if (!quiet || !music) tune(); }} onClose={() => hold('')} />
         {/* A tap opens these. This is the same for a keyboard and a screen reader. */}
-        {near.by && near.by !== near.act && !asking && hosting < 0 && <button className={`square-main square-offer${near.by === 'board' ? '' : ' square-key'}`} onClick={() => { if (near.by === 'board') setAsking(true); else hold(near.by as Thing); }}>{near.by === 'board' ? t('square.boardOpen', 'See what people asked for') : near.by === 'radio' ? t('square.changeMusic', 'Change the music') : near.by === 'fountain' ? t('square.wish', 'Make a wish') : t('square.tip', 'Leave a tip')}</button>}
+        {near.by && near.by !== near.act && !asking && hosting < 0 && <button className={`square-main square-offer${near.by === 'board' ? '' : ' square-key'}`} onClick={() => { if (near.by === 'board') setAsking(true); else if (near.by === 'scooters') ride(); else hold(near.by as Thing); }}>{near.by === 'board' ? t('square.boardOpen', 'See what people asked for') : near.by === 'scooters' ? t('square.ride', 'Ride a scooter') : near.by === 'radio' ? t('square.changeMusic', 'Change the music') : near.by === 'fountain' ? t('square.wish', 'Make a wish') : t('square.tip', 'Leave a tip')}</button>}
         {corners.length > 8 && <Suspense fallback={null}><TownBoard walk={walk} embedded={embedded} open={asking && hosting < 0} signIn={signIn} onClose={() => setAsking(false)} /></Suspense>}
-        <SquareChat square={square} refused={refused} signIn={signIn} />
+        {who && hosting < 0 && <WhoPanel key={who.n} who={who} head={head} square={square} refused={refused} signIn={signIn} onWhisper={one => setCall({ who: one })} onClose={shut} />}
+        {square.invited[0] && <GroupAsk key={square.invited[0].id} from={square.invited[0]} square={square} refused={refused} onJoined={() => setCall({})} />}
+        <SquareChat square={square} refused={refused} signIn={signIn} call={call} onName={named} />
         <div className="square-feel" role="group" aria-label={t('square.react', 'React')}>
           {reactions.map(([name, face]) => <button key={name} aria-label={name} onClick={() => square.emote(name)}>{face}</button>)}
-          {hosting < 0 && <button aria-label={[t('square.sit', 'Sit down'), t('square.lie', 'Lie down'), t('square.getUp', 'Get up')][near.rest]} onClick={() => walk.current?.rest(RESTS[near.rest])}>{createElement(RESTING[near.rest], { size: 22 })}</button>}
+          {hosting < 0 && <button aria-label={near.rides ? t('square.getOff', 'Get off the scooter') : [t('square.sit', 'Sit down'), t('square.lie', 'Lie down'), t('square.getUp', 'Get up')][near.rest]} onClick={() => near.rides ? walk.current?.ride(false) : walk.current?.rest(RESTS[near.rest])}>{createElement(near.rides ? Stand : RESTING[near.rest], { size: 22 })}</button>}
           <button className="square-dress" aria-label={t('square.dress', 'New look')} onClick={() => square.dress(wear(randomLook()))}><Shirt size={22} /><span>{t('square.dress', 'New look')}</span></button>
         </div>
         {hosting < 0 && <button className="square-stick" aria-label={t('square.move', 'Drag to look. Move with this stick, arrows or WASD')}

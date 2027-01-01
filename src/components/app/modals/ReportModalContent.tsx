@@ -107,6 +107,10 @@ interface ReportModalProps {
    * same review queue as profile reports with the line itself in view.
    */
   context?: string;
+  /** What is sent along, for the reporter to know before they send it. */
+  notice?: React.ReactNode;
+  /** Sends the report another way than the reports API, for a page that is signed in some other way. It throws like the API does. */
+  send?: (reason: string, description: string) => Promise<void>;
 }
 
 export function ReportModal({
@@ -118,6 +122,8 @@ export function ReportModal({
   reportType = 'content',
   contentType = 'post',
   context,
+  notice,
+  send,
 }: ReportModalProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
@@ -153,7 +159,7 @@ export function ReportModal({
       return;
     }
 
-    if (!isAuthenticated) {
+    if (!send && !isAuthenticated) {
       // Nothing they wrote is lost: Submit is pressed again once they are in.
       askSignIn();
       return;
@@ -161,7 +167,9 @@ export function ReportModal({
 
     setIsSubmitting(true);
     try {
-      if (reportType === 'user' && userId) {
+      if (send) {
+        await send(selectedReason, description.trim());
+      } else if (reportType === 'user' && userId) {
         await reportUser({
           userId,
           reason: selectedReason,
@@ -243,6 +251,7 @@ export function ReportModal({
           className="flex-1 px-4 pb-6 overflow-y-auto overscroll-contain space-y-4"
           style={{ maxHeight: 'calc(90vh - 160px)', WebkitOverflowScrolling: 'touch' }}
         >
+          {notice}
           {/* Reason Selection */}
           <div className="space-y-3">
             {isLoadingReasons ? (

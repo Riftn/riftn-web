@@ -102,8 +102,9 @@ describe('The Home scoreboard', () => {
   });
 
   it('has a board for every game that opens on Riftn', () => {
+    // Last Chad Standing keeps its ladder itself, the server has no board for it yet.
     const notGames = ['square', 'hq', 'last-chad-standing', 'frostline'];
-    const slugs = [...Object.keys(GAME_FACTS).filter(id => !notGames.includes(id)), ...ARCADE_GAMES.filter(g => !g.unlisted).map(g => g.slug)];
+    const slugs = [...Object.keys(GAME_FACTS).filter(id => !notGames.includes(id)), ...ARCADE_GAMES.filter(g => !g.unlisted && !notGames.includes(g.slug)).map(g => g.slug)];
     const boards = scoreGames([...new Set(slugs)].map(place)).map(g => g.id as string);
     expect([...new Set(slugs)].filter(id => !boards.includes(id))).toEqual([]);
   });

@@ -18,8 +18,8 @@ export function ArcadePricing({ slug }: { slug: string }) {
     setMessage('');
     try {
       if (save) {
-        if (![price, free].every(value => /^\d+$/.test(value)) || Number(price) > 10000 || Number(free) > 100000000) {
-          throw new Error('Enter whole numbers up to 10,000 RIFT and 100 million plays.');
+        if (![price, free].every(value => /^\d+$/.test(value)) || (Number(price) !== 0 && (Number(price) < 100 || Number(price) > 1000)) || Number(free) > 100000000) {
+          throw new Error('Enter 0 for free, or 100 to 1,000 tokens, and up to 100 million free plays.');
         }
         await savePlayPrice(slug, { mode, free: Number(free), price: Number(price) });
         setMessage(Number(price) ? 'Pricing saved.' : 'All games are free.');
@@ -38,7 +38,7 @@ export function ArcadePricing({ slug }: { slug: string }) {
     }
   }
   const label = mode === 'daily' ? 'Free starts per player per UTC day' : 'Free starts across all players';
-  const hint = 'Only new games count. Zero RIFT keeps play free. You get 90% and Riftn gets 10%.';
+  const hint = 'Only new games count. A price is 100 to 1,000 tokens, and 0 keeps play free. You get 90% and Riftn gets 10%.';
   return <div className="space-y-2 text-sm">
     <button className="min-h-11 font-semibold underline" disabled={busy} onClick={() => open ? setOpen(false) : void change(false)}>
       {open ? 'Cancel' : 'Set play price'}
@@ -50,7 +50,7 @@ export function ArcadePricing({ slug }: { slug: string }) {
       </select>
       <label className="block">{label}<input className="w-full rounded-lg border bg-background p-2" inputMode="numeric"
         value={free} onChange={event => setFree(event.target.value)} /></label>
-      <label className="block">In-app RIFT per start<input className="w-full rounded-lg border bg-background p-2"
+      <label className="block">Tokens per start<input className="w-full rounded-lg border bg-background p-2"
         inputMode="numeric" value={price} onChange={event => setPrice(event.target.value)} /></label>
       <p>{hint}</p>
       <button disabled={busy} onClick={() => void change(true)} className="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground">Save pricing</button>

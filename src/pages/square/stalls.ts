@@ -9,7 +9,7 @@ import { WEARS } from './costume';
 import type { Play } from './troupe';
 
 /**
- * Three stalls on the lawn round the square, each with somebody behind the
+ * Three stalls round the edge of the square, each with somebody behind the
  * counter: hot chocolate, chestnuts and doughnuts. All of it is on the house,
  * and whoever comes up to the chocolate goes away with a cup.
  */
@@ -30,8 +30,8 @@ export const PATTER: Record<string, string> = {
 };
 /** How far apart they call out, in seconds, and how long a line stays up. */
 const CALLS = 47, UP = 4.6;
-/** How high the lawn lies there, and the floor on top of it. */
-const HIGH = 0.2;
+/** How high the floor lies. */
+const HIGH = 0.1;
 
 const WOOD: Paint = [0.2, 0.095, 0.035], DARK: Paint = [0.1, 0.045, 0.02], COPPER: Paint = [0.3, 0.1, 0.045], CREAM: Paint = [0.72, 0.64, 0.5], RUST: Paint = [0.42, 0.1, 0.03], ROSE: Paint = [0.75, 0.2, 0.32], COCOA: Paint = [0.13, 0.05, 0.022], PINE: Paint = [0.03, 0.2, 0.13];
 const COLOUR: Record<Stall, Paint> = { cocoa: [0.4, 0.014, 0.03], chestnuts: PINE, doughnuts: [0.6, 0.11, 0.24] };

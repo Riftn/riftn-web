@@ -46,7 +46,7 @@ export const BARE_CANONICAL_KEYS: ReadonlySet<string> = new Set([
   'dex', 'builder', 'connect', 'connect/chatgpt', 'connect/claude', 'communities',
   'stages', 'square', 'apps', 'apps/dev', 'arcade/gods-eye', 'arcade/kings-gambit',
   'arcade/claude-of-duty', 'arcade/jungle-trail', 'arcade/street-slayer',
-  'arcade/trenchstar', 'arcade/love-lock-bridge', 'arcade/correspondence-chess', 'arcade/okey', 'arcade/poker', 'arcade/sillycoin', 'arcade/streamwich', 'arcade/playcoins', 'arcade/gratitude', 'arcade/chestard', 'arcade/faultline', 'arcade/tide-crown', 'arcade/home-for-christmas', 'arcade/smashed', 'arcade/barca', 'arcade/splurge', 'arcade/spend', 'music/binary-metal', 'guide', 'apk', 'download', 'admin-manual', 'packs', 'cinema', 'stake',
+  'arcade/trenchstar', 'arcade/love-lock-bridge', 'arcade/correspondence-chess', 'arcade/okey', 'arcade/poker', 'arcade/sillycoin', 'arcade/streamwich', 'arcade/playcoins', 'arcade/gratitude', 'arcade/chestard', 'arcade/faultline', 'arcade/tide-crown', 'arcade/home-for-christmas', 'arcade/smashed', 'arcade/last-chad-standing', 'arcade/barca', 'arcade/splurge', 'arcade/spend', 'music/binary-metal', 'guide', 'apk', 'download', 'admin-manual', 'packs', 'cinema', 'stake',
   'live-studio', 'dehub-app', 'stream', 'compare', 'chat', 'link', 'filters', 'debates', 'nftmarket', 'tv-app', 'gpu', 'podcasters', 'moderation', 'botcheck', 'meet', 'share', 'christmasjackpot',
 ]);
 

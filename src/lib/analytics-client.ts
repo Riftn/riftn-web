@@ -20,7 +20,7 @@ import { captureWelcome, newWelcomeVisit } from './welcome-analytics';
 
 type PostHog = typeof import('posthog-js').default;
 
-export type AnalyticsEvent = 'signup' | 'first_post' | 'share' | 'invite_link_copied' | 'affiliate_guide_play' | 'live_start' | 'live_open' | 'live_quit' | 'live_watch' | 'tv_channel_play' | 'tv_channel_error' | 'web_vitals' | 'square_speed' | 'square_station' | 'arcade_speed';
+export type AnalyticsEvent = 'signup' | 'first_post' | 'share' | 'invite_link_copied' | 'affiliate_guide_play' | 'live_start' | 'live_open' | 'live_quit' | 'live_watch' | 'tv_channel_play' | 'tv_channel_error' | 'web_vitals' | 'square_speed' | 'square_station' | 'square_scooter' | 'arcade_speed';
 
 type Call = (ph: PostHog) => void;
 

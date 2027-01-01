@@ -43,7 +43,7 @@ async function captureGameCover(frame?: HTMLIFrameElement | null): Promise<File 
   }
 }
 
-export function ArcadeGameGoLive({ game, frameRef }: { game: ArcadeGame; frameRef?: React.RefObject<HTMLIFrameElement | null> }) {
+export function ArcadeGameGoLive({ game, frameRef, beside }: { game: ArcadeGame; frameRef?: React.RefObject<HTMLIFrameElement | null>; /** Shares the button's corner, so the two never sit on each other. */ beside?: React.ReactNode }) {
   const { t } = useTranslation();
   const { walletAddress, openLoginModal } = useAuth();
   const [mounted, setMounted] = useState(false);
@@ -83,6 +83,7 @@ export function ArcadeGameGoLive({ game, frameRef }: { game: ArcadeGame; frameRe
 
   return (
     <>
+      <div className={cn('absolute z-30 flex gap-2', spot, !desktop && game.slug !== 'claude-of-duty' && 'flex-row-reverse')}>
       {!open ? (
         <button
           type="button"
@@ -95,14 +96,15 @@ export function ArcadeGameGoLive({ game, frameRef }: { game: ArcadeGame; frameRe
           aria-busy={capturing || opening}
           onClick={start}
           className={cn(
-            'absolute z-30 flex h-10 items-center gap-2 rounded-[10px] bg-black/70 px-3 text-[13px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-xl transition-transform active:scale-[0.97] [@media(hover:hover)]:hover:bg-black/85',
-            spot,
+            'flex h-10 items-center gap-2 rounded-[10px] bg-black/70 px-3 text-[13px] font-semibold text-white ring-1 ring-white/15 backdrop-blur-xl transition-transform active:scale-[0.97] [@media(hover:hover)]:hover:bg-black/85',
           )}
         >
           <LiveIcon className={cn('h-4 w-4 shrink-0', (capturing || opening) && 'animate-pulse')} />
           {t('arcade.goLive.button', { defaultValue: 'Go live' })}
         </button>
       ) : null}
+      {beside}
+      </div>
       {mounted ? (
         <Suspense fallback={open ? (
           <span role="status" className={cn('absolute z-30 rounded-[10px] bg-black/70 px-3 py-2 text-white', spot)}>

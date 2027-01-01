@@ -56,6 +56,7 @@ ${keys('wipe', (x) => `translateX(${f(x - 100)}%) skewX(-${LEAN}deg)`)}${keys('b
 
 /** Games with a loading screen of their own: the colour of its first picture, until it is there. */
 export const BACKDROPS: Record<string, string> = {
+  'last-chad-standing': '#0d1114',
   smashed: 'radial-gradient(60vw 60vh at 50% 45%,#3a1a0a,#0d0c0c 75%)',
   'home-for-christmas': '#050a18',
   trenchstar: '#04060a',

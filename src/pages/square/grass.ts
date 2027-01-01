@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { covered, ground, hill } from './ground';
+import { ground, hill } from './ground';
 import { haze, type Lights } from './light';
 import { shine, type Stones } from './stone';
 import { seasonal, winter } from './season';
@@ -50,7 +50,7 @@ export function grass(scene: T.Scene, shared: Stones, light: Lights, { fallen, f
     while (own.length < each * 4) {
       const a = (i + Math.random()) / parts * Math.PI * 2, out = 1.036 + Math.random() ** 1.5 * 0.137, x = Math.sin(a) * ground.rx * out, z = ground.z + Math.cos(a) * ground.rz * out;
       if (Math.abs(x) < 13.7 && z < -38) { if (Math.random() < 0.002) break; continue; }
-      if (!covered(x, z)) own.push(x, hill(x, z) - 0.012, z, Math.random());
+      own.push(x, hill(x, z) - 0.012, z, Math.random());
     }
     if (own.length < each * 4) continue;
     const middle = (i + 0.5) / parts * Math.PI * 2; sow(own, Math.sin(middle) * ground.rx * 1.09, ground.z + Math.cos(middle) * ground.rz * 1.09, 4.6, 3);
@@ -59,7 +59,7 @@ export function grass(scene: T.Scene, shared: Stones, light: Lights, { fallen, f
   const near = wood.filter(tree => tree[5]), way = ([x, , z]: Tree) => Math.floor((Math.atan2(x / ground.rx, (z - ground.z) / ground.rz) / Math.PI + 1) * 12);
   for (let part = 0; part < 24; part++) {
     const mine = near.filter(tree => way(tree) === part), own: number[] = []; if (!mine.length) continue;
-    for (const [tx, , tz, size] of mine) for (let k = 0; k < (fine ? 64 : 24); k++) { const a = Math.random() * 6.283, r = size * (0.34 + Math.random() ** 2 * 0.5), x = tx + Math.sin(a) * r, z = tz + Math.cos(a) * r; if (!covered(x, z)) own.push(x, hill(x, z) - 0.012, z, 1 + Math.random()); }
+    for (const [tx, , tz, size] of mine) for (let k = 0; k < (fine ? 64 : 24); k++) { const a = Math.random() * 6.283, r = size * (0.34 + Math.random() ** 2 * 0.5), x = tx + Math.sin(a) * r, z = tz + Math.cos(a) * r; own.push(x, hill(x, z) - 0.012, z, 1 + Math.random()); }
     const x = mine.reduce((sum, tree) => sum + tree[0], 0) / mine.length, z = mine.reduce((sum, tree) => sum + tree[2], 0) / mine.length; sow(own, x, z, 1.5 + Math.max(...mine.map(tree => Math.hypot(tree[0] - x, tree[2] - z))), 1);
   }
   return { see(eye: T.Vector3) { for (const { mesh, shape, x, z, count, sparse } of patches) { const away = Math.hypot(eye.x - x, eye.z - z); mesh.visible = away < FAR + 3; shape.instanceCount = (away < 12 ? count : count >> 1) >> (winter ? sparse : 0); } } };

@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft } from 'lucide-react';
+import { GameTokens } from './GameTokens';
 
 /** The top of a game's page: the way back, its name and what belongs to it, on one strip of glass on picture themes. */
 export function ArcadeHead({ back = '/arcade', icon, title, line, children }: {
@@ -12,6 +13,7 @@ export function ArcadeHead({ back = '/arcade', icon, title, line, children }: {
   children?: ReactNode;
 }) {
   const { t } = useTranslation();
+  const { pathname, search } = useLocation();
   return (
     <div data-arcade-head data-scene-pane="bar" className="mb-4 flex min-h-[52px] items-center gap-2">
       <Link to={back} aria-label={t('games.back', { defaultValue: 'Back' })}
@@ -24,6 +26,7 @@ export function ArcadeHead({ back = '/arcade', icon, title, line, children }: {
         {line ? <p className="text-xs text-zinc-400">{line}</p> : null}
       </div>
       {children}
+      <GameTokens title={typeof title === 'string' ? title : t('nav.arcade')} path={pathname + search} />
     </div>
   );
 }

@@ -44,6 +44,7 @@ import { GameOpen } from '@/components/app/arcade/loaders/GameOpen';
 import { askSignIn } from '@/lib/ask-sign-in';
 import { useGameExitRequest } from '@/lib/game-exit-request';
 import { useGameSaves } from '@/lib/game-save-bridge';
+import { useGameStore } from '@/lib/game-store-bridge';
 import { useTideCup } from '@/lib/tide-cup-bridge';
 import { useGameHostBridge } from '@/lib/game-host-bridge';
 import { useGameRun } from '@/lib/game-run-report';
@@ -56,6 +57,7 @@ import { parsePresenceRequest } from '@/lib/map-presence';
 import { gameVoice, type VoiceRoster, type VoiceVolumes } from '@/lib/game-voice/game-voice';
 import { useArcadeTime } from '@/hooks/use-arcade-time';
 import { useAfterRun } from '@/lib/after-run';
+import { GameTokens } from '@/components/app/arcade/GameTokens';
 import { ArcadeGameGoLive } from '@/components/app/arcade/ArcadeGoLive';
 import { cleanRoomCode, onlineLink, useArenaSession, type ArenaChoice } from '@/lib/arena/arena-session';
 
@@ -76,6 +78,7 @@ const BOOT_CAP_MS = 180000;
 const ArenaLobby = React.lazy(() => import('@/components/app/arcade/ArenaLobby').then(m => ({ default: m.ArenaLobby })));
 const GameVoiceBar = React.lazy(() => import('@/components/app/arcade/GameVoiceBar').then(m => ({ default: m.GameVoiceBar })));
 const ArcadeLeaderboard = React.lazy(() => import('@/components/app/arcade/ArcadeLeaderboard').then(m => ({ default: m.ArcadeLeaderboard })));
+const GameTopup = React.lazy(() => import('@/components/app/arcade/GameTopup').then(m => ({ default: m.GameTopup })));
 const PostModal = React.lazy(() =>
   import('@/features/post/PostModal').then((m) => ({ default: m.PostModal })),
 );
@@ -236,7 +239,7 @@ export default function ArcadeGamePage() {
     // The game shows its own name on its pause menu; it is handed the listing's.
     const raw=game?.online?`${built}${built.includes('?')?'&':'?'}title=${encodeURIComponent(game.title)}`:built;
     if(game?.online&&arenaSeed!==null&&!solo)return `${raw}&mp=1&seed=${arenaSeed}`;
-    if(kids&&game?.slug==='smashed')return `${raw}${raw.includes('?')?'&':'?'}kids=1`;
+    if(kids&&(game?.slug==='smashed'||game?.slug==='last-chad-standing'))return `${raw}${raw.includes('?')?'&':'?'}kids=1`;
     if(game?.slug!=='trenchstar')return openManual?`${raw}#manual`:raw;
     const url=new URL(raw,window.location.origin);
     const params=new URLSearchParams(window.location.search);
@@ -336,6 +339,11 @@ export default function ArcadeGamePage() {
   useArcadeTime(game?.slug ?? '', cap.ok && !inLobby && Boolean(wallet));
   useAfterRun(game?.exitSource, game?.slug ?? '', frameRef, wallet);
   useTideCup(game?.cup ? game.exitSource : undefined, frameRef);
+
+  // The store inside a game. It names a thing, this page asks the player, and
+  // the server sets the price and keeps who owns what.
+  const [toppingUp, setToppingUp] = useState(false);
+  const refreshStore = useGameStore(game?.store ? game.exitSource : undefined, game?.slug ?? '', frameRef, wallet, kids, useCallback(() => setToppingUp(true), []));
 
   // "Take me to this post", "give me the feed", "here is what I typed" —
   // Trenchstar's desk monitors are Riftn, and neither the data nor the click
@@ -496,9 +504,18 @@ export default function ArcadeGamePage() {
         </Suspense>
       ) : null}
 
+      {toppingUp ? (
+        <Suspense fallback={null}><GameTopup title={game.title} onFunded={refreshStore} onClose={() => { setToppingUp(false); refreshStore(); frameRef.current?.focus(); }} /></Suspense>
+      ) : null}
+
       {/* Stream this game: the Go Live sheet with the game's name on it, and
           the broadcast tucked behind a LIVE pill while playing. */}
-      {cap.ok ? <ArcadeGameGoLive game={game} frameRef={frameRef} /> : null}
+      {cap.ok ? <ArcadeGameGoLive game={game} frameRef={frameRef} beside={
+        <GameTokens title={game.title} path={`/arcade/${game.slug}`}
+          // God's Eye keeps its own buttons beside Go live and its panels under it on a phone.
+          className={game.slug === 'gods-eye' ? 'backdrop-blur-xl max-sm:fixed max-sm:right-3 max-sm:top-[28%]' : 'backdrop-blur-xl'}
+          onOpen={() => setToppingUp(true)} />
+      } /> : null}
 
       {game.socialPresence ? (
         <details className="absolute bottom-4 right-4 z-20 max-w-[min(24rem,calc(100%-2rem))] rounded-xl border border-amber-400/25 bg-black/80 p-3 text-xs leading-relaxed text-zinc-300 backdrop-blur-xl">

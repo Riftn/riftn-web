@@ -49,7 +49,7 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, ca
           // Snow over the grass, blown into soft heaps, with the beds and the foot of every tree showing through as rises in it.
           vec3 soft = textureGrad(leans, vec3(p / 6.3, 5.), px_ / 6.3, py_ / 6.3).rgb; n = normalize(vec3((soft.x - .5) * .5 + .5 * (cloudy(p * .5 + 1.) - .5), 1., (soft.y - .5) * .5 + .5 * (cloudy(p.yx * .5 + 5.) - .5)));
           c = ${WHITE} * (.86 + .2 * cloudy(p * .8)); vec4 under = textureLod(carpet, (p - field.xy) / field.zw, 0.); c = mix(c, vec3(.2, .15, .1), .5 * smoothstep(.72, 1., under.a * (.8 + .3 * cloudy(p * 2.3)))); light += beneath(out_) * under.a * .3;
-          vec3 plot = bed(p, q, out_); light *= 1. - .5 * plot.z; if (plot.x > -.3) { float heap = smoothstep(-.12, .3, plot.x); light *= .72 + .28 * smoothstep(.0, .1 + edge, abs(plot.x + .05)); c *= 1. + .12 * heap; }
+          vec2 plot = bed(p, q, out_); if (plot.x > -.3) { float heap = smoothstep(-.12, .3, plot.x); light *= .72 + .28 * smoothstep(.0, .1 + edge, abs(plot.x + .05)); c *= 1. + .12 * heap; }
           light = light * (.85 + .5 * dot(n.xz, from)) + vec3(.028, .032, .06);
           sum = c * light;` : `
           vec3 a = textureGrad(stones, vec3(p / 3.1, 5.), px_ / 3.1, py_ / 3.1).rgb, b = textureGrad(stones, vec3(p.yx / 7.7 + .3, 5.), px_.yx / 7.7, py_.yx / 7.7).rgb, lean = textureGrad(leans, vec3(p / 3.1, 5.), px_ / 3.1, py_ / 3.1).rgb;
@@ -61,7 +61,7 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, ca
             c = mix(c, c * .55, broken * .6); light += beneath(out_) * under.a * (.55 + .9 * cloudy(p * .5));
             c = mix(c, under.rgb * (.26 + .56 * low.z), mix(low.x * step(low.y, broken), broken * .62, blur)); c = mix(c, mix(under.rgb, vec3(.5, .2, .06), step(.8, top.z) * .7) * (.42 + .62 * top.z), mix(top.x * step(top.y, broken * .85), broken * .5, blur));
           }
-          vec3 plot = bed(p, q, out_); light *= 1. - .62 * plot.z;
+          vec2 plot = bed(p, q, out_);
           if (plot.x > -.2) {
             float in_ = smoothstep(-edge * .6, edge * .6, plot.x), rim = smoothstep(.09 + edge, .09, abs(plot.x + .02)); vec3 low = flake(p * 6.5, clamp(edge * 3.2, .03, .5), .4), petals = bloom(plot.y);
             vec3 soil = mix(vec3(.035, .024, .017) * (.6 + g * 2.5), vec3(.05, .1, .03), .6); soil = mix(soil, petals * (.25 + .5 * low.z), mix(low.x, .45, smoothstep(.04, .2, edge)) * smoothstep(12., 22., away));
@@ -73,7 +73,7 @@ export function paving(shared: Stones, light: Lights, { shape, fallen, field, ca
         } else {
           // Granite runs in rings, in spokes between them, round every corner, and down the middle to the stairs. Cobbles fill the rest.
           float ring = min(min(abs(out_ - .34), abs(out_ - .7)), abs(out_ - 1.012)) * 31., path = abs(p.x) - 2.7;
-          bool way = path < 0. && p.y < 11.; float slab = max(smoothstep(.36 + edge, .36, ring), max(way ? 1. : 0., front ? 1. : 0.)), line = way || front ? smoothstep(.17 + edge, .17, abs(path + .17)) : 0.;
+          bool way = path < 0. && p.y < 19.; float slab = max(smoothstep(.36 + edge, .36, ring), max(way ? 1. : 0., front ? 1. : 0.)), line = way || front ? smoothstep(.17 + edge, .17, abs(path + .17)) : 0.;
           float turn = atan(q.x, q.y) * 3.8197 + .5, spoke = abs(fract(turn) - .5) * length(p - vec2(0., ${ground.z.toFixed(1)})) / 3.8197, tone_ = 1.;
           if (!way && !front && out_ < 1.012) {
             if (out_ > .34) slab = max(slab, smoothstep(.2 + edge, .2, spoke));
