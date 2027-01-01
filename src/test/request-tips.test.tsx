@@ -12,7 +12,7 @@ vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ walletAddress: '0xA
 const show = () => {
   const client = new QueryClient();
   const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
-  return renderHook(() => ({ a: useRequestTips('a'), b: useRequestTips('b'), c: useRequestTips('c') }), { wrapper });
+  return { client, ...renderHook(() => ({ a: useRequestTips('a'), b: useRequestTips('b'), c: useRequestTips('c') }), { wrapper }) };
 };
 
 beforeEach(() => {
@@ -40,4 +40,17 @@ it('shows no tips while Tokens are off', async () => {
   await new Promise(resolve => setTimeout(resolve, 80));
   expect(mocks.read).not.toHaveBeenCalled();
   expect(result.current.a.tips).toBeNull();
+});
+
+it('ignores a stale total delivered after a successful tip', async () => {
+  const { client, result } = show();
+  await waitFor(() => expect(result.current.a.tips?.total).toBe(100));
+  let finish!: (value: unknown) => void;
+  mocks.read.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+  const pending = client.refetchQueries({ queryKey: ['request-tips', 'a'] });
+  await waitFor(() => expect(mocks.read).toHaveBeenCalledTimes(2));
+  act(() => result.current.a.addTip(25));
+  finish({ needed: 50, requests: { a: { open: true, total: 100, mine: false } } });
+  await pending;
+  await waitFor(() => expect(result.current.a.tips?.total).toBe(125));
 });
