@@ -388,14 +388,23 @@ export function ProfileHeader({
   const rooms = useGameLobbies();
   const lobby = !isBlocked && !liveTarget && !avatarMoment ? rooms.find(room => room.hostAddress.toLowerCase() === hostAddress?.toLowerCase()) : undefined;
   const { select, details } = useLobbyDetails(rooms);
+  const [pendingPhoto, setPendingPhoto] = useState<File | null>();
+  const [photoUrl, setPhotoUrl] = useState('');
+  useEffect(() => setPendingPhoto(undefined), [profile.walletAddress]);
+  useEffect(() => {
+    if (!pendingPhoto) return;
+    const url = URL.createObjectURL(pendingPhoto);
+    setPhotoUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [pendingPhoto]);
   const avatarMenu = useProfileImageMenu({
     kind: 'avatar',
     canEdit: ownsImages,
     imageUrl: profile.avatarUrl,
     hasImage: !!profile.avatarUrl,
     onView: avatarMoment && profile.avatarUrl ? () => setFullscreenImage(profile.avatarUrl!) : undefined,
-    onFile: (file) => saveImage('avatar', file),
-    onRemove: () => saveImage('avatar', null),
+    onFile: setPendingPhoto,
+    onRemove: () => setPendingPhoto(null),
   });
   const savingSpinner = (
     <span data-keep-dark="" className="absolute inset-0 z-[1] grid place-items-center bg-black/35" aria-hidden>
@@ -604,6 +613,21 @@ export function ProfileHeader({
       {coverMenu.menu}
       {details}
       {avatarMenu.menu}
+      {ownsImages && pendingPhoto !== undefined && (
+        <Drawer open onOpenChange={open => { if (!open) setPendingPhoto(undefined); }}>
+          <DrawerContent className="items-center gap-4 pb-6">
+            <DrawerHeader><DrawerTitle>{pendingPhoto ? t('settings.profilePicture') : t('profileImage.avatarRemove', 'Remove profile picture?')}</DrawerTitle></DrawerHeader>
+            {pendingPhoto && photoUrl && <img className="size-32 rounded-full object-cover" alt="" src={photoUrl} />}
+            <div className="flex flex-wrap gap-3">
+              <Button variant="outline" onClick={() => setPendingPhoto(undefined)}>{t('common.cancel')}</Button>
+              <Button disabled={!!savingImage} onClick={() => {
+                setPendingPhoto(undefined);
+                void saveImage('avatar', pendingPhoto);
+              }}>{t('common.save')}</Button>
+            </div>
+          </DrawerContent>
+        </Drawer>
+      )}
       
       {/* Profile Content */}
       <div data-channel-info className="relative isolate flow-root px-4 sm:px-6 pb-4">
