@@ -2,6 +2,7 @@ import { lazy, memo, Suspense, useCallback, useEffect, useLayoutEffect, useRef, 
 import { useTranslation } from 'react-i18next';
 import { ArrowDown, Check, Copy, Smile } from 'lucide-react';
 import Chat from '@/components/ui/cut-icons/chat';
+import Language from '@/components/ui/cut-icons/language';
 import Close from '@/components/ui/cut-icons/close';
 import Flag from '@/components/ui/cut-icons/report';
 import Send from '@/components/ui/cut-icons/send';
@@ -36,6 +37,23 @@ const SquareChatRow = memo(function SquareChatRow({ line, mine, you, locale, cop
   const fallback = face ? buildAvatarCdnFallbackUrl(face.address, source) : undefined;
   const [failed, setFailed] = useState(false), [copied, setCopied] = useState(false);
   const at = messageTime(line);
+  const [reading, setReading] = useState<{ source: string; locale: string; result?: string; error?: boolean }>();
+  const current = !isPrivate(line) && reading?.source === line.text && reading.locale === locale ? reading : undefined;
+  const busy = !!current && !current.result && !current.error;
+  const label = current?.result ? t('chatHold.showOriginal', 'Original') : current?.error ? t('common.retry', 'Retry') : t('chatHold.translate', 'Translate');
+  const translate = async () => {
+    if (busy || isPrivate(line)) return;
+    if (current?.result) return setReading(undefined);
+    const request = { source: line.text, locale };
+    setReading(request);
+    try {
+      const { translateForReading } = await import('@/components/app/TranslatableText');
+      const result = await translateForReading(request.source, locale);
+      setReading(prev => prev === request ? { ...request, result } : prev);
+    } catch {
+      setReading(prev => prev === request ? { ...request, error: true } : prev);
+    }
+  };
   const copy = async () => {
     try { await navigator.clipboard.writeText(line.text); setCopied(true); }
     catch { /* The original message remains selectable if copying is unavailable. */ }
@@ -60,7 +78,7 @@ const SquareChatRow = memo(function SquareChatRow({ line, mine, you, locale, cop
         })}</time>}
       </div>
       {isPrivate(line) && <span className="square-chat-whom" dir="auto">{line.group ? t('square.toGroup', 'Only your group') : mine ? t('square.whisperTo', { defaultValue: 'Whisper to {{name}}', name: line.to!.name }) : t('square.whisperYou', 'Whisper to you')}</span>}
-      <span className="square-chat-text" dir="auto"><InlineEmoji value={line.text} /></span>
+      <span className="square-chat-text" dir="auto"><InlineEmoji value={current?.result ?? line.text} /></span>
       {about === 'blocked' ? <span className="square-chat-whom" role="status">{t('square.blocked', { defaultValue: '{{name}} is blocked', name: line.name })}</span>
         : about && <span className="square-chat-about" ref={inSight}>
           <button type="button" onClick={() => onReport(line)}>{t('safety.report', 'Report')}</button>
@@ -72,6 +90,10 @@ const SquareChatRow = memo(function SquareChatRow({ line, mine, you, locale, cop
     </div>
     {isPrivate(line) && !mine && <button className="square-chat-copy square-chat-flag" type="button" aria-expanded={!!about} onClick={() => setAbout(now => now === '' ? 'open' : now === 'blocked' ? now : '')}
       aria-label={t('square.reportOrBlock', 'Report or block')} title={t('square.reportOrBlock', 'Report or block')}><Flag /></button>}
+    {!isPrivate(line) && <button className="square-chat-copy square-chat-translate" type="button" onClick={() => void translate()}
+      disabled={busy} aria-busy={busy} aria-pressed={!!current?.result} aria-label={label} title={label}>
+      {current?.error ? '↻' : <Language />}
+    </button>}
     <button className="square-chat-copy" type="button" onClick={() => void copy()} aria-label={copyLabel} title={copyLabel}>
       {copied ? <Check /> : <Copy />}
     </button>

@@ -1,0 +1,154 @@
+{
+  "ar": {
+    "settings": {
+      "saveChanges": "حفظ",
+      "searchPlaceholder": "ابحث في الإعدادات",
+      "hidePolitics": "إخفاء السياسة والحروب"
+    },
+    "assistant": {
+      "askAnything": "اسألني"
+    },
+    "publicChat": {
+      "noResults": "لا نتائج",
+      "noMessages": "لا رسائل بعد"
+    },
+    "aiChat": {
+      "askAnything": "اسألني"
+    },
+    "notifications": {
+      "markAllRead": "تعليم الكل كمقروء"
+    },
+    "skills": {
+      "saveChanges": "حفظ",
+      "searchPlaceholder": "ابحث بالاسم أو كلمة التفعيل أو صاحب المهارة"
+    },
+    "dm": {
+      "sendMessage": "إرسال"
+    }
+  },
+  "da": {
+    "settings": {
+      "saveChanges": "Gem",
+      "searchPlaceholder": "Søg i indstillinger",
+      "hidePolitics": "Skjul politik og krig",
+      "shortsPhotos": "Fotos med musik i Shorts",
+      "shortsWhole": "Vis hele billedet i Shorts"
+    },
+    "assistant": {
+      "askAnything": "Spørg løs"
+    },
+    "aiChat": {
+      "askAnything": "Spørg løs"
+    },
+    "skills": {
+      "saveChanges": "Gem",
+      "searchPlaceholder": "Søg på navn, udtryk eller skaber"
+    },
+    "dm": {
+      "sendMessage": "Send"
+    }
+  },
+  "de": {
+    "settings": {
+      "saveChanges": "Speichern",
+      "support": "Hilfe",
+      "hidePolitics": "Politik und Krieg ausblenden",
+      "shortsPhotos": "Fotos mit Musik in Shorts",
+      "shortsWhole": "Ganzes Bild in Shorts zeigen"
+    },
+    "assistant": {
+      "askAnything": "Frag mich was"
+    },
+    "aiChat": {
+      "askAnything": "Frag mich was oder erstelle ein Bild"
+    },
+    "skills": {
+      "saveChanges": "Speichern",
+      "searchPlaceholder": "Name, Auslöser oder Ersteller"
+    },
+    "dm": {
+      "sendMessage": "Senden"
+    }
+  },
+  "fr": {
+    "settings": {
+      "support": "Aide",
+      "hideWatched": "Masquer les vidéos déjà vues",
+      "hidePolitics": "Masquer la politique et la guerre"
+    },
+    "assistant": {
+      "askAnything": "Posez une question"
+    },
+    "aiChat": {
+      "askAnything": "Posez une question"
+    },
+    "messages": {
+      "typeMessage": "Écrire un message"
+    },
+    "skills": {
+      "searchPlaceholder": "Nom, phrase clé ou créateur"
+    },
+    "dm": {
+      "sendMessage": "Envoyer"
+    }
+  },
+  "gsw": {
+    "settings": {
+      "saveChanges": "Speichere",
+      "searchPlaceholder": "Iistellige sueche",
+      "support": "Hilf",
+      "hideWatched": "Gluegti Videos usblände",
+      "hidePolitics": "Politik und Chrieg usblände",
+      "shortsPhotos": "Föteli mit Musig i Shorts",
+      "shortsWhole": "Ganzes Bild i Shorts zeige"
+    },
+    "assistant": {
+      "askAnything": "Frag öppis"
+    },
+    "aiChat": {
+      "askAnything": "Frag mi öppis oder mach es Bild"
+    },
+    "skills": {
+      "saveChanges": "Speichere",
+      "searchPlaceholder": "Name, Uslöser oder Ersteller"
+    },
+    "dm": {
+      "sendMessage": "Schicke"
+    }
+  },
+  "tr": {
+    "settings": {
+      "public": "Herkes görebilir",
+      "hidePolitics": "Siyaset ve savaşı gizle"
+    }
+  },
+  "zh": {
+    "settings": {
+      "saveChanges": "保存",
+      "support": "帮助",
+      "hideWatched": "隐藏已看过的视频",
+      "hidePolitics": "隐藏政治和战争内容",
+      "shortsPhotos": "在 Shorts 中显示配乐照片",
+      "shortsWhole": "在 Shorts 中显示完整画面"
+    },
+    "assistant": {
+      "askAnything": "随便问问"
+    },
+    "publicChat": {
+      "noResults": "没找到消息"
+    },
+    "aiChat": {
+      "askAnything": "想问什么？"
+    },
+    "notifications": {
+      "markAllRead": "全部已读"
+    },
+    "skills": {
+      "saveChanges": "保存",
+      "searchPlaceholder": "搜名称、触发词或作者"
+    },
+    "dm": {
+      "sendMessage": "发送"
+    }
+  }
+}

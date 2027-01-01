@@ -1,4 +1,5 @@
 import { DEHUB_CDN_BASE } from '@/lib/api/cdn-base';
+import { isPoliticsOrWar, usePreviewFilter } from '@/lib/preview-filter';
 import { FeedCardSkeletonList } from '@/components/app/cards/FeedCardSkeleton';
 import { useReachedRows } from '@/hooks/use-reached-rows';
 import { useNextPageAhead } from '@/hooks/use-next-page-ahead';
@@ -683,11 +684,12 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
   // Map shorts data (same mapping as HomeFeed)
   // The row shows ten, one per creator; its viewer then carries on through
   // everything loaded (`shortsPool`) and asks for more pages behind it.
+  const [hidePolitics] = usePreviewFilter();
   const { shorts, shortsPool } = useMemo((): { shorts: ShortVideo[]; shortsPool: ShortVideo[] } => {
     if (!scrollFeed.data?.pages) return { shorts: [], shortsPool: [] };
     const allItems = scrollFeed.data.pages.flatMap(page => page.items || []).filter(publicPost);
     // Exclude PPV content from shorts carousels
-    const nonPPV = allItems.filter(item => !item.streamInfo?.isPayPerView);
+    const nonPPV = allItems.filter(item => !item.streamInfo?.isPayPerView && (!hidePolitics || !isPoliticsOrWar(item)));
     const toShort = (item: UnifiedFeedItem): ShortVideo => {
       const id = String(item.tokenId);
       const minterAddress = item.minter || '';
@@ -731,7 +733,7 @@ export function VideosFeed({ topicsHost = null, showFilters = false, refreshKey 
       };
     };
     return { shorts: uniqueShortsCreators(nonPPV).slice(0, 10).map(toShort), shortsPool: nonPPV.map(toShort) };
-  }, [scrollFeed.data, publicPost]);
+  }, [scrollFeed.data, publicPost, hidePolitics]);
 
   // Check if any client-side filters are active
   const hasActiveFilters = selectedDuration.label !== 'Any' || selectedUploadDate.value !== 'all' || contentFilters.ppv || contentFilters.w2e || contentFilters.locked;

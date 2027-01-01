@@ -51,7 +51,7 @@ import { toast } from 'sonner';
 import { EditPostImages } from './EditPostImages';
 import { EditPostCover } from './EditPostCover';
 import { useEditMention } from './useEditMention';
-import { EditPostSheet } from './EditPostSheet';
+import { EditPostSheet, useEditorSize } from './EditPostSheet';
 import { usePhonePill } from '@/components/app/page-kit/PageKit';
 import { useTranslation } from 'react-i18next';
 import { normalizeCategoryName } from '@/lib/category-names';
@@ -182,6 +182,7 @@ export function EditPostModal({
   const { t } = useTranslation();
   // Phones (and the phone layout up to lg) edit on a full page; desktop keeps the drawer.
   const phonePage = usePhonePill();
+  const editorSize = useEditorSize(open);
   const [name, setName] = useDraftState(`post:edit:${tokenId}` + ":name", currentTitle);
   const [description, setDescription] = useDraftState(`post:edit:${tokenId}` + ":description", currentDescription);
   const [articleBody, setArticleBody] = useDraftState(`post:edit:${tokenId}` + ":articleBody", currentArticleBody ?? '');
@@ -874,9 +875,11 @@ export function EditPostModal({
       />
     ) : (
     <Drawer open={open} onOpenChange={(next) => { if (!isReplacing && !isSubmitting) onOpenChange(next); }}>
-      <DrawerContent column glass className="max-h-[90dvh]">
-        <DrawerHeader>
+      <DrawerContent column glass className="max-h-[90dvh]"
+        style={editorSize.height ? { height: `${editorSize.height}dvh`, maxHeight: 'calc(100dvh - env(safe-area-inset-top))' } : undefined}>
+        <DrawerHeader className="flex flex-row items-center justify-between">
           <DrawerTitle className="flex items-center gap-2 text-white">{_copy("copy.cc54b50c5162", { defaultValue: "Edit post" })}</DrawerTitle>
+          {editorSize.control}
         </DrawerHeader>
 
         {/* Sized by the drawer (flex + min-h-0), not by its own cap: the old

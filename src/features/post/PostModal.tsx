@@ -501,11 +501,16 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
       <QuotedPostEmbed quotedPost={quotedPost} compact />
     </div>
   );
+  const { theme } = useAppTheme();
+  const [sourcesOpen, setSourcesOpen] = useState(false);
+  const setupTouch = useRef<{ x: number; y: number } | null>(null);
+  const inSetup = theme === 'scroller' && isOpen && !isQuoting && state.liveMode === 'video' && !liveStream && !state.isPosting;
+  useEffect(() => { if (!inSetup) setSourcesOpen(false); }, [inSetup]);
   const postModes = (
     <div data-post-mode-tabs className="flex min-w-0 items-center justify-center flex-wrap gap-x-2 gap-y-1 text-xs font-medium sm:gap-x-3">
       <button type="button" aria-pressed={!articleMode && state.liveMode === null} onClick={selectPostMode} className={cn('transition-colors', !articleMode && state.liveMode === null ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.a5554622c655", { defaultValue: "Post" })}</button>
       <span aria-hidden="true" className="h-3 w-px bg-white/25" />
-      <button type="button" aria-pressed={state.liveMode === 'video'} onClick={() => selectLiveMode('video')} className={cn('transition-colors', state.liveMode === 'video' ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.9d4e6fe6676d", { defaultValue: "Livestream" })}</button>
+      <button type="button" aria-pressed={state.liveMode === 'video'} onClick={() => inSetup ? setSourcesOpen(true) : selectLiveMode('video')} className={cn('transition-colors', state.liveMode === 'video' ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.9d4e6fe6676d", { defaultValue: "Livestream" })}</button>
       {!isQuoting && <>
         <span aria-hidden="true" className="h-3 w-px bg-white/25" />
         <button type="button" aria-pressed={state.liveMode === 'townhall'} onClick={() => selectLiveMode('townhall')} className={cn('transition-colors', state.liveMode === 'townhall' ? 'text-white' : 'text-white/55 hover:text-white')}>{_copy("copy.3a17aa4e4abb", { defaultValue: "Stages" })}</button>
@@ -627,7 +632,6 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
 
   // Immersive on a computer: creating is a page of its own, inside the shell.
   // Phones, the other themes and pages without the shell keep the sheet.
-  const { theme } = useAppTheme();
   const immersiveDesktop = useImmersiveShellDesktop(theme === 'immersive');
   const asPage = immersiveDesktop && isOpen && !!document.querySelector('[data-im-guide]');
   useWarmParts(isOpen && !isBanned, asPage);
@@ -835,6 +839,7 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
       {homeWarning}
 
       <PostActionBar
+        sourceMenu={inSetup ? { open: sourcesOpen, change: setSourcesOpen } : undefined}
         dictation={asPage ? dictation : undefined}
         onOpenDrafts={() => setDraftsOpen(true)}
         charCounter={<PostCharCounter count={state.text.length} max={postTextLimit(computed.postQuota)} />}
@@ -1107,6 +1112,20 @@ function PostModalForAccount({ lyricSongFile, isOpen, onClose, initialFiles, onF
           hideClose={!articleMode && !isBanned}
           ref={composerRef}
           data-post-modal
+          onTouchStart={e => {
+            const target = e.target as HTMLElement;
+            setupTouch.current = inSetup && !sourcesOpen && e.touches.length === 1 && e.currentTarget.contains(target) &&
+              !target.closest('input,textarea,video,[role="slider"],[contenteditable],[data-no-swipe]')
+              ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+          }}
+          onTouchCancel={() => { setupTouch.current = null; }}
+          onTouchEnd={e => {
+            const start = setupTouch.current;
+            setupTouch.current = null;
+            if (!start || !inSetup || !e.changedTouches.length) return;
+            const dx = start.x - e.changedTouches[0].clientX;
+            if (dx > 64 && dx > 1.6 * Math.abs(start.y - e.changedTouches[0].clientY)) setSourcesOpen(true);
+          }}
           data-has-media={shownSheet.hasMedia}
           data-comic={shownSheet.comic}
           data-no-navigate
