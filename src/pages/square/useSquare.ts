@@ -90,7 +90,10 @@ export function useSquare({ on, embedded, account, code, build }: {
       const held = (next: (Hall | null)[]) => { latest = next; setHalls(next); walk.current?.halls(next); };
       line.on('halls', (next: (Hall | null)[]) => held([...next, ...latest.slice(next.length)]));
       line.on('inside', (next: Hall | null) => { if (latest.length > INSIDE) held([...latest.slice(0, INSIDE), next]); });
-      line.on('chat', (said: Line) => setLines(old => added(old, said)));
+      line.on('chat', (said: Line) => {
+        const incoming = mine ? { ...said, own: said.n === mine } : said;
+        setLines(old => added(old, incoming));
+      });
       line.on('past', (past: Earlier[], next?: number | null) => { setLines(old => recalled(old, past)); setBefore(next ?? null); });
       line.on('tipped', ({ n, to, amount }: { n: number; to: string; amount: number }) => walk.current?.tipped(n, to, amount));
       line.on('ended', () => setPass(null));
@@ -133,7 +136,7 @@ export function useSquare({ on, embedded, account, code, build }: {
     const { past, next } = reply; setLines(old => recalled(old, past)); setBefore(next ?? null);
   }, [ask, before, full]);
   return {
-    earlier, state, failed, tips, me, halls, corners, count, lines, pass, walk, names,
+    earlier, hasEarlier: before !== null && !full, state, failed, tips, me, halls, corners, count, lines, pass, walk, names,
     host,
     /** Walks in again, after another screen took over or the square was full. */
     again: useCallback(() => { setState('joining'); socket.current?.connect(); }, []),
