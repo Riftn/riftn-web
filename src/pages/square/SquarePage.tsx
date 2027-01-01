@@ -20,8 +20,7 @@ import { formatCount } from '@/lib/format-count';
 import { gameVoice } from '@/lib/game-voice/game-voice';
 import { listen } from './air';
 import { Entrance } from './Entrance';
-import { filmed, remember } from './film';
-import { Gate, type Bound, type Now } from './Gate';
+import { Gate } from './Gate';
 import { scene } from './season';
 import { loudness, REACH, type Rest } from './ground';
 import { HostPanel } from './HostPanel';
@@ -47,10 +46,10 @@ export default function SquarePage() {
   const { t } = useTranslation(), go = useNavigate();
   const [params] = useSearchParams();
   const bridge = (window as Window & { ReactNativeWebView?: Bridge }).ReactNativeWebView, embedded = params.has('app') && !!bridge;
-  const { walletAddress, isAuthenticated, openLoginModal } = useAuth(), kids = useKidsModeLock();
-  const [inside, setInside] = useState(embedded), [passed, setPassed] = useState(embedded), [film, setFilm] = useState(filmed);
-  /** Where they said they were going at the door, until they are there. */
-  const bound = useRef<Bound>('in');
+  const { walletAddress, isAuthenticated, isLoading, openLoginModal } = useAuth(), kids = useKidsModeLock();
+  // Everybody goes straight in, once the page is looked at: a tab left in the background would throw them out of the one they are in.
+  const [seen, setSeen] = useState(() => embedded || !document.hidden), [settled, setSettled] = useState(embedded || !isLoading);
+  const inside = seen && !kids;
   const [near, setNear] = useState({ corner: -1, close: false, reach: false, act: '' as Thing | '', by: '' as Thing | '', rest: 0 as Rest });
   const [hosting, setHosting] = useState(-1);
   const [copied, setCopied] = useState(false);
@@ -85,23 +84,23 @@ export default function SquarePage() {
     // The signs are painted once, in the language the page opened in.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const square = useSquare({ on: inside && !kids, embedded, account: isAuthenticated ? walletAddress ?? '' : '', code: params.get('in'), build });
+  const square = useSquare({ on: inside && settled, embedded, account: isAuthenticated ? walletAddress ?? '' : '', code: params.get('in'), build });
   const { state, halls, corners, walk, lines, pass, watch, unwatch, names, me } = square;
-  const now = useQuery({ queryKey: ['square-now'], enabled: !inside, refetchInterval: 20_000, queryFn: async (): Promise<Now> => (await fetch(`${API_ORIGIN}/api/square`)).json() });
   // People who are on Riftn right now stroll about in here too.
   const online = useQuery({ queryKey: ['square-online'], enabled: state === 'in', refetchInterval: 30_000, queryFn: async (): Promise<number> => { const { observedVisitors, count } = await (await fetch(`${API_ORIGIN}/api/livechat/online`)).json(); return Number(observedVisitors ?? count) || 0; } });
   const strolling = strollers(online.data ?? 0, square.count);
   useEffect(() => { walk.current?.visitors(strolling); }, [strolling, walk, state]);
   const hall = near.corner >= 0 ? halls[near.corner] : null, broken = lost || square.failed;
 
-  // Someone reading the door for a moment is probably coming in, so the square starts loading behind it.
   useEffect(() => {
-    if (inside || kids || (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
-    const timer = setTimeout(() => void import('./walk').then(({ loadSquare }) => loadSquare()).catch(() => undefined), 1200);
-    return () => clearTimeout(timer);
-  }, [inside, kids]);
-  // The words at the door go as somebody walks through it.
-  useEffect(() => { const timer = setTimeout(setPassed, inside ? 450 : 0, inside); return () => clearTimeout(timer); }, [inside]);
+    if (seen) return;
+    const look = () => { if (!document.hidden) setSeen(true); };
+    document.addEventListener('visibilitychange', look); return () => document.removeEventListener('visibilitychange', look);
+  }, [seen]);
+  // Who you are comes first, or you would walk in twice: as a guest and then as yourself. Nobody waits long for it.
+  useEffect(() => { if (settled) return; const timer = setTimeout(setSettled, isLoading ? 4000 : 0, true); return () => clearTimeout(timer); }, [settled, isLoading]);
+  // The files don't wait for the server.
+  useEffect(() => { if (inside) void import('./walk').then(({ loadSquare }) => loadSquare(setArrived)).catch(() => undefined); }, [inside]);
   // Everyone's giants, as stills, wherever you stand.
   useEffect(() => { halls.forEach((one, i) => { if (one?.still) void walk.current?.stages[i]?.holo.still(stillUrl(one.still)); }); }, [halls, walk]);
   // Close to a corner its host moves and speaks.
@@ -147,7 +146,7 @@ export default function SquarePage() {
     taken: t('square.taken', 'Someone else just took this corner'), full: t('square.full', 'The square is full right now'),
   })[why];
   const signIn = () => { if (embedded) bridge!.postMessage('hq:signin'); else openLoginModal(); };
-  const leave = () => { if (embedded) bridge!.postMessage('hq:exit'); else if (inside) setInside(false); else if (history.length > 1) go(-1); else go('/app'); };
+  const leave = () => { if (embedded) bridge!.postMessage('hq:exit'); else if (history.length > 1) go(-1); else go('/app'); };
   const share = async () => {
     const url = `https://riftn.com/square${me.code && me.code !== '1' ? `?in=${me.code}` : ''}`;
     // The app has its own share sheet, and its web view has none.
@@ -164,7 +163,7 @@ export default function SquarePage() {
     walk.current?.stick(x / long, y / long); pad.style.setProperty('--dx', `${34 * x / long}px`); pad.style.setProperty('--dy', `${34 * y / long}px`);
   };
   const rest = (event: React.PointerEvent<HTMLButtonElement>) => { walk.current?.stick(0, 0); event.currentTarget.style.removeProperty('--dx'); event.currentTarget.style.removeProperty('--dy'); };
-  const title = t('square.title', 'Town Hall Square'), up = inside && !kids && arrived === 2 && state === 'in';
+  const title = t('square.title', 'Town Hall Square'), up = inside && arrived === 2 && state === 'in';
   // A tap on a microphone takes you to it and opens its corner, from anywhere in the square.
   mic.current = corner => {
     if (state !== 'in' || pass || halls[corner]) return;
@@ -174,23 +173,15 @@ export default function SquarePage() {
   };
   opens.current = thing => state === 'in' && hosting < 0 && (thing === 'radio' || !!square.tips?.to.includes(thing));
   const hold = (thing: Thing | '') => walk.current?.hold(thing);
-  // Straight to the hall they were going to.
-  useEffect(() => {
-    const to = bound.current; if (!up || to === 'in') return; bound.current = 'in';
-    const corner = halls.findIndex(one => one?.title === to.title && one.name === to.name); if (corner >= 0) walk.current?.visit(corner);
-  }, [up, halls, walk]);
 
   return <div className="square" data-keep-dark="" data-scene={scene || undefined}>
     <SEOHead title={t('square.seoTitle', 'Town Hall Square: Walk In and Host in Live 3D | Riftn')}
       description={t('square.seoDescription', 'Walk into a live 3D square with up to 1,000 people. Step up to a corner, turn your camera on and host a town hall as a giant hologram.')}
       url="https://riftn.com/square" image="https://riftn.com/og/square.jpg?v=3" />
     <div className="square-world" ref={place} aria-hidden="true" />
-    <Entrance film={film && !embedded && !kids} going={inside && !kids} up={up} />
-    {inside && !kids && <div className="square-door" data-up={up || undefined} aria-hidden="true"><b><i style={{ transform: `scaleX(${Math.min(1, arrived)})` }} /></b></div>}
+    {kids ? <Gate onLeave={leave} /> : <Entrance arrived={arrived} up={up} stuck={broken || state === 'moved' || state === 'full'} />}
     <video ref={ear} playsInline autoPlay hidden />
-    {(!inside || !passed || kids) && <Gate kids={kids} now={now.data} going={inside && !kids} film={film} copied={copied} onLeave={leave} onShare={() => void share()}
-      onFilm={() => { remember(!film); setFilm(!film); }} onEnter={to => { bound.current = to; setInside(true); }} />}
-    {inside && !kids && <>
+    {inside && <>
       <div ref={over} className="square-tags" aria-hidden="true" hidden={state !== 'in'} />
       <header className="square-top">
         <button className="square-icon" aria-label={t('square.leave', 'Leave the square')} onClick={leave}><Back /></button>
@@ -206,6 +197,7 @@ export default function SquarePage() {
           <i style={{ background: corners[i]?.tint }} /><b dir="auto">{one.title}</b><span>{formatCount(one.here)}</span></button>)}
         {hall && near.close && me.staff && <button className="square-stop" onClick={() => void square.end(near.corner)}>{t('square.end', 'End')}</button>}
       </nav>}
+      {(state === 'moved' || state === 'full') && !broken && <button className="square-main square-offer" onClick={square.again}>{t('common.tryAgain', 'Try again')}</button>}
       {state === 'in' && !broken && <>
         {hosting >= 0 ? <HostPanel key={hosting} corner={hosting} square={square} refused={refused} close={() => setHosting(-1)} />
           : near.act && near.act !== 'radio' ? <TipHat key={near.act} to={near.act} square={square} embedded={embedded} signIn={signIn} onOpen={() => hold(near.act)} />

@@ -1,27 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
-import { scene } from './season';
+import { useTranslation } from 'react-i18next';
 
 /**
- * The square in the evening, behind the door: a picture, and eight seconds of film that
- * end where they begin. The film starts on that same picture, so it comes in unnoticed.
- * The camera stands still, so it is calm enough for whoever asked for less motion.
- * Going in, the picture comes towards you until the square itself is there.
+ * The square in the evening, while the real one loads: a picture that slowly comes
+ * towards you, where you are, how to walk, and how far it is. It fades once the square is up.
  */
-export function Entrance({ film, going, up }: { film: boolean; going: boolean; up: boolean }) {
-  const [ready, setReady] = useState(false), [on, setOn] = useState(false), show = useRef<HTMLDivElement>(null);
-  // The page comes first. Once somebody is through the door the film stops, after it has faded.
-  useEffect(() => { const timer = setTimeout(setReady, up ? 1000 : 250, !up); return () => clearTimeout(timer); }, [up]);
-  useEffect(() => { if (!film || !ready) setOn(false); }, [film, ready]);
-  // It leans a little with the mouse.
-  useEffect(() => {
-    if (going || !matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) return;
-    const lean = ({ clientX, clientY }: PointerEvent) => { show.current?.style.setProperty('--lean', `${(0.5 - clientX / innerWidth) * 18}px,${(0.5 - clientY / innerHeight) * 10}px`); };
-    addEventListener('pointermove', lean, { passive: true }); return () => removeEventListener('pointermove', lean);
-  }, [going]);
-  return <div className="square-show" ref={show} data-going={going || undefined} data-up={up || undefined} aria-hidden="true">
-    {film && ready && <video muted loop autoPlay playsInline disablePictureInPicture data-on={on || undefined} onPlaying={() => setOn(true)}>
-      <source src={`/square/door-tall${scene}.mp4`} type="video/mp4" media="(orientation: portrait)" />
-      <source src={`/square/door-wide${scene}.mp4`} type="video/mp4" />
-    </video>}
-  </div>;
+export function Entrance({ arrived, up, stuck }: { arrived: number; up: boolean; /** Nothing is on its way any more. */ stuck: boolean }) {
+  const { t } = useTranslation(), touch = matchMedia('(pointer: coarse)').matches;
+  return <>
+    <div className="square-show" data-up={up || undefined} aria-hidden="true" />
+    <div className="square-door" data-up={up || stuck || undefined}>
+      <h1>{t('square.title', 'Town Hall Square')}</h1>
+      <p>{touch ? t('square.tipsTouch', 'Walk with the stick and hold it to run. Drag to look around.') : t('square.tips', 'Walk with the arrows or WASD and hold to run. Drag to look around.')}</p>
+      <b aria-hidden="true"><i style={{ transform: `scaleX(${Math.min(1, arrived)})` }} /></b>
+    </div>
+  </>;
 }
