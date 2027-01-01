@@ -187,6 +187,7 @@ function portableBody(body: Record<string, unknown>, p: FreeProvider): Record<st
 }
 
 export interface FreeOptions {
+  pageRecovery?: 'all' | 'plain-only';
   /** Image understanding only, never image generation or video input. */
   allowVision?: boolean;
   /**
@@ -246,7 +247,19 @@ export async function tryFree(
     const url = p.url();
     if (!key || !url) continue;
     if (p.trains && !opts.publicContent) continue;
-    if (p.textOnly && usesTools(body)) continue;
+    let request = body;
+    if (opts.pageRecovery === 'plain-only' && (!p.textOnly || !body.tools)) continue;
+    if (p.textOnly && usesTools(body)) {
+      if (!opts.pageRecovery || body.tool_choice || !Array.isArray(body.messages)) continue;
+      const { tools: _tools, ...plain } = body;
+      if (usesTools(plain)) continue;
+      const [first, ...rest] = body.messages;
+      const rule = 'Live tools are offline. Answer from known information only. Never claim to have checked live data or completed an action.';
+      const messages = first?.role === 'system'
+        ? [{ ...first, content: first.content + '\n\n' + rule }, ...rest]
+        : [{ role: 'system', content: rule }, ...body.messages];
+      request = { ...plain, messages };
+    }
     if (Date.now() < (parkedUntil.get(p.name) ?? 0)) continue;
 
     const started = Date.now();
@@ -257,7 +270,7 @@ export async function tryFree(
       const res = await (opts.fetchProvider ?? controlledProviderFetch)(p.name, url, {
         method: 'POST',
         headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify(portableBody(body, p)),
+        body: JSON.stringify(portableBody(request, p)),
         signal: opts.signal,
       });
 

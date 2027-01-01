@@ -12,7 +12,7 @@ import { meteredCompletionFetch } from "../_shared/ai-usage.ts";
 import { streamAgentLoop, teeStreamText } from "../_shared/assistant-agent-stream.ts";
 import { DEHUB_PLATFORM_KNOWLEDGE } from "../_shared/dehub-platform-knowledge.ts";
 import { SMALL_MODEL, STRONG_MODEL } from "../_shared/assistant-models.ts";
-import { splitGuide } from "./guide.ts";
+import { quickAnswer, splitGuide } from "./guide.ts";
 import {
   isRuleQuestion,
   parseRuleAnswer,
@@ -1138,6 +1138,9 @@ serve(async (req) => {
     console.log('Chat request:', { model, hasXaiKey: !!xaiApiKey, hasPerplexityKey: !!perplexityKey, hasVeniceKey: !!Deno.env.get('VENICE_API_KEY'), isAuthenticated });
     
     // Get the latest user message
+    if (!Array.isArray(messages) || !messages.length || messages.some(m => !m || typeof m !== 'object')) {
+      return Response.json({ error: 'Missing messages' }, { status: 400, headers: corsHeaders });
+    }
     const latestUserMessage = messages.filter(m => m.role === 'user').pop();
     const userQuery = typeof latestUserMessage?.content === 'string' 
       ? latestUserMessage.content 
@@ -1177,6 +1180,19 @@ serve(async (req) => {
       : surface === 'assistant' ? 'dm'
       : chatContext && chatContext.room !== 'live' ? 'public-chat' : 'live';
     const feature = `assistant-${job}`;
+    if (job === 'page' && surface === 'assistant' && !postContext &&
+        latestUserMessage === messages[messages.length - 1] && typeof latestUserMessage?.content === 'string') {
+      const answer = quickAnswer(userQuery);
+      if (answer) {
+        const meta = { modelUsed: 'Riftn', modelReason: 'Riftn guide' };
+        if (!streamRequested) return Response.json({ response: answer, ...meta }, { headers: corsHeaders });
+        const event = { choices: [{ delta: { content: answer } }] };
+        const end = { choices: [{ delta: {} }], __meta: meta };
+        return new Response('data: ' + JSON.stringify(event) + '\n\ndata: ' + JSON.stringify(end) + '\n\ndata: [DONE]\n\n', {
+          headers: { ...corsHeaders, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store' },
+        });
+      }
+    }
     // What is already public may be shown to free tiers that learn from it.
     const publicContent = ['page', 'public-chat', 'live', 'build', 'feed'].includes(job);
 
