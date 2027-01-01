@@ -9,7 +9,7 @@ import { RUN, snowy, stamina, WALK } from './gait';
 import { chase } from './chase';
 import { folk } from './folk';
 import { fountain, landing, loadFountain, type Fountain } from './fountain';
-import { BUSKER, FOUNTAIN, ground, heading, nearest, out, restful, settle, type Rest, type Seat } from './ground';
+import { beckons, BUSKER, facingUs, FOUNTAIN, ground, heading, nearest, out, restful, settle, type Rest, type Seat } from './ground';
 import { building, ceiling, doorway, floor as level, footing, indoors, inRooms, onBoard, room, slide, stands, zone, type Door } from './indoors';
 import { arrived, clock as hour, since, TOAST, turning as midnight, until } from './newyear';
 import { looks, pace, remember, suits } from './pace';
@@ -168,7 +168,11 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   let seat: Seat | null = null, there = false, kept = false, up = false, leaning = 0, hurry = false, swing: number | null = null;
   /** Where you came from when you sat down inside, and the way back there. */
   let came: [number, number] | null = null, home: [number, number] | null = null;
-  const rise = () => { if (seat && indoors(spot.z)) { home = there || !stands(spot.x, spot.z) ? came : null; came = null; } else up = !!seat; seat = null; there = false; swing = null; leaning = 0; };
+  /** Inside, where the rows are long, you also sit down when you stop in front of a seat. `ambled` until that has been looked at, `left_` is the one you got up from, until you are well away from it. */
+  let ambled = false, still = 0, brushing = 0, left_: Seat | null = null;
+  const handy = (room: number, way?: { x: number; z: number }) => within() ? beckons(place.seats, spot.x, spot.z, room, one => indoors(one.z) && Math.abs(footing(one.x, one.z) - lift) < 0.8 && !people.on(one, me), way) : null;
+  const take = (one: Seat, held_: boolean) => { seat = one; came = [spot.x, spot.z]; kept = held_; there = ambled = false; leaning = brushing = still = 0; spot.move = 0; };
+  const rise = () => { if (seat && indoors(spot.z)) { left_ = seat; home = there || !stands(spot.x, spot.z) ? came : null; came = null; } else up = !!seat; seat = null; there = false; swing = null; leaning = 0; };
   /** One step, with the edge of the stones letting you in gently when you come from a bench. */
   const tread = (dt: number) => {
     const x = spot.x + going.x * dt, z = spot.z + going.y * dt;
@@ -195,7 +199,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     let best: Seat | null = null, close = within() ? 5.6 : 3.7;
     for (const one of place.seats) {
       const x = one.x - spot.x, z = one.z - spot.z, away = Math.hypot(x, z);
-      if (away < close && (!within() || Math.abs(footing(one.x, one.z) - lift) < 0.8) && (x * dx + z * dz) / away > 0.85 && !people.on(one, me)) { best = one; close = away; }
+      if (away < close && (!within() || Math.abs(footing(one.x, one.z) - lift) < 0.8 && facingUs(one, spot.x, spot.z)) && (x * dx + z * dz) / away > 0.85 && !people.on(one, me)) { best = one; close = away; }
     }
     return best;
   };
@@ -221,6 +225,8 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   let rest: Rest = 0, floor = [0, 0], lift = 0;
   const lower = (how: Rest) => {
     if (seat || stage >= 0 || !me) return;
+    // With a seat in front of them nobody sits down on the floor.
+    const one = how === 1 && !rest ? handy(1.6) : null; if (one) { take(one, false); idle = 0; return; }
     if (how && !rest) {
       const near = [0, 0.5, -0.5].flatMap(x => [0, 0.5, -0.5].map(z => restful(spot.x + x, spot.z + z))).filter(([x, z]) => { if (place.deep && zone(spot.x, spot.z) !== 'square') return stands(x, z); const [sx, sz] = settle(x, z, corners); return Math.hypot(sx - x, sz - z) < 0.01; });
       if (!near.length) return; floor = near.sort((a, b) => Math.hypot(a[0] - spot.x, a[1] - spot.z) - Math.hypot(b[0] - spot.x, b[1] - spot.z))[0];
@@ -251,6 +257,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       // Nobody stops dead.
       spot.move = 0; leaning = 0; quick = WALK; going.multiplyScalar(Math.exp(-13 * dt));
       if (going.lengthSq() < 0.01) going.set(0, 0); else tread(dt);
+      if (ambled && !paused && (still += dt) > 0.3) { ambled = false; still = 0; const one = left_ ? null : handy(0.95); if (one) take(one, false); }
       return;
     }
     const long = Math.hypot(ahead, side); ahead /= long; side /= long;
@@ -258,8 +265,10 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     // Ahead is away from the camera, which looks along -z when yaw is nought.
     const dx = -Math.sin(look.yaw) * ahead + Math.cos(look.yaw) * side, dz = -Math.cos(look.yaw) * ahead - Math.sin(look.yaw) * side;
     const catching = 1 - Math.exp(-9 * dt); going.x += (dx * quick - going.x) * catching; going.y += (dz * quick - going.y) * catching;
-    leaning = tread(dt) > quick * dt * 0.6 && !up ? leaning + dt : 0; spot.face = Math.atan2(dx, dz); spot.move = run ? 2 : 1;
-    if (leaning > 0.2 && (seat = bench(dx, dz))) { came = [spot.x, spot.z]; kept = true; there = false; leaning = 0; }
+    const off = tread(dt); leaning = off > quick * dt * 0.6 && !up ? leaning + dt : 0; brushing = off > quick * dt * 0.1 ? brushing + dt : 0; ambled = true; still = 0;
+    if (left_ && Math.hypot(left_.x - spot.x, left_.z - spot.z) > 1.6) left_ = null;
+    spot.face = Math.atan2(dx, dz); spot.move = run ? 2 : 1;
+    const next = brushing > 0.12 && handy(1.5, { x: dx, z: dz }) || leaning > 0.2 && bench(dx, dz); if (next) take(next, true);
   };
   let low = 0, glide = 0, showing = 0, wanted = 0, turned = 0, flight = 1, length = 1, live: number[] = [];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, left = new T.Vector3(), way = new T.Quaternion(), next = new T.Quaternion(), facing = new T.Matrix4();

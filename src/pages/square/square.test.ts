@@ -12,7 +12,7 @@ import { between, DANCES, lessons, MIMED, SHOWN } from './dances';
 import { dawn } from './dawn';
 import { fireworks } from './fireworks';
 import { open, unpacker } from './files';
-import { ACTS, BUSKER, FLOOR, REVUE, FOUNTAIN, ground, heading, lampsRound, lawn, loudness, nearest, REACH, restful, resting, seated, seats, settle, SOLID, STAND, inward, CHESS, STALLS } from './ground';
+import { ACTS, beckons, BUSKER, FLOOR, REVUE, FOUNTAIN, ground, heading, lampsRound, lawn, loudness, nearest, REACH, restful, resting, seated, seats, settle, SOLID, STAND, inward, CHESS, STALLS } from './ground';
 import { AFTER, BANTER, GAMES, MEN, PACE, playing, states, type State } from './chess';
 import { PATTER, SELLERS, sellers } from './stalls';
 import { FRAME, PIECE, piece, SECONDS, SPARE } from './gig';
@@ -831,6 +831,15 @@ describe('inside the Town Hall', () => {
   it('has every seat within reach, each on a spot of its own', () => {
     const all = benches(); expect(all.length).toBeGreaterThan(120);
     for (const seat of all) { expect(reach(seat.x, seat.z, 5.5), inRooms(seat.x, seat.z).join()).toBe(true); expect(seated(all, ...seat.spot, seat.face)).toBe(seat); expect(resting(...seat.spot, 0)).toBe(0); }
+  });
+  it('offers the seat you walk up to or stop at, and not the one you walk past', () => {
+    const all = benches(), yes = () => true, at = (x: number, z: number, a?: [number, number]) => { const [mx, mz] = onMap(x, z), [wx, wz] = a ? onMap(x + a[0], z + a[1]) : [mx, mz]; return beckons(all, mx, mz, a ? 1.5 : 0.95, yes, a && { x: wx - mx, z: wz - mz }); };
+    const rim = all[3], [rx, rz] = inRooms(rim.x, rim.z), [fx, fz] = [Math.sin(rim.face - Math.PI / 2), Math.cos(rim.face - Math.PI / 2)], x = rx + fx * 0.46, z = rz + fz * 0.46;
+    expect(at(x, z)).toBe(rim); expect(at(x, z, [-fx, -fz])).toBe(rim);
+    const c = Math.cos(1), s = Math.sin(1); expect(at(x, z, [-fx * c + fz * s, -fz * c - fx * s])).not.toBeNull();
+    expect(at(x, z, [fz, -fx])).toBeNull(); expect(at(x, z, [-fz, fx])).toBeNull(); expect(at(x, z, [fx, fz])).toBeNull();
+    expect(at(rx - fx * 0.9, rz - fz * 0.9, [fx, fz])).toBeNull(); expect(beckons(all, rim.x, rim.z, 0.3, () => false)).toBeNull();
+    for (const [px, pz] of [[0, -40], [0, -8], [-10.5, -7.3], [11.9, -3.2]]) expect(at(px, pz), `${px},${pz}`).toBeNull();
   });
   it('puts you down clear of the door you came through', () => {
     for (const [x, z] of [[0, -56.6], [-15.6, -61.4], [15.6, -61.4], onMap(0, 0.3), onMap(-10.9, -15), onMap(10.9, -15)] as [number, number][]) {
