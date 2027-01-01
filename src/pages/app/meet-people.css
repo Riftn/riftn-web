@@ -1,0 +1,8 @@
+/* Solid on every theme: the next card waits right behind and must not show through. */
+.meet-card {
+  border: 1px solid hsl(var(--foreground) / 0.12);
+  border-radius: 16px;
+  background-color: hsl(var(--background));
+  cursor: grab;
+}
+.meet-card:active { cursor: grabbing; }

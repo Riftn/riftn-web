@@ -1,0 +1,30 @@
+/* A song in the feed: cover, title, waveform and play in one row. It stands on
+   the post itself, so it has no box of its own. */
+[data-audio-row] { --row-ink:#fff; --row-key:#fff; --row-key-ink:#0b0b0d; position:relative; container-type:inline-size; display:flex; align-items:center; gap:12px; height:72px; width:100%; text-align:left; }
+html:is([data-theme='light'],[data-system-tone='light']) [data-audio-row] { --row-ink:#0b0b0d; --row-key:#111114; --row-key-ink:#fff; }
+[data-audio-row] > canvas { position:absolute; inset:0; width:100%; height:100%; visibility:hidden; pointer-events:none; }
+[data-audio-row-cover] { width:72px; height:72px; flex:none; object-fit:cover; border-radius:10px; }
+[data-audio-row-record] { width:72px; height:72px; flex:none; display:grid; place-items:center; border-radius:50%; background:conic-gradient(from 40deg,transparent 0 6%,rgb(255 255 255 / .26) 12%,transparent 19% 56%,rgb(255 255 255 / .34) 63%,transparent 71%),repeating-radial-gradient(circle,#111113 0 1px,#1f1f23 1.5px 2px); box-shadow:inset 0 0 0 1px rgb(255 255 255 / .16); }
+[data-audio-row-record] > span { width:28px; height:28px; border-radius:50%; overflow:hidden; background:#ecebe6; box-shadow:0 0 0 2px #0c0c0e; }
+[data-audio-row-record] img { width:100%; height:100%; object-fit:cover; }
+/* A record stays round in the themes that square every corner. */
+html:not(#_):not(#_):not(#_) :is([data-audio-row-record], [data-audio-row-record] :is(span, img)) { border-radius:50% !important; }
+[data-audio-row-side] { flex:none; display:flex; flex-direction:column; align-items:flex-end; gap:6px; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_) [data-audio-row] [data-audio-row-chip] { display:flex; align-items:center; gap:4px; min-height:24px; padding:0; border:0; background:none !important; box-shadow:none; color:var(--row-ink) !important; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; cursor:pointer; }
+[data-audio-row-chip] :is(span,svg) { color:inherit !important; }
+[data-audio-row-song] { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; gap:4px; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_) [data-audio-row] :is([data-audio-row-title],[data-audio-row-wave],[data-audio-row-time]) { color:var(--row-ink) !important; }
+[data-audio-row-title] { font-size:15px; font-weight:600; line-height:20px; overflow:hidden; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow-wrap:anywhere; }
+[data-audio-row-wave] { position:relative; display:flex; align-items:center; justify-content:space-between; height:24px; max-width:420px; }
+[data-audio-row-wave] i { width:2.5px; border-radius:2px; background:currentColor; opacity:.4; }
+[data-audio-row-wave] i[data-played] { opacity:1; }
+[data-audio-row-wave] input { position:absolute; inset:-6px 0; width:100%; height:36px; margin:0; opacity:0; cursor:pointer; touch-action:pan-y; }
+[data-audio-row-wave]:focus-within:has(input:focus-visible) { outline:2px solid currentColor; outline-offset:4px; border-radius:4px; }
+[data-audio-row-time] { flex:none; font-size:12px; font-variant-numeric:tabular-nums; }
+html:not(#_):not(#_):not(#_):not(#_):not(#_) [data-audio-row] [data-audio-row-play] { flex:none; display:grid; place-items:center; width:44px; height:44px; border:0; border-radius:50%; background:var(--row-key) !important; color:var(--row-key-ink) !important; box-shadow:none; transition:transform .12s; }
+[data-audio-row] [data-audio-row-play]:active { transform:scale(.94); }
+[data-audio-row] [data-audio-row-play] svg { width:18px; height:18px; color:inherit; }
+/* Half the bars where the song has little room. */
+@container (max-width: 460px) { [data-audio-row-wave] i:nth-of-type(even) { display:none; } }
+/* Immersive phones run media edge to edge; a song lines up with the words. */
+@media (max-width: 639px) { html[data-theme='immersive'] [data-cinematic] [data-audio-row-slot] { padding:0 .875rem; } }
