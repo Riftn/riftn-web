@@ -301,22 +301,40 @@ export async function aiChat(
   try {
     // Free tiers first for the cheap jobs. Pro is asked for by name and is never
     // quietly answered by a smaller free model.
-    if (!opts.noFree && typeof body.model === 'string' && FREE_ELIGIBLE.has(body.model)) {
-      const free = await tryFree(body, { ...opts, meter });
+    const page = opts.label === 'assistant-page';
+    const triedFree = !opts.noFree && typeof body.model === 'string' && FREE_ELIGIBLE.has(body.model);
+    if (triedFree) {
+      const free = await tryFree(body, { ...opts, publicContent: !page && opts.publicContent, meter });
       if (free) return free;
     }
+
+    // A selected model gets first refusal. Never retry a paid route, replay
+    // tools or send private page history to a training tier during an outage.
+    const recover = async (failure: Response): Promise<Response> => {
+      if (!page || opts.noFree || opts.expectToolCall || opts.signal?.aborted ||
+          ![401, 402, 403, 408, 429, 500, 502, 503, 504].includes(failure.status)) return failure;
+      if (!opts.skipGateway && Deno.env.get('ASSISTANT_SERVICE_SECRET')) {
+        const { pageBackup } = await import('./assistant-models.ts');
+        const backup = await pageBackup(body, opts.signal ?? AbortSignal.timeout(45_000));
+        if (backup) return backup;
+      }
+      return await tryFree(body, {
+        label: opts.label, signal: opts.signal, meter, publicContent: false,
+        pageRecovery: triedFree ? 'plain-only' : 'all',
+      }) ?? failure;
+    };
 
     const direct = await tryDirect(body, opts, meter);
     if (direct.response) return direct.response;
 
     if (opts.skipGateway) {
-      return jsonResponse(JSON.stringify({ error: { message: 'Paid tier skipped by caller' } }), 503);
+      return await recover(jsonResponse(JSON.stringify({ error: { message: 'Paid tier skipped by caller' } }), 503));
     }
 
     const key = await openAiKey();
     if (!key) {
       // Nothing is configured at all. Keep the error shape callers branch on.
-      return jsonResponse(JSON.stringify({ error: { message: 'No AI provider configured' } }), 500);
+      return await recover(jsonResponse(JSON.stringify({ error: { message: 'No AI provider configured' } }), 500));
     }
 
     const tag = opts.label ? `[${opts.label}]` : '[ai-chat]';
@@ -352,10 +370,11 @@ export async function aiChat(
       const recorded = attempt(response.status, response.ok ? 'accepted' : 'http_error');
       meter.record(recorded, payload);
       last = new Response(text, { status: response.status, headers: meter.headersFor(response, recorded) });
-      if (response.ok || !modelRejected(response.status, text)) return last;
+      if (response.ok) return last;
+      if (!modelRejected(response.status, text)) return await recover(last);
       console.log(`${tag} openai ${model} rejected the request (${response.status}), trying next`);
     }
-    return last ?? jsonResponse(JSON.stringify({ error: { message: 'No AI provider answered' } }), 503);
+    return await recover(last ?? jsonResponse(JSON.stringify({ error: { message: 'No AI provider answered' } }), 503));
   } finally {
     if (!meter.streaming) meter.flush();
   }
