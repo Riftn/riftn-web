@@ -21,8 +21,8 @@ const ASKED_MS = 115_000;
 export type Tips = { to: string[]; amounts: number[]; /** The smallest amount somebody can type, or nothing where only the quick picks will do. */ least?: number };
 export type TipTrouble = 'signin' | 'kids' | 'short' | 'slow' | 'refused' | 'away';
 /** The corners out in the square come first, and then the stage inside the Town Hall. */
-const INSIDE = 8;
-type Entry = { tips?: Tips;  ok?: true; error?: Refusal; you: number; name: string; code: string; signedIn: boolean; staff: boolean; corners: (Corner & { hall: Hall | null })[]; /** The stage inside the Town Hall, from a server that knows of it. */ inside?: Corner & { hall: Hall | null }; people: Card[]; hall?: Pass };
+export const INSIDE = 8;
+type Entry = { tips?: Tips;  ok?: true; error?: Refusal; you: number; name: string; code: string; signedIn: boolean; insideHost?: boolean; staff: boolean; corners: (Corner & { hall: Hall | null })[]; /** The stage inside the Town Hall, from a server that knows of it. */ inside?: Corner & { hall: Hall | null }; people: Card[]; hall?: Pass };
 
 export const stillUrl = (id: string) => `${API_ORIGIN}/api/square/still/${id}.jpg`;
 
@@ -33,7 +33,7 @@ export function useSquare({ on, embedded, account, code, build }: {
   build: (corners: Corner[]) => Promise<Walk>;
 }) {
   const [state, setState] = useState<'out' | 'joining' | 'in' | 'moved' | 'full'>('out');
-  const [me, setMe] = useState({ n: 0, name: '', code: '', signedIn: false, staff: false });
+  const [me, setMe] = useState({ n: 0, name: '', code: '', signedIn: false, insideHost: false, staff: false });
   const [halls, setHalls] = useState<(Hall | null)[]>([]);
   const [corners, setCorners] = useState<Corner[]>([]);
   const [count, setCount] = useState(0);
@@ -71,7 +71,7 @@ export function useSquare({ on, embedded, account, code, build }: {
       for (const { event, data } of waiting.splice(0)) hear[event](data as never);
       const now = all.map(({ hall }) => hall); latest = now;
       setCorners(all); setHalls(now); walk.current.halls(now);
-      setMe({ n: mine, name: entry.name, code: entry.code, signedIn: entry.signedIn, staff: entry.staff });
+      setMe({ n: mine, name: entry.name, code: entry.code, signedIn: entry.signedIn, insideHost: entry.insideHost === true, staff: entry.staff });
       setTips(entry.tips ?? null); setPass(entry.hall ?? null); setCount(known.size + 1); setState('in');
     });
     const hear = {

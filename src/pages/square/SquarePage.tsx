@@ -30,7 +30,7 @@ import { GroupAsk, WhoPanel, type Head } from './InPrivate';
 import { SquareChat, type Call } from './SquareChat';
 import { SquareRadio } from './SquareRadio';
 import { TipHat } from './TipHat';
-import { stillUrl, useSquare, type Refusal, type Someone } from './useSquare';
+import { INSIDE, stillUrl, useSquare, type Refusal, type Someone } from './useSquare';
 import { strollers } from './visitors';
 import { overheads } from './tags';
 import type { Walk } from './walk';
@@ -178,9 +178,9 @@ export default function SquarePage() {
   };
   const rest = (event: React.PointerEvent<HTMLButtonElement>) => { walk.current?.stick(0, 0); event.currentTarget.style.removeProperty('--dx'); event.currentTarget.style.removeProperty('--dy'); };
   const title = t('square.title', 'Town Hall Square'), up = inside && arrived === 2 && state === 'in';
-  // A tap on a microphone takes you to it and opens its corner, from anywhere in the square.
+  const canStart = (corner: number) => corner !== INSIDE || (me.insideHost && near.corner === INSIDE && near.close);
   mic.current = corner => {
-    if (state !== 'in' || pass || halls[corner]) return;
+    if (state !== 'in' || pass || halls[corner] || !canStart(corner)) return;
     if (!me.signedIn) { signIn(); return; }
     if (near.corner !== corner || !near.close) walk.current?.visit(corner);
     setHosting(corner);
@@ -224,7 +224,7 @@ export default function SquarePage() {
         {hosting >= 0 ? <HostPanel key={hosting} corner={hosting} square={square} refused={refused} close={() => setHosting(-1)} />
           : near.act === 'scooters' ? <button className="square-main square-offer" onClick={ride}>{t('square.ride', 'Ride a scooter')}</button>
             : near.act && near.act !== 'radio' ? <TipHat key={near.act} to={near.act} square={square} embedded={embedded} signIn={signIn} onOpen={() => hold(near.act)} />
-            : near.close && !near.act && !hall && corners[near.corner] ? <button className="square-main square-offer" onClick={() => me.signedIn ? setHosting(near.corner) : signIn()}>{t('square.hostHere', 'Host a town hall here')}</button>
+            : near.close && canStart(near.corner) && !near.act && !hall && corners[near.corner] ? <button className="square-main square-offer" onClick={() => me.signedIn ? setHosting(near.corner) : signIn()}>{t('square.hostHere', 'Host a town hall here')}</button>
               : null}
         <SquareRadio walk={walk} ready={arrived === 2} on={music && !quiet} shown={near.act === 'radio' && hosting < 0} onSwitch={() => { if (quiet) hushed(); if (!quiet || !music) tune(); }} onClose={() => hold('')} />
         {/* A tap opens these. This is the same for a keyboard and a screen reader. */}

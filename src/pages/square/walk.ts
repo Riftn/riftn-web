@@ -3,15 +3,14 @@ import { busker, SPOT, WHO } from './busker';
 import { BODY } from './jaw';
 import { acts, crowd, hangCrowd, loadCrowd, LOW, MIRROR, type Move } from './crowd';
 import { dancers } from './dancers';
-import { director, IDLE } from './director';
 import { breath, taken } from './files';
 import { RUN, snowy, stamina, WALK } from './gait';
 import { chase } from './chase';
 import { folk } from './folk';
 import { fountain, landing, loadFountain, type Fountain } from './fountain';
 import { beckons, BUSKER, facingUs, FOUNTAIN, ground, heading, nearest, out, restful, settle, type Rest, type Seat } from './ground';
-import { building, ceiling, doorway, floor as level, footing, indoors, inRooms, onBoard, keepIn, room, slide, stands, zone, type Door } from './indoors';
-import { arrived, clock as hour, since, TOAST, turning as midnight, until } from './newyear';
+import { reachableSeat, building, ceiling, doorway, floor as level, footing, indoors, inRooms, onBoard, keepIn, room, slide, stands, zone, type Door } from './indoors';
+import { arrived, clock as hour, since, TOAST, until } from './newyear';
 import { looks, pace, remember, suits } from './pace';
 import { before as inFront, beside, facing as faces, inSight, THINGS, touched, type Thing } from './reach';
 import { around, leave, RIDING, TOP, wheels } from './ride';
@@ -75,14 +74,14 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   let ratio = Math.min(devicePixelRatio, fine ? 1.75 : weak ? 1.25 : 1.6);
   let across = 1, down = 1;
   /** Seconds since you last did something, and whether the camera has gone its own way meanwhile. */
-  let idle = 0, filming = false, filmed = 0, patience = IDLE;
+  let manualView = false, walkingYaw: number | null = null;
   /** A canvas that gets another size is black until it is drawn again, so that waits for the start of the next picture. */
   let stale = false;
   const size = () => {
     stale = false; const { clientWidth: w, clientHeight: h } = host; across = w; down = h;
     if (!w || !h) return;
     renderer.setPixelRatio(Math.min(ratio, Math.sqrt(most / (w * h)))); renderer.setSize(w, h, false);
-    camera.aspect = w / h; if (!filming) camera.fov = w < h ? 70 : 62; camera.updateProjectionMatrix();
+    camera.aspect = w / h; camera.fov = w < h ? 70 : 62; camera.updateProjectionMatrix();
   };
   const watch = new ResizeObserver(() => { stale = true; }); watch.observe(host); size();
 
@@ -118,7 +117,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   addEventListener('keydown', event => {
     if (paused || event.metaKey || event.ctrlKey || event.altKey || (event.target as HTMLElement)?.closest?.('input,textarea,[role=dialog]')) return;
     if (event.code.startsWith('Arrow')) event.preventDefault();
-    keys.add(event.code); idle = 0;
+    keys.add(event.code);
   }, on);
   addEventListener('keyup', event => keys.delete(event.code), on);
   addEventListener('blur', () => keys.clear(), on);
@@ -150,29 +149,31 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     return other && Math.hypot(other.x - camera.position.x, other.z - camera.position.z) < found.far ? 0 : found.n;
   };
   const pick = (n: number) => { if (n === picked) return; picked = n; report.person?.(n); };
-  const hold = (next: Thing | '') => { thing = next; tapped = !!next; idle = 0; };
+  const hold = (next: Thing | '') => { thing = next; tapped = !!next; };
   const attend = () => {
     if (stage >= 0) { hold(''); return; }
     // The camera is somewhere else for a moment, which is not you looking away.
-    if (filming || flight < 1 || glide > 0) return;
+    if (flight < 1) return;
     if (thing && !(tapped ? inSight(thing, spot, camera) : faces(thing, spot, camera, true))) { thing = ''; tapped = false; }
     if (!thing) { const next = inFront(spot, camera); if (next && opens(next)) thing = next; }
   };
   const touches = new Map<number, { x: number; y: number }>(), spread = () => { const [a, b] = touches.values(); return b ? Math.hypot(a.x - b.x, a.y - b.y) : 0; };
   /** How far the camera hangs back, as a share of the usual. The wheel and two fingers change it. */
   let zoom = 1, zoomed = 1;
-  const draw = (by: number) => { idle = 0; zoomed = T.MathUtils.clamp(zoomed * by, 0.55, 2.4); };
+  const draw = (by: number) => { zoomed = T.MathUtils.clamp(zoomed * by, 0.55, 2.4); };
   canvas.addEventListener('wheel', event => { event.preventDefault(); if (!paused) draw(Math.exp(T.MathUtils.clamp(event.deltaY * (event.deltaMode ? 30 : 1), -120, 120) * (event.ctrlKey ? 0.008 : 0.0015))); }, { ...on, passive: false });
-  canvas.addEventListener('pointerdown', event => { idle = 0; canvas.setPointerCapture(event.pointerId); px = event.clientX; py = event.clientY; touches.set(event.pointerId, { x: px, y: py }); apart = spread(); pressed = touches.size > 1 || event.button ? -1 : at(px, py); aimed = touches.size > 1 || event.button ? '' : under(px, py, pressed); if (aimed) pressed = -1; tap = touches.size < 2 && !event.button; touching = tap ? someone(px, py, pressed, aimed) : 0; if (touching) { pressed = -1; aimed = ''; } read = touches.size < 2 && !event.button && pressed < 0 && !aimed && !touching && poster(px, py); chosen = touches.size < 2 && !event.button && pressed < 0 && !aimed && !touching && !read ? chair(px, py) : null; slid = 0; }, on);
-  for (const end of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(end, event => { if (end === 'pointerup' && pressed >= 0 && !place.stages[pressed].hall) report.mic?.(pressed); if (end === 'pointerup' && tap && (touching || picked)) pick(touching); tap = false; touching = 0; if (end === 'pointerup' && aimed) hold(aimed); if (end === 'pointerup' && read) report.board?.(); if (end === 'pointerup' && chosen && !people.on(chosen, me)) { if (!seat) came = stands(spot.x, spot.z) ? [spot.x, spot.z] : home ?? came; home = null; rest = 0; seat = chosen; kept = there = up = false; swing = null; } chosen = null; pressed = -1; aimed = ''; read = false; touches.delete(event.pointerId); apart = 0; for (const { x, y } of touches.values()) { px = x; py = y; } }, on);
+  canvas.addEventListener('pointerdown', event => { canvas.setPointerCapture(event.pointerId); px = event.clientX; py = event.clientY; touches.set(event.pointerId, { x: px, y: py }); apart = spread(); pressed = touches.size > 1 || event.button ? -1 : at(px, py); aimed = touches.size > 1 || event.button ? '' : under(px, py, pressed); if (aimed) pressed = -1; tap = touches.size < 2 && !event.button; touching = tap ? someone(px, py, pressed, aimed) : 0; if (touching) { pressed = -1; aimed = ''; } read = touches.size < 2 && !event.button && pressed < 0 && !aimed && !touching && poster(px, py); chosen = touches.size < 2 && !event.button && pressed < 0 && !aimed && !touching && !read ? chair(px, py) : null; slid = 0; }, on);
+  for (const end of ['pointerup', 'pointercancel'] as const) canvas.addEventListener(end, event => { if (end === 'pointerup' && pressed >= 0 && !place.stages[pressed].hall) report.mic?.(pressed); if (end === 'pointerup' && tap && (touching || picked)) pick(touching); tap = false; touching = 0; if (end === 'pointerup' && aimed) hold(aimed); if (end === 'pointerup' && read) report.board?.(); if (end === 'pointerup' && chosen && !seat && !home && reachableSeat(spot.x, spot.z, chosen) && !people.on(chosen, me)) { came = [spot.x, spot.z]; home = null; rest = 0; seat = chosen; kept = there = up = false; swing = null; } chosen = null; pressed = -1; aimed = ''; read = false; touches.delete(event.pointerId); apart = 0; for (const { x, y } of touches.values()) { px = x; py = y; } }, on);
   canvas.addEventListener('pointerleave', () => { mouse = null; }, on);
   canvas.addEventListener('pointermove', event => {
     if (event.pointerType === 'mouse') mouse = { x: event.clientX, y: event.clientY };
     const touch = touches.get(event.pointerId);
     if (!touch) return;
     slid += Math.hypot(event.clientX - touch.x, event.clientY - touch.y); if (slid > (event.pointerType === 'mouse' ? 6 : 14)) { pressed = -1; aimed = ''; read = false; chosen = null; tap = false; touching = 0; }
-    idle = 0; touch.x = event.clientX; touch.y = event.clientY;
+    touch.x = event.clientX; touch.y = event.clientY;
     if (touches.size > 1) { const now = spread(); if (apart > 0 && now > 0) draw(apart / now); apart = now; return; }
+    if (tap) return;
+    if (stage < 0) manualView = true;
     swing = null; glanced = 0; look.yaw -= (event.clientX - px) * 0.005; look.pitch = T.MathUtils.clamp(look.pitch + (event.clientY - py) * 0.0035, -0.5, 0.9);
     px = event.clientX; py = event.clientY;
   }, on);
@@ -186,7 +187,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   let came: [number, number] | null = null, home: [number, number] | null = null;
   /** Inside, where the rows are long, you also sit down when you stop in front of a seat. `ambled` until that has been looked at, `left_` is the one you got up from, until you are well away from it. */
   let ambled = false, still = 0, brushing = 0, left_: Seat | null = null;
-  const handy = (room: number, way?: { x: number; z: number }) => within() ? beckons(place.seats, spot.x, spot.z, room, one => indoors(one.z) && Math.abs(footing(one.x, one.z) - lift) < 0.8 && !people.on(one, me), way) : null;
+  const handy = (room: number, way?: { x: number; z: number }) => within() ? beckons(place.seats, spot.x, spot.z, room, one => reachableSeat(spot.x, spot.z, one) && Math.abs(footing(one.x, one.z) - lift) < 0.8 && !people.on(one, me), way) : null;
   const take = (one: Seat, held_: boolean) => { seat = one; came = [spot.x, spot.z]; kept = held_; there = ambled = false; leaning = brushing = still = 0; spot.move = 0; };
   const rise = () => { if (seat && indoors(spot.z)) { left_ = seat; home = there || !stands(spot.x, spot.z) ? came : null; came = null; } else up = !!seat; seat = null; there = false; swing = null; leaning = 0; };
   /** One step, with the edge of the stones letting you in gently when you come from a bench. */
@@ -203,7 +204,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     if (stage >= 0 || paused || swap || !within()) return null;
     const box = canvas.getBoundingClientRect(); let best: Seat | null = null, least = Infinity;
     for (const one of place.seats) {
-      if (!indoors(one.z) || Math.hypot(one.x - spot.x, one.z - spot.z) > 16) continue;
+      if (seat || home || !reachableSeat(spot.x, spot.z, one)) continue;
       const far = head.set(one.x, footing(one.x, one.z) + 0.5, one.z).distanceTo(camera.position); head.project(camera); if (head.z > 1 || far < 1) continue;
       const off = Math.hypot((head.x + 1) / 2 * across + box.left - x, (1 - head.y) / 2 * down + box.top - y), size = Math.max(finger ? 20 : 12, down * 0.32 / far);
       if (off < size && off < least && !people.on(one, me)) { best = one; least = off; }
@@ -215,7 +216,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     let best: Seat | null = null, close = within() ? 5.6 : 3.7;
     for (const one of place.seats) {
       const x = one.x - spot.x, z = one.z - spot.z, away = Math.hypot(x, z);
-      if (away < close && (!within() || Math.abs(footing(one.x, one.z) - lift) < 0.8 && facingUs(one, spot.x, spot.z)) && (x * dx + z * dz) / away > 0.85 && !people.on(one, me)) { best = one; close = away; }
+      if (away < close && (!within() || Math.abs(footing(one.x, one.z) - lift) < 0.8 && reachableSeat(spot.x, spot.z, one) && facingUs(one, spot.x, spot.z)) && (x * dx + z * dz) / away > 0.85 && !people.on(one, me)) { best = one; close = away; }
     }
     return best;
   };
@@ -229,7 +230,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     if (away > 0.02) { const go = Math.min(1, (away > 2.5 || hurry ? 3.2 : 1.9) * dt / away); hurry = away > 0.6 && (hurry || away > 2.5); spot.x += x * go; spot.z += z * go; if (away > 0.2) spot.face = Math.atan2(x, z); }
     if (away < 0.2) {
       spot.face = seat.face;
-      if (!there) { there = true; swing = calm ? null : 0; }
+      if (!there) { there = true; swing = calm || manualView ? null : 0; }
     }
     if (swing !== null) {
       // Round to where they look, unless you would rather look yourself.
@@ -243,32 +244,32 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const scooter = wheels(); let riding = false, glanced = 9;
   const ride = (on: boolean) => {
     if (on === riding || on && (!me || stage >= 0 || swap || zone(spot.x, spot.z) !== 'square')) return;
-    riding = on; scooter.stop(); legs.rest(); going.set(0, 0); spot.move = 0; idle = 0; hold('');
+    riding = on; scooter.stop(); legs.rest(); going.set(0, 0); spot.move = 0; hold('');
     if (!on) return;
     rise(); home = null; rest = 0; glanced = 9;
-    const way = leave(spot.x, spot.z); if (way !== null) { spot.face = way; look.yaw = way + Math.PI; look.pitch = 0.12; spot.move = RIDING; fly(); }
+    const way = leave(spot.x, spot.z); if (way !== null) { spot.face = way; if (!manualView) { look.yaw = way + Math.PI; look.pitch = 0.12; } spot.move = RIDING; fly(); }
   };
   const roll = (ahead: number, side: number, dt: number) => {
     spot.face = scooter.step(ahead, side, look.yaw, spot.face, dt); going.set(Math.sin(spot.face), Math.cos(spot.face)).multiplyScalar(scooter.speed);
     const { x, z } = spot, { speed } = scooter; if (speed) { tread(dt); if (dt > 0) scooter.held(((spot.x - x) * Math.sin(spot.face) + (spot.z - z) * Math.cos(spot.face)) / dt); }
     glanced += dt; if (touches.size || turning.lengthSq()) glanced = 0;
     // The camera swings round behind you, unless you are looking about.
-    if (!calm && glanced > 1.2 && speed > 0.4) look.yaw += around(spot.face + Math.PI - look.yaw) * (1 - Math.exp(-2.1 * Math.min(1, speed / 2.5) * dt));
+    if (!manualView && !calm && glanced > 1.2 && speed > 0.4) look.yaw += around(spot.face + Math.PI - look.yaw) * (1 - Math.exp(-2.1 * Math.min(1, speed / 2.5) * dt));
     spot.move = RIDING; leaning = brushing = 0; ambled = false; quick = WALK;
   };
   const lower = (how: Rest) => {
     if (riding) { ride(false); return; }
-    if (seat || stage >= 0 || !me) return;
+    if (seat || home || stage >= 0 || !me) return;
     // With a seat in front of them nobody sits down on the floor.
-    const one = how === 1 && !rest ? handy(1.6) : null; if (one) { take(one, false); idle = 0; return; }
+    const one = how === 1 && !rest ? handy(1.6) : null; if (one) { take(one, false); return; }
     if (how && !rest) {
       const near = [0, 0.5, -0.5].flatMap(x => [0, 0.5, -0.5].map(z => restful(spot.x + x, spot.z + z))).filter(([x, z]) => { if (place.deep && zone(spot.x, spot.z) !== 'square') return stands(x, z); const [sx, sz] = settle(x, z, corners); return Math.hypot(sx - x, sz - z) < 0.01; });
       if (!near.length) return; floor = near.sort((a, b) => Math.hypot(a[0] - spot.x, a[1] - spot.z) - Math.hypot(b[0] - spot.x, b[1] - spot.z))[0];
     }
-    rest = how; idle = 0;
+    rest = how;
   };
   const step = (dt: number) => {
-    if (!paused && turning.lengthSq()) { idle = 0; swing = null; look.yaw -= turning.x * dt * 2.4; look.pitch = T.MathUtils.clamp(look.pitch + turning.y * dt * 1.4, -0.5, 0.9); }
+    if (!paused && turning.lengthSq()) { if (stage < 0) manualView = true; swing = null; look.yaw -= turning.x * dt * 2.4; look.pitch = T.MathUtils.clamp(look.pitch + turning.y * dt * 1.4, -0.5, 0.9); }
     let ahead = held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown') - wish.y, side = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft') + wish.x;
     const push = Math.min(1, Math.hypot(ahead, side));
     if (rest && (stage >= 0 || !paused && push >= 0.12)) rest = 0;
@@ -277,7 +278,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       if (go < 1 && away > 0) { spot.x += x * go; spot.z += z * go; spot.move = 0; } else { [spot.x, spot.z] = floor; spot.move = rest; }
       return;
     }
-    if (stage >= 0 || swap && !swap.over) { spot.move = 0; going.set(0, 0); legs.rest(); return; }
+    if (stage >= 0 || swap) { spot.move = 0; going.set(0, 0); legs.rest(); return; }
     if (home) {
       const x = home[0] - spot.x, z = home[1] - spot.z, away = Math.hypot(x, z), go = 2.2 * dt / (away || 1); going.set(0, 0); legs.rest();
       if (go < 1) { spot.x += x * go; spot.z += z * go; spot.face = Math.atan2(x, z); spot.move = 1; } else { [spot.x, spot.z] = home; home = null; spot.move = 0; }
@@ -285,7 +286,8 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     }
     // Nobody rides up the steps.
     if (riding && zone(spot.x, spot.z) !== 'square') ride(false);
-    if (riding) { roll(paused ? 0 : ahead, paused ? 0 : side, dt); return; }
+    if (riding) { walkingYaw = null; roll(paused ? 0 : ahead, paused ? 0 : side, dt); return; }
+    if (paused || push < 0.12 || seat) walkingYaw = null;
     sit(dt, paused ? 0 : push);
     if (seat) { spot.move = 0; legs.rest(); return; }
     // Everybody walks. Whoever keeps going for a while breaks into a run.
@@ -299,24 +301,25 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     }
     const long = Math.hypot(ahead, side); ahead /= long; side /= long;
     const want = (run ? RUN : WALK) * Math.max(0.5, push); quick += (want - quick) * (1 - Math.exp(-(want > quick ? 2.4 : 7) * dt));
-    // Ahead is away from the camera, which looks along -z when yaw is nought.
-    const dx = -Math.sin(look.yaw) * ahead + Math.cos(look.yaw) * side, dz = -Math.cos(look.yaw) * ahead - Math.sin(look.yaw) * side;
+    // Hold the steering frame through a stride so following a turn cannot feed back into it.
+    const yaw = manualView ? look.yaw : (walkingYaw ??= look.yaw);
+    const dx = -Math.sin(yaw) * ahead + Math.cos(yaw) * side, dz = -Math.cos(yaw) * ahead - Math.sin(yaw) * side;
     const catching = 1 - Math.exp(-9 * dt); going.x += (dx * quick - going.x) * catching; going.y += (dz * quick - going.y) * catching;
     const off = tread(dt); leaning = off > quick * dt * 0.6 && !up ? leaning + dt : 0; brushing = off > quick * dt * 0.1 ? brushing + dt : 0; ambled = true; still = 0;
     if (left_ && Math.hypot(left_.x - spot.x, left_.z - spot.z) > 1.6) left_ = null;
     spot.face = Math.atan2(dx, dz); spot.move = run ? 2 : 1;
+    if (!manualView) look.yaw += around(spot.face + Math.PI - look.yaw) * (1 - Math.exp(-8 * dt));
     const next = brushing > 0.12 && handy(1.5, { x: dx, z: dz }) || leaning > 0.2 && bench(dx, dz); if (next) take(next, true);
   };
-  let low = 0, glide = 0, showing = 0, wanted = 0, turned = 0, flight = 1, length = 1, live: number[] = [];
+  let low = 0, showing = 0, wanted = 0, turned = 0, flight = 1, length = 1;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, left = new T.Vector3(), way = new T.Quaternion(), next = new T.Quaternion(), facing = new T.Matrix4();
   /** The camera crosses the square in one arc instead of jumping to where you are next. */
-  const fly = () => { left.copy(camera.position); way.copy(camera.quaternion); flight = calm ? 1 : 0; glide = 0; length = 0; };
+  const fly = () => { left.copy(camera.position); way.copy(camera.quaternion); flight = calm ? 1 : 0; length = 0; };
   /** Keeps the camera out of the trees, which stand in a ring round the stones. */
   const clear = (at: T.Vector3, room: number) => {
     const over = out(at.x, at.z) / room;
     if (over > 1) { at.x /= over; at.z = ground.z + (at.z - ground.z) / over; }
   };
-  const benched = place.seats.filter(({ z }) => !indoors(z)), crew = director(() => ({ me, people: people.people, corners: outer, live: live.filter(i => i < outer.length), seats: benched, lamps: place.light.lamps, showing: place.show.on, portrait: camera.aspect < 1, toast: midnight(hour()) }), clear, calm);
   /** How much of the way back from you the camera has room for. */
   let space = 1;
   /** Keeps the camera out of the trees, off the steps and within the walls, wherever you are. */
@@ -338,12 +341,8 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const film = (dt: number) => {
     hasty += ((riding ? Math.max(0, scooter.speed) / TOP : 0) - hasty) * (1 - Math.exp(-3 * dt));
     eyed.copy(eye); looked.copy(aim);
-    // Whoever stands and watches gets to see it filmed. Anything they do brings their own view back.
-    idle = stage >= 0 || paused || swap || zone(spot.x, spot.z) !== 'square' || spot.move && !rest || glide > 0 || wish.lengthSq() ? 0 : idle + dt; const rolling = idle > patience, usual = (camera.aspect < 1 ? 70 : 62) + (calm ? 0 : 7 * hasty);
-    const shot = rolling ? crew.step(dt) : null;
-    if (rolling) filmed += dt;
-    if (rolling !== filming) { filming = rolling; fly(); if (rolling) filmed = 0; else { crew.stop(); length = 0.8; if (filmed < 6) patience *= 4; } } else if (shot?.cut) { camera.position.copy(crew.eye); gaze.copy(crew.aim); camera.fov = shot.fov; camera.updateProjectionMatrix(); }
-    const fov = shot?.fov ?? usual; if (Math.abs(camera.fov - fov) > 0.01) { camera.fov += (fov - camera.fov) * (1 - Math.exp(-(rolling ? 2.5 : 7) * dt)); camera.updateProjectionMatrix(); }
+    const fov = (camera.aspect < 1 ? 70 : 62) + (calm ? 0 : 7 * hasty);
+    if (Math.abs(camera.fov - fov) > 0.01) { camera.fov += (fov - camera.fov) * (1 - Math.exp(-7 * dt)); camera.updateProjectionMatrix(); }
     lift += ((place.deep ? footing(spot.x, spot.z) : 0) - lift) * (1 - Math.exp(-9 * dt));
     const portrait = camera.aspect < 1; zoom += (zoomed - zoom) * (1 - Math.exp(-9 * dt));
     if (stage >= 0) {
@@ -356,12 +355,11 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     } else {
       // Down a little with whoever sits down.
       low += ((there ? 1 : 0) - low) * (1 - Math.exp(-2 * dt));
-      const back = (portrait ? 4.6 : 5.2) * zoom * (1 + 0.2 * hasty), flat = Math.cos(look.pitch), over = portrait ? 0 : 0.7;
+      const back = (portrait ? 4.6 : 5.2) * zoom * (1 + 0.2 * hasty), flat = Math.cos(look.pitch), over = !manualView || portrait ? 0 : 0.7;
       eye.set(spot.x + Math.sin(look.yaw) * back * flat + Math.cos(look.yaw) * over, lift + Math.max(0.5, 1.45 + 0.7 * zoom - 0.2 * low + Math.sin(look.pitch) * back), spot.z + Math.cos(look.yaw) * back * flat - Math.sin(look.yaw) * over); keep_(dt);
       aim.set(spot.x - Math.sin(look.yaw) * 6 + Math.cos(look.yaw) * over, lift + (portrait ? 2.75 : 2.5) - 0.9 * low - Math.sin(look.pitch) * 5, spot.z - Math.cos(look.yaw) * 6 - Math.sin(look.yaw) * over);
     }
-    if (rolling) { eye.copy(crew.eye); aim.copy(crew.aim); }
-    if (swap && !swap.over) return;
+    if (swap) return;
     if (flight < 1) {
       if (!length) length = 1 + Math.min(1.1, left.distanceTo(eye) * 0.028);
       flight = Math.min(1, flight + dt / length); const part = flight * flight * flight * (flight * (flight * 6 - 15) + 10);
@@ -369,12 +367,6 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       // It turns as it goes and looks down a little from the top, over the crowd.
       camera.quaternion.slerpQuaternions(way, next.setFromRotationMatrix(facing.lookAt(eye, aim, camera.up)), part); camera.rotateX(-0.3 * Math.sin(part * Math.PI));
       gaze.copy(aim); return;
-    }
-    if (glide > 0) {
-      // The first look is from above the lamps. It comes down behind you, and hurries if you are already off.
-      glide = Math.max(0, glide - dt * (spot.move || stage >= 0 ? 0.9 : 0.24)); const high = glide * glide * (3 - 2 * glide), out = high ** 1.6;
-      camera.position.set(eye.x + Math.sin(look.yaw) * 7 * out, eye.y + 11 * high, eye.z + Math.cos(look.yaw) * 7 * out); clear(camera.position, 1.14 - 0.16 * high);
-      gaze.set(T.MathUtils.lerp(aim.x, 0, high), aim.y + 4.5 * high, T.MathUtils.lerp(aim.z, -44, high)); camera.lookAt(gaze); return;
     }
     chase(camera.position, eyed, eye, 10, dt); chase(gaze, looked, aim, 12, dt); camera.lookAt(gaze);
   };
@@ -385,29 +377,31 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     const eyes = camera.clone(); eyes.layers.set(WITHIN); await renderer.compileAsync(made.group, eyes, scene); if (dead) return false;
     scene.add(made.group); inside = made; made.shine(bright); if (asked) made.board(asked); return true;
   })().catch(() => { missed = true; setTimeout(() => { opening = null; }, 4000); return false; });
-  /** On the way between the square and the rooms: it gets bright, the places change, and the light goes again. Nobody is in between, so only one of them is ever drawn. */
-  let swap: { then: (() => void)[]; in: boolean; over: boolean; part: number } | null = null;
+  // A stage shortcut can arrive before the rooms have loaded.
+  let swap: { then: (() => void)[]; in: boolean } | null = null;
   const cross = (to: boolean, then: () => void) => {
     if (to) { missed = false; void unlock(); }
-    if (swap && !swap.over) { swap.then.push(then); swap.in = to; } else swap = { then: [then], in: to, over: false, part: swap?.part ?? 0 };
+    if (swap) { swap.then.push(then); swap.in = to; } else swap = { then: [then], in: to };
   };
   /** Right behind you at once, without a way there. */
-  const land = () => { flight = 1; glide = 0; space = 1; lift = footing(spot.x, spot.z); film(0); camera.position.copy(eye); gaze.copy(aim); camera.lookAt(gaze); camera.layers.set(within() ? WITHIN : 0); };
-  const pass = (dt: number) => {
+  const land = () => { flight = 1; space = 1; lift = footing(spot.x, spot.z); film(0); camera.position.copy(eye); gaze.copy(aim); camera.lookAt(gaze); camera.layers.set(within() ? WITHIN : 0); };
+  const pass = () => {
     if (place.deep && !inside && !opening && spot.z < -25) void unlock();
     const way = place.deep && !swap && stage < 0 && me ? doorway(spot.x, spot.z) : null;
-    if (way) cross(indoors(way.to[1]), () => through(way));
-    if (!swap) return;
-    if (!swap.over) {
-      swap.part = Math.min(1, swap.part + dt / 0.24);
-      if (swap.part === 1 && (!swap.in || inside)) { const { then } = swap; swap.over = true; then.forEach(each => each()); land(); }
-      // The rooms did not come, so the doors stay shut.
-      else if (swap.part === 1 && missed) { swap.over = true; if (zone(spot.x, spot.z) === 'steps') spot.z = -55; else if (zone(spot.x, spot.z) === 'terrace') spot.x = Math.sign(spot.x) * 17; }
-    } else if ((swap.part -= dt / 0.45) <= 0) swap = null;
-    const part = Math.max(0, swap?.part ?? 0); place.warm.value = part * part * (3 - 2 * part);
+    if (way && !paused && (!indoors(way.to[1]) || inside)) {
+      through(way);
+      land();
+      return;
+    }
+    if (!swap || swap.in && !inside && !missed) return;
+    const pending = swap;
+    swap = null;
+    if (pending.in && !inside) return;
+    pending.then.forEach(each => each());
+    land();
   };
   const through = ({ to, turn }: Door) => {
-    [spot.x, spot.z] = to; look.yaw += turn; spot.face += turn; rest = 0; seat = home = came = null; there = up = false; swing = null;
+    [spot.x, spot.z] = to; look.yaw += turn; spot.face += turn; if (walkingYaw !== null) walkingYaw += turn; rest = 0; seat = home = came = null; there = up = false; swing = null;
     const c = Math.cos(turn), s = Math.sin(turn); going.set(going.x * c + going.y * s, going.y * c - going.x * s);
   };
   const gaze = new T.Vector3(0, 2.5, 0), head = new T.Vector3();
@@ -483,11 +477,11 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   };
   let before = 0, clock = 0;
   const frame = (dt: number) => {
-    clock += dt; step(dt); pass(dt); film(dt);
+    clock += dt; step(dt); pass(); film(dt);
     if (me) people.move(me, [spot.x, spot.z, spot.face, spot.move], true, seat);
-    performs(); stroll(); acting.step(hour(), sound?.act, me && stage < 0 && glide === 0 ? { n: me, x: spot.x, z: spot.z } : null, camera.position); troop.step(hour(), sound?.act); regulars.step(dt, hour(), me && stage < 0 && glide === 0 ? { x: spot.x, z: spot.z, still: !spot.move || !!rest } : null, sound?.act); people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.landed, camera.position);
-    const free = mouse && !filming && (!touches.size || pressed >= 0 || aimed || touching) ? mouse : null, mic = free ? at(free.x, free.y) : -1, cover_ = free ? under(free.x, free.y, mic) : '', person = free ? someone(free.x, free.y, cover_ ? -1 : mic, cover_) : 0, cover = person ? '' : cover_, over = cover || person ? -1 : mic; canvas.style.cursor = person || cover || over >= 0 || free && (poster(free.x, free.y) || chair(free.x, free.y)) ? 'pointer' : '';
-    place.tick(clock, dt, camera, canvas.height, over); wishes?.step(dt, camera, filming || stage >= 0 ? null : spot);
+    performs(); stroll(); acting.step(hour(), sound?.act, me && stage < 0 ? { n: me, x: spot.x, z: spot.z } : null, camera.position); troop.step(hour(), sound?.act); regulars.step(dt, hour(), me && stage < 0 ? { x: spot.x, z: spot.z, still: !spot.move || !!rest } : null, sound?.act); people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.landed, camera.position);
+    const free = mouse && (!touches.size || pressed >= 0 || aimed || touching) ? mouse : null, mic = free ? at(free.x, free.y) : -1, cover_ = free ? under(free.x, free.y, mic) : '', person = free ? someone(free.x, free.y, cover_ ? -1 : mic, cover_) : 0, cover = person ? '' : cover_, over = cover || person ? -1 : mic; canvas.style.cursor = person || cover || over >= 0 || free && (poster(free.x, free.y) || chair(free.x, free.y)) ? 'pointer' : '';
+    place.tick(clock, dt, camera, canvas.height, over); wishes?.step(dt, camera, stage >= 0 ? null : spot);
     renderer.info.reset(); place.draw(camera, clock); names();
     if (sound) {
       if (clock > counted) { counted = clock + 0.5; company = 0; for (const [n, { x, z }] of people.people) if (n !== me && (x - spot.x) ** 2 + (z - spot.z) ** 2 < 100) company++; }
@@ -538,7 +532,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       arrived();
       Object.assign(spot, { x, z, face: Math.PI });
       look.yaw = Math.atan2(x - corners[0].x, z - corners[0].z) * 0.8; spot.face = look.yaw + Math.PI;
-      glide = calm ? 0 : 1; flight = 1; film(0); if (!glide) { camera.position.copy(eye); gaze.copy(aim); }
+      manualView = false; walkingYaw = null; land();
     },
     where: (): Pose => seat ? [...seat.spot, seat.face, 0] : [spot.x, spot.z, spot.face, spot.move],
     joined: (cards: Card[]) => { for (const [n, , wears, pose] of cards) { const known = people.people.has(n); people.add(n, wears, pose); if (!known) people.notice(n, 7, 3); } },
@@ -550,7 +544,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     left: (gone: number[]) => gone.forEach(people.remove),
     near: (steps: Step[]) => { for (const { n, pose, emote } of steps) if (n !== me) { people.move(n, pose); if (emote) react(n, emote); } },
     far: (rough: { n: number; x: number; z: number }[]) => { for (const { n, x, z } of rough) if (n !== me) people.drift(n, x, z); },
-    emote: (emote: number) => { idle = 0; react(me, emote); },
+    emote: (emote: number) => { react(me, emote); },
     /** On a scooter, or off it. */
     ride,
     /** Down on the ground, flat on it, or up again. */
@@ -570,7 +564,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       paid.at = clock; paid.count++; paid.aloud = !gig(now).turn && !gig(now + 4000).turn; if (paid.aloud) sound?.act(`b${paid.count % 3 + 1}`, BUSKER.x, 1.6, BUSKER.z, -0.9);
     },
     halls(halls: (Hall | null)[]) {
-      hosts = new Map(halls.flatMap((hall, i) => hall ? [[hall.host, i] as const] : [])); live = halls.flatMap((hall, i) => hall ? [i] : []);
+      hosts = new Map(halls.flatMap((hall, i) => hall ? [[hall.host, i] as const] : []));
       for (const n of people.people.keys()) people.hide(n, hosts.has(n));
       place.halls(halls);
     },
@@ -582,7 +576,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       if (stage >= 0) return;
       const inner = indoors(corners[corner].z), far = inner !== within();
       const go = () => {
-      idle = 0; ride(false); rise(); up = false; rest = 0; home = null;
+      ride(false); rise(); up = false; rest = 0; home = null;
       const { x, z, s } = corners[corner], turn = heading(corners[corner]) + (Math.random() - 0.5) * 0.7, away = (5.5 + Math.random() * 2) * s;
       [spot.x, spot.z] = before_(x, z, turn, away, inner);
       look.yaw = Math.atan2(spot.x - x, spot.z - z); look.pitch = -0.1; spot.face = look.yaw + Math.PI; if (!far) fly();
@@ -606,7 +600,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
       if (corner >= 0) { spot.x = corners[corner].x; spot.z = corners[corner].z; spot.move = 0; spot.face = heading(corners[corner]); look.yaw = look.pitch = 0; }
       stage = corner; showing = wanted = turned = 0;
       };
-      if (far || swap && !swap.over) cross(inner, go); else go();
+      if (far || swap) cross(inner, go); else go();
     },
     /** The sound of the evening, off or on, and in the background while someone speaks. */
     quiet: (yes: boolean) => sound?.quiet(yes),

@@ -89,6 +89,22 @@ export function free(x: number, z: number) {
   return r < INNER - 0.25 || (off - SPAN) * r > 0.35;
 }
 
+/** Only the final sitting motion may enter a seat. Keep the route out clear too. */
+export function reachableSeat(x: number, z: number, seat: Seat) {
+  if (!indoors(z) || !indoors(seat.z)) return false;
+  const dx = x - seat.x, dz = z - seat.z, distance = Math.hypot(dx, dz);
+  if (distance > 1.65 || !stands(x, z) || Math.abs(footing(x, z) - footing(seat.x, seat.z)) > 0.8) return false;
+  const [rx, rz] = inRooms(seat.x, seat.z);
+  // A table chair faces the tabletop. Approach it from behind or along the row.
+  const forward = dx * Math.sin(seat.face) + dz * Math.cos(seat.face);
+  if (rx < -SIDE ? forward > 0.1 : rz > END && forward < -0.1) return false;
+  for (let d = 0.08; d < distance; d += 0.08) {
+    const at = inRooms(seat.x + dx * d / distance, seat.z + dz * d / distance);
+    if (!open(...at, 0.2) || d > 0.8 && !free(...at)) return false;
+  }
+  return true;
+}
+
 /** Whether somebody can stand there, outside. */
 const roams = (x: number, z: number) => {
   const where = zone(x, z), side = Math.abs(x);
@@ -102,6 +118,17 @@ export const stands = (x: number, z: number) => indoors(z) ? free(...inRooms(x, 
 const SLIDES = [0.3, 0.6, 0.9, 1.15, 1.35].flatMap(turn => [turn, -turn]);
 /** Where a step ends. What stands in the way is walked along rather than into. */
 export function slide(fromX: number, fromZ: number, x: number, z: number, may = stands): Spot {
+  const steps = Math.ceil(Math.hypot(x - fromX, z - fromZ) / 0.12);
+  if (steps > 1) {
+    const dx = (x - fromX) / steps, dz = (z - fromZ) / steps;
+    let at: Spot = [fromX, fromZ];
+    for (let i = 0; i < steps; i++) at = slideStep(...at, at[0] + dx, at[1] + dz, may);
+    return at;
+  }
+  return slideStep(fromX, fromZ, x, z, may);
+}
+
+function slideStep(fromX: number, fromZ: number, x: number, z: number, may: typeof stands): Spot {
   if (may(x, z)) return [x, z];
   const dx = x - fromX, dz = z - fromZ;
   for (const turn of SLIDES) {

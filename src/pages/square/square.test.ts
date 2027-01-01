@@ -17,7 +17,7 @@ import { AFTER, BANTER, GAMES, MEN, PACE, playing, states, type State } from './
 import { PATTER, SELLERS, sellers } from './stalls';
 import { FRAME, PIECE, piece, SECONDS, SPARE } from './gig';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
-import { benches, doorway, floor, footing, indoors, inRooms, onBoard, onMap, open as roomy, keepIn, ROOF, room, slide, stands, zone } from './indoors';
+import { benches, reachableSeat, doorway, floor, footing, indoors, inRooms, onBoard, onMap, open as roomy, keepIn, ROOF, room, slide, stands, zone } from './indoors';
 import { lights, type Lights } from './light';
 import { lightshow } from './lightshow';
 import { EVERY, LONG } from './beat';
@@ -53,6 +53,29 @@ import { KEEP, added, recalled, far, near } from './wire';
 
 const corners = [{ x: -2.6, z: -6, s: 1.3, tint: '#fff' }, { x: 15, z: -11, s: 1, tint: '#fff' }];
 const pack = (...numbers: number[]) => btoa(String.fromCharCode(...numbers));
+
+describe('walking inside the Town Hall', () => {
+  it('cannot skip a solid strip even if a long step ends on clear ground', () => {
+    const [x] = slide(0, 0, 3, 0, x => x < 1 || x > 1.4);
+    expect(x).toBeLessThan(1);
+  });
+
+  it('keeps the side wall solid and its doorway open', () => {
+    const walk = (z: number) => inRooms(...slide(...onMap(6, z), ...onMap(9, z)))[0];
+    expect(walk(-7)).toBeLessThan(7.5);
+    expect(walk(-3.7)).toBeCloseTo(9);
+  });
+
+  it('cannot sit through a table or from another room', () => {
+    const chair = benches().find(({ x, z }) => {
+      const [rx, rz] = inRooms(x, z);
+      return rx < -11 && Math.abs(rz + 4.6) < 0.01;
+    })!;
+    expect(reachableSeat(...onMap(-12.7, -4.6), chair)).toBe(true);
+    expect(reachableSeat(...onMap(-9, -4.6), chair)).toBe(false);
+    expect(reachableSeat(...onMap(0, -4.6), chair)).toBe(false);
+  });
+});
 
 describe('the square on the wire', () => {
   it('reads a step: who, where, which way, how fast, and an emote', () => {
