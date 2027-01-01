@@ -42,7 +42,7 @@ export function sanitiseGroups(value: unknown): FollowGroup[] {
     const raw = entry as Partial<FollowGroup>;
     const id = typeof raw.id === 'string' ? raw.id : '';
     const name = typeof raw.name === 'string' ? raw.name.trim() : '';
-    if (!id || !name) continue;
+    if (!id || !name || groups.some(group => group.id === id)) continue;
     const members = Array.isArray(raw.members)
       ? Array.from(new Set(raw.members.filter((m): m is string => typeof m === 'string').map(m => m.toLowerCase())))
       : [];
@@ -66,9 +66,9 @@ export function readGroups(): FollowGroup[] {
 }
 
 export function writeGroups(groups: FollowGroup[]) {
-  cache = groups;
+  cache = sanitiseGroups(groups);
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(groups));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
   } catch {
     /* private mode / quota — the in-memory copy still serves this session */
   }
@@ -76,18 +76,21 @@ export function writeGroups(groups: FollowGroup[]) {
 }
 
 function subscribe(onChange: () => void) {
-  const handler = () => { cache = null; onChange(); };
-  window.addEventListener(CHANGE_EVENT, handler);
-  window.addEventListener('storage', handler);
+  // Local writes already populated the cache, even when storage rejected them.
+  const external = (event: StorageEvent) => {
+    if (event.key !== null && event.key !== STORAGE_KEY) return;
+    cache = null;
+    onChange();
+  };
+  window.addEventListener(CHANGE_EVENT, onChange);
+  window.addEventListener('storage', external);
   return () => {
-    window.removeEventListener(CHANGE_EVENT, handler);
-    window.removeEventListener('storage', handler);
+    window.removeEventListener(CHANGE_EVENT, onChange);
+    window.removeEventListener('storage', external);
   };
 }
 
-// The subscribe handler drops the cache, so this re-parses once per change and
-// then keeps returning the same array identity — a fresh array on every call
-// would spin useSyncExternalStore forever.
+// Keep the same array identity between changes for useSyncExternalStore.
 function getSnapshot(): FollowGroup[] {
   return readGroups();
 }
