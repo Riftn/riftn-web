@@ -17,6 +17,7 @@
  * place (flyInto).
  */
 
+import {finishTrophy} from './trophy.js?v=1';
 /** Bump when a picture in ./small changes. */
 const ART_V = 6;
 const COLOUR = {
@@ -79,7 +80,17 @@ export function loadSmallArt() {
 
 const fetchArt = (name, path) => new Promise((resolve) => {
   const image = new Image();
-  image.onload = () => { ART[name] = image; resolve(true); };
+  image.onload = () => {
+    if (name === 'ultimate') {
+      const cup = document.createElement('canvas');
+      cup.width = image.naturalWidth;
+      cup.height = image.naturalHeight;
+      cup.getContext('2d').drawImage(image, 0, 0);
+      finishTrophy(cup);
+      ART[name] = cup;
+    } else ART[name] = image;
+    resolve(true);
+  };
   image.onerror = () => resolve(false);
   image.src = new URL(`./${path}`, import.meta.url).href;
 });
