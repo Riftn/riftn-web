@@ -205,7 +205,8 @@ function LobbySlide({ show, play, onReady }: { show: Extract<ActivityShow, { typ
     <>
       <img data-sv-activity-full src={show.cover} alt="" draggable={false} onLoad={onReady} onError={onReady} />
       <CardMelt src={show.cover} />
-      <CardWords kind={play.kind} title={show.game} line={[play.title, inside].filter(Boolean).join(', ')} />
+      <CardWords kind={play.kind} title={show.game} line={[play.title, inside].filter(Boolean).join(', ')}
+        faces={play.kind === 'square' ? show.faces?.slice(0, 3) : undefined} />
     </>
   );
 }

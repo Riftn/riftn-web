@@ -139,7 +139,7 @@ function VisibleStoryShelf({ dismissed, todayHidden, showCreateAboveActivity, vi
   const lobbies = rooms.filter(room => !dismissed.includes("lobby:" + room.code) && !dismissed.includes("lobby:" + room.hqFloor) && mayShow(room.hostAddress));
   const { places, alone } = gatherRooms(lobbies, mayShow);
   const square = squareUp && !dismissed.includes(SQUARE_KEY) ? squareUp : null;
-  const squareFaces = (square?.faces ?? []).filter(face => mayShow(face.address));
+  const squareFaces = (square?.faces ?? []).filter(face => face.avatar?.trim() && mayShow(face.address));
   const more = extras.filter(row => data?.liveHosts?.includes(row.wallet.toLowerCase()) && !dismissed.includes(row.kind + ":" + row.id) && !live.some(item => item.id === row.id));
   const tv = tvUp && !dismissed.includes(tvKey(tvUp.id)) ? tvUp : null;
   const { select, details } = useLobbyDetails(lobbies);
@@ -755,14 +755,19 @@ function PlaceTile({ kind, name, detail, faces, people, cover, seen, avatarsOnly
   seen: boolean; avatarsOnly: boolean; onOpen: (el: HTMLElement) => void; onMenu: OpenActivityMenu;
 }) {
   const { t } = useTranslation();
-  const up = faces.slice(0, PLACE_FACES);
-  const rest = Math.max(0, people - up.length);
+  const [broken, setBroken] = useState<string[]>([]);
+  const square = kind === 'square';
+  const up = (square ? faces.filter(face => !broken.includes(faceSrc(face) || '')) : faces).slice(0, PLACE_FACES);
+  const rest = square && !avatarsOnly ? 0 : Math.max(0, people - up.length);
   const more = (up.length ? '+' : '') + formatCount(rest);
   const circles = Math.max(1, up.length) + (rest ? 1 : 0);
   return (
     <button type="button" data-story-tile data-kind="place" {...activityTag(kind)} data-seen={seen} aria-label={`${name}, ${tagWord(kind, t)}, ${detail}`} onClick={e => onOpen(e.currentTarget)} {...menuEvents(onMenu)}>
       <span data-st-avatar data-st-crowd={circles}>
-        {up.length ? up.map(face => <PlaceFaceImage key={face.address} src={faceSrc(face)} />) : <PlaceFaceImage src={cover} />}
+        {square && up.length ? up.map(face => {
+          const src = faceSrc(face) || '';
+          return <img key={face.address} src={src} alt="" draggable={false} onError={() => setBroken(old => [...old, src])} />;
+        }) : up.length ? up.map(face => <PlaceFaceImage key={face.address} src={faceSrc(face)} />) : <PlaceFaceImage src={cover} />}
         {rest > 0 && <b data-long={more.length > 4 || undefined}><bdi dir="ltr">{more}</bdi></b>}
       </span>
       {avatarsOnly && <FaceTag kind={kind} />}
