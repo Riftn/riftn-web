@@ -6,7 +6,7 @@ import es from '@/i18n/locales/es.json';
 import fr from '@/i18n/locales/fr.json';
 import nl from '@/i18n/locales/nl.json';
 import tr from '@/i18n/locales/tr.json';
-import { ANY, findGames, GAME_FACTS, type Findable } from '@/config/arcade-finder';
+import { ANY, findGames, GAME_FACTS, inArcadeOrder, type Findable } from '@/config/arcade-finder';
 
 const game = (id: string, title: string, creator: string, words = ''): Findable => ({ id, title, line: '', creator, words });
 const GAMES = [game('tide-crown', 'Tide Crown', 'Arnoud'), game('okey', 'Okey 101', 'Çağla', 'Online'), game('faultline', 'Faultline', 'Jesse')];
@@ -36,12 +36,22 @@ it('finds by title, creator and kind, whatever the accents', () => {
   expect(ids({ query: 'nothing' })).toEqual([]);
 });
 
-it('shows new releases first by default and leaves the square at the end', () => {
+it('opens with Last Chad Standing, Smashed and the other originals, then the rest, newest first', () => {
+  const made = ['square', 'barca', 'smashed', 'street-slayer', 'hq', 'last-chad-standing'].map(id => ({ ...game(id, id, 'Riftn'), original: true }));
+  const others = ['okey', 'poker', 'gods-eye', 'frostline', 'tide-crown'].map(id => game(id, id, 'Maker'));
+  expect(findGames([...others, ...made], one => one, ANY).map(one => one.id)).toEqual([
+    'last-chad-standing', 'smashed', 'barca', 'hq', 'street-slayer', 'square', 'poker', 'frostline', 'tide-crown', 'okey', 'gods-eye',
+  ]);
+  const registry = inArcadeOrder(ARCADE_GAMES), after = registry.findIndex((one) => one.creator !== 'riftn');
+  expect(registry[0].slug).toBe('smashed');
+  expect(registry.slice(after).filter((one) => one.creator === 'riftn')).toEqual([]);
+});
+
+it('sorts by newest with the square at the end', () => {
   const games = ['square', 'okey', 'hq', 'barca', 'last-chad-standing', 'frostline', 'tide-crown', 'home-for-christmas', 'smashed'].map(id => game(id, id, 'Maker'));
-  expect(findGames(games, one => one, ANY).map(one => one.id)).toEqual([
+  expect(findGames(games, one => one, { ...ANY, sort: 'newest' }).map(one => one.id)).toEqual([
     'smashed', 'last-chad-standing', 'barca', 'hq', 'home-for-christmas', 'frostline', 'tide-crown', 'okey', 'square',
   ]);
-  expect(ids({ sort: 'street' })).toEqual(['tide-crown', 'okey', 'faultline']);
 });
 
 it('filters and orders', () => {
