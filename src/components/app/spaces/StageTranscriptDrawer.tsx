@@ -70,7 +70,8 @@ import { usePendingAction } from '@/hooks/use-pending-action';
 import { viewerShareUrl } from '@/lib/share-url';
 import { trackShare } from '@/lib/analytics';
 import { profilePath } from '@/lib/profile-path';
-import { nameOrWait, someone } from '@/lib/person-name';
+import { nameOrWait } from '@/lib/person-name';
+import { useNamedRows } from '@/hooks/use-person-name';
 
 interface Segment { speaker: string; text: string; start: number; end: number }
 interface Chapter { title: string; start: number; end: number }
@@ -480,12 +481,14 @@ export function StageTranscriptDrawer({ space, open, onOpenChange }: Props) {
     return segments.filter((s) => s.text.toLowerCase().includes(q));
   }, [segments, search]);
 
+  const speakers = useNamedRows(Object.values(transcript?.speaker_map ?? {})
+    .flatMap((entry) => entry?.type === 'user' && entry.wallet ? [{ address: entry.wallet }] : []));
   const speakerName = (speakerId: string): string => {
     const ov = overrides[speakerId];
     if (ov?.username) return `@${ov.username}`;
     const entry = transcript?.speaker_map?.[speakerId];
     if (entry?.type === 'ai') return entry.label || t("copy.11fb682be0a0", { defaultValue: "AI" });
-    if (entry?.type === 'user' && entry.wallet) return someone();
+    if (entry?.type === 'user' && entry.wallet) return speakers.find((row) => row.address === entry.wallet)?.name ?? '';
     const idx = fallbackIndexMap.get(speakerId) ?? 0;
     return t('stages.speakerN', { n: idx + 1 });
   };
