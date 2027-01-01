@@ -7130,6 +7130,18 @@
     "shareTitle": "@{{handle}} er til salgs på Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Story",
+      "stage": "Scene",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Torg",
+      "replay": "Reprise",
+      "mint": "Mint",
+      "event": "Event",
+      "post": "Nytt",
+      "tv": "TV"
+    },
     "create": "Opprett",
     "goLive": "Gå Live",
     "addStory": "Legg til Historie",

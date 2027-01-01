@@ -7158,6 +7158,18 @@
     "shareTitle": "@{{handle}} بيعه على Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "ستوري",
+      "stage": "ستيج",
+      "stream": "مباشر",
+      "lobby": "لوبي",
+      "square": "ساحة",
+      "replay": "إعادة",
+      "mint": "سك",
+      "event": "حدث",
+      "post": "أخبار",
+      "tv": "TV"
+    },
     "create": "إنشاء",
     "goLive": "اطلع لايف",
     "addStory": "زوّد قصة",

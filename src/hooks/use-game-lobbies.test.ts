@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest';
-import { hqRooms, publicLobbies, roomPlace } from './use-game-lobbies';
+import { hqRooms, publicLobbies, roomPlace, shown } from './use-game-lobbies';
 
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ isAuthenticated: false }) }));
 vi.mock('./use-kids-mode', () => ({ useKidsModeLock: () => false }));
@@ -19,4 +19,10 @@ it('lists each person in HQ as their own way in, all to the same floor', () => {
   expect(rooms.map(({ code }) => code)).toEqual(['ABCDEF-0xkai', 'ABCDEF-0xmira']);
   expect(roomPlace(rooms[1])).toMatchObject({ name: 'Riftn HQ', href: '/build?hq=1&floor=ABCDEF' });
   expect(roomPlace(room).href).toBe('/arcade/trenchstar?lobby=ABCDEF');
+});
+
+it('leaves blocked people out of the faces', () => {
+  const faces = [{ address: '0xKai', name: '@kai', avatar: null }, { address: '0xMira', name: '@mira', avatar: null }];
+  expect(shown(faces, new Set(['0xkai']))).toEqual([faces[1]]);
+  expect(shown(undefined, new Set())).toEqual([]);
 });

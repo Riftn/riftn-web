@@ -7130,6 +7130,18 @@
     "shareTitle": "{{handle}} bụ maka ire ere na Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Story",
+      "stage": "Audio",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Ama",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Emume",
+      "post": "Akụkọ",
+      "tv": "TV"
+    },
     "create": "Kewapụta",
     "goLive": "Gaa Live",
     "addStory": "Tinye Akụkọ",

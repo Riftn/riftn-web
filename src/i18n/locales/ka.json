@@ -7135,6 +7135,18 @@
     "shareTitle": "@{{handle}} იყიდება Riftn-ზე"
   },
   "stories": {
+    "tag": {
+      "moment": "სტორი",
+      "stage": "სცენა",
+      "stream": "ლაივი",
+      "lobby": "ლობი",
+      "square": "Square",
+      "replay": "Replay",
+      "mint": "მინტი",
+      "event": "ივენთი",
+      "post": "ამბები",
+      "tv": "TV"
+    },
     "create": "შექმნა",
     "goLive": "გადადი ლაივში",
     "addStory": "ისტორიის დამატება",

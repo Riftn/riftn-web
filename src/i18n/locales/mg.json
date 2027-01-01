@@ -7116,6 +7116,18 @@
     "shareTitle": "@{{handle}} dia amidy ao amin'ny Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Tantara",
+      "stage": "Sehatra",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Kianja",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Hetsika",
+      "post": "Vaovao",
+      "tv": "TV"
+    },
     "create": "Hamorona",
     "goLive": "Mandehana mivantana",
     "addStory": "Hanampy tantara",

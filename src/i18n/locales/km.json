@@ -7134,6 +7134,18 @@
     "shareTitle": "@{{handle}} កំពុង​ដាក់​លក់​នៅ Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "រឿង",
+      "stage": "ឆាក",
+      "stream": "ឡាយ",
+      "lobby": "Lobby",
+      "square": "ទីលាន",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Event",
+      "post": "ព័ត៌មាន",
+      "tv": "TV"
+    },
     "create": "បង្កើត",
     "goLive": "ផ្សាយ​ផ្ទាល់",
     "addStory": "បន្ថែមរឿង",

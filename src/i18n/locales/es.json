@@ -10777,6 +10777,18 @@
     "shareTitle": "@{{handle}} está a la venta en Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Historia",
+      "stage": "Audio",
+      "stream": "Directo",
+      "lobby": "Sala",
+      "square": "Plaza",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Evento",
+      "post": "Noticias",
+      "tv": "TV"
+    },
     "couldNotPrepare": "No se pudo preparar tu historia. Inténtalo de nuevo.",
     "jumpTo": "Ir a la historia {{number}}",
     "seek": "Progreso de la historia",
@@ -28289,6 +28301,7 @@
     "siteDisconnected": "Tu web está desconectada"
   },
   "square": {
+    "barName": "Asambleas",
     "freeStage": "Escenario libre",
     "boardOpen": "Ver lo que pide la gente",
     "boardNewest": "Peticiones más nuevas",

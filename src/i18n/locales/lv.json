@@ -7125,6 +7125,18 @@
     "shareTitle": "@{{handle}} ir pārdošanā Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Stāsts",
+      "stage": "Skatuve",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Square",
+      "replay": "Ieraksts",
+      "mint": "Mint",
+      "event": "Event",
+      "post": "Ziņas",
+      "tv": "TV"
+    },
     "create": "Izveidot",
     "goLive": "Sākt tiešraidi",
     "addStory": "Pievienot stāstu",

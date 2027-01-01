@@ -7142,6 +7142,18 @@
     "shareTitle": "@{{handle}} on müügil Riftnis"
   },
   "stories": {
+    "tag": {
+      "moment": "Lugu",
+      "stage": "Lava",
+      "stream": "Otse",
+      "lobby": "Lobby",
+      "square": "Väljak",
+      "replay": "Kordus",
+      "mint": "Mint",
+      "event": "Üritus",
+      "post": "Uudised",
+      "tv": "TV"
+    },
     "create": "Loo",
     "goLive": "Mine Otse",
     "addStory": "Lisa Lugu",

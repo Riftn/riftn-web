@@ -6819,6 +6819,18 @@
     "saleFinalWarning": "Feereli tɛ segin kɔ, a bɛ fɛn bɛɛ ta — handle, sɛbɛnw, tugubagaw, bonya tariku ani badiji josariyaw. I ka wari bɔrɔ ani a kɔnɔfɛnw (tokens, badiji stakelenw, fɛn lajɛlen dilanninw) bɛ to i ta ye; o kɔfɛ nin wari bɔrɔ bɛna don jatebla kura lankolon dɔ la. Wari bɛ na i yɛrɛ ma — Riftn tɛ foyi ta a la."
   },
   "stories": {
+    "tag": {
+      "moment": "Story",
+      "stage": "Audio",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Place",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Event",
+      "post": "Kibaru",
+      "tv": "TV"
+    },
     "create": "Da",
     "goLive": "Ne bena to nii na",
     "addStory": "Add Story",

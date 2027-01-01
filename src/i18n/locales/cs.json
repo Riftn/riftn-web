@@ -7173,6 +7173,18 @@
     "shareTitle": "@{{handle}} je na prodej na Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Příběh",
+      "stage": "Audio",
+      "stream": "Živě",
+      "lobby": "Lobby",
+      "square": "Náměstí",
+      "replay": "Záznam",
+      "mint": "Mint",
+      "event": "Akce",
+      "post": "Zprávy",
+      "tv": "TV"
+    },
     "create": "Vytvořit",
     "goLive": "Jít do vysílání",
     "addStory": "Přidat příběh",

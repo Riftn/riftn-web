@@ -7120,6 +7120,18 @@
     "shareTitle": "@{{handle}} ພ້ອມຂາຍໃນ Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "ສະຕໍຣີ",
+      "stage": "ເວທີ",
+      "stream": "ສົດ",
+      "lobby": "Lobby",
+      "square": "ລານ",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "ງານ",
+      "post": "ຂ່າວ",
+      "tv": "TV"
+    },
     "create": "ສ້າງ",
     "goLive": "ໄປສົດ",
     "addStory": "ເພີ່ມເລື່ອງ",

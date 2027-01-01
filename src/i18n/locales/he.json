@@ -7158,6 +7158,18 @@
     "shareTitle": "@{{handle}} למכירה ב-Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "סטורי",
+      "stage": "במה",
+      "stream": "לייב",
+      "lobby": "לובי",
+      "square": "כיכר",
+      "replay": "ריפליי",
+      "mint": "מינט",
+      "event": "אירוע",
+      "post": "חדשות",
+      "tv": "TV"
+    },
     "create": "צור",
     "goLive": "עבור לשידור חי",
     "addStory": "הוסף סיפור",

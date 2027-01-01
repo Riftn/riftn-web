@@ -7137,6 +7137,18 @@
     "shareTitle": "@{{handle}} Riftn पर बिक्री खातिर बा"
   },
   "stories": {
+    "tag": {
+      "moment": "स्टोरी",
+      "stage": "स्टेज",
+      "stream": "लाइव",
+      "lobby": "लॉबी",
+      "square": "चौक",
+      "replay": "रिप्ले",
+      "mint": "मिंट",
+      "event": "इवेंट",
+      "post": "न्यूज",
+      "tv": "टीवी"
+    },
     "create": "बनावे जा रहल बानी",
     "goLive": "गो लाइव",
     "addStory": "कहानी जोड़ल गइल",

@@ -7040,6 +7040,18 @@
     "shareTitle": "@{{handle}} sedang dijual di Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Cerita",
+      "stage": "Pentas",
+      "stream": "Live",
+      "lobby": "Lobi",
+      "square": "Dataran",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Acara",
+      "post": "Berita",
+      "tv": "TV"
+    },
     "create": "Buat",
     "goLive": "Siarkan Secara Langsung",
     "addStory": "Add Story",

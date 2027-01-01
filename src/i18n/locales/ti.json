@@ -7102,6 +7102,18 @@
     "shareTitle": "@{{handle}} ኣብ Riftn ንሽያጭ እዩ"
   },
   "stories": {
+    "tag": {
+      "moment": "ታሪኽ",
+      "stage": "መድረኽ",
+      "stream": "ቀጥታ",
+      "lobby": "ሎቢ",
+      "square": "ኣደባባይ",
+      "replay": "ድግማ",
+      "mint": "ሚንት",
+      "event": "ኩነት",
+      "post": "ዜና",
+      "tv": "ቲቪ"
+    },
     "create": "ፍጠር",
     "goLive": "ህያው ኩን",
     "addStory": "ታሪኽ ኣክሊል",

@@ -7144,6 +7144,18 @@
     "shareTitle": "@{{handle}} este de vânzare pe Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Story",
+      "stage": "Scenă",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Piață",
+      "replay": "Reluare",
+      "mint": "Mint",
+      "event": "Event",
+      "post": "Știri",
+      "tv": "TV"
+    },
     "create": "Creează",
     "goLive": "Transmisiune în direct",
     "addStory": "Adaugă poveste",

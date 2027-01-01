@@ -7127,6 +7127,18 @@
     "shareTitle": "@{{handle}} Riftn’da sotuvda"
   },
   "stories": {
+    "tag": {
+      "moment": "Hikoya",
+      "stage": "Sahna",
+      "stream": "Jonli",
+      "lobby": "Lobbi",
+      "square": "Maydon",
+      "replay": "Takror",
+      "mint": "Mint",
+      "event": "Tadbir",
+      "post": "Xabar",
+      "tv": "TV"
+    },
     "create": "Yaratish",
     "goLive": "Jonli efirga chiqing",
     "addStory": "Hikoya qoʻshish",

@@ -7459,6 +7459,18 @@
     "shareTitle": "@{{handle}}はRiftnで販売中です"
   },
   "stories": {
+    "tag": {
+      "moment": "Story",
+      "stage": "音声",
+      "stream": "ライブ",
+      "lobby": "ロビー",
+      "square": "広場",
+      "replay": "リプレイ",
+      "mint": "ミント",
+      "event": "イベント",
+      "post": "ニュース",
+      "tv": "テレビ"
+    },
     "captionStyles": {
       "script": "スクリプト",
       "minimal": "ミニマル",

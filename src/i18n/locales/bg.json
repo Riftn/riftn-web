@@ -7139,6 +7139,18 @@
     "shareTitle": "@{{handle}} е на продажба на Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Стори",
+      "stage": "Сцена",
+      "stream": "На живо",
+      "lobby": "Лоби",
+      "square": "Площад",
+      "replay": "Реплей",
+      "mint": "Минт",
+      "event": "Събитие",
+      "post": "Новини",
+      "tv": "ТВ"
+    },
     "create": "Създай",
     "goLive": "Излезете на живо",
     "addStory": "Добавяне на история",

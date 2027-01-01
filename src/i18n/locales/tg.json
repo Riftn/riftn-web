@@ -6569,6 +6569,18 @@
     "shareTitle": "{{handle}} is for sale on Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Сторис",
+      "stage": "Саҳна",
+      "stream": "Зинда",
+      "lobby": "Лобби",
+      "square": "Майдон",
+      "replay": "Такрор",
+      "mint": "Минт",
+      "event": "Ивент",
+      "post": "Хабар",
+      "tv": "ТВ"
+    },
     "create": "Эҷод кардан",
     "createPost": "Эҷод кардани почта",
     "video": "Видео",

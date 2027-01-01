@@ -1,8 +1,11 @@
-import { useSyncExternalStore } from 'react';
+import { useMemo, useSyncExternalStore } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Socket } from 'socket.io-client';
 import { useKidsModeLock } from '@/hooks/use-kids-mode';
+
+/** Someone who may be shown, with their picture. */
+export type PlaceFace = { address: string; name: string; avatar: string | null };
 
 export type GameLobby = {
   code: string;
@@ -12,6 +15,8 @@ export type GameLobby = {
   hostAvatar: string | null;
   players: number;
   max: number;
+  /** Who is in, the host first. Missing from an older server. */
+  faces?: PlaceFace[];
   /** Set when the room is a floor of Riftn HQ: the floor to walk into. */
   hqFloor?: string;
 };
@@ -122,12 +127,12 @@ export function useGameLobbiesLoading() {
   return useSyncExternalStore(kidsMode ? disabled : subscribe, kidsMode ? never : getLoading, never);
 }
 
-export function useGameLobbies(enabled = true) {
-  const kidsMode = useKidsModeLock();
-  const show = enabled && !kidsMode;
-  const rooms = useSyncExternalStore(show ? subscribe : disabled, show ? getSnapshot : getEmpty, getEmpty);
+const nobody: ReadonlySet<string> = new Set();
+
+/** Everyone the reader blocked or muted. Null until that is known: show nobody yet. */
+export function useHiddenPeople(wanted: boolean): ReadonlySet<string> | null {
   const { isAuthenticated } = useAuth();
-  const options = { enabled: isAuthenticated && rooms.length > 0, staleTime: 300_000 };
+  const options = { enabled: isAuthenticated && wanted, staleTime: 300_000 };
   const blocks = useQuery({
     ...options, queryKey: ['block-list'],
     queryFn: async () => (await import('@/lib/api/dehub/blocks')).getBlockList(),
@@ -136,8 +141,22 @@ export function useGameLobbies(enabled = true) {
     ...options, queryKey: ['mute-list'],
     queryFn: async () => (await import('@/lib/api/dehub/mutes')).getMuteList(),
   });
-  if (!options.enabled) return rooms;
-  if (!blocks.data || !mutes.data) return empty;
-  const hidden = new Set([...blocks.data, ...mutes.data].map(person => person.address.toLowerCase()));
-  return rooms.filter(room => !hidden.has(room.hostAddress.toLowerCase()));
+  return useMemo(() => {
+    if (!options.enabled) return nobody;
+    if (!blocks.data || !mutes.data) return null;
+    return new Set([...blocks.data, ...mutes.data].map(person => person.address.toLowerCase()));
+  }, [options.enabled, blocks.data, mutes.data]);
+}
+
+export const shown = (faces: PlaceFace[] | undefined, hidden: ReadonlySet<string>) =>
+  (Array.isArray(faces) ? faces : []).filter(face => typeof face?.address === 'string' && !!face.address && !hidden.has(face.address.toLowerCase()));
+
+export function useGameLobbies(enabled = true) {
+  const kidsMode = useKidsModeLock();
+  const show = enabled && !kidsMode;
+  const rooms = useSyncExternalStore(show ? subscribe : disabled, show ? getSnapshot : getEmpty, getEmpty);
+  const hidden = useHiddenPeople(rooms.length > 0);
+  return useMemo(() => hidden
+    ? rooms.filter(room => !hidden.has(room.hostAddress.toLowerCase())).map(room => room.faces ? { ...room, faces: shown(room.faces, hidden) } : room)
+    : empty, [rooms, hidden]);
 }

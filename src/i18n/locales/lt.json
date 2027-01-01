@@ -7129,6 +7129,18 @@
     "shareTitle": "@{{handle}} parduodamas „Riftn“"
   },
   "stories": {
+    "tag": {
+      "moment": "Istorija",
+      "stage": "Scena",
+      "stream": "Gyvai",
+      "lobby": "Lobby",
+      "square": "Aikštė",
+      "replay": "Įrašas",
+      "mint": "Mint",
+      "event": "Įvykis",
+      "post": "Žinios",
+      "tv": "TV"
+    },
     "create": "Sukurti",
     "goLive": "Pradėti tiesioginę transliaciją",
     "addStory": "Pridėti istoriją",

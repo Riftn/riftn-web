@@ -7128,6 +7128,18 @@
     "shareTitle": "@{{handle}} ayaa iib ah Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Sheeko",
+      "stage": "Masrax",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Fagaare",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Dhacdo",
+      "post": "Warar",
+      "tv": "TV"
+    },
     "create": "Samee",
     "goLive": "Tag Live",
     "addStory": "Ku dar Sheeko",

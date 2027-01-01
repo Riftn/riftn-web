@@ -7145,6 +7145,18 @@
     "shareTitle": "@{{handle}} inauzwa kwenye Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Stori",
+      "stage": "Jukwaa",
+      "stream": "Live",
+      "lobby": "Ukumbi",
+      "square": "Uwanja",
+      "replay": "Marudio",
+      "mint": "Mint",
+      "event": "Tukio",
+      "post": "Habari",
+      "tv": "TV"
+    },
     "create": "Tengeneza",
     "goLive": "Nenda Moja kwa Moja",
     "addStory": "Ongeza Hadithi",

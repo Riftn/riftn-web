@@ -7430,6 +7430,18 @@
     "shareTitle": "@{{handle}} Riftn पर बिक्री के लिए है"
   },
   "stories": {
+    "tag": {
+      "moment": "स्टोरी",
+      "stage": "ऑडियो",
+      "stream": "लाइव",
+      "lobby": "लॉबी",
+      "square": "चौक",
+      "replay": "रिप्ले",
+      "mint": "मिंट",
+      "event": "इवेंट",
+      "post": "न्यूज़",
+      "tv": "टीवी"
+    },
     "captionStyles": {
       "script": "स्क्रिप्ट",
       "minimal": "मिनिमल",

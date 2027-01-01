@@ -7141,6 +7141,18 @@
     "shareTitle": "@{{handle}} มีขายบน Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "สตอรี่",
+      "stage": "เวที",
+      "stream": "ไลฟ์",
+      "lobby": "ล็อบบี้",
+      "square": "ลาน",
+      "replay": "รีเพลย์",
+      "mint": "มิ้นต์",
+      "event": "อีเวนต์",
+      "post": "ข่าว",
+      "tv": "ทีวี"
+    },
     "create": "สร้างโดย",
     "goLive": "ไปยังช่วงสด",
     "addStory": "เพิ่มเรื่องราว",

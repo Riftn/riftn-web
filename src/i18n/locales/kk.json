@@ -7140,6 +7140,18 @@
     "shareTitle": "@{{handle}} Riftn-та сатылымда"
   },
   "stories": {
+    "tag": {
+      "moment": "Сторис",
+      "stage": "Сахна",
+      "stream": "Эфир",
+      "lobby": "Лобби",
+      "square": "Алаң",
+      "replay": "Қайта",
+      "mint": "Минт",
+      "event": "Шара",
+      "post": "Хабар",
+      "tv": "ТВ"
+    },
     "create": "Жасау",
     "goLive": "Тікелей эфирге шығу",
     "addStory": "Әңгіме қосу",

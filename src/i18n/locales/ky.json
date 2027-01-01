@@ -7126,6 +7126,18 @@
     "shareTitle": "@{{handle}} Riftnда сатылат"
   },
   "stories": {
+    "tag": {
+      "moment": "Сторис",
+      "stage": "Сахна",
+      "stream": "Эфир",
+      "lobby": "Лобби",
+      "square": "Аянт",
+      "replay": "Кайра",
+      "mint": "Минт",
+      "event": "Иш-чара",
+      "post": "Кабар",
+      "tv": "ТВ"
+    },
     "create": "Түзүү",
     "goLive": "Түз эфирге чыгуу",
     "addStory": "Окуя кошуу",

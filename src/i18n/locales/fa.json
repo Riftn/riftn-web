@@ -7149,6 +7149,18 @@
     "shareTitle": "@{{handle}} برای فروش در Riftn است"
   },
   "stories": {
+    "tag": {
+      "moment": "استوری",
+      "stage": "صحنه",
+      "stream": "زنده",
+      "lobby": "لابی",
+      "square": "میدان",
+      "replay": "بازپخش",
+      "mint": "مینت",
+      "event": "رویداد",
+      "post": "اخبار",
+      "tv": "TV"
+    },
     "create": "ایجاد",
     "goLive": "پخش زنده",
     "addStory": "افزودن داستان",

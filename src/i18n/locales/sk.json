@@ -7138,6 +7138,18 @@
     "shareTitle": "@{{handle}} je na predaji na Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Príbeh",
+      "stage": "Audio",
+      "stream": "Naživo",
+      "lobby": "Lobby",
+      "square": "Nám.",
+      "replay": "Záznam",
+      "mint": "Mint",
+      "event": "Udalosť",
+      "post": "Správy",
+      "tv": "TV"
+    },
     "create": "Vytvoriť",
     "goLive": "Prejdi naživo",
     "addStory": "Pridať príbeh",

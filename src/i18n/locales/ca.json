@@ -7020,6 +7020,18 @@
     "shareTitle": "@{{handle}} està a la venda a Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Història",
+      "stage": "Àudio",
+      "stream": "Directe",
+      "lobby": "Sala",
+      "square": "Plaça",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Acte",
+      "post": "Notícies",
+      "tv": "TV"
+    },
     "create": "Crear",
     "goLive": "Directe",
     "addStory": "Afegir història",

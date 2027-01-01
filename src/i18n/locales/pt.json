@@ -7503,6 +7503,18 @@
     "shareTitle": "@{{handle}} está à venda no Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Story",
+      "stage": "Áudio",
+      "stream": "Ao vivo",
+      "lobby": "Sala",
+      "square": "Praça",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Evento",
+      "post": "Notícias",
+      "tv": "TV"
+    },
     "captionStyles": {
       "headline": "Título",
       "minimal": "Minimalista",

@@ -7126,6 +7126,18 @@
     "shareTitle": "@{{handle}} mo te hoko i runga i Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Kōrero",
+      "stage": "Atamira",
+      "stream": "Ora",
+      "lobby": "Lobby",
+      "square": "Square",
+      "replay": "Tukurua",
+      "mint": "Mint",
+      "event": "Hui",
+      "post": "Rongo",
+      "tv": "TV"
+    },
     "create": "Hangaia",
     "goLive": "Haere ora",
     "addStory": "Tāpiri kōrero",

@@ -7127,6 +7127,18 @@
     "shareTitle": "@{{handle}} Riftn හි විකිණීම සඳහා ඇත"
   },
   "stories": {
+    "tag": {
+      "moment": "ස්ටෝරි",
+      "stage": "වේදිකා",
+      "stream": "සජීවී",
+      "lobby": "ලොබි",
+      "square": "පිටිය",
+      "replay": "නැවත",
+      "mint": "මින්ට්",
+      "event": "උත්සව",
+      "post": "පුවත්",
+      "tv": "TV"
+    },
     "create": "සෑදුවා",
     "goLive": "සජීවී යන්න",
     "addStory": "කතන්දරයක් එක් කරන්න",

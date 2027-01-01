@@ -11,6 +11,7 @@ import { useEffect, useReducer, useRef, useState } from 'react';
 import type { LiveNowItem } from '@/components/app/feeds/LiveNowBar';
 import type { Extra } from '@/components/app/stories/activity';
 import type { GameLobby } from '@/hooks/use-game-lobbies';
+import type { SquareNow } from '@/hooks/use-square-now';
 import type { StoryShelfData } from '@/hooks/use-story-shelf';
 import type { ShelfTv } from '@/lib/shelf-tv';
 
@@ -20,6 +21,8 @@ export interface ActivityRow {
   rooms: GameLobby[];
   extras: Extra[];
   tv: ShelfTv | null;
+  /** The town hall square while someone is in it. */
+  square?: SquareNow | null;
   storiesEnabled: boolean;
   data?: StoryShelfData;
 }
@@ -70,7 +73,7 @@ export function expectedRowLook(desktop: boolean): RowLook {
 
 /** Live TV is always there, so on its own it says nothing about the rest. */
 const anythingIn = (row: ActivityRow) =>
-  row.live.length + row.rooms.length + row.extras.length + (row.data?.shelf.length ?? 0) > 0;
+  row.live.length + row.rooms.length + (row.square ? 1 : 0) + row.extras.length + (row.data?.shelf.length ?? 0) > 0;
 
 /**
  * The row to draw: null while there is nothing to show yet, then the saved row

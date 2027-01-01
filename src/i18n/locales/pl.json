@@ -7450,6 +7450,18 @@
     "shareTitle": "@{{handle}} jest na sprzedaż na Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Relacja",
+      "stage": "Audio",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Plac",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Event",
+      "post": "Newsy",
+      "tv": "TV"
+    },
     "captionStyles": {
       "script": "Skrypt",
       "minimal": "Minimalistyczny",

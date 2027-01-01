@@ -7504,6 +7504,18 @@
     "shareTitle": "@{{handle}} dijual di Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Cerita",
+      "stage": "Audio",
+      "stream": "Live",
+      "lobby": "Lobi",
+      "square": "Plaza",
+      "replay": "Ulang",
+      "mint": "Mint",
+      "event": "Acara",
+      "post": "Berita",
+      "tv": "TV"
+    },
     "captionStyles": {
       "script": "Skrip"
     },

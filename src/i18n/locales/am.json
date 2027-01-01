@@ -7130,6 +7130,18 @@
     "shareTitle": "{{handle}} በ Riftn ላይ ለሽያጭ ነው"
   },
   "stories": {
+    "tag": {
+      "moment": "ታሪክ",
+      "stage": "መድረክ",
+      "stream": "ቀጥታ",
+      "lobby": "ሎቢ",
+      "square": "አደባባይ",
+      "replay": "ድጋሚ",
+      "mint": "ሚንት",
+      "event": "ዝግጅት",
+      "post": "ዜና",
+      "tv": "ቲቪ"
+    },
     "create": "ፍጠር",
     "goLive": "በቀጥታ ሂድ",
     "addStory": "ታሪክ ያክሉ",

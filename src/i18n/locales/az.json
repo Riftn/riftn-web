@@ -7143,6 +7143,18 @@
     "shareTitle": "@{{handle}} Riftn-da satışdadır"
   },
   "stories": {
+    "tag": {
+      "moment": "Hekayə",
+      "stage": "Səhnə",
+      "stream": "Canlı",
+      "lobby": "Lobbi",
+      "square": "Meydan",
+      "replay": "Təkrar",
+      "mint": "Mint",
+      "event": "Tədbir",
+      "post": "Xəbər",
+      "tv": "TV"
+    },
     "create": "Yarat",
     "goLive": "Canlı Yayıma Başla",
     "addStory": "Hekayə Əlavə Et",

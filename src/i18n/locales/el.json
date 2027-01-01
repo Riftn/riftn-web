@@ -7152,6 +7152,18 @@
     "shareTitle": "@{{handle}} είναι προς πώληση στο Riftn"
   },
   "stories": {
+    "tag": {
+      "moment": "Story",
+      "stage": "Σκηνή",
+      "stream": "Live",
+      "lobby": "Lobby",
+      "square": "Πλατεία",
+      "replay": "Replay",
+      "mint": "Mint",
+      "event": "Event",
+      "post": "Νέα",
+      "tv": "TV"
+    },
     "create": "Δημιουργία",
     "goLive": "Ζωντανή μετάδοση",
     "addStory": "Προσθήκη ιστορίας",
