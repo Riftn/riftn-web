@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import Check from '@/components/ui/cut-icons/check';
 import { USER_STATS_ENDPOINT, type UserStats } from '@/hooks/use-user-stats';
 import { useAgentStats } from '@/hooks/use-agent-stats';
@@ -84,7 +85,21 @@ function MissionCard({ mission, order, label, period, formatDate }: {
           <ThemedIcon icon={MISSION_ICONS[mission.key] ?? 'stats'} alt="" className="h-8 w-8 object-contain" />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-[15px] font-semibold leading-snug text-white">{title}</h3>
+          <h3 className="text-[15px] font-semibold leading-snug text-white">
+            {mission.key === 'interactions' ? (
+              <Dialog>
+                <DialogTrigger asChild>
+                  <button type="button" className="block w-full text-start underline decoration-dotted underline-offset-4">{title}</button>
+                </DialogTrigger>
+                <DialogContent className="max-h-[85dvh] overflow-y-auto">
+                  <DialogTitle>{label}</DialogTitle>
+                  <DialogDescription className="whitespace-pre-line text-start">
+                    {t('statsGrowth.countingRules', { defaultValue: "Each eligible comment or reply to someone else counts once, whether you agree or disagree.\n\nUse at least five different words. Links, mentions, tags, emoji and filler don’t count. Don’t repeat the original or words posted in the last 30 days.\n\nOnly visible, unflagged comments by people in good standing count. Daily limits per person are 10 per post and 50 overall.\n\n“I prefer the path along the river” counts if original.\n\n“Nice, nice!” has too few words." })}
+                  </DialogDescription>
+                </DialogContent>
+              </Dialog>
+            ) : title}
+          </h3>
           <p className="mt-0.5 text-xs leading-snug text-zinc-400 tabular-nums">{[period, stage].filter(Boolean).join(' · ')}</p>
         </div>
         {mission.value != null && (
