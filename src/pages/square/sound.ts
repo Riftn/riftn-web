@@ -37,7 +37,9 @@ export function evening(snowy: (x: number, z: number) => number) {
   let quiet = false, voice = false, ready = false, hour = -1, told = 0;
   const level = () => { all.gain.setTargetAtTime(quiet || !ready ? 0 : voice ? 0.14 : 0.5, air.currentTime, 0.5); const at = session(); if (at) at.type = voice ? 'auto' : 'ambient'; };
   const wake = () => { if (document.hidden || quiet) { set.rest(); void air.suspend(); } else { set.wake(); void air.resume().catch(() => undefined); } };
-  addEventListener('pointerdown', wake, on); addEventListener('keydown', wake, on); document.addEventListener('visibilitychange', wake, on);
+  // A finger only counts as a touch once it lifts.
+  for (const touch of ['pointerdown', 'pointerup', 'keydown']) addEventListener(touch, wake, on);
+  document.addEventListener('visibilitychange', wake, on);
 
   const made = (seconds: number, fill: (data: Float32Array) => void, sides = 1) => { const buffer = air.createBuffer(sides, Math.round(seconds * rate), rate); for (let i = 0; i < sides; i++) fill(buffer.getChannelData(i)); return buffer; };
   const hiss = made(3, data => { for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1; });

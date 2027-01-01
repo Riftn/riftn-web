@@ -18,7 +18,7 @@ import { scene } from '@/pages/square/season';
 /** Arcade entries with their own routes outside the embedded-game registry. */
 const LINK_GAMES = [
   {
-    href: '/arcade/poker', listingSlug: 'poker', creator: 'riftn', art: '/arcade/poker.webp',
+    href: '/arcade/poker', listingSlug: 'poker', creator: { username: 'usd' }, art: '/arcade/poker.webp',
     titleKey: 'games.poker.title', title: 'Poker',
     blurbKey: 'games.poker.cardBlurb', blurb: "Hold'em and Omaha with free chips. Open a room, chat at the table and check the shuffle yourself.",
   },

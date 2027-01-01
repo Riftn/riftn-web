@@ -130,6 +130,8 @@ export function useSquare({ on, embedded, account, code, build }: {
   return {
     earlier, state, failed, tips, me, halls, corners, count, lines, pass, walk, names,
     host,
+    /** Walks in again, after another screen took over or the square was full. */
+    again: useCallback(() => { setState('joining'); socket.current?.connect(); }, []),
     say: useCallback(async (text: string) => (await ask<{ error?: Refusal }>('chat', { text })).error, [ask]),
     end: useCallback((corner: number) => ask('end', { corner }), [ask]),
     watch: useCallback((corner: number) => ask<{ path?: string; picture?: boolean; error?: string }>('watch', { corner }), [ask]),

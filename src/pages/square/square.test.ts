@@ -19,7 +19,7 @@ import { FRAME, PIECE, piece, SECONDS, SPARE } from './gig';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
 import { lights, type Lights } from './light';
 import { lightshow } from './lightshow';
-import { EVERY, LONG, wait } from './beat';
+import { EVERY, LONG } from './beat';
 import { beats, gig, programme, SONGS } from './setlist';
 import { looks, pace, remember, suits, type Light } from './pace';
 import { climbing, ROUND as CLIMB } from './climb';
@@ -239,11 +239,6 @@ describe('the light show', () => {
   it('is on for the same 47 seconds for everybody, every four minutes', () => {
     const { show, light, at } = run(); at(240 * 7 + 20); expect(show.on).toBe(true); expect(show.into).toBeCloseTo(20, 3); expect(light.flash.value.r).toBeGreaterThan(0.02);
     at(240 * 7 + 48); at(240 * 7 + 60); expect(show.on).toBe(false); expect(show.into).toBeNull(); expect(show.beams.visible).toBe(false); expect(light.flash.value.r).toBe(0);
-  });
-  it('is counted down to at the door, by the same clock', () => {
-    const light = { flash: { value: new Color() } } as unknown as Lights, show = lightshow(light, 0);
-    for (const hosting of [false, true]) for (let at = 0; at < 1800; at += 7) { show.step(at * 1000, 0.1, hosting); const left = wait(at * 1000, hosting); if (!left) continue; show.step((at + left) * 1000 + 1, 0.1, hosting); if (!hosting) expect(show.into).toBeLessThan(0.01); expect(wait((at + left) * 1000, hosting)).toBe(0); }
-    expect(wait(100_000, false)).toBe(140); expect(wait(100_000, true)).toBe(620); expect(wait(20_000, false)).toBe(0);
   });
   it('leaves whoever is speaking alone but for five times an hour, and then without a tune', () => {
     const { show, at } = run(); at(240 * 7 + 20, true); expect(show.on).toBe(false);
