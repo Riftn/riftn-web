@@ -42,7 +42,7 @@ export const newestFirst = (a: StoryItem, b: StoryItem) => Date.parse(b.createdA
 
 /** Someone's moments that can be watched, in playing order. */
 export function playable(items: StoryItem[]): StoryItem[] {
-  return items.filter(it => it.status === 'ready' && (it.mediaUrl || it.posterUrl)).sort(newestFirst);
+  return items.filter(it => it.status === 'ready' && (it.mediaUrl || it.posterUrl)).sort((a, b) => newestFirst(b, a));
 }
 
 export const handleOf = (a: { username: string | null; address: string }) => personName({ username: a.username });
