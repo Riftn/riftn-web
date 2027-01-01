@@ -87,11 +87,11 @@ export const seated = (all: Seat[], x: number, z: number, face: number) =>
   all.find(({ spot, face: way }) => Math.abs(spot[0] - x) < 0.03 && Math.abs(spot[1] - z) < 0.03 && Math.abs(Math.sin((way - face) / 2)) < 0.02) ?? null;
 
 /** The corner nearest to a place, and how far it is. */
-export function nearest(x: number, z: number, corners: Corner[]) {
+export function nearest(x: number, z: number, corners: Corner[], may = (_: Corner) => true) {
   let index = -1, away = Infinity;
   corners.forEach((corner, i) => {
     const distance = Math.hypot(corner.x - x, corner.z - z);
-    if (distance < away) { away = distance; index = i; }
+    if (distance < away && may(corner)) { away = distance; index = i; }
   });
   return { index, away };
 }

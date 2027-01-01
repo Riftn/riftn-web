@@ -1,10 +1,11 @@
 import { Vector3, type PerspectiveCamera } from 'three';
 import { CASE } from './busker';
 import { ACTS, BUSKER, FOUNTAIN, heading, STAND, type Act } from './ground';
+import { onMap, SET } from './indoors';
 import { JAR } from './kit';
 
 /** What you can tap in the square besides a microphone. */
-export type Thing = Act | 'busker' | 'fountain' | 'radio';
+export type Thing = Act | 'busker' | 'fountain' | 'radio' | 'lounge';
 type Place = { x: number; z: number; /** What counts as touching it: this far round, and this high. */ wide: number; high: number; /** A narrower part that stands up out of it. */ up?: { wide: number; high: number }; /** Where the coins go, and nothing where there are none. */ box?: [number, number]; /** How close you come to them, where that is not right next to them. */ reach?: number };
 type You = { x: number; z: number };
 
@@ -19,6 +20,8 @@ export const THINGS: Record<Thing, Place> = {
   busker: { ...BUSKER, wide: 1.3, high: 2, box: round(BUSKER, [CASE.x, 0, CASE.z]) },
   fountain: { ...FOUNTAIN, wide: FOUNTAIN.room - 0.8, high: 1, up: { wide: 2.2, high: 5 }, box: [FOUNTAIN.x, FOUNTAIN.z] },
   radio: { ...STAND, wide: 2.5, high: 3.3 },
+  /** The same radio in the Lounge of the Town Hall. */
+  lounge: { x: onMap(SET.x, SET.z)[0], z: onMap(SET.x, SET.z)[1], wide: 0.9, high: 1.6 },
 };
 const ALL = Object.keys(THINGS) as Thing[];
 
@@ -67,4 +70,4 @@ export const facing = (thing: Thing, you: You, camera: PerspectiveCamera, now = 
 /** The one of them that you stand in front of like that. */
 export const before = (you: You, camera: PerspectiveCamera) => ALL.find(thing => facing(thing, you, camera)) ?? '';
 /** What is right beside you, whichever way you look. */
-export const beside = (you: You) => ALL.find(thing => away(thing, you) < (thing === 'fountain' ? 1.6 : thing === 'radio' ? 6.5 : 4.2)) ?? '';
+export const beside = (you: You) => ALL.find(thing => away(thing, you) < (thing === 'fountain' ? 1.6 : thing === 'radio' ? 6.5 : thing === 'lounge' ? 2.6 : 4.2)) ?? '';

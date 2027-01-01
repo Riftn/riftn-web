@@ -23,7 +23,8 @@ export function lights(lamps: Lamp[], corners: Corner[]) {
   };
   return {
     lamps, places, tints, reaches, flash: { value: new T.Color(0, 0, 0) },
-    at(x: number, z: number, out: Lit) {
+    /** up: how high they stand over the square. */
+    at(x: number, z: number, out: Lit, up = 0) {
       out.warm.r = out.warm.g = out.warm.b = out.holo.r = out.holo.g = out.holo.b = 0; out.from.set(0, 0.001, 0); out.beside.set(0, 0.001, 0);
       let most = 0, all = 0.1, shone = 0; out.host = -1;
       const reach = (dx: number, dy: number, dz: number, size: number, power: number, color: T.Color, host: number) => {
@@ -34,8 +35,8 @@ export function lights(lamps: Lamp[], corners: Corner[]) {
         // A light at the edge of its reach hands the shadow over gently.
         if (amount > most) { most = amount; out.caster.set(x + dx, 1.1 + dy, z + dz); }
       };
-      for (const { x: lx, y, z: lz, color, reach: size } of lamps) reach(lx - x, y - 1.1, lz - z, size, 1, color, -1);
-      for (let i = 0; i < places.length; i++) if (places[i].w > 0.01) reach(places[i].x - x, places[i].y - 1.1, places[i].z - z, reaches[i], places[i].w * 1.6, tints[i], i);
+      for (const { x: lx, y, z: lz, color, reach: size } of lamps) reach(lx - x, y - 1.1 - up, lz - z, size, 1, color, -1);
+      for (let i = 0; i < places.length; i++) if (places[i].w > 0.01) reach(places[i].x - x, places[i].y - 1.1 - up, places[i].z - z, reaches[i], places[i].w * 1.6, tints[i], i);
       out.from.normalize(); out.beside.normalize();
       out.dark = Math.min(0.64, most / all * 1.45) * Math.min(1, most * 9);
       return out;

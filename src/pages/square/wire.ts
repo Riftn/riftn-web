@@ -5,7 +5,7 @@ export type Look = number[];
 export type Pose = [x: number, z: number, face: number, move: number];
 export type Card = [n: number, name: string, look: Look, pose: Pose];
 export type Hall = { host: number; name: string; title: string; since: number; here: number; still: string | null };
-export type Corner = { x: number; z: number; s: number; tint: string };
+export type Corner = { x: number; z: number; s: number; tint: string; /** Which way it faces, where that is not the middle of the square. */ face?: number };
 /** One line of chat. An earlier one also has the time it was written, and says whether it was yours: numbers of people are used again. */
 export type Line = { id: number; n: number; name: string; text: string; at?: number; own?: true };
 export type Earlier = Omit<Line, 'n'>;
