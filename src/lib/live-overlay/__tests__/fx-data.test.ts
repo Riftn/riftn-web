@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { OverlayWidget } from '../types';
 import { LIMIT, MAX, levelStep, byteLength, checkSave, emptyFx, exportPack, importPack, isCreatorMedia, isOverlayFont, isSheet, lookOf, packFx, readFx, styleOf, survived, unpackFx, widgetRoom, withLive, withLook, withPack, type Arrivals, type Sequence, type Step, type StudioFx } from '../fx/config';
+import { inTurns } from '../fx/turns';
 import { hash } from '../fx/pen';
 import { ArrivalDesk, levelFloor, tierOf } from '../fx/arrivals';
 import { History, inSafeZone, reorder, resizeFrom, safeZones, snapMove } from '../fx/canvas';
@@ -452,5 +453,22 @@ describe('arranging the layout', () => {
     expect(by(reorder(list, 'a', 1))).toBe('bac');
     expect(by(reorder(list, 'a', -1))).toBe('abc');
     expect(by(reorder(list, 'c', -1))).toBe('acb');
+  });
+});
+
+describe('one save at a time', () => {
+  it('runs them in order, and a failed one does not hold up the next', async () => {
+    const turn = inTurns();
+    const order: string[] = [];
+    let finish = () => {};
+    const first = turn(() => new Promise<void>((resolve, reject) => { order.push('save begins'); finish = () => { order.push('save ends'); reject(new Error('refused')); }; }));
+    const second = turn(async () => { order.push('scene begins'); return 'on air'; });
+    first.catch(() => undefined);
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+    expect(order).toEqual(['save begins']);
+    finish();
+    await expect(first).rejects.toThrow('refused');
+    expect(await second).toBe('on air');
+    expect(order).toEqual(['save begins', 'save ends', 'scene begins']);
   });
 });

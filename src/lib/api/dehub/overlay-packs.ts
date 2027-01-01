@@ -47,6 +47,7 @@ export interface ReportedPack extends MySharedPack {
   reasons: Array<{ reason: string; details?: string }>;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Raw = Record<string, any>;
 
 export function readShared(raw: Raw): SharedPack | null {
