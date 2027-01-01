@@ -818,7 +818,9 @@ const MessageBubble = memo(walledRow(function MessageBubble({
   const isLockedMedia = !encMedia && !!primaryMedia?.encrypted;
   const albumUploading = !!(plainPhotos || encryptedPhotos) && message.uploadStatus === 'pending';
   const privatePhoto = isPrivatePhoto(message);
-  const ownPrivatePhoto = isOwnMessage && privatePhoto;
+  // A view-once photo is only a line of its own, and so is a timed one that was opened.
+  // Until then whoever sent a timed photo sees it in the chat.
+  const ownPrivatePhoto = isOwnMessage && privatePhoto && (message.destruct?.mode === 'view' || !!message.destruct?.openedAt);
   const openPlainPhoto = (url: string, album?: string[]) => {
     if (!isOwnMessage && message.destruct?.mode === 'time' && !message.destruct.openedAt) {
       void markDmMessageViewed(message._id).catch(() => undefined);

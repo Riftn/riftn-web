@@ -1105,18 +1105,19 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
           {!boxedPhoto && mentionTargets}
           {words && (
             <>
-              {!boxed && <CardMelt src={item.posterUrl} soft={linkedPostId == null} />}
+              {/* The head already says who it is: a Story without words keeps its foot clear. */}
+              {!boxed && (item.caption || linkedPostId != null) && <CardMelt src={item.posterUrl} soft={linkedPostId == null} />}
               {/* All of them at once: a title that came later pushed the label up. */}
-              {(item.caption || linkedPostId == null || !linkedPost.isPending) && <CardWords kind="moment"
+              {(item.caption || (linkedPostId == null ? credits : !linkedPost.isPending)) && <CardWords kind="moment" tagged={false}
                 title={item.caption
                   ? <MomentCaption key={item.id} text={item.caption} publicContent={item.shareable === true} />
-                  : linkedPostId != null ? linkedPost.data?.title || linkedPost.data?.description || linkedPost.data?.authorName || item.postAuthorName : nameOf(a)}
+                  : linkedPostId != null ? linkedPost.data?.title || linkedPost.data?.description : null}
                 size={!item.caption || item.caption.length <= 40 ? undefined : item.caption.length <= 90 ? 'medium' : 'long'}
-                faces={[linkedPostId != null ? linkedPost.data?.avatarUrl : face]}
+                faces={[linkedPost.data?.avatarUrl]}
                 line={linkedPostId != null
                   ? [linkedPost.data?.authorName || item.postAuthorName, linkedPost.data?.views
                     ? t('stories.spot.views', { count: linkedPost.data.views, n: formatCount(linkedPost.data.views), defaultValue: '{{n}} views' }) : null].filter(Boolean).join(', ')
-                  : item.caption ? nameOf(a) : a.username ? `@${a.username}` : null}>
+                  : null}>
                 {credits}
               </CardWords>}
             </>
@@ -1151,7 +1152,7 @@ export function StoryViewer({ entries: initial, startAuthor, startItem, openComm
             )}
           </span>
           <button type="button" data-sv-who onClick={openAuthor}>
-            <b data-badged={item.activity?.badge ? '' : undefined}>{item.activity?.badge ? <><span>{nameOf(a)}</span><NameBadgeStill src={item.activity.badge} /></> : own && !item.activity ? t('stories.yourDay', { defaultValue: 'Your day' }) : nameOf(a)}</b>
+            <b data-badged={!item.activity || item.activity.badge ? '' : undefined}>{item.activity?.badge ? <><span>{nameOf(a)}</span><NameBadgeStill src={item.activity.badge} /></> : item.activity ? nameOf(a) : <><span>{own ? t('stories.yourDay', { defaultValue: 'Your day' }) : nameOf(a)}</span><CardTag kind="moment" /></>}</b>
             {item.activity ? (
               <small>{item.activity.when ?? item.activity.detail}</small>
             ) : (

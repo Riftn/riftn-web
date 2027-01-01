@@ -4933,6 +4933,7 @@
     "loginRequired": "Log eerst in"
   },
   "messages": {
+    "loadOlder": "Oudere berichten laden",
     "typeMessage": "Typ een bericht",
     "searchInChat": "Zoeken in chat",
     "newDrawer": {
@@ -28343,6 +28344,9 @@
     "siteDisconnected": "Je site is ontkoppeld"
   },
   "square": {
+    "chatConnected": "Verbonden",
+    "chatNearby": "Zeg hoi tegen de mensen om je heen.",
+    "sending": "Versturen…",
     "barName": "Town Hall",
     "freeStage": "Vrij podium",
     "boardOpen": "Bekijk wat mensen vragen",

@@ -157,7 +157,9 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
     );
   };
 
-  const isValid = title.trim().length > 0 && !!localStart && (!endDate || (!!localEnd && localEnd > localStart));
+  // No reminder can go out for an event that already started.
+  const startPassed = !!localStart && localStart.getTime() <= Date.now();
+  const isValid = title.trim().length > 0 && !!localStart && !startPassed && (!endDate || (!!localEnd && localEnd > localStart));
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
@@ -243,6 +245,8 @@ export function CreateEventDrawer({ open, onOpenChange, communityId }: CreateEve
               />
             </div>
           </div>
+
+          {startPassed && <p role="alert" className="!mt-2 text-xs text-red-400">{t('whenSheet.tooSoon', 'Pick a time in the future.')}</p>}
 
           {/* End Date + Time */}
           <div className="grid grid-cols-2 gap-3">
