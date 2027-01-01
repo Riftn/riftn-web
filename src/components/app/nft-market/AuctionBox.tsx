@@ -1,3 +1,4 @@
+import { withSaleCheck } from './sale-check';
 import { GlowTabs } from '@/components/app/page-kit/GlowTabs';
 import { ppvTokenLabel } from '@/lib/token-label';
 /**
@@ -56,6 +57,7 @@ function useNow(active: boolean) {
 }
 
 interface AuctionBoxProps {
+  listed?: boolean;
   target: NftSheetTarget;
   me: string;
   isAuthenticated: boolean;
@@ -71,7 +73,7 @@ interface AuctionBoxProps {
   preview?: Auction | null;
 }
 
-export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, offers, name, image, preview }: AuctionBoxProps) {
+export function AuctionBox({ listed, target, me, isAuthenticated, held, standard, dhb, offers, name, image, preview }: AuctionBoxProps) {
   const { t } = useTranslation();
   const qc = useQueryClient();
   const key = ['nft-market', 'auction', target.chainId, target.contract.toLowerCase(), target.tokenId];
@@ -124,7 +126,7 @@ export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, o
   const start = () =>
     run(
       'start',
-      async () => {
+      () => withSaleCheck([target], t('nftMarket.saleBusy', { defaultValue: 'A sale or auction is already in progress.' }), async () => {
         if (!dhb || priceWei <= 0n) return;
         const seller = await walletAddress();
         // Approving now means accepting the winner later is a single step.
@@ -140,7 +142,7 @@ export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, o
           nftName: name,
           nftImage: image,
         });
-      },
+      }),
       t('collect.auctionStarted', { defaultValue: 'Auction started. We will tell you about every bid.' }),
     );
 
@@ -194,6 +196,7 @@ export function AuctionBox({ target, me, isAuthenticated, held, standard, dhb, o
     run('cancel', async () => auction && cancelAuction(auction.id), t('collect.auctionCancelled', { defaultValue: 'Auction ended without a sale' }));
 
   if (!auction) {
+    if (listed) return null;
     if (!isAuthenticated || held === 0n || !dhb) return null;
     if (form !== 'start') {
       return (

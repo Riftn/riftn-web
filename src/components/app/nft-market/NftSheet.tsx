@@ -1,3 +1,4 @@
+import { withSaleCheck } from './sale-check';
 import { shortDay } from '@/lib/short-date';
 import { cn } from '@/lib/utils';
 import { TokenAmount } from '@/components/app/DhbAmount';
@@ -261,20 +262,23 @@ export function NftSheet({
   const auction = useQuery({
     queryKey: ['nft-market', 'auction', target?.chainId, target?.contract.toLowerCase(), target?.tokenId],
     queryFn: () => fetchAuctionForNft(target!.chainId, target!.contract, target!.tokenId),
-    enabled: starting && open && target?.start === 'offerUnlisted',
+    enabled: open && !!target && ((starting && target.start === 'offerUnlisted') || (!!detail.data?.isDehub && !isBundle && auctionPreview === undefined)),
     staleTime: 15_000,
   });
+  const singlePost = (detail.data?.isDehub || target?.postTokenId) && edition.data?.supply === 1;
+  const listed = !!singlePost && listings.some(order => order.status === 'active');
+  const saleBlocked = listed || (singlePost && auction.data?.auction?.status === 'live');
   const startKnown = !detail.isLoading && !config.isLoading && !holding.isLoading && !auction.isLoading;
   useEffect(() => {
     if (!starting || !startKnown) return;
     setStarting(false);
     if (!isAuthenticated || detail.isError) return;
     if (target?.start === 'list') {
-      if (held > 0n) setMode('list');
+      if (held > 0n && !saleBlocked) setMode('list');
     } else if (held === 0n && offerCur && (target?.start === 'offer' || (!cheapest && auction.data?.auction?.status !== 'live'))) {
       setMode('offer');
     }
-  }, [starting, startKnown, isAuthenticated, detail.isError, target?.start, held, offerCur, cheapest, auction.data]);
+  }, [starting, startKnown, isAuthenticated, detail.isError, target?.start, held, offerCur, cheapest, auction.data, saleBlocked]);
   const mine = [...listings, ...offers].filter((o) => o.maker === me);
 
   const refresh = () => {
@@ -347,14 +351,14 @@ export function NftSheet({
         : { contract: target.contract, tokenId: target.tokenId, standard, amount };
       return run(
         'post',
-        async () => {
+        () => withSaleCheck(isBundle ? bundle! : [target], t('nftMarket.saleBusy', { defaultValue: 'A sale or auction is already in progress.' }), async () => {
           const seller = await walletAddress();
           const contracts = isBundle ? [...new Set(bundle!.map((b) => b.contract))] : [target.contract];
           for (const c of contracts) await ensureNftApproval(c, seller, target.chainId);
           await postOrder('listing', target.chainId, seller, (counter) =>
             buildListing({ seller, nft: nfts, currency: cur.address, price: priceWei, endPrice: dropping ? endWei : undefined, terms: feeTerms, days, counter }),
           );
-        },
+        }),
         t('nftMarket.listed', { defaultValue: 'Listed. Anyone can buy it now.' }),
       );
     }
@@ -448,6 +452,7 @@ export function NftSheet({
 
               {!isBundle && target ? (
                 <AuctionBox
+                  listed={listed}
                   target={target}
                   me={me}
                   isAuthenticated={isAuthenticated}
@@ -466,7 +471,7 @@ export function NftSheet({
               ) : null}
 
               {isAuthenticated ? <div className="flex flex-wrap gap-2">
-                {held > 0n ? (
+                {held > 0n && !saleBlocked ? (
                   <KitButton variant={cheapest ? 'quiet' : 'primary'} onClick={() => { setCurrency(NATIVE); setMode('list'); }}>
                     {t('nftMarket.listForSale', { defaultValue: 'List for sale' })}
                   </KitButton>
