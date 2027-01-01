@@ -15,10 +15,12 @@ export const ACTS = { magician: { x: 28, z: -5.5, room: 2.5 }, statue: { x: 11.5
 export type Act = keyof typeof ACTS;
 /** Where the dancers dance: to the left of the way in. */
 export const FLOOR = { x: -11, z: 8, room: 3 };
+/** And the other crew, across from them. */
+export const REVUE = { x: 11, z: -0.4, room: 3 };
 /** The wishing fountain in the middle of the square. Its room ends a step from the rim. */
 export const FOUNTAIN = { x: -1, z: -18.5, room: 6 };
 /** Everything that people walk round, besides the stages. */
-export const SOLID = [STAND, BUSKER, FOUNTAIN, ...Object.values(ACTS), FLOOR];
+export const SOLID = [STAND, BUSKER, FOUNTAIN, ...Object.values(ACTS), FLOOR, REVUE];
 
 /** The street lamp that stood there has moved over. light.webp has its light on the new place too. */
 export const lampsRound = (lamps: [number, number][]) => lamps.map(([x, z]): [number, number] => Math.hypot(x - FOUNTAIN.x, z - FOUNTAIN.z) < FOUNTAIN.room ? [-10.5, -20.5] : [x, z]);

@@ -102,7 +102,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
     else people.direct(WHO, 'banter', now / 1000 % 3600, 0.8);
     people.speak(WHO, mouth);
   };
-  const acting = troupe(scene, people, place.light, place.high, place.twice, fine), regulars = folk(people, corners, winter), troop = dancers(people);
+  const acting = troupe(scene, people, place.light, place.high, place.twice, fine), regulars = folk(people, corners, winter), troop = dancers(people, scene, acting.cloth);
   let me = 0, stage = -1, close = -1, dead = false, paused = false;
   const spot = { x: 0, z: 9, face: Math.PI, move: 0 }, look = { yaw: 0, pitch: 0.12 }, eye = new T.Vector3(), aim = new T.Vector3(), wish = new T.Vector2(), keys = new Set<string>();
   const stop = new AbortController(), on = { signal: stop.signal };

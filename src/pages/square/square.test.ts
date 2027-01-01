@@ -7,12 +7,12 @@ import { carols, syne } from './carols';
 import { coated, dyed, HOODED } from './coats';
 import { landing as drop, LEVEL, REACH as SPAN, WATER } from './fountain';
 import { EARSHOT, loud } from './rushing';
-import { dancing, FIRST as DANCERS, PLACES, ROUND, SET } from './dancers';
+import { CREWS, dancing, FIRST as DANCERS } from './dancers';
 import { DANCES, lessons, SHOWN } from './dances';
 import { dawn } from './dawn';
 import { fireworks } from './fireworks';
 import { open, unpacker } from './files';
-import { ACTS, BUSKER, FLOOR, FOUNTAIN, ground, heading, lampsRound, lawn, loudness, nearest, REACH, restful, resting, seated, seats, settle, SOLID, STAND } from './ground';
+import { ACTS, BUSKER, FLOOR, FOUNTAIN, ground, heading, lampsRound, lawn, loudness, nearest, REACH, restful, REVUE, resting, seated, seats, settle, SOLID, STAND } from './ground';
 import { FRAME, PIECE, piece, SECONDS, SPARE } from './gig';
 import { BODIES, FACES, myLook, randomLook, wear } from './look';
 import { lights, type Lights } from './light';
@@ -522,7 +522,7 @@ describe('the busker', () => {
 describe('the street performers', () => {
   it('are far apart, clear of every stage, and never in each other\'s ear', () => {
     const file = gunzipSync(readFileSync('public/square/world.bin.gz')), { head } = open<{ benches: number[][]; lamps: [number, number][] }>(file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer);
-    const all = [STAND, BUSKER, FLOOR, ...Object.values(ACTS)], stages = [[-2.6, -6, 1.42], [15, -11, 1.05], [-18.5, -13, 1.05], [7, -26, 1], [-10.5, -29, 1], [27, -25, 1], [-31, -27, 1], [21, 5, 0.95]];
+    const all = [STAND, BUSKER, FLOOR, REVUE, ...Object.values(ACTS)], stages = [[-2.6, -6, 1.42], [15, -11, 1.05], [-18.5, -13, 1.05], [7, -26, 1], [-10.5, -29, 1], [27, -25, 1], [-31, -27, 1], [21, 5, 0.95]];
     for (const one of all) {
       for (const other of all) if (other !== one) expect(Math.hypot(one.x - other.x, one.z - other.z)).toBeGreaterThan(17);
       for (const [x, z, s] of stages) expect(Math.hypot(one.x - x, one.z - z) - one.room - 3.5 * s).toBeGreaterThan(1.5);
@@ -535,7 +535,7 @@ describe('the street performers', () => {
     expect(carries(Math.hypot(STAND.x - BUSKER.x, STAND.z - BUSKER.z) / 2)).toBeLessThan(0.04);
   });
   it('have room of their own, that nobody walks through', () => {
-    for (const { x, z, room } of [...Object.values(ACTS), FLOOR]) {
+    for (const { x, z, room } of [...Object.values(ACTS), FLOOR, REVUE]) {
       const [ax, az] = settle(x + 0.1, z, corners);
       expect(Math.hypot(ax - x, az - z)).toBeGreaterThanOrEqual(room - 0.001);
       for (const other of [...corners, STAND]) expect(Math.hypot(other.x - x, other.z - z)).toBeGreaterThan(room + 1.5);
@@ -637,24 +637,25 @@ describe('the wishing fountain', () => {
 
 describe('the dancers', () => {
   const file = gunzipSync(readFileSync('public/square/moves.bin.gz')), data = file.buffer.slice(file.byteOffset, file.byteOffset + file.length) as ArrayBuffer;
-  it('do every dance once a round, together and by the clock', () => {
-    const all = [...DANCES, ...SHOWN]; expect(new Set(SET.map(([move]) => move))).toEqual(new Set(all)); const seen = new Set<string>(); for (let t = 0; t < ROUND; t += 0.5) seen.add(dancing(ROUND * 9 + t).move);
-    for (const move of all) expect(seen).toContain(move); expect(dancing(ROUND * 3 + 1)).toEqual(expect.objectContaining({ move: 'ymca' })); expect(DANCERS).toBeGreaterThan(FOLK + 4);
+  it('have a dance for every recording between them, and go by the clock', () => {
+    const all = [...DANCES, ...SHOWN]; expect(new Set(CREWS.flatMap(({ turns }) => turns.map(([move]) => move)))).toEqual(new Set(all)); expect(DANCERS).toBeGreaterThan(FOLK + 4);
+    for (const crew of CREWS) { const seen = new Set<string>(); for (let t = 0; t < crew.round; t += 0.5) seen.add(dancing(crew, crew.round * 9 + t).move); for (const [move] of crew.turns) expect(seen).toContain(move); expect(dancing(crew, crew.round * 3 + 1 - crew.late).move).toBe(crew.turns[0][0]); }
+    expect(new Set(CREWS.flatMap(({ bodies }) => bodies)).size).toBe(8); expect(new Set(CREWS.map(({ wears }) => wears)).size).toBe(2);
   });
   it('stand another way for every dance, with room between them, and walk over without bumping into each other', () => {
-    expect(PLACES).toHaveLength(SET.length); expect(new Set(PLACES.map(place => JSON.stringify([...place].sort()))).size).toBeGreaterThan(4);
+    for (const { places: PLACES, turns } of CREWS) { expect(PLACES).toHaveLength(turns.length); expect(new Set(PLACES.map(place => JSON.stringify([...place].sort()))).size).toBeGreaterThan(4);
     for (const [k, here] of PLACES.entries()) {
       const next = PLACES[(k + 1) % PLACES.length];
       for (let i = 0; i < 4; i++) { expect(Math.hypot(...here[i])).toBeLessThan(FLOOR.room); expect(Math.hypot(next[i][0] - here[i][0], next[i][1] - here[i][1])).toBeLessThan(4.2); }
       for (let go = 0; go <= 1; go += 0.05) for (let i = 0; i < 4; i++) for (let j = 0; j < i; j++) { const at = (n: number) => [0, 1].map(k => here[n][k] + (next[n][k] - here[n][k]) * go), [a, b] = [at(i), at(j)]; expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeGreaterThan(0.6); }
-    }
+    } }
   });
   it('have poses in which feet reach the ground, and hips the bench or the stones', () => {
     const { rows, learn } = lessons(data), poses = new Float32Array(rows * 28 * 8), spans = learn(poses, 2, 0);
     expect(poses.every(Number.isFinite)).toBe(true);
     // Where the ankles are: what a joint does to its own point at rest.
     const ankle = (row: number, joint: number) => { const o = (row * 28 + joint) * 8, [x, y, z, w, , ty] = poses.subarray(o, o + 8), v = [joint === 15 ? 0.1185 : -0.1185, 0.0995, -0.063]; const a = 2 * (y * v[2] - z * v[1]), b = 2 * (z * v[0] - x * v[2]), c = 2 * (x * v[1] - y * v[0]); return v[1] + w * b + (z * a - x * c) + ty * 2; };
-    for (const sex of [0, 1]) for (const move of [...DANCES, ...SHOWN]) { const [from, count, rate] = spans[sex][move]; const most = SET.find(([name]) => name === move)![1]; if ((SHOWN as readonly string[]).includes(move)) expect(most).toBeLessThan(count / rate); expect(count / rate).toBeGreaterThan(2);
+    for (const sex of [0, 1]) for (const move of [...DANCES, ...SHOWN]) { const [from, count, rate] = spans[sex][move]; const most = Math.max(...CREWS.flatMap(({ turns }) => turns.filter(([name]) => name === move).map(([, long]) => long))); if ((SHOWN as readonly string[]).includes(move)) expect(most).toBeLessThan(count / rate); expect(count / rate).toBeGreaterThan(2);
       const lows = Array.from({ length: count }, (_, i) => Math.min(ankle(from + i, 15), ankle(from + i, 26))); expect(Math.min(...lows)).toBeGreaterThan(0.02); expect(lows.sort((a, b) => a - b)[count >> 1]).toBeLessThan(0.2); }
     expect(spans[1].ymca[0] - spans[0].ymca[0]).toBe(rows / 2);
   });
