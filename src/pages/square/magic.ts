@@ -10,7 +10,7 @@ type Three = [x: number, y: number, z: number];
 export type Place = (at: Three) => T.Vector3;
 /** Seconds the cards and the light are up, and how long the doves take to be gone. */
 export const DEAL = LONG.cards * 2, GLOW = LONG.orb * 2, FLIGHT = 7;
-const CARDS = 16, DOVES = 5, COINS = 48, MOTES = 170, FLY = 0.85;
+const CARDS = 16, DOVES = 5, COINS = 48, MOTES = 260, FLY = 0.85;
 
 const any = (n: number) => { const s = Math.sin(n * 127.1) * 43758.5453; return s - Math.floor(s); };
 const rise = T.MathUtils.smoothstep;
@@ -102,7 +102,7 @@ export function magic(time: { value: number }, high: { value: number }) {
     puff(x: number, y: number, z: number, at: number) { if (puffs.length > 3) puffs.shift(); puffs.push({ x, y, z, at }); },
     /** Coins from a hand into a hat. */
     toss(from: Three, to: Three, at: number, many: number) { if (tossed.length > 5) tossed.shift(); tossed.push({ from, to, at, many: Math.min(many, COINS) }); },
-    step(now: number, tricks: Tricks, place: Place, table: Three, turn: number) {
+    step(now: number, tricks: Tricks, place: Place, table: Three, turn: number, more?: (light: (p: T.Vector3 | Three, wide: number, r: number, g: number, b: number, a?: number) => void) => void) {
       used = 0; const { cards, doves: up, tap, silks, stars, lift } = tricks, hot = tricks.fire !== null, orb = tricks.orb ?? tricks.fire;
       deck.visible = cards !== null; if (cards !== null) {
         // From the right hand to the left, one after the other, in a high arc. They come out of one hand and end in the other.
@@ -154,7 +154,7 @@ export function magic(time: { value: number }, high: { value: number }) {
         for (let i = 0; i < 30; i++) { const a = i * 2.4, up_ = any(i + 1), out = 1 - Math.exp(-t * 3.4), fade = Math.min(1, t * 14) * (1 - rise(t, 0.35 + any(i) * 0.6, 1.7 + any(i) * 0.9)) * 0.78, shade = 0.17 + 0.13 * up_; mote([x + Math.sin(a) * out * (0.25 + any(i + 2) * 0.6), y + 0.15 + up_ * 1.75 + t * 0.32, z + Math.cos(a) * out * (0.25 + any(i + 4) * 0.6)], 0.45 + 0.75 * out, shade * 1.1 * fade, shade * 0.86 * fade, shade * 1.35 * fade, fade); }
         for (let i = 0; i < 16; i++) { const life = t / (0.7 + any(i + 20)); if (life < 1) mote([x + (any(i + 30) - 0.5) * 2.6 * life, y + 0.7 + any(i + 40) * 1.6 * life + 0.4, z + (any(i + 50) - 0.5) * 2.6 * life], 0.055 * (1 - life), 3, 1.9, 0.5); }
       }
-      let coins = 0;
+      more?.(mote); let coins = 0;
       for (const { from, to, at: begun, many } of tossed) for (let i = 0; i < many; i++) {
         const t = (now - begun - i * Math.min(0.11, 1.9 / many)) / 0.85; if (t < 0 || t > 1.9) continue;
         if (t < 1) { if (coins >= COINS) continue; const wink = 0.55 + 0.45 * Math.sin(t * 40 + i * 2); spot.position.set(T.MathUtils.lerp(from[0], to[0], t) + (any(i) - 0.5) * 0.1, T.MathUtils.lerp(from[1], to[1], t) + Math.sin(t * Math.PI) * (0.75 + any(i + 1) * 0.3), T.MathUtils.lerp(from[2], to[2], t) + (any(i + 2) - 0.5) * 0.1); spot.rotation.set(t * 15 + i, i * 2.4, 0, 'YXZ'); spot.scale.setScalar(1); spot.updateMatrix(); purse.setMatrixAt(coins++, spot.matrix); mote(spot.position, 0.11, 0.9 * wink, 0.55 * wink, 0.1 * wink); }

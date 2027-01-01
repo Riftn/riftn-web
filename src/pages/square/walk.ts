@@ -337,7 +337,7 @@ export async function walkIn(host: HTMLElement, { corners, words, report, load =
   const frame = (dt: number) => {
     clock += dt; step(dt); film(dt);
     if (me) people.move(me, [spot.x, spot.z, spot.face, spot.move], true, seat);
-    performs(); stroll(); acting.step(hour(), sound?.act); troop.step(hour(), sound?.act); regulars.step(dt, hour(), me && stage < 0 && glide === 0 ? { x: spot.x, z: spot.z, still: !spot.move || !!rest } : null, sound?.act); people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.landed, camera.position);
+    performs(); stroll(); acting.step(hour(), sound?.act, me && stage < 0 && glide === 0 ? { n: me, x: spot.x, z: spot.z } : null, camera.position); troop.step(hour(), sound?.act); regulars.step(dt, hour(), me && stage < 0 && glide === 0 ? { x: spot.x, z: spot.z, still: !spot.move || !!rest } : null, sound?.act); people.step(clock, dt, camera, me); place.birds.step(clock, dt, people.people); place.prints?.step(people.landed, camera.position);
     const free = mouse && !filming && (!touches.size || pressed >= 0 || aimed) ? mouse : null, mic = free ? at(free.x, free.y) : -1, cover = free ? under(free.x, free.y, mic) : '', over = cover ? -1 : mic; canvas.style.cursor = cover || over >= 0 ? 'pointer' : '';
     place.tick(clock, dt, camera, canvas.height, over); wishes?.step(dt, camera, filming || stage >= 0 ? null : spot);
     renderer.info.reset(); place.draw(camera, clock); names();
