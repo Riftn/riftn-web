@@ -226,7 +226,7 @@ export default function SquarePage() {
             : near.act && near.act !== 'radio' ? <TipHat key={near.act} to={near.act} square={square} embedded={embedded} signIn={signIn} onOpen={() => hold(near.act)} />
             : near.close && !near.act && !hall && corners[near.corner] ? <button className="square-main square-offer" onClick={() => me.signedIn ? setHosting(near.corner) : signIn()}>{t('square.hostHere', 'Host a town hall here')}</button>
               : null}
-        <SquareRadio walk={walk} ready={arrived === 2} on={music && !quiet} shown={near.act === 'radio' && hosting < 0} onSwitch={() => { if (quiet) hushed(); if (!quiet || !music) tune(); }} onClose={() => hold('')} />
+        <SquareRadio walk={walk} ready={arrived === 2} on={music} quiet={quiet} shown={near.act === 'radio' && hosting < 0} onSwitch={tune} onClose={() => hold('')} />
         {/* A tap opens these. This is the same for a keyboard and a screen reader. */}
         {near.by && near.by !== near.act && !asking && hosting < 0 && <button className={`square-main square-offer${near.by === 'board' ? '' : ' square-key'}`} onClick={() => { if (near.by === 'board') setAsking(true); else if (near.by === 'scooters') ride(); else hold(near.by as Thing); }}>{near.by === 'board' ? t('square.boardOpen', 'See what people asked for') : near.by === 'scooters' ? t('square.ride', 'Ride a scooter') : near.by === 'radio' ? t('square.changeMusic', 'Change the music') : near.by === 'fountain' ? t('square.wish', 'Make a wish') : t('square.tip', 'Leave a tip')}</button>}
         {corners.length > 8 && <Suspense fallback={null}><TownBoard walk={walk} embedded={embedded} open={asking && hosting < 0} signIn={signIn} onClose={() => setAsking(false)} /></Suspense>}

@@ -4330,6 +4330,7 @@ export function DirectMessageChat({ conversation, onBack, fullscreen = false, in
         allowLock
         voiceMaxDuration={voiceLimit}
         videoNotes
+        allowCamera={!isGroupChat}
         playOnceNotes={!isGroupChat}
         confirmVoice={!isGroupChat}
         replyTo={composerReplyTo}

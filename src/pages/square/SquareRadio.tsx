@@ -22,11 +22,11 @@ const kept = (): { kind: Kind; id: string } => {
 };
 
 /** Riftn Radio in the stand: it plays while you are in the square, and tapping it lets you pick the station. Only for you. */
-export function SquareRadio({ walk, ready, on, shown, onSwitch, onClose }: { walk: RefObject<Walk | null>; ready: boolean; on: boolean; shown: boolean; onSwitch: () => void; onClose: () => void }) {
+export function SquareRadio({ walk, ready, on, quiet, shown, onSwitch, onClose }: { walk: RefObject<Walk | null>; ready: boolean; on: boolean; quiet?: boolean; shown: boolean; onSwitch: () => void; onClose: () => void }) {
   const { t } = useTranslation(), mine = useRadioFavorites();
   const [pick, setPick] = useState(kept), [state, setState] = useState<Tuned>('off'), way = useRef(1), failed = useRef(0), counted = useRef(''), panel = useRef<HTMLDivElement>(null);
   const own = pick.kind === 'mine' && mine.length > 0, genre: RadioGenreId = pick.kind === 'mine' ? FIRST as RadioGenreId : pick.kind;
-  const found = useQuery({ queryKey: ['radio-stations', genre], enabled: ready && on && !own, staleTime: 5 * 60_000, queryFn: () => getStationsByGenre(genre, 50) });
+  const found = useQuery({ queryKey: ['radio-stations', genre], enabled: ready && !quiet && on && !own, staleTime: 5 * 60_000, queryFn: () => getStationsByGenre(genre, 50) });
   const list = useMemo(() => playable(own ? mine : found.data ?? []), [own, mine, found.data]);
   const at = Math.max(0, list.findIndex(({ stationuuid }) => stationuuid === pick.id)), station = list[at], url = station ? station.url_resolved || station.url : '';
 
@@ -41,7 +41,7 @@ export function SquareRadio({ walk, ready, on, shown, onSwitch, onClose }: { wal
     // One that does not answer is passed over.
     if (next === 'broken' && list.length > 1 && ++failed.current < TRIES) step(way.current);
   };
-  useEffect(() => { if (ready) walk.current?.station(on ? url : '', next => heard.current(next)); }, [walk, ready, on, url]);
+  useEffect(() => { if (ready) walk.current?.station(on && !quiet ? url : '', next => heard.current(next)); }, [walk, ready, on, quiet, url]);
 
   useEffect(() => { if (shown) panel.current?.focus({ preventScroll: true }); }, [shown]);
 

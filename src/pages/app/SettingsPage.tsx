@@ -757,6 +757,15 @@ function ProfileSettings() {
     facebookLink: '',
   });
   
+  // Unconfirmed files must never enter the profile autosave payload.
+  const [photoDraft, setPhotoDraft] = useState<File | null>();
+  const [draftUrl, setDraftUrl] = useState<string>();
+  useEffect(() => {
+    if (!photoDraft) return;
+    const url = URL.createObjectURL(photoDraft);
+    setDraftUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photoDraft]);
   const [avatarPreview, setAvatarPreview] = useState<string | undefined>();
   const [coverPreview, setCoverPreview] = useState<string | undefined>();
   const [avatarFile, setAvatarFile] = useState<File | undefined>();
@@ -1080,9 +1089,8 @@ function ProfileSettings() {
         toast.error(t('settings.imageTooLarge5'));
         return;
       }
-      setAvatarFile(file);
-      setRemoveAvatar(false);
-      setAvatarPreview(prev => swapBlobPreview(prev, file));
+      setPhotoDraft(file);
+      e.target.value = '';
     }
   };
   
@@ -1093,10 +1101,17 @@ function ProfileSettings() {
     setRemoveCover(false);
     setCoverPreview(prev => swapBlobPreview(prev, file));
   };
-  const setPickedAvatar = (file: File) => {
-    setAvatarFile(file);
-    setRemoveAvatar(false);
-    setAvatarPreview(prev => swapBlobPreview(prev, file));
+  const shownAvatar = photoDraft === undefined ? avatarPreview : photoDraft ? draftUrl : undefined;
+  const confirmPhoto = () => {
+    if (photoDraft === undefined) return;
+    setAvatarFile(photoDraft ?? undefined);
+    setRemoveAvatar(!photoDraft);
+    setAvatarPreview(prev => {
+      if (photoDraft) return swapBlobPreview(prev, photoDraft);
+      if (prev?.startsWith('blob:')) URL.revokeObjectURL(prev);
+      return undefined;
+    });
+    setPhotoDraft(undefined);
   };
   const coverMenu = useProfileImageMenu({
     kind: 'cover',
@@ -1113,14 +1128,10 @@ function ProfileSettings() {
   const avatarMenu = useProfileImageMenu({
     kind: 'avatar',
     canEdit: true,
-    imageUrl: avatarPreview,
-    hasImage: !!avatarPreview,
-    onFile: setPickedAvatar,
-    onRemove: () => {
-      setAvatarFile(undefined);
-      setRemoveAvatar(true);
-      setAvatarPreview(prev => { if (prev?.startsWith('blob:')) { try { URL.revokeObjectURL(prev); } catch { /* noop */ } } return undefined; });
-    },
+    imageUrl: shownAvatar,
+    hasImage: !!shownAvatar,
+    onFile: setPhotoDraft,
+    onRemove: () => setPhotoDraft(null),
   });
 
   const saveProfileNow = async (): Promise<boolean> => {
@@ -1231,7 +1242,7 @@ function ProfileSettings() {
           {...avatarMenu.targetProps}
         >
           <Avatar className="w-20 h-20 border-4 border-zinc-900">
-            <AvatarImage src={avatarPreview} />
+            <AvatarImage src={shownAvatar} />
             <AvatarFallback className="bg-zinc-700 text-white text-xl font-medium">
               {displayName?.[0]?.toUpperCase() || username?.[0]?.toUpperCase() || 'U'}
             </AvatarFallback>
@@ -1255,7 +1266,12 @@ function ProfileSettings() {
           />
           {avatarMenu.menu}
         </div>
-        <h3 className="font-medium text-white">{t('settings.profilePicture')}</h3>
+        {photoDraft !== undefined ? (
+          <div className="flex flex-wrap gap-2">
+            <Button type="button" variant="outline" onClick={() => setPhotoDraft(undefined)}>{t('common.cancel')}</Button>
+            <Button type="button" onClick={confirmPhoto}>{t('common.save')}</Button>
+          </div>
+        ) : <h3 className="font-medium text-white">{t('settings.profilePicture')}</h3>}
       </div>
 
       {/* Display Name & Username */}

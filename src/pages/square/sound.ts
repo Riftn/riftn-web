@@ -152,10 +152,10 @@ export function evening(snowy: (x: number, z: number) => number) {
     },
     /** The tune of the light show, so many seconds in, or null while there is none. It keeps quiet when somebody speaks. */
     show(into: number | null, which: number, clock: number) {
-      const on = live() && !voice; tune.play(on ? into : null, which);
+      const on = live() && !voice && !muted; tune.play(on ? into : null, which);
       // The turn of the year has music of its own, all over the square, and the radio is silent for it.
-      party = until(clock) < 120 || since(clock) < TOAST; booth.stand(on && !muted && party && into === null ? clock / 1000 : null, until(clock));
-      const close = ear ? hears(ear.eye.x, ear.eye.z) : 0, sings = on && into === null && !party; far.gain.setTargetAtTime(sings ? close : 0, air.currentTime, 0.3); songs.step(close > 0 && live() && !party, close > 0 && sings, clock);
+      party = until(clock) < 120 || since(clock) < TOAST; booth.stand(on && party && into === null ? clock / 1000 : null, until(clock));
+      const close = ear ? hears(ear.eye.x, ear.eye.z) : 0, sings = on && into === null && !party; far.gain.setTargetAtTime(sings ? close : 0, air.currentTime, 0.3); songs.step(close > 0 && live() && !muted && !party, close > 0 && sings, clock);
     },
     /** The radio in the stand: which station, and who wants to know how it goes. */
     station: set.tune,
@@ -172,7 +172,7 @@ export function evening(snowy: (x: number, z: number) => number) {
       // The last ten seconds of the year, each with a thump you feel.
       const rest = Math.ceil(until(clock)); if (rest !== told) { told = rest; if (rest <= 10 && live()) { knock(air.currentTime, 0.7, 3.4, [filter('lowpass', 150)], [all, room]); strike(air.currentTime, 0.022); } }
       if (indoors(now.eye.z) !== inner) { inner = !inner; outside.gain.setTargetAtTime(inner ? 0.12 : 1, air.currentTime, 0.2); }
-      const from = inner ? LOUNGE : STAND, near = set.step(Math.hypot(now.eye.x - from.x, now.eye.z - from.z), aside(from, now), live() && !muted && !party); for (const part of [stage, hall]) part.gain.setTargetAtTime((1 - near) * (inner ? 0.2 : 1), air.currentTime, 0.3);
+      const from = inner ? LOUNGE : STAND, near = set.step(Math.hypot(now.eye.x - from.x, now.eye.z - from.z), aside(from, now), live() && !muted && !party); for (const part of [stage, hall]) part.gain.setTargetAtTime(muted ? 0 : (1 - near) * (inner ? 0.2 : 1), air.currentTime, 0.3);
       if (!live()) return;
       talk.gain.setTargetAtTime(0.075 * (1 - Math.exp(-now.crowd / 14)), air.currentTime, 0.6);
       listen(now); water.step(now.eye, now.right);

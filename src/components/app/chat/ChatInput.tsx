@@ -14,6 +14,7 @@ import { pastedGif } from '@/lib/pasted-gif';
 import { Loader2, Wand2, MessageCircleQuestion, FileText, Play, Lock, EyeOff, Timer, Plus, Languages } from "lucide-react";
 import Sparkles from "@/components/ui/cut-icons/assistant";
 import Reply from "@/components/ui/cut-icons/reply";
+import Camera from "@/components/ui/cut-icons/camera";
 import Paperclip from "@/components/ui/cut-icons/attach";
 import Images from "@/components/ui/cut-icons/images";
 
@@ -181,6 +182,7 @@ interface ChatInputProps {
   /** The mic also records round video notes: tap to switch, hold to record, slide up to lock. */
   videoNotes?: boolean;
   /** Notes can be sent to play one time (one-to-one chats). */
+  allowCamera?: boolean;
   playOnceNotes?: boolean;
   confirmVoice?: boolean;
   /**
@@ -192,7 +194,7 @@ interface ChatInputProps {
   quickPhotos?: boolean;
 }
 
-export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity, groupPhotos = false, onTipClick, onGiftClick, onScheduleClick, scheduledCount = 0, onPollClick, onNoteClick, sendDisabled, sendDisabledReason, isSendingFee, feeAmount, confirmBeforeSend, canSend, replyTo, onCancelReply, incomingFile, initialText, sharedInKey, incomingLink, onIncomingLinkApplied, thread, peerName, draftKey, allowDocuments = true, allowTimer = allowDocuments, voiceMaxDuration = 59, allowLock = false, videoNotes = false, playOnceNotes = false, confirmVoice = false, quickPhotos = false, autoFocus = false, phoneB = false, voiceAsPrimaryAction = phoneB }: ChatInputProps) {
+export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity, groupPhotos = false, onTipClick, onGiftClick, onScheduleClick, scheduledCount = 0, onPollClick, onNoteClick, sendDisabled, sendDisabledReason, isSendingFee, feeAmount, confirmBeforeSend, canSend, replyTo, onCancelReply, incomingFile, initialText, sharedInKey, incomingLink, onIncomingLinkApplied, thread, peerName, draftKey, allowDocuments = true, allowTimer = allowDocuments, voiceMaxDuration = 59, allowLock = false, videoNotes = false, allowCamera = false, playOnceNotes = false, confirmVoice = false, quickPhotos = false, autoFocus = false, phoneB = false, voiceAsPrimaryAction = phoneB }: ChatInputProps) {
   const { t: _copy } = _useCopy();
   const { t } = useTranslation();
   const [message, setMessage] = useDraft(draftKey, initialText ?? '');
@@ -250,6 +252,7 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
   // A document can go out locked too: they pay to download it.
   const [docLockPrice, setDocLockPrice] = useState<number | null>(null);
   const [audioPreview, setAudioPreview] = useState<{ file: File; blob: Blob; duration: number } | null>(null);
+  const cameraRef = useRef<HTMLInputElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => {
@@ -1191,6 +1194,9 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
         </div>
       )}
 
+      {allowDocuments && allowCamera && (
+        <input key={draftKey} ref={cameraRef} type="file" accept="image/*,video/*" capture="environment" onChange={handleAttachPick} hidden />
+      )}
       <input
         ref={fileInputRef}
         type="file"
@@ -1370,6 +1376,11 @@ export function ChatInput({ onSendMessage, onTypingActivity, onRecordingActivity
           </div>
           {trayOpen && (
             <div data-chat-tray className="grid grid-cols-4 gap-x-1 gap-y-3 px-0.5 pb-1 pt-3">
+              {allowDocuments && allowCamera && (
+                <TrayCell label={t('dm.opened.camera', 'Camera')} onClick={() => { setTrayOpen(false); cameraRef.current?.click(); }}>
+                  <Camera />
+                </TrayCell>
+              )}
               {allowDocuments && (
                 <TrayCell label={_copy('dm.attachFileOrAudio')} onClick={() => { setTrayOpen(false); fileInputRef.current?.click(); }}>
                   <Paperclip />
