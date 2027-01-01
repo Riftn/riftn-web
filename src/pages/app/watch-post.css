@@ -267,3 +267,26 @@
     }
   }
 }
+
+/* A joined post can extend beneath the desktop right rail, but it must never
+   grow past the viewport. Keep flex/grid media children shrinkable as the
+   rail and browser width change; otherwise the final slice of a video can be
+   painted outside the post scroller and appear cut off on the right. */
+@media (min-width: 1024px) {
+  [data-post-overlay]:has([data-watch-joined]) {
+    box-sizing: border-box;
+    max-width: calc(100vw - var(--app-feed-layer-left, var(--app-main-left, 0px)));
+    overflow-x: clip;
+  }
+
+  [data-post-overlay]:has([data-watch-joined]) [data-watch-post],
+  [data-feed-item][data-watch-joined],
+  [data-feed-item][data-watch-joined] [data-watch-body],
+  [data-feed-item][data-watch-joined] [data-media-full] {
+    min-width: 0;
+  }
+
+  [data-feed-item][data-watch-joined] [data-media-full] {
+    max-width: 100%;
+  }
+}
