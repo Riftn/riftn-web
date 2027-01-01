@@ -897,7 +897,7 @@ export function ActionBar({
   const tipPostId = tokenId != null ? String(tokenId) : postId;
   /** The gift this viewer sent, and the biggest one from anybody. The bigger takes the diamond's place. A live's row keeps its diamond. */
   const sentGift = usePostGift(compact ? null : tipPostId);
-  const topGift = usePostTopGift(compact || tokenId == null ? undefined : String(tokenId));
+  const topGift = usePostTopGift(compact ? undefined : tipPostId, tipCount);
   const postGift = biggerGift(topGift, sentGift);
   // Lit like a liked thumb once this viewer has commented here.
   const [viewerCommented, commentBurst] = useViewerCommentedPost(tokenId != null ? String(tokenId) : postId, isAuthenticated ? walletAddress : null);
