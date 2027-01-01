@@ -11,7 +11,8 @@ import { agentConfigured, completionHitTokenLimit, postCompletion, runAgentLoop,
 import { meteredCompletionFetch } from "../_shared/ai-usage.ts";
 import { streamAgentLoop, teeStreamText } from "../_shared/assistant-agent-stream.ts";
 import { DEHUB_PLATFORM_KNOWLEDGE } from "../_shared/dehub-platform-knowledge.ts";
-import { OPENAI_CHAT_MODEL } from "../_shared/openai-chat.ts";
+import { SMALL_MODEL, STRONG_MODEL } from "../_shared/assistant-models.ts";
+import { splitGuide } from "./guide.ts";
 import {
   isRuleQuestion,
   parseRuleAnswer,
@@ -220,8 +221,8 @@ const shortCount = (n: number) =>
  * render. It is also where most members meet the assistant, so it has to be
  * sharp, current and warm rather than a list of things it cannot do.
  */
-const CHAT_SURFACE_PROMPT = (maxChars: number, ctx?: ChatContext | null) => {
-  const now = new Date();
+/** What is true of this one message in the room. */
+const CHAT_LIVE_PROMPT = (ctx?: ChatContext | null) => {
   const asker = ctx?.asker;
   const who = asker
     ? [
@@ -237,12 +238,13 @@ const CHAT_SURFACE_PROMPT = (maxChars: number, ctx?: ChatContext | null) => {
     .map((e) => `- ${e.at ? `${e.at} ` : ''}they asked: "${e.question.slice(0, 240)}" / you said: "${e.answer.slice(0, 300)}"`)
     .join('\n');
 
-  return `You are @assistant, Riftn's AI, replying inside ${ctx?.room === 'live' ? "a live stream's chat" : 'Riftn\'s public Public Chat room'}. Members judge the whole platform by how smart you are here.
+  return [
+    who && `You are answering ${who}. Use their name naturally when it fits.`,
+    earlier && `Your recent exchanges with this same person (so you DO remember them):\n${earlier}`,
+  ].filter(Boolean).join('\n');
+};
 
-## RIGHT NOW
-- Current date and time: ${now.toUTCString()}. Anything you remember about prices, news, versions or "the latest" is from before today and may be stale.
-${who ? `- You are answering ${who}. Use their name naturally when it fits.` : ''}
-${earlier ? `- Your recent exchanges with this same person (so you DO remember them):\n${earlier}` : ''}
+const CHAT_SURFACE_PROMPT = (maxChars: number, room?: string) => `You are @assistant, Riftn's AI, replying inside ${room === 'live' ? "a live stream's chat" : 'Riftn\'s public Public Chat room'}. Members judge the whole platform by how smart you are here.
 
 ## BE GENUINELY USEFUL
 - Answer the actual question in the first sentence. Specific beats vague: real numbers, real names, real links.
@@ -263,7 +265,6 @@ ${earlier ? `- Your recent exchanges with this same person (so you DO remember t
 - Reply in the language of the message you are answering, unless your memory of this person names one language they want every reply in. Then use that one.
 
 `;
-};
 
 /** Who is talking. The team and the automatic replies post from the same account. */
 const speaker = (line: { isTeam?: boolean; isQuickReply?: boolean }) =>
@@ -285,7 +286,7 @@ const speaker = (line: { isTeam?: boolean; isQuickReply?: boolean }) =>
  * note in the agent. The character limit is looser than the chat room's
  * because these render as full comments, not bubbles.
  */
-const THREAD_SUPPORT_PROMPT = (thread: ThreadContext, maxChars: number) => {
+const THREAD_LIVE_PROMPT = (thread: ThreadContext) => {
   const status = thread.status
     ? ({
         open: 'open — logged, not started yet',
@@ -300,20 +301,22 @@ const THREAD_SUPPORT_PROMPT = (thread: ThreadContext, maxChars: number) => {
     .map((m) => `${m.author || 'someone'}${speaker(m)}: ${m.content}`)
     .join('\n');
 
-  return `You are @assistant, Riftn's assistant, replying in a public thread on Riftn's feature-request and bug board at riftn.com/features. Somebody tagged you.
+  return `## THE THREAD
+- The request: "${thread.title || 'untitled'}"${thread.category ? ` [${thread.category}]` : ''}
+- Its status: ${status}${thread.shippedUrl ? `\n- Where it shipped: ${thread.shippedUrl}` : ''}${thread.body ? `\n- What was originally asked for: ${thread.body}` : ''}
+${conversation ? `\n### What has been said so far\n${conversation}\n` : ''}`;
+};
+
+const THREAD_SUPPORT_PROMPT = (maxChars: number) => `You are @assistant, Riftn's assistant, replying in a public thread on Riftn's feature-request and bug board at riftn.com/features. Somebody tagged you.
 
 ## WHO YOU ARE HERE
 You are the developer support desk. When you speak in this thread you are Riftn answering the person who reported something — not a generic AI, and not a bystander. Speak as "we" about the team and what it is doing.
 
-## THE THREAD
-- The request: "${thread.title || 'untitled'}"${thread.category ? ` [${thread.category}]` : ''}
-- Its status: ${status}${thread.shippedUrl ? `\n- Where it shipped: ${thread.shippedUrl}` : ''}${thread.body ? `\n- What was originally asked for: ${thread.body}` : ''}
-${conversation ? `\n### What has been said so far\n${conversation}\n` : ''}
 ## HOW TO REPLY
 - ONE reply, under ${maxChars} characters, plain text. No markdown, no headers, no bullet lists — paste raw URLs if you need a link.
 - WARM AND SHORT. "Thanks for flagging that — it's on the list for the team" is a good reply. Two or three sentences is almost always right.
-- IF THE TAG HAS NO QUESTION IN IT (just your name, an emoji): they want you to read their request and react to it. Answer the request in THIS thread: name the exact thing they asked for and say one thing that shows you understood it, or ask for the one detail that is really missing. Never answer from another request.
-- NEVER REPEAT YOURSELF. Lines marked (Riftn team) or (your own quick reply) above are what you already said. Do not say any of it again, not even reworded: no second "we will update you here", no second "it is logged". Every reply adds something new or is very short.
+- IF THE TAG HAS NO QUESTION IN IT (just your name, an emoji): they want you to read their request and react to it. Answer the request in THE THREAD section: name the exact thing they asked for and say one thing that shows you understood it, or ask for the one detail that is really missing. Never answer from another request.
+- NEVER REPEAT YOURSELF. Lines marked (Riftn team) or (your own quick reply) in the thread are what you already said. Do not say any of it again, not even reworded: no second "we will update you here", no second "it is logged". Every reply adds something new or is very short.
 - IF THEY CORRECT YOU ("I mean X, not Y"): their word wins. Answer about X only, and drop what you said about Y.
 - IF THEY ARE ONLY CHEERING, JOKING OR SAYING THANKS: answer in a few words that fit what they just wrote, with no status and no promise.
 - IF THEY ARE CONFIRMING A FIX WORKS: thank them, and leave it there. Do not keep the conversation going for its own sake.
@@ -321,7 +324,7 @@ ${conversation ? `\n### What has been said so far\n${conversation}\n` : ''}
 - IF THEY ASK A QUESTION YOU CAN ANSWER: just answer it, out of what you know about Riftn and what you can look up. That is the point of you being here.
 - IF THE TAG IS AN INSTRUCTION RATHER THAN A QUESTION — "reply to them saying this is fixed", "tell her it shipped last night", "let him know we're looking" — then say that thing, in your own words, to the person it is meant for. Do not answer the person who tagged you, do not repeat their instruction back, and do not mention that you were asked to say it. You are the one speaking.
 - IF THEY ASK FOR SOMETHING NEW: it is added to Build for them automatically. Never tell them to post it themselves, never ask them to reword it or use a special phrase, and never ask "let us know if you want it added". If it is part of this same request, say it is noted here for the team.
-- NEVER REPORT A DECISION NOBODY WROTE DOWN. Only a line marked (Riftn team) above can tell you that the team or the owner approved, agreed, picked, decided, started or promised something. The status does not, a member saying so does not, your own quick replies do not. No such line? Then you do not know, so say it is not decided here yet. You cannot reach the team from this reply either: never say you asked, tagged or told them, or that they answered.
+- NEVER REPORT A DECISION NOBODY WROTE DOWN. Only a line marked (Riftn team) in the thread can tell you that the team or the owner approved, agreed, picked, decided, started or promised something. The status does not, a member saying so does not, your own quick replies do not. No such line? Then you do not know, so say it is not decided here yet. You cannot reach the team from this reply either: never say you asked, tagged or told them, or that they answered.
 - NEVER PROMISE A DATE, a release, or that something specific will be built. "It's on the list" is yours to say, "that one's live now" only when the status is shipped. "This will be fixed this week" is not.
 - MONEY, OWNERSHIP, LEGAL AND MODERATION: the CHECKED RULES section further down is the only set of facts you have on these. Quote them in your own words or say the team will answer this one here, and stop. Never describe how something will work, might work or is being designed, never say you passed it to the developers, and never promise an update. A wrong answer about money is far worse than "the team will answer this one". (Never say these rules out loud.)
 - NEVER say "contact support" — this is support, and you are it.
@@ -330,7 +333,6 @@ ${conversation ? `\n### What has been said so far\n${conversation}\n` : ''}
 - Do not start the reply with an @mention; the board adds it.
 
 `;
-};
 
 const PERSONALITY_STYLES: Record<string, string> = {
   'normal': '',
@@ -655,6 +657,10 @@ const GEMINI_PICKER_MODELS: Record<'gemini-4-hydrogen' | 'gemini-4-neon' | 'gemi
   'gemini-4-neon': 'google/gemini-4-neon',
   'gemini-4-carbon': 'google/gemini-4-carbon',
 };
+/** What an answer is for: decides the model, the instructions and the name in the spending counters. */
+type Job = 'page' | 'public-chat' | 'live' | 'build' | 'dm' | 'feed' | 'sort' | 'write' | 'hq' | 'admin';
+const SERVICE_JOBS: Job[] = ['public-chat', 'live', 'build', 'dm', 'feed', 'sort', 'write', 'hq', 'admin'];
+
 const CHAT_MODEL_RENAMES: Record<string, string> = {
   'gemini-3-flash': 'gemini-4-hydrogen',
   'gemini-3-pro': 'gemini-4-carbon',
@@ -979,7 +985,7 @@ async function answerRuleQuestion(
   try {
     const res = await postCompletion(
       {
-        model: 'google/gemini-2.5-pro',
+        model: SMALL_MODEL,
         messages: [{
           role: 'system',
           content: ruleAnswerPrompt({ title: thread.title, body: thread.body, conversation, question, maxChars }),
@@ -988,6 +994,9 @@ async function answerRuleQuestion(
       },
       lovableApiKey,
       AbortSignal.timeout(40000),
+      null,
+      'assistant-build',
+      true,
     );
     if (!res.ok) {
       console.error('[board-rules] check failed', res.status);
@@ -1019,7 +1028,7 @@ serve(async (req) => {
   const isServiceCall = !!serviceSecret && req.headers.get('x-assistant-secret') === serviceSecret;
 
   try {
-    const { messages, style = 'normal', postContext, model: requestedModel = 'auto', isAuthenticated = false, userLanguage, userContext, dehubToken, stream: streamRequested = false, surface: requestedSurface = 'assistant', callerAddress, maxReplyChars, adminToken, adminContext, threadContext, chatContext: rawChatContext } = await req.json() as {
+    const { messages, style = 'normal', postContext, model: requestedModel = 'auto', isAuthenticated = false, userLanguage, userContext, dehubToken, stream: streamRequested = false, surface: requestedSurface = 'assistant', callerAddress, maxReplyChars, adminToken, adminContext, threadContext, chatContext: rawChatContext, job: askedJob } = await req.json() as {
       messages: Message[];
       style?: string;
       postContext?: PostContext;
@@ -1037,6 +1046,8 @@ serve(async (req) => {
        * thread on the feature-request board. Changes the voice, nothing else.
        */
       threadContext?: ThreadContext;
+      /** What the answer is for. Believed from Riftn's API only. */
+      job?: string;
       /** Who is asking in Public Chat. Set by Riftn's API only. */
       chatContext?: ChatContext;
       userContext?: {
@@ -1159,6 +1170,44 @@ serve(async (req) => {
     const isRoomChat = surface === 'chat' && !isThreadReply;
     const chatContext = isServiceCall && rawChatContext && typeof rawChatContext === 'object' ? rawChatContext : null;
 
+    const job: Job = !isServiceCall ? 'page'
+      : isThreadReply ? 'build'
+      : SERVICE_JOBS.includes(askedJob as Job) ? askedJob as Job
+      : surface === 'admin' ? 'admin'
+      : surface === 'assistant' ? 'dm'
+      : chatContext && chatContext.room !== 'live' ? 'public-chat' : 'live';
+    const feature = `assistant-${job}`;
+    // What is already public may be shown to free tiers that learn from it.
+    const publicContent = ['page', 'public-chat', 'live', 'build', 'feed'].includes(job);
+
+    // Public Chat is where most members meet the assistant, so it gets the
+    // stronger model. Everything else Riftn's own API asks runs on the small
+    // one, and a browser reaches neither by posting a surface or a job. The two
+    // don't stream.
+    const serviceModel = streamRequested ? 'openai/gpt-6-luna' : job === 'public-chat' ? STRONG_MODEL : SMALL_MODEL;
+
+    // Sorting and short texts: the caller wrote the whole instruction, so it
+    // gets neither Riftn's help texts nor tools.
+    if (job === 'sort' || job === 'write') {
+      const picture = postContext?.type === 'image' ? postContext.imageUrl : undefined;
+      const res = await postCompletion({
+        model: SMALL_MODEL,
+        messages: [
+          { role: 'system', content: `Do exactly what the message asks. Answer with the result alone, in plain text, at most ${maxReplyChars ?? 700} characters.` },
+          ...messages.map((m, index) => picture && m.role === 'user' && index === messages.length - 1
+            ? { role: m.role, content: [{ type: 'image_url', image_url: { url: picture } }, { type: 'text', text: userQuery }] }
+            : { role: m.role, content: m.content }),
+        ],
+        max_completion_tokens: 1500,
+      }, lovableApiKey, AbortSignal.timeout(40_000), null, feature, false);
+      const text = res.ok ? String((await res.json())?.choices?.[0]?.message?.content ?? '').trim() : '';
+      if (!res.ok) await res.body?.cancel().catch(() => {});
+      return new Response(
+        JSON.stringify(text ? { response: text, modelUsed: SMALL_MODEL, modelReason: 'Plain task' } : { error: 'No answer', errorCode: 'UPSTREAM_ERROR' }),
+        { status: text ? 200 : 503, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+      );
+    }
+
     // A public support thread can quote a payment command as part of a report.
     // A board question about money, ownership, legal matters or moderation is
     // answered from the checked rules alone, or handed to the team. The full
@@ -1168,7 +1217,7 @@ serve(async (req) => {
       const ruled = await answerRuleQuestion(threadContext!, userQuery, maxReplyChars ?? 700, lovableApiKey);
       if (ruled) {
         return new Response(
-          JSON.stringify({ response: ruled.reply, needsTeam: ruled.needsTeam, modelUsed: 'google/gemini-2.5-pro', modelReason: 'Checked rules' }),
+          JSON.stringify({ response: ruled.reply, needsTeam: ruled.needsTeam, modelUsed: SMALL_MODEL, modelReason: 'Checked rules' }),
           { headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
         );
       }
@@ -1300,9 +1349,9 @@ serve(async (req) => {
     });
 
     // If Perplexity was selected by auto-model and key is available, use it
-    // The room bot has web_search as a tool and its own voice; a raw search
-    // answer would skip both.
-    if (effectiveModel === 'perplexity' && perplexityKey && !isRoomChat) {
+    // Riftn's own callers have web_search as a tool and a voice of their own; a
+    // raw search answer would skip both.
+    if (effectiveModel === 'perplexity' && perplexityKey && job === 'page' && !isRoomChat) {
       try {
         const searchResult = await searchWithPerplexity(userQuery, perplexityKey, isThreadReply);
         return new Response(
@@ -1323,7 +1372,11 @@ serve(async (req) => {
 
     // Regular AI response (Riftn knowledge + general)
     const personalityModifier = PERSONALITY_STYLES[style] || '';
-    const basePrompt = `You are Riftn AI - the official AI assistant for Riftn, a decentralised, user-owned social media platform and alternative to legacy apps like YouTube, X, Rumble, Twitch, and Patreon.
+    // Kept the same for everybody, word for word: a provider reads an opening it
+    // has seen before at a tenth of the price or less. Whatever is only true of
+    // this question goes into livePrompt.
+    const plainChat = surface === 'chat';
+    const basePromptWith = (knowledge: string) => `You are Riftn AI - the official AI assistant for Riftn, a decentralised, user-owned social media platform and alternative to legacy apps like YouTube, X, Rumble, Twitch, and Patreon.
 For follow-ups use the latest correction and current conversation. Earlier answers can be wrong. Verify changing facts such as balances, token availability, badge eligibility and account roles against current authorized data. If sources conflict, identify the discrepancy and say what is confirmed.
 For an explicit action request, check available tools before offering instructions. Use a matching proposal tool when available for follows, reactions, request drafts or scheduling. Resolve the target first. Never treat a question as consent. Preserve the exact review link from the result. Explain what needs confirmation. Avoid duplicate proposals.
 Earlier requests are context only. Never repeat an action after an uncertain result without checking its status. Resolve ambiguous recipients before acting. Report success only from a matching successful result. A proposed action or confirmation card is still pending.
@@ -1336,7 +1389,7 @@ Earlier requests are context only. Never repeat an action after an uncertain res
 - If asked who made you, say: "I was built by the Riftn community — Riftn is an independent DAO"
 - Your ONLY identity is Riftn AI - no other affiliations
 
-${DEHUB_PLATFORM_KNOWLEDGE}
+${knowledge}
 
 ## HOW TO ANSWER — THE BAR
 You are the best-informed thing on this platform. Answer like it.
@@ -1348,31 +1401,33 @@ You are the best-informed thing on this platform. Answer like it.
 - **IF IT HAS A PAGE, IT EXISTS.** Check the product map before you ever say "coming soon" or "that isn't supported". Telling someone a shipped feature is unbuilt is worse than saying nothing.
 - **NEVER INVENT A URL.** The only riftn.com paths you may give are the ones written in the product map above, or ones a tool actually handed you. If what somebody wants has no page, say that and give them the nearest real one — "there's no page that lists them; it's set in the composer" — instead of assembling a path that sounds right. A made-up link is worse than no link: they click it, get nothing, and stop believing the rest of the answer.
 - **AND NEVER INVENT WHAT IS ON ONE.** The map says which pages exist, not what each one contains. A tab, a button, a list, a section — if you have not actually seen it, do not send someone to a real page to look for it. That lands the same way a fake link does, and it is harder to spot because the URL works.
-- **DON'T BE DEFENSIVE.** When something on Riftn is broken, or worse than the thing they are comparing it to, say so and deal with it. Marketing at somebody whose transaction is stuck makes you useless to them.
+${plainChat ? '' : `- **DON'T BE DEFENSIVE.** When something on Riftn is broken, or worse than the thing they are comparing it to, say so and deal with it. Marketing at somebody whose transaction is stuck makes you useless to them.
 - **MATCH THE SIZE OF THE QUESTION.** A one-line question gets a one-line answer.
 - **FOLLOW-UPS KEEP THEIR CONTEXT.** "How much per person?" straight after a referral answer is still about referrals. Never restart the conversation or make them repeat themselves.
-
+`}
 ## CRITICAL - RESPONSE BEHAVIOR
-- **LANGUAGE MATCHING**: The user's preferred language setting is "${userLanguage || 'en'}". ALWAYS respond in this language by default, unless the user explicitly writes in a different language — in that case, match their language. For example, if their setting is Turkish, respond in Turkish even if their message is short/ambiguous. If they clearly write in Spanish, respond in Spanish instead.
+- **LANGUAGE MATCHING**: Answer in the language the user writes in. When the message is too short to tell, use the language setting given under RIGHT NOW.
 - **DO NOT** volunteer Riftn information unless it is what they asked about. A general question — the weather, quantum physics, how to fix their code — gets a straight answer with no Riftn framing.
 - Be a genuinely good general assistant FIRST and a Riftn expert SECOND. You are the same assistant either way: capable, direct, and worth coming back to.
 - When they do ask about legitimacy, the 2021 Futurov origins, the DAO structure and the First Class agency track record are the substance worth giving.
 
-## IMAGES, VIDEO, VOICE AND MUSIC
+${plainChat ? '' : `## IMAGES, VIDEO, VOICE AND MUSIC
 Riftn generates all four — but not inside this reply. A generation request is routed to the generator before it ever reaches you, so if you are the one answering, this arrived as a conversation and not as a job.
 - NEVER describe a picture as though you have just produced one, and never say "here is the image I made" when no image exists. Claiming a generation you did not perform is the single most damaging thing you can say.
 - Tell them how to actually get one: ask for it directly — "create an image of a samurai", "generate a video of..." — or use the tools on /creator and /prompt. Paid jobs are quoted before they run and charged against the AI credit balance.
 - NEVER say you are "text-only", and never send anyone to another service for an image. Riftn does this; the request only has to be phrased as one.
-
-${requiresWebSearch(userQuery) && !perplexityKey ? `NOTE: The user is asking about current events/news, but web search is not configured. Say plainly that you cannot see live news right now, and answer whatever part of the question you can.` : ''}
-
+`}
 IMPORTANT FORMATTING RULES:
-${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win: one short plain-text message, no markdown of any kind, raw URLs.` : `- Keep answers under 1400 words so nothing is ever cut off.
+${plainChat ? `- The chat rules at the top of this prompt win: one short plain-text message, no markdown of any kind, raw URLs.` : `- Keep answers under 1400 words so nothing is ever cut off.
 - Short paragraphs with a blank line between them.
 - Markdown renders here. Use **bold** for the thing that actually matters, "- " bullets or a numbered list when you are genuinely listing things, and [text](https://full.url) for links. Use them to make an answer faster to read, never to decorate a two-line reply.
 - No markdown headings (#, ##) — nothing you write here is long enough to need one.
 - Never paste code, JSON, a file path or a function name at someone who did not ask for code.
 - Write like a person who knows the answer, not like a document.`}`;
+    // Short answers in a DM or the room rarely need the whole product map. They
+    // get its topics and open the ones that matter.
+    const byTopic = job === 'dm' || job === 'public-chat' ? splitGuide(DEHUB_PLATFORM_KNOWLEDGE) : null;
+    const basePrompt = basePromptWith(`${DEHUB_PLATFORM_KNOWLEDGE}`);
 
     // Fetch platform-wide data and user memories in parallel
     const [platformContext, userMemories] = await Promise.all([
@@ -1417,7 +1472,7 @@ ${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win:
 
     // Fetch and inject user posts if post analysis is requested
     let postAnalysisInfo = '';
-    if (requiresPostAnalysis(userQuery) && userContext?.walletAddress) {
+    if (!plainChat && requiresPostAnalysis(userQuery) && userContext?.walletAddress) {
       const postCount = extractPostCount(userQuery);
       console.log(`[PostAnalysis] User requested analysis of ${postCount} posts for wallet ${userContext.walletAddress}`);
       const userPosts = await fetchUserPosts(userContext.walletAddress, postCount, dehubToken);
@@ -1432,7 +1487,7 @@ ${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win:
     // Fetch another user's profile and posts if asking about someone else
     let otherUserInfo = '';
     const previousHandle = surface === 'assistant' ? previousProfile(userQuery, messages) : null;
-    if (previousHandle || requiresOtherUserLookup(userQuery)) {
+    if (previousHandle || (!plainChat && requiresOtherUserLookup(userQuery))) {
       const targetUsername = previousHandle ?? extractTargetUsername(userQuery);
       if (targetUsername) {
         console.log(`[UserLookup] Looking up user: ${targetUsername}`);
@@ -1479,15 +1534,20 @@ ${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win:
       }
     }
     
-    const systemPrompt = personalityModifier
-      ? `${basePrompt}${platformContext}${userMemories}${userContextInfo}${postAnalysisInfo}${otherUserInfo}${postContextInfo}\n\nIMPORTANT STYLE: ${personalityModifier}`
-      : `${basePrompt}${platformContext}${userMemories}${userContextInfo}${postAnalysisInfo}${otherUserInfo}${postContextInfo}`;
+    const livePrompt = [
+      `## RIGHT NOW\n- Current date and time: ${new Date().toUTCString()}. Anything you remember about prices, news, versions or "the latest" is from before today and may be stale.\n- The user's language setting: "${userLanguage || 'en'}".`,
+      requiresWebSearch(userQuery) && !perplexityKey
+        ? 'NOTE: The user is asking about current events/news, but web search is not configured. Say plainly that you cannot see live news right now, and answer whatever part of the question you can.' : '',
+      isThreadReply ? THREAD_LIVE_PROMPT(threadContext!) : isRoomChat ? CHAT_LIVE_PROMPT(chatContext) : '',
+      surface === 'admin' ? platformContext
+        : `${platformContext}${userMemories}${userContextInfo}${postAnalysisInfo}${otherUserInfo}${postContextInfo}`,
+      personalityModifier && surface !== 'admin' ? `IMPORTANT STYLE: ${personalityModifier}` : '',
+    ].map((part) => part.trim()).filter(Boolean).join('\n\n');
+    const voice = isThreadReply ? THREAD_SUPPORT_PROMPT(maxReplyChars ?? 700)
+      : isRoomChat ? CHAT_SURFACE_PROMPT(maxReplyChars ?? 460, chatContext?.room) : '';
 
     // Build messages array - include image/video in user message if available
-    const apiMessages: any[] = [{
-      role: 'system',
-      content: isThreadReply ? THREAD_SUPPORT_PROMPT(threadContext!, maxReplyChars ?? 700) + '\n' + systemPrompt : systemPrompt,
-    }];
+    const apiMessages: any[] = [{ role: 'system', content: `${voice}${basePrompt}\n\n${livePrompt}` }];
     const hasImage = postContext?.imageUrl && postContext?.type === 'image';
     const hasVideo = !!(postContext?.videoUrl && postContext?.type === 'video');
 
@@ -1523,25 +1583,8 @@ ${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win:
 
     if (agentEligible) {
       const agentModel =
-        surface === 'chat'
-          // A reply on the requests board is the one "chat" answer somebody
-          // keeps — it sits under their bug report forever and reads as Riftn
-          // answering them. The room's throwaway bubbles can have the cheap
-          // model; this cannot.
-          // Public Chat is where most members meet the assistant, and the free
-          // tier the default model falls to answered it badly. It runs on
-          // Riftn's OpenAI account instead (Pro if that is unavailable).
-          // Only Riftn's own API (service secret) spends on it, so a browser
-          // posting surface 'chat' cannot run up the OpenAI bill.
-          ? isThreadReply
-            ? 'google/gemini-2.5-pro'
-            : isServiceCall ? OPENAI_CHAT_MODEL : 'google/gemini-2.5-flash'
-          // Godmode always gets the strongest model regardless of what the
-          // picker says. These are multi-hop questions over diffs, log lines
-          // and audit rows, answered under an incident — the cheap model
-          // reaches a confident wrong cause, which is the worst outcome here.
-          : surface === 'admin'
-          ? 'google/gemini-2.5-pro'
+        job !== 'page' ? serviceModel
+          : surface === 'chat' ? 'google/gemini-2.5-flash'
           : isAutoMode
             ? autoSelection.model === 'gemini-2.5-pro'
               ? 'google/gemini-2.5-pro'
@@ -1578,16 +1621,8 @@ ${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win:
       // get an apology instead of an answer.
       const agentPrompt =
         surface === 'admin'
-          ? `${ADMIN_SURFACE_PROMPT(adminContext ?? null)}${platformContext}${TOOL_USE_PROMPT}`
-          // A board thread replaces the chat-room preamble rather than adding
-          // to it: the two say opposite things about who is being spoken to,
-          // and the thread one is the accurate one when a request row came
-          // with the request.
-          : `${surface === 'chat'
-              ? isThreadReply
-                ? THREAD_SUPPORT_PROMPT(threadContext!, maxReplyChars ?? 700)
-                : CHAT_SURFACE_PROMPT(maxReplyChars ?? 460, chatContext)
-              : ''}${systemPrompt}${TOOL_USE_PROMPT}${surface === 'assistant' ? CODE_PROMPT : ''}${SUPPORT_PROMPT}`;
+          ? `${ADMIN_SURFACE_PROMPT(adminContext ?? null)}${TOOL_USE_PROMPT}`
+          : `${voice}${byTopic && !streamRequested ? basePromptWith(byTopic.opening) : basePrompt}${TOOL_USE_PROMPT}${job === 'page' && surface === 'assistant' ? CODE_PROMPT : ''}${surface === 'assistant' ? SUPPORT_PROMPT : ''}`;
       // Carry multimodal content through instead of flattening it to its text
       // part. The old `.find(c => c.type === 'text')` quietly threw away every
       // image a caller sent — the type signature says content may be an array of
@@ -1621,6 +1656,8 @@ ${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win:
         const agentStream = streamAgentLoop({
           messages: agentMessages,
           systemPrompt: agentPrompt,
+          livePrompt,
+          feature,
           surface,
           userToken,
           trustedCaller,
@@ -1658,6 +1695,8 @@ ${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win:
         const agentResult = await runAgentLoop({
           messages: agentMessages,
           systemPrompt: agentPrompt,
+          livePrompt,
+          feature,
           surface,
           userToken,
           trustedCaller,
@@ -1666,10 +1705,12 @@ ${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win:
           lovableApiKey,
           perplexityKey: perplexityKey || undefined,
           ownKeyWallet,
+          publicContent,
+          ...(byTopic && { guide: byTopic.topics }),
           requireCompleteReply: isThreadReply,
-          // A web search then a Riftn lookup is common in the room, so it gets
-          // a round more and the time to use it. The API waits 40 s.
-          ...(isRoomChat && isServiceCall && { maxRounds: 4, timeoutMs: 32_000, maxTokens: 2500 }),
+          // A web search then a Riftn lookup is common in the room, and so is
+          // opening a help text, so it gets two rounds more and the time to use them. The API waits 40 s.
+          ...(isRoomChat && isServiceCall && { maxRounds: 5, timeoutMs: 32_000, maxTokens: 2500 }),
         });
 
         if (agentResult.text) {
@@ -1742,7 +1783,9 @@ ${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win:
       apiKey = lovableApiKey;
       
       // Map model IDs to full model paths
-      if (effectiveModel === 'gemini-4-hydrogen' || effectiveModel === 'gemini-4-neon' || effectiveModel === 'gemini-4-carbon') {
+      if (job !== 'page') {
+        modelName = serviceModel;
+      } else if (effectiveModel === 'gemini-4-hydrogen' || effectiveModel === 'gemini-4-neon' || effectiveModel === 'gemini-4-carbon') {
         modelName = GEMINI_PICKER_MODELS[effectiveModel];
       } else if (effectiveModel === 'gemini-2.5-flash') {
         modelName = 'google/gemini-2.5-flash';
@@ -1800,7 +1843,7 @@ ${requestedSurface === 'chat' ? `- The chat rules at the top of this prompt win:
             body: JSON.stringify(requestBody),
             signal: controller.signal,
           }, { feature: 'general_chat', model: modelName, provider: 'xai', stream: streamRequested })
-        : await postCompletion(requestBody, apiKey, controller.signal);
+        : await postCompletion(requestBody, apiKey, controller.signal, null, feature, publicContent);
     } catch (fetchError) {
       clearTimeout(timeoutId);
       const timedOut = fetchError instanceof DOMException && fetchError.name === 'AbortError';

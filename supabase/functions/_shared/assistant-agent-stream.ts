@@ -125,7 +125,7 @@ export function streamAgentLoop(opts: AgentOptions): ReadableStream<Uint8Array> 
         }));
 
         const convo: Array<Record<string, unknown>> = [
-          { role: 'system', content: systemPrompt },
+          { role: 'system', content: opts.livePrompt ? `${systemPrompt}\n\n${opts.livePrompt}` : systemPrompt },
           ...messages.map((m) => ({ role: m.role, content: m.content })),
         ];
 
@@ -154,6 +154,7 @@ export function streamAgentLoop(opts: AgentOptions): ReadableStream<Uint8Array> 
               lovableApiKey,
               abort.signal,
               ownKeyWallet,
+              opts.feature,
             );
             // Only retry a completion before reading a single streamed token.
             // Previously executed tools stay in convo and are never replayed here.

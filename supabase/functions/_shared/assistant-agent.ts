@@ -19,67 +19,36 @@ import { missingCards, rememberCard } from './assistant-context.ts';
 
 import { aiChat } from './ai-chat.ts';
 import { meteredCompletionFetch } from './ai-usage.ts';
-import { OPENAI_CHAT_MODEL, openAiChat } from './openai-chat.ts';
+import { apiBase } from './api-base.ts';
+import { allowance } from './assistant-budget.ts';
+import { assistantCompletion, isAssistantModel } from './assistant-models.ts';
 
-const DEHUB_API_BASE = (Deno.env.get('DEHUB_API_BASE') || 'https://api.dehub.io').replace(/\/$/, '');
+const DEHUB_API_BASE = apiBase();
 const SERVICE_SECRET = Deno.env.get('ASSISTANT_SERVICE_SECRET') || '';
 
 /** The default tier — nearly all assistant traffic. */
 export const DEFAULT_MODEL = 'google/gemini-2.5-flash';
 
-/** Where the OpenAI chat route lands when OpenAI cannot answer. */
-export const CHAT_FALLBACK_MODEL = 'google/gemini-2.5-pro';
-
 /**
- * One model round. The default tier goes Google-direct through aiChat like
- * every other text feature. Pro uses the exact requested model directly when
- * available, then the same model through the gateway. Other unsupported models
- * keep the existing gateway route. Shared rounds record provider usage.
+ * One model round. Riftn's own callers (Public Chat, Build, DMs) name one of
+ * the two assistant sizes and go through assistant-models.ts, which holds the
+ * daily limit. Everything else is the shared router, like every text feature.
  */
 export async function postCompletion(
   body: Record<string, unknown>,
   lovableApiKey: string,
   signal: AbortSignal,
   ownKeyWallet?: string | null,
+  feature = 'assistant-page',
+  publicContent = body.model === DEFAULT_MODEL,
 ): Promise<Response> {
-  // Public Chat's bot runs on Riftn's OpenAI account. If that is unavailable
-  // it falls back to Pro, never to the free tiers it was moved off.
-  if (body.model === OPENAI_CHAT_MODEL) {
-    const answered = await openAiChat(body, signal);
-    if (answered) return answered.response;
-    return aiChat({ ...body, model: CHAT_FALLBACK_MODEL }, {
-      signal, label: 'assistant', publicContent: false, noFree: true, gatewayKey: lovableApiKey,
-    });
-  }
-  // Assistant conversations may use the training free tier (owner's call);
-  // DMs, suggested replies and the coach stay private.
-  const res = await aiChat(body, {
-    signal, label: 'assistant', publicContent: body.model === DEFAULT_MODEL, gatewayKey: lovableApiKey, ownKeyWallet,
-  });
-  // When Google and the gateway are both out of paid quota (402) or rate
-  // limited (429), every member's Assistant goes quiet at once. Riftn's own
-  // OpenAI account answers instead. A member's own saved key never falls
-  // through to ours.
-  if (shouldUseOpenAiFallback(res)) {
-    await res.body?.cancel().catch(() => {});
-    const answered = await openAiChat(body, signal);
-    if (answered) {
-      console.warn(`[Agent] gateway ${res.status}, answered on ${answered.model}`);
-      return answered.response;
-    }
-    return new Response(JSON.stringify({ error: { message: `AI provider unavailable (${res.status})` } }), {
-      status: res.status, headers: { 'Content-Type': 'application/json' },
-    });
-  }
-  return res;
-}
-
-/** True when a round failed on billing or quota and no member key was used. */
-export function shouldUseOpenAiFallback(res: Response): boolean {
-  if (res.ok) return false;
-  if (res.headers.get('x-own-key-error')) return false;
-  if (![402, 429].includes(res.status)) return false;
-  return res.headers.get('x-ai-route') === 'gateway';
+  if (isAssistantModel(body.model)) return assistantCompletion(body, { signal, feature, publicContent });
+  // Conversations on the Assistant page may use the training free tier (owner's
+  // call); suggested replies and the coach stay private.
+  // After the daily limit only the free tiers are left, unless the person pays
+  // with their own key.
+  const skipGateway = feature.startsWith('assistant-') && !ownKeyWallet && (await allowance()) === 'none';
+  return aiChat(body, { signal, label: feature, publicContent, gatewayKey: lovableApiKey, ownKeyWallet, ...(skipGateway && { skipGateway }) });
 }
 
 /**
@@ -124,7 +93,16 @@ export interface AgentResult {
 
 export interface AgentOptions {
   messages: Array<{ role: string; content: unknown }>;
+  /** The rules. Keep it the same for everybody: providers charge a tenth or less for an opening they have read before. */
   systemPrompt: string;
+  /** What is only true of this question: the time, who asks, the thread. Sent after the rules. */
+  livePrompt?: string;
+  /** Name in the daily spending counters. */
+  feature?: string;
+  /** The answer is public, so free tiers that learn from it may help out. */
+  publicContent?: boolean;
+  /** Help texts the model opens by topic instead of carrying all of them. */
+  guide?: Record<string, string>;
   surface: AgentSurface;
   /**
    * The asking user's Riftn access token, forwarded to the API so it can verify
@@ -227,6 +205,27 @@ export const WEB_SEARCH_TOOL: ToolCatalogEntry = {
   },
 };
 
+export const GUIDE_TOOL = 'riftn_guide';
+
+/** Opens the help texts about Riftn itself by topic. Runs here: the texts ship with this function. */
+export const guideTool = (guide: Record<string, string>): ToolCatalogEntry => ({
+  name: GUIDE_TOOL,
+  scope: 'public',
+  description:
+    'Read what Riftn has written down about itself: pages and where they are, sign-in, the token, fees, going live, ' +
+    'rules and common questions. Ask for every topic that could hold the answer at once.',
+  parameters: {
+    type: 'object',
+    properties: { topics: { type: 'array', items: { type: 'string', enum: Object.keys(guide) } } },
+    required: ['topics'],
+  },
+});
+
+export function readGuide(guide: Record<string, string>, topics: unknown): unknown {
+  const asked = (Array.isArray(topics) ? topics : [topics]).filter((t): t is string => typeof t === 'string' && Object.prototype.hasOwnProperty.call(guide, t));
+  return asked.length ? { text: asked.map((t) => guide[t]).join('\n\n') } : { error: 'No such topic', topics: Object.keys(guide) };
+}
+
 // ── Execution ──────────────────────────────────────────────────────────────
 
 export async function executeDeHubTool(
@@ -295,6 +294,10 @@ export async function runAgentLoop(opts: AgentOptions): Promise<AgentResult> {
     messages,
     requireCompleteReply = false,
     systemPrompt,
+    livePrompt,
+    feature,
+    publicContent,
+    guide,
     surface,
     userToken,
     trustedCaller,
@@ -333,14 +336,20 @@ export async function runAgentLoop(opts: AgentOptions): Promise<AgentResult> {
   } catch (err) {
     console.error('[Agent] tool catalog unavailable, answering without tools:', err);
   }
-  const allTools = [...catalog, WEB_SEARCH_TOOL];
+  const allTools = [...catalog, WEB_SEARCH_TOOL, ...(guide ? [guideTool(guide)] : [])];
   const toolSchemas = allTools.map((t) => ({
     type: 'function' as const,
     function: { name: t.name, description: t.description, parameters: t.parameters },
   }));
 
+  // These two read a repeated opening at a fraction of the price, and the tools
+  // are part of it. So they stay listed and are switched off by name instead.
+  const withoutTools = isAssistantModel(model) ? { tools: toolSchemas, tool_choice: 'none' } : {};
+
   const convo: Array<Record<string, unknown>> = [
-    { role: 'system', content: systemPrompt },
+    ...(livePrompt && isAssistantModel(model)
+      ? [{ role: 'system', content: systemPrompt }, { role: 'system', content: livePrompt }]
+      : [{ role: 'system', content: livePrompt ? `${systemPrompt}\n\n${livePrompt}` : systemPrompt }]),
     ...messages.map((m) => ({ role: m.role, content: m.content })),
   ];
 
@@ -368,12 +377,14 @@ export async function runAgentLoop(opts: AgentOptions): Promise<AgentResult> {
         {
           model,
           messages: convo,
-          ...(isFinalRound ? {} : { tools: toolSchemas }),
+          ...(isFinalRound ? withoutTools : { tools: toolSchemas }),
           max_completion_tokens: maxTokens,
         },
         lovableApiKey,
         controller.signal,
         ownKeyWallet,
+        feature,
+        publicContent,
       );
       if (!res.ok) throw new Error(`Gateway ${res.status}: ${(await res.text()).slice(0, 300)}`);
       data = await res.json();
@@ -400,7 +411,7 @@ export async function runAgentLoop(opts: AgentOptions): Promise<AgentResult> {
     // message to precede its tool results.
     // Only the portable fields. Groq's gpt-oss adds `reasoning`, and echoing
     // it back is a 400 on the next round.
-    convo.push({ role: 'assistant', content: choice.content ?? '', tool_calls: choice.tool_calls });
+    convo.push({ role: 'assistant', content: choice.content ?? '', tool_calls: choice.tool_calls, ...(choice.turn && { turn: choice.turn }) });
 
     const results = await Promise.all(
       toolCalls.map(async (call: any) => {
@@ -418,6 +429,8 @@ export async function runAgentLoop(opts: AgentOptions): Promise<AgentResult> {
           output =
             name === 'web_search'
               ? await executeWebSearch(String(args.query || ''), perplexityKey)
+              : guide && name === GUIDE_TOOL
+              ? readGuide(guide, args.topics)
               : await executeDeHubTool(name, args, userToken, surface, adminToken, trustedCaller);
         } catch (err) {
           output = { error: err instanceof Error ? err.message : 'Tool threw' };
@@ -463,11 +476,14 @@ export async function runAgentLoop(opts: AgentOptions): Promise<AgentResult> {
               : 'Answer now using only what you have already looked up. Do not request more data.',
           },
         ],
+        ...withoutTools,
         max_completion_tokens: maxTokens,
       },
       lovableApiKey,
       salvage.signal,
       ownKeyWallet,
+      feature,
+      publicContent,
     );
     if (!finalRes.ok) throw new Error(`Gateway ${finalRes.status} on final turn`);
     const finalData = await finalRes.json();

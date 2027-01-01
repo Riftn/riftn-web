@@ -16,7 +16,7 @@ export class ProviderControlError extends Error {
 }
 
 export function providerCooldown(status: number, retryAfter: string | null): number {
-  if ([401, 402, 403, 404].includes(status)) return 3600;
+  if ([401, 402, 403, 404, 410].includes(status)) return 3600;
   if (status === 429) {
     const seconds = Number(retryAfter);
     const dated = retryAfter ? (Date.parse(retryAfter) - Date.now()) / 1000 : NaN;

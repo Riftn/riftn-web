@@ -302,7 +302,7 @@ async function readDatabase(r: Reading, dhbUsd: number) {
 
   tasks.push((async () => {
     const rows = await selectAll<UsageRow>('ai_provider_usage_daily',
-      'day, provider, route, served_model, requested_model, attempts, input_tokens, output_tokens, usage_missing');
+      'day, provider, route, served_model, requested_model, attempts, input_tokens, output_tokens, cached_tokens, usage_missing');
     let unpriced = 0;
     let cloudflareEstimate = 0;
     let cloudflareAttempts = 0;

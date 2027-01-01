@@ -68,14 +68,14 @@ const DIRECT_MODELS: Record<string, string[]> = {
 
 /** Luna: the cheap tier, already proven on translation. Takes tools only at effort "none". */
 const OPENAI_CHEAP = 'gpt-6-luna';
-/** For requests that ask for a stronger model by name (Pro, Gemini 4, GPT-5). */
-const OPENAI_STRONG = ['gpt-5.5', 'gpt-5.4'];
-
-/** OpenAI models to try for a requested id, best match first. */
+/**
+ * OpenAI models to try for a requested id. Only a model asked for by its own
+ * name is used before the cheap one: standing in for another provider's strong
+ * model with ours once cost $200 in six days.
+ */
 export function openAiLadder(requested: string): string[] {
   const own = requested.startsWith('openai/') ? [requested.slice('openai/'.length)] : [];
-  const strong = own.length > 0 || /(^|\/)gemini-4-|-pro\b/.test(requested);
-  return [...new Set([...own, ...(strong ? OPENAI_STRONG : []), OPENAI_CHEAP])];
+  return [...new Set([...own, OPENAI_CHEAP])];
 }
 
 /** The body OpenAI accepts for this model, from an OpenAI-shaped request. */

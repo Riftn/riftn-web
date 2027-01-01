@@ -9,6 +9,7 @@
  */
 
 import { DHB_USD_PEG, MARKUP, providerCostUsd, type JobKind } from '../_shared/ai-pricing.ts';
+import { priceOf, tokensCostUsd } from '../_shared/model-prices.ts';
 
 export type FinanceKind = 'revenue' | 'cost';
 
@@ -118,24 +119,6 @@ export function freeJobProviderCostUsd(model: string): number | null {
   return null;
 }
 
-/**
- * List price per million tokens for the models the text router pays for.
- *
- * Route names do not prove a zero bill. Unknown models remain unpriced.
- */
-export const TOKEN_PRICES_PER_M: Record<string, { input: number; output: number; perRequest?: number }> = {
-  // Official list prices checked 2026-10-27: ai.google.dev/gemini-api/docs/pricing
-  'gemini-3.1-flash-lite': { input: 0.25, output: 1.50 },
-  'gemini-3.1-flash-lite-preview': { input: 0.25, output: 1.50 },
-  // developers.cloudflare.com/workers-ai/models/llama-3.1-8b-instruct-fp8/
-  'llama-3.1-8b-instruct-fp8': { input: 0.152, output: 0.287 },
-  'gemini-2.5-flash': { input: 0.3, output: 2.5 },
-  'gemini-2.5-flash-lite': { input: 0.1, output: 0.4 },
-  'gemini-2.5-pro': { input: 1.25, output: 10 },
-  sonar: { input: 1, output: 1, perRequest: 0.005 },
-  'sonar-pro': { input: 3, output: 15, perRequest: 0.006 },
-};
-
 export interface UsageRow {
   provider?: string;
   day: string;
@@ -145,6 +128,7 @@ export interface UsageRow {
   attempts: number;
   input_tokens: number;
   output_tokens: number;
+  cached_tokens?: number;
   usage_missing?: number;
 }
 
@@ -154,15 +138,8 @@ export function cloudflareUsage(row: UsageRow): boolean {
 
 /** List-price subtotal for reported tokens; null means unknown, never zero. */
 export function usageCostUsd(row: UsageRow): number | null {
-  const raw = (row.served_model || row.requested_model || '').toLowerCase();
-  const model = raw.includes('/') ? raw.slice(raw.lastIndexOf('/') + 1) : raw;
-  const price = TOKEN_PRICES_PER_M[model];
-  if (!price) return null;
-  return (
-    (Number(row.input_tokens) / 1e6) * price.input +
-    (Number(row.output_tokens) / 1e6) * price.output +
-    (price.perRequest ?? 0) * (Number(row.attempts) || 0)
-  );
+  const price = priceOf(row.served_model || row.requested_model || '');
+  return price ? tokensCostUsd(price, row) : null;
 }
 
 /**
