@@ -326,6 +326,7 @@ import { NotificationFiltersSetting } from '@/components/app/settings/Notificati
 import { ThumbReadSetting } from '@/components/app/notifications/ThumbReadButton';
 import { MutedNotificationAccounts } from '@/components/app/settings/MutedNotificationAccounts';
 import { CloseFriendsSetting } from '@/components/app/settings/CloseFriendsSetting';
+import { LiveEntranceSetting } from '@/components/app/settings/LiveEntranceSetting';
 import { HiddenAccountsSetting } from '@/components/app/settings/HiddenAccountsSetting';
 import { DailyAllowanceSetting } from '@/components/app/settings/DailyAllowanceSetting';
 import { AccountTypeSetting } from '@/components/app/settings/AccountTypeSetting';
@@ -2259,6 +2260,7 @@ function PrivacySettings() {
             disabled={isLoading}
           />
           <StreamPetProfileToggle />
+          <LiveEntranceSetting />
           {/* Only rendered while it still does something. Outside the 30-day
               window there is no row to update and no chip to hide, and a toggle
               that silently changes nothing is worse than no toggle. */}

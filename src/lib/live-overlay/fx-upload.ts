@@ -6,6 +6,7 @@
  * folder in the storage the app already uploads to, and are named by us.
  */
 import { walletScopedClient } from '@/lib/supabase-wallet-client';
+import { makeSheet } from '@/lib/api/dehub/overlay-packs';
 import { isCreatorMedia } from './fx/config';
 import { MEDIA_LIMITS, inspectMedia, isSound, type MediaFacts, type MediaProblem } from './fx/media';
 
@@ -63,15 +64,28 @@ export async function checkOverlayMedia(file: File, want: 'picture' | 'sound'): 
   return facts;
 }
 
-export async function uploadOverlayMedia(file: File, wallet: string, want: 'picture' | 'sound'): Promise<string> {
+export interface Uploaded {
+  url: string;
+  /** Its frames side by side, for screens that cannot play the original. */
+  sheet?: string;
+}
+
+const MOVES = new Set(['gif', 'webp', 'webm']);
+
+export async function uploadOverlayMedia(file: File, wallet: string, want: 'picture' | 'sound'): Promise<Uploaded> {
   const facts = await checkOverlayMedia(file, want);
   const bucket = want === 'sound' ? 'soundboard-sounds' : facts.kind === 'webm' ? 'feature-media' : 'community-media';
   const path = `${wallet.toLowerCase()}/overlay/${crypto.randomUUID()}.${facts.kind}`;
   const storage = walletScopedClient(wallet).storage.from(bucket);
   // The type is the one the bytes have, not the one the file claimed.
-  const { error } = await storage.upload(path, new Blob([file], { type: facts.mime }), { contentType: facts.mime, cacheControl: '31536000', upsert: false });
+  const body = new Blob([file], { type: facts.mime });
+  const [{ error }, sheet] = await Promise.all([
+    storage.upload(path, body, { contentType: facts.mime, cacheControl: '31536000', upsert: false }),
+    // A still picture has no frames to lay out, and one that cannot be laid out still plays where it always did.
+    MOVES.has(facts.kind) ? makeSheet(new File([body], `overlay.${facts.kind}`, { type: facts.mime })).catch(() => undefined) : undefined,
+  ]);
   if (error) throw new OverlayUploadError('failed');
   const url = storage.getPublicUrl(path).data.publicUrl;
   if (!isCreatorMedia(url)) throw new OverlayUploadError('failed');
-  return url;
+  return { url, ...(sheet && { sheet }) };
 }

@@ -60,7 +60,7 @@ import { samplePoll, type LivePoll } from '@/lib/live-overlay/polls';
 import { StudioStage } from './StudioStage';
 import { WidgetSettings } from './WidgetSettings';
 import { History, inSafeZone, reorder } from '@/lib/live-overlay/fx/canvas';
-import { FX_KIND, emptyFx, fxFits, packFx, survived, unpackFx, withLive, type LayoutPreset, type SceneId, type StudioFx } from '@/lib/live-overlay/fx/config';
+import { FX_KIND, MAX, checkSave, emptyFx, packFx, survived, unpackFx, withFont, withLive, type LayoutPreset, type SceneId, type StudioFx } from '@/lib/live-overlay/fx/config';
 import type { Stage } from '@/lib/live-overlay/fx/stage';
 import type { FxSamples } from '../overlay/fx/FxLayer';
 import { PackPanel } from './fx/PackPanel';
@@ -68,6 +68,7 @@ import { LookEditor } from './fx/LookEditor';
 import { ShowPanel } from './fx/ShowPanel';
 import { GamePanel } from './fx/GamePanel';
 import { PresetPanel } from './fx/PresetPanel';
+import { TextButton } from './fx/controls';
 import { playSample } from './fx/play-sample';
 import { VerticalCropPanel } from './VerticalCropPanel';
 import type { VerticalCrop } from '@/lib/live-overlay/vertical-crop';
@@ -78,6 +79,9 @@ export const myOverlayKey = ['my-overlay'] as const;
 
 const TESTS: OverlayTestKind[] = ['tip', 'follow', 'subscribe', 'share', 'join'];
 const PREVIEW_STATS = { totalTips: 0, followers: 0 };
+
+/** More than one overlay holds. The message says what to take out. */
+class NoRoom extends Error {}
 
 export function LiveStudio() {
   const { t } = useTranslation();
@@ -97,8 +101,8 @@ export function LiveStudio() {
 
   const [widgets, setWidgets] = useState<OverlayWidget[]>([]);
   const [fx, setFx] = useState<StudioFx>(emptyFx);
-  // Extras saved by a newer Riftn than this page. They are kept as they are, and not edited here.
-  const [ahead, setAhead] = useState<OverlayWidget | null>(null);
+  // Extras this page cannot read: saved by a newer Riftn, or not whole. They are saved back exactly as they came.
+  const [held, setHeld] = useState<{ why: 'newer' | 'damaged'; carriers: OverlayWidget[] } | null>(null);
   const [renderIn, setRenderIn] = useState<OverlayRenderIn>('app');
   const [verticalCrop, setVerticalCrop] = useState<VerticalCrop | null>(null);
   const [dirty, setDirty] = useState(false);
@@ -120,7 +124,7 @@ export function LiveStudio() {
     const read = unpackFx(data.widgets);
     setWidgets(data.widgets.filter((w) => w.kind !== FX_KIND));
     setFx(read.fx);
-    setAhead(read.state === 'newer' ? data.widgets.find((w) => w.kind === FX_KIND) ?? null : null);
+    setHeld(read.state === 'newer' || read.state === 'damaged' ? { why: read.state, carriers: data.widgets.filter((w) => w.kind === FX_KIND) } : null);
     setRenderIn(data.renderIn);
     setVerticalCrop(data.verticalCrop ?? null);
   }, [data, dirty]);
@@ -164,7 +168,17 @@ export function LiveStudio() {
   const sizes = tipGoalSizes(selected, portrait);
 
   /** What a save sends: the widgets, with the extras riding along. */
-  const sending = (list: OverlayWidget[], extras = fx) => (ahead ? [...list, ahead] : packFx(list, extras));
+  const sending = (list: OverlayWidget[], extras = fx) => (held ? [...list, ...held.carriers] : packFx(list, extras));
+
+  /** Why this cannot be saved, and what to take out. Null when it can. */
+  const problem = (list: OverlayWidget[], extras: StudioFx): string | null => {
+    const full = checkSave(list, extras);
+    if (!full) return null;
+    if (full.why === 'widget') return t('liveStudio.fx.full.widget', { widget: isKnownKind(full.kind) ? t(`liveStudio.kinds.${full.kind}`) : full.kind });
+    const what = t(`liveStudio.fx.full.parts.${full.heavy}`);
+    if (full.why === 'widgets') return t('liveStudio.fx.full.widgets', { count: full.over, what });
+    return t('liveStudio.fx.full.total', { percent: Math.max(1, Math.ceil(full.share * 100)), what });
+  };
 
   const add = (kind: OverlayKind) => {
     if (sending([...widgets, newWidget(kind, widgets)]).length > MAX_WIDGETS) {
@@ -185,9 +199,11 @@ export function LiveStudio() {
 
   const save = useMutation({
     mutationFn: async () => {
-      if (!fxFits(fx)) throw new Error('too much');
       const now = unpackFx(queryClient.getQueryData<CreatorOverlay>(myOverlayKey)?.widgets);
       const sent = sending(widgets, now.state === 'ok' ? withLive(fx, now.fx) : fx);
+      // The server takes all of it or none, so what will not fit is never sent.
+      const full = problem(sent, fx);
+      if (full) throw new NoRoom(full);
       return { sent, saved: await saveMyOverlay({ renderIn, widgets: sent, verticalCrop }) };
     },
     onSuccess: ({ sent, saved }) => {
@@ -197,7 +213,7 @@ export function LiveStudio() {
       if (survived(sent, saved.widgets)) toast.success(t('liveStudio.saved'));
       else toast.error(t('liveStudio.fx.notKept'));
     },
-    onError: (err) => toast.error(t(err instanceof Error && err.message === 'too much' ? 'liveStudio.fx.tooMuch' : 'liveStudio.saveFailed')),
+    onError: (err) => toast.error(err instanceof NoRoom ? err.message : t('liveStudio.saveFailed')),
   });
 
   // Switching a scene, firing an effect or starting a game happens now, on top
@@ -206,10 +222,11 @@ export function LiveStudio() {
     mutationFn: async (alter: (fx: StudioFx) => StudioFx) => {
       const base = await getMyOverlay();
       const read = unpackFx(base.widgets);
-      if (read.state === 'newer') throw new Error('newer');
+      if (read.state === 'newer' || read.state === 'damaged') throw new Error(read.state);
       const next = alter(read.fx);
       const sent = packFx(base.widgets, next);
-      if (sent.length > MAX_WIDGETS || !fxFits(next)) throw new Error('too much');
+      const full = problem(sent, next);
+      if (full) throw new NoRoom(full);
       const saved = await saveMyOverlay({ renderIn: base.renderIn, widgets: sent, verticalCrop: base.verticalCrop ?? null });
       if (!survived(sent, saved.widgets)) throw new Error('not kept');
       return { saved, next };
@@ -222,7 +239,7 @@ export function LiveStudio() {
     },
     onError: (err) => {
       const why = err instanceof Error ? err.message : '';
-      toast.error(t(why === 'not kept' ? 'liveStudio.fx.notKept' : why === 'too much' ? 'liveStudio.fx.tooMuch' : 'liveStudio.saveFailed'));
+      toast.error(err instanceof NoRoom ? why : t(why === 'not kept' ? 'liveStudio.fx.notKept' : why === 'newer' || why === 'damaged' ? `liveStudio.fx.${why}` : 'liveStudio.saveFailed'));
     },
   });
   const liveNow = useMemo(() => unpackFx(data?.widgets).fx, [data]);
@@ -425,10 +442,10 @@ export function LiveStudio() {
                   </button>
                   {w.id === selectedId && layers.length > 1 && (
                     <span className="flex flex-none">
-                      <button type="button" disabled={i === 0} aria-label={t('liveStudio.fx.forward')} title={t('liveStudio.fx.forward')} onClick={() => edit(reorder(widgets, w.id, 1))} className="flex h-11 w-9 items-center justify-center rounded-md text-zinc-300 disabled:opacity-45 [@media(hover:hover)]:hover:text-white">
+                      <button type="button" disabled={i === 0} aria-label={t('liveStudio.fx.forward')} title={t('liveStudio.fx.forward')} onClick={() => edit(reorder(widgets, w.id, 1))} className="flex h-11 w-11 items-center justify-center rounded-md text-zinc-300 disabled:opacity-45 [@media(hover:hover)]:hover:text-white">
                         <ChevronUp className="h-4 w-4" />
                       </button>
-                      <button type="button" disabled={i === layers.length - 1} aria-label={t('liveStudio.fx.back')} title={t('liveStudio.fx.back')} onClick={() => edit(reorder(widgets, w.id, -1))} className="flex h-11 w-9 items-center justify-center rounded-md text-zinc-300 disabled:opacity-45 [@media(hover:hover)]:hover:text-white">
+                      <button type="button" disabled={i === layers.length - 1} aria-label={t('liveStudio.fx.back')} title={t('liveStudio.fx.back')} onClick={() => edit(reorder(widgets, w.id, -1))} className="flex h-11 w-11 items-center justify-center rounded-md text-zinc-300 disabled:opacity-45 [@media(hover:hover)]:hover:text-white">
                         <ChevronDown className="h-4 w-4" />
                       </button>
                     </span>
@@ -441,7 +458,7 @@ export function LiveStudio() {
                   <button
                     onClick={() => remove(w.id)}
                     aria-label={t('liveStudio.remove')}
-                    className="rounded-md p-1.5 text-zinc-400 [@media(hover:hover)]:hover:bg-white/10 [@media(hover:hover)]:hover:text-white"
+                    className="flex h-11 w-11 flex-none items-center justify-center rounded-md text-zinc-400 [@media(hover:hover)]:hover:bg-white/10 [@media(hover:hover)]:hover:text-white"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>
@@ -472,13 +489,19 @@ export function LiveStudio() {
                   </fieldset>
                 )}
                 <WidgetSettings widget={selected} onChange={(settings) => update(selected.id, { settings }, `set:${selected.id}`)} />
-                {!ahead && (
+                {!held && (
                   <LookEditor
                     key={selected.id}
                     widget={selected}
                     packs={fx.packs}
+                    fonts={fx.fonts}
                     wallet={walletAddress}
                     onChange={(settings) => update(selected.id, { settings }, `look:${selected.id}`)}
+                    onFont={(font, settings) => {
+                      const next = withFont(draft.current.fx, draft.current.widgets, font);
+                      if (!next) return void toast.error(t('liveStudio.fx.font.limit', { count: MAX.fonts }));
+                      change({ fx: next, widgets: draft.current.widgets.map((w) => (w.id === selected.id ? { ...w, settings } : w)) });
+                    }}
                     onPlay={() => playSample(selected, { bus, ruleBus, stage: stage.current, t })}
                   />
                 )}
@@ -544,12 +567,22 @@ export function LiveStudio() {
             </button>
           </div>
           {covered && <p role="status" className="mt-1 text-sm text-zinc-300">{t('liveStudio.fx.covered')}</p>}
-          {ahead && <p role="status" className="mt-1 text-sm text-zinc-300">{t('liveStudio.fx.newer')}</p>}
+          {held && <p role="status" className="mt-1 text-sm text-zinc-300">{t(`liveStudio.fx.${held.why}`)}</p>}
+          {held?.why === 'damaged' && (
+            <TextButton
+              onClick={() => {
+                setHeld(null);
+                setDirty(true);
+              }}
+            >
+              {t('liveStudio.fx.startAgain')}
+            </TextButton>
+          )}
         </PageSection>
 
-        {!ahead && (
+        {!held && (
           <>
-            <PackPanel widgets={widgets} fx={fx} selected={selected} onWidgets={(next) => change({ widgets: next })} onFx={(next) => change({ fx: next })} />
+            <PackPanel widgets={widgets} fx={fx} selected={selected} wallet={walletAddress} onChange={(next) => change(next)} />
             <ShowPanel
               fx={fx}
               widgets={widgets}
@@ -565,7 +598,7 @@ export function LiveStudio() {
               liveScene={liveNow.scenes.active}
               busy={onAir.isPending}
             />
-            <PresetPanel fx={fx} widgets={widgets} onFx={(next) => change({ fx: next })} onUse={applyLayout} />
+            <PresetPanel fx={fx} widgets={widgets} problem={(next) => problem(packFx(widgets, next), next)} onFx={(next) => change({ fx: next })} onUse={applyLayout} />
           </>
         )}
 
@@ -593,7 +626,7 @@ export function LiveStudio() {
 
       <StudioGroup id="viewers" title={t('liveStudio.groups.viewers')}>
         <PollPanel poll={poll} onPoll={setPoll} />
-        {!ahead && <GamePanel poll={poll} onPoll={setPoll} game={liveNow.game} onLive={goLive} />}
+        {!held && <GamePanel poll={poll} onPoll={setPoll} game={liveNow.game} onLive={goLive} />}
         <SubathonPanel subathon={subathon} onChange={setSubathon} />
         <RewardsPanel />
         <PointsPanel address={walletAddress} />
@@ -622,7 +655,7 @@ export function LiveStudio() {
           dirty || save.isPending ? 'translate-y-0' : 'invisible translate-y-[calc(100%+2rem)]',
         )}
       >
-        <div data-glass-menu className="flex items-center gap-3 rounded-xl border border-white/10 px-3 py-2">
+        <div data-glass-menu data-studio-save className="flex items-center gap-3 rounded-xl border border-white/10 px-3 py-2">
           <span className="text-xs text-zinc-300">{t('liveStudio.unsaved')}</span>
           <Button size="sm" disabled={!dirty || save.isPending} onClick={() => save.mutate()}>
             {save.isPending ? t('liveStudio.saving') : t('liveStudio.save')}

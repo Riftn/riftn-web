@@ -8,7 +8,7 @@ import { Slider } from '@/components/ui/slider';
 import { SETTINGS_LABEL_CLASS } from '@/components/app/settings/SettingsRow';
 import { RULE_SOUNDS } from '@/lib/live-overlay/rules';
 import { isCreatorMedia, isMovingMedia } from '@/lib/live-overlay/fx/config';
-import { OverlayUploadError, PICTURE_TYPES, SOUND_TYPES, uploadOverlayMedia } from '@/lib/live-overlay/fx-upload';
+import { OverlayUploadError, PICTURE_TYPES, SOUND_TYPES, uploadOverlayMedia, type Uploaded } from '@/lib/live-overlay/fx-upload';
 import { Field, selectClass } from '../WidgetSettings';
 
 export function Pick<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: ReadonlyArray<readonly [T, string]>; onChange: (v: T) => void }) {
@@ -43,25 +43,25 @@ export function Range({ label, value, min, max, step, show, onChange }: { label:
   );
 }
 
-export function useOverlayUpload(wallet: string | null | undefined, want: 'picture' | 'sound', onUrl: (url: string) => void) {
+export function useOverlayUpload(wallet: string | null | undefined, want: 'picture' | 'sound', onDone: (file: Uploaded) => void) {
   const { t } = useTranslation();
   return useMutation({
     mutationFn: (file: File) => uploadOverlayMedia(file, wallet ?? '', want),
-    onSuccess: onUrl,
+    onSuccess: onDone,
     onError: (err) => toast.error(t(`liveStudio.fx.upload.${err instanceof OverlayUploadError ? err.problem : 'failed'}`)),
   });
 }
 
-export function PictureField({ wallet, value, label, onChange }: { wallet?: string | null; value?: string; label: string; onChange: (url: string | undefined) => void }) {
+export function PictureField({ wallet, value, sheet, label, onChange }: { wallet?: string | null; value?: string; sheet?: string; label: string; onChange: (image: string | undefined, sheet: string | undefined) => void }) {
   const { t } = useTranslation();
-  const upload = useOverlayUpload(wallet, 'picture', onChange);
+  const upload = useOverlayUpload(wallet, 'picture', (file) => onChange(file.url, file.sheet));
   return (
     <div className="space-y-2">
       <span className={SETTINGS_LABEL_CLASS}>{label}</span>
       <FilePick label={upload.isPending ? t('liveStudio.fx.upload.busy') : value ? t('liveStudio.fx.upload.swap') : t('liveStudio.fx.upload.picture')} accept={PICTURE_TYPES} picked={!!value} disabled={!wallet || upload.isPending} onPick={(f) => f && upload.mutate(f)} />
-      {value && isMovingMedia(value) && <p className="text-sm text-zinc-300">{t('liveStudio.fx.look.clipNote')}</p>}
+      {value && !sheet && isMovingMedia(value) && <p className="text-sm text-zinc-300">{t('liveStudio.fx.look.clipNote')}</p>}
       {value && (
-        <TextButton onClick={() => onChange(undefined)}>{t('liveStudio.fx.upload.remove')}</TextButton>
+        <TextButton onClick={() => onChange(undefined, undefined)}>{t('liveStudio.fx.upload.remove')}</TextButton>
       )}
     </div>
   );
@@ -69,7 +69,7 @@ export function PictureField({ wallet, value, label, onChange }: { wallet?: stri
 
 export function SoundField({ wallet, value, onChange }: { wallet?: string | null; value?: string; onChange: (sound: string | undefined) => void }) {
   const { t } = useTranslation();
-  const upload = useOverlayUpload(wallet, 'sound', onChange);
+  const upload = useOverlayUpload(wallet, 'sound', (file) => onChange(file.url));
   const own = !!value && isCreatorMedia(value);
   return (
     <div className="space-y-2">
@@ -84,9 +84,9 @@ export function SoundField({ wallet, value, onChange }: { wallet?: string | null
   );
 }
 
-export function TextButton({ children, onClick, disabled, label }: { children: ReactNode; onClick: () => void; disabled?: boolean; label?: string }) {
+export function TextButton({ children, onClick, disabled, label, expanded }: { children: ReactNode; onClick: () => void; disabled?: boolean; label?: string; expanded?: boolean }) {
   return (
-    <button type="button" aria-label={label} disabled={disabled} onClick={onClick} className="-ms-2 inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium text-zinc-300 disabled:opacity-45 [@media(hover:hover)]:hover:text-white">
+    <button type="button" aria-label={label} aria-expanded={expanded} disabled={disabled} onClick={onClick} className="-ms-2 inline-flex min-h-11 items-center rounded-lg px-2 text-sm font-medium text-zinc-300 disabled:opacity-45 [@media(hover:hover)]:hover:text-white">
       {children}
     </button>
   );

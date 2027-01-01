@@ -14,9 +14,10 @@ function unwrap<T>(res: T | { result: T }): T {
 type PollResponse = { poll?: unknown; myVote?: number };
 
 /** The poll a viewer opening the stream should see: an open one, or a result that just finished. */
-export async function getStreamPoll(streamId: string): Promise<LivePoll | null> {
+/** `locked` also finds one that closed a while ago and is still waiting for its answer. */
+export async function getStreamPoll(streamId: string, locked = false): Promise<LivePoll | null> {
   if (!streamId) return null;
-  const res = unwrap(await apiCall<PollResponse | { result: PollResponse }>(`/api/live-overlay/stream/${encodeURIComponent(streamId)}/poll`));
+  const res = unwrap(await apiCall<PollResponse | { result: PollResponse }>(`/api/live-overlay/stream/${encodeURIComponent(streamId)}/poll${locked ? '?locked=1' : ''}`));
   return parsePoll(res?.poll);
 }
 

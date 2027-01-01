@@ -6,17 +6,18 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { PageSection } from '@/components/app/page-kit/PageKit';
 import { SETTINGS_FIELD_CLASS } from '@/components/app/settings/SettingsRow';
-import { MAX, fxFits, type LayoutPreset, type StudioFx } from '@/lib/live-overlay/fx/config';
+import { MAX, type LayoutPreset, type StudioFx } from '@/lib/live-overlay/fx/config';
 import type { OverlayWidget } from '@/lib/live-overlay/types';
 import { TextButton, newId } from './controls';
 
-export function PresetPanel({ fx, widgets, onFx, onUse }: { fx: StudioFx; widgets: OverlayWidget[]; onFx: (fx: StudioFx) => void; onUse: (p: LayoutPreset) => void }) {
+export function PresetPanel({ fx, widgets, problem, onFx, onUse }: { fx: StudioFx; widgets: OverlayWidget[]; problem: (fx: StudioFx) => string | null; onFx: (fx: StudioFx) => void; onUse: (p: LayoutPreset) => void }) {
   const { t } = useTranslation();
   const [name, setName] = useState('');
   const save = () => {
     if (widgets.length > MAX.presetWidgets) return void toast.error(t('liveStudio.fx.presets.tooMany', { count: MAX.presetWidgets }));
     const next = { ...fx, presets: [...fx.presets, { id: newId(), name: name.trim(), widgets }] };
-    if (!fxFits(next)) return void toast.error(t('liveStudio.fx.tooMuch'));
+    const full = problem(next);
+    if (full) return void toast.error(full);
     onFx(next);
     setName('');
   };

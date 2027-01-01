@@ -126,6 +126,7 @@ const EVENT_TYPES = new Set<string>([
   'follow',
   'share',
   'join',
+  'arrivals',
   'subscribe',
   'giftSub',
   'viewers',
@@ -219,7 +220,7 @@ export function createOverlayPainter(options: OverlayPainterOptions = {}): Overl
       overlay = next;
       sh.stats = next && 'stats' in next && next.stats ? next.stats : NO_STATS;
       stage.setOverlay(next ? { widgets: next.widgets, stats: sh.stats, controls: next.controls } : null);
-      loadOverlayFonts(stage.fonts);
+      loadOverlayFonts(stage.fonts, stage.ownFonts);
       reconcile();
     },
 

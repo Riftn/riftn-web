@@ -2,27 +2,30 @@
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 import { SETTINGS_LABEL_CLASS } from '@/components/app/settings/SettingsRow';
-import { lookOf, styleOf, withLook, type CreatorPack, type Look } from '@/lib/live-overlay/fx/config';
+import { lookOf, styleOf, withLook, type CreatorPack, type Look, type OwnFont } from '@/lib/live-overlay/fx/config';
 import { EASES, MOVES, PARTICLES } from '@/lib/live-overlay/fx/motion';
-import { FONT_IDS, FONT_NAMES } from '@/lib/live-overlay/fx/pen';
 import { isAlertKind } from '@/lib/live-overlay/registry';
 import type { OverlayWidget } from '@/lib/live-overlay/types';
+import { FontField } from './FontField';
 import { PictureField, Pick, Range, SoundField, TextButton, percent } from './controls';
 
 interface Props {
   widget: OverlayWidget;
   packs: readonly CreatorPack[];
+  fonts: readonly OwnFont[];
   wallet?: string | null;
   onChange: (settings: Record<string, unknown>) => void;
+  /** The same, with a typeface the overlay has to carry from now on. */
+  onFont: (font: OwnFont, settings: Record<string, unknown>) => void;
   onPlay: () => void;
 }
 
-export function LookEditor({ widget, packs, wallet, onChange, onPlay }: Props) {
+export function LookEditor({ widget, packs, fonts, wallet, onChange, onFont, onPlay }: Props) {
   const { t } = useTranslation();
   const s = widget.settings ?? {};
   const look = lookOf(s);
   const set = (change: Look) => onChange(withLook(s, { ...look, ...change }));
-  if (widget.kind === 'media') return <PictureField wallet={wallet} value={look.image} label={t('liveStudio.kinds.media')} onChange={(image) => set({ image })} />;
+  if (widget.kind === 'media') return <PictureField wallet={wallet} value={look.image} sheet={look.sheet} label={t('liveStudio.kinds.media')} onChange={(image, sheet) => set({ image, sheet })} />;
   const style = styleOf(s, packs);
   if (!style) return null;
   const seconds = (ms: number) => t('liveStudio.fx.look.seconds', { n: (ms / 1000).toFixed(1) });
@@ -49,7 +52,7 @@ export function LookEditor({ widget, packs, wallet, onChange, onPlay }: Props) {
         <Range label={t('liveStudio.fx.look.power')} value={style.power} min={0} max={1.5} step={0.05} show={percent} onChange={(power) => set({ power })} />
         <Pick label={t('liveStudio.fx.look.particles')} value={style.particles} options={PARTICLES.map((m) => [m, t(`liveStudio.fx.particles.${m}`)] as const)} onChange={(particles) => set({ particles })} />
         {style.particles !== 'none' && <Range label={t('liveStudio.fx.look.density')} value={style.density} min={0} max={1} step={0.05} show={percent} onChange={(density) => set({ density })} />}
-        <Pick label={t('liveStudio.fx.look.font')} value={style.skin.display} options={FONT_IDS.map((f) => [f, FONT_NAMES[f]] as const)} onChange={(font) => set({ font })} />
+        <FontField face={style.skin.display} fonts={fonts} onBuiltIn={(font) => set({ font })} onOwn={(font) => onFont(font, withLook(s, { ...look, font: `own:${font.id}` }))} />
         <label className="block">
           <span className={SETTINGS_LABEL_CLASS}>{t('liveStudio.fields.accent')}</span>
           <input type="color" value={look.accent ?? style.skin.accent} onChange={(e) => set({ accent: e.target.value })} className="h-11 w-16 cursor-pointer rounded-xl border border-zinc-700 bg-zinc-800 p-1" />
@@ -64,7 +67,7 @@ export function LookEditor({ widget, packs, wallet, onChange, onPlay }: Props) {
         <div className="grid gap-4 sm:grid-cols-2">
           <SoundField wallet={wallet} value={look.sound} onChange={(sound) => set({ sound })} />
           {look.sound && <Range label={t('liveStudio.fx.look.volume')} value={style.volume} min={0} max={1} step={0.05} show={percent} onChange={(volume) => set({ volume })} />}
-          <PictureField wallet={wallet} value={look.image} label={t('liveStudio.fx.look.picture')} onChange={(image) => set({ image })} />
+          <PictureField wallet={wallet} value={look.image} sheet={look.sheet} label={t('liveStudio.fx.look.picture')} onChange={(image, sheet) => set({ image, sheet })} />
         </div>
       )}
       {Object.keys(look).length > 0 && <TextButton onClick={() => onChange(withLook(s, {}))}>{t('liveStudio.fx.look.reset')}</TextButton>}

@@ -148,6 +148,7 @@ export const SETTINGS_SEARCH_INDEX: SettingsSearchEntry[] = [
   { tab: 'privacy', anchor: 'private-activity', label: 'Hide transactions from Activity', labelKey: 'settings.activityPrivacy' },
   { tab: 'privacy', anchor: 'private-balance', label: 'Hide badge and balance', labelKey: 'copy.e3043f1c05b3' },
   { tab: 'privacy', anchor: 'show-online', label: "Show when I'm online", labelKey: 'settings.showOnline', keywords: 'online status presence green dot active messages' },
+  { tab: 'privacy', anchor: 'live-entrance', label: 'Announce me when I join a live', labelKey: 'liveOverlay.fx.announceMe', keywords: 'live entrance greet stream join privacy' },
   { tab: 'privacy', anchor: 'show-last-seen', label: 'Show when I was last seen', labelKey: 'settings.showLastSeen', keywords: 'last seen active ago online status privacy son görülme son görünme görülme ultima vez visto vu dernière connexion laatst gezien آخر ظهور' },
   { tab: 'privacy', anchor: 'show-listening', label: "Show what I'm listening to", labelKey: 'settings.showListening', keywords: 'listening now playing music song radio spotify listen along dinliyor şu an çalan escuchando écoute luistert يستمع' },
   { tab: 'privacy', anchor: 'auto-chapters', label: 'Automatic chapters on my videos', labelKey: 'settings.autoChapters', keywords: 'chapters video timestamps parts sections' },

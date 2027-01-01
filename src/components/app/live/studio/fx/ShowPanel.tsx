@@ -14,9 +14,10 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { PageSection, PageTabs } from '@/components/app/page-kit/PageKit';
 import { SETTINGS_FIELD_CLASS } from '@/components/app/settings/SettingsRow';
+import { formatCount } from '@/lib/format-count';
 import type { LiveRule } from '@/lib/live-overlay/rules';
 import {
-  EFFECTS, MAX, MOMENTS, SCENE_IDS, SCENE_MOVES, STEPS, TIERS, defaultSetup,
+  EFFECTS, LEVEL_STEPS, MAX, MOMENTS, SCENE_IDS, SCENE_MOVES, STEPS, TIERS, defaultSetup,
   type EffectId, type EffectTrigger, type Moment, type SceneId, type SceneSetup, type Sequence, type Step, type StepKind, type StudioFx,
 } from '@/lib/live-overlay/fx/config';
 import { PACK_IDS, PACK_NAMES } from '@/lib/live-overlay/fx/packs';
@@ -231,15 +232,14 @@ function Entrances({ fx, onFx, onTryArrival }: ShowProps) {
       <Toggle label={t('liveStudio.fx.arrivals.on')} checked={a.on} onChange={(on) => set({ on })} />
       {a.on && (
         <>
+          <p className="text-sm text-zinc-300">{t('liveStudio.fx.arrivals.consent')}</p>
           {TIERS.map((tier) => (
-            <Toggle key={tier} label={t(`liveStudio.fx.arrivals.${tier}`)} hint={tier === 'subscriber' ? t('liveStudio.fx.arrivals.subscriberHint') : undefined} checked={a.tiers[tier]} onChange={(v) => set({ tiers: { ...a.tiers, [tier]: v } })} />
+            <Toggle key={tier} label={t(`liveStudio.fx.arrivals.${tier}`)} checked={a.tiers[tier]} onChange={(v) => set({ tiers: { ...a.tiers, [tier]: v } })} />
           ))}
           {a.tiers.vip && <Lines label={t('liveStudio.fx.arrivals.vips')} value={a.vips} max={MAX.vips} length={40} onChange={(vips) => set({ vips })} />}
           <div className="grid gap-4 sm:grid-cols-2">
             {a.tiers.level && (
-              <Field label={t('liveStudio.fx.arrivals.minPoints')}>
-                {(id) => <NumberInput id={id} min={1} max={1_000_000_000} value={a.minPoints} onValue={(minPoints) => set({ minPoints })} className={SETTINGS_FIELD_CLASS} />}
-              </Field>
+              <Pick label={t('liveStudio.fx.arrivals.minPoints')} value={String(a.minPoints)} options={LEVEL_STEPS.map((n) => [String(n), formatCount(n)] as const)} onChange={(n) => set({ minPoints: Number(n) })} />
             )}
             <Field label={t('liveStudio.fx.arrivals.cooldown')}>
               {(id) => <NumberInput id={id} min={0} max={1440} value={a.cooldownMin} onValue={(cooldownMin) => set({ cooldownMin })} className={SETTINGS_FIELD_CLASS} />}

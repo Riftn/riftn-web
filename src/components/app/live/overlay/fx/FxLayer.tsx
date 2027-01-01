@@ -13,6 +13,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { useLiveAudience } from '@/hooks/use-live-audience';
+import { getStreamPoll } from '@/lib/api/dehub/live-polls';
 import { getPointsBoard, type PointsRow } from '@/lib/api/dehub/live-subathon';
 import { getStreamerProgress } from '@/lib/api/dehub/livestream';
 import type { HypeTrain } from '@/lib/api/dehub/live-hype';
@@ -112,9 +113,15 @@ export default function FxLayer(props: FxLayerProps) {
     if (!stage) return;
     stage.alone = alone;
     stage.setOverlay(overlay);
-    loadOverlayFonts(stage.fonts);
+    loadOverlayFonts(stage.fonts, stage.ownFonts);
   }, [stage, overlay, alone]);
   useEffect(() => stage?.setPoll(poll, myVote), [stage, poll, myVote]);
+  // Someone who comes in while a prediction waits for its answer has never heard of its poll.
+  const missing = (!replay && !samples && stage?.missingPoll) || null;
+  useEffect(() => {
+    if (!stage || !missing || !streamId) return;
+    getStreamPoll(streamId, true).then((p) => stage.recall(p)).catch(() => undefined);
+  }, [stage, missing, streamId]);
   useEffect(() => stage?.setSubathon(subathon), [stage, subathon]);
   useEffect(() => stage?.setHype(hype), [stage, hype]);
   useEffect(() => stage?.setViewerCount(viewers), [stage, viewers]);
@@ -163,7 +170,7 @@ export default function FxLayer(props: FxLayerProps) {
     const look = (now: number) => {
       if (now - at < 120) return;
       at = now;
-      const sig = [stage.activeScene ?? '', stage.livePoll?.id ?? '', stage.needsKing, stage.config.game?.id ?? '', full && stage.frontBusy(now), full && stage.backBusy(now), overlay.widgets.map((w) => (stage.draws(w) ? 1 : 0)).join('')].join('|');
+      const sig = [stage.activeScene ?? '', stage.livePoll?.id ?? '', stage.needsKing, stage.config.game?.id ?? '', stage.missingPoll ?? '', full && stage.frontBusy(now), full && stage.backBusy(now), overlay.widgets.map((w) => (stage.draws(w) ? 1 : 0)).join('')].join('|');
       if (shakes?.current) {
         const s = full ? stage.shake(now) : { dx: 0, dy: 0 };
         if (s.dx || s.dy) at = -1e9;

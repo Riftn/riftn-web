@@ -9,9 +9,9 @@ import { buildAvatarUrl } from '@/lib/media-url';
 import { personName } from '@/lib/person-name';
 import { tokenLabel } from '@/lib/token-label';
 import { RULE_SOUND_FILES } from './rules';
-import { isCreatorMedia } from './fx/config';
+import { isCreatorMedia, isOverlayFont, isSheet, type OwnFont } from './fx/config';
 import type { Host, Translate } from './fx/kit';
-import { forgetWidths, type FontId, type Picture, type Pictures } from './fx/pen';
+import { forgetWidths, ownFaceReady, ownFamily, sheetFacts, type FontId, type Picture, type Pictures, type SheetFacts } from './fx/pen';
 
 const FONT_FILES: Partial<Record<FontId, string>> = {
   OverlayAnton: '/fonts/overlay/anton.woff2',
@@ -27,10 +27,10 @@ const FONT_FILES: Partial<Record<FontId, string>> = {
   OverlayDMSerifDisplay: '/fonts/overlay/dm-serif.woff2',
   OverlayPressStart: '/fonts/PressStart2P-Regular.ttf',
 };
-const asked = new Set<FontId>();
+const asked = new Set<string>();
 
 /** Load the typefaces an overlay uses, and only those. */
-export function loadOverlayFonts(ids: Iterable<FontId>) {
+export function loadOverlayFonts(ids: Iterable<FontId>, own: Iterable<OwnFont> = []) {
   if (typeof FontFace === 'undefined' || typeof document === 'undefined' || !document.fonts) return;
   for (const id of ids) {
     const file = FONT_FILES[id];
@@ -44,23 +44,69 @@ export function loadOverlayFonts(ids: Iterable<FontId>) {
       asked.delete(id);
     });
   }
+  for (const font of own) {
+    if (asked.has(font.url) || !isOverlayFont(font.url)) continue;
+    asked.add(font.url);
+    const face = new FontFace(ownFamily(font.id), `url(${font.url})`);
+    document.fonts.add(face);
+    // Until it is here, and if it never comes, the look's own typeface stands in.
+    face.load().then(() => ownFaceReady(font.id, capHeight(ownFamily(font.id))), () => {
+      document.fonts.delete(face);
+      asked.delete(font.url);
+    });
+  }
+}
+
+/** How tall a typeface's capitals are, in ems. */
+function capHeight(family: string): number {
+  const ctx = document.createElement('canvas').getContext('2d');
+  if (!ctx) return 0;
+  ctx.font = `400 200px "${family}"`;
+  return (ctx.measureText('H').actualBoundingBoxAscent || 0) / 200;
 }
 
 const MAX_PICTURES = 48;
+/** A sheet is a large picture once it is opened, so only a few are held. */
+const MAX_SHEETS = 4;
 const RETRY_MS = 20_000;
 
 interface Entry {
   picture: Picture | null;
   failedAt: number;
+  facts?: SheetFacts;
   stop: () => void;
 }
+
+/** Whether this browser plays a moving picture with its see-through parts by itself. Safari does not. */
+const playsMoving = () => typeof ImageDecoder !== 'undefined';
 
 /** Pictures by address, moving ones included. The oldest goes when there are too many. */
 export class PictureStore implements Pictures {
   private entries = new Map<string, Entry>();
   private closed = false;
 
-  get(url: string): Picture | null {
+  /** `holds`: keep moving pictures on their first frame, for someone who asked for less motion. */
+  constructor(private holds: () => boolean = prefersReduced) {}
+
+  get(url: string, sheet?: string): Picture | null {
+    if (sheet && !playsMoving() && isSheet(sheet) && this.takesSheet(sheet)) {
+      const facts = sheetFacts(sheet)!;
+      const whole = this.open(sheet);
+      if (whole) {
+        const frame = this.holds() ? 0 : Math.floor(performance.now() / facts.frameMs) % facts.frames;
+        return { source: whole.source, width: facts.width, height: facts.height, sheet: { columns: facts.columns, rows: facts.rows, frame } };
+      }
+      // Nothing while it loads: the original would flash by as a still first.
+      if (!this.entries.get(sheet)?.failedAt) return null;
+    }
+    return this.open(url);
+  }
+
+  private takesSheet(sheet: string): boolean {
+    return this.entries.has(sheet) || [...this.entries.keys()].filter(isSheet).length < MAX_SHEETS;
+  }
+
+  private open(url: string): Picture | null {
     if (this.closed) return null;
     const hit = this.entries.get(url);
     if (hit && !(hit.failedAt && Date.now() - hit.failedAt > RETRY_MS)) return hit.picture;
@@ -88,7 +134,9 @@ export class PictureStore implements Pictures {
     image.crossOrigin = 'anonymous';
     image.decoding = 'async';
     image.onload = () => {
-      if (image.naturalWidth > 0) entry.picture = { source: image, width: image.naturalWidth, height: image.naturalHeight };
+      const facts = sheetFacts(url);
+      const right = !facts || !isSheet(url) || (image.naturalWidth === facts.width * facts.columns && image.naturalHeight === facts.height * facts.rows);
+      if (image.naturalWidth > 0 && right) entry.picture = { source: image, width: image.naturalWidth, height: image.naturalHeight };
       else fail();
     };
     image.onerror = fail;
@@ -106,7 +154,7 @@ export class PictureStore implements Pictures {
     video.playsInline = true;
     video.onloadeddata = () => {
       if (video.videoWidth > 0) entry.picture = { source: video, width: video.videoWidth, height: video.videoHeight };
-      void video.play().catch(() => undefined);
+      if (!this.holds()) void video.play().catch(() => undefined);
     };
     video.onerror = fail;
     video.src = url;
@@ -141,7 +189,7 @@ export class PictureStore implements Pictures {
       frame?.close();
       frame = image;
       entry.picture = { source: image, width: image.displayWidth, height: image.displayHeight };
-      if (count > 1) timer = setTimeout(() => void show((i + 1) % count).catch(() => undefined), Math.max(20, (image.duration ?? 100_000) / 1000));
+      if (count > 1 && !this.holds()) timer = setTimeout(() => void show((i + 1) % count).catch(() => undefined), Math.max(20, (image.duration ?? 100_000) / 1000));
     };
     await show(0);
   }

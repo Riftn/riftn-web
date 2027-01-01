@@ -65,6 +65,8 @@ const EVENT = {
   rewardsUpdated: 'stream.rewards.updated',
   /** One viewer gave another channel points. */
   pointsGift: 'stream.points.gift',
+  /** People who came in and agreed to be announced, a few seconds' worth at a time. */
+  arrivals: 'stream.arrivals',
 } as const;
 
 export interface StreamReactionBroadcast {
@@ -671,6 +673,8 @@ export type LiveRoomEvent =
       voice?: string;
     }
   | { type: 'follow' | 'share' | 'join'; user: StreamJoinUser }
+  /** Who just came in, for entrances. Only people who switched being announced on, and never an amount. */
+  | { type: 'arrivals'; people: Array<{ user: StreamJoinUser; subscriber: boolean; supporter: boolean; level: number }>; more: number }
   | { type: 'subscribe'; user: StreamJoinUser; planName?: string }
   | { type: 'giftSub'; user: StreamJoinUser; count: number; recipients: StreamJoinUser[]; planName?: string }
   | { type: 'viewers'; count: number }
@@ -779,6 +783,15 @@ export function watchLiveRoomEvents(streamId: string, onEvent: (event: LiveRoomE
     if (typeof data?.viewerCount === 'number') onEvent({ type: 'viewers', count: data.viewerCount });
   };
 
+  const onArrivals = (data: any) => {
+    if (!isForStream(data, streamId) || !Array.isArray(data?.people)) return;
+    const people = data.people
+      .slice(0, 40)
+      .filter((p: any) => p?.user?.address)
+      .map((p: any) => ({ user: roomUser(p.user), subscriber: p.subscriber === true, supporter: p.supporter === true, level: Math.max(0, Math.floor(Number(p.level) || 0)) }));
+    if (people.length) onEvent({ type: 'arrivals', people, more: Math.max(0, Math.floor(Number(data.more) || 0)) });
+  };
+
   const onCount = (data: any) => {
     if (!isForStream(data, streamId)) return;
     if (typeof data?.viewerCount === 'number') onEvent({ type: 'viewers', count: data.viewerCount });
@@ -825,6 +838,7 @@ export function watchLiveRoomEvents(streamId: string, onEvent: (event: LiveRoomE
     [EVENT.subscribe, onSubscribe],
     [EVENT.giftSub, onGiftSub],
     [EVENT.joinStream, onJoin],
+    [EVENT.arrivals, onArrivals],
     [EVENT.viewCountUpdate, onCount],
     [EVENT.leaveStream, onCount],
     [EVENT.overlayUpdated, onOverlay],
