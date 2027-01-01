@@ -59,6 +59,7 @@ it('puts a small picture beside the words, and keeps the full one in chats', () 
   } as unknown as DeHubNFT;
   const tile = () => document.querySelector('.size-\\[88px\\]');
   const small = render(<QuotedPostEmbed quotedPost={post} />);
+  expect(small.container.querySelector('[data-glass-embed] .w-7.h-7')).toBeTruthy();
   expect(tile()).toBeTruthy();
   expect(document.querySelectorAll('img[src*="a.jpg"]')).toHaveLength(1);
   small.unmount();

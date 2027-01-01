@@ -21,6 +21,11 @@ export function WhoPanel({ who, head, square, refused, onWhisper, signIn, onClos
   const [sent, setSent] = useState<Refusal | 'sending' | 'sent'>();
   const guest = !who.name || /^Guest [0-9A-F]{4}$/.test(who.name);
   useLayoutEffect(() => {
+    if (!guest) return;
+    const timer = setTimeout(onClose, 2000);
+    return () => clearTimeout(timer);
+  }, [guest, who.n, onClose]);
+  useLayoutEffect(() => {
     const box = panel.current!, room = box.parentElement!;
     const place = (at: Head) => {
       // Out of sight it stays where it was.
