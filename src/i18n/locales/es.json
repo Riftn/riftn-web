@@ -4932,6 +4932,7 @@
     "loginRequired": "Inicia sesión primero"
   },
   "messages": {
+    "loadOlder": "Cargar mensajes anteriores",
     "typeMessage": "Escribe un mensaje",
     "searchInChat": "Buscar en el chat",
     "newDrawer": {
@@ -28301,6 +28302,9 @@
     "siteDisconnected": "Tu web está desconectada"
   },
   "square": {
+    "chatConnected": "Conectado",
+    "chatNearby": "Saluda a quienes están cerca.",
+    "sending": "Enviando…",
     "barName": "Asambleas",
     "freeStage": "Escenario libre",
     "boardOpen": "Ver lo que pide la gente",

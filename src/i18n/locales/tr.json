@@ -2934,7 +2934,7 @@
     "careers": "Kariyer",
     "glossary": "Sözlük",
     "arcade": "Oyun salonu",
-    "playcoins": "PlayCoins",
+    "playcoins": "Oyun Jetonları",
     "create": "Oluştur",
     "login": "Giriş Yap",
     "connecting": "Bağlanıyor…",
@@ -4932,6 +4932,7 @@
     "loginRequired": "Önce giriş yap"
   },
   "messages": {
+    "loadOlder": "Eski mesajları yükle",
     "typeMessage": "Bir mesaj yaz",
     "searchInChat": "Sohbette ara",
     "newDrawer": {
@@ -26204,7 +26205,7 @@
       "label": "Piyasa fiyatları",
       "gold": "Altın (ons)"
     },
-    "playcoins": {"title": "PlayCoins", "subtitle": "Sadece oyun paraları. Para değeri yok.", "seoTitle": "PlayCoins: kendi oyun paranı yap | Riftn", "seoDescription": "Bir ad, bir sembol ve oluşturulan bir para resmiyle kendi oyun paranı yap, SillyCoin gibi kaz ve arkadaşlarına gönder. Sadece eğlence için: PlayCoin'lerin değeri yok.", "coinSeoTitle": "{{title}}: bir PlayCoin | Riftn Arcade", "coinSeoDescription": "{{symbol}} kazmak için dokun, yükseltmeler al ve arkadaşlarına para gönder. Riftn'de yapılmış bir PlayCoin. Sadece eğlence için: PlayCoin'lerin değeri yok.", "cardTitle": "PlayCoin yap", "cardBlurb": "Kendi oyun parana ad ver, bir para resmi al, SillyCoin gibi kaz ve arkadaşlarına gönder. Değeri yok.", "balanceLabel": "{{symbol}} bakiyen", "awayToast": "Sen yokken madencilerin {{coins}} {{symbol}} kazdı ({{hours}} sa).", "sent": "{{name}} kişisine {{coins}} {{symbol}} gönderildi", "signInPrompt": "{{symbol}} paralarını saklamak, yükseltme almak ve arkadaşlarına göndermek için giriş yap.", "sendTitle": "{{symbol}} gönder", "sendNote": "Paralar hemen ulaşır. PlayCoin'ler oyunda kalır: cüzdan yok, token yok.", "holdersTitle": "En çok tutanlar", "holdersEmpty": "Henüz kimsede yok.", "holders_one": "{{formattedCount}} sahip", "holders_other": "{{formattedCount}} sahip", "holdersShort": "sahip", "madeBy": "{{name}} yaptı", "notFound": "{{symbol}} adında bir PlayCoin yok", "seeAll": "Tüm PlayCoin'leri gör", "disclaimer": "PlayCoin'ler sadece eğlence içindir ve değeri yoktur. Kripto para değildir, cüzdanına asla dokunmaz, alınamaz, satılamaz ve nakde çevrilemez.", "made": "{{name}} hazır. Kazmaya başla", "pictureAlt": "Paranın resmi", "shuffle": "Yeni resim", "nameLabel": "Ad", "namePlaceholder": "Ay Taşı", "symbolLabel": "Sembol", "symbolPlaceholder": "PEBL", "makeRules": "Kişi başı bir para. Sembol için 2 ile 6 harf. Gerçek paraların ve Riftn'in adları alınmış.", "makeButton": "PlayCoin'imi yap", "play": "Kaz", "signedOutTitle": "Oyun paraların burada", "signedOutBody": "SillyCoin, StreamWich paraların ve PlayCoin'lerini görmek ve kendi paranı yapmak için giriş yap.", "walletTitle": "Oyun paraların", "sillySub": "İlk oyun parası", "wichSub": "Yayın yaparak kazanılır", "yourCoin": "Senin paran", "yourCoinTitle": "PlayCoin'in", "makeTitle": "PlayCoin'ini yap", "boardTitle": "En çok tutulan PlayCoin'ler", "boardEmpty": "Henüz PlayCoin yok. İlkini yap.", "perSecond": "saniyede +{{n}}", "drawOpen": "Benim için çiz", "drawHint": "\"{{name}}\" adından 4 resim çiziyoruz. İstersen bir stil ekle, sonra beğendiğine dokun.", "drawNeedName": "Önce coin adını yaz, ondan çiziyoruz.", "drawStyle": "Stil, örneğin altın ejderha, neon (isteğe bağlı)", "drawButton": "Çiz", "drawAgain": "Yeniden çiz", "drawPick": "{{n}}. resmi kullan", "drawSaved": "Yeni resim kaydedildi"},
+    "playcoins": {"title": "Oyun Jetonları", "subtitle": "Sadece oyun paraları. Para değeri yok.", "seoTitle": "Oyun Jetonları: kendi oyun paranı yap | Riftn", "seoDescription": "Bir ad, bir sembol ve oluşturulan bir para resmiyle kendi oyun paranı yap, SillyCoin gibi kaz ve arkadaşlarına gönder. Sadece eğlence için: Oyun Jetonlarının değeri yok.", "coinSeoTitle": "{{title}}: bir Oyun Jetonu | Riftn Arcade", "coinSeoDescription": "{{symbol}} kazmak için dokun, yükseltmeler al ve arkadaşlarına para gönder. Riftn'de yapılmış bir Oyun Jetonu. Sadece eğlence için: Oyun Jetonlarının değeri yok.", "cardTitle": "Oyun Jetonu yap", "cardBlurb": "Kendi oyun parana ad ver, bir para resmi al, SillyCoin gibi kaz ve arkadaşlarına gönder. Değeri yok.", "balanceLabel": "{{symbol}} bakiyen", "awayToast": "Sen yokken madencilerin {{coins}} {{symbol}} kazdı ({{hours}} sa).", "sent": "{{name}} kişisine {{coins}} {{symbol}} gönderildi", "signInPrompt": "{{symbol}} paralarını saklamak, yükseltme almak ve arkadaşlarına göndermek için giriş yap.", "sendTitle": "{{symbol}} gönder", "sendNote": "Paralar hemen ulaşır. Oyun Jetonları oyunda kalır: cüzdan yok, token yok.", "holdersTitle": "En çok tutanlar", "holdersEmpty": "Henüz kimsede yok.", "holders_one": "{{formattedCount}} sahip", "holders_other": "{{formattedCount}} sahip", "holdersShort": "sahip", "madeBy": "{{name}} yaptı", "notFound": "{{symbol}} adında bir Oyun Jetonu yok", "seeAll": "Tüm Oyun Jetonlarını gör", "disclaimer": "Oyun Jetonları sadece eğlence içindir ve değeri yoktur. Kripto para değildir, cüzdanına asla dokunmaz, alınamaz, satılamaz ve nakde çevrilemez.", "made": "{{name}} hazır. Kazmaya başla", "pictureAlt": "Paranın resmi", "shuffle": "Yeni resim", "nameLabel": "Ad", "namePlaceholder": "Ay Taşı", "symbolLabel": "Sembol", "symbolPlaceholder": "PEBL", "makeRules": "Kişi başı bir para. Sembol için 2 ile 6 harf. Gerçek paraların ve Riftn'in adları alınmış.", "makeButton": "Oyun Jetonumu yap", "play": "Kaz", "signedOutTitle": "Oyun paraların burada", "signedOutBody": "SillyCoin, StreamWich paraların ve Oyun Jetonlarını görmek ve kendi paranı yapmak için giriş yap.", "walletTitle": "Oyun paraların", "sillySub": "İlk oyun parası", "wichSub": "Yayın yaparak kazanılır", "yourCoin": "Senin paran", "yourCoinTitle": "Oyun Jetonun", "makeTitle": "Oyun Jetonunu yap", "boardTitle": "En çok tutulan Oyun Jetonları", "boardEmpty": "Henüz Oyun Jetonu yok. İlkini yap.", "perSecond": "saniyede +{{n}}", "drawOpen": "Benim için çiz", "drawHint": "\"{{name}}\" adından 4 resim çiziyoruz. İstersen bir stil ekle, sonra beğendiğine dokun.", "drawNeedName": "Önce coin adını yaz, ondan çiziyoruz.", "drawStyle": "Stil, örneğin altın ejderha, neon (isteğe bağlı)", "drawButton": "Çiz", "drawAgain": "Yeniden çiz", "drawPick": "{{n}}. resmi kullan", "drawSaved": "Yeni resim kaydedildi"},
     "sillycoin": {
       "title": "SillyCoin",
       "cardBlurb": "Kazmak için dokun, yükseltme al, arkadaşlarına coin gönder. Sadece eğlence için, değeri yok.",
@@ -28305,6 +28306,9 @@
     "siteDisconnected": "Sitenin bağlantısı kesildi"
   },
   "square": {
+    "chatConnected": "Bağlandı",
+    "chatNearby": "Yakındaki kişilere merhaba de.",
+    "sending": "Gönderiliyor…",
     "barName": "Halk Meydanı",
     "freeStage": "Boş sahne",
     "boardOpen": "İnsanların ne istediğini gör",

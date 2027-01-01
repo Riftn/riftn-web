@@ -4948,6 +4948,7 @@
     "accountDeletedDays_many": "تم حذف هذا الحساب. يمكنك التسجيل مجددًا بنفس البريد الإلكتروني أو رقم الهاتف بعد {{count}} يومًا تقريبًا."
   },
   "messages": {
+    "loadOlder": "تحميل الرسائل الأقدم",
     "typeMessage": "اكتب رسالة",
     "searchInChat": "البحث في الدردشة",
     "newDrawer": {
@@ -28428,6 +28429,9 @@
     "siteDisconnected": "تم فصل موقعك"
   },
   "square": {
+    "chatConnected": "متصل",
+    "chatNearby": "ألقِ التحية على من حولك.",
+    "sending": "جارٍ الإرسال…",
     "barName": "ساحة اللقاءات",
     "freeStage": "منصة متاحة",
     "boardOpen": "شاهد ما يطلبه الناس",

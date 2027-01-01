@@ -16,7 +16,7 @@ export function CardTag({ kind }: { kind: ActivityKind }) {
  * The words of a preview card, in one place on every kind: the word tag, a big
  * title and one line of facts, just above the foot.
  */
-export function CardWords({ kind, title, size, line, faces, beside, children }: {
+export function CardWords({ kind, title, size, line, faces, beside, tagged = true, children }: {
   kind: ActivityKind;
   title?: React.ReactNode;
   size?: 'medium' | 'text' | 'long';
@@ -25,13 +25,15 @@ export function CardWords({ kind, title, size, line, faces, beside, children }: 
   faces?: (string | null | undefined)[];
   /** Next to the tag. */
   beside?: React.ReactNode;
+  /** False where the head says what it is. */
+  tagged?: boolean;
   children?: React.ReactNode;
 }) {
   const pictures = (faces ?? []).filter((src): src is string => !!src);
   return (
     <div data-sv-words>
       {children}
-      <span data-sv-word-row><CardTag kind={kind} />{beside}</span>
+      {(tagged || beside) && <span data-sv-word-row>{tagged && <CardTag kind={kind} />}{beside}</span>}
       {title && (typeof title === 'string' ? <b data-sv-word-title data-size={size} dir="auto">{title}</b> : <div data-sv-word-title data-size={size} dir="auto">{title}</div>)}
       {line && (
         <span data-sv-word-line>

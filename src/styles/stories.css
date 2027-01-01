@@ -809,6 +809,8 @@ html[data-theme='war'] [data-story-shelf][data-avatars-only]:not([data-tags-hidd
 }
 [data-sv-who] b[data-badged] { display: flex; align-items: baseline; gap: 4px; }
 [data-sv-who] b[data-badged] > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+[data-sv-who] b[data-badged] { align-items: center; }
+[data-sv-who] [data-sv-word-tag] { height: 16px; padding: 0 6px; border-radius: 8px; font-size: 10px; text-shadow: none; }
 [data-sv-who] small {
   display: block;
   font-size: 11px;

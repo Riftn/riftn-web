@@ -4932,6 +4932,7 @@
     "loginRequired": "Sign in first"
   },
   "messages": {
+    "loadOlder": "Load older messages",
     "typeMessage": "Type a message",
     "searchInChat": "Search in chat",
     "newDrawer": {
@@ -28299,6 +28300,9 @@
     "siteDisconnected": "Your site is disconnected"
   },
   "square": {
+    "chatConnected": "Connected",
+    "chatNearby": "Say hi to the people nearby.",
+    "sending": "Sending…",
     "barName": "Town Hall",
     "freeStage": "Free stage",
     "boardOpen": "See what people asked for",
